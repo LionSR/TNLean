@@ -1,11 +1,9 @@
-\section{Original-template information from a uniform safe-box bound}
+\section{Information across a template collar from a uniform safe-box bound}
 \label{sec:template-final-information}
 
-The physical scanner can now be constructed directly from the
-finite domain, cut and separated template.  All scanner geometry and
-entropy antecedents are derived from accepted geometric results and one
-uniform safe-box estimate at the fixed improved exponent.  The improved
-safe-box estimate itself remains a genuine analytic hypothesis.
+The bound of Lemma~\ref{thm:source-final-information} is applied to a scanner
+constructed from the finite domain, the cut and a separated template. The uniform safe-box estimate at the exponent
+$1+2\cdot10^{-6}$ is Theorem~\ref{thm:arealaw-physical-box-fixed-exponent}.
 
 \begin{definition}[The final template scanner]
     \label{def:final-template-scanner}
@@ -23,44 +21,44 @@ safe-box estimate itself remains a genuine analytic hypothesis.
         D=\lceil n^{1/1000000}\rceil,\quad
         L=\lfloor n^{1-1/100000}\rfloor,\quad K=L/(8m),
     \]
-    with natural-number division in $K$.  No entropy, probability or
-    geometric estimate is included as a field of this construction.
+    where $K$ is rounded down.
 \end{definition}
 
 \begin{lemma}[The original template collar is the truncation set]
     \label{thm:final-template-scanner-truncation}
     \lean{TNLean.PEPS.AreaLaw.Scan.finalTemplateScanner_truncationSet}
     \leanok
-    For every nonnegative integer $L$, the truncation set of the
-    constructed scanner is exactly
-    \[
-        S_0=A\cap T_L.
-    \]
-    This identity requires no separation, scale or entropy estimate.
+    For every nonnegative integer $L$, the truncation set of this scanner is $S_0=A\cap T_L$. For a template $T$ that is the union of a square and a triangle, with
+    $X=A\cap T$,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face (-1.6,-1.6), (7.6,-1.6), (7.6,1.6), (4.6,4.6), (-1.6,4.6) \\ : face, red \face (0,0)..(3,3) \\ : face, red \face (3,0), (6,0), (3,3) \\
+            X : text \at (1.5,1.5) \\ X : text \at (4,1) \\ "$S_0\setminus X$" : text \at (1.6,3.8) \\ S_0^c : text \at (9.5,3.6) \\
+            L : arrow, <->, below \on (6,-1.9)..(7.6,-1.9) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:final-template-scanner,thm:al_scan_ambient_rows}
-    The truncation set contains the sites of $A$ at ambient depth
-    at most $L$.  The ambient-depth sublevel theorem identifies
-    these sites with the radius-$L$ dilation of $T$.
+    The sites of ambient depth at most $L$ are those of $T_L$ (Lemma~\ref{thm:al_scan_ambient_rows}).
 \end{proof}
 
-\begin{theorem}[Conditional final information for separated templates]
+\begin{theorem}[Information across the collar of a separated template]
     \label{thm:template-final-information}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_template_final_mutualInformation_of_boxEntropy,TNLean.PEPS.AreaLaw.Scan.collarMultiplicity,TNLean.PEPS.AreaLaw.Scan.collarConstant,TNLean.PEPS.AreaLaw.Scan.collarThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.collarMultiplicity,
+        TNLean.PEPS.AreaLaw.Scan.collarConstant,
+        TNLean.PEPS.AreaLaw.Scan.collarThreshold,
+        TNLean.PEPS.AreaLaw.Scan.template_final_mutualInformation_of_boxEntropy_explicit}
     \leanok
     Fix the physical parameters $q\geq1$, $R$, $J\geq0$, $\Delta>0$,
     an integer safe-box clearance $D_0\geq1$, and $C_{\rm tpl}\geq24$.
-    Suppose one fixed $C_{\rm box}\geq0$ satisfies the genuine uniform
-    original-state safe-box estimate
+    Suppose that $C_{\rm box}\geq0$ satisfies the uniform safe-box estimate
     \[
         F_{\rm box}(r)\leq C_{\rm box}r^{1+e_*}
         \quad(r\geq1),\qquad e_*=2\cdot10^{-6}.
     \]
-    Then there are $C>0$ and $N\geq2$, preceding every physical instance,
-    such that the following holds.  Let $\Omega$ be an original gapped
+    Then there are $C>0$ and $N\geq2$ such that the following holds.
+    Let $\Omega$ be a unit gapped
     ground state on any finite induced domain $\Lambda$, let $A$ be any
     cut, and let $T$ be a separated template with parameters $(n,s_0)$,
     $n\geq N$ and $L=\lfloor n^{1-1/100000}\rfloor\leq s_0$.
@@ -69,46 +67,26 @@ safe-box estimate itself remains a genuine analytic hypothesis.
         2I_\Omega(X:S_0^c)\leq Cn^{62497/62500},\qquad
         2I_\Omega(X:S_0^c)\leq Cn^{1-1/100000}.
     \]
-    No scanner, support-anchor choice, row count, multiplicity estimate,
-    target/prefix entropy bound or auxiliary replica datum is assumed
-    in this theorem.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:final-scanner-admissibility,thm:source-rounded-information,thm:final-template-scanner-truncation,thm:template-final-source-entropy,thm:al_lattice_counts}
-    With the original interaction multiplicity
-    $\mu_R=2^{(1+2R(R+1))-1}$ and $C_1=3\mu_R$ fixed independently of all
-    entropy coefficients and physical instances, the anchor-fiber
-    bound applies to the support-member anchors of the constructed scanner.
-    For the radius coefficient from the physical source theorem, the
-    uniform safe-box-to-template entropy theorem gives a single $C_e$
-    before the domain, Hamiltonian, ground vector, cut, target, and collar.
-
-    The template scale inequality gives $s_0\leq n$, and its
-    cardinality bound gives $|T|\leq9ns_0\leq9n^2$.  The
-    template layer bound gives at most $n$ sites in every positive layer
-    through $L$.  The final rounded-scale theorem gives
+    \uses{thm:final-scanner-admissibility,thm:source-final-information,thm:final-template-scanner-truncation,thm:template-final-source-entropy,thm:al_lattice_counts}
+    Put $C_1=3\mu_R$ with the interaction multiplicity $\mu_R=2^{(1+2R(R+1))-1}$, which bounds the number of supports with one
+    anchor (Lemma~\ref{thm:al_lattice_counts}). The template has $s_0\leq n$, $|T|\leq9ns_0\leq9n^2$ and at most $n$ sites in
+    every positive layer through $L$. Lemma~\ref{thm:final-scanner-admissibility} gives
     $2r_0\leq D$, $4D\leq m$, $K\geq1$ and $8Km\leq L$.
     Therefore $8m\leq L$ and $5r_0\leq L$, so
     \[
-        2L+10r_0\leq4L\leq4s_0\leq4D_0s_0.
+        2L+10r_0\leq4L\leq4s_0\leq4D_0s_0
     \]
-    The strict template separation consequently yields the scanner's
-    strict cut-clearance condition.  One maximum threshold precedes all
-    physical instances.
-
-    Applying the conditional physical information theorem to this
-    scanner and the two entropy estimates derived from the single
-    safe-box input retains its state and all intermediate objects,
-    and the exact region identity above converts the conclusion to the original
-    template collar.  The fixed-instance replica limit was taken in the
-    preceding physical theorem; no new limit is introduced or exchanged.
+    and the separation of the template gives the cut clearance of the scanner.
+    Lemma~\ref{thm:source-final-information}, applied to this scanner with the
+    two entropy bounds of Lemma~\ref{thm:template-final-source-entropy}, and
+    Lemma~\ref{thm:final-template-scanner-truncation} give the claim.
 \end{proof}
 
 The source is \emph{A two-dimensional area law from a global spectral gap},
 \texttt{08-scanner.tex}, lines 32--58, 571--590 and 808--944, at revision
 \texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}.
-The accepted cut and compact-volume packaging is unchanged.  Proving the
-small safe-box exponent from the original physical hypotheses is still
-required before this can yield the unconditional source proposition.
+

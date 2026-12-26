@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Directed-multigraph surplus sites and uniform original-tensor transport
@@ -21,6 +25,8 @@ unit Bell product `Ω_K`, retaining all positive site and Bell factors.
 Source: SCP10, arXiv:1001.3807, Definition 5.6 and Observations 6.4–6.6,
 `Papers/1001.3807/paper_v3.tex`, lines 1515–1525 and 1765–1909.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -110,13 +116,8 @@ theorem exists_multigraphGIsometricPhysicalSupportTransport
       star ((Matrix.piKronecker F).mulVecLin ψ) ⬝ᵥ
           (Matrix.piKronecker F).mulVecLin φ = star ψ ⬝ᵥ φ :=
     piKronecker_dotProduct_on_range F (fun v s η => A v η s) hGram ψ φ hψ hφ
-  let M_A : Matrix ((v : Vertex) → Phys v) ((v : Vertex) → LocalConfig tail head D v) ℂ :=
-    Matrix.piKronecker (fun v s η => A v η s)
-  let I0 := coordinateSupportIsometry M_A.mulVecLin (Matrix.piKronecker F).mulVecLin hglobal
-  have hM : LinearMap.toMatrix' M_A.mulVecLin = M_A := Matrix.toMatrix'_mulVecLin M_A
-  have hEq : (Matrix.toEuclideanLin M_A).range =
-      (Matrix.toEuclideanLin (LinearMap.toMatrix' M_A.mulVecLin)).range := by rw [hM]
-  let I := I0.comp (LinearIsometryEquiv.ofEq _ _ hEq).toLinearIsometry
+  obtain ⟨I, hI⟩ := exists_supportIsometry_mulVecLin
+    (Matrix.piKronecker (fun v s η => A v η s)) (Matrix.piKronecker F).mulVecLin hglobal
   have hsite : DependentBondNetwork.physicalMapSite tail head D F A =
       fun v η s => ((Real.sqrt (ca v) : ℂ) / (Real.sqrt (cb v) : ℂ)) * B v η s := by
     apply localSiteMap_family_injective tail head D
@@ -127,13 +128,11 @@ theorem exists_multigraphGIsometricPhysicalSupportTransport
     apply LinearMap.ext; intro x; funext s
     simp only [LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul, localSiteMap_apply,
       Finset.mul_sum, mul_assoc]
-  refine ⟨ca, cb, hca, hcb, F, I, fun x => coordinateSupportIsometry_apply _ _ hglobal _,
-    fun M => ?_⟩
+  refine ⟨ca, cb, hca, hcb, F, I, hI, fun M => ?_⟩
   apply WithLp.ofLp_injective 2; funext σ
   have hApply : (I ⟨WithLp.toLp 2 (network tail head D A M),
       network_mem_euclideanRange_piKronecker_siteMap tail head A M⟩).ofLp =
-      (Matrix.piKronecker F).mulVecLin (network tail head D A M) :=
-    coordinateSupportIsometry_apply _ _ hglobal _
+      (Matrix.piKronecker F).mulVecLin (network tail head D A M) := hI _
   rw [hApply, physicalMap_network, hsite]
   simpa only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, WithLp.ofLp_toLp] using
     network_mul tail head D (fun v => (Real.sqrt (ca v) : ℂ) / (Real.sqrt (cb v) : ℂ)) B M σ
@@ -150,8 +149,9 @@ theorem regularMultigraphLocalBlockingEquiv_smul (v : Vertex) (g : G)
   apply Prod.ext
   · rfl
   · funext p k
-    simp [regularMultigraphLocalBlockingEquiv, Pi.smul_apply, smul_eq_mul,
-      mul_inv_rev, mul_assoc]
+    simp only [regularMultigraphLocalBlockingEquiv, RegularRepresentation.blockingFamilyEquiv_apply,
+      Equiv.coe_fn_mk, Pi.smul_apply, Prod.smul_fst, smul_eq_mul, mul_inv_rev, Prod.smul_snd,
+      mul_assoc, inv_mul_cancel_left]
 
 /-- On any finite directed multigraph, the oriented incident matrix of the
 left-regular representation is simultaneous left translation on all incident
@@ -191,8 +191,8 @@ variable {Phys : Vertex → Type*}
 registers recording every relative surplus half-edge label on an arbitrary
 directed multigraph with edge-dependent surplus sets `K e`.
 Source: SCP10, Observations 6.5–6.6, lines 1825–1909. -/
-def regularMultigraphSurplusSite [DecidableEq G] [∀ e, DecidableEq (K e)]
-    [DecidableEq Vertex] [DecidableEq Edge] [Fintype Edge]
+def regularMultigraphSurplusSite
+    [DecidableEq Vertex]
     (A : (v : Vertex) → LocalConfig tail head (fun _ => G) v → Phys v → ℂ)
     (v : Vertex) (η : LocalConfig tail head (fun e => G × (K e → G)) v)
     (s : Phys v × LocalConfig tail head (fun e => K e → G) v) : ℂ :=
@@ -268,7 +268,8 @@ theorem isGIsometric_regularMultigraphSurplusSite
         (regularMultigraphSurplusSite tail head K A) v) =
         Matrix.of fun s η => regularMultigraphSurplusSite tail head K A v η s := by
       ext s η; rw [LinearMap.toMatrix'_apply, localSiteMap_apply]; simp [Pi.single_apply]
-    rw [hT]; ext α β; simp [Matrix.mul_apply, Matrix.conjTranspose_apply]
+    rw [hT]; ext α β; simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+      RCLike.star_def]
   have hR : LinearMap.toMatrix' (localSiteMap tail head (fun e => G × (K e → G))
         (DependentBondNetwork.averagingSite tail head (fun e => G × (K e → G))
           (fun e => regularBundleMatrix (K e))) v) =

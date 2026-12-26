@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 
 /-!
 # Simplicity of the dimer tensor
@@ -27,6 +29,8 @@ ket-against-bra contraction.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.7, lines 815--822
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
+module
+
+public import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The scalars of `prop:zetas` under a double dagger
@@ -52,6 +55,8 @@ fusion tensors at $(g,h,k)$ with $\overline{\omega(k^{-1},h^{-1},g^{-1})}^{\,-1}
 taking the dagger of the two fusion trees, is not proved here.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix Kronecker ScalarCohomology
@@ -71,10 +76,6 @@ theorem reindexBondMatrix_mul_reindexBondMatrix_assoc {m n k p : ℕ} (h₁ : n 
     (X : Matrix (Fin m) (Fin p) ℂ) :
     reindexBondMatrix h₁ * (reindexBondMatrix h₂ * X) = reindexBondMatrix (h₂.trans h₁) * X := by
   rw [← Matrix.mul_assoc, reindexBondMatrix_mul_reindexBondMatrix]
-
-/-- The permutation matrix of a self-identification is the identity. -/
-@[simp] theorem reindexBondMatrix_self {m : ℕ} (h : m = m) : reindexBondMatrix h = 1 :=
-  reindexBondMatrix_rfl m
 
 /-- A permutation matrix is real. -/
 @[simp] theorem reindexBondMatrix_map_star {m n : ℕ} (h : m = n) :
@@ -164,41 +165,6 @@ end MPTensor.IsDressedProportional
 /-! ### Entrywise conjugation of Kronecker boundaries -/
 
 namespace MPOTensor
-
-/-- Entrywise conjugation commutes with `X ⊗ 1`. -/
-theorem kronId_map_star {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    (kronId X D).map (starRingEnd ℂ) = kronId (X.map (starRingEnd ℂ)) D := by
-  ext x y
-  simp only [kronId, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, map_mul]
-  split_ifs <;> simp
-
-/-- Entrywise conjugation commutes with `1 ⊗ X`. -/
-theorem idKron_map_star {m n : ℕ} (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    (idKron D X).map (starRingEnd ℂ) = idKron D (X.map (starRingEnd ℂ)) := by
-  ext x y
-  simp only [idKron, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, map_mul]
-  split_ifs <;> simp
-
-/-- A permutation matrix is real. -/
-theorem equiv_toMatrix_map_star {m n : Type*} [DecidableEq n] (e : m ≃ n) :
-    (e.toPEquiv.toMatrix : Matrix m n ℂ).map (starRingEnd ℂ) = e.toPEquiv.toMatrix := by
-  ext x y
-  simp only [Matrix.map_apply, PEquiv.toMatrix_apply]
-  split_ifs <;> simp
-
-/-- `X ⊗ 1` is linear in `X`. -/
-theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    kronId (c • X) D = c • kronId X D := by
-  ext x y
-  simp [kronId, Matrix.smul_kronecker]
-
-/-- `1 ⊗ X` is linear in `X`. -/
-theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (c • X) = c • idKron D X := by
-  ext x y
-  simp [idKron, Matrix.kronecker_smul]
 
 /-- Conjugating `1 ⊗ X` and `Y ⊗ 1` by the product-bond swaps exchanges the two
 Kronecker factors. -/
@@ -296,7 +262,7 @@ theorem transpose_daggerInverseGauge_inv_mul_conjTranspose (y : G) :
     hbar, MPSTensor.reindexBondMatrix_conjTranspose, Matrix.mul_assoc] at h2
   have hRR' : R * R' = 1 := by
     rw [MPSTensor.reindexBondMatrix_mul_reindexBondMatrix]
-    exact MPSTensor.reindexBondMatrix_self _
+    exact MPSTensor.reindexBondMatrix_rfl _
   calc T'ᵀ * (R * Tᴴ) = R * (R' * (T'ᵀ * (R * Tᴴ))) := by
         rw [← Matrix.mul_assoc R, hRR', Matrix.one_mul]
     _ = R * (starRingEnd ℂ (hF.daggerInverseScalar F hc y) •
@@ -361,7 +327,7 @@ theorem daggerTargetGauge_mul_map_star_mul (g h : G) {p : ℕ}
     _ = _ := by
         rw [hσ, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
           MPSTensor.reindexBondMatrix_mul_reindexBondMatrix_assoc,
-          MPSTensor.reindexBondMatrix_self, Matrix.one_mul]
+          MPSTensor.reindexBondMatrix_rfl, Matrix.one_mul]
 
 /-- **The dagger of a left boundary** of $\mathcal U_{h^{-1}}\mathcal U_{g^{-1}}$:
 $$
@@ -474,7 +440,7 @@ theorem daggerLegGauge_double (g h : G) :
     hF.daggerLegGauge_inv_map_star_mul hc g, ← kronId_mul_idKron_assoc, ← Matrix.mul_assoc,
     kronId_mul, idKron_mul]
   simp only [castMat_eq_reindexBondMatrix, Matrix.mul_smul,
-    MPSTensor.reindexBondMatrix_mul_reindexBondMatrix, MPSTensor.reindexBondMatrix_self,
+    MPSTensor.reindexBondMatrix_mul_reindexBondMatrix, MPSTensor.reindexBondMatrix_rfl,
     kronId_smul, idKron_smul, kronId_one, idKron_one, Matrix.smul_mul, Matrix.one_mul,
     smul_smul, mul_comm]
 
@@ -491,7 +457,7 @@ theorem daggerBoundary_daggerFusionV (g h : G) :
           starRingEnd ℂ (hF.daggerInverseScalar F hc h⁻¹))) • fd.V g h := by
   rw [daggerFusionV_eq_daggerBoundary]
   simp only [IsRepresentation.daggerBoundary, Matrix.map_mul, idKron_map_star,
-    kronId_map_star, equiv_toMatrix_map_star, Matrix.map_starRingEnd_map_starRingEnd,
+    kronId_map_star, PEquiv.map_toMatrix, Matrix.map_starRingEnd_map_starRingEnd,
     Matrix.mul_assoc]
   rw [fd.V_congr (inv_inv g).symm (inv_inv h).symm]
   simp only [Matrix.mul_assoc]

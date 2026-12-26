@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 import TNLean.MPS.Examples.MultiBlock.FlagVectors
 
 /-!
@@ -31,6 +35,8 @@ of the one-block theorem cannot be lowered for any `z ≥ 1`.
 *The asymmetric fundamental theorem of matrix product states*, Example 6.10; blueprint
 `cor:asym_uniq_one_block`, *Bare uniqueness at the ends of the flag; the one-block theorem*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -97,8 +103,10 @@ theorem mul_tensorBGen_apply (r : Matrix (Fin 1) (Fin (1 + z)) ℂ) (j : Fin (1 
     simp only [tensorBGen, Matrix.of_apply]
     split_ifs <;> first | ring1 | (exfalso; omega)
   simp_rw [h, Finset.sum_add_distrib, sum_mul_ite_val]
-  split_ifs <;> simp_all
-  omega
+  have hj := j.isLt
+  by_cases hj0 : j.val = 0
+  · simp [hj0]
+  · simp [hj0, show j.val - 1 < 1 + z by omega]
 
 /-- `r Bⁿ` for the row `e₀ᵀ`: `∑_{j ≤ min(n,z)} e_jᵀ`. -/
 theorem rowE0_mul_pow (n : ℕ) :
@@ -146,12 +154,6 @@ theorem exists_rowOnes_mul_pow_eq_smul_iff (n : ℕ) :
     ext i j
     have : j.val ≤ n := by have := j.isLt; omega
     simp [rowOnes, this]
-
-theorem evalWord_replicate (n : ℕ) :
-    Kraus.evalWord (tensorBGen z) (List.replicate n 0) = tensorBGen z 0 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.replicate_succ, Kraus.evalWord_cons, ih, pow_succ']
 
 /-! #### The two reductions for every `z` -/
 
@@ -210,7 +212,6 @@ theorem tensorBGen_apply (a b : Fin (1 + z)) :
 
 theorem tensorBGen_tri (a b : Fin (1 + z)) (h : b < a) : tensorBGen z 0 a b = 0 := by
   rw [tensorBGen_apply, ite_eq_right]
-  have := Fin.lt_def.mp h
   omega
 
 /-- The order with the block first: the block at position `0`, the zero slot `t` at `t + 1`. -/
@@ -292,7 +293,7 @@ theorem gGen_mul_gInvGen : gGen (z := z) * gInvGen = 1 := by
   simp only [gGen, Matrix.of_apply, Matrix.one_apply, Fin.ext_iff]
   have := a.isLt
   have := c.isLt
-  split_ifs <;> first | ring1 | (exfalso; omega)
+  grind
 
 theorem gGen_mul_tensorBGen : gGen (z := z) * tensorBGen z 0 = kGen * gGen := by
   ext a b
@@ -310,10 +311,17 @@ theorem gGen_mul_tensorBGen : gGen (z := z) * tensorBGen z 0 = kGen * gGen := by
     simp only [kGen, Matrix.of_apply]
     split_ifs <;> first | ring1 | (exfalso; omega)
   simp_rw [h1, h2, Finset.sum_add_distrib, sum_mul_ite_val]
-  simp only [gGen, Matrix.of_apply]
-  have := a.isLt
-  have := b.isLt
-  split_ifs <;> first | ring1 | (exfalso; omega)
+  have ha := a.isLt
+  have hb := b.isLt
+  simp only [gGen, Matrix.of_apply, show 0 < 1 + z by omega, show b.val - 1 < 1 + z by omega,
+    show z < 1 + z by omega, dite_true, ite_true]
+  by_cases hb0 : b.val = 0 <;> by_cases haz : a.val = z
+  · simp [hb0, haz]
+  · simp [hb0, haz]
+    omega
+  · simp [hb0, haz]
+  · simp only [ite_eq_right hb0, ite_eq_right haz]
+    split_ifs <;> first | ring1 | (exfalso; omega)
 
 theorem gGen_conj : gGen (z := z) * tensorBGen z 0 * gInvGen = kGen := by
   rw [gGen_mul_tensorBGen, Matrix.mul_assoc, gGen_mul_gInvGen, Matrix.mul_one]
@@ -452,7 +460,7 @@ theorem exists_length_eq_sub_one_not_exists_smul : ∃ w : List (Fin 1), w.lengt
     ¬ ∃ c : ℂ, rowOnes z * Kraus.evalWord (tensorBGen z) w =
       c • (rowE0 z * Kraus.evalWord (tensorBGen z) w) := by
   refine ⟨List.replicate (z - 1) 0, List.length_replicate, ?_⟩
-  rw [evalWord_replicate, exists_rowOnes_mul_pow_eq_smul_iff]
+  rw [Kraus.evalWord_replicate, exists_rowOnes_mul_pow_eq_smul_iff]
   omega
 
 /-- **The injections after words** (*The asymmetric fundamental theorem of matrix product states*,

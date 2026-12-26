@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+module
+
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Hayashi-sector comparison for simple MPDO tensors
@@ -13,6 +17,11 @@ the two outer sites of a three-site MPO closure with the diagonal sectors of a
 chosen Hayashi quantum-Markov decomposition. It formalizes the comparison
 immediately preceding the sector factorization in Appendix C.2 of
 arXiv:1606.00608 (Cirac–Pérez-García–Schuch–Verstraete).
+
+**Local fix (tail index):** the entry of the fourth-site tail is $R_{\beta_3,\alpha_1}$, as in
+`inverseMapThreeSiteContraction_eq`, rather than the entry printed in the source display. This
+applies to every tail entry in this file. The correction is recorded in
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 ## Main declarations
 
@@ -34,6 +43,8 @@ arXiv:1606.00608 (Cirac–Pérez-García–Schuch–Verstraete).
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1343--1438
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -194,11 +205,6 @@ entry of the middle physical slice and one entry of the virtual tail:
   = {\cal K}^{i_2j_2}_{\beta_1,\alpha_3}\,R_{\beta_3,\alpha_1}.
 \]
 
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1422--1434. -/
 theorem inverseMap_threeSite_closure_collapse {d D : ℕ}
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -240,11 +246,6 @@ conjugated by $U$ on the middle site. The finite-sum reordering needed for
 both the diagonal and off-diagonal sector computations reduces to this
 identity.
 
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1422--1434. -/
 theorem inverseMap_conj_physicalSlice_expansion {d D : ℕ}
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -281,11 +282,6 @@ the simple tensor in Appendix C.2. The proof uses only injectivity, the
 three-site closure identity, and the state equality in the chosen Hayashi
 decomposition. In particular, it does not use the positivity hypotheses of that
 decomposition, the saturated area law, or zero correlation length.
-
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Qketc` and lines 1415--1438. -/
 theorem inverseMap_hayashi_sector_comparison {d D : ℕ}

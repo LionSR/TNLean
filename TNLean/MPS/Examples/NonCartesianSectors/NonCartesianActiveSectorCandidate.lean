@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 
 /-!
 # A non-Cartesian four-sector tensor
@@ -26,8 +29,7 @@ The product \(LR\) is the rank-one projection
 strictly positive and satisfies \(T^2=T^3\) but not \(T^2=T\).  The four
 matrices \(l_k r_k\) span the full two-by-two matrix algebra.
 
-Unlike the earlier active-sector witness, the selected projective left and
-right factors are pairwise distinct, as is immediate from the second row of
+The projective left and right factors are pairwise distinct, as is immediate from the second row of
 \(L\) and the second column of \(R\).  Thus the displayed sectors do not arise
 from a Cartesian product of two binary coordinates.  The statements in this
 file establish the finite-dimensional algebraic data only; they do not yet
@@ -36,6 +38,8 @@ assert that every physical-sector factorization retains these four sectors.
 This construction concerns the gap in arXiv:1606.00608, Appendix C.2,
 Proposition `prop2to3`, lines 1740--1782.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 
@@ -80,32 +84,53 @@ def traceMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
      13 / 50, 27 / 100,  9 / 50, 29 / 100;
       7 / 25, 31 / 100,  1 / 25, 37 / 100]
 
+/-- The numerators of the neighboring trace coefficients over the common denominator `100`. -/
+private def traceNumerator : Fin 4 → Fin 4 → ℤ :=
+  !![22, 19, 46, 13; 24, 23, 32, 21; 26, 27, 18, 29; 28, 31, 4, 37]
+
+private lemma traceMatrix_apply (i j : Fin 4) :
+    traceMatrix i j = (traceNumerator i j : ℝ) / 100 := by
+  fin_cases i <;> fin_cases j <;> simp [traceMatrix, traceNumerator] <;> norm_num
+
 /-- The opposite rectangular product is the complexification of the real
 trace matrix. -/
 lemma rightPairing_mul_leftPairing :
     rightPairing * leftPairing = Matrix.map traceMatrix Complex.ofReal := by
+  have hR₀ (i : Fin 4) : rightPairing i 0 = 1 / 4 := by fin_cases i <;> rfl
+  have hR₁ (i : Fin 4) : rightPairing i 1 = ((![-3, -1, 1, 3] i : ℤ) : ℂ) / 100 := by
+    fin_cases i <;> simp [rightPairing]
+  have hL₀ (j : Fin 4) : leftPairing 0 j = 1 := by fin_cases j <;> rfl
+  have hL₁ (j : Fin 4) : leftPairing 1 j = ((![1, 2, -7, 4] j : ℤ) : ℂ) := by
+    fin_cases j <;> simp [leftPairing]
+  have hT : ∀ i j : Fin 4, traceNumerator i j =
+      25 + (![-3, -1, 1, 3] i : ℤ) * (![1, 2, -7, 4] j : ℤ) := by decide +kernel
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [leftPairing, rightPairing, traceMatrix,
-      Matrix.mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two, hR₀, hR₁, hL₀, hL₁, Matrix.map_apply,
+    traceMatrix_apply, hT]
+  push_cast
+  ring
 
 /-- Every neighboring trace coefficient is strictly positive. -/
 lemma traceMatrix_pos (i j : Fin 4) : 0 < traceMatrix i j := by
-  fin_cases i <;> fin_cases j <;> norm_num [traceMatrix]
+  have h : ∀ i j, 0 < traceNumerator i j := by decide +kernel
+  rw [traceMatrix_apply]
+  exact div_pos (Int.cast_pos.mpr (h i j)) (by norm_num)
 
 /-- Every column of the neighboring trace matrix sums to one. -/
 lemma traceMatrix_column_sum (j : Fin 4) : ∑ i, traceMatrix i j = 1 := by
-  fin_cases j <;>
-    norm_num [traceMatrix, Fin.sum_univ_four,
-      Matrix.cons_val_two, Matrix.cons_val_three]
+  have h : ∀ j, ∑ i, traceNumerator i j = 100 := by decide +kernel
+  simp only [traceMatrix_apply]
+  rw [← Finset.sum_div, ← Int.cast_sum, h]
+  norm_num
 
 /-- Squaring the neighboring trace matrix removes its nilpotent part. -/
 lemma traceMatrix_sq :
     traceMatrix ^ 2 = Matrix.of fun _ _ ↦ (1 / 4 : ℝ) := by
+  have h : ∀ i j, ∑ k, traceNumerator i k * traceNumerator k j = 2500 := by decide +kernel
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [traceMatrix, pow_two, Matrix.mul_apply, Fin.sum_univ_four,
-      Matrix.cons_val_two, Matrix.cons_val_three]
+  simp only [pow_two, Matrix.mul_apply, traceMatrix_apply, div_mul_div_comm, ← Int.cast_mul]
+  rw [← Finset.sum_div, ← Int.cast_sum, h, Matrix.of_apply]
+  norm_num
 
 /-- The neighboring trace matrix satisfies the square--cube relation. -/
 lemma traceMatrix_sq_eq_cube : traceMatrix ^ 2 = traceMatrix ^ 3 := by

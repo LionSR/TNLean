@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Commute.Hom
-import Mathlib.Algebra.Group.Action.Prod
-import Mathlib.GroupTheory.GroupAction.ConjAct
-import Mathlib.Data.Fintype.Quotient
+module
+
+public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Pair-conjugacy classes of virtual closures
@@ -32,6 +32,8 @@ each pair has a functional that vanishes on every other class and not on its own
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 
@@ -157,7 +159,7 @@ def commutingPairConjugacyClassEquivOfCommGroup : CommutingPairConjugacyClass A 
 
 /-- A finite abelian group has `|G|²` commuting pair-conjugacy classes. This
 counts closure labels, independently of the ground-space theorem. -/
-theorem card_commutingPairConjugacyClass_of_commGroup [Finite A] :
+theorem card_commutingPairConjugacyClass_of_commGroup :
     Nat.card (CommutingPairConjugacyClass A) = Nat.card A ^ 2 := by
   rw [Nat.card_congr commutingPairConjugacyClassEquivOfCommGroup, Nat.card_prod, pow_two]
 

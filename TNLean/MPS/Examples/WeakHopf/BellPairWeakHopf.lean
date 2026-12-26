@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.LinearAlgebra.Basis.Bilinear
-import Mathlib.LinearAlgebra.Matrix.StdBasis
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The Bell-pair weak Hopf algebra
@@ -52,6 +53,8 @@ the operator tensor, its support projection is \(P_n=Q_n\), and so
   lines 2463--2466.
 * Molnár et al., arXiv:2204.05940v1, Section 4.
 -/
+
+@[expose] public section
 
 open scoped Matrix TensorProduct
 open Matrix (single)
@@ -476,8 +479,8 @@ theorem weakHopfAverage_eq_sum_single (n : ℕ)
       (((r : ℂ)⁻¹ * (r : ℂ)⁻¹) • single p q 1)) * P *
     Matrix.toEuclideanLin ((weakHopfRepresentation r).rep n
       (bellAntipode r (single p.swap q.swap 1))) = _
-  rw [bellAntipode_single, Prod.swap_swap, Prod.swap_swap, map_smul, map_smul, smul_mul_assoc,
-    smul_mul_assoc]
+  rw [bellAntipode_single, Prod.swap_swap, Prod.swap_swap, map_smul, LinearEquiv.map_smul,
+    smul_mul_assoc, smul_mul_assoc]
 
 end NeZero
 
@@ -552,7 +555,10 @@ theorem sum_unitWordEntry_mul_trace (n : ℕ) (q : Fin r × Fin r)
   induction n generalizing q Y with
   | zero =>
     rw [sum_unitWordEntry_mul_trace_succ]
-    simp [unitWordEntry_zero, Matrix.trace_mul_single]
+    simp only [Finset.univ_unique, unitWordEntry_zero, List.ofFn_zero, Kraus.evalWord_nil,
+      mul_one, Matrix.trace_mul_single, MulOpposite.op_one, one_smul, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_irrel, Finset.sum_const, Finset.card_singleton,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, pow_zero]
   | succ n ih =>
     rw [sum_unitWordEntry_mul_trace_succ]
     simp only [ih, Matrix.mul_single_apply_same, mul_one, Finset.sum_const, Finset.card_univ,
@@ -571,12 +577,6 @@ theorem mpvWithBoundary_stateTensor {n : ℕ} (Y : Matrix (Fin r) (Fin r) ℂ)
         (Y * Kraus.evalWord (unitTensor r) (List.ofFn τ)).trace := by
   rw [MPSTensor.mpvWithBoundary, evalWord_stateTensor, List.length_ofFn, Matrix.mul_smul,
     Matrix.trace_smul, smul_eq_mul]
-
-/-- `toEuclideanLin` turns matrix products into products of operators. -/
-private theorem toEuclideanLin_mul {m : Type*} [Fintype m] [DecidableEq m]
-    (M N : Matrix m m ℂ) :
-    Matrix.toEuclideanLin (M * N) = Matrix.toEuclideanLin M * Matrix.toEuclideanLin N :=
-  Matrix.toLpLin_mul_same 2 M N
 
 private theorem trace_toEuclideanLin {m : Type*} [Fintype m] [DecidableEq m]
     (M : Matrix m m ℂ) : LinearMap.trace ℂ _ (Matrix.toEuclideanLin M) = M.trace :=
@@ -706,9 +706,11 @@ theorem weakHopfAverage_eq_trace_smul {n : ℕ} (hn : 0 < n)
         Matrix.toEuclideanLin ((weakHopfRepresentation r).rep n 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨M, rfl⟩ := Matrix.toEuclideanLin.surjective X
-  rw [weakHopfAverage_eq_sum_single, ← toEuclideanLin_mul, trace_toEuclideanLin]
+  rw [weakHopfAverage_eq_sum_single, Module.End.mul_eq_comp, ← Matrix.toLpLin_mul_same,
+    trace_toEuclideanLin]
   have key := congrArg (fun B ↦ Matrix.toEuclideanLin B) (sum_rep_single_mul_mul r m M)
-  simp only [map_sum, map_smul, toEuclideanLin_mul] at key
+  simp only [map_sum, LinearEquiv.map_smul, Matrix.toLpLin_mul_same,
+    ← Module.End.mul_eq_comp] at key
   exact key
 
 /-- The represented coproduct of a matrix unit moves a state of the Bell-pair

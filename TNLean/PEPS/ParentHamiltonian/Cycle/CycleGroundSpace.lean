@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionGroundSpace
-import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+public import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # Regional PEPS ground spaces on a cycle
@@ -26,6 +28,8 @@ the corresponding graph construction at lines 2003–2011.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -93,12 +97,9 @@ theorem exterior_mul_openRegionMap_cycleTensorOfMPS (hn : 3 ≤ n) (hL : 0 < L)
       (D : ℂ) ^ (n - (L + 1)) •
         MPSTensor.groundSpaceMap A L (cycleArcBoundaryMatrixEquiv hn hL hLn A s x) := by
   funext σ
-  change (regionExteriorMultiplicity (cycleTensorOfMPS hn A) (cycleArcFrom s L) : ℂ) *
-    (openRegionMap (cycleTensorOfMPS hn A) (cycleArcFrom s L) x)
-      (cycleArcConfigEquiv hLn s σ) =
-    (D : ℂ) ^ (n - (L + 1)) *
-      MPSTensor.groundSpaceMap A L (cycleArcBoundaryMatrixEquiv hn hL hLn A s x) σ
-  rw [openRegionMap_apply]
+  have hphys (y : RegionPhysicalConfig (d := d) (cycleArcFrom s L) → ℂ) :
+      cycleArcPhysicalEquiv hLn s y σ = y (cycleArcConfigEquiv hLn s σ) := rfl
+  rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hphys, openRegionMap_apply]
   have hweight (μ : RegionBoundaryConfig (cycleTensorOfMPS hn A) (cycleArcFrom s L)) :
       (regionExteriorMultiplicity (cycleTensorOfMPS hn A) (cycleArcFrom s L) : ℂ) *
         openRegionWeight (cycleTensorOfMPS hn A) (cycleArcFrom s L) μ
@@ -122,7 +123,7 @@ theorem exterior_mul_openRegionMap_cycleTensorOfMPS (hn : 3 ≤ n) (hL : 0 < L)
       intro μ _
       exact mul_left_comm _ _ _
     _ = _ := by
-      congr 1
+      refine congrArg (_ * ·) ?_
       rw [← Equiv.sum_comp (cycleArcBoundaryEquiv hn hL hLn A s), Fintype.sum_prod_type]
       simp only [cycleArcBoundaryEquiv, Equiv.coe_fn_mk, arcBoundaryConfig_left,
         arcBoundaryConfig_right, MPSTensor.groundSpaceMap_apply, Matrix.trace,

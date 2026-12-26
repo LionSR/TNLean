@@ -3,14 +3,17 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.Algebra.ComplexOfInt
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # One-slot compression data and integer certificates
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** The pair blocks of a stacked matrix product operator tensor compress onto
@@ -55,6 +58,8 @@ The clauses (i)–(iii) of the compression data are those of Theorem 7.7
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, lines 495–569 (the
 "P5 note" of the declaration docstrings).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -231,7 +236,7 @@ noncomputable def ofScalarFlagFour (BInt : α → Matrix (Fin 4) (Fin 4) ℤ)
       conjInt i (scalarFlagTau ⟨Sum.inr t, 0⟩) (scalarFlagTau ⟨Sum.inr t, 0⟩) = 0) :
     MultiBlockCompression B oneSlot (fun _ : Unit => c) :=
   ofRing (Int.castRingHom ℂ) scalarFlagOrd scalarFlagTau
-    (gaugeOfRingMatrix _ scalarFlagTau G Ginv hG hG') conjInt
+    (gaugeOfRingMatrix (Int.castRingHom ℂ) scalarFlagTau G Ginv hG hG') conjInt
     (fun i => by rw [conjMatrix_gaugeOfRingMatrix _ scalarFlagTau hG hG' (hB i), hconj])
     (fun _ => cInt) (fun _ => hc) htri
     (fun i s p q => by

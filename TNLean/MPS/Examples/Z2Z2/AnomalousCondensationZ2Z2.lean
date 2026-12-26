@@ -3,6 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import QICLean.Kraus.Injectivity
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Operator.Defs
 import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
 import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
 
@@ -80,6 +85,8 @@ The tensors and the exact certificates were first recorded in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_data.md`, Sections 1 and 2; they are
 verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

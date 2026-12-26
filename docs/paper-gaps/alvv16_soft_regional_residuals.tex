@@ -10,7 +10,7 @@
 \date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source permits an estimated regional energy}
 
@@ -66,12 +66,10 @@ The boundary count, energy bound, commutation and projection inequality
 are derived from the original interactions. They are not supplied as
 hypotheses of the physical theorem.
 
-The corresponding formal statements are
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_single_region_original_soft_truncation_residual}
-and
+The corresponding formal statement is
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_single_region_soft_truncation_residuals}.
 
-These are separate corrected auxiliary statements. They do not assert the
+This is a separate corrected auxiliary statement. It does not assert the
 printed uniform energy estimate, its printed spectral enlargement, or the
 complete efficient-filter construction. The separate counterexamples to the printed cluster estimate are recorded in
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cluster_approximation.pdf}{the cluster-approximation note}.
@@ -126,20 +124,13 @@ and
 \leanid{TNLean.MPS.AreaLaw.ALVV.norm_simultaneous_soft_reverse_residual}.
 Empty intervals, repeated cuts and an empty selected set are included.
 
-\section{The remaining source comparison}
+\section{Comparison with the source}
 
-The exact-center specialization no longer prevents a simultaneous
-estimated-center comparison. The open qualification concerns the
-explicit scale and cutoff conditions and the subsequent conclusions:
-the corrected residuals are now composed with the actual spectral
-comparison and an actual Hermitian MPO for the same soft Hamiltonian.
-The source's final filter parameter choices require further arguments.
-The corrected results do not assert the printed
-uniform energy estimate, its spectral enlargement, a polynomial
-construction with the source's dependence on varying parameters, or a
-running-time theorem. In particular, a bound polynomial in the chain
-length for fixed order cannot substitute for a bound uniform in an
-order chosen as a function of that length.
+The corrected residuals compose with the spectral comparison and with a
+Hermitian matrix product operator for the same soft Hamiltonian. The printed
+uniform energy estimate and its spectral enlargement are false, by
+\path{alvv16_soft_truncation_energy_estimate.tex}, and
+are not asserted.
 
 For the same actual $G$, write $\rho_H,\rho_G$ for the corrected
 original and reverse residual bounds at width $\eta$. Its normalized
@@ -152,17 +143,17 @@ accuracy also gives actual Hermitian MPO tensors for this exact $G$
 when $t\geq3m$, with the explicit corrected cluster bond. These
 conclusions are stated in
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_representation}.
-They make no numerical small-loss or efficient-GEN claim without the
-remaining parameter derivations.
+The parameters are chosen in the last two sections.
 
 The source's GEN input at lines 1360--1362 permits a symmetric estimate
 $|\varepsilon'_M-\varepsilon_M|\leq10$, whereas Definition
 \texttt{def:soft-trunc} uses a lower estimate in a ten-unit interval.
-The present statement has exactly the latter one-sided range. Passing
-from the GEN input to suitable actual regional lower centers remains
-part of the algorithmic argument; it is not inferred from the existence
-of the true minimum energies. The separate false cluster estimate and
-its counterexamples are unchanged.
+The improving operators do not see this difference. They are chosen before the
+centres, so the exact regional minima may be used to prove their properties, and
+no estimate enters the conclusion
+(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_regional_improving_mpo_family}). The operator that
+determines the energy accepts the symmetric estimate, because it is centred ten
+below it (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_centered_regional_energy_mpo}).
 
 \section{A full-operator norm ceiling with the original regional shifts}
 
@@ -258,69 +249,46 @@ window at $c_1$, and the window at $c_0$ is close to the original band at
 $E+\eta-3w$, both with explicit losses from the windowed comparisons and
 from the norm perturbation $\|G-\widehat G\|\leq\xi$. The family improves
 viability from the window at $c_1$ to the window at $c_0$ with contraction
-$(2e^{-2k\sqrt{(c_1-c_0)/(M-c_0)}})^2$, $M=3t(1+\log m)+4\ell+34+\xi$. This is
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_soft_low_density_family},
-accompanied by the shrinking buffer $w(N)=\min\{1,\mu/(3\log(N+2))\}$
-(\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer},
-\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer_bounds}) and the global
-ground-energy perturbation bound
-\leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant}.
+$(2e^{-2k\sqrt{(c_1-c_0)/(M-c_0)}})^2$, $M=3t(1+\log m)+4\ell+34+\xi$. The
+construction is
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_low_density_polynomial_core}.
 
-This family is calibrated directly at the source's fourth soft order:
-\begin{itemize}
-    \item \emph{Decoupled fourth-order calibration ($t'=m=4$) and sharp exponents.}
-          Decoupling the MPO precision $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$
-          from the family count $D$ and choosing
-          $\ell=\lceil 10^{10}(\eta_{\max}+3)^2S^2/w\rceil$ with
-          $S=\log(q/w)+\log(\eta_{\max}+3)+20$, $m=4$, $t=3\ell$, and $k=\ell^2$ recovers
-          the source's fourth-order soft truncation in
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration},
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond}, and
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}, yielding
-          $1/200$ window closeness, viability improvement, and strict contraction
-          $D^{12}\Delta<10^{-5}$ for every $0\le\eta\le\eta_{\max}$ (no lower bound
-          $3w\le\eta$). Specializing to $w(N)=\min\{1,\mu/(3\log(N+2))\}$ and
-          $w=\min\{1,\gamma/4\}$ proves the sharp exponents in
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family}
-          and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_gapped_family},
-          while
-          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
-          proves the unrestricted regional energy estimate $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
-\end{itemize}
-The remaining distinction relative to the printed Theorem~5.9 is that the
-literal restricted-to-$\tilde T_-$ regional energy estimate
-$|\varepsilon_M-\tilde\varepsilon_M|<1/2$ is refuted on a four-qubit gapped
-frustrated chain
-(\leanid{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_soft_gt_half},
-replaced by the sharp bound
-\leanid{TNLean.MPS.AreaLaw.ALVV.ground_restricted_regional_energy_bounds}),
-and the computational running time remains out of scope; see
+At the source's fourth order the calibration is
+\begin{align}
+    m=4,\qquad t=3\ell,\qquad k=\ell^2,\qquad
+    \ell=\Bigl\lceil\frac{10^{12}(\eta_{\max}+3)^2S^2}{\min\{w,1\}}\Bigr\rceil,
+    \qquad S=\log\frac{q}{\min\{w,1\}}+\log(\eta_{\max}+3)+20 .
+\end{align}
+The precision $\xi$ is a fixed power of $w$ divided by $M$ and does not depend
+on the number of operators. This gives window closeness $10^{-4}$ and
+$D^{12}\Delta<10^{-5}$ for every $\eta\le\eta_{\max}$
+(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_long_interval_fourthOrder_soft_ld_word_family}).
+Matrix units cover the intervals of at most $4\ell$ sites. The resulting
+Theorems~5.8 and~5.9, on every interval, are
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_gapped_agsp} and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_low_density_agsp}. Their energy
+item is false as printed and is corrected; see
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_efficient_low_density_agsp.pdf}{the efficient-AGSP note}.
-\section{The source's parameter choices: what is checked here}
-The source text is not available to this formalization, so the printed
-parameter choices of Proposition \texttt{prop:Cheby-AGSP-eff} and Theorems
-\texttt{t:aisefficient} and \texttt{t:aisgaplessefficient} (source lines
-1309--1457) are not quoted in any note or docstring beyond the paraphrase
-that the efficient constructions use soft truncation of fourth order. In
-particular the sharp form of the improving operator in
-Proposition~\texttt{prop:Cheby-AGSP-eff} is not quoted anywhere, and every
-printed parameter clause other than the order is unverified here.
-What is now checked is the following.
+
+\section{The source's parameter choices}
+
+The proofs of Theorems~\texttt{t:aisefficient} and
+\texttt{t:aisgaplessefficient} (lines 1373--1457) take filter degree $k=\ell^2$,
+soft truncation of order four at a scale proportional to $\ell$, and
+$\ell=\Theta(\frac{\log n}{\mu}\log\frac{\log n}{\mu})$ under low density. The
+first two choices are those above. The formal window length has
+$S^2$ in place of the single logarithm. This changes the bounds only within the
+factors that $\tilde O$ absorbs, and the printed exponents hold.
+
+Two remarks on the order.
 \begin{itemize}
-    \item The fourth order is admissible in every corrected construction:
-          Definition \texttt{def:soft-trunc} and Lemma \texttt{lem:exp-approx}
-          allow $t\geq m\geq2$, the matrix product constructions need $t\geq3m$,
-          that is $t\geq12$, or $m<(\log2/2)\,t$.
-    \item Under the earlier coupled precision $\tau=(D^{24}M^{10})^{-1}$,
-          \leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget} shows
-          that the fourth order fails the residual budget
-          $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$.
-    \item Decoupling $\xi$ from $D$ (requiring only
-          $\xi\le w^4/(80000(M_{\mathrm{soft}}+8))$) resolves that obstacle,
-          yielding sharp exponents both at logarithmic order
-          $m=O(\log(\eta_{\max}+3)+\log(1/w))$ ($t=3T$) and directly at the
-          fourth-order choice $m=4$ with $t=3\ell$ and $k=\ell^2$ in
-          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}.
+    \item The matrix product constructions need $t\geq3m$, that is $t\geq12$, or
+          $m<(\log2/2)\,t$.
+    \item If the precision is tied to the number of operators,
+          $\tau=(D^{24}M^{10})^{-1}$, the fourth order fails the residual budget
+          $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget}).
+          It is not necessary to tie them, and the calibration above does not.
 \end{itemize}
 
 \bibliographystyle{plain}

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.Examples.EvenParity
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Examples.GHZ.GHZ
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -33,11 +35,10 @@ a nontrivial invariant orthogonal projection exist, the tensor is neither inject
 normal, and the twisted amplitudes are the sum of two injective bond-dimension-one MPS
 (Section III.A.4).
 
-The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` formalizes the
-`ℤ₂`-graded tensor-network setting, graded irreducibility, odd-type graded injectivity of
-`kitaevTensor`, parity mixing of the bosonic summands, and the even-type graded-injective
-reduction of two stacked Kitaev chains, resolving the former bosonic-only scope
-restriction recorded in `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
+The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` treats the chain as a
+`ℤ₂`-graded tensor: graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
+parity mixing of the bosonic summands, and the even-type graded-injective reduction of two
+stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 
 ## Main definitions
 * `MPSTensor.kitaevTwist` : the twist `Y = !![0, 1; -1, 0]`
@@ -66,6 +67,8 @@ restriction recorded in `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 - [arXiv:cond-mat/0010440](https://arxiv.org/abs/cond-mat/0010440) -- Kitaev,
   *Unpaired Majorana fermions in quantum wires*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -103,7 +106,7 @@ twist `Y = A¹`"). -/
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591 (`y² = -1`). -/
 theorem kitaevTwist_mul_self : kitaevTwist * kitaevTwist = -1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [kitaevTwist, Matrix.mul_apply]
+  simp [kitaevTwist, Matrix.one_fin_two]
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591. `(A¹)² = -1`. -/
 theorem kitaevTensor_one_mul_self : kitaevTensor 1 * kitaevTensor 1 = -1 :=
@@ -227,25 +230,29 @@ lines 1261–1263 (the matrices commute with `Y`); arXiv:1610.07849, `FermionicM
 line 289 ("reducible"). As a bosonic MPS the tensor is reducible: the projection onto
 the line spanned by `(1, i)` is a nontrivial invariant orthogonal projection. -/
 theorem kitaevTensor_not_isIrreducibleFamily : ¬ Kraus.IsIrreducibleFamily kitaevTensor := by
-  refine not_not.2 ⟨kitaevEigenProj, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  have hidem : kitaevEigenProj * kitaevEigenProj = kitaevEigenProj := by
+    simp only [kitaevEigenProj, Matrix.mul_fin_two]
+    ring_nf
+    simp only [Complex.I_sq]
+    norm_num
+  refine not_not.2 ⟨kitaevEigenProj, ⟨?_, hidem⟩, ?_, ?_, ?_⟩
   · ext a b
     fin_cases a <;> fin_cases b <;>
       simp [kitaevEigenProj, Matrix.conjTranspose_apply]
-  · ext a b
-    fin_cases a <;> fin_cases b <;>
-      simp [kitaevEigenProj, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;>
-      simp [Complex.I_sq] <;> ring
   · intro h
     have := congrFun (congrFun h 0) 0
     simp [kitaevEigenProj] at this
   · intro h
     have := congrFun (congrFun h 0) 1
     simp [kitaevEigenProj] at this
-  · intro i
-    ext a b
-    fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      simp [kitaevEigenProj, kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.sub_apply, Matrix.one_apply] <;> ring_nf <;> simp [Complex.I_sq]
+  · have hcomm : kitaevTwist * kitaevEigenProj = kitaevEigenProj * kitaevTwist := by
+      simp [kitaevEigenProj, kitaevTwist, neg_div]
+    intro i
+    have hi : kitaevTensor i * kitaevEigenProj = kitaevEigenProj * kitaevTensor i := by
+      fin_cases i
+      · simp
+      · exact hcomm
+    rw [Matrix.mul_assoc, hi, ← Matrix.mul_assoc, sub_mul, one_mul, hidem, sub_self, zero_mul]
 
 /-- The functional `M ↦ M₀₀ - M₁₁` annihilates every word of the tensor. -/
 private lemma kitaev_diag_sub_evalWord (w : List (Fin 2)) :
@@ -320,6 +327,14 @@ theorem kitaevTwistedCoeff_eq_add (w : List (Fin 2)) :
 
 /-! ### Bridge to the even-parity tensor -/
 
+/-- The even-parity MPS tensor: `A⁰ = (1/√2) I` and `A¹ = (1/√2) σx`.
+
+This generates the abelian group algebra `span{I, σx} ≅ ℂ[Z₂]` inside `M₂(ℂ)`.
+On a periodic chain of `N` sites, `Tr(A^{s₁} ⋯ A^{sN}) ∝ δ(∑sᵢ ≡ 0 mod 2)`,
+giving the equal superposition of even-parity bit strings. -/
+noncomputable def evenParityTensor : MPSTensor 2 2 := fun i =>
+  (1 / Real.sqrt 2 : ℂ) • (if i = 0 then 1 else pauliX)
+
 /-- Bridge: the diagonal gauge `diag(1, i)` relating the Kitaev tensor to the even-parity
 tensor. -/
 def kitaevGauge : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![1, Complex.I]
@@ -337,9 +352,10 @@ theorem kitaevTensor_mul_kitaevGauge (i : Fin 2) :
       ((Real.sqrt 2 : ℂ) * ![1, Complex.I] i) • (kitaevGauge * evenParityTensor i) := by
   have h2 : (Real.sqrt 2 : ℂ) * (1 / Real.sqrt 2) = 1 :=
     mul_one_div_cancel (by exact_mod_cast (Real.sqrt_pos.2 two_pos).ne')
-  rw [evenParityTensor, Matrix.mul_smul, smul_smul, mul_right_comm, h2, one_mul]
-  ext a b
-  fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [kitaevTwist, kitaevGauge, pauliX, Matrix.mul_apply, Fin.sum_univ_two]
+  have hX : kitaevGauge = !![1, 0; 0, Complex.I] := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> rfl
+  rw [evenParityTensor, Matrix.mul_smul, smul_smul, mul_right_comm, h2, one_mul, hX]
+  fin_cases i <;> simp [kitaevTwist, pauliX_literal]
 
 end MPSTensor

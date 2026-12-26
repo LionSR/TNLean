@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Matrix.MatrixRankOfFactor
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceCuts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # The next-nearest-neighbour controlled-Z tensor
 
-This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes
-(`docs/lecture-notes/mpu/MPU.tex`): the tensor with physical dimension `2`, bond index
+This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes:
+the tensor with physical dimension `2`, bond index
 `α = (α₁, α₂) ∈ {0,1}²` and letters
 \[
   U^{ij}_{(\alpha_1\alpha_2),(\beta_1\beta_2)}
@@ -52,6 +53,8 @@ The bond pair `(α₁, α₂)` is encoded in `Fin 4` as `2 α₁ + α₂` throug
 * Cirac, Perez-Garcia, Schuch, Verstraete, arXiv:1703.09188, Definition III.2 (simplicity) and
   definition `defnrl` (the cut ranks), whose definitions are applied here.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix
@@ -119,9 +122,14 @@ theorem czTensor_mul_czTensor (i k : Fin 2) :
   ext α β
   obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
   obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
-  rw [Matrix.mul_apply, ← czBond.sum_comp, Fintype.sum_prod_type]
-  fin_cases a₂ <;> fin_cases i <;> fin_cases b₁ <;>
-    simp [czTensor_apply_czBond, vecMulVec_apply, Pi.single_apply, czVec]
+  rw [Matrix.mul_apply, Fintype.sum_eq_single (czBond (a₂, i))]
+  · by_cases h : i = b₁ <;> by_cases h' : k = b₂ <;>
+      simp [czTensor_apply_czBond, vecMulVec_apply, czVec, h, h', eq_comm]
+  · intro γ hγ
+    obtain ⟨⟨c₁, c₂⟩, rfl⟩ := czBond.surjective γ
+    rw [czTensor_apply_czBond, ite_eq_right, zero_mul]
+    rintro ⟨-, rfl, rfl⟩
+    exact hγ rfl
 
 /-! ### The operator on a ring -/
 
@@ -263,13 +271,6 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
 
 /-! ### The blocking of two sites is simple -/
 
-/-- A letter of the blocking of two sites is the product of the two letters of the
-blocked words. -/
-theorem blockOp_czTensor_two_apply (I J : Fin 2 → Fin 2) :
-    czTensor.blockOp 2 (I, J) =
-      czTensor (I 0, J 0) * czTensor (I 1, J 1) :=
-  MPTensor.blockOp_two_apply czTensor I J
-
 /-- The bond basis vector \(|i_1 i_2\rangle\) of a blocked index \(\mathbf i = (i_1, i_2)\). -/
 noncomputable def czBlockBond (I : Fin 2 → Fin 2) : Fin 4 :=
   czBond (I 0, I 1)
@@ -291,7 +292,7 @@ of (c)). -/
 theorem blockOp_czTensor_two (I J : Fin 2 → Fin 2) :
     czTensor.blockOp 2 (I, J) =
       if I = J then vecMulVec (czBlockVec I) (Pi.single (czBlockBond I) 1) else 0 := by
-  rw [blockOp_czTensor_two_apply]
+  rw [MPTensor.blockOp_two_apply]
   split_ifs with h
   · subst h
     exact czTensor_mul_czTensor _ _
@@ -414,9 +415,14 @@ theorem rightRank_czTensor : r[czTensor] = 4 := by
   · ext ⟨i, β⟩ ⟨α, j⟩
     obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
     obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
-    fin_cases i <;> fin_cases j <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-      simp [sourceCutM₁, czTensor_apply_czBond, Matrix.mul_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single (i, b₁)]
+    · by_cases h : i = j <;> by_cases h' : b₂ = j <;>
+        simp [sourceCutM₁, czTensor_apply_czBond, h, h']
+    · rintro ⟨c, d⟩ hcd
+      rw [Matrix.of_apply, ite_eq_right, zero_mul]
+      rintro ⟨rfl, h⟩
+      rw [Equiv.symm_apply_apply, Prod.mk.injEq] at h
+      exact hcd (by rw [h.1])
   · ext ⟨i, b⟩ ⟨i', b'⟩
     fin_cases i <;> fin_cases i' <;> fin_cases b <;> fin_cases b' <;>
       simp [sourceCutM₁, czTensor_apply_czBond, Prod.ext_iff]
@@ -434,9 +440,15 @@ theorem leftRank_czTensor : ℓ[czTensor] = 4 := by
   · ext ⟨α, i⟩ ⟨j, β⟩
     obtain ⟨⟨a₁, a₂⟩, rfl⟩ := czBond.surjective α
     obtain ⟨⟨b₁, b₂⟩, rfl⟩ := czBond.surjective β
-    fin_cases i <;> fin_cases j <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-      simp [sourceCutM₂, czTensor_apply_czBond, Matrix.mul_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single (i, a₂)]
+    · obtain rfl | h'' := eq_or_ne a₂ b₁
+      · by_cases h : i = j <;> by_cases h' : b₂ = j <;>
+          simp [sourceCutM₂, czTensor_apply_czBond, h, h']
+      · simp [sourceCutM₂, czTensor_apply_czBond, h'', h''.symm]
+    · rintro ⟨c, d⟩ hcd
+      rw [Matrix.of_apply, ite_eq_right, zero_mul]
+      rintro ⟨rfl, h⟩
+      exact hcd (Prod.ext rfl (h.symm.trans (by rw [Equiv.symm_apply_apply])))
   · ext ⟨i, b⟩ ⟨i', b'⟩
     fin_cases i <;> fin_cases i' <;> fin_cases b <;> fin_cases b' <;>
       simp [sourceCutM₂, czTensor_apply_czBond, Prod.ext_iff]

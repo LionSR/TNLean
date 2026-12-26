@@ -3,18 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.StarSubalgebra.CommutingProduct
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Kronecker.SupportAlgebra
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # Direct GNVW normalization of the two one-site translations
@@ -38,7 +31,11 @@ The correction is recorded in
 `docs/paper-gaps/gnvw12_shift_example_subscript.tex`.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
 
@@ -46,7 +43,7 @@ variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
 This identifies the source Heisenberg shift orientation before enlarging
 the neighbourhood; GNVW, arXiv:0910.3675v2, lines 609--621 and 1251--1268. -/
 theorem quasiLocalTranslation_propagatesWithin_singleton (a : ℤ) :
-    PropagatesWithin (quasiLocalTranslation α a) {a} := by
+    PropagatesWithin (quasiLocalTranslation ℤ α a) {a} := by
   intro Λ z hz
   obtain ⟨A, rfl⟩ := hz
   rw [quasiLocalTranslation_quasiLocalObservable, regionSumset_singleton_right]
@@ -56,7 +53,7 @@ theorem quasiLocalTranslation_propagatesWithin_singleton (a : ℤ) :
 right, has the required nearest-neighbour presentation. Source: GNVW,
 arXiv:0910.3675v2, lines 609--621 and 1251--1268. -/
 theorem quasiLocalTranslation_propagatesWithin_neg_one :
-    PropagatesWithin (quasiLocalTranslation α (-1)) (Finset.Icc (-1) 1) := by
+    PropagatesWithin (quasiLocalTranslation ℤ α (-1)) (Finset.Icc (-1) 1) := by
   apply (quasiLocalTranslation_propagatesWithin_singleton α (-1)).mono
   intro a ha
   have ha' : a = -1 := Finset.mem_singleton.mp ha
@@ -67,7 +64,7 @@ theorem quasiLocalTranslation_propagatesWithin_neg_one :
 presentation; this is the direct inverse-orientation convention check
 for GNVW, arXiv:0910.3675v2, lines 609--621 and 1317--1329. -/
 theorem quasiLocalTranslation_propagatesWithin_one :
-    PropagatesWithin (quasiLocalTranslation α 1) (Finset.Icc (-1) 1) := by
+    PropagatesWithin (quasiLocalTranslation ℤ α 1) (Finset.Icc (-1) 1) := by
   apply (quasiLocalTranslation_propagatesWithin_singleton α 1).mono
   intro a ha
   have ha' : a = 1 := Finset.mem_singleton.mp ha
@@ -78,16 +75,16 @@ theorem quasiLocalTranslation_propagatesWithin_one :
 of the translated region, not just into it. This is the local content
 of the GNVW shift example, arXiv:0910.3675v2, lines 1251--1268. -/
 theorem range_quasiLocalTranslation_comp_quasiLocalObservable (a : ℤ) (Λ : Finset ℤ) :
-    ((quasiLocalTranslation α a).toStarAlgHom.comp (quasiLocalObservable α Λ)).range =
+    ((quasiLocalTranslation ℤ α a).toStarAlgHom.comp (quasiLocalObservable α Λ)).range =
       (quasiLocalObservable α (translateRegion a Λ)).range := by
   ext z
   constructor
   · rintro ⟨A, rfl⟩
     exact ⟨localTranslation α a Λ A,
-      (quasiLocalTranslation_quasiLocalObservable α a Λ A).symm⟩
+      (quasiLocalTranslation_quasiLocalObservable ℤ α a Λ A).symm⟩
   · rintro ⟨A, rfl⟩
     refine ⟨(localTranslation α a Λ).symm A, ?_⟩
-    change quasiLocalTranslation α a
+    change quasiLocalTranslation ℤ α a
       (quasiLocalObservable α Λ ((localTranslation α a Λ).symm A)) = _
     rw [quasiLocalTranslation_quasiLocalObservable, StarAlgEquiv.apply_symm_apply]
     rfl
@@ -182,7 +179,7 @@ theorem supportAlgebraMatrixSize_quasiLocalTranslation_neg_one_even (x : ℤ) :
         (Fin (Fintype.card (Config α (leftPair x)))) ℂ := by
     rw [(supportAlgebras_quasiLocalTranslation_neg_one x).1]
     exact (fullMatrixSubtypeEquiv (Config α (leftPair x))).trans
-      (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config α (leftPair x))))
+      (Matrix.reindexStarAlgEquiv ℂ ℂ (Fintype.equivFin (Config α (leftPair x))))
   have hsize := supportAlgebraMatrixSize_even_eq_of_equiv
     (quasiLocalTranslation_propagatesWithin_neg_one α) x e
   have hcard : Fintype.card (Config α (leftPair x)) = Fintype.card α * Fintype.card α := by
@@ -215,7 +212,7 @@ theorem supportAlgebraMatrixSize_quasiLocalTranslation_one_odd (x : ℤ) :
         (Fin (Fintype.card (Config α (rightPair x)))) ℂ := by
     rw [(supportAlgebras_quasiLocalTranslation_one x).2]
     exact (fullMatrixSubtypeEquiv (Config α (rightPair x))).trans
-      (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config α (rightPair x))))
+      (Matrix.reindexStarAlgEquiv ℂ ℂ (Fintype.equivFin (Config α (rightPair x))))
   have hsize := supportAlgebraMatrixSize_odd_eq_of_equiv
     (quasiLocalTranslation_propagatesWithin_one α) x e
   have hcard : Fintype.card (Config α (rightPair x)) = Fintype.card α * Fintype.card α := by

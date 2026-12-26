@@ -3,22 +3,38 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 
 /-!
-# Simultaneous blocking of a basis of normal tensors
+# Simultaneous block injectivity of a basis of normal tensors
 
-A basis of normal tensors admits one positive physical blocking for which the
-blocked representatives span their full product matrix algebra in one letter.
-This is the simultaneous block-injectivity statement of arXiv:1606.00608,
-lines 317--345, applied to the basis of normal tensors defined at lines
-271--274.
+A basis of normal tensors is stable under blocking, and the tuples of its words of one common
+positive length span the full product of the matrix algebras. For a tensor in canonical form with
+bond dimension `D` this length can be chosen at most `3 * D ^ 5`, which is Proposition
+`propblockinj` of arXiv:1606.00608.
+
+## Main statements
+
+* `MPSTensor.IsBasisOfNormalTensors.block`: stability under blocking.
+* `MPSTensor.IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop`: the common length.
+* `MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five`: Proposition
+  `propblockinj`.
+
+## References
+
+* arXiv:1606.00608, lines 227--231, 271--274 and 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -26,7 +42,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {D : ℕ}
 
 /-- Positive physical blocking preserves a basis of normal tensors.
 
@@ -65,151 +81,8 @@ theorem IsBasisOfNormalTensors.block {α : Type*} [Fintype α]
       simpa [e] using mpv_block_eq_mpv_blockConfig (B j) p (e.symm σ)
     · exact hLI (N * p) (lt_of_lt_of_le hN (Nat.le_mul_of_pos_right N hp))
 
-/-- A simultaneous length-`L` word span becomes a simultaneous one-letter
-span after blocking `L` physical sites. -/
-theorem wordTupleSpanTop_block_one {α : Type*}
-    {g : ℕ} {dim : Fin g → ℕ}
-    (B : (j : Fin g) → MPTensor α (Fin (dim j))) {L : ℕ}
-    (hSpan : WordTupleSpanTop B L) :
-    WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
-  unfold WordTupleSpanTop at hSpan ⊢
-  have hEq : wordTuple (fun j => Kraus.block (B j) L) 1 =
-      wordTuple B L ∘ Equiv.funUnique (Fin 1) (Fin L → α) := by
-    funext σ j
-    simp [wordTuple, Kraus.evalWord, Equiv.funUnique]
-  rw [hEq, Set.range_comp, (Equiv.funUnique (Fin 1) (Fin L → α)).surjective.range_eq,
-    Set.image_univ, hSpan]
-
-private theorem hasBlockSelectorWords_of_family_gaugeEquiv
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
-    {A B : (j : Fin g) → MPTensor α (Fin (dim j))} {S : ℕ}
-    (hSel : HasBlockSelectorWords A S)
-    (hGauge : ∀ j, GaugeEquiv (A j) (B j)) :
-    HasBlockSelectorWords B S := by
-  intro k
-  obtain ⟨c, hself, hoff⟩ := hSel k
-  refine ⟨c, ?_, ?_⟩
-  · obtain ⟨X, hX⟩ := hGauge k
-    calc
-      (∑ w, c w • Kraus.evalWord (B k) (List.ofFn w)) =
-          ∑ w, c w • ((X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ) *
-            Kraus.evalWord (A k) (List.ofFn w) *
-            ((X⁻¹ : GL (Fin (dim k)) ℂ) : Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) := by
-        apply Finset.sum_congr rfl
-        intro w _
-        rw [evalWord_gauge X hX]
-      _ = (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ) *
-          (∑ w, c w • Kraus.evalWord (A k) (List.ofFn w)) *
-          ((X⁻¹ : GL (Fin (dim k)) ℂ) : Matrix (Fin (dim k)) (Fin (dim k)) ℂ) := by
-        rw [Matrix.mul_sum, Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro w _
-        simp
-      _ = 1 := by
-        rw [hself]
-        simp
-  · intro j hjk
-    obtain ⟨X, hX⟩ := hGauge j
-    calc
-      (∑ w, c w • Kraus.evalWord (B j) (List.ofFn w)) =
-          ∑ w, c w • ((X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ) *
-            Kraus.evalWord (A j) (List.ofFn w) *
-            ((X⁻¹ : GL (Fin (dim j)) ℂ) : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) := by
-        apply Finset.sum_congr rfl
-        intro w _
-        rw [evalWord_gauge X hX]
-      _ = (X : Matrix (Fin (dim j)) (Fin (dim j)) ℂ) *
-          (∑ w, c w • Kraus.evalWord (A j) (List.ofFn w)) *
-          ((X⁻¹ : GL (Fin (dim j)) ℂ) : Matrix (Fin (dim j)) (Fin (dim j)) ℂ) := by
-        rw [Matrix.mul_sum, Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro w _
-        simp
-      _ = 0 := by
-        rw [hoff j hjk]
-        simp
-
-/-- Pairwise non-equivalent normal tensors have one common positive word length at
-which their labelled word evaluations span the full direct sum of matrix algebras.
-
-Let \(B_1,\ldots,B_g\) be normal tensors of positive bond dimension, in the spectral sense
-of arXiv:1606.00608, lines 233--235, no two of which
-are gauge equivalent up to a nonzero scalar.  Then there is \(L>0\) such that the
-tuples \((B_1^w,\ldots,B_g^w)\), for the words \(w\) of length \(L\), span
-\(\bigoplus_j M_{D_j}\).  Perron gauges put all tensors in left-canonical form,
-after which the block-injectivity argument gives simultaneous selectors.  The gauges
-are then removed and the resulting injectivity and selectors give the simultaneous
-span.
-
-The scalar in the non-equivalence hypothesis cannot be dropped: the tensors \(A\)
-and \(-A\) are not gauge equivalent in general, yet their words of each length are
-equal or opposite, so the tuples never span the direct sum.
-
-Source: arXiv:1606.00608, block injectivity of a basis of normal tensors at lines
-317--345; the argument uses only normality and pairwise non-equivalence up to a
-scalar of the tensors. -/
-theorem exists_positive_wordTupleSpanTop_of_isNormal
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hNormal : ∀ j, IsNormalTensor (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
-  classical
-  let : ∀ j : Fin g, NeZero (dim j) := fun j => ⟨(hdimPos j).ne'⟩
-  choose σ _hσ _hσfix hTP hGauge hPrim hIrr using
-    fun j => (hNormal j).exists_tpGauge
-  let prepared : (j : Fin g) → MPTensor α (Fin (dim j)) :=
-    fun j => Kraus.tpGauge (B j) (σ j)
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
-    intro j k hjk hdim hGPE
-    apply hDistinct j k hjk hdim
-    exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
-      (hGauge j) (by simpa [prepared] using hGPE) (hGauge k)
-  have hPreparedNormal : ∀ j, Kraus.IsNormal (prepared j) := by
-    intro j
-    exact isNormal_of_tp_primitive_irreducible
-      (prepared j) (hTP j) (hPrim j) (hIrr j)
-  obtain ⟨p, hp, hAtP⟩ :=
-    exists_common_isNBlkInjective_of_isNormal_leftCanonical
-      prepared hTP (fun j => (hdimPos j).ne') hPreparedNormal
-  have hAtLeastP : ∀ j n, p ≤ n → Kraus.IsNBlkInjective (prepared j) n := by
-    intro j n hpn
-    exact Kraus.isNBlkInjective_of_le hp (hAtP j) hpn
-  have hPreparedOverlap : ∀ k,
-      Filter.Tendsto (fun N => mpvOverlap (prepared k) (prepared k) N)
-        Filter.atTop (nhds (1 : ℂ)) :=
-    fun j =>
-      overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-        (prepared j) (hIrr j) (hTP j) (hPrim j)
-  have hPair : HasPairBlockSeparatingWords prepared
-      ((p + 1) + ((p + 1) + (p + 1))) :=
-    hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
-      prepared hIrr hTP hPreparedOverlap hPreparedDistinct
-      hAtP
-      (fun j => hAtLeastP j (p + 1) (by omega))
-      (fun j => hAtLeastP j ((p + 1) + ((p + 1) + (p + 1))) (by omega))
-      hp
-  let selectorLength :=
-    (g - 1) * ((p + 1) + ((p + 1) + (p + 1)))
-  have hPreparedSelectors : HasBlockSelectorWords prepared selectorLength := by
-    simpa [selectorLength] using
-      hasBlockSelectorWords_of_pairBlockSeparatingWords prepared hPair
-  have hSelectors : HasBlockSelectorWords B selectorLength :=
-    hasBlockSelectorWords_of_family_gaugeEquiv hPreparedSelectors
-      (fun j => (hGauge j).symm)
-  have hOriginalAtP : ∀ j, Kraus.IsNBlkInjective (B j) p := by
-    intro j
-    exact isNBlkInjective_of_gaugeEquiv (hAtP j) (hGauge j).symm
-  have hSpan : WordTupleSpanTop B (p + selectorLength) :=
-    wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords
-      B hOriginalAtP hSelectors
-  exact ⟨p + selectorLength, Nat.add_pos_left hp selectorLength, hSpan⟩
-
-/-- A basis of normal tensors has one common positive word length at which the
-labelled word evaluations span the full product matrix algebra.
-
-The BNT hypothesis supplies positive bond dimensions and excludes
-gauge-phase-equivalent duplicate representatives, the hypotheses of
-`exists_positive_wordTupleSpanTop_of_isNormal`.
+/-- A basis of normal tensors has one common positive word length at which the tuples of words span
+the full product matrix algebra.
 
 Source: arXiv:1606.00608, BNT definition at lines 271--274 and block
 injectivity at lines 317--345. -/
@@ -218,70 +91,61 @@ theorem IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop
     {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L :=
-  exists_positive_wordTupleSpanTop_of_isNormal hBNT.blocks_normal hBNT.blocks_dim_pos
-    hBNT.blocks_not_gaugePhaseEquiv
+  exists_positive_wordTupleSpanTop_of_isNormal (fun j ↦ (hBNT.blocks_normal j).isNormal)
+    hBNT.blocks_dim_pos hBNT.blocks_not_gaugePhaseEquiv
 
-/-- A simultaneous product-algebra word span makes each component block injective
-at the same length. -/
-theorem isNBlkInjective_of_wordTupleSpanTop
-    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
-    (B : (j : Fin g) → MPTensor α (Fin (dim j))) {L : ℕ}
-    (hSpan : WordTupleSpanTop B L) (j : Fin g) :
-    Kraus.IsNBlkInjective (B j) L := by
-  have : Fintype α := Fintype.ofFinite α
+variable {α : Type*} [Fintype α]
+
+/-- The representative dimensions in literal CPSV canonical-form data sum to at most
+the ambient bond dimension. -/
+theorem _root_.MPTensor.CanonicalFormData.sum_representative_dim_le
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) :
+    ∑ j : Fin data.phaseClasses.g,
+      data.dim (data.representativeIndex j) ≤ D := by
   classical
-  unfold Kraus.IsNBlkInjective
-  apply top_unique
-  intro M _
-  let target : (k : Fin g) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ :=
-    fun k => if h : k = j then cast (congrArg (fun n => Matrix (Fin n) (Fin n) ℂ)
-      (congrArg dim h.symm)) M else 0
-  have htarget : target ∈ Submodule.span ℂ (Set.range (wordTuple B L)) := by
-    rw [hSpan]
-    exact Submodule.mem_top
-  rcases (Submodule.mem_span_range_iff_exists_fun ℂ).mp htarget with ⟨c, hc⟩
-  apply (Submodule.mem_span_range_iff_exists_fun ℂ).2
-  refine ⟨c, ?_⟩
-  have hj := congrArg (fun X => X j) hc
-  simpa [target, wordTuple, Fintype.linearCombination_apply] using hj
+  let firstCopyIndex : Fin data.phaseClasses.g → Fin data.r := fun j =>
+    data.classCopyEquiv ⟨j, ⟨0, data.phaseClasses.copies_pos j⟩⟩
+  have hFirstCopyIndex : ∀ j, firstCopyIndex j = data.representativeIndex j := by
+    intro j
+    exact mpvPhaseClassData_enum_zero_eq_repr data.blocks j
+  have hInjective : Function.Injective firstCopyIndex := by
+    intro j k hjk
+    have hSigma := data.classCopyEquiv.injective hjk
+    exact congrArg Sigma.fst hSigma
+  calc
+    (∑ j : Fin data.phaseClasses.g,
+        data.dim (data.representativeIndex j)) =
+        ∑ j : Fin data.phaseClasses.g, data.dim (firstCopyIndex j) := by
+          apply Finset.sum_congr rfl
+          intro j _
+          rw [hFirstCopyIndex j]
+    _ = ∑ k ∈ Finset.image firstCopyIndex Finset.univ, data.dim k :=
+      (Finset.sum_image hInjective.injOn).symm
+    _ ≤ ∑ k ∈ Finset.univ, data.dim k :=
+      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = ∑ k : Fin data.r, data.dim k := rfl
+    _ ≤ D := data.total_dim_le
 
-/-- Representative word tuples of a CPSV basis of normal tensors span their product
-matrix algebra at every sufficiently large length.
+/-- **CPSV16 Proposition `propblockinj`.** A tensor in literal CPSV canonical form has a
+basis of normal tensors that becomes simultaneously block-injective after blocking a
+positive number `L ≤ 3 * D ^ 5` of sites.
 
-Starting from one positive simultaneous span, its component words remain injective at
-all larger lengths.  The original span also supplies fixed block selectors; concatenating
-an injective prefix with those selectors gives the simultaneous span at each large length.
+The conclusion is the one-letter span of the full product algebra of the chosen BNT.
 
-Source: arXiv:1606.00608, lines 317--345, used in Appendix C.3, Lemma L,
-lines 1835--1858. -/
-theorem IsBasisOfNormalTensors.eventually_wordTupleSpanTop
-    {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPSTensor d D} {B : (j : Fin g) → MPSTensor d (dim j)}
-    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
-    ∃ L₀ : ℕ, ∀ L ≥ L₀, WordTupleSpanTop B L := by
-  obtain ⟨p, hp, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
-  have hSelectors : HasBlockSelectorWords B p :=
-    hasBlockSelectorWords_of_wordTupleSpanTop B hSpan
-  have hAtP : ∀ j, Kraus.IsNBlkInjective (B j) p :=
-    fun j => isNBlkInjective_of_wordTupleSpanTop B hSpan j
-  exact eventually_wordTupleSpanTop_of_blockSelectorWords_of_isNBlkInjective
-    B hSelectors hp hAtP
-
-/-- A basis of normal tensors becomes simultaneously injective after one
-common positive blocking.
-
-The common positive word span is absorbed into one physical letter by
-blocking the same number of sites.
-
-Source: arXiv:1606.00608, BNT definition at lines 271--274 and block
-injectivity at lines 317--345. -/
-theorem IsBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
-    ∃ L : ℕ, 0 < L ∧
-      WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
-  obtain ⟨L, hL, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
-  exact ⟨L, hL, wordTupleSpanTop_block_one B hSpan⟩
+Source: arXiv:1606.00608, lines 317--345. -/
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five
+    {A : MPTensor α (Fin D)} [NeZero D] (hA : IsCanonicalForm A) :
+    ∃ g : ℕ, ∃ dim : Fin g → ℕ,
+      ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)),
+        IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
+        ∃ L : ℕ, 0 < L ∧ L ≤ 3 * D ^ 5 ∧
+          WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
+  obtain ⟨data⟩ := hA
+  have hBNT := data.isBasisOfNormalTensors_representatives
+  obtain ⟨L, hL, hLbound, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five
+    (fun j ↦ data.blocks (data.representativeIndex j)) (fun j ↦ (hBNT.blocks_normal j).isNormal)
+    hBNT.blocks_dim_pos hBNT.blocks_not_gaugePhaseEquiv (NeZero.pos D)
+    data.sum_representative_dim_le
+  exact ⟨data.phaseClasses.g, _, _, hBNT, L, hL, by omega, wordTupleSpanTop_block_one _ hSpan⟩
 
 end MPSTensor

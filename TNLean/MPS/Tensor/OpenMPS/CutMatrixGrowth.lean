@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
 
 /-!
 # Growth of the coefficient rank between two chain cuts
@@ -27,6 +25,8 @@ block cuts in `part2b_mps_protocol.tex`, lines 605–614. The coefficients are
 those of the cut matrix `cutMatrix (interval L 0 k)` of QICLean.
 -/
 
+@[expose] public section
+
 open ManyBody (interval cutMatrix RegionConfig ComplConfig)
 
 noncomputable section
@@ -38,7 +38,7 @@ namespace TNLean.MPS.AreaLaw
 /-! The only algebraic factorization is the installed QIC rank factorization.
 Its use with the actual rank includes rank zero and empty index types. -/
 private theorem rank_regroup_left
-    {α β γ : Type*} [Fintype β] [Fintype γ]
+    {α β γ : Type*} [Fintype β] [Finite γ]
     (f : α → β → γ → ℂ) :
     Matrix.rank ((fun ab c ↦ f ab.1 ab.2 c) : Matrix (α × β) γ ℂ) ≤
       Fintype.card β * Matrix.rank ((fun a bc ↦ f a bc.1 bc.2) : Matrix α (β × γ) ℂ) := by
@@ -63,7 +63,7 @@ private theorem rank_regroup_left
 /-- The reverse estimate is the same argument after transposition and swapping
 product coordinates. No second factorization argument is copied. -/
 private theorem rank_regroup_right
-    {α β γ : Type*} [Finite α] [Fintype β] [Fintype γ]
+    {α β γ : Type*} [Finite α] [Fintype β] [Finite γ]
     (f : α → β → γ → ℂ) :
     Matrix.rank ((fun a bc ↦ f a bc.1 bc.2) : Matrix α (β × γ) ℂ) ≤
       Fintype.card β * Matrix.rank ((fun ab c ↦ f ab.1 ab.2 c) : Matrix (α × β) γ ℂ) := by

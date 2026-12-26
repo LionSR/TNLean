@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
@@ -31,6 +37,8 @@ for the smaller source tensor. The inclusion need not be an isometry.
 
 This is the block-restriction step in GLM23 Appendix A preceding `decompopen`.
 -/
+
+@[expose] public section
 
 section
 

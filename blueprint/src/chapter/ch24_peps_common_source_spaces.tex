@@ -1,6 +1,11 @@
 \section{Common private source spaces}
 \label{sec:peps_common_source_spaces}
 
+\begin{tntensors}
+    \tndeclare{\eta,\eta_e,\eta_\xi,\widehat\eta_\xi,\eta^0_\xi}{state, green, wide=2}
+    \tndeclare{\pi_\xi,\rho_\xi,j_\xi,k_\xi,A,B,f_e,g_e}{gate, yellow}
+    \tndeclare{B_{\xi,p},B_{\xi,q}}{gate, blue, wide=2}
+\end{tntensors}
 \begin{definition}[Sources in prescribed pair slots]
     \label{def:peps_source_slots}
     \lean{QuantumCircuit.Party.SourceInventory.ofSlots}
@@ -15,7 +20,7 @@
     \uses{def:peps_source_inventory}
     Following \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
     (\texttt{04-compression.tex}, lines 253--267), an ordered list of distinct
-    party pairs $(p_e,q_e)$ ($p_e\ne q_e$) with complex inner product halfspaces
+    party pairs $(p_e,q_e)$ ($p_e\ne q_e$) with finite-dimensional halfspaces
     $U_e,V_e$ and vectors $\eta_e\in U_e\otimes V_e$ defines an ordered source
     list (normalized when $\|\eta_e\|=1$ for all $e$). For any original memory
     $\mathcal H$, its slot preparation map $Q_{\eta,\mathcal H}$ satisfies
@@ -73,20 +78,18 @@
     Each $j_\xi$ is an isometry with $\|\pi_\xi\|\le1$ and
     $\pi_\xi j_\xi=\Id_{U_\xi}$. For a second family $V_\xi$ with inclusions
     $k_\xi:V_\xi\to\widehat V$ and projections $\rho_\xi:\widehat V\to V_\xi$,
-    setting $\widehat\eta_\xi=(j_\xi\otimes k_\xi)\eta_\xi$ for
-    $\eta_\xi\in U_\xi\otimes V_\xi$ gives
-    \begin{align}
-        \|\widehat\eta_\xi\|                     & =\|\eta_\xi\|, &
-        (\pi_\xi\otimes\rho_\xi)\widehat\eta_\xi & =\eta_\xi.
-        \label{eq:peps_common_pair_recovery}
-    \end{align}
+    setting, for $\eta_\xi\in U_\xi\otimes V_\xi$,
+    \begin{tnmath}
+    \begin{equation} \tn{ \widehat\eta_\xi & } = \tn{ j_\xi & k_\xi \\ \eta_\xi & }
+        \qquad\text{gives}\qquad \|\widehat\eta_\xi\| = \|\eta_\xi\|, \qquad
+        \tn{ \pi_\xi & \rho_\xi \\ \widehat\eta_\xi & } = \tn{ \eta_\xi & }\,. \label{eq:peps_common_pair_recovery} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    From $\|j_\xi u\|=\|u\|$, $\|\pi_\xi u\|^2\le\sum_{\zeta}\|u_\zeta\|^2=\|u\|^2$,
-    $\pi_\xi j_\xi=\Id_{U_\xi}$, and $\rho_\xi k_\xi=\Id_{V_\xi}$, the tensor
-    map $j_\xi\otimes k_\xi$ is isometric and
-    $(\pi_\xi\otimes\rho_\xi)(j_\xi\otimes k_\xi)=\Id_{U_\xi\otimes V_\xi}$.
+    Coordinatewise, $\|j_\xi u\|=\|u\|$, $\|\pi_\xi u\|^2\le\sum_{\zeta}\|u_\zeta\|^2=\|u\|^2$,
+    $\pi_\xi j_\xi=\Id_{U_\xi}$ and $\rho_\xi k_\xi=\Id_{V_\xi}$, so $j_\xi\otimes k_\xi$ is isometric and
+    $\pi_\xi\otimes\rho_\xi$ undoes it.
 \end{proof}
 
 \begin{lemma}[Local maps on a prepared pair]
@@ -99,20 +102,16 @@
     \uses{def:peps_party_layout,def:peps_source_inventory}
     For continuous linear maps $A:U\to U'$ and $B:V\to V'$ at the endpoints of
     a pair source $\eta\in U\otimes V$ and any spectator memory $\mathcal H$,
-    applying $A$ and $B$ locally sends $u\otimes(v\otimes x)\mapsto Au\otimes(Bv\otimes x)$
-    and satisfies
-    \begin{align}
-        (A\otimes B\otimes\Id)P_{\eta,\mathcal H}
-         & =P_{(A\otimes B)\eta,\mathcal H},
-        \label{eq:peps_map_source_pair}
-    \end{align}
-    forming an allowed source-free composition when $\|A\|,\|B\|\le 1$.
+    applying $A$ and $B$ locally satisfies
+    \begin{tnmath}
+    \begin{equation} (A\otimes B\otimes\Id)P_{\eta,\mathcal H}
+        = \tn[down=\mathcal H]{ A & B & | \\ \eta & & | } = P_{(A\otimes B)\eta,\mathcal H}, \label{eq:peps_map_source_pair} \end{equation}
+    \end{tnmath}
+    an allowed source-free composition when $\|A\|,\|B\|\le 1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Verify (\ref{eq:peps_map_source_pair}) on elementary tensors
-    $\eta=u\otimes v$ and extend by linearity; $\|A\|,\|B\|\le 1$ gives
-    allowedness.
+    On $\eta=u\otimes v$ it sends $u\otimes(v\otimes x)$ to $Au\otimes(Bv\otimes x)$; extend by linearity.
 \end{proof}
 
 \begin{lemma}[Local contractions with a prepared tail]
@@ -138,6 +137,26 @@
     and compose on the right with $P_{T,\mathcal H}$.
 \end{proof}
 
+\begin{lemma}[Local contractions in every slot]
+    \label{thm:peps_slot_contractions}
+    \lean{QuantumCircuit.Party.SourceInventory.ofSlots_pairMap_expands}
+    \leanok
+    \uses{def:peps_source_slots,def:peps_source_expansion}
+    Let $f_e:U_e\to U'_e$ and $g_e:V_e\to V'_e$ be contractions at the slots $e$
+    of a finite source list with vectors $\eta_e\in U_e\otimes V_e$. For every
+    spectator memory $\mathcal H$ there is an allowed source-free composition $D$
+    with $DQ_{\eta,\mathcal H}=Q_{\eta',\mathcal H}$, where
+    $\eta'_e=\tninline{ \tn{ f_e & g_e \\ \eta_e & } }$\,.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_source_cons_mapL,thm:peps_source_expansion_operations}
+    Induct on the list: apply $f_e$ and $g_e$ at the first slot by
+    Lemma~\ref{thm:peps_source_cons_mapL} and the induction hypothesis to the
+    remaining slots, and compose by
+    Lemma~\ref{thm:peps_source_expansion_operations}.
+\end{proof}
+
 \begin{lemma}[Common spaces for normalized source lists]
     \label{thm:peps_common_source_lists}
     \lean{QuantumCircuit.Party.SourceInventory.common_ofSlots_expands}
@@ -151,20 +170,19 @@
     halfspaces in the reference pair order, normalized vectors
     $\widehat\eta_{\xi,e}$, and allowed source-free compositions $D_\xi$ such
     that for every spectator memory $\mathcal H$,
-    \begin{align}
+    \begin{align*}
         D_\xi Q_{\widehat\eta_\xi,\mathcal H}
          & =P_{S_\xi,\mathcal H}.
-        \label{eq:peps_common_list_recovery}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_source_ordering,thm:peps_common_pair_source,thm:peps_source_cons_mapL,thm:peps_source_expansion_operations}
+    \uses{thm:peps_source_ordering,thm:peps_common_pair_source,thm:peps_slot_contractions,thm:peps_source_expansion_operations}
     Reorder each $S_\xi$ by Lemma~\ref{thm:peps_source_ordering}, embed each
     slot into the orthogonal sums $\widehat U_e,\widehat V_e$ via
-    Lemma~\ref{thm:peps_common_pair_source}, and recover each slot by
-    (\ref{eq:peps_common_pair_recovery}), Lemma~\ref{thm:peps_source_cons_mapL},
-    and Lemma~\ref{thm:peps_source_expansion_operations}.
+    Lemma~\ref{thm:peps_common_pair_source}, and recover all slots by
+    (\ref{eq:peps_common_pair_recovery}) and
+    Lemma~\ref{thm:peps_slot_contractions}.
 \end{proof}
 
 \begin{lemma}[Local factorization in common private spaces]
@@ -198,32 +216,6 @@
     Lemma~\ref{thm:peps_party_factorization}.
 \end{proof}
 
-
-
-\begin{lemma}[Source preparations in finite coordinates]
-    \label{thm:peps_finite_source_coordinates}
-    \lean{QuantumCircuit.Party.SourceInventory.ofSlots_pairMap_expands}
-    \leanok
-    \uses{def:peps_source_slots,def:peps_source_expansion}
-    For a finite source list with halfspaces $U_e,V_e$ and a finite family
-    $\eta_{\xi,e}\in U_e\otimes V_e$, there exist $a_e,b_e\in\N$, isometries
-    $f_e:\C^{a_e}\to U_e$ and $g_e:\C^{b_e}\to V_e$, vectors
-    $\eta^0_{\xi,e}\in\C^{a_e}\otimes\C^{b_e}$ with
-    $(f_e\otimes g_e)\eta^0_{\xi,e}=\eta_{\xi,e}$ and
-    $\|\eta^0_{\xi,e}\|=\|\eta_{\xi,e}\|$, and allowed source-free compositions
-    $D_\xi$ satisfying $D_\xi Q_{\eta^0_\xi,\mathcal H}=Q_{\eta_\xi,\mathcal H}$
-    for every spectator memory $\mathcal H$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_source_cons_mapL,thm:peps_source_expansion_operations}
-    At each slot $e$ the halfspaces $U_e,V_e$ are finite-dimensional, so
-    orthonormal bases give isometries $f_e,g_e$ and coordinate vectors
-    $\eta^0_{\xi,e}$; compose the local isometries $f_e,g_e$ across the slots by
-    Lemmas~\ref{thm:peps_source_cons_mapL}
-    and~\ref{thm:peps_source_expansion_operations}.
-\end{proof}
-
 \begin{lemma}[The source-gate expansion in finite coordinates]
     \label{thm:peps_finite_source_gate}
     \lean{QuantumCircuit.Party.Word.exists_finite_source_gate}
@@ -235,23 +227,25 @@
     there exist common dimensions $a_e,b_e\in\N$ for every unordered pair in
     $P$, normalized vectors $\eta^0_{\xi,e}\in\C^{a_e}\otimes\C^{b_e}$, and
     local contractions $B_{\xi,p}$ such that
-    \begin{align}
+    \begin{align*}
         U_{\rm out}F_\xi
          & =\left(\bigotimes_{p\in P}B_{\xi,p}\right)
-        U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}, \notag \\
+        U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}, \\
         U_{\rm out}F
          & =\sum_{\xi\in\Xi}c_\xi
         \left(\bigotimes_{p\in P}B_{\xi,p}\right)
         U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}.
-        \label{eq:peps_finite_source_gate}
-    \end{align}
+    \end{align*}
+    For two parties $p,q$, with one source between them,
+    \begin{tnmath}
+        \[ U_{\rm out}F=\sum_{\xi\in\Xi} c_\xi\; \tn[down={\mathcal H_{{\rm in},p},\mathcal H_{{\rm in},q}}]{ B_{\xi,p} & & B_{\xi,q} & \\ | & \eta^0_\xi & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_common_party_maps,thm:peps_common_source_lists,thm:peps_finite_source_coordinates,thm:peps_party_factorization}
-    Combine Lemmas~\ref{thm:peps_common_party_maps}
-    and~\ref{thm:peps_common_source_lists} with
-    Lemma~\ref{thm:peps_finite_source_coordinates}, factor the resulting
-    source-free operations by party via Lemma~\ref{thm:peps_party_factorization},
-    and sum over $\xi\in\Xi$ with weights $c_\xi$.
+    \uses{thm:peps_common_party_maps}
+    Orthonormal bases of the halfspaces in Lemma~\ref{thm:peps_common_party_maps}
+    give the dimensions $a_e,b_e$ and the coordinate vectors
+    $\eta^0_{\xi,e}$; sum (\ref{eq:peps_common_party_maps}) over $\xi\in\Xi$ with
+    weights $c_\xi$.
 \end{proof}

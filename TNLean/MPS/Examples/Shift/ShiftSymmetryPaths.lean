@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # The finite endpoint of the literal three-swap circuit
@@ -22,6 +24,8 @@ the finite permutation identity. It does not identify the permutation matrix
 with an ancilla-enlarged MPO, construct a path, or define an action on the full
 enlarged operator algebra.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

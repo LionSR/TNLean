@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Network.DependentBond.ProductFormNetwork
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
 import QICLean.Analysis.ClusterExpansion.Temperature
-import TNLean.Network.DependentBond.ProductFormNetwork
 
 /-!
 # Native tensor networks approximating the normalized thermal state
@@ -35,6 +40,8 @@ The native tensor-network realization and normalized trace-norm assembly extend 
 printed statements of the source.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -62,6 +69,28 @@ variable {V κ : Type*} [Fintype V] [DecidableEq V] [PseudoMetricSpace V] [Nonem
   [Fintype κ] [DecidableEq κ]
 variable {X : V → Type u} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
 
+/-- The activity `max(1, Δ²) (e^{bJ} - 1) e^{(Δ+1)Jb}` of the cluster expansion at inverse
+temperature `b`, for interaction terms of norm at most `J` with overlap degree at most `Δ`. -/
+def clusterActivity (Δ : ℕ) (J b : ℝ) : ℝ :=
+  ((max 1 (Δ ^ 2) : ℕ) : ℝ) * ((Real.exp (b * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * b))
+
+/-- The relative error `exp(m N exp(-⌊l/(2R)⌋ log(x⁻¹))) - 1`, with `x = clusterActivity Δ J b`, of
+the `m`-th power of the cluster expansion of `N` terms truncated at diameter `l`. -/
+def clusterTruncationError (N Δ : ℕ) (J b R l : ℝ) (m : ℕ) : ℝ :=
+  Real.exp (m * (N * Real.exp (-(⌊l / (2 * R)⌋₊ /
+    (Real.log (clusterActivity Δ J b)⁻¹)⁻¹)))) - 1
+
+open Classical in
+/-- `σ` is a positive semidefinite operator of nonzero trace, whose trace approximates the partition
+function `Z = Tr e^{-βH}` within `ε Z` and whose normalization approximates the Gibbs state in trace
+norm within `2 ε`. -/
+def IsThermalApproximation {T : κ → Finset V} (Φ : ManyBody.Interaction X T) (β ε : ℝ)
+    (σ : Matrix (ManyBody.Config X) (ManyBody.Config X) ℂ) : Prop :=
+  let ρ := NormedSpace.exp (-(β • Φ.hamiltonian))
+  σ.PosSemidef ∧ σ.trace ≠ 0 ∧ |σ.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re ∧
+    (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ)ᴴ *
+      (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ))).trace.re ≤ 2 * ε
+
 /-- **Native operator network for the normalized thermal state at every temperature.**
 For any finite-range Hermitian interaction `Φ`, inverse temperature `β ≥ 0`, positive even
 factor count `m`, and truncation diameter `lproj ≥ 0` satisfying the cluster-expansion
@@ -80,46 +109,23 @@ theorem exists_thermalOperatorNetwork_traceNorm_le
     (hΔ : ∀ k, (SimpleGraph.overlapGraph T).degree k ≤ Δ) {lproj : ℝ} (hl : 0 ≤ lproj)
     (Φ : ManyBody.Interaction X T) (hh : ∀ k, (Φ.term k).IsHermitian) {J : ℝ}
     (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {β : ℝ} (hβ : 0 ≤ β) {m : ℕ} (hm : 0 < m) (hmeven : Even m)
-    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))))
-    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))) ≤ 1 / 2)
-    (hε : Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / m * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1 < 1) :
-    open Classical in
-    let near : V → V → Prop := fun i j ↦ dist i j ≤ lproj
-    let ρ := NormedSpace.exp (-(β • Φ.hamiltonian))
-    let ε := Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / m * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1
-    ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
-      (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
-      let σ' := operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1)
-      σ'.PosSemidef ∧
-      σ'.trace ≠ 0 ∧
-      |σ'.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re ∧
-      (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ')ᴴ *
-        (ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ'))).trace.re ≤ 2 * ε ∧
-      ∀ e : NearEdge near,
-        dist (nearHead e) (nearTail e) ≤ lproj ∧
-        Fintype.card (D e) ≤
-          ((2 ^ (Finset.univ.filter fun k ↦ dist (nearTail e) (c k) ≤ lproj + R).card + 1) *
-            (Fintype.card (X (nearTail e)) * Fintype.card (X (nearTail e)))) ^ m := by
+    (hxy0 : 0 < clusterActivity Δ J (β / m))
+    (hxy : clusterActivity Δ J (β / m) ≤ 1 / 2)
+    (hε : clusterTruncationError (Fintype.card κ) Δ J (β / m) R lproj m < 1) :
+    ∃ σ, IsThermalApproximation Φ β
+        (clusterTruncationError (Fintype.card κ) Δ J (β / m) R lproj m) σ ∧
+      HasOperatorNetwork σ lproj fun v ↦
+        ((2 ^ (Finset.univ.filter fun k ↦ dist v (c k) ≤ lproj + R).card + 1) *
+          (Fintype.card (X v) * Fintype.card (X v))) ^ m := by
   classical
   have : Nonempty (ManyBody.Config X) := ⟨fun v ↦ Classical.arbitrary (X v)⟩
-  obtain ⟨D, hDfin, A, heq, hpsd, hbond⟩ :=
+  obtain ⟨hpsd, hnet⟩ :=
     exists_operatorNetworkMatrix_truncatedExp_pow T c R lproj hRc hl Φ hh (β / m) hmeven
   have hnorm :=
     _root_.ClusterExpansion.re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam
       hR0 (dist_le_two_mul_of_centre hRc) hΔ lproj (Φ.isHermitian_hamiltonian hh)
       rfl hh hJ hβ hm hmeven hxy0 hxy hε
-  refine ⟨D, hDfin, A, hpsd, ?_, ?_, ?_, hbond⟩
-  · simpa only [heq] using hnorm.1
-  · simpa only [heq] using hnorm.2.1
-  · simpa only [heq] using hnorm.2.2
+  exact ⟨_, ⟨hpsd, hnorm⟩, hnet⟩
 
 /-- **Polynomial-growth thermal operator network approximation.**
 Combines `exists_thermalOperatorNetwork_traceNorm_le` with polynomial ball growth to give
@@ -138,42 +144,17 @@ theorem exists_thermalOperatorNetwork_traceNorm_le_of_polynomial_growth
       C * (⌈lproj + R⌉₊ + 1) ^ Ddim)
     (Φ : ManyBody.Interaction X T) (hh : ∀ k, (Φ.term k).IsHermitian) {J : ℝ}
     (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {β : ℝ} (hβ : 0 ≤ β) {m : ℕ} (hm : 0 < m) (hmeven : Even m)
-    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))))
-    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / m * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / m))) ≤ 1 / 2)
-    (hε : Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / m * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1 < 1) :
-    open Classical in
-    let near : V → V → Prop := fun i j ↦ dist i j ≤ lproj
-    let ρ := NormedSpace.exp (-(β • Φ.hamiltonian))
-    let ε := Real.exp (m * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / m * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / m))))⁻¹)⁻¹)))) - 1
-    ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
-      (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
-      let σ' := operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1)
-      σ'.PosSemidef ∧
-      σ'.trace ≠ 0 ∧
-      |σ'.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re ∧
-      (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ')ᴴ *
-        (ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ'))).trace.re ≤ 2 * ε ∧
-      ∀ e : NearEdge near,
-        dist (nearHead e) (nearTail e) ≤ lproj ∧
-        Fintype.card (D e) ≤
-          ((Fintype.card (X (nearTail e)) * Fintype.card (X (nearTail e))) *
-            (1 + 2 ^ (C * (⌈lproj + R⌉₊ + 1) ^ Ddim))) ^ m := by
-  classical
-  obtain ⟨D, hDfin, A, hpsd, htr, hZ, hnorm, hbond⟩ :=
+    (hxy0 : 0 < clusterActivity Δ J (β / m))
+    (hxy : clusterActivity Δ J (β / m) ≤ 1 / 2)
+    (hε : clusterTruncationError (Fintype.card κ) Δ J (β / m) R lproj m < 1) :
+    ∃ σ, IsThermalApproximation Φ β
+        (clusterTruncationError (Fintype.card κ) Δ J (β / m) R lproj m) σ ∧
+      HasOperatorNetwork σ lproj fun v ↦
+        ((Fintype.card (X v) * Fintype.card (X v)) *
+          (1 + 2 ^ (C * (⌈lproj + R⌉₊ + 1) ^ Ddim))) ^ m := by
+  obtain ⟨σ, hσ, hnet⟩ :=
     exists_thermalOperatorNetwork_traceNorm_le T c hR0 hRc hΔ hl Φ hh hJ hβ hm hmeven hxy0 hxy hε
-  refine ⟨D, hDfin, A, hpsd, htr, hZ, hnorm, fun e ↦ ⟨(hbond e).1, (hbond e).2.trans ?_⟩⟩
-  refine Nat.pow_le_pow_left ?_ m
-  rw [mul_comm, add_comm (2 ^ _)]
-  exact Nat.mul_le_mul_left _
-    (Nat.add_le_add_left (Nat.pow_le_pow_right (by omega) (hvolume (nearTail e))) 1)
+  exact ⟨σ, hσ, hnet.mono fun v ↦ bondBound_le_of_polynomial_growth v (hvolume v) m⟩
 
 /-- **Native purification ket network for the normalized thermal state.**
 Writing the positive even factor count as `m = 2 * k`, builds a native edge-dependent ket
@@ -190,21 +171,11 @@ theorem exists_thermalPurificationNetwork_traceNorm_le
     (hΔ : ∀ k, (SimpleGraph.overlapGraph T).degree k ≤ Δ) {lproj : ℝ} (hl : 0 ≤ lproj)
     (Φ : ManyBody.Interaction X T) (hh : ∀ k, (Φ.term k).IsHermitian) {J : ℝ}
     (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {β : ℝ} (hβ : 0 ≤ β) {k : ℕ} (hk : 0 < k)
-    (hxy0 : 0 < ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / (2 * k) * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / (2 * k)))))
-    (hxy : ((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-      ((Real.exp (β / (2 * k) * J) - 1) * Real.exp (((Δ : ℝ) + 1) * J * (β / (2 * k)))) ≤ 1 / 2)
-    (hε : Real.exp ((2 * k : ℕ) * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / (2 * k) * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / (2 * k)))))⁻¹)⁻¹)))) - 1 < 1) :
+    (hxy0 : 0 < clusterActivity Δ J (β / (2 * k)))
+    (hxy : clusterActivity Δ J (β / (2 * k)) ≤ 1 / 2)
+    (hε : clusterTruncationError (Fintype.card κ) Δ J (β / (2 * k)) R lproj (2 * k) < 1) :
     open Classical in
     let near : V → V → Prop := fun i j ↦ dist i j ≤ lproj
-    let ρ := NormedSpace.exp (-(β • Φ.hamiltonian))
-    let ε := Real.exp ((2 * k : ℕ) * (Fintype.card κ * Real.exp (-(⌊lproj / (2 * R)⌋₊ /
-        (Real.log (((max 1 (Δ ^ 2) : ℕ) : ℝ) *
-          ((Real.exp (β / (2 * k) * J) - 1) *
-            Real.exp (((Δ : ℝ) + 1) * J * (β / (2 * k)))))⁻¹)⁻¹)))) - 1
     ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
       (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
       let ψ : ((v : V) → X v × X v) → ℂ := network nearTail nearHead D A (fun _ ↦ 1)
@@ -212,11 +183,8 @@ theorem exists_thermalPurificationNetwork_traceNorm_le
         fun τ τ' ↦ ∑ s : ManyBody.Config X, ψ (fun v ↦ (τ v, s v)) * star (ψ (fun v ↦ (τ' v, s v)))
       σ' = _root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
           (_root_.ClusterExpansion.IsLargeDiam T lproj) Φ.term (β / (2 * (k : ℝ))) ^ (2 * k) ∧
-      σ'.PosSemidef ∧
-      σ'.trace ≠ 0 ∧
-      |σ'.trace.re - ρ.trace.re| ≤ ε * ρ.trace.re ∧
-      (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ')ᴴ *
-        (ρ.trace⁻¹ • ρ - σ'.trace⁻¹ • σ'))).trace.re ≤ 2 * ε ∧
+      IsThermalApproximation Φ β
+        (clusterTruncationError (Fintype.card κ) Δ J (β / (2 * k)) R lproj (2 * k)) σ' ∧
       ∀ e : NearEdge near,
         dist (nearHead e) (nearTail e) ≤ lproj ∧
         Fintype.card (D e) ≤
@@ -260,18 +228,13 @@ theorem exists_thermalPurificationNetwork_traceNorm_le
     _root_.ClusterExpansion.re_trace_sqrt_normalized_exp_sub_truncatedExp_pow_le_isLargeDiam
       hR0 (dist_le_two_mul_of_centre hRc) hΔ lproj (Φ.isHermitian_hamiltonian hh)
       rfl hh hJ hβ hm hmeven
-      (by rwa [h2k]) (by rwa [h2k]) (by simpa only [h2k] using hε)
+      (by rw [h2k]; exact hxy0) (by rw [h2k]; exact hxy)
+      (by rw [show β / ((2 * k : ℕ) : ℝ) = β / (2 * k) by rw [h2k]]; exact hε)
   rw [h2k] at hnorm
-  refine ⟨D, fun e ↦ Phalf.fintype (nearTail e), A, hred, ?_, ?_, ?_, ?_, fun e ↦
+  refine ⟨D, fun e ↦ Phalf.fintype (nearTail e), A, hred, ?_, fun e ↦
     ⟨near_nearHead_nearTail e, ?_⟩⟩
   · rw [hred]
-    exact hpsd
-  · rw [hred]
-    exact hnorm.1
-  · rw [hred, h2k]
-    exact hnorm.2.1
-  · rw [hred, h2k]
-    exact hnorm.2.2
+    exact ⟨hpsd, by simpa only [h2k, clusterTruncationError, clusterActivity] using! hnorm⟩
   · exact (ManyBody.ProductForm.card_index_pow P k (nearTail e)).trans_le
       (Nat.pow_le_pow_left (hPcard (nearTail e)) k)
 

@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Circuit.Model.UnitaryRing
 import TNLean.MPS.Tensor.VarianceOfAverages
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Averages over separated windows in a state prepared by a shallow circuit
@@ -31,6 +39,8 @@ that "every connected correlation for operators at a distance larger than `2T` v
 * `MPSPreparation.norm_sub_inner_smul_sq_le_of_isPreparedInDepth`: the variance bound.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators InnerProductSpace
 open QuantumCircuit
 
@@ -43,6 +53,24 @@ variable {d N : ℕ}
 /-- The sites `a, …, a + w - 1` of the ring, as a set of sites. -/
 def window (N a w : ℕ) : Finset (Fin N) := Finset.univ.filter fun k : Fin N ↦
     a ≤ k.val ∧ k.val < a + w
+
+/-- A window of length `L` has at most `L` sites. -/
+theorem card_window_le (N a L : ℕ) : (window N a L).card ≤ L := by
+  have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a)
+      (window N a L) (Finset.range L) := by
+    intro k hk
+    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hk
+    simp only [Finset.mem_coe, Finset.mem_range]
+    omega
+  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
+    intro i hi j hj heq
+    simp only [window, Finset.mem_coe, Finset.mem_filter,
+      Finset.mem_univ, true_and] at hi hj
+    have heq' : (i : ℕ) - a = (j : ℕ) - a := heq
+    exact Fin.ext (by omega)
+  simpa only [Finset.card_range] using
+    Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
 
 /-- An operator placed on the window `a, …, a + L - 1` acts on the sites `window N a L`. -/
 theorem placeAlong_chainWindow_mem_supportedOperators_window {L a : ℕ}
@@ -81,16 +109,6 @@ theorem inner_toLp_toEuclideanLin (ψ : Cfg d N → ℂ) (A : Matrix (Cfg d N) (
   simp only [Matrix.toLpLin_apply, PiLp.inner_apply, RCLike.inner_apply, dotProduct,
     Pi.star_apply, RCLike.star_def]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-
-/-- A vector with `star ψ ⬝ᵥ ψ = 1` is a unit vector of `EuclideanSpace`. -/
-theorem norm_toLp_eq_one {ψ : Cfg d N → ℂ} (hψ1 : star ψ ⬝ᵥ ψ = 1) :
-    ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ = 1 := by
-  have h := inner_toLp_toEuclideanLin ψ 1
-  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply] at h
-  rw [Matrix.one_mulVec, hψ1, inner_self_eq_norm_sq_to_K] at h
-  have h' : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ ^ 2 = 1 :=
-    Complex.ofReal_injective (by push_cast; exact h)
-  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h'
 
 /-- For a unit vector `χ` and an operator `F`, `‖⟪χ, F χ⟫‖ ≤ ‖F‖`. -/
 theorem norm_inner_apply_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -157,7 +175,7 @@ theorem norm_sub_inner_smul_sq_le_of_isPreparedInDepth {T w Δ n : ℕ} (hw : 0 
       γ ^ 2 * (3 * n * (2 * M ^ 2)) := by
   classical
   set χ : EuclideanSpace ℂ (Cfg d N) := WithLp.toLp 2 ψ
-  have hχ : ‖χ‖ = 1 := norm_toLp_eq_one hψ1
+  have hχ : ‖χ‖ = 1 := EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ1
   have hΔ : w ≤ Δ := by omega
   have hwin := fun k : Fin n ↦ window_lt_and_le (N := N) hw hΔ hn k.isLt
   set Xk : Fin n → Matrix (Cfg d N) (Cfg d N) ℂ := fun k ↦

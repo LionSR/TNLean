@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Chain.BinaryPhase
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import TNLean.MPS.Tensor.Chain.BinaryPhase
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Examples.CZX.CZXTensor
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Examples.CZX.CZXSquare
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # CZX: unitarity and the square of the undecorated operator
@@ -29,17 +31,9 @@ review's line 1472 write `D_L X^{⊗ L}`, which differs by `(-1)^L`; the review'
 order is the one used here. The CZX operator of arXiv:2405.00439, Section III.D, also carries
 Pauli `Z` factors and is not the undecorated operator used here.
 
-The stacked square has a word-level compression onto `-δ` whose sitewise intertwiner spaces
-vanish, and `CZXAnomaly` derives from this that the virtual algebra is not closed under
-conjugate transposition in these coordinates. The conjunction with physical unitarity below
-does not identify that failure with an anomaly invariant: the three-cocycle of the source
-(`dDSPTmodel.tex` lines 366–369, and the associator phase `φ` with
-`φ(CZX,CZX,CZX) = -1` at lines 438–470)
-requires a fusion-associator calculation that is not performed here.
-
 ## Shared definitions
 
-The following definitions are imported from `TNLean.MPS.Chain.BinaryPhase`.
+The following definitions are imported from `TNLean.MPS.Tensor.Chain.BinaryPhase`.
 
 * `CZXCompression.spinFlip`: the global spin flip of a periodic configuration.
 * `CZXCompression.czExponent`: the number of neighboring pairs of ones around the periodic
@@ -51,11 +45,8 @@ The following definitions are imported from `TNLean.MPS.Chain.BinaryPhase`.
   is the monomial matrix of the global spin flip with the controlled-`Z` sign.
 * `CZXCompression.mpo_czxTensor_mul_self`, `CZXCompression.mpo_mulTensor_czxTensor`: the
   operator squares to `(-1)^N` times the identity, the review's `O(A)² = (-1)^N I`.
-* `CZXCompression.czxTensor_isMPUPos`, `CZXCompression.czxTensor_isMPU`: the undecorated CZX
-  tensor is a matrix product unitary on every periodic chain of positive length.
-* `CZXCompression.czxTensor_isMPUPos_and_czxSquare_not_starClosed`: the operator is unitary
-  although the virtual algebra of the stacked square is not closed under conjugate
-  transposition.
+* `CZXCompression.czxTensor_isMPUPos`: the undecorated CZX tensor is a matrix product unitary
+  on every periodic chain of positive length.
 
 ## References
 
@@ -73,6 +64,8 @@ The explicit tensor and the operator identity were first recorded in
 `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example D
 (`ex:p5ft-czx`, lines 996–1037); that note is a verification record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -169,18 +162,5 @@ theorem czxTensor_isMPUPos : MPOTensor.IsMPUPos czxTensor := by
   intro N hN
   let : NeZero N := ⟨by omega⟩
   exact mpo_czxTensor_mem_unitaryGroup
-
-/-- The undecorated CZX tensor satisfies the established all-`N > 1` unitarity predicate. -/
-theorem czxTensor_isMPU : MPOTensor.IsMPU czxTensor :=
-  czxTensor_isMPUPos.isMPU
-
-/-- Physical unitarity at every positive length together with failure of star closure of
-the stacked-square virtual algebra in these coordinates. The second property follows from
-the absence of sitewise intertwiners with the target `-δ`, not from a three-cocycle
-calculation, and is not asserted to be an anomaly invariant. -/
-theorem czxTensor_isMPUPos_and_czxSquare_not_starClosed :
-    MPOTensor.IsMPUPos czxTensor ∧
-      ¬ ∀ i, (czxSquare i)ᴴ ∈ Algebra.adjoin ℂ (Set.range czxSquare) :=
-  ⟨czxTensor_isMPUPos, czxSquare_not_starClosed⟩
 
 end CZXCompression

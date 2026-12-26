@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
@@ -36,7 +38,7 @@ $X_1,X_2$ instead; the gates are the identity for either choice.
 * `MPOTensor.exists_simple_blockOp_two_eq_mpo_three_ne`: the parity witness, assembled from
   `isMPUSimple_parityIdentityTensor`, `isMPUSimple_parityNegativeIdentityTensor`,
   `blockOp_parityNegativeIdentityTensor_two` and
-  `mpo_parityNegativeIdentityTensor_three_ne`.
+  `mpo_parityNegativeIdentityTensor_ne_of_odd`.
 * `MPOTensor.parityIdentityTensor_exists_canonicalFormII`,
   `MPOTensor.parityNegativeIdentityTensor_exists_canonicalFormII`: both tensors are in
   canonical form II with fixed matrix `ρ = 1`.
@@ -51,6 +53,8 @@ $X_1,X_2$ instead; the gates are the identity for either choice.
 * `MPOTensor.sourceU_parity_eq`, `MPOTensor.sourceV_parity_eq`: the gates of the two tensors
   coincide entry by entry.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -73,22 +77,34 @@ theorem blockOp_parityNegativeIdentityTensor_two :
   rw [parityNegativeIdentityTensor, MPTensor.blockOp_smul]
   norm_num
 
-private theorem parity_mpo_identity_three : mpo parityIdentityTensor 3 = 1 :=
-  mpo_idTensor 2 3
+/-- On every periodic chain of length `N`, `parityIdentityTensor` generates the
+identity operator (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
+theorem mpo_parityIdentityTensor (N : ℕ) : mpo parityIdentityTensor N = 1 :=
+  mpo_idTensor 2 N
 
-private theorem parity_mpo_negative_three : mpo parityNegativeIdentityTensor 3 = -1 := by
-  rw [parityNegativeIdentityTensor, mpo_smul, parity_mpo_identity_three]
-  norm_num
+/-- On every periodic chain of length `N`, `parityNegativeIdentityTensor`
+generates `(-1)^N I` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
+equation `eq:mpu_standard_form_parity_closed`). -/
+theorem mpo_parityNegativeIdentityTensor (N : ℕ) :
+    mpo parityNegativeIdentityTensor N = ((-1 : ℂ) ^ N) • 1 := by
+  rw [parityNegativeIdentityTensor, mpo_smul, mpo_parityIdentityTensor]
 
-/-- On three sites the periodic operators of the identity tensor and of its negative differ:
-they are `1` and `-1` (the chapter's Example 6.4). -/
-theorem mpo_parityNegativeIdentityTensor_three_ne :
-    mpo parityNegativeIdentityTensor 3 ≠ mpo parityIdentityTensor 3 := by
-  rw [parity_mpo_negative_three, parity_mpo_identity_three]
+/-- The periodic operators of `parityNegativeIdentityTensor` and
+`parityIdentityTensor` agree at every even length
+(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
+theorem mpo_parityNegativeIdentityTensor_eq_of_even {N : ℕ} (hN : Even N) :
+    mpo parityNegativeIdentityTensor N = mpo parityIdentityTensor N := by
+  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow, one_smul]
+
+/-- The periodic operators of `parityNegativeIdentityTensor` and
+`parityIdentityTensor` disagree at every odd length
+(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
+theorem mpo_parityNegativeIdentityTensor_ne_of_odd {N : ℕ} (hN : Odd N) :
+    mpo parityNegativeIdentityTensor N ≠ mpo parityIdentityTensor N := by
+  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow]
   intro h
   have h00 := congrArg
-    (fun M : Matrix (Fin 3 → Fin 2) (Fin 3 → Fin 2) ℂ =>
-      M (fun _ => 0) (fun _ => 0)) h
+    (fun M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ ↦ M (fun _ ↦ 0) (fun _ ↦ 0)) h
   norm_num at h00
 
 /-- The bond-one identity tensor is a simple matrix product unitary. -/
@@ -124,7 +140,7 @@ theorem exists_simple_blockOp_two_eq_mpo_three_ne :
   refine ⟨parityIdentityTensor, parityNegativeIdentityTensor,
     isMPUSimple_parityIdentityTensor, isMPUSimple_parityNegativeIdentityTensor,
     blockOp_parityNegativeIdentityTensor_two.symm, ?_⟩
-  exact Ne.symm mpo_parityNegativeIdentityTensor_three_ne
+  exact (mpo_parityNegativeIdentityTensor_ne_of_odd (by decide)).symm
 
 /-! ### Source cuts, ranks, factors and gates -/
 
@@ -203,12 +219,12 @@ theorem leftRank_parityNegativeIdentityTensor : ℓ[parityNegativeIdentityTensor
 
 /-- The factor `δ_{q,i}` from the `(physical, virtual)` product index to a rank index, read
 through the value of the rank index. -/
-private def parityLegPV (n : ℕ) : Matrix (Fin 2 × Fin 1) (Fin n) ℂ :=
+def parityLegPV (n : ℕ) : Matrix (Fin 2 × Fin 1) (Fin n) ℂ :=
   fun p q ↦ if (q : ℕ) = (p.1 : ℕ) then 1 else 0
 
 /-- The factor `δ_{q,i}` from the `(virtual, physical)` product index to a rank index, read
 through the value of the rank index. -/
-private def parityLegVP (n : ℕ) : Matrix (Fin 1 × Fin 2) (Fin n) ℂ :=
+def parityLegVP (n : ℕ) : Matrix (Fin 1 × Fin 2) (Fin n) ℂ :=
   fun p q ↦ if (q : ℕ) = (p.2 : ℕ) then 1 else 0
 
 private theorem parityLegPV_mul_transpose {n : ℕ} (hn : n = 2) :
@@ -282,9 +298,9 @@ noncomputable def parityIdentitySourceFactors :
   X₁_weighted_isometry := by
     rw [parity_sourceWeight_one, Matrix.mul_one,
       parityLegPV_conjTranspose_mul rightRank_parityIdentityTensor]
-  X₂_isometry := parityLegVP_conjTranspose_mul leftRank_parityIdentityTensor
-  Y₁_mul_Z₁ := parityLegVP_transpose_mul rightRank_parityIdentityTensor
-  Y₂_mul_Z₂ := parityLegPV_transpose_mul leftRank_parityIdentityTensor
+  X₂_isometry := by exact parityLegVP_conjTranspose_mul leftRank_parityIdentityTensor
+  Y₁_mul_Z₁ := by exact parityLegVP_transpose_mul rightRank_parityIdentityTensor
+  Y₂_mul_Z₂ := by exact parityLegPV_transpose_mul leftRank_parityIdentityTensor
 
 /-- The displayed source factors of the negative identity tensor for the weight `ρ = 1`:
 $X_1=X_2=I$ and $Y_1=Y_2=Z_1=Z_2=-I$, with entries read through the value of the rank index
@@ -310,7 +326,7 @@ noncomputable def parityNegativeSourceFactors :
   X₁_weighted_isometry := by
     rw [parity_sourceWeight_one, Matrix.mul_one,
       parityLegPV_conjTranspose_mul rightRank_parityNegativeIdentityTensor]
-  X₂_isometry := parityLegVP_conjTranspose_mul leftRank_parityNegativeIdentityTensor
+  X₂_isometry := by exact parityLegVP_conjTranspose_mul leftRank_parityNegativeIdentityTensor
   Y₁_mul_Z₁ := by
     rw [Matrix.neg_mul, Matrix.mul_neg, neg_neg,
       parityLegVP_transpose_mul rightRank_parityNegativeIdentityTensor]

@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.Simple.SourceYOneNormalization
 import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 
 /-!
 # Physical-adjoint factors for the actual supplied source decompositions
@@ -29,6 +34,8 @@ Source: arXiv:1703.09188, `PropChiral`, lines 1237–1252, with source
 normalizations `Y1Y1X1X1` and `YZ=1`, lines 487–506; the Y Gram formulas are
 arXiv:2502.20257, `eq:MPUnice3`, lines 1326–1398.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 

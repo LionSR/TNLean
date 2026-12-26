@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Exact.ExactFiniteException
+module
+
+public import TNLean.Network.Party.PartyColumnInput
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
 import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 
 /-!
@@ -45,6 +49,8 @@ the routing step. The small sizes and the final constants are handled in
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. These are original proofs; no OpenAI
   Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
-import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
+public import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Boolean circuits for complex fixed-point dot products
@@ -19,15 +22,18 @@ This is the dot-product circuit for Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
-open Std.Sat
-open scoped Std.Sat.AIG
+@[expose] public section
+
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit.ArctanCircuit
 
 variable {α : Type} [Hashable α] [DecidableEq α]
 variable {aig : AIG α} {w : ℕ}
 
-private def shiftIndex (w f i : ℕ) : ℕ := if f + i < w then f + i else w - 1
+/-- The bit position `f + i`, limited to the last bit of a word of width `w`. -/
+def shiftIndex (w f i : ℕ) : ℕ := if f + i < w then f + i else w - 1
 
 private theorem shiftIndex_lt {w f i : ℕ} (hi : i < w) : shiftIndex w f i < w := by
   unfold shiftIndex
@@ -37,7 +43,8 @@ private theorem shiftIndex_lt {w f i : ℕ} (hi : i < w) : shiftIndex w f i < w 
 Positions above its last bit copy the sign bit. -/
 def Word.sshiftRight {v : (α → Bool) → BitVec w} (r : Word aig v) (f : ℕ) :
     Word aig (fun a ↦ (v a).sshiftRight f) where
-  refs := ⟨Vector.ofFn fun i : Fin w ↦ r.refs.refs[shiftIndex w f i]'(shiftIndex_lt i.isLt),
+  refs := ⟨Vector.ofFn fun i : Fin w ↦ r.refs.refs[shiftIndex w f i]'(by
+    exact shiftIndex_lt i.isLt),
     fun hi ↦ by rw [Vector.getElem_ofFn]; apply r.refs.hrefs⟩
   correct := by
     intro a i hi
@@ -99,13 +106,15 @@ def complexSelectCoefficient (flag : AIG.Ref aig) (z₀ z₁ : ComplexWord w) :
   complexSelect ⟨flag, fun _ ↦ rfl⟩
     ⟨constant aig z₁.1, constant aig z₁.2⟩ ⟨constant aig z₀.1, constant aig z₀.2⟩
 
-private def complexAdd (r : ComplexWordRef aig u) (s : ComplexWordRef aig v) :
+/-- Compile the sum of two complex words. -/
+def complexAdd (r : ComplexWordRef aig u) (s : ComplexWordRef aig v) :
     Built aig (24 * w) (fun g ↦ ComplexWordRef g (fun a ↦ (u a).add (v a))) :=
   ((add r.real s.real).bind fun h re ↦
     (add (r.imag.cast h) (s.imag.cast h)).map fun h' im ↦
       (⟨re.cast h', im⟩ : ComplexWordRef _ (fun a ↦ (u a).add (v a)))).enlarge (by omega)
 
-private def complexRawMul (r : ComplexWordRef aig u) (s : ComplexWordRef aig v) :
+/-- Compile the product of two complex words at the product scale, without a shift. -/
+def complexRawMul (r : ComplexWordRef aig u) (s : ComplexWordRef aig v) :
     Built aig (60 * w ^ 2 + 48 * w) (fun g ↦ ComplexWordRef g (fun a ↦ (u a).rawMul (v a))) :=
   ((mul r.real s.real).bind fun h₁ rr ↦
     (mul (r.imag.cast h₁) (s.imag.cast h₁)).bind fun h₂ ii ↦

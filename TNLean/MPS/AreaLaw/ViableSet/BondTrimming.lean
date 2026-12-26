@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
-import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
+public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -25,6 +24,8 @@ The operation is the bond-trimming step of Landau, Vazirani and Vidick, arXiv:13
 `(48 L)² r`, using the corrected single-cut estimate. The correction is recorded at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace Kronecker
@@ -46,7 +47,7 @@ theorem mul_sqrt_bondTrimmingRadius_le (L D : ℕ) :
   rw [mul_pow, Real.sq_sqrt (by positivity), ← mul_div_assoc]
   apply (div_le_iff₀ (by positivity)).mpr
   simp only [bondTrimmingRadius, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-  nlinarith
+  linarith
 
 /-- Successive Schmidt trimming of a vector on the first `i ≤ L` sites.
 Source: LVV13, `algo53.tex`, the bond-trimming step, lines 549–559. -/
@@ -277,9 +278,7 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     rw [P.symm.norm_map, norm_rightApply_eq_of_isometry W hW]
     exact (norm_leftColumnwiseSchmidtTrim_le hi m u).trans_eq hu
   have hφv : 1 - 2 * (1 / 12 + 1 / 48) ≤ ‖⟪φ, v⟫_ℂ‖ :=
-    one_sub_two_mul_add_le_norm_inner hφ hv hΓ
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
+    one_sub_two_mul_add_le_norm_inner hφ hv hΓ (by rwa [norm_inner_symm]) (by rwa [norm_inner_symm])
   have herr := norm_inner_sub_leftColumnwiseSchmidtTrim_rightApply_le hi m u W hW v D hvrank
   rw [hu, hv, mul_one, mul_one] at herr
   have hbudget : (i - 1 : ℕ) * √((D : ℝ) / (m + 1)) ≤ 1 / 48 :=
@@ -288,11 +287,11 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
   have herr' : ‖⟪φ - w, v⟫_ℂ‖ ≤ 1 / 48 := herr.trans hbudget
   have htri := norm_sub_norm_le ⟪φ, v⟫_ℂ ⟪w, v⟫_ℂ
   rw [← inner_sub_left] at htri
-  have hwv : 1 - 11 / 48 ≤ ‖⟪w, v⟫_ℂ‖ := by linarith
+  have hwv : 1 - 11 / 48 ≤ ‖⟪w, v⟫_ℂ‖ := by linarith only [hi, hφv, herr, hbudget, htri]
   have hw0 : 0 < ‖w‖ := by
     have hcs := norm_inner_le_norm (𝕜 := ℂ) w v
     rw [hv, mul_one] at hcs
-    linarith
+    linarith only [hi, hφv, herr, hbudget, htri, hcs]
   let z := ((‖w‖⁻¹ : ℝ) : ℂ) • w
   have hz : ‖z‖ = 1 := by
     rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_of_pos hw0,
@@ -301,18 +300,16 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     rw [norm_inner_symm, inner_smul_right, norm_mul, Complex.norm_real,
       Real.norm_eq_abs, abs_inv, abs_of_pos hw0, inv_mul_eq_div,
       norm_inner_symm v w, le_div_iff₀ hw0]
-    nlinarith
+    linarith only [hi, hw, hφv, herr, hbudget, htri]
   have hΓz : 7 / 12 ≤ ‖⟪Γ, z⟫_ℂ‖ := by
-    have ha1 : ‖⟪Γ, v⟫_ℂ‖ ≤ 1 := by
-      simpa only [hΓ, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) Γ v
     have hb1 : ‖⟪z, v⟫_ℂ‖ ≤ 1 := by
       simpa only [hz, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) z v
     have ha : 1 - ‖⟪Γ, v⟫_ℂ‖ ^ 2 ≤ 1 / 24 := by
-      nlinarith [sq_nonneg (‖⟪Γ, v⟫_ℂ‖ - 47 / 48)]
+      nlinarith only [sq_nonneg (‖⟪Γ, v⟫_ℂ‖ - 47 / 48), hΓv]
     have hb : 1 - ‖⟪z, v⟫_ℂ‖ ^ 2 ≤ 2 / 3 := by
-      nlinarith [sq_nonneg (‖⟪z, v⟫_ℂ‖ - 37 / 48)]
+      nlinarith only [sq_nonneg (‖⟪z, v⟫_ℂ‖ - 37 / 48), hzv]
     have hb0 : 0 ≤ 1 - ‖⟪z, v⟫_ℂ‖ ^ 2 := by
-      nlinarith [norm_nonneg ⟪z, v⟫_ℂ]
+      nlinarith only [norm_nonneg ⟪z, v⟫_ℂ, hzv, hb1]
     have hsqrt : √((1 - ‖⟪Γ, v⟫_ℂ‖ ^ 2) *
         (1 - ‖⟪z, v⟫_ℂ‖ ^ 2)) ≤ 1 / 6 := by
       apply (Real.sqrt_le_left (by norm_num)).mpr
@@ -321,11 +318,11 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
       mul_le_mul (by linarith only [hΓv]) (by linarith only [hzv])
         (by norm_num) (norm_nonneg _)
     have hoverlap := norm_inner_ge_mul_sub_sqrt (𝕜 := ℂ) hΓ hz hv
-    linarith
-  refine ⟨?_, hw, hz, hΓz, ?_⟩
+    linarith only [hsqrt, hprod, hoverlap]
+  with_reducible_and_instances refine ⟨?_, hw, hz, hΓz, ?_⟩
   · have hcs := norm_inner_le_norm (𝕜 := ℂ) w v
     rw [hv, mul_one] at hcs
-    linarith
+    linarith only [hi, hφv, herr, hbudget, htri, hcs]
   · exact (leftSupportSubmodule _).smul_mem _
       (leftColumnwiseSchmidtTrim_mem_leftSupportSubmodule hi m S u W hcols)
 
@@ -351,7 +348,7 @@ theorem isViableMPS_bondTrimSet_of_columns_with_reserve [DecidableEq β] (hi : i
   refine ⟨card_bondTrimSet_le hi _ S,
     fun t ht ↦ isLeftOpenMPS_of_mem_bondTrimSet hi _ S ht, _, hz, ?_, hsupport⟩
   rw [norm_inner_symm]
-  linarith
+  linarith only [hi, hoverlap]
 
 /-- Independent bond trimming preserves `1 / 2`-viability when the input contains the columns
 of the size-trimming witness. The reference is a unit matrix product state of overlap at
@@ -374,6 +371,6 @@ theorem isViableMPS_bondTrimSet_of_columns [DecidableEq β] (hi : i ≤ L)
   obtain ⟨hcard, hbond, z, hz, hoverlap, hsupport⟩ :=
     isViableMPS_bondTrimSet_of_columns_with_reserve hi S u W hW hu hcols Γ hΓ
       hΓu v hv hΓv D hvrank
-  exact ⟨hcard, hbond, z, hz, by linarith, hsupport⟩
+  exact ⟨hcard, hbond, z, hz, by linarith only [hoverlap], hsupport⟩
 
 end TNLean.MPS.AreaLaw

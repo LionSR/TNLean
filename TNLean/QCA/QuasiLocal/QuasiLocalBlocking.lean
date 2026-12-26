@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.AlgebraicBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.QuasiLocal.AlgebraicBlocking
 
 /-!
 # Blocking quasi-local observables
@@ -29,9 +30,13 @@ conjugation, or transport of the QCA predicate.
   2313--2320.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
@@ -107,13 +112,6 @@ lemma quasiLocalBlocking_symm_quasiLocalObservable_expandedRegion
   simp only [SpinSystem.quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalBlocking_symm_algebraicToQuasiLocal,
     algebraicLocalBlocking_symm_localObservable_expandedRegion]
-
-/-- Quasi-local blocking preserves the operator norm. -/
-@[simp]
-lemma norm_quasiLocalBlocking (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (L : ℕ) [NeZero L] (A : QuasiLocalAlgebra (Fin L → α)) :
-    ‖quasiLocalBlocking α L A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (quasiLocalBlocking α L) A
 
 /-- Quasi-local blocking is an operator-norm isometry. -/
 lemma quasiLocalBlocking_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]

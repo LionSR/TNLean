@@ -3,39 +3,36 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Order.Prod.Lex.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
 
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The periodic (torus) lattice graph for the translation-invariant normal PEPS proof
 
 The translationally invariant square-lattice theorem of the normal PEPS proof
-(arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`) is stated on a lattice with **no boundary
 and no preferred origin**: one tensor is repeated at every site, and translation
 acts as a symmetry of the network. The finite model of such a lattice is the
 discrete torus: the vertex set is `ZMod width × ZMod height` with cyclic
 nearest-neighbour edges, on which the coordinate translations are graph
-automorphisms (see `TNLean/PEPS/TorusTranslation.lean`).
+automorphisms (see `TNLean/PEPS/Graph/Torus/TorusTranslation.lean`).
 
 The open rectangular model `QICLean/ManyBody/Sites/Lattice/Square.lean` has a boundary
 that breaks translation: its boundary edges have no interior margin, so the
-every-edge blocking construction only reaches interior edges
-(`docs/paper-gaps/peps_normal_ft_section3_route.tex`, remaining obligation 4).
-The torus removes the boundary, so on it every edge is interior and the
-construction is complete (same note, remaining obligation 6). This file records
-the torus geometry; the transport of the interior-edge blocking argument from
-the open lattice onto the torus is a separate step.
+blocking around an edge exists only for interior edges
+(`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Blocking around an edge").
+On the torus every edge is a translate of an interior edge. This file defines the torus graph.
 
 The vertex coordinate ring `ZMod width` is finite and nontrivial exactly when
 `1 < width`, recorded as the instances `[NeZero width]` (finiteness) and
 `[Fact (1 < width)]` (nontriviality, hence no self-loops); likewise for the
 vertical coordinate. The torus is genuinely a cycle in each direction precisely
-under `1 < width` and `1 < height`, matching the source's large periodic lattice.
+under `1 < width` and `1 < height`, matching the source's large periodic lattice. A larger
+lower bound on a period supplies the smaller ones by instances.
 
 ## Design note on the vertex linear order
 
@@ -60,21 +57,40 @@ four legs (`torusIncidentLegEquiv`).
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
 namespace TNLean
 namespace PEPS
 
+/-! ### Lower bounds on a period
+
+The constructions on the torus ask for periods greater than one, two, up to seven. A larger lower
+bound supplies the smaller ones. -/
+
+instance fact_one_lt {n : ℕ} [h : Fact (2 < n)] : Fact (1 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_two_lt {n : ℕ} [h : Fact (3 < n)] : Fact (2 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_three_lt {n : ℕ} [h : Fact (4 < n)] : Fact (3 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_four_lt {n : ℕ} [h : Fact (5 < n)] : Fact (4 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_five_lt {n : ℕ} [h : Fact (6 < n)] : Fact (5 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_six_lt {n : ℕ} [h : Fact (7 < n)] : Fact (6 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
 /-- The vertex set of the discrete torus of size `width × height`: pairs of
 periodic horizontal and vertical coordinates.  Translation acts on it by
-coordinate addition (see `TNLean/PEPS/TorusTranslation.lean`).
+coordinate addition (see `TNLean/PEPS/Graph/Torus/TorusTranslation.lean`).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 is set on a lattice on which translation is a symmetry. -/
 abbrev TorusVertex (width height : ℕ) : Type :=
@@ -138,7 +154,7 @@ instance instLinearOrderTorusVertex (width height : ℕ) [NeZero width] [NeZero 
 and horizontal coordinates differing by one, the difference taken cyclically in
 `ZMod width`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`, where the edge blocking is applied to
 horizontal and vertical lattice edges. -/
 def torusHorizontalNeighbor {width height : ℕ}
@@ -149,7 +165,7 @@ def torusHorizontalNeighbor {width height : ℕ}
 and vertical coordinates differing by one, the difference taken cyclically in
 `ZMod height`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def torusVerticalNeighbor {width height : ℕ}
     (v w : TorusVertex width height) : Prop :=
@@ -178,10 +194,10 @@ vertical edges.  The nontriviality instances `[Fact (1 < width)]` and
 `[Fact (1 < height)]` make `1 ≠ 0` in each coordinate ring, so a vertex is never
 its own cyclic neighbour and the graph is loopless.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 is set on a periodic lattice. -/
-def torusGraph (width height : ℕ) [NeZero width] [NeZero height]
+def torusGraph (width height : ℕ)
     [Fact (1 < width)] [Fact (1 < height)] : SimpleGraph (TorusVertex width height) where
   Adj v w := torusHorizontalNeighbor v w ∨ torusVerticalNeighbor v w
   symm := ⟨by
@@ -219,7 +235,7 @@ instance instDecidableRelTorusGraphAdj (width height : ℕ) [NeZero width] [NeZe
 
 /-- A vertex and its cyclic right neighbour `(x + 1, y)` are adjacent.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem torusGraph_adj_right {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (x : ZMod width) (y : ZMod height) :
     (torusGraph width height).Adj (x, y) (x + 1, y) :=
@@ -227,7 +243,7 @@ theorem torusGraph_adj_right {width height : ℕ} [NeZero width] [NeZero height]
 
 /-- A vertex and its cyclic upper neighbour `(x, y + 1)` are adjacent.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem torusGraph_adj_up {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (x : ZMod width) (y : ZMod height) :
     (torusGraph width height).Adj (x, y) (x, y + 1) :=
@@ -243,18 +259,18 @@ vertical matrix" of the source's translation-invariant reduction. -/
 /-- An edge of the torus graph is **horizontal** when its endpoints are horizontal
 cyclic neighbours.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 def IsHorizontalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) : Prop :=
-  torusHorizontalNeighbor e.1.1 e.1.2
+  torusHorizontalNeighbor e.val.1 e.val.2
 
 /-- An edge of the torus graph is **vertical** when its endpoints are vertical
 cyclic neighbours.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 def IsVerticalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) : Prop :=
-  torusVerticalNeighbor e.1.1 e.1.2
+  torusVerticalNeighbor e.val.1 e.val.2
 
 instance instDecidableIsHorizontalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
@@ -268,11 +284,11 @@ instance instDecidableIsVerticalTorusEdge {width height : ℕ} [NeZero width] [N
 
 /-- Every edge of the torus graph is horizontal or vertical.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem torusEdge_horizontal_or_vertical {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
     IsHorizontalTorusEdge e ∨ IsVerticalTorusEdge e :=
-  e.2.2
+  e.property.2
 
 /-- No edge of the torus graph is both horizontal and vertical.  A horizontal edge
 keeps the vertical coordinate fixed and shifts the horizontal one by one; a
@@ -280,19 +296,24 @@ vertical edge does the reverse.  If an edge were both, the horizontal coordinate
 would be both fixed and shifted by one, forcing `1 = 0`, impossible by
 nontriviality.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem torusEdge_not_horizontal_and_vertical {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
     ¬ (IsHorizontalTorusEdge e ∧ IsVerticalTorusEdge e) := by
   rintro ⟨hHorizontal, hVertical⟩
-  have hxEq : e.1.1.1 = e.1.2.1 := hVertical.1
+  have hxEq : e.val.1.1 = e.val.2.1 := hVertical.1
   rcases hHorizontal.2 with hStep | hStep
   · exact one_ne_zero (α := ZMod width)
-      (add_left_cancel (a := e.1.1.1) (b := (1 : ZMod width)) (c := 0)
+      (add_left_cancel (a := e.val.1.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, ← hxEq]))
   · exact one_ne_zero (α := ZMod width)
-      (add_left_cancel (a := e.1.2.1) (b := (1 : ZMod width)) (c := 0)
+      (add_left_cancel (a := e.val.2.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, hxEq]))
+
+/-- Natural numbers below the modulus agree modulo \(n\) exactly when they are equal. -/
+theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
+    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
 
 section RightAndUpEdges
 
@@ -322,19 +343,19 @@ def torusUpEdge (p : TorusVertex width height) : Edge (torusGraph width height) 
 /-- Every horizontal torus edge is the right edge of a left endpoint `p`: its
 unordered endpoints are `p` and `p + (1, 0)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isHorizontalTorusEdge_eq_rightEdge {e : Edge (torusGraph width height)}
     (he : IsHorizontalTorusEdge e) :
     ∃ p : TorusVertex width height, e = torusRightEdge p := by
-  have hc : e.1.1.2 = e.1.2.2 := he.1
+  have hc : e.val.1.2 = e.val.2.2 := he.1
   rcases he.2 with h2 | h2
-  · refine ⟨e.1.1, ?_⟩
+  · refine ⟨e.val.1, ?_⟩
     rw [torusRightEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
     exact Or.inl ⟨rfl, Prod.ext (by exact h2) (by simpa using hc)⟩
-  · refine ⟨e.1.2, ?_⟩
+  · refine ⟨e.val.2, ?_⟩
     rw [torusRightEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
@@ -343,19 +364,19 @@ theorem isHorizontalTorusEdge_eq_rightEdge {e : Edge (torusGraph width height)}
 /-- Every vertical torus edge is the up edge of a lower endpoint `p`: its unordered
 endpoints are `p` and `p + (0, 1)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isVerticalTorusEdge_eq_upEdge {e : Edge (torusGraph width height)}
     (he : IsVerticalTorusEdge e) :
     ∃ p : TorusVertex width height, e = torusUpEdge p := by
-  have hc : e.1.1.1 = e.1.2.1 := he.1
+  have hc : e.val.1.1 = e.val.2.1 := he.1
   rcases he.2 with h2 | h2
-  · refine ⟨e.1.1, ?_⟩
+  · refine ⟨e.val.1, ?_⟩
     rw [torusUpEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
     exact Or.inl ⟨rfl, Prod.ext (by simpa using hc) (by exact h2)⟩
-  · refine ⟨e.1.2, ?_⟩
+  · refine ⟨e.val.2, ?_⟩
     rw [torusUpEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
@@ -390,6 +411,14 @@ theorem zmod_not_add_one_eq_and_add_one_eq {n : ℕ} [Fact (2 < n)] (x y : ZMod 
       _ = 0 := by rw [← h1, h2, sub_self]
   have := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff 2 n).mp h)
   exact absurd (Fact.out : 2 < n) (not_lt.mpr this)
+
+/-- In `ZMod n` with `2 < n`, two steps do not return to the starting point. -/
+theorem zmod_add_one_add_one_ne {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x + 1 + 1 ≠ x :=
+  fun h ↦ zmod_not_add_one_eq_and_add_one_eq (x + 1) x ⟨rfl, h⟩
+
+/-- In `ZMod n` with `2 < n`, the two neighbors of a point differ. -/
+theorem zmod_sub_one_ne_add_one {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x - 1 ≠ x + 1 :=
+  fun h ↦ zmod_add_one_add_one_ne x (by rw [← h, sub_add_cancel])
 
 /-- On a torus of width at least three, distinct vertices have distinct right edges. -/
 theorem torusRightEdge_injective [Fact (2 < width)] :
@@ -503,26 +532,26 @@ theorem torusDownEdge_add_one (v : TorusVertex width height) :
   simp [torusDownEdge]
 
 theorem torusRightEdge_incident (v : TorusVertex width height) :
-    (torusRightEdge v).1.1 = v ∨ (torusRightEdge v).1.2 = v := by
+    (torusRightEdge v).val.1 = v ∨ (torusRightEdge v).val.2 = v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h, _⟩ | ⟨_, h⟩
   · exact Or.inl h
   · exact Or.inr h
 
 theorem torusUpEdge_incident (v : TorusVertex width height) :
-    (torusUpEdge v).1.1 = v ∨ (torusUpEdge v).1.2 = v := by
+    (torusUpEdge v).val.1 = v ∨ (torusUpEdge v).val.2 = v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨h, _⟩ | ⟨_, h⟩
   · exact Or.inl h
   · exact Or.inr h
 
 theorem torusLeftEdge_incident (v : TorusVertex width height) :
-    (torusLeftEdge v).1.1 = v ∨ (torusLeftEdge v).1.2 = v := by
+    (torusLeftEdge v).val.1 = v ∨ (torusLeftEdge v).val.2 = v := by
   have hv : ((v.1 - 1 + 1, v.2) : TorusVertex width height) = v := by simp
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right (v.1 - 1) v.2) with ⟨_, h⟩ | ⟨h, _⟩
   · exact Or.inr (h.trans hv)
   · exact Or.inl (h.trans hv)
 
 theorem torusDownEdge_incident (v : TorusVertex width height) :
-    (torusDownEdge v).1.1 = v ∨ (torusDownEdge v).1.2 = v := by
+    (torusDownEdge v).val.1 = v ∨ (torusDownEdge v).val.2 = v := by
   have hv : ((v.1, v.2 - 1 + 1) : TorusVertex width height) = v := by simp
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 (v.2 - 1)) with ⟨_, h⟩ | ⟨h, _⟩
   · exact Or.inr (h.trans hv)
@@ -577,12 +606,10 @@ section IncidentLegs
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The ordered head of a horizontal seam is its native rightward origin. -/
 theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1 = 0) :
-    (torusRightEdge v).1.2 = v := by
+    (torusRightEdge v).val.2 = v := by
   have hv0 : v.1 ≠ 0 := by
     intro h
     simp [h] at hv
@@ -594,7 +621,7 @@ theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1
 
 /-- The ordered head of a vertical seam is its native upward origin. -/
 theorem torusUpEdge_head_of_wrap (v : TorusVertex width height) (hv : v.2 + 1 = 0) :
-    (torusUpEdge v).1.2 = v := by
+    (torusUpEdge v).val.2 = v := by
   have hv0 : v.2 ≠ 0 := by
     intro h
     simp [h] at hv
@@ -607,10 +634,10 @@ theorem torusUpEdge_head_of_wrap (v : TorusVertex width height) (hv : v.2 + 1 = 
 private theorem torusIncidentEdge_eq_leg (v : TorusVertex width height)
     (f : IncidentEdge (torusGraph width height) v) :
     f = torusTopLeg v ∨ f = torusRightLeg v ∨ f = torusDownLeg v ∨ f = torusLeftLeg v := by
-  obtain ⟨z, hz⟩ := torusEdgeEquiv.surjective f.1
+  obtain ⟨z, hz⟩ := torusEdgeEquiv.surjective f.val
   rcases z with p | p
-  · change torusRightEdge p = f.1 at hz
-    have hi := f.2
+  · change torusRightEdge p = f.val at hz
+    have hi := f.property
     rw [← hz] at hi
     have hep := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right p.1 p.2)
     have hp : p = v ∨ (p.1 + 1, p.2) = v := by
@@ -626,8 +653,8 @@ private theorem torusIncidentEdge_eq_leg (v : TorusVertex width height)
         have hy := congrArg Prod.snd hp
         exact Prod.ext ((eq_sub_iff_add_eq).mpr hx) hy
       exact Or.inr (Or.inr (Or.inr (Subtype.ext (by rw [← hz, hp']; rfl))))
-  · change torusUpEdge p = f.1 at hz
-    have hi := f.2
+  · change torusUpEdge p = f.val at hz
+    have hi := f.property
     rw [← hz] at hi
     have hep := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up p.1 p.2)
     have hp : p = v ∨ (p.1, p.2 + 1) = v := by

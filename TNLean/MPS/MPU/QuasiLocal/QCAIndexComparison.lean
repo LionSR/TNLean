@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+public import TNLean.QCA.Margolus.MargolusConstantGates
+public import TNLean.QCA.Automorphism.BlockingQCA
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteCanonicalPairImage
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.QCA.Margolus.MargolusConstantGates
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.QuasiLocal.BipartiteQuasiLocalEmbedding
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # The logarithmic MPU index and the actual QCA index
@@ -38,7 +41,11 @@ Schumacher--Werner, quant-ph/0405174, `bruleU`/`bruleV` and `locMarg`,
 lines 980--1008 and 1033--1041.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 variable {d D : ℕ} [NeZero d] {U : MPOTensor d D}
 
@@ -135,6 +142,7 @@ open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {d : ℕ} [NeZero d]
@@ -164,10 +172,10 @@ theorem twoLinkOutputObservable_eq_constantMargolusGateRule
   classical
   let e := (consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
     (consecutivePairConfigEquiv (Fin d) 1)
-  let H := (bipartiteMatrixToQuasiLocalObservable (α := Fin d)
-    (disjoint_leftPair_rightPair 0)).comp (Matrix.matrixReindexStarAlgEquiv e).toStarAlgHom
+  let H := (bipartiteMatrixToQuasiLocalObservable (X := fun _ : ℤ ↦ Fin d)
+    (disjoint_leftPair_rightPair 0)).comp (Matrix.reindexStarAlgEquiv ℂ ℂ e).toStarAlgHom
   have hleft (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-      quasiLocalTranslation (Fin d) (-2)
+      quasiLocalTranslation ℤ (Fin d) (-2)
           (matrixToQuasiLocalObservable (Fin d) (rightPair 0)
             (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 1)
               (consecutivePairConfigEquiv (Fin d) 1) B)) =
@@ -190,8 +198,9 @@ theorem twoLinkOutputObservable_eq_constantMargolusGateRule
             (consecutivePairConfigEquiv (Fin d) 1) C := by
       ext x y
       rfl
-    change bipartiteMatrixToQuasiLocalObservable _ (Matrix.reindex e e (B ⊗ₖ C)) = _
-    exact (congrArg (bipartiteMatrixToQuasiLocalObservable (α := Fin d)
+    change bipartiteMatrixToQuasiLocalObservable (X := fun _ : ℤ ↦ Fin d)
+      (disjoint_leftPair_rightPair 0) (Matrix.reindex e e (B ⊗ₖ C)) = _
+    exact (congrArg (bipartiteMatrixToQuasiLocalObservable (X := fun _ : ℤ ↦ Fin d)
       (disjoint_leftPair_rightPair 0)) hreindex).trans
         (bipartiteMatrixToQuasiLocalObservable_kronecker (disjoint_leftPair_rightPair 0) _ _)
   change H (MPOTensor.twoLinkOutputObservable u v A) = _
@@ -214,10 +223,10 @@ theorem exists_standardFormTensor_actual_margolus_rule (hcov : TranslationCovari
       (_S : MPOTensor.TwoSiteStandardFormData (MPOTensor.standardFormTensorOfGates u v) u v),
       MPOTensor.IsMPU (MPOTensor.standardFormTensorOfGates u v) ∧
       ∀ (t : ℤ) (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ),
-        ω (quasiLocalTranslation (Fin d) t (matrixToQuasiLocalObservable (Fin d) (evenPair 0)
+        ω (quasiLocalTranslation ℤ (Fin d) t (matrixToQuasiLocalObservable (Fin d) (evenPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 0)
             (consecutivePairConfigEquiv (Fin d) 0) A))) =
-          quasiLocalTranslation (Fin d) t
+          quasiLocalTranslation ℤ (Fin d) t
             (bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
               (Matrix.reindex
                 ((consecutivePairConfigEquiv (Fin d) (-1)).prodCongr

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusionAlgebra
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusionAlgebra
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 
 /-!
 # Group fusion algebras from exact group representations
@@ -33,6 +34,8 @@ homomorphisms from Mathlib's `MonoidAlgebra ℤ G` and from `(groupFusionRing G)
   operator symmetries using matrix product states*, arXiv:2203.12563, `REsubmission.tex`,
   line 660 (the fusion ring of a group, `O_g O_h = O_{gh}`).
 -/
+
+@[expose] public section
 
 namespace MPOTensor.GroupFamily
 

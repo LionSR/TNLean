@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Arbitrary joint cut boundaries with edge-dependent dimensions
@@ -19,6 +20,8 @@ This provides the dimension-independent cut spaces needed for SCP10,
 arXiv:1001.3807, Theorem 5.5, equation `eq:2d:closure-intersection`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators
 namespace TNLean.Network.DependentBondNetwork
@@ -31,11 +34,11 @@ abbrev CutEndpoint (C : Finset Edge) := {e // e ∈ C} × Bool
 
 /-- Independent endpoint labels for the whole cut boundary. -/
 abbrev CutConfig (C : Finset Edge) (D : Edge → Type*) :=
-  (p : CutEndpoint C) → D p.1.1
+  (p : CutEndpoint C) → D p.1.val
 
 /-- Restrict a full endpoint configuration to the selected cut edges. -/
 def cutRestriction (C : Finset Edge) (β : EndpointConfig D) : CutConfig C D :=
-  fun p ↦ β (p.1.1, p.2)
+  fun p ↦ β (p.1.val, p.2)
 
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Edge]
 variable [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)]
@@ -115,7 +118,7 @@ theorem cutSpace_eq_span_single
 /-- A product of inserted matrices is one possible joint cut boundary. -/
 def cutBondBoundary (C : Finset Edge)
     (B : (e : Edge) → Matrix (D e) (D e) ℂ) (η : CutConfig C D) : ℂ :=
-  ∏ e : {e // e ∈ C}, B e.1 (η (e, true)) (η (e, false))
+  ∏ e : {e // e ∈ C}, B e.val (η (e, true)) (η (e, false))
 
 omit [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)] in
 /-- A factorized boundary contains precisely the matrix factors on the cut edges. -/

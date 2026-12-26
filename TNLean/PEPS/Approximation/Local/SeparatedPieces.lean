@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.SquareClustering
+module
+
+public import TNLean.PEPS.Approximation.Local.SquareClustering
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Channel.BoundarySDP.Basic
+import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Factor the target marginal over separated pieces
@@ -13,6 +20,8 @@ one piece costs one connected correlation, regardless of how many components rem
 Since entries of unit-state marginals have norm at most one, these errors add along
 the partition. Sum the entry errors only once, on the tested region.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -200,6 +209,6 @@ theorem exists_open_square_separated_product (r : ℕ) (J Δ : ℝ) (hJ : 0 < J)
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
   dsimp only [decay]
   apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-  nlinarith [mul_le_mul_of_nonneg_left hnum' hC.le]
+  linarith [mul_le_mul_of_nonneg_left hnum' hC.le]
 
 end TNLean.PEPS.Approximation

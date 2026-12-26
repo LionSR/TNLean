@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
-import TNLean.MPS.MPU.Representation.ActionCommonBlocking
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+module
+
+public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
+public import TNLean.MPS.MPU.Representation.ActionCommonBlocking
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import QICLean.Algebra.Cohomology.CocycleRestriction
+import TNLean.MPS.Operator.ActionTensorReduction
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Simple-MPU action tensors and stabilizer classification
 
-Unifying capstone connecting `MPOTensor.GroupFamily.IsRepresentation` (simple injective MPU
+This file connects `MPOTensor.GroupFamily.IsRepresentation` (simple injective MPU
 representations) to permuted-block action reductions, simultaneous common blocking, and stabilizer
 cohomology classification (arXiv:2502.20257, `main.tex` lines 1403--1931 and 7028--7064;
 arXiv:2203.12563, Section 4.1, lines 731--761, and `sec:PBC`, lines 1064--1129).
@@ -32,7 +38,7 @@ Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
    `h2EquivSolutionClasses_basepointH2Equiv`): conjugation `Stab_G(x₀) ≃* Stab_G(g • x₀)` induces
    an isomorphism on `H²(-, ℂˣ)` intertwining the `H²`-torsor actions and bijections, and implies
    independence from coset representatives `K`.
-3. **End-to-end stabilizer classification directly on `F.IsRepresentation`**: L-symbol
+3. **Stabilizer classification directly on `F.IsRepresentation`**: L-symbol
    compatibility and tensor gauge law (`IsRepresentation.exists_fusion_and_action_lSymbol`),
    vanishing of `ω|_H` in `H³(H, ℂˣ)` (`IsRepresentation.map_anomalyClass_stabilizer_eq_zero`),
    tensor realization of Equation (20) (`IsRepresentation.exists_rescale_reconstructedLSymbol`),
@@ -56,6 +62,8 @@ Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
 Closes the formal boundary audited in
 `docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -87,14 +95,6 @@ theorem BlockActionData.hasExteriorBufferLength_rescale {G : Type} [Group G] {d 
     MPSTensor.IsReductionExteriorBufferLength.reciprocal_smul_iff
       (oneCochainEquiv.symm c g x).ne_zero
 
-/-- Evaluating a word of a physically reindexed tensor evaluates the mapped word. -/
-private theorem evalWord_reindexPhysical_eq {α β : Type*} {D : ℕ}
-    (f : α → β) (A : MPTensor β (Fin D)) (w : List α) :
-    Kraus.evalWord (Kraus.reindexPhysical f A) w = Kraus.evalWord A (w.map f) := by
-  induction w with
-  | nil => simp
-  | cons a w ih => simp [Kraus.reindexPhysical, ih]
-
 /-- Dressed proportionality passes to physically blocked tensors for `L > 0`. -/
 private theorem isDressedProportional_block {α : Type*} {D m : ℕ}
     {B : MPTensor α (Fin D)} {X Y : Matrix (Fin m) (Fin D) ℂ} {z : ℂ}
@@ -114,7 +114,7 @@ private theorem isDressedProportional_blockOp {α : Type*} {D m : ℕ}
   rw [MPTensor.blockOp_eq_reindexPhysical_block]
   obtain ⟨N₀, hN₀⟩ := isDressedProportional_block h hL
   exact ⟨N₀, fun w hw ↦ by
-    rw [evalWord_reindexPhysical_eq]
+    rw [Kraus.evalWord_reindexPhysical]
     exact hN₀ _ (by simpa only [List.length_map] using hw)⟩
 
 /-- Blocking preserves `CarriesMPV` written directly on `(F.block L).tensor g`. -/
@@ -133,31 +133,6 @@ private theorem isInjective_block_of_isInjective {α : Type*} {D : ℕ} {B : MPT
     simpa using MPTensor.isNBlkInjective_mul_of_isNBlkInjective B hL
       (Kraus.isNBlkInjective_one_of_isInjective hB)
 
-/-- Positive physical blocking preserves `IsNormalRepresentation`. -/
-private theorem isNormalRepresentation_block_of_pos {G : Type} [Group G] {α : Type*} [Fintype α]
-    {F : GroupFamily G α} (hF : F.IsNormalRepresentation) {L : ℕ} (hL : 0 < L) :
-    (F.block L).IsNormalRepresentation where
-  isNormal g := by
-    obtain ⟨m, hm, hinj⟩ := (hF.isNormal g).block hL
-    refine ⟨m, hm, (Kraus.isNBlkInjective_iff_isInjective_block _ m).2 ?_⟩
-    rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj
-    change Kraus.IsInjective (Kraus.block ((F.tensor g).blockOp L) m)
-    rw [MPTensor.blockOp_eq_reindexPhysical_block]
-    let e := (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm
-    have hfn : Kraus.block (Kraus.reindexPhysical e (Kraus.block (F.tensor g) L)) m =
-        Kraus.block (Kraus.block (F.tensor g) L) m ∘ (Equiv.arrowCongr (Equiv.refl _) e) := by
-      funext s; simp only [Function.comp_def, Kraus.block_apply, evalWord_reindexPhysical_eq,
-        List.map_ofFn]; rfl
-    change Submodule.span ℂ (Set.range _) = ⊤
-    rwa [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]
-  operator_mul g h N hN := by
-    classical
-    simp only [GroupFamily.block, mpo_blockOp]
-    let eN := Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm
-    change eN (mpo (F.tensor g) (N * L)) * eN (mpo (F.tensor h) (N * L)) =
-      eN (mpo (F.tensor (g * h)) (N * L))
-    rw [← map_mul, hF.operator_mul g h (N * L) (Nat.mul_pos hN hL)]
-
 end FusionBlocking
 
 /-! ### Blocking invariance of `ω`, the anomaly class, and permuted-block L-symbols -/
@@ -170,7 +145,7 @@ variable {G : Type} [Group G] {α : Type*} [Fintype α] {F : GroupFamily G α}
 Source: arXiv:2502.20257, `main.tex` lines 1498 and 1506--1546. -/
 theorem FusionData.omega_block (hF : F.IsNormalRepresentation) (fd : FusionData F)
     {L : ℕ} (hL : 0 < L) : (fd.block L).omega = fd.omega := by
-  have hFblk := isNormalRepresentation_block_of_pos hF hL
+  have hFblk := hF.block hL
   funext ⟨g, h, k⟩
   have htriple : (F.block L).tripleTensor g h k = (F.tripleTensor g h k).blockOp L := by
     simp only [tripleTensor, GroupFamily.block, ← blockOp_mulTensor]
@@ -183,9 +158,9 @@ theorem FusionData.omega_block (hF : F.IsNormalRepresentation) (fd : FusionData 
 Source: arXiv:2502.20257, `main.tex` lines 1498 and 1541--1546. -/
 theorem IsNormalRepresentation.anomalyClass_block (hF : F.IsNormalRepresentation)
     {L : ℕ} (hL : 0 < L) :
-    (isNormalRepresentation_block_of_pos hF hL).anomalyClass = hF.anomalyClass := by
+    (hF.block hL).anomalyClass = hF.anomalyClass := by
   obtain ⟨fd⟩ := hF.nonempty_fusionData
-  rw [← FusionData.H3π_omega (isNormalRepresentation_block_of_pos hF hL) (fd.block L),
+  rw [← FusionData.H3π_omega (hF.block hL) (fd.block L),
     ← FusionData.H3π_omega hF fd]
   exact (ScalarCohomology.H3π_eq_iff_isMulCoboundary₃_div _ _).2 <| by
     rw [fd.omega_block hF hL, div_self']; exact ⟨1, fun _ _ _ ↦ by simp⟩
@@ -443,8 +418,8 @@ noncomputable def basepointH2Equiv (g : G) (x₀ : X) :
   let e := MulAction.stabilizerEquivStabilizer (rfl : g • x₀ = g • x₀)
   { toFun := groupCohomology.map e.symm.toMonoidHom (scalarRepresentationRes e.symm.toMonoidHom) 2
     invFun := groupCohomology.map e.toMonoidHom (scalarRepresentationRes e.toMonoidHom) 2
-    left_inv := fun a ↦ ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e) a
-    right_inv := fun a ↦ ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e.symm) a
+    left_inv := fun a ↦ by exact ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e) a
+    right_inv := fun a ↦ by exact ConcreteCategory.congr_hom (map_mulEquiv_comp_symm e.symm) a
     map_add' := fun _ _ ↦ map_add _ _ _ }
 
 /-- Action of `basepointH2Equiv g x₀` on the cohomology class of a stabilizer two-cocycle `ψ`. -/
@@ -560,7 +535,7 @@ theorem h2EquivSolutionClasses_eq_of_representatives {x₀ : X}
 
 end BasepointConjugacy
 
-/-! ### End-to-end stabilizer classification directly on `F.IsRepresentation` -/
+/-! ### Stabilizer classification directly on `F.IsRepresentation` -/
 
 section StabilizerClassification
 
@@ -728,7 +703,7 @@ theorem IsRepresentation.existsUnique_relative_h2_of_permutedBlocks
   K.existsUnique_vadd_eq (hF.tensorLSymbolClass hA hD hperm fd)
     (hF.tensorLSymbolClass hA' hD' hperm' fd)
 
-/-- **End-to-end nonanomalous stabilizer classification and block-independence capstone on
+/-- **Nonanomalous stabilizer classification and block independence on
 `F.IsRepresentation`:** for a finite-group simple injective MPU representation with vanishing
 anomaly class acting transitively on injective MPS blocks under `CarriesMPV`, constructs `(fd, ad)`
 and a `U(1)`-valued stabilizer two-cocycle `ψ` achieving:

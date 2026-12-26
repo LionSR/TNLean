@@ -1,10 +1,20 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{O_a,O_b,O_c}{mpo, orange, bond[orange]}
+    \tndeclare{\mathcal X}{matrix, red}
+    \tndeclare{U_g,V_g,u,v}{gate, yellow}
+    \tndeclare{A}{mpo, blue}                          % the spin above, the ancilla below
+    \tndeclare{X_g}{matrix, red}
+    \tndeclare{O}{gate, orange}
+    \tndeclare{\rho}{gate, gray}
+    \tndeclare{\Psi}{gate, wide=2, blue, down=none}   % a state of the system and the ancilla
+\end{tntensors}
+
 \section{Strong and weak symmetries}
 
-For a unitary on-site symmetry $U$, a density operator $\rho$ satisfies
-$[U,\rho]=0$ (weak symmetry) or $U\rho=\lambda\rho$ (strong
-symmetry)~\cite{deGroot2022SPTOpen,GarreRubio2026LocalCharacterization};
-following~\cite{Sun2025Anomalous}, both notions extend to families of matrix
-product operators acting on density operators with a virtual boundary
+A symmetry $U$ of a density operator $\rho$ is weak if $[U,\rho]=0$ and strong if
+$U\rho=\lambda\rho$~\cite{deGroot2022SPTOpen,GarreRubio2026LocalCharacterization}.
+Here $U$ may be a matrix product operator, and $\rho$ may have a virtual boundary
 $\mathcal X$ that commutes with every tensor letter~\cite{Sun2025Anomalous}.
 
 \begin{definition}[Commuting boundaries and density operators]
@@ -17,20 +27,16 @@ $\mathcal X$ that commutes with every tensor letter~\cite{Sun2025Anomalous}.
     \uses{def:mpo_family}
     Following~\cite[lines~175--182]{Sun2025Anomalous}, for a virtual matrix
     $\mathcal X$, define the operator family by
-    \begin{align}
-        \rho^{(L)}(\mathcal X,M)_{\sigma,\tau}
-         & =\tr\bigl(\mathcal X M^{\sigma_1\tau_1}\cdots
-        M^{\sigma_L\tau_L}\bigr).
-        \label{eq:mpdo_boundary_operator}
-    \end{align}
-    The admissible boundaries form the centralizer
-    $\{\mathcal X:[\mathcal X,M^{ij}]=0\text{ for every }i,j\}$,
-    a complex subalgebra. The family is an MPDO when
-    $\rho^{(L)}(\mathcal X,M)\ge0$ for every $L>0$.
-    Commutation does not imply this positivity condition.
-    The vectorized coefficients are the same boundary-weighted traces
-    on the doubled physical alphabet, and the identity boundary recovers the
-    ordinary periodic operator and vector families.
+    \begin{tnmath}
+        \[ \rho^{(L)}(\mathcal X,M)_{\sigma,\tau} = \tn[trace]{ \mathcal X & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_L, down=\tau_L }. \]
+    \end{tnmath}
+    The admissible boundaries form the centralizer, a complex subalgebra:
+    \begin{tnmath}
+        \[ \tn{ \mathcal X & M } = \tn{ M & \mathcal X }. \]
+    \end{tnmath}
+    The family is an MPDO when
+    $\rho^{(L)}(\mathcal X,M)\ge0$ for every $L>0$. The identity boundary recovers the
+    ordinary periodic families.
 \end{definition}
 
 \begin{lemma}[Commutation of boundaries with virtual words]
@@ -41,7 +47,10 @@ $\mathcal X$ that commutes with every tensor letter~\cite{Sun2025Anomalous}.
     An admissible boundary commutes with every product of virtual letters.
 \end{lemma}
 \begin{proof}\leanok
-    Commutation with each factor implies commutation with their product.
+    \begin{tnmath}
+        \[ \tn{ \mathcal X & M & M & \cdots & M } = \tn{ M & \mathcal X & M & \cdots & M } = \cdots
+            = \tn{ M & M & \cdots & M & \mathcal X } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Strong and weak symmetry]\label{def:mpdo_strong_weak_symmetry}
@@ -53,14 +62,20 @@ $\mathcal X$ that commutes with every tensor letter~\cite{Sun2025Anomalous}.
     $O\rho=\lambda\rho$ for some $\lambda\in\mathbb C$, and a \emph{weak
         symmetry} if $[O,\rho]=0$. A family of periodic matrix product operators
     $O_a^{(L)}$ is a strong symmetry of $(\mathcal X,M)$, with eigenvalues
-    $\lambda_a^{(L)}$, if
-    $O_a^{(L)}\rho^{(L)}=\lambda_a^{(L)}\rho^{(L)}$ for every label $a$ and
-    every $L\ge 1$. It is a weak symmetry if
-    $[O_a^{(L)},\rho^{(L)}]=0$ for every $a$ and every
-    $L\ge 1$~\cite{Sun2025Anomalous}. The eigenvalues may depend on $L$ and
-    need not be phases. The definition requires neither positivity of
-    $\rho^{(L)}$ nor fusion algebra relations on $O_a$; these hypotheses are
-    stated where used.
+    $\lambda_a^{(L)}$, if for every label $a$ and
+    every $L\ge 1$,
+    \begin{tnmath}
+        \[ \tn[trace]{ - & O_a & O_a & \cdots & O_a \\ \mathcal X & M & M & \cdots & M }
+            = \lambda_a^{(L)}\;\tn[trace]{ \mathcal X & M & M & \cdots & M } \]
+    \end{tnmath}
+    It is a weak symmetry if for every $a$ and every
+    $L\ge 1$~\cite{Sun2025Anomalous},
+    \begin{tnmath}
+        \[ \tn[trace]{ - & O_a & O_a & \cdots & O_a \\ \mathcal X & M & M & \cdots & M }
+            = \tn[trace]{ \mathcal X & M & M & \cdots & M \\ - & O_a & O_a & \cdots & O_a } \]
+    \end{tnmath}
+    The eigenvalues may depend on $L$ and
+    need not be phases.
 \end{definition}
 
 \begin{definition}[On-site symmetry]\label{def:mpdo_onsite_symmetry}
@@ -86,52 +101,15 @@ $\mathcal X$ that commutes with every tensor letter~\cite{Sun2025Anomalous}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each word evaluates to the scalar $\prod_l u_{\sigma_l\tau_l}$ times the
-    one-by-one identity, whose trace is that scalar.
+    A word is the scalar $\prod_l u_{\sigma_l\tau_l}$.
 \end{proof}
 
 With identity boundary, strong on-site symmetry with eigenvalue
-$\lambda_g^{(L)}$ is the following identity of periodic contractions.
-By Lemma~\ref{thm:mpdo_onsite_mpo}, the upper row is the bond dimension
-one tensor with entries $(U_g)_{ij}$.
-\begin{tenkzequation}
-    % Formula: U_g^{\otimes L} rho^{(L)}(M) = lambda_g^{(L)} rho^{(L)}(M).
-    % Source: Definition of on-site symmetry above and the preceding theorem,
-    %   which identifies U_g^{\otimes L} with the periodic operator of the
-    %   bond dimension one tensor with entries (U_g)_{ij}.
-    % Ink-to-index map: the upper row is that tensor, its closed horizontal
-    %   row the trivial one-dimensional bond; the lower row is M, closed
-    %   periodically.  At site l the vertical bond is the summed index
-    %   joining the column index of U_g to the row index of rho^{(L)}, while
-    %   the row index i_l of the product and its column index j_l remain
-    %   open.  The elided columns contract like the displayed
-    %   ones; the left panel authors its bonds so that the ellipsis column
-    %   carries no vertical stroke.
-    % Boundary signature (virtual-west | virtual-east | physical-up |
-    %   physical-down) = (0 | 0 | L | L) on both sides; each three-site
-    %   representative emits (0 | 0 | 3 | 3).
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace, bonds=none]
-        \tn[skin=box, ports={90:physical:$i_1$, 270:physical}]{U_g} &
-        \tn[skin=box, ports={90:physical:$i_2$, 270:physical}]{U_g} &
-        \tn[skin=dots]{} &
-        \tn[skin=box, ports={90:physical:$i_L$, 270:physical}]{U_g} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{M} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M}
-        \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-        \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-        \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-    \end{tenkz}
-    \quad$=\lambda_g^{(L)}$\quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical:$j_1$}]{M} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical:$j_2$}]{M} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical:$j_L$}]{M}
-    \end{tenkz}
-\end{tenkzequation}
+$\lambda_g^{(L)}$ is, by Lemma~\ref{thm:mpdo_onsite_mpo},
+\begin{tnmath}
+    \[ \tn[trace]{ U_g : up=i_1 & U_g : up=i_2 & \cdots & U_g : up=i_L \\ M : down=j_1 & M : down=j_2 & \cdots & M : down=j_L }
+        = \lambda_g^{(L)}\;\tn[trace]{ M : up=i_1, down=j_1 & M : up=i_2, down=j_2 & \cdots & M : up=i_L, down=j_L }. \]
+\end{tnmath}
 
 \begin{lemma}[Strong symmetry implies weak symmetry]\label{thm:mpdo_strong_implies_weak}
     \lean{Matrix.IsStrongSymmetry.commute_of_conjTranspose,
@@ -177,7 +155,15 @@ one tensor with entries $(U_g)_{ij}$.
 \begin{proof}\leanok
     For unitary $O$, $\rho^\dagger\rho=(O\rho)^\dagger O\rho
         =|\lambda|^2\rho^\dagger\rho$ with $\rho^\dagger\rho\neq 0$. The fusion
-    relation follows by applying $O_aO_b$ to $\rho^{(L)}$ in both forms.
+    relation follows by applying $O_aO_b$ to $\rho^{(L)}\neq0$ in both forms:
+    \begin{tnmath}
+        \begin{align*}
+            \lambda_a^{(L)}\lambda_b^{(L)}\;\tn[trace]{ \mathcal X & M & \cdots & M }
+             & = \tn[trace]{ - & O_a & \cdots & O_a \\ - & O_b & \cdots & O_b \\ \mathcal X & M & \cdots & M } \\
+             & = \sum_c N_{ab}^c\;\tn[trace]{ - & O_c & \cdots & O_c \\ \mathcal X & M & \cdots & M } \\
+             & = \sum_c N_{ab}^c\lambda_c^{(L)}\;\tn[trace]{ \mathcal X & M & \cdots & M }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Purification form of strong symmetry]\label{thm:mpdo_strong_symmetry_purification}
@@ -191,8 +177,11 @@ one tensor with entries $(U_g)_{ij}$.
     \uses{def:mpdo_strong_weak_symmetry,thm:mpo_eq_purification_density}
     Let $\rho=\Phi\Phi^\dagger$, where $\Phi$ has system configurations as
     rows and ancilla configurations as columns, so that $\Phi$ is a
-    purification $\Psi$ of $\rho$. Then $O\rho=\lambda\rho$ if and only if
-    $(O\otimes\Id_{\mathrm{anc}})\Psi=\lambda\Psi$. For a locally purified
+    purification $\Psi$ of $\rho$. Then
+    \begin{tnmath}
+        \[ \tn{ O \\ \rho } = \lambda\;\tn{ \rho } \qquad\Longleftrightarrow\qquad \tn{ O & | \\ \Psi & } = \lambda\;\tn{ \Psi & }. \]
+    \end{tnmath}
+    For a locally purified
     tensor with identity boundary the purification is the spin--ancilla
     matrix product state of the purifying tensor. For any virtual boundary
     and any purification of $\rho^{(L)}(\mathcal X,M)$,
@@ -212,75 +201,39 @@ one tensor with entries $(U_g)_{ij}$.
         MPOTensor.isWeakOnSiteSymmetry_of_gaugePhase_purification}
     \leanok
     \uses{thm:mpdo_strong_symmetry_purification,def:mpdo_onsite_symmetry}
-    With identity boundary, let $M$ be locally purified by $A$. Suppose that
-    $\sum_j(U_g)_{ij}A^{(j,k)}=\zeta_gX_gA^{(i,k)}X_g^{-1}$ for invertible
-    $X_g$. Then $M$ is strongly on-site symmetric under $U$ with
-    eigenvalues $\zeta_g^L$. If instead
-    $\sum_{j,l}(U_g)_{ij}(V_g)_{kl}A^{(j,l)}=\zeta_gX_gA^{(i,k)}X_g^{-1}$
-    with $U_g$ and $V_g$ unitary, then $M$ is weakly on-site symmetric under
-    $U$. These conditions are analogous to the criteria of de Groot,
+    With identity boundary, let $M$ be locally purified by $A$, whose spin index
+    is drawn above and whose ancilla index below. Suppose that for invertible
+    $X_g$
+    \begin{tnmath}
+        \[ \tn{ U_g : up=i \\ A : down=k } = \zeta_g\;\tn{ X_g & A : up=i, down=k & X_g^{-1} } \]
+    \end{tnmath}
+    Then $M$ is strongly on-site symmetric under $U$ with
+    eigenvalues $\zeta_g^L$. If instead $U_g$ and $V_g$ are unitary and
+    \begin{tnmath}
+        \[ \tn{ U_g : up=i \\ A \\ V_g^T : down=k } = \zeta_g\;\tn{ X_g & A : up=i, down=k & X_g^{-1} } \]
+    \end{tnmath}
+    then $M$ is weakly on-site symmetric under $U$. These conditions are analogous to the criteria of de Groot,
     Turzillo and Schuch for channels with a symmetric unitary dilation, with
     trivial and with symmetric action on the
-    ancilla~\cite{deGroot2022SPTOpen}; that work contains no statement about
-    matrix product density operators.
+    ancilla~\cite{deGroot2022SPTOpen}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The twisted purifying tensor is a gauge transform of $A$ up to the scalar
-    $\zeta_g$, so the purifying state is multiplied by $\zeta_g^L$. For the
+    The gauges cancel around the ring:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ U_g & U_g & \cdots & U_g \\ A & A & \cdots & A }
+             & = \zeta_g^L\;\tn[trace]{ X_g & A & X_g^{-1} & \cdots & X_g & A & X_g^{-1} } \\
+             & = \zeta_g^L\;\tn[trace]{ A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
+    For the
     weak condition, $U_g^{\otimes L}\rho U_g^{\otimes L\dagger}
         =|\zeta_g|^{2L}\rho$, and comparing traces gives $|\zeta_g|^{2L}=1$
     whenever $\rho\neq 0$.
 \end{proof}
 
-The two local conditions of
-Lemma~\ref{thm:mpdo_symmetry_local_conditions} read diagrammatically as
-follows, the first for strong and the second for weak symmetry.
-\begin{tenkzequation}
-    % Formulas: sum_j (U_g)_{ij} A^{(j,k)} = zeta_g X_g A^{(i,k)} X_g^{-1}
-    %   (left pair) and
-    %   sum_{j,l} (U_g)_{ij} (V_g)_{kl} A^{(j,l)}
-    %     = zeta_g X_g A^{(i,k)} X_g^{-1}   (right pair).
-    % Source: the local conditions stated in this theorem, the MPDO form of
-    %   the dilation criteria of de Groot, Turzillo and Schuch.
-    % Ink-to-index map: A is the purifying tensor, its upper leg the spin
-    %   index and its lower leg the ancilla index; its horizontal legs are
-    %   the two virtual indices.  U_g sits on the spin leg, and the bond
-    %   between U_g and A is the summed index j.  In the weak condition V_g
-    %   sits on the ancilla leg, and the bond between A and V_g is the summed
-    %   index l.  On each right-hand side the rings X_g and X_g^{-1} act on
-    %   the virtual legs, and zeta_g is a scalar.
-    % Contracted legs: j (and l); open legs: i, k and the two virtual legs.
-    % Boundary signature (virtual-west | virtual-east | physical-up |
-    %   physical-down) = (1 | 1 | 1 | 1) on all four panels.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=1]
-        \tn[skin=box, ports={90:physical:$i$, 270:physical}]{U_g} \\
-        \tn[skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical, 270:physical:$k$}]{A}
-    \end{tenkz}
-    \quad$=\zeta_g$\quad
-    \begin{tenkz}[cols=3]
-        \tn[skin=ring, ports={180:virtual, 0:virtual}]{X_g} &
-        \tn[skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical:$i$, 270:physical:$k$}]{A} &
-        \tn[skin=ring, ports={180:virtual, 0:virtual}]{X_g^{-1}}
-    \end{tenkz}
-    \qquad\qquad
-    \begin{tenkz}[rows={op,op,op}, cols=1]
-        \tn[skin=box, ports={90:physical:$i$, 270:physical}]{U_g} \\
-        \tn[skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical, 270:physical}]{A} \\
-        \tn[skin=box, ports={90:physical, 270:physical:$k$}]{V_g}
-    \end{tenkz}
-    \quad$=\zeta_g$\quad
-    \begin{tenkz}[cols=3]
-        \tn[skin=ring, ports={180:virtual, 0:virtual}]{X_g} &
-        \tn[skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical:$i$, 270:physical:$k$}]{A} &
-        \tn[skin=ring, ports={180:virtual, 0:virtual}]{X_g^{-1}}
-    \end{tenkz}
-\end{tenkzequation}
+
 
 \begin{lemma}[Strong symmetry with a normal purification]\label{thm:mpdo_strong_symmetry_normal_purification}
     \lean{MPOTensor.spinTwist,
@@ -297,7 +250,10 @@ follows, the first for strong and the second for weak symmetry.
     representation. Then $M$ is strongly on-site symmetric under $U$ if and
     only if for every $g$ there are an invertible $X_g$ and a scalar
     $\zeta_g$ with $|\zeta_g|=1$ such that
-    $\sum_j(U_g)_{ij}A^{(j,k)}=\zeta_gX_gA^{(i,k)}X_g^{-1}$. In that case
+    \begin{tnmath}
+        \[ \tn{ U_g \\ A } = \zeta_g\;\tn{ X_g & A & X_g^{-1} }. \]
+    \end{tnmath}
+    In that case
     the eigenvalues are $\lambda_g^{(L)}=\zeta_g^L$ at every length with
     $\rho^{(L)}\neq 0$. The symmetry thus acts on the purification by a
     virtual gauge transformation and trivially on the ancilla, in analogy
@@ -306,8 +262,8 @@ follows, the first for strong and the second for weak symmetry.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $B_g$ be the twisted tensor with entries
-    $B_g^{(i,k)}=\sum_j(U_g)_{ij}A^{(j,k)}$. Acting with a unitary on the
+    Let $B_g$ be the left side of the condition.
+    Acting with a unitary on the
     spin leg leaves the transfer map unchanged and preserves
     irreducibility, so $B_g$ is again normal. By
     Lemma~\ref{thm:mpdo_strong_symmetry_purification} there are scalars
@@ -338,14 +294,17 @@ follows, the first for strong and the second for weak symmetry.
         MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary,
         MPOTensor.twistedTensor_pairRep,
         MPOTensor.forall_mpv_eq_mul_iff, MPOTensor.sameMPV_iff_mpo_eq,
-        MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric,
-        MPOTensor.isStrongOnSiteSymmetry_iff_mpv}
+        MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric}
     \leanok
     \uses{def:mpdo_onsite_symmetry,def:on_site_symmetric}
     Regard $\rho^{(L)}(\mathcal X,M)$ as the boundary-weighted
     vector $|\rho\rangle\rangle$ of the tensor with doubled physical index $(i,j)$ and matrices $M^{ij}$.
-    Acting with $u\otimes v$ on every doubled index sends $\rho^{(L)}$ to
-    $u^{\otimes L}\rho^{(L)}(v^{\otimes L})^T$. For a unitary on-site
+    Acting with $u\otimes v$ on every doubled index gives
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal X & M & M & \cdots & M } \quad\longmapsto\quad
+            \tn[trace]{ & u & u & \cdots & u \\ \mathcal X & M & M & \cdots & M \\ & v^T & v^T & \cdots & v^T } \]
+    \end{tnmath}
+    For a unitary on-site
     representation $U$, the operator $M$ is weakly on-site symmetric if and
     only if this vector is invariant under
     $g\mapsto U_g\otimes\bar U_g$, and strongly on-site symmetric with

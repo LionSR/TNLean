@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStars
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # One repair step preserves isolated stars at the children
@@ -27,6 +31,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -87,6 +93,184 @@ Auxiliary to area-law Section 11, lines 404–407. -/
 theorem fin_two_ne_one_sub_self (x : Fin 2) : x ≠ 1 - x := by
   fin_cases x <;> decide
 
+/-- A child wedge carries an old label exactly when it lies outside the removal square and its
+parent wedge carries that label.
+Auxiliary to area-law Section 11, lines 404–417. -/
+private theorem repairChildAssignment_eq_old_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hold : Function.Injective old) (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3)
+    (t : RepairFanSlot) (i : ι) :
+    repairChildAssignment ξ σ old fresh e t = old i ↔
+      repairChildSlotInside e t = false ∧ σ (repairChildSlotParent e t) = i := by
+  simp only [repairChildAssignment]
+  split_ifs with h
+  · simp only [h, Bool.true_eq_false, false_and, iff_false]
+    exact fun h' ↦ hdisj i _ h'.symm
+  · simp only [Bool.not_eq_true] at h
+    simp only [h, true_and]
+    exact hold.eq_iff
+
+/-- A child wedge carries a fresh label exactly when it lies inside the removal square and its
+parent wedge lies in that replacement run.
+Auxiliary to area-law Section 11, lines 404–417. -/
+private theorem repairChildAssignment_eq_fresh_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hfresh : Function.Injective fresh) (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3)
+    (t : RepairFanSlot) (H : RepairFanRun ξ σ) :
+    repairChildAssignment ξ σ old fresh e t = fresh H ↔
+      repairChildSlotInside e t = true ∧ repairFanRunOf ξ σ (repairChildSlotParent e t) = H := by
+  simp only [repairChildAssignment]
+  split_ifs with h
+  · simp only [h, true_and]
+    exact hfresh.eq_iff
+  · simp only [Bool.not_eq_true] at h
+    simp only [h, Bool.false_eq_true, false_and, iff_false]
+    exact hdisj _ H
+
+/-- Consecutive child wedges have equal colors exactly when they have equal labels.
+Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
+private theorem repairChildAssignment_color_eq_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι}
+    (hcol : ∀ s, ξ (σ s) = ξ (σ (cellFanNext s)) ↔ σ s = σ (cellFanNext s))
+    {ξ' : κ → Fin 2} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hold : Function.Injective old) (hfresh : Function.Injective fresh)
+    (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3) (hξold : ∀ i, ξ' (old i) = ξ i)
+    (hξfresh : ∀ H, ξ' (fresh H) = repairReplacementColor ξ σ H) (t : RepairFanSlot) :
+    ξ' (repairChildAssignment ξ σ old fresh e t) =
+        ξ' (repairChildAssignment ξ σ old fresh e (cellFanNext t)) ↔
+      repairChildAssignment ξ σ old fresh e t =
+        repairChildAssignment ξ σ old fresh e (cellFanNext t) := by
+  have hcode := repairSlotCode_next t
+  set m : Fin 8 := ⟨repairSlotCode t, repairSlotCode_lt t⟩
+  have hin_next : repairChildSlotInside e (cellFanNext t) =
+      repairChildInside e ((m.val + 1) % 8) := by
+    simp only [repairChildSlotInside, hcode, m]
+  have hslot : ∀ a b : ℕ, a % 8 = b % 8 → repairSlotOfCode a = repairSlotOfCode b := by
+    intro a b h
+    rw [← repairSlotOfCode_mod a, h, repairSlotOfCode_mod]
+  have hps_next : repairChildSlotParent e (cellFanNext t) =
+      repairSlotOfCode (repairChildParentCode e ((m.val + 1) % 8)) := by
+    simp only [repairChildSlotParent, hcode, m]
+  set p := repairChildSlotParent e t
+  set p' := repairChildSlotParent e (cellFanNext t)
+  -- Two wedges of the parent that are equal or adjacent.
+  have hadj : ∀ r : RepairFanSlot → RepairFanSlot → Prop, (∀ s, r s s) →
+      (∀ s, r s (cellFanNext s)) → (∀ s, r (cellFanNext s) s) →
+      repairChildSlotInside e t = repairChildSlotInside e (cellFanNext t) → r p p' := by
+    intro r h₀ h₁ h₂ hkind
+    rcases repairChildParentCode_succ_of_inside_eq e m (hin_next.symm.trans hkind.symm)
+      with h | h | h
+    · rw [show p' = p from hps_next.trans (hslot _ _ h)]
+      exact h₀ p
+    · rw [show p' = cellFanNext p by
+        rw [hps_next]; exact (hslot _ _ h).trans (cellFanNext_repairSlotOfCode _).symm]
+      exact h₁ p
+    · rw [show p = cellFanNext p' by
+        rw [hps_next, cellFanNext_repairSlotOfCode]; exact hslot _ _ h]
+      exact h₂ p'
+  have hchange : repairChildSlotInside e t ≠ repairChildSlotInside e (cellFanNext t) → p' = p :=
+    fun h ↦ hps_next.trans (hslot _ _
+      (repairChildParentCode_succ_of_inside_ne e m fun h' ↦ h (hin_next.trans h').symm))
+  have hne := fin_two_ne_one_sub_self (ξ (σ p))
+  simp only [repairChildAssignment]
+  cases h : repairChildSlotInside e t <;> cases h' : repairChildSlotInside e (cellFanNext t) <;>
+    simp only [Bool.false_eq_true, ite_true, ite_false, hξold, hξfresh,
+      repairReplacementColor, repairFanRunExteriorColor_runOf, sub_right_inj, hold.eq_iff,
+      hfresh.eq_iff]
+  · exact hadj (fun s u ↦ ξ (σ s) = ξ (σ u) ↔ σ s = σ u) (fun _ ↦ by simp) hcol
+      (fun s ↦ eq_comm.trans ((hcol s).trans eq_comm)) (h.trans h'.symm)
+  · rw [show repairChildSlotParent e (cellFanNext t) = p from hchange (by simp [h, h'])]
+    exact iff_of_false hne (hdisj _ _)
+  · rw [show repairChildSlotParent e (cellFanNext t) = p from hchange (by simp [h, h'])]
+    exact iff_of_false hne.symm (hdisj _ _).symm
+  · have hrun := fun s ↦ (repairFanRunOf_next_eq_iff ξ σ s).symm
+    exact hadj (fun s u ↦ ξ (σ s) = ξ (σ u) ↔ repairFanRunOf ξ σ s = repairFanRunOf ξ σ u)
+      (fun _ ↦ by simp) hrun (fun s ↦ eq_comm.trans ((hrun s).trans eq_comm)) (h.trans h'.symm)
+
+/-- **One side of the removal square at a child.** Let `T` be a set which, near the child
+`c = v + d e` and on one side of the removal square, is the sector of `a` for the wedge assignment
+`f` at the parent, up to the active rays of `f`. If the assignment `τ` at the child gives `x`
+exactly to the wedges on that side whose parent wedge has the value `a`, then near `c` the closure
+of `T` is the sector of `x` for `τ`, and `T` contains that sector minus the active rays of `τ`.
+Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
+private theorem repairChild_side_model {α κ : Type*} {v : ℝ × ℝ} {d : ℝ} (hd : 0 < d)
+    (e : Fin 3 × Fin 3) (b : Bool) {f : RepairFanSlot → α} {a : α} {τ : RepairFanSlot → κ} {x : κ}
+    (hτ : ∀ t, τ t = x ↔ repairChildSlotInside e t = b ∧ f (repairChildSlotParent e t) = a)
+    {T : Set (ℝ × ℝ)}
+    (hT : ∀ w ∈ Metric.ball (v + d • repairChildOffset e) (d / 2), w ∈ T →
+      w ∈ repairSectorSet f v a ∧ if b then ‖w - v‖ ≤ d else d < ‖w - v‖)
+    (hT' : ∀ w ∈ Metric.ball (v + d • repairChildOffset e) (d / 2),
+      (if b then ‖w - v‖ < d else d < ‖w - v‖) →
+      w ∈ repairSectorSet f v a \ repairActiveRaySet f v → w ∈ T) :
+    closure T ∩ Metric.ball (v + d • repairChildOffset e) (d / 2) =
+        repairSectorSet τ (v + d • repairChildOffset e) x ∩
+          Metric.ball (v + d • repairChildOffset e) (d / 2) ∧
+      (repairSectorSet τ (v + d • repairChildOffset e) x \
+          repairActiveRaySet τ (v + d • repairChildOffset e)) ∩
+        Metric.ball (v + d • repairChildOffset e) (d / 2) ⊆ T := by
+  set c := v + d • repairChildOffset e
+  set N := Metric.ball c (d / 2)
+  have hfacts := fun w (hw : w ∈ N) t ↦ repairChild_facts (v := v) hd e hw t
+  have hcone : ∀ w ∈ N, (if b then ‖w - v‖ ≤ d else d < ‖w - v‖) → ∀ s, w - v ∈ repairFanCone s →
+      ∃ t, repairChildSlotInside e t = b ∧ repairChildSlotParent e t = s ∧
+        w - c ∈ repairFanCone t := by
+    intro w hw hwd s hs
+    cases b
+    · exact exists_outer_child_cone hd hw (by simpa using hwd) hs
+    · exact exists_inner_child_cone hd hw (by simpa using hwd) hs
+  refine ⟨Set.ext fun z ↦ ⟨fun ⟨hz, hzN⟩ ↦ ⟨?_, hzN⟩, ?_⟩, ?_⟩
+  · refine (isClosed_repairSectorSet τ c x).closure_subset_iff.mpr ?_
+      (Metric.isOpen_ball.closure_inter ⟨hz, hzN⟩)
+    rintro w ⟨hwT, hwN⟩
+    obtain ⟨⟨s, hs, hws⟩, hwd⟩ := hT w hwN hwT
+    obtain ⟨t, hin, hp, ht⟩ := hcone w hwN hwd s hws
+    exact ⟨t, (hτ t).mpr ⟨hin, hp ▸ hs⟩, ht⟩
+  · rintro ⟨⟨t, ht, hzt⟩, hzN⟩
+    obtain ⟨hin, hf⟩ := (hτ t).mp ht
+    refine ⟨closure_mono ?_ (mem_closure_openCone_inter Metric.isOpen_ball hzN hzt), hzN⟩
+    rintro w ⟨hwt, hwN⟩
+    have hw := hfacts w hwN t
+    have hwo := hw.2.1 hwt
+    refine hT' w hwN ?_ ⟨⟨_, hf, repairFanOpenCone_subset _ hwo⟩, ?_⟩
+    · cases b
+      · simpa using hw.2.2.2.2.2 hin hwt
+      · simpa using hw.2.2.2.1 hin hwt
+    · rintro ⟨u, -, hu⟩
+      exact not_sameRay_of_mem_repairFanOpenCone hwo hu
+  · rintro z ⟨⟨⟨t, ht, hzt⟩, hzA⟩, hzN⟩
+    obtain ⟨hin, hf⟩ := (hτ t).mp ht
+    -- Every child wedge containing `z` has the value `x`.
+    have hall : ∀ u, z - c ∈ repairFanCone u →
+        repairChildSlotInside e u = b ∧ f (repairChildSlotParent e u) = a := fun u hu ↦
+      (hτ u).mp <| by_contra fun h ↦
+        hzA (mem_repairActiveRaySet_of_mem_two hu hzt fun h' ↦ h (h'.trans ht))
+    have hzd : if b then ‖z - v‖ < d else d < ‖z - v‖ := by
+      cases b
+      · by_contra hle
+        obtain ⟨s, hs⟩ := exists_mem_repairFanCone (z - v)
+        obtain ⟨u, hu, -, hzu⟩ := exists_inner_child_cone hd hzN (by simpa using hle) hs
+        simpa [hu] using (hall u hzu).1
+      · by_contra hle
+        obtain ⟨u, hu, hzu⟩ := exists_outer_child_cone_of_le hd hzN (by simpa using hle)
+        simpa [hu] using (hall u hzu).1
+    refine hT' z hzN hzd ⟨⟨_, hf, (hfacts z hzN t).1 hzt⟩, ?_⟩
+    rintro ⟨s, hs, hray⟩
+    have hval : ∀ s, z - v ∈ repairFanCone s → f s = a := by
+      intro s hs
+      obtain ⟨u, -, hp, hzu⟩ := hcone z hzN (by cases b <;> simp_all [le_of_lt]) s hs
+      exact hp ▸ (hall u hzu).2
+    have hboth := (mem_repairFanCone_inter_next_iff s _).mpr hray
+    exact hs ((hval _ hboth.1).trans (hval _ hboth.2).symm)
+
+/-- Near a child of the removal square of half-side `d` about `v`, the distance to `v` is less
+than `3 d / 2`. Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
+theorem dist_lt_of_mem_ball_repairChild {v x : ℝ × ℝ} {d : ℝ} (hd : 0 < d) (e : Fin 3 × Fin 3)
+    (hx : x ∈ Metric.ball (v + d • repairChildOffset e) (d / 2)) : dist x v < 3 / 2 * d := by
+  have h : dist (v + d • repairChildOffset e) v ≤ d := by
+    rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
+    exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
+  linarith [dist_triangle x (v + d • repairChildOffset e) v, Metric.mem_ball.mp hx]
+
 /-- **Isolated stars at the children of one repair.**
 Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
 theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {ξ : ι → Fin 2}
@@ -113,278 +297,54 @@ theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {�
     (hξfresh : ∀ H, ξ' (fresh H) = repairReplacementColor ξ σ H)
     {ρ : ℝ} (hρ : 0 < ρ) (hρd : ρ < repairHalfSide S / 2) :
     IsIsolatedStar R' ξ' (v + repairHalfSide S • repairChildOffset e) ρ := by
-  set d := repairHalfSide S with hd_def
+  set d := repairHalfSide S
   have hd : 0 < d := repairHalfSide_pos S
-  set c := v + d • repairChildOffset e with hc
+  set c := v + d • repairChildOffset e
   set N := Metric.ball c (d / 2) with hN_def
   set τ := repairChildAssignment ξ σ old fresh e with hτ_def
-  have hNv : ∀ x ∈ N, x ∈ Metric.ball v r := by
-    intro x hx
-    rw [Metric.mem_ball] at hx ⊢
-    have h1 : dist c v ≤ d := by
-      rw [hc, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
-      exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
-    linarith [dist_triangle x c v]
-  -- Values of the child assignment.
-  have hτold : ∀ t i, τ t = old i ↔
-      repairChildSlotInside e t = false ∧ σ (repairChildSlotParent e t) = i := by
-    intro t i
-    simp only [hτ_def, repairChildAssignment]
-    split_ifs with h
-    · simp only [h, Bool.true_eq_false, false_and, iff_false]
-      exact fun h' ↦ hdisj i _ h'.symm
-    · simp only [Bool.not_eq_true] at h
-      simp only [h, true_and]
-      exact hold.eq_iff
-  have hτfresh : ∀ t H, τ t = fresh H ↔
-      repairChildSlotInside e t = true ∧ repairFanRunOf ξ σ (repairChildSlotParent e t) = H := by
-    intro t H
-    simp only [hτ_def, repairChildAssignment]
-    split_ifs with h
-    · simp only [h, true_and]
-      exact hfresh.eq_iff
-    · simp only [Bool.not_eq_true] at h
-      simp only [h, Bool.false_eq_true, false_and, iff_false]
-      exact hdisj _ H
-  have hτrange : ∀ t, (∃ i, τ t = old i) ∨ ∃ H, τ t = fresh H := by
-    intro t
-    simp only [hτ_def, repairChildAssignment]
-    split_ifs
-    · exact Or.inr ⟨_, rfl⟩
-    · exact Or.inl ⟨_, rfl⟩
-  have hfacts := fun x (hx : x ∈ N) t ↦ repairChild_facts (v := v) hd e hx t
-  -- The closed birth of a run contains the clipped cones of its wedges.
-  have hbirth : ∀ (H : RepairFanRun ξ σ) (s : RepairFanSlot) (w : ℝ × ℝ),
-      repairFanRunOf ξ σ s = H → w - v ∈ repairFanCone s → ‖w - v‖ ≤ d →
-      w ∈ repairReplacementBirthRegion v S ξ σ H :=
-    fun H s w hs hw hwn ↦ (mem_repairReplacementBirthRegion_iff H).mpr ⟨s, hs, hw, hwn⟩
-  apply isIsolatedStar_of_model hρ hρd τ
-  · -- Closures in the child square.
+  have hNv : ∀ x ∈ N, x ∈ Metric.ball v r := fun _ hx ↦
+    (dist_lt_of_mem_ball_repairChild hd e hx).trans_le hr
+  have hτold := repairChildAssignment_eq_old_iff (ξ := ξ) (σ := σ) hold hdisj e
+  have hτfresh := repairChildAssignment_eq_fresh_iff (ξ := ξ) (σ := σ) hfresh hdisj e
+  -- The old regions outside the removal square and the replacement runs inside it.
+  have hO := fun i ↦ repairChild_side_model hd e false (hτold · i)
+    (T := R i \ Metric.closedBall v d)
+    (fun w hw hwR ↦ ⟨((hcl i).subset ⟨subset_closure hwR.1, hNv w hw⟩).1, by
+      simpa [dist_eq_norm] using hwR.2⟩)
+    (fun w hw hwd hws ↦ ⟨interior_subset (hint i ⟨hws, hNv w hw⟩), by
+      simpa [dist_eq_norm] using hwd⟩)
+  have hF := fun H ↦ repairChild_side_model hd e true (hτfresh · H)
+    (T := repairReplacementOpenRegion v S ξ σ H)
+    (fun w _ hwR ↦ by
+      obtain ⟨s, hs, hws, hwn⟩ := (mem_repairReplacementBirthRegion_iff H).mp (interior_subset hwR)
+      exact ⟨⟨s, hs, hws⟩, by simpa using hwn⟩)
+    (fun w _ hwd hws ↦ by
+      refine interior_maximal ?_ ((isOpen_repairSectorSet_diff (repairFanRunOf ξ σ) v H).inter
+        Metric.isOpen_ball) ⟨hws, show w ∈ Metric.ball v d by simpa [dist_eq_norm] using hwd⟩
+      rintro u ⟨⟨⟨s, hs, hus⟩, -⟩, hud⟩
+      exact (mem_repairReplacementBirthRegion_iff H).mpr
+        ⟨s, hs, hus, by simpa [dist_eq_norm] using (Metric.mem_ball.mp hud).le⟩)
+  have hmodel : ∀ x, closure (R' x) ∩ N = repairSectorSet τ c x ∩ N ∧
+      (repairSectorSet τ c x \ repairActiveRaySet τ c) ∩ N ⊆ R' x := by
     intro x
     by_cases hxo : ∃ i, x = old i
     · obtain ⟨i, rfl⟩ := hxo
       rw [closure_inter_eq_of_inter_eq Metric.isOpen_ball (hR'old i)]
-      ext z
-      constructor
-      · rintro ⟨hz, hzN⟩
-        refine ⟨?_, hzN⟩
-        have hz' := Metric.isOpen_ball.closure_inter ⟨hz, hzN⟩
-        refine (isClosed_repairSectorSet τ c (old i)).closure_subset_iff.mpr ?_ hz'
-        rintro w ⟨⟨hwR, hwQ⟩, hwN⟩
-        obtain ⟨⟨s, hs, hws⟩, -⟩ := (hcl i).subset ⟨subset_closure hwR, hNv w hwN⟩
-        have hwd : d < ‖w - v‖ := by simpa [dist_eq_norm] using hwQ
-        obtain ⟨t, hin, hp, ht⟩ := exists_outer_child_cone hd hwN hwd hws
-        exact ⟨t, (hτold t i).mpr ⟨hin, hp ▸ hs⟩, ht⟩
-      · rintro ⟨⟨t, ht, hzt⟩, hzN⟩
-        obtain ⟨hin, hσ⟩ := (hτold t i).mp ht
-        refine ⟨closure_mono ?_ (mem_closure_openCone_inter Metric.isOpen_ball hzN hzt), hzN⟩
-        rintro w ⟨hwt, hwN⟩
-        have hf := hfacts w hwN t
-        have hwo := hf.2.1 hwt
-        refine ⟨?_, fun hwQ ↦ hf.2.2.2.2.2 hin hwt (by simpa [dist_eq_norm] using hwQ)⟩
-        refine interior_subset (hint i ⟨⟨⟨_, hσ, repairFanOpenCone_subset _ hwo⟩, ?_⟩,
-          hNv w hwN⟩)
-        rintro ⟨u, -, hu⟩
-        exact not_sameRay_of_mem_repairFanOpenCone hwo hu
+      exact ⟨(hO i).1, fun z hz ↦ ((hR'old i).symm.subset ⟨(hO i).2 hz, hz.2⟩).1⟩
     by_cases hxf : ∃ H, x = fresh H
     · obtain ⟨H, rfl⟩ := hxf
       rw [closure_inter_eq_of_inter_eq Metric.isOpen_ball (hR'fresh H)]
-      ext z
-      constructor
-      · rintro ⟨hz, hzN⟩
-        refine ⟨?_, hzN⟩
-        have hz' := Metric.isOpen_ball.closure_inter ⟨hz, hzN⟩
-        refine (isClosed_repairSectorSet τ c (fresh H)).closure_subset_iff.mpr ?_ hz'
-        rintro w ⟨hwR, hwN⟩
-        obtain ⟨s, hs, hws, hwn⟩ := (mem_repairReplacementBirthRegion_iff H).mp
-          (interior_subset hwR)
-        obtain ⟨t, hin, hp, ht⟩ := exists_inner_child_cone hd hwN hwn hws
-        exact ⟨t, (hτfresh t H).mpr ⟨hin, hp ▸ hs⟩, ht⟩
-      · rintro ⟨⟨t, ht, hzt⟩, hzN⟩
-        obtain ⟨hin, hrun⟩ := (hτfresh t H).mp ht
-        refine ⟨closure_mono ?_ (mem_closure_openCone_inter Metric.isOpen_ball hzN hzt), hzN⟩
-        rintro w ⟨hwt, hwN⟩
-        have hf := hfacts w hwN t
-        have hwo := hf.2.1 hwt
-        have hwd := hf.2.2.2.1 hin hwt
-        have hsub : repairCurrentFanTriangle v d (repairChildSlotParent e t) ⊆
-            repairReplacementBirthRegion v S ξ σ H := by
-          intro u hu
-          rw [mem_repairCurrentFanTriangle_iff hd] at hu
-          exact hbirth H _ u hrun hu.1 hu.2
-        apply interior_mono hsub
-        rw [interior_repairCurrentFanTriangle hd]
-        exact ⟨hwo, hwd⟩
-    · push Not at hxo hxf
-      rw [hR'other x (fun i h ↦ hxo i h) (fun H h ↦ hxf H h)]
-      symm
-      rw [Set.eq_empty_iff_forall_notMem]
-      rintro z ⟨⟨t, ht, -⟩, -⟩
-      rcases hτrange t with ⟨i, hi⟩ | ⟨H, hH⟩
-      · exact hxo i (ht ▸ hi)
-      · exact hxf H (ht ▸ hH)
-  · -- Membership away from the active rays.
-    intro x z ⟨⟨⟨t, ht, hzt⟩, hzA⟩, hzN⟩
-    have hf := hfacts z hzN t
-    rcases hτrange t with ⟨i, hi⟩ | ⟨H, hH⟩
-    · rw [hi] at ht
-      subst ht
-      obtain ⟨hin, hσ⟩ := (hτold t i).mp hi
-      have hmem : z ∈ (R i \ Metric.closedBall v d) ∩ N := by
-        refine ⟨⟨?_, ?_⟩, hzN⟩
-        · refine interior_subset (hint i ⟨⟨⟨_, hσ, hf.1 hzt⟩, ?_⟩, hNv z hzN⟩)
-          rintro ⟨s₀, hs₀, hray⟩
-          have hboth := (mem_repairFanCone_inter_next_iff s₀ _).mpr hray
-          have hzd : d < ‖z - v‖ := by
-            by_contra hle
-            push Not at hle
-            obtain ⟨s, hs⟩ := exists_mem_repairFanCone (z - v)
-            obtain ⟨u, hu, -, hzu⟩ := exists_inner_child_cone hd hzN hle hs
-            obtain ⟨H, hH⟩ : ∃ H, τ u = fresh H := ⟨_, (hτfresh u _).mpr ⟨hu, rfl⟩⟩
-            exact hzA (mem_repairActiveRaySet_of_mem_two hzt hzu (by
-              rw [hi, hH]; exact hdisj i H))
-          obtain ⟨u, hu, hpu, hzu⟩ := exists_outer_child_cone hd hzN hzd hboth.1
-          obtain ⟨u', hu', hpu', hzu'⟩ := exists_outer_child_cone hd hzN hzd hboth.2
-          apply hzA (mem_repairActiveRaySet_of_mem_two hzu hzu' _)
-          rw [(hτold u _).mpr ⟨hu, rfl⟩, (hτold u' _).mpr ⟨hu', rfl⟩, hpu, hpu']
-          exact fun h ↦ hs₀ (hold h)
-        · intro hzQ
-          have hle : ‖z - v‖ ≤ d := by simpa [dist_eq_norm] using hzQ
-          obtain ⟨s, hs⟩ := exists_mem_repairFanCone (z - v)
-          obtain ⟨u, hu, -, hzu⟩ := exists_inner_child_cone hd hzN hle hs
-          obtain ⟨H, hH⟩ : ∃ H, τ u = fresh H := ⟨_, (hτfresh u _).mpr ⟨hu, rfl⟩⟩
-          exact hzA (mem_repairActiveRaySet_of_mem_two hzt hzu (by
-            rw [hi, hH]; exact hdisj i H))
-      rw [← hR'old i] at hmem
-      exact hmem.1
-    · rw [hH] at ht
-      subst ht
-      obtain ⟨hin, hrun⟩ := (hτfresh t H).mp hH
-      suffices hz : z ∈ repairReplacementOpenRegion v S ξ σ H by
-        have hz' : z ∈ repairReplacementOpenRegion v S ξ σ H ∩ N := ⟨hz, hzN⟩
-        rw [← hR'fresh H] at hz'
-        exact hz'.1
-      have hzd : ‖z - v‖ < d := by
-        by_contra hle
-        push Not at hle
-        obtain ⟨u, hu, hzu⟩ := exists_outer_child_cone_of_le hd hzN hle
-        obtain ⟨i, hi⟩ : ∃ i, τ u = old i := ⟨_, (hτold u _).mpr ⟨hu, rfl⟩⟩
-        exact hzA (mem_repairActiveRaySet_of_mem_two hzt hzu (by
-          rw [hH, hi]; exact (hdisj i H).symm))
-      set κf := repairFanRunOf ξ σ
-      have hO : IsOpen ((repairSectorSet κf v H \ repairActiveRaySet κf v) ∩
-          Metric.ball v d) :=
-        (isOpen_repairSectorSet_diff κf v H).inter Metric.isOpen_ball
-      refine interior_maximal ?_ hO ⟨⟨⟨_, hrun, hf.1 hzt⟩, ?_⟩, by
-        simpa [dist_eq_norm] using hzd⟩
-      · rintro w ⟨⟨⟨s, hs, hws⟩, -⟩, hwd⟩
-        exact hbirth H s w hs hws (by simpa [dist_eq_norm] using (Metric.mem_ball.mp hwd).le)
-      · rintro ⟨s₀, hs₀, hray⟩
-        have hboth := (mem_repairFanCone_inter_next_iff s₀ _).mpr hray
-        obtain ⟨u, hu, hpu, hzu⟩ := exists_inner_child_cone hd hzN hzd.le hboth.1
-        obtain ⟨u', hu', hpu', hzu'⟩ := exists_inner_child_cone hd hzN hzd.le hboth.2
-        apply hzA (mem_repairActiveRaySet_of_mem_two hzu hzu' _)
-        rw [(hτfresh u _).mpr ⟨hu, rfl⟩, (hτfresh u' _).mpr ⟨hu', rfl⟩, hpu, hpu']
-        exact fun h ↦ hs₀ (hfresh h)
-  · -- Labels.
-    intro t
-    have hcode := repairSlotCode_next t
-    set m : Fin 8 := ⟨repairSlotCode t, repairSlotCode_lt t⟩
-    have hin_next : repairChildSlotInside e (cellFanNext t) =
-        repairChildInside e ((m.val + 1) % 8) := by
-      simp only [repairChildSlotInside, hcode, m]
-    have hps_next : repairChildSlotParent e (cellFanNext t) =
-        repairSlotOfCode (repairChildParentCode e ((m.val + 1) % 8)) := by
-      simp only [repairChildSlotParent, hcode, m]
-    have hps : repairChildSlotParent e t = repairSlotOfCode (repairChildParentCode e m.val) := rfl
-    have hin : repairChildSlotInside e t = repairChildInside e m.val := rfl
-    -- Rewriting slot positions modulo eight.
-    have hslot : ∀ a b : ℕ, a % 8 = b % 8 → repairSlotOfCode a = repairSlotOfCode b := by
-      intro a b h
-      rw [← repairSlotOfCode_mod a, h, repairSlotOfCode_mod]
-    have hslot_succ : ∀ a b : ℕ, a % 8 = (b + 1) % 8 →
-        repairSlotOfCode a = cellFanNext (repairSlotOfCode b) := by
-      intro a b h
-      rw [cellFanNext_repairSlotOfCode]
-      exact hslot a (b + 1) h
-    by_cases hkind : repairChildInside e ((m.val + 1) % 8) = repairChildInside e m.val
-    · rcases repairChildParentCode_succ_of_inside_eq e m hkind with h | h | h
-      · -- Same parent wedge.
-        have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
-          rw [hps_next, hps]
-          exact hslot _ _ h
-        cases hk : repairChildInside e m.val
-        · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-            (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
-            (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
-          rw [h1, h2]
-          simp
-        · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
-          rw [h1, h2]
-          simp
-      all_goals
-        -- Adjacent parent wedges `a` and `b`, in either order.
-        obtain ⟨a, b, hab, hta, htb⟩ : ∃ a b : RepairFanSlot, b = cellFanNext a ∧
-            ((repairChildSlotParent e t = a ∧ repairChildSlotParent e (cellFanNext t) = b) ∨
-              (repairChildSlotParent e t = b ∧ repairChildSlotParent e (cellFanNext t) = a)) ∧
-            True := by
-          first
-          | exact ⟨repairChildSlotParent e t, repairChildSlotParent e (cellFanNext t),
-              by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inl ⟨rfl, rfl⟩, trivial⟩
-          | exact ⟨repairChildSlotParent e (cellFanNext t), repairChildSlotParent e t,
-              by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inr ⟨rfl, rfl⟩, trivial⟩
-        subst hab
-        cases hk : repairChildInside e m.val
-        · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-            (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e (cellFanNext t))) :=
-            (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
-          rw [h1, h2, hξold, hξold, hold.eq_iff]
-          rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-          · exact hcol a
-          · have key := hcol a
-            exact ⟨fun h ↦ (key.mp h.symm).symm, fun h ↦ (key.mpr h.symm).symm⟩
-        · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) =
-              fresh (repairFanRunOf ξ σ (repairChildSlotParent e (cellFanNext t))) :=
-            (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
-          rw [h1, h2, hξfresh, hξfresh, hfresh.eq_iff]
-          simp only [repairReplacementColor, repairFanRunExteriorColor_runOf, sub_right_inj]
-          rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-          · exact (repairFanRunOf_next_eq_iff ξ σ a).symm
-          · have key := repairFanRunOf_next_eq_iff ξ σ a
-            exact ⟨fun h ↦ (key.mpr h.symm).symm, fun h ↦ (key.mp h.symm).symm⟩
-    · -- A change of kind: the parent wedge is the same and the labels are opposite.
-      have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
-        rw [hps_next, hps]
-        exact hslot _ _ (repairChildParentCode_succ_of_inside_ne e m hkind)
-      cases hk : repairChildInside e m.val
-      · have hk' : repairChildInside e ((m.val + 1) % 8) = true := by
-          cases h : repairChildInside e ((m.val + 1) % 8)
-          · exact absurd (h.trans hk.symm) hkind
-          · rfl
-        have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-          (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-        have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-          (hτfresh _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
-        rw [h1, h2, hξold, hξfresh]
-        simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
-        exact iff_of_false (fin_two_ne_one_sub_self _) (hdisj _ _)
-      · have hk' : repairChildInside e ((m.val + 1) % 8) = false := by
-          cases h : repairChildInside e ((m.val + 1) % 8)
-          · rfl
-          · exact absurd (h.trans hk.symm) hkind
-        have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-          (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-        have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
-          (hτold _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
-        rw [h1, h2, hξold, hξfresh]
-        simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
-        exact iff_of_false (fun h ↦ fin_two_ne_one_sub_self _ h.symm) (fun h ↦ hdisj _ _ h.symm)
+      exact ⟨(hF H).1, fun z hz ↦ ((hR'fresh H).symm.subset ⟨(hF H).2 hz, hz.2⟩).1⟩
+    push Not at hxo hxf
+    have hempty : repairSectorSet τ c x = ∅ := by
+      refine Set.eq_empty_iff_forall_notMem.mpr ?_
+      rintro z ⟨t, ht, -⟩
+      simp only [hτ_def, repairChildAssignment] at ht
+      split_ifs at ht
+      exacts [hxf _ ht.symm, hxo _ ht.symm]
+    rw [hR'other x hxo hxf, hempty]
+    simp
+  exact isIsolatedStar_of_model hρ hρd τ (fun x ↦ (hmodel x).1) (fun x ↦ (hmodel x).2)
+    (repairChildAssignment_color_eq_iff hcol hold hfresh hdisj e hξold hξfresh)
 
 end TNLean.PEPS.AreaLaw.Geometry

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
+import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Cyclic transport of neighboring operators
@@ -19,6 +22,8 @@ trace factorization, a Markov decomposition, nor saturation of the area law.
 * arXiv:1606.00608, Appendix C.2, equation expression, lines 1571--1576,
   and equation sigmaNK2, lines 1581--1605.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 
@@ -126,7 +131,7 @@ theorem singleKrausMap_sitewise_conjTranspose_two_eq
 
 /-- The product on a chosen set of cyclic edges.  Edges outside the set carry the
 identity matrix. -/
-private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
+noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
@@ -137,7 +142,7 @@ private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
     if n ∈ s then η (k n) (k (n + 1)) (x n) (y n)
     else if x n = y n then 1 else 0
 
-@[simp] private theorem etaEdgePartialProduct_empty {K N : ℕ} [NeZero N]
+@[simp] theorem etaEdgePartialProduct_empty {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
@@ -150,7 +155,7 @@ private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
   congr 1
   exact propext funext_iff.symm
 
-@[simp] private theorem etaEdgePartialProduct_univ {K N : ℕ} [NeZero N]
+@[simp] theorem etaEdgePartialProduct_univ {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
@@ -256,18 +261,6 @@ private theorem etaEdgePartialProduct_singletons_comm {K N : ℕ} [NeZero N]
             simp only [Finset.mem_singleton]
             exact fun hji ↦ hij hji.symm)).symm
 
-private theorem add_one_ne_self_of_two_le {N : ℕ} [NeZero N]
-    (hN : 2 ≤ N) (i : Fin N) :
-    i + 1 ≠ i := by
-  have h1 : ((1 : Fin N) : ℕ) = 1 := by
-    change 1 % N = 1
-    rw [Nat.mod_eq_of_lt (by omega)]
-  intro h
-  have hval := congrArg Fin.val h
-  rw [Fin.val_add_eq_ite, h1] at hval
-  have := i.isLt
-  split_ifs at hval <;> omega
-
 private theorem mem_cyclicWindowSupport_two {N : ℕ} (i q : Fin N) :
     q ∈ MPSTensor.cyclicWindowSupport N 2 i ↔
       q = i ∨ q = MPSTensor.cyclicForwardSite i 1 := by
@@ -282,6 +275,96 @@ private theorem mem_cyclicWindowSupport_two {N : ℕ} (i q : Fin N) :
     · exact ⟨0, by simp, by simp⟩
     · exact ⟨1, by simp, rfl⟩
 
+private theorem fin_mk_val_mod {N : ℕ} (i : Fin N) :
+    (⟨i.val % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i :=
+  Fin.ext (Nat.mod_eq_of_lt i.isLt)
+
+private theorem fin_mk_val_add_one_mod {N : ℕ} [NeZero N] (i : Fin N) :
+    (⟨(i.val + 1) % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i + 1 :=
+  Fin.ext (by simp [Fin.add_def])
+
+/-- The two-site operator `B` is block diagonal in the sector labels of the two sites, and in the
+block `(q, h)` it acts as `η q h` on the right factor of the first site and the left factor of the
+second, and as the identity on the two outer factors.
+
+Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, equations (2)--(3). -/
+abbrev IsEtaPairDecomposition {K : ℕ} (dl dr : Fin K → ℕ)
+    (e : Matrix.EtaSiteIndex K dl dr ≃ Fin d)
+    (η : (q h : Fin K) →
+      Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
+    (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : Prop :=
+  Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
+      (Matrix.etaPairSpatialBlockEquiv e).symm B =
+    Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
+      ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ η qh.1 qh.2) ⊗ₖ
+        (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ)
+
+/-- One translated pair bond has no entry between two different sector configurations. -/
+private theorem placeAlong_ringWindow_etaPairBond_apply_ne {K N : ℕ} [NeZero N]
+    (hN : 2 ≤ N) (dl dr : Fin K → ℕ)
+    (e : Matrix.EtaSiteIndex K dl dr ≃ Fin d)
+    (η : (q h : Fin K) →
+      Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
+    (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    (hB : IsEtaPairDecomposition dl dr e η B)
+    (i : Fin N) {k h : Fin N → Fin K} (hkh : k ≠ h)
+    (x : (n : Fin N) → Matrix.EtaEdgeIndex dl dr (k n) (k (n + 1)))
+    (y : (n : Fin N) → Matrix.EtaEdgeIndex dl dr (h n) (h (n + 1))) :
+    placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i)
+        (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm B)
+        ((Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, x⟩)
+        ((Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨h, y⟩) = 0 := by
+  classical
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, placeAlong_apply]
+  rw [← MPSTensor.extractWindow_eq_comp_ringWindow hN,
+    ← MPSTensor.extractWindow_eq_comp_ringWindow hN]
+  let sx := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm x
+  let ty := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr h).symm y
+  have hxchain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, x⟩ =
+      fun n ↦ e ⟨k n, sx n⟩ := by
+    funext n
+    exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k x n
+  have hychain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨h, y⟩ =
+      fun n ↦ e ⟨h n, ty n⟩ := by
+    funext n
+    exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e h y n
+  rw [hxchain, hychain]
+  simp only [Equiv.symm_symm, MPSTensor.extractWindow, finTwoArrowEquiv_apply,
+    Equiv.toFun_as_coe,
+    piFinTwoEquiv_apply, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
+    Nat.add_zero, Nat.reduceMod]
+  rw [fin_mk_val_mod, fin_mk_val_add_one_mod]
+  by_cases ha : ∀ v, (∀ u, ringWindow hN i u ≠ v) →
+      e ⟨k v, sx v⟩ = e ⟨h v, ty v⟩
+  · rw [ite_eq_left ha]
+    have hpairs : (k i, k (i + 1)) ≠ (h i, h (i + 1)) := by
+      intro hp
+      apply hkh
+      funext q
+      by_cases hq : ((q.val + N - i.val) % N < 2)
+      · rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
+          mem_cyclicWindowSupport_two] at hq
+        rcases hq with rfl | hq
+        · exact congrArg Prod.fst hp
+        · have hj : MPSTensor.cyclicForwardSite i 1 = i + 1 := by
+            ext
+            simp [MPSTensor.cyclicForwardSite, Fin.add_def]
+          rw [hj] at hq
+          subst q
+          exact congrArg Prod.snd hp
+      · have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
+          (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨h n, ty n⟩)).mp ha q hq
+        have hs' := congrArg e.symm hs
+        simpa only [Equiv.symm_apply_apply] using (congrArg Sigma.fst hs').symm
+    have hentry := congrFun (congrFun hB
+      ⟨(k i, k (i + 1)),
+        (((sx i).2, ((sx i).1, (sx (i + 1)).2)), (sx (i + 1)).1)⟩)
+      ⟨(h i, h (i + 1)),
+        (((ty i).2, ((ty i).1, (ty (i + 1)).2)), (ty (i + 1)).1)⟩
+    simpa [Matrix.reindex_apply, Matrix.etaPairSpatialBlockEquiv,
+      Matrix.blockDiagonal'_apply_ne _ _ _ hpairs] using hentry
+  · rw [ite_eq_right ha]
+
 /-- In cyclic edge coordinates, one translated pair bond is block diagonal in the sector
 configuration and acts only on the edge beginning at the translation site. -/
 theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
@@ -290,12 +373,7 @@ theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ))
+    (hB : IsEtaPairDecomposition dl dr e η B)
     (i : Fin N) :
     Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
         (Matrix.etaCyclicEdgeEquiv dl dr e)
@@ -305,238 +383,74 @@ theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
       Matrix.blockDiagonal' fun k ↦ etaEdgePartialProduct dl dr η k {i} := by
   classical
   ext ⟨k, x⟩ ⟨h, y⟩
-  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, placeAlong_apply]
-  rw [← MPSTensor.extractWindow_eq_comp_ringWindow hN,
-    ← MPSTensor.extractWindow_eq_comp_ringWindow hN]
   by_cases hkh : k = h
   · subst h
-    rw [Matrix.blockDiagonal'_apply_eq]
-    let sx := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm x
-    let sy := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm y
-    have hxchain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, x⟩ =
-        fun n ↦ e ⟨k n, sx n⟩ := by
+    obtain ⟨x, rfl⟩ := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).surjective x
+    obtain ⟨y, rfl⟩ := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).surjective y
+    have hchain (s : (n : Fin N) → Fin (dr (k n)) × Fin (dl (k n))) :
+        (Matrix.etaCyclicEdgeEquiv dl dr e).symm
+          ⟨k, Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k s⟩ = fun n ↦ e ⟨k n, s n⟩ := by
       funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k x n
-    have hychain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, y⟩ =
-        fun n ↦ e ⟨k n, sy n⟩ := by
-      funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k y n
-    rw [hxchain, hychain]
-    simp only [Equiv.symm_symm, MPSTensor.extractWindow, finTwoArrowEquiv_apply,
-      Equiv.toFun_as_coe,
-      piFinTwoEquiv_apply, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-      Nat.add_zero, Nat.reduceMod, etaEdgePartialProduct, Finset.mem_singleton]
-    have hi0 : (⟨i.val % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i := by
-      ext
-      exact Nat.mod_eq_of_lt i.isLt
-    have hi1 : (⟨(i.val + 1) % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i + 1 := by
-      ext
-      simp [Fin.add_def]
-    rw [hi0, hi1]
-    have hlocal :
-        B (e ⟨k i, sx i⟩, e ⟨k (i + 1), sx (i + 1)⟩)
-            (e ⟨k i, sy i⟩, e ⟨k (i + 1), sy (i + 1)⟩) =
-          (1 : Matrix (Fin (dl (k i))) (Fin (dl (k i))) ℂ)
-              (sx i).2 (sy i).2 *
-            η (k i) (k (i + 1)) ((sx i).1, (sx (i + 1)).2)
-              ((sy i).1, (sy (i + 1)).2) *
-            (1 : Matrix (Fin (dr (k (i + 1)))) (Fin (dr (k (i + 1)))) ℂ)
-              (sx (i + 1)).1 (sy (i + 1)).1 := by
-      have hentry := congrFun (congrFun hB
-        ⟨(k i, k (i + 1)),
-          (((sx i).2, ((sx i).1, (sx (i + 1)).2)), (sx (i + 1)).1)⟩)
-        ⟨(k i, k (i + 1)),
-          (((sy i).2, ((sy i).1, (sy (i + 1)).2)), (sy (i + 1)).1)⟩
-      simpa [Matrix.reindex_apply, Matrix.etaPairSpatialBlockEquiv,
-        Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply] using hentry
-    rw [hlocal]
-    simp only [Matrix.one_apply]
-    have hxedge : ∀ n : Fin N,
-        x n = ((sx n).1, (sx (n + 1)).2) := by
-      intro n
-      simpa only [sx, Matrix.etaFixedSectorCyclicEdgeEquiv_apply] using
-        (congrFun
-          ((Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).apply_symm_apply x)
-          n).symm
-    have hyedge : ∀ n : Fin N,
-        y n = ((sy n).1, (sy (n + 1)).2) := by
-      intro n
-      simpa only [sy, Matrix.etaFixedSectorCyclicEdgeEquiv_apply] using
-        (congrFun
-          ((Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).apply_symm_apply y)
-          n).symm
+      rw [Matrix.etaCyclicEdgeEquiv_symm_apply, Equiv.symm_apply_apply]
     have hj : MPSTensor.cyclicForwardSite i 1 = i + 1 := by
       ext
       simp [MPSTensor.cyclicForwardSite, Fin.add_def]
-    have hij : i + 1 ≠ i := add_one_ne_self_of_two_le hN i
-    have hcondition :
-        ((∀ v, (∀ u, ringWindow hN i u ≠ v) → e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩) ∧
-          ((sx i).2, (sx (i + 1)).1) = ((sy i).2, (sy (i + 1)).1)) ↔
-          ∀ n : Fin N, n ≠ i → x n = y n := by
+    have hij : i + 1 ≠ i := Fin.add_one_ne_self hN i
+    have hv (v : Fin N) : (∀ u, ringWindow hN i u ≠ v) ↔ v ≠ i ∧ v ≠ i + 1 := by
+      rw [MPSTensor.forall_ringWindow_ne_iff hN, ← MPSTensor.mem_cyclicWindowSupport_iff hN,
+        mem_cyclicWindowSupport_two, hj, not_or]
+    -- Both conditions say that the right factors agree away from `i` and the left factors agree
+    -- away from `i + 1`.
+    have hcond : ((∀ v, (∀ u, ringWindow hN i u ≠ v) → e ⟨k v, x v⟩ = e ⟨k v, y v⟩) ∧
+        (x i).2 = (y i).2 ∧ (x (i + 1)).1 = (y (i + 1)).1) ↔
+        ∀ n, n ≠ i → ((x n).1, (x (n + 1)).2) = ((y n).1, (y (n + 1)).2) := by
+      simp only [hv, e.injective.eq_iff, Sigma.mk.injEq, true_and, heq_eq_eq, Prod.ext_iff]
       constructor
-      · rintro ⟨ha, hb⟩ n hni
-        rw [hxedge, hyedge]
-        apply Prod.ext
-        · by_cases hnj : n = i + 1
-          · subst n
-            exact congrArg (fun z ↦ z.2) hb
-          · have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
-                (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨k n, sy n⟩)).mp ha n (by
-                rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-                  mem_cyclicWindowSupport_two, hj]
-                simp [hni, hnj])
-            have hs' := congrArg e.symm hs
-            simp only [Equiv.symm_apply_apply, Sigma.mk.injEq, true_and] at hs'
-            exact congrArg
-              (fun z : Fin (dr (k n)) × Fin (dl (k n)) ↦ z.1)
-              (eq_of_heq hs').symm
-        · by_cases hn1i : n + 1 = i
-          · rw [hn1i]
-            exact congrArg (fun z ↦ z.1) hb
-          · have hn1j : n + 1 ≠ i + 1 := by
-              intro hn
-              exact hni (add_right_cancel hn)
-            have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
-                (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨k n, sy n⟩)).mp ha (n + 1) (by
-                rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-                  mem_cyclicWindowSupport_two, hj]
-                simp [hn1i, hn1j])
-            have hs' := congrArg e.symm hs
-            simp only [Equiv.symm_apply_apply, Sigma.mk.injEq, true_and] at hs'
-            exact congrArg
-              (fun z : Fin (dr (k (n + 1))) × Fin (dl (k (n + 1))) ↦ z.2)
-              (eq_of_heq hs').symm
-      · intro he
-        constructor
-        · rw [MPSTensor.forall_ringWindow_ne_imp_iff hN]
-          intro q hq
-          have hqi : q ≠ i := by
-            intro h
-            subst q
-            exact hq (by simp)
-          have hqj : q ≠ i + 1 := by
-            intro h
-            subst q
-            apply hq
-            rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-              mem_cyclicWindowSupport_two, hj]
-            simp
-          congr 1
-          refine Sigma.ext rfl (heq_of_eq ?_)
-          apply Prod.ext
-          · have hqedge := congrArg Prod.fst (he q hqi).symm
-            rw [hxedge q, hyedge q] at hqedge
-            exact hqedge
-          · let p : Fin N := q - 1
-            have hpnext : p + 1 = q := by simp [p]
-            have hpne : p ≠ i := by
-              intro hp
-              have : q = i + 1 := by rw [← hpnext, hp]
-              exact hqj this
-            have hpedge := congrArg Prod.snd (he p hpne).symm
-            rw [hxedge p, hyedge p, hpnext] at hpedge
-            exact hpedge
-        · apply Prod.ext
-          · let p : Fin N := i - 1
-            have hpnext : p + 1 = i := by simp [p]
-            have hpne : p ≠ i := by
-              intro hp
-              have hpnext' := hpnext
-              rw [hp] at hpnext'
-              exact hij hpnext'
-            have hpedge := he p hpne
-            rw [hxedge p, hyedge p, hpnext] at hpedge
-            exact congrArg
-              (fun z : Matrix.EtaEdgeIndex dl dr (k p) (k i) ↦ z.2) hpedge
-          · have hedge := he (i + 1) hij
-            rw [hxedge (i + 1), hyedge (i + 1)] at hedge
-            exact (Prod.ext_iff.mp hedge).1
-    by_cases he : ∀ n : Fin N, n ≠ i → x n = y n
-    · obtain ⟨ha, hb⟩ := hcondition.mpr he
-      rw [ite_eq_left ha]
-      simp only [Prod.ext_iff] at hb
-      rw [ite_eq_left hb.1, ite_eq_left hb.2, one_mul, mul_one]
-      rw [Finset.prod_eq_single i]
-      · rw [ite_eq_left rfl, hxedge i, hyedge i]
-      · intro n _ hni
-        rw [ite_eq_right hni, ite_eq_left (he n hni)]
-      · simp
-    · have hnot : ¬ ((∀ v, (∀ u, ringWindow hN i u ≠ v) →
-            e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩) ∧
-          ((sx i).2, (sx (i + 1)).1) = ((sy i).2, (sy (i + 1)).1)) :=
-        fun hc ↦ he (hcondition.mp hc)
-      push Not at he
-      obtain ⟨n, hni, hnxy⟩ := he
-      have hprod : (∏ q : Fin N,
-          if q = i then η (k q) (k (q + 1)) (x q) (y q)
-          else if x q = y q then 1 else 0) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_univ n)
-        simp [hni, hnxy]
-      rw [hprod]
-      by_cases ha : ∀ v, (∀ u, ringWindow hN i u ≠ v) →
-          e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩
-      · rw [ite_eq_left ha]
-        have hb : ((sx i).2, (sx (i + 1)).1) ≠
-            ((sy i).2, (sy (i + 1)).1) := fun hb ↦ hnot ⟨ha, hb⟩
-        by_cases hbL : (sx i).2 = (sy i).2
-        · have hbR : (sx (i + 1)).1 ≠ (sy (i + 1)).1 :=
-            fun hbR ↦ hb (Prod.ext hbL hbR)
-          rw [ite_eq_left hbL, ite_eq_right hbR, mul_zero]
-        · rw [ite_eq_right hbL, zero_mul, zero_mul]
-      · rw [ite_eq_right ha]
-  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hkh]
-    let sx := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm x
-    let ty := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr h).symm y
-    have hxchain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, x⟩ =
-        fun n ↦ e ⟨k n, sx n⟩ := by
-      funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k x n
-    have hychain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨h, y⟩ =
-        fun n ↦ e ⟨h n, ty n⟩ := by
-      funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e h y n
-    rw [hxchain, hychain]
+      · refine fun ⟨h, h₂, h₁⟩ n hn ↦ ⟨?_, ?_⟩
+        · by_cases hn' : n = i + 1
+          · exact hn' ▸ h₁
+          · exact (h n ⟨hn, hn'⟩).1
+        · by_cases hn' : n + 1 = i
+          · rw [hn', h₂]
+          · exact (h (n + 1) ⟨hn', fun h ↦ hn (add_right_cancel h)⟩).2
+      · intro h
+        have hleft (n : Fin N) (hn : n ≠ i + 1) : (x n).2 = (y n).2 := by
+          obtain ⟨m, rfl⟩ : ∃ m, m + 1 = n := ⟨n - 1, sub_add_cancel n 1⟩
+          exact (h m fun hm ↦ hn (hm ▸ rfl)).2
+        exact ⟨fun n hn ↦ ⟨(h n hn.1).1, hleft n hn.2⟩, hleft i hij.symm, (h _ hij).1⟩
+    have hlocal := congrFun (congrFun hB
+      ⟨(k i, k (i + 1)), (((x i).2, ((x i).1, (x (i + 1)).2)), (x (i + 1)).1)⟩)
+      ⟨(k i, k (i + 1)), (((y i).2, ((y i).1, (y (i + 1)).2)), (y (i + 1)).1)⟩
+    rw [Matrix.blockDiagonal'_apply_eq] at hlocal
+    change B (e ⟨k i, x i⟩, e ⟨k (i + 1), x (i + 1)⟩) (e ⟨k i, y i⟩, e ⟨k (i + 1), y (i + 1)⟩) =
+      (1 : Matrix _ _ ℂ) (x i).2 (y i).2 * η _ _ ((x i).1, (x (i + 1)).2)
+        ((y i).1, (y (i + 1)).2) * (1 : Matrix _ _ ℂ) (x (i + 1)).1 (y (i + 1)).1 at hlocal
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, placeAlong_apply]
+    rw [← MPSTensor.extractWindow_eq_comp_ringWindow hN,
+      ← MPSTensor.extractWindow_eq_comp_ringWindow hN, Matrix.blockDiagonal'_apply_eq, hchain,
+      hchain]
     simp only [Equiv.symm_symm, MPSTensor.extractWindow, finTwoArrowEquiv_apply,
       Equiv.toFun_as_coe,
       piFinTwoEquiv_apply, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-      Nat.add_zero, Nat.reduceMod]
-    have hi0 : (⟨i.val % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i := by
-      ext
-      exact Nat.mod_eq_of_lt i.isLt
-    have hi1 : (⟨(i.val + 1) % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i + 1 := by
-      ext
-      simp [Fin.add_def]
-    rw [hi0, hi1]
-    by_cases ha : ∀ v, (∀ u, ringWindow hN i u ≠ v) →
-        e ⟨k v, sx v⟩ = e ⟨h v, ty v⟩
-    · rw [ite_eq_left ha]
-      have hpairs : (k i, k (i + 1)) ≠ (h i, h (i + 1)) := by
-        intro hp
-        apply hkh
-        funext q
-        by_cases hq : ((q.val + N - i.val) % N < 2)
-        · rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-            mem_cyclicWindowSupport_two] at hq
-          rcases hq with rfl | hq
-          · exact congrArg Prod.fst hp
-          · have hj : MPSTensor.cyclicForwardSite i 1 = i + 1 := by
-              ext
-              simp [MPSTensor.cyclicForwardSite, Fin.add_def]
-            rw [hj] at hq
-            subst q
-            exact congrArg Prod.snd hp
-        · have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
-            (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨h n, ty n⟩)).mp ha q hq
-          have hs' := congrArg e.symm hs
-          simpa only [Equiv.symm_apply_apply] using (congrArg Sigma.fst hs').symm
-      have hentry := congrFun (congrFun hB
-        ⟨(k i, k (i + 1)),
-          (((sx i).2, ((sx i).1, (sx (i + 1)).2)), (sx (i + 1)).1)⟩)
-        ⟨(h i, h (i + 1)),
-          (((ty i).2, ((ty i).1, (ty (i + 1)).2)), (ty (i + 1)).1)⟩
-      simpa [Matrix.reindex_apply, Matrix.etaPairSpatialBlockEquiv,
-        Matrix.blockDiagonal'_apply_ne _ _ _ hpairs] using hentry
-    · rw [ite_eq_right ha]
+      Nat.add_zero, Nat.reduceMod, etaEdgePartialProduct, Finset.mem_singleton,
+      Matrix.etaFixedSectorCyclicEdgeEquiv_apply]
+    rw [fin_mk_val_mod, fin_mk_val_add_one_mod, hlocal]
+    by_cases he : ∀ n, n ≠ i → ((x n).1, (x (n + 1)).2) = ((y n).1, (y (n + 1)).2)
+    · obtain ⟨ha, hb, hc⟩ := hcond.mpr he
+      rw [ite_eq_left ha, hb, hc, Matrix.one_apply_eq, Matrix.one_apply_eq, one_mul, mul_one,
+        Finset.prod_eq_single i (fun n _ hn ↦ by rw [ite_eq_right hn, ite_eq_left (he n hn)])
+          (by simp), ite_eq_left rfl]
+    · have hL := mt hcond.mp he
+      push Not at he
+      obtain ⟨n, hn, hxy⟩ := he
+      rw [Finset.prod_eq_zero (Finset.mem_univ n) (by rw [ite_eq_right hn, ite_eq_right hxy]),
+        ite_eq_right_iff]
+      intro ha
+      by_contra h
+      exact hL ⟨ha, by_contra fun h' ↦ h (by rw [Matrix.one_apply_ne h', zero_mul, zero_mul]),
+        by_contra fun h' ↦ h (by rw [Matrix.one_apply_ne h', mul_zero])⟩
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hkh, Matrix.reindex_apply, Matrix.submatrix_apply]
+    exact placeAlong_ringWindow_etaPairBond_apply_ne hN dl dr e η B hB i hkh x y
 
 /-- Two translated bonds commute whenever their common two-site matrix has a
 neighboring-operator decomposition.  This is the local-to-global commutation
@@ -550,12 +464,7 @@ theorem placeAlong_ringWindow_commute_of_etaPair_decomposition
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ))
+    (hB : IsEtaPairDecomposition dl dr e η B)
     (i j : Fin N) :
     placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i)
           (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
@@ -643,12 +552,7 @@ theorem reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ)) :
+    (hB : IsEtaPairDecomposition dl dr e η B) :
     Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
         (Matrix.etaCyclicEdgeEquiv dl dr e)
         (List.ofFn fun i : Fin N ↦

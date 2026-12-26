@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import TNLean.PEPS.AreaLaw.Collar.Defs
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import TNLean.PEPS.AreaLaw.Collar.Defs
 
 /-!
 # Fixed parameters for improvement of the safe-box exponent
@@ -39,6 +39,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 693--703, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 
@@ -117,7 +119,7 @@ theorem comparison_exponents {e0 e : ℝ} (h0 : 0 < e0)
   constructor
   · have hk : kappa e0 ≤ (Exponents.boxError : ℝ) / 4 := min_le_right _ _
     norm_num [ell, nu, g0, Exponents.boxError] at he hk ⊢
-    nlinarith [mul_pos h0 (by linarith : 0 < e)]
+    linarith [mul_pos h0 (by linarith : 0 < e)]
   · dsimp [g0, ell, nu]
     linarith
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryWeights
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryWeights
+public import QICLean.Channel.OperatorMean.Defs
+public import Mathlib.Tactic.Linter.HaveILetI
 import QICLean.Channel.OperatorMean.Derivative
-import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Recursive mean trees for actual scanner histories
@@ -22,19 +25,24 @@ This constructs classical trees and their matrix endpoint identities only; it
 does not construct the pre-vector or identify transported entropy measures.
 -/
 
+@[expose] public section
+
 open scoped unitInterval ComplexOrder MatrixOrder
 open Matrix
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
-private noncomputable def tailProbability (n : ℕ) : unitInterval :=
+/-- The probability `(n + 1) / (n + 2)` that a uniform choice among `n + 2` values is not the first
+one. -/
+noncomputable def tailProbability (n : ℕ) : unitInterval :=
   ⟨(n + 1 : ℝ) / (n + 2), by
     constructor
     · positivity
     · apply (div_le_one (by positivity : (0 : ℝ) < n + 2)).2
       linarith⟩
 
-private noncomputable def uniformFin : (n : ℕ) → MeanTree (Fin (n + 1))
+/-- The uniform distribution on `Fin (n + 1)` as a tree of binary choices. -/
+noncomputable def uniformFin : (n : ℕ) → MeanTree (Fin (n + 1))
   | 0 => .leaf 0
   | n + 1 => .node (tailProbability n) (.leaf 0) ((uniformFin n).map Fin.succ)
 
@@ -62,7 +70,8 @@ private theorem uniformFin_weight (n : ℕ) (i : Fin (n + 1)) :
       field_simp [hn1, hn2]
       ring
 
-private noncomputable def finiteUniform (α : Type*) [Fintype α] [Nonempty α] : MeanTree α :=
+/-- The uniform distribution on a nonempty finite type as a tree of binary choices. -/
+noncomputable def finiteUniform (α : Type*) [Fintype α] [Nonempty α] : MeanTree α :=
   let e := (Fintype.equivFin α).symm
   let h : Fintype.card α - 1 + 1 = Fintype.card α :=
     Nat.sub_add_cancel (Fintype.card_pos_iff.mpr inferInstance)
@@ -94,7 +103,6 @@ noncomputable def chargeChoiceTree (K M : ℕ) (hM : 0 < M) : MeanTree (ChargeCh
 /-- Every concrete charge leaf has its actual classical probability. -/
 theorem chargeChoiceTree_weight (K M : ℕ) (hM : 0 < M) (c : ChargeChoices K M) :
     (chargeChoiceTree K M hM).weight c = chargeWeight c := by
-  let : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   rw [chargeChoiceTree, finiteUniform_weight]
   simp only [ChargeChoices, Fintype.card_fun, Fintype.card_fin, Fintype.card_prod,
     Fintype.card_bool, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, chargeWeight]
@@ -132,7 +140,6 @@ theorem historyMeanTree_weight (K m M : ℕ) (hm : 0 < m) (hM : 0 < M)
     (historyMeanTree K m M hm hM k).weight h = historyWeight h := by
   induction k with
   | zero =>
-    let : Nonempty (History K m M 0) := ⟨(fun _ ↦ ⟨0, hm⟩, Fin.elim0)⟩
     rw [historyMeanTree, finiteUniform_weight]
     simp [historyWeight, Nat.cast_pow]
   | succ k ih =>

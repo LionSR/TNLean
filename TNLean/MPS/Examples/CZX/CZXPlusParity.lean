@@ -3,10 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXPlusIdentity
+module
+
+public import TNLean.MPS.Examples.CZX.CZXPlusIdentity
+public import TNLean.MPS.Operator.Product.DirectSum
 import TNLean.MPS.Examples.CZX.CZXUnitary
-import TNLean.MPS.Operator.Product.DirectSum
-import TNLean.MPS.Operator.Defs
 
 /-!
 # CZX plus identity: projectors on even rings and inverses on odd rings
@@ -39,6 +40,8 @@ inverse `(I_N - U_N) / 2`. Both follow from unitarity of `U_N` and `U_N² = (-1)
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 noncomputable section
 

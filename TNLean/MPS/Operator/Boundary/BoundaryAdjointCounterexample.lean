@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 
 /-!
 # Algebraic boundary closedness does not imply adjoint closedness
@@ -24,6 +26,8 @@ counterexample to the weak-Hopf or physical star-representation assumptions in
 Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3. It explains why deriving
 adjoint closure from the algebraic condition `algcond` alone is insufficient.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

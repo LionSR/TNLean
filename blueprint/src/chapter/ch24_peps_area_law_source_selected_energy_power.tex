@@ -5,8 +5,7 @@ Fix the final scanner exponents
 $\omega=1/20000$, $\ell=1/100000$, $\kappa=1/1000000$
 and $\nu=1/1000$ of \cite{OpenAI2026AreaLaw}.
 The charge-energy expression in Section~9, lines~492--511, contains
-the eighth root of a normalized entropy defect. Thus a density bound
-at rate $8\nu$ suffices to put that term at rate $\nu$.
+the eighth root of a normalized entropy defect, so a density bound at rate $8\nu$ puts it at rate $\nu$.
 
 \begin{definition}[Final-scale charge energy bound]
     \label{def:arealaw-final-selected-energy-cap}
@@ -22,25 +21,6 @@ at rate $8\nu$ suffices to put that term at rate $\nu$.
     \end{align}
     Here $x$ denotes the normalized entropy defect.
 \end{definition}
-
-\begin{lemma}[Exact energy exponents]
-    \label{thm:arealaw-selected-energy-margins}
-    \lean{TNLean.PEPS.AreaLaw.Scan.final_selectedEnergy_margins}
-    \leanok
-    At the final scanner exponents,
-    \begin{align}
-        2\omega+\ell+2\kappa     & =\frac{14}{125000},   &
-        2\omega+\ell+2\kappa-\nu & =-\frac{111}{125000}, &
-        -\frac1{2000}-(2\omega+\ell+2\kappa-\nu)
-                                 & =\frac{97}{250000}.
-        \label{eq:selected_energy_margins}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Substituting the displayed rational values and simplifying gives the three identities.
-\end{proof}
 
 \begin{lemma}[Pointwise charge energy bound]
     \label{thm:arealaw-selected-energy-pointwise}
@@ -63,11 +43,10 @@ at rate $8\nu$ suffices to put that term at rate $\nu$.
     The density bound gives $x^{1/8}\leq n^{-\nu}$, and
     $P\geq\nu$ gives $n^{-P}\leq n^{-\nu}$. Since $p\geq0$,
     multiplication by $1-p$ cannot increase either nonnegative term.
-    Consequently
-    \begin{align}
-        (1-p)x^{1/8}+(1-p)n^{-P}+p & \leq4n^{-\nu}.
-        \label{eq:selected_energy_bracket}
-    \end{align}
+    Hence
+    \begin{align*}
+    (1-p)x^{1/8}+(1-p)n^{-P}+p & \leq4n^{-\nu}.
+    \end{align*}
     Also $D\leq n^\kappa+1\leq2n^\kappa$ and
     $W^2\leq n^{2\omega}$. Substituting these inequalities into
     (\ref{eq:selected_energy_cap}) and adding the exponents gives
@@ -76,58 +55,27 @@ at rate $8\nu$ suffices to put that term at rate $\nu$.
 
 \begin{lemma}[Uniform normalized energy decay]
     \label{thm:arealaw-selected-energy-decay}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_final_selectedEnergy_le_rpow,TNLean.PEPS.AreaLaw.Scan.exists_final_selectedEnergy_le_rpow}
+    \lean{TNLean.PEPS.AreaLaw.Scan.final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le}
     \leanok
     Fix $C\geq0$, $C_\ell\in\mathbb R$, $g>0$ and $P\geq\nu$.
     There exists an integer $N\geq2$ such that, for every $n\geq N$,
     every $1\leq W\leq n^\omega$, every $0\leq x\leq n^{-8\nu}$,
     every $p\in[n^{-\nu},2n^{-\nu}]$ and every $e\leq n^{-1000}$,
-    \begin{align}
+    \begin{align*}
         \frac{e+E_n(W,x,p)}{g/2} & \leq n^{-1/2000}.
-        \label{eq:selected_energy_decay}
-    \end{align}
-    The threshold is chosen before $n,W,x,p,e$.
-\end{lemma}
+    \end{align*}
+    \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:arealaw-selected-energy-pointwise}
-    The strict gap $97/250000>0$ in
-    (\ref{eq:selected_energy_margins}) absorbs every fixed coefficient
-    and logarithmic power. Thus, eventually,
-    \begin{align}
+    Since $-111/125000<-1/2000$ with strict gap $97/250000$, every fixed
+    coefficient and logarithmic power is absorbed. Thus, eventually,
+    \begin{align*}
         16C n^{-111/125000}(\log n)^{C_\ell}
                   & \leq\frac g4 n^{-1/2000}, &
         n^{-1000} & \leq\frac g4 n^{-1/2000}.
-        \label{eq:selected_energy_absorption}
-    \end{align}
-    Both estimates depend only on the fixed data; applying
-    (\ref{eq:selected_energy_pointwise}), adding the inequalities in
-    (\ref{eq:selected_energy_absorption}), and dividing by $g/2>0$ gives the bound.
+    \end{align*}
+    Add these to (\ref{eq:selected_energy_pointwise}) and divide by $g/2$.
 \end{proof}
 
-\begin{lemma}[Separate replica remainder]
-    \label{thm:arealaw-selected-energy-remainder}
-    \lean{TNLean.PEPS.AreaLaw.Scan.selectedEnergy_add_remainder_le,TNLean.PEPS.AreaLaw.Scan.exists_final_selectedEnergy_add_remainder_le_rpow}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:arealaw-selected-energy-decay},
-    the same threshold works for every additional real remainder $r$:
-    \begin{align}
-        \frac{e+E_n(W,x,p)+r}{g/2}
-         & \leq n^{-1/2000}+\frac r{g/2}.
-        \label{eq:selected_energy_remainder}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:arealaw-selected-energy-decay}
-    Expanding the quotient of the sum and adding $r/(g/2)$ to
-    (\ref{eq:selected_energy_decay}) gives the bound.
-\end{proof}
-
-These conclusions are numerical. Applying them to a physical scanner
-requires the normalized density and energy comparison at the same selected
-charge point. If $r=r_k$ tends to zero as the replica count $k$ tends to
-infinity, (\ref{eq:selected_energy_remainder}) keeps that limit separate
-from the power estimate in $n$.

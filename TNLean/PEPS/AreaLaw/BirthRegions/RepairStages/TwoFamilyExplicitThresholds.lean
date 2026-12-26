@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
 
 /-!
 # Explicit thresholds for the two-family decomposition
@@ -13,7 +15,7 @@ The proof of Proposition 11.2 fixes a stopping scale and a lower layer index
 above several "sufficiently large" thresholds (`10-geometry.tex`, lines
 756–774). The source never quantifies them. This module gives each one a
 closed form built from the power-ratio threshold of
-`TNLean.Algebra.ExplicitThresholds`, and proves the corresponding inequality
+`QICLean.Analysis.Real.ExplicitThresholds`, and proves the corresponding inequality
 above it.
 
 ## Main definitions
@@ -28,9 +30,7 @@ above it.
 
 The primary thresholds `primaryScaleLimitThreshold` and
 `primaryScannerScaleThreshold` live with the primary scanner scale in
-`TNLean.PEPS.AreaLaw.Geometry.PrimaryBirthTemplates`. The eventual statements
-`eventually_fine_clearance` and `eventually_beltReplacementScaleLimit` are
-derived from the explicit ones here.
+`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`.
 
 These are auxiliary to the explicit value of the constant in Theorem 1.1. The
 source asserts only the existence of that constant (`00-introduction.tex`,
@@ -46,6 +46,8 @@ lines 39–53), so none of these definitions formalizes a source label.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -109,7 +111,7 @@ theorem fine_clearance_of_fineClearanceThreshold_le {c₁ CB u : ℝ} (hc₁ : 0
   have hu0 : 0 < u := by linarith
   have hceil : (⌈CB * u⌉₊ : ℝ) ≤ (CB + 1) * u := by
     have := Nat.ceil_lt_add_one (mul_nonneg hCB hu0.le)
-    nlinarith
+    linarith
   have hmain := Real.mul_rpow_le_mul_rpow_of_powerRatioThreshold_le
     (by positivity : (0 : ℝ) ≤ 2 * (CB + 1) ^ (Exponents.beta : ℝ)) (half_pos hc₁) hβρ hu
   have hρpos : 0 < u ^ (Exponents.rho : ℝ) := Real.rpow_pos_of_pos hu0 _
@@ -149,7 +151,7 @@ theorem beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le (CB : ℝ)
     have hmono : (⌈CB * u⌉₊ : ℝ) ≤ ⌈max CB 0 * u⌉₊ := by
       exact_mod_cast Nat.ceil_mono (mul_le_mul_of_nonneg_right (le_max_left CB 0) hu0.le)
     have hlt := Nat.ceil_lt_add_one (mul_nonneg (le_max_right CB 0) hu0.le)
-    nlinarith
+    linarith
   have hgap : (1 : ℝ) - e = Exponents.geometryEll := by ring
   have hmain := Real.mul_rpow_le_mul_rpow_of_powerRatioThreshold_le
     (x := u) (by positivity : (0 : ℝ) ≤ B ^ e) hε hℓlt (by rw [hgap]; exact hu)

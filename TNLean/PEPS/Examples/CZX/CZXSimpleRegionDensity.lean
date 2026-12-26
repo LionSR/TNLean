@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
-import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # Reduced density and anomalous boundary MPU for simple-dual-boundary CZX regions
@@ -44,6 +48,8 @@ see `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
   lines 2502–2605.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open ManyBody (Edge)
@@ -52,10 +58,8 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 namespace SimpleDualBoundary
 

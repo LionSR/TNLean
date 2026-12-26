@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
+module
+
+public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
@@ -14,8 +16,7 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 This file proves Proposition `propsimple` under the explicit normalization
 condition that every positive-length MPO has nonzero trace.  This condition is
 implicit in the source's density-operator language.  A BNT-refined
-horizontal form supplies it as a corollary, yielding the previously exposed
-horizontal-form specialization.
+horizontal form supplies it as a corollary.
 
 The SAL proof first establishes the two exact finite-chain identities obtained
 by transferring one site across a bipartition and applies mutual-information data
@@ -37,6 +38,8 @@ maps `S, T`), rather than asserting Proposition `propsimple` directly; see
 `mutualInformation_bipartition_eq_of_local_transfers`,
 `mutualInformation_bipartition_eq_of_isRFPViaTS`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix
@@ -314,7 +317,7 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
             (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn))
           ((refineFirstBlock_isChannel hT a).tensorMapBoth_posSemidef
             (coarsenFirstBlock_isChannel hS b) hρ).isHermitian :=
-        (Entropy.mutualInformation_congr hforward _ _).symm
+        by simp only [hforward]
       _ ≤ _ := hforward_le
   have hρσ :
       mutualInformation
@@ -327,7 +330,7 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
             (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut))
           ((coarsenFirstBlock_isChannel hS a).tensorMapBoth_posSemidef
             (refineFirstBlock_isChannel hT b) hσ).isHermitian :=
-        (Entropy.mutualInformation_congr hbackward _ _).symm
+        by simp only [hbackward]
       _ ≤ _ := hbackward_le
   exact le_antisymm hρσ hσρ
 
@@ -415,47 +418,18 @@ theorem isSAL_of_isRFPViaTS_of_trace_ne_zero (M : MPOTensor d D)
     M hRFP N₀ a b (N₀ - (a + 1)) (N₀ - (a + 2))
     hKIn hKOut hIn hOut (hM N₀ hNpos) htr
 
-/-- A matrix product density operator in BNT-refined horizontal
-form satisfying the local renormalization fixed-point equations saturates the
-area law.
+/-- A matrix product density operator in canonical form satisfying the local renormalization
+fixed-point equations saturates the area law.
 
-BNT-refined horizontal form supplies the nonzero positive-length
-traces that are implicit in the source's density-operator language.  The SAL
-argument itself is `isSAL_of_isRFPViaTS_of_trace_ne_zero`.
+The tensor is assumed nonzero, so that every density operator of the family can be divided by its
+trace; this is implicit in the source's density-operator language.
 
 Source: arXiv:1606.00608, Proposition `propsimple`, Appendix C,
 lines 1333--1341, under the canonical-form and density-operator standing
 assumptions at lines 623--628 and 849--850. -/
 theorem isSAL_of_isRFPViaTS (M : MPOTensor d D)
-    (hHorizontal : MPOTensor.IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M) : IsSAL M := by
-  exact isSAL_of_isRFPViaTS_of_trace_ne_zero M hM
-    (trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS
-      M hHorizontal hM hRFP) hRFP
-
-/-- A matrix product density operator satisfying the local renormalization
-fixed-point equations obeys the broader scale-invariant physical-trace
-relation and saturates the area law, provided every positive-length ring has
-nonzero trace.
-
-**Scope restriction (scale-invariant corollary):** the source-facing ZCL
-conclusion is the literal identity `physTraceTransfer_sq_of_isRFPViaTS`. This
-theorem packages the broader `IsSourceZCL` consequence with SAL for later uses. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
-
-Nonzero positive-length traces are the normalization condition implicit in the
-source's density-operator language.  The one-site instance, together with the
-vertical-loop trace identities, makes the physical trace-transfer matrix
-nonzero and hence yields the broader scale-invariant relation. The full family
-normalizes the rings used in the area-law argument.
-
-Source: arXiv:1606.00608, Proposition `propsimple`, Appendix C,
-lines 1333--1341. -/
-theorem isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero
-    (M : MPOTensor d D) (hM : IsMPDO M)
-    (hTrace : ∀ N, 0 < N → Matrix.trace (mpo M N) ≠ 0)
-    (hRFP : IsRFPViaTS M) : IsSourceZCL M ∧ IsSAL M := by
-  have hSAL := isSAL_of_isRFPViaTS_of_trace_ne_zero M hM hTrace hRFP
-  exact ⟨isSourceZCL_of_isRFPViaTS M hRFP hSAL.physTraceTransfer_ne_zero, hSAL⟩
+    (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) (hne : M ≠ 0)
+    (hRFP : IsRFPViaTS M) : IsSAL M :=
+  isSAL_of_isRFPViaTS_of_trace_ne_zero M hM (hRFP.trace_mpo_ne_zero hC hM hne) hRFP
 
 end MPOTensor

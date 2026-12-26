@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Closure.PairConjugacy
-import Mathlib.Algebra.Group.ConjFinite
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Data.Fintype.Sigma
+module
+
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+public import Mathlib.Algebra.Group.ConjFinite
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.NormNum.Pow
 
 /-!
 # Centralizer conjugacy classes and commuting torus closures
@@ -28,6 +30,8 @@ parent-Hamiltonian ground space requires the separate ground-space theorem.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 
@@ -62,11 +66,11 @@ private theorem pairConjugacyClass_centralizer_eq_iff (g : G)
 conjugacy class prescribed. Source: SCP10, following Theorem 5.9, lines 1613–1621. -/
 def centralizerConjClassToCommutingPair (g : G)
     (C : ConjClasses (Subgroup.centralizer ({g} : Set G))) :
-    {C : CommutingPairConjugacyClass G // C.1.firstConjClass = ConjClasses.mk g} :=
+    {C : CommutingPairConjugacyClass G // C.val.firstConjClass = ConjClasses.mk g} :=
   Quotient.lift (fun h : Subgroup.centralizer ({g} : Set G) ↦
     ⟨⟨pairConjugacyClass G (g, h), by
       rw [PairConjugacyClass.isCommuting_pairConjugacyClass]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp h.2).symm⟩, rfl⟩) (by
+      exact (Subgroup.mem_centralizer_singleton_iff.mp h.property).symm⟩, rfl⟩) (by
       intro h k hhk
       apply Subtype.ext
       apply Subtype.ext
@@ -77,7 +81,7 @@ private theorem centralizerConjClassToCommutingPair_injective (g : G) :
   intro C D
   refine Quotient.inductionOn₂ C D (fun h k hhk ↦ ?_)
   apply (pairConjugacyClass_centralizer_eq_iff g h k).mp
-  exact congrArg (fun C ↦ C.1.1) hhk
+  exact congrArg (fun C ↦ C.val.val) hhk
 
 private theorem centralizerConjClassToCommutingPair_surjective (g : G) :
     Function.Surjective (centralizerConjClassToCommutingPair g) := by
@@ -106,10 +110,10 @@ pair classes whose first conjugacy class is `[g]`. Source: SCP10, following
 Theorem 5.9, lines 1613–1621. -/
 def centralizerConjClassEquivCommutingPairFiber (g : G) :
     ConjClasses (Subgroup.centralizer ({g} : Set G)) ≃
-      {C : CommutingPairConjugacyClass G // C.1.firstConjClass = ConjClasses.mk g} :=
+      {C : CommutingPairConjugacyClass G // C.val.firstConjClass = ConjClasses.mk g} :=
   Equiv.ofBijective (centralizerConjClassToCommutingPair g)
-    ⟨centralizerConjClassToCommutingPair_injective g,
-      centralizerConjClassToCommutingPair_surjective g⟩
+    ⟨by exact centralizerConjClassToCommutingPair_injective g,
+      by exact centralizerConjClassToCommutingPair_surjective g⟩
 
 /-- For any choice of representatives, commuting pair classes are conjugacy
 classes together with centralizer conjugacy classes. Source: SCP10, following
@@ -119,7 +123,7 @@ def commutingPairConjugacyClassEquivSigmaCentralizerOfRepresentatives
     CommutingPairConjugacyClass G ≃
       (C : ConjClasses G) × ConjClasses (Subgroup.centralizer ({r C} : Set G)) :=
   (Equiv.sigmaFiberEquiv (fun C : CommutingPairConjugacyClass G ↦
-    C.1.firstConjClass)).symm.trans (Equiv.sigmaCongrRight fun C ↦ by
+    C.val.firstConjClass)).symm.trans (Equiv.sigmaCongrRight fun C ↦ by
       simpa only [hr C] using (centralizerConjClassEquivCommutingPairFiber (r C)).symm)
 
 /-- A commuting pair class is a conjugacy class `[g]` together with a conjugacy

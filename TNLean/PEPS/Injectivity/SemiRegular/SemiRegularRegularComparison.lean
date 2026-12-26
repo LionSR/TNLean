@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+import QICLean.Representation.Character.Twirl
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Comparing complete irreducible blocks with the regular representation
@@ -19,6 +23,8 @@ and no unitary normalization are required.
 Source: SCP10, arXiv:1001.3807, Definition 4.5, lines 1010–1013, and the
 regular decomposition in Section 7, lines 2947–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix Kronecker
@@ -35,12 +41,12 @@ theorem character_blockMatrixRepresentation (d : I → ℕ)
         (Matrix.toLinAlgEquiv'.toMonoidHom.comp (blockMatrixRepresentation d D)) g =
       ∑ i, Representation.character (Matrix.toLinAlgEquiv'.toMonoidHom.comp (D i)) g := by
   change LinearMap.trace ℂ _ (Matrix.toLin' (blockMatrixRepresentation d D g)) = _
-  rw [Matrix.trace_toLin'_eq]
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
   change (Matrix.blockDiagonal' (fun i => D i g)).trace = _
   rw [Matrix.trace_blockDiagonal']
   apply Finset.sum_congr rfl
   intro i hi
-  exact (Matrix.trace_toLin'_eq (D i g)).symm
+  exact (Matrix.trace_mulVecLin_eq (D i g)).symm
 
 /-- A complete irreducible block family lists precisely the occurring characters
 of its single-copy direct sum. Source: SCP10, Definition 4.5 and Section 7. -/
@@ -99,7 +105,7 @@ theorem character_multiplicityRestoredRepresentation (d : I → ℕ)
       ∑ i, (d i : ℂ) *
         Representation.character (Matrix.toLinAlgEquiv'.toMonoidHom.comp (D i)) g := by
   change LinearMap.trace ℂ _ (Matrix.toLin' (multiplicityRestoredRepresentation d D g)) = _
-  rw [Matrix.trace_toLin'_eq]
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
   change (Matrix.blockDiagonal' (fun i =>
     D i g ⊗ₖ (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ))).trace = _
   rw [Matrix.trace_blockDiagonal']
@@ -109,7 +115,7 @@ theorem character_multiplicityRestoredRepresentation (d : I → ℕ)
   simp only [Fintype.card_fin]
   rw [mul_comm]
   congr 1
-  exact (Matrix.trace_toLin'_eq (D i g)).symm
+  exact (Matrix.trace_mulVecLin_eq (D i g)).symm
 
 omit [Fintype G] in
 /-- A complete distinct irreducible block family, repeated by its dimensions,
@@ -166,7 +172,7 @@ theorem irreducibleBlockFourierMatrix_injective [DecidableEq G] (d : I → ℕ)
     by_cases hij : i = j
     · subst j
       have hv := congrFun hc ⟨i, (a, b)⟩
-      simpa only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+      simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
         irreducibleBlockFourierMatrix, Pi.zero_apply, Matrix.blockDiagonal'_apply_eq,
         smul_eq_mul, mul_comm] using hv
     · simp only [Matrix.blockDiagonal'_apply_ne _ _ _ hij, smul_zero,
@@ -252,7 +258,7 @@ theorem nonempty_equiv_multiplicityRestored_leftRegular [DecidableEq G] (d : I �
   refine ⟨(Representation.Equiv.mk e fun g => ?_).symm⟩
   change R.comp (Matrix.toLin' (leftRegularMatrix G g)) =
     (Matrix.toLin' (multiplicityRestoredRepresentation d D g)).comp R
-  simpa only [R, Matrix.toLin'_mul] using
+  simpa only [R, Matrix.toLin'_apply', Matrix.mulVecLin_mul] using
     congrArg Matrix.toLin' (irreducibleBlockFourierMatrix_intertwining d D g)
 
 /-- Complete distinct irreducible blocks admit mutually inverse rectangular
@@ -297,7 +303,7 @@ theorem exists_invertible_multiplicityRestored_leftRegular [DecidableEq G] (d : 
       (Matrix.toLin' (multiplicityRestoredRepresentation d D g))) =
         LinearMap.toMatrix' ((Matrix.toLin' (leftRegularMatrix G g)).comp
           e.toLinearEquiv.toLinearMap) at h
-    simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin'] using h
+    simpa only [LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using h
   rw [he, Matrix.mul_assoc, hSR, Matrix.mul_one]
 
 /-- Normalize the Fourier row of an irreducible block by √(dᵢ/|G|).
@@ -354,7 +360,7 @@ private theorem normalizedIrreducibleBlockFourierMatrix_isIsometry [DecidableEq 
     rw [character_multiplicityRestoredRepresentation, Representation.character_leftRegular] at h
     change (∑ i, (d i : ℂ) * LinearMap.trace ℂ _ (Matrix.toLin' (D i g))) = _ at h
     by_cases hg : g = 1 <;>
-      simpa only [Matrix.trace_toLin'_eq, hg, ite_true, ite_false] using h
+      simpa only [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, hg, ite_true, ite_false] using h
   change _ * _ = 1
   ext g h
   rw [Matrix.mul_apply, Fintype.sum_sigma]

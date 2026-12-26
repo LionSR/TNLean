@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 
 /-!
 # Fibonacci: the golden chain commutes with the topological symmetry
@@ -46,11 +48,9 @@ numeric entries of `B_1`, `B_τ`. The blocks used here, and hence the commutatio
 the admissibility projector of bond dimension two. Documented in
 `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
-**Scope restriction (edge labels τ):** `goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau`
-is stated for the source's G-symbol tensor on the configurations whose vertical edge labels are
-all `τ`; commutation of `H_N` with that tensor on the full alphabet, including edge label `1`,
-is not proved here. Documented, with the elimination plan, in
-`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+Every site of the golden chain is a `τ` anyon, so its Hamiltonian acts on the configurations whose
+vertical edge labels are all `τ`. `goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau` is the
+commutation with the G-symbol tensor on these configurations.
 
 ## Main definitions
 
@@ -78,6 +78,8 @@ is not proved here. Documented, with the elimination plan, in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -189,12 +191,12 @@ theorem mpo_fibTau_eq_neighbourKernel (N : ℕ) [NeZero N] :
   ext s t
   rw [mpo_apply_eq_prod_of_forced_bond fibTau s t (fun n ↦ fibTauRow (s n) (t n)) fun g hg ↦ ?_]
   · refine prod_eq_prod_of_bad (fun n ↦ s n = 0 ∧ t n = 0) (fun n h₀ h₁ ↦ ?_) fun n h₀ ↦ ?_
-    · simp only [fibTau, complexOfGolden_apply,
+    · simp only [fibTau, Matrix.complexOfRing_apply,
         fibTauGolden_row_eq_fibY _ _ _ _ h₁]
-    · simp only [fibTau, complexOfGolden_apply, h₀.1, h₀.2, fibTauGolden_zero_zero,
+    · simp only [fibTau, Matrix.complexOfRing_apply, h₀.1, h₀.2, fibTauGolden_zero_zero,
         fibYGolden_zero_zero, map_zero, and_self]
   · obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
-    exact ⟨n, by simp only [fibTau, complexOfGolden_apply,
+    exact ⟨n, by simp only [fibTau, Matrix.complexOfRing_apply,
       fibTauGolden_row_eq_zero _ _ _ _ hn, map_zero]⟩
 
 /-- **The periodic operator of the vacuum block.** Bridge: at every positive length, `O_N(B_1)`
@@ -207,12 +209,12 @@ theorem mpo_fibOne_eq_neighbourKernel (N : ℕ) [NeZero N] :
   rw [mpo_apply_eq_prod_of_forced_bond fibOne s t t fun g hg ↦ ?_]
   · refine prod_eq_prod_of_bad (fun n ↦ s n ≠ t n) (fun n h₀ h₁ ↦ ?_) fun n h₀ ↦ ?_
     · rw [not_not] at h₀ h₁
-      simp only [fibOne, complexOfGolden_apply, h₀, h₁, fibOneGolden_eq_kernel]
-    · refine ⟨by simp only [fibOne, complexOfGolden_apply,
+      simp only [fibOne, Matrix.complexOfRing_apply, h₀, h₁, fibOneGolden_eq_kernel]
+    · refine ⟨by simp only [fibOne, Matrix.complexOfRing_apply,
         fibOneGolden_of_ne _ _ _ _ h₀, map_zero], ?_⟩
       simp [fibOneKernelGolden, h₀]
   · obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
-    exact ⟨n, by simp only [fibOne, complexOfGolden_apply,
+    exact ⟨n, by simp only [fibOne, Matrix.complexOfRing_apply,
       fibOneGolden_row_eq_zero _ _ _ _ hn, map_zero]⟩
 
 /-! ### The local pulling-through relations -/
@@ -275,7 +277,7 @@ theorem goldenChainHamiltonian_commute_fibProjector {N : ℕ} [NeZero N] (hN : 2
 /-- **The golden chain commutes with the G-symbol operators.** Source: arXiv:2011.12127,
 lines 1388–1393: for each label `f`, `H_N` commutes with the periodic operator of the G-symbol
 tensor of arXiv:1511.08090 (lines 1257–1268) restricted to edge label `τ`, which equals
-`O_N(B_f)` by `mpo_fibStringNetEdgeTau` (the Scope restriction of the module header). -/
+`O_N(B_f)` by `mpo_fibStringNetEdgeTau`. -/
 theorem goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (f : Fin 2) : Commute (goldenChainHamiltonian N) (mpo (fibStringNetEdgeTau f) N) := by
   rw [mpo_fibStringNetEdgeTau]

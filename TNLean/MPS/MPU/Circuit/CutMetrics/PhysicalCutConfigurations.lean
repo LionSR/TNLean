@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Physical configurations at operator cuts
@@ -16,6 +19,8 @@ an open-boundary representation is regrouped as an operator factorization.
 Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval RegionConfig ComplConfig)
 

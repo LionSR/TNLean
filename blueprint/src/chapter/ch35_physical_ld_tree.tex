@@ -2,27 +2,26 @@
 \label{sec:physical_ld_tree}
 
 The interval families of Theorem~\ref{thm:ld_unif_regional_family}
-compare two different low-energy windows: viability for the upper window
-of width $\eta$ is carried to viability for the lower window of width
-$\eta-3w$. The merge of~\cite[Theorem~\texttt{t:alg1}, lines
-    1777--1817]{Arad2016RigorousRG} applies one filter $k$ times, and the
-proof of~\cite[Theorem~\texttt{t:alg2}, lines 1869--1878]{Arad2016RigorousRG}
-runs the same tree with the filters
-of~\cite[Theorem~\texttt{t:aisgapless}, lines 1027--1041]{Arad2016RigorousRG}.
-The power of such a filter is again a filter between the same two windows,
-with the suppression raised to the same power. The tree therefore keeps
-one window per level, shortened by the buffer $3w$ at each level, as in the
+carry viability for the low-energy window of width $\eta$ to viability for that of
+width $\eta-3w$. A power of such a filter is again a filter between the same two
+windows, with the suppression raised to the same power. So the merge
+of~\cite[Theorem~\texttt{t:alg1}, lines 1777--1817]{Arad2016RigorousRG}, which applies
+one filter $k$ times, runs with the filters
+of~\cite[Theorem~\texttt{t:aisgapless}, lines 1027--1041]{Arad2016RigorousRG}, as in
+the proof of~\cite[Theorem~\texttt{t:alg2}, lines 1869--1878]{Arad2016RigorousRG},
+with one window per level, shortened by the buffer $3w$ at each level, as in the
 condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$.
 
-The statements below are restricted as the gapped tree is: leaves are full
-blocks, every long node has one final collective trim, and no running time
-or identification with the printed algorithm is asserted. The section develops
-the word-family improvement bounds, the per-interval target union bound,
-whole-chain single-operator raw Chebyshev root refinement (with zero clipping
-error and no generator blowup), and the canonical fourth-order soft-truncated
-printed-node merge tree attaining the printed node bound $Ds^2$ with
-universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, as
-recorded in~\cite{gap:alvv16_low_energy_family_scope}.
+The canonical tree of Lemma~\ref{lem:physical_ld_tree_probability} keeps the
+full space on blocks shorter than its leaf width and trims every long node
+once. The soft-truncated tree of Theorem~\ref{thm:soft_ld_printed_node_tree}
+begins with single sites, may omit the trims, and attains the printed node bound
+$Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, see~\cite{gap:alvv16_low_energy_family_scope}.
+
+\begin{tntensors}
+    \tndeclare{A}{gate, blue, right, up[heavy], down[heavy]}
+    \tndeclare{M}{gate, green, left, up[heavy], down[heavy]}
+\end{tntensors}
 
 \begin{lemma}[Words of one filter between two nested spectral spaces]
     \label{lem:chebyshev_nested_word_family}
@@ -44,7 +43,12 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     has eigenvalue at least one on the lower space and squared eigenvalue
     at most $\Delta^a$ above the upper cutoff. The power of the tensor sum
     $K=\sum_iA_i\otimes M_i$ is the sum over words of
-    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$. Apply the
+    $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$; for $a=3$, with one
+    wire between $A$ and $M$ for each letter,
+    \begin{tnmath}
+        \[ K = \tn[up={J,J^c}]{ A & M }, \qquad\qquad K^3 = \tn[up={J,J^c}]{ A & M \\ A & M \\ A & M } . \]
+    \end{tnmath}
+    Apply the
     nested error-reduction step to $K^a$.
 \end{proof}
 
@@ -54,48 +58,45 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     \leanok
     \uses{def:balanced_interval_spaces}
     Any property of interval spaces that holds at the short leaves, and is
-    preserved by the parent operation applied at the actual midpoint
+    preserved by the parent operation applied at the midpoint
     $k=p+\lfloor(r-p)/2\rfloor$ of a long interval $[p,r)$, holds at every
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the interval length, as in
-    Lemma~\ref{lem:balanced_interval_invariant}, retaining that the cut of
-    a long interval is its midpoint.
+    Induct on the interval length. A short interval is a leaf. A long interval
+    $[p,r)$ is cut at $k=p+\lfloor(r-p)/2\rfloor$ by construction; $[p,k)$ and
+    $[k,r)$ are shorter, so the property holds for their spaces, and the
+    parent operation at $k$ preserves it.
 \end{proof}
 
 \begin{lemma}[The success probability of the per-interval target tree]
     \label{lem:physical_ld_tree_probability}
-    \lean{TNLean.MPS.AreaLaw.ALVV.measurableSet_guardedIntervalFailure_independentIntervalTree_of_targets,
-        TNLean.MPS.AreaLaw.ALVV.pi_independentIntervalTree_joint_failure_le_of_targets,
-        TNLean.MPS.AreaLaw.ALVV.canonicalWordTrimTreeGoodOfTargets,
+    \lean{TNLean.MPS.AreaLaw.ALVV.canonicalWordTrimTreeGoodOfTargets,
         TNLean.MPS.AreaLaw.ALVV.measurableSet_canonicalWordTrimTreeGoodOfTargets,
-        TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le}
+        TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound}
     \leanok
     \uses{lem:canonical_word_trim_tree_failure}
     Let every interval $[p,r)\subseteq[0,L)$ carry its own target subspace
-    $T(p,r)$ on the chain, with leaf width $w_0\ge1$, trimming threshold
+    $T(p,r)$ on the chain, with local dimension $q\ge1$, leaf width $w_0\ge1$, trimming threshold
     $0\le\xi\le1$, and fixed per-interval operator families of size at most
     $B$. Run the canonical sampled merge tree with one independent Haar
-    coordinate per interval and per-node word length $k$, subject to an
-    unconditional node dimension envelope $M$ holding at leaves and at every
-    long node. If for every long interval cut at its midpoint and every pair
+    coordinate per interval and per-node word length $k$, and let
+    $q^{w_0}\le M$ and $B^ks\le M$, so that every node has dimension at
+    most $M$ by Lemma~\ref{lem:canonical_word_trim_tree_failure}. If for every long interval cut at its midpoint and every pair
     of $\delta$-viable children of dimension at most $M$ ($\delta\ge0$) the
     canonical parent fails to be $\delta$-viable for $T(p,r)$ on a set of
     Haar measure at most $\beta$, then the joint viability event at the root
     $[0,L)$ and every internal node of its balanced merge tree is Borel and its
-    complement has product Haar probability at most $(L-1)\beta$. In the maintainer's reading of the source, Theorem~6.3
-    states success at least $1-1/n$, and the proof of Theorem~6.1 obtains
-    such a bound by a union bound from a per-merge failure at most $1/n^2$;
-    the bound $(L-1)\beta$ is that union bound,
+    complement has product Haar probability at most $(L-1)\beta$. For a per-merge
+    failure of at most $1/n^2$ this is the union bound that gives success at least
+    $1-1/n$, as stated in Theorem~6.3 of the source,
     see~\cite{gap:alvv16_low_energy_family_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:canonical_word_trim_tree_failure}
-    The guarded-failure measurability and union bound of
-    Lemma~\ref{lem:canonical_word_trim_tree_failure} hold with one target
-    subspace $T(p,r)$ per interval by the same induction on the balanced
-    interval tree.
+    \uses{lem:canonical_word_trim_tree_failure,lem:independent_interval_tree_sections,lem:independent_interval_parent_probability}
+    Every node has dimension at most $M$, so the fixed-child hypothesis of
+    Lemma~\ref{lem:independent_interval_parent_probability} holds with one
+    target subspace $T(p,r)$ per interval; that lemma gives the bound.
 \end{proof}
 
 \begin{lemma}[Extracting a window from a close space]
@@ -193,7 +194,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
 \begin{lemma}[Scalar accuracy and refined bond-envelope bounds]
     \label{lem:ld_explicit_reference_and_ritz_bridge}
     \lean{TNLean.MPS.AreaLaw.ALVV.ldOutputAccuracy,
-        TNLean.MPS.AreaLaw.ALVV.spectralSpanLE_ne_bot_nonneg,
+        Matrix.IsHermitian.spectralSpanLE_minEigenvalue_add_ne_bot,
         TNLean.MPS.AreaLaw.ALVV.one_le_floor_exp_and_log_le,
         TNLean.MPS.AreaLaw.ALVV.le_floor_exp_of_log_le,
         TNLean.MPS.AreaLaw.ALVV.log_mul_mul_le,
@@ -229,9 +230,28 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     (\ref{eq:ld_refined_bond_poly}) and~(\ref{eq:ld_refined_bond_log}).
 \end{proof}
 
-\begin{theorem}[Probability complement and $1-1/L$ union-bound upgrade]
+\begin{proposition}[Output vectors that are not eigenvectors]
+    \label{prop:alvv_ritz_mixture}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_isCloseTo_ritz_not_eigenvector}
+    \leanok
+    Let $H$ be a Hermitian operator on a finite-dimensional space, with unit eigenvectors $u,v$
+    of energies $a<c<b$. For every $\delta>0$ there is a line $W$ that is $\delta$-close to
+    $\mathbb Cu$ and whose unit Ritz vectors have energy at most $c$, are not orthogonal to $v$,
+    and are not eigenvectors of $H$. Hence $\delta$-closeness of the last space of the algorithm
+    to a low-energy space gives the energy bound of its Ritz vectors, but not that they are
+    eigenvectors~\cite[line~1880]{Arad2016RigorousRG}.
+\end{proposition}
+\begin{proof}\leanok
+    The line is spanned by $w=u+sv$ with $s>0$. Then $\|w\|^2=1+s^2$, the projection of $u$ onto
+    $W$ has squared norm $1/(1+s^2)\ge1-s^2$, and the energy of $w/\|w\|$ is
+    $(a+s^2b)/(1+s^2)$. Choose $s^2\le\delta$ and $s^2(b-c)\le c-a$. As $a\ne b$ and $s\ne0$, the
+    vector $w$ is not an eigenvector.
+\end{proof}
+
+\begin{theorem}[Probability complement and $1-1/L^m$ union-bound upgrade]
     \label{thm:physical_ld_canonical_tree_output}
     \lean{TNLean.MPS.AreaLaw.ALVV.one_sub_le_probMeasure_of_compl_le,
+        TNLean.MPS.AreaLaw.ALVV.one_sub_inv_pow_lt_probMeasure_of_compl_le,
         TNLean.MPS.AreaLaw.ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le}
     \leanok
     \uses{lem:physical_ld_tree_probability}
@@ -240,11 +260,11 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         \item If $\mathbb P(S^{\mathrm c})\le\eta$, then
               $\mathbb P(S)\ge 1-\eta$.
         \item For every integer $L\ge 2$, if
-              $\mathbb P(S^{\mathrm c})\le (L-1)/L^2$, then
+              $\mathbb P(S^{\mathrm c})\le (L-1)/L^{m+1}$ with an integer $m\ge0$, then
               \begin{align}
-                  \mathbb P(S^{\mathrm c}) < \frac{1}{L},
+                  \mathbb P(S^{\mathrm c}) < \frac{1}{L^m},
                   \qquad
-                  \mathbb P(S) \ge 1 - \frac{L-1}{L^2} > 1 - \frac{1}{L}.
+                  \mathbb P(S) \ge 1 - \frac{L-1}{L^{m+1}} > 1 - \frac{1}{L^m}.
                   \label{eq:ld_canonical_tree_high_prob}
               \end{align}
     \end{enumerate}
@@ -253,13 +273,12 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     \uses{lem:physical_ld_tree_probability}
     Since $\mathbb P$ is a probability measure,
     $\mathbb P(S)+\mathbb P(S^{\mathrm c})=1$, which yields part~1 directly.
-    For $L\ge 2$, $(L-1)/L^2<1/L\le 1$, yielding~(\ref{eq:ld_canonical_tree_high_prob}).
+    For $L\ge 2$, $(L-1)/L^{m+1}<1/L^m\le 1$, yielding~(\ref{eq:ld_canonical_tree_high_prob}).
 \end{proof}
 
 \begin{lemma}[Single-base canonical node failure between two windows]
     \label{lem:ld_single_base_nested_node_failure}
-    \lean{TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound,
-        TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base,
+    \lean{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base,
         TNLean.MPS.AreaLaw.ALVV.merge_single_base_printed_node_bounds}
     \leanok
     \uses{lem:physical_ld_tree_probability,lem:merge_single_base_rounds,lem:canonical_sampled_parent}
@@ -286,16 +305,6 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
                   Q e^{-s/16}.
                   \label{eq:ld_single_base_eta}
               \end{align}
-        \item In the per-interval target tree of
-              Lemma~\ref{lem:physical_ld_tree_probability} with leaf width
-              $w_0\ge 1$ and targets $T(p,r_0)$, suppose every long-interval
-              family has size at most $B$ with $B^k s\le M$, leaves satisfy
-              $q^{w_0}\le M$, trimming threshold obeys $0\le\xi\le 1$, and
-              every canonical midpoint parent of $\delta$-viable children of
-              dimension at most $M$ ($\delta\ge 0$) fails to be $\delta$-viable
-              for its target on a set of measure at most $\beta$. Then every
-              node has dimension at most $M$ for every sample and the joint
-              viability failure has product Haar measure at most $(L-1)\beta$.
         \item For $D\ge 2$, $r\ge 1$, $0<\beta<1$,
               $s=\lceil 4096 r(1+\log r+\log D+\log(1/\beta))\rceil$, and
               $c=\lceil\log_D s\rceil$, one has $1\le c$, $s\le D^c$,
@@ -327,11 +336,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     by~(\ref{eq:ld_single_base_error}). If $Q\le s$, the canonical sample
     equals $W$ and $\alpha\le 3/32$ gives $1/4\le 1-\alpha$, so the bad event
     is empty; if $Q>s$, Lemma~\ref{lem:canonical_sampled_parent} bounds its
-    Haar measure by~(\ref{eq:ld_single_base_eta}). For part~2, every long node
-    has dimension at most $N^k s\le B^k s\le M$ and every leaf has dimension at
-    most $q^{w_0}\le M$, so the independent interval tree bound of
-    Lemma~\ref{lem:physical_ld_tree_probability} yields joint failure at most
-    $(L-1)\beta$. For part~3, $r\ge 1$ and $0<\beta<1$ imply
+    Haar measure by~(\ref{eq:ld_single_base_eta}). For part~2, $r\ge 1$ and $0<\beta<1$ imply
     $s\ge 4096\ge 2$, so Lemma~\ref{lem:merge_single_base_rounds}
     supplies $1\le c$ and $s\le D^c\le Ds$; hence $D^c s\le Ds^2$ and
     $(D^c s)^2\le D^2 s^4\le D^{12} s^6$.
@@ -423,7 +428,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               $\eta_{\rm LD}>0$, every $L\ge 0$ and $q\ge 1$, every
               nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ with
               $0\le h_i\le\Id$, every $0\le c_0<c_1\le\eta_{\rm LD}$, every
-              integer $M_0\ge 1$, and every $0<\delta<1$, putting
+              integer $M_0\ge 1$, and every $\delta>0$, putting
               $r=\dim G(\eta_{\rm LD})$, $r_{\rm in}=\dim G(c_0)$,
               $\rho=3c_0/\delta+1$,
               $\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+c_0+\delta+1))\}$,
@@ -499,6 +504,112 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     at most $E_0+c_0+\delta$.
 \end{proof}
 
+\begin{definition}[Improving family at every low-energy cutoff]
+    \label{def:soft_ld_interval_word_family}
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily}
+    \leanok
+    \uses{def:soft_ld_tree_scale}
+    Let $q\ge2$, $w>0$ and $\eta_{\max}\ge0$, take $D=D_c^2$ from
+    Definition~\ref{def:soft_ld_tree_scale}, and let $J$ be an interval of any
+    length. A family $W_1,\dots,W_n$ of operators on $\mathcal H_J$ improves
+    viability at every cutoff if for every $0\le\eta\le\eta_{\max}$ there are
+    subspaces $T_{\rm lo}\subseteq T_{\rm hi}$ and a number $\Delta\ge0$ such
+    that $G(\eta)$ is $10^{-4}$-close to $T_{\rm hi}$, $T_{\rm lo}$ is
+    $10^{-4}$-close to $G(\eta-3w)$, $D^6\Delta<10^{-5}$, and for every $a\ge0$
+    the products of $a$ of the operators carry each subspace that is
+    $\delta$-viable for $T_{\rm hi}$, $\delta<1$, onto subspaces whose sum is
+    $\Delta^a/(1-\delta)^2$-viable for $T_{\rm lo}$. This is the property used
+    in~\cite[Theorem~\texttt{t:aisgapless}, lines
+        1027--1041]{Arad2016RigorousRG}, for repeated application.
+\end{definition}
+
+\begin{lemma}[Improving families on every interval]
+    \label{lem:soft_ld_interval_word_family}
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily.isSoftLDIntervalWordFamily,
+        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_spanning_family,
+        TNLean.MPS.AreaLaw.ALVV.isViable_iSup_map_words_of_spanning,
+        TNLean.MPS.AreaLaw.ALVV.pow_two_mul_card_interval_le_softCount,
+        Submodule.iSup_map_word_eq_top,
+        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_softLDIntervalWordFamily,
+        TNLean.MPS.AreaLaw.ALVV.exists_softLDGenerate_interval_family}
+    \leanok
+    \uses{def:soft_ld_interval_word_family,thm:soft_ld_tree_word_family}
+    A family with the long-interval certificate of
+    Definition~\ref{def:soft_ld_tree_scale} improves viability at every cutoff.
+    On an interval $J$ of at most $4\ell_{\mathrm{tree}}$ sites there are $D$
+    matrix product operators of bond dimension one that improve viability at
+    every cutoff $0\le\eta\le\eta_{\max}$. Consequently, for a nearest-neighbour
+    interaction $0\le h_i\le\Id$, every interval carries at most $D$ matrix
+    product operators of bond dimension at most $(D_0+2)^k$, with $D_0$ and $k$
+    from Definition~\ref{def:soft_ld_tree_scale}, that improve viability at every
+    such cutoff.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:matrix_unit_spanning_family}
+    For the first statement take the admissible estimates $p_j=e_j$. For the
+    second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$ matrix units of
+    $\mathcal H_J$, together with zeros, carry every nonzero subspace onto
+    $\mathcal H_J$, and so do their products of any positive number of factors.
+    Take $T_{\rm lo}=T_{\rm hi}=G(\eta)$ and $\Delta=0$: the target
+    $G(\eta-3w)\subseteq G(\eta)$, and $\mathcal H_J$ is $0$-viable for every
+    space. For $a=0$ use $\delta\le(1-\delta)^{-2}$. The last statement
+    combines the two with Theorem~\ref{thm:soft_ld_tree_word_family} on intervals
+    of more than $4\ell_{\mathrm{tree}}$ sites.
+\end{proof}
+
+\begin{lemma}[Merge tree of given soft word families]
+    \label{lem:soft_ld_tree_of_word_families}
+    \lean{TNLean.MPS.AreaLaw.ALVV.soft_ld_tree_good_of_word_families}
+    \leanok
+    \uses{def:soft_ld_interval_word_family}
+    Let $q\ge2$, $\eta_{\rm LD},w>0$ with
+    $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, $0<\beta<1$, and let
+    $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain with $h_i\ge0$. Take
+    $\ell=\ell_{\mathrm{tree}}(q,w,\eta_{\rm LD})$ and $D=D_c^2$ from
+    Definition~\ref{def:soft_ld_tree_scale}, and put
+    $r=\dim G(\eta_{\rm LD})$. Assume:
+    \begin{enumerate}
+        \item $D_{\rm ref}\ge1$ is an integer such that for every
+              $1\le m\le\lceil\log_2 L\rceil$ there is a space of open matrix
+              product states of bond $D_{\rm ref}$ which is $10^{-4}$-close to
+              $G(\eta_{\rm LD}-3wm)$ in both directions;
+        \item $1\le w_0\le4\ell$, and for every interval $J=[p,r_0)$ with
+              $r_0-p>w_0$ a family of $N_J\le D$ matrices on $\mathcal H_J$ is
+              given which improves viability at every cutoff
+              $0\le\eta\le\eta_{\rm LD}$ in the sense of
+              Definition~\ref{def:soft_ld_interval_word_family};
+        \item $0\le\xi\le1/(1000D_{\rm ref}\sqrt{L+1})$.
+    \end{enumerate}
+    Run the canonical sampled merge tree of these families, with the full
+    space kept on intervals of length at most $w_0$, sample size
+    $s=\lceil4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$,
+    $c=\lceil\log_D s\rceil$ rounds and trimming radius $\xi$. Then
+    $q^{w_0}\le D^cs\le Ds^2$, for every sample every node space has
+    dimension at most $D^cs$, and the event that every node $[p,r_0)$ is
+    $3/200$-viable for
+    $G(\eta_{\rm LD}-3w\lceil\log_2(r_0-p)\rceil)$ is Borel and fails with
+    probability at most $(L-1)\beta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:trim_radius_zero}
+    By
+    Lemma~\ref{thm:precenter_collar_count}, $q^{w_0}\le q^{8\ell}\le D_c\le D\le D^cs$,
+    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each interval
+    $[p,r_0)$ longer than $w_0$, of level
+    $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, the improving property at the cutoff
+    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
+    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
+    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
+    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
+    and $c=\lceil\log_D s\rceil$ rounds gives
+    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$. For $\xi=0$ nothing is trimmed, by
+    Lemma~\ref{lem:trim_radius_zero}. For $\xi>0$, trimming against the open
+    matrix product reference space of assumption~(1) via
+    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
+    joint failure at most $(L-1)\beta$ by
+    Lemma~\ref{lem:canonical_word_trim_tree_failure}.
+\end{proof}
+
 \begin{theorem}[Soft-truncated printed-node merge tree with raw Chebyshev root refinement]
     \label{thm:soft_ld_printed_node_tree}
     \lean{TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree,
@@ -509,8 +620,8 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}
     \leanok
     \uses{def:soft_ld_tree_scale,lem:ld_unif_tree_ref_and_ritz,lem:ld_raw_chebyshev_root_refinement}
-    There exists a universal constant $K>0$, quantified before
-    $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
+    For each of the three items below there exists a universal constant
+    $K>0$, quantified before $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
     nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ of length $L\ge 0$ and
     local dimension $q\ge 2$ with $0\le h_i\le\Id$, and every $w>0$ obeying
     $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, letting
@@ -521,19 +632,23 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $D_{\rm ref}(K)=r^2\lfloor\exp E_{\rm unif}(K,L,q,r,\eta_{\rm LD},3w,10^{-4})\rfloor$
     from Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}, the following hold.
     \begin{enumerate}
-        \item \emph{Soft-truncated $Ds^2$-bounded merge tree.} For every
-              $K'\ge K$, there exist families of $N_J\le D$ matrices $W_{J,i}$
-              on every long node $J=[p,r_0)$ ($r_0-p>4\ell$), each an open
-              matrix product operator of bond $(D_0+2)^k$ obeying
-              (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, chosen before every
-              admissible bulk estimate $e_j-10\le p_j\le e_j$ and satisfying
-              the long-interval word-family certificate of
-              Definition~\ref{def:soft_ld_tree_scale} for every
-              $0\le\eta\le\eta_{\rm LD}$. For every $0<\beta<1$, running
+        \item \emph{Soft-truncated $Ds^2$-bounded merge tree from single sites.}
+              For every $K'\ge K$, there exist families of $N_J\le D$ matrices
+              $W_{J,i}$ on every interval $J=[p,r_0)$ of two or more sites, each
+              an open matrix product operator of bond $(D_0+2)^k$ obeying
+              (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, which improve
+              viability at every cutoff $0\le\eta\le\eta_{\rm LD}$ in the sense
+              of Definition~\ref{def:soft_ld_interval_word_family}. If
+              $r_0-p>4\ell$, the family is chosen before every admissible bulk
+              estimate $e_j-10\le p_j\le e_j$ and satisfies the long-interval
+              word-family certificate of
+              Definition~\ref{def:soft_ld_tree_scale}. For every $0<\beta<1$ and
+              every trimming radius
+              $0\le\xi\le1/(1000 D_{\rm ref}(K')\sqrt{L+1})$, running
               $c=\lceil\log_D s\rceil$ rounds of the canonical sampled merge
-              tree with sample size
-              $s=\lceil 4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$ and
-              trimming radius $\xi=1/(1000 D_{\rm ref}(K')\sqrt{L+1})$ yields
+              tree, which begins with the full space $\C^q$ of every single
+              site, with sample size
+              $s=\lceil 4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$ yields
               unconditional node dimension at most $D^c s\le M_0=Ds^2$ and a
               Borel viability event $\mathcal{G}$ with
               $\mathbb P(\mathcal{G}^{\mathrm c})\le(L-1)\beta$ and
@@ -541,7 +656,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         \item \emph{Single-operator raw Chebyshev root refinement.} Putting
               $\eta=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$ and using
               $D_{\rm ref}(K)$, for every target cutoff $0\le c_0<\eta$, every
-              $0<\beta<1$, and every $0<\delta<1$, the sample-independent bond
+              $0<\beta<1$, and every $\delta>0$, the sample-independent bond
               bounds~(\ref{eq:ld_raw_cheby_bond_poly})--(\ref{eq:ld_raw_cheby_bond_log})
               hold at generator count $M_0=Ds^2$, and for every sample
               $\omega\in\mathcal{G}$ the root $S_0(\omega)$ is $3/200$-close to
@@ -560,7 +675,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               event $\mathcal{G}$ obeying
               $\mathbb P(\mathcal{G}^{\mathrm c})<1/L$ and
               $\mathbb P(\mathcal{G})\ge 1-(L-1)/L^2>1-1/L$ on which every
-              sample $\omega\in\mathcal{G}$ yields, for every $0<\delta<1$:
+              sample $\omega\in\mathcal{G}$ yields, for every $\delta>0$:
               \begin{enumerate}
                   \item for every $0<\mu\le\eta_{\rm LD}$ at exact-margin
                         buffer $w=\mu/(3(\lceil\log_2 L\rceil+1))$, an
@@ -577,36 +692,23 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
                         $E_0+\eta_{\rm LD}-\mu+\delta$.
               \end{enumerate}
     \end{enumerate}
-    Using explicit fourth-order soft-truncated matrix product operator
-    families with sharp $e^{\tilde O((\log^3 L/\mu^2)\log q)}$ open bond
-    certificates, this retains the remaining scope restrictions
-    of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}:
-    exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$, full leaves of length
-    at most $4\ell$, one final collective trim per long node, $q\ge 2$, the
-    one-sided lower-estimate convention $e_j-10\le p_j\le e_j$, and no
-    running-time or query-complexity bound.
+    At $\xi=0$ these are the untrimmed merges of the source
+    for a low-density spectrum~\cite[lines 739--743, 1630 and
+        1873]{Arad2016RigorousRG}. The number of output states is
+    $\dim G(\eta_{\rm LD}-\mu)$; the printed number
+    $\dim G(\eta_{\rm LD})$ is false~\cite{gap:alvv16_low_energy_family_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:soft_ld_tree_word_family,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    \uses{thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
     For part~1, apply Theorem~\ref{thm:soft_ld_tree_word_family}(2) on every
     long interval $J=[p,r_0)$ ($r_0-p>4\ell$) to obtain the open matrix product
     operator family $W_J$ of size $N_J\le D=D_c^2$ and open bond $(D_0+2)^k$
-    before every admissible bulk estimate $p$. By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le q^{8\ell}\le D_c\le D\le D^cs$,
-    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each long node
-    $[p,r_0)$ of level $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, instantiating
-    the pre-center certificate at the attained regional minima $p=e$ and energy
-    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
-    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
-    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
-    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
-    and $c=\lceil\log_D s\rceil$ rounds gives
-    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$, and trimming against the uniform
-    open matrix product reference space of
-    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} via
-    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
-    joint failure at most $(L-1)\beta$ by
-    Lemma~\ref{lem:canonical_word_trim_tree_failure}. For part~2, set
+    before every admissible bulk estimate $p$, take on every shorter interval of
+    two or more sites the matrix units of
+    Lemma~\ref{lem:soft_ld_interval_word_family}, and apply
+    Lemma~\ref{lem:soft_ld_tree_of_word_families} with $w_0=1$ to these families
+    and to the uniform open matrix product reference spaces of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}. For part~2, set
     $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and transfer the root closeness and
     root dimension bound $\dim S_0(\omega)\le M_0$ through monotonicity of the
     post-tree clause into Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}(2).

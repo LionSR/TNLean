@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-import TNLean.PEPS.Graph.Torus.TorusTranslation
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
@@ -22,17 +24,14 @@ fluxon-braiding passage, local source lines 2340–2415. A source glyph `s` alon
 a depicted rightward or downward matrix arrow corresponds to directed native
 transport `s⁻¹`; upward transport therefore uses `s`. Native ordered bonds
 receive that directed value or its inverse according to their endpoint order.
-**Scope restriction:** This is an explicit translated finite-torus completion
-with horizontal and vertical periods at least seven and six. It establishes
-finite geometry, not the physical braiding identity. The latter remains
-separate in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction:** This is an explicit translated finite-torus completion with horizontal
+and vertical periods at least seven and six. It establishes finite geometry, not the physical
+braiding identity. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
-open ManyBody (Edge)
+@[expose] public section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
@@ -59,16 +58,8 @@ with four endpoint plaquettes; this is an explicit auxiliary completion. -/
 theorem card_sweptPatchCoordinate : Fintype.card SweptPatchCoordinate = 20 := by
   decide
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (6 < width)] [Fact (5 < height)]
-local instance sweptPatchWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
-local instance sweptPatchWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -80,11 +71,7 @@ def torusSweptPatchCoordinate (v : X) (p : Fin 6 × Fin 5) : X :=
 /-- The actual twenty-vertex witness. Source: SCP10, the four-endpoint
 completion of the fluxon-braiding patch, lines 2340–2415. -/
 def torusSweptPatchWitness (v : X) : Finset X :=
-  Finset.univ.image (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.1)
-
-private theorem cast_eq {n a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+  Finset.univ.image (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.val)
 
 /-- Coordinate labels remain distinct at every translated position.
 Source: SCP10, the finite patch in lines 2368–2395. -/
@@ -98,13 +85,14 @@ theorem torusSweptPatchCoordinate_injective (v : X) :
   have hq : q.1.val < width := by have := Fact.out (p := 6 < width); omega
   have hp' : p.2.val < height := by have := Fact.out (p := 5 < height); omega
   have hq' : q.2.val < height := by have := Fact.out (p := 5 < height); omega
-  exact Prod.ext (Fin.ext ((cast_eq hp hq).mp hx)) (Fin.ext ((cast_eq hp' hq').mp hy))
+  exact Prod.ext (Fin.ext ((small_natCast_eq_iff hp hq).mp hx))
+    (Fin.ext ((small_natCast_eq_iff hp' hq').mp hy))
 
 /-- The actual witness has twenty spins, independent of its position.
 Source: SCP10, the four-endpoint patch completion, lines 2340–2415. -/
 theorem torusSweptPatchWitness_card (v : X) : (torusSweptPatchWitness v).card = 20 := by
   have hi : Function.Injective
-      (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.1) := by
+      (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.val) := by
     intro p q h
     exact Subtype.ext ((torusSweptPatchCoordinate_injective v) h)
   rw [torusSweptPatchWitness, Finset.card_image_of_injective _ hi, Finset.card_univ]
@@ -135,12 +123,12 @@ theorem torusSweptPatchCoordinate_adj_iff (v : X) (p q : Fin 6 × Fin 5) :
     show (q.1.val : ZMod width) + 1 = ((q.1.val + 1 : ℕ) : ZMod width) by simp,
     show (p.2.val : ZMod height) + 1 = ((p.2.val + 1 : ℕ) : ZMod height) by simp,
     show (q.2.val : ZMod height) + 1 = ((q.2.val + 1 : ℕ) : ZMod height) by simp]
-  rw [cast_eq (by have := hy p; omega) (by have := hy q; omega),
-    cast_eq (hx p) (by have := hx q; omega),
-    cast_eq (hx q) (by have := hx p; omega),
-    cast_eq (by have := hx p; omega) (by have := hx q; omega),
-    cast_eq (hy p) (by have := hy q; omega),
-    cast_eq (hy q) (by have := hy p; omega)]
+  rw [small_natCast_eq_iff (by have := hy p; omega) (by have := hy q; omega),
+    small_natCast_eq_iff (hx p) (by have := hx q; omega),
+    small_natCast_eq_iff (hx q) (by have := hx p; omega),
+    small_natCast_eq_iff (by have := hx p; omega) (by have := hx q; omega),
+    small_natCast_eq_iff (hy p) (by have := hy q; omega),
+    small_natCast_eq_iff (hy q) (by have := hy p; omega)]
   simp only [Fin.ext_iff]
 
 private theorem coordinate_mem_witness (v : X) (p : Fin 6 × Fin 5)
@@ -148,7 +136,8 @@ private theorem coordinate_mem_witness (v : X) (p : Fin 6 × Fin 5)
     torusSweptPatchCoordinate v p ∈ torusSweptPatchWitness v :=
   Finset.mem_image_of_mem _ (Finset.mem_univ (⟨p, hp⟩ : SweptPatchCoordinate))
 
-private def endpointCorners (i : Fin 4) : Fin 4 → Fin 6 × Fin 5 :=
+/-- The corners of the plaquette at the endpoint `i` of the two connecting paths in the patch. -/
+def endpointCorners (i : Fin 4) : Fin 4 → Fin 6 × Fin 5 :=
   ![![(0, 3), (0, 4), (1, 4), (1, 3)],
     ![(4, 3), (4, 4), (5, 4), (5, 3)],
     ![(2, 3), (2, 4), (3, 4), (3, 3)],
@@ -235,9 +224,12 @@ theorem torusSweptPatchEndpointLoop_mem_witness (v : X) (i : Fin 4) :
     | exact coordinate_mem_witness v _ (endpointCorners_valid i 2)
     | exact coordinate_mem_witness v _ (endpointCorners_valid i 3)
 
-private def connectorACoordinate : Fin 7 → Fin 6 × Fin 5 :=
+/-- The vertices of the first connecting path in the patch. -/
+def connectorACoordinate : Fin 7 → Fin 6 × Fin 5 :=
   ![(0, 3), (0, 4), (1, 4), (2, 4), (3, 4), (4, 4), (4, 3)]
-private def connectorBCoordinate : Fin 4 → Fin 6 × Fin 5 :=
+
+/-- The vertices of the second connecting path in the patch. -/
+def connectorBCoordinate : Fin 4 → Fin 6 × Fin 5 :=
   ![(2, 3), (2, 2), (2, 1), (2, 0)]
 private theorem connectorACoordinate_valid (i : Fin 7) :
     IsSweptPatchCoordinate (connectorACoordinate i) := by
@@ -245,12 +237,16 @@ private theorem connectorACoordinate_valid (i : Fin 7) :
 private theorem connectorBCoordinate_valid (i : Fin 4) :
     IsSweptPatchCoordinate (connectorBCoordinate i) := by
   fin_cases i <;> decide
-private theorem connectorA_adj (v : X) (i : Fin 6) :
+
+/-- Consecutive vertices of the first connecting path are adjacent on the torus. -/
+theorem torusSweptPatchConnectorA_adj (v : X) (i : Fin 6) :
     (Γₜ).Adj (torusSweptPatchCoordinate v (connectorACoordinate i.castSucc))
       (torusSweptPatchCoordinate v (connectorACoordinate i.succ)) := by
   rw [torusSweptPatchCoordinate_adj_iff]
   fin_cases i <;> decide
-private theorem connectorB_adj (v : X) (i : Fin 3) :
+
+/-- Consecutive vertices of the second connecting path are adjacent on the torus. -/
+theorem torusSweptPatchConnectorB_adj (v : X) (i : Fin 3) :
     (Γₜ).Adj (torusSweptPatchCoordinate v (connectorBCoordinate i.castSucc))
       (torusSweptPatchCoordinate v (connectorBCoordinate i.succ)) := by
   rw [torusSweptPatchCoordinate_adj_iff]
@@ -260,16 +256,17 @@ private theorem connectorB_adj (v : X) (i : Fin 3) :
 actual bonds of the witness. Source: SCP10, the first flux pair in lines 2340–2395. -/
 def torusSweptPatchConnectorA (v : X) :
     (Γₜ).Walk (torusSweptPatchEndpoint v 0) (torusSweptPatchEndpoint v 1) :=
-  .cons (connectorA_adj v 0) (.cons (connectorA_adj v 1)
-    (.cons (connectorA_adj v 2) (.cons (connectorA_adj v 3)
-      (.cons (connectorA_adj v 4) (.cons (connectorA_adj v 5) .nil)))))
+  .cons (torusSweptPatchConnectorA_adj v 0) (.cons (torusSweptPatchConnectorA_adj v 1)
+    (.cons (torusSweptPatchConnectorA_adj v 2) (.cons (torusSweptPatchConnectorA_adj v 3)
+      (.cons (torusSweptPatchConnectorA_adj v 4)
+        (.cons (torusSweptPatchConnectorA_adj v 5) .nil)))))
 
 /-- The second partner connector goes down three times. Its lower endpoint
 lies below the final swept-string detour. Source: SCP10, lines 2340–2395. -/
 def torusSweptPatchConnectorB (v : X) :
     (Γₜ).Walk (torusSweptPatchEndpoint v 2) (torusSweptPatchEndpoint v 3) :=
-  .cons (connectorB_adj v 0) (.cons (connectorB_adj v 1)
-    (.cons (connectorB_adj v 2) .nil))
+  .cons (torusSweptPatchConnectorB_adj v 0) (.cons (torusSweptPatchConnectorB_adj v 1)
+    (.cons (torusSweptPatchConnectorB_adj v 2) .nil))
 
 /-- All vertices of the first actual partner connector lie in the witness.
 Source: SCP10, the first partner string in lines 2340–2395. -/
@@ -327,9 +324,10 @@ theorem regularWalkHolonomy_torusSweptPatchConnectorA (u : Edge Γₜ → G) (v 
         regularDirectedTransport u (torusGraph_adj_right (v.1 - 1) (v.2 + 2)) *
         regularDirectedTransport u (torusGraph_adj_up (v.1 - 1) (v.2 + 1)) := by
   change regularWalkHolonomy u
-    (.cons (connectorA_adj v 0) (.cons (connectorA_adj v 1)
-      (.cons (connectorA_adj v 2) (.cons (connectorA_adj v 3)
-        (.cons (connectorA_adj v 4) (.cons (connectorA_adj v 5) .nil)))))) = _
+    (.cons (torusSweptPatchConnectorA_adj v 0) (.cons (torusSweptPatchConnectorA_adj v 1)
+      (.cons (torusSweptPatchConnectorA_adj v 2) (.cons (torusSweptPatchConnectorA_adj v 3)
+        (.cons (torusSweptPatchConnectorA_adj v 4)
+          (.cons (torusSweptPatchConnectorA_adj v 5) .nil)))))) = _
   simp only [regularWalkHolonomy_cons, regularWalkHolonomy_nil, one_mul]
   rw [← regularDirectedTransport_symm]
   congr 10
@@ -346,8 +344,8 @@ theorem regularWalkHolonomy_torusSweptPatchConnectorB (u : Edge Γₜ → G) (v 
         (regularDirectedTransport u (torusGraph_adj_up (v.1 + 1) (v.2 - 1)))⁻¹ *
         (regularDirectedTransport u (torusGraph_adj_up (v.1 + 1) v.2))⁻¹ := by
   change regularWalkHolonomy u
-    (.cons (connectorB_adj v 0) (.cons (connectorB_adj v 1)
-      (.cons (connectorB_adj v 2) .nil))) = _
+    (.cons (torusSweptPatchConnectorB_adj v 0) (.cons (torusSweptPatchConnectorB_adj v 1)
+      (.cons (torusSweptPatchConnectorB_adj v 2) .nil))) = _
   simp only [regularWalkHolonomy_cons, regularWalkHolonomy_nil, one_mul,
     ← regularDirectedTransport_symm]
   congr 10

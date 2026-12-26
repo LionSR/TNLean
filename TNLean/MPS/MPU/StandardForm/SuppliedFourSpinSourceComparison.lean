@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
+module
+
+public import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
 import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
-import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 
 /-!
 # Supplied four-spin gates and actual normalized source gates
@@ -28,12 +33,14 @@ not the unrestricted local symmetry criterion; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
 namespace MPOTensor
 
 private theorem sourceV_contraction_transport
-    {α : Type*} [Fintype α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    {α : Type*} {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     {X₁ Xt₁ : Matrix (α × Fin D) (Fin r[U]) ℂ}
     {X₂ Xt₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ}
     {K₁ : Matrix (Fin r[U]) (Fin r[U]) ℂ}

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ComplexArithmeticHeights
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Heights of actual recorded complex-arithmetic operands
@@ -21,6 +24,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, equation `eq:conv`
 lines 472–478. The statements concern the primitive evaluators themselves,
 without asserting a height bound for an entire tensor contraction.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

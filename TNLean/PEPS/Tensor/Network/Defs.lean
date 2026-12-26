@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
+module
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # PEPS definitions on finite simple graphs
@@ -25,6 +26,8 @@ finite sums/products. Keeping adjacency decidable at module scope makes
 instance synthesis for `Fintype` predictable.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators
@@ -38,7 +41,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 virtual bond dimensions. -/
 structure Tensor (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) where
   bondDim : Edge G → ℕ
-  component : (v : V) → ((ie : IncidentEdge G v) → Fin (bondDim ie.1)) → Fin d → ℂ
+  component : (v : V) → ((ie : IncidentEdge G v) → Fin (bondDim ie.val)) → Fin d → ℂ
 
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
@@ -53,7 +56,7 @@ instance instFintypeVirtualConfig (A : Tensor G d) : Fintype (VirtualConfig A) :
 contracting all virtual indices. -/
 noncomputable def stateCoeff (A : Tensor G d) (σ : V → Fin d) : ℂ :=
   ∑ η : VirtualConfig A,
-    ∏ v : V, A.component v (fun ie => η ie.1) (σ v)
+    ∏ v : V, A.component v (fun ie => η ie.val) (σ v)
 
 /-- Two PEPS tensors represent the same state when all coefficients agree. -/
 def SameState (A B : Tensor G d) : Prop :=
@@ -76,10 +79,9 @@ map from the free `ℂ`-vector space on virtual configurations into the physical
 space `ℂ^d`, that map has trivial kernel iff the family `A.component v` is
 linearly independent.
 
-Note: the earlier `Function.Injective (A.component v)` formulation is *strictly
-weaker* and admits counterexamples to the former global-scalar uniqueness
-claim for PEPS gauges (see issues #594 and #762). Linear independence is the
-correct notion here. -/
+The condition `Function.Injective (A.component v)`, distinct physical vectors for
+distinct virtual configurations, is strictly weaker, and under it the gauge of a PEPS
+need not be unique up to a scalar. -/
 def IsVertexInjective (A : Tensor G d) : Prop :=
   ∀ v : V, LinearIndependent ℂ (A.component v)
 
@@ -110,7 +112,7 @@ whose bond dimensions are the left side of the equality. -/
 noncomputable def reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
     (h : bd = B.bondDim) : Tensor G d where
   bondDim := bd
-  component v η σ := B.component v (fun ie => Fin.cast (congr_fun h ie.1) (η ie)) σ
+  component v η σ := B.component v (fun ie => Fin.cast (congr_fun h ie.val) (η ie)) σ
 
 omit [Fintype V] in
 @[simp] theorem reindexTensor_bondDim (B : Tensor G d) {bd : Edge G → ℕ}
@@ -119,9 +121,9 @@ omit [Fintype V] in
 omit [Fintype V] in
 @[simp] theorem reindexTensor_component (B : Tensor G d) {bd : Edge G → ℕ}
     (h : bd = B.bondDim) (v : V)
-    (η : (ie : IncidentEdge G v) → Fin (bd ie.1)) (σ : Fin d) :
+    (η : (ie : IncidentEdge G v) → Fin (bd ie.val)) (σ : Fin d) :
     (reindexTensor (G := G) B h).component v η σ =
-      B.component v (fun ie => Fin.cast (congr_fun h ie.1) (η ie)) σ := rfl
+      B.component v (fun ie => Fin.cast (congr_fun h ie.val) (η ie)) σ := rfl
 
 end PEPS
 end TNLean

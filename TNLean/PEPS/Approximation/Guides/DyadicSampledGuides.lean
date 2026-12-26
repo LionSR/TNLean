@@ -3,16 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Readings of the guides of the schedule exist
 
 The source samples each of its guides after one small generic displacement `v`. The estimates of
 Lemma 7.2 pass to every reading after `v` of the formal guides of the schedule
-(`TNLean.PEPS.Approximation.DyadicGuideReadings`). This file proves that such readings exist and
-are unique, and that the separation of the true vertices of the temporary guides passes to them:
+(`TNLean.PEPS.Approximation.Guides.DyadicGuideReadings`). This file proves that such readings exist
+and are unique, and that the separation of the true vertices of the temporary guides passes to them:
 
 * a labelling that is eventually constant along every ray from every point has exactly one
   reading after every displacement;
@@ -27,7 +31,7 @@ are unique, and that the separation of the true vertices of the temporary guides
   temporary guides of the point treatment are disjoint.
 
 That the source's sampled guides are these readings, for a generic displacement, is proved in
-`TNLean.PEPS.Approximation.DyadicChamberSampling`.
+`TNLean.PEPS.Approximation.Guides.DyadicChamberSampling`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -37,6 +41,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 69–80), the edge construction (lines 142–241), and the choice of `K₀` and `ε₀` (lines
   341–351).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -347,12 +353,12 @@ theorem IsRayConstant.homogenize {ι : Type*} {g : ℝ × ℝ → ι} (hg : IsRa
     IsRayConstant (homogenize (⋃ Q ∈ M, ball (blockCorner n Q) t) P g) := by
   have hU : IsRayConstant fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t := by
     have key : (fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t) =
-        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.1) t := by
+        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.val) t := by
       funext q
       simp only [mem_iUnion, exists_prop, Subtype.forall, not_forall, not_not]
     rw [key]
     exact (IsRayConstant.forall fun Q : M =>
-      (isRayConstant_mem_ball (blockCorner n Q.1) t).comp Not).comp Not
+      (isRayConstant_mem_ball (blockCorner n Q.val) t).comp Not).comp Not
   exact hU.ite (isRayConstant_const P) hg
 
 /-- A block guide is eventually constant along rays. -/

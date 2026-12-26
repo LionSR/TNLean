@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 
 /-!
 # Coordinate swap on finite square lattices
@@ -13,6 +14,8 @@ Interchanging the two coordinates identifies the `width × height` square lattic
 with the `height × width` lattice. This exchanges horizontal and vertical edges
 and transposes contiguous rectangles.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph squareLatticeGraph_adj
   squareLatticeHorizontalNeighbor squareLatticeVerticalNeighbor)
@@ -80,45 +83,6 @@ theorem Region_map_squareLatticeCoordinateSwap_contiguousRectangle
     squareLatticeCoordinateSwap_apply, mem_squareLatticeContiguousRectangle]
   tauto
 
-/-- Injectivity of a region for a coordinate-swapped tensor is injectivity of its
-transposed preimage for the original tensor. -/
-theorem regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective
-    {width height d : ℕ} (A : Tensor (squareLatticeGraph width height) d)
-    (R : Finset (SquareLatticeVertex height width)) :
-    (regionInjectivityDataOf (A.transport squareLatticeCoordinateSwap)).IsInjective R ↔
-      (regionInjectivityDataOf A).IsInjective
-        (Region.map (squareLatticeCoordinateSwap (width := height) (height := width)) R) := by
-  change RegionBlockedTensorInjective (A.transport squareLatticeCoordinateSwap) R ↔
-    RegionBlockedTensorInjective A (Region.map squareLatticeCoordinateSwap R)
-  let S := Region.map
-    (squareLatticeCoordinateSwap (width := height) (height := width)) R
-  have hS : Region.map
-      (squareLatticeCoordinateSwap (width := width) (height := height)) S = R := by
-    ext v
-    simp only [S, mem_Region_map, squareLatticeCoordinateSwap_symm,
-      squareLatticeCoordinateSwap_apply]
-  change RegionBlockedTensorInjective (A.transport squareLatticeCoordinateSwap) R ↔
-    RegionBlockedTensorInjective A S
-  rw [← hS]
-  exact regionBlockedTensorInjective_transport A squareLatticeCoordinateSwap S
-
-/-- Coordinate swap preserves the rectangular injectivity hypotheses of a tensor. -/
-theorem NormalSquareLatticeRectangleInjectivityHypotheses.transportCoordinateSwap
-    {width height d : ℕ} (A : Tensor (squareLatticeGraph width height) d)
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses (regionInjectivityDataOf A)) :
-    NormalSquareLatticeRectangleInjectivityHypotheses
-      (regionInjectivityDataOf (A.transport squareLatticeCoordinateSwap)) where
-  twoByThree_injective := by
-    rintro R ⟨x, y, hx, hy, rfl⟩
-    rw [regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective,
-      Region_map_squareLatticeCoordinateSwap_contiguousRectangle]
-    exact h.rect32_injective hy hx
-  threeByTwo_injective := by
-    rintro R ⟨x, y, hx, hy, rfl⟩
-    rw [regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective,
-      Region_map_squareLatticeCoordinateSwap_contiguousRectangle]
-    exact h.rect23_injective hy hx
-
 /-- Coordinate swap sends the red block of a translated vertical edge to the red block of the
 transposed horizontal edge. -/
 theorem Region_map_squareLatticeCoordinateSwap_verticalTranslatedEdgeRed
@@ -159,7 +123,7 @@ theorem _root_.ManyBody.Edge.map_squareLatticeCoordinateSwap_verticalTranslatedE
   · exact Or.inl ⟨rfl, rfl⟩
   · exfalso
     have hlt := (ManyBody.Edge.map squareLatticeCoordinateSwap
-      (normalSquareVerticalTranslatedEdge xStart yStart hx hy)).2.1
+      (normalSquareVerticalTranslatedEdge xStart yStart hx hy)).property.1
     rw [h.1, h.2] at hlt
     change toLex
       ((⟨yStart + 2, by omega⟩ : Fin height), (⟨xStart + 2, by omega⟩ : Fin width)) <

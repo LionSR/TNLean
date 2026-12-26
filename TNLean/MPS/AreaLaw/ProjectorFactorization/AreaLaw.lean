@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
-import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
 import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Hastings' area law on the chain from Lemma 1
@@ -62,6 +63,8 @@ printed `2^{ξ' ln q}` of eq. `smd`. Documented in
   478–503.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator
 open ManyBody (interval ChainInteraction)
 open ManyBody (IsGapped groundSpace)
@@ -111,7 +114,7 @@ theorem areaLawBound_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁) (
   have hceil : 3 * Real.log q * (⌈b⌉₊ : ℝ) ≤
       2 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) + 3 * Real.log q := by
     have := (Nat.ceil_lt_add_one hb0).le
-    rw [← hb]; nlinarith
+    rw [← hb]; nlinarith only [hlog, this]
   have hrhs : 0 ≤
       2 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) + 3 * Real.log q :=
     (mul_nonneg (mul_nonneg (by norm_num) hlog.le) hd).trans hceil
@@ -126,8 +129,9 @@ theorem areaLawBound_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁) (
     unfold maxEntropyBound at hmax ⊢
     linarith
 
-/-- **Hastings' area law on the chain, from Lemma 1.** Let `Ω` be a gapped ground vector of a
-finite-range Hamiltonian `h` on the chain of `L` sites with local dimension `q`. Suppose
+/-- **Hastings' area law on the chain, from Lemma 1.** Let `Ω` be a unit vector on the chain of
+`L` sites with local dimension `q`; in the source it is a gapped ground vector, which is needed
+only for Lemma 1. Suppose
 Lemma 1 holds around `Ω` with constants `ξ' > 0` and `C₁ ≥ 1`: at every cut `c` and length
 `l` with `c + l ≤ L` there are commuting orthogonal projections `O_L`, `O_R` supported before
 and after the cut and an operator `O_B` of norm at most one supported on `[c − l, c + l)`, with
@@ -137,10 +141,8 @@ lines 148–232 and 478–503, with the quantitative changes recorded in the mod
 
 The assumption `C₁ ≥ 1` loses nothing, since enlarging `C₁` only weakens Lemma 1. The value
 of `S_max` carries the local fix of the module docstring. -/
-theorem regionEntropy_prefix_le_of_factorization (h : ChainInteraction L q R)
-    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+theorem regionEntropy_prefix_le_of_factorization
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁)
     (hfact : ∀ c l : ℕ, c + l ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω c l (C₁ * Real.exp (-(l / ξ'))) OB OL OR)
@@ -173,12 +175,9 @@ theorem regionEntropy_prefix_le_of_factorization (h : ChainInteraction L q R)
             2 / 3 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) by
         field_simp] at this
     have hl' : (2 * l : ℝ) ≤ l₀ := by exact_mod_cast hl
-    nlinarith
+    nlinarith only [hlog, hb', hl']
   refine regionEntropy_prefix_le_of_windowClaim_of_le (by omega) hΩ hξ' hC₁' hC l₀
     (le_max_left _ _) (fun i l ↦ windowEntropy Ω i l₀ l)
-    (fun i k hik _ ↦ by
-      have := cutEntropy_sub_le (q := q) hΩ hik
-      rwa [Nat.cast_sub hik])
     (fun i l _ _ ↦ windowEntropy_nonneg hΩ i l₀ l)
     (fun i l _ _ ↦ windowEntropy_le hΩ i l₀ l) ?_ i
   intro i hfit hcut
@@ -211,18 +210,18 @@ constant is replaced by `C₁ = max (K ζ³) 1`, which only weakens Lemma 1. Thu
 
 The length `ζ = (5/4) ξ̂`, where `ξ̂ = lemmaOneLength R (J/ΔE) 1`, is exactly
 `max(2v/ΔE,8)` for the physical velocity `v = 10ΔE chainLRVelocity R (J/ΔE)`.
-`Hastings/LiebRobinson.lean` proves that this pair satisfies the commutator bound with
-numerical prefactor `4` and two arbitrary finite supports, including the change from
-normalized to physical time. The rate `ξ' = 6ξ` is reached for `ξ = ζ`, rather than at the
-original fixed length `ξ̂`.
+`TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean` proves that this pair satisfies the
+commutator bound with numerical prefactor `4` and two arbitrary finite supports, including the
+change from normalized to physical time. The rate `ξ' = 6ξ` is reached for `ξ = ζ`, rather than at
+the original fixed length `ξ̂`.
 
 **Local fix (eq. relent and doubling constants):** the bound is
 `S_max = areaLawBound ξ' C₁ q`, which carries the constants of eq. `relent` and of the doubling
 iteration. Its growth at this fixed length is `4^{ξ' ln q}`, rather than the printed
-`2^{ξ' ln D}` of eq. `smd`. `Hastings/PrintedAreaLaw.lean` proves the printed shape
-`c₀ ξ' ln ξ' ln D 2^{ξ' ln D}` after enlarging the length by at least a factor of two.
-`Hastings/PrintedAreaLawSource.lean` chooses such a length from a Lieb–Robinson velocity
-proportional to the interaction bound. The fixed-length corrections are documented in
+`2^{ξ' ln D}` of eq. `smd`. `TNLean/MPS/AreaLaw/ProjectorFactorization/PrintedAreaLawSource.lean`
+proves the printed shape `c₀ ξ' ln ξ' ln D 2^{ξ' ln D}` after enlarging the length by at least a
+factor of two, and chooses such a length from a Lieb–Robinson velocity proportional to the
+interaction bound. The fixed-length corrections are documented in
 `docs/paper-gaps/hastings07_relent_constants.tex` and
 `docs/paper-gaps/hastings07_doubling_constants.tex`.
 
@@ -251,7 +250,7 @@ every ground vector `Ω` of `h` with gap `ΔE`, the entropy of every prefix `[0,
 This is eq. `entbd` of arXiv:0705.2024v4 (lines 124–144), at the printed rate `ξ' = 6ξ` for
 `ξ = ζ` and with the constant `C₁` polynomial in `ζ` as at lines 258–262, with the local
 corrections of the module docstring. The printed value of `S_max` at a larger admissible
-length is proved in `Hastings/PrintedAreaLawSource.lean`. -/
+length is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/PrintedAreaLawSource.lean`. -/
 theorem exists_regionEntropy_prefix_le (R : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
       ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
@@ -266,7 +265,7 @@ theorem exists_regionEntropy_prefix_le (R : ℕ) :
   have hξ0 : 0 < 6 * lemmaOneEndpointLength R J ΔE := by
     rw [lemmaOneEndpointLength_eq]
     exact mul_pos (by norm_num) (mul_pos (by norm_num) (lemmaOneLength_pos R _ 1))
-  refine regionEntropy_prefix_le_of_factorization h hΩ hgap hspan hξ0 (le_max_right _ _)
+  refine regionEntropy_prefix_le_of_factorization hΩ hξ0 (le_max_right _ _)
     (fun c l _ ↦ ?_) i
   obtain ⟨OB, OL, OR, hf⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c l
   exact ⟨OB, OL, OR, hf.mono

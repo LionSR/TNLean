@@ -1,152 +1,70 @@
-Theorem~\ref{thm:periodic_ft} formalizes the equal-case Fundamental Theorem of
+Theorem~\ref{thm:periodic_ft} is the equal-case Fundamental Theorem of
 \cite[lines~643--656]{DeLasCuevas2017Irreducible} for tensors in
-irreducible form. Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving}
-handles the case where each block's transfer map is trace-preserving; the
-reduction to this normalization via blockwise similarity (\cite[eq.~\emph{unital},
-    line~316]{DeLasCuevas2017Irreducible}) is carried out in the proof.
-The closing results develop irreducible form~II
-(\cite[lines~320--332]{DeLasCuevas2017Irreducible}), the arbitrary-tensor
-reduction of \cite[Proposition~2.1]{DeLasCuevas2017Irreducible}
-(Theorem~\ref{thm:arbitrary_irreducible_form_ii}), the unitary refinements of
-Theorems~3.4 and~3.8
+irreducible form. For blocks with trace-preserving transfer maps
+(\cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible}) the
+similarities are unitary
 (Theorems~\ref{thm:periodic_ft_proportional_unitary}
-and~\ref{thm:periodic_ft_equal_case_form_ii}), and their arbitrary-tensor
-versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
+and~\ref{thm:periodic_ft_equal_case_trace_preserving}), and every tensor has
+such a form, irreducible form~II
+(\cite[Proposition~2.1 and lines~320--332]{DeLasCuevas2017Irreducible},
+Theorem~\ref{thm:arbitrary_irreducible_form_ii} and
+Corollary~\ref{cor:periodic_ft_arbitrary}).
 
 \begin{theorem}[Fundamental Theorem for periodic tensors]
     \label{thm:periodic_ft}
-    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_derivedPeriods}
+    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_irreducibleForm}
     \leanok
     \uses{def:spectral_periodic_tensor,def:same_mpv2_pos,def:scalar_gauge_equiv}
     Let $A$ and $B$ be MPS tensors in irreducible form, written
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i), \notag \\
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i), \notag
-    \end{align}
+    \[
+        A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i), \qquad
+        B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i),
+    \]
     where $\{A_j\}_{j \in J}$ and $\{B_k\}_{k \in K}$ are pairwise
     non-repeated bases of periodic tensors, $R_j$ and $S_k$ are diagonal
     multiplicity matrices of sizes $r_j\times r_j$ and $s_k\times s_k$ with
     nonzero diagonal entries, and $A_j^i$ and $B_k^i$ act on bond spaces of
     dimensions $D_j$ and $D_k$. The blocks need only have irreducible transfer
     maps of spectral radius one
-    (\cite[lines~248--261]{DeLasCuevas2017Irreducible}); no trace-preserving
-    normalization is imposed, and the periodicity $m_j$ of each block is
-    derived from the peripheral spectrum
-    (\cite[lines~257--258]{DeLasCuevas2017Irreducible}).
+    (\cite[lines~248--261]{DeLasCuevas2017Irreducible}); their transfer maps need not
+    be trace preserving, and the period $m_j$ of each block is read off from the
+    peripheral spectrum (\cite[lines~257--258]{DeLasCuevas2017Irreducible}).
     Suppose that $\mc{V}^+(A)=\mc{V}^+(B)$.
 
     Then $|J|=|K|$ and there is a bijection $\pi:J\to K$
     such that $A_j$ and $B_{\pi(j)}$ are $m_j$-periodic for the same
     period $m_j$.
-    For each $j\in J$ there also exist:
-    \begin{enumerate}
-        \item a unit-modulus scalar $\xi_j$ and an invertible matrix $Y_j$
-              with $A_j^i=\xi_jY_jB_{\pi(j)}^iY_j^{-1}$ for every physical
-              index~$i$ (Definition~\ref{def:scalar_gauge_equiv}), and
-        \item a diagonal matrix $Z_j$ of size $r_j\times r_j$ with
-              $Z_j^{m_j}=\Id_{r_j}$, so that all its diagonal entries are
-              $m_j$-th roots of unity, and a reordering $T_j$ of the diagonal
-              entries of $S_{\pi(j)}$ with
-              $Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger$.
-    \end{enumerate}
-    Setting $Z=\bigoplus_j Z_j\otimes\Id_{D_j}$ one has
-    $Z^{\operatorname{lcm}_jm_j}=\Id$, $[A^i,Z]=0$ for every $i$,
-    $\mc{V}^+(A)=\mc{V}^+(ZA)$, and there is an invertible matrix $Y$ with
-    $ZA^i=YB^iY^{-1}$ for all $i$.
-
+    For each $j\in J$ there also exist a unit-modulus scalar $\xi_j$ and an invertible
+    matrix $Y_j$ (Definition~\ref{def:scalar_gauge_equiv}), a diagonal matrix $Z_j$ of
+    size $r_j\times r_j$ with $Z_j^{m_j}=\Id_{r_j}$, and a reordering $T_j$ of the
+    diagonal entries of $S_{\pi(j)}$ with
+    \begin{tnmath}
+        \[ \tn{ A_j } = \xi_j\,\tn{ Y_j & B_{\pi(j)} & Y_j^{-1} }, \qquad\qquad
+            Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger. \]
+    \end{tnmath}
+    The matrix $Z=\bigoplus_j Z_j\otimes\Id_{D_j}$ satisfies
+    $Z^{\operatorname{lcm}_jm_j}=\Id$, and there is an invertible matrix $Y$ such that
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ Z & A } = \tn{ A & Z } = \tn{ Y & B & Y^{-1} }, \\
+            \tn[trace]{ Z & A & Z & A & \cdots & Z & A } = \tn[trace]{ A & A & \cdots & A }.
+        \end{gather*}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:spectral_periodic_period_existence,thm:periodic_ft_supplied_periods}
-    Lemma~\ref{thm:spectral_periodic_period_existence} yields a positive
-    period $m_j$ for each block $A_j$ and $n_k$ for each block $B_k$. Applying
-    Corollary~\ref{thm:periodic_ft_supplied_periods} with these derived periods
-    gives every conclusion.
+    \uses{thm:periodic_ft_proportional,def:periodic_equal_case_gauge,thm:periodic_equalcase_global_zgauge}
+    Tensors with equal matrix-product vectors have proportional ones, so
+    Theorem~\ref{thm:periodic_ft_proportional} gives the
+    periods, the bijection $\pi$ with $m_j=n_{\pi(j)}$, the
+    scalars $\xi_j$ and the matrices $Y_j$.
+    Lemma~\ref{thm:periodic_equalcase_global_zgauge} gives
+    $Z_j$, $T_j$, $Z$ and~$Y$.
 \end{proof}
 
 \begin{remark}[Conventions on length range and scalars]
-    The matrix-product-vector identities are taken at positive lengths, following the convention that the empty word is not a physical chain; this extends to length zero since the empty-word coefficient equals the bond dimension. The scalars $\xi_j$ are made explicit rather than absorbed into $S_{\pi(j)}$ as in \cite[lines~667--671]{DeLasCuevas2017Irreducible}, allowing the statement to speak directly about the given multiplicity matrices.
+    The matrix-product-vector identities are taken at positive lengths, since the empty word is not a physical chain; they extend to length zero when the bond dimensions agree. The scalars $\xi_j$, which \cite[lines~667--671]{DeLasCuevas2017Irreducible} absorbs into $S_{\pi(j)}$, are explicit, so that the statement is about the given multiplicity matrices.
 \end{remark}
-
-\begin{corollary}[Fundamental Theorem for periodic tensors with given periods]%
-    \label{thm:periodic_ft_supplied_periods}
-    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_irreducibleForm}
-    \leanok
-    \uses{def:spectral_periodic_tensor,def:same_mpv2_pos,def:scalar_gauge_equiv}
-    Under the hypotheses of Theorem~\ref{thm:periodic_ft}, suppose in addition
-    that positive integers $m_j$ and $n_k$ are given such that each $A_j$ is
-    spectrally $m_j$-periodic and each $B_k$ is spectrally $n_k$-periodic
-    (Definition~\ref{def:spectral_periodic_tensor}). Then the conclusions of
-    Theorem~\ref{thm:periodic_ft} hold for these specified periods.
-\end{corollary}
-
-\begin{proof}\leanok
-    \uses{thm:periodic_ft_equal_case_trace_preserving,lem:block_scalar_gauge_comm,thm:spectral_periodic_sector_normalization,thm:periodic_sector_basis_replacement_gauge}
-    Normalizing each representative by its positive-definite adjoint Perron
-    fixed point, as in \cite[lines~313--332]{DeLasCuevas2017Irreducible},
-    produces periodic representatives with trace-preserving block maps that are
-    blockwise similar to the originals. The multiplicities and their power
-    sums are therefore unchanged, the non-repetition of the two bases is
-    preserved, and the two direct-sum tensors generate the same matrix-product
-    vectors as before, so
-    Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} applies to the
-    normalized pair.
-
-    The conclusion then passes back to the original tensors: the bijection,
-    the scalars, the periods and the blockwise multiplicity gauges concern
-    only the multiplicity data, which the normalization leaves untouched, and
-    the repeated-block relations compose with the two blockwise similarities.
-    The multiplicity gauge is unchanged: writing $X=\bigoplus_jX_j$ for the
-    normalizing similarity, Lemma~\ref{lem:block_scalar_gauge_comm} gives
-    \begin{align}
-        ZX=\bigoplus_{j}\left(Z_j\otimes\Id_{D_j}\right)X_j=XZ,
-        \qquad\text{hence}\qquad
-        X^{-1}ZX=Z.
-        \notag
-    \end{align}
-    Only the similarity between the two tensors is conjugated, by the two
-    normalizing similarities.
-\end{proof}
-
-\begin{lemma}[Diagonal multiplicity gauge from equal powers]
-    \label{thm:zgauge_construction}
-    \lean{MPSTensor.zgauge_construction}
-    \leanok
-    \uses{lem:z_gauge_diagonal_pow,lem:z_gauge_diagonal_mul}
-    Let $(\mu_i)_{i\in I}$ and $(\nu_i)_{i\in I}$ be two finite lists of
-    nonzero multiplicity entries. If $\mu_i^m=\nu_i^m$ for every $i\in I$,
-    then there exists a diagonal matrix $Z$ such that
-    \begin{align}
-        Z^m           & =\Id, \notag        \\
-        Z\,\diag(\nu) & =\diag(\mu). \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Setting $Z=\diag(\mu_i/\nu_i)_{i\in I}$ and applying the two diagonal
-    identities from Lemmas~\ref{lem:z_gauge_diagonal_pow} and
-    \ref{lem:z_gauge_diagonal_mul} yields both equations.
-\end{proof}
-
-\begin{lemma}[Scalar multiplicity gauge from power sums]
-    \label{thm:equalcase_zgauge_power_sums}
-    \lean{MPSTensor.equalCase_zgauge_of_power_sums}
-    \leanok
-    \uses{thm:zgauge_construction}
-    Let $(\mu_i)_{i\in I}$ and $(\nu_i)_{i\in I}$ be two finite lists of
-    multiplicity entries. Suppose that the $\nu_i$ are nonzero, that
-    $\mu_i^m=\nu_i^m$ for every $i\in I$, and that
-    $\sum_{i\in I}\mu_i^k=\sum_{i\in I}\nu_i^k$ for every positive
-    integer~$k$. Then the two lists determine the same multiset, and there is
-    a diagonal $Z$ satisfying $Z^m=\Id$ and
-    $Z\,\diag(\nu)=\diag(\mu)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Lemma~\ref{thm:zgauge_construction} constructs the diagonal matrix $Z$,
-    while the Newton--Girard power-sum identity recovers the multiplicity
-    multiset.
-\end{proof}
 
 \begin{lemma}[Power weights of a sector decomposition]%
     \label{lem:sector_power_weights}
@@ -158,17 +76,12 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     power $m$ leaves the basis blocks and the multiplicities unchanged, and
     the coefficient of the resulting decomposition at length $n$ is the
     original coefficient at length $mn$:
-    \begin{align}
-        \sum_{q}\bigl(\mu_{j,q}^{m}\bigr)^{n}
-        =\sum_{q}\mu_{j,q}^{mn}.
-        \notag
-    \end{align}
+    \[ \sum_{q}\bigl(\mu_{j,q}^{m}\bigr)^{n} =\sum_{q}\mu_{j,q}^{mn}. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    The entries $\mu_{j,q}^{m}$ are again nonzero, so they form a sector
-    weight family over the same basis, and the displayed identity is the
-    exponent rule.
+    The entries $\mu_{j,q}^{m}$ are nonzero, and
+    $(\mu_{j,q}^{m})^n=\mu_{j,q}^{mn}$.
 \end{proof}
 
 \begin{lemma}[Matched multiplicity entries along a period progression]%
@@ -179,33 +92,22 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     Let two sector decompositions have distinguished blocks $j_0$ and $k_0$,
     with multiplicity entries $(\mu_{j_0,q})_q$ and $(\nu_{k_0,q})_q$, and let
     $\zeta$ be a nonzero scalar. Suppose that
-    \begin{align}
-        \sum_{q}\mu_{j_0,q}^{mn}
-        =\zeta^{mn}\sum_{q}\nu_{k_0,q}^{mn}
-        \notag
-    \end{align}
+    \[ \sum_{q}\mu_{j_0,q}^{mn} =\zeta^{mn}\sum_{q}\nu_{k_0,q}^{mn} \]
     for every $n$ beyond some threshold. Then the two blocks carry the same
     multiplicity, and there is a bijection $\tau$ between their copy indices
     with
-    \begin{align}
-        \nu_{k_0,\tau(q)}^{m}=\bigl(\zeta^{-1}\mu_{j_0,q}\bigr)^{m}
-        \notag
-    \end{align}
-    for every $q$. This is the form in which the power-sum comparison enters
-    \cite[lines~681--684]{DeLasCuevas2017Irreducible}, where the comparison is
-    available only along the multiples of a period; the recovery of the
-    entries from their power sums is
+    \[ \nu_{k_0,q}^{m}=\bigl(\zeta^{-1}\mu_{j_0,\tau(q)}\bigr)^{m} \]
+    for every $q$. This is how the power-sum comparison enters
+    \cite[lines~681--684]{DeLasCuevas2017Irreducible}, along the multiples of a period;
+    the recovery of the entries from their power sums is
     \cite[lines~537--569]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:sector_power_weights}, raising all multiplicity entries
-    of both decompositions to the power $m$ turns the hypothesis into a
-    comparison of the coefficients of the two resulting decompositions at
-    every exponent beyond the threshold, with scalar $\zeta^{m}$. Applying
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} to those
-    decompositions gives the multiplicity equality and the bijection, and its
-    conclusion is the displayed identity.
+    By Lemma~\ref{lem:sector_power_weights}, the hypothesis compares the coefficients
+    of the two decompositions with multiplicity entries raised to the power $m$, with
+    scalar $\zeta^{m}$. Apply
+    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} to them.
 \end{proof}
 
 \begin{definition}[Similarity carrying a prescribed scalar]%
@@ -216,13 +118,12 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{similar carrying
         $\zeta$} if they have the same bond dimension and there is an invertible
     matrix $Y$ with
-    \begin{align}
-        A^i=\zeta\,YB^iY^{-1}
-        \notag
-    \end{align}
-    for every physical index $i$. This is the repeated-block relation of
+    \begin{tnmath}
+        \[ \tn{ A } = \zeta\,\tn{ Y & B & Y^{-1} }. \]
+    \end{tnmath}
+    This is the repeated-block relation of
     \cite[def.~\emph{repeated}, lines~276--284]{DeLasCuevas2017Irreducible}
-    with the scalar named instead of quantified away, so that one statement can
+    with the scalar named, so that a statement can
     use the same scalar in the similarity and in the multiplicity relation.
 \end{definition}
 
@@ -232,265 +133,185 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     \leanok
     \uses{def:same_mpv2_pos,def:periodic_tensor,lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,thm:pgvwc07_normalized_periodic_state_vector_decomposition}
     Let
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i),
-        \notag                                       \\
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i),
-        \notag
-    \end{align}
-    be two multiplicity-bearing decompositions whose bases of periodic
-    tensors are matched by a bijection $\pi\colon J\to K$ and nonzero scalars
-    $\zeta_j$ with
-    \begin{align}
-        \ket{V^{(N)}(A_j)}=\zeta_j^{N}\ket{V^{(N)}(B_{\pi(j)})}
-        \notag
-    \end{align}
+    \[
+        A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i), \qquad
+        B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)
+    \]
+    be two multiplicity-bearing decompositions whose bases are matched by a
+    bijection $\pi\colon J\to K$ and nonzero scalars $\zeta_j$ with
+    \[ \ket{V^{(N)}(A_j)}=\zeta_j^{N}\ket{V^{(N)}(B_{\pi(j)})} \]
     for every length $N$, with $\{A_j\}_{j\in J}$ pairwise non-repeated and
-    $A_j$ periodic of period $m_j$. If $\mc{V}^+(A)=\mc{V}^+(B)$, then there is
+    $A_j$ spectrally $m_j$-periodic. If $\mc{V}^+(A)=\mc{V}^+(B)$, then there is
     an $N_0$ such that
-    \begin{align}
-        \tr\bigl(R_j^{N}\bigr)
-        =\zeta_j^{-N}\,\tr\bigl(S_{\pi(j)}^{N}\bigr)
-        \notag
-    \end{align}
+    \[ \tr\bigl(R_j^{N}\bigr) =\zeta_j^{-N}\,\tr\bigl(S_{\pi(j)}^{N}\bigr) \]
     for every $N\ge N_0$ with $m_j\mid N$ and every $j\in J$.
-    This is \cite[lines~672--680]{DeLasCuevas2017Irreducible}. The scalar
-    $\zeta_j$ is displayed rather than suppressed: the identity compares the
-    power sums of $R_j$ with the \emph{rescaled} power sums of $S_{\pi(j)}$,
-    which is what the source means at
-    \cite[lines~667--671]{DeLasCuevas2017Irreducible} by absorbing the phase
-    into $S_j$.
+    This is \cite[lines~672--680]{DeLasCuevas2017Irreducible}; the source absorbs the
+    phase $\zeta_j$ into $S_j$ at
+    \cite[lines~667--671]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding both vectors along the basis $\{A_j\}_{j\in J}$ by
-    Lemma~\ref{lem:paper_decomp_formula} and rewriting each
-    $\ket{V^{(N)}(B_{\pi(j)})}$ as $\zeta_j^{-N}\ket{V^{(N)}(A_j)}$, equality
-    of the two vectors makes the combination of the $\ket{V^{(N)}(A_j)}$ with
-    coefficients $\tr(R_j^N)-\zeta_j^{-N}\tr(S_{\pi(j)}^N)$ vanish. By
-    Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition} the term
-    for an index with $m_j\nmid N$ contributes the zero vector, so the
-    combination runs over the indices with $m_j\mid N$, and by
-    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} those vectors are
-    independent for every large $N$. Each coefficient therefore vanishes.
+    Expand both vectors by Lemma~\ref{lem:paper_decomp_formula} and write each
+    $\ket{V^{(N)}(B_{\pi(j)})}$ as $\zeta_j^{-N}\ket{V^{(N)}(A_j)}$. The combination of
+    the $\ket{V^{(N)}(A_j)}$ with
+    coefficients $\tr(R_j^N)-\zeta_j^{-N}\tr(S_{\pi(j)}^N)$ vanishes. By
+    Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition} the
+    vectors with $m_j\nmid N$ are zero, and by
+    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} the others
+    are independent for every large $N$.
 \end{proof}
 
-\begin{lemma}[Blockwise multiplicity gauge in the equal case]%
-    \label{thm:periodic_equalcase_blockwise_zgauge}
-    \lean{MPSTensor.equalCase_blockwise_zgauge}
+\begin{definition}[Relations of the equal case]%
+    \label{def:periodic_equal_case_gauge}
+    \lean{MPSTensor.IsEqualCaseGauge,
+        MPSTensor.SectorDecomposition.multiplicityGauge}
     \leanok
-    \uses{thm:periodic_equalcase_coefficient_extraction,lem:matched_sector_weight_pow_equiv_period,thm:zgauge_construction}
-    Under the hypotheses of
-    Lemma~\ref{thm:periodic_equalcase_coefficient_extraction}, for every
-    $j\in J$ the multiplicity matrices $R_j$ and $S_{\pi(j)}$ have the same
-    size $r_j$, and there are a reordering $\tau$ of the diagonal entries of
-    $S_{\pi(j)}$ and a diagonal matrix $Z_j$ with
-    \begin{align}
-        Z_j^{m_j}=\Id_{r_j},\qquad
-        Z_j\,\bigl(\zeta_j R_j\bigr)=T_jS_{\pi(j)}T_j^{\dagger},
-        \notag
-    \end{align}
-    where $T_j$ implements $\tau$. This is
-    \cite[lines~681--688]{DeLasCuevas2017Irreducible}. The scalar $\zeta_j$
-    stays visible: the diagonal entries of $Z_j$ are $m_j$-th roots of unity
-    against the rescaled multiplicity matrix $\zeta_jR_j$, and the rescaling
-    is in general not trivial even for period one, as the pair of blocks
-    $B_j=e^{i\theta}A_j$ shows.
-\end{lemma}
+    \uses{def:mps_tensor,def:sector_weight_data,def:same_mpv}
+    Let $A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
+    $B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be two multiplicity-bearing
+    decompositions, with positive integers $m_j$, a bijection
+    $\pi\colon J\to K$ and scalars $\xi_j$. Diagonal matrices $Z_j$ of the
+    sizes of the $R_j$ and an invertible matrix $Y$ satisfy the \emph{relations of the
+        equal case} \cite[lines~646--656]{DeLasCuevas2017Irreducible} if
+    \[ Z_j^{m_j}=\Id,\qquad Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger \]
+    for every $j$, with $T_j$ a permutation matrix, and
+    $Z=\bigoplus_{j\in J}Z_j\otimes\Id_{D_j}$ satisfies
+    \[
+        ZA^i=YB^iY^{-1},\qquad [A^i,Z]=0,\qquad
+        Z^{\operatorname{lcm}_jm_j}=\Id,\qquad
+        \mc{V}(A)=\mc{V}(ZA).
+    \]
+\end{definition}
 
-\begin{proof}\leanok
-    For each $j\in J$,
-    Lemma~\ref{thm:periodic_equalcase_coefficient_extraction} compares the
-    power sums of $R_j$ and $S_{\pi(j)}$ at every multiple of $m_j$ beyond
-    $N_0$, with scalar $\zeta_j^{-1}$. Feeding that progression to
-    Lemma~\ref{lem:matched_sector_weight_pow_equiv_period} gives the equality
-    of sizes, the reordering $\tau$, and the entry identity
-    $\nu_{\pi(j),\tau(q)}^{m_j}=(\zeta_j\mu_{j,q})^{m_j}$. Since the entries
-    $\zeta_j\mu_{j,q}$ are nonzero,
-    Lemma~\ref{thm:zgauge_construction} produces the diagonal $Z_j$ with the
-    two displayed properties.
-\end{proof}
-
-\begin{lemma}[The multiplicity gauge commutes with block-diagonal gauges]%
-    \label{lem:block_scalar_gauge_comm}
-    \lean{MPSTensor.blockScalarMatrix_globalGaugeOfBlocks_comm}
-    \leanok
-    Let $Z=\bigoplus_k z_k\Id_{D_k}$ act by the scalar $z_k$ on the bond space
-    of the $k$-th block, and let $X=\bigoplus_k X_k$ be block diagonal for the
-    same block decomposition. Then $ZX=XZ$.
-
-    This is why the multiplicity gauge of
-    \cite[line~653]{DeLasCuevas2017Irreducible} survives the blockwise
-    normalizing similarity of \cite[lines~313--332]{DeLasCuevas2017Irreducible}
-    unchanged.
-\end{lemma}
-
-\begin{proof}\leanok
-    On the $k$-th block the two factors are $z_k\Id_{D_k}$ and $X_k$, and a
-    scalar matrix is central.
-\end{proof}
-
-\begin{lemma}[Global multiplicity gauge and similarity]%
+\begin{lemma}[The multiplicity gauge and the global similarity]%
     \label{thm:periodic_equalcase_global_zgauge}
-    \lean{MPSTensor.equalCase_global_zgauge_of_blockwise}
+    \lean{MPSTensor.SectorDecomposition.exists_isEqualCaseGauge}
     \leanok
-    \uses{def:periodic_tensor,def:same_mpv2_pos}
-    Let
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i),
-        \notag                                       \\
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i),
-        \notag
-    \end{align}
-    be two multiplicity-bearing decompositions, let $\pi\colon J\to K$ be a
-    bijection with $D_j=D_{\pi(j)}$, let $\tau_j$ reorder the multiplicity
-    copies of the matched blocks, let $\xi_j$ be scalars and $Y_j$ invertible
-    matrices with
-    \begin{align}
-        A_j^i=\xi_jY_jB_{\pi(j)}^iY_j^{-1},
-        \notag
-    \end{align}
-    and let $z_{j,l}$ be scalars with
-    \begin{align}
-        z_{j,l}\,\xi_j\mu_{j,l}=\nu_{\pi(j),\tau_j(l)},
-        \qquad z_{j,l}^{m_j}=1,
-        \notag
-    \end{align}
-    where $A_j$ is $m_j$-periodic and every $m_j$ divides $L$. Writing $Z_j$
-    for the diagonal matrix of the $z_{j,l}$ and
-    $Z=\bigoplus_{j\in J}Z_j\otimes\Id_{D_j}$, one has $Z^L=\Id$,
-    $[A^i,Z]=0$ for every $i$, $\mc{V}^+(A)=\mc{V}^+(ZA)$, and there is an
-    invertible $Y$ with $ZA^i=YB^iY^{-1}$ for every $i$.
-    If every $Y_j$ is unitary, then $Y$ is unitary as well.
+    \uses{def:periodic_equal_case_gauge,def:spectral_periodic_tensor,def:same_mpv2_pos}
+    Let $A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
+    $B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be two multiplicity-bearing
+    decompositions, with $\{A_j\}_{j\in J}$ pairwise non-repeated and $A_j$
+    spectrally $m_j$-periodic. Let $\pi\colon J\to K$ be a bijection, $\xi_j$
+    nonzero scalars and $Y_j$ invertible matrices with
+    \[ A_j^i=\xi_jY_jB_{\pi(j)}^iY_j^{-1} \]
+    for every $j$ and $i$. If $\mc{V}^+(A)=\mc{V}^+(B)$, then there are
+    diagonal matrices $Z_j$ and an invertible matrix $Y$ that satisfy the
+    relations of the equal case. If every $Y_j$ is unitary, then $Y$ is
+    unitary.
 
-    This establishes the global intertwining relation of
-    \cite[lines~689--690]{DeLasCuevas2017Irreducible}, with $Y$ the direct sum
-    $\bigoplus_{j\in J} T_j\otimes Y_j$ of the copy reorderings and the
-    blockwise similarities.
+    This is \cite[lines~672--690]{DeLasCuevas2017Irreducible}, with $Y$ the
+    direct sum $\bigoplus_{j\in J} T_j\otimes Y_j$ of the copy reorderings and
+    the blockwise similarities.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:pgvwc07_normalized_periodic_state_vector_decomposition}
-    The multiplicity gauge acts by the scalar $z_{j,l}$ on the bond space of
-    the copy $(j,l)$, so it commutes with every block-diagonal matrix and its
-    $L$-th power is the identity. Multiplying $A^i$ by it rescales the
-    multiplicity entries by the $z_{j,l}$, and the hypothesis on the
-    $z_{j,l}$ makes the rescaled entries equal to the matched entries of $B$.
-    The matched blocks are therefore related copy by copy, so the two
-    direct-sum tensors are related by the permutation of the matched copies
-    followed by the direct sum of the blockwise similarities. If every $Y_j$
-    is unitary, then, since each $T_j$ is a permutation matrix,
-    \begin{align}
-        YY^\dagger & =\bigoplus_{j\in J}\bigl(T_jT_j^\dagger\bigr)\otimes\bigl(Y_jY_j^\dagger\bigr)=\Id,
-        \notag
-    \end{align}
-    and likewise $Y^\dagger Y=\Id$. For the
-    matrix-product vectors, a copy whose period divides the length contributes
-    the factor $z_{j,l}^N=1$, and a copy whose period does not divide the
-    length contributes the zero vector by
+    \uses{thm:periodic_equalcase_coefficient_extraction,lem:matched_sector_weight_pow_equiv_period,thm:pgvwc07_normalized_periodic_state_vector_decomposition}
+    The matched blocks satisfy
+    $\ket{V^{(N)}(A_j)}=\xi_j^N\ket{V^{(N)}(B_{\pi(j)})}$, so
+    Lemma~\ref{thm:periodic_equalcase_coefficient_extraction} compares the
+    power sums of $R_j$ and $S_{\pi(j)}$ at every large multiple of $m_j$, and
+    Lemma~\ref{lem:matched_sector_weight_pow_equiv_period} gives a reordering
+    $\tau_j$ of the copies with
+    $\nu_{\pi(j),\tau_j(l)}^{m_j}=(\xi_j\mu_{j,l})^{m_j}$. The diagonal entries of
+    $Z_j$ are the $m_j$-th roots of unity
+    $z_{j,l}=\nu_{\pi(j),\tau_j(l)}/(\xi_j\mu_{j,l})$.
+
+    The matrix $Z$ is the scalar $z_{j,l}$ on the bond space of the copy
+    $(j,l)$, so it commutes with every $A^i$, and
+    $Z^{\operatorname{lcm}_jm_j}=\Id$. In $ZA^i$ the copy
+    $(j,l)$ is conjugate by $Y_j$ to the copy $(\pi(j),\tau_j(l))$ of $B$, so
+    the permutation of the copies followed by the direct sum of the $Y_j$ is a
+    matrix $Y$ with $ZA^i=YB^iY^{-1}$, unitary if every $Y_j$ is. In
+    $\ket{V^{(N)}(ZA)}$ a copy with $m_j\mid N$ has the factor $z_{j,l}^N=1$, and the
+    others contribute the zero vector by
     Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}.
 \end{proof}
 
-\begin{lemma}[Matched periods for trace-preserving repeated blocks]%
-    \label{thm:periodic_repeated_blocks_period_eq_tp}
-    \lean{MPSTensor.IsPeriodic.period_eq_of_hetRepeatedBlocks}
+\begin{definition}[Unitary similarity carrying a prescribed scalar]
+    \label{def:unitary_scalar_gauge_equiv}
+    \lean{MPSTensor.UnitaryScalarGaugeEquiv}
     \leanok
-    \uses{def:periodic_tensor}
-    Let $A$ and $B$ be periodic tensors of periods $m$ and $n$ whose block maps
-    are trace preserving. If $A$ and $B$ are repeated blocks, then $m=n$.
-\end{lemma}
+    \uses{def:mps_tensor}
+    For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{unitarily similar
+        carrying $\zeta$} if they have the same bond dimension $D$ and there is
+    a unitary matrix $U\in\MN{D}$ with
+    \begin{tnmath}
+        \[ \tn{ A } = \zeta\,\tn{ U & B & U^\dagger } \]
+    \end{tnmath}
+    (\cite[lines~332 and~625]{DeLasCuevas2017Irreducible}).
+\end{definition}
+
+\begin{theorem}[Unitary proportional Fundamental Theorem for trace-preserving blocks]
+    \label{thm:periodic_ft_proportional_unitary}
+    \lean{MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical}
+    \leanok
+    \uses{def:unitary_scalar_gauge_equiv,def:nonzero_proportional_mpv,def:periodic_tensor}
+    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
+    $Q^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be decompositions with nonzero
+    diagonal multiplicity entries, whose basis blocks are pairwise
+    non-repeated and left-canonical periodic of periods $m_j$ and $n_k$ (in
+    particular, when $P$ and $Q$ are in irreducible form~II). Suppose that the
+    vectors $\ket{V^{(N)}(P)}$ and $\ket{V^{(N)}(Q)}$ are
+    nonzero-proportional for all sufficiently large $N$. Then there exist a
+    bijection $\pi\colon J\to K$, unit-modulus scalars $\xi_j$, and unitary
+    matrices $U_j$ such that $m_j=n_{\pi(j)}$ and
+    \begin{tnmath}
+        \[ \tn{ A_j } = \xi_j\,\tn{ U_j & B_{\pi(j)} & U_j^\dagger } \]
+    \end{tnmath}
+    for every $j\in J$. This is the
+    unitary strengthening of
+    \cite[Theorem~3.4, lines~613--625]{DeLasCuevas2017Irreducible}.
+\end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:repeated_blocks_peripheral_spectrum}
-    Repeated blocks have the same peripheral transfer spectrum,
-    \begin{align}
-        \operatorname{spec}_{\text{per}}\left(\E_{A}\right)
-        =\operatorname{spec}_{\text{per}}\left(\E_{B}\right),
-        \notag
-    \end{align}
-    and for a periodic tensor that set is the set of $m$-th roots of unity, so
-    the two periods agree.
+    \uses{thm:periodic_ft_proportional_supplied_periods,lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    Corollary~\ref{thm:periodic_ft_proportional_supplied_periods} gives the
+    bijection $\pi$ with $m_j=n_{\pi(j)}$ and repeated-block relations between
+    $A_j$ and $B_{\pi(j)}$. Both blocks are left-canonical and irreducible, so
+    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
+    replaces each similarity by a unitary with the same unit-modulus scalar.
 \end{proof}
 
 \begin{theorem}[Fundamental theorem for MPS with trace-preserving blocks, equal case]%
     \label{thm:periodic_ft_equal_case_trace_preserving}
-    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_sectorDecomposition}
+    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_leftCanonical}
     \leanok
-    \uses{def:periodic_tensor,def:same_mpv2_pos,def:scalar_gauge_equiv}
+    \uses{def:periodic_tensor,def:same_mpv2_pos,def:unitary_scalar_gauge_equiv,def:periodic_equal_case_gauge}
     Let $A$ and $B$ carry the multiplicity-bearing forms
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i),
-        \notag                                       \\
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i),
-        \notag
-    \end{align}
+    \[
+        A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i), \qquad
+        B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i),
+    \]
     where $R_j$ and $S_k$ are diagonal with nonzero entries and the two
     displayed families are pairwise non-repeated bases of periodic tensors
-    whose blocks are trace preserving, of periods $m_j$ and $n_k$. If
-    $\mc{V}^+(A)=\mc{V}^+(B)$, then there is a bijection
-    $\pi\colon J\to K$ and unit-modulus scalars $\xi_j$ such that, for every
-    $j$, one has $m_j=n_{\pi(j)}$, there is an invertible $Y_j$ with
-    \begin{align}
-        A_j^i=\xi_jY_jB_{\pi(j)}^iY_j^{-1}
-        \notag
-    \end{align}
-    for every physical index $i$, the multiplicity matrices $R_j$ and
-    $S_{\pi(j)}$ have the same size, and there are a reordering $T_j$ of the
-    diagonal entries of $S_{\pi(j)}$ and a diagonal matrix $Z_j$ with
-    \begin{align}
-        Z_j^{m_j}=\Id,\qquad
-        Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger.
-        \notag
-    \end{align}
-    Writing $Z=\bigoplus_{j\in J}Z_j\otimes\Id_{D_j}$, one has
-    $Z^{\operatorname{lcm}_j m_j}=\Id$, $[A^i,Z]=0$ for every $i$,
-    $\mc{V}^+(A)=\mc{V}^+(ZA)$, and there is a unitary $Y$ with
-    $ZA^i=YB^iY^\dagger$ for every $i$.
+    whose blocks are trace preserving, of periods $m_j$ and $n_k$ (in
+    particular, when both are in irreducible form~II). If
+    $\mc{V}^+(A)=\mc{V}^+(B)$, then there are a bijection
+    $\pi\colon J\to K$, unit-modulus scalars $\xi_j$ and unitary matrices
+    $U_j$ with
+    \[ m_j=n_{\pi(j)},\qquad A_j^i=\xi_jU_jB_{\pi(j)}^iU_j^\dagger, \]
+    and there are diagonal matrices $Z_j$ and a unitary matrix $Y$ that
+    satisfy the relations of the equal case
+    (Definition~\ref{def:periodic_equal_case_gauge}). In particular
+    $ZA^i=YB^iY^\dagger$, and $A$ and $B$ have the same total bond dimension.
 
-    The scalar $\xi_j$ is the same in the two displayed relations: it is the
-    scalar of the similarity between the matched blocks, and the entries of
-    $Z_j$ are $m_j$-th roots of unity against the rescaled multiplicity matrix
-    $\xi_jR_j$. That is what the source means at lines 667--671 by absorbing
-    the phase into $S_j$; the scalar is present, as the period-one pair
-    $B_j=e^{i\theta}A_j$ shows.
+    The source absorbs the scalar $\xi_j$ into $S_j$
+    at lines 667--671; it is in general not a root of unity, as the period-one
+    pair $B_j=e^{i\theta}A_j$ shows.
 
-    This establishes
-    \cite[Theorem~3.8, lines~643--693]{DeLasCuevas2017Irreducible} for tensors
-    whose block maps are trace preserving
-    (\cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible}). The
-    periodic overlap dichotomy and the vanishing of off-period blocks apply
-    directly in this trace-preserving setting, from which
-    Theorem~\ref{thm:periodic_ft} is deduced.
+    This is \cite[Theorem~3.8, lines~643--693]{DeLasCuevas2017Irreducible} for
+    tensors whose block maps are trace preserving
+    (\cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible}), with the
+    unitary similarity of \cite[line~332]{DeLasCuevas2017Irreducible}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_multiplicity_nondecaying_overlap,thm:periodic_conditional_block_matching,thm:periodic_repeated_blocks_period_eq_tp,thm:periodic_equalcase_coefficient_extraction,lem:matched_sector_weight_pow_equiv_period,thm:periodic_equalcase_global_zgauge,lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    Equality of the generated matrix-product vectors is in particular
-    proportionality, so
-    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} yields
-    non-decaying partners and
-    Lemma~\ref{thm:periodic_conditional_block_matching} matches the two
-    bases, each matched pair carrying a similarity with a unit-modulus scalar
-    $\xi_j$. Since the blocks are left canonical and irreducible,
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge}
-    replaces each similarity by a unitary $U_j$ with the same scalar:
-    \begin{align}
-        A_j^i          & =\xi_jU_jB_{\pi(j)}^iU_j^\dagger, \notag \\
-        U_jU_j^\dagger & =\Id_{D_j}. \notag
-    \end{align} The matched periods agree by
-    Lemma~\ref{thm:periodic_repeated_blocks_period_eq_tp}. That same $\xi_j$
-    relates the matrix-product vectors of the matched pair at every length, so
-    Lemma~\ref{thm:periodic_equalcase_coefficient_extraction} compares the
-    multiplicity power sums at every large multiple of $m_j$, and
-    Lemma~\ref{lem:matched_sector_weight_pow_equiv_period} turns that
-    comparison into the reordering $T_j$ and the entry identities
-    $\nu_{\pi(j),\tau_j(l)}^{m_j}=(\xi_j\mu_{j,l})^{m_j}$. The ratios
-    $z_{j,l}=\nu_{\pi(j),\tau_j(l)}/(\xi_j\mu_{j,l})$ are therefore $m_j$-th
-    roots of unity; they are collected into the diagonal $Z_j$, and
-    Lemma~\ref{thm:periodic_equalcase_global_zgauge} constructs the
-    global $Z$ and the unitary similarity $Y$.
+    \uses{thm:periodic_ft_proportional_unitary,thm:periodic_equalcase_global_zgauge}
+    Tensors with equal matrix-product vectors have proportional ones, so
+    Theorem~\ref{thm:periodic_ft_proportional_unitary} gives $\pi$, $\xi_j$
+    and $U_j$. Apply Lemma~\ref{thm:periodic_equalcase_global_zgauge} with
+    $Y_j=U_j$.
 \end{proof}
-
 
 \begin{corollary}[Unit-modulus multiplicities under equal matrix-product vectors]
     \label{thm:periodic_equalcase_unit_weights}
@@ -507,10 +328,9 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \begin{proof}\leanok
     \uses{thm:periodic_ft_equal_case_trace_preserving}
     The matched multiplicities satisfy
-    $z_{j,l}\xi_j\mu_{j,l}=\nu_{\pi(j),\tau_j(l)}$.
-    Since $z_{j,l}^{m_j}=1$ with $m_j>0$ and $|\xi_j|=1$, taking
-    absolute values gives $|\mu_{j,l}|=|\nu_{\pi(j),\tau_j(l)}|$, and the
-    hypothesis $|\nu_{\pi(j),\tau_j(l)}|=1$ gives $|\mu_{j,l}|=1$.
+    $z_{j,l}\xi_j\mu_{j,l}=\nu_{\pi(j),\tau_j(l)}$ with
+    $|z_{j,l}|=|\xi_j|=1$, so
+    $|\mu_{j,l}|=|\nu_{\pi(j),\tau_j(l)}|=1$.
 \end{proof}
 
 \begin{definition}[Irreducible form~II block]
@@ -520,16 +340,12 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     \uses{def:irreducible_tensor,def:left_canonical_tensor}
     A tensor block $A=\{A^i\}_i$ of bond dimension $D$ is in
     \emph{irreducible form~II} (\cite[lines~320--332]{DeLasCuevas2017Irreducible})
-    if it is irreducible, left-canonical ($\sum_i (A^i)^\dagger A^i=\Id_D$),
+    if it is irreducible, left-canonical,
     and its transfer map $\E_A$ admits a diagonal positive-definite fixed
-    point $\rho\in\MD$ of trace one:
-    \begin{align}
-        \rho>0,\qquad
-        \rho\text{ diagonal},\qquad
-        \tr(\rho)=1,\qquad
-        \E_A(\rho)=\rho.
-        \notag
-    \end{align}
+    point $\rho\in\MD$ with $\tr(\rho)=1$:
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( }, \qquad\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positive bond dimension of an irreducible form~II block]
@@ -541,9 +357,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\rho\in\MD$ be the trace-one fixed point given by
-    Definition~\ref{def:irreducible_form_ii_block}. If $D=0$, then
-    $\tr(\rho)=0$, contradicting $\tr(\rho)=1$.
+    For $D=0$ no matrix in $\MD$ has trace one.
 \end{proof}
 
 \begin{lemma}[Periodicity and unique diagonal fixed point in irreducible form~II]
@@ -560,18 +374,15 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:irreducible_form_ii_block_bondDim_ne_zero,thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred,thm:transfer_map_irreducible_of_tensor,thm:transfer_cp}
-    Since $D>0$, Lemma~\ref{thm:irreducible_left_canonical_periodic} gives a
-    positive period $m$ making $A$ an $m$-periodic tensor. Let $\rho$ be the
-    diagonal positive-definite trace-one fixed point of $\E_A$. Because
-    $\rho$ is diagonal and positive definite, its diagonal entries
-    $\lambda_a=\rho_{aa}$ are strictly positive real numbers with
-    $\rho=\diag(\lambda_0,\ldots,\lambda_{D-1})$ and
-    $\sum_{a=0}^{D-1}\lambda_a=\tr(\rho)=1$. If $\sigma\ge 0$ satisfies
+    \uses{lem:irreducible_form_ii_block_bondDim_ne_zero, thm:irreducible_left_canonical_periodic,
+        thm:transfer_map_irreducible_of_tensor, thm:transfer_cp}
+    Lemma~\ref{thm:irreducible_left_canonical_periodic} gives the period, since $D>0$.
+    The diagonal entries $\lambda_a=\rho_{aa}$ of the
+    fixed point $\rho$ in Definition~\ref{def:irreducible_form_ii_block} are strictly
+    positive with sum $\tr(\rho)=1$. If $\sigma\ge 0$ satisfies
     $\tr(\sigma)=1$ and $\E_A(\sigma)=\sigma$, then
-    Theorem~\ref{thm:psd_fp_unique_irred} gives $\sigma=c\rho$ for some
-    $c\in\C$; taking traces yields $1=\tr(\sigma)=c\tr(\rho)=c$, hence
-    $\sigma=\rho$.
+    Theorem~\cite[``Irreducible eigenvector uniqueness for positive maps'']{QICLean2026Blueprint} gives $\sigma=c\rho$ for some
+    $c\in\C$, and the traces give $c=1$.
 \end{proof}
 
 \begin{definition}[Irreducible form~II sector decomposition]
@@ -595,10 +406,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     \uses{def:irreducible_form_ii_block,def:periodic_tensor}
     Let $A$ be an irreducible left-canonical tensor of bond dimension $D>0$.
     There exists a unitary matrix $U\in\MN{D}$ such that the conjugated tensor
-    \begin{align}
-        A'^i & =U^\dagger A^iU
-        \label{eq:pft_form_ii_unitary_conj}
-    \end{align}
+    $A'^i=U^\dagger A^iU$
     is in irreducible form~II, has the same matrix-product vectors as $A$ at
     every length, and satisfies
     $\spec_{\mathrm{per}}(\E_{A'})=\spec_{\mathrm{per}}(\E_A)$.
@@ -610,22 +418,15 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     \uses{thm:form_II,lem:peripheral_spectrum_similarity,lem:blocked_irreducibility_direct_support,thm:samempv_unitary,thm:cpsv_gauge_transfer_similarity,thm:transfer_map_irreducible_of_tensor}
     Lemma~\ref{thm:form_II} diagonalizes a positive-definite fixed point
     $\rho=U\Lambda_0U^\dagger$ of $\E_A$ by a unitary matrix $U$, yielding a
-    left-canonical tensor $A'$ given by (\ref{eq:pft_form_ii_unitary_conj})
-    and a diagonal positive-definite matrix $\Lambda_0$ with
-    \begin{align}
+    left-canonical tensor $A'$ and a diagonal positive-definite matrix $\Lambda_0$ with
+    \[
         \E_{A'}(\Lambda_0)
         =U^\dagger\E_A(U\Lambda_0U^\dagger)U
         =U^\dagger\rho U
         =\Lambda_0.
-        \notag
-    \end{align}
-    Since $D>0$ and $\Lambda_0>0$, one has $\tr(\Lambda_0)>0$. Rescaling
-    $\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$ gives a diagonal positive-definite
-    fixed point of $\E_{A'}$ with $\tr(\Lambda)=1$, writing
-    $\Lambda=\diag(\lambda_0,\ldots,\lambda_{D-1})$ with $\lambda_a>0$ and
-    $\sum_a\lambda_a=1$. Because (\ref{eq:pft_form_ii_unitary_conj}) is a
-    unitary similarity, $\E_{A'}$ is similar to $\E_A$, preserving
-    irreducibility, the peripheral spectrum
+    \]
+    Its multiple $\Lambda=\tr(\Lambda_0)^{-1}\Lambda_0$ has trace one. The unitary
+    similarity preserves irreducibility, the peripheral spectrum
     (Lemma~\ref{lem:peripheral_spectrum_similarity}), and the matrix-product
     vectors.
 \end{proof}
@@ -641,7 +442,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     \begin{enumerate}
         \item If each $A_j$ is left-canonical and $m_j$-periodic, then there
               exist irreducible form~II blocks $B_j$ of periods $m_j$,
-              unitarily similar to $A_j$, such that the replaced decomposition
+              similar to $A_j$, such that the replaced decomposition
               $Q^i=\bigoplus_{j\in J}(R_j\otimes B_j^i)$ is in irreducible
               form~II and there is a unitary matrix $W$ with
               $Q^i=WP^iW^\dagger$ for every physical index~$i$.
@@ -655,19 +456,19 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:unitary_diagonalization_irreducible_form_ii,lem:tensor_from_blocks_globalGauge_conj,thm:spectral_periodic_period_existence,thm:spectral_periodic_sector_normalization,lem:pure_gauge_het_repeated_blocks,lem:unitary_global_gauge_of_blocks}
+    \uses{lem:unitary_diagonalization_irreducible_form_ii,lem:tensor_from_blocks_globalGauge_conj,thm:spectral_periodic_period_existence,thm:spectral_periodic_normalization,lem:pure_gauge_het_repeated_blocks}
     For (1), Lemma~\ref{lem:unitary_diagonalization_irreducible_form_ii}
-    produces unitaries $U_j$ such that $B_j^i=U_j^\dagger A_j^iU_j$ is an
-    $m_j$-periodic irreducible form~II block. Because pure similarities
-    compose with repeated-block relations, distinct $B_j$ remain
-    non-repeated. Assembling the block-diagonal unitary
-    $W=\bigoplus_{j\in J}(\Id_{r_j}\otimes U_j^\dagger)$ by
+    gives unitaries $U_j$ such that $B_j^i=U_j^\dagger A_j^iU_j$ is an
+    $m_j$-periodic irreducible form~II block. Similar tensors are repeated or
+    non-repeated together, so distinct $B_j$ remain non-repeated. With
+    $W=\bigoplus_{j\in J}(\Id_{r_j}\otimes U_j^\dagger)$,
     Lemma~\ref{lem:tensor_from_blocks_globalGauge_conj} gives
-    $Q^i=WP^iW^\dagger$ and preserves all matrix-product vectors. For (2),
-    Lemma~\ref{thm:spectral_periodic_period_existence} derives the block
-    periods, Lemma~\ref{thm:spectral_periodic_sector_normalization} puts the
-    basis into left-canonical periodic form by a block-diagonal similarity,
-    and (1) completes the passage to irreducible form~II.
+    $Q^i=WP^iW^\dagger$. For (2),
+    Lemma~\ref{thm:spectral_periodic_period_existence} gives the block
+    periods and Lemma~\ref{thm:spectral_periodic_normalization} makes every
+    block left-canonical by a similarity; then apply
+    Lemma~\ref{lem:unitary_diagonalization_irreducible_form_ii}. The direct sum of the
+    similarities, repeated on the copies, relates $Q$ to $P$.
 \end{proof}
 
 \begin{theorem}[Irreducible form~II for an arbitrary tensor]
@@ -678,113 +479,21 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     Every MPS tensor $A$ of bond dimension $D$ admits a sector decomposition
     $P$ in irreducible form~II whose total bond dimension satisfies
     $D_P\le D$ and such that $\mc{V}^+(A)=\mc{V}^+(P)$.
-    This formalizes \cite[Proposition~2.1, lines~266--271, and irreducible
-        form~II, lines~320--332]{DeLasCuevas2017Irreducible} without blocking
+    This is \cite[Proposition~2.1, lines~266--271, and irreducible
+        form~II, lines~320--332]{DeLasCuevas2017Irreducible}, without blocking
     physical sites.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:periodic_positive_decomposition,thm:periodic_grouped_unitary,lem:sector_replace_irreducible_form_ii}
-    Lemma~\ref{thm:periodic_positive_decomposition} produces left-canonical
+    Lemma~\ref{thm:periodic_positive_decomposition} gives left-canonical
     periodic blocks $A_k$ of bond dimensions $D_k$ and weights $\mu_k>0$ with
     $\sum_kD_k\le D$ and $\mc{V}^+(A)=\mc{V}^+\bigl(\bigoplus_k\mu_kA_k\bigr)$.
-    Lemma~\ref{thm:periodic_grouped_unitary} groups repeated phase classes
-    unitarily into a non-repeated left-canonical periodic sector decomposition
-    $P_0$ of total bond dimension $\sum_kD_k\le D$ with
-    $\mc{V}^+(A)=\mc{V}^+(P_0)$. Applying
+    Lemma~\ref{thm:periodic_grouped_unitary} groups repeated blocks
+    unitarily into a non-repeated decomposition of the same total bond dimension and
+    the same vectors, and
     Lemma~\ref{lem:sector_replace_irreducible_form_ii}(1) replaces each basis
-    block unitarily by an irreducible form~II block while preserving the
-    total bond dimension and every positive-length matrix-product vector.
-\end{proof}
-
-\begin{definition}[Unitary similarity carrying a prescribed scalar]
-    \label{def:unitary_scalar_gauge_equiv}
-    \lean{MPSTensor.UnitaryScalarGaugeEquiv}
-    \leanok
-    \uses{def:mps_tensor}
-    For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{unitarily similar
-        carrying $\zeta$} if they have the same bond dimension $D$ and there is
-    a unitary matrix $U\in\MN{D}$ with
-    \begin{align}
-        A^i & =\zeta\,UB^iU^\dagger
-        \notag
-    \end{align}
-    for every physical index~$i$
-    (\cite[lines~332 and~625]{DeLasCuevas2017Irreducible}).
-\end{definition}
-
-\begin{theorem}[Unitary proportional Fundamental Theorem for trace-preserving and irreducible form~II tensors]
-    \label{thm:periodic_ft_proportional_unitary}
-    \lean{MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical,
-        MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII}
-    \leanok
-    \uses{def:irreducible_form_ii_sector,def:unitary_scalar_gauge_equiv,def:nonzero_proportional_mpv,def:periodic_tensor}
-    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
-    $Q^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be pairwise non-repeated sector
-    decompositions whose basis blocks are irreducible and left-canonical of
-    positive bond dimension (in particular, when $P$ and $Q$ are in
-    irreducible form~II). Suppose that for every $N\ge 1$, the vectors
-    $\ket{V^{(N)}(P)}$ and $\ket{V^{(N)}(Q)}$ are nonzero-proportional.
-    Then the blocks carry derived periods $m_j$ and $n_k$, $|J|=|K|$, and
-    there exist a bijection $\pi\colon J\to K$, unit-modulus scalars $\xi_j$,
-    and unitary matrices $U_j$ such that $m_j=n_{\pi(j)}$ and
-    \begin{align}
-        A_j^i & =\xi_jU_jB_{\pi(j)}^iU_j^\dagger
-        \notag
-    \end{align}
-    for every $j\in J$ and every physical index~$i$. This formalizes the
-    unitary strengthening of
-    \cite[Theorem~3.4, lines~613--625]{DeLasCuevas2017Irreducible}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:irreducible_left_canonical_periodic,thm:periodic_ft_proportional_supplied_periods,thm:periodic_phase_class_unitary_match}
-    Lemma~\ref{thm:irreducible_left_canonical_periodic} equips every basis
-    block with its period $m_j$ or $n_k$.
-    Corollary~\ref{thm:periodic_ft_proportional_supplied_periods} produces the
-    bijection $\pi\colon J\to K$ with $m_j=n_{\pi(j)}$ and repeated-block
-    relations between $A_j$ and $B_{\pi(j)}$. Since both blocks are
-    left-canonical and periodic,
-    Lemma~\ref{thm:periodic_phase_class_unitary_match} upgrades each
-    intertwiner to a unitary matrix $U_j$ with unit-modulus phase $\xi_j$.
-\end{proof}
-
-\begin{theorem}[Unitary equal-case Fundamental Theorem in irreducible form~II]
-    \label{thm:periodic_ft_equal_case_form_ii}
-    \lean{MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII}
-    \leanok
-    \uses{def:irreducible_form_ii_sector,def:unitary_scalar_gauge_equiv,def:same_mpv2_pos,def:periodic_tensor}
-    Let $P^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$ and
-    $Q^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ be sector decompositions in
-    irreducible form~II with $\mc{V}^+(P)=\mc{V}^+(Q)$. Then the basis blocks
-    carry derived periods $m_j$ and $n_k$, $P$ and $Q$ have the same total
-    bond dimension, and there exist a bijection $\pi\colon J\to K$,
-    unit-modulus scalars $\xi_j$, unitary matrices $U_j$, copy reorderings
-    $T_j$, and diagonal matrices $Z_j$ such that for every $j\in J$,
-    \begin{align}
-        m_j                      & =n_{\pi(j)}, \notag                      \\
-        A_j^i                    & =\xi_jU_jB_{\pi(j)}^iU_j^\dagger, \notag \\
-        Z_j^{m_j}                & =\Id_{r_j}, \notag                       \\
-        Z_j\left(\xi_jR_j\right) & =T_jS_{\pi(j)}T_j^\dagger. \notag
-    \end{align}
-    Setting $Z=\bigoplus_{j\in J}Z_j\otimes\Id_{D_j}$ yields
-    $Z^{\lcm_j m_j}=\Id$, $[P^i,Z]=0$, $\mc{V}^+(P)=\mc{V}^+(ZP)$, and a
-    unitary matrix $Y$ ($YY^\dagger=\Id$, $Y^\dagger Y=\Id$) satisfying
-    $ZP^i=YQ^iY^\dagger$ for every physical index~$i$
-    (\cite[Theorem~3.8, lines~643--693, and line~332]{DeLasCuevas2017Irreducible}).
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:irreducible_form_ii_block_properties,thm:periodic_ft_equal_case_trace_preserving,lem:left_canonical_irreducible_same_phase_unitary_gauge,lem:ft_total_dim_eq_of_match}
-    Lemma~\ref{lem:irreducible_form_ii_block_properties} derives the periods
-    $m_j$ and $n_k$. Applying
-    Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} produces $\pi$,
-    $\xi_j$, $Z_j$, $T_j$, the global $Z$, the global unitary $Y$, and
-    invertible blockwise similarities carrying $\xi_j$. Applying
-    Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} to
-    each matched left-canonical irreducible pair replaces each blockwise
-    similarity by a unitary $U_j$ without changing $\xi_j$, and summing the
-    matched block dimensions equates the total bond dimensions of $P$ and $Q$.
+    block unitarily by an irreducible form~II block.
 \end{proof}
 
 \begin{corollary}[Proportional and equal-case Fundamental Theorems for arbitrary tensors]
@@ -800,12 +509,13 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
               nonzero-proportional at every positive length $N$, then there
               exist irreducible form~II sector decompositions $P$ and $Q$ with
               $D_P\le D_1$, $D_Q\le D_2$, $\mc{V}^+(A)=\mc{V}^+(P)$, and
-              $\mc{V}^+(B)=\mc{V}^+(Q)$ satisfying the unitary blockwise
-              matching of Theorem~\ref{thm:periodic_ft_proportional_unitary}.
-        \item If $\mc{V}^+(A)=\mc{V}^+(B)$, then $P$ and $Q$ satisfy the full
-              unitary equal-case classification of
-              Theorem~\ref{thm:periodic_ft_equal_case_form_ii}, including
-              $D_P=D_Q$ and the global unitary intertwining
+              $\mc{V}^+(B)=\mc{V}^+(Q)$, with basis blocks of some periods
+              $m_j$ and $n_k$, satisfying the unitary blockwise matching of
+              Theorem~\ref{thm:periodic_ft_proportional_unitary}.
+        \item If $\mc{V}^+(A)=\mc{V}^+(B)$, then there are such $P$ and $Q$
+              that satisfy the conclusion of
+              Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving},
+              including $D_P=D_Q$ and the global unitary intertwining
               $ZP^i=YQ^iY^\dagger$.
     \end{enumerate}
     This combines Proposition~2.1 with Theorems~3.4 and~3.8 of
@@ -813,11 +523,10 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:arbitrary_irreducible_form_ii,thm:periodic_ft_proportional_unitary,thm:periodic_ft_equal_case_form_ii}
-    Theorem~\ref{thm:arbitrary_irreducible_form_ii} produces irreducible
-    form~II sector decompositions $P$ and $Q$ with $D_P\le D_1$, $D_Q\le D_2$,
-    $\mc{V}^+(A)=\mc{V}^+(P)$, and $\mc{V}^+(B)=\mc{V}^+(Q)$. Positive-length
-    proportionality (respectively equality) transports from $(A,B)$ to
-    $(P,Q)$, and Theorem~\ref{thm:periodic_ft_proportional_unitary}
-    (respectively Theorem~\ref{thm:periodic_ft_equal_case_form_ii}) applies.
+    \uses{thm:arbitrary_irreducible_form_ii,lem:irreducible_form_ii_block_properties,thm:periodic_ft_proportional_unitary,thm:periodic_ft_equal_case_trace_preserving}
+    Apply Theorem~\ref{thm:arbitrary_irreducible_form_ii} to $A$ and to $B$;
+    Lemma~\ref{lem:irreducible_form_ii_block_properties} gives the periods
+    of the blocks. Proportionality and equality at positive lengths pass from $(A,B)$
+    to $(P,Q)$, so Theorem~\ref{thm:periodic_ft_proportional_unitary}
+    or Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} applies.
 \end{proof}

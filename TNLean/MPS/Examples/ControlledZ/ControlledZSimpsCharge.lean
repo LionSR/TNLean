@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
 
 /-!
 # Split-index MPS symmetry charge rigidity
@@ -34,6 +35,8 @@ Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-
   fixed boundary bits.
 * `ControlledZGauging.IsPinnedZeroSpanning`, `ControlledZGauging.IsUniformBoundarySpanning`:
   finite-length spanning conditions for open split-index words.
+* `ControlledZGauging.winUpd`, `ControlledZGauging.siteProd`: a configuration with the labels of one
+  window replaced, and the matrix product over an interval of sites.
 
 ## Main results
 
@@ -42,6 +45,8 @@ Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-
 * `ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action`: charge rigidity fixing the `∏ CZ`
   charge of any left endpoint operator realizing a truncated `∏ Z` string on a SIMPS.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -54,7 +59,7 @@ namespace ControlledZGauging
 
 /-- The periodic state amplitude `σ ↦ tr (S^{σ_0, σ_1} ⋯ S^{σ_{N-1}, σ_0})` of a split-index
 tensor `S` on the ring `Fin N`.
-Source: `arXiv:2502.20257`, lines 3970–4001; `arXiv:2404.15883`, Section 3.4. -/
+Source: `arXiv:2502.20257`, lines 3970–4001; `arXiv:2404.15883`, Section 2, eq. (simps). -/
 def simpsState {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (N : ℕ) [NeZero N] :
     (Fin N → Fin 2) → ℂ :=
   fun σ ↦ (List.ofFn fun k : Fin N ↦ S (σ k) (σ (k + 1))).prod.trace
@@ -95,7 +100,7 @@ def IsPinnedZeroSpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin 
 
 /-- A split-index tensor `S` is **uniformly boundary-spanning** at length `ℓ` when `S^{00}` is
 invertible and `{simpsWordProd S a u b | u : Fin ℓ → Fin 2}` spans `Mat_D(ℂ)` for every pair of
-boundary bits `(a, b)`. Source: `arXiv:2404.15883`, Section 3.4 (injective SIMPS condition). -/
+boundary bits `(a, b)`. Source: `arXiv:2404.15883`, Section 2, Definition 2 (normal SIMPS). -/
 def IsUniformBoundarySpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
     (ℓ : ℕ) : Prop :=
   IsUnit (S 0 0) ∧
@@ -131,7 +136,7 @@ lemma simpsWordProd_zero {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin 
     funext k; split_ifs <;> rfl
   rw [simpsWordProd, hfn, List.ofFn_const, List.prod_replicate]
 
-private theorem list_prod_conj_of_step {D : ℕ} (V : Matrix (Fin D) (Fin D) ℂ)
+theorem list_prod_conj_of_step {D : ℕ} (V : Matrix (Fin D) (Fin D) ℂ)
     {n : ℕ} (M : Fin n → Matrix (Fin D) (Fin D) ℂ) (c : Fin n → ℂ)
     (hstep : ∀ k, V * M k = c k • (M k * V)) :
     V * (List.ofFn M).prod = (∏ k, c k) • ((List.ofFn M).prod * V) := by
@@ -180,7 +185,7 @@ theorem projRep_conj_Z_by_X {D : ℕ}
         (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) := by
   have h1 := ρ.map_mul zmod2SqGenCZ zmod2SqGenZ
   have h2 := ρ.map_mul zmod2SqGenZ zmod2SqGenCZ
-  rw [zmod2Sq_mul_comm zmod2SqGenZ zmod2SqGenCZ] at h2
+  rw [mul_comm zmod2SqGenZ zmod2SqGenCZ] at h2
   have hXZ : (ρ.X zmod2SqGenCZ : Matrix (Fin D) (Fin D) ℂ) *
         (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) =
       (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) •
@@ -190,31 +195,7 @@ theorem projRep_conj_Z_by_X {D : ℕ}
       mul_assoc, inv_mul_cancel₀ (ω (zmod2SqGenZ, zmod2SqGenCZ)).ne_zero, mul_one]
   rw [hXZ, Matrix.smul_mul, Matrix.mul_assoc, Units.mul_inv (ρ.X zmod2SqGenCZ), Matrix.mul_one]
 
-/-! ### List-product splitting and trace-bilinear extraction -/
-
-/-- Splitting `List.ofFn f` at position `k ≤ N` into a prefix of length `k` and suffix of length
-`N - k`. -/
-theorem list_ofFn_split {α : Type*} {N : ℕ} (f : Fin N → α) {k : ℕ} (hk : k ≤ N) :
-    List.ofFn f =
-      List.ofFn (fun i : Fin k ↦ f ⟨i.val, by omega⟩) ++
-        List.ofFn (fun i : Fin (N - k) ↦ f ⟨k + i.val, by omega⟩) := by
-  refine List.ext_getElem (by simp; omega) fun n h1 h2 ↦ ?_
-  rw [List.getElem_ofFn, List.getElem_append]
-  split_ifs with hlt
-  · simp [List.getElem_ofFn]
-  · simp only [List.length_ofFn] at hlt
-    rw [List.getElem_ofFn]
-    congr 1; ext; simp only [List.length_ofFn]; omega
-
-private theorem list_ofFn_split4 {α : Type*} {N a b c : ℕ} (f : Fin N → α)
-    (hab : a ≤ b) (hbc : b ≤ c) (hcN : c ≤ N) :
-    List.ofFn f =
-      List.ofFn (fun i : Fin a ↦ f ⟨i.val, by omega⟩) ++
-        List.ofFn (fun i : Fin (b - a) ↦ f ⟨a + i.val, by omega⟩) ++
-        List.ofFn (fun i : Fin (c - b) ↦ f ⟨b + i.val, by omega⟩) ++
-        List.ofFn (fun i : Fin (N - c) ↦ f ⟨c + i.val, by omega⟩) := by
-  rw [list_ofFn_split f hcN, list_ofFn_split (fun i : Fin c ↦ f ⟨i.val, by omega⟩) hbc,
-    list_ofFn_split (fun i : Fin b ↦ f ⟨i.val, by omega⟩) hab]
+/-! ### Products over an interval of sites, and replacement of the labels of a window -/
 
 /-- Adding `1` to `⟨k, _⟩ : Fin N` when `k + 1 < N` does not wrap around. -/
 lemma fin_add_one_val_of_lt {N k : ℕ} [NeZero N] (hk : k + 1 < N) :
@@ -237,183 +218,245 @@ lemma fin_last_add_one {N : ℕ} [NeZero N] :
     change (N - 1 + 1) % N = 0
     rw [show N - 1 + 1 = N by omega, Nat.mod_self]
 
-private theorem trace_quad_eq_of_span {D : ℕ}
-    {ι₁ ι₂ : Type*} (M₁ : ι₁ → Matrix (Fin D) (Fin D) ℂ) (M₂ : ι₂ → Matrix (Fin D) (Fin D) ℂ)
-    (h1 : Submodule.span ℂ (Set.range M₁) = ⊤) (h2 : Submodule.span ℂ (Set.range M₂) = ⊤)
-    {A₁ B₁ A₂ B₂ : Matrix (Fin D) (Fin D) ℂ}
-    (heq : ∀ x y, (A₁ * M₁ x * B₁ * M₂ y).trace = (A₂ * M₁ x * B₂ * M₂ y).trace) :
-    ∀ i j k l, A₁ i j * B₁ k l = A₂ i j * B₂ k l := by
-  have hlin (X Y : Matrix (Fin D) (Fin D) ℂ) :
-      (A₁ * X * B₁ * Y).trace = (A₂ * X * B₂ * Y).trace := by
-    have hX : ∀ y, (A₁ * X * B₁ * M₂ y).trace = (A₂ * X * B₂ * M₂ y).trace := by
-      intro y
-      have hmem : X ∈ Submodule.span ℂ (Set.range M₁) := h1 ▸ Submodule.mem_top
-      induction hmem using Submodule.span_induction with
-      | mem z hz => obtain ⟨x, rfl⟩ := hz; exact heq x y
-      | zero => simp
-      | add u v _ _ ihu ihv =>
-        simp only [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add, ihu, ihv]
-      | smul c u _ ihu =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, ihu]
-    have hmem : Y ∈ Submodule.span ℂ (Set.range M₂) := h2 ▸ Submodule.mem_top
-    induction hmem using Submodule.span_induction with
-    | mem z hz => obtain ⟨y, rfl⟩ := hz; exact hX y
+/-- The product of `S` along a stretch of consecutive sites, starting at site `a`, is the open-word
+product of the labels in between with the labels at the two ends as boundary bits. -/
+private theorem ofFn_prod_eq_simpsWordProd {D N m M a : ℕ} [NeZero N]
+    (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (g : Fin N → Fin 2) (u : Fin m → Fin 2)
+    {b₀ b₁ : Fin 2}
+    (e : Fin M → Fin N) (he : ∀ i, (e i).val = a + i.val) (hM : M = m + 1)
+    (h0 : ∀ k : Fin N, k.val = a → g k = b₀)
+    (h1 : ∀ (k : Fin N) (j : Fin m), k.val = a + 1 + j.val → g k = u j)
+    (h2 : ∀ k : Fin N, k.val = a + m → g (k + 1) = b₁) :
+    (List.ofFn fun i ↦ S (g (e i)) (g (e i + 1))).prod = simpsWordProd S b₀ u b₁ := by
+  subst hM
+  rw [simpsWordProd]
+  refine congrArg (fun F ↦ (List.ofFn F).prod) (funext fun i ↦ ?_)
+  have hi := he i
+  have hlt := i.isLt
+  refine congrArg₂ S ?_ ?_
+  · split_ifs with h
+    · exact h0 _ (by omega)
+    · exact h1 _ _ (by dsimp only; omega)
+  · split_ifs with h
+    · have hN := (e ⟨i.val + 1, by omega⟩).isLt
+      rw [he] at hN
+      have hs : e i + 1 = ⟨(e i).val + 1, by dsimp only at hN; omega⟩ :=
+        fin_add_one_val_of_lt (k := (e i).val) (by dsimp only at hN; omega)
+      rw [hs]
+      exact h1 _ _ (by dsimp only; omega)
+    · exact h2 _ (by omega)
+
+section Window
+
+variable {N ℓ D : ℕ}
+
+/-- Replace the labels of the sites `s + 1, ..., s + ℓ` by `u`. -/
+def winUpd (s : ℕ) (σ : Fin N → Fin 2) (u : Fin ℓ → Fin 2) : Fin N → Fin 2 :=
+  fun k ↦ if h : s + 1 ≤ k.val ∧ k.val ≤ s + ℓ then u ⟨k.val - (s + 1), by omega⟩ else σ k
+
+theorem winUpd_of_mem {s : ℕ} {σ : Fin N → Fin 2} {u : Fin ℓ → Fin 2} {k : Fin N} {j : Fin ℓ}
+    (h : k.val = s + 1 + j.val) : winUpd s σ u k = u j :=
+  (dite_eq_left (by omega)).trans (congrArg u (Fin.ext (by dsimp only; omega)))
+
+theorem winUpd_of_notMem {s : ℕ} {σ : Fin N → Fin 2} {u : Fin ℓ → Fin 2} {k : Fin N}
+    (h : ¬ (s + 1 ≤ k.val ∧ k.val ≤ s + ℓ)) : winUpd s σ u k = σ k :=
+  dite_eq_right h
+
+/-- A configuration that agrees with `σ` outside the window is the replacement of the window labels
+of `σ` by its own. -/
+theorem winUpd_eq_of_forall {s : ℕ} (hs : s + ℓ < N) {σ τ : Fin N → Fin 2}
+    (h : ∀ k : Fin N, ¬ (s + 1 ≤ k.val ∧ k.val ≤ s + ℓ) → σ k = τ k) :
+    winUpd s σ (fun j : Fin ℓ ↦ τ ⟨s + 1 + j.val, by omega⟩) = τ := funext fun k ↦ by
+  by_cases hk : s + 1 ≤ k.val ∧ k.val ≤ s + ℓ
+  · exact (dite_eq_left hk).trans (congrArg τ (Fin.ext (by dsimp only; omega)))
+  · exact (winUpd_of_notMem hk).trans (h k hk)
+
+/-- An operator whose entries vanish between configurations that differ outside the window sums over
+the replacements of the window labels. -/
+theorem mulVec_eq_sum_winUpd {s : ℕ} (hs : s + ℓ < N)
+    {M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} {σ : Fin N → Fin 2}
+    (hM : ∀ τ, M σ τ ≠ 0 → ∀ k : Fin N, ¬ (s + 1 ≤ k.val ∧ k.val ≤ s + ℓ) → σ k = τ k)
+    (v : (Fin N → Fin 2) → ℂ) :
+    (M *ᵥ v) σ = ∑ u : Fin ℓ → Fin 2, M σ (winUpd s σ u) * v (winUpd s σ u) := by
+  refine (Finset.sum_of_injOn (winUpd s σ) (fun u _ u' _ h ↦ funext fun j ↦ ?_)
+    (fun _ _ ↦ Finset.mem_coe.2 (Finset.mem_univ _)) (fun τ _ hτ ↦ ?_) fun u _ ↦ rfl).symm
+  · have hj := congrFun h ⟨s + 1 + j.val, by omega⟩
+    rwa [winUpd_of_mem (j := j) rfl, winUpd_of_mem (j := j) rfl] at hj
+  · by_contra hne
+    exact hτ ⟨_, Finset.mem_coe.2 (Finset.mem_univ _),
+      winUpd_eq_of_forall hs (hM τ (left_ne_zero_of_mul hne))⟩
+
+/-- An operator supported on the window acts, on a configuration vanishing there, through its
+entries on the all-zero background. -/
+theorem mulVec_eq_sum_of_mem_supportedOperators {s : ℕ} (hs : s + ℓ < N)
+    {M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    (hM : M ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N (s + 1) (s + ℓ)))
+    {σ : Fin N → Fin 2} (hσ : ∀ k : Fin N, s + 1 ≤ k.val ∧ k.val ≤ s + ℓ → σ k = 0)
+    (v : (Fin N → Fin 2) → ℂ) :
+    (M *ᵥ v) σ = ∑ u : Fin ℓ → Fin 2, M 0 (winUpd s 0 u) * v (winUpd s σ u) := by
+  have hmem (k : Fin N) : k ∈ ringArc N (s + 1) (s + ℓ) ↔ s + 1 ≤ k.val ∧ k.val ≤ s + ℓ := by
+    simp [ringArc]
+  refine (mulVec_eq_sum_winUpd hs (fun τ h k hk ↦ ?_) v).trans
+    (Finset.sum_congr rfl fun u _ ↦ congrArg (· * _) ?_)
+  · by_contra hne
+    exact h (apply_eq_zero_of_mem_supportedOperators hM (mt (hmem k).1 hk) hne)
+  · refine (mem_supportedOperators_iff.1 hM).2 _ _ _ _ (fun k hk ↦ hσ k ((hmem k).1 hk))
+      (fun k hk ↦ ?_) (fun k hk ↦ (winUpd_of_notMem (mt (hmem k).2 hk)).symm)
+      fun k hk ↦ (winUpd_of_notMem (mt (hmem k).2 hk)).symm
+    simp only [winUpd, dite_eq_left ((hmem k).1 hk)]
+
+variable [NeZero N]
+
+/-- The product of the site matrices of a split-index tensor over the sites `i, ..., j - 1`. -/
+def siteProd (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (σ : Fin N → Fin 2)
+    (i j : ℕ) : Matrix (Fin D) (Fin D) ℂ :=
+  (List.ofFn fun k : Fin (j - i) ↦
+    S (σ ((i + k.val : ℕ) : Fin N)) (σ (((i + k.val : ℕ) : Fin N) + 1))).prod
+
+theorem siteProd_mul (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (σ : Fin N → Fin 2)
+    {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
+    siteProd S σ i j * siteProd S σ j k = siteProd S σ i k := by
+  rw [siteProd, siteProd, siteProd, ← List.prod_append]
+  refine congrArg List.prod (List.ext_getElem (by simp; omega) fun n h _ ↦ ?_)
+  simp only [List.getElem_append, List.getElem_ofFn, List.length_ofFn]
+  split_ifs with hn
+  · rfl
+  · rw [show j + (n - (j - i)) = i + n by omega]
+
+theorem simpsState_eq_trace_siteProd (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
+    (σ : Fin N → Fin 2) : simpsState S N σ = (siteProd S σ 0 N).trace := by
+  simp [simpsState, siteProd]
+
+/-- A product over sites outside the window does not see the replacement. -/
+theorem siteProd_winUpd {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {s i j : ℕ}
+    (hs : s + ℓ < N) (h : j ≤ s ∨ s + ℓ + 1 ≤ i ∧ j ≤ N) (σ : Fin N → Fin 2)
+    (u : Fin ℓ → Fin 2) : siteProd S (winUpd s σ u) i j = siteProd S σ i j := by
+  refine congrArg (fun F ↦ (List.ofFn F).prod) (funext fun k ↦ ?_)
+  have hk := k.isLt
+  have hv : ((i + k.val : ℕ) : Fin N).val = i + k.val := Fin.val_cast_of_lt (by omega)
+  refine congrArg₂ S (winUpd_of_notMem (by omega)) (winUpd_of_notMem ?_)
+  rw [← Nat.cast_succ, Fin.val_natCast]
+  obtain h' | h' : i + k.val + 1 < N ∨ i + k.val + 1 = N := by omega
+  · rw [Nat.mod_eq_of_lt h']; omega
+  · rw [Nat.succ_eq_add_one, h', Nat.mod_self]; omega
+
+/-- The product over the window is the open-word product of the new labels. -/
+theorem siteProd_winUpd_self (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) {s : ℕ}
+    (hs : s + ℓ < N) (σ : Fin N → Fin 2) (u : Fin ℓ → Fin 2) :
+    siteProd S (winUpd s σ u) s (s + ℓ + 1) =
+      simpsWordProd S (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ)) := by
+  refine ofFn_prod_eq_simpsWordProd (a := s) S (winUpd s σ u) u
+    (fun k : Fin (s + ℓ + 1 - s) ↦ ((s + k.val : ℕ) : Fin N))
+    (fun k ↦ Fin.val_cast_of_lt (by omega)) (by omega) (fun k hk ↦ ?_)
+    (fun k j hk ↦ winUpd_of_mem hk) fun k hk ↦ ?_
+  · exact (winUpd_of_notMem (by omega)).trans
+      (congrArg σ (Fin.ext (hk.trans (Fin.val_cast_of_lt (by omega)).symm)))
+  · have hk1 : k + 1 = ((s + ℓ + 1 : ℕ) : Fin N) := by
+      rw [Nat.cast_succ, ← hk, Fin.cast_val_eq_self]
+    rw [hk1]
+    refine winUpd_of_notMem ?_
+    rw [Fin.val_natCast]
+    obtain h' | h' : s + ℓ + 1 < N ∨ s + ℓ + 1 = N := by omega
+    · rw [Nat.mod_eq_of_lt h']; omega
+    · rw [h', Nat.mod_self]; omega
+
+/-- Moving the virtual `∏ Z` matrix through the sites `i, ..., j` gives the product of their
+signs. -/
+theorem siteProd_conj_Z {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
+    {ρ : ProjectiveRepresentation (D := D) ω} (hS : IsSplitIndexSymmetric S ρ) {i j : ℕ}
+    (hj : j < N) (σ : Fin N → Fin 2) :
+    (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) * siteProd S σ i (j + 1) =
+      (∏ k ∈ ringArc N i j, zSign (σ k)) •
+        (siteProd S σ i (j + 1) * (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)) := by
+  refine (list_prod_conj_of_step _ _ (fun k ↦ zSign (σ ((i + k.val : ℕ) : Fin N)))
+    fun k ↦ ?_).trans (congrArg (· • _) ?_)
+  · simpa only [splitLegPhase, zmod2SqGenZ, toAdd_ofAdd, ↓reduceIte, one_ne_zero, mul_one] using
+      hS zmod2SqGenZ _ _
+  · have hv (k : Fin (j + 1 - i)) : ((i + k.val : ℕ) : Fin N).val = i + k.val :=
+      Fin.val_cast_of_lt (by omega)
+    refine Finset.prod_bij (fun k _ ↦ ((i + k.val : ℕ) : Fin N))
+      (fun k _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [hv]; omega⟩)
+      (fun k _ l _ h ↦ Fin.ext (by have := congrArg Fin.val h; rw [hv, hv] at this; omega))
+      (fun k hk ↦ ?_) fun _ _ ↦ rfl
+    have := (Finset.mem_filter.1 hk).2
+    exact ⟨⟨k.val - i, by omega⟩, Finset.mem_univ _, Fin.ext (by rw [hv]; dsimp only; omega)⟩
+
+/-- Replacing the labels of a window changes the `∏ CZ` phase by the ratio of the signs of the two
+open words. -/
+theorem czPhase_winUpd_mul {s : ℕ} (hs : s + ℓ < N) (σ : Fin N → Fin 2) (u u' : Fin ℓ → Fin 2) :
+    czPhase (winUpd s σ u) * czPhase (winUpd s σ u') =
+      simpsWordCZSign (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ)) *
+        simpsWordCZSign (σ (s : ℕ)) u' (σ (s + ℓ + 1 : ℕ)) := by
+  -- The phase is the split-index state of the tensor `czSign` of bond dimension one.
+  let S : Fin 2 → Fin 2 → Matrix (Fin 1) (Fin 1) ℂ := fun a b ↦ czSign a b • 1
+  have hprod {n : ℕ} (f g : Fin n → Fin 2) : (List.ofFn fun k ↦ S (f k) (g k)).prod =
+      (∏ k, czSign (f k) (g k)) • 1 := by
+    induction n with
     | zero => simp
-    | add u v _ _ ihu ihv =>
-      simp only [Matrix.mul_add, Matrix.trace_add, ihu, ihv]
-    | smul c u _ ihu =>
-      simp only [Matrix.mul_smul, Matrix.trace_smul, ihu]
-  intro i j k l
-  have htr := hlin (Matrix.single j k 1) (Matrix.single l i 1)
-  have hcalc (A B : Matrix (Fin D) (Fin D) ℂ) :
-      (A * Matrix.single j k (1 : ℂ) * B * Matrix.single l i (1 : ℂ)).trace = A i j * B k l := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.single]
-    rw [Finset.sum_eq_single i]
-    · simp only [Matrix.of_apply]
-      rw [Finset.sum_eq_single l]
-      · simp only [Finset.sum_mul]
-        rw [Finset.sum_eq_single k]
-        · rw [Finset.sum_eq_single j]
-          · simp
-          · intro b _ hb; simp [hb.symm]
-          · intro h; exact absurd (Finset.mem_univ j) h
-        · intro c _ hc
-          refine Finset.sum_eq_zero fun b _ ↦ ?_
-          simp [hc.symm]
-        · intro h; exact absurd (Finset.mem_univ k) h
-      · intro d _ hd; simp [hd.symm]
-      · intro h; exact absurd (Finset.mem_univ l) h
-    · intro a _ ha
-      refine Finset.sum_eq_zero fun d _ ↦ ?_
-      simp [ha.symm]
-    · intro h; exact absurd (Finset.mem_univ i) h
-  rwa [hcalc, hcalc] at htr
+    | succ n ih =>
+      rw [List.ofFn_succ, List.prod_cons, ih, Fin.prod_univ_succ]
+      simp [S, smul_smul, mul_comm]
+  obtain ⟨c, hc⟩ : ∃ c : ℂ, ∀ u : Fin ℓ → Fin 2,
+      czPhase (winUpd s σ u) = c * simpsWordCZSign (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ)) := by
+    refine ⟨(siteProd S σ 0 s * siteProd S σ (s + ℓ + 1) N).trace, fun u ↦ ?_⟩
+    have h := simpsState_eq_trace_siteProd S (winUpd s σ u)
+    rw [← siteProd_mul S _ (Nat.zero_le s) (by omega : s ≤ N),
+      ← siteProd_mul S _ (by omega : s ≤ s + ℓ + 1) (by omega : _ ≤ N),
+      siteProd_winUpd hs (.inl le_rfl), siteProd_winUpd hs (.inr ⟨le_rfl, le_rfl⟩),
+      siteProd_winUpd_self S hs, simpsWordProd, simpsState, hprod, hprod] at h
+    simpa [czPhase, simpsWordCZSign, Matrix.trace_smul, mul_comm] using h
+  have hsq : czPhase (winUpd s σ u) * czPhase (winUpd s σ u) = 1 := by
+    rw [czPhase, ← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
+  have hw := simpsWordCZSign_mul_self (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ))
+  rw [hc] at hsq
+  rw [hc, hc]
+  linear_combination
+    simpsWordCZSign (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ)) *
+      simpsWordCZSign (σ (s : ℕ)) u' (σ (s + ℓ + 1 : ℕ)) * (hsq - c ^ 2 * hw)
+
+end Window
 
 /-! ### Charge rigidity for truncated `∏ Z` endpoint operators -/
 
-private theorem span_mul_unit_right {D : ℕ} {ι : Type*}
-    (M : ι → Matrix (Fin D) (Fin D) ℂ) (hspan : Submodule.span ℂ (Set.range M) = ⊤)
-    {T : Matrix (Fin D) (Fin D) ℂ} (hT : IsUnit T) :
-    Submodule.span ℂ (Set.range fun x ↦ M x * T) = ⊤ := by
-  obtain ⟨u, rfl⟩ := hT
-  refine eq_top_iff.mpr fun X _ ↦ ?_
-  have hmem : X * ((u⁻¹ : Units (Matrix (Fin D) (Fin D) ℂ)) : Matrix (Fin D) (Fin D) ℂ) ∈
-      Submodule.span ℂ (Set.range M) :=
-    hspan ▸ Submodule.mem_top
-  have hmul : ∀ Y ∈ Submodule.span ℂ (Set.range M),
-      Y * (u : Matrix (Fin D) (Fin D) ℂ) ∈ Submodule.span ℂ (Set.range fun x ↦ M x * u) := by
-    intro Y hY
-    induction hY using Submodule.span_induction with
-    | mem z hz =>
-      obtain ⟨x, rfl⟩ := hz
-      exact Submodule.subset_span ⟨x, rfl⟩
-    | zero => rw [Matrix.zero_mul]; exact Submodule.zero_mem _
-    | add a b _ _ iha ihb => rw [Matrix.add_mul]; exact Submodule.add_mem _ iha ihb
-    | smul c a _ iha => rw [Matrix.smul_mul]; exact Submodule.smul_mem _ c iha
-  have hres := hmul _ hmem
-  rwa [Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one] at hres
-
-private abbrev blockCfg (N W ℓ : ℕ) (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-    Fin N → Fin 2 :=
-  fun k ↦
-    if h1 : 1 ≤ k.val ∧ k.val ≤ 2 * W + 1 then uL ⟨k.val - 1, by omega⟩
-    else if h2 : 2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ then
-      vT ⟨k.val - (2 * W + 3), by omega⟩
-    else if h3 : 2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ then
-      uR ⟨k.val - (2 * W + 4 + ℓ), by omega⟩
-    else if h4 : 4 * W + 6 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 5 + 2 * ℓ then
-      vB ⟨k.val - (4 * W + 6 + ℓ), by omega⟩
-    else 0
-
-private theorem simpsState_blockCfg {D N W ℓ : ℕ} [NeZero N] (hN : 4 * W + 2 * ℓ + 6 ≤ N)
-    (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
-    (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-    simpsState S N (blockCfg N W ℓ uL uR vT vB) =
-      (simpsWordProd S 0 uL 0 * simpsWordProd S 0 vT 0 * simpsWordProd S 0 uR 0 *
-        (simpsWordProd S 0 vB 0 * (S 0 0) ^ (N - (4 * W + 2 * ℓ + 6)))).trace := by
-  let σ := blockCfg N W ℓ uL uR vT vB
-  let f : Fin N → Matrix (Fin D) (Fin D) ℂ := fun k ↦ S (σ k) (σ (k + 1))
-  rw [simpsState, list_ofFn_split4 f (a := 2 * W + 2) (b := 2 * W + 3 + ℓ)
-    (c := 4 * W + 5 + ℓ) (by omega) (by omega) (by omega)]
-  simp only [List.prod_append]
-  have hL : (List.ofFn fun i : Fin (2 * W + 2) ↦ f ⟨i.val, by omega⟩).prod =
-      simpsWordProd S 0 uL 0 := by
-    rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp)
-    intro n h1 _; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < 2 * W + 2 := by simpa only [List.length_ofFn] using h1
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    congr 1 <;> dsimp only [σ, blockCfg] <;>
-      split_ifs <;> first | omega | rfl
-  have hT : (List.ofFn fun i : Fin (2 * W + 3 + ℓ - (2 * W + 2)) ↦
-        f ⟨2 * W + 2 + i.val, by omega⟩).prod = simpsWordProd S 0 vT 0 := by
-    rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp; omega)
-    intro n _ h2; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < ℓ + 1 := by simpa only [List.length_ofFn] using h2
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    congr 1 <;> dsimp only [σ, blockCfg] <;>
-      split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
-  have hR : (List.ofFn fun i : Fin (4 * W + 5 + ℓ - (2 * W + 3 + ℓ)) ↦
-        f ⟨2 * W + 3 + ℓ + i.val, by omega⟩).prod = simpsWordProd S 0 uR 0 := by
-    rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp; omega)
-    intro n _ h2; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < 2 * W + 2 := by simpa only [List.length_ofFn] using h2
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    congr 1 <;> dsimp only [σ, blockCfg] <;>
-      split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
-  have hB : (List.ofFn fun i : Fin (N - (4 * W + 5 + ℓ)) ↦
-        f ⟨4 * W + 5 + ℓ + i.val, by omega⟩).prod =
-      simpsWordProd S 0 vB 0 * (S 0 0) ^ (N - (4 * W + 2 * ℓ + 6)) := by
-    rw [list_ofFn_split (k := ℓ + 1) _ (by omega), List.prod_append]
-    congr 1
-    · rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp)
-      intro n h1 _; rw [List.getElem_ofFn, List.getElem_ofFn]
-      have hn : n < ℓ + 1 := by simpa only [List.length_ofFn] using h1
-      dsimp only [f]
-      have hidx : (⟨4 * W + 5 + ℓ + n, by omega⟩ : Fin N) + 1 =
-          if hlt : 4 * W + 5 + ℓ + n + 1 < N then ⟨4 * W + 5 + ℓ + n + 1, hlt⟩
-          else ⟨0, by omega⟩ := by
-        split_ifs with hlt
-        · exact fin_add_one_val_of_lt hlt
-        · have hsub : (⟨4 * W + 5 + ℓ + n, by omega⟩ : Fin N) =
-              ⟨N - 1, Nat.sub_lt (by omega) Nat.one_pos⟩ := Fin.ext (by dsimp; omega)
-          rw [hsub, fin_last_add_one]
-      rw [hidx]
-      congr 1
-      · dsimp only [σ, blockCfg]
-        split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
-      · split_ifs <;> dsimp only [σ, blockCfg] <;>
-          split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
-    · have hconst : (List.ofFn fun i : Fin (N - (4 * W + 5 + ℓ) - (ℓ + 1)) ↦
-          f ⟨4 * W + 5 + ℓ + (ℓ + 1 + i.val), by omega⟩) =
-          List.replicate (N - (4 * W + 2 * ℓ + 6)) (S 0 0) := by
-        refine List.ext_getElem (by simp; omega) fun n _ h2 ↦ ?_
-        rw [List.getElem_ofFn, List.getElem_replicate]
-        have hn : n < N - (4 * W + 2 * ℓ + 6) := by simpa using h2
-        dsimp only [f]
-        have hfirst : σ ⟨4 * W + 5 + ℓ + (ℓ + 1 + n), by omega⟩ = 0 := by
-          dsimp only [σ, blockCfg]; split_ifs <;> omega
-        have hsecond : σ ((⟨4 * W + 5 + ℓ + (ℓ + 1 + n), by omega⟩ : Fin N) + 1) = 0 := by
-          by_cases hlt : 4 * W + 5 + ℓ + (ℓ + 1 + n) + 1 < N
-          · rw [fin_add_one_val_of_lt hlt]
-            dsimp only [σ, blockCfg]; split_ifs <;> omega
-          · have hsub : (⟨4 * W + 5 + ℓ + (ℓ + 1 + n), by omega⟩ : Fin N) =
-                ⟨N - 1, Nat.sub_lt (by omega) Nat.one_pos⟩ := Fin.ext (by dsimp; omega)
-            rw [hsub, fin_last_add_one]
-            dsimp only [σ, blockCfg]; split_ifs <;> omega
-        rw [hfirst, hsecond]
-      rw [hconst, List.prod_replicate]
-  rw [hL, hT, hR, hB]
+private theorem trace_quad_eq_of_span {D : ℕ}
+    {ι₁ ι₂ : Type*} {M₁ : ι₁ → Matrix (Fin D) (Fin D) ℂ} {M₂ : ι₂ → Matrix (Fin D) (Fin D) ℂ}
+    (h1 : Submodule.span ℂ (Set.range M₁) = ⊤) (h2 : Submodule.span ℂ (Set.range M₂) = ⊤)
+    {T : Matrix (Fin D) (Fin D) ℂ} (hT : IsUnit T) {A₁ B₁ A₂ B₂ : Matrix (Fin D) (Fin D) ℂ}
+    (heq : ∀ x y, (A₁ * M₁ x * B₁ * (M₂ y * T)).trace = (A₂ * M₁ x * B₂ * (M₂ y * T)).trace)
+    (i j k l : Fin D) : A₁ i j * B₁ k l = A₂ i j * B₂ k l := by
+  let φ (A B Y : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
+    Matrix.traceLinearMap (Fin D) ℂ ℂ ∘ₗ LinearMap.mulRight ℂ (B * Y) ∘ₗ LinearMap.mulLeft ℂ A
+  let χ (A B X : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
+    Matrix.traceLinearMap (Fin D) ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ (A * X * B) ∘ₗ LinearMap.mulRight ℂ T
+  have hX (X : Matrix (Fin D) (Fin D) ℂ) (y : ι₂) :
+      (A₁ * X * B₁ * (M₂ y * T)).trace = (A₂ * X * B₂ * (M₂ y * T)).trace := by
+    simpa [φ, Matrix.mul_assoc] using LinearMap.congr_fun
+      (LinearMap.ext_on_range (f := φ A₁ B₁ (M₂ y * T)) (g := φ A₂ B₂ (M₂ y * T)) h1
+        fun x ↦ by simpa [φ, Matrix.mul_assoc] using heq x y) X
+  have hY := LinearMap.congr_fun (LinearMap.ext_on_range (f := χ A₁ B₁ (Matrix.single j k 1))
+    (g := χ A₂ B₂ (Matrix.single j k 1)) h2 fun y ↦ hX _ y)
+    (Matrix.single l i 1 * T⁻¹)
+  have hu : T⁻¹ * T = 1 := Matrix.nonsing_inv_mul T ((Matrix.isUnit_iff_isUnit_det T).1 hT)
+  have htr (A B : Matrix (Fin D) (Fin D) ℂ) :
+      (A * Matrix.single j k (1 : ℂ) * B * Matrix.single l i (1 : ℂ)).trace = A i j * B k l := by
+    rw [Matrix.trace_mul_single, Matrix.mul_assoc, Matrix.mul_apply]
+    simp [Matrix.mul_apply, Matrix.single_apply, ite_and]
+  rw [← htr, ← htr]
+  simpa only [χ, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
+    Matrix.traceLinearMap_apply, Matrix.mul_assoc, hu, Matrix.mul_one] using hY
 
 /-- **Split-index charge rigidity.** Let `S` be a pinned-zero-spanning split-index tensor of
 length `ℓ` symmetric under `combinedFamily` with projective representation `ρ` of factor system
-`ω`. On a ring of `N ≥ 4 * W + 2 * ℓ + 6` sites (`W ≥ 1`), suppose `O_L` and `O_R` are supported
-on the disjoint endpoint arcs `ringArc N 1 (2 * W + 1)` and
+`ω`. On a ring of `N ≥ 4 * W + 2 * ℓ + 6` sites, suppose `O_L` and `O_R` are supported on
+the disjoint endpoint arcs `ringArc N 1 (2 * W + 1)` and
 `ringArc N (2 * W + 4 + ℓ) (4 * W + 4 + ℓ)` around `L = W + 1` and `R = 3 * W + 4 + ℓ`, satisfy
 `(O_L * O_R) *ᵥ simpsState S N = truncZOp N (ringArc N L R) *ᵥ simpsState S N`, and `O_L` has
 definite `∏ CZ` conjugation charge `U₂ * O_L = β • (O_L * U₂)`. Then `β` is rigidly equal to
 the commutator phase `ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
-theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD : 0 < D) (hW : 1 ≤ W)
+theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD : 0 < D)
     (hN : 4 * W + 2 * ℓ + 6 ≤ N)
     {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
@@ -428,320 +471,174 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
     (hact : (O_L * O_R) *ᵥ simpsState S N =
       truncZOp N (ringArc N (W + 1) (3 * W + 4 + ℓ)) *ᵥ simpsState S N) :
     β = (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) := by
-  let C_L := ringArc N 1 (2 * W + 1)
-  let C_R := ringArc N (2 * W + 4 + ℓ) (4 * W + 4 + ℓ)
-  let I := ringArc N (W + 1) (3 * W + 4 + ℓ)
-  have hdisj : Disjoint C_L C_R := by
-    refine Finset.disjoint_left.mpr fun k hkL hkR ↦ ?_
-    have h1 := (Finset.mem_filter.mp hkL).2
-    have h2 := (Finset.mem_filter.mp hkR).2
-    omega
-  let mkCfg := blockCfg N W ℓ
-  let s0 : Fin (2 * W + 1) → Fin 2 := fun _ ↦ 0
-  let t0 : Fin ℓ → Fin 2 := fun _ ↦ 0
-  let Ttail : Matrix (Fin D) (Fin D) ℂ := (S 0 0) ^ (N - (4 * W + 2 * ℓ + 6))
-  have hstate_fac (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-      simpsState S N (mkCfg uL uR vT vB) =
-        (simpsWordProd S 0 uL 0 * simpsWordProd S 0 vT 0 *
-          simpsWordProd S 0 uR 0 * (simpsWordProd S 0 vB 0 * Ttail)).trace :=
-    simpsState_blockCfg hN S uL uR vT vB
-  -- Local operator matrix elements read at the all-zero background configuration.
-  let cL (uL : Fin (2 * W + 1) → Fin 2) : ℂ := O_L (mkCfg s0 s0 t0 t0) (mkCfg uL s0 t0 t0)
-  let cR (uR : Fin (2 * W + 1) → Fin 2) : ℂ := O_R (mkCfg s0 s0 t0 t0) (mkCfg s0 uR t0 t0)
-  let Q_L : Matrix (Fin D) (Fin D) ℂ := ∑ uL, cL uL • simpsWordProd S 0 uL 0
-  let Q_R : Matrix (Fin D) (Fin D) ℂ := ∑ uR, cR uR • simpsWordProd S 0 uR 0
-  -- Independence of `O_L, O_R` matrix entries from sites outside `C_L, C_R`.
-  have hOL_indep (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-      O_L (mkCfg s0 s0 vT vB) (mkCfg uL s0 vT vB) = cL uL := by
-    refine (mem_supportedOperators_iff.mp hOL).2 _ _ _ _ ?_ ?_ ?_ ?_
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs; omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs; omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
-  have hOR_indep (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-      O_R (mkCfg uL s0 vT vB) (mkCfg uL uR vT vB) = cR uR := by
-    refine (mem_supportedOperators_iff.mp hOR).2 _ _ _ _ ?_ ?_ ?_ ?_
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs <;> omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs <;> omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
-  -- Evaluate `((O_L * O_R) *ᵥ simpsState S N) (mkCfg s0 s0 vT vB)` as a trace with `Q_L, Q_R`.
-  have hLHS (vT vB : Fin ℓ → Fin 2) :
-      ((O_L * O_R) *ᵥ simpsState S N) (mkCfg s0 s0 vT vB) =
-        (Q_L * simpsWordProd S 0 vT 0 * Q_R * (simpsWordProd S 0 vB 0 * Ttail)).trace := by
-    rw [Matrix.mulVec, dotProduct]
-    let emb : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) → (Fin N → Fin 2) :=
-      fun p ↦ mkCfg p.1 p.2 vT vB
-    have hemb_inj : Function.Injective emb := by
-      intro p q hpq
-      refine Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)
-      · have := congrFun hpq ⟨1 + j.val, by omega⟩
-        dsimp only [emb, mkCfg, blockCfg] at this
-        split_ifs at this <;> try omega
-        simpa [show 1 + j.val - 1 = j.val by omega] using this
-      · have := congrFun hpq ⟨2 * W + 4 + ℓ + j.val, by omega⟩
-        dsimp only [emb, mkCfg, blockCfg] at this
-        split_ifs at this <;> try omega
-        simpa [show 2 * W + 4 + ℓ + j.val - (2 * W + 4 + ℓ) = j.val by omega] using this
-    have hprod_supp : O_L * O_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (C_L ∪ C_R) :=
-      mul_mem (supportedOperators_mono Finset.subset_union_left hOL)
-        (supportedOperators_mono Finset.subset_union_right hOR)
-    have hsum_restrict :
-        (∑ τ : Fin N → Fin 2, (O_L * O_R) (mkCfg s0 s0 vT vB) τ * simpsState S N τ) =
-          ∑ p : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2),
-            (O_L * O_R) (mkCfg s0 s0 vT vB) (emb p) * simpsState S N (emb p) := by
-      rw [← Finset.sum_image (f := fun τ ↦ (O_L * O_R) (mkCfg s0 s0 vT vB) τ * simpsState S N τ)
-        (g := emb) (fun _ _ _ _ h ↦ hemb_inj h)]
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) fun τ _ hτ ↦ ?_
-      have hdiff : ∃ k ∉ C_L ∪ C_R, mkCfg s0 s0 vT vB k ≠ τ k := by
-        by_contra hall
-        push Not at hall
-        apply hτ
-        let p0 : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) :=
-          (fun j ↦ τ ⟨1 + j.val, by omega⟩, fun j ↦ τ ⟨2 * W + 4 + ℓ + j.val, by omega⟩)
-        refine Finset.mem_image.mpr ⟨p0, Finset.mem_univ _, funext fun k ↦ ?_⟩
-        by_cases hkL : k ∈ C_L
-        · have hk' := (Finset.mem_filter.mp hkL).2
-          dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs
-          congr 1; ext; dsimp; omega
-        · by_cases hkR : k ∈ C_R
-          · have hk' := (Finset.mem_filter.mp hkR).2
-            dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs <;> try omega
-            congr 1; ext; dsimp; omega
-          · have hkU : k ∉ C_L ∪ C_R := by simp [hkL, hkR]
-            have hsame : emb p0 k = mkCfg s0 s0 vT vB k := by
-              have h1 : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-                hkL (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-              have h2 : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
-                hkR (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-              dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs <;> omega
-            rw [hsame, hall k hkU]
-      obtain ⟨k, hk, hne⟩ := hdiff
-      rw [apply_eq_zero_of_mem_supportedOperators hprod_supp hk hne, zero_mul]
-    rw [hsum_restrict]
-    have hprod_entry (uL uR : Fin (2 * W + 1) → Fin 2) :
-        (O_L * O_R) (mkCfg s0 s0 vT vB) (mkCfg uL uR vT vB) = cL uL * cR uR := by
-      rw [mul_apply_of_mem_supportedOperators_of_disjoint hOL hOR hdisj]
-      have hmid : (fun k : Fin N ↦ if k ∈ C_L then mkCfg uL uR vT vB k
-          else mkCfg s0 s0 vT vB k) = mkCfg uL s0 vT vB := by
-        funext k
-        by_cases hk : k ∈ C_L
-        · have hk' := (Finset.mem_filter.mp hk).2
-          simp only [hk, ↓reduceIte, mkCfg, blockCfg]; split_ifs; omega
-        · have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-            hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-          simp only [hk, ↓reduceIte, mkCfg, blockCfg]; split_ifs <;> omega
-      rw [hmid, hOL_indep uL s0 vT vB, hOR_indep uL uR vT vB]
-    simp only [emb, hprod_entry, hstate_fac, Fintype.sum_prod_type]
-    simp only [Q_L, Q_R, Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+  have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
+  let P {m : ℕ} (u : Fin m → Fin 2) : Matrix (Fin D) (Fin D) ℂ := simpsWordProd S 0 u 0
+  let P₀ : Matrix (Fin D) (Fin D) ℂ := P (m := 2 * W + 1) 0
+  -- The configurations carrying words on the two sides of the string and zeros elsewhere.
+  let x (v w : Fin ℓ → Fin 2) : Fin N → Fin 2 :=
+    winUpd (2 * W + 2) (winUpd (4 * W + 5 + ℓ) 0 w) v
+  have hx0 (v w : Fin ℓ → Fin 2) (k : Fin N) (h1 : ¬ (2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ))
+      (h2 : ¬ (4 * W + 6 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 5 + 2 * ℓ)) : x v w k = 0 :=
+    (winUpd_of_notMem h1).trans (winUpd_of_notMem (by omega))
+  let T : Matrix (Fin D) (Fin D) ℂ := siteProd S (0 : Fin N → Fin 2) (4 * W + 6 + 2 * ℓ) N
+  have hv {n : ℕ} (hn : n < N) : ((n : ℕ) : Fin N).val = n := Fin.val_cast_of_lt hn
+  have hmid (v w : Fin ℓ → Fin 2) : siteProd S (x v w) (2 * W + 2) (2 * W + 3 + ℓ) = P v := by
+    have h := siteProd_winUpd_self S (by omega : 2 * W + 2 + ℓ < N)
+      (winUpd (4 * W + 5 + ℓ) 0 w) v
+    rwa [winUpd_of_notMem (by rw [hv (by omega)]; omega),
+      winUpd_of_notMem (by rw [hv (by omega)]; omega),
+      show 2 * W + 2 + ℓ + 1 = 2 * W + 3 + ℓ by omega] at h
+  have hstate (u u' : Fin (2 * W + 1) → Fin 2) (v w : Fin ℓ → Fin 2) :
+      simpsState S N (winUpd (2 * W + 3 + ℓ) (winUpd 0 (x v w) u) u') =
+        (P u * P v * P u' * (P w * T)).trace := by
+    let z := winUpd (2 * W + 3 + ℓ) (winUpd 0 (x v w) u) u'
+    have ha : siteProd S z 0 (2 * W + 2) = P u := by
+      have h := siteProd_winUpd_self S (s := 0) (ℓ := 2 * W + 1) (by omega) (x v w) u
+      rw [hx0 _ _ _ (by rw [hv (by omega)]; omega) (by rw [hv (by omega)]; omega),
+        hx0 _ _ _ (by rw [hv (by omega)]; omega) (by rw [hv (by omega)]; omega), Nat.zero_add] at h
+      exact (siteProd_winUpd (s := 2 * W + 3 + ℓ) (by omega) (.inl (by omega)) _ _).trans h
+    have hb : siteProd S z (2 * W + 2) (2 * W + 3 + ℓ) = P v :=
+      ((siteProd_winUpd (by omega) (.inl (by omega)) _ _).trans
+        (siteProd_winUpd (by omega) (.inr (by omega)) _ _)).trans (hmid v w)
+    have hc : siteProd S z (2 * W + 3 + ℓ) (4 * W + 5 + ℓ) = P u' := by
+      have h := siteProd_winUpd_self S (s := 2 * W + 3 + ℓ) (by omega) (winUpd 0 (x v w) u) u'
+      rwa [winUpd_of_notMem (by rw [hv (by omega)]; omega),
+        winUpd_of_notMem (by rw [hv (by omega)]; omega),
+        hx0 _ _ _ (by rw [hv (by omega)]; omega) (by rw [hv (by omega)]; omega),
+        hx0 _ _ _ (by rw [hv (by omega)]; omega) (by rw [hv (by omega)]; omega),
+        show 2 * W + 3 + ℓ + (2 * W + 1) + 1 = 4 * W + 5 + ℓ by omega] at h
+    have hstrip {i j : ℕ} (hi : 4 * W + 5 + ℓ ≤ i) (hj : j ≤ N) :
+        siteProd S z i j = siteProd S (winUpd (4 * W + 5 + ℓ) 0 w) i j :=
+      ((siteProd_winUpd (by omega) (.inr (by omega)) _ _).trans
+        (siteProd_winUpd (by omega) (.inr (by omega)) _ _)).trans
+          (siteProd_winUpd (by omega) (.inr (by omega)) _ _)
+    have hd : siteProd S z (4 * W + 5 + ℓ) (4 * W + 6 + 2 * ℓ) = P w := by
+      rw [hstrip le_rfl (by omega), show 4 * W + 6 + 2 * ℓ = 4 * W + 5 + ℓ + ℓ + 1 by omega]
+      exact siteProd_winUpd_self S (by omega) 0 w
+    have he : siteProd S z (4 * W + 6 + 2 * ℓ) N = T :=
+      (hstrip (by omega) le_rfl).trans (siteProd_winUpd (by omega) (.inr (by omega)) _ _)
+    rw [simpsState_eq_trace_siteProd, ← ha, ← hb, ← hc, ← hd, ← he,
+      siteProd_mul S z (by omega) (by omega), siteProd_mul S z (by omega) (by omega),
+      siteProd_mul S z (by omega) (by omega), siteProd_mul S z (by omega) (by omega)]
+  -- The left side of the string relation inserts `Q_L` and `Q_R` on the two sides of the string.
+  let Q_L : Matrix (Fin D) (Fin D) ℂ :=
+    ∑ u : Fin (2 * W + 1) → Fin 2, O_L 0 (winUpd 0 0 u) • P u
+  let Q_R : Matrix (Fin D) (Fin D) ℂ :=
+    ∑ u : Fin (2 * W + 1) → Fin 2, O_R 0 (winUpd (2 * W + 3 + ℓ) 0 u) • P u
+  have hLHS (v w : Fin ℓ → Fin 2) : ((O_L * O_R) *ᵥ simpsState S N) (x v w) =
+      (Q_L * P v * Q_R * (P w * T)).trace := by
+    have hR (u : Fin (2 * W + 1) → Fin 2) : (O_R *ᵥ simpsState S N) (winUpd 0 (x v w) u) =
+        ∑ u' : Fin (2 * W + 1) → Fin 2,
+          O_R 0 (winUpd (2 * W + 3 + ℓ) 0 u') * (P u * P v * P u' * (P w * T)).trace := by
+      rw [mulVec_eq_sum_of_mem_supportedOperators (s := 2 * W + 3 + ℓ) (ℓ := 2 * W + 1) (by omega)
+        (by rwa [show 2 * W + 3 + ℓ + 1 = 2 * W + 4 + ℓ by omega,
+          show 2 * W + 3 + ℓ + (2 * W + 1) = 4 * W + 4 + ℓ by omega]) fun k hk ↦
+          (winUpd_of_notMem (by omega)).trans (hx0 v w k (by omega) (by omega))]
+      simp only [hstate]
+    rw [← Matrix.mulVec_mulVec, mulVec_eq_sum_of_mem_supportedOperators (s := 0)
+      (ℓ := 2 * W + 1) (by omega) (by simpa only [Nat.zero_add] using hOL) fun k hk ↦
+        hx0 v w k (by omega) (by omega)]
+    simp only [hR, Q_L, Q_R, Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun uR _ ↦ Finset.sum_congr rfl fun uL _ ↦ by ring
-  -- Evaluate `(truncZOp N I *ᵥ simpsState S N) (mkCfg s0 s0 vT vB)` using virtual `Z`.
+    exact Finset.sum_congr rfl fun u' _ ↦ Finset.sum_congr rfl fun u _ ↦ by ring
+  -- The right side inserts the virtual `Z` before the string and its inverse after it.
   let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
   let Zinv : Matrix (Fin D) (Fin D) ℂ :=
     (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
   have hZZinv : Z * Zinv = 1 := Units.mul_inv (ρ.X zmod2SqGenZ)
-  have hRHS (vT vB : Fin ℓ → Fin 2) :
-      (truncZOp N I *ᵥ simpsState S N) (mkCfg s0 s0 vT vB) =
-        ((simpsWordProd S 0 s0 0 * Z) * simpsWordProd S 0 vT 0 *
-          (Zinv * simpsWordProd S 0 s0 0) * (simpsWordProd S 0 vB 0 * Ttail)).trace := by
-    rw [truncZOp, Matrix.mulVec_diagonal, hstate_fac]
-    have hZprod : (∏ k ∈ I, zSign (mkCfg s0 s0 vT vB k)) = simpsWordZSign 0 vT := by
-      have htop_sub : ringArc N (2 * W + 3) (2 * W + 2 + ℓ) ⊆ I := by
-        intro k hk
-        have hk' := (Finset.mem_filter.mp hk).2
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
-      rw [← Finset.prod_subset htop_sub]
-      · rw [simpsWordZSign, Fin.prod_univ_succ]
-        simp only [Fin.val_zero, ↓reduceDIte, zSign, Fin.val_zero, pow_zero, one_mul]
-        refine Finset.prod_bij (fun k hk ↦ ⟨k.val - (2 * W + 3), by
-            have := (Finset.mem_filter.mp hk).2; omega⟩)
-          (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-        · intro k1 hk1 k2 hk2 heq
-          have h1 := (Finset.mem_filter.mp hk1).2
-          have h2 := (Finset.mem_filter.mp hk2).2
-          have hv := congrArg Fin.val heq
-          dsimp at hv; ext; omega
-        · intro j _
-          have hj := j.isLt
-          refine ⟨⟨2 * W + 3 + j.val, by omega⟩,
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩, ?_⟩
-          ext; dsimp; omega
-        · intro k hk
-          have hk' := (Finset.mem_filter.mp hk).2
-          have hne : ¬ (k.val - (2 * W + 3) + 1 = 0) := by omega
-          simp only [Fin.val_succ, hne, ↓reduceDIte, Nat.add_sub_cancel]
-          dsimp only [mkCfg, blockCfg]
-          split_ifs <;> try omega
-          rfl
-      · intro k hkI hkNot
-        have h1 := (Finset.mem_filter.mp hkI).2
-        have h2 : ¬ (2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ) := fun h ↦
-          hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-        have hzero : mkCfg s0 s0 vT vB k = 0 := by
-          dsimp only [mkCfg, blockCfg]; split_ifs <;> first | omega | rfl
-        rw [hzero]; simp [zSign]
-    rw [hZprod]
-    have hconj := simpsWordProd_conj_Z hS 0 vT 0
-    have hZ_pull : simpsWordZSign 0 vT • simpsWordProd S 0 vT 0 =
-        Z * simpsWordProd S 0 vT 0 * Zinv := by
-      calc simpsWordZSign 0 vT • simpsWordProd S 0 vT 0
-          = simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * (Z * Zinv)) := by
-              rw [hZZinv, Matrix.mul_one]
-        _ = (simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * Z)) * Zinv := by
-              rw [← Matrix.mul_assoc, Matrix.smul_mul]
-        _ = (Z * simpsWordProd S 0 vT 0) * Zinv := by rw [← hconj]
-    rw [← smul_eq_mul, ← Matrix.trace_smul, ← Matrix.smul_mul, ← Matrix.smul_mul,
-      ← Matrix.mul_smul, hZ_pull]
-    simp only [Matrix.mul_assoc]
-  -- Extract proportionality `μ₁ • Q_L = μ₂ • (P₀ * Z)` with `μ₁, μ₂ ≠ 0` by spanning.
-  have hTtail_unit : IsUnit Ttail := hspan.1.pow _
-  have hbot_span : Submodule.span ℂ
-      (Set.range fun vB : Fin ℓ → Fin 2 ↦ simpsWordProd S 0 vB 0 * Ttail) = ⊤ :=
-    span_mul_unit_right _ hspan.2 hTtail_unit
-  have hentry := trace_quad_eq_of_span
-    (fun vT : Fin ℓ → Fin 2 ↦ simpsWordProd S 0 vT 0)
-    (fun vB : Fin ℓ → Fin 2 ↦ simpsWordProd S 0 vB 0 * Ttail)
-    hspan.2 hbot_span
-    (A₁ := Q_L) (B₁ := Q_R)
-    (A₂ := simpsWordProd S 0 s0 0 * Z) (B₂ := Zinv * simpsWordProd S 0 s0 0)
-    fun vT vB ↦ by
-      have hpt := congrFun hact (mkCfg s0 s0 vT vB)
-      rw [hLHS, hRHS] at hpt
-      exact hpt
-  have hP0_unit : IsUnit (simpsWordProd S 0 s0 0) := by
-    rw [simpsWordProd_zero]; exact hspan.1.pow _
-  have hA2_unit : IsUnit (simpsWordProd S 0 s0 0 * Z) :=
-    hP0_unit.mul ⟨ρ.X zmod2SqGenZ, rfl⟩
-  have hZinv_unit : IsUnit Zinv := ⟨(ρ.X zmod2SqGenZ)⁻¹, rfl⟩
-  have hB2_unit : IsUnit (Zinv * simpsWordProd S 0 s0 0) := hZinv_unit.mul hP0_unit
-  have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
-  have hA2_ne : simpsWordProd S 0 s0 0 * Z ≠ 0 := hA2_unit.ne_zero
-  have hB2_ne : Zinv * simpsWordProd S 0 s0 0 ≠ 0 := hB2_unit.ne_zero
-  obtain ⟨k₀, l₀, hB2_kl⟩ : ∃ k l, (Zinv * simpsWordProd S 0 s0 0) k l ≠ 0 := by
-    by_contra h; push Not at h; exact hB2_ne (Matrix.ext fun k l ↦ h k l)
-  let μ₁ : ℂ := Q_R k₀ l₀
-  let μ₂ : ℂ := (Zinv * simpsWordProd S 0 s0 0) k₀ l₀
-  have hprop : μ₁ • Q_L = μ₂ • (simpsWordProd S 0 s0 0 * Z) := by
+  have hRHS (v w : Fin ℓ → Fin 2) :
+      (truncZOp N (ringArc N (W + 1) (3 * W + 4 + ℓ)) *ᵥ simpsState S N) (x v w) =
+        (P₀ * Z * P v * (Zinv * P₀) * (P w * T)).trace := by
+    have hx : winUpd (2 * W + 3 + ℓ) (winUpd 0 (x v w) (0 : Fin (2 * W + 1) → Fin 2))
+        (0 : Fin (2 * W + 1) → Fin 2) = x v w := by
+      refine funext fun k ↦ ?_
+      by_cases h1 : 2 * W + 3 + ℓ + 1 ≤ k.val ∧ k.val ≤ 2 * W + 3 + ℓ + (2 * W + 1)
+      · exact (dite_eq_left h1).trans (hx0 v w k (by omega) (by omega)).symm
+      by_cases h2 : 0 + 1 ≤ k.val ∧ k.val ≤ 0 + (2 * W + 1)
+      · exact ((winUpd_of_notMem h1).trans (dite_eq_left h2)).trans
+          (hx0 v w k (by omega) (by omega)).symm
+      · exact (winUpd_of_notMem h1).trans (winUpd_of_notMem h2)
+    have hsign : ∏ k ∈ ringArc N (W + 1) (3 * W + 4 + ℓ), zSign (x v w k) =
+        ∏ k ∈ ringArc N (2 * W + 2) (2 * W + 2 + ℓ), zSign (x v w k) := by
+      refine (Finset.prod_subset (fun k hk ↦ ?_) fun k hk hk' ↦ ?_).symm
+      · simp only [ringArc, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢; omega
+      · simp only [ringArc, Finset.mem_filter, Finset.mem_univ, true_and] at hk hk'
+        rw [hx0 v w k (by omega) (by omega)]; simp [zSign]
+    have hconj := siteProd_conj_Z hS (i := 2 * W + 2) (j := 2 * W + 2 + ℓ) (by omega) (x v w)
+    rw [show 2 * W + 2 + ℓ + 1 = 2 * W + 3 + ℓ by omega, hmid, ← hsign] at hconj
+    have hpull : Z * P v * Zinv =
+        (∏ k ∈ ringArc N (W + 1) (3 * W + 4 + ℓ), zSign (x v w k)) • P v := by
+      rw [hconj, Matrix.smul_mul, Matrix.mul_assoc, hZZinv, Matrix.mul_one]
+    have hψ := hstate 0 0 v w
+    rw [hx] at hψ
+    rw [truncZOp, Matrix.mulVec_diagonal, hψ, show P₀ * Z * P v * (Zinv * P₀) =
+      P₀ * (Z * P v * Zinv) * P₀ by simp only [Matrix.mul_assoc], hpull]
+    simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]; rfl
+  have hT : IsUnit T := by
+    have : T = S 0 0 ^ (N - (4 * W + 6 + 2 * ℓ)) := by simp [T, siteProd]
+    rw [this]; exact hspan.1.pow _
+  have hentry := trace_quad_eq_of_span hspan.2 hspan.2 hT fun v w ↦
+    (hLHS v w).symm.trans ((congrFun hact (x v w)).trans (hRHS v w))
+  -- So `Q_L` is a nonzero multiple of `P₀ * Z`.
+  have hP₀ : IsUnit P₀ := by
+    have : P₀ = S 0 0 ^ (2 * W + 1 + 1) := simpsWordProd_zero S _
+    rw [this]; exact hspan.1.pow _
+  have hA : P₀ * Z ≠ 0 := (hP₀.mul ⟨ρ.X zmod2SqGenZ, rfl⟩).ne_zero
+  have hB : Zinv * P₀ ≠ 0 := (IsUnit.mul ⟨(ρ.X zmod2SqGenZ)⁻¹, rfl⟩ hP₀).ne_zero
+  obtain ⟨k, l, hkl⟩ : ∃ k l, (Zinv * P₀) k l ≠ 0 := by
+    by_contra! h; exact hB (Matrix.ext h)
+  have hprop : Q_R k l • Q_L = (Zinv * P₀) k l • (P₀ * Z) := by
     ext i j
-    rw [Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, mul_comm μ₁, mul_comm μ₂]
-    exact hentry i j k₀ l₀
-  -- Conjugate both sides by `X = ρ.X zmod2SqGenCZ` and use `hcharge`.
+    simpa only [Matrix.smul_apply, smul_eq_mul, mul_comm] using hentry i j k l
+  -- Conjugation by the virtual `∏ CZ` matrix multiplies `Q_L` by `β⁻¹` and `P₀ * Z` by the phase.
   let X : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenCZ : Matrix (Fin D) (Fin D) ℂ)
   let Xinv : Matrix (Fin D) (Fin D) ℂ :=
     (((ρ.X zmod2SqGenCZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
   have hXXinv : X * Xinv = 1 := Units.mul_inv (ρ.X zmod2SqGenCZ)
-  have hcz_zero : czPhase (mkCfg s0 s0 t0 t0) = 1 := by
-    refine Finset.prod_eq_one fun k _ ↦ ?_
-    have h0 (m : Fin N) : mkCfg s0 s0 t0 t0 m = 0 := by
-      dsimp only [mkCfg, blockCfg]; split_ifs <;> rfl
-    rw [h0 k, h0 (k + 1)]; simp [czSign]
-  have hcz_uL (uL : Fin (2 * W + 1) → Fin 2) :
-      czPhase (mkCfg uL s0 t0 t0) = simpsWordCZSign 0 uL 0 := by
-    rw [czPhase]
-    have hsub : ringArc N 0 (2 * W + 1) ⊆ Finset.univ := Finset.subset_univ _
-    rw [← Finset.prod_subset hsub]
-    · rw [simpsWordCZSign]
-      refine Finset.prod_bij (fun k hk ↦ ⟨k.val, by
-          have := (Finset.mem_filter.mp hk).2; omega⟩)
-        (fun _ _ ↦ Finset.mem_univ _)
-        (fun k1 _ k2 _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
-        (fun j _ ↦ ⟨⟨j.val, by have := j.isLt; omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; have := j.isLt; omega⟩,
-          Fin.ext rfl⟩)
-        fun k hk ↦ ?_
-      have hk' := (Finset.mem_filter.mp hk).2
-      have hk1 : k + 1 = ⟨k.val + 1, by omega⟩ := fin_add_one_val_of_lt (by omega)
-      rw [hk1]
-      congr 1
-      · dsimp only [mkCfg, blockCfg]; split_ifs <;> omega
-      · dsimp only [mkCfg, blockCfg]
-        split_ifs <;> first | omega | rfl
-    · intro k _ hkNot
-      have hk' : ¬ (0 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      have h1 : mkCfg uL s0 t0 t0 k = 0 := by
-        dsimp only [mkCfg, blockCfg]; split_ifs <;> first | omega | rfl
-      rw [h1]; simp [czSign]
-  have hcL_charge (uL : Fin (2 * W + 1) → Fin 2) :
-      cL uL = β * (cL uL * simpsWordCZSign 0 uL 0) := by
+  have hXP (u : Fin (2 * W + 1) → Fin 2) : X * P u * Xinv = simpsWordCZSign 0 u 0 • P u := by
+    rw [simpsWordProd_conj_X hS 0 u 0, Matrix.smul_mul, Matrix.mul_assoc, hXXinv, Matrix.mul_one]
+  have hcz (u : Fin (2 * W + 1) → Fin 2) :
+      czPhase (winUpd 0 (0 : Fin N → Fin 2) u) = simpsWordCZSign 0 u 0 := by
+    have h := czPhase_winUpd_mul (N := N) (s := 0) (by omega) 0 u 0
+    have h0 : winUpd 0 (0 : Fin N → Fin 2) (0 : Fin (2 * W + 1) → Fin 2) = 0 := by
+      funext k; simp [winUpd]
+    have h1 : czPhase (0 : Fin N → Fin 2) = 1 := Finset.prod_eq_one fun _ _ ↦ by simp [czSign]
+    have h2 : simpsWordCZSign (m := 2 * W + 1) 0 0 0 = 1 := simpsWordCZSign_zero _
+    simpa only [h0, h1, h2, Pi.zero_apply, mul_one] using h
+  have hQ : β • (X * Q_L * Xinv) = Q_L := by
+    simp only [Q_L, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
+      Finset.smul_sum, hXP, smul_smul]
+    refine Finset.sum_congr rfl fun u _ ↦ congrArg (· • P u) ?_
     have hU2 : mpo (combinedFamily.tensor zmod2SqGenCZ) N = Matrix.diagonal czPhase := by
       rw [mpo_combinedFamily]
       congr 1; funext σ; exact Finset.prod_congr rfl fun k _ ↦ by simp [splitLegPhase, zmod2SqGenCZ]
-    have hpt := congrFun (congrFun hcharge (mkCfg s0 s0 t0 t0)) (mkCfg uL s0 t0 t0)
-    rw [hU2, Matrix.diagonal_mul, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul,
-      hcz_zero, one_mul, hcz_uL uL] at hpt
-    exact hpt
-  have hQL_conj : β • (X * Q_L * Xinv) = Q_L := by
-    simp only [Q_L, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
-      Finset.smul_sum]
-    refine Finset.sum_congr rfl fun uL _ ↦ ?_
-    have hX := simpsWordProd_conj_X hS 0 uL 0
-    have hpull : X * simpsWordProd S 0 uL 0 * Xinv =
-        simpsWordCZSign 0 uL 0 • simpsWordProd S 0 uL 0 := by
-      rw [hX, Matrix.smul_mul, Matrix.mul_assoc, hXXinv, Matrix.mul_one]
-    rw [hpull, smul_smul, smul_smul, mul_assoc, ← hcL_charge uL]
-  have hP0Z_conj : X * (simpsWordProd S 0 s0 0 * Z) * Xinv =
-      (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) •
-        (simpsWordProd S 0 s0 0 * Z) := by
-    have hXP0 : X * simpsWordProd S 0 s0 0 = simpsWordProd S 0 s0 0 * X := by
-      simpa only [s0, simpsWordCZSign_zero, one_smul] using simpsWordProd_conj_X hS 0 s0 0
-    calc X * (simpsWordProd S 0 s0 0 * Z) * Xinv
-        = (X * simpsWordProd S 0 s0 0) * Z * Xinv := by simp only [Matrix.mul_assoc]
-      _ = simpsWordProd S 0 s0 0 * (X * Z * Xinv) := by
-            rw [hXP0]; simp only [Matrix.mul_assoc]
-      _ = simpsWordProd S 0 s0 0 *
-            ((ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) • Z) := by
-            rw [projRep_conj_Z_by_X ρ]
-      _ = (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) •
-            (simpsWordProd S 0 s0 0 * Z) := Matrix.mul_smul _ _ _
-  have hfinal : (1 : ℂ) • (μ₂ • (simpsWordProd S 0 s0 0 * Z)) =
-      (β * (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)) •
-        (μ₂ • (simpsWordProd S 0 s0 0 * Z)) := by
-    calc (1 : ℂ) • (μ₂ • (simpsWordProd S 0 s0 0 * Z))
-        = μ₁ • Q_L := by rw [one_smul, ← hprop]
-      _ = μ₁ • (β • (X * Q_L * Xinv)) := by rw [hQL_conj]
-      _ = β • (X * (μ₁ • Q_L) * Xinv) := by
-            rw [Matrix.mul_smul, Matrix.smul_mul, smul_comm]
-      _ = β • (X * (μ₂ • (simpsWordProd S 0 s0 0 * Z)) * Xinv) := by rw [hprop]
-      _ = (β * (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)) •
-            (μ₂ • (simpsWordProd S 0 s0 0 * Z)) := by
-            rw [Matrix.mul_smul, Matrix.smul_mul, hP0Z_conj, smul_comm μ₂, smul_smul]
-  have hscalar : (1 : ℂ) = β * (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) :=
-    smul_left_injective ℂ (smul_ne_zero hB2_kl hA2_ne) hfinal
-  have hswap : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) *
-      (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) = 1 := by
-    rw [ScalarCocycle.commPhase, ScalarCocycle.commPhase, Units.val_mul, Units.val_mul,
-      Units.val_inv_eq_inv_val, Units.val_inv_eq_inv_val]
+    have h := congrFun (congrFun hcharge 0) (winUpd 0 0 u)
+    rw [hU2, Matrix.diagonal_mul, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul, hcz,
+      show czPhase (0 : Fin N → Fin 2) = 1 from
+        Finset.prod_eq_one fun _ _ ↦ by simp [czSign], one_mul] at h
+    exact h.symm
+  let c : ℂ := (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)
+  have hPZ : X * (P₀ * Z) * Xinv = c • (P₀ * Z) := by
+    have h0 : X * P₀ = P₀ * X := by
+      have h := simpsWordProd_conj_X hS 0 (fun _ : Fin (2 * W + 1) ↦ 0) 0
+      rw [simpsWordCZSign_zero, one_smul] at h
+      exact h
+    rw [← Matrix.mul_assoc, h0, Matrix.mul_assoc P₀, Matrix.mul_assoc P₀, projRep_conj_Z_by_X ρ,
+      Matrix.mul_smul]
+  have hβ : β * c = 1 := by
+    refine smul_left_injective ℂ (smul_ne_zero hkl hA) ?_
+    change (β * c) • _ = (1 : ℂ) • _
+    calc (β * c) • ((Zinv * P₀) k l • (P₀ * Z))
+        = β • (X * ((Zinv * P₀) k l • (P₀ * Z)) * Xinv) := by
+          rw [Matrix.mul_smul, Matrix.smul_mul, hPZ, mul_smul, smul_comm c]
+      _ = (1 : ℂ) • ((Zinv * P₀) k l • (P₀ * Z)) := by
+          rw [← hprop, Matrix.mul_smul, Matrix.smul_mul, smul_comm, hQ, one_smul]
+  have hswap : c * (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) = 1 := by
+    simp only [c, ScalarCocycle.commPhase, Units.val_mul, Units.val_inv_eq_inv_val]
     have h1 := (ω (zmod2SqGenZ, zmod2SqGenCZ)).ne_zero
     have h2 := (ω (zmod2SqGenCZ, zmod2SqGenZ)).ne_zero
     field_simp
-  calc β = β * ((ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) *
-            (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ)) := by rw [hswap, mul_one]
-    _ = (β * (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)) *
-          (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) := by ring
-    _ = (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) := by rw [← hscalar, one_mul]
+  linear_combination (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) * hβ - β * hswap
 
 end ControlledZGauging

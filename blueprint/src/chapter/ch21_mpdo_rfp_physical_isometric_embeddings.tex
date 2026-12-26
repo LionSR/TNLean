@@ -1,4 +1,9 @@
 \section{Isometric enlargements of the physical space}
+\begin{tntensors}
+    \tndeclare{\mathcal K,\mathcal K_V}{mpo, gray}
+    \tndeclare{V}{gate, violet, taper-down}            % from the smaller physical space into the larger one
+    \tndeclare{V^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 
 % The results in this section are project-derived coordinate statements.  The
 % cited CPSV16 passages are construction context, not source statements of the
@@ -51,7 +56,9 @@
     arbitrary physical mixing preserves a common virtual gauge.
     Let $\mathcal K=\{\mathcal K^{pq}\}_{p,q=0}^{d-1}$ be an MPO tensor and
     set
-    $\mathcal K_V^{ij}=\sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}$.
+    \begin{tnmath}
+        \[ \tn{ \mathcal K_V } = \tn{ V \\ \mathcal K \\ V^\dagger }. \]
+    \end{tnmath}
     Write $A^{(p,q)}=\mathcal K^{pq}$ and
     $A_V^{(i,j)}=\mathcal K_V^{ij}$ for the associated doubled-index MPS
     tensors.  For every $V$, the matrix in
@@ -61,21 +68,21 @@
     Suppose now that $V^\dagger V=\Id$. Then
     \begin{align}
         W^\dagger W               & =\Id,
-        \label{eq:mpdo_embedding_w_isometry}                                                                                      \\
+        \label{eq:mpdo_embedding_w_isometry}                                                        \\
         \E_{A_V}                  & =\E_A,
-        \label{eq:mpdo_embedding_transfer}                                                                                        \\
-        A_V\text{ is injective}
-                                  & \Longleftrightarrow A\text{ is injective},
-                                  & A_V\text{ is normal}
-                                  & \Longleftrightarrow A\text{ is normal},
-        \notag                                                                                                                    \\
+        \label{eq:mpdo_embedding_transfer}                                                          \\
+        A_V\text{ is injective}   & \Longleftrightarrow A\text{ is injective},
+        \notag                                                                                      \\
+        A_V\text{ is normal}      & \Longleftrightarrow A\text{ is normal},
+        \notag                                                                                      \\
         \mathcal K_V\text{ is an MPDO}
                                   & \Longleftrightarrow \mathcal K\text{ is an MPDO},
-                                  & \mathcal K_V\text{ saturates the area law}
+        \notag                                                                                      \\
+        \mathcal K_V\text{ saturates the area law}
                                   & \Longleftrightarrow \mathcal K\text{ saturates the area law},
-        \notag                                                                                                                    \\
+        \notag                                                                                      \\
         \mathcal T_{\mathcal K_V} & =\mathcal T_{\mathcal K},
-                                  & \Pi_{\mathcal K_V}                                            & =V \Pi_{\mathcal K}V^\dagger.
+        \qquad \Pi_{\mathcal K_V}=V \Pi_{\mathcal K}V^\dagger.
         \label{eq:mpdo_embedding_trace_support}
     \end{align}
     Here $\Pi_{\mathcal K}$ is the orthogonal projection onto the joint column
@@ -96,18 +103,20 @@
     a Kraus family then yields (\ref{eq:mpdo_embedding_transfer}).  Conversely, each
     original matrix is recovered from the mixed family by
     $A^\sigma=\sum_\tau\overline{W_{\tau,\sigma}}A_V^\tau$; this proves the
-    injectivity equivalence.  The transfer-map identity and the equivalence
-    between irreducibility of a Kraus family and its transfer map preserve
-    normality without requiring a separate spectral argument.
+    injectivity equivalence. Normality depends only on the transfer map.
 
     At length $N$, the periodic operator of $\mathcal K_V$ is
-    $V^{\otimes N}\rho^{(N)}(\mathcal K)(V^{\otimes N})^\dagger$.
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal K_V & \cdots & \mathcal K_V }
+            = \tn[trace]{ V & \cdots & V \\ \mathcal K & \cdots & \mathcal K \\ V^\dagger & \cdots & V^\dagger }. \]
+    \end{tnmath}
     This proves positivity for arbitrary $V$.  Under the isometry hypothesis,
     traces and the mutual informations of every contiguous block agree in the
     two physical spaces, which gives the MPDO and area-law equivalences in
-    (\ref{eq:mpdo_embedding_trace_support}).  Contracting the two physical
-    indices and using $V^\dagger V=\Id$ gives the equality of the matrices
-    $\mathcal T$.
+    (\ref{eq:mpdo_embedding_trace_support}).  With $V^\dagger V=\Id$, the matrices $\mathcal T$ are equal:
+    \begin{tnmath}
+        \[ \tn{ \mathcal K_V : trace } = \tn[trace=y]{ V \\ \mathcal K \\ V^\dagger } = \tn{ \mathcal K : trace } \]
+    \end{tnmath}
 
     Finally, let $Z_{\mathcal K}$ stack all columns of all physical slices.
     Directly from the definition,

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
-import TNLean.PEPS.Tensor.Network.IsoTransport
+module
+
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Original interaction supports in the integer rectangle
@@ -31,6 +34,8 @@ Source: polynomial-PEPS manuscript, `00-introduction.tex`, `eq:model`, and
 `03-patches.tex`, lines 213–336; revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 
@@ -105,7 +110,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_nearestNeighbor_terms {L q : �
     change _ ∈ ManyBody.supportedOperators _ _
     exact hs
   · exact fun i ↦ (h.isHermitian_hermitianPart_term (e.symm i)).reindex cfg
-  · exact fun i ↦ (Matrix.l2_opNorm_reindex_equiv cfg (h.hermitianPart.term (e.symm i))).le.trans
+  · exact fun i ↦ (Matrix.l2_opNorm_reindex cfg cfg (h.hermitianPart.term (e.symm i))).le.trans
       ((h.norm_hermitianPart_term_le (e.symm i)).trans (hhJ (e.symm i)))
   · exact calc
       _ = ∑ j : SquareLatticeSiteOrEdge L L, Matrix.reindex cfg cfg (h.hermitianPart.term j) :=

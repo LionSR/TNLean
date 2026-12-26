@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The original condensation symmetry after two-site blocking
@@ -36,6 +41,8 @@ fusion choice, and `KleinCocycleCompleteness` identifies the class.
 * `not_isMulCoboundary₃_omega_blockedFamily`: nontriviality of that class.
 * `raw_odd_square_ne_identity`: the retained obstruction on raw odd rings.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -156,28 +163,45 @@ private theorem block_neg (A : MPOTensor 4 1) :
 def blockedXFusionData :
     (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xXLeft xXRight
-    (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
-    (block_pair_eq _ _ _ (funext eXStacked_eq))
-    (block_pair_eq _ _ _ (funext xEStacked_eq))
-    (block_reduction _ _ _ xX_isReduction)
+    (by exact block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
+    (by exact block_pair_eq _ _ _ (funext eXStacked_eq))
+    (by exact block_pair_eq _ _ _ (funext xEStacked_eq))
+    (by exact block_reduction _ _ _ xX_isReduction)
 
 /-- Explicit fusion witnesses for the blocked restriction to `{e,xy}`.
 The original square reduces to `−M_e`; its two-site block reduces to `M_e`. -/
 def blockedXyFusionData :
     (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xyTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xyXyLeft xyXyRight
-    (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
-    (block_pair_eq _ _ _ (funext eXyStacked_eq))
-    (block_pair_eq _ _ _ (funext xyEStacked_eq))
+    (by exact block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
+    (by exact block_pair_eq _ _ _ (funext eXyStacked_eq))
+    (by exact block_pair_eq _ _ _ (funext xyEStacked_eq))
     (by simpa only [block_neg] using block_reduction _ _ _ xyXy_isReduction)
+
+/-- The stacked product with a tensor supported on equal physical labels has one summand. -/
+private theorem mulIntTensor_apply_of_diagonal {M : Fin 4 × Fin 4 → Matrix (Fin 4) (Fin 4) ℤ}
+    (hM : ∀ i j, i ≠ j → M (i, j) = 0) (N : Fin 4 × Fin 4 → Matrix (Fin 2) (Fin 2) ℤ)
+    (a : Fin 4 × Fin 4) (x y : Fin (4 * 2)) :
+    mulIntTensor M N a x y =
+      M (a.1, a.1) x.divNat y.divNat * N a x.modNat y.modNat := by
+  refine (congrFun₂ (mulTensorR_apply_eq_sparseMulTensor M N a) x y).trans ?_
+  rw [sparseMulTensor, ← Matrix.sum_mul_eq_sparseDot]
+  exact Finset.sum_eq_single a.1 (fun j _ hj => by rw [hM _ _ hj.symm]; exact zero_mul _)
+    fun h => absurd (Finset.mem_univ _) h
 
 private theorem xCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xXInt xIntTensor a = (-1 : ℤ) ^ (a.2.val % 2) • kxCubeInt a := by
-  revert_decide_kernel a
+  ext x y
+  rw [mulIntTensor_apply_of_diagonal (by decide +kernel), Matrix.smul_apply]
+  revert a x y
+  decide +kernel
 
 private theorem xyCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xyXyInt xyIntTensor a = -((-1 : ℤ) ^ (a.2.val % 2) • kxyCubeInt a) := by
-  revert_decide_kernel a
+  ext x y
+  rw [mulIntTensor_apply_of_diagonal (by decide +kernel), Matrix.neg_apply, Matrix.smul_apply]
+  revert a x y
+  decide +kernel
 
 -- Only the sixteen raw letters are checked, never the 256 blocked letters.
 private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :
@@ -193,7 +217,8 @@ private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :
     ← complexOfInt_mul, ← complexOfInt_mul, one_smul]
   clear htriple
   congr 1
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
     kronId xyXyLeft 2 * mulTensor (mulTensor xyTensor xyTensor) xyTensor a =
@@ -208,7 +233,8 @@ private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
     ← complexOfInt_mul, ← complexOfInt_mul, neg_one_smul, ← complexOfInt_neg]
   clear htriple
   congr 1
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 private theorem block_tree {D m : ℕ} (T : MPOTensor 4 D)
     (L R : Matrix (Fin m) (Fin D) ℂ) (z : ℂ)

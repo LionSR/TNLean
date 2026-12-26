@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.StaircaseGates
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Endpoint contraction and growth of truncated symmetries
@@ -59,6 +65,13 @@ symmetry, or establish the complementary finite-chain relation following
 `docs/paper-gaps/fbc25_truncated_symmetry_endpoint_unitarity_scope.tex`.
 No adjoint-simplicity premise is used.
 -/
+
+@[expose] public section
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 section
 

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.Log
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Balanced recursion with polynomial overhead
@@ -24,6 +27,8 @@ These are numerical consequences of a recurrence; circuit existence is
 a separate assertion. Source: the cost estimates in Section 5 and Theorem 6 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -44,7 +49,7 @@ theorem cost_le_pow_of_geometric_overhead (T : ℕ → ℝ) (a C r q : ℝ)
         add_le_add (mul_le_mul_of_nonneg_left ih hr₀) le_rfl
       _ ≤ (a + C) * r ^ (L + 1) - C * q ^ (L + 1) := by
         rw [pow_succ, pow_succ]
-        nlinarith [mul_nonneg (sub_nonneg.mpr hr) (mul_nonneg hC (pow_nonneg hq L))]
+        linarith [mul_nonneg (sub_nonneg.mpr hr) (mul_nonneg hC (pow_nonneg hq L))]
 
 /-- A fixed branching factor bounded by `2^k` gives a degree-`k` polynomial
 bound in the interval length. The polynomial overhead is supplied through
@@ -89,6 +94,6 @@ theorem cost_le_pow_of_constant_branching (T : ℕ → ℝ) (a C r : ℝ) (hC : 
         add_le_add (mul_le_mul_of_nonneg_left ih hr₀) le_rfl
       _ ≤ (a + C) * r ^ (L + 1) - C := by
         rw [pow_succ]
-        nlinarith [mul_nonneg (sub_nonneg.mpr hr) hC]
+        linarith [mul_nonneg (sub_nonneg.mpr hr) hC]
 
 end MPUCircuit

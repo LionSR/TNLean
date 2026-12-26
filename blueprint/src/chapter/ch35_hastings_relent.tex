@@ -4,15 +4,13 @@
 % Hastings, arXiv:0705.2024v4, law16.tex, lines 234--242 (eq. relent),
 % 413--503 (its proof), and 916--925 (note added, route 1).
 
-The doubling step of \cite{Hastings2007AreaLaw} rests on a lower bound for the
-mutual information $I(A:B)=S(A)+S(B)-S(A\cup B)$ of the two intervals of $l$
-sites beside a cut $c$. The approximate factorization of the ground-state
-projector $P_0=|\Omega\rangle\langle\Omega|$ in
-\cite[Lemma~1]{Hastings2007AreaLaw} yields the effect $E=O_B^\dagger O_B$
-(note added, route~1) with large expectation $\operatorname{tr}(P_0 E)$ and
-small product-marginal expectation $\operatorname{tr}(\sigma E)$, so relative
-entropy monotonicity bounds $I(A:B)$ from below, with constants $2C_1$ and
-$C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
+The doubling step of \cite{Hastings2007AreaLaw} needs a lower bound for the
+mutual information $S(A)+S(B)-S(A\cup B)$ of the two intervals of $l$ sites
+beside a cut $c$. The effect $E=O_B^\dagger O_B$ of the approximate
+factorization of \cite[Lemma~1]{Hastings2007AreaLaw} (note added, route~1) has
+large expectation in $P_0=|\Omega\rangle\langle\Omega|$ and small expectation in
+the product of the marginals, and relative entropy is monotone. The constants
+$2C_1$ and $C_2=7$ are those of~\cite{gap:hastings07_relent_constants}.
 
 \begin{lemma}[The entropy gain from the factorization, stage form]
     \label{thm:hastings_relent_projector}
@@ -120,7 +118,7 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     \lean{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped}
     \leanok
     \uses{def:chain_model,def:hastings_bootstrap_remainder,thm:hastings_lemma1_endpoint}
-    For every range $R\in\N$ there is a constant $K\ge0$ depending only on $R$
+    For every range $R\in\N$ there is a constant $K\ge1$ depending only on $R$
     with the following property. Let $\Omega$ be a gapped ground vector with
     gap $\Delta E>0$ of a range-$R$ Hamiltonian on the chain of $L$ sites with
     local dimension $q$ and term norms at most $J\ge0$. Let $\tilde\xi$ be the
@@ -130,11 +128,10 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     satisfies~(\ref{eq:hastings_relent_window_cond}), then~(\ref{eq:hastings_relent})
     holds with $\epsilon'=2C_1e^{-l/\xi'}$.
 
-    This auxiliary estimate has the explicit constants of
-    \cite{gap:hastings07_relent_constants}. Its physical propagation
-    velocity $10\Delta E(1+c_RJ/\Delta E)$ depends on the gap as well as
-    the interaction strength. The common interaction-proportional source
-    choice is used in Lemma~\ref{thm:hastings_relent_source}.
+    The constants are those of \cite{gap:hastings07_relent_constants}. The
+    propagation velocity $10\Delta E(1+c_RJ/\Delta E)$ depends on the gap;
+    Lemma~\ref{thm:hastings_relent_source} has a velocity proportional to the
+    interaction.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_relent_window,thm:hastings_lemma1_endpoint,thm:hastings_factorization_mono,lem:chain_entropy_inequalities}
@@ -155,7 +152,7 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
     \lean{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped_source}
     \leanok
     \uses{thm:hastings_source_factorization,thm:hastings_relent_window}
-    For each range $R$ there is $K\ge0$, depending only on $R$, such that
+    For each range $R$ there is $K\ge1$, depending only on $R$, such that
     the following holds under the Hamiltonian hypotheses of
     Lemma~\ref{thm:hastings_bootstrap_source}. Put
     $s=\max(80c_RJ/\Delta E,80)$, $\xi'=6s$ and $C_1=Ks^3$.
@@ -168,9 +165,9 @@ $C_2=7$ as recorded in~\cite{gap:hastings07_relent_constants}.
         \qquad \epsilon'=2C_1e^{-l/\xi'}.
         \label{eq:hastings_relent_source}
     \end{align}
-    Thus eq.~(relent) of~\cite[lines 234--242 and 413--503]{Hastings2007AreaLaw}
-    holds at the common source length, with the explicit constant
-    corrections of~\cite{gap:hastings07_relent_constants}.
+    This is eq.~(relent) of~\cite[lines 234--242 and 413--503]{Hastings2007AreaLaw}
+    at the common source length, with the constants
+    of~\cite{gap:hastings07_relent_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_source_factorization,thm:hastings_relent_window}

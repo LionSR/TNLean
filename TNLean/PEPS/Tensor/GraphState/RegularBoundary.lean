@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.StdBasis
+module
+
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Invariant regular boundary vectors
@@ -28,6 +28,8 @@ the separate tensor-contraction and isometry arguments of that theorem.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module Representation
 
@@ -78,7 +80,7 @@ theorem regularBoundaryRelativeEquiv_smul (n : ℕ) (g : G) (a : Fin (n + 1) →
 boundary vector is specified by its values on configurations whose reference label is `1`. -/
 noncomputable def regularBoundaryInvariantsEquiv (n : ℕ) :
     (regularBoundaryRepresentation (G := G) (n + 1)).invariants ≃ₗ[ℂ] ((Fin n → G) → ℂ) where
-  toFun x r := x.1 (Fin.cons 1 r)
+  toFun x r := x.val (Fin.cons 1 r)
   invFun f := ⟨fun a => f (regularBoundaryRelativeEquiv n a).2, by
     intro g
     funext a
@@ -89,9 +91,9 @@ noncomputable def regularBoundaryInvariantsEquiv (n : ℕ) :
     have h : (a 0)⁻¹ • a = Fin.cons 1 (regularBoundaryRelativeEquiv n a).2 := by
       funext i
       refine Fin.cases ?_ (fun j => ?_) i <;> simp [regularBoundaryRelativeEquiv]
-    change x.1 (Fin.cons 1 (regularBoundaryRelativeEquiv n a).2) = x.1 a
+    change x.val (Fin.cons 1 (regularBoundaryRelativeEquiv n a).2) = x.val a
     rw [← h]
-    simpa only [regularBoundaryRepresentation_apply] using congrFun (x.2 (a 0)) a
+    simpa only [regularBoundaryRepresentation_apply] using congrFun (x.property (a 0)) a
   right_inv f := by
     funext r
     simp [regularBoundaryRelativeEquiv]
@@ -123,7 +125,7 @@ noncomputable def regularBoundaryOrbitBasis (n : ℕ) :
 @[simp]
 theorem regularBoundaryOrbitBasis_apply [DecidableEq G] (n : ℕ) (r : Fin n → G)
     (a : Fin (n + 1) → G) :
-    (regularBoundaryOrbitBasis n r).1 a =
+    (regularBoundaryOrbitBasis n r).val a =
       if r = (regularBoundaryRelativeEquiv n a).2 then 1 else 0 := by
   classical
   simp [regularBoundaryOrbitBasis, regularBoundaryInvariantsEquiv, Pi.basisFun_apply,
@@ -132,7 +134,7 @@ theorem regularBoundaryOrbitBasis_apply [DecidableEq G] (n : ℕ) (r : Fin n →
 /-- The orbit basis vector is the sum of the coordinate vectors on its `|G|` boundary
 configurations. Source: arXiv:1001.3807, proof of Theorem 6.9, lines 2054–2076. -/
 theorem regularBoundaryOrbitBasis_eq_sum [DecidableEq G] (n : ℕ) (r : Fin n → G) :
-    (regularBoundaryOrbitBasis n r).1 =
+    (regularBoundaryOrbitBasis n r).val =
       ∑ g : G, Pi.single (Fin.cons g (fun i => g * r i)) (1 : ℂ) := by
   classical
   funext a
@@ -146,7 +148,7 @@ theorem regularBoundaryOrbitBasis_eq_sum [DecidableEq G] (n : ℕ) (r : Fin n �
 /-- The equal-weight orbit vectors are orthogonal and have squared norm `|G|`.
 Source: arXiv:1001.3807, proof of Theorem 6.9, lines 2054–2076. -/
 theorem regularBoundaryOrbitBasis_dotProduct [DecidableEq G] (n : ℕ) (r s : Fin n → G) :
-    star (regularBoundaryOrbitBasis n r).1 ⬝ᵥ (regularBoundaryOrbitBasis n s).1 =
+    star (regularBoundaryOrbitBasis n r).val ⬝ᵥ (regularBoundaryOrbitBasis n s).val =
       if r = s then (Fintype.card G : ℂ) else 0 := by
   rw [regularBoundaryOrbitBasis_eq_sum]
   simp [star_sum, sum_dotProduct, regularBoundaryOrbitBasis_apply,

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-import Mathlib.Order.UpperLower.CompleteLattice
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # An actual translated strip of three torus plaquettes
@@ -26,65 +28,72 @@ both seams, are allowed. No string braiding or parent-Hamiltonian assertion is
 made; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
 
-private def stripGraph : SimpleGraph (Fin 8) :=
+/-- The graph of a strip of three plaquettes: a cycle of eight vertices with two chords. -/
+def stripGraph : SimpleGraph (Fin 8) :=
   SimpleGraph.pathGraph 8 ⊔ SimpleGraph.fromEdgeSet {s(0, 7), s(1, 6), s(2, 5)}
-private def stripTree : SimpleGraph (Fin 8) := SimpleGraph.pathGraph 8
-private instance stripPathDecidableAdj : DecidableRel (SimpleGraph.pathGraph 8).Adj :=
+
+/-- The path through the eight vertices of the strip, a spanning tree. -/
+def stripTree : SimpleGraph (Fin 8) := SimpleGraph.pathGraph 8
+
+/-- Adjacency in the path of eight vertices is decidable. -/
+instance stripPathDecidableAdj : DecidableRel (SimpleGraph.pathGraph 8).Adj :=
   fun i j => decidable_of_iff (i.val + 1 = j.val ∨ j.val + 1 = i.val)
     SimpleGraph.pathGraph_adj.symm
 private instance stripGraphDecidableAdj : DecidableRel stripGraph.Adj := by
   unfold stripGraph
   infer_instance
-private instance stripTreeDecidableAdj : DecidableRel stripTree.Adj :=
+
+/-- Adjacency in the spanning tree of the strip is decidable. -/
+instance stripTreeDecidableAdj : DecidableRel stripTree.Adj :=
   inferInstanceAs (DecidableRel (SimpleGraph.pathGraph 8).Adj)
 private theorem stripTree_isTree : stripTree.IsTree := by
   apply SimpleGraph.isTree_iff_connected_and_card.mpr
   refine ⟨SimpleGraph.connected_pathGraph_add_one 7, ?_⟩
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
   decide
-private def stripX : Fin 8 → ℕ := ![0, 1, 2, 3, 3, 2, 1, 0]
-private def stripY : Fin 8 → ℕ := ![0, 0, 0, 0, 1, 1, 1, 1]
-private def stripCycle (i : Fin 3) : Edge stripGraph :=
+
+/-- The first coordinates of the eight vertices of the strip. -/
+def stripX : Fin 8 → ℕ := ![0, 1, 2, 3, 3, 2, 1, 0]
+
+/-- The second coordinates of the eight vertices of the strip. -/
+def stripY : Fin 8 → ℕ := ![0, 0, 0, 0, 1, 1, 1, 1]
+
+/-- The bond that closes the cycle `i` of the strip: the two ends of the strip and its two inner
+chords. -/
+def stripCycle (i : Fin 3) : Edge stripGraph :=
   ![⟨(0, 7), by decide, by simp [stripGraph]⟩,
     ⟨(1, 6), by decide, by simp [stripGraph]⟩,
     ⟨(2, 5), by decide, by simp [stripGraph]⟩] i
 private theorem stripCycle_not_tree (i : Fin 3) :
-    ¬ stripTree.Adj (stripCycle i).1.1 (stripCycle i).1.2 := by
+    ¬ stripTree.Adj (stripCycle i).val.1 (stripCycle i).val.2 := by
   fin_cases i <;> decide
 private theorem stripCycle_injective : Function.Injective stripCycle := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [stripCycle]
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (2 < height)]
-local instance threePlaquetteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threePlaquetteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
-private def originVertex (i : Fin 8) : X := (stripX i, stripY i)
-omit [NeZero width] in
+/-- The vertex `i` of the strip at the origin of the torus. -/
+def originVertex (i : Fin 8) : X := (stripX i, stripY i)
 private theorem x_lt (i : Fin 8) : stripX i + 1 < width := by
   have := Fact.out (p := 4 < width)
   have := (by decide : ∀ j, stripX j ≤ 3) i
   omega
-omit [NeZero height] in
 private theorem y_lt (i : Fin 8) : stripY i + 1 < height := by
   have := Fact.out (p := 2 < height)
   have := (by decide : ∀ j, stripY j ≤ 1) i
   omega
-private theorem cast_eq {n a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
 
-omit [NeZero width] [NeZero height] in
 private theorem originVertex_injective :
     Function.Injective (originVertex (width := width) (height := height)) := by
   intro i j hij
@@ -92,9 +101,9 @@ private theorem originVertex_injective :
   have hy := congrArg Prod.snd hij
   change (stripX i : ZMod width) = (stripX j : ZMod width) at hx
   change (stripY i : ZMod height) = (stripY j : ZMod height) at hy
-  have hx' := (cast_eq (by have := x_lt (width := width) i; omega)
+  have hx' := (small_natCast_eq_iff (by have := x_lt (width := width) i; omega)
     (by have := x_lt (width := width) j; omega)).mp hx
-  have hy' := (cast_eq (by have := y_lt (height := height) i; omega)
+  have hy' := (small_natCast_eq_iff (by have := y_lt (height := height) i; omega)
     (by have := y_lt (height := height) j; omega)).mp hy
   exact (by decide : Function.Injective (fun k => (stripX k, stripY k))) (Prod.ext hx' hy')
 private theorem originVertex_adj_iff (i j : Fin 8) :
@@ -111,8 +120,10 @@ private theorem originVertex_adj_iff (i j : Fin 8) :
     show (stripX j : ZMod width) + 1 = (↑(stripX j + 1)) by simp,
     show (stripY i : ZMod height) + 1 = (↑(stripY i + 1)) by simp,
     show (stripY j : ZMod height) + 1 = (↑(stripY j + 1)) by simp]
-  rw [cast_eq (hy i) (hy j), cast_eq (x_lt i) (hx j), cast_eq (x_lt j) (hx i),
-    cast_eq (hx i) (hx j), cast_eq (y_lt i) (hy j), cast_eq (y_lt j) (hy i)]
+  rw [small_natCast_eq_iff (hy i) (hy j), small_natCast_eq_iff (x_lt i) (hx j), small_natCast_eq_iff
+    (x_lt j) (hx i),
+    small_natCast_eq_iff (hx i) (hx j), small_natCast_eq_iff (y_lt i) (hy j), small_natCast_eq_iff
+      (y_lt j) (hy i)]
   exact (by decide : ∀ a b : Fin 8,
     (stripY a = stripY b ∧ (stripX a + 1 = stripX b ∨ stripX b + 1 = stripX a)) ∨
     (stripX a = stripX b ∧ (stripY a + 1 = stripY b ∨ stripY b + 1 = stripY a)) ↔
@@ -136,12 +147,14 @@ def translatedThreePlaquetteVertexEquiv (v : X) :
     Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩) (by
     constructor
     · intro i j h
-      exact ((translate v.1 v.2).injective.comp originVertex_injective)
+      exact ((translate v.1 v.2).injective.comp (by exact originVertex_injective))
         (congrArg Subtype.val h)
     · intro x
-      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.2
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.property
       exact ⟨i, Subtype.ext hi⟩)
-private def stripIso (v : X) :
+
+/-- The strip is the subgraph of the torus induced on the three plaquettes at `v`. -/
+def stripIso (v : X) :
     stripGraph ≃g (Γₜ).induce (translatedThreePlaquetteRegion v : Set X) where
   __ := translatedThreePlaquetteVertexEquiv v
   map_rel_iff' := by
@@ -177,10 +190,10 @@ theorem translatedThreePlaquetteTree_le (v : X) :
   have ha := (stripIso v).map_rel_iff'.mpr ht
   change (Γₜ).Adj
     ((translatedThreePlaquetteVertexEquiv v)
-      ((translatedThreePlaquetteVertexEquiv v).symm x)).1
+      ((translatedThreePlaquetteVertexEquiv v).symm x)).val
     ((translatedThreePlaquetteVertexEquiv v)
-      ((translatedThreePlaquetteVertexEquiv v).symm y)).1 at ha
-  change (Γₜ).Adj x.1 y.1
+      ((translatedThreePlaquetteVertexEquiv v).symm y)).val at ha
+  change (Γₜ).Adj x.val y.val
   simpa only [Equiv.apply_symm_apply] using ha
 
 /-- The actual induced eight-site region is connected.
@@ -199,16 +212,17 @@ theorem translatedThreePlaquetteRegion_card (v : X) :
 /-- The three actual ordered non-tree bonds, from left to right.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
 def translatedThreePlaquetteCycleBond (v : X) (i : Fin 3) :
-    {e : {e : Edge Γₜ // e.1.1 ∈ translatedThreePlaquetteRegion v ∧
-      e.1.2 ∈ translatedThreePlaquetteRegion v} //
-      ¬ (translatedThreePlaquetteTree v).Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} := by
+    {e : {e : Edge Γₜ // e.val.1 ∈ translatedThreePlaquetteRegion v ∧
+      e.val.2 ∈ translatedThreePlaquetteRegion v} //
+      ¬ (translatedThreePlaquetteTree v).Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2,
+        e.property.2⟩} := by
   let e := ManyBody.Edge.equiv (stripIso v) (stripCycle i)
   refine ⟨inducedRegionEdgeEquiv (translatedThreePlaquetteRegion v) e, ?_⟩
   change ¬ (translatedThreePlaquetteTree v).Adj
-    (ManyBody.Edge.map (stripIso v) (stripCycle i)).1.1
-    (ManyBody.Edge.map (stripIso v) (stripCycle i)).1.2
+    (ManyBody.Edge.map (stripIso v) (stripCycle i)).val.1
+    (ManyBody.Edge.map (stripIso v) (stripCycle i)).val.2
   exact (ManyBody.Edge.comap_adj_map_iff (stripIso v) stripTree (stripCycle i)).not.mpr
-    (stripCycle_not_tree i)
+    (by exact stripCycle_not_tree i)
 
 /-- The three chosen non-tree vertical bonds are distinct.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
@@ -223,10 +237,10 @@ theorem translatedThreePlaquetteCycleBond_injective (v : X) :
 /-- Each chosen ordered bond is the indicated upward native torus step.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
 theorem translatedThreePlaquetteCycleBond_eq_up (v : X) (i : Fin 3) :
-    (translatedThreePlaquetteCycleBond v i).1.1 =
+    (translatedThreePlaquetteCycleBond v i).val.val =
       ManyBody.Edge.ofAdj (torusGraph_adj_up (v.1 + (i.val : ZMod width)) v.2) := by
   change (inducedRegionEdgeEquiv (translatedThreePlaquetteRegion v)
-    (ManyBody.Edge.map (stripIso v) (stripCycle i))).1 = _
+    (ManyBody.Edge.map (stripIso v) (stripCycle i))).val = _
   fin_cases i <;>
     simp [stripCycle, ManyBody.Edge.map, ManyBody.Edge.ofAdj, inducedRegionEdgeEquiv, stripIso,
       translatedThreePlaquetteVertexEquiv, translatedThreePlaquetteVertex,
@@ -235,8 +249,8 @@ theorem translatedThreePlaquetteCycleBond_eq_up (v : X) (i : Fin 3) :
 /-- The actual induced strip has ten internal bonds.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
 theorem translatedThreePlaquetteRegion_card_internalEdges (v : X) :
-    Fintype.card {e : Edge Γₜ // e.1.1 ∈ translatedThreePlaquetteRegion v ∧
-      e.1.2 ∈ translatedThreePlaquetteRegion v} = 10 := by
+    Fintype.card {e : Edge Γₜ // e.val.1 ∈ translatedThreePlaquetteRegion v ∧
+      e.val.2 ∈ translatedThreePlaquetteRegion v} = 10 := by
   rw [← Fintype.card_congr (inducedRegionEdgeEquiv (translatedThreePlaquetteRegion v)),
     ← Fintype.card_congr (ManyBody.Edge.equiv (stripIso v)),
     Fintype.card_congr (orderedEdgeEquivEdgeSet (Γ := stripGraph))]

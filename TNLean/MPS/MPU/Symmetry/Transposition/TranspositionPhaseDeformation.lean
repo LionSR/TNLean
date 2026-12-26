@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Tactic.FunProp
-import QICLean.Analysis.Isometry.UnitPhaseScalar
+public import QICLean.Analysis.Isometry.UnitPhaseScalar
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Removing the local transposition phase along actual standard forms
@@ -24,6 +25,8 @@ Source: arXiv:1703.09188, immediately after `UUtransposetrick`,
 supplied two-site standard form, independently of the chosen canonical
 presentation used to derive the local criterion in the preceding modules.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

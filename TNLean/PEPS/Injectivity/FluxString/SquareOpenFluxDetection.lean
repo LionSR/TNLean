@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
+module
+
+public import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import Mathlib.Logic.Equiv.Option
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Open-square graph flux detection, endpoint immobility, and vacuum reduced densities
@@ -49,13 +54,15 @@ Lemma 6.14, and Theorem 6.15, local source lines 2166–2267.
 `squareAvoidingFlux_normalized_density_eq_vacuum` in this module act on the closed
 simple open-square graph with an already-avoiding dual path. Geometric
 avoiding-detour existence and uncrossed complement connectivity are proved in
-`TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance`, and the unconditional
+`TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance`, and the unconditional
 closed-graph theorem (`squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected`),
 exact open-boundary vacuum nonvanishing (`squareOpenBoundaryState_vacuum_ne_zero_iff`),
 and arbitrary-perimeter-boundary reduced-density equality and boundary independence
 are proved in `TNLean.PEPS.Injectivity.FluxString.SquareOpenBoundaryDensity`.
 See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -80,27 +87,27 @@ def squareGraphEdgeLabels (p : SquareBondLabels W H G)
     (e : Edge (squareLatticeGraph (W + 1) (H + 1))) : G := by
   classical
   exact if h : IsHorizontalSquareLatticeEdge e then
-    p.1 (⟨e.1.1.1.1, by
+    p.1 (⟨e.val.1.1.val, by
       have hc := horizontalSquareLatticeEdge_coords e h
-      have h2 := e.1.2.1.2
-      omega⟩, e.1.1.2)
+      have h2 := e.val.2.1.isLt
+      omega⟩, e.val.1.2)
   else
-    (p.2 (e.1.1.1, ⟨e.1.1.2.1, by
+    (p.2 (e.val.1.1, ⟨e.val.1.2.val, by
       have hv : IsVerticalSquareLatticeEdge e :=
         (squareLatticeEdge_horizontal_or_vertical e).resolve_left h
       have hc := verticalSquareLatticeEdge_coords e hv
-      have h2 := e.1.2.2.2
+      have h2 := e.val.2.2.isLt
       omega⟩))⁻¹
 
 @[simp]
 theorem squareGraphEdgeLabels_rightEdge (p : SquareBondLabels W H G)
     (x : Fin W) (y : Fin (H + 1)) :
     squareGraphEdgeLabels p
-      (squareLatticeRightEdge x.1 y.1 (by omega) y.2) = p.1 (x, y) := by
+      (squareLatticeRightEdge x.val y.val (by omega) y.isLt) = p.1 (x, y) := by
   classical
   have hh : IsHorizontalSquareLatticeEdge
-      (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.1 y.1 (by omega) y.2) :=
-    ManyBody.squareLatticeRightEdge_isHorizontal (by omega) y.2
+      (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.val y.val (by omega) y.isLt) :=
+    ManyBody.squareLatticeRightEdge_isHorizontal (by omega) y.isLt
   rw [squareGraphEdgeLabels, dite_eq_left hh]
   rfl
 
@@ -108,13 +115,13 @@ theorem squareGraphEdgeLabels_rightEdge (p : SquareBondLabels W H G)
 theorem squareGraphEdgeLabels_upEdge (p : SquareBondLabels W H G)
     (x : Fin (W + 1)) (y : Fin H) :
     squareGraphEdgeLabels p
-      (squareLatticeUpEdge x.1 y.1 x.2 (by omega)) = (p.2 (x, y))⁻¹ := by
+      (squareLatticeUpEdge x.val y.val x.isLt (by omega)) = (p.2 (x, y))⁻¹ := by
   classical
   have hv : IsVerticalSquareLatticeEdge
-      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1 x.2 (by omega)) :=
-    ManyBody.squareLatticeUpEdge_isVertical x.2 (by omega)
+      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val x.isLt (by omega)) :=
+    ManyBody.squareLatticeUpEdge_isVertical x.isLt (by omega)
   have hnh : ¬ IsHorizontalSquareLatticeEdge
-      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1 x.2 (by omega)) :=
+      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val x.isLt (by omega)) :=
     fun hh => squareLatticeEdge_not_horizontal_and_vertical _ ⟨hh, hv⟩
   rw [squareGraphEdgeLabels, dite_eq_right hnh]
   rfl
@@ -143,9 +150,9 @@ theorem squareGraphEdgeLabels_squareBondGauge
     regularVertexGaugeOperators (fun v => (k v)⁻¹) (squareGraphEdgeLabels p) e
   by_cases hh : IsHorizontalSquareLatticeEdge e
   · have hc := horizontalSquareLatticeEdge_coords e hh
-    have hltW : x₁.1 < W := by have := x₂.2; dsimp only [e] at hc; omega
-    have hv1 : (⟨x₁.1, hltW⟩ : Fin W).castSucc = x₁ := Fin.ext rfl
-    have hv2 : (⟨x₁.1, hltW⟩ : Fin W).succ = x₂ := Fin.ext hc.2
+    have hltW : x₁.val < W := by have := x₂.isLt; dsimp only [e] at hc; omega
+    have hv1 : (⟨x₁.val, hltW⟩ : Fin W).castSucc = x₁ := Fin.ext rfl
+    have hv2 : (⟨x₁.val, hltW⟩ : Fin W).succ = x₂ := Fin.ext hc.2
     have hy : y₁ = y₂ := hc.1
     subst hy
     rw [squareGraphEdgeLabels, dite_eq_left hh, regularVertexGaugeOperators, squareGraphEdgeLabels,
@@ -154,56 +161,14 @@ theorem squareGraphEdgeLabels_squareBondGauge
   · have hv : IsVerticalSquareLatticeEdge e :=
       (squareLatticeEdge_horizontal_or_vertical e).resolve_left hh
     have hc := verticalSquareLatticeEdge_coords e hv
-    have hltH : y₁.1 < H := by have := y₂.2; dsimp only [e] at hc; omega
-    have hw1 : (⟨y₁.1, hltH⟩ : Fin H).castSucc = y₁ := Fin.ext rfl
-    have hw2 : (⟨y₁.1, hltH⟩ : Fin H).succ = y₂ := Fin.ext hc.2
+    have hltH : y₁.val < H := by have := y₂.isLt; dsimp only [e] at hc; omega
+    have hw1 : (⟨y₁.val, hltH⟩ : Fin H).castSucc = y₁ := Fin.ext rfl
+    have hw2 : (⟨y₁.val, hltH⟩ : Fin H).succ = y₂ := Fin.ext hc.2
     have hx : x₁ = x₂ := hc.1
     subst hx
     rw [squareGraphEdgeLabels, dite_eq_right hh, regularVertexGaugeOperators, squareGraphEdgeLabels,
       dite_eq_right hh]
     simp only [e, squareBondGauge, mul_inv_rev, inv_inv, hw1, hw2, mul_assoc]
-
-/-- Local regular invariance on a vertex subset `S` makes vertex gauges supported
-in `S` preserve the closed graph-PEPS physical vector, leaving site tensors
-outside `S` completely arbitrary. Source: SCP10, Lemma 6.14. -/
-theorem sameState_regularVertexGauge_of_invariant_on
-    {V : Type*} [Fintype V] [LinearOrder V] {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-    {d : ℕ} [Fintype G]
-    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (S : Set V) (k : V → G) (hk : ∀ v, v ∉ S → k v = 1)
-    (ha : ∀ v ∈ S, ∀ g η s, a v (fun e => g * η e) s = a v η s)
-    (u : Edge Γ → G) :
-    SameState (groupBondTensor (regularTwistedSite a u))
-      (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
-  classical
-  intro σ
-  let E : (Edge Γ → G) ≃ VirtualConfig (groupBondTensor a) :=
-    Equiv.piCongrRight fun _ => Fintype.equivFin G
-  let F : (Edge Γ → G) ≃ (Edge Γ → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.1.1)⁻¹
-  unfold stateCoeff
-  rw [← Equiv.sum_comp E, ← Equiv.sum_comp E]
-  simp only [groupBondTensor, E, Equiv.piCongrRight_apply, Pi.map_apply,
-    Equiv.symm_apply_apply]
-  conv_rhs => rw [← Equiv.sum_comp F]
-  apply Finset.sum_congr rfl
-  intro η _
-  apply Finset.prod_congr rfl
-  intro v _
-  have hlabels : regularTwistedLabels (regularVertexGaugeOperators k u) v
-      (fun e => F η e.1) = fun e => (k v)⁻¹ * regularTwistedLabels u v
-        (fun e => η e.1) e := by
-    funext e
-    simp only [regularTwistedLabels, F, Equiv.piCongrRight_apply, Pi.map_apply,
-      regularVertexGaugeOperators]
-    by_cases hh : v = e.1.1.2
-    · simp [hh, mul_assoc]
-    · have ht : e.1.1.1 = v := e.2.resolve_right (Ne.symm hh)
-      simp [hh, ht]
-  simp only [regularTwistedSite, hlabels]
-  by_cases hv : v ∈ S
-  · exact (ha v hv (k v)⁻¹ _ _).symm
-  · simp [hk v hv]
 
 /-- **Open-square graph-PEPS deformation invariance:** on `squareLatticeGraph (W + 1) (H + 1)`,
 any two same-endpoint open-square dual flux paths produce the exact same physical
@@ -284,8 +249,8 @@ private theorem square_directed_right (p : SquareBondLabels W H G)
     (x : Fin W) (y : Fin (H + 1))
     (h : (squareLatticeGraph (W + 1) (H + 1)).Adj (x.castSucc, y) (x.succ, y)) :
     regularDirectedTransport (squareGraphEdgeLabels p) h = p.1 (x, y) := by
-  have hlt := (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.1 y.1
-    (by omega) y.2).2.1
+  have hlt := (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.val y.val
+    (by omega) y.isLt).property.1
   rw [regularDirectedTransport_of_lt _ h hlt]
   exact squareGraphEdgeLabels_rightEdge p x y
 
@@ -293,8 +258,8 @@ private theorem square_directed_up (p : SquareBondLabels W H G)
     (x : Fin (W + 1)) (y : Fin H)
     (h : (squareLatticeGraph (W + 1) (H + 1)).Adj (x, y.castSucc) (x, y.succ)) :
     regularDirectedTransport (squareGraphEdgeLabels p) h = (p.2 (x, y))⁻¹ := by
-  have hlt := (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1
-    x.2 (by omega)).2.1
+  have hlt := (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val
+    x.isLt (by omega)).property.1
   rw [regularDirectedTransport_of_lt _ h hlt]
   exact squareGraphEdgeLabels_upEdge p x y
 
@@ -361,8 +326,8 @@ theorem squareDualFlux_cutMatrix_ne_zero
   apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
     (fun v => (ha v).toIsGInjective) (squareGraphEdgeLabels (squareDualFluxLabels g p))
   funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.1)) (fun v => σ v.1)
-  have hres : assembleRegionσ R (fun v => σ v.1) (fun v => σ v.1) = σ :=
+  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
+  have hres : assembleRegionσ R (fun v => σ v.val) (fun v => σ v.val) = σ :=
     (regionConfigEquiv R).left_inv σ
   simpa only [regularPhysicalCutMatrix, hres, Matrix.zero_apply, Pi.zero_apply] using h
 
@@ -491,19 +456,7 @@ theorem squareDualFlux_endpoint_immobile
       (squarePlaquetteRegion q) = 0 := by
     simpa only [C, Option.some.injEq, ite_eq_right hc] using hQ g' p₀' p₁' p' C
   refine ⟨?_, ?_⟩
-  · intro he
-    have ht : (regularPhysicalCutMatrix
-        (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
-        (squarePlaquetteRegion q) *
-        (regularPhysicalCutMatrix
-          (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
-          (squarePlaquetteRegion q)).conjTranspose).trace ≠ 0 :=
-      mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-    have hmul := congrArg (fun K => Q C * K) he
-    rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      hQM, hQN, Matrix.zero_mul, smul_zero] at hmul
-    exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-      ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
+  · exact normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQN
   · intro c hstate
     have hcut : regularPhysicalCutMatrix
         (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
@@ -586,7 +539,7 @@ theorem squareAvoidingFlux_normalized_density_eq_vacuum
       (h : U.Adj v w),
       regularDirectedTransport (squareGraphEdgeLabels (squareDualFluxLabels g p)) (hU h) = 1)
     (hboundary : ∀ v : {v : SquareLatticeVertex (W + 1) (H + 1) // v ∈ Finset.univ \ R},
-      (∃ w ∈ R, (squareLatticeGraph (W + 1) (H + 1)).Adj v.1 w) → U.Reachable o v)
+      (∃ w ∈ R, (squareLatticeGraph (W + 1) (H + 1)).Adj v.val w) → U.Reachable o v)
     (hincident : ∀ e : Edge (squareLatticeGraph (W + 1) (H + 1)),
       IsRegionIncidentEdge R e → squareGraphEdgeLabels (squareDualFluxLabels g p) e = 1) :
     let M := regularPhysicalCutMatrix
@@ -601,7 +554,8 @@ theorem squareAvoidingFlux_normalized_density_eq_vacuum
 
 section OpenAnnularObstruction
 
-private abbrev Sq7 := squareLatticeGraph 7 7
+/-- The square lattice with seven vertices on each side. -/
+abbrev Sq7 := squareLatticeGraph 7 7
 local instance : Quiver (SquarePlaquette 6 6) := squareDualQuiver 6 6
 
 /-- Twelve-edge counterclockwise perimeter of `[0, 3] × [0, 3]` on the open
@@ -718,70 +672,33 @@ theorem squareAnnularFlux_normalized_density_ne_vacuum
     squareAnnularRoot squareAnnularInducedWalk
   have hM := squareDualFlux_cutMatrix_ne_zero a ha g squareAnnularFluxPath
     squareAnnularObservationRegion
+  have hone : regularTwistedSite a (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)) = a := by
+    rw [squareGraphEdgeLabels_one]
+    exact regularTwistedSite_one a
   have hM₀ : regularPhysicalCutMatrix a squareAnnularObservationRegion ≠ 0 := by
-    have h0 := squareDualFlux_cutMatrix_ne_zero a ha (1 : G) squareAnnularFluxPath
-      squareAnnularObservationRegion
-    have hone : squareGraphEdgeLabels (squareDualFluxLabels (1 : G) squareAnnularFluxPath) =
-        fun _ => 1 := by
-      have h1 : squareDualFluxLabels (1 : G) squareAnnularFluxPath = 1 := by
-        ext e <;> simp [squareDualFluxLabels, squareFluxPowerLabels]
-      rw [h1, squareGraphEdgeLabels_one]
-      rfl
-    rw [hone, regularTwistedSite_one] at h0
-    exact h0
+    have h1 : squareDualFluxLabels (1 : G) squareAnnularFluxPath = 1 := by
+      ext e <;> simp [squareDualFluxLabels, squareFluxPowerLabels]
+    simpa only [h1, hone] using squareDualFlux_cutMatrix_ne_zero a ha (1 : G)
+      squareAnnularFluxPath squareAnnularObservationRegion
   have hind (u : Edge Sq7 → G) :
       regularWalkHolonomy (regularRegionInternalOperators squareAnnularObservationRegion u)
         squareAnnularInducedWalk = regularWalkHolonomy u squareAnnularObservationWalk := by
     rw [regularWalkHolonomy_inducedWalk]
     exact congrArg _ (SimpleGraph.Walk.map_induce _ _)
   let C := some (ConjClasses.mk g⁻¹)
-  have hQM : Q C * regularPhysicalCutMatrix
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion =
-      regularPhysicalCutMatrix
-        (regularTwistedSite a
-          (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-        squareAnnularObservationRegion := by
-    have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion (Q C) True (fun θ => by
-        have h' := hQ (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)) θ C
-        rw [hind, squareAnnular_holonomy] at h'
-        simpa only [C, ite_true] using h')
-    simpa only [ite_true] using h
-  have hc : ConjClasses.mk g⁻¹ ≠ ConjClasses.mk (1 : G) := by
-    rw [ne_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_one_left]
-    exact inv_ne_one.mpr hg
-  have hQM₀ : Q C * regularPhysicalCutMatrix a squareAnnularObservationRegion = 0 := by
-    have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
-      (regularTwistedSite a (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)))
-      squareAnnularObservationRegion (Q C) False (fun θ => by
-        have h' := hQ (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)) θ C
-        rw [hind, squareAnnular_vacuum_holonomy] at h'
-        simpa only [C, Option.some.injEq, ite_eq_right hc, ite_false] using h')
-    have hone : squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G) = fun _ => 1 := by
-      rw [squareGraphEdgeLabels_one]
-      rfl
-    rw [hone, regularTwistedSite_one] at h
-    simpa only [ite_false] using h
-  refine ⟨hM, hM₀, ?_⟩
-  intro he
-  have ht : (regularPhysicalCutMatrix
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion *
-      (regularPhysicalCutMatrix
-        (regularTwistedSite a
-          (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-        squareAnnularObservationRegion).conjTranspose).trace ≠ 0 :=
-    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-  have hmul := congrArg (fun K => Q C * K) he
-  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    hQM, hQM₀, Matrix.zero_mul, smul_zero] at hmul
-  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-    ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
+  have hact (t : SquareBondLabels 6 6 G) :=
+    mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
+      (regularTwistedSite a (squareGraphEdgeLabels t)) squareAnnularObservationRegion (Q C)
+      (C = some (ConjClasses.mk
+        (regularWalkHolonomy (squareGraphEdgeLabels t) squareAnnularObservationWalk)))
+      (fun θ => by simpa only [hind] using hQ (squareGraphEdgeLabels t) θ C)
+  have hQM := hact (squareDualFluxLabels g squareAnnularFluxPath)
+  rw [squareAnnular_holonomy, ite_eq_left rfl] at hQM
+  have hQM₀ := hact 1
+  rw [squareAnnular_vacuum_holonomy, hone, ite_eq_right (by
+    rw [Option.some.injEq, ConjClasses.mk_eq_mk_iff_isConj, isConj_one_left]
+    exact inv_ne_one.mpr hg)] at hQM₀
+  exact ⟨hM, hM₀, normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQM₀⟩
 
 end OpenAnnularObstruction
 

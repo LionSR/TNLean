@@ -1,31 +1,32 @@
+\begin{tntensors}
+    \tndeclare{{\cal K},\widetilde{\cal K}}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{U,U^\dagger}{gate, violet}
+    \tndeclare{Q}{gate, red}
+\end{tntensors}
 \begin{lemma}[Positive rescaling of Kronecker factors]%
     \label{thm:kronecker_factor_positive_rescaling}
     \lean{Matrix.exists_smul_posSemidef_of_kronecker_posSemidef}
     \lean{Matrix.eq_zero_of_forall_star_dotProduct_mulVec_eq_zero}
-    \lean{Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg}
     \lean{Matrix.star_dotProduct_kronecker_mulVec_prod}
     \lean{Matrix.smul_kronecker_smul_inv_eq}
     \leanok
     Let $A$ and $B$ be nonzero complex square matrices whose Kronecker
     product $A\otimes B$ is positive semidefinite. Then there is a scalar
-    $c\ne0$ with $cA\ge0$ and $c^{-1}B\ge0$. Since
-    $(cA)\otimes(c^{-1}B)=A\otimes B$, the rescaled factors represent the
-    same product.
+    $c\ne0$ with $cA\ge0$ and $c^{-1}B\ge0$, and
+    $(cA)\otimes(c^{-1}B)=A\otimes B$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    On a product vector $x\otimes y$ the quadratic form of $A\otimes B$
-    factors, so
-    $(x^\dagger A\,x)(y^\dagger B\,y)\ge0$ for all
-    vectors $x$ and $y$.
-    By polarization a complex matrix is determined by its quadratic form;
-    since $A$ and $B$ are nonzero there are vectors with
-    $a=v_0^\dagger A\,v_0\ne0$ and $c=w_0^\dagger B\,w_0\ne0$. Every value
+    On a product vector $x\otimes y$ the quadratic form is
+    $(x^\dagger A\,x)(y^\dagger B\,y)\ge0$. A complex matrix is determined by its
+    quadratic form, so there are vectors with $a=v_0^\dagger A\,v_0\ne0$ and
+    $c=w_0^\dagger B\,w_0\ne0$. Every value
     $x^\dagger(cA)\,x=(x^\dagger A\,x)\,c$ is non-negative, and over the
-    complex numbers a non-negative quadratic form already forces the matrix
-    to be Hermitian, hence positive semidefinite. For the second factor,
-    $ac>0$ and $a\,(y^\dagger B\,y)\ge0$ give
+    complex numbers this forces $cA\ge0$. For the second factor, $ac>0$ and
+    $a\,(y^\dagger B\,y)\ge0$ give
     $c^{-1}(y^\dagger B\,y)=(a\,(y^\dagger B\,y))(ac)^{-1}\ge0$.
 \end{proof}
 
@@ -38,22 +39,21 @@
 
 \begin{proof}
     \leanok
-    The quadratic form of $X$ is both non-negative and nonpositive, hence
-    vanishes identically. Polarization gives $X=0$.
+    The quadratic form of $X$ vanishes, hence so does $X$ by polarization.
 \end{proof}
 
 \begin{definition}[Finite Kronecker product]%
     \label{def:finite_kronecker_product}
     \lean{Matrix.piKronecker}
     \leanok
-    For square matrices $A_n$ indexed by $n=0,\ldots,N-1$, possibly with
-    different index types, their finite Kronecker product is the matrix with
+    For matrices $A_n$, $n=0,\ldots,N-1$, possibly rectangular and with
+    different index sets, the finite Kronecker product is the matrix with
     entries
-    \begin{align}
+    \[
         \left(\bigotimes_{n=0}^{N-1}A_n\right)_{x,y}
-         & =\prod_{n=0}^{N-1}(A_n)_{x_n,y_n}.
-        \notag
-    \end{align}
+        =\prod_{n=0}^{N-1}(A_n)_{x_n,y_n},
+    \]
+    written $V^{\otimes N}$ when every $A_n$ is $V$.
 \end{definition}
 
 \begin{lemma}[Elementary finite Kronecker identities]%
@@ -67,10 +67,9 @@
 
 \begin{proof}
     \leanok
-    Evaluating the product at the row and column of a nonzero entry from each
-    factor produces a nonzero entry of the product. The rescaling identity
-    follows immediately from the entry formula in
-    Definition~\ref{def:finite_kronecker_product}.
+    Both follow from the entry formula in
+    Definition~\ref{def:finite_kronecker_product}, the first at the row and column
+    of a nonzero entry of each factor.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the positive rescaling phase]%
@@ -112,24 +111,19 @@
     matrices, with possibly different dimensions. If their finite Kronecker
     product is positive semidefinite, then there are nonzero scalars
     $c_0,\ldots,c_{N-1}$ such that
-    \begin{align}
-        \prod_{n=0}^{N-1}c_n & =1,
-        \notag                                          \\
-        c_nA_n               & \geq0 \quad (0\leq n<N).
-        \notag
-    \end{align}
+    \[
+        \prod_{n=0}^{N-1}c_n=1,
+        \qquad c_nA_n\geq0 \quad (0\leq n<N).
+    \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:finite_kronecker_elementary,thm:kronecker_factor_positive_rescaling}
-    Proceeding by induction on $N$, separating the first factor from the
-    remaining Kronecker product and applying
-    Lemma~\ref{thm:kronecker_factor_positive_rescaling} yields a first
-    rescaling coefficient. Absorbing its inverse into one factor of the tail
-    and applying the induction hypothesis produces nonzero coefficients whose
-    product is one and for which every rescaled factor is positive
-    semidefinite.
+    By induction on $N$. Lemma~\ref{thm:kronecker_factor_positive_rescaling}
+    rescales the first factor against the product of the others. The inverse
+    coefficient is absorbed into one factor of the tail, to which the induction
+    hypothesis applies.
 \end{proof}
 
 \begin{lemma}[One-sided product obstruction in a full matrix algebra]%
@@ -146,16 +140,11 @@
 
 \begin{proof}
     \leanok
-    Let $X\in\mathcal A_1$ and $Y\in\mathcal A_2$ be nonzero matrices with
-    nonzero entries $X_{ip}$ and $Y_{qj}$. If the two subspaces spanned the
-    full matrix algebra, the matrix unit $E_{pq}$ would decompose as
-    $E_{pq}=E_1+E_2$ with $E_1\in\mathcal A_1$ and $E_2\in\mathcal A_2$. The
-    one-sided product hypothesis gives
-    \begin{align}
-        XE_{pq}Y & =X(E_1Y)+(XE_2)Y=0,
-        \notag
-    \end{align}
-    whose $(i,j)$ entry is $X_{ip}Y_{qj}\ne0$, a contradiction.
+    Take $X\in\mathcal A_1$ and $Y\in\mathcal A_2$ with $X_{ip}\ne0$ and
+    $Y_{qj}\ne0$. If the sum were $\MN{D}$, then $E_{pq}=E_1+E_2$ with
+    $E_1\in\mathcal A_1$ and $E_2\in\mathcal A_2$, and
+    \[ XE_{pq}Y=X(E_1Y)+(XE_2)Y=0, \]
+    but its $(i,j)$ entry is $X_{ip}Y_{qj}\ne0$.
 \end{proof}
 
 \begin{definition}[Nonzero sector support and recurrence]%
@@ -193,11 +182,10 @@
     \leanok
     \uses{def:mpdo_sector_virtual_matrix_families}
     Let ${\cal K}$ be injective and let
-    \begin{align}
-        U\kappa_{\beta,\alpha}U^\dagger
-         & =\bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha
-        \notag
-    \end{align}
+    \begin{tnmath}
+            \[ \tn{ U \\ {\cal K} : left=\beta, right=\alpha \\ U^\dagger }
+                = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha } \]
+    \end{tnmath}
     be a physical-sector factorization. Then the virtual matrices
     $A_{k;x,y}$ obtained from all within-sector physical entries span the full
     virtual matrix algebra $\MN{D}$.
@@ -205,12 +193,9 @@
 
 \begin{proof}
     \leanok
-    Since $U$ is unitary, every original physical matrix of ${\cal K}$ is a
-    linear combination of the matrices in the transformed physical
-    coordinates. The off-diagonal sector entries in those coordinates vanish,
-    while each diagonal sector entry is one of the matrices $A_{k;x,y}$.
-    Injectivity says that the original physical matrices span $\MN{D}$, and
-    the conclusion follows.
+    The unitary $U$ replaces the physical matrices of ${\cal K}$ by linear
+    combinations with the same span, which is $\MN{D}$ by injectivity. These are
+    the matrices $A_{k;x,y}$, and zero for entries between different sectors.
 \end{proof}
 
 \begin{lemma}[Triangle closure from sector spanning]%
@@ -229,25 +214,22 @@
     sector $k$. Suppose that all such matrices span $\MN{D}$ and that both
     endpoint sectors of every nonzero neighboring operator contain a nonzero
     matrix of this form. Then every nonzero $\eta_{k,h}$ admits a two-edge
-    return: there is a sector $j$ for which
-    \begin{align}
-        \eta_{h,j} & \ne0,
-        \notag             \\
-        \eta_{j,k} & \ne0.
-        \notag
-    \end{align}
-    In particular, the nonzero neighboring support is recurrent.
+    return: there is a sector $j$ with $\eta_{h,j}\ne0$ and $\eta_{j,k}\ne0$. In
+    particular, the nonzero neighboring support is recurrent.
 \end{lemma}
 
 \begin{proof}
     \leanok
     A nonzero entry of $\eta_{k,h}$, together with nonzero sector matrices at
     $k$ and $h$, gives matrices $A$ from sector $k$ and $B$ from sector $h$
-    with $AB\ne0$. By nondegeneracy of the trace pairing, there is a matrix
-    $Y$ with $\tr(ABY)\ne0$. Expanding $Y$ in the spanning family, some sector
-    matrix $C$ from a sector $j$ satisfies $\tr(ABC)\ne0$. Cyclicity of the
-    trace gives $BC\ne0$ and $CA\ne0$. The sector multiplication identity then
-    forces $\eta_{h,j}\ne0$ and $\eta_{j,k}\ne0$.
+    with $AB\ne0$. The trace pairing is nondegenerate and the sector matrices
+    span, so $\tr(ABC)\ne0$ for some matrix $C$ of a sector $j$. This number is
+    an entry of the closed chain
+    \begin{tnmath}
+        \[ \tn[trace]{ l_k & r_k & l_h & r_h & l_j & r_j }, \]
+    \end{tnmath}
+    whose three bonds are $\eta_{k,h}$, $\eta_{h,j}$ and $\eta_{j,k}$. None of
+    them is zero.
 \end{proof}
 
 \begin{lemma}[Equivalent forms of sector reachability]%
@@ -264,57 +246,7 @@
 
 \begin{proof}
     \leanok
-    A walk gives an element of the reflexive transitive closure by induction
-    on its edges. Conversely, appending the final edge at each induction step
-    in the reflexive transitive closure constructs a finite directed walk.
-\end{proof}
-
-\begin{lemma}[Finite cyclic form of a closed directed walk]%
-    \label{lem:directed_closed_walk_finite_cycle}
-    \lean{DirectedWalk.closedConsVertices}
-    \lean{DirectedWalk.closedConsVertices_edge}
-    \lean{DirectedWalk.weight_closedCons_eq_fin_prod}
-    \leanok
-    Every nonempty closed directed walk of length $N$ determines a cyclic
-    family of vertices $v_0,\ldots,v_{N-1}$. Each $v_n\to v_{n+1}$ is an
-    edge, where $v_N=v_0$, and for any edge weights in a commutative monoid,
-    $\operatorname{wt}(w)=\prod_{n=0}^{N-1}\kappa_{v_n,v_{n+1}}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Finite cyclic form of a closed directed
-        walk'']{QICLean2026Blueprint}.
-    Enumerating the sources of the successive edges gives the vertices, with
-    the last edge ending at the initial vertex because the walk is closed. The
-    product identity follows by induction on the number of edges.
-\end{proof}
-
-\begin{lemma}[Closed-walk criterion for vertex phases]%
-    \label{thm:directed_cycle_coboundary}
-    \lean{DirectedWalk.exists_vertex_of_closedWalk_weight_eq_one}
-    \leanok
-    Let $E$ be a directed relation on a set $V$, and suppose that every edge
-    $a\to b$ admits a directed return walk from $b$ to $a$. Let $G$ be a
-    group and assign a weight $\kappa_{a,b}\in G$ to each ordered
-    pair of vertices. As in the graph-theoretic coboundary step that makes the
-    phase choices in \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}
-    coherent across a recurrent support component, if the product of the edge
-    weights along every closed directed walk is one, then there are vertex
-    weights $z_a\in G$ such that $\kappa_{a,b}=z_a^{-1}z_b$ whenever $a\to b$
-    is an edge.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Reachability is an equivalence relation because every edge has a return
-    walk. Choosing one representative vertex in each reachability class and a
-    walk from that representative to every vertex $a$ in its class defines
-    $z_a$ as the product of the edge weights along this walk. If two such walks
-    have the same endpoints, appending a common return walk produces two closed
-    walks of weight one, so the original walk weights agree. Comparing the
-    chosen walk to $b$ with the chosen walk to $a$ followed by the edge
-    $a\to b$ gives $z_b=z_a\kappa_{a,b}$.
+    Induction on the edges of the walk, and on the reflexive transitive closure.
 \end{proof}
 
 \begin{definition}[Horizontal bond fiber of a sector cycle]%
@@ -325,13 +257,9 @@
     \uses{def:mpdo_cyclic_eta_tensor_product}
     For a cyclic sector assignment $(k_n)_{n\in\mathbb Z/N\mathbb Z}$, the
     horizontal bond fiber at $n$ is
-    \begin{align}
-        H_n & =B^R_{k_n}\times B^L_{k_{n+1}}.
-        \notag
-    \end{align}
-    Shifting the left component by one site identifies
-    $\prod_n H_n$ with the vertex-indexed sector fiber used in the cyclic
-    neighboring-operator product.
+    $H_n=B^R_{k_n}\times B^L_{k_{n+1}}$. Shifting the left component by one site
+    identifies $\prod_n H_n$ with the vertex-indexed sector fiber used in the
+    cyclic neighboring-operator product.
 \end{definition}
 
 \begin{lemma}[A cyclic block is a finite Kronecker product]%
@@ -346,9 +274,11 @@
 
 \begin{proof}
     \leanok
-    Expanding both sides entrywise shows that the shifted left component of the
-    bond fiber at site $n+1$ is precisely the left index paired with the right
-    component at site $n$.
+    The left component at site $n+1$ is joined to the right component at site $n$:
+    \begin{tnmath}
+        \[ \tn[trace, gap=1.3]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
+            = \bigotimes_{n=0}^{N-1}\;\tn{ r_{k_n} & l_{k_{n+1}} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Positive rescaling around one sector cycle]%
@@ -361,21 +291,17 @@
     $\eta_{k_n,k_{n+1}}$ is nonzero. If the corresponding cyclic tensor
     product is positive semidefinite, then a coherent positive rescaling along
     the cycle exists: there are nonzero scalars $c_n$ satisfying
-    \begin{align}
-        \prod_{n=0}^{N-1}c_n  & =1,
-        \notag                                           \\
-        c_n\eta_{k_n,k_{n+1}} & \geq0 \quad (0\leq n<N).
-        \notag
-    \end{align}
+    \[
+        \prod_{n=0}^{N-1}c_n=1,
+        \qquad c_n\eta_{k_n,k_{n+1}}\geq0 \quad (0\leq n<N).
+    \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:mpdo_eta_cycle_fin_kronecker,thm:finite_kronecker_positive_rescaling}
-    Reindexing the cyclic sector block by the shared horizontal-bond indices
-    turns its matrix entries into the finite Kronecker product of the
-    consecutive neighboring operators, to which
-    Lemma~\ref{thm:finite_kronecker_positive_rescaling} applies.
+    By Lemma~\ref{lem:mpdo_eta_cycle_fin_kronecker} the block is a finite Kronecker
+    product, to which Lemma~\ref{thm:finite_kronecker_positive_rescaling} applies.
 \end{proof}
 
 \begin{corollary}[Positive rescaling of the concrete sector operators around
@@ -388,25 +314,19 @@
     and fix an $\eta$-structure and a nonzero tail entry. Let $N\geq1$. For a
     cyclic sector assignment $k_0,\ldots,k_{N-1}$, suppose that every
     concrete operator $\eta_{k_n,k_{n+1}}$ obtained from these data is
-    nonzero. Specializing
-    Lemma~\ref{thm:mpdo_eta_cycle_positive_rescaling} to these inverse-map
-    sector operators (whose cyclic product is positive semidefinite by the MPDO
-    property) yields nonzero scalars $c_n$ such that
-    \begin{align}
-        \prod_{n=0}^{N-1}c_n  & =1,
-        \notag                                           \\
-        c_n\eta_{k_n,k_{n+1}} & \geq0 \quad (0\leq n<N).
-        \notag
-    \end{align}
+    nonzero. Then there are nonzero scalars $c_n$ such that
+    \[
+        \prod_{n=0}^{N-1}c_n=1,
+        \qquad c_n\eta_{k_n,k_{n+1}}\geq0 \quad (0\leq n<N).
+    \]
 \end{corollary}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_eta_cycle_positive_rescaling,thm:mpdo_cyclic_eta_posSemidef}
-    Since the fixed-sector cyclic product is positive semidefinite by
-    Lemma~\ref{thm:mpdo_cyclic_eta_posSemidef},
-    Lemma~\ref{thm:mpdo_eta_cycle_positive_rescaling} yields the stated
-    scalars.
+    The cyclic product is positive semidefinite by
+    Lemma~\ref{thm:mpdo_cyclic_eta_posSemidef}; apply
+    Lemma~\ref{thm:mpdo_eta_cycle_positive_rescaling}.
 \end{proof}
 
 \begin{lemma}[The conjugated chain is a congruence]%
@@ -416,36 +336,20 @@
     \leanok
     \uses{def:mpdo_conjugate_physical}
     For every matrix $U$ on the physical space and every $N\ge1$,
-    \begin{align}
-        \rho^{(N)}(\widetilde{\cal K})
-         & =U^{\otimes N} \rho^{(N)}({\cal K})
-        (U^{\otimes N})^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde{\cal K} & \cdots & \widetilde{\cal K} }
+            = \tn[trace]{ U & \cdots & U \\ {\cal K} & \cdots & {\cal K} \\ U^\dagger & \cdots & U^\dagger }, \qquad
+            \rho^{(N)}(\widetilde{\cal K}) = U^{\otimes N}\rho^{(N)}({\cal K})(U^{\otimes N})^\dagger. \]
+    \end{tnmath}
     In particular $\rho^{(N)}(\widetilde{\cal K})\ge0$ whenever
     $\rho^{(N)}({\cal K})\ge0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding the closed trace over bond configurations $g$ (with
-    $g_{N+1}=g_1$) and each conjugated local entry over its two physical
-    indices gives
-    \begin{align}
-        [\rho^{(N)}(\widetilde{\cal K})]_{\sigma,\tau}
-         & =\sum_{g}\prod_{n=1}^{N}
-        \widetilde\kappa_{g_n,g_{n+1}}^{\,\sigma_n\tau_n}
-        \notag                                    \\
-         & =\sum_{g}\prod_{n=1}^{N}\sum_{p_n,q_n}
-        U_{\sigma_n p_n}
-        \kappa_{g_n,g_{n+1}}^{\,p_n q_n}
-        \overline{U_{\tau_n q_n}}.
-        \notag
-    \end{align}
-    Distributing the site product over the physical sums factors the two
-    $U$-products out of the bond sum, which leaves the matrix entry of
-    $U^{\otimes N}\rho^{(N)}({\cal K})(U^{\otimes N})^\dagger$.
-    Positivity is preserved by any congruence.
+    Each tensor of the ring is
+    $\widetilde\kappa_{\beta,\alpha}=U\kappa_{\beta,\alpha}U^\dagger$, and a
+    congruence preserves positivity.
 \end{proof}
 
 \begin{lemma}[Positivity of the projected chain blocks]%
@@ -458,61 +362,22 @@
     \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}, for every
     $N\ge1$ and every cyclic sector assignment $k_1,\ldots,k_N$ with
     $k_{N+1}=k_1$,
-    \begin{align}
-        0
-         & \leq
-        [Q_{k_1}\otimes\cdots\otimes Q_{k_N}]\,\tilde\sigma
-        [Q_{k_1}\otimes\cdots\otimes Q_{k_N}]
-        \notag                                      \\
-         & =\bigotimes_{n=1}^{N}\eta_{k_n,k_{n+1}}.
-        \notag
-    \end{align}
+    \[ \bigotimes_{n=1}^{N}\eta_{k_n,k_{n+1}}\geq0. \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_fixed_sector_cyclic_eta,thm:mpdo_conjugated_chain_congruence}
-    The cyclic tensor product $\Omega_k$ of
-    Definition~\ref{def:mpdo_cyclic_eta_tensor_product} is a diagonal
-    sector block of the basis-conjugated chain by
-    Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}. The conjugated chain is
-    positive semidefinite by
-    Lemma~\ref{thm:mpdo_conjugated_chain_congruence} and the MPDO
-    property, and a principal submatrix of a positive semidefinite matrix
-    is positive semidefinite.
-\end{proof}
-
-\begin{lemma}[Positivity of the diagonal and paired neighboring
-        operators]%
-    \label{thm:mpdo_sector_eta_pair_posSemidef}
-    \lean{MPOTensor.sectorEta_self_posSemidef}
-    \lean{MPOTensor.sectorEta_kronecker_posSemidef}
-    \lean{MPOTensor.exists_smul_posSemidef_sectorEta}
-    \lean{MPOTensor.etaOfSectorTensors_self_posSemidef}
-    \lean{MPOTensor.etaOfSectorTensors_kronecker_posSemidef}
-    \leanok
-    \uses{def:mpdo,def:injective,def:mpdo_sector_eta,thm:mpdo_cyclic_eta_posSemidef,thm:kronecker_factor_positive_rescaling}
-    Let ${\cal K}$ be an injective MPDO with the chosen Hayashi
-    decomposition and a nonzero tail entry. Then for all sectors $k,h$:
-    \begin{enumerate}
-        \item $\eta_{k,k}\ge0$;
-        \item $\eta_{k,h}\otimes\eta_{h,k}\ge0$;
-        \item if $\eta_{k,h}\ne0$ and $\eta_{h,k}\ne0$, there is a scalar
-              $c\ne0$ with $c\,\eta_{k,h}\ge0$, $c^{-1}\eta_{h,k}\ge0$, and
-              $(c\,\eta_{k,h})\otimes(c^{-1}\eta_{h,k})=\eta_{k,h}\otimes
-                  \eta_{h,k}$.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_cyclic_eta_posSemidef,thm:kronecker_factor_positive_rescaling}
-    The chain of length one projected to the sector $k$ is $\eta_{k,k}$ up
-    to the exchange of its two tensor factors, and the chain of length two
-    projected to $(k,h)$ is $\eta_{k,h}\otimes\eta_{h,k}$, both positive by
-    Lemma~\ref{thm:mpdo_cyclic_eta_posSemidef}. The third item, including
-    the Kronecker-product-preserving equality, is
-    Lemma~\ref{thm:kronecker_factor_positive_rescaling}.
+    This product is the diagonal block of the conjugated chain at the sectors
+    $(k_1,\ldots,k_N)$ (Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}); with the
+    projector $Q_k$ onto sector $k$,
+    \begin{tnmath}
+        \[ \tn[trace]{ Q_{k_1} & \cdots & Q_{k_N} \\ \widetilde{\cal K} & \cdots & \widetilde{\cal K} \\ Q_{k_1} & \cdots & Q_{k_N} }
+            = \tn[trace]{ l_{k_1} & r_{k_1} & \cdots & l_{k_N} & r_{k_N} }. \]
+    \end{tnmath}
+    The conjugated chain is positive semidefinite by
+    Lemma~\ref{thm:mpdo_conjugated_chain_congruence}, and so are its principal
+    submatrices.
 \end{proof}
 
 \begin{lemma}[Coherent positive rephasing under recurrent support]%
@@ -521,7 +386,9 @@
     \lean{MPOTensor.exists_rephased_inverseMapPhysicalSectorFactorization}
     \lean{MPOTensor.nonempty_commutingForm_of_recurrentSupport}
     \leanok
-    \uses{def:mpdo_physical_sector_rephasing,def:mpdo_eta_recurrent_support,lem:mpdo_eta_reachability_equivalence,lem:directed_closed_walk_finite_cycle,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling,thm:directed_cycle_coboundary}
+    \uses{def:mpdo_physical_sector_rephasing, def:mpdo_eta_recurrent_support,
+        lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling}
     Let $(\eta_{k,h})$ be a neighboring-operator family for which every
     nonempty cyclic tensor product is positive semidefinite. Suppose, in
     addition, that every nonzero edge $k\to h$ admits a directed return path
@@ -529,8 +396,8 @@
     $z_k^{-1}z_h\,\eta_{k,h}\geq0$ for all $k$ and $h$.
     Consequently, if the neighboring operators arise from the inverse-map
     physical-sector factorization of an injective MPDO and its nonzero
-    support is recurrent, the sector tensors admit a reciprocal rephasing
-    for which all neighboring operators are positive semidefinite. This
+    support is recurrent, the tensor admits a physical-sector factorization
+    all of whose neighboring operators are positive semidefinite. This
     factorization determines the positive commuting nearest-neighbor product
     structure of Proposition~C.8.
 
@@ -546,19 +413,17 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:mpdo_eta_reachability_equivalence,lem:directed_closed_walk_finite_cycle,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling,thm:directed_cycle_coboundary,def:mpdo_physical_sector_rephasing,thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
-    For a nonzero edge, choosing a directed return path and closing it with the
-    edge yields a cyclic tensor product whose positive rescaling gives a scalar
-    making the edge operator positive; retaining its unit-modulus part defines
-    the edge phase. On any closed directed walk, positive rescaling of the
-    associated cyclic tensor product gives phases whose product is one.
-    Uniqueness of the unit phase identifies them edge by edge with the chosen
-    phases. Hence the chosen edge phases have product one around every closed
-    walk. The closed-walk criterion gives
-    $\kappa_{k,h}=z_k^{-1}z_h$ on every nonzero edge. Zero edge operators are
-    already positive semidefinite. Finally, reciprocal rephasing of the left
-    and right sector tensors multiplies each neighboring operator by this
-    phase and preserves the physical-slice factorization. The conditional
+    \uses{lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing,
+        thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+    Close a nonzero edge by a directed return path. Positive rescaling around this
+    cycle gives a scalar that makes the edge operator positive; keep its
+    unit-modulus part as the phase of the edge. Around any closed directed walk
+    positive rescaling gives phases with product one, and by uniqueness they are
+    the chosen ones. By the closed-walk criterion the phase of every nonzero edge
+    is $z_k^{-1}z_h$; zero operators are positive already. Multiplying the left and
+    right sector tensors by reciprocal phases multiplies each neighboring operator
+    by this phase and preserves the physical slices. The conditional
     $\eta$-local construction then gives the positive commuting product data.
 \end{proof}
 
@@ -574,65 +439,31 @@
     \uses{def:mpdo,def:injective,def:is_sal,def:mpdo_sector_eta,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_zero_weight_reparameterized_neighboring_operator,thm:mpdo_sector_virtual_matrix_spanning,thm:mpdo_sector_support_triangle_closure,thm:mpdo_eta_coherent_positive_choice_recurrent}
     Let ${\cal K}$ be an injective MPO tensor satisfying SAL. Then it admits
     a physical-sector factorization for which every neighboring operator
-    $\eta_{k,h}=\sum_a (r_k)_a\otimes(l_h)_a$ is positive semidefinite.
+    \begin{tnmath}
+        \[ \eta_{k,h} = \tn{ r_k & l_h } \]
+    \end{tnmath}
+    is positive semidefinite.
     Zero-weight Hayashi sectors remain in the physical direct sum, but their
     right tensors may be set to zero without changing the physical slices.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_eta_recurrent_support,thm:mpdo_cyclic_eta_posSemidef,thm:mpdo_eta_cycle_positive_rescaling,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_zero_weight_reparameterized_neighboring_operator,thm:mpdo_sector_virtual_matrix_spanning,thm:mpdo_sector_support_triangle_closure,thm:positive_rescaling_phase_unique,thm:directed_cycle_coboundary,thm:mpdo_eta_coherent_positive_choice_recurrent}
-    Setting the right tensor to zero in every zero-weight sector leaves the
-    factorization unchanged because the left tensor already vanishes there,
-    and removes every support edge incident to such a sector. Every remaining
-    endpoint has positive weight. If all virtual matrices in a positive-weight
-    sector vanished, then the corresponding middle-site block of the
-    three-site closure would vanish; this contradicts its Hayashi expression
-    as a nonzero weight times two trace-one sector states. Thus every endpoint
-    of a nonzero edge contains a nonzero virtual matrix. Injectivity gives
-    spanning by all sector virtual matrices, and triangle closure gives
-    recurrence. Since the projected chain identity makes every cyclic Kronecker
-    product positive semidefinite,
+    \uses{def:mpdo_eta_recurrent_support, thm:mpdo_cyclic_eta_posSemidef,
+        thm:mpdo_eta_cycle_positive_rescaling,
+        def:mpdo_zero_weight_reparameterized_inverse_map_factorization,
+        thm:mpdo_zero_weight_reparameterized_neighboring_operator,
+        thm:mpdo_sector_virtual_matrix_spanning, thm:mpdo_sector_support_triangle_closure,
+        thm:positive_rescaling_phase_unique, thm:mpdo_eta_coherent_positive_choice_recurrent}
+    In a zero-weight sector the left tensor vanishes, so the right one may be set
+    to zero without changing the factorization; this removes every support edge at
+    such a sector. If all virtual matrices of a positive-weight sector vanished, so
+    would the corresponding middle-site block of the three-site closure, which is a
+    nonzero weight times two trace-one sector states. Hence both ends of a nonzero
+    edge contain a nonzero virtual matrix. Injectivity gives spanning by all sector
+    virtual matrices, and triangle closure gives recurrence. Every cyclic Kronecker
+    product is positive semidefinite, so
     Lemma~\ref{thm:mpdo_eta_coherent_positive_choice_recurrent} yields the
     coherent vertex rephasing.
 \end{proof}
 
-\begin{lemma}[Positivity choice with symmetric support]%
-    \label{thm:mpdo_eta_positivity_choice_symmetric}
-    \lean{MPOTensor.exists_explicitEtaOperators_sectorEta}
-    \leanok
-    \uses{def:mpdo_explicit_eta_operators,thm:mpdo_sector_eta_pair_posSemidef}
-    In the setting of Lemma~\ref{thm:mpdo_sector_eta_pair_posSemidef},
-    assume in addition that the nonzero neighboring operators occur in
-    symmetric pairs: $\eta_{k,h}=0$ forces $\eta_{h,k}=0$. Then there is a
-    positive semidefinite family $\eta'_{k,h}$ with $\eta'_{k,k}=\eta_{k,k}$
-    and, for every pair of sectors, scalars $c_{k,h}\ne0$ with
-    $\eta'_{k,h}=c_{k,h} \eta_{k,h}$ and
-    $\eta'_{h,k}=c_{k,h}^{-1} \eta_{h,k}$. In particular every two-site
-    block $\eta'_{k,h}\otimes\eta'_{h,k}=\eta_{k,h}\otimes\eta_{h,k}$ of
-    the sector-adapted decomposition is unchanged.
-
-    The source asserts at
-    \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv} that the
-    $\eta$'s can be chosen positive semidefinite, without the
-    symmetric-support hypothesis. That hypothesis excludes a scalar
-    obstruction: a nonzero neighboring operator whose reverse pair
-    vanishes is constrained only by cycles through at least three
-    sectors, and a coherent choice for the whole family can then fail.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_sector_eta_pair_posSemidef,thm:kronecker_factor_positive_rescaling}
-    The diagonal operators are positive by
-    Lemma~\ref{thm:mpdo_sector_eta_pair_posSemidef}, and their scalar is
-    taken to be one. For a pair of distinct sectors, either both
-    neighboring operators vanish and any nonzero scalar works, or both are
-    nonzero by symmetric support and
-    Lemma~\ref{thm:mpdo_sector_eta_pair_posSemidef} gives the
-    reciprocal pair of scalars. Choosing the scalar once per unordered
-    pair makes the two assignments reciprocal, and the block-preserving
-    equality of Lemma~\ref{thm:kronecker_factor_positive_rescaling}
-    applied to that scalar gives
-    $\eta'_{k,h}\otimes\eta'_{h,k}=\eta_{k,h}\otimes\eta_{h,k}$.
-\end{proof}

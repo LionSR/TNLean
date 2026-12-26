@@ -3,52 +3,41 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-import Mathlib.Algebra.Algebra.Equiv
+module
+
+public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # Region-blocked insertion algebra for the normal PEPS Fundamental Theorem
 
-This file builds the region analogue of the edge-blocked insertion-algebra
-correspondence of `TNLean.PEPS.InsertionAlgebra`. For an arbitrary finite region
-`R` and a boundary edge `f` crossing its boundary, the region-inserted
+For an arbitrary finite region `R` and an edge `f` crossing its boundary, the region-inserted
 coefficient `regionInsertedCoeff` inserts a matrix on the bond `f` and contracts
-the region `R` against its set complement `univ \ R`.
-
-The edge-level file produces, for an edge-blocked three-site injective chain, an
-algebra isomorphism `edgeTransferAlgEquiv` between the matrix algebras on the
-chosen bond, matching the edge-inserted coefficients
-(`isEdgeBlockedInsertionAlgebraIsomorphism`). That isomorphism feeds the
-Skolem--Noether step `edgeGaugeFromInsertionAlgebraIsomorphism`, which reads off
-the explicit per-edge gauge matrix.
-
-Here the same target is reached at the region level. The two building blocks that
-are intrinsic to the region contraction are proved unconditionally:
+the region `R` against its set complement `univ \ R`. This file obtains an algebra isomorphism
+between the matrix algebras of the bond `f` in two networks from a map matching these
+coefficients.
 
 * **Injectivity of the inserted matrix** (`regionInsertedCoeff_injective`): two
   matrices giving the same region-inserted coefficient at every physical
-  configuration are equal. This is the region analogue of
-  `edgeInsertedCoeff_injective`. The proof uses linear independence of the
+  configuration are equal. The proof uses linear independence of the
   blocked-region weight family of `R` (in the region physical configuration) and
   of the complement weight family of `univ \ R`, extracting the matrix entry from
   a matrix-unit insertion.
 * **Linearity** of the region-inserted coefficient in the inserted matrix
   (`regionInsertedCoeff_add`, `regionInsertedCoeff_smul`).
 
-The remaining ingredient is the region analogue of the physical-to-virtual
-recovery `physical_to_virtual_insertion`: an explicit per-edge matrix transfer
-`X ↦ Y` with matching region-inserted coefficients and the multiplicativity that
-physical realization supplies at the edge level. This recovery is the one
-genuinely edge-specific step of the edge construction (it rests on the blocked
-middle inverse of `EdgeBlockedThreeSiteInjective`) and is not yet available at
-the region level. It is isolated here as the data of a `RegionInsertionTransfer`,
-whose algebra read-off `RegionInsertionTransfer.fwdAlgEquiv` uses the
-unconditional injectivity and linearity proved in this file, and feeds the
-headline `exists_regionEdgeGauge_of_transfer`.
+The remaining ingredient is a map `X ↦ Y` of bond matrices with matching region-inserted
+coefficients that is multiplicative (arXiv:1804.04964, Section 3, lines 355--485). It enters as the
+data of a `RegionInsertionTransfer`, whose algebra read-off
+`RegionInsertionTransfer.fwdAlgEquiv` uses the unconditional injectivity and
+linearity proved in this file, and feeds the headline `exists_regionEdgeGauge_of_transfer`.
 
-The remaining obligation toward the unconditional region recovery is recorded as
-remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+`exists_regionEdgeGauge_of_blockingData` in
+`TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge` derives the transfer
+data and the gauge from one-edge blocking data; the route is described in
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 ## References
 
@@ -57,6 +46,8 @@ remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
   `inj_isomorph` and Theorem 3, lines 254--582 and 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -169,9 +160,7 @@ injective and every bond dimension is positive.
 
 The positivity hypothesis supplies a base boundary configuration on which the
 distinguished bond `f` can be set to each pair of endpoints; without it the
-boundary-configuration family can be empty and the matrix is unconstrained, which
-is the region analogue of the zero-bond obstruction recorded for
-`edgeInsertedCoeff_injective` in
+boundary-configuration family can be empty and the matrix is unconstrained; see
 `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, the inverse direction
@@ -247,8 +236,7 @@ theorem regionInsertedCoeff_eq_zero_imp (A : Tensor G d) (R : Finset V)
 If two matrices on the boundary edge `f` of `R` give the same region-inserted
 coefficient at every region/complement physical configuration, they are equal,
 provided both the region and its complement are blocked-tensor injective and
-every bond dimension is positive. This is the region analogue of
-`edgeInsertedCoeff_injective`.
+every bond dimension is positive.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 377--457 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -270,35 +258,21 @@ theorem regionInsertedCoeff_injective (A : Tensor G d) (R : Finset V)
     ring
   rwa [sub_eq_zero] at hsub
 
-/-! ### The headline region insertion-algebra isomorphism
+/-! ### The region insertion-algebra isomorphism
 
 The region-inserted coefficient determines the inserted matrix, and it is linear
-in that matrix. To turn this into an algebra isomorphism between the bond matrix
-algebras of two tensors, the missing ingredient is an explicit per-edge matrix
-transfer `X ↦ Y` matching the region-inserted coefficients, together with the
-multiplicativity that physical realization supplies at the edge level. At the
-edge level this transfer is built and proved multiplicative in
-`TNLean.PEPS.InsertionAlgebra` from the physical-to-virtual recovery
-`physical_to_virtual_insertion`; the region analogue of that recovery is not yet
-formalized (remaining obligation 4 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
-
-The transfer is recorded as the data of a `RegionInsertionTransfer`, and the
-headline theorem assembles the algebra isomorphism from that data using the
-unconditional injectivity and linearity above. -/
+in that matrix. Hence a multiplicative map `X ↦ Y` between the bond matrix algebras of
+two tensors that matches the region-inserted coefficients, together with a map in the
+other direction, is an algebra isomorphism. The two maps are the data of a
+`RegionInsertionTransfer`. -/
 
 /-- A region-insertion transfer datum on a boundary edge `f` of `R`: an explicit
 per-edge matrix map `fwd` and its inverse-candidate `bwd`, each matching the
 region-inserted coefficients of the two tensors, with `fwd` multiplicative and
 unital.
 
-This is exactly the data that the region analogue of the physical-to-virtual
-recovery `physical_to_virtual_insertion` must supply. At the edge level the
-corresponding map is `edgeTransferMatrix`, and `fwd_coeff`, `fwd_mul`, `fwd_one`
-correspond to `edgeTransferMatrix_edgeInsertedCoeff`, `edgeTransferMatrix_mul`,
-`edgeTransferMatrix_one`. Isolating it as data keeps the unconditional
-region-level injectivity and linearity separate from the one remaining
-edge-specific recovery step.
+The map comes from recovering a virtual matrix from physical operations on the two
+sides of the bond (`exists_regionEdgeGauge_of_blockingData`).
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -432,12 +406,9 @@ gauge matrix `Z` realizing the transfer as conjugation, and identifies the two
 bond dimensions on the edge `f`. This is the region-level production of the
 per-edge gauge matrix that the two-injective comparison cannot give directly.
 
-**Scope restriction (transfer datum, positive bond dimensions):** the explicit
-transfer datum stands in for the region analogue of the physical-to-virtual
-recovery `physical_to_virtual_insertion`, which is not yet formalized (remaining
-obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`); the
-positivity hypotheses are the region analogue of the positive-bond restriction of
-`isEdgeBlockedInsertionAlgebraIsomorphism`
+**Scope restriction (transfer datum, positive bond dimensions):** the transfer datum is a
+hypothesis here; `exists_regionEdgeGauge_of_blockingData` supplies it from one-edge blocking
+data (`docs/paper-gaps/peps_normal_ft_section3_route.tex`). Bond dimensions are assumed positive
 (`docs/paper-gaps/peps_injective_ft_section3_route.tex`). The algebra isomorphism
 `RegionInsertionTransfer.fwdAlgEquiv` assembled from the transfer datum feeds
 `edgeGaugeFromInsertionAlgebraIsomorphism` to read off the per-edge gauge matrix.

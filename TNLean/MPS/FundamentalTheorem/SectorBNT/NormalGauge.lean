@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The gauge of a normal tensor used for state preparation
@@ -32,6 +39,8 @@ This file proves that reduction and records what it leaves unchanged.
   periodic vector `φ_N/‖φ_N‖` is unchanged by a gauge, and changed only by a phase by a
   rescaling.
 -/
+
+@[expose] public section
 
 open MPTensor
 

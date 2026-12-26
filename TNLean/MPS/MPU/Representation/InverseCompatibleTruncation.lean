@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
-import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Inverse-compatible transport of truncated symmetries
@@ -23,6 +27,8 @@ This is endpoint-coordinate transport after comparison unitarity, not a new
 proof of that comparison. It does not establish `eq:UUU`, a packaged gate
 phase without rank transport, or the finite-group physical-action assertion.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker BigOperators
 

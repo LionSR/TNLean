@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
-import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 
 /-!
 # Primitivity of the active inverse-map sector trace matrix
@@ -39,6 +40,8 @@ three in place of the source's blocking of periodic components. See
 `exists_rephased_inverseMap_activeSectorTraceMatrix_isPrimitive`,
 `exists_positive_physicalSectorFactorization_activeSectorTraceMatrix_isPrimitive_of_isSAL`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

@@ -3,19 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.MPU.Index.FactorFreeSandwich
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import QICLean.Channel.KrausMap.KrausSupportAbsorption
-import QICLean.Kraus.Word
 import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.MPU.Index.FactorFreeSandwich
 import QICLean.Analysis.Topology.MatrixRankClosed
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
 import TNLean.MPS.MPU.Index.ReducedToHatTransport
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
 import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Kraus.Transfer
 
 /-!
@@ -61,6 +66,8 @@ continuous path of tensors generating matrix product unitaries.
 Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188,
 Proposition `prop:continuity-index`, lines 733--818.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators MatrixOrder
 

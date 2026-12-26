@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.Tensor.Chain.Defs
+public import QICLean.Kraus.Blocking
 import QICLean.Kraus.Transfer
 
 /-!
@@ -32,6 +34,8 @@ with the common bond dimension `D` and the same state, to which the blocking her
 
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 section BlockTensor
 

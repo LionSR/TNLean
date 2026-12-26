@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Colimit.DirectLimit
-import QICLean.Analysis.Norm.CStarCompletion
-import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+module
+
+public import Mathlib.Algebra.Colimit.DirectLimit
+public import QICLean.Analysis.Norm.CStarCompletion
+public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Algebraic local and quasi-local C⋆-algebras for general spin systems
@@ -28,7 +31,8 @@ algebra, norm-preserving completion lifters, and sitewise alphabet relabeling eq
 * `SpinSystem.QuasiLocalAlgebra`, `SpinSystem.algebraicToQuasiLocal`,
   `SpinSystem.quasiLocalObservable`, `SpinSystem.QuasiLocalSupportedIn`,
   `SpinSystem.matrixToQuasiLocalObservable`, `SpinSystem.bipartiteMatrixToQuasiLocalObservable`.
-* `SpinSystem.completionEquivOfNormPreserving`, `SpinSystem.relabelQuasiLocalEquiv`.
+* `SpinSystem.completionEquivOfNormPreserving`, `SpinSystem.quasiLocalEquivOfLocal`,
+  `SpinSystem.quasiLocalEquivOfFibers`, `SpinSystem.relabelQuasiLocalEquiv`.
 
 ## References
 
@@ -36,6 +40,8 @@ algebra, norm-preserving completion lifters, and sitewise alphabet relabeling eq
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker
 
@@ -65,6 +71,53 @@ instance instDirectedSystemLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)]
 /-- The algebraic local observable algebra `DirectLimit (LocalAlgebra X) (localAlgebraMap X)`. -/
 abbrev AlgebraicLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :=
   DirectLimit (LocalAlgebra X) (localAlgebraMap X)
+
+/-! The ring, star and `ℂ`-algebra structures of the direct limit are recorded once under short
+names, so that later statements do not carry the directed system inside every instance. -/
+
+section Instances
+
+variable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+
+noncomputable instance instRingAlgebraicLocalAlgebra : Ring (AlgebraicLocalAlgebra X) :=
+  DirectLimit.instRingOfRingHomClass
+
+noncomputable instance instSemiringAlgebraicLocalAlgebra : Semiring (AlgebraicLocalAlgebra X) :=
+  (instRingAlgebraicLocalAlgebra X).toSemiring
+
+noncomputable instance instAlgebraAlgebraicLocalAlgebra : Algebra ℂ (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instStarRingAlgebraicLocalAlgebra : StarRing (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+instance instStarModuleAlgebraicLocalAlgebra : StarModule ℂ (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra :
+    NonUnitalNonAssocSemiring (AlgebraicLocalAlgebra X) :=
+  (instSemiringAlgebraicLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidAlgebraicLocalAlgebra :
+    AddCommMonoid (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleAlgebraicLocalAlgebra : Module ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toModule
+
+noncomputable instance instAddAlgebraicLocalAlgebra : Add (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAdd
+
+noncomputable instance instMulAlgebraicLocalAlgebra : Mul (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toMul
+
+noncomputable instance instSMulAlgebraicLocalAlgebra : SMul ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toSMul
+
+noncomputable instance instStarAlgebraicLocalAlgebra : Star (AlgebraicLocalAlgebra X) :=
+  (instStarRingAlgebraicLocalAlgebra X).toStar
+
+end Instances
 
 /-- The canonical inclusion of a finite-region local algebra into `AlgebraicLocalAlgebra X`. -/
 noncomputable def localObservable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
@@ -134,19 +187,6 @@ lemma algebraicLocalAlgebra_starAlgHom_ext {f g : AlgebraicLocalAlgebra X →⋆
   ext x
   induction x using DirectLimit.induction with
   | _ Λ A => exact DFunLike.congr_fun (h Λ) A
-
-lemma algebraicLocalAlgebraLift_unique
-    (g : (Λ : Finset V) → LocalAlgebra X Λ →⋆ₐ[ℂ] B)
-    (hg : ∀ (Λ Γ : Finset V) (h : Λ ⊆ Γ) (A : LocalAlgebra X Λ),
-      g Γ (localInclusion h A) = g Λ A)
-    (f : AlgebraicLocalAlgebra X →⋆ₐ[ℂ] B)
-    (hf : ∀ Λ, f.comp (localObservable X Λ) = g Λ) :
-    f = algebraicLocalAlgebraLift g hg := by
-  apply algebraicLocalAlgebra_starAlgHom_ext
-  intro Λ
-  rw [hf]
-  ext A
-  exact (algebraicLocalAlgebraLift_localObservable g hg Λ A).symm
 
 end UniversalProperty
 
@@ -250,6 +290,7 @@ noncomputable instance instNormedAddCommGroupAlgebraicLocalAlgebra (X : V → Ty
 noncomputable instance instNormedRingAlgebraicLocalAlgebra (X : V → Type*)
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)] :
     NormedRing (AlgebraicLocalAlgebra X) where
+  toRing := instRingAlgebraicLocalAlgebra X
   dist_eq _ _ := rfl
   norm_mul_le A B := by
     induction A, B using DirectLimit.induction₂ with
@@ -292,6 +333,55 @@ variable {V : Type*} [DecidableEq V]
 abbrev QuasiLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     [∀ v, Nonempty (X v)] :=
   UniformSpace.Completion (AlgebraicLocalAlgebra X)
+
+/-! As for the direct limit, the C⋆-algebra structure of the completion is recorded once under
+short names. -/
+
+section Instances
+
+variable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
+
+noncomputable instance instCStarAlgebraQuasiLocalAlgebra : CStarAlgebra (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.instCStarAlgebra
+
+noncomputable instance instRingQuasiLocalAlgebra : Ring (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.ring
+
+noncomputable instance instSemiringQuasiLocalAlgebra : Semiring (QuasiLocalAlgebra X) :=
+  (instRingQuasiLocalAlgebra X).toSemiring
+
+noncomputable instance instAlgebraQuasiLocalAlgebra : Algebra ℂ (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.algebra (AlgebraicLocalAlgebra X) ℂ
+
+noncomputable instance instStarRingQuasiLocalAlgebra : StarRing (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.instStarRing
+
+instance instStarModuleQuasiLocalAlgebra : StarModule ℂ (QuasiLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instNonUnitalNonAssocSemiringQuasiLocalAlgebra :
+    NonUnitalNonAssocSemiring (QuasiLocalAlgebra X) :=
+  (instSemiringQuasiLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidQuasiLocalAlgebra : AddCommMonoid (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleQuasiLocalAlgebra : Module ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toModule
+
+noncomputable instance instAddQuasiLocalAlgebra : Add (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAdd
+
+noncomputable instance instMulQuasiLocalAlgebra : Mul (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toMul
+
+noncomputable instance instSMulQuasiLocalAlgebra : SMul ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toSMul
+
+noncomputable instance instStarQuasiLocalAlgebra : Star (QuasiLocalAlgebra X) :=
+  (instStarRingQuasiLocalAlgebra X).toStar
+
+end Instances
 
 /-- Dense canonical embedding `AlgebraicLocalAlgebra X →⋆ₐ[ℂ] QuasiLocalAlgebra X`. -/
 noncomputable def algebraicToQuasiLocal (X : V → Type*) [∀ v, Fintype (X v)]
@@ -559,79 +649,113 @@ lemma completionEquivOfNormPreserving_quasiLocalObservable
 
 end CompletionEquiv
 
+/-! ### Compatible isomorphisms of the local algebras -/
+
+section LocalEquivs
+
+variable {V W : Type*} [DecidableEq V] [DecidableEq W]
+  {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
+  {Y : W → Type*} [∀ w, Fintype (Y w)] [∀ w, DecidableEq (Y w)] [∀ w, Nonempty (Y w)]
+  {R : Finset V → Finset W} (e : ∀ Λ, LocalAlgebra X Λ ≃⋆ₐ[ℂ] LocalAlgebra Y (R Λ))
+  (hR : ∀ Λ Γ, Λ ⊆ Γ → R Λ ⊆ R Γ)
+  (he : ∀ Λ Γ (h : Λ ⊆ Γ) (A : LocalAlgebra X Λ),
+    e Γ (localInclusion h A) = localInclusion (hR Λ Γ h) (e Λ A))
+  (hc : ∀ Δ, ∃ Λ, Δ ⊆ R Λ)
+
+/-- Isomorphisms of the local algebras of `Λ` and `R Λ` that commute with inclusions give an
+isomorphism of the algebras of local observables, if every region lies in some `R Λ`. -/
+noncomputable def algebraicEquivOfLocal :
+    AlgebraicLocalAlgebra X ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra Y :=
+  let f := algebraicLocalAlgebraLift
+    (fun Λ ↦ (localObservable Y (R Λ)).comp (e Λ).toStarAlgHom) fun Λ Γ h A ↦ by
+      simp only [StarAlgHom.comp_apply, StarAlgEquiv.toStarAlgHom_apply]
+      rw [he Λ Γ h A, localObservable_localInclusion]
+  StarAlgEquiv.ofBijective f ⟨(AddMonoidHomClass.isometry_of_norm f fun x ↦
+      x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (e Λ) A).injective, fun x ↦ by
+    induction x using DirectLimit.induction with | _ Δ B =>
+    obtain ⟨Λ, h⟩ := hc Δ
+    refine ⟨localObservable X Λ ((e Λ).symm (localInclusion h B)), ?_⟩
+    simp only [f, algebraicLocalAlgebraLift_localObservable, StarAlgHom.comp_apply,
+      StarAlgEquiv.toStarAlgHom_apply, StarAlgEquiv.apply_symm_apply,
+      localObservable_localInclusion]
+    rfl⟩
+
+/-- The isomorphism of quasi-local algebras given by compatible isomorphisms of local algebras. -/
+noncomputable def quasiLocalEquivOfLocal : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra Y :=
+  completionEquivOfNormPreserving (algebraicEquivOfLocal e hR he hc) fun x ↦
+    x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (e Λ) A
+
+theorem quasiLocalEquivOfLocal_quasiLocalObservable (Λ : Finset V) (A : LocalAlgebra X Λ) :
+    quasiLocalEquivOfLocal e hR he hc (quasiLocalObservable X Λ A) =
+      quasiLocalObservable Y (R Λ) (e Λ A) :=
+  completionEquivOfNormPreserving_quasiLocalObservable _ _ Λ A
+
+/-- The observables of `Λ` are carried onto the observables of `R Λ`. -/
+theorem quasiLocalEquivOfLocal_range (Λ : Finset V) :
+    (quasiLocalObservable X Λ).range.map (quasiLocalEquivOfLocal e hR he hc).toStarAlgHom =
+      (quasiLocalObservable Y (R Λ)).range := by
+  ext z
+  constructor
+  · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
+    exact ⟨e Λ A, (quasiLocalEquivOfLocal_quasiLocalObservable e hR he hc Λ A).symm⟩
+  · rintro ⟨B, rfl⟩
+    exact ⟨_, ⟨(e Λ).symm B, rfl⟩,
+      (quasiLocalEquivOfLocal_quasiLocalObservable e hR he hc Λ _).trans
+        (congrArg _ ((e Λ).apply_symm_apply B))⟩
+
+end LocalEquivs
+
+section FiberEquiv
+
+variable {V W : Type*} [DecidableEq V] [DecidableEq W]
+  {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
+  {Y : W → Type*} [∀ w, Fintype (Y w)] [∀ w, DecidableEq (Y w)] [∀ w, Nonempty (Y w)]
+  {π : W → V} (e : ∀ v, X v ≃ ((w : {w // π w = v}) → Y w))
+  {R : Finset V → Finset W} (hR : ∀ Λ w, w ∈ R Λ ↔ π w ∈ Λ)
+
+/-- If the alphabet of every site `v` is the product of the alphabets of the sites `w` with
+`π w = v`, the two quasi-local algebras are isomorphic. -/
+noncomputable def quasiLocalEquivOfFibers : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra Y :=
+  quasiLocalEquivOfLocal (fun Λ ↦ fiberLocalEquiv e (hR Λ))
+    (fun _ _ h w hw ↦ (hR _ w).mpr (h ((hR _ w).mp hw)))
+    (fun _ _ h ↦ fiberLocalEquiv_localInclusion e _ _ h _)
+    fun Δ ↦ ⟨Δ.image π, fun w hw ↦ (hR _ w).mpr (Finset.mem_image_of_mem π hw)⟩
+
+/-- The observables of `Λ` are carried onto the observables of its preimage. -/
+theorem quasiLocalEquivOfFibers_range (Λ : Finset V) :
+    (quasiLocalObservable X Λ).range.map (quasiLocalEquivOfFibers e hR).toStarAlgHom =
+      (quasiLocalObservable Y (R Λ)).range :=
+  quasiLocalEquivOfLocal_range (fun Λ ↦ fiberLocalEquiv e (hR Λ)) _
+    (fun _ _ h ↦ fiberLocalEquiv_localInclusion e _ _ h _) _ Λ
+
+end FiberEquiv
+
 section RelabelQuasiLocal
 
 variable {V : Type*} [DecidableEq V]
   {X Y : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
   [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)]
 
-/-- Star-algebra equivalence on algebraic local algebras induced by sitewise alphabet relabeling. -/
-noncomputable def relabelAlgebraicEquiv (e : ∀ v, X v ≃ Y v) :
-    AlgebraicLocalAlgebra X ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra Y := by
-  let fwd : AlgebraicLocalAlgebra X →⋆ₐ[ℂ] AlgebraicLocalAlgebra Y :=
-    algebraicLocalAlgebraLift
-      (fun Λ ↦ (localObservable Y Λ).comp (relabelLocalEquiv e Λ).toStarAlgHom)
-      (fun _ _ h A ↦ by
-        change localObservable Y _ (relabelLocalEquiv e _ (localInclusion h A)) = _
-        rw [relabelLocalEquiv_localInclusion, localObservable_localInclusion]; rfl)
-  let bwd : AlgebraicLocalAlgebra Y →⋆ₐ[ℂ] AlgebraicLocalAlgebra X :=
-    algebraicLocalAlgebraLift
-      (fun Λ ↦ (localObservable X Λ).comp (relabelLocalEquiv e Λ).symm.toStarAlgHom)
-      (fun _ _ h A ↦ by
-        change localObservable X _ ((relabelLocalEquiv e _).symm (localInclusion h A)) = _
-        have hcomm : (relabelLocalEquiv e _).symm (localInclusion h A) =
-            localInclusion h ((relabelLocalEquiv e _).symm A) :=
-          (relabelLocalEquiv e _).injective <| by
-            change relabelLocalEquiv e _ ((relabelLocalEquiv e _).symm (localInclusion h A)) =
-              relabelLocalEquiv e _ (localInclusion h ((relabelLocalEquiv e _).symm A))
-            rw [StarAlgEquiv.apply_symm_apply, relabelLocalEquiv_localInclusion,
-              StarAlgEquiv.apply_symm_apply]
-        rw [hcomm, localObservable_localInclusion]; rfl)
-  exact
-    { __ := fwd
-      invFun := bwd
-      left_inv := fun x ↦ by
-        induction x using DirectLimit.induction with
-        | _ Λ A =>
-          change localObservable X Λ ((relabelLocalEquiv e Λ).symm (relabelLocalEquiv e Λ A)) =
-            localObservable X Λ A
-          rw [StarAlgEquiv.symm_apply_apply]
-      right_inv := fun x ↦ by
-        induction x using DirectLimit.induction with
-        | _ Λ A =>
-          change localObservable Y Λ (relabelLocalEquiv e Λ ((relabelLocalEquiv e Λ).symm A)) =
-            localObservable Y Λ A
-          rw [StarAlgEquiv.apply_symm_apply]
-      map_smul' := map_smul fwd }
-
 /-- Star-algebra equivalence on quasi-local algebras induced by sitewise alphabet relabeling. -/
 noncomputable def relabelQuasiLocalEquiv [∀ v, Nonempty (X v)] [∀ v, Nonempty (Y v)]
     (e : ∀ v, X v ≃ Y v) : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra Y :=
-  completionEquivOfNormPreserving (relabelAlgebraicEquiv e) fun x ↦
-    x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (relabelLocalEquiv e Λ) A
+  quasiLocalEquivOfLocal (R := id) (relabelLocalEquiv e) (fun _ _ ↦ id)
+    (fun _ _ ↦ relabelLocalEquiv_localInclusion e) fun Δ ↦ ⟨Δ, subset_rfl⟩
 
 /-- `relabelQuasiLocalEquiv` intertwines finite-region embeddings. -/
 theorem relabelQuasiLocalEquiv_quasiLocalObservable [∀ v, Nonempty (X v)] [∀ v, Nonempty (Y v)]
     (e : ∀ v, X v ≃ Y v) (Λ : Finset V) (A : LocalAlgebra X Λ) :
     relabelQuasiLocalEquiv e (quasiLocalObservable X Λ A) =
       quasiLocalObservable Y Λ (relabelLocalEquiv e Λ A) :=
-  completionEquivOfNormPreserving_quasiLocalObservable _ _ Λ A
+  quasiLocalEquivOfLocal_quasiLocalObservable (R := id) _ _ _ _ Λ A
 
 /-- `relabelQuasiLocalEquiv` carries each finite-region subalgebra onto the corresponding
 finite-region subalgebra. -/
 theorem relabelQuasiLocalEquiv_range [∀ v, Nonempty (X v)] [∀ v, Nonempty (Y v)]
     (e : ∀ v, X v ≃ Y v) (Λ : Finset V) :
     (quasiLocalObservable X Λ).range.map (relabelQuasiLocalEquiv e).toStarAlgHom =
-      (quasiLocalObservable Y Λ).range := by
-  ext z
-  constructor
-  · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
-    exact ⟨relabelLocalEquiv e Λ A, (relabelQuasiLocalEquiv_quasiLocalObservable e Λ A).symm⟩
-  · rintro ⟨B, rfl⟩
-    refine ⟨quasiLocalObservable X Λ ((relabelLocalEquiv e Λ).symm B), ⟨_, rfl⟩, ?_⟩
-    change relabelQuasiLocalEquiv e (quasiLocalObservable X Λ ((relabelLocalEquiv e Λ).symm B)) =
-      quasiLocalObservable Y Λ B
-    rw [relabelQuasiLocalEquiv_quasiLocalObservable, StarAlgEquiv.apply_symm_apply]
+      (quasiLocalObservable Y Λ).range :=
+  quasiLocalEquivOfLocal_range (R := id) _ _ _ _ Λ
 
 end RelabelQuasiLocal
 

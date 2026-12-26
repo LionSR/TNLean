@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.PatchRewrite
+module
+
+public import TNLean.PEPS.Approximation.PatchRewrite
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Branches of a small-patch rewrite
@@ -27,7 +30,7 @@ affected old hole. This file proves:
   whole-group truncation can be chosen so that `N g / √k ≤ δ / 2`.
 
 The network of a branch, its truncation by Lemma 6.2 and the assembly of `M_a` are in
-`TNLean.PEPS.Approximation.PatchRewriteTruncation`.
+`TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteTruncation`.
 
 ## Main definitions
 
@@ -62,6 +65,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -437,7 +442,6 @@ for all large `L`.
 Polynomial-PEPS manuscript, `05-frames.tex`, lines 217–218 and 343–344. -/
 theorem rewrite_error_le_inv_pow_twenty {L : ℝ} (hL : 1 ≤ L) {c : ℕ}
     (hc : (c + 1 : ℝ) ≤ L ^ 10) : (L ^ 30)⁻¹ + c * (L ^ 60)⁻¹ ≤ (L ^ 20)⁻¹ := by
-  have hL0 : 0 < L := by linarith
   have h60 : (L ^ 60)⁻¹ ≤ (L ^ 30)⁻¹ :=
     inv_anti₀ (by positivity) (pow_le_pow_right₀ hL (by norm_num))
   calc (L ^ 30)⁻¹ + c * (L ^ 60)⁻¹ ≤ (L ^ 30)⁻¹ + c * (L ^ 30)⁻¹ := by gcongr

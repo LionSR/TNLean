@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: physical unitarity of the two-qubit group tensors
@@ -70,6 +72,8 @@ subsection "The two-qubit group tensors" (lines 243–407); it is a verification
 source.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix
 namespace Z2Z2Condensation
@@ -81,8 +85,8 @@ private theorem gmul_gmul_self (g a : Fin 4) : gmul g (gmul g a) = a := by decid
 def physicalShift (g : Fin 4) (N : ℕ) : Equiv.Perm (Fin N → Fin 4) where
   toFun t n := gmul g (t n)
   invFun t n := gmul g (t n)
-  left_inv t := funext fun n => gmul_gmul_self g (t n)
-  right_inv t := funext fun n => gmul_gmul_self g (t n)
+  left_inv t := funext fun n => by exact gmul_gmul_self g (t n)
+  right_inv t := funext fun n => by exact gmul_gmul_self g (t n)
 
 /-- The outgoing bond records the second input bit for bond-two tensors. -/
 def physicalBond : (g : Fin 4) → Fin 4 → Fin (bondDim g)
@@ -100,12 +104,19 @@ theorem symTensor_apply (g o i : Fin 4) (l r : Fin (bondDim g)) :
     symTensor g (o, i) l r =
       if o = gmul g i ∧ r = physicalBond g i then
         (-1 : ℂ) ^ (l.val * (i.val % 2)) else 0 := by
-  fin_cases g <;> simp only [bondDim] at l r ⊢ <;>
-    fin_cases o <;> fin_cases i <;> fin_cases l <;> fin_cases r <;>
-    simp [symTensor, eTensor, yTensor, xTensor, xyTensor, eIntTensor,
-      yIntTensor, xIntTensor, xyIntTensor, complexOfInt, gmul, physicalBond,
-      Fin.modNat]
-
+  have hcast : ∀ {D : ℕ} (M : Fin 4 × Fin 4 → Matrix (Fin D) (Fin D) ℤ) (g : Fin 4)
+      (b : Fin 4 → Fin D) (_ : ∀ o i, M (o, i) = Matrix.of fun l r =>
+        if o = gmul g i ∧ r = b i then (-1) ^ (l.val * (i.val % 2)) else 0) (o i : Fin 4)
+      (l r : Fin D), complexOfInt (M (o, i)) l r =
+        if o = gmul g i ∧ r = b i then (-1 : ℂ) ^ (l.val * (i.val % 2)) else 0 := by
+    intro D M g b h o i l r
+    rw [complexOfInt_apply, h, Matrix.of_apply]
+    split_ifs <;> simp
+  match g with
+  | 0 => exact hcast eIntTensor 0 (physicalBond 0) (by decide +kernel) o i l r
+  | 1 => exact hcast yIntTensor 1 (physicalBond 1) (by decide +kernel) o i l r
+  | 2 => exact hcast xIntTensor 2 (physicalBond 2) (by decide +kernel) o i l r
+  | 3 => exact hcast xyIntTensor 3 (physicalBond 3) (by decide +kernel) o i l r
 
 variable {N : ℕ} [NeZero N]
 

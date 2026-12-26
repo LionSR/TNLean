@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.IdentityIndex
+public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.Examples.Shift.ShiftStandardForms
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 
 /-!
@@ -30,6 +35,8 @@ equal determinants) for even `d`.
   `MPOTensor.shiftExampleU₃_strictlyEquivalentUnderSymmetry_conjugation`: the proposition.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 open Matrix
 
@@ -44,7 +51,7 @@ private theorem mapStar_tensorProduct {d₁ d₂ D₁ D₂ : ℕ} (A : MPOTensor
   simp only [mapStar, tensorProduct]
   rw [show ∀ M : Matrix _ _ ℂ, (reindex finProdFinEquiv finProdFinEquiv M).map (starRingEnd ℂ) =
       reindex finProdFinEquiv finProdFinEquiv (M.map (starRingEnd ℂ)) from fun _ ↦ rfl,
-    map_star_kronecker]
+    Matrix.map_star_kronecker]
 
 private theorem mapStar_rightShiftTensor : mapStar (rightShiftTensor d) = rightShiftTensor d := by
   funext ⟨i, j⟩
@@ -71,7 +78,7 @@ private theorem mapStar_identityMPUTensor :
 private theorem mpo_blockOp_two_map_star_of_mapStar {q D : ℕ} {U : MPOTensor q D}
     (h : mapStar U = U) (N : ℕ) :
     mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N).map (starRingEnd ℂ) := by
-  rw [← mpo_map_star, ← blockOp_two_mapStar, h]
+  rw [← mpo_map_star, mapStar_blockOp, h]
 
 /-- `U₁` is real. -/
 theorem shiftExampleU₁_mapStar : mapStar (shiftExampleU₁ d) = shiftExampleU₁ d := by
@@ -213,7 +220,7 @@ private theorem map_star_swapTensorSwapMatrix :
     ext ⟨a, b⟩ ⟨i, j⟩
     simp only [map_apply, swapMatrix_apply]
     split_ifs <;> simp
-  rw [swapTensorSwapMatrix, map_star_kronecker, h]
+  rw [swapTensorSwapMatrix, Matrix.map_star_kronecker, h]
 
 private theorem map_star_reindex_shift {X : Matrix ((Fin d × Fin d) × (Fin d × Fin d))
     ((Fin d × Fin d) × (Fin d × Fin d)) ℂ} (hX : X.map (starRingEnd ℂ) = X) :

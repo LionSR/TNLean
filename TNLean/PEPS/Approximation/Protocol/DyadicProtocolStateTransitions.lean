@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
 
 /-!
 # The main frame from one event to the next
@@ -24,6 +28,8 @@ the root party (`mainState_zero`).
 * Polynomial-PEPS manuscript (September 24, 2026), §7, `06-geometry.tex`: the repainting by levels
   (lines 82–100), the resizes (lines 127–131), and the initial copy (lines 658–661).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)
@@ -186,7 +192,6 @@ theorem eventMain_inr_succ (hk : 1 ≤ k) {i : ℕ} (hi : i < (eventSchedule k).
       have hJ' := isScheduled_getElem hi1
       rw [he'] at hr1 hr2 hJ'
       change 0 < (J'.1 : ℕ) at hJ'
-      have hJ'k := Nat.lt_succ_iff.1 J'.1.isLt
       rw [ProtocolEvent.rank_inr, hrJ] at hr1 hr2
       have hJJ : (J'.1 : ℕ) = J.1 := by omega
       simp only [eventMain]
@@ -250,7 +255,6 @@ theorem eventMain_inl_succ (hk : 1 ≤ k) {i : ℕ} (hi : i < (eventSchedule k).
       have hJ' := isScheduled_getElem hi1
       rw [he'] at hr1 hr2 hJ'
       change 0 < (J'.1 : ℕ) at hJ'
-      have hJ'k := Nat.lt_succ_iff.1 J'.1.isLt
       rw [ProtocolEvent.rank_inr, hrS] at hr1 hr2
       have hJS : (J'.1 : ℕ) = S.1 := by omega
       have hall := inRoot_subset_repaintedBlocks hi he fun h => by

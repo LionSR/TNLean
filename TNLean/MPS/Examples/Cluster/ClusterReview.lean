@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.Cluster
+module
+
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state: the review tensor and the controlled-`Z` construction
@@ -80,6 +83,8 @@ Pauli `Z`, and the vector is `|-⟩`. These are the values the trace formula giv
 - [arXiv:quant-ph/0311130](https://arxiv.org/abs/quant-ph/0311130) --
   Verstraete, Cirac, *Valence bond solids for quantum computation*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -194,7 +199,7 @@ private lemma list_prod_controlledZ_apply {N : ℕ} (l : List (Fin N × Fin N))
   induction l with
   | nil => simp
   | cons p l ih =>
-      simp only [List.map_cons, List.prod_cons, Module.End.mul_apply, controlledZ_apply, ih]
+      simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, controlledZ_apply, ih]
       ring
 
 /-- The ring of controlled-`Z` gates multiplies the coefficient of `|s⟩` by
@@ -242,7 +247,7 @@ theorem clusterTensorRMP_eq_transpose (i : Fin 2) :
     simp [clusterTensorRMP, clusterTensor]
 
 /-- The unnormalized Hadamard matrix `!![1, 1; 1, -1]` as a virtual gauge. -/
-private def hadamardGauge : GL (Fin 2) ℂ :=
+def hadamardGauge : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 1; 1, -1] (by norm_num [Matrix.det_fin_two])
 
 private lemma hadamardGauge_val :
@@ -473,7 +478,7 @@ boundary state. Physical endpoint order is proved separately in
 theorem clusterBlockedRMP_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlockedRMP (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlockedRMP clusterBlockedRMP_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlockedRMP clusterBlockedRMP_isInjective.isNormal
     clusterZ2Z2Action clusterBlockedRMP_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) (Matrix.PosDef.smul_one (by norm_num))
     (by rw [Matrix.trace_smul_one]; norm_num)

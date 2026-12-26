@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Depth bounds with conditioning varying between tree levels
@@ -29,6 +34,8 @@ Merging Lemma `lem:merging`, lines 2145--2156, and the depth recurrence
 in the proof of Theorem `prop:app:main`, lines 2380--2422.
 The bounds with varying conditioning are derived here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

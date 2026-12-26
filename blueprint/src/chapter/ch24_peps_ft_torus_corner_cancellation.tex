@@ -1,6 +1,12 @@
 \subsection{Overlapping-window corner cancellation}
 \label{subsec:peps_torus_overlap_corner_cancellation}
 
+\begin{tntensors}
+    \tndeclare{C}{mps, yellow, left=none, up[heavy], right[heavy]}
+    \tndeclare{\Phi}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Corner extension of a region insert]
     \label{def:peps_corner_extension}
     \lean{TNLean.PEPS.nestedThreeBlockGeometry}
@@ -12,19 +18,15 @@
     $\partial R$ and $\partial S$, and the non-crossing bond-dimension product
     $P_{V\setminus S}$ of $V\setminus S$, define the bare and normalized corner
     extensions \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS} by
-    \begin{align}
-        \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}
-         & =
-        \sum_{\mu\in \partial R}
-        C_{\mu,\sigma|_R}
-        \Phi_{R,S}(\mu,\sigma|_{S\setminus R},\nu),
-        \label{eq:peps_bare_corner_extension} \\
-        \Ext_{R\subseteq S}(C)_{\nu,\sigma}
-         & =
-        P_{V\setminus S}^{-1}
-        \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}.
-        \label{eq:peps_norm_corner_extension}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}
+             & = \tn[gap=1.3]{ C : up[heavy]=\sigma|_R & \Phi_{R,S} : up[heavy]=\sigma|_{S\setminus R}, right[heavy]=\nu \\
+                \partial R : below \wire C, \Phi_{R,S} } \label{eq:peps_bare_corner_extension} \\
+            \Ext_{R\subseteq S}(C)_{\nu,\sigma}
+             & = P_{V\setminus S}^{-1}\,\overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma} \label{eq:peps_norm_corner_extension}
+        \end{align}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[State preservation under corner extension]
@@ -36,81 +38,12 @@
     $\Psi_{A,R,C}=\Psi_{A,S,\Ext_{R\subseteq S}(C)}$.
 \end{lemma}
 \begin{proof}\leanok
-    Separating $S\setminus R$ from $V\setminus S$ and substituting~(\ref{eq:peps_norm_corner_extension})
-    gives, for every $\tau$,
-    \begin{align}
-        \Psi_{A,S,\Ext_{R\subseteq S}(C)}(\tau)
-         & =
-        P_{V\setminus S}^{-1}\,P_{V\setminus S}
-        \Psi_{A,R,C}(\tau)
-        =
-        \Psi_{A,R,C}(\tau).
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Consecutive horizontal windows have equal corner extensions]
-    \label{thm:peps_horizontal_consecutive_window_extend_eq}
-    \lean{TNLean.PEPS.horizontalConsecutiveWindow_extend_eq}
-    \leanok
-    \uses{def:peps_corner_extension,thm:peps_corner_extension_state_preserves}
-    Assume the one-orientation $L\times K$ window-injectivity hypotheses,
-    positive bond dimensions, and $2\le L$,
-    $2\le K$, $2L+1\le W$, and $2K+1\le H$. If horizontally consecutive
-    $L\times K$ windows $W_1,W_2$ with $(L+1)\times K$ union $U=W_1\cup W_2$
-    carry inserts $C_1,C_2$ with $\Psi_{A,W_1,C_1}=\Psi_{A,W_2,C_2}$, then
-    \begin{align}
-        \Ext_{W_1\subseteq U}(C_1)
-         & =
-        \Ext_{W_2\subseteq U}(C_2).
-        \label{eq:peps_horizontal_consecutive_extend_eq}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_corner_extension_state_preserves},
-    \begin{align}
-        \Psi_{A,U,\Ext_{W_1\subseteq U}(C_1)}
-        =\Psi_{A,W_1,C_1}
-        =\Psi_{A,W_2,C_2}
-        =\Psi_{A,U,\Ext_{W_2\subseteq U}(C_2)},
-        \notag
-    \end{align}
-    and injectivity of $U$ gives~(\ref{eq:peps_horizontal_consecutive_extend_eq}).
+    Contracting $S\setminus R$ with $V\setminus S$ gives
+    $\Psi_{A,S,\overline{\Ext}_{R\subseteq S}(C)}=P_{V\setminus S}\Psi_{A,R,C}$, and~(\ref{eq:peps_norm_corner_extension})
+    cancels the factor.
 \end{proof}
 
 \input{chapter/ch24_peps_ft_torus_bond_uniform}
-
-\begin{lemma}[Patch-extended equality of the staircase end windows]
-    \label{thm:peps_horizontal_staircase_patch_extend_eq}
-    \lean{TNLean.PEPS.horizontalStaircase_patch_extend_eq}
-    \leanok
-    \uses{def:peps_horizontal_staircase_patch,thm:peps_corner_extension_state_preserves}
-    Assume positive bond dimensions, $0<L$, $0<K$, $2L\le W$, and $2K\le H$. If
-    $\Psi_{A,W_{\mathrm{right}},C_0}=\Psi_{A,W_{\mathrm{left}},C_{\mathrm{end}}}$,
-    then on the staircase patch $P$,
-    \begin{align}
-        \Psi_{A,P,\Ext_{W_{\mathrm{right}}\subseteq P}(C_0)}
-         & =
-        \Psi_{A,P,\Ext_{W_{\mathrm{left}}\subseteq P}(C_{\mathrm{end}})}.
-        \label{eq:peps_staircase_patch_extend_eq}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_corner_extension_state_preserves},
-    \begin{align}
-        \Psi_{A,P,\Ext_{W_{\mathrm{right}}\subseteq P}(C_0)}
-        =\Psi_{A,W_{\mathrm{right}},C_0}
-        =\Psi_{A,W_{\mathrm{left}},C_{\mathrm{end}}}
-        =\Psi_{A,P,\Ext_{W_{\mathrm{left}}\subseteq P}(C_{\mathrm{end}})}.
-        \notag
-    \end{align}
-\end{proof}
-
-% The end-pair stripping under full complement injectivity has been retired: at the
-% corollary's minimal size $V\setminus S$ is not blocked-tensor injective, so its hypothesis
-% is not derivable.  The faithful Step~3 is the open-boundary shared-corner cancellation
-% \ref{thm:peps_staircase_pair_insert_eq_open}, which inverts only the injective completed
-% corner $Q$ and never $V\setminus S$.
 
 \begin{lemma}[Two-block merge collapse]
     \label{lem:peps_two_block_merge_collapse}
@@ -133,7 +66,7 @@
                 \eta|_{\partial(V\setminus K_1)}=c_1,
                 \eta|_{\partial H_2}=c_2}}
         F_1(\eta)F_2(\eta).
-        \label{eq:peps_two_block_merge_collapse}
+        \notag
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
@@ -149,20 +82,14 @@
     \uses{def:peps_corner_extension,lem:peps_two_block_merge_collapse}
     For nested regions $R\subseteq S\subseteq P$
     \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS},
-    \begin{align}
-        \sum_{\nu\in\partial S}
-        \Phi_{R,S}(\mu,\sigma|_{S\setminus R},\nu)
-        \Phi_{S,P}(\nu,\sigma|_{P\setminus S},\omega)
-         & =
-        P_{V\setminus S}
-        \Phi_{R,P}(\mu,\sigma|_{P\setminus R},\omega).
-        \label{eq:peps_corner_kernel_comp}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn[gap=1.4]{ \Phi_{R,S} : left[heavy]=\mu, up[heavy]=\sigma|_{S\setminus R} & \Phi_{S,P} : up[heavy]=\sigma|_{P\setminus S}, right[heavy]=\omega }
+            = P_{V\setminus S}\; \tn{ \Phi_{R,P} : left[heavy]=\mu, up[heavy]=\sigma|_{P\setminus R}, right[heavy]=\omega }\,. \label{eq:peps_corner_kernel_comp} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand both kernels as sums over virtual configurations. The sum
-    over $\nu$ identifies the assignments at the common boundary.
+    Expand both kernels as sums over virtual configurations. The contraction over $\partial S$ identifies the assignments at the common boundary.
     Lemma~\ref{lem:peps_two_block_merge_collapse} merges them into a single
     configuration, with $P_{V\setminus S}$ preimages. The product of
     the two vertex factors contracts exactly the vertices in $P\setminus R$.
@@ -197,10 +124,11 @@
 \end{lemma}
 \begin{proof}\leanok
     Linearity follows from~(\ref{eq:peps_bare_corner_extension})--(\ref{eq:peps_norm_corner_extension});
-    substituting~(\ref{eq:peps_corner_kernel_comp}) of
-    Lemma~\ref{thm:peps_corner_extension_coefficient_composition} into~(\ref{eq:peps_bare_corner_extension})
-    gives~(\ref{eq:peps_bare_ext_trans}), and cancelling $P_{V\setminus S}>0$
-    gives~(\ref{eq:peps_norm_ext_trans}).
+    by~(\ref{eq:peps_corner_kernel_comp}) of Lemma~\ref{thm:peps_corner_extension_coefficient_composition},
+    \begin{tnmath}
+        \[ \tn{ C & \Phi_{R,S} & \Phi_{S,P} } = P_{V\setminus S}\; \tn{ C & \Phi_{R,P} }\,, \]
+    \end{tnmath}
+    which is~(\ref{eq:peps_bare_ext_trans}); cancelling $P_{V\setminus S}>0$ gives~(\ref{eq:peps_norm_ext_trans}).
 \end{proof}
 
 \begin{definition}[Combination of subregion physical configurations]
@@ -223,17 +151,15 @@
 \begin{lemma}[Restrictions of combined subregion configurations]
     \label{thm:peps_assemble_subregion_physical_config_restricts}
     \lean{TNLean.PEPS.restrictSubRegionσ_assembleSubRegionσ}
-    \lean{TNLean.PEPS.restrictSubRegionσ_sdiff_assembleSubRegionσ}
     \leanok
     \uses{def:peps_assemble_subregion_physical_config}
     For~(\ref{eq:peps_assemble_subregion_config}),
-    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_R=\sigma_R$ and
-    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_{S\setminus R}=\sigma_Q$.
+    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_R=\sigma_R$.
 \end{lemma}
 
 \begin{proof}\leanok
     On $R$ only the first branch in (\ref{eq:peps_assemble_subregion_config})
-    applies, and on $S\setminus R$ only the second applies.
+    applies.
 \end{proof}
 
 \begin{lemma}[Kernel triviality of corner extension from the added block]
@@ -306,7 +232,9 @@
     $\Ext_{S\subseteq S\cup Q}(X)=\Ext_{S\subseteq S\cup Q}(Y)\implies X=Y$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $2L\le W$ and $2K\le H$ imply $S\cap Q=\varnothing$, we have
-    $(S\cup Q)\setminus S=Q$, and
-    Lemma~\ref{thm:peps_extend_insert_cancel_added_injective} applies.
+    Since $2L\le W$ and $2K\le H$ imply $S\cap Q=\varnothing$, we have $(S\cup Q)\setminus S=Q$, for $L=2$ and $K=3$
+    \begin{tnmath}
+        \[ \tn[lattice]{ S : region, gray, label=left \on (1,1)..(2,3), (3,3)..(4,5) \\ Q : region, orange, label=left \on (1,4)..(2,6) \\ \sites{4}{6} }\,, \]
+    \end{tnmath}
+    and Lemma~\ref{thm:peps_extend_insert_cancel_added_injective} applies.
 \end{proof}

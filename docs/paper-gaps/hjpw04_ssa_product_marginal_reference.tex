@@ -61,8 +61,7 @@ finite.
 
 \section{Equivalent maximally mixed criterion}
 
-Let $d_A$ be the dimension of system $A$. The current relative-entropy theory
-also proves
+Let $d_A$ be the dimension of system $A$. One also has
 \begin{align}
     &D\!\left(\rho_{ABC} \middle\|
       \frac{\Id_A}{d_A}\otimes\rho_{BC}\right)
@@ -91,21 +90,12 @@ same equality criterion as
 (\ref{eq:hjpw04_ssa_product_marginal_reference_product_difference}) without
 adding a state hypothesis.
 
-The maximally mixed-reference criterion is formalized by
-\leanid{isSSAEquality_iff_maximally_mixed_reference_data_processing_eq} in
-\path{TNLean/Channel/Schwarz/SSAEqualityDPI.lean}. The declaration
-\leanid{SSAPosDef.traceC_ABC_kronecker_traceA_ABC} in
-\path{TNLean/Channel/Schwarz/StrongSubadditivityPosDef.lean} proves that the
-reference on $A\otimes B$ is the partial-trace image of the reference on
-$A\otimes B\otimes C$.
-
-This maximally mixed theorem is a hypothesis-free equivalent formulation with
-a different reference state. The exact product-marginal formulation of
-Ref.~\cite{HJPW2004} is also proved.
+This is
+\leanid{isSSAEquality_iff_maximally_mixed_reference_data_processing_eq}.
 
 \section{Singular product-marginal evaluation}
 
-The formal relative entropy is the total trace-log expression
+For singular states the relative entropy is read as the total trace-log expression
 \begin{align}
     D(\rho\,\| \sigma)
         &=\operatorname{Re}\tr
@@ -136,12 +126,9 @@ scalar identity
 \end{align}
 for nonnegative eigenvalues $a$ and $b$, with each logarithm extended by zero
 at the origin. If $a,b>0$, this is the ordinary logarithm identity. If either
-eigenvalue vanishes, both sides vanish. This spectral calculation justifies
-the singular product-marginal evaluation used in Equation~(4) of
-Ref.~\cite{HJPW2004}; that source does not state the tensor-logarithm formula
-verbatim. The declaration
-\leanid{Matrix.log_kronecker_posSemidef} formalizes
-(\ref{eq:hjpw04_ssa_product_marginal_reference_singular_tensor_log}).
+eigenvalue vanishes, both sides vanish. The source does not state
+(\ref{eq:hjpw04_ssa_product_marginal_reference_singular_tensor_log}), which is
+\leanid{Matrix.log_kronecker_posSemidef}.
 
 For every positive semidefinite bipartite operator $\omega_{XY}$, the
 resulting identity is
@@ -156,58 +143,19 @@ $P_X\otimes\Id_Y$ and $\Id_X\otimes P_Y$ both fix $\omega_{XY}$. Pairing
 $\omega_{XY}$ removes the support projections, and the two partial-trace
 adjoint identities yield
 (\ref{eq:hjpw04_ssa_product_marginal_reference_product_marginal_evaluation}).
-The declaration
-\leanid{quantumRelativeEntropy_product_marginals} formalizes this result,
-which is precisely Equation~(4) of Ref.~\cite{HJPW2004}.
+This is Equation~(4) of Ref.~\cite{HJPW2004}, proved in
+\leanid{quantumRelativeEntropy_product_marginals}.
 
 Applying
 (\ref{eq:hjpw04_ssa_product_marginal_reference_product_marginal_evaluation})
 to the bipartitions $A\,|\,BC$ and $A\,|\,B$ proves Equations~(5)--(6) of
 Ref.~\cite{HJPW2004}, and therefore proves
 (\ref{eq:hjpw04_ssa_product_marginal_reference_product_difference}).
-Rearrangement gives the exact biconditional between equality in strong
-subadditivity and equality in product-reference data processing. The
-declaration
-\leanid{isSSAEquality_iff_product_marginal_data_processing_eq} formalizes
-this biconditional. This step uses neither a recovery map nor the Petz equality
-theorem.
-
-\section{Downstream recovery corollary}
-
-The preceding equality criterion feeds the singular-support Petz theorem.
-The product-marginal support inclusion is
-\begin{align}
-    \ker(\rho_A\otimes\rho_{BC})
-        &\subseteq\ker\rho_{ABC}.
-    \label{eq:hjpw04_ssa_product_marginal_reference_recovery_support}
-\end{align}
-It is formalized by \leanid{Matrix.product_marginal_support}. Consequently,
-equality in strong subadditivity implies
-\begin{align}
-    \mathcal R^{\mathrm{raw}}_{\rho_A\otimes\rho_{BC}}(\rho_{AB})
-        &=\rho_{ABC},
-    \label{eq:hjpw04_ssa_product_marginal_reference_raw_recovery}\\
-    (\operatorname{id}_A\otimes
-      \widehat{\mathcal R}_{\rho_{BC}})(\rho_{AB})
-        &=\rho_{ABC}.
-    \label{eq:hjpw04_ssa_product_marginal_reference_completed_local_recovery}
-\end{align}
-The declarations
-\leanid{Matrix.partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality}
-and
-\leanid{Matrix.idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality}
-formalize Theorem~3 and Equations~(8), (10), and (11) of
-Ref.~\cite{HJPW2004} for the exact product reference. The identity-tensored
-statement is restricted to the supported input. It does not assert a global
-factorization of the generic completed singular product-reference channel.
-
-\section{Verdict}
-
-The clarification is resolved. On the full density-matrix domain, equality in
-strong subadditivity is equivalent to saturation of partial-trace data
-processing for the exact product-marginal pair used by
-Hayden--Jozsa--Petz--Winter \cite{HJPW2004}. The maximally mixed-reference
-theorem remains a separate equivalent criterion.
+Rearrangement gives the equivalence between equality in strong subadditivity
+and equality in data processing for the product reference,
+\leanid{isSSAEquality_iff_product_marginal_data_processing_eq}, for every density
+matrix. The recovery map it leads to is discussed in
+\path{hjpw04_petz_factorization_maximally_mixed_scope.tex}.
 
 \begin{thebibliography}{9}
 

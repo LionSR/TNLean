@@ -3,213 +3,250 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalKernelSupport
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
+public import QICLean.Kraus.RectangularChain
 
 /-!
-# The actual ground line on varying physical alphabets
+# The unique ground-state line of an open parent Hamiltonian
 
-A finite family of rectangular site tensors is extended by zero into the
-common alphabet derived from the sum of its physical dimensions. The actual
-canonical state on that alphabet lies in the image of the original physical
-configuration space: this follows from its actual parent equation and the
-proved physical-support theorem. Its coefficient pullback therefore has unit
-norm and spans the kernel of the actual dependent-physical-space parent.
+Consider an open chain of \(N\ge2\) sites with one-dimensional end bonds, whose site matrices
+satisfy \(\sum_xA^{[k]}_xA^{[k]\dagger}_x=\mathbb 1\) and span the full space of rectangular
+matrices at each site. The physical alphabets and the bond dimensions may vary along the chain.
+Then the kernel of the parent Hamiltonian is the line spanned by the normalized chain state.
 
-**Local fix (chains with an adjacent pair):** the chain has at least two sites,
-the source's setup of a Hamiltonian summed over adjacent pairs; a one-site chain
-has no interaction term. The endpoint bonds are singletons, with sitewise C1 and
-canonical row identities. The physical dimensions may vary arbitrarily; no
-common alphabet, embedded-state membership or ground-state supplier is assumed.
-Uniqueness is uniqueness of the ground-state line. Documented in
-`docs/paper-gaps/pgvwc07_open_parent_domain.tex`.
+The proof is the induction of the source. Suppose the coefficients of a kernel vector are
+\(\operatorname{tr}(Z_\sigma P_{m+1}(\sigma))\), where \(P_m\) is the ordered product over the
+first \(m\) sites and \(Z_\sigma\) depends only on the letters after them. The equation at the
+pair \(m,m+1\) writes the same coefficients as
+\(\operatorname{tr}(X_\sigma A^{[m]}_{\sigma_m}A^{[m+1]}_{\sigma_{m+1}})\). Since the matrices at
+site \(m\) span, \(Z_\sigma P_m=A^{[m+1]}_{\sigma_{m+1}}X_\sigma\), and
+\(\sum_wP_m(w)P_m(w)^\dagger=\mathbb 1\) gives
+\(Z_\sigma=A^{[m+1]}_{\sigma_{m+1}}\sum_wX_{w\sigma}P_m(w)^\dagger\). This moves the site
+\(m+1\) into the product.
 
-Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and equation unique-OBC,
-source lines 1195–1237.
+**Local fix (chains with an adjacent pair):** the kernel statements assume \(N\ge2\), the source's
+setup of a Hamiltonian summed over adjacent pairs; a one-site chain has no interaction term.
+Documented in `docs/paper-gaps/pgvwc07_open_parent_domain.tex`.
+
+Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and proof,
+`Papers/quant-ph_0608197/MPSarchive.tex`, lines 1195–1237.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
 namespace Matrix
 
-/-- Extend the actual finite site families by zero into the common physical
-alphabet, and put zero outside the chain. This reuses the existing rectangular
-product and open-chain state, without another chain model or product recursion.
-Source: the varying consecutive blocks before PGVWC07, Theorem 9, lines 1195–1201. -/
-noncomputable def commonPhysicalSiteFamily (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (k : ℕ) : Fin (∑ j : Fin N, d j.val) → Matrix (Fin (D k)) (Fin (D (k + 1))) ℂ :=
-  if hk : k < N then
-    Function.extend (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val) ⟨k, hk⟩)
-      (A ⟨k, hk⟩) 0
-  else 0
+/-- If \(\operatorname{tr}(MB_j)=\operatorname{tr}(M'B_j)\) for a spanning family \(B_j\), then
+\(M=M'\). This is the use of condition C1 in PGVWC07, Theorem 9 proof, lines 1220–1224. -/
+private theorem eq_of_trace_mul_spanning {b c J : Type*} [Fintype b] [Fintype c]
+    (B : J → Matrix b c ℂ) (hB : Submodule.span ℂ (Set.range B) = ⊤) (M M' : Matrix c b ℂ)
+    (h : ∀ j, Matrix.trace (M * B j) = Matrix.trace (M' * B j)) : M = M' := by
+  have hlin :
+      (Matrix.traceLinearMap c ℂ ℂ).comp (_root_.mulLeftLinearMap c ℂ M) =
+        (Matrix.traceLinearMap c ℂ ℂ).comp (_root_.mulLeftLinearMap c ℂ M') :=
+    LinearMap.ext_on_range hB h
+  exact Matrix.ext_iff_trace_mul_right.mpr fun T ↦ DFunLike.congr_fun hlin T
 
-/-- At each actual site the common-alphabet tensor is precisely extension by
-zero along the derived physical embedding.
-Source: PGVWC07, Theorem 9, lines 1195–1201. -/
-@[simp] theorem commonPhysicalSiteFamily_apply (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ) (k : Fin N) :
-    commonPhysicalSiteFamily d D A k.val =
-      Function.extend (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val) k) (A k) 0 := by
-  simp [commonPhysicalSiteFamily, k.isLt]
+variable {α : ℕ → Type*} (D : ℕ → ℕ) {N : ℕ}
+  (A : ∀ k : Fin N, α k.val → Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
 
-/-- The actual scalar-endpoint state on the original dependent physical
-configuration space: its coefficients are read at the embedded configurations
-of the actual canonical rectangular product. No state is supplied as data.
-Source: PGVWC07, Theorem 9, lines 1195–1205. -/
-noncomputable def varyingPhysicalScalarState (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
+/-- The ordered product of the matrices at the first `m` sites. -/
+private noncomputable def prefixProduct {m : ℕ} (hm : m ≤ N) (w : (k : Fin m) → α k.val) :
+    Matrix (Fin (D 0)) (Fin (D m)) ℂ :=
+  Kraus.Chain.eval α (fun k ↦ Fin (D k)) (fun k : Fin m ↦ A (k.castLE hm)) w
+
+private theorem prefixProduct_succ {m : ℕ} (hm : m + 1 ≤ N) (w : (k : Fin (m + 1)) → α k.val) :
+    prefixProduct D A hm w =
+      prefixProduct D A (Nat.le_of_succ_le hm) (fun k ↦ w k.castSucc) *
+        A ⟨m, hm⟩ (w ⟨m, m.lt_succ_self⟩) :=
+  Kraus.Chain.eval_succ' α (fun k ↦ Fin (D k)) _ w
+
+/-- Replace the first `m` letters of a configuration. -/
+private def replacePrefix (m : ℕ) (w : (k : Fin m) → α k.val) (σ : (k : Fin N) → α k.val) :
+    (k : Fin N) → α k.val :=
+  fun k ↦ if h : k.val < m then w ⟨k.val, h⟩ else σ k
+
+/-- If a coefficient family has a boundary representation at every adjacent pair, one boundary
+matrix represents it on the whole chain.
+Source: PGVWC07, Theorem 9 proof, lines 1212–1237. -/
+theorem exists_boundary_of_adjacent_pair_boundaries [∀ k, Fintype (α k)] (hN : 2 ≤ N)
+    (hA : ∀ k, ∑ x, A k x * (A k x)ᴴ = 1)
+    (hC1 : ∀ k, Submodule.span ℂ (Set.range (A k)) = ⊤)
+    (ψ : ((k : Fin N) → α k.val) → ℂ)
+    (hpair : ∀ (p : ℕ) (hp : p + 1 < N),
+      ∃ X : ((k : Fin N) → α k.val) → Matrix (Fin (D (p + 2))) (Fin (D p)) ℂ,
+        (∀ σ τ, (∀ k : Fin N, k.val ≠ p → k.val ≠ p + 1 → σ k = τ k) → X σ = X τ) ∧
+          ∀ σ, ψ σ = Matrix.trace (X σ * A ⟨p, by omega⟩ (σ ⟨p, by omega⟩) *
+            A ⟨p + 1, hp⟩ (σ ⟨p + 1, hp⟩))) :
+    ∃ Z : Matrix (Fin (D N)) (Fin (D 0)) ℂ, ∀ σ,
+      ψ σ = Matrix.trace (Z * Kraus.Chain.eval α (fun k ↦ Fin (D k)) A σ) := by
+  classical
+  have hrep : ∀ m, 1 ≤ m → ∀ hm : m + 1 ≤ N,
+      ∃ Z : ((k : Fin N) → α k.val) → Matrix (Fin (D (m + 1))) (Fin (D 0)) ℂ,
+        (∀ σ τ, (∀ k : Fin N, m + 1 ≤ k.val → σ k = τ k) → Z σ = Z τ) ∧
+          ∀ σ, ψ σ = Matrix.trace (Z σ * prefixProduct D A hm fun k ↦ σ (k.castLE hm)) := by
+    intro m hm₁
+    induction m, hm₁ using Nat.le_induction with
+    | base =>
+      intro hm
+      obtain ⟨X, hindep, hX⟩ := hpair 0 (by omega)
+      refine ⟨X, fun σ τ h ↦ hindep σ τ fun k _ _ ↦ h k (by omega), fun σ ↦ ?_⟩
+      rw [hX, prefixProduct_succ, prefixProduct_succ]
+      rw [prefixProduct, Kraus.Chain.eval_zero, Matrix.one_mul, Matrix.mul_assoc]
+      rfl
+    | succ m hm₁ ih =>
+      intro hm
+      obtain ⟨Z, hZindep, hZ⟩ := ih (by omega)
+      obtain ⟨X, hXindep, hX⟩ := hpair m (by omega)
+      let P := prefixProduct D A (show m ≤ N by omega)
+      -- The matrices at site `m` span, so the two representations agree before that site.
+      have hmatch (σ : (k : Fin N) → α k.val) (w : (k : Fin m) → α k.val) :
+          Z σ * P w = A ⟨m + 1, hm⟩ (σ ⟨m + 1, hm⟩) * X (replacePrefix m w σ) := by
+        refine eq_of_trace_mul_spanning _ (hC1 ⟨m, by omega⟩) _ _ fun x ↦ ?_
+        let ρ := Function.update (replacePrefix m w σ) ⟨m, by omega⟩ x
+        have hρm : ρ ⟨m, by omega⟩ = x := Function.update_self ..
+        have hρ (k : Fin N) (hk : k.val ≠ m) : ρ k = replacePrefix m w σ k :=
+          Function.update_of_ne (fun h ↦ hk (congrArg Fin.val h)) ..
+        have h₁ := hZ ρ
+        have h₂ := hX ρ
+        rw [hZindep ρ σ fun k hk ↦ by
+            rw [hρ k (by omega), replacePrefix, dite_eq_right (by omega)],
+          prefixProduct_succ, show (fun k : Fin m ↦ ρ (k.castSucc.castLE (by omega))) = w by
+            funext k
+            rw [hρ _ (by simp; omega)]
+            exact dite_eq_left k.isLt] at h₁
+        rw [hXindep ρ (replacePrefix m w σ) fun k hk _ ↦ hρ k hk, hρm,
+          hρ ⟨m + 1, hm⟩ (by simp), show replacePrefix m w σ ⟨m + 1, hm⟩ = σ ⟨m + 1, hm⟩ from
+            dite_eq_right (by simp), Matrix.trace_mul_cycle] at h₂
+        rw [Matrix.mul_assoc]
+        exact (congrArg _ (congrArg _ (congrArg _ (congrArg _ hρm.symm)))).trans
+          (h₁.symm.trans h₂)
+      refine ⟨fun σ ↦ ∑ w, X (replacePrefix m w σ) * (P w)ᴴ, fun σ τ h ↦ ?_, fun σ ↦ ?_⟩
+      · refine Finset.sum_congr rfl fun w _ ↦ congrArg (· * _) (hXindep _ _ fun k hk hk' ↦ ?_)
+        simp only [replacePrefix]
+        split_ifs
+        · rfl
+        · exact h k (by omega)
+      · have hZσ : Z σ = A ⟨m + 1, hm⟩ (σ ⟨m + 1, hm⟩) *
+            ∑ w, X (replacePrefix m w σ) * (P w)ᴴ := by
+          rw [Matrix.mul_sum, ← Matrix.mul_one (Z σ),
+            ← show ∑ w, P w * (P w)ᴴ = 1 from
+              Kraus.Chain.eval_row_isometry α (fun k ↦ Fin (D k)) _
+                fun k ↦ hA (k.castLE (by omega)), Matrix.mul_sum]
+          refine Finset.sum_congr rfl fun w _ ↦ ?_
+          rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hmatch σ w]
+        rw [hZ, hZσ, prefixProduct_succ D A hm, Matrix.mul_assoc, Matrix.trace_mul_comm,
+          ← Matrix.mul_assoc]
+        rfl
+  obtain ⟨m, rfl⟩ : ∃ m, N = m + 2 := ⟨N - 2, by omega⟩
+  obtain ⟨Z, hindep, hZ⟩ := hrep (m + 1) (by omega) le_rfl
+  by_cases hne : Nonempty ((k : Fin (m + 2)) → α k.val)
+  · obtain ⟨σ₀⟩ := hne
+    refine ⟨Z σ₀, fun σ ↦ ?_⟩
+    rw [hindep σ₀ σ fun k hk ↦ absurd k.isLt (by omega)]
+    exact hZ σ
+  · exact ⟨0, fun σ ↦ (hne ⟨σ⟩).elim⟩
+
+/-- The state of an open chain with one-dimensional end bonds: its coefficients are the entries
+of the ordered matrix products. Source: PGVWC07, Theorem 9, lines 1195–1205. -/
+noncomputable def varyingPhysicalScalarState (hleft : D 0 = 1) (hright : D N = 1) :
+    EuclideanSpace ℂ ((k : Fin N) → α k.val) :=
+  WithLp.toLp 2 fun σ ↦ Kraus.Chain.eval α (fun k ↦ Fin (D k)) A σ
+    (Fin.cast hleft.symm 0) (Fin.cast hright.symm 0)
+
+/-- Sitewise row normalization and one-dimensional end bonds normalize the chain state.
+Source: PGVWC07, canonical form and Theorem 9 proof, lines 1195–1237. -/
+theorem norm_varyingPhysicalScalarState_eq_one [∀ k, Fintype (α k)]
+    (hleft : D 0 = 1) (hright : D N = 1)
+    (hA : ∀ k, ∑ x, A k x * (A k x)ᴴ = 1) :
+    ‖varyingPhysicalScalarState D A hleft hright‖ = 1 := by
+  let _ : Unique (Fin (D N)) := (finCongr hright).unique
+  let l : Fin (D 0) := Fin.cast hleft.symm 0
+  have h := congrArg (fun M : Matrix (Fin (D 0)) (Fin (D 0)) ℂ ↦ (M l l).re)
+    (Kraus.Chain.eval_row_isometry α (fun k ↦ Fin (D k)) A hA)
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Fintype.sum_unique, Complex.re_sum, Matrix.one_apply_eq, Complex.one_re] at h
+  have hsq : ‖varyingPhysicalScalarState D A hleft hright‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq, ← h]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq,
+      Subsingleton.elim (default : Fin (D N)) (Fin.cast hright.symm 0)]
+    rfl
+  nlinarith [norm_nonneg (varyingPhysicalScalarState D A hleft hright)]
+
+/-- The chain state is annihilated by its parent Hamiltonian, without any spanning or
+normalization assumption. Source: PGVWC07, Theorem 9, lines 1195–1217. -/
+theorem varyingPhysicalParentHamiltonian_apply_varyingPhysicalScalarState [∀ k, Fintype (α k)]
     (hleft : D 0 = 1) (hright : D N = 1) :
-    EuclideanSpace ℂ ((k : Fin N) → Fin (d k.val)) :=
-  WithLp.toLp 2 fun σ ↦
-    obcScalarState D (commonPhysicalSiteFamily d D A) N hleft hright
-      (fun k ↦ commonPhysicalEmbedding (fun j : Fin N ↦ d j.val) k (σ k))
+    varyingPhysicalParentHamiltonian (fun k : Fin N ↦ α k.val) D A
+      (varyingPhysicalScalarState D A hleft hright) = 0 := by
+  rw [varyingPhysicalParentHamiltonian_apply_eq_zero_iff]
+  intro p hp
+  obtain ⟨q, rfl⟩ : ∃ q, N = p + 2 + q := ⟨N - (p + 2), by omega⟩
+  let l : Fin (D 0) := Fin.cast hleft.symm 0
+  let r : Fin (D (p + 2 + q)) := Fin.cast hright.symm 0
+  let S (σ : (k : Fin (p + 2 + q)) → α k.val) :
+      Matrix (Fin (D (p + 2))) (Fin (D (p + 2 + q))) ℂ :=
+    Kraus.Chain.eval (fun k ↦ α (p + 2 + k)) (fun k ↦ Fin (D (p + 2 + k)))
+      (fun k ↦ A (Fin.natAdd (p + 2) k)) (fun k ↦ σ (Fin.natAdd (p + 2) k))
+  let P (σ : (k : Fin (p + 2 + q)) → α k.val) :=
+    prefixProduct D A (show p ≤ p + 2 + q by omega) fun k ↦ σ (k.castLE (by omega))
+  refine ⟨fun σ ↦ S σ * Matrix.single r l (1 : ℂ) * P σ, fun σ τ h ↦ ?_, fun σ ↦ ?_⟩
+  · have hS : S σ = S τ := Kraus.Chain.eval_congr _ _ fun k ↦
+      congrArg _ (h _ (by simp; omega) (by simp; omega))
+    have hP : P σ = P τ := Kraus.Chain.eval_congr _ _ fun k ↦
+      congrArg _ (h _ (by simp; omega) (by simp; omega))
+    simp only [hS, hP]
+  · have hsplit : Kraus.Chain.eval α (fun k ↦ Fin (D k)) A σ =
+        prefixProduct D A (show p + 2 ≤ p + 2 + q by omega)
+          (fun k ↦ σ (k.castLE (by omega))) * S σ :=
+      Kraus.Chain.eval_add α (fun k ↦ Fin (D k)) A σ
+    rw [prefixProduct_succ, prefixProduct_succ] at hsplit
+    have htrace (M : Matrix (Fin (D 0)) (Fin (D (p + 2 + q))) ℂ) :
+        Matrix.trace (Matrix.single r l (1 : ℂ) * M) = M l r := by
+      rw [Matrix.trace_single_mul, one_smul]
+    refine (htrace _).symm.trans ?_
+    rw [hsplit, ← Matrix.mul_assoc, Matrix.trace_mul_comm _ (S σ)]
+    simp only [Matrix.mul_assoc]
+    rfl
 
-private theorem commonPhysicalSiteFamily_row (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ)) :
-    ∀ k < N, ∑ i, commonPhysicalSiteFamily d D A k i *
-      (commonPhysicalSiteFamily d D A k i)ᴴ = (1 : Matrix (Fin (D k)) _ ℂ) := by
-  intro k hk
-  rw [commonPhysicalSiteFamily_apply d D A ⟨k, hk⟩,
-    sum_mul_conjTranspose_extend_physical]
-  exact hA ⟨k, hk⟩
-
-private theorem commonPhysicalAlphabet_pos (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (hN : 2 ≤ N) (hleft : D 0 = 1) (hright : D N = 1)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ)) :
-    0 < ∑ j : Fin N, d j.val := by
-  have hnorm := norm_obcScalarState_eq_one D (commonPhysicalSiteFamily d D A)
-    N hleft hright (commonPhysicalSiteFamily_row d D A hA)
-  by_contra hpos
-  have hd : (∑ j : Fin N, d j.val) = 0 := Nat.eq_zero_of_not_pos hpos
-  have hzero : obcScalarState D (commonPhysicalSiteFamily d D A) N hleft hright = 0 := by
-    ext σ
-    exact absurd ((σ ⟨0, by omega⟩).isLt.trans_eq hd) (Nat.not_lt_zero _)
-  rw [hzero, norm_zero] at hnorm
-  exact zero_ne_one hnorm
-
-private theorem extend_varyingPhysicalScalarState (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (hN : 2 ≤ N) (hleft : D 0 = 1) (hright : D N = 1)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ)) :
-    commonPhysicalConfigurationIsometry (fun k : Fin N ↦ d k.val)
-        (varyingPhysicalScalarState d D A hleft hright) =
-      obcScalarState D (commonPhysicalSiteFamily d D A) N hleft hright := by
-  let _ : Nonempty (Fin (∑ j : Fin N, d j.val)) :=
-    ⟨⟨0, commonPhysicalAlphabet_pos d D A hN hleft hright hA⟩⟩
-  let C := commonPhysicalSiteFamily d D A
-  let Ω := obcScalarState D C N hleft hright
-  have hzero : varyingPhysicalParentHamiltonian
-      (fun _ : Fin N ↦ Fin (∑ j : Fin N, d j.val)) D (fun k ↦ C k.val) Ω = 0 :=
-    (varyingPhysicalParentHamiltonian_uniform_apply_eq_zero_iff D C Ω).mpr
-      (hamiltonian_obcParentInteraction_apply_obcScalarState D C N hleft hright)
-  have hfamily : (fun k : Fin N ↦ C k.val) =
-      (fun k ↦ Function.extend
-        (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val) k) (A k) 0) := by
-    funext k
-    exact commonPhysicalSiteFamily_apply d D A k
-  rw [hfamily] at hzero
-  exact (varyingPhysicalParentHamiltonian_eq_extendByZero_pullback_of_eq_zero hN
-    (fun k : Fin N ↦ Fin (d k.val)) (fun _ ↦ Fin (∑ j : Fin N, d j.val))
-    (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val)) D A Ω hzero).symm
-
-/-- Sitewise canonical equations normalize the actual state on genuinely
-varying physical alphabets. Image membership is derived from the parent
-kernel rather than assumed. Source: PGVWC07, Theorem 9, lines 1195–1237. -/
-theorem norm_varyingPhysicalScalarState_eq_one (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
-    (hN : 2 ≤ N) (hleft : D 0 = 1) (hright : D N = 1)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ)) :
-    ‖varyingPhysicalScalarState d D A hleft hright‖ = 1 := by
-  rw [← (commonPhysicalConfigurationIsometry (fun k : Fin N ↦ d k.val)).norm_map,
-    extend_varyingPhysicalScalarState d D A hN hleft hright hA]
-  exact norm_obcScalarState_eq_one D (commonPhysicalSiteFamily d D A) N hleft hright
-    (commonPhysicalSiteFamily_row d D A hA)
-
-/-- The actual parent Hamiltonian on the original varying physical alphabets
-has exactly the represented state line as its kernel. All physical embeddings,
-state-image membership and common-alphabet comparisons are derived internally.
-The only tensor assumptions are the original C1 and canonical row equations,
-with singleton endpoint bonds and at least two sites.
+/-- **Unique ground state of the open parent Hamiltonian.** On a chain of at least two sites with
+one-dimensional end bonds, normalized rows and spanning site matrices, the kernel of the parent
+Hamiltonian is the line of the chain state. The physical alphabets may vary with the site.
 Source: PGVWC07, Theorem 9 and equation unique-OBC, lines 1195–1237. -/
-theorem ker_varyingPhysicalParentHamiltonian_eq_span (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
+theorem ker_varyingPhysicalParentHamiltonian_eq_span [∀ k, Fintype (α k)]
     (hN : 2 ≤ N) (hleft : D 0 = 1) (hright : D N = 1)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ))
+    (hA : ∀ k, ∑ x, A k x * (A k x)ᴴ = 1)
     (hC1 : ∀ k, Submodule.span ℂ (Set.range (A k)) = ⊤) :
-    LinearMap.ker (varyingPhysicalParentHamiltonian (fun k : Fin N ↦ Fin (d k.val)) D A) =
-      Submodule.span ℂ {varyingPhysicalScalarState d D A hleft hright} := by
-  let _ : Nonempty (Fin (∑ j : Fin N, d j.val)) :=
-    ⟨⟨0, commonPhysicalAlphabet_pos d D A hN hleft hright hA⟩⟩
-  let C := commonPhysicalSiteFamily d D A
-  let E := commonPhysicalConfigurationIsometry (fun k : Fin N ↦ d k.val)
-  let Ω := obcScalarState D C N hleft hright
-  have hfamily : (fun k : Fin N ↦ C k.val) =
-      (fun k ↦ Function.extend
-        (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val) k) (A k) 0) := by
-    funext k
-    exact commonPhysicalSiteFamily_apply d D A k
-  have hC1' : ∀ k < N, Submodule.span ℂ (Set.range (C k)) = ⊤ := by
-    intro k hk
-    change Submodule.span ℂ (Set.range (commonPhysicalSiteFamily d D A k)) = ⊤
-    rw [commonPhysicalSiteFamily_apply d D A ⟨k, hk⟩, span_range_extend_physical]
-    exact hC1 ⟨k, hk⟩
-  have hstate : E (varyingPhysicalScalarState d D A hleft hright) = Ω :=
-    extend_varyingPhysicalScalarState d D A hN hleft hright hA
-  have htransport (ψ : EuclideanSpace ℂ ((k : Fin N) → Fin (d k.val))) :
-      Matrix.toEuclideanLin (obcParentInteraction D C N).hamiltonian (E ψ) = 0 ↔
-        varyingPhysicalParentHamiltonian (fun k : Fin N ↦ Fin (d k.val)) D A ψ = 0 := by
-    rw [← varyingPhysicalParentHamiltonian_uniform_apply_eq_zero_iff D C (E ψ), hfamily]
-    exact varyingPhysicalParentHamiltonian_extend_eq_zero_iff
-      (fun k : Fin N ↦ Fin (d k.val)) (fun _ ↦ Fin (∑ j : Fin N, d j.val))
-      (commonPhysicalEmbedding (fun j : Fin N ↦ d j.val)) D A ψ
-  ext ψ
-  constructor
-  · intro hψ
-    obtain ⟨c, hc⟩ := exists_smul_obcScalarState_of_hamiltonian_obcParentInteraction_apply_eq_zero
-      D C hN hleft hright (commonPhysicalSiteFamily_row d D A hA) hC1' (E ψ)
-      ((htransport ψ).mpr hψ)
-    have heq : ψ = c • varyingPhysicalScalarState d D A hleft hright := by
-      apply E.injective
-      rw [map_smul, hstate]
-      exact hc
-    rw [heq]
-    exact Submodule.smul_mem _ c (Submodule.mem_span_singleton_self _)
-  · intro hψ
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hψ
-    change varyingPhysicalParentHamiltonian (fun k : Fin N ↦ Fin (d k.val)) D A
-      (c • varyingPhysicalScalarState d D A hleft hright) = 0
-    rw [map_smul]
-    have hz := (htransport (varyingPhysicalScalarState d D A hleft hright)).mp
-      (hstate.symm ▸ hamiltonian_obcParentInteraction_apply_obcScalarState D C N hleft hright)
-    rw [hz, smul_zero]
+    LinearMap.ker (varyingPhysicalParentHamiltonian (fun k : Fin N ↦ α k.val) D A) =
+      Submodule.span ℂ {varyingPhysicalScalarState D A hleft hright} := by
+  refine le_antisymm (fun ψ hψ ↦ ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr
+    (varyingPhysicalParentHamiltonian_apply_varyingPhysicalScalarState D A hleft hright))
+  obtain ⟨Z, hZ⟩ := exists_boundary_of_adjacent_pair_boundaries D A hN hA hC1 ψ
+    ((varyingPhysicalParentHamiltonian_apply_eq_zero_iff _ D A ψ).mp hψ)
+  let _ : Unique (Fin (D 0)) := (finCongr hleft).unique
+  let _ : Unique (Fin (D N)) := (finCongr hright).unique
+  refine Submodule.mem_span_singleton.mpr ⟨Z default default, PiLp.ext fun σ ↦ ?_⟩
+  rw [hZ σ]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fintype.sum_unique]
+  rw [PiLp.smul_apply, smul_eq_mul]
+  congr 2
 
-/-- The actual open parent on arbitrary varying physical alphabets has a
-one-dimensional ground kernel. Nonvanishing is derived from the canonical
-normalization, not added as a ground-state premise.
+/-- The ground space of the open parent Hamiltonian is one-dimensional.
 Source: PGVWC07, Theorem 9, lines 1195–1237. -/
-theorem finrank_ker_varyingPhysicalParentHamiltonian_eq_one (d D : ℕ → ℕ) {N : ℕ}
-    (A : ∀ k : Fin N, Fin (d k.val) →
-      Matrix (Fin (D k.val)) (Fin (D (k.val + 1))) ℂ)
+theorem finrank_ker_varyingPhysicalParentHamiltonian_eq_one [∀ k, Fintype (α k)]
     (hN : 2 ≤ N) (hleft : D 0 = 1) (hright : D N = 1)
-    (hA : ∀ k, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (D k.val)) _ ℂ))
+    (hA : ∀ k, ∑ x, A k x * (A k x)ᴴ = 1)
     (hC1 : ∀ k, Submodule.span ℂ (Set.range (A k)) = ⊤) :
     Module.finrank ℂ
-      (LinearMap.ker
-        (varyingPhysicalParentHamiltonian (fun k : Fin N ↦ Fin (d k.val)) D A)) = 1 := by
-  rw [ker_varyingPhysicalParentHamiltonian_eq_span d D A hN hleft hright hA hC1]
-  apply finrank_span_singleton
-  intro hzero
-  have hnorm := norm_varyingPhysicalScalarState_eq_one d D A hN hleft hright hA
+      (LinearMap.ker (varyingPhysicalParentHamiltonian (fun k : Fin N ↦ α k.val) D A)) = 1 := by
+  rw [ker_varyingPhysicalParentHamiltonian_eq_span D A hN hleft hright hA hC1]
+  refine finrank_span_singleton fun hzero ↦ ?_
+  have hnorm := norm_varyingPhysicalScalarState_eq_one D A hleft hright hA
   rw [hzero, norm_zero] at hnorm
   exact zero_ne_one hnorm
 

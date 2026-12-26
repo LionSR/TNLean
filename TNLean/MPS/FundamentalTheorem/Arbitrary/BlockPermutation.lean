@@ -3,10 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
-import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import QICLean.Kraus.IrreducibleAction
 
 /-!
 # Block permutations of weighted direct sums, and their complete reducibility
@@ -39,13 +49,21 @@ blockwise structure of `Z` in that theorem is not stated here.
 
 ### Main results
 
-* `MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks`.
+* `MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos`,
+  `MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks`.
+* `MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily`: arXiv:2011.12127,
+  Theorem `thm:fundamental-general`.
+* `MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor`: arXiv:2011.12127,
+  Corollary `II_cor2`.
 
 ### References
 
 * De las Cuevas, Cirac, Schuch, Pérez-García, arXiv:1708.00029, Definition (Irreducible form),
   lines 249–262, and `thm:bdequal`, lines 643–656.
+* Cirac, Pérez-García, Schuch, Verstraete, arXiv:2011.12127, Section IV.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -55,75 +73,34 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*}
 
 /-- Rescaling both tensors preserves a gauge relation, with the same intertwiner. -/
-theorem IsGaugeRelated.smul {D₁ D₂ : ℕ} {A : MPSTensor d D₁} {B : MPSTensor d D₂}
+theorem IsGaugeRelated.smul {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (h : IsGaugeRelated A B) (c : ℂ) : IsGaugeRelated (c • A) (c • B) := by
   obtain ⟨X, Y, hXY, hYX, hint⟩ := h
   refine ⟨X, Y, hXY, hYX, fun i => ?_⟩
   rw [Pi.smul_apply, Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, hint]
 
-/-- The word trace of a weighted direct sum is the weighted sum of the block word traces. -/
-private theorem trace_evalWord_toTensorFromBlocks_eq_sum {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : ∀ k, MPSTensor d (dim k)) (w : List (Fin d)) :
-    Matrix.trace (Kraus.evalWord (toTensorFromBlocks μ A) w) =
-      ∑ k, μ k ^ w.length * Matrix.trace (Kraus.evalWord (A k) w) := by
-  have h := mpv_toTensorFromBlocks_eq_sum μ A w.get
-  simpa [List.ofFn_get] using h
-
-/-- A weighted direct sum, in some enumeration of the index type, whose word traces are those of
-the weighted family `μ s • C s`. -/
-private theorem exists_trace_evalWord_eq_sum_smul {ι : Type*} [Fintype ι] {D : ι → ℕ}
-    (C : ∀ s, MPSTensor d (D s)) (μ : ι → ℂ) :
-    ∃ (DB : ℕ) (B : MPSTensor d DB), ∀ w : List (Fin d),
-      Matrix.trace (Kraus.evalWord B w) =
-        ∑ s ∈ Finset.univ, Matrix.trace (Kraus.evalWord (μ s • C s) w) := by
-  let e := Fintype.equivFin ι
-  refine ⟨_, toTensorFromBlocks (fun k => μ (e.symm k)) (fun k => C (e.symm k)), fun w => ?_⟩
-  rw [trace_evalWord_toTensorFromBlocks_eq_sum]
-  simp only [trace_evalWord_smul]
-  exact Equiv.sum_comp e.symm (fun s => μ s ^ w.length * Matrix.trace (Kraus.evalWord (C s) w))
-
 /-- **Weighted sums of admissible blocks.** Two weighted sums of states of admissible blocks, with
 nonzero weights, agree at every positive length exactly when the weighted blocks are gauge related
 in pairs along a bijection of the index types. -/
 theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated {ι κ : Type*} [Fintype ι]
-    [Fintype κ] {D : ι → ℕ} {D' : κ → ℕ} {C : ∀ s, MPSTensor d (D s)}
-    {C' : ∀ t, MPSTensor d (D' t)} {μ : ι → ℂ} {ν : κ → ℂ}
-    (hirr : ∀ s, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t, ∃ i, C' t i ≠ 0)
+    [Fintype κ] {D : ι → ℕ} {D' : κ → ℕ} {C : ∀ s, MPTensor α (Fin (D s))}
+    {C' : ∀ t, MPTensor α (Fin (D' t))} {μ : ι → ℂ} {ν : κ → ℂ}
+    (hadm : ∀ s, IsAdmissible (C s))
+    (hadm' : ∀ t, IsAdmissible (C' t))
     (hμ : ∀ s, μ s ≠ 0) (hν : ∀ t, ν t ≠ 0) :
-    (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
+    (∀ N, 0 < N → ∀ σ : Fin N → α,
         ∑ s, μ s ^ N * mpv (C s) σ = ∑ t, ν t ^ N * mpv (C' t) σ) ↔
       ∃ τ : ι ≃ κ, ∀ s, IsGaugeRelated (μ s • C s) (ν (τ s) • C' (τ s)) := by
   classical
   constructor
   · intro h
-    obtain ⟨DB, B, hB⟩ := exists_trace_evalWord_eq_sum_smul C μ
-    obtain ⟨DB', B', hB'⟩ := exists_trace_evalWord_eq_sum_smul C' ν
-    have hirrμ : ∀ s ∈ Finset.univ, Matrix.IsIrreducibleAction (μ s • C s) :=
-      fun s _ => isIrreducibleAction_smul (hirr s) (hμ s)
-    have hletμ : ∀ s ∈ Finset.univ, ∃ i, (μ s • C s) i ≠ 0 :=
-      fun s _ => exists_smul_apply_ne_zero (hlet s) (hμ s)
-    have hirrν : ∀ t ∈ Finset.univ, Matrix.IsIrreducibleAction (ν t • C' t) :=
-      fun t _ => isIrreducibleAction_smul (hirr' t) (hν t)
-    have hletν : ∀ t ∈ Finset.univ, ∃ i, (ν t • C' t) i ≠ 0 :=
-      fun t _ => exists_smul_apply_ne_zero (hlet' t) (hν t)
-    obtain ⟨P, -⟩ := exists_multiBlockCompression_z_eq_of_isIrreducibleAction Finset.univ
-      (fun s => μ s • C s) hirrμ hletμ B fun w _ => hB w
-    obtain ⟨Q, -⟩ := exists_multiBlockCompression_z_eq_of_isIrreducibleAction Finset.univ
-      (fun t => ν t • C' t) hirrν hletν B' fun w _ => hB' w
-    have hBB' : SameMPV₂Pos B B' := sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w hw => by
-      rw [hB, hB']
-      simp only [trace_evalWord_smul]
-      have := h w.length (List.length_pos_of_ne_nil hw) w.get
-      simpa [List.ofFn_get] using this
-    obtain ⟨-, τ, hτ⟩ := P.z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos Q
-      hirrμ hletμ hirrν hletν hBB'
-    exact ⟨(Equiv.subtypeUnivEquiv fun s => Finset.mem_univ s).symm.trans
-      (τ.trans (Equiv.subtypeUnivEquiv fun t => Finset.mem_univ t)),
-      fun s => hτ ⟨s, Finset.mem_univ s⟩⟩
+    refine exists_equiv_isGaugeRelated_of_sum_trace_eq (fun s => (hadm s).smul (hμ s))
+      (fun t => (hadm' t).smul (hν t)) fun w hw => ?_
+    simp only [trace_evalWord_smul]
+    simpa [List.ofFn_get] using h w.length (List.length_pos_of_ne_nil hw) w.get
   · rintro ⟨τ, hτ⟩ N hN σ
     have h1 : ∀ s, μ s ^ N * mpv (C s) σ = ν (τ s) ^ N * mpv (C' (τ s)) σ := fun s => by
       have h := (hτ s).trace_evalWord_eq (List.ofFn σ)
@@ -135,8 +112,8 @@ theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated {ι κ : Type*
 /-- **Block permutation.** If the weighted blocks of two direct sums are gauge related in pairs
 along a bijection `e` of the block indices, the two direct sums are gauge related. -/
 theorem isGaugeRelated_toTensorFromBlocks_of_equiv {r r' : ℕ} {dim : Fin r → ℕ}
-    {dim' : Fin r' → ℕ} {μ : Fin r → ℂ} {ν : Fin r' → ℂ} {A : ∀ k, MPSTensor d (dim k)}
-    {B : ∀ k, MPSTensor d (dim' k)} (e : Fin r ≃ Fin r')
+    {dim' : Fin r' → ℕ} {μ : Fin r → ℂ} {ν : Fin r' → ℂ} {A : ∀ k, MPTensor α (Fin (dim k))}
+    {B : ∀ k, MPTensor α (Fin (dim' k))} (e : Fin r ≃ Fin r')
     (h : ∀ k, IsGaugeRelated (μ k • A k) (ν (e k) • B (e k))) :
     IsGaugeRelated (toTensorFromBlocks μ A) (toTensorFromBlocks ν B) := by
   classical
@@ -184,13 +161,13 @@ theorem isGaugeRelated_toTensorFromBlocks_of_equiv {r r' : ℕ} {dim : Fin r →
 semisimple. No nonzero letter and no nonzero weight is needed: a block with zero weight acts as
 zero, and its word module is a sum of lines. -/
 theorem isSemisimpleModule_wordModule_toTensorFromBlocks {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) {A : ∀ k, MPSTensor d (dim k)}
+    (μ : Fin r → ℂ) {A : ∀ k, MPTensor α (Fin (dim k))}
     (hirr : ∀ k, Matrix.IsIrreducibleAction (A k)) :
-    IsSemisimpleModule (WordAlgebra (Fin d)) (WordModule (toTensorFromBlocks μ A)) := by
+    IsSemisimpleModule (WordAlgebra α) (WordModule (toTensorFromBlocks μ A)) := by
   classical
-  set T : MPSTensor d (∑ k, dim k) := toTensorFromBlocks μ A with hT
+  set T : MPTensor α (Fin (∑ k, dim k)) := toTensorFromBlocks μ A with hT
   -- the inclusion of the word module of the weighted block `k`
-  let f : ∀ k, (μ k • A k).WordModule →ₗ[WordAlgebra (Fin d)] T.WordModule := fun k =>
+  let f : ∀ k, (μ k • A k).WordModule →ₗ[WordAlgebra α] T.WordModule := fun k =>
     WordAlgebra.linearMapOfLetter
       (((WordModule.toVec T).symm.toLinearMap.comp (Matrix.mulVecLin (blockInclusion dim k))).comp
         (WordModule.toVec (μ k • A k)).toLinearMap) fun i x => by
@@ -204,7 +181,7 @@ theorem isSemisimpleModule_wordModule_toTensorFromBlocks {r : ℕ} {dim : Fin r 
       blockInclusion dim k *ᵥ WordModule.toVec (μ k • A k) y := fun k y => by
     simp [f]
   -- each weighted block has a semisimple word module
-  have hk : ∀ k, IsSemisimpleModule (WordAlgebra (Fin d)) (μ k • A k).WordModule := by
+  have hk : ∀ k, IsSemisimpleModule (WordAlgebra α) (μ k • A k).WordModule := by
     intro k
     by_cases hμk : μ k = 0
     · refine isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin _ fun i => ?_
@@ -243,34 +220,118 @@ section
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
+
+/-- **Weighted block sums with the same states are gauge related**, for block sums of any total
+bond dimensions: if two direct sums of admissible blocks with nonzero weights have the same states
+at every positive length, the weighted blocks are gauge related along a bijection of the block
+indices, hence so are the block sums. -/
+theorem isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos {r r' : ℕ} {dim : Fin r → ℕ}
+    {dim' : Fin r' → ℕ} {blocks : ∀ k, MPTensor α (Fin (dim k))}
+    {blocks' : ∀ k, MPTensor α (Fin (dim' k))} {μ : Fin r → ℂ} {μ' : Fin r' → ℂ}
+    (hμ : ∀ k, μ k ≠ 0) (hμ' : ∀ k, μ' k ≠ 0) (hadm : ∀ k, IsAdmissible (blocks k))
+    (hadm' : ∀ k, IsAdmissible (blocks' k))
+    (h : SameMPV₂Pos (toTensorFromBlocks μ blocks) (toTensorFromBlocks μ' blocks')) :
+    IsGaugeRelated (toTensorFromBlocks μ blocks) (toTensorFromBlocks μ' blocks') := by
+  obtain ⟨τ, hτ⟩ := (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated hadm hadm' hμ hμ').1
+    fun N hN σ => by
+      simpa only [mpv_toTensorFromBlocks_eq_sum, smul_eq_mul] using h N hN σ
+  exact isGaugeRelated_toTensorFromBlocks_of_equiv τ hτ
 
 /-- **Block sums with the same states are gauge equivalent.** Let `X` be gauge related to
 `⨁_k μ_k C_k` and `Y` to `⨁_l μ'_l C'_l`, with nonzero weights and irreducible blocks that have a
 nonzero letter. If `X` and `Y` have the same states, they are gauge equivalent: the weighted
 blocks are gauge related along a bijection of the block indices, hence so are the block sums. -/
 theorem gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks {r r' : ℕ} {dim : Fin r → ℕ}
-    {dim' : Fin r' → ℕ} {blocks : ∀ k, MPSTensor d (dim k)} {blocks' : ∀ k, MPSTensor d (dim' k)}
-    {μ : Fin r → ℂ} {μ' : Fin r' → ℂ} {X Y : MPSTensor d D}
+    {dim' : Fin r' → ℕ} {blocks : ∀ k, MPTensor α (Fin (dim k))}
+    {blocks' : ∀ k, MPTensor α (Fin (dim' k))}
+    {μ : Fin r → ℂ} {μ' : Fin r' → ℂ} {X Y : MPTensor α (Fin D)}
     (hμ : ∀ k, μ k ≠ 0) (hμ' : ∀ k, μ' k ≠ 0)
-    (hirr : ∀ k, Matrix.IsIrreducibleAction (blocks k)) (hlet : ∀ k, ∃ i, blocks k i ≠ 0)
-    (hirr' : ∀ k, Matrix.IsIrreducibleAction (blocks' k)) (hlet' : ∀ k, ∃ i, blocks' k i ≠ 0)
+    (hadm : ∀ k, IsAdmissible (blocks k))
+    (hadm' : ∀ k, IsAdmissible (blocks' k))
     (hX : IsGaugeRelated (toTensorFromBlocks μ blocks) X)
     (hY : IsGaugeRelated (toTensorFromBlocks μ' blocks') Y) (h : SameMPV X Y) :
     GaugeEquiv X Y := by
-  have hsum : ∀ N, 0 < N → ∀ σ : Fin N → Fin d,
-      ∑ k, μ k ^ N * mpv (blocks k) σ = ∑ k, μ' k ^ N * mpv (blocks' k) σ := by
-    intro N hN σ
-    have e1 := hX.sameMPV₂Pos N hN σ
-    have e2 := hY.sameMPV₂Pos N hN σ
-    rw [mpv_toTensorFromBlocks_eq_sum] at e1 e2
-    simp only [smul_eq_mul] at e1 e2
-    rw [e1, e2]
-    exact h N σ
-  obtain ⟨τ, hτ⟩ := (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated hirr hlet hirr'
-    hlet' hμ hμ').1 hsum
-  exact isGaugeRelated_iff_gaugeEquiv.1
-    ((hX.symm.trans (isGaugeRelated_toTensorFromBlocks_of_equiv τ hτ)).trans hY)
+  have hsum := isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos hμ hμ' hadm hadm' fun N hN σ =>
+    (hX.sameMPV₂Pos N hN σ).trans ((h N σ).trans (hY.sameMPV₂Pos N hN σ).symm)
+  exact isGaugeRelated_iff_gaugeEquiv.1 ((hX.symm.trans hsum).trans hY)
+
+open scoped Matrix.Norms.Operator in
+/-- An irreducible block whose transfer map has spectral radius one is admissible: if every letter
+vanished, the transfer map would be zero. -/
+theorem _root_.MPTensor.IsAdmissible.of_isIrreducibleFamily_of_spectralRadius_eq_one [Fintype α]
+    {C : MPTensor α (Fin D)} (hirr : Kraus.IsIrreducibleFamily C)
+    (hrad : spectralRadius ℂ
+      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (Kraus.mapLM C)) = 1) :
+    IsAdmissible C := by
+  refine ⟨(Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 hirr, ?_⟩
+  by_contra h
+  push Not at h
+  have h0 : Kraus.mapLM C = 0 := by
+    ext X : 1
+    simp [Kraus.mapLM_apply, h]
+  rw [h0, map_zero, spectralRadius_zero] at hrad
+  exact zero_ne_one hrad
+
+open scoped Matrix.Norms.Operator in
+/-- **Fundamental theorem without blocking** (arXiv:2011.12127, Theorem
+`thm:fundamental-general`, lines 1911--1918; the block diagonal form is eq. `eq:II_Aiplusk1`,
+lines 1798--1811). Let `A = ⨁_k μ_k A_k` and `B = ⨁_l μ'_l B_l` have positive weights and blocks
+whose transfer maps are irreducible with spectral radius one. If `A` and `B` have the same states
+at every positive length, there are a diagonal `Z` and an invertible `Y` with `[Z, A^i] = 0`,
+`Z A^i = Y B^i Y⁻¹`, and `A` and `Z A` have the same states.
+
+The proof gives `Z = 1`: the root of unity by which a periodic block may be multiplied is absorbed
+by a gauge of that block. -/
+theorem exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily [Fintype α] {r r' : ℕ}
+    {dim : Fin r → ℕ} {dim' : Fin r' → ℕ} {blocks : ∀ k, MPTensor α (Fin (dim k))}
+    {blocks' : ∀ k, MPTensor α (Fin (dim' k))} {μ : Fin r → ℝ} {μ' : Fin r' → ℝ}
+    (hμ : ∀ k, 0 < μ k) (hμ' : ∀ k, 0 < μ' k)
+    (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+    (hirr' : ∀ k, Kraus.IsIrreducibleFamily (blocks' k))
+    (hrad : ∀ k, spectralRadius ℂ ((Module.End.toContinuousLinearMap
+      (Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) (Kraus.mapLM (blocks k))) = 1)
+    (hrad' : ∀ k, spectralRadius ℂ ((Module.End.toContinuousLinearMap
+      (Matrix (Fin (dim' k)) (Fin (dim' k)) ℂ)) (Kraus.mapLM (blocks' k))) = 1)
+    {A : MPTensor α (Fin (∑ k, dim k))} {B : MPTensor α (Fin (∑ k, dim' k))}
+    (hA : A = toTensorFromBlocks (fun k => (μ k : ℂ)) blocks)
+    (hB : B = toTensorFromBlocks (fun k => (μ' k : ℂ)) blocks') (h : SameMPV₂Pos A B) :
+    ∃ (Z : Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ)
+      (Y : Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim' k)) ℂ)
+      (Y' : Matrix (Fin (∑ k, dim' k)) (Fin (∑ k, dim k)) ℂ),
+      Z.IsDiag ∧ Y * Y' = 1 ∧ Y' * Y = 1 ∧ (∀ i, Z * A i = A i * Z) ∧
+        (∀ i, Z * A i = Y * B i * Y') ∧ SameMPV₂Pos A fun i => Z * A i := by
+  subst hA hB
+  obtain ⟨Y, Y', hYY', hY'Y, hY⟩ := isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos
+    (fun k => Complex.ofReal_ne_zero.2 (hμ k).ne') (fun k => Complex.ofReal_ne_zero.2 (hμ' k).ne')
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hirr k) (hrad k))
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hirr' k) (hrad' k)) h
+  refine ⟨1, Y, Y', Matrix.isDiag_one, hYY', hY'Y, fun i => by simp, fun i => ?_, ?_⟩
+  · rw [← hY, Matrix.mul_assoc, hYY', Matrix.one_mul, Matrix.mul_one]
+  · simp only [Matrix.one_mul]
+    exact fun N _ σ => rfl
+
+/-- **Fundamental theorem for equal matrix product vectors** (arXiv:2011.12127, Corollary
+`II_cor2`, lines 1896--1900; the canonical form is eq. `eq:II_CF1`, lines 1827--1838). If
+`A = ⨁_k μ_k A_k` and `B = ⨁_l μ'_l B_l`, with positive weights and normal blocks, have the same
+states at every positive length, then their bond dimensions coincide and `A^i = X B^i X⁻¹` for an
+invertible matrix `X`. -/
+theorem dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor [Fintype α] {r r' : ℕ}
+    {dim : Fin r → ℕ} {dim' : Fin r' → ℕ} {blocks : ∀ k, MPTensor α (Fin (dim k))}
+    {blocks' : ∀ k, MPTensor α (Fin (dim' k))} {μ : Fin r → ℝ} {μ' : Fin r' → ℝ}
+    (hμ : ∀ k, 0 < μ k) (hμ' : ∀ k, 0 < μ' k) (hnormal : ∀ k, IsNormalTensor (blocks k))
+    (hnormal' : ∀ k, IsNormalTensor (blocks' k))
+    (h : SameMPV₂Pos (toTensorFromBlocks (fun k => (μ k : ℂ)) blocks)
+      (toTensorFromBlocks (fun k => (μ' k : ℂ)) blocks')) :
+    ∑ k, dim k = ∑ k, dim' k ∧ IsGaugeRelated (toTensorFromBlocks (fun k => (μ k : ℂ)) blocks)
+      (toTensorFromBlocks (fun k => (μ' k : ℂ)) blocks') := by
+  have hrel := isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos
+    (fun k => Complex.ofReal_ne_zero.2 (hμ k).ne') (fun k => Complex.ofReal_ne_zero.2 (hμ' k).ne')
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal k).no_invariant_proj
+      (hnormal k).spectral_radius_one)
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal' k).no_invariant_proj
+      (hnormal' k).spectral_radius_one) h
+  exact ⟨hrel.dim_eq, hrel⟩
 
 end MPSTensor
 

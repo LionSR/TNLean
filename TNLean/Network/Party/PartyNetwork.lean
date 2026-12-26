@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Matrix.Diagonal
 
 /-!
 # Party networks
@@ -23,7 +22,7 @@ diagonal trace. The coefficient of a party network is the endpoint contraction
 `TNLean.Network.DependentBondNetwork.network` on the party graph with identity bond matrices,
 which forces the two endpoint labels of every link, including a self-link, to agree
 (`TNLean.Network.PartyNetwork.coeff_eq_network`). The routing of a party network
-through a graph is in `TNLean.PEPS.Approximation.RoutedContraction`.
+through a graph is in `TNLean.PEPS.Approximation.Routing.RoutedContraction`.
 
 ## Main results
 
@@ -36,6 +35,8 @@ through a graph is in `TNLean.PEPS.Approximation.RoutedContraction`.
 * Polynomial-PEPS manuscript (Sept 24 2026), §8.1–8.2, the party operator network and the
   ket network on the party graph, `07-assembly.tex:53–99`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -64,7 +65,7 @@ structure PartyNetwork (P Λ : Type*) (d : ℕ) where
   /-- The second endpoint party of a link. -/
   tgt : Λ → P
   /-- The tensor of a party. -/
-  tensor : (p : P) → ((i : IncidentLink src tgt p) → Fin (dim i.1)) → Fin d → ℂ
+  tensor : (p : P) → ((i : IncidentLink src tgt p) → Fin (dim i.val)) → Fin d → ℂ
 
 namespace PartyNetwork
 
@@ -74,7 +75,7 @@ variable {V : Type*}
 /-- The coefficient of the party network when the physical index of party `p` is read at
 the site `site p`: the sum over all link labellings of the product of the party tensors. -/
 def coeff (N : PartyNetwork P Λ d) (site : P → V) (σ : V → Fin d) : ℂ :=
-  ∑ lab : (ℓ : Λ) → Fin (N.dim ℓ), ∏ p, N.tensor p (fun i => lab i.1) (σ (site p))
+  ∑ lab : (ℓ : Λ) → Fin (N.dim ℓ), ∏ p, N.tensor p (fun i => lab i.val) (σ (site p))
 
 open DependentBondNetwork Classical in
 /-- The party tensors read on endpoint incidences of the party graph: a link incident to `p`
@@ -82,8 +83,8 @@ reads the label at its first endpoint when `p` is its first party, and the label
 endpoint otherwise. -/
 def endpointTensor (N : PartyNetwork P Λ d) (p : P)
     (η : LocalConfig N.src N.tgt (fun ℓ => Fin (N.dim ℓ)) p) (s : Fin d) : ℂ :=
-  N.tensor p (fun i => if h : N.src i.1 = p then η ⟨(i.1, false), by simp [endpointVertex, h]⟩
-    else η ⟨(i.1, true), by simpa [endpointVertex] using i.2.resolve_left h⟩) s
+  N.tensor p (fun i => if h : N.src i.val = p then η ⟨(i.val, false), by simp [endpointVertex, h]⟩
+    else η ⟨(i.val, true), by simpa [endpointVertex] using i.property.resolve_left h⟩) s
 
 open DependentBondNetwork in
 /-- The coefficient of a party network is the endpoint contraction of the party graph, in

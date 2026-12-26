@@ -3,8 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.Order.Field.Power
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Nat.Totient
+import Mathlib.Logic.Equiv.PartialEquiv
+import Mathlib.Tactic.ContinuousFunctionalCalculus
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.LocallyConstant.Basic
-import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
 
 /-!
 # Wall directions and wall slopes
@@ -27,6 +38,8 @@ ratio near a mark:
   (lines 69–80, 142–221), the straight-ray charts (lines 301–302), the point treatment (lines
   330–338), the compactness observation (lines 447–479) and the point covers (lines 481–505).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 
@@ -169,8 +182,8 @@ theorem eq_of_forall_notMem_wallSlopes
   have hlc : IsLocallyConstant fun m : Icc a b => φ m := by
     rw [IsLocallyConstant.iff_eventually_eq]
     intro m
-    have hm3 : |(m : ℝ)| < 3 := abs_lt.2 ⟨by linarith [m.2.1], by linarith [m.2.2]⟩
-    exact continuous_subtype_val.continuousAt.eventually (hloc m hm3 (hno m m.2))
+    have hm3 : |(m : ℝ)| < 3 := abs_lt.2 ⟨by linarith [m.property.1], by linarith [m.property.2]⟩
+    exact continuous_subtypeVal.continuousAt.eventually (hloc m hm3 (hno m m.property))
   exact hlc.apply_eq_of_preconnectedSpace ⟨a, le_rfl, hab⟩ ⟨b, hab, le_rfl⟩
 
 /-- Two slopes within `1/1000`, off the wall slopes and with different values, have a wall slope

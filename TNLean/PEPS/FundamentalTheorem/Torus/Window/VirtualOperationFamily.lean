@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPeeling
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 
 /-!
 # One virtual operation on the staircase window family
@@ -55,6 +57,8 @@ It also contains the following results.
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 open scoped BigOperators Matrix
 
@@ -101,19 +105,19 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem edgeLeftVertices_subset_of_mem (e : Edge G) {R : Finset V}
-    (hleft : e.1.1 ∈ R) : edgeLeftVertices e ⊆ R := by
+    (hleft : e.val.1 ∈ R) : {e.val.1} ⊆ R := by
   intro v hv
-  rw [mem_edgeLeftVertices] at hv
+  rw [Finset.mem_singleton] at hv
   simpa [hv] using hleft
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem isRegionBoundaryEdge_edgeLeftVertices (e : Edge G) :
-    ManyBody.IsRegionBoundaryEdge (G := G) (edgeLeftVertices e) e := by
+    ManyBody.IsRegionBoundaryEdge (G := G) {e.val.1} e := by
   rw [ManyBody.IsRegionBoundaryEdge]
   left
   constructor
-  · simp [edgeLeftVertices]
-  · simpa [edgeLeftVertices] using (edgeLeft_ne_edgeRight e).symm
+  · simp
+  · simpa using (edgeLeft_ne_edgeRight e).symm
 
 /-- The insert on a region `R` representing a virtual operation `X` on an interior bond `e`.
 
@@ -129,17 +133,17 @@ tensors.
 Source: arXiv:1804.04964, the virtual-operation realization at lines 2320--2321 of
 `Papers/1804.04964/paper_normal.tex`; compare the tensor adjoining at lines 2415--2444. -/
 noncomputable def interiorBondInsertedRegionInsert (A : Tensor G d) (R : Finset V)
-    (e : Edge G) (hends : e.1.1 ∈ R ∧ e.1.2 ∈ R)
+    (e : Edge G) (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     RegionInsert (G := G) (d := d) A R :=
-  let hsub : edgeLeftVertices e ⊆ R := edgeLeftVertices_subset_of_mem e hends.1
-  let hbd : ManyBody.IsRegionBoundaryEdge (G := G) (edgeLeftVertices e) e :=
-    isRegionBoundaryEdge_edgeLeftVertices e
+  let hsub : {e.val.1} ⊆ R := by exact edgeLeftVertices_subset_of_mem e hends.1
+  let hbd : ManyBody.IsRegionBoundaryEdge (G := G) {e.val.1} e :=
+    by exact isRegionBoundaryEdge_edgeLeftVertices e
   fun ν σ ↦
     (regionInteriorBondProd (G := G) A R : ℂ) *
-      (regionInteriorBondProd (G := G) A (edgeLeftVertices e) : ℂ)⁻¹ *
+      (regionInteriorBondProd (G := G) A {e.val.1} : ℂ)⁻¹ *
         extendInsert (G := G) hsub
-          (bondInsertedRegionInsert (G := G) A (edgeLeftVertices e) ⟨e, hbd⟩ X) ν σ
+          (bondInsertedRegionInsert (G := G) A {e.val.1} ⟨e, hbd⟩ X) ν σ
 
 /-- The assembled state of an interior-bond insert is the non-boundary bond product of the
 region times the closed-network coefficient with the same virtual operation on that bond:
@@ -153,13 +157,14 @@ normalizing ratio cancels the singleton's non-boundary bond product.  Since the 
 contains the ordered left endpoint of `e`, the boundary orientation is the identity.
 
 This is a closed-state identity.  The open-boundary physical realization on an injective region is
-`physicalOpOfRegionInsert_realizes` in `TNLean/PEPS/RegionBlock/PhysicalOperation.lean`.
+`physicalOpOfRegionInsert_realizes` in
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/PhysicalOperation.lean`.
 
 Source: arXiv:1804.04964, the virtual-operation realization at lines 2320--2321 of
 `Papers/1804.04964/paper_normal.tex`; compare the tensor adjoining at lines 2415--2444. -/
 theorem deformedRegionStateAssembled_interiorBondInserted_eq_smul_edgeInsertedCoeff
     (A : Tensor G d) (R : Finset V) (e : Edge G)
-    (hends : e.1.1 ∈ R ∧ e.1.2 ∈ R)
+    (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (hpos : ∀ f : Edge G, 0 < A.bondDim f)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) (cfg : V → Fin d) :
     deformedRegionStateAssembled (G := G) A R
@@ -171,11 +176,10 @@ theorem deformedRegionStateAssembled_interiorBondInserted_eq_smul_edgeInsertedCo
   rw [deformedRegionStateAssembled_const_smul]
   rw [← deformedRegionState_extend (edgeLeftVertices_subset_of_mem e hends.1) hpos]
   rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
-  simp only [regionEdgeOrient, edgeLeftVertices, Finset.mem_singleton, ite_true]
+  simp only [regionEdgeOrient, Finset.mem_singleton, ite_true]
   rw [nsmul_eq_mul, nsmul_eq_mul]
-  have hne : (regionInteriorBondProd (G := G) A (edgeLeftVertices e) : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (regionInteriorBondProd_pos (G := G) A (edgeLeftVertices e) hpos).ne'
-  rw [edgeLeftVertices] at hne
+  have hne : (regionInteriorBondProd (G := G) A {e.val.1} : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (regionInteriorBondProd_pos (G := G) A {e.val.1} hpos).ne'
   field_simp [hne]
 
 end PEPS
@@ -188,7 +192,7 @@ namespace PEPS
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d : ℕ} {L K : ℕ} {B : Tensor (torusGraph width height) d}
 
@@ -363,7 +367,7 @@ theorem deformedRegionStateAssembled_staircaseVirtualOperationInsert {a b j : �
     rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
     have hleft :
         (horizontalStaircaseReferenceEdge
-          ((a : ZMod width), (b : ZMod height)) L K).1.1 ∉
+          ((a : ZMod width), (b : ZMod height)) L K).val.1 ∉
           staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0 := by
       rw [referenceEdge_leftEndpoint_mem_staircaseWindow hL hK haw hyh]
       omega
@@ -373,7 +377,7 @@ theorem deformedRegionStateAssembled_staircaseVirtualOperationInsert {a b j : �
       rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
       have hleft :
           (horizontalStaircaseReferenceEdge
-            ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+            ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
             staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j := by
         rw [referenceEdge_leftEndpoint_mem_staircaseWindow hL hK haw hyh]
         omega
@@ -478,71 +482,6 @@ theorem deformedRegionStateAssembled_staircasePhysicalOp_sameState
       Finset.prod_pos (fun e _ => hposA e)
     exact_mod_cast hpos.ne'
   exact mul_left_cancel₀ hpA (hcross_j.symm.trans hcross_j')
-
-/-- The coefficient on the first window with `Xᵀ` inserted equals the coefficient on the last
-window with `X` inserted.
-
-This is the direct coefficient-level shadow of the virtual-operation family.  The region-to-edge
-identity sends both sides to the coefficient with `X` on the same reference edge, and translation
-invariance identifies their non-boundary bond products.  No injectivity or complement hypothesis
-is needed for this equality.  The open-boundary physical realization is the separate theorem
-`staircaseVirtualOperationPhysicalOp_realizes`.
-
-Source: arXiv:1804.04964, Lemma 5 at lines 2045--2252 and the two-dimensional proof sketch at
-lines 2320--2444 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation {a b : ℕ}
-    (hTI : IsTorusTranslationInvariant B)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (hyh : 2 * K + 1 ≤ height)
-    (X : Matrix
-      (Fin (B.bondDim (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K)))
-      (Fin (B.bondDim (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
-    (cfg : TorusVertex width height → Fin d) :
-    regionInsertedCoeff (G := torusGraph width height) B
-        (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0)
-        ⟨_, isRegionBoundaryEdge_staircaseWindow_zero_referenceEdge B
-          (by omega) (by omega) ha0 haw hbh⟩ Xᵀ
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) =
-      regionInsertedCoeff (G := torusGraph width height) B
-        (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1))
-        ⟨_, isRegionBoundaryEdge_staircaseWindow_last_referenceEdge B
-          (by omega) (by omega) ha0 haw hbh⟩ X
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) := by
-  rw [regionInsertedCoeff_eq_smul_edgeInsertedCoeff,
-    regionInsertedCoeff_eq_smul_edgeInsertedCoeff]
-  have hcfg0 :
-      assembleRegionσ (V := TorusVertex width height) (d := d)
-          (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) = cfg :=
-    assembleRegionσ_restrict _ cfg
-  have hcfgLast :
-      assembleRegionσ (V := TorusVertex width height) (d := d)
-          (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1))
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) = cfg :=
-    assembleRegionσ_restrict _ cfg
-  rw [hcfg0, hcfgLast]
-  have hleft0 :
-      (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).1.1 ∉
-        staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0 := by
-    rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
-    omega
-  have hleftLast :
-      (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
-        staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1) := by
-    rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
-    omega
-  simp only [regionEdgeOrient, hleft0, hleftLast, ite_false, ite_true,
-    Matrix.transpose_transpose]
-  rw [regionInteriorBondProd_staircaseWindow_eq hTI _ L K 0 (L + K - 1)]
 
 end Torus
 

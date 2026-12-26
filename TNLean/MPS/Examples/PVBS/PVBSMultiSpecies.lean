@@ -3,8 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Examples.PVBS.PVBSOpenOneParticle
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+import QICLean.Analysis.Real.CycleLaplacianFourier
 
 /-!
 # Multi-species product vacua with boundary states
@@ -21,6 +33,8 @@ and the exact periodic-ring thermodynamic gap (`PVBSMultiSpeciesPeriodicExactGap
 resolved note `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix InnerProductSpace ComplexOrder Topology
 open ManyBody
 open Matrix (toEuclideanLin)
@@ -29,6 +43,7 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 namespace MPSTensor
+
 variable {n : ℕ}
 
 /-! ### Section 1: Two-site orthogonal projector, Hamiltonians, and species conservation -/
@@ -78,29 +93,47 @@ def pvbsSpeciesNumberMatrix (i : Fin n) (N : ℕ) : Matrix (Cfg (n + 1) N) (Cfg 
 /-- Diagonal total particle-number operator `𝒩 = ∑_i 𝒩_i` on `N` sites. -/
 def pvbsTotalNumberMatrix (n N : ℕ) : Matrix (Cfg (n + 1) N) (Cfg (n + 1) N) ℂ :=
   Matrix.diagonal fun σ => ((univ.filter fun x : Fin N => σ x ≠ 0).card : ℂ)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+
+scoped[MPSTensor.PVBS] notation "Hring" => pvbsMultiRingInteraction
+scoped[MPSTensor.PVBS] notation "Hopen" => pvbsMultiOpenInteraction
+scoped[MPSTensor.PVBS] notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
+scoped[MPSTensor.PVBS] notation "extP" => pvbsMultiExtParam
+scoped[MPSTensor.PVBS] notation "extE" => pvbsMultiExtPhase
+
+open scoped MPSTensor.PVBS
+
+/-- When the right-site label has zero extended parameter (`extP q b = 0`), the local PVBS bond
+projector acts as the identity (`pvbsLocalStep q η a b x y = x`), with zero hopping amplitude. -/
+theorem pvbsLocalStep_of_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {a b : Fin (n + 1)} (hb : extP q b = 0) (x y : ℂ) :
+    pvbsLocalStep q η a b x y = x := by
+  have hb0 : b ≠ 0 := fun h => by simp [h, pvbsMultiExtParam] at hb
+  unfold pvbsLocalStep
+  by_cases hab : a = b
+  · rw [ite_eq_left hab, ite_eq_right (hab ▸ hb0)]
+  · rw [ite_eq_right hab]
+    by_cases hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
+    · exact ite_eq_left hd
+    · rw [ite_eq_right hd]; simp only [hb, norm_zero, sq, mul_zero, add_zero, zero_mul, sub_zero]
+      have hne : ((‖extP q a‖ * ‖extP q a‖ : ℝ) : ℂ) ≠ 0 := by
+        simp only [hb, norm_zero, sq, mul_zero, add_zero] at hd; exact_mod_cast hd
+      rw [mul_div_cancel_left₀ x hne]
 section LocalAndConservation
 variable (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
-private theorem mul_star_norm_sq (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
-  rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
-private theorem extE_norm (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
+theorem norm_pvbsMultiExtPhase_eq_one (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+    ‖extE η a b‖ = 1 :=
   Fin.cases (by simp [pvbsMultiExtPhase])
     (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
-private theorem extE_conj (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+theorem extE_conj (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
     extE η b a = star (extE η a b) :=
   Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
     (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-private theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
     extE η a b * extE η b a = 1 := by
-  rw [extE_conj hη a b, mul_star_norm_sq, extE_norm hη]; norm_num
+  rw [extE_conj hη a b, mul_star_eq_norm_sq, norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 /-- `pvbsMultiLocalMatrix q η` is a Hermitian orthogonal projection (`IsStarProjection`). -/
 theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
-    IsStarProjection (pvbsMultiLocalMatrix q η) :=
-  Submodule.isStarProjection_starProjectionMatrix _
+    IsStarProjection (pvbsMultiLocalMatrix q η) := Submodule.isStarProjection_starProjectionMatrix _
 /-- `pvbsMultiLocalMatrix q η` is positive semidefinite. -/
 theorem posSemidef_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
     (pvbsMultiLocalMatrix q η).PosSemidef := by
@@ -111,7 +144,7 @@ private theorem pvbsLocalStep_eq_zero_of_rel {q : Fin n → ℂ} {a b : Fin (n +
     {x y : ℂ} (hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 ≠ 0)
     (hrel : extP q a * x = extE η b a * extP q b * y) : pvbsLocalStep q η a b x y = 0 := by
   simp only [pvbsLocalStep, hab, ↓reduceIte, hd, div_eq_zero_iff]; left; push_cast
-  linear_combination star (extP q a) * hrel - x * mul_star_norm_sq (extP q a)
+  linear_combination star (extP q a) * hrel - x * mul_star_eq_norm_sq (extP q a)
 private theorem pvbsLocalStep_rel_of_eq_zero {q : Fin n → ℂ} {a b : Fin (n + 1)} (hab : a ≠ b)
     (hqa : extP q a ≠ 0) {x y : ℂ} (h0 : pvbsLocalStep q η a b x y = 0) :
     extP q a * x = extE η b a * extP q b * y := by
@@ -119,7 +152,7 @@ private theorem pvbsLocalStep_rel_of_eq_zero {q : Fin n → ℂ} {a b : Fin (n +
   simp only [pvbsLocalStep, hab, ↓reduceIte, hd.ne'] at h0
   have hn := (div_eq_zero_iff.mp h0).resolve_right (Complex.ofReal_ne_zero.mpr hd.ne')
   apply mul_left_cancel₀ (star_ne_zero.mpr hqa); push_cast at hn
-  linear_combination hn + x * mul_star_norm_sq (extP q a)
+  linear_combination hn + x * mul_star_eq_norm_sq (extP q a)
 /-- Explicit closed-form action of `h_{q, η}` (arXiv:1112.4097, Section II, eqs. (4)–(7)). -/
 theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cfg (n + 1) 2 → ℂ)
     (σ : Cfg (n + 1) 2) : (pvbsMultiLocalMatrix q η *ᵥ v) σ =
@@ -136,10 +169,11 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
     simp only [hw, pvbsLocalStep, hab, hab.symm, ↓reduceIte, add_comm (‖extP q b‖ ^ 2), hd]
     set qa := extP q a; set qb := extP q b
     have hc : ((‖qa‖ : ℂ) ^ 2 + (‖qb‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hd
-    refine ⟨by push_cast; field_simp [hc]; linear_combination -v ![a, b] * mul_star_norm_sq qb, by
+    refine ⟨by
+      push_cast; field_simp [hc]; linear_combination -v ![a, b] * mul_star_eq_norm_sq qb, by
       push_cast; field_simp [hc]
       linear_combination -(v ![b, a] * (‖qa‖ : ℂ) ^ 2) * extE_mul_swap hη a b -
-        (v ![b, a] * extE η b a * extE η a b) * mul_star_norm_sq qa⟩
+        (v ![b, a] * extE η b a * extE η a b) * mul_star_eq_norm_sq qa⟩
   refine congrArg (fun u : MSpace n 2 => u σ) (show toEuclideanLin (pvbsMultiLocalMatrix q η)
       (WithLp.toLp 2 v) = w by
     rw [pvbsMultiLocalMatrix, Submodule.toEuclideanLin_starProjectionMatrix]
@@ -154,8 +188,9 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
           one_mul, map_mul, ← RCLike.star_def, ← extE_conj hη a b]
         by_cases hd0 : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
         · set qa := extP q a; set qb := extP q b
-          simp [norm_eq_zero.mp (by nlinarith [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖] : ‖qa‖ = 0),
-            norm_eq_zero.mp (by nlinarith [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖] : ‖qb‖ = 0)]
+          simp [norm_eq_zero.mp (by nlinarith only [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖,
+            hd0] : ‖qa‖ = 0),
+            norm_eq_zero.mp (by nlinarith only [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖, hd0] : ‖qb‖ = 0)]
         · obtain ⟨h1, h2⟩ := hpair hab.ne hd0
           rw [show w ![a, b] = v ![a, b] - (v ![a, b] - w ![a, b]) by ring,
             show w ![b, a] = v ![b, a] - (v ![b, a] - w ![b, a]) by ring, h1, h2]
@@ -163,7 +198,7 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
           have hc : ((‖qa‖ : ℂ) ^ 2 + (‖qb‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hd0
           push_cast; field_simp [hc]
           linear_combination -(star qb * v ![a, b] + extE η b a * star qa * v ![b, a]) *
-            (mul_star_norm_sq qb + extE η b a * extE η a b * mul_star_norm_sq qa +
+            (mul_star_eq_norm_sq qb + extE η b a * extE η a b * mul_star_eq_norm_sq qa +
               (‖qa‖ : ℂ) ^ 2 * extE_mul_swap hη a b)
     · let z : MSpace n 2 := WithLp.toLp 2 v - w
       have hp (a b : Fin (n + 1)) (hab : a < b) : z ![a, b] • single (![a, b] : Cfg (n + 1) 2) 1 +
@@ -209,16 +244,14 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_term_apply (hη : IsPVBSExchange
       (v σ) (v (σ ∘ swap i (cyclicForwardSite i 1))) := by
   let : NeZero N := ⟨by omega⟩; change ((Hring q η N).term i *ᵥ v.ofLp) σ = _
   rw [Interaction.translationInvariant_term_of_le _ hN i, placeAlong_mulVec_apply_of _ _ v.ofLp σ
-    (replaceWindow 2 hN i σ) (replaceWindow_ringWindow hN i σ)
+    (replaceWindow 2 i σ) (replaceWindow_ringWindow hN i σ)
     (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
-  have h1 : replaceWindow 2 hN i σ (extractWindow 2 i σ) = σ :=
-    cyclicCfg_extractWindow (by omega) hN i σ
-  have h2 : replaceWindow 2 hN i σ (extractWindow 2 i σ ∘ swap 0 1) =
+  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ := replaceWindow_extractWindow 2 i σ
+  have h2 : replaceWindow 2 i σ (extractWindow 2 i σ ∘ swap 0 1) =
       σ ∘ swap i (cyclicForwardSite i 1) := by
-    change cyclicCfg (by omega) 2 i (extractWindow 2 i σ ∘ swap 0 1) σ = _
-    rw [cyclicCfg_extractWindow_comp_swap_of_le (by omega) hN i σ 0 1]
+    rw [replaceWindow_extractWindow_comp_swap hN i σ 0 1]
     simp [cyclicForwardSite, Nat.mod_eq_of_lt i.isLt]
-  change (pvbsMultiLocalMatrix q η *ᵥ fun τ => v.ofLp (replaceWindow 2 hN i σ τ))
+  change (pvbsMultiLocalMatrix q η *ᵥ fun τ => v.ofLp (replaceWindow 2 i σ τ))
     (fun u => σ (ringWindow hN i u)) = _
   rw [show (fun u : Fin 2 => σ (ringWindow hN i u)) = extractWindow 2 i σ from funext fun u => by
       simp [ringWindow_apply, extractWindow]; rfl, pvbsMultiLocalMatrix_mulVec_apply q hη, h1, h2]
@@ -269,7 +302,7 @@ theorem pvbsMultiLocalMatrix_one_eq_parentInteraction (q : Fin 1 → ℂ) {η : 
     pvbsMultiLocalMatrix q η = LinearMap.toMatrix' (parentInteraction (pvbsTensor (q 0)) 2) := by
   apply Matrix.mulVec_injective; funext v σ
   rw [LinearMap.toMatrix'_mulVec, pvbsMultiLocalMatrix_mulVec_apply q hη,
-    parentInteraction_pvbs_complex_two_apply]
+    parentInteraction_pvbs_two_apply]
   simpa [show ∀ x : Fin 2, (if x = 0 then (0 : Fin 2) else 1) = x from fun x => by
     fin_cases x <;> rfl] using pvbsLocalStep_single_species_eq q η 0
     (by generalize σ 0 = a; fin_cases a <;> simp) (by generalize σ 1 = b; fin_cases b <;> simp)
@@ -323,7 +356,7 @@ private theorem pvbsMultiRingTerm_speciesEmbed (hη : IsPVBSExchangePhase η) {N
       (fun x => if σ x = 0 then 0 else 1) else 0
   by_cases hc : ∀ x, σ x = 0 ∨ σ x = i.succ
   · rw [ite_eq_left hc, pvbsLocalStep_single_species_eq q η i (hc k) (hc _),
-      toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply (q i) hN k]
+      toEuclideanLin_parentRingInteraction_term_pvbs_apply (q i) hN k]
     simp only [pvbsSpeciesEmbed, LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp, hc,
       forall_const, ↓reduceIte, Function.comp_def]
   · simp only [pvbsSpeciesEmbed, LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp, hc,
@@ -333,14 +366,16 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_speciesEmbed (hη : IsPVBSExchan
     (hN : 2 ≤ N) (i : Fin n) (v : EuclideanSpace ℂ (Cfg 2 N)) : haveI : NeZero N := ⟨by omega⟩;
     toEuclideanLin (Hring q η N).hamiltonian (pvbsSpeciesEmbed i N v) = pvbsSpeciesEmbed i N
       (toEuclideanLin (parentRingInteraction (pvbsTensor (q i)) 2 N).hamiltonian v) := by
-  let : NeZero N := ⟨by omega⟩; simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  let : NeZero N := ⟨by omega⟩; simp only [LocalInteraction.hamiltonian, map_sum,
+    LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun k _ => pvbsMultiRingTerm_speciesEmbed q hη hN k i v
 /-- Intertwining of `H^{open}_{q, η, N}` with the one-species open parent at `q i`. -/
 theorem toEuclideanLin_pvbsMultiOpenInteraction_speciesEmbed (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 2 ≤ N) (i : Fin n) (v : EuclideanSpace ℂ (Cfg 2 N)) :
     toEuclideanLin (Hopen q η N).hamiltonian (pvbsSpeciesEmbed i N v) = pvbsSpeciesEmbed i N
       (toEuclideanLin (parentChainInteraction (pvbsTensor (q i)) 2 N).hamiltonian v) := by
-  let : NeZero N := ⟨by omega⟩; simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  let : NeZero N := ⟨by omega⟩; simp only [LocalInteraction.hamiltonian, map_sum,
+    LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2),
     Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2)]
@@ -395,55 +430,25 @@ theorem not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one (hη : Is
     obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiOpenInteraction_openMode q hη hN2 i ⟨0, by omega⟩
     have hpos : 0 < pvbsOpenDispersion ‖q i‖ N ⟨0, by omega⟩ := by
       simpa [pvbsOpenDispersion, hi] using
-        pvbs_bulk_gap_lt_open_oneParticle_gap (q i) (norm_pos_iff.mp (by linarith)) hN2
+        pvbs_bulk_gap_lt_open_oneParticle_gap (q i) (norm_pos_iff.mp (by linarith only [hi])) hN2
     rcases (hgap hN2 ((le_max_left _ _).trans hN)).2 _ (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hle
     · exact absurd (Complex.ofReal_injective h0) hpos.ne'
-    · simpa [pvbsOpenDispersion, hi] using Complex.real_le_real.mp hle); linarith
+    · simpa [pvbsOpenDispersion, hi] using Complex.real_le_real.mp hle); linarith only [hγ, hle]
 /-- Periodic critical gaplessness: if `∃ i, ‖q i‖ = 1`, no uniform positive periodic gap exists. -/
 theorem not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one (hη : IsPVBSExchangePhase η)
     (hcrit : ∃ i : Fin n, ‖q i‖ = 1) : ¬ ∃ γ : ℝ, 0 < γ ∧ ∃ N₀ : ℕ, ∀ (N : ℕ) (hN : 2 ≤ N),
       N₀ ≤ N → haveI : NeZero N := ⟨by omega⟩; IsGapped (Hring q η N).hamiltonian 0 γ := by
   obtain ⟨i, hi⟩ := hcrit; rintro ⟨γ, hγ, N₀, hgap⟩
-  have ht : Filter.Tendsto (fun N : ℕ => 1 - Real.cos (2 * Real.pi / N)) Filter.atTop (𝓝 0) := by
-    simpa only [Function.comp_def, Real.cos_zero, sub_self] using (tendsto_const_nhds (x := 1)).sub
-      ((Real.continuous_cos.tendsto 0).comp
-        (Filter.Tendsto.div_atTop tendsto_const_nhds tendsto_natCast_atTop_atTop))
-  have hle : γ ≤ 0 := ge_of_tendsto ht (by
-    filter_upwards [Filter.eventually_ge_atTop (max N₀ 2)] with N hN
-    have hN2 : 2 ≤ N := (le_max_right _ _).trans hN; let : NeZero N := ⟨by omega⟩
-    have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-    set t : ℝ := -(q i).arg * N / (2 * Real.pi); set k : ℤ := ⌊t⌋ + 1
-    set φ : ℝ := 2 * Real.pi * k / N + (q i).arg
-    have hφ : 0 < φ ∧ φ ≤ 2 * Real.pi / N := by
-      rw [show φ = 2 * Real.pi / N * ((k : ℝ) - t) by
-        dsimp only [φ, t]; field_simp [Real.pi_ne_zero, hNpos.ne']; ring]
-      exact ⟨mul_pos (div_pos Real.two_pi_pos hNpos)
-          (by push_cast [k]; linarith [Int.lt_floor_add_one t]),
-        mul_le_of_le_one_right (div_nonneg Real.two_pi_pos.le hNpos.le)
-          (by push_cast [k]; linarith [Int.floor_le t])⟩
-    have h2pi : 2 * Real.pi / N ≤ Real.pi := by
-      rw [div_le_iff₀ hNpos]; nlinarith [Real.pi_pos, show (2 : ℝ) ≤ N by exact_mod_cast hN2]
-    let m : Fin N := ⟨(k : ZMod N).val, ZMod.val_lt _⟩
-    have hcos : Real.cos (2 * Real.pi * m.val / N + (q i).arg) = Real.cos φ := by
-      obtain ⟨r, hr⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((m.val : ℤ) - k) N).mp (by simp [m])
-      have hmk : (m.val : ℝ) - k = (N : ℝ) * r := by exact_mod_cast hr
-      rw [show 2 * Real.pi * m.val / N + (q i).arg = φ + r * (2 * Real.pi) by
-        dsimp only [φ]; field_simp [hNpos.ne']; linear_combination 2 * Real.pi * hmk,
-        Real.cos_add_int_mul_two_pi]
-    have hlt1 : Real.cos φ < 1 := by
-      simpa only [Real.cos_zero] using
-        Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl (hφ.2.trans h2pi) hφ.1
-    have hle2 := Real.strictAntiOn_cos.antitoneOn ⟨hφ.1.le, hφ.2.trans h2pi⟩
-      ⟨by positivity, h2pi⟩ hφ.2
-    obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiRingInteraction_fourierMode q hη hN2 i m
-    rw [hi] at heig
-    rcases (hgap N hN2 ((le_max_left _ _).trans hN)).2 _ (Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hγle
-    · have := Complex.ofReal_injective h0; simp only [pvbsPeriodicDispersion, hcos] at this
-      norm_num at this; linarith
-    · have := Complex.real_le_real.mp hγle; simp only [pvbsPeriodicDispersion, hcos] at this
-      norm_num at this; linarith); linarith
+  obtain ⟨N, hN₀, hN, -, hsmall⟩ := ZMod.exists_large_cycleFourierGap_pos_lt hγ N₀
+  let : NeZero N := ⟨by omega⟩
+  obtain ⟨m, hpos, hle⟩ := exists_pvbsPeriodicDispersion_one_pos_le (q i).arg hN
+  obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiRingInteraction_fourierMode q hη hN i m
+  rw [hi] at heig
+  rcases (hgap N hN hN₀).2 _ (Module.End.hasEigenvalue_of_hasEigenvector
+    ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | h
+  · exact hpos.ne' (Complex.ofReal_injective h0)
+  · rw [zero_add] at h; exact (hle.trans_lt hsmall).not_ge (Complex.real_le_real.mp h)
 end Dispersions
 
 /-! ### Section 3: Exact `2^n`-dimensional open-chain ground space -/
@@ -466,8 +471,8 @@ noncomputable def pvbsMultiOpenGroundState (q : Fin n → ℂ) (η : Fin n → F
   WithLp.toLp 2 fun σ =>
     if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then pvbsMultiWeight q η σ else 0
 
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+scoped[MPSTensor.PVBS] notation "wt" => pvbsMultiWeight
+scoped[MPSTensor.PVBS] notation "ψOpen" => pvbsMultiOpenGroundState
 
 section OpenGroundSpace
 variable {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -482,13 +487,17 @@ private theorem wt_ne_zero {N : ℕ} (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchan
   mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun x _ =>
       pow_ne_zero _ (Fin.cases one_ne_zero hq (σ x)))
     (Finset.prod_ne_zero_iff.mpr fun _ _ => by
-      split_ifs; exacts [norm_pos_iff.mp (by rw [extE_norm hη]; exact zero_lt_one), one_ne_zero])
-private theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
+      split_ifs; exacts [norm_pos_iff.mp (by
+        rw [norm_pvbsMultiExtPhase_eq_one hη]; exact zero_lt_one), one_ne_zero])
+/-- Two distinct factors split off a finite product. -/
+theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
     (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
   rw [← Finset.mul_prod_erase _ f (Finset.mem_univ a),
     ← Finset.mul_prod_erase _ f (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
-private theorem wt_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : Cfg (n + 1) N) {k : ℕ}
-    (hk : k + 1 < N) (hne : σ ⟨k, by omega⟩ ≠ σ ⟨k + 1, hk⟩) :
+/-- Exchanging two adjacent distinct species changes the ground-state weight by the exchange phase
+and the ratio of the species parameters. -/
+theorem pvbsMultiWeight_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : Cfg (n + 1) N)
+    {k : ℕ} (hk : k + 1 < N) (hne : σ ⟨k, by omega⟩ ≠ σ ⟨k + 1, hk⟩) :
     extP q (σ ⟨k, by omega⟩) * wt q η σ = extE η (σ ⟨k + 1, hk⟩) (σ ⟨k, by omega⟩) *
       extP q (σ ⟨k + 1, hk⟩) * wt q η (σ ∘ swap ⟨k, by omega⟩ ⟨k + 1, hk⟩) := by
   classical
@@ -517,8 +526,9 @@ private theorem wt_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : 
         Finset.prod_congr rfl fun p hp => by
           simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hp
           have hlt : p.1 < p.2 ↔ τ p.1 < τ p.2 := by
-            simp only [τ, Equiv.swap_apply_def, Fin.lt_def]
-            split_ifs <;> simp_all [Fin.ext_iff, Prod.ext_iff, i0, i1] <;> omega
+            simp only [ne_eq, Prod.ext_iff, Fin.ext_iff, i0, i1] at hp
+            simp only [τ, Equiv.swap_apply_def, Fin.lt_def, Fin.ext_iff, i0, i1]
+            split_ifs <;> (try dsimp only) <;> omega
           simp [invF, τ, hlt]]
     simp only [τ, Equiv.swap_apply_left, Equiv.swap_apply_right, h10, one_mul]
     rw [show invF σ (i0, i1) = extE η (σ i1) (σ i0) * invF (σ ∘ τ) (i0, i1) by
@@ -558,7 +568,8 @@ theorem pvbsMultiOpenGroundState_mem_ker (hq : ∀ i, q i ≠ 0) (hη : IsPVBSEx
     · rw [ite_eq_left hS, ite_eq_left (hswapS.mpr hS)]
       have hd : ‖extP q (σ i0)‖ ^ 2 + ‖extP q (σ i1)‖ ^ 2 ≠ 0 := by
         have := norm_pos_iff.mpr (Fin.cases one_ne_zero hq (σ i0) : extP q (σ i0) ≠ 0); positivity
-      exact pvbsLocalStep_eq_zero_of_rel h01 hd (wt_adjacent_swap hη σ (k := k.val) (by omega) h01)
+      exact pvbsLocalStep_eq_zero_of_rel h01 hd
+        (pvbsMultiWeight_adjacent_swap hη σ (k := k.val) (by omega) h01)
     · rw [ite_eq_right hS, ite_eq_right (mt hswapS.mp hS)]; simp [pvbsLocalStep]
 /-- Open-chain boundary states for distinct species subsets are orthogonal. -/
 theorem inner_pvbsMultiOpenGroundState_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ)
@@ -567,7 +578,10 @@ theorem inner_pvbsMultiOpenGroundState_eq_zero (q : Fin n → ℂ) (η : Fin n �
   simp only [PiLp.inner_apply, RCLike.inner_apply, pvbsMultiOpenGroundState]
   exact Finset.sum_eq_zero fun σ _ => by
     by_cases h1 : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S₁ <;> simp [h1, hS]
-private theorem exists_cfg_of_speciesSet {N : ℕ} {S : Finset (Fin n)} (hS : S.card ≤ N) :
+
+/-- Every set of at most `N` species is carried by a configuration of `N` sites without repeated
+species. -/
+theorem exists_cfg_of_speciesSet {N : ℕ} {S : Finset (Fin n)} (hS : S.card ≤ N) :
     ∃ σ : Cfg (n + 1) N, NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S := by
   refine ⟨fun x => if hx : x.val < S.card then (S.orderEmbOfFin rfl ⟨x.val, hx⟩).succ else 0,
     fun x y hx hxy => ?_, ?_⟩
@@ -661,15 +675,19 @@ theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPV
       r (σ ∘ swap ⟨k, by omega⟩ ⟨k + 1, hk⟩) = r σ := by
     let i0 : Fin N := ⟨k, by omega⟩; let i1 : Fin N := ⟨k + 1, hk⟩; by_cases h01 : σ i0 = σ i1
     · rw [show σ ∘ swap i0 i1 = σ from funext fun x => by
-        simp only [Function.comp_apply, Equiv.swap_apply_def]; split_ifs <;> simp_all]
+        simp only [Function.comp_apply, Equiv.swap_apply_def]
+        split_ifs with h0 h1
+        · rw [h0]; exact h01.symm
+        · rw [h1]; exact h01
+        · rfl]
     · have hk0 := congrArg (fun w : MSpace n N => w σ) (hker ⟨k, by omega⟩)
       rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)] at hk0; dsimp only [r]
       rw [div_eq_div_iff (wt_ne_zero hq hη _) (wt_ne_zero hq hη _)]
       have hηne : extE η (σ i1) (σ i0) ≠ 0 :=
-        norm_pos_iff.mp (by rw [extE_norm hη]; exact zero_lt_one)
+        norm_pos_iff.mp (by rw [norm_pvbsMultiExtPhase_eq_one hη]; exact zero_lt_one)
       apply mul_left_cancel₀ (mul_ne_zero hηne (hqext (σ i1)))
       linear_combination wt q η σ * (pvbsLocalStep_rel_of_eq_zero h01 (hqext (σ i0)) hk0).symm +
-        v σ * wt_adjacent_swap hη σ hk h01
+        v σ * pvbsMultiWeight_adjacent_swap hη σ hk h01
   have hperm := perm_invariant_of_adjacent_swap r hadj
   have hdup (σ : Cfg (n + 1) N) (hnot : ¬ NoDuplicateSpecies σ) : v σ = 0 := by
     unfold NoDuplicateSpecies at hnot; push Not at hnot; obtain ⟨a, b, ha0, hab_eq, hne⟩ := hnot
@@ -808,13 +826,13 @@ private theorem pvbsBoundPairCfg_of_two_le {N : ℕ} {a b : Fin n} {x : Fin N} (
     pvbsBoundPairCfg a b x = 0 := by
   simp [pvbsBoundPairCfg, show x.val ≠ 0 by omega, show x.val ≠ 1 by omega]
 /-- Normalized bosonic adjacent two-species bound pair `(|1,2,0⋯0⟩ + |2,1,0⋯0⟩) / √2`. -/
-noncomputable def pvbsMultiBoundPair {N : ℕ} (hn : 2 ≤ n) (_hN : 3 ≤ N) : MSpace n N :=
+noncomputable def pvbsMultiBoundPair {N : ℕ} (hn : 2 ≤ n) : MSpace n N :=
   ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • (single (pvbsBoundPairCfg ⟨0, by omega⟩ ⟨1, by omega⟩) (1 : ℂ) +
     single (pvbsBoundPairCfg ⟨1, by omega⟩ ⟨0, by omega⟩) (1 : ℂ))
 /-- Exact norm (`1`), particle number (`2`), and periodic energy (`1`) of `pvbsMultiBoundPair`
 for `n ≥ 2`, `N ≥ 3`, equal nonzero `q i = c`, and `η = 1`. -/
 theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : ℂ} (hc : c ≠ 0) :
-    haveI : NeZero N := ⟨by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn hN
+    haveI : NeZero N := ⟨by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn
     ‖φ‖ = 1 ∧ (⟪φ, toEuclideanLin (pvbsTotalNumberMatrix n N) φ⟫_ℂ).re = 2 ∧
       (⟪φ, toEuclideanLin (Hring (fun _ : Fin n => c) (fun _ _ => 1) N).hamiltonian φ⟫_ℂ).re = 1 :=
   by
@@ -823,7 +841,7 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
   let sp0 : Fin n := ⟨0, by omega⟩; let sp1 : Fin n := ⟨1, by omega⟩
   let s01 := pvbsBoundPairCfg (N := N) sp0 sp1; let s10 := pvbsBoundPairCfg (N := N) sp1 sp0
   let e0 : Fin N := ⟨0, by omega⟩; let e1 : Fin N := ⟨1, by omega⟩
-  let eL : Fin N := ⟨N - 1, by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn hN
+  let eL : Fin N := ⟨N - 1, by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn
   let u : MSpace n N := single s01 1 + single s10 1
   have hne : s01 ≠ s10 := fun h => by
     simpa [s01, s10, pvbsBoundPairCfg, sp0, sp1, e0, Fin.ext_iff] using congrFun h e0
@@ -847,13 +865,16 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
       change ⟪φ, φ⟫_ℂ = 2⁻¹ * (u s01 + u s10) at hs; rw [hs, hu01, hu10]; norm_num
     rw [inner_self_eq_norm_sq_to_K] at h1
     have hsq : ‖φ‖ ^ 2 = 1 := Complex.ofReal_injective (by simpa using h1)
-    nlinarith [norm_nonneg φ]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg φ) two_ne_zero).mp hsq
   have hnum : (⟪φ, toEuclideanLin (pvbsTotalNumberMatrix n N) φ⟫_ℂ).re = 2 := by
     have hcnt (a b : Fin n) : (univ.filter fun x : Fin N => pvbsBoundPairCfg a b x ≠ 0).card = 2 :=
       Finset.card_eq_two.mpr ⟨e0, e1, Fin.ne_of_val_ne (by simp [e0, e1]), by
         ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
           Finset.mem_singleton, Fin.ext_iff, e0, e1]
-        dsimp only [pvbsBoundPairCfg]; split_ifs <;> simp_all [Fin.succ_ne_zero]⟩
+        dsimp only [pvbsBoundPairCfg]; split_ifs with h0 h1
+        exacts [iff_of_true (Fin.succ_ne_zero _) (Or.inl h0),
+          iff_of_true (Fin.succ_ne_zero _) (Or.inr h1),
+          iff_of_false (fun h => h rfl) (not_or.mpr ⟨h0, h1⟩)]⟩
     rw [hscale]; simp only [pvbsTotalNumberMatrix, Matrix.mulVec_diagonal, s01, s10, hcnt, hu01,
       hu10, Nat.cast_ofNat]; norm_num
   have hH (a b : Fin n) (hab : a ≠ b) (hu1 : u (pvbsBoundPairCfg a b) = 1)
@@ -870,12 +891,19 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
       have h1 (p r : Fin n) : s ∘ swap x y ≠ pvbsBoundPairCfg p r := fun h =>
         hx (by simpa [pvbsBoundPairCfg_of_two_le hy] using congrFun h y)
       simp [u, s01, s10, h1]
-    rw [Interaction.hamiltonian, Matrix.sum_mulVec, Finset.sum_apply,
+    rw [LocalInteraction.hamiltonian, Matrix.sum_mulVec, Finset.sum_apply,
       Finset.sum_eq_add e1 eL (Fin.ne_of_val_ne (by dsimp [e1, eL]; omega)) (fun k _ h12 => by
         rw [hf]; by_cases hk0 : k = e0
         · subst hk0; have hsw : s ∘ swap e0 e1 = pvbsBoundPairCfg b a := funext fun x => by
-            simp only [Function.comp_apply, Equiv.swap_apply_def, s, pvbsBoundPairCfg, e0, e1,
-              Fin.ext_iff]; split_ifs <;> simp_all
+            rw [Function.comp_apply]
+            by_cases h0 : x = e0
+            · rw [h0, Equiv.swap_apply_left]; rfl
+            by_cases h1 : x = e1
+            · rw [h1, Equiv.swap_apply_right]; rfl
+            have hx : 2 ≤ x.val := by
+              have := Fin.val_ne_of_ne h0; have := Fin.val_ne_of_ne h1; dsimp [e0, e1] at *; omega
+            rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+            exact (pvbsBoundPairCfg_of_two_le hx).trans (pvbsBoundPairCfg_of_two_le hx).symm
           rw [hfw (by dsimp [e0]; omega), show (⟨e0.val + 1, _⟩ : Fin N) = e1 from rfl, hsw, hu2,
             show s e0 = a.succ from rfl, show s e1 = b.succ from rfl]
           exact pvbsLocalStep_eq_zero_of_rel (Fin.succ_injective n |>.ne hab)
@@ -914,12 +942,18 @@ theorem not_linear_number_lower_bound_pvbsMultiRing {N : ℕ} (hn : 2 ≤ n) (hN
       (⟪v, toEuclideanLin (Hring (fun _ : Fin n => c) (fun _ _ => 1) N).hamiltonian v⟫_ℂ).re := by
   let : NeZero N := ⟨by omega⟩; intro hbound
   obtain ⟨_, hnum, henergy⟩ := pvbsMultiBoundPair_energy hn hN hc
-  have h1 := hbound (pvbsMultiBoundPair hn hN); rw [hnum, henergy] at h1
+  have h1 := hbound (pvbsMultiBoundPair hn); rw [hnum, henergy] at h1
   have hlt : 1 < 2 * ((‖c‖ - 1) ^ 2 / (1 + ‖c‖ ^ 2)) := by
     rw [← mul_div_assoc, one_lt_div (by positivity)]
     have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-    rcases hmod with h | h <;> nlinarith [Real.sqrt_nonneg 3]
-  linarith
+    rcases hmod with h | h
+    · have h' := pow_lt_pow_left₀ (show Real.sqrt 3 < 2 - ‖c‖ by linarith only [h])
+        (Real.sqrt_nonneg 3) two_ne_zero
+      linarith only [h', this]
+    · have h' := pow_lt_pow_left₀ (show Real.sqrt 3 < ‖c‖ - 2 by linarith only [h])
+        (Real.sqrt_nonneg 3) two_ne_zero
+      linarith only [h', this]
+  linarith only [h1, hlt]
 /-- Specialization to two bosonic species (`n = 2`, `η = 1`) at small `0 < λ < 3 - 2√2`. -/
 theorem not_linear_number_lower_bound_pvbsMultiRing_two_species {N : ℕ} (hN : 3 ≤ N)
     {lam : ℝ} (hpos : 0 < lam) (hlt : lam < 3 - 2 * Real.sqrt 2) : haveI : NeZero N := ⟨by omega⟩;
@@ -927,14 +961,38 @@ theorem not_linear_number_lower_bound_pvbsMultiRing_two_species {N : ℕ} (hN : 
         (⟪v, toEuclideanLin (pvbsTotalNumberMatrix 2 N) v⟫_ℂ).re ≤
       (⟪v, toEuclideanLin
         (Hring (fun _ : Fin 2 => (lam : ℂ)) (fun _ _ => 1) N).hamiltonian v⟫_ℂ).re := by
-  have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2); have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-  have : 2 * Real.sqrt 2 < 3 := by nlinarith [Real.sqrt_nonneg 2]
-  have : 1 < 2 * Real.sqrt 2 := by nlinarith [Real.sqrt_nonneg 2]
-  have : Real.sqrt 3 < 2 * Real.sqrt 2 - 1 := by nlinarith [Real.sqrt_nonneg 3]
+  have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have h1 : Real.sqrt 2 < 3 / 2 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have h2 : 1 / 2 < Real.sqrt 2 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have : Real.sqrt 3 < 2 * Real.sqrt 2 - 1 :=
+    (Real.sqrt_lt' (by linarith only [h2])).mpr (by linarith only [hsq, h1])
   have hnorm : ‖(lam : ℂ)‖ = lam := by simp [Real.norm_of_nonneg hpos.le]
   have h := not_linear_number_lower_bound_pvbsMultiRing (n := 2) (N := N) le_rfl hN
     (Complex.ofReal_ne_zero.mpr hpos.ne')
-    (Or.inl (hnorm.symm ▸ (by linarith : lam < 2 - Real.sqrt 3)))
+    (Or.inl (hnorm.symm ▸ (by linarith only [hlt, this] : lam < 2 - Real.sqrt 3)))
   rwa [hnorm] at h
+
+/-- Every term of the open multi-species Hamiltonian is positive semidefinite. -/
+theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    (N : ℕ) (k : Fin (N + 1 - 2)) : ((Hopen q η N).term k).PosSemidef :=
+  Matrix.nonneg_iff_posSemidef.mp <|
+    Interaction.ofPlaceAlong_term_nonneg _
+      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
+
+/-- Each nearest-neighbour bond term of the periodic `n`-species PVBS interaction (`N ≥ 2`) is an
+orthogonal projection. -/
+theorem isStarProjection_pvbsMultiRingInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
+    haveI : NeZero N := ⟨by omega⟩; IsStarProjection ((Hring q η N).term k) := by
+  let : NeZero N := ⟨by omega⟩
+  have hloc := isStarProjection_pvbsMultiLocalMatrix q η
+  rw [Interaction.translationInvariant_term_of_le _ hN k]
+  refine ⟨by
+      change placeAlong _ _ * placeAlong _ _ = _
+      rw [← placeAlong_mul, hloc.isIdempotentElem.eq],
+    by
+      change star (placeAlong _ _) = _
+      rw [Matrix.star_eq_conjTranspose, ← placeAlong_conjTranspose,
+        ← Matrix.star_eq_conjTranspose, hloc.isSelfAdjoint.star_eq]⟩
 
 end MPSTensor

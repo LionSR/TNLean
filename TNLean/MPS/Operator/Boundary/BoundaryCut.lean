@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.Boundary
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.Simple.CommutingForm
+module
+
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
@@ -21,6 +23,8 @@ This gives a local-to-periodic commutation theorem used in the parent-Hamiltonia
 argument of Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5,
 lines 1276--1320. No physical-unit or normality assumption is needed.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open ManyBody
@@ -142,14 +146,7 @@ theorem placeAlong_ringWindow_commute_mpoWithBoundary (T : MPOTensor d D)
   let e := windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K * mpoWithBoundary T X N) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (mpoWithBoundary T X N * placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, e]
-  rw [reindex_placeAlong_ringWindow_windowComplement,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul, reindex_placeAlong_ringWindow_windowComplement,
     mpoWithBoundary_reindex_windowComplement T hX]
   simp only [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr₂ fun a _ b _ ↦ ?_

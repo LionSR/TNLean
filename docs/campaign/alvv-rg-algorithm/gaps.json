@@ -169,7 +169,7 @@
     {
       "id": "docs/paper-gaps/alvv16_low_energy_family_buffers.tex",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "alvv",
       "result": "Theorem 4.8, finite chains and buffers",
       "issue": 9845,
@@ -181,12 +181,12 @@
         ]
       },
       "title": "Buffers in the low-energy improving families",
-      "summary": "Nothing is wrong with the paper; the improving families for a low-density spectrum are proved for chains of at least two sites and qudits of dimension at least two, with the two comparison errors kept separately.",
+      "summary": "Nothing is wrong with the paper; the improving families for a low-density spectrum are proved for every chain of at least two sites, every interval and every local dimension, with the source's parameters.",
       "context": "Without a gap, the improving family works between two nested low-energy windows separated by a buffer <i>w</i> = μ/(3 log <i>n</i>): it turns a subspace viable for the larger window into one with a much smaller error for the smaller window. The two windows of the truncated Hamiltonian are compared with the corresponding windows of the original chain.",
       "claims": "Theorem 4.8 (lines 1027–1041 of the source) asserts, for η ≥ η<sub>1</sub> ≥ 2μ/log <i>n</i>, a family of <i>D</i><sup>2</sup> operators with <i>D</i> = e<sup>Õ((log <i>n</i>/μ) log<sup>3</sup> <i>d</i>)</sup>, <i>D</i><sup>12</sup>Δ < 10<sup>−5</sup>, and both window comparisons with error 0.005.",
-      "found": "The buffer is positive only for <i>n</i> ≥ 2, the source's own regime. The construction proves the family for every interval, including empty intervals and the ends of the chain, with an explicit bound on log <i>D</i> of the source's form and <i>D</i><sup>12</sup>Δ < 10<sup>−5</sup>, and with comparison errors 1/200 each. After transferring back to the original windows the total error is 2(Δ/[1 − 2(δ + 1/200)]<sup>2</sup> + 1/200), which is not identified with the clipped-window error.",
-      "impact": "None for the source regime. The restrictions exclude only chains of one site and qudits of dimension one.",
-      "plan": "Proved: the construction, and the low-density bootstrap and area law that use it, under the scope restrictions recorded there. Open: identifying the total error after the transfer back to the original windows with the clipped-window error."
+      "found": "The buffer is positive only for <i>n</i> ≥ 2, the source's own regime. For every interval, every η<sub>1</sub> ≤ η and every μ > 0 there is one family of matrix product operators, chosen before η<sub>1</sub>, with both window comparisons at error 0.005, <i>D</i><sup>12</sup>Δ < 10<sup>−5</sup> and log <i>D</i> at most a constant times (log(<i>n</i>+2)/μ)<i>S</i><sup>3</sup>, where <i>S</i> is of order log log <i>n</i> + log <i>d</i>.",
+      "impact": "None. The lower bound η<sub>1</sub> ≥ 2μ/log <i>n</i> is not needed.",
+      "plan": "Proved as described; see also the note on the efficient low-density projector."
     },
     {
       "id": "docs/paper-gaps/alvv16_approximation_parameters.tex",
@@ -340,7 +340,7 @@
     {
       "id": "docs/paper-gaps/alvv16_low_energy_family_scope.tex",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "alvv",
       "result": "Theorem 4.11, constants depending on the fixed window",
       "issue": 9846,
@@ -357,7 +357,7 @@
       "claims": "Theorem 4.8 (lines 1027–1041 of the source) gives the family for a constant η > 0, and Theorem 4.11 (lines 1096–1105) the entropy bound ln <i>r</i> + Õ((log <i>n</i>/μ) log<sup>3</sup> <i>d</i>) and the approximations, with constants hidden in the Õ.",
       "found": "The construction chooses its constants after η and before the chain, the local dimension, the interactions and μ. On every interval, including empty intervals and the ends of the chain, it gives a family with comparison losses 1/(200·2<sup>4<i>i</i></sup>) for every <i>i</i>; a 3/200-viable subspace and the entropy bound ln <i>r</i> + (<i>K</i>/<i>v</i>)(1 + log <i>d</i> + log(1 + 1/<i>v</i>))<sup>3</sup> with <i>v</i> = μ/log <i>n</i>; approximations at one cut and by one matrix product state; and a basis of matrix product states for a space of the same dimension as the shortened window and close to it in both directions. The family itself needs qudits of dimension at least two; the final statements also cover dimension one.",
       "impact": "None for the paper's setting, which fixes η. A bound uniform in a varying window is not asserted.",
-      "plan": "Proved as described, and the existence content of the low-density algorithm of Theorem 6.3: the sampled merge tree runs with words of these families on every long interval, its window shrinking by 3<i>w</i> per level, and every node has dimension at most <i>D</i><sup>6</sup><i>s</i><sup>3</sup>. The root is refined to any accuracy δ; inside the refinement, the projected window has the dimension of the shortened window and is δ-close to it in both directions, and the Ritz space of that dimension has an explicit energy bound, all of matrix product states. The printed output clause of lines 1869–1878, <i>r</i> orthonormal states of energy at most <i>E</i><sub>0</sub> + η − μ + δ, is compared: for every 0 < δ &lt; 1 the Ritz space of the refinement has an orthonormal basis of dim <i>G</i>(<i>x</i>) matrix product states of energy at most <i>E</i><sub>0</sub> + <i>x</i> + δ, <i>x</i> = η − 3<i>w</i>(⌈log<sub>2</sub> <i>n</i>⌉ + 1), which is at most the printed bound for <i>w</i> = μ/(3 log <i>n</i>). Not verified: the printed number of states <i>r</i> = dim <i>G</i>(η) of Assumption (LD), lines 282–284, which is at least dim <i>G</i>(<i>x</i>). Run with fresh samples, through one independent Haar coordinate of every rank per interval, the tree is viable for its windows at the root and every internal node except with probability at most (<i>n</i> − 1)β; in the maintainer's reading of arXiv v2 §6.2, this is the union bound of the proof of Theorem 6.1, and Theorem 6.3 states success at least 1 − 1/<i>n</i>; β and the sample size are the formalization's own sufficient parametrization. Open: the root output on that event and an explicit bound on the reference bond; running times are outside the scope."
+      "plan": "Proved as described, and the existence content of the low-density algorithm of Theorem 6.3: the sampled merge tree runs with words of these families on every long interval, its window shrinking by 3<i>w</i> per level, and every node has dimension at most <i>D</i><sup>6</sup><i>s</i><sup>3</sup>. The root is refined to any accuracy δ; inside the refinement, the projected window has the dimension of the shortened window and is δ-close to it in both directions, and the Ritz space of that dimension has an explicit energy bound, all of matrix product states. The printed output clause of lines 1869–1878, <i>r</i> orthonormal states of energy at most <i>E</i><sub>0</sub> + η − μ + δ, is compared: for every 0 < δ &lt; 1 the Ritz space of the refinement has an orthonormal basis of dim <i>G</i>(<i>x</i>) matrix product states of energy at most <i>E</i><sub>0</sub> + <i>x</i> + δ, <i>x</i> = η − 3<i>w</i>(⌈log<sub>2</sub> <i>n</i>⌉ + 1), which is at most the printed bound for <i>w</i> = μ/(3 log <i>n</i>). Not verified: the printed number of states <i>r</i> = dim <i>G</i>(η) of Assumption (LD), lines 282–284, which is at least dim <i>G</i>(<i>x</i>). Run with fresh samples, through one independent Haar coordinate of every rank per interval, the tree is viable for its windows at the root and every internal node except with probability at most (<i>n</i> − 1)β; in the maintainer's reading of arXiv v2 §6.2, this is the union bound of the proof of Theorem 6.1, and Theorem 6.3 states success at least 1 − 1/<i>n</i>; β and the sample size are the formalization's own sufficient parametrization. On that event the output is an orthonormal set of dim <i>G</i>(η − μ) matrix product states of energy at most <i>E</i><sub>0</sub> + η − μ + δ, with an explicit bound on the bond dimension, and the constants do not depend on η. The tree starts at single sites, in the existence theorem and in the program whose declared cost is bounded. The printed number of states <i>r</i> is refuted by a chain of two qubits. Bit-level running times belong to the note on the cost model."
     },
     {
       "id": "docs/paper-gaps/alvv16_low_density_sampling.tex",
@@ -388,7 +388,7 @@
     {
       "id": "docs/paper-gaps/alvv16_soft_regional_residuals.tex",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "alvv",
       "result": "Lemma 5.3, corrected residuals at estimated regional energies",
       "issue": 9847,
@@ -400,12 +400,12 @@
         ]
       },
       "title": "Corrected residuals for soft truncation",
-      "summary": "Nothing beyond the recorded false estimates is wrong; corrected residual bounds for soft truncation at any allowed estimate of the regional energy, a norm bound and a common soft improving family are proved, with parameter choices different from the paper's.",
+      "summary": "Nothing beyond the recorded false estimates is wrong; corrected residual bounds for soft truncation at any allowed estimate of the regional energy are proved, and with them the improving families at the paper's fourth order and filter degree.",
       "context": "Soft truncation of a region with energy <i>A</i> uses an estimate <i>e</i>′ of its least energy <i>e</i>, with <i>e</i> − 10 ≤ <i>e</i>′ ≤ <i>e</i>, and replaces <i>A</i> by <i>e</i>′ + <i>h<sub>m,t</sub></i>(<i>A</i> − <i>e</i>′). The residual is the difference between the soft-truncated and the original Hamiltonian on the low-energy spaces of either.",
       "claims": "Definition 5.2 and Lemma 5.3 (lines 1178–1255 of the source) allow every estimate in [<i>e</i> − 10, <i>e</i>] and every <i>t</i> ≥ <i>m</i> ≥ 2, and the efficient constructions choose fourth-order soft truncation with scales depending on the gap.",
       "found": "For up to five consecutive regions, any set of them soft-truncated at any allowed estimates, the residual on the original low-energy space is at most |<i>S</i>|(8<i>C</i>e<sup>−(<i>T</i>−η−3<i>C</i>−12)/8</sup> + (<i>t</i>/<i>m</i>)(<i>T</i>/<i>t</i>)<sup><i>m</i></sup>), with <i>C</i> ≤ 4 the number of crossing terms and |<i>S</i>| the number of truncated regions, and a similar bound holds on the soft low-energy space. The softened Hamiltonian has norm at most 3<i>t</i>(1 + log <i>m</i>) + 4ℓ + 34. A common improving family is built before the estimates, with ℓ = <i>u</i><sup>8</sup>, <i>m</i> = <i>u</i><sup>10</sup>, filter degree <i>u</i><sup>16</sup> and <i>t</i> = 3<i>m</i>.",
-      "impact": "The corrected bounds support a soft improving family, but with a calibration that differs from the paper's, so the printed dependence on the gap is not recovered.",
-      "plan": "Proved as described, and, with no gap, the efficient low-density family of middle matrix product operators, calibrated for a fixed buffer and band width at most 34. Open: the paper's parameter choices, a buffer shrinking with the chain length, the printed uniform energy estimate and the printed window enlargement."
+      "impact": "With <i>m</i> = 4, <i>t</i> = 3ℓ, filter degree ℓ<sup>2</sup> and ℓ of order <i>S</i><sup>2</sup>/<i>w</i>, the corrected bounds give the printed exponents of Theorems 5.8 and 5.9. The window length has one more logarithm than printed, which the Õ absorbs.",
+      "plan": "Proved: the residual bounds and Theorems 5.8 and 5.9 on every interval, with a buffer that shrinks with the chain length and any band width. The printed uniform energy estimate and window enlargement are false and are recorded in their own notes."
     },
     {
       "id": "docs/paper-gaps/alvv16_soft_family_calibration.tex",
@@ -437,7 +437,7 @@
     {
       "id": "docs/paper-gaps/alvv16_final_filter_gain.tex",
       "kind": "local-correction",
-      "status": "open",
+      "status": "resolved",
       "paper": "alvv",
       "result": "Theorem 6.1, the gain of the final filter",
       "issue": 9848,
@@ -456,12 +456,12 @@
       "claims": "The proof of Theorem 6.1 (line 1813 of the source) asserts <i>f</i>/(1 − γ(1 − <i>f</i>)/<i>B</i>) ≥ <i>f</i>(1 + γ/(2<i>B</i>)) with <i>B</i> = ‖<i>H</i>‖, for overlaps at least 0.9.",
       "found": "For <i>H</i> = diag(0, 1, 1, 1) on two qubits and <i>v</i> = √(99/100)|00⟩ + |01⟩/10, the filter sends <i>v</i> to the ground state, so the new squared overlap is 1, while the printed right-hand side is 297/200 > 1. If the filter contracts squared norms off the target by Δ, an error δ becomes at most Δδ/(1 − δ + Δδ); with explicit trimming budgets this gives δ<sub><i>j</i>+1</sub> ≤ (1 − <i>c</i>/4)δ<sub><i>j</i></sub> + <i>c</i>η/8, and a ρ-close candidate yields an <i>r</i>-dimensional trial space of energy excess at most ‖<i>H</i> − <i>E</i><sub>0</sub>‖ρ/(1 − ρ).",
       "impact": "The conclusion of Theorem 6.1 needs the corrected argument; the printed round count is not established by the normalized estimate alone.",
-      "plan": "Proved: the refinement and Ritz extraction for the corrected tree, starting from its successful sampled root. The refinement and Ritz extraction are also proved for the root of the tree of node dimension at most <i>D</i><sup>2</sup><i>s</i><sup>2</sup>, with no additional chain-length or trimming-threshold dependence at fixed <i>q</i>, <i>g</i>, <i>r</i><sub>G</sub> and β, with ⌈⌈log<sub><i>D</i></sub> <i>s</i>⌉/2⌉ rounds at every merge. Open: the paper's own interleaved trims at that number of rounds."
+      "plan": "Proved: the refinement and Ritz extraction for the corrected tree, starting from its successful sampled root, also at node dimension at most <i>D</i><sup>2</sup><i>s</i><sup>2</sup> and for the program whose families are the soft-truncated operators of the paper's Generate procedure. The running time is the subject of the cost-model note."
     },
     {
       "id": "docs/paper-gaps/alvv16_soft_regional_energy_centering.tex",
-      "kind": "narrower",
-      "status": "open",
+      "kind": "error",
+      "status": "resolved",
       "paper": "alvv",
       "result": "Theorem 6.1, energy estimates along the tree",
       "issue": 9848,
@@ -474,12 +474,12 @@
         ]
       },
       "title": "Energy estimates for the soft regional operators",
-      "summary": "The soft truncation needs a one-sided estimate of the regional ground energy, while the algorithm supplies a two-sided one; corrected one-sided estimates of width 49/16 are proved node by node and assigned along the actual sampled soft tree.",
+      "summary": "The regional operator of the paper does not determine the regional ground energy to the stated accuracy. A fixed soft truncation centred ten below the estimate does, and with it the estimates along every merge tree stay within the two-sided error that the algorithm assumes.",
       "context": "Each merge step of the algorithm soft-truncates the middle of a block around an estimate of its least energy and passes an energy estimate for the block to its parent. Definition 5.2 needs an estimate <i>p</i> with <i>e</i> − 10 ≤ <i>p</i> ≤ <i>e</i>.",
       "claims": "Theorem 5.8 (lines 1360–1369 of the source) accepts an estimate with |<i>p</i> − <i>e</i>| ≤ 10, the regions omit collars at the parent's boundary, and the algorithm (line 1631) records the least energy of <i>H</i> compressed to the untrimmed image of the children as the parent's estimate.",
-      "found": "A two-sided estimate does not make the shifted operator positive, and a parent estimate is not by itself an estimate for the middle region. Comparing the collar, middle and parent minima converts any parent estimate in [<i>e<sub>M</sub></i> − 8, <i>e<sub>M</sub></i>] into a middle estimate in the required one-sided range. The raw soft operator carries an extensive scalar, so its norm bound holds only after centring. Taking the least compressed energy minus 3 gives a parent estimate in [<i>e</i> − 49/16, <i>e</i>], and this is assigned recursively to every node of the tree for hard-truncated families.",
-      "impact": "Without these corrections the energy estimates that the algorithm keeps along the tree are not justified as printed.",
-      "plan": "Proved: the node estimates and their assignment at the root and every interval of the sampled soft tree. Open: the identification with the paper's soft generation procedure and its energy-power count."
+      "found": "A two-sided estimate does not make the shifted operator positive, and the uncentred soft operator carries an extensive scalar. Let <i>Z</i> approximate the soft truncation of order 4 and height 60 of <i>H<sub>M</sub></i> − (<i>p</i> − 10), where |<i>p</i> − <i>e</i>| ≤ 10. The least energy λ of <i>Z</i> compressed to a 10<sup>−3</sup>-viable space satisfies <i>e</i> − 1/2 < <i>p</i> − 10 + λ < <i>e</i> + 9/2. The sum of two such child estimates is within 10 of the energy of the union, so the recursion closes, starting from 0 at single sites.",
+      "impact": "The energy estimation of the algorithm is justified with this operator in place of the printed one, and one application of the improving operators suffices.",
+      "plan": "Proved: the matrix product operator, the compressed estimate, the viability it needs, and the recursion on every merge tree."
     },
     {
       "id": "docs/paper-gaps/alvv16_ff_truncated_norm.tex",

@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Composition of rectangular reductions
@@ -54,6 +61,8 @@ related in this way by a unique nonzero scalar
 `MPTensor.IsDressedProportional.eq_of_forall_exists_ne_zero`), and the relation
 is compatible with the three compositions above.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -162,6 +171,41 @@ theorem idKron_mul {m n p : ℕ} (D : ℕ) (V : Matrix (Fin m) (Fin n) ℂ)
 @[simp] theorem idKron_one (D m : ℕ) :
     idKron D (1 : Matrix (Fin m) (Fin m) ℂ) = 1 := by
   rw [idKron, Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
+
+/-- `X ⊗ 1` is linear in `X`. -/
+theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
+    kronId (c • X) D = c • kronId X D := by
+  ext x y
+  simp [kronId, Matrix.smul_kronecker]
+
+/-- `1 ⊗ X` is linear in `X`. -/
+theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
+    idKron D (c • X) = c • idKron D X := by
+  ext x y
+  simp [idKron, Matrix.kronecker_smul]
+
+/-- Entrywise conjugation commutes with `X ⊗ 1`. -/
+theorem kronId_map_star {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
+    (kronId X D).map (starRingEnd ℂ) = kronId (X.map (starRingEnd ℂ)) D := by
+  ext x y
+  simp only [kronId, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Matrix.one_apply, map_mul]
+  split_ifs <;> simp
+
+/-- Entrywise conjugation commutes with `1 ⊗ X`. -/
+theorem idKron_map_star {m n : ℕ} (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
+    (idKron D X).map (starRingEnd ℂ) = idKron D (X.map (starRingEnd ℂ)) := by
+  ext x y
+  simp only [idKron, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Matrix.one_apply, map_mul]
+  split_ifs <;> simp
+
+/-- `idKron` is linear in its matrix argument. -/
+theorem idKron_sum_smul {ι : Type*} [Fintype ι] {m n : ℕ} (D : ℕ) (c : ι → ℂ)
+    (V : ι → Matrix (Fin m) (Fin n) ℂ) :
+    idKron D (∑ i, c i • V i) = ∑ i, c i • idKron D (V i) := by
+  ext p q
+  simp [idKron, Matrix.sum_apply, Finset.mul_sum, mul_left_comm]
 
 /-! ### Boundaries on one Kronecker factor of a letter sum
 
@@ -448,6 +492,27 @@ theorem of_intertwine {B' : MPTensor α (Fin D')} {P : Matrix (Fin D') (Fin D) �
   refine ⟨N, fun w hw ↦ ?_⟩
   rw [Matrix.mul_assoc, hQ, ← Matrix.mul_assoc, h w hw, Matrix.smul_mul, Matrix.mul_assoc,
     ← hQ, Matrix.mul_assoc]
+
+/-- Dressed proportionality becomes an identity of matrices after composition with an exact
+intertwiner from a normal tensor: the long words of the normal tensor span all matrices. -/
+theorem mul_eq_smul_mul {n : ℕ} {A : MPTensor α (Fin n)} {W : Matrix (Fin D) (Fin n) ℂ}
+    (h : IsDressedProportional B X Y z) (hA : Kraus.IsNormal A)
+    (hW : ∀ w, Kraus.evalWord B w * W = W * Kraus.evalWord A w) : X * W = z • (Y * W) := by
+  obtain ⟨N, h⟩ := h
+  obtain ⟨L, hL, hInj⟩ := hA
+  have hSpan : Kraus.wordSpan A (max N L) = ⊤ :=
+    Kraus.isNBlkInjective_of_le hL hInj (le_max_right N L)
+  have hall : ∀ M ∈ Kraus.wordSpan A (max N L), X * W * M = z • (Y * W) * M := by
+    intro M hM
+    induction hM using Submodule.span_induction with
+    | mem _ hM =>
+      obtain ⟨σ, rfl⟩ := hM
+      rw [Matrix.mul_assoc, ← hW, ← Matrix.mul_assoc, h _ (by simp), Matrix.smul_mul,
+        Matrix.mul_assoc, hW, ← Matrix.mul_assoc, Matrix.smul_mul]
+    | zero => simp
+    | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add, h₁, h₂, Matrix.mul_add]
+    | smul _ _ _ h₁ => rw [Matrix.mul_smul, h₁, Matrix.mul_smul]
+  simpa only [Matrix.mul_one] using hall 1 (hSpan ▸ Submodule.mem_top)
 
 /-- **Pulling a dressed proportionality back along a reduction.** If `(V, W)`
 reduces `B` onto `A` with equal positive-length matrix product vectors, and

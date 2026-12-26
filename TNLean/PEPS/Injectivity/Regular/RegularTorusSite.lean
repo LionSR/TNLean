@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Regular isometric sites in torus coordinates
@@ -45,12 +49,39 @@ specialization of Theorem 5.9, lines 1582–1621.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 section
 
 open Module LinearMap Representation Matrix
-open scoped Matrix
+open scoped Matrix Kronecker
 
 namespace TNLean.PEPS
+
+/-- An endomorphism that acts by `D k` on the row index of each block, independently of the
+multiplicity index, has the block-diagonal matrix with blocks `D k ⊗ 1`. -/
+theorem toMatrix_eq_repeatedBlocks {n : Type*} [Fintype n]
+    {K : ℕ} {d m : Fin K → ℕ}
+    (b : OrthonormalBasis ((k : Fin K) × (Fin (d k) × Fin (m k))) ℂ
+      (EuclideanSpace ℂ n))
+    (D : ∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ)
+    (f : Module.End ℂ (EuclideanSpace ℂ n))
+    (hact : ∀ k i j, f (b ⟨k, (i, j)⟩) = ∑ i', D k i' i • b ⟨k, (i', j)⟩) :
+    LinearMap.toMatrix b.toBasis b.toBasis f =
+      Matrix.blockDiagonal' (fun k => D k ⊗ₖ (1 : Matrix (Fin (m k)) (Fin (m k)) ℂ)) := by
+  classical
+  ext ⟨k, i, j⟩ ⟨k', i', j'⟩
+  rw [LinearMap.toMatrix_apply]
+  simp only [OrthonormalBasis.coe_toBasis, hact, map_sum, map_smul]
+  by_cases hk : k = k'
+  · subst k'
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kronecker_apply, Matrix.one_apply]
+    by_cases hj : j = j'
+    · subst j'
+      simp
+    · simp [hj]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
+    simp [hk]
 
 variable (G : Type*) [Group G] [Fintype G] [DecidableEq G]
 attribute [local instance] Representation.invertibleFintypeCardComplex
@@ -199,54 +230,14 @@ theorem IsGIsometric.exists_torusRegularSiteGram
     (averageMap_dotProduct_of_unitary _ torusLegRep_leftRegularMatrix_unitary)
   refine ⟨c, hc, fun η θ => ?_⟩
   have hmat := congrArg LinearMap.toMatrix' h
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    map_smul, toMatrix_siteMap_regular] at hmat
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, map_smul, toMatrix_siteMap_regular] at hmat
   have hij := congrFun (congrFun hmat η) θ
   change (∑ s : Phys, star (a η.1 η.2.1 η.2.2.1 η.2.2.2 s) *
       a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s) =
     (c : ℂ) * LinearMap.toMatrix' (torusLegRep (leftRegularMatrix G)).averageMap η θ at hij
   rw [toMatrix_averageMap_torusLegRep_leftRegularMatrix] at hij
   simpa only [div_eq_mul_inv, mul_assoc] using hij
-
-/-- Dividing the physical-to-virtual adjoint by the square root of the isometry factor
-identifies the physical range isometrically with the invariant virtual space. Its
-composition with the site map is the invariant projector times the square root of that
-factor. Source: SCP10, Observation `obs:iso:accessible-virt`, lines 1770–1788. -/
-theorem IsGIsometric.exists_accessibleVirtualSite
-    {a : G → G → G → G → Phys → ℂ}
-    (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
-    ∃ c : ℝ, 0 < c ∧
-      let J := (Real.sqrt c : ℂ)⁻¹ • coordinateAdjoint (siteMap a)
-      J ∘ₗ siteMap a = (Real.sqrt c : ℂ) • (torusLegRep (leftRegularMatrix G)).averageMap ∧
-        ∀ x ∈ (siteMap a).range, ∀ y ∈ (siteMap a).range,
-          star (J x) ⬝ᵥ J y = star x ⬝ᵥ y := by
-  classical
-  let ρ := torusLegRep (leftRegularMatrix G)
-  let T := siteMap a
-  have hAvg := averageMap_dotProduct_of_unitary ρ torusLegRep_leftRegularMatrix_unitary
-  obtain ⟨c, hc, h⟩ := ha.exists_coordinateAdjoint_comp hAvg
-  have hs : (Real.sqrt c : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
-  have hscalar : (Real.sqrt c : ℂ)⁻¹ * (c : ℂ) = (Real.sqrt c : ℂ) := by
-    rw [← Complex.ofReal_sqrt_sq c hc.le, pow_two, ← mul_assoc, inv_mul_cancel₀ hs, one_mul]
-  let J := (Real.sqrt c : ℂ)⁻¹ • coordinateAdjoint T
-  have hJT : J ∘ₗ T = (Real.sqrt c : ℂ) • ρ.averageMap := by
-    rw [LinearMap.smul_comp, h, smul_smul, hscalar]
-  refine ⟨c, hc, hJT, ?_⟩
-  intro x hx y hy
-  obtain ⟨u, rfl⟩ := hx
-  obtain ⟨v, rfl⟩ := hy
-  have hJu := LinearMap.congr_fun hJT u
-  have hJv := LinearMap.congr_fun hJT v
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply] at hJu hJv
-  rw [hJu, hJv]
-  simp only [star_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-    Complex.star_def, Complex.conj_ofReal]
-  rw [← mul_assoc, ← pow_two, Complex.ofReal_sqrt_sq c hc.le,
-    hAvg, ρ.averageMap_id _ (ρ.averageMap_invariant v)]
-  have hv := LinearMap.congr_fun h v
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply] at hv
-  rw [← coordinateAdjoint_dotProduct T u (T v), hv, dotProduct_smul, smul_eq_mul]
 
 end TNLean.PEPS
 
@@ -281,6 +272,17 @@ theorem isSemiRegular_leftRegularMatrix :
     Representation.IsSemiRegular
       (Matrix.toLinAlgEquiv'.toMonoidHom.comp (leftRegularMatrix G)) :=
   Representation.isSemiRegular_leftRegular.of_equiv leftRegularMatrixEquiv
+
+omit [Fintype G] [DecidableEq G] in
+/-- Irreducibility is invariant under equivalence of representations. -/
+theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
+    (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
+  rw [Representation.irreducible_iff_isSimpleModule_asModule,
+    Representation.irreducible_iff_isSimpleModule_asModule]
+  exact (LinearEquiv.ofBijective
+    (Representation.IntertwiningMap.equivLinearMapAsModule ρ σ e.toIntertwiningMap)
+    e.toLinearEquiv.bijective).isSimpleModule_iff
 
 end TNLean.PEPS
 

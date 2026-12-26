@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 
 /-!
 # Exact refutation of the printed ALVV final-filter gain and corrected odds contraction
@@ -41,8 +44,7 @@ for overlaps `α ≥ 0.9`. This module formalizes:
 odds-ratio contraction law (`contractedClosenessError_odds_eq`,
 `isCloseTo_nativeFullIntervalSpace_map_fullIntervalFilter_sharp`); see
 `docs/paper-gaps/alvv16_final_filter_gain.tex`. The printed intermediate gain inequality is false;
-the corrected normalized contraction law replaces it in `FullIntervalFilterTrimming.lean` and
-downstream refinement theorems.
+the corrected normalized contraction law replaces it in `FullIntervalFilterTrimming.lean`.
 
 ## References
 
@@ -50,6 +52,8 @@ downstream refinement theorems.
   proof of Theorem `t:alg1`, line 1813.
 * `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace Matrix Matrix.Norms.L2Operator MatrixOrder Topology
 
@@ -173,7 +177,7 @@ private theorem twoQubitFilterGainMatrix_eq_diagonal_real :
 @[simp]
 theorem hamiltonian_twoQubitFilterGainInteraction :
     twoQubitFilterGainInteraction.hamiltonian = twoQubitFilterGainMatrix := by
-  simp [ManyBody.Interaction.hamiltonian, twoQubitFilterGainInteraction]
+  simp [ManyBody.LocalInteraction.hamiltonian, twoQubitFilterGainInteraction]
 
 /-- Every bond term of `twoQubitFilterGainInteraction` is a positive orthogonal projection bounded
 by the identity, with exact operator norm `1`. -/
@@ -323,7 +327,7 @@ theorem twoQubitCandidate_spec :
         mul_one, mul_one, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hsqrt_pos.le,
         Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 10), ← sq, hsq99]
       norm_num
-    nlinarith [norm_nonneg twoQubitCandidate]
+    nlinarith only [hsq, norm_nonneg twoQubitCandidate]
   have hv0 : twoQubitCandidate 0 ≠ 0 := by
     have hval : twoQubitCandidate 0 = ((Real.sqrt (99 / 100 : ℝ) : ℝ) : ℂ) := by
       simp [twoQubitCandidate, twoQubitGroundState, twoQubitExcitedState, cfg01_ne_zero.symm]
@@ -494,7 +498,6 @@ Source: `docs/paper-gaps/alvv16_final_filter_gain.tex`, equation
 `eq:alvv16_ffg_contracted_error`. -/
 theorem contractedClosenessError_mem_Ico {Δ δ : ℝ} (hΔ : 0 ≤ Δ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     0 ≤ Δ * δ / (1 - δ + Δ * δ) ∧ Δ * δ / (1 - δ + Δ * δ) < 1 := by
-  have h1δ : 0 < 1 - δ := sub_pos.mpr hδ1
   have hden : 0 < 1 - δ + Δ * δ := by positivity
   refine ⟨by positivity, (div_lt_one hden).mpr (by linarith)⟩
 
@@ -530,7 +533,6 @@ theorem iterated_contractedClosenessError_eq {Δ δ : ℝ} (hΔ : 0 ≤ Δ) (hδ
   | zero => simp
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih]
-    have h1δ : 0 < 1 - δ := sub_pos.mpr hδ1
     have hΔn : 0 ≤ Δ ^ n := pow_nonneg hΔ n
     have hden1 : 0 < 1 - δ + Δ ^ n * δ := by positivity
     have hden2 : 0 < 1 - δ + Δ ^ (n + 1) * δ := by positivity

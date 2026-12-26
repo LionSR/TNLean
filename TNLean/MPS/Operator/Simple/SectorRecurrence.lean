@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.DirectedWalkCoboundary
+module
+
+public import QICLean.Algebra.Combinatorics.DirectedWalkCoboundary
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Recurrence of the nonzero sector support graph
@@ -32,11 +38,11 @@ the cyclic tensor product after reindexing along the horizontal bond fiber.
 
 The recurrence declarations and the phase-uniqueness theorem
 `Matrix.exists_pos_real_smul_eq_of_smul_posSemidef` prepare the coherent
-rephasing argument in `TNLean.MPS.MPDO.RecurrentSectorRephasing`. That later
+rephasing argument in `TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing`. That later
 module combines the choices from different cycles under the recurrence
 hypothesis. For the inverse-map physical-sector factorization, recurrence after
 zero-weight reparameterization is derived from injectivity in
-`TNLean.MPS.MPDO.InverseMapActiveSectorRecurrence`. The fixed-cycle theorem
+`TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence`. The fixed-cycle theorem
 below applies to a general neighboring-operator family and does not use
 recurrence.
 
@@ -65,17 +71,19 @@ recurrence.
 ## Scope
 
 For a general neighboring-operator family, recurrence remains a hypothesis.
-Conditional on it, `TNLean.MPS.MPDO.RecurrentSectorRephasing` propagates the
+Conditional on it, `TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing` propagates the
 per-cycle choices into a single vertex-indexed rephasing. The concrete
 inverse-map family arising from an injective tensor satisfies recurrence after
 zero-weight reparameterization, as proved in
-`TNLean.MPS.MPDO.InverseMapActiveSectorRecurrence`.
+`TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence`.
 
 ## References
 
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1446--1471
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

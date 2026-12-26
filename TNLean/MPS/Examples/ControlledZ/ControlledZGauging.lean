@@ -3,19 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Tensor.Words.SplitIndexTrace
-import TNLean.MPS.Examples.Cluster.ClusterReview
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The non-onsite `ℤ₂` controlled-`Z` symmetry and its gauging
@@ -53,13 +53,11 @@ symmetry `∏_j Z_j`, implemented on `A` by the bond matrix `diag(1, -1, -1)`. O
 bond the two symmetries are implemented by `Z` and `X`, which anticommute; they form the
 projective representation of `ℤ₂ × ℤ₂` whose class in `H²(ℤ₂ × ℤ₂, ℂˣ)` is nontrivial.
 
-**Scope restriction (split-index invariant):** the source states that the state belongs to
-the nontrivial symmetry-protected phase of the combined `ℤ₂ × ℤ₂` symmetry, citing
-arXiv:2404.15883. What is proved here is the invariant: the projective class of the
-implementation of `ℤ₂ × ℤ₂` on the split-index bond is nontrivial. That this class labels
-the phase of a state protected by a symmetry that is not on-site is the result of
-arXiv:2404.15883, which is not formalized here; documented in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+The source concludes that the state belongs to the nontrivial symmetry-protected phase of the
+combined `ℤ₂ × ℤ₂` symmetry, citing arXiv:2404.15883, where a phase is an orbit under finite-depth
+circuits of symmetric gates. This file proves that the projective class is nontrivial;
+`ControlledZPhaseSeparation` proves that no such circuit joins the state to a symmetric product
+state. See `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main definitions
 
@@ -100,6 +98,8 @@ arXiv:2404.15883, which is not formalized here; documented in
   `ℤ₂ × ℤ₂` symmetry is implemented by anticommuting matrices `Z` and `X`, whose projective
   class is nontrivial.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -291,7 +291,7 @@ private theorem z2Def_int (i j : Fin 2) :
       (-1 : ℤ) ^ ((i : ℕ) * (j : ℕ)) • (defectInt i * stateInt j) =
         stateInt i * defectInt j := by
   revert i j
-  decide
+  decide_sparse
 
 private theorem czSign_eq_cast (i j : Fin 2) :
     czSign i j = (((-1 : ℤ) ^ ((i : ℕ) * (j : ℕ)) : ℤ) : ℂ) := by
@@ -328,7 +328,7 @@ theorem stateTensor_isNormal : Kraus.IsNormal stateTensor :=
     (fun i j k ↦ ![![![1, -1, 0, 0], ![1, -1, 0, 0], ![-1, -1, 0, 0]],
       ![![-1, 1, -1, 1], ![-1, 1, 0, 0], ![1, 1, 0, 0]],
       ![![-1, -1, 1, 1], ![1, -1, 0, 0], ![1, 1, 0, 0]]] i j k)
-    (c := 2) (by norm_num) (by decide)
+    (c := 2) (by norm_num) (by decide_sparse)
 
 /-! ### The gauged tensor and the Gauss law -/
 
@@ -361,8 +361,19 @@ theorem czSign_smul_gaugedLetter_mul (i j a b : Fin 2) :
     rw [smul_smul, czSign_mul_self, one_smul]
   have h1 := sign_smul_state_mul_state i j
   have h2 := sign_smul_defect_mul_state i j
-  fin_cases a <;> fin_cases b <;> simp only [gaugedLetter] <;> norm_num <;>
-    first | exact h1 | exact h2 | rw [← h1, hsq] | rw [← h2, hsq]
+  match a, b with
+  | 0, 0 =>
+    change czSign i j • (defectTensor i * defectTensor j) = stateTensor i * stateTensor j
+    rw [← h1, hsq]
+  | 0, 1 =>
+    change czSign i j • (defectTensor i * stateTensor j) = stateTensor i * defectTensor j
+    exact h2
+  | 1, 0 =>
+    change czSign i j • (stateTensor i * defectTensor j) = defectTensor i * stateTensor j
+    rw [← h2, hsq]
+  | 1, 1 =>
+    change czSign i j • (stateTensor i * stateTensor j) = defectTensor i * defectTensor j
+    exact h1
 
 /-- The permutation of the labels of two gauged sites flipping both gauge labels: the factor
 `X ⊗ X` of `𝒢_g`. -/
@@ -441,12 +452,12 @@ private theorem simps_int (i a b : Fin 2) :
       xInt * (simpsLInt a * simpsRInt b) * xInt =
         (-1 : ℤ) ^ ((a : ℕ) * (b : ℕ)) • (simpsLInt a * simpsRInt b) := by
   revert i a b
-  decide
+  decide_sparse
 
 private theorem gaugedInt (i a : Fin 2) :
     (if a = 0 then stateInt i else defectInt i) = simpsRInt i * xInt ^ (a : ℕ) * simpsLInt i := by
   revert i a
-  decide
+  decide_sparse
 
 /-- **`A = R L`**: the tensor `A` is the contraction of `R` and `L` (arXiv:2502.20257,
 lines 4105–4170, first identity). -/
@@ -488,12 +499,12 @@ invariant under `U`. -/
 /-- The Pauli matrix `Z` with integer entries. -/
 def zInt : Matrix (Fin 2) (Fin 2) ℤ := !![1, 0; 0, -1]
 
-private theorem xInt_mul_xInt : xInt * xInt = 1 := by decide
+private theorem xInt_mul_xInt : xInt * xInt = 1 := by decide +kernel
 
 private theorem simpsInt_eq (a b : Fin 2) :
     simpsLInt a * simpsRInt b = xInt ^ (a : ℕ) * zInt ^ ((a : ℕ) * (b : ℕ)) := by
   revert a b
-  decide
+  decide_sparse
 
 /-- **The split-index tensor is a Pauli word**: `S^{ab} = X^a Z^{ab}`, so `S^{00} = S^{01} = 1`,
 `S^{10} = X` and `S^{11} = X Z` (arXiv:2502.20257, lines 4002–4100). -/
@@ -564,19 +575,19 @@ theorem zAction_ofAdd_one : zAction (Multiplicative.ofAdd 1) = pauliZ := by
 /-- The integer matrix `diag(1, -1, -1)`. -/
 def stateZGaugeInt : Matrix (Fin 3) (Fin 3) ℤ := !![1, 0, 0; 0, -1, 0; 0, 0, -1]
 
-private theorem stateZGaugeInt_mul_self : stateZGaugeInt * stateZGaugeInt = 1 := by decide
+private theorem stateZGaugeInt_mul_self : stateZGaugeInt * stateZGaugeInt = 1 := by decide +kernel
 
 private theorem stateZGaugeInt_conj (i : Fin 2) :
     stateZGaugeInt * stateInt i * stateZGaugeInt = (-1 : ℤ) ^ (i : ℕ) • stateInt i := by
   revert i
-  decide
+  decide_sparse
 
 /-- The bond matrix `V = diag(1, -1, -1)` implementing `Z` on the tensor `A`; it is its own
 inverse. -/
 def stateZGauge : GL (Fin 3) ℂ :=
   ⟨complexOfInt stateZGaugeInt, complexOfInt stateZGaugeInt,
-    Matrix.complexOfRing_mul_eq_one _ stateZGaugeInt_mul_self,
-    Matrix.complexOfRing_mul_eq_one _ stateZGaugeInt_mul_self⟩
+    Matrix.complexOfRing_mul_eq_one _ (by exact stateZGaugeInt_mul_self),
+    Matrix.complexOfRing_mul_eq_one _ (by exact stateZGaugeInt_mul_self)⟩
 
 /-- **`Z` acts on the letters of `A` by a sign**: `∑_j Z_{ij} A^j = (-1)^i A^i`. -/
 theorem twistedTensor_stateTensor_zAction (i : Fin 2) :
@@ -636,7 +647,7 @@ private theorem simpsInt_sign (a b : Fin 2) :
         ((-1 : ℤ) ^ (a : ℕ) * (-1) ^ ((a : ℕ) * (b : ℕ))) •
           (simpsLInt a * simpsRInt b * (zInt * xInt)) := by
   revert a b
-  decide
+  decide_sparse
 
 private theorem complexOfInt_zInt : complexOfInt zInt = !![(1 : ℂ), 0; 0, -1] := by
   ext i j

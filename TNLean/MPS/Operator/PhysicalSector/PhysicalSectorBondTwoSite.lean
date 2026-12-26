@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # The crossed two-site translates of the physical-sector bond
@@ -34,6 +40,8 @@ is a commuting bond (`PhysicalSectorFactorization.commutingBond`).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1571--1593
 -/
+
+@[expose] public section
 
 section
 
@@ -71,31 +79,12 @@ theorem swapPairMatrix_singleKraus_kronecker_self
     (A : Matrix m n ℂ) (B : Matrix (m × m) (m × m) ℂ) :
     swapPairMatrix (singleKrausMap (A ⊗ₖ A)ᴴ B) =
       singleKrausMap (A ⊗ₖ A)ᴴ (swapPairMatrix B) := by
-  let em := Equiv.prodComm m m
-  let en := Equiv.prodComm n n
-  have hA : Matrix.reindex em en (A ⊗ₖ A) = A ⊗ₖ A :=
-    reindex_prodComm_kronecker_self A
-  have hAH : Matrix.reindex en em (A ⊗ₖ A)ᴴ = (A ⊗ₖ A)ᴴ := by
-    ext x y
-    have h := congrArg star (congrFun (congrFun hA y) x)
-    simpa [Matrix.reindex_apply, star_mul', mul_comm] using h
-  simp only [swapPairMatrix, singleKrausMap_apply,
-    Matrix.conjTranspose_conjTranspose]
-  change (Matrix.reindexLinearEquiv ℂ ℂ en en)
-      ((A ⊗ₖ A)ᴴ * B * (A ⊗ₖ A)) =
-    (A ⊗ₖ A)ᴴ * Matrix.reindex em em B * (A ⊗ₖ A)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ en em en,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ en em em,
-    Matrix.coe_reindexLinearEquiv, Matrix.coe_reindexLinearEquiv,
-    Matrix.coe_reindexLinearEquiv, hA, hAH]
-
-@[deprecated swapPairMatrix_singleKraus_kronecker_self (since := "2026-07-16")]
-alias swapPairMatrix_sandwich_kronecker_self :=
-  swapPairMatrix_singleKraus_kronecker_self
+  rw [swapPairMatrix, Matrix.reindex_singleKrausMap (Equiv.prodComm m m) (Equiv.prodComm n n),
+    Matrix.conjTranspose_kronecker, reindex_prodComm_kronecker_self, swapPairMatrix]
 
 /-- Swapping the two sector sites exchanges their sector labels and exchanges
 the outer and neighboring pairs in the regrouped coordinates. -/
-@[simp] private theorem twoSiteGlobalRegroupEquiv_swap_symm
+@[simp] theorem twoSiteGlobalRegroupEquiv_swap_symm
     (F : PhysicalSectorFactorization K)
     (k h : Fin F.sectorCount)
     (x : BoundaryIndex F k h × NeighborIndex F k h) :
@@ -189,15 +178,7 @@ private theorem sectorCoordinateBond_swap_comm
       swapPairMatrix F.sectorCoordinateBond * F.sectorCoordinateBond := by
   apply (Matrix.reindex F.twoSiteGlobalRegroupEquiv
     F.twoSiteGlobalRegroupEquiv).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv) (_ * _) =
-    (Matrix.reindexLinearEquiv ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv) (_ * _)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ F.twoSiteGlobalRegroupEquiv
-      F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv,
-    Matrix.coe_reindexLinearEquiv, F.reindex_sectorCoordinateBond,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul, F.reindex_sectorCoordinateBond,
     F.reindex_swapPairMatrix_sectorCoordinateBond,
     ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_mul]
   congr
@@ -210,37 +191,11 @@ private theorem physicalPairBond_swap_comm
     (F : PhysicalSectorFactorization K) :
     F.physicalPairBond * swapPairMatrix F.physicalPairBond =
       swapPairMatrix F.physicalPairBond * F.physicalPairBond := by
-  have hswap :
-      swapPairMatrix
-          (singleKrausMap F.physicalCoordinateMatrixTwoᴴ F.sectorCoordinateBond) =
-        singleKrausMap F.physicalCoordinateMatrixTwoᴴ
-          (swapPairMatrix F.sectorCoordinateBond) := by
-    simpa only [physicalCoordinateMatrixTwo] using
-      swapPairMatrix_singleKraus_kronecker_self
-        F.physicalCoordinateMatrix F.sectorCoordinateBond
-  rw [physicalPairBond, hswap]
-  simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
-  calc
-    _ = F.physicalCoordinateMatrixTwoᴴ * F.sectorCoordinateBond *
-        (F.physicalCoordinateMatrixTwo * F.physicalCoordinateMatrixTwoᴴ) *
-        swapPairMatrix F.sectorCoordinateBond *
-        F.physicalCoordinateMatrixTwo := by simp only [Matrix.mul_assoc]
-    _ = F.physicalCoordinateMatrixTwoᴴ *
-        (F.sectorCoordinateBond * swapPairMatrix F.sectorCoordinateBond) *
-        F.physicalCoordinateMatrixTwo := by
-      rw [F.physicalCoordinateMatrixTwo_coisometry]
-      simp [Matrix.mul_assoc]
-    _ = F.physicalCoordinateMatrixTwoᴴ *
-        (swapPairMatrix F.sectorCoordinateBond * F.sectorCoordinateBond) *
-        F.physicalCoordinateMatrixTwo := by
-      rw [F.sectorCoordinateBond_swap_comm]
-    _ = F.physicalCoordinateMatrixTwoᴴ *
-        swapPairMatrix F.sectorCoordinateBond *
-        (F.physicalCoordinateMatrixTwo * F.physicalCoordinateMatrixTwoᴴ) *
-        F.sectorCoordinateBond * F.physicalCoordinateMatrixTwo := by
-      rw [F.physicalCoordinateMatrixTwo_coisometry]
-      simp [Matrix.mul_assoc]
-    _ = _ := by simp only [Matrix.mul_assoc]
+  have hV : F.physicalCoordinateMatrixTwoᴴᴴ * F.physicalCoordinateMatrixTwoᴴ = 1 := by
+    rw [Matrix.conjTranspose_conjTranspose, F.physicalCoordinateMatrixTwo_coisometry]
+  rw [physicalPairBond, physicalCoordinateMatrixTwo, swapPairMatrix_singleKraus_kronecker_self,
+    ← physicalCoordinateMatrixTwo, ← Matrix.singleKrausMap_mul_of_isometry _ hV,
+    ← Matrix.singleKrausMap_mul_of_isometry _ hV, F.sectorCoordinateBond_swap_comm]
 
 /-- On the two-site periodic chain, the translate beginning at site zero is
 the original pair matrix after identifying configurations with ordered pairs.
@@ -290,15 +245,7 @@ theorem physicalBond_two_zero_one_comm (F : PhysicalSectorFactorization K) :
         placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.physicalBond := by
   apply (Matrix.reindex (finTwoArrowEquiv (Fin d))
     (finTwoArrowEquiv (Fin d))).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))) (_ * _) =
-    (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))) (_ * _)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)),
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)),
-    Matrix.coe_reindexLinearEquiv, F.reindex_placeAlong_ringWindow_two_zero,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul, F.reindex_placeAlong_ringWindow_two_zero,
     F.reindex_placeAlong_ringWindow_two_one, F.physicalPairBond_swap_comm]
 
 end MPOTensor.PhysicalSectorFactorization
@@ -314,13 +261,6 @@ open ManyBody
 namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
-
-/-- Moving one site clockwise is the same cyclic rotation used in the MPO
-formulation. -/
-private theorem cyclicForwardSite_one_eq_finRotate {N : ℕ} (i : Fin N) :
-    MPSTensor.cyclicForwardSite i 1 = finRotate N i := by
-  apply Fin.ext
-  simp [MPSTensor.cyclicForwardSite, finRotate_apply, Fin.add_def]
 
 /-- All translates of the physical bond commute pairwise on every periodic
 chain of length at least two.
@@ -350,10 +290,10 @@ theorem physicalBond_pairwise_comm (F : PhysicalSectorFactorization K)
       · subst j
         rfl
       · subst j
-        rw [cyclicForwardSite_one_eq_finRotate]
+        rw [MPSTensor.cyclicForwardSite_one_eq_finRotate]
         exact F.physicalBond_adjacent_comm hthree i
       · subst i
-        rw [cyclicForwardSite_one_eq_finRotate]
+        rw [MPSTensor.cyclicForwardSite_one_eq_finRotate]
         exact (F.physicalBond_adjacent_comm hthree j).symm
     · exact F.physicalBond_disjoint_comm hN hoverlap
 

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualCollar
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualCollar
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 
 /-!
 # Open-boundary deformation with internal swept vertex stars
@@ -25,6 +29,8 @@ The collared rectangular specialization retains `W + 1 < w` and `H + 1 < h`.
 Documented in `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`, section
 "Supported open-boundary continuation".
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -53,7 +59,7 @@ theorem torusOpenCoefficient_eq_zero_of_isEmpty [IsEmpty V]
     (θ : RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead R → V) :
     torusOpenCoefficient R A O θ = 0 := by
   let : IsEmpty (RegionSiteConfig torusLabelledBondTail torusLabelledBondHead R (V := V)) :=
-    ⟨fun η ↦ isEmptyElim (η v (torusIncidentEndpoint v.1 (false, false)))⟩
+    ⟨fun η ↦ isEmptyElim (η v (torusIncidentEndpoint v.val (false, false)))⟩
   simp [torusOpenCoefficient, openCoefficient]
 
 omit [NeZero width] [NeZero height] in
@@ -119,19 +125,19 @@ theorem TorusDualHomotopy.openCoefficient_eq
       torusLabelledBondTail e ∈ R ∧ torusLabelledBondHead e ∈ R)
     (U : G →* Matrix V V ℂ) (A : ∀ v, V → V → V → V → Phys v → ℂ)
     (hA : ∀ v, v ∈ S → ∀ g, siteMap (A v) ∘ₗ torusLegRep U g = siteMap (A v))
-    (σ : ∀ v : R, Phys v.1) (g : G)
+    (σ : ∀ v : R, Phys v.val) (g : G)
     (θ : RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead R → V) :
     torusOpenCoefficient R
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g q) θ =
     torusOpenCoefficient R
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g p) θ := by
   classical
   by_cases hn : Nonempty V
   · obtain ⟨v₀⟩ := hn
     let F : R → (V × V × V × V) → ℂ :=
-      fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v)
+      fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v)
     obtain ⟨k, hk, he⟩ := h.exists_internalFluxGauge hR U g
     rw [← torusBondNetwork_deltaCompletedTensor _ _ _ v₀,
       ← torusBondNetwork_deltaCompletedTensor _ _ _ v₀]
@@ -168,14 +174,14 @@ theorem TorusDualCollar.openCoefficient_eq
     (p q : @Quiver.Path (ℕ × ℕ) (rectDualQuiver C.patch.cols C.patch.rows) a b)
     (U : G →* Matrix V V ℂ) (A : ∀ v, V → V → V → V → Phys v → ℂ)
     (hA : ∀ v, v ∈ C.swept → ∀ g, siteMap (A v) ∘ₗ torusLegRep U g = siteMap (A v))
-    (σ : ∀ v : C.region, Phys v.1) (g : G)
+    (σ : ∀ v : C.region, Phys v.val) (g : G)
     (θ : RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead C.region → V) :
     torusOpenCoefficient C.region
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g
         (rectDualPathToTorus C.patch.origin.1 C.patch.origin.2 q)) θ =
     torusOpenCoefficient C.region
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g
         (rectDualPathToTorus C.patch.origin.1 C.patch.origin.2 p)) θ :=
   (C.patch.homotopy p q).openCoefficient_eq C.incident_internal U A hA σ g θ
@@ -191,13 +197,13 @@ theorem TorusDualHomotopy.correlatedBoundary_eq
       torusLabelledBondTail e ∈ R ∧ torusLabelledBondHead e ∈ R)
     (U : G →* Matrix V V ℂ) (A : ∀ v, V → V → V → V → Phys v → ℂ)
     (hA : ∀ v, v ∈ S → ∀ g, siteMap (A v) ∘ₗ torusLegRep U g = siteMap (A v))
-    (σ : ∀ v : R, Phys v.1) (g : G)
+    (σ : ∀ v : R, Phys v.val) (g : G)
     (B : (RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead R → V) → ℂ) :
     (∑ θ, B θ * torusOpenCoefficient R
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g q) θ) =
     ∑ θ, B θ * torusOpenCoefficient R
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g p) θ := by
   apply Finset.sum_congr rfl
   intro θ _
@@ -211,14 +217,14 @@ theorem TorusDualCollar.correlatedBoundary_eq
     (p q : @Quiver.Path (ℕ × ℕ) (rectDualQuiver C.patch.cols C.patch.rows) a b)
     (U : G →* Matrix V V ℂ) (A : ∀ v, V → V → V → V → Phys v → ℂ)
     (hA : ∀ v, v ∈ C.swept → ∀ g, siteMap (A v) ∘ₗ torusLegRep U g = siteMap (A v))
-    (σ : ∀ v : C.region, Phys v.1) (g : G)
+    (σ : ∀ v : C.region, Phys v.val) (g : G)
     (B : (RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead C.region → V) → ℂ) :
     (∑ θ, B θ * torusOpenCoefficient C.region
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g
         (rectDualPathToTorus C.patch.origin.1 C.patch.origin.2 q)) θ) =
     ∑ θ, B θ * torusOpenCoefficient C.region
-      (fun v c ↦ A v.1 c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
+      (fun v c ↦ A v.val c.1 c.2.1 c.2.2.1 c.2.2.2 (σ v))
       (torusDualFluxBondMatrices U g
         (rectDualPathToTorus C.patch.origin.1 C.patch.origin.2 p)) θ :=
   (C.patch.homotopy p q).correlatedBoundary_eq C.incident_internal U A hA σ g B

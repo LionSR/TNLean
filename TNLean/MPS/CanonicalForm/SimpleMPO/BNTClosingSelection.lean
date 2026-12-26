@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Nonzero physical-trace closing matrices
@@ -26,6 +30,8 @@ matrix.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   simplicity at lines 815--822 and Appendix C.2, lines 1714--1718.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

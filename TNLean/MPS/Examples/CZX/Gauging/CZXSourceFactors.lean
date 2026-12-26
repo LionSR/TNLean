@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
-import TNLean.MPS.Operator.Unitary.SourceFactors
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Displayed CZX source factors
@@ -21,6 +23,8 @@ It also contains the following results.
 * `MPOTensor.CZX.displayedSourceFactors_sourceWR_coordinates`,
   `MPOTensor.CZX.displayedSourceFactors_sourceWL_coordinates`: displayed CZX movement coordinates.
 -/
+
+@[expose] public section
 
 section CZXSourceFactors
 
@@ -53,22 +57,51 @@ def displayedX₁ : Matrix (Fin 4 × Fin 2) (Fin 4) ℂ := fun (i, β) k ↦
 def displayedY₁ : Matrix (Fin 4) (Fin 2 × Fin 4) ℂ := fun k (α, j) ↦
   ∑ t : Fin 2, star (displayedX₂ (t, j) k) * daggerGauge t α
 
+/-- The product of a coordinate of `displayedX₂` and one of `displayedY₂` is a signed indicator. -/
+private theorem displayedX₂_mul_displayedY₂ (α β : Fin 2) (i j : Fin 4) :
+    displayedX₂ (α, i) i * displayedY₂ i (j, β) =
+      if i = j.rev ∧ α = Fin.divNat (m := 2) (n := 2) i then
+        (-1 : ℂ) ^ ((Fin.divNat (m := 2) (n := 2) i).val + (Fin.modNat (m := 2) (n := 2) i).val +
+          ((Fin.divNat (m := 2) (n := 2) i).val * (Fin.modNat (m := 2) (n := 2) i).val +
+            (Fin.modNat (m := 2) (n := 2) i).val * β.val)) else 0 := by
+  simp only [displayedX₂, displayedY₂, true_and, ite_zero_mul_ite_zero, ← pow_add]
+  exact if_congr and_comm rfl rfl
+
+private theorem displayedX₂_mul_displayedY₂_eq :
+    displayedX₂ * displayedY₂ = sourceCutM₂ tensor := by
+  have hc : ∀ j : Fin 4, complementSite j = j.rev := by decide
+  ext ⟨α, i⟩ ⟨j, β⟩
+  rw [Matrix.mul_apply, Finset.sum_eq_single i
+    (fun k _ hk => by simp [displayedX₂, hk.symm]) (by simp), displayedX₂_mul_displayedY₂]
+  change _ = tensor (i, j) α β
+  rw [tensor_apply, hc, edgeExponent, add_assoc _ (_ * _)]
+  rfl
+
 /-- Both displayed decompositions recover the exact shared tensor,
 arXiv:2502.20257, lines 4559–4659. -/
 theorem displayed_cuts :
     displayedX₁ * displayedY₁ = sourceCutM₁ tensor ∧
     displayedX₂ * displayedY₂ = sourceCutM₂ tensor := by
-  have hc : ∀ j : Fin 4, complementSite j = j.rev := by decide
-  have hb : ∀ i : Fin 4, siteBits i =
-      (show ZMod 2 from Fin.divNat (m := 2) (n := 2) i,
-        show ZMod 2 from Fin.modNat (m := 2) (n := 2) i) := by decide
-  constructor <;> ext ⟨a, b⟩ ⟨c, d⟩ <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_four, sourceCutM₁, sourceCutM₂,
-      tensor_apply, hc, edgeExponent, hb] <;>
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    norm_num +decide [displayedX₁, displayedY₁, displayedX₂, displayedY₂,
-      Fin.sum_univ_two, daggerGauge, SpinCover.pauli_one,
-      Fin.divNat, Fin.modNat, Fin.rev, ZMod.val, Fin.reduceEq]
+  refine ⟨?_, displayedX₂_mul_displayedY₂_eq⟩
+  have hYt : daggerGaugeᵀ = -daggerGauge := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [daggerGauge, SpinCover.pauli_one]
+  ext ⟨i, β⟩ ⟨α, j⟩
+  have hT : daggerGaugeᵀ * physicalAdjointTensor tensor (i, j) * daggerGaugeᵀ = tensor (i, j) := by
+    rw [physicalAdjointTensor_tensor_eq_unitaryGauge]
+    change _ * (daggerGaugeᴴ * _ * daggerGauge) * _ = _
+    rw [hYt, daggerGauge_conjTranspose, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.neg_mul,
+      daggerGauge_mul_self, Matrix.mul_neg, Matrix.mul_assoc, daggerGauge_mul_self]
+    simp
+  have hcut : ∀ s t : Fin 2, physicalAdjointTensor tensor (i, j) s t =
+      ∑ k, star (displayedY₂ k (i, t)) * star (displayedX₂ (s, j) k) := fun s t => by
+    have h := congrArg star (congrFun (congrFun displayedX₂_mul_displayedY₂_eq (s, j)) (i, t))
+    rw [Matrix.mul_apply, star_sum] at h
+    exact h.symm.trans (Finset.sum_congr rfl fun k _ => star_mul _ _)
+  refine Eq.trans ?_ (congrFun (congrFun hT α) β)
+  simp only [Matrix.mul_apply, displayedX₁, displayedY₁, Matrix.transpose_apply, hcut,
+    Fin.sum_univ_two, Fin.sum_univ_four]
+  ring
 
 /-- The displayed first left factor is the Pauli-gauge dressing of the adjoint
 of the second right factor. Source: arXiv:2502.20257, lines 4559–4659. -/
@@ -99,16 +132,37 @@ theorem displayed_grams :
     displayedY₂ * displayedY₂ᴴ = (2 : ℂ) • 1 := by
   have hX₂ : displayedX₂ᴴ * displayedX₂ = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num +decide [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two, Fin.sum_univ_four, displayedX₂, Fin.divNat, Fin.modNat,
-        Matrix.one_apply, Fin.reduceEq]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.divNat (m := 2) (n := 2) i, i)]
+    · by_cases hij : i = j
+      · subst hij
+        simp [displayedX₂, ← mul_pow]
+      · simp [displayedX₂, hij]
+    · rintro ⟨α, k⟩ - hk
+      by_cases h : k = i ∧ α = Fin.divNat (m := 2) (n := 2) k
+      · obtain ⟨rfl, rfl⟩ := h
+        exact absurd rfl hk
+      · simp [displayedX₂, h]
+    · simp
   have hY₂ : displayedY₂ * displayedY₂ᴴ = (2 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num +decide [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two, Fin.sum_univ_four, displayedY₂, Fin.divNat, Fin.modNat, Fin.rev,
-        Matrix.one_apply, Fin.reduceEq]
+    let Y : Matrix (Fin 4) (Fin 4 × Fin 2) ℤ := fun k p ↦
+      if k = p.1.rev then
+        (-1) ^ ((Fin.divNat (m := 2) (n := 2) k).val *
+          (Fin.modNat (m := 2) (n := 2) k).val + (Fin.modNat (m := 2) (n := 2) k).val * p.2.val)
+      else 0
+    have hY : displayedY₂ = MPSTensor.complexOfInt Y := by
+      ext k ⟨j, β⟩
+      change _ = ((Y k (j, β) : ℤ) : ℂ)
+      simp only [displayedY₂, Y]
+      split_ifs <;> push_cast <;> rfl
+    have hYT : displayedY₂ᴴ = MPSTensor.complexOfInt Yᵀ := by
+      rw [hY]
+      ext
+      simp
+    have h : Y * Yᵀ = (2 : ℤ) • 1 := by
+      decide_sparse [Y, Matrix.mul_eq_sum_sparseMulEntry]
+    rw [hYT, hY, ← MPSTensor.complexOfInt_mul, h, MPSTensor.complexOfInt_zsmul,
+      MPSTensor.complexOfInt_one]
+    norm_num
   have hK1 : ((1 : Matrix (Fin 4) (Fin 4) ℂ) ⊗ₖ daggerGauge)ᴴ *
       ((1 : Matrix (Fin 4) (Fin 4) ℂ) ⊗ₖ daggerGauge) = 1 := by
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, daggerGauge_conjTranspose,
@@ -285,9 +339,26 @@ private theorem movement_entry (i r a j : Fin 4) :
     matterMatrix w ![i, r] ![a, j] =
       if i = a.rev ∧ r = j then (-1 : ℂ) ^ (eExponent (localBits ![a, j])).val else 0 := by
   have h : ∀ i r a j : Fin 4,
-      localBits ![i, r] = barFlip (localBits ![a, j]) ↔ i = a.rev ∧ r = j := by decide
+      localBits ![i, r] = barFlip (localBits ![a, j]) ↔ i = a.rev ∧ r = j := by
+    decide +kernel
   simp only [w_eq, matterMatrix, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.symm_symm, Matrix.monomial_apply, h]
+
+/-- The contraction of the displayed second factors over the virtual leg. -/
+private theorem movement_core (a i j r : Fin 4) :
+    ∑ b : Fin 2, displayedY₂ a (i, b) * displayedX₂ (b, j) r =
+      if i = a.rev ∧ r = j then (-1 : ℂ) ^ (eExponent (localBits ![a, j])).val else 0 := by
+  have he : ∀ a j : Fin 4, (-1 : ℤ) ^ ((Fin.divNat (m := 2) (n := 2) a).val *
+      (Fin.modNat (m := 2) (n := 2) a).val + (Fin.modNat (m := 2) (n := 2) a).val *
+        (Fin.divNat (m := 2) (n := 2) j).val) *
+      (-1) ^ ((Fin.divNat (m := 2) (n := 2) j).val + (Fin.modNat (m := 2) (n := 2) j).val) =
+        (-1) ^ (eExponent (localBits ![a, j])).val := by decide +kernel
+  have hr : a = i.rev ↔ i = a.rev :=
+    ⟨fun h => by rw [h, Fin.rev_rev], fun h => by rw [h, Fin.rev_rev]⟩
+  rw [Finset.sum_eq_single (Fin.divNat (m := 2) (n := 2) j)
+    (fun b _ hb => by simp [displayedX₂, hb]) (by simp)]
+  simp only [displayedX₂, displayedY₂, and_true, ite_zero_mul_ite_zero, hr, eq_comm (a := j)]
+  exact if_congr Iff.rfl (by exact_mod_cast he a j) rfl
 
 /-- The displayed right movement contraction is the CZX circuit in physical
 coordinates. Source: arXiv:2502.20257, lines 811–869, 4559–4659, 4860–4888. -/
@@ -297,13 +368,27 @@ theorem displayedSourceFactors_sourceWR_coordinates (i r a j : Fin 4) :
         matterMatrix w ![i, r] ![a, j] := by
   simp only [SourceFactors.sourceWR, displayedSourceFactors, Matrix.submatrix_apply,
     Equiv.apply_symm_apply, Equiv.refl_apply, movement_entry]
-  -- Discard the zero entries of the empty factor before splitting the other two indices.
-  fin_cases i <;> fin_cases a <;>
-    norm_num [displayedX₁, displayedY₂, Fin.sum_univ_two, Fin.rev, Fin.reduceEq] <;>
-    fin_cases r <;> fin_cases j <;>
-    norm_num +decide [displayedX₁, displayedY₁, displayedX₂, displayedY₂,
-      Fin.sum_univ_two, daggerGauge, SpinCover.pauli_one, Fin.divNat, Fin.modNat,
-      Fin.rev, Fin.reduceEq, localBits, siteBits, eExponent, ZMod.val]
+  have hY (t s : Fin 2) : ∑ b, daggerGauge b t * daggerGauge s b =
+      (1 : Matrix (Fin 2) (Fin 2) ℂ) s t := by
+    have h := congrFun (congrFun daggerGauge_mul_self s) t
+    rw [Matrix.mul_apply] at h
+    simpa only [mul_comm] using h
+  rw [← movement_core]
+  have hstar₁ : ∀ t, star (displayedX₂ (t, j) r) = displayedX₂ (t, j) r := by
+    intro t; simp only [displayedX₂]; split_ifs <;> simp
+  have hstar₂ : ∀ t, star (displayedY₂ a (i, t)) = displayedY₂ a (i, t) := by
+    intro t; simp only [displayedY₂]; split_ifs <;> simp
+  simp only [displayedX₁, displayedY₁, hstar₁, hstar₂]
+  have h00 := hY 0 0
+  have h01 := hY 0 1
+  have h10 := hY 1 0
+  have h11 := hY 1 1
+  simp only [Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne zero_ne_one,
+    Matrix.one_apply_ne one_ne_zero] at h00 h01 h10 h11 ⊢
+  linear_combination displayedY₂ a (i, 0) * displayedX₂ (0, j) r * h00 +
+    displayedY₂ a (i, 0) * displayedX₂ (1, j) r * h01 +
+    displayedY₂ a (i, 1) * displayedX₂ (0, j) r * h10 +
+    displayedY₂ a (i, 1) * displayedX₂ (1, j) r * h11
 
 /-- The displayed left movement contraction is the adjoint of the same CZX
 circuit. Source: arXiv:2502.20257, lines 811–869, 4559–4659, 4860–4888. -/
@@ -314,13 +399,8 @@ theorem displayedSourceFactors_sourceWL_coordinates (l i j k : Fin 4) :
   simp only [SourceFactors.sourceWL, displayedSourceFactors, Matrix.submatrix_apply,
     Equiv.apply_symm_apply, Equiv.refl_apply, Matrix.conjTranspose_apply,
     movement_entry]
-  -- Discard the zero entries of the filled factor before splitting the other two indices.
-  fin_cases l <;> fin_cases j <;>
-    norm_num [displayedY₂, Fin.sum_univ_two, Fin.rev, Fin.reduceEq] <;>
-    fin_cases i <;> fin_cases k <;>
-    norm_num +decide [displayedX₂, displayedY₂, Fin.sum_univ_two,
-      Fin.divNat, Fin.modNat, Fin.rev, Fin.reduceEq,
-      localBits, siteBits, eExponent, ZMod.val]
+  rw [movement_core, apply_ite star]
+  simp
 
 end MPOTensor.CZX
 

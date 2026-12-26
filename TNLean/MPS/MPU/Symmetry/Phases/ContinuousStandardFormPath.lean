@@ -3,13 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import QICLean.Analysis.Topology.KroneckerLocalSection
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # A continuous choice of standard form along a path
@@ -42,6 +49,8 @@ The proof follows the source.
   shifted layers on two and three blocks are continuous.
 * `MPOTensor.IsMPU.exists_continuous_standardForm_of_path`: Corollary `coruvSF`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 open Filter Topology
@@ -105,7 +114,6 @@ theorem IsMPU.exists_standardForm_fixed_gateDims_of_path
     intro p
     obtain ⟨E, hE, V, hV, hsimple, -, hsame, ⟨S⟩⟩ :=
       ((hMPU p).blockOp_pow_four_isMPUSimple).exists_reduced_twoSiteStandardFormData
-    have : NeZero E := ⟨hE.ne'⟩
     have hind : I = hV.index := by
       change (hMPU 0).index = hV.index
       rw [IsMPU.index_const_of_continuous hU hMPU 0 p, ← (hMPU p).index_blockOp (D ^ 4) hk]
@@ -159,16 +167,6 @@ private theorem twoSiteUnshiftedLayer_mul_conjTranspose {N : ℕ}
     simp only [hall, hh, ↓reduceIte]
 
 omit [Fintype α] [DecidableEq α] in
-/-- The entry of the shifted layer on two blocks at a configuration chosen to
-read off two given entries of the gate. -/
-private theorem twoSiteShiftedLayer_two_apply_pair
-    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (a a' : α × α)
-    (b b' : Fin r × Fin ℓ) :
-    twoSiteShiftedLayer (N := 2) v ![(a'.2, a.1), (a.2, a'.1)] ![(b'.2, b.1), (b.2, b'.1)] =
-      v a b * v a' b' := by
-  simp [twoSiteShiftedLayer, Fin.prod_univ_two]
-
-omit [Fintype α] [DecidableEq α] in
 /-- The entry of the shifted layer on three blocks at a configuration chosen to
 read off three given entries of the gate. -/
 private theorem twoSiteShiftedLayer_three_apply_triple
@@ -211,7 +209,7 @@ theorem continuousAt_of_twoSiteShiftedLayer {P : Type*} [TopologicalSpace P]
   have hden : ContinuousAt den p := hentry h₂
   have hnum : ContinuousAt num p := hentry h₃
   have hden_eq : ∀ q, den q = v q a₀ b₀ * v q a₀ b₀ := fun q ↦
-    twoSiteShiftedLayer_two_apply_pair (v q) a₀ a₀ b₀ b₀
+    twoSiteShiftedLayer_two_apply (v q) a₀ a₀ b₀ b₀
   have hnum_eq : ∀ q, num q = v q a b * v q a₀ b₀ * v q a₀ b₀ := fun q ↦
     twoSiteShiftedLayer_three_apply_triple (v q) a a₀ b b₀
   have hden0 : den p ≠ 0 := by rw [hden_eq]; exact mul_ne_zero h₀ h₀

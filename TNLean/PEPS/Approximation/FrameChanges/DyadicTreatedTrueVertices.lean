@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import Mathlib.Topology.MetricSpace.Thickening
 import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
 import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
@@ -46,6 +50,8 @@ same before and after (`isTrueVertex_reading_homogenize_iff`).
   placeholder outside it (lines 62–67 and 82–100), the holes at true vertices (lines 109–118), the
   point treatments and the rim patterns (lines 328–351).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 
@@ -208,7 +214,7 @@ private theorem sub_notMem_thickening {n : ℝ} (hn : 0 < n) {M : ℤ} {S Q : �
   have k3 : ((Q.2 - S.2 : ℤ) : ℝ) < 2 := by
     push_cast; nlinarith
   have k4 : (-1 : ℝ) < ((Q.2 - S.2 : ℤ) : ℝ) := by
-    push_cast; nlinarith
+    push_cast; nlinarith only [hn, h3, a3]
   have k1' : Q.1 - S.1 < 2 := by exact_mod_cast k1
   have k2' : -1 < Q.1 - S.1 := by exact_mod_cast k2
   have k3' : Q.2 - S.2 < 2 := by exact_mod_cast k3

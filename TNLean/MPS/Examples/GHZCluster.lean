@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.GHZCluster.GHZCluster
-import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
-import TNLean.MPS.Examples.GHZCluster.GHZClusterLSymbol
+module
+
+public import TNLean.MPS.Examples.GHZCluster.GHZCluster
+public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
+public import TNLean.MPS.Examples.GHZCluster.GHZClusterLSymbol
 
 /-!
 # GHZ–cluster state
@@ -25,7 +27,8 @@ condition on the L-symbols with `ℂˣ` coefficients, a recorded scope restricti
   injective.
 * `MPSTensor.IsBNTLocallyOrthogonal` (local orthogonality of normal blocks): the two blocks
   satisfy it by disjointness of their supports.
-* `LSymbol.isCompatible_one_of_mul_eq_smul` and `LSymbol.isNormalized_of_mul_eq_smul`
+* `PermutationCochains.mem_cocycles₂_of_mul_eq_smul` and
+  `PermutationCochains.isNormalized₂_of_mul_eq_smul`
   (L-symbols, companion library): the L-symbols are compatible with the trivial three-cochain
   and normalized; arXiv:2502.20257, lines 4363–4368 and 1920–1923, and `eq:triv_Ls`.
 * `LSymbol.exists_extension_of_isBlockIndependent` (block independence, companion library):

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Original.Sequence
-import TNLean.PEPS.Approximation.Frames.SheetStack
+module
+
+public import QICLean.Circuit.Party.Original.Density
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # The circuit of the final regrouping of the sheets
@@ -44,6 +45,8 @@ The value of the circuit on a vector is `EncodedFrame.op_readoutCircuit_mulVec`.
   one); the empty-outer convention, `05-frames.tex`, lines 67–69; private maps,
   `04-compression.tex`, lines 21–36 and 137–151.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -112,12 +115,12 @@ def physEquiv (M : Frame pos q Party) (hinj : Function.Injective M.owner)
   if h : p ∈ Set.range M.owner then
     haveI : Unique {v // v ∈ blockPreimage M.owner {p}} :=
       { default := ⟨h.choose, (mem_blockPreimage_singleton _).mpr h.choose_spec⟩
-        uniq := fun v ↦ Subtype.ext (hinj (((mem_blockPreimage_singleton _).mp v.2).trans
+        uniq := fun v ↦ Subtype.ext (hinj (((mem_blockPreimage_singleton _).mp v.property).trans
           h.choose_spec.symm)) }
     (Equiv.funUnique _ (Fin q)).trans (finCongr (by rw [← h.choose_spec, hd]))
   else
     haveI : IsEmpty {v // v ∈ blockPreimage M.owner {p}} :=
-      ⟨fun v ↦ h ⟨v, (mem_blockPreimage_singleton _).mp v.2⟩⟩
+      ⟨fun v ↦ h ⟨v, (mem_blockPreimage_singleton _).mp v.property⟩⟩
     (Equiv.ofUnique _ (Fin 1)).trans (finCongr (hd1 p h).symm)
 
 /-- The physical register of the party of a site is the raw configuration of the site. -/

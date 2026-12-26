@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import TNLean.QCA.QuasiLocal.LocalLimit
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Finite-chain conjugation by a matrix product unitary
@@ -26,9 +28,13 @@ automorphism, or QCA is asserted here.
   equation `eq:appendix-1`, lines 2300--2306.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- The periodic matrix-product operator \(U^{(N)}\), reindexed to the
 configuration basis of the chosen finite integer interval.
@@ -89,7 +95,8 @@ noncomputable def finiteChainLocalObservable {d D : ℕ} {U : MPOTensor d D}
     (hΛ : Λ ⊆ finiteChainRegion a N) :
     LocalAlgebra (Fin d) Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d) :=
   (localObservable (Fin d) (finiteChainRegion a N)).comp
-    ((finiteChainConjugation hU hN a).toStarAlgHom.comp (localInclusion hΛ))
+    ((finiteChainConjugation hU hN a).toStarAlgHom.comp
+      (localInclusion (X := fun _ : ℤ ↦ Fin d) hΛ))
 
 /-- The local-observable map is exactly the finite-`N` term
 \(U^{(N)} A_L U^{(N)\dagger}\) from `eq:appendix-1`.
@@ -114,7 +121,7 @@ theorem finiteChainLocalObservable_localInclusion {d D : ℕ} {U : MPOTensor d D
     (hΛΓ : Λ ⊆ Γ) (hΓ : Γ ⊆ finiteChainRegion a N) (A : LocalAlgebra (Fin d) Λ) :
     finiteChainLocalObservable hU hN a hΓ (localInclusion hΛΓ A) =
       finiteChainLocalObservable hU hN a (hΛΓ.trans hΓ) A := by
-  have h := DFunLike.congr_fun (localInclusion_trans hΛΓ hΓ) A
+  have h := localInclusion_localInclusion hΛΓ hΓ A
   exact congrArg (fun X ↦ localObservable (Fin d) (finiteChainRegion a N)
     (finiteChainConjugation hU hN a X)) h
 

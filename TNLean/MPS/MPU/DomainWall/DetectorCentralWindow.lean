@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import QICLean.Algebra.Cohomology.LSymbolDomainWall
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
-import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Central-window cyclic fusion for the finite-group anomaly detector
@@ -36,8 +40,15 @@ In particular:
 * arXiv:1706.07329v2, Theorem 22 (two-sided uniqueness of reductions).
 -/
 
+@[expose] public section
+
 open Matrix PermutationCochains
 open scoped Matrix Kronecker BigOperators
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 namespace MPOTensor.GroupFamily
 
@@ -125,8 +136,8 @@ theorem IsNormalRepresentation.bondDim_one_eq_one
     have h1 := congrFun (congrFun (hone 1 Nat.zero_lt_one) (fun _ ↦ ⟨0, hd⟩)) (fun _ ↦ ⟨0, hd⟩)
     simp only [mpo_apply, mpoMatrixEntry, List.ofFn_succ, List.ofFn_zero, evalWord_cons,
       evalWord_nil, Matrix.mul_one, Matrix.one_apply, ↓reduceIte] at h1
-    have htr0 : (F.tensor 1 (⟨0, hd⟩, ⟨0, hd⟩)).trace = 0 := by
-      simp [Matrix.trace, hz]
+    have htr0 : (F.tensor 1 (⟨0, hd⟩, ⟨0, hd⟩)).trace = 0 :=
+      Finset.sum_eq_zero fun i _ ↦ (Fin.cast hz i).elim0
     rw [htr0] at h1
     exact zero_ne_one h1
   omega
@@ -252,14 +263,6 @@ theorem physAct_bufferedWindow {D₁ : ℕ} (T : MPOTensor d D₁)
   rw [physAct_evalWord] at h2
   rw [physAct_evalWord, h2] at h1
   exact h1
-
-/-- Reindexing along `finCongr` commutes with `physAct`. -/
-theorem physAct_comp_finCongr {D₁ D₂ D₃ M M' : ℕ} (T : MPOTensor d D₁) (h : M = M')
-    (R : (Fin M → Fin d) → Matrix (Fin D₂) (Fin D₃) ℂ) (τ : Fin M' → Fin d) :
-    physAct T (fun σ : Fin M' → Fin d ↦ R (σ ∘ finCongr h)) τ =
-      physAct T R (τ ∘ finCongr h) := by
-  subst h
-  rfl
 
 /-- One-step fusion of `centralAct g ∘ centralAct h` on a buffered window: once both buffers
 are sufficiently long (independent of `L`, `P`, and `τ`), the two stacked MPO layers fuse into
@@ -389,7 +392,7 @@ theorem exists_centralAct_one_bufferedWindow
     intro x i a b
     simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
       Matrix.kroneckerMap_apply, htensor, hfst, hsnd]
-    rw [Finset.sum_eq_single i (fun b' _ hb' ↦ by simp [Ne.symm hb']) (by simp)]
+    rw [Fintype.sum_eq_single i (fun b' hb' ↦ by simp [Ne.symm hb'])]
     simp
   have hidRed : ∀ x : X, MPTensor.IsReduction (actTensor (F.tensor 1) (A x)) (A ((1 : G) • x))
       (idV x) (idW x) := fun x ↦ by

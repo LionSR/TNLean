@@ -3,9 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.BlockingRanks
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import QICLean.Kraus.Transfer
 
 /-!
 # Raw blocked source-cut rank stabilization for arbitrary MPUs
@@ -67,7 +79,14 @@ and stabilizes raw source ranks across nonminimal compositions `mulTensor U₁ U
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 namespace MPOTensor
 
@@ -95,14 +114,6 @@ def concat₃ (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (iL jL : αL) (iM jM : αM) (iR jR : αR) :
     concat₃ AL B AR ((iL, iM, iR), (jL, jM, jR)) =
       AL (iL, jL) * B (iM, jM) * AR (iR, jR) := rfl
-
-private lemma sourceCutSVD_factor_apply
-    {ι κ : Type*} [Fintype ι] [Fintype κ] {M : Matrix ι κ ℂ} {r : ℕ}
-    (S : SourceCutSVD M r) (row : ι) (col : κ) :
-    ∑ q, Matrix.conjTranspose S.V row q * (S.diagonal * S.U) q col = M row col := by
-  have hfactor : M = Matrix.conjTranspose S.V * (S.diagonal * S.U) := by
-    simpa only [Matrix.mul_assoc] using S.factorization
-  simpa only [Matrix.mul_apply] using (congrArg (fun A => A row col) hfactor).symm
 
 /-- The left factor for the first source cut of a three-factor concatenation. -/
 private noncomputable def concat₃RightLeft [Fintype αM] [DecidableEq αL] [DecidableEq αM]
@@ -169,7 +180,7 @@ private theorem sourceCutM₁_concat₃_factorization
               refine Finset.sum_congr rfl fun δ _ => ?_
               rw [Finset.sum_mul]
               refine Finset.sum_congr rfl fun γ _ => ?_
-              rw [sourceCutSVD_factor_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
+              rw [sourceCutSVD_factorization_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
         _ = (AL (iL, jL) * B (iM, jM) * AR (iR, jR)) a b := by
               simp only [Matrix.mul_apply]
     · intro jR' hjR'
@@ -181,12 +192,13 @@ private theorem sourceCutM₁_concat₃_factorization
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the right
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * r[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem rightRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     r[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * r[B] := by
   classical
+  cases nonempty_fintype αM
   rw [rightRank, sourceCutM₁_concat₃_factorization]
   exact (Matrix.rank_mul_le_left _ _).trans
     ((Matrix.rank_le_card_width (concat₃RightLeft B AR)).trans_eq (by simp))
@@ -195,11 +207,12 @@ theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the left
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * ℓ[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem leftRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem leftRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     ℓ[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * ℓ[B] := by
+  cases nonempty_fintype αM
   let AL' : αL × αL → Matrix (Fin D) (Fin E) ℂ := fun (i, j) => (AL (j, i)).map star
   let AR' : αR × αR → Matrix (Fin E) (Fin D) ℂ := fun (i, j) => (AR (j, i)).map star
   have hAdj : physicalAdjointTensor (concat₃ AL B AR) =
@@ -361,10 +374,9 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
     (hmpo : ∀ N, 0 < N → mpo V N = mpo U N)
     {k : ℕ} (hk : 3 * D * D ≤ k) :
     r[U.blockOp k] = r[V.blockOp k] ∧ ℓ[U.blockOp k] = ℓ[V.blockOp k] := by
-  have : NeZero D := hU.neZero_bond
   set m := D * D with hmdef
   set kM := k - 2 * m with hkMdef
-  have hk3 : 3 * m ≤ k := by rw [hmdef]; nlinarith
+  have hk3 : 3 * m ≤ k := by rw [hmdef]; linarith
   have hkM_ge : m ≤ kM := by omega
   have hk_ge : m ≤ k := by omega
   have hsplit : m + kM + m = k := by omega
@@ -516,7 +528,7 @@ theorem IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le [Nonempty α]
   obtain ⟨E, _, V, hV, _, hmpo⟩ := hU.exists_reduced_cfii_representative
   obtain ⟨hr, hℓ⟩ := hU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le hV hmpo hk
   rw [hr, hℓ]
-  exact hV.rightRank_mul_leftRank_blockOp_of_mpo_eq hU hmpo (by nlinarith)
+  exact hV.rightRank_mul_leftRank_blockOp_of_mpo_eq hU hmpo (by linarith)
 
 /-- **Unconditional raw rank-product identity at `k = D⁴`.** For every arbitrary
 MPU tensor `U` of physical dimension `d > 0` and bond dimension `D ≥ 1`,
@@ -548,7 +560,7 @@ theorem IsMPU.index_eq_logb_blockOp_of_three_sq_le [Nonempty α] [NeZero D]
   have : NeZero E := hV.neZero_bond
   have hk0 : 0 < k := by
     have hD : 0 < D * D := Nat.mul_pos (NeZero.pos D) (NeZero.pos D)
-    nlinarith
+    linarith
   have hS : IsMPUSimple (V.blockOp k) :=
     hV.isMPU.blockOp_isMPUSimple_of_sq_le (by nlinarith)
   obtain ⟨hr, hℓ⟩ := hU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le hV hmpo hk

@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+module
+
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # Conjugation transport of the actual source cuts and half factors
@@ -36,6 +40,8 @@ of `prop1conj` (lines 1030–1033), using the source cuts and factors of
 `eq:sf-svd`, `Y1Y1X1X1`, and `YZ=1`, lines 479–506. No new choice of source
 decomposition or assumed existence of local conjugation gauges is introduced.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder BigOperators
 
@@ -229,7 +235,9 @@ theorem sourceU_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (
           (finCongr (source_ranks_mapStar U).1.symm)) (Equiv.refl _)
         ((sourceU U S).map (starRingEnd ℂ)) := by
   ext ⟨l, r⟩ ⟨i, j⟩
-  simp [sourceU, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum, map_mul]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [sourceU, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum,
+    map_mul]
 
 /-- The shifted gate of the transported factors is the conjugate of the
 actual supplied gate, in the canonical rank coordinates. Source:
@@ -242,7 +250,8 @@ theorem sourceV_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (
           (finCongr (source_ranks_mapStar U).2.symm))
         ((sourceV U S).map (starRingEnd ℂ)) := by
   ext ⟨i, j⟩ ⟨r, l⟩
-  simp [sourceV, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum, map_mul]
+  simp -implicitDefEqProofs [sourceV, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum,
+    map_mul]
 
 end SourceFactors
 

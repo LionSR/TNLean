@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.ManyBody.Entropy.MovementEtaRegional
 import QICLean.Algebra.Combinatorics.OrderedSetFunction
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Regional entropy of consecutive block products
@@ -19,6 +20,8 @@ region by the contributions of its at most two partially intersected copies.
 Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–479.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -43,23 +46,24 @@ private theorem mem_copyRegion (i j : Fin K) (k : Fin L) (R : Finset (Fin L)) :
 def copyRegionConfigurationEquiv (i : Fin K) (R : Finset (Fin L)) :
     (ManyBody.RegionConfig (fun _ ↦ Fin q) (copyRegion i R)) ≃
       (ManyBody.RegionConfig (fun _ ↦ Fin q) R) where
-  toFun σ j := σ ⟨finProdFinEquiv (i, j.1), (mem_copyRegion i i j.1 R).mpr ⟨rfl, j.2⟩⟩
-  invFun τ s := τ ⟨(finProdFinEquiv.symm s.1).2,
-    (Finset.mem_filter.mp s.2).2.2⟩
+  toFun σ j := σ ⟨finProdFinEquiv (i, j.val), by
+    exact (mem_copyRegion i i j.val R).mpr ⟨rfl, j.property⟩⟩
+  invFun τ s := τ ⟨(finProdFinEquiv.symm s.val).2,
+    (Finset.mem_filter.mp s.property).2.2⟩
   left_inv σ := by
     funext s
     apply congrArg σ
     apply Subtype.ext
-    have hi := (Finset.mem_filter.mp s.2).2.1
-    change finProdFinEquiv (i, (finProdFinEquiv.symm s.1).2) = s.1
-    exact (congrArg finProdFinEquiv (show finProdFinEquiv.symm s.1 =
-      (i, (finProdFinEquiv.symm s.1).2) from Prod.ext hi rfl)).symm.trans
-        (finProdFinEquiv.apply_symm_apply s.1)
+    have hi := (Finset.mem_filter.mp s.property).2.1
+    change finProdFinEquiv (i, (finProdFinEquiv.symm s.val).2) = s.val
+    exact (congrArg finProdFinEquiv (show finProdFinEquiv.symm s.val =
+      (i, (finProdFinEquiv.symm s.val).2) from Prod.ext hi rfl)).symm.trans
+        (finProdFinEquiv.apply_symm_apply s.val)
   right_inv τ := by
     funext j
     apply congrArg τ
     apply Subtype.ext
-    exact congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (i, j.1))
+    exact congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (i, j.val))
 
 /-- Split a chain into the selected local region, its local complement, and all
 other copies. -/
@@ -89,11 +93,11 @@ private theorem isRegionSplit_copyRegion (i : Fin K) (R : Finset (Fin L)) :
   · intro h
     apply Prod.ext
     · funext k
-      exact h (finProdFinEquiv (i, k.1))
-        (fun hm ↦ k.2 ((mem_copyRegion i i k.1 R).mp hm).2)
+      exact h (finProdFinEquiv (i, k.val))
+        (fun hm ↦ k.property ((mem_copyRegion i i k.val R).mp hm).2)
     · funext j k
-      exact h (finProdFinEquiv (j.1, k))
-        (fun hm ↦ j.2 ((mem_copyRegion i j.1 k R).mp hm).1)
+      exact h (finProdFinEquiv (j.val, k))
+        (fun hm ↦ j.property ((mem_copyRegion i j.val k R).mp hm).1)
 
 /-- In the region split, the product coefficient separates the selected copy
 from the product of all other copies. -/
@@ -104,7 +108,7 @@ private theorem copyProduct_copyRegionSplit_symm
     (c : {j : Fin K // j ≠ i} → Fin L → Fin q) :
     copyProduct η ((copyRegionSplit i R).symm (a, (b, c))) =
       η i ((ManyBody.cutEquiv (fun _ ↦ Fin q) R).symm (a, b)) *
-        EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.1) c := by
+        EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.val) c := by
   classical
   let σ := (copyRegionSplit (q := q) i R).symm (a, (b, c))
   have hc := (copyRegionSplit (q := q) i R).apply_symm_apply (a, (b, c))
@@ -115,13 +119,13 @@ private theorem copyProduct_copyRegionSplit_symm
     have hca := congrArg Prod.fst hc
     have hcb := congrArg (fun z ↦ z.2.1) hc
     exact Prod.ext hca hcb
-  have hother : (fun j : {j : Fin K // j ≠ i} ↦ copyConfigurationEquiv K L q σ j.1) = c :=
+  have hother : (fun j : {j : Fin K // j ≠ i} ↦ copyConfigurationEquiv K L q σ j.val) = c :=
     congrArg (fun z ↦ z.2.2) hc
   change (∏ j, η j (copyConfigurationEquiv K L q σ j)) = _
   rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, hlocal]
   congr 1
-  change (∏ j : {j : Fin K // j ≠ i}, η j.1 (copyConfigurationEquiv K L q σ j.1)) = _
-  exact congrArg (EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.1)) hother
+  change (∏ j : {j : Fin K // j ≠ i}, η j.val (copyConfigurationEquiv K L q σ j.val)) = _
+  exact congrArg (EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.val)) hother
 
 /-- The reduced state of an embedded region of one copy is that copy's reduced
 state, after the explicit configuration identification. -/
@@ -132,7 +136,7 @@ theorem regionState_copyProduct (η : Fin K → EuclideanSpace ℂ (Fin L → Fi
       (copyRegionConfigurationEquiv (q := q) i R).symm =
         ManyBody.regionState (η i) R := by
   classical
-  let ν := EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.1)
+  let ν := EuclideanSpace.piTensor (fun j : {j : Fin K // j ≠ i} ↦ η j.val)
   have hn : ‖ν‖ = 1 := by simp [ν, EuclideanSpace.norm_piTensor, hη]
   have hs : ∑ c, ν c * star (ν c) = 1 := by
     change inner ℂ ν ν = 1
@@ -205,7 +209,7 @@ private def copyIntervalRegion (L a b : ℕ) {K : ℕ} (i : Fin K) : Finset (Fin
 private theorem partialCopy_index {K L a b : ℕ} (i : Fin K)
     (hne : copyIntervalRegion L a b i ≠ ∅) (hfull : copyIntervalRegion L a b i ≠ Finset.univ) :
     i.val = a / L ∨ i.val = b / L := by
-  obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hne
   have hj' : a ≤ L * i.val + j.val ∧ L * i.val + j.val < b :=
     (Finset.mem_filter.mp hj).2
   have hk : ∃ k : Fin L, k ∉ copyIntervalRegion L a b i := by
@@ -221,15 +225,15 @@ private theorem partialCopy_index {K L a b : ℕ} (i : Fin K)
     symm
     apply (Nat.div_eq_iff hL).2
     constructor
-    · nlinarith
-    · have hupper : a < i.val * L + L := by nlinarith [j.isLt]
+    · linarith
+    · have hupper : a < i.val * L + L := by linarith [j.isLt]
       omega
   · right
     symm
     apply (Nat.div_eq_iff hL).2
     constructor
-    · nlinarith
-    · have hupper : b < i.val * L + L := by nlinarith [k.isLt]
+    · linarith
+    · have hupper : b < i.val * L + L := by linarith [k.isLt]
       omega
 
 /-- A contiguous interval partially intersects at most two blocks. -/

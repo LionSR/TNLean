@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Closed rectangular fragments of primary birth regions
@@ -20,6 +23,8 @@ and 237–249. Source revision:
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dyadicCell dyadicCell_dist_le dyadicLayer_eq_iUnion)
 

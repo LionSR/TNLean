@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
 
 /-!
 # Lattice points in the births of retained regions
@@ -46,6 +48,8 @@ generation.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (integerPoint)
 

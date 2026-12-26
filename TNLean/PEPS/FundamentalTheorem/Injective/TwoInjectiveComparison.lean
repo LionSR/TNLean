@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
-import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Two-injective-tensor comparison for PEPS
@@ -12,6 +14,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 This file contains the scalar proportionality conclusion and the public
 comparison theorem used in the injective PEPS Fundamental Theorem.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -23,11 +27,9 @@ variable {bondDim : Bond → Type*} [∀ b, Fintype (bondDim b)]
 
 /-! ### General bilinear separation and reindexing
 
-These are general finite-dimensional linear-algebra lemmas rather than PEPS
-contraction facts. The coefficient-separation lemma belongs in a future
-`TNLean/Algebra/OperatorSchmidt.lean`; the finite Pi-type reindexing lemma
-belongs in a future `TNLean/Algebra/FinitePi.lean`. They remain here only as
-local support for the two-injective comparison. -/
+Two general finite-dimensional lemmas, one on the coefficients of a bilinear
+form and one on sums over a finite product type, stated here because only the
+two-injective comparison uses them. -/
 
 omit [Fintype Bond] [(b : Bond) → Fintype (bondDim b)] in
 /-- Coefficient matching for a bilinear form over two linearly independent
@@ -389,8 +391,7 @@ When the shared-bond configuration family is nonempty the result is the
 substantive case `two_injective_tensor_insertion_comparison_core`: the fully
 contracted identity yields a bond gauge that the one-leg-open contractions force
 to be a nonzero scalar multiple of the identity, giving $A_1=\lambda B_1$ and
-$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204). The
-single-shared-bond specialization is `two_injective_tensor_insertion_comparison_singletonBond`.
+$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204).
 When some shared bond carries an empty index space the configuration family is
 empty and the conclusion holds vacuously
 (`twoBlockReciprocalScalarProportional_of_isEmpty_config`). -/
@@ -415,42 +416,6 @@ theorem two_injective_tensor_insertion_comparison
       (not_nonempty_iff.mp hcfg)
 
 /-! ### One vertex against its complement -/
-
-/-- **One-vertex versus complement comparison.**
-
-Source: arXiv:1804.04964, Section 3, immediately after Lemma
-inj_equal_tensors_2, lines 1205--1210 of
-Papers/1804.04964/paper_normal.tex.
-
-After the edge gauges have been absorbed into the second PEPS tensor family,
-the source blocks one vertex against its complement. The post-absorption
-insertion equality arXiv:1804.04964, eq:inj_equal_edge, supplies equality of
-all one-bond insertions for this two-block pair. Applying Lemma
-inj_equal_tensors_2 then gives scalar proportionality of the selected vertex
-tensor with its modified counterpart.
-
-This theorem records precisely that final local use of the generalized
-two-injective comparison in an abstract form with nonempty spectator external
-boundary spaces: the selected vertex is the first block and its complement is
-the second block. -/
-theorem one_vertex_complement_comparison
-    {ExternalVertex ExternalComplement PhysicalVertex PhysicalComplement : Type*}
-    [Nonempty Bond] [Nonempty ExternalVertex] [Nonempty ExternalComplement]
-    (Avertex Bvertex : TwoBlockTensor bondDim ExternalVertex PhysicalVertex)
-    (Acomplement Bcomplement :
-      TwoBlockTensor bondDim ExternalComplement PhysicalComplement)
-    (hAvertex : IsTwoBlockInjective Avertex)
-    (hAcomplement : IsTwoBlockInjective Acomplement)
-    (hBvertex : IsTwoBlockInjective Bvertex)
-    (hBcomplement : IsTwoBlockInjective Bcomplement)
-    (hinsert :
-      SameTwoBlockInsertions Avertex Bvertex Acomplement Bcomplement) :
-    ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional Avertex Bvertex c := by
-  rcases two_injective_tensor_insertion_comparison
-      Avertex Bvertex Acomplement Bcomplement
-      hAvertex hAcomplement hBvertex hBcomplement hinsert with
-    ⟨c, hc_ne, hvertex, _hcomplement⟩
-  exact ⟨c, hc_ne, hvertex⟩
 
 end PEPS
 end TNLean

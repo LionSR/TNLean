@@ -13,10 +13,12 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    The regional density matrix has trace one and is positive semidefinite,
-    so its entropy is at most the logarithm of its rank. Its rank is at most
-    the dimension $q^{|A|}$ of the regional Hilbert space, giving
-    $S_\Omega(A)\le\log(q^{|A|})=|A|\log q$.
+    The reduced density matrix
+    \begin{tnmath}
+        \[ \rho_A = \tn{ \Omega : gray, left=A, right=\Lambda\setminus A & \Omega^\dagger : gray, right=A } \]
+    \end{tnmath}
+    is positive semidefinite with trace one, so its entropy is at most the logarithm of its rank, and its rank is at most
+    the dimension $q^{|A|}$ of the leg $A$.
 \end{proof}
 
 \begin{lemma}[Boundary estimate from partition bounds]
@@ -27,17 +29,15 @@
     Under the hypotheses of Theorem~\ref{thm:area_law_two_family_entropy},
     suppose also that $q\ge1$, $|D|\le c_D|\partial_\Lambda A|$, and
     $\sum_i\varepsilon_i\le c_E|\partial_\Lambda A|$. Then
-    \begin{align}
+    \begin{align*}
         S_\Omega(A)\le
         \left(c_D\log q+\frac{c_E}{2}\right)|\partial_\Lambda A|.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:area_law_two_family_entropy,thm:area_law_entropy_dimension}
-    Two-family entropy cancellation gives
-    $S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i$.
-    Applying the regional dimension bound to $D$ and substituting the two assumed
-    bounds with $\log q\ge0$ proves the claimed inequality.
+    By Theorem~\ref{thm:area_law_two_family_entropy},
+    $S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i$, and
+    $S_\Omega(D)\le|D|\log q$ by Lemma~\ref{thm:area_law_entropy_dimension}. Insert the two assumed bounds, with $\log q\ge0$.
 \end{proof}

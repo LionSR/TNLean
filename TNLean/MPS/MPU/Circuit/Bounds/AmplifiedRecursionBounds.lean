@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Circuit.Gate.ExactAmplificationBudget
 import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
-import QICLean.Circuit.Gate.ExactAmplificationBudget
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Explicit gate-count bounds for the balanced amplification recursion
@@ -23,6 +23,8 @@ they do not assume or assert existence of the corresponding circuits.
 Source: the cost estimate in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open QuantumCircuit
 

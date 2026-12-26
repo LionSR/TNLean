@@ -6,10 +6,10 @@
 \input{./command}
 \title{The Block-Injective Interpolation: Action, Fusion, and the Ground Space}
 \author{}
-\date{2026-12-02}
+\date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{The source claim}
 Garre-Rubio, Lootens and Moln\'ar extend the interpolation between two
@@ -42,684 +42,78 @@ generalization''.\footnote{Source traceability:
     $A_x(\gamma)$), lines 1706--1726 (the common operators and their
     fusion), lines 1726--1777 (the action relation, injectivity, and the
     ground space).}
+\section{Two points the source leaves out}
+\paragraph{Commutation.} None of the assertions of lines 1695--1777 invokes
+commutation of the path Hamiltonians $H(\gamma)$ with the periodic operators
+$O_a$. The purpose of the section, to \emph{connect} the two states in the
+sense of the definition of a phase, requires it. As in the injective case it
+fails for the printed crossing letters and holds after they are rotated by
+the crossing metric; see
+\path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}. For several
+blocks the metric is block diagonal, with one pair of transfer eigenvectors
+per block and endpoint.
 
-\section{Does the block argument use commutation?}
-None of the assertions of lines 1695--1777 invokes commutation of the path
-Hamiltonians $H(\gamma)$ with the periodic operators $O_a$: the passage
-asserts the block-diagonal form of $A(\gamma)$, the definition of $T_a$,
-its fusion under $L^0=L^1$ and $F^0=F^1$, the local action relation, the
-injectivity of the blocks and of $T_a$, and the ground space of
-$H(\gamma)$. The action and fusion statements formalized below therefore
-need no adjoint closure and carry no restriction from
-\texttt{glm23\_mixed\_path\_parent\_commutation.tex}.
-
-The purpose of the section, to \emph{connect} the two states in the sense
-of the definition of a phase, does require that $H(\gamma)$ commute with an
-injective MPO representation. The block passage inherits this from the
-injective case through line 1582. With one block the construction below is
-exactly the injective interpolation, so the counterexample of
-\texttt{glm23\_mixed\_path\_parent\_commutation.tex} (an involutive
-non-unitary on-site symmetry whose canonical parent does not commute with
-it) is also a block-injective counterexample. Any commutation statement for
-the block path must carry the adjoint-closure restriction recorded there.
-Section~\ref{sec:formal_boundary} records the scoped periodic commutation,
-unblocked unital weak-Hopf realization, and exact completed parent recovery
-now formalized under explicit dual-block gauge data, while keeping the general
-adjoint-free obstruction open.
-
-\section{The formal boundary}
-\label{sec:formal_boundary}
-The blocks of both endpoints are indexed by one finite set, which records
-the correspondence $x:x_0\to x_1$, and the action multiplicities are
-common to both endpoints, which records the correspondence of the
-degeneracies. The endpoint blocks are assumed to occupy separated physical
-sectors, so that the local space of each endpoint is
-$\bigoplus_x\mathbb C^{D^p_x}\otimes\mathbb C^{D^p_x}$. For several
-blocks this is a restriction beyond the source: lines 1584--1586 restrict
-the local space only to the span of the whole tensor, and the separation of
-that span into block sectors is not derived (see the last paragraph of this
-section).
-
-The common operators act on every block by an exact biorthogonal
-decomposition into the blocks $A_y(\gamma)$, for every real $\gamma$,
-without injectivity, fusion, or equal $L$-symbols. The periodic operators
-map each block state to the multiplicity-weighted sum of block states.
-Each block is continuous and injective on $(0,1)$. When all endpoint blocks
-are injective with positive dimension and the chosen raw $L$ matrices agree
-for every pair of labels and every pair of corresponding blocks, the common
-operators fuse exactly with the original multiplicities and satisfy the
-fusion rules at every length. The common $F$-symbols are not needed for
-exact fusion.\footnote{\leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_blockMixedInterpolation},
-    \leanid{MPSTensor.MPOSymmetry.mpo_mulVec_blockMixedInterpolation},
-    \leanid{MPSTensor.MPOSymmetry.isInjective_blockMixedInterpolation},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedMPO}, and
-    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_blockMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.isMPOFusionAlgebra_blockMixedMPO},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedMPOFusion}.}
-
-The ground-space identification, ground-projection continuity, and uniform
-closed-interval spectral gap are formalized directly in the strictly more
-general arbitrary-alphabet setting below (without any separated-sector
-restriction), subsuming the separated-sector case.
-
-\paragraph{Arbitrary alphabets and joint polar compression.}
-Without any physical sector-separation hypothesis, let the two endpoint block
-families have arbitrary local alphabets $d_0,d_1$ and satisfy simultaneous
-one-site spanning (the one-site letter tuples span $\bigoplus_x\mathcal M_{D^p_x}$).
-The joint polar decomposition $M_p=F_pQ_p$ of the full block-diagonal tensor
-$A_p$ furnishes an isometry $F_p:\mathbb C^{\sum_x (D^p_x)^2}\to\mathbb C^{d_p}$
-($F_p^\dagger F_p=\mathrm{Id}$) whose co-isometric compression
-$F_p^\dagger:\mathbb C^{d_p}\to\mathbb C^{\sum_x (D^p_x)^2}$ maps
-$\operatorname{span}(A_p)=\operatorname{ran}F_p$ isometrically onto the positive
-polar tensor in $\mathbb C^{\sum_x (D^p_x)^2}$ while preserving simultaneous
-one-site spanning, all block action decompositions, and all raw $L$ matrices.
-Constructing the joint mixed tensor and common operators directly on the
-disjoint union of the two endpoint alphabets and the cross-block alphabets
-$\bigoplus_x(\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x})\oplus
-    \bigoplus_x(\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x})$ yields exact block
-action at every real $\gamma$ and exact MPO fusion (with the original fusion
-multiplicities and fusion rules at every length) whenever the chosen raw $L$
-matrices agree, with no separated-sector assumption.
-
-On that non-separated joint path, the continuous extended two-site
-joint interaction is continuous on all of $\mathbb R$, coincides with the
-canonical two-site parent interaction on $(0,1)$, and admits uniform positive
-open-chain spectral gaps at both endpoints $\gamma=0,1$ for all $N\ge3$ (via
-on-site active-frame compression, volume-independent boundary normalization,
-spectator invariance, and physical sector exchange). Together with interior
-simultaneous one-site spanning, finite-window gap persistence, Knabe's bound,
-compactness on $[0,1]$, and endpoint operator comparisons between the extended
-and literal canonical interactions, this proves that for every $\gamma\in[0,1]$
-and every ring length $N\ge2$ the block states $\ket{\psi_{A_x(\gamma)}}$ are
-linearly independent, the periodic ground space of both the continuous extended
-Hamiltonian and the literal canonical parent Hamiltonian equals
-$\operatorname{span}\{\ket{\psi_{A_x(\gamma)}}\}$ with continuous ground-space
-projection on $[0,1]$, and one strictly positive spectral gap bound holds
-uniformly over $\gamma\in[0,1]$ and all $N\ge2$ for both Hamiltonians.
-By contrast, an isometry $F:\mathbb C^{\sum_x (D^p_x)^2}\to\mathbb C^{d_p}$
-separating the blocks into disjoint physical sectors exists (equivalently,
-joint polar compression itself separates the compressed blocks into disjoint
-coordinate sectors) if and only if the original endpoint blocks already have
-pairwise orthogonal physical supports in $\mathbb C^{d_p}$; for generic
-simultaneously spanning non-orthogonal block families, separated sectors cannot
-be produced by any physical isometry.\footnote{%
-    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO},
-    \leanid{MPSTensor.MPOSymmetry.exists_sectorTensor_eq_jointPolarPosTensor_iff_orthogonal},
-    \leanid{MPSTensor.MPOSymmetry.exists_isometry_sectorSeparated_iff_orthogonal},
+\paragraph{Block sectors.} Lines 1584--1586 replace the local space of an
+endpoint by the span of its tensor, and the block passage then writes the
+physical index of $A_x(\gamma)$ as a pair of bond indices of the block $x$.
+This presents the span as $\bigoplus_x\mathbb C^{D_x}\otimes\mathbb C^{D_x}$
+with the letters of different blocks supported on orthogonal summands. An
+isometry with this property exists if and only if the blocks of the given
+tensor already have mutually orthogonal physical supports, and there are
+block-injective tensors for which they do not.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.exists_isometry_sectorSeparated_iff_orthogonal}
     and
     \leanid{MPSTensor.MPOSymmetry.exists_wordTupleSpanTop_not_isometrically_sectorSeparated},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarSupport};
-    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_action},
-    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_fusion},
-    and
-    \leanid{MPSTensor.MPOSymmetry.isMPOFusionAlgebra_jointMixedMPO},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedMPO};
-    \leanid{MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpoint_open_endpoints_gap},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointOpenGap}
-    (built on \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointEdgeCompression},
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointActiveFrame},
-    and \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointChainNormalization});
-    \leanid{MPSTensor.MPOSymmetry.continuous_jointMixedEndpointParentInteraction},
-    \leanid{MPSTensor.MPOSymmetry.linearIndependent_mpv_jointMixedEndpointInterpolation},
-    \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction},
-    \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_parentRingInteraction_jointMixedTensor_unitInterval},
-    and
-    \leanid{MPSTensor.MPOSymmetry.continuous_jointMixed_parentRingInteraction_groundSpace_starProjection_unitInterval},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGroundSpace};
-    and
-    \leanid{MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpointParentInteraction_gap},
-    \leanid{MPSTensor.MPOSymmetry.exists_uniform_jointMixed_hamiltonian_parentRingInteraction_unitInterval_gap},
-    and
-    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap};
-    extended from literal $L$-matrix equality to multiplicity-gauge equivalence
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv}
-    (\leanid{MPOTensor.ActionLMatrixGaugeEquiv},
-    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv}).}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarSupport}.}
 
-\paragraph{Multi-block periodic commutation, unblocked unital weak-Hopf
-    realization, and completed parent recovery.}
-Let $s\ge 1$ be the number of state blocks (indexed by $x,y\in\{0,\dots,s-1\}$
-with positive endpoint bond dimensions $D^0_x,D^1_x>0$) and let $r\ge 1$ be
-the number of symmetry labels (indexed by $a,b,c\in\{0,\dots,r-1\}$). Denote
-the endpoint operators on $\mathbb C^{d_p}$ ($p\in\{0,1\}$) by $O^p_a$ with
-bond dimensions $\chi^p_a$, the common fusion multiplicities by $N_{a,b}^c$,
-the common block-action multiplicities by $M_{a,x,y}$, the four-summand
-joint physical space by
-$\mathcal H_{\mathrm{joint}}=\mathbb C^{d_0}
-    \oplus\bigl(\bigoplus_x\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x}\bigr)
-    \oplus\bigl(\bigoplus_x\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x}\bigr)
-    \oplus\mathbb C^{d_1}$,
-the common operator family on $\mathcal H_{\mathrm{joint}}$ by
-$T^{\mathrm{joint}}_a$, and the continuous extended two-site joint parent
-interaction by $h(\gamma)$. For every $\gamma\in\mathbb R$, each
-$T^{\mathrm{joint}}_a$ is arbitrary-boundary compatible with
-$A(\gamma)=\bigoplus_x A_x(\gamma)$. Consequently, whenever the union of
-two-site boundary ranges of $\{T^{\mathrm{joint}}_a\}$ is adjoint-closed---in
-particular under multi-block gauge-covariant dual-pair data for a label
-duality map $a\mapsto\bar a$, which are derived constructively from equal
-unit-channel action $L$-matrices when both endpoints have nonzero scalar joint
-physical Gram matrices, bond-dimension-preserving transitions
-($M_{a,x,y}>0\implies D^p_y=D^p_x$), proportional-to-adjoint action maps,
-and proportional unit-channel fusion caps---both the continuous extended
-Hamiltonian and the literal canonical parent Hamiltonian commute with every
-periodic common operator $O^{(N)}_{T^{\mathrm{joint}}_a}$ across
-$\gamma\in[0,1]$ and all ring lengths $N\ge 2$.
-
-Unlike the single-block zero-padded enlarged alphabet treated in
-\path{glm23_mixed_weak_hopf_realization.tex}, the four-summand space
-$\mathcal H_{\mathrm{joint}}$ has no zero-padded physical summands: on a
-distinguished unit label $e_0$ (with $\chi^0_{e_0}=\chi^1_{e_0}=1$, identity
-endpoint operators, $M_{e_0,x,y}=\delta_{x,y}$, and identity action maps),
-every physical letter of $T^{\mathrm{joint}}_{e_0}$ is a rank-one matrix unit
-across all four summands. Assuming in addition that each $O^0_a$ and $O^1_a$
-is normal with $\chi^0_a>0$, that $\forall a,\,\exists x,y,\,M_{a,x,y}>0$,
-and that the left endpoint family $\{O^0_a\}$ has no gauge-phase-equivalent
-distinct blocks, every $T^{\mathrm{joint}}_a$ is normal and the family
-$\{T^{\mathrm{joint}}_a\}$ simultaneously spans
-$\bigoplus_a M_{\chi^0_a+\chi^1_a}(\mathbb C)$ at a finite positive length
-$L_*>0$. Combining finite-length pre-bialgebra duality
-\cite{Molnar2022MPOAlgebrasI} with the $2\times 2$ all-ones unit-block counit
-witness and the boundary star involution from dual-block gauge data produces
-an unblocked \emph{unital} weak-Hopf representation $W$ directly on
-$\mathcal H_{\mathrm{joint}}$ whose operator tensor equals the block-sum
-common operator verbatim. Its two-site unit representation $Q_2$ is the
-diagonal orthogonal projection onto adjacent-sector-compatible two-site
-configurations and fixes every vector in the two-site ground space of
-$A(\gamma)$ for all $\gamma\in\mathbb R$. Writing $\mathcal E_2$ for the
-two-site weak-Hopf averaging map of $W$, the ambient-completed interaction
-$\widetilde h(\gamma)=\mathcal E_2(h(\gamma))+(\Id-Q_2)$ recovers the
-continuous extended interaction verbatim on the entire closed interval:
-$\widetilde h(\gamma)=h(\gamma)$ for all $\gamma\in[0,1]$. Hence
-$\widetilde h(\gamma)$ is continuous on $\mathbb R$, positive semidefinite
-on $[0,1]$, commutes on every periodic ring of length $N\ge 2$ with both the
-total block-sum operator and every individual label operator
-$O^{(N)}_{T^{\mathrm{joint}}_a}$, has exact periodic ground space
-$\operatorname{span}\{\ket{\psi_{A_x(\gamma)}}\}$, and admits one uniform
-spectral gap $\delta>0$ above ground energy $0$ independent of
-$\gamma\in[0,1]$ and $N\ge 2$.\footnote{%
-    \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData},
-    \leanid{MPSTensor.MPOSymmetry.isBoundaryCompatible_jointMixedMPO_interpolation},
-    and
-    \leanid{MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_dual_gauge},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation};
-    \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint};
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix},
-    \leanid{MPSTensor.MPOSymmetry.isNormal_jointMixedMPO_of_isNormal},
-    \leanid{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_jointMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation_tensor},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent},
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.}
-
-\paragraph{Multi-block nonunital enlarged-space weak-Hopf realization and
-    multiplicity Gram-matrix characterization.}
-Lifting the unblocked unital weak-Hopf representation $W$ on
-$\mathcal H_{\mathrm{joint}}$ along any physical isometry
-$J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$ ($J^\dagger J=\Id$)
-produces a \emph{nonunital} weak-Hopf representation $W_J$ on
-$\mathbb C^{d_{\mathrm{enl}}}$ with unit action $\phi_{W_J}(1)=JJ^\dagger$,
-represented coproduct $\rho^{W_J}_n(x)=J^{\otimes n}\rho^W_n(x)(J^{\otimes n})^\dagger$
-(with $\rho^{W_J}_2(1)$ fixing every enlarged two-site ground-space vector),
-operator tensor $JT^{\mathrm{joint}}J^\dagger$, exact central boundary extraction of
-every lifted label operator $T^{\mathrm{enl}}_a=JT^{\mathrm{joint}}_a J^\dagger$,
-exact periodic block action and fusion rules, verbatim $[0,1]$ completed parent
-recovery
-$E^{W_J}_2(h^{\mathrm{enl}}(\gamma))+(\Id-\rho^{W_J}_2(1))
-    =\Id-E^{W_J}_2(\Id-h^{\mathrm{enl}}(\gamma))=h^{\mathrm{enl}}(\gamma)$,
-continuity on $\mathbb R$, positive semidefiniteness on $[0,1]$, total and per-label
-periodic commutation for all $N\ge 2$, exact lifted periodic ground space of constant
-dimension $s$ with continuous ground-space projection, and a uniform $[0,1]$ spectral
-gap $0<\delta\le 1$. Conversely, whenever $JJ^\dagger\ne\Id$ (in particular for every
-strict enlargement $d_{\mathrm{act}}<d_{\mathrm{enl}}$), no \emph{unital} weak-Hopf
-representation on $\mathbb C^{d_{\mathrm{enl}}}$ can realize $JT^{\mathrm{joint}}J^\dagger$
-(a coordinate-free obstruction generalizing the zero-padded obstruction of
-\path{glm23_mixed_weak_hopf_realization.tex}).
-
-Two canonical multi-block enlargements are discharged directly:
+\section{The formal statement}
+Orthogonality of the block supports is not needed. Keep the two endpoint
+alphabets as they are and adjoin only the crossing sectors,
+\begin{align}
+    \mathcal H
+     & =\mathbb C^{d_0}
+    \oplus\bigoplus_x(\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x})
+    \oplus\bigoplus_x(\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x})
+    \oplus\mathbb C^{d_1}.
+    \label{eq:glm23_block_path_space}
+\end{align}
+On the two outer summands $A_x(\gamma)$ has the letters of $A^0_x$ and
+$A^1_x$, on the inner ones the crossing letters, and every letter is
+multiplied by the bond weight $(1-\gamma)\mathbb 1_{D^0_x}\oplus\gamma\mathbb 1_{D^1_x}$.
+The hypothesis on the endpoints
+is block injectivity in the source's sense: the letters of $\bigoplus_xA^p_x$
+span $\bigoplus_x\mathcal M_{D^p_x}$. Then the following hold.
 \begin{enumerate}
-    \item \emph{Zero-padded spectator enlargement:} lifting along the canonical
-          inclusion
-          $J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}
-              \oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$ yields the multi-block
-          counterpart of the single-block enlarged nonunital realization
-          (\path{glm23_mixed_weak_hopf_realization.tex}), obstructed from any unital
-          realization whenever $e_0>0$ or $e_1>0$.
-    \item \emph{Polar-to-original ambient enlargement:} for arbitrary-alphabet
-          simultaneously one-site spanning endpoint families $(A_0,A_1)$ on
-          $(\mathbb C^{d_0},\mathbb C^{d_1})$ with joint polar isometries
-          $F_p:\mathbb C^{d_p^{\mathrm{pol}}}\to\mathbb C^{d_p}$
-          ($d_p^{\mathrm{pol}}=\sum_x (D^p_x)^2$), compressing into
-          $\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})$ requires
-          normality and left gauge-phase separation only on the polar-compressed
-          operators $F_p^\dagger O^p_a F_p$, and lifting back along the block-diagonal
-          polar isometry $J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1$ recovers
-          the original-alphabet interpolation $A_x(\gamma)$ and continuous extended
-          parent interaction $h(\gamma)$ \emph{verbatim} on all of $\mathbb R$,
-          realizes the support-projected block-sum common operator on
-          $\mathcal H_{\mathrm{joint}}(d_0,d_1)$ (obstructed from any unital realization
-          whenever $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$), and gives
-          verbatim $[0,1]$ completed parent recovery, total and per-label commutation,
-          exact ambient periodic ground space, and a uniform $[0,1]$ gap
-          $0<\delta\le 1$.
-\end{enumerate}
-
-At action multiplicities $M_{a,y,x}\ge 2$, the scalar proportionality premise
-$V^p_{a,y,x,\mu}=\rho_p(W^p_{a,y,x,\mu})^\dagger$ used to derive dual-block gauge data
-from unit-channel action $L$-matrices is weakened and sharply characterized: if
-$V^p_{a,y,x,\mu}=\sum_{\mu'} (R_p)_{\mu,\mu'}(W^p_{a,y,x,\mu'})^\dagger$ for a
-multiplicity Gram matrix $R_p$, then the unit-channel $L$-matrix block factors as
-$L^p=\kappa_p R_p M^p_{\mathrm{adj}}$. Under nonzero scalar joint physical Gram,
-bond-dimension preservation, $M_{a,y,x}=M_{b,x,y}$, nonzero caps $\kappa_0,\kappa_1$,
-left-invertible $R_0$, and proportional unit-channel $L$-matrices $L^1=\eta L^0$, the
-desired slice-adjoint proportionality $M^1_{\mathrm{adj}}=c M^0_{\mathrm{adj}}$ holds
-\emph{if and only if} $R_1=(\kappa_1 c)^{-1}(\eta\kappa_0)R_0$. Thus shared
-left-invertible multiplicity Gram matrices suffice to build dual-block gauge data and
-multi-block fusion data, while an explicit $s=1,r=2,m=2$ witness built from the complex
-orthogonal non-unitary matrix $S=\bigl(\begin{smallmatrix}5/3 & 4i/3\\ -4i/3 & 5/3\end{smallmatrix}\bigr)$
-($S^T S=\Id_2$, $S^\dagger=S$) attains identical unit-channel $L$-matrices
-$L^0=L^1=\Id_2$ yet satisfies $M^1_{\mathrm{adj}}\ne c M^0_{\mathrm{adj}}$ for every
-$c\in\mathbb C$, proving that proportional multiplicity Gram matrices cannot be omitted
-at $m\ge 2$.\footnote{%
-    \leanid{MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_proj_ne_one},
-    \leanid{MPOTensor.WeakHopfRepresentation.changePhysicalBasis_ne_tensor_of_lt},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_total},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_label},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_enlargedCompletedParent},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap},
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf};
-    \leanid{MPSTensor.MPOSymmetry.jointPolarEnlargedInclusion},
-    \leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteraction},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf};
-    and
-    \leanid{MPSTensor.MPOSymmetry.blockActionLMatrix_eq_mul_blockSliceAdjointM}
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointFusionAdjoint},
-    \leanid{MPSTensor.MPOSymmetry.blockSliceAdjointM_eq_smul_iff_gram_eq_smul},
-    \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix_gram},
-    and
-    \leanid{MPSTensor.MPOSymmetry.exists_multTwo_matching_actionLMatrix_not_blockSliceAdjointM_smul}
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint},
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram}
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}.}
-
-For the unblocked multi-block ($s\ge 1$) weak-Hopf realization directly on
-$\mathcal H_{\mathrm{joint}}$, the dual boundary algebra $(H,T,\Omega)$ now
-upgrades to the full B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf algebra
-axioms. Both weak-unit comultiplication laws, strict non-unitality
-$\Delta_H(1_H)\neq 1_H\otimes 1_H$, $C^*$-positivity, coalgebra
-anti-homomorphism, $\varepsilon_H\circ T=\varepsilon_H$, $T(1_H)=1_H$,
-$(*\circ T)^2=\mathrm{id}_H$, cocommutativity of $\Omega$, and both integral
-convolution identities hold unconditionally. Complete endpoint fusion yields
-both weak-counit multiplication laws; unitary bond gauges and
-$*$-compatibility of the boundary coproduct (in particular isometric endpoint
-fusion) yield $T^2=\mathrm{id}_H$, $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$; and
-under complete endpoint fusion, the first and second weak-Hopf antipode axioms
-are \emph{equivalent} to joint blocked-word sector row- and column-isometry at
-the spanning length $L_*$, while blocked-word column-isometry alone gives the
-third antipode axiom. By induction on the chain length $L>0$, purely one-site
-($L=1$) sector row- and column-isometry of $T^{\mathrm{joint}}_a$ imply
-blocked-word sector row- and column-isometry at every $L>0$, eliminating the
-spanning-length hypothesis. In the bond-dimension-one permutation regime
-($\chi_0(a)=\chi_1(a)=1$, unitary endpoint operators, isometric action maps
-$V^A=(W^A)^\dagger$, and $\sum_x M_{a,x,y}=1=\sum_y M_{a,x,y}$), all fifteen
-B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms hold unconditionally for
-arbitrary $s\ge 1$ blocks (with group-like fusion $\sum_c N_{ab}^c=1$,
-coproduct $*$-compatibility deduced from $L_0=L_1$, unitary dual bond gauges,
-and one-site sector isometry all proved automatically). Conversely, whenever
-the action maps for label $a$ are isometric ($V^A=(W^A)^\dagger$) and
-$T_{1,a}$ is one-site row-isometric (respectively $T_{0,a}$ and $T_{1,a}$ are
-one-site column-isometric), joint blocked-word row-isometry (respectively
-column-isometry) forces the multiplicity-sum trace constraints
-$\sum_x M_{a,x,y}=\chi_0(a)$ for all $y$ (respectively
-$M_{a,x,y}>0\implies D^0_y=D^0_x$, $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$,
-and with $T_{1,a}$ column-isometry also $\sum_y M_{a,x,y}=\chi_1(a)$ for all
-$x$). On non-invertible unequal-dimension module categories such as
-$\mathrm{Rep}(S_3)$ on its regular module ($s=3$, where
-$\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$), this refutes the
-B\"ohm--Nill--Szlach\'anyi weak-Hopf axioms for the unweighted
-conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$; in fact, gauge
-invariance of the cross-sector trace already imposes the unconditional
-identity $M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$ on any unweighted
-realization, and the antipode of any weak bialgebra is unique
-(B\"ohm--Nill--Szlach\'anyi Proposition~2.10). Introducing positive block
-weights $w:\{0,\dots,s-1\}\to(0,\infty)$ (taking $w_p=1$ on $00$/$11$ letters
-and $w_p=w_x$ on $01$/$10$ letters of block $x$) and rescaling the common
-operator to $T_{w,a}^{(p,q)}=\sqrt{w_q/w_p}\,T_a^{(p,q)}$ preserves the exact
-same boundary pre-bialgebra $(B,m_B,1_B,\Delta_B,\varepsilon_B)$, exact
-fusion biorthogonality, normality, block separation, and finite-length
-spanning, while inducing the weighted involution
-$\sigma_w(T^{(p,q)})=(w_p/w_q)\,T^{(q,p)}$ and antipode
-$S_w(T^{(p,q)})=(w_p/w_q)\,(T^{(q,p)})^\dagger$. Under weighted unitary
-Frobenius reciprocity (unitary endpoint operators, complete isometric endpoint
-fusion and action decompositions, and weighted reciprocity intertwiners with
-$M_{1,a,y,x}=c_a M_{0,a,y,x}$, $|c_a|=1$), the weighted Perron--Frobenius
-identities $\sum_x M_{a,x,y}w_x=\chi_0(a)w_y$ and
-$\sum_y M_{a,x,y}w_y=\chi_1(a)w_x$ hold, one-site sector row- and
-column-isometry follow identically, and all fifteen
-B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms are discharged
-unconditionally. Instantiating this construction on the regular module of
-$\mathrm{Rep}(S_3)$ ($r=s=3$, $d=(1,2,1)$, $|S_3|=6$, $w=(1,2,1)$) realizes
-all fifteen axioms on a non-invertible unequal-dimension module category
-where no unweighted \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData} exists
-at all.\footnote{Formalized in
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
-    (\leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
-    \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointWordCore},
-    \leanid{MPSTensor.MPOSymmetry.JointWordCore.isBNSWeakHopfData},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakUnit_comul},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.comul_one_ne_tmul},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.cstar_positivity},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_completeFusion},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakCounit_mul_of_fusionDim_eq},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_and_integral_unconditional},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_mul_of_coproductStar},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.pullThrough_star_involutive_and_mul},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.dualGauge_unitaryBondGauge},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite}
-    (\leanid{MPSTensor.MPOSymmetry.jointMixedMPO_mul_mixedSectorProj},
-    \leanid{MPSTensor.MPOSymmetry.mixedSectorProj_mul_jointMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite},
-    \leanid{MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible}
-    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_N_eq_one_of_bondDim_one},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.coproduct_conjTranspose_of_bondDim_one},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_unitaryBondGauge_of_bondDim_one},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
-    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
-    \leanid{MPOTensor.PreBialgebraDual.antipode_unique}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}
-    (\leanid{MPSTensor.MPOSymmetry.weightedJointMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryStar_unweightedLetter},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryAntipode_unweightedLetter},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms}
-    (\leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
-    (\leanid{MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram},
-    \leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
-    \leanid{MPSTensor.MPOSymmetry.repS3RegularFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.repS3RegularWeightedData},
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_isBNSWeakHopfData},
-    \leanid{MPSTensor.MPOSymmetry.not_exists_jointMixedFusionData_repS3Regular}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram}
-    (\leanid{MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram},
-    \leanid{MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram},
-    \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_unitary}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint}
-    (\leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM},
-    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob},
-    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul},
-    \leanid{MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation}
-    (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_isPeriodicAdjointFamily},
-    \leanid{MPSTensor.MPOSymmetry.exists_unitFusionCap_eq_smul_conjTranspose},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPosLeftEigenvector},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint},
-    \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint},
-    \leanid{MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization}
-    (\leanid{MPSTensor.MPOSymmetry.orthonormalizeBlockAction},
-    \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_isometric},
-    \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointFusionGramWhitening}
-    (\leanid{MPSTensor.MPOSymmetry.rowUnitary_iff_colUnitary},
-    \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_colUnitary},
-    \leanid{MPSTensor.MPOSymmetry.fusionGram_and_inversion_of_unitary},
-    \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusion}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint}
-    (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary},
-    \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric},
-    \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization}
-    (\leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv},
-    \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action},
-    \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport}
-    (\leanid{MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO},
-    \leanid{MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge},
-    \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary},
-    \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}),
-    and
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}
-    (\leanid{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary},
-    \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
-    \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO_fusion_and_action},
-    \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonunitaryZ2FamilyMPO},
-    \leanid{MPSTensor.MPOSymmetry.not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo},
-    \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_unitary_bondDim_one}).}
-
-In the physically weighted setting, rescaling the mixed endpoint tensors by
-$s_w(p)=w_p^{-1/2}$ ($w_p=1$ on $00$/$11$ letters and $w_p=w_x$ on $01$/$10$
-letters of block $x$) yields a continuous extended two-site parent interaction
-$h_w(\gamma)$ with verbatim unweighted endpoint recovery ($h_w(0)=h(0)$ and
-$h_w(1)=h(1)$), a uniform $[0,1]$ periodic spectral gap, and an
-ambient-completed weighted weak-Hopf parent interaction recovering $h_w(\gamma)$
-verbatim on $[0,1]$ with total and per-label periodic commutation. Lifting this
-weighted realization from $\mathcal H_{\mathrm{joint}}$ (of dimension
-$d_{\mathrm{joint}}$) along any physical isometry
-$J:\mathcal H_{\mathrm{joint}}\to\mathbb C^{d_{\mathrm{enl}}}$
-($J^\dagger J=\Id$) produces a nonunital weak-Hopf representation $W_{w,J}$ on
-$\mathbb C^{d_{\mathrm{enl}}}$ with unit action $\phi_{W_{w,J}}(1)=JJ^\dagger$,
-verbatim $[0,1]$ completed parent recovery
-$E^{W_{w,J}}_2(h^{\mathrm{enl}}_w(\gamma))+(\Id-\rho^{W_{w,J}}_2(1))=h^{\mathrm{enl}}_w(\gamma)$
-(where
-$h^{\mathrm{enl}}_w(\gamma)=\Id-J^{\otimes 2}(\Id-h_w(\gamma))(J^{\otimes 2})^\dagger$)
-and lifted unweighted endpoint parents at $\gamma=0,1$, continuity on
-$\mathbb R$, positive semidefiniteness on $[0,1]$, total and per-label periodic
-commutation on every ring $N\ge 2$, exact constant-dimension $s$ periodic ground
-space with continuous ground-space projection, uniform $[0,1]$ spectral gap
-$0<\delta\le 1$, and strict-enlargement unital obstruction whenever
-$JJ^\dagger\ne\Id$ (in particular $d_{\mathrm{joint}}<d_{\mathrm{enl}}$).
-This specializes both to zero-padded spectator inclusions
-$J_{e_0,e_1}:\mathcal H_{\mathrm{joint}}\to\mathcal H_{\mathrm{joint}}\oplus\mathbb C^{e_0}\oplus\mathbb C^{e_1}$
-for spectator dimensions $e_0,e_1\in\mathbb N$
-(unital obstruction whenever $e_0>0$ or $e_1>0$) and to the polar-to-original
-ambient inclusion
-$J_{\mathrm{pol}}=F_0\oplus\Id\oplus\Id\oplus F_1:\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})\to\mathcal H_{\mathrm{joint}}(d_0,d_1)$
-(where $d_p^{\mathrm{pol}}=\sum_{x=0}^{s-1}(D^p_x)^2$ and $F_p$ are the joint
-polar isometries): because $J_{\mathrm{pol}}$ preserves physical weights on
-every nonzero entry, it commutes with $\sqrt{w_q/w_p}$, recovers $h_w(\gamma)$
-verbatim on $[0,1]$ and $h(0),h(1)$ at $\gamma=0,1$ directly on the full
-original-alphabet space while requiring normality and left separation only on
-polar-compressed endpoint operators, and exhibits strict unital obstruction
-whenever $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$. Instantiating
-arbitrary isometric lifting and zero-padded spectator enlargement on the
-unequal-dimension $\mathrm{Rep}(S_3)$ regular module ($r=s=3$, $D=(1,2,1)$,
-$w=(1,2,1)$, $d_{\mathrm{joint}}=24$) combines all fifteen
-B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms and nonexistence of any
-unweighted realization with strict-enlargement unital obstruction and a uniform
-$[0,1]$ spectral gap $0<\delta\le 1$.\footnote{Formalized in
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf}
-    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_total},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_label},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_enlargedCompletedParent},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent}
-    (\leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_eq_and_endpoints},
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_commute_and_groundSpace},
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction},
-    and
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary}),
-    and
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}
-    (\leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction},
-    \leanid{MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO},
-    \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData.jointPolar},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
-    and
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar_polarEnlarged_tensor}).}
-
-The one-site injectivity of the operators $T_a$ on the enlarged space is
-false already for one block, by the counterexample of
-\path{glm23_mixed_operator_one_site_injectivity.tex}. The source gives
-no argument for the ground-space or gap claims beyond the injective case; the
-separated-sector restriction is now fully eliminated for action, fusion,
-closed-interval ground spaces, uniform closed-interval spectral gaps,
-scoped periodic commutation, unblocked unital weak-Hopf completion on
-$\mathcal H_{\mathrm{joint}}$, and nonunital enlarged-space weak-Hopf
-realization (both for zero-padded spectator spaces and for polar-to-original
-ambient spaces).
-The remaining scope restrictions relative to the informal statement of
-\cite[Section~5]{GarreRubio2023MPOSym} are the explicit adjoint-closure /
-dual-block gauge premises (or their constructive unit-channel $L$-matrix
-hypotheses with nonzero scalar joint physical Gram and shared left-invertible
-multiplicity Gram matrices, which are provably necessary at $m\ge 2$),
-endpoint or polar-compressed normality, pairwise left-endpoint gauge-phase
-separation, nonvanishing per-label action multiplicities
-($\forall a,\,\exists x,y,\,M_{a,x,y}>0$), and the open non-unitary
-commutation obstruction without adjoint closure
-(\path{glm23_mixed_path_parent_commutation.tex}).
-
-\section{Elimination plan}
-\begin{enumerate}
-    \item \emph{Resolved (arbitrary alphabets, polar compression, ground
-              space, and closed-interval gap):} joint polar compression for
-          arbitrary alphabets under simultaneous one-site spanning, exact block
-          action, exact periodic fusion algebra, exact closed-interval $[0,1]$
-          ground-space identification and ground-projection continuity, and a
-          single uniform positive spectral gap on $[0,1]$ and all $N\ge2$ for
-          both the continuous extended interaction and the literal canonical
-          parent Hamiltonian (without sector separation, subsuming the retired
-          separated-sector path) are formalized in
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarSupport},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedMPO},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointOpenGap},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGroundSpace},
-          and
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap},
-          together with the exact orthogonal-support characterization of when
-          polar compression produces separated sectors.
-    \item \emph{Partially resolved (scoped commutation, unblocked unital and
-              enlarged nonunital weak-Hopf completion, multi-block
-              B\"ohm--Nill--Szlach\'anyi axioms, and multiplicity-$m\ge 2$
-              Gram characterization):} periodic commutation under union
-          adjoint closure or explicit dual-block gauge data, constructive
-          derivation of dual-block gauge data from unit-channel action
-          $L$-matrices with shared left-invertible multiplicity Gram matrices
-          (plus the sharp $m=2$ necessity witness), unblocked unital weak-Hopf
-          realization directly on $\mathcal H_{\mathrm{joint}}$, multi-block
-          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms with inductive
-          one-site reduction, unconditional bond-dimension-one permutation
-          realization, sharp multiplicity-sum and unconditional cross-sector
-          trace obstructions against the unweighted antipode
-          $S(X)=\sigma(X)^\dagger$ (plus antipode uniqueness), weighted
-          B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf antipode realization from
-          weighted unitary Frobenius reciprocity together with the concrete
-          $\mathrm{Rep}(S_3)$ regular-module realization and sharp
-          non-existence of any unweighted realization on the same base,
-          nonunital enlarged-space weak-Hopf realization along arbitrary
-          physical isometries (including zero-padded spectator spaces and
-          polar-to-original ambient spaces recovering $h(\gamma)$ verbatim,
-          together with the general unital obstruction), and exact
-          closed-interval completed parent recovery with total and per-label
-          commutation, exact ground space, and uniform $[0,1]$ spectral gap
-          are formalized in
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointFusionGramWhitening},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedMixedPathGap},
-          and
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent}.
-          In the physically weighted setting, rescaling the mixed endpoint
-          tensors by $s_w(p)=w_p^{-1/2}$ preserves verbatim unweighted endpoint
-          parents ($h_w(0)=h(0)$, $h_w(1)=h(1)$) and a uniform $[0,1]$ periodic
-          spectral gap, recovers the ambient-completed weighted weak-Hopf
-          parent interaction verbatim on $[0,1]$ with total and per-label
-          periodic commutation, lifts along arbitrary physical isometries,
-          zero-padded spectator inclusions, and polar-to-original ambient
-          inclusions to nonunital weak-Hopf realizations with strict-enlargement
-          unital obstruction and uniform $[0,1]$ spectral gap $0<\delta\le 1$,
-          and instantiates the complete active and enlarged gapped symmetric
-          paths on the unequal-dimension regular module of
-          $\mathrm{Rep}(S_3)$.\footnote{Enlarged weighted realizations are
-              formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
+    \item The common operators act exactly on every block at every real
+          $\gamma$, with the multiplicities of the endpoints. If the
+          $L$-matrices agree they fuse exactly, with the original
+          multiplicities.\footnote{%
+              \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_action}
               and
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent}.}
-          Automatic derivation of weighted Frobenius reciprocity, combinatorial
-          Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, fusion
-          and action Gram-square-root whitening, automatic periodic adjoint
-          duality from fusion-ring unitarity, virtual-bond unitary gauge
-          transport (rescuing non-unitary endpoint operators virtually
-          gauge-equivalent to column-unitary ones), and unitary $L$-matrix
-          alignment are now resolved without isometric fusion maps, row
-          unitarity, explicit periodic-adjoint premises, or raw operator
-          unitarity (\ghissue{11255}, \ghissue{11260}), accompanied by sharp
-          counterexamples proving that genuine physical non-unitarity beyond
-          virtual-bond gauge and lack of multiplicative closure are obstructed.
-          Relaxing the non-scalar physical Gram, non-proportional multiplicity
-          Gram (in the unweighted path), normality, and separation premises,
-          and treating genuinely non-unitary symmetries without adjoint closure
-          (\path{glm23_mixed_path_parent_commutation.tex}), remain open.
+              \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_fusion},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedMPO}.}
+    \item For every $\gamma\in[0,1]$ and every ring of at least two sites,
+          the block states are linearly independent and span the ground
+          space of the path Hamiltonian. The interaction and the ground
+          space projection are continuous, and one positive constant bounds
+          the gap for all $\gamma$ and all ring lengths. This holds with any
+          crossing metric.\footnote{%
+              \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_rotatedJointMixedInteraction}
+              and
+              \leanid{MPSTensor.MPOSymmetry.exists_uniform_rotatedJointMixedInteraction_gap},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRotatedMixedPathGap}.}
+    \item With the crossing metric of the transfer eigenvectors, the path is
+          symmetric, and the endpoints are in the same phase if and only if
+          their $L$-symbols agree up to a permutation of the blocks and a
+          change of basis in the multiplicity spaces.\footnote{%
+              \leanid{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MetricPhaseClassification}.}
 \end{enumerate}
+
+The source's block argument also asserts that the common operators are
+injective. On a single site this is false already in the injective case; they
+are injective after blocking, which is what the definition of a phase uses.
+See \path{docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

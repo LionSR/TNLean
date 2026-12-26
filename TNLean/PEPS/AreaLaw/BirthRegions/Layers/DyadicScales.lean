@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Divisibility.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Arithmetic of the fine-cell and belt scales
@@ -23,6 +23,8 @@ their sum. These are the arithmetic ingredients in the sparse-belt estimate.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -77,6 +79,6 @@ theorem layerScale_exponent_le (k : ℕ) :
   change (1 + (Exponents.geometryDelta : ℝ)) * (k : ℝ) <
     (pitchScaleIndex k : ℝ) + 1 at hp
   rw [hz] at hf
-  nlinarith
+  linarith
 
 end TNLean.PEPS.AreaLaw.Geometry

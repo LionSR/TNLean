@@ -16,7 +16,7 @@ Elimination Route}
 \maketitle
 \gapnote{open-gap}{resolved}
 
-\section{The assertion and its formal status}
+\section{The assertion}
 
 Let $\rho_{ABC}$ be a density operator on the finite-dimensional Hilbert space
 $\mathcal H_A\otimes\mathcal H_B\otimes\mathcal H_C$, and let
@@ -36,497 +36,178 @@ Strong subadditivity states
 Lieb and Ruskai proved this inequality in finite dimensions
 \cite{LiebRuskai1973}.
 
-The formal development previously asserted
-Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_strong_subadditivity} as the standalone
-axiom \path{strong_subadditivity}. It now derives the result as
+The inequality is proved for every positive semidefinite matrix of trace one as
 \leanid{strong_subadditivity_general} in
-\doclink{TNLean/Channel/Schwarz/StrongSubadditivityPosDef}. The former axiom has
-been removed from \doclink{TNLean/Entropy/SSAEqualityCharacterization}, and its
-single re-export, \leanid{Entropy.strongSubadditivity_of_posSemidef}, now points to the
-derived theorem.\footnote{The formal entropy in
-\doclink{TNLean/Analysis/Entropy} is defined from the eigenvalues by
-$S(\rho)=\sum_i\eta(\lambda_i)$, where $\eta(x)=-x\log x$.}
+\path{QICLean/Entropy/StrongSubadditivity/StrongSubadditivityPosDef.lean}. The
+proof derives it from Lieb's joint concavity theorem \cite{Lieb1973Convex},
+\leanid{lieb_concavity_psd} in
+\path{QICLean/Channel/Convexity/LiebConcavity.lean}, through the monotonicity
+of relative entropy under a partial trace.
 
-The derivation uses Lieb's joint concavity theorem
-\cite{Lieb1973Convex}.\footnote{The formal input is
-\leanid{lieb_concavity_posDef} in
-\doclink{TNLean/Analysis/LiebConcavity}
-(\path{TNLean/Analysis/LiebConcavity.lean}). It is consumed through
-\leanid{lieb_concavity_id} in
-\doclink{TNLean/Channel/Schwarz/AndoLieb}.}
-The only entropy-side dependency of
-\leanid{strong_subadditivity_general} that replaces the former axiom is the
-proved theorem \leanid{lieb_concavity_posDef}. This note records the complete
-route from that theorem to strong subadditivity.
+The layers of the proof are: (1) the formula
+Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_entropy_definition} for the entropy defined
+from eigenvalues; (2) relative entropy; (3) its nonnegativity (Klein's
+inequality); (4) joint convexity; (5) monotonicity under a partial trace; and (6)
+the choice of a reference state. Layer (3) is not used by the later ones.
 
-\section{The mathematical route}
+\section{Relative entropy and joint convexity (layers 1--4)}
 
-The derivation passes through quantum relative entropy and its monotonicity
-under a partial trace. Each layer below states the required mathematical fact
-and records its formal implementation.
-
-\begin{enumerate}
-    \item \emph{Entropy bridge.}
-
-    The eigenvalue definition of entropy agrees with
-    Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_entropy_definition}. This bridge
-    permits the trace and matrix-logarithm calculations used below.\footnote{The
-    entropy bridge is tracked on \ghissue{784}.}
-
-    \item \emph{Quantum relative entropy.}
-
-    For density operators $\rho$ and $\sigma$ satisfying
-    $\ker\sigma\subseteq\ker\rho$, define
-    \begin{align}
-        D(\rho\,\| \sigma)
-            &= \tr(\rho(\log\rho-\log\sigma)).
-        \label{eq:cpsv16_ssa_from_lieb_route_relative_entropy_definition}
-    \end{align}
-    The support condition ensures that the logarithm of $\sigma$ is evaluated
-    only where $\rho$ has support. This definition is formalized as
-    \leanid{quantumRelativeEntropy}.
-
-    \item \emph{Klein's inequality.}
-
-    Quantum relative entropy satisfies
-    \begin{align}
-        D(\rho\,\| \sigma)
-            &\geq 0,
-        \label{eq:cpsv16_ssa_from_lieb_route_klein_nonnegative}\\
-        D(\rho\,\| \sigma)=0
-            &\Longleftrightarrow \rho=\sigma.
-        \label{eq:cpsv16_ssa_from_lieb_route_klein_equality}
-    \end{align}
-    The nonnegativity statement on the full support domain is
-    \leanid{quantumRelativeEntropy_nonneg_general} in
-    \doclink{TNLean/Analysis/KleinInequality}
-    (\path{TNLean/Analysis/KleinInequality.lean}). Its full-rank base case,
-    \leanid{quantumRelativeEntropy_nonneg}, reduces the problem in eigenbases
-    to a doubly stochastic overlap matrix and the scalar Gibbs inequality
-    $\log x\leq x-1$.
-
-    For the singular case, the reference density operator is regularized as
-    \begin{align}
-        \sigma'_\varepsilon
-            &= \frac{\sigma+\varepsilon\Id}{1+\varepsilon N},
-        \qquad \varepsilon>0,
-        \label{eq:cpsv16_ssa_from_lieb_route_reference_regularization}
-    \end{align}
-    where $N$ is the matrix dimension. The matrix
-    $\sigma'_\varepsilon$ is positive definite and has the same eigenvectors
-    as $\sigma$. As $\varepsilon\to0^+$, the matrix limit reduces to scalar
-    logarithm limits on the positive eigenvalues. The condition
-    $\ker\sigma\subseteq\ker\rho$ eliminates the diagonal weights associated
-    with zero eigenvalues. The formal limit is
-    \leanid{TNLean.Klein.tendsto_re_trace_mul_log_perturb}. This proof uses neither Lieb
-    concavity nor operator Jensen.
-
-    The full-rank equality case is
-    \leanid{quantumRelativeEntropy_eq_zero_iff}. If the relative entropy
-    vanishes, every term in the Gibbs slack is tight. The strict inequality
-    $\log x<x-1$ for $x\neq1$ forces the eigenvalues to agree on the overlap
-    support. The resulting relation makes the overlap matrix intertwine the
-    eigenvalue diagonals, and conjugating $\sigma$ into the eigenbasis of
-    $\rho$ gives $\rho=\sigma$. This argument also uses neither Lieb concavity
-    nor operator Jensen.
-
-    \item \emph{Joint convexity.}
-
-    For $t\in[0,1]$, joint convexity means
-    \begin{align}
-        D\bigl(t\rho_0+(1-t)\rho_1
-          \|\,t\sigma_0+(1-t)\sigma_1\bigr)
-        &\leq tD(\rho_0\,\| \sigma_0)
-          +(1-t)D(\rho_1\,\| \sigma_1).
-        \label{eq:cpsv16_ssa_from_lieb_route_joint_convexity}
-    \end{align}
-    This is the only layer that consumes Lieb's joint concavity theorem
-    \cite{Lieb1973Convex}. For $s\in[0,1)$, define the Lindblad--Uhlmann
-    approximant
-    \begin{align}
-        g_s(\rho,\sigma)
-            &= \frac{\tr\rho
-              -\operatorname{Re}\tr(\rho^s\sigma^{1-s})}{1-s}.
-        \label{eq:cpsv16_ssa_from_lieb_route_relative_entropy_approximant}
-    \end{align}
-    Lieb's concavity of
-    $(A,B)\mapsto\tr(K^\dagger A^sKB^{1-s})$ implies that each $g_s$ is jointly
-    convex. The approximants satisfy
-    \begin{align}
-        g_s(\rho,\sigma)
-            &\longrightarrow D(\rho\,\| \sigma)
-            \qquad\text{as }s\to1^-.
-        \label{eq:cpsv16_ssa_from_lieb_route_approximant_limit}
-    \end{align}
-    Their pointwise limit is therefore convex.
-
-    The positive-definite result is
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyConvexity}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyConvexity.lean}).
-    The convexity of the approximants is
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_relativeEntropyApprox}, which consumes
-    \leanid{lieb_concavity_posDef}, and their convergence is
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyApprox}. The double-sum identity
-    \leanid{Matrix.re_trace_cfc_mul_cfc_eq_double_sum} used in the limit requires no
-    Lieb input.
-
-    The theorem
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support} extends joint convexity to
-    the full domain $\ker\sigma\subseteq\ker\rho$. It regularizes both
-    arguments by
-    \begin{align}
-        M_\varepsilon
-            &= \frac{M+\varepsilon\Id}{1+\varepsilon N},
-        \qquad \varepsilon>0,
-        \label{eq:cpsv16_ssa_from_lieb_route_affine_trace_one_perturbation}
-    \end{align}
-    applies positive-definite convexity to the four regularized endpoints and
-    their mixture, and passes to the limit with
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturb}. The domain is convex because the
-    kernel of a positively weighted sum of positive semidefinite matrices is
-    the intersection of their kernels; this step is
-    \leanid{TNLean.RelativeEntropyConvexity.mulVec_eq_zero_of_smul_add}. The extension uses no additional Lieb
-    input.
-
-    \item \emph{Data processing under a partial trace.}
-
-    For a trace-preserving completely positive map $\Lambda$, data processing
-    is the inequality
-    \begin{align}
-        D(\Lambda\rho\,\| \Lambda\sigma)
-            &\leq D(\rho\,\| \sigma).
-        \label{eq:cpsv16_ssa_from_lieb_route_data_processing}
-    \end{align}
-    Only the case in which $\Lambda$ is a partial trace is required here. Its
-    proof combines joint convexity with unitary invariance and
-    ancilla-additivity:
-    \begin{align}
-        D(U\rho U^\dagger\,\|\,U\sigma U^\dagger)
-            &= D(\rho\,\| \sigma),
-        \label{eq:cpsv16_ssa_from_lieb_route_unitary_invariance}\\
-        D(\rho\otimes\tau\,\| \sigma\otimes\tau)
-            &= D(\rho\,\| \sigma),
-        \label{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}
-    \end{align}
-    where $U$ is unitary and $\tau$ is a unit-trace ancilla state. Joint
-    convexity and unitary invariance alone do not imply partial-trace
-    monotonicity; Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity} is
-    also required.
-
-    Unitary invariance is formalized for arbitrary Hermitian arguments as
-    \leanid{quantumRelativeEntropy_conj_unitary} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyUnitaryInvariance}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyUnitaryInvariance.lean}).
-    It follows from covariance of the matrix logarithm,
-    \leanid{Matrix.log_conj_unitary}, which is the $f=\log$ case of
-    \leanid{Matrix.cfc_conj_unitary}, and from trace cyclicity. This result
-    requires no Lieb input.
-
-    On positive-definite arguments, ancilla-additivity is
-    \leanid{quantumRelativeEntropy_kronecker} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyAncillaAdditivity}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyAncillaAdditivity.lean}). Its
-    main identity is
-    \begin{align}
-        \log(\rho\otimes\tau)
-            &= \log\rho\otimes\Id+\Id\otimes\log\tau.
-        \label{eq:cpsv16_ssa_from_lieb_route_tensor_logarithm}
-    \end{align}
-    This is \leanid{Matrix.log_kronecker}. The one-sided identities
-    \leanid{Matrix.cfc_kronecker_one} and
-    \leanid{Matrix.cfc_one_kronecker} follow from functional calculus through
-    the unital tensor embeddings. Their recombination uses the logarithm of a
-    commuting product, \leanid{Matrix.PosDef.cfc_log_mul}, in
-    \doclink{TNLean/Analysis/CfcLogAdditive}
-    (\path{TNLean/Analysis/CfcLogAdditive.lean}). The
-    $\Id\otimes\log\tau$ terms cancel in the difference of tensor logarithms,
-    the trace of a Kronecker product factors, and $\tr\tau=1$ gives
-    Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}.
-
-    The singular-support version is
-    \leanid{quantumRelativeEntropy_kronecker_support} in
-    \doclink{TNLean/Channel/Schwarz/PetzEqualityPrerequisites}
-    (\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}). It assumes
-    positive semidefiniteness, $\ker\sigma\subseteq\ker\rho$, and unit trace of
-    $\tau$, but does not require $\rho$ or $\sigma$ to be normalized. Its proof
-    uses the tensor-logarithm formula on support projections and support
-    absorption. These ancilla results use only the standard \Lean{} axioms and
-    no Lieb input.
-
-    The twirling step appends the maximally mixed state
-    $\tau=\Id_C/d_C$ and represents the partial trace by a finite unitary
-    $1$-design. Because the current dependency supplies no Haar measure on the
-    matrix unitary group, the formalization uses the Heisenberg--Weyl operators
-    $W(a,b)=X^aZ^b$. For a primitive $d$-th root of unity,
-    \leanid{Matrix.sum_weyl_conj} in
-    \doclink{TNLean/Channel/Schwarz/WeylTwirl}
-    (\path{TNLean/Channel/Schwarz/WeylTwirl.lean}) proves
-    \begin{align}
-        \frac{1}{d^2}\sum_{a,b}W(a,b)MW(a,b)^\dagger
-            &= \frac{\tr M}{d}\Id.
-        \label{eq:cpsv16_ssa_from_lieb_route_weyl_twirl}
-    \end{align}
-    The proof uses root-of-unity character-sum orthogonality,
-    \leanid{Matrix.sum_rootOfUnity_pow_eq}, and no Lieb input.
-
-    The ancilla-factor lift
-    \leanid{Matrix.sum_kronecker_one_weyl_conj} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing.lean}) proves
-    \begin{align}
-        \frac{1}{d_C^2}\sum_{a,b}
-        (\Id_S\otimes W(a,b))M(\Id_S\otimes W(a,b))^\dagger
-            &= (\tr_C M)\otimes\frac{\Id_C}{d_C}.
-        \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_twirl}
-    \end{align}
-    Joint convexity applied to
-    Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_partial_trace_twirl}, together with
-    Eqs.~\ref{eq:cpsv16_ssa_from_lieb_route_unitary_invariance} and
-    \ref{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}, gives
-    \begin{align}
-        D(\tr_C\rho\,\| \tr_C\sigma)
-            &\leq D(\rho\,\| \sigma).
-        \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_monotonicity}
-    \end{align}
-    The positive-definite theorem is
-    \leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing}. Transport
-    of joint convexity to the product index uses
-    \leanid{Matrix.quantumRelativeEntropy_submatrix_equiv}.
-
-    The support-domain theorem is
-    \leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le_support} in the same
-    file. It regularizes both arguments by
-    \begin{align}
-        M_\varepsilon
-            &= \frac{M+\varepsilon\Id}{1+N_{SC}\varepsilon},
-        \qquad \varepsilon>0.
-        \label{eq:cpsv16_ssa_from_lieb_route_data_processing_regularization}
-    \end{align}
-    The positive-definite theorem applies for every $\varepsilon>0$. The
-    right-hand side converges to $D(\rho\,\| \sigma)$ by the two-argument
-    limit. The partial traces are affine regularizations of
-    $\tr_C\rho$ and $\tr_C\sigma$ with scaling rate $N_{SC}$ and shift rate
-    $d_C$; this identity is
-    \leanid{Matrix.partialTraceRight_regPerturbAffine}. The support condition passes
-    to the marginals by \leanid{Matrix.partialTraceRight_support}. The
-    arbitrary-rate affine limit
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine}
-    applies to maps of the form
-    \begin{align}
-        M
-            &\longmapsto
-            \frac{M+b\varepsilon\Id}{1+a\varepsilon},
-        \qquad a,b>0.
-        \label{eq:cpsv16_ssa_from_lieb_route_arbitrary_affine_regularization}
-    \end{align}
-    Passing the inequality through both limits proves
-    Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_partial_trace_monotonicity} whenever
-    $\ker\sigma\subseteq\ker\rho$. This extension uses no Lieb input beyond the
-    positive-definite joint-convexity theorem.
-
-    \item \emph{Final assembly.}
-
-    Define
-    \begin{align}
-        \sigma_{ABC}
-            &= \frac{\Id_A}{d_A}\otimes\rho_{BC},
-        \qquad d_A=\dim\mathcal H_A.
-        \label{eq:cpsv16_ssa_from_lieb_route_reference_state}
-    \end{align}
-    If $\rho_{BC}$ is singular, normalization alone does not put
-    $(\rho_{ABC},\sigma_{ABC})$ in the domain of relative entropy. The required
-    condition is $\ker\sigma_{ABC}\subseteq\ker\rho_{ABC}$.
-
-    The marginal support lemma states
-    \begin{align}
-        \mathcal H_A\otimes\ker\rho_{BC}
-            &\subseteq\ker\rho_{ABC},
-        \label{eq:cpsv16_ssa_from_lieb_route_marginal_kernel}\\
-        \operatorname{supp}\rho_{ABC}
-            &\subseteq
-            \mathcal H_A\otimes\operatorname{supp}\rho_{BC}.
-        \label{eq:cpsv16_ssa_from_lieb_route_marginal_support}
-    \end{align}
-    Let $P_{BC}$ be the projection onto
-    $\operatorname{supp}\rho_{BC}$, and define
-    \begin{align}
-        Q
-            &= \Id_A\otimes(\Id_{BC}-P_{BC}).
-        \label{eq:cpsv16_ssa_from_lieb_route_kernel_projection}
-    \end{align}
-    Since $\tr_A\rho_{ABC}=\rho_{BC}$ and
-    $(\Id_{BC}-P_{BC})\rho_{BC}=0$, the partial-trace adjoint identity gives
-    \begin{align}
-        \tr(Q\rho_{ABC})
-            &= \tr((\Id_{BC}-P_{BC})\tr_A\rho_{ABC})
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_reduction}\\
-            &= \tr((\Id_{BC}-P_{BC})\rho_{BC})
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_marginal}\\
-            &= 0.
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_zero}
-    \end{align}
-    Positivity of $\rho_{ABC}$ and idempotence of $Q$ imply
-    \begin{align}
-        \tr(Q\rho_{ABC})
-            &= \lVert Q\rho_{ABC}^{1/2}\rVert_2^2,
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_hilbert_schmidt}\\
-        Q\rho_{ABC}^{1/2}
-            &= 0,
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_square_root_zero}\\
-        Q\rho_{ABC}
-            &= 0.
-        \label{eq:cpsv16_ssa_from_lieb_route_projection_state_zero}
-    \end{align}
-    Thus the range of $Q$, namely
-    $\mathcal H_A\otimes\ker\rho_{BC}$, lies in $\ker\rho_{ABC}$, proving
-    Eqs.~\ref{eq:cpsv16_ssa_from_lieb_route_marginal_kernel} and
-    \ref{eq:cpsv16_ssa_from_lieb_route_marginal_support}. Because
-    $\Id_A/d_A$ is full rank,
-    \begin{align}
-        \ker\sigma_{ABC}
-            &= \mathcal H_A\otimes\ker\rho_{BC}
-            \subseteq\ker\rho_{ABC}.
-        \label{eq:cpsv16_ssa_from_lieb_route_reference_kernel_condition}
-    \end{align}
-
-    The marginal support lemma is
-    \leanid{Matrix.marginal_support} in
-    \doclink{TNLean/Analysis/MarginalSupport}
-    (\path{TNLean/Analysis/MarginalSupport.lean}). It states that if a
-    Hermitian idempotent on $B\otimes C$ annihilates
-    $\tr_A\rho_{ABC}$ for positive semidefinite $\rho_{ABC}$, then its
-    identity-on-$A$ lift annihilates $\rho_{ABC}$. Its operator core is
-    \leanid{Matrix.PosSemidef.proj_mul_eq_zero_of_trace_eq_zero}, and its
-    partial-trace adjoint identity is
-    \leanid{Matrix.traceA_ABC_lift_trace}. These results use only the standard
-    \Lean{} axioms.
-
-    On $\operatorname{supp}\sigma_{ABC}$, the logarithm splits as
-    \begin{align}
-        \log\left(\frac{\Id_A}{d_A}\otimes\rho_{BC}\right)
-            &= -(\log d_A)\Id_{ABC}
-              +\Id_A\otimes\log\rho_{BC}.
-        \label{eq:cpsv16_ssa_from_lieb_route_reference_logarithm}
-    \end{align}
-    Here $\log\rho_{BC}$ is restricted to
-    $\operatorname{supp}\rho_{BC}$. The support condition ensures that
-    $\rho_{ABC}$ has no weight outside this subspace. Therefore,
-    \begin{align}
-        D\left(\rho_{ABC} \middle\|
-          \frac{\Id_A}{d_A}\otimes\rho_{BC}\right)
-            &= \log d_A+S(\rho_{BC})-S(\rho_{ABC}).
-        \label{eq:cpsv16_ssa_from_lieb_route_tripartite_relative_entropy}
-    \end{align}
-
-    Under $\Lambda=\tr_C$, the two arguments become
-    \begin{align}
-        \Lambda(\rho_{ABC})
-            &= \rho_{AB},
-        \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_state}\\
-        \Lambda(\sigma_{ABC})
-            &= \frac{\Id_A}{d_A}\otimes\rho_B.
-        \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_reference}
-    \end{align}
-    Applying the marginal support lemma to $\rho_{AB}$ and
-    $\rho_B=\tr_A\rho_{AB}$ puts the image pair in the same relative-entropy
-    domain. Its relative entropy is
-    \begin{align}
-        D\left(\rho_{AB} \middle\|
-          \frac{\Id_A}{d_A}\otimes\rho_B\right)
-            &= \log d_A+S(\rho_B)-S(\rho_{AB}).
-        \label{eq:cpsv16_ssa_from_lieb_route_bipartite_relative_entropy}
-    \end{align}
-    Substituting
-    Eqs.~\ref{eq:cpsv16_ssa_from_lieb_route_tripartite_relative_entropy} and
-    \ref{eq:cpsv16_ssa_from_lieb_route_bipartite_relative_entropy} into
-    partial-trace monotonicity gives
-    \begin{align}
-        \log d_A+S(\rho_B)-S(\rho_{AB})
-            &\leq
-            \log d_A+S(\rho_{BC})-S(\rho_{ABC}),
-        \label{eq:cpsv16_ssa_from_lieb_route_entropy_data_processing}\\
-        S(\rho_B)-S(\rho_{AB})
-            &\leq S(\rho_{BC})-S(\rho_{ABC}),
-        \label{eq:cpsv16_ssa_from_lieb_route_conditional_entropy_order}\\
-        S(\rho_{ABC})+S(\rho_B)
-            &\leq S(\rho_{AB})+S(\rho_{BC}).
-        \label{eq:cpsv16_ssa_from_lieb_route_ssa_assembly}
-    \end{align}
-    The final line is
-    Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_strong_subadditivity}, equivalently
-    the nonnegativity of the conditional mutual information
-    $I(A:C\mid B)\geq0$.
-
-    This construction discards $C$ and places the maximally mixed state on the
-    retained factor $A$. Discarding $A$ against
-    $\rho_A\otimes\rho_{BC}$ would prove only subadditivity,
-    $I(A:BC)\geq0$, rather than strong subadditivity.
-\end{enumerate}
-
-\section{Formal completion of the route}
-
-Layers (1)--(6) are formalized. The route begins with the entropy bridge,
-defines \leanid{quantumRelativeEntropy}, proves Klein nonnegativity on the full
-support domain, derives joint convexity from Lieb concavity, establishes
-partial-trace data processing, and instantiates that result at the reference
-state in Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_reference_state}.
-
-The positive-definite final theorem is
-\leanid{strong_subadditivity_posDef} in
-\doclink{TNLean/Channel/Schwarz/StrongSubadditivityPosDef}
-(\path{TNLean/Channel/Schwarz/StrongSubadditivityPosDef.lean}). In this case,
-$\rho_{BC}$ and the reference state
-$(\Id_A/d_A)\otimes\rho_{BC}$ are positive definite, so the marginal support
-lemma is unnecessary. The tensor-logarithm identity and the partial-trace
-adjoint relation evaluate both relative entropies, and the positive-definite
-data-processing theorem yields strong subadditivity.
-
-The general theorem is \leanid{strong_subadditivity_general} in the same file.
-It applies to every positive semidefinite unit-trace $\rho_{ABC}$. The theorem
-\leanid{Matrix.marginal_support} places the possibly singular reference state
-in the domain of
-\leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le_support}. The two relative
-entropies are evaluated by \leanid{SSAPosDef.rel_entropy_eval_support}, which regularizes
-the reduced state as
+For positive semidefinite $\rho$ and $\sigma$ with
+$\ker\sigma\subseteq\ker\rho$, define
 \begin{align}
-    \rho_{R,\varepsilon}
-        &= \frac{\rho_R+\varepsilon\Id}{1+d_R\varepsilon},
-        \qquad \varepsilon>0,
-    \label{eq:cpsv16_ssa_from_lieb_route_reduced_state_regularization}
+    D(\rho\,\| \sigma)
+        &= \tr(\rho(\log\rho-\log\sigma)).
+    \label{eq:cpsv16_ssa_from_lieb_route_relative_entropy_definition}
 \end{align}
-and passes to the limit. This limit argument is required because the direct
-tensor-logarithm split is unavailable for a singular reference state.
+For density operators, $D(\rho\,\|\sigma)\geq0$. In eigenbases of $\rho$ and
+$\sigma$ this follows from the doubly stochastic matrix of overlaps and
+$\log x\leq x-1$; for singular $\sigma$ it passes to the limit of the
+regularization below (\leanid{quantumRelativeEntropy_nonneg_general}). If
+$\sigma$ is positive definite, equality holds only for $\rho=\sigma$
+(\leanid{quantumRelativeEntropy_eq_zero_iff}).
 
-The stable entropy interface re-exports the inequality from
-\doclink{TNLean/Entropy/StrongSubadditivity}. Its consumers import that theorem
-rather than the former axiom module. Their statements require no change; only
-the justification has changed from the axiom \path{strong_subadditivity} to
-the theorem \leanid{strong_subadditivity_general}.
+For $s\in[0,1)$, put
+\begin{align}
+    g_s(\rho,\sigma)
+        &= \frac{\tr\rho
+          -\operatorname{Re}\tr(\rho^s\sigma^{1-s})}{1-s}.
+    \label{eq:cpsv16_ssa_from_lieb_route_relative_entropy_approximant}
+\end{align}
+Lieb's concavity of $(A,B)\mapsto\tr(K^\dagger A^sKB^{1-s})$ makes each $g_s$
+jointly convex. For positive definite arguments $g_s(\rho,\sigma)\to
+D(\rho\,\|\sigma)$ as $s\to1^-$, so $D$ is jointly convex. This is the only
+place where Lieb's theorem enters.
 
-\section{Verdict}
+The extension to $\ker\sigma\subseteq\ker\rho$ uses
+\begin{align}
+    M_\varepsilon
+        &= \frac{M+\varepsilon\Id}{1+\varepsilon N},
+    \qquad \varepsilon>0,
+    \label{eq:cpsv16_ssa_from_lieb_route_affine_trace_one_perturbation}
+\end{align}
+where $N$ is the matrix dimension. The eigenvectors of $M_\varepsilon$ are those
+of $M$, and the kernel condition removes the diagonal weights attached to zero
+eigenvalues of $\sigma$ in the limit $\varepsilon\to0^+$. The domain is convex
+because the kernel of a positively weighted sum of positive semidefinite
+matrices is the intersection of their kernels. The theorem is
+\leanid{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}
+in \path{QICLean/Entropy/Relative/RelativeEntropyConvexity.lean}.
 
-Strong subadditivity is proved on the full density-matrix domain. The route is
-the classical relative-entropy argument: the entropy bridge, quantum relative
-entropy, Klein's inequality, joint convexity from Lieb concavity, data
-processing under a partial trace, and the tripartite instantiation.
+\section{Monotonicity under a partial trace (layer 5)}
 
-The positive-definite joint-convexity theorem
-\leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} is extended to the support domain by
-\leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}. Unitary invariance,
-ancilla-additivity, the finite Heisenberg--Weyl twirl, and its ancilla lift give
-\leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le}; regularization gives
-\leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le_support}. The marginal
-support lemma and \leanid{SSAPosDef.rel_entropy_eval_support} then establish
-\leanid{strong_subadditivity_general} for every positive semidefinite
-unit-trace state.
+For unitary $U$ and a density operator $\tau$,
+\begin{align}
+    D(U\rho U^\dagger\,\|\,U\sigma U^\dagger)
+        &= D(\rho\,\| \sigma),
+    \label{eq:cpsv16_ssa_from_lieb_route_unitary_invariance}\\
+    D(\rho\otimes\tau\,\| \sigma\otimes\tau)
+        &= D(\rho\,\| \sigma),
+    \label{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}
+\end{align}
+which hold on the support domain; the second is
+\leanid{quantumRelativeEntropy_kronecker_support}.
+Let $W(a,b)=X^aZ^b$ be the Weyl operators for a primitive $d_C$-th root of
+unity. They form a unitary $1$-design, and
+\begin{align}
+    \frac{1}{d_C^2}\sum_{a,b}
+    (\Id_S\otimes W(a,b))M(\Id_S\otimes W(a,b))^\dagger
+        &= (\tr_C M)\otimes\frac{\Id_C}{d_C}.
+    \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_twirl}
+\end{align}
+Joint convexity applied to this average, together with
+Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_unitary_invariance} and
+Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity} for
+$\tau=\Id_C/d_C$, gives
+\begin{align}
+    D(\tr_C\rho\,\| \tr_C\sigma)
+        &\leq D(\rho\,\| \sigma).
+    \label{eq:cpsv16_ssa_from_lieb_route_partial_trace_monotonicity}
+\end{align}
+Joint convexity and unitary invariance alone do not suffice; the ancilla
+identity is also needed.
 
-The only entropy-side dependency of this route that replaces the former axiom
-is the proved theorem \leanid{lieb_concavity_posDef}. The theorem
-\leanid{strong_subadditivity_general} has exactly the hypotheses of the former
-standalone axiom. Consequently, that axiom has been removed, and
-\leanid{Entropy.strongSubadditivity_of_posSemidef} now re-exports the derived theorem.
+For singular arguments, regularize $\rho$ and $\sigma$ as in
+Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_affine_trace_one_perturbation} with
+$N=N_{SC}$. Their partial traces are regularized as
+\begin{align}
+    \tr_C(M_\varepsilon)
+        &= \frac{\tr_CM+d_C\varepsilon\Id}{1+N_{SC}\varepsilon},
+    \label{eq:cpsv16_ssa_from_lieb_route_arbitrary_affine_regularization}
+\end{align}
+with different rates in numerator and denominator. The kernel condition passes
+to the marginals, so both sides converge. The theorem is
+\leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le_support} in
+\path{QICLean/Entropy/Relative/RelativeEntropyDataProcessing.lean}.
+
+\section{The reference state (layer 6)}
+
+Define
+\begin{align}
+    \sigma_{ABC}
+        &= \frac{\Id_A}{d_A}\otimes\rho_{BC},
+    \qquad d_A=\dim\mathcal H_A.
+    \label{eq:cpsv16_ssa_from_lieb_route_reference_state}
+\end{align}
+If $\rho_{BC}$ is singular, the inclusion
+$\ker\sigma_{ABC}\subseteq\ker\rho_{ABC}$ has to be proved. Let $P_{BC}$ be the
+support projection of $\rho_{BC}$ and put
+\begin{align}
+    Q
+        &= \Id_A\otimes(\Id_{BC}-P_{BC}).
+    \label{eq:cpsv16_ssa_from_lieb_route_kernel_projection}
+\end{align}
+Then
+\begin{align}
+    \tr(Q\rho_{ABC})
+        &= \tr((\Id_{BC}-P_{BC})\tr_A\rho_{ABC})
+    \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_reduction}\\
+        &= \tr((\Id_{BC}-P_{BC})\rho_{BC})
+    \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_marginal}\\
+        &= 0.
+    \label{eq:cpsv16_ssa_from_lieb_route_projection_trace_zero}
+\end{align}
+Since $\tr(Q\rho_{ABC})=\lVert Q\rho_{ABC}^{1/2}\rVert_2^2$, it follows that
+$Q\rho_{ABC}=0$. Hence
+\begin{align}
+    \ker\sigma_{ABC}
+        &= \mathcal H_A\otimes\ker\rho_{BC}
+        \subseteq\ker\rho_{ABC}.
+    \label{eq:cpsv16_ssa_from_lieb_route_reference_kernel_condition}
+\end{align}
+The projection statement is \leanid{Matrix.marginal_support} in
+\path{QICLean/Analysis/Support/MarginalSupport.lean}.
+
+The relative entropies before and after tracing out $C$ are
+\begin{align}
+    D\left(\rho_{ABC} \middle\|
+      \frac{\Id_A}{d_A}\otimes\rho_{BC}\right)
+        &= \log d_A+S(\rho_{BC})-S(\rho_{ABC}),
+    \label{eq:cpsv16_ssa_from_lieb_route_tripartite_relative_entropy}\\
+    D\left(\rho_{AB} \middle\|
+      \frac{\Id_A}{d_A}\otimes\rho_B\right)
+        &= \log d_A+S(\rho_B)-S(\rho_{AB}).
+    \label{eq:cpsv16_ssa_from_lieb_route_bipartite_relative_entropy}
+\end{align}
+For a singular $\rho_{BC}$ or $\rho_B$ these are limits of the corresponding
+identities for its regularization. Monotonicity
+(Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_partial_trace_monotonicity}) gives
+\begin{align}
+    \log d_A+S(\rho_B)-S(\rho_{AB})
+        &\leq
+        \log d_A+S(\rho_{BC})-S(\rho_{ABC}),
+    \label{eq:cpsv16_ssa_from_lieb_route_entropy_data_processing}
+\end{align}
+which is
+Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_strong_subadditivity}.
+
+The construction discards $C$ and puts the maximally mixed state on $A$.
+Discarding $A$ with the reference $\rho_A\otimes\rho_{BC}$ would give only
+subadditivity, $I(A:BC)\geq0$.
+
+\section{Conclusion}
+
+Strong subadditivity holds for every finite-dimensional density operator and is
+a consequence of Lieb's concavity theorem, itself proved in Lean.
 
 \begin{thebibliography}{9}
 

@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
-import QICLean.ManyBody.Entropy.Filter.Power
-import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Projection.SpectralCutoff
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
+public import QICLean.Spectral.Projection.SpectralCutoff
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # The cut-offs `O_L`, `O_R` of Hastings' Lemma 1
@@ -47,13 +43,15 @@ Documented in https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_l
 ## Main declarations
 
 * `ManyBody.ChainInteraction.localizedPart`: the centered localized part `M`.
-* `TNLean.MPS.AreaLaw.exists_cutoffPair`: the cut-offs and the remainder, with their bounds.
+* `TNLean.MPS.AreaLaw.cutoffPair_bounds`: the cut-offs and the remainder, with their bounds.
 
 ## References
 
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–842.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval ChainInteraction)
 open ManyBody (cutLeftSupports cutRightSupports cutBufferSupports cutCommutatorConst
@@ -203,35 +201,42 @@ Then:
 * `H - E₀ - H₀` acts within `m + 2R + k` of the cut, with norm at most
   `2 (2 (m + R) 2^{2R+1}) J + 2 √(2h/π) C(R) J²`, `h = s / ΔE²`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–842. -/
-theorem _root_.TNLean.MPS.AreaLaw.exists_cutoffPair [NeZero q] (h : ChainInteraction L q R)
+theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInteraction L q R)
     (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hJ : 0 ≤ J)
     {E₀ ΔE : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ ΔE)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (hΔ : 0 < ΔE) {s : ℝ} (hs : 0 ≤ s)
     {c m k : ℕ} (hmk : R + k ≤ m) {θ T : ℝ} (hθ : 0 < θ) (hT : 0 ≤ T) :
-    ∃ H₀ OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
-      H₀.IsHermitian ∧ IsStarProjection OL ∧ IsStarProjection OR ∧ Commute OL OR ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL (interval L 0 c) ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR (interval L 0 c)ᶜ ∧
-      ‖H₀ * (OL * OR)‖ ≤ 2 * θ ∧
-      ‖Ω - toEuclideanLin (OL * OR) Ω‖ ≤
-        2 * (ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
-          partLocalizationError R J s ΔE T k) / θ ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - (E₀ : ℂ) • 1 - H₀)
-        (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) ∧
-      ‖h.hamiltonian - (E₀ : ℂ) • 1 - H₀‖ ≤
-        2 * ((2 * (m + R) * 2 ^ (2 * R + 1) : ℕ) * J) +
-          2 * (Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
-            (cutCommutatorConst R * J ^ 2)) := by
+    let ML := h.localizedPart Ω s ΔE (h.partialHamiltonian (cutLeftSupports L R c m))
+      (leftWindow L R c m k)
+    let MR := h.localizedPart Ω s ΔE (h.partialHamiltonian (cutRightSupports L R c m))
+      (rightWindow L R c m k)
+    let H₀ := ML + MR
+    let OL := Matrix.spectralCutoff ML θ
+    let OR := Matrix.spectralCutoff MR θ
+    H₀.IsHermitian ∧ IsStarProjection OL ∧ IsStarProjection OR ∧ Commute OL OR ∧
+    ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL (interval L 0 c) ∧
+    ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR (interval L 0 c)ᶜ ∧
+    ‖H₀ * (OL * OR)‖ ≤ 2 * θ ∧
+    ‖Ω - toEuclideanLin (OL * OR) Ω‖ ≤
+      2 * (ΔE⁻¹ * Real.exp (-s / 2) * (cutCommutatorConst R * J ^ 2) +
+        partLocalizationError R J s ΔE T k) / θ ∧
+    ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - (E₀ : ℂ) • 1 - H₀)
+      (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) ∧
+    ‖h.hamiltonian - (E₀ : ℂ) • 1 - H₀‖ ≤
+      2 * ((2 * (m + R) * 2 ^ (2 * R + 1) : ℕ) * J) +
+        2 * (Real.sqrt (2 * (s / ΔE ^ 2).toNNReal / Real.pi) *
+          (cutCommutatorConst R * J ^ 2)) := by
+  intro ML MR H₀ OL OR
   have hq1 : 1 ≤ q := NeZero.one_le
   set PL := h.partialHamiltonian (cutLeftSupports L R c m)
   set PR := h.partialHamiltonian (cutRightSupports L R c m)
   set KL := leftWindow L R c m k
   set KR := rightWindow L R c m k
-  set ML := h.localizedPart Ω s ΔE PL KL
-  set MR := h.localizedPart Ω s ΔE PR KR
-  have hPL : PL.IsHermitian := ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X
-  have hPR : PR.IsHermitian := ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X
+  have hPL : PL.IsHermitian :=
+    ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X
+  have hPR : PR.IsHermitian :=
+    ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X
   have hML : ML.IsHermitian := TNLean.MPS.AreaLaw.localizedPart_isHermitian h hh Ω s ΔE hPL KL
   have hMR : MR.IsHermitian := TNLean.MPS.AreaLaw.localizedPart_isHermitian h hh Ω s ΔE hPR KR
   have hsL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) ML (interval L 0 c) :=
@@ -274,7 +279,7 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_cutoffPair [NeZero q] (h : ChainInterac
     rw [← hsum]
     simp only [ML, MR, ManyBody.ChainInteraction.localizedPart, DL, DR, PL, PR]
     abel
-  refine ⟨ML + MR, Matrix.spectralCutoff ML θ, Matrix.spectralCutoff MR θ, hML.add hMR,
+  refine ⟨hML.add hMR,
     hprojL, hprojR, hcomm, hsupL, hsupR,
     Matrix.norm_add_mul_mul_spectralCutoff_le hML hMR hθ.le hcomm, ?_, ?_, ?_⟩
   · refine (Matrix.norm_sub_mul_le_of_isStarProjection hprojL _ Ω).trans ?_
@@ -282,31 +287,24 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_cutoffPair [NeZero q] (h : ChainInterac
     rw [two_mul, add_div]
     gcongr
   · rw [hrem]
+    -- each window lies in the widened buffer
+    have hwin {S : Finset (Fin L)} {O : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} {a b : ℕ}
+        (hO : O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) (hS : S ⊆ interval L a b)
+        (ha : c - m - 2 * R - k ≤ a) (hb : b ≤ c + m + 2 * R + k) :
+        O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+          (interval L (c - m - 2 * R - k) (c + m + 2 * R + k)) :=
+      ManyBody.supportedOperators_mono (Finset.coe_subset.mpr
+        (hS.trans (ManyBody.interval_mono ha hb))) hO
     change _ ∈ ManyBody.supportedOperators _ _
     refine sub_mem (sub_mem ?_ ?_) ?_
-    · have hB : ManyBody.centeredObservable Ω (h.partialHamiltonian (cutBufferSupports L R c m)) ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L (c - m - R) (c + m + R)) :=
-        ManyBody.centeredObservable_mem Ω (S := Subalgebra.toSubmodule
-            (ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (interval L (c - m - R) (c + m + R))).toSubalgebra)
-          (one_mem (ManyBody.supportedOperators (fun _ ↦ Fin q) _))
-          (h.isSupportedOn_partialHamiltonian_cutBufferSupports c m)
-      refine ManyBody.supportedOperators_mono ?_ hB
-      intro x hx
-      simp only [mem_interval] at hx ⊢
-      omega
-    · refine ManyBody.supportedOperators_mono ?_
-        (ManyBody.regionExpectation_mem_supportedOperators KL DL)
-      intro x hx
-      have := graphNeighborhood_pathGraph_interval_subset (L := L) _ _ k hx
-      simp only [mem_interval] at this ⊢
-      omega
-    · refine ManyBody.supportedOperators_mono ?_
-        (ManyBody.regionExpectation_mem_supportedOperators KR DR)
-      intro x hx
-      have := graphNeighborhood_pathGraph_interval_subset (L := L) _ _ k hx
-      simp only [mem_interval] at this ⊢
-      omega
+    · refine hwin (a := c - m - R) (b := c + m + R) ?_ subset_rfl (by omega) (by omega)
+      exact ManyBody.centeredObservable_mem Ω (S := Subalgebra.toSubmodule
+          (ManyBody.supportedOperators (fun _ ↦ Fin q) _).toSubalgebra)
+        (one_mem (ManyBody.supportedOperators (fun _ ↦ Fin q) _))
+        (h.isSupportedOn_partialHamiltonian_cutBufferSupports c m)
+    all_goals
+      exact hwin (ManyBody.regionExpectation_mem_supportedOperators _ _)
+        (graphNeighborhood_pathGraph_interval_subset _ _ k) (by omega) (by omega)
   · have hD (P : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hP : P.IsHermitian)
         (hc : ‖h.hamiltonian * P - P * h.hamiltonian‖ ≤ cutCommutatorConst R * J ^ 2)
         (K : Finset (Fin L)) :

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.MPS.Preparation.Sequential.Sequential
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.MPS.Preparation.Sequential.Sequential
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Sequential generation without an ancilla
@@ -87,6 +88,8 @@ first operation.
 * Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled
   multiqubit states*, arXiv:quant-ph/0501096, eq. `induction`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -283,7 +286,8 @@ theorem noAncillaChainOp_mulVec_single_apply {n : ℕ}
       rw [Finset.sum_eq_single (0 : Fin d) (fun a _ ha => by simp [ha]) (by simp),
         Finset.sum_eq_single (0 : Fin d) (fun b _ hb => by simp [hb]) (by simp)]
       simp only [and_self, ite_true, noAncillaState]
-      congr 2 <;> congr 1 <;> ext <;> (simp [p]; try omega)
+      congr 2 <;> congr 1 <;> ext <;> simp [p]
+      omega
     · rw [ite_eq_right hP]
       refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
       rw [ite_eq_right fun h => hP h.2.2]
@@ -302,7 +306,8 @@ theorem noAncillaChainOp_mulVec_single_apply {n : ℕ}
       simp only [eq_true hP, and_true, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       refine Finset.sum_congr rfl fun a _ => ?_
       congr 1
-      · congr 2 <;> congr 1 <;> ext <;> (simp [p]; try omega)
+      · congr 2 <;> congr 1 <;> ext <;> simp [p]
+        omega
       · congr 1
         funext j
         refine Fin.cases ?_ (fun j => ?_) j

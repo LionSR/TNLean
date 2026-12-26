@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.ErrorBudgets
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 
 /-!
 # Density repair and the LVV numerical error budget
@@ -13,7 +15,9 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix BoundarySDP
+@[expose] public section
+
+open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -36,7 +40,7 @@ theorem fullyApproxSDP_errors_fit_lvv_margin
   have hεb' := (le_div_iff₀ hden).1 hεb
   have hδ' := (le_div_iff₀ hden).1 hδ
   apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2028)).2
-  nlinarith only [hκ', hε', hεb', hδ']
+  linarith only [hκ', hε', hεb', hδ']
 
 /-- The same independent precision target also absorbs rational approximation of the
 coordinate isometry.  The fifth loss `ω` is added only to the boundary-equation error,
@@ -52,7 +56,7 @@ theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin
   simpa only [add_assoc] using
     fullyApproxSDP_errors_fit_lvv_margin hL hκ hε hεb hδω
 
-/-- Splitting the former boundary-equation precision target equally between solver
+/-- Splitting the boundary-equation precision target equally between solver
 residual and coordinate-map approximation gives explicit independent targets for all
 five losses. -/
 theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin_of_split
@@ -99,7 +103,7 @@ theorem fullyApproxSDP_errors_with_fixed_data_fit_lvv_margin
   have heX' := (le_div_iff₀ hden₂).1 heX
   have hω' := (le_div_iff₀ hden₂).1 hω
   apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2028)).2
-  nlinarith only [hκ', hε', hεb', hδ', heK', heX', hω']
+  linarith only [hκ', hε', hεb', hδ', heK', heX', hω']
 
 /-- Independent bounds for a numerical certificate with both energy-threshold slack and
 auxiliary-trace slack.  The residual and trace slack split one boundary-error share. -/
@@ -148,7 +152,7 @@ theorem fullyApproxSDP_errors_with_trace_energy_slack_fit_rationalization_margin
   have heη' := (le_div_iff₀ hden₂).1 heη
   have heK' := (le_div_iff₀ (by norm_num : (0 : ℝ) < 16224)).1 heK
   apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2704)).2
-  nlinarith only [hκ', hε', hεb', hδ', heη', heK']
+  linarith only [hκ', hε', hεb', hδ', heη', heK']
 
 /-- Entrywise mesh target for rational approximation of the compressed objective.
 The added `1` makes the target meaningful without a separate nonvanishing assumption
@@ -178,7 +182,7 @@ theorem objective_approximation_error_le_lvv_target
       rw [← mul_div_assoc]
       apply (div_le_iff₀ hden).2
       field_simp
-      nlinarith
+      linarith
 
 /-- The boundary-center mesh target makes its trace-norm loss fit its allocated part
 of the LVV margin. -/
@@ -199,7 +203,7 @@ theorem boundaryCenter_approximation_error_le_lvv_target
       rw [← mul_div_assoc]
       apply (div_le_iff₀ (mul_pos hden hplus)).2
       field_simp
-      nlinarith [mul_nonneg hΔ hr]
+      linarith [mul_nonneg hΔ hr]
 
 /-- The canonical objective and boundary-center meshes, together with the allocated
 spectral, residual, and coordinate tolerances, imply the complete LVV margin bound. -/
@@ -250,7 +254,7 @@ theorem fullyApproxSDP_errors_fit_lvv_margin_of_tolerances
   have hεb' : 2 * r * εb ≤ Δ / (64896 * L) := by
     apply (le_div_iff₀ hdenL).2
     have hεbmul := (le_div_iff₀ hdenR).1 hεb
-    nlinarith only [hεbmul]
+    linarith only [hεbmul]
   exact fullyApproxSDP_errors_fit_lvv_margin hL hκ hε' hεb' hδ
 
 /-- Tolerances chosen from upper bounds on the two cone orders imply the corresponding
@@ -280,7 +284,7 @@ theorem fullyApproxSDP_scaled_errors_of_order_bounds
   have hεbMax : 2 * rMax * εb ≤ Δ / (64896 * L) := by
     apply (le_div_iff₀ hdenL).2
     have hεbmul := (le_div_iff₀ hdenR).1 hεb
-    nlinarith only [hεbmul]
+    linarith only [hεbmul]
   have hε' : 2 * n * ε ≤ Δ / (64896 * L) := by
     refine le_trans ?_ hεMax
     gcongr

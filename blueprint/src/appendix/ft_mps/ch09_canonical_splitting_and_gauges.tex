@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_1,B_k}{mps, blue, bond[blue]}
+    \tndeclare{A_2}{mps, red, bond[red]}
+    \tndeclare{B}{mps, blue, bond[blue]}                                  % the corner of A in the range of V
+    \tndeclare{V,V_k}{matrix, taper-right, right[blue]}                   % isometries, from the corner to the bond of A
+    \tndeclare{V^\dagger,V_k^\dagger}{matrix, taper-left, left[blue]}
+    \tndeclare{Q}{matrix, bond[blue]}
+\end{tntensors}
 \section{Similarities, strict splitting, and zero blocks}
 \label{sec:app_canonical_splitting}
 
@@ -12,9 +21,10 @@ Similarity invariance and strict dimension decrease justify the induction used i
 \end{lemma}
 
 \begin{proof}\leanok
-    By cyclicity of the trace,
-    $\tr((U^\dagger A^{i_1} U) \cdots (U^\dagger A^{i_N} U))
-        = \tr(A^{i_1} \cdots A^{i_N})$.
+    The products $UU^\dagger=\Id$ cancel around the ring:
+    \begin{tnmath}
+        \[ \tn[trace]{ U^\dagger & A & U & \cdots & U^\dagger & A & U } = \tn[trace]{ A & \cdots & A } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Nontrivial invariant projection gives strict two-block reduction]
@@ -27,16 +37,19 @@ Similarity invariance and strict dimension decrease justify the induction used i
     Then there exist $n,m$ with $n+m=D$, $n<D$, and $m<D$, together
     with block tensors $A_1,A_2$, such that
     $A$ and $A_1\oplus A_2$ generate the same MPV family in the sense of
-    Definition~\ref{def:same_mpv}.
+    Definition~\ref{def:same_mpv}:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace, bond[blue]]{ A_1 & A_1 & \cdots & A_1 } + \tn[trace, bond[red]]{ A_2 & A_2 & \cdots & A_2 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:lowerzero_two_block}
-    Lemma~\ref{thm:lowerzero_two_block} provides the two-block decomposition
-    in the diagonal basis of $P$, where the $1$-eigenspace is nonempty because
-    $P\neq0$ and the $0$-eigenspace is nonempty because $P\neq\Id$. Both block
-    sizes are therefore positive, and $n+m=D$ then implies $n<D$ and $m<D$.
+    In the proof of Lemma~\ref{thm:lowerzero_two_block}, $n=\tr P$ and
+    $m=\tr(\Id-P)$. Both $P$ and $\Id-P$ are nonzero and positive
+    semidefinite, so $n$ and $m$ are positive, and $n+m=D$ gives $n<D$ and
+    $m<D$.
 \end{proof}
 
 \begin{lemma}[Nonzero irreducible block decomposition]%
@@ -53,6 +66,10 @@ Similarity invariance and strict dimension decrease justify the induction used i
         V^{(N)}\!\left(\bigoplus_{k=1}^r B_k\right)_\sigma.
         \label{eq:canonical_nonzero_decomp}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \sum_{k=1}^{r} \tn[trace]{ B_k & B_k & \cdots & B_k } \qquad(N\ge1). \]
+    \end{tnmath}
     In addition, $\sum_{k=1}^rD_k\le D$.
 \end{lemma}
 
@@ -81,16 +98,23 @@ Lemmas~\ref{thm:projector_closure_irreducible_corners} and
     \uses{def:invariant_projector_closure}
     Suppose that $A$ has invariant-projector closure and that $P$ is an
     orthogonal projection satisfying $(\Id-P)A^iP=0$ for all~$i$. Then $P$
-    reduces every tensor matrix: $PA^i=A^iP$ for all~$i$.
+    reduces every tensor matrix: $PA^i=A^iP$ for all~$i$. With $P^\perp=\Id-P$,
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0 \qquad\Longrightarrow\qquad \tn{ P & A } = \tn{ A & P } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:invariant_projector_closure}
-    The lower-corner relation gives
-    $(\Id-P)A^i=(\Id-P)A^i(\Id-P)$. Applying projector closure to $\Id-P$
-    gives $A^i(\Id-P)=(\Id-P)A^i(\Id-P)$, hence the upper corner
-    $PA^i(\Id-P)$ also vanishes. Therefore $PA^i=PA^iP=A^iP$.
+    Projector closure, applied to $P^\perp$, makes the upper corner vanish with the lower one:
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0 \qquad\Longrightarrow\qquad \tn{ P & A & P^\perp } = 0. \]
+    \end{tnmath}
+    Inserting $\Id=P+P^\perp$ on the right of $PA^i$ and on the left of $A^iP$ gives
+    \begin{tnmath}
+        \[ \tn{ P & A } = \tn{ P & A & P } = \tn{ A & P }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Invariant-projector closure gives a reducing projection]
@@ -129,6 +153,11 @@ Lemmas~\ref{thm:projector_closure_irreducible_corners} and
          & = \tr(P).
         \label{eq:canonical_projection_isometry}
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & V } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ V & V^\dagger } = \tn{ P } \qquad\qquad
+            n = \tn[trace, bond[blue]]{ - } = \tn[trace]{ P } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -156,8 +185,11 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
     \uses{def:invariant_projector_closure}
     Let $A$ have invariant-projector closure, and let $V$ be an isometry,
     $V^\dagger V=\Id$, whose range projection $VV^\dagger$ commutes with every
-    $A^i$. Then the corner tensor $B^i=V^\dagger A^iV$ again has
-    invariant-projector closure.
+    $A^i$. Then the corner tensor $B^i=V^\dagger A^iV$,
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ V^\dagger & A & V }, \]
+    \end{tnmath}
+    again has invariant-projector closure.
 \end{lemma}
 
 \begin{proof}
@@ -165,18 +197,25 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
     \uses{def:invariant_projector_closure}
     Let $Q$ be an orthogonal projection with $QB^i=QB^iQ$ for all~$i$.
     Then $VQV^\dagger$ is an orthogonal projection. Commutation of
-    $VV^\dagger$ with each $A^i$ gives $V^\dagger A^i=B^iV^\dagger$, so
-    left-invariance of $Q$ yields
-    \begin{align}
-        (VQV^\dagger)A^i
-         & =VQB^iV^\dagger
-        =VQB^iQV^\dagger
-        =(VQV^\dagger)A^i(VQV^\dagger).
-        \notag
-    \end{align}
+    $VV^\dagger$ with each $A^i$ gives
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & A } = \tn{ V^\dagger & A & V & V^\dagger } = \tn{ B & V^\dagger }, \]
+    \end{tnmath}
+    so left-invariance of $Q$ yields
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V & Q & V^\dagger & A } & = \tn{ V & Q & B & V^\dagger } = \tn{ V & Q & B & Q & V^\dagger } \\
+             & = \tn{ V & Q & V^\dagger & A & V & Q & V^\dagger }.
+        \end{align*}
+    \end{tnmath}
     Projector closure for $A$ yields
-    $A^i(VQV^\dagger)=(VQV^\dagger)A^i(VQV^\dagger)$, and compressing both
-    sides between $V^\dagger$ and $V$ returns $B^iQ=QB^iQ$.
+    \begin{tnmath}
+        \[ \tn{ A & V & Q & V^\dagger } = \tn{ V & Q & V^\dagger & A & V & Q & V^\dagger }, \]
+    \end{tnmath}
+    and compressing both sides between $V^\dagger$ and $V$ returns
+    \begin{tnmath}
+        \[ \tn{ B & Q } = \tn{ Q & B & Q }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Transfer map of an intertwined corner]
@@ -191,18 +230,24 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
          & =V\E_B(X)V^\dagger.
         \label{eq:canonical_corner_transfer}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & V } = \tn{ V & B } \qquad\Longrightarrow\qquad
+            \tn{ A & V & X) \\ \bar A & \bar V & } = \tn{ V & B & X) \\ \bar V & \bar B & } \]
+    \end{tnmath}
     If also $V^\dagger V=\Id$, then every eigenvalue of $\E_B$ is an
     eigenvalue of $\E_A$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding the left-hand side of (\ref{eq:canonical_corner_transfer})
-    termwise, the intertwining $A^iV=VB^i$ and its adjoint
-    $V^\dagger(A^i)^\dagger=(B^i)^\dagger V^\dagger$ move both factors past
-    $V$ and $V^\dagger$. For the eigenvalue statement, if
+    In (\ref{eq:canonical_corner_transfer}) the intertwining $A^iV=VB^i$ exchanges the two tensors of the upper row, and its adjoint
+    $V^\dagger(A^i)^\dagger=(B^i)^\dagger V^\dagger$ those of the lower row. For the eigenvalue statement, if
     $\E_B(X)=\mu X$ with $X\neq0$, then
-    $\E_A(VXV^\dagger)=\mu VXV^\dagger$, and $VXV^\dagger\neq0$ because
+    \begin{tnmath}
+        \[ \E_A(VXV^\dagger) = \tn{ A & V & X) \\ \bar A & \bar V & } = \tn{ V & B & X) \\ \bar V & \bar B & }
+            = \mu\,\tn{ V & X) \\ \bar V & } = \mu\,VXV^\dagger, \]
+    \end{tnmath}
+    and $VXV^\dagger\neq0$ because
     compression with the isometry gives $V^\dagger(VXV^\dagger)V=X$.
 \end{proof}
 
@@ -214,23 +259,36 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
     Let $V_1,\ldots,V_r$ be isometries, $V_k^\dagger V_k=\Id$, with
     $\sum_kV_kV_k^\dagger=\Id$, and suppose $A^iV_k=V_kB_k^i$ for some
     tensors $B_1,\ldots,B_r$. Then
-    $\mc{V}(A)=\mc{V}(\bigoplus_{k=1}^rB_k)$.
+    $\mc{V}(A)=\mc{V}(\bigoplus_{k=1}^rB_k)$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_k^\dagger & V_k } = \tn[bond[blue]]{ - } \qquad \sum_k\tn{ V_k & V_k^\dagger } = \tn{ - } \qquad
+            \tn{ A & V_k } = \tn{ V_k & B_k } \\
+            \Longrightarrow\qquad \tn[trace]{ A & A & \cdots & A } = \sum_{k=1}^r\tn[trace]{ B_k & B_k & \cdots & B_k }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The intertwining relation propagates from letters to words, so
-    $A^wV_k=V_kB_k^w$ for every word~$w$. Inserting the partition of unity
-    $\sum_kV_kV_k^\dagger=\Id$ into the trace and cycling gives
-    \begin{align}
-        \tr(A^w)
-         & =\sum_{k=1}^r\tr\!\left(V_k^\dagger A^wV_k\right)
-        =\sum_{k=1}^r\tr(B_k^w),
-        \notag
-    \end{align}
+    Insert the partition of unity into the ring and move $V_k$ through it, one tensor after the other:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A & \cdots & A } & = \sum_{k=1}^r\tn[trace]{ V_k^\dagger & A & \cdots & A & V_k } \\
+             & = \sum_{k=1}^r\tn[trace]{ V_k^\dagger & V_k & B_k & \cdots & B_k } = \sum_{k=1}^r\tn[trace]{ B_k & \cdots & B_k }
+        \end{align*}
+    \end{tnmath}
+    On words, $A^wV_k=V_kB_k^w$ and $\tr(A^w)=\sum_k\tr(V_k^\dagger A^wV_k)=\sum_k\tr(B_k^w)$,
     which is the matrix product vector of the direct sum.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{B}{matrix, gray}                                           % a direct sum of matrices, not of tensors
+    \tndeclare{B_k}{matrix, blue, bond[blue]}
+    \tndeclare{E_k}{matrix, taper-right, right[blue]}
+    \tndeclare{E_k^\dagger}{matrix, taper-left, left[blue]}
+    \tndeclare{E_\ell}{matrix, taper-right, right[red]}
+\end{tntensors}
 \begin{lemma}[Canonical inclusion of a dependent direct summand]
     \label{lem:matrix_sigma_block_inclusion}
     \lean{Matrix.sigmaBlockInclusion}
@@ -265,6 +323,14 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
          & =\sum_kE_kB_kE_k^\dagger.
         \label{eq:canonical_direct_summand}
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ E_k^\dagger & E_k } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ E_k^\dagger & E_\ell } = 0 \\
+            \tn{ B & E_k } = \tn{ E_k & B_k } \qquad\qquad \tn{ E_k^\dagger & B } = \tn{ B_k & E_k^\dagger } \\
+            \tn{ E_k^\dagger & B & E_k } = \tn{ B_k } \qquad\qquad \tn{ B } = \sum_k \tn{ E_k & B_k & E_k^\dagger }
+        \end{gather*}
+    \end{tnmath}
     In particular, $B$ commutes with the range projection
     $E_kE_k^\dagger$.
 \end{lemma}
@@ -273,8 +339,19 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
     The identities in (\ref{eq:canonical_direct_summand}) follow directly
     from the defining block-diagonal entries. The relations
     $BE_k=E_kB_k$ and $E_k^\dagger B=B_kE_k^\dagger$ imply that $B$
-    commutes with $E_kE_k^\dagger$.
+    commutes with $E_kE_k^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ B & E_k & E_k^\dagger } = \tn{ E_k & B_k & E_k^\dagger } = \tn{ E_k & E_k^\dagger & B } \]
+    \end{tnmath}
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{B_k}{mps, blue, bond[blue]}
+    \tndeclare{V}{matrix, taper-right, right[blue]}
+    \tndeclare{V^\dagger}{matrix, taper-left, left[blue]}
+\end{tntensors}
 
 \begin{lemma}[Canonical hypotheses descend to dependent direct summands]
     \label{lem:canonical_hypotheses_dependent_direct_summand}
@@ -289,40 +366,17 @@ companion quantum-channel volume~\cite[``Rectangular Gram equality gives a unita
 
 \begin{proof}\leanok
     Conjugating the canonical inclusion of the $k$-th summand back to the
-    original bond coordinates of $A$ yields an isometry that intertwines $B_k$
-    with $A$ on both sides and whose range projection commutes with every letter
+    original bond coordinates of $A$ yields an isometry $V$ that intertwines $B_k$
+    with $A$ on both sides,
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & V } = \tn[bond[blue]]{ - } \qquad \tn{ A & V } = \tn{ V & B_k } \qquad
+            \tn{ V^\dagger & A } = \tn{ B_k & V^\dagger }, \]
+    \end{tnmath}
+    and whose range projection $VV^\dagger$ commutes with every letter
     of $A$. Projector closure therefore descends by exact compression, and any
     periodic vector of $B_k$ would embed through the same isometry as a
     periodic vector of $A$.
 \end{proof}
-
-\begin{lemma}[Closed-chain equality from an exact isometric decomposition]
-    \label{lem:same_mpv_exact_isometric_decomposition}
-    \lean{MPSTensor.sameMPV₂Pos_toTensorFromBlocks_of_reconstruction}
-    \leanok
-    \uses{def:same_mpv2_pos,def:block_diagonal_tensor}
-    Suppose that isometries $V_k$ satisfy
-    \begin{align}
-        V_k^\dagger A^i
-         & =(\mu_kB_k^i)V_k^\dagger,
-        \notag                                \\
-        A^i
-         & =\sum_kV_k(\mu_kB_k^i)V_k^\dagger.
-        \label{eq:canonical_exact_reconstruction}
-    \end{align}
-    Then $A$ and $\bigoplus_k\mu_kB_k$ have the same matrix product vectors
-    at every positive length.
-\end{lemma}
-
-\begin{proof}\leanok
-    Expanding the first letter by the reconstruction formula in
-    (\ref{eq:canonical_exact_reconstruction}) and moving the remaining word
-    through $V_k^\dagger$ via the intertwining relation in each summand allow
-    cyclicity of the trace to place $V_k^\dagger V_k=\Id$ next to the weighted
-    block word, leaving its closed-chain trace.
-\end{proof}
-
-
 
 \section{Perron gauges and preservation under conjugation}
 \label{sec:app_canonical_perron_gauges}
@@ -337,7 +391,10 @@ gauge transformations of irreducible blocks.
     \uses{def:irreducible_tensor,def:transfer_map}
     Let $B$ be an irreducible MPS tensor of positive bond dimension, not all
     of whose matrices vanish. Then there are $\rho>0$ and $r>0$ with
-    $\E_B(\rho)=r\rho$.
+    $\E_B(\rho)=r\rho$:
+    \begin{tnmath}
+        \[ \tn{ B & \rho) \\ \bar B & } = r\,\tn{ \rho) \\ } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -366,11 +423,14 @@ gauge transformations of irreducible blocks.
 \begin{proof}
     \leanok
     \uses{def:nt_cpsv}
-    The rescaling identity $\E_{r^{-1/2}B}(X)=r^{-1}\E_B(X)$ gives
-    $\E_{r^{-1/2}B}(\rho)=r^{-1}r\rho=\rho$, so $\rho$ is a
+    The transfer map is quadratic in the tensor, $\E_{r^{-1/2}B}(X)=r^{-1}\E_B(X)$, so
+    \begin{tnmath}
+        \[ \E_{r^{-1/2}B}(\rho) = \frac1r\,\tn{ B & \rho) \\ \bar B & } = \frac1r\,r\,\tn{ \rho) \\ } = \rho \]
+    \end{tnmath}
+    and $\rho$ is a
     positive-definite fixed point of $\E_{r^{-1/2}B}$. The rescaled map
     remains irreducible and completely positive, so
-    Theorem~\cite[``Spectral radius is the Perron eigenvalue'']{QICLean2026Blueprint} identifies its spectral radius
+    Theorem~\cite[``Spectral radius of irreducible positive maps'']{QICLean2026Blueprint} identifies its spectral radius
     with the eigenvalue one. The eigenvalues of modulus one of
     $\E_{r^{-1/2}B}$ are the eigenvalues of $\E_B$ of modulus~$r$, divided by
     $r$; by hypothesis the only such eigenvalue is one, so the peripheral
@@ -391,7 +451,10 @@ gauge transformations of irreducible blocks.
     matrix $Y$, the support projection $\pi$ of $YY^\dagger$ fixes $Y$,
     $\pi Y=Y$; and whenever $AY=YG$ for some matrix $G$ (that is, whenever $A$
     maps the range of $Y$ into itself), the one-sided invariance
-    $(\Id-\pi)A\pi=0$ holds.
+    $(\Id-\pi)A\pi=0$ holds:
+    \begin{tnmath}
+        \[ \tn{ A : matrix & Y } = \tn{ Y & G } \qquad\Longrightarrow\qquad \tn{ \Id-\pi & A : matrix & \pi } = 0 \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -403,88 +466,47 @@ gauge transformations of irreducible blocks.
     $\rho W=U\diag(\mathbf{1}_{\lambda>0})U^\dagger=\pi$.
     From $\pi(YY^\dagger)=YY^\dagger$, the matrix
     $((\Id-\pi)Y)((\Id-\pi)Y)^\dagger$ vanishes, hence $\pi Y=Y$.
-    Finally,
-    \begin{align}
-        (\Id-\pi)A\pi
-         & =(\Id-\pi)AY(Y^\dagger W)
-        =(\Id-\pi)Y\,G(Y^\dagger W)
-        =0.
-        \notag
-    \end{align}
+    Finally, $\pi=YY^\dagger W$ and
+    \begin{tnmath}
+        \[ \tn{ \Id-\pi & A : matrix & \pi } = \tn{ \Id-\pi & A : matrix & Y & Y^\dagger & W }
+            = \tn{ \Id-\pi & Y & G & Y^\dagger & W } = 0. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Irreducibility under rescaled conjugation]
     \label{thm:irreducible_tensor_smul_conj}
-    \lean{MPSTensor.isIrreducibleFamily_smul_conj}
+    \lean{MPSTensor.isIrreducibleFamily_smul_conj,
+        MPSTensor.isIrreducibleFamily_of_linearEquiv}
     \leanok
-    \uses{def:irreducible_tensor,lem:support_proj_range_factorization}
+    \uses{def:irreducible_tensor}
     Let $B$ be an irreducible tensor, let $X$ be invertible, and let
     $c\ne0$. Then the rescaled conjugated tensor with letters
     $cX^{-1}B^vX$ is irreducible. In particular, the rescaled unital-gauge
     % Source anchor: Cirac2016MPDO_arXiv, lines 224--225.
     normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv} applied to an
     irreducible corner preserves irreducibility.
+
+    More generally, let $A$ and $B$ be tensors, let $T$ be a linear
+    isomorphism between their bond spaces, and let $c\ne0$. If
+    $TA^v=cB^vT$ for every $v$,
+    \begin{tnmath}
+        \[ \tn{ T & A } = c\,\tn{ B & T }, \]
+    \end{tnmath}
+    and $B$ is irreducible, then $A$ is irreducible.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:support_proj_range_factorization}
-    An invariant orthogonal projection $P\notin\{0,\Id\}$ of the
-    conjugated tensor makes the columns of $Y=XP$ span a subspace invariant
-    under every letter of $B$: $B^vY=YG_v$, where
-    $G_v=X^{-1}B^vXP$. The support projection of $YY^\dagger$ is then a
-    nontrivial invariant orthogonal projection of $B$ by
-    Lemma~\ref{lem:support_proj_range_factorization}: it is nonzero
-    because $Y\ne0$, and it is not the identity because any nonzero
-    vector in the kernel of $P$ maps through $(X^\dagger)^{-1}$ to
-    the kernel of $YY^\dagger$. This contradicts irreducibility of $B$.
+    A tensor is irreducible if and only if its letters leave no subspace
+    invariant other than zero and the whole bond space: the orthogonal
+    projection onto an invariant subspace is an invariant projection, and
+    the range of an invariant projection is an invariant subspace.
+    If $S$ is invariant under every $A^v$, then $TS$ is invariant under every
+    $B^v$, because $B^vTS=c^{-1}TA^vS\subseteq TS$. Hence $TS$, and with it
+    $S$, is zero or the whole space. The conjugated tensor
+    $A^v=cX^{-1}B^vX$ is the case $T=X$:
+    \begin{tnmath}
+        \[ \tn{ X & A } = c\,\tn{ X & X^{-1} & B & X } = c\,\tn{ B & X } \]
+    \end{tnmath}
 \end{proof}
 
-\begin{lemma}[Unital Schwarz data for an irreducible corner]
-    \label{thm:spectral_unital_gauge_schwarz_setup}
-    \lean{MPSTensor.spectralUnitalGauge_schwarz_setup}
-    \leanok
-    \uses{def:irreducible_tensor,def:transfer_map,thm:unital_gauge_of_pd_fixed_point,thm:irreducible_tensor_smul_conj}
-    Let $B$ be an irreducible tensor with a positive definite transfer
-    eigenvector, $\E_B(\rho)=r\rho$, where $\rho>0$ and $r>0$. Then the
-    rescaled unital gauge
-    $K^v=r^{-1/2}\rho^{-1/2}B^v\rho^{1/2}$ satisfies the hypotheses of the
-    cyclic peripheral-spectrum decomposition of
-    \cite[Theorem~6.6]{Wolf2012Quantum}: it is a unital Kraus family and an
-    irreducible tensor with an irreducible transfer map whose adjoint map has a
-    positive definite fixed point.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:unital_gauge_of_pd_fixed_point,thm:irreducible_tensor_smul_conj,thm:transfer_psd_fp_pd_irred}
-    Unitality follows from Lemma~\ref{thm:unital_gauge_of_pd_fixed_point} and
-    irreducibility from Lemma~\ref{thm:irreducible_tensor_smul_conj}. The
-    adjoint of a unital family is trace-preserving, so its transfer map is
-    a channel and has a positive semidefinite fixed point by the Ces\`aro
-    argument; irreducibility of the adjoint map upgrades the fixed point to
-    a positive definite one.
-\end{proof}
-
-\begin{lemma}[Eigenvalue transfer to the unital gauge]
-    \label{lem:eigenvalue_transport_unital_gauge}
-    \lean{MPSTensor.hasEigenvalue_transferMap_spectralUnitalGauge}
-    \leanok
-    \uses{def:transfer_map}
-    In the setting of
-    Lemma~\ref{thm:spectral_unital_gauge_schwarz_setup}, every transfer
-    eigenvalue $\mu$ of $B$ becomes the transfer eigenvalue $\mu/r$ of the
-    rescaled unital gauge: the gauge conjugates the transfer map by the
-    congruence with $\rho^{1/2}$ and divides it by $r$. In particular, the
-    % Source anchor: Cirac2016MPDO_arXiv, lines 225--230.
-    peripheral eigenvalues $e^{2\pi iq/p}$ described in
-    \cite[Section~2.3]{Cirac2016MPDO_arXiv} arise from the transfer eigenvalues
-    of modulus~$r$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    If $\E_B(Z)=\mu Z$, then
-    $Z'=\rho^{-1/2}Z\rho^{-1/2}$ is nonzero and satisfies
-    $\E_K(Z')=(\mu/r)Z'$ by direct computation.
-\end{proof}

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import QICLean.Analysis.Support.HermitianIntertwiner
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import TNLean.MPS.Tensor
 
 /-!
 # Coordinates for infinitesimal physical covariance
@@ -15,6 +16,8 @@ matches the source E = ∑ Aᵢ ⊗ conjugate(Aᵢ). The existing generic transf
 uses the opposite pair order, and must be reindexed before substitution.
 Source: arXiv:0802.0447, lines 331–359.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

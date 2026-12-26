@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+public import QICLean.Algebra.PreBialgebra
 
 /-!
 # The weak Hopf algebra of a finite set
@@ -34,6 +37,8 @@ it fixes the support projection.
   lines 2463--2466.
 * Molnár et al., arXiv:2204.05940v1, Section 4.
 -/
+
+@[expose] public section
 
 open scoped Matrix TensorProduct
 

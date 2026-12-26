@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # The right inverse after restriction to the physical support
@@ -20,6 +21,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Observation 2.4,
 stated intrinsically as the orthogonal complement of the tensor-map kernel;
 no equality with a row span under a different vectorization is assumed.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

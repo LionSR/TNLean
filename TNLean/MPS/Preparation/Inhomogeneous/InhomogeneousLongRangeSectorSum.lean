@@ -3,10 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
-import TNLean.MPS.Tensor.Chain.Interval
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates
@@ -30,6 +43,8 @@ inhomogeneous long-range class in `InhomogeneousLongRangeClass`:
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
 
+@[expose] public section
+
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker
   Matrix.Norms.L2Operator
@@ -40,66 +55,6 @@ namespace MPSPreparation
 
 section RectangularNormBounds
 
-/-- A finite product of numbers in `[0, 1]` is at most `1`. -/
-theorem prod_le_one_of_mem {ι : Type*} (s : Finset ι) {f : ι → ℝ}
-    (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : ∏ i ∈ s, f i ≤ 1 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    have ha1 : f a ≤ 1 := h1 a (Finset.mem_insert_self a s)
-    have hs0 : 0 ≤ ∏ i ∈ s, f i :=
-      Finset.prod_nonneg fun i hi => h0 i (Finset.mem_insert_of_mem hi)
-    have hs1 : ∏ i ∈ s, f i ≤ 1 :=
-      ih (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
-        (fun i hi => h1 i (Finset.mem_insert_of_mem hi))
-    calc f a * ∏ i ∈ s, f i ≤ 1 * 1 := mul_le_mul ha1 hs1 hs0 zero_le_one
-      _ = 1 := one_mul 1
-
-/-- Every rectangular complex matrix unit has `L²` operator norm at most one. -/
-theorem l2_opNorm_single_one_rect_le {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] (i : m) (j : n) :
-    ‖(Matrix.single i j (1 : ℂ) : Matrix m n ℂ)‖ ≤ 1 := by
-  rw [Matrix.l2_opNorm_def]
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
-  change ‖(EuclideanSpace.equiv m ℂ).symm (Matrix.single i j 1 *ᵥ x)‖ ≤ 1 * ‖x‖
-  rw [Matrix.single_mulVec]
-  change ‖EuclideanSpace.single i ((1 : ℂ) * x.ofLp j)‖ ≤ 1 * ‖x‖
-  simpa using PiLp.norm_apply_le x j
-
-/-- Every entry of a rectangular complex matrix is bounded in modulus by its `L²` operator
-norm. -/
-theorem norm_entry_le_l2_opNorm_rect {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (M : Matrix m n ℂ) (i : m) (j : n) : ‖M i j‖ ≤ ‖M‖ := by
-  classical
-  have h1 := PiLp.norm_apply_le ((EuclideanSpace.equiv m ℂ).symm
-    (M *ᵥ (EuclideanSpace.single j (1 : ℂ)))) i
-  have h2 : ‖(EuclideanSpace.equiv m ℂ).symm (M *ᵥ (EuclideanSpace.single j (1 : ℂ)))‖ ≤
-      ‖M‖ * ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ := by
-    rw [Matrix.l2_opNorm_def]
-    exact (Matrix.toEuclideanLin M).toContinuousLinearMap.le_opNorm
-      (EuclideanSpace.single j (1 : ℂ))
-  have h3 : (M *ᵥ (EuclideanSpace.single j (1 : ℂ))) i = M i j := by
-    simp [Matrix.mulVec, dotProduct, EuclideanSpace.single]
-  have h4 : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
-  have h5 : ‖M i j‖ ≤ ‖(EuclideanSpace.equiv m ℂ).symm
-      (M *ᵥ (EuclideanSpace.single j (1 : ℂ)))‖ := by
-    simpa [h3] using h1
-  calc ‖M i j‖ ≤ ‖M‖ * ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ := h5.trans h2
-    _ = ‖M‖ := by rw [h4, mul_one]
-
-/-- The `L²` operator norm of a rectangular complex matrix is at most the sum of moduli of its
-entries. -/
-theorem l2_opNorm_le_sum_norm_entry_one {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (M : Matrix m n ℂ) : ‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
-  classical
-  refine (Matrix.l2_opNorm_le_sum_norm_entry M).trans ?_
-  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  calc ‖M i j‖ * ‖(Matrix.single i j (1 : ℂ) : Matrix m n ℂ)‖
-      ≤ ‖M i j‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le i j) (norm_nonneg _)
-    _ = ‖M i j‖ := mul_one _
-
 /-- Uniform dimension-explicit Gram-to-transfer error bound for a tensor of bond dimension
 `D₁`. -/
 theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : ℕ}
@@ -109,7 +64,7 @@ theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : �
         transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   set M := transferMatrix (Kraus.mapLM X) -
     transferMatrix (Kraus.mapLM (fixedPointTensor σ))
-  refine (l2_opNorm_le_sum_norm_entry_one _).trans ?_
+  refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   have hent : ∀ a b : Fin D₁ × Fin D₁,
       ‖((physicalMatrix X)ᴴ * physicalMatrix X -
           σᵀ ⊗ₖ (1 : Matrix (Fin D₁) (Fin D₁) ℂ)) a b‖ ≤ ‖M‖ := fun a b => by
@@ -119,7 +74,7 @@ theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : �
         transpose_kronecker_one_apply, ← transferMap_fixedPointTensor_apply hσ]
       rfl
     rw [heq]
-    exact norm_entry_le_l2_opNorm_rect M (a.1, b.1) (a.2, b.2)
+    exact Matrix.norm_apply_le_l2_opNorm M (a.1, b.1) (a.2, b.2)
   calc ∑ a : Fin D₁ × Fin D₁, ∑ b : Fin D₁ × Fin D₁,
         ‖((physicalMatrix X)ᴴ * physicalMatrix X -
           σᵀ ⊗ₖ (1 : Matrix (Fin D₁) (Fin D₁) ℂ)) a b‖
@@ -137,17 +92,15 @@ theorem norm_gram_mixed_le {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
       ((D₁ : ℝ) ^ 2 * (D₂ : ℝ) ^ 2) *
         ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM Y X)‖ := by
   set Φ := LinearMap.toContinuousLinearMap (Kraus.mixedMapLM Y X)
-  refine (l2_opNorm_le_sum_norm_entry_one _).trans ?_
+  refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   have hent : ∀ (a : Fin D₁ × Fin D₁) (b : Fin D₂ × Fin D₂),
       ‖((physicalMatrix X)ᴴ * physicalMatrix Y) a b‖ ≤ ‖Φ‖ := fun a b => by
     rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply]
     calc ‖Kraus.mixedMapLM Y X (Matrix.single b.2 a.2 1) b.1 a.1‖
-        ≤ ‖Φ (Matrix.single b.2 a.2 1)‖ := norm_entry_le_l2_opNorm_rect _ b.1 a.1
+        ≤ ‖Φ (Matrix.single b.2 a.2 1)‖ := Matrix.norm_apply_le_l2_opNorm _ b.1 a.1
       _ ≤ ‖Φ‖ * ‖(Matrix.single b.2 a.2 (1 : ℂ) : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
           Φ.le_opNorm _
-      _ ≤ ‖Φ‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le b.2 a.2)
-          (ContinuousLinearMap.opNorm_nonneg Φ)
-      _ = ‖Φ‖ := mul_one _
+      _ = ‖Φ‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
   calc ∑ a : Fin D₁ × Fin D₁, ∑ b : Fin D₂ × Fin D₂,
         ‖((physicalMatrix X)ᴴ * physicalMatrix Y) a b‖
       ≤ ∑ _a : Fin D₁ × Fin D₁, ∑ _b : Fin D₂ × Fin D₂, ‖Φ‖ :=
@@ -173,7 +126,8 @@ theorem inner_chainState_eq_sum_mixedMapLM {d D₁ D₂ N : ℕ}
     · rw [Matrix.single_mul_apply_same, one_mul, Matrix.conjTranspose_apply, mul_comm]
     · intro x _ hx
       rw [Matrix.single_mul_apply_of_ne (h := hx), mul_zero]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, single_mul_apply_same, conjTranspose_apply,
+        RCLike.star_def, one_mul, mul_eq_zero, map_eq_zero, IsEmpty.forall_iff]
   calc ⟪chainState X, chainState Y⟫_ℂ
       = ∑ s : Fin N → Fin d,
           star (MPSChainTensor.eval X s).trace * (MPSChainTensor.eval Y s).trace := by
@@ -216,12 +170,10 @@ theorem norm_inner_chainState_le_mixedMapLM {d D₁ D₂ N : ℕ}
     _ ≤ ∑ _a : Fin D₂, ∑ _c : Fin D₁, ‖Φ‖ := by
         refine Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun c _ => ?_
         calc ‖Φ (Matrix.single a c 1) a c‖ ≤ ‖Φ (Matrix.single a c 1)‖ :=
-              norm_entry_le_l2_opNorm_rect _ a c
+              Matrix.norm_apply_le_l2_opNorm _ a c
           _ ≤ ‖Φ‖ * ‖(Matrix.single a c (1 : ℂ) : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
               Φ.le_opNorm _
-          _ ≤ ‖Φ‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le a c)
-              (ContinuousLinearMap.opNorm_nonneg Φ)
-          _ = ‖Φ‖ := mul_one _
+          _ = ‖Φ‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
     _ = ((D₂ : ℝ) * (D₁ : ℝ)) * ‖Φ‖ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -249,7 +201,7 @@ theorem abs_norm_chainState_sq_sub_one_le_transferMatrix {d D₁ N : ℕ}
   refine (norm_sum_le _ _).trans ?_
   calc ∑ p : Fin D₁ × Fin D₁, ‖M p p‖
       ≤ ∑ _p : Fin D₁ × Fin D₁, ‖M‖ :=
-        Finset.sum_le_sum fun p _ => norm_entry_le_l2_opNorm_rect M p p
+        Finset.sum_le_sum fun p _ => Matrix.norm_apply_le_l2_opNorm M p p
     _ = (D₁ : ℝ) ^ 2 * ‖M‖ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
           nsmul_eq_mul, Nat.cast_mul]
@@ -310,7 +262,8 @@ theorem eval_inhomogeneousBlockSum {d D b : ℕ} {Dj : Fin b → ℕ}
       simp only [Matrix.mul_assoc,
         conjTranspose_coordEmbedding_mul_mul_eq_zero (hdisj j j' (Ne.symm hj')),
         Matrix.mul_zero, smul_zero]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, MPSChainTensor.eval_succ, Fin.succ_zero_eq_one,
+        Algebra.mul_smul_comm, Algebra.smul_mul_assoc, smul_eq_zero, IsEmpty.forall_iff]
 
 /-- The physical matrix of a nonempty evaluated site-dependent direct sum decomposes along the
 sector pair embeddings. -/
@@ -401,31 +354,6 @@ end InhomogeneousBlockSum
 
 section SectorEstimates
 
-private theorem posSemidef_blockSumPosLimit_local {D b : ℕ} {Dj : Fin b → ℕ}
-    (ι : (j : Fin b) → Fin (Dj j) → Fin D)
-    (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
-    (blockSumPosLimit ι σ).PosSemidef := by
-  refine Matrix.posSemidef_sum _ fun j _ => ?_
-  refine Matrix.PosSemidef.mul_mul_conjTranspose_same ?_ _
-  exact (Matrix.posSemidef_transpose_iff.2
-    (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg (σ j)))).kronecker Matrix.PosSemidef.one
-
-private theorem blockSumPosLimit_mul_self_local {D b : ℕ} {Dj : Fin b → ℕ}
-    {ι : (j : Fin b) → Fin (Dj j) → Fin D}
-    (hι : ∀ j, Function.Injective (ι j))
-    (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
-    (hσ : ∀ j, (σ j).PosSemidef) :
-    blockSumPosLimit ι σ * blockSumPosLimit ι σ = blockSumGramLimit ι σ := by
-  rw [blockSumPosLimit,
-    sum_mul_conjTranspose_mul_sum_of_isometry
-      (fun j => conjTranspose_pairEmbedding_mul_self (hι j))
-      (fun j k h => conjTranspose_pairEmbedding_mul_eq_zero (hdisj j k h)),
-    blockSumGramLimit]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, ← Matrix.transpose_mul,
-    CFC.sqrt_mul_sqrt_self (σ j) (hσ j).nonneg]
-
 /-- Uniform square-root positive-part error bound for a nonempty site-dependent block sum.
 No strict positivity on the sector references `σ j` or lower bound on the block weights is
 required, and the prefactor `D ^ 3` depends only on the ambient bond dimension. -/
@@ -453,142 +381,65 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
   have hc : ∀ j, ‖c j‖ ≤ 1 := fun j => by
     dsimp [c]
     rw [norm_prod]
-    exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
   have hbD : b ≤ D := card_sector_le_ambient hdisj hDj
   have hDjD : ∀ j, Dj j ≤ D := fun j => card_sector_dim_le_ambient hι j
   let P_inf := blockSumPosLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j))
   have hσc : ∀ j, ((((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)).PosSemidef := fun j =>
     (hσ j).smul (Complex.zero_le_real.2 (sq_nonneg _))
-  have hP_psd : P_inf.PosSemidef := posSemidef_blockSumPosLimit_local ι _
+  have hP_psd : P_inf.PosSemidef := MPSTensor.posSemidef_blockSumPosLimit
   have hP_sq : P_inf * P_inf = blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) :=
-    blockSumPosLimit_mul_self_local hι hdisj hσc
-  have hgram_eq :
-      (physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)))ᴴ *
-          physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)) -
-        blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) =
-      ∑ j, ∑ k, if j = k then
-        (star (c j) * c j) • (pairEmbedding (ι j) *
-          ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-              physicalMatrix (MPSChainTensor.eval (Aj j)) -
-            (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (pairEmbedding (ι j))ᴴ)
-      else
-        (star (c j) * c k) • (pairEmbedding (ι j) *
-          ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-            physicalMatrix (MPSChainTensor.eval (Aj k))) * (pairEmbedding (ι k))ᴴ) := by
-    rw [gram_eval_inhomogeneousBlockSum hι hdisj Aj μ hn]
-    have hlim : blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) =
-        ∑ j, (star (c j) * c j) • (pairEmbedding (ι j) *
-          ((σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (pairEmbedding (ι j))ᴴ) := by
-      rw [blockSumGramLimit]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      have hsc : star (c j) * c j = ((‖c j‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, mul_comm, Complex.mul_conj', Complex.ofReal_pow]
-      rw [hsc, Matrix.transpose_smul, Matrix.smul_kronecker, Matrix.mul_smul, Matrix.smul_mul]
-    rw [hlim, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have hsplit : ∀ f : Fin b → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ,
-        ∑ k, f k = f j + ∑ k ∈ Finset.univ.erase j, f k := fun f =>
-      (Finset.add_sum_erase Finset.univ f (Finset.mem_univ j)).symm
-    rw [hsplit, hsplit (fun k => if j = k then _ else _)]
-    simp only [↓reduceIte, add_sub_right_comm]
-    congr 1
-    · rw [← smul_sub, ← Matrix.sub_mul, ← Matrix.mul_sub]
-    · refine Finset.sum_congr rfl fun k hk => ?_
-      have hne : j ≠ k := (Finset.ne_of_mem_erase hk).symm
-      simp only [hne, ↓reduceIte]
-      rfl
+    MPSTensor.blockSumPosLimit_mul_self hι hdisj hσc
   have hKnorm : ∀ j, ‖pairEmbedding (ι j)‖ ≤ 1 := fun j =>
     Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
       (conjTranspose_pairEmbedding_mul_self (hι j))
-  have hKHnorm : ∀ j, ‖(pairEmbedding (ι j))ᴴ‖ ≤ 1 := fun j => by
-    rw [Matrix.l2_opNorm_conjTranspose]; exact hKnorm j
+  have hB : 0 ≤ (D : ℝ) ^ 4 * δ := by positivity
+  -- Weights of modulus at most one and embeddings do not increase the norm.
+  have hterm : ∀ (j k : Fin b) (X : Matrix (Fin (Dj j) × Fin (Dj j)) (Fin (Dj k) × Fin (Dj k)) ℂ),
+      ‖X‖ ≤ (D : ℝ) ^ 4 * δ →
+      ‖(star (c j) * c k) • (pairEmbedding (ι j) * X * (pairEmbedding (ι k))ᴴ)‖ ≤
+        (D : ℝ) ^ 4 * δ := fun j k X hX => by
+    have h1 : ‖star (c j) * c k‖ ≤ 1 := by
+      rw [norm_mul, norm_star]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (hc j)).trans (hc k)
+    have h2 : ‖pairEmbedding (ι j) * X‖ ≤ (D : ℝ) ^ 4 * δ :=
+      (Matrix.l2_opNorm_mul _ _).trans
+        ((mul_le_of_le_one_left (norm_nonneg _) (hKnorm j)).trans hX)
+    have h3 : ‖pairEmbedding (ι j) * X * (pairEmbedding (ι k))ᴴ‖ ≤ (D : ℝ) ^ 4 * δ :=
+      (Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+        (by rw [Matrix.l2_opNorm_conjTranspose]; exact hKnorm k)).trans h2)
+    rw [norm_smul]
+    exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans h3
+  have hlim : blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) =
+      ∑ j, (star (c j) * c j) • (pairEmbedding (ι j) *
+        ((σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (pairEmbedding (ι j))ᴴ) := by
+    rw [blockSumGramLimit]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hsc : star (c j) * c j = ((‖c j‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, mul_comm, Complex.mul_conj', Complex.ofReal_pow]
+    rw [hsc, Matrix.transpose_smul, Matrix.smul_kronecker, Matrix.mul_smul, Matrix.smul_mul]
   have hgram_le :
       ‖(physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)))ᴴ *
           physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)) -
         P_inf * P_inf‖ ≤ (D : ℝ) ^ 6 * δ := by
-    rw [hP_sq, hgram_eq]
-    refine (norm_sum_le _ _).trans ?_
-    calc ∑ j, ‖∑ k, _‖
-        ≤ ∑ j, ∑ k, ‖if j = k then
-            (star (c j) * c j) • (pairEmbedding (ι j) *
-              ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                  physicalMatrix (MPSChainTensor.eval (Aj j)) -
-                (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (pairEmbedding (ι j))ᴴ)
-          else
-            (star (c j) * c k) • (pairEmbedding (ι j) *
-              ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                physicalMatrix (MPSChainTensor.eval (Aj k))) * (pairEmbedding (ι k))ᴴ)‖ :=
-          Finset.sum_le_sum fun j _ => norm_sum_le _ _
-      _ ≤ ∑ _j : Fin b, ∑ _k : Fin b, (D : ℝ) ^ 4 * δ := by
-          refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
-          split_ifs with hjk
-          · subst hjk
-            calc ‖(star (c j) * c j) • (pairEmbedding (ι j) *
-                    ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                        physicalMatrix (MPSChainTensor.eval (Aj j)) -
-                      (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) *
-                    (pairEmbedding (ι j))ᴴ)‖
-                ≤ ‖star (c j) * c j‖ * (‖pairEmbedding (ι j)‖ *
-                    ‖(physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                        physicalMatrix (MPSChainTensor.eval (Aj j)) -
-                      (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)‖ *
-                    ‖(pairEmbedding (ι j))ᴴ‖) := by
-                  rw [norm_smul]
-                  gcongr
-                  exact (Matrix.l2_opNorm_mul _ _).trans
-                    (mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
-              _ ≤ 1 * (1 * ((D : ℝ) ^ 4 * δ) * 1) := by
-                  have h1 : ‖star (c j) * c j‖ ≤ 1 := by
-                    rw [norm_mul, norm_star]
-                    calc ‖c j‖ * ‖c j‖ ≤ 1 * 1 :=
-                          mul_le_mul (hc j) (hc j) (norm_nonneg _) zero_le_one
-                      _ = 1 := one_mul 1
-                  have h2 : ‖(physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                        physicalMatrix (MPSChainTensor.eval (Aj j)) -
-                      (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)‖ ≤ (D : ℝ) ^ 4 * δ := by
-                    refine (norm_gram_sub_transpose_kronecker_le _ (σ j) (hσ j)).trans ?_
-                    exact mul_le_mul
-                      (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr (hDjD j)) 4)
-                      (hdiag j) (norm_nonneg _) (by positivity)
-                  gcongr
-                  · exact hKnorm j
-                  · exact hKHnorm j
-              _ = (D : ℝ) ^ 4 * δ := by ring
-          · calc ‖(star (c j) * c k) • (pairEmbedding (ι j) *
-                    ((physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                      physicalMatrix (MPSChainTensor.eval (Aj k))) *
-                    (pairEmbedding (ι k))ᴴ)‖
-                ≤ ‖star (c j) * c k‖ * (‖pairEmbedding (ι j)‖ *
-                    ‖(physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                      physicalMatrix (MPSChainTensor.eval (Aj k))‖ *
-                    ‖(pairEmbedding (ι k))ᴴ‖) := by
-                  rw [norm_smul]
-                  gcongr
-                  exact (Matrix.l2_opNorm_mul _ _).trans
-                    (mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
-              _ ≤ 1 * (1 * ((D : ℝ) ^ 4 * δ) * 1) := by
-                  have h1 : ‖star (c j) * c k‖ ≤ 1 := by
-                    rw [norm_mul, norm_star]
-                    calc ‖c j‖ * ‖c k‖ ≤ 1 * 1 :=
-                          mul_le_mul (hc j) (hc k) (norm_nonneg _) zero_le_one
-                      _ = 1 := one_mul 1
-                  have h2 : ‖(physicalMatrix (MPSChainTensor.eval (Aj j)))ᴴ *
-                        physicalMatrix (MPSChainTensor.eval (Aj k))‖ ≤ (D : ℝ) ^ 4 * δ := by
-                    refine (norm_gram_mixed_le _ _).trans ?_
-                    have hdim : (Dj j : ℝ) ^ 2 * (Dj k : ℝ) ^ 2 ≤ (D : ℝ) ^ 4 := by
-                      calc (Dj j : ℝ) ^ 2 * (Dj k : ℝ) ^ 2
-                          ≤ (D : ℝ) ^ 2 * (D : ℝ) ^ 2 := by
-                            gcongr
-                            · exact hDjD j
-                            · exact hDjD k
-                        _ = (D : ℝ) ^ 4 := by ring
-                    exact mul_le_mul hdim (hoff j k hjk) (ContinuousLinearMap.opNorm_nonneg _)
-                      (by positivity)
-                  gcongr
-                  · exact hKnorm j
-                  · exact hKHnorm k
-              _ = (D : ℝ) ^ 4 * δ := by ring
-      _ = (b : ℝ) ^ 2 * ((D : ℝ) ^ 4 * δ) := by
+    rw [hP_sq, gram_eval_inhomogeneousBlockSum hι hdisj Aj μ hn, hlim, ← Finset.sum_sub_distrib]
+    refine (norm_sum_le_of_le (n := fun _ : Fin b => ∑ _k : Fin b, (D : ℝ) ^ 4 * δ)
+      Finset.univ fun j _ => ?_).trans ?_
+    · rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ j), add_sub_right_comm,
+        ← smul_sub, ← Matrix.sub_mul, ← Matrix.mul_sub,
+        ← Finset.add_sum_erase Finset.univ (fun _ => (D : ℝ) ^ 4 * δ) (Finset.mem_univ j)]
+      refine (norm_add_le _ _).trans (add_le_add (hterm j j _ ?_)
+        ((norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => hterm j k _ ?_)))
+      · exact (norm_gram_sub_transpose_kronecker_le _ (σ j) (hσ j)).trans
+          (mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr (hDjD j)) 4)
+            (hdiag j) (norm_nonneg _) (by positivity))
+      · refine (norm_gram_mixed_le _ _).trans ?_
+        have hdim : (Dj j : ℝ) ^ 2 * (Dj k : ℝ) ^ 2 ≤ (D : ℝ) ^ 4 := by
+          rw [show (D : ℝ) ^ 4 = (D : ℝ) ^ 2 * (D : ℝ) ^ 2 by ring]; gcongr <;> exact hDjD _
+        exact mul_le_mul hdim (hoff j k (Finset.ne_of_mem_erase hk).symm)
+          (ContinuousLinearMap.opNorm_nonneg _) (by positivity)
+    calc ∑ _j : Fin b, ∑ _k : Fin b, (D : ℝ) ^ 4 * δ
+        = (b : ℝ) ^ 2 * ((D : ℝ) ^ 4 * δ) := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           ring
       _ ≤ (D : ℝ) ^ 2 * ((D : ℝ) ^ 4 * δ) := by gcongr

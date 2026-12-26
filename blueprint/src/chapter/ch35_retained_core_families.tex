@@ -1,8 +1,19 @@
 \section{Retained matrices and finite families of ordered cores}
 
-The identities below give supporting algebra for
+These identities are used for
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
-All products of site matrices retain their natural order.
+All products of site matrices are in their natural order.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_2,A_3,A_4}{mpo, gray}
+    \tndeclare{A_0^{[t]},A_{L-1}^{[t]}}{mpo, gray, bond[heavy]}
+    \tndeclare{A^{\mathrm{full}}_0,A^{\mathrm{full}}_{T-1}}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+    \tndeclare{D_t^{i,j}}{matrix, orange, bond[heavy]}
+    \tndeclare{F}{matrix, orange}
+    \tndeclare{\eta_0,\eta_1,\eta_4}{state, down, blue}
+    \tndeclare{\theta_0,\theta_1,\theta_4}{state, blue}
+\end{tntensors}
 
 \begin{definition}[An interval and its single retained complement]
     \label{def:retained_interval_coordinates}
@@ -21,7 +32,6 @@ All products of site matrices retain their natural order.
     Its inverse restricts a configuration to $J^c$ and to the sites $a+r$,
     $0\le r<L$. For local alphabet $\{0,\ldots,q-1\}$, denote the retained
     configuration set by $\mathcal R=\{0,\ldots,q-1\}^{J^c}$.
-    The complement is a single set: each site outside $J$ occurs once.
 \end{definition}
 
 \begin{definition}[The actual retained closing matrix]
@@ -64,7 +74,12 @@ All products of site matrices retain their natural order.
 \begin{proof}\leanok
     Split the ordered product into prefix, interval and suffix.
     Cyclicity gives $\operatorname{tr}(CPXS)=\operatorname{tr}(SCPX)$,
-    and $F=SCP$ by (\ref{eq:actual_retained_interval_closing}).
+    and $F=SCP$ by (\ref{eq:actual_retained_interval_closing}). For $T=5$ and
+    $J=\{2,3\}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ & \eta_0 & \eta_1 & & & \eta_4 \\ C & A_0 & A_1 & A_2 & A_3 & A_4 \\ & \theta_0 & \theta_1 & & & \theta_4 }
+            = \tn[trace]{ F & A_2 & A_3 } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Insertion of fixed configurations at the same trace dimension]
@@ -84,8 +99,8 @@ All products of site matrices retain their natural order.
         \mathcal T(A,C)(\sigma|_J,\tau|_J).
         \label{eq:retained_single_trace_insert}
     \end{align}
-    The restrictions to $J$ use its increasing enumeration. Both $L$ and
-    $T$ may vanish; no positivity assumption on $q$ or $\chi$ is imposed.
+    The restrictions to $J$ use its increasing enumeration. All of $L,T,q,\chi$ may
+    vanish.
 \end{lemma}
 \begin{proof}\leanok
     Use $A'_v=A_{v-a}$ inside $J$ and
@@ -116,7 +131,7 @@ All products of site matrices retain their natural order.
         \label{eq:trace_interval_slice_configuration_extend}
     \end{align}
     Restrictions to $J'$ use increasing coordinates. All chain lengths and
-    dimensions may vanish, subject only to the stated supplied data.
+    dimensions may vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:actual_retained_interval_trace,thm:retained_single_trace_insert}
@@ -129,7 +144,7 @@ All products of site matrices retain their natural order.
 
 \begin{definition}[The scalar-closed core at a retained matrix entry]
     \label{def:retained_stack_core}
-    \lean{MPOTensor.retainedStackCore,MPOTensor.exists_retainedStackCore_traceChainOperator}
+    \lean{MPOTensor.retainedStackCore}
     \leanok
     \uses{def:core_word_coefficients,def:trace_core_word_closing}
     Let $m$ be a finite retained index set, let
@@ -149,22 +164,25 @@ All products of site matrices retain their natural order.
         =\gamma_t^{i,j}\bigl((u_r,v_r)_{r=0}^{t-1}\bigr).
         \label{eq:retained_stack_closing_entries}
     \end{align}
-    For supplied interior tensors $A_v$, $0\le v<L$, let $A_v^{[t]}$ be
-    their existing $t$-layer stack, of virtual dimension $B^t$. Define
-    \begin{align}
-        W_t^{i,j}(\sigma,\tau)=\operatorname{tr}\left(
-        D_t^{i,j}\prod_{v=0}^{L-1}A_v^{[t]}(\sigma_v,\tau_v)\right).
-        \label{eq:retained_stack_core}
-    \end{align}
-    The closing matrix depends on $R,s,t,i,j$, independently of the interior
-    chain. In particular, no rank-one condition on that matrix is imposed.
+    For interior tensors $A_v$, $0\le v<L$, let $A_v^{[t]}$ be
+    the $t$-layer stack, of virtual dimension $B^t$. Define
+    \begin{tnmath}
+        \begin{equation}
+            W_t^{i,j} = \tn[trace]{ D_t^{i,j} & A_0^{[t]} & \cdots & A_{L-1}^{[t]} } .
+            \label{eq:retained_stack_core}
+        \end{equation}
+    \end{tnmath}
+    The closing matrix depends on $R,s,t,i,j$ and not on the interior
+    chain. It need not have rank one.
 \end{definition}
 
 \begin{lemma}[A finite family in natural physical order]
     \label{thm:finite_natural_retained_core_family}
     \lean{MPOTensor.exists_finite_natural_retained_core_family}
     \leanok
-    \uses{def:retained_interval_coordinates,def:retained_stack_core,def:trace_core_matrix_slice,thm:core_word_product,thm:trace_core_slice_words,thm:trace_core_open_square,thm:chain_fixed_configuration_extension}
+    \uses{def:retained_interval_coordinates, def:retained_stack_core, def:trace_core_matrix_slice,
+        thm:trace_core_slice_words, thm:trace_core_open_square,
+        thm:chain_fixed_configuration_extension}
     Fix $a+L\le T$, interior tensors $A_v$ of virtual dimension $B$, and
     a retained index set $m=\mathcal R$. Choose $R_{ab}\in\C^{m\times m}$
     and a list $s$ of $h$ affine steps on $m$.
@@ -187,14 +205,14 @@ All products of site matrices retain their natural order.
     dimensions are included whenever the stated retained data exist.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:retained_interval_coordinates,def:retained_stack_core,thm:core_word_product,thm:trace_core_slice_words,thm:trace_core_open_square,thm:chain_fixed_configuration_extension}
+    \uses{def:retained_interval_coordinates, def:retained_stack_core, thm:trace_core_slice_words,
+        thm:trace_core_open_square, thm:chain_fixed_configuration_extension}
     Expand the ordered affine product over words of each length $0\le t\le h$.
     Resolve every retained coefficient on the matrix units of $m$. For fixed
     $t,i,j$, the scalar word coefficients are exactly
     (\ref{eq:retained_stack_scalar_coefficient}). Their joint closing matrix
-    therefore gives the core (\ref{eq:retained_stack_core}). Enumerate the
-    finite set $\{0,\ldots,h\}\times m\times m$ to obtain the literal family
-    in (\ref{eq:finite_natural_retained_core_family}).
+    therefore gives the core (\ref{eq:retained_stack_core}). Enumerate
+    $\{0,\ldots,h\}\times m\times m$.
 
     A trace-closed chain of virtual dimension $B^t$ has open-boundary bond
     bound $(B^t)^2$. Inserting fixed retained configurations outside the
@@ -208,15 +226,18 @@ All products of site matrices retain their natural order.
     \lean{MPOTensor.prod_actual_natural_affine_eq}
     \leanok
     \uses{def:retained_interval_coordinates,def:actual_retained_interval_closing}
-    Fix $a+L\le T$. For supplied full-chain tensors $A^{\mathrm{full}}_v$
+    Fix $a+L\le T$. For full-chain tensors $A^{\mathrm{full}}_v$
     of virtual dimension $B$ and cap $C\in\C^{B\times B}$, define
+    \begin{tnmath}
+        \[ H = \tn[trace]{ C & A^{\mathrm{full}}_0 & \cdots & A^{\mathrm{full}}_{T-1} } \]
+    \end{tnmath}
+    and
     \begin{align}
-        H(\sigma,\tau)      & =\operatorname{tr}\left(
-        C\prod_{v=0}^{T-1}A^{\mathrm{full}}_v(\sigma_v,\tau_v)\right),\notag \\
-        A^{\mathrm{int}}_r  & =A^{\mathrm{full}}_{a+r}, &
-        R_{ab}(\eta,\theta) & =F(\eta,\theta)_{ba}.
+        A^{\mathrm{int}}_r & =A^{\mathrm{full}}_{a+r}, &
+        R_{ab}(\eta,\theta) & =F(\eta,\theta)_{ba},
         \label{eq:actual_natural_affine_data}
     \end{align}
+    with the matrix $F$ of (\ref{eq:actual_retained_interval_closing}).
     For every ordered list $s=((K_v,c_v))_{v=0}^{h-1}$ on $\mathcal R$,
     \begin{align}
         \prod_{v=0}^{h-1}\left((K_v\otimes I)^e+c_vH\right)
@@ -224,19 +245,13 @@ All products of site matrices retain their natural order.
         \sum_{a,b}(c_vR_{ab})\otimes N_{ab}(A^{\mathrm{int}})\right)\right)^e.
         \label{eq:actual_natural_affine_product}
     \end{align}
-    Here $F$ is exactly the suffix-cap-prefix matrix of
-    (\ref{eq:actual_retained_interval_closing}). The identity concerns the
-    supplied trace operator $H$; no identification with another Hamiltonian
-    is assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:retained_interval_coordinates,def:actual_retained_interval_closing}
-    Split the ordered full-chain product into prefix, interval and suffix.
-    Cyclicity of the trace moves the suffix before the cap, giving $F=SCP$.
+    Split the ordered full-chain product into prefix, interval and suffix;
+    cyclicity of the trace gives $F=SCP$.
     Expanding the trace over its two virtual indices gives
-    $H^{{e}^{-1}}=\sum_{a,b}R_{ab}\otimes N_{ab}(A^{\mathrm{int}})$;
-    the reversed indices in $F_{ba}$ come from the trace pairing.
-    Transport preserves sums, scalar multiplication and ordered products.
-    Applying it to each affine factor proves
-    (\ref{eq:actual_natural_affine_product}).
+    $H^{{e}^{-1}}=\sum_{a,b}R_{ab}\otimes N_{ab}(A^{\mathrm{int}})$,
+    with the reversed indices of the trace pairing.
+    Transport by $e$ preserves sums and ordered products.
 \end{proof}

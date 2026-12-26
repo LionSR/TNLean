@@ -1,4 +1,12 @@
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, sufficiency
@@ -11,6 +19,8 @@ layer meets its adjoint placed on the same leg by the shifted layer.
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648), "if" direction read
 for the standard forms. Milestone M-A, Theorem A3 (first assertion).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix
@@ -68,8 +78,8 @@ theorem twoSiteCircuit_eq_of_gate_gauges [NeZero N]
       twoSiteShiftedLayer (N := N) v * twoSiteUnshiftedLayer (N := N) u := by
   have hxy : ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ))ᴴ *
       ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) = 1 := by
-    have hx : (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)ᴴ * x = 1 := Matrix.mem_unitaryGroup_iff'.mp x.2
-    have hy : (y : Matrix (Fin r) (Fin r) ℂ)ᴴ * y = 1 := Matrix.mem_unitaryGroup_iff'.mp y.2
+    have hx : (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)ᴴ * x = 1 := Matrix.mem_unitaryGroup_iff'.mp x.property
+    have hy : (y : Matrix (Fin r) (Fin r) ℂ)ᴴ * y = 1 := Matrix.mem_unitaryGroup_iff'.mp y.property
     rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hx, hy,
       Matrix.one_kronecker_one]
   rw [Matrix.star_eq_conjTranspose, Matrix.star_eq_conjTranspose, twoSiteShiftedLayer_mul_kron,

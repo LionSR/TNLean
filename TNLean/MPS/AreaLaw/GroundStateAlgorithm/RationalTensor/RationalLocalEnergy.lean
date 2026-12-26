@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.LocalOperatorExpansion
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.LocalOperatorExpansion
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -16,6 +18,8 @@ is evaluated by sequential weighted mixed-transfer contraction. Only the
 rational local operator entries and the two rational MPS representations
 are used in this calculation.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped BigOperators Kronecker InnerProductSpace Matrix
@@ -111,7 +115,7 @@ theorem decode_twoSiteMatrixElementOfRationalParameters_eq_sum {q Da Db n : ℕ}
         decodeRationalComplex (K (a, c) (b, d)) *
           decodeRationalComplex (weightedOverlapOfRationalParameters A B capA capB PA PB
             (twoSiteMatrixUnitCodeFactors p r a b c d)) := by
-  simp only [twoSiteMatrixElementOfRationalParameters, decodeRationalComplex_fintype_sum,
+  simp only [twoSiteMatrixElementOfRationalParameters, decodeRationalComplex_finset_sum,
     RationalComplexCode.decode_mul]
   exact sum_flat_twoSiteLabels (q := q) (α := ℂ) (fun a b c d ↦
     decodeRationalComplex (K (a, c) (b, d)) *
@@ -176,7 +180,7 @@ theorem decode_matrixElementOfLocalTerms {q Da Db n m : ℕ}
     decodeRationalComplex (matrixElementOfLocalTerms A B capA capB PA PB p r K) =
       (star (decodeRationalComplex capA) * decodeRationalComplex capB) *
         (star A.coeff ⬝ᵥ ((∑ i, X i) *ᵥ B.coeff)) := by
-  rw [matrixElementOfLocalTerms, decodeRationalComplex_fintype_sum]
+  rw [matrixElementOfLocalTerms, decodeRationalComplex_finset_sum]
   simp only [Matrix.sum_mulVec, dotProduct_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦
     decode_twoSiteMatrixElementOfRationalParameters A B capA capB PA PB hPA hPB

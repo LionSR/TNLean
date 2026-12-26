@@ -3,19 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
 import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
 import QICLean.Analysis.Projection.RegionalEnergyCalibration
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.LowEnergy.Coordinates
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import TNLean.Algebra.MinEigenvalueOrder
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Regional coordinates and energy of the central soft replacement
@@ -42,6 +53,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_soft_parent_structure`: the actual central soft replacement inside
   a parent interval.
 -/
+
+@[expose] public section
 
 section SoftParentStructure
 
@@ -167,16 +180,17 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let Cross := Finset.univ.filter
     (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, u, v, r} : Finset ℕ))
   let Y := Ψ.partialHamiltonian Cross
-  have hp0 (i) : 0 ≤ Ψ.term i := ManyBody.Interaction.restrict_term_nonneg (h0 i)
-  have hp1 (i) : Ψ.term i ≤ 1 := ManyBody.Interaction.restrict_term_le_one (h1 i)
-  obtain ⟨hCross, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
-      _hH, _bH, _aH, _hEigH, hfamily⟩ :=
-    exists_five_region_soft_residuals hq hlu huv hvr hrL Ψ hp0 hp1
+  have hp0 (i) : 0 ≤ Ψ.term i := ManyBody.LocalInteraction.restrict_term_nonneg (h0 i)
+  have hp1 (i) : Ψ.term i ≤ 1 := ManyBody.LocalInteraction.restrict_term_le_one (h1 i)
+  with_reducible_and_instances
+    obtain ⟨hCross, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
+        _hH, _bH, _aH, _hEigH, hfamily⟩ :=
+      exists_five_region_soft_residuals hq hlu huv hvr hrL Ψ hp0 hp1
   obtain ⟨_hk, _hR, _hsA, hA, hYpos, hYcap, _hCross', hsum0⟩ :=
     ManyBody.BondInteraction.five_region_original_bond_data L q l u v r hlu huv hvr hrL Ψ hp0 hp1
   have he0 (j : Fin 5) : 0 ≤ e j :=
     (hA j).1.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx
-  have hP : Ψ.hamiltonian = P := ManyBody.Interaction.hamiltonian_restrict Φ _
+  have hP : Ψ.hamiltonian = P := ManyBody.LocalInteraction.hamiltonian_restrict Φ _
   have hsum : P = (∑ j, A j) + Y := hP.symm.trans hsum0
   let s := ∑ j, e j
   let C := P - (s : ℂ) • 1
@@ -191,8 +205,9 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let F := fun j : Fin 5 ↦ (pvec j : ℂ) • 1 +
     cfc (Real.softTruncation t m) (A j - (pvec j : ℂ) • 1)
   let B0 := (∑ j, ((if j ∈ S then F j else A j) - (e j : ℂ) • 1)) + Y
-  obtain ⟨mu, w, hB0, hBpos0, hBC0, hw, hBw0, hBlow0, hmuD, hmuE, _hmuC,
-      bG, aG, hEigG, _hforward, hreverse⟩ := hfamily S pvec t m hpL hpU ht hm
+  with_reducible_and_instances
+    obtain ⟨mu, w, hB0, hBpos0, hBC0, hw, hBw0, hBlow0, hmuD, hmuE, _hmuC,
+        bG, aG, hEigG, _hforward, hreverse, -⟩ := hfamily S pvec t m hpL hpU ht hm
   have hF2 : F 2 = (p : ℂ) • 1 +
       cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) := by
     simp only [F, pvec, Function.update_self]
@@ -226,17 +241,16 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
     exact heq ▸ hfull
   have hBC : B ≤ C := by
     change B0 ≤ Ψ.hamiltonian - (s : ℂ) • 1 at hBC0
-    rw [hB0eq, hP] at hBC0
-    exact hBC0
+    rwa [hB0eq, hP] at hBC0
   have hBw : B *ᵥ w = (mu : ℂ) • w := hB0eq ▸ hBw0
   have hBlow : (B - (mu : ℂ) • 1).PosSemidef := hB0eq ▸ hBlow0
   have hmu10 : -10 ≤ mu := by
     simpa only [S, Finset.card_singleton, Nat.cast_one, mul_one] using hmuD
   refine ⟨mu, w, hB, hBpos, hBC, hw, hBw, hBlow, hmu10, hmuE, ?_, ?_⟩
-  · have hA0 : A 0 = 0 := ManyBody.Interaction.partialHamiltonian_restrict_eq_zero
+  · have hA0 : A 0 = 0 := ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero
       (s := Finset.univ.filter fun i : Fin (L - 1) ↦ 0 ≤ i.val ∧ i.val + 1 < l)
       fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
-    have hA4 : A 4 = 0 := ManyBody.Interaction.partialHamiltonian_restrict_eq_zero
+    have hA4 : A 4 = 0 := ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero
       (s := Finset.univ.filter fun i : Fin (L - 1) ↦ r ≤ i.val ∧ i.val + 1 < L)
       fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
     have hcard1 : (I 1).card ≤ 2 * ell :=
@@ -259,8 +273,9 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
     have hform : B0 = (∑ j : Fin 5, ((if j = 2 then
         (p : ℂ) • 1 + cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) else A j) -
           (e j : ℂ) • 1)) + Y := by
-      dsimp only [B0]
-      congr 1
+      simp only [B0, S, Finset.mem_singleton]
+      exact congrArg (· + Y) (Finset.sum_congr rfl fun j _ ↦ congrArg (· - (e j : ℂ) • 1)
+        (ite_congr rfl (fun hj ↦ by rw [hj, hF2]) fun _ ↦ rfl))
     have hcap0 := middle_soft_parent_cap A e Y p t (2 * (ell : ℝ))
       (2 * (ell : ℝ)) m he0 hpu hX ht (by omega) hA0 hA4 hcap1 hcap3 hcapY
     let cap := t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 4
@@ -277,22 +292,18 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
         _ = (cap - mu) • 1 := (sub_smul cap mu 1).symm
         _ ≤ (cap + 10) • 1 := smul_le_smul_of_nonneg_right (by linarith only [hmu10]) zero_le_one
     have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
-    have hnorm := (CStarAlgebra.norm_le_iff_le_algebraMap (B - (mu : ℂ) • 1)
-      (by dsimp only [cap]; positivity : 0 ≤ cap + 10) hBlow.nonneg).mpr
-        (by simpa only [Algebra.algebraMap_eq_smul_one] using hCcap)
-    dsimp only [cap] at hnorm
-    linarith only [hnorm]
+    refine ((CStarAlgebra.norm_le_iff_le_algebraMap _ (by positivity : 0 ≤ cap + 10)
+      hBlow.nonneg).mpr (by simpa only [Algebra.algebraMap_eq_smul_one] using hCcap)).trans_eq ?_
+    dsimp only [cap]
+    ring
   · intro T ht48 hT48
     let U0 := 2 * (10 + 3 * (Cross.card : ℝ) + 2)
     have hcardC : (Cross.card : ℝ) ≤ 4 := by exact_mod_cast hCross
     have hU0 : U0 ≤ 48 := by dsimp only [U0]; linarith only [hcardC]
-    have hscale : 2 * (0 + 10 * (S.card : ℝ) + 3 * (Cross.card : ℝ) + 2) ≤ t := by
+    have hU0' : 2 * (0 + 10 * (S.card : ℝ) + 3 * (Cross.card : ℝ) + 2) ≤ 48 := by
       simpa only [U0, S, Finset.card_singleton, Nat.cast_one, _root_.mul_one,
-        _root_.zero_add] using hU0.trans ht48
-    have hcut : 2 * (0 + 10 * (S.card : ℝ) + 3 * (Cross.card : ℝ) + 2) ≤ T := by
-      simpa only [U0, S, Finset.card_singleton, Nat.cast_one, _root_.mul_one,
-        _root_.zero_add] using hU0.trans hT48
-    have hrev0 := hreverse 0 T le_rfl hscale hcut
+        _root_.zero_add] using hU0
+    have hrev0 := hreverse 0 T le_rfl (hU0'.trans ht48) (hU0'.trans hT48)
     change ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
         (Ψ.hamiltonian - (s : ℂ) • 1 - B0)).domRestrict
         (Submodule.spectralSpanLE bG aG (mu + 0))‖ ≤
@@ -305,29 +316,13 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
         (Submodule.spectralSpanLE bG aG (mu + 0))‖ ≤
           8 * (Cross.card : ℝ) * Real.exp (-(T - U0) / 8) + (t / (m : ℝ)) * (T / t) ^ m := by
       simpa only [_root_.mul_one, _root_.one_mul, _root_.zero_add] using hrev0
-    let wE : EuclideanSpace ℂ (Fin L → Fin q) :=
-      (EuclideanSpace.equiv (Fin L → Fin q) ℂ).symm w
-    have hwnorm : ‖wE‖ = 1 := by
-      have hsquare := re_star_dotProduct_self_eq_norm_sq w
-      rw [hw] at hsquare
-      change (1 : ℝ) = ‖wE‖ ^ 2 at hsquare
-      nlinarith only [hsquare, norm_nonneg wE]
-    have hwEigen : toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) B0 wE =
-        (mu : ℂ) • wE := by
-      change (EuclideanSpace.equiv (Fin L → Fin q) ℂ).symm (B0 *ᵥ w) = _
-      have hBw' : B0 *ᵥ w = (mu : ℂ) • w := hBw0
-      rw [hBw', map_smul]
-    have hEig : ∀ j, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) B0 (bG j) =
-        (aG j : ℂ) • bG j := hEigG
     have hshift := energy_sub_eigenvalue_le_norm_spectral_residual C B0 E mu (mu + 0)
-      hE' bG aG hEig wE hwnorm hwEigen (by simp only [_root_.add_zero]; exact le_rfl)
+      hE' bG aG hEigG _ (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hw)
+      (congrArg (WithLp.toLp 2) hBw0) (add_zero mu).ge
     refine ⟨sub_nonneg.mpr hmuE, (hshift.trans hres).trans ?_⟩
-    apply _root_.add_le_add _ (le_refl _)
-    apply mul_le_mul
+    gcongr ?_ * Real.exp ?_ + _
     · linarith only [hcardC]
-    · exact Real.exp_le_exp.mpr (by linarith only [hU0])
-    · exact Real.exp_nonneg _
-    · norm_num
+    · linarith only [hU0]
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -341,6 +336,29 @@ open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- An eigenvector of a shift `P - s • 1` is an eigenvector of `P` with shifted eigenvalue. -/
+private theorem mulVec_eq_add_smul_of_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
+    {P : Matrix n n ℂ} {z : n → ℂ} {E s : ℝ} (h : (P - (s : ℂ) • 1) *ᵥ z = (E : ℂ) • z) :
+    P *ᵥ z = ((E + s : ℝ) : ℂ) • z := by
+  rw [sub_mulVec, smul_mulVec, one_mulVec] at h
+  rw [Complex.ofReal_add, add_smul]
+  exact sub_eq_iff_eq_add.mp h
+
+/-- The quadratic form of a shifted difference of matrices, for arbitrary indices. -/
+private theorem re_inner_toEuclideanCLM_add_smul_one_sub {n : Type*} [Fintype n] [DecidableEq n]
+    (A B : Matrix n n ℂ) (c : ℝ) (g : EuclideanSpace ℂ n) :
+    (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g) g).re =
+      (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) A g) g).re + c * ‖g‖ ^ 2 -
+        (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) B g) g).re := by
+  have h : toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A g + (c : ℂ) • g -
+        toEuclideanCLM (n := n) (𝕜 := ℂ) B g :=
+    congrArg (WithLp.toLp 2) (by rw [sub_mulVec, add_mulVec, smul_mulVec, one_mulVec] :
+      (A + (c : ℂ) • 1 - B) *ᵥ g.ofLp = A *ᵥ g.ofLp + (c : ℂ) • g.ofLp - B *ᵥ g.ofLp)
+  rw [h, inner_sub_left, inner_add_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
+    Complex.add_re, Complex.re_ofReal_mul]
+  rw [show (inner ℂ g g).re = ‖g‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) g]
 
 /-- Original bonds construct a native positive centered soft
 operator, its true attained energy and a norm bound independent of the
@@ -396,25 +414,20 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
   let A := fun j : Fin 5 ↦ Ψ.partialHamiltonian (I j)
   obtain ⟨e, x, z, E, hx, hxe, he, _he0, hz, hHz, hE, _hE0, _hE4, hfamily⟩ :=
     exists_soft_parent_structure hq hlu huv hvr hrL hleft hright Φ h0 h1
-  have hAM : A 2 = M := ManyBody.Interaction.partialHamiltonian_restrict_of_forall
+  have hAM : A 2 = M := ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall
     (s := Finset.univ.filter fun i : Fin (L - 1) ↦ u ≤ i.val ∧ i.val + 1 < v)
     fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
   let s := ∑ j, e j
   let eP := E + s
-  have hPz : P *ᵥ z = (eP : ℂ) • z := by
-    have hh := hHz
-    change (P - (s : ℂ) • 1) *ᵥ z = (E : ℂ) • z at hh
-    rw [sub_mulVec, smul_mulVec, one_mulVec] at hh
-    dsimp only [eP]
-    rw [Complex.ofReal_add, add_smul]
-    exact sub_eq_iff_eq_add.mp hh
+  have hPz : P *ᵥ z = (eP : ℂ) • z := mulVec_eq_add_smul_of_sub_smul_one hHz
   have hPmin : (P - (eP : ℂ) • 1).PosSemidef := by
     convert hE using 1
     dsimp only [eP]
     rw [Complex.ofReal_add, add_smul]
     abel
-  obtain ⟨e0, x0, hx0, hPx0, hP0, _hPnorm, hGenergy, _hprojection⟩ :=
-    exists_regional_ground_energy_bound hq (hlu.trans (huv.trans hvr)) hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e0, x0, hx0, hPx0, hP0, _hPnorm, hGenergy, _hprojection⟩ :=
+      exists_regional_ground_energy_bound hq (hlu.trans (huv.trans hvr)) hrL Φ h0 h1
   have heP : e0 = eP := groundEnergy_eq_of_normalized_eigenvectors P e0 eP x0 z
     hPx0 hx0 hPz hz hP0 hPmin
   have hMxe : M *ᵥ x = (e 2 : ℂ) • x := by rw [← hAM]; exact hxe 2
@@ -442,49 +455,30 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
     dsimp only [Csoft, B, R, eSoft]
     rw [Complex.ofReal_add, add_smul]
     abel
-  have hPs : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) P J :=
-    ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds L q l r Φ
-  have hMs : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) M J := by
+  let V := ManyBody.supportedOperators (fun _ ↦ Fin q) J
+  have hPV : P ∈ V := ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds L q l r Φ
+  have hMV : M ∈ V := by
     apply (ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds L q u v Φ).mono
     intro i hi
     simp only [J, mem_interval] at hi ⊢
     omega
-  let V := ManyBody.supportedOperators (fun _ ↦ Fin q) J
-  have hPV : P ∈ V := hPs
-  have hMV : M ∈ V := hMs
-  have hIV : (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ∈ V :=
-    (one_mem (ManyBody.supportedOperators _ J))
-  have hXV : M - (p : ℂ) • 1 ∈ V := sub_mem hMV (SMulMemClass.smul_mem _ hIV)
-  have hFV : cfc (Real.softTruncation t m) (M - (p : ℂ) • 1) ∈ V :=
-    ManyBody.cfc_mem_supportedOperators _ hXV
-  have hCV : Csoft ∈ V :=
-    sub_mem (sub_mem (add_mem (add_mem (sub_mem hPV hMV)
-      (SMulMemClass.smul_mem _ hIV)) hFV) (SMulMemClass.smul_mem _ hIV))
-          (SMulMemClass.smul_mem _ hIV)
+  have hs (c : ℂ) : c • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ∈ V :=
+    SMulMemClass.smul_mem _ (one_mem V)
+  have hCV : Csoft ∈ V := sub_mem (sub_mem (add_mem (add_mem (sub_mem hPV hMV) (hs _))
+    (ManyBody.cfc_mem_supportedOperators _ (sub_mem hMV (hs _)))) (hs _)) (hs _)
   obtain ⟨K, hK, hKnorm, hLift⟩ :=
     ManyBody.IsSupportedOn.exists_posSemidef_localLift_norm_le hCV hBlow budget hnorm
   have hRnative : R = ManyBody.place (X := fun _ ↦ Fin q) J K + (eSoft : ℂ) • 1 := by
     rw [← hLift, hCraw]
     abel
-  have hRw : R *ᵥ w = (eSoft : ℂ) • w := by
-    change (R - (s : ℂ) • 1) *ᵥ w = (mu : ℂ) • w at hBw
-    rw [sub_mulVec, smul_mulVec, one_mulVec] at hBw
-    dsimp only [eSoft]
-    rw [Complex.ofReal_add, add_smul]
-    exact sub_eq_iff_eq_add.mp hBw
+  have hRw : R *ᵥ w = (eSoft : ℂ) • w := mulVec_eq_add_smul_of_sub_smul_one hBw
   refine ⟨eSoft, K, w, hK, hKnorm, hRnative, hw, hRw, ?_, ?_, ?_⟩
   · exact hCraw ▸ hBlow
   · exact hCraw ▸ hnorm
   · intro T ht48 hT48 rho
     obtain ⟨_hmuLower, hmuUpper⟩ := hshift T ht48 hT48
     have hrho : E - mu ≤ rho := hmuUpper
-    have hSoftle : eSoft ≤ eP := by
-      dsimp only [eSoft, eP]
-      exact _root_.add_le_add hmuE (le_refl s)
-    have hDiff : eP - eSoft = E - mu := by dsimp only [eP, eSoft]; ring
-    refine ⟨hSoftle, ?_, ?_⟩
-    · rw [hDiff]
-      exact hrho
+    refine ⟨add_le_add_left hmuE s, by dsimp only [eP, eSoft]; linarith only [hrho], ?_⟩
     · intro g hg
       have horder : Csoft ≤ (P - (eP : ℂ) • 1) + ((E - mu : ℝ) : ℂ) • 1 := by
         calc
@@ -494,20 +488,14 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
             rw [Complex.ofReal_add, Complex.ofReal_sub, add_smul, sub_smul]
             abel
       have hform := (le_iff.mp horder).isPositive_toEuclideanCLM.re_inner_nonneg_left g
-      simp only [map_sub, map_add, map_smul, map_one, _root_.sub_apply, _root_.add_apply,
-        _root_.smul_apply, one_apply_eq_self, inner_sub_left, inner_add_left,
-        inner_smul_left, RCLike.re_to_complex, Complex.conj_ofReal,
-        Complex.re_ofReal_mul] at hform
-      have hself : (inner ℂ g g).re = ‖g‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) g
-      rw [hself] at hform
+      rw [RCLike.re_to_complex, re_inner_toEuclideanCLM_add_smul_one_sub] at hform
       have horiginal : (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
           (P - (eP : ℂ) • 1) g) g).re ≤ 2 * ‖g‖ ^ 2 := by
         rw [← heP]
         exact hGenergy g (by convert hg using 0)
-      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal
+      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal hform
       rw [← hLift]
-      nlinarith only [hform, horiginal,
-        mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖)]
+      linarith only [mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖), hrho, hform, horiginal]
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -550,9 +538,8 @@ private theorem ne_bot_of_finrank_eq_groundSpace {σ : Type*} [Fintype σ] [Deci
     {T : Submodule ℂ (EuclideanSpace ℂ σ)} (hT : Module.finrank ℂ T = Module.finrank ℂ
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH))) :
     T ≠ ⊥ := by
-  obtain ⟨j, hj⟩ := minEigenvalue_achieved hH
-  have hGne := hH.spectralSpanLE_ne_bot_of_mem_spectrum
-    (hj ▸ hH.eigenvalues_mem_spectrum_real j) le_rfl
+  have hGne := hH.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl
+  rw [add_zero] at hGne
   exact Submodule.one_le_finrank_iff.mp (hT ▸ Submodule.one_le_finrank_iff.mpr hGne)
 
 /-- The literal soft replacement of a positive middle term in a positive parent term is
@@ -572,7 +559,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (hell : 21 ≤ ell) (hcount : 50 * ell ^ 2 ≤ D)
     (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
     (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
@@ -651,7 +638,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   have htauSmall : tau ≤ 1 / 100 := by
     apply htau.trans
     apply one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 100)
-    have hDR : (2 : ℝ) ≤ D := by exact_mod_cast hD
+    have hDR : (2 : ℝ) ≤ D := by exact_mod_cast (show 2 ≤ D by nlinarith)
     linarith only [hDR]
   obtain ⟨eP, eM, xP, xM, hxP, hPxP, hPmin, hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_parent_energy_bound hq hlu huv hvr hrL hleft hright Φ h0 h1
@@ -660,24 +647,21 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   have hKraw : Kraw.IsHermitian := (isSelfAdjoint_soft_replacement
     (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
       p (Real.softTruncation 768 12)).isHermitian.submatrix native
-  obtain ⟨eSoft, K, w, hK, _hKnorm, hR, hw, hRw, hC, hCnorm, hresidual⟩ :=
-    hsoft p 768 12 hpl hpu (by norm_num) (by norm_num)
-  obtain ⟨hSoftLE, hShift, hGenergy⟩ := hresidual 384 (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨eSoft, K, w, hK, _hKnorm, hR, hw, hRw, hC, hCnorm, hresidual⟩ :=
+      hsoft p 768 12 hpl hpu (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨hSoftLE, hShift, hGenergy⟩ := hresidual 384 (by norm_num) (by norm_num)
   norm_num only at hShift hGenergy hCnorm
   have hrhoEq : 32 * Real.exp (-42) + (1 : ℝ) / 64 = rho := by norm_num [rho]
   rw [hrhoEq] at hShift hGenergy
-  have hNormD : ‖R - (eSoft : ℂ) • 1‖ ≤ (D : ℝ) := by
-    have hbudget : 768 * (1 + Real.log (12 : ℝ)) + 4 * (ell : ℝ) + 14 ≤ D := by
-      linarith only [hnorm.2]
-    exact hCnorm.trans hbudget
+  have hNormD : ‖R - (eSoft : ℂ) • 1‖ ≤ (D : ℝ) := hCnorm.trans (by linarith only [hnorm.2])
   have hCeq : R - (eSoft : ℂ) • 1 =
       ManyBody.place (X := fun _ ↦ Fin q) J K := sub_eq_iff_eq_add.mpr hR
   have hGenergyC : ∀ g ∈ G,
       RCLike.re (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-        (R - (eSoft : ℂ) • 1) g) g) ≤ (2 + rho) * ‖g‖ ^ 2 := by
-    intro g hg
-    rw [hCeq]
-    exact hGenergy g (by convert hg using 0)
+        (R - (eSoft : ℂ) • 1) g) g) ≤ (2 + rho) * ‖g‖ ^ 2 :=
+    fun g hg ↦ hCeq ▸ hGenergy g (by convert hg using 0)
   have hRnative : R = ManyBody.place (X := fun _ ↦ Fin q) J
       (K + (eSoft : ℂ) • 1) := by
     rw [ManyBody.place_add, ManyBody.place_smul, ManyBody.place_one]
@@ -687,12 +671,9 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     change ManyBody.cutOperator J R (x, y0) (y, y0) = _
     rw [hRnative, ManyBody.cutOperator_place]
     simp
-  have hRawLift : R = ManyBody.place (X := fun _ ↦ Fin q) J Kraw := by
-    rw [hNative]
-    exact hRnative
+  have hRawLift : R = ManyBody.place (X := fun _ ↦ Fin q) J Kraw := hNative ▸ hRnative
   have hRawLower : (Kraw - (eSoft : ℂ) • 1).PosSemidef := by
-    rw [hNative, add_sub_cancel_right]
-    exact hK
+    rwa [hNative, add_sub_cancel_right]
   refine ⟨hKraw, eSoft, w, hRawLift, hw, hRw, hRawLower, hSoftLE, hShift, ?_⟩
   intro k hlk hkr S1 S2 hS1 hS2 W V
   have hmerged := isViable_adjacentIntervalMerge hlk hkr G S1 S2 hS1 hS2
@@ -707,13 +688,8 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   let U := (V.tensorProd
     (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)))).comap
       coords.toLinearEquiv.toLinearMap
-  have hmapU : U.map coords.toLinearEquiv.toLinearMap = V.tensorProd
-      (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q))) :=
-    Submodule.map_comap_eq_of_surjective coords.surjective _
-  have hUT : Submodule.IsCloseTo loss U T := by
-    apply (Submodule.isCloseTo_map_iff coords).mp
-    rw [hmapU]
-    exact hV
+  have hUT : Submodule.IsCloseTo loss U T :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hV
   have hproject := hGT.map_starProjection_energy_le_three_of_close_target hUT
     (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (R - (eSoft : ℂ) • 1))
     hC.isPositive_toEuclideanCLM hGenergyC hNormD hrho0 hrho.le
@@ -731,29 +707,10 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     change (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
       (R - (eSoft : ℂ) • 1) z) z).re ≤ 3 * ‖z‖ ^ 2 at hzenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one R eSoft z] at hzenergy
-    nlinarith only [hzenergy]
-  have hConj := Entropy.regionTensorCoordinates_conjugation_localLift q J Kraw
-  have hTA : coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) R z) =
-      TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (coords z) := by
-    have hh := congrArg (fun f ↦ f (coords z)) hConj
-    change coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J Kraw) (coords.symm (coords z))) = _ at hh
-    rw [coords.symm_apply_apply, ← hRawLift] at hh
-    exact hh
-  have hTensorEnergy : (inner ℂ
-      (TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (coords z)) (coords z)).re ≤
-      (eSoft + 3) * ‖coords z‖ ^ 2 := by
-    rw [← hTA, coords.inner_map_map, coords.norm_map]
-    exact hRawEnergy
-  have hTensorNe : coords z ≠ 0 := by
-    intro hz
-    exact hzne (coords.injective (hz.trans coords.map_zero.symm))
-  obtain ⟨n, hn, hlower, hupper⟩ := hKraw.exists_compression_min_between_of_tensor_energy
-    V eSoft (eSoft + 3) hRawLower hzU hTensorNe hTensorEnergy
+    linarith only [hzenergy]
+  with_reducible_and_instances
+    obtain ⟨n, hn, hlower, hupper⟩ := Entropy.exists_compression_min_between_of_place_energy
+      hKraw V eSoft (eSoft + 3) hRawLower hzU hzne (hRawLift ▸ hRawEnergy)
   let hSym := V.orthogonalCompression_isSymmetric
     (isSymmetric_toEuclideanLin_iff.mpr hKraw)
   change hSym.eigenvalues hn (Fin.last n) ≤ eSoft + 3 at hupper
@@ -841,9 +798,10 @@ theorem exists_native_soft_word_compressed_energy_estimate
   intro _ _ _ _ _ _ _ _ _ _ _ hdimT hGT hword
   obtain ⟨htau0, htau, hloss0, hloss⟩ :=
     Real.soft_regional_filter_precision_bounds D s hD hsample
-  exact exists_native_soft_word_compressed_energy_estimate_of_precision
-    hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
-    Φ h0 h1 T F (by convert hdimT using 0) hGT hword
+  with_reducible_and_instances
+    exact exists_native_soft_word_compressed_energy_estimate_of_precision
+      hq hlu huv hvr hrL hleft hright hell hcount htau0 htau hloss0 hloss
+      Φ h0 h1 T F (by convert hdimT using 0) hGT hword
 
 end TNLean.MPS.AreaLaw.ALVV
 

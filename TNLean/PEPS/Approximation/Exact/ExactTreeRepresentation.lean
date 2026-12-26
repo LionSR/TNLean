@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Pi
+module
+
+public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Exact PEPS from a spanning tree
@@ -23,6 +25,8 @@ September 24, 2026, `07-assembly.tex`, lines 203–211, at immutable manuscript
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The proof below works for any
 connected spanning subgraph; it does not assume the contraction identity.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -44,10 +48,10 @@ open Classical in
 /-- Active edges carry a complete physical configuration; the other edges have
 one-dimensional virtual spaces. Source: manuscript, assembly, lines 203–211. -/
 def bondDim (e : Edge G) : ℕ :=
-  if T.Adj e.1.1 e.1.2 then q ^ Fintype.card V else 1
+  if T.Adj e.val.1 e.val.2 then q ^ Fintype.card V else 1
 
 /-- An active edge index, decoded as a physical configuration. -/
-def decode (e : Edge G) (he : T.Adj e.1.1 e.1.2)
+def decode (e : Edge G) (he : T.Adj e.val.1 e.val.2)
     (j : Fin (bondDim T q e)) : V → Fin q :=
   (configurationEquiv q).symm ⟨j.val, by simpa [bondDim, he] using j.isLt⟩
 
@@ -55,21 +59,21 @@ open Classical in
 /-- The unique edge assignment carrying the same physical configuration on
 all active edges. -/
 def encode (σ : V → Fin q) (e : Edge G) : Fin (bondDim T q e) :=
-  if he : T.Adj e.1.1 e.1.2 then
+  if he : T.Adj e.val.1 e.val.2 then
     ⟨(configurationEquiv q σ).val, by
       simp [bondDim, he]⟩
   else ⟨0, by simp [bondDim, he]⟩
 
 omit [DecidableRel G.Adj] in
 @[simp] theorem decode_encode (σ : V → Fin q) (e : Edge G)
-    (he : T.Adj e.1.1 e.1.2) :
+    (he : T.Adj e.val.1 e.val.2) :
     decode T q e he (encode T q σ e) = σ := by
   classical
   simp [decode, encode, he]
 
 omit [DecidableRel G.Adj] in
 /-- The decoded configuration determines an active virtual index. -/
-theorem decode_injective (e : Edge G) (he : T.Adj e.1.1 e.1.2) :
+theorem decode_injective (e : Edge G) (he : T.Adj e.val.1 e.val.2) :
     Function.Injective (decode T q e he) := by
   classical
   intro i j hij
@@ -99,7 +103,7 @@ theorem bondDim_le (hq : 0 < q) (e : Edge G) :
 copied configuration. -/
 structure Ports where
   edge : (v : V) → IncidentEdge G v
-  active : ∀ v, T.Adj (edge v).1.1.1 (edge v).1.1.2
+  active : ∀ v, T.Adj (edge v).val.val.1 (edge v).val.val.2
 
 variable {T q}
 
@@ -122,7 +126,7 @@ def Ports.ofConnected [Nontrivial V] (hT : T ≤ G) (hconn : T.Connected) :
     let w := (hconn.preconnected.exists_adj_of_nontrivial v).choose
     have hvw : T.Adj v w :=
       (hconn.preconnected.exists_adj_of_nontrivial v).choose_spec
-    change T.Adj (ManyBody.Edge.ofAdj (hT hvw)).1.1 (ManyBody.Edge.ofAdj (hT hvw)).1.2
+    change T.Adj (ManyBody.Edge.ofAdj (hT hvw)).val.1 (ManyBody.Edge.ofAdj (hT hvw)).val.2
     rcases ManyBody.Edge.ofAdj_endpoints (hT hvw) with h | h
     · simpa only [h.1, h.2] using hvw
     · simpa only [h.1, h.2] using hvw.symm
@@ -130,17 +134,17 @@ def Ports.ofConnected [Nontrivial V] (hT : T ≤ G) (hconn : T.Connected) :
 variable (P : Ports (G := G) T) (q)
 
 /-- Read the configuration from the chosen active incident edge. -/
-def localLabel (v : V) (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.1)) :
+def localLabel (v : V) (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.val)) :
     V → Fin q :=
-  decode T q (P.edge v).1 (P.active v) (η (P.edge v))
+  decode T q (P.edge v).val (P.active v) (η (P.edge v))
 
 /-- The equality tensor checks the physical index and every active incident
 edge against the locally read configuration. -/
 def IsConsistent (v : V)
-    (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.1)) (i : Fin q) : Prop :=
+    (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.val)) (i : Fin q) : Prop :=
   localLabel q P v η v = i ∧
-    ∀ (ie : IncidentEdge G v) (he : T.Adj ie.1.1.1 ie.1.1.2),
-      decode T q ie.1 he (η ie) = localLabel q P v η
+    ∀ (ie : IncidentEdge G v) (he : T.Adj ie.val.val.1 ie.val.val.2),
+      decode T q ie.val he (η ie) = localLabel q P v η
 
 open Classical in
 /-- Equality-copy tensors with the coefficient stored at exactly one root.
@@ -154,13 +158,13 @@ def tensor (root : V) (ψ : (V → Fin q) → ℂ) : Tensor G q where
 
 omit [DecidableRel G.Adj] in
 @[simp] theorem localLabel_encode (σ : V → Fin q) (v : V) :
-    localLabel q P v (fun ie => encode T q σ ie.1) = σ :=
-  decode_encode T q σ (P.edge v).1 (P.active v)
+    localLabel q P v (fun ie => encode T q σ ie.val) = σ :=
+  decode_encode T q σ (P.edge v).val (P.active v)
 
 omit [DecidableRel G.Adj] in
 /-- The canonical virtual assignment satisfies every local equality tensor. -/
 theorem isConsistent_encode (σ : V → Fin q) (v : V) :
-    IsConsistent q P v (fun ie => encode T q σ ie.1) (σ v) := by
+    IsConsistent q P v (fun ie => encode T q σ ie.val) (σ v) := by
   classical
   constructor
   · simp
@@ -169,14 +173,14 @@ theorem isConsistent_encode (σ : V → Fin q) (v : V) :
 
 @[simp] theorem tensor_component_encode (root : V) (ψ : (V → Fin q) → ℂ)
     (σ : V → Fin q) (v : V) :
-    (tensor q P root ψ).component v (fun ie => encode T q σ ie.1) (σ v) =
+    (tensor q P root ψ).component v (fun ie => encode T q σ ie.val) (σ v) =
       if v = root then ψ σ else 1 := by
   classical
   simp [tensor, isConsistent_encode]
 
 /-- A nonzero local tensor entry satisfies both of its equality constraints. -/
 theorem isConsistent_of_component_ne_zero (root : V) (ψ : (V → Fin q) → ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.1)) (i : Fin q)
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (bondDim T q ie.val)) (i : Fin q)
     (h : (tensor q P root ψ).component v η i ≠ 0) : IsConsistent q P v η i := by
   classical
   by_contra hc
@@ -187,21 +191,21 @@ omit [DecidableRel G.Adj] in
 an active edge. The ordering used to store native edges is irrelevant. -/
 theorem localLabel_eq_of_adj (η : (e : Edge G) → Fin (bondDim T q e))
     (σ : V → Fin q)
-    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.1) (σ v))
+    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.val) (σ v))
     (hT : T ≤ G) {u v : V} (huv : T.Adj u v) :
-    localLabel q P u (fun ie => η ie.1) = localLabel q P v (fun ie => η ie.1) := by
+    localLabel q P u (fun ie => η ie.val) = localLabel q P v (fun ie => η ie.val) := by
   classical
   let e := ManyBody.Edge.ofAdj (hT huv)
-  have he : T.Adj e.1.1 e.1.2 := by
-    change T.Adj (ManyBody.Edge.ofAdj (hT huv)).1.1 (ManyBody.Edge.ofAdj (hT huv)).1.2
+  have he : T.Adj e.val.1 e.val.2 := by
+    change T.Adj (ManyBody.Edge.ofAdj (hT huv)).val.1 (ManyBody.Edge.ofAdj (hT huv)).val.2
     rcases ManyBody.Edge.ofAdj_endpoints (hT huv) with h | h
     · simpa only [h.1, h.2] using huv
     · simpa only [h.1, h.2] using huv.symm
-  have heu : e.1.1 = u ∨ e.1.2 = u := by
+  have heu : e.val.1 = u ∨ e.val.2 = u := by
     rcases ManyBody.Edge.ofAdj_endpoints (hT huv) with h | h
     · exact Or.inl h.1
     · exact Or.inr h.2
-  have hev : e.1.1 = v ∨ e.1.2 = v := by
+  have hev : e.val.1 = v ∨ e.val.2 = v := by
     rcases ManyBody.Edge.ofAdj_endpoints (hT huv) with h | h
     · exact Or.inr h.2
     · exact Or.inl h.1
@@ -211,16 +215,16 @@ omit [DecidableRel G.Adj] in
 /-- Connectivity makes every local copy equal to the physical configuration. -/
 theorem localLabel_eq_of_consistent (η : (e : Edge G) → Fin (bondDim T q e))
     (σ : V → Fin q)
-    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.1) (σ v))
+    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.val) (σ v))
     (hT : T ≤ G) (hconn : T.Connected) (v : V) :
-    localLabel q P v (fun ie => η ie.1) = σ := by
+    localLabel q P v (fun ie => η ie.val) = σ := by
   classical
   have hconstant : ∀ u w : V,
-      localLabel q P u (fun ie => η ie.1) =
-        localLabel q P w (fun ie => η ie.1) := by
+      localLabel q P u (fun ie => η ie.val) =
+        localLabel q P w (fun ie => η ie.val) := by
     intro u w
     exact Relation.reflTransGen_le_of_equivalence_of_le
-      (Setoid.ker (fun v => localLabel q P v (fun ie => η ie.1))).iseqv
+      (Setoid.ker (fun v => localLabel q P v (fun ie => η ie.val))).iseqv
       (fun _ _ hadj => localLabel_eq_of_adj q P η σ hc hT hadj) u w
       ((SimpleGraph.reachable_iff_reflTransGen u w).mp (hconn.preconnected u w))
   funext w
@@ -230,15 +234,15 @@ omit [DecidableRel G.Adj] in
 /-- All virtual indices are forced by the local equality tensors. -/
 theorem eq_encode_of_consistent (η : (e : Edge G) → Fin (bondDim T q e))
     (σ : V → Fin q)
-    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.1) (σ v))
+    (hc : ∀ v, IsConsistent q P v (fun ie => η ie.val) (σ v))
     (hT : T ≤ G) (hconn : T.Connected) : η = encode T q σ := by
   classical
   funext e
-  by_cases he : T.Adj e.1.1 e.1.2
+  by_cases he : T.Adj e.val.1 e.val.2
   · apply decode_injective T q e he
     rw [decode_encode]
-    exact ((hc e.1.1).2 ⟨e, Or.inl rfl⟩ he).trans
-      (localLabel_eq_of_consistent q P η σ hc hT hconn e.1.1)
+    exact ((hc e.val.1).2 ⟨e, Or.inl rfl⟩ he).trans
+      (localLabel_eq_of_consistent q P η σ hc hT hconn e.val.1)
   · apply Fin.ext
     have hi := (η e).isLt
     have hj := (encode T q σ e).isLt
@@ -249,7 +253,7 @@ theorem eq_encode_of_consistent (η : (e : Edge G) → Fin (bondDim T q e))
 theorem tensor_product_eq_zero (hT : T ≤ G) (hconn : T.Connected)
     (root : V) (ψ : (V → Fin q) → ℂ) (σ : V → Fin q)
     (η : VirtualConfig (tensor q P root ψ)) (hη : η ≠ encode T q σ) :
-    (∏ v : V, (tensor q P root ψ).component v (fun ie => η ie.1) (σ v)) = 0 := by
+    (∏ v : V, (tensor q P root ψ).component v (fun ie => η ie.val) (σ v)) = 0 := by
   classical
   by_contra hp
   apply hη
@@ -267,7 +271,7 @@ theorem stateCoeff_tensor (hT : T ≤ G) (hconn : T.Connected)
   let η₀ : VirtualConfig (tensor q P root ψ) := encode T q σ
   rw [stateCoeff, Fintype.sum_eq_single η₀]
   · change (∏ v, (tensor q P root ψ).component v
-      (fun ie => encode T q σ ie.1) (σ v)) = ψ σ
+      (fun ie => encode T q σ ie.val) (σ v)) = ψ σ
     simp only [tensor_component_encode, Fintype.prod_ite_eq']
   · intro η hη
     exact tensor_product_eq_zero q P hT hconn root ψ σ η hη
@@ -293,7 +297,7 @@ physical configurations. Source: manuscript, assembly, lines 203–211. -/
 theorem exists_exact_tree_tensor [Nontrivial V] (hG : G.Connected) (hq : 0 < q)
     (ψ : (V → Fin q) → ℂ) :
     ∃ (T : SimpleGraph V) (A : Tensor G q), T ≤ G ∧ T.IsTree ∧
-      (∀ e, A.bondDim e = if T.Adj e.1.1 e.1.2 then q ^ Fintype.card V else 1) ∧
+      (∀ e, A.bondDim e = if T.Adj e.val.1 e.val.2 then q ^ Fintype.card V else 1) ∧
       (∀ e, 0 < A.bondDim e) ∧ (∀ e, A.bondDim e ≤ q ^ Fintype.card V) ∧
       stateCoeff A = ψ := by
   classical
@@ -336,7 +340,7 @@ theorem exists_exact_tensor (hG : G.Connected) (hq : 0 < q)
       let root : V := Classical.choice hG.nonempty
       refine ⟨singletonTensor q ψ, fun _ => Nat.zero_lt_one, ?_, ?_⟩
       · intro e
-        exact ((G.ne_of_adj e.2.2) (Subsingleton.elim _ _)).elim
+        exact ((G.ne_of_adj e.property.2) (Subsingleton.elim _ _)).elim
       · exact funext (stateCoeff_singletonTensor (G := G) q root ψ)
   | inr hV =>
       let := hV

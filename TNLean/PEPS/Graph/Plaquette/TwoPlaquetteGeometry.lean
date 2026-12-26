@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The six-site geometry of two adjacent plaquettes
@@ -37,6 +37,8 @@ The positively oriented boundary walk of a native torus plaquette
 (`torusPlaquetteWalk`), its four sites (`torusPlaquetteRegion`), and its holonomy
 (`regularWalkHolonomy_torusPlaquetteWalk`) are recorded at the end of the file.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -92,8 +94,8 @@ def twoPlaquetteCycleBond (i : Fin 2) : Edge twoPlaquetteGraph :=
 /-- The two selected vertical bonds lie outside the spanning tree. Source: SCP10, lines
 2271–2305. -/
 theorem twoPlaquetteCycleBond_not_tree (i : Fin 2) :
-    ¬ twoPlaquetteTree.Adj (twoPlaquetteCycleBond i).1.1
-      (twoPlaquetteCycleBond i).1.2 := by
+    ¬ twoPlaquetteTree.Adj (twoPlaquetteCycleBond i).val.1
+      (twoPlaquetteCycleBond i).val.2 := by
   fin_cases i <;> decide
 
 /-- The selected vertical bonds are distinct. Source: SCP10, lines 2271–2305. -/
@@ -104,41 +106,33 @@ theorem twoPlaquetteCycleBond_injective : Function.Injective twoPlaquetteCycleBo
 /-- Every bond outside the spanning tree is one of the two selected vertical bonds. Source:
 SCP10, lines 2271–2305. -/
 theorem twoPlaquetteCycleBond_surjective_non_tree (e : Edge twoPlaquetteGraph)
-    (he : ¬ twoPlaquetteTree.Adj e.1.1 e.1.2) :
+    (he : ¬ twoPlaquetteTree.Adj e.val.1 e.val.2) :
     ∃ i, twoPlaquetteCycleBond i = e :=
   (by decide : ∀ e : Edge twoPlaquetteGraph,
-    ¬ twoPlaquetteTree.Adj e.1.1 e.1.2 → ∃ i, twoPlaquetteCycleBond i = e) e he
+    ¬ twoPlaquetteTree.Adj e.val.1 e.val.2 → ∃ i, twoPlaquetteCycleBond i = e) e he
 
-private def twoPlaquetteX : Fin 6 → ℕ := ![0, 1, 2, 2, 1, 0]
-private def twoPlaquetteY : Fin 6 → ℕ := ![0, 0, 0, 1, 1, 1]
+/-- The first coordinates of the six vertices of two neighbouring plaquettes. -/
+def twoPlaquetteX : Fin 6 → ℕ := ![0, 1, 2, 2, 1, 0]
+
+/-- The second coordinates of the six vertices of two neighbouring plaquettes. -/
+def twoPlaquetteY : Fin 6 → ℕ := ![0, 0, 0, 1, 1, 1]
 
 /-- The six numbered sites as actual native torus vertices. -/
 def twoPlaquetteTorusVertex {width height : ℕ} (i : Fin 6) : TorusVertex width height :=
   (twoPlaquetteX i, twoPlaquetteY i)
 
-private theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance twoPlaquetteWidthFact : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance twoPlaquetteHeightFact : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 
-omit [NeZero width] in
 private theorem twoPlaquetteX_lt (i : Fin 6) : twoPlaquetteX i + 1 < width := by
   have hw := Fact.out (p := 3 < width)
   have hx : twoPlaquetteX i ≤ 2 := (by decide : ∀ j, twoPlaquetteX j ≤ 2) i
   omega
-omit [NeZero height] in
 private theorem twoPlaquetteY_lt (i : Fin 6) : twoPlaquetteY i + 1 < height := by
   have hh := Fact.out (p := 2 < height)
   have hy : twoPlaquetteY i ≤ 1 := (by decide : ∀ j, twoPlaquetteY j ≤ 1) i
   omega
 
-omit [NeZero width] [NeZero height] in
 /-- The six native torus sites are distinct at the stated periods. Source: SCP10, lines
 2271–2305. -/
 theorem twoPlaquetteTorusVertex_injective :
@@ -201,7 +195,7 @@ noncomputable def twoPlaquetteTorusVertexEquiv :
     · intro i j h
       exact twoPlaquetteTorusVertex_injective (congrArg Subtype.val h)
     · intro v
-      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp v.2
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp v.property
       exact ⟨i, Subtype.ext hi⟩)
 
 /-- The two-plaquette graph is the actual graph induced on its six torus sites. -/
@@ -222,7 +216,6 @@ noncomputable instance : DecidableRel (twoPlaquetteTorusTree (width := width)
   unfold twoPlaquetteTorusTree
   infer_instance
 
-omit [NeZero width] [NeZero height] in
 /-- The transported path is an actual spanning tree of the native six-site region. Source:
 SCP10, lines 2271–2305. -/
 theorem twoPlaquetteTorusTree_isTree :
@@ -239,12 +232,11 @@ theorem twoPlaquetteTorusTree_le :
   have ht := twoPlaquetteTree_le h
   have ha := (twoPlaquetteTorusIso (width := width) (height := height)).map_rel_iff'.mpr ht
   change (torusGraph width height).Adj
-    (twoPlaquetteTorusVertexEquiv (twoPlaquetteTorusVertexEquiv.symm u)).1
-    (twoPlaquetteTorusVertexEquiv (twoPlaquetteTorusVertexEquiv.symm v)).1 at ha
-  change (torusGraph width height).Adj u.1 v.1
+    (twoPlaquetteTorusVertexEquiv (twoPlaquetteTorusVertexEquiv.symm u)).val
+    (twoPlaquetteTorusVertexEquiv (twoPlaquetteTorusVertexEquiv.symm v)).val at ha
+  change (torusGraph width height).Adj u.val v.val
   simpa only [Equiv.apply_symm_apply] using ha
 
-omit [NeZero width] [NeZero height] in
 /-- The native two-plaquette block has exactly six physical sites. Source: SCP10, lines
 2271–2305. -/
 theorem twoPlaquetteTorusRegion_card :
@@ -285,12 +277,12 @@ theorem twoPlaquetteTorusRegion_eq_rectangle :
 /-- The two actual non-tree internal bonds, retaining the native endpoint order. -/
 noncomputable def twoPlaquetteTorusCycleBond (i : Fin 2) :
     {e : {e : Edge (torusGraph width height) //
-      e.1.1 ∈ twoPlaquetteTorusRegion ∧ e.1.2 ∈ twoPlaquetteTorusRegion} //
-      ¬ twoPlaquetteTorusTree.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} := by
+      e.val.1 ∈ twoPlaquetteTorusRegion ∧ e.val.2 ∈ twoPlaquetteTorusRegion} //
+      ¬ twoPlaquetteTorusTree.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} := by
   let e := ManyBody.Edge.equiv (twoPlaquetteTorusIso (width := width) (height := height))
     (twoPlaquetteCycleBond i)
   refine ⟨inducedRegionEdgeEquiv twoPlaquetteTorusRegion e, ?_⟩
-  change ¬ twoPlaquetteTorusTree.Adj e.1.1 e.1.2
+  change ¬ twoPlaquetteTorusTree.Adj e.val.1 e.val.2
   exact (ManyBody.Edge.comap_adj_map_iff (twoPlaquetteTorusIso (width := width) (height := height))
     twoPlaquetteTree (twoPlaquetteCycleBond i)).not.mpr (twoPlaquetteCycleBond_not_tree i)
 
@@ -308,7 +300,7 @@ theorem twoPlaquetteTorusCycleBond_injective :
 lines 2271–2305. -/
 theorem twoPlaquetteTorusRegion_card_internalEdges :
     Fintype.card {e : Edge (torusGraph width height) //
-      e.1.1 ∈ twoPlaquetteTorusRegion ∧ e.1.2 ∈ twoPlaquetteTorusRegion} = 7 := by
+      e.val.1 ∈ twoPlaquetteTorusRegion ∧ e.val.2 ∈ twoPlaquetteTorusRegion} = 7 := by
   rw [← Fintype.card_congr (inducedRegionEdgeEquiv twoPlaquetteTorusRegion),
     ← Fintype.card_congr (ManyBody.Edge.equiv
         (twoPlaquetteTorusIso (width := width) (height := height)))]
@@ -333,27 +325,27 @@ theorem twoPlaquetteTorusRegion_connected :
 /-- The two actual non-tree bonds point upward at horizontal coordinates zero and one. Source:
 SCP10, lines 2271–2305. -/
 theorem twoPlaquetteTorusCycleBond_endpoints (i : Fin 2) :
-    (twoPlaquetteTorusCycleBond (width := width) (height := height) i).1.1.1.1 =
+    (twoPlaquetteTorusCycleBond (width := width) (height := height) i).val.val.val.1 =
       ((i.val : ZMod width), 0) ∧
-    (twoPlaquetteTorusCycleBond (width := width) (height := height) i).1.1.1.2 =
+    (twoPlaquetteTorusCycleBond (width := width) (height := height) i).val.val.val.2 =
       ((i.val : ZMod width), 1) := by
   have hlt : ∀ j : Fin 2,
       (twoPlaquetteTorusVertexEquiv (width := width) (height := height))
-        (twoPlaquetteCycleBond j).1.1 <
-      twoPlaquetteTorusVertexEquiv (twoPlaquetteCycleBond j).1.2 := by
+        (twoPlaquetteCycleBond j).val.1 <
+      twoPlaquetteTorusVertexEquiv (twoPlaquetteCycleBond j).val.2 := by
     intro j
-    change toLex ((twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).1.1).1.val,
-      (twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).1.1).2.val) <
-      toLex ((twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).1.2).1.val,
-        (twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).1.2).2.val)
+    change toLex ((twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).val.1).1.val,
+      (twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).val.1).2.val) <
+      toLex ((twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).val.2).1.val,
+        (twoPlaquetteTorusVertex (twoPlaquetteCycleBond j).val.2).2.val)
     fin_cases j <;> simp [twoPlaquetteCycleBond, twoPlaquetteTorusVertex,
       twoPlaquetteX, twoPlaquetteY, Prod.Lex.toLex_lt_toLex, ZMod.val_one]
-  change (ManyBody.Edge.map twoPlaquetteTorusIso (twoPlaquetteCycleBond i)).1.1.1 = _ ∧
-    (ManyBody.Edge.map twoPlaquetteTorusIso (twoPlaquetteCycleBond i)).1.2.1 = _
+  change (ManyBody.Edge.map twoPlaquetteTorusIso (twoPlaquetteCycleBond i)).val.1.val = _ ∧
+    (ManyBody.Edge.map twoPlaquetteTorusIso (twoPlaquetteCycleBond i)).val.2.val = _
   have hi := hlt i
   change (twoPlaquetteTorusIso (width := width) (height := height)).toEquiv
-    (twoPlaquetteCycleBond i).1.1 < twoPlaquetteTorusIso.toEquiv
-      (twoPlaquetteCycleBond i).1.2 at hi
+    (twoPlaquetteCycleBond i).val.1 < twoPlaquetteTorusIso.toEquiv
+      (twoPlaquetteCycleBond i).val.2 at hi
   simp only [ManyBody.Edge.map, ManyBody.Edge.ofAdj, dite_eq_left hi]
   fin_cases i <;> simp [twoPlaquetteTorusIso, twoPlaquetteTorusVertexEquiv,
     twoPlaquetteCycleBond, twoPlaquetteTorusVertex, twoPlaquetteX, twoPlaquetteY]
@@ -362,10 +354,8 @@ theorem twoPlaquetteTorusCycleBond_endpoints (i : Fin 2) :
 
 section NativePlaquette
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

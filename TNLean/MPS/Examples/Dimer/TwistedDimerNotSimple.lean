@@ -3,21 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The twisted quantum dimer is not simple
 
 **Scope: Definition 4.7 fails for the twisted dimer at every blocking
 length.** The $\mathbb Z_2$-twisted quantum dimer `T` of
-`TNLean.MPS.MPDO.TwistedDimer` is a project example, not a tensor stated in
+`TNLean.MPS.Examples.Dimer.TwistedDimer` is a project example, not a tensor stated in
 the source. Its tensor on the pair alphabet is in literal canonical form with the two
-rescaled horizontal blocks (`TNLean.MPS.MPDO.TwistedDimerHorizontalCF`).
+rescaled horizontal blocks (`TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF`).
 Blocking $L$ sites keeps this canonical form, and its BNT refinement supplies
 a BNT sector presentation of the blocked tensor. The rescaled
 block $k = 1$ has vanishing physical-trace transfer, and blocking raises the
@@ -40,6 +41,8 @@ with only nonnilpotent representatives, at every positive blocking length.
   Definition 4.7, lines 815--822, and lines 995--1010 (project example, not a
   tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -100,11 +103,9 @@ theorem T_not_isSimple : ¬ IsSimple T := by
       (cast (congr_arg (fun n ↦ MPTensor ((Fin L → Fin 8) × (Fin L → Fin 8)) (Fin n))
           (ref.copyDimEq k₁))
         (data.blocks (data.representativeIndex (data.classCopy k₁).1)))
-      (data.blocks k₁) := by
-    refine ⟨ref.listedGauge k₁, ref.copyPhase k₁,
-      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), fun i => ?_⟩
-    rw [ref.blocksEqListedGaugeConj k₁ i, ref.regroupedBlocksEq k₁]
-    simp only [smul_mul_assoc, mul_smul_comm]
+      (data.blocks k₁) :=
+    ⟨ref.copyGauge k₁, ref.copyPhase k₁,
+      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), ref.blocks_eq k₁⟩
   have hNil : IsNilpotent (physTraceTransfer (data.blocks k₁)) := by
     rw [physTraceTransfer_blockedCanonicalFormData_blocks_one]
     exact IsNilpotent.zero

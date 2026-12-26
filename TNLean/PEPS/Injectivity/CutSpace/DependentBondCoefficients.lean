@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 
 /-!
 # Coherent coefficients with independently sized bonds
@@ -18,6 +20,8 @@ All edge alphabets and representations may differ. No assumption on graph
 geometry, parallel edges, self edges, or unitarity is made.
 Source: SCP10, arXiv:1001.3807, Lemma 4.6 and Theorem 5.5, lines 1488–1513.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix
@@ -71,7 +75,7 @@ theorem outputBondPairing_matrixBondProduct
     outputBondPairing tail head D K (matrixBondProduct tail head D B) =
       ∏ e, K e (B e) := by
   simp only [outputBondPairing, LinearMap.comp_apply, Fintype.linearCombination_apply,
-    LinearEquiv.coe_coe, bondRegrouping_matrixBondProduct, smul_eq_mul,
+    LinearEquiv.coe_toLinearMap, bondRegrouping_matrixBondProduct, smul_eq_mul,
     ← Finset.prod_mul_distrib]
   rw [← Fintype.prod_sum (fun (e : Edge) (b : D e × D e) =>
     B e b.1 b.2 * K e (Matrix.single b.1 b.2 1))]

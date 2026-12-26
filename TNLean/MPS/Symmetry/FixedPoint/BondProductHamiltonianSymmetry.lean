@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
 
 /-!
@@ -14,6 +17,8 @@ projection. The tensor product action therefore preserves every parent
 term separately. This is the independent-bond symmetry argument in
 Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.F.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -150,22 +155,5 @@ theorem bondPenaltyAt_commute_sitewise_of_unitary_fixed
     simpa using (commute_iff_eq S (bondPenalty η)).1
       (bondPenalty_commute_of_unitary_fixed η S hS hη)
   · simp [hji]
-
-/-- The full commuting parent Hamiltonian is invariant under the
-sitewise bond action. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem bondProductParentHamiltonian_commute_sitewise_of_unitary_fixed
-    (η : Fin q → ℂ) (S : Matrix (Fin q) (Fin q) ℂ)
-    (hS : S ∈ Matrix.unitaryGroup (Fin q) ℂ)
-    (hη : S *ᵥ η = η) (hN : 1 ≤ N) :
-    Commute (Matrix.piKronecker (fun _ : Fin N => S))
-      (bondProductParentHamiltonian η hN) := by
-  classical
-  unfold bondProductParentHamiltonian
-  apply (commute_iff_eq _ _).2
-  rw [Finset.mul_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  exact (commute_iff_eq _ _).1
-    (bondPenaltyAt_commute_sitewise_of_unitary_fixed η S hS hη hN i)
 
 end MPSTensor

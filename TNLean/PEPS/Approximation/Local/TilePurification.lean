@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.TileWindows
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
-import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.ManyBody.Sites.RegisterPurification
-import TNLean.PEPS.Approximation.Local.TileWindows
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Pure tile states with prescribed window marginals
@@ -15,6 +18,8 @@ Start from the target's data marginal and impose the actual translated-window re
 rank reduction (`Matrix.exists_rank_sq_le_same_measurements`). Its low-rank representative fits in
 the physical purification sites of the same tile (`Matrix.exists_unit_purification_on_register`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix ComplexOrder
@@ -79,7 +84,7 @@ theorem rank_le_register_capacity {r : ℕ} (hq : 2 ≤ q) (hw : 1 ≤ w) (hm : 
   rw [hsq] at hr
   have hsmall : r ≤ 5 * m * d := by
     by_contra! hn
-    nlinarith [Nat.mul_self_le_mul_self hn, Nat.one_le_pow 2 (m*d) (by positivity)]
+    nlinarith only [hr, Nat.mul_self_le_mul_self hn, Nat.one_le_pow 2 (m*d) (by positivity)]
   have hexp : (m - 2) + w ^ 2 ≤ w * (m - 1) := by
     have hp : (0 : ℤ) ≤ ((w : ℤ) - 1) * ((m : ℤ) - w - 2) := mul_nonneg (by omega) (by omega)
     zify [Nat.cast_sub (by omega : 2 ≤ m), Nat.cast_sub (by omega : 1 ≤ m)]

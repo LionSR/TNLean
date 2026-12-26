@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Spectral form of the independent-bond gap
@@ -16,6 +18,8 @@ that its nonzero eigenvalues are at least one. With its ground line this is
 the uniform gap above zero used in the gapped-path definition of
 Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.F.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder InnerProductSpace ComplexOrder
 
@@ -55,7 +59,7 @@ theorem isGapped_physicalBondProductParentHamiltonian
     intro hzero
     have h := congrArg (fun v => star (incomingBondUnitaryLin D N) v) hzero
     apply bondProductState_ne_zero η hη N
-    rw [← Module.End.mul_apply, incomingBondUnitaryLin_star_mul_self D N] at h
+    rw [← mul_apply_eq_comp, incomingBondUnitaryLin_star_mul_self D N] at h
     simpa using h
   refine ManyBody.isGapped_zero_iff.mpr ⟨?_, ?_⟩
   · rw [ManyBody.groundSpace_zero, ← hlin, physicalBondProductParentHamiltonian_groundSpace η hη hN,

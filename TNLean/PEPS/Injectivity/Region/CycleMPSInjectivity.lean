@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
-import TNLean.PEPS.Tensor.Region.RegionBlock
+module
+
+public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Arc injectivity of the cycle tensor from block injectivity of the MPS tensor
 
 The closed-chain corollaries of the Fundamental Theorem for normal PEPS
-(arXiv:1804.04964, Section 3, lines 1585--1668 of
+(arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`) hypothesize that blocking any `L`
 consecutive sites of the matrix product state gives an injective tensor.  For
 one site-independent tensor this is `L`-block injectivity in the matrix
@@ -18,7 +24,7 @@ language of the development's MPS chapters (`Kraus.IsNBlkInjective`): the
 word products of length `L` span the full matrix algebra.  This file proves
 that `L`-block injectivity of the matrix tensor gives blocked-region linear
 independence of its cycle tensor on every arc of `L` consecutive sites
-(`regionBlockedTensorInjective_cycleTensorOfMPS`), the hypothesis consumed by
+(`regionBlockedTensorInjective_cycleTensorOfMPS`), the hypothesis used by
 the graph-level corollary `fundamentalTheorem_normalMPS_cycle`.
 
 The proof identifies the blocked tensor of an arc with the matrix products of
@@ -33,13 +39,19 @@ entry families over the boundary pairs is the nondegeneracy of the trace
 pairing against the spanning word products
 (`matrix_eq_zero_of_isNBlkInjective`).
 
+At a single site the same identification shows that the cycle tensor is vertex
+injective if and only if the matrix tensor is injective
+(`isVertexInjective_cycleTensorOfMPS_iff`).
+
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, corollaries after the theorem labelled `normal`, lines
+  Section 4, corollaries after the theorem labelled `normal`, lines
   1585--1668 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -78,15 +90,16 @@ def arcLastSite {L : ℕ} (hL : 0 < L) (hLn : L < n) (s : Fin n) : Fin n :=
 def arcSiteEquiv {L : ℕ} (hLn : L < n) (s : Fin n) :
     Fin L ≃ {w : Fin n // w ∈ cycleArcFrom s L} where
   toFun j := ⟨arcSite hLn s j, arcSite_mem hLn s j⟩
-  invFun w := ⟨(w.1 - s).val, mem_cycleArcFrom.mp w.2⟩
+  invFun w := ⟨(w.val - s).val, mem_cycleArcFrom.mp w.property⟩
   left_inv j := by
     apply Fin.ext
     change ((s + ⟨j.val, lt_trans j.isLt hLn⟩ - s : Fin n)).val = j.val
     rw [add_sub_cancel_left]
   right_inv w := by
     apply Subtype.ext
-    change s + (⟨(w.1 - s).val, _⟩ : Fin n) = w.1
-    rw [show (⟨(w.1 - s).val, lt_trans (mem_cycleArcFrom.mp w.2) hLn⟩ : Fin n) = w.1 - s from
+    change s + (⟨(w.val - s).val, _⟩ : Fin n) = w.val
+    rw [show (⟨(w.val - s).val, lt_trans (mem_cycleArcFrom.mp w.property) hLn⟩ : Fin n) =
+      w.val - s from
       Fin.ext rfl, add_comm, sub_add_cancel]
 
 /-!
@@ -113,12 +126,12 @@ theorem isRegionBoundaryEdge_cycleSuccEdge_iff (hn : 3 ≤ n) {L : ℕ} (hL : 0 
       ((u ∈ cycleArcFrom s L ∧ u + 1 ∉ cycleArcFrom s L) ∨
         (u ∉ cycleArcFrom s L ∧ u + 1 ∈ cycleArcFrom s L)) := by
     rcases (show u.val + 1 < n ∨ u.val + 1 = n by omega) with hc | hc
-    · have h11 : (cycleSuccEdge hn u).1.1 = u := by rw [cycleSuccEdge_val_of_lt hn hc]
-      have h12 : (cycleSuccEdge hn u).1.2 = u + 1 := by rw [cycleSuccEdge_val_of_lt hn hc]
+    · have h11 : (cycleSuccEdge hn u).val.1 = u := by rw [cycleSuccEdge_val_of_lt hn hc]
+      have h12 : (cycleSuccEdge hn u).val.2 = u + 1 := by rw [cycleSuccEdge_val_of_lt hn hc]
       unfold ManyBody.IsRegionBoundaryEdge
       rw [h11, h12]
-    · have h11 : (cycleSuccEdge hn u).1.1 = u + 1 := by rw [cycleSuccEdge_val_of_eq hn hc]
-      have h12 : (cycleSuccEdge hn u).1.2 = u := by rw [cycleSuccEdge_val_of_eq hn hc]
+    · have h11 : (cycleSuccEdge hn u).val.1 = u + 1 := by rw [cycleSuccEdge_val_of_eq hn hc]
+      have h12 : (cycleSuccEdge hn u).val.2 = u := by rw [cycleSuccEdge_val_of_eq hn hc]
       unfold ManyBody.IsRegionBoundaryEdge
       rw [h11, h12]
       tauto
@@ -170,7 +183,7 @@ theorem arcBoundary_eq_left_or_right (hn : 3 ≤ n) {L : ℕ} (hL : 0 < L) (hLn 
     (f : {f : Edge (SimpleGraph.cycleGraph n) //
       ManyBody.IsRegionBoundaryEdge (G := SimpleGraph.cycleGraph n) (cycleArcFrom s L) f}) :
     f = arcLeftBoundary hn hL hLn s ∨ f = arcRightBoundary hn hL hLn s := by
-  rcases (isRegionBoundaryEdge_cycleArcFrom_iff hn hL hLn s f.1).mp f.2 with h | h
+  rcases (isRegionBoundaryEdge_cycleArcFrom_iff hn hL hLn s f.val).mp f.property with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)
 
@@ -201,7 +214,7 @@ bonds touching the arc, labelled by the site on whose successor side each
 bond sits, starting at the bond entering the first site. -/
 def arcWindowEquiv {L : ℕ} (hLn : L < n) :
     {u : Fin n // u.val < L + 1} ≃ Fin (L + 1) where
-  toFun u := ⟨u.1.val, u.2⟩
+  toFun u := ⟨u.val.val, u.property⟩
   invFun t := ⟨⟨t.val, by omega⟩, t.isLt⟩
   left_inv u := Subtype.ext (Fin.ext rfl)
   right_inv t := Fin.ext rfl
@@ -236,7 +249,7 @@ arc of `L` consecutive sites starting at `s` is the entry of the word product
 of `A` along the arc at the two boundary bond indices, times one factor `D`
 for each of the `n - (L + 1)` bonds away from the arc.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: blocking `L` consecutive sites of an
 MPS gives the tensor whose components are the matrix products
 `A^{x_1} ⋯ A^{x_L}` with the two outer bonds open. -/
@@ -252,9 +265,9 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
           (bdry (arcLeftBoundary hn hL hLn s)) (bdry (arcRightBoundary hn hL hLn s)) := by
   have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
   have hs := s.isLt
-  set a : Fin D := bdry (arcLeftBoundary hn hL hLn s) with ha
-  set b : Fin D := bdry (arcRightBoundary hn hL hLn s) with hb
-  set x := arcWord hLn s τ with hx
+  set a : Fin D := bdry (arcLeftBoundary hn hL hLn s)
+  set b : Fin D := bdry (arcRightBoundary hn hL hLn s)
+  set x := arcWord hLn s τ
   -- Pointwise bond relabelling under the translation by `s - 1`.
   have hshift0 : s - 1 + (⟨(0 : Fin (L + 1)).val, by omega⟩ : Fin n) = s - 1 := by
     apply Fin.ext
@@ -285,14 +298,14 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
           if regionBoundaryLabel (G := SimpleGraph.cycleGraph n) (cycleTensorOfMPS hn A)
               (cycleArcFrom s L) ζ = bdry then
             ∏ w : {w : Fin n // w ∈ cycleArcFrom s L},
-              (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w)
+              (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w)
           else 0 := by
         rw [regionBlockedWeight, Finset.sum_filter]
     _ = ∑ ζ : VirtualConfig (cycleTensorOfMPS hn A),
           if (show Fin D from ζ (cycleSuccEdge hn (s - 1))) = a ∧
               (show Fin D from ζ (cycleSuccEdge hn (arcLastSite hL hLn s))) = b then
             ∏ w : {w : Fin n // w ∈ cycleArcFrom s L},
-              (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w)
+              (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w)
           else 0 := by
         refine Finset.sum_congr rfl fun ζ _ => if_congr ?_ rfl rfl
         constructor
@@ -314,7 +327,7 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
         exact (Fintype.prod_equiv (arcSiteEquiv hLn s)
           (fun j => A (x j) (ζ (cycleSuccEdge hn (arcSite hLn s j - 1)))
             (ζ (cycleSuccEdge hn (arcSite hLn s j))))
-          (fun w => (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w))
+          (fun w => (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w))
           (fun j => rfl)).symm
     _ = ∑ p : (Fin (L + 1) → Fin D) × ({u : Fin n // ¬ u.val < L + 1} → Fin D),
           if p.1 0 = a ∧ p.1 (Fin.last L) = b then
@@ -362,7 +375,7 @@ of the closed-chain corollary.
 /-- A coefficient matrix pairing to zero against all length-`L` word products
 of a block-injective tensor is zero.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: injectivity of the blocked tensor of
 `L` consecutive sites, read through the nondegenerate trace pairing. -/
 theorem matrix_eq_zero_of_isNBlkInjective {L : ℕ} {A : MPSTensor d D}
@@ -445,7 +458,7 @@ tensor of every arc of `L` consecutive sites of the cycle tensor of `A` is
 injective.  This produces the arc-injectivity hypothesis of the closed-chain
 corollary from the matrix-level hypothesis of the source.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: "blocking any `L` consecutive sites
 results in an injective tensor", read for one site-independent tensor. -/
 theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < L)
@@ -477,7 +490,7 @@ theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (
       ∑ p : Fin D × Fin D, C p.1 p.2 * Kraus.evalWord A (List.ofFn x) p.1 p.2 = 0 := by
     intro x
     set τ : RegionPhysicalConfig (V := Fin n) (d := d) (cycleArcFrom s L) :=
-      fun w => x ⟨(w.1 - s).val, mem_cycleArcFrom.mp w.2⟩ with hτ
+      fun w => x ⟨(w.val - s).val, mem_cycleArcFrom.mp w.property⟩ with hτ
     have hword : arcWord hLn s τ = x := by
       funext j
       change x ⟨((arcSite hLn s j : Fin n) - s).val, _⟩ = x j
@@ -536,6 +549,62 @@ theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (
   exact hentry
 
 end ArcInjectivity
+
+section VertexInjectivity
+
+variable [NeZero n]
+
+/-- Reading a bond-pair assignment at the bond entering the site. -/
+theorem cycleIncidentPairEquiv_symm_left (hn : 3 ≤ n) (v : Fin n) (p : Fin D × Fin D) :
+    (cycleIncidentPairEquiv (D := D) hn v).symm p (cycleLeftIncident hn v) = p.1 :=
+  ite_eq_left rfl
+
+/-- Reading a bond-pair assignment at the bond leaving the site. -/
+theorem cycleIncidentPairEquiv_symm_right (hn : 3 ≤ n) (v : Fin n) (p : Fin D × Fin D) :
+    (cycleIncidentPairEquiv (D := D) hn v).symm p (cycleRightIncident hn v) = p.2 :=
+  ite_eq_right (cycleLeftIncident_ne_cycleRightIncident hn v).symm
+
+/-- The component of the cycle tensor at a bond-pair assignment is the matrix
+entry at the pair. -/
+theorem cycleTensorOfMPS_component_pair (hn : 3 ≤ n) (B : MPSTensor d D) (v : Fin n)
+    (p : Fin D × Fin D) (σ : Fin d) :
+    (cycleTensorOfMPS hn B).component v ((cycleIncidentPairEquiv (D := D) hn v).symm p) σ =
+      B σ p.1 p.2 := by
+  rw [cycleTensorOfMPS_component, cycleIncidentPairEquiv_symm_left,
+    cycleIncidentPairEquiv_symm_right]
+
+/-- **MPS injectivity is vertex injectivity on the cycle graph.** The cycle-graph tensor
+carrying one copy of `A` at every site is vertex injective iff `A` is injective, with no
+hypothesis beyond `3 ≤ n`, which is needed to form the cycle tensor. Source:
+arXiv:1804.04964, injective MPS (`Papers/1804.04964/paper_normal.tex:196-205`) and
+injective PEPS (`:979-981`). -/
+theorem isVertexInjective_cycleTensorOfMPS_iff (hn : 3 ≤ n) (A : MPSTensor d D) :
+    IsVertexInjective (cycleTensorOfMPS hn A) ↔ Kraus.IsInjective A := by
+  have key : ∀ v : Fin n,
+      LinearIndependent ℂ ((cycleTensorOfMPS hn A).component v) ↔ Kraus.IsInjective A := by
+    intro v
+    let q := cycleIncidentPairEquiv (D := D) hn v
+    let f : Fin D × Fin D → Fin d → ℂ := fun p σ => A σ p.1 p.2
+    have hf : (cycleTensorOfMPS hn A).component v ∘ q.symm = f := by
+      funext p σ
+      exact cycleTensorOfMPS_component_pair hn A v p σ
+    let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] ((Fin D × Fin D) → ℂ) :=
+      (LinearEquiv.curry ℂ ℂ (Fin D) (Fin D)).symm
+    have hcomp :
+        (⇑(e : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ((Fin D × Fin D) → ℂ))) ∘ A = flip f := by
+      funext i p
+      rfl
+    have h1 : LinearIndependent ℂ ((cycleTensorOfMPS hn A).component v) ↔
+        LinearIndependent ℂ f := by
+      rw [← hf]
+      exact (linearIndependent_equiv
+        (f := (cycleTensorOfMPS hn A).component v) q.symm).symm
+    rw [h1, ← span_flip_eq_top_iff_linearIndependent,
+      Kraus.IsInjective, ← Submodule.map_eq_top_iff (e := e), Submodule.map_span,
+      ← Set.range_comp, hcomp]
+  exact ⟨fun h => (key 0).1 (h 0), fun h v => (key v).2 h⟩
+
+end VertexInjectivity
 
 end PEPS
 end TNLean

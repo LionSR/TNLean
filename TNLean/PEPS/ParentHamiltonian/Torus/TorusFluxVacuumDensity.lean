@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
-import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Vacuum reduced densities of native torus flux strings
@@ -49,6 +56,8 @@ annular Wilson-loop obstructions remain separate. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge)
 
 noncomputable section
@@ -58,10 +67,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance fluxDensityWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance fluxDensityHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 local instance fluxDensityQuiver : Quiver X := torusDualQuiver width height
@@ -92,12 +97,6 @@ private theorem graph_labels_one {G : Type*} [Group G] :
   funext f
   unfold torusGraphRegularLabels
   cases he : torusEdgeEquiv.symm f <;> simp
-
-private theorem incident_ofAdj_iff (R : Finset X) {a b : X} (h : (Γₜ).Adj a b) :
-    IsRegionIncidentEdge R (ManyBody.Edge.ofAdj h) ↔ a ∈ R ∨ b ∈ R := by
-  rcases ManyBody.Edge.ofAdj_endpoints h with h | h
-  · simp only [IsRegionIncidentEdge, h.1, h.2]
-  · simp only [IsRegionIncidentEdge, h.1, h.2, or_comm]
 
 section ClosedFluxDensity
 
@@ -157,7 +156,7 @@ theorem IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum
     (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) =
       (M₀ * M₀.conjTranspose).trace⁻¹ • (M₀ * M₀.conjTranspose) := by
   classical
-  obtain ⟨ρ, hρ⟩ := hA.exists_torusPhysicalCut_common_density_of_isSimplyConnected R hR hSC
+  obtain ⟨ρ, hρ⟩ := hA.exists_torusRegion_common_density R hR hSC
   have hloop (s : G) {b : X} (q : TorusDualPath b b) :
       let M := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R
       (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) = ρ := by
@@ -165,12 +164,12 @@ theorem IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum
       (torusDualFluxLabels s q) (loop_labels_flat s q) R
     let pairs : Unit → G × G := fun _ ↦ (u, v)
     let μ : Unit → ℂ := fun _ ↦ 1
-    have hM : (fun σ τ ↦ torusClosureSuperpositionCut A pairs μ R (σ, τ)) =
+    have hM : torusClosureSumCut A pairs μ R =
         torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R := by
       rw [hcut]
       ext σ τ
-      simp [torusClosureSuperpositionCut, pairs, μ]
-    have hne : torusClosureSuperpositionCut A pairs μ R ≠ 0 := by
+      simp [torusClosureSumCut, pairs, μ]
+    have hne : torusClosureSumCut A pairs μ R ≠ 0 := by
       intro hz
       have hEq : torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R =
           torusLabelledRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R := by
@@ -180,7 +179,6 @@ theorem IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum
           (assembleRegionσ R σ τ)).symm
       apply hA.toIsGInjective.torusLabelledRegular_cutMatrix_ne_zero (torusDualFluxLabels s q) R
       rw [← hEq, ← hM, hz]
-      rfl
     have hd := hρ pairs (fun _ ↦ huv) μ hne
     simpa only [hM] using hd.2.1
   have hvac := hloop 1 (.nil : TorusDualPath a a)
@@ -218,14 +216,14 @@ private theorem graph_labels_incident (R : Finset X) (t : TorusBondLabels width 
   rcases z with v | v
   · change torusGraphRegularLabels t.1 t.2 (torusRightEdge v) = 1
     have hi : v ∈ R ∨ (v.1 + 1, v.2) ∈ R :=
-      (incident_ofAdj_iff R (torusGraph_adj_right v.1 v.2)).mp hf
+      (incident_ofAdj R (torusGraph_adj_right v.1 v.2)).mp hf
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusRightEdge v) = Sum.inl v from
       torusEdgeEquiv.symm_apply_apply (Sum.inl v)]
     simp only [(ht v).1 hi, inv_one, ite_self]
   · change torusGraphRegularLabels t.1 t.2 (torusUpEdge v) = 1
     have hi : v ∈ R ∨ (v.1, v.2 + 1) ∈ R :=
-      (incident_ofAdj_iff R (torusGraph_adj_up v.1 v.2)).mp hf
+      (incident_ofAdj R (torusGraph_adj_up v.1 v.2)).mp hf
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusUpEdge v) = Sum.inr v from
       torusEdgeEquiv.symm_apply_apply (Sum.inr v)]
@@ -485,7 +483,7 @@ private theorem incident_labels_one (R : Finset X) {a b : X} (p : TorusDualPath 
   rcases z with v | v
   · change torusGraphRegularLabels (torusDualFluxLabels g p).1
       (torusDualFluxLabels g p).2 (torusRightEdge v) = 1
-    have hi := (incident_ofAdj_iff R (torusGraph_adj_right v.1 v.2)).mp hf
+    have hi := (incident_ofAdj R (torusGraph_adj_right v.1 v.2)).mp hf
     have he := (hz v).1 hi
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusRightEdge v) = Sum.inl v from
@@ -493,7 +491,7 @@ private theorem incident_labels_one (R : Finset X) {a b : X} (p : TorusDualPath 
     simp only [torusDualFluxLabels, torusFluxPowerLabels, he, zpow_zero, inv_one, ite_self]
   · change torusGraphRegularLabels (torusDualFluxLabels g p).1
       (torusDualFluxLabels g p).2 (torusUpEdge v) = 1
-    have hi := (incident_ofAdj_iff R (torusGraph_adj_up v.1 v.2)).mp hf
+    have hi := (incident_ofAdj R (torusGraph_adj_up v.1 v.2)).mp hf
     have he := (hz v).2 hi
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusUpEdge v) = Sum.inr v from

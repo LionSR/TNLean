@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # The fundamental theorem of matrix product unitaries at the level of letters
@@ -20,6 +27,8 @@ $z$ is unitary because both tensors are in canonical form II; Sahinoglu, Shukla,
 arXiv:1704.01943, Corollary 1 of section III (pulling through).
 -/
 
+@[expose] public section
+
 open scoped Matrix
 open Matrix
 
@@ -37,9 +46,9 @@ theorem mpo_eq_of_unitary_conj {α : Type*} {D₁ D₂ : ℕ}
     mpo U N = mpo V N := by
   subst hdim
   have hzz : (z : Matrix (Fin D₁) (Fin D₁) ℂ) * (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp z.2
+    Matrix.mem_unitaryGroup_iff.mp z.property
   have hzz' : (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ * (z : Matrix (Fin D₁) (Fin D₁) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp z.2
+    Matrix.mem_unitaryGroup_iff'.mp z.property
   have heval : ∀ (w v : List α), w.length = v.length →
       evalWord V w v = (z : Matrix (Fin D₁) (Fin D₁) ℂ) * evalWord U w v *
         (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ := by
@@ -123,22 +132,5 @@ theorem pulling_through_of_simple_witnesses {α : Type*} [Fintype α] [Decidable
     rw [h2 i j k l, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.vecMulVec_mulVec,
       h1 k l]
     split_ifs <;> simp
-
-/-- **Pulling through** for a simple tensor: there are witnesses `a, b` with the normalization
-identity and both pulling-through identities (`pulling_through_of_simple_witnesses` applied to
-any witnesses of simplicity). -/
-theorem IsMPUSimple.exists_pulling_through {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    {U : MPTensor (α × α) (Fin D)} (h : IsMPUSimple U) :
-    ∃ a b : Fin (D * D) → ℂ,
-      (∀ i j : α, a ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ b) = if i = j then 1 else 0) ∧
-      (∀ i j k l : α,
-        a ᵥ* (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) =
-          if i = j then a ᵥ* doubleLayerTensor U (k, l) else 0) ∧
-      (∀ i j k l : α,
-        (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ b =
-          if k = l then doubleLayerTensor U (i, j) *ᵥ b else 0) := by
-  obtain ⟨a, b, h1, h2⟩ := h
-  exact ⟨a, b, h1, (pulling_through_of_simple_witnesses h1 h2).1,
-    (pulling_through_of_simple_witnesses h1 h2).2⟩
 
 end MPOTensor

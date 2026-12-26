@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Projection.HermitianFactorRepair
 import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The positive version of Hastings' approximate factorization
@@ -40,8 +39,10 @@ unchanged. Documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`
 * `exists_posSemidef_factorization`: the positive version at a cut and length, at half the
   rate.
 * `exists_factorization_of_isFactorizationAt`: the shape of the factorization hypothesis
-  consumed by `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`.
+  used by `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -132,20 +133,22 @@ with a positive semidefinite `O_B` and error `(√2 + 4) √C₁ e^{-l/(2ξ')}`.
 Hastings, arXiv:0705.2024v4, note added, lines 912–943. The rate is half that printed in
 Lemma 1, as recorded in the module docstring. -/
 theorem exists_posSemidef_factorization {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {C₁ ξ' : ℝ} (hC₁ : 0 ≤ C₁)
+    {C₁ ξ' : ℝ}
     {c l : ℕ} (hfact : ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω c l (C₁ * exp (-(l / ξ'))) OB OL OR) :
     ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ, OB.PosSemidef ∧
       IsFactorizationAt Ω c l ((√2 + 4) * √C₁ * exp (-(l / (2 * ξ')))) OB OL OR := by
   obtain ⟨OB, OL, OR, hF⟩ := hfact
   obtain ⟨hpos, hF'⟩ := hF.conjTranspose_mul_self hΩ
+  have hC₁ : 0 ≤ C₁ :=
+    nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hF.2.2.2.2.2.2.2) (exp_pos _)
   refine ⟨OBᴴ * OB, OL, OR, hpos, ?_⟩
   have he : √(C₁ * exp (-(l / ξ'))) = √C₁ * exp (-(l / (2 * ξ'))) := by
     rw [sqrt_mul hC₁, ← exp_half]; congr 2; ring
   rw [he, ← mul_assoc] at hF'
   exact hF'
 
-/-- **The shape consumed by the bootstrap.** A factorization at the cut `j` and length `m`
+/-- **The shape used by the bootstrap.** A factorization at the cut `j` and length `m`
 gives operators of the shape of the hypothesis of
 `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`: `O_B` supported on the first
 `j + m` sites, `O_L` on the first `j` sites and `O_R` on the remaining sites. -/

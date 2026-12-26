@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Exchange of domain walls: the phase of a symmetry string over a pair of walls
@@ -39,7 +43,7 @@ regions longer than a buffer; documented in `docs/paper-gaps/gs24_domain_wall_no
 
 The truncated string operators `O^{[i,j]}` of `eq:DWophys`, with the endpoint tensors of
 `eq:defEndT` built from left inverses, and the operator identity `signphysop` are formalized in
-`TNLean/MPS/Symmetry/MPOSymmetry/DomainWallString.lean`.
+`TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallString.lean`.
 
 ## Main results
 
@@ -58,6 +62,8 @@ The truncated string operators `O^{[i,j]}` of `eq:DWophys`, with the endpoint te
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -92,7 +98,7 @@ theorem exists_twoWallMPV_ne_zero {D D' : ℕ} (A : MPSTensor d D)
   suffices h : ∃ (σ : Fin ((N + 1) * L) → Fin d) (σ' : Fin ((N + 1) * L') → Fin d),
       (Kraus.evalWord A (List.ofFn σ) * e i * Kraus.evalWord B (List.ofFn σ') * f j).trace ≠ 0 by
     obtain ⟨σ, σ', hne⟩ := h
-    refine ⟨(N + 1) * L, (N + 1) * L', 0, by nlinarith, by nlinarith,
+    refine ⟨(N + 1) * L, (N + 1) * L', 0, by nlinarith only [hL], by nlinarith,
       Fin.append (Fin.append (Fin.append (Fin.append σ ![i]) σ') ![j]) Fin.elim0, ?_⟩
     rw [twoWallMPV_append]
     simpa using hne

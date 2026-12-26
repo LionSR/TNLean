@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.ShiftRecords
+module
+
+public import TNLean.PEPS.Approximation.Local.ShiftRecords
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Physical shift records for arbitrary tested sites
@@ -13,6 +16,8 @@ far apart its components lie. A good shift has a missing marker column, which su
 an exterior record against every other branch. The positive remainder estimate then
 bounds the cost of all bad branches even if some of their mutual coherences survive.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators ComplexConjugate InnerProductSpace
@@ -101,6 +106,6 @@ theorem markedSum_sparse_error (hq : 2 ≤ q) (hL : 2 * m ≤ L) (k : ℕ)
       exact_mod_cast (card_sparseBadShifts_le R X Y).trans (Nat.mul_le_mul_right _ hR)
     simp only [compl_compl, prob, Finset.sum_const, nsmul_eq_mul]
     rw [div_eq_mul_inv]
-    nlinarith [mul_le_mul_of_nonneg_right hb (inv_nonneg.mpr hm.le)]
+    linarith [mul_le_mul_of_nonneg_right hb (inv_nonneg.mpr hm.le)]
 
 end TNLean.PEPS.Approximation.ShiftedTiling

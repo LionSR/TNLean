@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbolDomainWall
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+module
+
+public import QICLean.Algebra.Cohomology.LSymbolDomainWall
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 
 /-!
 # Families of domain walls permuted by a group
@@ -54,6 +56,8 @@ regions; documented in `docs/paper-gaps/gs24_domain_wall_nondegenerate.tex`.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -197,8 +201,8 @@ theorem mul_eq_of_fixed (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus.IsNo
     B a y z * B b y z =
       (PermutationCochains.ratioCocycle (ad.lSymbol fd) y z (a, b) : ℂ) * B (a * b : G) y z := by
   have h := hB.mul_eq fd hA hperm a b y z
-  rw [((mem_fixingSubgroup_iff G).mp b.2) y (by simp),
-    ((mem_fixingSubgroup_iff G).mp b.2) z (by simp)] at h
+  rw [((mem_fixingSubgroup_iff G).mp b.property) y (by simp),
+    ((mem_fixingSubgroup_iff G).mp b.property) z (by simp)] at h
   exact h
 
 include fd in

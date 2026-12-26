@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Intermediate bounds for weighted transfer contraction
@@ -26,6 +30,8 @@ assumption on the tensor entries.
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 
@@ -90,7 +96,7 @@ theorem weightedTransfer_bounds {q Da Db M C : ℕ}
         · exact hWnorm _ _
         · exact hBnorm _ _ _
       _ = (C : ℝ) ^ 3 := by ring
-  simp only [weightedTransfer, decodeRationalComplex_fintype_sum,
+  simp only [weightedTransfer, decodeRationalComplex_finset_sum,
     RationalComplexCode.decode_mul, RationalComplexCode.decode_conj]
   change HasGaussianIntegerDenominator (M ^ 3) (∑ i, f i) ∧
     ‖∑ i, f i‖ ≤ (q ^ 2 * C ^ 3 : ℕ)

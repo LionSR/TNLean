@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
 
 /-!
 # Tensors with the same index are equivalent
@@ -49,6 +57,8 @@ built from its own gates; steps 1--3 above supply this. See
   equivalent.
 * `MPOTensor.IsMPU.equivalent_iff_index_eq`: clause (iv) of the Index Theorem.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

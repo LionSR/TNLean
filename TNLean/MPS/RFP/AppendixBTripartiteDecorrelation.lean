@@ -3,8 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
+module
+
+public import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 import TNLean.MPS.RFP.AppendixBChainCommutation
+import TNLean.MPS.RFP.VirtualBondProjector
+import QICLean.Kraus.BlockingTransfer
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Tripartite commuting parent Hamiltonian and decorrelation from Appendix B
@@ -23,10 +41,11 @@ terms coincide with the matrices of `leftPairLift` and `rightPairLift`, act in
 tripartite coordinates as `TripartiteDecorrelation.liftAX` and `liftXB`, and are
 self-adjoint positive-semidefinite orthogonal projections.  For any injective
 tensor with commuting overlapping two-site parent terms—and unconditionally for
-any tensor with `AppendixBStructuralData`, any left-canonical normal RFP tensor
-(`AppendixBStructuralData.ofRFP`), and any normal RFP tensor—this two-term
-interaction witnesses `ManyBody.HasCommutingParentHamiltonian` for `P_{G₃(A)}`
-and implies `TripartiteDecorrelation.IsDecorrelated` and `IsObservableDecorrelated`.
+any tensor with `AppendixBStructuralData` and any normal RFP tensor—this two-term
+interaction witnesses `ManyBody.HasCommutingParentHamiltonian` for `P_{G₃(A)}`,
+equivalently `TripartiteDecorrelation.IsDecorrelated`, equivalently its form
+`IsObservableDecorrelated` with self-adjoint observables
+(`TripartiteDecorrelation.isObservableDecorrelated_iff`).
 
 ## References
 
@@ -34,6 +53,8 @@ and implies `TripartiteDecorrelation.IsDecorrelated` and `IsObservableDecorrelat
   Theorem 3.11 (Appendix B), lines 534--578, and Appendix D.2, Definitions D.1
   and D.2 and Proposition D.3, lines 2185--2289.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators InnerProductSpace Kronecker ComplexOrder
@@ -44,7 +65,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Three-site tripartite geometry and explicit `AX` / `XB` placements -/
 
-private theorem disjoint_zero_two_fin3 : Disjoint ({0} : Finset (Fin 3)) {2} := by
+/-- The first and the third of three sites are different. -/
+theorem disjoint_zero_two_fin3 : Disjoint ({0} : Finset (Fin 3)) {2} := by
   decide
 
 private theorem finset_map_ringWindow_three_zero :
@@ -67,9 +89,10 @@ theorem placeAlong_ringWindow_three_zero_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (leftPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply, ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceAXCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · exact absurd rfl (hv 0)
@@ -79,7 +102,8 @@ theorem placeAlong_ringWindow_three_zero_toMatrix'
       axPairCfg σ := by
     funext u; fin_cases u <;> rfl
   rw [hextract]
-  exact congrFun (LinearMap.congr_fun (Matrix.toLin'_toMatrix' Q) (fun ω ↦ ψ (replaceAXCfg σ ω)))
+  exact congrFun (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' Q) (fun ω ↦
+    ψ (replaceAXCfg σ ω)))
     (axPairCfg σ)
 
 /-- Placing a two-site operator along the `XB` window `{1, 2}` yields the
@@ -92,9 +116,10 @@ theorem placeAlong_ringWindow_three_one_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (rightPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply, ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceXBCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · rfl
@@ -104,7 +129,8 @@ theorem placeAlong_ringWindow_three_one_toMatrix'
       xbPairCfg σ := by
     funext u; fin_cases u <;> rfl
   rw [hextract]
-  exact congrFun (LinearMap.congr_fun (Matrix.toLin'_toMatrix' Q) (fun β ↦ ψ (replaceXBCfg σ β)))
+  exact congrFun (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' Q) (fun β ↦
+    ψ (replaceXBCfg σ β)))
     (xbPairCfg σ)
 
 /-- The orthogonal projection matrix onto the three-site MPS ground space
@@ -226,15 +252,6 @@ theorem isStarProjection_threeSiteParentInteraction_term (A : MPTensor α (Fin D
       (ManyBody.placeAlongHom (X := fun _ : Fin 3 ↦ α)
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)))
 
-/-- Both terms of `threeSiteParentInteraction` are positive semidefinite. -/
-theorem posSemidef_threeSiteParentInteraction_term (A : MPTensor α (Fin D)) (i : Fin 2) :
-    ((threeSiteParentInteraction A).term i).PosSemidef := by
-  fin_cases i
-  · exact ManyBody.posSemidef_placeAlong (X := fun _ : Fin 3 ↦ α) _
-      (posSemidef_toMatrix'_parentInteraction A 2)
-  · exact ManyBody.posSemidef_placeAlong (X := fun _ : Fin 3 ↦ α) _
-      (posSemidef_toMatrix'_parentInteraction A 2)
-
 /-- For an injective MPS tensor, the zero space of `threeSiteParentInteraction`
 is the three-site MPS ground space \(G_3(A)\).
 
@@ -254,84 +271,12 @@ theorem zeroSpace_threeSiteParentInteraction {A : MPTensor α (Fin D)}
 
 /-! ### Explicit tripartite commuting parent Hamiltonian and decorrelation -/
 
-/-- Tripartite decorrelation of a three-site matrix in `ManyBody.tripartiteEquiv`
-coordinates for `{0}` and `{2}` is equivalent to decorrelation in the
-homogeneous product coordinates `finThreeArrowEquiv α`. -/
-theorem isDecorrelated_reindex_finThreeArrowEquiv_iff
-    {P : Matrix (Fin 3 → α) (Fin 3 → α) ℂ} :
-    TripartiteDecorrelation.IsDecorrelated
-        (Matrix.reindex (finThreeArrowEquiv α) (finThreeArrowEquiv α) P) ↔
-      TripartiteDecorrelation.IsDecorrelated
-        (Matrix.reindex
-          (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
-          (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3) P) := by
-  rw [ManyBody.isDecorrelated_reindex_iff (X := fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3]
-  set Ψ := Matrix.reindexAlgEquiv ℂ ℂ (finThreeArrowEquiv α)
-  have hΨ (M : Matrix (Fin 3 → α) (Fin 3 → α) ℂ) :
-      Ψ M = Matrix.reindex (finThreeArrowEquiv α) (finThreeArrowEquiv α) M := rfl
-  have hA (Oa : Matrix α α ℂ) :
-      TripartiteDecorrelation.liftA (X := α) (B := α) Oa =
-        Ψ (ManyBody.placeAt (X := fun _ : Fin 3 ↦ α) 0 Oa) := by
-    ext ⟨a, x, b⟩ ⟨a', x', b'⟩
-    rw [hΨ, Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.placeAt_apply]
-    have hiff : (∀ u : Fin 3, u ≠ 0 → (finThreeArrowEquiv α).symm (a, x, b) u =
-        (finThreeArrowEquiv α).symm (a', x', b') u) ↔ x = x' ∧ b = b' :=
-      ⟨fun h ↦ ⟨h 1 (by decide), h 2 (by decide)⟩,
-        fun ⟨hx, hb⟩ u hu ↦ by fin_cases u <;> simp_all [finThreeArrowEquiv]⟩
-    have h0 : (finThreeArrowEquiv α).symm (a, x, b) 0 = a := rfl
-    have h0' : (finThreeArrowEquiv α).symm (a', x', b') 0 = a' := rfl
-    rw [h0, h0', TripartiteDecorrelation.liftA, Matrix.leftKroneckerEmbed_apply,
-      Matrix.kroneckerMap_apply, Matrix.one_apply]
-    by_cases h : (x, b) = (x', b')
-    · rcases Prod.mk.inj h with ⟨rfl, rfl⟩
-      rw [ite_eq_left rfl, ite_eq_left (hiff.mpr ⟨rfl, rfl⟩), mul_one]
-    · rw [ite_eq_right h, ite_eq_right fun hu ↦ h (Prod.ext (hiff.mp hu).1 (hiff.mp hu).2),
-        mul_zero]
-  have hB (Ob : Matrix α α ℂ) :
-      TripartiteDecorrelation.liftB (A := α) (X := α) Ob =
-        Ψ (ManyBody.placeAt (X := fun _ : Fin 3 ↦ α) 2 Ob) := by
-    ext ⟨a, x, b⟩ ⟨a', x', b'⟩
-    rw [hΨ, Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.placeAt_apply]
-    have hiff : (∀ u : Fin 3, u ≠ 2 → (finThreeArrowEquiv α).symm (a, x, b) u =
-        (finThreeArrowEquiv α).symm (a', x', b') u) ↔ a = a' ∧ x = x' :=
-      ⟨fun h ↦ ⟨h 0 (by decide), h 1 (by decide)⟩,
-        fun ⟨ha, hx⟩ u hu ↦ by fin_cases u <;> simp_all [finThreeArrowEquiv]⟩
-    have h2 : (finThreeArrowEquiv α).symm (a, x, b) 2 = b := rfl
-    have h2' : (finThreeArrowEquiv α).symm (a', x', b') 2 = b' := rfl
-    rw [h2, h2', TripartiteDecorrelation.liftB, Matrix.rightKroneckerEmbed_apply,
-      Matrix.kroneckerMap_apply, Matrix.rightKroneckerEmbed_apply, Matrix.kroneckerMap_apply,
-      Matrix.one_apply, Matrix.one_apply]
-    by_cases h : a = a' ∧ x = x'
-    · rw [ite_eq_left h.1, ite_eq_left h.2, ite_eq_left (hiff.mpr h), one_mul, one_mul]
-    · rw [ite_eq_right (mt hiff.mp h)]
-      by_cases ha : a = a'
-      · have hx : x ≠ x' := fun hx ↦ h ⟨ha, hx⟩
-        rw [ite_eq_left ha, ite_eq_right hx, zero_mul, mul_zero]
-      · rw [ite_eq_right ha, zero_mul]
-  constructor
-  · intro hdec Oa Ob
-    have h0 := hdec
-      (Oa.submatrix (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0).symm
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0).symm)
-      (Ob.submatrix (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2).symm
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2).symm)
-    rw [hA, hB, ← ManyBody.place_siteEquiv_eq_placeAt, ← ManyBody.place_siteEquiv_eq_placeAt] at h0
-    have hsub0 : (Oa.submatrix (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0).symm
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0).symm).submatrix
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0)
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 0) = Oa := by ext r c; simp
-    have hsub2 : (Ob.submatrix (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2).symm
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2).symm).submatrix
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2)
-        (ManyBody.siteEquiv (fun _ : Fin 3 ↦ α) 2) = Ob := by ext r c; simp
-    rw [hsub0, hsub2, ← hΨ, ← map_one Ψ, ← map_sub, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
-      map_eq_zero_iff Ψ Ψ.injective] at h0
-    exact h0
-  · intro hdec Oa Ob
-    rw [hA, hB, ← ManyBody.place_siteEquiv_eq_placeAt, ← ManyBody.place_siteEquiv_eq_placeAt,
-      ← hΨ, ← map_one Ψ, ← map_sub, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
-      map_eq_zero_iff Ψ Ψ.injective]
-    exact hdec _ _
+private theorem commute_threeSiteParentInteraction_term {A : MPTensor α (Fin D)}
+    (hComm : HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2)) :
+    Commute ((threeSiteParentInteraction A).term 0) ((threeSiteParentInteraction A).term 1) := by
+  rw [Commute, SemiconjBy, term_zero_eq_placeAlong, term_one_eq_placeAlong,
+    placeAlong_ringWindow_three_zero_toMatrix', placeAlong_ringWindow_three_one_toMatrix',
+    ← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, hComm.commute_lifts]
 
 /-- An injective MPS tensor whose overlapping two-site canonical parent
 interactions commute has an explicit self-adjoint tripartite commuting parent
@@ -342,15 +287,9 @@ theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapp
     {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     (hComm : HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2)) :
     ManyBody.HasCommutingParentHamiltonian ({0} : Finset (Fin 3)) {2}
-      (threeSiteGroundSpaceProjection A) := by
-  refine ⟨threeSiteParentInteraction A, isStarProjection_threeSiteParentInteraction_term A, ?_,
-    zeroSpace_threeSiteParentInteraction hA⟩
-  change ManyBody.placeAlong (X := fun _ : Fin 3 ↦ α) _ _ *
-      ManyBody.placeAlong (X := fun _ : Fin 3 ↦ α) _ _ =
-    ManyBody.placeAlong (X := fun _ : Fin 3 ↦ α) _ _ *
-      ManyBody.placeAlong (X := fun _ : Fin 3 ↦ α) _ _
-  rw [placeAlong_ringWindow_three_zero_toMatrix', placeAlong_ringWindow_three_one_toMatrix',
-    ← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, hComm.commute_lifts]
+      (threeSiteGroundSpaceProjection A) :=
+  ⟨threeSiteParentInteraction A, isStarProjection_threeSiteParentInteraction_term A,
+    commute_threeSiteParentInteraction_term hComm, zeroSpace_threeSiteParentInteraction hA⟩
 
 /-- An injective MPS tensor satisfying `IsNNCPH A 3` has an explicit
 self-adjoint tripartite commuting parent Hamiltonian for \(P_{G_3(A)}\).
@@ -366,7 +305,7 @@ theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH
   rw [Commute, SemiconjBy, threeSiteParentInteraction_term_zero_eq_ring,
     threeSiteParentInteraction_term_one_eq_ring]
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   exact hNNCPH 0 1
 
 /-- The three-site ground-space projection is the product of the two
@@ -380,15 +319,11 @@ theorem threeSiteGroundSpaceProjection_eq_mul_of_overlapping
     (1 - (threeSiteParentInteraction A).term 0) * (1 - (threeSiteParentInteraction A).term 1) =
         threeSiteGroundSpaceProjection A ∧
       (1 - (threeSiteParentInteraction A).term 1) * (1 - (threeSiteParentInteraction A).term 0) =
-        threeSiteGroundSpaceProjection A := by
-  have hcomm : Commute ((threeSiteParentInteraction A).term 0)
-      ((threeSiteParentInteraction A).term 1) := by
-    rw [Commute, SemiconjBy, term_zero_eq_placeAlong, term_one_eq_placeAlong,
-      placeAlong_ringWindow_three_zero_toMatrix', placeAlong_ringWindow_three_one_toMatrix',
-      ← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, hComm.commute_lifts]
-  exact ManyBody.HasCommutingParentHamiltonian.eq_mul
+        threeSiteGroundSpaceProjection A :=
+  ManyBody.HasCommutingParentHamiltonian.eq_mul
     (isStarProjection_threeSiteGroundSpaceProjection A)
-    (isStarProjection_threeSiteParentInteraction_term A) hcomm
+    (isStarProjection_threeSiteParentInteraction_term A)
+    (commute_threeSiteParentInteraction_term hComm)
     (zeroSpace_threeSiteParentInteraction hA)
 
 /-- Direct application of `ManyBody.hasCommutingParentHamiltonian_iff_isDecorrelated`:
@@ -478,81 +413,7 @@ theorem AppendixBStructuralData.hasCommutingParentHamiltonian
     ManyBody.HasCommutingParentHamiltonian ({0} : Finset (Fin 3)) {2}
       (threeSiteGroundSpaceProjection A) :=
   hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
-
-/-- Direct tripartite decorrelation of \(P_{G_3(A)}\) for any tensor with
-Appendix B structural data, via `ManyBody.hasCommutingParentHamiltonian_iff_isDecorrelated`.
-
-Source: arXiv:1606.00608, Theorem 3.11 and Proposition D.3, lines 543--578
-and 2221--2289. -/
-theorem AppendixBStructuralData.isDecorrelated
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    TripartiteDecorrelation.IsDecorrelated
-      (Matrix.reindex
-        (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
-        (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
-        (threeSiteGroundSpaceProjection A)) :=
-  isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
-
-/-- Observable decorrelation in `α × (α × α)` coordinates for any tensor with
-Appendix B structural data.
-
-Source: arXiv:1606.00608, Definition D.1 and Proposition D.3, lines 2187--2289. -/
-theorem AppendixBStructuralData.isObservableDecorrelated_finThreeArrowEquiv
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    TripartiteDecorrelation.IsObservableDecorrelated
-      (Matrix.reindex (finThreeArrowEquiv α) (finThreeArrowEquiv α)
-        (threeSiteGroundSpaceProjection A)) :=
-  TripartiteDecorrelation.isObservableDecorrelated_iff.mpr
-    (isDecorrelated_reindex_finThreeArrowEquiv_iff.mpr hStruct.isDecorrelated)
-
-/-- Three-site MPS vector decorrelation (`eq:decorr`) for any tensor with
-Appendix B structural data.
-
-Source: arXiv:1606.00608, Appendix D.2, equation `decorr`, lines 2194--2203. -/
-theorem AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A)
-    (Oa Ob : Matrix α α ℂ) :
-    ⟪WithLp.toLp 2 (mpv A : NSiteSpace α 3),
-      Matrix.toEuclideanLin
-        (ManyBody.placeAt (X := fun _ : Fin 3 ↦ α) 0 Oa *
-          (1 - threeSiteGroundSpaceProjection A) *
-          ManyBody.placeAt (X := fun _ : Fin 3 ↦ α) 2 Ob)
-        (WithLp.toLp 2 (mpv A : NSiteSpace α 3))⟫_ℂ = 0 :=
-  inner_groundSpace_placeAt_zero_two_eq_zero_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction Oa Ob
-    (mpv_mem_groundSpace A 3) (mpv_mem_groundSpace A 3)
-
-/-- A normal left-canonical RFP tensor admits an explicit self-adjoint
-tripartite commuting parent Hamiltonian for \(P_{G_3(A)}\) via
-`AppendixBStructuralData.ofRFP`.
-
-Source: arXiv:1606.00608, Theorem 3.10, Theorem 3.11, and Definition D.2,
-lines 534--578 and 2205--2218. -/
-theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical
-    (A : MPTensor α (Fin D)) [NeZero D]
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (hLeft : ∑ i : α, (A i)ᴴ * A i = 1) :
-    ManyBody.HasCommutingParentHamiltonian ({0} : Finset (Fin 3)) {2}
-      (threeSiteGroundSpaceProjection A) :=
-  (AppendixBStructuralData.ofRFP A hNT hRFP hLeft).hasCommutingParentHamiltonian
-
-/-- A normal left-canonical RFP tensor has decorrelated outer sites `{0}` and
-`{2}` in \(P_{G_3(A)}\).
-
-Source: arXiv:1606.00608, Theorem 3.10, Theorem 3.11, and Proposition D.3,
-lines 534--578 and 2221--2289. -/
-theorem isDecorrelated_threeSiteGroundSpaceProjection_of_rfp_leftCanonical
-    (A : MPTensor α (Fin D)) [NeZero D]
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (hLeft : ∑ i : α, (A i)ᴴ * A i = 1) :
-    TripartiteDecorrelation.IsDecorrelated
-      (Matrix.reindex
-        (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
-        (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
-        (threeSiteGroundSpaceProjection A)) :=
-  (AppendixBStructuralData.ofRFP A hNT hRFP hLeft).isDecorrelated
+    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation
 
 omit [DecidableEq α] in
 private theorem isTransferIdempotent_of_gaugeEquiv {A B : MPTensor α (Fin D)}
@@ -587,8 +448,7 @@ theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp
       threeSiteGroundSpaceProjection_eq_one_sub_parentInteraction,
       hGauge.parentInteraction_eq 3]
   rw [← hP]
-  exact hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical
-    (Kraus.tpGauge (ι := α) (D := D) A σ) hNormal' hRFP' hLeft
+  exact (AppendixBStructuralData.ofRFP _ hNormal' hRFP' hLeft).hasCommutingParentHamiltonian
 
 /-- Any normal RFP tensor has decorrelated outer sites `{0}` and `{2}` in
 \(P_{G_3(A)}\) (Proposition D.3).
@@ -605,19 +465,5 @@ theorem isDecorrelated_threeSiteGroundSpaceProjection_of_rfp
   (ManyBody.hasCommutingParentHamiltonian_iff_isDecorrelated (X := fun _ : Fin 3 ↦ α)
     disjoint_zero_two_fin3 (isStarProjection_threeSiteGroundSpaceProjection A)).mp
     (hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp A hRFP hNT)
-
-/-- Any normal RFP tensor satisfies observable decorrelation (Definition D.1)
-on `α × (α × α)` for \(P_{G_3(A)}\).
-
-Source: arXiv:1606.00608, Theorem 3.10, Definition D.1, and Proposition D.3,
-lines 534--578 and 2187--2289. -/
-theorem isObservableDecorrelated_finThreeArrowEquiv_threeSiteGroundSpaceProjection_of_rfp
-    (A : MPTensor α (Fin D)) (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
-    TripartiteDecorrelation.IsObservableDecorrelated
-      (Matrix.reindex (finThreeArrowEquiv α) (finThreeArrowEquiv α)
-        (threeSiteGroundSpaceProjection A)) :=
-  TripartiteDecorrelation.isObservableDecorrelated_iff.mpr
-    (isDecorrelated_reindex_finThreeArrowEquiv_iff.mpr
-      (isDecorrelated_threeSiteGroundSpaceProjection_of_rfp A hRFP hNT))
 
 end MPSTensor

@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.List.Rotate
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Words.CyclicRotation
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Saturation of the area law for MPDO and MPS tensors
@@ -60,6 +63,8 @@ SAL** when `I_1 = I_2 = ⋯` (Definition 4.6, line 811). Equivalently
   (line 811), Definition 3.13 (line 600), eq. line 797.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix ComplexOrder BigOperators
@@ -76,34 +81,24 @@ namespace MPOTensor
 
 variable {d D : ℕ}
 
-/-- List-level cyclicity: rotating both equal-length words by one position
-leaves the closed-word trace unchanged. -/
-theorem trace_evalWord_rotate_one (M : MPOTensor d D) :
-    ∀ (w w' : List (Fin d)), w.length = w'.length →
-      Matrix.trace (evalWord M (w.rotate 1) (w'.rotate 1))
-        = Matrix.trace (evalWord M w w') := by
-  intro w w' h
-  cases w with
-  | nil =>
-      rw [List.length_nil, eq_comm, List.length_eq_zero_iff] at h
-      subst h; rfl
-  | cons a l =>
-      cases w' with
-      | nil => simp at h
-      | cons b k =>
-          rw [List.rotate_cons_succ, List.rotate_zero, List.rotate_cons_succ,
-            List.rotate_zero, ← trace_evalWord_cons_eq_append M a b l k (by simpa using h)]
+/-- Rotating both words of equal length by one letter leaves the trace of the matrix product
+unchanged. -/
+theorem trace_evalWord_rotate_one {α : Type*} (M : MPTensor (α × α) (Fin D)) :
+    ∀ u v : List α, u.length = v.length →
+      Matrix.trace (evalWord M (u.rotate 1) (v.rotate 1)) = Matrix.trace (evalWord M u v)
+  | [], [], _ => rfl
+  | a :: l, b :: k, h => by
+    simpa only [List.rotate_cons_succ, List.rotate_zero] using
+      (trace_evalWord_cons_eq_append M a b l k (Nat.succ.inj h)).symm
 
 /-- Cyclically shifting both configurations leaves the closed-word MPO entry
 unchanged. -/
 theorem mpoMatrixEntry_comp_finRotate (M : MPOTensor d D) {N : ℕ}
     (σ τ : Fin N → Fin d) :
     mpoMatrixEntry M (σ ∘ finRotate N) (τ ∘ finRotate N) = mpoMatrixEntry M σ τ := by
-  cases N with
-  | zero => rfl
-  | succ n =>
-      rw [mpoMatrixEntry, ofFn_comp_finRotate, ofFn_comp_finRotate, mpoMatrixEntry,
-        trace_evalWord_rotate_one M _ _ (by simp)]
+  have h := MPSTensor.mpv_comp_finRotate M fun k ↦ (σ k, τ k)
+  rw [mpv_eq_mpo, mpv_eq_mpo] at h
+  exact h
 
 /-- The cyclic-shift reindexing of configurations on `N` sites:
 `rotateConfig N d σ = σ ∘ finRotate N`. -/
@@ -128,11 +123,9 @@ theorem mpoMatrixEntry_comp_finRotate_pow (M : MPOTensor d D) {N : ℕ}
     mpoMatrixEntry M (σ ∘ (finRotate N : Fin N → Fin N)^[p])
         (τ ∘ (finRotate N : Fin N → Fin N)^[p])
       = mpoMatrixEntry M σ τ := by
-  induction p with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ, ← Function.comp_assoc, ← Function.comp_assoc,
-        mpoMatrixEntry_comp_finRotate, ih]
+  have h := MPSTensor.mpv_comp_finRotate_pow M p fun k ↦ (σ k, τ k)
+  rw [mpv_eq_mpo, mpv_eq_mpo] at h
+  exact h
 
 /-- **Translation invariance under a `p`-fold shift.** `mpo M N` is invariant
 under the simultaneous `p`-fold cyclic shift of bra and ket configurations. -/

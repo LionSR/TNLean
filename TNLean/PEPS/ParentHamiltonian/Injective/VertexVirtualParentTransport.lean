@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Exact physical and virtual common regional conditions
@@ -26,6 +27,8 @@ the common virtual conditions with the global paired-bond space.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig dependentRegionConfigEquiv)
 
@@ -65,7 +68,7 @@ theorem regionSliceMap_globalVertexTensorMap (A : Tensor Γ d) (R : Finset V)
     regionSliceMap R τ (globalVertexTensorMap A x) =
       ∑ β : RegionVertexVirtualConfig A (Finset.univ \ R),
         (∏ w : {w : V // w ∈ Finset.univ \ R},
-          LinearMap.toMatrix' (localTensorMap A w.1) (τ w) (β w)) •
+          LinearMap.toMatrix' (localTensorMap A w.val) (τ w) (β w)) •
           regionVertexTensorMap A R (dependentRegionSlice R β x) := by
   classical
   funext σ

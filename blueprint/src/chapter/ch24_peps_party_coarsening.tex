@@ -7,18 +7,12 @@ owner identification for the affected and exterior systems in
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
 (\texttt{04-compression.tex}, lines 383--427).
 
-% The two-side result below assumes the explicit internal-source condition.
-% The chronological construction that frees corrected and crossing registers
-% and retains untouched aggregate gates must still establish that condition.
-% Neither that construction nor the full compression theorem is claimed here.
-
 \begin{definition}[Changing register owners]
     \label{def:peps_owner_layout}
     \lean{ManyBody.blockSystem}
     \leanok
     \uses{def:peps_party_registers}
-    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ (with no
-    injectivity or finiteness assumption on $f,P,Q$), put
+    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ and any map $f:P\to Q$, put
     $\ell^f=((f(p_1),H_1),\ldots,(f(p_n),H_n))$, preserving empty lists and
     concatenation. The owner-relabelling isometry
     $R_{f,\ell}:\mathcal H_\ell\to\mathcal H_{\ell^f}$ acts as $\Id_{\C}$ on the
@@ -43,25 +37,15 @@ owner identification for the affected and exterior systems in
     $f(p)\ne f(q)$, with new record $(f(p),f(q);U,V;\eta)$. For an ordered
     source list $S$, let $S_f$ be the sublist of surviving records in their
     original order, preserving the empty list and concatenation.
+    For $f(p_1)=f(p_2)=f(p_3)=A$ and $f(p_4)=f(p_5)=B$,
+    \begin{tnmath}
+        \[ \graph[gap=2]{ A : region, blue, label=above \on (0,0)..(1,1) \\ B : region, orange, label=above \on (3,0)..(3,1) \\
+                p_1 : node, gray \at (0,1) \\ p_2 : node, gray \at (0,0) \\ p_3 : node, gray \at (1,.5) \\ p_4 : node, gray \at (3,1) \\ p_5 : node, gray \at (3,0) \\
+                \wire p_1, p_2 \\ \wire p_2, p_3 \\ \wire p_4, p_5 \\ \wire p_1, p_4 : red \\ \wire p_3, p_4 : red \\ \wire p_3, p_5 : red }
+            \;\longmapsto\;
+            \graph[gap=2]{ A : node, blue \at (0,0) \\ B : node, orange \at (1.5,0) \\ \wire A, B : red, bend=30 \\ \wire A, B : red \\ \wire A, B : red, bend=-30 } \]
+    \end{tnmath}
 \end{definition}
-
-\begin{lemma}[Surviving pair labels after grouping]
-    \label{thm:peps_owner_source_pairs}
-    \lean{QuantumCircuit.Party.SourceInventory.mem_mapOwner}
-    \lean{QuantumCircuit.Party.SourceInventory.map_partyPair_mapOwner}
-    \lean{QuantumCircuit.Party.SourceInventory.mem_partyPair_mapOwner}
-    \leanok
-    \uses{def:peps_owner_sources}
-    The unordered pair labels of $S_f$ are obtained (with multiplicity) by
-    applying $f$ to both endpoints of each pair in $S$ and discarding diagonal
-    images $f(p)=f(q)$; in particular, a pair $k$ occurs in $S_f$ iff $k$ is
-    non-diagonal and $k=\{f(p),f(q)\}$ for some $\{p,q\}$ occurring in $S$.
-\end{lemma}
-
-\begin{proof}\leanok
-    By induction on $S$ using Definition~\ref{def:peps_owner_sources}, a
-    source with endpoints $p,q$ contributes $\{f(p),f(q)\}$ iff $f(p)\ne f(q)$.
-\end{proof}
 
 \begin{lemma}[Normalization and the absence of crossing sources]
     \label{thm:peps_owner_sources_internal}
@@ -150,7 +134,6 @@ owner identification for the affected and exterior systems in
     \label{thm:peps_internal_source_factorization}
     \lean{QuantumCircuit.Party.Word.isTensorPartitioned_of_sources_internal}
     \leanok
-    % The statement below is an auxiliary result with its internal-source hypothesis explicit.
     \uses{def:peps_owner_composition,def:peps_party_partition}
     Let $f:P\to\{0,1\}$, let $F:\mathcal H_\ell\to\mathcal H_{\ell'}$ be an
     allowed composition with $f(p)=f(q)$ for every pair source $(p,q;U,V;\eta)$

@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
-import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Circuit.Gate.PartialIsometryDilation
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
+public import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
 
 /-!
 # Exact merging of adjacent balanced MPU intervals
@@ -31,6 +31,8 @@ identities are the conclusions of the separate affine balancing argument; this
 file assumes those identities and proves the exact merging operation.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 
 namespace MPUCircuit
@@ -40,7 +42,6 @@ variable {o i o' i' l n ι : Type*}
   [Fintype o] [Fintype o'] [Fintype l] [Fintype n] [Fintype ι]
   [DecidableEq o] [DecidableEq o'] [DecidableEq l] [DecidableEq n] [DecidableEq ι]
 
-set_option maxSynthPendingDepth 8 in
 local instance : DecidableEq (((o × o') × (n × l)) × (ι × ι)) := inferInstance
 
 /-- The physical and outer bond outputs, followed by the joining bond pair. -/
@@ -239,12 +240,10 @@ theorem dilatedBalancedIntervalChildren_normalized_success
 
 variable [Fintype i] [Fintype i']
 
-set_option maxSynthPendingDepth 8 in
 local instance : Fintype
     ((((o × o') × (n × l)) × (ι × ι)) ⊕ (((o × o') × (n × l)) × (ι × ι))) :=
   inferInstance
 
-set_option maxSynthPendingDepth 8 in
 local instance : DecidableEq
     ((((o × o') × (n × l)) × (ι × ι)) ⊕ (((o × o') × (n × l)) × (ι × ι))) :=
   inferInstance

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
 
 /-!
 # Supplied source gates for the cyclic-shift examples
@@ -14,6 +16,8 @@ witnesses, the gates differ from the paper-normalized permutation matrices by
 reciprocal factors $d$ and $d^{-1}$; the entry theorems state and balance
 those factors explicitly.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

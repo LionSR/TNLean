@@ -3,16 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
-import QICLean.ManyBody.Sites.ReplicaSwap
+module
+
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 import QICLean.ManyBody.Entropy.InformationReset
+import QICLean.Circuit.Geometry.Basic
 import QICLean.Analysis.Real.InformationResetScalar
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The information reset
@@ -27,7 +24,7 @@ dimension.
 The proof treats the two replicas as the sites `V ⊕ V`. The doubled vector `Ψ = Ω ⊗ Ω` keeps
 the original mutual information of the cores in the first replica, and in `Φ = F_R Ψ` the two
 cores come from different replicas, so they have no mutual information. The unitary of
-`ManyBody.SquareInteraction.exists_reset_unitary` acts on paired sites at
+`ManyBody.SquareInteraction.reset_unitary` acts on paired sites at
 graph distance at most `⌈K B⌉` from the buffer and from the endpoints of the edges crossing `R`;
 these sites are disjoint from both cores. Continuity of mutual information then costs only the
 physical dimension `q^(L^2)` of a core.
@@ -39,10 +36,9 @@ physical dimension `q^(L^2)` of a core.
   `TNLean.PEPS.Approximation.mutualInformation_cores_le_of_reset_unitary` follows by relabelling.
 * `TNLean.PEPS.Approximation.resetWidth`, `TNLean.PEPS.Approximation.resetThreshold`: the
   width `C_p` and the size threshold `L₀`, with the closed form
-  `C_p = 1280 e² (J/Δ)(2p + 40) + 4p + 52` (`TNLean.PEPS.Approximation.resetWidth_eq`).
+  `C_p = 1280 e² (J/Δ)(2p + 40) + 4p + 52`.
 * `ManyBody.SquareInteraction.information_reset_of_resetThreshold_le`:
   Lemma 3.3 with these constants.
-* `ManyBody.SquareInteraction.information_reset`: Lemma 3.3.
 
 ## References
 
@@ -52,6 +48,8 @@ physical dimension `q^(L^2)` of a core.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (rectangleConfigurationEquiv)
 open ManyBody (Config Qudits)
@@ -69,7 +67,6 @@ open scoped Kronecker
 open ManyBody (supDist supDist_le_of_walk supDist_comm supDist_triangle)
 
 namespace TNLean.PEPS.Approximation
-
 
 section Geometry
 
@@ -100,30 +97,30 @@ theorem notMem_resetSupport {L : ℕ} {R C R₀ C₀ : Finset (SquareLatticeVert
     let a := rectangleSiteEquiv L L
     let boundary : Finset (Edge (squareLatticeGraph L L)) :=
       Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-    let Z := boundary.biUnion fun x ↦ ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+    let Z := boundary.biUnion fun x ↦ ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
     ∀ v ∈ R₀ ∪ C₀,
       a v ∉ graphNeighborhood (planeDomainGraph (rectangularDomain L L))
         ((R ∪ C)ᶜ.image a ∪ Z.image a) ℓ := by
   intro a boundary Z v hv hB
   classical
   obtain ⟨x, hx, p, hp⟩ := ManyBody.mem_graphNeighborhood_iff_exists_walk.mp hB
-  have hd : (supDist (rectangleEmbedding v) (x.1) : ℝ) ≤ ℓ := by
+  have hd : (supDist (rectangleEmbedding v) (x.val) : ℝ) ≤ ℓ := by
     rw [supDist_comm]
     have := supDist_le_of_walk p hp
     simp only [a, rectangleSiteEquiv_val] at this
     exact_mod_cast this
   -- A site at sup-distance at most one from `v'` lies at sup-distance at most `ℓ + 1` from `v`.
   have hnear (v' : SquareLatticeVertex L L)
-      (h1 : supDist x.1 (rectangleEmbedding v') ≤ 1) :
+      (h1 : supDist x.val (rectangleEmbedding v') ≤ 1) :
       (supDist (rectangleEmbedding v) (rectangleEmbedding v') : ℝ) ≤ ℓ + 1 := by
-    have := supDist_triangle (rectangleEmbedding v) x.1 (rectangleEmbedding v')
+    have := supDist_triangle (rectangleEmbedding v) x.val (rectangleEmbedding v')
     have h' : (supDist (rectangleEmbedding v) (rectangleEmbedding v') : ℝ) ≤
-        supDist (rectangleEmbedding v) x.1 + supDist x.1 (rectangleEmbedding v') := by
+        supDist (rectangleEmbedding v) x.val + supDist x.val (rectangleEmbedding v') := by
       exact_mod_cast this
-    have h1' : (supDist x.1 (rectangleEmbedding v') : ℝ) ≤ 1 := by exact_mod_cast h1
+    have h1' : (supDist x.val (rectangleEmbedding v') : ℝ) ≤ 1 := by exact_mod_cast h1
     linarith
   -- Every candidate site is within distance one of a site outside the relevant region.
-  have hfar : ∀ v' : SquareLatticeVertex L L, supDist x.1 (rectangleEmbedding v') ≤ 1 →
+  have hfar : ∀ v' : SquareLatticeVertex L L, supDist x.val (rectangleEmbedding v') ≤ 1 →
       (v ∈ R₀ → v' ∉ R) → (v ∈ C₀ → v' ∉ C) → False := by
     intro v' h1 hR hC
     have hle := hnear v' h1
@@ -137,13 +134,13 @@ theorem notMem_resetSupport {L : ℕ} {R C R₀ C₀ : Finset (SquareLatticeVert
   · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨f, hf, hyf⟩ := Finset.mem_biUnion.mp hy
     have hfR : ManyBody.IsRegionBoundaryEdge R f := (Finset.mem_filter.mp hf).2
-    have hadj := f.2.2
-    have hy₁ : supDist (a y).1 (rectangleEmbedding f.1.1) ≤ 1 := by
+    have hadj := f.property.2
+    have hy₁ : supDist (a y).val (rectangleEmbedding f.val.1) ≤ 1 := by
       rcases Finset.mem_insert.mp hyf with rfl | hy
       · simp [a, supDist]
       · rw [Finset.mem_singleton.mp hy, rectangleSiteEquiv_val, supDist_comm]
         exact supDist_rectangleEmbedding_le_one_of_adj hadj
-    have hy₂ : supDist (a y).1 (rectangleEmbedding f.1.2) ≤ 1 := by
+    have hy₂ : supDist (a y).val (rectangleEmbedding f.val.2) ≤ 1 := by
       rcases Finset.mem_insert.mp hyf with rfl | hy
       · rw [rectangleSiteEquiv_val]
         exact supDist_rectangleEmbedding_le_one_of_adj hadj
@@ -293,14 +290,13 @@ theorem mutualInformation_cores_le_of_reset_unitary {L q : ℕ}
   rw [hψ, hF, hU₀]
   simp only [Matrix.submatrix_mulVec_equiv, Function.comp_assoc,
     Equiv.self_comp_symm, Function.comp_id, ← WithLp.toLp_sub]
-  rw [show (U *ᵥ ψ) ∘ e - (F *ᵥ ψ) ∘ e = (U *ᵥ ψ - F *ᵥ ψ) ∘ e from rfl,
-    EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub]
+  rw [← Pi.sub_comp, EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub]
   exact hUerr
 
 /-- The reset width `C_p = K + 2` of Lemma 3.3, where `K = resetRadius J Δ (2p + 10)` is the
 localization radius coefficient at the error exponent `r = 2p + 10`. The cores are required
 to lie farther than `C_p (1 + b + log L)` from the complements of their regions. Its closed
-form is `1280 e² (J/Δ)(2p + 40) + 4p + 52` (`resetWidth_eq`).
+form is `1280 e² (J/Δ)(2p + 40) + 4p + 52`.
 Source: `02-information.tex`, lines 426–427 (`r_* = 2p + 10`) and 606–608. The manuscript
 asks for `C_p > K_loc + 3`; the margin `2` suffices here because the support radius is
 `⌈K B⌉ ≤ K B + 1` and `B ≥ 1`. -/
@@ -326,9 +322,12 @@ theorem resetWidth_eq (J Δ p : ℝ) :
   rw [resetWidth, resetRadius_eq]
   ring
 
-/-- **Lemma 3.3 (information reset), with explicit constants.** The statement of
-`ManyBody.SquareInteraction.information_reset` holds with the reset width `C_p = resetWidth J Δ p`
-and the size threshold `L₀ = resetThreshold q J Δ p`.
+/-- **Lemma 3.3 (information reset), with explicit constants.** Let
+`L ≥ L₀ = resetThreshold q J Δ p`, let `Ω` be a gapped ground state of an open `L × L` square
+Hamiltonian with interaction bound `J` and gap `Δ`, and let `R, C` be disjoint regions with
+`I_Ω(R : C) ≤ b`, `b ≥ 0`. If the cores `R₀ ⊆ R` and `C₀ ⊆ C` are at sup-distance greater than
+`w = C_p (1 + b + log L)`, `C_p = resetWidth J Δ p`, from the complements of `R` and of `C`, then
+`I_Ω(R₀ : C₀) ≤ L^(-p)`. Only the original full-system gap is assumed.
 Source: `02-information.tex`, Lemma 3.3 (`lem:reset`), lines 334–353, proof lines 355–630,
 with `A, T₀` at lines 443–450, `K_loc` at lines 551–554 and `C_p` at lines 606–608. -/
 theorem _root_.ManyBody.SquareInteraction.information_reset_of_resetThreshold_le (q : ℕ)
@@ -361,7 +360,7 @@ theorem _root_.ManyBody.SquareInteraction.information_reset_of_resetThreshold_le
       resetWidth J Δ p * (1 + b + Real.log L) := by
     have := Nat.ceil_lt_add_one (mul_nonneg hK.le (by linarith : (0 : ℝ) ≤ 1 + b + Real.log L))
     rw [resetWidth]
-    nlinarith
+    linarith
   have hent := mutualInformation_cores_le_of_reset_unitary hΩ hRC hR₀ hC₀ _
     (notMem_resetSupport hRC hR₀ hC₀ hℓ hRw hCw) hUu hUs hUerr
   refine hent.trans ?_
@@ -377,32 +376,5 @@ theorem _root_.ManyBody.SquareInteraction.information_reset_of_resetThreshold_le
   · rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_pow]
     have := mul_le_mul_of_nonneg_right hR₀card hlogq
     linarith
-
-
-/-- **Lemma 3.3 (information reset).** Fix `q ≥ 1`, `J ≥ 0`, a gap `Δ > 0` and `p > 0`. There
-are `C_p > 0` and a size threshold `L₀` with the following property. Let `L ≥ L₀`, let `Ω` be a
-gapped ground state of an open `L × L` square Hamiltonian with interaction bound `J`, and let
-`R, C` be disjoint regions with `I_Ω(R : C) ≤ b`, `b ≥ 0`. If the cores `R₀ ⊆ R` and `C₀ ⊆ C`
-are at sup-distance greater than `w = C_p (1 + b + log L)` from the complements of `R` and of
-`C`, then `I_Ω(R₀ : C₀) ≤ L^(-p)`. Only the original full-system gap is assumed.
-Source: `02-information.tex`, Lemma 3.3 (`lem:reset`), lines 334–353, proof lines 355–630. -/
-theorem _root_.ManyBody.SquareInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
-    (J : ℝ) (hJ : 0 ≤ J)
-    {Δ p : ℝ} (hΔ : 0 < Δ) (hp : 0 < p) :
-    ∃ Cp L₀ : ℝ, 0 < Cp ∧
-      ∀ L : ℕ, L₀ ≤ L → ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (R C R₀ C₀ : Finset (SquareLatticeVertex L L)), Disjoint R C → R₀ ⊆ R → C₀ ⊆ C →
-        ∀ b : ℝ, 0 ≤ b → ManyBody.regionMutualInformation Ω R C ≤ b →
-        (∀ x ∈ R₀, ∀ y, y ∉ R → Cp * (1 + b + Real.log L) <
-          (supDist (rectangleEmbedding x) (rectangleEmbedding y) : ℝ)) →
-        (∀ x ∈ C₀, ∀ y, y ∉ C → Cp * (1 + b + Real.log L) <
-          (supDist (rectangleEmbedding x) (rectangleEmbedding y) : ℝ)) →
-        ManyBody.regionMutualInformation Ω R₀ C₀ ≤ (L : ℝ) ^ (-p) :=
-  ⟨resetWidth J Δ p, resetThreshold q J Δ p, resetWidth_pos hJ hΔ hp,
-    ManyBody.SquareInteraction.information_reset_of_resetThreshold_le q hq J hJ hΔ hp⟩
 
 end TNLean.PEPS.Approximation

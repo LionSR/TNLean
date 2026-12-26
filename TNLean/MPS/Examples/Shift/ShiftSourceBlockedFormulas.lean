@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
 import TNLean.MPS.Operator.Unitary.StandardForm
 
 /-!
@@ -14,6 +15,8 @@ This module inserts the explicit shift gates into the two source-faithful
 factorizations of a two-site block, one through $u=Y_2\mathbin{-}Y_1$ and one
 through $v=X_1\mathbin{-}X_2$.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

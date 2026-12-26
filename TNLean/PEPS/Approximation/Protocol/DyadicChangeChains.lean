@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicExchangeChange
 
 /-!
 # Chains of changes
@@ -27,11 +29,13 @@ chain of changes of one sheet, or of the main and one auxiliary sheet, to the me
   (lines 328–339) and the changes of the memory (lines 572–583).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-- **A chain of `n` steps.** A sequence of `n + 1` states from `a` to `b`, each related to the
 next by `Rel`. -/

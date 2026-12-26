@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Isometry.RestoringVectors
-import QICLean.Entropy.Typical.Density
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.RootChannel
 
@@ -59,6 +59,8 @@ read on `e'` and a blank on the physical target.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator
 
@@ -69,22 +71,11 @@ section Isometry
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
 omit [DecidableEq m] in
-/-- A matrix with `Wᴴ W = 1` has operator norm at most one. -/
-theorem l2_opNorm_le_one_of_conjTranspose_mul_self {W : Matrix m n ℂ} (hW : Wᴴ * W = 1) :
-    ‖W‖ ≤ 1 := by
-  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
-    rw [← diagonal_one, l2_opNorm_diagonal]
-    exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ => by simp
-  have h := l2_opNorm_conjTranspose_mul_self W
-  rw [hW] at h
-  nlinarith [norm_nonneg W]
-
-omit [DecidableEq m] in
 /-- A matrix with `Wᴴ W = 1` preserves Euclidean norms. -/
 theorem norm_toLp_mulVec_of_conjTranspose_mul_self {W : Matrix m n ℂ} (hW : Wᴴ * W = 1)
     (v : n → ℂ) : ‖WithLp.toLp 2 (W *ᵥ v)‖ = ‖WithLp.toLp 2 v‖ := by
   classical
-  have hle := l2_opNorm_le_one_of_conjTranspose_mul_self hW
+  have hle := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hW
   have hW' : ‖Wᴴ‖ ≤ 1 := by rw [l2_opNorm_conjTranspose]; exact hle
   have hA : ‖WithLp.toLp 2 (W *ᵥ v)‖ ≤ ‖W‖ * ‖WithLp.toLp 2 v‖ :=
     W.l2_opNorm_mulVec (WithLp.toLp 2 v)
@@ -99,7 +90,7 @@ theorem norm_toLp_mulVec_of_conjTranspose_mul_self {W : Matrix m n ℂ} (hW : W�
 /-- Conjugation by a matrix with `Wᴴ W = 1` does not increase the operator norm. -/
 theorem l2_opNorm_conj_le {W : Matrix m n ℂ} (hW : Wᴴ * W = 1) (A : Matrix n n ℂ) :
     ‖W * A * Wᴴ‖ ≤ ‖A‖ := by
-  have hle := l2_opNorm_le_one_of_conjTranspose_mul_self hW
+  have hle := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hW
   calc ‖W * A * Wᴴ‖ ≤ ‖W * A‖ * ‖Wᴴ‖ := l2_opNorm_mul _ _
     _ ≤ (‖W‖ * ‖A‖) * ‖Wᴴ‖ := by gcongr; exact l2_opNorm_mul _ _
     _ ≤ (1 * ‖A‖) * 1 := by
@@ -301,7 +292,7 @@ theorem restoringTransport_estimates (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
   intro 𝒲 p E T Q ψ I R B φ η
   obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
   obtain ⟨-, h𝒲⟩ := restoringTransport_unitary Ω X Y hXY
-  set U := restoringEigenbasis Ω X with hUdef
+  set U := restoringEigenbasis Ω X
   set rs := restoringSplit q X Y hXY with hrs
   obtain ⟨hψ, hRn, hBn, hground, hadj⟩ := restoringOperator_estimates Ω hΩ X Y hXY w δ hδX hδY
     hδS sBlank xBlank eBlank hs hx he

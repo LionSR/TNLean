@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.BondPadding
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import QICLean.Analysis.Topology.MatrixGroupJoined
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
-import TNLean.MPS.MPU.Index.BondPadding
 
 /-!
 # Paths of matrix product unitaries through gauges and padding
@@ -24,6 +27,8 @@ into statements about paths of MPU tensors.
 These are the bookkeeping steps that connect a tensor to its standard form in
 the proof of arXiv:1703.09188, Theorem `IndexTh` (iv), lines 857--865.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -95,7 +100,7 @@ theorem padBond_padBond (W : MPTensor (α × α) (Fin D)) {D₁ D₂ : ℕ}
   have hcomp : bondInclusion D₁ D₂ h₂ * bondInclusion D D₁ h₁ =
       bondInclusion D D₂ (h₁.trans h₂) := by
     ext a b
-    simp only [bondInclusion, Matrix.mul_apply, Matrix.of_apply]
+    simp only [bondInclusion_apply, Matrix.mul_apply]
     by_cases hab : (a : ℕ) = b
     · rw [Finset.sum_eq_single ⟨b, by omega⟩]
       · simp [hab]

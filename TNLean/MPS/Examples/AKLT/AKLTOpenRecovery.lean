@@ -3,16 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Analysis.TraceInequality.RootFidelity
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.Recovery.PetzRecovery
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
+public import QICLean.Algebra.Kronecker.TensorMap
 import QICLean.Analysis.Order.PosSemidefCommute
-import QICLean.Analysis.TraceInequality.RootFidelity
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Channel.Recovery.PetzRecovery
-import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-import TNLean.MPS.Examples.AKLT.AKLTRotation
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Kraus.Transfer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Commuting-projector recovery area law and open-box AKLT collar lower bound
@@ -23,6 +35,8 @@ and its recovery area law, support-completed Petz recovery for commuting project
 Bell-basis cap spectrum, the `b`-row cap optimum `g_N^b` and CPTP upper bound `F² ≤ g_N^b`,
 and the collar-width lower bound `N = Ω(log_9 b)`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder Kronecker
 open Matrix
@@ -168,19 +182,21 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
     ⟨by ext ⟨a, c⟩ ⟨a', c'⟩; rw [show marginalAC P (a, c) (a', c') =
           ∑ d, ∑ y, E (a, c) (a', y) * F (y, d) (c', d) by
             simp [P, marginalAC, liftAC, liftCD, partialTraceRight_apply, Matrix.mul_apply,
-              Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply],
+              Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty],
         show (E * ((1 : Matrix A A ℂ) ⊗ₖ R)) (a, c) (a', c') =
           ∑ y, ∑ d, E (a, c) (a', y) * F (y, d) (c', d) by
             simp [R, partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-              kroneckerMap_apply, Matrix.one_apply, Finset.mul_sum]]; exact Finset.sum_comm,
+              kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty,
+              Finset.mul_sum]]; exact Finset.sum_comm,
      by ext ⟨a, c⟩ ⟨a', c'⟩; rw [show marginalAC (liftCD (A := A) F * liftAC (D := D) E)
           (a, c) (a', c') = ∑ d, ∑ y, F (c, d) (y, d) * E (a, y) (a', c') by
             simp [marginalAC, liftAC, liftCD, partialTraceRight_apply, Matrix.mul_apply,
-              Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply],
+              Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty],
         show (((1 : Matrix A A ℂ) ⊗ₖ R) * E) (a, c) (a', c') =
           ∑ y, ∑ d, F (c, d) (y, d) * E (a, y) (a', c') by
             simp [R, partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-              kroneckerMap_apply, Matrix.one_apply, Finset.sum_mul]]; exact Finset.sum_comm⟩
+              kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty,
+              Finset.sum_mul]]; exact Finset.sum_comm⟩
   have hcommI : E * ((1 : Matrix A A ℂ) ⊗ₖ hR.supportInvSqrt) =
       ((1 : Matrix A A ℂ) ⊗ₖ hR.supportInvSqrt) * E := by
     have h1 := ConditionalMovement.QuantumSSA.cfc_intertwine
@@ -198,7 +214,7 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
         bipartiteBlock (((1 : Matrix A A ℂ) ⊗ₖ M) * E) a₁ a₂ =
           M * bipartiteBlock E a₁ a₂ :=
       fun M => by constructor <;> (ext x y; simp [bipartiteBlock_apply, Matrix.mul_apply,
-        Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply])
+        Fintype.sum_prod_type, kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty])
     have hblkI : hR.supportInvSqrt * bipartiteBlock E a₁ a₂ =
         bipartiteBlock E a₁ a₂ * hR.supportInvSqrt := by
       have h := congrArg (fun M => bipartiteBlock M a₁ a₂) hcommI
@@ -221,7 +237,7 @@ theorem idTensorMap_projectorPetzRecovery_marginalAC
         simpa [leftKroneckerEmbed_apply] using hF.leftKroneckerEmbed_supportProj_mul_self,
       ← Matrix.mul_assoc F]
     simp [liftAC, liftCD, bipartiteBlock_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-      kroneckerMap_apply, Matrix.one_apply]
+      kroneckerMap_apply, Matrix.one_apply, -Finset.univ_eq_empty]
   rw [hmid, ← hcomm, Matrix.mul_assoc, show liftCD (A := A) F * liftCD (A := A) F = liftCD F by
     simp only [liftCD, ← mul_kronecker_mul, Matrix.one_mul, hFi]]
 
@@ -367,23 +383,6 @@ private def finSuccEquiv (α : Type*) (n : ℕ) : (Fin (n + 1) → α) ≃ α ×
   ⟨fun f => (f 0, fun j => f j.succ), fun p => Fin.cons p.1 p.2,
     fun f => by ext k; exact Fin.cases rfl (fun _ => rfl) k, fun p => by ext <;> simp⟩
 
-private lemma akltWordSum_eq_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    ∑ σ : Fin N → Fin 3, Kraus.evalWord akltCartesianNormalized (List.ofFn σ) * X *
-        (Kraus.evalWord akltCartesianNormalized (List.ofFn σ))ᴴ =
-      (Kraus.mapLM akltCartesianNormalized ^ N) X := by
-  induction N with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ← ih, Kraus.transferMap_apply,
-      Fintype.sum_equiv (finSuccEquiv (Fin 3) n) _ (fun p => Kraus.evalWord akltCartesianNormalized
-        (List.ofFn (Fin.cons p.1 p.2)) * X *
-        (Kraus.evalWord akltCartesianNormalized (List.ofFn (Fin.cons p.1 p.2)))ᴴ)
-        (fun σ => by simp [finSuccEquiv]), Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp_rw [List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, Kraus.evalWord_cons, conjTranspose_mul,
-      Matrix.mul_assoc]; rw [← Finset.mul_sum]; simp_rw [← Matrix.mul_assoc]
-    rw [← Finset.sum_mul]; simp only [Matrix.mul_assoc]
-
 /-- Reduced state on `A × D` of a tripartite pure vector `ψ` on `A × (C × D)`. -/
 def pureMarginalAD {A C D : Type*} [Fintype C] (ψ : A × (C × D) → ℂ) :
     Matrix (A × D) (A × D) ℂ :=
@@ -400,13 +399,41 @@ def akltCappedRowState (N : ℕ) : Fin 2 × ((Fin N → Fin 3) × Fin 2) → ℂ
 def akltBellProj : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   Matrix.of fun p q => if p.1 = p.2 ∧ q.1 = q.2 then (1 / 2 : ℂ) else 0
 
+private def akltBellProjInt : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℤ :=
+  Matrix.of fun p q => if p.1 = p.2 ∧ q.1 = q.2 then 1 else 0
+
+private lemma akltBellProj_eq_complexOfInt :
+    akltBellProj = (1 / 2 : ℂ) • complexOfInt akltBellProjInt := by
+  ext p q
+  simp only [akltBellProj, akltBellProjInt, of_apply, Matrix.smul_apply, complexOfInt_apply,
+    smul_eq_mul]
+  split_ifs <;> simp
+
 private lemma akltBellProj_props :
     akltBellProj.IsHermitian ∧ akltBellProj * akltBellProj = akltBellProj := by
+  rw [akltBellProj_eq_complexOfInt]
+  constructor
+  · rw [Matrix.IsHermitian, conjTranspose_smul, conjTranspose_complexOfInt,
+      show akltBellProjIntᵀ = akltBellProjInt by decide +kernel]
+    norm_num
+  · rw [Matrix.smul_mul, Matrix.mul_smul, ← complexOfInt_mul,
+      show akltBellProjInt * akltBellProjInt = akltBellProjInt + akltBellProjInt by decide +kernel,
+      complexOfInt_add, ← two_smul ℂ, smul_smul, smul_smul]
+    norm_num
+
+private lemma partialTrace_smul_akltBellProj_add (x y : ℂ) :
+    partialTraceRight (x • akltBellProj + y • (1 - akltBellProj)) =
+        ((x + 3 * y) / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
+      partialTraceLeft (x • akltBellProj + y • (1 - akltBellProj)) =
+        ((x + 3 * y) / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   constructor <;> (
-    ext ⟨a, b⟩ ⟨c, d⟩
-    simp only [akltBellProj, conjTranspose_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-      Fin.sum_univ_two, of_apply]
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> norm_num)
+    ext a b
+    simp only [partialTraceRight_apply, partialTraceLeft_apply, Fin.sum_univ_two, Matrix.add_apply,
+      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
+      smul_eq_mul]
+    fin_cases a <;> fin_cases b <;>
+      simp only [Fin.zero_eta, Fin.mk_one, and_true, and_false, zero_ne_one, one_ne_zero,
+        ↓reduceIte] <;> ring)
 
 /-- Reduced boundary cap density matrix `ρ_{AD}^{(N)} = Tr_C |ψ_N⟩⟨ψ_N|` on `Fin 2 × Fin 2`.
 Source: `docs/formalization/degenerate-ground-projector-recovery.md`, line 47. -/
@@ -428,7 +455,7 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
   intro t; ext ⟨a, b⟩ ⟨a', b'⟩
   have hent : akltCapDensity N (a, b) (a', b') = (1 / 2 : ℂ) *
       ((Kraus.mapLM akltCartesianNormalized ^ N) (Matrix.single b b' (1 : ℂ))) a a' := by
-    rw [← akltWordSum_eq_transferMap_pow]
+    rw [Kraus.mapLM_pow_apply]
     simp only [akltCapDensity, pureMarginalAD, partialTraceRight_apply, vecMulVec_apply,
       akltCappedRowState, Pi.star_apply, Matrix.sum_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_
@@ -444,13 +471,20 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
       fin_cases b <;> fin_cases b' <;> norm_num, show ((-1 / 3 : ℂ) ^ N) = (t : ℂ) by simp [t]]
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj,
     of_apply, single_apply, Prod.mk.injEq, smul_eq_mul, Complex.ofReal_div, Complex.ofReal_add,
-    Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_one, Complex.ofReal_ofNat]
-  fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;> norm_num <;> ring
+    Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_one, Complex.ofReal_ofNat,
+    eq_comm (a := b) (b := a), eq_comm (a := b') (b := a')]
+  by_cases hP : a = b ∧ a' = b' <;> simp only [hP, and_self, ↓reduceIte] <;>
+    by_cases ha : a = a' <;> by_cases hb : b = b' <;>
+    simp only [ha, hb, and_self, and_true, and_false, ↓reduceIte] <;> ring
 
-private def akltBellMat : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ :=
+/-- The Bell basis of two spins one half without normalization, with integer entries. -/
+def akltBellMatInt : Matrix (Fin 2 × Fin 2) (Fin 4) ℤ :=
   Matrix.of fun (p : Fin 2 × Fin 2) (k : Fin 4) => match p, k with
-    | (0, 0), 0 => (1 : ℂ) | (1, 1), 0 => 1 | (0, 0), 1 => 1 | (1, 1), 1 => -1
+    | (0, 0), 0 => 1 | (1, 1), 0 => 1 | (0, 0), 1 => 1 | (1, 1), 1 => -1
     | (0, 1), 2 => 1 | (1, 0), 2 => 1 | (0, 1), 3 => 1 | (1, 0), 3 => -1 | _, _ => 0
+
+/-- The Bell basis of two spins one half without normalization. -/
+def akltBellMat : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ := complexOfInt akltBellMatInt
 
 /-- Bell-basis unitary `U_Bell` diagonalizing `ρ_{AD}^{(N)}`. -/
 def akltBellUnitary : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ :=
@@ -465,14 +499,18 @@ theorem akltCapDensity_bell_spectrum (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) ^
       if k = 0 then (((1 + 3 * t) / 4 : ℝ) : ℂ) else (((1 - t) / 4 : ℝ) : ℂ) := by
   intro t; let U := akltBellUnitary; let B := akltBellMat
   have hBB : Bᴴ * B = (2 : ℂ) • 1 := by
-    ext i j; simp only [B, akltBellMat, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-      conjTranspose_apply, of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-    fin_cases i <;> fin_cases j <;> norm_num
+    rw [show B = complexOfInt akltBellMatInt from rfl, conjTranspose_complexOfInt,
+      ← complexOfInt_mul, show akltBellMatIntᵀ * akltBellMatInt = 1 + 1 by decide +kernel,
+      complexOfInt_add, complexOfInt_one, two_smul]
   have hBPB : Bᴴ * akltBellProj * B =
       Matrix.diagonal fun k : Fin 4 => if k = 0 then (2 : ℂ) else 0 := by
-    ext i j; simp only [B, akltBellMat, akltBellProj, Matrix.mul_apply, Fintype.sum_prod_type,
-      Fin.sum_univ_two, conjTranspose_apply, of_apply, diagonal_apply]
-    fin_cases i <;> fin_cases j <;> norm_num
+    rw [show B = complexOfInt akltBellMatInt from rfl, conjTranspose_complexOfInt,
+      akltBellProj_eq_complexOfInt, Matrix.mul_smul, Matrix.smul_mul, ← complexOfInt_mul,
+      ← complexOfInt_mul, show akltBellMatIntᵀ * akltBellProjInt * akltBellMatInt =
+        Matrix.diagonal fun k : Fin 4 => if k = 0 then 4 else 0 by decide +kernel]
+    ext i j
+    simp only [Matrix.smul_apply, complexOfInt_apply, diagonal_apply, smul_eq_mul]
+    split_ifs <;> norm_num
   have hU : Uᴴ * U = 1 := by
     simp only [U, B, akltBellUnitary, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, hBB]; rw [← mul_assoc, inv_sqrt_two_mul_star]; norm_num
@@ -483,21 +521,22 @@ theorem akltCapDensity_bell_spectrum (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) ^
     show Uᴴ * akltBellProj * U = (1 / 2 : ℂ) • (Bᴴ * akltBellProj * B) by
       simp only [U, B, akltBellUnitary, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
         smul_smul, inv_sqrt_two_mul_star], hBPB]
-  ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, diagonal_apply,
-    Matrix.one_apply, smul_eq_mul]; dsimp only [t]; fin_cases i <;> fin_cases j <;> norm_num
+  ext i j
+  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, diagonal_apply,
+    Matrix.one_apply, smul_eq_mul, t]
+  by_cases hij : i = j
+  · by_cases hj : j = 0 <;> simp [hij, hj]
+  · simp [hij]
 
 /-- Both boundary spins of the capped open AKLT row have maximally mixed marginals `I₂ / 2`. -/
 theorem akltCapDensity_marginals (N : ℕ) :
     partialTraceRight (akltCapDensity N) = (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
     partialTraceLeft (akltCapDensity N) = (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [akltCapDensity_eq_bell_decomp]
-  constructor <;> (
-    ext a b
-    simp only [partialTraceRight_apply, partialTraceLeft_apply, Fin.sum_univ_two, Matrix.add_apply,
-      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
-      smul_eq_mul, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul,
-      Complex.ofReal_one, Complex.ofReal_ofNat]
-    fin_cases a <;> fin_cases b <;> norm_num <;> ring)
+  have h (t : ℝ) : ((((1 + 3 * t) / 4 : ℝ) : ℂ) + 3 * (((1 - t) / 4 : ℝ) : ℂ)) / 2 = 1 / 2 := by
+    push_cast; ring
+  exact ⟨by rw [(partialTrace_smul_akltBellProj_add _ _).1, h],
+    by rw [(partialTrace_smul_akltBellProj_add _ _).2, h]⟩
 
 private lemma abs_neg_third_pow_le {N k : ℕ} (h : k ≤ N) :
     |(-1 / 3 : ℝ) ^ N| ≤ (1 / 3 : ℝ) ^ k := by
@@ -562,15 +601,11 @@ private lemma akltCapSqrt_props (N : ℕ) :
            rw [Matrix.sub_mul, Matrix.one_mul, akltBellProj_props.2, sub_self],
          smul_zero, add_zero, zero_add, smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt h12.1,
          Real.mul_self_sqrt h12.2, akltCapDensity_eq_bell_decomp], ?_⟩
-  ext d d'; rw [show Real.sqrt (akltOptimalSquaredFidelity N) =
-      (Real.sqrt (1 + 3 * (-1 / 3 : ℝ) ^ N) + 3 * Real.sqrt (1 - (-1 / 3 : ℝ) ^ N)) / 4 by
-    rw [akltOptimalSquaredFidelity, Real.sqrt_sq (by positivity)]]
-  simp only [partialTraceLeft_apply, Fin.sum_univ_two, akltCapSqrt, Matrix.add_apply,
-    Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
-    smul_eq_mul, Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
-    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)],
-    Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat]
-  fin_cases d <;> fin_cases d' <;> norm_num <;> ring
+  rw [akltCapSqrt, (partialTrace_smul_akltBellProj_add _ _).2, akltOptimalSquaredFidelity,
+    Real.sqrt_sq (by positivity), Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
+    Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
+    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+  congr 1; push_cast; ring
 
 private lemma akltParallelRows_data (b N : ℕ) :
     partialTraceRight (vecMulVec (akltParallelRowsState b N) (star (akltParallelRowsState b N))) =
@@ -833,19 +868,24 @@ theorem akltOptimalSquaredFidelity_defect_bounds {N : ℕ} (hN : 1 ≤ N) :
     rw [show akltOptimalSquaredFidelity N =
           (5 - 3 * t + 3 * Real.sqrt ((1 + 3 * t) * (1 - t))) / 8 by
         change ((Real.sqrt (1 + 3 * t) + 3 * Real.sqrt (1 - t)) / 4) ^ 2 = _
-        rw [Real.sqrt_mul h1]; nlinarith [Real.sq_sqrt h1, Real.sq_sqrt h2],
+        rw [Real.sqrt_mul h1]
+        linear_combination (1 / 16 : ℝ) * Real.sq_sqrt h1 + (9 / 16 : ℝ) * Real.sq_sqrt h2,
       ← show t ^ 2 = (9 : ℝ)⁻¹ ^ N by
         rw [show t ^ 2 = ((-1 / 3 : ℝ) ^ 2) ^ N by rw [← pow_mul, mul_comm, pow_mul]]; norm_num,
-      eq_div_iff hden.ne']; nlinarith [Real.sq_sqrt (mul_nonneg h1 h2)]
+      eq_div_iff hden.ne']
+    linear_combination (-3 / 8 : ℝ) * Real.sq_sqrt (mul_nonneg h1 h2)
   refine ⟨heq, ?_⟩
   have ht_le : t ≤ 1 / 9 := by
     rcases eq_or_lt_of_le hN with rfl | hN2
     · norm_num [t]
     · exact le_of_abs_le ((abs_neg_third_pow_le hN2).trans_eq (by norm_num))
   have hsq : Real.sqrt ((1 + 3 * t) * (1 - t)) ≤ 1 + t := by
-    rw [Real.sqrt_le_left (by linarith [neg_le_of_abs_le ht_abs])]; nlinarith [sq_nonneg t]
+    rw [Real.sqrt_le_left (by linarith [neg_le_of_abs_le ht_abs])]; linarith only [sq_nonneg t]
   have hdef : (27 / 40 : ℝ) * (9 : ℝ)⁻¹ ^ N ≤ 1 - akltOptimalSquaredFidelity N := by
-    rw [heq, le_div_iff₀ hden]; nlinarith [show (0 : ℝ) ≤ (9 : ℝ)⁻¹ ^ N by positivity]
+    rw [heq, le_div_iff₀ hden]
+    have h := mul_le_mul_of_nonneg_left (show (1 + t) + Real.sqrt ((1 + 3 * t) * (1 - t)) ≤ 20 / 9
+      by linarith only [hsq, ht_le]) (show (0 : ℝ) ≤ (9 : ℝ)⁻¹ ^ N by positivity)
+    linarith only [h]
   linarith
 
 /-- **`b`-row collar-width lower bound**: achieving purified recovery error `≤ ε < 1` on

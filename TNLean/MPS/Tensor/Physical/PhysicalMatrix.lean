@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.MixedMap.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Kraus.MixedMap.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Physical matrices of matrix product tensors
@@ -31,6 +32,8 @@ factors on this interface; `Preparation.ApproximatingState` adds convergence sta
 
 * arXiv:2307.01696, paragraph "Approximation through the fixed-point state" and eq. (8).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

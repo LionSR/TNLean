@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Seam-wrapping window complements on the torus
@@ -25,7 +28,7 @@ a single seam-wrapping band of `width - L ≥ L + 1` columns is forced.
 The seam-wrapping rectangle is modelled by `torusArcRectangle`, the cyclic
 product of two arcs read through `ZMod.val` cyclic distance.  A
 wraparound-free arc rectangle coincides with the coordinate rectangle of
-`TNLean/PEPS/TorusRectangleRegion.lean`
+`TNLean/PEPS/Graph/Torus/TorusRectangleRegion.lean`
 (`torusArcRectangle_eq_torusContiguousRectangle`).  The translation-invariant
 hypothesis `NormalTorusArcWindowInjectivityHypotheses` asserts injectivity of
 *every* cyclic `L × K` window, the form delivered by translation invariance of
@@ -41,6 +44,8 @@ the tensor and the form the seam-wrapping complement bands consume.
   `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean
@@ -52,13 +57,12 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 
 The arc computations reduce to natural-number arithmetic through the value of a
 difference in `ZMod n`.  These are the `ZMod` counterparts of the `Fin`-valued
-`val_sub_eq_ite` of `TNLean/PEPS/CycleArcRegion.lean`. -/
+`val_sub_eq_ite` of `TNLean/PEPS/Graph/Region/CycleArcRegion.lean`. -/
 
 /-- The value of a difference in `ZMod n`: the plain difference when the
 subtrahend value is not larger, and the wrapped difference otherwise. -/
 theorem zmod_val_sub_eq_ite (n : ℕ) [NeZero n] (u v : ZMod n) :
     (u - v).val = if v.val ≤ u.val then u.val - v.val else u.val + n - v.val := by
-  have hn : 0 < n := NeZero.pos n
   have hu := ZMod.val_lt u
   have hv := ZMod.val_lt v
   rw [sub_eq_add_neg, ZMod.val_add, ZMod.neg_val]
@@ -85,16 +89,15 @@ theorem zmod_val_sub_shift (n : ℕ) [NeZero n] (v s : ZMod n) (L : ℕ) (hL : L
       if (v - s).val < L then (v - s).val + n - L else (v - s).val - L := by
   rw [show v - (s + (L : ZMod n)) = (v - s) - (L : ZMod n) by ring, zmod_val_sub_eq_ite,
     ZMod.val_natCast, Nat.mod_eq_of_lt hL]
-  have hd := ZMod.val_lt (v - s)
   split_ifs with h1 h2 h2 <;> omega
 
 /-! ### The cyclic (seam-wrapping) torus rectangle -/
 
 /-- A wraparound-free cyclic rectangle is the coordinate rectangle of
-`TNLean/PEPS/TorusRectangleRegion.lean`: when the offsets and positive lengths
+`TNLean/PEPS/Graph/Torus/TorusRectangleRegion.lean`: when the offsets and positive lengths
 avoid the seam, the cyclic distances are the plain coordinate offsets.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusArcRectangle_eq_torusContiguousRectangle
     (xStart yStart xLen yLen : ℕ) (hxl : 0 < xLen) (hyl : 0 < yLen)
@@ -106,7 +109,6 @@ theorem torusArcRectangle_eq_torusContiguousRectangle
   rw [zmod_val_sub_eq_ite width v.1 _, zmod_val_sub_eq_ite height v.2 _,
     ZMod.val_natCast_of_lt (show xStart < width by omega),
     ZMod.val_natCast_of_lt (show yStart < height by omega)]
-  have hvx := ZMod.val_lt v.1
   have hvy := ZMod.val_lt v.2
   constructor
   · rintro ⟨h1, h2⟩
@@ -118,10 +120,9 @@ theorem torusArcRectangle_eq_torusContiguousRectangle
 
 /-- A cyclic rectangle of width at least `L` and height at least `K` (and not
 exceeding the torus dimensions) is the union of the cyclic `L × K` windows
-sliding over it.  This is the seam-wrapping counterpart of
-`contiguousRectangle_eq_biUnion_window`.
+sliding over it.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusArcRectangle_eq_biUnion_window {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
     (s : TorusVertex width height) (xLen yLen : ℕ)
@@ -213,7 +214,6 @@ theorem horizontalAdjacentWindows_union {L K : ℕ} (hL : 0 < L) (hw : 1 < width
   simp only [mem_torusArcRectangle, Finset.mem_union]
   rw [show (1 : ZMod width) = ((1 : ℕ) : ZMod width) by norm_cast,
     zmod_val_sub_shift width v.1 s.1 1 hw]
-  have hx := ZMod.val_lt (v.1 - s.1)
   constructor
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
     · exact ⟨by omega, h2⟩
@@ -240,7 +240,6 @@ theorem verticalAdjacentWindows_union {L K : ℕ} (hK : 0 < K) (hh : 1 < height)
   simp only [mem_torusArcRectangle, Finset.mem_union]
   rw [show (1 : ZMod height) = ((1 : ℕ) : ZMod height) by norm_cast,
     zmod_val_sub_shift height v.2 s.2 1 hh]
-  have hy := ZMod.val_lt (v.2 - s.2)
   constructor
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
     · exact ⟨h1, by omega⟩
@@ -380,7 +379,7 @@ The complement decompositions specialize to the concrete blocked-tensor
 injectivity layer 2 consumes: for a torus tensor `B` whose region predicate is
 `regionInjectivityDataOf B`, each complement is `RegionBlockedTensorInjective`,
 in the shape of `regionBlockedTensorInjective_host` of
-`TNLean/PEPS/NormalEdgeGaugeFamily.lean`. -/
+`TNLean/PEPS/FundamentalTheorem/Normal/NormalEdgeGaugeFamily.lean`. -/
 
 variable {d : ℕ} [Fact (1 < width)] [Fact (1 < height)]
 

@@ -14,10 +14,6 @@
     $c_j^{(N)} \in \C$ with
     $\ket{V^{(N)}(A)} = \sum_{j=1}^{g} c_j^{(N)} \ket{V^{(N)}(A_j)}$, and the
     block MPVs $\{\ket{V^{(N)}(A_j)}\}$ are eventually linearly independent.
-    In the canonical-form characterization of
-    \cite[Section~2.3]{Cirac2016MPDO_arXiv}, a BNT is a minimal family of
-    representatives for $\widetilde A_k^i=e^{i\phi_k}X_kA_j^iX_k^{-1}$ among
-    the normal blocks.
 \end{definition}
 
 \begin{lemma}[Distinct BNT members are not gauge-phase equivalent]
@@ -30,12 +26,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At every sufficiently large length the matrix product vectors of the basis
-    members are linearly independent. A gauge-phase equivalence between two
-    distinct members would give
-    $\ket{V^{(N)}(A_k)}=\zeta^N\ket{V^{(N)}(A_j)}$ for a nonzero scalar
-    $\zeta$. Thus one vector would be a scalar multiple of the other,
-    contradicting linear independence.
+    A gauge-phase equivalence between two distinct members would give
+    \begin{tnmath}
+        \[ \tn{ A_k } = \zeta\,\tn{ X & A_j & X^{-1} } \qquad\Longrightarrow\qquad
+            \tn[trace]{ A_k & \cdots & A_k } = \zeta^N\,\tn[trace]{ A_j & \cdots & A_j } \]
+    \end{tnmath}
+    with a nonzero scalar $\zeta$, but at every sufficiently large length the matrix product vectors of the basis members are
+    linearly independent.
 \end{proof}
 
 % CPSV16 Proposition 2.7 (`prop:char-BNT`), lines 278--280 and its
@@ -46,18 +43,14 @@
 \begin{theorem}[Characterization by canonical-form representatives]
     \label{thm:cpsv_bnt_characterization}
     \lean{MPSTensor.isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal}
-    \lean{MPSTensor.SectorDecomposition.%
-        exists_phase_match_of_isBasisOfNormalTensors}
     \leanok
     \uses{def:bnt_cpsv,def:nt_cpsv,def:block_diagonal_tensor,def:same_mpv2_pos,def:blocks_not_gauge_phase_equiv}
     As in \cite[Proposition~2.7]{Cirac2016MPDO_arXiv} read with the
     nonzero-coefficient convention of Definition~\ref{def:cpsv_canonical_form},
     let $A$ have a canonical-form MPV expansion
-    \begin{align}
-        \ket{V^{(N)}(A)}
-         & = \sum_{k=1}^{r}\mu_k^N\ket{V^{(N)}(\widetilde A_k)}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \sum_{k=1}^{r}\mu_k^N\,\tn[trace]{ \tilde A_k & \cdots & \tilde A_k } \]
+    \end{tnmath}
     at every positive length, where the tensors $\widetilde A_k$ are normal
     tensors of positive bond dimension and every coefficient $\mu_k$ is
     nonzero. Let $(A_j)_{j=1}^{g}$ be tensors of
@@ -67,75 +60,32 @@
         \item every $A_j$ is normal;
         \item for every $k$ there are an index $j$, an
               invertible matrix $X_k$, and a phase $e^{i\phi_k}$ such that
-              $\widetilde A_k^i=e^{i\phi_k}X_kA_j^iX_k^{-1}$ for every
-              physical index $i$;
+              \tninline{ \tn{ \tilde A_k } = e^{i\phi_k}\,\tn{ X_k & A_j & X_k^{-1} } };
         \item no two distinct tensors $A_j$ and $A_{j'}$ are related in this
               way.
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_normal_mpv_phase_alternative,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,lem:bnt_finite_index_overlap_orthonormal_li,lem:finite_geometric_sum_eventual_vanishing,lem:sector_decomposition_coeff_not_eventually_zero,def:mpv_phase_class_data,thm:cpsv_normal_separated_eventually_li,thm:mpv_decomposition}
-    Grouping the summands into the MPV phase classes of
-    Definition~\ref{def:mpv_phase_class_data} and selecting one representative
-    from each class,
-    Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv} shows that eventual
-    linear independence of a BNT excludes gauge-phase equivalence between two
-    distinct $A_j$.
+    \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:sector_bnt_proportional_exact_match,thm:cpsv_normal_separated_eventually_li,def:mpv_phase_class_data,thm:mpv_decomposition}
+    Let $(A_j)_j$ be a basis of normal tensors for $A$.
+    Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv} gives the third condition.
+    For the second, group the summands into the phase classes of
+    Definition~\ref{def:mpv_phase_class_data}. The representatives of the classes
+    are the basis tensors of a sector decomposition with nonzero weights, whose
+    vectors are those of $A$ and hence combinations of the
+    $\ket{V^{(N)}(A_j)}$ at every positive length. By
+    Theorem~\ref{thm:sector_bnt_proportional_exact_match} every representative,
+    and therefore every $\widetilde A_k$, is MPV-phase equivalent to some $A_j$,
+    and Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} turns this into the stated
+    relation with a phase of modulus one.
 
-    Suppose that some phase-class representative is not gauge-phase equivalent
-    to any $A_j$. Partitioning all phase classes into the unmatched classes $T$
-    and the remaining classes makes every remaining representative a nonzero
-    scalar multiple of some $\ket{V^{(N)}(A_j)}$ at each positive length.
-    Distinct unmatched representatives have vanishing mutual overlaps, and
-    their overlaps with every $A_j$ also vanish. Explicitly, for $t\ne t'$ in
-    $T$ and every $j$,
-    \begin{align}
-        O_{\widetilde A_t\widetilde A_{t'}}(N) & \longrightarrow0,
-        \notag                                                     \\
-        O_{\widetilde A_t A_j}(N)              & \longrightarrow0.
-        \notag
-    \end{align}
-    By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}, the combined
-    family
-    \begin{align}
-        \{\ket{V^{(N)}(\widetilde A_t)}:t\in T\}
-        \cup \{\ket{V^{(N)}(A_j)}:1\leq j\leq g\}
-        \notag
-    \end{align}
-    is linearly independent for all sufficiently large $N$. Comparing the
-    canonical-form expansion with the BNT expansion gives a relation
-    \begin{align}
-        \sum_{t\in T}c_{N,t}\ket{V^{(N)}(\widetilde A_t)}
-        +\sum_{j=1}^{g}\alpha_{N,j}\ket{V^{(N)}(A_j)}
-         & =0.
-        \notag
-    \end{align}
-    Linear independence forces every $c_{N,t}$ to vanish. Hence the
-    coefficient of every unmatched phase class vanishes for all sufficiently
-    large $N$.
-    For an unmatched class $t$, as $q$ ranges over its canonical-form
-    summands with canonical-form weight $\mu_q$ and phase $\zeta_q$ relating
-    that summand to the chosen representative, the class coefficient is
-    $c_{N,t}=\sum_{q\in t}(\zeta_q\mu_q)^N$.
-    Every base $\zeta_q\mu_q$ is nonzero because every coefficient is nonzero.
-    Eventual vanishing of this finite geometric sum would imply vanishing at
-    $N=0$, where its value is the positive number of summands in the class.
-    This contradiction proves coverage. The normal-tensor phase theorem turns
-    the resulting MPV phase relation into the stated gauge-phase relation.
-
-    Conversely, coverage gives, for each canonical-form summand,
-    $\ket{V^{(N)}(\widetilde A_k)}
-        =\zeta_k^N\ket{V^{(N)}(A_{j(k)})}$. Hence
-    \begin{align}
-        \ket{V^{(N)}(A)}
-         & = \sum_j
-        \left(\sum_{k:j(k)=j}(\mu_k\zeta_k)^N\right)
-        \ket{V^{(N)}(A_j)}.
-        \notag
-    \end{align}
-    This is the required BNT span at every positive length. Pairwise
-    gauge-phase distinction and normality give eventual linear independence,
-    completing the converse.
+    Conversely, by the second condition
+    $\ket{V^{(N)}(\widetilde A_k)}=\zeta_k^N\ket{V^{(N)}(A_{j(k)})}$, so
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \sum_j
+            \Bigl(\,\sum_{k:j(k)=j}(\mu_k\zeta_k)^N\Bigr)\,\tn[trace]{ A_j & \cdots & A_j } \]
+    \end{tnmath}
+    at every positive length, and the $\ket{V^{(N)}(A_j)}$ are eventually linearly
+    independent by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
 \end{proof}
-

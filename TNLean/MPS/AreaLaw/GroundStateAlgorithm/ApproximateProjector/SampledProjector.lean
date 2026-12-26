@@ -3,26 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
-import QICLean.Analysis.Norm.MatrixL2Contraction
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Probability.Concentration.MatrixBernstein
+import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.UniformOn
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # The sampled approximate ground-state projector
 
 Landau, Vazirani and Vidick replace the power projector `A = C^m n^{-m} ∑_I P_I` of
-`TNLean.MPS.AreaLaw.ViableSet.PowerProjector`, with `C = (1 - ε₀/n)⁻¹`, by the average
-`K = C^m ℓ⁻¹ ∑_{j=1}^ℓ P_{I_j}` of `ℓ` terms of the expansion, the words `I_j` chosen independently
-and uniformly from the `n^m` words of length `m` in the letters `0, …, n - 1` (Definition
-`d:sagsp`). Each sampled term `C^m P_I` has mean `A`, and `‖C^m P_I - A‖ ≤ C^m + 1` because every
-letter `P_i = 1 - H_i` is a contraction and `‖A‖ = 1`. The matrix Bernstein inequality
-(Theorem `t:mcb`, proved in QICLean) then bounds `P(‖K - A‖ ≥ t)`, and the scalar Bernstein
-inequality, the case of `1 × 1` matrices, bounds the number of occurrences of each letter in each
-word. A union bound gives Corollary `c:agsp` with explicit `ℓ` and `κ`, and a witness: a choice of
-words for which both properties hold.
+`TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector`, with
+`C = (1 - ε₀/n)⁻¹`, by the average `K = C^m ℓ⁻¹ ∑_{j=1}^ℓ P_{I_j}` of `ℓ` terms of the expansion,
+the words `I_j` chosen independently and uniformly from the `n^m` words of length `m` in the letters
+`0, …, n - 1` (Definition `d:sagsp`). Each sampled term `C^m P_I` has mean `A`, and
+`‖C^m P_I - A‖ ≤ C^m + 1` because every letter `P_i = 1 - H_i` is a contraction and `‖A‖ = 1`. The
+matrix Bernstein inequality (Theorem `t:mcb`, proved in QICLean) then bounds `P(‖K - A‖ ≥ t)`, and
+the scalar Bernstein inequality, the case of `1 × 1` matrices, bounds the number of occurrences of
+each letter in each word. A union bound gives Corollary `c:agsp` with explicit `ℓ` and `κ`, and a
+witness: a choice of words for which both properties hold.
 
 Throughout, `n = L` is the number of sites, and of letters. The probability space is the product
 `Fin ℓ → Fin m → Fin L` of `ℓ m` independent uniform letters.
@@ -77,6 +81,8 @@ see `docs/paper-gaps/lvv13_power_expansion_padding.tex`.
   (2012), Theorem 1.6.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 
 open Matrix MeasureTheory ProbabilityTheory
@@ -112,9 +118,12 @@ instance (ℓ m L : ℕ) [NeZero L] : IsProbabilityMeasure (sampleMeasure ℓ m 
   infer_instance
 
 /-- Every word of length `m` has probability `n^{-m}`. -/
-lemma measureReal_wordMeasure_singleton (m L : ℕ) [NeZero L] (I : Fin m → Fin L) :
+lemma measureReal_wordMeasure_singleton (m L : ℕ) (I : Fin m → Fin L) :
     (wordMeasure m L).real {I} = ((L : ℝ) ^ m)⁻¹ := by
-  simp [measureReal_def, wordMeasure, uniformOn_univ]
+  simp only [wordMeasure, measureReal_def, Measure.pi_singleton, uniformOn_univ,
+    MeasurableSpace.measurableSet_top, Measure.count_singleton', Fintype.card_fin, one_div,
+    Finset.prod_const, Finset.card_univ, ENNReal.toReal_pow, ENNReal.toReal_inv,
+    ENNReal.toReal_natCast, inv_pow]
 
 
 /-! ### The sampled projector -/
@@ -226,7 +235,7 @@ lemma norm_scaledBondComplementWord_sub_le [NeZero L]
       powerNormalization L E₀ ^ m + 1 := by
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΩ hspan
   have hC : 0 ≤ powerNormalization L E₀ ^ m :=
-    pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith))) m
+    pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith only [hE₀L]))) m
   calc _ ≤ ‖scaledBondComplementWord Φ E₀ I‖ + ‖powerProjector Φ.hamiltonian L E₀ m‖ :=
         norm_sub_le _ _
     _ ≤ powerNormalization L E₀ ^ m + 1 := by
@@ -254,7 +263,7 @@ lemma measureReal_le_norm_sampledProjector_sub_le [NeZero L]
   set R := powerNormalization L E₀ ^ m + 1
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΩ hspan
   have hR1 : 1 ≤ R := le_add_of_nonneg_left
-    (pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith))) m)
+    (pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith only [hE₀L]))) m)
   rcases isEmpty_or_nonempty (Fin L → Fin q) with hd | hd
   · have : {I : Fin ℓ → Fin m → Fin L |
         t ≤ ‖sampledProjector Φ E₀ I - A‖} = ∅ := by
@@ -290,7 +299,8 @@ lemma measureReal_le_norm_sampledProjector_sub_le [NeZero L]
     simp only [Set.mem_ofPred_eq, X, sampledProjector_eq_average]
   rw [hset]
   refine hbern.trans ?_
-  have hcard : (Fintype.card (Fin L → Fin q) : ℝ) = (q : ℝ) ^ L := by simp
+  have hcard : (Fintype.card (Fin L → Fin q) : ℝ) = (q : ℝ) ^ L := by simp only [Fintype.card_pi,
+      Fintype.card_fin, Finset.prod_const, Finset.card_univ, Nat.cast_pow]
   rw [hcard]
   -- the variance terms are at most `R²`
   have hvar : ∀ f : (Fin ℓ → Fin m → Fin L) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
@@ -319,7 +329,7 @@ def letterCount {m : ℕ} (I : Fin m → Fin L) (j : Fin L) : ℕ :=
 private noncomputable def centredIndicator (L : ℕ) (j x : Fin L) : ℝ :=
   (if x = j then 1 else 0) - (L : ℝ)⁻¹
 
-private theorem measureReal_uniformOn_singleton [NeZero L] (x : Fin L) :
+private theorem measureReal_uniformOn_singleton (x : Fin L) :
     (uniformOn (Set.univ : Set (Fin L))).real {x} = (L : ℝ)⁻¹ := by
   simp [measureReal_def, uniformOn_univ]
 
@@ -364,7 +374,8 @@ lemma measureReal_le_letterCount_le [NeZero L] (m : ℕ) (j : Fin L) {t : ℝ} (
     (wordMeasure m L).real {I | (m : ℝ) / L + t ≤ letterCount I j} ≤
       Real.exp (-(t ^ 2 / 2 / ((m : ℝ) / L + t / 3))) := by
   rcases ht.eq_or_lt with rfl | ht0
-  · simp
+  · simp only [add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div,
+      neg_zero, Real.exp_zero, measureReal_le_one]
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (Nat.pos_of_neZero L)
   set Y : Fin m → (Fin m → Fin L) → Matrix (Fin 1) (Fin 1) ℂ :=
     fun p I ↦ centredIndicator L j (I p) • (1 : Matrix (Fin 1) (Fin 1) ℂ)
@@ -381,7 +392,7 @@ lemma measureReal_le_letterCount_le [NeZero L] (m : ℕ) (j : Fin L) {t : ℝ} (
     have h0 : 0 ≤ (L : ℝ)⁻¹ := inv_nonneg.mpr hL.le
     unfold centredIndicator
     rw [abs_le]
-    split_ifs <;> constructor <;> linarith
+    split_ifs <;> constructor <;> linarith only [h1, h0]
   have hR : ∀ p, ∀ᵐ I ∂wordMeasure m L, ‖Y p I‖ ≤ 1 := fun p ↦
     Filter.Eventually.of_forall fun I ↦ by
       simp only [Y, norm_smul, norm_one, mul_one, Real.norm_eq_abs]
@@ -404,7 +415,7 @@ lemma measureReal_le_letterCount_le [NeZero L] (m : ℕ) (j : Fin L) {t : ℝ} (
   refine le_trans (measureReal_mono ?_) (hbern.trans ?_)
   · intro I hI
     simp only [Set.mem_ofPred_eq] at hI ⊢
-    refine ⟨letterCount I j - (m : ℝ) / L, ?_, by linarith⟩
+    refine ⟨letterCount I j - (m : ℝ) / L, ?_, by linarith only [hI]⟩
     have hsum : ∑ p, Y p I = algebraMap ℝ (Matrix (Fin 1) (Fin 1) ℂ)
         (letterCount I j - (m : ℝ) / L) := by
       rw [Algebra.algebraMap_eq_smul_one]
@@ -426,7 +437,7 @@ lemma measureReal_exists_le_letterCount_le [NeZero L] (ℓ m : ℕ) {t : ℝ} (h
   have hset : {I : Fin ℓ → Fin m → Fin L | ∃ k j, (m : ℝ) / L + t ≤ letterCount (I k) j} =
       ⋃ k, ⋃ j, (fun I ↦ I k) ⁻¹' {J | (m : ℝ) / L + t ≤ letterCount J j} := by
     ext
-    simp
+    simp only [Set.mem_ofPred_eq, Set.preimage_ofPred_eq, Set.mem_iUnion]
   rw [hset]
   refine (measureReal_iUnion_fintype_le _).trans ?_
   calc _ ≤ ∑ _k : Fin ℓ, ∑ _j : Fin L, Real.exp (-(t ^ 2 / 2 / ((m : ℝ) / L + t / 3))) :=
@@ -458,7 +469,7 @@ lemma powerNormalization_pow_le_exp [NeZero L] {E₀ : ℝ} (hE₀ : 0 ≤ E₀)
         rw [powerNormalization_eq hE₀L, add_comm]
         exact Real.add_one_le_exp _
     _ = _ := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         ring_nf
 
 /-- **The size of `C^m` at the logarithmic power.** With `0 ≤ ε₀ ≤ n - 1`, `0 < η ≤ 1` and
@@ -472,27 +483,27 @@ lemma powerNormalization_pow_ceil_le [NeZero L] {E₀ Δ η : ℝ} (hE₀ : 0 �
   set x := ((L - E₀) / Δ) * Real.log (1 / η)
   have hd : 1 ≤ (L : ℝ) - E₀ := by linarith
   have hlog : 0 ≤ Real.log (1 / η) := Real.log_nonneg (one_le_one_div hη hη1)
-  have hx : 0 ≤ x := mul_nonneg (div_nonneg (by linarith) hΔ.le) hlog
-  have hL1 : (1 : ℝ) ≤ L := by linarith
+  have hx : 0 ≤ x := mul_nonneg (div_nonneg (by linarith only [hE₀L]) hΔ.le) hlog
+  have hL1 : (1 : ℝ) ≤ L := by linarith only [hE₀, hE₀L]
   have hrpow : 1 ≤ (1 / η) ^ (E₀ / Δ) :=
     Real.one_le_rpow (one_le_one_div hη hη1) (div_nonneg hE₀ hΔ.le)
-  have hC1 := one_le_powerNormalization hE₀ (by linarith : E₀ < L)
+  have hC1 := one_le_powerNormalization hE₀ (by linarith only [hE₀L] : E₀ < L)
   have hCL : powerNormalization L E₀ ≤ L := by
-    rw [powerNormalization_eq (by linarith)]
+    rw [powerNormalization_eq (by linarith only [hE₀L])]
     have : E₀ / (L - E₀) ≤ E₀ := div_le_self hE₀ hd
-    linarith
+    linarith only [hE₀L, this]
   rcases Nat.eq_zero_or_pos ⌈x⌉₊ with h0 | hpos
   · rw [h0, pow_zero]
-    nlinarith
+    nlinarith only [hE₀, hE₀L, hrpow]
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
   have hkx : (k : ℝ) ≤ x := by
     have := Nat.ceil_lt_add_one hx
     rw [hk, Nat.cast_succ] at this
-    linarith
+    linarith only [this]
   rw [hk, pow_succ']
   gcongr
   calc powerNormalization L E₀ ^ k ≤ Real.exp (E₀ * k / (L - E₀)) :=
-        powerNormalization_pow_le_exp hE₀ (by linarith) k
+        powerNormalization_pow_le_exp hE₀ (by linarith only [hE₀L]) k
     _ ≤ Real.exp (E₀ * x / (L - E₀)) := by gcongr
     _ = (1 / η) ^ (E₀ / Δ) := by
         rw [Real.rpow_def_of_pos (one_div_pos.mpr hη)]
@@ -533,7 +544,7 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
   have hℓ0 : (0 : ℝ) < ℓ := Nat.cast_pos.mpr (Nat.pos_of_neZero ℓ)
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΩ hspan
   have hR1 : 1 ≤ R := le_add_of_nonneg_left
-    (pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith))) m)
+    (pow_nonneg (zero_le_one.trans (one_le_powerNormalization hE₀ (by linarith only [hE₀L]))) m)
   have hD : 0 < D := by positivity
   -- the accuracy failure
   set B₁ := {I : Fin ℓ → Fin m → Fin L | η ≤ ‖sampledProjector Φ E₀ I - A‖}
@@ -541,12 +552,11 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
     refine (measureReal_le_norm_sampledProjector_sub_le Φ h0 h1 hΩ hgap hspan hΔ ℓ m hη).trans ?_
     rcases Nat.eq_zero_or_pos q with rfl | hq
     · simp [zero_pow (NeZero.ne L)]
-    have hqL : (1 : ℝ) ≤ (q : ℝ) ^ L := one_le_pow₀ (Nat.one_le_cast.mpr hq)
     have hpos : (0 : ℝ) < 8 * (q : ℝ) ^ L * (L : ℝ) ^ 3 := by positivity
     have ha : Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) ≤ ℓ * η ^ 2 / D := by
       rw [le_div_iff₀ hD]
       rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at hℓ
-      linarith
+      linarith only [hℓ]
     calc 2 * (q : ℝ) ^ L * Real.exp (-(ℓ * η ^ 2 / D))
         ≤ 2 * (q : ℝ) ^ L * Real.exp (-Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3)) := by
           gcongr
@@ -565,15 +575,14 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
   have ht : (m : ℝ) / L + 2 * a ≤ t := by
     simp only [t, a]
     rw [mul_div_assoc] at hκ
-    linarith
-  have ht0 : 0 < t := by linarith
+    linarith only [hκ]
+  have ht0 : 0 < t := by linarith only [ha0, hmL, ht]
   set B₂ := {I : Fin ℓ → Fin m → Fin L | ∃ k j, (m : ℝ) / L + t ≤ letterCount (I k) j}
   have hB₂ : μ.real B₂ ≤ 1 / (4 * (L : ℝ) ^ 3) := by
     refine (measureReal_exists_le_letterCount_le ℓ m ht0.le).trans ?_
-    have hden : 0 < (m : ℝ) / L + t / 3 := by positivity
     have hexp : a ≤ t ^ 2 / 2 / ((m : ℝ) / L + t / 3) := by
       rw [div_div, le_div_iff₀ (by positivity)]
-      nlinarith
+      nlinarith only [ha0, hmL, ht]
     calc (ℓ : ℝ) * L * Real.exp (-(t ^ 2 / 2 / ((m : ℝ) / L + t / 3)))
         ≤ ℓ * L * Real.exp (-a) := by gcongr
       _ = 1 / (4 * (L : ℝ) ^ 3) := by
@@ -594,8 +603,8 @@ theorem one_sub_le_measureReal_sampledProjector [NeZero L]
         have : 1 / (2 * (L : ℝ) ^ 3) = 1 / (4 * (L : ℝ) ^ 3) + 1 / (4 * (L : ℝ) ^ 3) := by
           field_simp
           ring
-        linarith
-    _ ≤ 1 - μ.real (B₁ ∪ B₂) := by linarith [measureReal_union_le (μ := μ) B₁ B₂]
+        linarith only [hB₁, hB₂, this]
+    _ ≤ 1 - μ.real (B₁ ∪ B₂) := by linarith only [measureReal_union_le (μ := μ) B₁ B₂]
     _ = μ.real (B₁ ∪ B₂)ᶜ := (probReal_compl_eq_one_sub hmeas).symm
     _ ≤ _ := measureReal_mono hsub
 
@@ -620,7 +629,7 @@ theorem one_sub_inv_pow_three_le_measureReal_sampledProjector [NeZero L]
   have : (0 : ℝ) < (L : ℝ) ^ 3 := by have := Nat.pos_of_neZero L; positivity
   gcongr 1 - ?_
   rw [div_le_div_iff_of_pos_left one_pos (by positivity) this]
-  linarith
+  linarith only [this]
 
 /-- The explicit number of sampled words,
 `ℓ = ⌈(2R² + 2Rη/3) η⁻² log (8 q^n n³)⌉ + 1` with `R = C^m + 1`. -/
@@ -671,7 +680,7 @@ theorem exists_sampledProjector [NeZero L]
     have : (1 : ℝ) ≤ (L : ℝ) ^ 3 :=
       one_le_pow₀ (Nat.one_le_cast.mpr (Nat.pos_of_neZero L))
     rw [sub_pos, div_lt_one (by positivity)]
-    linarith
+    linarith only [this]
   obtain ⟨I, hK, hcount⟩ := nonempty_of_measureReal_ne_zero hpos.ne'
   refine ⟨I, norm_powerProjector_sub_le (Nat.pos_of_neZero L) Φ h0 h1 hΩ hgap hspan hΔ hη m hm, hK,
     hcount, fun k b ↦ operatorSchmidtRank_cutOperator_bondComplementWord_le Φ b (I k) ?_⟩

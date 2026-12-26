@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Words.TracePairing
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 
 /-!
 # Residual words of a rectangular MPS reduction
@@ -29,6 +34,8 @@ drops the proportionality scalar in this argument.  The proportional case is
 not formalized here; see
 `docs/paper-gaps/mgsc18_reduction_proportionality_scalar.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -69,7 +76,8 @@ namespace IsReduction
 variable {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
   {V : Matrix (Fin D_A) (Fin D_B) ℂ} {W : Matrix (Fin D_B) (Fin D_A) ℂ}
 
-private theorem eq_reductionResidual_add (i : α) :
+/-- Every letter is its reduction residual plus the compressed target letter. -/
+theorem eq_reductionResidual_add (i : α) :
     B i = reductionResidual B A V W i + W * A i * V := by
   simp [reductionResidual]
 
@@ -568,19 +576,6 @@ private theorem exists_reductionResiduals_eq_list_of_mem_generatorSet
       funext k
       exact hletters k
 
-private theorem pow_mem_nonUnitalSubalgebra_of_pos_reductionResidual
-    {R M : Type*} [CommSemiring R] [Semiring M] [Module R M]
-    [IsScalarTower R M M] [SMulCommClass R M M]
-    (S : NonUnitalSubalgebra R M) {x : M} (hx : x ∈ S)
-    {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
-  cases N with
-  | zero => omega
-  | succ N =>
-      clear hN
-      induction N with
-      | zero => simpa using hx
-      | succ N ih => simpa [pow_succ] using S.mul_mem ih hx
-
 namespace IsReduction
 
 variable {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
@@ -629,7 +624,7 @@ theorem isNilpotent_of_mem_reductionResidualAlgebra
   apply Matrix.isNilpotent_of_forall_trace_pow_eq_zero_of_one_lt
   intro N hN
   apply h.trace_eq_zero_of_mem_reductionResidualAlgebra hSame
-  exact pow_mem_nonUnitalSubalgebra_of_pos_reductionResidual
+  exact NonUnitalSubalgebra.pow_mem_of_pos
     (reductionResidualAlgebra B A V W) X.property (by omega)
 
 /-- Every mixed product of exactly the bond dimension `D_B` elements of the

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
+public import QICLean.Representation.Character.UnitaryAlgebra
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Charge labels derived from the regular representation
@@ -14,6 +18,8 @@ actual unitary irreducible subrepresentation. The charge normalization and
 orthogonality therefore require no additional unitarity hypothesis on a chosen
 character. Source: SCP10, arXiv:1001.3807, charge detection, lines 2464–2486.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

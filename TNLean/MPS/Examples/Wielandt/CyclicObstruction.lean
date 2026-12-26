@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-import Mathlib.Tactic.Ring
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import QICLean.Kraus.WordSpan
 
 /-!
 # The two-entry obstruction before the cyclic Wielandt length
@@ -17,6 +19,8 @@ full matrix algebra, so the exact word span is proper.
 This is the lower obstruction in arXiv:0909.5347, source lines 691–700,
 proved without a separate dimension count or a primitivity hypothesis.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -31,23 +35,23 @@ private theorem no_pred_length_padding (hD : 2 ≤ D) {k l n m : ℕ}
     (hs : k + l = 2 * D - 3) :
     D * (D - 1) - 1 ≠ 1 + k + l + n * (D - 1) + m * D := by
   intro hlen
-  have hd : D - 1 + 1 = D := by omega
-  have hs' : k + l + 3 = 2 * D := by omega
-  have hpos : 0 < D * (D - 1) := Nat.mul_pos (by omega) (by omega)
-  have hpred : D * (D - 1) - 1 + 1 = D * (D - 1) := by omega
-  have heq : D * (D - 1) = (n + m + 2) * (D - 1) + m + 1 := by
-    nlinarith
-  have hsmall : m + 1 < D - 1 := by
-    by_contra h
-    have hm : D ≤ m + 2 := by omega
-    have hprod := Nat.mul_le_mul_right (D - 1) hm
-    nlinarith [Nat.zero_le (n * (D - 1))]
-  have hcoef : n + m + 2 < D := by
-    by_contra h
-    have hprod := Nat.mul_le_mul_right (D - 1) (show D ≤ n + m + 2 by omega)
-    nlinarith
-  have hprod := Nat.mul_le_mul_right (D - 1) (show n + m + 3 ≤ D by omega)
-  nlinarith
+  obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
+  rw [Nat.add_sub_cancel] at hlen
+  have hpos : 0 < (d + 1) * d := Nat.mul_pos (by omega) (by omega)
+  have heq : d * d = d * (n + m + 1) + (m + 1) := by
+    have h1 : (d + 1) * d = d * d + d := by ring
+    have h2 : m * (d + 1) = m * d + m := by ring
+    have h3 : d * (n + m + 1) = n * d + m * d + d := by ring
+    rw [h1] at hpos
+    rw [h1, h2] at hlen
+    rw [h3]
+    omega
+  have hdvd : d ∣ m + 1 := (Nat.dvd_add_right (Dvd.intro _ rfl)).mp (heq ▸ Dvd.intro _ rfl)
+  have hle := Nat.mul_le_mul_left d (Nat.le_of_dvd m.succ_pos hdvd)
+  rw [heq, show d * (n + m + 1) = d * n + d * (m + 1) by ring] at hle
+  generalize d * (m + 1) = x at hle
+  generalize d * n = y at hle
+  omega
 
 private theorem cast_eq_last (hD : 2 ≤ D) {k : ℕ} (hk : k < D)
     (h : (k : Fin D) = ((D - 1 : ℕ) : Fin D)) : k = D - 1 := by

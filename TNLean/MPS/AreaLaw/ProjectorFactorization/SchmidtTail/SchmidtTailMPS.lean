@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.Real.PowerExponential
 import QICLean.Entropy.VonNeumann.LeadingWeights
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Matrix product state approximation from the decay of the Schmidt tail
@@ -27,8 +31,10 @@ sequential truncation `‖Φ - ψ‖² ≤ ∑_k ε_k`. Documented in
 
 **Local fix (constant):** the constant `e^{2/ξ}` replaces the printed `e^{1/ξ'}`, because
 the geometric tail bound is available only at even exponents. Documented in
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder
@@ -95,7 +101,7 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 j) ∧
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
         C₁ * Real.exp (-(m / ξ')))
-    {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ}
     (hlead : 1 / 2 ≤ (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j)
       Ω).kyFanNorm k)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
@@ -105,6 +111,9 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
   set hρ := ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω
     with hρdef
   have hρpsd := ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω
+  have hk : 1 ≤ k := by
+    refine Nat.one_le_iff_ne_zero.2 fun h ↦ ?_
+    norm_num [h, Matrix.IsHermitian.kyFanNorm_zero] at hlead
   set e := Real.exp (-(2 * m) / ξ') with he
   have he' : Real.exp (-(2 * (m : ℝ) / ξ')) = e := by rw [he, neg_div]
   have hmono : hρ.kyFanNorm (k * q ^ (2 * m)) ≤ hρ.kyFanNorm n := hρpsd.kyFanNorm_mono hn
@@ -119,7 +128,7 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
     rw [hPdef0, hψ0, Entropy.norm_sq_toEuclideanLin_localLift_eq_trace hE]
     exact hspec.2.2.2.2.1
   have hP2 : 1 / 2 ≤ P := hPk ▸ hlead
-  have hP : 0 < P := by linarith
+  have hP : 0 < P := by linarith only [hρ, hlead, hPk]
   have hPP : Eᴴ * E = E := by
     have h := hE.isSelfAdjoint.star_eq
     rw [star_eq_conjTranspose] at h
@@ -136,10 +145,10 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
   swap
   · push Not at hs
     have hc : 2 * C₁ ^ 2 / P ≤ 4 * C₁ ^ 2 := by
-      rw [div_le_iff₀ hP]; nlinarith [sq_nonneg C₁]
+      rw [div_le_iff₀ hP]; nlinarith only [sq_nonneg C₁, hρ, hlead, hPk]
     have hK0 : 0 ≤ hρ.kyFanNorm n := hρpsd.kyFanNorm_nonneg n
     rw [he'] at hs
-    nlinarith [Real.exp_pos (-(2 * m) / ξ')]
+    nlinarith only [Real.exp_pos (-(2 * m) / ξ'), hρ, hs, hc, hK0]
   obtain ⟨r', w', ψ', hw', hrank', hpos', hov'⟩ :=
     exists_mixture_rank_cutMatrix_le_overlap_of_factorization hq hΩ j hfact hk
       (fun _ : Fin 1 ↦ 1 / P) (fun _ ↦ ψ0) (fun _ ↦ by positivity)
@@ -155,10 +164,8 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
     intro x
     rw [hdot, inner_self_eq_norm_sq_to_K]
     norm_cast
-  have hΨ : star (cv Ω) ⬝ᵥ cv Ω = 1 := by
-    rw [hdot, inner_self_eq_norm_sq_to_K, hΩ]; norm_num
-  have htail := Matrix.one_sub_kyFanNorm_le_of_schmidtRank_mixture (cv Ω) hΨ
-    (η := 2 * C₁ ^ 2 / P * Real.exp (-(2 * m / ξ'))) (by positivity) w'
+  have htail := Matrix.one_sub_kyFanNorm_le_of_schmidtRank_mixture (cv Ω)
+    (η := 2 * C₁ ^ 2 / P * Real.exp (-(2 * m / ξ'))) w'
     (fun i ↦ cv (ψ' i)) hw' hrank' (by simp only [hnormsq]; exact hpos')
     (by simp only [hnormsq]; simp only [hdot]; exact hov')
   -- The marginal is `C Cᴴ` for the cut matrix `C`.
@@ -174,9 +181,9 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
       (schmidtCoeffMatrix (cv Ω))).isHermitian.kyFanNorm (k * q ^ (2 * m)) :=
     hkf hρeq _ _
   have hc : 2 * C₁ ^ 2 / P ≤ 4 * C₁ ^ 2 := by
-    rw [div_le_iff₀ hP]; nlinarith [sq_nonneg C₁]
+    rw [div_le_iff₀ hP]; nlinarith only [sq_nonneg C₁, hρ, hlead, hPk]
   rw [he'] at htail
-  nlinarith [Real.exp_pos (-(2 * m) / ξ')]
+  nlinarith only [Real.exp_pos (-(2 * m) / ξ'), hρ, hmono, htail, hkey, hc]
 
 /-- **Hastings' Schmidt-tail constraint from the entropy.** Under the approximate factorization
 of Lemma 1, if `k ≥ exp(2 S)/2` for the entropy `S` of the first `j` sites, then the mass of
@@ -197,8 +204,7 @@ theorem one_sub_kyFanNorm_le_of_factorization_of_entropy (hq : 1 ≤ q)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
     1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω).kyFanNorm n
       ≤ 4 * C₁ ^ 2 * Real.exp (-(2 * m) / ξ') := by
-  have hk1 : 1 ≤ k := Nat.cast_pos.mp (lt_of_lt_of_le (by positivity) hk)
-  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact hk1
+  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact
     (one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
       (ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω)
       (ManyBody.trace_regionState_eq_one hΩ) hk) m n hn

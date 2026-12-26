@@ -1,11 +1,14 @@
 \section{Sampling the source circuit}
 \label{sec:peps_actual_source_sampling}
 
+\begin{tntensors}
+    \tndeclare{\Psi,\Phi^\dagger}{block, blue, left, right, down}
+    \tndeclare{Z^{\xi,\zeta}(\omega)}{matrix, green}
+\end{tntensors}
+
 This section completes the Gaussian sampling estimate for a source-only circuit in
 \cite[proof of Theorem 5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 342--558.
-The circuit retains its source occurrences, local branch labels, physical registers,
-and discarded registers; its tensor-network representation is proved separately.
 
 \begin{definition}[Exterior physical coordinates]
     \label{def:peps_exterior_family_physical_basis}
@@ -19,20 +22,6 @@ and discarded registers; its tensor-network representation is proved separately.
     $\prod_{p\notin A}\{0,\ldots,d_p-1\}$; the corresponding standard basis
     vectors form an orthonormal basis of the exterior physical space.
 \end{definition}
-
-\begin{lemma}[Exterior physical dimension]
-    \label{thm:peps_exterior_family_physical_dimension}
-    \lean{QuantumCircuit.Party.card_affectedSides_false}
-    \leanok
-    The dimension of the exterior physical space after the two party
-    identifications is $\prod_{p\notin A}d_p$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_exterior_family_physical_basis}
-    The orthonormal basis of Definition~\ref{def:peps_exterior_family_physical_basis}
-    has cardinality $|\prod_{p\notin A}\{0,\ldots,d_p-1\}|=\prod_{p\notin A}d_p$.
-\end{proof}
 
 \begin{lemma}[Expected norm of a partial branch]
     \label{thm:peps_actual_gaussian_branch}
@@ -69,17 +58,18 @@ and discarded registers; its tensor-network representation is proved separately.
         \label{eq:peps_actual_branch_coefficients}
     \end{align}
     reindexing over $S$ and tracing out the discarded registers via
-    Lemma~\ref{thm:peps_gaussian_branch_density_bound} gives
-    \begin{align}
-        M_{\xi,\zeta}(\omega)
-         & =\operatorname{tr}_{\mathrm{disc}}
-        \sum_{u,v}Z^{\xi,\zeta}_{u,v}(\omega)
-        |\Psi_u\rangle\langle\Phi_v|
-        =M\bigl(Z^{\xi,\zeta}(\omega)\bigr).
-        \label{eq:peps_actual_branch_identification}
-    \end{align}
-    Applying Lemma~\ref{thm:peps_gaussian_separated_physical_bound} to
-    (\ref{eq:peps_actual_branch_identification}) with
+    Lemma~\ref{thm:peps_gaussian_branch_density_bound} gives, for
+    $\Psi=\sum_u|\Psi_u\rangle\langle u|$ and $\Phi=\sum_v|\Phi_v\rangle\langle v|$,
+    with the discarded registers on the lower line,
+    \begin{tnmath}
+        \[ M_{\xi,\zeta}(\omega)
+            =\operatorname{tr}_{\mathrm{disc}}
+            \sum_{u,v}Z^{\xi,\zeta}_{u,v}(\omega)
+            |\Psi_u\rangle\langle\Phi_v|
+            =\tn{ \Psi & Z^{\xi,\zeta}(\omega) & \Phi^\dagger \\ \llcorner & - & \lrcorner }
+            =M\bigl(Z^{\xi,\zeta}(\omega)\bigr). \]
+    \end{tnmath}
+    Lemma~\ref{thm:peps_gaussian_separated_physical_bound} with
     (\ref{eq:peps_actual_branch_coefficients}) gives integrability and
     (\ref{eq:peps_actual_branch_bound}).
 \end{proof}
@@ -105,10 +95,10 @@ and discarded registers; its tensor-network representation is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_gaussian_branch,thm:peps_physical_corrected_basis_invariance,thm:peps_gaussian_branch_density_bound}
-    By Lemma~\ref{thm:peps_physical_corrected_basis_invariance}, $\|F_S\|_1$ is
-    unchanged in the bases adapted to $A(S)$, and combining
-    Lemma~\ref{thm:peps_gaussian_branch_density_bound} with
-    (\ref{eq:peps_actual_branch_bound}) gives (\ref{eq:peps_actual_corrected_bound}).
+    By Lemma~\ref{thm:peps_physical_corrected_basis_invariance}, $\|F_S\|_1$ does not
+    depend on the bases; in those adapted to $A(S)$ use
+    Lemma~\ref{thm:peps_gaussian_branch_density_bound} and
+    (\ref{eq:peps_actual_branch_bound}).
 \end{proof}
 
 \begin{lemma}[Corrected-term bound from circuit participation]
@@ -122,23 +112,16 @@ and discarded registers; its tensor-network representation is proved separately.
     scalar-input preparation. With normalized Schmidt decompositions of all
     source vectors, for every $S\subseteq\mathcal E$ and $k>0$, the physical
     corrected term $F_S$ on input $|p_0(1)\rangle\langle p_0(1)|$ satisfies
-    \begin{align}
-        \mathbb E\,\|F_S\|_1
-         & \leq
-        \bigl(B^{4b}D^4\bigr)^{|S|} k^{-|S|/2}.
-        \label{eq:peps_actual_lifetime_bound}
-    \end{align}
+    \[ \mathbb E\,\|F_S\|_1 \leq \bigl(B^{4b}D^4\bigr)^{|S|} k^{-|S|/2}. \]
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_corrected_source_bound,thm:peps_actual_source_lifetime_cost,thm:peps_affected_original_dimensions,def:peps_exterior_family_physical_basis}
-    Using the configuration bases of the discarded registers and the
+    In the configuration bases of the discarded registers and the
     exterior coordinates of Definition~\ref{def:peps_exterior_family_physical_basis},
-    Lemma~\ref{thm:peps_affected_original_dimensions} gives
-    $|X|^2=\prod_{p\in A(S)}d_p^2$, and combining
-    (\ref{eq:peps_actual_corrected_bound}) with
-    Lemma~\ref{thm:peps_actual_source_lifetime_cost} yields
-    (\ref{eq:peps_actual_lifetime_bound}).
+    $|X|^2=\prod_{p\in A(S)}d_p^2$ by Lemma~\ref{thm:peps_affected_original_dimensions}.
+    Combine (\ref{eq:peps_actual_corrected_bound}) with
+    Lemma~\ref{thm:peps_actual_source_lifetime_cost}.
 \end{proof}
 
 \begin{lemma}[Choosing one sample from corrected-term bounds]
@@ -159,13 +142,13 @@ and discarded registers; its tensor-network representation is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_source_sample_count_bound,thm:peps_sampled_error_integral_bound,def:peps_source_sample_count}
-    By Lemmas~\ref{thm:peps_sampled_error_integral_bound}
-    and~\ref{thm:peps_source_sample_count_bound} with $k$ from
-    (\ref{eq:peps_conditional_sample_count})
-    (Definition~\ref{def:peps_source_sample_count}), some realization $\omega$
-    satisfies
+    By Lemma~\ref{thm:peps_sampled_error_integral_bound} some $\omega$ satisfies the first
+    inequality in
     $\|\widehat\rho_{\mathrm{phys}}(\omega)-\rho_{\mathrm{phys}}\|_1
-        \le\sum_{\varnothing\neq S\subseteq\mathcal E}Q^{|S|}k^{-|S|/2}\le\varepsilon/4$.
+        \le\sum_{\varnothing\neq S\subseteq\mathcal E}Q^{|S|}k^{-|S|/2}\le\varepsilon/4$;
+    the second is Lemma~\ref{thm:peps_source_sample_count_bound} for the $k$ of
+    (\ref{eq:peps_conditional_sample_count})
+    (Definition~\ref{def:peps_source_sample_count}).
 \end{proof}
 
 \begin{lemma}[A single sample for the source circuit]
@@ -174,31 +157,25 @@ and discarded registers; its tensor-network representation is proved separately.
     \leanok
     Under the hypotheses of Lemma~\ref{thm:peps_actual_source_lifetime_bound},
     let $N=|\mathcal E|$ and $0<\varepsilon\leq1$, and set
-    \begin{align}
-        Q & = B^{4b}D^4,
-          & k            & = \left\lceil
+    \[
+        Q = B^{4b}D^4,
+        \qquad k = \left\lceil
         \left(\frac{8\max(1,N)Q}{\varepsilon}\right)^2
         \right\rceil+1.
-        \label{eq:peps_actual_sample_count}
-    \end{align}
+    \]
     Then there exist normalized Schmidt decompositions for every source
     occurrence and branch label and a Gaussian sample $\omega$ of size $k$ such
     that the sampled physical operator $\widehat\rho(\omega)$ and exact physical
     output $\rho$ satisfy
-    \begin{align}
-        \|\widehat\rho(\omega)-\rho\|_1 & \leq \varepsilon/4.
-        \label{eq:peps_actual_sample_error}
-    \end{align}
+    \[ \|\widehat\rho(\omega)-\rho\|_1 \leq \varepsilon/4. \]
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_source_lifetime_bound,thm:peps_local_schmidt_sources,thm:peps_source_sample_choice_conditional}
     Choose normalized Schmidt decompositions by
-    Lemma~\ref{thm:peps_local_schmidt_sources}; then
-    Lemma~\ref{thm:peps_actual_source_lifetime_bound} gives
-    $\mathbb E\,\|F_S\|_1\leq Q^{|S|}k^{-|S|/2}$ for all $S\neq\varnothing$, and
-    Lemma~\ref{thm:peps_source_sample_choice_conditional} yields $\omega$
-    satisfying (\ref{eq:peps_actual_sample_error}).
+    Lemma~\ref{thm:peps_local_schmidt_sources}. The bound of
+    Lemma~\ref{thm:peps_actual_source_lifetime_bound} is the hypothesis of
+    Lemma~\ref{thm:peps_source_sample_choice_conditional}.
 \end{proof}
 
 \begin{lemma}[Power bounds for the sample count]
@@ -211,18 +188,11 @@ and discarded registers; its tensor-network representation is proved separately.
     $C_Q\geq0$ satisfy $N\leq C_NL^n$, $Q\leq C_QL^q$, and
     $\varepsilon^{-1}\leq C_\varepsilon L^p$, then $k=k(N,Q,\varepsilon)$
     satisfies
-    \begin{align}
-        k<\bigl(64C_N^2C_Q^2C_\varepsilon^2+2\bigr)
-        L^{2(n+q+p)}
-        \label{eq:peps_source_sampling_polynomial}
-    \end{align}
+    \[ k<\bigl(64C_N^2C_Q^2C_\varepsilon^2+2\bigr) L^{2(n+q+p)} \]
     (with $C_\varepsilon=1$ when $\varepsilon=L^{-p}$). In particular, if
     $0\leq B\leq C_BL^m$ and $0\leq D\leq C_DL^r$ ($C_B\ge 0$, $m,r\in\N$), then
     for $Q=B^{4b}D^4$ and $\varepsilon=L^{-p}$,
-    \begin{align}
-        k<\bigl[64C_N^2(C_B^{4b}C_D^4)^2+2\bigr]
-        L^{2(n+4bm+4r+p)}.\notag
-    \end{align}
+    \[ k<\bigl[64C_N^2(C_B^{4b}C_D^4)^2+2\bigr] L^{2(n+4bm+4r+p)}. \]
 \end{lemma}
 \begin{proof}
     \leanok
@@ -239,13 +209,12 @@ and discarded registers; its tensor-network representation is proved separately.
     \leanok
     For $r,N\in\N$, $S\in\mathbb R$, $\varepsilon>0$, and
     $\delta=\varepsilon/(8\max(1,N))$, the stack length is
-    \begin{align}
-        m & = \left\lceil(rS/\delta)^2\right\rceil+1
+    \[
+        m = \left\lceil(rS/\delta)^2\right\rceil+1
         = \left\lceil
         \bigl(8\max(1,N)rS/\varepsilon\bigr)^2
         \right\rceil+1.
-        \label{eq:peps_effect_stack_count}
-    \end{align}
+    \]
     If $L\geq1$, $N\leq C_NL^n$, and $0\leq S\leq C_SL^s$ ($C_N\geq1$,
     $C_S\geq0$, $n,s,p\in\N$), then at $\varepsilon=L^{-p}$,
     $m<H L^{2(n+s+p)}$ with $H=64C_N^2(rC_S)^2+2$.
@@ -253,10 +222,9 @@ and discarded registers; its tensor-network representation is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_source_sampling_polynomial,def:peps_source_sample_count}
-    By (\ref{eq:peps_effect_stack_count}), $m=k(N,rS,\varepsilon)$ in
-    Definition~\ref{def:peps_source_sample_count}, so
-    Lemma~\ref{thm:peps_source_sampling_polynomial} with $Q=rS\le rC_SL^s$
-    gives $m<HL^{2(n+s+p)}$.
+    Here $m=k(N,rS,\varepsilon)$ in
+    Definition~\ref{def:peps_source_sample_count}; use
+    Lemma~\ref{thm:peps_source_sampling_polynomial} with $Q=rS\le rC_SL^s$.
 \end{proof}
 
 \begin{lemma}[Polynomial number of replacement monomials]
@@ -265,10 +233,7 @@ and discarded registers; its tensor-network representation is proved separately.
     \leanok
     Under the hypotheses of Lemma~\ref{thm:peps_effect_stack_polynomial}, if
     $K\in\N$ satisfies $K\leq C_KL^a$ ($C_K\geq0$, $a\in\N$), then
-    \begin{align}
-        K m^r & \leq C_K H^r L^{a+2r(n+s+p)}.
-        \label{eq:peps_effect_monomial_count}
-    \end{align}
+    \[ K m^r \leq C_K H^r L^{a+2r(n+s+p)}. \]
     In particular, if each nonprivate gate has at most $K$ monomials, each with
     at most $r$ pair effects, and coefficient sum at most $S$, then every gate
     occurrence of the source-only replacement has at most
@@ -277,11 +242,9 @@ and discarded registers; its tensor-network representation is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_effect_stack_polynomial,thm:peps_source_only_resources}
-    Combining $m\le HL^{2(n+s+p)}$ from
-    Lemma~\ref{thm:peps_effect_stack_polynomial} with $K\le C_KL^a$ gives
-    (\ref{eq:peps_effect_monomial_count}), and
-    Lemma~\ref{thm:peps_source_only_resources} bounds each replacement gate's
-    branch count by $Km^r$.
+    Use $m\le HL^{2(n+s+p)}$ from
+    Lemma~\ref{thm:peps_effect_stack_polynomial}. Each replacement gate has at most
+    $Km^r$ branches by Lemma~\ref{thm:peps_source_only_resources}.
 \end{proof}
 
 \begin{lemma}[Sampled physical operator as a sum of party tensor products]
@@ -312,8 +275,7 @@ and discarded registers; its tensor-network representation is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_pure_physical_source_replacement,thm:peps_actual_sampled_physical_scalar}
-    Expand $\widehat\rho_{\mathrm{phys},\psi}(\widehat X)$ over $\xi,\zeta$ by
+    Expand over $\xi,\zeta$ by
     Lemma~\ref{thm:peps_actual_pure_physical_source_replacement} and factor each
-    $(\xi,\zeta)$ term by Lemma~\ref{thm:peps_actual_sampled_physical_scalar}
-    to obtain (\ref{eq:peps_actual_pure_sampled_physical_sum}).
+    term by Lemma~\ref{thm:peps_actual_sampled_physical_scalar}.
 \end{proof}

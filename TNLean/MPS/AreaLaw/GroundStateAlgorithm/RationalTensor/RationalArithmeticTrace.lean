@@ -3,11 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
-import Mathlib.Control.Monad.Writer
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.List.MinMax
+module
+
+public import Mathlib.Control.Monad.Writer
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 
 /-!
 # Records of rational arithmetic operations
@@ -26,6 +25,8 @@ used in Landau, Vazirani and Vidick, arXiv:1307.5143v1, Claim 2.7. The results
 here compare concrete arithmetic evaluators; they do not assert that source
 claim.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

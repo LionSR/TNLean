@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+module
+
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The clockwise quantum-double tensor and its local parent term
@@ -15,6 +19,8 @@ of the three stated Hamiltonian terms is the complementary diagonal
 orthogonal projector. The physical alphabet is the full `G⁴`, not only
 its product-one subset. No unblocked-to-blocked unitary is asserted.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

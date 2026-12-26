@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.Simple.MatchingContractions
 import TNLean.MPS.MPU.Simple.SourceVIsometry
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The complete network for the paper source gate u
@@ -25,7 +30,7 @@ about \(\mathcal U\).  Lemma `lemuisometry` itself is stated for an MPU in
 canonical form II, where the diagonal positive weight and the stabilized power
 are both recorded by the convention.  In that convention, \(\rho\) is diagonal
 with positive weights; see `Papers/1703.09188/paper_v2.tex` at lines 269--280
-and line 495.  Diagonality is load-bearing in the coordinate proof: column
+and line 495.  Diagonality is needed in the coordinate proof: column
 stacking makes the Gram closure insert \(|\rho^{\mathsf T})(\Phi|\), while
 stabilization supplies \(|\rho)(\Phi|\), and the two agree because
 \(\rho^{\mathsf T}=\rho\).  The generic theorems keep `SourceFactors U ρ` built
@@ -55,6 +60,8 @@ canonical form II, where both are recorded by the convention.  The step keeps
 Source: arXiv:1703.09188, equations `Erightleft`, `X1X2b`, and `uUnitary`,
 and Lemma `lemuisometry` (lines 269--280 and 487--557).
 -/
+
+@[expose] public section
 
 section
 

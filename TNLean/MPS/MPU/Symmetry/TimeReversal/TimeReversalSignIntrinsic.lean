@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Topology.Algebra.Field
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Operator.Unitary.StaircaseGates
-import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal sign as an intrinsic periodic trace
@@ -40,6 +38,8 @@ It also contains the following results.
   `MPOTensor.TwoSiteStandardFormData.timeReversalSign_eq_of_local_relation`: extracting the
   time-reversal trace sign.
 -/
+
+@[expose] public section
 
 section
 
@@ -492,8 +492,8 @@ theorem continuous_intrinsicTimeReversalSign
 
 /-- A continuous path of tensors has constant intrinsic sign when
 each point admits a supplied standard form and the literal local
-time-reversal certificate. The choices are pointwise: no continuous gate,
-factor or unitary supplier is assumed. Source: arXiv:1703.09188,
+time-reversal certificate. The choices are pointwise: no continuous choice of gates,
+factors or unitaries is assumed. Source: arXiv:1703.09188,
 `prop:sigma-well-defined`, lines 1628–1630. -/
 theorem intrinsicTimeReversalSign_eq_on_path {d D : ℕ}
     (W : ℝ → MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D))

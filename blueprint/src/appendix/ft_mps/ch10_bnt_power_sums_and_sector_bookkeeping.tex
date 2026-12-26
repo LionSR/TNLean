@@ -1,49 +1,19 @@
-\section{Change of basis, power sums, and sector bookkeeping}
+\section{Power sums and sector bookkeeping}
 \label{sec:app_bnt_power_sector}
 
-Linear-algebraic change of basis, geometric power-sum extrapolation, and sector
-bookkeeping provide the tools for comparing alternative BNT decompositions. A
-sector has copy weights $\mu_{j,q}\ne0$, coefficient
+Geometric power-sum extrapolation and sector bookkeeping provide the tools for
+comparing alternative BNT decompositions. A sector has copy weights $\mu_{j,q}\ne0$, coefficient
 $c_{N,j}=\sum_q\mu_{j,q}^N$, representative bond dimension $D_j$, and total
-bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
-
-\begin{lemma}[Invertible change of basis]
-    \label{lem:bnt_invertible_change_basis}
-    \lean{exists_invertible_changeBasis}
-    \leanok
-    Let $v_1, \ldots, v_g$ and $w_1, \ldots, w_g$ be two linearly independent
-    families in a complex vector space with the same span. Then there exists an
-    invertible matrix $U \in \GL_g(\C)$ such that
-    $w_j = \sum_{i=1}^g U_{ij} v_i$ for every $j$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Because the two families span the same subspace, each $w_j$ has a unique
-    expansion in the basis $\{v_i\}_{i=1}^g$; these coefficients form the
-    columns of $U$. If $U a = 0$, then the corresponding linear relation among
-    the $w_j$ is trivial because the $w_j$ are linearly independent. Thus $U$
-    is injective, hence invertible.
-\end{proof}
-
-\begin{lemma}[Eventual change of basis from equal spans]
-    \label{lem:bnt_eventual_change_basis}
-    \lean{MPSTensor.eventually_exists_invertible_changeBasis}
-    \leanok
-    \uses{lem:bnt_invertible_change_basis,def:mpv_overlap}
-    If two finite families of blocks have asymptotically orthonormal overlaps
-    within each family, and if their MPV spans agree for all sufficiently large
-    system sizes $N$, then for all sufficiently large $N$ there exists an
-    invertible matrix $U_N$ expressing the MPV states of one family as linear
-    combinations of the MPV states of the other.
-\end{lemma}
-
-\begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,lem:bnt_invertible_change_basis}
-    By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}, both families are
-    linearly independent for all sufficiently large $N$. Hence, for all
-    sufficiently large $N$, both families are linearly independent and the
-    assumed span equality holds. Lemma~\ref{lem:bnt_invertible_change_basis}
-    applies at each such $N$.
-\end{proof}
+bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$. With the representatives $A_j$ and the tensor
+$A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$ formed from the decomposition,
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j^{[p]},A_{\mathrm{tot}}^{[p]}}{mps, gray, up[heavy]}                % p sites are one
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn[trace]{ A_{\mathrm{tot}} & \cdots & A_{\mathrm{tot}} }
+        = \sum_j\sum_q\mu_{j,q}^N\,\tn[trace]{ A_j & \cdots & A_j } = \sum_jc_{N,j}\,\tn[trace]{ A_j & \cdots & A_j } \]
+\end{tnmath}
 
 \begin{lemma}[Eventual vanishing of a finite geometric sum]
     \label{lem:finite_geometric_sum_eventual_vanishing}
@@ -55,13 +25,10 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the number of terms, subtracting $w_1$ times the equality at
-    exponent $N$ from the equality at exponent $N+1$ gives
-    $\sum_{i=2}^{n} c_i(w_i-w_1)w_i^N=0$.
-    The induction hypothesis yields this equality at every exponent, so the
-    original sum $S_N=\sum_i c_iw_i^N$ satisfies $S_{N+1}=w_1S_N$ for every
-    $N$. Since $S_N$ eventually vanishes and $w_1\ne0$, it follows that
-    $S_0=0$ and hence $S_N=0$ for every $N$.
+    Suppose the equality holds for $N\ge M$, and let $b$ be a polynomial with
+    $b(w_i)=w_i^{-M}$ for all $i$. For every $k\ge0$,
+    $\sum_i c_iw_i^k=\sum_i c_iw_i^{k+M}b(w_i)=\sum_l b_l\sum_i c_iw_i^{k+M+l}=0$,
+    where $b_l$ are the coefficients of $b$.
 \end{proof}
 
 \begin{lemma}[Eventual power-sum equality holds at every exponent]
@@ -83,53 +50,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     zero for every $k$, establishing the power-sum equality.
 \end{proof}
 
-\begin{lemma}[Equal power sums imply equal multisets]\label{thm:power_sum_multiset}
-    \lean{Matrix.sum_pow_eq_implies_multiset_eq}
-    \leanok
-    Let $\alpha, \beta : \{0, \ldots, n-1\} \to \C$.
-    If $\sum_i \alpha_i^k = \sum_i \beta_i^k$ for all $k \ge 1$,
-    then the multisets $\{\alpha_i\}$ and $\{\beta_i\}$ are equal.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    For the diagonal matrices $\diag(\alpha)$ and $\diag(\beta)$, the
-    power-sum hypothesis gives $\tr(\diag(\alpha)^k) = \tr(\diag(\beta)^k)$.
-    By the corresponding theorem in the companion quantum-channel volume~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint}, their characteristic
-    polynomials agree: $\prod_i (X - \alpha_i) = \prod_i (X - \beta_i)$, whose
-    roots form equal multisets.
-\end{proof}
-
-\begin{lemma}[Representative dimensions are bounded by the total bond dimension]
-    \label{thm:sector_basis_dimension_le_total_dimension}
-    \lean{MPSTensor.SectorDecomposition.basisDim_le_totalDim}
-    \lean{MPSTensor.SectorDecomposition.basisCount_le_totalDim}
-    \leanok
-    \uses{def:sector_weight_data}
-    Let the representative $A_j$ have bond dimension $D_j$, and let $D$ be
-    the bond dimension of the flattened sector tensor. Then $D_j\leq D$.
-    If every $D_j$ is positive and there are $g$ representatives, then also
-    $g\leq D$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:sector_weight_data}
-    Since $r_j>0$, at least one copy of $A_j$ appears in the flattened copy
-    family; its dimension $D_j$ is one non-negative summand in the total
-    dimension, so $D_j\leq D$.
-
-    For the second assertion, every representative has multiplicity
-    $r_j\geq1$, and each copy has positive dimension $D_j>0$. Therefore
-    \begin{align}
-        g=\sum_j1
-        \leq\sum_j r_j
-        \leq\sum_j r_jD_j
-        =D.
-        \notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Blocked sector coefficients and combined tensor]%
     \label{thm:sector_decomposition_block_tensor_mpv}
     \lean{MPSTensor.SectorDecomposition.coeff_block}
@@ -144,7 +64,12 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
         \label{eq:bnt_sector_block_coeff}
     \end{align}
     In addition, blocking the tensor formed from $P$ gives the same MPV family
-    as the tensor formed from the blocked sector decomposition.
+    as the tensor formed from the blocked sector decomposition: with
+    $A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$, for every number $N$ of blocks,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{\mathrm{tot}}^{[p]} & \cdots & A_{\mathrm{tot}}^{[p]} }
+            = \sum_jc_{P^{[p]},j}^{(N)}\,\tn[trace]{ A_j^{[p]} & \cdots & A_j^{[p]} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -183,39 +108,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     the bijective enumeration of the finite phase-class quotient.
 \end{proof}
 
-\begin{definition}[Single-copy sector decomposition]
-    \label{def:trivial_sector_decomp}
-    \lean{MPSTensor.trivialSectorDecomp}
-    \leanok
-    \uses{def:sector_weight_data}
-    Given nonzero weights $(\mu_k)_{k=1}^r$ and blocks $(B_k)_{k=1}^r$, the
-    \emph{single-copy sector decomposition} has $r$ sectors, one basis block
-    $B_k$ per sector, multiplicity~$1$, and sector weight $\mu_k$. As a finite
-    sum,
-    \begin{align}
-        \sum_{k=1}^{r}\mu_k^{\,N}V^{(N)}(B_k)_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_k\mu_kB_k\right)_\sigma.
-        \label{eq:canonical_single_copy_sector}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Single-copy sector decomposition preserves the represented family]
-    \label{lem:trivial_sector_decomp_same_mpv}
-    \lean{MPSTensor.sameMPV_trivialSectorDecomp}
-    \leanok
-    \uses{def:trivial_sector_decomp}
-    The single-copy sector decomposition of $(\mu_k,B_k)_k$ represents the same
-    MPS family as $\bigoplus_k\mu_kB_k$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:trivial_sector_decomp}
-    Expanding the sector decomposition gives the left-hand side of
-    (\ref{eq:canonical_single_copy_sector}), which is the finite block-sum
-    expression for $\bigoplus_k\mu_kB_k$.
-\end{proof}
-
 \begin{lemma}[Sector-decomposition coefficient is not eventually zero]
     \label{lem:sector_decomposition_coeff_not_eventually_zero}
     \lean{MPSTensor.SectorDecomposition.coeff_not_eventually_zero}
@@ -224,7 +116,7 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     \uses{def:sector_weight_data,lem:finite_geometric_sum_eventual_vanishing}
     For any sector decomposition $P$ and any sector $j$, the coefficient
     $c_{P,j}^{(N)}=\sum_q\mu_{j,q}^N$ is not eventually zero in $N$.  More
-    generally, for every positive integer $p$, the subsequence
+    generally, for every integer $p\ge0$, the subsequence
     $c_{P,j}^{(pN)}$ is not eventually zero.
 \end{lemma}
 
@@ -234,79 +126,4 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     at exponent zero, $c_{P,j}^{(0)}=\sum_q\mu_{j,q}^0=r_j>0$, which is
     impossible; the same argument applied to the nonzero bases $\mu_{j,q}^p$
     handles the subsequence.
-\end{proof}
-
-\subsection{Proportional matching and finite bijection extraction}
-\label{subsec:app_bnt_proportional_matching}
-
-The equal-MPV matching theorems in Chapter~\ref{ch:bnt} specialize an eventual
-proportionality argument; matching in both directions produces a bijection
-between the sector sets.
-
-\begin{lemma}[Exact sector matching under eventual proportionality]
-    \label{thm:sector_bnt_proportional_exact_match}
-    \lean{MPSTensor.exists_block_match_exact_of_eventuallyProportional}
-    \leanok
-    \uses{def:sector_bnt_cf,lem:sector_bnt_combined_family_eventually_li,lem:sector_decomposition_coeff_not_eventually_zero}
-    Let $P$ and $Q$ be BNT canonical forms whose total MPV families are
-    eventually nonzero and proportional. For every sector $j$ of $P$, there is
-    a sector $k$ of $Q$ with equal bond dimension, gauge-phase-equivalent basis
-    tensor after the dimension identification, and non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_combined_family_eventually_li,lem:sector_decomposition_coeff_not_eventually_zero,cor:sector_bnt_cf_basis_normal,thm:cpsv_normal_overlap_dichotomy,thm:gauge_phase_mpv_scaling}
-    Suppose the chosen sector decays against every sector of $Q$, and separate
-    all such $P$-sectors from the remaining ones. For each remaining sector,
-    choose a $Q$-sector with non-decaying overlap. Both blocks are normal by the
-    canonical-form hypotheses. Lemma~\ref{thm:cpsv_normal_overlap_dichotomy}
-    rules out its decay alternative and gives equal bond dimensions and a
-    gauge-phase relation with a unit phase. Gauge-phase covariance therefore
-    expresses that $P$-sector MPV as a geometric scalar multiple of the chosen
-    $Q$-sector MPV.
-
-    Substituting these relations into the eventual proportionality identity and
-    applying the combined-family Gram criterion make the decaying residue
-    together with the $Q$ family eventually linearly independent. Exact
-    coefficient extraction then makes the chosen sector coefficient eventually
-    zero, contradicting its power-sum nonvanishing, so a non-decaying partner
-    exists. A second application of
-    Lemma~\ref{thm:cpsv_normal_overlap_dichotomy} rules out decay and gives
-    the required dimension equality and gauge-phase equivalence without assuming
-    a modulus-one overlap limit.
-\end{proof}
-
-\begin{lemma}[Full-basis matching under eventual proportionality]
-    \label{thm:sector_bnt_proportional_full_basis_match}
-    \lean{MPSTensor.forall_k_exists_j_nondecaying_overlap_of_eventuallyProportional}
-    \leanok
-    \uses{thm:sector_bnt_proportional_exact_match}
-    Under the same hypotheses, every sector of $Q$ has an equal-dimensional,
-    gauge-phase-equivalent partner in $P$ with non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    Reversing the eventual proportionality and applying
-    Lemma~\ref{thm:sector_bnt_proportional_exact_match} to each sector of
-    $Q$ produce a partner in $P$, and symmetry of the overlap converts that
-    partner to the stated orientation.
-\end{proof}
-
-\begin{lemma}[Bijection from matches in both directions]
-    \label{lem:sector_bnt_bijection_from_matches}
-    \lean{MPSTensor.bijection_from_matches}
-    \leanok
-    \uses{def:sector_bnt_cf}
-    Suppose every sector of $Q$ has an equal-dimensional,
-    gauge-phase-equivalent partner in $P$ with non-decaying overlap, and the
-    converse holds from $P$ to $Q$. Then the forward partners may be chosen as
-    a bijection between the two finite sector sets, preserving all three
-    properties.
-\end{lemma}
-
-\begin{proof}\leanok
-    Basis separation makes each partner map injective: two sectors with the
-    same partner would be gauge-phase equivalent to one another. The injections
-    in both directions force equal finite cardinalities, so the forward map is
-    bijective.
 \end{proof}

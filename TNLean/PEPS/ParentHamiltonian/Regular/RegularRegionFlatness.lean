@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 
 /-!
@@ -37,6 +40,8 @@ It also contains the following results.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 open scoped BigOperators Matrix
 
@@ -50,8 +55,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in
--- The dependent boundary equivalences require additional reduction steps.
 omit [DecidableEq G] in
 /-- A gauge removing every internal inserted bond preserves the original
 regional ground space; crossing insertions are absorbed by a bijective
@@ -87,14 +90,7 @@ theorem regionGroundSpace_regularTwisted_eq_of_internalGaugeFlat
       openRegionWeight_eq_untwisted_of_regularRegionGaugeResidual_eq_one
         a ha R k u hflat θ σ
   rw [regionGroundSpace_eq_span, regionGroundSpace_eq_span, hf]
-  congr 1
-  ext φ
-  constructor
-  · rintro ⟨μ, hμ⟩
-    exact ⟨B μ, hμ⟩
-  · rintro ⟨μ, hμ⟩
-    refine ⟨B.symm μ, ?_⟩
-    simpa only [Function.comp_apply, Equiv.apply_symm_apply] using hμ
+  exact congrArg (Submodule.span ℂ) (B.surjective.range_comp _)
 
 /-- A local G-injective inverse maps every inserted regional ground vector
 into the actual canonical projector range. Source: SCP10, accessible inverse
@@ -118,8 +114,7 @@ theorem regionPhysicalMap_mem_regularProjectorTwistedRange
     intro μ
     let θ := fun f => (Fintype.equivFin G).symm (μ f)
     refine ⟨Pi.single θ 1, ?_⟩
-    change regularProjectorTwistedRegionMatrix R u *ᵥ Pi.single θ 1 = _
-    rw [Matrix.mulVec_single_one]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
     funext α
     symm
     simpa only [θ, Equiv.apply_symm_apply, Matrix.col_apply] using
@@ -331,7 +326,7 @@ theorem regularWalkHolonomy_eq_one_of_mem_regionGroundSpace_of_mem_twisted
       (disjoint_regionGroundSpace_regularTwisted_of_cycleResidual_ne_one
         a ha R T hT htree o u hn) _ hψ hψu)
   rw [← regularRegionCycleWord_eval_rootLoop R T hT htree o u p, hres]
-  have hlift : FreeGroup.lift (1 : RegionCycleEdge (Γ := Γ) R T → G) = 1 := by
+  have hlift : FreeGroup.lift (1 : RegionCycleEdge Γ R T → G) = 1 := by
     apply FreeGroup.ext_hom
     intro e
     simp
@@ -410,7 +405,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private noncomputable def identityDetector (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   Matrix.diagonal fun α =>
     if f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2 = 1 then 1 else 0
@@ -418,7 +413,7 @@ private noncomputable def identityDetector (R : Finset V)
 private theorem identityDetector_twistedRegion (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G)
+    (f : (RegionCycleEdge Γ R T → G) → G)
     (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) (u : Edge Γ → G) :
     identityDetector R T hT htree o f * regularProjectorTwistedRegionMatrix R u =
       (if f (regularRegionTreeCycleResidual R T hT htree o u) = 1
@@ -468,7 +463,7 @@ theorem exists_regularClosedWalkIdentityFilter
   classical
   obtain ⟨T, hT, htree⟩ := hR.exists_isTree_le
   choose F hF using fun v => (ha v).exists_regularProjectorCoefficients
-  let f : (RegionCycleEdge (Γ := Γ) R T → G) → G :=
+  let f : (RegionCycleEdge Γ R T → G) → G :=
     fun z => FreeGroup.lift z (regularRegionCycleWord R T p)
   let D := identityDetector R T hT htree o f
   let A := regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s)

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The quantitative hierarchy from finite physical inputs
@@ -22,6 +25,8 @@ and one extra closing-link window, as recorded in
 
 Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -75,7 +80,7 @@ theorem hierarchyProjectionLength_finiteHierarchyDepth_mul_le {N : ℕ} (hN : 1 
     rw [hlog]
     have hcross := mul_nonneg (Nat.cast_nonneg (α := ℝ) (Nat.clog 2 N))
       (le_max_left 0 (Real.log (C * J / Δ)))
-    nlinarith [le_max_left 0 (Real.log (C * J / Δ))]
+    linarith [le_max_left 0 (Real.log (C * J / Δ))]
   calc
     _ ≤ 512 * ((Nat.clog 2 N : ℝ) + 2) ^ 2 *
         (1 + max 0 (Real.log ((N : ℝ) * C * J / Δ))) :=

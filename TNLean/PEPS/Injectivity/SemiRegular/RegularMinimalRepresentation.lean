@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
 
 /-!
 # A multiplicity-one semi-regular representation derived from the finite group
@@ -31,6 +37,8 @@ Source: SCP10, Section 7, lines 2947–3019, where this direct sum is called the
 smallest semi-regular representation. The existence data come from the actual
 regular Fourier decomposition; the dimension comparison uses Maschke's theorem.
 -/
+
+@[expose] public section
 
 section
 
@@ -112,12 +120,12 @@ private theorem minimal_characterMultiplicity_eq_one
   have hchar : ∀ g, ρ.character g = ∑ i, (σ i).character g := by
     intro g
     change LinearMap.trace ℂ _ (Matrix.toLin' (blockMatrixRepresentation d D g)) = _
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     change (Matrix.blockDiagonal' (fun i => D i g)).trace = _
     rw [Matrix.trace_blockDiagonal']
     apply Finset.sum_congr rfl
     intro i hi
-    exact (Matrix.trace_toLin'_eq (D i g)).symm
+    exact (Matrix.trace_mulVecLin_eq (D i g)).symm
   change characterMultiplicity ρ (σ k).character = 1
   unfold characterMultiplicity
   simp_rw [hchar, Finset.sum_mul]

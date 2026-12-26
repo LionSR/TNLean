@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
+module
 
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
 
 /-!
 # A gauge preserves blocked-region linear independence
 
 This file completes the gauge-absorbed blocked-region injectivity needed by the final
-comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, proof of
+comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, proof of
 Theorem 3, lines 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 From the global-configuration form of the gauged blocked-region weight
@@ -26,9 +27,11 @@ independence.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -48,7 +51,7 @@ open scoped Classical in
 product, over the boundary edges of `R`, of the surviving boundary gauge entries pairing the
 outer boundary configuration with the inner one.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_applyGauge (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -74,7 +77,7 @@ theorem regionBlockedWeight_applyGauge (B : Tensor G d)
             (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
               regionBoundaryGauge (G := G) B X R f (bdry f)
                 (regionBoundaryLabel (G := G) B R ζ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) := by
+              ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
         refine Finset.sum_congr rfl fun bdry' _ => ?_
         rw [regionBlockedWeight, Finset.mul_sum]
         refine Finset.sum_congr rfl fun ζ hζ => ?_
@@ -85,13 +88,13 @@ theorem regionBlockedWeight_applyGauge (B : Tensor G d)
           (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
             regionBoundaryGauge (G := G) B X R f (bdry f)
               (regionBoundaryLabel (G := G) B R ζ f)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) :=
+            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) :=
         sum_regionBoundary_fiber (G := G) B R _
     -- Read the boundary label off each global configuration.
     _ = ∑ ζ : VirtualConfig B,
           (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.1)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) :=
+            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
+            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) :=
         Finset.sum_congr rfl fun ζ _ => rfl
 
 /-! ### Invertibility of the boundary coupling
@@ -106,7 +109,7 @@ open scoped Classical in
 product of the per-edge inverse gauges over a shared boundary configuration gives the
 Kronecker delta of boundary configurations.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem sum_regionBoundaryCoupling_mul_inv (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -126,7 +129,7 @@ theorem sum_regionBoundaryCoupling_mul_inv (B : Tensor G d)
           regionBoundaryGaugeInv (G := G) B X R f (b' f) (c f))
       -- Merge the two products and exchange the sum with the edge product.
       = ∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-          ∑ z : Fin (B.bondDim f.1),
+          ∑ z : Fin (B.bondDim f.val),
             regionBoundaryGauge (G := G) B X R f (b f) z *
               regionBoundaryGaugeInv (G := G) B X R f z (c f) := by
         rw [Finset.sum_congr rfl
@@ -160,7 +163,7 @@ and on every boundary edge it acts as an invertible matrix on the open boundary 
 blocked tensor family of `applyGauge B X` is that of `B` mixed by the invertible boundary
 coupling.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`: the blocked tensors of the gauge-absorbed second PEPS
 $\widetilde B$ over the comparison regions are injective there because the blocked tensors of
 `B` are. -/
@@ -181,7 +184,7 @@ theorem regionBlockedTensorInjective_applyGauge (B : Tensor G d)
     rw [Matrix.mul_apply, Matrix.one_apply]
     exact sum_regionBoundaryCoupling_mul_inv (G := G) B X R b c
   have hK : K.Nondegenerate := by
-    apply Matrix.nondegenerate_of_det_ne_zero
+    apply Matrix.Nondegenerate.of_det_ne_zero
     intro hdet
     have hzero : (0 : ℂ) = 1 := by
       simpa [Matrix.det_mul, hdet] using congr_arg Matrix.det hKK'

@@ -3,14 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Algebra.Group.Equiv.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.GroupTheory.Perm.Cycle.Factors
+import Mathlib.Order.SuccPred.Int
 
 /-!
 # Connectivity of the exposed integer-cell contour
@@ -39,6 +37,8 @@ arXiv:1001.3807, Theorem 6.9, lines 1935–2076. See
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace TNLean.PEPS
@@ -65,7 +65,8 @@ private theorem rayPotential_translate (V : (ℤ × ℤ) →₀ ℤ) (d q : ℤ 
     Finsupp.equivMapDomain, Finset.sum_map]
   apply Finset.sum_congr rfl
   intro a _
-  simp
+  simp only [Function.Embedding.coeFn_mk, Equiv.coe_addRight, Prod.snd_add, add_left_inj,
+    Prod.fst_add, add_lt_add_iff_right, Equiv.addRight_symm, Finsupp.coe_mk, add_neg_cancel_right]
 
 /-- Moving one cell east removes precisely the signed vertical edge crossed
 by that step. No flow-conservation hypothesis is needed. -/
@@ -286,7 +287,7 @@ private theorem sum_dart_indicator {A : Finset (ℤ × ℤ)} (I : BoundaryDart A
         intro d hd
         have hne : d.val ≠ (a, j) := fun he => hd (Subtype.ext he)
         simp only [hne, ite_false])
-    simpa using he
+    simpa only [Finset.univ_eq_attach, ↓reduceIte] using he
   · rw [dartWeight, dite_eq_right h]
     apply Finset.sum_eq_zero
     intro d _
@@ -319,7 +320,7 @@ private theorem contourVertical_apply {A : Finset (ℤ × ℤ)}
     have hbk : k = b + (1, 0) ↔ b = k - (1, 0) := by
       constructor <;> intro h <;> rw [h] <;> simp
     fin_cases j <;> simp [dartVertical, Finsupp.single_apply, hbk, eq_comm]
-  simp only [contourVertical, Finsupp.finsetSum_apply, he, Finset.sum_sub_distrib,
+  simp only [contourVertical, sum_apply, he, Finset.sum_sub_distrib,
     sum_dart_indicator]
 
 private theorem contourHorizontal_apply {A : Finset (ℤ × ℤ)}
@@ -332,7 +333,7 @@ private theorem contourHorizontal_apply {A : Finset (ℤ × ℤ)}
     have hbk : k = b + (0, 1) ↔ b = k - (0, 1) := by
       constructor <;> intro h <;> rw [h] <;> simp
     fin_cases j <;> simp [dartHorizontal, Finsupp.single_apply, hbk, eq_comm]
-  simp only [contourHorizontal, Finsupp.finsetSum_apply, he, Finset.sum_sub_distrib,
+  simp only [contourHorizontal, sum_apply, he, Finset.sum_sub_distrib,
     sum_dart_indicator]
 
 private theorem contourFlow {A : Finset (ℤ × ℤ)}
@@ -344,12 +345,13 @@ private theorem contourFlow {A : Finset (ℤ × ℤ)}
         dartVertical I d (k - (0, 1)) =
       -(I d * ((if headCorner d = k then 1 else 0) -
         (if tailCorner d = k then 1 else 0))) := by
-    obtain ⟨⟨b, j⟩, hd⟩ := d
+    obtain ⟨⟨⟨b₁, b₂⟩, j⟩, hd⟩ := d
+    obtain ⟨k₁, k₂⟩ := k
     fin_cases j <;>
       simp [dartHorizontal, dartVertical, Finsupp.single_apply, headCorner,
         tailCorner, corner, normal, Prod.ext_iff] <;>
-      split_ifs <;> simp_all <;> omega
-  simp only [contourHorizontal, contourVertical, Finsupp.finsetSum_apply,
+      split_ifs <;> omega
+  simp only [contourHorizontal, contourVertical, sum_apply,
     ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, he, Finset.sum_neg_distrib]
   rw [sum_boundary_divergence I hI (fun a => if a = k then 1 else 0), neg_zero]
 

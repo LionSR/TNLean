@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Words.Basic
-import TNLean.MPS.Tensor.Words.WordSpan
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Basic parent-Hamiltonian properties
@@ -19,6 +23,8 @@ This module also establishes nonvanishing of the periodic MPS vector of a
 block-injective tensor on every chain longer than the injectivity length, via
 a descent argument on word lengths.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -56,20 +62,23 @@ canonical parent interaction at that length.
 
 The parent interaction is the orthogonal projector onto \(G_L(A)^\perp\), so it
 is a function of \(G_L(A)\) alone. -/
-theorem parentInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentInteraction_eq_of_groundSpace_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : groundSpace A L = groundSpace B L) :
     parentInteraction A L = parentInteraction B L := by
   simp [parentInteraction, h]
 
 /-- Equal parent interactions give equal parent interactions on the ring. -/
-theorem parentRingInteraction_eq_of_parentInteraction_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentRingInteraction_eq_of_parentInteraction_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : parentInteraction A L = parentInteraction B L) (N : ℕ) [NeZero N] :
     parentRingInteraction A L N = parentRingInteraction B L N := by
   simp only [parentRingInteraction, h]
 
 /-- Two tensors with the same local MPS space at length \(L\) have the same
 parent interaction on every ring, hence the same finite-chain parent Hamiltonian. -/
-theorem parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentRingInteraction_eq_of_groundSpace_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : groundSpace A L = groundSpace B L) (N : ℕ) [NeZero N] :
     parentRingInteraction A L N = parentRingInteraction B L N :=
   parentRingInteraction_eq_of_parentInteraction_eq (parentInteraction_eq_of_groundSpace_eq h) N
@@ -104,14 +113,14 @@ theorem parentRingInteraction_term_mul_self (A : MPTensor α (Fin D)) (L N : ℕ
     rw [Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
       parentRingInteraction_term_mulVec_apply_of_le A L N hLN i _ σ, Matrix.mulVecLin_apply,
       parentRingInteraction_term_mulVec_apply_of_le A L N hLN i ψ σ]
-    let f : NSiteSpace α L := fun τ => ψ (replaceWindow L hLN i σ τ)
+    let f : NSiteSpace α L := fun τ => ψ (replaceWindow L i σ τ)
     have hwindow :
-        (fun τ => ((parentRingInteraction A L N).term i *ᵥ ψ) (replaceWindow L hLN i σ τ)) =
+        (fun τ => ((parentRingInteraction A L N).term i *ᵥ ψ) (replaceWindow L i σ τ)) =
           parentInteraction A L f := by
       funext τ
       rw [parentRingInteraction_term_mulVec_apply_of_le A L N hLN i ψ
-        (replaceWindow L hLN i σ τ)]
-      simp [f]
+        (replaceWindow L i σ τ)]
+      simp [f, hLN]
     rw [hwindow]
     change parentInteraction A L (parentInteraction A L f) (extractWindow L i σ) =
       parentInteraction A L f (extractWindow L i σ)
@@ -162,7 +171,7 @@ omit [Fintype α] [DecidableEq α] in
 the window followed by the outside sites in cyclic order starting from \(i+L\). -/
 theorem rotate_ofFn_replaceWindow (L N : ℕ) (hLN : L ≤ N) (i : Fin N)
     (σ : (Fin N → α)) (τ : Fin L → α) (hN : 0 < N) :
-    (List.ofFn (replaceWindow L hLN i σ τ)).rotate i.val =
+    (List.ofFn (replaceWindow L i σ τ)).rotate i.val =
       List.ofFn τ ++ List.ofFn fun (j : Fin (N - L)) =>
         σ ⟨(i.val + L + j.val) % N, Nat.mod_lt _ hN⟩ := by
   apply List.ext_getElem
@@ -201,7 +210,7 @@ the \(i\) letters in front of the window. -/
 theorem twistedMPV_window_mem_groundSpace (A : MPTensor α (Fin D))
     (G : Matrix (Fin D) (Fin D) ℂ) (c : ℂ) (hG : ∀ i, G * A i = c • (A i * G))
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N) (σ : (Fin N → α)) :
-    (fun τ => Matrix.trace (Kraus.evalWord A (List.ofFn (replaceWindow L hLN i σ τ)) * G))
+    (fun τ => Matrix.trace (Kraus.evalWord A (List.ofFn (replaceWindow L i σ τ)) * G))
       ∈ groundSpace A L := by
   rw [groundSpace, LinearMap.mem_range]
   have hN : 0 < N := Nat.lt_of_lt_of_le (Fin.pos i) le_rfl
@@ -209,7 +218,7 @@ theorem twistedMPV_window_mem_groundSpace (A : MPTensor α (Fin D))
     σ ⟨(i.val + L + j.val) % N, Nat.mod_lt _ hN⟩) * G), ?_⟩
   ext τ
   rw [groundSpaceMap_apply]
-  set l := List.ofFn (replaceWindow L hLN i σ τ)
+  set l := List.ofFn (replaceWindow L i σ τ)
   have hle : i.val ≤ l.length := by simp [l, List.length_ofFn]
   have hrot := rotate_ofFn_replaceWindow L N hLN i σ τ hN
   rw [List.rotate_eq_drop_append_take hle] at hrot
@@ -233,7 +242,7 @@ omit [Fintype α] [DecidableEq α] in
 `twistedMPV_window_mem_groundSpace`. -/
 lemma mpv_window_mem_groundSpace (A : MPTensor α (Fin D)) (L N : ℕ) (hLN : L ≤ N)
     (i : Fin N) (σ : (Fin N → α)) :
-    (fun τ => mpv A (replaceWindow L hLN i σ τ)) ∈ groundSpace A L := by
+    (fun τ => mpv A (replaceWindow L i σ τ)) ∈ groundSpace A L := by
   simpa [mpv, coeff] using
     twistedMPV_window_mem_groundSpace A 1 1 (fun _ => by simp) L N hLN i σ
 
@@ -252,7 +261,7 @@ lemma parentRingInteraction_term_mulVec_mpv (A : MPTensor α (Fin D)) (L N : ℕ
 \(H_N V^{(N)}(A) = 0\). -/
 lemma hamiltonian_parentRingInteraction_mulVec_mpv (A : MPTensor α (Fin D)) (L N : ℕ) [NeZero N] :
     (parentRingInteraction A L N).hamiltonian *ᵥ mpv A = 0 := by
-  rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
   exact Finset.sum_eq_zero fun i _ => parentRingInteraction_term_mulVec_mpv A L N i
 
 /-- **The periodic MPS vector lies in the zero space of its parent interaction**: every term

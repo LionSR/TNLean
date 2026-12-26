@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 
 /-!
 # Projector-weighted direct sums as multi-block compressions
@@ -44,10 +46,9 @@ weights (`Notes/OpenProblemsTN/strategies/p6_round46_mechanism_and_positioning.t
 * `MPSTensor.MultiBlockCompression.ofProjectorSum`: the compression datum of a
   projector-weighted direct sum.
 * `MPSTensor.MultiBlockCompression.remainder_ofProjectorSum`: its remainder vanishes.
-* `MPSTensor.MultiBlockCompression.mul_right_eq_right_mul`,
-  `MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`: the sitewise intertwining relations
-  available whenever the remainder vanishes.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -256,7 +257,7 @@ theorem conjMatrix_projGauge (hU : U * Uinv = 1) (hU' : Uinv * U = 1)
     Matrix.kroneckerMap_apply, Matrix.single_apply, mul_assoc]
 
 variable (hU : U * Uinv = 1) (hU' : Uinv * U = 1) (ρ : {s // s ∈ S} ⊕ Fin zz ≃ Fin m)
-  (σ : Fin m × Fin DC ≃ Fin DB) (hj : ∀ s : {s // s ∈ S}, ρ (Sum.inl s) = j s.1)
+  (σ : Fin m × Fin DC ≃ Fin DB) (hj : ∀ s : {s // s ∈ S}, ρ (Sum.inl s) = j s.val)
 
 include hU hU' hj in
 /-- Off the diagonal of the inner-bond label the conjugated one-site matrices vanish. -/
@@ -289,19 +290,19 @@ noncomputable def MultiBlockCompression.ofProjectorSum
   ord := Fintype.equivFinOfCardEq (by simp)
   gauge := projGauge S ρ σ hU hU'
   triangular i x y hxy :=
-    conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i x y fun h => absurd hxy (by simp [h])
+    by exact conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i x y fun h => absurd hxy (by simp [h])
   matched i s := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_projGauge hU hU' ρ σ hB i]
     simp only [projBlockEquiv_inl]
-    rw [Finset.sum_eq_single s.1]
+    rw [Finset.sum_eq_single s.val]
     · simp [hj s]
     · intro b hb hbs
       have hcond : ¬(j b = ρ (Sum.inl s)) := fun hx =>
         hbs (congrArg Subtype.val (Sum.inl_injective (ρ.injective ((hj ⟨b, hb⟩).trans hx))))
       simp [hcond]
     · intro h
-      exact absurd s.2 h
+      exact absurd s.property h
   unmatched i t := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_projGauge hU hU' ρ σ hB i]
@@ -334,45 +335,5 @@ theorem MultiBlockCompression.remainder_ofProjectorSum
     exact conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i _ _ hxy
 
 end ProjectorSum
-
-/-! ### Sitewise intertwiners of a split compression -/
-
-namespace MultiBlockCompression
-
-variable {α : Type*} {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {B : MPTensor α (Fin DB)}
-  {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} (P : MultiBlockCompression B S C)
-
-include P in
-/-- A compression with vanishing remainder reconstructs `B` from its blocks (P5 note,
-`eq:p5-main-reconstruction` with `R = 0`). -/
-theorem eq_sum_right_mul_mul_left (hP : P.remainder = 0) (i : α) :
-    B i = ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s := by
-  have h : B i - ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s = 0 := congrFun hP i
-  exact sub_eq_zero.mp h
-
-include P in
-/-- **The sitewise right intertwiner of a split compression**: `B^i V_s = V_s C_s^i`. -/
-theorem mul_right_eq_right_mul (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    B i * P.right t = P.right t * C t.1 i := by
-  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.sum_mul, Finset.sum_eq_single t]
-  · rw [Matrix.mul_assoc, P.left_mul_right_self, Matrix.mul_one]
-  · intro s _ hst
-    rw [Matrix.mul_assoc, P.left_mul_right_of_ne hst, Matrix.mul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ t) h
-
-include P in
-/-- **The sitewise left intertwiner of a split compression**: `W_s B^i = C_s^i W_s`. -/
-theorem left_mul_eq_mul_left (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    P.left t * B i = C t.1 i * P.left t := by
-  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.mul_sum, Finset.sum_eq_single t]
-  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_self, Matrix.one_mul]
-  · intro s _ hst
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_of_ne (Ne.symm hst),
-      Matrix.zero_mul, Matrix.zero_mul]
-  · intro h
-    exact absurd (Finset.mem_univ t) h
-
-end MultiBlockCompression
 
 end MPSTensor

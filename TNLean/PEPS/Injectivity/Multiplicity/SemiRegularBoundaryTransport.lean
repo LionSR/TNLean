@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSparseAction
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSparseAction
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 
 /-!
 # Crossing-boundary factors of multiplicity restoration
@@ -18,6 +20,8 @@ the crossing-bond amplitude. Both edge orientations are treated explicitly.
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019, applied to
 arbitrary virtual boundary conditions in the regional parent construction.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker

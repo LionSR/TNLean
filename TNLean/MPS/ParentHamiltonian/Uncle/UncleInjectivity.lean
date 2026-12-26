@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
 
 /-!
 # Injective perturbations give injective two-site uncle tensors
@@ -30,6 +31,8 @@ implication proved here needs only the stated full perturbation span and
 also holds for zero-dimensional blocks; no extra hypothesis is imposed.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Topology
 
 namespace MPSTensor
@@ -48,28 +51,19 @@ private theorem sum_smul_uncleBlockMatrix {ι : Type*} [Fintype ι] {a b : ℕ}
     simp [uncleBlockMatrix, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.sum_apply, Matrix.smul_apply]
 
-private theorem uncleBlockMatrix_one {a b : ℕ} :
-    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
-  change Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv
-    (Matrix.fromBlocks (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ)) = 1
-  rw [Matrix.fromBlocks_one, map_one]
-
 /-- An injective perturbation gives an injective uncle tensor, as in
 arXiv:1210.6613, Lemma "lemma:inj-perturbation", lines 973–1016.
 The full one-site perturbation span supplies identity coefficients; their
 contraction with the first uncle leg recovers the full one-site family.
 The algebraic implication needs no separate block-injectivity or positive
 dimension assumption. -/
-theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintype α] [DecidableEq α]
-    {a b : ℕ}
+theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Finite α] {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i))) :
     Kraus.IsInjective (uncleTensor A B R L) := by
-  classical
+  have := Fintype.ofFinite α
   have hId : (1 : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) ∈
       Submodule.span ℂ (Set.range fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)) := by
     rw [hPert.span_eq_top]
@@ -125,8 +119,7 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_of_isInje
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)))
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Filter.Tendsto (fun ε : ℂ => Matrix.toEuclideanCLM (𝕜 := ℂ)
       (parentRingInteraction (twoBlockPerturbation A P B Q R L ε) 2 N).hamiltonian)
       (𝓝[≠] 0) (𝓝 (Matrix.toEuclideanCLM (𝕜 := ℂ)

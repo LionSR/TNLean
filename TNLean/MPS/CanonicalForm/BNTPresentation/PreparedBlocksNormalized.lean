@@ -3,29 +3,33 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
-# Normalized SectorBNT supplier after blocking
+# Normalized bases of normal tensors after blocking
 
 The canonical form of arXiv:1606.00608 (eq:II_CF1,
 `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246) writes a tensor as
 $A^i = \oplus_{k=1}^r \mu_k A_k^i$ with each $A_k$ a normal tensor, and line 246 fixes the
 weight normalization: since the states are not normalized, one can always choose
 $|\mu_k| \le 1$ with at least one weight of unit modulus, "something which we will assume from
-now on."  The prepared-block supplier `exists_prepared_BNT_blocks_afterBlocking_pos` produces
-nonzero weights without that normalization.  This file realizes the choice:
-dividing every weight by the largest modulus $m = \max_k |\mu_k|$ realizes the line-246
-choice, and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$
-matrix product coefficients.
+now on."  The theorem `exists_prepared_BNT_blocks_afterBlocking_pos` produces
+nonzero weights without that normalization.  Dividing every weight by the largest modulus
+$m = \max_k |\mu_k|$ (`MPSTensor.exists_weight_normalization`) realizes the line-246 choice,
+and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$ matrix product
+coefficients.
 
 ## Main declarations
 
-* `MPSTensor.exists_weight_normalization` — for a nonempty family of nonzero weights
-  $\mu_1, \dots, \mu_r$ there is $m > 0$ with $|\mu_k / m| \le 1$ for every $k$, equality for
-  some $k$, and $\mu_k / m \ne 0$ for every $k$ (the choice at line 246 of the source, with
-  $m = \max_k |\mu_k|$).
 * `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` — for a tensor
   whose matrix product family has a nonzero positive-length coefficient, some blocking length $p$
   admits a basis-of-normal-tensors canonical form $P$ and a scale $m > 0$ with
@@ -39,6 +43,8 @@ matrix product coefficients.
   definition and the characterization prop:char-BNT.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 namespace MPSTensor
@@ -49,7 +55,7 @@ variable {α : Type*} [Fintype α]
 some trace in that subsequence is nonzero. -/
 private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
     (M : Matrix (Fin D) (Fin D) ℂ) (hM : Matrix.trace M ≠ 0)
-    (p : ℕ) (_hp : 0 < p) :
+    (p : ℕ) :
     ∃ q : ℕ, 0 < q ∧ Matrix.trace (M ^ (p * q)) ≠ 0 := by
   classical
   by_contra h
@@ -62,20 +68,20 @@ private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
   have hchar := Matrix.charpoly_eq_of_forall_trace_pow_eq
     (M ^ p) (0 : Matrix (Fin D) (Fin D) ℂ) htrace
   have hnilLin : IsNilpotent (Matrix.toLin' (M ^ p)) := by
-    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.charpoly_toLin', hchar,
+    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, hchar,
       Matrix.charpoly_zero]
     simp
   have hnilPow : IsNilpotent (M ^ p) :=
-    (Matrix.isNilpotent_toLin'_iff (M ^ p)).mp hnilLin
+    (Matrix.isNilpotent_mulVecLin_iff (M ^ p)).mp hnilLin
   have hnilM : IsNilpotent M := IsNilpotent.of_pow hnilPow
   exact hM (Matrix.isNilpotent_trace_of_isNilpotent hnilM).eq_zero
 
 omit [Fintype α] in
 /-- A nonzero positive-length matrix product coefficient remains nonzero at some positive
 length after every physical blocking. -/
-private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
+lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
     (hNZ : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0)
-    (p : ℕ) (hp : 0 < p) :
+    (p : ℕ) :
     ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → Fin p → α, mpv (Kraus.block A p) σ ≠ 0 := by
   have : Fintype α := Fintype.ofFinite α
   classical
@@ -84,7 +90,7 @@ private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (F
   let M := Kraus.evalWord A w
   have hM : Matrix.trace M ≠ 0 := by
     simpa [mpv, coeff, M, w] using hσ₀
-  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p hp
+  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p
   have heval : ∀ r : ℕ, Kraus.evalWord A (List.replicate r w).flatten = M ^ r := by
     intro r
     induction r with
@@ -117,66 +123,24 @@ private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (F
   rw [mpv_block_eq_mpv_blockConfig, Equiv.apply_symm_apply]
   simpa [mpv, coeff, hofFn, flatWord, heval] using htrace
 
-/-- **The weight normalization at line 246 of the source.**
-
-Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, line 246: since the states
-are not normalized, one can always choose $|\mu_k| \le 1$ with at least one weight of unit
-modulus.  For a nonempty family of nonzero weights $\mu_1, \dots, \mu_r$, dividing by the
-largest modulus $m = \max_k |\mu_k| > 0$ produces weights $\mu_k / m$ that are still nonzero,
-have modulus at most one, and include one of modulus exactly one. -/
-theorem exists_weight_normalization {r : ℕ} (hr : 0 < r)
-    (μ : Fin r → ℂ) (hμ : ∀ k, μ k ≠ 0) :
-    ∃ m : ℝ, 0 < m ∧
-      (∀ k, ‖μ k / (m : ℂ)‖ ≤ 1) ∧ (∃ k, ‖μ k / (m : ℂ)‖ = 1) ∧
-      ∀ k, μ k / (m : ℂ) ≠ 0 := by
-  classical
-  have hne : (Finset.univ : Finset (Fin r)).Nonempty := ⟨⟨0, hr⟩, Finset.mem_univ _⟩
-  obtain ⟨k₀, -, hk₀⟩ := Finset.exists_mem_eq_sup' hne fun k => ‖μ k‖
-  have hle : ∀ k, ‖μ k‖ ≤ Finset.univ.sup' hne fun k => ‖μ k‖ := fun k =>
-    Finset.le_sup' (fun k => ‖μ k‖) (Finset.mem_univ k)
-  have hm_pos : 0 < Finset.univ.sup' hne fun k => ‖μ k‖ := by
-    rw [hk₀]
-    exact norm_pos_iff.mpr (hμ k₀)
-  have hm_norm : ‖((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ)‖ =
-      Finset.univ.sup' hne fun k => ‖μ k‖ := by
-    rw [Complex.norm_real]
-    exact Real.norm_of_nonneg hm_pos.le
-  have hm_ne : ((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr hm_pos.ne'
-  refine ⟨Finset.univ.sup' hne fun k => ‖μ k‖, hm_pos, ?_, ⟨k₀, ?_⟩,
-    fun k => div_ne_zero (hμ k) hm_ne⟩
-  · intro k
-    rw [norm_div, hm_norm]
-    exact (div_le_one hm_pos).mpr (hle k)
-  · rw [norm_div, hm_norm, ← hk₀]
-    exact div_self hm_pos.ne'
-
-/-- The copy weights of the phase-class-collapsed decomposition of prepared blocks have
-the moduli of the original weights: the phase-class scalar between two
-phase-equivalent left-canonical, primitive, irreducible blocks has unit modulus.
+/-- The copy weights of the phase-class-collapsed decomposition of normal tensors have
+the moduli of the original weights, since the phase-class scalar between two
+phase-equivalent normal tensors has unit modulus.
 
 Source: arXiv:1606.00608, lines 246 and 1135--1148. -/
-theorem norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
+theorem norm_collapsedBntSectorDecomp_weight
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hDim : ∀ k, 0 < dim k)
-    (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hμne : ∀ k, μ k ≠ 0)
+    (hNormal : ∀ k, IsNormalTensor (blocks k)) (hμne : ∀ k, μ k ≠ 0)
     (j : Fin (collapsedBntSectorDecomp (α := α) μ blocks hμne).basisCount)
     (q : Fin ((collapsedBntSectorDecomp (α := α) μ blocks hμne).copies j)) :
     ‖(collapsedBntSectorDecomp (α := α) μ blocks hμne).weight j q‖ =
       ‖μ ((mpvPhaseClassData (α := α) blocks).enum j q)‖ := by
-  have : ∀ k, NeZero (dim k) := fun k => ⟨(hDim k).ne'⟩
-  set classes := mpvPhaseClassData (α := α) blocks
-  change ‖(classes.enum_phase j q).choose * μ (classes.enum j q)‖ = _
-  rw [norm_mul, norm_choose_MPVBlockPhaseEquiv_eq_one
-    (hTP (classes.repr j)) (hTP (classes.enum j q))
-    (hPrim (classes.repr j)) (hPrim (classes.enum j q))
-    (hIrr (classes.repr j)) (hIrr (classes.enum j q)) (classes.enum_phase j q), one_mul]
+  refine (norm_mul _ _).trans ?_
+  exact (congrArg (· * _) (norm_choose_MPVBlockPhaseEquiv_eq_one (hNormal _) (hNormal _)
+    ((mpvPhaseClassData blocks).enum_phase j q))).trans (one_mul _)
 
-/-- **Normalized basis-of-normal-tensors supplier for a nonzero MPV family.**
+/-- **Normalized basis of normal tensors of a nonzero MPV family.**
 
 Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246 for the
 canonical form eq:II_CF1 with the line-246 weight normalization, and lines 271-279 for the
@@ -213,13 +177,13 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
         ∀ N : ℕ, 0 < N → ∀ σ : Fin N → Fin p → α,
           mpv (Kraus.block A p) σ = (m : ℂ) ^ N * mpv P.toTensor σ := by
   classical
-  obtain ⟨p, hp, r, dim, μ, blocks, hDim, hTP, hPrim, hIrr, -, hμne, hSamePos⟩ :=
+  obtain ⟨p, hp, r, dim, μ, blocks, hNormal, hLeft, -, hμne, hSamePos⟩ :=
     exists_prepared_BNT_blocks_afterBlocking_pos A
   -- The nonvanishing hypothesis forces a nonempty block family.
   have hr : 0 < r := by
     rcases Nat.eq_zero_or_pos r with hr0 | hpos
     · exfalso
-      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p hp
+      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p
       apply hσ
       rw [hSamePos N hN σ, mpv_toTensorFromBlocks_eq_sum]
       subst hr0
@@ -235,11 +199,9 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
   have hSame : SameMPV₂Pos P.toTensor
       (toTensorFromBlocks (α := Fin p → α) (μ := ν) blocks) :=
     collapsedBntSectorDecomp_sameMPV₂Pos (α := Fin p → α) ν blocks hne
-  have hNormP := norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
-    ν blocks hDim hTP hPrim hIrr hne
+  have hNormP := norm_collapsedBntSectorDecomp_weight ν blocks hNormal hne
   refine ⟨p, hp, m, hm, P,
-    isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_irr_blocks
-      ν blocks hDim hTP hPrim hIrr hne hr,
+    isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp ν blocks hNormal hLeft hne hr,
     fun j q => (hNormP j q).trans_le (hLe _), ?_, ?_⟩
   · obtain ⟨k₀, hk₀⟩ := hUnit
     obtain ⟨j, q, hjq⟩ := (mpvPhaseClassData (α := Fin p → α) blocks).exists_enum_eq k₀

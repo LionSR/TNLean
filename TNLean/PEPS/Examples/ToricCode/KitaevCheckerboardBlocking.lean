@@ -3,17 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Algebra.Group.Units.Equiv
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Tactic.FinCases
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 
 /-!
 # The actual four-site blocking of Kitaev's binary tensor
@@ -28,6 +22,8 @@ south and west, and each pair is read clockwise along that side. This proves the
 coefficient reduction; it does not identify a physical renormalization operation
 or a globally blocked lattice state. No Hamiltonian assertion is made.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
@@ -57,7 +53,8 @@ Source: SCP10, `eq:ex:kitaev-colordiff-rep`, lines 2809–2827. -/
 def kitaevBlockColorSpins (p : Fin 4 → KitaevBit) : KitaevBlockSpins :=
   ![p 0 + p 1, p 1 + p 2, p 2 + p 3, p 3 + p 0]
 
-private def blockTerm (α : KitaevBlockBoundary) (σ : KitaevBlockSpins)
+/-- The product of the four elementary tensors of the checkerboard block. -/
+def blockTerm (α : KitaevBlockBoundary) (σ : KitaevBlockSpins)
     (x : Fin 4 → KitaevBit) : ℂ :=
   kitaevElementaryTensor false ![(α 0).1, x 0, x 3, (α 3).2] (σ 3) *
   kitaevElementaryTensor true ![(α 0).2, (α 1).1, x 1, x 0] (σ 0) *

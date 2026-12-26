@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import TNLean.PEPS.Tensor.Network.VirtualInsertion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Dimension.Finite
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb cluster state as a PEPS
@@ -58,6 +66,8 @@ width at least three. Documented in `docs/paper-gaps/rmp_peps_examples_small_tor
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators
@@ -78,87 +88,36 @@ noncomputable def hadamardEntry (i j : Fin 2) : ℂ :=
 $\ket{0\ldots0}+\ket{1\ldots1}$ on every leg, with the bond Hadamard absorbed into the
 leg at the smaller endpoint of the bond. -/
 noncomputable def graphStateLeg (v : V) (e : Edge G) (β s : Fin 2) : ℂ :=
-  if e.1.1 = v then hadamardEntry s β else if β = s then 1 else 0
+  if e.val.1 = v then hadamardEntry s β else if β = s then 1 else 0
 
 /-- The PEPS of the graph state on `G`: a copy tensor at every vertex and a Hadamard matrix
 on every bond. Source: arXiv:2011.12127, line 1445. -/
 noncomputable def graphStatePEPS : Tensor G 2 where
   bondDim _ := 2
-  component v η s := ∏ ie : IncidentEdge G v, graphStateLeg G v ie.1 (η ie) s
+  component v η s := ∏ ie : IncidentEdge G v, graphStateLeg G v ie.val (η ie) s
 
 @[simp] theorem graphStatePEPS_bondDim (e : Edge G) : (graphStatePEPS G).bondDim e = 2 := rfl
 
 theorem graphStatePEPS_component (v : V)
-    (η : (ie : IncidentEdge G v) → Fin ((graphStatePEPS G).bondDim ie.1)) (s : Fin 2) :
-    (graphStatePEPS G).component v η s = ∏ ie : IncidentEdge G v, graphStateLeg G v ie.1 (η ie) s :=
-  rfl
-
-omit [Fintype V] in
-/-- An edge incident to `v` determines the other endpoint. -/
-def IncidentEdge.other {v : V} (ie : IncidentEdge G v) : V :=
-  if ie.1.1.1 = v then ie.1.1.2 else ie.1.1.1
-
-omit [Fintype V] [DecidableRel G.Adj] in
-theorem IncidentEdge.adj_other {v : V} (ie : IncidentEdge G v) : G.Adj v ie.other := by
-  rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
-  unfold IncidentEdge.other
-  dsimp only
-  split_ifs with h
-  · subst h
-    exact hadj
-  · rcases hv with h' | h'
-    · exact absurd h' h
-    · subst h'
-      exact hadj.symm
-
-/-- Edges incident to `v` correspond to the neighbours of `v`. -/
-def incidentEdgeEquivNeighborFinset (v : V) :
-    IncidentEdge G v ≃ {w // w ∈ G.neighborFinset v} where
-  toFun ie := ⟨ie.other, (G.mem_neighborFinset v _).mpr ie.adj_other⟩
-  invFun w := ⟨ManyBody.Edge.ofAdj ((G.mem_neighborFinset v w).mp w.2), by
-    rcases ManyBody.Edge.ofAdj_endpoints ((G.mem_neighborFinset v w).mp w.2) with h | h
-    · exact Or.inl h.1
-    · exact Or.inr h.2⟩
-  left_inv ie := by
-    apply Subtype.ext
-    refine ManyBody.Edge.ofAdj_eq_of_endpoints (IncidentEdge.adj_other G ie) ie.1 ?_
-    rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hv⟩
-    unfold IncidentEdge.other
-    dsimp only
-    split_ifs with h
-    · exact Or.inl ⟨h.symm, rfl⟩
-    · rcases hv with h' | h'
-      · exact absurd h' h
-      · exact Or.inr ⟨h'.symm, rfl⟩
-  right_inv w := by
-    apply Subtype.ext
-    have hadj := (G.mem_neighborFinset v w).mp w.2
-    change IncidentEdge.other G ⟨ManyBody.Edge.ofAdj hadj, _⟩ = w
-    unfold IncidentEdge.other
-    rcases ManyBody.Edge.ofAdj_endpoints hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · simp [h1, h2]
-    · have hne : (w : V) ≠ v := (G.ne_of_adj hadj).symm
-      simp [h1, hne]
-
-/-- The degree of a vertex counts its incident edges. -/
-theorem card_incidentEdge (v : V) : Fintype.card (IncidentEdge G v) = G.degree v := by
-  rw [Fintype.card_congr (incidentEdgeEquivNeighborFinset G v), Fintype.card_coe]
+    (η : (ie : IncidentEdge G v) → Fin ((graphStatePEPS G).bondDim ie.val)) (s : Fin 2) :
+    (graphStatePEPS G).component v η s = ∏ ie : IncidentEdge G v, graphStateLeg G v ie.val
+      (η ie) s :=
   rfl
 
 /-- A product over vertices of products over incident edges is the product over edges of
 the factors at both endpoints. -/
 theorem prod_incidentEdge_eq_prod_edge {M : Type*} [CommMonoid M] (F : V → Edge G → M) :
-    ∏ v, ∏ ie : IncidentEdge G v, F v ie.1 = ∏ e : Edge G, F e.1.1 e * F e.1.2 e := by
-  have h1 (v : V) : ∏ ie : IncidentEdge G v, F v ie.1 =
-      ∏ e : Edge G, if e.1.1 = v ∨ e.1.2 = v then F v e else 1 := by
+    ∏ v, ∏ ie : IncidentEdge G v, F v ie.val = ∏ e : Edge G, F e.val.1 e * F e.val.2 e := by
+  have h1 (v : V) : ∏ ie : IncidentEdge G v, F v ie.val =
+      ∏ e : Edge G, if e.val.1 = v ∨ e.val.2 = v then F v e else 1 := by
     rw [← Finset.prod_filter]
     exact (Finset.prod_subtype _ (fun e => by simp) (F v)).symm
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun e _ => ?_
   rw [← Finset.prod_filter]
-  have hne : e.1.1 ≠ e.1.2 := e.2.1.ne
-  have : Finset.univ.filter (fun v => e.1.1 = v ∨ e.1.2 = v) = {e.1.1, e.1.2} := by
+  have hne : e.val.1 ≠ e.val.2 := e.property.1.ne
+  have : Finset.univ.filter (fun v => e.val.1 = v ∨ e.val.2 = v) = {e.val.1, e.val.2} := by
     ext v
     simp [eq_comm]
   rw [this, Finset.prod_pair hne]
@@ -168,18 +127,18 @@ Source: arXiv:2011.12127, line 1445. -/
 theorem stateCoeff_graphStatePEPS (σ : V → Fin 2) :
     stateCoeff (graphStatePEPS G) σ =
       Complex.invSqrtTwo ^ Fintype.card (Edge G) *
-        graphCircuitSign (fun e : Edge G => e.1.1) (fun e => e.1.2) σ := by
-  have hedge (e : Edge G) : ∑ β : Fin 2, graphStateLeg G e.1.1 e β (σ e.1.1) *
-      graphStateLeg G e.1.2 e β (σ e.1.2) =
-      Complex.invSqrtTwo * (-1) ^ ((σ e.1.1).val * (σ e.1.2).val) := by
-    have hne : e.1.1 ≠ e.1.2 := e.2.1.ne
+        graphCircuitSign (fun e : Edge G => e.val.1) (fun e => e.val.2) σ := by
+  have hedge (e : Edge G) : ∑ β : Fin 2, graphStateLeg G e.val.1 e β (σ e.val.1) *
+      graphStateLeg G e.val.2 e β (σ e.val.2) =
+      Complex.invSqrtTwo * (-1) ^ ((σ e.val.1).val * (σ e.val.2).val) := by
+    have hne : e.val.1 ≠ e.val.2 := e.property.1.ne
     simp [graphStateLeg, hne, hadamardEntry]
   rw [stateCoeff]
   simp only [graphStatePEPS_component]
   rw [Finset.sum_congr rfl fun η _ =>
     prod_incidentEdge_eq_prod_edge G (fun v e => graphStateLeg G v e (η e) (σ v))]
-  calc _ = ∏ e : Edge G, ∑ β : Fin 2, graphStateLeg G e.1.1 e β (σ e.1.1) *
-        graphStateLeg G e.1.2 e β (σ e.1.2) := (Fintype.prod_sum _).symm
+  calc _ = ∏ e : Edge G, ∑ β : Fin 2, graphStateLeg G e.val.1 e β (σ e.val.1) *
+        graphStateLeg G e.val.2 e β (σ e.val.2) := (Fintype.prod_sum _).symm
     _ = _ := by
       simp only [hedge, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
         graphCircuitSign]
@@ -190,10 +149,10 @@ theorem not_linearIndependent_graphStatePEPS_component (v : V) (hv : 2 ≤ G.deg
     ¬ LinearIndependent ℂ ((graphStatePEPS G).component v) := by
   intro h
   have hc := h.fintype_card_le_finrank
-  have hcard : Fintype.card ((ie : IncidentEdge G v) → Fin ((graphStatePEPS G).bondDim ie.1)) =
+  have hcard : Fintype.card ((ie : IncidentEdge G v) → Fin ((graphStatePEPS G).bondDim ie.val)) =
       2 ^ G.degree v := by
     rw [Fintype.card_pi, ← card_incidentEdge]
-    calc ∏ i, Fintype.card (Fin ((graphStatePEPS G).bondDim i.1)) = ∏ _i : IncidentEdge G v, 2 :=
+    calc ∏ i, Fintype.card (Fin ((graphStatePEPS G).bondDim i.val)) = ∏ _i : IncidentEdge G v, 2 :=
           Finset.prod_congr rfl fun i _ => Fintype.card_fin _
       _ = _ := by simp
   rw [hcard, Module.finrank_fin_fun] at hc
@@ -202,27 +161,27 @@ theorem not_linearIndependent_graphStatePEPS_component (v : V) (hv : 2 ≤ G.deg
 
 /-- The neighbour factor of a graph stabilizer is `Z` at every neighbour. -/
 theorem graphNeighborSign_edge (v : V) (s : V → Fin 2) :
-    graphNeighborSign (fun e : Edge G => e.1.1) (fun e => e.1.2) v s =
+    graphNeighborSign (fun e : Edge G => e.val.1) (fun e => e.val.2) v s =
       ∏ w ∈ G.neighborFinset v, (-1 : ℂ) ^ (s w).val := by
-  have h1 : graphNeighborSign (fun e : Edge G => e.1.1) (fun e => e.1.2) v s =
+  have h1 : graphNeighborSign (fun e : Edge G => e.val.1) (fun e => e.val.2) v s =
       ∏ ie : IncidentEdge G v, (-1 : ℂ) ^ (s ie.other).val := by
     rw [graphNeighborSign]
     symm
     simp only [IncidentEdge.other]
     calc ∏ ie : IncidentEdge G v,
-          (-1 : ℂ) ^ (s (if ie.1.1.1 = v then ie.1.1.2 else ie.1.1.1)).val
-        = ∏ e ∈ Finset.univ.filter (fun e : Edge G => e.1.1 = v ∨ e.1.2 = v),
-            (-1 : ℂ) ^ (s (if e.1.1 = v then e.1.2 else e.1.1)).val :=
-          (Finset.prod_subtype (p := fun e : Edge G => e.1.1 = v ∨ e.1.2 = v)
-            (Finset.univ.filter fun e : Edge G => e.1.1 = v ∨ e.1.2 = v)
+          (-1 : ℂ) ^ (s (if ie.val.val.1 = v then ie.val.val.2 else ie.val.val.1)).val
+        = ∏ e ∈ Finset.univ.filter (fun e : Edge G => e.val.1 = v ∨ e.val.2 = v),
+            (-1 : ℂ) ^ (s (if e.val.1 = v then e.val.2 else e.val.1)).val :=
+          (Finset.prod_subtype (p := fun e : Edge G => e.val.1 = v ∨ e.val.2 = v)
+            (Finset.univ.filter fun e : Edge G => e.val.1 = v ∨ e.val.2 = v)
             (fun e => by simp)
-            (fun e : Edge G => (-1 : ℂ) ^ (s (if e.1.1 = v then e.1.2 else e.1.1)).val)).symm
+            (fun e : Edge G => (-1 : ℂ) ^ (s (if e.val.1 = v then e.val.2 else e.val.1)).val)).symm
       _ = _ := by
         rw [Finset.prod_filter]
         refine Finset.prod_congr rfl fun e _ => ?_
-        by_cases ha : e.1.1 = v
+        by_cases ha : e.val.1 = v
         · simp [ha]
-        · by_cases hb : e.1.2 = v <;> simp [ha, hb]
+        · by_cases hb : e.val.2 = v <;> simp [ha, hb]
   have h2 : ∏ ie : IncidentEdge G v, (-1 : ℂ) ^ (s ie.other).val =
       ∏ w : {w // w ∈ G.neighborFinset v}, (-1 : ℂ) ^ (s w).val :=
     Fintype.prod_equiv (incidentEdgeEquivNeighborFinset G v) _ _ fun _ => rfl
@@ -233,7 +192,7 @@ end GraphState
 
 section Honeycomb
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
+variable (width height : ℕ)
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A site of the brick wall whose vertical bond points up: the coordinate sum is even. -/
@@ -269,16 +228,17 @@ Source: arXiv:2011.12127, line 1445. -/
 abbrev honeycombStabilizer (v : TorusVertex width height)
     (ψ : (TorusVertex width height → Fin 2) → ℂ) :
     (TorusVertex width height → Fin 2) → ℂ :=
-  graphStabilizer (fun e : Edge (honeycombGraph width height) => e.1.1) (fun e => e.1.2) v ψ
+  graphStabilizer (fun e : Edge (honeycombGraph width height) => e.val.1) (fun e => e.val.2) v ψ
 
 /-- The parent Hamiltonian `-∑ X_i Z_j Z_k Z_l` of the honeycomb cluster state.
 Source: arXiv:2011.12127, line 1445, with the sign fixed as recorded in the module
 docstring. -/
 abbrev honeycombHamiltonian (ψ : (TorusVertex width height → Fin 2) → ℂ) :
     (TorusVertex width height → Fin 2) → ℂ :=
-  graphHamiltonian (fun e : Edge (honeycombGraph width height) => e.1.1) (fun e => e.1.2) ψ
+  graphHamiltonian (fun e : Edge (honeycombGraph width height) => e.val.1) (fun e => e.val.2) ψ
 
-private lemma edge_ne (e : Edge (honeycombGraph width height)) : e.1.1 ≠ e.1.2 := e.2.1.ne
+private lemma edge_ne (e : Edge (honeycombGraph width height)) : e.val.1 ≠ e.val.2 :=
+    e.property.1.ne
 
 /-- The honeycomb stabilizer is `X` at `v` times `Z` at each nearest neighbour.
 Source: arXiv:2011.12127, line 1445. -/
@@ -293,8 +253,8 @@ theorem honeycombStabilizer_apply (v : TorusVertex width height)
 def honeycombVertical (v : TorusVertex width height) : TorusVertex width height :=
   if honeycombUp width height v then (v.1, v.2 + 1) else (v.1, v.2 - 1)
 
-omit [NeZero width] [Fact (1 < width)] in
-private lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
+omit [Fact (1 < width)] in
+lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
     honeycombUp width height (x, y + 1) ↔ ¬ honeycombUp width height (x, y) := by
   have hdvd : 2 ∣ height := even_iff_two_dvd.mp (Fact.out : Even height)
   simp only [honeycombUp, ZMod.val_add, ZMod.val_one]
@@ -305,7 +265,7 @@ private lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMo
 /-- On a torus of even height and width at least three, every site of the brick wall has
 exactly the three nearest neighbours of the honeycomb lattice: its two horizontal neighbours
 and its vertical neighbour. Source: arXiv:2011.12127, line 1445. -/
-theorem honeycombGraph_neighborFinset [Fact (Even height)] [Fact (2 < width)]
+theorem honeycombGraph_neighborFinset [Fact (Even height)]
     (v : TorusVertex width height) :
     (honeycombGraph width height).neighborFinset v =
       {(v.1 + 1, v.2), (v.1 - 1, v.2), honeycombVertical width height v} := by
@@ -376,8 +336,8 @@ Source: arXiv:2011.12127, line 1445. -/
 theorem stateCoeff_honeycombClusterPEPS :
     stateCoeff (honeycombClusterPEPS width height) =
       Complex.invSqrtTwo ^ Fintype.card (Edge (honeycombGraph width height)) •
-        graphCircuitSign (fun e : Edge (honeycombGraph width height) => e.1.1)
-          (fun e => e.1.2) := by
+        graphCircuitSign (fun e : Edge (honeycombGraph width height) => e.val.1)
+          (fun e => e.val.2) := by
   funext σ
   exact stateCoeff_graphStatePEPS _ σ
 

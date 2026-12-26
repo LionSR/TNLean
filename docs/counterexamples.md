@@ -22,44 +22,19 @@ mathematical obstruction.
 
 - Location:
   `TNLean/Archive/PerronFrobeniusVirtualSpanningCounterexample.lean`
-- Active physical-sector realization:
-  `TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningCounterexample.lean` and
-  `TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningRFP.lean`
 - Main declaration:
   `TNLean.Archive.PerronFrobeniusVirtualSpanningCounterexample.injective_sourceZCL_tensor_with_nilpotent_sector_pairing`
-- Strengthened declaration with scalar positive semidefinite neighboring operators:
-  `MPOTensor.ActiveSectorSpanningCounterexample.virtual_spanning_does_not_force_rectangular_remainder_zero`
-- Statement refuted by the strengthened active-sector realization: source ZCL,
-  injectivity, exact idempotence of the physical-trace rectangular product,
-  primitivity and trace normalization of the active trace matrix, full spanning
-  of the virtual matrix algebra, and positive semidefiniteness of every neighboring operator
-  imply that the active trace matrix is idempotent, or equivalently that the
-  rectangular remainder vanishes.
+- Statement refuted: idempotence of the rectangular product $LQ$, primitivity
+  and trace normalization of $T=QL$, and spanning of the full virtual matrix
+  algebra by the matrices $l_k r_k$ imply that $T$ is idempotent.
 - Witness: four rational pairs $l_k,r_k$ with $LQ$ idempotent and $T=QL$
   primitive, but $Q(1-LQ)L=T-T^2\ne0$. The matrices $l_k r_k$ span
   $M_2(\mathbb R)$ and occur as the diagonal slices of an injective
   source-ZCL MPO tensor.
-- The all-cut Markov decomposition and inverse-map calculation identify this
-  witness with the source-selected SAL factorization, so it proves the complete
-  raw-tensor obstruction to the rank-one step. It does not refute Lemma C.5
-  under all standing hypotheses: the raw tensor is not the injective normal
-  tensor assumed in Case I, while its normal representative loses the paper's
-  literal ZCL identity.
-- Normalization boundary: explicit trace-preserving completely positive maps
-  show that the raw witness $\mathcal K$, and its two-site blocking, are
-  renormalization fixed points. However, its singleton BNT coefficient is
-  $\sqrt5/4<1$, so it does not satisfy the source's global unit-weight
-  convention. The normalized representative
-  $A=(4/\sqrt5)\mathcal K$ retains SAL and the scale-invariant `IsSourceZCL`
-  relation, but the physical-trace transfer of $A^{[2]}$ is
-  $(16/5)\operatorname{diag}(1,0)$ and is not idempotent. Hence
-  `blockTwo_normalizedTensor_not_isRFPViaTS` rules out Definition 4.1 for the
-  blocked normalized tensor. This refutes the broadened implication obtained
-  by replacing the paper's literal ZCL diagram with `IsSourceZCL`; it is not an
-  unqualified counterexample to Theorem 4.9, because $A$ fails the literal
-  diagram. Thus this four-sector witness leaves the source
-  (ii)$\Rightarrow$(v) route unsettled at the boundary between global BNT
-  normalization and literal physical-trace-transfer normalization.
+- Scope: this concerns one step of the printed proof of Lemma C.5. The lemma
+  holds in its Case I, where the tensor is injective and normal, by
+  `MPOTensor.exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL`.
+  The assertion for absorbed representatives is false; see below.
 
 ### Coefficient absorption need not preserve normality
 
@@ -112,10 +87,11 @@ mathematical obstruction.
   operators, which give injectivity and SAL. An exact positive test-matrix
   estimate puts the Perron normalization coefficient strictly between zero
   and one and supplies the required normal representative.
-- Universal obstruction: the scalar slice and two simple-spectrum slices
-  force the left and right factors in every possible sector decomposition to
-  be one-dimensional. The resulting neighboring trace matrix has a nonzero
-  two-by-two minor and therefore cannot be of the form $(a_kb_h)_{k,h}$.
+- Universal obstruction: a factorization with normalized rank-one neighboring
+  traces makes the two-site blocking a renormalization fixed point, hence gives
+  a channel from the two-site to the four-site closures. For one virtual
+  boundary the trace norms of these closures are $337/250$ and $27/20$, so no
+  such channel exists.
 - Prepared pair: a project-derived five-dimensional extension adjoins a
   bond-one terminal block. The two blocks form a normalized BNT decomposition
   with one copy per block, raw weights $(\mu,1)$, and disjoint physical
@@ -124,17 +100,14 @@ mathematical obstruction.
   biCF. The weighted direct sum is an MPDO with positive normalization at every
   positive length, SAL, literal physical-trace ZCL, and simple canonical form.
   The terminal coefficient is one and all coefficient norms are at most one.
-  Virtual-gauge invariance followed by isometric physical descent carries any
-  factorization of the absorbed obstruction back
-  to the four-letter tensor, contradicting its universal obstruction. Thus the
-  source-context representativewise assertion is false. The explicit
-  label-mixing channels of
-  the earlier active-spanning example do not give the general construction
-  used by the source.
+  By virtual-gauge invariance a factorization of the absorbed obstruction is one
+  of the embedded tensor, and the resulting channel descends through the sitewise
+  embedding to the four-letter tensor, where it does not exist. Thus the
+  source-context representativewise assertion is false.
 
 ### SAL and ZCL do not imply the Proposition C.15 blocking channels
 
-- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`,
+- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelObstruction.lean`,
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`, and
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample.lean`
 - Main declaration:
@@ -192,33 +165,6 @@ mathematical obstruction.
   projector-controlled channel assembly remains valid conditionally for
   supplied representative factorizations.
 
-### Horizontal periodic equality does not determine vertical BNT coefficients
-
-- Location:
-  `TNLean/MPS/Examples/MPDOCounterexamples/VerticalCoefficientPresentationCounterexample.lean`
-- Main declaration:
-  `MPOTensor.VerticalCoefficientPresentationCounterexample.sameMPV₂Pos_and_no_relabelled_coefficient_equality`
-- Statement refuted: two tensor-attached vertical BNT algebra clauses on MPO
-  tensors with the same positive-length horizontal MPV family have equal
-  structure coefficients after relabelling.
-- Witness: the one-letter tensors with sole matrices
-  $P=\left(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\right)$ and
-  $Q=\left(\begin{smallmatrix}1&3/4\\0&0\end{smallmatrix}\right)$.
-  They satisfy $Q=XPX^{-1}$ for the nonunitary horizontal gauge
-  $X=\left(\begin{smallmatrix}1&-3/4\\0&1\end{smallmatrix}\right)$, and both
-  generate the scalar identity at every positive length. Their normalized
-  vertical representatives are $P$ and $(4/5)Q$, with multiplicity weights
-  $1$ and $5/4$, so their one-label coefficients are $1$ and $(4/5)^L$.
-- Scope: this refutes the bare cross-presentation assertion in issue #6395,
-  even for MPDOs. It does not refute CPSV16 Proposition 4.13 or Theorem 4.14,
-  which begin with a horizontally canonical tensor and choose one vertical
-  presentation. The sheared tensor is not asserted to be a literal horizontal
-  canonical representative. The correct comparison under explicit vertical
-  transport is scale covariant; exact equality requires an additional
-  normalization compatibility condition.
-
-## Block Separation and Canonical Form
-
 ### Weighted MPV cancellation does not imply per-block SameMPV
 
 - Location: `TNLean/Archive/BlockSepCounterexample.lean`
@@ -228,47 +174,49 @@ mathematical obstruction.
 - Relevance: block separation needs canonical-form normalization or a stronger
   selector theorem.
 
-### Whole-tensor SameMPV does not identify equal-norm blocks
+## Fundamental theorem for arbitrary tensors
 
-- Location: `docs/audits/2026-04-21_issue652_gap1_blocker.md`
-- Statement refuted: total `SameMPV₂` data alone determines same-norm primitive
-  blocks on one side.
-- Witness: two scalar bond-dimension-`1` blocks over two physical letters, with
-  equal weights, whose assembled tensor agrees with itself but whose individual
-  blocks already disagree at length `1`.
+### Proportional states need not have matching composition factors
 
-### Same assembled MPVs determine gauge phases, not exact block MPVs
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration: `MPSTensor.not_exists_pow_of_nonzeroProportionalMPV₂_example`
+- Statement refuted: if $V_N(A)=c_N V_N(B)$ with $c_N\ne0$ at every positive
+  length, then $c_N=\mu^N$ for some $\mu$.
+- Witness: $A=C\oplus2C$ and $B=C\oplus3C$ with $C$ normal of bond dimension
+  two; here $c_N=(1+2^N)/(1+3^N)$.
+- Relevance: `MPSTensor.exists_pow_of_card_classWeights_eq_one` needs one
+  weight per class. The factor-by-factor comparison needs $c_N=\lambda^N$.
 
-- Location: `TNLean/MPS/FundamentalTheorem/Full/BlocksMatch.lean`
-- Statement refuted: assembled `SameMPV₂` forces exact per-block `SameMPV₂`.
-- Witness: replace one block by `zeta * (X * A * X^-1)` with `|zeta| = 1` and
-  `zeta != 1`, and compensate the assembly weight by `muB = muA / zeta`.
-- Replacement target: per-block `GaugePhaseEquiv`.
+### Weights of dependent states need not have a common factor
 
-### Equal-norm blocks need not be gauge-phase equivalent
+- Location: `TNLean/MPS/Examples/MultiBlock/WeightedCounterexamples.lean`
+- Main declarations: `MPSTensor.ArbitraryExamples.commonA_commonB_proportional`,
+  `MPSTensor.ArbitraryExamples.not_exists_common_factor`
+- Statement refuted: if the states of $A$ and $B$ are dependent at every length,
+  then the weights factor as $a_j=U G_j$, $b_j=U'G_j$ with multisets $U$, $U'$
+  that do not depend on the class $j$.
+- Witness: $A=C\oplus2C\oplus D\oplus8D$ and
+  $B=C\oplus2C\oplus4C\oplus D\oplus4D\oplus16D$, with $C$, $D$ irreducible and
+  in different classes.
+- Relevance: the cross products of weights in
+  `MPSTensor.eventually_statesDependentAt_iff_classWeights` cannot be replaced
+  by a common factor.
 
-- Location: `TNLean/MPS/CanonicalForm/GaugePhaseFromOverlap.lean`
-- Statement refuted: equal BNT-level norms plus the full-tensor MPV hypothesis
-  force non-decaying cross-overlaps, hence gauge-phase equivalence.
-- Relevance: issue #299 records the counterexample; the theorem keeps the
-  required non-decay hypothesis explicit.
+### A block must be last in both reductions
 
-### Supported compression preserves positive lengths, not length zero
-
-- Location: `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/FixedAdjoint.lean`
-- Statement refuted: supported-projection compression gives heterogeneous
-  `SameMPV₂` at all lengths.
-- Witness: the length-zero coefficient changes from `trace 1 = D` to
-  `trace P`, so only positive-length MPVs are preserved.
-
-### All-zero scalar blocks must be excluded before TP gauging
-
-- Location: `TNLean/MPS/CanonicalForm/NormalBlocks/TPGauge.lean`
-- Statement refuted: the blockwise Perron-Frobenius TP-gauge step has an
-  unconditional arbitrary-input theorem under the current `SameMPV₂`
-  interface.
-- Witness: the all-zero scalar block; the theorem therefore requires a
-  nonzero Kraus operator in each input block.
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration:
+  `MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`
+- Statement refuted: if a block occurs once up to gauge and is the last block of
+  one of two reductions, then $\widetilde W_sB^w=\lambda W_sB^w$ for some
+  $\lambda\ne0$ and all long words $w$.
+- Witness: the two-letter tensor on $\mathbb C^4$ of Example 6.16 of *The
+  asymmetric fundamental theorem of matrix product states*, with a second
+  reduction in which $C_2$ is followed by $C_1$.
+- Relevance: the hypothesis on the second reduction in
+  `MPSTensor.MultiBlockCompression.exists_left_mul_evalWord_eq_smul_of_last`,
+  and hence in `MPSTensor.MultiBlockCompression.exists_left_eq_smul_of_last`,
+  cannot be dropped.
 
 ## Multiplicative Domain
 
@@ -295,7 +243,6 @@ mathematical obstruction.
 
 ### Irreducible channels need not be primitive
 
-- Location: `QICLean/Kraus/PrimitiveFixedPoint/Assembly.lean`
 - Statement refuted: irreducibility of a channel implies primitivity.
 - Witness: an irreducible channel can have period greater than `1`; primitivity
   is a stronger peripheral-spectrum condition.
@@ -309,7 +256,7 @@ mathematical obstruction.
 
 ### PEPS gauge uniqueness is not global-scalar uniqueness
 
-- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/FundamentalTheorem.lean`,
+- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/Uniqueness.lean`,
   `blueprint/src/chapter/ch23_algebraic_ft.tex`
 - Statement refuted: two PEPS gauge families differ by one global scalar.
 - Witness: the connected triangle, bond-dimension-`1` counterexample from

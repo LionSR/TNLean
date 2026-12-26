@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Polynomial.ConstantPowerSums
 import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.Operator.Product.OperatorProduct
 import QICLean.Algebra.Polynomial.PowerSumSecondDifference
 
 /-!
@@ -27,10 +30,10 @@ Bultinck, Marien, Williamson, Sahinoglu, Haegeman, and Verstraete
 (arXiv:1511.08090) recover the known non-chiral topologically ordered phases;
 the paper asks whether renormalization fixed points with length-dependent
 structure coefficients exist (lines 995--997).  The explicit positive answer
-is formalized separately in `TNLean.MPS.MPDO.LengthDependentRFPExample`.
+is formalized separately in `TNLean.MPS.Examples.BondTwoSingleton.LengthDependentRFPExample`.
 
 This file defines the length-independence predicate on the BNT-label
-coefficient systems of `TNLean.MPS.MPDO.BNTCoefficients` and proves the
+coefficient systems of `TNLean.MPS.MPDO.Coefficients.BNTCoefficients` and proves the
 naturality consequences for a positive chi witness, together with the
 converse.  Every statement in this file stays at the abstract BNT-label level;
 the tensor-attached construction and the length-dependent RFP example are
@@ -64,6 +67,8 @@ scalar gauge, closure of a fixed operator product in their span at every positiv
 length gives unique finite multisets of nonzero complex weights whose power sums
 expand the product and bound the total weighted bond dimension.
 -/
+
+@[expose] public section
 
 section
 

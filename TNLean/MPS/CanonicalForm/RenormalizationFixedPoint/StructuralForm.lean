@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.CanonicalForm.BNT.Construction
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Structural form of RFP tensors
@@ -17,17 +23,18 @@ that are renormalization fixed points, following arXiv:1606.00608 Section 3.4
 ## Main results
 
 * `rfp_nt_structural`: a normal RFP tensor is already injective
-* `rfp_nt_structural_of_leftCanonical`: left-canonical normal RFP tensors are injective
 * `rfp_nt_cfii_diagonal_fixedPoint`: Appendix B / CFII reduction step — after unitary
   conjugation, a left-canonical normal RFP tensor has a diagonal positive-definite fixed point
 
 ## Proof strategy
 
-The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is now formalized in
-`TNLean.MPS.RFP.StructuralFull`. What *is* formalized here is the span-collapse step:
-`E² = E` implies every nonempty blocked word lies in the one-site Kraus span, so a normal RFP
-tensor is automatically injective.
+The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is in
+`TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull`. This file contains the
+span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
+span, so a normal RFP tensor is automatically injective.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kraus
 
@@ -112,19 +119,6 @@ theorem rfp_nt_structural {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     exact List.ne_nil_of_length_pos (by simpa using hNpos)
   exact le_antisymm le_top htop_le
 
-/-- Appendix B precursor without a separate nonzero side condition:
-for a left-canonical normal RFP tensor, the one-site Kraus span is already all of `M_D(ℂ)`.
-
-The left-canonical hypothesis is retained because this is the specialization stated in
-arXiv:1606.00608, Appendix B. The stronger theorem `rfp_nt_structural` shows that the
-normalization is not needed for this implication. -/
-theorem rfp_nt_structural_of_leftCanonical
-    (A : MPSTensor d D)
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (_hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
-    Kraus.IsInjective A :=
-  rfp_nt_structural A hNT hRFP
-
 /-- Appendix B / CFII reduction step:
 after unitary conjugation, a left-canonical normal RFP tensor has a diagonal
 positive-definite fixed point for its transfer map. -/
@@ -139,7 +133,7 @@ theorem rfp_nt_cfii_diagonal_fixedPoint [NeZero D]
                       * ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1) ∧
         Kraus.mapLM (ι := Fin d) (n := Fin D)
           (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) Λ = Λ := by
-  have hInj : Kraus.IsInjective A := rfp_nt_structural_of_leftCanonical A hNT hRFP hLeft
+  have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT hRFP
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
     Kraus.injective_implies_irreducibleCP A hInj
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=

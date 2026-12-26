@@ -1,15 +1,23 @@
 \section{Regional normalization and filtered vectors}
 
-The original nearest-neighbour chain admits the scalar normalization used in
-\cite[Section~6.1]{Arad2013AreaLaw}. Separately, supplied approximate projectors
-improve normalized low-rank seeds with explicit phase and error estimates.
-These results do not assert existence of a favorable approximate projector.
+The nearest-neighbour chain admits the scalar normalization used in
+\cite[Section~6.1]{Arad2013AreaLaw}, and an approximate projector, once given,
+improves normalized vectors of low rank.
+
+\begin{tntensors}
+    \tntype{half}{left, right, up, down}
+    \tndeclare{K_\alpha,K'_\alpha}{gate, yellow}
+    \tndeclare{\psi_\beta,\psi'_\beta}{state, gray}
+    \tndeclare{K}{gate, yellow, wide=2}
+    \tndeclare{\psi}{state, gray, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Disjoint regional ground-energy shifts]
     \label{lem:aklv_disjoint_ground_shifts}
     \lean{ManyBody.exists_common_unit_ground_of_disjoint_family}
     \leanok
-    Let $A_i$, for $i$ in a finite index set, be Hermitian operators, each
+    On a finite system of positive on-site dimension, let $A_i$, for $i$ in a finite
+    index set, be Hermitian operators, each
     supported on a site region $R_i$, with the regions pairwise disjoint.
     There are real numbers $e_i$ and a unit vector $x$ with $A_ix=e_ix$ and
     $A_i-e_i\ge0$ for every $i$.
@@ -28,7 +36,15 @@ These results do not assert existence of a favorable approximate projector.
     \leanok
     Let $0\le h_i\le I$ be nearest-neighbour interactions with a unit ground
     vector and nonnegative projector-gap lower bound. Removing two distinct
-    bonds gives three regions. There are nonnegative scalar shifts making
+    bonds, $h_a$ and $h_b$ with $a<b$, gives three regions,
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..11 \\
+                "left block" : region, blue, label=below \on (1,1)..(3,1) \\ "middle block" : region, orange, label=below \on (4,1)..(7,1) \\
+                "right block" : region, blue, label=below \on (8,1)..(11,1) \\
+                h_a : span, red, label=above \on (3,1)..(4,1) \\ h_b : span, red, label=above \on (7,1)..(8,1) \\
+                b-a : span, label=above \on (3,2)..(7,2) } \]
+    \end{tnmath}
+    There are nonnegative scalar shifts making
     their three blocks positive, preserving the original ground vector and
     gap after the total scalar shift, and giving ground energy $0\le e\le2$.
     The shifted middle block is bounded above by the distance between the
@@ -46,7 +62,7 @@ These results do not assert existence of a favorable approximate projector.
 
 \begin{lemma}[Normalized orthogonal decomposition]
     \label{lem:aklv_phase_normalization}
-    \lean{inner_sub_inner_smul_unit_eq_zero,
+    \lean{inner_sub_inner_smul_eq_zero,
         exists_phase_normalized_of_decomposition,
         Matrix.schmidtRank_phase_normalized_eq}
     \leanok
@@ -94,5 +110,9 @@ These results do not assert existence of a favorable approximate projector.
     \uses{lem:aklv_phase_normalization}
     The seed's orthogonal squared norm is at most one. Filtering reduces it by
     $\delta$ while preserving squared target component at least $\mu^2$.
-    Normalize and apply the operator-to-vector Schmidt-rank bound.
+    Normalize. For the Schmidt rank write $K$ with at most $D$ and $\psi$ with at
+    most $R$ product terms across the cut,
+    \begin{tnmath}
+        \[ \tn{ K & \\ \psi & } = \sum_{\alpha=1}^{D}\sum_{\beta=1}^{R} \tn{ K_\alpha & K'_\alpha \\ \psi_\beta & \psi'_\beta }. \]
+    \end{tnmath}
 \end{proof}

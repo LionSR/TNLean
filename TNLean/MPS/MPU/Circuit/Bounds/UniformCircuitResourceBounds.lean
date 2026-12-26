@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
-import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+public import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
+public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
 
 /-!
 # Uniform resource bounds for the exact interval construction
@@ -30,6 +32,8 @@ multiplier at most twice the bond bound plus one.
 Source: the resource calculation in §5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 section
 
@@ -148,7 +152,7 @@ theorem uniformReflectionGateCount_le_cubic (d D N : ℕ) (hN : 0 < N) :
         12 * c * (2 * H) :=
       Nat.mul_le_mul (Nat.mul_le_mul_left 12 hx) hA
     have h₂ : c * H ≤ c * H ^ 2 := Nat.mul_le_mul_left c (Nat.le_self_pow (by norm_num) H)
-    nlinarith [h₁, h₂]
+    linarith [h₁, h₂]
   change 1 + zeroRegisterReflectionGateCount d (auxiliarySiteCount d D N) *
       (2 * globalSiteCount d D N) ≤ (400 * c + 1) * H ^ 3
   calc
@@ -301,7 +305,7 @@ theorem permutedEncodedUniformMergingGateCount_le_uniform
     have hfirst : 1 ≤ N - 1 := by omega
     have hsecond : 1 ≤ bondRegisterWidth d D + 1 := by omega
     have hprod := Nat.mul_le_mul hfirst hsecond
-    nlinarith
+    linarith
   have hprep : mergingPreparationGateCount d (bondRegisterWidth d D)
       (logicalSiteCount d D N) (auxiliarySiteCount d D N) ≤
         uniformPacketGateCount d D N := by
@@ -335,7 +339,7 @@ theorem permutedEncodedUniformMergingGateCount_le_uniform
       amplificationTreeOverhead D (uniformNodeGateCount d D N)
         (uniformReflectionGateCount d D N) (uniformReflectionGateCount d D N) := by
     dsimp [amplificationTreeOverhead, M, uniformNodeGateCount]
-    nlinarith
+    nlinarith only
   calc
     _ ≤ (D * (1 + (2 * (K₁ + K₂ + M) +
         uniformReflectionGateCount d D N + uniformReflectionGateCount d D N)) +

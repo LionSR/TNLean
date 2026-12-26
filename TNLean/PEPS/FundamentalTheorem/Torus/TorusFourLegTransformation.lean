@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
 import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
 
 /-!
 # Independent transformations of a repeated four-leg tensor
@@ -17,16 +19,16 @@ state by its power equal to the number of vertices.
 Source: arXiv:1804.04964, Applications, lines 1891–1899.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical reference size of an arbitrary actual incidence.
 Supporting coordinates for arXiv:1804.04964, lines 1891–1894. -/
@@ -35,8 +37,8 @@ private theorem bondDim_incident_eq_fourLegBondDim
     (hU : TorusUniformBondDim A.bondDim
       (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
     (p : TorusVertex width height) (ie : IncidentEdge (torusGraph width height) p) :
-    A.bondDim ie.1 = torusFourLegBondDim A ((torusIncidentLegEquiv p).symm ie) := by
-  have h := congrArg (fun je : IncidentEdge (torusGraph width height) p => A.bondDim je.1)
+    A.bondDim ie.val = torusFourLegBondDim A ((torusIncidentLegEquiv p).symm ie) := by
+  have h := congrArg (fun je : IncidentEdge (torusGraph width height) p => A.bondDim je.val)
     ((torusIncidentLegEquiv p).apply_symm_apply ie)
   exact h.symm.trans (bondDim_torusIncidentLeg_eq_fourLegBondDim A hU p _)
 
@@ -48,8 +50,8 @@ noncomputable def torusIncidentKernelOfFourLeg
       (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
     (Q : (i : Fin 4) → GL (Fin (torusFourLegBondDim A i)) ℂ)
     (p : TorusVertex width height) (ie : IncidentEdge (torusGraph width height) p) :
-    GL (Fin (A.bondDim ie.1)) ℂ :=
-  glReindex (bondDim_incident_eq_fourLegBondDim A hU p ie).symm
+    GL (Fin (A.bondDim ie.val)) ℂ :=
+  glReindex (by exact (bondDim_incident_eq_fourLegBondDim A hU p ie).symm)
     (Q ((torusIncidentLegEquiv p).symm ie))
 
 /-- The lifted kernel has exactly the prescribed entries in canonical
@@ -63,8 +65,8 @@ private theorem torusIncidentKernelOfFourLeg_apply_leg
     (p : TorusVertex width height)
     (x y : (i : Fin 4) → Fin (torusFourLegBondDim A i)) (i : Fin 4) :
     (torusIncidentKernelOfFourLeg A hU Q p (torusIncidentLeg p i) :
-      Matrix (Fin (A.bondDim (torusIncidentLeg p i).1))
-        (Fin (A.bondDim (torusIncidentLeg p i).1)) ℂ)
+      Matrix (Fin (A.bondDim (torusIncidentLeg p i).val))
+        (Fin (A.bondDim (torusIncidentLeg p i).val)) ℂ)
       (torusFourLegConfigEquiv A hU p x (torusIncidentLeg p i))
       (torusFourLegConfigEquiv A hU p y (torusIncidentLeg p i)) =
         (Q i : Matrix (Fin (torusFourLegBondDim A i))
@@ -103,7 +105,7 @@ private theorem prod_torusIncidentKernelOfFourLeg
     (x y : (i : Fin 4) → Fin (torusFourLegBondDim A i)) :
     (∏ ie : IncidentEdge (torusGraph width height) p,
       (torusIncidentKernelOfFourLeg A hU Q p ie :
-        Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+        Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
         (torusFourLegConfigEquiv A hU p x ie)
         (torusFourLegConfigEquiv A hU p y ie)) =
       ∏ i : Fin 4, (Q i : Matrix (Fin (torusFourLegBondDim A i))
@@ -112,13 +114,13 @@ private theorem prod_torusIncidentKernelOfFourLeg
   calc
     _ = ∏ i : Fin 4,
         (torusIncidentKernelOfFourLeg A hU Q p (torusIncidentLeg p i) :
-          Matrix (Fin (A.bondDim (torusIncidentLeg p i).1))
-            (Fin (A.bondDim (torusIncidentLeg p i).1)) ℂ)
+          Matrix (Fin (A.bondDim (torusIncidentLeg p i).val))
+            (Fin (A.bondDim (torusIncidentLeg p i).val)) ℂ)
           (torusFourLegConfigEquiv A hU p x (torusIncidentLeg p i))
           (torusFourLegConfigEquiv A hU p y (torusIncidentLeg p i)) :=
       ((torusIncidentLegEquiv p).prod_comp (fun ie =>
         (torusIncidentKernelOfFourLeg A hU Q p ie :
-          Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+          Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
           (torusFourLegConfigEquiv A hU p x ie)
           (torusFourLegConfigEquiv A hU p y ie))).symm
     _ = _ := Finset.prod_congr rfl
@@ -126,13 +128,10 @@ private theorem prod_torusIncidentKernelOfFourLeg
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Absorb a common matrix on each virtual leg of a physical tensor.
 Supporting construction for arXiv:1804.04964, lines 1891–1894. -/
@@ -173,7 +172,7 @@ theorem fourLegKernelApply_eq_sum_incident
       ∑ ξ : LocalVirtualConfig A p,
         (∏ ie : IncidentEdge (torusGraph width height) p,
           (torusIncidentKernelOfFourLeg A hU Q p ie :
-            Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) *
+            Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) *
           F ((torusFourLegConfigEquiv A hU p).symm ξ) σ := by
   classical
   let e := torusFourLegConfigEquiv A hU p
@@ -182,7 +181,7 @@ theorem fourLegKernelApply_eq_sum_incident
     _ = ∑ y : (i : Fin 4) → Fin (torusFourLegBondDim A i),
         (∏ ie : IncidentEdge (torusGraph width height) p,
           (torusIncidentKernelOfFourLeg A hU Q p ie :
-            Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (η ie) (e y ie)) *
+            Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (η ie) (e y ie)) *
           F (e.symm (e y)) σ := by
       refine Finset.sum_congr rfl ?_
       intro y hy
@@ -190,39 +189,36 @@ theorem fourLegKernelApply_eq_sum_incident
       have harg :
           (∏ ie : IncidentEdge (torusGraph width height) p,
             (torusIncidentKernelOfFourLeg A hU Q p ie :
-              Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+              Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
               (e (e.symm η) ie) (e y ie)) =
             ∏ ie : IncidentEdge (torusGraph width height) p,
               (torusIncidentKernelOfFourLeg A hU Q p ie :
-                Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+                Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
                 (η ie) (e y ie) :=
         congrArg (fun θ : LocalVirtualConfig A p =>
           ∏ ie : IncidentEdge (torusGraph width height) p,
             (torusIncidentKernelOfFourLeg A hU Q p ie :
-              Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+              Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
               (θ ie) (e y ie)) (e.apply_symm_apply η)
       exact congrArg₂ (fun a b : ℂ => a * b) (hprod.symm.trans harg)
         (congrArg (fun z => F z σ) (e.symm_apply_apply y)).symm
     _ = _ := e.sum_comp (fun ξ : LocalVirtualConfig A p =>
       (∏ ie : IncidentEdge (torusGraph width height) p,
         (torusIncidentKernelOfFourLeg A hU Q p ie :
-          Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) *
+          Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) *
         F (e.symm ξ) σ)
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The leg index of a horizontal/vertical incoming/outgoing port.
 Source convention for arXiv:1804.04964, lines 1891–1894: top, right,
 down, left have indices zero, one, two, three. -/
-private def torusDirectionPortLegIndex (r b : Bool) : Fin 4 :=
+def torusDirectionPortLegIndex (r b : Bool) : Fin 4 :=
   if r then (if b then 2 else 0) else (if b then 1 else 3)
 
 /-- Both ports of a direction have the same reference bond dimension.
@@ -240,7 +236,7 @@ noncomputable def torusFourLegKernelOnPort
     (Q : (i : Fin 4) → GL (Fin (torusFourLegBondDim A i)) ℂ) (r b : Bool) :
     GL (Fin (if r then A.bondDim (torusUpEdge 0)
       else A.bondDim (torusRightEdge 0))) ℂ :=
-  glReindex (torusFourLegBondDim_directionPortLegIndex A r b)
+  glReindex (by exact torusFourLegBondDim_directionPortLegIndex A r b)
     (Q (torusDirectionPortLegIndex r b))
 
 /-- The canonical entry formula for a reference port matrix.
@@ -266,7 +262,7 @@ private theorem torusIncidentKernelOfFourLeg_apply_of_index
     (Q : (i : Fin 4) → GL (Fin (torusFourLegBondDim A i)) ℂ)
     (p : TorusVertex width height) (ie : IncidentEdge (torusGraph width height) p)
     (i : Fin 4) (hi : (torusIncidentLegEquiv p).symm ie = i)
-    (a b : Fin (A.bondDim ie.1)) :
+    (a b : Fin (A.bondDim ie.val)) :
     let hD := (bondDim_incident_eq_fourLegBondDim A hU p ie).trans
       (congrArg (torusFourLegBondDim A) hi)
     (torusIncidentKernelOfFourLeg A hU Q p ie : Matrix _ _ ℂ) a b =
@@ -401,10 +397,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Uniform local scaling of the actual repeated tensor has degree equal
 to the number of torus vertices. Supporting normalization for
@@ -420,10 +414,10 @@ theorem stateCoeff_torusFourLegTensor_smul
         stateCoeff (torusFourLegTensor A hU F) σ := by
   classical
   change (∑ η : VirtualConfig A, ∏ p : TorusVertex width height,
-      ρ * F ((torusFourLegConfigEquiv A hU p).symm (fun ie => η ie.1)) (σ p)) =
+      ρ * F ((torusFourLegConfigEquiv A hU p).symm (fun ie => η ie.val)) (σ p)) =
     ρ ^ Fintype.card (TorusVertex width height) *
       ∑ η : VirtualConfig A, ∏ p : TorusVertex width height,
-        F ((torusFourLegConfigEquiv A hU p).symm (fun ie => η ie.1)) (σ p)
+        F ((torusFourLegConfigEquiv A hU p).symm (fun ie => η ie.val)) (σ p)
   simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Finset.mul_sum]
 
 end TNLean.PEPS

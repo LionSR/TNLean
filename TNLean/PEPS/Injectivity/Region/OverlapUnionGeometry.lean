@@ -3,17 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # The overlapping union lemma: host geometries, the first strip, and the crossing edges
 
 This file opens the source's overlapping union-of-injective-regions lemma of the
-normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
+normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`): for
 two *possibly overlapping* finite regions `A` and `B` whose blocked tensors are
 injective, the blocked tensor of their union `A ∪ B` is injective. The companion
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral2` proves this only in the
+`TNLean.PEPS.Injectivity.Region.DisjointUnion` proves this only in the
 disjoint case; the present development removes the disjointness restriction by
 porting the source's four-region two-step inverse application.
 
@@ -23,14 +26,14 @@ The source decomposes the vertex set into four pairwise-disjoint blocks
 family `c` annihilating the blocked weights of `A ∪ B` is stripped of `A` by
 its left inverse (the host weight, read as a function of the `A` physical leg,
 factors through the `A`-block map; the blocks `A` and `B \ A` form a disjoint
-two-block split of the host, so this is the landed three-block blue strip with
+two-block split of the host, so this is the three-block blue strip with
 `blue := A`, `complement := B \ A`). The residual is a coupling through the
 `B \ A` block. Re-inserting the overlap `A ∩ B` rebuilds the `B`-block weight,
 and the left inverse for `B` then forces the host residual coefficients to
 vanish; host-boundary surjectivity makes every residual realized, so `c = 0`.
 
 The two strips reuse the bare three-block geometry of
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral`: the `A`-strip is the geometry
+`TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: the `A`-strip is the geometry
 `g₁` with `blue := A`, `complement := B \ A`, `red := (A ∪ B)ᶜ`, and the second
 inversion is carried by the geometry `g₃` with host `B`, `blue := A ∩ B`,
 `complement := B \ A`, which factors the `B`-block weight through the same
@@ -52,10 +55,12 @@ crossing edges, because `R₁ \ R₂` lies inside the red block `R₂ᶜ`.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -80,7 +85,7 @@ block is `(R₁ ∪ R₂)ᶜ`. Since `R₁` and `R₂ \ R₁` are disjoint and c
 complement block, and `(R₁ ∪ R₂)ᶜ` as the red block. The host block is
 `R₁ ∪ R₂`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def overlapLeftGeometry (R₁ R₂ : Finset V) : ThreeBlockGeometry V where
   red := Finset.univ \ (R₁ ∪ R₂)
@@ -135,7 +140,7 @@ red block is `R₂ᶜ`. -/
 /-- The three-block geometry over the host `R₂`: the overlap `R₁ ∩ R₂` is the blue
 block, `R₂ \ R₁` the complement block, and `R₂ᶜ` the red block.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def overlapRightGeometry (R₁ R₂ : Finset V) : ThreeBlockGeometry V where
   red := Finset.univ \ R₂
@@ -178,7 +183,7 @@ theorem overlapRightGeometry_univ_sdiff_red (R₁ R₂ : Finset V) :
 /-! ### The two strips of the source two-step
 
 The source proof inverts the two injective regions in sequence. With the two
-overlap geometries this is two applications of the landed blue strip
+overlap geometries this is two applications of the blue strip
 (`ThreeBlockGeometry.complCoeff_combination_eq_zero`), one for each region:
 stripping `R₁` leaves the residual coupling through `R₂ \ R₁`, and stripping
 `R₂` leaves the residual coupling through `R₁ \ R₂`. -/
@@ -189,7 +194,7 @@ blocked weights of `R₁ ∪ R₂` is stripped of `R₁` by its left inverse: fo
 physical leg on `R₂ \ R₁` and every `R₁`-boundary configuration, the `c`-weighted
 sum of the `R₂ \ R₁`-coupling coefficients vanishes.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlap_firstStrip
     {R₁ R₂ : Finset V} (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -232,7 +237,7 @@ overlap-coupling combination of the overlap blocked weights; distributing the ro
 coefficients through and applying the vanishing coupling combination to each overlap
 boundary configuration leaves zero.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapRight_bondProd_smul_hostWeight_combination_eq_zero
     {R₁ R₂ : Finset V}
@@ -307,7 +312,7 @@ block, and `P₀ = R₁ \ R₂` lies inside the red block `R₂ᶜ`. -/
 /-- An edge is a `P₁`--`P₀` crossing edge when exactly one endpoint lies in the overlap
 `R₁ ∩ R₂` and the other lies in the difference `R₁ \ R₂`. Both endpoints lie in `R₁`. -/
 def IsOverlapCrossingEdge (R₁ R₂ : Finset V) (eg : Edge G) : Prop :=
-  (eg.1.1 ∈ R₁ ∩ R₂ ∧ eg.1.2 ∈ R₁ \ R₂) ∨ (eg.1.1 ∈ R₁ \ R₂ ∧ eg.1.2 ∈ R₁ ∩ R₂)
+  (eg.val.1 ∈ R₁ ∩ R₂ ∧ eg.val.2 ∈ R₁ \ R₂) ∨ (eg.val.1 ∈ R₁ \ R₂ ∧ eg.val.2 ∈ R₁ ∩ R₂)
 
 instance (R₁ R₂ : Finset V) (eg : Edge G) :
     Decidable (IsOverlapCrossingEdge (G := G) R₁ R₂ eg) := by

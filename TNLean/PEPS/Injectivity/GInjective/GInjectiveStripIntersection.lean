@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 
@@ -26,6 +29,8 @@ with the strip boundary maps.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation
 
@@ -133,7 +138,7 @@ theorem mem_stripLeftGroundSpace_iff (ψ : (ι × κ) × ν → ℂ) :
 
 /-- Membership in the right boundary space is an explicit family of virtual
 boundary operators. Source: SCP10, Theorem 4.8, lines 1084–1097. -/
-theorem mem_stripRightGroundSpace_iff [FiniteDimensional ℂ V] (ψ : (ι × κ) × ν → ℂ) :
+theorem mem_stripRightGroundSpace_iff (ψ : (ι × κ) × ν → ℂ) :
     ψ ∈ stripRightGroundSpace B C ↔ ∃ N : ι → Module.End ℂ V,
       ∀ i j k, ψ ((i, j), k) = LinearMap.trace ℂ V (N i * B j * C k) := by
   classical

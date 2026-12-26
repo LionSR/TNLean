@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.Operator.Product.DirectSum
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import TNLean.MPS.Operator.Product.DirectSum
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # The operator product of block-diagonal matrix product operator tensors
 
-**Source.** None: this is infrastructure of this development, and no paper states it.
+**Source.** None: this is auxiliary material of this development, and no paper states it.
 
 **Formalized here.** If the letters of two matrix product operator tensors `A` and `B` are,
 after relabellings `e₁` and `e₂` of their bond coordinates, block diagonal with blocks `M k`
@@ -34,6 +36,8 @@ into the pair blocks `U_g · U_h`.
 * `MPOTensor.mulTensor_blockDiagonal'`: the letters of the stacked product of two block-diagonal
   tensors are block diagonal over the pairs of blocks.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

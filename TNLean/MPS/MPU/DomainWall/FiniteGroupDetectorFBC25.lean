@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+module
+
+public import TNLean.MPS.MPU.Representation.GroupIndex
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+public import TNLean.MPS.MPU.DomainWall.DetectorGeometry
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCorrected
-import TNLean.MPS.MPU.Representation.GroupIndex
-import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Unconditional line-2108 anomaly detection for FBC25 truncated-symmetry intervals
@@ -39,6 +43,8 @@ calibration.
   `exists_fbc25Z2Detector_mulVec_eq_inv_cyclicInvariant`: unconditional FBC25 line-2108
   anomaly detection theorems.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix Kronecker

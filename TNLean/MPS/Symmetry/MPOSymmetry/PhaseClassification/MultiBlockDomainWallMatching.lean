@@ -3,8 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallEnergy
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.MixedMap.Gap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 
 /-!
 # Anti-translation-invariant domain-wall block non-collision and bijective limit matching
@@ -26,17 +44,19 @@ Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open TNLean.MPS.LSymbolSequenceStability (tendsto_matrix_mul)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace NNReal ENNReal
 open scoped Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 /-! ### Support-projection and Hamiltonian-shift lemmas -/
 
@@ -44,7 +64,7 @@ private theorem hamiltonian_translationInvariant_sub_smul_one {d N : ℕ} [NeZer
     (h : MPOTensor.ChainOperator d 2) (c : ℂ) :
     (Interaction.translationInvariant N (h - c • 1)).hamiltonian =
       (Interaction.translationInvariant N h).hamiltonian - ((N : ℂ) * c) • 1 := by
-  simp only [Interaction.hamiltonian, Interaction.translationInvariant_term_of_le _ h2,
+  simp only [LocalInteraction.hamiltonian, Interaction.translationInvariant_term_of_le _ h2,
     placeAlong_sub, placeAlong_smul, placeAlong_one, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
 
@@ -155,17 +175,6 @@ private theorem tendsto_unitalStationaryProjCLM {k : ℕ}
       ((continuous_id.matrix_trace.comp (continuous_id.mul continuous_const)).smul
         continuous_const)).continuousAt.tendsto.comp hσ
 
-private theorem tendsto_rectMatMul {p q r : ℕ}
-    {A : ℕ → Matrix (Fin p) (Fin q) ℂ} {A₀ : Matrix (Fin p) (Fin q) ℂ}
-    {B : ℕ → Matrix (Fin q) (Fin r) ℂ} {B₀ : Matrix (Fin q) (Fin r) ℂ}
-    (hA : Tendsto A atTop (𝓝 A₀)) (hB : Tendsto B atTop (𝓝 B₀)) :
-    Tendsto (fun n ↦ A n * B n) atTop (𝓝 (A₀ * B₀)) :=
-  tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ by
-    simp only [Matrix.mul_apply]
-    exact tendsto_finsetSum _ fun k _ ↦
-      (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) k).mul
-        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hB k) j)
-
 private theorem tendsto_bondTransfer_apply {d k₁ k₂ : ℕ}
     {A : ℕ → MPSTensor d k₁} {a : MPSTensor d k₁} (hA : Tendsto A atTop (𝓝 a))
     {B : ℕ → MPSTensor d k₂} {b : MPSTensor d k₂} (hB : Tendsto B atTop (𝓝 b))
@@ -177,12 +186,12 @@ private theorem tendsto_bondTransfer_apply {d k₁ k₂ : ℕ}
     AddHom.coe_mk]
   refine tendsto_finsetSum Finset.univ fun s _ ↦ tendsto_finsetSum Finset.univ fun t _ ↦ ?_
   have hhst := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hh s) t
-  have h1 := tendsto_rectMatMul (tendsto_rectMatMul (tendsto_pi_nhds.mp hA (t 0))
+  have h1 := tendsto_matrix_mul (tendsto_matrix_mul (tendsto_pi_nhds.mp hA (t 0))
     (tendsto_const_nhds (x := M))) (tendsto_pi_nhds.mp hB (t 1))
   have h2 := continuous_id.matrix_conjTranspose.continuousAt.tendsto.comp
-    (tendsto_rectMatMul (tendsto_rectMatMul (tendsto_pi_nhds.mp hA (s 0))
+    (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_pi_nhds.mp hA (s 0))
       (tendsto_const_nhds (x := M))) (tendsto_pi_nhds.mp hB (s 1)))
-  exact hhst.smul (tendsto_rectMatMul (tendsto_rectMatMul h1 (tendsto_const_nhds (x := Z))) h2)
+  exact hhst.smul (tendsto_matrix_mul (tendsto_matrix_mul h1 (tendsto_const_nhds (x := Z))) h2)
 
 private theorem trace_mul_bondTransfer_sub_smul_one_eq_zero {d k : ℕ}
     {A : MPSTensor d k} (hU : Kraus.IsUnital A)
@@ -206,8 +215,9 @@ private theorem trace_mul_bondTransfer_sub_smul_one_eq_zero {d k : ℕ}
     rw [heq]; simp_rw [hU', Matrix.mul_one]; exact hU'
   have hsub : bondTransfer A A 1 (h - c • 1) 1 =
       bondTransfer A A 1 h 1 - c • bondTransfer A A 1 (1 : MPOTensor.ChainOperator d 2) 1 := by
-    ext i j
-    simp [bondTransfer, sub_smul, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul]
+    simp only [bondTransfer, LinearMap.sum_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+      Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, sub_smul, Finset.sum_sub_distrib,
+      Finset.smul_sum, smul_smul]
   rw [hsub, hW1, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_sub,
     Matrix.trace_smul, hTr, smul_eq_mul, mul_one, hc, sub_self]
 
@@ -494,10 +504,13 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
         (isIrreducibleFamily_of_isNormal _ hN))
       zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
-  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ B₁ hB₁eq hB₁U hσ₁Fix
-    hσ₁Tr hq0 hq1 (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En hEnRange
-  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ B₂ hB₂eq hB₂U hσ₂Fix
-    hσ₂Tr hq0 hq1 (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En hEnRange
+  subst hk₁ hk₂
+  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy B₁ hB₁U hσ₁Fix hσ₁Tr hq0 hq1
+    (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₁eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₁ N
+  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy B₂ hB₂U hσ₂Fix hσ₂Tr hq0 hq1
+    (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₂eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₂ N
   refine ⟨hEnRange, hEnGap, hDens₁, sub_eq_zero.mp (eq_zero_of_tendsto_two_mul_natCast ?_)⟩
   simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
 
@@ -574,7 +587,7 @@ private theorem tendsto_inner_domainWallState_swap_zero {d k₁ k₂ : ℕ} [NeZ
     mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₁Norm hB₁U hB₂Norm hB₂U hNotGP
   have hRad21 : Kraus.mixedMapSpectralRadius B₁ B₂ < 1 :=
     mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₂Norm hB₂U hB₁Norm hB₁U
-      fun hdim hGP' ↦ hNotGP hdim.symm (by subst hdim; exact gaugePhaseEquiv_symm_same_dim hGP')
+      fun hdim hGP' ↦ hNotGP hdim.symm (by subst hdim; exact hGP'.symm)
   have hM12 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₂ B₁ hRad12
   have hM21 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₁ B₂ hRad21
   have hSum : Tendsto (fun m : ℕ ↦ ∑ a : Fin k₂, ∑ b : Fin k₁, ∑ p : Fin k₁, ∑ q : Fin k₂,
@@ -720,12 +733,11 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     {C₁ C₂ : MPSTensor d E} (hC₁ : ∀ i, C₁ i = K₁ᴴ * b₁ i * K₁)
     (hC₂ : ∀ i, C₂ i = K₂ᴴ * b₂ i * K₂)
     (hC₁Norm : Kraus.IsNormal C₁) (hC₁U : Kraus.IsUnital C₁)
-    (hC₂Norm : Kraus.IsNormal C₂) (hC₂U : Kraus.IsUnital C₂)
-    (hGP : GaugePhaseEquiv C₁ C₂) : False := by
+    (hC₂U : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) : False := by
   classical
   -- Unitary gauge and unit-modulus phase between `C₁` and `C₂`, preserving compressed densities.
   obtain ⟨ω, U, hω, hRel, hUτ⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-    hC₁Norm hC₁U hC₂Norm hC₂U hGP
+    hC₁Norm hC₁U hC₂U hGP
   let P₁ : Matrix (Fin k₁) (Fin k₁) ℂ := K₁ * K₁ᴴ
   let P₂ : Matrix (Fin k₂) (Fin k₂) ℂ := K₂ * K₂ᴴ
   obtain ⟨hP₁, hUp₁, hτ₁L, hτ₁R⟩ := supportProj_invariant_of_adjointMap_fixed hτ₁PSD hτ₁Fix hSupp₁
@@ -941,32 +953,13 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hτPSD x₁) (hK x₁) (hSupport x₁) (hC x₁) hC₁N hC₁U
     obtain ⟨hK₂', hS₂', hC₂'eq, hC₂'N, hC₂'U⟩ := hCast hd2 (K x₂) (b x₂) (C x₂) (τ x₂)
       (hτPSD x₂) (hK x₂) (hSupport x₂) (hC x₂) hC₂N hC₂U
-    have hGP12 : ∀ {y₁ y₂ : Fin s} (hy : y₁ = y₂) (h1 : E x₁ = D₀ y₁) (h2 : E x₂ = D₀ y₂)
-        (U₁ : Matrix.unitaryGroup (Fin (D₀ y₁)) ℂ) (U₂ : Matrix.unitaryGroup (Fin (D₀ y₂)) ℂ),
-        (∀ i, cast (congrArg (MPSTensor d) h1) (C x₁) i =
-          ω x₁ • (U₁ : Matrix _ _ ℂ) * A₀ y₁ i * (U₁ : Matrix _ _ ℂ)ᴴ) →
-        (∀ i, cast (congrArg (MPSTensor d) h2) (C x₂) i =
-          ω x₂ • (U₂ : Matrix _ _ ℂ) * A₀ y₂ i * (U₂ : Matrix _ _ ℂ)ᴴ) →
+    have hGP12 : ∀ {y₁ y₂ : Fin s} (hy : y₁ = y₂) (h1 : E x₁ = D₀ y₁) (h2 : E x₂ = D₀ y₂),
+        GaugePhaseEquiv (A₀ y₁) (cast (congrArg (MPSTensor d) h1) (C x₁)) →
+        GaugePhaseEquiv (A₀ y₂) (cast (congrArg (MPSTensor d) h2) (C x₂)) →
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h1) (C x₁))
           (cast (congrArg (MPSTensor d) (h2.trans (congrArg D₀ hy.symm))) (C x₂)) := by
-      rintro y₁ _ rfl h1 h2 U₁ U₂ hU₁ hU₂
-      have hωne : ∀ x, ω x ≠ 0 := fun x h0 ↦ by
-        have h := hω x; rw [h0, norm_zero] at h; exact zero_ne_one h
-      let M₁ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₁
-      let M₂ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₂
-      have hM₁ : M₁ᴴ * M₁ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₁.property
-      have hM₂ : M₂ᴴ * M₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₂.property
-      let G : GL (Fin (D₀ y₁)) ℂ := ⟨M₂ * M₁ᴴ, M₁ * M₂ᴴ,
-        by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₁ᴴ M₁, hM₁, Matrix.one_mul,
-          show M₂ * M₂ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₂.property],
-        by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₂ᴴ M₂, hM₂, Matrix.one_mul,
-          show M₁ * M₁ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₁.property]⟩
-      refine ⟨G, ω x₂ / ω x₁, div_ne_zero (hωne x₂) (hωne x₁), fun i ↦ ?_⟩
-      change cast (congrArg (MPSTensor d) (h2.trans (congrArg D₀ rfl))) (C x₂) i =
-        (ω x₂ / ω x₁) • ((M₂ * M₁ᴴ) * cast (congrArg (MPSTensor d) h1) (C x₁) i * (M₁ * M₂ᴴ))
-      rw [hU₂ i, hU₁ i]
-      simp only [M₁, M₂, Matrix.mul_smul, Matrix.smul_mul, smul_smul, div_mul_cancel₀ _ (hωne x₁),
-        Matrix.mul_assoc, ← Matrix.mul_assoc M₁ᴴ M₁, hM₁, Matrix.one_mul]
+      rintro y₁ _ rfl h1 h2 hG₁ hG₂
+      exact hG₁.symm.trans hG₂
     exact domainWall_collision_contradiction hHerm hLim hΔ hBGS hGap x₁ x₂ rfl rfl
       (fun n ↦ B n x₁) (fun n ↦ B n x₂) (fun _ ↦ rfl) (fun _ ↦ rfl)
       (fun n ↦ hBNorm n x₁) (fun n ↦ hBU n x₁) (fun n ↦ hBNorm n x₂) (fun n ↦ hBU n x₂)
@@ -975,7 +968,9 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hbLim x₁) (hbLim x₂) (hτLim x₁) (hτLim x₂) hb₁U hb₂U (hτPSD x₁) (hτPSD x₂)
       hτ₁Fix hτ₁Tr hτ₂Fix hτ₂Tr hb₁Dim hb₂Dim hq0 hq1 (fun n ↦ hSpecB n x₁)
       (fun n ↦ hSpecB n x₂) hb₁Spec hb₂Spec hK₁' hK₂' hS₁' hS₂' hC₁'eq hC₂'eq hC₁'N hC₁'U
-      hC₂'N hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂) (U x₁) (U x₂) (hU x₁) (hU x₂))
+      hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
+        (gaugePhaseEquiv_of_unitary (hω x₁) (U x₁) (hU x₁))
+        (gaugePhaseEquiv_of_unitary (hω x₂) (U x₂) (hU x₂)))
   exact ⟨Equiv.ofBijective σ₀ (Finite.injective_iff_bijective.mp hInj), hdim, ω, U, hω, hU⟩
 
 end MPSTensor.MPOSymmetry

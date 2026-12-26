@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.ObservableTransfer
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Ingredients of the decaying-correlation estimate
@@ -31,8 +36,8 @@ peripheral spectral expansion.
 The two general estimates used alongside these, the Vandermonde window bound
 `Complex.exists_window_le_norm_sum_mul_pow` and the expectation-overlap bound
 `LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`, live in
-`TNLean/Algebra/ExponentialSumWindow.lean` and
-`TNLean/Algebra/ExpectationOverlap.lean`.
+`QICLean/Analysis/Real/UnitModulusPowerSum.lean` and
+`QICLean/Analysis/Norm/ExpectationOverlap.lean`.
 
 The chapter entries are `lem:ldp_observable_transfer_surjective` and
 `lem:ldp_limit_correlator_eigenvalue`.
@@ -58,6 +63,8 @@ trace-preserving gauge. No such physical implication is claimed here.
   2653–2717: the SPT separation argument for which a uniform transfer rate
   is required.
 -/
+
+@[expose] public section
 
 section
 
@@ -105,9 +112,9 @@ lemma exists_physicalObservableTransfer_eq {A : MPSTensor d D} {L : ℕ}
   ext i j
   simp only [Matrix.sum_apply, Matrix.smul_apply, map_sum, Matrix.conjTranspose_single,
     star_one, Matrix.single_mul_mul_single, smul_eq_mul]
-  rw [Finset.sum_eq_single i (fun x _ hx ↦ by simp [hx]) (by simp),
+  rw [Fintype.sum_eq_single i (fun x hx ↦ by simp [hx]),
     Finset.sum_comm,
-    Finset.sum_eq_single j (fun x _ hx ↦ by simp [hx]) (by simp)]
+    Fintype.sum_eq_single j (fun x hx ↦ by simp [hx])]
   refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
   rw [show Matrix.single b e (X b e) = X b e • Matrix.single b e (1 : ℂ) by
     rw [Matrix.smul_single, smul_eq_mul, mul_one], map_smul]
@@ -151,20 +158,8 @@ private theorem compl_pow_apply_centered
     (Z : Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     ((E - fixedPointProj ρ htr) ^ n) (Z - fixedPointProj ρ htr Z) =
       (E ^ n) Z - fixedPointProj ρ htr Z := by
-  have hEP : E (fixedPointProj ρ htr Z) = fixedPointProj ρ htr Z := by
-    simp [fixedPointProj, hFix]
-  have hPE : ∀ k : ℕ, fixedPointProj ρ htr ((E ^ k) Z) = fixedPointProj ρ htr Z := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      simpa [pow_succ', Module.End.mul_apply, fixedPointProj, hTP ((E ^ k) Z)] using ih
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
-    simp only [LinearMap.sub_apply, map_sub, hEP, hPE n, fixedPointProj_idempotent,
-      sub_self, sub_zero, pow_succ', Module.End.mul_apply]
+  simpa using (LinearMap.congr_fun (pow_sub_eq_sub_pow_mul_one_sub (mul_fixedPointProj htr hFix)
+    (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) n) Z).symm
 
 /-- The centered physical contraction equals the two-point expectation minus
 the product of the one-point expectations, for every separation.
@@ -249,7 +244,7 @@ lemma exists_limitCorrelator_eq_pow {A : MPSTensor d D} {L : ℕ}
     induction t with
     | zero => simp
     | succ t ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, LinearMap.sub_apply, hRlam,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, LinearMap.sub_apply, hRlam,
         hP, htrR, zero_smul, sub_zero, smul_smul, pow_succ', mul_comm lam]
   obtain ⟨i, j, hij⟩ : ∃ i j, R i j ≠ 0 := by
     by_contra h

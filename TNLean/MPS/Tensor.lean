@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Defs
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-!
 # The tensor type
@@ -31,6 +33,8 @@ family `Fin d → Matrix (Fin D) (Fin D) ℂ`. The design is `docs/tensor_type_u
 * [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) (Cirac, Pérez-García, Schuch,
   Verstraete), Section 2, the tensors of a translation-invariant matrix product state.
 -/
+
+@[expose] public section
 
 universe u v
 

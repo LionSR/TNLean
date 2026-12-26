@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialActiveRays
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars of the initial mesh
@@ -37,6 +40,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints fineLayerIndices)
 
@@ -153,28 +158,13 @@ theorem initialRegion_isIsolatedStar
   · exact initialRegion_sector_assignment_adjacent_colors_eq_iff
       o k₀ Z C a b hC h₀ k z v hk₀ hz hv s (cellFanNext s)
       (Or.inl ((cellFanEnd_eq_cellFanStart_iff _ _ _ s (cellFanNext s)).mpr rfl))
-  · have hadj (s t : CellFanSlot (fun _ : Fin 4 ↦ true))
-        (_ : cellFanEnd (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) s =
-            cellFanStart (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) t ∨
-          cellFanEnd (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) t =
-            cellFanStart (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) s) :
-        σ s = σ t := by
-      rename_i h
-      rcases h with h | h
-      · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ s t).mp h]
-        exact hn s
-      · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ t s).mp h]
-        exact (hn t).symm
-    obtain ⟨i, hi, -⟩ := exists_unique_initialRegion_of_no_active_sector
-      o k₀ Z C a b hC h₀ k z v hk₀ hz hv hadj
+  · obtain ⟨i, hi, -⟩ := exists_unique_initialRegion_of_no_active_sector
+      o k₀ Z C a b hC h₀ k z v hk₀ hz hv fun s t h ↦ by
+        rcases h with h | h
+        · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ s t).mp h]
+          exact hn s
+        · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ t s).mp h]
+          exact (hn t).symm
     exact ⟨i, (Metric.closedBall_subset_closedBall hρr).trans hi⟩
 
 /-- **Isolated stars of the initial mesh**, for arbitrary belt residues. Let
@@ -229,12 +219,5 @@ theorem initialRepairStage_hasIsolatedStars (o : ℝ × ℝ) (Λ : Finset (ℤ �
     (Classical.choose h) (Classical.choose hb) hC h₀
     ((Classical.choose hM : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) (Classical.choose hS)
     (Classical.choose_spec hS).1
-
-/-- **Isolated stars of the initial mesh.** The constant `a₀ = 1/128` works
-for every width factor, domain, cut, origin and admissible lower scale.
-Source: area-law Section 11, `geometry:initial-stars`, lines 332–349. -/
-theorem initialIsolatedStarsStatement_holds : InitialIsolatedStarsStatement :=
-  ⟨1 / 128, by norm_num, fun C ↦ ⟨0, fun o Λ A k₀ hC h₀ _ ↦
-    initialRepairStage_hasIsolatedStars o Λ A C k₀ hC h₀⟩⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

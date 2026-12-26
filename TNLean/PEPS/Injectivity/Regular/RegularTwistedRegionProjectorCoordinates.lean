@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -31,6 +33,8 @@ It also contains the following results.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix
@@ -90,17 +94,12 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RE (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
-
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem root_translations (R : Finset V)
-    (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
     (u : Edge Γ → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-    (η : RE (Γ := Γ) R → G) (q : RV R → G)
+    (η : RegionIncidentEdge Γ R → G) (q : RegionVertex R → G)
     (hα : ∀ w (f : IncidentEdge Γ w.val),
       (regularRegionCoordinatesEquiv R T hT htree o).symm c w f =
         q w * regularTwistedLabels u w.val
@@ -138,9 +137,9 @@ private theorem root_translations (R : Finset V)
 
 /-- Actual incident labels reconstructed from the common root translation.
 Source: SCP10, lines 1765–1920; weighted extension, lines 2569–2581. -/
-def regularRegionTreeReferenceLabels (R : Finset V) (u : Edge Γ → G) (k : RV R → G)
-    (y : RB (Γ := Γ) R → G) (a : RI (Γ := Γ) R → G) (x : G) :
-    RE (Γ := Γ) R → G := fun e =>
+def regularRegionTreeReferenceLabels (R : Finset V) (u : Edge Γ → G) (k : RegionVertex R → G)
+    (y : RegionBoundaryEdge Γ R → G) (a : RegionInternalEdge Γ R → G) (x : G) :
+    RegionIncidentEdge Γ R → G := fun e =>
   if ht : e.val.val.1 ∈ R then
     k ⟨e.val.val.1, ht⟩ * x⁻¹ *
       (if hh : e.val.val.2 ∈ R then a ⟨e.val, ht, hh⟩ else y ⟨e.val, Or.inl ⟨ht, hh⟩⟩)
@@ -149,24 +148,24 @@ def regularRegionTreeReferenceLabels (R : Finset V) (u : Edge Γ → G) (k : RV 
       y ⟨e.val, Or.inr ⟨ht, e.property.resolve_left ht⟩⟩
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem reference_internal (R : Finset V) (u : Edge Γ → G) (k : RV R → G)
-    (y : RB (Γ := Γ) R → G) (a : RI (Γ := Γ) R → G) (x : G)
-    (e : RI (Γ := Γ) R) :
+private theorem reference_internal (R : Finset V) (u : Edge Γ → G) (k : RegionVertex R → G)
+    (y : RegionBoundaryEdge Γ R → G) (a : RegionInternalEdge Γ R → G) (x : G)
+    (e : RegionInternalEdge Γ R) :
     regularRegionTreeReferenceLabels R u k y a x ⟨e.val, Or.inl e.property.1⟩ =
       k ⟨e.val.val.1, e.property.1⟩ * x⁻¹ * a e := by
   simp only [regularRegionTreeReferenceLabels, dite_eq_left e.property.1, dite_eq_left e.property.2]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem reference_boundary_tail (R : Finset V) (u : Edge Γ → G) (k : RV R → G)
-    (y : RB (Γ := Γ) R → G) (a : RI (Γ := Γ) R → G) (x : G)
+private theorem reference_boundary_tail (R : Finset V) (u : Edge Γ → G) (k : RegionVertex R → G)
+    (y : RegionBoundaryEdge Γ R → G) (a : RegionInternalEdge Γ R → G) (x : G)
     (e : Edge Γ) (ht : e.val.1 ∈ R) (hh : e.val.2 ∉ R) :
     regularRegionTreeReferenceLabels R u k y a x ⟨e, Or.inl ht⟩ =
       k ⟨e.val.1, ht⟩ * x⁻¹ * y ⟨e, Or.inl ⟨ht, hh⟩⟩ := by
   simp only [regularRegionTreeReferenceLabels, dite_eq_left ht, dite_eq_right hh]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem reference_boundary_head (R : Finset V) (u : Edge Γ → G) (k : RV R → G)
-    (y : RB (Γ := Γ) R → G) (a : RI (Γ := Γ) R → G) (x : G)
+private theorem reference_boundary_head (R : Finset V) (u : Edge Γ → G) (k : RegionVertex R → G)
+    (y : RegionBoundaryEdge Γ R → G) (a : RegionInternalEdge Γ R → G) (x : G)
     (e : Edge Γ) (ht : e.val.1 ∉ R) (hh : e.val.2 ∈ R) :
     regularRegionTreeReferenceLabels R u k y a x ⟨e, Or.inr hh⟩ =
       (u e)⁻¹ * k ⟨e.val.2, hh⟩ * x⁻¹ * y ⟨e, Or.inr ⟨ht, hh⟩⟩ := by
@@ -181,10 +180,10 @@ private theorem solve_translation (r x k a η : G)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem compatible_reference (R : Finset V)
-    (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
     (u : Edge Γ → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-    (η : RE (Γ := Γ) R → G) (q : RV R → G)
+    (η : RegionIncidentEdge Γ R → G) (q : RegionVertex R → G)
     (hα : ∀ w (f : IncidentEdge Γ w.val),
       (regularRegionCoordinatesEquiv R T hT htree o).symm c w f =
         q w * regularTwistedLabels u w.val
@@ -220,10 +219,10 @@ private theorem compatible_reference (R : Finset V)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem compatible_cycles (R : Finset V)
-    (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
     (u : Edge Γ → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-    (η : RE (Γ := Γ) R → G) (q : RV R → G)
+    (η : RegionIncidentEdge Γ R → G) (q : RegionVertex R → G)
     (hα : ∀ w (f : IncidentEdge Γ w.val),
       (regularRegionCoordinatesEquiv R T hT htree o).symm c w f =
         q w * regularTwistedLabels u w.val
@@ -249,9 +248,9 @@ private theorem compatible_cycles (R : Finset V)
   exact mul_right_cancel (mul_left_cancel (by simpa only [mul_assoc] using h))
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem reference_boundary_iff (R : Finset V) (u : Edge Γ → G) (k : RV R → G)
-    (y θ : RB (Γ := Γ) R → G) (a : RI (Γ := Γ) R → G) (x : G) :
-    (fun e : RB (Γ := Γ) R => regularRegionTreeReferenceLabels R u k y a x
+private theorem reference_boundary_iff (R : Finset V) (u : Edge Γ → G) (k : RegionVertex R → G)
+    (y θ : RegionBoundaryEdge Γ R → G) (a : RegionInternalEdge Γ R → G) (x : G) :
+    (fun e : RegionBoundaryEdge Γ R => regularRegionTreeReferenceLabels R u k y a x
       ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = θ ↔
         y = x • regularRegionBoundaryTransport R k u θ := by
   constructor
@@ -292,11 +291,11 @@ private theorem reference_boundary_iff (R : Finset V) (u : Edge Γ → G) (k : R
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem reconstruct_compatible (R : Finset V)
-    (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
     (u : Edge Γ → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) (x : G)
     (hz : c.2.2.2 = fun e => x * regularRegionTreeCycleResidual R T hT htree o u e * x⁻¹)
-    (w : RV R) (f : IncidentEdge Γ w.val) :
+    (w : RegionVertex R) (f : IncidentEdge Γ w.val) :
     (regularRegionCoordinatesEquiv R T hT htree o).symm c w f =
       (c.2.2.1.val w * x * ((regularRegionTreeGauge R T hT htree o u).val w)⁻¹) *
         regularTwistedLabels u w.val
@@ -323,7 +322,7 @@ private theorem reconstruct_compatible (R : Finset V)
     subst v
     simp only [regularTwistedLabels, ↓reduceIte]
     by_cases hi : e.val.1 ∈ R
-    · let f : RI (Γ := Γ) R := ⟨e, hi, hv⟩
+    · let f : RegionInternalEdge Γ R := ⟨e, hi, hv⟩
       rw [regularRegionCoordinatesEquiv_symm_internal_head R T hT htree o c f,
         reference_internal R u k c.1 c.2.1 x f]
       dsimp only [f]
@@ -350,7 +349,7 @@ Source: SCP10, lines 1765–1920 and the diagonal insertion of lines 2569–2581
 theorem regularProjectorWeightedTwistedRegionMatrix_coordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (u : Edge Γ → G) (F : (RE (Γ := Γ) R → G) → ℂ)
+    (u : Edge Γ → G) (F : (RegionIncidentEdge Γ R → G) → ℂ)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R u F
@@ -363,13 +362,14 @@ theorem regularProjectorWeightedTwistedRegionMatrix_coordinates (R : Finset V)
           (regularRegionTreeGauge R T hT htree o u).val c.1 c.2.1 x) else 0 := by
   classical
   let k := (regularRegionTreeGauge R T hT htree o u).val
-  let P (p : (RE (Γ := Γ) R → G) × (RV R → G)) : Prop :=
-    (fun e : RB (Γ := Γ) R => p.1 ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = θ ∧
+  let P (p : (RegionIncidentEdge Γ R → G) × (RegionVertex R → G)) : Prop :=
+    (fun e : RegionBoundaryEdge Γ R => p.1 ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R
+      e.property⟩) = θ ∧
       ∀ w (f : IncidentEdge Γ w.val),
         (regularRegionCoordinatesEquiv R T hT htree o).symm c w f = p.2 w *
           regularTwistedLabels u w.val
             (fun e => p.1 ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) f
-  let f : G → (RE (Γ := Γ) R → G) × (RV R → G) := fun x =>
+  let f : G → (RegionIncidentEdge Γ R → G) × (RegionVertex R → G) := fun x =>
     (regularRegionTreeReferenceLabels R u k c.1 c.2.1 x, fun w => c.2.2.1.val w * x * (k w)⁻¹)
   have hroot (x : G) : (f x).2 o = x := by
     simp only [f, k, c.2.2.1.property, regularRegionTreeGauge_root, one_mul, inv_one, mul_one]
@@ -652,68 +652,6 @@ theorem regularProjectorOpenRegionMatrix_coordinates (R : Finset V)
     rw [mul_right_comm (Fintype.card G : ℂ), mul_inv_cancel₀ hκ, one_mul]
   · have hne : c.2.2.2 ≠ fun _ => 1 := hz
     simp only [hz, hne, and_false, ↓reduceIte, Finset.sum_const_zero, mul_zero]
-
-/-- In spanning-tree physical coordinates, the actual untwisted canonical matrix is a positive
-multiple of the boundary projector tensored with one normalized ancillary vector.
-Source: SCP10, regular blocking and its ancillary factors, lines 1840–1920. -/
-theorem regularProjectorOpenRegionMatrix_exists_normalized_ancilla (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R}) :
-    ∃ γ : ℝ, 0 < γ ∧ ∃ φ :
-      (({e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) ×
-        RootedGroupLabels (G := G) o ×
-        ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
-          ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G)) → ℂ,
-      ∑ a, ∑ r, ∑ z, star (φ (a, r, z)) * φ (a, r, z) = 1 ∧
-        ∀ (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
-        (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
-        regularProjectorTwistedRegionMatrix R (fun _ => 1)
-            ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
-          (γ : ℂ) * regularLegProjector {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} c.1 θ *
-            φ c.2 := by
-  classical
-  let A := ({e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) × RootedGroupLabels (G := G) o
-  let _ : Nonempty (RootedGroupLabels (G := G) o) := ⟨⟨1, rfl⟩⟩
-  have hN : 0 < (Fintype.card A : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-  let b := Real.sqrt (Fintype.card A : ℝ)
-  have hb : 0 < b := Real.sqrt_pos.mpr hN
-  let β : ℂ := (b : ℂ)⁻¹
-  let φ := fun s : ({e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) ×
-      RootedGroupLabels (G := G) o ×
-      ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
-        ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G) =>
-    β * (if s.2.2 = 1 then 1 else 0)
-  have hβ : star β = β := by simp [β]
-  have hββ : β * β = (Fintype.card A : ℂ)⁻¹ := by
-    simpa only [Complex.ofReal_natCast] using
-      Complex.ofReal_sqrt_inv_mul_self (Fintype.card A : ℝ) hN.le
-  have hnorm : ∑ a, ∑ r, ∑ z, star (φ (a, r, z)) * φ (a, r, z) = 1 := by
-    simp only [φ]
-    simp only [star_mul, hβ, apply_ite, star_one, star_zero]
-    simp only [ite_mul, mul_one, mul_zero, zero_mul]
-    simp only [Fintype.sum_ite_eq', Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [← mul_assoc, ← Nat.cast_mul, ← Fintype.card_prod]
-    simp only [↓reduceIte, one_mul, hββ]
-    exact mul_inv_cancel₀
-      (show (Fintype.card A : ℂ) ≠ 0 from Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
-  let γ : ℝ := (Fintype.card G : ℝ) * (Fintype.card G : ℝ)⁻¹ ^ R.card * b
-  have hκ : 0 < (Fintype.card G : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-  refine ⟨γ, mul_pos (mul_pos hκ (pow_pos (inv_pos.mpr hκ) _)) hb, φ, hnorm, ?_⟩
-  intro c θ
-  rw [regularProjectorOpenRegionMatrix_coordinates R T hT htree o c θ]
-  have hb0 : (b : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hb.ne'
-  have hbβ : (b : ℂ) * β = 1 := mul_inv_cancel₀ hb0
-  dsimp only [γ]
-  simp only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_inv,
-    Complex.ofReal_natCast, φ]
-  by_cases hz : c.2.2.2 = 1
-  · simp only [hz, ↓reduceIte, mul_one]
-    calc
-      _ = ((Fintype.card G : ℂ) * (Fintype.card G : ℂ)⁻¹ ^ R.card) *
-          regularLegProjector {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} c.1 θ *
-          ((b : ℂ) * β) := by rw [hbβ, mul_one]
-      _ = _ := by ring
-  · simp only [hz, ↓reduceIte, mul_zero]
 
 end UntwistedCoordinates
 

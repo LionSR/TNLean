@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 
 /-!
 # Storage of rational open-chain tensor parameters
@@ -18,6 +20,8 @@ The finite index spaces are specified by the open-chain representation.
 The estimates concern its scalar and tensor entries, and assert no cost
 for constructing the representation or performing arithmetic on it.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

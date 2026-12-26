@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The doubling iteration of Hastings' area-law proof
@@ -40,6 +41,8 @@ intervals fit in the window, `2 l ≤ l₀`, and the constants satisfy `1 < 2 C�
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.Hastings
 
@@ -82,11 +85,11 @@ theorem sum_exp_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) {l�
         _ ≤ _ := Real.exp_le_exp.mpr ht
     have : r * Real.exp (l₁ / ξ') = 1 := by
       rw [← Real.exp_add]; simp
-    nlinarith
+    nlinarith only [hr0, hexp, this]
   have hr1 : r < 1 := by nlinarith
   have hterm : ∀ n ∈ range N, Real.exp (-(2 ^ n * l₁ / ξ')) ≤ r * r ^ n := by
     intro n _
-    rw [← pow_succ', ← Real.exp_nat_mul]
+    rw [← pow_succ', ← Real.exp_natCast_mul]
     apply Real.exp_le_exp.mpr
     have h2 : ((n + 1 : ℕ) : ℝ) ≤ 2 ^ n := by exact_mod_cast Nat.lt_two_pow_self
     have hl : 0 ≤ l₁ / ξ' :=
@@ -110,7 +113,7 @@ theorem sum_exp_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) {l�
   have hkey : C₁ * (r / (1 - r)) * (2 * Real.log x) ≤ 1 := by
     have : C₁ * (r / (1 - r)) * (2 * Real.log x) = r * (x * Real.log x) / (1 - r) := by
       simp only [x]; field_simp
-    rw [this, div_le_one h1r]; nlinarith
+    rw [this, div_le_one h1r]; nlinarith only [hr0, hrx, hxl]
   have hξ₀ : 1 / doublingStartLength ξ' C₁ = 1 / (2 * Real.log x) / ξ' := by
     change 1 / (2 * ξ' * Real.log x) = _; field_simp
   rw [hξ₀]
@@ -169,7 +172,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
       have hcast : ((2 ^ (N + 1) * l₁ : ℕ) : ℝ) = 2 * ((2 ^ N * l₁ : ℕ) : ℝ) := by
         push_cast; ring
       have hle : ((2 ^ N * l₁ : ℕ) : ℝ) ≤ l₀ := by
-        have : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
         linarith
       have h2 : 2 ^ (N + 1) * l₁ = 2 * (2 ^ N * l₁) := by ring
       have hc := hclaim _ (hcast ▸ h)
@@ -190,7 +192,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
         push_cast; field_simp; ring
       rw [expand]; linarith
   refine (key N hN).trans ?_
-  have hm : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
   gcongr
   rw [Finset.sum_add_distrib]
   have h1 := sum_exp_le hξ' hC₁ hl₁ N
@@ -230,7 +231,7 @@ theorem lt_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
     have hC0 : 0 < C₁ := by linarith
     have : Real.log C₁ < Real.log (2 * C₁) := Real.log_lt_log hC0 (by linarith)
     rw [div_lt_div_iff₀ hξ₀ (by positivity)]
-    simp only [ξ₀, doublingStartLength]; nlinarith
+    simp only [ξ₀, doublingStartLength]; nlinarith only [hξ', this]
   have hneg : Real.log D - M / (2 * ξ') + (2 + Real.log C₁ + C₂) / ξ₀ < 0 := by
     have e1 : (2 + Real.log C₁ + C₂) / ξ₀ = (2 + C₂) / ξ₀ + Real.log C₁ / ξ₀ := by
       ring
@@ -241,6 +242,6 @@ theorem lt_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
       gcongr
     linarith
   have hpos' : (0 : ℝ) < ((2 ^ M * l₁ : ℕ) : ℝ) := by push_cast; positivity
-  nlinarith
+  nlinarith only [hS, h0, hneg, hpos']
 
 end TNLean.MPS.AreaLaw.Hastings

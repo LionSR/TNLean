@@ -1,23 +1,23 @@
 \section{Small-patch rewrites as allowed monomials}
 \label{sec:peps_small_rewrite_monomials}
-The statements below formalize the last step of the proof of the second
+This is the last step of the proof of the second
 assertion of Lemma~6.3 of \cite{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{05-frames.tex}, lines 262--273 and 306--316: every product term of the
 truncated branch expansion
 (Lemma~\ref{thm:peps_frame_small_rewrite_product_terms}) is a monomial
 allowed by \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} on the registers of the
 frames, one register per site and per tag
-(Definition~\ref{def:peps_frame_registers}). The number of monomials is bounded
-by the number of branches times $k^{2m}$; it is polynomial in $L$ once the
-number of cylinder terms of each patch and each affected hole is polynomial in $L$ and $m$,
-$r_{\rm old}$, $r_{\rm new}$ and the specified list of parties are bounded,
-as shown in
+(Definition~\ref{def:peps_frame_registers}). Their number is polynomial in $L$ under the conditions of
 Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
 
 Throughout, $\Lambda$ is a finite set of sites, each with a site register
 $\C^q$, and operators on $\mathcal H_\Lambda$ are written in the
 coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 
+\begin{tntensors}
+    \tndeclare{v}{block, blue, tall=2, left*2, right=none}
+    \tndeclare{\bar w}{block, orange, tall=2, right*2, left=none}
+\end{tntensors}
 \begin{lemma}[A rank-one map on two registers with a change of owners]
     \label{lem:peps_rank_one_chain}
     \lean{TNLean.PEPS.EncodedFrame.privateBra,
@@ -34,7 +34,11 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
     monomial on $S$ whose pair-source and pair-effect counts add.
     For unit vectors $v,w\in\C^\alpha\otimes\C^\beta$, the map $\ket v\bra w$ from a register
     $\C^\alpha$ of $p_A$ and a register $\C^\beta$ of $p_B$ to output registers held by $p_A'$ and $p_B'$
-    (tensored with $\id$ elsewhere) is an allowed monomial using only
+    (tensored with $\id$ elsewhere),
+    \begin{tnmath}
+        \[ \ket v\bra w\otimes\id = \tn[left={p_A',p_B',},right={p_A,p_B,}]{ v & \bar w \\ & \\ - & - }\,, \]
+    \end{tnmath}
+    is an allowed monomial using only
     $\{p_A,p_B,p_A',p_B'\}$: $\bra w$ is a normalized pair effect if
     $p_A\ne p_B$ and a private contraction at $p_A$ if $p_A=p_B$, while
     $\ket v$ is a normalized pair source if $p_A'\ne p_B'$ and a private
@@ -103,7 +107,6 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
         TNLean.PEPS.EncodedFrame.zeroGroupVec_apply,
         TNLean.PEPS.EncodedFrame.exists_braVertexBlock,
         TNLean.PEPS.EncodedFrame.exists_ketVertexBlock,
-        TNLean.PEPS.EncodedFrame.prod_map_one_kronecker,
         TNLean.PEPS.EncodedFrame.exists_monomial_listProd,
         TNLean.PEPS.EncodedFrame.exists_zeroChain}
     \leanok
@@ -148,10 +151,9 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
     In the network of $L_0\cdots L_{n-1}$ from Lemma~\ref{lem:peps_frame_chain_network} with $W=\bigcup_{j=0}^{n-1}S_j$,
     an open input leg at $x\in W$ belongs to the first applied bra containing $x$, an open output
     leg to the last applied ket containing $x$, and a leg at $x\in W$ is fixed if and only if it is not open. For any choice of truncation vectors on the open-leg groups in Lemma~\ref{lem:peps_frame_chain_truncation}, the resulting product term $T$ satisfies
-    \begin{align}
+    \begin{align*}
         T=\sigma\,K_1\cdots K_n\,Z\,B_1\cdots B_n,
-        \label{eq:peps_product_term_blocks}
-    \end{align}
+    \end{align*}
     where $B_j$ is the block $(\ket0\bra{w_j})_{O^{\rm in}_j}\otimes\id$ on the open input legs $O^{\rm in}_j$ of the $j$-th bra, $K_j$ is $(\ket{v_j}\bra0)_{O^{\rm out}_j}\otimes\id$ on the open output legs $O^{\rm out}_j$ of the $j$-th ket, $Z$ is the product of the one-site zero
     blocks on $W$, and $\sigma$ is the product of the scalar values at vertices without open legs.
 \end{lemma}

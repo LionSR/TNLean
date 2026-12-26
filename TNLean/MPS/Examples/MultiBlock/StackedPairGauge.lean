@@ -3,14 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 
 /-!
 # The adapted inner-bond basis shared by stacked pair products
 
-**Source.** None: this is infrastructure of this development for two worked examples of the
+**Source.** None: this is auxiliary material of this development for two worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Two length-dependent renormalization fixed points of this development are
@@ -47,6 +47,8 @@ The two examples are examples 1 (lines 94–203) and 4 (lines 463–532) of
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, and the shared adapted basis is
 its §1.3, lines 146–176; these are verification records, not a source.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -114,7 +116,7 @@ def pairJ : Fin 2 → Fin 4 := ![0, 1]
 /-- The labelling of the adapted basis of the inner bond by the two weighted slots and the two
 remaining basis vectors. -/
 def pairRho : {s // s ∈ pairSlots} ⊕ Fin 2 ≃ Fin 4 where
-  toFun := Sum.elim (fun s => pairJ s.1) ![2, 3]
+  toFun := Sum.elim (fun s => pairJ s.val) ![2, 3]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
@@ -123,7 +125,7 @@ def pairRho : {s // s ∈ pairSlots} ⊕ Fin 2 ≃ Fin 4 where
   left_inv := by decide
   right_inv := by decide
 
-theorem pairRho_inl (s : {s // s ∈ pairSlots}) : pairRho (Sum.inl s) = pairJ s.1 := rfl
+theorem pairRho_inl (s : {s // s ∈ pairSlots}) : pairRho (Sum.inl s) = pairJ s.val := rfl
 
 /-- The two rank-one idempotents of the inner bond, over the integers: twice the Bell
 projectors. -/
@@ -186,6 +188,52 @@ theorem stackedPair_letter_identity {B : MPTensor α (Fin 16)} {C : Fin 2 → MP
         rw [Finset.smul_sum]
         refine Finset.sum_congr rfl fun s _ => ?_
         rw [smul_smul, hscal s, mul_comm]
+
+/-! ### Letter identities of products of tensor pairs -/
+
+/-- The Kronecker product of two one-bond matrices, in the coordinates `Fin 4` of a pair. -/
+def pairKron (P Q : Matrix (Fin 2) (Fin 2) ℤ) : Matrix (Fin 4) (Fin 4) ℤ :=
+  (P ⊗ₖ Q).submatrix (finProdFinEquiv (m := 2) (n := 2)).symm
+    (finProdFinEquiv (m := 2) (n := 2)).symm
+
+private theorem pairReorder_symm_pair (L₁ R₁ L₂ R₂ : Fin 2) :
+    pairReorder.symm (finProdFinEquiv (m := 4) (n := 4)
+        (finProdFinEquiv (m := 2) (n := 2) (L₁, R₁),
+          finProdFinEquiv (m := 2) (n := 2) (L₂, R₂))) =
+      (finProdFinEquiv (m := 2) (n := 2) (R₁, L₂), finProdFinEquiv (m := 2) (n := 2) (L₁, R₂)) := by
+  revert L₁ R₁ L₂ R₂
+  decide
+
+/-- **The integer letter identity from its inner bond.** If the letters of the two stacked
+tensors are products `P ⊗ U_j` and `V_j ⊗ Q`, the outer factors `P` and `Q` pass through the
+stacked product, and its letter identity reduces to the identity
+`2 ∑_j U_j ⊗ V_j = ∑_s k_s t_s Π_s` between four-by-four matrices on the inner bond. -/
+theorem stackedPair_int_identity {ι : Type*} [Fintype ι] (P Q : Matrix (Fin 2) (Fin 2) ℤ)
+    (U V : ι → Matrix (Fin 2) (Fin 2) ℤ) (k t : Fin 2 → ℤ)
+    (h : (2 : ℤ) • ∑ j, pairKron (U j) (V j) = ∑ s, (k s * t s) • pairProjInt s) :
+    (2 : ℤ) • (∑ j, pairKron P (U j) ⊗ₖ pairKron (V j) Q).submatrix
+        (finProdFinEquiv (m := 4) (n := 4)).symm (finProdFinEquiv (m := 4) (n := 4)).symm =
+      ∑ s, k s • (pairProjInt s ⊗ₖ (t s • pairKron P Q)).submatrix
+        pairReorder.symm pairReorder.symm := by
+  ext x y
+  obtain ⟨⟨x₁, x₂⟩, rfl⟩ := (finProdFinEquiv (m := 4) (n := 4)).surjective x
+  obtain ⟨⟨L₁, R₁⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective x₁
+  obtain ⟨⟨L₂, R₂⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective x₂
+  obtain ⟨⟨y₁, y₂⟩, rfl⟩ := (finProdFinEquiv (m := 4) (n := 4)).surjective y
+  obtain ⟨⟨L₁', R₁'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective y₁
+  obtain ⟨⟨L₂', R₂'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective y₂
+  have hin := congrFun (congrFun h (finProdFinEquiv (m := 2) (n := 2) (R₁, L₂)))
+    (finProdFinEquiv (m := 2) (n := 2) (R₁', L₂'))
+  simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.submatrix_apply, pairKron,
+    Matrix.kroneckerMap_apply, Equiv.symm_apply_apply, pairReorder_symm_pair, smul_eq_mul]
+    at hin ⊢
+  calc 2 * ∑ j, P L₁ L₁' * U j R₁ R₁' * (V j L₂ L₂' * Q R₂ R₂')
+      = P L₁ L₁' * Q R₂ R₂' * (2 * ∑ j, U j R₁ R₁' * V j L₂ L₂') := by
+        simp only [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ => by ring
+    _ = _ := by
+        rw [hin, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun s _ => by ring
 
 /-! ### Normality at blocking length one -/
 

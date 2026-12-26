@@ -3,15 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol
@@ -24,17 +31,15 @@ Source: SCP10, arXiv:1001.3807, §§6.6 & 7 (`paper_v3.tex`, lines 2560–2615, 
 `height ≥ 4` on `Θ`-weighted semi-regular states; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator ComplexOrder
 open ManyBody (Edge)
 namespace TNLean.PEPS
 /-! ## Operator transport through bond maps and `torusSemiRegularBondMap` -/
 section OperatorTransport
-
-private theorem dot_re_eq_normSq_sr {α : Type*} [Fintype α] (φ : α → ℂ) :
-    (star φ ⬝ᵥ φ).re = ‖WithLp.toLp 2 φ‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]; simp only [dotProduct, Pi.star_apply, Complex.re_sum,
-    RCLike.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
 
 /-- Pull back a physical operator along a bond map `V` by `Vᴴ * O * V`. Source: SCP10, §7. -/
 def bondConjugate {α β : Type*} [Fintype β] (V : Matrix β α ℂ) (O : Matrix β β ℂ) :
@@ -76,7 +81,7 @@ private theorem l2_opNorm_le_one_of_isIsometry {α γ : Type*} [Fintype α] [Fin
   have hre := congrArg Complex.re (show star (J *ᵥ x.ofLp) ⬝ᵥ (J *ᵥ x.ofLp) =
       star x.ofLp ⬝ᵥ x.ofLp by
     rw [Matrix.star_dotProduct_mulVec, Matrix.mulVec_mulVec, hJ, Matrix.one_mulVec])
-  rw [dot_re_eq_normSq_sr, dot_re_eq_normSq_sr, WithLp.toLp_ofLp] at hre; exact hre.le
+  rw [dot_re_eq_normSq, dot_re_eq_normSq, WithLp.toLp_ofLp] at hre; exact hre.le
 
 /-- Operator properties preserved by conjugation along a partial isometry `V` (`Vᴴ V = J Jᴴ`,
 `J` isometric): Hermiticity, positivity, `L²` norm contraction, unitary contraction, and
@@ -114,12 +119,6 @@ theorem bondConjugate_partialIsometry_props {α β γ : Type*} [Fintype α] [Fin
       (Matrix.mem_unitaryGroup_iff'.mp hU)), fun hViso P hP => by
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc Vᴴ V, hViso, Matrix.one_mul, ← Matrix.mul_assoc P P, hP]⟩
-
-private theorem reindex_mul {α β γ α' β' γ' : Type*} [Fintype β] [Fintype β']
-    (e₁ : α ≃ α') (e₂ : β ≃ β') (e₃ : γ ≃ γ')
-    (A : Matrix α β ℂ) (B : Matrix β γ ℂ) :
-    Matrix.reindex e₁ e₃ (A * B) = Matrix.reindex e₁ e₂ A * Matrix.reindex e₂ e₃ B := by
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
 
 private theorem piKronecker_gram {E α β γ : Type*} [Fintype E] [DecidableEq E] [Fintype β]
     [Fintype γ] {F : Matrix β α ℂ} {J : Matrix α γ ℂ} (h : Fᴴ * F = J * Jᴴ) :
@@ -165,7 +164,8 @@ theorem bondConjugate_piKronecker_place_mulVec_of_mem_range {Site : Type*} [Fint
     rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
     congr 1; funext ⟨w, hw⟩; rw [hgram w hw, Matrix.mul_assoc, hJ w hw, Matrix.mul_one]
   simp only [bondConjugate]
-  rw [reindex_mul _ eX _, reindex_mul _ eX _, reindex_mul _ eY _, reindex_mul _ eY _,
+  rw [← Matrix.reindex_mul_reindex _ eX _, ← Matrix.reindex_mul_reindex _ eX _,
+    ← Matrix.reindex_mul_reindex _ eY _, ← Matrix.reindex_mul_reindex _ eY _,
     ← Matrix.conjTranspose_reindex, ManyBody.reindex_cutEquiv_piKronecker,
     ManyBody.reindex_cutEquiv_piKronecker,
     show Matrix.reindex eY eY (ManyBody.place S B) = _ from ManyBody.cutOperator_place B,
@@ -192,7 +192,7 @@ theorem bondConjugate_piKronecker_place {Site : Type*} [Fintype Site] [Decidable
 
 /-- Regional operator transport through `torusSemiRegularBondMap d Q` and its isometric extension
 `𝒯`: preserves norms, Hermiticity, positivity, projections, overlaps, locality (SCP10 §7). -/
-theorem torusSemiRegularBondMap_conjugate_place {G I : Type*} [Group G] [Fintype G]
+theorem torusSemiRegularBondMap_conjugate_place {G I : Type*} [Fintype G]
     [DecidableEq G] [Fintype I] [DecidableEq I] {width height : ℕ} [NeZero width] [NeZero height]
     (d : I → ℕ) (hd : ∀ i, 0 < d i) (Q : Matrix G (Σ i, Fin (d i) × Fin (d i)) ℂ)
     (hQ : Q.IsIsometry) (S : Finset (TorusVertex width height × Bool))
@@ -299,11 +299,12 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         · rw [Fintype.sum_prod_type]; simp only [Matrix.blockDiagonal'_apply_eq,
             Matrix.kronecker_apply, Matrix.one_apply, ↓reduceDIte]
           by_cases heb : e = b
-          · subst e; simp
+          · subst e; simp only [↓reduceIte, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+              Finset.sum_ite_eq', Finset.mem_univ]
           · simp [heb]
         · exact fun k _ hki => Finset.sum_eq_zero fun _ _ => by
             rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hki), zero_mul]
-        · simp
+        · exact fun h => (h (Finset.mem_univ _)).elim
       · rw [dite_eq_right hji, Fintype.sum_sigma]
         refine (Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun _ _ => ?_).symm
         by_cases hkj : j = k
@@ -330,10 +331,11 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         · simp [emb, hji], Matrix.mulVec_single_one]⟩
     have hchar := (Representation.char_iso eS).symm
     rw [show F.range.toRepresentation.character 1 = (d i : ℂ) by
-      rw [hchar, Representation.char_one]; simp, hchar, hmult i] at hsq
+      rw [hchar, Representation.char_one, Module.finrank_fin_fun], hchar, hmult i] at hsq
     rw [show thetaMatrix U ^ 2 = LinearMap.toMatrix' (Representation.thetaOperator ρ ^ 2) by
       rw [pow_two, pow_two, thetaMatrix, ← LinearMap.toMatrix'_comp]; rfl,
-      LinearMap.toMatrix'_mulVec, hsq]; simp
+      LinearMap.toMatrix'_mulVec, hsq]; simp only [Complex.natCast_re, Nat.cast_nonneg,
+        Real.sqrt_div, Complex.ofReal_div]
   have hthetaQ : thetaMatrix U ^ 2 * Q = Q * Matrix.blockDiagonal' (fun i =>
       (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) •
         (1 : Matrix (Fin (d i) × Fin (m i)) (Fin (d i) × Fin (m i)) ℂ)) := by
@@ -345,7 +347,7 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         Pi.smul_apply, Matrix.col_apply]; ring
     · exact fun k _ hki => Finset.sum_eq_zero fun _ _ => by
         rw [Matrix.blockDiagonal'_apply_ne _ _ _ hki, mul_zero]
-    · simp
+    · exact fun h => (h (Finset.mem_univ _)).elim
   rw [hreg g, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hthetaQ, Matrix.mul_assoc Q]
   congr 2; simp only [blockMultiplicityRepresentation, MonoidHom.coe_mk, OneHom.coe_mk,
     ← Matrix.blockDiagonal'_mul]; congr 1; funext i; rw [Matrix.smul_mul, Matrix.one_mul]
@@ -497,11 +499,7 @@ end SemiRegularBondTransport
 /-! ## Torus bond coordinates, semi-regular braid protocol, and experiments -/
 section SemiRegularBraidExperiment
 
-variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (4 < width)] [Fact (3 < height)]
-private local instance : Fact (2 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (2 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
-private local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
+variable {width height : ℕ} [Fact (4 < width)] [Fact (3 < height)]
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -583,6 +581,7 @@ theorem reindex_torusRegularBondEquiv_place_mem_supportedOperators
       (Fintype.equivFin _) (torusIncidentCoordinatesEquiv v _) ↔ _
     rw [(Fintype.equivFin _).injective.eq_iff, (torusIncidentCoordinatesEquiv v).injective.eq_iff,
       funext_iff]
+    exact Iff.rfl
   have hcoord {σ τ : Edge Γₜ → G × G} {v : TV} (f : IncidentEdge Γₜ v)
       (h : σ f.val = τ f.val) :
       graphSiteBondEndpointEquiv.symm σ v f = graphSiteBondEndpointEquiv.symm τ v f := by
@@ -621,7 +620,7 @@ def torusChargeBraidEdgeFootprint (v : TV) : Finset (Edge Γₜ) :=
 
 /-- Initial closed-torus flux-string state for an arbitrary unitary semi-regular representation
 `U` with fourth-root weight `Θ`, expressed in bond coordinates. Source: SCP10, §§6.6 & 7. -/
-def semiRegularTorusChargeBraidInitialState {G X : Type*} [Group G] [Fintype G] [DecidableEq G]
+def semiRegularTorusChargeBraidInitialState {G X : Type*} [Group G] [Fintype G]
     [Fintype X] [DecidableEq X] (U : G →* Matrix X X ℂ) (v : TV) (k : G) :
     (Edge Γₜ → X × X) → ℂ :=
   graphBondRegrouping (Γ := Γₜ) (graphInsertedBondNetwork
@@ -694,8 +693,8 @@ theorem stage_mem_supportedOperators {v : TV} (P : Prot v) :
   have hU2 := Finset.subset_union_left.trans hU1; have hU3 := Finset.subset_union_left.trans hU2
   have hU4 := Finset.subset_union_left.trans hU3
   have hfwd : P.fwdOp ∈ S₀ := by
-    rw [fwdOp, TorusChargeFluxBraidProtocol.fwdOp, reindex_mul _ eB, reindex_mul _ eB,
-      reindex_mul _ eB]
+    rw [fwdOp, TorusChargeFluxBraidProtocol.fwdOp, ← Matrix.reindex_mul_reindex _ eB,
+      ← Matrix.reindex_mul_reindex _ eB, ← Matrix.reindex_mul_reindex _ eB]
     exact mul_mem (mul_mem (mul_mem (hpl (Finset.subset_union_right.trans hU1) P.reg.h2)
       (hpl (Finset.subset_union_right.trans hU2) P.reg.v2))
       (hpl (Finset.subset_union_right.trans hU3) P.reg.v1))
@@ -733,15 +732,7 @@ theorem norm_character_eq_finrank_of_mem_center {G : Type*} [Group G]
   have hd : (0 : ℝ) < Module.finrank ℂ H :=
     Nat.cast_pos.mpr (Representation.finrank_pos_of_isIrreducible σ)
   rw [norm_div, Complex.norm_natCast, div_pow, div_eq_one_iff_eq (pow_ne_zero 2 hd.ne')] at h1
-  nlinarith [norm_nonneg (σ.character k)]
-
-private theorem reindex_mem_unitaryGroup {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (e : α ≃ β) {U : Matrix α α ℂ}
-    (hU : U ∈ Matrix.unitaryGroup α ℂ) :
-    Matrix.reindex e e U ∈ Matrix.unitaryGroup β ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex,
-    ← reindex_mul _ e, ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp hU,
-    Matrix.reindex_apply, Matrix.submatrix_one_equiv]
+  nlinarith only [h1, norm_nonneg (σ.character k)]
 
 section MainBraidTheorems
 variable {G X : Type*} [Group G] [Fintype G] [DecidableEq G] [Fintype X] [DecidableEq X]
@@ -807,15 +798,17 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   have hbraid_re : P.braidOp = Matrix.reindex eB eB P_reg.braidOp := by
     rw [braidOp, TorusChargeFluxBraidProtocol.braidOp, fwdOp, crossOp, prepOp,
       Matrix.conjTranspose_reindex]
-    dsimp only [P]; rw [← reindex_mul _ eB, ← reindex_mul _ eB, ← reindex_mul _ eB]
+    dsimp only [P]
+    rw [Matrix.reindex_mul_reindex _ eB, Matrix.reindex_mul_reindex _ eB,
+      Matrix.reindex_mul_reindex _ eB]
   have hU_braid : P.braidOp ∈ Matrix.unitaryGroup _ ℂ :=
-    hbraid_re ▸ reindex_mem_unitaryGroup eB hU_b
+    hbraid_re ▸ Matrix.reindex_mem_unitaryGroup eB _ hU_b
   have hMhp (b : Bool) : (P.measOp b).IsHermitian ∧ (P.measOp b).PosSemidef :=
     have hP : (P.measOp b).PosSemidef := by
       simpa only [measOp, Matrix.reindex_apply] using (hM_hp b).2.submatrix eB.symm
     ⟨hP.isHermitian, hP⟩
   have hMmul (b r : Bool) : P.measOp b * P.measOp r = if b = r then P.measOp b else 0 := by
-    rw [measOp, measOp, ← reindex_mul _ eB, hM_mul b r]; split_ifs <;> rfl
+    rw [measOp, measOp, Matrix.reindex_mul_reindex _ eB, hM_mul b r]; split_ifs <;> rfl
   have hMsum : P.measOp true + P.measOp false = 1 := by
     ext i j; simpa only [P, measOp, Matrix.reindex_apply, Matrix.add_apply, Matrix.submatrix_apply,
       Matrix.one_apply, eB.symm.injective.eq_iff] using
@@ -830,9 +823,9 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   have hrejP : P.rejectEffectOp.PosSemidef := by rw [rejectEffectOp, returnEffectOp]; exact hPOVM.2
   obtain ⟨K_ret, hK_ret⟩ :=
     ManyBody.exists_eq_place_of_mem_supportedOperators P.stage_mem_supportedOperators.2.2.2.2
-  refine ⟨P, reindex_mem_unitaryGroup eB hU_p, reindex_mem_unitaryGroup eB hU_f,
-    reindex_mem_unitaryGroup eB hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian, hretP,
-    hrejP.isHermitian, hrejP, by rw [rejectEffectOp]; exact add_sub_cancel ..,
+  refine ⟨P, Matrix.reindex_mem_unitaryGroup eB _ hU_p, Matrix.reindex_mem_unitaryGroup eB _ hU_f,
+    Matrix.reindex_mem_unitaryGroup eB _ hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian,
+    hretP, hrejP.isHermitian, hrejP, by rw [rejectEffectOp]; exact add_sub_cancel ..,
     ⟨bondConjugate (Matrix.piKronecker (fun _ : {e : Edge Γₜ //
         e ∈ torusChargeBraidEdgeFootprint v} => B_tr)) K_ret, fun k => by
       have hψ := (htrans_u (torusSweptStringInitialOperators v k 1)).1
@@ -843,7 +836,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   let toBond : ((TV → Fin (torusRegPhysicalDim G)) → ℂ) → (Edge Γₜ → G × G) → ℂ :=
     fun φ β => φ (eB.symm β)
   have htoBond_norm (φ) : ‖WithLp.toLp 2 (toBond φ)‖ ^ 2 = ‖WithLp.toLp 2 φ‖ ^ 2 := by
-    simpa only [dot_re_eq_normSq_sr] using congrArg Complex.re
+    simpa only [dot_re_eq_normSq] using congrArg Complex.re
       (show star (toBond φ) ⬝ᵥ toBond φ = star φ ⬝ᵥ φ by
         simpa only [dotProduct, Pi.star_apply, toBond] using
           eB.symm.sum_comp fun s => star (φ s) * φ s)
@@ -878,7 +871,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
     rw [show physicalProductMap (Edge Γₜ) B_tr ψ_init = toBond ψr_init by
         rw [physicalProductMap, Matrix.mulVecLin_apply, physicalProductMatrix_eq_piKronecker]
         exact hψlift,
-      dot_re_eq_normSq_sr, dot_re_eq_normSq_sr, htoBond_norm] at h1; exact h1.symm
+      dot_re_eq_normSq, dot_re_eq_normSq, htoBond_norm] at h1; exact h1.symm
   have hinit_pos : 0 < ‖WithLp.toLp 2 ψ_init‖ ^ 2 := hnorm_init ▸ hreg_pos
   have hret : P.measOp true *ᵥ ψ_final =
       (σ.character k⁻¹ / (Module.finrank ℂ H : ℂ)) • ψ_prep := by
@@ -900,7 +893,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       conv_lhs => rw [← show (P.measOp true)ᴴ * P.measOp true = P.measOp true by
         rw [(hMhp true).1.eq, hMmul true true, ite_eq_left rfl]]
       rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec,
-        Matrix.conjTranspose_conjTranspose], dot_re_eq_normSq_sr]
+        Matrix.conjTranspose_conjTranspose], dot_re_eq_normSq]
   refine ⟨fun hz => by rw [hz] at hinit_pos; simp at hinit_pos, hinit_pos,
     by rw [hψlift, htoBond_norm, hnorm_init], by rw [hψprep, htoBond_norm, hreg_n1, hnorm_init],
     by rw [hψtrans, htoBond_norm, hreg_n2, hnorm_init],
@@ -910,7 +903,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       Matrix.sub_mulVec, Matrix.one_mulVec, hret], hret_num, hret_prob,
     by rw [hmeas false, htoBond_norm, hnorm_init, hreg_rejp], by rw [hpovm_ret, hret_prob],
     by rw [rejectEffectOp, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, Complex.sub_re,
-      dot_re_eq_normSq_sr, hpovm_ret, sub_div, div_self hinit_pos.ne', hret_prob]⟩
+      dot_re_eq_normSq, hpovm_ret, sub_div, div_self hinit_pos.ne', hret_prob]⟩
 
 /-- Three physical regimes of the semi-regular braid experiment: (1) trivial flux `k = 1`
 (`p = 1`, unchanged state); (2) abelian/central flux `‖χ(k)‖ = dim χ` (`dim χ = 1` or `k ∈ Z(G)`:
@@ -976,12 +969,12 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
   · intro hdim k
     have h1 := (norm_character_div_finrank_sq_eq_one_of_finrank_eq_one σ hσ hdim k).1
     rw [norm_div, Complex.norm_natCast, hdim, Nat.cast_one, div_one] at h1
-    rw [hdim, Nat.cast_one]; nlinarith [norm_nonneg (σ.character k)]
+    rw [hdim, Nat.cast_one]; nlinarith only [h1, norm_nonneg (σ.character k)]
   · intro k hlt ψ₀ ψf
     obtain ⟨_, _, _, _, _, _, _, _, _, _, hprob, hrejp, _, _⟩ := hexp k
     have hsq_lt : ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2 < 1 := by
       rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)]
-      nlinarith [norm_nonneg (σ.character k)]
+      exact pow_lt_pow_left₀ hlt (norm_nonneg _) two_ne_zero
     have hrp :
         0 < ‖WithLp.toLp 2 (P.measOp false *ᵥ ψf)‖ ^ 2 / ‖WithLp.toLp 2 ψ₀‖ ^ 2 :=
       hrejp ▸ by linarith
@@ -990,7 +983,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
     have hlt_sq :=
       norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center σ hσ hfaith hnc
     rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)] at hlt_sq
-    nlinarith [norm_nonneg (σ.character k)]
+    exact lt_of_pow_lt_pow_left₀ 2 hd_pos.le hlt_sq
 
 end MainBraidTheorems
 end SemiRegularBraidExperiment

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+public import TNLean.MPS.Operator.Defs
 import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
 
 /-!
 # Consecutive operator cut ranks of periodic MPOs
@@ -27,6 +31,8 @@ Sources: arXiv:2508.08160v2, `references/2508.08160/main.tex`,
 `D * D`); Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSPreparation
 open scoped BigOperators
@@ -199,7 +205,7 @@ theorem cutRank_operatorCoefficientTensor_openBoundary_le {d D N k : ℕ}
   exact cutRank_openBoundary_le _ l r hk
 
 /-- The bound on all consecutive operator cuts of an ordinary periodic MPO,
-in the exact form consumed by the finite-unitary circuit theorem.
+in the exact form used by the finite-unitary circuit theorem.
 Source: arXiv:2508.08160v2, lines 812--816 of the local source, and Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem cutRank_operatorCoefficientTensor_mpo_le_all {d D N : ℕ}

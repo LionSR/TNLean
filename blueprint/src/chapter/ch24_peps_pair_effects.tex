@@ -5,73 +5,18 @@ Eliminating normalized pair effects
 \texttt{04-compression.tex}, lines 53--127), together with the stack-length
 selection and rescaling in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (lines 201--212), replaces each
-pair effect by a cyclic insertion into a fresh register stack.
-
-\begin{lemma}[Elimination of normalized pair effects]
-    \label{lem:peps_pair_effects_source}
-    \lean{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources}
-    \leanok
-    \uses{def:peps_party_monomial}
-    Let $G=\sum_\xi c_\xi M_\xi$ be a contraction expanded into $K$ allowed
-    monomials on a fixed set of parties, each with at most $r$ pair effects.
-    For every integer $m\ge1$ there exist a gate $\widetilde G_m$ with
-    additional garbage registers owned by the original participating parties
-    and a unit garbage vector $\Gamma_m$ such that
-    \begin{align}
-        \bigl\|\widetilde G_m-G\otimes|\Gamma_m\rangle\bigr\|
-        \le\frac r{\sqrt m}\sum_\xi|c_\xi|,
-        \label{eq:peps_pair_effects_source_error}
-    \end{align}
-    where $\widetilde G_m$ expands into at most $Km^r$ monomials of local
-    contractions and normalized pair sources (at most one per unordered party
-    pair) with absolute coefficient sum at most $\sum_\xi|c_\xi|$, as in
-    \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pair_effects_party,thm:peps_grouped_sources}
-    Theorem~\ref{thm:peps_pair_effects_party} gives $\widetilde G_m$ and
-    $\Gamma_m$ satisfying (\ref{eq:peps_pair_effects_source_error}), the
-    $Km^r$ monomial bound, coefficient sum $\sum_\xi|c_\xi|$, and register
-    ownership. Applying Lemma~\ref{thm:peps_grouped_sources} to each monomial
-    combines all sources on each unordered party pair into a single normalized
-    pair source while preserving the monomial operators, count, coefficients,
-    and output space.
-\end{proof}
-
-\begin{theorem}[Elimination of pair effects on parties]
-    \label{thm:peps_pair_effects_party}
-    \lean{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination}
-    \leanok
-    \uses{def:peps_party_monomial}
-    For an expansion $G=\sum_\xi c_\xi M_\xi$ into $K$ allowed monomials on
-    parties, each with at most $r$ pair effects, and $m\ge1$, the vector
-    $\Gamma_m$ is a unit vector prepared by normalized pair sources,
-    \begin{align}
-        \bigl\|\widetilde G_m-G\otimes|\Gamma_m\rangle\bigr\|
-        \le\frac r{\sqrt m}\sum_\xi|c_\xi|,
-        \label{eq:peps_pair_effects_party_error}
-    \end{align}
-    and $\widetilde G_m$ is a weighted sum of at most $Km^r$ allowed
-    source-only compositions with absolute coefficient sum $\sum_\xi|c_\xi|$
-    and additional registers consisting of $m$ registers of $p$ and $m$
-    registers of $q$ for each effect on $(p,q)$, establishing
-    \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} prior to grouping sources by
-    party pairs.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pair_effects_operator,thm:peps_party_terms_source_only,thm:peps_party_ownership}
-    Lemma~\ref{thm:peps_pair_effects_operator} gives
-    (\ref{eq:peps_pair_effects_party_error}), the monomial count $\le Km^r$, and
-    coefficient sum $\sum_\xi|c_\xi|$; Lemma~\ref{thm:peps_party_terms_source_only}
-    shows that each term is an allowed source-only composition; and
-    Lemma~\ref{thm:peps_party_ownership} gives the stack register ownership.
-\end{proof}
+pair effect by a cyclic insertion into a fresh register stack. The elimination itself is Theorem~\cite[``Pair-effect elimination
+on parties with grouped sources'']{QICLean2026Blueprint}.
 
 Throughout, $\eta\in\mathcal W$ is a unit vector in a finite-dimensional
 Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 
+\begin{tntensors}
+    \tndeclare{F_0,F_1}{gate, blue, wide=2}
+    \tndeclare{F_2}{gate, blue}
+    \tndeclare{T_m,P_m}{gate, orange, up[heavy]}
+    \tndefine{\source}{|\eta\rangle : up, left=none, right=none}
+\end{tntensors}
 \begin{definition}[Cyclic insertion map]
     \label{def:peps_cyclic_insertion}
     \lean{CyclicInsertion.insertAt}
@@ -80,80 +25,15 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     \leanok
     For $k\in\{0,\dots,m-1\}$, let $I_k:\mathcal W\to\mathcal W^{\otimes m}$
     place its input in factor $k$ and $\eta$ in the remaining $m-1$ factors.
-    Define the cyclic and ideal insertion maps by
-    \begin{align}
-        T_m & =\frac1m\sum_{k=0}^{m-1} I_k,          &
-        P_m & =|\eta^{\otimes m}\rangle\langle\eta|.
-        \label{eq:peps_cyclic_insertion}
-    \end{align}
+    The cyclic insertion map $T_m$ and the ideal one $P_m=|\eta^{\otimes m}\rangle\langle\eta|$ are, with the factors
+    $0,\dots,m-1$ from left to right,
+    \begin{tnmath}
+        \begin{equation} T_m = \frac1m\sum_{k=0}^{m-1} I_k
+            = \frac1m\sum_{k=0}^{m-1}\; \tn{ \source & \cdots & \source & | : up=k & \source & \cdots & \source }\,,\qquad
+            P_m = \tn{ \source & \cdots & \source \\ & \langle\eta| : down, left=none, right=none & }\,. \label{eq:peps_cyclic_insertion} \end{equation}
+    \end{tnmath}
     This is~\cite[``Cyclic insertion map'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Insertions as register permutations]
-    \label{thm:peps_insertion_permutation}
-    \lean{CyclicInsertion.insertAt_perm}
-    \lean{CyclicInsertion.cyclicInsertion_eq_sum_addRight}
-    \lean{CyclicInsertion.registerPerm_pair_index}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    For any permutation $\sigma$ of $\{0,\dots,m-1\}$ with induced factor
-    permutation $U_\sigma$ on $\mathcal W^{\otimes m}$, $I_{\sigma(k)}=U_\sigma I_k$,
-    so $T_m=m^{-1}\sum_{k=0}^{m-1}U_{(+k)}I_0$. On
-    $\mathcal W=\mathcal U\otimes\mathcal V$, $U_\sigma$ permutes the
-    $\mathcal U$ and $\mathcal V$ coordinates by $\sigma$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Insertions as permutations of the
-        factors'']{QICLean2026Blueprint}.
-    Verify $I_{\sigma(k)}=U_\sigma I_k$ and the pair-coordinate action of
-    $U_\sigma$ on product basis vectors.
-\end{proof}
-
-\begin{lemma}[Contractivity and the fixed vector]
-    \label{thm:peps_cyclic_insertion_basic}
-    \lean{CyclicInsertion.norm_cyclicInsertion_le_one}
-    \lean{CyclicInsertion.cyclicInsertion_self}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    The map $T_m$ satisfies $\|T_m\|\le 1$ and $T_m\eta=\eta^{\otimes m}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}.
-    Since $\|\eta\|=1$, each $I_k$ is an isometry with $I_k\eta=\eta^{\otimes m}$,
-    so (\ref{eq:peps_cyclic_insertion}) gives $\|T_m\|\le m^{-1}\sum_{k=0}^{m-1}\|I_k\|=1$
-    and $T_m\eta=\eta^{\otimes m}$.
-\end{proof}
-
-\begin{lemma}[One-effect estimate]
-    \label{thm:peps_one_effect_estimate}
-    \lean{CyclicInsertion.norm_cyclicInsertion_of_inner_eq_zero}
-    \lean{CyclicInsertion.norm_cyclicInsertion_sub_ideal_le}
-    \lean{CyclicInsertion.norm_cyclicInsertion_sub_ideal_eq}
-    \lean{CyclicInsertion.cyclicInsertion_sub_ideal_eq_zero}
-    \lean{CyclicInsertion.norm_rTensor_cyclicInsertion_sub_ideal_le}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    For every $v\perp\eta$, $\|T_mv\|=\|v\|/\sqrt m$. Hence
-    $\|T_m-P_m\|\le m^{-1/2}$ (with equality if $\{\eta\}^\perp\neq\{0\}$ and
-    $T_m=P_m$ if $\{\eta\}^\perp=\{0\}$), and
-    $\|(T_m-P_m)\otimes\mathbf 1_{\mathcal S}\|\le m^{-1/2}$ for any spectator
-    space $\mathcal S$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_cyclic_insertion_basic}
-    This is~\cite[``One-effect estimate'']{QICLean2026Blueprint}.
-    For $v\perp\eta$ and $j\neq k$, $\langle I_jv,I_kv\rangle=|\langle v,\eta\rangle|^2\|\eta\|^{2(m-2)}=0$
-    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and
-    $\|T_mv\|=\|v\|/\sqrt m$. For any $v\in\mathcal W$, set
-    $v_\perp=v-\langle\eta,v\rangle\eta\perp\eta$; by
-    Lemma~\ref{thm:peps_cyclic_insertion_basic},
-    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with
-    equality on any nonzero $v\in\{\eta\}^\perp$. Tensoring with
-    $\mathbf 1_{\mathcal S}$ preserves the norm bound.
-\end{proof}
 
 \begin{definition}[Monomials with recorded pair effects]
     \label{def:peps_effect_chain}
@@ -190,7 +70,12 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     with ideal content $\eta_{(M)}=\bigotimes_i\eta_i^{\otimes m}$. The
     replaced monomial $\widetilde M_m$ substitutes $T_m$ for each $E_i$, with
     individual insertion terms $\widetilde M_{m,\kappa}$ weighted by $m^{-n}$
-    for $\kappa\in\{0,\dots,m-1\}^n$. For $G=\sum_\xi c_\xi M_\xi$, let
+    for $\kappa\in\{0,\dots,m-1\}^n$. For $n=2$, with the stacks on heavy lines,
+    \begin{tnmath}
+        \[ M = \tn{ & & F_2 \\ & \langle\eta_2| & | \\ & F_1 : down_2=none & \\ \langle\eta_1| & | & \\ F_0 & & }\,,\qquad
+            \widetilde M_m = \tn{ | : heavy & | : heavy & F_2 \\ | : heavy & T_m & | \\ | : heavy & F_1 : down_2=none & \\ T_m & | & \\ F_0 & & }\,. \]
+    \end{tnmath}
+    For $G=\sum_\xi c_\xi M_\xi$, let
     $\Gamma_m=\bigotimes_\xi\eta_{(M_\xi)}$ on the joint stack space, and define
     $\widetilde G_m$ by summing $c_\xi\widetilde M_{\xi,m}$ tensored with
     $\bigotimes_{\zeta\neq\xi}|\eta_{(M_\zeta)}\rangle$.
@@ -214,17 +99,16 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_cyclic_insertion_basic,thm:peps_one_effect_estimate}
     By induction on $n$, write $M=M'\circ E_1\circ F_0$ and
     $I_{M'}=M'\otimes|\bigotimes_{i\ge2}\eta_i^{\otimes m}\rangle$. Up to stack
     rearrangement,
-    \begin{align}
-        \widetilde M_m-M\otimes\Bigl|\bigotimes_i\eta_i^{\otimes m}\Bigr\rangle
-        =\bigl(\mathbf 1\otimes(\widetilde{M'}_m-I_{M'})\bigr)\circ(T_m\otimes\mathbf 1)\circ F_0
-        +(\mathbf 1\otimes I_{M'})\circ\bigl((T_m-P_m)\otimes\mathbf 1\bigr)\circ F_0.\notag
-    \end{align}
-    By Lemmas~\ref{thm:peps_cyclic_insertion_basic}
-    and~\ref{thm:peps_one_effect_estimate} and the induction hypothesis, the
+    \begin{tnmath}
+        \[ \widetilde M_m-M\otimes\Bigl|\bigotimes_i\eta_i^{\otimes m}\Bigr\rangle
+            = \tn{ | : heavy & \widetilde{M'}_m-I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m & | \\ F_0 & }
+            + \tn{ | : heavy & I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m-P_m : gate, orange, up[heavy] & | \\ F_0 & }\,. \]
+    \end{tnmath}
+    By Lemmas~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}
+    and~\cite[``One-effect estimate'']{QICLean2026Blueprint} and the induction hypothesis, the
     two terms have norms at most $(n-1)/\sqrt m$ and $1/\sqrt m$.
 \end{proof}
 
@@ -288,23 +172,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     coefficients $c_\xi m^{-n_\xi}$ summing in modulus to $|c_\xi|$.
 \end{proof}
 
-\begin{lemma}[Combining pair sources]
-    \label{thm:peps_pair_combine}
-    \lean{EuclideanSpace.pairCombine}
-    \lean{EuclideanSpace.norm_pairCombine}
-    \leanok
-    For $\eta\in\mathcal U\otimes\mathcal V$ and
-    $\eta'\in\mathcal U'\otimes\mathcal V'$, the regrouped pair vector
-    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$
-    satisfies $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Combining pair vectors'']{QICLean2026Blueprint}.
-    Regrouping the product coordinates factors
-    $\|\eta\otimes\eta'\|^2=\|\eta\|^2\|\eta'\|^2$.
-\end{proof}
-
 \begin{definition}[Registers of parties and source-only compositions]
     \label{def:peps_party_layout}
     \lean{ManyBody.Config}
@@ -339,93 +206,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     vectors $\eta_i\in\mathbb C^\alpha\otimes\mathbb C^\beta$, as in
     \cite[Section~5.1]{OpenAI2026PolynomialPEPS}, lines 32--35.
 \end{definition}
-
-\begin{lemma}[Insertion by pair sources]
-    \label{thm:peps_insertion_by_sources}
-    \lean{QuantumCircuit.Party.Word.op_prepWord}
-    \lean{QuantumCircuit.Party.Word.op_insWord}
-    \lean{QuantumCircuit.Party.stackSys}
-    \lean{QuantumCircuit.Party.stackConfigEquiv}
-    \lean{QuantumCircuit.Party.Word.prepWord}
-    \lean{QuantumCircuit.Party.Word.insWord}
-    \leanok
-    \uses{def:peps_cyclic_insertion,def:peps_party_layout}
-    For a unit vector $\eta\in\mathbb C^\alpha\otimes\mathbb C^\beta$ on parties
-    $p\ne q$ and a stack of $m$ pair registers $(\mathbb C^\alpha,\mathbb C^\beta)$,
-    preparing $\eta$ in the $m-1$ positions other than $k$ with the input pair
-    in position $k$ is an allowed source-only composition equal to $I_k$, and
-    preparing $\eta$ in all $m$ positions yields $\eta^{\otimes m}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Induct on $m$: for $k=0$, prepare $\eta$ in the remaining $m-1$ positions;
-    for $k>0$, prepare $\eta$ in position $0$ and apply $I_{k-1}$ to the rest.
-\end{proof}
-
-\begin{lemma}[The expansion is source-only]
-    \label{thm:peps_party_terms_source_only}
-    \lean{QuantumCircuit.Party.Monomial.op_replaceWord}
-    \lean{QuantumCircuit.Party.WeightedGate.termList_toGate}
-    \lean{QuantumCircuit.Party.WeightedGate.isSourceOnly_termList}
-    \lean{QuantumCircuit.Party.WeightedGate.op_prepGate}
-    \lean{QuantumCircuit.Party.Monomial.replaceWord}
-    \lean{QuantumCircuit.Party.WeightedGate.wordList}
-    \lean{QuantumCircuit.Party.WeightedGate.gateEquiv}
-    \lean{QuantumCircuit.Party.WeightedGate.prepGate}
-    \leanok
-    \uses{def:peps_party_monomial,def:peps_replaced_gate}
-    For an expansion $G=\sum_\xi c_\xi M_\xi$ into allowed monomials on parties,
-    identifying each effect stack on $(p,q)$ with $m$ pair registers owned by
-    $(p,q)$ makes every term of $\widetilde G_m$ an allowed source-only
-    composition and prepares $\Gamma_m$ by normalized pair sources.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_insertion_by_sources}
-    By Lemma~\ref{thm:peps_insertion_by_sources}, each insertion $I_{\kappa_i}$
-    and each idle stack preparation $\eta^{\otimes m}$ is an allowed
-    source-only composition, as is each segment $F_i$ of $M_\xi$.
-\end{proof}
-
-\begin{lemma}[Ownership of the additional registers]
-    \label{thm:peps_party_ownership}
-    \lean{QuantumCircuit.Party.stackSys_of_ne}
-    \lean{QuantumCircuit.Party.Monomial.stackApp_of_notMem_effectParties,
-        QuantumCircuit.Party.card_stackApp}
-    \lean{QuantumCircuit.Party.WeightedGate.gateOut_of_forall_ne,
-        QuantumCircuit.Party.WeightedGate.card_gateOut}
-    \lean{QuantumCircuit.Party.stackApp}
-    \lean{QuantumCircuit.Party.WeightedGate.gateOut}
-    \leanok
-    \uses{def:peps_party_monomial}
-    The output registers of $\widetilde G_m$ consist of the output registers of
-    $G$ together with $m$ registers of $p$ and $m$ registers of $q$ for each
-    effect occurrence on $(p,q)$ across all monomials.
-\end{lemma}
-
-\begin{proof}\leanok
-    By induction on the monomials and their effect chains, concatenating the
-    two-party register stacks of each effect occurrence.
-\end{proof}
-
-\begin{lemma}[Combining pair sources on one pair of parties]
-    \label{thm:peps_party_combine_sources}
-    \lean{QuantumCircuit.Party.Word.op_combineSources}
-    \lean{QuantumCircuit.Party.Word.isAllowed_combineSources}
-    \lean{QuantumCircuit.Party.Word.combineSources}
-    \leanok
-    \uses{def:peps_party_layout,thm:peps_pair_combine}
-    For pair vectors $\eta\in\mathcal U\otimes\mathcal V$ and
-    $\eta'\in\mathcal U'\otimes\mathcal V'$ on $p\ne q$, preparing $\eta'$ and
-    $\eta$ and merging the local registers into $\mathcal U\otimes\mathcal U'$
-    at $p$ and $\mathcal V\otimes\mathcal V'$ at $q$ equals the preparation of
-    $\eta\otimes\eta'$ with $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$
-    (Lemma~\ref{thm:peps_pair_combine}).
-\end{lemma}
-
-\begin{proof}\leanok
-    Verify agreement on product vectors under the local regrouping isometry.
-\end{proof}
 
 \begin{lemma}[Stack length and rescaling]
     \label{cor:peps_pair_effects_rescaling}

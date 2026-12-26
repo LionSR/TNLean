@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.Index
+module
+
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.MPU.Simple.SimpleSupportCompression
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # The index across matrix product unitary representatives
@@ -53,15 +57,13 @@ blocking preserves this index, and physical adjunction reverses its sign.
 Both statements descend from the corresponding canonical-form-II identities
 through equality of the positive-length periodic operator families.
 
-**Scope restriction (representative index):** No equality of the unreduced
-tensor's own source-cut ranks with those of its reduced representative is
-asserted. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
-
 ### References
 
 * CPSV17, arXiv:1703.09188, Proposition `index-well-defined`, lines 690–704.
 * CPSV17, arXiv:1703.09188, physical-adjoint index discussion, lines 1196–1207.
 -/
+
+@[expose] public section
 
 section RepresentativeIndex
 
@@ -119,7 +121,7 @@ theorem IsMPUCanonicalFormII.index_eq_of_mpo_eq
 
 /-- A positive-dimensional MPU has a reduced canonical-form-II representative
 and hence an index value. CPSV17, canonical-form discussion, lines 319–356. -/
-private theorem IsMPU.exists_canonical_index_value
+theorem IsMPU.exists_canonical_index_value
     {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     ∃ i : ℝ, ∃ Dred : ℕ, 0 < Dred ∧

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Swap
-import TNLean.MPS.MPU.Circuit.ControlledTargetAIGSelection
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRPivot
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Swap
+public import TNLean.MPS.MPU.Circuit.ControlledTargetAIGSelection
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRPivot
 import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Pivot exchanges for rounded QR
@@ -20,6 +23,8 @@ in the designated row.
 This realizes the pivot exchange in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -118,8 +123,8 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α : Type} [Hashable α] [DecidableEq α] {aig : AIG α} {w : ℕ}
 
@@ -188,7 +193,8 @@ noncomputable def conditionalRowExchangeCircuit {ρ : Type} [Fintype ρ] [Decida
     ring_nf
     exact le_rfl
 
-private noncomputable def conditionalRowExchangesCircuit {ρ : Type} [Fintype ρ] [DecidableEq ρ]
+/-- The row exchanges controlled by the bits `d`, one after another, as a circuit. -/
+noncomputable def conditionalRowExchangesCircuit {ρ : Type} [Fintype ρ] [DecidableEq ρ]
     {aig : AIG α} {m : ℕ} {d : Fin m → (α → Bool) → Bool} (b : ∀ i, Bit aig (d i))
     {v : ρ → ρ → (α → Bool) → ComplexWord w} (r : ∀ i j, ComplexWordRef aig (v i j))
     (p : ρ) (e : Fin m → ρ) : (l : List (Fin m)) →
@@ -269,8 +275,8 @@ end MPUCircuit.ArctanCircuit
 
 namespace MPUCircuit
 
-open ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG
+open ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α T : Type} [Hashable α] [DecidableEq α] [Fintype α] [Fintype T] [DecidableEq T]
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Defs
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Operator.Defs
 
 /-!
 # Matrix-product tensors for cyclic nearest-neighbor weights
@@ -30,6 +32,8 @@ sector coordinates of equation `sigmaNK2`.
 
 * arXiv:1606.00608, Appendix C.2, equation `sigmaNK2`, lines 1581--1589.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

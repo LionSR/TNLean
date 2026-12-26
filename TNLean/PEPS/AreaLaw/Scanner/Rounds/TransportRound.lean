@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.LeafMeasure
-import QICLean.ManyBody.Replica.BandMetric.Energy
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.LeafMeasure
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
-import TNLean.PEPS.AreaLaw.Collar.Defs
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # A scan round on the literal coherent sphere
@@ -22,6 +24,8 @@ No parameter-continuity or comparator assertion follows from fixed-parameter fin
 Source: *A two-dimensional area law from a global spectral gap*, Proposition 7.4,
 `06-transport.tex`, lines 364–434, and `08-scanner.tex`, lines 416–451.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix unitInterval
 open Matrix MeasureTheory Set
@@ -48,9 +52,9 @@ def transportScanRound : ScanRound ι (CoherentSphere (∀ v, Fin (n v))) where
   good := good
   splitOld := fun i h => ⟨h, none⟩ ∈ D.splitLeaves E i
   splitNew := fun i h c => ⟨h, some c⟩ ∈ D.splitLeaves E i
-  etaOld := fun i h θ => D.splitEta E i ⟨h, none⟩ θ.1
-  etaNew := fun i h c θ => D.splitEta E i ⟨h, some c⟩ θ.1
-  choiceGain := fun h θ => D.choiceEntropySymbol n h (fun x => θ.1 x)
+  etaOld := fun i h θ => D.splitEta E i ⟨h, none⟩ θ.val
+  etaNew := fun i h c θ => D.splitEta E i ⟨h, some c⟩ θ.val
+  choiceGain := fun h θ => D.choiceEntropySymbol n h (fun x => θ.val x)
   μOld := fun k p h => D.transportLeafMeasure n t k (pre k) p ⟨h, none⟩
   μNew := fun k p h c => D.transportLeafMeasure n t k (pre k) p ⟨h, some c⟩
   logNormSq := fun k p => Real.log (Transport.filteredNormSq (D.rootPath n t k p) (pre k))
@@ -72,7 +76,7 @@ instance isFiniteMeasure_transportScanRound_new (k : ℕ) (p : ℝ) (h : H) (c :
 theorem integral_transportScanRound_old (hD : D.IsAdmissible) (ht : 0 ≤ t)
     (k : ℕ) (hcomm : D.CrossBandCommute n t k) (p : ℝ) (h : H)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(transportScanRound D n E good t pre).μOld k p h) =
+    (∫ θ, f (fun x => θ.val x) ∂(transportScanRound D n E good t pre).μOld k p h) =
       D.oldFourierCoherentIntegral n t k (pre k) p h f :=
   D.integral_transportLeafMeasure n t k (pre k) p ⟨h, none⟩ hD ht hcomm hf
 
@@ -80,7 +84,7 @@ theorem integral_transportScanRound_old (hD : D.IsAdmissible) (ht : 0 ≤ t)
 theorem integral_transportScanRound_new (hD : D.IsAdmissible) (ht : 0 ≤ t)
     (k : ℕ) (hcomm : D.CrossBandCommute n t k) (p : ℝ) (h : H) (c : C h)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(transportScanRound D n E good t pre).μNew k p h c) =
+    (∫ θ, f (fun x => θ.val x) ∂(transportScanRound D n E good t pre).μNew k p h c) =
       ∫ u, Transport.fourierWeight u *
         realCoherentIntegral k (TransportData.base n) (D.state n t k (pre k) p ⟨h, some c⟩ u) f :=
   D.integral_transportLeafMeasure n t k (pre k) p ⟨h, some c⟩ hD ht hcomm hf

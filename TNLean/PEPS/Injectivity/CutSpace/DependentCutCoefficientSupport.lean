@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
 import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
 
 /-!
@@ -14,6 +19,8 @@ uncut edges simultaneously. The cut boundary is arbitrary and correlated.
 This isolates the graph-independent coefficient step of SCP10 Theorem 5.5;
 any further flatness consequence is a property of the chosen cut geometry.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Unit-channel scalars, multi-block zigzag identity, and pivotal matrix
@@ -29,9 +32,7 @@ Source: Etingof–Nikshych–Ostrik 2005, *Ann. of Math.* 162, Thm. 2.3;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -40,8 +41,8 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 /-! ### Unit-channel scalars and zigzag identity -/
 
@@ -50,7 +51,8 @@ section UnitScalarsAndZigzag
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
 
-private def mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (z : Fin s) :
+/-- The only channel of the unit acting on a block. -/
+def mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (z : Fin s) :
     Fin (M e z z) := ⟨0, by rw [hMe]; simp⟩
 
 private theorem eq_mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
@@ -63,10 +65,12 @@ private theorem eq_of_fin_M_unit (hMe : ∀ x y : Fin s, M e x y = if x = y then
   have h0 : M e x y = 0 := by rw [hMe]; simp [hne]
   exact absurd u.isLt (by omega)
 
-private def mbμUnitLeft (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf e a a) :=
+/-- The only fusion channel of the unit with `a` from the left. -/
+def mbμUnitLeft (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf e a a) :=
   ⟨0, by rw [hN.unit_left]; simp⟩
 
-private def mbμUnitRight (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a e a) :=
+/-- The only fusion channel of the unit with `a` from the right. -/
+def mbμUnitRight (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a e a) :=
   ⟨0, by rw [hN.unit_right]; simp⟩
 
 private def mbμDual (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a (dual a) e) :=
@@ -142,12 +146,10 @@ theorem exists_multiBlockUnitScalars (hN : IsFusionRing Nf e dual)
     have h := congrFun (congrFun (hLK e e x x) ⟨x, mbUnitIdx hMe x, mbUnitIdx hMe x⟩)
       ⟨x, mbUnitIdx hMe x, mbUnitIdx hMe x⟩
     simp only [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-    rw [Finset.sum_eq_single e (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_left hN μ)).elim) (by simp),
-      Finset.sum_eq_single (mbUnitIdx hMe x) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)
-        (by simp),
-      Finset.sum_eq_single (mbμUnitLeft hN e) (fun μ _ hμ ↦ (hμ (eq_mbμUnitLeft hN e μ)).elim)
-        (by simp)] at h
+    rw [Fintype.sum_eq_single e (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+          Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_left hN μ)).elim),
+      Fintype.sum_eq_single (mbUnitIdx hMe x) (fun u hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim),
+      Fintype.sum_eq_single (mbμUnitLeft hN e) (fun μ hμ ↦ (hμ (eq_mbμUnitLeft hN e μ)).elim)] at h
     exact left_ne_zero_of_mul_eq_one h
   let cL : Fin r → ℂ := fun a ↦
     F e e a a ⟨e, mbμUnitLeft hN e, mbμUnitLeft hN a⟩ ⟨a, mbμUnitLeft hN a, mbμUnitLeft hN a⟩
@@ -166,35 +168,31 @@ theorem exists_multiBlockUnitScalars (hN : IsFusionRing Nf e dual)
       ext k l; have h := congrFun (congrFun (hLK e a x y) ⟨y, mbUnitIdx hMe y, k⟩)
         ⟨y, mbUnitIdx hMe y, l⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single a (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_left hN μ)).elim) (by simp)] at h
+      rw [Fintype.sum_eq_single a (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_left hN μ)).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       refine Eq.trans ?_ (by simpa [Sigma.mk.inj_iff, Prod.mk.injEq] using h)
       refine Finset.sum_congr rfl fun _ _ ↦ ?_
-      rw [Finset.sum_eq_single (mbμUnitLeft hN a) (fun μ _ hμ ↦ (hμ (eq_mbμUnitLeft hN a μ)).elim)
-        (by simp)]
+      rw [Fintype.sum_eq_single (mbμUnitLeft hN a) (fun μ hμ ↦ (hμ (eq_mbμUnitLeft hN a μ)).elim)]
     have h2 : KL a x y * EL a x y = 1 := by
       ext k l; have h := congrFun (congrFun (hKL e a x y) ⟨a, k, mbμUnitLeft hN a⟩)
         ⟨a, l, mbμUnitLeft hN a⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single y (fun z _ hz ↦ Finset.sum_eq_zero fun u _ ↦
-            (hz (eq_of_fin_M_unit hMe u)).elim) (by simp),
-        Finset.sum_eq_single (mbUnitIdx hMe y) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim)
-          (by simp)] at h
+      rw [Fintype.sum_eq_single y (fun z hz ↦ Finset.sum_eq_zero fun u _ ↦
+            (hz (eq_of_fin_M_unit hMe u)).elim),
+        Fintype.sum_eq_single (mbUnitIdx hMe y) (fun u hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       simpa [KL, EL, Sigma.mk.inj_iff, Prod.mk.injEq] using h
     have hSq : EL a x y * EL a x y = (lam y * cL a) • EL a x y := by
       ext k l
       have hP := hPent e e a a a x y y y (mbUnitIdx hMe y) (mbUnitIdx hMe y) k l
         (mbμUnitLeft hN a) (mbμUnitLeft hN a)
-      rw [Finset.sum_eq_single e (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun η _ ↦ (hv (eq_of_fin_Nf_left hN η)).elim) (by simp),
-        Finset.sum_eq_single (mbUnitIdx hMe y) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim)
-          (by simp),
-        Finset.sum_eq_single (mbμUnitLeft hN e) (fun η _ hη ↦ (hη (eq_mbμUnitLeft hN e η)).elim)
-          (by simp),
-        Finset.sum_eq_single (mbμUnitLeft hN a) (fun χ _ hχ ↦ (hχ (eq_mbμUnitLeft hN a χ)).elim)
-          (by simp)] at hP
+      rw [Fintype.sum_eq_single e (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+            Finset.sum_eq_zero fun η _ ↦ (hv (eq_of_fin_Nf_left hN η)).elim),
+        Fintype.sum_eq_single (mbUnitIdx hMe y) (fun u hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim),
+        Fintype.sum_eq_single (mbμUnitLeft hN e) (fun η hη ↦ (hη (eq_mbμUnitLeft hN e η)).elim),
+        Fintype.sum_eq_single (mbμUnitLeft hN a)
+          (fun χ hχ ↦ (hχ (eq_mbμUnitLeft hN a χ)).elim)] at hP
       rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]; dsimp only [EL, lam, cL]
       rw [← hP]; ring
     exact ⟨by rw [← Matrix.one_mul (EL a x y), ← h2, Matrix.mul_assoc, hSq, Matrix.mul_smul, h2],
@@ -209,42 +207,39 @@ theorem exists_multiBlockUnitScalars (hN : IsFusionRing Nf e dual)
       ext i l; have h := congrFun (congrFun (hLK a e x y) ⟨x, i, mbUnitIdx hMe x⟩)
         ⟨x, l, mbUnitIdx hMe x⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single a (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_right hN μ)).elim) (by simp)] at h
+      rw [Fintype.sum_eq_single a (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun μ _ ↦ (hv (eq_of_fin_Nf_right hN μ)).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       refine Eq.trans ?_ (by simpa [Sigma.mk.inj_iff, Prod.mk.injEq] using h)
       refine Finset.sum_congr rfl fun _ _ ↦ ?_
-      rw [Finset.sum_eq_single (mbμUnitRight hN a) (fun μ _ hμ ↦ (hμ (eq_mbμUnitRight hN a μ)).elim)
-        (by simp)]
+      rw [Fintype.sum_eq_single (mbμUnitRight hN a) (fun μ hμ ↦ (hμ (eq_mbμUnitRight hN a μ)).elim)]
     have h2 : KR a x y * ER a x y = 1 := by
       ext i l; have h := congrFun (congrFun (hKL a e x y) ⟨a, i, mbμUnitRight hN a⟩)
         ⟨a, l, mbμUnitRight hN a⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single x (fun z _ hz ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun u _ ↦ (hz (eq_of_fin_M_unit hMe u).symm).elim) (by simp)] at h
+      rw [Fintype.sum_eq_single x (fun z hz ↦ Finset.sum_eq_zero fun _ _ ↦
+            Finset.sum_eq_zero fun u _ ↦ (hz (eq_of_fin_M_unit hMe u).symm).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       refine Eq.trans ?_ (by simpa [Sigma.mk.inj_iff, Prod.mk.injEq] using h)
       refine Finset.sum_congr rfl fun _ _ ↦ ?_
-      rw [Finset.sum_eq_single (mbUnitIdx hMe x) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)
-        (by simp)]
+      rw [Fintype.sum_eq_single (mbUnitIdx hMe x) (fun u hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)]
     have hSq : fR a • (ER a x y * ER a x y) = lam x • ER a x y := by
       ext i l
       have hP := hPent a e e a e x y x x i (mbUnitIdx hMe x) (mbUnitIdx hMe x) l
         (mbμUnitLeft hN e) (mbμUnitRight hN a)
-      rw [Finset.sum_eq_single a (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-            Finset.sum_eq_zero fun η _ ↦ (hv (eq_of_fin_Nf_right hN η)).elim) (by simp),
-        Finset.sum_eq_single (mbUnitIdx hMe x) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)
-          (by simp)] at hP
+      rw [Fintype.sum_eq_single a (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+            Finset.sum_eq_zero fun η _ ↦ (hv (eq_of_fin_Nf_right hN η)).elim),
+        Fintype.sum_eq_single (mbUnitIdx hMe x) (fun u hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)] at hP
       have hinner : ∀ n : Fin (M a x y),
           (∑ η : Fin (Nf a e a), ∑ χ : Fin (Nf a e a),
             L a e x y ⟨x, i, mbUnitIdx hMe x⟩ ⟨a, n, η⟩ *
               L a e x y ⟨x, n, mbUnitIdx hMe x⟩ ⟨a, l, χ⟩ *
               F a e e a ⟨a, η, χ⟩ ⟨e, mbμUnitLeft hN e, mbμUnitRight hN a⟩) =
           ER a x y i n * ER a x y n l * fR a := fun n ↦ by
-        rw [Finset.sum_eq_single (mbμUnitRight hN a)
-              (fun η _ hη ↦ (hη (eq_mbμUnitRight hN a η)).elim) (by simp),
-          Finset.sum_eq_single (mbμUnitRight hN a)
-              (fun χ _ hχ ↦ (hχ (eq_mbμUnitRight hN a χ)).elim) (by simp)]
+        rw [Fintype.sum_eq_single (mbμUnitRight hN a)
+              (fun η hη ↦ (hη (eq_mbμUnitRight hN a η)).elim),
+          Fintype.sum_eq_single (mbμUnitRight hN a)
+              (fun χ hχ ↦ (hχ (eq_mbμUnitRight hN a χ)).elim)]
       simp_rw [hinner] at hP
       rw [Matrix.smul_apply, Matrix.mul_apply, smul_eq_mul, Finset.mul_sum, Matrix.smul_apply,
         smul_eq_mul]
@@ -350,14 +345,14 @@ theorem exists_multiBlockZigzag_gamma (hN : IsFusionRing Nf e dual)
     have h := congrFun (congrFun hLCI_RC ⟨b, l₁, qL⟩) ⟨b, l₂, qR⟩
     simp only [Matrix.mul_apply, multiBlockLeftComposeInv, multiBlockRightCompose,
       multiBlockFBlock, Fintype.sum_sigma, Fintype.sum_prod_type, ↓reduceDIte, qL, qR] at h
-    rw [Finset.sum_eq_single y (fun z _ hz ↦ Finset.sum_eq_zero fun _ _ ↦
+    rw [Fintype.sum_eq_single y (fun z hz ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
             mul_eq_zero_of_right _ (Finset.sum_eq_zero fun u _ ↦
-              (hz (eq_of_fin_M_unit hMe u).symm).elim)) (by simp),
-      Finset.sum_eq_single x (fun w _ hw ↦ Finset.sum_eq_zero fun _ _ ↦
+              (hz (eq_of_fin_M_unit hMe u).symm).elim)),
+      Fintype.sum_eq_single x (fun w hw ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
             mul_eq_zero_of_left (Finset.sum_eq_zero fun u _ ↦
-              (hw (eq_of_fin_M_unit hMe u)).elim) _) (by simp)] at h
+              (hw (eq_of_fin_M_unit hMe u)).elim) _)] at h
     have hterm : ∀ (i : Fin (M b y x)) (j : Fin (M a x y)) (k : Fin (M b y x)),
         (∑ n : Fin (M e x x), K e b y x ⟨b, l₁, mbμUnitLeft hN b⟩ ⟨x, n, k⟩ *
           K b a x x ⟨e, n, mbμDual' hN a⟩ ⟨y, i, j⟩) *
@@ -367,17 +362,16 @@ theorem exists_multiBlockZigzag_gamma (hN : IsFusionRing Nf e dual)
           multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) i) *
         (multiBlockPairC hN hMe L a y x j k *
           (if i = l₂ then lam y * cR b else 0)) := fun i j k ↦ by
-      rw [Finset.sum_eq_single (mbUnitIdx hMe x) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim)
-            (by simp),
-        Finset.sum_eq_single (mbUnitIdx hMe y) (fun u _ hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim)
-            (by simp), hKL_u b y x l₁ k, hLR_u b y x i l₂]
+      rw [Fintype.sum_eq_single (mbUnitIdx hMe x) (fun u hu ↦ (hu (eq_mbUnitIdx hMe x u)).elim),
+        Fintype.sum_eq_single (mbUnitIdx hMe y) (fun u hu ↦ (hu (eq_mbUnitIdx hMe y u)).elim),
+        hKL_u b y x l₁ k, hLR_u b y x i l₂]
       have hBcast : K b a x x ⟨e, mbUnitIdx hMe x, mbμDual' hN a⟩ ⟨y, i, j⟩ =
           multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) i :=
         (multiBlockPairB_dual_eq_K hN hMe K a x y i j).symm
       rw [hBcast]; rfl
     simp_rw [hterm] at h
-    rw [Finset.sum_eq_single l₂ (fun i _ hi ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [hi]) (by simp)] at h
+    rw [Fintype.sum_eq_single l₂ (fun i hi ↦ Finset.sum_eq_zero fun _ _ ↦
+          Finset.sum_eq_zero fun _ _ ↦ by simp [hi])] at h
     have hcollapse : (∑ j : Fin (M a x y), ∑ k : Fin (M b y x),
         ((if l₁ = k then (lam x * cL b)⁻¹ else 0) *
           multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) l₂) *
@@ -387,7 +381,7 @@ theorem exists_multiBlockZigzag_gamma (hN : IsFusionRing Nf e dual)
             multiBlockPairB hN hMe K b x y (multiBlockDualCast hN a x y j) l₂ *
               multiBlockPairC hN hMe L a y x j l₁ := by
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Finset.sum_eq_single l₁ (fun k _ hk ↦ by simp [Ne.symm hk]) (by simp)]
+      rw [Fintype.sum_eq_single l₁ (fun k hk ↦ by simp [Ne.symm hk])]
       simp only [↓reduceIte]; ring
     rw [hcollapse] at h
     have hfac : ((lam x * cL b)⁻¹ * (lam y * cR b))⁻¹ =
@@ -443,17 +437,16 @@ theorem exists_multiBlockZigzag_gamma (hN : IsFusionRing Nf e dual)
     have hMde : M (dual e) t₀ t₀ = 1 := by rw [hN.dual_unit, hMe]; simp
     let je : Fin (M (dual e) t₀ t₀) := ⟨0, by omega⟩
     have hje : ∀ j : Fin (M (dual e) t₀ t₀), j = je := fun j ↦ Fin.ext (by have := j.isLt; omega)
-    rw [Finset.sum_eq_single je (fun j _ hj ↦ (hj (hje j)).elim) (by simp)] at h1
+    rw [Fintype.sum_eq_single je (fun j hj ↦ (hj (hje j)).elim)] at h1
     simp only [↓reduceIte, mul_inv_cancel₀ (hlam t₀), one_mul] at h1
     have hKL_e := congrFun (congrFun (hKL e (dual e) t₀ t₀)
       ⟨e, mbUnitIdx hMe t₀, mbμDual hN e⟩) ⟨e, mbUnitIdx hMe t₀, mbμDual hN e⟩
     simp only [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_sigma, Fintype.sum_prod_type]
       at hKL_e
-    rw [Finset.sum_eq_single t₀ (fun z _ hz ↦ Finset.sum_eq_zero fun i _ ↦
-          (hz (eq_of_fin_M_unit hMe i)).elim) (by simp),
-      Finset.sum_eq_single (mbUnitIdx hMe t₀) (fun i _ hi ↦ (hi (eq_mbUnitIdx hMe t₀ i)).elim)
-        (by simp),
-      Finset.sum_eq_single je (fun j _ hj ↦ (hj (hje j)).elim) (by simp)] at hKL_e
+    rw [Fintype.sum_eq_single t₀ (fun z hz ↦ Finset.sum_eq_zero fun i _ ↦
+          (hz (eq_of_fin_M_unit hMe i)).elim),
+      Fintype.sum_eq_single (mbUnitIdx hMe t₀) (fun i hi ↦ (hi (eq_mbUnitIdx hMe t₀ i)).elim),
+      Fintype.sum_eq_single je (fun j hj ↦ (hj (hje j)).elim)] at hKL_e
     have hBeq : multiBlockPairB hN hMe K (dual e) t₀ t₀
         (multiBlockDualCast hN e t₀ t₀ (mbUnitIdx hMe t₀)) je =
         multiBlockPairB hN hMe K e t₀ t₀ je (mbUnitIdx hMe t₀) := by

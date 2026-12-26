@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import QICLean.Analysis.Norm.SchattenNorm
 import Mathlib.Algebra.Order.Field.GeomSum
-import TNLean.PEPS.Approximation.Local.SparseGeometry
 
 /-!
 # Average over distances to physical cuts
@@ -12,6 +15,8 @@ import TNLean.PEPS.Approximation.Local.SparseGeometry
 Increasing the exclusion distance by one adds at most four shifts per tested site.
 Sum a geometric clustering estimate over these layers after a chosen initial distance.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators ComplexConjugate InnerProductSpace
@@ -71,7 +76,7 @@ theorem sparseExclusions_layer (R : Finset (SquareLatticeVertex L L)) (k n : ℕ
     intro t ht
     exact (Finset.mem_union.mp (Finset.mem_sdiff.mp ht).1).resolve_left (Finset.mem_sdiff.mp ht).2
   exact (Finset.card_le_card hs).trans ((card_sparseBadShifts_le R B B).trans
-    (by nlinarith [Nat.mul_le_mul_left R.card (Nat.add_le_add hc hc)]))
+    (by linarith [Nat.mul_le_mul_left R.card (Nat.add_le_add hc hc)]))
 
 private theorem exclusions_full (R : Finset (SquareLatticeVertex L L)) (hR : R.Nonempty)
     {n : ℕ} (hn : m ≤ n) : sparseExclusions m k n R = Finset.univ := by
@@ -207,16 +212,16 @@ theorem markedSum_sparse_geometric (hL : 2 * m ≤ L) (hq : 2 ≤ q) (hk : 1 ≤
   have hden : 0 ≤ (1 - ρ)⁻¹ := inv_nonneg.mpr (sub_nonneg.mpr hρ'.le)
   have hb' : 2 * E.card ≤ (8 * (c : ℝ) + 4) * k ^ 2 := by
     have h := hbad.trans (mul_le_mul_of_nonneg_right hkr (by positivity))
-    nlinarith [mul_nonneg (show 0 ≤ (k : ℝ) by positivity) (sub_nonneg.mpr hk1)]
+    linarith [mul_nonneg (show 0 ≤ (k : ℝ) by positivity) (sub_nonneg.mpr hk1)]
   have ht' : ∑ t ∈ Eᶜ, f t ≤ (8 * C * (1 - ρ)⁻¹) * k ^ 2 := by
     apply htail.trans
     have hs := mul_self_le_mul_self (show 0 ≤ (R.card : ℝ) by positivity) hkr
-    nlinarith only [mul_le_mul_of_nonneg_left hs (mul_nonneg (by positivity : 0 ≤ 8 * C) hden)]
+    linarith only [mul_le_mul_of_nonneg_left hs (mul_nonneg (by positivity : 0 ≤ 8 * C) hden)]
   apply he.trans
   simp only [prob, compl_compl, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum]
   change (m : ℝ)⁻¹ * (∑ t ∈ Eᶜ, f t) + 2 * ((E.card : ℝ) * (m : ℝ)⁻¹) ≤ _
   rw [div_eq_mul_inv]
   dsimp only [ρ] at ht'
-  nlinarith only [mul_le_mul_of_nonneg_right (add_le_add ht' hb') (inv_nonneg.mpr hm.le)]
+  linarith only [mul_le_mul_of_nonneg_right (add_le_add ht' hb') (inv_nonneg.mpr hm.le)]
 
 end TNLean.PEPS.Approximation.ShiftedTiling

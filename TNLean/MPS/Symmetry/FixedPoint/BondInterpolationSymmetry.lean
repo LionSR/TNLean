@@ -3,14 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import Mathlib.Data.Fin.Embedding
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 
 /-!
 # Symmetry of the interpolating bond
@@ -26,6 +22,8 @@ arXiv:1010.3732, Section II.F.2, equations `eq:sym:omega-gamma` and
 inside a space of dimension `D₀ + D₁`, as recorded in
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Unitary.StaircaseGates
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Index.BlockingRanks
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Source cuts of an actual supplied two-site standard form
@@ -37,6 +43,8 @@ half factors. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 Source: arXiv:1703.09188, proof of `PropChiral`, `eq:block-twosites`,
 lines 1237–1252; cut conventions are `eq:sf-svd`, lines 479–506.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -286,7 +294,7 @@ theorem IsMPUCanonicalFormII.isMPUSimple_blockOp_two
     exact hsimple.reindexPhysical _
   exact hU.isMPU.blockOp_isMPUSimple_of_le (by decide) (by decide) hSone
 
-private theorem exists_right_inverse_of_rank_eq_card
+theorem exists_right_inverse_of_rank_eq_card
     {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
     (M : Matrix a b ℂ) (hM : M.rank = Fintype.card a) :
     ∃ Z : Matrix b a ℂ, M * Z = 1 := by
@@ -471,7 +479,7 @@ theorem IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adj
 /-- The actual adjoint coarse record, with every normalization, simplicity
 and square-rank condition derived from the simple canonical source and its
 adjoint invariance at even standard-form lengths. No local certificate or
-normalization supplier is an input. Source: arXiv:1703.09188,
+normalization is an input. Source: arXiv:1703.09188,
 `eq:block-twosites` in the proof of `PropChiral`, lines 1237–1252. -/
 noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors_physicalAdjoint
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}

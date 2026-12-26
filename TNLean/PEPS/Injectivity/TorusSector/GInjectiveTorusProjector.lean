@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+public import QICLean.Representation.Character.Delta
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Canonical averaging sites and G-injective physical maps
@@ -26,6 +30,8 @@ extensions; no parent-Hamiltonian or ground-space assertion is made.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix LinearMap Representation GroupAlgebra
@@ -120,7 +126,7 @@ theorem IsGInjective.exists_torusGClosure_averagingSite
     apply (physicalMapSite_eq_iff_siteMap_comp F a (averagingSite U)).mpr
     rw [siteMap_averagingSite]
     change Matrix.toLin' (LinearMap.toMatrix' L) ∘ₗ siteMap a = (torusLegRep U).averageMap
-    rw [Matrix.toLin'_toMatrix', hL]
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', hL]
   refine ⟨F, fun g h => ?_⟩
   rw [torusPhysicalMap_torusGClosure, hcoeff]
 
@@ -139,7 +145,7 @@ theorem torusPhysicalMap_averagingSite (U : G →* Matrix V V ℂ)
     apply (physicalMapSite_eq_iff_siteMap_comp _ _ _).mpr
     rw [siteMap_averagingSite]
     change Matrix.toLin' (LinearMap.toMatrix' (siteMap a)) ∘ₗ _ = siteMap a
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     exact hTP
   rw [torusPhysicalMap_torusGClosure, hcoeff]
 

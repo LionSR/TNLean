@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 
 /-!
 # A one-site collar around the rectangular swept support
@@ -14,6 +16,8 @@ Consequently a bond crossing the region boundary has neither endpoint in the
 swept support. This is a restricted finite bulk geometry for SCP10,
 arXiv:1001.3807v3, Lemma 6.14, not an arbitrary-region avoidance result.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

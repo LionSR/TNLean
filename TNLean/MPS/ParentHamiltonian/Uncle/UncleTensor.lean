@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
+public import QICLean.Kraus.Blocking
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # The two-block uncle tensor
@@ -14,6 +20,8 @@ virtual off-diagonal blocks of the blocked perturbed tensor by \(\varepsilon^{-1
 Its value at zero is the explicit uncle tensor in arXiv:1210.6613,
 Theorem `thm:unclehamiltonian`, equation "eq:uncletensor-2site".
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -37,6 +45,31 @@ private theorem uncleBlockMatrix_mul {a b : ℕ}
   rw [← map_mul, Matrix.fromBlocks_multiply]
   rfl
 
+/-- The identity has both diagonal identities and vanishing off-diagonal blocks. -/
+theorem uncleBlockMatrix_one {a b : ℕ} :
+    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
+      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
+  change Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks 1 0 0 1) = 1
+  rw [Matrix.fromBlocks_one, map_one]
+
+/-- The ordinary trace pairing reads the four uncle boundary blocks in the
+opposite order. Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/
+theorem trace_uncleBlockMatrix_mul {a b : ℕ}
+    (A C : Matrix (Fin a) (Fin a) ℂ) (R S : Matrix (Fin a) (Fin b) ℂ)
+    (L T : Matrix (Fin b) (Fin a) ℂ) (B E : Matrix (Fin b) (Fin b) ℂ) :
+    Matrix.trace (uncleBlockMatrix A R L B * uncleBlockMatrix C S T E) =
+      Matrix.trace (A * C + R * T) + Matrix.trace (L * S + B * E) := by
+  change Matrix.trace
+    (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks A R L B) *
+      Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks C S T E)) = _
+  rw [← map_mul, Matrix.fromBlocks_multiply]
+  change Matrix.trace (Matrix.reindex finSumFinEquiv finSumFinEquiv
+    (Matrix.fromBlocks (A * C + R * T) (A * S + R * E)
+      (L * C + B * T) (L * S + B * E))) = _
+  rw [Matrix.trace_reindex]
+  simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_sum_type,
+    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
+
 private theorem twoBlockVirtualScale_uncleBlockMatrix {a b : ℕ} (z : ℂ)
     (A : Matrix (Fin a) (Fin a) ℂ) (R : Matrix (Fin a) (Fin b) ℂ)
     (L : Matrix (Fin b) (Fin a) ℂ) (B : Matrix (Fin b) (Fin b) ℂ) :
@@ -50,7 +83,7 @@ private theorem twoBlockVirtualScale_uncleBlockMatrix {a b : ℕ} (z : ℂ)
       Matrix.submatrix_apply]
 
 /-- A general perturbation of a two-block diagonal tensor. -/
-noncomputable def twoBlockPerturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+noncomputable def twoBlockPerturbation {α : Type*} {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (ε : ℂ) :
@@ -74,7 +107,7 @@ noncomputable def uncleTensorInterpolant {α : Type*} [Fintype α] [DecidableEq 
 
 /-- The explicit two-block uncle tensor. Only the off-diagonal perturbation
 blocks survive in this first-order physical limit. -/
-noncomputable def uncleTensor {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+noncomputable def uncleTensor {α : Type*} {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :

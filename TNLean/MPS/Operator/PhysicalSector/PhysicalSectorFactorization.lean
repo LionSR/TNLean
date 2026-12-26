@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.HayashiSectorComparison
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Operator.Defs
 
 /-!
 # Physical-sector factorizations of simple MPO tensors
@@ -33,7 +34,9 @@ arbitrary virtual matrix against the two outer tensors.
   lines 1441--1445
 -/
 
-open scoped Matrix BigOperators
+@[expose] public section
+
+open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor
 
@@ -91,22 +94,6 @@ variable {K : MPOTensor d D}
 abbrev SectorIndex (F : PhysicalSectorFactorization K)
     (k : Fin F.sectorCount) :=
   Fin (F.leftDim k) × Fin (F.rightDim k)
-
-/-- Heterogeneous equality of sector indices preserves their left components. -/
-theorem sectorIndex_fst_heq_of_heq
-    (F : PhysicalSectorFactorization K) {k h : Fin F.sectorCount}
-    (kh : k = h) {x : F.SectorIndex k} {y : F.SectorIndex h}
-    (hxy : x ≍ y) : x.1 ≍ y.1 := by
-  subst h
-  exact heq_of_eq (congrArg Prod.fst (eq_of_heq hxy))
-
-/-- Heterogeneous equality of sector indices preserves their right components. -/
-theorem sectorIndex_snd_heq_of_heq
-    (F : PhysicalSectorFactorization K) {k h : Fin F.sectorCount}
-    (kh : k = h) {x : F.SectorIndex k} {y : F.SectorIndex h}
-    (hxy : x ≍ y) : x.2 ≍ y.2 := by
-  subst h
-  exact heq_of_eq (congrArg Prod.snd (eq_of_heq hxy))
 
 /-- The index space supporting the neighboring operator between sectors `k`
 and `h`. -/
@@ -255,6 +242,15 @@ right and left sector tensors. -/
       ∑ a : Fin D,
         F.rightTensor k a x.1 y.1 * F.leftTensor h a x.2 y.2 :=
   rfl
+
+/-- The ambient neighboring operator is the sum of the corresponding
+right-left Kronecker products. -/
+theorem neighboringOperator_eq_sum_kronecker
+    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
+    F.neighboringOperator k h =
+      ∑ a : Fin D, F.rightTensor k a ⊗ₖ F.leftTensor h a := by
+  ext x y
+  simp [neighboringOperator, Matrix.sum_apply]
 
 /-- The outer boundary operator associated with a virtual matrix `X`:
 \[

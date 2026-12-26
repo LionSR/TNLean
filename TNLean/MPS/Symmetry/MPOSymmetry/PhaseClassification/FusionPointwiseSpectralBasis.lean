@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Multiplicity-`m` spectral fixed-point bases and single-block `L`-symbol gauge algebra
@@ -13,307 +22,35 @@ Spectral and algebraic prerequisites for varying-bond pointwise-normal exact-MPS
 under general finite fusion-category MPO symmetries with arbitrary fusion multiplicities
 `N_{ab}^c ∈ ℕ` and arbitrary single-block action multiplicities `m_a ∈ ℕ`:
 
-1. **Multiplicity-`m` mixed transfer spectrum and length-one upgrade:**
-   `mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two` upgrades periodic eigenvalue symmetry
-   `O_a^(N) ψ_A = m_a ψ_A` from `N ≥ 2` to all `N ≥ 1`;
-   `exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two` extracts integrality directly from `N ≥ 2`;
-   `mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul` shows that the rectangular mixed
-   transfer operator `Kraus.mixedMapLM (actTensor T A) A` multiplies every nonzero
-   characteristic-polynomial root multiplicity of `Kraus.mapLM A` by `m`.
-2. **Semisimple multiplicity-`m` fixed-point basis continuity:**
+1. **Semisimple multiplicity-`m` fixed-point basis continuity:**
    `tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one` and
    `tendsto_regauged_fixedBasis_matrix_entrywise` generalize the rank-one perturbation continuity
    argument of `MixedTransferSpectrum` to an arbitrary semisimple eigenvalue `1` of multiplicity
    `m`; `exists_dual_rightFixedBasis_of_leftFixedBasis` produces the dual right fixed basis of
    `Kraus.mixedMapLM P Q` from `m` linearly independent left fixed points of `mixedAdjMapLM P Q`.
-3. **Single-block `L`-symbol gauge equivalence and transport:**
+2. **Single-block `L`-symbol gauge equivalence and transport:**
    `SingleBlockLSymbols`, `singleBlockActionLMatrix`, `regaugeSingleBlockLSymbols`, and
    `SingleBlockLSymbolGaugeEquiv` package single-block `ActionLMatrixGaugeEquiv` with reflexivity,
-   symmetry, transitivity, action-regauging laws, and verbatim `GaugePhaseEquiv` transport
-   (`exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv`).
+   symmetry, transitivity, and the action-regauging laws.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 (lines 517–605 and
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, Section II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor MPTensor
 open TNLean.MPS.MixedTransferSpectrum TNLean.MPS.LSymbolSpectralReduction
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Multiplicity-`m` mixed transfer spectrum and length-one upgrade -/
-
-section MultiplicitySpectrum
-
-private theorem trace_pow_blockDiagonal_const {D m k : ℕ} (M : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace ((Matrix.blockDiagonal (fun _ : Fin m ↦ M)) ^ k) =
-      (m : ℂ) * Matrix.trace (M ^ k) := by
-  have hpow : (Matrix.blockDiagonal (fun _ : Fin m ↦ M)) ^ k =
-      Matrix.blockDiagonal (fun _ : Fin m ↦ M ^ k) := by
-    induction k with
-    | zero =>
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp only [pow_zero, Matrix.blockDiagonal_apply, Matrix.one_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
-    | succ n ih =>
-      rw [pow_succ, pow_succ, ih, Matrix.blockDiagonal_mul]
-  rw [hpow, Matrix.trace_blockDiagonal]
-  simp
-
-private theorem charpoly_blockDiagonal_const {D m : ℕ} (M : Matrix (Fin D) (Fin D) ℂ) :
-    (Matrix.blockDiagonal (fun _ : Fin m ↦ M)).charpoly = M.charpoly ^ m := by
-  classical
-  have hdet : ∀ (n : ℕ) (B : Matrix (Fin D) (Fin D) (Polynomial ℂ)),
-      (Matrix.blockDiagonal (fun _ : Fin n ↦ B)).det = B.det ^ n := fun n B ↦ by
-    rw [Matrix.det_blockDiagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  have hcm : (Matrix.blockDiagonal (fun _ : Fin m ↦ M)).charmatrix =
-      Matrix.blockDiagonal (fun _ : Fin m ↦ M.charmatrix) := by
-    ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-    by_cases hj : j₁ = j₂
-    · subst hj
-      by_cases hi : i₁ = i₂
-      · subst hi; simp [Matrix.charmatrix, Matrix.blockDiagonal_apply]
-      · simp [Matrix.charmatrix, Matrix.blockDiagonal_apply, hi]
-    · simp [Matrix.charmatrix, Matrix.blockDiagonal_apply, hj]
-  rw [Matrix.charpoly, Matrix.charpoly, hcm, hdet]
-
-private theorem rootMultiplicity_pow_eq {p : Polynomial ℂ} (hp : p ≠ 0) (z : ℂ) (m : ℕ) :
-    (p ^ m).rootMultiplicity z = m * p.rootMultiplicity z := by
-  induction m with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero n hp) hp), ih]
-    ring
-
-/-- Periodic symmetry `mpo T N *ᵥ mpv A = (m : ℂ) • mpv A` for all ring lengths `N ≥ 2`
-automatically upgrades to all positive lengths `N ≥ 1`, including `N = 1`.
-Source context: GLM23, `arXiv:2203.12563v3`, lines 567–568. -/
-theorem mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two {α : Type*} [Fintype α] {D₁ D : ℕ}
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) (m : ℕ)
-    (hge : ∀ N : ℕ, 2 ≤ N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ) :
-    ∀ N : ℕ, 0 < N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ := by
-  intro N hN
-  by_cases h2 : 2 ≤ N
-  · exact hge N h2
-  · have hN1 : N = 1 := by omega
-    subst hN1
-    ext σ
-    rw [congrFun (mpo_mulVec_mpv T A 1) σ]
-    let a : α := σ 0
-    have hconst : ∀ k : ℕ, 2 ≤ k →
-        Matrix.trace ((actTensor T A a) ^ k) =
-          Matrix.trace ((Matrix.blockDiagonal (fun _ : Fin m ↦ A a)) ^ k) := fun k hk ↦ by
-      have hvec := congrFun (hge k hk) (fun _ : Fin k ↦ a)
-      rw [congrFun (mpo_mulVec_mpv T A k) (fun _ : Fin k ↦ a)] at hvec
-      rw [trace_pow_blockDiagonal_const]
-      simpa only [mpv, coeff, List.ofFn_const, Kraus.evalWord_replicate, Pi.smul_apply,
-        smul_eq_mul] using hvec
-    have htr := trace_eq_of_forall_trace_pow_eq_ge_two
-      (actTensor T A a) (Matrix.blockDiagonal (fun _ : Fin m ↦ A a)) hconst
-    rw [Matrix.trace_blockDiagonal] at htr
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at htr
-    have hσ : σ = fun _ : Fin 1 ↦ a := funext fun i ↦ by fin_cases i; rfl
-    rw [hσ]
-    simpa only [mpv, coeff, List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil,
-      Matrix.mul_one, Pi.smul_apply, smul_eq_mul] using htr
-
-/-- When `T` scales the periodic matrix product vectors of `A` by a natural number `m` at all
-ring lengths `N ≥ 2`, the rectangular mixed transfer operator `Kraus.mixedMapLM (actTensor T A) A`
-has `m` times the characteristic-polynomial multiplicity of `Kraus.mapLM A` at every nonzero
-eigenvalue `z ≠ 0`. -/
-theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul
-    {α : Type*} [Fintype α] {D₁ D : ℕ} [NeZero D₁] [NeZero D]
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) (m : ℕ)
-    (hge : ∀ N : ℕ, 2 ≤ N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ)
-    {z : ℂ} (hz : z ≠ 0) :
-    (Kraus.mixedMapLM (actTensor T A) A).charpoly.rootMultiplicity z =
-      m * (Kraus.mapLM A).charpoly.rootMultiplicity z := by
-  classical
-  let b₁ := Matrix.stdBasis ℂ (Fin (D₁ * D)) (Fin D)
-  let b₂ := Matrix.stdBasis ℂ (Fin D) (Fin D)
-  let M₁ := LinearMap.toMatrixAlgEquiv b₁ (Kraus.mixedMapLM (actTensor T A) A)
-  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.mapLM A)
-  let e₂ : (Fin D × Fin D) ≃ Fin (D * D) := finProdFinEquiv
-  let M₂' : Matrix (Fin (D * D)) (Fin (D * D)) ℂ := M₂.submatrix e₂.symm e₂.symm
-  have hchar₁ : (Kraus.mixedMapLM (actTensor T A) A).charpoly = M₁.charpoly :=
-    (LinearMap.charpoly_toMatrix _ b₁).symm
-  have hchar₂ : (Kraus.mapLM A).charpoly = M₂'.charpoly := by
-    rw [← LinearMap.charpoly_toMatrix _ b₂]
-    exact (Matrix.charpoly_reindex e₂ M₂).symm
-  have hpow' : ∀ k : ℕ, M₂' ^ k = (M₂ ^ k).submatrix e₂.symm e₂.symm := fun k ↦ by
-    induction k with
-    | zero => ext i j; simp [M₂', Matrix.one_apply]
-    | succ n ih =>
-      rw [pow_succ, pow_succ, ih]
-      exact Matrix.submatrix_mul_equiv (M₂ ^ n) M₂ e₂.symm e₂.symm e₂.symm
-  have htr_eq : ∀ k : ℕ, 2 ≤ k →
-      Matrix.trace (M₁ ^ k) =
-        Matrix.trace ((Matrix.blockDiagonal (fun _ : Fin m ↦ M₂')) ^ k) := fun k hk ↦ by
-    rw [trace_pow_blockDiagonal_const]
-    have htrM₂' : Matrix.trace (M₂' ^ k) = Matrix.trace (M₂ ^ k) := by
-      rw [hpow' k]; exact Matrix.trace_submatrix_equiv e₂.symm (M₂ ^ k)
-    have htr₁ : Matrix.trace (M₁ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin (D₁ * D)) (Fin D) ℂ)
-          ((Kraus.mixedMapLM (actTensor T A) A) ^ k) := by
-      rw [← map_pow (LinearMap.toMatrixAlgEquiv b₁), LinearMap.trace_eq_matrix_trace ℂ b₁]; rfl
-    have htr₂ : Matrix.trace (M₂ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
-      rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]; rfl
-    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
-        mpvOverlap A A k := by
-      simpa only [Kraus.mixedMapLM_self] using trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
-    rw [htrM₂', htr₁, htr₂, trace_mixedMapLM_rect_pow_eq_mpvOverlap, htrA]
-    simp only [mpvOverlap, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    rw [← congrFun (mpo_mulVec_mpv T A k) σ, congrFun (hge k hk) σ]
-    simp only [Pi.smul_apply, smul_eq_mul]; ring
-  have hmult := charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two M₁
-    (Matrix.blockDiagonal (fun _ : Fin m ↦ M₂')) htr_eq z hz
-  rw [hchar₁, hchar₂, hmult, charpoly_blockDiagonal_const,
-    rootMultiplicity_pow_eq (Matrix.charpoly_monic M₂').ne_zero]
-
-private theorem trace_pow_eq_sum_finset_rootMultiplicity {p : Type*} [Fintype p] [DecidableEq p]
-    (N : Matrix p p ℂ) (S : Finset ℂ) (h0S : (0 : ℂ) ∉ S)
-    (hsub : ∀ z ∈ N.charpoly.roots.toFinset, z ≠ 0 → z ∈ S) {k : ℕ} (hk : 0 < k) :
-    Matrix.trace (N ^ k) = ∑ z ∈ S, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-  classical
-  rw [trace_pow_eq_sum_charpoly_roots N hk]
-  have aux : ∀ s : Multiset ℂ, (s.map (fun z ↦ z ^ k)).sum =
-      ∑ z ∈ s.toFinset, (s.count z : ℂ) * z ^ k := by
-    intro s
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons a s ih =>
-      rw [Multiset.map_cons, Multiset.sum_cons, ih]
-      by_cases ha : a ∈ s
-      · have hfin : (a ::ₘ s).toFinset = s.toFinset := by
-          ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
-          exact ⟨fun h ↦ h.elim (fun h' ↦ h' ▸ ha) id, Or.inr⟩
-        rw [hfin, ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha),
-          ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha)]
-        have hrest : ∑ x ∈ s.toFinset.erase a, ((a ::ₘ s).count x : ℂ) * x ^ k =
-            ∑ x ∈ s.toFinset.erase a, (s.count x : ℂ) * x ^ k :=
-          Finset.sum_congr rfl fun x hx ↦ by
-            rw [Multiset.count_cons_of_ne (Finset.ne_of_mem_erase hx)]
-        rw [hrest, Multiset.count_cons_self, Nat.cast_add, Nat.cast_one]; ring
-      · have hfin : (a ::ₘ s).toFinset = insert a s.toFinset := by ext x; simp
-        rw [hfin, Finset.sum_insert (by simp [ha]), Multiset.count_cons_self,
-          Multiset.count_eq_zero.mpr ha, Nat.zero_add, Nat.cast_one, one_mul]
-        congr 1
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        rw [Multiset.count_cons_of_ne (by rintro rfl; exact ha (Multiset.mem_toFinset.mp hx))]
-  rw [aux N.charpoly.roots]
-  have h0erase : ∑ z ∈ N.charpoly.roots.toFinset, (N.charpoly.roots.count z : ℂ) * z ^ k =
-      ∑ z ∈ N.charpoly.roots.toFinset.erase 0, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-    rw [← Finset.sum_congr rfl (fun z _ ↦ by rw [Polynomial.count_roots])]
-    by_cases h0 : (0 : ℂ) ∈ N.charpoly.roots.toFinset
-    · rw [← Finset.add_sum_erase _ _ h0, zero_pow hk.ne', mul_zero, zero_add]
-    · rw [Finset.erase_eq_of_notMem h0]
-  rw [h0erase]
-  refine Finset.sum_subset (fun z hz ↦ hsub z (Finset.mem_of_mem_erase hz)
-    (Finset.ne_of_mem_erase hz)) fun z hzS hz ↦ ?_
-  have hz0 : z ≠ 0 := fun h0 ↦ h0S (h0 ▸ hzS)
-  have hnot : z ∉ N.charpoly.roots := fun hmem ↦
-    hz (Finset.mem_erase.mpr ⟨hz0, Multiset.mem_toFinset.mpr hmem⟩)
-  have hmult0 : N.charpoly.rootMultiplicity z = 0 :=
-    Polynomial.rootMultiplicity_eq_zero_iff.mpr
-      (fun hr ↦ absurd ((Polynomial.mem_roots N.charpoly_monic.ne_zero).mpr hr) hnot)
-  simp [hmult0]
-
-/-- If `Kraus.mapLM A` has simple eigenvalue `1` and `mpo T N *ᵥ mpv A = c • mpv A` for all
-ring lengths `N ≥ 2` with `c : ℂ`, then `c` is a nonnegative integer equal to the algebraic
-multiplicity of eigenvalue `1` in `Kraus.mixedMapLM (actTensor T A) A`. -/
-theorem exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two
-    {α : Type*} [Fintype α] {D₁ D : ℕ} [NeZero D₁] [NeZero D]
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D))
-    (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)
-    (c : ℂ)
-    (hge : ∀ N : ℕ, 2 ≤ N →
-      mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = c • fun σ ↦ mpv A σ) :
-    ∃ m : ℕ, c = (m : ℂ) := by
-  classical
-  let b₁ := Matrix.stdBasis ℂ (Fin (D₁ * D)) (Fin D)
-  let b₂ := Matrix.stdBasis ℂ (Fin D) (Fin D)
-  let M₁ := LinearMap.toMatrixAlgEquiv b₁ (Kraus.mixedMapLM (actTensor T A) A)
-  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.mapLM A)
-  have hchar₂ : M₂.charpoly = (Kraus.mapLM A).charpoly :=
-    LinearMap.charpoly_toMatrix _ b₂
-  have htr : ∀ k : ℕ, 2 ≤ k → Matrix.trace (M₁ ^ k) = c * Matrix.trace (M₂ ^ k) := fun k hk ↦ by
-    have htr₁ : Matrix.trace (M₁ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin (D₁ * D)) (Fin D) ℂ)
-          ((Kraus.mixedMapLM (actTensor T A) A) ^ k) := by
-      rw [← map_pow (LinearMap.toMatrixAlgEquiv b₁), LinearMap.trace_eq_matrix_trace ℂ b₁]; rfl
-    have htr₂ : Matrix.trace (M₂ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
-      rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]; rfl
-    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
-        mpvOverlap A A k := by
-      simpa only [Kraus.mixedMapLM_self] using trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
-    rw [htr₁, htr₂, trace_mixedMapLM_rect_pow_eq_mpvOverlap, htrA]
-    simp only [mpvOverlap, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    rw [← congrFun (mpo_mulVec_mpv T A k) σ, congrFun (hge k hk) σ]
-    simp only [Pi.smul_apply, smul_eq_mul]; ring
-  let S : Finset ℂ := (M₁.charpoly.roots.toFinset ∪ M₂.charpoly.roots.toFinset).erase 0
-  have h0S : (0 : ℂ) ∉ S := Finset.notMem_erase 0 _
-  have h1M₂ : (1 : ℂ) ∈ M₂.charpoly.roots := by
-    rw [Polynomial.mem_roots M₂.charpoly_monic.ne_zero,
-      ← Polynomial.rootMultiplicity_pos M₂.charpoly_monic.ne_zero, hchar₂, hSimple]
-    exact Nat.zero_lt_one
-  have h1S : (1 : ℂ) ∈ S :=
-    Finset.mem_erase.mpr ⟨one_ne_zero, Finset.mem_union_right _ (Multiset.mem_toFinset.mpr h1M₂)⟩
-  let e : Fin S.card ≃ S := (Fintype.equivFinOfCardEq (Fintype.card_coe S)).symm
-  let v : Fin S.card → ℂ := fun i ↦ (e i).val
-  have hv_inj : Function.Injective v := fun i j hij ↦ e.injective (Subtype.ext hij)
-  let coef : Fin S.card → ℂ := fun i ↦
-    ((M₁.charpoly.rootMultiplicity (v i) : ℂ) - c * M₂.charpoly.rootMultiplicity (v i)) * (v i) ^ 2
-  have hvm : Matrix.vecMul coef (Matrix.vandermonde v) = 0 := by
-    ext j
-    simp only [Matrix.vecMul, dotProduct, Matrix.vandermonde_apply, Pi.zero_apply, coef]
-    have hpow : ∀ i : Fin S.card,
-        ((M₁.charpoly.rootMultiplicity (v i) : ℂ) - c * M₂.charpoly.rootMultiplicity (v i)) *
-          (v i) ^ 2 * (v i) ^ j.val =
-        (M₁.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) -
-          c * ((M₂.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2)) := fun i ↦ by
-      rw [pow_add]; ring
-    simp_rw [hpow, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    have h1eq : ∑ i : Fin S.card, (M₁.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) =
-        ∑ z ∈ S, (M₁.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2) :=
-      (Fintype.sum_equiv e _ (fun x : S ↦
-        (M₁.charpoly.rootMultiplicity x.val : ℂ) * x.val ^ (j.val + 2)) (fun _ ↦ rfl)).trans
-        (Finset.sum_coe_sort S (fun z ↦ (M₁.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2)))
-    have h2eq : ∑ i : Fin S.card, (M₂.charpoly.rootMultiplicity (v i) : ℂ) * (v i) ^ (j.val + 2) =
-        ∑ z ∈ S, (M₂.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2) :=
-      (Fintype.sum_equiv e _ (fun x : S ↦
-        (M₂.charpoly.rootMultiplicity x.val : ℂ) * x.val ^ (j.val + 2)) (fun _ ↦ rfl)).trans
-        (Finset.sum_coe_sort S (fun z ↦ (M₂.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2)))
-    rw [h1eq, h2eq,
-      ← trace_pow_eq_sum_finset_rootMultiplicity M₁ S h0S
-        (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_left _ hz⟩) (by omega),
-      ← trace_pow_eq_sum_finset_rootMultiplicity M₂ S h0S
-        (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_right _ hz⟩) (by omega),
-      htr (j.val + 2) (by omega), sub_self]
-  have hcoef0 := Matrix.eq_zero_of_vecMul_eq_zero
-    (Matrix.det_vandermonde_ne_zero_iff.mpr hv_inj) hvm
-  let i1 := e.symm ⟨1, h1S⟩
-  have hci1 : coef i1 = 0 := congrFun hcoef0 i1
-  have hv1 : v i1 = 1 := by simp [v, i1]
-  dsimp only [coef] at hci1
-  rw [hv1, hchar₂, hSimple] at hci1
-  simp only [one_pow, mul_one, Nat.cast_one, sub_eq_zero] at hci1
-  exact ⟨M₁.charpoly.rootMultiplicity 1, hci1.symm⟩
-
-end MultiplicitySpectrum
 
 /-! ### Semisimple multiplicity-`m` fixed-point basis continuity -/
 
@@ -503,33 +240,9 @@ theorem tendsto_regauged_fixedBasis_matrix_entrywise
   classical
   let _ : Fintype p := Fintype.ofFinite p
   let _ : Fintype q := Fintype.ofFinite q
-  let E : p → q → p → q → (Matrix p q ℂ →L[ℂ] Matrix p q ℂ) := fun r s i j ↦
-    ({ toFun := fun X ↦ X r s • Matrix.single i j (1 : ℂ)
-       map_add' := fun X Y ↦ by simp [add_smul]
-       map_smul' := fun c X ↦ by simp } :
-      Matrix p q ℂ →ₗ[ℂ] Matrix p q ℂ).toContinuousLinearMap
-  have hclm_eq : ∀ T : Matrix p q ℂ →ₗ[ℂ] Matrix p q ℂ,
-      T.toContinuousLinearMap =
-        ∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-          T (Matrix.single r s (1 : ℂ)) i j • E r s i j := fun T ↦ by
-    ext X i₀ j₀
-    have hX : X = ∑ r : p, ∑ s : q, X r s • Matrix.single r s (1 : ℂ) := by
-      ext a b; simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-    conv_lhs => rw [hX]
-    simp only [LinearMap.coe_toContinuousLinearMap', map_sum, map_smul,
-      FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply, Pi.smul_apply,
-      Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, E]
-    refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
-    simp [Matrix.single_apply, ite_and, mul_comm]
-  have hMc : Tendsto (fun k ↦ (M k).toContinuousLinearMap) atTop (𝓝 M₀.toContinuousLinearMap) := by
-    have ht : Tendsto (fun k ↦ ∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-        M k (Matrix.single r s (1 : ℂ)) i j • E r s i j)
-        atTop (𝓝 (∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-          M₀ (Matrix.single r s (1 : ℂ)) i j • E r s i j)) :=
-      tendsto_finsetSum _ fun r _ ↦ tendsto_finsetSum _ fun s _ ↦
-        tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun j _ ↦
-          (hM (Matrix.single r s (1 : ℂ)) i j).smul_const _
-    simpa only [← hclm_eq] using ht
+  have hMc : Tendsto (fun k ↦ (M k).toContinuousLinearMap) atTop (𝓝 M₀.toContinuousLinearMap) :=
+    tendsto_toContinuousLinearMap_of_forall fun X ↦
+      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one
     (fun k ↦ (M k).toContinuousLinearMap) M₀.toContinuousLinearMap hMc hMult
     w₀ hM₀w₀ (fun μ ↦ (φ₀ μ).toContinuousLinearMap) hφ₀M₀ hpair w hw_li hw_fix
@@ -887,81 +600,6 @@ theorem singleBlockActionLMatrix_regauge
   obtain rfl : z = 0 := Fin.eq_zero z
   exact actionLMatrix_actionRegauge (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
     WF (fun a _ _ ↦ VA a) (fun a _ _ ↦ WA a) (fun a _ _ ↦ G a) a b c 0 0 0 i j k μ
-
-/-- Transporting exact biorthogonal action maps across a `GaugePhaseEquiv A C` preserves both
-`IsBiorthogonalDecomposition` and `singleBlockActionLMatrix` verbatim. -/
-theorem exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv
-    {r d D : ℕ} {χ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    {A C : MPSTensor d D}
-    {VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-    {WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-    (hA : ∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
-      (VA a) (WA a))
-    (hG : GaugePhaseEquiv A C) :
-    ∃ (VC : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
-      (WC : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ),
-      (∀ a, IsBiorthogonalDecomposition (actTensor (O a) C) (fun _ : Fin (m a) ↦ C)
-        (VC a) (WC a)) ∧
-      singleBlockActionLMatrix WF VC WC = singleBlockActionLMatrix WF VA WA := by
-  obtain ⟨X, c, _, hAC⟩ := hG
-  let Xm : Matrix (Fin D) (Fin D) ℂ := (X : Matrix _ _ ℂ)
-  let Xim : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
-  have hXXi : Xm * Xim = 1 := Units.mul_inv X
-  have hXiX : Xim * Xm = 1 := Units.inv_mul X
-  let VC : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ :=
-    fun a μ ↦ Xm * VA a μ * idKron (χ a) Xim
-  let WC : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ :=
-    fun a μ ↦ idKron (χ a) Xm * WA a μ * Xim
-  refine ⟨VC, WC, fun a ↦ ⟨fun μ ↦ ?_, fun μ ν hμν ↦ ?_, fun p ↦ ?_⟩, ?_⟩
-  · simp only [VC, WC, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul, hXiX, idKron_one, Matrix.one_mul,
-      ← Matrix.mul_assoc (VA a μ), (hA a).retract μ, Matrix.one_mul, hXXi]
-  · simp only [VC, WC, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul, hXiX, idKron_one, Matrix.one_mul,
-      ← Matrix.mul_assoc (VA a μ), (hA a).orthogonal μ ν hμν, Matrix.zero_mul, Matrix.mul_zero]
-  · have hactC : actTensor (O a) C p =
-        c • (idKron (χ a) Xm * actTensor (O a) A p * idKron (χ a) Xim) := by
-      simp only [actTensor_apply, hAC, idKron_mul_submatrix_sum, submatrix_sum_mul_idKron]
-      rw [show (∑ x : Fin d, O a (p, x) ⊗ₖ (c • (Xm * A x * Xim))) =
-          c • ∑ x : Fin d, O a (p, x) ⊗ₖ (Xm * A x * Xim) by
-        rw [Finset.smul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ Matrix.kronecker_smul _ _ _]; rfl
-    rw [hactC, (hA a).letter p, Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun μ _ ↦ ?_
-    simp only [VC, WC, hAC p, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    refine congrArg _ ?_
-    rw [← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul,
-      ← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul]
-  · funext a b; ext ⟨z, i, j⟩ ⟨c', k, μ⟩; obtain rfl : z = 0 := Fin.eq_zero z
-    let S₁ := sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-      (fun a _ _ ↦ VA a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩
-    let S₂ := fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-      WF (fun a _ _ ↦ WA a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩
-    change (D : ℂ)⁻¹ * Matrix.trace
-        (sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-            (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ *
-          fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-            WF (fun a _ _ ↦ WC a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩) = (D : ℂ)⁻¹ * Matrix.trace (S₁ * S₂)
-    refine congrArg _ ?_
-    have hseq : sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-          (fun a _ _ ↦ VC a) a b 0 ⟨⟨0, j⟩, ⟨0, i⟩⟩ = Xm * S₁ * idKron (χ a * χ b) Xim := by
-      simp only [S₁, sequentialActionAnalysis, VC, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc (idKron (χ a) Xim), idKron_mul,
-        ← Matrix.mul_assoc Xim Xm, hXiX, Matrix.one_mul, ← idKron_mul, Matrix.mul_assoc,
-        ← assocInv_mul_idKron (χ a) (χ b) Xim]
-    have hfus : fusionThenActionSynthesis (D := fun _ : Fin 1 ↦ D) (M := fun a _ _ ↦ m a)
-          WF (fun a _ _ ↦ WC a) a b 0 ⟨⟨c', μ⟩, ⟨0, k⟩⟩ = idKron (χ a * χ b) Xm * S₂ * Xim := by
-      simp only [S₂, fusionThenActionSynthesis, WC, ← Matrix.mul_assoc,
-        ← kronId_mul_idKron (WF a b c' μ) Xm]
-    rw [hseq, hfus]
-    calc Matrix.trace ((Xm * S₁ * idKron (χ a * χ b) Xim) * (idKron (χ a * χ b) Xm * S₂ * Xim))
-        = Matrix.trace ((Xm * (S₁ * S₂)) * Xim) := by
-            congr 1; simp only [Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc (idKron (χ a * χ b) Xim) (idKron (χ a * χ b) Xm), idKron_mul,
-              hXiX, idKron_one, Matrix.one_mul]
-      _ = Matrix.trace (Xim * (Xm * (S₁ * S₂))) := Matrix.trace_mul_comm _ _
-      _ = Matrix.trace (S₁ * S₂) := by rw [← Matrix.mul_assoc, hXiX, Matrix.one_mul]
 
 end SingleBlockLSymbols
 

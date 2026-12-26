@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
 
 /-!
 # Rational heights inside counted complex arithmetic
@@ -15,6 +17,8 @@ are controlled by the heights of the two input coordinate pairs. The analogous
 addition and conjugation estimates concern exactly the rational operations in
 the existing counted evaluators.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

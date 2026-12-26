@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.ManyBody.Subspace.Trimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.ManyBody.Subspace.Trimming
 
 /-!
 # Collective trimming of a viable subspace on the chain
@@ -26,9 +28,9 @@ rank across the cut of the block after `j` sites, with the last `L - i` sites as
 the rank of the chain cut matrix after `j` sites (`rank_cutEnvVector_blockSplit`).
 
 **Local fix (the constant of Lemma `lem:trimming`):** the source states `δ' ≤ δ + √(ℓ b s) ξ`
-for `ℓ = i` factors. The bound proved, `δ + 2 ξ √((i - 1) b)`, is the one its argument gives.
-Documented in the companion library's paper-gap note
-<https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
+for `ℓ = i` factors, but its argument gives `δ + 2 ξ √((i - 1) b)`. The bound proved here,
+`δ + ξ √((i - 1) b)`, needs one more step and implies the printed one. Documented in the companion
+library's paper-gap note <https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
 
 ## Main definitions
 
@@ -55,6 +57,8 @@ Documented in the companion library's paper-gap note
   energy eigenstates in 1D*, arXiv:1602.08828v2, `References/1602.08828/local_alg_arxiv_v2.tex`:
   Definition `def:trimming`, lines 642–656; Lemma `lem:trimming` and its proof, lines 660–697.
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval interval_mono mem_interval)
@@ -111,11 +115,11 @@ theorem isCloseTo_leftSupportSubmodule_iff {i : ℕ} {δ : ℝ}
 
 /-- The first `j + 1` sites, as a region of the first `i` sites. -/
 def blockCut (L i j : ℕ) : Finset {v : Fin L // v ∈ interval L 0 i} :=
-  Finset.univ.filter fun v ↦ v.1.val < j + 1
+  Finset.univ.filter fun v ↦ v.val.val < j + 1
 
 @[simp]
 theorem mem_blockCut {i j : ℕ} {v : {v : Fin L // v ∈ interval L 0 i}} :
-    v ∈ blockCut L i j ↔ v.1.val < j + 1 := by
+    v ∈ blockCut L i j ↔ v.val.val < j + 1 := by
   simp [blockCut]
 
 theorem blockCut_mono (L i : ℕ) : Monotone (blockCut L i) :=
@@ -126,9 +130,10 @@ chain. -/
 def blockCutSubtypeEquiv {i j : ℕ} (hj : j + 1 ≤ i) :
     {v : {v : Fin L // v ∈ interval L 0 i} // v ∈ blockCut L i j} ≃
       {v : Fin L // v ∈ interval L 0 (j + 1)} where
-  toFun v := ⟨v.1.1, mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 v.2⟩⟩
-  invFun w := ⟨⟨w.1, mem_interval.mpr ⟨Nat.zero_le _, lt_of_lt_of_le (mem_interval.mp w.2).2 hj⟩⟩,
-    mem_blockCut.2 (mem_interval.mp w.2).2⟩
+  toFun v := ⟨v.val.val, mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 v.property⟩⟩
+  invFun w := ⟨⟨w.val, mem_interval.mpr ⟨Nat.zero_le _,
+    lt_of_lt_of_le (mem_interval.mp w.property).2 hj⟩⟩,
+    mem_blockCut.2 (mem_interval.mp w.property).2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -137,18 +142,19 @@ def blockRestSubtypeEquiv {i j : ℕ} (hj : j + 1 ≤ i) :
     {v : {v : Fin L // v ∈ interval L 0 i} // v ∉ blockCut L i j} ⊕
         {v : Fin L // v ∉ interval L 0 i} ≃
       {v : Fin L // v ∉ interval L 0 (j + 1)} where
-  toFun := Sum.elim (fun v ↦ ⟨v.1.1, fun h ↦ v.2 (mem_blockCut.2 (mem_interval.mp h).2)⟩)
-    fun v ↦ ⟨v.1, fun h ↦ v.2 (interval_mono (le_refl 0) hj h)⟩
+  toFun := Sum.elim (fun v ↦ ⟨v.val.val, fun h ↦ v.property (mem_blockCut.2 (mem_interval.mp h).2)⟩)
+    fun v ↦ ⟨v.val, fun h ↦ v.property (interval_mono (le_refl 0) hj h)⟩
   invFun w :=
-    if h : w.1 ∈ interval L 0 i then
-      Sum.inl ⟨⟨w.1, h⟩, fun h' ↦ w.2 (mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 h'⟩)⟩
-    else Sum.inr ⟨w.1, h⟩
+    if h : w.val ∈ interval L 0 i then
+      Sum.inl ⟨⟨w.val, h⟩, fun h' ↦ w.property
+        (mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 h'⟩)⟩
+    else Sum.inr ⟨w.val, h⟩
   left_inv v := by
     rcases v with v | v
-    · simp [v.1.2]
-    · simp [v.2]
+    · simp [v.val.property]
+    · simp [v.property]
   right_inv w := by
-    by_cases h : w.1 ∈ interval L 0 i <;> simp [h]
+    by_cases h : w.val ∈ interval L 0 i <;> simp [h]
 
 /-- **The Schmidt rank across a cut of the block is that across the chain cut.** For
 `j + 1 ≤ i`, the Schmidt rank of `ψ` across the first `j + 1` sites of the block, with the last
@@ -217,14 +223,14 @@ theorem chainTrimSubspace_eq_span (ξ : ℝ) (u : Fin s → LeftBlockVector L q 
 `local_alg_arxiv_v2.tex`, lines 660–697, with the local fix of the module docstring). Let `S` be
 a subspace of vectors on the first `i` sites with orthonormal basis `u`, let `Span(S) ⊗ H_R` be
 `δ`-close to `T`, and let every vector of `T` have rank at most `b` across each chain cut after
-`1, …, i - 1` sites. Then for `ξ > 0`, `Trim_ξ(S) ⊗ H_R` is `(δ + 2 ξ √((i - 1) b))`-close
+`1, …, i - 1` sites. Then for `ξ > 0`, `Trim_ξ(S) ⊗ H_R` is `(δ + ξ √((i - 1) b))`-close
 to `T`. -/
 theorem isCloseTo_leftSupportSubmodule_chainTrimSubspace {b : ℕ} {ξ δ : ℝ} (hξ : 0 < ξ)
     {S : Submodule ℂ (LeftBlockVector L q i)} (u : OrthonormalBasis (Fin s) ℂ S)
     {T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))}
     (hT : Submodule.IsCloseTo δ (leftSupportSubmodule (S : Set (LeftBlockVector L q i))) T)
     (hb : ∀ t ∈ T, ∀ j, 0 < j → j < i → (ManyBody.cutMatrix (interval L 0 j) t).rank ≤ b) :
-    Submodule.IsCloseTo (δ + 2 * (ξ * √(((i - 1 : ℕ) : ℝ) * b)))
+    Submodule.IsCloseTo (δ + ξ * √(((i - 1 : ℕ) : ℝ) * b))
       (leftSupportSubmodule
         (chainTrimSubspace ξ (fun k ↦ (u k : LeftBlockVector L q i)) :
           Set (LeftBlockVector L q i))) T := by

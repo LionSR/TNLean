@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
 
 /-!
 # Ground spaces under isometric physical inclusions
@@ -19,6 +26,8 @@ and II.F.2, equation eq:1d-sym:jointsym. The finite support calculation also
 appears in arXiv:1606.00608, Appendix C.2, equations PjKiPj and generateMPDO,
 lines 1733–1770.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
@@ -134,7 +143,6 @@ theorem isometricInteractionExtension_ker_eq_map {d m N : ℕ}
       (LinearMap.ker
         (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian)).map
         (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)) := by
-  have : NeZero N := ⟨by omega⟩
   rw [hamiltonian_translationInvariant_ker_eq_range_groundProduct _
     (isometricInteractionExtension_isStarProjection E hE A hA) hN hcommNew]
   rw [isometricInteractionExtension_groundProduct E hE A
@@ -163,7 +171,6 @@ theorem isometricInteractionExtension_ker_eq_span {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; LinearMap.ker (Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian) =
       Submodule.span ℂ {Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E) ψ} := by
-  have : NeZero N := ⟨by omega⟩
   rw [isometricInteractionExtension_ker_eq_map E hE A hA hN hcommOld hcommNew,
     hground, Submodule.map_span, Set.image_singleton]
 

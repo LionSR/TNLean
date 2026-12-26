@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.Examples.Spin.SpinHalf
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
-import TNLean.MPS.Examples.Spin.SpinHalf
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 
 /-!
 # Majumdar-Ghosh: the Hamiltonian and the dimer coverings
@@ -33,7 +36,7 @@ Review: arXiv:2011.12127, Appendix A, "The Majumdar-Ghosh model".
   \(H\) with eigenvalue \(-\tfrac{3N}8\).
 
 The lower bound \(H\ge-\tfrac{3N}8\), which makes these eigenvectors ground
-states, is proved in `TNLean.MPS.Examples.MajumdarGhoshLowerBound`.
+states, is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound`.
 
 ## Main definitions
 * `MPSTensor.majumdarGhoshTerm` : the three-site term \(h\)
@@ -54,6 +57,8 @@ states, is proved in `TNLean.MPS.Examples.MajumdarGhoshLowerBound`.
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -107,9 +112,9 @@ theorem majumdarGhosh_pairCoveringEven_mem_chainGroundSpace {N L : ℕ} (hN : Ev
     (hNpos : 0 < N) (hLN : L ≤ N) :
     (pairCoveringEven majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ∈
       chainGroundSpace majumdarGhoshTensor L N := by
-  have hsum := Submodule.add_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hNpos hLN)
+  have hsum := Submodule.add_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hLN)
     (twistedMPV_mem_chainGroundSpace majumdarGhoshTensor majumdarGhoshGrading (-1)
-      majumdarGhoshGrading_mul L N hNpos hLN)
+      majumdarGhoshGrading_mul L N hLN)
   have h := Submodule.smul_mem _ (1 / 2 : ℂ) hsum
   convert h using 1
   ext σ
@@ -124,9 +129,9 @@ theorem majumdarGhosh_pairCoveringOdd_mem_chainGroundSpace {N L : ℕ} (hN : Eve
     (hNpos : 0 < N) (hLN : L ≤ N) :
     (pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ∈
       chainGroundSpace majumdarGhoshTensor L N := by
-  have hsub := Submodule.sub_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hNpos hLN)
+  have hsub := Submodule.sub_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hLN)
     (twistedMPV_mem_chainGroundSpace majumdarGhoshTensor majumdarGhoshGrading (-1)
-      majumdarGhoshGrading_mul L N hNpos hLN)
+      majumdarGhoshGrading_mul L N hLN)
   have h := Submodule.smul_mem _ (1 / 2 : ℂ) hsub
   convert h using 1
   ext σ
@@ -189,7 +194,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     have h111 := h ![1, 1, 1]
     have h001 := h ![0, 0, 1]
     have h011 := h ![0, 1, 1]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two] at h000 h111 h001 h011
     refine ⟨?_, ?_, ?_, ?_⟩
     · linear_combination h000 / 3
@@ -198,18 +203,11 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     · linear_combination h011
   · rintro ⟨h000, h111, h1, h2⟩ σ
     rw [Matrix.eq_vecCons_fin_three σ]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two]
     generalize σ 0 = a, σ 1 = b, σ 2 = c
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one]
-    · rw [h000]; ring
-    · linear_combination h1
-    · linear_combination h1
-    · linear_combination h2
-    · linear_combination h1
-    · linear_combination h2
-    · linear_combination h2
-    · rw [h111]; ring
+    all_goals grind
 
 /-- Project result: the three-site local ground space \(\mathcal G_3\) of
 `majumdarGhoshTensor` is the eigenspace of the three-site term \(h\) for the
@@ -247,14 +245,7 @@ theorem majumdarGhosh_groundSpace_three_eq_eigenspace :
         Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
         Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons]
-    · linear_combination -h000
-    · linear_combination 2 * v ![0, 0, 1] * hX2
-    · linear_combination -(v ![1, 0, 0]) * hX - 2 * v ![0, 0, 1] * hX2 - h1
-    · linear_combination v ![0, 1, 1] * hX
-    · linear_combination v ![1, 0, 0] * hX
-    · linear_combination -(v ![0, 1, 1]) * hX - 2 * v ![1, 1, 0] * hX2 - h2
-    · linear_combination 2 * v ![1, 1, 0] * hX2
-    · linear_combination -h111
+    all_goals grind
 
 /-! ### The periodic Hamiltonian -/
 
@@ -266,7 +257,8 @@ def majumdarGhoshHamiltonian (N : ℕ) : NSiteSpace (Fin 2) N →ₗ[ℂ] NSiteS
   ∑ i : Fin N, spinExchange spinHalfOperator i (cyclicForwardSite i 1) +
     (1 / 2 : ℂ) • ∑ i : Fin N, spinExchange spinHalfOperator i (cyclicForwardSite i 2)
 
-private lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < N) (hr' : r' < N)
+/-- Two different offsets below `N` lead to different sites. -/
+lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < N) (hr' : r' < N)
     (hne : r ≠ r') : cyclicForwardSite i r ≠ cyclicForwardSite i r' := by
   intro h
   have h1 := offset_mod_eq i.isLt hr
@@ -278,43 +270,23 @@ private lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < 
 
 private lemma cyclicForwardSite_one_bijective {N : ℕ} :
     Function.Bijective (fun i : Fin N => cyclicForwardSite i 1) := by
-  refine Function.Injective.bijective_of_finite fun i j h => ?_
-  have key : ∀ k : Fin N, cyclicForwardSite (cyclicForwardSite k 1) (N - 1) = k := by
-    intro k
-    rw [cyclicForwardSite_forwardSite]
-    ext
-    have hk := k.isLt
-    simp only [cyclicForwardSite]
-    rw [show k.val + (1 + (N - 1)) = k.val + N by omega, Nat.add_mod_right,
-      Nat.mod_eq_of_lt hk]
-  rw [← key i, ← key j]
-  exact congrArg (fun k => cyclicForwardSite k (N - 1)) h
-
-/-- Filling a window with a transposed copy of its own content transposes the two
-corresponding sites of the chain configuration. -/
-lemma cyclicCfg_extractWindow_comp_swap {N : ℕ} (hN : 0 < N) (hN3 : 3 ≤ N)
-    (i : Fin N) (σ : Cfg 2 N) (a b : Fin 3) :
-    cyclicCfg hN 3 i (extractWindow 3 i σ ∘ Equiv.swap a b) σ =
-      σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) := by
-  rw [Equiv.comp_swap_eq_update, Equiv.comp_swap_eq_update, ← update_cyclicCfg hN hN3,
-    ← update_cyclicCfg hN hN3, cyclicCfg_extractWindow hN hN3]
-  rfl
+  simpa only [cyclicForwardSite_one_eq_finRotate] using (finRotate N).bijective
 
 /-- Every vector of the periodic three-site chain ground space satisfies, in every
 window, the three-site condition of `majumdarGhoshTerm_eigen_iff`. -/
-private lemma window_swap_sum_eq_zero {N : ℕ} (hN3 : 3 ≤ N) {ψ : NSiteSpace (Fin 2) N}
+theorem swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace {N : ℕ} (hN3 : 3 ≤ N)
+    {ψ : NSiteSpace (Fin 2) N}
     (hψ : ψ ∈ chainGroundSpace majumdarGhoshTensor 3 N) (i : Fin N) (σ : Cfg 2 N) :
     ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 1)) +
       ψ (σ ∘ Equiv.swap (cyclicForwardSite i 1) (cyclicForwardSite i 2)) +
         ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 2)) = 0 := by
-  have hN : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hN3⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hN3] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hmem := hψ i σ
   rw [majumdarGhosh_groundSpace_three_eq_eigenspace, Module.End.mem_eigenspace_iff,
     majumdarGhoshTerm_eigen_iff] at hmem
   have := hmem (extractWindow 3 i σ)
-  simp only [cyclicRestrictₗ_apply, cyclicCfg_extractWindow_comp_swap hN hN3] at this
+  simp only [cyclicRestrictₗ_apply, replaceWindow_extractWindow_comp_swap hN3] at this
   simpa using this
 
 /-- On a periodic chain of \(N\ge3\) sites, the Majumdar-Ghosh Hamiltonian is a
@@ -353,7 +325,8 @@ theorem majumdarGhoshHamiltonian_apply_of_mem_chainGroundSpace {N : ℕ} (hN3 : 
     majumdarGhoshHamiltonian N ψ = (-(3 * N / 8) : ℂ) • ψ := by
   ext σ
   rw [majumdarGhoshHamiltonian_apply hN3,
-    Finset.sum_eq_zero fun i _ => window_swap_sum_eq_zero hN3 hψ i σ, Pi.smul_apply,
+    Finset.sum_eq_zero fun i _ =>
+      swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hψ i σ, Pi.smul_apply,
     smul_eq_mul]
   ring
 
@@ -383,7 +356,7 @@ theorem majumdarGhoshHamiltonian_mpv {N : ℕ} (hN3 : 3 ≤ N) :
     majumdarGhoshHamiltonian N (mpv majumdarGhoshTensor) =
       (-(3 * N / 8) : ℂ) • (mpv majumdarGhoshTensor : NSiteSpace (Fin 2) N) :=
   majumdarGhoshHamiltonian_apply_of_mem_chainGroundSpace hN3
-    (mpv_mem_chainGroundSpace majumdarGhoshTensor 3 N (by omega) hN3)
+    (mpv_mem_chainGroundSpace majumdarGhoshTensor 3 N hN3)
 
 end MPSTensor
 

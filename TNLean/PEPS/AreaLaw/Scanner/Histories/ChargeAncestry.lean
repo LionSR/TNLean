@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
 import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
-import Mathlib.Data.List.Chain
 
 /-!
 # Charge ancestry of the actual finite scanner
@@ -25,6 +27,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.anchor_chain`: spatial geometry of actual
   charge ancestries.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -148,7 +152,6 @@ theorem oldChargeState_bad_implies_state_bad {k : ℕ}
   · have hd := fillSlot_depth hf
     rw [hs] at hd
     change orientedDepth S.depth side x = S.front g (h.1 g) k side at hd
-    have hD : (0 : ℤ) ≤ S.D := by positivity
     omega
 
 /-- Once initially assigned, a site keeps its side under every actual fill and

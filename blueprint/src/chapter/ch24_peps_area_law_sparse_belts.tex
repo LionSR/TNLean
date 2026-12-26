@@ -7,10 +7,14 @@
     \leanok
     Let $F\subset\mathbb Z^2$ be finite and let $m\ge1$ be an integer.
     For every pair of residues $a,b\in\{0,\ldots,m-1\}$, define
-    \begin{align}
+    \begin{align*}
         B(F;m,a,b) & =\{u\in F:u_1\equiv a\pmod m\ \text{or}\ u_2\equiv b\pmod m\}.
-        \label{eq:area_law_residue_strips}
-    \end{align}
+    \end{align*}
+    For $m=4$, $a=1$, $b=2$ and a set $F$ of $57$ cells, the $26$ cells of $B(F;m,a,b)$ are gray:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and mod(x,4)!=1 and mod(y,4)!=2 \\ : face, gray \face (x,y)..(x+1,y+1) \for x=0..8, y=0..6 \where (x>2 or y>1) and (mod(x,4)=1 or mod(y,4)=2) \\
+            1 : text \at (1.5,-.5) \\ 5 : text \at (5.5,-.5) \\ 2 : text \at (-.5,2.5) \\ 6 : text \at (-.5,6.5) \\ u_1 : note, right \on (9,-.5) \\ u_2 : text \at (-.5,7.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Sparse choice of residue strips]
@@ -19,28 +23,17 @@
     \leanok
     \uses{def:area_law_belt_cells}
     For every finite $F\subset\mathbb Z^2$ and integer $m\ge1$, there are
-    residues $a,b\in\{0,\ldots,m-1\}$ such that
-    \begin{align}
+    residues $a,b\in\{0,\ldots,m-1\}$ such that (\cite[Section~11]{OpenAI2026AreaLaw})
+    \begin{align*}
         m|B(F;m,a,b)| & \le2|F|.
-        \label{eq:area_law_sparse_belt_shift}
-    \end{align}
-    This is the finite averaging step in the sparse-strip construction of
-    \cite[Section~11]{OpenAI2026AreaLaw}.
+    \end{align*}
+    In the picture above, $4\cdot26\le2\cdot57$.
     % Source revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a,
     % build/sections/10-geometry.tex, lines 210--237, geometry:belt-count.
-    % This auxiliary theorem does not establish the layer-cell count or the
-    % final dyadic decay estimate in geometry:belt-count.
 \end{lemma}
 \begin{proof}\leanok
-    For any map $f:F\to\{0,\ldots,m-1\}$, its $m$ fibres partition $F$.
-    One fibre therefore has at most $\lfloor|F|/m\rfloor$ elements.
-    Apply this to the two coordinate residue maps and choose their
-    residues independently. Each selected strip contains at most
-    $\lfloor|F|/m\rfloor$ cells, so their union satisfies
-    $|B(F;m,a,b)|\le2\lfloor|F|/m\rfloor$. Multiplying by $m$ and using
-    $m\lfloor|F|/m\rfloor\le|F|$ gives
-    (\ref{eq:area_law_sparse_belt_shift}). The argument includes $F=\varnothing$
-    and $m=1$.
+    The $m$ residue classes of the first coordinate partition $F$, so one of them has at most $|F|/m$ cells, and likewise for
+    the second coordinate. The union of the two has at most $2|F|/m$ cells.
 \end{proof}
 
 \section{Finite cell counts}
@@ -56,18 +49,20 @@
     \uses{def:area_law_hamiltonian}
     For a finite induced domain $\Lambda$ and a cut $A\subseteq\Lambda$, the
     boundary endpoints are the integer endpoints of the crossing edges,
-    \begin{align}
+    \begin{align*}
         Z & =\bigcup_{\{x,y\}\in\partial_\Lambda A}\{x,y\}\subset\mathbb Z^2.
-        \label{eq:area_law_boundary_endpoints}
-    \end{align}
+    \end{align*}
     For a finite set $P\subset\mathbb Z^2$ of parent indices, its dyadic child
     indices are
-    \begin{align}
+    \begin{align*}
         \operatorname{Ch}(P) & =
         \{2z+\varepsilon:z\in P,\ \varepsilon\in\{0,1\}^2\}.
-        \label{eq:area_law_dyadic_children}
-    \end{align}
-    These are the four children of each parent in a translated dyadic mesh.
+    \end{align*}
+    For $P=\{(0,0),(1,0),(1,1)\}$,
+    \begin{tnmath}
+        \[ \graph[gap=.6]{ : face, blue \face p..p+(6,6) \for p={(0,0),(6,0),(6,6)} \\ {(0,0)} : text \at (3,3) \\ {(1,0)} : text \at (9,3) \\ {(1,1)} : text \at (9,9) } \qquad\xmapsto{\ \operatorname{Ch}\ }\qquad
+        \graph[gap=.6]{ : face, orange \face (3*x,3*y)..(3*x+3,3*y+3) \for x=0..3, y=0..3 \where x>1 or y<2 \\ {x} : text \at (3*x+1.5,-1.2) \for x=0..3 \\ {y} : text \at (13.2,3*y+1.5) \for y=0..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Finite cell counts]
@@ -80,23 +75,16 @@
     \leanok
     \uses{def:area_law_cell_counts,def:area_law_template,def:area_law_hamiltonian}
     For every finite $T\subset\mathbb Z^2$, integer $r\ge0$, finite parent
-    set $P$, and finite induced domain with cut $A$, one has
-    \begin{align}
+    set $P$, and finite induced domain with cut $A$, one has (\cite[Section~11]{OpenAI2026AreaLaw})
+    \begin{align*}
         |(T+[-r,r]^2)\cap\mathbb Z^2| & \le(2r+1)^2|T|,
-        \label{eq:area_law_dilation_count}                        \\
+                        \\
         |Z|                           & \le2|\partial_\Lambda A|,
-        \label{eq:area_law_endpoint_count}                        \\
+                        \\
         |\operatorname{Ch}(P)|        & =4|P|.
-        \label{eq:area_law_children_count}
-    \end{align}
-    These cardinality estimates are ingredients in the layer count of
-    \cite[Section~11]{OpenAI2026AreaLaw}; no connectedness assumption is needed.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Each point of $T$ contributes an integer square with $(2r+1)^2$ sites;
-    counting their union gives the first bound. Each crossing edge contributes
-    at most two endpoints, giving the second. In each coordinate the remainder
-    modulo two identifies the child label, and division by two then identifies
-    the parent index. Thus distinct parent and child-label pairs give distinct
-    indices, proving the last equality. All three assertions include empty sets.
+    Each point of $T$ contributes a square of $(2r+1)^2$ sites, and each crossing edge two endpoints. The remainder and the
+    quotient of the coordinates of $2z+\varepsilon$ modulo two are $\varepsilon$ and $z$, so the $4|P|$ children are distinct.
 \end{proof}

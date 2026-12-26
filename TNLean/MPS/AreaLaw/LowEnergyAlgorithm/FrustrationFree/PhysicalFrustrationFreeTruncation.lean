@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The actual regional frustration-free truncation
@@ -32,6 +32,8 @@ projection terms its zero space is the zero space of the original interaction
 (`zeroSpace_regionalTruncationInteraction`): ALVV, arXiv:1602.08828v2, `thm:FF-tH`,
 lines 1543–1550.
 -/
+
+@[expose] public section
 
 section
 
@@ -63,7 +65,7 @@ private theorem restrict_term_isStarProjection
     (Φ : ManyBody.BondInteraction L q)
     (hp : ∀ i, IsStarProjection (Φ.term i)) (s : Fin (L - 1) → Prop) [DecidablePred s]
     (i : Fin (L - 1)) : IsStarProjection ((Φ.restrict s).term i) :=
-  ManyBody.Interaction.forall_restrict_term (IsStarProjection.zero _) (hp i)
+  ManyBody.LocalInteraction.forall_restrict_term (IsStarProjection.zero _) (hp i)
 
 private theorem regionalParityComplement_isStarProjection
     (Φ : ManyBody.BondInteraction L q)
@@ -127,7 +129,7 @@ theorem isSupportedOn_regionalParityProduct
   change _ ∈ ManyBody.supportedOperators _ _
   apply isSupportedOn_physicalParityProduct
   intro i _
-  rw [ManyBody.Interaction.restrict_term]
+  rw [ManyBody.LocalInteraction.restrict_term]
   split_ifs with hi
   · apply ManyBody.IsSupportedOn.mono (Φ.mem i)
     intro v hv
@@ -164,7 +166,7 @@ theorem hamiltonian_regionalTruncationInteraction
     (Φ : ManyBody.BondInteraction L q) (a b : ℕ) :
     (regionalTruncationInteraction Φ a b).hamiltonian =
       physicalFrustrationFreeTruncation Φ a b := by
-  simp only [ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type, Fin.sum_univ_two,
+  simp only [ManyBody.LocalInteraction.hamiltonian, Fintype.sum_sum_type, Fin.sum_univ_two,
     regionalTruncationInteraction, Sum.elim_inl, Sum.elim_inr, physicalFrustrationFreeTruncation,
     Fin.val_zero, Fin.val_one]
   exact (add_assoc _ _ _).symm
@@ -212,14 +214,14 @@ theorem zeroSpace_regionalTruncationInteraction
         (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b)
         (restrict_term_isStarProjection Φ hp _) (i.val % 2) x).mp
           (hfix ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩) i rfl
-      simpa only [ManyBody.Interaction.restrict_term, ite_eq_left hi] using hm
+      simpa only [ManyBody.LocalInteraction.restrict_term, ite_eq_left hi] using hm
     · have hi' := hterm (.inl i)
       change T (if a ≤ i.val ∧ i.val + 1 < b then 0 else Φ.term i) x = 0 at hi'
       rwa [ite_eq_right hi] at hi'
   · intro hzero
     have hmask : T (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b).hamiltonian x = 0 := by
-      simp only [ManyBody.Interaction.hamiltonian, map_sum, _root_.sum_apply,
-        ManyBody.Interaction.restrict_term, apply_ite,
+      simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, _root_.sum_apply,
+        ManyBody.LocalInteraction.restrict_term, apply_ite,
         map_zero, DFunLike.ite_apply, _root_.zero_apply, hzero, ite_self, Finset.sum_const_zero]
     have hfix (p : Fin 2) :
         physicalParityProduct
@@ -251,8 +253,8 @@ theorem norm_physicalFrustrationFreeTruncation_region_le_two
           (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b) 1)‖ ≤ 2 := by
   simpa only [one_add_one_eq_two] using (norm_add_le _ _).trans
     (add_le_add
-      (IsStarProjection.norm_le _ (regionalParityComplement_isStarProjection Φ hp a b 0))
-      (IsStarProjection.norm_le _ (regionalParityComplement_isStarProjection Φ hp a b 1)))
+      (IsStarProjection.norm_le (regionalParityComplement_isStarProjection Φ hp a b 0))
+      (IsStarProjection.norm_le (regionalParityComplement_isStarProjection Φ hp a b 1)))
 
 /-- The complementary masses of the original parity products are bounded
 by the actual regional truncated energy. ALVV, arXiv:1602.08828v2,
@@ -285,8 +287,9 @@ theorem sum_norm_sq_sub_physicalParityProduct_le_truncation
   have hg : Ψg.hamiltonian = ∑ i, if a ≤ i.val ∧ i.val + 1 < b then 0 else Φ.term i :=
     Finset.sum_congr rfl fun i _ ↦ by
       by_cases hi : a ≤ i.val ∧ i.val + 1 < b
-      · rw [ManyBody.Interaction.restrict_term, ite_eq_right (not_not_intro hi), ite_eq_left hi]
-      · rw [ManyBody.Interaction.restrict_term, ite_eq_left hi, ite_eq_right hi]
+      · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_right (not_not_intro hi),
+          ite_eq_left hi]
+      · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_left hi, ite_eq_right hi]
   have hnorm (p : ℕ) :
       (⟪x, (1 - physicalParityProduct Ψ p) x⟫_ℂ).re =
         ‖x - physicalParityProduct Ψ p x‖ ^ 2 :=
@@ -357,7 +360,7 @@ theorem physicalFrustrationFreeTruncation_energy_ge_of_spectral_gap
     simpa only [hx, one_pow, mul_one] using hD
   have hmul := (le_div_iff₀ hden).mp (hconv.trans hDunit)
   apply (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 3) hden)).mpr
-  nlinarith only [hmul]
+  linarith only [hmul]
 
 /-- The actual regional frustration-free truncation retains a nonzero spectral
 gap of at least `gamma / (3 * (4 + gamma))`. This proves the spectral

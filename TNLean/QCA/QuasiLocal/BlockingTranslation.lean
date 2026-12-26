@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.LocalAlgebra.RegionSumset
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+public import TNLean.QCA.LocalAlgebra.RegionSumset
 
 /-!
 # Translation geometry for blocked spin chains
@@ -36,7 +38,11 @@ needed to transport propagation bounds through blocking.
   2313--2320.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 private lemma divModEquiv_fst_sub_mul (L : ℕ) [NeZero L] (z a : ℤ) :
     (Int.divModEquiv L (z - a * L)).1 = (Int.divModEquiv L z).1 - a := by
@@ -191,19 +197,19 @@ private lemma localBlocking_translation (α : Type*) [Fintype α] [DecidableEq �
       (Config.splitEquiv (expandedRegion_translateRegion_subset L a Λ) x).2 =
         (Config.splitEquiv (expandedRegion_translateRegion_subset L a Λ) y).2 := by
     funext i
-    exact False.elim ((Finset.mem_sdiff.mp i.2).2
-      (hreverse (Finset.mem_sdiff.mp i.2).1))
+    exact False.elim ((Finset.mem_sdiff.mp i.property).2
+      (hreverse (Finset.mem_sdiff.mp i.property).1))
   rw [ite_eq_left hcomp, mul_one, localBlocking_apply, localTranslation_apply,
     localTranslation_apply, localBlocking_apply]
   have hconfig (w : Config α (translateRegion (a * L) (expandedRegion L Λ))) :
-      (Config.translation (Fin L → α) a Λ).symm
+      (configTranslation (Fin L → α) a Λ).symm
           ((Config.blocking α L (translateRegion a Λ)).symm
             (Config.restrict (expandedRegion_translateRegion_subset L a Λ) w)) =
         (Config.blocking α L Λ).symm
-          ((Config.translation α (a * L) (expandedRegion L Λ)).symm w) := by
+          ((configTranslation α (a * L) (expandedRegion L Λ)).symm w) := by
     funext i r
-    rw [Config.translation_symm_apply, Config.blocking_symm_apply,
-      Config.blocking_symm_apply, Config.translation_symm_apply]
+    rw [configTranslation_symm_apply, Config.blocking_symm_apply,
+      Config.blocking_symm_apply, configTranslation_symm_apply]
     change w _ = w _
     congr 1
     apply Subtype.ext
@@ -218,19 +224,19 @@ Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
 lemma algebraicLocalBlocking_translation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
     (L : ℕ) [NeZero L] (a : ℤ)
     (A : AlgebraicLocalAlgebra (Fin L → α)) :
-    algebraicLocalBlocking α L (algebraicLocalTranslation _ a A) =
-      algebraicLocalTranslation α (a * L) (algebraicLocalBlocking α L A) := by
+    algebraicLocalBlocking α L (algebraicLocalTranslation ℤ _ a A) =
+      algebraicLocalTranslation ℤ α (a * L) (algebraicLocalBlocking α L A) := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
       change algebraicLocalBlocking α L
-          (algebraicLocalTranslation _ a (localObservable _ Λ A)) =
-        algebraicLocalTranslation α (a * L)
+          (algebraicLocalTranslation ℤ _ a (localObservable _ Λ A)) =
+        algebraicLocalTranslation ℤ α (a * L)
           (algebraicLocalBlocking α L (localObservable _ Λ A))
       rw [algebraicLocalTranslation_localObservable,
         algebraicLocalBlocking_localObservable,
         algebraicLocalBlocking_localObservable,
         algebraicLocalTranslation_localObservable]
-      rw [← localObservable_localInclusion α
+      rw [← localObservable_localInclusion (fun _ ↦ α)
         (expandedRegion_translateRegion_subset L a Λ)]
       exact congrArg (localObservable α (translateRegion (a * L) (expandedRegion L Λ)))
         (localBlocking_translation α L a Λ A)
@@ -242,17 +248,17 @@ Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
 lemma quasiLocalBlocking_translation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
     (L : ℕ) [NeZero L] (a : ℤ)
     (A : QuasiLocalAlgebra (Fin L → α)) :
-    quasiLocalBlocking α L (quasiLocalTranslation _ a A) =
-      quasiLocalTranslation α (a * L) (quasiLocalBlocking α L A) := by
+    quasiLocalBlocking α L (quasiLocalTranslation ℤ _ a A) =
+      quasiLocalTranslation ℤ α (a * L) (quasiLocalBlocking α L A) := by
   refine UniformSpace.Completion.ext'
     ((quasiLocalBlocking_isometry α L).continuous.comp
-      (quasiLocalTranslation_isometry _ a).continuous)
-    ((quasiLocalTranslation_isometry α (a * L)).continuous.comp
+      (quasiLocalTranslation_isometry ℤ _ a).continuous)
+    ((quasiLocalTranslation_isometry ℤ α (a * L)).continuous.comp
       (quasiLocalBlocking_isometry α L).continuous) ?_ A
   intro B
   change quasiLocalBlocking α L
-      (quasiLocalTranslation _ a (algebraicToQuasiLocal _ B)) =
-    quasiLocalTranslation α (a * L)
+      (quasiLocalTranslation ℤ _ a (algebraicToQuasiLocal _ B)) =
+    quasiLocalTranslation ℤ α (a * L)
       (quasiLocalBlocking α L (algebraicToQuasiLocal _ B))
   rw [quasiLocalTranslation_algebraicToQuasiLocal,
     quasiLocalBlocking_algebraicToQuasiLocal,

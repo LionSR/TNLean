@@ -3,13 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.TranslationInvariant
+module
+
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
 import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Analysis.Norm.L2OpNormReindex
-import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
+import QICLean.Channel.Schwarz.RussoDye
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Disappearance of subleading weighted canonical blocks
@@ -62,6 +70,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Condition C2 and Theorem 6,
 lines 954–993. The multiplicity, normalization and indexing conventions
 are recorded in `docs/paper-gaps/pgvwc07_half_chain_spectrum_conventions.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -297,7 +307,7 @@ theorem exists_weight_eq_one
     have hMapZero :
         ((Module.End.toContinuousLinearMap (Matrix (Fin 0) (Fin 0) ℂ))
           (Kraus.mapLM A)) = 0 := Subsingleton.elim _ _
-    rw [hMapZero, spectrum.spectralRadius_zero] at hRadius
+    rw [hMapZero, spectralRadius_zero] at hRadius
     exact zero_ne_one hRadius
   let : NeZero D := ⟨hD⟩
   by_contra hnone
@@ -315,7 +325,7 @@ theorem exists_weight_eq_one
   have hNorm : ‖Kraus.mapLM A 1‖ < 1 := by
     rw [Kraus.transferMap_apply]
     simp only [Matrix.mul_one]
-    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex_equiv, hDiag,
+    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex, hDiag,
       Matrix.l2_opNorm_diagonal]
     apply (pi_norm_lt_iff zero_lt_one).mpr
     intro p

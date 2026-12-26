@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Fourfold fusion trees for complete zipper data
@@ -24,6 +27,8 @@ The lifted $F$-matrices, equality of the two paths, and literal indexed pentagon
 * arXiv:1511.08090, `AnyonsPEPS.tex`, equations `Fmove` and `pentagoneq`, lines 248--299.
 * arXiv:1606.00608, Theorem 4.14 and the discussion at lines 995--999.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -323,22 +328,10 @@ private theorem rightFourfoldFirstAnalysis_mul_synthesis (a b c d : Λ) :
 
 private theorem rightFourfoldSecondAnalysis_mul_synthesis (a b c d e : Λ) :
     Fus.rightFourfoldSecondAnalysis a b c d e *
-      Fus.rightFourfoldSecondSynthesis a b c d e = 1 := by
-  unfold rightFourfoldSecondAnalysis rightFourfoldSecondSynthesis
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.rightFourfoldFirstStageEquiv a b c d) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Fus.fixedFinalAnalysis_mul_synthesis,
-    Matrix.one_mul, Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (i : Λ) → Matrix
-      (Fus.RightTripleMultiplicity b c d i ×
-        (Fin (Fus.fusionMultiplicity a i e) × Fin (Fus.bondDim e)))
-      (Fus.RightTripleMultiplicity b c d i ×
-        (Fin (Fus.fusionMultiplicity a i e) × Fin (Fus.bondDim e))) ℂ)).submatrix
-          (Fus.rightFourfoldFinalEquiv a b c d e)
-          (Fus.rightFourfoldFinalEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.rightFourfoldSecondSynthesis a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.fixedFinalAnalysis_mul_synthesis, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 /-- The right-associated fourfold analysis is a left inverse of its synthesis.
 

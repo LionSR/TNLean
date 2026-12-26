@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 
 /-!
 # Equivalence of conjugation-invariant MPUs in the same case
@@ -28,6 +36,8 @@ four sites strictly equivalent under conjugation.
 * `MPOTensor.equivalentUnderSymmetry_conjugation_of_same_case`: the corollary,
   "if" direction.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -55,11 +65,6 @@ def IsConjugationCaseII {α : Type*} (u : Matrix (Fin ℓ × Fin r) (α × α) �
   ∃ (x : Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : Matrix (Fin r) (Fin r) ℂ),
     x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ ∧ y ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ xᵀ = -x ∧
       yᵀ = -y ∧ u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u ∧ v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)
-
-theorem map_star_kronecker {m n m' n' : Type*} (A : Matrix m n ℂ) (B : Matrix m' n' ℂ) :
-    (A ⊗ₖ B).map (starRingEnd ℂ) = A.map (starRingEnd ℂ) ⊗ₖ B.map (starRingEnd ℂ) := by
-  ext i j
-  simp [Matrix.kroneckerMap_apply]
 
 private theorem map_star_reindex {m n m' n' : Type*} (e : m ≃ m') (f : n ≃ n')
     (A : Matrix m n ℂ) :
@@ -127,8 +132,9 @@ theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
       (X ⊗ₖ ((1 : Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ) ⊗ₖ Y)) =
       Z * ((1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ))) := by
     simp only [Z, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
-  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, map_star_kronecker,
-    map_star_kronecker, map_star_kronecker, hu, hv, Matrix.map_one _ (map_zero _) (map_one _),
+  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, Matrix.map_star_kronecker,
+    Matrix.map_star_kronecker, Matrix.map_star_kronecker, hu, hv,
+    Matrix.map_one _ (map_zero _) (map_one _),
     Matrix.map_one _ (map_zero _) (map_one _), hK, Matrix.mul_kronecker_mul,
     ← reindex_mul_reindex (doubledMidEquiv ℓ r) (doubledMidEquiv ℓ r) (Equiv.refl _),
     ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (Matrix.reindex _ _ ((X ⊗ₖ Y) ⊗ₖ (X ⊗ₖ Y))), hW,
@@ -158,7 +164,7 @@ theorem doubledV_map_star_of_skew {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     obtain ⟨⟨b', s'⟩, rfl⟩ := finProdFinEquiv.surjective i'
     obtain ⟨⟨t', a'⟩, rfl⟩ := finProdFinEquiv.surjective j'
     simp [doubledShiftInEquiv, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [hZ, doubledV, map_star_reindex, map_star_kronecker, map_star_kronecker, hv,
+  rw [hZ, doubledV, map_star_reindex, Matrix.map_star_kronecker, Matrix.map_star_kronecker, hv,
     Matrix.map_one _ (map_zero _) (map_one _), reindex_mul_reindex]
   congr 1
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
@@ -283,6 +289,76 @@ theorem det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul_right {m n : Type*} [
   have h1 := Unitary.mul_star_self_of_mem (Matrix.det_of_mem_unitary hA)
   rw [hs] at h1
   exact mul_self_eq_one_iff.mp h1
+
+/-- Relabelling the physical basis by the identity changes nothing. -/
+theorem reindexPhysical_refl {β : Type*} {D : ℕ} (W : MPTensor (β × β) (Fin D)) :
+    reindexPhysical (Equiv.refl β) W = W := funext fun _ ↦ rfl
+
+/-- **Determinant of the two-spin swap operator.** On `ℂ^d ⊗ ℂ^d` the swap is a permutation of
+order two with `d` fixed points, so `det S = (-1)^{d(d-1)/2}`.
+
+Source: arXiv:1703.09188, proof of Proposition `prop:eqiv-U1-U2-conjugate`, line 2180. -/
+theorem _root_.Matrix.det_swapMatrix (d : ℕ) :
+    (Matrix.swapMatrix d).det = (-1 : ℂ) ^ (d * (d - 1) / 2) := by
+  rw [show Matrix.swapMatrix d = (1 : Matrix (Fin d × Fin d) _ ℂ).submatrix
+      (Equiv.prodComm (Fin d) (Fin d)) id by
+        ext ⟨_, _⟩ ⟨_, _⟩; simp [Matrix.swapMatrix_apply, Matrix.one_apply, and_comm],
+    Matrix.det_permute, Matrix.det_one, mul_one,
+    Equiv.Perm.sign_of_pow_two_eq_one (by ext ⟨_, _⟩ <;> rfl),
+    show Fintype.card (Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d))) = d from
+      (Fintype.card_congr ⟨fun p ↦ p.val.1, fun a ↦ ⟨(a, a), rfl⟩,
+        fun ⟨⟨_, _⟩, hab⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst hab).symm),
+        fun _ ↦ rfl⟩).trans (Fintype.card_fin d), Fintype.card_prod, Fintype.card_fin,
+    show d * d - d = d * (d - 1) by rw [Nat.mul_sub_left_distrib, mul_one]]
+  simp
+
+/-- The swap determinant is `1` when `d ≡ 0, 1 (mod 4)`. -/
+theorem _root_.Matrix.det_swapMatrix_eq_one_of_mod_four {d : ℕ} (hd : d % 4 = 0 ∨ d % 4 = 1) :
+    (Matrix.swapMatrix d).det = 1 := by
+  rw [Matrix.det_swapMatrix]
+  refine Even.neg_one_pow ?_
+  rcases hd with h | h
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k := ⟨d / 4, by omega⟩
+    exact ⟨k * (4 * k - 1), by
+      rw [show 4 * k * (4 * k - 1) = 2 * (k * (4 * k - 1) + k * (4 * k - 1)) by ring,
+        Nat.mul_div_cancel_left _ two_pos]⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 1 := ⟨d / 4, by omega⟩
+    exact ⟨k * (4 * k + 1), by
+      rw [Nat.add_sub_cancel, show (4 * k + 1) * (4 * k) =
+        2 * (k * (4 * k + 1) + k * (4 * k + 1)) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+
+/-- The swap determinant is `-1` when `d ≡ 2, 3 (mod 4)`. -/
+theorem _root_.Matrix.det_swapMatrix_eq_neg_one_of_mod_four {d : ℕ} (hd : d % 4 = 2 ∨ d % 4 = 3) :
+    (Matrix.swapMatrix d).det = -1 := by
+  rw [Matrix.det_swapMatrix]
+  refine Odd.neg_one_pow ?_
+  rcases hd with h | h
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 2 := ⟨d / 4, by omega⟩
+    exact ⟨4 * k * k + 3 * k, by
+      rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega, show (4 * k + 2) * (4 * k + 1) =
+        2 * (2 * (4 * k * k + 3 * k) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 3 := ⟨d / 4, by omega⟩
+    exact ⟨4 * k * k + 5 * k + 1, by
+      rw [show 4 * k + 3 - 1 = 4 * k + 2 by omega, show (4 * k + 3) * (4 * k + 2) =
+        2 * (2 * (4 * k * k + 5 * k + 1) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+
+/-- The swap matrix is real. -/
+theorem map_star_swapMatrix (d : ℕ) :
+    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
+  ext ⟨a, b⟩ ⟨c, e⟩
+  simp only [Matrix.map_apply, Matrix.swapMatrix_apply]
+  split_ifs <;> simp
+
+/-- The Kronecker product of the adjoints of two source skew forms is their Kronecker product:
+both signs cancel. -/
+theorem conjTranspose_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
+    (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
+      Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
+  have hH {n : ℕ} (hn : Even n) :
+      (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
+    rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
+      Matrix.transpose_sourceSkewForm]
+  rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
 
 theorem det_sourceSkewForm {n : ℕ} (h : Even n) : (Matrix.sourceSkewForm h).det = 1 := by
   rw [Matrix.sourceSkewForm, Matrix.det_reindex_self, Matrix.det_kronecker]
@@ -412,7 +488,7 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
     (hℓ : Even ℓ) (hr : Even r)
     (hcase : (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂)) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
   apply equivalentUnderSymmetry_conjugation_of_blockOp_two_blockOp_two h₁ h₂
   -- One identification of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^d ⊗ ℂ^d`.
   have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (Fin d × Fin d) := by

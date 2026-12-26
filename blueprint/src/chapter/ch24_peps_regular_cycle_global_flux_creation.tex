@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\exterior}{ : site, dot, gray, label=none \for x=1..5, y=1..4 \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..4 \where x=1 or x=4 or y=1 or y=4 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..5, y=1..3 \where x=1 or x=5 or y!=2 }
+    \tndefine{\spanning}{ \wire (2,2), (4,2), (4,3), (2,3) : heavy }
+\end{tntensors}
+
 \begin{theorem}[A global coherent class-creation operation]%
     \label{thm:peps_regular_cycle_global_flux_creation}
     \lean{TNLean.PEPS.exists_unitary_regularCycleGlobalFluxCreation_bondOperators}
@@ -7,37 +12,35 @@
     site tensors be $G$-isometric for their regular virtual actions. Choose a
     region $R$, a spanning tree of its induced graph, a root, and an internal
     bond $e$ outside the tree. For $g\in G$, put
-    \begin{align}
+    \begin{align*}
         \gamma_g=\frac{1}{\sqrt{|G|\,|C_G(g)|}}.
-    \end{align}
+    \end{align*}
     There is a unitary $W_g$ on the original spins in $R$ whose complementary
     identity extension $\widehat W_g$ is globally unitary and satisfies
-    \begin{align}
+    \begin{align*}
         \widehat W_g\Psi_1(u)
         =\gamma_g\sum_{z\in G}\Psi_{zgz^{-1}}(u)
-    \end{align}
+    \end{align*}
     for every common assignment $u$ of exterior and crossing bond operators.
     Here $\Psi_h(u)$ is the global contraction with operator $h$ on
     the chosen ordered bond $e$, identity operators on all other internal
     bonds, and assignment $u$ on all remaining bonds. The unitary depends on
     the requested class but is chosen before $u$.
+    For a region of six sites, with the tree in thick lines, $u$ on the orange points and $h=zgz^{-1}$,
+    \begin{tnmath}
+        \[ \widehat W_g\ \tn[lattice, closed, gap=1.25]{ : region, blue, label=none \on (2,2)..(4,3) \\ \exterior \\ \spanning }
+            \;=\;\gamma_g\sum_{z\in G}\ \tn[lattice, closed, gap=1.25]{ : region, blue, label=none \on (2,2)..(4,3) \\ \exterior \\ \spanning \\ h : matrix, dot, red, label=right \at (3,2.5) }\,. \]
+    \end{tnmath}
 
-    This is the global contraction consequence of the coherent local
-    operation in \cite[Theorem~6.17]{Schuch2010PEPS} for the stated chosen
-    finite cycle block. The concrete flux-pair geometry and unrestricted
-    lattice scope remain separate; see
-    \cite{gap:rmp_peps_quantum_double_g_isometry}. No energy or
-    parent-Hamiltonian membership assertion is made.
+    See \cite[Theorem~6.17]{Schuch2010PEPS}. The flux pair on the torus is
+    Lemma~\ref{thm:peps_torus_translated_flux_creation}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Obtain the original-spin unitary and its normalized action on every
-    boundary column from the local creation theorem. An identity vertex
-    gauge transfers the exterior crossing operators to one common boundary
-    configuration, independently of the internal insertion. The complementary
-    site tensors also agree in every summand. The coherent cut-contraction
-    identity therefore gives the displayed equality of global vectors.
-    The physical identity extension preserves unitarity. Summing over all
-    conjugating elements retains their centralizer multiplicities, so the
-    normalization is exactly $\gamma_g$.
+    Lemma~\ref{thm:peps_regular_physical_flux_creation} gives the unitary and
+    its action on every boundary column, with the factor $\gamma_g$. An
+    identity vertex gauge transfers the crossing operators to one common
+    boundary configuration, independently of the internal insertion, and the
+    site tensors outside $R$ agree in every summand. Apply
+    Lemma~\ref{thm:peps_regular_coherent_global_transport}.
 \end{proof}

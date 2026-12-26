@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 import Mathlib.Tactic.Abel
 
 /-!
@@ -27,6 +29,8 @@ three, as recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 /-- The integer deck coordinate relative to the two torus periods.
@@ -34,11 +38,8 @@ Source: SCP10, native torus seam deformation, lines 1622–1647. -/
 def torusIntegerDeckCoordinate (width height : ℕ) (a : ℤ × ℤ) : ℤ × ℤ :=
   (a.1 / (width : ℤ), a.2 / (height : ℤ))
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem winding_right_integer (a : ℤ × ℤ) :
     torusDirectedWinding (torusGraph_adj_right (a.1 : ZMod width) (a.2 : ZMod height)) =

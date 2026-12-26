@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Operator.Defs
+public import Mathlib.Analysis.Matrix.Normed
+import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The pair-alphabet overlap identity for an MPO tensor
@@ -47,7 +51,7 @@ not been established here.
 
 ## Source fidelity
 
-These identities are project infrastructure preparing the Lemma C.5 route of
+These identities are auxiliary steps for the Lemma C.5 route of
 the eta-local structure paper-gap note
 (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>)
 (arXiv:1606.00608, Appendix C.2, Lemma `SALZCL`, lines
@@ -55,6 +59,8 @@ the eta-local structure paper-gap note
 lines 1580--1593).  They are not statements from CPSV16, and no Lemma C.5
 conclusion is claimed here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder Matrix.Norms.Frobenius
 

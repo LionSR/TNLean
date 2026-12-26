@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.Examples.Z3.Z3AnomalyClass
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The `ℤ₃` representation `{1, U, U†}`: domain-wall phase and cocycle class
@@ -21,7 +24,7 @@ generator is `exp(2πi/3)`, the `n = 3`, `j = 2`, `a = 1` entry of the printed t
 cyclic invariant at the generator determines the class of a three-cocycle of `ℤ₃`
 (`QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass`), the cochain is cohomologous to
 `ω₂`, and the anomaly class of the family in `H³(ℤ₃, ℂˣ)` is the class of `ω₂`. The orientation
-of the anomaly three-cochain is that of `TNLean.MPS.Examples.Z3Anomalous.Z3AnomalyClass`, whose
+of the anomaly three-cochain is that of `TNLean.MPS.Examples.Z3.Z3AnomalyClass`, whose
 L-symbols satisfy the coupled pentagon equation `coupledpent` of the source (line 1876) with `ω`
 on the same side.
 
@@ -38,6 +41,8 @@ on the same side.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

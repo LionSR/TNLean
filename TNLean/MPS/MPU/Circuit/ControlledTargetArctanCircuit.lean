@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetMixingAngle
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetMixingAngle
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+public import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Eq
+import Std.Tactic.BVDecide.Normalize.Canonicalize
 
 /-!
 # Boolean circuits for arctangent and Givens angles
@@ -21,8 +27,10 @@ These are the angle circuits of Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
-open Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+@[expose] public section
+
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 open Std.Tactic.BVDecide (BVPred)
 open Std.Tactic.BVDecide.BVExpr.bitblast
 
@@ -65,13 +73,6 @@ structure Built (aig : AIG α) (cost : ℕ) (Output : AIG α → Type) where
   preserves : AIG.IsPrefix aig.decls graph.decls
   size_le : graph.decls.size ≤ aig.decls.size + cost
   output : Output graph
-
-omit [Hashable α] [DecidableEq α] in
-/-- Compose two graph extensions while preserving the original references. -/
-theorem prefix_trans {a b c : Array (AIG.Decl α)}
-    (hab : AIG.IsPrefix a b) (hbc : AIG.IsPrefix b c) : AIG.IsPrefix a c :=
-  ⟨hab.size_le.trans hbc.size_le,
-    fun j hj ↦ (hbc.idx_eq j (hj.trans_le hab.size_le)).trans (hab.idx_eq j hj)⟩
 
 /-- Sequence two graph extensions and add their node budgets. -/
 def Built.bind {aig : AIG α} {k l : ℕ} {R S : AIG α → Type}
@@ -116,7 +117,9 @@ def constant (aig : AIG α) {w : ℕ} (c : BitVec w) : Word aig (fun _ ↦ c) :=
 
 variable {aig : AIG α} {w : ℕ} {x y : (α → Bool) → BitVec w}
 
-private def wordOp (f : {n : ℕ} → (g : AIG α) → AIG.BinaryRefVec g n → AIG.RefVecEntry α n)
+/-- A word operation as a circuit, from a lawful implementation of that operation and a bound on its
+cost. -/
+def wordOp (f : {n : ℕ} → (g : AIG α) → AIG.BinaryRefVec g n → AIG.RefVecEntry α n)
     [AIG.LawfulVecOperator α AIG.BinaryRefVec f]
     (op : BitVec w → BitVec w → BitVec w) (cost : ℕ)
     (u : Word aig x) (v : Word aig y)
@@ -188,7 +191,9 @@ def select {d : (α → Bool) → Bool} (flag : Bit aig d) (u : Word aig x) (v :
       rw [flag.correct, u.correct, v.correct]
       split <;> rfl⟩⟩
 
-private def sqrtStep {q lo hi : (α → Bool) → BitVec w}
+/-- One bisection step of the square root of `q` on words: the midpoint of the interval replaces the
+upper end if its square exceeds `q`, and the lower end otherwise. -/
+def sqrtStep {q lo hi : (α → Bool) → BitVec w}
     (target : Word aig q) (lower : Word aig lo) (upper : Word aig hi) :
     let mid a := lo a + (hi a - lo a) / 2
     let test a := (q a).ult (mid a * mid a)
@@ -247,7 +252,8 @@ def sqrtBisect {w : ℕ} (steps : ℕ) {aig : AIG α} {q lo hi : (α → Bool) �
           rw [sqrtBisectWord_succ_select]
           exact res.correct a i hi⟩).enlarge (by ring_nf; omega)
 
-private def horner (m : Word aig x) (S : BitVec w) (n : ℕ) :
+/-- The Horner evaluation of the arctangent polynomial with `n` steps as a circuit. -/
+def horner (m : Word aig x) (S : BitVec w) (n : ℕ) :
     Built aig (n * (51 * w ^ 2 + 34 * w))
       (fun g ↦ Word g (fun a ↦ arctanHornerWord S (x a) 0 n)) :=
   let out := blastArctanHorner aig m.refs S 0 n
@@ -383,7 +389,9 @@ theorem componentPhase_correct_with_size (p : ℕ)
     out.output.correct a, fun hm hn ↦
       norm_phaseOfAngle_componentPhaseAngleWord_sub_le p x y hm hn ⟦aig, negRe, a⟧ sign⟩
 
-private def modulus (real : Word aig x) (imag : Word aig y) (f : ℕ) :
+/-- The modulus of a complex fixed-point word as a circuit: the square root of the sum of squares,
+by bisection. -/
+def modulus (real : Word aig x) (imag : Word aig y) (f : ℕ) :
     Built aig ((f + 2) * (51 * w ^ 2 + 58 * w) + 30 * w ^ 2 + 18 * w)
       (fun g ↦ Word g (fun a ↦ complexModulusWord f (x a) (y a))) :=
   let upper := BitVec.ofNat w (2 ^ (f + 1) + 1)

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 
 /-!
 # The explicit CZX dagger gauge
@@ -20,6 +21,8 @@ We exhibit an admissible unitary gauge, not an equality with the generic
 choice-selected dagger-inverse gauge. The subsequent decompositions in
 lines 4560–4659, local action, fusion, and anomaly symbols are not treated.
 -/
+
+@[expose] public section
 
 noncomputable section
 

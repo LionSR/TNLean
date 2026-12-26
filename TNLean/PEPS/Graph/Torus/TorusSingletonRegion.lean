@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
@@ -26,15 +30,14 @@ construction preceding Theorem 6.9, local source lines 1935–1990.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 omit [Fact (2 < width)] [Fact (2 < height)] in
 /-- The coordinate rectangle of side lengths one is its single vertex.
@@ -80,8 +83,8 @@ theorem card_regionBoundaryEdge_torus_singleton (v : TorusVertex width height) :
       IncidentEdge (torusGraph width height) v :=
     Equiv.subtypeEquivRight (fun f => by
       simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_singleton]
-      have hne := ne_of_lt f.2.1
-      have hnot : ¬(f.1.1 = v ∧ f.1.2 = v) :=
+      have hne := ne_of_lt f.property.1
+      have hnot : ¬(f.val.1 = v ∧ f.val.2 = v) :=
         fun h => hne (h.1.trans h.2.symm)
       tauto)
   exact (Fintype.card_congr (e.trans (torusIncidentLegEquiv v).symm)).trans

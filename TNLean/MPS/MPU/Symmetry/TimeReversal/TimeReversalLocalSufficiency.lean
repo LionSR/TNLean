@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Even-ring contraction of the local time-reversal equation
@@ -17,6 +22,8 @@ Specializes `TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion` to
 of a reduced canonical presentation; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

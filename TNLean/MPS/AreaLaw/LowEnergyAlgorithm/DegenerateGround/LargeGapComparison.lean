@@ -3,9 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The capped-gap estimates in the printed large-gap form
@@ -23,8 +31,9 @@ and entropy remainder `γ⁻¹ log³ d` with the uncapped gap. Since
 `QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound` gives
 `max γ 1 ≤ 1 + log r / log q`, so the two expressions differ by at most this
 factor; it equals one when `r < q`, in particular for a unique ground state.
-For frustration-free chains, `TNLean.MPS.AreaLaw.ALVV.FrustrationFreeLargeGap`
-improves this factor to the rank-independent sharp bound `γ ≤ 2`.
+For frustration-free chains,
+`TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap` improves this
+factor to the rank-independent sharp bound `γ ≤ 2`.
 
 **Scope restriction (gap dependence):** For general (possibly frustrated)
 chains with `γ > 1` and `r ≥ q`, the printed expression is reached only up to
@@ -33,6 +42,8 @@ remainder; the printed improvement with a single factor `r` is not proved in
 the frustrated regime. Documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -63,7 +74,7 @@ theorem capped_exponent_le_max_mul (gamma u a : ℝ) (hgamma : 0 < gamma) (hu : 
     have hrest : 0 ≤ a ^ (3 / 4 : ℝ) * u := by positivity
     rw [div_one, div_one, Real.one_rpow, one_mul]
     rw [div_one] at hfirst
-    nlinarith
+    linarith only [hone, hfirst, hrest, mul_nonneg (sub_nonneg.2 hone) hrest]
 
 /-- **Fixed-cut estimate with the uncapped gap.** Every original unit ground
 vector has a normalized approximant whose Schmidt rank at the interval cut
@@ -86,15 +97,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
       let g := min gamma 1
       let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let e := Tm.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       max gamma 1 ≤ 1 + Real.log (Module.finrank ℂ G : ℝ) / Real.log q ∧
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
       let a := 16 + Real.log (1 / g) + Real.log (1 / delta)
@@ -109,7 +112,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
   obtain ⟨K, hK, hfixed⟩ := exists_physical_dg_interval_normalized_approximation
   refine ⟨K, hK, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u J beta tau U Phi Tm e
+    G g u J e
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
@@ -122,15 +125,15 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) :=
       Real.log_nonneg (by exact_mod_cast hr)
     have := div_nonneg hlogr hlogq
-    exact max_le (by convert hgapbound using 0) (by linarith)
+    exact max_le (by convert hgapbound using 0) (by linarith only [this])
   intro delta hdelta hdelta1 a ψ hψG hψ
   obtain ⟨φ, hφ, hoverlap, hrank⟩ :=
     hfixed L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       delta hdelta hdelta1 ψ (by convert hψG using 0) hψ
-  refine ⟨φ, hφ, hoverlap, hrank.trans ?_⟩
+  with_reducible_and_instances refine ⟨φ, hφ, hoverlap, hrank.trans ?_⟩
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta hdelta1
-  have hloga : 0 ≤ 1 + Real.log a := by linarith [Real.log_nonneg ha]
-  have hcmp := capped_exponent_le_max_mul gamma u a hgamma hu (by linarith)
+  have hloga : 0 ≤ 1 + Real.log a := by linarith only [Real.log_nonneg ha, ha]
+  have hcmp := capped_exponent_le_max_mul gamma u a hgamma hu (by linarith only [ha])
   have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hloga
   have : K * max gamma 1 *
       (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) * (1 + Real.log a) =
@@ -138,7 +141,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
       (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u)) *
         (1 + Real.log a) := by ring
   rw [this]
-  linarith
+  linarith only [h0, hmul]
 
 /-- **One matrix product approximant with the uncapped gap.** Every original
 unit ground vector has a normalized open-boundary matrix product approximant
@@ -187,15 +190,15 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) :=
       Real.log_nonneg (by exact_mod_cast hr)
     have := div_nonneg hlogr hlogq
-    exact max_le (by convert hgapbound using 0) (by linarith)
+    exact max_le (by convert hgapbound using 0) (by linarith only [this])
   intro delta hdelta hdelta1 b
   obtain ⟨B, hB, hlogB, hvec⟩ :=
     hglobal L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
   refine ⟨B, hB, hlogB.trans ?_, by convert hvec using 0⟩
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
-  have hlogb : 0 ≤ 1 + Real.log b := by linarith [Real.log_nonneg hb]
-  have hcmp := capped_exponent_le_max_mul gamma u b hgamma hu (by linarith)
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
+  have hlogb : 0 ≤ 1 + Real.log b := by linarith only [Real.log_nonneg hb, hb]
+  have hcmp := capped_exponent_le_max_mul gamma u b hgamma hu (by linarith only [hb])
   have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hlogb
   have : K * max gamma 1 *
       (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u) * (1 + Real.log b) =
@@ -203,7 +206,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
       (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u)) *
         (1 + Real.log b) := by ring
   rw [this]
-  linarith
+  linarith only [hmul]
 
 /-- **Designated-cut and global matrix product approximant with the uncapped
 gap.** Every original unit ground vector admits one normalized open-boundary
@@ -260,7 +263,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le (by convert hgapbound using 0) (by linarith [div_nonneg hlogr hlogq])
+    exact max_le (by convert hgapbound using 0)
+        (by linarith only [div_nonneg hlogr hlogq, hlogq, hlogr])
   intro delta hdelta hdelta1 a b
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ :=
     hdes L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
@@ -269,8 +273,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
         K * max gamma 1 *
           (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) *
           (1 + Real.log x) := by
-    have hlogx : 0 ≤ 1 + Real.log x := by linarith [Real.log_nonneg hx]
-    have hcmp := capped_exponent_le_max_mul gamma u x hgamma hu (by linarith)
+    have hlogx : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx, hx]
+    have hcmp := capped_exponent_le_max_mul gamma u x hgamma hu (by linarith only [hx])
     have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hlogx
     have hrw : K * max gamma 1 *
         (u ^ 3 / gamma + (1 / gamma) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + Real.log x) =
@@ -281,7 +285,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
     exact hmul
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
+    (by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   exact ⟨Bs, Bg, hBs, hBsg, hlogBs.trans (hscale a ha), hlogBg.trans (hscale b hb),
     by convert hvec using 0⟩
 
@@ -320,7 +324,8 @@ theorem exists_physical_dg_interval_entropy_bound_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le (by convert hgapbound using 0) (by linarith [div_nonneg hlogr hlogq])
+    exact max_le (by convert hgapbound using 0)
+        (by linarith only [div_nonneg hlogr hlogq, hlogq, hlogr])
   intro ψ hψG hψ
   have hbound := hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ψ
     (by convert hψG using 0) hψ

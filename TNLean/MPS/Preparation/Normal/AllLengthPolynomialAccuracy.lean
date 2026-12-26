@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Order.Floor.Semiring
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
 
 /-!
 # Polynomial accuracy under uniform and all-length blocking
@@ -30,6 +38,8 @@ case remains outside this construction; see
 `docs/paper-gaps/mswc24_polynomial_accuracy_uniform_blocks.tex`.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped BigOperators ComplexOrder InnerProductSpace
@@ -40,7 +50,7 @@ private theorem mul_exp_le_rpow_neg (a : ℝ) {ξ η : ℝ} (hξ : 0 < ξ)
     (M : ℝ) * Real.exp (-a * q / ξ) ≤ (N : ℝ) ^ (-η) := by
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have hexponent : -a * q / ξ ≤ -(1 + η) * Real.log N :=
-    (div_le_iff₀ hξ).mpr (by nlinarith)
+    (div_le_iff₀ hξ).mpr (by linarith only [hblock])
   calc
     (M : ℝ) * Real.exp (-a * q / ξ)
         ≤ (N : ℝ) * Real.exp (-a * q / ξ) :=
@@ -55,34 +65,6 @@ private theorem mul_exp_le_rpow_neg (a : ℝ) {ξ η : ℝ} (hξ : 0 < ξ)
       ring
 
 namespace MPSTensor
-
-/-- With equal blocks of length `q = ⌈2 ξ (1 + η) log N⌉` and `N = M q ≥ 2`,
-the actual approximation error is at most `C N^(-η)` for one constant independent
-of `η`, `q`, and `M`. Source: arXiv:2307.01696, p. 4, paragraph following Lemma 1. -/
-theorem exists_approximationError_le_polynomial_of_uniformBlocks {d D : ℕ}
-    (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
-    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
-    (hξ : 0 < correlationLength lam₂) :
-    ∃ C : ℝ, 0 < C ∧ ∀ η : ℝ, 0 < η → ∀ (q M : ℕ),
-      2 ≤ M * q →
-      q = ⌈2 * correlationLength lam₂ * (1 + η) * Real.log (M * q)⌉₊ →
-      1 - ‖⟪approximatingMPVState A σ q M, normalizedMPVState A (M * q)⟫_ℂ‖ ≤
-        C * ((M * q : ℕ) : ℝ) ^ (-η) := by
-  obtain ⟨C, hC, h⟩ := exists_approximationError_le_mul A hN hA hσ htr hfix hlam
-    (γ := 1 / 4) (by norm_num) (by norm_num)
-  refine ⟨C, hC, ?_⟩
-  intro η _ q M hlength hq
-  have : NeZero M := ⟨by intro hM; simp [hM] at hlength⟩
-  have hceil : 2 * correlationLength lam₂ * (1 + η) * Real.log (M * q) ≤ (q : ℝ) := by
-    simpa only [← hq] using
-      (Nat.le_ceil (2 * correlationLength lam₂ * (1 + η) * Real.log (M * q) : ℝ))
-  have hpos : 0 < M * q := by omega
-  exact (h q M).trans (mul_le_mul_of_nonneg_left
-    (mul_exp_le_rpow_neg (2 * (1 / 4)) hξ hpos
-      (Nat.le_mul_of_pos_right M (Nat.pos_of_mul_pos_left hpos))
-      (by push_cast; nlinarith [hceil])) hC.le)
 
 /-- Fix `0 < γ < 2`. Equal blocks of length `q = ⌈ξ (1 + η) log N / γ⌉`,
 with `N = M q ≥ 2`, give approximation error at most `C N^(-η)` for one constant
@@ -110,7 +92,7 @@ theorem exists_approximationError_le_polynomial_of_rate {d D : ℕ}
       (Nat.le_ceil (correlationLength lam₂ * (1 + η) * Real.log (M * q) / γ : ℝ))
   have hblock : correlationLength lam₂ * (1 + η) * Real.log (M * q) ≤ γ * q := by
     have := (div_le_iff₀ hγ0).mp hceil
-    nlinarith
+    linarith only [this]
   have herror := h q M
   rw [show 2 * (γ / 2) = γ by ring] at herror
   have hpos : 0 < M * q := by omega
@@ -118,6 +100,26 @@ theorem exists_approximationError_le_polynomial_of_rate {d D : ℕ}
     (mul_exp_le_rpow_neg γ hξ hpos
       (Nat.le_mul_of_pos_right M (Nat.pos_of_mul_pos_left hpos))
       (by push_cast; exact hblock)) hC.le)
+
+/-- With equal blocks of length `q = ⌈2 ξ (1 + η) log N⌉` and `N = M q ≥ 2`,
+the actual approximation error is at most `C N^(-η)` for one constant independent
+of `η`, `q`, and `M`. Source: arXiv:2307.01696, p. 4, paragraph following Lemma 1. -/
+theorem exists_approximationError_le_polynomial_of_uniformBlocks {d D : ℕ}
+    (A : MPSTensor d D) (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A)
+    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
+    (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hξ : 0 < correlationLength lam₂) :
+    ∃ C : ℝ, 0 < C ∧ ∀ η : ℝ, 0 < η → ∀ (q M : ℕ),
+      2 ≤ M * q →
+      q = ⌈2 * correlationLength lam₂ * (1 + η) * Real.log (M * q)⌉₊ →
+      1 - ‖⟪approximatingMPVState A σ q M, normalizedMPVState A (M * q)⟫_ℂ‖ ≤
+        C * ((M * q : ℕ) : ℝ) ^ (-η) := by
+  obtain ⟨C, hC, h⟩ := exists_approximationError_le_polynomial_of_rate A hN hA hσ htr hfix hlam
+    hξ (γ := 1 / 2) (by norm_num) (by norm_num)
+  refine ⟨C, hC, fun η hη q M hlength hq => h η hη q M hlength (hq.trans ?_)⟩
+  congr 1
+  ring
 
 end MPSTensor
 
@@ -154,23 +156,23 @@ private theorem polynomialBlockLength_bounds {ξ η : ℝ} (hξ : 0 < ξ) (hη :
       (Nat.le_ceil _).trans (by exact_mod_cast hthreshold)
     have h := Real.log_le_log (Real.exp_pos _) hexp
     rw [Real.log_exp] at h
-    nlinarith [(div_le_iff₀ (by positivity : 0 < 2 * ξ)).mp h]
+    linarith only [(div_le_iff₀ (by positivity : 0 < 2 * ξ)).mp h]
   have hQpos : 0 < 2 * ξ * (1 + η) * Real.log N := by positivity
   have hceil := Nat.le_ceil (2 * ξ * (1 + η) * Real.log N)
   constructor
   · have hbound : (R : ℝ) ≤ (polynomialBlockLength ξ η N : ℝ) := by
       have hprod : 0 ≤ 2 * ξ * η * Real.log N := by positivity
       change (R : ℝ) ≤ (⌈2 * ξ * (1 + η) * Real.log N⌉₊ : ℝ)
-      nlinarith
+      linarith only [hRlog, hceil, hprod]
     exact_mod_cast hbound
   · have hupper := Nat.ceil_lt_add_one hQpos.le
     have hlogη : Real.log 2 ≤ (1 + η) * Real.log N := by
-      nlinarith [mul_pos hη hlogpos]
+      linarith only [hlog, mul_pos hη hlogpos]
     have hone : 1 ≤ 1 / Real.log 2 * ((1 + η) * Real.log N) := by
       rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hl2]
       simpa only [one_mul] using hlogη
     change (⌈2 * ξ * (1 + η) * Real.log N⌉₊ : ℝ) ≤ _
-    nlinarith
+    linarith only [hupper, hone]
 
 /-- The prescribed logarithmic blocking gives polynomial accuracy at every sufficiently
 large length, using one remainder-absorbing block or exact preparation when the prescribed
@@ -224,10 +226,6 @@ theorem exists_isPreparedInDepth_allLengthPolynomialState {d D : ℕ} (A : MPSTe
   set q := polynomialBlockLength ξ η N
   obtain ⟨hRq, hqa⟩ := polynomialBlockLength_bounds hξ hη hcuts.2.2.1 hcuts.2.2.2
   have hq0 : 0 < q := by dsimp [q, R] at *; omega
-  have hθ : 0 < (1 + η) * Real.log N := by
-    have hlog : 0 < Real.log (N : ℝ) :=
-      Real.log_pos (by exact_mod_cast (show 1 < N by omega))
-    positivity
   have hLq : L ≤ q := by dsimp [q, R] at *; omega
   have hDq : 3 * D ≤ q := by dsimp [q, R] at *; omega
   by_cases hqN : q ≤ N
@@ -241,37 +239,27 @@ theorem exists_isPreparedInDepth_allLengthPolynomialState {d D : ℕ} (A : MPSTe
     have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
       rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
     have hstate : allLengthPolynomialState A σ ξ η N =
-        blockIsometryState A (fixedPointPair σ) hsum := by
-      unfold allLengthPolynomialState
-      rw [dite_eq_left (show 0 < polynomialBlockLength ξ η N ∧
-        polynomialBlockLength ξ η N ≤ N from ⟨hq0, hqN⟩)]
+        blockIsometryState A (fixedPointPair σ) hsum := dite_eq_left ⟨hq0, hqN⟩
     refine ⟨Cb * (2 * q), hstate ▸ norm_blockIsometryState A hω hsum hinjℓ, ?_, ?_, ?_⟩
     · push_cast
-      have hfirst : 2 * (Cb : ℝ) * q ≤ 2 * Cb * (a * ((1 + η) * Real.log N)) :=
-        mul_le_mul_of_nonneg_left hqa (by positivity)
       dsimp [c]
-      nlinarith [mul_nonneg (Nat.cast_nonneg Ce) ha.le,
-        mul_nonneg (Nat.cast_nonneg Ce) hθ.le]
+      nlinarith only [hqa]
     · rw [hstate]
       exact hCb A _ hω ℓ hsum (2 * q) (fun k => hDq.trans (hℓq k)) hℓ2 hinjℓ
     · rw [hstate]
       refine (herr (N / q) ℓ hsum q hℓq hinjℓ).trans ?_
-      have hceil : 2 * ξ * (1 + η) * Real.log N ≤ (q : ℝ) :=
-        Nat.le_ceil (2 * ξ * (1 + η) * Real.log N)
+      have hceil : 2 * ξ * (1 + η) * Real.log N ≤ (q : ℝ) := Nat.le_ceil _
       exact mul_le_mul_of_nonneg_left
         (mul_exp_le_rpow_neg (1 / 2) hξ (by omega) (Nat.div_le_self N q)
           (by linarith)) hC.le
-  · have hstate : allLengthPolynomialState A σ ξ η N = normalizedMPVState A N := by
-      unfold allLengthPolynomialState
-      rw [dite_eq_right (show ¬(0 < polynomialBlockLength ξ η N ∧
-        polynomialBlockLength ξ η N ≤ N) from by change ¬(0 < q ∧ q ≤ N); tauto)]
+  · have hstate : allLengthPolynomialState A σ ξ η N = normalizedMPVState A N :=
+      dite_eq_right fun h => hqN h.2
     refine ⟨Ce * N, hstate ▸ norm_normalizedMPVState h0, ?_, ?_, ?_⟩
     · have hNq : (N : ℝ) ≤ q := by exact_mod_cast (show N ≤ q by omega)
       have hfirst := mul_le_mul_of_nonneg_left (hNq.trans hqa) (Nat.cast_nonneg Ce)
       push_cast
       dsimp [c]
-      nlinarith [mul_nonneg (Nat.cast_nonneg Cb) ha.le,
-        mul_nonneg (Nat.cast_nonneg Cb) hθ.le]
+      nlinarith only [hqa, hfirst]
     · rw [hstate]
       exact hCe A N (by dsimp [R] at hcuts; omega) (hinj N (by dsimp [R] at hcuts; omega)) h0
     · rw [hstate, inner_self_eq_norm_sq_to_K, norm_normalizedMPVState h0]

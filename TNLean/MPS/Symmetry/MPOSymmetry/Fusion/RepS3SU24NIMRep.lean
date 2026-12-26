@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 
 /-!
 # Nonnegative integer representations of `Rep(S₃)` and `su(2)₄`
@@ -35,7 +37,9 @@ phases and `Rep(S₃)` exactly the four listed ones rest on the classification o
 categories that it cites. Completeness is formalized at the level of the multiplicities: on one
 block here, and on any number of blocks for representations with the duality `M_{a*} = M_aᵀ` of
 a module category (`MPOTensor.exists_isNIMRepSummand_repS3`,
-`MPOTensor.exists_isNIMRepSummand_su24`). Documented in
+`MPOTensor.exists_isNIMRepSummand_su24`). The statements for the `L`-symbols, without the duality
+hypothesis, are `MPSTensor.MPOSymmetry.exists_permGaugeEquiv_repS3_of_isIndecomposable` and
+`MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable`. Documented in
 `docs/paper-gaps/glm23_reps3_su24_module_list.tex`.
 
 ## Main definitions
@@ -65,6 +69,8 @@ a module category (`MPOTensor.exists_isNIMRepSummand_repS3`,
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -250,8 +256,8 @@ theorem isFusionCharacter_repS3Fusion_iff (m : Fin 3 → ℕ) :
       have h := hmul 1 1
       simp only [repS3Fusion, Fin.sum_univ_three, h0] at h
       simpa [add_assoc] using h
-    have h2 : m 2 = 1 := by nlinarith
-    have h1 : m 1 = 2 := by nlinarith
+    have h2 : m 2 = 1 := by nlinarith only [h22]
+    have h1 : m 1 = 2 := by nlinarith only [h11, h2]
     funext i
     fin_cases i <;> simp [h0, h1, h2]
   · rintro rfl
@@ -274,9 +280,9 @@ theorem not_isFusionCharacter_su24Fusion (m : Fin 5 → ℕ) :
     have h := hmul 1 1
     simp only [su24Fusion, Fin.sum_univ_five, h0] at h
     simpa using h
-  have h4 : m 4 = 1 := by nlinarith
-  have h2 : m 2 = 2 := by nlinarith
-  have : m 1 ≤ 2 := by nlinarith
+  have h4 : m 4 = 1 := by nlinarith only [h44]
+  have h2 : m 2 = 2 := by nlinarith only [h22, h4]
+  have : m 1 ≤ 2 := by nlinarith only [h11, h2]
   interval_cases (m 1) <;> omega
 
 end MPOTensor

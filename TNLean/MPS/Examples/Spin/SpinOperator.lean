@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Spin chains: site operators, the exchange interaction and the total spin
@@ -32,6 +34,8 @@ these with their spin operators.
   window \(i,i+1\) turns \(\mathbf S_i\cdot\mathbf S_{i+1}\) into the exchange of a
   two-site chain
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset
@@ -142,20 +146,20 @@ theorem totalSpinSq_eq (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ) {c : ℂ}
 
 /-- Restricting to the cyclic window of sites \(i,i+1\) intertwines the exchange of
 these two sites with the exchange of a two-site chain. -/
-lemma cyclicRestrictₗ_spinExchange (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ) (hN : 0 < N)
+lemma cyclicRestrictₗ_spinExchange (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ)
     (hN2 : 2 ≤ N) (i : Fin N) (τ : Cfg d N) (ψ : NSiteSpace (Fin d) N) :
-    cyclicRestrictₗ hN 2 i τ (spinExchange S i (cyclicForwardSite i 1) ψ) =
-      spinExchange S 0 1 (cyclicRestrictₗ hN 2 i τ ψ) := by
+    cyclicRestrictₗ 2 i τ (spinExchange S i (cyclicForwardSite i 1) ψ) =
+      spinExchange S 0 1 (cyclicRestrictₗ 2 i τ ψ) := by
   ext ω
-  have h0 : cyclicCfg hN 2 i ω τ i = ω 0 := by
-    simpa [cyclicForwardSite_zero] using cyclicCfg_cyclicForwardSite_apply hN hN2 i ω τ 0
-  have h1 : cyclicCfg hN 2 i ω τ (cyclicForwardSite i 1) = ω 1 :=
-    cyclicCfg_cyclicForwardSite_apply hN hN2 i ω τ 1
-  have hu : ∀ a b : Fin d, Function.update (Function.update (cyclicCfg hN 2 i ω τ) i a)
+  have h0 : replaceWindow 2 i τ ω i = ω 0 := by
+    simpa [cyclicForwardSite_zero] using replaceWindow_cyclicForwardSite hN2 i τ ω 0
+  have h1 : replaceWindow 2 i τ ω (cyclicForwardSite i 1) = ω 1 :=
+    replaceWindow_cyclicForwardSite hN2 i τ ω 1
+  have hu : ∀ a b : Fin d, Function.update (Function.update (replaceWindow 2 i τ ω) i a)
       (cyclicForwardSite i 1) b =
-        cyclicCfg hN 2 i (Function.update (Function.update ω 0 a) 1 b) τ := fun a b => by
-    have e0 := update_cyclicCfg hN hN2 i ω τ 0 a
-    have e1 := update_cyclicCfg hN hN2 i (Function.update ω 0 a) τ 1 b
+        replaceWindow 2 i τ (Function.update (Function.update ω 0 a) 1 b) := fun a b => by
+    have e0 := update_replaceWindow hN2 i τ ω 0 a
+    have e1 := update_replaceWindow hN2 i τ (Function.update ω 0 a) 1 b
     simp only [Fin.val_zero, cyclicForwardSite_zero, Fin.val_one] at e0 e1
     rw [e0, e1]
   have hi : i ≠ cyclicForwardSite i 1 := by

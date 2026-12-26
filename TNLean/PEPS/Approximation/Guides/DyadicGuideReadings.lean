@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import Mathlib.Algebra.Module.Prod
+public import Mathlib.Topology.Algebra.MulAction
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Guides read after a small displacement
@@ -22,9 +29,9 @@ This file proves that the estimates of Lemma 7.2 do not depend on that differenc
 for all small `ε > 0`. When `f` agrees with the open chambers of the source off a locally finite
 family of segments and `v` is parallel to none of them, the ray `p + ε v` leaves those segments at
 once, so the source's sampled guide reads `f` after `v`. The existence and uniqueness of the
-readings of the schedule's guides are in `TNLean.PEPS.Approximation.DyadicSampledGuides`, and the
-identification of the sampled guides with the readings in
-`TNLean.PEPS.Approximation.DyadicChamberSampling`. We prove:
+readings of the schedule's guides are in `TNLean.PEPS.Approximation.Guides.DyadicSampledGuides`, and
+the identification of the sampled guides with the readings in
+`TNLean.PEPS.Approximation.Guides.DyadicChamberSampling`. We prove:
 
 * readings of two labellings along one displacement differ only in the closure of the set where
   the labellings differ, and a reading takes a value other than `c` only in the closure of the set
@@ -45,6 +52,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -201,15 +210,15 @@ the edge `e`, the estimates of `blockRepainting_auxStep` hold.
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:71–80, 254–264, 283–286`. -/
 theorem blockRepainting_auxStep_of_reading (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ auxSteps (lab S) B (lab (e.nbrBlock S))) {gb ga gs : ℝ × ℝ → ι}
+    {gb ga gs : ℝ × ℝ → ι}
     (hb : IsDisplacedReading gb (shiftGuide o ((R).auxGuide e op.before)) v)
     (ha : IsDisplacedReading ga (shiftGuide o ((R).auxGuide e op.after)) v)
     (hs : IsDisplacedReading gs (shiftGuide o ((R).auxGuide e op.surrounding)) v) :
     (∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gb p ≠ ga p}, dist y z ≤ n) ∧
     ∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gs p ≠ op.label},
       angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
-  ⟨hb.dist_le ha (blockRepainting_auxStep hn lab S B e hop).1,
-    hb.clearance ha hs (blockRepainting_auxStep hn lab S B e hop).2⟩
+  ⟨hb.dist_le ha (blockRepainting_auxStep hn lab S B e op).1,
+    hb.clearance ha hs (blockRepainting_auxStep hn lab S B e op).2⟩
 
 /-- **Lemma 7.2 for the sampled guides, main births and deaths.** For readings along one
 displacement of the main guides before, after and surrounding an elementary birth or death on the
@@ -219,16 +228,15 @@ hold.
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:71–80, 254–264, 286–293`. -/
 theorem blockRepainting_mainStep_of_reading (E : List SquareEdge) (e : SquareEdge)
-    {op : BandOperation ι} (hop : op ∈ mainSteps (lab S) B (lab (e.nbrBlock S)))
-    {gb ga gs : ℝ × ℝ → ι}
+    {op : BandOperation ι} {gb ga gs : ℝ × ℝ → ι}
     (hb : IsDisplacedReading gb (shiftGuide o ((R).mainGuide E e op.before)) v)
     (ha : IsDisplacedReading ga (shiftGuide o ((R).mainGuide E e op.after)) v)
     (hs : IsDisplacedReading gs (shiftGuide o ((R).mainGuide E e op.surrounding)) v) :
     (∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gb p ≠ ga p}, dist y z ≤ n) ∧
     ∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gs p ≠ op.label},
       angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
-  ⟨hb.dist_le ha (blockRepainting_mainStep hn lab S B E e hop).1,
-    hb.clearance ha hs (blockRepainting_mainStep hn lab S B E e hop).2⟩
+  ⟨hb.dist_le ha (blockRepainting_mainStep hn lab S B E e op).1,
+    hb.clearance ha hs (blockRepainting_mainStep hn lab S B E e op).2⟩
 
 /-- **Lemma 7.2 for the sampled guides, lens exchange.** For readings `gm`, `gx`, along one
 displacement, of the main guide with the starting word and of the auxiliary guide with the

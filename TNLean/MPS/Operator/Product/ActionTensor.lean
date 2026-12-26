@@ -3,7 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.PartialTrace
 
 /-!
 # The action tensor of a matrix product operator on a matrix product state
@@ -38,6 +42,8 @@ the Kronecker factor of the state bond space is trivial.
 * J. Garre-Rubio, L. Lootens, A. Molnár, arXiv:2203.12563, Section "Periodic boundary condition
   case", equation `mpoMPSsten`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

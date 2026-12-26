@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 
 /-!
 # Three-site reduced states from BNT closing matrices
@@ -31,6 +33,8 @@ positive-length matrix-product-vector families.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1660--1665 and 1714--1732.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -158,8 +162,8 @@ theorem reducedBlockState_reindex_isThreeSiteFamilyClosure_of_sameMPV₂Pos
     IsThreeSiteFamilyClosure
       (fun j ↦ S.basis j)
       (S.normalizedThreeSiteClosingMatrix M L)
-      (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-        (_root_.finThreeArrowEquiv (Fin d))
+      (Matrix.reindex (finThreeArrowEquiv (Fin d))
+        (finThreeArrowEquiv (Fin d))
         (M.reducedBlockState (L + 3) 3 (by omega))) := by
   classical
   unfold IsThreeSiteFamilyClosure
@@ -256,8 +260,8 @@ theorem reducedBlockState_four_threeSiteFamilyClosure_nonzero_closing
     IsThreeSiteFamilyClosure
         (fun j ↦ S.basis j)
         (S.normalizedThreeSiteClosingMatrix M 1)
-        (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-          (_root_.finThreeArrowEquiv (Fin d))
+        (Matrix.reindex (finThreeArrowEquiv (Fin d))
+          (finThreeArrowEquiv (Fin d))
           (M.reducedBlockState 4 3 (by omega))) ∧
       ∀ j : Fin S.basisCount,
         S.normalizedThreeSiteClosingMatrix M 1 j ≠ 0 := by

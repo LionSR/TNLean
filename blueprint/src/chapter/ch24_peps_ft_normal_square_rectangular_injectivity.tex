@@ -1,18 +1,22 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\removed}{ B_{\mathrm v} : region, red, inside \on (3,5)..(4,7) \\ B_{\mathrm h} : region, blue, inside \on (5,4)..(7,5) }
+\end{tntensors}
+
 \begin{definition}[Normal rectangular injectivity hypotheses]%
     \label{def:peps_normalRectangleInjectivityHypotheses}
-    \lean{TNLean.PEPS.NormalRectangleInjectivityHypotheses}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses}
     \leanok
     \uses{def:peps_regionInjectivityData,def:peps_squareLatticeCoordinateRegions}
     For a region-injectivity assignment $\inj$
-    (Definition~\ref{def:peps_regionInjectivityData}), the abstract
-    \emph{normal rectangular injectivity hypotheses} specify two families of
-    finite regions $\mathcal R_{2\times 3},\mathcal R_{3\times 2}$ and assert
-    $\inj(R)$ for every $R\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$.
-    On the $n\times m$ coordinate square lattice
-    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}),
-    $\mathcal R_{2\times 3}$ and $\mathcal R_{3\times 2}$ are the families of
-    contiguous coordinate $2\times 3$ and $3\times 2$ rectangles.
+    (Definition~\ref{def:peps_regionInjectivityData}) on the $n\times m$ square
+    lattice, the \emph{normal rectangular injectivity hypotheses} assert
+    $\inj(R)$ for every $R\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$,
+    the contiguous coordinate $2\times 3$ and $3\times 2$ rectangles of
+    Definition~\ref{def:peps_squareLatticeCoordinateRegions}, such as
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, red, label=none \on (2,2)..(3,4) \\ : region, blue, label=none \on (4,1)..(6,2) \\ \sites{6}{4} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Normal square-lattice tensor with injective rectangles]%
@@ -25,28 +29,9 @@
     (Definition~\ref{def:peps_regionInjectivityDataOf}) satisfies the coordinate
     rectangular injectivity hypotheses of
     Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} and
-    $D_A(e)>0$ for every edge $e$. This is the open-lattice form of the
-    hypothesis of \cite[Theorem~3]{Molnar2018NormalPEPS}, with positivity
-    recorded explicitly \cite{gap:peps_injective_ft_section3_route}.
+    $D_A(e)>0$ for every edge $e$ \cite{gap:peps_injective_ft_section3_route}. This is the open-lattice form of the
+    hypothesis of \cite[Theorem~3]{Molnar2018NormalPEPS}.
 \end{definition}
-
-\begin{lemma}[Coordinate rectangular injectivity gives abstract rectangular
-        injectivity]%
-    \label{lem:peps_squareLatticeRectangleInjectivity_toRectangular}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.toRectangular}
-    \leanok
-    \uses{def:peps_normalRectangleInjectivityHypotheses}
-    The coordinate rectangular injectivity hypotheses of
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} instantiate
-    the abstract rectangular injectivity hypotheses with
-    $\mathcal R_{2\times 3}$ and $\mathcal R_{3\times 2}$ taken as the
-    contiguous coordinate $2\times 3$ and $3\times 2$ rectangles.
-\end{lemma}
-\begin{proof}\leanok
-    Immediate by specializing $\mathcal R_{2\times 3}$ and
-    $\mathcal R_{3\times 2}$ in
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}.
-\end{proof}
 
 \begin{lemma}[Coordinate rectangular injectivity gives injective rectangles]%
     \label{lem:peps_squareLatticeRectangleInjectivity_rectangles}
@@ -66,201 +51,20 @@
     Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}.
 \end{proof}
 
-\begin{lemma}[Rectangular injectivity gives injective $T$-edge blocks]%
+\begin{lemma}[Rectangular injectivity gives injective edge blocks]%
     \label{lem:peps_normalSquareRegionT_edgeBlocks_injective}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.tVerticalBlock_injective}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.tHorizontalBlock_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.tHole_injective_of_union}
     \leanok
-    \uses{def:peps_regionInjectivityData,def:peps_normalRectangleInjectivityHypotheses,lem:peps_normalSquareRegionTHole_rectangular_decomposition}
-    For the local $T$-region at $(x_0,y_0)$ with $x_0+5\le n$ and
-    $y_0+5\le m$, the coordinate rectangular injectivity hypotheses
-    (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}) imply that
-    the removed vertical $2\times 3$ block $B_{\mathrm v}$ and horizontal
-    $3\times 2$ block $B_{\mathrm h}$ satisfy $\inj(B_{\mathrm v})$ and
-    $\inj(B_{\mathrm h})$, and under union closure
-    (Definition~\ref{def:peps_regionInjectivityData}) also
-    $\inj(B_{\mathrm v}\cup B_{\mathrm h})$.
+    \uses{def:peps_normalRectangleInjectivityHypotheses,lem:peps_normalSquareRegionTHole_rectangular_decomposition}
+    If $x_0+5\le n$ and $y_0+5\le m$, the coordinate rectangular injectivity
+    hypotheses (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses})
+    imply $\inj(B_{\mathrm v})$ and $\inj(B_{\mathrm h})$ for the vertical
+    $2\times 3$ block and the horizontal $3\times 2$ block at $(x_0,y_0)$.
 \end{lemma}
-% Maintainer note: this does not prove injectivity of the finite-lattice
-% complementary block used as the third region in
-% \cite[Theorem~3]{Molnar2018NormalPEPS}.
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_normalSquareRegionTHole_rectangular_decomposition},
     $B_{\mathrm v}\in\mathcal R_{2\times 3}$ and
-    $B_{\mathrm h}\in\mathcal R_{3\times 2}$, so
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} gives
-    $\inj(B_{\mathrm v})$ and $\inj(B_{\mathrm h})$, and union closure gives
-    $\inj(B_{\mathrm v}\cup B_{\mathrm h})$.
-\end{proof}
-
-\begin{lemma}[Injectivity from a rectangular cover of the local $T$-region]%
-    \label{lem:peps_normalSquareRegionT_injective_of_cover}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.regionT_injective_of_cover}
-    \lean{TNLean.PEPS.NormalSquareVerticalRegionTRectangleCover}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.verticalT_inj_of_cover}
-    \leanok
-    \uses{def:peps_normalSquareRectangleCover,def:peps_normalRectangleInjectivityHypotheses,lem:peps_normalSquareRectangleCover_injective,lem:peps_regionInjectivityUnionClosure_finite}
-    Under rectangular injectivity
-    (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}) and finite
-    union closure (Lemma~\ref{lem:peps_regionInjectivityUnionClosure_finite}),
-    a rectangular cover (Definition~\ref{def:peps_normalSquareRectangleCover})
-    of the local region $T$ (respectively its rotated counterpart
-    $T^{\mathrm v}$) implies $\inj(T)$ (respectively $\inj(T^{\mathrm v})$).
-\end{lemma}
-% Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\begin{proof}\leanok
-    Apply Lemma~\ref{lem:peps_normalSquareRectangleCover_injective} to the
-    given cover of $T$ or $T^{\mathrm v}$.
-\end{proof}
-
-\begin{lemma}[Injectivity from a rectangular cover of the edge complement]%
-    \label{lem:peps_normalSquareEdgeComplementRegion_injective_of_cover}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.edgeComplement_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.%
-        verticalEdgeComplement_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.%
-        edgeComplement_injective_of_T_cover}
-    \leanok
-    \uses{def:peps_normalSquareRectangleCover,def:peps_normalRectangleInjectivityHypotheses,lem:peps_normalSquareRectangleCover_injective,lem:peps_regionInjectivityUnionClosure_finite,lem:peps_normalSquareEdgeComplementRegion_coverOfT}
-    Under rectangular injectivity
-    (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}) and finite
-    union closure (Lemma~\ref{lem:peps_regionInjectivityUnionClosure_finite}),
-    a rectangular cover (Definition~\ref{def:peps_normalSquareRectangleCover})
-    of the complementary block $A_3$ (respectively $A_3^{\mathrm v}$) implies
-    $\inj(A_3)$ (respectively $\inj(A_3^{\mathrm v})$). In the normalized
-    $5\times 7$ horizontal frame, a rectangular cover of $T$ suffices to give
-    $\inj(A_3)$.
-\end{lemma}
-% Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\begin{proof}\leanok
-    Apply Lemma~\ref{lem:peps_normalSquareRectangleCover_injective} directly to
-    the cover of $A_3$ or $A_3^{\mathrm v}$; in the $5\times 7$ frame, first
-    extend the cover of $T$ to $A_3$ by
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_coverOfT}.
-\end{proof}
-
-\begin{lemma}[A cover of $T$ extends to a cover of the edge complement]%
-    \label{lem:peps_normalSquareEdgeComplementRegion_coverOfT}
-    \lean{TNLean.PEPS.normalSquareEdgeComplementRectangleCoverOfT}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeComplementRectangleCoverOfVerticalT}
-    \leanok
-    \uses{def:peps_normalSquareRectangleCover,lem:peps_normalSquareEdgeComplementRegion_topCollar}
-    In the normalized $5\times 7$ horizontal frame at $(0,0)$, any rectangular
-    cover (Definition~\ref{def:peps_normalSquareRectangleCover}) of $T$ extends
-    to $A_3$ by adjoining the two $3\times 2$ top-collar rectangles
-    $C_1=\{0,1,2\}\times\{5,6\}$ and $C_2=\{2,3,4\}\times\{5,6\}$. In the
-    normalized $7\times 5$ vertical frame at $(0,0)$, any rectangular cover of
-    $T^{\mathrm v}$ extends to $A_3^{\mathrm v}$ by adjoining
-    $C_1^{\mathrm v}=\{5,6\}\times\{0,1,2\}$ and
-    $C_2^{\mathrm v}=\{5,6\}\times\{2,3,4\}$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_topCollar},
-    \begin{align}
-        A_3
-         & =T \cup (\{0,1,2\}\times\{5,6\})
-        \cup (\{2,3,4\}\times\{5,6\}),
-        \notag                                          \\
-        A_3^{\mathrm v}
-         & =T^{\mathrm v} \cup (\{5,6\}\times\{0,1,2\})
-        \cup (\{5,6\}\times\{2,3,4\}).
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[The normalized edge complements have collars]%
-    \label{lem:peps_normalSquareEdgeComplementRegion_topCollar}
-    \lean{TNLean.PEPS.normalSquareEdgeComplementRegion_eq_T_union_topCollar}
-    \lean{TNLean.PEPS.normalSquareEdgeComplementRegion_eq_T_union_rightCollar}
-    \lean{TNLean.PEPS.normalSquareVerticalRegionTHole}
-    \lean{TNLean.PEPS.normalSquareVerticalRegionT}
-    \lean{TNLean.PEPS.mem_normalSquareVerticalRegionTHole}
-    \lean{TNLean.PEPS.mem_normalSquareVerticalRegionT}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeComplement_eq_verticalT_union_rightCollar}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.topCollar_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.rightCollar_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.verticalComp_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.verticalComp_inj_of_cover}
-    \leanok
-    \uses{lem:peps_normalSquareEdgeComplementRegion,lem:peps_normalSquareRegionT_window_complement,def:peps_regionInjectivityData,lem:peps_squareLatticeRectangleInjectivity_rectangles}
-    In the normalized $5\times 7$ horizontal frame,
-    $A_3=T\cup C_1\cup C_2$ with $C_1=\{0,1,2\}\times\{5,6\}$ and
-    $C_2=\{2,3,4\}\times\{5,6\}$; in the transposed $7\times 5$ frame (and for
-    the rotated vertical complement $A_3^{\mathrm v}$ and rotated local region
-    $T^{\mathrm v}$), $A_3^{\mathrm v}=T^{\mathrm v}\cup C_1^{\mathrm v}\cup
-        C_2^{\mathrm v}$ with $C_1^{\mathrm v}=\{5,6\}\times\{0,1,2\}$ and
-    $C_2^{\mathrm v}=\{5,6\}\times\{2,3,4\}$. Under rectangular injectivity and
-    union closure (Definition~\ref{def:peps_regionInjectivityData}),
-    $\inj(T)\Longrightarrow\inj(A_3)$ and
-    $\inj(T^{\mathrm v})\Longrightarrow\inj(A_3^{\mathrm v})$.
-    \begin{tenkzequation}
-        % Formula verdict: in the normalized 7-by-5 row-column frame,
-        % A3=((1-7,1-5)-(3-5,1-2)-(2-3,3-5)) is exactly the local T
-        % region together with collars C1=(6-7,1-3) and C2=(6-7,3-5).
-        % Ink-to-index verdict: every dot is an ordinary tensor and every
-        % lattice edge is a virtual contraction; region fills encode only the
-        % stated cell-set equality and do not alter the contraction graph.
-        % Contraction/boundary verdict: each 7-by-5 panel has 58 internal
-        % virtual contractions and 24 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(24,0).
-        % Source verdict: arXiv:1804.04964, paper_normal.tex:1430--1445 and
-        % 1475--1499 motivate the complementary block.  The collar equality is
-        % the exact local formal decomposition in NormalEdgeComplementCover.lean.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=selected, tint, label pos=n]
-            {(1,1) .. (6,5) - (3,1) .. (5,2) - (2,3) .. (3,5)}{$T$}
-            \tnmark[form=enclosure, species=collar]{(6,1) .. (7,3)}{$C_1$}
-            \tnmark[form=enclosure, species=collar]
-            {(6,3) .. (7,5)}{$C_2$}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=complement, tint, label pos=n]
-            {(1,1) .. (7,5) - (3,1) .. (5,2) - (2,3) .. (3,5)}{$A_3$}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{lemma}
-% Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\begin{proof}\leanok
-    The set equalities follow from the coordinate definitions
-    (Lemmas~\ref{lem:peps_normalSquareEdgeComplementRegion}
-    and~\ref{lem:peps_normalSquareRegionT_window_complement}). By
-    Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles},
-    $\inj(C_1)$, $\inj(C_2)$, $\inj(C_1^{\mathrm v})$, and
-    $\inj(C_2^{\mathrm v})$, so two applications of union closure give
-    $\inj(A_3)$ and $\inj(A_3^{\mathrm v})$.
+    $B_{\mathrm h}\in\mathcal R_{3\times 2}$ by Lemma~\ref{lem:peps_normalSquareRegionTHole_rectangular_decomposition}.
 \end{proof}
 
 \begin{lemma}[A large rectangle is injective]%
@@ -285,7 +89,14 @@
     \end{align}
     so Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles} and
     finite union closure give $\inj(R)$ (and similarly using $3\times 2$
-    windows when $w\ge 3$, $h\ge 2$).
+    windows when $w\ge 3$, $h\ge 2$). For $w=3$ and $h=4$ the four windows are
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(3,4) \\ \sites{4}{5} }
+            =\tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(2,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,1)..(3,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (1,2)..(2,4) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,2)..(3,4) \\ \sites{4}{5} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Interior edge-complement injectivity]%
@@ -297,13 +108,11 @@
     For a frame origin $(x_0,y_0)$ with interior margins $2\le x_0$,
     $2\le y_0$, $x_0+8\le n$, and $y_0+8\le m$, rectangular injectivity and
     union closure imply $\inj(A_3)$ for the horizontal complementary block and
-    $\inj(A_3^{\mathrm v})$ for the vertical complementary block, without any
-    rectangular-cover hypothesis.
+    $\inj(A_3^{\mathrm v})$ for the vertical complementary block.
 
     \textbf{Scope restriction (open-boundary interior edges):}
-    These edge-blocking constructions apply only to edges with interior margins
-    in the open rectangular model, whereas \cite[Theorem~3]{Molnar2018NormalPEPS}
-    obtains every edge via periodic translations on the torus; documented in
+    only edges with interior margins of the open lattice are treated; \cite[Theorem~3]{Molnar2018NormalPEPS}
+    obtains every edge by translations on the torus
     \cite{gap:peps_normal_ft_section3_route}.
 \end{lemma}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
@@ -314,89 +123,26 @@
     $3\times 2$ filler rectangles inside that box. Each band is injective by
     Lemma~\ref{lem:peps_normalSquareWideRectangle_injective} and each filler by
     Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles}, so union
-    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$).
+    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$). For $x_0=y_0=2$ and $n=m=10$ the bands and the
+    fillers are
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, gray, label=none \on (1,1)..(10,3), (1,8)..(10,10), (1,1)..(2,10), (8,1)..(10,10) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy }
+            \qquad
+            \tn[lattice, closed]{ : region, orange, label=none \on (3,2)..(4,4) \\ : region, orange, label=none \on (5,6)..(7,7) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy } \]
+    \end{tnmath}
 \end{proof}
 
-\begin{lemma}[Cover-free interior every-edge blocking]%
-    \label{lem:peps_normalSquareInteriorEdgeBlocking}
-    \lean{TNLean.PEPS.horizontalSquareLatticeEdge_blockingDatum_interior}
-    \lean{TNLean.PEPS.verticalSquareLatticeEdge_blockingDatum_interior}
+\begin{definition}[Edges with interior margins]%
+    \label{def:peps_normalSquareInteriorEdge}
     \lean{TNLean.PEPS.NormalSquareInteriorEdgeDatum}
-    \lean{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_of_interiorData}
     \leanok
-    \uses{lem:peps_normalSquareInteriorEdgeComplement_injective,lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,def:peps_normalEdgeBlockingHypotheses}
-    For any horizontal or vertical edge $e$ with interior margins
-    \cite{gap:peps_normal_ft_section3_route},
-    Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective} and
-    Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}
-    yield a cover-free one-edge blocking datum $(R_e,B_e,C_e)$; a family of
-    such interior data over all edges $e\in E$ establishes
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
-\end{lemma}
+    \uses{def:peps_squareLatticeCoordinateRegions}
+    An edge $e$ of the open $n\times m$ square lattice whose lower or left
+    endpoint is $(x,y)$ has interior margins if it is horizontal with
+    $3\le x$, $x+7\le n$, $4\le y$ and $y+6\le m$, or vertical with
+    $4\le x$, $x+6\le n$, $3\le y$ and $y+7\le m$.
+\end{definition}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\begin{proof}\leanok
-    Each interior edge $e$ is horizontal or vertical; its translated blocking
-    datum obtains $\inj(C_e)$ from
-    Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective}, and
-    assembling the family over $e\in E$ gives
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
-\end{proof}
-
-\begin{lemma}[Normalized edge-blocking data]%
-    \label{lem:peps_normalSquareHorizontalEdge_blockingData}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_isHorizontal}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdgeRed}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdgeBlue}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdgeComplement}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_blockingDatum}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_blockingData}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_blockingData_of_TCover}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_injective_chain}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_blockingDatum_of_TCover}
-    \lean{TNLean.PEPS.normalSquareHorizontalEdge_injective_chain_of_TCover}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_isVertical}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeRed}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeBlue}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeComplement}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingDatum}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingData}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingData_of_verticalT}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingData_of_verticalTCover}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingDatum_of_verticalT}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_blockingDatum_of_verticalTCover}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_injective_chain}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_injective_chain_of_verticalT}
-    \lean{TNLean.PEPS.normalSquareVerticalEdge_injective_chain_of_verticalTCover}
-    \leanok
-    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareEdgeComplementRegion,lem:peps_normalSquareRegionT_edgeBlocks_injective,lem:peps_normalSquareEdgeComplementRegion_topCollar}
-    In the normalized $5\times 7$ horizontal frame at $(0,0)$, let $e_0$ be the
-    distinguished horizontal edge, $R_0$ the vertical $2\times 3$ block, $B_0$
-    the horizontal $3\times 2$ block, and $A_3=V\setminus(R_0\cup B_0)$
-    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}). Then
-    $u_{e_0}\in R_0$, $v_{e_0}\in B_0$,
-    $R_0\cap B_0=R_0\cap A_3=B_0\cap A_3=\varnothing$, and
-    $R_0\cup B_0\cup A_3=V$; under rectangular injectivity and union closure,
-    $\inj(T)$ (or a rectangular cover of $T$) implies $\inj(R_0)$, $\inj(B_0)$,
-    and $\inj(A_3)$. The normalized $7\times 5$ vertical frame at $(0,0)$ gives
-    the analogous vertical edge $e_0^{\mathrm v}$ and partition
-    $(R_0^{\mathrm v},B_0^{\mathrm v},A_3^{\mathrm v})$, with
-    $\inj(A_3^{\mathrm v})$ obtained from $\inj(T^{\mathrm v})$ or a cover of
-    $T^{\mathrm v}$.
-\end{lemma}
-% Maintainer note: horizontal and vertical complement injectivity are reduced
-% to local and rotated T-covers, respectively. The translated every-edge
-% construction remains a separate step.
-\begin{proof}\leanok
-    Endpoint memberships are direct coordinate checks; disjointness and
-    $R_0\cup B_0\cup A_3=V$ follow from
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion}; $\inj(R_0)$ and
-    $\inj(B_0)$ follow from
-    Lemma~\ref{lem:peps_normalSquareRegionT_edgeBlocks_injective}; and
-    $\inj(A_3),\inj(A_3^{\mathrm v})$ follow from
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_topCollar}.
-\end{proof}
 
 \begin{lemma}[Translated horizontal edge-blocking data]%
     \label{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}
@@ -406,18 +152,12 @@
     \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdgeComplement}
     \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_isHorizontal}
     \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_eq_rightEdge}
+    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge}
     \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_blockingDatum}
-    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_injective_chain}
-    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_blockingDatum_of_complementCover}
-    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_injective_chain_of_complementCover}
     \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_blockingDatum_interior}
     \lean{TNLean.PEPS.isCrossingEdge_normalSquareHorizontalTranslatedEdge}
-    \lean{TNLean.PEPS.horizontalTranslatedEdge_zero}
-    \lean{TNLean.PEPS.horizontalTranslatedRed_zero}
-    \lean{TNLean.PEPS.horizontalTranslatedBlue_zero}
-    \lean{TNLean.PEPS.horizontalTranslatedComp_zero}
     \leanok
-    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareEdgeComplementRegion,lem:peps_normalSquareEdgeComplementRegion_injective_of_cover}
+    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareEdgeComplementRegion,lem:peps_normalSquareRegionT_edgeBlocks_injective,lem:peps_normalSquareInteriorEdgeComplement_injective}
     For any origin $(x_0,y_0)$ whose horizontal blocking window lies in the
     $n\times m$ lattice, let $e_{x_0,y_0}$ be the right edge at
     $(x_0+1,y_0+2)$, $R_{x_0,y_0}$ the translated $2\times 3$ red block,
@@ -425,21 +165,14 @@
     $C_{x_0,y_0}=V\setminus(R_{x_0,y_0}\cup B_{x_0,y_0})$. Then
     $\{g\in E:g\text{ joins }R_{x_0,y_0}\text{ and }B_{x_0,y_0}\}=\{e_{x_0,y_0}\}$,
     and $(R_{x_0,y_0},B_{x_0,y_0},C_{x_0,y_0})$ forms a one-edge blocking datum
-    whenever $\inj(C_{x_0,y_0})$ holds (in particular, from a rectangular cover
-    of $C_{x_0,y_0}$ via
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_injective_of_cover},
-    or under the interior margins $2\le x_0,y_0$, $x_0+8\le n$, $y_0+8\le m$).
-    At $(x_0,y_0)=(0,0)$, these specialize to the normalized horizontal data.
+    whenever $\inj(C_{x_0,y_0})$ holds; under the interior margins
+    $2\le x_0,y_0$, $x_0+8\le n$, $y_0+8\le m$ this is
+    Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective}.
 \end{lemma}
 \begin{proof}\leanok
-    Endpoint memberships, horizontal orientation, and the single-crossing
-    identity follow from the coordinate definitions
-    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}); disjointness
-    and covering follow from
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion}; and injectivity of
-    the blocks follows from rectangular injectivity together with the assumed
-    or cover-derived $\inj(C_{x_0,y_0})$
-    (Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_injective_of_cover}).
+    The coordinates of Definition~\ref{def:peps_squareLatticeCoordinateRegions} give the single crossing edge,
+    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion} the partition, and
+    Lemma~\ref{lem:peps_normalSquareRegionT_edgeBlocks_injective} the injectivity of the red and blue blocks.
 \end{proof}
 
 \begin{lemma}[Translated vertical edge-blocking data]%
@@ -450,18 +183,12 @@
     \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdgeComplement}
     \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_isVertical}
     \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_eq_upEdge}
+    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_sub_eq_upEdge}
     \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_blockingDatum}
-    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_injective_chain}
-    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_blockingDatum_of_complementCover}
-    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_injective_chain_of_complementCover}
     \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_blockingDatum_interior}
     \lean{TNLean.PEPS.isCrossingEdge_normalSquareVerticalTranslatedEdge}
-    \lean{TNLean.PEPS.verticalTranslatedEdge_zero}
-    \lean{TNLean.PEPS.verticalTranslatedRed_zero}
-    \lean{TNLean.PEPS.verticalTranslatedBlue_zero}
-    \lean{TNLean.PEPS.verticalTranslatedComp_zero}
     \leanok
-    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareEdgeComplementRegion_injective_of_cover}
+    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}
     For any origin $(x_0,y_0)$ whose vertical blocking window lies in the
     $n\times m$ lattice, let $e^{\mathrm v}_{x_0,y_0}$ be the up edge at
     $(x_0+2,y_0+1)$, $R^{\mathrm v}_{x_0,y_0}$ the translated $3\times 2$ red
@@ -471,10 +198,8 @@
     $\{g\in E:g\text{ joins }R^{\mathrm v}_{x_0,y_0}\text{ and }B^{\mathrm v}_{x_0,y_0}\}=\{e^{\mathrm v}_{x_0,y_0}\}$,
     and $(R^{\mathrm v}_{x_0,y_0},B^{\mathrm v}_{x_0,y_0},C^{\mathrm v}_{x_0,y_0})$
     forms a one-edge blocking datum whenever $\inj(C^{\mathrm v}_{x_0,y_0})$
-    holds (from a rectangular cover via
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion_injective_of_cover} or
-    under the interior margins $2\le x_0,y_0$, $x_0+8\le n$, $y_0+8\le m$).
-    At $(x_0,y_0)=(0,0)$, these specialize to the normalized vertical data.
+    holds, in particular under the interior margins $2\le x_0,y_0$,
+    $x_0+8\le n$, $y_0+8\le m$.
 \end{lemma}
 \begin{proof}\leanok
     This is the coordinate transpose of
@@ -486,30 +211,31 @@
     \label{thm:peps_bondDim_interiorEdge_eq_of_normalSquareRectangularInjectivity}
     \lean{TNLean.PEPS.bondDim_apply_eq_of_normalSquareInteriorEdge}
     \leanok
-    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,def:peps_regionInjectivityDataOf,def:peps_same_state,lem:peps_normalSquareInteriorEdgeBlocking}
+    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,def:peps_regionInjectivityDataOf,def:peps_same_state,def:peps_normalSquareInteriorEdge}
     Let $A$ and $B$ be PEPS tensors on the $n\times m$ square lattice with
-    $d>0$ and $D_A,D_B>0$, generating the same state
+    $D_A,D_B>0$, generating the same state
     (Definition~\ref{def:peps_same_state}). Suppose $\inj_A$ and $\inj_B$
     (Definition~\ref{def:peps_regionInjectivityDataOf}) satisfy the coordinate
     rectangular injectivity hypotheses
     (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}). Then for
-    every edge $e$ with interior margins (at least $1$ row/column below and
-    left, and $3$ rows/columns above and right), $D_A(e)=D_B(e)$
+    every edge $e$ with interior margins
+    (Definition~\ref{def:peps_normalSquareInteriorEdge}), $D_A(e)=D_B(e)$
     \cite[Section~3, Lemma \emph{inj\_isomorph}, lines~560--583 and
         1407--1500]{Molnar2018NormalPEPS}.
-    \begin{proof}
-        \leanok
-        \uses{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,lem:peps_normalSquareVerticalTranslatedEdge_blockingData,thm:peps_bondDim_eq_of_normalBlocking}
-        For horizontal $e$ at $(x_e,y_e)$ (the vertical case is rotated via
-        Lemma~\ref{lem:peps_normalSquareVerticalTranslatedEdge_blockingData}),
-        set $(x_0,y_0)=(x_e-1,y_e-2)$, so $2\le x_0,y_0$, $x_0+8\le n$, and
-        $y_0+8\le m$. By
-        Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData},
-        both $A$ and $B$ share the injective blocking partition
-        $(R_{x_0,y_0},B_{x_0,y_0},C_{x_0,y_0})$ with unique crossing edge
-        $\{g\in E:g\text{ joins }R_{x_0,y_0}\text{ and }B_{x_0,y_0}\}=\{e'\}$,
-        where $e'=e_{x_0,y_0}=e$. Applying the one-edge form of
-        Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking} yields
-        $D_A(e)=D_A(e')=D_B(e')=D_B(e)$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,lem:peps_normalSquareVerticalTranslatedEdge_blockingData,thm:peps_bondDim_eq_of_normalBlocking}
+    For horizontal $e$ at $(x_e,y_e)$ (the vertical case is rotated via
+    Lemma~\ref{lem:peps_normalSquareVerticalTranslatedEdge_blockingData}),
+    set $(x_0,y_0)=(x_e-1,y_e-2)$, so $2\le x_0,y_0$, $x_0+8\le n$, and
+    $y_0+8\le m$. By
+    Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData},
+    both $A$ and $B$ share the injective blocking partition
+    $(R_{x_0,y_0},B_{x_0,y_0},C_{x_0,y_0})$ with unique crossing edge
+    $\{g\in E:g\text{ joins }R_{x_0,y_0}\text{ and }B_{x_0,y_0}\}=\{e'\}$,
+    where $e'=e_{x_0,y_0}=e$. Applying the one-edge form of
+    Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking} yields
+    $D_A(e)=D_A(e')=D_B(e')=D_B(e)$.
+\end{proof}

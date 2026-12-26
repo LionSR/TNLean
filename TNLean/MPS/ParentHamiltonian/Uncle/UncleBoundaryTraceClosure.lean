@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Boundary trace coefficients in the uncle closure argument
@@ -21,6 +22,8 @@ Applying this classification to the actual shifted open-chain boundary
 spaces gives the source's periodic closure.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix
@@ -28,24 +31,6 @@ open scoped Matrix
 namespace MPSTensor
 
 variable {a b : ℕ}
-
-/-- The ordinary trace pairing reads the four uncle boundary blocks in the
-opposite order. Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/
-theorem trace_uncleBlockMatrix_mul
-    (A C : Matrix (Fin a) (Fin a) ℂ) (R S : Matrix (Fin a) (Fin b) ℂ)
-    (L T : Matrix (Fin b) (Fin a) ℂ) (B E : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.trace (uncleBlockMatrix A R L B * uncleBlockMatrix C S T E) =
-      Matrix.trace (A * C + R * T) + Matrix.trace (L * S + B * E) := by
-  change Matrix.trace
-    (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks A R L B) *
-      Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks C S T E)) = _
-  rw [← map_mul, Matrix.fromBlocks_multiply]
-  change Matrix.trace (Matrix.reindex finSumFinEquiv finSumFinEquiv
-    (Matrix.fromBlocks (A * C + R * T) (A * S + R * E)
-      (L * C + B * T) (L * S + B * E))) = _
-  rw [Matrix.trace_reindex]
-  simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_sum_type,
-    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
 
 /-- The two boundary matrices in a cyclic coefficient pairing coincide.
 Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/

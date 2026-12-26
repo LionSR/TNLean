@@ -1,466 +1,164 @@
-\begin{lemma}[Representative and canonical-form reduction from first-site contractions]
-    \label{thm:representative_one_sub_mp_zero}
-    \lean{MPSTensor.FirstSiteActionAgree.of_sameMPVPos}
-    \lean{MPSTensor.insertedTensor_toTensorFromBlocks}
-    \lean{MPSTensor.SectorDecomposition.insertedTensor_toTensor_eq_of_basis}
-    \lean{MPSTensor.insertedTensor_eq_of_gauge}
-    \lean{MPOTensor.IsHorizontalCF.insertedTensor_eq_of_firstSiteActionAgree}
-    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
-        insertedTensor_eq_of_firstSiteActionAgree}
-    \lean{MPTensor.IsCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree}
-    \lean{MPOTensor.firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant}
-    \lean{MPOTensor.IsHorizontalCF.exists_representative_braRight_eq_ketLeftBraRight}
-    \lean{MPOTensor.IsHorizontalCF.braRight_eq_ketLeftBraRight_of_invariant}
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j,A_k}{mps, blue, bond[blue]}
+    \tndeclare{c}{state, down, yellow}                 % the coefficients of a combination of letters
+    \tndeclare{C_j,W}{matrix, green, bond[blue]}
+    \tndeclare{M,\widetilde M}{mpo, gray}
+    \tndeclare{Y,Z,P}{gate, red}
+    \tndeclare{V}{gate, violet, taper-down, down[blue]}
+    \tndeclare{V^\dagger}{gate, violet, taper-up, up[blue]}
+\end{tntensors}
+
+\section{Operators on the first site}
+
+\begin{definition}[Operators on the first site]
+    \label{def:first_site_insertion}
+    \lean{MPSTensor.insertedTensor}
+    \lean{MPSTensor.FirstSiteActionAgree}
     \leanok
-    \uses{def:mpdo,def:horizontal_cf_mpdo,def:mpdo_three_first_site_contractions,thm:representative_grouped_insert_eq,thm:postblocked_representative_grouped_insert_eq,thm:cpsv_original_coordinate_marked_lemma_l,thm:mpdo_first_site_invariant_comm}
-    Let $M$ be in BNT-refined horizontal form. For doubled-index
-    matrices
-    $Y,Z$, suppose that
-    $Y_1V^{(N)}(M)=Z_1V^{(N)}(M)$ for every $N\geq1$.
-    Then the corresponding inserted tensors agree on the original bond
-    space, $YM=ZM$.
+    \uses{def:mpv}
+    Let $A$ be a tensor with physical dimension $d$ and let $Y\in\MN{d}$. The
+    tensor $YA$ is
+    \begin{tnmath}
+        \[ \tn{ YA : mps, gray, up=i } = \tn{ Y : up=i \\ A }. \]
+    \end{tnmath}
+    Two matrices
+    $Y,Z\in\MN{d}$ \emph{act in the same way on the first site} if for every $N\geq1$
+    \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}
+    \begin{tnmath}
+        \[ \tn[trace]{ Y & & & \\ A & A & \cdots & A } = \tn[trace]{ Z & & & \\ A & A & \cdots & A } \]
+    \end{tnmath}
+\end{definition}
 
-    Now suppose in addition that $M$ generates an MPDO, $Q=Q^\dagger$, and
-    that $Q\widetilde M=Q\widetilde M Q$ on the vertically viewed tensor.
-    Then, on every representative, the insertions corresponding to
-    $\widetilde M Q$ and $Q\widetilde M Q$ agree:
-    $Y_R(Q)A_j=Y_C(Q)A_j$ for $0\leq j<g$.
-    This equality extends through every repeated weighted sector and the
-    direct sum of the copy gauges, so that the original MPO tensor satisfies
-    $\widetilde M Q=Q\widetilde M Q$.
-    The specialized assertion follows from the two entrywise identities
-    $Q_1H^{(N)}=Q_1H^{(N)}Q_1$ and
-    $Q_1H^{(N)}=H^{(N)}Q_1$ at every positive length.
-
-    The corresponding assertion for CPSV canonical form also holds. Let $A$ be in
-    CPSV canonical form. If the first-site actions of $Y,Z\in\MN{d}$
-    agree on every positive-length matrix product vector of $A$, then
-    \begin{align}
-        YA & =ZA
-        \label{eq:cpsv_literal_first_site_inserted}
-    \end{align}
-    on the original bond space. In particular, suppose that $M$ generates
-    matrix product density operators, $P=P^\dagger$, and
-    $P\widetilde M=P\widetilde MP$. Positivity gives agreement of the
-    first-site actions associated with $\widetilde MP$ and
-    $P\widetilde MP$ at every positive length. Hence
-    (\ref{eq:cpsv_literal_first_site_inserted}) gives the opposite one-sided
-    identity on the original bond space.
-
-    In the invariant-projection step of
-    \cite[Proposition~4.13, lines~1873--1887]{Cirac2016MPDO_arXiv}, which groups
-    copies over each normal representative via Lemma~L of
-    \cite[Appendix~C.3]{Cirac2016MPDO_arXiv}, Hermiticity of $Q$ suffices for this
-    implication without idempotence.
-\end{lemma}
-
-\begin{proof}
+\begin{lemma}[Separation of the representatives by weighted traces]
+    \label{lem:representative_weighted_trace_separation}
+    \lean{MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero}
     \leanok
-    \uses{thm:representative_grouped_insert_eq,thm:postblocked_representative_grouped_insert_eq,thm:cpsv_original_coordinate_marked_lemma_l,thm:mpdo_first_site_invariant_comm,thm:blockwise_opposite_insert_rotated_mpo}
-    For the BNT-refined assertion, positive-length MPV equality
-    gives the first-site identity for the BNT sector decomposition. The representative-grouped
-    Lemma~L gives $YA_j=ZA_j$ for every representative. First-site insertion
-    commutes with the weighted direct sum, and conjugating each copy by its
-    gauge gives $YM=ZM$ on the original bond space.
-
-    For the specialized assertion, positivity and Hermiticity give
-    $Q_1H^{(N)}=Q_1H^{(N)}Q_1=H^{(N)}Q_1$. These two identities give the
-    corresponding first-site equalities for the BNT sector decomposition. Applying the
-    representative-grouped Lemma~L identifies $Y_L(Q)A_j$ first with
-    $Y_C(Q)A_j$ and then with $Y_R(Q)A_j$. Transitivity gives the stated
-    equality for every representative, and the same direct-sum and copy-gauge
-    argument gives the equality on $\widetilde M$.
-
-    For CPSV canonical form, first-site agreement is a marked-trace
-    identity on the original tensor. Lemma~\ref{thm:cpsv_original_coordinate_marked_lemma_l}
-    needs only the identities with a nonempty unmarked tail; it identifies the
-    two linear marks and gives
-    (\ref{eq:cpsv_literal_first_site_inserted}). In the invariant-projection
-    case, positivity first yields
-    $P_1H^{(N)}=P_1H^{(N)}P_1=H^{(N)}P_1$; its matrix coefficients are exactly
-    the required first-site agreement.
-\end{proof}
-
-\begin{lemma}[Blockwise equality from agreement on the MPV family]
-    \label{lem:blockwise_insert_eq_of_mpv_agree}
-    \lean{MPOTensor.blockwise_insert_eq_of_mpv_agree}
-    \leanok
-    \uses{def:block_diagonal_tensor,def:injective,thm:propblockinj_abstract}
-    Let $\bigoplus_k \mu_k A_k$ be a block-diagonal tensor whose blocks are
-    injective, left-canonical, weighted by nonzero scalars, and jointly
-    block-injective in the sense that for some blocking length~$L$ the tuple
-    of trace pairings against length-$L$ block words is faithful across all
-    blocks simultaneously.
-    For $Y\in \MN{d}$, write
-    \begin{align}
-        (YA_k)^i
-         & := \sum_{j=0}^{d-1}Y_{i,j}A_k^j
-        \notag
-    \end{align}
-    for the physical-index insertion of $Y$ into block $A_k$, and for a
-    configuration $\sigma=(i_1,\ldots,i_N)$ write
-    \begin{align}
-        (Y_1V^{(N)}(A))_{(i_1,\ldots,i_N)}
-         & := \sum_{j=0}^{d-1}Y_{i_1,j}
-        V^{(N)}(A)_{(j,i_2,\ldots,i_N)}
-        \notag
-    \end{align}
-    for $Y$ acting on the first physical index of the MPV.
-    If $Y,Z\in \MN{d}$ satisfy
-    $Y_1V^{(N)}(A)=Z_1V^{(N)}(A)$ for every $N\geq1$, then
-    $YA_k=ZA_k$ for every block $k$.
-
-    \textbf{Scope restriction (block-injective specialization):}
-    The block-injective hypothesis excludes gauge-equivalent repeated blocks,
-    specializing the source lemma \cite[Lemma~L]{Cirac2016MPDO_arXiv}; documented in
-    \cite{gap:cpgsv17_bicf_block_separation}.
-\end{lemma}
-
-\begin{figure}[ht]
-    \centering
-    \begin{center}
-        $YH^{(N)}(\widetilde M)=ZH^{(N)}(\widetilde M)$
-
-        % Y H^{(N)}(\widetilde M) = Z H^{(N)}(\widetilde M): the first-site
-        % insertions of Y and Z agree against the whole periodic word
-        % (CPSV16 Appendix C.3, Lemma L, hypothesis display, lines
-        % 1835--1840).  Reading each site's ket-bra pair as one doubled
-        % physical index identifies H^{(N)}(\widetilde M) with the matrix
-        % product vector V^{(N)} of that doubled-index tensor
-        % (lem:mpdo_three_first_site_contraction_coefficients), so Lemma
-        % L's one-leg hypothesis picture applies verbatim: Y (resp. Z)
-        % rides the doubled physical leg of site 1 only, contracting that
-        % site's declared port while its own output leg stays open; sites
-        % 2..N keep the policy leg open, drawn schematically through the
-        % ellipsis.  Both sides: periodic ring, same boundary signature
-        % (virtual-west=0 | virtual-east=0 | physical-up=N).
-        \tenkzkernel
-        \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-            \tn[name=M, ports={90:physical}]{\widetilde M} & \tn{\widetilde M} &
-            \tn[skin=dots]{} & \tn{\widetilde M}
-            \tn[at=1 n of M, name=Y, label pos=w, ports={270:physical, 90:physical}]{Y}
-            \tnwire{Y.270}{M.90}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-            \tn[name=M, ports={90:physical}]{\widetilde M} & \tn{\widetilde M} &
-            \tn[skin=dots]{} & \tn{\widetilde M}
-            \tn[at=1 n of M, name=Z, label pos=w, ports={270:physical, 90:physical}]{Z}
-            \tnwire{Z.270}{M.90}
-        \end{tenkz}
-    \end{center}
-    \begin{center}
-        $YA_k=ZA_k$
-
-        % Y A_k = Z A_k: the one-site insertions of Y and Z agree on
-        % each block A_k of the canonical form (CPSV16 Appendix C.3,
-        % Lemma L, conclusion display, lines 1843--1846).  The operator
-        % rides the block's physical leg: its down leg pairs into A_k's
-        % up leg and its top leg is the open physical output index;
-        % Y and Z carry no virtual indices.
-        % Both sides expose one virtual index at each end and one
-        % physical leg, so the two sides carry the same boundary
-        % signature (virtual-west=1 | virtual-east=1 | physical-up=1).
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[label pos=w, ports={90:physical}]{Y} \\
-            \tn[ports={180:virtual, 0:virtual}]{A_k}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[label pos=w, ports={90:physical}]{Z} \\
-            \tn[ports={180:virtual, 0:virtual}]{A_k}
-        \end{tenkz}
-    \end{center}
-    \caption{Blockwise equality from agreement on the MPV family in Lemma~L of
-        \cite[Appendix~C.3, lines~1835--1846]{Cirac2016MPDO_arXiv}. Top: the
-        hypothesis $Y_1V^{(N)}(A)=Z_1V^{(N)}(A)$ for every positive chain length
-        $N\geq1$, with the operator inserted on the physical leg of the first
-        site. Bottom: the conclusion that the two insertions agree on every
-        block $A_k$ of the canonical form.}
-    \label{fig:mpdo_first_site_insertion_agreement}
-\end{figure}
-
-\begin{proof}
-    \leanok
-    \uses{def:block_diagonal_tensor,def:injective,thm:propblockinj_abstract}
-    This is the per-block-separated form of Lemma~L of
-    \cite[Appendix~C.3, lines~1835--1846]{Cirac2016MPDO_arXiv}, using the finite
-    criterion from Lemma~\ref{thm:propblockinj_abstract} applied directly to the
-    full block family rather than to a minimal basis of representatives.
-    Expanding the hypothesis over a word of length~$L+1$ beginning with the
-    fixed site and folding each block contribution into a trace pairing
-    against the corresponding first-site insertion tensor yields, upon taking the
-    $Y$-$Z$ difference, a tuple $(\Delta_k)_k$ of block matrices. For every
-    word $w$ of length~$L$,
-    \begin{align}
-        \sum_k \tr(\mu_k^{L+1}\Delta_k A_k^w)
-         & =0.
-        \notag
-    \end{align}
-    The finite block-separation hypothesis applied to the tuple
-    $(\mu_k^{L+1}\Delta_k)_k$ forces each weighted block difference to be
-    zero, and the nonzero weights give the blockwise equality of the two
-    first-site insertions.
-\end{proof}
-
-The trace-pairing step used above is the following local identity,
-$\tr(WYA_k)=\tr(WZA_k)$:
-\begin{center}
-    % tr(W Y A_k) = tr(W Z A_k): trace pairing of a first-site
-    % insertion against a test tensor W.  The virtual bond of the
-    % two-site chain W, A_k closes into a loop; the physical leg of
-    % A_k feeds up into the inserted operator Y (resp. Z), whose own
-    % leg stays open.  Both sides carry the same boundary signature
-    % (virtual-west=0 | virtual-east=0 | physical-up=1).
-    \tenkzkernel
-    \begin{tenkz}[cols=2, boundary=periodic]
-        \tn{W} & \tn[name=A, ports={90:physical}]{A_k}
-        \tn[at=1 n of A, name=Y, label pos=w, ports={270:physical, 90:physical}]{Y}
-        \tnwire{Y.270}{A.90}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[cols=2, boundary=periodic]
-        \tn{W} & \tn[name=A, ports={90:physical}]{A_k}
-        \tn[at=1 n of A, name=Z, label pos=w, ports={270:physical, 90:physical}]{Z}
-        \tnwire{Z.270}{A.90}
-    \end{tenkz}
-\end{center}
-As in the proof of Lemma~L in
-\cite[Appendix~C.3, lines~1848--1858]{Cirac2016MPDO_arXiv}, for every $W$ in
-the span of the length-$N$ word evaluations of the canonical form this diagram
-states that $\tr(WA^Y)=\tr(WA^Z)$, where $A^Y$ is obtained by applying $Y$ to
-the physical index.
-
-\begin{lemma}[One-sided invariant corners of Hermitian operators]
-    \label{thm:hermitian_opposite_corner_zero}
-    \lean{Matrix.IsHermitian.opposite_corner_eq_zero}
-    \leanok
-    Let $H$ and $P$ be Hermitian matrices. If $PH=PHP$, then
-    $(\Id-P)HP=0$.
+    \uses{def:sector_weight_data,def:blocks_not_gauge_phase_equiv,def:normal}
+    Let $A=\bigoplus_{j}\bigoplus_{q=1}^{r_j}\mu_{j,q}A_j$ with $r_j\geq1$ and
+    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal, of bond dimension
+    $D_j\geq1$, and no two of them are related by a gauge and a scalar. Put
+    $c_j^{(N)}=\sum_q\mu_{j,q}^N$. Let $k\geq0$ and $C_j\in\MN{D_j}$. If
+    \begin{tnmath}
+        \[ \sum_jc_j^{(k+n)}\;\tn[trace]{ C_j & A_j : up[heavy]=w } = 0 \]
+    \end{tnmath}
+    for every $n\geq1$ and every word $w$ of length $n$, then $C_j=0$ for
+    every $j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking adjoints gives $HP=PHP$, and the conclusion follows by
-    subtraction.
+    \uses{lem:sector_decomposition_coeff_not_eventually_zero,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} there is a length
+    $L_0$ from which on the words of the tensors $A_j$ span
+    $\prod_j\MN{D_j}$ simultaneously. Fix $j$. By
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero} the coefficient $c_j^{(N)}$ is nonzero for
+    arbitrarily large $N$; choose such an $N=k+n$ with $n>L_0$. The
+    hypothesis at the length $n$ and the simultaneous span give
+    $c_i^{(N)}C_i=0$ for every $i$, and for $i=j$ the coefficient may be
+    cancelled.
 \end{proof}
 
-\begin{lemma}[One-sided invariant corners of positive operators]
-    \label{thm:mpdo_opposite_corner_zero}
-    \lean{MPOTensor.mpo_opposite_corner_eq_zero}
+\begin{lemma}[Lemma L for the representatives of a sector decomposition]
+    \label{thm:representative_grouped_insert_eq}
+    \lean{MPSTensor.SectorDecomposition.sum_smul_basis_eq_zero}
+    \lean{MPSTensor.SectorDecomposition.insertedTensor_basis_eq_of_firstSiteActionAgree}
     \leanok
-    \uses{def:mpdo,thm:hermitian_opposite_corner_zero}
-    As in the proof of \cite[Proposition~4.13]{Cirac2016MPDO_arXiv}, let $H$
-    be a nonempty-chain density operator generated by an MPDO, and let
-    $P=P^\dagger$. If $PH=PHP$, then $(\Id-P)HP=0$.
+    \uses{def:sector_weight_data,def:first_site_insertion,def:blocks_not_gauge_phase_equiv,def:normal}
+    Let $A=\bigoplus_{j}\bigoplus_{q=1}^{r_j}\mu_{j,q}A_j$ with $r_j\geq1$ and
+    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal of bond dimension
+    $D_j\geq1$ and no two of them are related by a gauge and a scalar. If
+    $c\in\C^d$ satisfies
+    \begin{tnmath}
+        \[ \tn[trace]{ c & \\ A & A : up[heavy]=w } = 0 \]
+    \end{tnmath}
+    for every nonempty word $w$, then for every $j$
+    \begin{tnmath}
+        \[ \tn{ c \\ A_j } = 0. \]
+    \end{tnmath}
+    In particular, if $Y$ and $Z$ act in the same way on the first site of $A$,
+    then for every $j$
+    \begin{tnmath}
+        \[ \tn{ Y \\ A_j } = \tn{ Z \\ A_j } \]
+    \end{tnmath}
+    This is the grouping by representatives of
+    \cite[Appendix~C.3, lines~1835--1858]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $H$ and $P$ are Hermitian, taking adjoints gives
-    $HP=(PH)^\dagger=(PHP)^\dagger=PHP$.
-    Therefore $(\Id-P)HP=HP-PHP=0$.
+\begin{proof}\leanok
+    \uses{lem:paper_decomp_formula,lem:representative_weighted_trace_separation}
+    Grouping the copies of each representative, the hypothesis at the length
+    $L$ reads
+    \begin{tnmath}
+        \[ \sum_jc_j^{(L+1)}\;\tn[trace]{ c & \\ A_j & A_j : up[heavy]=w } = 0 \]
+    \end{tnmath}
+    for every word $w$ of length $L$. This is the hypothesis of
+    Lemma~\ref{lem:representative_weighted_trace_separation} for $k=1$ and
+    $C_j=\sum_ic_iA_j^i$. The statement on $Y$ and $Z$ is the case
+    $c_i=Y_{si}-Z_{si}$ for each $s$.
 \end{proof}
 
-\begin{lemma}[First-site contraction reduction]
-    \label{thm:blockwise_opposite_insert_eq}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.insertedTensor_basis_eq_of_two_firstSiteActionAgree}
+\begin{lemma}[Lemma L]
+    \label{thm:cpsv_lemma_l}
+    \lean{MPTensor.IsCanonicalForm.sum_smul_eq_zero}
+    \lean{MPTensor.IsCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree}
     \leanok
-    \uses{def:sector_bnt_cf,thm:postblocked_representative_grouped_insert_eq}
-    Let $\bigoplus_{j,q}\mu_{j,q}A_j$ be a BNT canonical form and let
-    $Y_L,Y_C,Y_R\in \MN{d}$, with $Y_1V^{(N)}(A)$ denoting $Y$ acting on the
-    first physical index of the MPV. If, for every $N\geq1$,
-    \begin{align}
-        (Y_L)_1V^{(N)}(A)
-         & =(Y_C)_1V^{(N)}(A),
-        \notag                 \\
-        (Y_L)_1V^{(N)}(A)
-         & =(Y_R)_1V^{(N)}(A),
-        \notag
-    \end{align}
-    then $Y_RA_j=Y_CA_j$ for every minimal representative $A_j$. This application of
-    Lemma~L specializes to the physical-index insertions of $P$, $PHP$, and $HP$ in
-    Lemma~\ref{thm:blockwise_opposite_insert_rotated_mpo}.
+    \uses{def:cpsv_canonical_form,def:first_site_insertion}
+    Let $A$ be in canonical form. If $c\in\C^d$ satisfies
+    $\sum_ic_i\tr(A^iA^w)=0$ for every nonempty word $w$, then
+    $\sum_ic_iA^i=0$. In particular, for $Y,Z\in\MN{d}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ Y & & \\ A & \cdots & A } = \tn[trace]{ Z & & \\ A & \cdots & A } \quad\text{for all } N\geq1
+            \qquad\Longrightarrow\qquad \tn{ Y \\ A } = \tn{ Z \\ A } \]
+    \end{tnmath}
+    on the original bond space
+    \cite[Appendix~C.3, Lemma~L, lines~1835--1858]{Cirac2016MPDO_arXiv}. The
+    linear combination $\sum_ic_iA^i$ cannot be replaced by an arbitrary
+    matrix on the bond space, since the traces do not see the entries between
+    two copies of the same normal tensor.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    \uses{thm:postblocked_representative_grouped_insert_eq}
-    Because the BNT canonical-form hypotheses provide a common
-    block-injectivity length and combine the repeated copies through
-    $\sum_q\mu_{j,q}^{N}$, applying the representative-grouped Lemma~L to
-    $(Y_L,Y_R)$ and to $(Y_L,Y_C)$ gives $Y_RA_j=Y_CA_j$ by transitivity on
-    every minimal representative.
+\begin{proof}\leanok
+    \uses{thm:cpsv_representative_sector_decomposition,thm:representative_grouped_insert_eq}
+    By Lemma~\ref{thm:cpsv_representative_sector_decomposition}, $A$ has the
+    matrix product vectors of a weighted direct sum of inequivalent normal
+    representatives, and Lemma~\ref{thm:representative_grouped_insert_eq} gives
+    $\sum_ic_iA_j^i=0$ for each of them. Every block of the canonical form is a
+    scalar multiple of a conjugate of its representative, so the same linear
+    combination vanishes on every block and hence on $A$.
 \end{proof}
 
-\begin{definition}[Doubled-index forms of the three first-site contractions]
-    \label{def:mpdo_three_first_site_contractions}
-    \lean{MPSTensor.ketLeftAction}
-    \lean{MPSTensor.braRightAction}
-    \lean{MPSTensor.ketLeftBraRightAction}
-    \leanok
-    Let $P\in \MN{d}$ and write doubled indices as $p=(a,b)$ and
-    $q=(c,e)$. The first-site matrices corresponding respectively to
-    $PH^{(N)}$, $H^{(N)}P$, and $PH^{(N)}P$ are
-    \begin{align}
-        (Y_L)_{p,q}
-         & =P_{a,c}\delta_{b,e},
-        \notag                   \\
-        (Y_R)_{p,q}
-         & =\delta_{a,c}P_{e,b},
-        \notag                   \\
-        (Y_C)_{p,q}
-         & =P_{a,c}P_{e,b}.
-        \notag
-    \end{align}
-\end{definition}
+For one block $A_k$ of the canonical form, the proof of Lemma~L in
+\cite[Appendix~C.3, lines~1848--1858]{Cirac2016MPDO_arXiv} uses the hypothesis
+in the form
+\begin{tnmath}
+    \[ \tn[trace]{ & Y \\ W & A_k } = \tn[trace]{ & Z \\ W & A_k } \]
+\end{tnmath}
+for every $W$ in the span of the words of length $N$ of the canonical form.
 
-The horizontal operator $H^{(N)}(\widetilde M)$ is the cyclic word
-$H^{(N)}(\widetilde M)=\tr_{\mathrm v}(\widetilde M_1\cdots\widetilde M_N)$:
-\begin{center}
-    % H^{(N)}(Mtilde) = tr_v(Mtilde_1 ... Mtilde_N): one operator row of
-    % MPO sites; the periodic wire is the traced virtual index, the up
-    % legs are the ket indices sigma_1..sigma_N and the down legs the
-    % bra indices tau_1..tau_N.  The trace leaves no virtual stub, so
-    % the picture carries the boundary signature of the operator
-    % (virtual-west=0 | virtual-east=0 | physical-up=N | physical-down=N);
-    % the drawn leg count is schematic under the ellipsis.
-    $H^{(N)}(\widetilde M) = $
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic]
-        \tn[label pos=225, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{\widetilde M_1} &
-        \tn[label pos=225, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{\widetilde M_2} &
-        \tn[skin=dots]{} &
-        \tn[label pos=225, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{\widetilde M_N}
-    \end{tenkz}
-\end{center}
-In this contraction from
-\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv}, the virtual
-indices are contracted around the row while every ket and bra index remains
-external; reading each ket--bra pair as one doubled index identifies the
-entries of $H^{(N)}(\widetilde M)$ with the matrix product vector of the
-doubled-index tensor.
+\section{First-site slices of a density operator}
 
-\begin{lemma}[Coefficient form of the three first-site contractions]
+The horizontal operator~\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv} is
+\begin{tnmath}
+    \[ H^{(N)}(\widetilde M) = \tn[trace]{ \widetilde M_1 : up=\sigma_1, down=\tau_1 & \widetilde M_2 : up=\sigma_2, down=\tau_2 & \cdots & \widetilde M_N : up=\sigma_N, down=\tau_N }. \]
+\end{tnmath}
+
+\begin{lemma}[Operators as vectors of the doubled tensor]
     \label{lem:mpdo_three_first_site_contraction_coefficients}
     \lean{MPOTensor.mpv_pair}
-    \lean{MPSTensor.ketLeftAction_mpv}
-    \lean{MPSTensor.braRightAction_mpv}
-    \lean{MPSTensor.ketLeftBraRightAction_mpv}
     \leanok
-    \uses{def:mpo_family,def:mpdo_three_first_site_contractions}
-    For ket and bra configurations $\sigma,\tau$,
-    $V^{(N)}(\widehat M)_{(\sigma,\tau)}
-        =H^{(N)}(M)_{\sigma,\tau}$.
-    If $p_0=(a,b)$ is the first doubled index and $\sigma',\tau'$ are the
-    ket and bra configurations on the remaining $N$ sites, contraction with
-    $Y_L$, $Y_R$, and $Y_C$ gives, respectively,
+    \uses{def:mpo_family,def:mpv}
+    For ket and bra configurations $\sigma,\tau$, the matrix product vector of
+    an MPO tensor $M$, read as a tensor with the doubled physical index
+    $(i,j)$, is
     \begin{align}
-        \sum_c P_{a,c}H^{(N+1)}_{(c,\sigma'),(b,\tau')}
-         & ,
-        \label{eq:mpdo_contraction_coefficients} \\
-        \sum_e H^{(N+1)}_{(a,\sigma'),(e,\tau')}P_{e,b}
-         & ,
-        \notag                                   \\
-        \sum_{c,e}P_{a,c}H^{(N+1)}_{(c,\sigma'),(e,\tau')}P_{e,b}
-         & .
+        V^{(N)}(M)_{(\sigma,\tau)}
+         & =H^{(N)}(M)_{\sigma,\tau}.
         \notag
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Decoding the doubled index at every site as a ket--bra pair identifies the
-    defining trace of the matrix word with the corresponding entry of
-    $H^{(N)}(M)$, and summing the first doubled index against $Y_L$, $Y_R$, or
-    $Y_C$ then leaves the single or double sums in
-    (\ref{eq:mpdo_contraction_coefficients}).
-\end{proof}
-
-\begin{lemma}[Doubled-index insertions are vertical multiplications]
-    \label{lem:mpdo_first_site_insertions_vertical_mul}
-    \lean{MPOTensor.insertedTensor_ketLeftAction}
-    \lean{MPOTensor.insertedTensor_braRightAction}
-    \lean{MPOTensor.insertedTensor_ketLeftBraRightAction}
-    \leanok
-    \uses{def:mpdo_three_first_site_contractions,def:mpdo_vertical_one_site_actions}
-    Let $\widehat M$ be the doubled-index tensor associated with $M$. Then
-    insertion of $Y_L$, $Y_R$, and $Y_C$ gives, respectively, the
-    doubled-index tensors associated with
-    $P\widetilde M$, $\widetilde MP$, and $P\widetilde MP$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:mpdo_three_first_site_contractions,def:mpdo_vertical_one_site_actions}
-    Writing the output and summed doubled indices as $(a,b)$ and $(c,e)$,
-    the Kronecker deltas in $Y_L$ and $Y_R$ remove the sums over $e$ and $c$,
-    respectively, while $Y_C$ retains both multiplications to give
-    $\sum_c P_{a,c}M^{cb}$,
-    $\sum_e P_{e,b}M^{ae}$, and
-    $\sum_{c,e}P_{a,c}P_{e,b}M^{ce}$.
-\end{proof}
-
-\begin{figure}[ht]
-    \centering
-    % PH^{(N+1)} = PH^{(N+1)}P = H^{(N+1)}P for a projector P with
-    % P\widetilde M=P\widetilde MP (arXiv:1606.00608, proof of
-    % Proposition 4.13, eq. eq1:proof.IV.12, lines 1881--1887;
-    % paper figure DAVID_Fig3.png).  The picture reproduces the one
-    % network drawn by the source; the two further equalities remain in
-    % this comment and in the surrounding blueprint statement.
-    %
-    % Each \widetilde M box is one site tensor.  Its up leg is the ket
-    % index, its down leg the bra index, and the horizontal ring is the
-    % traced virtual index.  P is contracted with the ket leg of the
-    % source's rightmost displayed site; its outer leg is the operator's
-    % open ket index.  The ring leaves no virtual stubs.  The schematic
-    % boundary signature is therefore (virtual-west=0 | virtual-east=0 |
-    % physical-up=N+1 | physical-down=N+1).
-    $PH^{(N+1)} = $
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic, physical=updown, size=s]
-        \tn[skin=mpo]{\widetilde M} & \tn[skin=mpo]{\widetilde M} & \tn[skin=dots]{} &
-        \tn[skin=mpo, name=M, physical=down, ports={90:physical}]{\widetilde M}
-        \tn[at=1 n of M, name=P, label pos=w, ports={270:physical, 90:physical}]{P}
-        \tnwire{P.270}{M.90}
-    \end{tenkz}
-    \caption{The periodic contraction representing $PH^{(N+1)}$ in
-        \cite[Proposition~4.13, lines~1881--1887]{Cirac2016MPDO_arXiv}; the
-        analogous contractions with $Y_R$ and $Y_C$ place $P$ on the bra leg or
-        on both legs to represent $H^{(N+1)}P$ and $PH^{(N+1)}P$.}
-    \label{fig:mpdo_first_site_contractions}
-\end{figure}
-
-\begin{lemma}[Representative reduction for the MPO contractions]
-    \label{thm:blockwise_opposite_insert_rotated_mpo}
-    \lean{MPOTensor.basis_opposite_insert_eq_of_rotated_mpo_entries}
-    \leanok
-    \uses{def:mpdo_three_first_site_contractions,lem:mpdo_three_first_site_contraction_coefficients,thm:blockwise_opposite_insert_eq}
-    Let the doubled-index tensor $\widehat M$ generate the same positive-length MPV
-    family as a BNT canonical form $\bigoplus_{j,q}\mu_{j,q}A_j$. If,
-    entrywise at every positive length,
-    \begin{align}
-        PH^{(N)}
-         & =PH^{(N)}P,
-        \notag         \\
-        PH^{(N)}
-         & =H^{(N)}P,
-        \notag
-    \end{align}
-    then for every minimal representative $A_j$ the insertions associated
-    with $H^{(N)}P$ and $PH^{(N)}P$ agree. Repeated copies over $A_j$ are
-    grouped through the coefficient $\sum_q\mu_{j,q}^{N}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:mpdo_three_first_site_contraction_coefficients,thm:blockwise_opposite_insert_eq}
-    Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients} turns the
-    two operator identities into equality of the corresponding first-site
-    contractions, which transfers by MPV equality to the canonical-form
-    decomposition; applying Lemma~\ref{thm:blockwise_opposite_insert_eq} to
-    $(Y_L,Y_C,Y_R)$ then yields the representative equality.
+\begin{proof}\leanok
+    Both are $\tr(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N})$.
 \end{proof}
 
 \begin{definition}[One-site actions of a matrix on the vertically viewed tensor]
@@ -468,8 +166,6 @@ doubled-index tensor.
     \lean{MPOTensor.ketLeftMul}
     \lean{MPOTensor.braRightMul}
     \lean{MPOTensor.firstSiteMatrix}
-    \lean{MPOTensor.verticalTensor_ketLeftMul}
-    \lean{MPOTensor.verticalTensor_braRightMul}
     \lean{MPOTensor.firstSiteMatrix_mul_firstSiteMatrix}
     \leanok
     \uses{def:mpo_tensor,def:vertical_tensor_mpdo}
@@ -477,118 +173,112 @@ doubled-index tensor.
     operators $M_{ab}$ of Definition~\ref{def:vertical_tensor_mpdo}, indexed
     by the virtual indices, with matrix elements
     $(M_{ab})_{ij}=M^{ij}_{ab}$. A matrix $P\in \MN{d}$ then acts on the
-    tensor by
-    \begin{align}
-        (PM)^{ij}
-         & =\sum_k P_{ik}\,M^{kj},
-        \notag                     \\
-        (MP)^{ij}
-         & =\sum_k P_{kj}\,M^{ik},
-        \notag
-    \end{align}
+    letters by the products $PM_{ab}$ and $M_{ab}P$,
+    \begin{tnmath}
+        \[ \tn{ PM : mpo, gray } = \tn{ P \\ M } \qquad\qquad \tn{ MP : mpo, gray } = \tn{ M \\ P } \]
+    \end{tnmath}
     and on an $(N+1)$-site chain by the first-spin operator
-    $P\otimes\Id^{\otimes N}$. On the letters of the vertically viewed
-    tensor these actions are the left and right matrix products,
-    $(PM)_{ab}=PM_{ab}$ and $(MP)_{ab}=M_{ab}P$. The first-spin operators
-    compose site by site, $P_1Q_1=(PQ)_1$.
+    $P_1=P\otimes\Id^{\otimes N}$, with $P_1Q_1=(PQ)_1$.
 \end{definition}
 
-\begin{lemma}[One-sided invariance and density-operator commutation]
-    \label{thm:mpdo_first_site_invariant_comm}
-    \lean{MPOTensor.firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant}
-    \lean{MPOTensor.firstSiteMatrix_mul_mpo_comm}
-    \leanok
-    \uses{def:mpdo,def:mpo_family,def:mpdo_vertical_one_site_actions,thm:mpdo_opposite_corner_zero}
-    Let $M$ generate an MPDO and let $P=P^\dagger$ satisfy $PM=PMP$ on the
-    vertically viewed tensor. For every total length $L\geq1$, write
-    $P_1=P\otimes\Id^{\otimes(L-1)}$. Then
-    $P_1H^{(L)}=P_1H^{(L)}P_1=H^{(L)}P_1$.
-    Whereas the proof of \cite[Proposition~4.13]{Cirac2016MPDO_arXiv} states
-    this equality chain for an orthogonal projector $P$, the derivation uses
-    only self-adjointness of $P$.
-\end{lemma}
+On a chain of $N+1$ sites these are the operators of
+\cite[Proposition~4.13, lines~1881--1887]{Cirac2016MPDO_arXiv}
+\begin{tnmath}
+    \begin{gather*}
+        PH^{(N+1)} = \tn[trace]{ P & & & \\ \widetilde M & \widetilde M & \cdots & \widetilde M } \qquad\qquad
+        H^{(N+1)}P = \tn[trace]{ \widetilde M & \widetilde M & \cdots & \widetilde M \\ P & & & } \\
+        PH^{(N+1)}P = \tn[trace]{ P & & & \\ \widetilde M & \widetilde M & \cdots & \widetilde M \\ P & & & }
+    \end{gather*}
+\end{tnmath}
 
-\begin{proof}
+\begin{definition}[First-site slices]
+    \label{def:first_site_slice}
+    \lean{MPOTensor.firstSiteSlice}
     \leanok
-    \uses{thm:mpdo_opposite_corner_zero}
-    Setting $L=N+1$ and splitting off the first site of a density-operator
-    entry gives
-    \begin{align}
-        H^{(N+1)}_{(i,\sigma),(j,\tau)}
-         & =\tr\bigl(M^{ij}M^{\sigma_0\tau_0}\cdots
-        M^{\sigma_{N-1}\tau_{N-1}}\bigr).
-        \notag
-    \end{align}
-    Summing the first ket index against $P$ therefore pairs the operator
-    $(PM)^{ij}$ against the remaining word; the hypothesis $PM=PMP$ replaces
-    it by $(PMP)^{ij}$, which unfolds to the entry of
-    $P_1H^{(N+1)}P_1$. This proves
-    $P_1H^{(N+1)}=P_1H^{(N+1)}P_1$. Since $H^{(N+1)}$ is positive semidefinite
-    and $P$ is self-adjoint, Lemma~\ref{thm:mpdo_opposite_corner_zero}
-    gives $(\Id-P_1)H^{(N+1)}P_1=0$, hence
-    $H^{(N+1)}P_1=P_1H^{(N+1)}P_1=P_1H^{(N+1)}$.
-\end{proof}
+    \uses{def:mpo_family}
+    Fix the ket and bra configurations $\sigma,\tau$ of the last $N$ sites. The
+    \emph{first-site slice} $H_{\sigma\tau}\in\MN{d}$ of $H^{(N+1)}(M)$ is
+    the matrix with the entries
+    \begin{tnmath}
+        \[ (H_{\sigma\tau})_{ij} = \tn[trace]{ M : up=i, down=j & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }. \]
+    \end{tnmath}
+\end{definition}
 
-\begin{lemma}[One-sided invariance on BNT representatives]
-    \label{thm:blockwise_one_sub_mp_zero}
-    \lean{MPOTensor.basis_braRight_eq_ketLeftBraRight_of_invariant}
+\begin{lemma}[Slices are combinations of the vertical letters]
+    \label{lem:first_site_slice_letters}
+    \lean{MPOTensor.firstSiteSlice_eq_sum}
+    \lean{MPOTensor.map_firstSiteSlice}
+    \lean{MPOTensor.map_firstSiteSlice_congr}
     \leanok
-    \uses{def:mpdo,def:sector_bnt_cf,def:same_mpv2_pos,def:mpdo_vertical_one_site_actions,thm:mpdo_first_site_invariant_comm,thm:blockwise_opposite_insert_rotated_mpo}
-    Let $M$ generate an MPDO whose doubled-index tensor $\widehat M$ generates
-    the same positive-length MPV family as a BNT canonical form
-    $\bigoplus_{j,q}\mu_{j,q}A_j$, and let $P=P^\dagger$ satisfy $PM=PMP$ on
-    the vertically viewed tensor. Then on every minimal representative
-    $A_j$ the insertions of $MP$ and $PMP$ agree; equivalently,
-    $(\Id-P)MP=0$ on every representative.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_first_site_invariant_comm,thm:blockwise_opposite_insert_rotated_mpo}
-    For every tail length $N$, Lemma~\ref{thm:mpdo_first_site_invariant_comm}
-    turns $PM=PMP$ into the entrywise identities
-    $P_1H^{(N+1)}=P_1H^{(N+1)}P_1$ and
-    $P_1H^{(N+1)}=H^{(N+1)}P_1$. These are exactly the hypotheses of
-    Lemma~\ref{thm:blockwise_opposite_insert_rotated_mpo}, whose conclusion
-    is the equality of the insertions of $MP$ and $PMP$ on every minimal
-    representative.
-\end{proof}
-
-\begin{lemma}[Commutation with a power of a positive semidefinite matrix]
-    \label{thm:psd_commute_of_commute_pow_matrix}
-    \lean{Matrix.PosSemidef.commute_of_commute_pow}
-    \leanok
-    Let $H\geq0$, let $p\geq1$, and let $QH^p=H^pQ$. Then $QH=HQ$.
+    \uses{def:first_site_slice,def:vertical_tensor_mpdo}
+    One has
+    \begin{align*}
+        H_{\sigma\tau}
+         & =\sum_{a,b}\bigl(M^{\sigma_1\tau_1}\cdots
+        M^{\sigma_N\tau_N}\bigr)_{ba}\,\widetilde M_{ab}.
+    \end{align*}
+    Hence a linear map on $\MN{d}$ is evaluated on $H_{\sigma\tau}$ letter by
+    letter, and two linear maps which agree on the letters $\widetilde M_{ab}$
+    agree on all slices.
 \end{lemma}
 
 \begin{proof}\leanok
-    After diagonalizing $H$, injectivity of $x\mapsto x^p$ on the
-    non-negative reals shows that a matrix commutes with the diagonal matrix of
-    $p$-th powers if and only if it commutes with the diagonal matrix itself.
+    Here $a,b$ are the bond indices of the first site.
 \end{proof}
 
-\begin{lemma}[Commutation with a power of a positive semidefinite matrix]
-    \label{thm:psd_commute_of_commute_pow}
-    \lean{MPOTensor.mpo_commute_of_commute_pow}
+\begin{lemma}[Lemma L for vertical letters]
+    \label{lem:vertical_letters_from_slices}
+    \lean{MPTensor.IsCanonicalForm.map_verticalTensor_congr}
     \leanok
-    \uses{def:mpdo,thm:psd_commute_of_commute_pow_matrix}
-    As in the final step of the periodic-sector contradiction in
-    \cite[Proposition~4.13]{Cirac2016MPDO_arXiv}, a matrix commuting with a
-    nonzero power of a nonempty-chain density operator generated by an MPDO
-    commutes with the density operator itself.
+    \uses{def:cpsv_canonical_form,def:first_site_slice,def:vertical_tensor_mpdo}
+    Let $M$ be in canonical form. Two linear maps on $\MN{d}$ which agree on
+    the slices $H_{\sigma\tau}$ for all configurations of $N\geq1$ sites agree
+    on every letter $\widetilde M_{ab}$.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
+    \uses{lem:first_site_slice_letters,thm:cpsv_lemma_l,lem:mpdo_three_first_site_contraction_coefficients}
+    It suffices to consider a linear functional $\lambda$ which vanishes on
+    all slices. By Lemma~\ref{lem:mpdo_three_first_site_contraction_coefficients}
+    this says that $\sum_{i,j}\lambda_{ij}\tr(M^{ij}M^w)=0$ for every nonempty
+    word $w$, where $\lambda_{ij}$ is the value of $\lambda$ on the matrix unit
+    $\ketbra{i}{j}$. By Lemma~\ref{thm:cpsv_lemma_l},
+    $\sum_{i,j}\lambda_{ij}M^{ij}=0$, and the $(a,b)$ entry of this identity is
+    $\lambda(\widetilde M_{ab})=0$.
+\end{proof}
+
+\begin{lemma}[Slices of density operators]
+    \label{lem:first_site_slice_positivity}
+    \lean{MPOTensor.IsMPDO.conjTranspose_firstSiteSlice}
+    \lean{MPOTensor.IsMPDO.posSemidef_compress_firstSiteSlice}
+    \lean{MPOTensor.IsMPDO.sum_trace_compress_nonneg}
+    \lean{MPTensor.IsCanonicalForm.exists_sum_trace_compress_pos}
     \leanok
-    Writing $H=U\Lambda U^\dagger$ with $U$ unitary and $\Lambda$ the
-    diagonal matrix of eigenvalues $\lambda_i\geq0$, conjugating the
-    hypothesis by $U$ gives, entrywise for $Q'=U^\dagger QU$,
-    \begin{align}
-        Q'_{ij} \lambda_j^{\,p}
-         & =\lambda_i^{\,p}\,Q'_{ij}.
-        \notag
-    \end{align}
-    Since $x\mapsto x^p$ is injective on the non-negative reals, every entry
-    $Q'_{ij}$ with $\lambda_i\neq\lambda_j$ vanishes, so
-    $Q'\Lambda=\Lambda Q'$. Conjugating back gives $QH=HQ$.
+    \uses{def:mpdo,def:first_site_slice,def:cpsv_canonical_form,def:vertical_tensor_mpdo}
+    Let $M$ generate matrix product density operators.
+    \begin{enumerate}
+        \item $H_{\sigma\tau}^\dagger=H_{\tau\sigma}$.
+        \item For every matrix $V$ with $d$ rows, the block matrix with the
+              blocks
+              \begin{tnmath}
+                  \[ V^\dagger H_{\sigma\tau}V = \tn[trace]{ V^\dagger & & & \\ M & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ V & & & } \]
+              \end{tnmath}
+              is positive semidefinite; in
+              particular $\sum_\sigma\tr(V^\dagger H_{\sigma\sigma}V)\geq0$.
+        \item If $M$ is in canonical form and $V^\dagger\widetilde M_{ab}V\neq0$
+              for some $a,b$, then
+              $\sum_\sigma\tr(V^\dagger H_{\sigma\sigma}V)>0$ for some $N$
+              \cite[Proposition~4.13, lines~1898--1902]{Cirac2016MPDO_arXiv}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_letters_from_slices}
+    The first assertion is $H^{(N+1)\dagger}=H^{(N+1)}$, and the block matrix
+    of the second one is
+    $(V\otimes\Id)^\dagger H^{(N+1)}(V\otimes\Id)$. If the sums in the third
+    assertion vanish for all $N$, then these positive semidefinite matrices
+    have trace zero and vanish, so $V^\dagger H_{\sigma\tau}V=0$ for all
+    slices, and Lemma~\ref{lem:vertical_letters_from_slices} gives
+    $V^\dagger\widetilde M_{ab}V=0$ for all $a,b$.
 \end{proof}

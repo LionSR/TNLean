@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
+public import TNLean.MPS.Examples.Shift.Shift
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Kraus.Transfer
 
 /-!
 # Public indices of the shift examples
@@ -23,6 +26,8 @@ the left-shift value and the three zero-index examples.
 Source: arXiv:1703.09188, `threeMPU` and lines 2037–2041.
 This resolves `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -68,9 +73,7 @@ theorem rightShiftTensor_exists_canonicalFormII (d : ℕ) [NeZero d] :
 private theorem canonical_index_rightShiftTensor (d : ℕ) [NeZero d]
     (h : IsMPUCanonicalFormII (rightShiftTensor d)) : h.index = Real.logb 2 d := by
   exact (h.sourceIndexValue_eq_index (by decide : 0 < 0 + 1)
-    (blockOp_rightShiftTensor_isMPUSimple d 0)
-    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).1
-    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).2).symm.trans
+    (blockOp_rightShiftTensor_isMPUSimple d 0)).symm.trans
       (sourceIndexValue_blockOp_rightShiftTensor (d := d) 0)
 
 /-- The right shift has public index `log₂ d` (CPSV17, lines 2037–2041). -/

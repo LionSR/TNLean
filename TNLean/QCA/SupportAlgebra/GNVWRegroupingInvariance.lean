@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
+module
+
+public import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
+public import TNLean.QCA.Automorphism.BlockingQCA
+import TNLean.QCA.Automorphism.NearestNeighborBlocking
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index
@@ -16,6 +21,8 @@ Proves one-site shift invariance, arbitrary strictly increasing regrouping invar
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Section 7.2, lines 1317--1346.
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308--2334.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
@@ -153,11 +160,14 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
       (range_quasiLocalObservable_mono _ (by decide)) : _ ≤ Q (Finset.Ico (-1) 4))
       hUsup (by decide))
     (StarSubalgebra.commutingSupEquivMatrix _ _ (commute_of_range_disjoint hLsup le_rfl (by decide))
-      ((supportEmbeddingEquiv _ _).symm.trans eR0) (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
-    ((complEquivMap Φ₁ _).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eS3))
+      ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω 0)).symm.trans eR0)
+      (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
+    ((complEquivMap Φ₁ (embeddedOddSupportAlgebra hω1 1)).symm.trans
+      ((supportEmbeddingEquiv (SpinChain.rightPair 1) (oddSupportAlgebra hω1 1)).symm.trans eS3))
   let e5 : ↥(R0 ⊔ Q (Finset.Ico 1 4) ⊔ S3) ≃⋆ₐ[ℂ]
       Matrix (Fin (∏ y ∈ Finset.Ico (0 : ℤ) 5, d y)) _ ℂ := by
-    rw [← h5]; exact (complEquivMap ω _).symm.trans (rangeLocalMatrixEquiv d (Finset.Ico 0 5))
+    rw [← h5]; exact (complEquivMap ω (Q (Finset.Ico 0 5))).symm.trans
+      (rangeLocalMatrixEquiv d (Finset.Ico 0 5))
   have hcancel : r0 * s3 = d 0 * d 4 := Nat.eq_of_mul_eq_mul_right (NeZero.pos M) <| by
     have h : r0 * M * s3 = ∏ y ∈ Finset.Ico (0 : ℤ) 5, d y :=
       Matrix.matrixAlgEquiv_fin_eq (hTotal.symm.trans e5).toAlgEquiv
@@ -257,7 +267,7 @@ theorem PropagatesWithin.gnvwIndex_regroup (hω : PropagatesWithin ω (Finset.Ic
   have hlin (s t : ℤ) (hs : 1 ≤ s) (hpar : f (4 * t) % 2 = f (4 * (s * 2 + t)) % 2) :
       gnvwIndex (hω.regroup hf) = gnvwIndex hω := by
     let p n := 4 * (s * n + t)
-    have hp4 : ∀ n : ℤ, p n + 4 ≤ p (n + 1) := fun n ↦ by dsimp only [p]; nlinarith
+    have hp4 : ∀ n : ℤ, p n + 4 ≤ p (n + 1) := fun n ↦ by dsimp only [p]; linarith
     have hp : StrictMono p := fun _ _ hlt ↦ by dsimp only [p]; nlinarith
     have hfp4 : ∀ n : ℤ, (f ∘ p) n + 4 ≤ (f ∘ p) (n + 1) := fun n ↦ by
       have h1 := strictMono_int_add_le hf (p n) 4; push_cast at h1
@@ -304,11 +314,9 @@ theorem blockedNeighborhood_symmetric_Icc_subset {R L : ℕ} [NeZero L] (hRL : R
     blockedNeighborhood L (Finset.Icc (-(R : ℤ)) (R : ℤ)) ⊆ Finset.Icc (-1) 1 := by
   intro b hb; obtain ⟨r, s, n, hn, hrs⟩ := (mem_blockedNeighborhood_iff_exists_eq L _ b).mp hb
   rw [Finset.mem_Icc] at hn ⊢
-  have : (0 : ℤ) < L := by exact_mod_cast NeZero.pos L
-  have : (R : ℤ) ≤ L := by exact_mod_cast hRL
   have : (0 : ℤ) ≤ r ∧ (r : ℤ) < L ∧ (0 : ℤ) ≤ s ∧ (s : ℤ) < L :=
     ⟨Nat.cast_nonneg _, by exact_mod_cast r.isLt, Nat.cast_nonneg _, by exact_mod_cast s.isLt⟩
-  constructor <;> nlinarith
+  constructor <;> nlinarith only [hRL, hn, hrs, this]
 
 section HomogeneousBlocking
 
@@ -327,12 +335,12 @@ private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
   obtain ⟨hR, hEq⟩ := propagatesWithin_and_gnvwIndex_of_regionPreservingEquiv
     (regroupAut (strictMono_mul_nat L) (Hα.symm.trans (ω.trans Hα)))
     (propagatesWithin_homogConjugate hL) Ψ (fun Λ ↦ by
-      rw [starRange_trans _ Φ.symm, starRange_trans _ Hα, starRange_trans Hβ.symm _,
-        starRange_comp (complHom Hβ.symm), ← homogQuasiLocalEquiv_range (Fin L → α) Λ,
-        ← complHom_eq Hβ, map_complHom_symm_map Hβ, complHom_eq (quasiLocalBlocking α L),
-        quasiLocalBlocking_range α L Λ, complHom_eq Hα,
-        homogQuasiLocalEquiv_range α _, expandedRegion_eq_regroupExpand L Λ,
-        ← regroupQuasiLocalEquiv_map _ (strictMono_mul_nat L) Λ, map_complHom_symm_map Φ])
+      rw [starRange_trans _ Φ.symm, starRange_trans _ Hα,
+        starRange_trans _ (quasiLocalBlocking α L), starRange_comp,
+        ← homogQuasiLocalEquiv_range (Fin L → α) Λ, ← complHom_eq Hβ,
+        map_complHom_symm_map Hβ, complHom_eq (quasiLocalBlocking α L), quasiLocalBlocking_range,
+        complHom_eq Hα, homogQuasiLocalEquiv_range, expandedRegion_eq_regroupExpand,
+        ← regroupQuasiLocalEquiv_map _ (strictMono_mul_nat L), map_complHom_symm_map Φ])
     fun x ↦ by
       simp only [Ψ, Hα, Hβ, Φ, regroupAut, blockedAutomorphism, StarAlgEquiv.trans_apply,
         StarAlgEquiv.apply_symm_apply, StarAlgEquiv.symm_apply_apply]

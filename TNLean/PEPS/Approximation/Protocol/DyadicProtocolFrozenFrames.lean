@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
 import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
 import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
 
@@ -28,6 +32,8 @@ when the protocol is assembled in `DyadicProtocolConsequences`.
 * Polynomial-PEPS manuscript (September 24, 2026), §7, `06-geometry.tex`: the auxiliary sheets
   (lines 183–187), frozen auxiliary frames (lines 620–624) and the counts (lines 649–667).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 
@@ -158,25 +164,25 @@ theorem length_holes_protocolFrozen_le {K₀ ν a D : ℝ} (hc : IsProtocolConst
   split_ifs with hS
   · set R : RepaintedSquare k := ⟨S, hS⟩
     set done := repaintedBlocks k (scheduleIndex (.inl S)) S.1
-    have hl : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ) := by
+    have hl : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ) := by
       simpa [largeSquare] using hlS
     obtain ⟨hf, hmem, hd, hF⟩ := treatedFrame_spec (q := q) P rank R hc hL hl done
       (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, _, Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩))))
       ∅ ((repaintBaseline R done).nbrLabel e)
     rw [hF, length_holes_guideFrame]
-    set G := shiftGuide (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index)
+    set G := shiftGuide (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index)
       ((repaintBaseline R done).auxGuide e (auxWordExchanged (repaintBaseline R done).oldLabel
         (repaintBaseline R done).finalLabel ((repaintBaseline R done).nbrLabel e)))
     have hG : homogenize (⋃ Q ∈ (∅ : Finset (ℤ × ℤ)),
-        Metric.ball (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) Q) (D * Real.log L))
+        Metric.ball (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) Q) (D * Real.log L))
         ((repaintBaseline R done).nbrLabel e) G = G := by
       funext p
       simp [homogenize]
     rw [hG] at hf
-    set d := blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index
+    set d := blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index
     set p₁ := e.point (repaintBaseline R done).n 0 0 + d
     set p₂ := e.point (repaintBaseline R done).n (repaintBaseline R done).n 0 + d
-    have hsub : treatedVertices k R.1.1 (D * Real.log L) ∅ (treatedGuide R.1.1 R.1.index
+    have hsub : treatedVertices k R.val.1 (D * Real.log L) ∅ (treatedGuide R.val.1 R.val.index
         (D * Real.log L) ∅ ((repaintBaseline R done).nbrLabel e)
         ((repaintBaseline R done).auxGuide e (auxWordExchanged (repaintBaseline R done).oldLabel
           (repaintBaseline R done).finalLabel ((repaintBaseline R done).nbrLabel e)))) ⊆

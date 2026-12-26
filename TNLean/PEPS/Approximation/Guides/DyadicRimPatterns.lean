@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import Mathlib.Analysis.Normed.Group.Constructions
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Rim patterns of the point treatment
@@ -37,6 +44,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 142–241), the separation of unmodified true vertices (lines 321–326), the point treatment
   (lines 330–338), and the choice of `K₀` and `ε₀` (lines 341–351).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -393,10 +402,10 @@ theorem mem_rimPattern_of_curve {n t : ℝ} (hn : 0 < n) (htn : 2 * t < n)
   rw [abs_le] at hs1
   obtain ⟨hs1a, hs1b⟩ := hs1
   have hms0 : -1 < ms := by
-    have : (-1 : ℝ) < ms := by nlinarith
+    have : (-1 : ℝ) < ms := by nlinarith only [htn, hw0, hwl, hwr, hs1b]
     exact_mod_cast this
   have hms1 : ms < 2 := by
-    have : (ms : ℝ) < 2 := by nlinarith
+    have : (ms : ℝ) < 2 := by nlinarith only [htn, hw0, hwl, hwr, hs1a]
     exact_mod_cast this
   have hkj : |-k| ≤ 6 := by rw [abs_neg]; exact abs_le.2 ⟨by omega, by omega⟩
   have hkk : |k| ≤ 6 := abs_le.2 ⟨by omega, by omega⟩

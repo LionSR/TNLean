@@ -3,10 +3,32 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian
@@ -33,6 +55,8 @@ four-site tail projection bound used to lift the gap to odd open chains and peri
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:2011.12127, Appendix A, lines 2397–2405.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 open Matrix Finset
 
@@ -57,6 +81,22 @@ theorem majumdarGhosh_ker_parentChainInteraction_eq_map_groundSpace {R N : ℕ}
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) N)).symm.toLinearMap :=
   ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_restriction_intersection
     majumdarGhoshTensor (by omega) hRN fun _ _ => majumdarGhosh_groundSpace_intersection (by omega)
+
+private lemma majumdarGhoshGrading_eq_diagonal :
+    majumdarGhoshGrading = diagonal ![1, -1, -1] := by
+  ext i j; fin_cases i <;> fin_cases j <;> rfl
+
+private lemma majumdarGhoshGrading_mul_single {i j : Fin 3} {c : ℂ}
+    (h : (![1, -1, -1] : Fin 3 → ℂ) i = c * (![1, -1, -1] : Fin 3 → ℂ) j) :
+    majumdarGhoshGrading * single i j (1 : ℂ) =
+      c • (single i j (1 : ℂ) * majumdarGhoshGrading) := by
+  ext a b
+  rw [majumdarGhoshGrading_eq_diagonal, diagonal_mul, Matrix.smul_apply, mul_diagonal,
+    single_apply]
+  split_ifs with hab
+  · obtain ⟨rfl, rfl⟩ := hab
+    rw [h, mul_one, one_mul, smul_eq_mul]
+  · rw [mul_zero, zero_mul, smul_zero]
 
 private lemma finrank_groundSpace_of_parity_coords {N n : ℕ} (hN3 : 3 ≤ N)
     (p : Fin n → Fin 3 × Fin 3) (hinj : Function.Injective p)
@@ -95,23 +135,27 @@ theorem majumdarGhosh_finrank_groundSpace_even {N : ℕ} (hN : Even N) (hN4 : 4 
     Module.finrank ℂ (groundSpace majumdarGhoshTensor N) = 5 := by
   refine finrank_groundSpace_of_parity_coords (by omega)
     ![(0, 0), (1, 1), (1, 2), (2, 1), (2, 2)] (by decide) (fun k => ?_) (fun X hX => ?_)
-  · rw [hN.neg_one_pow, one_smul]; fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-      simp [majumdarGhoshGrading, Matrix.mul_apply, Matrix.single]
+  · refine majumdarGhoshGrading_mul_single ?_
+    rw [hN.neg_one_pow]; fin_cases k <;> simp
   · rw [hN.neg_one_pow, one_smul] at hX; obtain ⟨a, b, c, d⟩ := majumdarGhosh_entries_of_even hX
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Fin.sum_univ_five, Matrix.single, a, b, c, d]
+    ext i j
+    simp only [Fin.sum_univ_five, Matrix.add_apply, Matrix.smul_apply, single_apply, smul_eq_mul,
+      mul_ite, mul_one, mul_zero]
+    fin_cases i <;> fin_cases j <;> simp [a, b, c, d]
 
 /-- For every odd `N ≥ 3`, the open-boundary ground space `𝒢_N` has dimension `4`. -/
 theorem majumdarGhosh_finrank_groundSpace_odd {N : ℕ} (hN : Odd N) (hN3 : 3 ≤ N) :
     Module.finrank ℂ (groundSpace majumdarGhoshTensor N) = 4 := by
   refine finrank_groundSpace_of_parity_coords hN3
     ![(0, 1), (0, 2), (1, 0), (2, 0)] (by decide) (fun k => ?_) (fun X hX => ?_)
-  · rw [hN.neg_one_pow, neg_one_smul]; fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-      simp [majumdarGhoshGrading, Matrix.mul_apply, Matrix.single]
+  · refine majumdarGhoshGrading_mul_single ?_
+    rw [hN.neg_one_pow]; fin_cases k <;> simp
   · rw [hN.neg_one_pow, neg_one_smul] at hX
     obtain ⟨a, b, c, d, e⟩ := majumdarGhosh_entries_of_odd hX
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Fin.sum_univ_four, Matrix.single, a, b, c, d, e]
+    ext i j
+    simp only [Fin.sum_univ_four, Matrix.add_apply, Matrix.smul_apply, single_apply, smul_eq_mul,
+      mul_ite, mul_one, mul_zero]
+    fin_cases i <;> fin_cases j <;> simp [a, b, c, d, e]
 
 /-- The open-chain Majumdar–Ghosh parent Hamiltonian has a nontrivial kernel for all `3 ≤ R ≤ N`. -/
 theorem majumdarGhosh_groundSpace_parentChainInteraction_ne_bot {R N : ℕ}
@@ -124,20 +168,19 @@ theorem majumdarGhosh_groundSpace_parentChainInteraction_ne_bot {R N : ℕ}
   · rw [majumdarGhosh_finrank_groundSpace_even he (by obtain ⟨k, rfl⟩ := he; omega)] at hfin; omega
   · rw [majumdarGhosh_finrank_groundSpace_odd ho (by omega)] at hfin; omega
 
-private lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
+/-- The inner product of two spin-chain vectors as a sum over configurations. -/
+lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
     ⟪u, v⟫_ℂ = ∑ σ : Cfg 2 n, v σ * conj (u σ) := by
   simp only [PiLp.inner_apply, RCLike.inner_apply]
-
-private lemma sum_cfg_succ {n : ℕ} (f : Cfg 2 (n + 1) → ℂ) :
-    ∑ σ : Cfg 2 (n + 1), f σ = ∑ a : Fin 2, ∑ τ : Cfg 2 n, f (Fin.cons a τ) := by
-  rw [← Fintype.sum_prod_type']; exact (Fintype.sum_equiv (Fin.consEquiv _) _ f fun _ => rfl).symm
 
 private lemma sum_cfg_four (f : Cfg 2 4 → ℂ) :
     ∑ σ : Cfg 2 4, f σ = ∑ a, ∑ b, ∑ c, ∑ e, f ![a, b, c, e] := by
   have h0 (g : Cfg 2 0 → ℂ) : ∑ τ : Cfg 2 0, g τ = g Fin.elim0 := Fintype.sum_unique _
-  simp only [sum_cfg_succ, h0]; rfl
+  simp only [Matrix.sum_fin_cons, h0]; rfl
 
-private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
+/-- The interior sites of a concatenated chain, listed as the interior of the left part, the two
+sites at the junction, and the interior of the right part. -/
+lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
     (ω : Fin (n + 1) → Fin 2) :
     (List.ofFn fun j : Fin (m + n) =>
         Fin.append (m := m + 1) (n := n + 1) τ ω (Fin.cast (by omega) j.succ.castSucc)) =
@@ -153,14 +196,16 @@ private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
         Fin.natAdd (m + 1) ⟨i - m, by omega⟩ from Fin.ext (by simp; omega), Fin.append_right]
     exact congrArg ω (Fin.ext (by simp))
 
-private lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
+/-- A two-spin amplitude is a multiple of the singlet plus its symmetric part. -/
+lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
     g a b = ((g 1 0 - g 0 1) / (2 * Complex.invSqrtTwo)) * majumdarGhoshSinglet a b +
       (g a b + g b a) / 2 := by
   have hs := Complex.invSqrtTwo_ne_zero
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshSinglet, majumdarGhoshSingletY] <;> field_simp [hs] <;> ring
 
-private lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
+/-- The product over consecutive pairs is multiplicative when the first list has even length. -/
+lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
     ∀ {l₁ : List α}, Even l₁.length → ∀ l₂ : List α,
       pairProduct f (l₁ ++ l₂) = pairProduct f l₁ * pairProduct f l₂
   | [], _, _ => by simp
@@ -236,8 +281,9 @@ theorem majumdarGhosh_mem_groundSpace_even_iff {M : ℕ} (hM : Even M)
     let X : Matrix (Fin 3) (Fin 3) ℂ := !![c, 0, 0; 0, -Real.sqrt 2 * t 1 0, Real.sqrt 2 * t 0 0;
       0, -Real.sqrt 2 * t 1 1, Real.sqrt 2 * t 0 1]
     refine ⟨X, funext fun σ => ?_⟩
-    rw [heval X (by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [X, majumdarGhoshGrading, Matrix.mul_apply, Fin.sum_univ_three]) σ, hψ σ]; congr 1
+    rw [heval X (by
+      ext i j; rw [majumdarGhoshGrading_eq_diagonal, diagonal_mul, mul_diagonal]
+      fin_cases i <;> fin_cases j <;> simp [X]) σ, hψ σ]; congr 1
     generalize σ 0 = a, σ (Fin.last (M + 1)) = b
     fin_cases a <;> fin_cases b <;>
       simp [bd, X, majumdarGhoshTensor, ← mul_assoc, Complex.invSqrtTwo_mul_sqrtTwo]
@@ -311,33 +357,19 @@ theorem norm_starProjection_comp_sub_le_of_le_sup
       norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) (V.starProjection e) u
         (by rw [V.inner_starProjection_left_eq_right, hVu, heu])
   have hVe_le : ‖V.starProjection e‖ ^ 2 ≤ c * ‖e‖ ^ 2 := by
-    have h1 := hS₀ (e - u₀) hw; rw [hnVw, hnw] at h1; nlinarith [sq_nonneg ‖u‖]
+    have h1 := hS₀ (e - u₀) hw; rw [hnVw, hnw] at h1
+    linarith only [h1, mul_nonneg (sub_nonneg.mpr hc1) (sq_nonneg ‖u‖)]
   have he_le : ‖e‖ ^ 2 ≤ ‖x‖ ^ 2 := by
     have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) e (W.starProjection x)
       (by rw [← inner_conj_symm, (Submodule.mem_orthogonal W e).mp heW _
         (W.starProjection_apply_mem x), map_zero])
     rw [show e + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
       ← sq, ← sq, ← sq] at hpy
-    nlinarith [sq_nonneg ‖W.starProjection x‖, U.norm_starProjection_apply_le x,
-      norm_nonneg (U.starProjection x), norm_nonneg x]
+    linarith only [hpy, sq_nonneg ‖W.starProjection x‖,
+      pow_le_pow_left₀ (norm_nonneg _) (U.norm_starProjection_apply_le x) 2]
   have hle := Real.le_sqrt_of_sq_le (show ‖V.starProjection e‖ ^ 2 ≤ (Real.sqrt c * ‖x‖) ^ 2 by
     rw [mul_pow, Real.sq_sqrt hc0]; exact hVe_le.trans (mul_le_mul_of_nonneg_left he_le hc0))
   rwa [Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg c) (norm_nonneg x))] at hle
-
-/-- Adjoint identity for the projector defect of two subspaces containing `W`:
-when `W ≤ V`, `‖P_W - P_U P_V‖ = ‖P_V (P_U - P_W)‖`. -/
-theorem norm_starProjection_sub_comp {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {U V W : Submodule ℂ E} (hWV : W ≤ V) :
-    ‖W.starProjection - U.starProjection.comp V.starProjection‖ =
-      ‖V.starProjection.comp (U.starProjection - W.starProjection)‖ := by
-  rw [ContinuousLinearMap.comp_sub, show V.starProjection.comp W.starProjection = W.starProjection
-    from ContinuousLinearMap.ext fun x =>
-      V.starProjection_eq_self_iff.mpr (hWV (W.starProjection_apply_mem x))]
-  change ‖W.starProjection - U.starProjection * V.starProjection‖ =
-    ‖V.starProjection * U.starProjection - W.starProjection‖
-  rw [← norm_star (V.starProjection * U.starProjection - W.starProjection), star_sub, star_mul,
-    (isSelfAdjoint_starProjection _).star_eq, (isSelfAdjoint_starProjection _).star_eq,
-    (isSelfAdjoint_starProjection _).star_eq, norm_sub_rev]
 
 /-- Two-sub-Hamiltonian spectral gap lift: if `0 ≤ H₁, H₂ ≤ H` each have spectral gap at least
 `κ ≥ 0` and their ground projections have defect `‖P_{ker H} - P_{ker H₁} P_{ker H₂}‖ ≤ c < 1`,
@@ -435,9 +467,9 @@ theorem majumdarGhosh_parentRingInteraction_three_term_apply {N : ℕ} (hN : 3 �
         u (σ ∘ Equiv.swap (cyclicForwardSite k 1) (cyclicForwardSite k 2)) +
         u (σ ∘ Equiv.swap k (cyclicForwardSite k 2))) := by
   have hw (a b : Fin 3) :
-      replaceWindow 3 hN k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
+      replaceWindow 3 k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite k a.val) (cyclicForwardSite k b.val) :=
-    cyclicCfg_extractWindow_comp_swap (by omega) hN k σ a b
+    replaceWindow_extractWindow_comp_swap hN k σ a b
   rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp,
     parentRingInteraction_term_mulVec_apply_of_le _ 3 N hN,
     ← majumdarGhoshTerm_shift_eq_parentInteraction, majumdarGhoshTerm_shift_apply]
@@ -466,7 +498,7 @@ theorem majumdarGhosh_parentChainInteraction_four_gap :
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 0) v
           ![a, b, c, d] +
         Matrix.toEuclideanLin ((parentChainInteraction majumdarGhoshTensor 3 4).term 1) v
-          ![a, b, c, d] := by simp [H4, ManyBody.Interaction.hamiltonian, Fin.sum_univ_two]
+          ![a, b, c, d] := by simp [H4, ManyBody.LocalInteraction.hamiltonian, Fin.sum_univ_two]
     rw [hsum, ht 0, ht 1, majumdarGhosh_parentRingInteraction_three_term_apply (by omega),
       majumdarGhosh_parentRingInteraction_three_term_apply (by omega)]
     have hsw (p q : Fin 4) (σ' : Cfg 2 4)
@@ -498,7 +530,7 @@ theorem majumdarGhosh_parentChainInteraction_four_gap :
     Complex.div_ofNat_im, Complex.re_ofNat, Complex.im_ofNat, zero_div, zero_mul, sub_zero,
     hnsq] at hre
   have hnn : 0 ≤ (⟪H4 v, H4 v⟫_ℂ).re - (2 / 3 : ℝ) * (⟪H4 v, v⟫_ℂ).re := by rw [hre]; positivity
-  linarith
+  linarith only [hnn]
 
 /-- Four-site local Loewner comparison: `(2 / 3) P_{𝒢₄^⊥} ≤ H_{4,MG}^{(3)}`. -/
 theorem majumdarGhosh_parentChainInteraction_four_comparison :
@@ -533,6 +565,15 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
   have hsy (u v : Fin 2) : (Real.sqrt 2 : ℂ) * majumdarGhoshSinglet u v = y u v := by
     rw [majumdarGhoshSinglet, ← mul_assoc, mul_comm (Real.sqrt 2 : ℂ),
       Complex.invSqrtTwo_mul_sqrtTwo, one_mul]
+  have h01 : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
+  have hy00 : y 0 0 = 0 := rfl
+  have hy01 : y 0 1 = -1 := rfl
+  have hy10 : y 1 0 = 1 := rfl
+  have hy11 : y 1 1 = 0 := rfl
+  have hw (b c d e : Fin 2) : w ![b, c, d, e] = y a b * t₁ c d e + y b c * t₂ d e := rfl
+  have hp (b c d e : Fin 2) : p ![b, c, d, e] = c0 * y b c * y d e +
+      (-(1 / 2 : ℂ) * t₂ b e + (1 / 2 : ℂ) * c0 * y b e) * y c d := rfl
+  have hc0 : c0 = (1 / 3 : ℂ) * (t₁ a 0 1 - t₁ a 1 0) := rfl
   have hyc (u v : Fin 2) : conj (majumdarGhoshSingletY u v) = majumdarGhoshSingletY u v := by
     fin_cases u <;> fin_cases v <;> simp [majumdarGhoshSingletY]
   have hproj : (mgGroundES 4).starProjection w = p := by
@@ -552,12 +593,20 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
     obtain ⟨cg, tg, hgt⟩ := (majumdarGhosh_mem_groundSpace_even_iff (M := 2) (by decide) _).mp
       ((mem_map_groundSpace_iff _ _ _).mp hg)
     have h1 : ∑ b, ∑ c, ∑ d, ∑ e, (w ![b, c, d, e] - p ![b, c, d, e]) * (y b c * y d e) = 0 := by
-      fin_cases a <;> simp [w, p, c0, tp, y, majumdarGhoshSingletY, Fin.sum_univ_two, ht₁ 1 0 1,
-        ht₂ 1 0] <;> ring
+      simp only [Fin.sum_univ_two, hw, hp, hy00, hy01, hy10, hy11, hc0, ht₂ 1 0]
+      obtain rfl | rfl := h01 a
+      · simp only [hy00, hy01]; ring
+      · simp only [hy10, hy11, ht₁ 1 0 1]; ring
     have h2 (b e : Fin 2) : ∑ c, ∑ d, (w ![b, c, d, e] - p ![b, c, d, e]) * y c d = 0 := by
-      fin_cases a <;> fin_cases b <;> fin_cases e <;>
-        simp [w, p, c0, tp, y, majumdarGhoshSingletY, Fin.sum_univ_two, ht₁ 1 0 0, ht₁ 1 0 1,
-          ht₂ 1 0] <;> ring
+      simp only [Fin.sum_univ_two, hw, hp, hy00, hy01, hy10, hy11, hc0]
+      obtain rfl | rfl := h01 a
+      all_goals
+        obtain rfl | rfl := h01 b
+        all_goals
+          obtain rfl | rfl := h01 e
+          all_goals
+            simp only [hy00, hy01, hy10, hy11, ht₁ 1 0 0, ht₁ 1 0 1, ht₂ 1 0]
+            ring
     have hg4 (b c d e : Fin 2) : conj (g ![b, c, d, e]) =
         (conj cg / 2) * (y b c * y d e) + (conj (tg b e) * Complex.invSqrtTwo) * y c d := by
       have h : g.ofLp ![b, c, d, e] =
@@ -565,7 +614,7 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
             tg b e * majumdarGhoshSinglet c d := by
         simpa [List.ofFn_succ, Fin.last] using hgt ![b, c, d, e]
       change conj (g.ofLp ![b, c, d, e]) = _
-      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrtTwo, hyc]
+      rw [h]; simp only [map_add, map_mul, majumdarGhoshSinglet, Complex.conj_invSqrt, hyc]
       linear_combination (conj cg * y b c * y d e) * Complex.invSqrtTwo_mul_self
     rw [← inner_conj_symm, inner_cfg_eq, sum_cfg_four]
     have h0 : ∑ b, ∑ c, ∑ d, ∑ e,
@@ -597,9 +646,13 @@ private lemma norm_starProjection_groundSpace_four_eq (a : Fin 2)
   rw [show (‖p‖ : ℂ) ^ 2 = ⟪p, p⟫_ℂ from (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) p).symm,
     h1, inner_cfg_eq, sum_cfg_four]
   simp only [← Complex.conj_mul']
-  fin_cases a <;>
-    simp [w, p, c0, tp, y, majumdarGhoshSingletY, Fin.sum_univ_two, ht₁ 1 0 0, ht₁ 1 0 1, ht₂ 1 0,
-      map_add, map_sub, map_mul, map_neg, map_one, map_ofNat] <;> ring
+  simp only [Fin.sum_univ_two, hw, hp, hy00, hy01, hy10, hy11]
+  obtain rfl | rfl := h01 a
+  all_goals
+    simp only [hy00, hy01, hy10, hy11, mul_zero, zero_mul, add_zero, zero_add, map_zero, mul_one,
+      mul_neg, neg_mul, map_add, map_mul, map_neg, map_div₀, map_one, map_ofNat, map_sub, hc0,
+      ht₁ 1 0 0, ht₁ 1 0 1, ht₂ 1 0]
+    ring
 
 private def localW5 : Set (EuclideanSpace ℂ (Cfg 2 5)) :=
   {w | ∃ (t₁ t₂ : Fin 2 → Fin 2 → Fin 2 → ℂ),
@@ -634,7 +687,7 @@ private lemma norm_starProjection_tailFour_localW5
       2 * (∑ a, ∑ b, ∑ c, conj (t₂ a b c) * t₂ a b c) -
       ∑ a, ∑ b, ∑ c, (t₁ a b c * conj (t₂ a b c) + conj (t₁ a b c) * t₂ a b c) := by
     rw [show (‖w‖ : ℂ) ^ 2 = ⟪w, w⟫_ℂ from (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w).symm,
-      inner_cfg_eq, sum_cfg_succ]
+      inner_cfg_eq, Matrix.sum_fin_cons]
     simp_rw [sum_cfg_four, show ∀ a b c d e : Fin 2, Fin.cons a ![b, c, d, e] = ![a, b, c, d, e]
       from fun _ _ _ _ _ => rfl]
     have hinner (d e : Fin 2) : ∑ a, ∑ b, ∑ c, w ![a, b, c, d, e] * conj (w ![a, b, c, d, e]) =
@@ -653,10 +706,10 @@ private lemma norm_starProjection_tailFour_localW5
     rw [hP]; refine Complex.ofReal_injective ?_; push_cast; rw [hnw_c]
     simp only [← Complex.conj_mul', Fin.sum_univ_two, map_sub, map_add, map_mul, map_div₀,
       map_one, map_ofNat]; rw [ht₁ 1 0 0, ht₁ 1 0 1, ht₂ 0 1 0, ht₂ 1 1 0]; ring
-  linarith [sq_nonneg ‖t₁ 0 0 0 - (1 / 2 : ℂ) * t₂ 0 0 0‖,
-    sq_nonneg ‖t₁ 1 1 1 - (1 / 2 : ℂ) * t₂ 1 1 1‖, sq_nonneg ‖t₁ 0 0 1 + t₁ 0 1 0 - t₂ 0 0 1‖,
-    sq_nonneg ‖t₁ 0 1 0 - (1 / 2 : ℂ) * t₂ 1 0 0‖, sq_nonneg ‖t₁ 1 1 0 + t₁ 0 1 1 - t₂ 1 0 1‖,
-    sq_nonneg ‖t₁ 0 1 1 - (1 / 2 : ℂ) * t₂ 0 1 1‖]
+  have hnn : 0 ≤ ‖w‖ ^ 2 -
+      3 * ‖(openChainTailGroundSpaceES majumdarGhoshTensor 1 4).starProjection w‖ ^ 2 := by
+    rw [hdiff]; positivity
+  linarith only [hnn]
 
 private def localSymTail4 : Set (EuclideanSpace ℂ (Cfg 2 4)) :=
   {v | ∃ t : Fin 2 → Fin 2 → ℂ, (∀ a b, t a b = t b a) ∧
@@ -777,8 +830,9 @@ theorem majumdarGhosh_grouped_c3_bound (M : ℕ) :
         ‖LinearMap.toContinuousLinearMap ((groupedIntervalGroundProjectionES A 2 N (k + 2)).comp
           ((groupedNestedGroundProjectionsES A 2 N).martingaleDifference (k + 2)))‖ ≤ rhs := by
       rintro N r rfl
-      exact norm_suffixGroundProjection_comp_prefixDifference_le_active A
+      have h := norm_suffixGroundProjection_comp_prefixDifference_le_active A
         (R := 4) (l := 4) (n := 2 * k + 6) (r := r) (p := 2 * k + 4) (by omega)
+      exact h
     exact haux (2 * M) (2 * M - (2 * k + 6)) (by omega)
   have hleft_ker := ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
     A (R := 4) (n := 2 * k + 4) (r := 2)
@@ -838,10 +892,10 @@ def majumdarGhoshEvenOpenGap : ℝ := (1 / 3 : ℝ) * (1 - Real.sqrt (2 / 3)) ^ 
 
 theorem majumdarGhoshEvenOpenGap_gt_inv_90 : (1 / 90 : ℝ) < majumdarGhoshEvenOpenGap := by
   rw [majumdarGhoshEvenOpenGap]
-  have hsq : Real.sqrt (2 / 3) ^ 2 = 2 / 3 := Real.sq_sqrt (by norm_num)
-  have hpos : 0 < Real.sqrt (2 / 3) := Real.sqrt_pos.mpr (by norm_num)
-  have hlt : Real.sqrt (2 / 3) < 49 / 60 := by nlinarith [hsq]
-  nlinarith [hsq, hlt]
+  have hlt : Real.sqrt (2 / 3) < 49 / 60 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have h : (11 / 60 : ℝ) ^ 2 < (1 - Real.sqrt (2 / 3)) ^ 2 :=
+    pow_lt_pow_left₀ (by linarith only [hlt]) (by norm_num) two_ne_zero
+  norm_num at h ⊢; linarith only [h]
 
 theorem majumdarGhoshEvenOpenGap_pos : 0 < majumdarGhoshEvenOpenGap :=
   lt_trans (by norm_num) majumdarGhoshEvenOpenGap_gt_inv_90

@@ -3,10 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # Anomalous `ℤ/3` example: the physical operators `U` and `U†` are unitary
@@ -41,10 +44,8 @@ give the scalar two at length zero, not a unitary operator.
 * `Z3Anomalous.mpo_uTensor_mem_unitaryGroup`, `Z3Anomalous.mpo_uDagTensor_mem_unitaryGroup`:
   unitarity at every positive length.
 * `Z3Anomalous.mpo_uDagTensor_eq_conjTranspose`: the operator of `U†` is the adjoint of `U`.
-* `Z3Anomalous.uTensor_isMPU`, `Z3Anomalous.uDagTensor_isMPU`: both tensors are matrix product
-  unitaries.
-* `Z3Anomalous.mpo_uTensor_zero`, `Z3Anomalous.mpo_uDagTensor_zero`: the length-zero operator is
-  the scalar two.
+* `Z3Anomalous.uTensor_isMPUPos`, `Z3Anomalous.uDagTensor_isMPUPos`: both tensors are matrix
+  product unitaries.
 
 ## References
 
@@ -59,6 +60,8 @@ give the scalar two at length zero, not a unitary operator.
 The tensors were first recorded in `Notes/OpenProblemsTN/checks/asym_z3_anomalous_data.md`,
 §1–§2; that file is a verification record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -201,25 +204,5 @@ theorem uDagTensor_isMPUPos : MPOTensor.IsMPUPos uDagTensor := by
   intro L hL
   let : NeZero L := ⟨by omega⟩
   exact mpo_uDagTensor_mem_unitaryGroup
-
-/-- The forward tensor also satisfies the all-lengths-greater-than-one MPU predicate. -/
-theorem uTensor_isMPU : MPOTensor.IsMPU uTensor := uTensor_isMPUPos.isMPU
-
-/-- The inverse tensor also satisfies the all-lengths-greater-than-one MPU predicate. -/
-theorem uDagTensor_isMPU : MPOTensor.IsMPU uDagTensor := uDagTensor_isMPUPos.isMPU
-
-/-- At length zero the forward operator is the scalar virtual dimension two. -/
-theorem mpo_uTensor_zero : MPOTensor.mpo uTensor 0 = (2 : ℂ) • 1 := by
-  ext s t
-  have h : s = t := Subsingleton.elim _ _
-  subst t
-  simp [MPOTensor.mpo, MPOTensor.mpoMatrixEntry, Matrix.trace]
-
-/-- At length zero the inverse tensor also has virtual trace two. -/
-theorem mpo_uDagTensor_zero : MPOTensor.mpo uDagTensor 0 = (2 : ℂ) • 1 := by
-  ext s t
-  have h : s = t := Subsingleton.elim _ _
-  subst t
-  simp [MPOTensor.mpo, MPOTensor.mpoMatrixEntry, Matrix.trace]
 
 end Z3Anomalous

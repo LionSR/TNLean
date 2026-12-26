@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge movement by the two original column operations
@@ -29,6 +33,8 @@ factorization includes either periodic seam; no claim about other lattice
 geometries is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -38,13 +44,11 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- A joining bond is an actual crossing bond of either disjoint part.
 Source: SCP10, independent column contractions, lines 2489–2507. -/
 def regionJoiningBoundaryEdge (L S R : Finset V) (hd : Disjoint L S)
-    (hR : R = L ∨ R = S) (e : RegionJoiningEdge (Γ := Γ) L S) : RB (Γ := Γ) R :=
+    (hR : R = L ∨ R = S) (e : RegionJoiningEdge (Γ := Γ) L S) : RegionBoundaryEdge Γ R :=
   by
     refine ⟨e.val, ?_⟩
     rcases hR with hR | hR
@@ -56,7 +60,7 @@ def regionJoiningBoundaryEdge (L S R : Finset V) (hd : Disjoint L S)
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 private theorem joiningBoundary_swap (L S R : Finset V) (hd : Disjoint L S)
     (hR : R = L ∨ R = S) (e f : RegionJoiningEdge (Γ := Γ) L S)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
     regionGluingBoundary L S R (fun b => μ (Equiv.swap e f b)) θ =
       fun b => regionGluingBoundary L S R μ θ
         (Equiv.swap (regionJoiningBoundaryEdge L S R hd hR e)
@@ -89,33 +93,19 @@ private theorem joiningBoundary_swap (L S R : Finset V) (hd : Disjoint L S)
       · rfl
       · rfl
 
-private theorem kronecker_mulVec_product {A B : Type*} [Fintype A] [Fintype B]
-    (M : Matrix A A ℂ) (N : Matrix B B ℂ) (x : A → ℂ) (y : B → ℂ) :
-    (M ⊗ₖ N) *ᵥ (fun s => x s.1 * y s.2) =
-      fun s => (M *ᵥ x) s.1 * (N *ᵥ y) s.2 := by
-  funext s
-  change (∑ t : A × B, M s.1 t.1 * N s.2 t.2 * (x t.1 * y t.2)) =
-    (∑ a : A, M s.1 a * x a) * (∑ b : B, N s.2 b * y b)
-  simp only [Fintype.sum_prod_type]
-  have hm (a : A) (b : B) :
-      M s.1 a * N s.2 b * (x a * y b) = (M s.1 a * x a) * (N s.2 b * y b) := by ring
-  simp_rw [hm]
-  exact (Finset.sum_mul_sum Finset.univ Finset.univ
-    (fun a => M s.1 a * x a) (fun b => N s.2 b * y b)).symm
-
 omit [Group G] [DecidableEq G] in
 private theorem transport_graphOpen {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ)
-      (τ : Equiv.Perm (RB (Γ := Γ) R))
-      (h : ∀ θ : RB (Γ := Γ) R → G,
+    (W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ)
+      (τ : Equiv.Perm (RegionBoundaryEdge Γ R))
+      (h : ∀ θ : RegionBoundaryEdge Γ R → G,
         W *ᵥ openRegionWeight (groupBondTensor a) R
           (fun b => Fintype.equivFin G (θ b)) =
         openRegionWeight (groupBondTensor a) R
-          (fun b => Fintype.equivFin G (θ (τ b)))) (θ : RB (Γ := Γ) R → G) :
+          (fun b => Fintype.equivFin G (θ (τ b)))) (θ : RegionBoundaryEdge Γ R → G) :
       W *ᵥ graphOpenRegionNetwork a R θ =
         graphOpenRegionNetwork a R (fun b => θ (τ b)) := by
-    have heq (η : RB (Γ := Γ) R → G) :
+    have heq (η : RegionBoundaryEdge Γ R → G) :
         openRegionWeight (groupBondTensor a) R
           (fun b => Fintype.equivFin G (η b)) = graphOpenRegionNetwork a R η := by
       funext σ
@@ -134,11 +124,11 @@ theorem exists_unitary_regularTwoPartChargeMotion {d : ℕ}
       (regularSiteMap (a v))) (L S : Finset V) (hd : Disjoint L S)
     (hL : (Γ.induce (L : Set V)).Connected) (hS : (Γ.induce (S : Set V)).Connected)
     (e f : RegionJoiningEdge (Γ := Γ) L S) :
-    ∃ (Wₗ : Matrix (RV L → Fin d) (RV L → Fin d) ℂ)
-      (Wᵣ : Matrix (RV S → Fin d) (RV S → Fin d) ℂ),
-      Wₗ ∈ Matrix.unitaryGroup (RV L → Fin d) ℂ ∧
-      Wᵣ ∈ Matrix.unitaryGroup (RV S → Fin d) ℂ ∧
-      ∀ (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) (L ∪ S) → G),
+    ∃ (Wₗ : Matrix (RegionVertex L → Fin d) (RegionVertex L → Fin d) ℂ)
+      (Wᵣ : Matrix (RegionVertex S → Fin d) (RegionVertex S → Fin d) ℂ),
+      Wₗ ∈ Matrix.unitaryGroup (RegionVertex L → Fin d) ℂ ∧
+      Wᵣ ∈ Matrix.unitaryGroup (RegionVertex S → Fin d) ℂ ∧
+      ∀ (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G),
         (Wₗ ⊗ₖ Wᵣ) *ᵥ (fun s => graphOpenRegionNetwork
           (regularEdgeCharacterSite a e.val χ p) (L ∪ S) θ
           (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)) =
@@ -161,18 +151,18 @@ theorem exists_unitary_regularTwoPartChargeMotion {d : ℕ}
           graphOpenRegionNetwork a S (regionGluingBoundary L S S μ θ) s.2) := by
     funext s
     rw [graphOpenRegionNetwork_regularEdgeCharacterSite_union a L S hd b]
-    have hl : (fun v : RV L => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
+    have hl : (fun v : RegionVertex L => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
         ⟨v.val, Finset.mem_union_left _ v.property⟩) = s.1 := by
       funext v
       exact Equiv.piFinsetUnion_left (fun _ : V => Fin d) hd v.property _
-    have hr : (fun v : RV S => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
+    have hr : (fun v : RegionVertex S => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
         ⟨v.val, Finset.mem_union_right _ v.property⟩) = s.2 := by
       funext v
       exact Equiv.piFinsetUnion_right (fun _ : V => Fin d) hd v.property _
     rw [hl, hr]
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [hglue e, Matrix.mulVec_sum]
-  simp_rw [Matrix.mulVec_smul, kronecker_mulVec_product]
+  simp_rw [Matrix.mulVec_smul, Matrix.kronecker_mulVec_mul]
   simp_rw [transport_graphOpen a L Wₗ τL hactL, transport_graphOpen a S Wᵣ τS hactS]
   have hβL (μ : RegionJoiningEdge (Γ := Γ) L S → G) :
       (fun b => regionGluingBoundary L S L μ θ (τL b)) =
@@ -201,12 +191,8 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix Kronecker
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance torusColumnChargeMotionWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance torusColumnChargeMotionHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -216,7 +202,7 @@ def torusChargeMotionColumn (v : X) (right : Bool) : Finset X :=
   let x := if right then v.1 + 1 else v.1
   {(x,v.2),(x,v.2 + 1)}
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] in
+omit [Fact (2 < width)] in
 /-- Each column is a genuine two-spin region, including at a seam.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
@@ -224,7 +210,7 @@ theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
   have hy : v.2 + 1 ≠ v.2 := by simp
   simp [torusChargeMotionColumn, Prod.mk.injEq, Ne.symm hy]
 
-omit [NeZero width] [NeZero height] [Fact (2 < height)] in
+omit [Fact (2 < height)] in
 /-- The two column regions are disjoint.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_disjoint (v : X) :

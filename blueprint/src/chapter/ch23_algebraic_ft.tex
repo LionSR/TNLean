@@ -7,26 +7,23 @@
 \chapter{The Fundamental Theorem on a chain of fixed length}%
 \label{ch:algebraic_ft}
 
-Following Moln\'ar et al.~\cite{Molnar2018NormalPEPS}, this chapter proves the
-algebraic Fundamental Theorem for injective and normal matrix product states on
-a finite periodic chain of fixed length by working directly in the matrix
-algebra $\MN{D}$.
-The fixed-length argument rests on two structural lemmas, the virtual bond
-gauge (Lemma~\ref{lem:virtual_bond_gauge}) and the proportionality lemma
-(Lemma~\ref{lem:tensor_proportional}), which also underpin the injective PEPS
-development in Chapter~\ref{ch:peps_ft}.
-Together, these two lemmas yield the chain theorem and its corollaries for
-translation-invariant chains, site-dependent descriptions of
-translation-invariant states, and blocked chains.
-For block-diagonal tensors, product-algebra automorphisms decompose into block
-permutations and inner conjugations, establishing gauge equivalence for direct
-sums and block matching across differing bond dimensions.
+This chapter is about matrix product states on a periodic
+chain of fixed length: site-dependent descriptions of translation-invariant
+states, the uniqueness of the translation-invariant canonical form at one ring
+length~\cite{PerezGarcia2007Matrix}, and the proportionality lemma of
+Moln\'ar et al.~\cite{Molnar2018NormalPEPS}
+(Lemma~\ref{lem:tensor_proportional}). The Fundamental Theorem for injective and
+normal closed chains of fixed length is
+Theorem~\ref{thm:fundamentalTheorem_varyingNormalMPSChain_of_overlap} and its
+corollaries in Chapter~\ref{ch:peps_ft_normal}. Two results at the end are
+used elsewhere: agreement of an injective tensor with another one at
+all large system sizes, and the decomposition of the automorphisms of a product
+of matrix algebras into block permutations and inner conjugations.
 
 Throughout, $D$ denotes the bond dimension and $d$ the physical dimension
 with $d \ge D^2$.
 
 \input{chapter/ch23_algebraic_ft_foundations}
 
-\input{chapter/ch23_algebraic_ft_injective_chains_and_product_algebra}
+\input{chapter/ch23_algebraic_ft_finite_length_and_product_algebra}
 
-\input{chapter/ch23_algebraic_ft_direct_sums_and_symmetry}

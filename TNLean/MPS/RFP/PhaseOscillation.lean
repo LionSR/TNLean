@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Phase oscillation in the canonical-form renormalization flow
@@ -21,6 +24,8 @@ Appendix B, lines 1211--1244. It does not affect the primitive single-block conv
 
 See `docs/paper-gaps/cpsv16_canonical_form_renormalization_flow_phase_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -100,7 +105,7 @@ private lemma transferMap_pow_lowerMatrixUnit (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, transferMap_lowerMatrixUnit,
+      rw [pow_succ, mul_apply_eq_comp, transferMap_lowerMatrixUnit,
         map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 /-- The phase used by `cubePhaseTensor` is a primitive cube root of unity. -/

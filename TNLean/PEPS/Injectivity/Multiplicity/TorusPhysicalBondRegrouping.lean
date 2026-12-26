@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 
 /-!
 # Regrouping the original torus physical legs by bonds
@@ -30,12 +32,15 @@ state carries |G|⁻ᴺ. This convention is recorded in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {V : Type*} {width height : ℕ}
 local notation "X" => TorusVertex width height
 
-private def bondEndPairEquiv : (V × V × V × V) ≃ (Bool → V × V) where
+/-- The four labels of two parallel bonds as one pair of labels for each bond. -/
+def bondEndPairEquiv : (V × V × V × V) ≃ (Bool → V × V) where
   toFun c b := if b then (c.2.2.2, c.2.2.1) else (c.2.1, c.1)
   invFun f := ((f false).2, (f false).1, (f true).2, (f true).1)
   left_inv c := by rcases c with ⟨a, b, c, d⟩; rfl

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionBlock
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Splitting physical configurations at a region
@@ -29,6 +31,8 @@ Section IV.C.1, local-versus-complement factorization, local source lines 2003�
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open scoped BigOperators Kronecker Matrix
 
 namespace TNLean
@@ -48,16 +52,16 @@ def assembleRegionσ (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))
     (w : {w : V // w ∈ R}) :
-    assembleRegionσ (V := V) (d := d) R σ τ w.1 = σ w := by
-  simp [assembleRegionσ, w.2]
+    assembleRegionσ (V := V) (d := d) R σ τ w.val = σ w := by
+  simp [assembleRegionσ, w.property]
 
 @[simp] theorem assembleRegionσ_notMem (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))
     (w : {w : V // w ∈ Finset.univ \ R}) :
-    assembleRegionσ (V := V) (d := d) R σ τ w.1 = τ w := by
-  have hw : w.1 ∉ R := by
-    have := w.2
+    assembleRegionσ (V := V) (d := d) R σ τ w.val = τ w := by
+  have hw : w.val ∉ R := by
+    have := w.property
     rw [Finset.mem_sdiff] at this
     exact this.2
   rw [assembleRegionσ, dite_eq_right hw]
@@ -67,7 +71,7 @@ Source: arXiv:2011.12127, local-versus-complement factorization, lines 2003–20
 def regionConfigEquiv (R : Finset V) :
     (V → Fin d) ≃ RegionPhysicalConfig (d := d) R ×
       RegionPhysicalConfig (d := d) (Finset.univ \ R) where
-  toFun σ := (fun v => σ v.1, fun v => σ v.1)
+  toFun σ := (fun v => σ v.val, fun v => σ v.val)
   invFun p := assembleRegionσ R p.1 p.2
   left_inv σ := by
     funext v

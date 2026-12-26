@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
+public import TNLean.Network.DependentBond.WholeGroupContraction
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
-import TNLean.Network.DependentBond.WholeGroupContraction
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Original-site cuts of the actual terminal physical coordinates
@@ -48,13 +49,15 @@ contributes the prefactor q^40; the rounded alphabet bound contributes
 (Cp+1)^χ. The natural exponent and prefactor depend only on q,D,Cp,alpha and χ,
 not on the length or the vector. No division by log q is used.
 
-These are auxiliary consumers of rank bounds. No circuit, compression output,
+These are consequences of rank bounds. No circuit, compression output,
 physical family, approximation error or complete Theorem B is constructed.
 
 Source: the one-dimensional note, Part II, proof of Theorem B,
 part2b_mps_protocol.tex, lines 605–615. The constructor is the existing
 open-boundary rank theorem associated with Part IIa, prop:VC, lines 39–62.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -246,7 +249,7 @@ theorem rank_cutMatrix_le_of_partyPrefix_bounds
       have hd := Nat.div_add_mod k t
       have hm := Nat.mod_lt k ht
       dsimp [r]
-      nlinarith
+      linarith
     have hbL : (r + 1) * t ≤ L :=
       (Nat.mul_le_mul_right t (Nat.succ_le_of_lt hr)).trans hmL
     have hwidth : (r + 1) * t - r * t ≤ 80 * w := by
@@ -303,7 +306,7 @@ theorem polynomial_bond_bound_of_ceil_width
     have h₁ := mul_le_mul_of_nonneg_right hwidth
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 40) hlogq)
     have h₂ := mul_le_mul_of_nonneg_right hu hlogL
-    nlinarith
+    linarith
   have hLpower : (1 : ℝ) ≤ (L : ℝ) ^ α :=
     hLR.trans (le_self_pow₀ hLR hα.ne')
   have hceil : (⌈Cp * (L : ℝ) ^ α⌉₊ : ℝ) ≤ Cp * (L : ℝ) ^ α + 1 :=
@@ -312,8 +315,8 @@ theorem polynomial_bond_bound_of_ceil_width
     dsimp only [N]
     rw [Nat.cast_max, Nat.cast_one]
     apply max_le
-    · nlinarith [mul_nonneg hCp (pow_nonneg hL0.le α)]
-    · nlinarith
+    · linarith [mul_nonneg hCp (pow_nonneg hL0.le α)]
+    · linarith
   have hNpower := pow_le_pow_left₀ (Nat.cast_nonneg N) hN χ
   simp only [Nat.cast_mul, Nat.cast_pow]
   calc

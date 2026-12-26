@@ -3,10 +3,21 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+module
+
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # General Multi-Species PVBS Open-Chain Uniform Spectral Gap and Phase-Diagram Dichotomy
@@ -22,9 +33,10 @@ theorem and complete open-chain phase-diagram dichotomy for the general `n`-spec
    all chain lengths `N ≥ 2`, all `n : ℕ`, all admissible exchange phases `η`, and all
    `q : Fin n → ℂ` satisfying `∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`.
 2. **Arbitrary noncritical parameters including zeros** (`exists_pos_isGapped_pvbsMultiOpen`):
-   zero-parameter species never hop (`pvbsLocalStep_of_right_zero`, `pvbsLocalStep_of_left_zero`),
-   decomposing any nonzero eigenvector into immobile right-bulk zero-species blocks (with energy
-   `≥ 1`) and nonzero-parameter subchains on `N` or `N - 1` sites.
+   zero-parameter species never hop (`MPSTensor.pvbsLocalStep_of_right_zero`,
+   `pvbsLocalStep_of_left_zero`). An eigenvector restricts to eigenvectors of the nonzero-parameter
+   chains on `N` and `N - 1` sites. If all restrictions vanish, it is supported on configurations
+   with a zero-parameter species to the right of the first site, whose energy is at least `1`.
 3. **Complete open-chain phase-diagram dichotomy** (`exists_pos_isGapped_pvbsMultiOpen_iff`,
    `exists_pos_eventual_isGapped_pvbsMultiOpen_iff`): combining (2) with the single-species
    critical gaplessness theorem (`not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one`)
@@ -41,6 +53,8 @@ theorem and complete open-chain phase-diagram dichotomy for the general `n`-spec
   Comm. Math. Phys. 175, 565-606 (1996), arXiv:cond-mat/9410110, Theorem 2.1(i).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -51,30 +65,35 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 
 /-! ### Section 1: Fixed-ambient filtration and interval conjugacy -/
-
-private theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    (N : ℕ) (k : Fin (N + 1 - 2)) : ((Hopen q η N).term k).PosSemidef :=
-  Matrix.nonneg_iff_posSemidef.mp <|
-    Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
 
 private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
     (η : Fin n → Fin n → ℂ) (N : ℕ) (P : Fin (N + 1 - 2) → Prop) [DecidablePred P] :
     ((Hopen q η N).restrict P).hamiltonian.PosSemidef := by
   have h : (0 : Matrix (Cfg (n + 1) N) (Cfg (n + 1) N) ℂ) ≤
       ((Hopen q η N).restrict P).hamiltonian := by
-    rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian]
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian]
     exact Finset.sum_nonneg fun k _ =>
       (posSemidef_pvbsMultiOpenInteraction_term q η N k).nonneg
   exact Matrix.nonneg_iff_posSemidef.mp h
+
+/-- Restricting to a condition that every bond satisfies keeps the whole Hamiltonian. -/
+private theorem pvbsMultiOpen_restrict_eq_of_forall (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, P i) :
+    ((Hopen q η N).restrict P).hamiltonian = (Hopen q η N).hamiltonian := by
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
+    LocalInteraction.hamiltonian, Finset.filter_true_of_mem fun i _ => h i]
+
+/-- Restricting to a condition that no bond satisfies gives zero. -/
+private theorem pvbsMultiOpen_restrict_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, ¬P i) :
+    ((Hopen q η N).restrict P).hamiltonian = 0 := by
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
+    Finset.filter_false_of_mem fun i _ => h i, Finset.sum_empty]
 
 private theorem posSemidef_pvbsMultiOpenInteraction_hamiltonian (q : Fin n → ℂ)
     (η : Fin n → Fin n → ℂ) (N : ℕ) : (Hopen q η N).hamiltonian.PosSemidef :=
@@ -225,8 +244,8 @@ private theorem toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplit (q : Fi
     have hp1 : Fin.append (Fin.append u w) s ⟨a + j.val + 1, by omega⟩ = w ⟨j.val + 1, by omega⟩ :=
       by convert hpos ⟨j.val + 1, by omega⟩ using 2
     rw [hp0, hp1, hsw, hUeval, hUeval]; rfl
-  rw [Interaction.hamiltonian_restrict, Interaction.hamiltonian_restrict,
-    Interaction.partialHamiltonian, Interaction.partialHamiltonian,
+  rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian_restrict,
+    LocalInteraction.partialHamiltonian, LocalInteraction.partialHamiltonian,
     map_sum, map_sum, map_sum,
     show (∑ x ∈ univ.filter fun j : Fin (W + 1 - 2) => P (a + j.val),
         toEuclideanLin ((Hopen q η W).term x)).toContinuousLinearMap =
@@ -280,8 +299,8 @@ private theorem kerProj_pvbsMultiOpen_restrict_conj_rightSpectator (q : Fin n �
   simp only [Nat.zero_add] at hH
   have hHQ : ((Hopen q η W).restrict fun j => P j.val).hamiltonian =
       ((Hopen q η W).restrict fun j => Q j.val).hamiltonian := by
-    rw [Interaction.hamiltonian_restrict, Interaction.hamiltonian_restrict,
-      Interaction.partialHamiltonian, Interaction.partialHamiltonian]
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian_restrict,
+      LocalInteraction.partialHamiltonian, LocalInteraction.partialHamiltonian]
     congr 1; ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact hPQ j.val (by have := j.isLt; omega)
   rw [hHQ] at hH
@@ -314,6 +333,71 @@ private theorem norm_toContinuousLinearMap_le_of_conj_rightFiberwiseMap
 
 /-! ### Section 2: Uniform open-chain spectral gap for nonzero noncritical parameters -/
 
+/-- If `T` dominates `γ` times the orthogonal projection onto `(ker T)ᗮ`, its quadratic form
+dominates `γ` times the squared distance to the kernel. -/
+private theorem mul_norm_sq_sub_starProjection_ker_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T : E →ₗ[ℂ] E} {γ : ℝ}
+    (h : (γ : ℂ) • (ker T)ᗮ.starProjection.toLinearMap ≤ T) (x : E) :
+    γ * ‖((LinearMap.id : E →ₗ[ℂ] E) - (ker T).starProjection.toLinearMap) x‖ ^ 2 ≤
+      (⟪T x, x⟫_ℂ).re := by
+  have hpos := h.re_inner_nonneg_left x
+  have hx : (ker T)ᗮ.starProjection x =
+      ((LinearMap.id : E →ₗ[ℂ] E) - (ker T).starProjection.toLinearMap) x := by
+    simp [Submodule.starProjection_orthogonal]
+  have hnorm : (⟪(ker T)ᗮ.starProjection x, x⟫_ℂ).re = ‖(ker T)ᗮ.starProjection x‖ ^ 2 :=
+    (ker T)ᗮ.re_inner_starProjection_eq_normSq (𝕜 := ℂ) x
+  rw [LinearMap.sub_apply, inner_sub_left, LinearMap.smul_apply, inner_smul_left,
+    ContinuousLinearMap.coe_coe, Complex.conj_ofReal, RCLike.re_to_complex, Complex.sub_re,
+    Complex.re_ofReal_mul, hnorm, hx] at hpos
+  exact sub_nonneg.mp hpos
+
+private theorem norm_toContinuousLinearMap_comp_le_of_comp_eq_zero {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {f g : E →ₗ[ℂ] E}
+    (h : f.comp g = 0) {ε : ℝ} (hε : 0 ≤ ε) :
+    ‖f.toContinuousLinearMap.comp g.toContinuousLinearMap‖ ≤ ε := by
+  have h0 : f.toContinuousLinearMap.comp g.toContinuousLinearMap = 0 :=
+    ContinuousLinearMap.ext fun y => congrArg (fun u => u y) h
+  rw [h0, norm_zero]; exact hε
+
+/-- The quadratic forms of the window Hamiltonians on the bonds `m - l ≤ i ≤ m - 1`, summed over
+`m < N`, are nonnegative and at most `l` times the quadratic form of the open-chain Hamiltonian,
+because every bond lies in at most `l` windows. -/
+private theorem sum_re_inner_window_hamiltonian_le (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    (l N : ℕ) (x : MSpace n N) :
+    0 ≤ ∑ m ∈ Finset.range N, (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+        m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re ∧
+    (∑ m ∈ Finset.range N, (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+        m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re) ≤
+      (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re := by
+  have hterm_nn (i : Fin (N + 1 - 2)) :
+      0 ≤ (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re :=
+    (Matrix.isPositive_toEuclideanLin_iff.mpr
+      (posSemidef_pvbsMultiOpenInteraction_term q η N i)).re_inner_nonneg_left x
+  have hloc_eq (m : ℕ) : (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+      m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re =
+      ∑ i ∈ univ.filter (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1),
+        (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
+    simp only [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian, map_sum,
+      LinearMap.sum_apply, sum_inner, Complex.re_sum]
+  have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
+      ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
+    simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner,
+      Complex.re_sum]
+  refine ⟨Finset.sum_nonneg fun m _ => by
+      rw [hloc_eq]; exact Finset.sum_nonneg fun i _ => hterm_nn i, ?_⟩
+  simp_rw [hloc_eq, Finset.sum_filter]
+  rw [Finset.sum_comm, hH_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right ?_ (hterm_nn i)
+  have hsub : (Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) ⊆
+      Finset.Icc (i.val + 1) (i.val + l) := fun m hm => by
+    have hm' := (Finset.mem_filter.mp hm).2
+    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hcard : ((Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1)).card ≤ l :=
+    (Finset.card_le_card hsub).trans (by simp)
+  exact_mod_cast hcard
+
 /-- **Uniform open-chain multi-particle spectral gap for nonzero noncritical parameters.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ` with
 `∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`, there exists `γ > 0` such that `pvbsMultiOpenInteraction q η N` is
@@ -323,16 +407,15 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
     (hq0 : ∀ i, q i ≠ 0) (hq1 : ∀ i, ‖q i‖ ≠ 1) (hη : IsPVBSExchangePhase η) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N → ManyBody.IsGapped (Hopen q η N).hamiltonian 0 γ := by
   obtain ⟨l, ε, hl1, hε0, hεlt, hC3active⟩ := exists_pvbsMulti_martingale_overlap hq0 hq1 hη
-  have hfinGap (W : ℕ) : ∃ κ : ℝ, 0 < κ ∧
+  -- One gap serves the finitely many windows of at most `l + 1` sites.
+  obtain ⟨γ_loc, hγ_loc_pos, hwindow⟩ := Nat.exists_pos_forall_of_eventually
+    (P := fun W γ => W ≤ l + 1 →
       ∀ μ : ℂ, Module.End.HasEigenvalue (toEuclideanLin (Hopen q η W).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ :=
-    ManyBody.exists_pos_forall_hasEigenvalue (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W)
-  choose κ hκpos hκgap using hfinGap
-  let S_win : Finset ℕ := Finset.Icc 2 (l + 1)
-  have hS_ne : S_win.Nonempty := ⟨2, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩
-  let γ_loc : ℝ := S_win.inf' hS_ne κ
-  have hγ_loc_pos : 0 < γ_loc := (Finset.lt_inf'_iff hS_ne).mpr fun W _ => hκpos W
-  have hγ_loc_le : ∀ W ∈ S_win, γ_loc ≤ κ W := fun W hW => Finset.inf'_le κ hW
+        μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (fun _ _ _ hle h hW => ManyBody.forall_hasEigenvalue_mono hle (h hW))
+    (fun W => (ManyBody.exists_pos_forall_hasEigenvalue
+      (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W)).imp fun _ h => ⟨h.1, fun _ => h.2⟩)
+    (M := l + 2) one_pos fun W hW hW' => absurd hW' (by omega)
   have hl_pos : (0 : ℝ) < (l : ℝ) := Nat.cast_pos.mpr (by omega)
   let gap : ℝ := (γ_loc / (l : ℝ)) * (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2
   have hsqrt_pos : 0 < Real.sqrt ((l + 1 : ℕ) : ℝ) := Real.sqrt_pos.mpr (by positivity)
@@ -350,9 +433,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
   have hzero : G.projection 0 = LinearMap.id := by
     have hker : ker (toEuclideanLin ((Hopen q η N).restrict fun i => i.val + 2 ≤ 0).hamiltonian) =
         ⊤ := by
-      rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-        Finset.sum_eq_zero fun i hi => by have := (Finset.mem_filter.mp hi).2; omega,
-        map_zero, LinearMap.ker_zero]
+      rw [pvbsMultiOpen_restrict_eq_zero q η fun i => by omega, map_zero, LinearMap.ker_zero]
     refine LinearMap.ext fun x => ?_
     simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj, LinearMap.id_apply]
     exact Submodule.starProjection_eq_self_iff.mpr (by rw [hker]; trivial)
@@ -360,10 +441,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       LinearMap.range (G.projection N) = ker (toEuclideanLin (Hopen q η N).hamiltonian) := by
     simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj,
       Submodule.range_starProjection]
-    congr 2
-    rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, Interaction.hamiltonian]
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi => ?_
-    exfalso; exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by have := i.isLt; omega⟩)
+    rw [pvbsMultiOpen_restrict_eq_of_forall q η fun i => by omega]
   have hQ : ∀ m ∈ Finset.range N, (Q m).IsSymmetricProjection := fun _ _ =>
     Submodule.isSymmetricProjection_starProjection _
   have hcomm : ∀ k ∈ Finset.range N, ∀ m, m < k - l ∨ k < m →
@@ -373,8 +451,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       apply LinearMap.IsSymmetric.kernelProjection_commute_of_commute
         (Matrix.isPositive_toEuclideanLin_iff.mpr
           (posSemidef_pvbsMultiOpenInteraction_restrict q η N _)).isSymmetric
-      rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
-      exact congrArg _ (Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
+      rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
+      exact congrArg _ (LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
         commute_pvbsMultiOpenInteraction_term_of_add_le q η (by omega)).eq
     have hpref_comm_gt (p k : ℕ) (hkp : k < p) :
         (G.projection p).comp (Q k) = (Q k).comp (G.projection p) := by
@@ -391,101 +469,41 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
   have hC1 : ∀ x : MSpace n N,
       0 ≤ ∑ m ∈ Finset.range N, (⟪localH m x, x⟫_ℂ).re ∧
       (∑ m ∈ Finset.range N, (⟪localH m x, x⟫_ℂ).re) ≤
-        (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re := by
-    intro x
-    have hterm_nn (i : Fin (N + 1 - 2)) :
-        0 ≤ (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re :=
-      (Matrix.isPositive_toEuclideanLin_iff.mpr
-        (posSemidef_pvbsMultiOpenInteraction_term q η N i)).re_inner_nonneg_left x
-    have hloc_eq (m : ℕ) : (⟪localH m x, x⟫_ℂ).re =
-        ∑ i ∈ univ.filter (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1),
-          (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-      simp only [localH, Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, map_sum,
-        LinearMap.sum_apply, sum_inner, Complex.re_sum]
-    have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
-        ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
-    refine ⟨Finset.sum_nonneg fun m _ => by
-        rw [hloc_eq]; exact Finset.sum_nonneg fun i _ => hterm_nn i, ?_⟩
-    simp_rw [hloc_eq, Finset.sum_filter]
-    rw [Finset.sum_comm, hH_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right ?_ (hterm_nn i)
-    have hsub : (Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) ⊆
-        Finset.Icc (i.val + 1) (i.val + l) := fun m hm => by
-      have hm' := (Finset.mem_filter.mp hm).2
-      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    have hcard : ((Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1)).card ≤ l :=
-      (Finset.card_le_card hsub).trans (by simp)
-    exact_mod_cast hcard
+        (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re :=
+    sum_re_inner_window_hamiltonian_le q η l N
   have hC2 : ∀ m ∈ Finset.range N, ∀ x : MSpace n N,
       γ_loc * ‖((LinearMap.id : MSpace n N →ₗ[ℂ] MSpace n N) - Q m) x‖ ^ 2 ≤
         (⟪localH m x, x⟫_ℂ).re := by
     intro m hm x
     have hmN : m < N := Finset.mem_range.mp hm
-    by_cases hm0 : m = 0
-    · subst hm0
-      have hloc0 : localH 0 = 0 := by
-        simp only [localH, Interaction.hamiltonian_restrict, Interaction.partialHamiltonian]
-        rw [Finset.sum_eq_zero fun i hi => by have := (Finset.mem_filter.mp hi).2; omega, map_zero]
-      have hQ0 : Q 0 x = x :=
-        Submodule.starProjection_eq_self_iff.mpr (by
-          change x ∈ ker (localH 0); rw [hloc0]; trivial)
-      simp [hloc0, hQ0]
-    · let a := m - l; let W := m + 1 - a; let b := N - (a + W)
-      have hW_mem : W ∈ S_win := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-      have hN_eq : a + W + b = N := by omega
-      let U := pvbsIntervalSplitIsometryOfEq (n := n) hN_eq
-      have hH_loc_le :
-          (γ_loc : ℂ) •
-              (ker (toEuclideanLin (Hopen q η W).hamiltonian))ᗮ.starProjection.toLinearMap ≤
-            toEuclideanLin (Hopen q η W).hamiltonian :=
-        LinearMap.IsPositive.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue
-          (Matrix.isPositive_toEuclideanLin_iff.mpr
-            (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W))
-          (ManyBody.forall_hasEigenvalue_mono (hγ_loc_le W hW_mem) (hκgap W))
-      have hConj : U.toLinearEquiv.conj (localH m) =
-          (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) a × Cfg (n + 1) b)
-            (toEuclideanLin (Hopen q η W).hamiltonian).toContinuousLinearMap).toLinearMap := by
-        have hPred : (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) =
-            fun i => a ≤ i.val ∧ i.val + 2 ≤ a + W := by
-          funext i; exact propext (by dsimp [a, W]; omega)
-        have hRestr :
-            ((Hopen q η W).restrict fun j => a ≤ a + j.val ∧ a + j.val + 2 ≤ a + W).hamiltonian =
-            (Hopen q η W).hamiltonian := by
-          rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-            Interaction.hamiltonian]
-          exact Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj =>
-            absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by have := j.isLt; omega⟩) hj
-        simpa only [localH, hPred, hRestr] using
-          toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplitOfEq q hη hN_eq
-            (fun k => a ≤ k ∧ k + 2 ≤ a + W) (fun _ h => h)
-      have hOp : (γ_loc : ℂ) • (ker (localH m))ᗮ.starProjection.toLinearMap ≤ localH m :=
-        ContinuousLinearMap.smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap U
-          (localH m) (toEuclideanLin (Hopen q η W).hamiltonian) hConj hH_loc_le
-      have hpos := hOp.re_inner_nonneg_left x
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, ContinuousLinearMap.coe_coe,
-        inner_sub_left, inner_smul_left, RCLike.re_to_complex, Complex.sub_re, Complex.mul_re,
-        Complex.conj_ofReal, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hpos
-      have hnorm : (⟪(ker (localH m))ᗮ.starProjection x, x⟫_ℂ).re =
-          ‖((LinearMap.id : MSpace n N →ₗ[ℂ] MSpace n N) - Q m) x‖ ^ 2 := by
-        have hisp := Submodule.isSymmetricProjection_starProjection (ker (localH m))ᗮ
-        have hidem : (ker (localH m))ᗮ.starProjection ((ker (localH m))ᗮ.starProjection x) =
-            (ker (localH m))ᗮ.starProjection x :=
-          congrArg (fun f : MSpace n N →ₗ[ℂ] MSpace n N => f x) hisp.isIdempotentElem.eq
-        have h1 : ⟪(ker (localH m))ᗮ.starProjection x, x⟫_ℂ =
-            ⟪(ker (localH m))ᗮ.starProjection x, (ker (localH m))ᗮ.starProjection x⟫_ℂ :=
-          calc ⟪(ker (localH m))ᗮ.starProjection x, x⟫_ℂ
-              = ⟪(ker (localH m))ᗮ.starProjection ((ker (localH m))ᗮ.starProjection x), x⟫_ℂ := by
-                rw [hidem]
-            _ = ⟪(ker (localH m))ᗮ.starProjection x, (ker (localH m))ᗮ.starProjection x⟫_ℂ :=
-                hisp.isSymmetric _ x
-        have hx : (ker (localH m))ᗮ.starProjection x =
-            ((LinearMap.id : MSpace n N →ₗ[ℂ] MSpace n N) - Q m) x := by
-          simp [Q, pvbsMultiOpenIntervalProj, localH, Submodule.starProjection_orthogonal]
-        rw [h1, inner_self_eq_norm_sq_to_K (𝕜 := ℂ), hx]; norm_cast
-      rw [hnorm] at hpos; linarith only [hpos]
+    let a := m - l; let W := m + 1 - a; let b := N - (a + W)
+    have hN_eq : a + W + b = N := by omega
+    let U := pvbsIntervalSplitIsometryOfEq (n := n) hN_eq
+    have hH_loc_le :
+        (γ_loc : ℂ) •
+            (ker (toEuclideanLin (Hopen q η W).hamiltonian))ᗮ.starProjection.toLinearMap ≤
+          toEuclideanLin (Hopen q η W).hamiltonian :=
+      LinearMap.IsPositive.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue
+        (Matrix.isPositive_toEuclideanLin_iff.mpr
+          (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W))
+        (hwindow W (by omega))
+    have hConj : U.toLinearEquiv.conj (localH m) =
+        (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) a × Cfg (n + 1) b)
+          (toEuclideanLin (Hopen q η W).hamiltonian).toContinuousLinearMap).toLinearMap := by
+      have hPred : (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) =
+          fun i => a ≤ i.val ∧ i.val + 2 ≤ a + W := by
+        funext i; exact propext (by dsimp [a, W]; omega)
+      have hRestr :
+          ((Hopen q η W).restrict fun j => a ≤ a + j.val ∧ a + j.val + 2 ≤ a + W).hamiltonian =
+          (Hopen q η W).hamiltonian :=
+        pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
+      simpa only [localH, hPred, hRestr] using
+        toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplitOfEq q hη hN_eq
+          (fun k => a ≤ k ∧ k + 2 ≤ a + W) (fun _ h => h)
+    have hOp : (γ_loc : ℂ) • (ker (localH m))ᗮ.starProjection.toLinearMap ≤ localH m :=
+      ContinuousLinearMap.smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap U
+        (localH m) (toEuclideanLin (Hopen q η W).hamiltonian) hConj hH_loc_le
+    exact mul_norm_sq_sub_starProjection_ker_le hOp x
   have hC3 : ∀ m ∈ Finset.range N,
       ‖(Q m).toContinuousLinearMap.comp (G.martingaleDifference m).toContinuousLinearMap‖ ≤ ε := by
     intro m hm
@@ -497,28 +515,18 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
               fun i => i.val + 2 ≤ m + 1 := funext fun i => propext (by omega)
           simp only [Q, pvbsMultiOpenIntervalProj, G, pvbsMultiOpenNestedProjections,
             pvbsMultiOpenPrefixProj, hp]
-        rw [hQm, FrustrationFree.NestedGroundProjections.martingaleDifference, LinearMap.comp_sub]
-        have h1 : (G.projection (m + 1)).comp (G.projection m) = G.projection (m + 1) := by
-          have hsym := G.isSymmetricProjection (m + 1)
-          have hle := G.antitone_range (Nat.le_succ m)
-          refine LinearMap.ext fun y => ext_inner_left ℂ fun z => ?_
-          calc ⟪z, G.projection (m + 1) (G.projection m y)⟫_ℂ
-              = ⟪G.projection (m + 1) z, G.projection m y⟫_ℂ := (hsym.isSymmetric z _).symm
-            _ = ⟪G.projection m (G.projection (m + 1) z), y⟫_ℂ :=
-                ((G.isSymmetricProjection m).isSymmetric _ y).symm
-            _ = ⟪G.projection (m + 1) z, y⟫_ℂ := by
-                obtain ⟨w, hw⟩ := hle ⟨z, rfl⟩
-                have hidem : G.projection m (G.projection m w) = G.projection m w :=
-                  congrArg (fun f : MSpace n N →ₗ[ℂ] MSpace n N => f w)
-                    (G.isSymmetricProjection m).isIdempotentElem.eq
-                rw [← hw, hidem]
-            _ = ⟪z, G.projection (m + 1) y⟫_ℂ := hsym.isSymmetric z y
-        have h2 : (G.projection (m + 1)).comp (G.projection (m + 1)) = G.projection (m + 1) :=
-          (G.isSymmetricProjection (m + 1)).isIdempotentElem.eq
-        rw [h1, h2, sub_self]
-      have h0 : (Q m).toContinuousLinearMap.comp (G.martingaleDifference m).toContinuousLinearMap =
-          0 := ContinuousLinearMap.ext fun y => congrArg (fun f => f y) hzero_prod
-      rw [h0, norm_zero]; exact hε0
+        rw [hQm]; refine LinearMap.ext fun x => ?_
+        have hle : G.projection (m + 1) (G.projection m x) = G.projection (m + 1) x := by
+          have h := G.antitone_range (Nat.le_succ m)
+          simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj,
+            Submodule.range_starProjection] at h ⊢
+          exact congrArg (· x) (Submodule.starProjection_comp_starProjection_of_le h)
+        simp only [FrustrationFree.NestedGroundProjections.martingaleDifference,
+          LinearMap.comp_apply, LinearMap.sub_apply, map_sub, hle, LinearMap.zero_apply]
+        rw [sub_eq_zero]
+        exact (congrArg (fun f : MSpace n N →ₗ[ℂ] MSpace n N => f x)
+          (G.isSymmetricProjection (m + 1)).isIdempotentElem.eq).symm
+      exact norm_toContinuousLinearMap_comp_le_of_comp_eq_zero hzero_prod hε0
     · let K := m - l; let W := K + (l + 1); let r := N - W
       have hK1 : 1 ≤ K := by omega
       have hN_eq : 0 + W + r = N := by omega
@@ -537,12 +545,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
           (fun k => k + 2 ≤ m + 1) (fun k => k + 2 ≤ m + 1)
           (fun k hk => by omega) fun _ _ => Iff.rfl
         have hfull : ((Hopen q η W).restrict fun j => j.val + 2 ≤ m + 1).hamiltonian =
-            (Hopen q η W).hamiltonian := by
-          rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-            Interaction.hamiltonian]
-          exact Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj =>
-            absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-              by have := j.isLt; dsimp [W, K] at *; omega⟩) hj
+            (Hopen q η W).hamiltonian :=
+          pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
         rw [hfull] at h1; exact h1
       have hQ_m : U.toLinearEquiv.conj (Q m) =
           (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) 0 × Cfg (n + 1) r)
@@ -570,32 +574,53 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
 
 /-! ### Section 3: Zero-parameter reduction and complete phase-diagram dichotomy -/
 
-/-- When the right-site label has zero extended parameter (`extP q b = 0`), the local PVBS bond
-projector acts as the identity (`pvbsLocalStep q η a b x y = x`), with zero hopping amplitude. -/
-theorem pvbsLocalStep_of_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    {a b : Fin (n + 1)} (hb : extP q b = 0) (x y : ℂ) :
-    pvbsLocalStep q η a b x y = x := by
-  have hb0 : b ≠ 0 := fun h => by simp [h, pvbsMultiExtParam] at hb
-  unfold pvbsLocalStep
-  by_cases hab : a = b
-  · rw [ite_eq_left hab, ite_eq_right (hab ▸ hb0)]
-  · rw [ite_eq_right hab]
-    by_cases hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
-    · exact ite_eq_left hd
-    · rw [ite_eq_right hd]; simp only [hb, norm_zero, sq, mul_zero, add_zero, zero_mul, sub_zero]
-      have hne : ((‖extP q a‖ * ‖extP q a‖ : ℝ) : ℂ) ≠ 0 := by
-        simp only [hb, norm_zero, sq, mul_zero, add_zero] at hd; exact_mod_cast hd
-      rw [mul_div_cancel_left₀ x hne]
+/-- The Hamiltonian of the open chain in coordinates. -/
+private theorem toEuclideanLin_pvbsMultiOpen_hamiltonian_apply (q : Fin n → ℂ)
+    {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η) {N : ℕ} (v : MSpace n N)
+    (σ : Cfg (n + 1) N) :
+    toEuclideanLin (Hopen q η N).hamiltonian v σ =
+      ∑ k : Fin (N + 1 - 2), pvbsLocalStep q η (σ ⟨k.val, by omega⟩) (σ ⟨k.val + 1, by omega⟩) (v σ)
+        (v (σ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩)) := by
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+    Finset.sum_apply]
+  exact Finset.sum_congr rfl fun k _ =>
+    toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by have := k.isLt; omega) k v σ
 
-/-- When the left-site label has zero extended parameter (`extP q a = 0`) and the right-site label
-is nonzero (`extP q b ≠ 0`), the local PVBS bond projector vanishes identically. -/
-theorem pvbsLocalStep_of_left_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    {a b : Fin (n + 1)} (ha : extP q a = 0) (hb : extP q b ≠ 0) (x y : ℂ) :
-    pvbsLocalStep q η a b x y = 0 := by
-  have hab : a ≠ b := fun h => hb (h ▸ ha)
-  have hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 ≠ 0 := by
-    have := norm_pos_iff.mpr hb; positivity
-  rw [pvbsLocalStep, ite_eq_right hab, ite_eq_right hd]; simp [ha]
+/-- A first site of zero parameter decouples: on configurations `a₀, lift ∘ ρ` the chain
+on `K + 2` sites acts as the chain of the lifted labels on the last `K + 1` sites. -/
+private theorem toEuclideanLin_pvbsMultiOpen_hamiltonian_cons {m : ℕ} {q : Fin n → ℂ}
+    {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η) (e : Fin m ≃ {i : Fin n // q i ≠ 0})
+    (hη' : IsPVBSExchangePhase fun j k => η (e j).val (e k).val)
+    {a₀ : Fin (n + 1)} (ha₀ : extP q a₀ = 0) {K : ℕ}
+    (w : MSpace n (K + 2)) (ρ : Cfg (m + 1) (K + 1)) :
+    toEuclideanLin (Hopen q η (K + 2)).hamiltonian w
+        (Fin.cons a₀ (pvbsNonzeroLift e ∘ ρ) : Cfg (n + 1) (K + 2)) =
+      toEuclideanLin
+        (Hopen (fun j => q (e j).val) (fun j k => η (e j).val (e k).val) (K + 1)).hamiltonian
+        (WithLp.toLp 2 fun ρ => w (Fin.cons a₀ (pvbsNonzeroLift e ∘ ρ) : Cfg (n + 1) (K + 2)) :
+          MSpace m (K + 1)) ρ := by
+  rw [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q hη,
+    toEuclideanLin_pvbsMultiOpen_hamiltonian_apply _ hη']
+  have hne : extP q (pvbsNonzeroLift e (ρ 0)) ≠ 0 := by
+    rw [extParam_pvbsNonzeroLift]
+    exact Fin.cases one_ne_zero (fun j => (e j).property) (ρ 0)
+  refine (Fin.sum_univ_succ (n := K) _).trans ?_
+  refine (congrArg₂ (· + ·) (pvbsLocalStep_of_left_zero q η ha₀ hne _ _) rfl).trans
+    ((zero_add _).trans ?_)
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hsw : (Fin.cons a₀ (pvbsNonzeroLift e ∘ ρ) : Cfg (n + 1) (K + 2)) ∘
+        Equiv.swap j.castSucc.succ j.succ.succ =
+      Fin.cons a₀ (pvbsNonzeroLift e ∘ (ρ ∘ Equiv.swap j.castSucc j.succ)) := by
+    funext x
+    refine Fin.cases ?_ (fun y => ?_) x
+    · rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _).symm
+        (Fin.succ_ne_zero _).symm]
+      rfl
+    · rw [Function.comp_apply, (Fin.succ_injective _).swap_apply]
+      rfl
+  exact (pvbsLocalStep_pvbsNonzeroLift e η _ _ _ _).trans (congrArg (fun σ => pvbsLocalStep _ _
+    (ρ j.castSucc) (ρ j.succ)
+    (w (Fin.cons a₀ (pvbsNonzeroLift e ∘ ρ) : Cfg (n + 1) (K + 2))) (w σ)) hsw)
 
 /-- **Full general `n`-species multi-particle open-chain uniform spectral gap theorem.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every complex parameter vector
@@ -606,315 +631,64 @@ Source: Bachmann--Nachtergaele, arXiv:1112.4097; arXiv:1212.3718 (CMP 2014), The
 theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hq1 : ∀ i, ‖q i‖ ≠ 1) (hη : IsPVBSExchangePhase η) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N → ManyBody.IsGapped (Hopen q η N).hamiltonian 0 γ := by
-  let NZ := {i : Fin n // q i ≠ 0}; let m := Fintype.card NZ
-  let e : Fin m ≃ NZ := (Fintype.equivFin NZ).symm
-  let q' : Fin m → ℂ := fun j => q (e j).1
-  let η' : Fin m → Fin m → ℂ := fun j k => η (e j).1 (e k).1
-  have hη' : IsPVBSExchangePhase η' :=
-    ⟨fun j k => hη.norm_eq_one _ _, fun j k => hη.conj_symm _ _, fun j => hη.diag_eq_one _⟩
-  obtain ⟨γ', hγ'pos, hγ'gap⟩ :=
-    exists_pos_isGapped_pvbsMultiOpen_of_ne_zero (fun j => (e j).2) (fun j => hq1 (e j).1) hη'
+  let e := (Fintype.equivFin {i : Fin n // q i ≠ 0}).symm
+  have hη' : IsPVBSExchangePhase fun j k => η (e j).val (e k).val :=
+    ⟨fun _ _ => hη.norm_eq_one _ _, fun _ _ => hη.conj_symm _ _, fun _ => hη.diag_eq_one _⟩
+  obtain ⟨γ', hγ'pos, hγ'gap⟩ := exists_pos_isGapped_pvbsMultiOpen_of_ne_zero
+    (fun j => (e j).property) (fun j => hq1 (e j).val) hη'
   refine ⟨min 1 γ', lt_min zero_lt_one hγ'pos, fun {N} hN => ?_⟩
-  have : NeZero N := ⟨by omega⟩
+  obtain ⟨K, rfl⟩ := Nat.exists_eq_add_of_le' hN
   rw [ManyBody.isGapped_zero_iff]
-  refine ⟨groundSpace_pvbsMultiOpenInteraction_ne_bot q hη N, fun μ hμ => ?_⟩
-  by_cases hμ0 : μ = 0
-  · exact Or.inl hμ0
-  right
-  obtain ⟨v, hv_eig, hv_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hμ
-  rw [Module.End.mem_eigenspace_iff] at hv_eig
-  have hRestrict_eig (S : Set (Cfg (n + 1) N)) [DecidablePred (· ∈ S)]
-      (hS : ∀ (k : Fin (N + 1 - 2)) (σ : Cfg (n + 1) N),
-        extP q (σ ⟨k.val, by omega⟩) ≠ 0 → extP q (σ ⟨k.val + 1, by omega⟩) ≠ 0 →
-        (σ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ ∈ S ↔ σ ∈ S)) :
-      let w : MSpace n N := WithLp.toLp 2 fun σ => if σ ∈ S then v σ else 0
-      toEuclideanLin (Hopen q η N).hamiltonian w = μ • w := by
-    intro w
-    have hterm_w (k : Fin (N + 1 - 2)) (σ : Cfg (n + 1) N) :
-        toEuclideanLin ((Hopen q η N).term k) w σ =
-          if σ ∈ S then toEuclideanLin ((Hopen q η N).term k) v σ else 0 := by
-      rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN,
-        toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
-      by_cases hb : extP q (σ ⟨k.val + 1, by omega⟩) = 0
-      · rw [pvbsLocalStep_of_right_zero q η hb, pvbsLocalStep_of_right_zero q η hb]
-      · by_cases ha : extP q (σ ⟨k.val, by omega⟩) = 0
-        · rw [pvbsLocalStep_of_left_zero q η ha hb, pvbsLocalStep_of_left_zero q η ha hb]; simp
-        · have hsw := hS k σ ha hb
-          by_cases hσ : σ ∈ S
-          · have hsw' : σ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ ∈ S :=
-              hsw.mpr hσ
-            simp only [w, hσ, hsw', ↓reduceIte]
-          · have hsw' : σ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ ∉ S :=
-              fun h => hσ (hsw.mp h)
-            simp only [w, hσ, hsw', ↓reduceIte, pvbsLocalStep]
-            split_ifs <;> simp
-    ext σ
-    have hHv := congrArg (fun u : MSpace n N => u σ) hv_eig
-    simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
-      Finset.sum_apply, PiLp.smul_apply, smul_eq_mul] at hHv ⊢
-    simp_rw [hterm_w]
-    by_cases hσ : σ ∈ S
-    · simp only [hσ, ↓reduceIte, w]; exact hHv
-    · simp [hσ, w]
-  have hEx : ∃ σ₀ : Cfg (n + 1) N, v σ₀ ≠ 0 := by
-    by_contra hall; push Not at hall; exact hv_ne (by ext σ; exact hall σ)
-  obtain ⟨σ₀, hσ₀⟩ := hEx
-  by_cases hRightZero : ∃ k : Fin (N + 1 - 2), extP q (σ₀ ⟨k.val + 1, by omega⟩) = 0
-  · obtain ⟨k₀, hk₀⟩ := hRightZero
-    let S : Set (Cfg (n + 1) N) := {σ | extP q (σ ⟨k₀.val + 1, by omega⟩) = 0}
-    classical
-    let w : MSpace n N := WithLp.toLp 2 fun σ => if σ ∈ S then v σ else 0
-    have hw_ne : w ≠ 0 := fun h => hσ₀ (by
-      have := congrArg (fun u : MSpace n N => u σ₀) h
-      simpa [w, S, hk₀] using this)
-    have hw_eig : toEuclideanLin (Hopen q η N).hamiltonian w = μ • w :=
-      hRestrict_eig S fun k σ ha hb => by
-        simp only [S, Set.mem_ofPred_eq, Function.comp_apply, Equiv.swap_apply_def]
-        split_ifs with h1 h2
-        · exact ⟨fun h => absurd h hb, fun h => absurd h (h1 ▸ ha)⟩
-        · exact ⟨fun h => absurd h ha, fun h => absurd h (h2 ▸ hb)⟩
-        · exact Iff.rfl
-    have hnorm_pos : 0 < ‖w‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hw_ne)
-    have hμ_real : μ = (μ.re : ℂ) := by
-      have hpos := (Matrix.isPositive_toEuclideanLin_iff.mpr
-        (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η N)).inner_nonneg_left w
-      rw [hw_eig, inner_smul_left, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)] at hpos
-      have him : ((starRingEnd ℂ) μ * (‖w‖ : ℂ) ^ 2).im = 0 := (Complex.le_def.mp hpos).2.symm
-      rw [← Complex.ofReal_pow] at him
-      simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
-        Complex.ofReal_im, mul_zero] at him
-      have hμim : μ.im = 0 := by nlinarith only [him, hnorm_pos]
-      exact Complex.ext rfl (by simp [hμim])
-    have hterm_k0 : toEuclideanLin ((Hopen q η N).term k₀) w = w := by
-      ext σ; rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
-      by_cases hσ : σ ∈ S
-      · exact pvbsLocalStep_of_right_zero q η hσ _ _
-      · by_cases ha : extP q (σ ⟨k₀.val, by omega⟩) = 0
-        · rw [pvbsLocalStep_of_left_zero q η ha hσ]; simp [w, hσ]
-        · have hsw : σ ∘ Equiv.swap (⟨k₀.val, by omega⟩ : Fin N) ⟨k₀.val + 1, by omega⟩ ∉ S := by
-            have hsr : Equiv.swap (⟨k₀.val, by omega⟩ : Fin N) ⟨k₀.val + 1, by omega⟩
-                ⟨k₀.val + 1, by omega⟩ = ⟨k₀.val, by omega⟩ := Equiv.swap_apply_right _ _
-            change extP q (σ _) ≠ 0; rwa [hsr]
-          simp only [w, hσ, hsw, ↓reduceIte, pvbsLocalStep]; split_ifs <;> simp
-    have hre_ge : ‖w‖ ^ 2 ≤ μ.re * ‖w‖ ^ 2 := by
-      have h1 : (⟪toEuclideanLin (Hopen q η N).hamiltonian w, w⟫_ℂ).re = μ.re * ‖w‖ ^ 2 := by
-        rw [hw_eig, inner_smul_left, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-        simp [Complex.mul_re, sq]
-      have h2 : (⟪toEuclideanLin ((Hopen q η N).term k₀) w, w⟫_ℂ).re = ‖w‖ ^ 2 := by
-        rw [hterm_k0, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; simp [sq]
-      rw [← h1, ← h2]
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
-      exact Finset.single_le_sum (fun j _ =>
-        (Matrix.isPositive_toEuclideanLin_iff.mpr
-          (posSemidef_pvbsMultiOpenInteraction_term q η N j)).re_inner_nonneg_left w)
-        (Finset.mem_univ k₀)
-    have h1le : (1 : ℝ) ≤ μ.re := by nlinarith only [hre_ge, hnorm_pos]
-    rw [hμ_real, Complex.real_le_real]
-    exact (min_le_left 1 γ').trans h1le
-  · push Not at hRightZero
-    let lift : Fin (m + 1) → Fin (n + 1) := Fin.cases 0 fun j => (e j).1.succ
-    have hlift_inj : Function.Injective lift := by
-      intro a b; refine Fin.cases ?_ (fun i => ?_) a <;> refine Fin.cases ?_ (fun j => ?_) b <;>
-        intro hab
-      · rfl
-      · exact absurd hab (Fin.succ_ne_zero _).symm
-      · exact absurd hab (Fin.succ_ne_zero _)
-      · exact congrArg Fin.succ (e.injective (Subtype.ext (Fin.succ_injective n hab)))
-    have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a :=
-      Fin.cases (by simp [lift, pvbsMultiExtParam])
-        (fun j => by simp [lift, pvbsMultiExtParam, q']) a
-    have hlift_extE (a b : Fin (m + 1)) : extE η (lift a) (lift b) = extE η' a b :=
-      Fin.cases (by simp [lift, pvbsMultiExtPhase]) (fun i =>
-        Fin.cases (by simp [lift, pvbsMultiExtPhase])
-          (fun j => by simp [lift, pvbsMultiExtPhase, η']) b) a
-    have hlift_step (a b : Fin (m + 1)) (x y : ℂ) :
-        pvbsLocalStep q η (lift a) (lift b) x y = pvbsLocalStep q' η' a b x y := by
-      have h0 : (lift a = 0) ↔ (a = 0) := Fin.cases (by simp [lift]) (fun j => by simp [lift]) a
-      simp only [pvbsLocalStep, hlift_inj.eq_iff, hlift_extP, hlift_extE, h0]
-    have hlift_surj (c : Fin (n + 1)) : extP q c ≠ 0 → ∃ a : Fin (m + 1), lift a = c :=
-      Fin.cases (fun _ => ⟨0, rfl⟩) (fun i hc =>
-        ⟨(e.symm ⟨i, by simpa [pvbsMultiExtParam] using hc⟩).succ, by simp [lift]⟩) c
-    by_cases h0zero : extP q (σ₀ 0) ≠ 0
-    · let S : Set (Cfg (n + 1) N) := {σ | ∀ x : Fin N, extP q (σ x) ≠ 0}
-      classical
-      let w : MSpace n N := WithLp.toLp 2 fun σ => if σ ∈ S then v σ else 0
-      have hσ₀S : σ₀ ∈ S := fun x => by
-        by_cases hx : x.val = 0
-        · exact (Fin.ext hx : x = 0) ▸ h0zero
-        · have hxlt : x.val - 1 < N + 1 - 2 := by have := x.isLt; omega
-          have h := hRightZero ⟨x.val - 1, hxlt⟩
-          have hxe : (⟨x.val - 1 + 1, by omega⟩ : Fin N) = x := Fin.ext (by dsimp; omega)
-          rwa [hxe] at h
-      have hw_eig : toEuclideanLin (Hopen q η N).hamiltonian w = μ • w :=
-        hRestrict_eig S fun k σ _ _ => by
-          dsimp only [S]
-          constructor <;> intro h x
-          · simpa using h (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x)
-          · exact h (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x)
-      let w' : MSpace m N := WithLp.toLp 2 fun ρ => w (lift ∘ ρ)
-      have hw'_ne : w' ≠ 0 := by
-        choose ρ hρ using fun x : Fin N => hlift_surj (σ₀ x) (hσ₀S x)
-        intro h; have := congrArg (fun u : MSpace m N => u ρ) h
-        have hcomp : lift ∘ ρ = σ₀ := funext hρ
-        simp only [w', hcomp, w, hσ₀S, ↓reduceIte, PiLp.zero_apply] at this
-        exact hσ₀ this
-      have hw'_eig : toEuclideanLin (Hopen q' η' N).hamiltonian w' = μ • w' := by
+  refine ⟨groundSpace_pvbsMultiOpenInteraction_ne_bot q hη _, fun μ hμ =>
+    or_iff_not_imp_left.mpr fun hμ0 => ?_⟩
+  obtain ⟨v, hv, hv0⟩ := hμ.exists_hasEigenvector
+  rw [Module.End.mem_eigenspace_iff] at hv
+  by_contra hlt
+  have hclose {L : ℕ} {u : MSpace _ (L + 1)} (hu : toEuclideanLin (Hopen (fun j => q (e j).val)
+      (fun j k => η (e j).val (e k).val) (L + 1)).hamiltonian u = μ • u) : u = 0 := by
+    by_contra hu0
+    rcases L.eq_zero_or_pos with rfl | hL
+    · refine hu0 ((smul_eq_zero.mp (hu.symm.trans ?_)).resolve_left hμ0)
+      ext ρ
+      rw [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply _ hη']
+      exact Finset.sum_empty
+    · exact hlt ((Complex.real_le_real.mpr (min_le_right 1 γ')).trans
+        (((ManyBody.isGapped_zero_iff.mp (hγ'gap (by omega))).2 μ
+          (Module.End.hasEigenvalue_of_hasEigenvector
+            ⟨Module.End.mem_eigenspace_iff.mpr hu, hu0⟩)).resolve_left hμ0))
+  refine hlt ((Complex.real_le_real.mpr (min_le_left 1 γ')).trans ?_)
+  rw [Complex.ofReal_one]
+  refine one_le_of_norm_sq_le_re_inner
+    (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η _) hv0 hv
+    (norm_sq_le_re_inner_of_support (fun k => ?_)
+      (fun (k : Fin (K + 1)) σ => extP q (σ k.succ) = 0) v (fun k σ hσ => ?_) fun σ hσ => ?_)
+  · rw [Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2)]
+    exact isStarProjection_pvbsMultiRingInteraction_term q η hN _
+  · rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
+    exact pvbsLocalStep_of_right_zero q η hσ _ _
+  choose ρ hρ using fun j => exists_pvbsNonzeroLift_eq e (σ (Fin.succ j)) (hσ j)
+  by_cases h0 : extP q (σ 0) = 0
+  · have hu := hclose (u := WithLp.toLp 2 fun ρ => v (Fin.cons (σ 0) (pvbsNonzeroLift e ∘ ρ)))
+      (by
         ext ρ
-        have hHw := congrArg (fun u : MSpace n N => u (lift ∘ ρ)) hw_eig
-        simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
-          Finset.sum_apply, PiLp.smul_apply, smul_eq_mul] at hHw ⊢
-        refine (Finset.sum_congr rfl fun k _ => ?_).trans hHw
-        rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q' hη' hN,
-          toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
-        exact (hlift_step _ _ _ _).symm
-      have heig : Module.End.HasEigenvalue (toEuclideanLin (Hopen q' η' N).hamiltonian) μ :=
-        Module.End.hasEigenvalue_of_hasEigenvector
-          ⟨Module.End.mem_eigenspace_iff.mpr hw'_eig, hw'_ne⟩
-      rcases (ManyBody.isGapped_zero_iff.mp (hγ'gap hN)).2 μ heig with h0 | hle
-      · exact absurd h0 hμ0
-      · exact le_trans (Complex.real_le_real.mpr (min_le_right 1 γ')) hle
-    · push Not at h0zero
-      let a₀ := σ₀ 0; have ha₀ : extP q a₀ = 0 := h0zero
-      let S : Set (Cfg (n + 1) N) := {σ | σ 0 = a₀ ∧ ∀ x : Fin N, 1 ≤ x.val → extP q (σ x) ≠ 0}
-      classical
-      let w : MSpace n N := WithLp.toLp 2 fun σ => if σ ∈ S then v σ else 0
-      have hσ₀S : σ₀ ∈ S := ⟨rfl, fun x hx => by
-        have hxlt : x.val - 1 < N + 1 - 2 := by have := x.isLt; omega
-        have h := hRightZero ⟨x.val - 1, hxlt⟩
-        have hxe : (⟨x.val - 1 + 1, by omega⟩ : Fin N) = x := Fin.ext (by dsimp; omega)
-        rwa [hxe] at h⟩
-      have hw_eig : toEuclideanLin (Hopen q η N).hamiltonian w = μ • w :=
-        hRestrict_eig S fun k σ ha hb => by
-          dsimp only [S]
-          by_cases hk0 : k.val = 0
-          · have h0 : (⟨k.val, by omega⟩ : Fin N) = 0 := Fin.ext hk0
-            have h1 : Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ 0 =
-                ⟨k.val + 1, by omega⟩ := by rw [← h0]; exact Equiv.swap_apply_left _ _
-            constructor
-            · rintro ⟨hsa, _⟩
-              have hval : extP q (σ ⟨k.val + 1, by omega⟩) = 0 := by
-                rw [← h1]; change extP q ((σ ∘ Equiv.swap _ _) 0) = 0; rw [hsa, ha₀]
-              exact absurd hval hb
-            · rintro ⟨hsa, _⟩
-              exact absurd (by rw [h0, hsa, ha₀] : extP q (σ ⟨k.val, by omega⟩) = 0) ha
-          · have hfix : Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ 0 = 0 :=
-              Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne (by dsimp; omega))
-                (Fin.ne_of_val_ne (by dsimp; omega))
-            have hge1 (x : Fin N) (hx : 1 ≤ x.val) :
-                1 ≤ (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x).val := by
-              by_contra hlt
-              have hz : Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x = 0 :=
-                Fin.ext (by change _ = 0; omega)
-              have hx0 : x = 0 := by
-                have := congrArg (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩) hz
-                simpa [hfix] using this
-              rw [hx0] at hx; simp at hx
-            constructor
-            · rintro ⟨hsa, hrest⟩
-              refine ⟨by simpa only [Function.comp_apply, hfix] using hsa, fun x hx => ?_⟩
-              have := hrest (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x)
-                (hge1 x hx)
-              simpa using this
-            · rintro ⟨hsa, hrest⟩
-              exact ⟨by simpa only [Function.comp_apply, hfix] using hsa, fun x hx =>
-                hrest (Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩ x) (hge1 x hx)⟩
-      let w' : MSpace m (N - 1) :=
-        WithLp.toLp 2 fun ρ => w (fun x : Fin N =>
-          if hx : x.val = 0 then a₀ else lift (ρ ⟨x.val - 1, by omega⟩))
-      have hw'_ne : w' ≠ 0 := by
-        choose ρ hρ using fun j : Fin (N - 1) =>
-          hlift_surj (σ₀ ⟨j.val + 1, by omega⟩) (hσ₀S.2 ⟨j.val + 1, by omega⟩ (by simp))
-        intro h; have := congrArg (fun u : MSpace m (N - 1) => u ρ) h
-        have hcfg : (fun x : Fin N =>
-            if hx : x.val = 0 then a₀ else lift (ρ ⟨x.val - 1, by omega⟩)) = σ₀ := by
-          funext x; split_ifs with hx
-          · exact (Fin.ext hx : x = 0).symm ▸ rfl
-          · have hxe : (⟨x.val - 1 + 1, by omega⟩ : Fin N) = x := Fin.ext (by dsimp; omega)
-            simpa only [hxe] using hρ ⟨x.val - 1, by omega⟩
-        simp only [w', hcfg, w, hσ₀S, ↓reduceIte, PiLp.zero_apply] at this
-        exact hσ₀ this
-      have hw'_eig : toEuclideanLin (Hopen q' η' (N - 1)).hamiltonian w' = μ • w' := by
+        exact (toEuclideanLin_pvbsMultiOpen_hamiltonian_cons hη e hη' h0 v ρ).symm.trans
+          (congrArg (fun u : MSpace n (K + 2) => u _) hv))
+    have hσ' : (Fin.cons (σ 0) (pvbsNonzeroLift e ∘ ρ) : Cfg (n + 1) (K + 2)) = σ :=
+      funext fun x => Fin.cases rfl hρ x
+    rw [← hσ']
+    exact congrArg (fun u : MSpace _ (K + 1) => u ρ) hu
+  · obtain ⟨a, ha⟩ := exists_pvbsNonzeroLift_eq e (σ 0) h0
+    have hu := hclose (L := K + 1) (u := WithLp.toLp 2 fun ρ => v (pvbsNonzeroLift e ∘ ρ))
+      (by
         ext ρ
-        let σρ : Cfg (n + 1) N := fun x =>
-          if hx : x.val = 0 then a₀ else lift (ρ ⟨x.val - 1, by omega⟩)
-        have hHw := congrArg (fun u : MSpace n N => u σρ) hw_eig
-        simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
-          Finset.sum_apply, PiLp.smul_apply, smul_eq_mul] at hHw ⊢
-        have hbond0 : toEuclideanLin ((Hopen q η N).term ⟨0, by omega⟩) w σρ = 0 := by
-          rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
-          have ha : extP q (σρ ⟨0, by omega⟩) = 0 := by simpa [σρ] using h0zero
-          have hb : extP q (σρ ⟨1, by omega⟩) ≠ 0 := by
-            have h1 : σρ ⟨1, by omega⟩ = lift (ρ ⟨0, by omega⟩) := by simp [σρ]
-            rw [h1, hlift_extP]
-            refine Fin.cases (by simp [pvbsMultiExtParam]) (fun j => (e j).2) (ρ ⟨0, by omega⟩)
-          exact pvbsLocalStep_of_left_zero q η ha hb _ _
-        have hsum_split : (∑ k : Fin (N + 1 - 2), toEuclideanLin ((Hopen q η N).term k) w σρ) =
-            ∑ j : Fin (N - 1 + 1 - 2), toEuclideanLin ((Hopen q' η' (N - 1)).term j) w' ρ := by
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (N + 1 - 2))),
-            hbond0, zero_add]
-          symm
-          refine Finset.sum_bij (fun j _ => (⟨j.val + 1, by omega⟩ : Fin (N + 1 - 2)))
-            (fun j _ => Finset.mem_erase.mpr ⟨Fin.ne_of_val_ne (by simp), Finset.mem_univ _⟩)
-            (fun j₁ _ j₂ _ heq => Fin.ext (by have := congrArg Fin.val heq; dsimp at this; omega))
-            (fun k hk => ⟨⟨k.val - 1, by
-              have hne : k.val ≠ 0 := fun h => (Finset.mem_erase.mp hk).1 (Fin.ext h)
-              have := k.isLt; omega⟩, Finset.mem_univ _, Fin.ext (by
-              have hne : k.val ≠ 0 := fun h => (Finset.mem_erase.mp hk).1 (Fin.ext h)
-              dsimp; omega)⟩)
-            (fun j _ => ?_)
-          have hN1 : 2 ≤ N - 1 := by have := j.isLt; omega
-          rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q' hη' hN1,
-            toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
-          have h1 : σρ ⟨j.val + 1, by omega⟩ = lift (ρ ⟨j.val, by omega⟩) := by simp [σρ]
-          have h2 : σρ ⟨j.val + 1 + 1, by omega⟩ = lift (ρ ⟨j.val + 1, by omega⟩) := by simp [σρ]
-          have hsw : σρ ∘ Equiv.swap (⟨j.val + 1, by omega⟩ : Fin N) ⟨j.val + 1 + 1, by omega⟩ =
-              fun x => if hx : x.val = 0 then a₀ else
-                lift ((ρ ∘ Equiv.swap (⟨j.val, by omega⟩ : Fin (N - 1)) ⟨j.val + 1, by omega⟩)
-                  ⟨x.val - 1, by omega⟩) := by
-            funext x; dsimp only [Function.comp_apply]
-            set y := Equiv.swap (⟨j.val + 1, by omega⟩ : Fin N) ⟨j.val + 1 + 1, by omega⟩ x
-            by_cases hx0 : x.val = 0
-            · have hy : y = x := Equiv.swap_apply_of_ne_of_ne
-                (Fin.ne_of_val_ne (by dsimp; omega)) (Fin.ne_of_val_ne (by dsimp; omega))
-              dsimp only [σρ]; rw [hy, dite_eq_left hx0, dite_eq_left hx0]
-            · rw [dite_eq_right hx0]
-              by_cases hx1 : x = ⟨j.val + 1, by omega⟩
-              · have hxv : x.val = j.val + 1 := congrArg Fin.val hx1
-                have hy : y = ⟨j.val + 1 + 1, by omega⟩ :=
-                  (congrArg _ hx1).trans (Equiv.swap_apply_left _ _)
-                have hidx : (⟨x.val - 1, by omega⟩ : Fin (N - 1)) = ⟨j.val, by omega⟩ :=
-                  Fin.ext (by dsimp; omega)
-                dsimp only [σρ]; rw [hy, hidx, Equiv.swap_apply_left]; simp
-              · by_cases hx2 : x = ⟨j.val + 1 + 1, by omega⟩
-                · have hxv : x.val = j.val + 1 + 1 := congrArg Fin.val hx2
-                  have hy : y = ⟨j.val + 1, by omega⟩ :=
-                    (congrArg _ hx2).trans (Equiv.swap_apply_right _ _)
-                  have hidx : (⟨x.val - 1, by omega⟩ : Fin (N - 1)) = ⟨j.val + 1, by omega⟩ :=
-                    Fin.ext (by dsimp; omega)
-                  dsimp only [σρ]; rw [hy, hidx, Equiv.swap_apply_right]; simp
-                · have hy : y = x := Equiv.swap_apply_of_ne_of_ne hx1 hx2
-                  have hne1 : (⟨x.val - 1, by omega⟩ : Fin (N - 1)) ≠ ⟨j.val, by omega⟩ :=
-                    Fin.ne_of_val_ne (fun h => hx1 (Fin.ext (by dsimp at h ⊢; omega)))
-                  have hne2 : (⟨x.val - 1, by omega⟩ : Fin (N - 1)) ≠ ⟨j.val + 1, by omega⟩ :=
-                    Fin.ne_of_val_ne (fun h => hx2 (Fin.ext (by dsimp at h ⊢; omega)))
-                  dsimp only [σρ]
-                  rw [hy, dite_eq_right hx0, Equiv.swap_apply_of_ne_of_ne hne1 hne2]
-          rw [h1, h2, hsw]; exact (hlift_step _ _ _ _).symm
-        rw [← hsum_split]; exact hHw
-      by_cases hN3 : 3 ≤ N
-      · have heig : Module.End.HasEigenvalue
-            (toEuclideanLin (Hopen q' η' (N - 1)).hamiltonian) μ :=
-          Module.End.hasEigenvalue_of_hasEigenvector
-            ⟨Module.End.mem_eigenspace_iff.mpr hw'_eig, hw'_ne⟩
-        rcases (ManyBody.isGapped_zero_iff.mp (hγ'gap (by omega : 2 ≤ N - 1))).2 μ heig with
-            h0 | hle
-        · exact absurd h0 hμ0
-        · exact le_trans (Complex.real_le_real.mpr (min_le_right 1 γ')) hle
-      · have hzeroH : (Hopen q' η' (N - 1)).hamiltonian = 0 := by
-          rw [Interaction.hamiltonian]
-          exact Finset.sum_eq_zero fun j _ => absurd j.isLt (by omega)
-        rw [hzeroH, map_zero, LinearMap.zero_apply] at hw'_eig
-        exact absurd ((smul_eq_zero.mp hw'_eig.symm).resolve_right hw'_ne) hμ0
+        refine Eq.trans ?_ (congrArg (fun u : MSpace n (K + 2) => u (pvbsNonzeroLift e ∘ ρ)) hv)
+        rw [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q hη,
+          toEuclideanLin_pvbsMultiOpen_hamiltonian_apply _ hη']
+        exact Finset.sum_congr rfl fun k _ => (pvbsLocalStep_pvbsNonzeroLift e η _ _ _ _).symm)
+    have hσ' : pvbsNonzeroLift e ∘ (Fin.cons a ρ : Cfg _ (K + 2)) = σ :=
+      funext fun x => Fin.cases ha hρ x
+    rw [← hσ']
+    exact congrArg (fun u : MSpace _ (K + 2) => u (Fin.cons a ρ)) hu
 
 /-- **Complete open-chain phase-diagram dichotomy for the general `n`-species PVBS model.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ`, the full

@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
 
 /-!
 # Buffer radii at prescribed propagation error
@@ -16,6 +16,8 @@ logarithms of length and inverse precision. These scalar estimates support Osbor
 arXiv:quant-ph/0508031v2, equations (12)--(13), and Huang,
 arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 
@@ -99,7 +101,7 @@ theorem chainPropagationRadius_width_le (L : ℕ) {T epsilon : ℝ}
   have hxR : x ≤ R := by
     dsimp only [x, R]
     rw [hlogalpha]
-    nlinarith [le_abs_self (Real.log chainGridLRPrefactor)]
+    linarith [le_abs_self (Real.log chainGridLRPrefactor)]
   have hmax : max 0 x ≤ R := max_le hR hxR
   have hceil : (chainPropagationRadius L T epsilon : ℝ) ≤ 2 * max 0 x + 1 := by
     have hmono : chainPropagationRadius L T epsilon ≤ ⌈2 * max 0 x⌉₊ :=

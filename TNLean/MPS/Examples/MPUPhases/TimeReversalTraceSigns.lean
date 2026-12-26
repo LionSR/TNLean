@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 
 /-!
 # Trace signs of the example time-reversal gates
@@ -38,6 +40,8 @@ The traces are evaluated exactly over `ℤ` and transported to `ℂ` along the i
 * `MPOTensor.TimeReversalExamples.timeReversalSign_czx`, `timeReversalSign_one`,
   `timeReversalSign_I_smul_one`, `timeReversalSign_I_smul_czx`: the four signs.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix
@@ -133,23 +137,46 @@ private theorem timeReversalTrace_map (u v : Matrix Q Q ℤ) :
   rfl
 
 private theorem controlledZ_eq_map : controlledZ = controlledZZ.map ι := by
-  ext ⟨a, b⟩ ⟨c, e⟩
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-    simp [controlledZ, controlledZZ]
+  ext p q
+  by_cases h : p = q
+  · subst h
+    by_cases h₁ : p = (1, 1) <;> simp [controlledZ, controlledZZ, h₁]
+  · simp [controlledZ, controlledZZ, h]
 
 private theorem pauliXX_eq_map : pauliX ⊗ₖ pauliX = pauliXXZ.map ι := by
+  have hX (a b : Fin 2) : pauliX a b = if a = 1 - b then 1 else 0 := by
+    fin_cases a <;> fin_cases b <;> rfl
   ext ⟨a, b⟩ ⟨c, e⟩
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-    simp [pauliX, pauliXXZ, Matrix.kroneckerMap_apply]
+  rw [Matrix.kroneckerMap_apply, hX, hX, ite_zero_mul_ite_zero, mul_one]
+  simp [pauliXXZ]
 
 private theorem one_eq_map : (1 : Matrix Q Q ℂ) = (1 : Matrix Q Q ℤ).map ι :=
   (Matrix.map_one _ (map_zero ι) (map_one ι)).symm
 
+/-- The time-reversal trace over `ℤ` with the exchange of the two pairs carried out. -/
+private theorem timeReversalTraceZ_eq_sum (u v : Matrix Q Q ℤ) :
+    timeReversalTraceZ u v = ∑ p : Q₄, (middleZ v * (u ⊗ₖ u) * middleZ v) (p.2, p.1) p := by
+  rw [timeReversalTraceZ, Matrix.trace]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  rw [Matrix.diag_apply, Matrix.mul_apply, Finset.sum_eq_single (p.2, p.1)]
+  · simp [pairSwapZ]
+  · intro q _ hq
+    rw [pairSwapZ, Matrix.of_apply, ite_eq_right, zero_mul]
+    rintro ⟨h₁, h₂⟩
+    exact hq (Prod.ext h₂.symm h₁.symm)
+  · simp
+
 private theorem timeReversalTraceZ_czx :
     timeReversalTraceZ (controlledZZ * pauliXXZ) controlledZZ = -4 := by
+  have h : middleZ controlledZZ =
+      Matrix.diagonal fun p : Q₄ ↦ if p.1.2 = 1 ∧ p.2.1 = 1 then -1 else 1 := by
+    decide +kernel
+  simp only [timeReversalTraceZ_eq_sum, h, Matrix.mul_diagonal, Matrix.diagonal_mul]
   decide +kernel
 
 private theorem timeReversalTraceZ_one : timeReversalTraceZ 1 1 = 4 := by
+  have h : middleZ 1 = 1 := by decide +kernel
+  rw [timeReversalTraceZ_eq_sum, h, Matrix.one_kronecker_one, one_mul, one_mul]
   decide +kernel
 
 /-! ### The four signs -/

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+module
+
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Trees of register gates on blocks of any length
@@ -61,6 +64,8 @@ and the leaves of all the blocks by one unitary circuit
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16), the paragraph "Tree-RG circuit with
   measurements", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators
@@ -222,7 +227,7 @@ theorem nodeStart_add_le (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h +
     (hp : p < 2 ^ j) : nodeStart h w j p + (s + s) ≤ nodeStop h w j p := by
   have h1 := succ_mul_nodeLeaves_le hj hp
   have h2 := nodeLeaves_pos (h := h) j
-  refine leafOffset_add_le (by nlinarith) (hT.two_mul_le _ (by nlinarith))
+  refine leafOffset_add_le (by linarith) (hT.two_mul_le _ (by linarith))
 
 theorem nodeStop_le {j p : ℕ} (hj : j ≤ h + 1) (hp : p < 2 ^ j) :
     nodeStop h w j p ≤ leafOffset w (2 ^ (h + 1)) :=
@@ -235,7 +240,7 @@ theorem nodeStop_le_n (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h + 1)
 theorem even_nodeStop_sub (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h + 1)
     (hp : p < 2 ^ j) : Even (nodeStop h w j p - nodeStart h w j p) := by
   have h1 := succ_mul_nodeLeaves_le hj hp
-  exact even_leafOffset_sub (by nlinarith) fun i _ hi => hT.even i (by omega)
+  exact even_leafOffset_sub (by linarith) fun i _ hi => hT.even i (by omega)
 
 theorem nodeStop_le_nodeStart {j p p' : ℕ} (hpp : p < p') :
     nodeStop h w j p ≤ nodeStart h w j p' :=
@@ -342,7 +347,6 @@ theorem nodeWindow_injective₂ (hT : IsTreeLayout h s n w) {j : ℕ} (hj : j �
   subst hpp
   refine Prod.ext rfl (Fin.ext ?_)
   change t.val = t'.val
-  have := t.isLt; have := t'.isLt
   unfold nodeOffset at he'
   split_ifs at he' <;> omega
 
@@ -543,7 +547,6 @@ theorem treeRegGate_sites {j : ℕ} (b : Fin M) {p : ℕ} (hj : j ≤ h) (hp : p
   have hle := nodeStart_le_nodeOffset (hT b) (by omega : j ≤ h + 1) hp t
   have hoff : (treeRegGate hN hT X j b p hj hp).offset t =
       nodeOffset s h (w b) j p t - nodeStart h (w b) j p := by
-    have := t.isLt
     simp only [RegisterGate.offset, nodeOffset]
     split_ifs <;> omega
   rw [RegisterGate.sites, hoff, treeRegGate_a_add b hj hp (by omega), Function.comp_apply]

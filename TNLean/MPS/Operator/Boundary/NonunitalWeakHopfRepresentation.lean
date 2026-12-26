@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Isometric physical lifting of weak-Hopf representations
@@ -38,6 +43,8 @@ lifts along any isometry `J : Matrix (Fin d_enl) (Fin d_act) ℂ` (`Jᴴ * J = 1
 * `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix TensorProduct BigOperators
 open WithConv
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
@@ -56,7 +63,7 @@ namespace WeakHopfRepresentation
 variable [StarRing H] [StarModule ℂ H]
 
 /-- The physical conjugation linear map `x ↦ J * W.phys x * Jᴴ` for a matrix `J`. -/
-private def conjPhysLinearMap (W : WeakHopfRepresentation H d_act D)
+def conjPhysLinearMap (W : WeakHopfRepresentation H d_act D)
     (J : Matrix (Fin d_enl) (Fin d_act) ℂ) :
     H →ₗ[ℂ] Matrix (Fin d_enl) (Fin d_enl) ℂ where
   toFun x := J * W.phys x * Jᴴ
@@ -150,12 +157,6 @@ theorem isometricLift_rep (W : WeakHopfRepresentation H d_act D)
   rw [W.isometricLift_tensor J hJ, mpoWithBoundary_eq_physCloseN, mpoWithBoundary_eq_physCloseN,
     singleKrausMap_piKronecker_physCloseN]
 
-private theorem piKronecker_isIsometry (J : Matrix (Fin d_enl) (Fin d_act) ℂ)
-    (hJ : Jᴴ * J = 1) (n : ℕ) :
-    (Matrix.piKronecker fun _ : Fin n ↦ J)ᴴ * (Matrix.piKronecker fun _ : Fin n ↦ J) = 1 := by
-  rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-  simp [hJ, Matrix.piKronecker_one]
-
 /-- On `n` sites, the lifted nonunital average of a `J^{\otimes n}`-conjugated operator equals
 the `J^{\otimes n}`-conjugation of the active average. -/
 theorem isometricLift_averageMatrix_singleKrausMap (W : WeakHopfRepresentation H d_act D)
@@ -166,7 +167,7 @@ theorem isometricLift_averageMatrix_singleKrausMap (W : WeakHopfRepresentation H
       singleKrausMap (Matrix.piKronecker fun _ : Fin n ↦ J) (W.averageMatrix n P) := by
   let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
   let Jn := Matrix.piKronecker fun _ : Fin n ↦ J
-  have hJn : Jnᴴ * Jn = 1 := piKronecker_isIsometry J hJ n
+  have hJn : Jnᴴ * Jn = 1 := Matrix.piKronecker_const_isometry J hJ n
   rw [(W.isometricLift J hJ).averageMatrix_eq_sum 𝓡, W.averageMatrix_eq_sum 𝓡]
   simp only [singleKrausMap_apply, Matrix.mul_sum, Matrix.sum_mul]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

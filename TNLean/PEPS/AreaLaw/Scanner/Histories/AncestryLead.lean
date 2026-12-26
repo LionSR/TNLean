@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Lead and deterministic time windows of charge ancestries
@@ -16,6 +19,8 @@ count. Time here counts fill/charge pairs, not individual rounds.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 294–306, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -59,7 +64,7 @@ theorem front_speed (g r a b : ℕ) (side : Bool) (hn : 0 < S.n) (hab : a ≤ b)
   have haZ : (0 : ℤ) ≤ (fillCount a side % S.n : ℕ) := by positivity
   have hnZ : (0 : ℤ) < S.n := by exact_mod_cast hn
   simp only [front, nominalFront]
-  nlinarith
+  linarith
 
 omit [DecidableEq V] [Fintype I] [LinearOrder I] in
 private theorem ball_depth_step (side : Bool) (i : I) (x y : V)
@@ -133,14 +138,13 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
     intro he
     subst events
     simp only [ancestryFront, List.length_nil, Nat.cast_zero, mul_zero, add_zero] at hd
-    have hD : (0 : ℤ) ≤ S.D := by positivity
     omega
   obtain ⟨e₀, es, he⟩ := List.exists_cons_of_ne_nil hne
   subst events
   have ht₀ := h.time_lt S e₀ (by simp)
   have hm := S.front_mono g r side (Nat.succ_le_of_lt ht₀)
   simp only [ancestryFront] at hd
-  refine ⟨by simp, by nlinarith, ?_⟩
+  refine ⟨by simp, by linarith, ?_⟩
   intro e he
   have ht := h.time_lt S e he
   have horder : e₀.1 ≤ e.1 := by
@@ -148,14 +152,13 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
     · subst e; exact le_rfl
     · exact (List.pairwise_cons.mp (h.ordered S)).1 e he |>.le
   have hs := S.front_speed g r (e₀.1 + 1) k side hn (Nat.succ_le_of_lt ht₀)
-  have hD : (0 : ℤ) ≤ S.D := by positivity
   have hnZ : (0 : ℤ) < S.n := by exact_mod_cast hn
   have hoZ : (e₀.1 : ℤ) ≤ e.1 := by exact_mod_cast horder
   have hdelta : S.front g r k side - S.front g r (e₀.1 + 1) side ≤
       2 * S.r₀ * (e₀ :: es).length := by omega
   have hmul := mul_le_mul_of_nonneg_left hdelta (show (0 : ℤ) ≤ 2 * S.n by positivity)
   push_cast at hs
-  nlinarith
+  linarith
 
 end CollarScan
 

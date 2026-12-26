@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!
 # Constant gauges on swept vertex patches
@@ -20,6 +21,8 @@ These are auxiliary finite-patch identities. The figure's native geometry,
 four endpoints and partner strings are not instantiated here; no prescribed
 braiding transformation or parent-Hamiltonian assertion is made.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

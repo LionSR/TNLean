@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Scales, rounds, and scale facts of the collar scan (Proposition 9.2)
@@ -28,6 +31,8 @@ sphere `Θ` of the one-copy space is recorded as one finite measure (`ScanRound.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

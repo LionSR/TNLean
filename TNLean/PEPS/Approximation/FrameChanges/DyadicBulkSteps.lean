@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.AngularInformationBound
+module
+
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 
 /-!
 # Bulk births, deaths and the lens exchange, conditional on Proposition 3.4
@@ -43,6 +48,8 @@ of states `G` for which the angular scale holds; the ground vectors of the model
   Lemma 6.6 `lem:exchange`, lines 460–561; Proposition 3.4 `prop:angular`, `02-information.tex`,
   lines 635–658.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

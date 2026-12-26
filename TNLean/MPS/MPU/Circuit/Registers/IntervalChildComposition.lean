@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.Circuit.Model.CleanWorkspace
-import Mathlib.Data.Fin.Tuple.Embedding
-import Mathlib.Logic.Equiv.Set
-import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Columns of two disjoint interval implementations
@@ -24,6 +24,8 @@ products reduce to Kronecker products.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped Kronecker
@@ -181,10 +183,10 @@ theorem agreeOffPair_iff_outside_eq {d a b n : ℕ}
     funext s
     apply hxy s.val
     · intro i hi
-      apply s.2
+      apply s.property
       exact ⟨Fin.castAdd b i, by simpa only [Fin.Embedding.coe_append, Fin.append_left] using hi⟩
     · intro i hi
-      apply s.2
+      apply s.property
       exact ⟨Fin.natAdd a i, by simpa only [Fin.Embedding.coe_append, Fin.append_right] using hi⟩
   · intro hxy s he hf
     have hs : s ∉ Set.range (Fin.Embedding.append h) := by

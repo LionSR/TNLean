@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Domain-wall string operators and their exchange relation
@@ -25,7 +28,7 @@ end is built in the same way from `W_B e_{BA} Â + W_A e_{AB} B̂`. On `|ψ_A⟩
 and the string creates the state `|ψ(A-B-A)⟩` of `DWopmps`; on `|ψ_B⟩` the second terms act
 and it creates `|ψ(B-A-B)⟩`. Products of two strings, the exchange relation `signphysop` and
 the single-endpoint exchange `eq:z2int`, are compared in
-`TNLean/MPS/Symmetry/MPOSymmetry/DomainWallStringExchange.lean`.
+`TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallStringExchange.lean`.
 
 The string operator of this file acts on the periodic chain of `L = k + 1 + l + 1 + n` sites,
 with endpoints at the sites `k` and `k + 1 + l` (counted from zero) and the bulk `U` tensor on
@@ -56,6 +59,8 @@ blocks sites, which here is the choice of the physical alphabet.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

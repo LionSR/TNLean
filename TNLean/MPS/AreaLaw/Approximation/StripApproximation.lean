@@ -3,16 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
-import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
+public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Physical-site snake prefixes of a bounded-width strip
@@ -25,6 +23,8 @@ This develops a strip extension of the one-dimensional note, using its marginal
 tail bound and sequential truncation argument. It does not treat the
 strip as a chain of `q^w`-dimensional sites.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -52,13 +52,13 @@ theorem regionEntropy_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
   let P := stripInterval L w 0 (k / w)
   let D := snakePrefix L w k \ P
   have hPD : P ∪ D = snakePrefix L w k :=
-    Finset.union_sdiff_of_subset (stripInterval_subset_snakePrefix hw)
+    Finset.union_sdiff_of_subset stripInterval_subset_snakePrefix
   have hu := ManyBody.regionEntropy_union_le _ Ω hΩ _ _
     (show Disjoint P D from Finset.disjoint_sdiff)
   rw [hPD] at hu
   have hP := regionEntropy_stripInterval_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan 0 (k / w)
   have hD := ManyBody.regionEntropy_le_card_mul_log hΩ D
-  have hcard : (D.card : ℝ) ≤ w := by exact_mod_cast card_snakePrefix_sdiff_le hw
+  have hcard : (D.card : ℝ) ≤ w := by exact_mod_cast card_snakePrefix_sdiff_le
   have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hb := hD.trans (mul_le_mul_of_nonneg_right hcard hlog)
   linarith only [hu, hP, hb]
@@ -71,20 +71,20 @@ noncomputable def stripPrefixBudgetConst (q R : ℕ) : ℝ :=
 /-- Prefix budgets grow linearly in width, including cuts inside a column. -/
 theorem cutLogBudget_stripSnakePrefix_le {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤ w)
     (L R k : ℕ) :
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) (fun _ ↦ q)
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) (fun _ ↦ q)
         (snakePrefix L w k) ≤
       stripPrefixBudgetConst q R * w := by
   have hc : ((ManyBody.crossingTerms
-      (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1)
+      (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val)
       (snakePrefix L w k)).card : ℝ) ≤
       (((R + 1) * 2 ^ (2 * R * (R + 1))) * w : ℕ) := by
     exact_mod_cast card_crossingTerms_stripPrefix_le (snakePrefix L w k)
-      (stripInterval_subset_snakePrefix hw) (snakePrefix_subset_stripInterval hw)
+      stripInterval_subset_snakePrefix snakePrefix_subset_stripInterval
   have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
   refine (ManyBody.cutLogBudget_le_card hq _).trans ?_
   unfold stripPrefixBudgetConst
   push_cast at hc ⊢
-  nlinarith only [mul_le_mul_of_nonneg_right hc
+  linarith only [mul_le_mul_of_nonneg_right hc
     (sq_nonneg (Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))))), hw']
 
 open scoped Matrix.Norms.L2Operator in
@@ -104,19 +104,19 @@ theorem surprisalTail_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
         (-(u / (32 * Real.sqrt ((1 + J / Δ) * (stripPrefixBudgetConst q R * w))))) := by
   let A := snakePrefix L w k
   let budget := Entropy.cutLogBudget
-    (ManyBody.crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) A)
-    (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ fun X ↦ X.1)
+    (ManyBody.crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) A)
+    (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ fun X ↦ X.val)
   have hb : budget ≤ stripPrefixBudgetConst q R * w :=
     cutLogBudget_stripSnakePrefix_le hq hw L R k
   have hb1 : 1 ≤ budget := Entropy.one_le_cutLogBudget _ _
   have hθ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have hs : 0 < Real.sqrt ((1 + J / Δ) * budget) := Real.sqrt_pos.mpr (by nlinarith)
+  have hs : 0 < Real.sqrt ((1 + J / Δ) * budget) := Real.sqrt_pos.mpr (by nlinarith only [hb1, hθ])
   have heig : toEuclideanLin (∑ X, h.term X) Ω = (E₀ : ℂ) • Ω :=
     ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   have hgap := hgap.posSemidef_sub_smul_one
       (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
   have ht := Entropy.surprisalTail_cut_le (n := fun _ : ↥(rectangularDomain L w) ↦ q)
-    (h := h.term) (D := fun X ↦ X.1) (B := A)
+    (h := h.term) (D := fun X ↦ X.val) (B := A)
     (fun X ↦ (h.mem X))
     hh hJ hhJ hΩ hΔ heig hgap (ManyBody.regionState_eq_partialTraceRight_cutVector A Ω).symm
     (ManyBody.regionState_isHermitian A Ω) u
@@ -176,104 +176,6 @@ theorem surprisalTail_stripSnakeState_le {L w q R : ℕ} {J Δ : ℝ}
     exact congrArg Matrix.charpoly hrho
   rw [he, Entropy.surprisalTail_submatrix_equiv, regionEntropy_stripSnakeState]
   exact surprisalTail_stripSnakePrefix_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan k u hu
-
-/-- Sequential truncation and normalization from uniform prefix entropy bounds and the
-two-sided surprisal tail at the chosen width. Source: the one-dimensional note,
-Section 7, proof of Theorem B, with abstract entropy and concentration constants. -/
-private theorem strip_approximation_of_prefix_bounds
-    {q : ℕ} {C s : ℝ} (hC : 0 ≤ C) (hs : 0 < s)
-    {L : ℕ} (hL : 1 ≤ L)
-    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (hS : ∀ k : ℕ,
-      ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k) ≤ C)
-    (htail :
-      let w : ℝ := 64 * s * Real.log (2 * (L : ℝ) * tailPrefactorRoot / ε)
-      0 ≤ w → ∀ k ∈ Finset.Ico 1 L,
-        Entropy.surprisalTail
-          (ManyBody.regionState_isHermitian
-            (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
-          (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w ≤
-          2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(w / (32 * s)))) :
-    ∃ Φ : EuclideanSpace ℂ (Fin L → Fin q), ‖Φ‖ = 1 ∧
-      IsOpenMPS L q
-        ⌊Real.exp (C + 64 * s * Real.log (2 * (L : ℝ) * tailPrefactorRoot / ε))⌋₊
-        (fun x ↦ Φ x) ∧ ‖Φ - Ω‖ ≤ ε := by
-  classical
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  have hLpos : (0 : ℝ) < L := by linarith
-  set y : ℝ := 2 * (L : ℝ) * tailPrefactorRoot / ε
-  have hy : 1 < y := by
-    dsimp [y]
-    apply (lt_div_iff₀ hε).2
-    have hroot := one_lt_tailPrefactorRoot
-    have := mul_le_mul_of_nonneg_right hL' tailPrefactorRoot_pos.le
-    nlinarith
-  set w : ℝ := 64 * s * Real.log y
-  have hw0 : 0 ≤ w := by
-    dsimp [w]
-    exact mul_nonneg (by positivity) (Real.log_nonneg hy.le)
-  -- the sequential truncation
-  obtain ⟨Φ₀, hrank, hdist⟩ := exists_sequentialTruncation Ω hΩ w
-  -- the distance
-  have hsum : ∑ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
-      (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
-      (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w) ≤
-      ((L : ℝ) - 1) * (ε / (2 * (L : ℝ))) := by
-    have hone : Real.sqrt (2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(w / (32 * s)))) =
-        ε / (2 * (L : ℝ)) := by
-      have hexp : Real.exp (-(w / (32 * s))) = y⁻¹ ^ 2 := by
-        have hw : w / (32 * s) = 2 * Real.log y := by
-          dsimp [w]
-          field_simp
-          ring
-        rw [hw, show -(2 * Real.log y) = Real.log (y⁻¹ ^ 2) by
-          rw [Real.log_pow, Real.log_inv]; push_cast; ring,
-          Real.exp_log (by positivity)]
-      rw [hexp, ← tailPrefactorRoot_sq]
-      have hroot := tailPrefactorRoot_pos
-      have : tailPrefactorRoot ^ 2 * y⁻¹ ^ 2 = (ε / (2 * (L : ℝ))) ^ 2 := by
-        dsimp [y]
-        field_simp
-      rw [this, Real.sqrt_sq (by positivity)]
-    have hterm : ∀ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
-        (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
-        (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w) ≤
-        ε / (2 * (L : ℝ)) := fun k hk ↦ by
-      rw [← hone]
-      exact Real.sqrt_le_sqrt (htail hw0 k hk)
-    refine (Finset.sum_le_card_nsmul _ _ _ hterm).trans ?_
-    rw [Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hL, Nat.cast_one]
-  have hδ : ‖Ω - Φ₀‖ ≤ ε / 2 := by
-    refine hdist.trans (hsum.trans ?_)
-    rw [show ((L : ℝ) - 1) * (ε / (2 * (L : ℝ))) =
-        ((L : ℝ) - 1) * ε / (2 * (L : ℝ)) by ring,
-      div_le_iff₀ (by positivity)]
-    nlinarith
-  have hδ' : ε / 2 ≤ 1 / 2 := by linarith
-  -- normalization
-  have hΦ₀norm : 1 - ε / 2 ≤ ‖Φ₀‖ := by
-    have := norm_sub_norm_le Ω Φ₀
-    linarith
-  have hΦ₀pos : 0 < ‖Φ₀‖ := by linarith
-  set Φ₁ : EuclideanSpace ℂ (Fin L → Fin q) := (‖Φ₀‖ : ℂ)⁻¹ • Φ₀ with hΦ₁def
-  have hΦ₁norm : ‖Φ₁‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hΦ₀pos)
-  have hΦ₁dist : ‖Φ₁ - Ω‖ ≤ ε := by
-    have h := norm_inv_norm_smul_sub_le_two_mul hΩ (norm_pos_iff.mp hΦ₀pos)
-    rw [← hΦ₁def, norm_sub_rev Φ₀ Ω] at h
-    linarith
-  -- the matrix product structure
-  have hD : ∀ k, (ManyBody.cutMatrix (interval L 0 k) Φ₀).rank ≤ ⌊Real.exp (C + w)⌋₊ := by
-    intro k
-    apply Nat.le_floor
-    refine (hrank k).trans (max_le ?_ ?_)
-    · exact Real.one_le_exp (by linarith)
-    · exact Real.exp_le_exp.mpr (by linarith [hS k])
-  have hmps₀ := isOpenMPS_of_cutMatrix_rank_le Φ₀ hD
-  refine ⟨Φ₁, hΦ₁norm, ?_, hΦ₁dist⟩
-  have := hmps₀.smul (‖Φ₀‖ : ℂ)⁻¹
-  convert this using 2 with x
-  simp [hΦ₁def]
 
 /-- The coefficient of the polynomial length exponent in the strip MPS bound. -/
 noncomputable def stripApproximationExponent (q R : ℕ) : ℝ :=
@@ -343,7 +245,7 @@ private theorem strip_bond_bound {q R L w : ℕ} {J Δ : ℝ}
   have hwidth : 64 * (Real.sqrt b * t * w) * (Real.log (w : ℝ) + K) ≤
       64 * Real.sqrt b * (K + 1) * t * (w : ℝ) ^ 2 := by
     have hKwidth : Real.log (w : ℝ) + K ≤ (K + 1) * w := by
-      nlinarith only [hlogw', mul_nonneg hK (sub_nonneg.mpr hw')]
+      linarith only [hlogw', mul_nonneg hK (sub_nonneg.mpr hw')]
     have hh := mul_le_mul_of_nonneg_left hKwidth
       (show 0 ≤ 64 * Real.sqrt b * t * w by positivity)
     nlinarith only [hh]
@@ -360,7 +262,7 @@ private theorem strip_bond_bound {q R L w : ℕ} {J Δ : ℝ}
     t * (w : ℝ) ^ 2 + Real.log (L : ℝ) * (128 * Real.sqrt b * Real.sqrt t * w)
   dsimp only [s] at hlen hrest
   dsimp only [t, b] at hlen hrest hwidth hsites ⊢
-  nlinarith only [hlen, hrest, hwidth, hsites]
+  linarith only [hlen, hrest, hwidth, hsites]
 
 /-- Normalized MPS approximation of the physical strip ground vector. The bond is on
 `L*w` sites of dimension `q` in the explicit column-snake order, and the error is measured
@@ -390,7 +292,6 @@ theorem exists_stripMPS_norm_sub_le {L w q R : ℕ} {J Δ : ℝ}
     positivity
   have hs : 0 < s := by
     apply Real.sqrt_pos.mpr
-    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
     have : 0 < 1 + J / Δ := by linarith only [hθ]
     positivity
   have hN : 1 ≤ L * w := (Nat.mul_le_mul hL hw)
@@ -405,7 +306,8 @@ theorem exists_stripMPS_norm_sub_le {L w q R : ℕ} {J Δ : ℝ}
     intro k
     rw [regionEntropy_stripSnakeState]
     exact regionEntropy_stripSnakePrefix_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan k
-  obtain ⟨Ψ, hΨ, hmps, hdist⟩ := strip_approximation_of_prefix_bounds hC hs hN hΩs hε hε1 hS
+  obtain ⟨Ψ, hΨ, hmps, hdist⟩ := exists_isOpenMPS_norm_sub_le_of_prefix_bounds hC hs hN hΩs
+      hε hε1 hS
     (fun hu k _ ↦ surprisalTail_stripSnakeState_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan k _ hu)
   let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (ManyBody.siteConfigurationEquiv (X := fun _ : ↥(rectangularDomain L w) ↦ Fin q)

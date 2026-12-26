@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # The determinants of conjugation-invariant gates along a gate path
@@ -33,6 +42,8 @@ read off locally from `conj(u) u†`.
   exact equivalence between existence of an unblocked conjugation-invariant gate path and
   equality of the normal-form case and both gate determinants for even ranks.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -536,10 +547,12 @@ unitary gates `u(p), v(p)` joining standard forms of `W₁` and `W₂` through c
 MPUs if and only if `(u₁, v₁)` and `(u₂, v₂)` lie in the same case (both orthogonal or both
 symplectic) and have equal determinants `det u₁ = det u₂` and `det v₁ = det v₂`.
 
-This isolates the exact remaining gap for the "only if" direction of Theorem
-`prop:conjsym-strict-equiv` (arXiv:1703.09188, lines 1480--1546): that direction is equivalent to
-the unblocked forward direction of Lemma `lem:equivalent-symmetry` for complex conjugation at even
-ranks. See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
+The right-hand side is the classification printed in Theorem `prop:conjsym-strict-equiv`
+(arXiv:1703.09188, lines 1480--1546), whose "only if" direction is therefore equivalent to the
+unblocked forward direction of Lemma `lem:equivalent-symmetry` for complex conjugation at even
+ranks. Both are false: see `not_printed_conjsym_strict_equiv`,
+`not_unblocked_symmetry_path_criterion_conjugation` and
+`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
 theorem exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even
     (hℓ : Even ℓ) (hr : Even r) {D₁ D₂ : ℕ}
     {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}

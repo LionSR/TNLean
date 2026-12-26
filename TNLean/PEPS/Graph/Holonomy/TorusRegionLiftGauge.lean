@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import Mathlib.Algebra.Group.Commute.Basic
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+import Mathlib.Tactic.Group
 
 /-!
 # Native torus closure gauges on integer-lifted regions
@@ -16,11 +18,8 @@ horizontal and vertical unit step. For commuting closure labels, its integer
 deck coordinates give an explicit vertex gauge removing every internal closure
 operator, including operators on the original seams.
 
-**Scope restriction (supplied integer lift):** This is an auxiliary algebraic
-consequence of a geometric lift, not a definition of a disk or a formalization of
-SCP10 Theorem 6.9. Establishing such lifts from the topology of arbitrary disk
-regions, and removing the sector-dependent boundary transport by operations on
-the complement, remain separate steps. See
+**Scope restriction (supplied integer lift):** This is an auxiliary algebraic consequence of a
+geometric lift, not a definition of a disk or a formalization of SCP10 Theorem 6.9. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, seam deformation
@@ -34,15 +33,14 @@ as required by the existing simple-graph realization of the native bonds.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*} [Group G]
 
@@ -51,11 +49,11 @@ are integer projection and unit-step equations, independent of any group or
 closure operator. They do not assert that the region is a disk. -/
 def IsTorusRegionIntegerLift (R : Finset (TorusVertex width height))
     (L : {v // v ∈ R} → ℤ × ℤ) : Prop :=
-  (∀ v, (((L v).1 : ZMod width), ((L v).2 : ZMod height)) = v.1) ∧
-    (∀ (v : {v // v ∈ R}) (he : (v.1.1 + 1, v.1.2) ∈ R),
-      L ⟨(v.1.1 + 1, v.1.2), he⟩ = ((L v).1 + 1, (L v).2)) ∧
-    (∀ (v : {v // v ∈ R}) (hn : (v.1.1, v.1.2 + 1) ∈ R),
-      L ⟨(v.1.1, v.1.2 + 1), hn⟩ = ((L v).1, (L v).2 + 1))
+  (∀ v, (((L v).1 : ZMod width), ((L v).2 : ZMod height)) = v.val) ∧
+    (∀ (v : {v // v ∈ R}) (he : (v.val.1 + 1, v.val.2) ∈ R),
+      L ⟨(v.val.1 + 1, v.val.2), he⟩ = ((L v).1 + 1, (L v).2)) ∧
+    (∀ (v : {v // v ∈ R}) (hn : (v.val.1, v.val.2 + 1) ∈ R),
+      L ⟨(v.val.1, v.val.2 + 1), hn⟩ = ((L v).1, (L v).2 + 1))
 
 /-- A rightward integer step changes its deck coordinate exactly at the native
 periodic seam. This is the arithmetic transition used in SCP10 seam deformation,
@@ -112,11 +110,11 @@ omit [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 native horizontal seam. -/
 theorem torusRegionLiftGauge_right {R : Finset (TorusVertex width height)}
     {L : {v // v ∈ R} → ℤ × ℤ} (hL : IsTorusRegionIntegerLift R L)
-    (g h : G) (v : {v // v ∈ R}) (he : (v.1.1 + 1, v.1.2) ∈ R) :
-    torusRegionLiftGauge R L g h ⟨(v.1.1 + 1, v.1.2), he⟩ =
-      torusHorizontalClosureElement h v.1 * torusRegionLiftGauge R L g h v := by
+    (g h : G) (v : {v // v ∈ R}) (he : (v.val.1 + 1, v.val.2) ∈ R) :
+    torusRegionLiftGauge R L g h ⟨(v.val.1 + 1, v.val.2), he⟩ =
+      torusHorizontalClosureElement h v.val * torusRegionLiftGauge R L g h v := by
   have hx := congrArg Prod.fst (hL.1 v)
-  have hd := int_ediv_step_eq_add_seam_indicator (L v).1 v.1.1 hx
+  have hd := int_ediv_step_eq_add_seam_indicator (L v).1 v.val.1 hx
   simp only [torusRegionLiftGauge, hL.2.1 v he, hd,
     torusHorizontalClosureElement]
   split_ifs with hw
@@ -131,11 +129,11 @@ horizontal power. -/
 theorem torusRegionLiftGauge_up {R : Finset (TorusVertex width height)}
     {L : {v // v ∈ R} → ℤ × ℤ} (hL : IsTorusRegionIntegerLift R L)
     (g h : G) (hgh : Commute g h) (v : {v // v ∈ R})
-    (hn : (v.1.1, v.1.2 + 1) ∈ R) :
-    torusRegionLiftGauge R L g h ⟨(v.1.1, v.1.2 + 1), hn⟩ =
-      (torusVerticalClosureElement g v.1)⁻¹ * torusRegionLiftGauge R L g h v := by
+    (hn : (v.val.1, v.val.2 + 1) ∈ R) :
+    torusRegionLiftGauge R L g h ⟨(v.val.1, v.val.2 + 1), hn⟩ =
+      (torusVerticalClosureElement g v.val)⁻¹ * torusRegionLiftGauge R L g h v := by
   have hy := congrArg Prod.snd (hL.1 v)
-  have hd := int_ediv_step_eq_add_seam_indicator (L v).2 v.1.2 hy
+  have hd := int_ediv_step_eq_add_seam_indicator (L v).2 v.val.2 hy
   simp only [torusRegionLiftGauge, hL.2.2 v hn, hd,
     torusVerticalClosureElement]
   split_ifs with hw
@@ -149,21 +147,21 @@ the conclusion follows from the supplied integer unit-step equations. -/
 theorem torusRegionLiftGauge_gradient {R : Finset (TorusVertex width height)}
     {L : {v // v ∈ R} → ℤ × ℤ} (hL : IsTorusRegionIntegerLift R L)
     (g h : G) (hgh : Commute g h)
-    (e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R}) :
-    torusRegionLiftGauge R L g h ⟨e.1.1.2, e.2.2⟩ *
-      (torusRegionLiftGauge R L g h ⟨e.1.1.1, e.2.1⟩)⁻¹ =
-        torusClosureEdgeAssignment g h e.1 := by
+    (e : {e : Edge (torusGraph width height) // e.val.1 ∈ R ∧ e.val.2 ∈ R}) :
+    torusRegionLiftGauge R L g h ⟨e.val.val.2, e.property.2⟩ *
+      (torusRegionLiftGauge R L g h ⟨e.val.val.1, e.property.1⟩)⁻¹ =
+        torusClosureEdgeAssignment g h e.val := by
   rcases e with ⟨e, he⟩
   obtain ⟨p, rfl⟩ := torusEdgeEquiv.surjective e
   rcases p with v | v
-  · change (torusRightEdge v).1.1 ∈ R ∧ (torusRightEdge v).1.2 ∈ R at he
-    change torusRegionLiftGauge R L g h ⟨(torusRightEdge v).1.2, he.2⟩ *
-      (torusRegionLiftGauge R L g h ⟨(torusRightEdge v).1.1, he.1⟩)⁻¹ =
+  · change (torusRightEdge v).val.1 ∈ R ∧ (torusRightEdge v).val.2 ∈ R at he
+    change torusRegionLiftGauge R L g h ⟨(torusRightEdge v).val.2, he.2⟩ *
+      (torusRegionLiftGauge R L g h ⟨(torusRightEdge v).val.1, he.1⟩)⁻¹ =
         torusClosureEdgeAssignment g h (torusRightEdge v)
     rw [torusClosureEdgeAssignment_right]
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨ht, hh⟩ | ⟨ht, hh⟩
-    · change (torusRightEdge v).1.1 = v at ht
-      change (torusRightEdge v).1.2 = (v.1 + 1, v.2) at hh
+    · change (torusRightEdge v).val.1 = v at ht
+      change (torusRightEdge v).val.2 = (v.1 + 1, v.2) at hh
       have hv : v ∈ R := ht ▸ he.1
       have hn : (v.1 + 1, v.2) ∈ R := hh ▸ he.2
       have hs := torusRegionLiftGauge_right hL g h ⟨v, hv⟩ hn
@@ -173,22 +171,22 @@ theorem torusRegionLiftGauge_gradient {R : Finset (TorusVertex width height)}
       · simp only [ht, hh]
         rw [hs]
         simp [torusHorizontalClosureElement, hw]
-    · change (torusRightEdge v).1.1 = (v.1 + 1, v.2) at ht
-      change (torusRightEdge v).1.2 = v at hh
+    · change (torusRightEdge v).val.1 = (v.1 + 1, v.2) at ht
+      change (torusRightEdge v).val.2 = v at hh
       have hv : v ∈ R := hh ▸ he.2
       have hn : (v.1 + 1, v.2) ∈ R := ht ▸ he.1
       have hs := torusRegionLiftGauge_right hL g h ⟨v, hv⟩ hn
       simp only [ht, hh]
       rw [hs]
       group
-  · change (torusUpEdge v).1.1 ∈ R ∧ (torusUpEdge v).1.2 ∈ R at he
-    change torusRegionLiftGauge R L g h ⟨(torusUpEdge v).1.2, he.2⟩ *
-      (torusRegionLiftGauge R L g h ⟨(torusUpEdge v).1.1, he.1⟩)⁻¹ =
+  · change (torusUpEdge v).val.1 ∈ R ∧ (torusUpEdge v).val.2 ∈ R at he
+    change torusRegionLiftGauge R L g h ⟨(torusUpEdge v).val.2, he.2⟩ *
+      (torusRegionLiftGauge R L g h ⟨(torusUpEdge v).val.1, he.1⟩)⁻¹ =
         torusClosureEdgeAssignment g h (torusUpEdge v)
     rw [torusClosureEdgeAssignment_up]
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨ht, hh⟩ | ⟨ht, hh⟩
-    · change (torusUpEdge v).1.1 = v at ht
-      change (torusUpEdge v).1.2 = (v.1, v.2 + 1) at hh
+    · change (torusUpEdge v).val.1 = v at ht
+      change (torusUpEdge v).val.2 = (v.1, v.2 + 1) at hh
       have hv : v ∈ R := ht ▸ he.1
       have hn : (v.1, v.2 + 1) ∈ R := hh ▸ he.2
       have hs := torusRegionLiftGauge_up hL g h hgh ⟨v, hv⟩ hn
@@ -198,8 +196,8 @@ theorem torusRegionLiftGauge_gradient {R : Finset (TorusVertex width height)}
       · simp only [ht, hh]
         rw [hs]
         simp [torusVerticalClosureElement, hw]
-    · change (torusUpEdge v).1.1 = (v.1, v.2 + 1) at ht
-      change (torusUpEdge v).1.2 = v at hh
+    · change (torusUpEdge v).val.1 = (v.1, v.2 + 1) at ht
+      change (torusUpEdge v).val.2 = v at hh
       have hv : v ∈ R := hh ▸ he.2
       have hn : (v.1, v.2 + 1) ∈ R := ht ▸ he.1
       have hs := torusRegionLiftGauge_up hL g h hgh ⟨v, hv⟩ hn
@@ -211,72 +209,11 @@ theorem torusRegionLiftGauge_gradient {R : Finset (TorusVertex width height)}
 theorem regularRegionGaugeResidual_torusRegionLiftGauge {R : Finset (TorusVertex width height)}
     {L : {v // v ∈ R} → ℤ × ℤ} (hL : IsTorusRegionIntegerLift R L)
     (g h : G) (hgh : Commute g h)
-    (e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R}) :
+    (e : {e : Edge (torusGraph width height) // e.val.1 ∈ R ∧ e.val.2 ∈ R}) :
     regularRegionGaugeResidual R (torusRegionLiftGauge R L g h)
       (torusClosureEdgeAssignment g h) e = 1 := by
   unfold regularRegionGaugeResidual
   rw [← torusRegionLiftGauge_gradient hL g h hgh e]
-  group
-
-/-- Right normalization at a root preserves every native edge gradient. -/
-def torusRegionLiftRootGauge (R : Finset (TorusVertex width height))
-    (L : {v // v ∈ R} → ℤ × ℤ) (g h : G) (o : {v // v ∈ R}) :
-    RootedGroupLabels (G := G) o :=
-  ⟨fun v => torusRegionLiftGauge R L g h v * (torusRegionLiftGauge R L g h o)⁻¹,
-    by simp⟩
-
-/-- Root normalization does not change the native closure gradient. -/
-theorem torusRegionLiftRootGauge_gradient {R : Finset (TorusVertex width height)}
-    {L : {v // v ∈ R} → ℤ × ℤ} (hL : IsTorusRegionIntegerLift R L)
-    (g h : G) (hgh : Commute g h) (o : {v // v ∈ R})
-    (e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R}) :
-    (torusRegionLiftRootGauge R L g h o).1 ⟨e.1.1.2, e.2.2⟩ *
-      ((torusRegionLiftRootGauge R L g h o).1 ⟨e.1.1.1, e.2.1⟩)⁻¹ =
-        torusClosureEdgeAssignment g h e.1 := by
-  change (_ * _) * (_ * _)⁻¹ = _
-  calc
-    _ = torusRegionLiftGauge R L g h ⟨e.1.1.2, e.2.2⟩ *
-        (torusRegionLiftGauge R L g h ⟨e.1.1.1, e.2.1⟩)⁻¹ := by group
-    _ = _ := torusRegionLiftGauge_gradient hL g h hgh e
-
-/-- On any spanning tree the native normalized tree gauge equals the explicit
-normalized integer-lift gauge. Hence the result applies to the gauge used in
-the actual spanning-tree contraction formula. -/
-theorem regularRegionTreeGauge_eq_torusRegionLiftRootGauge [Fintype G]
-    {R : Finset (TorusVertex width height)} {L : {v // v ∈ R} → ℤ × ℤ}
-    (hL : IsTorusRegionIntegerLift R L)
-    (T : SimpleGraph {v : TorusVertex width height // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ (torusGraph width height).induce (R : Set (TorusVertex width height)))
-    (htree : T.IsTree) (o : {v // v ∈ R}) (g h : G) (hgh : Commute g h) :
-    regularRegionTreeGauge R T hT htree o (torusClosureEdgeAssignment g h) =
-      torusRegionLiftRootGauge R L g h o := by
-  apply (rootedTreeGradientEquiv T htree o).injective
-  funext f
-  change (regularRegionTreeGauge R T hT htree o (torusClosureEdgeAssignment g h)).1 f.1.2 *
-      ((regularRegionTreeGauge R T hT htree o (torusClosureEdgeAssignment g h)).1 f.1.1)⁻¹ =
-    (torusRegionLiftRootGauge R L g h o).1 f.1.2 *
-      ((torusRegionLiftRootGauge R L g h o).1 f.1.1)⁻¹
-  let e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R} :=
-    ⟨⟨(f.1.1.1, f.1.2.1), f.2.1, hT f.2.2⟩, f.1.1.2, f.1.2.2⟩
-  exact (regularRegionTreeGauge_gradient R T hT htree o
-    (torusClosureEdgeAssignment g h) e f.2.2).trans
-      (torusRegionLiftRootGauge_gradient hL g h hgh o e).symm
-
-/-- Every cycle residual in the actual native spanning-tree coordinates is the
-identity for commuting closures on a supplied integer-lifted region. -/
-theorem regularRegionTreeCycleResidual_torusClosure_eq_one [Fintype G]
-    {R : Finset (TorusVertex width height)} {L : {v // v ∈ R} → ℤ × ℤ}
-    (hL : IsTorusRegionIntegerLift R L)
-    (T : SimpleGraph {v : TorusVertex width height // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ (torusGraph width height).induce (R : Set (TorusVertex width height)))
-    (htree : T.IsTree) (o : {v // v ∈ R}) (g h : G) (hgh : Commute g h)
-    (e : {e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}) :
-    regularRegionTreeCycleResidual R T hT htree o (torusClosureEdgeAssignment g h) e = 1 := by
-  unfold regularRegionTreeCycleResidual
-  rw [regularRegionTreeGauge_eq_torusRegionLiftRootGauge hL T hT htree o g h hgh]
-  unfold regularRegionGaugeResidual
-  rw [← torusRegionLiftRootGauge_gradient hL g h hgh o e.1]
   group
 
 end TNLean.PEPS

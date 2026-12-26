@@ -3,9 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
+public import TNLean.MPS.Tensor.Chain.Interval
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Kraus.Transfer
 
 /-!
 # An intrinsic inhomogeneous long-range MPS class with a uniform coherent-pair rate
@@ -38,11 +50,9 @@ double-logarithmic `O(log(log(N / ε) + 1))` measurement-tree theorem
 (`InhomogeneousLongRangeTree`), as well as eventual-`N` corollaries requiring no short-ring
 nonvanishing premise.
 
-**Scope restriction (explicit ordered multi-sector mixing class):** the quantitative
-multi-sector ordered-mixing conditions of `IsInhomogeneousLongRangeSectorMixing` are
-sufficient conditions specifying an explicit inhomogeneous long-range class; they are not
-derived from the single concluding sentence after eq. (19) of arXiv:2307.01696, which states
-no class definition or uniform rate. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+These conditions are sufficient for the coherent-pair approximation that defines the
+inhomogeneous long-range class of arXiv:2307.01696, and give it a rate; they are not necessary.
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## References
 
@@ -50,6 +60,8 @@ no class definition or uniform rate. See `docs/paper-gaps/mswc24_inhomogeneous_l
   and Supplemental Material, eqs. (S2)–(S12).
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker
@@ -124,7 +136,7 @@ private theorem abs_norm_chainState_sq_sub_sum_weight_le {d D N b : ℕ} [NeZero
   have hR : ∀ j, ‖R j‖ ≤ 1 := fun j => by
     dsimp [R]
     rw [norm_prod]
-    exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
   have hbD : b ≤ D := card_sector_le_ambient hdisj hDj
   have hDjD : ∀ j, Dj j ≤ D := fun j => card_sector_dim_le_ambient hι j
   have hdiff :
@@ -183,31 +195,23 @@ private theorem abs_norm_chainState_sq_sub_sum_weight_le {d D N b : ℕ} [NeZero
           rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
             Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
           have h1 : ‖R j‖ ^ 2 ≤ 1 := by
-            nlinarith [hR j, norm_nonneg (R j)]
+            nlinarith only [hR j, norm_nonneg (R j)]
           have h2 : |‖chainState (Aj j)‖ ^ 2 - 1| ≤ (D : ℝ) ^ 2 * δ := by
             refine (abs_norm_chainState_sq_sub_one_le_transferMatrix (Aj j) (σ j)
               (hσ j) (htr j)).trans ?_
             exact mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr (hDjD j)) 2)
               (hdiag j) (norm_nonneg _) (by positivity)
-          calc ‖R j‖ ^ 2 * |‖chainState (Aj j)‖ ^ 2 - 1|
-              ≤ 1 * ((D : ℝ) ^ 2 * δ) := mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
-            _ = (D : ℝ) ^ 2 * δ := one_mul _
+          exact (mul_le_mul h1 h2 (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
         · rw [norm_mul, norm_mul, norm_star]
           have h1 : ‖R j‖ * ‖R k‖ ≤ 1 :=
             (mul_le_mul (hR j) (hR k) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
           have h2 : ‖⟪chainState (Aj j), chainState (Aj k)⟫_ℂ‖ ≤ (D : ℝ) ^ 2 * δ := by
             refine (norm_inner_chainState_le_mixedMapLM (Aj j) (Aj k)).trans ?_
             have hdim : (Dj k : ℝ) * (Dj j : ℝ) ≤ (D : ℝ) ^ 2 := by
-              calc (Dj k : ℝ) * (Dj j : ℝ) ≤ (D : ℝ) * (D : ℝ) := by
-                    gcongr
-                    · exact hDjD k
-                    · exact hDjD j
-                _ = (D : ℝ) ^ 2 := by ring
+              rw [sq]; gcongr <;> exact hDjD _
             exact mul_le_mul hdim (hoff j k hjk) (ContinuousLinearMap.opNorm_nonneg _)
               (by positivity)
-          calc ‖R j‖ * ‖R k‖ * ‖⟪chainState (Aj j), chainState (Aj k)⟫_ℂ‖
-              ≤ 1 * ((D : ℝ) ^ 2 * δ) := mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
-            _ = (D : ℝ) ^ 2 * δ := one_mul _
+          exact (mul_le_mul h1 h2 (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
     _ = (b : ℝ) ^ 2 * ((D : ℝ) ^ 2 * δ) := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -243,7 +247,78 @@ theorem chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing {d D N : ℕ}
   intro hz
   rw [hz, norm_zero, zero_pow two_ne_zero, zero_sub, abs_neg,
     abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hwhole
-  linarith
+  linarith only [hc₀, hsmall, hc₀_le, hwhole]
+
+/-- For embeddings with disjoint ranges and density matrices `σ j`, the fixed-point pair vectors of
+the embedded `σ j` are orthonormal. -/
+private theorem sum_star_fixedPointPair_embeddedBlockState {D b : ℕ} {Dj : Fin b → ℕ}
+    {ι : (j : Fin b) → Fin (Dj j) → Fin D} (hι : ∀ j, Function.Injective (ι j))
+    (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosSemidef)
+    (htr : ∀ j, (σ j).trace = 1) :
+    ∀ j j', ∑ p, star (fixedPointPair (embeddedBlockState (ι j) (σ j)) p) *
+      fixedPointPair (embeddedBlockState (ι j') (σ j')) p = if j = j' then 1 else 0 := by
+  intro j j'
+  by_cases hjj' : j = j'
+  · subst hjj'
+    simp only [↓reduceIte]
+    have hpsd : (embeddedBlockState (ι j) (σ j)).PosSemidef :=
+      (hσ j).mul_mul_conjTranspose_same (coordEmbedding (ι j))
+    rw [fixedPointPair_norm_sq hpsd, trace_embeddedBlockState (hι j), htr j]
+  · simp only [hjj', ↓reduceIte]
+    refine Finset.sum_eq_zero fun p _ => ?_
+    have heq1 : fixedPointPair (embeddedBlockState (ι j) (σ j)) =
+        embedPair (ι j) (fixedPointPair (σ j)) :=
+      (embedPair_fixedPointPair (hι j) (hσ j)).symm
+    have heq2 : fixedPointPair (embeddedBlockState (ι j') (σ j')) =
+        embedPair (ι j') (fixedPointPair (σ j')) :=
+      (embedPair_fixedPointPair (hι j') (hσ j')).symm
+    rw [heq1, heq2]
+    by_cases hp : p.1 ∈ Set.range (ι j)
+    · obtain ⟨a, ha⟩ := hp
+      have hp' : p.1 ∉ Set.range (ι j') := by
+        rintro ⟨a', ha'⟩
+        exact hdisj j j' hjj' a a' (ha.trans ha'.symm)
+      rw [embedPair_eq_zero _ (Or.inl hp'), mul_zero]
+    · rw [embedPair_eq_zero _ (Or.inl hp), star_zero, zero_mul]
+
+/-- The moduli `‖R j‖` divided by the square root of `S = ∑ j, ‖R j‖ ^ 2` have squared sum one. -/
+private theorem sum_star_normalized_mul_self {b : ℕ} (R : Fin b → ℂ) {S : ℝ}
+    (hS : ∑ j, ‖R j‖ ^ 2 = S) (hS_pos : 0 < S) :
+    ∑ j, star ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) * ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) = 1 := by
+  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
+  calc _ = ∑ j, (((‖R j‖ ^ 2 / S : ℝ) : ℂ)) := by
+        refine Finset.sum_congr rfl fun j _ => ?_
+        simp only [Complex.star_def, Complex.conj_ofReal]
+        norm_cast
+        rw [div_mul_div_comm, ← sq, ← sq, hsq]
+    _ = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
+        rw [← Complex.ofReal_sum, ← Finset.sum_div]
+    _ = 1 := by
+        rw [hS, div_self hS_pos.ne', Complex.ofReal_one]
+
+/-- For weights `r j` with `S = ∑ r j ^ 2 > 0`, the overlap of the normalized combination
+`∑ (r j / √S) • p j` with `v`, divided by `√S`, differs from one by the weighted sum of the
+deviations `⟪p j, v⟫ - r j`. -/
+private theorem inner_normalized_sum_div_sub_one {b : ℕ} {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (r : Fin b → ℝ) (p : Fin b → E) (v : E) (hS : 0 < ∑ j, r j ^ 2) :
+    ⟪∑ j, ((r j / Real.sqrt (∑ j, r j ^ 2) : ℝ) : ℂ) • p j, v⟫_ℂ /
+        (Real.sqrt (∑ j, r j ^ 2) : ℂ) - 1 =
+      ∑ j, ((r j / ∑ j, r j ^ 2 : ℝ) : ℂ) * (⟪p j, v⟫_ℂ - (r j : ℂ)) := by
+  generalize hSdef : ∑ j, r j ^ 2 = S at hS ⊢
+  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS.le
+  have hsum_one : ∑ j, ((r j / S : ℝ) : ℂ) * (r j : ℂ) = 1 := by
+    rw [← Complex.ofReal_one, ← div_self hS.ne']
+    nth_rewrite 2 [← hSdef]
+    rw [Finset.sum_div, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← Complex.ofReal_mul]
+    congr 1
+    ring
+  rw [sum_inner, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [inner_smul_left, Complex.conj_ofReal, mul_sub, mul_div_right_comm, ← Complex.ofReal_div,
+    div_div, ← sq, hsq]
 
 /-- **Uniform coherent-pair approximation rate for the intrinsic multi-sector class.**
 Given ambient bond dimension `D` and total-weight lower bound `c₀ > 0`, there is a constant
@@ -258,7 +333,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       {K r : ℝ}, 0 < K → 0 < r → ∀ {q : ℕ}, 0 < q → (∀ m, q ≤ ℓ m) →
       chainState A ≠ 0 →
       IsInhomogeneousLongRangeSectorMixing A K r c₀ →
-      ∃ b : ℕ, IsCoherentPairApproximable b A hN
+      ∃ b ≤ D, IsCoherentPairApproximable b A hN
         (C * Real.sqrt K * ((N : ℝ) ^ 1 * Real.exp (-((r / 2) * q)))) := by
   obtain ⟨C₁, hC₁, hover⟩ := exists_norm_sector_overlap_sub_weight_le D
   let C : ℝ := ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ + 1
@@ -274,7 +349,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   have hR : ∀ j, ‖R j‖ ≤ 1 := fun j => by
     dsimp [R]
     rw [norm_prod]
-    exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
   let S : ℝ := ∑ j, ‖R j‖ ^ 2
   have hS_pos : 0 < S := hc₀.trans_le hc₀_le
   let σBlock : (j : Fin b) → Fin M → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ := fun j m =>
@@ -282,52 +357,18 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   let ω : Fin b → Fin M → Fin D × Fin D → ℂ := fun j m =>
     fixedPointPair (embeddedBlockState (ι j) (σBlock j (finRotate M m)))
   let α : Fin b → ℂ := fun j => ((‖R j‖ / Real.sqrt S : ℝ) : ℂ)
-  have hω : ∀ m j j', ∑ p, star (ω j m p) * ω j' m p = if j = j' then 1 else 0 := by
-    intro m j j'
-    by_cases hjj' : j = j'
-    · subst hjj'
-      simp only [↓reduceIte, ω]
-      have hpsd : (embeddedBlockState (ι j) (σBlock j (finRotate M m))).PosSemidef :=
-        (hσ j _).mul_mul_conjTranspose_same (coordEmbedding (ι j))
-      rw [fixedPointPair_norm_sq hpsd, trace_embeddedBlockState (hι j), htr j _]
-    · simp only [hjj', ↓reduceIte]
-      refine Finset.sum_eq_zero fun p _ => ?_
-      have heq1 : ω j m = embedPair (ι j) (fixedPointPair (σBlock j (finRotate M m))) :=
-        (embedPair_fixedPointPair (hι j) (hσ j _)).symm
-      have heq2 : ω j' m = embedPair (ι j') (fixedPointPair (σBlock j' (finRotate M m))) :=
-        (embedPair_fixedPointPair (hι j') (hσ j' _)).symm
-      rw [heq1, heq2]
-      by_cases hp : p.1 ∈ Set.range (ι j)
-      · obtain ⟨a, ha⟩ := hp
-        have hp' : p.1 ∉ Set.range (ι j') := by
-          rintro ⟨a', ha'⟩
-          exact hdisj j j' hjj' a a' (ha.trans ha'.symm)
-        rw [embedPair_eq_zero _ (Or.inl hp'), mul_zero]
-      · rw [embedPair_eq_zero _ (Or.inl hp), star_zero, zero_mul]
-  have hα : ∑ j, star (α j) * α j = 1 := by
-    have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
-    calc ∑ j, star (α j) * α j
-        = ∑ j, (((‖R j‖ ^ 2 / S : ℝ) : ℂ)) := by
-          refine Finset.sum_congr rfl fun j _ => ?_
-          simp only [α, Complex.star_def, Complex.conj_ofReal]
-          norm_cast
-          rw [div_mul_div_comm, ← sq, ← sq, hsq]
-      _ = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
-          rw [← Complex.ofReal_sum, ← Finset.sum_div]
-      _ = 1 := by
-          change ((S / S : ℝ) : ℂ) = 1
-          rw [div_self hS_pos.ne', Complex.ofReal_one]
-  refine ⟨b, hAne, ω, hω, α, hα, ?_⟩
+  have hω : ∀ m j j', ∑ p, star (ω j m p) * ω j' m p = if j = j' then 1 else 0 :=
+    fun _ => sum_star_fixedPointPair_embeddedBlockState hι hdisj (fun j => hσ j _) fun j => htr j _
+  have hα : ∑ j, star (α j) * α j = 1 := sum_star_normalized_mul_self R rfl hS_pos
+  refine ⟨b, hbD, hAne, ω, hω, α, hα, ?_⟩
   let δ : ℝ := K * Real.exp (-(r * q))
   have hδ : 0 ≤ δ := by positivity
   have hsqrtδ : Real.sqrt δ = Real.sqrt K * Real.exp (-((r / 2) * q)) := by
-    dsimp [δ]
-    rw [Real.sqrt_mul hK.le]
-    congr 1
-    apply (Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)).2
-    rw [← Real.exp_add]
-    congr 1
-    ring
+    rw [Real.sqrt_mul hK.le, ← Real.exp_half]; ring_nf
+  have hle_δ {n : ℕ} (hn : q ≤ n) : K * Real.exp (-(r * n)) ≤ δ :=
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+      (neg_le_neg (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hn) hr.le))) hK.le
+  clear_value δ
   have hMN : M ≤ N := by
     calc M = ∑ _ : Fin M, 1 := by simp
       _ ≤ ∑ m, ℓ m := Finset.sum_le_sum fun m _ => hℓpos m
@@ -337,23 +378,21 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
     rw [hsqrtδ, pow_one]
     calc C * (M * (Real.sqrt K * Real.exp (-((r / 2) * q))))
         = C * Real.sqrt K * (M * Real.exp (-((r / 2) * q))) := by ring
-      _ ≤ C * Real.sqrt K * (N * Real.exp (-((r / 2) * q))) := by gcongr
+      _ ≤ C * Real.sqrt K * (N * Real.exp (-((r / 2) * q))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hMN)
+            (Real.exp_pos _).le) (mul_nonneg hC.le (Real.sqrt_nonneg K))
   refine le_trans ?_ hstep
   let Ω := ∑ j, α j • pairFamilyVector (ω j)
   let v := chainPosState (inhomogeneousBlockSum Aj ι μ) hN
   change 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ C * (M * Real.sqrt δ)
   rcases le_or_gt (M * Real.sqrt δ) 1 with hy | hy
   · have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne M)
-    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith [Real.sqrt_nonneg δ]
-    have hδs : δ ≤ Real.sqrt δ := by nlinarith [Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
+    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith only [hy, hM1]
+    have hδs : δ ≤ Real.sqrt δ := by nlinarith only [hs1, Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
     have hqN : q ≤ N := (hℓq 0).trans (by
       rw [← hN]
       exact Finset.single_le_sum (fun m _ => Nat.zero_le (ℓ m)) (Finset.mem_univ 0))
-    have hbound : ∀ m : Fin M, blockOffset ℓ m.val + ℓ m ≤ N := fun m => by
-      have h1 := blockOffset_succ ℓ m
-      have h2 := blockOffset_mono ℓ (show m.val + 1 ≤ M from m.isLt)
-      rw [blockOffset_of_le ℓ le_rfl, hN] at h2
-      omega
+    have hbound : ∀ m : Fin M, blockOffset ℓ m.val + ℓ m ≤ N := blockOffset_add_le hN
     have hblock_interval : ∀ j (m : Fin M),
         chainBlockTensor (Aj j) hN m =
           MPSChainTensor.eval ((Aj j).interval (blockOffset ℓ m.val) (ℓ m) (hbound m)) :=
@@ -368,19 +407,14 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
         Fin.ext (by simp [blockSite_val])
       have h0 := hdiag j (blockOffset ℓ m.val) (ℓ m) (hbound m) (hℓpos m)
       rw [hstart] at h0
-      refine h0.trans ?_
-      dsimp [δ]
-      gcongr
-      exact hℓq m
+      exact h0.trans (hle_δ (hℓq m))
     have hoff_b : ∀ j k, j ≠ k → ∀ m,
         ‖LinearMap.toContinuousLinearMap
           (Kraus.mixedMapLM (chainBlockTensor (Aj k) hN m)
             (chainBlockTensor (Aj j) hN m))‖ ≤ δ := fun j k hjk m => by
       rw [hblock_interval k m, hblock_interval j m]
-      refine (hoff k j hjk.symm (blockOffset ℓ m.val) (ℓ m) (hbound m) (hℓpos m)).trans ?_
-      dsimp [δ]
-      gcongr
-      exact hℓq m
+      exact (hoff k j hjk.symm (blockOffset ℓ m.val) (ℓ m) (hbound m) (hℓpos m)).trans
+        (hle_δ (hℓq m))
     have hsect : ∀ j : Fin b,
         ‖⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ)‖ ≤
           C₁ * (M * Real.sqrt δ) * Real.exp C₁ := fun j => by
@@ -391,34 +425,8 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       exact mul_le_of_le_one_right hC₁.le hy
     have hinner_diff :
         ⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 =
-          ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ)) := by
-      have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
-      have hinner_Ω : ⟪Ω, v⟫_ℂ = ∑ j, ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) *
-          ⟪pairFamilyVector (ω j), v⟫_ℂ := by
-        dsimp only [Ω]
-        rw [sum_inner]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [inner_smul_left]
-        simp only [α, Complex.conj_ofReal]
-      have hsum_one : ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ) = 1 := by
-        calc ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ)
-            = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
-              rw [Finset.sum_div, Complex.ofReal_sum]
-              refine Finset.sum_congr rfl fun j _ => ?_
-              rw [← Complex.ofReal_mul]
-              congr 1
-              ring
-          _ = 1 := by
-              change ((S / S : ℝ) : ℂ) = 1
-              rw [div_self hS_pos.ne', Complex.ofReal_one]
-      rw [hinner_Ω, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [mul_sub]
-      congr 1
-      have hdiv : ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) / (Real.sqrt S : ℂ) =
-          ((‖R j‖ / S : ℝ) : ℂ) := by
-        rw [← Complex.ofReal_div, div_div, ← sq, hsq]
-      rw [mul_div_right_comm, hdiv]
+          ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ)) :=
+      inner_normalized_sum_div_sub_one (fun j => ‖R j‖) (fun j => pairFamilyVector (ω j)) v hS_pos
     have hS_err : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1‖ ≤
         ((D : ℝ) / c₀) * C₁ * Real.exp C₁ * (M * Real.sqrt δ) := by
       rw [hinner_diff]
@@ -433,12 +441,13 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
             exact mul_le_mul hfrac (hsect j) (norm_nonneg _) (by positivity)
         _ = (b : ℝ) * ((1 / c₀) * (C₁ * (M * Real.sqrt δ) * Real.exp C₁)) := by
             simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-        _ ≤ (D : ℝ) * ((1 / c₀) * (C₁ * (M * Real.sqrt δ) * Real.exp C₁)) := by gcongr
+        _ ≤ (D : ℝ) * ((1 / c₀) * (C₁ * (M * Real.sqrt δ) * Real.exp C₁)) :=
+            mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hbD) (by positivity)
         _ = ((D : ℝ) / c₀) * C₁ * Real.exp C₁ * (M * Real.sqrt δ) := by ring
     have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
     have hinter : ∀ j, (Aj j).interval 0 N (by omega) = Aj j := fun j => by
       funext i; simp [MPSChainTensor.interval]
-    have hwhole_δ : K * Real.exp (-(r * N)) ≤ δ := by dsimp [δ]; gcongr
+    have hwhole_δ : K * Real.exp (-(r * N)) ≤ δ := hle_δ hqN
     have hwhole := abs_norm_chainState_sq_sub_sum_weight_le Aj hι hdisj hDj μ hμ
       (fun j => σ j 0) (fun j => hσ j 0) (fun j => htr j 0) hδ
       (fun j => by
@@ -459,26 +468,17 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       calc |‖chainState (inhomogeneousBlockSum Aj ι μ)‖ ^ 2 - S| / S
           ≤ ((D : ℝ) ^ 4 * δ) / c₀ := div_le_div₀ (by positivity) hwhole hc₀ hc₀_le
         _ = ((D : ℝ) ^ 4 / c₀) * δ := by ring
-        _ ≤ ((D : ℝ) ^ 4 / c₀) * (M * Real.sqrt δ) := by
-            gcongr
-            exact hδs.trans (le_mul_of_one_le_left (Real.sqrt_nonneg _) hM1)
-    have hcomb := one_sub_norm_div_le_of_norm_sub_le
-      (div_nonneg (norm_nonneg v) (Real.sqrt_nonneg S)) hS_err ht_err
-    have hratio : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ)‖ / (‖v‖ / Real.sqrt S) =
-        ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ := by
-      rw [inner_smul_right, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr hS_pos),
-        div_div_div_cancel_right₀ (Real.sqrt_pos.mpr hS_pos).ne', div_eq_inv_mul]
-    rw [hratio] at hcomb
-    refine hcomb.trans ?_
+        _ ≤ ((D : ℝ) ^ 4 / c₀) * (M * Real.sqrt δ) :=
+            mul_le_mul_of_nonneg_left
+              (hδs.trans (le_mul_of_one_le_left (Real.sqrt_nonneg _) hM1)) (by positivity)
+    refine (one_sub_norm_inner_normalized_le Ω v (Real.sqrt_pos.mpr hS_pos) hS_err ht_err).trans ?_
     have hnn : 0 ≤ M * Real.sqrt δ := by positivity
     dsimp [C]
-    nlinarith
+    linarith only [hnn]
   · have htriv : 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ 1 := by
       linarith only [norm_nonneg ⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ]
-    have hC1 : 1 ≤ C := by dsimp [C]; linarith [show (0 : ℝ) ≤
-      ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ by positivity]
-    nlinarith
+    have hC1 : 1 ≤ C := le_add_of_nonneg_left (by positivity)
+    exact htriv.trans (one_le_mul_of_one_le_of_one_le hC1 hy.le)
 
 /-- Uniform coherent-pair approximation rate on remainder-absorbing partitions `q ≤ ℓ_m ≤ 2q`
 for every nonzero chain sequence in `IsInhomogeneousLongRangeSectorMixing`. This directly
@@ -498,8 +498,8 @@ theorem exists_uniform_coherentPair_rate_of_isInhomogeneousLongRangeSectorMixing
     exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixing D hc₀
   refine ⟨Cp * Real.sqrt K, by positivity, fun N _ q hq hqN => ?_⟩
   obtain ⟨m, ℓ, _, hsum, hℓq, hℓ2q⟩ := exists_remainderBlocks hq hqN
-  exact ⟨m + 1, Nat.succ_pos m, ℓ, hsum, hℓq, hℓ2q,
-    happ (A N) ℓ hsum hK hr hq hℓq (hne N) (hmix N)⟩
+  obtain ⟨b, _, hb⟩ := happ (A N) ℓ hsum hK hr hq hℓq (hne N) (hmix N)
+  exact ⟨m + 1, Nat.succ_pos m, ℓ, hsum, hℓq, hℓ2q, b, hb⟩
 
 end IntrinsicClass
 
@@ -579,10 +579,11 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
   refine ⟨1, fun _ => 1, fun _ => B, fun _ _ => ⟨0, hD⟩, fun _ _ => 1, fun _ _ => 1, rfl,
     fun _ _ _ _ => Subsingleton.elim _ _,
     fun j j' h => absurd (Subsingleton.elim j j') h,
-    fun _ _ => by simp,
+    fun _ _ => by simp only [norm_one, Std.le_refl],
     by simpa using hc₀1,
     fun _ _ => Matrix.PosSemidef.one,
-    fun _ _ => by simp, ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
+    fun _ _ => by simp only [trace_one, Fintype.card_unique,
+      Nat.cast_one], ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
   intro _ a n h _
   have heq : Kraus.mapLM (MPSChainTensor.eval (B.interval a n h)) =
       Kraus.mapLM (fixedPointTensor (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
@@ -608,7 +609,7 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
       simp [Subsingleton.elim x 0, Subsingleton.elim y 0, Matrix.trace, Matrix.diag]
     · intro σ _ hσ
       rw [hprod, ite_eq_right hσ, Matrix.zero_mul, Matrix.zero_mul]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff]
   rw [heq, sub_self, norm_zero]
   positivity
 
@@ -626,7 +627,7 @@ private theorem exists_eventual_cutoff_of_sectorMixing (D : ℕ) {K r c₀ : ℝ
   calc (D : ℝ) ^ 4 * (K * Real.exp (-(r * N)))
       = ((D : ℝ) ^ 4 * K) * Real.exp (-(r * N)) := by ring
     _ ≤ L * Real.exp (-(r * N)) := by
-        dsimp [L]; nlinarith [Real.exp_pos (-(r * N))]
+        dsimp [L]; linarith only [Real.exp_pos (-(r * N))]
     _ ≤ c₀ / 2 := hsmall
 
 /-- **Eventual one-round `O(1 + log(N / ε))` preparation with no short-ring nonvanishing

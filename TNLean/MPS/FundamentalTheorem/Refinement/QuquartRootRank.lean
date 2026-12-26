@@ -3,8 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
 import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
+import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Dimension-Five Power Bound and Unconditional Ququart (`d ≤ 4`) Theorem 4.1
@@ -31,9 +45,10 @@ with target physical dimension `d ≥ 5` and bond dimension `D ≥ 5` remain ope
 
 ## Source reference
 
-- `arXiv:1708.00029`, Theorem 4.1, lines 715--818;
-  `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+- `arXiv:1708.00029`, Theorem 4.1, lines 715--818.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)
@@ -42,31 +57,12 @@ open scoped Matrix ComplexOrder
 
 /-! ## Section 1: Universal `dim S ≥ 5 ⇒ dim (S ^ p) ≥ 5` for irreducible matrix subspaces -/
 
-namespace Matrix
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
-private lemma exists_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]
-    {U T : Submodule ℂ V} (hUT : U ≤ T) {k : ℕ}
-    (hU : finrank ℂ U ≤ k) (hk : k ≤ finrank ℂ T) :
-    ∃ U' : Submodule ℂ V, U ≤ U' ∧ U' ≤ T ∧ finrank ℂ U' = k := by
-  obtain ⟨m, hm⟩ : ∃ m, k - finrank ℂ U = m := ⟨k - finrank ℂ U, rfl⟩
-  induction m generalizing U with
-  | zero => exact ⟨U, le_rfl, hUT, by omega⟩
-  | succ m ih =>
-      have hlt : finrank ℂ U < finrank ℂ T := by omega
-      obtain ⟨x, hxT, hxU⟩ : ∃ x ∈ T, x ∉ U := by
-        by_contra h; push Not at h
-        have hEq : U = T := le_antisymm hUT h; rw [hEq] at hlt; exact lt_irrefl _ hlt
-      have hx0 : x ≠ 0 := fun h0 => hxU (h0 ▸ U.zero_mem)
-      have hInf : U ⊓ ℂ ∙ x = ⊥ := eq_bot_iff.mpr fun y ⟨hyU, hyx⟩ => by
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hyx
-        by_cases hc : c = 0; · simp [hc]
-        · exfalso; exact hxU (by simpa [hc] using U.smul_mem c⁻¹ hyU)
-      have hDim1 : finrank ℂ (U ⊔ ℂ ∙ x : Submodule ℂ V) = finrank ℂ U + 1 := by
-        have h := Submodule.finrank_sup_add_finrank_inf_eq U (ℂ ∙ x)
-        rw [hInf, finrank_bot, add_zero, finrank_span_singleton hx0] at h; exact h
-      obtain ⟨U', hU₁U', hU'T, hU'k⟩ := ih (sup_le hUT (Submodule.span_le.mpr
-        (Set.singleton_subset_iff.mpr hxT))) (by omega) (by omega)
-      exact ⟨U', le_sup_left.trans hU₁U', hU'T, hU'k⟩
+namespace Matrix
 
 /-- In the minimal counterexample of `five_le_finrank_pow_of_irreducible`, left multiplication by
 `C₀` maps `S` onto a line. -/
@@ -132,7 +128,8 @@ private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
       finrank ℂ W₁ = 4 at hr
     omega
   obtain ⟨W₁', hW₁W₁', _, hW₁'dim⟩ :=
-    exists_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2 (by rw [hT4]; norm_num)
+    Submodule.exists_le_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2
+      (by rw [hT4]; norm_num)
   exact elim_comp_pred_two_of_pow_four hd hq ((isIrreducible_iff_transpose S).mp hIrr)
     (by rw [hDimT]; exact hS)
     (by rw [pow_map_transpose, hDimT]; exact hM5)
@@ -150,7 +147,7 @@ private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
 subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) with `5 ≤ finrank ℂ S` satisfies `5 ≤ finrank ℂ (S ^ p)` for
 every `p > 0`. Proved via `Matrix.rank_le_three_four_by_ge_five_classification` applied to left
 and right multiplication at the minimal counterexample. Source context: arXiv:1708.00029,
-Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1. -/
 theorem five_le_finrank_pow_of_irreducible {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -196,20 +193,6 @@ theorem five_le_finrank_pow_of_irreducible {d : ℕ}
     Submodule.eq_of_le_of_finrank_eq
       (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hD₀mem))
       (by rw [finrank_span_singleton hD₀ne, hC₀Sdim])
-  obtain ⟨X₂, hX₂S₁, hX₂span⟩ : ∃ X₂ ∈ S₁, X₂ ∉ ℂ ∙ X₁ := by
-    by_contra hn; push Not at hn
-    have h1 := (finrank_mono (hn : S₁ ≤ ℂ ∙ X₁)).trans_eq (finrank_span_singleton hX₁ne)
-    omega
-  have hX₁₂Ind (α β : ℂ) (h0 : α • X₁.val + β • X₂.val = 0) : α = 0 ∧ β = 0 := by
-    by_cases hβ : β = 0
-    · rw [hβ, zero_smul, add_zero] at h0
-      exact ⟨(smul_eq_zero.mp h0).resolve_right (fun h1 => hX₁ne (Subtype.ext h1)), hβ⟩
-    · exfalso
-      refine hX₂span (Submodule.mem_span_singleton.mpr ⟨-(β⁻¹ * α), Subtype.ext ?_⟩)
-      change -(β⁻¹ * α) • X₁.val = X₂.val
-      have h1 := congrArg (β⁻¹ • ·) h0
-      simp only [smul_add, smul_smul, inv_mul_cancel₀ hβ, one_smul, smul_zero] at h1
-      rw [neg_smul, neg_eq_iff_add_eq_zero]; exact h1
   obtain ⟨i₀, j₀, hD₀ij⟩ : ∃ i₀ j₀ : Fin d, D₀ i₀ j₀ ≠ 0 :=
     by_contra fun hn => hD₀ne (Matrix.ext (by push Not at hn; exact hn))
   let ηD : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ :=
@@ -225,41 +208,25 @@ theorem five_le_finrank_pow_of_irreducible {d : ℕ}
       obtain ⟨d', hd'⟩ := Submodule.mem_span_singleton.mp hMem
       exact Submodule.mem_span_singleton.mpr ⟨c * d', by
         rw [mul_smul, hd', ← Matrix.smul_mul, hc, Matrix.mul_assoc]⟩
-  let ψ : (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) →ₗ[ℂ] (Fin 2 → ℂ) :=
-    ⟨⟨fun t => ![ηD (X₁.val * t.val), ηD (X₂.val * t.val)],
-      fun _ _ => funext fun i => by fin_cases i <;> simp [Matrix.mul_add]⟩,
-      fun _ _ => funext fun i => by fin_cases i <;> simp⟩
-  have hψTop : LinearMap.range ψ = ⊤ := by
-    by_contra hne
-    obtain ⟨φ, hφne, hφker⟩ :=
-      (LinearMap.range ψ).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
-    let α := φ ![(1 : ℂ), 0]; let β := φ ![(0 : ℂ), 1]
-    have hφeq (w : Fin 2 → ℂ) : φ w = α * w 0 + β * w 1 := by
-      have hw : w = w 0 • ![(1 : ℂ), 0] + w 1 • ![(0 : ℂ), 1] := funext fun i => by
-        fin_cases i <;> simp
-      conv_lhs => rw [hw]
-      rw [map_add, map_smul, map_smul]; simp [α, β, mul_comm]
-    have hZeroT (t : (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))) :
-        (α • X₁.val + β • X₂.val) * t.val = 0 := by
-      obtain ⟨c₁, hc₁⟩ := Submodule.mem_span_singleton.mp (hS₁T X₁ hX₁S₁ t.property)
-      obtain ⟨c₂, hc₂⟩ := Submodule.mem_span_singleton.mp (hS₁T X₂ hX₂S₁ t.property)
-      change c₁ • D₀ = X₁.val * t.val at hc₁; change c₂ • D₀ = X₂.val * t.val at hc₂
-      have h0 : φ (ψ t) = 0 := LinearMap.mem_ker.mp (hφker ⟨t, rfl⟩)
-      rw [hφeq] at h0
-      have e1 : ηD (X₁.val * t.val) = c₁ := by rw [← hc₁, map_smul, hηD, smul_eq_mul, mul_one]
-      have e2 : ηD (X₂.val * t.val) = c₂ := by rw [← hc₂, map_smul, hηD, smul_eq_mul, mul_one]
-      simp only [ψ, LinearMap.coe_mk, AddHom.coe_mk, Matrix.cons_val_zero, Matrix.cons_val_one,
-        e1, e2] at h0
-      rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, ← hc₁, ← hc₂,
-        smul_smul, smul_smul, ← add_smul, h0, zero_smul]
-    have hcomb0 : α • X₁.val + β • X₂.val = 0 := by_contra fun hne' => by
-      obtain ⟨t, htT, htne⟩ := mul_pow_ne_zero_of_irreducible hd hIrr (q + 1) hne'
-      exact htne (hZeroT ⟨t, htT⟩)
-    obtain ⟨hα0, hβ0⟩ := hX₁₂Ind α β hcomb0
-    exact hφne (LinearMap.ext fun w => by simp [hφeq, hα0, hβ0])
-  have hKerψ : finrank ℂ (LinearMap.ker ψ) = 2 := by
-    have hr := LinearMap.finrank_range_add_finrank_ker ψ
-    rw [hψTop, finrank_top, Module.finrank_fin_fun, hT4] at hr; omega
+  -- `S₁` embeds in the dual of `S ^ (q + 1)`, since `X * t` is a multiple of `D₀`.
+  let ψ : S₁ →ₗ[ℂ]
+      Module.Dual ℂ (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :=
+    ((LinearMap.mul ℂ _).compr₂ ηD).compl₁₂ (S.subtype ∘ₗ S₁.subtype) (S ^ (q + 1)).subtype
+  have hψ : LinearMap.ker ψ = ⊥ := by
+    refine eq_bot_iff.mpr fun X hX => by_contra fun hne => ?_
+    obtain ⟨t, htT, htne⟩ := mul_pow_ne_zero_of_irreducible hd hIrr (q + 1)
+      (A := X.val.val) fun h => hne (Subtype.ext (Subtype.ext h))
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hS₁T X.val X.property htT)
+    change c • D₀ = X.val.val * t at hc
+    have h0 : ηD (X.val.val * t) = 0 := LinearMap.congr_fun hX ⟨t, htT⟩
+    rw [← hc, map_smul, hηD, smul_eq_mul, mul_one] at h0
+    exact htne (by rw [← hc, h0, zero_smul])
+  have hKerψ : finrank ℂ (LinearMap.range ψ).dualCoannihilator ≤ 2 := by
+    have h := Subspace.finrank_add_finrank_dualCoannihilator_eq (LinearMap.range ψ)
+    have hr := LinearMap.finrank_range_add_finrank_ker (K := ℂ) (V := S₁)
+      (V₂ := Module.Dual ℂ (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))) ψ
+    rw [hψ, finrank_bot] at hr
+    rw [hT4] at h; omega
   let mulC₀ : S →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
     ⟨⟨fun Z => C₀ * Z.val, fun _ _ => Matrix.mul_add _ _ _⟩,
       fun _ _ => Matrix.mul_smul _ _ _⟩
@@ -274,18 +241,18 @@ theorem five_le_finrank_pow_of_irreducible {d : ℕ}
   let MS₀ : Submodule ℂ (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :=
     (S ^ q * S₀.map S.subtype).comap (S ^ (q + 1)).subtype
   have hMS₀le2 : finrank ℂ MS₀ ≤ 2 :=
-    (finrank_mono (show MS₀ ≤ LinearMap.ker ψ from fun t ht =>
-      LinearMap.mem_ker.mpr <| by
-        have hZero (X : S) (hX : X ∈ S₁) : X.val * t.val = 0 := by
-          have hSub : S ^ q * S₀.map S.subtype ≤ LinearMap.ker (LinearMap.mulLeft ℂ X.val) :=
-            Submodule.mul_le.mpr fun Y hYM Z' hZ' => LinearMap.mem_ker.mpr <| by
-              obtain ⟨Z, hZS₀, rfl⟩ := Submodule.mem_map.mp hZ'
-              obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hS₁M X hX Y hYM)
-              have hC₀Z : C₀ * Z.val = 0 := LinearMap.mem_ker.mp hZS₀
-              change X.val * (Y * Z.val) = 0
-              rw [← Matrix.mul_assoc, ← hc, Matrix.smul_mul, hC₀Z, smul_zero]
-          exact LinearMap.mem_ker.mp (hSub ht)
-        ext i; fin_cases i <;> simp [ψ, hZero X₁ hX₁S₁, hZero X₂ hX₂S₁])).trans_eq hKerψ
+    (finrank_mono fun t ht => by
+      rw [Submodule.mem_dualCoannihilator]
+      rintro _ ⟨X, rfl⟩
+      have hSub : S ^ q * S₀.map S.subtype ≤ LinearMap.ker (LinearMap.mulLeft ℂ X.val.val) :=
+        Submodule.mul_le.mpr fun Y hYM Z' hZ' => LinearMap.mem_ker.mpr <| by
+          obtain ⟨Z, hZS₀, rfl⟩ := Submodule.mem_map.mp hZ'
+          obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hS₁M X.val X.property Y hYM)
+          have hC₀Z : C₀ * Z.val = 0 := LinearMap.mem_ker.mp hZS₀
+          change X.val.val * (Y * Z.val) = 0
+          rw [← Matrix.mul_assoc, ← hc, Matrix.smul_mul, hC₀Z, smul_zero]
+      change ηD (X.val.val * t.val) = 0
+      rw [show X.val.val * t.val = 0 from hSub ht, map_zero]).trans hKerψ
   obtain ⟨projR, π, hProjRTop, hCols⟩ :=
     exists_skew_three_col_proj_of_pow_four hd hq hIrr hS hM5 hT4
   let H : Submodule ℂ (Fin 3 → ℂ) := S₀.map projR
@@ -323,8 +290,7 @@ namespace Channel
 /-- **Arbitrary-`D` faithful-power channel root-rank bound for target Choi rank `≤ 4`.**
 Every channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) whose `p`-th power (`p > 0`) fixes a positive-definite
 matrix and satisfies `choiRank (F ^ p) ≤ 4` obeys `choiRank F ≤ choiRank (F ^ p)`.
-Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
@@ -332,7 +298,7 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
-  obtain ⟨r, dim, blocks, V, _, _, _, hirr, _, hiso, hsum, horth, hint, _, _, _, _⟩ :=
+  obtain ⟨r, dim, blocks, V, _, _, _, hirr, _, hiso, hsum, _, hint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hPowFin :
@@ -351,12 +317,12 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
       omega
     exact Matrix.hasWordExpansion_of_irreducible_finrank_le_four _ hIrrk hBlkLe4
   rw [← hMap]
-  exact choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V hWE hiso hsum horth hint hp
+  exact choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V hWE hiso hsum hint hp
 
 /-- **Arbitrary-`D` faithful channel root-rank bound for target Choi rank `≤ 4`.**
 Every faithful channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank (F ^ p) ≤ 4` (`p > 0`)
 satisfies `choiRank F ≤ choiRank (F ^ p)`. Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_target_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : F ρ = ρ)
@@ -373,8 +339,7 @@ namespace MPSTensor
 /-- **Unconditional Theorem 4.1 converse for faithful tensors with transfer Choi rank `≤ 4`
 (arbitrary `D`).** Channel `p`-divisibility implies `p`-refinability for every faithful tensor
 `B : MPSTensor d D` whose transfer map has Choi rank at most `4`. Source context:
-arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
@@ -386,8 +351,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four
       (hpow ▸ hFix) (hpow ▸ hChoi))
 
 /-- **Unconditional Theorem 4.1 converse for all faithful ququart (`d ≤ 4`) tensors across
-arbitrary bond dimension `D`.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arbitrary bond dimension `D`.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
@@ -397,7 +361,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four
 
 /-- **Unconditional Theorem 4.1 equivalence for single-block periodic ququart (`d ≤ 4`) tensors
 across all bond dimensions `D ∈ ℕ`.** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four
     {d D m p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p) :
     IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p := by
@@ -407,7 +371,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four
 
 /-- **Unconditional Theorem 4.1 equivalence for single-block irreducible-form-II ququart (`d ≤ 4`)
 tensors across all bond dimensions `D ∈ ℕ`.** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hB : IsIrreducibleFormIIBlock B)
     (hp : 0 < p) :
@@ -417,7 +381,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_phys
 
 /-- **Unconditional multi-block Theorem 4.1 equivalence for all unit-weight periodic ququart
 (`d ≤ 4`) block sums across arbitrary bond dimensions.** Source context: arXiv:1708.00029,
-Theorem 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_four
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
@@ -433,7 +397,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_fo
 set_option linter.style.longLine false in
 /-- **Unconditional multi-block Theorem 4.1 equivalence for all unit-weight irreducible-form-II
 ququart (`d ≤ 4`) block sums across arbitrary bond dimensions.** Source context: arXiv:1708.00029,
-Theorem 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 715--818. -/
 theorem
     isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_four
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)

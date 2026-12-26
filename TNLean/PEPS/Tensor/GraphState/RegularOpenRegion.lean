@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Regular-group boundary symmetry of an actual region contraction
@@ -43,6 +44,8 @@ hypothesis on the global contraction is used.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section
 
@@ -208,7 +211,7 @@ noncomputable def regularPhysicalCutMatrix
       (RegionPhysicalConfig (d := d) (Finset.univ \ R)) ℂ :=
   fun σ τ => stateCoeff (groupBondTensor a) (assembleRegionσ R σ τ)
 
-omit [DecidableEq G] in
+omit [Group G] [DecidableEq G] in
 /-- The exact physical cut is the contraction of the two actual open-region maps.
 This uses unnormalized regular bonds. Source: SCP10, lines 1935–1980. -/
 theorem regularPhysicalCutMatrix_eq_mul_transpose
@@ -218,8 +221,7 @@ theorem regularPhysicalCutMatrix_eq_mul_transpose
       regularOpenRegionMatrix a R e * (regularOpenComplementMatrix a R e).transpose := by
   ext σ τ
   rw [regularPhysicalCutMatrix,
-    stateCoeff_eq_openRegionComplement_of_regularBonds (H := G)
-      (groupBondTensor a) R (fun _ => rfl)]
+    stateCoeff_eq_openRegionComplement (groupBondTensor a) R]
   rw [← Equiv.sum_comp (regularRegionBoundaryConfigEquiv a R e)]
   rfl
 
@@ -264,7 +266,7 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
-variable {G : Type*} [Group G] [Fintype G]
+variable {G : Type*} [Fintype G]
 
 /-- A uniform eigenidentity on actual open columns passes to the actual physical
 cut matrix. Source: SCP10, lines 1935–1957 and Theorem 6.15, lines 2217–2267. -/
@@ -374,7 +376,7 @@ theorem openRegionCoefficientMatrix_gram_apply
 
 /-- Group coordinates for the configurations of the edges touching a region. -/
 noncomputable def regularRegionIncidentConfigEquiv
-    {G : Type*} [Group G] [Fintype G]
+    {G : Type*} [Fintype G]
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) :
     ({f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) ≃
       RegionIncidentConfig (groupBondTensor a) R :=

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
 
 /-!
 # The coefficient product for a single uncle domain wall
@@ -20,13 +22,16 @@ single-domain-wall sums in that passage, rather than ordinary products of
 uncle matrices with alternating walls.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 variable {a b : ℕ}
 
-private noncomputable def uncleBlockEquiv :
+/-- Block matrices over a disjoint union as matrices over `Fin (a + b)`. -/
+noncomputable def uncleBlockEquiv :
     Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℂ ≃ₐ[ℂ]
       Matrix (Fin (a + b)) (Fin (a + b)) ℂ :=
   Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv
@@ -66,13 +71,6 @@ theorem uncleBlockMatrix_smul (c : ℂ)
   change c • uncleBlockEquiv (Matrix.fromBlocks A R L B) = _
   rw [← map_smul, Matrix.fromBlocks_smul]
   rfl
-
-/-- The identity has both diagonal identities and vanishing off-diagonal blocks. -/
-theorem uncleBlockMatrix_one :
-    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
-  change uncleBlockEquiv (Matrix.fromBlocks 1 0 0 1) = 1
-  rw [Matrix.fromBlocks_one, map_one]
 
 /-- The source coefficient product retaining at most one domain wall;
 arXiv:1210.6613, equation (Sn-def) and Appendix intersection proof. -/

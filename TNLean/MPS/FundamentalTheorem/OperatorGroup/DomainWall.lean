@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Domain walls between blocks permuted by a group of matrix product operators
@@ -75,6 +81,8 @@ the source's convention.
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -278,7 +286,7 @@ theorem exists_evalWord_mul_mul_evalWord_ne_zero (hA : Kraus.IsNormal A)
       (p := fun M _ ↦ M * e i * Kraus.evalWord B (List.ofFn σ') = 0)
       (fun M hM ↦ by
         obtain ⟨σ, rfl⟩ := hM
-        exact hcon _ _ σ i σ' (by nlinarith) (by nlinarith))
+        exact hcon _ _ σ i σ' (by nlinarith only [hL]) (by nlinarith))
       (by simp) (fun M M' _ _ hM hM' ↦ by rw [Matrix.add_mul, Matrix.add_mul, hM, hM', add_zero])
       (fun c M _ hM ↦ by rw [Matrix.smul_mul, Matrix.smul_mul, hM, smul_zero]) hmem
     simpa [Matrix.mul_assoc] using this
@@ -684,7 +692,7 @@ theorem mul (hA : ∀ x, Kraus.IsNormal (A x))
   have hDy : 0 < D (g • h • y) := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp h₂.target_ne_zero
     rcases Nat.eq_zero_or_pos (D (g • h • y)) with h0 | h0
-    · exact absurd (Matrix.ext fun _ b ↦ absurd b.2 (by omega)) hi
+    · exact absurd (Matrix.ext fun _ b ↦ absurd b.isLt (by omega)) hi
     · exact h0
   refine ⟨h₁.source_ne_zero, h₂.target_ne_zero,
     mul_ne_zero (mul_ne_zero (Units.ne_zero _) h₂.phase_ne_zero) h₁.phase_ne_zero, ?_⟩
@@ -693,92 +701,58 @@ theorem mul (hA : ∀ x, Kraus.IsNormal (A x))
   obtain ⟨N₄, H₄⟩ := isDressedProportional_lSymbol (fd := fd) (ad := ad) hA hperm x g h
   obtain ⟨N₅, H₅⟩ := exists_evalWord_mul_actW_eq (fd := fd) (ad := ad) hA hperm g h y hDy
   refine ⟨N₁ + N₂ + N₄ + N₅, fun u v i hu hv ↦ ?_⟩
-  set k := u.length
-  set l := v.length
-  set σ : Fin k → Fin d := fun j ↦ u.get j
-  set σ' : Fin l → Fin d := fun j ↦ v.get j
-  have hσ : List.ofFn σ = u := List.ofFn_get u
-  have hσ' : List.ofFn σ' = v := List.ofFn_get v
+  obtain ⟨k, σ, rfl⟩ : ∃ k, ∃ σ : Fin k → Fin d, u = List.ofFn σ := ⟨_, _, (List.ofFn_get u).symm⟩
+  obtain ⟨l, σ', rfl⟩ : ∃ l, ∃ σ : Fin l → Fin d, v = List.ofFn σ := ⟨_, _, (List.ofFn_get v).symm⟩
+  rw [List.length_ofFn] at hu hv
+  set Lx := PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h
+  set Ly := PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h
   set τ : Fin (k + 1 + l) → Fin d := Fin.append (Fin.append σ ![i]) σ'
-  set P := physAct (mulTensor (F.tensor g) (F.tensor h)) (wallChain (A x) e₁ (A y)) τ
+  set P := physAct (mulTensor (F.tensor g) (F.tensor h)) (wallChain (A x) e₁ (A y)) τ with hP
   -- two successive local actions
-  have e1 : (fun ρ : Fin (k + 1 + l) → Fin d ↦
-      ad.V h x * physAct (F.tensor h) (wallChain (A x) e₁ (A y)) ρ * ad.W h y) =
-      fun ρ ↦ b₁ • wallChain (A (h • x)) e₂ (A (h • y)) ρ := by
-    funext ρ
-    simpa [Matrix.mul_assoc] using H₁ k l (by omega) (by omega) ρ
-  have e2 := congrArg (fun Q ↦ physAct (F.tensor g) Q τ) e1
-  rw [physAct_mul_mul, physAct_smul, ← physAct_mulTensor] at e2
-  have e3 := H₂ k l (by omega) (by omega) τ
-  simp only [castIndex_rfl, Matrix.one_mul, Matrix.mul_one] at e3
   have hdouble : ad.actV g h x * P * ad.actW g h y =
       (b₁ * b₂) • wallChain (A (g • h • x)) e₃ (A (g • h • y)) τ := by
+    have e1 : (fun ρ : Fin (k + 1 + l) → Fin d ↦
+        ad.V h x * physAct (F.tensor h) (wallChain (A x) e₁ (A y)) ρ * ad.W h y) =
+        fun ρ ↦ b₁ • wallChain (A (h • x)) e₂ (A (h • y)) ρ := by
+      funext ρ
+      simpa [Matrix.mul_assoc] using H₁ k l (by omega) (by omega) ρ
+    have e2 := congrArg (fun Q ↦ physAct (F.tensor g) Q τ) e1
+    rw [physAct_mul_mul, physAct_smul, ← physAct_mulTensor] at e2
+    have e3 := H₂ k l (by omega) (by omega) τ
+    simp only [castIndex_rfl, Matrix.one_mul, Matrix.mul_one] at e3
     calc ad.actV g h x * P * ad.actW g h y
         = ad.V g (h • x) * (idKron (F.bondDim g) (ad.V h x) *
             (mulTensorAssocInvMatrix (F.bondDim g) (F.bondDim h) (D x) * P *
               mulTensorAssocMatrix (F.bondDim g) (F.bondDim h) (D y)) *
             idKron (F.bondDim g) (ad.W h y)) * ad.W g (h • y) := by
           simp only [actV, actW, Matrix.mul_assoc]
-      _ = (b₁ * b₂) • wallChain (A (g • h • x)) e₃ (A (g • h • y)) τ := by
+      _ = _ := by
           rw [e2, Matrix.mul_smul, Matrix.smul_mul, e3]
           exact smul_smul _ _ _
   -- the fused local action
   have hfused : ad.fuseV fd g h x * P * ad.fuseW fd g h y =
       castIndex D hx₃' * (ad.V (g * h) x *
-        (Kraus.evalWord (actTensor (F.tensor (g * h)) (A x)) u *
+        (Kraus.evalWord (actTensor (F.tensor (g * h)) (A x)) (List.ofFn σ) *
           actRect (F.tensor (g * h)) e₁ i *
-            Kraus.evalWord (actTensor (F.tensor (g * h)) (A y)) v) * ad.W (g * h) y) *
-        castIndex D hy₃'.symm := by
-    rw [← hσ, ← hσ', ← physAct_wallChain, ← physAct_kronId (fd.isReduction g h)]
+            Kraus.evalWord (actTensor (F.tensor (g * h)) (A y)) (List.ofFn σ')) *
+              ad.W (g * h) y) * castIndex D hy₃'.symm := by
+    rw [← physAct_wallChain, ← physAct_kronId (fd.isReduction g h)]
     simp only [fuseV, fuseW, P, Matrix.mul_assoc]
     rfl
   -- the L-symbols on the two sides of the wall
-  have hL := H₄ u (by omega)
-  have hR := H₅ v (by omega)
-  have hP : P = Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x)) u *
-      actRect (mulTensor (F.tensor g) (F.tensor h)) e₁ i *
-        Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A y)) v := by
-    rw [← hσ, ← hσ']
-    exact physAct_wallChain _ _ _ _ σ i σ'
   have key : ad.actV g h x * P * ad.actW g h y =
-      (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h /
-        PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h : ℂˣ) : ℂ)) •
-        (ad.fuseV fd g h x * P * ad.fuseW fd g h y) := by
-    rw [hP]
-    calc _ = ad.actV g h x * Kraus.evalWord
-            (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x)) u *
-          actRect (mulTensor (F.tensor g) (F.tensor h)) e₁ i *
-          (Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A y)) v *
-            ad.actW g h y) := by simp only [Matrix.mul_assoc]
-      _ = _ := by
-          rw [hL, hR]
-          simp only [Units.smul_def, Units.val_mul, Units.val_inv_eq_inv_val, Matrix.smul_mul,
-            Matrix.mul_smul, smul_smul, Matrix.mul_assoc, div_eq_mul_inv]
-          rw [mul_comm]
-  have hW : wallChain (A (g • h • x)) e₃ (A (g • h • y)) τ =
-      Kraus.evalWord (A (g • h • x)) u * e₃ i * Kraus.evalWord (A (g • h • y)) v := by
-    rw [← hσ, ← hσ']
-    exact wallChain_append _ _ _ σ i σ'
-  rw [← hfused]
-  rw [hdouble, hW] at key
-  have hinv : ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h /
-      PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) *
-      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h /
-      PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h : ℂˣ) : ℂ) = 1 := by
-    rw [← Units.val_mul]
-    simp
-  calc ad.fuseV fd g h x * P * ad.fuseW fd g h y
-      = (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h /
-            PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) *
-          ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h /
-            PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h : ℂˣ) : ℂ)) •
-          (ad.fuseV fd g h x * P * ad.fuseW fd g h y) := by rw [hinv, one_smul]
-    _ = ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h /
-          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) •
-          ((b₁ * b₂) •
-            (Kraus.evalWord (A (g • h • x)) u * e₃ i * Kraus.evalWord (A (g • h • y)) v)) := by
-        rw [← smul_smul, ← key]
-    _ = _ := (smul_smul _ _ _).trans (by congr 1; ring)
+      (Lx / Ly) • (ad.fuseV fd g h x * P * ad.fuseW fd g h y) := by
+    have hL := H₄ (List.ofFn σ) (by rw [List.length_ofFn]; omega)
+    have hR := H₅ (List.ofFn σ') (by rw [List.length_ofFn]; omega)
+    rw [hP, physAct_wallChain]
+    simp only [Matrix.mul_assoc] at hL hR ⊢
+    rw [hR]
+    simp only [← Matrix.mul_assoc] at hL ⊢
+    rw [hL]
+    simp only [Units.smul_def, Units.val_mul, Units.val_inv_eq_inv_val, Matrix.smul_mul,
+      Matrix.mul_smul, smul_smul, Matrix.mul_assoc, div_eq_mul_inv, mul_comm]
+  rw [← hfused, ← inv_smul_eq_iff.mpr key, hdouble, wallChain_append, inv_div, Units.smul_def]
+  exact (smul_smul _ _ _).trans (by congr 1; ring)
 
 /-- **Fractionalization of the group action on domain walls** (arXiv:2405.00439, `PentLB`,
 `Papers/2405.00439/MPU-DW.tex` lines 1928--1933): if `h` carries the domain wall `e₁` between

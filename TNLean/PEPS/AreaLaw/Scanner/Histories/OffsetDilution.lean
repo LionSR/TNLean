@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Linarith
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -21,6 +21,8 @@ on the entire physical history; no independence of that event is required.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 83–154, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -61,7 +63,8 @@ theorem sum_historyWeight_offset_mem {K m M k : ℕ} (hm : 0 < m) (hM : 0 < M)
     _ = ∑ a ∈ s, ∑ h : History K m M k,
         if h.1 g = a then historyWeight h else 0 := Finset.sum_comm
     _ = (s.card : ℝ) / m := by
-      simp [sum_historyWeight_offset hm hM g, div_eq_mul_inv]
+      simp only [sum_historyWeight_offset hm hM g, div_eq_mul_inv, one_mul, Finset.sum_const,
+        nsmul_eq_mul]
 
 namespace CollarScan
 
@@ -162,35 +165,15 @@ theorem sum_historyWeight_exists_band_side_le {k : ℕ}
       refine Finset.sum_le_sum fun h _ ↦ ?_
       have hw := historyWeight_nonneg h
       rw [Fintype.sum_bool]
-      split_ifs with he <;> try linarith
+      split_ifs with he <;> try linarith only [hw]
       obtain ⟨g, side, hg⟩ := he
-      cases side <;> simp_all
+      have hside : ∃ g, E h g side := ⟨g, hg⟩
+      cases side <;> contradiction
     _ = ∑ side : Bool, ∑ h : History S.K S.m S.M k,
         if ∃ g, E h g side then historyWeight h else 0 := Finset.sum_comm
     _ ≤ ∑ _side : Bool, (((a : ℝ) + b + 1) / S.m) :=
       Finset.sum_le_sum fun side _ ↦ hside side
     _ = 2 * (((a : ℝ) + b + 1) / S.m) := by simp
-
-/-- A common convex mixture of old- and new-history event weights satisfies the
-same interval-dilution bound when each event is contained in that interval.
-The events may depend on all old and new choices, respectively. -/
-theorem historyWeight_mixture_event_le {k : ℕ} (hm : 0 < S.m) (hM : 0 < S.M)
-    (g : Fin S.K) (t : ℕ) (side : Bool) (z : ℤ) (a b : ℕ)
-    (E : History S.K S.m S.M k → Prop) [DecidablePred E]
-    (F : History S.K S.m S.M (k + 1) → Prop) [DecidablePred F]
-    (hE : ∀ h, E h → S.front g (h.1 g) t side - a ≤ z ∧
-      z ≤ S.front g (h.1 g) t side + b)
-    (hF : ∀ h, F h → S.front g (h.1 g) t side - a ≤ z ∧
-      z ≤ S.front g (h.1 g) t side + b)
-    {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    (1 - p) * (∑ h : History S.K S.m S.M k, if E h then historyWeight h else 0) +
-      p * (∑ h : History S.K S.m S.M (k + 1), if F h then historyWeight h else 0) ≤
-      ((a : ℝ) + b + 1) / S.m := by
-  have he := S.sum_historyWeight_event_le hm hM g t side z a b E hE
-  have hf := S.sum_historyWeight_event_le hm hM g t side z a b F hF
-  have hpe := mul_le_mul_of_nonneg_left he (sub_nonneg.mpr hp1)
-  have hpf := mul_le_mul_of_nonneg_left hf hp0
-  nlinarith
 
 end CollarScan
 

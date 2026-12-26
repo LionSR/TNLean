@@ -3,16 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.RussoDye
-import QICLean.Kraus.MixedMap.SpectralRadius
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import QICLean.Channel.OperatorMean.BlockDiagonal
 import QICLean.Spectral.Radius.PowerDecay
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # The four finite-chain uncle boundary sectors
@@ -30,11 +34,13 @@ identity coefficients, which prove full word span at every positive length.
 It also contains the following results.
 
 * `MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one`,
-  `MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one`: mixed damping from full
-  source perturbation span.
+  `MPSTensor.mixedMapSpectralRadius_comm`: mixed damping from full source perturbation span, and
+  equality of the spectral radii of the two mixed transfer maps.
 * `MPSTensor.uncleBoundaryMap_scalar_blocks`, `MPSTensor.uncleBoundarySpace_inf_cyclicTranslate`:
   periodic closure of the actual single-domain-wall boundary space.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -44,7 +50,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+variable {α : Type*} {a b : ℕ}
 
 /-- The full one-site letter in the source injective-perturbation condition;
 arXiv:1210.6613, equation (inj-condition-tensor), lines 973–983. -/
@@ -64,19 +70,16 @@ noncomputable def uncleBoundaryWord (A : MPTensor α (Fin a)) (B : MPTensor α (
   | i :: w => uncleBoundaryMul (uncleBoundaryLetter A B R L i)
       (uncleBoundaryWord A B R L w)
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryWord_nil (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) : uncleBoundaryWord A B R L [] = 1 := rfl
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryWord_singleton (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (i : α) :
     uncleBoundaryWord A B R L [i] = uncleBoundaryLetter A B R L i :=
   uncleBoundaryMul_one _
 
-omit [DecidableEq α] [Fintype α] in
 /-- Concatenation multiplies the source single-wall coefficients. -/
 theorem uncleBoundaryWord_append (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -88,7 +91,6 @@ theorem uncleBoundaryWord_append (A : MPTensor α (Fin a)) (B : MPTensor α (Fin
   | cons i u ih =>
       simp only [List.cons_append, uncleBoundaryWord, ih, uncleBoundaryMul_assoc]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Appending a physical site is right multiplication by its source letter. -/
 theorem uncleBoundaryWord_ofFn_snoc [Finite α] (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -101,7 +103,6 @@ theorem uncleBoundaryWord_ofFn_snoc [Finite α] (A : MPTensor α (Fin a)) (B : M
   have : Fintype α := Fintype.ofFinite α
   rw [List.ofFn_snoc, uncleBoundaryWord_append, uncleBoundaryWord_singleton]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Prepending a physical site is left multiplication by its source letter. -/
 theorem uncleBoundaryWord_ofFn_cons (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -121,7 +122,6 @@ noncomputable def uncleDomainWallWord (A : MPTensor α (Fin a)) (B : MPTensor α
   | [] => 0
   | i :: w => A i * uncleDomainWallWord A B R w + R i * Kraus.evalWord B w
 
-omit [DecidableEq α] [Fintype α] in
 /-- Every wall position occurs exactly once in the source domain-wall sum. -/
 theorem uncleDomainWallWord_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (w : List α) :
@@ -131,10 +131,12 @@ theorem uncleDomainWallWord_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (F
   induction w with
   | nil => simp [uncleDomainWallWord]
   | cons i w ih =>
-      simp [uncleDomainWallWord, ih, Fin.sum_univ_succ, Matrix.mul_sum,
-        Matrix.mul_assoc, add_comm]
+      simp only [uncleDomainWallWord, ih, List.get_eq_getElem, Matrix.mul_assoc, Matrix.mul_sum,
+        add_comm, List.length_cons, List.drop_succ_cons, Fin.sum_univ_succ, Fin.coe_ofNat_eq_mod,
+        Nat.zero_mod, List.take_zero, Kraus.evalWord_nil, List.getElem_cons_zero, List.drop_zero,
+        Matrix.one_mul, Fin.val_succ, List.take_succ_cons, Kraus.evalWord_cons,
+        List.getElem_cons_succ]
 
-omit [DecidableEq α] [Fintype α] in
 /-- The actual four blocks of the source coefficient word. In particular
 the off-diagonal terms contain a single wall, not alternating walls. -/
 theorem uncleBoundaryWord_block (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -171,9 +173,8 @@ theorem uncleBoundaryWord_ofFn_two (A : MPTensor α (Fin a)) (B : MPTensor α (F
   rw [hσ]
   simpa [List.ofFn_succ] using uncleBoundaryWord_two A B R L (σ 0) (σ 1)
 
-omit [DecidableEq α] in
 /-- The full perturbation span supplies coefficients for the identity. -/
-theorem exists_uncleBoundary_identity_coefficients
+theorem exists_uncleBoundary_identity_coefficients [Fintype α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -183,11 +184,10 @@ theorem exists_uncleBoundary_identity_coefficients
   rw [hPert.span_eq_top]
   exact Submodule.mem_top
 
-omit [DecidableEq α] in
 /-- Contracting the first physical site against identity coefficients
 removes it without adding a wall. This is the inverse-coefficient step in
 the Appendix intersection proof of arXiv:1210.6613. -/
-theorem sum_smul_uncleBoundaryWord_cons
+theorem sum_smul_uncleBoundaryWord_cons [Fintype α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -200,7 +200,6 @@ theorem sum_smul_uncleBoundaryWord_cons
       simp [uncleBoundaryWord, map_sum, map_smul]
     _ = _ := by rw [hc]; exact one_uncleBoundaryMul _
 
-omit [DecidableEq α] [Fintype α] in
 /-- Full perturbation injectivity gives full coefficient span at every
 positive word length, as required in the Appendix intersection and closure
 proofs of arXiv:1210.6613, lines 1925–1940. -/
@@ -239,7 +238,7 @@ noncomputable def uncleBoundaryMap (A : MPTensor α (Fin a)) (B : MPTensor α (F
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] NSiteSpace α n where
   toFun X σ := Matrix.trace (uncleBoundaryWord A B R L (List.ofFn σ) * X)
-  map_add' X Y := by ext σ; simp [Matrix.mul_add, Matrix.trace_add]
+  map_add' X Y := by ext σ; simp only [Matrix.mul_add, Matrix.trace_add, Pi.add_apply]
   map_smul' c X := by ext σ; simp [Matrix.trace_smul]
 
 /-- The actual four-sector source boundary space, equation (Sn-def) of
@@ -249,7 +248,6 @@ noncomputable def uncleBoundarySpace (A : MPTensor α (Fin a)) (B : MPTensor α 
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ) : Submodule ℂ (NSiteSpace α n) :=
   LinearMap.range (uncleBoundaryMap A B R L n)
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryMap_apply (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ)
@@ -435,58 +433,27 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
   exact hX.2 hzero
 
 omit [DecidableEq α] in
-/-- Full source perturbation span also gives strict mixed damping in the
-reverse orientation. The conjugate-transpose mixed eigenvector reduces
-this to the preceding block-separation argument.
-Source: arXiv:1210.6613, Lemma exptransferoperator. -/
-theorem uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R : α → Matrix (Fin a) (Fin b) ℂ)
-    (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R L))
-    (hUA : Kraus.mapLM A 1 = 1) (hUB : Kraus.mapLM B 1 = 1)
-    (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
-    (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
-    (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB) :
-    Kraus.mixedMapSpectralRadius B A < 1 := by
-  classical
-  have hgap := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
-    A B R L hPert hUA hUB ρA hρA ρB hρB hFA hFB
-  rcases subsingleton_or_nontrivial (Matrix (Fin b) (Fin a) ℂ) with hV | hV
-  · unfold Kraus.mixedMapSpectralRadius
-    rw [spectralRadius_of_subsingleton]
-    exact zero_lt_one
-  unfold Kraus.mixedMapSpectralRadius
-  apply spectralRadius_lt_one_of_eigenvalues_lt_one
-  intro μ hμ
-  obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
-  have hEX : Kraus.mixedMapLM B A X = μ • X :=
-    Module.End.mem_eigenspace_iff.mp hX.1
-  have hEXstar : Kraus.mixedMapLM A B Xᴴ = star μ • Xᴴ := by
-    have h := congrArg Matrix.conjTranspose hEX
-    simpa only [Kraus.mixedMapLM_apply, Matrix.conjTranspose_sum,
-      Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_smul, Matrix.mul_assoc] using h
-  have hne : Xᴴ ≠ 0 := by
-    intro h
-    exact hX.2 (by simpa only [Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose h)
-  have hEig : Module.End.HasEigenvalue (Kraus.mixedMapLM A B) (star μ) :=
-    Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr hEXstar, hne⟩
-  have hSpec : star μ ∈ spectrum ℂ (Kraus.mixedMapLM A B) :=
-    Module.End.hasEigenvalue_iff_mem_spectrum.mp hEig
-  have hQspec : star μ ∈ quasispectrum ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ))
-        (Kraus.mixedMapLM A B)) := by
-    apply spectrum_subset_quasispectrum ℂ _
-    rw [AlgEquiv.spectrum_eq (R := ℂ)]
-    exact hSpec
-  have hbound : (‖star μ‖₊ : ℝ≥0∞) ≤ Kraus.mixedMapSpectralRadius A B := by
-    unfold Kraus.mixedMapSpectralRadius spectralRadius
-    exact le_iSup_of_le (star μ) (le_iSup_of_le hQspec le_rfl)
-  have hlt := hbound.trans_lt hgap
-  simpa only [norm_star] using (show ‖star μ‖ < 1 by exact_mod_cast hlt)
+/-- Exchanging the two families does not change the spectral radius of their mixed transfer map:
+conjugate transposition carries eigenvectors to eigenvectors with conjugate eigenvalues. -/
+theorem mixedMapSpectralRadius_comm (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
+    Kraus.mixedMapSpectralRadius A B = Kraus.mixedMapSpectralRadius B A := by
+  have key {a b : ℕ} (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
+      Kraus.mixedMapSpectralRadius A B ≤ Kraus.mixedMapSpectralRadius B A := by
+    simp only [Kraus.mixedMapSpectralRadius, spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq]
+    refine iSup₂_le fun μ hμ ↦ ?_
+    obtain ⟨X, hX⟩ := (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hμ).exists_hasEigenvector
+    have hstar : Kraus.mixedMapLM B A Xᴴ = star μ • Xᴴ := by
+      have h := congrArg Matrix.conjTranspose (Module.End.mem_eigenspace_iff.mp hX.1)
+      simpa only [Kraus.mixedMapLM_apply, Matrix.conjTranspose_sum,
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+        Matrix.conjTranspose_smul, Matrix.mul_assoc] using h
+    have hmem : star μ ∈ spectrum ℂ (Kraus.mixedMapLM B A) :=
+      Module.End.hasEigenvalue_iff_mem_spectrum.mp (Module.End.hasEigenvalue_of_hasEigenvector
+        ⟨Module.End.mem_eigenspace_iff.mpr hstar, fun h ↦ hX.2 (by simpa using h)⟩)
+    have h := le_iSup₂ (f := fun (k : ℂ) (_ : k ∈ spectrum ℂ (Kraus.mixedMapLM B A)) ↦
+      ‖k‖ₑ) (star μ) hmem
+    simpa only [eNorm_eq_nnNorm, nnNorm_star] using h
+  exact le_antisymm (key A B) (key B A)
 
 end MPSTensor
 
@@ -517,35 +484,22 @@ namespace MPSTensor
 
 variable {α : Type*} {a b : ℕ}
 
+private theorem cyclicTranslateCfg_one (n : ℕ) (σ : Fin (n + 2) → α) :
+    cyclicTranslateCfg (1 : Fin (n + 2)) σ = σ ∘ finRotate (n + 2) := by
+  funext k
+  simp only [cyclicTranslateCfg, Function.comp_apply, finRotate_apply]
+
 private theorem cyclicTranslateCfg_cons_append (n : ℕ) (i : α)
     (τ : Fin (n + 1) → α) :
     cyclicTranslateCfg (1 : Fin (n + 2)) (Fin.cons i τ) =
       Fin.append τ (fun _ : Fin 1 ↦ i) := by
-  have h1 : (1 : Fin (n + 2)).val = 1 := by
-    change 1 % (n + 2) = 1
-    exact Nat.mod_eq_of_lt (by omega)
-  funext k
-  refine Fin.lastCases ?_ (fun j ↦ ?_) k
-  · have hlast : (Fin.last (n + 1) : Fin (n + 2)) + 1 = 0 := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_ite]
-      simp only [Fin.val_last, h1, Fin.val_zero]
-      rw [ite_eq_left (by omega)]
-      omega
-    change Fin.cons (α := fun _ : Fin (n + 2) ↦ α) i τ
-      (Fin.last (n + 1) + 1) = _
-    rw [hlast, Fin.cons_zero]
-    exact (Fin.append_right τ (fun _ : Fin 1 ↦ i) 0).symm
-  · have hsite : (j.castSucc : Fin (n + 2)) + 1 = j.succ := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_ite]
-      simp only [Fin.val_castSucc, Fin.val_succ, h1]
-      rw [ite_eq_right (by omega)]
-    change Fin.cons (α := fun _ : Fin (n + 2) ↦ α) i τ (j.castSucc + 1) = _
-    rw [hsite, Fin.cons_succ]
-    exact (Fin.append_left τ (fun _ : Fin 1 ↦ i) j).symm
+  apply List.ofFn_injective
+  rw [cyclicTranslateCfg_one, ofFn_comp_finRotate, List.ofFn_cons, Fin.append_right_eq_snoc,
+    List.ofFn_snoc]
+  simp
 
-private def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
+/-- The trace pairing \(Y \mapsto \operatorname{tr}(Y X)\) on the doubled bond space. -/
+def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] ℂ :=
   (Matrix.traceLinearMap (Fin (a + b)) ℂ ℂ).comp (LinearMap.mulRight ℂ X)
 
@@ -591,22 +545,17 @@ theorem uncleBoundaryMap_scalar_blocks [Finite α]
   have : Fintype α := Fintype.ofFinite α
   funext σ
   rw [uncleBoundaryMap_apply, uncleBoundaryWord_block, trace_uncleBlockMatrix_mul]
-  simp [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
-    Matrix.trace_smul, mpv, coeff, smul_eq_mul]
+  simp only [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Algebra.mul_smul_comm, mul_one,
+    Matrix.mul_zero, add_zero, Matrix.trace_smul, smul_eq_mul, zero_add, Pi.add_apply,
+    Pi.smul_apply, mpv, coeff]
 
 private theorem cyclicTranslateState_one_mpv [Finite α] (A : MPTensor α (Fin a)) (n : ℕ) :
     cyclicTranslateState (1 : Fin (n + 2)) (mpv A : NSiteSpace α (n + 2)) = mpv A := by
   classical
   have : Fintype α := Fintype.ofFinite α
   funext σ
-  obtain ⟨i, τ, rfl⟩ := Fin.exists_cons σ
-  change Matrix.trace (Kraus.evalWord A
-    (List.ofFn (cyclicTranslateCfg (1 : Fin (n + 2)) (Fin.cons i τ)))) =
-      Matrix.trace (Kraus.evalWord A (List.ofFn (Fin.cons i τ)))
-  rw [cyclicTranslateCfg_cons_append, Fin.append_right_eq_snoc,
-    List.ofFn_snoc, List.ofFn_cons]
-  simp only [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
-  exact Matrix.trace_mul_comm _ _
+  change mpv A (cyclicTranslateCfg 1 σ) = mpv A σ
+  rw [cyclicTranslateCfg_one, mpv_comp_finRotate]
 
 /-- The source periodic closure is derived from full perturbation injectivity
 for every chain length at least two. Source: arXiv:1210.6613, Lemma "closure",

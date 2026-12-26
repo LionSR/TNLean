@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
 
 /-!
 # Lengths and physical dimensions in the chain sweep
@@ -22,6 +22,8 @@ Part II, `part2b_mps_protocol.tex`, Construction `con:sweep` and Proposition
 main registers. The correction is recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -41,7 +43,7 @@ theorem terminal_length_eq (L w : ℕ) (hL : 3 * (20 * w) ≤ L) :
     unfold stageCount
     omega
   rw [hn] at hdiv
-  nlinarith
+  linarith
 
 /-- The final block has between three and four block lengths.
 Source: Part II, `prop:sweep`, proof, lines 373–375. -/
@@ -61,14 +63,14 @@ theorem stage_right_margin (L w : ℕ) (hL : 3 * (20 * w) ≤ L)
   have h := terminal_length_eq L w hL
   have hk : k.val + 1 ≤ stageCount L w := k.isLt
   have hm := Nat.mul_le_mul_right (20 * w) hk
-  nlinarith [Nat.zero_le (L % (20 * w))]
+  linarith [Nat.zero_le (L % (20 * w))]
 
 /-- A noninitial left band has the required eight-width completed-block margin.
 Source: Part II, `prop:sweep`, proof, lines 368–372. -/
 theorem stage_left_margin (w k : ℕ) (hk : 1 ≤ k) :
     8 * w ≤ k * (20 * w) := by
   have h := Nat.mul_le_mul_right (20 * w) hk
-  nlinarith
+  linarith
 
 private theorem mainOwner_inr_div_eq {L w : ℕ} {x : Fin L}
     {j : Fin (stageCount L w)} (h : mainOwner L w x = Sum.inr j) :
@@ -140,14 +142,13 @@ theorem twenty_mul_stageCount_le (L w : ℕ) (hw : 1 ≤ w)
   have heq := terminal_length_eq L w hL
   have ht : 20 ≤ 20 * w := by omega
   have hm := Nat.mul_le_mul_left (stageCount L w) ht
-  nlinarith [Nat.zero_le (L % (20 * w))]
+  linarith [Nat.zero_le (L % (20 * w))]
 
 /-- The specified party set satisfies the source party-count bound.
 Source: Part II, `prop:sweep`, item 1, lines 349–351. -/
 theorem card_party_le (L w : ℕ) (hw : 1 ≤ w)
     (hL : 3 * (20 * w) ≤ L) : Fintype.card (Party L w) ≤ 2 * L := by
   have h := twenty_mul_stageCount_le L w hw hL
-  have hp : 1 ≤ L := by omega
   simp only [Party, Fintype.card_sum, Fintype.card_fin]
   omega
 
@@ -157,7 +158,7 @@ Source: Part II, `prop:sweep`, item 3, lines 355–360. -/
 theorem physicalDimension_le (L w q : ℕ) (hw : 1 ≤ w) (hq : 1 ≤ q)
     (hL : 3 * (20 * w) ≤ L) (p : Party L w) :
     physicalDimension L w q p ≤ q ^ (4 * (20 * w)) := by
-  apply pow_le_pow_right' hq
+  apply pow_le_pow_right hq
   rcases p with j | j
   · exact (card_mainSites_inl_lt L w hw hL j).le
   · have h := card_mainSites_inr_le L w hw j

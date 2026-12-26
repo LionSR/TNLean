@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
@@ -20,6 +22,8 @@ an irreducible block and its row and column. This module concerns the displayed
 bond-vector sums; rewriting the site tensors with the source's fourth-root
 weights is separate.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -125,9 +129,9 @@ theorem regionPhysicalMap_multiplicityBond_superposition (R : Finset Edge)
     (w : Q → ℂ) (x : Edge → Q → ι → ℂ) :
     regionPhysicalMap R (fun _ : Edge => multiplicityBondCoefficientMatrix μ)
       (fun σ => ∑ q, w q * ∏ e : {e // e ∈ R},
-        (Real.sqrt (Fintype.card (μ (σ e)) : ℝ) : ℂ) * x e.1 q (σ e)) =
+        (Real.sqrt (Fintype.card (μ (σ e)) : ℝ) : ℂ) * x e.val q (σ e)) =
       fun τ => ∑ q, w q * ∏ e : {e // e ∈ R},
-        if (τ e).2.1 = (τ e).2.2 then x e.1 q (τ e).1 else 0 := by
+        if (τ e).2.1 = (τ e).2.2 then x e.val q (τ e).1 else 0 := by
   ext τ
   simp only [regionPhysicalMap_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -135,17 +139,17 @@ theorem regionPhysicalMap_multiplicityBond_superposition (R : Finset Edge)
   calc
     _ = w q * ∑ σ : {e // e ∈ R} → ι, ∏ e : {e // e ∈ R},
         multiplicityBondCoefficientMatrix μ (τ e) (σ e) *
-          ((Real.sqrt (Fintype.card (μ (σ e)) : ℝ) : ℂ) * x e.1 q (σ e)) := by
+          ((Real.sqrt (Fintype.card (μ (σ e)) : ℝ) : ℂ) * x e.val q (σ e)) := by
       simp only [Finset.mul_sum, Finset.prod_mul_distrib, mul_left_comm]
     _ = w q * ∏ e : {e // e ∈ R}, ∑ i : ι,
         multiplicityBondCoefficientMatrix μ (τ e) i *
-          ((Real.sqrt (Fintype.card (μ i) : ℝ) : ℂ) * x e.1 q i) := by
+          ((Real.sqrt (Fintype.card (μ i) : ℝ) : ℂ) * x e.val q i) := by
       rw [Fintype.prod_sum]
     _ = _ := by
       congr 1
       apply Finset.prod_congr rfl
       intro e _
-      exact congr_fun (multiplicityBondCoefficientMatrix_mulVec_sqrt μ (x e.1 q)) (τ e)
+      exact congr_fun (multiplicityBondCoefficientMatrix_mulVec_sqrt μ (x e.val q)) (τ e)
 
 end CoherentStates
 

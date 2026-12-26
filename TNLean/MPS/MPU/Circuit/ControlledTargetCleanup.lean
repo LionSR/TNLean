@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.CleanWorkspace
+module
+
+public import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # Exact scratch cleanup for a computed target operator
@@ -17,6 +19,8 @@ logical space.
 Source: Proposition `prop:controlled-approx` in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 

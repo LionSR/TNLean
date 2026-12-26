@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
 
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Translation automorphisms of the periodic (torus) lattice
@@ -13,7 +13,7 @@ import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 The translationally invariant normal PEPS theorem (arXiv:1804.04964, Section 3,
 proof of Theorem 3) places one tensor at every site of a lattice on which
 translation is a symmetry. On the discrete torus
-(`TNLean/PEPS/TorusLatticeGraph.lean`) translation by a coordinate offset
+(`TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`) translation by a coordinate offset
 `(a, b)` is the vertex map `(x, y) ↦ (x + a, y + b)`, with addition taken
 cyclically in each coordinate ring. This map is a bijection (`translateEquiv`)
 that preserves the cyclic nearest-neighbour adjacency, hence a graph
@@ -24,7 +24,7 @@ because a translation can swap the lexicographic order of the two endpoints when
 the coordinate wraps around the torus.
 
 These automorphisms are the symmetry under which a translation-invariant tensor
-is fixed (`TNLean/PEPS/TorusTranslationInvariant.lean`); their edge action is the
+is fixed (`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`); their edge action is the
 input to that invariance and to the covariance of the blocked machinery.
 
 The graph isomorphism `torusCoordinateSwap` exchanges the two coordinates, and with
@@ -33,17 +33,19 @@ them the two edge directions.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
 namespace TNLean
 namespace PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-! ### The translation bijection -/
@@ -52,7 +54,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 `(x, y) ↦ (x + a, y + b)`, with cyclic addition in each coordinate ring.  Its
 inverse subtracts the offset.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 repeats one tensor at every site. -/
 def translateEquiv (a : ZMod width) (b : ZMod height) :
@@ -62,13 +64,13 @@ def translateEquiv (a : ZMod width) (b : ZMod height) :
   left_inv v := by simp
   right_inv v := by simp
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 @[simp] theorem translateEquiv_apply (a : ZMod width) (b : ZMod height)
     (v : TorusVertex width height) :
     translateEquiv a b v = (v.1 + a, v.2 + b) :=
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the horizontal cyclic-neighbour relation:
 adding the same offset to both endpoints preserves a horizontal step. -/
 theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
@@ -84,7 +86,7 @@ theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
     · exact ⟨by rw [hy], Or.inl (by rw [add_right_comm, hx])⟩
     · exact ⟨by rw [hy], Or.inr (by rw [add_right_comm, hx])⟩
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the vertical cyclic-neighbour relation. -/
 theorem torusVerticalNeighbor_translate (a : ZMod width) (b : ZMod height)
     {v w : TorusVertex width height} :
@@ -106,7 +108,7 @@ bijection `translateEquiv a b` together with adjacency preservation in both
 directions.  Translation carries horizontal edges to horizontal edges and
 vertical edges to vertical edges, so it preserves the union adjacency.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translate (a : ZMod width) (b : ZMod height) :
     torusGraph width height ≃g torusGraph width height :=
@@ -143,28 +145,28 @@ bookkeeping is explicit — the unordered endpoint pair is the translate of the
 original, and `Edge.ofAdj` puts the smaller endpoint first, which a wraparound
 translate may have flipped.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateEdge (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) : Edge (torusGraph width height) :=
-  ManyBody.Edge.ofAdj (torusGraph_adj_translate a b e.2.2)
+  ManyBody.Edge.ofAdj (torusGraph_adj_translate a b e.property.2)
 
 /-- The unordered endpoints of `translateEdge a b e` are the translates of the
 endpoints of `e`. -/
 theorem translateEdge_endpoints (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) :
-    ((translateEdge a b e).1.1 = translate a b e.1.1 ∧
-        (translateEdge a b e).1.2 = translate a b e.1.2) ∨
-      ((translateEdge a b e).1.1 = translate a b e.1.2 ∧
-        (translateEdge a b e).1.2 = translate a b e.1.1) :=
-  ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_translate a b e.2.2)
+    ((translateEdge a b e).val.1 = translate a b e.val.1 ∧
+        (translateEdge a b e).val.2 = translate a b e.val.2) ∨
+      ((translateEdge a b e).val.1 = translate a b e.val.2 ∧
+        (translateEdge a b e).val.2 = translate a b e.val.1) :=
+  ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_translate a b e.property.2)
 
 /-- The translation edge action preserves horizontal orientation: the translate of
 a horizontal edge is horizontal. -/
 theorem translateEdge_isHorizontal (a : ZMod width) (b : ZMod height)
     {e : Edge (torusGraph width height)} (he : IsHorizontalTorusEdge e) :
     IsHorizontalTorusEdge (translateEdge a b e) := by
-  have hadj : torusHorizontalNeighbor (translate a b e.1.1) (translate a b e.1.2) :=
+  have hadj : torusHorizontalNeighbor (translate a b e.val.1) (translate a b e.val.2) :=
     (torusHorizontalNeighbor_translate a b).mpr he
   rcases translateEdge_endpoints a b e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · change torusHorizontalNeighbor _ _; rw [h1, h2]; exact hadj
@@ -175,7 +177,7 @@ vertical edge is vertical. -/
 theorem translateEdge_isVertical (a : ZMod width) (b : ZMod height)
     {e : Edge (torusGraph width height)} (he : IsVerticalTorusEdge e) :
     IsVerticalTorusEdge (translateEdge a b e) := by
-  have hadj : torusVerticalNeighbor (translate a b e.1.1) (translate a b e.1.2) :=
+  have hadj : torusVerticalNeighbor (translate a b e.val.1) (translate a b e.val.2) :=
     (torusVerticalNeighbor_translate a b).mpr he
   rcases translateEdge_endpoints a b e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · change torusVerticalNeighbor _ _; rw [h1, h2]; exact hadj
@@ -192,17 +194,17 @@ incident to `translate a b v`.  The underlying edge is `translateEdge a b`; the
 incidence is preserved because translation sends the endpoint equal to `v` to one
 equal to `translate a b v`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex width height)
     (ie : IncidentEdge (torusGraph width height) v) :
     IncidentEdge (torusGraph width height) (translate a b v) :=
-  ⟨translateEdge a b ie.1, by
-    rcases translateEdge_endpoints a b ie.1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rcases ie.2 with hv | hv
+  ⟨translateEdge a b ie.val, by
+    rcases translateEdge_endpoints a b ie.val with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rcases ie.property with hv | hv
       · exact Or.inl (by rw [h1, hv])
       · exact Or.inr (by rw [h2, hv])
-    · rcases ie.2 with hv | hv
+    · rcases ie.property with hv | hv
       · exact Or.inr (by rw [h2, hv])
       · exact Or.inl (by rw [h1, hv])⟩
 
@@ -210,7 +212,7 @@ def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex wi
 
 section CoordinateSwap
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Exchange the horizontal and vertical coordinates of the torus. -/

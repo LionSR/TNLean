@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.SingletMatrix
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
+module
+
+public import QICLean.Algebra.Unitary.SingletMatrix
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.AKLT.AKLTRotation
-import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 
 /-!
@@ -75,6 +79,8 @@ for `|+⟩ = -i(|-1⟩+|+1⟩)/√2`. Documented in
   states in antiferromagnets*, Phys. Rev. Lett. 59, 799 (1987)
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix BigOperators ScalarCohomology
@@ -104,29 +110,30 @@ private lemma sqrt2_ne_zero : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
 private lemma sqrt3_ne_zero : (↑(Real.sqrt 3) : ℂ) ≠ 0 := by
   exact_mod_cast (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 3)).ne'
 
+private lemma zero_eq_vec_fin_two : (0 : Fin 2 → ℂ) = ![0, 0] := by
+  ext a
+  fin_cases a <;> rfl
+
 /-- Source: arXiv:2011.12127, lines 2374–2378. `A^0 = σ_z/√2`. -/
 lemma akltTensorRMP_zero :
     akltTensorRMP 0 = Complex.invSqrtTwo • !![1, 0; 0, -1] := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY, Matrix.mul_apply]
+  simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY]
 
 /-- Source: arXiv:2011.12127, lines 2374–2378. `A^{+1} = -|0⟩⟨1|`. -/
 lemma akltTensorRMP_one : akltTensorRMP 1 = !![0, -1; 0, 0] := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY, Matrix.mul_apply]
+  simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY, zero_eq_vec_fin_two]
 
 /-- Source: arXiv:2011.12127, lines 2374–2378. `A^{-1} = |1⟩⟨0|`. -/
 lemma akltTensorRMP_two : akltTensorRMP 2 = !![0, 0; 1, 0] := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY, Matrix.mul_apply]
+  simp [akltTensorRMP, akltRMPSpinOneState, Matrix.singletY, zero_eq_vec_fin_two]
 
 /-- Project result: the three coefficient matrices are symmetric, so they are states of the
 symmetric (spin-`1`) subspace of two spin-`½` particles (arXiv:2011.12127, lines 2372–2373,
 "projecting the two spin-`½` at each site on the joint spin-`1` subspace"). -/
 theorem akltRMPSpinOneState_transpose (s : Fin 3) :
     (akltRMPSpinOneState s)ᵀ = akltRMPSpinOneState s := by
-  fin_cases s <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [akltRMPSpinOneState]
+  rw [Matrix.eta_fin_two (akltRMPSpinOneState s)ᵀ]
+  fin_cases s <;> simp [akltRMPSpinOneState]
 
 /-- Project result: the three spin-`1` states are orthonormal in the Hilbert–Schmidt inner
 product, so the map to the physical site is an isometric embedding of the spin-`1`
@@ -136,7 +143,7 @@ theorem akltRMPSpinOneState_orthonormal (s t : Fin 3) :
   have h := Complex.invSqrtTwo_mul_self
   fin_cases s <;> fin_cases t <;>
     simp [akltRMPSpinOneState, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination 2 * h
+  linear_combination 2 * h
 
 /-! ### The review's physical basis
 
@@ -162,18 +169,16 @@ def akltRMPBasisFixed : Matrix (Fin 3) (Fin 3) ℂ :=
 
 /-- Source: arXiv:2011.12127, lines 2386–2388. The review's basis is orthonormal. -/
 theorem akltRMPBasis_mem_unitaryGroup : akltRMPBasis ∈ Matrix.unitaryGroup (Fin 3) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltRMPBasis, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals grind [Complex.I_sq, Complex.invSqrtTwo_mul_self]
+  rw [Matrix.mem_unitaryGroup_iff', Matrix.eta_fin_three (star akltRMPBasis)]
+  simp [akltRMPBasis, Matrix.one_fin_three]
+  grind [Complex.I_sq, Complex.invSqrtTwo_mul_self]
 
 /-- Bridge: the conjugated basis is orthonormal. -/
 theorem akltRMPBasisFixed_mem_unitaryGroup :
     akltRMPBasisFixed ∈ Matrix.unitaryGroup (Fin 3) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [akltRMPBasisFixed, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals grind [Complex.I_sq, Complex.invSqrtTwo_mul_self]
+  rw [Matrix.mem_unitaryGroup_iff', Matrix.eta_fin_three (star akltRMPBasisFixed)]
+  simp [akltRMPBasisFixed, Matrix.one_fin_three]
+  grind [Complex.I_sq, Complex.invSqrtTwo_mul_self]
 
 /-- Source: arXiv:2011.12127, lines 2389–2393, the printed Pauli form
 `A^- = σ_x/√2`, `A^+ = σ_y/√2`, `A^0 = σ_z/√2`, with the labels `0, 1, 2` for `-, +, 0`.
@@ -189,18 +194,17 @@ theorem rotatePhysical_akltRMPBasis :
     rotatePhysical akltRMPBasisᴴ akltTensorRMP =
       fun a => (if a = 1 then -1 else 1 : ℂ) • akltTensorRMPPauli a := by
   funext a
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+  fin_cases a <;>
     simp [rotatePhysical, Matrix.conjTranspose_apply, akltRMPBasis, akltTensorRMPPauli,
-      Fin.sum_univ_three,
-      akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two, SpinCover.pauli] <;>
-    ring_nf
+      Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two,
+      SpinCover.pauli, mul_comm]
 
 /-- The virtual gauge `σ_y`, its own inverse. -/
 private def gaugeSigmaY : GL (Fin 2) ℂ where
   val := !![0, -Complex.I; Complex.I, 0]
   inv := !![0, -Complex.I; Complex.I, 0]
-  val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
-  inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+  val_inv := by simp [Matrix.one_fin_two]
+  inv_val := by simp [Matrix.one_fin_two]
 
 /-- Source: arXiv:2011.12127, lines 2386–2393, read up to a virtual gauge and a scalar. In
 the review's basis the tensor is the gauge transform by `σ_y` of `-1` times the printed
@@ -208,10 +212,10 @@ Pauli form, since `σ_y (σ_x, σ_y, σ_z) σ_y = (-σ_x, σ_y, -σ_z)`. -/
 theorem akltTensorRMPPauli_neg_gaugeEquiv :
     GaugeEquiv ((-1 : ℂ) • akltTensorRMPPauli) (rotatePhysical akltRMPBasisᴴ akltTensorRMP) := by
   refine ⟨gaugeSigmaY, fun s => ?_⟩
+  have hI (z : ℂ) : Complex.I * z * Complex.I = -z := by
+    linear_combination z * Complex.I_mul_I
   rw [rotatePhysical_akltRMPBasis]
-  fin_cases s <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [gaugeSigmaY, akltTensorRMPPauli, SpinCover.pauli, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals grind [Complex.I_sq]
+  fin_cases s <;> simp [gaugeSigmaY, akltTensorRMPPauli, SpinCover.pauli, hI]
 
 /-- Source: arXiv:2011.12127, lines 2386–2393, read up to a global sign. On `N` sites the
 coefficients of the review's tensor in its printed basis are `(-1)^N` times those of the
@@ -226,16 +230,15 @@ printed Pauli form `σ_i/√2` exactly (arXiv:2011.12127, lines 2389–2393). -/
 theorem rotatePhysical_akltRMPBasisFixed :
     rotatePhysical akltRMPBasisFixedᴴ akltTensorRMP = akltTensorRMPPauli := by
   funext a
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+  fin_cases a <;>
     simp [rotatePhysical, Matrix.conjTranspose_apply, akltRMPBasisFixed, akltTensorRMPPauli,
-      Fin.sum_univ_three,
-      akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two, SpinCover.pauli] <;>
-    ring_nf
+      Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two,
+      SpinCover.pauli, mul_comm]
 
 /-! ### Bridge to `akltTensor` -/
 
 /-- The scalar `√3/√2` relating `akltTensor` to the review's normalization. -/
-private def rmpScale : ℂ := ↑(Real.sqrt 3) / ↑(Real.sqrt 2)
+def rmpScale : ℂ := ↑(Real.sqrt 3) / ↑(Real.sqrt 2)
 
 private lemma rmpScale_ne_zero : rmpScale ≠ 0 := div_ne_zero sqrt3_ne_zero sqrt2_ne_zero
 
@@ -243,19 +246,21 @@ private lemma rmpScale_ne_zero : rmpScale ≠ 0 := div_ne_zero sqrt3_ne_zero sqr
 private def gaugeSigmaZ : GL (Fin 2) ℂ where
   val := !![1, 0; 0, -1]
   inv := !![1, 0; 0, -1]
-  val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
-  inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+  val_inv := by simp [Matrix.one_fin_two]
+  inv_val := by simp [Matrix.one_fin_two]
 
 /-- Bridge: the review's tensor is the gauge transform by `σ_z` of `√(3/2)` times
 `akltTensor`, with the same physical labels `S_z = 0, +1, -1`. -/
 theorem akltTensorRMP_gaugeEquiv : GaugeEquiv (rmpScale • akltTensor) akltTensorRMP := by
   refine ⟨gaugeSigmaZ, fun s => ?_⟩
-  have h3 := sqrt3_ne_zero
-  have h2 := sqrt2_ne_zero
-  fin_cases s <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two, akltTensor, rmpScale,
-      gaugeSigmaZ, Complex.invSqrtTwo, Complex.invSqrt, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    field_simp
+  have h0 : rmpScale * (Real.sqrt 3 : ℂ)⁻¹ = Complex.invSqrtTwo := by
+    rw [rmpScale, div_mul_eq_mul_div, mul_inv_cancel₀ sqrt3_ne_zero, one_div]
+    simp [Complex.invSqrtTwo, Complex.invSqrt]
+  have h1 : rmpScale * ((Real.sqrt 2 : ℂ) / Real.sqrt 3) = 1 := by
+    rw [rmpScale, mul_comm, div_mul_div_cancel₀ sqrt3_ne_zero, div_self sqrt2_ne_zero]
+  fin_cases s <;>
+    simp [akltTensorRMP_zero, akltTensorRMP_one, akltTensorRMP_two, akltTensor, gaugeSigmaZ,
+      h0, h1]
 
 /-! ### Transferred results -/
 
@@ -295,9 +300,8 @@ theorem akltTensorRMP_virtual_projRep :
       simp [akltRepX]; rfl
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, zero_eq_vec_fin_two]
   · have hU : akltZ2Z2Action (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) =
         !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1] := by
       simp only [akltZ2Z2Action, Matrix.ofCommutingInvolutions_ofAdd_01]; rfl
@@ -306,9 +310,8 @@ theorem akltTensorRMP_virtual_projRep :
       simp [akltRepX]
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, zero_eq_vec_fin_two]
   · have hU : akltZ2Z2Action (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) =
         !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0] * !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1] := by
       simp only [akltZ2Z2Action, Matrix.ofCommutingInvolutions_ofAdd_11]; rfl
@@ -317,12 +320,11 @@ theorem akltTensorRMP_virtual_projRep :
       simp only [akltRepX, toAdd_ofAdd, Units.val_mul]
       change (if (1 : ZMod 2) = 0 then 1 else !![(0 : ℂ), 1; -1, 0]) *
         (if (1 : ZMod 2) = 0 then 1 else !![(1 : ℂ), 0; 0, -1]) = _
-      ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply]
+      simp
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, zero_eq_vec_fin_two]
 
 /-- Bridge: the printed Pauli form is on-site symmetric under the spin-`1` representation
 of `SO(3)`. -/

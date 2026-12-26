@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
@@ -31,6 +34,8 @@ the two legs of each split-index tensor by a phase is implemented on the interme
   rescaling every factor of a ring rescales the product by the product of the scalars, which
   then fixes the trace.
 -/
+
+@[expose] public section
 
 open MPTensor
 

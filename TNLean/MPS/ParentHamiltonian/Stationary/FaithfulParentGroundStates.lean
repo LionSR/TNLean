@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Ground states of parent interactions for faithful stationary generators
@@ -40,6 +46,8 @@ lines 907--925, Theorem 1.2, lines 933--947, Section 3, lines 1394--1483, and
 the finite support spaces at lines 1724--1738; Wolf, Proposition 6.11 and
 Theorem 6.13; DCCSP17, arXiv:1708.00029, Section 2.1.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -90,9 +98,7 @@ theorem exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixe
         (∀ j i, A i * V j = V j * B j i) ∧
         (∀ j i, (V j)ᴴ * A i = B j i * (V j)ᴴ) ∧
         (∀ j i, B j i = (V j)ᴴ * A i * V j) ∧
-        ∀ N, ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap) := by
+        ∀ N, groundSpace A N = groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N := by
   classical
   obtain ⟨r, dim, B, V, hdim, hiso, hsum, horth, hint, hco, hcorner, hirr, _hmpv⟩ :=
     exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure A
@@ -110,8 +116,8 @@ theorem exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixe
   refine ⟨r, hr, dim, hdim, B, V, period, hperiod, hiso, hsum, horth,
     hint, hco, hcorner, ?_⟩
   intro N
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ B (fun _ => one_ne_zero)]
-  exact map_groundSpace_eq_iSup_of_isometric_sector_resolution A B V hiso hsum hint N
+  rw [groundSpace_toTensorFromBlocks_eq_iSup _ B (fun _ => one_ne_zero)]
+  exact groundSpace_eq_iSup_of_isometric_sector_resolution A B V hiso hsum hint N
 
 end FaithfulPeriodicGroundSpace
 
@@ -161,10 +167,8 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
           (σ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (σ j)),
           (∀ j, (σ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-              =
-            ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-                _).symm.toLinearMap)) ∧
+          (∀ N, groundSpace (Kraus.block A L) N =
+            groundSpace (toTensorFromBlocks (fun _ => 1) B) N) ∧
           let ω := fun j => quasiLocalBlockingFunctional (Fin d) L
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
@@ -181,11 +185,13 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     _hInt, _hCoInt, _hCorner, hGS⟩ :=
     exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
       A hA hρ hFix
-  have hJointKernel := hKernel.mono fun N hN => hN.trans (hGS N)
-  obtain ⟨L, hL, g, bdim, hdim, B, σ, hP, hσ, hDistinct, hJoint, hFace, hPure⟩ :=
+  have hJointKernel := hKernel.mono fun N hN => hN.trans (congrArg (Submodule.map _) (hGS N))
+  have hL : 0 < ∏ j, m j := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
+  obtain ⟨g, bdim, hdim, B, σ, hP, hσ, hDistinct, hJoint, hFace, hPure⟩ :=
     exists_parentGroundStateFace_classification_of_periodic_family
-      (fun _ => 1) C (fun _ => one_ne_zero) m hPeriodic h hR hh hJointKernel
-  let _ : NeZero L := ⟨Nat.ne_of_gt hL⟩
+      (fun _ => 1) C (fun _ => one_ne_zero) m hPeriodic _ hL
+      (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j)) h hR hh hJointKernel
+  let _ : NeZero (∏ j, m j) := ⟨Nat.ne_of_gt hL⟩
   let _ : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
   have hg : 0 < g := by
     obtain ⟨w, _hw, hSum, _hDecomp⟩ := (hFace _).mp hOwn
@@ -193,15 +199,7 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     have hZero : g = 0 := Nat.eq_zero_of_not_pos hNot
     subst g
     simp at hSum
-  refine ⟨hOwn, L, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
-  intro N
-  have hWords : ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap) =
-      ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) L) N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    apply Submodule.map_injective_of_injective
-      (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-    rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
-  exact hWords.trans (hJoint N)
+  refine ⟨hOwn, ∏ j, m j, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
+  exact fun N => (groundSpace_block_congr (hGS _)).trans (hJoint N)
 
 end MPSTensor

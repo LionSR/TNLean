@@ -3,21 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Finite-chain products on an isometric physical support
 
-This file transports the complete periodic product of a restricted two-site
-bond through its physical-support isometry.  All statements concern chains of
+This file transports the complete periodic product of a two-site bond through a
+one-site isometry.  All statements concern chains of
 length at least two.  In particular, multiplicativity is needed only for a
 nonempty bond list; the single-Kraus map of a rectangular isometry is not
 incorrectly treated as unital.
@@ -33,6 +33,8 @@ incorrectly treated as unital.
 This file combines the dependency-neutral cyclic transport with the physical-support
 product transport to obtain the finite-chain decomposition of a commuting form.
 -/
+
+@[expose] public section
 
 section
 
@@ -341,10 +343,6 @@ theorem isometricBondProduct_left_supported
       openBondProjectionProduct_eq_sitewise (V * Vᴴ) hP hN
   simpa [A, hR] using hRprod
 
-
-
-
-
 /-- The isometric image of one restricted bond placed on a window of two sites is its ambient lift
 multiplied by the range projection on the complete chain.
 
@@ -362,43 +360,13 @@ theorem singleKrausMap_placeAlong_ringWindow_eq_range_mul_lift
   let ed := windowComplementEquiv (d := d) 2 N hN i
   let ee := windowComplementEquiv (d := e) 2 N hN i
   apply (Matrix.reindex ed ed).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ ed ed)
-      (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin e) (ManyBody.ringWindow hN i) B)) =
-    (Matrix.reindexLinearEquiv ℂ ℂ ed ed)
-      (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) 1 *
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ V) B))
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ ed ed ed]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  rw [Matrix.reindex_singleKrausMap ee ed,
-    reindex_piKronecker_windowComplement,
-    reindex_placeAlong_ringWindow_windowComplement]
-  change singleKrausMap
-      ((Matrix.piKronecker fun _ : Fin 2 ↦ V) ⊗ₖ (Matrix.piKronecker fun _ : Fin (N - 2) ↦ V))
-        (B ⊗ₖ (1 : Matrix (Fin (N - 2) → Fin e)
-          (Fin (N - 2) → Fin e) ℂ)) = _
-  rw [Matrix.singleKrausMap_kronecker]
-  have hone : Matrix.reindex ee ee
-      (1 : Matrix (Fin N → Fin e) (Fin N → Fin e) ℂ) = 1 := by
-    ext x y
-    by_cases hxy : x = y
-    · subst y
-      simp [Matrix.reindex_apply]
-    · have hne : ee.symm x ≠ ee.symm y := fun h ↦ hxy (ee.symm.injective h)
-      simp [Matrix.reindex_apply, hxy, hne]
-  rw [Matrix.reindex_singleKrausMap ee ed,
-    reindex_piKronecker_windowComplement,
-    reindex_placeAlong_ringWindow_windowComplement, hone]
-  simp only [singleKrausMap_apply, Matrix.mul_one,
-    Matrix.conjTranspose_kronecker]
-  rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  have htwo := Matrix.piKronecker_const_isometry V hV 2
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc
-      (Matrix.piKronecker fun _ : Fin 2 ↦ V)ᴴ (Matrix.piKronecker fun _ : Fin 2 ↦ V),
-    htwo, Matrix.one_mul]
-  simp
+  rw [Matrix.reindex_mul, Matrix.reindex_singleKrausMap ee ed, Matrix.reindex_singleKrausMap ee ed,
+    reindex_piKronecker_windowComplement, reindex_placeAlong_ringWindow_windowComplement,
+    reindex_placeAlong_ringWindow_windowComplement,
+    show Matrix.reindex ee ee 1 = 1 from Matrix.submatrix_one_equiv _, ← Matrix.one_kronecker_one,
+    Matrix.singleKrausMap_kronecker, Matrix.singleKrausMap_kronecker, ← Matrix.mul_kronecker_mul,
+    ← Matrix.singleKrausMap_mul_of_isometry _ (Matrix.piKronecker_const_isometry V hV 2),
+    Matrix.one_mul, Matrix.mul_one]
 
 /-- Conjugation by a one-site unitary tensor power carries a complete periodic
 bond product to the product of the conjugated two-site bonds.
@@ -523,133 +491,6 @@ theorem singleKrausMap_bondProduct_of_isometry
       rw [hQrange]
       exact isometricBondProduct_left_supported V hV B hN hcomm
 
-
-namespace PhysicalSupportRestrictionData
-
-variable {P : Matrix (Fin d) (Fin d) ℂ} {K : MPOTensor d D}
-
-/-- Isometric conjugation carries the complete restricted periodic bond
-product to the complete product of the lifted ambient bond, for every chain
-length at least two.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 and equation
-`generateMPDO`, lines 1571--1593 and 1733--1770. -/
-theorem singleKrausMap_bondProduct_eq_liftedBondProduct
-    (F : PhysicalSupportRestrictionData P K)
-    (data : CommutingBond F.supportDim)
-    {N : ℕ} (hN : 2 ≤ N) :
-    singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-            data.bond).prod =
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (F.liftedBond data.bond)).prod := by
-  exact singleKrausMap_bondProduct_of_isometry F.inclusion F.inclusion_isometry
-    data.bond data.bond_pos.isHermitian hN
-    (fun i j => (F.liftedCommutingBond data).bond_comm hN i j)
-
-/-- A commuting form on the restricted physical space extends through the
-support isometry to a commuting form of the ambient tensor.  The same
-positive normalization scalar is retained at every chain length.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 and equation
-`generateMPDO`, lines 1571--1593 and 1733--1770. -/
-noncomputable def liftedCommutingForm
-    (F : PhysicalSupportRestrictionData P K)
-    (data : CommutingForm
-      (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K)) :
-    CommutingForm K where
-  toCommutingBond := F.liftedCommutingBond data.toCommutingBond
-  realizes_mpo := by
-    intro N hN
-    obtain ⟨c, hc, hreal⟩ := data.realizes_mpo N hN
-    refine ⟨c, hc, ?_⟩
-    change mpo K N = (c : ℂ) •
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (F.liftedBond data.bond)).prod
-    have hmpo : mpo K N =
-        singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-          (mpo (PhysicalSectorFactorization.changePhysicalBasis
-            F.inclusionᴴ K) N) := by
-      rw [singleKrausMap_piKronecker_mpo, F.reembed]
-    change mpo (PhysicalSectorFactorization.changePhysicalBasis
-      F.inclusionᴴ K) N = (c : ℂ) •
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-            data.bond).prod at hreal
-    rw [hmpo, hreal]
-    rw [(singleKrausMap
-      (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)).map_smul]
-    rw [F.singleKrausMap_bondProduct_eq_liftedBondProduct data.toCommutingBond hN]
-
-
-/-- A positive physical-sector factorization on the restricted physical space
-gives a positive commuting bond for the ambient tensor supported on the tensor
-square of the prescribed one-site projection. Its periodic product is exactly
-the ambient MPO at every length at least two.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`,
-`PjKiPj`, and `generateMPDO`, lines 1383--1450 and 1680--1770. -/
-theorem exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-    (F : PhysicalSupportRestrictionData P K)
-    (G : PhysicalSectorFactorization
-      (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K))
-    (hη : ∀ k h, (G.neighboringOperator k h).PosSemidef) :
-    ∃ data : CommutingForm K,
-      twoSiteSectorProjection P * data.bond *
-          twoSiteSectorProjection P = data.bond ∧
-      ∀ N (hN : 2 ≤ N),
-        mpo K N = data.product hN := by
-  let restrictedData := G.commutingForm hη
-  let data := F.liftedCommutingForm restrictedData
-  refine ⟨data, F.liftedBond_supported restrictedData.bond, ?_⟩
-  intro N hN
-  change mpo K N =
-    (F.liftedCommutingBond restrictedData.toCommutingBond).product hN
-  have hmpo : mpo K N =
-      singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-        (mpo (PhysicalSectorFactorization.changePhysicalBasis
-          F.inclusionᴴ K) N) := by
-    rw [singleKrausMap_piKronecker_mpo, F.reembed]
-  rw [hmpo]
-  change singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-      (mpo (PhysicalSectorFactorization.changePhysicalBasis
-        F.inclusionᴴ K) N) =
-    (List.ofFn fun i : Fin N ↦
-      ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-        (F.liftedBond restrictedData.bond)).prod
-  rw [show mpo (PhysicalSectorFactorization.changePhysicalBasis
-      F.inclusionᴴ K) N =
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-          restrictedData.bond).prod by
-    exact G.mpo_eq_product_physicalBond hN]
-  exact F.singleKrausMap_bondProduct_eq_liftedBondProduct
-    restrictedData.toCommutingBond hN
-
-/-- Proposition C.8 on the injective physical support gives a commuting form,
-a commuting-product realization of the ambient tensor whose bond remains in the
-prescribed two-site sector.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`) and
-equations `PjKiPj` and `generateMPDO`, lines 1571--1593 and 1733--1770. -/
-theorem exists_commutingForm_lifted_supported
-    (F : PhysicalSupportRestrictionData P K) (hSAL : IsSAL K) :
-    ∃ data : CommutingForm K,
-      twoSiteSectorProjection P * data.bond *
-          twoSiteSectorProjection P = data.bond ∧
-      ∀ N (hN : 2 ≤ N),
-        mpo K N = data.product hN := by
-  obtain ⟨G, hG⟩ := exists_positive_physicalSectorFactorization_of_isSAL
-    (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K)
-    F.restricted_injective (F.restricted_isSAL hSAL)
-  exact F.exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-    G hG
-
-end PhysicalSupportRestrictionData
-
 end MPOTensor
 
 end
@@ -747,38 +588,9 @@ theorem CommutingForm.exists_positive_cyclic_eta_block_decomposition
           (Matrix.piKronecker fun _ : Fin N ↦ U) := by
     simp only [singleKrausMap_apply, ← Matrix.conjTranspose_piKronecker,
       Matrix.conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose]
-  have hcyclic := reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
-    hN dl dr e η (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)) hB
-  calc
-    Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (star (Matrix.piKronecker fun _ : Fin N ↦ U) * mpo M N *
-          (Matrix.piKronecker fun _ : Fin N ↦ U)) =
-      Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ Uᴴ) (mpo M N)) :=
-          congrArg (Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-            (Matrix.etaCyclicEdgeEquiv dl dr e)) hglobal.symm
-    _ = Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        ((c : ℂ) • (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-            (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
-              (finTwoArrowEquiv (Fin d)).symm
-              (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)))).prod) :=
-          congrArg (Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-            (Matrix.etaCyclicEdgeEquiv dl dr e)) hconj
-    _ = (c : ℂ) • Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-            (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
-              (finTwoArrowEquiv (Fin d)).symm
-              (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)))).prod := by
-          rfl
-    _ = (c : ℂ) • Matrix.blockDiagonal' fun k : Fin N → Fin K ↦
-        fun x y ↦ ∏ n : Fin N, η (k n) (k (n + 1)) (x n) (y n) :=
-          congrArg ((c : ℂ) • ·) hcyclic
+  rw [← hglobal, hconj]
+  exact congrArg ((c : ℂ) • ·) (reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
+    hN dl dr e η (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)) hB)
 
 end MPOTensor
 

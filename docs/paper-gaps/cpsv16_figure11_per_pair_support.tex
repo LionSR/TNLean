@@ -60,83 +60,34 @@ fixed copy pair has nonzero support or supply a positive normal corner for
 that pair. Such a conclusion requires tensor-level information that retains
 the pair coordinate before the closing trace.
 
-\section{Tensor-level copy-pair corners}
+\section{Tensor-level corners of a pair}
 
-Let $\mathcal A$ be the finite index set of retained copies, where each
-$a\in\mathcal A$ records a normal label together with one copy of that label.
-For weights $w_a$ and normal tensors $M_a$, define the retained one-site
-vertical tensor by
+Let $\mathcal A$ be the finite set of pairs $a=(\alpha,q)$ of a normal label and a
+copy of it, and let $w_a>0$ and $M_a=M_\alpha$ be the corresponding weight and
+normal tensor. The vertical canonical form gives isometries $W_a$ with orthogonal
+ranges and
 \begin{align}
-    A^i
-        &= \bigoplus_{a\in\mathcal A}w_aM_a^i.
-    \label{eq:cpsv16_figure11_per_pair_support_retained_one_site_tensor}
+    \widetilde M^iW_a
+        &=W_a(w_aM_a^i)
+        \qquad\text{for every letter }i.
+    \label{eq:cpsv16_figure11_per_pair_support_one_site_corner}
 \end{align}
-Let $\mathcal P=\mathcal A\times\mathcal A$ be the set of ordered copy pairs.
-The product tensor $C$ has the canonical dependent direct-sum decomposition
+The vertical tensor of two blocked sites is the product of two copies of
+$\widetilde M$. Hence $E_{(a,b)}=W_a\otimes W_b$ is an isometry with
 \begin{align}
-    C^u
-        &= \bigoplus_{p\in\mathcal P}C_p^u,
-    \label{eq:cpsv16_figure11_per_pair_support_pair_direct_sum}\\
+    \widetilde{M^{[2]}}{}^uE_{(a,b)}
+        &=E_{(a,b)}C_{(a,b)}^u,
+        &
     C_{(a,b)}^u
-        &= w_aw_b(M_aM_b)^u.
+        &=w_aw_b(M_aM_b)^u.
     \label{eq:cpsv16_figure11_per_pair_support_pair_block_definition}
 \end{align}
-For $p\in\mathcal P$, let $E_p$ be the canonical inclusion of the bond space
-of $C_p$ into the bond space of $C$. These inclusions satisfy
-\begin{align}
-    E_p^\dagger E_p
-        &= I,
-    \label{eq:cpsv16_figure11_per_pair_support_pair_inclusion_isometry}\\
-    C^uE_p
-        &= E_pC_p^u,
-    \label{eq:cpsv16_figure11_per_pair_support_pair_right_intertwining}\\
-    E_p^\dagger C^u
-        &= C_p^uE_p^\dagger,
-    \label{eq:cpsv16_figure11_per_pair_support_pair_left_intertwining}\\
-    C^u
-        &= \sum_{p\in\mathcal P}E_pC_p^uE_p^\dagger,
-    \label{eq:cpsv16_figure11_per_pair_support_pair_corner_reconstruction}\\
-    E_p^\dagger E_q
-        &= 0
-        \qquad (p\neq q).
-    \label{eq:cpsv16_figure11_per_pair_support_distinct_pair_orthogonality}
-\end{align}
-These are tensor-letter identities, not consequences of the closed-chain
+This is an identity between letters, not a consequence of the closed-chain
 comparison in
-Eq.~(\ref{eq:cpsv16_figure11_per_pair_support_global_closed_chain_pair_sum}).
-The range projection $E_pE_p^\dagger$ therefore selects a fixed pair before
-any word is evaluated or traced.
-
-The vertically read one-site tensor $\widetilde M$ is related to the retained
-tensor in
-Eq.~(\ref{eq:cpsv16_figure11_per_pair_support_retained_one_site_tensor}) by an
-exact coisometric reconstruction. There is a map $U$ such that
-\begin{align}
-    \widetilde M^i
-        &= U^\dagger A^iU,
-    \label{eq:cpsv16_figure11_per_pair_support_one_site_reconstruction}\\
-    UU^\dagger
-        &= I.
-    \label{eq:cpsv16_figure11_per_pair_support_one_site_coisometry}
-\end{align}
-Squaring this identity and applying the standard product-coordinate
-equivalences gives a coisometry $\widehat U$, obtained from $U\otimes U$, for
-which
-\begin{align}
-    \widetilde{M^{[2]}}{}^u
-        &= \widehat U^\dagger C^u\widehat U,
-    \label{eq:cpsv16_figure11_per_pair_support_squared_reconstruction}\\
-    \widehat U\widehat U^\dagger
-        &= I.
-    \label{eq:cpsv16_figure11_per_pair_support_squared_coisometry}
-\end{align}
-The squared reconstruction identifies the complete retained product tensor,
-while the inclusions $E_p$ isolate its copy-pair corners. Together, these
-identities provide the tensor-level support information absent from the
-global closed-chain sum.
-
-Every nonzero pair block $C_p$ has an exact spectral decomposition into
-positive multiples of normal tensors:
+Eq.~(\ref{eq:cpsv16_figure11_per_pair_support_global_closed_chain_pair_sum}). The
+projection $E_pE_p^\dagger$ selects a fixed pair $p$ before any word is evaluated
+or traced. The pair block $C_p$ is therefore a compression of the vertical tensor of
+two sites, and it has a decomposition into positive multiples of normal tensors,
 \begin{align}
     C_p^u
         &= \sum_{k\in K_p}
@@ -147,33 +98,21 @@ positive multiples of normal tensors:
         \qquad (k\in K_p),
     \label{eq:cpsv16_figure11_per_pair_support_positive_spectral_weights}
 \end{align}
-where the $V_{p,k}$ are mutually orthogonal isometries. The composites
-$E_pV_{p,k}$ retain both the pair label and the active normal corner.
-Composing again with $\widehat U^\dagger$ places the same corner in the bond
-space of the blocked vertical tensor. Flattening the dependent family
-$\{(p,k):p\in\mathcal P,\ k\in K_p\}$ into a finite label set preserves all
-support information.
+where the $V_{p,k}$ are isometries with mutually orthogonal ranges.
 
-The tensor-level reconstruction, pair-corner identities, and flattened
-positive-length equality are formalized in
-\doclink{TNLean/MPS/MPDO/Fusion/VerticalProductFusionDecomposition.lean}.\footnote{The
-principal declarations are
-\leanid{MPOTensor.verticalTensor_blockOp_two_squared_coisometry_reconstruction},
-\leanid{MPOTensor.retainedVerticalProductTensor_eq_sum_pairBlocks},
-\leanid{MPOTensor.RetainedProductSpectralFamily.retained_reconstruction_active},
-and
-\leanid{MPOTensor.RetainedProductSpectralFamily.flat_sameMPV₂Pos}.}
+These statements are
+\leanid{MPOTensor.CPSVVerticalDecomposition.exists_isometry_mulTensor} and
+\leanid{MPOTensor.IsVerticalCompression.exists_normal_sectors}. The resulting
+fusion decomposition is
+\leanid{MPOTensor.CPSVVerticalDecomposition.exists_positiveFusionDecomposition} in
+\doclink{TNLean/MPS/MPDO/Fusion/VerticalProductFusionDecomposition}.
 
 \section{Zero copy pairs}
 
 The active set $K_p$ in
 Eq.~(\ref{eq:cpsv16_figure11_per_pair_support_local_spectral_decomposition})
-may be empty. Two cases occur. First, the pair bond space may have dimension
-zero. The canonical inclusion from this empty space remains an isometry
-because its isometry equation is an equality of matrices on the empty index
-type. Second, the pair bond space may be nonzero while every letter of $C_p$
-vanishes. The entire pair space is then a zero corner, and exact
-reconstruction is the empty sum
+is empty if every letter of $C_p$ vanishes, and the decomposition is then the
+empty sum
 \begin{align}
     C_p^u
         &= 0
@@ -218,11 +157,10 @@ every fixed pair.
 The global closed-chain comparison in Appendix~C.4 of
 Ref.~\cite{Cirac2016MPDO_arXiv} determines the sum of all copy-pair
 contributions but does not isolate a fixed pair. Per-pair support instead
-follows from exact squared reconstruction and the canonical orthogonal
-corners of the retained product tensor. Spectral decomposition is performed
-separately on each corner, with an empty active family when the corner is
-zero. This construction assumes neither full support nor normal sectors with
-identically zero coefficients.
+follows from the isometries $W_a\otimes W_b$, which reduce the vertical tensor of two
+sites. The spectral decomposition is performed separately for each pair, with an
+empty family when the product vanishes. This assumes neither full support nor
+normal sectors with zero coefficients.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Independent virtual bonds with additional physical sectors
@@ -24,6 +26,8 @@ It also contains the following results.
   physical spectator interaction.
 -/
 
+@[expose] public section
+
 section PhysicalSpectatorBondExtension
 
 open scoped Matrix Kronecker ComplexOrder
@@ -31,6 +35,34 @@ open scoped Matrix Kronecker ComplexOrder
 open ManyBody
 
 namespace Matrix
+
+/-- A disjoint union over three indices as a sum of three types. -/
+def sigmaFinThreeEquiv (β : Fin 3 → Type) :
+    (Σ q, β q) ≃ (β 0 ⊕ β 1) ⊕ β 2 where
+  toFun x := Fin.cases (fun v => Sum.inl (Sum.inl v))
+    (Fin.cases (fun v => Sum.inl (Sum.inr v))
+      (Fin.cases (fun v => Sum.inr v) (fun q => Fin.elim0 q))) x.1 x.2
+  invFun
+    | Sum.inl (Sum.inl v) => ⟨0, v⟩
+    | Sum.inl (Sum.inr v) => ⟨1, v⟩
+    | Sum.inr v => ⟨2, v⟩
+  left_inv x := by
+    rcases x with ⟨q, v⟩
+    fin_cases q <;> rfl
+  right_inv x := by
+    rcases x with ((v | v) | v) <;> rfl
+
+/-- Three-sector coordinates for the active virtual-pair space and two
+physical complements. Source context: arXiv:1010.3732, Section II.F.2,
+equation eq:1d-sym:jointsym. -/
+def _root_.TNLean.MPS.Symmetry.physicalSpectatorEquiv (K d₀ d₁ : ℕ) :
+    EtaSiteIndex 3 ![K, d₀, d₁] ![K, 1, 1] ≃ Fin ((K * K + d₀) + d₁) :=
+  (sigmaFinThreeEquiv _).trans
+    ((Equiv.sumCongr
+      (Equiv.sumCongr ((Equiv.prodComm (Fin K) (Fin K)).trans finProdFinEquiv)
+        (Equiv.uniqueProd (Fin d₀) (Fin 1)))
+      (Equiv.uniqueProd (Fin d₁) (Fin 1))).trans
+      ((Equiv.sumCongr finSumFinEquiv (Equiv.refl _)).trans finSumFinEquiv))
 
 /-- The active pair carries the prescribed virtual bond; every pair
 meeting an additional physical sector carries the identity. Source context:
@@ -75,16 +107,6 @@ noncomputable def physicalSpectatorBondInteraction (K d₀ d₁ : ℕ)
     (TNLean.MPS.Symmetry.physicalSpectatorEquiv K d₀ d₁)
     (TNLean.MPS.Symmetry.physicalSpectatorEdgeInteraction K d₀ d₁ B)
 
-/-- An orthogonal-projection virtual bond gives an orthogonal-projection
-interaction on the common physical space. Source context: arXiv:1010.3732,
-Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem physicalSpectatorBondInteraction_isStarProjection (K d₀ d₁ : ℕ)
-    (B : Matrix (Fin K × Fin K) (Fin K × Fin K) ℂ)
-    (hB : IsStarProjection B) :
-    IsStarProjection (physicalSpectatorBondInteraction K d₀ d₁ B) := by
-  exact sectorBondInteraction_isStarProjection _ _ _ _
-    (TNLean.MPS.Symmetry.physicalSpectatorEdgeInteraction_isStarProjection K d₀ d₁ B hB)
-
 /-- All periodic translates of the extended independent-bond interaction
 commute. Source context: arXiv:1010.3732, Sections II.D.2 and II.F.2,
 equation eq:1d-sym:jointsym. -/
@@ -109,7 +131,6 @@ theorem physicalSpectatorBondInteraction_eigenvalue_gap_one {N : ℕ}
         (Interaction.translationInvariant N
           (physicalSpectatorBondInteraction K d₀ d₁ B)).hamiltonian) μ →
       μ = 0 ∨ (1 : ℂ) ≤ μ := by
-  have : NeZero N := ⟨by omega⟩
   exact sectorBondInteraction_eigenvalue_gap_one _ _ _ _
     (TNLean.MPS.Symmetry.physicalSpectatorEdgeInteraction_isStarProjection K d₀ d₁ B hB) hN
 
@@ -259,7 +280,6 @@ private theorem physicalSpectatorBondInteraction_sector (K d₀ d₁ : ℕ)
       (Matrix.blockDiagonal' (spectatorBondBlocks K d₀ d₁ B)) using 1
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The sector construction of the physical spectator interaction agrees
 with the isometric extension through the actual common active-space
 inclusion. No condition on the virtual bond matrix is required.

@@ -3,14 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.ManyBody.Sites.Lattice.RingDistance
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
 import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
-import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Degenerate Hastings–Koma clustering and uniform multi-block transfer spectral bound
@@ -25,17 +40,16 @@ degenerate multi-block MPS ground spaces `groundSpace H_N E_0 = range (blockPeri
    and ground vector `ψ ∈ groundSpace H E_0`.
 3. `tendsto_degenerate_ground_projector_commutator_zero`: asymptotic Gram diagonalization and
    projector-commutator cancellation yielding `limitCorrelator`.
-4. `exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path`: one uniform `q ∈ (0, 1)`
-   bounding `spectrum ℂ (Kraus.mapLM (B x)) \ {1}` across all `γ ∈ [0, 1]` and blocks.
+4. `exists_uniform_unital_transfer_bound_of_uniform_gap`: one `q ∈ (0, 1)`, depending only on the
+   gap and the norm bound, bounding `spectrum ℂ (Kraus.mapLM (B x)) \ {1}` for all interactions and
+   blocks; `exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path` is the case of a path.
 
 Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3 (Lemma 3.1, eqs. (3.7)–(3.14));
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F (lines 929–953);
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -59,6 +73,36 @@ def IsMultiBlockGroundSpace {d s : ℕ} {D : Fin s → ℕ}
     (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E₀ ≤ z.re) ∧
     ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E₀ =
       (MPSTensor.blockPeriodicMpvMapES A N).range
+
+/-- Each periodic matrix product vector of a block family lies in the range of its periodic linear
+combination map. -/
+theorem mpvState_mem_range_blockPeriodicMpvMapES {d s : ℕ} {D : Fin s → ℕ}
+    (B : ∀ x : Fin s, MPSTensor d (D x)) (x : Fin s) (N : ℕ) :
+    mpvState (B x) N ∈ (blockPeriodicMpvMapES B N).range := by
+  refine ⟨EuclideanSpace.single x 1, ?_⟩
+  ext σ; simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
+
+open scoped Pointwise in
+/-- A positive real multiple of an interaction has the same multi-block ground spaces. -/
+theorem IsMultiBlockGroundSpace.smul {d s : ℕ} {D : Fin s → ℕ}
+    {h : MPOTensor.ChainOperator d 2} {A : ∀ x : Fin s, MPSTensor d (D x)}
+    (hMB : IsMultiBlockGroundSpace h A) {c : ℝ} (hc : 0 < c) :
+    IsMultiBlockGroundSpace ((c : ℂ) • h) A := by
+  intro N hN
+  have : NeZero N := ⟨by omega⟩
+  have hc0 : (c : ℂ) ≠ 0 := by exact_mod_cast hc.ne'
+  obtain ⟨E₀, hSpec, hMin, hRange⟩ := hMB N hN
+  have hmem : ∀ z, z ∈ spectrum ℂ (Interaction.translationInvariant N ((c : ℂ) • h)).hamiltonian ↔
+      z / c ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian := fun z ↦ by
+    rw [Interaction.hamiltonian_translationInvariant_smul, ← Units.smul_mk0 hc0,
+      spectrum.unit_smul_eq_smul, Units.smul_mk0, Set.mem_smul_set_iff_inv_smul_mem₀ hc0,
+      smul_eq_mul, div_eq_inv_mul]
+  refine ⟨c * E₀, (hmem _).mpr ?_, fun z hz ↦ ?_, ?_⟩
+  · rwa [Complex.ofReal_mul, mul_div_cancel_left₀ _ hc0]
+  · have h1 := hMin _ ((hmem z).mp hz)
+    rw [Complex.div_ofReal_re, le_div_iff₀ hc] at h1
+    linarith
+  · rw [Interaction.hamiltonian_translationInvariant_smul, ManyBody.groundSpace_smul hc.ne', hRange]
 
 /-- Replacing each block by a tensor with the same positive periodic rays preserves
 `IsMultiBlockGroundSpace`. -/
@@ -93,11 +137,11 @@ section DegenerateHastingsKoma
 
 open scoped Matrix.Norms.L2Operator
 
-private theorem exists_vector_limit_of_inner_limits' {n α : Type*} [Fintype n] {l : Filter α}
-    [l.NeBot] (b : OrthonormalBasis n ℂ (EuclideanSpace ℂ n))
-    (f : α → EuclideanSpace ℂ n) (c : n → ℂ)
+private theorem exists_vector_limit_of_inner_limits' {n α V : Type*} [Fintype n]
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] {l : Filter α}
+    [l.NeBot] (b : OrthonormalBasis n ℂ V) (f : α → V) (c : n → ℂ)
     (hc : ∀ i, Tendsto (fun t ↦ ⟪b i, f t⟫_ℂ) l (𝓝 (c i))) :
-    ∃ ξ : EuclideanSpace ℂ n, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
+    ∃ ξ : V, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
   let ξ := ∑ i, c i • b i
   have hf : Tendsto f l (𝓝 ξ) :=
     (tendsto_finsetSum Finset.univ fun i _ ↦ (hc i).smul_const (b i)).congr'
@@ -108,8 +152,10 @@ private theorem inner_move_adj {n : Type*} [Fintype n] [DecidableEq n] (A : Matr
     (x y : EuclideanSpace ℂ n) :
     ⟪Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ x, y⟫_ℂ =
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ := by
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_left]
+  have h : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ =
+      star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A) :=
+    (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).map_star' A
+  rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
 private theorem inner_cutoff_limit_deg {n : Type*} [Fintype n] [DecidableEq n]
     {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) {H : Matrix n n ℂ} (hH : H.IsHermitian)
@@ -155,8 +201,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
   have hadj : ∀ (M : Matrix n n ℂ) (x y : EuclideanSpace ℂ n),
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Mᴴ y⟫_ℂ =
         star ⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M x⟫_ℂ := fun M x y ↦ by
-    rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_right]; exact (inner_conj_symm _ y).symm
+    rw [← inner_move_adj, Matrix.conjTranspose_conjTranspose]
+    exact (inner_conj_symm _ y).symm
   have hminus (i : n) :
       Tendsto (fun ε : ℝ ↦ ⟪b i, L (F ε)ᴴ ψ⟫_ℂ) (nhdsWithin 0 (Set.Ioi 0))
         (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E₀ - hH.eigenvalues i) : ℂ) *
@@ -254,7 +300,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
     calc ‖⟪ψ, L (F ε * B - B * F ε) ψ⟫_ℂ‖
         ≤ ‖ψ‖ * (‖F ε * B - B * F ε‖ * ‖ψ‖) :=
           (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hnorm _) (norm_nonneg ψ))
-      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := by gcongr
+      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right hcomm (norm_nonneg ψ)) (norm_nonneg ψ)
       _ = K * ‖ψ‖ ^ 2 := by ring
   rw [← hz₀_eq]
   have htri : ‖z₀‖ ≤ ‖z₀ - z‖ + ‖z‖ := by
@@ -335,7 +382,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
     refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (add_le_add ?_ le_rfl) (Real.sqrt_nonneg _))
     have hDec : Real.exp (-1 * D_XY) ≤ Real.exp (-ℓ) := Real.exp_le_exp.mpr (by linarith)
     calc (2 * (X.card : ℝ) * Real.exp (-1 * D_XY)) * v * Real.exp (v * T)
-        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) := by gcongr
+        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hDec (by positivity)) hv.le) (Real.exp_pos _).le
       _ = (2 * X.card * v) * (Real.exp (-ℓ) * Real.exp (ℓ / 2)) := by rw [htime]; ring
       _ = 2 * X.card * v * Real.exp (-ℓ / 2) := by
           rw [← Real.exp_add, show -ℓ + ℓ / 2 = -ℓ / 2 by ring]
@@ -345,7 +394,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
   calc _ = ‖A‖ * ‖B‖ * (2 * Real.exp (-q / 2) + kernel s⁻¹ 0 *
             ((2 * X.card * Real.exp (-1 * D_XY)) * v * Real.exp (v * T) +
               (2 / T) * Real.exp (-T ^ 2 / (2 * (s : ℝ))))) * ‖ψ‖ ^ 2 := by ring
-    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 := by gcongr
+    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBracket
+          (mul_nonneg (norm_nonneg A) (norm_nonneg B))) (sq_nonneg _)
     _ = _ := by ring
 
 end DegenerateHastingsKoma
@@ -447,24 +498,25 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
     {C : ∀ x : Fin s, MPSTensor d (D x)}
     (hNorm : ∀ x, Kraus.IsNormal (C x)) (hTP : ∀ x, ∑ i, (C x i)ᴴ * C x i = 1)
     (hSep : BlocksNotGaugePhaseEquiv C) {y z : Fin s} (hyz : y ≠ z) :
-    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 := by
-  by_cases hdim : D z = D y
-  · have haux : ∀ {Dz Dy : ℕ} (Cz : MPSTensor d Dz) (Cy : MPSTensor d Dy) (h : Dz = Dy),
-        Kraus.IsNormal Cz → Kraus.IsNormal Cy →
-        (∑ i, (Cz i)ᴴ * Cz i = 1) → (∑ i, (Cy i)ᴴ * Cy i = 1) →
-        ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) Cz) Cy →
-        Kraus.mixedMapSpectralRadius Cz Cy < 1 := by
-      rintro Dz _ Cz Cy rfl hCz hCy hTPz hTPy hne
-      exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Cz Cy
-        (isIrreducibleFamily_of_isNormal Cz hCz) (isIrreducibleFamily_of_isNormal Cy hCy)
-        hTPz hTPy (by simpa only [cast_eq] using hne)
-    exact haux (C z) (C y) hdim (hNorm z) (hNorm y) (hTP z) (hTP y) (hSep z y hyz.symm hdim)
-  · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP (C z) (C y)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm z)))
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm y)))
-      (hTP z) (hTP y) hdim
+    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 :=
+  mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP (C z) (C y)
+    (isIrreducibleFamily_of_isNormal _ (hNorm z)) (isIrreducibleFamily_of_isNormal _ (hNorm y))
+    (hTP z) (hTP y) (hSep.forall_ne_transport y z hyz)
+
+private theorem tendsto_trace_mul_pow_zero_of_normedSpace {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V] (F T : V →ₗ[ℂ] V) (k : ℕ)
+    (hpow : Tendsto (fun n : ℕ ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) V (T ^ n))
+      atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (F * T ^ (k + n))) atTop (𝓝 0) := by
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) V
+  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
+  let tr := LinearMap.toContinuousLinearMap ((LinearMap.trace ℂ V).comp Φ.symm.toLinearMap)
+  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
+    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
+  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
+    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
+      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
+    pow_add, mul_assoc] using h1
 
 private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
     (F T : Matrix (Fin D₂) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin D₁) ℂ) (k : ℕ)
@@ -473,18 +525,8 @@ private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
       atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦
         LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ) (F * T ^ (k + n)))
-      atTop (𝓝 0) := by
-  classical
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
-  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
-  let tr := LinearMap.toContinuousLinearMap
-    ((LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ)).comp Φ.symm.toLinearMap)
-  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
-    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
-  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
-    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
-      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
-    pow_add, mul_assoc] using h1
+      atTop (𝓝 0) :=
+  tendsto_trace_mul_pow_zero_of_normedSpace F T k hpow
 
 private theorem tendsto_trace_compl_pow_zero {d D : ℕ} [NeZero D]
     {C : MPSTensor d D} (hNorm : Kraus.IsNormal C) (hTP : ∑ i, (C i)ᴴ * C i = 1)
@@ -517,17 +559,6 @@ private theorem tendsto_matrix_inv_of_tendsto_one {s : ℕ} {G : ℕ → Matrix 
   simpa only [Matrix.inv_def, Ring.inverse_eq_inv', Function.comp_def, id_eq, inv_one,
     Matrix.adjugate_one, one_smul] using hinv
 
-private theorem card_window_le_mb (N a L : ℕ) : (window N a L).card ≤ L := by
-  have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a) (window N a L) (Finset.range L) := by
-    intro k hk; simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hk; simp only [Finset.mem_coe, Finset.mem_range]; omega
-  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
-    intro i hi j hj heq
-    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
-    have heq' : (i : ℕ) - a = (j : ℕ) - a := heq; exact Fin.ext (by omega)
-  simpa only [Finset.card_range] using
-    Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
-
 /-- The trace of `F ∘ P`, for the fixed-point projection `P` of a unit-trace density `ρ`, is the
 trace of `F ρ`. -/
 private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
@@ -537,6 +568,11 @@ private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
   have h1 : F * fixedPointProj ρ htr = (Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight (F ρ) := by
     ext Z i j; simp [fixedPointProj, hρTr, mul_apply_eq_comp, map_smul]
   rw [h1, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
+
+private theorem toEuclideanCLM_apply {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ)
+    (v : EuclideanSpace ℂ n) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) M v = Matrix.toEuclideanLin M v :=
+  rfl
 
 /-- **Cancellation of the degenerate ground-projector commutator and thermodynamic clustering:**
 for a family `C : ∀ x : Fin s, MPSTensor d (D x)` of normal trace-preserving
@@ -655,15 +691,15 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
         (mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (C z) (C y)
           (mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP hNorm hTP hSep hyz))
   have hA_tend := hSingle Aop X (t + L) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Aop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Aop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_zero_eq_appendObservable t n X]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_zero_eq_appendObservable t n X]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one, mul_assoc, ← pow_add]
   have hB_tend := hSingle Bop Y (L + t) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Bop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Bop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_add_eq_appendObservable t n Y]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_add_eq_appendObservable t n Y]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one]
     rw [← pow_add, mul_assoc, LinearMap.trace_mul_comm, mul_assoc, ← pow_add,
@@ -729,7 +765,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     have hmul : Matrix.toEuclideanCLM (𝕜 := ℂ) (Aop n)
         (Matrix.toEuclideanCLM (𝕜 := ℂ) (Bop n) (ψ n)) =
         Matrix.toEuclideanLin (Aop n * Bop n) (ψ n) := by
-      rw [← mul_apply_eq_comp, ← map_mul]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, toEuclideanCLM_apply]
     rw [hmul, hE, zero_add, pow_eq_fixedPointProj_add_compl_pow _ htr
         (Kraus.isTracePreservingMap_mapLM_of_isTP _ (hTP x)) (hρFix x) hn,
       mul_add, map_add, hFP x, limitCorrelator_eq_compl_pow_of_pos (C x) (ρ x) htr (hTP x)
@@ -775,46 +811,28 @@ section UniformTransferBound
 
 open scoped Matrix.Norms.L2Operator
 
-/-- **Uniform non-unit transfer spectral bound along a uniformly gapped multi-block path:**
-along any uniformly gapped Hermitian nearest-neighbour interaction path `h` (`‖h γ‖ ≤ 1`,
-uniform gap `Δ > 0`), there exists ONE constant `q ∈ (0, 1)` (depending only on `Δ`) such that
-every block `B x` of any unital normal `BlocksNotGaugePhaseEquiv` family spanning the periodic
-ground space of `h γ` satisfies `‖z‖ ≤ q` for every
-`z ∈ spectrum ℂ (Kraus.mapLM (B x))` with `z ≠ 1`.
-Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3;
-SPC11, `arXiv:1010.3732`, §II.F (lines 929–953). -/
-theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
-    (h : ℝ → MPOTensor.ChainOperator d 2)
-    (hHerm : ∀ γ ∈ Set.Icc (0 : ℝ) 1, (h γ).IsHermitian)
-    (hNorm : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ‖h γ‖ ≤ 1)
-    (hGap : ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1,
-      ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-        IsGapped (Interaction.translationInvariant N (h γ)).hamiltonian E Δ) :
+private theorem exists_uniform_unital_transfer_bound_of_norm_le_one {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ q : ℝ, 0 < q ∧ q < 1 ∧
-      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (s : ℕ) (D : Fin s → ℕ), (∀ x, 0 < D x) →
-        ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
-          (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
-          BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace (h γ) B →
-          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)),
-            z ≠ 1 → ‖z‖ ≤ q := by
+      ∀ {d : ℕ} (h : MPOTensor.ChainOperator d 2), h.IsHermitian → ‖h‖ ≤ 1 →
+        (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
+          IsGapped (Interaction.translationInvariant N h).hamiltonian E Δ) →
+        ∀ (s : ℕ) (D : Fin s → ℕ), (∀ x, 0 < D x) →
+          ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
+            (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
+            BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace h B →
+            ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)), z ≠ 1 → ‖z‖ ≤ q := by
   classical
-  obtain ⟨Δ, hΔ, hGap'⟩ := hGap
   obtain ⟨K, κ, hK, hκ, hHK⟩ := exists_degenerate_gaussianNegativeFrequency_ground_bound hΔ
   refine ⟨Real.exp (-κ), Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ), ?_⟩
-  intro γ hγ s D hD B hBnorm hBU hBsep hBgs x z hz hzne
+  intro d h hHerm hNorm hGap s D hD B hBnorm hBU hBsep hBgs x z hz hzne
   have : ∀ y, NeZero (D y) := fun y ↦ ⟨(hD y).ne'⟩
   choose C ρ L hL hCInj hCTP hρ hρFix hρTr hGauge hmpv hSpec using fun y : Fin s ↦
     exists_tpGauge_of_isNormal_unital' (hBnorm y) (hBU y)
   have hCnorm : ∀ y, Kraus.IsNormal (C y) :=
     fun y ↦ isNormal_of_gaugeEquiv (hBnorm y) (hGauge y)
-  have hCsep : BlocksNotGaugePhaseEquiv C := fun y w hyw hdim hGP ↦ by
-    apply hBsep y w hyw hdim
-    have haux : ∀ {Dy Dw : ℕ} (By Cy : MPSTensor d Dy) (h : Dy = Dw), GaugeEquiv By Cy →
-        GaugeEquiv (cast (congrArg (MPSTensor d) h) By)
-          (cast (congrArg (MPSTensor d) h) Cy) := by rintro Dy _ By Cy rfl hg; exact hg
-    exact gaugePhaseEquiv_trans_same_dim (haux (B y) (C y) hdim (hGauge y)).toGaugePhaseEquiv
-      (gaugePhaseEquiv_trans_same_dim hGP (hGauge w).symm.toGaugePhaseEquiv)
-  have hCgs : IsMultiBlockGroundSpace (h γ) C :=
+  have hCsep : BlocksNotGaugePhaseEquiv C :=
+    hBsep.of_gaugePhaseEquiv fun y ↦ (hGauge y).toGaugePhaseEquiv
+  have hCgs : IsMultiBlockGroundSpace h C :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hBgs fun y N _ ↦ by
       rw [show (mpv (B y) : Cfg d N → ℂ) = mpv (C y) from funext fun σ ↦ hmpv y N σ]
   rw [hSpec x] at hz
@@ -835,7 +853,7 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hN2 : 2 ≤ N := by dsimp only [N]; have := hL x; omega
     have : NeZero N := ⟨by omega⟩
     obtain ⟨E₀, hSpec₀, hMin₀, hRange₀⟩ := hCgs N hN2
-    obtain ⟨E₁, hGap₁⟩ := hGap' γ hγ N hN2
+    obtain ⟨E₁, hGap₁⟩ := hGap N hN2
     have hEeq : E₁ = E₀ := le_antisymm
       (by rcases (isGapped_iff_spectrum.mp hGap₁).2 _ hSpec₀ with hE | hE
           · exact (Complex.ofReal_inj.mp hE).ge
@@ -866,17 +884,73 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
       have hm := placeAlong_mem_supportedOperators (X := fun _ ↦ Fin d) wY Y
       rw [map_chainWindow] at hm; exact hm
     have hψmem : mpvState (C x) N ∈
-        ManyBody.groundSpace (Interaction.translationInvariant N (h γ)).hamiltonian E₁ := by
-      rw [hRange₀]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-      ext σ; simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
-    have hEst := hHK (h γ) (hHerm γ hγ) (hNorm γ hγ) E₁ hGap₁ _ _ F F' hF hF' hXsupp hYsupp
+        ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E₁ := by
+      rw [hRange₀]; exact mpvState_mem_range_blockPeriodicMpvMapES C x N
+    have hEst := hHK h hHerm hNorm E₁ hGap₁ _ _ F F' hF hF' hXsupp hYsupp
       hDisj (t : ℝ) (by exact_mod_cast ht) hDist (mpvState (C x) N) hψmem hψne
     rw [hRange₀] at hEst
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
-    have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast card_window_le_mb N 0 (L x)
-    exact hEst.trans (by gcongr)
+    have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast MPSPreparation.card_window_le N 0 (L x)
+    refine le_trans (le_of_eq ?_) (hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le))
+    · refine congrArg norm ?_
+      dsimp only
+    have h1 : K * ((F.card : ℝ) + 1) ≤ K * ((L x : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_left (by linarith) hK.le
+    exact mul_le_mul (mul_le_mul h1 hNormX (norm_nonneg _) (by positivity)) hNormY
+      (norm_nonneg _) (by positivity)
   simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using hle
+
+/-- **Uniform non-unit transfer spectral bound for gapped multi-block interactions:** there is one
+constant `q ∈ (0, 1)`, depending only on the gap `Δ > 0` and the norm bound `M`, such that for every
+Hermitian nearest-neighbour interaction `h` with `‖h‖ ≤ M` and gap `Δ` on every ring `N ≥ 2`, every
+block `B x` of any unital normal `BlocksNotGaugePhaseEquiv` family spanning the periodic ground
+spaces of `h` satisfies `‖z‖ ≤ q` for every `z ∈ spectrum ℂ (Kraus.mapLM (B x))` with `z ≠ 1`.
+Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3;
+SPC11, `arXiv:1010.3732`, §II.F (lines 929–953). -/
+theorem exists_uniform_unital_transfer_bound_of_uniform_gap {Δ : ℝ} (hΔ : 0 < Δ) (M : ℝ) :
+    ∃ q : ℝ, 0 < q ∧ q < 1 ∧
+      ∀ {d : ℕ} (h : MPOTensor.ChainOperator d 2), h.IsHermitian → ‖h‖ ≤ M →
+        (∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
+          IsGapped (Interaction.translationInvariant N h).hamiltonian E Δ) →
+        ∀ (s : ℕ) (D : Fin s → ℕ), (∀ x, 0 < D x) →
+          ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
+            (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
+            BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace h B →
+            ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)), z ≠ 1 → ‖z‖ ≤ q := by
+  have hm : 0 < max M 1 := lt_of_lt_of_le one_pos (le_max_right M 1)
+  have hc : 0 < (max M 1)⁻¹ := inv_pos.mpr hm
+  obtain ⟨q, hq0, hq1, hq⟩ := exists_uniform_unital_transfer_bound_of_norm_le_one (mul_pos hc hΔ)
+  refine ⟨q, hq0, hq1, fun {d} h hHerm hNorm hGap s D hD B hN hU hSep hGS ↦
+    hq ((((max M 1)⁻¹ : ℝ) : ℂ) • h) ?_ ?_ (fun N hN2 ↦ ?_) s D hD B hN hU hSep (hGS.smul hc)⟩
+  · exact Matrix.IsHermitian.ext fun i j ↦ by
+      simp [Matrix.smul_apply, hHerm.apply]
+  · rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hc.le, inv_mul_le_one₀ hm]
+    exact hNorm.trans (le_max_left M 1)
+  · have : NeZero N := ⟨by omega⟩
+    obtain ⟨E, hE⟩ := hGap N hN2
+    exact ⟨(max M 1)⁻¹ * E, by
+      rw [Interaction.hamiltonian_translationInvariant_smul]; exact hE.smul hc⟩
+
+/-- The uniform bound of `exists_uniform_unital_transfer_bound_of_uniform_gap` along a path of
+interactions indexed by `[0, 1]`. -/
+theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
+    (h : ℝ → MPOTensor.ChainOperator d 2)
+    (hHerm : ∀ γ ∈ Set.Icc (0 : ℝ) 1, (h γ).IsHermitian)
+    (hNorm : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ‖h γ‖ ≤ 1)
+    (hGap : ∃ Δ : ℝ, 0 < Δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1,
+      ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
+        IsGapped (Interaction.translationInvariant N (h γ)).hamiltonian E Δ) :
+    ∃ q : ℝ, 0 < q ∧ q < 1 ∧
+      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (s : ℕ) (D : Fin s → ℕ), (∀ x, 0 < D x) →
+        ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
+          (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
+          BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace (h γ) B →
+          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)),
+            z ≠ 1 → ‖z‖ ≤ q := by
+  obtain ⟨Δ, hΔ, hGap'⟩ := hGap
+  obtain ⟨q, hq0, hq1, hq⟩ := exists_uniform_unital_transfer_bound_of_uniform_gap hΔ 1
+  exact ⟨q, hq0, hq1, fun γ hγ ↦ hq (h γ) (hHerm γ hγ) (hNorm γ hγ) (hGap' γ hγ)⟩
 
 end UniformTransferBound
 

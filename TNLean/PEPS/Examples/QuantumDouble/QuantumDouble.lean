@@ -3,15 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Data.ZMod.Defs
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.Tactic.Group
-import TNLean.Algebra.GInjective
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
-import TNLean.PEPS.Tensor.Torus.TorusVirtualString
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
+public import TNLean.PEPS.Tensor.Torus.TorusVirtualString
 
 /-!
 # Quantum double models: the primal and dual PEPS tensors
@@ -91,8 +89,7 @@ the whole state; it is proved on tori of width and height at least three. Docume
 ## Main results
 
 * `TNLean.PEPS.isGInjective_quantumDoubleDualTensor`,
-  `TNLean.PEPS.isGIsometric_quantumDoubleDualTensor`,
-  `TNLean.PEPS.isGIsometric_toricCodeDualTensor`.
+  `TNLean.PEPS.isGIsometric_quantumDoubleDualTensor`; the toric code is the case `G = ℤ₂`.
 * `TNLean.PEPS.quantumDoublePrimalTensor_ne_zero_mul_eq_one`,
   `TNLean.PEPS.quantumDoublePrimalTensor_ne_zero_map_mul_eq_one`,
   `TNLean.PEPS.quantumDoublePrimalTensor_smul_map_mul`,
@@ -100,6 +97,8 @@ the whole state; it is proved on tori of width and height at least three. Docume
   `TNLean.PEPS.quantumDoublePrimalTensor_ne_zero_mul_eq_mul`.
 * `TNLean.PEPS.sum_smul_torusWestSouthString_quantumDoublePrimalPEPS_eq`: the virtual
   symmetry of the contracted primal network.
+* `TNLean.PEPS.sum_prod_quantumDoubleDualTensor`: the contraction of the dual tensor at every
+  positive lattice size.
 * `TNLean.PEPS.colorShiftRep_eq_torusLegRep`,
   `TNLean.PEPS.torusBondNetwork_quantumDoubleDual_westSouthOperatorString_eq`: the color shift
   is the right-regular representation on the legs, and strings of `R_g`'s deform across the
@@ -117,6 +116,8 @@ the whole state; it is proved on tori of width and height at least three. Docume
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -268,14 +269,6 @@ theorem isGIsometric_quantumDoubleDualTensor :
       siteMap_quantumDoubleDualTensor_apply_spins_of_mem_invariants hx, Complex.star_def,
       map_mul, Complex.conj_natCast, Complex.ofReal_natCast]
     ring
-
-/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2450–2465, and
-arXiv:quant-ph/9707021, `References/quant-ph_9707021/source/anyons.tex` lines 189–226: the
-dual PEPS tensor of the toric code, `G = ℤ₂`, is `ℤ₂`-isometric. -/
-theorem isGIsometric_toricCodeDualTensor :
-    IsGIsometric (colorShiftRep ToricCodeGroup)
-      (siteMap (quantumDoubleDualTensor ToricCodeGroup)) :=
-  isGIsometric_quantumDoubleDualTensor
 
 variable (G) in
 /-- The right-regular representation of `G` by permutation matrices: `R_k` has the entry `1`
@@ -439,10 +432,10 @@ theorem sum_smul_torusWestSouthString_quantumDoublePrimalPEPS_eq {M : Type*} [Se
     (σ : TorusVertex width height → Fin (Fintype.card (G × G × G × G)))
     (v₀ : TorusVertex width height) (m n : ℕ) :
     ∑ η : VirtualConfig (quantumDoublePrimalPEPS G width height),
-        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.1) (σ v)) •
+        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.val) (σ v)) •
           torusWestSouthString (fun α => π ((Fintype.equivFin G).symm α)) η v₀ m n =
       ∑ η : VirtualConfig (quantumDoublePrimalPEPS G width height),
-        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.1) (σ v)) •
+        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.val) (σ v)) •
           torusNorthEastString (fun α => π ((Fintype.equivFin G).symm α)) η v₀ m n :=
   sum_smul_torusWestSouthString_eq (quantumDoublePrimalSiteTensor G) _
     (fun _ _ _ _ _ h => by
@@ -574,56 +567,32 @@ theorem forall_eq_quantumDoubleDualSpins_iff (s : TorusVertex width height → G
       rw [hdown]; group
 
 open Classical in
-/-- Source: arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2824–2827 and 2914–2923,
-and arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2460–2461: the contracted
-dual quantum-double network on the torus is the equal-weight superposition of the spin
-configurations obeying Gauss' law with trivial holonomy. Its coefficient is `|G|` at every such
-configuration, the number of bond colorings with these differences, which differ by one global
-shift of all colors, and `0` at every other configuration.
-
-The source states the equal-weight superposition of the Gauss-law configurations without
-qualification. On the torus the Gauss-law configurations of nontrivial holonomy are not
-differences of colorings and have coefficient `0`
-(`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`). The torus has width and height at
-least three, so that the four legs of every site are four distinct bonds
-(`docs/paper-gaps/rmp_peps_examples_small_torus.tex`). The spins are the differences of the
-dual tensor of the review, `quantumDoubleDualSpins`; the tensor `K` of arXiv:1001.3807,
-lines 2906–2911, orients the differences the other way round, which inverts the spins and
-reverses the products in Gauss' law. -/
-theorem stateCoeff_quantumDoubleDualPEPS [Fact (1 < width)] [Fact (1 < height)]
-    [Fact (2 < width)] [Fact (2 < height)] (s : TorusVertex width height → G × G × G × G) :
-    stateCoeff (quantumDoubleDualPEPS G width height)
-        (fun v => Fintype.equivFin (G × G × G × G) (s v)) =
+/-- Source: arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2824–2827 and 2914–2923.
+The four-leg contraction of the dual quantum-double tensor on every nonempty periodic lattice is
+`|G|` at the configurations obeying Gauss' law with trivial holonomy and `0` elsewhere. Horizontal
+and vertical bonds are indexed separately, so the formula includes parallel bonds and self-loops at
+widths and heights one and two. -/
+theorem sum_prod_quantumDoubleDualTensor (s : TorusVertex width height → G × G × G × G) :
+    (∑ hb : TorusVertex width height → G, ∑ vb : TorusVertex width height → G,
+      ∏ v, quantumDoubleDualTensor G (vb v) (hb v) (vb (v.1, v.2 - 1)) (hb (v.1 - 1, v.2)) (s v)) =
       if IsQuantumDoubleGaussLaw s ∧ IsQuantumDoubleTrivialHolonomy s then
         (Fintype.card G : ℂ) else 0 := by
-  set P : (TorusVertex width height → G) → (TorusVertex width height → G) → Prop :=
-    fun f U => ∀ v, s v = quantumDoubleDualSpins (U v, f (v.1 + 1, v.2), U (v.1, v.2 - 1), f v)
-  -- The coefficient counts the colorings, written through the left color of each site.
-  have hsum : stateCoeff (quantumDoubleDualPEPS G width height)
-      (fun v => Fintype.equivFin (G × G × G × G) (s v)) =
-        ∑ f : TorusVertex width height → G, ∑ U : TorusVertex width height → G,
-          if P f U then (1 : ℂ) else 0 := by
-    rw [quantumDoubleDualPEPS, stateCoeff_torusSiteTensor]
-    let eR :
-        (TorusVertex width height → G) ≃ (TorusVertex width height → Fin (Fintype.card G)) :=
-      Equiv.arrowCongr (Equiv.addRight ((1, 0) : TorusVertex width height)).symm
-        (Fintype.equivFin G)
-    let eU :
-        (TorusVertex width height → G) ≃ (TorusVertex width height → Fin (Fintype.card G)) :=
-      Equiv.arrowCongr (Equiv.refl _) (Fintype.equivFin G)
-    rw [← Equiv.sum_comp eR]
-    refine Fintype.sum_congr _ _ fun f => ?_
-    rw [← Equiv.sum_comp eU]
-    refine Fintype.sum_congr _ _ fun U => ?_
-    simp only [eR, eU, P, quantumDoubleDualSiteTensor, quantumDoubleDualTensor,
-        Equiv.symm_apply_apply, Equiv.arrowCongr_apply, Equiv.refl_symm,
-        Equiv.refl_apply, Equiv.symm_symm, Function.comp_apply, Equiv.coe_addRight,
-        Fintype.prod_boole]
+  -- The sum counts the colorings, written through the left color of each site.
+  have hsum : (∑ hb : TorusVertex width height → G, ∑ vb : TorusVertex width height → G,
+      ∏ v, quantumDoubleDualTensor G (vb v) (hb v) (vb (v.1, v.2 - 1)) (hb (v.1 - 1, v.2)) (s v)) =
+      ∑ f : TorusVertex width height → G, ∑ U : TorusVertex width height → G,
+        if ∀ v, s v = quantumDoubleDualSpins (U v, f (v.1 + 1, v.2), U (v.1, v.2 - 1), f v)
+          then (1 : ℂ) else 0 := by
+    rw [← Equiv.sum_comp (Equiv.arrowCongr
+      (Equiv.addRight ((1, 0) : TorusVertex width height)).symm (Equiv.refl G))]
+    refine Fintype.sum_congr _ _ fun f => Fintype.sum_congr _ _ fun U => ?_
     have hx : ∀ i : TorusVertex width height, i + (1, 0) = (i.1 + 1, i.2) :=
       fun i => Prod.ext rfl (add_zero _)
-    simp only [hx, sub_add_cancel]
+    simp only [quantumDoubleDualTensor, Equiv.arrowCongr_apply, Equiv.refl_apply,
+      Equiv.symm_symm, Function.comp_apply, Equiv.coe_addRight, Fintype.prod_boole, hx,
+      sub_add_cancel]
   rw [hsum]
-  simp only [P, forall_eq_quantumDoubleDualSpins_iff, ite_and, Fintype.sum_ite_eq']
+  simp only [forall_eq_quantumDoubleDualSpins_iff, ite_and, Fintype.sum_ite_eq']
   have hiff : ((∀ v, (s v).2.1 * (s v).1 = (s v).2.2.1 * (s v).2.2.2) ∧
       ∃ f, IsTorusParallelSection (quantumDoubleDualRowTransport s)
         (quantumDoubleDualColumnTransport s) f) ↔
@@ -646,6 +615,37 @@ theorem stateCoeff_quantumDoubleDualPEPS [Fact (1 < width)] [Fact (1 < height)]
   · simp only [hV, ite_false, Finset.sum_const_zero]
     have : ¬IsQuantumDoubleGaussLaw s := fun h => hV h.vertex
     simp [this]
+
+open Classical in
+/-- Source: arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2824–2827 and 2914–2923,
+and arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2460–2461: the contracted
+dual quantum-double network on the torus is the equal-weight superposition of the spin
+configurations obeying Gauss' law with trivial holonomy. Its coefficient is `|G|` at every such
+configuration, the number of bond colorings with these differences, which differ by one global
+shift of all colors, and `0` at every other configuration.
+
+The source states the equal-weight superposition of the Gauss-law configurations without
+qualification. On the torus the Gauss-law configurations of nontrivial holonomy are not
+differences of colorings and have coefficient `0`
+(`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`). The torus has width and height at
+least three, so that the four legs of every site are four distinct bonds
+(`docs/paper-gaps/rmp_peps_examples_small_torus.tex`). The spins are the differences of the
+dual tensor of the review, `quantumDoubleDualSpins`; the tensor `K` of arXiv:1001.3807,
+lines 2906–2911, orients the differences the other way round, which inverts the spins and
+reverses the products in Gauss' law. -/
+theorem stateCoeff_quantumDoubleDualPEPS [Fact (1 < width)] [Fact (1 < height)]
+    [Fact (2 < width)] [Fact (2 < height)] (s : TorusVertex width height → G × G × G × G) :
+    stateCoeff (quantumDoubleDualPEPS G width height)
+        (fun v => Fintype.equivFin (G × G × G × G) (s v)) =
+      if IsQuantumDoubleGaussLaw s ∧ IsQuantumDoubleTrivialHolonomy s then
+        (Fintype.card G : ℂ) else 0 := by
+  let e : (TorusVertex width height → G) ≃ (TorusVertex width height → Fin (Fintype.card G)) :=
+    Equiv.arrowCongr (Equiv.refl _) (Fintype.equivFin G)
+  rw [quantumDoubleDualPEPS, stateCoeff_torusSiteTensor, ← sum_prod_quantumDoubleDualTensor,
+    ← Equiv.sum_comp e]
+  refine Fintype.sum_congr _ _ fun hb => ?_
+  rw [← Equiv.sum_comp e]
+  simp [e, quantumDoubleDualSiteTensor]
 
 /-- Source: arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 1622–1647 (equation
 `eq:2d:move-strings`) and the Lemma "Deformations of the string", lines 2199–2214, for the

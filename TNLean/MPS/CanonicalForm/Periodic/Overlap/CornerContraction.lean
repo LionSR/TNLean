@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
 
 /-!
 # The `m`-factor `Ω`-contraction for the periodic-overlap Case 3
@@ -46,7 +48,7 @@ multiple of `m`).
   corner data, contracting the concatenation
   `∏_k (A_k^{σ_k} · F_{k+1}^{ρ_k})` to the chain `∏_k (A_k^{σ_k} · X_k)`.
 
-The downstream theorem `sectorTensor_proportional_of_blockedMatch` recombines
+The theorem `sectorTensor_proportional_of_blockedMatch` recombines
 these mechanisms with the per-sector scalar bookkeeping into the uniform
 product-tensor identity `eq:resultprop`, then applies
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`
@@ -58,6 +60,8 @@ to continue Appendix A, lines 1063--1080.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A (eq:BCmprop, eq:Fu, eq:Omegauprop, eq:resultprop).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -109,7 +113,7 @@ lemma cornerProd_blockMatch_pow [Finite α]
     intro W hW
     set block := W.take m with hblock_def
     set rest := W.drop m with hrest_def
-    have hWlen : m ≤ W.length := by rw [hW]; nlinarith [Nat.zero_le k]
+    have hWlen : m ≤ W.length := by rw [hW]; nlinarith only
     have hblock_len : block.length = m := by
       rw [hblock_def, List.length_take, Nat.min_eq_left hWlen]
     have hrest_len : rest.length = (k + 1) * m := by

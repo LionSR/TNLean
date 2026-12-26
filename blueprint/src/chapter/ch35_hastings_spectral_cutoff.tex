@@ -81,17 +81,6 @@ $\|M_LO_L\|$~\cite{gap:hastings07_spectral_cutoff_threshold}).
     Lemma~\ref{thm:hastings_spectral_cutoff_norm}.
 \end{proof}
 
-\begin{lemma}[Two cut-offs move a vector by at most the sum]
-    \label{thm:hastings_spectral_cutoff_two}
-    \lean{Matrix.norm_sub_mul_le_of_isStarProjection}
-    \leanok
-    For an orthogonal projection $O$, any operator $O'$, and any vector $\Psi$,
-    $\lVert\Psi-OO'\Psi\rVert\le\lVert\Psi-O\Psi\rVert+\lVert\Psi-O'\Psi\rVert$.
-\end{lemma}
-\begin{proof}\leanok
-    Write $\Psi-OO'\Psi=(\Psi-O\Psi)+O(\Psi-O'\Psi)$ and use $\lVert O\rVert\le1$.
-\end{proof}
-
 \begin{lemma}[Support of the cut-off]
     \label{thm:hastings_spectral_cutoff_support}
     \lean{ManyBody.cfc_place}

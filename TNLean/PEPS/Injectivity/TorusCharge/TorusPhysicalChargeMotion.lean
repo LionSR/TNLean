@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge movement across an actual translated plaquette
@@ -22,24 +28,22 @@ unitaries is not asserted. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance torusChargeMotionWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance torusChargeMotionHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 /-- The actual upper or lower horizontal bond of the four-site motion diagram.
 Source: SCP10, `eq:anyons:chargeon-move-setting`, lines 2489–2507. -/
 def torusPlaquetteChargeMotionBond (v : X) (upper : Bool) :
-    {e : Edge Γₜ // e.1.1 ∈ torusPlaquetteRegion v ∧ e.1.2 ∈ torusPlaquetteRegion v} := by
+    {e : Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion v ∧ e.val.2 ∈ torusPlaquetteRegion v} := by
   let y := if upper then v.2 + 1 else v.2
   let e := ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 y)
   have hleft : (v.1,y) ∈ torusPlaquetteRegion v := by
@@ -86,10 +90,10 @@ theorem IsGIsometric.exists_unitary_torusPhysicalChargeMotion
       ∀ (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) b} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite
-          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v true).1 χ p))
+          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v true).val χ p))
           (torusPlaquetteRegion v) (fun b => Fintype.equivFin G (θ b)) =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite
-          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v false).1 χ p))
+          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v false).val χ p))
           (torusPlaquetteRegion v) (fun b => Fintype.equivFin G (θ b)) :=
   exists_unitary_regularPhysicalChargeMotion_of_connected (torusPlaquetteRegion v)
     (torusIncidentSite a) (fun w => ha.isGIsometric_torusIncidentSite w)

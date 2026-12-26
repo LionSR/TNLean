@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+module
 
-import Mathlib.RingTheory.SimpleRing.Matrix
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import Mathlib.RingTheory.SimpleRing.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Decomposition of algebra automorphisms of products of matrix algebras
@@ -35,6 +36,8 @@ Technical note on the two-level algebraic structure:
 * `algEquiv_pi_matrix_decomposition` — the main decomposition theorem
 -/
 
+@[expose] public section
+
 open scoped Matrix
 open TwoSidedIdeal (blockIdeal blockComponentMap blockComponentMap_bijective
   ringEquiv_maps_single_support_between exists_blockEquiv_of_ringEquiv_pi_simple)
@@ -46,7 +49,7 @@ namespace MPSTensor
 section PiSingleOne
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
 
 /-- A ring automorphism maps `Pi.single i 1` to `Pi.single (σ i) 1`. -/
 theorem ringEquiv_single_one_eq
@@ -78,9 +81,9 @@ end PiSingleOne
 section ComponentMap
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {D : ι → ℕ}
 
-noncomputable instance instSimple (i : ι) :
+noncomputable instance instSimple [∀ i, NeZero (D i)] (i : ι) :
     IsSimpleRing (Matrix (Fin (D i)) (Fin (D i)) ℂ) := by
   have : Nonempty (Fin (D i)) := Fin.pos_iff_nonempty.mp (NeZero.pos (D i))
   exact IsSimpleRing.matrix (Fin (D i)) ℂ
@@ -95,20 +98,20 @@ noncomputable def componentMap
     Matrix (Fin (D (σ i))) (Fin (D (σ i))) ℂ :=
   blockComponentMap T σ i M
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 private theorem componentMap_map_zero
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι} :
     componentMap T σ i 0 = 0 := by
   simp [componentMap, blockComponentMap, Pi.single_zero, map_zero]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 private theorem componentMap_map_add
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι}
     (M N : Matrix (Fin (D i)) (Fin (D i)) ℂ) :
     componentMap T σ i (M + N) = componentMap T σ i M + componentMap T σ i N := by
   simp [componentMap, blockComponentMap, Pi.single_add, map_add, Pi.add_apply]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 theorem componentMap_map_mul
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι} {i : ι}
     (M N : Matrix (Fin (D i)) (Fin (D i)) ℂ) :
@@ -125,7 +128,7 @@ theorem componentMap_map_one
   simp only [componentMap, blockComponentMap, ringEquiv_single_one_eq T σ hσ i,
     Pi.single_eq_same]
 
-omit [Finite ι] [∀ i, NeZero (D i)] in
+omit [Finite ι] in
 /-- The component map commutes with ℂ-scalar multiplication when T is a ℂ-algebra map. -/
 theorem componentMap_map_smul_of_algEquiv
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃ₐ[ℂ] _} {σ : ι ≃ ι} {i : ι}
@@ -140,7 +143,7 @@ end ComponentMap
 section DimPreservation
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {D : ι → ℕ}
 
 /-- The permutation preserves block dimensions. -/
 theorem dim_preserved
@@ -166,19 +169,23 @@ section MainDecomposition
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
 variable {D : ι → ℕ} [∀ i, NeZero (D i)]
 
-/-- The Skolem--Noether step for a fixed block permutation of the ideals. -/
-private theorem algEquiv_pi_matrix_decomposition_of_permutes
+omit [DecidableEq ι] in
+/-- **Main theorem**: Any ℂ-algebra automorphism of `∏_i M_{D_i}(ℂ)` is a block
+permutation composed with per-block inner automorphisms (Skolem–Noether): the block `σ i` of
+`T M` depends only on the block `i` of `M`, and is conjugate to it after identifying the equal
+block dimensions. -/
+theorem algEquiv_pi_matrix_decomposition
     (T : (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ) ≃ₐ[ℂ]
-         (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)) (σ : ι ≃ ι)
-    (hσ : ∀ i, T.toRingEquiv.mapTwoSidedIdeal
-        (blockIdeal (fun j => Matrix (Fin (D j)) (Fin (D j)) ℂ) i) =
-      blockIdeal (fun j => Matrix (Fin (D j)) (Fin (D j)) ℂ) (σ i)) :
-    ∃ (hDeq : ∀ i, D (σ i) = D i) (X : ∀ i, GL (Fin (D i)) ℂ),
-    ∀ (i : ι) (M : Matrix (Fin (D i)) (Fin (D i)) ℂ),
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDeq i)))
-        (componentMap T.toRingEquiv σ i M) =
-        (X i : Matrix (Fin (D i)) (Fin (D i)) ℂ) * M *
+         (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)) :
+    ∃ (σ : ι ≃ ι) (hDeq : ∀ i, D (σ i) = D i)
+      (X : ∀ i, GL (Fin (D i)) ℂ),
+    ∀ (M : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ) (i : ι),
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDeq i))) (T M (σ i)) =
+        (X i : Matrix (Fin (D i)) (Fin (D i)) ℂ) * M i *
           ((X i)⁻¹ : GL (Fin (D i)) ℂ) := by
+  classical
+  cases nonempty_fintype ι
+  obtain ⟨σ, hσ⟩ := exists_blockEquiv_of_ringEquiv_pi_simple T.toRingEquiv
   have hDeq : ∀ i, D (σ i) = D i := fun i => dim_preserved hσ i
   let reind (i : ι) := Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDeq i))
   let castMap (i : ι) : Matrix (Fin (D i)) (Fin (D i)) ℂ →ₐ[ℂ] _ :=
@@ -195,40 +202,6 @@ private theorem algEquiv_pi_matrix_decomposition_of_permutes
     fun i => (reind i).bijective.comp (blockComponentMap_bijective _ _ hσ i)
   choose X hX using fun i =>
     skolemNoether_matrix (AlgEquiv.ofBijective (castMap i) (castMap_bij i))
-  exact ⟨hDeq, X, fun i M => hX i M⟩
-
-/-- **Main theorem**: Any ℂ-algebra automorphism of `∏_i M_{D_i}(ℂ)` decomposes as a block
-permutation composed with per-block inner automorphisms (Skolem–Noether). -/
-theorem algEquiv_pi_matrix_decomposition
-    (T : (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ) ≃ₐ[ℂ]
-         (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)) :
-    ∃ (σ : ι ≃ ι) (hDeq : ∀ i, D (σ i) = D i)
-      (X : ∀ i, GL (Fin (D i)) ℂ),
-    ∀ (i : ι) (M : Matrix (Fin (D i)) (Fin (D i)) ℂ),
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDeq i)))
-        (componentMap T.toRingEquiv σ i M) =
-        (X i : Matrix (Fin (D i)) (Fin (D i)) ℂ) * M *
-          ((X i)⁻¹ : GL (Fin (D i)) ℂ) := by
-  obtain ⟨σ, hσ⟩ := exists_blockEquiv_of_ringEquiv_pi_simple T.toRingEquiv
-  exact ⟨σ, algEquiv_pi_matrix_decomposition_of_permutes T σ hσ⟩
-
-omit [DecidableEq ι] in
-/-- Pointwise form of the decomposition: the block `σ i` of `T M` depends only
-on the block `i` of `M`, and is conjugate to it after identifying the equal
-block dimensions. -/
-theorem algEquiv_pi_matrix_decomposition_apply
-    (T : (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ) ≃ₐ[ℂ]
-         (∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)) :
-    ∃ (σ : ι ≃ ι) (hDeq : ∀ i, D (σ i) = D i)
-      (X : ∀ i, GL (Fin (D i)) ℂ),
-    ∀ (M : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ) (i : ι),
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDeq i))) (T M (σ i)) =
-        (X i : Matrix (Fin (D i)) (Fin (D i)) ℂ) * M i *
-          ((X i)⁻¹ : GL (Fin (D i)) ℂ) := by
-  classical
-  cases nonempty_fintype ι
-  obtain ⟨σ, hσ⟩ := exists_blockEquiv_of_ringEquiv_pi_simple T.toRingEquiv
-  obtain ⟨hDeq, X, hX⟩ := algEquiv_pi_matrix_decomposition_of_permutes T σ hσ
   refine ⟨σ, hDeq, X, fun M i => ?_⟩
   have hM : T M (σ i) = componentMap T.toRingEquiv σ i (M i) := by
     conv_lhs => rw [← Finset.univ_sum_single M, map_sum, Finset.sum_apply]
@@ -237,7 +210,8 @@ theorem algEquiv_pi_matrix_decomposition_apply
       ringEquiv_maps_single_support_between T.toRingEquiv σ hσ (M j) (σ i)
         (fun h => hj (σ.injective h).symm)) (fun hi => absurd (Finset.mem_univ i) hi)]
     rfl
-  rw [hM, hX]
+  rw [hM]
+  exact hX i (M i)
 
 end MainDecomposition
 

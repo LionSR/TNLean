@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
+public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
 import QICLean.Circuit.Gate.Givens
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
 import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
-import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Rounded Givens row updates
@@ -20,6 +23,8 @@ step of numerical elimination.
 This realizes the row update in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
@@ -250,7 +255,7 @@ theorem norm_decode_roundedGivensRowStep_sub_exact_le {ρ : Type*} [Fintype ρ] 
   have hlen : s / 2 ≤ Real.sqrt (‖M p k‖ ^ 2 + ‖M q k‖ ^ 2) := by
     have hdiff : Real.sqrt (‖A p k - M p k‖ ^ 2 + ‖A q k - M q k‖ ^ 2) ≤ 2 * ‖M - A‖ := by
       refine (Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩)
-      nlinarith [pow_le_pow_left₀ (norm_nonneg _) (hentry p) 2,
+      nlinarith only [pow_le_pow_left₀ (norm_nonneg _) (hentry p) 2,
         pow_le_pow_left₀ (norm_nonneg _) (hentry q) 2]
     linarith [hlip.trans hdiff]
   have hround := norm_decode_roundedGivensRowStep_sub_le X hpq hX hw (half_pos hs) hlen

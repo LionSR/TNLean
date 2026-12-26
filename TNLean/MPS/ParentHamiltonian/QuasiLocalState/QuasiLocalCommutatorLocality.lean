@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
 
 /-!
 # Quasi-local coordinates of a finite observable window
@@ -31,12 +34,16 @@ These are locality identities for arbitrary finite matrices; they do not
 require a tensor, a state, or a spectral-gap assumption.
 -/
 
+@[expose] public section
+
 section
 
 open MPSTensor
 open scoped Matrix
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
@@ -78,6 +85,8 @@ open scoped Matrix Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 

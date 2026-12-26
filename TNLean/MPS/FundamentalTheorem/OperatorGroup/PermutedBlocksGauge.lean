@@ -3,20 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
+module
+
+public import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Cohomology.LSymbol
+import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 
 /-!
 # Gauge law of the L-symbols of permuted blocks and the stabilizer form
 
 Let `g ↦ O_g` be a group of matrix product operators with normal tensors and let `x ↦ A_x` be
-normal blocks permuted by it, as in `TNLean.MPS.Symmetry.MPOSymmetry.PermutedBlocks`. Fusion
-tensors `F^<_{g,h} = V_{g,h}`, `F^>_{g,h} = W_{g,h}` and action tensors `A^Γ_{g,x} = V_{g,x}`,
-`A^{refΓ}_{g,x} = W_{g,x}` carry the scalar gauge freedoms of arXiv:2502.20257,
-`eq:scalar_fus_ten` (`main.tex` lines 1500--1504) and `eq:scalar_act_ten` (lines 1871--1873):
-the right tensors are multiplied by `β_{g,h}` and `γ_{g,x}` and the left ones by their inverses.
+normal blocks permuted by it, as in `TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks`.
+Fusion tensors `F^<_{g,h} = V_{g,h}`, `F^>_{g,h} = W_{g,h}` and action tensors
+`A^Γ_{g,x} = V_{g,x}`, `A^{refΓ}_{g,x} = W_{g,x}` carry the scalar gauge freedoms of
+arXiv:2502.20257, `eq:scalar_fus_ten` (`main.tex` lines 1500--1504) and `eq:scalar_act_ten` (lines
+1871--1873): the right tensors are multiplied by `β_{g,h}` and `γ_{g,x}` and the left ones by their
+inverses.
 
 Two choices of fusion and of action tensors are compared against long words by nonzero
 scalars `β_{g,h}` and `γ_{g,x}`, and the L-symbols of the two choices satisfy the gauge law
@@ -59,6 +66,8 @@ correction is recorded in
   cocycles.
 * `MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff_circle`: `prop:BI_psi`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open ScalarCohomology

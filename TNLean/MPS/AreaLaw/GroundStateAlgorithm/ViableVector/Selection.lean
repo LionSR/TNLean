@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The size-trimming selection, chosen before the ground state
@@ -30,6 +35,8 @@ avoids extending a bond isometry beyond the dimension of the right physical spac
 The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator
@@ -154,7 +161,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le {L q 
       (constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) + 1) * constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) *
         K := by
   classical
-  set D := constantCutBond q 1 1 Δ ((Δ / 169) ^ 2) with hD
+  set D := constantCutBond q 1 1 Δ ((Δ / 169) ^ 2)
   have hm (m : Fin (D + 1)) : (boundaryFamily (S : Set (LeftBlockVector L q k)) m.val
       ((Δ / 169) ^ 2 / (2 * L)) (net m.val) (sol m.val)).card ≤ D * K :=
     (card_boundaryFamily_le _ _ _ _ _).trans
@@ -185,7 +192,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le {L q k : 
 in the chain length, with coefficient and degree independent of that length. LVV13,
 `algo53.tex`, Claim `c:2`, lines 520–527. -/
 theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le_polynomial {L q k : ℕ}
-    (h : ChainInteraction L q 1) (hL : 0 < L) (hq : 2 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ)
+    (h : ChainInteraction L q 1) (hL : 0 < L) (hq : 2 ≤ q) {Δ : ℝ}
     (S : Finset (LeftBlockVector L q k))
     {net : (m : ℕ) → Finset (Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)}
     (sol : (m : ℕ) → Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ →
@@ -202,7 +209,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le_polyn
     (h.sizeTrimmingSelectionWith hq Δ S net sol).card ≤ C * L ^ p := by
   intro c D p A C
   have hnet' := boundaryNet_card_bound_le_polynomial (q := q) (D := D) (c := c)
-    (by omega : 1 ≤ L) (sq_pos_of_pos (div_pos hΔ (by norm_num)))
+    (by omega : 1 ≤ L)
   simpa only [C, Nat.mul_assoc] using
     (h.card_sizeTrimmingSelectionWith_le hq Δ S sol hnet).trans
       (Nat.mul_le_mul_left ((D + 1) * D) hnet')
@@ -223,7 +230,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le_polynomia
   have hc : 0 < c := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
-  exact h.card_sizeTrimmingSelectionWith_le_polynomial hL hq hΔ S _ fun m hm ↦
+  exact h.card_sizeTrimmingSelectionWith_le_polynomial hL hq S _ fun m hm ↦
     card_boundary_traceNormNet_le (by omega) hη hm
 
 /-- **Size trimming with any admissible nets and solver is chosen before the ground state.**
@@ -261,10 +268,7 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
   classical
   intro c D
   let : NeZero q := ⟨by omega⟩
-  let P := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection (S : Set (LeftBlockVector L q k)))
+  let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
   have hc : 0 < c := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
@@ -289,12 +293,8 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
       (h.norm_partialHamiltonian_not_subset_le hhJ k) hΩ hgap hspan hviable
   let ρx := vecMulVec x (star x)
   have hρxp : ρx.PosSemidef := posSemidef_vecMulVec_self_star x
-  have hρxt : ρx.trace = 1 := by
-    change (vecMulVec (WithLp.ofLp (WithLp.toLp 2 x))
-      (star (WithLp.ofLp (WithLp.toLp 2 x)))).trace = 1
-    rw [trace_vecMulVec, ← EuclideanSpace.inner_eq_star_dotProduct,
-      inner_self_eq_norm_sq_to_K, hxnorm]
-    norm_num
+  have hρxt : ρx.trace = 1 :=
+    (trace_vecMulVec_self_star (WithLp.toLp 2 x)).trans (by rw [hxnorm]; simp)
   have hρxP : (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρx = ρx := by
     dsimp only [ρx]
     rw [mul_vecMulVec, hxP]
@@ -366,7 +366,6 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelection {L q k :
         (∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ h.sizeTrimmingSelection hq Δ S) ∧
         1 - 1 / 12 ≤ ‖⟪Γ, WithLp.toLp 2 (fun z ↦ rightApply W u
           (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z))⟫_ℂ‖ := by
-  let : NeZero q := ⟨by omega⟩
   have hc : 0 < (Δ / 169) ^ 2 := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < (Δ / 169) ^ 2 / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))

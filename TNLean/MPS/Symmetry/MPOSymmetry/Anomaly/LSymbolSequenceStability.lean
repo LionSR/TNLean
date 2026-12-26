@@ -3,7 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Sequence stability of relative MPO L-symbols across varying bond dimensions
@@ -22,6 +41,8 @@ extraction (`evalWord_mul_actW_eq_inv_lSymbol_smul`).
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter Topology MPTensor MPOTensor MPOTensor.GroupFamily TNLean.Algebra ScalarCohomology
@@ -32,12 +53,13 @@ namespace TNLean.MPS.LSymbolSequenceStability
 
 section MatrixLimits
 
-private theorem tendsto_matrix_entry {l m : Type*}
+/-- Entries of a convergent sequence of matrices converge. -/
+theorem tendsto_matrix_entry {l m : Type*}
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) (i : l) (j : m) :
     Tendsto (fun k ↦ A k i j) atTop (𝓝 (A₀ i j)) :=
   tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) j
 
-private theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
+theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ}
     {B : ℕ → Matrix m n ℂ} {B₀ : Matrix m n ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) (hB : Tendsto B atTop (𝓝 B₀)) :
@@ -47,19 +69,19 @@ private theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
   exact tendsto_finsetSum _ fun r _ ↦
     (tendsto_matrix_entry hA i r).mul (tendsto_matrix_entry hB r j)
 
-private theorem tendsto_matrix_conjTranspose {l m : Type*}
+theorem tendsto_matrix_conjTranspose {l m : Type*}
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ (A k)ᴴ) atTop (𝓝 A₀ᴴ) := by
   refine tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ ?_
   exact (continuous_star.tendsto (A₀ j i)).comp (tendsto_matrix_entry hA j i)
 
-private theorem tendsto_matrix_trace {m : Type*} [Fintype m]
+theorem tendsto_matrix_trace {m : Type*} [Fintype m]
     {A : ℕ → Matrix m m ℂ} {A₀ : Matrix m m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ Matrix.trace (A k)) atTop (𝓝 (Matrix.trace A₀)) := by
   simp only [Matrix.trace, Matrix.diag]
   exact tendsto_finsetSum _ fun i _ ↦ tendsto_matrix_entry hA i i
 
-private theorem tendsto_evalWord {α : Type*} {D : ℕ}
+theorem tendsto_evalWord {α : Type*} {D : ℕ}
     {A : ℕ → MPTensor α (Fin D)} {A₀ : MPTensor α (Fin D)}
     (hA : Tendsto A atTop (𝓝 A₀)) (w : List α) :
     Tendsto (fun k ↦ Kraus.evalWord (A k) w) atTop (𝓝 (Kraus.evalWord A₀ w)) := by
@@ -68,7 +90,7 @@ private theorem tendsto_evalWord {α : Type*} {D : ℕ}
   | cons a w ih =>
     simpa only [Kraus.evalWord_cons] using tendsto_matrix_mul (tendsto_pi_nhds.mp hA a) ih
 
-private theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
+theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
     (T : MPTensor (α × α) (Fin D₁))
     {A : ℕ → MPTensor α (Fin D)} {A₀ : MPTensor α (Fin D)}
     (hA : Tendsto A atTop (𝓝 A₀)) :
@@ -78,7 +100,7 @@ private theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
   refine tendsto_finsetSum _ fun x _ ↦ tendsto_const_nhds.mul ?_
   exact tendsto_matrix_entry (tendsto_pi_nhds.mp hA x) _ _
 
-private theorem tendsto_idKron {D₁ m n : ℕ}
+theorem tendsto_idKron {D₁ m n : ℕ}
     {A : ℕ → Matrix (Fin m) (Fin n) ℂ} {A₀ : Matrix (Fin m) (Fin n) ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ idKron D₁ (A k)) atTop (𝓝 (idKron D₁ A₀)) := by
@@ -116,17 +138,6 @@ private theorem tendsto_mixedAdjMapLM_entry {α : Type*} [Fintype α] {D₁ D₂
   exact tendsto_matrix_entry h1 i j
 
 open scoped Matrix.Norms.Frobenius in
-private theorem entrywise_tendsto_of_frobenius {m n : Type*} [Finite m] [Finite n]
-    {X : ℕ → Matrix m n ℂ} {X₀ : Matrix m n ℂ}
-    (h : Tendsto X atTop (𝓝 X₀)) (i : m) (j : n) :
-    Tendsto (fun k ↦ X k i j) atTop (𝓝 (X₀ i j)) := by
-  let _ : Fintype m := Fintype.ofFinite m
-  let _ : Fintype n := Fintype.ofFinite n
-  let ev : Matrix m n ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  exact (ev.continuous_of_finiteDimensional.tendsto X₀).comp h
-
-open scoped Matrix.Norms.Frobenius in
 /-- Entrywise convergence of normalized simple fixed points of a converging sequence of linear
 maps on finite-dimensional matrices. -/
 theorem tendsto_normalized_fixedPoint_matrix_entrywise
@@ -146,38 +157,11 @@ theorem tendsto_normalized_fixedPoint_matrix_entrywise
   let Mc : ℕ → Matrix m n ℂ →L[ℂ] Matrix m n ℂ := fun k ↦ (M k).toContinuousLinearMap
   let M₀c : Matrix m n ℂ →L[ℂ] Matrix m n ℂ := M₀.toContinuousLinearMap
   let φ₀c : Matrix m n ℂ →L[ℂ] ℂ := φ₀.toContinuousLinearMap
-  let E : m → n → m → n → (Matrix m n ℂ →L[ℂ] Matrix m n ℂ) := fun p q i j ↦
-    ({ toFun := fun X ↦ X p q • Matrix.single i j (1 : ℂ)
-       map_add' := fun X Y ↦ by simp [add_smul]
-       map_smul' := fun c X ↦ by simp } :
-      Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ).toContinuousLinearMap
-  have hclm_eq : ∀ T : Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ,
-      T.toContinuousLinearMap =
-        ∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-          T (Matrix.single p q (1 : ℂ)) i j • E p q i j := by
-    intro T
-    ext X i₀ j₀
-    have hX : X = ∑ p : m, ∑ q : n, X p q • Matrix.single p q (1 : ℂ) := by
-      ext r s
-      simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-    conv_lhs => rw [hX]
-    simp only [LinearMap.coe_toContinuousLinearMap', map_sum, map_smul,
-      FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
-      Pi.smul_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, E]
-    refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
-    simp [Matrix.single_apply, ite_and, mul_comm]
-  have hMc : Tendsto Mc atTop (𝓝 M₀c) := by
-    have ht : Tendsto (fun k ↦ ∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-        M k (Matrix.single p q (1 : ℂ)) i j • E p q i j)
-        atTop (𝓝 (∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-          M₀ (Matrix.single p q (1 : ℂ)) i j • E p q i j)) :=
-      tendsto_finsetSum _ fun p _ ↦ tendsto_finsetSum _ fun q _ ↦
-        tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun j _ ↦
-          (hM (Matrix.single p q (1 : ℂ)) i j).smul_const _
-    simpa only [← hclm_eq] using ht
+  have hMc : Tendsto Mc atTop (𝓝 M₀c) := tendsto_toContinuousLinearMap_of_forall fun X ↦
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_normalized_fixedPoint_of_simpleEigenvalue_one
     Mc M₀c hMc hSimple hM₀w₀ (φ₀ := φ₀c) hφ₀M₀ hpair w hw_ne hw_fix
-  exact ⟨hres.1, fun i j ↦ entrywise_tendsto_of_frobenius hres.2 i j⟩
+  exact ⟨hres.1, fun i j ↦ tendsto_matrix_entry hres.2 i j⟩
 
 private theorem idKron_mul_evalWord_actTensor_of_intertwine
     {α : Type*} [Fintype α] {D₁ k E : ℕ}
@@ -209,17 +193,6 @@ private theorem assocInvMatrix_mul_evalWord_actTensor_mulTensor
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc,
       assocInvMatrix_mul_actTensor_mulTensor M N A i]
-    rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
-
-private theorem evalWord_intertwine_of_letter {α : Type*} {k E : ℕ}
-    (b : MPTensor α (Fin k)) (C : MPTensor α (Fin E)) (K : Matrix (Fin k) (Fin E) ℂ)
-    (hinter : ∀ i, Kᴴ * b i = C i * Kᴴ) :
-    ∀ w : List α, Kᴴ * Kraus.evalWord b w = Kraus.evalWord C w * Kᴴ := by
-  intro w
-  induction w with
-  | nil => simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | cons i w ih =>
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, hinter i]
     rw [Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
 
 private theorem isNormal_of_gaugePhaseEquiv {α : Type*} {D : ℕ}
@@ -454,7 +427,7 @@ end MatrixLimits
 section SequenceStability
 
 private theorem exists_limit_fixed_and_conv
-    {G : Type} [Group G] {d D k : ℕ} [NeZero k]
+    {G : Type} {d D k : ℕ} [NeZero k]
     {F : GroupFamily G (Fin d)} (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hinvb : ∀ g, FixesMPV (F.tensor g) b)
     (hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1)
@@ -905,7 +878,8 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
         _ = (τC⁻¹ * τC) * (Kᴴ * Kraus.evalWord b u) := by
             rw [hKτ]; simp only [τC, Matrix.mul_assoc]
         _ = Kraus.evalWord C u * Kᴴ := by
-            rw [hτC_inv, Matrix.one_mul, evalWord_intertwine_of_letter b C K hinter u]
+            rw [hτC_inv, Matrix.one_mul,
+              Kraus.evalWord_intertwine C b Kᴴ (fun i ↦ (hinter i).symm) u]
     rw [← hLHS, ← hRHS]
     exact h2
   let _ : Fintype G := Fintype.ofFinite G

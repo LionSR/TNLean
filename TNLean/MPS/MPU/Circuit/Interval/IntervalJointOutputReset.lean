@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
 
 /-!
 # Parent output encoding after resetting the joining registers
@@ -22,6 +24,8 @@ an additional output-reset or outside-preservation hypothesis.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation
 
@@ -194,17 +198,7 @@ theorem intervalJointOutputEmbedding_zero_eq_parent
         ((joinCutInterval j.val m.val k.val p.1.1 p.1.2, p.2),
           Equiv.arrowCongr (intervalJointRemainingSiteEquiv j m k hjm hmk)
             (Equiv.refl (Fin d)) z) := by
-  apply (placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).injective
-  change (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      (intervalJointOutputEmbedding j m k hjm hmk em ej ek _
-        (((p.1.1, (q0, p.2.2)), (p.1.2, (p.2.1, q0))), z)) =
-    (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      ((placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).symm
-        ((intervalOutputEmbedding j k ek ej)
-          (joinCutInterval j.val m.val k.val p.1.1 p.1.2, p.2),
-          Equiv.arrowCongr (intervalJointRemainingSiteEquiv j m k hjm hmk)
-            (Equiv.refl (Fin d)) z))
-  rw [Equiv.apply_symm_apply]
+  rw [placedBasisEmbedding_apply, Equiv.eq_symm_apply]
   apply Prod.ext
   · rw [placedConfigEquiv_fst]
     funext i

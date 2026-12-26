@@ -3,9 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+module
+
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # The decorated CZX matrix product unitary: the tensor and its operator
@@ -54,6 +58,8 @@ The same Z-decorated one-site tensor, with its two bonds exchanged, is
   *Two-dimensional symmetry-protected topological orders and their protected gapless edge
   excitations*
 -/
+
+@[expose] public section
 
 noncomputable section
 

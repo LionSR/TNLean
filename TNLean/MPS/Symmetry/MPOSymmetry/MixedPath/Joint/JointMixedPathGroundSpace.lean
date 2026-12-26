@@ -3,9 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
+module
+
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockBoundaryTraceDuality
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicGap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
@@ -36,6 +48,8 @@ spanning (`WordTupleSpanTop A₀ 1`, `WordTupleSpanTop A₁ 1`):
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section 5,
 lines 1690–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 
@@ -77,12 +91,6 @@ private theorem starProjection_le_of_le_joint {E : Type*} [NormedAddCommGroup E]
       ← Complex.ofReal_sub, RCLike.re_to_complex, Complex.ofReal_re]
     nlinarith [norm_nonneg (S.starProjection v), norm_nonneg (T.starProjection v)]
 
-/-- Any parameter `γ ∈ [0, 1]` distinct from the endpoints `0` and `1` lies in `(0, 1)`. -/
-theorem jointMixed_mem_Ioo_of_not_endpoint {γ : unitInterval}
-    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
-  ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
-    lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
-
 section ContinuityAndInteriorIdentification
 
 /-- The continuous extended two-site interaction `jointMixedEndpointParentInteraction A₀ A₁`
@@ -94,24 +102,10 @@ theorem continuous_jointMixedEndpointParentInteraction
     (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) :
     Continuous fun γ : ℝ ↦ jointMixedEndpointParentInteraction A₀ A₁ γ := by
-  let Φ : (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) →L[ℂ]
-      EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)) →ₗ[ℂ]
-      Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-        (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ :=
-    Matrix.toEuclideanLin.symm.toLinearMap.comp (ContinuousLinearMap.coeLM ℂ)
-  have hΦ : Continuous Φ := LinearMap.continuous_of_finiteDimensional Φ
-  have hP := continuous_jointMixedEndpoint_extendedBoundarySupport_starProjection A₀ A₁ h₀ h₁
-    hD₀ hD₁ (by decide : 0 < 2)
-  have hfun : (fun γ : ℝ ↦ jointMixedEndpointParentInteraction A₀ A₁ γ) =
-      fun γ ↦ Φ (1 - (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range.starProjection) := by
-    funext γ
-    apply Matrix.toEuclideanLin.injective
-    simp only [Φ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-      ContinuousLinearMap.coeLM_apply, LinearEquiv.apply_symm_apply,
-      toEuclideanLin_jointMixedEndpointParentInteraction]
-  rw [hfun]
-  exact hΦ.comp (continuous_const.sub hP)
+  exact continuous_of_toEuclideanLin_eq_one_sub
+    (continuous_jointMixedEndpoint_extendedBoundarySupport_starProjection A₀ A₁ h₀ h₁
+      hD₀ hD₁ (by decide : 0 < 2))
+    (toEuclideanLin_jointMixedEndpointParentInteraction A₀ A₁)
 
 /-- On the open interval `(0, 1)`, the continuous extended interaction
 `jointMixedEndpointParentInteraction A₀ A₁ γ` coincides with the canonical two-site parent
@@ -200,8 +194,8 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
     have : ∀ x, NeZero (D₀ x) := fun x ↦ ⟨Nat.ne_of_gt (hD₀ x)⟩
     exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
       (jointMixedEndpointLeftTensor A₀ d₁ D₁)
-      (wordTupleSpanTop_of_ge_of_pos _
-        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) one_pos hN)
+      (wordTupleSpanTop_of_ge _ one_pos
+        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) hN)
   · by_cases h1 : (γ : ℝ) = 1
     · have hEq : blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N =
           (physicalReindexLinearIsometryEquiv
@@ -227,15 +221,15 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
         (jointMixedEndpointPhysicalSwap d₀ d₁ D₀ D₁) N).injective.comp
         (blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
           (jointMixedEndpointLeftTensor A₁ d₀ D₀)
-          (wordTupleSpanTop_of_ge_of_pos _
-            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) one_pos hN))
+          (wordTupleSpanTop_of_ge _ one_pos
+            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) hN))
     · have hIoo : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
-        jointMixed_mem_Ioo_of_not_endpoint (by tauto)
+        mem_Ioo_of_not_endpoint (by tauto)
       have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
         (jointMixedEndpointInterpolation A₀ A₁ γ)
-        (wordTupleSpanTop_of_ge_of_pos _
-          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) one_pos hN)
+        (wordTupleSpanTop_of_ge _ one_pos
+          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) hN)
 
 /-- The periodic block states `mpv (jointMixedEndpointInterpolation A₀ A₁ γ x)` are linearly
 independent for every `γ ∈ [0, 1]` and every ring length `N ≥ 1`, without sector separation.
@@ -282,7 +276,7 @@ theorem ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
   by_cases hend : (γ : ℝ) = 0 ∨ (γ : ℝ) = 1
   · exact jointMixedEndpoint_periodic_groundSpace_endpoints_eq_actual A₀ A₁ h₀ h₁ hD₀ hD₁
       γ hend hN
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     rw [jointMixedEndpoint_hamiltonian_translationInvariant_eq_of_mem_Ioo A₀ A₁ hIoo N]
     by_cases hd : jointMixedPhysicalDim d₀ d₁ D₀ D₁ = 0
     · ext v
@@ -292,7 +286,6 @@ theorem ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
       subst hv0
       simp
     · have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) := ⟨⟨0, Nat.pos_of_ne_zero hd⟩⟩
-      have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
         (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
         (by decide : 0 < 1)
@@ -313,7 +306,6 @@ theorem continuous_jointMixedEndpointParentInteraction_groundSpace_starProjectio
       (LinearMap.ker (Matrix.toEuclideanLin
         (translationInvariant N
           (jointMixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)).starProjection := by
-  have : NeZero N := ⟨by omega⟩
   have hcont_map : Continuous fun γ : unitInterval ↦
       blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N :=
     continuous_blockPeriodicMpvMapES_family
@@ -653,7 +645,7 @@ theorem jointMixedEndpoint_canonical_ker_and_ge_extended
         apply le_antisymm
         · rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩; exact ⟨c, (hMap c).symm⟩
         · rintro _ ⟨c, rfl⟩; exact ⟨_, ⟨c, rfl⟩, hMap c⟩
-    · have hIoo := jointMixed_mem_Ioo_of_not_endpoint (by tauto)
+    · have hIoo := mem_Ioo_of_not_endpoint (by tauto)
       rw [← jointMixedEndpoint_hamiltonian_translationInvariant_eq_of_mem_Ioo A₀ A₁ hIoo N]
       exact ⟨le_rfl,
         ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction A₀ A₁ h₀ h₁
@@ -691,7 +683,6 @@ theorem continuous_jointMixed_parentRingInteraction_groundSpace_starProjection_u
         (parentRingInteraction
           (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ))
           2 N).hamiltonian)).starProjection := by
-  have : NeZero N := ⟨by omega⟩
   refine (continuous_jointMixedEndpointParentInteraction_groundSpace_starProjection
     A₀ A₁ h₀ h₁ hD₀ hD₁ hN).congr fun γ ↦ ?_
   rw [ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction

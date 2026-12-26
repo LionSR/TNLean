@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Good-history sampling by the actual scanner
@@ -33,6 +34,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.depthRow_length_le_of_ambientRows`: localization of scan balls inside
   the fixed cut.
 -/
+
+@[expose] public section
 
 section SupportLocalization
 
@@ -269,38 +272,55 @@ theorem selected_split_sampling {k : ℕ} (h : History S.K S.m S.M k)
   · rw [hprob]
     exact hbound.2
 
-/-- Every site in the actual old middle has positive physical depth at most `L`.
-The estimate follows from the original band cutoffs, even after arbitrary charges. -/
-theorem oldChargeState_depth_bounds {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (x : V)
-    (hx : S.oldChargeState h g x = none) : S.depth x ∈ Finset.Icc (1 : ℤ) L := by
-  have hinit := S.oldChargeState_initial_none h g x hx
-  have hlo := (initial_middle_depth S.A S.depth _ _ hinit false).2
-  have hhi := (initial_middle_depth S.A S.depth _ _ hinit true).2
-  have hoffset := (h.1 g).isLt
-  have hupper : 8 * g.val * S.m + 5 * S.m + (h.1 g).val ≤ L := by
-    calc
-      _ ≤ 8 * g.val * S.m + 8 * S.m := by omega
-      _ = 8 * (g.val + 1) * S.m := by ring
-      _ ≤ 8 * S.K * S.m := Nat.mul_le_mul_right S.m (Nat.mul_le_mul_left 8 g.isLt)
-      _ ≤ L := hL
-  simp only [initialFront, orientedDepth, Bool.false_eq_true, ↓reduceIte, lower, upper] at *
-  rw [Finset.mem_Icc]
-  constructor <;> omega
-
-/-- A charge ball meeting the actual old middle of a band lies in `A`.
+omit [Fintype I] [LinearOrder I] in
+/-- A charge ball meeting the middle of a status lies in `A`.
 Source: `08-scanner.tex`, lines 225–233. -/
-theorem ball_subset_of_oldChargeState_middle_planeDomainGraph {Λ T : Finset (ℤ × ℤ)}
-    (hT : T.Nonempty) (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
+theorem IsBandStatus.ball_subset {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
+    {S : CollarScan ↥Λ I} (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {L : ℕ}
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (h : History S.K S.m S.M k) (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (i : I)
-    (hsplit : (S.ball i ∩ middle (S.oldChargeState h g)).Nonempty) : S.ball i ⊆ S.A :=
+    {g : Fin S.K} {r : Fin S.m} {t : ℕ} {σ : PhysicalPartition ↥Λ}
+    (hσ : S.IsBandStatus g r t σ) (hL : 8 * S.K * S.m ≤ L) {i : I}
+    (hsplit : (S.ball i ∩ middle σ).Nonempty) : S.ball i ⊆ S.A :=
   ball_subset_of_middle_planeDomainGraph hT S hgraph hdepth hclear _ i
-    (fun x hx ↦ ⟨(initial_middle_depth S.A S.depth _ _
-      (S.oldChargeState_initial_none h g x hx) false).1,
-      (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hx)).2⟩) hsplit
+    (fun x hx ↦ Finset.mem_filter.mp (hσ.mem_truncationSet hL (x := x) (by simp [hx]))) hsplit
+
+open Classical in
+/-- The scanner lives on the plane domain with the ambient target depth, its scales satisfy
+`r₀ ≤ D`, `1 ≤ D` and `4D ≤ m`, its bands fit below depth `L`, and every ambient target layer up to
+depth `L` has at most `n` sites (`08-scanner.tex`, lines 32–58). -/
+structure PrefixGeometry {Λ T : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I) (hT : T.Nonempty)
+    (L : ℕ) : Prop where
+  graph : S.graph = planeDomainGraph Λ
+  depth : S.depth = fun x ↦ ambientDepth T hT x.val
+  n_pos : 0 < S.n
+  radius_le : S.r₀ ≤ S.D
+  one_le_D : 1 ≤ S.D
+  width_le : 4 * S.D ≤ S.m
+  bands_le : 8 * S.K * S.m ≤ L
+  rows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
+    (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n
+
+/-- The physical geometry of the scanner under which good splitting incidences are sampled:
+the graph and depth of the plane domain, the scale inequalities, the ambient row bound, the
+anchor multiplicity and the clearance from the cut (`08-scanner.tex`, lines 32–58, 212–219 and
+331–337). -/
+structure SamplingGeometry {Λ T : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I) (hT : T.Nonempty)
+    (L μ : ℕ) : Prop where
+  graph : S.graph = planeDomainGraph Λ
+  depth : S.depth = fun x ↦ ambientDepth T hT x.val
+  two_le_n : 2 ≤ S.n
+  radius_le : 2 * S.r₀ ≤ S.D
+  width_le : 4 * S.D ≤ S.m
+  one_le_D : 1 ≤ S.D
+  bands_le : 8 * S.K * S.m ≤ L
+  padding : 3 * (μ : ℝ) ≤ S.C₁
+  rows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
+    (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n
+  multiplicity : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ
+  clearance : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+    ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)
 
 /-- Good split balls in the induced physical graph are selected with the exact
 side-slot probability, and their old middle part is the actual history extension's
@@ -308,17 +328,10 @@ move. Only the manuscript's ambient row bound is used for row padding; graph-bal
 depth variation and containment in the chosen color follow from the physical
 graph and the ambient clearance. -/
 theorem good_split_sampling_planeDomainGraph {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (h : History S.K S.m S.M k) (g : Fin S.K) (side : Bool) (i : I)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     (hgood : S.IsGoodOldHistory h)
     (hsplit : (S.ball i ∩ receiving (S.oldChargeState h g) side).Nonempty ∧
       (S.ball i ∩ middle (S.oldChargeState h g)).Nonempty) :
@@ -332,19 +345,20 @@ theorem good_split_sampling_planeDomainGraph {Λ T : Finset (ℤ × ℤ)} (hT : 
       0 < 1 / (2 * (S.C₁ + 1)) ∧
       (1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D) ≤
         ∑ c : ChargeChoices S.K S.M, if c g = (side, slot) then chargeWeight c else 0 := by
+  obtain ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩ := hS
   have hrow (t : ℤ) (ht : t ∈ Finset.Icc (1 : ℤ) L) :
       (Finset.univ.filter fun x ↦ S.depth x = t).card ≤ S.n := by
     simpa only [depthRow, Finset.length_toList] using
       depthRow_length_le_of_ambientRows hT hdepth hrows ht
-  have hball := ball_subset_of_oldChargeState_middle_planeDomainGraph hT S hgraph hdepth hclear
-    h g hL i hsplit.2
+  have hσ := S.isBandStatus_oldChargeState h g
+  have hball := hσ.ball_subset hT hgraph hdepth hclear hL hsplit.2
   have hanchor := S.good_split_anchor_bounds h g side i (by omega) hr hgood hball
     (fun x hx ↦ by
       simpa only [depthRow, Finset.length_toList] using
-        hrow (S.depth x) (S.oldChargeState_depth_bounds h g hL x hx))
+        hrow (S.depth x) (hσ.depth_bounds hL hx))
     (S.abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT hgraph hdepth i)
     hsplit
-  obtain ⟨slot, hs, hu⟩ := S.existsUnique_selected_of_bounds h g side i hn hm hk
+  obtain ⟨slot, hs, hu⟩ := S.existsUnique_selected_of_bounds h g side i hn (by omega) hk
     (by omega) hD hDpos hL hC hrow hmult hanchor
   have hμ : 1 ≤ μ := (Finset.one_le_card.mpr ⟨i, by simp⟩).trans (hmult (S.anchor i))
   have hCpos : 0 < S.C₁ := by

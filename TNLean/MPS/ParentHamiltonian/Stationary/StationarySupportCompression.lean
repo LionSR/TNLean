@@ -3,15 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Channel.KrausMap.KrausCornerCompression
-import QICLean.Analysis.Support.Compression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalMultiblockGap
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.MPS.Tensor.Defs
 
 /-!
 # Faithful generators from stationary support compression
@@ -60,6 +59,8 @@ It also contains the following results.
   quasi-local MPS expectations.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 section StationarySupportCompression
@@ -69,29 +70,6 @@ section
 open scoped Matrix ComplexOrder BigOperators
 namespace MPSTensor
 variable {d D E k : ℕ}
-
-/-- A letter intertwiner preserves expansion of virtual matrices under every
-finite observable insertion. No isometry condition is required. Source context: Nachtergaele,
-arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.2b). -/
-theorem physicalObservableTransfer_intertwine
-    (A : MPSTensor d D) (B : MPSTensor d E)
-    (V : Matrix (Fin D) (Fin E) ℂ) (hInt : ∀ i, A i * V = V * B i)
-    (σ : Matrix (Fin E) (Fin E) ℂ) (X : Matrix (Cfg d k) (Cfg d k) ℂ) :
-    physicalObservableTransfer A k X (V * σ * Vᴴ) =
-      V * physicalObservableTransfer B k X σ * Vᴴ := by
-  simp only [physicalObservableTransfer_apply, Matrix.mul_sum, Matrix.sum_mul,
-    Matrix.mul_smul, Matrix.smul_mul]
-  refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun t _ => ?_
-  congr 1
-  have hTerm :
-      Kraus.evalWord A (List.ofFn s) * (V * σ * Vᴴ) *
-          (Kraus.evalWord A (List.ofFn t))ᴴ =
-        (Kraus.evalWord A (List.ofFn s) * V) * σ *
-          (Kraus.evalWord A (List.ofFn t) * V)ᴴ := by
-    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  rw [hTerm, Kraus.evalWord_intertwine A B V hInt,
-    Kraus.evalWord_intertwine A B V hInt]
-  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- Isometric intertwining and expansion of the virtual matrix preserve every
 finite insertion expectation. No normalization or stationarity assumption is

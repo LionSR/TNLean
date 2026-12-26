@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndefine{\spanning}{ \wire (0,0), (2,0), (2,1), (0,1) : heavy }
+    \tndefine{\bonds}{ \wire (x,0), (x,1) \for x=0..1 \\ : dot, orange \at (x+.5,y) \for x=0..1, y=0..1 \\ : dot, orange \at (x,.5) \for x=0..2 \\ : dot, gray \at (x,y) \for x=0..2, y=0..1 }
+    \tndefine{\gauged}{ \wire (x,0), (x,1) \for x=0..1 \\ : dot, green \at (x,y) \for x=0..2, y=0..1 \where x+y>0 \\ : dot, gray \at (0,0) }
+    \tndeclare{u_e}{matrix, orange}
+    \tndeclare{k}{matrix, green}
+    \tndeclare{\omega}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Cycle operations from an arbitrary bond assignment]
     \label{thm:peps_actual_cycle_physical_permutation}
     \lean{
@@ -8,17 +17,27 @@
     }
     \leanok
     Fix a finite region $R$, a spanning tree $T\subset R$, and a root $v_0\in R$.
-    Each bond assignment $u$ determines a normalized tree gauge $k_u$ and cycle residual tuple $\omega_u$, and reconstructing internal edges from $(k_u,\omega_u)$ while keeping exterior edges fixed recovers $u$.
+    Each bond assignment $u$ determines a normalized tree gauge $k_u$ and a cycle residual tuple $\omega_u$, and $(k_u,\omega_u)$ with the exterior edges reconstructs $u$.
 
     Let $\phi$ be a cycle-tuple permutation commuting with simultaneous conjugation, and suppose the site maps are regular $G$-isometric.
-    As an auxiliary consequence of the accessible-coordinate and physical-movement constructions of SCP10 (local lines 1765--1920 and 2271--2305), there exists a regional unitary $W_\phi$ (chosen before $u$ and boundary labels $\theta$) such that for $u'=\mathrm{rec}(k_u,\phi(\omega_u))$ (agreeing with $u$ outside $R$),
-    \begin{align}
-        W_\phi\Psi_R(u,\theta)=\Psi_R(u',\theta),\qquad (W_\phi\otimes I)\Psi(u)=\Psi(u'). \notag
-    \end{align}
-    While $T$ and $\phi$ remain explicit, an occupied-to-vacant plaquette interpretation requires an explicit holonomy calculation, and the full four-endpoint braid of \cite{gap:rmp_peps_quantum_double_g_isometry} is not asserted here.
+    By the accessible-coordinate and physical-movement constructions of SCP10 (local lines 1765--1920 and 2271--2305), there exists a regional unitary $W_\phi$ (chosen before $u$ and boundary labels $\theta$) such that for $u'=\mathrm{rec}(k_u,\phi(\omega_u))$ (agreeing with $u$ outside $R$),
+    \[ W_\phi\Psi_R(u,\theta)=\Psi_R(u',\theta),\qquad (W_\phi\otimes I)\Psi(u)=\Psi(u'). \]
+    For a block of six sites, with $T$ in thick lines and the root gray, $u\mapsto u'$ is
+    \begin{tnmath}
+        \[ \underset{u}{\graph[gap=1.7]{ \spanning \\ \bonds }} \;\longmapsto\;
+            \underset{(\textcolor{green!50!black}{k_u},\,\textcolor{red!70!black}{\omega_u})}{\graph[gap=1.7]{ \spanning \\ \gauged \\ : dot, red \at (x,.5) \for x=0..1 }} \;\longmapsto\;
+            \underset{(\textcolor{green!50!black}{k_u},\,\textcolor{blue!70!black}{\phi(\omega_u)})}{\graph[gap=1.7]{ \spanning \\ \gauged \\ : dot, blue \at (x,.5) \for x=0..1 }} \;\longmapsto\;
+            \underset{u'}{\graph[gap=1.7]{ \spanning \\ \bonds }} \]
+    \end{tnmath}
+    The holonomies of the plaquettes and the four-endpoint braid are separate computations \cite{gap:rmp_peps_quantum_double_g_isometry}.
     \uses{thm:peps_regular_gauged_cycle_permutation}
 \end{lemma}
 \begin{proof}\leanok
-    On internal edges $e=(t(e),h(e))$, tree edges satisfy $u_e=k_{u,h(e)}k_{u,t(e)}^{-1}$ and chords satisfy $\omega_{u,e}=k_{u,h(e)}^{-1}u_e k_{u,t(e)}$, so reconstruction from $(k_u,\omega_u)$ recovers $u$.
-    Applying the common-background unitary $W_\phi$ of Lemma~\ref{thm:peps_regular_gauged_cycle_permutation} to $(k_u,\omega_u)$ while preserving exterior bonds yields the open and closed contraction identities.
+    Reconstruction is, on an internal edge $e=(t(e),h(e))$,
+    \begin{tnmath}
+        \[ \tn{ u_e } = \tn{ k_{u,h(e)} & k_{u,t(e)}^{-1} }\ \ (e\in T),\qquad
+            \tn{ u_e } = \tn{ k_{u,h(e)} & \omega_{u,e} & k_{u,t(e)}^{-1} }\ \ (e\notin T), \]
+    \end{tnmath}
+    so reconstruction from $(k_u,\omega_u)$ recovers $u$.
+    Apply the common-background unitary $W_\phi$ of Lemma~\ref{thm:peps_regular_gauged_cycle_permutation} to $(k_u,\omega_u)$; the exterior bonds are kept, so the open and the closed contraction identities follow.
 \end{proof}

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularResetWidth
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularResetWidth
 
 /-!
 # Reset widths from a bounded number of cell contributions
@@ -20,6 +22,8 @@ revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -98,7 +102,7 @@ theorem angular_reset_width_lt_of_cell_information
   have hpoly : (1 + Real.log (d * s)) ^ K ≤ (1 + Real.log s) ^ K :=
     Real.rpow_le_rpow (by linarith [Real.log_nonneg hds])
       (add_le_add (le_refl 1) (Real.log_le_log (zero_lt_one.trans_le hds)
-        (by nlinarith [hs1] : d * s ≤ s))) hK
+        (by nlinarith only [hd1, hD, hD₀1, hDs] : d * s ≤ s))) hK
   have hone : 1 ≤ (1 + Real.log s) ^ K :=
     Real.one_le_rpow (by linarith [Real.log_nonneg hs1]) hK
   have hcost :
@@ -108,28 +112,7 @@ theorem angular_reset_width_lt_of_cell_information
     have hinner : 1 + L ^ (-p) + N * C₁ * (1 + Real.log (d * s)) ^ K +
         Real.log L ≤ (2 + N * C₁) * (1 + Real.log s) ^ K + Real.log L := by
       nlinarith only [hsmall, hone, hweighted]
-    nlinarith only [mul_le_mul_of_nonneg_left hinner hCp.le]
+    linarith only [mul_le_mul_of_nonneg_left hinner hCp.le]
   exact ⟨hds, by simpa only [div_mul_eq_mul_div] using hbound s hs _ hcost⟩
-
-/-- A uniform cell cost and a fixed bound on the number of cells give one
-logarithmic lower scale for every subsequent reset. The cell-count bound is
-allowed to be real and nonnegative, and the logarithmic exponent may be zero.
-The constants are `D = angularCellResetSlope C_p a' d` and
-`L₀ = angularCellResetThreshold a' d C_p C₁ N K`
-(`angular_reset_width_lt_of_cell_information`).
-
-Source: polynomial-PEPS manuscript, equation `eq:info-reset-scale-cost` and
-its ensuing constant choice, `02-information.tex`, lines 745–778. -/
-theorem exists_angular_reset_width_lt_of_cell_information
-    (a' d Cp C₁ N K p : ℝ) (ha' : 0 < a') (hd : 0 < d) (hd1 : d ≤ 1)
-    (hCp : 0 < Cp) (hC₁ : 0 < C₁) (hN : 0 ≤ N) (hK : 0 ≤ K) (hp : 0 < p) :
-    ∃ D L₀ : ℝ, 1 ≤ D ∧ Real.exp 1 ≤ L₀ ∧
-      ∀ L : ℝ, L₀ ≤ L → ∀ s : ℝ, D * Real.log L ≤ s →
-        1 ≤ d * s ∧
-          Cp * (1 + L ^ (-p) + N * C₁ * (1 + Real.log (d * s)) ^ K + Real.log L) <
-            a' * s / 3 :=
-  ⟨angularCellResetSlope Cp a' d, angularCellResetThreshold a' d Cp C₁ N K,
-    one_le_angularCellResetSlope Cp a' d, exp_one_le_angularCellResetThreshold a' d Cp C₁ N K,
-    angular_reset_width_lt_of_cell_information ha' hd hd1 hCp hC₁ hN hK hp le_rfl⟩
 
 end TNLean.PEPS.Approximation

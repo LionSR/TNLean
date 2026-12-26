@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointIntersection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceMapContinuity
-import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Joint inserted boundary maps
@@ -27,6 +32,8 @@ lines 1695–1777; the exact separating inverse is equation `leftinv`,
 lines 1332–1349. The thermodynamic orthogonality at line 317 is not an exact
 finite-site orthogonality hypothesis.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

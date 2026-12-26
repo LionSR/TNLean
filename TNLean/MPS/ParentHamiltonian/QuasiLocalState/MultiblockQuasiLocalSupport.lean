@@ -3,15 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.QCA.State.StateSpace
-import QICLean.Analysis.Topology.MatrixRankClosed
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Spectral.Gap.SupportedParentProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
 import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # States supported in a finite sum of primitive MPS spaces
@@ -29,9 +34,8 @@ has the same support. Extremality in the full state space then identifies
 the pure supported states. No interaction or translation invariance is assumed.
 
 **Scope restriction (primitive sector families):** The two classification
-theorems concern primitive sectors with faithful invariant matrices. Identifying
-an arbitrary periodic GVBS presentation with such a family after blocking is
-separate; see
+theorems concern primitive sectors with faithful invariant matrices. The passage
+from a general GVBS presentation to such a family after blocking is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 The joint projection-expectation identity does not require primitivity.
 
@@ -43,6 +47,8 @@ It also contains the following results.
 * `MPSTensor.exists_convex_combination_quasiLocalExpectation_of_eventually_groundSpace_support`:
   convex decomposition of states with joint MPS support.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -79,8 +85,7 @@ theorem bulkObservable_iSup_groundSpace_column_tendsto_scalar
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (s : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
@@ -113,11 +118,9 @@ theorem bulkObservable_iSup_groundSpace_column_tendsto_scalar
             _).symm.toLinearMap).starProjection =
           ((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection :=
-    ContinuousLinearMap.ext fun v => Submodule.starProjection_eq_self_iff.mpr
-      ((le_iSup (fun i => ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap)) s)
-        (((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection_apply_mem v))
+    ContinuousLinearMap.coe_injective
+      (Submodule.starProjection_comp_starProjection_eq_right_of_le (le_iSup (fun i =>
+        (groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) s))
   simpa only [hbulk, map_sub, map_smul, map_one,
     ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp,
     ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_smul,
@@ -138,8 +141,7 @@ theorem bulkObservable_iSup_groundSpace_sector_decomposition_tendsto_zero
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
@@ -166,7 +168,7 @@ theorem bulkObservable_iSup_groundSpace_sector_decomposition_tendsto_zero
     exact fun ε hε => hN.eventually (eventually_all.2 fun i => eventually_all.2 fun j =>
       eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)
   · exact Eventually.of_forall fun n => norm_toEuclideanCLM_bulkObservable_le X (ℓ n) (r n)
   · exact fun i => bulkObservable_iSup_groundSpace_column_tendsto_scalar
       A ρ hP hρ hDistinct i X hℓ hr
@@ -198,6 +200,7 @@ hypothesis is eventual support on expanding intervals.
 -/
 
 open Filter SpinChain
+open SpinSystem (localInclusion quasiLocalObservable_localInclusion)
 open scoped Topology Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder BigOperators
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -208,8 +211,7 @@ private theorem projection_sum_error_tendsto_zero
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i)) :
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
     Tendsto (fun n : ℕ =>
       ‖Matrix.toEuclideanCLM (n := Fin (2 * n + 1) → α) (𝕜 := ℂ)
         ((∑ j, groundSpaceProjectionMatrix (A j) (2 * n + 1)) -
@@ -223,7 +225,7 @@ private theorem projection_sum_error_tendsto_zero
     (fun ε hε => hN.eventually (eventually_all.2 fun i => eventually_all.2 fun j =>
       eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε))
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε))
   simpa only [map_sub, map_sum, groundSpaceProjectionMatrix,
     StarAlgEquiv.apply_symm_apply, map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ]
     using hError
@@ -238,8 +240,7 @@ private theorem sectorWeight_sum_tendsto_one
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
     (hSupport : ∀ᶠ n : ℕ in atTop,
       φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
@@ -266,8 +267,7 @@ private theorem sectorWeight_centered_evaluation_tendsto_zero
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
     (hSupport : ∀ᶠ n : ℕ in atTop,
       φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
@@ -331,8 +331,7 @@ theorem exists_convex_combination_quasiLocalExpectation_of_eventually_groundSpac
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
     (hSupport : ∀ᶠ n : ℕ in atTop,
       φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
@@ -397,23 +396,9 @@ theorem quasiLocalExpectation_toTensorFromBlocks_groundSpaceProjection_eq_one
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation (A j) hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 := by
-  have hX : ((groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
-      (Matrix.toEuclideanLin
-        (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) := by
-    intro v hv
-    change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-      (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) v = 0
-    simp only [map_sub, map_one, groundSpaceProjectionMatrix,
-      StarAlgEquiv.apply_symm_apply, sub_apply, one_apply_eq_self,
-      Submodule.starProjection_eq_self_iff.mpr
-        (map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N hv), sub_self]
-  have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-    (A j) hTP hρ hfix htr a
-    (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) hX
-  rw [map_sub, map_one, map_sub,
-    (quasiLocalExpectation_isState (A j) hTP hρ hfix htr).2.1] at hzero
-  exact (sub_eq_zero.mp hzero).symm
+        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 :=
+  quasiLocalExpectation_groundSpaceProjection_eq_one_of_le (A j) _ hTP hρ hfix htr a N
+    (groundSpace_block_le_toTensorFromBlocks μ A (hμ j) N)
 
 /-- A normalized positive state is supported in all nonempty joint MPS
 intervals exactly when it is a convex combination of the primitive sector
@@ -424,8 +409,7 @@ theorem groundSpace_supported_iff_convex_combination_of_hasComplementaryFixedPoi
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1) ↔
@@ -450,8 +434,7 @@ theorem isPure_groundSpace_supported_iff_sector_of_hasComplementaryFixedPointGap
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) :
     ((∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1) ∧

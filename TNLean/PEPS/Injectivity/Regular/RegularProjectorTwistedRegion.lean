@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import QICLean.Algebra.Combinatorics.DependentProducts
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 
 /-!
 # Canonical projector coordinates for actual twisted regular regions
@@ -32,6 +33,8 @@ site factor allowed by `IsGIsometric`, as documented in
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -214,7 +217,7 @@ theorem regularProjectorTwistedRegionMatrix_apply (R : Finset V) (u : Edge Γ �
 
 variable {d : ℕ}
 
-omit [Fintype V] [DecidableEq G] in
+omit [Fintype V] [DecidableEq G] [Group G] in
 /-- Encoding the group labels does not alter the prescribed boundary condition. -/
 theorem regionIncidentBoundaryLabel_regularGroup_iff
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)

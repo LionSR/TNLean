@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Preparations of neighboring physical sectors
@@ -26,6 +28,8 @@ $\mathcal S_1$.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1389--1403 and 1548--1555
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -79,19 +83,6 @@ theorem neighboringOperator_eq_zero_of_mul_eq_zero
     (H.neighboringOperator_pos k h)).mp
   rw [H.trace_neighboringOperator, hzero]
   norm_num
-
-/-- An active neighboring operator acts on a nonempty factor space. -/
-theorem neighborIndex_nonempty_of_mul_ne_zero
-    (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount)
-    (hactive : H.a k * H.b h ≠ 0) :
-    Nonempty (NeighborIndex F k h) := by
-  by_contra hempty
-  have : IsEmpty (NeighborIndex F k h) := not_nonempty_iff.mp hempty
-  have htrace : (F.neighboringOperator k h).trace = 0 := by
-    simp [Matrix.trace]
-  rw [H.trace_neighboringOperator] at htrace
-  apply hactive
-  exact_mod_cast htrace
 
 /-- The normalized neighboring density on a sector pair.  On a zero-weight
 pair this expression is the zero matrix; its trace is one on active pairs.

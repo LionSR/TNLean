@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 
 /-!
 # Native torus edge orientation
@@ -17,14 +18,14 @@ used to store the finite simple graph edges.
 Source: SCP10, Definition 5.1, equation `eq:2d-ug-sym`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The tail of a native rightward/downward oriented torus bond. -/
 def torusNativeEdgeTail (f : Edge (torusGraph width height)) : TorusVertex width height :=
@@ -35,7 +36,7 @@ def torusNativeEdgeTail (f : Edge (torusGraph width height)) : TorusVertex width
 /-- Reverse an ordered graph edge precisely when its first endpoint is not
 the native rightward/downward tail. -/
 def torusNativeEdgeFlip (f : Edge (torusGraph width height)) : Bool :=
-  decide (f.1.1 ≠ torusNativeEdgeTail f)
+  decide (f.val.1 ≠ torusNativeEdgeTail f)
 
 /-- Rightward bonds have their left native vertex as tail, including seam bonds. -/
 @[simp] theorem torusNativeEdgeTail_right (v : TorusVertex width height) :
@@ -53,17 +54,17 @@ def torusNativeEdgeFlip (f : Edge (torusGraph width height)) : Bool :=
 
 /-- Every declared native tail is one of the actual two edge endpoints. -/
 theorem torusNativeEdgeTail_mem_endpoints (f : Edge (torusGraph width height)) :
-    torusNativeEdgeTail f = f.1.1 ∨ torusNativeEdgeTail f = f.1.2 := by
+    torusNativeEdgeTail f = f.val.1 ∨ torusNativeEdgeTail f = f.val.2 := by
   obtain ⟨z, rfl⟩ := torusEdgeEquiv.surjective f
   rcases z with v | v
-  · change torusNativeEdgeTail (torusRightEdge v) = (torusRightEdge v).1.1 ∨
-      torusNativeEdgeTail (torusRightEdge v) = (torusRightEdge v).1.2
+  · change torusNativeEdgeTail (torusRightEdge v) = (torusRightEdge v).val.1 ∨
+      torusNativeEdgeTail (torusRightEdge v) = (torusRightEdge v).val.2
     rw [torusNativeEdgeTail_right]
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with h | h
     · exact Or.inl h.1.symm
     · exact Or.inr h.2.symm
-  · change torusNativeEdgeTail (torusUpEdge v) = (torusUpEdge v).1.1 ∨
-      torusNativeEdgeTail (torusUpEdge v) = (torusUpEdge v).1.2
+  · change torusNativeEdgeTail (torusUpEdge v) = (torusUpEdge v).val.1 ∨
+      torusNativeEdgeTail (torusUpEdge v) = (torusUpEdge v).val.2
     rw [torusNativeEdgeTail_up]
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with h | h
     · exact Or.inr h.2.symm
@@ -76,7 +77,7 @@ theorem card_torusIncidentEdge (v : TorusVertex width height) :
 
 /-- The native tail occurs exactly at the right and down legs, numbered one and two. -/
 theorem torusNativeEdgeTail_leg_iff (v : TorusVertex width height) (i : Fin 4) :
-    torusNativeEdgeTail (torusIncidentLeg v i).1 = v ↔ i = 1 ∨ i = 2 := by
+    torusNativeEdgeTail (torusIncidentLeg v i).val = v ↔ i = 1 ∨ i = 2 := by
   have ht : (v.1, v.2 + 1) ≠ v := (torusGraph_adj_up v.1 v.2).ne.symm
   have hl : (v.1 - 1, v.2) ≠ v := by
     intro hv
@@ -90,7 +91,7 @@ theorem torusNativeEdgeTail_leg_iff (v : TorusVertex width height) (i : Fin 4) :
 agreement between the torus arrows and the total vertex order. -/
 theorem torusNativeEdgeTail_incident_iff (v : TorusVertex width height)
     (f : IncidentEdge (torusGraph width height) v) :
-    torusNativeEdgeTail f.1 = v ↔
+    torusNativeEdgeTail f.val = v ↔
       (torusIncidentLegEquiv v).symm f = 1 ∨ (torusIncidentLegEquiv v).symm f = 2 := by
   obtain ⟨i, rfl⟩ := (torusIncidentLegEquiv v).surjective f
   simp only [Equiv.symm_apply_apply]
@@ -99,12 +100,12 @@ theorem torusNativeEdgeTail_incident_iff (v : TorusVertex width height)
 /-- The graph edge-flip flag gives exactly the native tail predicate. -/
 theorem graphNativeTail_torus_iff (v : TorusVertex width height)
     (f : IncidentEdge (torusGraph width height) v) :
-    graphNativeTail torusNativeEdgeFlip v f ↔ torusNativeEdgeTail f.1 = v := by
-  by_cases h : f.1.1.1 = torusNativeEdgeTail f.1
+    graphNativeTail torusNativeEdgeFlip v f ↔ torusNativeEdgeTail f.val = v := by
+  by_cases h : f.val.val.1 = torusNativeEdgeTail f.val
   · simp [graphNativeTail, torusNativeEdgeFlip, h]
-  · have ht : torusNativeEdgeTail f.1 = f.1.1.2 :=
-      (torusNativeEdgeTail_mem_endpoints f.1).resolve_left (Ne.symm h)
-    simp [graphNativeTail, torusNativeEdgeFlip, ht, ne_of_lt f.1.2.1]
+  · have ht : torusNativeEdgeTail f.val = f.val.val.2 :=
+      (torusNativeEdgeTail_mem_endpoints f.val).resolve_left (Ne.symm h)
+    simp [graphNativeTail, torusNativeEdgeFlip, ht, ne_of_lt f.val.property.1]
 
 /-- The native outgoing legs are exactly right and down in four-leg coordinates. -/
 theorem graphNativeTail_torus_leg_iff (v : TorusVertex width height) (i : Fin 4) :

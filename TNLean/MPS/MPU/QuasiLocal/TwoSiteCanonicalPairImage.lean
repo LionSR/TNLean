@@ -3,22 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.Equiv
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteBlockedLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteOutputSupport
-import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.StarSubalgebra.CommutingProduct
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Kronecker.SupportAlgebra
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBlockedLocalAction
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteOutputSupport
+public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # The actual canonical QCA pair image of supplied MPU gates
@@ -35,18 +25,24 @@ and positive rational index are unchanged by correcting the printed
 adjoint order; see `docs/paper-gaps/mpu_qca_index_normalization.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace SpinChain
 
-private noncomputable def leftPairZeroConfigEquiv (d k : ℕ) :
+open SpinSystem
+
+/-- Configurations of the pair of sites `-1` and `0`. -/
+noncomputable def leftPairZeroConfigEquiv (d k : ℕ) :
     ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) (leftPair 0) :=
   (consecutivePairConfigEquiv (Fin k → Fin d) (-1) :
     ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) ({-1, -1 + 1} : Finset ℤ))
 
-private noncomputable def rightPairZeroConfigEquiv (d k : ℕ) :
+/-- Configurations of the pair of sites `1` and `2`. -/
+noncomputable def rightPairZeroConfigEquiv (d k : ℕ) :
     ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) (rightPair 0) :=
   (consecutivePairConfigEquiv (Fin k → Fin d) 1 :
@@ -97,11 +93,12 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
           (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)) A) := by
   classical
   rw [quasiLocalIntervalObservable_apply,
-    ← quasiLocalObservable_localInclusion (Fin k → Fin d) intervalFourSubsetPairUnion]
+    ← quasiLocalObservable_localInclusion (fun _ ↦ Fin k → Fin d) intervalFourSubsetPairUnion]
   change quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0) _ = _
   apply congrArg (quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0))
   apply EquivLike.injective (bipartiteLocalAlgebraEquiv (disjoint_leftPair_rightPair 0))
-  erw [StarAlgEquiv.apply_symm_apply]
+  rw [RingHom.coe_coe, StarAlgHom.coe_toAlgHom, StarAlgEquiv.toStarAlgHom_apply,
+    StarAlgEquiv.apply_symm_apply]
   ext row col
   have hcomp :
       (Config.splitEquiv intervalFourSubsetPairUnion
@@ -111,7 +108,9 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
     funext z
     exact ((Finset.mem_sdiff.mp z.property).2
       (pairUnionSubsetIntervalFour (Finset.mem_sdiff.mp z.property).1)).elim
-  simp only [bipartiteLocalAlgebraEquiv_apply, localInclusion_apply, hcomp, ite_true, mul_one]
+  rw [bipartiteLocalAlgebraEquiv_apply]
+  erw [localInclusion_apply_split]
+  rw [ite_eq_left hcomp, mul_one]
   change A _ _ = A
     ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)).symm
       ((finiteChainConfigEquiv (Fin k → Fin d) 4 (-1)).symm _))
@@ -126,11 +125,11 @@ variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
   (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
-private theorem actual_evenPairLocalImage_zero :
+theorem actual_evenPairLocalImage_zero :
     SpinSystem.PropagatesWithin.evenPairLocalImage
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0 =
       (MPOTensor.twoLinkOutputMap u v S.u_unitary S.v_unitary).range.map
-        (Matrix.matrixReindexStarAlgEquiv
+        (Matrix.reindexStarAlgEquiv ℂ ℂ
           ((leftPairZeroConfigEquiv d k).prodCongr
             (rightPairZeroConfigEquiv d k))).toStarAlgHom := by
   classical
@@ -138,7 +137,7 @@ private theorem actual_evenPairLocalImage_zero :
   let ω := blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
   let E₂ := (finTwoArrowEquiv β).symm
   let F := (quasiLocalIntervalObservable β 0 2).comp
-    (Matrix.matrixReindexStarAlgEquiv E₂).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ E₂).toStarAlgHom
   let E := (leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)
   let Φ := MPOTensor.twoLinkOutputMap u v S.u_unitary S.v_unitary
   have hInputRange : F.range = (quasiLocalObservable β (evenPair 0)).range := by
@@ -148,11 +147,11 @@ private theorem actual_evenPairLocalImage_zero :
       · rintro ⟨A, rfl⟩
         exact ⟨(intervalCoordinates β 0 2).symm (Matrix.reindex E₂ E₂ A), rfl⟩
       · rintro ⟨B, rfl⟩
-        refine ⟨(Matrix.matrixReindexStarAlgEquiv E₂).symm
+        refine ⟨(Matrix.reindexStarAlgEquiv ℂ ℂ E₂).symm
           (intervalCoordinates β 0 2 B), ?_⟩
         change quasiLocalIntervalObservable β 0 2
-          ((Matrix.matrixReindexStarAlgEquiv E₂)
-            ((Matrix.matrixReindexStarAlgEquiv E₂).symm (intervalCoordinates β 0 2 B))) = _
+          ((Matrix.reindexStarAlgEquiv ℂ ℂ E₂)
+            ((Matrix.reindexStarAlgEquiv ℂ ℂ E₂).symm (intervalCoordinates β 0 2 B))) = _
         rw [StarAlgEquiv.apply_symm_apply, quasiLocalIntervalObservable_apply,
           StarAlgEquiv.symm_apply_apply]
         rfl
@@ -206,8 +205,8 @@ noncomputable def blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero :
   rw [actual_evenPairLocalImage_zero hU k hk S,
     Matrix.leftSupportAlgebra_map_matrixReindexStarAlgEquiv]
   exact (StarSubalgebra.equivMapOfInjective _
-    (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).toStarAlgHom
-    (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).injective).symm.trans
+    (Matrix.reindexStarAlgEquiv ℂ ℂ (leftPairZeroConfigEquiv d k)).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ (leftPairZeroConfigEquiv d k)).injective).symm.trans
       (MPOTensor.twoLinkLeftSupportEquiv u v S.u_unitary S.v_unitary S.phys_nonempty S.right_pos)
 
 /-- The actual support matrix size at the fixed even cut is ℓ.

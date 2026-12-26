@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.Defs
+module
+
+public import TNLean.MPS.Tensor.Chain.Defs
+public import QICLean.Kraus.Injectivity
 
 /-!
 # Arc products and window injectivity for site-dependent closed chains
@@ -13,10 +16,9 @@ route to the closed-chain corollaries of the Fundamental Theorem for normal
 PEPS (arXiv:1804.04964, Section `normal_alt`, lines 1915--2295 of
 `Papers/1804.04964/paper_normal.tex`).  The source states its Lemma 5 (lines
 2045--2255) for site-dependent tensors `A_1, …, A_5` on five sites whose
-two-site windows are injective; the previously landed development
-(`TNLean/PEPS/CycleMPSOverlapWindow.lean` and its consumers) specializes to
-one site-independent tensor.  Here the closed chain carries a family of
-tensors, one per site (`MPSChainTensor (Fin d) (Fin D) n`), and the basic objects are
+two-site windows are injective.  Here the closed
+chain carries a family of tensors, one per site (`MPSChainTensor (Fin d) (Fin D) n`), and the
+basic objects are
 
 * `MPSChainTensor.arcEval`: the ordered product of the letters of a word
   along an arc of consecutive sites, starting at a given site of the closed
@@ -34,7 +36,7 @@ machinery lives in `TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapWind
 **Scope restriction (uniform physical and bond dimensions):** the source
 poses no restriction on the local dimensions of the site-dependent tensors,
 while here all sites share one physical dimension `d` and all bonds one bond
-dimension `D`, matching the chain vocabulary of `TNLean/MPS/Chain/Defs.lean`.
+dimension `D`, matching the chain vocabulary of `TNLean/MPS/Tensor/Chain/Defs.lean`.
 Documented in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 ## References
@@ -44,6 +46,8 @@ Documented in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
   Section `normal_alt`, lines 1915--2295 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open scoped Fin.NatCast
@@ -220,6 +224,6 @@ theorem GaugeEquiv.sameState [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
   rw [coeff_eq_trace_arcEval A σ, coeff_eq_trace_arcEval B σ]
   have hEval := arcEval_eq_gauge_conj (A := A) (B := B) (Z := Z) hZ 0 (List.ofFn σ)
   rw [hEval, List.length_ofFn]
-  simpa using (Kraus.trace_conj_eq (Z 0) (arcEval A 0 (List.ofFn σ))).symm
+  simpa using (Matrix.trace_units_conj (Z 0) (arcEval A 0 (List.ofFn σ))).symm
 
 end MPSChainTensor

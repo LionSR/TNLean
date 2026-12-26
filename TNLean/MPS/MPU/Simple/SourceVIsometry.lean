@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceUV
 
 /-!
 # The dressed source-v Gram equation
@@ -21,6 +22,8 @@ $Y^\dagger(v^\dagger v)Y=Y^\dagger Y$.
 The separate identification of this dressed equation with the supplied
 fixed-witness `simple2` contraction is not asserted here.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open Matrix

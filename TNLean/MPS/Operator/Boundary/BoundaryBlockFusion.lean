@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.Operator.Boundary.BoundaryBiorthogonal
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Fusion decompositions for fixed incoming blocks
@@ -30,6 +38,8 @@ injectivity assumption on the operator blocks is used in this argument.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:compatible`,
   `fusiontensors2`, `eq:orthoV`, and Appendix A, final paragraph.
 -/
+
+@[expose] public section
 
 section
 

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[A constant vertex gauge on a swept patch]%
     \label{def:peps_regular_swept_patch}
     \lean{TNLean.PEPS.regularSweptPatchGauge,
@@ -18,7 +22,11 @@
         \end{cases}
         \label{eq:peps_swept_patch_cases}
     \end{align}
-    This is an auxiliary formulation of the vertex-invariance calculation
+    If every $u_e$ is the identity, the factors inside $R$ cancel, and $u^{R,g}$ is a closed string of $g$'s around $R$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, blue, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5), (1.5,3.5), cycle } \]
+    \end{tnmath}
+    See the vertex-invariance calculation
     in \cite[Section~6.6]{Schuch2010PEPS}, the virtual string-deformation
     figure, local source lines 2361--2386.
     % Source label: eq:anyons:fluxon-braiding-lazy.
@@ -64,13 +72,10 @@
     Let $\Psi_a(u)$ be the closed regular PEPS coefficient vector
     with ordered bond insertion $u$.
     Then $\Psi_a(u)=\Psi_a(u^{R,g})$ for every $R,g,u$.
-    No isometry or connectedness is required, and crossing bonds are
-    included in the replacement.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_swept_patch_transport,thm:peps_regular_closed_gauge}
-    The swept assignment is the vertex gauge $k_t^{-1}u_ek_s$.
-    The closed vertex-gauge identity therefore equates every physical
-    coefficient of the two contractions.
+    The swept assignment is the vertex gauge $k_t^{-1}u_ek_s$; apply
+    Lemma~\ref{thm:peps_regular_closed_gauge}.
 \end{proof}

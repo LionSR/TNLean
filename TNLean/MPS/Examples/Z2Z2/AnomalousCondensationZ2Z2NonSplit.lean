@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the four non-split pair blocks of the condensation defect
@@ -89,6 +92,8 @@ The gauges, flags and remainders were first recorded in
 the source. The data file (Section 4) also records each of these remainders as nonzero and
 nilpotent of order three.
 -/
+
+@[expose] public section
 
 open MPTensor
 

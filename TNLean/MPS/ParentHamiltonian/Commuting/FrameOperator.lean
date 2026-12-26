@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
 import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The frame operator of the local ground space
@@ -27,7 +33,8 @@ translated two-site parent terms commute on every ring of at least three sites.
 
 These are the steps of the proofs of Lemma 6.11 and Theorem 6.12 of Schuch, Cirac, and
 Pérez-García (arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2098–2153) that do not use
-\(G\)-isometry; the \(G\)-isometric input is supplied in `TNLean.PEPS.GIsometricParentHamiltonian`.
+\(G\)-isometry; the \(G\)-isometric input is supplied in
+`TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian`.
 
 ## Main definitions
 
@@ -51,33 +58,13 @@ Pérez-García (arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2098–21
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-section Sums
-
-variable {M : Type*} [AddCommMonoid M]
-
-omit [DecidableEq α] in
-/-- A sum over two-site configurations is a double sum over the two letters. -/
-theorem sum_cfg_two (f : (Fin 2 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
-  rw [← (finTwoArrowEquiv α).symm.sum_comp, Fintype.sum_prod_type]
-  rfl
-
-omit [DecidableEq α] in
-/-- A sum over three-site configurations is a triple sum over the three letters. -/
-theorem sum_cfg_three (f : (Fin 3 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, ∑ c, f ![a, b, c] := by
-  classical
-  rw [← (Fin.consEquiv fun _ : Fin 3 => α).sum_comp, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [sum_cfg_two]
-  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-  congr 1
-
-end Sums
 
 /-- The adjoint of the boundary parametrization \(\Gamma_n\) for the Hilbert--Schmidt inner product:
 \(\psi \mapsto \sum_\tau \psi(\tau) (A^\tau)^\dagger\). -/
@@ -164,7 +151,7 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
     e.symm.toLinearMap ∘ₗ P ∘ₗ e.toLinearMap
   have hPES : PES = Matrix.toEuclideanLin (LinearMap.toMatrix' P) := by
     refine LinearMap.ext fun v => ?_
-    simp [PES, e, Matrix.toLpLin_apply, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    simp [PES, e, Matrix.toLpLin_apply, ← Matrix.mulVecLin_apply]
   have hsym : PES.IsSymmetric := by
     rw [hPES, Matrix.isSymmetric_toEuclideanLin_iff, hP, map_smul]
     refine (groundSpaceFrame_isHermitian A n).smul ?_
@@ -173,7 +160,7 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
     have hP2 := isIdempotentElem_smul_groundSpaceFrame hc' h
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun hP2 (e v)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have := congrArg e.symm this
     simpa [PES, hP] using this
   have hrange : LinearMap.range PES = ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ
@@ -190,8 +177,8 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
       _).symm.toLinearMap).starProjection (e.symm ψ)) := by
     have := congrArg e hψ
     simpa [PES] using this
-  rw [LinearMap.sub_apply, Module.End.one_apply, hψ']
-  simp only [parentInteraction, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [LinearMap.sub_apply, one_apply_eq_self, hψ']
+  simp only [parentInteraction, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     Submodule.starProjection_orthogonal']
   simp [e]
 
@@ -230,20 +217,6 @@ omit [DecidableEq α] [Fintype α] in
   fin_cases k <;> rfl
 
 omit [DecidableEq α] [Fintype α] in
-/-- The first pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem axPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    axPairCfg ![s₀, s₁, s₂] = ![s₀, s₁] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
-/-- The second pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem xbPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    xbPairCfg ![s₀, s₁, s₂] = ![s₁, s₂] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
 /-- The word of a two-letter configuration. -/
 theorem evalWord_ofFn_two (A : MPTensor α (Fin D)) (a b : α) :
     Kraus.evalWord A (List.ofFn ![a, b]) = A a * A b := by
@@ -272,7 +245,7 @@ theorem leftPairLift_mul_rightPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
   classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
-  simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
+  simp only [mul_apply_eq_comp, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
     LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul]
   rw [sum_cfg_two, sum_cfg_three, Finset.mul_sum]
   simp only [replaceAXCfg_vecCons, replaceXBCfg_vecCons, axPairCfg_vecCons, xbPairCfg_vecCons,
@@ -302,7 +275,7 @@ theorem rightPairLift_mul_leftPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
   classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
-  simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
+  simp only [mul_apply_eq_comp, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
     LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul]
   rw [sum_cfg_two, sum_cfg_three, Finset.mul_sum]
   simp only [replaceAXCfg_vecCons, replaceXBCfg_vecCons, axPairCfg_vecCons, xbPairCfg_vecCons,
@@ -336,6 +309,7 @@ theorem isNNCPH_of_pairLift_groundSpaceFrame {A : MPTensor α (Fin D)} {c : ℝ}
     set k := ((c : ℂ)⁻¹)
     exact ((Commute.one_left _).sub_left (((Commute.one_right _)).sub_right
       ((hC.smul_left k).smul_right k))).eq
+  have : NeZero N := ⟨by omega⟩
   exact isNNCPH_of_adjacent_twoSite_commute (by omega) fun i =>
     parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute h₃ hN i
 

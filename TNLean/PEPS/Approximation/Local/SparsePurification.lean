@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Choose.Bounds
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import TNLean.PEPS.Approximation.Local.WindowShifts
 import TNLean.PEPS.Approximation.Local.TilePurification
+import QICLean.ManyBody.Sites.RegisterPurification
 
 /-!
 # Purify all small data marginals on a shifted tile
@@ -14,6 +18,8 @@ On a tile with data set `B`, impose the marginals only at cardinality
 measurements give a rank bound that fits on the actual `k(m-1)` register sites, even
 when the data set is smaller than the test size.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix ComplexOrder
@@ -53,7 +59,8 @@ theorem exists_lowRank_sparse_tile (hk : k < m) (hq : 2 ≤ q) (t : ZMod m) (i j
   refine ⟨σ, hσ, htr.trans (trace_regionState_eq_one hΩ), ?_, ?_⟩
   · have hdim (a : tests) : Fintype.card (RegionConfig (Qudits B q) a.val) = q ^ n := by
       change Fintype.card (a.val → Fin q) = _
-      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, (Finset.mem_powersetCard.mp a.2).2]
+      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
+        (Finset.mem_powersetCard.mp a.property).2]
     simp only [hdim, Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul,
       Nat.cast_id, tests, Finset.card_powersetCard] at hr
     have hm : 0 < m := NeZero.pos m
@@ -71,7 +78,7 @@ theorem exists_lowRank_sparse_tile (hk : k < m) (hq : 2 ≤ q) (t : ZMod m) (i j
     rw [heq] at hs
     by_contra! h
     have hpos : 0 < (3*m*q)^k := by positivity
-    nlinarith [Nat.mul_self_le_mul_self (Nat.succ_le_of_lt h)]
+    linarith [Nat.mul_self_le_mul_self (Nat.succ_le_of_lt h)]
   · intro R hR
     have hRn : R.card ≤ n := le_min hR (by simpa using Finset.card_le_univ R)
     obtain ⟨A, hRA, hA, hn⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ R) hRn
@@ -94,7 +101,7 @@ theorem exists_sparse_purified_tile (hk : k < m) (hm : 8 ≤ m) (hq : 2 ≤ q) (
   have hone : 3*m*q ≤ q ^ (m-1) := by
     have hsq : (3*m*q)^2 ≤ 1 + 16*m^2*q^(2*1^2) := by
       norm_num
-      nlinarith [Nat.zero_le ((m*q)^2)]
+      linarith [Nat.zero_le ((m*q)^2)]
     simpa only [one_mul] using rank_le_register_capacity (w := 1) hq (by omega) (by omega) hsq
   have hcap : σ.rank ≤ Fintype.card (RegionConfig (Qudits _ q) (register hk t i j)) := by
     change σ.rank ≤ Fintype.card (register hk t i j → Fin q)

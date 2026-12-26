@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
 import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
+import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
 # The lens exchange as a change of two treated sheets
@@ -29,6 +34,8 @@ the treated guides after it, conditional on Proposition 3.4 through `IsAngularSc
   the lens exchange (lines 183–212), the point treatment and the exchange (lines 328–339 and
   389–430); Lemma 6.6 `lem:exchange`, `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)
@@ -350,7 +357,7 @@ theorem edgeExchange_hasPairChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D 
     rw [mem_closedBall, dist_sub_right]
     linarith
   have hcen : ∀ z, z - d ∈ closedBall (z - d) (2 * ε₀ * t) := fun z =>
-    mem_closedBall_self (by have := (hr 0).1; nlinarith)
+    mem_closedBall_self (by have := (hr 0).1; linarith)
   set out : Hole (cellCenterPos L) q (ProtocolParty k) → Bool :=
     fun hl => decide (hl.patch.center - d ∉ Y)
   have hout : ∀ hl ∈ Gm.holes ++ Ga.holes, out hl = true →
@@ -426,24 +433,24 @@ theorem edgeExchange_hasPairChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀) {K₀ ν : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) (E : List SquareEdge) (e : SquareEdge)
     {S : Set (ProtocolParty k)}
     {r K rs : ℕ} :
-    let Bl := blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index (newParty Sum.inl R.1.1 R.1.index)
+    let Bl := blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index (newParty Sum.inl R.val.1 R.val.index)
     HasPairChange Ω
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+        (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
         (Bl.mainGuide E e (edgeStartWord Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e))))
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+        (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
         (Bl.auxGuide e (auxWord Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e))))
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+        (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
         (Bl.mainGuide E e (mainWordOne Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e))))
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+        (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
         (Bl.auxGuide e (auxWordExchanged Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e))))
       S r K rs (4 * (L : ℝ) ^ (-30 : ℤ)) := by
   have hr := hc.treatedRadius_bounds hL
@@ -452,23 +459,23 @@ theorem edgeExchange_hasPairChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
   have ht : 0 < D * Real.log L := mul_pos hc.D_pos hℓ
   obtain ⟨hfm, hmm, hdm, hFm⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inr (Or.inr (Or.inr (Or.inl ⟨E, e, _, Or.inl rfl, rfl⟩))))
-    (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+    (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
   obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, _, Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩))))
-    (e.endpointBlocks R.1.index) (Bl.nbrLabel e)
+    (e.endpointBlocks R.val.index) (Bl.nbrLabel e)
   obtain ⟨hgm, hmm', hdm', hFm'⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inr (Or.inr (Or.inr (Or.inl ⟨E, e, _, Or.inr (Or.inl rfl), rfl⟩))))
-    (e.endpointBlocks R.1.index) (Bl.nbrLabel e) (g := Bl.mainGuide E e
+    (e.endpointBlocks R.val.index) (Bl.nbrLabel e) (g := Bl.mainGuide E e
       (mainWordOne Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e)))
   obtain ⟨hga, hma', hda', hFa'⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, _, Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩))))
-    (e.endpointBlocks R.1.index) (Bl.nbrLabel e) (g := Bl.auxGuide e
+    (e.endpointBlocks R.val.index) (Bl.nbrLabel e) (g := Bl.auxGuide e
       (auxWordExchanged Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e)))
   rw [homogenize_endpointBlocks] at hfm hfa hgm hga
   rw [hFm, hFa, hFm', hFa']
   exact edgeExchange_hasPairChange_of hD hLL hΩ hΩ₁ hm₀ hA₀ hc.a_le Bl E e
-    (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index) ht
-    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.1.1 : ℕ); nlinarith [hc.twenty_le_K₀, hlarge, ht])
+    (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index) ht
+    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.val.1 : ℕ); nlinarith [hc.twenty_le_K₀, hlarge, ht])
     (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
     hc.ε₀_small hfm hfa hgm hga hmm hma hmm' hma' P hr hdm hda hdm' hda' _ rank
 

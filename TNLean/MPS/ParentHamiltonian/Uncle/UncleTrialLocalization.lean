@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
 /-!
 # Localization of the finite uncle trial's energy
@@ -16,6 +19,8 @@ statement, before any norm or endpoint-energy estimate.
 
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -153,167 +158,100 @@ theorem uncleTrialEndpointBonds_card (N : ℕ) (hN : 0 < N) :
     ne_of_lt h23, ne_of_lt (h01.trans h12), ne_of_lt (h12.trans h23),
     ne_of_lt (h01.trans (h12.trans h23))]
 
-private theorem uncleTrial_contiguous_cancel
+/-- A five-segment trial with arbitrary segment lengths is annihilated by the local uncle
+projector at every bond contained in one of its segments. No restriction on the walls is used.
+Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
+theorem uncleInteraction_twoWallTrial_contiguous_eq_zero
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (N : ℕ) (hN : 0 < N) (i : ℕ) (hi : i + 2 ≤ 6 * N + 1)
-    (h0 : i ≠ N - 1) (h1 : i ≠ 2 * N) (h2 : i ≠ 4 * N - 1) (h3 : i ≠ 5 * N)
-    (τ : (Fin (6 * N + 1) → α)) :
+    {p r q s t T : ℕ} (h : p + r + q + s + t = T) (i : ℕ) (hi : i + 2 ≤ T)
+    (hseg : i + 2 ≤ p ∨ (p ≤ i ∧ i + 2 ≤ p + r) ∨ (p + r ≤ i ∧ i + 2 ≤ p + r + q) ∨
+      (p + r + q ≤ i ∧ i + 2 ≤ p + r + q + s) ∨ p + r + q + s ≤ i)
+    (τ : Fin T → α) :
     Matrix.toEuclideanLin (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N))) = 0 := by
-  have hcases : i + 2 ≤ N ∨
-      (N ≤ i ∧ i + 2 ≤ 2 * N + 1) ∨
-      (2 * N + 1 ≤ i ∧ i + 2 ≤ 4 * N) ∨
-      (4 * N ≤ i ∧ i + 2 ≤ 5 * N + 1) ∨
-      5 * N + 1 ≤ i := by omega
-  rcases hcases with hc | ⟨hc, hd⟩ | ⟨hc, hd⟩ | ⟨hc, hd⟩ | hc
-  · have hfun : contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N) =
-        fun σ ↦ uncleTwoWallCoefficient A B R L
-          (uncleConfigSegment τ 0 i (by omega) ++ List.ofFn σ ++
-            uncleConfigSegment τ (i + 2) (N - (i + 2)) (by omega))
-          (uncleConfigSegment τ N (N + 1) (by omega))
-          (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega))
-          (uncleConfigSegment τ (4 * N) (N + 1) (by omega))
-          (uncleConfigSegment τ (5 * N + 1) N (by omega)) := by
-      funext σ
-      simp only [contiguousRestrictₗ_apply, uncleTwoWallTrialSource]
-      rw [uncleConfigSegment_contiguous_inside τ 0 N i _ σ (by omega) (by omega)]
-      simp only [Nat.sub_zero, Nat.zero_add]
-      rw [uncleConfigSegment_contiguous_outside τ N (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (2 * N + 1) (2 * N - 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (5 * N + 1) N i _ σ (by omega)]
-    rw [hfun]
+      (contiguousRestrictₗ i 2 τ
+        (fun σ ↦ uncleTwoWallTrial A B R L p r q s t (σ ∘ Fin.cast h)))) = 0 := by
+  have hfun : contiguousRestrictₗ i 2 τ
+        (fun σ ↦ uncleTwoWallTrial A B R L p r q s t (σ ∘ Fin.cast h)) =
+      fun σ ↦ uncleTwoWallCoefficient A B R L
+        (uncleConfigSegment (contiguousCfg i 2 σ τ) 0 p (by omega))
+        (uncleConfigSegment (contiguousCfg i 2 σ τ) p r (by omega))
+        (uncleConfigSegment (contiguousCfg i 2 σ τ) (p + r) q (by omega))
+        (uncleConfigSegment (contiguousCfg i 2 σ τ) (p + r + q) s (by omega))
+        (uncleConfigSegment (contiguousCfg i 2 σ τ) (p + r + q + s) t (by omega)) :=
+    funext fun σ ↦ uncleTwoWallTrial_cast_apply_segments A B R L p r q s t T h _
+  rw [hfun]
+  have out (s' n : ℕ) (hs : s' + n ≤ T) (hd : s' + n ≤ i ∨ i + 2 ≤ s') (σ : Fin 2 → α) :=
+    uncleConfigSegment_contiguous_outside τ s' n i hs σ hd
+  have ins (s' n : ℕ) (hs : s' + n ≤ T) (h₁ : s' ≤ i) (h₂ : i + 2 ≤ s' + n) (σ : Fin 2 → α) :=
+    uncleConfigSegment_contiguous_inside τ s' n i hs σ h₁ h₂
+  rcases hseg with hc | ⟨hc, hd⟩ | ⟨hc, hd⟩ | ⟨hc, hd⟩ | hc
+  · simp only [ins 0 p (by omega) (by omega) (by omega), out p r (by omega) (by omega),
+      out (p + r) q (by omega) (by omega), out (p + r + q) s (by omega) (by omega),
+      out (p + r + q + s) t (by omega) (by omega)]
     simpa only [uncleTwoWallCoefficient, Matrix.one_mul, Matrix.mul_assoc] using
-      uncleInteraction_uniform_slice_left_eq_zero A B R L 1
-        (uncleDomainWallWord A B R (uncleConfigSegment τ N (N + 1) (by omega)) *
-          Kraus.evalWord B (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega)) *
-          uncleDomainWallWord B A L (uncleConfigSegment τ (4 * N) (N + 1) (by omega)) *
-          Kraus.evalWord A (uncleConfigSegment τ (5 * N + 1) N (by omega)))
-        (uncleConfigSegment τ 0 i (by omega))
-        (uncleConfigSegment τ (i + 2) (N - (i + 2)) (by omega))
-  · have hfun : contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N) =
-        fun σ ↦ uncleTwoWallCoefficient A B R L
-          (uncleConfigSegment τ 0 N (by omega))
-          (uncleConfigSegment τ N (i - N) (by omega) ++ List.ofFn σ ++
-            uncleConfigSegment τ (i + 2) (2 * N + 1 - (i + 2)) (by omega))
-          (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega))
-          (uncleConfigSegment τ (4 * N) (N + 1) (by omega))
-          (uncleConfigSegment τ (5 * N + 1) N (by omega)) := by
-      funext σ
-      simp only [contiguousRestrictₗ_apply, uncleTwoWallTrialSource]
-      rw [uncleConfigSegment_contiguous_inside τ N (N + 1) i _ σ hc (by omega)]
-      rw [uncleConfigSegment_contiguous_outside τ 0 N i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (2 * N + 1) (2 * N - 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (5 * N + 1) N i _ σ (by omega)]
-      simp only [show N + (N + 1) = 2 * N + 1 by omega]
-    rw [hfun]
+      uncleInteraction_uniform_slice_left_eq_zero A B R L 1 _ _ _
+  · simp only [out 0 p (by omega) (by omega), ins p r (by omega) hc hd,
+      out (p + r) q (by omega) (by omega), out (p + r + q) s (by omega) (by omega),
+      out (p + r + q + s) t (by omega) (by omega)]
     exact uncleInteraction_twoWall_slice_first_eq_zero A B R L _ _ _ _ _ _
-  · have hfun : contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N) =
-        fun σ ↦ uncleTwoWallCoefficient A B R L
-          (uncleConfigSegment τ 0 N (by omega))
-          (uncleConfigSegment τ N (N + 1) (by omega))
-          (uncleConfigSegment τ (2 * N + 1) (i - (2 * N + 1)) (by omega) ++
-            List.ofFn σ ++ uncleConfigSegment τ (i + 2) (4 * N - (i + 2)) (by omega))
-          (uncleConfigSegment τ (4 * N) (N + 1) (by omega))
-          (uncleConfigSegment τ (5 * N + 1) N (by omega)) := by
-      funext σ
-      simp only [contiguousRestrictₗ_apply, uncleTwoWallTrialSource]
-      rw [uncleConfigSegment_contiguous_inside τ (2 * N + 1) (2 * N - 1) i _ σ hc
-        (by omega)]
-      rw [uncleConfigSegment_contiguous_outside τ 0 N i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ N (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (5 * N + 1) N i _ σ (by omega)]
-      simp only [show 2 * N + 1 + (2 * N - 1) = 4 * N by omega]
-    rw [hfun]
+  · simp only [out 0 p (by omega) (by omega), out p r (by omega) (by omega),
+      ins (p + r) q (by omega) hc hd, out (p + r + q) s (by omega) (by omega),
+      out (p + r + q + s) t (by omega) (by omega)]
     exact uncle_uniform_middle A B R L _ _ _ _ _ _
-  · have hfun : contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N) =
-        fun σ ↦ uncleTwoWallCoefficient A B R L
-          (uncleConfigSegment τ 0 N (by omega))
-          (uncleConfigSegment τ N (N + 1) (by omega))
-          (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega))
-          (uncleConfigSegment τ (4 * N) (i - 4 * N) (by omega) ++ List.ofFn σ ++
-            uncleConfigSegment τ (i + 2) (5 * N + 1 - (i + 2)) (by omega))
-          (uncleConfigSegment τ (5 * N + 1) N (by omega)) := by
-      funext σ
-      simp only [contiguousRestrictₗ_apply, uncleTwoWallTrialSource]
-      rw [uncleConfigSegment_contiguous_inside τ (4 * N) (N + 1) i _ σ hc (by omega)]
-      rw [uncleConfigSegment_contiguous_outside τ 0 N i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ N (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (2 * N + 1) (2 * N - 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (5 * N + 1) N i _ σ (by omega)]
-      simp only [show 4 * N + (N + 1) = 5 * N + 1 by omega]
-    rw [hfun]
+  · simp only [out 0 p (by omega) (by omega), out p r (by omega) (by omega),
+      out (p + r) q (by omega) (by omega), ins (p + r + q) s (by omega) hc hd,
+      out (p + r + q + s) t (by omega) (by omega)]
     exact uncleInteraction_twoWall_slice_second_eq_zero A B R L _ _ _ _ _ _
-  · have hfun : contiguousRestrictₗ i 2 hi τ (uncleTwoWallTrialSource A B R L N) =
-        fun σ ↦ uncleTwoWallCoefficient A B R L
-          (uncleConfigSegment τ 0 N (by omega))
-          (uncleConfigSegment τ N (N + 1) (by omega))
-          (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega))
-          (uncleConfigSegment τ (4 * N) (N + 1) (by omega))
-          (uncleConfigSegment τ (5 * N + 1) (i - (5 * N + 1)) (by omega) ++
-            List.ofFn σ ++ uncleConfigSegment τ (i + 2) (6 * N + 1 - (i + 2)) (by omega)) := by
-      funext σ
-      simp only [contiguousRestrictₗ_apply, uncleTwoWallTrialSource]
-      rw [uncleConfigSegment_contiguous_inside τ (5 * N + 1) N i _ σ hc (by omega)]
-      rw [uncleConfigSegment_contiguous_outside τ 0 N i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ N (N + 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (2 * N + 1) (2 * N - 1) i _ σ (by omega),
-        uncleConfigSegment_contiguous_outside τ (4 * N) (N + 1) i _ σ (by omega)]
-      simp only [show 5 * N + 1 + N = 6 * N + 1 by omega]
-    rw [hfun]
+  · simp only [out 0 p (by omega) (by omega), out p r (by omega) (by omega),
+      out (p + r) q (by omega) (by omega), out (p + r + q) s (by omega) (by omega),
+      ins (p + r + q + s) t (by omega) hc (by omega)]
     simpa only [uncleTwoWallCoefficient, Matrix.mul_one, Matrix.mul_assoc] using
       uncleInteraction_uniform_slice_left_eq_zero A B R L
-        (Kraus.evalWord A (uncleConfigSegment τ 0 N (by omega)) *
-          uncleDomainWallWord A B R (uncleConfigSegment τ N (N + 1) (by omega)) *
-          Kraus.evalWord B (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega)) *
-          uncleDomainWallWord B A L (uncleConfigSegment τ (4 * N) (N + 1) (by omega))) 1
-        (uncleConfigSegment τ (5 * N + 1) (i - (5 * N + 1)) (by omega))
-        (uncleConfigSegment τ (i + 2) (6 * N + 1 - (i + 2)) (by omega))
+        (Kraus.evalWord A _ * uncleDomainWallWord A B R _ * Kraus.evalWord B _ *
+          uncleDomainWallWord B A L _) 1 _ _
 
 omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_outside
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α))
     (s n : ℕ) (hs : 1 ≤ s) (hn : s + n ≤ 6 * N) :
     uncleConfigSegment
-        (cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ)
+        (replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ)
         s n (by omega) = uncleConfigSegment τ s n (by omega) := by
   apply congrArg List.ofFn
   funext j
-  exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+  exact replaceWindow_complement_site (by omega) (by omega) σ τ
     (show 2 - 1 ≤ s + j.val by omega) (show s + j.val < 6 * N + 1 - 1 by omega)
 
 omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_prefix
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α)) :
     uncleConfigSegment
-        (cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ)
+        (replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ)
         0 N (by omega) = [σ 1] ++ uncleConfigSegment τ 1 (N - 1) (by omega) := by
   unfold uncleConfigSegment
   rw [List.ofFn_congr (show N = 1 + (N - 1) by omega), List.ofFn_add]
   apply congrArg₂ (· ++ ·)
   · simp only [List.ofFn_succ, List.ofFn_zero, Nat.zero_add]
     congr 1
-    change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
+    change replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ
       ⟨0, by omega⟩ = σ 1
-    exact cyclicCfg_window_site (by omega) (by omega) (by omega) σ τ
+    exact replaceWindow_window_site (by omega) (by omega) (by omega) σ τ
       (k := 0) (by omega)
   · apply congrArg List.ofFn
     funext j
     simp only [Fin.val_cast, Fin.val_natAdd, Nat.zero_add]
-    change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
+    change replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ
       ⟨1 + j.val, by omega⟩ = τ ⟨1 + j.val, by omega⟩
-    exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+    exact replaceWindow_complement_site (by omega) (by omega) σ τ
       (show 2 - 1 ≤ 1 + j.val by omega) (show 1 + j.val < 6 * N + 1 - 1 by omega)
 
 omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_suffix
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α)) :
     uncleConfigSegment
-        (cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ)
+        (replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ)
         (5 * N + 1) N (by omega) =
       uncleConfigSegment τ (5 * N + 1) (N - 1) (by omega) ++ [σ 0] := by
   unfold uncleConfigSegment
@@ -321,21 +259,21 @@ private theorem uncleConfigSegment_last_suffix
   apply congrArg₂ (· ++ ·)
   · apply congrArg List.ofFn
     funext j
-    change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
+    change replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ
       ⟨5 * N + 1 + j.val, by omega⟩ = τ ⟨5 * N + 1 + j.val, by omega⟩
-    exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+    exact replaceWindow_complement_site (by omega) (by omega) σ τ
       (show 2 - 1 ≤ 5 * N + 1 + j.val by omega)
       (show 5 * N + 1 + j.val < 6 * N + 1 - 1 by omega)
   · simp only [List.ofFn_succ, List.ofFn_zero]
     congr 1
-    change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
+    change replaceWindow 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ σ
       ⟨5 * N + 1 + (N - 1), by omega⟩ = σ 0
     have hsite : (⟨5 * N + 1 + (N - 1), by omega⟩ : Fin (6 * N + 1)) =
         ⟨6 * N, by omega⟩ := Fin.ext (by
           change 5 * N + 1 + (N - 1) = 6 * N
           omega)
     rw [hsite]
-    exact cyclicCfg_last_eq (by omega) (by omega) (by omega) σ τ
+    exact replaceWindow_last_eq (by omega) (by omega) (by omega) σ τ
 
 private theorem uncleTrial_wrap_cancel
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -343,14 +281,14 @@ private theorem uncleTrial_wrap_cancel
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) :
     Matrix.toEuclideanLin (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ
+      (cyclicRestrictₗ 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ
         (uncleTwoWallTrialSource A B R L N))) = 0 := by
   let M := Kraus.evalWord A (uncleConfigSegment τ 1 (N - 1) (by omega)) *
     uncleDomainWallWord A B R (uncleConfigSegment τ N (N + 1) (by omega)) *
     Kraus.evalWord B (uncleConfigSegment τ (2 * N + 1) (2 * N - 1) (by omega)) *
     uncleDomainWallWord B A L (uncleConfigSegment τ (4 * N) (N + 1) (by omega)) *
     Kraus.evalWord A (uncleConfigSegment τ (5 * N + 1) (N - 1) (by omega))
-  have hfun : cyclicRestrictₗ (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ
+  have hfun : cyclicRestrictₗ 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) τ
       (uncleTwoWallTrialSource A B R L N) = groundSpaceMap A 2 M := by
     ext σ
     simp only [cyclicRestrictₗ_apply, uncleTwoWallTrialSource]
@@ -379,7 +317,7 @@ theorem uncleInteraction_trial_cyclicRestrict_eq_zero
     (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1))
     (hi : i ∉ uncleTrialEndpointBonds N hN) (τ : (Fin (6 * N + 1) → α)) :
     Matrix.toEuclideanLin (uncleInteraction A B R L)
-      (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)
+      (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N))) = 0 := by
   have hidx : i.val ≠ N - 1 ∧ i.val ≠ 2 * N ∧
@@ -388,15 +326,15 @@ theorem uncleInteraction_trial_cyclicRestrict_eq_zero
       not_or, Fin.ext_iff] using hi
   change Matrix.toEuclideanLin (uncleInteraction A B R L)
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (Fin.pos i) 2 i τ (uncleTwoWallTrialSource A B R L N))) = 0
+      (cyclicRestrictₗ 2 i τ (uncleTwoWallTrialSource A B R L N))) = 0
   by_cases hlast : i.val = 6 * N
   · have heq : i = ⟨6 * N, by omega⟩ := Fin.ext hlast
     rw [heq]
     exact uncleTrial_wrap_cancel A B R L N hN τ
   · have hbound : i.val + 2 ≤ 6 * N + 1 := by omega
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ (Fin.pos i) (by omega) hbound]
-    exact uncleTrial_contiguous_cancel A B R L N hN i.val hbound
-      hidx.1 hidx.2.1 hidx.2.2.1 hidx.2.2.2 τ
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ hbound,
+      funext (uncleTwoWallTrialSource_cast_apply A B R L N hN)]
+    exact uncleInteraction_twoWallTrial_contiguous_eq_zero A B R L _ i.val hbound (by omega) τ
 
 /-- The actual finite uncle Hamiltonian applied to the source trial is
 exactly the sum of its four endpoint contributions. This is a finite
@@ -413,20 +351,20 @@ theorem hamiltonian_uncleInteraction_trial_eq_sum_endpoints
         (translationInvariant (6 * N + 1) (uncleInteraction A B R L)).hamiltonian φ =
       ∑ i ∈ uncleTrialEndpointBonds N hN, (((Fintype.card α ^ 2 : ℕ) : ℂ)⁻¹) •
         ∑ τ : (Fin (6 * N + 1) → α),
-            (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)).adjoint
+            (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)).adjoint
           (Matrix.toEuclideanLin
-              (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)
+              (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
                   φ)) := by
   dsimp only
   calc
     _ = ∑ i : Fin (6 * N + 1), (((Fintype.card α ^ 2 : ℕ) : ℂ)⁻¹) •
         ∑ τ : (Fin (6 * N + 1) → α),
-            (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)).adjoint
+            (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)).adjoint
           (Matrix.toEuclideanLin (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ
-              (Fin.pos i) 2 i τ)
+              2 i τ)
             ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
               (uncleTwoWallTrialSource A B R L N)))) := by
-      rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+      rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (by omega)]
       simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply]

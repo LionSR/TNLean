@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.ArbitraryOrientedSemiRegularParentTransport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.ArbitraryOrientedSemiRegularParentTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
 import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
+import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
 
 /-!
 # Arbitrary semi-regular G-injective physical tensors
@@ -22,6 +25,8 @@ coverage. No assumed parent-space comparison is used.
 
 Source: SCP10, arXiv:1001.3807, Definition 5.1 and Theorems 5.7 and 5.9.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -65,7 +70,7 @@ theorem nonempty_orientedSemiRegularGInjectiveParentEquiv
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Nonempty (regionParentGroundSpace (groupBondTensor a) R ≃ₗ[ℂ]
       regionParentGroundSpace (numberedGraphOrientedAveragingTensor (leftRegularMatrix G) 1 o
         (countedIncidentEnumeration G k hk)) R) := by
@@ -86,7 +91,7 @@ theorem finrank_regionParentGroundSpace_orientedSemiRegularGInjective_eq
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Module.finrank ℂ (regionParentGroundSpace (groupBondTensor a) R) =
     Module.finrank ℂ (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (leftRegularMatrix G) 1 o (countedIncidentEnumeration G k hk)) R) :=
@@ -103,7 +108,7 @@ theorem nonempty_ker_hamiltonian_ofPlace_orientedSemiRegularGInjective_equiv
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} [Fintype ι] (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i)
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i)
     (H : (i : ι) → Matrix (RegionPhysicalConfig (d := p) (R i))
       (RegionPhysicalConfig (d := p) (R i)) ℂ)
     (K : (i : ι) → Matrix (RegionPhysicalConfig (d := Fintype.card G ^ k) (R i))

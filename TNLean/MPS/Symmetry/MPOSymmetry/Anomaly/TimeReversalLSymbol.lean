@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Time reversal and the L-symbols of permuted blocks
@@ -82,6 +91,8 @@ and L-symbols are boundary-dressed (`docs/paper-gaps/fbc25_boundary_dressed_l_sy
   lines 865--958.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix Kronecker BigOperators ScalarCohomology
@@ -91,32 +102,6 @@ open scoped Matrix Kronecker BigOperators ScalarCohomology
 namespace MPSTensor
 
 variable {d D D' D₁ D₂ m : ℕ}
-
-private theorem evalWord_map_starRingEnd (A : MPSTensor d D) (w : List (Fin d)) :
-    Kraus.evalWord (fun i ↦ (A i).map (starRingEnd ℂ)) w =
-      (Kraus.evalWord A w).map (starRingEnd ℂ) := by
-  induction w with
-  | nil => simp
-  | cons i w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, Matrix.map_mul]
-
-private theorem evalWord_recombine (v : Matrix (Fin d) (Fin d) ℂ) (B : MPSTensor d D) {N : ℕ}
-    (σ : Fin N → Fin d) :
-    Kraus.evalWord (fun i ↦ ∑ j, v i j • B j) (List.ofFn σ) =
-      ∑ τ : Fin N → Fin d, (∏ k : Fin N, v (σ k) (τ k)) • Kraus.evalWord B (List.ofFn τ) := by
-  induction N with
-  | zero =>
-      simp
-  | succ n ih =>
-      simp only [List.ofFn_succ, Kraus.evalWord_cons]
-      have ih_step := ih (σ ∘ Fin.succ)
-      simp only [Function.comp_def] at ih_step
-      rw [ih_step, Matrix.sum_mul]
-      simp_rw [Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-      symm
-      rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ Fin d)).sum_comp, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun τ' _ ↦ ?_
-      simp [Fin.prod_univ_succ]
 
 /-- **The time-reversed matrix product state tensor.** For the antiunitary `𝒯 = v^{⊗N} K`, the
 tensor with letters `(𝒯A)^i = ∑_j v_{ij} (A^j)^*`, which generates `𝒯 |V_N(A)⟩`
@@ -129,7 +114,7 @@ noncomputable def timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (A : MPSTensor d
 theorem mpv_map_starRingEnd (A : MPSTensor d D) (N : ℕ) (σ : Fin N → Fin d) :
     MPTensor.mpv (fun i ↦ (A i).map (starRingEnd ℂ)) σ =
       starRingEnd ℂ (MPTensor.mpv A σ) := by
-  simp only [MPTensor.mpv, MPTensor.coeff, evalWord_map_starRingEnd]
+  simp only [MPTensor.mpv, MPTensor.coeff, ← mapStar_apply, evalWord_mapStar]
   exact (AddMonoidHom.map_trace (starRingEnd ℂ) _).symm
 
 /-- **The time-reversed tensor generates `𝒯 |V_N(A)⟩`**: for `𝒯 = v^{⊗N} K`,
@@ -141,7 +126,7 @@ theorem mpv_timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (A : MPSTensor d D) (N
   funext σ
   change Matrix.trace (Kraus.evalWord (fun i ↦ ∑ j, v i j • (A j).map (starRingEnd ℂ))
       (List.ofFn σ)) = _
-  rw [evalWord_recombine, Matrix.trace_sum]
+  rw [evalWord_sum_smul_ofFn, Matrix.trace_sum]
   simp only [Matrix.trace_smul, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.piKronecker_apply]
   refine Finset.sum_congr rfl fun τ _ ↦ ?_
   rw [← mpv_map_starRingEnd A N τ]
@@ -355,7 +340,7 @@ noncomputable def timeReversal (ad : BlockActionData F A) (hv : star v * v = 1) 
 original successive-action boundary. -/
 theorem timeReversal_actV (ad : BlockActionData F A) (hv : star v * v = 1) (g h : G) (x : X) :
     (ad.timeReversal hv).actV g h x = (ad.actV g h x).map (starRingEnd ℂ) := by
-  simp only [actV, timeReversal, Matrix.map_mul, idKron_map_starRingEnd,
+  simp only [actV, timeReversal, Matrix.map_mul, idKron_map_star,
     mulTensorAssocInvMatrix_map_starRingEnd]
 
 /-- The fusion-then-action boundary of the conjugated fusion and action tensors is the conjugate
@@ -365,7 +350,7 @@ theorem timeReversal_fuseV (fd : FusionData F) (ad : BlockActionData F A) (hv : 
     (ad.timeReversal hv).fuseV (fd.timeReversal hv) g h x =
       (ad.fuseV fd g h x).map (starRingEnd ℂ) := by
   simp only [fuseV, timeReversal, FusionData.timeReversal, Matrix.map_mul,
-    kronId_map_starRingEnd, castIndex_map_starRingEnd]
+    kronId_map_star, castIndex_map_starRingEnd]
 
 /-- **Gauge transport of action tensors.** Action tensors `(V, W)` of tensors `T` on blocks `B`
 give action tensors `(P_{g • x} V (Q_g ⊗ Q_x), (P_g ⊗ P_x) W Q_{g • x})` of `F` on `A`, for

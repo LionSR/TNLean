@@ -1,13 +1,20 @@
 \section{Error reduction for viable sets}
 \label{sec:lvv_error_reduction}
 
-The error-reduction argument of Landau, Vazirani and
+The error reduction of Landau, Vazirani and
 Vidick~\cite[Claim~2.11, source lines 580--592]{Landau2015Polynomial} applies
 the left factors of an approximate ground projection to a viable set.
-Lemma~\ref{thm:lvv_mps_error_reduction} is the deterministic part of this
-claim: it takes the operator approximation as a hypothesis and does not
-construct the sampled operator. Normalizing its output requires the lower norm
-estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
+Lemma~\ref{thm:lvv_mps_error_reduction} takes the approximate projection as a
+hypothesis. Its output can be normalized because of the lower norm estimate
+in~\cite{gap:lvv13_error_reduction_witness_norm}.
+
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=4}
+    \tndeclare{A_j}{gate, blue, wide=2}
+    \tndeclare{B_j}{gate, green, wide=2}
+    \tndeclare{M_1,M_2,M_i}{mps, gray}
+    \tndeclare{K_1,K_2,K_i}{mpo, blue}
+\end{tntensors}
 
 \begin{definition}[The error-reduced family]
     \label{def:lvv_error_reduction_family}
@@ -41,15 +48,14 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \end{lemma}
 \begin{proof}
     \leanok
-    In cut coordinates, applying $A\otimes B$ sends a coefficient matrix
-    $M$ to $AMB^{\mathsf T}$. Summing over $j$ gives
-    (\ref{eq:lvv_error_reduction_cut_matrix}).
-    Each column on the right side of
-    (\ref{eq:lvv_error_reduction_cut_matrix}) is a linear combination of
-    $A_j$ applied to columns of $M_i(\psi)$. Those columns belong to
-    $\operatorname{Span}(S)$, and $A_j\operatorname{Span}(S)$ is contained in
-    $\operatorname{Span}(S')$. The cardinality bound follows from the map
-    $(j,s)\mapsto A_js$ on $J\times S$.
+    Since $A\otimes B$ sends a coefficient matrix $M$ to $AMB^{\mathsf T}$,
+    \begin{tnmath}
+        \[ K\psi = \sum_{j\in J}\tn{ A_j & & B_j & \\ \psi & & & } \]
+    \end{tnmath}
+    is (\ref{eq:lvv_error_reduction_cut_matrix}). Its columns are linear combinations
+    of $A_j$ applied to columns of $M_i(\psi)$, which belong to
+    $\operatorname{Span}(S)$. The map $(j,s)\mapsto A_js$ on $J\times S$ gives the
+    cardinality.
 \end{proof}
 
 \begin{lemma}[Size, bonds and viability after error reduction]
@@ -71,12 +77,8 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:lvv_error_reduction_support,lem:lvv_projection_error_reduction,lem:lvv_operator_bond_growth}
-    Lemma~\ref{lem:lvv_error_reduction_support} gives at most $|J|s$ members.
-    Lemma~\ref{lem:lvv_operator_bond_growth} gives each member effective
-    MPS bond bound $\max(1,D\max(1,b))$.
-    Lemma~\ref{lem:lvv_projection_error_reduction} supplies a unit witness
-    with overlap at least $1-4\eta$.
+    \uses{thm:lvv_scaled_projection_error_reduction}
+    This is Lemma~\ref{thm:lvv_scaled_projection_error_reduction} with $c=1$.
 \end{proof}
 
 \begin{lemma}[Overlap under a perturbation]
@@ -137,26 +139,6 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
         \le\|A_0v\|$, so one may take $c=1/2$.
 \end{proof}
 
-\begin{lemma}[Viability from the ground projection error]
-    \label{lem:lvv_projection_error_reduction}
-    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_groundProjection_le}
-    \leanok
-    \uses{def:lvv_viable_set,def:lvv_error_reduction_family}
-    Let $\Gamma$ be a unit vector, let $S$ be $(i,1/2)$-viable, and suppose
-    $K=\sum_{j\in J}A_j\otimes B_j$. If
-    $\|K-|\Gamma\rangle\langle\Gamma|\|\le\eta<1/2$, then $S'$ is
-    $(i,4\eta)$-viable.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:lvv_filter_witness}
-    For a half-viable unit witness $v$ and
-    $P=|\Gamma\rangle\langle\Gamma|$,
-    $\|Pv\|=|\langle\Gamma,v\rangle|\ge1/2$ and
-    $|\langle\Gamma,Pv\rangle|=\|Pv\|$. Apply
-    Lemma~\ref{lem:lvv_filter_witness} with $A_0=P$ and $\varepsilon=0$.
-\end{proof}
-
 \begin{lemma}[Bond growth under a chain operator]
     \label{lem:lvv_operator_bond_growth}
     \lean{TNLean.MPS.AreaLaw.rank_cutMatrix_toEuclideanLin_le_operatorSchmidtRank_mul,
@@ -178,15 +160,18 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
     Factor the input coefficient matrix through its Schmidt-rank space
     and expand the operator into a minimal sum of product operators.
     The output coefficient matrix factors through the product of the two
-    index spaces. Its rank is bounded by their product. Apply the
+    index spaces, on the first $i$ sites
+    \begin{tnmath}
+        \[ \tn[left=none, right=none, up={1,2,i}]{ K_1 & K_2 & \cdots & K_i \\ M_1 & M_2 & \cdots & M_i \\ : cut \on (2.5,.4)..(2.5,2.6) } \]
+    \end{tnmath}
+    with a bond of dimension at most $D\max(1,b)$. Apply the
     characterization of open MPS by the ranks of all internal cuts.
-    Numbering the left block commutes with the matrix action, since it
-    only changes the summation index in each matrix-vector product.
 \end{proof}
 
 \begin{lemma}[Error reduction with a positive ground amplitude]
     \label{thm:lvv_scaled_projection_error_reduction}
-    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_smul_groundProjection_le,
+    \lean{TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_groundProjection_le,
+        TNLean.MPS.AreaLaw.IsViable.errorReduction_of_norm_sub_smul_groundProjection_le,
         TNLean.MPS.AreaLaw.IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le}
     \leanok
     \uses{lem:lvv_filter_witness,lem:lvv_operator_bond_growth}
@@ -196,15 +181,19 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
     cut of the first $i$ sites, and
     $\|K-c|\Gamma\rangle\langle\Gamma|\|\le\eta<c/2$.
     Then $\{A_jt:j\in J,\ t\in S\}$ is
-    $(i,|J|s,D\max(1,b),4\eta/c)$-viable.
+    $(i,|J|s,D\max(1,b),4\eta/c)$-viable. For $c=1$ the resulting
+    viability parameter is $4\eta$ when $\eta<1/2$.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:lvv_error_reduction_support,lem:lvv_filter_witness,lem:lvv_operator_bond_growth}
     For a half-viable unit witness $v$, put
     $A_0=c|\Gamma\rangle\langle\Gamma|$. Then
     $\|A_0v\|\ge c/2$ and
     $|\langle\Gamma,A_0v\rangle|=\|A_0v\|$.
     Apply Lemma~\ref{lem:lvv_filter_witness} with lower norm bound
-    $c/2$ and zero initial error. Cardinality and bond dimensions follow
-    as in Lemma~\ref{thm:lvv_mps_error_reduction}.
+    $c/2$ and zero initial error.
+    Lemma~\ref{lem:lvv_error_reduction_support} gives at most $|J|s$ members,
+    and Lemma~\ref{lem:lvv_operator_bond_growth} gives each member effective
+    MPS bond bound $\max(1,D\max(1,b))$.
 \end{proof}

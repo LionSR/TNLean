@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshProjectiveSymmetry
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin
 
 /-!
 # Majumdar–Ghosh state

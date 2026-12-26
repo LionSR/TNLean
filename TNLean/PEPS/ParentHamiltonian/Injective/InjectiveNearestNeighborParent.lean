@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondRegionConstraint
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 
 /-!
@@ -38,7 +42,9 @@ theorems take vertex injectivity alone. Documented in
   Concepts, symmetries, theorems*
 -/
 
-open ManyBody (Edge)
+@[expose] public section
+
+open ManyBody (Edge assembleDependentRegionConfig)
 
 namespace TNLean.PEPS
 
@@ -47,12 +53,12 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
 /-- The two endpoints of an actual graph edge. Source: the nearest-neighbor
 regions in CPGSV21, Section IV.C.1, lines 2032–2044. -/
-def edgePairRegion (e : Edge Γ) : Finset V := {e.1.1, e.1.2}
+def edgePairRegion (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Every edge is covered by its own endpoint region. -/
 theorem edgePairRegion_covers_edges (e : Edge Γ) :
-    ∃ f : Edge Γ, e.1.1 ∈ edgePairRegion f ∧ e.1.2 ∈ edgePairRegion f := by
+    ∃ f : Edge Γ, e.val.1 ∈ edgePairRegion f ∧ e.val.2 ∈ edgePairRegion f := by
   exact ⟨e, by simp [edgePairRegion], by simp [edgePairRegion]⟩
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
@@ -74,7 +80,7 @@ Source: the graph parent construction of CPGSV21, Section IV.C.1,
 lines 2003–2044, with the isolated-site coverage convention above. -/
 def edgeAndIsolatedRegion : Edge Γ ⊕ {v : V // ¬ ∃ w, Γ.Adj v w} → Finset V
   | .inl e => edgePairRegion e
-  | .inr v => {v.1}
+  | .inr v => {v.val}
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Edge-pair and isolated-site regions cover every vertex of an arbitrary graph. -/
@@ -90,10 +96,151 @@ theorem edgeAndIsolatedRegion_covers_vertices :
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Every edge is covered by the edge-pair part of the augmented family. -/
 theorem edgeAndIsolatedRegion_covers_edges (e : Edge Γ) :
-    ∃ i, e.1.1 ∈ edgeAndIsolatedRegion (Γ := Γ) i ∧
-      e.1.2 ∈ edgeAndIsolatedRegion (Γ := Γ) i := by
+    ∃ i, e.val.1 ∈ edgeAndIsolatedRegion (Γ := Γ) i ∧
+      e.val.2 ∈ edgeAndIsolatedRegion (Γ := Γ) i := by
   exact ⟨Sum.inl e, by simp [edgeAndIsolatedRegion, edgePairRegion],
     by simp [edgeAndIsolatedRegion, edgePairRegion]⟩
+
+/-- **The conditions of an edge in both coordinates.** A virtual vector satisfies the conditions of
+the region formed by the two endpoints of the edge `e` if and only if each of its slices on `e` is
+a multiple of the Bell vector. One direction is `virtualBondSlice_mem_span_of_regionVirtualSlices`;
+the other uses that no bond space is zero and that the graph is simple, so that `e` is the only
+edge between its endpoints. Source: CPGSV21, arXiv:2011.12127, lines 2017–2044. -/
+theorem dependentRegionSlice_edgePairRegion_mem_range_iff {A : Tensor Γ d}
+    (hA : ∀ e, 0 < A.bondDim e) (e : Edge Γ) {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ} :
+    (∀ τ : RegionVertexVirtualConfig A (Finset.univ \ edgePairRegion e),
+      dependentRegionSlice (edgePairRegion e) τ ξ ∈
+        (regionVirtualBondMap A (edgePairRegion e)).range) ↔
+    ∀ ζ, virtualBondSlice A.bondDim e ζ (fullRegionVertexVectorEquivEdgePair A ξ) ∈
+      Submodule.span ℂ {virtualBondBell A.bondDim e} := by
+  classical
+  refine ⟨virtualBondSlice_mem_span_of_regionVirtualSlices A _ e (by simp [edgePairRegion])
+    (by simp [edgePairRegion]), fun hξ ↦ ?_⟩
+  set R := edgePairRegion e
+  intro τ
+  have hu : e.val.1 ∈ R := by simp [R, edgePairRegion]
+  have hv : e.val.2 ∈ R := by simp [R, edgePairRegion]
+  set q := dependentRegionSlice R τ ξ
+  -- the coordinates of a slice
+  let Z (α : RegionVertexVirtualConfig A R) : EdgePairVirtualConfig A :=
+    fullRegionVertexConfigEquivEdgePair A (assembleDependentRegionConfig R α τ)
+  have hq (α) : q α = fullRegionVertexVectorEquivEdgePair A ξ (Z α) := by
+    change _ = ξ ((fullRegionVertexConfigEquivEdgePair A).symm
+      (fullRegionVertexConfigEquivEdgePair A _))
+    rw [Equiv.symm_apply_apply]
+    rfl
+  have hmem (α) (w : V) (hw : w ∈ R) (f : IncidentEdge Γ w) :
+      assembleDependentRegionConfig R α τ ⟨w, Finset.mem_univ w⟩ f = α ⟨w, hw⟩ f := by
+    rw [assembleDependentRegionConfig, dite_eq_left hw]
+  have hnot (α β) (w : V) (hw : w ∉ R) (f : IncidentEdge Γ w) :
+      assembleDependentRegionConfig R α τ ⟨w, Finset.mem_univ w⟩ f =
+        assembleDependentRegionConfig R β τ ⟨w, Finset.mem_univ w⟩ f := by
+    rw [assembleDependentRegionConfig, assembleDependentRegionConfig, dite_eq_right hw,
+      dite_eq_right hw]
+  have hZe (α) : Z α e = (α ⟨_, hu⟩ ⟨e, Or.inl rfl⟩, α ⟨_, hv⟩ ⟨e, Or.inr rfl⟩) :=
+    Prod.ext (hmem α _ hu _) (hmem α _ hv _)
+  have hZ (α β) (h : ∀ w f, f.val ≠ e → α w f = β w f) (f : Edge Γ) (hf : f ≠ e) :
+      Z α f = Z β f := by
+    refine Prod.ext ?_ ?_
+    · by_cases hw : f.val.1 ∈ R
+      · exact (hmem α _ hw _).trans ((h _ _ hf).trans (hmem β _ hw _).symm)
+      · exact hnot α β _ hw _
+    · by_cases hw : f.val.2 ∈ R
+      · exact (hmem α _ hw _).trans ((h _ _ hf).trans (hmem β _ hw _).symm)
+      · exact hnot α β _ hw _
+  have hbell (ζ : EdgePairVirtualConfig A) : ∃ c : ℂ, ∀ ζ' : EdgePairVirtualConfig A,
+      (∀ f ≠ e, ζ' f = ζ f) →
+      fullRegionVertexVectorEquivEdgePair A ξ ζ' = if (ζ' e).1 = (ζ' e).2 then c else 0 := by
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hξ ζ)
+    refine ⟨c, fun ζ' h ↦ ?_⟩
+    have h1 := congrFun hc (ζ' e)
+    have h2 : Function.update ζ e (ζ' e) = ζ' := by
+      funext f
+      by_cases hf : f = e
+      · subst hf; simp
+      · rw [Function.update_of_ne hf, h f hf]
+    change c * (if _ then (1 : ℂ) else 0) = fullRegionVertexVectorEquivEdgePair A ξ
+      (Function.update ζ e (ζ' e)) at h1
+    rw [h2] at h1
+    rw [← h1, mul_ite, mul_one, mul_zero]
+  -- a labelling with prescribed boundary labels
+  let ext' (μ : RegionBoundaryConfig A R) : RegionIncidentConfig A R := fun f ↦
+    if h : ManyBody.IsRegionBoundaryEdge R f.val then μ ⟨f.val, h⟩ else ⟨0, hA _⟩
+  have hin (f : Edge Γ) (h1 : f.val.1 ∈ R) (h2 : f.val.2 ∈ R) : f = e := by
+    have h3 := f.property.1
+    have h4 := e.property.1
+    simp only [R, edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at h1 h2
+    refine Subtype.ext (Prod.ext ?_ ?_)
+    · rcases h1 with h1 | h1
+      · exact h1
+      · rcases h2 with h2 | h2
+        · rw [h1, h2] at h3; exact absurd h3 h4.asymm
+        · rw [h1, h2] at h3; exact absurd h3 (lt_irrefl _)
+    · rcases h2 with h2 | h2
+      · rcases h1 with h1 | h1
+        · rw [h1, h2] at h3; exact absurd h3 (lt_irrefl _)
+        · rw [h1, h2] at h3; exact absurd h3 h4.asymm
+      · exact h2
+  have hcfg (η : RegionIncidentConfig A R) :
+      q (regionIncidentVertexConfig A R (ext' (regionIncidentBoundaryLabel A R η))) =
+        q (regionIncidentVertexConfig A R η) := by
+    obtain ⟨c, hc⟩ := hbell (Z (regionIncidentVertexConfig A R η))
+    rw [hq, hq, hc _ fun f hf ↦ hZ _ _ (fun w f hf ↦ ?_) f hf, hc _ fun _ _ ↦ rfl, hZe, hZe]
+    · exact (ite_eq_left rfl).trans (ite_eq_left rfl).symm
+    · refine dite_eq_left ?_
+      by_contra hb
+      rcases f.property with h | h
+      · exact hf (hin _ (h.symm ▸ w.property)
+          (by_contra fun h' ↦ hb (Or.inl ⟨h.symm ▸ w.property, h'⟩)))
+      · exact hf (hin _ (by_contra fun h' ↦ hb (Or.inr ⟨h', h.symm ▸ w.property⟩))
+          (h.symm ▸ w.property))
+  refine ⟨fun μ ↦ q (regionIncidentVertexConfig A R (ext' μ)), funext fun α ↦ ?_⟩
+  have h1 : regionVirtualBondMap A R (fun μ ↦ q (regionIncidentVertexConfig A R (ext' μ))) α =
+      ∑ η : RegionIncidentConfig A R,
+        if α = regionIncidentVertexConfig A R η then q α else 0 := by
+    simp only [regionVirtualBondMap, Fintype.linearCombination_apply, Finset.sum_apply,
+      Pi.smul_apply, regionVirtualBondWeight, smul_eq_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun η _ ↦ ?_
+    rw [Finset.sum_eq_single (regionIncidentBoundaryLabel A R η) (fun μ _ hμ ↦ by
+      rw [ite_eq_right hμ.symm]; simp) (by simp), ite_eq_left rfl, hcfg, Pi.single_apply]
+    split_ifs with h
+    · rw [h, mul_one]
+    · rw [mul_zero]
+  rw [h1]
+  by_cases hα : ∃ η, α = regionIncidentVertexConfig A R η
+  · obtain ⟨η, rfl⟩ := hα
+    rw [Finset.sum_eq_single η (fun η' _ hη' ↦ ite_eq_right fun h ↦ hη' ?_) (by simp),
+      ite_eq_left rfl]
+    funext f
+    rcases f.property with hf | hf
+    · exact (congrFun (congrFun h ⟨_, hf⟩) ⟨f.val, Or.inl rfl⟩).symm
+    · exact (congrFun (congrFun h ⟨_, hf⟩) ⟨f.val, Or.inr rfl⟩).symm
+  · push Not at hα
+    rw [Finset.sum_eq_zero fun η _ ↦ ite_eq_right (hα η)]
+    obtain ⟨c, hc⟩ := hbell (Z α)
+    rw [hq, hc _ fun _ _ ↦ rfl, hZe, ite_eq_right]
+    intro h
+    refine hα (fun f ↦ if h : f.val.val.1 ∈ R then α ⟨_, h⟩ ⟨f.val, Or.inl rfl⟩ else
+      α ⟨_, f.property.resolve_left h⟩ ⟨f.val, Or.inr rfl⟩) ?_
+    have key (f : Edge Γ) (h1 : f.val.2 ∈ R) : α ⟨_, h1⟩ ⟨f, Or.inr rfl⟩ =
+        if h : f.val.1 ∈ R then α ⟨_, h⟩ ⟨f, Or.inl rfl⟩ else α ⟨_, h1⟩ ⟨f, Or.inr rfl⟩ := by
+      split_ifs with h'
+      · have h3 (f : Edge Γ) (hf : f = e) (h1 : f.val.2 ∈ R) (h' : f.val.1 ∈ R) :
+            α ⟨_, h1⟩ ⟨f, Or.inr rfl⟩ = α ⟨_, h'⟩ ⟨f, Or.inl rfl⟩ := by
+          subst hf
+          exact h.symm
+        exact h3 f (hin f h' h1) h1 h'
+      · rfl
+    have key' (w : V) (hw : w ∈ R) (f : Edge Γ) (hf : f.val.1 = w ∨ f.val.2 = w) :
+        α ⟨w, hw⟩ ⟨f, hf⟩ = if h : f.val.1 ∈ R then α ⟨_, h⟩ ⟨f, Or.inl rfl⟩ else
+          α ⟨f.val.2, hf.elim (fun h2 ↦ absurd (h2.symm ▸ hw) h) fun h2 ↦ h2.symm ▸ hw⟩
+            ⟨f, Or.inr rfl⟩ := by
+      rcases hf with rfl | rfl
+      · rw [dite_eq_left hw]
+      · exact key f hw
+    funext w f
+    exact key' w.val w.property f.val f.property
 
 /-- Without isolated vertices, actual nearest-neighbor regional conditions
 select exactly the closed injective PEPS span. Source: CPGSV21,

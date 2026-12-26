@@ -1,35 +1,12 @@
-A translationally invariant PEPS lives on a torus: a finite square lattice whose
-opposite boundaries are identified, so that the two coordinates are read modulo
-the periods $n$ and $m$.
-\begin{center}
-    % Formula/source: Papers/1804.04964/paper_normal.tex, lines 104--112,
-    % defines a translationally invariant PEPS by repeating one tensor on a
-    % regular lattice and contracting according to the lattice geometry;
-    % lines 1451--1471 state the normal-PEPS theorem on an n-by-m region.
-    % Ink-to-index map: the nine upper legs are the free physical indices of
-    % the displayed 3-by-3 window.  Every horizontal and vertical line is a
-    % virtual bond; the marked A is a representative of the tensor repeated
-    % at every site.
-    % Contraction set: twelve nearest-neighbour bonds inside the window are
-    % summed, and six further bonds identify the three west/east endpoint
-    % pairs and the three north/south endpoint pairs.  No virtual index stays
-    % open, while all nine physical indices remain free.
-    % Boundary signature: virtual=0 | physical=9.
-    % Source verdict: the source has no separate torus-geometry picture.  This
-    % is the house-style realization of the chapter's cyclic-coordinate
-    % definition; unlike the former open-boundary schematic, it displays the
-    % periodic contraction in both coordinate directions.
-    \tenkzkernel
-    \begin{tenkz}[rows={ket,ket,ket}, cols=3, frame=plane, physical=up,
-            west=trace, east=trace, north=trace, south=trace]
-        \tn[at=(1,2), species=marked, label pos=nw]{A}
-    \end{tenkz}
-\end{center}
-Translations act on vertices and edges, and pulling $A$ back along a graph
-isomorphism $\phi$ satisfies $\Coeff_{A^\phi}(\sigma)=\Coeff_A(\sigma\circ\phi)$,
-preserving equality of states and specializing the normal Fundamental Theorem to
-a site-independent tensor with the global phase of
-\cite[Theorem~3]{Molnar2018NormalPEPS}.
+On a torus the two coordinates are read modulo the periods $n$ and $m$; on three by three sites
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{B}{peps, blue}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+\begin{tnmath}
+    \[ \Coeff_A = \tn[peps, periodic=xy]{ A \for x=1..3, y=1..3 } \]
+\end{tnmath}
 
 \begin{definition}[Torus geometry and translations]%
     \label{def:peps_torus_geometry_translation}
@@ -52,7 +29,11 @@ a site-independent tensor with the global phase of
     edges $\{(x,y),(x+1,y)\}$ and vertical edges $\{(x,y),(x,y+1)\}$.
     Translation $\tau_{a,b}(x,y)=(x+a,y+b)$ is a graph automorphism sending
     $\{u,v\}\mapsto\{\tau_{a,b}(u),\tau_{a,b}(v)\}$ and preserving horizontal
-    and vertical edge classes. Any graph isomorphism $\phi:G\simeq G'$ induces
+    and vertical edge classes; $\tau_{2,1}$ takes the red edge to the blue one,
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{6}{4} \\ \wire (2,2), (3,2) : red, heavy \\ \wire (4,3), (5,3) : blue, heavy } \]
+    \end{tnmath}
+    Any graph isomorphism $\phi:G\simeq G'$ induces
     bijections $E(G)\simeq E(G')$ and $\partial v\simeq\partial\phi(v)$.
 \end{definition}
 
@@ -82,9 +63,8 @@ a site-independent tensor with the global phase of
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Reindexing the virtual bond sum along $E(G)\simeq E(G')$ and the vertex
-    product along $\phi:V(G)\simeq V(G')$ in Definition~\ref{def:peps_stateCoeff}
-    yields~(\ref{eq:peps_stateCoeff_transport}).
+    Reindex the sum in Definition~\ref{def:peps_stateCoeff} along $E(G)\simeq E(G')$ and the product along
+    $\phi:V(G)\simeq V(G')$.
 \end{proof}
 
 \begin{lemma}[Graph isomorphisms preserve equality of PEPS states]%
@@ -96,14 +76,7 @@ a site-independent tensor with the global phase of
     $\Coeff_{A^\phi}=\Coeff_{B^\phi}$ on $G'$.
 \end{lemma}
 \begin{proof}\leanok
-    By~(\ref{eq:peps_stateCoeff_transport}) of Lemma~\ref{thm:peps_stateCoeff_transport},
-    \begin{align}
-        \Coeff_{A^\phi}(\sigma)
-         & =\Coeff_A(\sigma\circ\phi)
-        =\Coeff_B(\sigma\circ\phi)
-        =\Coeff_{B^\phi}(\sigma).
-        \notag
-    \end{align}
+    By~(\ref{eq:peps_stateCoeff_transport}) both sides at $\sigma$ are $\Coeff_A(\sigma\circ\phi)=\Coeff_B(\sigma\circ\phi)$.
 \end{proof}
 
 \begin{definition}[Translation-invariant torus tensor]%
@@ -124,13 +97,8 @@ a site-independent tensor with the global phase of
     $\Coeff_A(\sigma\circ\tau_{a,b})=\Coeff_A(\sigma)$ for all $(a,b)$ and $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
-    By~(\ref{eq:peps_stateCoeff_transport}) and Definition~\ref{def:peps_torus_translation_invariant},
-    \begin{align}
-        \Coeff_A(\sigma\circ\tau_{a,b})
-         & =\Coeff_{A^{\tau_{a,b}}}(\sigma)
-        =\Coeff_A(\sigma).
-        \notag
-    \end{align}
+    By~(\ref{eq:peps_stateCoeff_transport}),
+    $\Coeff_A(\sigma\circ\tau_{a,b})=\Coeff_{A^{\tau_{a,b}}}(\sigma)=\Coeff_A(\sigma)$.
 \end{proof}
 
 \begin{definition}[Translation-invariant torus state]%
@@ -185,7 +153,11 @@ a site-independent tensor with the global phase of
     A torus bond-dimension function $D$ is orientation-uniform with values
     $(D_h,D_v)$ if $D_{f_h}=D_h$ for every horizontal edge $f_h$ and
     $D_{f_v}=D_v$ for every vertical edge $f_v$; write
-    $e_h=\{(0,0),(1,0)\}$ and $e_v=\{(0,0),(0,1)\}$ for the reference edges.
+    $e_h=\{(0,0),(1,0)\}$ and $e_v=\{(0,0),(0,1)\}$ for the reference edges:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{5}{3} \\ \wire (1,1), (2,1) : red, heavy \\ \wire (1,1), (1,2) : blue, heavy \\
+            "$e_h$" \at (1.5,.6) \\ "$e_v$" \at (.6,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Translation invariance gives orientation-uniform bond dimensions]%
@@ -208,17 +180,9 @@ a site-independent tensor with the global phase of
     with $D_h=D_{e_h}$ and $D_v=D_{e_v}$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $A^{\tau_{a,b}}=A$ implies $D_A(\tau_{a,b}(e))=D_A(e)$ and every
-    horizontal (respectively vertical) edge has the form $f_h=\tau_{a,b}(e_h)$
-    (respectively $f_v=\tau_{a,b}(e_v)$), we have
-    \begin{align}
-        D_{f_h} & =D_A(\tau_{a,b}(e_h))=D_A(e_h)=D_h, &
-        D_{f_v} & =D_A(\tau_{a,b}(e_v))=D_A(e_v)=D_v.
-        \notag
-    \end{align}
+    $D_A(\tau_{a,b}(e))=D_A(e)$, and every horizontal (respectively vertical) edge is a translate of $e_h$
+    (respectively $e_v$).
 \end{proof}
-
-\input{chapter/ch24_peps_ft_torus_row_cut_obstruction}
 
 \paragraph{Staircase-window geometry for a reference edge.}
 
@@ -229,6 +193,15 @@ a site-independent tensor with the global phase of
     For $L,K>0$ and corner $s=(a,b)$ with $a+2L\le n$ and $2K\le m$, let
     $e=\{u,w\}$ with $u=(a+L-1,b+K-1)$ and $w=(a+L,b+K-1)$, and let $W_j$ be the
     $j$th staircase window based at $s$. Then $u\in W_j\iff 1\le j$.
+    For $L=2$ and $K=3$, with $e$ in red,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[lattice]{ W_0 : region, orange, label=above \on (3,3)..(4,5) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy } \quad
+            \tn[lattice]{ W_1 : region, orange, label=above \on (2,3)..(3,5) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy } \quad
+            \tn[lattice]{ W_2 : region, orange, label=above \on (1,3)..(2,5) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy } \quad
+            \tn[lattice]{ W_4 : region, orange, label=below \on (1,1)..(2,3) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Since $u-s=(L-1,K-1)$, substituting into the membership bounds of $W_j$
@@ -272,14 +245,3 @@ a site-independent tensor with the global phase of
     and~\ref{lem:peps_reference_edge_right_endpoint_staircase_window}.
 \end{proof}
 
-\begin{lemma}[Interior windows are not boundary windows]%
-    \label{lem:peps_reference_edge_not_boundary_interior_windows}
-    \lean{TNLean.PEPS.not_isRegionBoundaryEdge_staircaseWindow_referenceEdge_of_interior}
-    \leanok
-    \uses{lem:peps_reference_edge_interior_windows}
-    If $1\le j<L$, then $e\notin\partial W_j$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{lem:peps_reference_edge_interior_windows}, $u,w\in W_j$,
-    whereas $f\in\partial W_j$ requires $|f\cap W_j|=1$.
-\end{proof}

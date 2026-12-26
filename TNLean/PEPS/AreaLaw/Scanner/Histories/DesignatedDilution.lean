@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
 import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Dilution of actual designated split incidences
@@ -32,10 +35,11 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.front_intervals_opposite_disjoint`,
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.front_intervals_unique`: uniqueness of an actual splitting
   band and side.
-* `TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_state_designatedSplitIncidence_le_planeDomainGraph`,
-  `TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_old_designatedSplitIncidence_le_planeDomainGraph`:
+* `TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_designatedSplitIncidence_le_planeDomainGraph`:
   labelled split counts in actual collar histories.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 
@@ -59,20 +63,6 @@ def designatedSplitIncidence (σ : PhysicalPartition V) (L : ℕ) (i : I) (side 
   (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩ receiving σ side).Nonempty ∧
     (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩ middle σ).Nonempty
 
-/-- In a completed history, a designated support incident with the middle is
-an actual base-radius ball, including the variable-radius truncation case. -/
-theorem designatedSupport_eq_ball_of_state_split {k L : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (side : Bool) (i : I)
-    (hL : 8 * S.K * S.m ≤ L) (hsplit : S.designatedSplitIncidence (S.state h g) L i side) :
-    designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) = S.ball i := by
-  have hsub : middle (S.state h g) ⊆ S.truncationSet L := by
-    intro x hx
-    have hn := (Finset.mem_filter.mp hx).2
-    have hA := (initial_middle_depth S.A S.depth _ _
-      (S.bandState_unassigned g (h.1 g) k (fun t ↦ h.2 t g) x hn).1 false).1
-    exact Finset.mem_filter.mpr ⟨hA, (Finset.mem_Icc.mp (S.state_depth_bounds h g hL x hn)).2⟩
-  exact S.designatedSupport_eq_ball_of_incidence _ side i hsub hsplit
-
 private theorem dilution_constant {m D r₀ : ℕ} (hr : r₀ ≤ D) (hD : 1 ≤ D) :
     2 * (((r₀ : ℝ) + (D + 2 * r₀ : ℕ) + 1) / m) ≤ 10 * (D : ℝ) / m := by
   have hr' : (r₀ : ℝ) ≤ D := by exact_mod_cast hr
@@ -82,61 +72,47 @@ private theorem dilution_constant {m D r₀ : ℕ} (hr : r₀ ≤ D) (hD : 1 ≤
   push_cast
   linarith
 
-open Classical in
-/-- Unconditional dilution for the old physical leaf distribution. The bounded
-event is a superset of the actual terminal split condition. -/
-theorem old_designated_split_dilution_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ} (i : I)
-    (hn : 0 < S.n) (hm : 0 < S.m) (hr : S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hDpos : 1 ≤ S.D) (hC : 0 < S.C₁) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+omit [Fintype I] [LinearOrder I] in
+/-- The anchor of a designated support incident with a receiving side and the
+middle of a status lies in the split interval of that side. -/
+theorem IsBandStatus.incidence_anchor_bounds {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    {S : CollarScan ↥Λ I} {t L : ℕ} (hS : S.PrefixGeometry hT L)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    (∑ h : History S.K S.m S.M k,
-      if ∃ g side, S.designatedSplitIncidence (S.oldChargeState h g) L i side
-      then historyWeight h else 0) ≤ 10 * (S.D : ℝ) / S.m := by
-  have hM : 0 < S.M := chargeSlotCount_pos hC hn hDpos
-  apply le_trans (S.sum_historyWeight_exists_band_side_le hm hM (k + 1)
-    (fun side ↦ orientedDepth S.depth side (S.anchor i)) S.r₀ (S.D + 2 * S.r₀)
-    (fun h g side ↦ S.designatedSplitIncidence (S.oldChargeState h g) L i side) ?_ ?_)
-    (dilution_constant hr hDpos)
-  · intro h g side hs
-    have heq := S.designatedSupport_eq_ball_of_split h g side i hL hs
-    have hi := old_split_anchor_bounds_planeDomainGraph hT S hgraph hdepth h g side i hn hL hrows
-      hclear (by simpa only [designatedSplitIncidence, heq] using hs)
-    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, add_assoc] using hi
-  · exact fun side g g' r r' hi hi' ↦
-      Fin.ext (S.split_interval_band_unique hm (by omega) r.isLt r'.isLt side hi hi')
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {g : Fin S.K} {r : Fin S.m} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g r t σ)
+    {side : Bool} {i : I} (hs : S.designatedSplitIncidence σ L i side) :
+    S.front g r t side - S.r₀ ≤ orientedDepth S.depth side (S.anchor i) ∧
+      orientedDepth S.depth side (S.anchor i) ≤ S.front g r t side + S.D + 2 * S.r₀ :=
+  hσ.split_anchor_bounds hT hS.graph hS.depth hS.n_pos hS.bands_le hS.rows hclear
+    (by simpa only [designatedSplitIncidence, hσ.designatedSupport_eq_ball hS.bands_le hs]
+      using hs)
 
 open Classical in
-/-- Unconditional dilution for completed actual histories, hence for the new
-leaves after a charge. No goodness or independence of splitting is assumed. -/
-theorem state_designated_split_dilution_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ} (i : I)
-    (hn : 0 < S.n) (hm : 0 < S.m) (hr : S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hDpos : 1 ≤ S.D) (hC : 0 < S.C₁) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+omit [Fintype I] [LinearOrder I] in
+/-- Unconditional dilution for a family of statuses indexed by the histories, at a
+common number of consumed fills. The bounded event is a superset of the actual
+terminal split condition. No goodness or independence of splitting is assumed. -/
+theorem designated_split_dilution_planeDomainGraph {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {k t L : ℕ} (hS : S.PrefixGeometry hT L) (i : I) (hC : 0 < S.C₁)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {σ : History S.K S.m S.M k → Fin S.K → PhysicalPartition ↥Λ}
+    (hσ : ∀ h g, S.IsBandStatus g (h.1 g) t (σ h g)) :
     (∑ h : History S.K S.m S.M k,
-      if ∃ g side, S.designatedSplitIncidence (S.state h g) L i side
+      if ∃ g side, S.designatedSplitIncidence (σ h g) L i side
       then historyWeight h else 0) ≤ 10 * (S.D : ℝ) / S.m := by
-  have hM : 0 < S.M := chargeSlotCount_pos hC hn hDpos
-  apply le_trans (S.sum_historyWeight_exists_band_side_le hm hM k
+  have hr := hS.radius_le
+  have hDpos := hS.one_le_D
+  have hD := hS.width_le
+  have hm : 0 < S.m := by omega
+  apply le_trans (S.sum_historyWeight_exists_band_side_le hm
+    (chargeSlotCount_pos hC hS.n_pos hDpos) t
     (fun side ↦ orientedDepth S.depth side (S.anchor i)) S.r₀ (S.D + 2 * S.r₀)
-    (fun h g side ↦ S.designatedSplitIncidence (S.state h g) L i side) ?_ ?_)
+    (fun h g side ↦ S.designatedSplitIncidence (σ h g) L i side) ?_ ?_)
     (dilution_constant hr hDpos)
   · intro h g side hs
-    have heq := S.designatedSupport_eq_ball_of_state_split h g side i hL hs
-    have hi := state_split_anchor_bounds_planeDomainGraph hT S hgraph hdepth h g side i hn hL hrows
-      hclear (by simpa only [designatedSplitIncidence, heq] using hs)
-    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, add_assoc] using hi
+    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, add_assoc] using
+      (hσ h g).incidence_anchor_bounds hS hclear hs
   · exact fun side g g' r r' hi hi' ↦
       Fin.ext (S.split_interval_band_unique hm (by omega) r.isLt r'.isLt side hi hi')
 
@@ -144,13 +120,8 @@ open Classical in
 /-- Old and new leaves with the same mixture parameter retain the same dilution
 constant. This is the classical common-`p` mixture, before quantum transport. -/
 theorem designated_split_mixture_dilution_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ} (i : I)
-    (hn : 0 < S.n) (hm : 0 < S.m) (hr : S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hDpos : 1 ≤ S.D) (hC : 0 < S.C₁) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {k L : ℕ} (hS : S.PrefixGeometry hT L) (i : I) (hC : 0 < S.C₁)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -160,25 +131,20 @@ theorem designated_split_mixture_dilution_planeDomainGraph
     p * (∑ h : History S.K S.m S.M (k + 1),
       if ∃ g side, S.designatedSplitIncidence (S.state h g) L i side
       then historyWeight h else 0) ≤ 10 * (S.D : ℝ) / S.m := by
-  have ho := old_designated_split_dilution_planeDomainGraph hT S hgraph hdepth (k := k)
-    i hn hm hr hD hDpos hC hL hrows hclear
-  have hn' := state_designated_split_dilution_planeDomainGraph hT S hgraph hdepth (k := k + 1)
-    i hn hm hr hD hDpos hC hL hrows hclear
+  have ho := S.designated_split_dilution_planeDomainGraph (k := k) hS i hC hclear
+    S.isBandStatus_oldChargeState
+  have hn' := S.designated_split_dilution_planeDomainGraph (k := k + 1) hS i hC hclear
+    S.isBandStatus_state
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith
+  linarith only [hpo, hpn]
 
 open Classical in
 /-- A deterministic fill round also preserves dilution under its common mixture
 parameter: its old state is completed, and its new state is the next pre-charge state. -/
 theorem fill_split_mixture_dilution_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ} (i : I)
-    (hn : 0 < S.n) (hm : 0 < S.m) (hr : S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hDpos : 1 ≤ S.D) (hC : 0 < S.C₁) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {k L : ℕ} (hS : S.PrefixGeometry hT L) (i : I) (hC : 0 < S.C₁)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -188,13 +154,13 @@ theorem fill_split_mixture_dilution_planeDomainGraph
     p * (∑ h : History S.K S.m S.M k,
       if ∃ g side, S.designatedSplitIncidence (S.oldChargeState h g) L i side
       then historyWeight h else 0) ≤ 10 * (S.D : ℝ) / S.m := by
-  have ho := state_designated_split_dilution_planeDomainGraph hT S hgraph hdepth (k := k)
-    i hn hm hr hD hDpos hC hL hrows hclear
-  have hn' := old_designated_split_dilution_planeDomainGraph hT S hgraph hdepth (k := k)
-    i hn hm hr hD hDpos hC hL hrows hclear
+  have ho := S.designated_split_dilution_planeDomainGraph (k := k) hS i hC hclear
+    S.isBandStatus_state
+  have hn' := S.designated_split_dilution_planeDomainGraph (k := k) hS i hC hclear
+    S.isBandStatus_oldChargeState
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith
+  linarith only [hpo, hpn]
 
 end CollarScan
 
@@ -248,11 +214,11 @@ theorem front_intervals_opposite_disjoint {g g' r r' k : ℕ} {z : ℤ}
     ↓reduceIte, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hne hfar
   rcases lt_trichotomy g g' with hgg | hgg | hgg
   · have hgg' : (g : ℤ) + 1 ≤ g' := by exact_mod_cast hgg
-    nlinarith
+    nlinarith only [hr, hDpos, hD, hoff, hn1, hf1, hne, hfar, hgg]
   · have hrr := hsame hgg
     subst g'; subst r'; omega
   · have hgg' : (g' : ℤ) + 1 ≤ g := by exact_mod_cast hgg
-    nlinarith
+    nlinarith only [hr, hDpos, hD, hoff', hne, hfar, hgg]
 
 /-- At one actual history's offsets, a physical depth belongs to at most one
 band-side split interval during the prescribed horizon. -/
@@ -317,24 +283,23 @@ variable {I : Type*} [Fintype I] [LinearOrder I]
 
 open Classical in
 omit [LinearOrder I] in
-private theorem sum_card_incidence_le
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {t L μ : ℕ}
-    (offset : Fin S.K → Fin S.m) (σ : Fin S.K → PhysicalPartition ↥Λ)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (ht : t ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
-    (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+/-- The number of designated split incidences at all bands and both sides of a
+status is at most `10 K n D μ`. Multiplicity counts interaction labels, not
+anchor sites. -/
+theorem sum_card_designatedSplitIncidence_le_planeDomainGraph
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    (S : CollarScan ↥Λ I) {t L μ : ℕ} (hS : S.PrefixGeometry hT L)
+    {offset : Fin S.K → Fin S.m} {σ : Fin S.K → PhysicalPartition ↥Λ}
+    (hσ : ∀ g, S.IsBandStatus g (offset g) t (σ g))
+    (hn : 2 ≤ S.n) (ht : t ≤ S.n * S.m) (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m)
     (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hbound : ∀ g side i, S.designatedSplitIncidence (σ g) L i side →
-      S.front g (offset g) t side - S.r₀ ≤ orientedDepth S.depth side (S.anchor i) ∧
-      orientedDepth S.depth side (S.anchor i) ≤
-        S.front g (offset g) t side + S.D + 2 * S.r₀) :
+    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
     (∑ g : Fin S.K, ∑ side : Bool,
       (Finset.univ.filter fun i ↦ S.designatedSplitIncidence (σ g) L i side).card) ≤
       10 * S.K * S.n * S.D * μ := by
+  have hr := hS.radius_le
+  have hDpos := hS.one_le_D
   have hper (g : Fin S.K) (side : Bool) :
       (Finset.univ.filter fun i ↦ S.designatedSplitIncidence (σ g) L i side).card ≤
         5 * S.D * S.n * μ := by
@@ -344,16 +309,15 @@ private theorem sum_card_incidence_le
         chargeCandidates (orientedDepth S.depth side) S.anchor
           (j - S.r₀) (j + (S.D + 2 * S.r₀ : ℕ)) := by
       intro i hi
-      have hs := (Finset.mem_filter.mp hi).2
-      have hb := hbound g side i hs
+      have hb := (hσ g).incidence_anchor_bounds hS hclear (Finset.mem_filter.mp hi).2
       simpa only [mem_chargeCandidates, j, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
         add_assoc] using hb
     have hcount := card_chargeCandidates_le (orientedDepth S.depth side) S.anchor
       (j - S.r₀) (j + (S.D + 2 * S.r₀ : ℕ)) S.n μ
-      (fun d hd ↦ bandChargeInterval_row_bound S.depth hn hm g.isLt (offset g).isLt ht
-        (show S.r₀ ≤ S.D + 2 * S.r₀ by omega) hmargin hL
+      (fun d hd ↦ bandChargeInterval_row_bound S.depth hn (by omega) g.isLt (offset g).isLt ht
+        (show S.r₀ ≤ S.D + 2 * S.r₀ by omega) hmargin hS.bands_le
         (fun d hd ↦ by simpa only [depthRow, Finset.length_toList] using
-          depthRow_length_le_of_ambientRows hT hdepth hrows hd) side hd) hmult
+          depthRow_length_le_of_ambientRows hT hS.depth hS.rows hd) side hd) hmult
     have hlen : (j + (S.D + 2 * S.r₀ : ℕ) - (j - S.r₀) + 1).toNat ≤ 5 * S.D := by
       push_cast
       omega
@@ -363,60 +327,6 @@ private theorem sum_card_incidence_le
     _ ≤ ∑ _g : Fin S.K, ∑ _side : Bool, 5 * S.D * S.n * μ := by
       exact Finset.sum_le_sum fun g _ ↦ Finset.sum_le_sum fun side _ ↦ hper g side
     _ = _ := by simp; ring
-
-open Classical in
-/-- The number of actual designated split incidences at all bands and both sides
-is at most `10 K n D μ`. Multiplicity counts interaction labels, not anchor sites. -/
-theorem sum_card_state_designatedSplitIncidence_le_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
-    (h : History S.K S.m S.M k) (hn : 2 ≤ S.n) (hm : 2 ≤ S.m)
-    (hk : k ≤ S.n * S.m) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
-    (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    (∑ g : Fin S.K, ∑ side : Bool,
-      (Finset.univ.filter fun i ↦ S.designatedSplitIncidence (S.state h g) L i side).card) ≤
-      10 * S.K * S.n * S.D * μ := by
-  apply sum_card_incidence_le hT S hdepth h.1 (S.state h) hn hm hk hr hDpos hmargin hL
-    hrows hmult
-  intro g side i hs
-  have heq := S.designatedSupport_eq_ball_of_state_split h g side i hL hs
-  exact state_split_anchor_bounds_planeDomainGraph hT S hgraph hdepth h g side i
-    (by omega) hL hrows hclear
-    (by simpa only [designatedSplitIncidence, heq] using hs)
-
-open Classical in
-/-- The number of actual designated split incidences at all bands and both sides
-is at most `10 K n D μ`. Multiplicity counts interaction labels, not anchor sites. -/
-theorem sum_card_old_designatedSplitIncidence_le_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
-    (h : History S.K S.m S.M k) (hn : 2 ≤ S.n) (hm : 2 ≤ S.m)
-    (hk : k + 1 ≤ S.n * S.m) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
-    (hmargin : 4 * (S.D + 2 * S.r₀) ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    (∑ g : Fin S.K, ∑ side : Bool,
-      (Finset.univ.filter fun i ↦
-        S.designatedSplitIncidence (S.oldChargeState h g) L i side).card) ≤
-      10 * S.K * S.n * S.D * μ := by
-  apply sum_card_incidence_le hT S hdepth h.1 (S.oldChargeState h)
-    hn hm hk hr hDpos hmargin hL
-    hrows hmult
-  intro g side i hs
-  have heq := S.designatedSupport_eq_ball_of_split h g side i hL hs
-  exact old_split_anchor_bounds_planeDomainGraph hT S hgraph hdepth h g side i
-    (by omega) hL hrows hclear
-    (by simpa only [designatedSplitIncidence, heq] using hs)
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

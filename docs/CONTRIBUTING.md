@@ -33,7 +33,7 @@ type(scope): short description
 | `chore`    | Dependency bumps, linting, toolchain updates      |
 
 **Scope** is a shortened module path: `MPS/Symmetry`, `Channel`, `blueprint+docgen`,
-`MPS/Core`, etc. Omit the `TNLean/` prefix.
+`MPS/Transfer`, etc. Omit the `TNLean/` prefix.
 
 Examples:
 - `feat(MPS/CanonicalForm): assemble cyclic sectors at a common blocking length`

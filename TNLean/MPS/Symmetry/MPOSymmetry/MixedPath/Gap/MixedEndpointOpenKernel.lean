@@ -3,14 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+public import QICLean.Spectral.Gap.ReducingProjectionGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
 
 /-!
 # Exact open-chain kernels of the extended mixed interaction
@@ -27,17 +35,41 @@ Source: arXiv:2203.12563, Section 5, lines 1687–1692. These are fixed-volume
 kernel assertions; they do not infer a uniform path gap from continuity.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder InnerProductSpace Matrix
 
 namespace MPSTensor
+
+namespace MPOSymmetry
+
+/-- Two symmetric projections on a finite-dimensional complex inner-product space with equal
+kernels are equal. -/
+theorem symmetricProjections_eq_of_ker_eq
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {P Q : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection)
+    (hker : LinearMap.ker P = LinearMap.ker Q) : P = Q := by
+  apply hP.ext hQ
+  have hrange (R : E →ₗ[ℂ] E) (hR : R.IsSymmetricProjection) :
+      LinearMap.range R = (LinearMap.ker R)ᗮ := by
+    rw [← hR.isSymmetric.orthogonal_range, Submodule.orthogonal_orthogonal]
+  rw [hrange P hP, hrange Q hQ, hker]
+
+/-- Any parameter `γ ∈ [0, 1]` distinct from the endpoints `0` and `1` lies in `(0, 1)`. -/
+theorem mem_Ioo_of_not_endpoint {γ : unitInterval}
+    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
+    lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
+
+end MPOSymmetry
 
 variable {d R N : ℕ}
 
 /-- Join a cyclic window with the complementary coordinates of a full
 configuration. -/
-theorem cyclicCfg_eq_join_cyclicActiveBlock
+theorem replaceWindow_eq_join_cyclicActiveBlock
     (hRN : R ≤ N) (i : Fin N) (ω : Cfg d R) (τ : Cfg d N) :
-    cyclicCfg (Fin.pos i) R i ω τ =
+    replaceWindow R i τ ω =
       (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
         (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2) := by
   funext k
@@ -45,11 +77,11 @@ theorem cyclicCfg_eq_join_cyclicActiveBlock
   have hk : cyclicWindowIndexEquiv R N hRN i x = k := by simp [x]
   rcases x with r | r
   · rw [← hk, cyclicWindowIndexEquiv_inl]
-    change cyclicCfg (Fin.pos i) R i ω τ (cyclicForwardSite i r.val) =
+    change replaceWindow R i τ ω (cyclicForwardSite i r.val) =
       (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
         (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2)
         (cyclicForwardSite i r.val)
-    rw [cyclicCfg_cyclicForwardSite_apply (Fin.pos i) hRN,
+    rw [replaceWindow_cyclicForwardSite hRN,
       cyclicActiveBlockConfigEquiv_symm_apply_window]
   · rw [← hk, cyclicWindowIndexEquiv_inr]
     have hsite :
@@ -61,7 +93,7 @@ theorem cyclicCfg_eq_join_cyclicActiveBlock
     have hoff :
         ((cyclicForwardSite i (R + r.val)).val + N - i.val) % N = R + r.val := by
       simpa [cyclicForwardSite] using offset_mod_eq i.isLt (by omega : R + r.val < N)
-    rw [cyclicCfg, dite_eq_right (by rw [hoff]; omega)]
+    rw [replaceWindow, dite_eq_right (by rw [hoff]; omega)]
     have h := cyclicActiveBlockConfigEquiv_symm_apply_spectator hRN i
       (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).1
       (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2 r
@@ -72,17 +104,17 @@ active-block coordinate isometry. -/
 theorem withLpMap_cyclicRestrictₗ_eq_rightFiber
     (hRN : R ≤ N) (i : Fin N) (τ : Cfg d N)
     (v : EuclideanSpace ℂ (Cfg d N)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) v =
+    LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) v =
       ContinuousLinearMap.rightFiber
         (cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRN i v)
         (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2 := by
   apply PiLp.ext
   intro ω
-  change v (cyclicCfg (Fin.pos i) R i ω τ) =
+  change v (replaceWindow R i τ ω) =
     cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRN i v
       (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2)
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,
-    cyclicCfg_eq_join_cyclicActiveBlock]
+    replaceWindow_eq_join_cyclicActiveBlock]
 
 /-- Positivity identifies the kernel of the open-chain Hamiltonian of the translates of a local
 matrix with its individual nonwrapping local constraints. -/
@@ -92,7 +124,7 @@ theorem mem_ker_toEuclideanLin_hamiltonian_chainTranslates_iff
     v ∈ LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.chainTranslates R N h).hamiltonian) ↔
       ∀ i : NonwrappingStart R N, ∀ τ : Cfg d N,
-        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i.val) R i.val
+        LinearMap.withLpMap 2 (cyclicRestrictₗ R i.val
             τ) v ∈ LinearMap.ker (Matrix.toEuclideanLin h) := by
   have : NeZero N := ⟨by omega⟩
   have hterm (i : NonwrappingStart R N) : (Matrix.toEuclideanLin
@@ -167,14 +199,14 @@ theorem ker_hamiltonian_chainTranslates_inserted_eq
     · intro s hs τ
       have hlocal := hv ⟨⟨s, by omega⟩, hs⟩ τ
       rw [← insertedBoundaryMap_two A W, mem_range_insertedBoundaryMap_iff] at hlocal
-      change cyclicRestrictₗ (by omega) 2 ⟨s, by omega⟩ τ
+      change cyclicRestrictₗ 2 ⟨s, by omega⟩ τ
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ insertedGroundSpace A W 2 at hlocal
-      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at hlocal
+      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ hs] at hlocal
   · intro hv i τ
     rw [← insertedBoundaryMap_two A W, mem_range_insertedBoundaryMap_iff]
-    change cyclicRestrictₗ (Fin.pos i.val) 2 i.val τ
+    change cyclicRestrictₗ 2 i.val τ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ insertedGroundSpace A W 2
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.property]
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ i.property]
     exact contiguousRestrictₗ_insertedGroundSpace_mem A W (by omega) i.val.val i.property τ hv
 
 /-- The kernel of the actual open-chain sum has dimension `D²`, derived
@@ -204,63 +236,6 @@ theorem continuous_ker_hamiltonian_chainTranslates_inserted_starProjection
           )).starProjection := by
   simp_rw [ker_hamiltonian_chainTranslates_inserted_eq _ (hInj _) _ (hne _) hN]
   exact continuous_range_insertedBoundaryMap_starProjection A hA W hW hInj hne (by omega)
-
-/-- The actual mixed interaction has the extended boundary range as its
-open-chain kernel at every real parameter, including both endpoints.
-Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
-theorem mixedEndpoint_open_ker_eq
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian) =
-      (insertedBoundaryMap (mixedEndpointBase A₀ A₁)
-        (bondInterpolationMatrix D₀ D₁ γ) N).range := by
-  exact ker_hamiltonian_chainTranslates_inserted_eq _
-    (isInjective_mixedEndpointBase A₀ A₁ h₀ h₁) _
-    (bondInterpolationMatrix_ne_zero hD₀ hD₁ γ) hN
-
-/-- The mixed open-chain kernel has the constant dimension `(D₀ + D₁)²`
-through both endpoints. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem mixedEndpoint_open_ker_finrank
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)) =
-      (D₀ + D₁) * (D₀ + D₁) := by
-  rw [mixedEndpoint_open_ker_eq A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN]
-  exact finrank_mixedEndpoint_extendedBoundarySupport A₀ A₁ h₀ h₁ hD₀ hD₁ γ (by omega)
-
-/-- The open-chain Hamiltonian of the translates of the extended interaction has a nonzero
-kernel at every real parameter and every chain length at least two.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem groundSpace_mixedEndpoint_hamiltonian_chainTranslates_ne_bot
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    ManyBody.groundSpace (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian 0 ≠ ⊥ := by
-  rw [ManyBody.groundSpace_zero]
-  intro hbot
-  have h := mixedEndpoint_open_ker_finrank A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN
-  rw [hbot, finrank_bot] at h
-  have hpos : 0 < (D₀ + D₁) * (D₀ + D₁) := Nat.mul_pos (by omega) (by omega)
-  omega
-
-/-- Projection onto the kernel of the actual mixed open-chain sum is
-continuous at both endpoints for every fixed chain length at least two.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem continuous_mixedEndpoint_open_ker_starProjection
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hN : 2 ≤ N) :
-    Continuous fun γ : ℝ => (LinearMap.ker (Matrix.toEuclideanLin
-      (ManyBody.Interaction.chainTranslates 2 N
-        (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)).starProjection := by
-  simp_rw [mixedEndpoint_open_ker_eq A₀ A₁ h₀ h₁ hD₀ hD₁ _ hN]
-  exact continuous_mixedEndpoint_extendedBoundarySupport_starProjection
-    A₀ A₁ h₀ h₁ hD₀ hD₁ (by omega)
 
 end MPOSymmetry
 end MPSTensor

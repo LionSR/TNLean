@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Multi-Species PVBS Open-Chain Edge Bound States and Conjectured Gap Refutation
@@ -35,6 +42,8 @@ length `N ≥ 3`.
   Phys. Rev. B 86, 035149 (2012), arXiv:1112.4097, Section II, eqs. (1)–(8).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -47,32 +56,12 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 
 /-! ### Section 1: Duplicate-species orthogonality and spatial reversal duality -/
 
-private theorem mul_star_eq_norm_sq (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
-  rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
-private theorem posSemidef_open_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ)
-    (k : Fin (N + 1 - 2)) : ((Hopen q η N).term k).PosSemidef :=
-  Matrix.nonneg_iff_posSemidef.mp <|
-    Interaction.ofPlaceAlong_term_nonneg _
-      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-private theorem pvbsLocalStep_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    {a b : Fin (n + 1)} (hb : extP q b = 0) (x y : ℂ) : pvbsLocalStep q η a b x y = x := by
-  have hb0 : b ≠ 0 := fun h => by simp [h, pvbsMultiExtParam] at hb
-  unfold pvbsLocalStep; by_cases hab : a = b
-  · rw [ite_eq_left hab, ite_eq_right (hab ▸ hb0)]
-  · rw [ite_eq_right hab]; by_cases hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
-    · exact ite_eq_left hd
-    · rw [ite_eq_right hd]; simp only [hb, norm_zero, sq, mul_zero, add_zero, zero_mul, sub_zero]
-      exact mul_div_cancel_left₀ x (by simp only [hb, norm_zero, sq, mul_zero, add_zero] at hd
-                                       exact_mod_cast hd)
 private theorem pvbsLocalStep_rel_zero {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     {a b : Fin (n + 1)} (hab : a ≠ b) (hqa : extP q a ≠ 0) {x y : ℂ}
     (h0 : pvbsLocalStep q η a b x y = 0) : extP q a * x = extE η b a * extP q b * y := by
@@ -89,7 +78,8 @@ theorem pvbsMultiOpen_ker_apply_eq_zero_of_not_noDuplicateSpecies {q : Fin n →
     (hv : v ∈ ker (toEuclideanLin (Hopen q η N).hamiltonian)) {σ : Cfg (n + 1) N}
     (hdup : ¬ NoDuplicateSpecies σ) : v σ = 0 := by
   have hker :=
-    (Interaction.mem_ker_toEuclideanLin_hamiltonian_iff (posSemidef_open_term q η N)).mp hv
+    (Interaction.mem_ker_toEuclideanLin_hamiltonian_iff (posSemidef_pvbsMultiOpenInteraction_term q
+      η N)).mp hv
   unfold NoDuplicateSpecies at hdup; push Not at hdup
   obtain ⟨a, b, ha0, hab_eq, hne⟩ := hdup
   wlog hab : a < b generalizing a b
@@ -101,7 +91,7 @@ theorem pvbsMultiOpen_ker_apply_eq_zero_of_not_noDuplicateSpecies {q : Fin n →
     have hk0 := congrArg (fun w : MSpace n N => w σ) (hker ⟨z.val - 1, by omega⟩)
     rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN, PiLp.zero_apply,
       show (⟨z.val - 1 + 1, by omega⟩ : Fin N) = z from Fin.ext (by dsimp; omega),
-      pvbsLocalStep_right_zero q η hz0] at hk0
+      pvbsLocalStep_of_right_zero q η hz0] at hk0
     exact hk0
   · push Not at hzero
     have hstep : ∀ d : ℕ, ∀ (ρ : Cfg (n + 1) N) (x y : Fin N),
@@ -193,7 +183,7 @@ private theorem pvbsMultiSiteReverseEquiv_conj_apply (N : ℕ) (T : MSpace n N �
     (v : MSpace n N) (σ : Cfg (n + 1) N) :
     ((pvbsMultiSiteReverseEquiv n N).toLinearEquiv.conj T v) σ =
       T ((pvbsMultiSiteReverseEquiv n N).symm v) (σ ∘ Fin.rev) := by
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, ← LinearIsometryEquiv.coe_symm_toLinearEquiv]
   rw [pvbsMultiSiteReverseEquiv, LinearIsometryEquiv.piLpCongrLeft_apply]; rfl
 private theorem extP_inv (q : Fin n → ℂ) (a : Fin (n + 1)) :
@@ -256,7 +246,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
         (toEuclideanLin (Hopen q η N).hamiltonian) v) σ =
       toEuclideanLin (Hopen (fun i => (q i)⁻¹) (fun i j => η j i) N).hamiltonian v σ := by
   by_cases hN : 2 ≤ N
-  · rw [pvbsMultiSiteReverseEquiv_conj_apply, Interaction.hamiltonian, Interaction.hamiltonian,
+  · rw [pvbsMultiSiteReverseEquiv_conj_apply, LocalInteraction.hamiltonian,
+      LocalInteraction.hamiltonian,
       map_sum, map_sum]
     simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
       toEuclideanLin_pvbsMultiOpenInteraction_term_apply _ hη hN,
@@ -271,7 +262,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
       Fin.revPerm_apply]
     exact pvbsLocalStep_rev_eq q η (hnz _) (hnz _) _ _
   · have hH (q' : Fin n → ℂ) (η' : Fin n → Fin n → ℂ) : (Hopen q' η' N).hamiltonian = 0 := by
-      rw [Interaction.hamiltonian]; exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
+      rw [LocalInteraction.hamiltonian];
+        exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
     simp [hH]
 
 private theorem inner_pvbsMultiOpen_siteReverse_eq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -328,17 +320,17 @@ def pvbsEdgeTripletCfg {N : ℕ} (a b c : Fin n) : Cfg (n + 1) N :=
 def pvbsEdgeTripletPhase (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (a b : Fin n) : ℂ :=
   η a b * (q a / (‖q a‖ : ℂ)) / (q b / (‖q b‖ : ℂ))
 /-- Three-term left-edge trial state `2 |a,b,a,0⋯0⟩ + u |b,a,a,0⋯0⟩ + u* |a,a,b,0⋯0⟩`. -/
-def pvbsMultiLeftEdgeTriplet (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ) (_hN : 3 ≤ N)
+def pvbsMultiLeftEdgeTriplet (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ)
     (a b : Fin n) : MSpace n N :=
   let u := pvbsEdgeTripletPhase q η a b
   (2 : ℂ) • single (pvbsEdgeTripletCfg a b a) 1 +
     u • single (pvbsEdgeTripletCfg b a a) 1 + star u • single (pvbsEdgeTripletCfg a a b) 1
 /-- Three-term right-edge trial state obtained by site reversal from the left-edge triplet at
 `(q⁻¹, ηᵀ)`. -/
-def pvbsMultiRightEdgeTriplet (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ) (hN : 3 ≤ N)
+def pvbsMultiRightEdgeTriplet (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ)
     (a b : Fin n) : MSpace n N :=
   pvbsMultiSiteReverseEquiv n N
-    (pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N hN a b)
+    (pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N a b)
 
 section EdgeTriplet
 variable {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -366,9 +358,9 @@ private theorem pvbsMultiSiteReverseEquiv_single (N : ℕ) (σ : Cfg (n + 1) N) 
 
 /-- Explicit three-term expansion of `pvbsMultiRightEdgeTriplet` supported on sites
 `{N - 3, N - 2, N - 1}`: `2 |0⋯0,a,b,a⟩ + u |0⋯0,b,a,a⟩ + u* |0⋯0,a,a,b⟩`. -/
-theorem pvbsMultiRightEdgeTriplet_eq (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 3 ≤ N)
+theorem pvbsMultiRightEdgeTriplet_eq (hη : IsPVBSExchangePhase η) {N : ℕ}
     {a b : Fin n} (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    pvbsMultiRightEdgeTriplet q η N hN a b =
+    pvbsMultiRightEdgeTriplet q η N a b =
       let u := pvbsEdgeTripletPhase q η a b
       (2 : ℂ) • single (pvbsEdgeTripletCfg a b a ∘ Fin.rev) 1 +
         u • single (pvbsEdgeTripletCfg a a b ∘ Fin.rev) 1 +
@@ -381,7 +373,7 @@ theorem pvbsMultiRightEdgeTriplet_eq (hη : IsPVBSExchangePhase η) {N : ℕ} (h
     pvbsMultiSiteReverseEquiv_single, hph, star_star]; abel
 
 private theorem leftEdgeTriplet_eval {N : ℕ} (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     let u := pvbsEdgeTripletPhase q η a b
     Ψ (pvbsEdgeTripletCfg a b a) = 2 ∧
       Ψ (pvbsEdgeTripletCfg b a a) = u ∧ Ψ (pvbsEdgeTripletCfg a a b) = star u := by
@@ -393,9 +385,9 @@ private theorem leftEdgeTriplet_eval {N : ℕ} (hN : 3 ≤ N) {a b : Fin n} (hab
     hab.symm (Fin.succ_injective n (by simpa [pvbsEdgeTripletCfg] using congrFun h ⟨0, by omega⟩))
   refine ⟨?_, ?_, ?_⟩ <;> simp [pvbsMultiLeftEdgeTriplet, EuclideanSpace.single,
     h12, h12.symm, h13, h13.symm, h23, h23.symm]
-private theorem inner_leftEdgeTriplet_eq {N : ℕ} (hN : 3 ≤ N) (a b : Fin n) (w : MSpace n N) :
+private theorem inner_leftEdgeTriplet_eq {N : ℕ} (a b : Fin n) (w : MSpace n N) :
     let u := pvbsEdgeTripletPhase q η a b
-    ⟪pvbsMultiLeftEdgeTriplet q η N hN a b, w⟫_ℂ =
+    ⟪pvbsMultiLeftEdgeTriplet q η N a b, w⟫_ℂ =
       2 * w (pvbsEdgeTripletCfg a b a) + star u * w (pvbsEdgeTripletCfg b a a) +
         u * w (pvbsEdgeTripletCfg a a b) := by
   simp only [pvbsMultiLeftEdgeTriplet, inner_add_left, inner_smul_left,
@@ -405,11 +397,11 @@ private theorem inner_leftEdgeTriplet_eq {N : ℕ} (hN : 3 ≤ N) (a b : Fin n) 
 /-- The left-edge triplet has squared norm `6`. -/
 theorem norm_sq_pvbsMultiLeftEdgeTriplet (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 3 ≤ N)
     {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    ‖pvbsMultiLeftEdgeTriplet q η N hN a b‖ ^ 2 = 6 := by
+    ‖pvbsMultiLeftEdgeTriplet q η N a b‖ ^ 2 = 6 := by
   obtain ⟨hu2, hu2'⟩ := phase_mul_star hη hqa hqb
   obtain ⟨h1, h2, h3⟩ := leftEdgeTriplet_eval (q := q) (η := η) hN hab
-  have hinner : ⟪pvbsMultiLeftEdgeTriplet q η N hN a b,
-      pvbsMultiLeftEdgeTriplet q η N hN a b⟫_ℂ = 6 := by
+  have hinner : ⟪pvbsMultiLeftEdgeTriplet q η N a b,
+      pvbsMultiLeftEdgeTriplet q η N a b⟫_ℂ = 6 := by
     rw [inner_leftEdgeTriplet_eq, h1, h2, h3, hu2, hu2']; norm_num
   rw [inner_self_eq_norm_sq_to_K] at hinner
   exact Complex.ofReal_injective (by simpa using hinner)
@@ -417,14 +409,14 @@ theorem norm_sq_pvbsMultiLeftEdgeTriplet (hη : IsPVBSExchangePhase η) {N : ℕ
 /-- The right-edge triplet has squared norm `6`. -/
 theorem norm_sq_pvbsMultiRightEdgeTriplet (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 3 ≤ N)
     {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    ‖pvbsMultiRightEdgeTriplet q η N hN a b‖ ^ 2 = 6 := by
+    ‖pvbsMultiRightEdgeTriplet q η N a b‖ ^ 2 = 6 := by
   rw [pvbsMultiRightEdgeTriplet, LinearIsometryEquiv.norm_map]
   exact norm_sq_pvbsMultiLeftEdgeTriplet (isPVBSExchangePhase_transpose hη) hN hab
     (inv_ne_zero hqa) (inv_ne_zero hqb)
 
 private theorem leftEdgeTriplet_eq_zero_of_noDuplicateSpecies {N : ℕ} (hN : 3 ≤ N) {a b : Fin n}
     {σ : Cfg (n + 1) N} (hnd : NoDuplicateSpecies σ) :
-    pvbsMultiLeftEdgeTriplet q η N hN a b σ = 0 := by
+    pvbsMultiLeftEdgeTriplet q η N a b σ = 0 := by
   have h1 : σ ≠ pvbsEdgeTripletCfg a b a := fun h => absurd (congrArg Fin.val (hnd ⟨0, by omega⟩
     ⟨2, by omega⟩ (by simp [h, pvbsEdgeTripletCfg]) (by simp [h, pvbsEdgeTripletCfg]))) (by simp)
   have h2 : σ ≠ pvbsEdgeTripletCfg b a a := fun h => absurd (congrArg Fin.val (hnd ⟨1, by omega⟩
@@ -436,23 +428,51 @@ private theorem leftEdgeTriplet_eq_zero_of_noDuplicateSpecies {N : ℕ} (hN : 3 
 /-- The left-edge triplet is orthogonal to `ker H^{open}_{q, η, N}`. -/
 theorem pvbsMultiLeftEdgeTriplet_mem_orthogonal_ker (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) (a b : Fin n) :
-    pvbsMultiLeftEdgeTriplet q η N hN a b ∈ (ker (toEuclideanLin (Hopen q η N).hamiltonian))ᗮ :=
+    pvbsMultiLeftEdgeTriplet q η N a b ∈ (ker (toEuclideanLin (Hopen q η N).hamiltonian))ᗮ :=
   mem_orthogonal_ker_pvbsMultiOpen_of_support_not_noDuplicateSpecies hη fun _ hnd =>
     leftEdgeTriplet_eq_zero_of_noDuplicateSpecies hN hnd
 
 /-- The right-edge triplet is orthogonal to `ker H^{open}_{q, η, N}`. -/
 theorem pvbsMultiRightEdgeTriplet_mem_orthogonal_ker (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) (a b : Fin n) :
-    pvbsMultiRightEdgeTriplet q η N hN a b ∈
+    pvbsMultiRightEdgeTriplet q η N a b ∈
       (ker (toEuclideanLin (Hopen q η N).hamiltonian))ᗮ :=
   mem_orthogonal_ker_pvbsMultiOpen_of_support_not_noDuplicateSpecies hη fun σ hnd => by
     rw [pvbsMultiRightEdgeTriplet, pvbsMultiSiteReverseEquiv_apply]
     exact leftEdgeTriplet_eq_zero_of_noDuplicateSpecies hN fun x y hx hxy =>
       Fin.rev_injective (hnd (Fin.rev x) (Fin.rev y) hx hxy)
 
+private theorem edgeTripletCfg_comp_swap_zero {N : ℕ} (hN : 3 ≤ N) (a b c : Fin n) :
+    pvbsEdgeTripletCfg (N := N) a b c ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
+      pvbsEdgeTripletCfg b a c := by
+  funext x
+  rw [Function.comp_apply]
+  by_cases h0 : x = ⟨0, by omega⟩
+  · rw [h0, Equiv.swap_apply_left]; rfl
+  · by_cases h1 : x = ⟨0 + 1, by omega⟩
+    · rw [h1, Equiv.swap_apply_right]; rfl
+    · have h0' : x.val ≠ 0 := fun h => h0 (Fin.ext h)
+      have h1' : x.val ≠ 1 := fun h => h1 (Fin.ext h)
+      rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+      simp only [pvbsEdgeTripletCfg, h0', h1', ↓reduceIte]
+
+private theorem edgeTripletCfg_comp_swap_one {N : ℕ} (hN : 3 ≤ N) (a b c : Fin n) :
+    pvbsEdgeTripletCfg (N := N) a b c ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
+      pvbsEdgeTripletCfg a c b := by
+  funext x
+  rw [Function.comp_apply]
+  by_cases h0 : x = ⟨1, by omega⟩
+  · rw [h0, Equiv.swap_apply_left]; rfl
+  · by_cases h1 : x = ⟨1 + 1, by omega⟩
+    · rw [h1, Equiv.swap_apply_right]; rfl
+    · have h0' : x.val ≠ 1 := fun h => h0 (Fin.ext h)
+      have h1' : x.val ≠ 2 := fun h => h1 (Fin.ext h)
+      rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+      simp only [pvbsEdgeTripletCfg, h0', h1', ↓reduceIte]
+
 private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin ((Hopen q η N).term ⟨0, by omega⟩) Ψ⟫_ℂ +
       ⟪Ψ, toEuclideanLin ((Hopen q η N).term ⟨1, by omega⟩) Ψ⟫_ℂ).re =
       7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by
@@ -471,16 +491,12 @@ private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePha
     have hr (x : ℝ) : star (x : ℂ) = (x : ℂ) := Complex.conj_ofReal x
     simp only [star_mul, star_star, ← hη.conj_symm b a, hr] at h; linear_combination h
   have hsw01_1 : pvbsEdgeTripletCfg (N := N) a b a ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
-      pvbsEdgeTripletCfg b a a := funext fun x => by
-    simp only [Function.comp_apply, Equiv.swap_apply_def, pvbsEdgeTripletCfg, Fin.ext_iff]
-    split_ifs <;> simp_all
+      pvbsEdgeTripletCfg b a a := edgeTripletCfg_comp_swap_zero hN a b a
   have hsw01_2 : pvbsEdgeTripletCfg (N := N) b a a ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
       pvbsEdgeTripletCfg a b a := funext fun x => by
     rw [← hsw01_1, Function.comp_apply, Function.comp_apply, Equiv.swap_apply_self]
   have hsw12_1 : pvbsEdgeTripletCfg (N := N) a b a ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
-      pvbsEdgeTripletCfg a a b := funext fun x => by
-    simp only [Function.comp_apply, Equiv.swap_apply_def, pvbsEdgeTripletCfg, Fin.ext_iff]
-    split_ifs <;> simp_all
+      pvbsEdgeTripletCfg a a b := edgeTripletCfg_comp_swap_one hN a b a
   have hsw12_3 : pvbsEdgeTripletCfg (N := N) a a b ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
       pvbsEdgeTripletCfg a b a := funext fun x => by
     rw [← hsw12_1, Function.comp_apply, Function.comp_apply, Equiv.swap_apply_self]
@@ -519,7 +535,7 @@ private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePha
 
 private theorem inner_leftEdgeTriplet_bond_two (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 4 ≤ N)
     {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N (by omega) a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin ((Hopen q η N).term ⟨2, by omega⟩) Ψ⟫_ℂ).re =
       5 * (‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2)) + ‖q b‖ ^ 2 / (1 + ‖q b‖ ^ 2) := by
   intro Ψ; let u := pvbsEdgeTripletPhase q η a b
@@ -552,7 +568,7 @@ private theorem inner_leftEdgeTriplet_bond_two (hη : IsPVBSExchangePhase η) {N
 
 private theorem inner_leftEdgeTriplet_bond_ge_three (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) (a b : Fin n) (k : Fin (N + 1 - 2)) (hk : 3 ≤ k.val) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     ⟪Ψ, toEuclideanLin ((Hopen q η N).term k) Ψ⟫_ℂ = 0 := by
   intro Ψ
   have h0 (p r t : Fin n) (x : Fin N) (hx : 3 ≤ x.val) :
@@ -571,11 +587,11 @@ private theorem inner_leftEdgeTriplet_bond_ge_three (hη : IsPVBSExchangePhase �
 `Re ⟨Ψ_left, H^{open}_3 Ψ_left⟩ = 7 - 8 ‖q a‖ ‖q b‖ / (‖q a‖² + ‖q b‖²)`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_three (hη : IsPVBSExchangePhase η) {a b : Fin n}
     (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η 3 le_rfl a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η 3 a b
     (⟪Ψ, toEuclideanLin (Hopen q η 3).hamiltonian Ψ⟫_ℂ).re =
       7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by
   intro Ψ
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
     show (∑ k : Fin (3 + 1 - 2), ⟪Ψ, toEuclideanLin ((Hopen q η 3).term k) Ψ⟫_ℂ) =
       ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨0, by omega⟩) Ψ⟫_ℂ +
         ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨1, by omega⟩) Ψ⟫_ℂ by
@@ -585,7 +601,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_three (hη : IsPVBSExchangePhase 
 /-- Exact Rayleigh quotient of `pvbsMultiLeftEdgeTriplet` on every chain of length `N ≥ 4`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 4 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N (by omega) a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re =
       (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2)) +
         5 / 6 * (‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2)) +
@@ -606,7 +622,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (hη : IsPVBSExchangeP
     rw [Finset.sum_insert (by simp [k0, k1, k2, Fin.ext_iff]),
       Finset.sum_insert (by simp [k1, k2, Fin.ext_iff]), Finset.sum_singleton]; ring
   have hd : ‖q a‖ ^ 2 + ‖q b‖ ^ 2 ≠ 0 := by have := norm_pos_iff.mpr hqa; positivity
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
     inner_leftEdgeTriplet_bond_zero_add_one hη (by omega) hab hqa hqb,
     inner_leftEdgeTriplet_bond_two hη hN hab hqa hqb,
     norm_sq_pvbsMultiLeftEdgeTriplet hη (by omega) hab hqa hqb]
@@ -615,7 +631,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (hη : IsPVBSExchangeP
 /-- Unified `∀ N ≥ 3` Rayleigh quotient upper bound for `pvbsMultiLeftEdgeTriplet`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_le (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re ≤
       (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2)) +
         5 / 6 * (‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2)) +
@@ -629,14 +645,14 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_le (hη : IsPVBSExchangePhase η)
     have hd : ‖q a‖ ^ 2 + ‖q b‖ ^ 2 ≠ 0 := by have := norm_pos_iff.mpr hqa; positivity
     have heq : (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2))) * 6 =
         7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by field_simp [hd]; ring
-    linarith [show 0 ≤ ‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2) by positivity,
+    linarith only [heq, show 0 ≤ ‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2) by positivity,
       show 0 ≤ ‖q b‖ ^ 2 / (1 + ‖q b‖ ^ 2) by positivity]
 
 /-- Equal-modulus (`‖q a‖ = ‖q b‖ = r > 0`) left-edge Rayleigh bound `≤ (1/2 + r²/(1+r²)) ‖Ψ‖²`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_le_of_norm_eq (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) {r : ℝ} (hr : 0 < r) (ha : ‖q a‖ = r)
     (hb : ‖q b‖ = r) :
-    let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiLeftEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re ≤
       (1 / 2 + r ^ 2 / (1 + r ^ 2)) * ‖Ψ‖ ^ 2 := by
   have hle := re_inner_pvbsMultiOpen_leftEdgeTriplet_le hη hN hab
@@ -647,12 +663,12 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_le_of_norm_eq (hη : IsPVBSExchan
     using hle
 
 private theorem inner_rightEdgeTriplet_eq_left_inv (hη : IsPVBSExchangePhase η) {N : ℕ}
-    (hN : 3 ≤ N) {a b : Fin n} (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    ⟪pvbsMultiRightEdgeTriplet q η N hN a b,
-        toEuclideanLin (Hopen q η N).hamiltonian (pvbsMultiRightEdgeTriplet q η N hN a b)⟫_ℂ =
-      ⟪pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N hN a b,
+    {a b : Fin n} (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
+    ⟪pvbsMultiRightEdgeTriplet q η N a b,
+        toEuclideanLin (Hopen q η N).hamiltonian (pvbsMultiRightEdgeTriplet q η N a b)⟫_ℂ =
+      ⟪pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N a b,
         toEuclideanLin (Hopen (fun i => (q i)⁻¹) (fun i j => η j i) N).hamiltonian
-          (pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N hN a b)⟫_ℂ := by
+          (pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N a b)⟫_ℂ := by
   refine inner_pvbsMultiOpen_siteReverse_eq hη _ fun σ hσ x => ?_
   have hcfg (p r t : Fin n) (hp : q p ≠ 0) (hr : q r ≠ 0) (ht : q t ≠ 0) :
       extP q (pvbsEdgeTripletCfg (N := N) p r t x) ≠ 0 := by
@@ -679,14 +695,14 @@ private theorem triplet_coeff_inv_eq {ra rb : ℝ} (ha : ra ≠ 0) (hb : rb ≠ 
 /-- Exact Rayleigh quotient of `pvbsMultiRightEdgeTriplet` on every chain of length `N ≥ 4`. -/
 theorem re_inner_pvbsMultiOpen_rightEdgeTriplet_of_four_le (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 4 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiRightEdgeTriplet q η N (by omega) a b
+    let Ψ := pvbsMultiRightEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re =
       (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2)) +
         5 / 6 * (1 / (1 + ‖q a‖ ^ 2)) + 1 / 6 * (1 / (1 + ‖q b‖ ^ 2))) * ‖Ψ‖ ^ 2 := by
   intro Ψ
-  rw [inner_rightEdgeTriplet_eq_left_inv hη (by omega) hqa hqb,
+  rw [inner_rightEdgeTriplet_eq_left_inv hη hqa hqb,
     show ‖Ψ‖ ^ 2 = ‖pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N
-      (by omega) a b‖ ^ 2 by simp [Ψ, pvbsMultiRightEdgeTriplet],
+      a b‖ ^ 2 by simp [Ψ, pvbsMultiRightEdgeTriplet],
     re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (isPVBSExchangePhase_transpose hη) hN hab
       (inv_ne_zero hqa) (inv_ne_zero hqb)]
   simp only [norm_inv]
@@ -695,13 +711,13 @@ theorem re_inner_pvbsMultiOpen_rightEdgeTriplet_of_four_le (hη : IsPVBSExchange
 /-- Unified `∀ N ≥ 3` Rayleigh quotient upper bound for `pvbsMultiRightEdgeTriplet`. -/
 theorem re_inner_pvbsMultiOpen_rightEdgeTriplet_le (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
-    let Ψ := pvbsMultiRightEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiRightEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re ≤
       (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2)) +
         5 / 6 * (1 / (1 + ‖q a‖ ^ 2)) + 1 / 6 * (1 / (1 + ‖q b‖ ^ 2))) * ‖Ψ‖ ^ 2 := by
   intro Ψ
-  rw [inner_rightEdgeTriplet_eq_left_inv hη hN hqa hqb,
-    show ‖Ψ‖ ^ 2 = ‖pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N hN a b‖ ^ 2
+  rw [inner_rightEdgeTriplet_eq_left_inv hη hqa hqb,
+    show ‖Ψ‖ ^ 2 = ‖pvbsMultiLeftEdgeTriplet (fun i => (q i)⁻¹) (fun i j => η j i) N a b‖ ^ 2
       by simp [Ψ, pvbsMultiRightEdgeTriplet]]
   refine (re_inner_pvbsMultiOpen_leftEdgeTriplet_le (isPVBSExchangePhase_transpose hη) hN hab
     (inv_ne_zero hqa) (inv_ne_zero hqb)).trans_eq ?_
@@ -713,7 +729,7 @@ theorem re_inner_pvbsMultiOpen_rightEdgeTriplet_le (hη : IsPVBSExchangePhase η
 theorem re_inner_pvbsMultiOpen_rightEdgeTriplet_le_of_norm_eq (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) {r : ℝ} (hr : 0 < r) (ha : ‖q a‖ = r)
     (hb : ‖q b‖ = r) :
-    let Ψ := pvbsMultiRightEdgeTriplet q η N hN a b
+    let Ψ := pvbsMultiRightEdgeTriplet q η N a b
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re ≤
       (1 / 2 + 1 / (1 + r ^ 2)) * ‖Ψ‖ ^ 2 := by
   have hle := re_inner_pvbsMultiOpen_rightEdgeTriplet_le hη hN hab
@@ -783,7 +799,9 @@ theorem not_isGapped_pvbsMultiOpen_conjectured_left (hn : 2 ≤ n) (hη : IsPVBS
       field_simp [hden.ne']; ring,
     show (1 - r) ^ 2 / (1 + r ^ 2) = (2 * (1 - r) ^ 2) / (2 * (1 + r ^ 2)) by field_simp [hden.ne'],
     div_lt_div_iff_of_pos_right (by positivity)]
-  nlinarith [Real.sqrt_nonneg 5]
+  have h : (r + 2) ^ 2 < Real.sqrt 5 ^ 2 :=
+    pow_lt_pow_left₀ (by linarith only [hr]) (by linarith only [hr0]) two_ne_zero
+  linarith only [h, hsq5]
 
 /-- **Right-edge refutation of the Bachmann--Nachtergaele conjectured open-chain gap**
 (`arXiv:1112.4097`, Section II, following eq. (8)): for `n ≥ 2`, admissible `η`, uniform modulus
@@ -794,8 +812,8 @@ theorem not_isGapped_pvbsMultiOpen_conjectured_right (hn : 2 ≤ n) (hη : IsPVB
   have hr0 : 0 < r := by linarith [Real.sqrt_nonneg 5]
   have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
   have hr_inv : r⁻¹ < Real.sqrt 5 - 2 := by
-    rw [inv_lt_comm₀ hr0 (by nlinarith [Real.sqrt_nonneg 5])]
-    exact hr.trans_eq' (eq_inv_of_mul_eq_one_left (by nlinarith))
+    rw [inv_lt_comm₀ hr0 (sub_pos.mpr ((Real.lt_sqrt (by norm_num)).mpr (by norm_num)))]
+    exact hr.trans_eq' (eq_inv_of_mul_eq_one_left (by linear_combination hsq5))
   have hgap_eq : (1 - r) ^ 2 / (1 + r ^ 2) = (1 - r⁻¹) ^ 2 / (1 + r⁻¹ ^ 2) := by
     have h1 : 1 + r ^ 2 ≠ 0 := by positivity
     field_simp [hr0.ne', h1]; ring

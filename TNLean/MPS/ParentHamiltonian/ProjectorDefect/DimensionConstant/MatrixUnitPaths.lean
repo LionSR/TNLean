@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-import Mathlib.Data.Matrix.Basis
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Physical path vectors for weighted matrix-unit tensors
@@ -32,6 +34,8 @@ is equivalent to inserting the corresponding matrix-unit boundary.
 The inner-product formulas for marked paths turn scalar contractions into
 unit-vector and ground-space orthogonality certificates.
 -/
+
+@[expose] public section
 
 section
 
@@ -87,8 +91,11 @@ theorem inner_pathVector (t z z' : Matrix (Fin k) (Fin k) ℝ) (a f : Fin k) :
     ⟪pathVector t z a f, pathVector t z' a f⟫_ℂ =
       ((∑ b, ∑ c, ∑ e, z b e * z' b e *
         (t a b * t b c * t c e * t e f) ^ 2 : ℝ) : ℂ) := by
-  simp [pathVector, sum_inner, inner_sum, EuclideanSpace.inner_single_left,
-    pathConfig_eq_iff, ite_and, pow_two, mul_left_comm, mul_comm]
+  simp only [pathVector, mul_comm, mul_left_comm, Complex.ofReal_mul, inner_sum, sum_inner,
+    EuclideanSpace.inner_single_left, map_mul, Complex.conj_ofReal, PiLp.single_apply,
+    pathConfig_eq_iff, and_true, true_and, ite_and, mul_ite, mul_zero, Finset.sum_ite_irrel,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero, pow_two,
+    Complex.ofReal_sum]
 
 /-- Evaluation of an open-boundary vector on a consistent physical path. -/
 theorem groundSpaceMap_pathConfig (t : Matrix (Fin k) (Fin k) ℝ)
@@ -108,7 +115,8 @@ theorem inner_pathVector_groundSpaceMap (t z : Matrix (Fin k) (Fin k) ℝ)
         (t a b * t b c * t c e * t e f) ^ 2 : ℝ) : ℂ) * X f a := by
   simp only [pathVector, sum_inner, EuclideanSpace.inner_single_left,
     groundSpaceMap_pathConfig]
-  simp [pow_two, Finset.sum_mul, mul_assoc]
+  simp only [mul_assoc, Complex.ofReal_mul, map_mul, Complex.conj_ofReal, pow_two,
+    Complex.ofReal_sum, Finset.sum_mul]
 
 /-- A mark at the first internal vertex is a physical-coordinate multiplier
 on the first edge. -/
@@ -150,12 +158,10 @@ namespace MPSTensor.FNWDimensionConstant
 
 /-- Nonzero weights retain every matrix unit in the span of the letters. -/
 theorem matrixUnitTensor_isInjective {k : ℕ} (t : Matrix (Fin k) (Fin k) ℝ)
-    (ht : ∀ i j, t i j ≠ 0) : Kraus.IsInjective (matrixUnitTensor t) := by
-  apply Submodule.eq_top_of_forall_single_mem
-  intro i j
-  simpa [Matrix.smul_single, ht i j] using
-    (Submodule.span ℂ (Set.range (matrixUnitTensor t))).smul_mem (t i j : ℂ)⁻¹
-      (Submodule.subset_span (Set.mem_range_self (finProdFinEquiv (i, j))))
+    (ht : ∀ i j, t i j ≠ 0) : Kraus.IsInjective (matrixUnitTensor t) :=
+  isInjective_of_letter_eq_smul_single fun i j =>
+    ⟨finProdFinEquiv (i, j), t i j, Complex.ofReal_ne_zero.2 (ht i j), by
+      simp [matrixUnitTensor, Matrix.smul_single]⟩
 
 /-- Unit column sums of the squared weights give trace preservation. -/
 theorem matrixUnitTensor_isTP {k : ℕ} (t : Matrix (Fin k) (Fin k) ℝ)
@@ -188,8 +194,12 @@ theorem pathVector_one_eq_groundSpaceMap (t : Matrix (Fin k) (Fin k) ℝ)
   ext σ
   simp only [pathVector, WithLp.ofLp_sum, Finset.sum_apply, one_mul,
     groundSpaceMap_apply, List.ofFn_succ, Kraus.evalWord]
-  simp [pathConfig, funext_iff, Fin.forall_fin_succ,
-    matrixUnitTensor, Matrix.mul_apply, Matrix.single_apply]
+  simp only [pathConfig, Complex.ofReal_mul, PiLp.single_apply, funext_iff, Fin.forall_fin_succ,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Matrix.cons_val_fin_one, Fin.reduceSucc, IsEmpty.forall_iff, and_true,
+    matrixUnitTensor, finProdFinEquiv_symm_apply, List.ofFn_zero, Kraus.evalWord_nil, mul_one,
+    Matrix.single_mul_mul_single, Matrix.mul_apply, Matrix.single_apply, mul_ite, ite_mul, zero_mul,
+    mul_zero]
   simp only [← finProdFinEquiv.symm_apply_eq, Prod.ext_iff]
   simp [Matrix.trace, Matrix.single_apply, ite_and]
   split_ifs <;> simp_all [mul_assoc]

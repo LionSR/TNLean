@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Literal CPSV canonical forms under positive physical blocking
@@ -41,6 +46,8 @@ letterwise reconstruction, not only equality of closed-chain coefficients.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Section 2.3,
   lines 214--245 and eq. `II_CF1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -217,7 +224,7 @@ noncomputable def block {A : MPTensor α (Fin D)}
     obtain ⟨Λ, hΛpos, hΛdiag, hΛfix⟩ := data.blocks_fixed_point k
     exact ⟨Λ, hΛpos, hΛdiag, by
       change Kraus.mapLM (Kraus.block (data.blocks k) p) Λ = Λ
-      rw [Kraus.transferMap_block, Module.End.pow_apply, Function.iterate_fixed hΛfix]⟩
+      rw [Kraus.transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hΛfix]⟩
 
 end CanonicalFormIIData
 
@@ -248,8 +255,7 @@ preserved.
 
 This is the finite-family analogue of
 `exists_pos_block_isInjective_of_tp_primitive_irreducible`, stated so
-that the consumer can feed the resulting prepared blocks into the
-`SectorBNT` prepared-block supplier.
+that the prepared blocks satisfy the hypotheses of the prepared-block theorems.
 
 Paper anchor: CPSV16 §II.C discussion around blocking to common normal form
 (Cirac–Pérez-García–Schuch–Verstraete, arXiv:1606.00608, Section II.C,

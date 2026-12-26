@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The pure one-particle projector on adjacent windows
@@ -18,6 +24,8 @@ This is a component of the finite-prefix investigation of SPWC10,
 arXiv:0909.5347, Theorem 5, lines 850--880. It makes no assertion about a
 full model with a unique ground state at every volume.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody.Interaction (translationInvariant)
@@ -84,30 +92,30 @@ theorem eq_zero_of_pvbsPureWindow_adjacent_terms_eq_zero
   have hleft (c : Fin 2) : ∃ f : ℂ, ∀ σ : Cfg 2 (N + 2),
       ψ (Fin.snoc σ c) = f * pvbsEdge q (N + 2) σ := by
     obtain ⟨f, hf⟩ := (toEuclideanLin_pvbsPureWindowInteraction_apply_eq_zero_iff q
-      (N + 2) (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) (N + 2) ⟨0, by omega⟩ (Fin.snoc 0
+      (N + 2) (LinearMap.withLpMap 2 (cyclicRestrictₗ (N + 2) ⟨0, by omega⟩ (Fin.snoc 0
           c)) ψ)).mp
         (hsections₀ (Fin.snoc 0 c))
     refine ⟨f, fun σ ↦ ?_⟩
-    have hcfg : cyclicCfg (by omega) (N + 2) (⟨0, by omega⟩ : Fin (N + 3))
-        σ (Fin.snoc 0 c) = Fin.snoc σ c := by
-      rw [cyclicCfg_eq_contiguousCfg (by omega) (by omega) (by simp)]
+    have hcfg : replaceWindow (N + 2) (⟨0, by omega⟩ : Fin (N + 3))
+        (Fin.snoc 0 c) σ = Fin.snoc σ c := by
+      rw [replaceWindow_eq_contiguousCfg (by simp)]
       funext k
       refine Fin.lastCases ?_ (fun j ↦ ?_) k
       · simp [contiguousCfg]
       · simp [contiguousCfg, j.isLt]
     have hσ := hf σ
-    change ψ (cyclicCfg (by omega) (N + 2) ⟨0, by omega⟩ σ (Fin.snoc 0 c)) = _ at hσ
+    change ψ (replaceWindow (N + 2) ⟨0, by omega⟩ (Fin.snoc 0 c) σ) = _ at hσ
     rwa [hcfg] at hσ
   have hright (a : Fin 2) : ∃ g : ℂ, ∀ σ : Cfg 2 (N + 2),
       ψ (Fin.cons a σ) = g * pvbsEdge q (N + 2) σ := by
     obtain ⟨g, hg⟩ := (toEuclideanLin_pvbsPureWindowInteraction_apply_eq_zero_iff q
-      (N + 2) (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) (N + 2) ⟨1, by omega⟩ (Fin.cons a
+      (N + 2) (LinearMap.withLpMap 2 (cyclicRestrictₗ (N + 2) ⟨1, by omega⟩ (Fin.cons a
           0)) ψ)).mp
         (hsections₁ (Fin.cons a 0))
     refine ⟨g, fun σ ↦ ?_⟩
-    have hcfg : cyclicCfg (by omega) (N + 2) (⟨1, by omega⟩ : Fin (N + 3))
-        σ (Fin.cons a 0) = Fin.cons a σ := by
-      rw [cyclicCfg_eq_contiguousCfg (by omega) (by omega) (by simp; omega)]
+    have hcfg : replaceWindow (N + 2) (⟨1, by omega⟩ : Fin (N + 3))
+        (Fin.cons a 0) σ = Fin.cons a σ := by
+      rw [replaceWindow_eq_contiguousCfg (by simp; omega)]
       funext k
       refine Fin.cases ?_ (fun j ↦ ?_) k
       · simp [contiguousCfg]
@@ -118,7 +126,7 @@ theorem eq_zero_of_pvbsPureWindow_adjacent_terms_eq_zero
           simp only [Fin.val_succ]; omega)]
         exact congrArg σ (Fin.ext (by simp))
     have hσ := hg σ
-    change ψ (cyclicCfg (by omega) (N + 2) ⟨1, by omega⟩ σ (Fin.cons a 0)) = _ at hσ
+    change ψ (replaceWindow (N + 2) ⟨1, by omega⟩ (Fin.cons a 0) σ) = _ at hσ
     rwa [hcfg] at hσ
   have hraw := eq_zero_of_pvbsEdge_overlapping_sections q hq ψ.ofLp hleft hright
   apply PiLp.ext
@@ -140,7 +148,7 @@ theorem eq_zero_of_pvbsPureWindowHamiltonian_eq_zero
         (translationInvariant M (pvbsPureWindowInteraction q (N + 2))).hamiltonian ψ = 0) :
     ψ = 0 := by
   have : NeZero M := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum] at hzero
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum] at hzero
   have hterms := (WeightedPositiveKernel.apply_sum_eq_zero_iff
     (fun i : Fin M ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr

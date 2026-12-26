@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.RationalCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergy
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
 /-!
@@ -29,6 +30,8 @@ denominators belonging to different terms.
 
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 
@@ -227,11 +230,11 @@ theorem HasGaussianIntegerDenominator.height_of_norm_le {M R : ℕ} {z : ℂ}
   · change z.re = (((a.re : ℚ) / M : ℚ) : ℝ)
     rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
     apply (eq_div_iff hMreal).mpr
-    nlinarith only [hre]
+    linarith only [hre]
   · change z.im = (((a.im : ℚ) / M : ℚ) : ℝ)
     rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
     apply (eq_div_iff hMreal).mpr
-    nlinarith only [him]
+    linarith only [him]
 
 /-- A real norm bound gives a coordinate-height bound with its natural ceiling. -/
 theorem HasGaussianIntegerDenominator.height_of_norm_le_real {M : ℕ} {R : ℝ} {z : ℂ}
@@ -316,7 +319,7 @@ theorem OBCChainTensor.exists_common_localEnergy_parameter_denominator
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     have hA := OBCChainTensor.card_parameterIndex_le A
     have hB := OBCChainTensor.card_parameterIndex_le B
-    nlinarith only [hA, hB]
+    linarith only [hA, hB]
   refine ⟨M, hM, hbound.trans (Nat.pow_le_pow_right hH (Nat.mul_le_mul_left 2 hcard)),
     ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [z, ↓reduceIte] using hclear (Sum.inl (0 : Fin 2))

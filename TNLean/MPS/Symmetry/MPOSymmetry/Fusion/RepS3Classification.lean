@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Classification of the dual nonnegative integer representations of `Rep(S₃)`
@@ -49,6 +53,8 @@ multiplicities. Documented in `docs/paper-gaps/glm23_reps3_su24_module_list.tex`
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -98,7 +104,7 @@ theorem repS3_of_ne
     have hwfix : σ w = w := by
       by_contra hne
       simp only [hne, ↓reduceIte] at h3
-      nlinarith
+      nlinarith only [h3]
     simp only [hwfix, ↓reduceIte] at hrw h3
     have hww : T w w = 1 := by
       have h := hoff x w (Ne.symm hwx) hwy
@@ -176,7 +182,7 @@ theorem repS3_of_eq
     have hxw1 : T x w = 1 := by
       rcases Nat.lt_or_ge (T x w) 2 with h | h
       · omega
-      · nlinarith
+      · nlinarith only [h2', h]
     -- a second neighbour
     have hex' : ∃ v, v ≠ x ∧ v ≠ w ∧ T x v ≠ 0 := by
       by_contra hne
@@ -197,7 +203,7 @@ theorem repS3_of_eq
     have hxv1 : T x v = 1 := by
       rcases Nat.lt_or_ge (T x v) 2 with h | h
       · omega
-      · nlinarith
+      · nlinarith only [h3, h]
     have hx0 : ∀ z, z ≠ x → z ≠ w → z ≠ v → T x z = 0 := fun z hzx hzw hzv =>
       mul_self_eq_zero.mp (eq_zero_of_sum_le_three (f := fun z => T x z * T x z)
         (Ne.symm hwx) (Ne.symm hvx) (Ne.symm hvw)
@@ -217,7 +223,7 @@ theorem repS3_of_eq
     have hTvw : T v w = T w v := hT v w
     simp only [hTwx, hxv1] at hwv3
     have hwv1 : 1 ≤ T w v := by omega
-    have hdiag : T w w + T v v = 0 := by nlinarith
+    have hdiag : T w w + T v v = 0 := by nlinarith only [hwv3]
     have hww : T w w = 0 := by omega
     have hvv : T v v = 0 := by omega
     rw [hww, hTvw] at hxw'
@@ -365,7 +371,7 @@ private theorem repS3_summand_of_ne {σ : κ → κ}
   · left
     refine ⟨![x, σ x], isNIMRepSummand_repS3_of (π := ![1, 0]) rfl
       (fun i j => by fin_cases i <;> fin_cases j <;> rfl) hunit hσ
-      (injective_vecCons_two hxy) (fun i => ?_) (fun i z hz => ?_) (fun i j => ?_), 0, rfl⟩
+      (Matrix.injective_pair_iff_ne.2 hxy) (fun i => ?_) (fun i z hz => ?_) (fun i j => ?_), 0, rfl⟩
     · fin_cases i <;> simp [hσσ]
     · have hz0 : z ≠ x := by simpa using ne_of_notMem_range hz 0
       have hz1 : z ≠ σ x := by simpa using ne_of_notMem_range hz 1

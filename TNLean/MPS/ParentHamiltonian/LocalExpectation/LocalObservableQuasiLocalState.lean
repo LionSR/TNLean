@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
-import TNLean.QCA.State.CompatibleLocalState
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
+public import TNLean.QCA.State.CompatibleLocalState
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The quasi-local MPS expectation
@@ -20,8 +23,11 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.1)--(3.2b), interpreted as compatible local expectations.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open SpinChain
+open SpinSystem (localInclusion localInclusion_refl)
 
 namespace MPSTensor
 
@@ -80,9 +86,9 @@ noncomputable def localMPSState (A : MPTensor α (Fin D))
     (htr : Matrix.trace ρ ≠ 0) : CompatibleLocalState α where
   functional := localObservableExpectation A ρ
   compatible := fun _ _ h X => localObservableExpectation_localInclusion A ρ hTP hfix h X
-  norm_le := localObservableExpectation_norm_le A hρ hfix htr
-  map_one := localObservableExpectation_one A ρ hfix htr
-  nonneg_star_mul_self := localObservableExpectation_nonneg_star_mul_self A hρ
+  norm_le := by exact localObservableExpectation_norm_le A hρ hfix htr
+  map_one := by exact localObservableExpectation_one A ρ hfix htr
+  nonneg_star_mul_self := by exact localObservableExpectation_nonneg_star_mul_self A hρ
 
 /-- On a consecutive interval the local state is the trace insertion
 expectation in numbered coordinates. Source: Nachtergaele,

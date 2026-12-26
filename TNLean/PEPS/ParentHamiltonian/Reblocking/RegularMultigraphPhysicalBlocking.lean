@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.RegularBlocking
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import QICLean.Representation.Permutation.RegularBlocking
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.Algebra.Kronecker.MaximallyEntangled
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Physical bond separation on directed multigraphs with edge-dependent bundles
@@ -45,6 +51,8 @@ Source: SCP10, arXiv:1001.3807, Observations 6.4–6.5,
 Definition 5.6, lines 1515–1525.
 See `docs/paper-gaps/scp10_general_group_physical_blocking.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -626,7 +634,7 @@ theorem regularMultigraphPhysicalDisentangler_apply_eq_piKronecker
     LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply,
     regularMultigraphBlocking_eq_piKronecker, Matrix.mulVec_mulVec, Matrix.piKronecker_mul]
 
-section Capstones
+section ClosureIsometry
 
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex] [DecidableEq Edge]
 variable [Group G] [Fintype G] [DecidableEq G]
@@ -761,7 +769,7 @@ theorem exists_regularMultigraphPhysicalDisentangler
     ext σ
     simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-/-- Capstone Hilbert-space isometry for Observations 6.4–6.5 on arbitrary finite
+/-- Hilbert-space isometry for Observations 6.4–6.5 on arbitrary finite
 directed multigraphs with edge-dependent surplus sets `K e` and arbitrary edge
 closures `h : Edge → G`. One Hilbert-space isometry `I` on `S = ran(⨂_v T_v)`
 simultaneously disentangles every `Ψ_{A, h} ∈ S` into `Ψ_{0, h} ⊗ Ω_K` with all
@@ -797,16 +805,10 @@ theorem exists_regularMultigraphPhysicalSupportIsometry
   classical
   obtain ⟨c, hc, _, hglobal, hfactor⟩ :=
     exists_regularMultigraphPhysicalDisentangler tail head K A hA
-  let M : Matrix ((v : Vertex) → Phys v)
-      ((v : Vertex) → LocalConfig tail head (fun e => G × (K e → G)) v) ℂ :=
-    Matrix.piKronecker (fun v s η => A v η s)
-  let I0 := coordinateSupportIsometry M.mulVecLin
+  obtain ⟨I, hI⟩ := exists_supportIsometry_mulVecLin
+    (Matrix.piKronecker (fun v s η => A v η s))
     (regularMultigraphPhysicalDisentangler tail head K A c) hglobal
-  have hM : LinearMap.toMatrix' M.mulVecLin = M := Matrix.toMatrix'_mulVecLin M
-  have hEq : (Matrix.toEuclideanLin M).range =
-      (Matrix.toEuclideanLin (LinearMap.toMatrix' M.mulVecLin)).range := by rw [hM]
-  let I := I0.comp (LinearIsometryEquiv.ofEq _ _ hEq).toLinearIsometry
-  refine ⟨c, hc, I, fun x => coordinateSupportIsometry_apply _ _ hglobal _, fun h => ?_⟩
+  refine ⟨c, hc, I, hI, fun h => ?_⟩
   apply WithLp.ofLp_injective 2
   funext σ
   have hApply : (I ⟨WithLp.toLp 2 (network tail head (fun e => G × (K e → G)) A
@@ -814,8 +816,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry
       network_mem_euclideanRange_piKronecker_siteMap tail head A _⟩).ofLp =
       regularMultigraphPhysicalDisentangler tail head K A c
         (network tail head (fun e => G × (K e → G)) A
-          (fun e => regularBundleMatrix (K e) (h e))) :=
-    coordinateSupportIsometry_apply _ _ hglobal _
+          (fun e => regularBundleMatrix (K e) (h e))) := hI _
   have hσ := congrFun ((hfactor h).2) σ
   simpa only [hApply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
     physicalStateProduct, WithLp.ofLp_toLp, mul_assoc] using hσ
@@ -866,7 +867,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry_coherent {ι : Type*} [F
     (Finset.prod_pos fun e _ => Real.sqrt_pos.mpr (by positivity))
   have hrc : (r : ℂ) = (∏ v, (Real.sqrt (c v) : ℂ)) *
       ∏ e : Edge, (Real.sqrt ((Fintype.card G : ℝ) ^ Fintype.card (K e)) : ℂ) := by
-    simp [r]
+    simp only [Complex.ofReal_mul, Complex.ofReal_prod, r]
   refine LinearIsometry.coherent_physicalStateProduct I
     (fun i => ⟨WithLp.toLp 2 (network tail head (fun e => G × (K e → G)) A
         (fun e => regularBundleMatrix (K e) (H i e))),
@@ -879,7 +880,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry_coherent {ι : Type*} [F
     hr (norm_regularMultigraphNormalizedBell tail head K)
     (fun i => by simpa only [hrc] using hstate (H i)) z
 
-end Capstones
+end ClosureIsometry
 
 end SupportTransport
 

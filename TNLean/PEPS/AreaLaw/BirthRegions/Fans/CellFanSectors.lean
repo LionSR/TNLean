@@ -3,17 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Topology.Order.DenselyOrdered
-import Mathlib.Analysis.Convex.Combination
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!
 # The eight open sectors of a midpoint-subdivided fan
@@ -35,11 +30,11 @@ Independently proved from the manuscript; no upstream Lean proof text is reused.
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_exists_affineBasis`: affine coordinates for actual
-  fan triangles.
 * `TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_interior_nonempty_and_closure_eq`: nonempty interiors
   of dyadic fan triangles.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope TemplatePolygon)
 
@@ -92,6 +87,23 @@ private def slopeFunctional (j : Fin 4) : (ℝ × ℝ) →L[ℝ] ℝ :=
   | 2 => ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ
   | _ => ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ
 
+/-- The half-plane alternative for all four direction functionals, in coordinates. -/
+private theorem slopeFunctional_same_side (c a b : ℝ × ℝ)
+    (h0 : (c.1 ≤ a.1 ∧ c.1 ≤ b.1) ∨ (a.1 ≤ c.1 ∧ b.1 ≤ c.1))
+    (h1 : (c.2 ≤ a.2 ∧ c.2 ≤ b.2) ∨ (a.2 ≤ c.2 ∧ b.2 ≤ c.2))
+    (h2 : (c.1 + c.2 ≤ a.1 + a.2 ∧ c.1 + c.2 ≤ b.1 + b.2) ∨
+      (a.1 + a.2 ≤ c.1 + c.2 ∧ b.1 + b.2 ≤ c.1 + c.2))
+    (h3 : (c.1 - c.2 ≤ a.1 - a.2 ∧ c.1 - c.2 ≤ b.1 - b.2) ∨
+      (a.1 - a.2 ≤ c.1 - c.2 ∧ b.1 - b.2 ≤ c.1 - c.2)) (j : Fin 4) :
+    (slopeFunctional j c ≤ slopeFunctional j a ∧ slopeFunctional j c ≤ slopeFunctional j b) ∨
+      (slopeFunctional j a ≤ slopeFunctional j c ∧
+        slopeFunctional j b ≤ slopeFunctional j c) :=
+  match j with
+  | 0 => h0
+  | 1 => h1
+  | 2 => h2
+  | 3 => h3
+
 /-- Each prescribed direction functional is surjective.
 Auxiliary to Section 11, `geometry:initial-stars`, lines 352–363. -/
 private theorem slopeFunctional_surjective (j : Fin 4) :
@@ -140,20 +152,20 @@ private theorem fan_vertices_same_functional_side (o : ℝ × ℝ) (ℓ : ℕ)
   · contradiction
   all_goals
     rw [hs, he]
-    fin_cases s <;> fin_cases j <;> norm_num at ha hb
+    clear hs he hcoords
+    dsimp only at ha hb ⊢
+    have hmid (p q : ℝ × ℝ) :
+        midpoint ℝ p q = ((p.1 + q.1) / 2, (p.2 + q.2) / 2) := by
+      ext <;> simp only [midpoint_eq_smul_add, invOf_eq_inv, Prod.smul_fst, Prod.smul_snd,
+        Prod.fst_add, Prod.snd_add, smul_eq_mul] <;> ring
+    rw [hmid, ha, hb]
+    dsimp only [cellFanCenter]
+    generalize (2 : ℝ) ^ ℓ = T at ht
+    fin_cases s <;> simp only
   all_goals
-    rw [ha, hb]
-    norm_num [slopeFunctional, cellFanCenter, midpoint_eq_smul_add,
-      invOf_eq_inv, smul_eq_mul]; first
-    | nlinarith
-    | left
-      first
-      | nlinarith
-      | apply And.intro <;> nlinarith
-    | right
-      first
-      | nlinarith
-      | apply And.intro <;> nlinarith
+    apply slopeFunctional_same_side <;> first
+      | left; constructor <;> linarith only [ht]
+      | right; constructor <;> linarith only [ht]
 
 /-- The interior of each of the eight actual midpoint-subdivided fan triangles
 avoids every allowed direction from the cell center.
@@ -257,70 +269,3 @@ end
 
 end FanRegularity
 
-section FanAffineCoordinates
-
-/-!
-## Affine coordinates for actual fan triangles
-
-The center and the two perimeter vertices of every actual fan triangle form
-an affine basis of the plane. This basis is derived from the nonempty interior
-of the triangle; it is not additional geometric data. The origin, dyadic
-exponent, signed cell index and optional midpoint subdivisions are arbitrary.
-
-### References
-
-Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
-September 24, 2026, Section 11, `prop:two-families`, lines 299–323, especially
-308–316, and `geometry:initial-stars`, lines 352–363.
-Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-Manuscript file:
-`preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/`
-`build/sections/10-geometry.tex`.
-Independently proved from the manuscript; no upstream Lean proof text is reused.
--/
-
-noncomputable section
-
-namespace TNLean.PEPS.AreaLaw.Geometry
-
-/-- Three points whose convex hull has nonempty interior form an affine basis
-of the plane. Auxiliary to area-law Section 11, `prop:two-families`,
-lines 308–316, and `geometry:initial-stars`, lines 352–363. -/
-private theorem triangle_exists_affineBasis_of_nonempty_interior (c a b : ℝ × ℝ)
-    (h : (interior (convexHull ℝ ({c, a, b} : Set (ℝ × ℝ)))).Nonempty) :
-    ∃ B : AffineBasis (Fin 3) ℝ (ℝ × ℝ),
-      (B : Fin 3 → ℝ × ℝ) = ![c, a, b] := by
-  have hspan : affineSpan ℝ ({c, a, b} : Set (ℝ × ℝ)) = ⊤ :=
-    affineSpan_eq_top_of_nonempty_interior h
-  have hvspan : vectorSpan ℝ ({c, a, b} : Set (ℝ × ℝ)) = ⊤ :=
-    AffineSubspace.vectorSpan_eq_top_of_affineSpan_eq_top ℝ (ℝ × ℝ) (ℝ × ℝ) hspan
-  have hrange : Set.range (![c, a, b] : Fin 3 → ℝ × ℝ) = {c, a, b} := by
-    simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
-  have hrank : Module.finrank ℝ
-      (vectorSpan ℝ (Set.range (![c, a, b] : Fin 3 → ℝ × ℝ))) = 2 := by
-    rw [hrange]
-    rw [hvspan]
-    simp only [finrank_top, Module.finrank_prod, Module.finrank_self]
-  have hind : AffineIndependent ℝ (![c, a, b] : Fin 3 → ℝ × ℝ) :=
-    (affineIndependent_iff_finrank_vectorSpan_eq ℝ
-      (![c, a, b] : Fin 3 → ℝ × ℝ) (n := 2) (by simp)).mpr hrank
-  exact ⟨⟨![c, a, b], hind, (congrArg (affineSpan ℝ) hrange).trans hspan⟩, rfl⟩
-
-/-- The three actual fan vertices form an affine basis of the plane.
-The basis is derived from actual fan regularity, for every optional subdivision.
-Source: area-law Section 11, `prop:two-families`, lines 308–316, and
-`geometry:initial-stars`, lines 352–363. -/
-theorem cellFanPolygon_exists_affineBasis (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
-    (split : Fin 4 → Bool) (i : CellFanSlot split) :
-    ∃ B : AffineBasis (Fin 3) ℝ (ℝ × ℝ),
-      (B : Fin 3 → ℝ × ℝ) =
-        ![cellFanCenter o ℓ z, cellFanStart o ℓ z split i, cellFanEnd o ℓ z split i] := by
-  exact triangle_exists_affineBasis_of_nonempty_interior
-    (cellFanCenter o ℓ z) (cellFanStart o ℓ z split i) (cellFanEnd o ℓ z split i)
-    (cellFanPolygon_interior_nonempty_and_closure_eq o ℓ z split i).1
-
-end TNLean.PEPS.AreaLaw.Geometry
-
-end
-
-end FanAffineCoordinates

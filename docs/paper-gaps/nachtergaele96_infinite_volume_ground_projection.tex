@@ -1,12 +1,10 @@
 \documentclass{article}
 \usepackage{amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
-\clubpenalty=10000
-\widowpenalty=10000
-\input{command}
+\input{./command}
+
 \title{Ground-Space Subtraction in the Infinite-Volume Gap Argument}
 \author{}
 \date{2026-10-02}
@@ -15,1036 +13,257 @@
 \gapnote{open-gap}{resolved}
 
 \section{The source conclusion}
-Nachtergaele's gap theorem \cite{Nachtergaele1996Spectral} includes an
-infinite-volume conclusion. Its hypotheses include a positive finite-range
-interaction, equality of its zero-energy state face with the prescribed
-GVBS face, and equality of the open-chain kernel with the prescribed
-local support space at every sufficiently large length. The interaction
-range need not exceed a separately supplied injectivity length.
-For each pure GVBS ground state $\eta$ and local observable $X$ with $\eta(X)=0$, the uniform finite-volume gap
-$\gamma>0$ also satisfies
+
+Theorems~1.1 and~1.2 of \cite{Nachtergaele1996Spectral} concern a
+translation-invariant state $\omega$ with a finitely correlated (GVBS)
+representation. They construct a positive finite-range interaction whose
+zero-energy states are the convex combinations of finitely many pure states, and
+they assert one constant $\gamma>0$ that is a gap of all sufficiently long open
+chains and satisfies
 \begin{align}
     \lim_{M\to-\infty,\,N\to+\infty}
         \eta\bigl(X^*[H_{[M,N]},X]\bigr)
-        &\geq\gamma\eta(X^*X).
+        &\geq\gamma\,\eta(X^*X)
     \label{eq:infinite_gap_source}
 \end{align}
-The local source is \path{References/cond-mat_9410110/main.tex},
-lines 933--947. Its final proof, at lines 2649--2675, uses convergence
-of finite-volume pure ground-state expectations to those of one pure
-infinite-volume sector.
+for every pure zero-energy state $\eta$ and every local $X$ with $\eta(X)=0$
+(\path{References/cond-mat_9410110/main.tex}, lines 933--947). The interaction is
+only required to be positive, of finite range, and to have the local support
+spaces of $\omega$ as open-chain kernels at every sufficiently large length; its
+range need not exceed an injectivity length.
 
-\section{The finite-volume estimate}
-Let $H\geq0$ act on a finite-dimensional Hilbert space, let
-$K=\ker H$, and suppose $H\geq\gamma P_{K^\perp}$. For every vector
-$v$, orthogonal decomposition gives
+Two steps of the source are brief. The proof of
+(\ref{eq:infinite_gap_source}), at lines 2649--2675, does not say how the
+projection onto a degenerate finite-volume ground space is removed. The passage
+from an arbitrary GVBS representation to normalized faithful generators, at
+lines 1387--1484 and 1703--1738, is quoted from \cite{Fannes1992Finitely}. This
+note records how both are completed.
+
+\section{Centering does not remove the ground space}
+
+Let $H\geq0$ act on a finite-dimensional Hilbert space with kernel $K$ and
+suppose $H\geq\gamma P_{K^\perp}$. For $\psi\in K$,
 \begin{align}
-    \langle Hv,v\rangle
-        &\geq\gamma\bigl(\|v\|^2-\|P_Kv\|^2\bigr).
-    \label{eq:infinite_gap_subtraction}
-\end{align}
-If $\psi\in K$, then
-$\langle\psi,X^*[H,X]\psi\rangle=\langle HX\psi,X\psi\rangle$.
-Consequently
-\begin{align}
-    \langle\psi,X^*[H,X]\psi\rangle
+    \langle\psi,X^*[H,X]\psi\rangle=\langle HX\psi,X\psi\rangle
         &\geq\gamma\bigl(\|X\psi\|^2-\|P_KX\psi\|^2\bigr).
     \label{eq:infinite_gap_commutator}
 \end{align}
-These assertions are proved in the QICLean module
-\path{QICLean/ManyBody/Hamiltonian/Martingale/GroundExpectationGap.lean}.
+The projection is onto the whole ground space. For a unit vector $\psi$ the
+condition $\langle\psi,X\psi\rangle=0$ removes only the component of $X\psi$
+along $\psi$. The open chains considered here have degenerate ground spaces, so
+centering alone does not justify deleting the last term of
+(\ref{eq:infinite_gap_commutator}). If $\|P_{K_n}X_n\psi_n\|\to0$ along expanding
+volumes with a common gap, the inequality passes to the limit; this decay is
+what has to be proved.\footnote{Formal declarations, in QICLean:
+    \leanid{FrustrationFree.commutator_ground_gap} and
+    \leanid{FrustrationFree.commutator_gap_of_tendsto_ground_projection_zero}.}
 
-The projection in (\ref{eq:infinite_gap_commutator}) is onto the entire
-ground space. For a normalized ground vector $\psi$, the condition
-$\langle\psi,X\psi\rangle=0$ removes the component along $\psi$;
-it does not remove components along other vectors in $K$. Thus scalar
-centering alone does not justify replacing the projection term by zero
-in a degenerate finite volume.
+\section{Decay of the projection}
 
-\section{The proved limiting implication}
-Consider Hilbert spaces and operators indexed by expanding volumes $n$.
-Suppose their Hamiltonians have the same gap $\gamma$ for all sufficiently
-large $n$, and let $\psi_n\in\ker H_n$. If
+Let $A$ be a primitive tensor in left-canonical form with positive-definite
+fixed point $\rho$, let $\eta_A$ be its state on the quasi-local algebra, and let
+$G_A(N)$ be its $N$-site ground space. For a local $X$ with $\ell$ free sites on
+its left and $r$ on its right, the compression of $X$ by the boundary map of $A$
+is a reshuffling of $E_A^\ell E_XE_A^r$, which converges to $\eta_A(X)$ times the
+limiting Gram operator as $\ell,r\to\infty$. The inverse Gram operators are
+bounded uniformly in the length, so the compression of $X-\eta_A(X)$ to the full
+ground space tends to zero in norm.\footnote{Formal declaration:
+    \leanid{Kraus.HasComplementaryFixedPointGap.bulkObservable_groundSpace_projection_norm_sq_tendsto_zero}.}
+
+For several primitive tensors $A_\alpha$, no two related by a gauge
+transformation and a phase, the joint ground space also contains the other
+sectors, in which $X$ need not be centered. An observable commutes with the
+projections supported on the $\ell$ sites to its left, and therefore
 \begin{align}
-    \|X_n\psi_n\|^2&\longrightarrow a,
-    \label{eq:infinite_gap_norm_limit}\\
-    \|P_{\ker H_n}X_n\psi_n\|^2&\longrightarrow0,
-    \label{eq:infinite_gap_projection_limit}\\
-    \langle\psi_n,X_n^*[H_n,X_n]\psi_n\rangle&\longrightarrow e,
-    \label{eq:infinite_gap_energy_limit}
-\end{align}
-then (\ref{eq:infinite_gap_commutator}) implies $e\geq\gamma a$.
-The formal limiting assertion permits the Hilbert space to vary with $n$.
-Its projection-decay hypothesis is explicit; it is not counted as a
-formalization of (\ref{eq:infinite_gap_source}).
-
-When $\ker H_n=\mathbb C\psi_n$ and $\|\psi_n\|=1$ for all sufficiently
-large $n$, one has
-\begin{align}
-    \|P_{\ker H_n}X_n\psi_n\|^2
-        &=|\langle\psi_n,X_n\psi_n\rangle|^2.
-    \label{eq:infinite_gap_rank_one_projection}
-\end{align}
-Thus convergence of the scalar mean to zero suffices in this case.
-The corresponding finite-volume estimate and limiting implication are
-also proved in the cited module. Finite-volume uniqueness is an explicit
-hypothesis; it is not inferred from purity of the limiting state.
-
-\section{Faithful generating data and finite supports}
-
-Let $A$ be a tensor of positive bond dimension and let $\rho>0$. For a
-$k$-site matrix $X$, put
-\[
- \eta_{A,\rho}(X)=\frac{1}{\operatorname{tr}\rho}
-   \sum_{\sigma,\tau}X_{\sigma\tau}
-       \operatorname{tr}(A^\tau\rho(A^\sigma)^*).
-\]
-No stationarity or normalization is required for the following equivalence:
-\[
- \eta_{A,\rho}(X^*X)=0\quad\Longleftrightarrow\quad
- G_A(k)\subseteq\ker X.
-\]
-Indeed, writing $C_b=\sum_\sigma X_{b\sigma}A^\sigma$, one has
-\[
- (\operatorname{tr}\rho)\eta_{A,\rho}(X^*X)
-   =\operatorname{tr}\!\left(\rho\sum_b C_b^*C_b\right).
-\]
-Faithfulness of $\rho$ makes this trace zero precisely when every $C_b$ is
-zero. The identity
-$(X\Gamma_k(Y))_b=\operatorname{tr}(C_bY)$ and the nondegeneracy of the
-trace pairing finish the argument. This is proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalFaithfulSupport.lean}.
-The argument applies also at $k=0$.
-
-If $\sum_iA_i^*A_i=I$, the functional is positive and normalized.
-It therefore has a positive representing matrix $\sigma_k$ with trace one:
-\[
- \eta_{A,\rho}(X)=\operatorname{tr}(\sigma_kX),
- \qquad \operatorname{ran}\sigma_k=G_A(k).
-\]
-The range equality follows by comparing the vanishing conditions for
-$\eta_{A,\rho}(X^*X)$ and
-$\operatorname{tr}(\sigma_kX^*X)$, then testing the orthogonal-complement
-projections of the two subspaces. The result is proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalFaithfulSupport.lean}.
-Stationarity is unnecessary for these finite densities. Without stationarity
-the conclusion does not assert consistency across intervals.
-
-Faithfulness of $\rho$ can be removed for normalized stationary data.
-Let $\sum_iA_i^*A_i=I$, let $\rho\geq0$ have nonzero trace, and let
-$\sum_iA_i\rho A_i^*=\rho$. The support projection $P$ of $\rho$ satisfies
-$(I-P)A_iP=0$. Choose an isometry $V$ with $VV^*=P$ and put
-$B_i=V^*A_iV$ and $\sigma=V^*\rho V$. Then $A_iV=VB_i$, $\sigma>0$, and
-$\eta_{A,\rho}=\eta_{B,\sigma}$ on every interval. Moreover
-$G_B(k)$ is the image of the corner $PM_DP$ under the boundary map of $A$.
-Hence $\eta_{A,\rho}(X^*X)=0$ exactly when $X$ annihilates this corner
-image, and when $A$ is left canonical the density $\sigma_k$ has this
-corner image as its range. These statements are proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationaryLocalSupport.lean}.
-
-The final step in this chain is the passage from an arbitrary raw GVBS
-boundary limit, Equation~(1.1) of Ref.~\cite{Nachtergaele1996Spectral}, to
-normalized minimal faithful stationary data (Equations~(3.1)--(3.5),
-lines 1387--1484, and Section~4, lines 1703--1738, which Nachtergaele draws
-from Fannes--Nachtergaele--Werner \cite{Fannes1992Finitely}, Lemma~3.5,
-Proposition~3.7, and Proposition~5.9). This passage---together with the
-minimal auxiliary-algebra reduction, exact purity characterization, and
-end-to-end discharge of the local density-support and parent-Hamiltonian
-gap theorems directly from a general raw GVBS boundary limit---is now
-formalized and documented in Section~\ref{sec:gvbs_boundary_minimal_reduction}.
-For modules stated directly for a supplied non-faithful stationary triple
-$(A,\rho)$, the range distinction above remains exact: the finite density
-range is the compressed support-corner space $G_B(k)$ (equivalently
-\leanid{MPSTensor.cornerGroundSpaceES}), not the full uncompressed boundary
-space $G_A(k)$.
-
-\section{The primitive-sector quasi-local inequality}
-For one normalized primitive tensor with a positive-definite invariant
-matrix, the tensor-specific projection decay is now proved. The exact
-boundary compression of an interior observable is the reshuffling of
-$E_A^\ell E_X E_A^r$. When both free intervals tend to infinity, this
-converges to $\eta_A(X)$ times the limiting boundary Gram operator.
-These identities and limits are proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableInsertion.lean}.
-The required general compression inequality is proved in
-\path{QICLean/Analysis/Projection/InjectiveRangeProjector.lean}:
-for an injective boundary map $T$, with $K=(T^*T)^{-1}$ and range
-projection $P$, it gives
-\begin{align}
-    \|PXP-cP\|&\leq\|K\|\,\|T^*XT-cT^*T\|.
-    \label{eq:infinite_gap_compression_bound}
-\end{align}
-An eventual uniform bound on $K$ transfers vanishing of the pullback defect
-to vanishing of the full compression defect, even when the Hilbert spaces
-vary. In particular, for $\eta_A(X)=0$, the complete ground-space projection
-of $X\psi_n$ tends to zero uniformly over unit boundary ground vectors.
-This consequence and local expectation convergence are proved in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean}.
-The finite expectations are positive, normalized, complex linear, and
-consistent under adjoining identity sites. Their operator norm is one;
-these state properties are proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableExpectation.lean} and
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableState.lean}.
-
-The fixed local commutator identity is also proved. For an interaction $h$
-of range $R\geq1$ and an observable $X$ on $k\geq1$ sites, put
-$t=R-1$, $w=2t+k$, and $B=I_t\otimes X\otimes I_t$. If both free
-intervals have at least $t$ sites, then $X_n^*[H_n(h),X_n]$ is the
-identity-tensor inclusion of $B^*[H_w(h),B]$. This locality identity is in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/BulkObservableCommutator.lean}.
-Combining it with the primitive expectation and full projection limits gives
-\begin{align}
-    \gamma\operatorname{Re}\eta_A(X^*X)
-        &\leq\operatorname{Re}\eta_A\bigl(B^*[H_w(h),B]\bigr).
-    \label{eq:primitive_local_commutator_gap}
-\end{align}
-For every positive interaction $h$ with kernel $G_R(A)$, a positive
-$\gamma$ independent of $X$ is derived at every $R\geq D^4+1$, where
-$D>0$ is the bond dimension. Comparison with the canonical interaction
-preserves the open-chain kernel and gives a uniform gap. There is no
-supplied energy-limit assumption and no finite-volume uniqueness assumption.
-The canonical and positive-interaction statements are proved in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/PrimitiveLocalCommutatorGap.lean} and
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/PrimitiveLocalParentInteractionGap.lean}.
-
-The consistent local expectations now have a continuous positive extension
-$\omega_A$ to the quasi-local algebra, with $\omega_A(I)=\|\omega_A\|=1$.
-Finite-region compatibility, interval evaluation, and translation invariance
-are proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableRegionExpectation.lean},
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableQuasiLocalState.lean}, and
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableTranslationInvariance.lean}.
-If $j_{a,k}$ includes a $k$-site matrix observable at position $a$, then
-$\omega_A(j_{a,k}(X))=\eta_A(X)$. Consequently
-(\ref{eq:primitive_local_commutator_gap}) is also the quasi-local inequality
-$\gamma\operatorname{Re}\omega_A(j_{a,k}(X)^*j_{a,k}(X))
-\leq\operatorname{Re}\omega_A(j_{a-t,w}(B^*[H_w(h),B]))$.
-This formulation is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
-
-\newpage
-\section{The multiblock projection limit and sector purity}
-For several sectors, the ground-space projection also contains the other
-sectors. Their local means need not vanish when $\eta_A(X)=0$ in the
-chosen sector. These cross-sector components are now removed without
-asserting scalarity on the entire multiblock ground space. A ground vector
-in sector $\alpha$ lies in its prefix support. A distant observable commutes
-with the prefix projections, so
-\begin{align}
-    \|P_\beta(N)X_{\ell,r}P_\alpha(N)\|
+    \|P_\beta(N)XP_\alpha(N)\|
         &\leq\|P_\beta(\ell)P_\alpha(\ell)\|\,\|X\|
           \longrightarrow0 \qquad (\alpha\neq\beta).
     \label{eq:multiblock_prefix_cross_compression}
 \end{align}
-This estimate is proved in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryCrossObservableCompression.lean}.
-The diagonal compression tends to zero by centering. The sum of the sector
-projections approaches the projection onto their joint span. Thus all
-column compressions vanish in norm, and so does the full ground projection
-of $X\psi_n$ for bounded vectors in the chosen sector. The finite-sector
-assembly and tensor consequence are proved in
-\path{QICLean/Analysis/Projection/ProjectorSumConvergence.lean} and
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean}.
+Since the projection onto the joint space is asymptotically the sum of the
+sector projections, the projection of $X\psi_n$ onto the joint ground space
+tends to zero for ground vectors $\psi_n$ of a sector in which $X$ is
+centered.\footnote{Formal declaration:
+    \leanid{MPSTensor.bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero}.}
+By finite range, the commutator $[H_{[M,N]},X]$ does not depend on the volume
+once both margins exceed the range, so the limit in
+(\ref{eq:infinite_gap_source}) exists.
 
-For a weighted direct sum of normalized primitive blocks with nonzero
-weights, simultaneous injectivity at $S>0$ gives the exact joint kernel
-and a uniform gap at every $R\geq S+1$. Every positive interaction with
-this local kernel consequently has one positive commutator constant for
-all sectors and centered local observables. The finite-interval statement
-and its formulation in the constructed quasi-local sector states are proved
-in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/MultiblockLocalCommutatorGap.lean} and
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
-No energy limit, projection limit, or finite-volume uniqueness is supplied
-as a hypothesis of these existence results. A further corollary starts with
-the original simultaneous word-spanning family and constructs primitive
-representatives with faithful invariant matrices, preserving every block
-ground space and the original positive interaction.
+\section{Zero-energy states and one constant}
+\label{sec:common_constant}
 
-The exact local support of the completed state is also proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalParentExpectation.lean}:
-an observable annihilating $G_k(A)$ has expectation zero at every position.
-In particular, $\omega_A(j_{a,N}(P_{G_N(A)}))=1$ for every interval,
-including $N=0$. For any competing normalized positive state $\varphi$
-with the same support constraints, Cauchy--Schwarz gives
-$\varphi(PXP)=\varphi(X)$ on each interval. Primitive scalar compression
-on expanding intervals then identifies all its local expectations with those
-of $\omega_A$. Continuity proves $\varphi=\omega_A$ on the completed
-algebra. In a convex decomposition of $\omega_A$, positivity forces both
-constituents to inherit each support constraint. Uniqueness therefore proves
-purity among all states, without imposing translation invariance on the
-constituents. These statements are proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/PrimitiveQuasiLocalUniqueness.lean} and
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/PrimitiveQuasiLocalUniqueness.lean}.
+Let $h\geq0$ have positive range $R$ and suppose that
+$\ker H_N(h)=G(N)$ for all sufficiently large $N$, where $G(N)=\sum_\alpha
+G_{A_\alpha}(N)$. No condition is imposed on $\ker h$ itself.
 
-The literal quasi-local commutator observable is eventually equal to the
-fixed patch, as proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalCommutatorLocality.lean}.
-Local support and positivity make its sector expectation real and
-nonnegative, by
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/LocalCommutatorExpectation.lean}.
-Consequently the literal limit in (\ref{eq:infinite_gap_source}) now exists
-and satisfies the complex-order inequality in each constructed pure sector,
-with one common positive constant at $R\geq S+1$. This is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
-The zero-energy face is now classified for a given finite family of
-inequivalent primitive sectors under the eventual kernel hypothesis,
-as described below. The remaining passage from arbitrary periodic GVBS
-presentations to this family is separate.
-
-\section{Support from the eventual kernel condition}
-Let $h\geq0$ have positive range $R$, and suppose that
-$\ker H_N(h)=G_N$ for all sufficiently large $N$.
-A normalized positive state $\varphi$ satisfying
-$\varphi(\tau_a(h))=0$ for every $a\in\mathbb Z$ then satisfies
-$\varphi(P_{G_N})=1$ on every sufficiently large interval.
-Indeed, positivity and finite dimensionality give
-$H_N(h)\geq\kappa_N(1-P_{G_N})$ for some $\kappa_N>0$.
-Applying $\varphi$ shows that $\varphi(1-P_{G_N})=0$.
-No uniform lower bound on $\kappa_N$, translation invariance of
-$\varphi$, or parent-kernel identity at the original range is required.
-This implication is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalGroundStateSupport.lean}.
-
-For finitely many inequivalent primitive sectors with faithful invariant
-matrices, eventual joint support also determines the entire state:
+A normalized positive functional $\varphi$ with $\varphi(\tau_a(h))=0$ for every
+$a\in\mathbb Z$ satisfies $\varphi(P_{G(I)})=1$ on every interval $I$, because
+$H_N(h)\geq\kappa_N(1-P_{G(N)})$ for some $\kappa_N>0$; the converse holds as
+well. Compressing local observables to expanding intervals identifies
 \begin{align}
   \varphi=\sum_{\alpha}t_\alpha\eta_\alpha,\qquad
-  t_\alpha\geq0,\qquad\sum_{\alpha}t_\alpha=1.
+  t_\alpha\geq0,\qquad\sum_{\alpha}t_\alpha=1,
   \label{eq:multiblock_supported_state_decomposition}
 \end{align}
-The coefficients are derived from expectations of the sector projections
-on expanding centered intervals. Asymptotic orthogonality makes their total
-mass tend to one; compactness supplies limiting coefficients. Compression
-of each local observable identifies its expectation, and continuity extends
-the identity to the completed quasi-local algebra. Translation invariance
-of $\varphi$ is not assumed. This implication is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/MultiblockQuasiLocalSupport.lean}.
+without assuming translation invariance of $\varphi$. The sector states are pure
+and are the only pure zero-energy states.\footnote{Formal declarations:
+    \leanid{MPSTensor.mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel},
+    \leanid{MPSTensor.groundSpace_supported_iff_convex_combination_of_hasComplementaryFixedPointGap}, and
+    \leanid{MPSTensor.isPure_groundSpace_supported_iff_sector_of_hasComplementaryFixedPointGap}.}
 
-Conversely, eventual annihilation of the joint MPS space by the
-open-chain sums gives zero local expectation in every constructed
-sector state. Each summand has the same expectation in such a state,
-and a volume of length at least $R$ contains at least one summand.
-Positivity is unnecessary for this converse implication, proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalOpenInteractionExpectation.lean}.
+For the gap, choose $W\geq R$ so large that the canonical interaction of range
+$W$ has a uniform gap $\delta$ and $\ker H_W(h)=G(W)$. Then
+$\kappa P_{G(W)^\perp}\leq H_W(h)$ for some $\kappa>0$. Summing over the windows
+of $W$ sites counts each term of $h$ at most $W-R+1$ times, so the gap
+$\kappa\delta/(W-R+1)$ holds for $H_N(h)$ whenever $N\geq W$. The finitely many
+shorter chains have their own positive gaps. The minimum is one constant for
+every open chain, and by the previous section it is also a constant in
+(\ref{eq:infinite_gap_source}) for every pure zero-energy
+state.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_hamiltonian_chainTranslates_gap_of_eventual_kernel} and
+    \leanid{MPSTensor.exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel}.}
 
-The zero-energy face therefore equals the convex hull in
-(\ref{eq:multiblock_supported_state_decomposition}). Since each primitive
-sector state is pure among all quasi-local states, and a pure state in a
-finite convex decomposition equals a constituent, the pure zero-energy
-states are exactly the constructed sectors. Both equivalences are proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/MultiblockQuasiLocalGroundStates.lean}.
-This classification concerns the given finite primitive sector family;
-more general periodic GVBS presentations are not thereby classified.
+\section{Periodic tensors on the original chain}
 
-\section{One constant for finite chains and all pure ground states}
-The original interaction range need not satisfy $R\geq S+1$ when the
-source's eventual finite-volume kernel identity is assumed. Choose a
-sufficiently large canonical range $W\geq R$ with uniform gap $\delta>0$
-and with both open-chain kernels equal to the joint MPS space. Positivity
-and finite dimensionality give
-\begin{align}
-  \kappa P_{G_W^\perp}\leq H_W(h)
-  \qquad\text{for some }\kappa>0.
-\end{align}
-Sum this comparison over complete $W$-site windows in an $N$-site chain.
-Every original range-$R$ term occurs at most $W-R+1$ times, so
-\begin{align}
-  \kappa H_{N,W}^{\mathrm{can}}
-    \leq (W-R+1)H_N(h).
-\end{align}
-The coincident kernels transfer the canonical gap to the lower bound
-$\kappa\delta/(W-R+1)$. A minimum with the positive gaps of the finitely
-many shorter volumes gives a common constant $\gamma>0$ for every length.
-The comparison and its consequence are proved in
-\path{TNLean/MPS/ParentHamiltonian/Gap/Comparison/OpenRangeComparison.lean}
-and \path{TNLean/MPS/ParentHamiltonian/Interaction/ParentInteractionGap.lean}.
+Let $A_1,\ldots,A_b$ be left-canonical irreducible tensors with periods $m_j$ and
+nonzero weights. After blocking by a common multiple of the periods the cyclic
+sectors are primitive, and removing gauge-phase repetitions leaves an
+inequivalent primitive family with the same ground spaces at every blocked
+length. The conclusions of the last section have to be transported to the
+original chain, for intervals and lengths that the blocks do not divide.
 
-Full joint projection decay and finite-range locality then give
-(\ref{eq:infinite_gap_source}) in every constructed sector with this same
-$\gamma$. The ground-state classification identifies every pure zero-energy
-state with such a sector, so the bound holds in every pure state of the
-zero-energy face. This paired finite- and infinite-volume conclusion is
-proved in \path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalEventualKernelGap.lean}.
-Simultaneous word span of an original, unnormalized family suffices:
-normalization preserves the joint spaces at every length, and the range of
-$h$ remains arbitrary and positive.
+\paragraph{States.} Every interval lies in an interval that is a union of
+blocks, and the ground spaces of an interval restrict to those of its
+subintervals. Support on all intervals is therefore equivalent to support on
+the blocked ones, and the classification
+(\ref{eq:multiblock_supported_state_decomposition}) holds with the cyclic sector
+states of the tensors. They are invariant under translation by any common
+multiple of the periods.
 
-For a given inequivalent primitive family, a positive canonical interaction
-with these ground states is also constructed in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/MultiblockQuasiLocalGroundStates.lean}.
-Its range $R$ is derived, its finite-chain kernel equals the prescribed MPS
-space for every $N\geq R$, and its zero-energy face and pure states have the
-stated classifications. These are the existence and gap assertions for the
-specified primitive representation.
-
-\section{Blocking and periodic tensor representations}
-The support and purity assertions also hold on the original chain when a
-primitive presentation is obtained only after blocking. Let $L>0$ and suppose
-\begin{align}
-  G_{A^{[L]}}(N)=G_{\bigoplus_j\mu_j B_j}(N)
-  \qquad(N\geq0),\qquad \mu_j\ne0,
-  \label{eq:exact_blocked_presentation}
-\end{align}
-where the $B_j$ are inequivalent primitive tensors with faithful invariant
-matrices. The blocking isomorphism induces a transport $T_L$ identifying
-the entire state spaces and their pure states.
-
-For any normalized positive state, support on every original interval is
-equivalent to support on every interval aligned with the block partition.
-Every interval lies in an aligned interval. Restriction of the larger MPS
-space orders the corresponding projections, and exact transport gives
-\begin{align}
-  \varphi(P_{G_A(I)})=1\quad\text{for every nonempty }I
-  \quad\Longleftrightarrow\quad
-  T_L^{-1}\varphi(P_{G_{A^{[L]}}(J)})=1
-    \quad\text{for every nonempty blocked }J.
-\end{align}
-The primitive classification and (\ref{eq:exact_blocked_presentation}) imply
-that all such states are convex combinations of $T_L\omega_j$, and that their
-pure states are exactly the $T_L\omega_j$. These assertions are proved in
-\path{TNLean/MPS/ParentHamiltonian/Blocking/BlockedQuasiLocalFace.lean}. Competing states
-need not be invariant under any translation.
-
-For a periodic tensor, the primitive cyclic sectors after period-blocking
-give the required representation. Isometric compression preserves every
-finite MPS space, and primitive transfer maps give faithful invariant
-matrices. Removing gauge-phase repetitions preserves the joint spaces. Thus
-(\ref{eq:exact_blocked_presentation}) holds for a nonempty finite family of
-inequivalent primitive tensors; no sector matrices or inequivalence
-hypotheses are supplied separately. This construction is proved in
-\path{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicPrimitiveGroundSpace.lean}.
-
-There is also an exact criterion relating local zero energy to interval
-support. For any tensor $A$, a positive interaction of positive range whose
-eventual open-chain kernel is $G_A(N)$ satisfies
-\begin{align}
-  \varphi\in\mathcal F_h
-  \quad\Longleftrightarrow\quad
-  \varphi\text{ is a normalized positive state and }
-  \varphi(P_{G_A(I)})=1\text{ for every nonempty }I.
-\end{align}
-Projection ordering extends eventual symmetric support to all intervals.
-Conversely, each interaction term annihilates the MPS space of a sufficiently
-large containing volume. This criterion is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalGroundStateSupport.lean}.
-Together with the periodic presentation it classifies the entire original
-zero-energy face and its pure states in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicSectorExpectations.lean}.
-
-Nonwrapping interaction windows commute exactly with configuration
-regrouping. To compare Hamiltonians, let $\widehat h$ be $H_h(KL)$
-regrouped as an interaction on $K$ blocked sites. If $R+L\leq KL+1$,
-then for $N\geq K$, in the original configuration coordinates,
+\paragraph{The commutator inequality.} Let $\widehat h$ be the Hamiltonian
+$H_h(KL)$ regarded as an interaction of $K$ blocks of length $L$. If
+$R+L\leq KL+1$, then for $N\geq K$, in the original coordinates,
 \begin{align}
   H_h(NL)\leq H_{\widehat h}(N)
-    \leq (KL+1-R)H_h(NL).
+    \leq \Bigl(\Bigl\lfloor\frac{KL-R}{L}\Bigr\rfloor+1\Bigr)H_h(NL).
+  \label{eq:infinite_gap_blocked_comparison}
 \end{align}
-Every original window is covered by an aligned $KL$-site window; each
-occurs at most $KL+1-R$ times. Positivity therefore gives coincident
-kernels. These identities and the eventual blocked kernel condition are
-proved in
-\path{TNLean/MPS/ParentHamiltonian/Blocking/BlockedInteractionKernel.lean}.
+If a positive functional $f$ vanishes on $H\geq0$, then $f(X^*[H,X])=f(X^*HX)$ by
+Cauchy--Schwarz, so (\ref{eq:infinite_gap_blocked_comparison}) transfers the
+inequality for $\widehat h$ to $h$ with the constant divided by
+$\lfloor(KL-R)/L\rfloor+1$. A local
+observable that crosses block boundaries is extended by the identity to a union
+of blocks, which does not change the limit.\footnote{Formal declarations:
+    \leanid{MPSTensor.hamiltonian_chainTranslates_blockedInteractionMatrix_comparison} and
+    \leanid{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family}.}
 
-Apply the primitive gap theorem to the blocked interaction. Configuration
-reindexing preserves the entire kernel and its orthogonal complement. Thus
-a blocked gap $\gamma$ transfers to the original gap
-$\gamma/(KL+1-R)$ for $N\geq K$. A positive minimum with the finitely
-many shorter divisible volumes gives one constant for every length $NL$,
-using the actual kernel at each volume. For a periodic tensor this gives a
-uniform gap at every period-divisible volume, with its primitive sector
-data derived internally. The transfer is proved in
-\path{TNLean/MPS/ParentHamiltonian/Blocking/BlockedFiniteGapTransport.lean}.
-Section~11 below extends the finite-volume estimate to every residue
-length for a single normalized periodic tensor.
-
-For a single normalized periodic tensor, Section~10 below constructs the
-original interaction with these exact open kernels. Identification of the
-support spaces arising from a general GVBS construction with these tensor
-spaces remains separate.
-Accordingly, the unrestricted source Theorems~1.1 and~1.2 remain separate
-from the periodic-tensor and primitive-family conclusions established here.
-
-\clearpage
-\section{The original-chain commutator gap for periodic tensors}
-The infinite-volume inequality is now proved directly on the original chain
-for a periodic tensor $A$. Its hypotheses are positive physical dimension,
-$R>0$, $h\geq0$, and the eventual original kernel identity
-$\ker H_h(N)=G_A(N)$. The primitive sectors, faithful matrices, and their
-inequivalence are derived from periodicity. There is one $\delta>0$ such
-that every pure state $\varphi\in\mathcal F_h$ and every local $X$ with
-$\varphi(X)=0$ satisfy
-\begin{align}
- \lim_{u,v\to\infty}\varphi\bigl(X^*[H_{[a-u,a+k+v)},X]\bigr)
-   \geq\delta\,\varphi(X^*X).
-\end{align}
-The limit is literal, with complex order as in the source, and both margins
-may diverge along any filter. Translation invariance of a competing state is
-not assumed. This is proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicFamilyInteractionCriterion.lean}.
-
-The same conclusion holds for the joint tensor
-$T=\bigoplus_j\mu_jA_j$ of a finite family of normalized periodic tensors
-with nonzero weights. Blocking by the product of their periods gives an
-exact primitive presentation at every length, with faithful invariant
-matrices and inequivalence derived internally. The constant is chosen before
-all states, observables, filters, and margins. This extension is proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicFamilyInteractionCriterion.lean}.
-An empty family has an empty zero-energy state face; no ground-state existence
-is asserted in that case.
-
-The comparison uses positivity before taking a limit. If a positive
-functional $f$ satisfies $f(H)=0$ for $H\geq0$, Cauchy--Schwarz implies
-$f(YH)=0$ for every $Y$. Thus
-\begin{align}
- f\bigl(X^*[H,X]\bigr)=f(X^*HX).
-\end{align}
-If $0\leq C\leq MH$, then $f(C)=0$ and
-\begin{align}
- f\bigl(X^*[C,X]\bigr)\leq M f\bigl(X^*[H,X]\bigr).
-\end{align}
-Apply this to the blocked Hamiltonian comparison, where $M=KL+1-R$.
-Finite-range locality identifies each commutator energy with one fixed
-patch once both margins contain the interaction range. These identities
-transport a blocked gap $\gamma$ to the original constant $\gamma/M$.
-
-Every original local observable can be extended by identities to an aligned
-interval and then written in blocked coordinates. The stabilized commutator
-energy depends only on the quasi-local observable, not on the chosen
-interval representation. Hence the estimate applies also to observables
-crossing block boundaries and to negative interval starts. Its reality and
-nonnegativity follow from the positive-functional identity above; no energy
-convergence is supplied as a hypothesis. The generic transport is proved in
-\path{TNLean/MPS/ParentHamiltonian/Blocking/BlockedQuasiLocalGap.lean}.
-Section~11 gives the finite-volume estimate at every original length.
-
-
-\clearpage
-\section{Construction on the original periodic chain}
-For a normalized tensor of period $m$, the original interaction and its kernel
-identity are now derived rather than assumed. Let $(P_u)_{u\in\mathbb Z/m\mathbb Z}$
-be the Hermitian orthogonal cyclic projections, with
-$\sum_uP_u=I$ and $P_uA_i=A_iP_{u+1}$. Define
-\begin{align}
- W_n&=\{X:P_uX=XP_{u+n}\text{ for every }u\},\\
- V_n&=\{X:P_{u+n}X=XP_u\text{ for every }u\}.
-\end{align}
-Every word of length $n$ belongs to $W_n$. Simultaneous word spanning of the
-inequivalent primitive tensors obtained by period-blocking yields a length
-$q m$ whose words span $W_{qm}$. All sector dimensions, invariant matrices,
-and inequivalence assertions are derived from the periodic tensor.
-
-The spanning equality propagates to every later original length. If
-$X\in W_{qm+r}$ and $A_w$ is a word of length $r$, then
-$XA_w^*\in W_{qm}$. Left-canonical normalization gives
-\begin{align}
- X=\sum_{|w|=r}(XA_w^*)A_w,
- \qquad \sum_{|w|=r}A_w^*A_w=I.
-\end{align}
-Thus the words of length $qm+r$ span $W_{qm+r}$.
-Every local MPS vector has a boundary representative in $V_n$: replace an
-arbitrary boundary $X$ by $\sum_uP_{u+n}XP_u$ without changing its trace
-pairing with the length-$n$ words. Moreover, $X\in V_n$ implies
-$X^*\in W_n$. When $W_n$ is spanned, vanishing of the boundary vector therefore
-implies $\operatorname{tr}(X^*X)=0$, hence $X=0$. The boundary map is
-injective on the relevant cyclic space, without injectivity on the full
-matrix algebra.
-
-Comparing the two one-site restrictions and using this restricted
-injectivity gives, for every sufficiently large $n$,
+\paragraph{The kernel at every length.} Let $(P_u)$ be the cyclic projections of
+a tensor of period $m$, with $P_uA_i=A_iP_{u+1}$. Words of length $n$ lie in
+$W_n=\{X:P_uX=XP_{u+n}\}$, and simultaneous spanning after blocking gives a
+length $qm$ whose words span $W_{qm}$. If $X\in W_{qm+r}$, then
+$XA_w^*\in W_{qm}$ for every word $w$ of length $r$, and
+$X=\sum_{|w|=r}(XA_w^*)A_w$; hence the words of every length $n\geq qm$ span
+$W_n$. The boundary map is then injective on the boundary matrices compatible
+with the cyclic grading, and comparing two one-site restrictions gives
 \begin{align}
  G_A(n+2)=\bigl(G_A(n+1)\otimes\mathbb C^d\bigr)
-             \cap\bigl(\mathbb C^d\otimes G_A(n+1)\bigr).
+             \cap\bigl(\mathbb C^d\otimes G_A(n+1)\bigr)
+ \label{eq:infinite_gap_periodic_intersection}
 \end{align}
-Choose $R$ above this threshold and let $h$ be the orthogonal projection onto
-$G_A(R)^\perp$. Positivity of the open sum makes its kernel the simultaneous
-kernel of all local terms. Iterating the intersection then gives
-\begin{align}
- h\geq0,\qquad \ker H_h(N)=G_A(N)\quad(N\geq R).
-\end{align}
-This construction includes every original length. It is proved in
-\path{TNLean/MPS/ParentHamiltonian/Interaction/PeriodicOriginalIntersection.lean}.
+for all large $n$. For inequivalent tensors the mixed transfer operators have
+spectral radius below one, so their ground spaces become asymptotically
+orthogonal at every length; in particular they are independent, and the
+individual intersections (\ref{eq:infinite_gap_periodic_intersection}) combine to
+the one for the joint space. The canonical interactions of every sufficiently
+large range therefore have the joint ground spaces as exact
+kernels.\footnote{Formal declaration:
+    \leanid{MPSTensor.exists_ker_hamiltonian_parentChainInteraction_of_periodic_family}.}
 
-Section~9 now applies to this derived interaction. Consequently periodicity
-alone gives one positive $\delta$, the exact open kernels above, the
-zero-energy face classification of Section~8, and the literal
-infinite-volume inequality for every pure zero-energy state and every
-centered local observable. The constant precedes all states and exhaustions.
-The existence and gap composition is proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicOpenParentGap.lean}.
-The finite-volume gap at every original length is established in
-Section~11. Identification of a general GVBS presentation with these tensor
-support spaces remains separate.
+\paragraph{The finite-volume gap at every length.} Let $L$ be the block length
+and write $N=(K+M)L+r$ with $0\leq r<L$. Cover the chain by its first $(K+M)L$
+sites and its last $ML+r$ sites, which overlap in $ML$ sites. The product of the
+two ground projections differs from the projection onto $G(N)$ by an operator
+whose norm tends to zero as $M\to\infty$, uniformly in $K$ and $r$: within one
+sector this is the decay of the Gram defect on the overlap, and between sectors
+it is the decay in (\ref{eq:multiblock_prefix_cross_compression}). Fix $M$ with
+defect at most $1/2$. The first interval has the gap of the blocked chain, the
+second one of finitely many lengths, and each term of the Hamiltonian occurs at
+most twice; the two-projection estimate gives a common gap at every length.
+Hence a positive interaction with the correct kernels at all large lengths has
+one constant for all open chains and for
+(\ref{eq:infinite_gap_source}).\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel},
+    \leanid{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family} and
+    \leanid{MPSTensor.exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family}.}
 
-\section{The finite-chain gap at every original length}
-
-Let $A$ be the normalized periodic tensor of Section~10, with period $m$.
-The canonical interaction there admits a constant $\delta>0$ such that
-\begin{align}
-  \delta\|v\|\leq\|H_h(N)v\|
-  \qquad\bigl(N\geq0,\quad v\perp\ker H_h(N)\bigr).
-\end{align}
-For $N\geq R$, its kernel is $G_A(N)$, and positivity gives the equivalent
-spectral lower bound
-\begin{align}
-  \langle v,H_h(N)v\rangle\geq\delta\|v\|^2
-  \qquad\bigl(N\geq R,\quad v\perp G_A(N)\bigr).
-\end{align}
-In particular, the lower bound is independent of the residue of $N$ modulo
-$m$. This is a positive lower bound; it does not identify the
-explicit numerical constant in the finite-gap proposition of
-\cite{Nachtergaele1996Spectral}, lines 2593--2614 of the local source.
-
-Write $N=(K+M)m+r$, where $0\leq r<m$. Cover the interval by its initial
-$(K+M)m$ sites and its terminal $Mm+r$ sites. Their common interval has
-$Mm$ sites. In the blocked cyclic-sector coordinates, denote the right,
-left, and full boundary maps of sector $j$ by $T_j,L_j,C_j$. Their joint
-ranges are precisely the transported original ground spaces of these
-three intervals.
-
-For a single sector, the supported Gram inverses give the exact identity
-\begin{align}
-  P_{\operatorname{ran}T_j}P_{\operatorname{ran}L_j}
-     -P_{\operatorname{ran}C_j}
-   =T_jH_{T_j}\mathcal D_jH_{L_j}L_j^*.
-\end{align}
-The finite mixed Gram displacement $\mathcal D_j$ tends to zero as
-$M\to\infty$. For all sufficiently large $M$, the two boundary maps and two supported
-inverses have bounds uniform in $K$ and $r$. Consequently the same-sector
-projection defect tends to zero. Products involving two distinct sectors
-also tend to zero, by the primitive prefix-angle estimate, itself derived from mixed-transfer decay. Finally, each joint
-range projection is approximated by the sum of the individual sector
-projections. Combining these three assertions gives
-\begin{align}
-  \|P_{G_A(N)}-P_{\mathrm{left}}P_{\mathrm{right}}\|
-     \longrightarrow0
-  \qquad(M\to\infty)
-\end{align}
-along every choice of $K$ and $r$. A surjective configuration isometry
-preserves this norm; taking the adjoint puts the two projections in the
-displayed order.
-The estimates and their physical transport are proved in
-\path{TNLean/MPS/ParentHamiltonian/ProjectorDefect/Residual/ResidualWindowJointProjectionDecay.lean} and
-\path{TNLean/MPS/ParentHamiltonian/ProjectorDefect/Residual/ResidualWindowJointProjectionDecay.lean}.
-
-The convergence is uniform in the exterior lengths. Indeed, if there were
-arbitrarily large $M$ for which some pair $(K,r)$ had defect greater than
-$1/2$, choosing such a pair at each of those $M$ would contradict the
-convergence along every choice. Fix $M$ sufficiently large that the defect
-is at most $1/2$ for all exterior lengths and that $Mm\geq R$.
-
-The left interval has the aligned gap of Section~8. The finitely many
-terminal volumes $Mm+r$, $0\leq r<m$, have a positive minimum gap above
-their actual kernels. The exact original-chain intersection identifies
-the intersection of the two covered kernels with $G_A(N)$. Every local
-term occurs in the two covered Hamiltonians at most twice, and hence
-\begin{align}
-  H_{\mathrm{left}}+H_{\mathrm{right}}\leq2H_h(N).
-\end{align}
-The two-projection gap estimate now gives one positive lower bound for
-all $N\geq Mm$. The finitely many shorter volumes each have a positive
-lower bound on the orthogonal complement of their actual kernel. Taking
-one further finite minimum gives the displayed estimate at every $N$.
-The construction involves neither a divisibility
-condition on $N$ nor additional sector, kernel, or decay hypotheses.
-The common interaction range, exact kernels for $N\geq R$, and the
-all-length gap are proved together in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicOpenParentGap.lean}.
-The identification of the support spaces of a general GVBS presentation
-with these tensor boundary spaces remains separate.
-
-The finite- and infinite-volume conclusions hold for one and the same
-canonical interaction. More precisely, periodicity chooses a positive range
-$R$, a positive matrix $h$, and constants $\delta,\gamma>0$ such that the
-finite-chain estimate above holds with $\delta$, while every pure zero-energy
-state satisfies the literal infinite-volume commutator inequality of
-Section~9 with $\gamma$. The two constants need not agree. All four choices
-precede the state, local observable, and interval exhaustion. This combined
-statement is proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicOpenParentGap.lean}.
-
-\section{Stationary faithful generators and their parent gaps}
-
-If, in addition, $E_A(\rho)=\rho$, every invariant projection is reducing.
-The finite-dimensional reducing decomposition gives a nonempty family of
-irreducible corners $B_j$ and isometries $V_j$ satisfying
-\[
- V_j^*V_j=I,\qquad \sum_jV_jV_j^*=I,\qquad
- A_iV_j=V_jB_j^i,\qquad V_j^*A_i=B_j^iV_j^*.
-\]
-Each corner remains trace preserving, since
-$\sum_i(B_j^i)^*B_j^i=V_j^*(\sum_iA_i^*A_i)V_j=I$.
-Irreducibility and this normalization give a finite period for each corner.
-The isometric resolution identifies the support spaces at every length:
-\[
- G_A(N)=\bigvee_jG_{B_j}(N)=G_{\bigoplus_jB_j}(N)
- \qquad(N\geq0).
-\]
-The full presentation, including both intertwining directions, is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentGroundStates.lean}.
-No minimality or purity assumption is used, and repeated corners are allowed.
-
-For stationary data, the compatible finite expectations define a quasi-local
-state $\omega_{A,\rho}$. The same density $\sigma_k$ represents every translated
-interval restriction of this state, and its range remains $G_A(k)$. This
-literal state-support statement is proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalFaithfulSupport.lean}.
-
-The periodic presentation also gives an infinite-volume gap for these
-supplied generators without assuming that $A$ is irreducible or periodic.
-Let $h\geq0$ have positive range and suppose that
-$\ker H_h(N)=G_A(N)$ for every sufficiently large $N$. There is a single
-$\gamma>0$ such that, for every pure zero-energy state $\varphi$, every
-centered local observable $X$, and every exhaustion with both boundary
-margins diverging,
-\[
- \lim_{\Lambda\nearrow\mathbb Z}
-   \varphi\bigl(X^*[H_{h,\Lambda},X]\bigr)
- \geq \gamma\varphi(X^*X).
-\]
-The periodic-family gap theorem applies to the same interaction after the
-all-length support identity. The constant precedes the state, observable,
-and exhaustion. This conditional exact-kernel consequence is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentFiniteGap.lean}.
-
-The interaction and kernel identity can now also be constructed from the
-faithful stationary generators. Their periodic presentation and the family
-intersection theorem give $R_0>0$ such that
-\[
- \ker H^{\mathrm{open}}_{R,N}(A)=G_A(N)
- \qquad(N\geq R\geq R_0).
-\]
-Choose the canonical projection of range $R_0$. It is positive, has these
-exact open kernels, and annihilates the generated state on every translate.
-The preceding commutator theorem applies to this same interaction. Thus
-neither an interaction nor an eventual kernel identity is supplied in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentInteractionGap.lean}.
-
-The original-length family gap also gives a uniform finite-volume bound
-for every sufficiently large canonical range. For each such range $R$ there
-is $\delta_R>0$ such that, at every $N\geq0$,
-\begin{align}
- \delta_R\|v\|\leq\|H^{\mathrm{open}}_{R,N}(A)v\|
- \qquad\text{for }v\perp\ker H^{\mathrm{open}}_{R,N}(A).
-\end{align}
-The exact boundary-kernel assertion still concerns $N\geq R$.
-Thus the constructed interaction has both finite and infinite gaps, and
-contains the generated stationary state in its zero-energy face. This is
-proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentFiniteGap.lean}.
-
-A given positive interaction $h$ of range $R>0$ needs only the eventual
-identity $\ker H_h(N)=G_A(N)$. Choose a long window $W$ beyond both this
-threshold and the canonical threshold. Finite-dimensional positivity gives
-$H_h(W)\geq\kappa P_{G_A(W)^\perp}$ for some $\kappa>0$.
-The sum of the translated windows counts each interaction term at most
-$W-R+1$ times. Comparison with the range-$W$ canonical Hamiltonian therefore
-transfers its gap to the given interaction. A positive minimum over the
-remaining finitely many volumes extends the bound above their actual
-kernels. The same given $h$ has the literal infinite-volume commutator gap.
-No assumption on $\ker h$ at the interaction range is added. These results
-are proved in
-\path{TNLean/MPS/ParentHamiltonian/Interaction/ParentInteractionGap.lean}
-and
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentFiniteGap.lean}.
-They give Theorem~1.2 in the supplied faithful stationary-generator setting.
-For a positive finite-volume Hamiltonian, the norm gap is equivalent to
-the lower bound on its nonzero spectrum; it therefore gives
-$\langle v,H_h(N)v\rangle\geq\delta\|v\|^2$ above the kernel.
-Taking the positive minimum of the finite and infinite constants gives one
-common lower bound for both conclusions, as in the source statement.
-
-Faithfulness can be obtained by restricting supplied stationary generating
-data to their support. Suppose only that $\rho\geq0$ has nonzero trace and
-$E_A(\rho)=\rho$. Its support projection $P$ is invariant:
-$(I-P)A_iP=0$. Choose an isometry $V$ with $VV^*=P$, and put
-\[
- B_i=V^*A_iV,\qquad \sigma=V^*\rho V.
-\]
-Then $\sigma>0$, $\sum_iB_i^*B_i=I$, $E_B(\sigma)=\sigma$, and
-$A_iV=VB_i$. Moreover,
-\[
- \rho=V\sigma V^*,\qquad
- \operatorname{tr}\sigma=\operatorname{tr}\rho,\qquad
- \eta_{A,\rho}(X)=\eta_{B,\sigma}(X)
-\]
-at every finite length, including zero. These assertions are proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationarySupportCompression.lean}.
-The compressed bond dimension is positive because its stationary trace is
-nonzero. This restriction preserves the specified state; it need not preserve
-the original tensor's full boundary spaces. Invariance of $P$ alone does not
-give $V^*A_i=B_iV^*$, and unused original directions can enlarge $G_A(k)$.
-For every $k\geq0$, the original quasi-local state nevertheless has one
-positive density of trace one on every translated $k$-site interval, whose
-range is exactly $G_B(k)$. This follows from the preserved finite expectations
-and the faithful support theorem for $B,\sigma$, and is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationarySupportCompression.lean}.
-
-Equality of the finite insertion expectations also identifies the actual
-quasi-local states:
-\[
- \omega_{A,\rho}=\omega_{B,\sigma}.
-\]
-Every finite-region observable can be placed in a containing interval, where
-the two functionals agree. Continuity and density of the local observables
-then give equality on the quasi-local algebra. This is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationarySupportCompression.lean}.
-Thus the support restriction preserves the entire specified state, rather
-than merely its finite density ranges.
-
-The compressed faithful generators therefore construct a positive parent
-interaction for the original stationary state. Its sufficiently long open
-kernels are $G_B(N)$, the original state belongs to its zero-energy face,
-and the same interaction has one positive infinite-volume commutator gap
-in every pure state in that face. This construction assumes only normalized
-generators and a nonzero positive stationary matrix; bond and physical
-dimensions are derived. It is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationaryParentFiniteGap.lean}.
-The original stationary state need not be pure.
-The same construction now also supplies $\delta>0$ with
-\begin{align}
- \delta\|v\|\leq\|H_h(N)v\|
- \qquad\text{for every }N\geq0\text{ and }v\perp\ker H_h(N).
-\end{align}
-The constants for the finite and infinite gaps belong to this same
-interaction. The all-length result is proved in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/StationaryParentFiniteGap.lean}.
-
-For a supplied physical-first isometry
-$V:\mathbb C^D\to\mathbb C^d\otimes\mathbb C^D$, put
-$A_i(a,b)=V((i,a),b)$. Direct matrix multiplication gives
-\begin{align}
- \sum_iA_i^*A_i=V^*V,
- \qquad
- V^*(X\otimes B)V=\sum_{i,j}X_{ij}A_i^*BA_j.
-\end{align}
-Trace duality identifies this one-site Heisenberg insertion with the
-corresponding Schr\"odinger insertion. These identities are proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/SuppliedIsometryInsertion.lean}.
-The multi-site order is now explicit as well. Write
-$F_X(B)=V^*(X\otimes B)V$. For every finite list and every matrix $\rho$,
-\begin{align}
- \operatorname{Tr}\bigl(\rho\,(F_{X_1}\circ\cdots\circ F_{X_n})(I)\bigr)
- &=\operatorname{Tr}\bigl(E_{X_n\otimes\cdots\otimes X_1}(\rho)\bigr).
-\end{align}
-Here the physical observable transfer on the right uses forward matrix
-words. The identity includes the empty list and needs no positivity,
-normalization, or stationarity. Its induction uses one-site trace duality
-and the product rule for inserted transfers, and is proved in
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/SuppliedIsometryInsertion.lean}. Thus the
-source-written product has precisely the reversed physical order in the
-present convention.
-
-These results identify finite supports and periodic sectors directly for
-supplied stationary generating data; the construction of minimal faithful
-generating data from an arbitrary raw GVBS boundary-limit presentation is
-carried out in Section~\ref{sec:gvbs_boundary_minimal_reduction}.
-The source discussion of minimum auxiliary dimension is not the assertion
-that the observable-generated algebra is the whole matrix algebra (that
-stronger identity holds precisely in the pure case, as proved in
-Section~\ref{sec:gvbs_boundary_minimal_reduction}). The preceding multi-site
-identity records the required physical reversal for a supplied isometric
-representation.
-
-
-\section{Original-length periodic overlaps and joint intersections}
-
-For a normalized irreducible periodic tensor $A$, there are constants
-$C>0$ and $n_0$ such that
-\[
- x\in G_A(n),\ n\geq n_0
- \quad\Longrightarrow\quad
- \exists u:\ \Gamma_n^A(u)=x,\ \|u\|\leq C\|x\|.
-\]
-This bound holds at every original length. Primitive cyclic sectors give
-supported residual Gram inverses uniformly in the residue length. If $S_j$
-is one residual boundary map and $H_j$ its supported Gram inverse, then
-$S_jH_jS_j^*=P_{\operatorname{ran}S_j}$. The corresponding original boundary
-is obtained by right multiplication by $V_j^*$. Small pairwise sector overlaps
-give
-\[
- \frac12\sum_j\|x_j\|^2\leq\Bigl\|\sum_jx_j\Bigr\|^2.
-\]
-This lower bound controls each component by $2\|x\|$, so summing the
-individual bounded preimages gives the assertion. Quotient and remainder
-then include every sufficiently large original length.
-
-For inequivalent periodic tensors $A,B$, the original mixed transfer operator
-has spectral radius strictly below one. Hence
-$\|\Gamma_n^A{}^*\Gamma_n^B\|\to0$. Combining this decay with the bounded
-preimages gives, for each $\varepsilon>0$, eventually
-\[
- |\langle x,y\rangle|\leq\varepsilon\|x\|\|y\|
- \qquad(x\in G_A(n),\ y\in G_B(n)).
-\]
-The two tensors may have different periods and bond dimensions. The argument
-uses the original mixed transfer operator and therefore supplies the estimate
-at every sufficiently large original length. These results are proved in
-\path{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicGroundSpaceIndependence.lean}.
-
-For a finite family, sufficiently small pairwise overlaps imply independence
-by the lower Gram estimate. On the common middle interval, independence makes
-the two sector decompositions unique. The individual one-step intersections
-can consequently be combined:
-\[
- \left(\sum_jG_j(n+1)\otimes\mathbb C^d\right)
- \cap\left(\mathbb C^d\otimes\sum_jG_j(n+1)\right)
- =\sum_jG_j(n+2).
-\]
-This geometric implication is proved without normalization or virtual
-injectivity in
-\path{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/JointGroundSpaceIntersection.lean}.
-Iteration gives the exact canonical open kernels once the individual
-intersections and middle independence hold eventually; the latter two facts
-remain explicit in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicFamilyInteractionCriterion.lean}.
-
-An arbitrary finite periodic family need not be inequivalent. Select one
-representative of each gauge and phase class first. Gauge invariance of
-boundary spaces and nonzero block weights preserve the original joint space
-at every length. The selected spaces are eventually independent, so the
-intersection criterion constructs a positive canonical interaction with
-exact original kernels for every volume at least its range. The
-periodic-family commutator theorem then supplies a common positive
-infinite-volume gap for that constructed interaction. No sector separation,
-independence, interaction, or kernel identity is supplied. The result is
-proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicBlockFamilyParentInteractionGap.lean}.
-It concerns an explicitly supplied finite periodic generating family; the
-derivation of such a faithful periodic generating family from an arbitrary
-raw GVBS boundary-limit presentation is established in
-Section~\ref{sec:gvbs_boundary_minimal_reduction}.
-
-
-The common blocking can also be resolved into literal primitive cyclic
-sectors. Their isometric inclusions satisfy $\sum_sV_sV_s^*=I$; the residual
-word Gram has the inverse-cyclic tail projection in each sector. The
-supported inverse estimates and vanishing mixed overlaps then give the
-physical residual-cover limit at every original residue. Consequently, for
-some $R_0>0$, every $R\geq R_0$ has exact kernels at $N\geq R$ and a
-uniform norm gap above the actual kernel at every $N\geq0$. The same
-constructed canonical interaction has the literal infinite-volume gap.
-No primitive-resolution or residual-limit hypothesis is supplied in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicBlockFamilyOpenParentGap.lean}.
-The empty family is included by its direct all-length Hamiltonian formula.
-
-
-For the original weighted periodic family, a prescribed positive interaction
-of positive range with eventual exact joint kernels has the same two gap
-conclusions. The finite-volume bound uses its actual kernel also at short
-lengths; the infinite-volume bound concerns the identical supplied
-interaction. No interaction-range lower threshold or local-kernel equality
-is required. This given-interaction form is proved in
-\path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicBlockFamilyOpenParentGap.lean}.
-
-\section{Boundary-limit normalization and minimal auxiliary-algebra reduction}
+\section{From a GVBS representation to faithful generators}
 \label{sec:gvbs_boundary_minimal_reduction}
 
-The passage from a general raw GVBS boundary-limit presentation
-\cite[Equation~(1.1) and Section~3, Equations~(3.1)--(3.5)]{Nachtergaele1996Spectral}
-(following \cite[Lemma~3.5, Proposition~3.7, and Proposition~5.9]{Fannes1992Finitely})
-to minimal faithful normalized stationary generating data is now formalized
-in full, closing \ghissue{8885}.
+\paragraph{Stationary generators.} Let $A$ be left-canonical, let $\rho\geq0$ be
+nonzero with $\sum_iA_i\rho A_i^*=\rho$, and let $\omega_{A,\rho}$ be the state
+they generate. If $\rho$ is positive definite, the density of
+$\omega_{A,\rho}$ on $k$ sites has range $G_A(k)$, every invariant projection of
+$A$ is reducing, and $A$ is unitarily a direct sum of irreducible, hence periodic,
+left-canonical corners. The preceding section applies to
+them.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint},
+    \leanid{MPSTensor.exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint} and
+    \leanid{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fixedPoint}.}
 
-\paragraph{Raw GVBS boundary-limit presentations.}
-In \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSBoundaryPresentation.lean},
-\leanid{MPSTensor.GVBSData} encodes raw GVBS data $(W,\phi)$ of bond
-dimension $k$ with no normalization, stationarity, irreducibility, or
-faithfulness assumptions. The module defines the bond functional
-\leanid{MPSTensor.GVBSData.bondFunctional}, one-site Heisenberg map
-\leanid{MPSTensor.GVBSData.heisenbergSiteMap}, dual normalization matrix
-\leanid{MPSTensor.GVBSData.dualNormalizationMatrix}, Heisenberg and forward
-tensors \leanid{MPSTensor.GVBSData.heisenbergTensor} and
-\leanid{MPSTensor.GVBSData.forwardTensor}, and finite-chain boundary
-expectations \leanid{MPSTensor.GVBSData.finiteChainExpectation}. The
-predicate \leanid{MPSTensor.IsGVBSBoundaryLimit} captures translation-invariant
-quasi-local states $\omega$ obtained as boundary limits of positive
-semidefinite boundary matrices $(P_{M,N},Q_{M,N})$ with positive denominators,
-and \leanid{MPSTensor.IsGVBSBoundaryLimit.groundSpaceProjection_eq_one}
-proves that every such limit assigns expectation one to every finite-interval
-support projection of the raw forward tensor. Conversely,
-\leanid{MPSTensor.gvbsDataOfFaithfulStationary_normalized_and_expectations}
-constructs literal normalized GVBS data $(W',\phi')$ satisfying (3.2a),
-(3.2b), unit bond functional, and (3.5) from any faithful left-canonical
-stationary triple $(A',\rho')$.
+If $\rho$ is not faithful, let $V$ be an isometry onto its support and put
+$B_i=V^*A_iV$ and $\sigma=V^*\rho V$. Then $A_iV=VB_i$, the matrix $\sigma$ is
+positive definite and stationary for $B$, and
+$\omega_{A,\rho}=\omega_{B,\sigma}$. The density on $k$ sites has range $G_B(k)$,
+which can be strictly smaller than $G_A(k)$: the support is invariant, but it
+need not reduce $A$. The parent interaction of the state is the one built from
+$B$.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_faithful_stationary_supportCompression},
+    \leanid{MPSTensor.exists_local_density_range_eq_cornerGroundSpaceES_of_stationary}, and
+    \leanid{MPSTensor.exists_positive_parent_finite_and_quasiLocal_gap_of_leftCanonical_of_posSemidef_fixedPoint}.}
 
-\paragraph{Boundary-limit normalization (FNW92 Lemma~3.5 / Proposition~3.7).}
-An arbitrary raw bond tensor $T$ can contain transient blocks and Jordan
-chains. In
-\path{TNLean/MPS/ParentHamiltonian/Stationary/UpperTriangularDecomp.lean},
-\leanid{MPSTensor.exists_upperTriangular_irreducible_decomp} constructs an
-orthonormal block-upper-triangular decomposition of $T$ into irreducible
-diagonal blocks. Using a pigeonhole bound for commuting block projections
-combined with translation invariance,
-\leanid{MPSTensor.exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support}
-in \path{TNLean/MPS/ParentHamiltonian/Stationary/UpperTriangularSupport.lean}
-eliminates all transient and off-diagonal blocks, showing that $\omega$ is
-supported on every positive-length interval in the ground space of a direct
-sum of left-canonical periodic diagonal blocks of total dimension at most $k$.
-In \path{TNLean/MPS/ParentHamiltonian/Stationary/PeriodicTranslationAverage.lean},
-\leanid{MPSTensor.periodic_cyclic_sector_shift_and_average} proves that the
-$m$ cyclic primitive sectors of a period-$m$ left-canonical tensor permute
-cyclically under one-site lattice translation and average over any common
-multiple $L$ of the periods to the original stationary MPS state. Combining
-the blocked convex decomposition with translation averaging and dropping
-zero-weight sectors,
-\leanid{MPSTensor.exists_periodic_faithful_stationary_generators_of_isGVBSBoundaryLimit}
-and \leanid{MPSTensor.exists_normalized_gvbsData_of_isGVBSBoundaryLimit} in
-\path{TNLean/MPS/ParentHamiltonian/Stationary/BoundaryLimitNormalization.lean}
-produce pairwise gauge-phase inequivalent left-canonical periodic blocks
-$E_a$ whose direct sum $A'=\bigoplus_a E_a$ (dimension $0<D'\leq k$) with a
-faithful trace-one stationary density $\rho'>0$ reproduces $\omega$ and
-yields literal normalized GVBS data satisfying (3.2a), (3.2b), and (3.5).
+\paragraph{Boundary limits.} The most general presentation in the source,
+\cite[Equation~(1.1)]{Nachtergaele1996Spectral}, consists of a tensor $T$ of bond
+dimension $k$ with no normalization, a functional on the bond algebra, and
+positive boundary matrices $P_{M,N},Q_{M,N}$; the state $\omega$ is a
+translation-invariant limit of the normalized finite-chain expectations. Such a
+limit assigns expectation one to the ground projections of $T$ on every
+interval. In an orthonormal basis in which $T$ is block upper triangular with
+irreducible diagonal blocks, translation invariance and a counting argument for
+commuting projections show that $\omega$ is supported on the joint ground
+spaces of the nonzero diagonal blocks. These are periodic after normalization,
+so the classification of the preceding section writes $\omega$ as
+a convex combination of cyclic sector states, and averaging over translations
+gives stationary generators
+$A'=\bigoplus_aE_a$, $\rho'>0$, of dimension at most $k$, with pairwise
+inequivalent left-canonical periodic $E_a$. This proves
+\cite[Lemma~3.5 and Proposition~3.7]{Fannes1992Finitely} in the form used by the
+source, its Equations~(3.1)--(3.5).\footnote{Formal declarations:
+    \leanid{MPSTensor.IsGVBSBoundaryLimit},
+    \leanid{MPSTensor.exists_periodic_faithful_stationary_generators_of_isGVBSBoundaryLimit}, and
+    \leanid{MPSTensor.exists_normalized_gvbsData_of_isGVBSBoundaryLimit}.}
 
-\paragraph{Minimal auxiliary-algebra representation and purity.}
-Even faithful normalized stationary generators $(D,A,\rho)$ can carry
-redundant multiplicity blocks. In
-\path{TNLean/MPS/ParentHamiltonian/Stationary/MinimalAuxiliaryAlgebra.lean},
-\leanid{MPSTensor.observableGeneratedAlgebra} defines the auxiliary
-$C^*$-subalgebra $\mathcal{A}\subseteq M_D(\mathbb{C})$ generated by iterated
-Heisenberg insertions $\mathbb{E}_{X_1}\circ\cdots\circ\mathbb{E}_{X_n}(I)$,
-\leanid{MPSTensor.observableGeneratedAlgebra_eq_adjoin_word_products}
-identifies it with the $C^*$-subalgebra generated by equal-length word
-products $A_w^*A_{w'}$, and \leanid{MPSTensor.IsMinimalAuxiliaryDim} states
-that $\mathcal{A}$ admits no injective $\mathbb{C}$-algebra representation
-into $M_m(\mathbb{C})$ with $m<D$. Using simultaneous blocked word-tuple
-spans to construct $D'$ pairwise orthogonal nonzero idempotents in
-$\mathcal{A}$,
-\leanid{MPSTensor.isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum}
-proves that every direct sum of pairwise gauge-phase inequivalent periodic
-blocks has minimal auxiliary dimension, and
-\leanid{MPSTensor.exists_minimal_faithful_stationary_generators_of_leftCanonical}
-reduces any left-canonical stationary triple $(D,A,\rho)$ to a minimal
-faithful triple $(D',A',\rho')$ with $0<D'\leq D$ preserving $\omega$.
-In \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSMinimalGenerators.lean},
-\leanid{MPSTensor.isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim}
-establishes the exact purity equivalence under
-\leanid{MPSTensor.IsMinimalAuxiliaryDim}: $\omega_{A,\rho}$ is pure if and
-only if $(A,\rho)$ is primitive
-(\leanid{Kraus.HasComplementaryFixedPointGap}), in which case
-$\mathcal{A}=M_D(\mathbb{C})$
-(\leanid{MPSTensor.observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap})
-and $\rho$ is the unique trace-one stationary density. Arbitrary mixed GVBS
-states remain multi-sector direct sums and are never upgraded to primitive
-single-sector data.
+\paragraph{Minimal dimension.} The auxiliary algebra of the source is the
+$C^*$-algebra generated by the products $A_w^*A_{w'}$ of words of equal length.
+For a direct sum of pairwise inequivalent periodic tensors it contains as many
+orthogonal nonzero idempotents as the bond dimension, and therefore has no
+faithful representation of smaller dimension. For minimal generators the state
+is pure exactly when the tensor is primitive, and then the auxiliary algebra is
+the full matrix algebra; for a mixed state it is not, so minimality does not
+mean that the full matrix algebra is generated.\footnote{Formal declarations:
+    \leanid{MPSTensor.isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum} and
+    \leanid{MPSTensor.isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim}.}
 
-\paragraph{End-to-end discharge of downstream hypotheses.}
-Finally, \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSMinimalGenerators.lean}
-discharges the supplied-generator hypotheses directly from
-\leanid{MPSTensor.IsGVBSBoundaryLimit}:
-\leanid{MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit}
-produces minimal faithful stationary and normalized GVBS generators;
-\leanid{MPSTensor.exists_local_support_and_density_of_isGVBSBoundaryLimit}
-discharges the local density-support identification of
-\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalFaithfulSupport.lean};
-\leanid{MPSTensor.exists_primitive_minimal_generators_of_isPure_isGVBSBoundaryLimit}
-yields primitive minimal generators with $\mathcal{A}=M_{D'}(\mathbb{C})$ for
-pure GVBS boundary limits; and
-\leanid{MPSTensor.exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit}
-directly produces the parent interaction, exact all-length open kernels,
-zero-energy ground-state face membership, uniform finite-volume spectral
-gap, and infinite-volume commutator gap of
-\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentFiniteGap.lean}.
+\section{Verdict}
+
+Both steps are proved. Every translation-invariant boundary limit of a GVBS
+representation has minimal faithful stationary generators and a positive
+finite-range interaction with the local support spaces of the state as open-chain
+kernels, which contains the state among its zero-energy states and has a gap in
+every finite volume and in the sense of
+(\ref{eq:infinite_gap_source}).\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit} and
+    \leanid{MPSTensor.exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit}.}
+The constants are positive but are not the explicit ones of the source.
 
 \bibliographystyle{alpha}
 \bibliography{references}

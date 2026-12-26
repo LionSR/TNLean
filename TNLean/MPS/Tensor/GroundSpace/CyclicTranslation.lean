@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Cyclic translation of periodic-chain states
@@ -13,6 +15,8 @@ the sites of a periodic chain. It supplies the change of cut used in the
 periodic boundary comparison of arXiv:quant-ph/0608197, Theorem 12, proof lines
 1276--1289 and 1454--1456.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 
@@ -50,20 +54,20 @@ private theorem cyclic_offset_translate {N : ℕ} (k i s : Fin N) :
 omit [DecidableEq α] [Fintype α] in
 /-- Translating a filled cyclic window translates its starting site and its
 outside configuration, while leaving the ordered local word unchanged. -/
-private theorem cyclicTranslateCfg_cyclicCfg {N L : ℕ} (hN : 0 < N)
+private theorem cyclicTranslateCfg_replaceWindow {N L : ℕ}
     (s i : Fin N) (ω : Fin L → α) (τ : Fin N → α) :
-    cyclicTranslateCfg s (cyclicCfg hN L i ω τ) =
-      cyclicCfg hN L (i - s) ω (cyclicTranslateCfg s τ) := by
+    cyclicTranslateCfg s (replaceWindow L i τ ω) =
+      replaceWindow L (i - s) (cyclicTranslateCfg s τ) ω := by
   funext k
-  simp only [cyclicTranslateCfg, cyclicCfg]
+  simp only [cyclicTranslateCfg, replaceWindow]
   rw [cyclic_offset_translate k i s]
 
 omit [DecidableEq α] [Fintype α] in
 /-- A cyclic window covering the whole ring reads its word cyclically translated
 by the negated starting site; the exterior configuration plays no role. -/
-theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
+theorem replaceWindow_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
     (i : Fin R) (ω τ : Fin R → α) :
-    cyclicCfg hR R i ω τ = cyclicTranslateCfg (-i) ω := by
+    replaceWindow R i τ ω = cyclicTranslateCfg (-i) ω := by
   let _ : NeZero R := ⟨hR.ne'⟩
   funext k
   change (if h : (k.val + R - i.val) % R < R then
@@ -79,16 +83,14 @@ theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
 omit [DecidableEq α] [Fintype α] in
 /-- A cyclic restriction of a translated state is the restriction of the
 original state at the translated starting site. -/
-theorem cyclicRestrictₗ_cyclicTranslateState [Finite α] {N L : ℕ} (hN : 0 < N)
+theorem cyclicRestrictₗ_cyclicTranslateState {N L : ℕ}
     (s i : Fin N) (τ : Fin N → α) (ψ : NSiteSpace α N) :
-    cyclicRestrictₗ hN L i τ (cyclicTranslateState s ψ) =
-      cyclicRestrictₗ hN L (i - s) (cyclicTranslateCfg s τ) ψ := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
+    cyclicRestrictₗ L i τ (cyclicTranslateState s ψ) =
+      cyclicRestrictₗ L (i - s) (cyclicTranslateCfg s τ) ψ := by
   ext ω
   simp only [cyclicRestrictₗ_apply, cyclicTranslateState]
-  change ψ (cyclicTranslateCfg s (cyclicCfg hN L i ω τ)) = _
-  rw [cyclicTranslateCfg_cyclicCfg]
+  change ψ (cyclicTranslateCfg s (replaceWindow L i τ ω)) = _
+  rw [cyclicTranslateCfg_replaceWindow]
 
 omit [DecidableEq α] [Fintype α] in
 /-- Successive cyclic translations add their offsets. -/
@@ -106,16 +108,14 @@ theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace α N) 
 omit [DecidableEq α] [Fintype α] in
 /-- The periodic chain ground space is invariant under cyclic translation of
 the physical sites. -/
-theorem cyclicTranslateState_mem_chainGroundSpace [Finite α] (A : MPTensor α (Fin D))
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) (s : Fin N)
+theorem cyclicTranslateState_mem_chainGroundSpace (A : MPTensor α (Fin D))
+    {L N : ℕ} (hLN : L ≤ N) (s : Fin N)
     {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
     cyclicTranslateState s ψ ∈ chainGroundSpace A L N := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ ⊢
+  rw [chainGroundSpace, ite_eq_left hLN] at hψ ⊢
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ ⊢
   intro i τ
-  rw [cyclicRestrictₗ_cyclicTranslateState hN s i τ ψ]
+  rw [cyclicRestrictₗ_cyclicTranslateState s i τ ψ]
   exact hψ (i - s) (cyclicTranslateCfg s τ)
 
 /-! ### Translation across a specified cut -/

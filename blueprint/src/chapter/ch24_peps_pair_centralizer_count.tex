@@ -64,3 +64,247 @@
     the number of commuting pair classes given by
     Lemma~\ref{thm:peps_pair_centralizer_count}.
 \end{proof}
+
+\begin{lemma}[Fourier inversion for class functions]%
+    \label{lem:class_function_fourier_inversion}
+    \lean{TNLean.card_smul_eq_sum_character_smul_sum,
+        TNLean.card_irreducibleCharacterFinset_leftRegular}
+    \leanok
+    Let $H$ be a finite group and let $\psi\colon H\to M$ be a function with
+    values in a complex vector space such that $\psi(xhx^{-1})=\psi(h)$. Then
+    \begin{align}
+        |H|\,\psi(h)=\sum_\chi\chi(h)\sum_{k\in H}\chi(k^{-1})\,\psi(k),\notag
+    \end{align}
+    where $\chi$ runs over the irreducible characters of $H$. The number of
+    irreducible characters of $H$ is the number of its conjugacy classes.
+\end{lemma}
+
+\begin{proof}\leanok
+    In the regular representation $\rho$, Schur's lemma gives
+    \begin{align}
+        \frac1{|H|}\sum_{x\in H}\rho(xhx^{-1})
+        =\sum_\chi\frac{\chi(h)}{\chi(1)}P_\chi,\qquad
+        P_\chi=\frac{\chi(1)}{|H|}\sum_{k\in H}\chi(k^{-1})\rho(k)\notag
+    \end{align}
+    \cite{QICLean2026Blueprint}. Apply both sides to the unit of the group
+    algebra and then the linear map $k\mapsto\psi(k)$. For the count, the
+    projections $P_\chi$ are linearly independent and are images of class
+    functions under one linear map, so there are at most as many characters as
+    classes. Conversely, take for $\psi(h)$ the indicator function of the class
+    of $h$: by the formula, the sums over $k$ span all class functions.
+\end{proof}
+
+\begin{theorem}[Basis of topological sectors on a torus]%
+    \label{thm:peps_torus_sector_basis}
+    \lean{TNLean.PEPS.torusSectorVector,
+        TNLean.PEPS.card_smul_torusGClosure_eq_sum_torusSectorVector,
+        TNLean.PEPS.span_torusSectorVector_eq,
+        TNLean.PEPS.card_sector_eq_card_commutingPairConjugacyClass,
+        TNLean.PEPS.IsGInjective.linearIndependent_torusSectorVector}
+    \leanok
+    \uses{def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure,def:peps_pair_conjugacy}
+    Let $A$ be a $G$-injective tensor with semi-regular virtual representation,
+    and choose a representative $g_C$ of each conjugacy class $C$ of $G$. For an
+    irreducible character $\chi$ of the centralizer $Z_G(g_C)$ let
+    \begin{align}
+        \ket{C,\chi}=\sum_{h\in Z_G(g_C)}\chi(h^{-1})\ket{\mathcal M(A\mid g_C,h)}.
+        \notag
+    \end{align}
+    These vectors, indexed by a conjugacy class and an irreducible character of
+    its centralizer, form a basis of the span of the closures
+    $\ket{\mathcal M(A\mid g,h)}$ with $gh=hg$
+    \cite[Section~III.B]{Cirac2021Matrix}. Their number is the number of classes
+    of commuting pairs under simultaneous conjugation, which is the dimension of
+    this span.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:class_function_fourier_inversion,thm:peps_g_injective_closure_dimension,thm:peps_pair_centralizer_count}
+    Simultaneous conjugation does not change a closure. Hence
+    $h\mapsto\ket{\mathcal M(A\mid g_C,h)}$ is a class function on
+    $Z_G(g_C)$, and every closure with commuting elements is one with first
+    element some $g_C$. By Lemma~\ref{lem:class_function_fourier_inversion} the
+    vectors $\ket{C,\chi}$ span the closures. By
+    Lemma~\ref{thm:peps_g_injective_closure_dimension} the span has dimension
+    $\sum_C|\operatorname{Cl}(Z_G(g_C))|$, which is the number of pairs
+    $(C,\chi)$, so the vectors are linearly independent.
+\end{proof}
+
+\begin{theorem}[Orthogonality of the topological sectors]%
+    \label{thm:peps_torus_sector_orthogonal}
+    \lean{TNLean.PEPS.IsGIsometric.exists_torusSectorVector_overlap, Representation.star_character}
+    \leanok
+    \uses{def:peps_g_injective,thm:peps_torus_sector_basis}
+    Let $A$ be $G$-isometric for the regular representation. For $g\in G$ and an irreducible
+    character $\chi$ of $Z_G(g)$ let
+    $\ket{g,\chi}=\sum_{h\in Z_G(g)}\chi(h^{-1})\ket{\mathcal M(A\mid g,h)}$. If $g$ and $g'$ are not
+    conjugate, then $\langle g,\chi\,|\,g',\chi'\rangle=0$. There is a constant $c>0$, independent of
+    $g$, with
+    \begin{align}
+        \langle g,\chi\,|\,g,\chi'\rangle & =c\,|Z_G(g)|^2\,\delta_{\chi\chi'}.
+        \notag
+    \end{align}
+    So the basis of Theorem~\ref{thm:peps_torus_sector_basis} is orthogonal
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_torus_closure_overlap}
+    By Lemma~\ref{thm:peps_regular_torus_closure_overlap} the overlap of the closures $(g,h)$ and
+    $(g',h')$ is $c$ times the number of $x$ with $hx=xh'$ and $gx=xg'$. There is none if $g$ and
+    $g'$ are not conjugate. For $g=g'$ the $x$ run over $Z_G(g)$ and $h'=x^{-1}hx$. The characters
+    are class functions, so the overlap is
+    $c\,|Z_G(g)|\sum_h\overline{\chi(h^{-1})}\chi'(h^{-1})$, and the irreducible characters are
+    orthogonal.
+\end{proof}
+
+\begin{theorem}[States of definite charge have minimal entanglement]
+    \label{thm:charge_superposition_entropy}
+    \lean{TNLean.vonNeumannEntropy_superposition_eq,
+        TNLean.sum_mul_vonNeumannEntropy_le_superposition}
+    \leanok
+    Let $\psi_a\in\mathcal H_1\otimes\mathcal H_2$ be finitely many unit vectors. Let $P_a$ on
+    $\mathcal H_1$ and $Q_a$ on $\mathcal H_2$ be Hermitian with $P_aP_b=0$ and $Q_aQ_b=0$ for
+    $a\ne b$, and with $(P_a\otimes\Id)\psi_a=(\Id\otimes Q_a)\psi_a=\psi_a$. Let
+    $\psi=\sum_ac_a\psi_a$ and $p_a=|c_a|^2$ with $\sum_ap_a=1$. The entropies of the reduced density
+    matrices on $\mathcal H_1$ satisfy
+    \begin{align*}
+        S(\psi) & =\sum_ap_aS(\psi_a)-\sum_ap_a\log p_a\ge\sum_ap_aS(\psi_a),
+    \end{align*}
+    with equality if and only if only one $c_a$ is nonzero. If the $\psi_a$ are the states of the
+    topological sectors on a torus that is cut into two cylinders, and $P_a$ and $Q_a$ measure the
+    sector in either cylinder, this says that the states of definite sector have minimal
+    entanglement \cite[Section~III.B]{Cirac2021Matrix}. These projections are not constructed
+    here \cite{gap:cpgsv21_minimally_entangled_states}.
+\end{theorem}
+\begin{proof}\leanok
+    Write $M_a$ for the matrix of coefficients of $\psi_a$. Then $M_aM_b^\dagger=M_aQ_aQ_bM_b^\dagger=0$
+    for $a\ne b$, so the reduced density matrix of $\psi$ is $\sum_ap_aM_aM_a^\dagger$. The summands
+    are carried by the $P_a$, whose products vanish, so their entropies add up. The last sum is
+    nonnegative, and it is zero only if one $p_a$ is $1$.
+\end{proof}
+
+\begin{definition}[Enlarged operators]%
+    \label{def:peps_group_tube}
+    \lean{TNLean.groupTube,
+        TNLean.groupTubeProjector}
+    \leanok
+    Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
+    units of a complex algebra. The
+    enlarged operators, on the right for $\rho(g)=L_g^{\otimes N}$, are
+    \begin{tnmath}
+        \begin{equation} T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h
+            = \tn{ L_g : gate, red & L_g : gate, red & \cdots & L_g : gate, red & & | : up=ghg^{-1}, down=h },\qquad g,h\in G.
+            \label{eq:peps_group_tube} \end{equation}
+    \end{tnmath}
+    For $h\in G$ and a function $\chi$ on the centralizer $Z_G(h)$ let
+    \begin{align}
+        P_{h,\chi}=\frac{\chi(1)}{|Z_G(h)|^2}\sum_{k\in G}\sum_{g\in Z_G(h)}
+        \chi(g^{-1})\,\rho(k^{-1}gk)\otimes\ket{k^{-1}hk}\bra{k^{-1}hk}.
+        \label{eq:peps_group_tube_projector}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Multiplication of the quantum double]%
+    \label{lem:peps_group_tube_mul}
+    \lean{TNLean.groupTube_mul_groupTube,
+        TNLean.conjTranspose_groupTube,
+        TNLean.linearIndependent_groupTube}
+    \leanok
+    \uses{def:peps_group_tube}
+    One has $T_{g,h}T_{g',h'}=\delta_{h,\,g'h'g'^{-1}}\,T_{gg',h'}$, the product
+    of the Drinfeld double of $G$ \cite[Section~III.B]{Cirac2021Matrix}. If
+    $\rho(g)^*=\rho(g^{-1})$, then $T_{g,h}^*=T_{g^{-1},\,ghg^{-1}}$. If the
+    $\rho(g)$ are linearly independent, so are the $T_{g,h}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The first two claims are immediate from (\ref{eq:peps_group_tube}). In a
+    vanishing combination $\sum c_{g,h}T_{g,h}$ the entry between $\ket x$ and
+    $\bra h$ is $\sum_{ghg^{-1}=x}c_{g,h}\rho(g)=0$, so all coefficients vanish.
+\end{proof}
+
+\begin{theorem}[Minimal central idempotents of the quantum double]%
+    \label{thm:peps_group_tube_idempotents}
+    \lean{TNLean.groupTubeProjector_mul_self,
+        TNLean.groupTubeProjector_mul_of_ne,
+        TNLean.groupTubeProjector_mul_of_not_isConj,
+        TNLean.sum_groupTubeProjector,
+        TNLean.commute_groupTubeProjector,
+        TNLean.groupTubeProjector_mem_span,
+        TNLean.exists_eq_sum_groupTubeProjector,
+        TNLean.eq_zero_or_eq_groupTubeProjector}
+    \leanok
+    \uses{def:peps_group_tube}
+    Let $\mathcal T$ be the span of the $T_{g,h}$. Choose one representative $h$
+    of each conjugacy class, and let $\chi$ run over the irreducible characters
+    of $Z_G(h)$. The operators $P_{h,\chi}$ lie in $\mathcal T$, commute with
+    $\mathcal T$, are idempotent and mutually orthogonal, and have sum $1$. They
+    span the centre of $\mathcal T$, and a central idempotent $E$ of
+    $\mathcal T$ with $EP_{h,\chi}=E$ is $0$ or $P_{h,\chi}$
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:class_function_fourier_inversion}
+    Let $e_\chi=\frac{\chi(1)}{|Z_G(h)|}\sum_{g\in Z_G(h)}\chi(g^{-1})\rho(g)$.
+    These are the images of the isotypic projections of the regular
+    representation of $Z_G(h)$, so they are orthogonal idempotents with sum $1$
+    and commute with $\rho(Z_G(h))$. Hence $\rho(k)^{-1}e_\chi\rho(k)$ depends
+    only on $k^{-1}hk$, and $P_{h,\chi}$ is the diagonal operator with this entry
+    at $k^{-1}hk$ and with entry $0$ outside the class of $h$. This gives the
+    relations between the $P_{h,\chi}$, and that they commute with every
+    $T_{g,y}$.
+
+    Let $z\in\mathcal T$ commute with $\mathcal T$. By commutation with
+    $T_{1,h}$ it is diagonal, $z=\sum_h z_h\otimes\ket h\bra h$ with $z_h$ in
+    the span of $\rho(Z_G(h))$, and by commutation with $T_{g,h}$ one has
+    $z_{ghg^{-1}}\rho(g)=\rho(g)z_h$. So $z_h$ commutes with $\rho(Z_G(h))$ and
+    equals its average over conjugations. By
+    Lemma~\ref{lem:class_function_fourier_inversion} this average is a
+    combination $\sum_\chi c_{h,\chi}e_\chi$, and $z=\sum c_{h,\chi}P_{h,\chi}$.
+    In particular $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$. If $z^2=z$ and
+    $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
+\end{proof}
+
+\begin{theorem}[Central idempotents from one generic element]
+    \label{thm:generic_central_element}
+    \lean{CompleteOrthogonalIdempotents.exists_mvPolynomial_separating,
+        CompleteOrthogonalIdempotents.mem_eigenspace_mulLeft_iff,
+        CompleteOrthogonalIdempotents.eq_aeval_lagrange_basis}
+    \leanok
+    Let $e_1,\dots,e_r$ be nonzero orthogonal idempotents with sum $1$ in an algebra $\mathcal A$ over
+    a field, for example the minimal central idempotents of a finite-dimensional $C^*$-algebra, and
+    let $b_1,\dots,b_m$ have the same span, for example a basis of the centre. There is a nonzero
+    polynomial $p$ such that for all $t$ with $p(t)\ne0$
+    \begin{align*}
+        x=\sum_kt_kb_k=\sum_ic_ie_i\qquad\text{with different }c_i.
+    \end{align*}
+    Then the ideals $e_i\mathcal A$ are the eigenspaces of the multiplication by $x$, and
+    $e_i=\prod_{j\ne i}(x-c_j)/(c_i-c_j)$. So the idempotents are found by diagonalizing the
+    multiplication by a generic combination \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    The coefficients $c_i(t)$ are linear forms. They are pairwise different because each $e_i$ is some
+    $\sum_kt_kb_k$. Take for $p$ the product of the differences $c_i-c_j$.
+\end{proof}
+
+\begin{corollary}[Sector projectors of the toric code]%
+    \label{cor:toric_code_tube_projectors}
+    \lean{TNLean.PEPS.groupTubeProjector_toricCode,
+        TNLean.PEPS.monoidHom_mem_irreducibleCharacters}
+    \leanok
+    \uses{def:peps_group_tube}
+    Let $G=\mathbb Z_2$ and let $X$ be the image of the generator. For the two
+    characters of $\mathbb Z_2$ and $h\in\{0,1\}$ the idempotents
+    (\ref{eq:peps_group_tube_projector}) are
+    $\tfrac12(1\pm X)\otimes\ket h\bra h$. For $\rho(g)=L_g^{\otimes N}$ these are
+    the projections $(1\pm X^{\otimes N})\otimes\ket h\bra h$ of
+    \cite[Section~III.B]{Cirac2021Matrix}, which leaves out the factor
+    $\tfrac12$.
+\end{corollary}
+
+\begin{proof}\leanok
+    The group is commutative, so $Z_G(h)=G$ and all conjugations in
+    (\ref{eq:peps_group_tube_projector}) are trivial.
+\end{proof}

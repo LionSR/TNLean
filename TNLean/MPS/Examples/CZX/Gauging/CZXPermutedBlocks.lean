@@ -3,13 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
-import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The anomaly and the L-symbols of the blocked CZX matrix product unitary
@@ -61,6 +68,8 @@ is the same for both. Documented in
   of fusion and action tensors, and `MPOTensor.CZX.lSymbol_ratio_mul_omega_eq_neg_one`: that
   ratio times `ω(g,e,g)` is `-1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -165,7 +174,7 @@ lines 1403--1498 and 2000--2037, specialized in lines 4671--4689. -/
 def fusionData : family.FusionData :=
   GroupFamily.FusionData.orderTwo (idTensor 4) tensor fusionV fusionW
     (by rw [mulTensor_idTensor_left]; rfl) (by rw [mulTensor_idTensor_left]; rfl)
-    (by rw [mulTensor_idTensor_right]; rfl) fusion_isReduction_idTensor
+    (by rw [mulTensor_idTensor_right]; rfl) (by exact fusion_isReduction_idTensor)
 
 /-! ### The anomaly -/
 
@@ -183,6 +192,11 @@ theorem tensor_eq_complexOfInt : tensor = fun a ↦ complexOfInt (tensorInt a) :
   ext l r
   rw [tensor_apply, complexOfInt_apply, tensorInt]
   split_ifs <;> simp
+
+/-- The integer letters of the CZX tensor as explicit matrices. -/
+private theorem tensorInt_eq_table : tensorInt = fun a ↦ if a.1 = Fin.rev a.2 then
+    ![!![1, 1; 0, 0], !![-1, 1; 0, 0], !![0, 0; -1, -1], !![0, 0; -1, 1]] a.1 else 0 := by
+  decide +kernel
 
 /-- The integer row `(0, 1, -1, 0)`; the printed cap `F^<_{g,g}` is `-i` times it. -/
 def fusionVInt : Matrix (Fin 1) (Fin 4) ℤ := !![0, 1, -1, 0]
@@ -203,15 +217,19 @@ theorem mulTensor_tensor_eq_complexOfInt :
 def cubeInt (a : Fin 4 × Fin 4) : Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) ℤ :=
   mulTensorR (mulTensorR tensorInt tensorInt) tensorInt a
 
-private theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    kronId (c • X) D = c • kronId X D := by
-  ext r s
-  simp [kronId, Matrix.kroneckerMap_apply, mul_assoc]
+private theorem tensorInt_eq_zero {i j : Fin 4} (h : i ≠ Fin.rev j) : tensorInt (i, j) = 0 := by
+  rw [tensorInt_eq_table]
+  exact ite_eq_right h
 
-private theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (c • X) = c • idKron D X := by
-  ext r s
-  simp [idKron, Matrix.kroneckerMap_apply, mul_left_comm]
+private theorem cubeInt_eq_zero {i l : Fin 4} (h : i ≠ Fin.rev l) : cubeInt (i, l) = 0 := by
+  refine mulTensorR_eq_zero fun k ↦ ?_
+  by_cases hk : k = Fin.rev l
+  · refine Or.inl (mulTensorR_eq_zero fun j ↦ ?_)
+    by_cases hj : i = Fin.rev j
+    · refine Or.inr (tensorInt_eq_zero fun hjk ↦ h ?_)
+      rw [hj, hjk, Fin.rev_rev, hk]
+    · exact Or.inl (tensorInt_eq_zero hj)
+  · exact Or.inr (tensorInt_eq_zero hk)
 
 private theorem isDressedProportional_smul {α : Type*} {D m : ℕ} {T : MPTensor α (Fin D)}
     {L R : Matrix (Fin m) (Fin D) ℂ} {z : ℂ} (c : ℂ) (h : IsDressedProportional T L R z) :
@@ -245,8 +263,16 @@ theorem fusionData_isAssociator :
   refine MPSTensor.isDressedProportional_complexOfInt_of_mem (A := tensorInt)
     [(cubeInt (0, 3), tensorInt (0, 3)), (cubeInt (1, 2), tensorInt (1, 2)),
       (cubeInt (2, 1), tensorInt (2, 1)), (cubeInt (3, 0), tensorInt (3, 0)), (0, 0)]
-    (by decide +kernel) ?_ ?_ ?_ <;>
-    decide +kernel
+    (fun a ↦ ?_) rfl ?_ ?_
+  · obtain ⟨i, l⟩ := a
+    by_cases h : i = Fin.rev l
+    · obtain rfl : l = Fin.rev i := by rw [h, Fin.rev_rev]
+      fin_cases i <;> simp
+    · rw [cubeInt_eq_zero h, tensorInt_eq_zero h]
+      simp
+  all_goals
+    simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
+    decide_sparse [cubeInt, tensorInt_eq_table]
 
 /-- `ω(g,g,g) = -1` for the printed fusion caps.
 
@@ -419,15 +445,9 @@ theorem block_apply (x : Multiplicative (ZMod 2)) (i : Fin 4) :
   reindexPhysical_block_ghzSectorTensor_apply _ i
 
 /-- Both blocked GHZ sectors are normal: one letter is the identity. -/
-theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ finProdFinEquiv (Multiplicative.toAdd x,
-    Multiplicative.toAdd x), ?_⟩
-  simp [block_apply]
+theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) :=
+  isNormal_of_bondOne (finProdFinEquiv (Multiplicative.toAdd x, Multiplicative.toAdd x))
+    (by simp [block_apply])
 
 private theorem evalWord_blockedSector (x : Fin 2) (w : List (Fin 4)) :
     Kraus.evalWord (blockedSector x) w =
@@ -612,7 +632,7 @@ private theorem successiveActionInt_mul_pairActionInt (x : Fin 2) (i : Fin 4) :
     successiveActionInt x * pairActionInt x i =
       (-(if x = 0 then 1 else -1 : ℤ)) • (fusionVInt * pairActionInt x i) := by
   revert x i
-  decide +kernel
+  decide_sparse [pairActionInt, tensorInt_eq_table]
 
 /-- **The L-symbols of two generators**: against every nonempty word, the two successive
 actions of the generator on the sector `x` are `(-1)^x` times the fusion of the two generators

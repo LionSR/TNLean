@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Tensor.Physical.BlockedPolar
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 
 /-!
 # Polar deformation of an injective tensor
@@ -42,10 +45,8 @@ injective on the compact interval `[0, 1]`. The compact-family parent gap
 therefore gives one positive gap above the zero ground energy for every
 parameter and every periodic chain of at least two sites.
 
-**Scope restriction (one-site injective tensors):** this is the single-block,
-one-site injective case of arXiv:1010.3732, Section II.C and Appendix A,
-lines 2475--2580. It uses canonical two-site parent projections.
-Documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
+The parent projections are the canonical two-site ones, as in arXiv:1010.3732,
+Appendix A, lines 2475--2580.
 
 ### References
 
@@ -58,12 +59,9 @@ Documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 For a one-site injective tensor in unitary virtual gauge, the polar
 deformation gives a symmetric gapped path between the canonical parents of
 its isometric form and of the original tensor, on the original physical space.
-
-**Scope restriction (one-site injective tensors):** this is the single-block,
-one-site injective case of arXiv:1010.3732, Section II.C and Appendix A.
-The source also treats several-block normal forms. Documented in
-`docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -300,8 +298,7 @@ gap uniform in the parameter and the chain length. Source: arXiv:1010.3732,
 Section II.C and Appendix A. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation
     {d D : ℕ} [NeZero D] {A : MPSTensor d D} (hA : Kraus.IsInjective A) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, ∀ hN : 2 ≤ N,
-      haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       ManyBody.IsGapped (parentRingInteraction (polarDeformation A γ) 2 N).hamiltonian 0 δ := by
   let B : Set.Icc (0 : ℝ) 1 → MPSTensor d D := fun γ => polarDeformation A γ
   have hB : Continuous B := (continuous_polarDeformation A).comp continuous_subtypeVal
@@ -310,7 +307,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation
   obtain ⟨δ, hδ, hGap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
       B hB hInj isCompact_univ
-  exact ⟨δ, hδ, fun γ hγ N hN => hGap ⟨γ, hγ⟩ (Set.mem_univ _) N hN⟩
+  exact ⟨δ, hδ, fun γ hγ => hGap ⟨γ, hγ⟩ (Set.mem_univ _)⟩
 
 end MPSTensor
 

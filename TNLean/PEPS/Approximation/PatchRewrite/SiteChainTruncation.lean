@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
 import TNLean.Network.DependentBond.GroupTruncation
-import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Dimension-free truncation of chains of rank-one site operators
 
-The network of a chain of rank-one steps (`TNLean.PEPS.Approximation.SiteChainNetwork`) has no
-wire from a vertex to itself, and its vertex tensors are the normalized bras and kets of the
+The network of a chain of rank-one steps (`TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork`)
+has no wire from a vertex to itself, and its vertex tensors are the normalized bras and kets of the
 steps. The whole-group truncation of Lemma 6.2 therefore applies to it, with one group for the
 open legs of each vertex. This file transfers the resulting Hilbert-space estimate to an
 operator-norm estimate for the chain operator: an operator read off from a tensor on the
@@ -39,6 +42,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Matrix.Norms.L2Operator
@@ -106,12 +111,12 @@ theorem braCfg_injective (j : Fin n) :
       · exact absurd he Sum.inr_ne_inl
       · exact Sum.inl_injective he
     have hspec := prevIdx_spec st e
-    have hy : e.1.1 ∈ (st j).sites := hj ▸ hspec.2
-    have hE : EarlierTouch st j e.1.1 := ⟨e.1.2, hj ▸ hspec.1, e.2.1⟩
-    have hx := congrFun h ⟨e.1.1, hy⟩
+    have hy : e.val.1 ∈ (st j).sites := hj ▸ hspec.2
+    have hE : EarlierTouch st j e.val.1 := ⟨e.val.2, hj ▸ hspec.1, e.property.1⟩
+    have hx := congrFun h ⟨e.val.1, hy⟩
     simp only [braCfg] at hx
     rw [dite_eq_left hE, dite_eq_left hE] at hx
-    have hee : edgeInto st j e.1.1 hy hE = e := by
+    have hee : edgeInto st j e.val.1 hy hE = e := by
       subst hj
       exact edgeInto_prevIdx st e
     convert hx using 3 <;> exact Subtype.ext hee.symm
@@ -190,7 +195,7 @@ theorem norm_approxOp_le (W : ((v : Fin n ⊕ Fin n) → Group st v) → ℂ) :
   refine l2_opNorm_le_of_blocks _ (fun σ : ι → Fin q => fun x : {x // Untouched st x} => σ x)
     (fun τ x => τ x) (fun σ τ hne => ?_) (norm_nonneg _) fun z => ?_
   · simp only [approxOp, of_apply]
-    exact ite_eq_right fun hG => hne (funext fun x => hG.1 x x.2)
+    exact ite_eq_right fun hG => hne (funext fun x => hG.1 x x.property)
   · rw [EuclideanSpace.norm_sq_eq, ← Finset.sum_product']
     set A := Finset.univ.filter fun σ : ι → Fin q => (fun x : {x // Untouched st x} => σ x) = z
     have hinj : ∀ p ∈ (A ×ˢ A).filter (fun p => Good st p.1 p.2),
@@ -253,7 +258,7 @@ theorem exists_chainOp_truncation (hket : ∀ i, ‖(st i).ketVec‖ ≤ 1)
       Fintype.card ((v : Fin n ⊕ Fin n) → Fin (r v)) ≤ k ^ G.card ∧
       ‖chainOp st - ∑ i, c i • termOp st e i‖ ≤ G.card / √k := by
   have hG' : ∀ v ∉ G, Fintype.card (Group st v) ≤ 1 := fun v hv => by
-    have : IsEmpty {x // IsOpen st v x} := ⟨fun x => hG v hv x.1 x.2⟩
+    have : IsEmpty {x // IsOpen st v x} := ⟨fun x => hG v hv x.val x.property⟩
     exact Fintype.card_le_one_iff_subsingleton.mpr inferInstance
   obtain ⟨r, e, hr, he, herr, hcard, c, hc, hZk⟩ := exists_simultaneous_group_truncation
     (tensor st) (tail_ne_head st) (vertexNormSq_tensor_le_one st hket hbra) G hG' k hk

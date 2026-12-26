@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceApproximation
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceApproximation
 
 /-!
 # Coordinate slices on finite rectangular boxes
@@ -16,6 +18,8 @@ strip locality used in the construction.
 This proves the geometry of the coordinate-slice option in arbitrary dimension for full
 rectangular boxes. Source: Hastings, arXiv:cond-mat/0508554v3, lines 745–756.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

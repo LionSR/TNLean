@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.RepresentationTheory.Basic
-import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
 
 /-!
 # The printed Klein-four spin-chain symmetry
@@ -19,12 +19,14 @@ The two invariant subspaces in line 1886 are the spans of the constant-spin
 vectors and of the uniform vector together with its image under `U_a`.
 The uniform vector is left unnormalized, which does not change its span.
 This file proves the operator and subspace statements; the anomaly class of the
-representation is identified in `TNLean.MPS.Examples.KleinSymmetryAnomaly`.
+representation is identified in `TNLean.MPS.Examples.Z2Z2.KleinSymmetryAnomaly`.
 
 The generic construction `MPOTensor.GroupCocycle.kleinEquiv` realizes the type-II
 cocycle `ScalarCohomology.kleinCocycle` on four-level sites. The operators here act on
 qubits, so they are a different realization, and this file does not compare the two.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open CZXCompression

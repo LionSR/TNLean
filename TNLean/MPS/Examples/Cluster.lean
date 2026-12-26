@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
-import TNLean.MPS.Examples.Cluster.ClusterReview
-import TNLean.MPS.Examples.Cluster.ClusterSPTFixedPoint
-import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
-import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
+module
+
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
+public import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import TNLean.MPS.Examples.Cluster.ClusterSPTFixedPoint
+public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
+public import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
 
 /-!
 # Cluster state
@@ -30,7 +32,7 @@ since the printed fixed-point tensor is not normal.
 * `MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal` (unique ground state of the parent
   Hamiltonian of a normal tensor): the common `+1` eigenspace of the translated stabilizers is
   the line of the cluster state; arXiv:2011.12127, Section IV.C, lines 2078–2090.
-* `MPSTensor.hasStringOrder_of_symmetric_injective` (string order of symmetric injective
+* `MPSTensor.hasStringOrder_of_symmetric_normal` (string order of symmetric normal
   tensors): virtual-boundary nondecay for every `Z₂ × Z₂` twist of the blocked tensor and of the
   blocked review tensor.
 * `MPSTensor.IsTransferIdempotent.isVirtualCID`: the blocked cluster tensor

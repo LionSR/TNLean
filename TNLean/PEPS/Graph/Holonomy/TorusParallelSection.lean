@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Group
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Group-valued transports on the torus and their parallel sections
@@ -42,6 +45,8 @@ holonomy, arXiv:1001.3807, Section "Examples", "The double models",
   trivial holonomy around the row and the column through the origin.
 * `TNLean.PEPS.card_isTorusParallelSection`: the number of parallel sections is `|G|` or `0`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -211,11 +216,11 @@ theorem card_isTorusParallelSection [Fintype G] (a b : TorusVertex width height 
   split_ifs with h
   · obtain ⟨f₀, hf₀⟩ := h
     refine Fintype.card_congr
-      { toFun := fun f => (f₀ 0)⁻¹ * f.1 0
+      { toFun := fun f => (f₀ 0)⁻¹ * f.val 0
         invFun := fun g => ⟨fun v => f₀ v * g, hf₀.mul_right g⟩
-        left_inv := fun f => Subtype.ext (hf₀.eq_mul_right f.2).symm
+        left_inv := fun f => Subtype.ext (hf₀.eq_mul_right f.property).symm
         right_inv := fun g => by simp }
-  · exact Fintype.card_eq_zero_iff.mpr ⟨fun f => h ⟨f.1, f.2⟩⟩
+  · exact Fintype.card_eq_zero_iff.mpr ⟨fun f => h ⟨f.val, f.property⟩⟩
 
 end PEPS
 end TNLean

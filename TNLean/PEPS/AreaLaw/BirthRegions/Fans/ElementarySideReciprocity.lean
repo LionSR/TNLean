@@ -3,11 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import Mathlib.Analysis.Convex.Topology
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
 
 /-!
 # Reciprocal opponents of elementary sides
@@ -28,6 +27,8 @@ September 24, 2026, Section 11, `prop:two-families`, lines 299–323.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (convex_closure_dyadicCell dyadicCell fineLayerIndices)
 
@@ -95,52 +96,6 @@ theorem elementarySideOpponent_eq_some_iff_contact (o : ℝ × ℝ) (k₀ k h : 
           (fineLayerSplitMask o k₀ h Z C w)).2 j |>.1)
         (cellFan_elementary_geometry o (fineScaleIndex k) z
           (fineLayerSplitMask o k₀ k Z C z) i).1).1⟩
-
-/-- A candidate cell is the selected opponent exactly when one of its actual
-slots matches the reference slot with reversed endpoints and selects the
-reference cell in return. No matching or reciprocity is assumed.
-Source: area-law Section 11, `prop:two-families`, lines 299–323. -/
-theorem elementarySideOpponent_reciprocal_iff (o : ℝ × ℝ) (k₀ k h : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ) (z w : ℤ × ℤ)
-    (i : CellFanSlot (fineLayerSplitMask o k₀ k Z C z))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (hk₀ : k₀ ≤ k) (hh₀ : k₀ ≤ h)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hw : w ∈ fineLayerIndices o h (fineScaleIndex h) Z C) :
-    elementarySideOpponent o k₀ k Z C z i hC (h₀.trans hk₀) hk₀ hz = some (h, w) ↔
-      (k, z) ≠ (h, w) ∧
-      ∃ j : CellFanSlot (fineLayerSplitMask o k₀ h Z C w),
-        j.1 = i.1 + 2 ∧
-        cellFanStart o (fineScaleIndex k) z (fineLayerSplitMask o k₀ k Z C z) i =
-          cellFanEnd o (fineScaleIndex h) w (fineLayerSplitMask o k₀ h Z C w) j ∧
-        cellFanEnd o (fineScaleIndex k) z (fineLayerSplitMask o k₀ k Z C z) i =
-          cellFanStart o (fineScaleIndex h) w (fineLayerSplitMask o k₀ h Z C w) j ∧
-        elementarySideOpponent o k₀ h Z C w j hC (h₀.trans hh₀) hh₀ hw = some (k, z) := by
-  constructor
-  · intro he
-    obtain ⟨hne, hcontact⟩ := (elementarySideOpponent_eq_some_iff_contact
-      o k₀ k h Z C z w i hC (h₀.trans hk₀) hk₀ hh₀ hz hw).mp he
-    obtain ⟨j, hj, ha, hb⟩ := fineLayer_elementary_contact_match o k₀ k h Z C z w
-      hC (h₀.trans hk₀) hk₀ hh₀ hz hw hne i hcontact
-    exact ⟨hne, j, hj, ha, hb,
-      (elementarySideOpponent_eq_some_iff_contact o k₀ h k Z C w z j
-        hC (h₀.trans hh₀) hh₀ hk₀ hw hz).mpr ⟨hne.symm,
-          (segment_contact_of_marks o (fineScaleIndex k) z
-            (hb ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
-              (fineLayerSplitMask o k₀ k Z C z)).2 i |>.2)
-            (ha ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
-              (fineLayerSplitMask o k₀ k Z C z)).2 i |>.1)
-            (cellFan_elementary_geometry o (fineScaleIndex h) w
-              (fineLayerSplitMask o k₀ h Z C w) j).1).2⟩⟩
-  · rintro ⟨hne, j, _, ha, hb, _⟩
-    exact (elementarySideOpponent_eq_some_iff_contact o k₀ k h Z C z w i
-      hC (h₀.trans hk₀) hk₀ hh₀ hz hw).mpr ⟨hne,
-        (segment_contact_of_marks o (fineScaleIndex h) w
-          (ha.symm ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex h) w
-            (fineLayerSplitMask o k₀ h Z C w)).2 j |>.2)
-          (hb.symm ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex h) w
-            (fineLayerSplitMask o k₀ h Z C w)).2 j |>.1)
-          (cellFan_elementary_geometry o (fineScaleIndex k) z
-            (fineLayerSplitMask o k₀ k Z C z) i).1).2⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 

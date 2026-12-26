@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Fin.Basic
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
+module
+
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Blocking sites in a one-dimensional spin chain
@@ -29,6 +30,8 @@ transport of QCA predicates are deliberately left to the next layer.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308 and
   2313--2320.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 
@@ -61,7 +64,7 @@ lemma expandedRegion_mono {L : ℕ} [NeZero L] {Λ Γ : Finset ℤ} (h : Λ ⊆ 
 lemma mem_expandedRegion_blockSite (L : ℕ) [NeZero L] (Λ : Finset ℤ)
     (x : Λ) (r : Fin L) :
     (Int.divModEquiv L).symm ((x : ℤ), r) ∈ expandedRegion L Λ := by
-  simpa only [mem_expandedRegion, Equiv.apply_symm_apply] using x.2
+  simpa only [mem_expandedRegion, Equiv.apply_symm_apply] using x.property
 
 /-- Expanded original sites are equivalent to a blocked site together with a residue inside that
 block.  Residues increase in the source's consecutive-site order.
@@ -70,7 +73,7 @@ Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
 def blockSiteEquiv (L : ℕ) [NeZero L] (Λ : Finset ℤ) :
     expandedRegion L Λ ≃ Λ × Fin L where
   toFun z :=
-    (⟨(Int.divModEquiv L z).1, (mem_expandedRegion L Λ z).mp z.2⟩,
+    (⟨(Int.divModEquiv L z).1, (mem_expandedRegion L Λ z).mp z.property⟩,
       (Int.divModEquiv L z).2)
   invFun p :=
     ⟨(Int.divModEquiv L).symm ((p.1 : ℤ), p.2), mem_expandedRegion_blockSite L Λ p.1 p.2⟩

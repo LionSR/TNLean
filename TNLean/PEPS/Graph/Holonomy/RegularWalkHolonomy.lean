@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Tactic.Group
-import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 
 /-!
 # Nonabelian transport along native graph walks
@@ -36,6 +38,8 @@ closed walk there has identity holonomy. This elementary group statement has
 no representation, dimension, injectivity, or spanning hypothesis.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -48,7 +52,7 @@ variable {G : Type*} [Group G]
 /-- The inserted operators after a gauge at every vertex.
 Source: SCP10, deformation of closure strings, lines 1622–1647. -/
 def regularVertexGaugeOperators (k : V → G) (u : Edge Γ → G) : Edge Γ → G :=
-  fun e => (k e.1.2)⁻¹ * u e * k e.1.1
+  fun e => (k e.val.2)⁻¹ * u e * k e.val.1
 
 /-- Transport along an adjacent pair in the native ordered-edge convention.
 The reverse of the ordered orientation uses the inverse operator. -/
@@ -76,6 +80,14 @@ theorem regularDirectedTransport_symm (u : Edge Γ → G) {v w : V}
       regularDirectedTransport_of_gt u h.symm hvw]
   · rw [regularDirectedTransport_of_gt u h hwv,
       regularDirectedTransport_of_lt u h.symm hwv, inv_inv]
+
+/-- Directed transport depends only on the endpoints, not on the proof of adjacency. -/
+theorem regularDirectedTransport_eq_of_endpoints {a b c d : V}
+    (u : Edge Γ → G) (h : Γ.Adj a b) (h' : Γ.Adj c d)
+    (ha : a = c) (hb : b = d) :
+    regularDirectedTransport u h = regularDirectedTransport u h' := by
+  subst c d
+  rfl
 
 /-- A gauge changes a single-step operator only at its two endpoints.
 Source: SCP10, seam deformation, lines 1622–1647. -/
@@ -139,17 +151,11 @@ theorem regularWalkHolonomy_gauge (u : Edge Γ → G) (k : V → G)
     rw [regularWalkHolonomy_cons, ih, regularDirectedTransport_gauge, regularWalkHolonomy_cons]
     group
 
-/-- A closed-walk holonomy transforms by conjugation at its base vertex. -/
-theorem regularWalkHolonomy_gauge_loop (u : Edge Γ → G) (k : V → G)
-    {v : V} (p : Γ.Walk v v) :
-    regularWalkHolonomy (regularVertexGaugeOperators k u) p =
-      (k v)⁻¹ * regularWalkHolonomy u p * k v := regularWalkHolonomy_gauge u k p
-
 /-- A native gradient has endpoint transport, independently of the chosen walk. -/
 theorem regularWalkHolonomy_gradient (k : V → G) {v w : V} (p : Γ.Walk v w) :
-    regularWalkHolonomy (fun e => k e.1.2 * (k e.1.1)⁻¹) p = k w * (k v)⁻¹ := by
+    regularWalkHolonomy (fun e => k e.val.2 * (k e.val.1)⁻¹) p = k w * (k v)⁻¹ := by
   have hstep {v w : V} (h : Γ.Adj v w) :
-      regularDirectedTransport (fun e => k e.1.2 * (k e.1.1)⁻¹) h = k w * (k v)⁻¹ := by
+      regularDirectedTransport (fun e => k e.val.2 * (k e.val.1)⁻¹) h = k w * (k v)⁻¹ := by
     rcases lt_or_gt_of_ne h.ne with hvw | hwv
     · rw [regularDirectedTransport_of_lt _ h hvw]
     · rw [regularDirectedTransport_of_gt _ h hwv]
@@ -162,7 +168,7 @@ theorem regularWalkHolonomy_gradient (k : V → G) {v w : V} (p : Γ.Walk v w) :
 
 /-- Every closed walk in a native gradient has identity holonomy. -/
 theorem regularWalkHolonomy_gradient_loop (k : V → G) {v : V} (p : Γ.Walk v v) :
-    regularWalkHolonomy (fun e => k e.1.2 * (k e.1.1)⁻¹) p = 1 := by
+    regularWalkHolonomy (fun e => k e.val.2 * (k e.val.1)⁻¹) p = 1 := by
   rw [regularWalkHolonomy_gradient, mul_inv_cancel]
 
 end TNLean.PEPS
@@ -181,21 +187,21 @@ variable {G : Type*} [Group G]
 /-- A regionally exact bond assignment transports by its two endpoint labels. -/
 theorem regularWalkHolonomy_eq_relative_of_region (R : Finset V)
     (p : Edge Γ → G) (q : V → G)
-    (hp : ∀ e : Edge Γ, e.1.1 ∈ R → e.1.2 ∈ R → p e = q e.1.2 * (q e.1.1)⁻¹)
+    (hp : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → p e = q e.val.2 * (q e.val.1)⁻¹)
     {v w : V} (γ : Γ.Walk v w) (hγ : ∀ x ∈ γ.support, x ∈ R) :
     regularWalkHolonomy p γ = q w * (q v)⁻¹ := by
   have heq : regularWalkHolonomy p γ =
-      regularWalkHolonomy (fun e ↦ q e.1.2 * (q e.1.1)⁻¹) γ := by
+      regularWalkHolonomy (fun e ↦ q e.val.2 * (q e.val.1)⁻¹) γ := by
     induction γ with
     | nil => rfl
     | @cons v w z h γ ih =>
       have hv : v ∈ R := hγ v (by simp)
       have hw : w ∈ R := hγ w (by simp)
-      have htail : (ManyBody.Edge.ofAdj h).1.1 ∈ R := by
+      have htail : (ManyBody.Edge.ofAdj h).val.1 ∈ R := by
         rcases ManyBody.Edge.ofAdj_endpoints h with ⟨ht, _⟩ | ⟨ht, _⟩
         · simpa only [ht] using hv
         · simpa only [ht] using hw
-      have hhead : (ManyBody.Edge.ofAdj h).1.2 ∈ R := by
+      have hhead : (ManyBody.Edge.ofAdj h).val.2 ∈ R := by
         rcases ManyBody.Edge.ofAdj_endpoints h with ⟨_, hh⟩ | ⟨_, hh⟩
         · simpa only [hh] using hw
         · simpa only [hh] using hv
@@ -207,7 +213,7 @@ theorem regularWalkHolonomy_eq_relative_of_region (R : Finset V)
 /-- Every closed walk supported in a regionally exact assignment has trivial holonomy. -/
 theorem regularWalkHolonomy_eq_one_of_region (R : Finset V)
     (p : Edge Γ → G) (q : V → G)
-    (hp : ∀ e : Edge Γ, e.1.1 ∈ R → e.1.2 ∈ R → p e = q e.1.2 * (q e.1.1)⁻¹)
+    (hp : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → p e = q e.val.2 * (q e.val.1)⁻¹)
     {v : V} (γ : Γ.Walk v v) (hγ : ∀ x ∈ γ.support, x ∈ R) :
     regularWalkHolonomy p γ = 1 := by
   rw [regularWalkHolonomy_eq_relative_of_region R p q hp γ hγ, mul_inv_cancel]

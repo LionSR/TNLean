@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # A retained prefix column of a viable witness
@@ -27,6 +29,8 @@ retained span.
 Source: LVV13, arXiv:1307.5143v1, `def:viable`, lines 240--244, and final
 induction, lines 652--678, applied to a product-ancilla extension.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

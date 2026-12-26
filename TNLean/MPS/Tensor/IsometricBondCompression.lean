@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Kraus.Word
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # Boundary vectors under isometric bond compression
@@ -17,6 +18,8 @@ positive-length periodic vectors also agree. These are the compression
 identities used at the endpoints of the direct-sum interpolation in
 arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -55,13 +58,12 @@ theorem groundSpace_le_of_isometric_bond_intertwiner
 of every nonempty word. Source context: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`, endpoint periodic states. -/
 theorem trace_evalWord_eq_of_supported_isometric_bond_intertwiner
-    {α : Type*} [Finite α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
-    (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
+    {α β γ : Type*} [Fintype β] [DecidableEq β] [Fintype γ] [DecidableEq γ]
+    (A : MPTensor α β) (B : MPTensor α γ) (V : Matrix β γ ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i)
     (hSupport : ∀ i, V * Vᴴ * A i = A i)
-    (w : List (α)) (hw : w ≠ []) :
+    (w : List α) (hw : w ≠ []) :
     (Kraus.evalWord A w).trace = (Kraus.evalWord B w).trace := by
-  have : Fintype α := Fintype.ofFinite α
   cases w with
   | nil => exact (hw rfl).elim
   | cons i w =>
@@ -76,12 +78,11 @@ isometric bond compression. The empty word is excluded, since its trace
 records the bond dimension. Source context: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`. -/
 theorem mpv_eq_of_supported_isometric_bond_intertwiner
-    {α : Type*} [Finite α] {D E N : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
-    (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
+    {α β γ : Type*} [Fintype β] [DecidableEq β] [Fintype γ] [DecidableEq γ] {N : ℕ}
+    (A : MPTensor α β) (B : MPTensor α γ) (V : Matrix β γ ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i)
     (hSupport : ∀ i, V * Vᴴ * A i = A i)
-    (hN : 0 < N) (σ : (Fin N → α)) : mpv A σ = mpv B σ := by
-  have : Fintype α := Fintype.ofFinite α
+    (hN : 0 < N) (σ : Fin N → α) : mpv A σ = mpv B σ := by
   apply trace_evalWord_eq_of_supported_isometric_bond_intertwiner A B V hV hInt hSupport
   exact mt List.ofFn_eq_nil_iff.mp (Nat.ne_of_gt hN)
 

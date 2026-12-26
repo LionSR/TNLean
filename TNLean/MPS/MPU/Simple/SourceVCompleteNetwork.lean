@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Simple.SourceVIsometry
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.MPU.Simple.SourceVIsometry
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-import Mathlib.Tactic.TFAE
 import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # The complete network for the paper source gate v
@@ -58,6 +61,8 @@ Documented in `docs/paper-gaps/mpu_source_cut_orientation.tex`.
   `simple2`, `X1X2b`, `XY`, `YZ=1`, `uuvv`, and `vUnitary`, and the proof of
   Theorem `ThmFund1` (lines 363--374, 487--543, and 563--600).
 -/
+
+@[expose] public section
 
 section SourceVCompleteNetwork
 
@@ -180,8 +185,6 @@ give the isometry. Source: arXiv:1703.09188, lines 495 and 577--588. -/
 theorem IsMPUCanonicalFormII.sourceV_isIsometry
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
     (sourceV U hU.ρ hU.ρ_posDef).IsIsometry := by
-  have := hU.neZero_bond
-  have := hU.nonempty_phys
   rw [← sourceVDressedGram_iff_isIsometry,
     sourceVDressedGram_iff_simple2_transpose_fixed_pair]
   simpa only [hU.ρ_isDiag.isSymm.eq] using hU.simple2_recorded_fixed_pair hS

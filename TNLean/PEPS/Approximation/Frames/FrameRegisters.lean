@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Defs
-import TNLean.PEPS.Approximation.Frames.TagRegisters
+module
+
+public import QICLean.Circuit.Party.Sheet.Defs
+public import TNLean.PEPS.Approximation.Frames.TagRegisters
 
 /-!
 # The registers of an encoded frame
@@ -30,6 +32,8 @@ the system along them (`Frame.regRef`).
 * Polynomial-PEPS manuscript (September 24, 2026), `05-frames.tex`, lines 13–20, 84–96, and
   Definition 6.1 `def:frame`, lines 71–82.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Cyclic window indices
@@ -25,6 +31,8 @@ window and its ordered complement, together with the corresponding product facto
 * `MPSTensor.prod_cyclicWindow_complement` — factors a product into a cyclic window and
   its ordered complement.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.DiagonalDressing
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+module
+
+public import TNLean.MPS.Operator.Product.DiagonalDressing
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 
 /-!
 # Diagonal on-site twists of group matrix product operators
@@ -17,6 +19,8 @@ scalars. A state fixed by both representations is fixed by the combined family.
 This construction applies to the combined controlled-Z and on-site Z symmetry of
 arXiv:2502.20257, line 3970. It does not identify projective bond classes with physical phases.
 -/
+
+@[expose] public section
 
 noncomputable section
 

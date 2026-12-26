@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointChainNormalization
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import QICLean.Spectral.Gap.IsometricGapTransfer
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # Uniform open-chain endpoint gaps for the arbitrary-alphabet joint mixed path
@@ -29,6 +38,8 @@ lifts to the full open chain with inactive energy bound `1 / 2`. Physical sector
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 
@@ -182,7 +193,7 @@ private theorem chainTranslates_physicalReindex_conj
   have hHmat (σ τ : Cfg d₁ N) :
       (chainTranslates R N h').hamiltonian σ τ =
         (chainTranslates R N h).hamiltonian (fun u ↦ e (σ u)) (fun u ↦ e (τ u)) := by
-    simp only [ManyBody.Interaction.hamiltonian, Matrix.sum_apply, ofPlaceAlong_term,
+    simp only [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_apply, ofPlaceAlong_term,
       placeAlong_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hcond : (∀ v : Fin N, (∀ u : Fin R, chainWindow i.val (by omega) u ≠ v) → σ v = τ v) ↔
@@ -249,7 +260,7 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
       rw [hbot, Submodule.starProjection_bot, sub_zero]; rfl
     have hH : (chainTranslates 2 N (jointMixedEndpointParentInteraction A₀ A₁ 0)).hamiltonian =
         ((N - 1 : ℕ) : ℂ) • (1 : Matrix _ _ ℂ) := by
-      rw [hlocal, ManyBody.Interaction.hamiltonian]
+      rw [hlocal, ManyBody.LocalInteraction.hamiltonian]
       simp only [ofPlaceAlong_term, placeAlong_one, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, show N + 1 - 2 = N - 1 by omega]
       exact (Nat.cast_smul_eq_nsmul ℂ (N - 1) (1 : Matrix _ _ ℂ)).symm
@@ -338,9 +349,10 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
       conv_rhs => rw [← U.apply_symm_apply v]
       rw [U.inner_map_map]
       exact hpos.re_inner_nonneg_left _
+  have hPosZero : (jointEndpointNormalizedSum A₀ D₀ D₀ n).IsPositive := hPosSum fun _ ↦ 0
   have hNormCoreZero : ∀ v ∈ (LinearMap.ker (jointEndpointNormalizedSum A₀ D₀ D₀ n))ᗮ,
       δ₁ * ‖v‖ ≤ ‖jointEndpointNormalizedSum A₀ D₀ D₀ n v‖ :=
-    (hPosSum (fun _ ↦ 0)).forall_hasEigenvalue_iff_norm.mp hGapCoreZero
+    hPosZero.forall_hasEigenvalue_iff_norm.mp hGapCoreZero
   have hNormCoreEnlarged : ∀ v ∈ (LinearMap.ker (jointEndpointNormalizedSum A₀
       (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n))ᗮ,
       δ₁ * ‖v‖ ≤ ‖jointEndpointNormalizedSum A₀

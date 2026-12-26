@@ -3,21 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Spectral.Filter.EnergyTruncation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.ConsecutiveRegionalTruncation
 import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-import QICLean.Spectral.Filter.SoftTruncationHardResidual
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Spectral.LowEnergy.WeightedLowRestriction
 
 /-!
 # Actual residuals for one regional hard truncation
@@ -31,12 +34,9 @@ Source: ALVV, arXiv:1602.08828v2, Definition 4.3 and Proposition 4.4(1),
 `local_alg_arxiv_v2.tex`, lines 873–921.
 
 **Local fix (cutoff):** The proof uses the explicit sufficient cutoff `t ≥ η + 7`;
-the printed unrestricted truncated-side claim under merely `t > η` is not asserted.
-The companion source note is
+the printed truncated-side claim under merely `t > η` is false, see
+`TNLean/MPS/Examples/HardTruncationCutoff.lean` and
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
-Its pending cutoff revision, the separate source counterexample and the
-acceptance gates for the physical prerequisites are recorded in
-`docs/audits/2026-10-29_single_region_hard_truncation.md`.
 
 ## Regional excitation energy on the full original ground space
 
@@ -58,6 +58,8 @@ It also contains the following results.
   truncation: ordered energies and relative low-energy spaces.
 -/
 
+@[expose] public section
+
 section HardTruncationResidualSection
 
 section HardTruncationResidual
@@ -72,101 +74,21 @@ open ManyBody.BondInteraction (five_region_original_bond_data)
 
 noncomputable section
 
+namespace TNLean.MPS.AreaLaw
+
+/-- Adding a scalar to a matrix adds that scalar to its Euclidean action. The index type is
+arbitrary, so that shifts of Hamiltonians on spin configurations need no comparison of algebraic
+structures. Supporting the energy shifts of ALVV, arXiv:1602.08828v2, lines 873–921. -/
+theorem toEuclideanCLM_add_smul_one_apply {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (c : ℂ) (v : EuclideanSpace ℂ n) :
+    toEuclideanCLM (n := n) (𝕜 := ℂ) (A + c • 1) v =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A v + c • v :=
+  congrArg (WithLp.toLp 2) (by rw [add_mulVec, smul_mulVec, one_mulVec] :
+    (A + c • 1) *ᵥ v.ofLp = A *ᵥ v.ofLp + c • v.ofLp)
+
+end TNLean.MPS.AreaLaw
+
 namespace TNLean.MPS.AreaLaw.ALVV
-
-open Classical in
-private theorem three_region_data {L q l r : ℕ} (hlr : l ≤ r) (hrL : r ≤ L)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 4 → ℕ := ![0, l, r, L]
-    let R := fun j : Fin 3 ↦ interval L (k j.castSucc) (k j.succ)
-    let I := fun j : Fin 3 ↦ Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
-    let A := ManyBody.BondInteraction.threeRegionHamiltonians l r Φ
-    let J := Finset.univ.filter (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, r} : Finset ℕ))
-    let Y := ∑ i ∈ J, Φ.term i
-    Monotone k ∧ (Pairwise fun i j ↦ Disjoint (R i) (R j)) ∧
-      (∀ j, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (A j) (R j)) ∧
-      (∀ j, (A j).PosSemidef ∧ A j ≤ ((I j).card : ℝ) • 1) ∧
-      Y.PosSemidef ∧ Y ≤ (J.card : ℝ) • 1 ∧ J.card ≤ 2 ∧
-      Φ.hamiltonian = (∑ j, A j) + Y := by
-  intro k R I A J Y
-  let k5 : Fin 6 → ℕ := ![0, l, l, r, r, L]
-  let R5 := fun j : Fin 5 ↦ interval L (k5 j.castSucc) (k5 j.succ)
-  let I5 := fun j : Fin 5 ↦ Finset.univ.filter
-    (fun i : Fin (L - 1) ↦ k5 j.castSucc ≤ i.val ∧ i.val + 1 < k5 j.succ)
-  let A5 := fun j : Fin 5 ↦ ∑ i ∈ I5 j, Φ.term i
-  let f := fun j : Fin 3 ↦ (⟨2 * j.val, by omega⟩ : Fin 5)
-  obtain ⟨_hk5, hR5, hs5, hA5, hY, hYC, _hJ4, hsum5⟩ :=
-    five_region_original_bond_data L q l l r r le_rfl hlr le_rfl hrL Φ h0 h1
-  have hR (j : Fin 3) : R j = R5 (f j) := by fin_cases j <;> rfl
-  have hI (j : Fin 3) : I j = I5 (f j) := by fin_cases j <;> rfl
-  have hA (j : Fin 3) : A j = A5 (f j) := by fin_cases j <;> rfl
-  have hJ5 : Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, l, r, r} : Finset ℕ)) = J := by
-    ext i
-    simp [J]
-  have hJ : J.card ≤ 2 := by
-    have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
-      (s := J) (t := {l, r}) (fun _ hi ↦ (Finset.mem_filter.mp hi).2) (by
-        intro i _ j _ hij
-        apply Fin.ext
-        change i.val + 1 = j.val + 1 at hij
-        omega)
-    exact hc.trans (by simpa using Finset.card_insert_le l ({r} : Finset ℕ))
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hJ, ?_⟩
-  · apply Fin.monotone_iff_le_succ.mpr
-    intro i
-    fin_cases i <;> simp [k] <;> omega
-  · intro i j hij
-    have hne : f i ≠ f j := by
-      intro heq
-      apply hij
-      apply Fin.ext
-      have hv := congrArg Fin.val heq
-      change 2 * i.val = 2 * j.val at hv
-      omega
-    rw [hR i, hR j]
-    exact hR5 hne
-  · intro j
-    rw [hA j, hR j]
-    exact hs5 (f j)
-  · intro j
-    rw [hA j, hI j]
-    exact hA5 (f j)
-  · simpa only [hJ5] using hY
-  · simpa only [hJ5] using hYC
-  · have hcontra (c m : ℕ) : (c ≤ m ∧ m + 1 < c) ↔ False := ⟨fun h ↦ by omega, False.elim⟩
-    have hsum := hsum5
-    rw [Fin.sum_univ_five] at hsum
-    simp only [A, ManyBody.BondInteraction.threeRegionHamiltonians, Fin.sum_univ_three, J, Y]
-    simp only [Fin.isValue, Fin.castSucc_zero, cons_val_zero, zero_le, Fin.succ_zero_eq_one,
-      cons_val_one, true_and, Fin.castSucc_one, Fin.succ_one_eq_two, cons_val, hcontra,
-      Finset.filter_false, Finset.sum_empty, add_zero, Fin.reduceCastSucc, Fin.reduceSucc,
-      add_assoc, Finset.mem_singleton, Finset.insert_eq_of_mem, Finset.mem_insert,
-      true_or] at hsum ⊢
-    convert hsum using 6 <;> rfl
-
-private theorem residual_coefficient_le {c E η t : ℝ} (hc : c ≤ 2) (hE : E ≤ 2) :
-    (Real.exp (-(1 / 8) * (t - (η + 7)) - 1) / (1 / 8)) *
-        ((2 * c) / ((η + 7) - (E + η) - 2 * c)) ≤
-      32 * Real.exp (-(t - η) / 8) := by
-  have hd : 1 ≤ (η + 7) - (E + η) - 2 * c := by linarith
-  have hq : (2 * c) / ((η + 7) - (E + η) - 2 * c) ≤ 4 := by
-    apply (div_le_iff₀ (by linarith : 0 < (η + 7) - (E + η) - 2 * c)).mpr
-    linarith
-  have hexp : -(1 / 8 : ℝ) * (t - (η + 7)) - 1 =
-      -(t - η) / 8 + (-1 / 8) := by ring
-  calc
-    _ ≤ (Real.exp (-(1 / 8) * (t - (η + 7)) - 1) / (1 / 8)) * 4 :=
-      mul_le_mul_of_nonneg_left hq (by positivity)
-    _ = 32 * Real.exp (-(t - η) / 8) * Real.exp (-1 / 8) := by
-      rw [hexp, Real.exp_add]
-      ring
-    _ ≤ 32 * Real.exp (-(t - η) / 8) * 1 := by
-      gcongr
-      exact Real.exp_le_one_iff.mpr (by norm_num)
-    _ = _ := mul_one _
 
 open Classical in
 /-- Actual single-middle-region hard truncation from the original chain, with both
@@ -175,9 +97,8 @@ the original and clipped ground vectors are constructed. The sufficient cutoff
 is `t ≥ η+7`; no clipped gap, perturbation bound or decomposition is assumed.
 
 Source: ALVV, arXiv:1602.08828v2, Definition 4.3 and Proposition 4.4(1),
-lines 873–921, with the explicit sufficient cutoff and pending companion-note
-revision recorded in `docs/audits/2026-10-29_single_region_hard_truncation.md`.
-Empty regions and coincident or endpoint cuts are included. -/
+lines 873–921, with an explicit sufficient cutoff. Empty regions and coincident
+or endpoint cuts are included. -/
 theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     (hq : 0 < q) (hlr : l ≤ r) (hrL : r ≤ L)
     (Φ : ManyBody.BondInteraction L q)
@@ -214,105 +135,59 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
               ((isSymmetric_toEuclideanLin_iff.mpr hF).eigenvectorBasis
                 finrank_euclideanSpace) hF.eigenvalues₀ (E + η))‖ ≤
               32 * Real.exp (-(t - η) / 8) := by
-  set A := ManyBody.BondInteraction.threeRegionHamiltonians l r Φ with hAdef
-  set J := Finset.univ.filter (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, r} : Finset ℕ))
-    with hJdef
-  set Y := ∑ i ∈ J, Φ.term i with hYdef
-  let k : Fin 4 → ℕ := ![0, l, r, L]
-  let R := fun j : Fin 3 ↦ interval L (k j.castSucc) (k j.succ)
-  let I := fun j : Fin 3 ↦ Finset.univ.filter
-    (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
-  obtain ⟨hk, hR, hsA, hA, hY, hYC, hJ, hsum⟩ :
-      Monotone k ∧ (Pairwise fun i j ↦ Disjoint (R i) (R j)) ∧
-        (∀ j, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (A j) (R j)) ∧
-        (∀ j, (A j).PosSemidef ∧ A j ≤ ((I j).card : ℝ) • 1) ∧
-        Y.PosSemidef ∧ Y ≤ (J.card : ℝ) • 1 ∧ J.card ≤ 2 ∧
-        Φ.hamiltonian = (∑ j, A j) + Y :=
-    three_region_data hlr hrL Φ h0 h1
-  have : NeZero q := ⟨hq.ne'⟩
-  obtain ⟨e, x, hx, hxe, he, hclip⟩ :=
-    ManyBody.exists_disjoint_regional_clipping_structure (X := fun _ ↦ Fin q) R A
-      (fun j ↦ (I j).card)
-      hR hsA (fun j ↦ (hA j).1) (fun j ↦ (hA j).2) Y J.card hY hYC
-  let B (t : ℝ) (T : Finset (Fin 3)) :=
-    (∑ j, ((if j ∈ T then energyTruncation (A j) (e j + t) else A j) -
-      (e j : ℂ) • 1)) + Y
+  let A := ManyBody.BondInteraction.threeRegionHamiltonians l r Φ
+  let J := Finset.univ.filter (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, r} : Finset ℕ))
+  let Y := ∑ i ∈ J, Φ.term i
+  have hk : Monotone (![0, l, r, L] : Fin 4 → ℕ) := by
+    refine Fin.monotone_iff_le_succ.mpr fun i ↦ ?_
+    fin_cases i <;> simp [hlr, hrL]
+  obtain ⟨e, x, hx, hxe, he, hsum, hBle, hground, hres⟩ :=
+    exists_consecutive_regional_truncation_residual hq _ hk J 2
+      (Fin.card_filter_two_cut_crossing_le L l r) Φ h0 h1
   let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-  have hcenter (t : ℝ) : B t ∅ = H := by
-    simp only [B, H, Finset.notMem_empty, ite_false, Finset.sum_sub_distrib, hsum]
-    push_cast
-    rw [Finset.sum_smul]
-    abel
-  obtain ⟨hX0, _hx0, _hc0, _ho0, _hcap0, _hnorm0,
-      E, z, hz, hHz, hE, hE0, hEJ⟩ := hclip 0 le_rfl ∅
-  have hHpos : H.PosSemidef := by
-    rw [← hcenter 0]
-    exact hX0.add hY
-  have hHz' : H *ᵥ z = (E : ℂ) • z := by
-    rw [← hcenter 0]
-    exact hHz
-  have hE' : (H - (E : ℂ) • 1).PosSemidef := by
-    rw [← hcenter 0]
-    exact hE
-  refine ⟨e, x, z, E, hx, hxe, he,
-    fun j ↦ (hA j).1.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx,
-    hz, hHz', hE', hE0, hEJ.trans (by exact_mod_cast hJ), ?_⟩
+  let B (t : ℝ) (T : Finset (Fin 3)) :=
+    (∑ j, ((if j ∈ T then energyTruncation (A j) (e j + t) else A j) - (e j : ℂ) • 1)) + Y
+  have hcenter (t : ℝ) : B t ∅ = H :=
+    (hsum t).trans (congrArg (· - _) (Eq.symm <|
+      ManyBody.BondInteraction.hamiltonian_eq_sum_threeRegionHamiltonians_add_crossings hlr Φ))
+  obtain ⟨hHpos, -, E, z, hz, hHz, hE, hE0, hE2⟩ :
+      (B 0 ∅).PosSemidef ∧ _ ∧ ∃ (E : ℝ) (z : (Fin L → Fin q) → ℂ), star z ⬝ᵥ z = 1 ∧
+        B 0 ∅ *ᵥ z = (E : ℂ) • z ∧ (B 0 ∅ - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧ E ≤ (2 : ℕ) :=
+    hground 0 le_rfl ∅
+  rw [hcenter] at hHpos hHz hE
+  refine ⟨e, x, z, E, hx, hxe, he, fun j ↦ (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
+    |>.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx, hz, hHz, hE, hE0, hE2, ?_⟩
   intro η t hη ht F
-  have ht0 : 0 ≤ t := by linarith
   have hmiddle : B t {1} = F := by
-    simp only [B, Fin.sum_univ_three, Finset.mem_singleton, Fin.reduceEq, ite_true,
-      ite_false]
-    dsimp only [F]
-    rw [Fin.sum_univ_three]
+    simp only [B, F, Fin.sum_univ_three, Finset.mem_singleton, Fin.reduceEq, ite_true, ite_false]
     push_cast
     rw [add_smul, add_smul]
     abel
-  have hdiff : H - F = A 1 - energyTruncation (A 1) (e 1 + t) := by
-    dsimp only [H, F]
-    rw [hsum, Fin.sum_univ_three]
-    abel
-  have hFH : F ≤ H := Matrix.le_iff.mpr (by
-    rw [hdiff]
-    exact Matrix.le_iff.mp ((hA 1).1.isHermitian.energyTruncation_le (e 1 + t)))
-  obtain ⟨hX1, _hx1, _hc1, _ho1, _hcap1, _hnorm1,
-      E', z', hz', hFz', hE', hE'0, hE'J⟩ := hclip t ht0 {1}
-  have hFpos : F.PosSemidef := by
-    rw [← hmiddle]
-    exact hX1.add hY
-  let hH := hHpos.isHermitian
-  let hF := hFpos.isHermitian
-  refine ⟨hH, hF, E', z', hFH, hz', ?_, ?_, hE'0,
-    hE'J.trans (by exact_mod_cast hJ), ?_⟩
-  · rw [← hmiddle]
-    exact hFz'
-  · rw [← hmiddle]
-    exact hE'
-  · have heorder (j : Fin 3) : (e j : ℂ) • 1 ≤ A j := Matrix.le_iff.mpr (he j)
-    have hJreal : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
-    have hE2 : E ≤ 2 := hEJ.trans (by exact_mod_cast hJ)
-    have hgap : 2 * (J.card : ℝ) < (η + 7) - (E + η) := by linarith
-    have hres (M : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hM : M.IsHermitian)
-        (T : Finset (Fin 3)) (hBM : B t T = M) :
-        ‖((toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) H -
-            (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) F).domRestrict
-          (Submodule.spectralSpanLE hM.eigenvectorBasis hM.eigenvalues (E + η))‖ ≤
-            32 * Real.exp (-(t - η) / 8) := by
-      have hEigen (v : Fin L → Fin q) : (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) (B t T)
-          (hM.eigenvectorBasis v) = (hM.eigenvalues v : ℂ) • hM.eigenvectorBasis v := by
-        rw [hBM]
-        exact hM.toEuclideanCLM_eigenvectorBasis v
-      have hsingle :=
-        ManyBody.BondInteraction.norm_consecutive_regional_truncation_low_le k hk Φ h0 h1
-        e T 1 J (η + 7) (E + η) (1 / 8) t (by norm_num) (by norm_num)
-        (by linarith) ht hM.eigenvectorBasis hM.eigenvalues heorder hEigen hgap
-      have hsingle' := hsingle.trans (residual_coefficient_le hJreal hE2)
-      rw [← map_sub, hdiff]
-      exact hsingle'
-    constructor
-    · rw [← hH.spectralSpanLE_eigenvectorBasis_eq (E + η)]
-      convert hres H hH ∅ (hcenter t) using 0
-    · rw [← hF.spectralSpanLE_eigenvectorBasis_eq (E + η)]
-      exact hres F hF {1} hmiddle
+  have hFH : F ≤ H := hcenter t ▸ hmiddle ▸ hBle t {1}
+  obtain ⟨hFpos, -, E', z', hz', hFz', hE', hE'0, hE'2⟩ :
+      (B t {1}).PosSemidef ∧ _ ∧ ∃ (E : ℝ) (z : (Fin L → Fin q) → ℂ), star z ⬝ᵥ z = 1 ∧
+        B t {1} *ᵥ z = (E : ℂ) • z ∧ (B t {1} - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧
+        E ≤ (2 : ℕ) := hground t (by linarith) {1}
+  rw [hmiddle] at hFpos hFz' hE'
+  have hbound (M : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hM : M.IsHermitian)
+      (T : Finset (Fin 3)) (hBM : B t T = M) :
+      ‖((toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) H -
+          (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) F).domRestrict
+        (Submodule.spectralSpanLE ((isSymmetric_toEuclideanLin_iff.mpr hM).eigenvectorBasis
+          finrank_euclideanSpace) hM.eigenvalues₀ (E + η))‖ ≤ 32 * Real.exp (-(t - η) / 8) := by
+    have h : ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (B t ∅ - B t {1})).domRestrict
+        (Submodule.spectralSpanLE hM.eigenvectorBasis hM.eigenvalues (E + η))‖ ≤ _ :=
+      hres {1} T E η t hE2 hη.le (by push_cast; linarith) hM.eigenvectorBasis hM.eigenvalues
+        fun v ↦ (congrArg (fun M ↦ toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) M _) hBM).trans
+          (hM.toEuclideanCLM_eigenvectorBasis v)
+    rw [hcenter, hmiddle, map_sub, hM.spectralSpanLE_eigenvectorBasis_eq] at h
+    refine h.trans ?_
+    have hexp : Real.exp ((3 * (2 : ℕ) - 7) / 8) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
+    rw [Finset.card_singleton]
+    push_cast at hexp ⊢
+    nlinarith only [hexp, Real.exp_pos (-(t - η) / 8)]
+  exact ⟨hHpos.isHermitian, hFpos.isHermitian, E', z', hFH, hz', hFz', hE', hE'0, hE'2,
+    hbound H _ ∅ (hcenter t), hbound F _ {1} hmiddle⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 end
@@ -363,8 +238,9 @@ theorem exists_regional_ground_energy_bound {L q l r : ℕ}
               3 * ‖v‖ ^ 2 := by
   intro config H hH G A
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hE, hE0, hE2, _htruncation⟩ :=
-    ALVV.exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hE, hE0, hE2, _htruncation⟩ :=
+      ALVV.exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
   clear _htruncation
   refine ⟨e 1, x, hx, hxe 1, ?_⟩
   intro C
@@ -430,15 +306,16 @@ theorem exists_regional_ground_energy_bound {L q l r : ℕ}
           inner_re_symm (𝕜 := ℂ) _ _
         _ ≤ _ := hraw
     rw [hmin] at hrawLeft
-    nlinarith only [hquadratic, hrawLeft, mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖)]
+    linarith only [mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖), hE2, hquadratic, hrawLeft]
   refine ⟨hC, hnorm, hbase, ?_⟩
   intro δ U hδ0 hsmall hclose
-  have hfinal : ∀ v ∈ G.map U.starProjection.toLinearMap,
-      (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C v) v).re ≤
-        3 * ‖v‖ ^ 2 :=
-    hclose.map_starProjection_energy_le_three hδ0
-      (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C) hC.isPositive_toEuclideanCLM
-      hbase hnorm hsmall
+  with_reducible_and_instances
+    have hfinal : ∀ v ∈ G.map U.starProjection.toLinearMap,
+        (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C v) v).re ≤
+          3 * ‖v‖ ^ 2 :=
+      hclose.map_starProjection_energy_le_three hδ0
+        (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C) hC.isPositive_toEuclideanCLM
+        hbase hnorm hsmall
   refine ⟨hfinal, ?_⟩
   have hδ1 : δ < 1 :=
     (Real.projected_positive_energy_le_three (by positivity : (0 : ℝ) ≤ L) hδ0 hsmall).1
@@ -474,9 +351,7 @@ Source: ALVV, arXiv:1602.08828v2, Definition 4.3, Proposition 4.4 and Lemma 4.5,
 **Local fix (cutoff and window count):** The physical cutoff is the explicit
 sufficient `t ≥ η + 7`, rather than the printed unrestricted `t > η`. The
 relative enlargement includes the actual ceiling window count and ground shift.
-See https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf
-and the pending revision and prerequisite gates recorded in
-`docs/audits/2026-10-29_physical_hard_truncation_capstone.md`.
+See https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 -/
 
 open ManyBody (interval)
@@ -545,12 +420,14 @@ theorem exists_single_region_hard_truncation_spectral_comparison {L q l r : ℕ}
   intro A J Y
   classical
   let : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
-  obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, hclip⟩ :=
-    exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, hclip⟩ :=
+      exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
   refine ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, ?_⟩
   intro η t hη ht F
-  obtain ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2, hresH, hresF⟩ :=
-    hclip η t hη ht
+  with_reducible_and_instances
+    obtain ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2, hresH, hresF⟩ :=
+      hclip η t hη ht
   let ξ := 32 * Real.exp (-(t - η) / 8)
   have hξ : 0 < ξ := by dsimp only [ξ]; positivity
   let jmin : Fin (Fintype.card (Fin L → Fin q)) :=
@@ -571,7 +448,8 @@ theorem exists_single_region_hard_truncation_spectral_comparison {L q l r : ℕ}
     dsimp only at h
     rw [hlastH, hlastF] at h
     exact h hresH (by convert hresF using 0)
-  obtain ⟨hgroundLower, hgroundUpper, _hcloseH, _hcloseF⟩ := hresult 1 zero_lt_one
+  with_reducible_and_instances
+    obtain ⟨hgroundLower, hgroundUpper, _hcloseH, _hcloseF⟩ := hresult 1 zero_lt_one
   refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2,
     hresH, (by convert hresF using 0), ?_, hgroundLower, hgroundUpper, ?_⟩
   · intro i hi
@@ -635,8 +513,9 @@ theorem norm_hard_residual_low_of_barrier
   intro A S
   have hproj' : b0 • spectralProjectionGE A ((c - b0) + b0) ≤ B := by
     simpa only [sub_add_cancel] using hproj
-  obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
-    I J Φ h0 h1 B (c - b0) b0 energy s hs0 hs1 hBA hproj' basis a hEigen hgap
+  with_reducible_and_instances
+    obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
+      I J Φ h0 h1 B (c - b0) b0 energy s hs0 hs1 hBA hproj' basis a hEigen hgap
   have hA : A.IsHermitian :=
     (isSelfAdjoint_sum I fun i hi ↦
       IsSelfAdjoint.of_nonneg (h0 i (Finset.mem_union_left J hi))).isHermitian
@@ -646,6 +525,36 @@ theorem norm_hard_residual_low_of_barrier
   have hfinal := htail.trans (mul_le_mul_of_nonneg_left hZn (by positivity))
   simpa only [sub_add_cancel, energyTruncation] using hfinal
 
+
+/-- The exponential of a regional sum `A` of bond terms on a low-energy space of `B + Y`, where
+`Y` is the sum of the bonds in `J` and `B` commutes with `A` and is at least `u` on the spectral
+space of `A` above `c + u`, with `u = energy + 2 |J| + 1`. Auxiliary to ALVV, arXiv:1602.08828v2,
+`lem:exp-approx`, lines 1195–1255. -/
+theorem norm_regional_exp_low_of_barrier
+    {L q : ℕ} (I J : Finset (Fin (L - 1)))
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    (B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (c energy eps : ℝ)
+    (hBA : Commute B (Φ.partialHamiltonian I))
+    (hproj : (energy + 2 * (J.card : ℝ) + 1) • spectralProjectionGE (Φ.partialHamiltonian I)
+      (c + (energy + 2 * (J.card : ℝ) + 1)) ≤ B)
+    (basis : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (a : (Fin L → Fin q) → ℝ)
+    (hEigen : ∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+      (B + Φ.partialHamiltonian J) (basis v) = (a v : ℂ) • basis v) :
+    ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (NormedSpace.exp ((1 / 8 : ℝ) •
+      (Φ.partialHamiltonian I - eps • 1)))).domRestrict
+        (Submodule.spectralSpanLE basis a energy)‖ ≤
+      (1 + 2 * J.card) * Real.exp ((c + energy + 2 * J.card + 1 - eps) / 8) := by
+  obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
+    I J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) B c _ energy (1 / 8) (by norm_num) le_rfl hBA hproj
+    basis a hEigen (by linarith)
+  have hA : (Φ.partialHamiltonian I).IsHermitian :=
+    (isSelfAdjoint_sum I fun i _ ↦ IsSelfAdjoint.of_nonneg (h0 i)).isHermitian
+  have h := norm_shifted_exp_domRestrict_le _ c _ eps (1 / 8) _ _
+    (norm_exp_domRestrict_le_of_high_restriction _ hA c _ (1 / 8) (2 * J.card) (by norm_num) _ Z hZ
+      (hZn.trans_eq (by rw [show energy + 2 * (J.card : ℝ) + 1 - energy - 2 * J.card = 1 by ring,
+        div_one])))
+  exact h.trans_eq (by rw [mul_comm]; ring_nf)
 
 /-- An actual soft residual above a lower energy is controlled on a low spectral space
 of an arbitrary commuting interior plus the original local boundary: the bond case of
@@ -714,7 +623,8 @@ open ManyBody (interval)
 
 open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
-open ManyBody.BondInteraction (five_region_original_bond_data)
+open ManyBody.BondInteraction (five_region_original_bond_data
+  pairwise_commute_sum_internal_consecutive_regions)
 
 namespace TNLean.MPS.AreaLaw
 
@@ -746,104 +656,46 @@ theorem exists_interval_regional_exponential_moment
             (NormedSpace.exp ((1 / 8 : ℝ) •
               (A 1 - eps • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))))).domRestrict G‖ ≤
             5 * Real.exp ((17 + eta) / 8) := by
-  classical
   intro k A
-  let I : Fin 5 → Finset (Fin (L - 1)) := fun j ↦ Finset.univ.filter
-    (fun i ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
   let J : Finset (Fin (L - 1)) := Finset.univ.filter
     (fun i ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))
   let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ J, Φ.term i
-  obtain ⟨_hk, hR, hAs, hAcap, hY, hYC, _hJ4, hH⟩ :=
+  obtain ⟨hk, -, -, -, -, -, -, hH⟩ :=
     five_region_original_bond_data L q p r r r hpr le_rfl le_rfl hrL Φ h0 h1
-  have hJ2 : J.card ≤ 2 := by
-    have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
-      (s := J) (t := {p, r})
-      (fun i hi ↦ by
-        change i.val + 1 ∈ ({p, r} : Finset ℕ)
-        have hm := (Finset.mem_filter.mp hi).2
-        simpa only [Finset.mem_insert, Finset.mem_singleton, or_self] using hm)
-      (by
-        intro i _ j _ hij
-        apply Fin.ext
-        change i.val + 1 = j.val + 1 at hij
-        omega)
-    exact hc.trans Finset.card_le_two
-  let R : Fin 5 → Finset (Fin L) := fun j ↦ interval L (k j.castSucc) (k j.succ)
-  have : NeZero q := ⟨hq.ne'⟩
-  obtain ⟨e, x, hxunit, hx, he, hclip⟩ :=
-    ManyBody.exists_disjoint_regional_clipping_structure (X := fun _ ↦ Fin q)
-      R A (fun j ↦ (I j).card) hR hAs (fun j ↦ (hAcap j).1)
-      (fun j ↦ (hAcap j).2) Y J.card hY hYC
-  let X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-    ∑ j, (A j - (e j : ℂ) • 1)
+  have hJ : J.card ≤ 2 := by simpa [J] using Fin.card_filter_two_cut_crossing_le L p r
+  obtain ⟨e, x, hxunit, hx, he, hsum, -, hground, -⟩ :=
+    exists_consecutive_regional_truncation_residual hq k hk J 2 hJ Φ h0 h1
+  let X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ j, (A j - (e j : ℂ) • 1)
   have hcenter : X + Y = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 := by
-    dsimp only [X]
-    rw [hH, Finset.sum_sub_distrib]
-    push_cast
-    rw [Finset.sum_smul]
-    abel
-  obtain ⟨hXpos, _hxzero, _hcomm, _horder, _hcap, _hnorm,
-    E0, z, hzunit, hz, hElow, hE0, hEbound⟩ := hclip 0 le_rfl ∅
-  change X.PosSemidef at hXpos
-  change (X + Y) *ᵥ z = (E0 : ℂ) • z at hz
-  change (X + Y - (E0 : ℂ) • 1).PosSemidef at hElow
-  refine ⟨e, E0, x, z, ?_⟩
-  intro Hc
-  have hHc : Hc.IsHermitian := by
-    have ht : (X + Y).IsHermitian := (hXpos.add hY).isHermitian
-    rw [hcenter] at ht
-    exact ht
-  refine ⟨hHc, hxunit, hx, he, hzunit, ?_, ?_, hE0, ?_, ?_⟩
-  · simpa only [hcenter] using hz
-  · simpa only [hcenter] using hElow
-  · exact hEbound.trans (by exact_mod_cast hJ2)
+    rw [hH]
+    simpa only [Finset.notMem_empty, ite_false] using hsum 0
+  obtain ⟨hpos, -, E0, z, hzunit, hz, hElow, hE0, hE2⟩ := hground 0 le_rfl ∅
+  simp only [Finset.notMem_empty, ite_false] at hpos hz hElow
+  change (X + Y).PosSemidef at hpos
+  change (X + Y) *ᵥ z = _ at hz
+  change (X + Y - _).PosSemidef at hElow
+  rw [hcenter] at hpos hz hElow
+  refine ⟨e, E0, x, z, hpos.isHermitian, hxunit, hx, he, hzunit, hz, hElow, hE0, hE2, ?_⟩
   intro eps eta hepslo _hepshi heta G
-  let C : ℝ := 2 * (J.card : ℝ)
-  let u : ℝ := E0 + eta + C + 1
-  have hC0 : 0 ≤ C := by dsimp only [C]; positivity
-  have hC4 : C ≤ 4 := by
-    have hcard : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ2
-    dsimp only [C]
-    linarith only [hcard]
-  have hu0 : 0 ≤ u := by dsimp only [u]; linarith only [hE0, heta, hC0]
-  obtain ⟨_hXpos', _hxzero', hcomm, horder, _hcap', _hnorm', _hground⟩ := hclip u hu0 ∅
-  change ∀ j, Commute X (A j) at hcomm
-  change ∀ j v, 0 ≤ v → v ≤ u →
-    v • Matrix.spectralProjectionGE (A j) (e j + v) ≤ X at horder
-  have hEigen : ∀ j, Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-      (X + Y) (hHc.eigenvectorBasis j) =
-        (hHc.eigenvalues j : ℂ) • hHc.eigenvectorBasis j := by
-    intro j
-    rw [hcenter]
-    exact hHc.toEuclideanCLM_eigenvectorBasis j
-  have hgap : 2 * (J.card : ℝ) < u - (E0 + eta) := by
-    dsimp only [u, C]
-    linarith
-  obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
-    (I 1) J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i)
-    X (e 1) u (E0 + eta) (1 / 8) (by norm_num) (by norm_num)
-    (hcomm 1) (horder 1 u hu0 le_rfl)
-    hHc.eigenvectorBasis hHc.eigenvalues hEigen hgap
-  change ‖Z‖ ≤ C / (u - (E0 + eta) - C) at hZn
-  have hden : u - (E0 + eta) - C = 1 := by dsimp only [u]; ring
-  rw [hden, div_one] at hZn
-  have hA : (A 1).IsHermitian := (hAcap 1).1.isHermitian
-  have hweight := Matrix.norm_exp_domRestrict_le_of_high_restriction
-    (A 1) hA (e 1) u (1 / 8) C (by norm_num) G Z hZ hZn
-  have hshift := Matrix.norm_shifted_exp_domRestrict_le
-    (A 1) (e 1) u eps (1 / 8) (1 + C) G hweight
-  have hE2 : E0 ≤ 2 := hEbound.trans (by exact_mod_cast hJ2)
-  have hu : u ≤ 7 + eta := by dsimp only [u]; linarith only [hE2, hC4]
-  have hexp : Real.exp ((1 / 8 : ℝ) * (e 1 + u - eps)) ≤
-      Real.exp ((17 + eta) / 8) := by
-    apply Real.exp_le_exp.mpr
-    linarith only [hepslo, hu]
-  refine hshift.trans ?_
-  calc
-    _ ≤ Real.exp ((17 + eta) / 8) * 5 :=
-      mul_le_mul hexp (by linarith only [hC4]) (by linarith only [hC0])
-        (Real.exp_nonneg _)
-    _ = 5 * Real.exp ((17 + eta) / 8) := mul_comm _ _
+  have hE2' : E0 ≤ 2 := hE2
+  have hJ' : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
+  have hA (j : Fin 5) : (A j).IsHermitian :=
+    (posSemidef_sum _ fun i _ ↦ (h0 i).posSemidef).isHermitian
+  have hcomm : Commute X (A 1) := by
+    simpa only [Finset.notMem_empty, ite_false] using commute_centered_partially_clipped_sum
+      A e 0 ∅ (pairwise_commute_sum_internal_consecutive_regions k hk Φ) 1
+  have horder : (E0 + eta + 2 * (J.card : ℝ) + 1) •
+      spectralProjectionGE (A 1) (e 1 + (E0 + eta + 2 * (J.card : ℝ) + 1)) ≤ X := by
+    simpa only [Finset.notMem_empty, ite_false] using
+      spectralProjectionGE_le_centered_partially_clipped_sum A e _ _ ∅ hA
+        (fun j ↦ le_iff.mpr (he j)) (by positivity) le_rfl 1
+  refine (norm_regional_exp_low_of_barrier (Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ k 1 ≤ i.val ∧ i.val + 1 < k 2)) J Φ h0 h1 X (e 1) (E0 + eta) eps
+    hcomm horder
+    hpos.isHermitian.eigenvectorBasis hpos.isHermitian.eigenvalues
+    (fun v ↦ (congrArg (fun M ↦ toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) M _) hcenter).trans
+      (hpos.isHermitian.toEuclideanCLM_eigenvectorBasis v))).trans
+    (mul_le_mul (by linarith) (Real.exp_le_exp.mpr (by linarith)) (Real.exp_nonneg _) (by norm_num))
 
 end TNLean.MPS.AreaLaw
 

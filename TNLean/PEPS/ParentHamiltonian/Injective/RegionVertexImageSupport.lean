@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
 import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Site-image conditions supplied by regional parent constraints
@@ -24,6 +26,8 @@ site maps in Section IV.C.1, lines 2003–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -50,9 +54,9 @@ theorem regionIncidentWeight_update (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) (v : {v : V // v ∈ R})
     (τ : RegionPhysicalConfig (d := d) R) (s : Fin d) :
     regionIncidentWeight A R η (Function.update τ v s) =
-      A.component v.1 (regionIncidentVertexConfig A R η v) s *
+      A.component v.val (regionIncidentVertexConfig A R η v) s *
         ∏ w ∈ Finset.univ.erase v,
-          A.component w.1 (regionIncidentVertexConfig A R η w) (τ w) := by
+          A.component w.val (regionIncidentVertexConfig A R η w) (τ w) := by
   classical
   unfold regionIncidentWeight
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v)]
@@ -69,7 +73,7 @@ CPGSV21, Section IV.C.1, lines 2003–2044. -/
 theorem regionVertexPhysicalSlice_mem_localTensorMap_range (A : Tensor Γ d)
     (R : Finset V) (v : {v : V // v ∈ R}) (τ : RegionPhysicalConfig (d := d) R)
     {ψ : RegionPhysicalConfig (d := d) R → ℂ} (hψ : ψ ∈ regionGroundSpace A R) :
-    regionVertexPhysicalSlice R v τ ψ ∈ (localTensorMap A v.1).range := by
+    regionVertexPhysicalSlice R v τ ψ ∈ (localTensorMap A v.val).range := by
   classical
   obtain ⟨x, rfl⟩ := hψ
   have hs : regionVertexPhysicalSlice R v τ (openRegionMap A R x) =
@@ -85,13 +89,40 @@ theorem regionVertexPhysicalSlice_mem_localTensorMap_range (A : Tensor Γ d)
   apply Submodule.sum_smul_mem
   intro η _
   let c : ℂ := ∏ w ∈ Finset.univ.erase v,
-    A.component w.1 (regionIncidentVertexConfig A R η w) (τ w)
+    A.component w.val (regionIncidentVertexConfig A R η w) (τ w)
   refine ⟨c • Pi.single (regionIncidentVertexConfig A R η v) 1, ?_⟩
   rw [map_smul, localTensorMap_apply_single]
   funext s
-  change c * A.component v.1 (regionIncidentVertexConfig A R η v) s =
+  change c * A.component v.val (regionIncidentVertexConfig A R η v) s =
     regionIncidentWeight A R η (Function.update τ v s)
   rw [regionIncidentWeight_update, mul_comm]
+
+/-- If a global vector satisfies the condition of the region `R` for every configuration of the
+other sites, its slices at the sites of `R` lie in the images of the site tensors. Source: the
+general-graph regional parent construction in CPGSV21, Section IV.C.1, lines 2003–2044. -/
+theorem vertexPhysicalSlice_mem_localTensorMap_range (A : Tensor Γ d) (R : Finset V) {v : V}
+    (hv : v ∈ R) (τ : V → Fin d) {ψ : (V → Fin d) → ℂ}
+    (hψ : ∀ β, regionSliceMap R β ψ ∈ regionGroundSpace A R) :
+    vertexPhysicalSlice v τ ψ ∈ (localTensorMap A v).range := by
+  let α : RegionPhysicalConfig (d := d) R := fun w => τ w.val
+  let β : RegionPhysicalConfig (d := d) (Finset.univ \ R) := fun w => τ w.val
+  have hm := regionVertexPhysicalSlice_mem_localTensorMap_range A R ⟨v, hv⟩ α (hψ β)
+  convert hm using 1
+  funext s
+  change ψ (Function.update τ v s) =
+    ψ (assembleRegionσ R (Function.update α ⟨v, hv⟩ s) β)
+  congr 1
+  funext w
+  by_cases hw : w ∈ R
+  · rw [assembleRegionσ_mem R (Function.update α ⟨v, hv⟩ s) β ⟨w, hw⟩]
+    by_cases hwv : w = v
+    · subst w
+      simp [α]
+    · have hne : (⟨w, hw⟩ : {w : V // w ∈ R}) ≠ ⟨v, hv⟩ :=
+        fun h => hwv (congrArg Subtype.val h)
+      simp [Function.update_of_ne hwv, Function.update_of_ne hne, α]
+  · rw [assembleRegionσ_notMem R (Function.update α ⟨v, hv⟩ s) β ⟨w, by simp [hw]⟩]
+    simp [Function.update_of_ne (fun h : w = v ↦ hw (by rw [h]; exact hv)), β]
 
 /-- A parent collection covering every vertex imposes every site-image
 condition. Isolated vertices are covered precisely when some region
@@ -105,27 +136,7 @@ theorem regionParentGroundSpace_le_vertexImageGroundSpace (A : Tensor Γ d)
   rw [mem_vertexImageGroundSpace_iff]
   intro v τ
   obtain ⟨i, hv⟩ := hcover v
-  let α : RegionPhysicalConfig (d := d) (R i) := fun w => τ w.1
-  let β : RegionPhysicalConfig (d := d) (Finset.univ \ R i) := fun w => τ w.1
-  have hm := regionVertexPhysicalSlice_mem_localTensorMap_range A (R i) ⟨v, hv⟩ α (hψ i β)
-  convert hm using 1
-  funext s
-  change ψ (Function.update τ v s) =
-    ψ (assembleRegionσ (R i) (Function.update α ⟨v, hv⟩ s) β)
-  congr 1
-  funext w
-  by_cases hw : w ∈ R i
-  · rw [assembleRegionσ_mem (R i) (Function.update α ⟨v, hv⟩ s) β ⟨w, hw⟩]
-    by_cases hwv : w = v
-    · subst w
-      simp [α]
-    · have hne : (⟨w, hw⟩ : {w : V // w ∈ R i}) ≠ ⟨v, hv⟩ :=
-        fun h => hwv (congrArg Subtype.val h)
-      simp [Function.update_of_ne hwv, Function.update_of_ne hne, α]
-  · rw [assembleRegionσ_notMem (R i) (Function.update α ⟨v, hv⟩ s) β
-      ⟨w, by simp [hw]⟩]
-    have hwv : w ≠ v := fun h => hw (h ▸ hv)
-    simp [Function.update_of_ne hwv, β]
+  exact vertexPhysicalSlice_mem_localTensorMap_range A (R i) hv τ (hψ i)
 
 /-- For a collection covering every vertex, the actual physical common
 parent space is exactly the product-site image of its virtual regional

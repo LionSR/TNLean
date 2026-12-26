@@ -3,9 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreHamiltonian
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreHamiltonian
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
 
 /-!
 # Active open-chain frame for the arbitrary-alphabet joint endpoint
@@ -27,6 +37,8 @@ This module proves:
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
 
+@[expose] public section
+
 open MPTensor ManyBody ManyBody.Interaction
 
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder InnerProductSpace
@@ -36,12 +48,6 @@ namespace MPSTensor.MPOSymmetry
 noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
-
-private theorem toEuclideanLin_mul_rect_frame {m k n : Type*} [Fintype k] [Fintype n]
-    [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
-    Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
-  ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
 
 private theorem submatrix_mul_submatrix_id {l m n o p : Type*} [Fintype m]
     (A : Matrix l m ℂ) (B : Matrix m n ℂ) (f : o → l) (g : p → n) :
@@ -419,8 +425,7 @@ theorem jointChainCompressedEdgeMatrix_first_eq
     simp only [jointChainCompressedEdgeMatrix, hM, Matrix.conjTranspose_submatrix]
     exact submatrix_id_mul_mid_mul_submatrix Jᴴ (jointMixedEndpointParentInteraction A₀ A₁ 0) J f f
   rw [hcomp]
-  congr 1
-  apply Matrix.toEuclideanLin.injective
+  refine congrArg (Matrix.reindex f.symm f.symm) (Matrix.toEuclideanLin.injective ?_)
   rw [LinearEquiv.apply_symm_apply]
   exact jointMixedFirstEdge_compression_eq_supportProj A₀ A₁ h₀ h₁
 
@@ -453,8 +458,7 @@ theorem jointChainCompressedEdgeMatrix_last_eq
     simp only [jointChainCompressedEdgeMatrix, hM, Matrix.conjTranspose_submatrix]
     exact submatrix_id_mul_mid_mul_submatrix Jᴴ (jointMixedEndpointParentInteraction A₀ A₁ 0) J f f
   rw [hcomp]
-  congr 1
-  apply Matrix.toEuclideanLin.injective
+  refine congrArg (Matrix.reindex f.symm f.symm) (Matrix.toEuclideanLin.injective ?_)
   rw [LinearEquiv.apply_symm_apply]
   exact jointMixedLastEdge_compression_eq_supportProj A₀ A₁ h₀ h₁
 
@@ -538,7 +542,7 @@ def jointChainIsometry
       EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3)) :=
   (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)).isometryOfInner fun v w ↦ by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
-      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect_frame,
+      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
       jointChainIsometryMatrix_isIsometry A₀ A₁ h₀ h₁ n, toEuclideanLin_one,
       LinearMap.id_apply]
 
@@ -564,7 +568,7 @@ theorem jointChainIsometry_intertwines_openHamiltonian
         ∑ e : JointChainEdge n,
           placeAlong (X := JointChainAlphabet d₀ D₀ D₁ n)
             (jointChainEdgeWindow n e) (jointChainCompressedEdgeMatrix A₀ A₁ n e) := by
-    rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum]
     refine (Fintype.sum_equiv (jointChainEdgeEquiv n) _ _ fun e ↦ ?_).symm
     symm
     have hterm :
@@ -621,7 +625,7 @@ theorem jointChainIsometry_intertwines_openHamiltonian
   change Matrix.toEuclideanLin _ (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n) v) =
     Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)
       (jointChainCompressedHamiltonian A₀ A₁ n v)
-  simpa only [jointChainCompressedHamiltonian, toEuclideanLin_mul_rect_frame,
+  simpa only [jointChainCompressedHamiltonian, Matrix.toLpLin_mul_same,
     LinearMap.comp_apply, map_sum, LinearMap.sum_apply] using hv
 
 /-- The row-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
@@ -681,7 +685,7 @@ private theorem toEuclideanLin_list_prod {ι : Type*} [Fintype ι] [DecidableEq 
   | nil => exact toEuclideanLin_one
   | cons M ms ih =>
     simp only [List.prod_cons, List.map_cons, ← ih]
-    exact Matrix.toEuclideanLin_mul M ms.prod
+    exact Matrix.toLpLin_mul_same 2 M ms.prod
 
 private theorem list_prod_placeAt_eq_piKronecker {N q : ℕ}
     (P : Fin N → Matrix (Fin q) (Fin q) ℂ) (l : List (Fin N)) (hl : l.Nodup) :
@@ -870,7 +874,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
         term 0 + ((∑ k : Fin (n + 1), (term k.castSucc + term k.succ)) + term (Fin.last (n + 1))) :=
       add_le_add h0_le (add_le_add hbulksum hlast_le)
     refine htotal.trans_eq ?_
-    rw [Finset.sum_add_distrib, ManyBody.Interaction.hamiltonian, map_sum, two_smul]
+    rw [Finset.sum_add_distrib, ManyBody.LocalInteraction.hamiltonian, map_sum, two_smul]
     have hsum1 : term 0 + ∑ k : Fin (n + 1), term k.succ = ∑ j : Fin (n + 2), term j :=
       (Fin.sum_univ_succ term).symm
     have hsum2 : (∑ k : Fin (n + 1), term k.castSucc) + term (Fin.last (n + 1)) =
@@ -889,7 +893,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
   have hQy : Matrix.toEuclideanLin Qmat y = 0 := by
     change Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n *
       (jointChainIsometryMatrix A₀ A₁ n)ᴴ) y = 0
-    rw [toEuclideanLin_mul_rect_frame, LinearMap.comp_apply,
+    rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply,
       Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
     change (jointChainIsometry A₀ A₁ h₀ h₁ n)
       ((jointChainIsometry A₀ A₁ h₀ h₁ n).toLinearMap.adjoint y) = 0

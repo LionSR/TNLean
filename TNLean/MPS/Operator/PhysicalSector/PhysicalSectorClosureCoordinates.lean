@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
 
 /-!
 # Physical-sector coordinates for two- and three-site closures
@@ -17,6 +19,8 @@ by the refinement and coarse-graining identities of Proposition C.7.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1381--1388 and 1510--1563
 -/
+
+@[expose] public section
 
 namespace MPOTensor.PhysicalSectorFactorization
 

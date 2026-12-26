@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
 import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # The group-basis Gram identity of a regular isometric site
@@ -23,6 +28,8 @@ is that of `IsGIsometric`; see `docs/paper-gaps/rmp_peps_quantum_double_g_isomet
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation Matrix
 open scoped Matrix
@@ -82,6 +89,11 @@ variable {ι} {κ : Type*} [Fintype κ]
 /-- The physical coefficient map of a site whose incident legs are indexed by `ι`. -/
 def regularSiteMap (a : (ι → G) → κ → ℂ) : ((ι → G) → ℂ) →ₗ[ℂ] (κ → ℂ) :=
   Matrix.mulVecLin (fun s η => a η s)
+
+omit [Group G] [DecidableEq G] [Fintype κ] in
+/-- The coefficient of the site map is its finite contraction over the incident labels. -/
+theorem regularSiteMap_apply (a : (ι → G) → κ → ℂ) (x : (ι → G) → ℂ) (s : κ) :
+    regularSiteMap a x s = ∑ η, a η s * x η := rfl
 
 omit [Group G] [Fintype κ] in
 @[simp]

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Conjugation-equivariant permutations of accessible cycle coordinates
@@ -22,6 +25,8 @@ lines 1765–1920. This is an auxiliary criterion for physical operations; it do
 not identify a permutation with a particular string deformation or braid.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -30,15 +35,12 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- Apply a permutation to the cycle coordinates and retain the other three
 coordinate families. Source: SCP10, accessible coordinates, lines 1765–1920. -/
-def regularRegionCyclePermutation (o : RV R) (φ : Equiv.Perm (RC (Γ := Γ) R T → G)) :
+def regularRegionCyclePermutation (o : RegionVertex R) (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
+    :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :=
   Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr (Equiv.refl _)
     (Equiv.prodCongr (Equiv.refl _) φ))
@@ -46,8 +48,8 @@ def regularRegionCyclePermutation (o : RV R) (φ : Equiv.Perm (RC (Γ := Γ) R T
 /-- Transport a cycle permutation to the original physical half-edge labels.
 Source: SCP10, accessible-coordinate construction, lines 1765–1920. -/
 def regularRegionCyclePhysicalPermutation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G)) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G)) :
     Equiv.Perm (RegionHalfEdgeConfig (Γ := Γ) G R) :=
   (regularRegionCoordinatesEquiv R T hT htree o).trans
     ((regularRegionCyclePermutation R T o φ).trans
@@ -56,10 +58,10 @@ def regularRegionCyclePhysicalPermutation
 /-- A conjugation-equivariant cycle permutation transports the actual canonical
 contraction, retaining every boundary column. Source: SCP10, lines 1765–1920. -/
 theorem regularProjectorTwistedRegionMatrix_cyclePermutation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹)
-    (ω : RC (Γ := Γ) R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
+    (ω : RegionCycleEdge Γ R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorTwistedRegionMatrix R (regularTreeCycleAssignment R T (φ ω))
       ((regularRegionCoordinatesEquiv R T hT htree o).symm
@@ -68,9 +70,7 @@ theorem regularProjectorTwistedRegionMatrix_cyclePermutation
       ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates,
     regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x hx
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
   change (if c.1 = (fun e => x * θ e) ∧
       φ c.2.2.2 = (fun e => x * φ ω e * x⁻¹) then 1 else 0) = _
   rw [← hφ]
@@ -79,10 +79,10 @@ theorem regularProjectorTwistedRegionMatrix_cyclePermutation
 /-- The canonical physical permutation matrix transports all actual inserted
 cycle assignments and boundary columns. Source: SCP10, lines 1765–1920. -/
 theorem regularProjectorTwistedRegionMatrix_cyclePhysicalPermutation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹)
-    (ω : RC (Γ := Γ) R T → G)
+    (ω : RegionCycleEdge Γ R T → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     Matrix.permMatrixHom (R := ℂ)
         (regularRegionCyclePhysicalPermutation R T hT htree o φ) *ᵥ
@@ -102,10 +102,10 @@ theorem regularProjectorTwistedRegionMatrix_cyclePhysicalPermutation
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
 /-- A conjugation-equivariant cycle permutation commutes with independent vertex
 translations in the actual coordinates. Source: SCP10, lines 1765–1920. -/
-theorem regularRegionCyclePermutation_coordinateTranslation (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+theorem regularRegionCyclePermutation_coordinateTranslation (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹)
-    (ℓ : RV R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+    (ℓ : RegionVertex R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     regularRegionCyclePermutation R T o φ (regularRegionCoordinateTranslation R T o ℓ c) =
       regularRegionCoordinateTranslation R T o ℓ (regularRegionCyclePermutation R T o φ c) := by
   apply Prod.ext
@@ -119,10 +119,10 @@ theorem regularRegionCyclePermutation_coordinateTranslation (o : RV R)
 /-- The transported physical permutation commutes with each actual vertex
 translation. Source: SCP10, accessible physical systems, lines 1765–1920. -/
 theorem regularRegionCyclePhysicalPermutation_commute_vertexTranslation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹)
-    (ℓ : RV R → G) :
+    (ℓ : RegionVertex R → G) :
     Commute (Matrix.permMatrixHom (R := ℂ)
       (regularRegionCyclePhysicalPermutation R T hT htree o φ))
       (regularRegionVertexTranslationMatrix (Γ := Γ) R ℓ) := by
@@ -133,8 +133,8 @@ theorem regularRegionCyclePhysicalPermutation_commute_vertexTranslation
 /-- The actual regular invariant projector commutes with the transported cycle
 permutation. Source: SCP10, accessible physical systems, lines 1765–1920. -/
 theorem regularRegionCyclePhysicalPermutation_commute_localProjector
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
     Commute (Matrix.permMatrixHom (R := ℂ)
       (regularRegionCyclePhysicalPermutation R T hT htree o φ))
@@ -151,12 +151,12 @@ theorem exists_unitary_regularCyclePhysicalPermutation {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
-      ∀ (ω : RC (Γ := Γ) R T → G)
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
+      ∀ (ω : RegionCycleEdge Γ R T → G)
         (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T ω))) R

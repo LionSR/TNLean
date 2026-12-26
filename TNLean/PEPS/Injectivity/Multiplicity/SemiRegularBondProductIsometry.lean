@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 
 /-!
 # Overlaps preserved by the physical product of supported bond maps
@@ -19,6 +20,8 @@ product matching-sector support. No isometry on unmatched sectors is asserted.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 7,
 local source lines 2992–3019.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace TNLean.PEPS
@@ -82,7 +85,7 @@ theorem physicalProductMatrix_isIsometry {Site In Out : Type*}
       (regionPhysicalProductMatrix Finset.univ (fun _ : Site => E)) =
         physicalProductMatrix Site E := by
     ext τ σ
-    change (∏ v : {v : Site // v ∈ (Finset.univ : Finset Site)}, E (τ v.1) (σ v.1)) =
+    change (∏ v : {v : Site // v ∈ (Finset.univ : Finset Site)}, E (τ v.val) (σ v.val)) =
       ∏ v : Site, E (τ v) (σ v)
     exact Fintype.prod_equiv (Equiv.subtypeUnivEquiv (fun _ => Finset.mem_univ _))
       _ _ (fun _ => rfl)

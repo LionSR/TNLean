@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetGuardedAngles
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
-import TNLean.MPS.MPU.Circuit.ControlledTargetBooleanEvaluation
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetGuardedAngles
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
+public import TNLean.MPS.MPU.Circuit.ControlledTargetBooleanEvaluation
+import Std.Tactic.BVDecide.Normalize.Bool
 
 /-!
 # Physical target gates from computed angle words
@@ -22,8 +25,10 @@ This realizes individual selected rotations in Proposition
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
-open Matrix ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+@[expose] public section
+
+open Matrix ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 

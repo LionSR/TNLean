@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Direct sums of blocks with multiplicities
@@ -70,11 +76,10 @@ and without which the block form fails. Documented in
 Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, Lemma 1') measure the
 error of an approximating state `φ~_N` by `ε = 1 - |⟨φ~_N|φ_N⟩|`. This file defines the overlap
 `⟨φ~_N|φ_N⟩` for the corrected approximating state `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` of
-`TNLean.MPS.Preparation.RepeatedBlockSum` (`copyApproxOverlap`) and writes it as the unnormalized
-overlap divided by the two norms (`copyApproxOverlap_eq`). The error bounds are
+this file (`copyApproxOverlap`) and writes it as the
+unnormalized overlap divided by the two norms (`copyApproxOverlap_eq`). The error bound is
 `MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` in
-`TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights` and its second-order refinement
-in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.
+`TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.
 
 ### Main declarations
 
@@ -87,6 +92,8 @@ in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, Lemma 1'(ii) (`eq:fid_err_gen_non_normal`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.MPU.Index.SourceIndexValue
-import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 
 /-!
 # Simplicity of independent tensor products of matrix product unitaries
@@ -43,6 +45,8 @@ vectors of the factors.
   Structure, Symmetries, and Topological Invariants", arXiv:1703.09188,
   Definition III.2 and Theorem `IndexTh`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix
@@ -164,10 +168,9 @@ in `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`. -/
 theorem sourceIndexValue_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E)
     (hrU : 0 < r[U]) (hℓU : 0 < ℓ[U]) (hrV : 0 < r[V]) (hℓV : 0 < ℓ[V]) :
     sourceIndexValue (MPOTensor.tensorProduct U V)
-        (rightRank_tensorProduct U V ▸ Nat.mul_pos hrU hrV)
-        (leftRank_tensorProduct U V ▸ Nat.mul_pos hℓU hℓV) =
-      sourceIndexValue U hrU hℓU + sourceIndexValue V hrV hℓV :=
-  sourceIndexValue_eq_add_of_common_rank_product U V _ 1 one_pos hrU hℓU hrV hℓV _ _
+        =
+      sourceIndexValue U + sourceIndexValue V :=
+  sourceIndexValue_eq_add_of_common_rank_product U V _ 1 one_pos hrU hℓU hrV hℓV
     (by rw [rightRank_tensorProduct, one_mul]) (by rw [leftRank_tensorProduct, one_mul])
 
 end MPOTensor

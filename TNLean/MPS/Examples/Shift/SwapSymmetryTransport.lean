@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Symmetry transport by the physical swap
@@ -35,6 +39,8 @@ Source: arXiv:1703.09188, equations `threeMPU2` and Lemma
 `lemma:sym-trafo-swap`, lines 2053--2085.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPOTensor
@@ -59,12 +65,12 @@ noncomputable def shiftSwapTransposeSymmetry (d : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (shiftPhysicalSwap d)) * Xᵀ *
       (Matrix.piKronecker fun _ : Fin N ↦ (shiftPhysicalSwap d))
 
-private theorem shiftPhysicalSwap_conjTranspose (d : ℕ) :
+theorem shiftPhysicalSwap_conjTranspose (d : ℕ) :
     (shiftPhysicalSwap d)ᴴ = shiftPhysicalSwap d := by
   simp only [shiftPhysicalSwap, Matrix.conjTranspose_permMatrix,
     Equiv.Perm.inv_def, bondPairSwapEquiv_symm]
 
-private theorem shiftPhysicalSwap_transpose (d : ℕ) :
+theorem shiftPhysicalSwap_transpose (d : ℕ) :
     (shiftPhysicalSwap d)ᵀ = shiftPhysicalSwap d := by
   simp only [shiftPhysicalSwap, Matrix.transpose_permMatrix,
     Equiv.Perm.inv_def, bondPairSwapEquiv_symm]

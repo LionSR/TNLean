@@ -1,22 +1,17 @@
 \section{Union Closure for Normal PEPS}\label{sec:peps_normal_union}
 
-A normal PEPS is injective only after blocking certain regions, so the injective
-theorem applies once those regions are available. The closure property that
-makes them available is that, for positive bond dimensions, the union of two
-injective regions is again injective,
-$\inj(A)\wedge\inj(B)\Longrightarrow\inj(A\cup B)$.
-Writing $P_0=A\setminus B$, $P_1=A\cap B$, $P_2=B\setminus A$, and
-$P_3=(A\cup B)^c$, a boundary operator $X$ attached to $P_3$ that is annihilated
-by the contraction over $A\cup B$ descends through the contraction chain
-\begin{align}
-    \mathcal C_{\{0,1,2\}}(X)=0
-    \Longrightarrow \mathcal C_{\{2\}}(X)=0
-    \Longrightarrow \mathcal C_{\{1,2\}}(X)=0
-    \Longrightarrow X=0,
-    \notag
-\end{align}
-so the union contraction has trivial kernel. Iterating gives injectivity of
-every finite union of injective regions.
+\begin{tntensors}
+    \tndeclare{P_0}{node, red}
+    \tndeclare{P_1}{node, violet}
+    \tndeclare{P_2}{node, blue}
+    \tndeclare{P_3}{node, gray}
+    \tndeclare{X}{node, yellow}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{G,X_e}{matrix, red}
+\end{tntensors}
+
+A normal PEPS is injective only after blocking certain regions. For positive bond dimensions, unions of
+injective regions are injective.
 
 \begin{definition}[Four-region decomposition for a union of regions]%
     \label{def:peps_regionUnionDecomposition}
@@ -33,91 +28,33 @@ every finite union of injective regions.
         P_3 & = V\setminus(A\cup B).
         \label{eq:peps_four_region_parts}
     \end{align}
+    On a square lattice, for two rectangles $A$ and~$B$,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ A : region, red, label=left \on (2,2)..(5,4) \\ B : region, blue, label=right \on (4,1)..(7,3) \\
+            : site, dot, gray, label=none \for x=1..8, y=0..5 \\ "$P_0$" \at (2.5,3.5) \\ "$P_1$" \at (4.5,2.5) \\ "$P_2$" \at (6.5,1.5) \\ "$P_3$" \at (1.5,.5) } \]
+    \end{tnmath}
 \end{definition}
 
-\begin{lemma}[Identities for the four-region decomposition]%
+\begin{lemma}[The four regions partition the vertices]%
     \label{lem:peps_regionUnionDecomposition_identities}
-    \lean{TNLean.PEPS.regionOnlyLeft_union_overlap}
-    \lean{TNLean.PEPS.regionOverlap_union_onlyRight}
-    \lean{TNLean.PEPS.regionOutsideUnion_eq_regionComplement_union}
-    \lean{TNLean.PEPS.regionThreePart_union, TNLean.PEPS.regionFourPart_union}
-    \lean{TNLean.PEPS.regionFourPart_cases}
     \lean{TNLean.PEPS.regionUnionPart_zero, TNLean.PEPS.regionUnionPart_one}
     \lean{TNLean.PEPS.regionUnionPart_two, TNLean.PEPS.regionUnionPart_three}
-    \lean{TNLean.PEPS.regionUnionPart_three_eq_regionComplement_union}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one}
-    \lean{TNLean.PEPS.regionUnionPart_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_three_eq_regionComplement_zero_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_three_eq_regionComplement_left_inter_right}
-    \lean{TNLean.PEPS.regionUnionPart_two_union_three_eq_regionComplement_left}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_two_three_eq_regionComplement_left}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_two_three_eq_regionComplement_zero_one}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_three_eq_regionComplement_right}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_three_eq_regionComplement_right}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_three_eq_regionComplement_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_two_union_three_eq_regionComplement_zero_union_one}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_three_eq_regionComplement_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one_eq_regionComplement_two_union_three}
-    \lean{TNLean.PEPS.regionUnionPart_one_union_two_eq_regionComplement_zero_union_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion}
     \lean{TNLean.PEPS.regionUnionPart_exists_unique}
     \leanok
     \uses{def:peps_regionUnionDecomposition}
     For $A,B\subseteq V$ and $(P_i)_{i=0}^3$ as in
-    (\ref{eq:peps_four_region_parts}), writing $P_I=\bigcup_{i\in I}P_i$,
-    \begin{align}
-        P_{\{0,1\}}   & = P_0\cup P_1 = A = (P_2\cup P_3)^c,                        &
-        P_{\{2,3\}}   & = P_2\cup P_3 = A^c = P_{\{0,1\}}^c, \notag                   \\
-        P_{\{1,2\}}   & = P_1\cup P_2 = B = (P_0\cup P_3)^c,                        &
-        P_{\{0,3\}}   & = P_0\cup P_3 = B^c = P_{\{1,2\}}^c, \notag                   \\
-        P_{\{0,1,2\}} & = P_0\cup P_1\cup P_2 = A\cup B,                            &
-        P_{\{3\}}     & = P_3 = (A\cup B)^c = P_{\{0,1,2\}}^c = A^c\cap B^c, \notag
-    \end{align}
-    and $\bigcup_{i=0}^3 P_i=V$, with every $v\in V$ belonging to a unique $P_i$.
+    (\ref{eq:peps_four_region_parts}), every $v\in V$ belongs to exactly one $P_i$.
 \end{lemma}
 \begin{proof}\leanok
     Case-split on $v\in A$ and $v\in B$.
 \end{proof}
 
-\begin{lemma}[Disjointness in the four-region decomposition]%
-    \label{lem:peps_regionUnionDecomposition_disjoint}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_overlap}
-    \lean{TNLean.PEPS.regionOnlyRight_disjoint_overlap}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_onlyRight}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_outside}
-    \lean{TNLean.PEPS.regionOverlap_disjoint_outside}
-    \lean{TNLean.PEPS.regionOnlyRight_disjoint_outside}
-    \lean{TNLean.PEPS.regionInside_disjoint_outside}
-    \lean{TNLean.PEPS.regionUnionPart_zero_one_disjoint_two_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one_disjoint_two_three}
-    \lean{TNLean.PEPS.regionUnionPart_one_two_disjoint_zero_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_one_two_disjoint_zero_three}
-    \lean{TNLean.PEPS.regionUnionPart_pairwise_disjoint}
-    \leanok
-    \uses{def:peps_regionUnionDecomposition,lem:peps_regionUnionDecomposition_identities}
-    The pieces $(P_i)_{i=0}^3$ in (\ref{eq:peps_four_region_parts}) are pairwise
-    disjoint ($P_i\cap P_j=\varnothing$ for $i\neq j$). In particular,
-    $(P_0\cup P_1\cup P_2)\cap P_3=\varnothing$,
-    $P_{\{0,1\}}\cap P_{\{2,3\}}=\varnothing$, and
-    $P_{\{1,2\}}\cap P_{\{0,3\}}=\varnothing$.
-\end{lemma}
-\begin{proof}\leanok
-    Immediate from (\ref{eq:peps_four_region_parts}) and
-    Lemma~\ref{lem:peps_regionUnionDecomposition_identities}.
-\end{proof}
-
-\begin{lemma}[Union of the edge-centred blocks]%
+\begin{lemma}[Union of two blocks of a three-block partition]%
     \label{lem:peps_injectiveRegion_union_edgeBlocked}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_union}
+    \lean{TNLean.PEPS.ThreeBlockGeometry.regionBlockedTensorInjective_union}
     \leanok
     \uses{def:peps_regionInjectivityDataOf}
-    For an edge $e$ and an edge-centred partition $V=R\sqcup B\sqcup C$ with
-    $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
+    For a partition $V=R\sqcup B\sqcup C$ with $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
     $B\cup C=V\setminus R$ satisfies $\inj(B\cup C)$.
 \end{lemma}
 \begin{proof}\leanok
@@ -138,10 +75,7 @@ every finite union of injective regions.
     and $D_f>0$ for all $f$, then $\inj(S\cup T)$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $S\cap T=\varnothing$, setting $R=(S\cup T)^c$, $B=S$, and $C=T$
-    forms a three-part partition $V=R\sqcup B\sqcup C$, and the two-step
-    inversion proof of Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked}
-    gives $\inj(S\cup T)$.
+    This is Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked} for $R=(S\cup T)^c$, $B=S$ and $C=T$.
 \end{proof}
 
 \begin{lemma}[Union of two injective regions with positive bonds]%
@@ -150,7 +84,6 @@ every finite union of injective regions.
     \leanok
     \uses{def:peps_regionInjectivityDataOf,
         lem:peps_regionUnionDecomposition_identities,
-        lem:peps_regionUnionDecomposition_disjoint,
         lem:peps_injectiveRegion_union_edgeBlocked}
     Let $V$ be a finite vertex set of a PEPS network with positive virtual bond
     dimensions $D_f>0$ on every bond $f$
@@ -158,132 +91,22 @@ every finite union of injective regions.
     assertion that the PEPS tensor blocked to the region $R\subseteq V$ is
     injective. For two possibly overlapping regions $A,B\subseteq V$,
     $\inj(A)\wedge\inj(B)\Longrightarrow\inj(A\cup B)$.
-    The union-injectivity proof in \cite[Section~4]{Molnar2018NormalPEPS}
-    blocks the network into four parts $A\setminus B$, $A\cap B$, $B\setminus A$, and
-    $(A\cup B)^c$, and applies the two available left inverses in sequence:
-    % Formula: the four blocked tensors are P_0=A\setminus B, P_1=A\cap B,
-    %   P_2=B\setminus A, and P_3=(A\cup B)^c.
-    % Source verdict: Molnar et al., arXiv:1804.04964, page 14, lines
-    %   1329--1345 of paper_normal.tex.  The source draws the complete graph
-    %   on the four blocked tensors and one upper physical leg at each tensor.
-    % Ink-to-index map: every one of the six joins between distinct tensor
-    %   blocks contracts one virtual index; the four upper joins end at
-    %   inkless boundary atoms and carry the four free physical indices.
-    % Type and contraction verdict: all six internal joins are
-    %   virtual--virtual, all four open-leg joins are physical--physical, and
-    %   the internal virtual graph is exactly K_4.
-    % Structural boundary verdict: the typed boundary atoms and their joins
-    %   derive (V,P)=(0,4).  The free tier does not emit a boundary event.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=unionLeft, label pos=w,
-                ports={45:virtual, 0:virtual, -45:virtual,
-                        90:physical}]{A\setminus B}
-            \tn[at=1.3 ne of unionLeft, name=unionOverlap, label pos=e,
-                ports={-135:virtual, -35:virtual, -70:virtual,
-                        90:physical}]{A\cap B}
-            \tn[at=3.5 e of unionLeft, name=unionRight, label pos=e,
-                ports={180:virtual, 135:virtual, -135:virtual,
-                        90:physical}]{B\setminus A}
-            \tn[at=2.25 e of 1.4 s of unionLeft, name=unionOutside,
-                label pos=s,
-                ports={150:virtual, 110:virtual, 45:virtual,
-                        90:physical}]{(A\cup B)^c}
-            \tnwire{unionLeft.45}{unionOverlap.-135}
-            \tnwire[name=unionAcross]{unionLeft.0}{unionRight.180}
-            \tnwire{unionLeft.-45}{unionOutside.150}
-            \tnwire{unionOverlap.-35}{unionRight.135}
-            % The two bonds cross on the page without braiding; the
-            % declared order is the drawing's, not the mathematics'.
-            \tnwire[name=unionDown,
-                cross={under at crossing of unionDown and unionAcross}]
-            {unionOverlap.-70}{unionOutside.110}
-            \tnwire{unionRight.-135}{unionOutside.45}
-        \end{tenkz}
-    \end{center}
-    Taking a boundary tensor $X$ on $(A\cup B)^c$ with
-    $\mathcal C_{\{0,1,2\}}(X)=0$, injectivity of $A$ gives
-    $\mathcal C_{\{2\}}(X)=0$; reinserting $A\cap B$ and applying
-    injectivity of $B$ then gives $X=0$:
-    % Formula: C_{\{0,1,2\}}(X)=0 -> C_{\{2\}}(X)=0
-    %   -> C_{\{1,2\}}(X)=0 -> X=0.
-    % Source verdict: Molnar et al., arXiv:1804.04964, page 14, lines
-    %   1346--1401 of paper_normal.tex.  The arrows are, in order, the left
-    %   inverse on A, reinsertion of A\cap B, and the left inverse on B.
-    % Ink-to-index map: panel 1 is K_4 on P_0,P_1,P_2,X.  Panel 2 retains the
-    %   P_2--X contraction and exposes their four bonds to the removed
-    %   P_0,P_1 block.  Panel 3 restores P_1 and its triangle with P_2,X,
-    %   leaving the three bonds to P_0 open.  Panel 4 leaves the three virtual
-    %   indices incident on X open.  Upper legs are free physical indices.
-    % Type and contraction verdict: every tensor--tensor join is
-    %   virtual--virtual; every open stub terminates at a typed inkless
-    %   boundary atom.  The panels have respectively 6, 1, 3, and 0 internal
-    %   virtual contractions.
-    % Structural boundary verdict: typed boundary atoms and their joins derive,
-    %   from left to right, (V,P)=(0,3), (4,1), (3,2), and (3,0).  The free
-    %   tier does not emit boundary events.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=proofZeroLeft, label pos=w,
-                ports={45:virtual, 0:virtual, -45:virtual,
-                        90:physical}]{P_0}
-            \tn[at=1 ne of proofZeroLeft, name=proofZeroOverlap,
-                label pos=e,
-                ports={-135:virtual, -45:virtual, -90:virtual,
-                        90:physical}]{P_1}
-            \tn[at=2 e of proofZeroLeft, name=proofZeroRight,
-                label pos=e,
-                ports={180:virtual, 135:virtual, -135:virtual,
-                        90:physical}]{P_2}
-            \tn[at=1 se of proofZeroLeft, name=proofZeroX, label pos=s,
-                ports={135:virtual, 90:virtual, 45:virtual}]{X}
-            \tnwire{proofZeroLeft.45}{proofZeroOverlap.-135}
-            \tnwire[name=proofAcross]{proofZeroLeft.0}{proofZeroRight.180}
-            \tnwire{proofZeroLeft.-45}{proofZeroX.135}
-            \tnwire{proofZeroOverlap.-45}{proofZeroRight.135}
-            % The page crossing carries no braiding; the order is the
-            % drawing's choice.
-            \tnwire[name=proofDown,
-                cross={under at crossing of proofDown and proofAcross}]
-            {proofZeroOverlap.-90}{proofZeroX.90}
-            \tnwire{proofZeroRight.-135}{proofZeroX.45}
-        \end{tenkz}
-        \,$=0$\quad$\xrightarrow{A^{-1}}$\quad
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=proofOneRight, label pos=e,
-                ports={-135:virtual, 135:virtual, -90:virtual,
-                        90:physical}]{P_2}
-            % X stands off the -135 bearing of P_2, so the open -135 stub
-            % of P_2 is not swallowed by the bond running down to X.
-            \tn[at=1.2 s of 0.6 w of proofOneRight, name=proofOneX,
-                label pos=s,
-                ports={45:virtual, 90:virtual, 150:virtual}]{X}
-            \tnwire{proofOneRight.-90}{proofOneX.45}
-        \end{tenkz}
-        \,$=0$\quad$\xrightarrow{A\cap B}$\quad
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=proofTwoOverlap, label pos=e,
-                ports={-135:virtual, -90:virtual, -45:virtual,
-                        90:physical}]{P_1}
-            \tn[at=0.9 e of 0.75 s of proofTwoOverlap,
-                name=proofTwoRight, label pos=e,
-                ports={135:virtual, -135:virtual, 180:virtual,
-                        90:physical}]{P_2}
-            \tn[at=1.5 s of proofTwoOverlap, name=proofTwoX, label pos=s,
-                ports={90:virtual, 45:virtual, 135:virtual}]{X}
-            \tnwire{proofTwoOverlap.-90}{proofTwoX.90}
-            \tnwire{proofTwoOverlap.-45}{proofTwoRight.135}
-            \tnwire{proofTwoRight.-135}{proofTwoX.45}
-        \end{tenkz}
-        \,$=0$\quad$\xrightarrow{B^{-1}}$\quad
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[label pos=s,
-                ports={135:virtual, 90:virtual, 45:virtual}]{X}
-        \end{tenkz}
-        \,$=0$.
-    \end{center}
+    As in \cite[Section~4]{Molnar2018NormalPEPS}, with the regions $P_0,\ldots,P_3$ of
+    Definition~\ref{def:peps_regionUnionDecomposition}, a boundary tensor $X$ on $P_3$ that $A\cup B$ annihilates
+    vanishes:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ P_0 : (-1,.3) \at (0,0) \\ P_1 : (0,1) \at (1.5,1.3) \\ P_2 : (1,.3) \at (3,0) \\ X \at (1.5,-1.3) \\
+                \wire P_0, P_1 \\ \wire P_0, P_2 \\ \wire P_0, X \\ \wire P_1, P_2 \\ \wire P_1, X \\ \wire P_2, X } = 0
+            \quad&\xRightarrow{\inj(A)}\quad
+            \tn{ P_2 : (1,.3), (-1,0), (-.8,.7) \at (3,0) \\ X : (-.8,.7), (0,1) \at (1.5,-1.3) \\ \wire P_2, X } = 0 \\
+            \quad&\xRightarrow{\;A\cap B\;}\quad
+            \tn{ P_1 : (0,1), (-.8,-.7) \at (1.5,1.3) \\ P_2 : (1,.3), (-1,0) \at (3,0) \\ X : (-.8,.7) \at (1.5,-1.3) \\
+                \wire P_1, P_2 \\ \wire P_1, X \\ \wire P_2, X } = 0
+            \quad\xRightarrow{\inj(B)}\quad
+            \tn{ X : (-.8,.7), (0,1), (.8,.7) } = 0
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Set $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}) and suppose
@@ -294,20 +117,6 @@ every finite union of injective regions.
     reference value, reinserting $P_1$, and left-inverting $\inj(B)$ forces
     $c_\rho=0$ on each fiber; surjectivity of global configurations onto
     $\partial(A\cup B)$ (from $D_f>0$) then gives $c_\rho=0$ for all $\rho$.
-\end{proof}
-
-\begin{lemma}[Finite disjoint union of injective regions]%
-    \label{lem:peps_injectiveRegion_biUnion_disjoint}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_biUnion_disjoint}
-    \leanok
-    \uses{lem:peps_injectiveRegion_union_disjoint}
-    If $(R_i)_{i\in s}$ is a nonempty finite family of pairwise-disjoint regions
-    with $\inj(R_i)$ for all $i\in s$ and $D_f>0$ for all $f$, then
-    $\inj\bigl(\bigcup_{i\in s} R_i\bigr)$.
-\end{lemma}
-\begin{proof}\leanok
-    Induct on $s\neq\varnothing$, using
-    Lemma~\ref{lem:peps_injectiveRegion_union_disjoint} at the induction step.
 \end{proof}
 
 \begin{lemma}[Finite union of injective regions]%
@@ -340,11 +149,16 @@ every finite union of injective regions.
         \label{eq:peps_gauged_global_sum}
     \end{align}
     where $\zeta$ ranges over global virtual configurations and $G_f^X$ is the
-    boundary gauge on $f\in\partial R$.
+    boundary gauge on $f\in\partial R$. For a rectangle of six vertices,
+    \begin{tnmath}
+        \[ \tn[lattice]{ \widetilde B : site, blue \for x=1..3, y=1..2 } = \tn[lattice, leg=1.3]{ B : site \for x=1..3, y=1..2 \\ G : red, label=none \around (1,1)..(3,2) \\ "$G_f^X$" : red \at (4.2,2.55) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     On every edge $e$ internal to $R$, the two endpoint gauges cancel via
-    $\sum_a (X_e)_{\alpha,a}(X_e^{-1})_{a,\beta}=(X_eX_e^{-1})_{\alpha,\beta}=\delta_{\alpha,\beta}$,
+    \begin{tnmath}
+        \[ \tn{ X_e : left=\alpha & X_e^{-1} : right=\beta } = \tn[left=\alpha, right=\beta]{ - } \]
+    \end{tnmath}
     leaving only the boundary factors $G_f^X(\mu_f,\zeta_f)$ for $f\in\partial R$.
 \end{proof}
 
@@ -355,12 +169,10 @@ every finite union of injective regions.
     \uses{thm:peps_regionBlockedWeight_applyGauge_eq_globalSum}
     With $K_R^X(\mu,\nu):=\prod_{f\in\partial R}G_f^X(\mu_f,\nu_f)$ as in
     \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS},
-    \begin{align}
-        T_{\widetilde B,R}^{\mu}(\tau)
-         & =
-        \sum_{\nu}K_R^X(\mu,\nu)\,T_{B,R}^{\nu}(\tau).
-        \label{eq:peps_boundary_coupling}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ T_{\widetilde B,R} : mps, blue, left[heavy]=\mu, right=none, up[heavy]=\tau }
+            = \tn[bond[heavy]]{ K_R^X : matrix, red, left=\mu & T_{B,R} : mps, blue, right=none, up[heavy]=\tau }\,. \label{eq:peps_boundary_coupling} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Group the global sum (\ref{eq:peps_gauged_global_sum}) of
@@ -374,24 +186,15 @@ every finite union of injective regions.
     \leanok
     For $K_R^X(\mu,\nu)=\prod_{f\in\partial R}G_f^X(\mu_f,\nu_f)$ and
     $(K_R^X)^{-1}(\nu,\rho)=\prod_{f\in\partial R}(G_f^X)^{-1}(\nu_f,\rho_f)$,
-    \begin{align}
-        \sum_{\nu}K_R^X(\mu,\nu)\,(K_R^X)^{-1}(\nu,\rho)
-         & =
-        \delta_{\mu,\rho}.
-        \label{eq:peps_boundary_coupling_inverse}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn[bond[heavy]]{ K_R^X : matrix, red & (K_R^X)^{-1} : matrix, red } = \tn[bond[heavy]]{ - }\,. \label{eq:peps_boundary_coupling_inverse} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Factoring the sum over $f\in\partial R$ gives
-    \begin{align}
-        \sum_{\nu}K_R^X(\mu,\nu)\,(K_R^X)^{-1}(\nu,\rho)
-         & =
-        \prod_{f\in\partial R}
-        \sum_a G_f^X(\mu_f,a)\,(G_f^X)^{-1}(a,\rho_f)
-        = \prod_{f\in\partial R}\delta_{\mu_f,\rho_f}
-        = \delta_{\mu,\rho}.
-        \notag
-    \end{align}
+    The matrices on the edges $f_1,\ldots,f_n$ of $\partial R$ are multiplied one by one,
+    \begin{tnmath}
+        \[ \tn{ G_{f_1}^X : left, right & (G_{f_1}^X)^{-1} : red \\ "$\vdots$" & "$\vdots$" \\ G_{f_n}^X & (G_{f_n}^X)^{-1} : red } = \tn{ - \\ "$\vdots$" \\ - }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge preservation of blocked-region injectivity]
@@ -404,10 +207,8 @@ every finite union of injective regions.
 \end{lemma}
 \begin{proof}\leanok
     If $\sum_\mu c_\mu T_{\widetilde B,R}^{\mu}=0$, then (\ref{eq:peps_boundary_coupling})
-    and linear independence of $\{T_{B,R}^{\nu}\}_{\nu}$ give
-    $\sum_{\mu}c_\mu K_R^X(\mu,\nu)=0$ for all $\nu$; multiplying by
-    $(K_R^X)^{-1}(\nu,\rho)$ and applying (\ref{eq:peps_boundary_coupling_inverse})
-    yields $c_\rho=0$.
+    and linear independence of $\{T_{B,R}^{\nu}\}_{\nu}$ give $cK_R^X=0$, and $c=0$
+    by (\ref{eq:peps_boundary_coupling_inverse}).
 \end{proof}
 
 \begin{lemma}[Kernel descent for blocked regions]%
@@ -453,18 +254,3 @@ every finite union of injective regions.
     Induct on $s\neq\varnothing$ using binary union closure.
 \end{proof}
 
-\begin{lemma}[Indexed inside union under closure]%
-    \label{lem:peps_regionInjectivityUnionClosure_inside}
-    \lean{TNLean.PEPS.RegionInjectivityUnionClosure.regionUnionPart_inside_injective}
-    \lean{TNLean.PEPS.RegionInjectivityUnionClosure.regionUnionPart_inside_binary_injective}
-    \leanok
-    \uses{def:peps_regionInjectivityData,lem:peps_regionUnionDecomposition_identities}
-    If $\inj$ satisfies union closure and $(P_i)_{i=0}^3$ is as in
-    (\ref{eq:peps_four_region_parts}), then
-    $\inj(P_0\cup P_1)\wedge\inj(P_1\cup P_2)\Longrightarrow\inj(P_0\cup P_1\cup P_2)$.
-\end{lemma}
-\begin{proof}\leanok
-    Rewrite $P_0\cup P_1=A$, $P_1\cup P_2=B$, and $P_0\cup P_1\cup P_2=A\cup B$
-    by Lemma~\ref{lem:peps_regionUnionDecomposition_identities} and apply
-    binary union closure.
-\end{proof}

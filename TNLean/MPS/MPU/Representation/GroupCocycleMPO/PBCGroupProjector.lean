@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-import QICLean.Kraus.Word
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
 
 /-!
 # The virtual support projector of the periodic group construction
@@ -70,6 +70,8 @@ normal-representation uniqueness theorem is used here.
 
 matrix product operator, periodic boundary conditions, group cohomology, projector, zipper
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -179,10 +181,10 @@ theorem mulTensor_tensor_apply (ω : G × G × G → ℂˣ) (g h : G) (i j : Fin
       (if q.2 = j then (ω (h, e.symm j, (e.symm j)⁻¹ * e.symm p.2) : ℂ) else 0) := by
   simp only [mulTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Matrix.sum_apply, Matrix.kroneckerMap_apply]
-  rw [Finset.sum_eq_single (siteShift e h j)
-    (fun k _ hk ↦ by
+  rw [Fintype.sum_eq_single (siteShift e h j)
+    (fun k hk ↦ by
       have hk' : k ≠ e (h * e.symm j) := by simpa only [siteShift_apply] using hk
-      simp [tensor_apply, hk']) (by simp)]
+      simp [tensor_apply, hk'])]
   simp [tensor_apply]
 
 variable (e) in

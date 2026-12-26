@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The translated vertical two-plaquette block
@@ -19,16 +22,14 @@ height at least four. Both periodic seams are included; no Hamiltonian
 statement is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (3 < height)]
-local instance verticalTwoWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance verticalTwoHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -53,7 +54,7 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def verticalTwoPlaquetteIso (v : X) :
     twoPlaquetteGraph ≃g (Γₜ).induce (verticalTwoPlaquetteRegion v : Set X) :=
   (translatedTwoPlaquetteIso (width := height) (height := width) v.swap).trans
-    (torusCoordinateSwap.induce (swap_bijOn v))
+    (torusCoordinateSwap.induce (by exact swap_bijOn v))
 
 /-- The fixed five-edge spanning path in the actual induced vertical region.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
@@ -90,12 +91,13 @@ theorem verticalTwoPlaquetteRegion_card (v : X) :
 /-- The two derived non-tree bonds, transported with their endpoint sorting.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def verticalTwoPlaquetteCycleBond (v : X) (i : Fin 2) :
-    {e : {e : Edge Γₜ // e.1.1 ∈ verticalTwoPlaquetteRegion v ∧
-      e.1.2 ∈ verticalTwoPlaquetteRegion v} //
-      ¬ (verticalTwoPlaquetteTree v).Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} := by
+    {e : {e : Edge Γₜ // e.val.1 ∈ verticalTwoPlaquetteRegion v ∧
+      e.val.2 ∈ verticalTwoPlaquetteRegion v} //
+      ¬ (verticalTwoPlaquetteTree v).Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} :=
+        by
   let e := ManyBody.Edge.equiv (verticalTwoPlaquetteIso v) (twoPlaquetteCycleBond i)
   refine ⟨inducedRegionEdgeEquiv (verticalTwoPlaquetteRegion v) e, ?_⟩
-  change ¬ (verticalTwoPlaquetteTree v).Adj e.1.1 e.1.2
+  change ¬ (verticalTwoPlaquetteTree v).Adj e.val.1 e.val.2
   exact (ManyBody.Edge.comap_adj_map_iff (verticalTwoPlaquetteIso v)
     twoPlaquetteTree (twoPlaquetteCycleBond i)).not.mpr (twoPlaquetteCycleBond_not_tree i)
 
@@ -112,13 +114,13 @@ theorem verticalTwoPlaquetteCycleBond_injective (v : X) :
 /-- The two horizontal chords are distinct as edges of the torus.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem verticalTwoPlaquetteCycleBond_zero_ne_one (v : X) :
-    (verticalTwoPlaquetteCycleBond v 0).1 ≠ (verticalTwoPlaquetteCycleBond v 1).1 :=
+    (verticalTwoPlaquetteCycleBond v 0).val ≠ (verticalTwoPlaquetteCycleBond v 1).val :=
   (Subtype.val_injective.comp (verticalTwoPlaquetteCycleBond_injective v)).ne (by decide)
 
 /-- The numbering is the literal translated vertical five-edge path.
 Source: SCP10, rotated construction in Theorem 6.16, lines 2271–2305. -/
 theorem verticalTwoPlaquetteIso_apply (v : X) (i : Fin 6) :
-    (verticalTwoPlaquetteIso v i).1 =
+    (verticalTwoPlaquetteIso v i).val =
       (v.1 + ((![0, 0, 0, 1, 1, 1] i : ℕ) : ZMod width),
        v.2 + ((![0, 1, 2, 2, 1, 0] i : ℕ) : ZMod height)) := by
   change (((![0, 0, 0, 1, 1, 1] i : ℕ) : ZMod width) + v.1,
@@ -128,16 +130,16 @@ theorem verticalTwoPlaquetteIso_apply (v : X) (i : Fin 6) :
 /-- Each selected chord is the actual rightward step, with native sorting retained.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem verticalTwoPlaquetteCycleBond_eq_right (v : X) (i : Fin 2) :
-    (verticalTwoPlaquetteCycleBond v i).1.1 =
+    (verticalTwoPlaquetteCycleBond v i).val.val =
       ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 (v.2 + (i.val : ZMod height))) := by
   symm
   apply ManyBody.Edge.ofAdj_eq_of_endpoints
   have he := ManyBody.Edge.map_endpoints (verticalTwoPlaquetteIso v) (twoPlaquetteCycleBond i)
-  have hlo : (verticalTwoPlaquetteIso v (twoPlaquetteCycleBond i).1.1).1 =
+  have hlo : (verticalTwoPlaquetteIso v (twoPlaquetteCycleBond i).val.1).val =
       (v.1, v.2 + (i.val : ZMod height)) := by
     rw [verticalTwoPlaquetteIso_apply]
     fin_cases i <;> simp [twoPlaquetteCycleBond]
-  have hhi : (verticalTwoPlaquetteIso v (twoPlaquetteCycleBond i).1.2).1 =
+  have hhi : (verticalTwoPlaquetteIso v (twoPlaquetteCycleBond i).val.2).val =
       (v.1 + 1, v.2 + (i.val : ZMod height)) := by
     rw [verticalTwoPlaquetteIso_apply]
     fin_cases i <;> simp [twoPlaquetteCycleBond]

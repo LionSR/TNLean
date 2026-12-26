@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import TNLean.PEPS.Approximation.Local.ShiftRecords
 import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.ManyBody.Sites.Product.ProductVector
-import TNLean.PEPS.Approximation.Local.ShiftRecords
-import TNLean.PEPS.Approximation.Local.TilePurification
-import TNLean.PEPS.Approximation.Local.NestedMarginals
 
 /-!
 # Assemble the physical tile branches
@@ -18,6 +18,8 @@ inserting the physical marker configuration, the marginal on the data of one til
 the partial trace of that tile's vector over its own register.
 -/
 
+@[expose] public section
+
 open ManyBody Matrix QuantumCircuit
 open scoped BigOperators ComplexConjugate InnerProductSpace
 
@@ -25,9 +27,11 @@ namespace TNLean.PEPS.Approximation.ShiftedTiling
 
 variable {L m w q : ℕ} [NeZero m]
 
-private abbrev Idx (L : ℕ) (t : ZMod m) := AxisIndex L t × AxisIndex L t
+/-- The indices of the tiles for the shift `t`. -/
+abbrev Idx (L : ℕ) (t : ZMod m) := AxisIndex L t × AxisIndex L t
 
-private def owner (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) : Idx L t :=
+/-- The tile that contains the site `v`. -/
+def owner (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) : Idx L t :=
   (locate hL t v.1, locate hL t v.2)
 
 private theorem data_owner (hL : 3 * m ≤ L) (hw : w < m) {t : ZMod m} {k : Idx L t}
@@ -47,13 +51,16 @@ private theorem reg_free (hw : w < m) {t : ZMod m} {k : Idx L t} {v : SquareLatt
   obtain ⟨hx, _, _, _, hy⟩ := register_residues hw hv
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx, hy⟩
 
-private abbrev Coords (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :=
+/-- The labels of the data sites and of the register sites of tile `k`. -/
+abbrev Coords (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :=
   (dataSites hw t k.1 k.2 → Fin q) × (register hw t k.1 k.2 → Fin q)
 
-private def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :
+/-- The labels of the unmarked sites of tile `k`, split into data and register sites. -/
+def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :
     ({v : unmarked L t // owner hL t v.val = k} → Fin q) ≃ Coords hw q t k where
-  toFun σ := (fun v ↦ σ ⟨⟨v.val, data_free hw v.property⟩, data_owner hL hw v.property⟩,
-    fun v ↦ σ ⟨⟨v.val, reg_free hw v.property⟩, reg_owner hL hw v.property⟩)
+  toFun σ := (fun v ↦ σ ⟨⟨v.val, by exact data_free hw v.property⟩, by
+      exact data_owner hL hw v.property⟩,
+    fun v ↦ σ ⟨⟨v.val, by exact reg_free hw v.property⟩, by exact reg_owner hL hw v.property⟩)
   invFun p v := if h : v.val.val ∈ register hw t k.1 k.2 then p.2 ⟨_, h⟩ else
     p.1 ⟨v.val.val, Finset.mem_sdiff.mpr ⟨Finset.mem_inter.mpr
       ⟨(mem_tile_iff hL ..).mpr (Prod.ext_iff.mp v.property), v.val.property⟩, h⟩⟩
@@ -65,7 +72,8 @@ private def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (
     · funext v
       exact dite_eq_left v.property
 
-private def freeCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) :
+/-- The labels of all unmarked sites, tile by tile, split into data and register sites. -/
+def freeCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) :
     (unmarked L t → Fin q) ≃ ((k : Idx L t) → Coords hw q t k) :=
   Equiv.piCongrFiberwise (fiberCoords hL hw q t)
 
@@ -147,7 +155,7 @@ private theorem unit_mass {A : Type*} [Fintype A] (f : EuclideanSpace ℂ A) (hf
     ∑ a, f a * star (f a) = 1 := by
   change f.ofLp ⬝ᵥ star f.ofLp = 1
   rw [← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K, hf]
-  simp
+  simp only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow]
 
 private theorem trace_out_unit_factor {A P C : Type*} [Fintype P] [Fintype C]
     (f : A × P → ℂ) (g : C → ℂ) (hg : ∑ r, g r * star (g r) = 1) :
@@ -193,14 +201,17 @@ theorem regionState_tileProduct_data (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤
     · simp [g]
     · intro b _ hb
       simp [g, hb]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, RCLike.star_def, mul_eq_zero, map_eq_zero,
+        or_self, IsEmpty.forall_iff]
   have coeff (σ) : Ψ σ = u k ((e σ).1, (e σ).2.1) * g (e σ).2.2 := by
     let δ := (cutEquiv _ (unmarked L t) σ).2
     let a := freeCoords hL hw q t ((cutEquiv _ (unmarked L t) σ).1)
-    change (if δ = markerBasis hq t then ∏ l, u l (a l) else 0) =
-      u k (a k) * (if δ = markerBasis hq t then ∏ l : {l : Idx L t // l ≠ k}, u l (a l) else 0)
-    rw [Fintype.prod_eq_mul_prod_subtype_ne _ k]
-    split <;> simp
+    by_cases hδ : δ = markerBasis hq t
+    · refine (ite_eq_left hδ).trans
+        ((Fintype.prod_eq_mul_prod_subtype_ne (fun l ↦ u l (a l)) k).trans ?_)
+      exact congrArg (u k (a k) * ·) (ite_eq_left hδ).symm
+    · refine (ite_eq_right hδ).trans ((mul_zero (u k (a k))).symm.trans ?_)
+      exact congrArg (u k (a k) * ·) (ite_eq_right hδ).symm
   have he : Ψ.ofLp ∘ e.symm = fun x ↦ u k (x.1,x.2.1) * g x.2.2 := by
     funext x
     simpa only [Function.comp_apply, Equiv.apply_symm_apply] using coeff (e.symm x)

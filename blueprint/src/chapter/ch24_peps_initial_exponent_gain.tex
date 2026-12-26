@@ -6,12 +6,9 @@ Theorem~\ref{thm:area_law_initial_box}. The cyclic-color recurrence uses
 $p=1/(2(2C_{\mathrm{pad}}+1)^2)$ and $M=8(C_{\mathrm{pad}}+1)$.
 Its ratio is $\lambda=(1-p/2)M^2$, and its exponent is
 $e_0=\log\lambda/\log M-1$.
-The following auxiliary estimates quantify the gain for these formalized
-recurrence constants. The manuscript instead uses
+The manuscript instead uses
 $p_0=(2C_{\mathrm{pad}}+5)^{-2}$ and
-$\lambda=(1-p_0/4)M^2$, with $M\ge16(C_{\mathrm{pad}}+2)$;
-the numerical choices here come from the cyclic-color partition used
-in the initial recurrence.
+$\lambda=(1-p_0/4)M^2$, with $M\ge16(C_{\mathrm{pad}}+2)$.
 
 \begin{lemma}[Exact initial exponent gain]
     \label{thm:area_law_initial_exponent_gain}
@@ -19,11 +16,10 @@ in the initial recurrence.
     \leanok
     \uses{thm:area_law_initial_box}
     For the initial recurrence parameters,
-    \begin{align}
+    \begin{align*}
         1-e_0=\frac{-\log(1-p/2)}{\log M}.
-    \end{align}
-    This is the logarithmic form of the exponent $e_0$, following the exponent
-    calculation in
+    \end{align*}
+    This follows the exponent calculation in
     \cite[proof of Proposition~3.3, lines~651--663]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
@@ -41,9 +37,9 @@ in the initial recurrence.
     \leanok
     \uses{thm:area_law_initial_box}
     For the initial recurrence parameters,
-    \begin{align}
+    \begin{align*}
         \frac{p}{2\log M}\le1-e_0\le\frac{p}{(2-p)\log M}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_exponent_gain}

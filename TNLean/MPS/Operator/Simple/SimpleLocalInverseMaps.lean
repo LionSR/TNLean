@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Tensor.Words.VirtualInsertion
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Kraus.NormalCommutant
 
 /-!
 # Local inverse maps for simple MPDO tensors
 
-This file develops the inverse tensor and the induced physical realization
-maps used in the local argument of Appendix C.2 of arXiv:1606.00608. It also
+This file develops the inverse tensor
+used in the local argument of Appendix C.2 of arXiv:1606.00608. It also
 identifies the normalized virtual tail that closes the three-site marginal of
 the four-site matrix product operator.
 
@@ -19,6 +21,8 @@ A simple MPO tensor `K` is injective when its letters on the pair alphabet span 
 matrix algebra, `Kraus.IsInjective K`; this is the hypothesis of the
 local inverse-map layer in Appendix C.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

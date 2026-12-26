@@ -3,7 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
+module
+
+public import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
 
 /-!
 # Unconditional two-site standard form, cross-bond gate transport, and composition transport
@@ -53,6 +63,8 @@ for arbitrary, possibly nonminimal, matrix product unitaries:
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder
 
 namespace MPOTensor
@@ -86,12 +98,12 @@ private theorem compose_twoSided_gate_transport
     ⟨Matrix.reindex tr₂.el.symm tr₂.el.symm
         ((tr₂.W₂ * tr₁.W₂⁻¹ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ) :
           Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ),
-      Matrix.reindex_mem_unitaryGroup tr₂.el.symm _ (tr₂.W₂ * tr₁.W₂⁻¹).2⟩
+      Matrix.reindex_mem_unitaryGroup tr₂.el.symm _ (tr₂.W₂ * tr₁.W₂⁻¹).property⟩
   let y : Matrix.unitaryGroup (Fin r[W₂]) ℂ :=
     ⟨Matrix.reindex tr₂.er.symm tr₂.er.symm
         ((tr₂.W₁ * tr₁.W₁⁻¹ : Matrix.unitaryGroup (Fin r[V]) ℂ) :
           Matrix (Fin r[V]) (Fin r[V]) ℂ),
-      Matrix.reindex_mem_unitaryGroup tr₂.er.symm _ (tr₂.W₁ * tr₁.W₁⁻¹).2⟩
+      Matrix.reindex_mem_unitaryGroup tr₂.er.symm _ (tr₂.W₁ * tr₁.W₁⁻¹).property⟩
   have huV : SourceFactors.sourceU V SV =
       ((tr₁.W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ ⊗ₖ
         (tr₁.W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ) *
@@ -280,7 +292,7 @@ theorem IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le [Nonemp
         (twoSidedSourceFactors (U.blockOp k) L R hG₁ hG₂).sourceU
         (twoSidedSourceFactors (U.blockOp k) L R hG₁ hG₂).sourceV) := by
   have : NeZero D := hU.neZero_bond
-  have hk' : D * D ≤ k := by nlinarith
+  have hk' : D * D ≤ k := by linarith
   obtain ⟨L, R, hL, hR, hT⟩ := hU.exists_posSemidef_trace_pair_blockOp_of_sq_le hk'
   obtain ⟨hG₁, hG₂⟩ := hU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le hk hL hR hT
     (sourceSVD₁ (U.blockOp k)) (sourceSVD₂ (U.blockOp k))

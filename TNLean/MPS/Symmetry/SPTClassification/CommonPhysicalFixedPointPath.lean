@@ -3,13 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
-import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+module
+
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # The fixed-point path in the common physical representation
@@ -29,6 +38,8 @@ case, with trivial scalar character. These restrictions are documented in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex` and
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -430,7 +441,7 @@ noncomputable def commonPhysicalNormalizedBondGappedPath
     (commonPhysicalNormalizedBondInteraction_isStarProjection
       hD₀ hD₁ d₀ d₁ γ).isSelfAdjoint.isHermitian
   norm_le_one γ _ :=
-    (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).norm_le _
+    (commonPhysicalNormalizedBondInteraction_isStarProjection hD₀ hD₁ d₀ d₁ γ).norm_le
   continuous := (continuous_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁).continuousOn
   gap := ⟨1, zero_lt_one, fun γ _ _ hN ↦
     ⟨0, isGapped_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁ γ hN⟩⟩
@@ -476,7 +487,7 @@ noncomputable def commonPhysicalBondCanonicalParentComparisonPath
     (Matrix.nonneg_iff_posSemidef.mp hA.nonneg)
     (Matrix.nonneg_iff_posSemidef.mp hC.nonneg)
     (commonPhysicalNormalizedBondInteraction_le_parent d₀ d₁ γ B horder)
-    (hA.norm_le _) (parentInteraction_toMatrix'_norm_le_one C 2)
+    (hA.norm_le) (parentInteraction_toMatrix'_norm_le_one C 2)
     ?_ ⟨1, zero_lt_one, fun N hN ↦
       isGapped_commonPhysicalNormalizedBondInteraction hD₀ hD₁ d₀ d₁ γ hN⟩
     (fun N hN g =>

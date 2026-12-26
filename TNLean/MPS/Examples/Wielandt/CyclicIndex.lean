@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Injectivity
 import TNLean.MPS.Examples.Wielandt.CyclicSpanning
 import TNLean.MPS.Examples.Wielandt.CyclicObstruction
-import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
@@ -20,6 +24,8 @@ This is the example in arXiv:0909.5347, source `main.tex`, lines 691–700.
 subtracting the other diagonal units from the identity word, as documented
 in `docs/paper-gaps/spwc10_cyclic_missing_diagonal.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

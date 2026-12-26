@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.Tensor.BondReindex
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import Mathlib.Topology.Path
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # MPV phase covers for canonical-form block families
@@ -21,6 +22,8 @@ canonical-form equal-norm and sector comparisons.
 * `MPVPhaseClassData.regroup_matrix`: a matrix-valued sum can be regrouped by
   phase classes and their copies.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -46,15 +49,6 @@ def MPVBlockPhaseEquiv {DA DB : ℕ} (A : MPTensor α (Fin DA))
     mpv B σ = ζ ^ N * mpv A σ
 
 namespace MPVBlockPhaseEquiv
-
-/-- A bijective relabelling of the physical alphabet preserves MPV phase equivalence. -/
-lemma reindexPhysical {α' : Type*} {DA DB : ℕ} {A : MPTensor α (Fin DA)}
-    {B : MPTensor α (Fin DB)} (h : MPVBlockPhaseEquiv A B) (e : α' ≃ α) :
-    MPVBlockPhaseEquiv (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) := by
-  obtain ⟨ζ, hζ, hmpv⟩ := h
-  refine ⟨ζ, hζ, fun N hN σ ↦ ?_⟩
-  simp only [MPTensor.mpv_reindexPhysical]
-  exact hmpv N hN _
 
 /-- Reflexivity of MPV phase equivalence for different bond dimensions. -/
 lemma refl {D : ℕ} (A : MPTensor α (Fin D)) : MPVBlockPhaseEquiv A A :=
@@ -87,11 +81,7 @@ lemma of_gaugePhaseEquiv_cast {DA DB : ℕ} (A : MPTensor α (Fin DA)) (B : MPTe
       (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
     MPVBlockPhaseEquiv A B := by
   rcases hGPE with ⟨X, ζ, hζ, hX⟩
-  refine ⟨ζ, hζ, ?_⟩
-  intro N _hN σ
-  rw [mpv_eq_pow_mul_of_gaugePhase
-    (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) (B := B) X ζ hX N σ,
-    mpv_cast_dim hdim A N σ]
+  exact ⟨ζ, hζ, fun N _ σ => mpv_eq_pow_mul_of_cast_gaugePhase hdim hX σ⟩
 
 end MPVBlockPhaseEquiv
 
@@ -230,84 +220,34 @@ proves that distinct representatives are pairwise not gauge-phase equivalent. -/
 noncomputable def mpvPhaseClassData {r : ℕ} {dim : Fin r → ℕ}
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k))) : MPVPhaseClassData blocks := by
   classical
-  let cls := MPVPhaseClass blocks
-  let e : cls ≃ Fin (Fintype.card cls) := Fintype.equivFin cls
-  let g := Fintype.card cls
-  let classOf : Fin g → cls := e.symm
-  let classFinset : Fin g → Finset (Fin r) :=
-    fun j => Finset.univ.filter (fun k => Quotient.mk (mpvPhaseSetoid blocks) k = classOf j)
-  have hClass_nonempty : ∀ j, (classFinset j).Nonempty := by
+  let e := Fintype.equivFin (MPVPhaseClass blocks)
+  let classOf : Fin r → Fin (Fintype.card (MPVPhaseClass blocks)) :=
+    fun k => e (Quotient.mk _ k)
+  have hphase {k l : Fin r} : classOf k = classOf l ↔ MPVPhaseEquiv blocks k l :=
+    e.injective.eq_iff.trans Quotient.eq
+  let members := fun j => Finset.univ.filter (fun k => classOf k = j)
+  have hpos : ∀ j, 0 < (members j).card := by
     intro j
-    obtain ⟨k, hk⟩ := Quotient.exists_rep (classOf j)
-    refine ⟨k, ?_⟩
-    simp [classFinset, hk]
-  have hClass_disj :
-      Set.PairwiseDisjoint (↑(Finset.univ : Finset (Fin g)) : Set (Fin g)) classFinset := by
-    intro j _ k _ hne
-    apply Finset.disjoint_left.mpr
-    intro x hxj hxk
-    have hxj' : Quotient.mk (mpvPhaseSetoid blocks) x = classOf j :=
-      (Finset.mem_filter.mp hxj).2
-    have hxk' : Quotient.mk (mpvPhaseSetoid blocks) x = classOf k :=
-      (Finset.mem_filter.mp hxk).2
-    have hclass : classOf j = classOf k := hxj'.symm.trans hxk'
-    apply hne
-    simpa [classOf, e] using congrArg e hclass
-  have hClass_cover : Finset.biUnion Finset.univ classFinset = Finset.univ := by
-    ext k
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, iff_true]
-    refine ⟨e (Quotient.mk (mpvPhaseSetoid blocks) k), ?_⟩
-    simp [classFinset, classOf, e]
-  let copiesFn : Fin g → ℕ := fun j => (classFinset j).card
-  have hcopies_pos : ∀ j, 0 < copiesFn j :=
-    fun j => Finset.card_pos.mpr (hClass_nonempty j)
-  let enumFn : (j : Fin g) → Fin (copiesFn j) → Fin r :=
-    fun j => (classFinset j).orderEmbOfFin rfl
-  let reprFn : Fin g → Fin r := fun j => enumFn j ⟨0, hcopies_pos j⟩
-  have hrepr_mem : ∀ j, Quotient.mk (mpvPhaseSetoid blocks) (reprFn j) = classOf j := by
-    intro j
-    exact (Finset.mem_filter.mp ((classFinset j).orderEmbOfFin_mem rfl ⟨0, hcopies_pos j⟩)).2
-  have hEnum_phase : ∀ j q, MPVPhaseEquiv blocks (reprFn j) (enumFn j q) := by
-    intro j q
-    have hrepr : Quotient.mk (mpvPhaseSetoid blocks) (reprFn j) = classOf j := hrepr_mem j
-    have henum : Quotient.mk (mpvPhaseSetoid blocks) (enumFn j q) = classOf j :=
-      (Finset.mem_filter.mp ((classFinset j).orderEmbOfFin_mem rfl q)).2
-    exact Quotient.exact (hrepr.trans henum.symm)
-  have hBlocks : BlocksNotGaugePhaseEquiv (fun j => blocks (reprFn j)) := by
-    intro j k hjk hdim hGPE
-    have hphase : MPVPhaseEquiv blocks (reprFn j) (reprFn k) :=
-      MPVBlockPhaseEquiv.of_gaugePhaseEquiv_cast (blocks (reprFn j)) (blocks (reprFn k)) hdim hGPE
-    have hquot : Quotient.mk (mpvPhaseSetoid blocks) (reprFn j) =
-        Quotient.mk (mpvPhaseSetoid blocks) (reprFn k) :=
-      Quotient.sound hphase
-    have hclass : classOf j = classOf k :=
-      (hrepr_mem j).symm.trans (hquot.trans (hrepr_mem k))
-    apply hjk
-    simpa [classOf, e] using congrArg e hclass
-  have hRegroup : ∀ (f : Fin r → ℂ),
-      ∑ j : Fin g, ∑ q : Fin (copiesFn j), f (enumFn j q) = ∑ k : Fin r, f k := by
-    intro f
-    have inner_eq : ∀ j : Fin g,
-        ∑ q : Fin (copiesFn j), f (enumFn j q) = ∑ k ∈ classFinset j, f k := by
-      intro j
-      rw [← Finset.map_orderEmbOfFin_univ (classFinset j) rfl, Finset.sum_map]
-      rfl
-    simp_rw [inner_eq]
-    calc ∑ j : Fin g, ∑ k ∈ classFinset j, f k
-        = ∑ k ∈ Finset.biUnion Finset.univ classFinset, f k :=
-            (Finset.sum_biUnion hClass_disj).symm
-      _ = ∑ k ∈ Finset.univ, f k := by rw [hClass_cover]
-      _ = ∑ k : Fin r, f k := rfl
+    obtain ⟨k, hk⟩ := Quotient.exists_rep (e.symm j)
+    exact Finset.card_pos.mpr ⟨k, by simp [members, classOf, hk]⟩
+  let enum := fun j => (members j).orderEmbOfFin rfl
+  have henum : ∀ j q, classOf (enum j q) = j :=
+    fun j q => (Finset.mem_filter.mp ((members j).orderEmbOfFin_mem rfl q)).2
   exact {
-    g := g
-    copies := copiesFn
-    copies_pos := hcopies_pos
-    enum := enumFn
-    repr := reprFn
-    enum_phase := hEnum_phase
-    blocks_not_equiv := hBlocks
-    regroup := hRegroup
-  }
+    g := Fintype.card (MPVPhaseClass blocks)
+    copies := fun j => (members j).card
+    copies_pos := hpos
+    enum := fun j q => enum j q
+    repr := fun j => enum j ⟨0, hpos j⟩
+    enum_phase := fun j q => hphase.mp ((henum j _).trans (henum j q).symm)
+    blocks_not_equiv := fun j k hjk hdim hGPE => hjk <|
+      (henum j _).symm.trans <| (hphase.mpr
+        (MPVBlockPhaseEquiv.of_gaugePhaseEquiv_cast _ _ hdim hGPE)).trans (henum k _)
+    regroup := fun f => by
+      rw [← Finset.sum_fiberwise Finset.univ classOf f]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      exact (Finset.sum_map _ _ _).symm.trans
+        (congrArg (fun s => ∑ k ∈ s, f k) (Finset.map_orderEmbOfFin_univ (members j) rfl)) }
 
 /-- The distinguished first member of each concrete phase class is its chosen
 representative.

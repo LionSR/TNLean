@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Literal swept-string assignments on a translated torus patch
@@ -27,19 +29,13 @@ boundary-preserving action is asserted. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance sweptStringWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance sweptStringHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance sweptStringWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance sweptStringHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
@@ -180,7 +176,6 @@ theorem torusSweptStringOperators_up_ordered (v p : X) (second : Bool) (g h : G)
     (torusGraph_adj_up p.1 p.2)]
   simp only [up_lt, torusSweptStringOperators_up_transport]
 
-
 /-- The second sweep adds precisely the two central bottom vertices.
 Source: SCP10, final virtual panel in lines 2361–2386. -/
 def torusSweptStringBottomVertices (v : X) : Finset X :=
@@ -192,12 +187,12 @@ private theorem sweep_disjoint {Y : Type*} [LinearOrder Y] {Λ : SimpleGraph Y}
     regularSweptPatchOperators S g (regularSweptPatchOperators R g u) =
       regularSweptPatchOperators (R ∪ S) g u := by
   funext e
-  have hh : ¬ (e.1.2 ∈ R ∧ e.1.2 ∈ S) :=
+  have hh : ¬ (e.val.2 ∈ R ∧ e.val.2 ∈ S) :=
     fun h => (Finset.disjoint_left.mp hd) h.1 h.2
-  have ht : ¬ (e.1.1 ∈ R ∧ e.1.1 ∈ S) :=
+  have ht : ¬ (e.val.1 ∈ R ∧ e.val.1 ∈ S) :=
     fun h => (Finset.disjoint_left.mp hd) h.1 h.2
-  by_cases hrh : e.1.2 ∈ R <;> by_cases hsh : e.1.2 ∈ S <;>
-    by_cases hrt : e.1.1 ∈ R <;> by_cases hst : e.1.1 ∈ S <;>
+  by_cases hrh : e.val.2 ∈ R <;> by_cases hsh : e.val.2 ∈ S <;>
+    by_cases hrt : e.val.1 ∈ R <;> by_cases hst : e.val.1 ∈ S <;>
     simp_all [regularSweptPatchOperators, mul_assoc]
 
 /-- The full sweep is the composition of the middle-row and bottom-row sweeps.

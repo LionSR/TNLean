@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import TNLean.PEPS.Tensor.SquareLattice.Basic
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Exact square-grid PEPS and the finite-size prefactor
@@ -36,6 +37,8 @@ September 24, 2026, `07-assembly.tex`, lines 203–214, and the target conventio
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 section
@@ -63,7 +66,7 @@ theorem exists_exact_square_tree_tensor {q L : ℕ} (hq : 0 < q) (hL : 2 ≤ L)
     ∃ (T : SimpleGraph (SquareLatticeVertex L L))
       (A : Tensor (squareLatticeGraph L L) q),
       T ≤ squareLatticeGraph L L ∧ T.IsTree ∧
-      (∀ e, A.bondDim e = if T.Adj e.1.1 e.1.2 then q ^ (L * L) else 1) ∧
+      (∀ e, A.bondDim e = if T.Adj e.val.1 e.val.2 then q ^ (L * L) else 1) ∧
       (∀ e, 0 < A.bondDim e) ∧ (∀ e, A.bondDim e ≤ q ^ (L * L)) ∧
       stateCoeff A = ψ := by
   classical
@@ -98,7 +101,7 @@ theorem exists_exact_square_tensor_bounded {q L L₀ : ℕ} (hq : 0 < q)
       (∀ e, A.bondDim e ≤ q ^ (L₀ * L₀)) ∧ stateCoeff A = ψ := by
   obtain ⟨A, hpos, hbound, hstate⟩ := exists_exact_square_tensor hq hL ψ
   refine ⟨A, hpos, fun e => (hbound e).trans ?_, hstate⟩
-  exact pow_le_pow_right' hq (Nat.mul_le_mul hsmall hsmall)
+  exact pow_le_pow_right hq (Nat.mul_le_mul hsmall hsmall)
 
 /-- Enlarging any existing prefactor to the maximum with the finite-size bound
 preserves every nonnegative polynomial exponent and covers all smaller sizes.
@@ -172,22 +175,6 @@ theorem hasPEPSApproximation_of_small_size {q L L₀ : ℕ}
     have hnorm : ‖pepsVector A‖ = 1 := by simpa only [hv] using hΩ
     simp only [hzero, norm_zero, zero_ne_one] at hnorm
   · simp [hv, hΩ]
-
-/-- One positive enlarged prefactor works for every side length in a fixed
-finite range and every unit vector, with the constant chosen before either.
-Source: manuscript, assembly, lines 203–214. -/
-theorem exists_uniform_small_size_approximation {q L₀ : ℕ}
-    (hq : 0 < q) (C c : ℝ) (hc : 0 ≤ c) :
-    ∃ C' : ℝ, 0 < C' ∧ C ≤ C' ∧
-      ∀ L : ℕ, 2 ≤ L → L < L₀ →
-          ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
-        ‖Ω‖ = 1 → HasPEPSApproximation C' c L q Ω := by
-  refine ⟨max C (q ^ (L₀ * L₀) : ℕ), ?_, le_max_left _ _, ?_⟩
-  · have hfinite : (0 : ℝ) < (q ^ (L₀ * L₀) : ℕ) := by
-      exact_mod_cast (pow_pos hq (L₀ * L₀))
-    exact hfinite.trans_le (le_max_right _ _)
-  · intro L hL hsmall Ω hΩ
-    exact hasPEPSApproximation_of_small_size hq (by omega) hsmall.le C c hc Ω hΩ
 
 end TNLean.PEPS.Approximation
 

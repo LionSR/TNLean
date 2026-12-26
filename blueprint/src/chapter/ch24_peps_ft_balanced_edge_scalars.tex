@@ -1,46 +1,22 @@
 \section{Balanced Edge Scalars}\label{sec:peps_balanced_edge_scalars}
 
-The edge gauges are determined only up to a scalar on each edge. The residual
-freedom is the balanced edge scalars: a nonzero scalar $c_e$ on every edge,
-whose endpoint readings $c_{v,e}$ multiply to one around each vertex,
-$\prod_{e\ni v}c_{v,e}=1$.
-% Formula: prod_{e incident to v} c_{v,e}=1 for an arbitrary graph vertex v.
-% Ink-to-index: the three displayed rays are the first, a typical, and the last
-% incident virtual half-edge; each ring is multiplication by its endpoint
-% scalar; intervening incident edges are suppressed.
-% Contraction and boundary signature: each scalar is contracted between the
-% vertex and its virtual boundary; the physical leg stays open.  The exact
-% signature is (V,P)=(deg(v),1), not the degree-four square specialization.
-% Source verdict: the edgewise scalar freedom is the uniqueness statement in
-% Papers/1804.04964/paper_normal.tex:1207--1212; the displayed product is the
-% exact local balance condition of this definition, not a separate paper figure.
-\begin{center}
-    \tenkzkernel
-    % Each incident half-edge carries its endpoint scalar as a ring whose
-    % outward port stays open.
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[name=balanceVertex, label pos=w,
-            ports={225:virtual, 270:virtual, 315:virtual,
-                    90:physical}]{v}
-        \tn[at=1 sw of balanceVertex, name=balanceFirst, skin=ring,
-            species=operator, label pos=w,
-            ports={45:virtual, 225:virtual}]{c_{v,e_1}}
-        \tn[at=1 s of balanceVertex, name=balanceTypical, skin=ring,
-            species=operator, label pos=e,
-            ports={90:virtual, 270:virtual}]{c_{v,e_k}}
-        \tn[at=1 se of balanceVertex, name=balanceLast, skin=ring,
-            species=operator, label pos=e,
-            ports={135:virtual, 315:virtual}]{c_{v,e_{\deg(v)}}}
-        \tnwire{balanceVertex.225}{balanceFirst.45}
-        \tnwire{balanceVertex.270}{balanceTypical.90}
-        \tnwire{balanceVertex.315}{balanceLast.135}
-    \end{tenkz}
-    \qquad $\prod_{e\ni v}c_{v,e}=1$.
-\end{center}
-Two gauge families related by such an assignment give the same gauge
-equivalence, which is the precise sense in which the gauges of the Fundamental
-Theorem are unique: modulo balanced edge scalars, not modulo a single global
-constant.
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X,Y}{matrix, red}
+    \tndeclare{c}{matrix, yellow}
+    % a tensor with the matrices #2 on its bonds
+    \tndefine{\dressed}[2]{ #1 : node, (0,1.2)=\sigma, (190:3.2)=e_1, (235:3.2)=e_2, (350:3.2)=e_n \\ "$\cdots$" \at (1.4,-.2)
+        \\ #2_1 \at #1.(190:3.2) \\ #2_2 \at #1.(235:3.2) \\ #2_n \at #1.(350:3.2) }
+\end{tntensors}
+
+The edge gauges are determined only up to balanced edge scalars: a nonzero scalar $c_e$ on every edge,
+whose endpoint readings $c_{v,e}$ multiply to one around each vertex. With $c_k=c_{v,e_k}$ on the incident edges
+$e_1,\ldots,e_n$,
+\begin{tnmath}
+    \[ \tn{ \dressed{A_v}{c} } = \tn{ A_v : node, (0,1.2)=\sigma, (190:1.4)=e_1, (235:1.4)=e_2, (350:1.4)=e_n \\ "$\cdots$" \at (1.35,.2) }\,,
+        \qquad \prod_{e\ni v}c_{v,e}=1. \]
+\end{tnmath}
+The gauges of the Fundamental Theorem are unique modulo these scalars, not modulo a single global constant.
 
 \begin{definition}[Gauge equivalence modulo balanced edge scalars]%
     \label{def:GaugeEquivModEdgeScalars}
@@ -60,9 +36,7 @@ constant.
     \uses{def:edgeScalarAt}
     For edge-scalar families $c,d$, $(cd)_{v,e}=c_{v,e}d_{v,e}$ on every
     oriented half-edge $(v,e)$.
-    % The endpoint-action convention is the equation in Definition~\ref{def:edgeGaugeAt}.
-    % No independent source picture occurs here; the old scalar diagram suppressed the
-    % boundary (deg(u)+deg(w)-2,2) of the two-vertex tensor network.
+
 \end{lemma}
 \begin{proof}\leanok
     By Definition~\ref{def:edgeScalarAt}, $(cd)_{v,e}=c_ed_e=c_{v,e}d_{v,e}$ at
@@ -125,13 +99,10 @@ constant.
     \leanok
     \uses{def:GaugeEquivModEdgeScalars}
     For every edge-gauge family $X$, $X\sim_{\mathrm{bal}}X$ via $c_e=1$.
-    % This is the same algebraic endpoint convention as
-    % Definition~\ref{def:edgeGaugeAt}, not a separate tensor-network identity.
-\end{lemma}
-\begin{proof}\leanok
-    With $c_e=1$, $c_{v,e}=1$, $X_{v,e}=c_{v,e}X_{v,e}$, and
-    $\prod_{e\ni v}c_{v,e}=1$.
-\end{proof}
+    \end{lemma}
+    \begin{proof}\leanok
+    Here $c_{v,e}=1$ for all $v\in e$.
+    \end{proof}
 
 \begin{lemma}[Symmetry of balanced edge-scalar equivalence]%
     \label{thm:GaugeEquivModEdgeScalars_symm}
@@ -139,8 +110,7 @@ constant.
     \leanok
     \uses{def:GaugeEquivModEdgeScalars,thm:IsVertexBalanced_inv,thm:edgeScalarAt_ne_zero}
     If $X\sim_{\mathrm{bal}}Y$ via $c$, then $Y\sim_{\mathrm{bal}}X$ via $c^{-1}$.
-    % The inverse endpoint action is already stated exactly by
-    % Definition~\ref{def:edgeGaugeAt}; there is no additional source figure.
+
 \end{lemma}
 \begin{proof}\leanok
     From $X_{v,e}=c_{v,e}Y_{v,e}$ and Lemma~\ref{thm:edgeScalarAt_ne_zero} we
@@ -194,8 +164,10 @@ constant.
     for all $v,\eta,\sigma$.
 \end{lemma}
 \begin{proof}\leanok\uses{def:GaugeEquivModEdgeScalars,def:gaugeVertex}
-    In Definition~\ref{def:gaugeVertex}, each summand for $(A^X)_v$ differs from
-    that for $(A^Y)_v$ by the factor $\prod_{e\ni v}c_{v,e}=1$.
+    By Definition~\ref{def:gaugeVertex}, and with $X_k=X_{v,e_k}$, $Y_k=Y_{v,e_k}$,
+    \begin{tnmath}
+        \[ \tn{ \dressed{A_v}{X} } = \prod_{e\ni v}c_{v,e}\; \tn{ \dressed{A_v}{Y} }\,, \qquad \prod_{e\ni v}c_{v,e}=1. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Balanced edge scalars preserve the gauged tensor]%
@@ -243,11 +215,7 @@ constant.
 \end{proof}
 
 \begin{remark}
-    The local left inverse $\Psi_v$, the realization map $T \mapsto O_T$,
-    the split at one incident edge, and the partition
-    $V = \{u\} \sqcup (V \setminus \{u,v\}) \sqcup \{v\}$ provide the local
-    structure for the edge-centered reduction of
-    \cite[Section~3]{Molnar2018NormalPEPS}. The local gauge then follows from
-    comparison with the corresponding three-site injective chain, with uniqueness
-    determined modulo balanced edge scalars.
+    The edge-centered reduction of \cite[Section~3]{Molnar2018NormalPEPS} compares the network with the three-site injective
+    chain of the partition $V = \{u\} \sqcup (V \setminus \{u,v\}) \sqcup \{v\}$, by the local left inverse $\Psi_v$ and the
+    realization map $T \mapsto O_T$. It gives the local gauge, unique modulo balanced edge scalars.
 \end{remark}

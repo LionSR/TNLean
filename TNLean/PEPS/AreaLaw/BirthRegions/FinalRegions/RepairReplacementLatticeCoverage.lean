@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Lattice points in the open replacement regions
@@ -32,6 +35,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.RepairMetricHypotheses.repairStage_location_mem_affineMesh`:
   integral coordinates of the recursive repair marks.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope TemplatePolygon boundaryEndpoints dyadicOrigin
   dyadicOrigin_supporting_lines_avoid_lattice integerPoint
@@ -302,7 +307,7 @@ theorem lattice_mem_current_or_terminal_before {a₀ : ℝ}
   have hZ : (boundaryEndpoints Λ A).Nonempty :=
     (Finset.card_pos.mp hboundary).elim fun e he ↦
       (Sym2.mk_surjective e).elim fun uv huv ↦
-        ⟨uv.1.1, mem_boundaryEndpoints_of_mem_edgeBoundary he
+        ⟨uv.1.val, mem_boundaryEndpoints_of_mem_edgeBoundary he
           (huv ▸ Sym2.mem_mk_left uv.1 uv.2)⟩
   induction j with
   | zero =>

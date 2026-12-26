@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.PosSemidefCommute
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Positivity and translation invariance of the GSNNCH sector sum
@@ -33,10 +38,9 @@ product form of Proposition C.8 (arXiv:1606.00608, Appendix C.2, lines
 one-sector form is the commuting product form in which Proposition C.8 states
 its conclusion for an injective tensor.
 
-This completes the first step of the elimination plan in
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. Constructing the
-outer sectors and natural multiplicities of a general simple tensor from its
-basis of normal tensors remains open; see the same note.
+For several outer sectors with natural multiplicities the form is
+`MPOTensor.hasGSNNCHForm_of_orthogonalCommutingSectorFamily`. See
+`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`.
 
 ## Main declarations
 
@@ -58,6 +62,8 @@ basis of normal tensors remains open; see the same note.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.8 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix ManyBody

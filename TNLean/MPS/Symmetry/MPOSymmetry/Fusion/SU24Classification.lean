@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Classification of the dual nonnegative integer representations of `su(2)₄`
@@ -20,7 +25,7 @@ the duality of lines 564–565 reads `M_a = M_aᵀ`.
 `𝓜_TY`, and an indecomposable representation is one of them.
 
 The integer labels `0, 1, 2` of `su(2)₄` represent `Rep(S₃)`, so the local configurations of
-`TNLean.MPS.Symmetry.MPOSymmetry.RepS3SU24NIMRepClassification.RepS3Classification` apply. The
+`TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification` apply. The
 relations `1/2 × 1/2 = 0 + 1` and `1/2 × 2 = 3/2` then determine the action of `1/2` around each
 of these configurations: a `ℤ₁` or `ℤ₃` configuration closes into `𝓜_TY`, and an `S₃` or `ℤ₂`
 configuration into the regular phase.
@@ -41,6 +46,8 @@ multiplicities. Documented in `docs/paper-gaps/glm23_reps3_su24_module_list.tex`
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -69,7 +76,7 @@ private theorem isNIMRep_repS3_comp (hM : IsNIMRep su24Fusion M) :
 /-- The local facts behind the classification for `su(2)₄`, with `Q = M_{1/2}` and
 `T = M_1`: the `Rep(S₃)` facts of the integer labels, and the relations
 `1/2 × 1/2 = 0 + 1` and `1/2 × 2 = 2 × 1/2 = 3/2` (arXiv:2203.12563, lines 1891–1904). -/
-private structure SU24Local (M : Fin 5 → κ → κ → ℕ) (σ : κ → κ) : Prop where
+structure SU24Local (M : Fin 5 → κ → κ → ℕ) (σ : κ → κ) : Prop where
   unit : ∀ x y, M 0 x y = if x = y then 1 else 0
   perm : ∀ x y, M 4 x y = if y = σ x then 1 else 0
   invol : ∀ x, σ (σ x) = x

@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Tactic.FinCases
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit
@@ -23,6 +28,8 @@ Source: arXiv:1804.04964, Theorem 2, lines 1207–1212, and Applications,
 lines 1891–1894.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -31,10 +38,8 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The four reference dimensions in top, right, down, left order.
 Source: arXiv:1804.04964, orientation-wise dimensions in lines 1891–1894. -/
@@ -50,7 +55,7 @@ theorem bondDim_torusIncidentLeg_eq_fourLegBondDim
     (hU : TorusUniformBondDim A.bondDim
       (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
     (p : TorusVertex width height) (i : Fin 4) :
-    A.bondDim (torusIncidentLeg p i).1 = torusFourLegBondDim A i := by
+    A.bondDim (torusIncidentLeg p i).val = torusFourLegBondDim A i := by
   fin_cases i
   · change A.bondDim (torusUpEdge p) = A.bondDim (torusUpEdge 0)
     exact hU.2 _ (isVerticalTorusEdge_torusUpEdge p)
@@ -77,17 +82,14 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Translation preserves the number of each of the four native incident legs. -/
 private theorem translateEdge_torusIncidentLeg (a : ZMod width) (b : ZMod height)
     (p : TorusVertex width height) (i : Fin 4) :
-    translateEdge a b (torusIncidentLeg p i).1 =
-      (torusIncidentLeg (translate a b p) i).1 := by
+    translateEdge a b (torusIncidentLeg p i).val =
+      (torusIncidentLeg (translate a b p) i).val := by
   fin_cases i
   · change translateEdge a b (torusUpEdge p) = torusUpEdge (translate a b p)
     simpa only [translate_apply] using translateEdge_torusUpEdge a b p
@@ -103,18 +105,16 @@ private theorem translateEdge_torusIncidentLeg (a : ZMod width) (b : ZMod height
 /-- The graph edge map preserves the same four native incident-leg numbers. -/
 private theorem map_translate_torusIncidentLeg (a : ZMod width) (b : ZMod height)
     (p : TorusVertex width height) (i : Fin 4) :
-    ManyBody.Edge.map (translate a b) (torusIncidentLeg p i).1 =
-      (torusIncidentLeg (translate a b p) i).1 := by
+    ManyBody.Edge.map (translate a b) (torusIncidentLeg p i).val =
+      (torusIncidentLeg (translate a b p) i).val := by
   simpa only [translateEdge_eq_map] using translateEdge_torusIncidentLeg a b p i
 
 end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical four-port coordinates evaluate by the corresponding finite cast.
 This is coordinate transport for arXiv:1804.04964, Applications, lines 1891–1894. -/
@@ -128,7 +128,7 @@ theorem torusFourLegConfigEquiv_apply_leg
       finCongr (bondDim_torusIncidentLeg_eq_fourLegBondDim A hU p i).symm (x i) := by
   exact Equiv.piCongr_apply_apply
     (W := fun j : Fin 4 ↦ Fin (torusFourLegBondDim A j))
-    (Z := fun ie : IncidentEdge (torusGraph width height) p ↦ Fin (A.bondDim ie.1))
+    (Z := fun ie : IncidentEdge (torusGraph width height) p ↦ Fin (A.bondDim ie.val))
     (torusIncidentLegEquiv p)
     (fun j ↦ finCongr (bondDim_torusIncidentLeg_eq_fourLegBondDim A hU p j).symm) x i
 
@@ -150,10 +150,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Pulling back the canonical four-port configuration preserves every port value.
 Source: arXiv:1804.04964, Applications, injective two-dimensional translation
@@ -181,12 +179,12 @@ private theorem localVirtualConfigPullback_torusFourLegConfigEquiv
         (torusIncidentLeg ((translate a b).symm p) i) = torusIncidentLeg p i := by
     apply Subtype.ext
     change ManyBody.Edge.map (translate a b)
-      (torusIncidentLeg ((translate a b).symm p) i).1 = (torusIncidentLeg p i).1
+      (torusIncidentLeg ((translate a b).symm p) i).val = (torusIncidentLeg p i).val
     have hp : translate a b ((translate a b).symm p) = p := by
       change ((p.1 - a + a, p.2 - b + b) : TorusVertex width height) = p
       simp
     exact (map_translate_torusIncidentLeg a b ((translate a b).symm p) i).trans
-      (congrArg (fun q : TorusVertex width height ↦ (torusIncidentLeg q i).1) hp)
+      (congrArg (fun q : TorusVertex width height ↦ (torusIncidentLeg q i).val) hp)
   have hcast :
       castLocalVirtualConfig (A.transport (translate a b)) A hDim p ξ =
         torusFourLegConfigEquiv A hU p x :=
@@ -216,15 +214,12 @@ private theorem localVirtualConfigPullback_torusFourLegConfigEquiv
         congrArg Fin.val
           (torusFourLegConfigEquiv_apply_leg A hU ((translate a b).symm p) x i)
 
-
 end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
+variable {width height d Dh Dv : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Orientation-uniform bond dimensions are invariant under translations.
 Only the horizontal and vertical edge classes are used. This is the elementary
@@ -290,10 +285,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Inverse four-port coordinates identify pullback of a translated local
 configuration with the dimension-cast configuration at the original vertex.
@@ -332,10 +325,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Repeat a single four-leg tensor in the canonical coordinates at every vertex,
 retaining the original horizontal and vertical bond dimensions. Source:
@@ -403,10 +394,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- A single four-leg tensor repeated in the canonical coordinates is fixed by
 transport under every torus translation. No invariance of the original tensor
@@ -436,7 +425,6 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
@@ -449,55 +437,55 @@ private theorem exists_incidentKernel_of_localGaugeEquation
     (A C : Tensor G d) (hDim : C.bondDim = A.bondDim)
     (X : (e : Edge G) → GL (Fin (C.bondDim e)) ℂ) (p : V)
     (hloc : ∀ (η : LocalVirtualConfig C p) (σ : Fin d),
-      A.component p (fun ie ↦ Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+      A.component p (fun ie ↦ Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
         gaugeVertex C X p η σ) :
-    ∃ K : (ie : IncidentEdge G p) → GL (Fin (A.bondDim ie.1)) ℂ,
+    ∃ K : (ie : IncidentEdge G p) → GL (Fin (A.bondDim ie.val)) ℂ,
       ∀ (ηA : LocalVirtualConfig A p) (σ : Fin d),
         A.component p ηA σ =
           ∑ ξA : LocalVirtualConfig A p,
             (∏ ie : IncidentEdge G p,
-              (K ie : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+              (K ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
                 (ηA ie) (ξA ie)) *
               C.component p ((castLocalVirtualConfig C A hDim p).symm ξA) σ := by
   classical
   let q := castLocalVirtualConfig C A hDim p
-  let Z (ie : IncidentEdge G p) : GL (Fin (C.bondDim ie.1)) ℂ :=
-    if ie.1.1.1 = p then X ie.1 else glTranspose ((X ie.1)⁻¹)
-  let K (ie : IncidentEdge G p) : GL (Fin (A.bondDim ie.1)) ℂ :=
-    glReindex (congr_fun hDim ie.1) (Z ie)
+  let Z (ie : IncidentEdge G p) : GL (Fin (C.bondDim ie.val)) ℂ :=
+    if ie.val.val.1 = p then X ie.val else glTranspose ((X ie.val)⁻¹)
+  let K (ie : IncidentEdge G p) : GL (Fin (A.bondDim ie.val)) ℂ :=
+    glReindex (congr_fun hDim ie.val) (Z ie)
   have harg (ηA : LocalVirtualConfig A p) :
-      (fun ie ↦ Fin.cast (congr_fun hDim ie.1) (q.symm ηA ie)) = ηA := by
+      (fun ie ↦ Fin.cast (congr_fun hDim ie.val) (q.symm ηA ie)) = ηA := by
     funext ie
     have h := congrFun (q.apply_symm_apply ηA) ie
     simpa only [q, castLocalVirtualConfig_apply] using h
   have hq (ηA : LocalVirtualConfig A p) (ie : IncidentEdge G p) :
-      q.symm ηA ie = (finCongr (congr_fun hDim ie.1)).symm (ηA ie) := by
+      q.symm ηA ie = (finCongr (congr_fun hDim ie.val)).symm (ηA ie) := by
     rfl
   have hZ (ie : IncidentEdge G p) :
-      (Z ie : Matrix (Fin (C.bondDim ie.1)) (Fin (C.bondDim ie.1)) ℂ) =
+      (Z ie : Matrix (Fin (C.bondDim ie.val)) (Fin (C.bondDim ie.val)) ℂ) =
         edgeGaugeAt C X p ie := by
-    by_cases h : ie.1.1.1 = p
+    by_cases h : ie.val.val.1 = p
     · simp [Z, edgeGaugeAt, h]
     · simp [Z, edgeGaugeAt, h, glTranspose_coe]
   have hK (ηA ξA : LocalVirtualConfig A p) (ie : IncidentEdge G p) :
       edgeGaugeAt C X p ie (q.symm ηA ie) (q.symm ξA ie) =
-        (K ie : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+        (K ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
           (ηA ie) (ξA ie) := by
     change edgeGaugeAt C X p ie (q.symm ηA ie) (q.symm ξA ie) =
-      (glReindex (congr_fun hDim ie.1) (Z ie) :
-        Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (ηA ie) (ξA ie)
+      (glReindex (congr_fun hDim ie.val) (Z ie) :
+        Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (ηA ie) (ξA ie)
     rw [glReindex_coe]
     change edgeGaugeAt C X p ie (q.symm ηA ie) (q.symm ξA ie) =
-      (Z ie : Matrix (Fin (C.bondDim ie.1)) (Fin (C.bondDim ie.1)) ℂ)
-        ((finCongr (congr_fun hDim ie.1)).symm (ηA ie))
-        ((finCongr (congr_fun hDim ie.1)).symm (ξA ie))
+      (Z ie : Matrix (Fin (C.bondDim ie.val)) (Fin (C.bondDim ie.val)) ℂ)
+        ((finCongr (congr_fun hDim ie.val)).symm (ηA ie))
+        ((finCongr (congr_fun hDim ie.val)).symm (ξA ie))
     rw [hq ηA ie, hq ξA ie, hZ ie]
   refine ⟨K, ?_⟩
   intro ηA σ
   change A.component p ηA σ =
     ∑ ξA : LocalVirtualConfig A p,
       (∏ ie : IncidentEdge G p,
-        (K ie : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+        (K ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
           (ηA ie) (ξA ie)) * C.component p (q.symm ξA) σ
   calc
     A.component p ηA σ = gaugeVertex C X p (q.symm ηA) σ := by
@@ -524,11 +512,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS
 
-
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The actual-incidence form of the local translation orbit: all leg kernels
 act on the original bond spaces, while the physical reference is the origin
@@ -544,26 +529,26 @@ theorem exists_torus_common_local_orbit_incident
     let E := torusFourLegConfigEquiv A hU
     ∃ K : (p : TorusVertex width height) →
         (ie : IncidentEdge (torusGraph width height) p) →
-          GL (Fin (A.bondDim ie.1)) ℂ,
+          GL (Fin (A.bondDim ie.val)) ℂ,
       ∀ (p : TorusVertex width height) (η : LocalVirtualConfig A p) (σ : Fin d),
         A.component p η σ =
           ∑ ξ : LocalVirtualConfig A p,
             (∏ ie : IncidentEdge (torusGraph width height) p,
-              (K p ie : Matrix (Fin (A.bondDim ie.1))
-                (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) *
+              (K p ie : Matrix (Fin (A.bondDim ie.val))
+                (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) *
               A.component 0 (E 0 ((E p).symm ξ)) σ := by
   classical
   let hU := torusUniformBondDim_of_isTorusTranslationInvariantState hInj hTI
   let E := torusFourLegConfigEquiv A hU
   have hpoint (p : TorusVertex width height) :
       ∃ K : (ie : IncidentEdge (torusGraph width height) p) →
-          GL (Fin (A.bondDim ie.1)) ℂ,
+          GL (Fin (A.bondDim ie.val)) ℂ,
         ∀ (η : LocalVirtualConfig A p) (σ : Fin d),
           A.component p η σ =
             ∑ ξ : LocalVirtualConfig A p,
               (∏ ie : IncidentEdge (torusGraph width height) p,
-                (K ie : Matrix (Fin (A.bondDim ie.1))
-                  (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) *
+                (K ie : Matrix (Fin (A.bondDim ie.val))
+                  (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) *
                 A.component 0 (E 0 ((E p).symm ξ)) σ := by
     let τ := translate p.1 p.2
     let C := A.transport τ
@@ -596,8 +581,8 @@ theorem exists_torus_common_local_orbit_incident
       A.component p η σ =
           ∑ ξ : LocalVirtualConfig A p,
             (∏ ie : IncidentEdge (torusGraph width height) p,
-              (K ie : Matrix (Fin (A.bondDim ie.1))
-                (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) *
+              (K ie : Matrix (Fin (A.bondDim ie.val))
+                (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) *
               C.component p ((castLocalVirtualConfig C A hDim p).symm ξ) σ :=
         hK η σ
       _ = _ := by
@@ -605,8 +590,8 @@ theorem exists_torus_common_local_orbit_incident
         intro ξ _
         exact congrArg
           (fun z : ℂ ↦ (∏ ie : IncidentEdge (torusGraph width height) p,
-            (K ie : Matrix (Fin (A.bondDim ie.1))
-              (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)) * z)
+            (K ie : Matrix (Fin (A.bondDim ie.val))
+              (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)) * z)
           (href ξ σ)
   choose K hK using hpoint
   exact ⟨K, hK⟩

@@ -64,7 +64,7 @@ def Statement : Prop :=
   ∀ (q R : ℕ) (J Δ : ℝ), 1 ≤ q → 0 ≤ J → 0 < Δ →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℕ)
       (term : Support L R → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-      (∀ X, IsSupportedOn (term X) X.1) →
+      (∀ X, IsSupportedOn (term X) X.val) →
       (∀ X, (term X).IsHermitian) →
       (∀ X, ‖term X‖ ≤ J) →
       let H := ∑ X, term X

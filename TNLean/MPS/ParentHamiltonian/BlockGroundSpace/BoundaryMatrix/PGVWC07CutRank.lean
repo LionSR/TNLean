@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BNTBlockIntersection
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixTracePairing
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Cut rank of a translation-invariant canonical form
@@ -19,19 +20,14 @@ of the W-state corollary, lines 2187–2225: cutting a periodic canonical form w
 C1 in each block into two pieces, each of length at least \(3(b-1)(L_0+1)\), the reduced
 state of one piece has rank at least \(\sum_j D_j^2\).
 
-**Formalized here.** The simultaneous product span of the blocks of a canonical form at
-every length at least \(\max(L_0, 3(b-1)(L_0+1))\), from condition C1 in each block and the
-direct-sum lemma; and the rank inequality of the claim at lines 2193–2204, in the form: if
-the functions of the first piece obtained by fixing the second piece lie in a subspace
-\(V\), then \(\sum_j D_j^2\le\dim V\).
+**Formalized here.** The rank inequality of the claim at lines 2193–2204, in the form: if the
+functions of the first piece obtained by fixing the second piece lie in a subspace \(V\),
+then \(\sum_j D_j^2\le\dim V\). The simultaneous product span of the blocks that it assumes
+holds at every length at least \(\max(L_0, 3(b-1)(L_0+1))\) by the direct-sum lemma,
+`MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective`.
 
 ## Main results
 
-* `MPSTensor.wordTupleSpanTop_of_le_one` — a family of at most one block spans simultaneously
-  wherever its block is injective.
-* `MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective`,
-  `MPSTensor.PGVWC07CanonicalFormData.wordTupleSpanTop_of_ge` — the simultaneous product span
-  of the blocks beyond the direct-sum length.
 * `MPSTensor.blockTracePairing_range_le_of_forall_mem` — simultaneous spanning on one side
   places the entire block trace-pairing image in the cut row space.
 * `MPSTensor.sq_dim_le_finrank_of_forall_mem` — the one-block lower bound
@@ -39,99 +35,21 @@ the functions of the first piece obtained by fixing the second piece lie in a su
 * `MPSTensor.sum_sq_dim_le_finrank_of_forall_mem` — the cut-rank lower bound
   \(\sum_j D_j^2\le\dim V\).
 
-The block expansion of the amplitudes and the irreducibility of the blocks are proved with the
-canonical form itself, in `TNLean.MPS.CanonicalForm.PGVWC07CanonicalForm`. This file sits next
-to the direct-sum lemma for canonical-form blocks, `BNTBlockIntersection`, which it applies.
-
 ## References
 
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix Product State Representations*
 -/
 
-open scoped Matrix BigOperators ComplexOrder
+@[expose] public section
+
+open MPTensor
+
+open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-omit [DecidableEq α] [Fintype α] in
-/-- Bridge: a family of at most one block spans the product algebra at a length where its
-block is injective. -/
-theorem wordTupleSpanTop_of_le_one [Finite α] {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hr : r ≤ 1) {L : ℕ}
-    (hA : ∀ k, Kraus.IsNBlkInjective (A k) L) : WordTupleSpanTop A L := by
-  have : Fintype α := Fintype.ofFinite α
-  classical
-  unfold WordTupleSpanTop
-  refine eq_top_iff.mpr fun M _ => ?_
-  interval_cases r
-  · rw [Subsingleton.elim M 0]; exact Submodule.zero_mem _
-  · have hM : M 0 ∈ Submodule.span ℂ
-        (Set.range fun σ : Fin L → α => Kraus.evalWord (A 0) (List.ofFn σ)) := by
-      rw [(hA 0).span_eq_top]; exact Submodule.mem_top
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hM
-    refine (Submodule.mem_span_range_iff_exists_fun ℂ).mpr ⟨c, funext fun k => ?_⟩
-    rw [Fin.fin_one_eq_zero k, ← hc, Finset.sum_apply]
-    rfl
-
-omit [DecidableEq α] in
-/-- Source: arXiv:quant-ph/0608197, direct-sum lemma (lines 1346–1349) together with
-condition C1 in each block (lines 1314–1323), as used in the proof of the W-state corollary
-(lines 2193–2222). For a family of blocks satisfying conditions 1–3 of the canonical form
-(unital, with a positive definite fixed point of the dual map, irreducible), with condition
-C1 at length \(L_0\) in each block and pairwise distinct blocks, the tuples of block words of
-any length \(n\ge\max(L_0,3(b-1)(L_0+1))\) span the product of the block matrix algebras.
-
-**Local fix (projective distinctness of the blocks):** the source assumes, without loss of
-generality, that the block states \(|\phi_{A^j}\rangle\) are pairwise different
-(lines 1329–1330), meaning pairwise nonproportional; the hypothesis
-`BlocksNotGaugePhaseEquiv` is that condition in length-independent form. Documented in
-`docs/paper-gaps/pgvwc07_direct_sum_input.tex`. Merging blocks with proportional states, the
-source's reduction, is formalized at prime length: `lt_of_mpv_eq_smul_wIndicator_of_prime`
-groups the blocks by `mpvPhaseClassData`, whose representatives satisfy it. The length
-\(L_0\) in the
-threshold covers a single block, where the direct-sum lemma is vacuous and the source length
-\(3(b-1)(L_0+1)\) is zero. -/
-theorem wordTupleSpanTop_of_ge_of_isNBlkInjective {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hdim : ∀ k, 0 < dim k)
-    (hUnital : ∀ k, ∑ i, A k i * (A k i)ᴴ = 1)
-    (hDual : ∀ k, ∃ Λ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ, Λ.PosDef ∧
-      Kraus.mapLM (ι := α) (n := Fin (dim k)) (fun a => (A k a)ᴴ) Λ = Λ)
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    {L₀ : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ k, Kraus.IsNBlkInjective (A k) L₀)
-    (hDistinct : BlocksNotGaugePhaseEquiv A)
-    {n : ℕ} (hn : max L₀ (3 * (r - 1) * (L₀ + 1)) ≤ n) :
-    WordTupleSpanTop A n := by
-  classical
-  have : ∀ k, NeZero (dim k) := fun k => ⟨(hdim k).ne'⟩
-  rcases le_or_gt r 1 with hr | hr
-  · exact wordTupleSpanTop_of_ge_of_unital _
-      (wordTupleSpanTop_of_le_one _ hr hC1) hUnital (le_of_max_le_left hn)
-  · choose Λ hΛ hΛfix using hDual
-    refine wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
-      A hr hIrr hDistinct Λ hΛ hΛfix hC1 hL₀ hUnital ?_
-    calc (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))
-        = 3 * (r - 1) * (L₀ + 1) := by ring
-      _ ≤ n := le_of_max_le_right hn
-
-namespace PGVWC07CanonicalFormData
-
-variable {d : ℕ} {A : MPSTensor d D} (h : PGVWC07CanonicalFormData A)
-
-/-- Source: arXiv:quant-ph/0608197, direct-sum lemma (lines 1346–1349) together with
-condition C1 in each block (lines 1314–1323), for the blocks of a canonical form; the
-specialization of `wordTupleSpanTop_of_ge_of_isNBlkInjective`, whose docstring records the
-reading of the distinctness hypothesis. -/
-theorem wordTupleSpanTop_of_ge {L₀ : ℕ} (hL₀ : 0 < L₀)
-    (hC1 : ∀ k, Kraus.IsNBlkInjective (h.blocks k) L₀)
-    (hDistinct : BlocksNotGaugePhaseEquiv h.blocks)
-    {n : ℕ} (hn : max L₀ (3 * (h.r - 1) * (L₀ + 1)) ≤ n) :
-    WordTupleSpanTop h.blocks n :=
-  wordTupleSpanTop_of_ge_of_isNBlkInjective h.blocks h.dim_pos h.unital
-    h.dualFixedPoint_transferMap h.isIrreducibleFamily_blocks hL₀ hC1 hDistinct hn
-
-end PGVWC07CanonicalFormData
 
 /-- The linear map sending a tuple of block matrices \(\Delta\) to the function
 \(\sigma\mapsto\sum_k\operatorname{tr}(\Delta_kA^k_\sigma)\) on words of length \(R\). -/
@@ -200,7 +118,7 @@ algebras, and let \(c_k\ne0\). If, for every word \(\tau\) of length \(R'\), the
 \(\sigma\mapsto\sum_kc_k\operatorname{tr}(A^k_\sigma A^k_\tau)\) of words of length \(R\) lies
 in a subspace \(V\), then \(\sum_kD_k^2\le\dim V\). The span hypotheses are the source's
 direct-sum lemma and condition C1 by blocks, supplied by
-`PGVWC07CanonicalFormData.wordTupleSpanTop_of_ge`. -/
+`wordTupleSpanTop_of_ge_of_isNBlkInjective`. -/
 theorem sum_sq_dim_le_finrank_of_forall_mem [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) (c : Fin r → ℂ) (hc : ∀ k, c k ≠ 0)
     {R R' : ℕ} (hR : WordTupleSpanTop A R) (hR' : WordTupleSpanTop A R')

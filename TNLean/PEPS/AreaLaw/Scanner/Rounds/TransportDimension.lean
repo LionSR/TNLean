@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
 
 /-!
 # Actual transport dimensions with unrestricted auxiliary factors
@@ -24,6 +27,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 331–352, and `08-scanner.tex`, lines 125–137 and
 225–233, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 
@@ -144,19 +149,14 @@ theorem chargeTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ
     (hsplit : ((S.chargeTransportData histTree choiceTree).splitLeaves E i).Nonempty) :
     logDim n (E.support i) ≤ transportLogDimBound q S.r₀ := by
   classical
-  obtain ⟨⟨h, c⟩, hj⟩ := hsplit
+  obtain ⟨j, hj⟩ := hsplit
   obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hj).2
+  obtain ⟨_, σ, hσ, hleaf⟩ := S.chargeTransportData_leaf_status histTree choiceTree j
   rw [hsupport] at hg ⊢
+  rw [hleaf] at hg
   rw [logDim_physical_eq _ n q hphysical]
-  cases c with
-  | none =>
-    exact S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
-  | some c =>
-    simp only [TransportData.leafPart, chargeTransportData_new] at hg
-    exact S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-      hgraph (extendHistory h c) g i hq hL
-        fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
+  exact (hσ g).log_designatedSupport_dimension_le hgraph hq hL
+    fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
 
 /-- Nonempty actual fill split-leaf sets satisfy the same designated-support cap. -/
 theorem fillTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ × ℤ)}
@@ -170,18 +170,14 @@ theorem fillTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ �
     (hsplit : ((S.fillTransportData histTree).splitLeaves E i).Nonempty) :
     logDim n (E.support i) ≤ transportLogDimBound q S.r₀ := by
   classical
-  obtain ⟨⟨h, c⟩, hj⟩ := hsplit
+  obtain ⟨j, hj⟩ := hsplit
   obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hj).2
+  obtain ⟨_, _, _, σ, hσ, hleaf⟩ := S.fillTransportData_leaf_status histTree j
   rw [hsupport] at hg ⊢
+  rw [hleaf] at hg
   rw [logDim_physical_eq _ n q hphysical]
-  cases c with
-  | none =>
-    exact S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
-  | some c =>
-    simp only [TransportData.leafPart, fillTransportData_new] at hg
-    exact S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
+  exact (hσ g).log_designatedSupport_dimension_le hgraph hq hL
+    fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

@@ -3,22 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.Operator.Defs
 
 /-!
-# Uniform operator power bounds, Weyl ground-energy continuity, and stationary projections
+# Uniform operator power bounds and stationary projections
 
 Provides the spectral-continuity primitives shared by limit-block matching and domain-wall
 energy analysis along multi-block gapped MPS paths:
 
 1. `exists_uniform_pow_bound_of_tendsto_spectralRadius_lt`: uniform geometric bound
    `‖Q_n^r‖ ≤ C * ((1 + q) / 2)^r` along a convergent operator sequence with `ρ(Q₀) ≤ q < 1`.
-2. `continuousOn_groundEnergy_of_isMultiBlockGroundSpace`: Weyl continuity of the ground energy
-   `E(γ)` on `[0, 1]` from continuity of `γ ↦ h γ`.
-3. `unitalStationaryProj`, `trace_comp_unitalStationaryProj`, `unitalStationaryProj_idem`,
+2. `unitalStationaryProj`, `trace_comp_unitalStationaryProj`, `unitalStationaryProj_idem`,
    `transferMap_pow_eq_unitalStationaryProj_add_pow`, and
    `spectralRadius_sub_unitalStationaryProj_le`: the unital rank-one stationary projection
    `Z ↦ Tr(σ Z) • 1` and spectral-radius bound on its complementary transfer operator.
@@ -26,13 +31,11 @@ energy analysis along multi-block gapped MPS paths:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace NNReal ENNReal
 
 namespace MPSTensor.MPOSymmetry
@@ -122,74 +125,6 @@ theorem exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
       _ ≤ B ^ p * q' ^ r :=
           mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB1 hj_lt.le) (pow_nonneg hq'0.le r)
       _ ≤ C * q' ^ r := mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hq'0.le r)
-
-section WeylContinuity
-
-open scoped Matrix.Norms.L2Operator
-
-private theorem abs_groundEnergy_sub_le_opNorm {n : Type*} [Fintype n] [DecidableEq n]
-    {H₁ H₂ : Matrix n n ℂ} (hH₁ : H₁.IsHermitian) (hH₂ : H₂.IsHermitian)
-    {E₁ E₂ : ℝ} (hE₁mem : (E₁ : ℂ) ∈ spectrum ℂ H₁) (hE₁min : ∀ z ∈ spectrum ℂ H₁, E₁ ≤ z.re)
-    (hE₂mem : (E₂ : ℂ) ∈ spectrum ℂ H₂) (hE₂min : ∀ z ∈ spectrum ℂ H₂, E₂ ≤ z.re) :
-    |E₁ - E₂| ≤ ‖H₁ - H₂‖ := by
-  have hone : ∀ {A B : Matrix n n ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
-      {Ea Eb : ℝ}, (Ea : ℂ) ∈ spectrum ℂ A → (∀ z ∈ spectrum ℂ B, Eb ≤ z.re) →
-      Eb - Ea ≤ ‖B - A‖ := by
-    intro A B hA hB Ea Eb hEamem hEbmin
-    obtain ⟨k, hk⟩ := hA.hasEigenvalue_toEuclideanLin_iff.mp
-      (Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mpr hEamem)
-    let u := hA.eigenvectorBasis k
-    have hu_norm : ‖u‖ = 1 := hA.eigenvectorBasis.orthonormal.1 k
-    have hEa : (⟪u, Matrix.toEuclideanLin A u⟫_ℂ).re = Ea := by
-      have hu_eig : Matrix.toEuclideanLin A u = (Ea : ℂ) • u := by
-        ext i; simpa [u, ← hk, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Complex.real_smul]
-          using congrFun (hA.mulVec_eigenvectorBasis k) i
-      rw [hu_eig, inner_smul_right, inner_self_eq_norm_sq_to_K, hu_norm]; simp
-    have hEb : Eb ≤ (⟪u, Matrix.toEuclideanLin B u⟫_ℂ).re := by
-      simpa only [hu_norm, one_pow, mul_one] using
-        TNLean.MPS.HermitianGroundLineLimit.mul_norm_sq_le_re_inner_of_isHermitian hB hEbmin u
-    have hle : (⟪u, Matrix.toEuclideanLin (B - A) u⟫_ℂ).re ≤ ‖B - A‖ := by
-      have hmul : ‖Matrix.toEuclideanLin (B - A) u‖ ≤ ‖B - A‖ * ‖u‖ :=
-        Matrix.l2_opNorm_mulVec (B - A) u
-      exact (Complex.re_le_norm _).trans <| (norm_inner_le_norm _ _).trans <| by
-        simpa only [hu_norm, one_mul, mul_one] using mul_le_mul_of_nonneg_left hmul (norm_nonneg u)
-    have hdiff : (⟪u, Matrix.toEuclideanLin (B - A) u⟫_ℂ).re =
-        (⟪u, Matrix.toEuclideanLin B u⟫_ℂ).re - (⟪u, Matrix.toEuclideanLin A u⟫_ℂ).re := by
-      rw [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re]
-    linarith
-  rw [abs_le]
-  exact ⟨by linarith [hone hH₁ hH₂ hE₁mem hE₂min, norm_sub_rev H₂ H₁],
-    hone hH₂ hH₁ hE₂mem hE₁min⟩
-
-/-- **Weyl continuity of the ground energy:** along a continuous Hermitian nearest-neighbour
-interaction path `γ ↦ h γ` on `[0, 1]`, any ground-energy function `E : ℝ → ℝ` on a fixed ring
-`N ≥ 2` (in particular, the unique ground energy of `IsMultiBlockGroundSpace`) is continuous on
-`[0, 1]`. Source: Weyl's inequality; SPC11, `arXiv:1010.3732`, §II.F. -/
-theorem continuousOn_groundEnergy_of_isMultiBlockGroundSpace {d : ℕ}
-    (h : ℝ → MPOTensor.ChainOperator d 2)
-    (hHerm : ∀ γ ∈ Set.Icc (0 : ℝ) 1, (h γ).IsHermitian)
-    (hCont : ContinuousOn h (Set.Icc (0 : ℝ) 1))
-    {N : ℕ} [NeZero N] (E : ℝ → ℝ)
-    (hE : ∀ γ ∈ Set.Icc (0 : ℝ) 1,
-      (E γ : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N (h γ)).hamiltonian ∧
-      ∀ z ∈ spectrum ℂ (Interaction.translationInvariant N (h γ)).hamiltonian, E γ ≤ z.re) :
-    ContinuousOn E (Set.Icc (0 : ℝ) 1) := by
-  rw [Metric.continuousOn_iff]
-  intro γ₀ hγ₀ ε hε
-  obtain ⟨δ, hδ, hδH⟩ := Metric.continuousOn_iff.mp
-    ((Interaction.continuous_hamiltonian_translationInvariant 2 N).comp_continuousOn hCont)
-    γ₀ hγ₀ ε hε
-  refine ⟨δ, hδ, fun γ hγ hdist ↦ ?_⟩
-  have hlip := abs_groundEnergy_sub_le_opNorm
-    (Interaction.isHermitian_hamiltonian
-      (Interaction.isHermitian_translationInvariant_term (hHerm γ hγ)))
-    (Interaction.isHermitian_hamiltonian
-      (Interaction.isHermitian_translationInvariant_term (hHerm γ₀ hγ₀)))
-    (hE γ hγ).1 (hE γ hγ).2 (hE γ₀ hγ₀).1 (hE γ₀ hγ₀).2
-  simpa only [Real.dist_eq] using hlip.trans_lt
-    (by simpa only [dist_eq_norm, Function.comp_apply] using hδH γ hγ hdist)
-
-end WeylContinuity
 
 end PowerBoundAndWeyl
 

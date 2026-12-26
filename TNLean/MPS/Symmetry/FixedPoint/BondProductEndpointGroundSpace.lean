@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
 import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.Analysis.Real.ComplexSqrt
@@ -18,7 +20,9 @@ calculation behind the independent-bond parent Hamiltonian of
 Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.D.2.
 -/
 
-open scoped Matrix MatrixOrder InnerProductSpace
+@[expose] public section
+
+open scoped Matrix MatrixOrder ComplexOrder InnerProductSpace
 
 namespace MPSTensor
 
@@ -200,19 +204,5 @@ theorem twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap
       rw [hBA,
         twoSiteBondInteraction_kills_map_groundSpace_of_groundSpaceMap A η hkill g hg]
       simp
-
-/-- The independent-bond penalty is bounded above by the canonical two-site
-parent interaction of the fixed-point tensor. Source: arXiv:1010.3732,
-Section II.D.2, `eq:phase-nosym:iso-hamiltonian`. -/
-theorem twoSiteBondInteraction_le_parentInteraction_sptFixedPointTensor
-    (D : ℕ) (hD : 0 < D) :
-    twoSiteBondInteraction
-        (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
-          (bondPenalty (matrixUnitBondVector D))) ≤
-      LinearMap.toMatrix' (parentInteraction (sptFixedPointTensor D) 2) :=
-  twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap
-    (sptFixedPointTensor D) (matrixUnitBondVector D)
-    (matrixUnitBondVector_sum_normSq D hD)
-    (twoSiteBondInteraction_groundSpaceMap_sptFixedPointTensor D hD)
 
 end MPSTensor

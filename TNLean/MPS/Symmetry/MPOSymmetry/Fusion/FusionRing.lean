@@ -3,7 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+import QICLean.Spectral.Radius.NonnegativeSpectralRadius
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Fusion rings and their positive regular element
@@ -44,6 +48,8 @@ ring: `a R = d_a R` for every label `a`, with `d_a > 0` the Perron–Frobenius d
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

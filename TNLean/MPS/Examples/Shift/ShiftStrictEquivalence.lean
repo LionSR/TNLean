@@ -3,16 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.Examples.Shift.Shift
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import TNLean.MPS.Operator.Periodic.BondSimilarity
@@ -46,6 +42,8 @@ sitewise exchange of the second; the bond step is added for the chapter's `Q₃ 
 * `MPOTensor.shiftExampleU₂_isMPUCanonicalForm`, `MPOTensor.shiftExampleU₃_isMPUCanonicalForm`.
 * `MPOTensor.shiftExampleU₂_strictlyEquivalent_shiftExampleU₃`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix
@@ -124,13 +122,6 @@ theorem continuous_bondConj (U : MPOTensor d D) :
 
 /-! ### The swap path in the coordinates of the shift products -/
 
-private theorem reindex_mem_unitaryGroup {m n : Type*} [Fintype m] [DecidableEq m]
-    [Fintype n] [DecidableEq n] (e : m ≃ n) {A : Matrix m m ℂ}
-    (hA : A ∈ Matrix.unitaryGroup m ℂ) : reindex e e A ∈ Matrix.unitaryGroup n ℂ := by
-  rw [mem_unitaryGroup_iff] at hA ⊢
-  rw [star_eq_conjTranspose, conjTranspose_reindex, reindex_apply, reindex_apply,
-    submatrix_mul_equiv, ← star_eq_conjTranspose, hA, submatrix_one_equiv]
-
 /-- The swap path `S(x)` on `ℂ^d ⊗ ℂ^d`, in the coordinates `Fin (d * d)`. -/
 noncomputable def swapPathFin (d : ℕ) (x : ℝ) : Matrix (Fin (d * d)) (Fin (d * d)) ℂ :=
   reindex finProdFinEquiv finProdFinEquiv (Matrix.swapPath d x)
@@ -138,7 +129,7 @@ noncomputable def swapPathFin (d : ℕ) (x : ℝ) : Matrix (Fin (d * d)) (Fin (d
 /-- Every point of the swap path is unitary. -/
 theorem swapPathFin_mem_unitaryGroup (d : ℕ) (x : ℝ) :
     swapPathFin d x ∈ Matrix.unitaryGroup (Fin (d * d)) ℂ :=
-  reindex_mem_unitaryGroup _ (Matrix.swapPath_mem_unitaryGroup d x)
+  Matrix.reindex_mem_unitaryGroup _ _ (Matrix.swapPath_mem_unitaryGroup d x)
 
 /-- The swap path is continuous. -/
 theorem continuous_swapPathFin (d : ℕ) : Continuous (swapPathFin d) :=

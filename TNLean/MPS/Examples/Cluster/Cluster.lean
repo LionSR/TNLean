@@ -3,15 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
-import TNLean.MPS.Examples.GHZ.GHZ
-import QICLean.Representation.ZMod2Representation
+module
+
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Cohomology.CocycleCohomology
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state as a Matrix Product State
@@ -53,11 +56,13 @@ is injective and which lies in a non-trivial symmetry-protected topological
   same state and carries the same SPT order.
   The review tensor itself, its controlled-`Z` construction, and the
   Hadamard gauge relating it to `clusterTensor` are in
-  `TNLean.MPS.Examples.ClusterReview`.
+  `TNLean.MPS.Examples.Cluster.ClusterReview`.
 * Raussendorf, Briegel (arXiv:quant-ph/0010033) — original cluster state
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008) —
   string order and local symmetry for finitely correlated states
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -143,62 +148,23 @@ private lemma cluster_prod_11 :
 
 /-! ### Normality (length-2 blocked injectivity) -/
 
-private lemma cluster_product_in_wordSpan (i j : Fin 2) :
-    clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
-  simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
-
-private lemma cluster_single_00_in_wordSpan :
-    Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 + clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_10_in_wordSpan :
-    Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 0 - clusterTensor 1 * clusterTensor 0 := by
-    rw [cluster_prod_00, cluster_prod_10]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 0) (cluster_product_in_wordSpan 1 0)
-
-private lemma cluster_single_01_in_wordSpan :
-    Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 - clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.sub_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.sub_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
-private lemma cluster_single_11_in_wordSpan :
-    Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ∈ Kraus.wordSpan clusterTensor 2 := by
-  have h : Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) =
-      clusterTensor 0 * clusterTensor 1 + clusterTensor 1 * clusterTensor 1 := by
-    rw [cluster_prod_01, cluster_prod_11]
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [Matrix.single, Matrix.add_apply, smul_eq_mul]; norm_num
-  rw [h]
-  exact Submodule.add_mem _ (cluster_product_in_wordSpan 0 1) (cluster_product_in_wordSpan 1 1)
-
 /-- The cluster tensor is `2`-block injective: products of length `2` span `M₂(ℂ)`. -/
 theorem cluster_isNBlkInjective_two : Kraus.IsNBlkInjective clusterTensor 2 := by
-  rw [Kraus.IsNBlkInjective]
-  apply (Submodule.eq_top_iff_forall_basis_mem
-    (Matrix.stdBasis ℂ (Fin 2) (Fin 2))).2
-  rintro ⟨i, j⟩
-  rw [Matrix.stdBasis_eq_single]
-  fin_cases i <;> fin_cases j
-  · exact cluster_single_00_in_wordSpan
-  · exact cluster_single_01_in_wordSpan
-  · exact cluster_single_10_in_wordSpan
-  · exact cluster_single_11_in_wordSpan
+  have hw (i j : Fin 2) : clusterTensor i * clusterTensor j ∈ Kraus.wordSpan clusterTensor 2 := by
+    simpa [Kraus.evalWord] using Kraus.evalWord_mem_wordSpan clusterTensor [i, j]
+  rw [Kraus.IsNBlkInjective, eq_top_iff]
+  intro M _
+  have hM : M = (M 0 0 + M 1 0) • (clusterTensor 0 * clusterTensor 0) +
+      (M 0 0 - M 1 0) • (clusterTensor 1 * clusterTensor 0) +
+      (M 0 1 + M 1 1) • (clusterTensor 0 * clusterTensor 1) +
+      (M 1 1 - M 0 1) • (clusterTensor 1 * clusterTensor 1) := by
+    rw [cluster_prod_00, cluster_prod_10, cluster_prod_01, cluster_prod_11]
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp <;> ring
+  rw [hM]
+  exact add_mem (add_mem (add_mem (Submodule.smul_mem _ _ (hw 0 0))
+    (Submodule.smul_mem _ _ (hw 1 0))) (Submodule.smul_mem _ _ (hw 0 1)))
+    (Submodule.smul_mem _ _ (hw 1 1))
 
 /-- The cluster tensor is normal: it is `2`-block-injective. -/
 theorem cluster_isNormal : Kraus.IsNormal clusterTensor :=
@@ -221,22 +187,17 @@ private lemma clusterBlocked_apply (i : Fin 4) :
   simp only [clusterBlocked, Kraus.block_apply]
   simp [List.ofFn_succ, List.ofFn_zero, Kraus.evalWord]
 
-private lemma finFunctionFinEquiv_symm_val (i : Fin 4) (j : Fin 2) :
-    ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) j : ℕ) =
-      i.val / 2 ^ (j : ℕ) % 2 := by
-  simp only [finFunctionFinEquiv_symm_apply_val]
-
 private lemma decode_0 : (finFunctionFinEquiv.symm (0 : Fin 4) : Fin 2 → Fin 2) = ![0, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_1 : (finFunctionFinEquiv.symm (1 : Fin 4) : Fin 2 → Fin 2) = ![1, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_2 : (finFunctionFinEquiv.symm (2 : Fin 4) : Fin 2 → Fin 2) = ![0, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2) = ![1, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 /-- The blocked letter `A⁰A⁰ = (1/√2)|+⟩⟨0|`. -/
 @[simp] lemma clusterBlocked_zero :
@@ -257,6 +218,21 @@ private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2
 @[simp] lemma clusterBlocked_three :
     clusterBlocked 3 = (1 / 2 : ℂ) • !![0, -1; 0, 1] := by
   rw [clusterBlocked_apply, decode_3]; simpa using cluster_prod_11
+
+/-- The blocked letters rescaled by `2`, with integer entries. -/
+private def clusterBlockedInt : Fin 4 → Matrix (Fin 2) (Fin 2) ℤ :=
+  ![!![1, 0; 1, 0], !![1, 0; -1, 0], !![0, 1; 0, 1], !![0, -1; 0, 1]]
+
+private lemma clusterBlocked_eq_complexOfInt (i : Fin 4) :
+    clusterBlocked i = (1 / 2 : ℂ) • complexOfInt (clusterBlockedInt i) := by
+  have h : clusterBlocked i = (1 / 2 : ℂ) •
+      ![!![1, 0; 1, 0], !![1, 0; -1, 0], !![0, 1; 0, 1], !![0, -1; 0, 1]] i := by
+    fin_cases i
+    exacts [clusterBlocked_zero, clusterBlocked_one, clusterBlocked_two, clusterBlocked_three]
+  rw [h]
+  congr 1
+  ext a b
+  fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [clusterBlockedInt]
 
 /-- The length-`2` blocked cluster tensor is injective: its four matrices span
 `M₂(ℂ)`.  This is the blocked-tensor form of `cluster_isNBlkInjective_two`. -/
@@ -285,35 +261,46 @@ def clusterPhysX1 : Matrix (Fin 4) (Fin 4) ℂ :=
 def clusterPhysX2 : Matrix (Fin 4) (Fin 4) ℂ :=
   !![0, 0, 1, 0; 0, 0, 0, 1; 1, 0, 0, 0; 0, 1, 0, 0]
 
+private def clusterPhysX1Int : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0]
+
+private def clusterPhysX2Int : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 0, 1, 0; 0, 0, 0, 1; 1, 0, 0, 0; 0, 1, 0, 0]
+
+private lemma clusterPhysX1_eq_complexOfInt : clusterPhysX1 = complexOfInt clusterPhysX1Int := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [clusterPhysX1, clusterPhysX1Int]
+
+private lemma clusterPhysX2_eq_complexOfInt : clusterPhysX2 = complexOfInt clusterPhysX2Int := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [clusterPhysX2, clusterPhysX2Int]
+
 private lemma clusterPhysX1_sq : clusterPhysX1 * clusterPhysX1 = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [clusterPhysX1, Matrix.mul_apply, Fin.sum_univ_four]
+  rw [clusterPhysX1_eq_complexOfInt, ← complexOfInt_mul, ← complexOfInt_one]
+  exact congrArg complexOfInt (by decide +kernel)
 
 private lemma clusterPhysX2_sq : clusterPhysX2 * clusterPhysX2 = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [clusterPhysX2, Matrix.mul_apply, Fin.sum_univ_four]
+  rw [clusterPhysX2_eq_complexOfInt, ← complexOfInt_mul, ← complexOfInt_one]
+  exact congrArg complexOfInt (by decide +kernel)
 
 private lemma clusterPhysX1X2_comm :
     clusterPhysX1 * clusterPhysX2 = clusterPhysX2 * clusterPhysX1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [clusterPhysX1, clusterPhysX2, Matrix.mul_apply, Fin.sum_univ_four]
+  rw [clusterPhysX1_eq_complexOfInt, clusterPhysX2_eq_complexOfInt, ← complexOfInt_mul,
+    ← complexOfInt_mul]
+  exact congrArg complexOfInt (by decide +kernel)
 
 private lemma clusterPhysX1_conjTranspose : clusterPhysX1ᴴ = clusterPhysX1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [clusterPhysX1, Matrix.conjTranspose_apply]
+  rw [clusterPhysX1_eq_complexOfInt, conjTranspose_complexOfInt]
+  exact congrArg complexOfInt (by decide +kernel)
 
 private lemma clusterPhysX2_conjTranspose : clusterPhysX2ᴴ = clusterPhysX2 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [clusterPhysX2, Matrix.conjTranspose_apply]
+  rw [clusterPhysX2_eq_complexOfInt, conjTranspose_complexOfInt]
+  exact congrArg complexOfInt (by decide +kernel)
 
 /-- The `Z₂ × Z₂` on-site representation on the blocked physical space.  The two
 generators act by `σx ⊗ I` and `I ⊗ σx`. -/
 def clusterZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.ofCommutingInvolutions clusterPhysX1 clusterPhysX2
-    clusterPhysX1_sq clusterPhysX2_sq clusterPhysX1X2_comm
+    (by exact clusterPhysX1_sq) (by exact clusterPhysX2_sq) (by exact clusterPhysX1X2_comm)
 
 /-- The first generator acts by `σx ⊗ I`. -/
 @[simp] lemma clusterZ2Z2Action_10 :
@@ -356,20 +343,6 @@ lemma clusterGaugeZ_inv_val :
   rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeZ_val]
   exact Matrix.inv_eq_right_inv clusterGaugeZ_sq
 
-/-- The virtual gauge `σx`. -/
-def clusterGaugeX : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
-    simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
-
-@[simp] lemma clusterGaugeX_val :
-    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
-  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-lemma clusterGaugeX_inv_val :
-    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
-  rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeX_val]
-  exact Matrix.inv_eq_right_inv pauliX_sq
-
 /-- The two virtual gauges `σz` and `σx` anticommute.  This is the projective
 phase that witnesses the non-trivial SPT order: the group elements commute on
 the physical level but their virtual representatives do not. -/
@@ -384,32 +357,42 @@ private lemma cluster_gauge_anticomm' :
 
 /-! #### Gauge equivalences for the three nontrivial group elements -/
 
+/-- An integer identity for the rescaled letters gives the twist relation of the blocked
+tensor. -/
+private lemma cluster_twist_of_int {U : Matrix (Fin 4) (Fin 4) ℤ} {G H : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : ∀ i, ∑ j, U i j • clusterBlockedInt j = G * clusterBlockedInt i * H) (i : Fin 4) :
+    ∑ j, complexOfInt U i j • clusterBlocked j =
+      complexOfInt G * clusterBlocked i * complexOfInt H := by
+  have hi := congrArg complexOfInt (h i)
+  rw [complexOfInt_sum, complexOfInt_mul, complexOfInt_mul] at hi
+  simp only [complexOfInt_zsmul] at hi
+  simp only [clusterBlocked_eq_complexOfInt, complexOfInt_apply, smul_comm _ (1 / 2 : ℂ),
+    ← Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul, hi]
+
+private lemma gaugeZ_eq_complexOfInt :
+    (!![(1 : ℂ), 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) = complexOfInt !![1, 0; 0, -1] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp
+
+private lemma pauliX_eq_complexOfInt : pauliX = complexOfInt !![0, 1; 1, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX]
+
 private lemma cluster_twist_X1 (i : Fin 4) :
     twistedTensor clusterBlocked clusterZ2Z2Action (Multiplicative.ofAdd (1, 0)) i =
       (clusterGaugeZ : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked i *
         ((clusterGaugeZ⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_10]
-  rw [clusterGaugeZ_val, clusterGaugeZ_inv_val]
-  fin_cases i <;>
-    (simp only [Fin.sum_univ_four, clusterPhysX1, clusterBlocked_zero, clusterBlocked_one,
-        clusterBlocked_two, clusterBlocked_three, Matrix.of_apply]
-     ext a b
-     fin_cases a <;> fin_cases b <;>
-       simp [Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul])
+  rw [clusterGaugeZ_val, clusterGaugeZ_inv_val, clusterPhysX1_eq_complexOfInt,
+    gaugeZ_eq_complexOfInt]
+  exact cluster_twist_of_int (by decide +kernel) i
 
 private lemma cluster_twist_X2 (i : Fin 4) :
     twistedTensor clusterBlocked clusterZ2Z2Action (Multiplicative.ofAdd (0, 1)) i =
       (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked i *
         ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_01]
-  rw [clusterGaugeX_val, clusterGaugeX_inv_val]
-  fin_cases i <;>
-    (simp only [Fin.sum_univ_four, clusterPhysX2, clusterBlocked_zero, clusterBlocked_one,
-        clusterBlocked_two, clusterBlocked_three, Matrix.of_apply]
-     ext a b
-     fin_cases a <;> fin_cases b <;>
-       simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul,
-         Matrix.of_apply])
+  rw [swapGL_val, swapGL_inv_val, clusterPhysX2_eq_complexOfInt,
+    pauliX_eq_complexOfInt]
+  exact cluster_twist_of_int (by decide +kernel) i
 
 private lemma cluster_twist_X1X2 (i : Fin 4) :
     twistedTensor clusterBlocked clusterZ2Z2Action (Multiplicative.ofAdd (1, 1)) i =
@@ -417,18 +400,11 @@ private lemma cluster_twist_X1X2 (i : Fin 4) :
         clusterBlocked i *
         (((clusterGaugeZ * clusterGaugeX)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_11]
-  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, clusterGaugeX_val,
-    clusterGaugeZ_inv_val, clusterGaugeX_inv_val]
-  fin_cases i <;>
-    (simp only [Fin.sum_univ_four, clusterPhysX1, clusterPhysX2, clusterBlocked_zero,
-        clusterBlocked_one, clusterBlocked_two, clusterBlocked_three, Matrix.mul_apply,
-        Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.tail_cons,
-        add_zero, zero_add, mul_zero, mul_one]
-     ext a b
-     fin_cases a <;> fin_cases b <;>
-       simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul, Matrix.vecHead,
-         Matrix.vecTail])
+  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, swapGL_val,
+    clusterGaugeZ_inv_val, swapGL_inv_val, clusterPhysX1_eq_complexOfInt,
+    clusterPhysX2_eq_complexOfInt, gaugeZ_eq_complexOfInt, pauliX_eq_complexOfInt,
+    ← complexOfInt_mul, ← complexOfInt_mul, ← complexOfInt_mul]
+  exact cluster_twist_of_int (by decide +kernel) i
 
 /-- The length-`2` blocked cluster tensor is on-site symmetric under `Z₂ × Z₂`,
 with anticommuting virtual gauges `σz` and `σx`.  This exhibits the cluster
@@ -555,15 +531,13 @@ open scoped ComplexOrder MatrixOrder
 /-- The blocked cluster transfer map is unital: `∑ Aᵢ Aᵢ† = 1`.  The four blocked
 matrices form a normalised Kraus family, so the cluster channel is unital. -/
 theorem clusterBlocked_transferMap_one : Kraus.mapLM clusterBlocked 1 = 1 := by
-  rw [Kraus.transferMap_apply]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.sum_univ_four, clusterBlocked_zero, clusterBlocked_one, clusterBlocked_two,
-      clusterBlocked_three, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
-      Matrix.one_apply, smul_eq_mul] <;>
-    norm_num [Complex.ext_iff]
+  have h : ∑ i, clusterBlockedInt i * (clusterBlockedInt i)ᵀ = (4 : ℤ) • 1 := by decide +kernel
+  have h' := congrArg complexOfInt h
+  rw [complexOfInt_sum, complexOfInt_zsmul, complexOfInt_one] at h'
+  simp only [Kraus.transferMap_apply, clusterBlocked_eq_complexOfInt, conjTranspose_smul,
+    conjTranspose_complexOfInt, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul,
+    ← complexOfInt_mul, ← Finset.smul_sum, h', smul_smul]
+  norm_num
 
 /-- The maximally mixed boundary state `Λ = (1/2) · 1` is a fixed point of the
 adjoint transfer map: `∑ Aᵢ† Λ Aᵢ = Λ`.  The four blocked matrices satisfy
@@ -571,15 +545,13 @@ adjoint transfer map: `∑ Aᵢ† Λ Aᵢ = Λ`.  The four blocked matrices sat
 propagates through the linear map. -/
 theorem clusterBlocked_adjoint_fixes_maximallyMixed :
     Kraus.mapLM (fun i => (clusterBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
-  rw [Kraus.transferMap_apply]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.sum_univ_four, clusterBlocked_zero, clusterBlocked_one, clusterBlocked_two,
-      clusterBlocked_three, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
-      Matrix.one_apply, smul_eq_mul] <;>
-    norm_num [Complex.ext_iff]
+  have h : ∑ i, (clusterBlockedInt i)ᵀ * clusterBlockedInt i = (4 : ℤ) • 1 := by decide +kernel
+  have h' := congrArg complexOfInt h
+  rw [complexOfInt_sum, complexOfInt_zsmul, complexOfInt_one] at h'
+  simp only [Kraus.transferMap_apply, clusterBlocked_eq_complexOfInt, conjTranspose_smul,
+    conjTranspose_complexOfInt, Matrix.transpose_transpose, Matrix.mul_one, Matrix.smul_mul,
+    Matrix.mul_smul, ← complexOfInt_mul, ← Finset.smul_sum, h', smul_smul]
+  norm_num
 
 /-- The maximally mixed boundary state `Λ = (1/2) · 1` on the bond space is
 positive definite. -/
@@ -616,7 +588,7 @@ arXiv:0802.0447; see
 theorem cluster_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlocked (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlocked clusterBlocked_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlocked clusterBlocked_isInjective.isNormal
     clusterZ2Z2Action cluster_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) maximallyMixed_posDef maximallyMixed_trace
     clusterBlocked_adjoint_fixes_maximallyMixed clusterBlocked_transferMap_one
@@ -629,7 +601,7 @@ The single-site cluster transfer map is not idempotent, but after blocking two
 sites the channel becomes a renormalization fixed point.  This is the
 transfer-matrix signature of zero correlation length, contrasting with the AKLT
 state whose subleading transfer-map eigenvalue `-1/3` gives a finite correlation
-length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLTCorrelation`). -/
+length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLT.AKLTCorrelation`). -/
 
 /-- Closed form of the blocked cluster transfer map: it sends every `X` to the
 scalar `(X₀₀ + X₁₁)/2` times the identity.  In particular its image is the
@@ -637,15 +609,11 @@ one-dimensional space of scalars, the transfer-matrix signature of a
 renormalization fixed point. -/
 theorem clusterBlocked_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
     Kraus.mapLM clusterBlocked X = ((X 0 0 + X 1 1) / 2 : ℂ) • 1 := by
+  simp only [Kraus.transferMap_apply, clusterBlocked_eq_complexOfInt, conjTranspose_smul,
+    conjTranspose_complexOfInt]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [Kraus.transferMap_apply, Fin.sum_univ_four, clusterBlocked_zero, clusterBlocked_one,
-      clusterBlocked_two, clusterBlocked_three, Matrix.add_apply, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
-      Matrix.cons_val_fin_one, Matrix.one_apply, smul_eq_mul] <;>
-    norm_num [Complex.ext_iff, Complex.add_re, Complex.add_im] <;>
-    (constructor <;> ring)
+    simp [Fin.sum_univ_four, Matrix.mul_apply, Fin.sum_univ_two, clusterBlockedInt] <;> ring
 
 /-- The length-`2` blocked cluster transfer map is idempotent: `E² = E`.
 
@@ -655,7 +623,7 @@ reproduces the same scalar. -/
 theorem clusterBlocked_transferMap_idempotent :
     IsTransferIdempotent clusterBlocked := by
   ext X i j : 3
-  rw [Module.End.mul_apply, clusterBlocked_transferMap_apply,
+  rw [mul_apply_eq_comp, clusterBlocked_transferMap_apply,
     clusterBlocked_transferMap_apply]
   simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> norm_num
@@ -672,7 +640,7 @@ section ZeroCorrelationExamples
 ## Zero correlation length of the GHZ and cluster states
 
 This module records the zero-correlation-length property of the GHZ and cluster
-states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLTCorrelation`),
+states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLT.AKLTCorrelation`),
 whose transfer map has a subleading eigenvalue `-1/3` and hence a finite
 correlation length `ξ = 1/log 3`.
 

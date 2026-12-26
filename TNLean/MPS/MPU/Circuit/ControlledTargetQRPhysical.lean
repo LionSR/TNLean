@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetAIGSelection
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRAngles
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetAIGSelection
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRAngles
 
 /-!
 # Physical rotations and phases from QR arithmetic
@@ -18,9 +20,10 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
-open Matrix ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Matrix ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 
@@ -134,7 +137,7 @@ theorem norm_targetQRGivensFromAIG_sub_le_of_sound {w p : ℕ} (aig : AIG α)
     refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
     have h₁ := pow_le_pow_left₀ (norm_nonneg _) he₁ 2
     have h₂ := pow_le_pow_left₀ (norm_nonneg _) he₂ 2
-    nlinarith [sq_nonneg e]
+    linarith [sq_nonneg e]
   have hpair : ‖givensPair X Y - givensPair A B‖ ≤ 4 * e / s := by
     rw [norm_sub_rev]
     refine (norm_givensPair_sub_le A B X Y (by positivity) (by positivity)).trans ?_

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+module
+
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 
 /-!
 # Closed-operator factorization and local diagonalization for `R`
 
 **Scope: partial formalization.** This file continues
-`TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`, rewriting the closed
+`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`, rewriting the closed
 operator of the rescaling-stable example's tensor `R` through a boundary
 partial isometry and diagonalizing its local factor by the hand-defined
 matrix `oneLabelChi`.
@@ -41,10 +43,8 @@ exactly by the Walsh–Hadamard change of basis `hadamard2 = !![1, 1; 1, -1]`
 hadamard2 * χ * hadamard2 = 2 • wMat,     χ = Matrix.diagonal (oneLabelChi.entry 0 0 0)
 ```
 so the hand-defined matrix `oneLabelChi` diagonalizes the local factor of the
-closed-operator formula. This strengthens the earlier eigenvector-only
-spectral link (`wMat_eigenvalue_eq_oneLabelChi_entry`) to an exact matrix
-identity. This calculation alone does not construct the tensor-attached BNT
-clause. The module `TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT`
+closed-operator formula. This calculation alone does not construct the tensor-attached BNT
+clause. The module `TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT`
 identifies `oneLabelChi` with the diagonal data of the explicit normalized
 vertical component; it does not identify that component with the original
 horizontal closed MPO. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
@@ -54,6 +54,8 @@ horizontal closed MPO. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
@@ -228,7 +230,7 @@ tensor-attached BNT clause.
 Project example; not from CPSV16. -/
 
 /-- The Walsh–Hadamard change of basis diagonalizing `wMat` (its columns are
-the eigenvectors of `wMat_mulVec_ones` and `wMat_mulVec_alt`). -/
+the eigenvectors `![1, 1]` and `![1, -1]`, with eigenvalues `1` and `7/25`). -/
 def hadamard2 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; 1, -1]
 
 /-- `hadamard2` is (twice) its own inverse:

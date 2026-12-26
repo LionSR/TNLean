@@ -3,12 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgram
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
-# Valid-oracle and honest-oracle specifications of `ffAlgorithmProgram`
+# Specification of `ffAlgorithmProgram`
 
 This module combines the unconditional bond and declared-cost guarantees of `FFTreeProgram` with
 the half-scale frustration-free improving family (`ALVVQuery.generateFFMPOFamily`), the canonical
@@ -24,7 +31,6 @@ filter-and-trim Ritz refinement (`DGAffineFilterRefinement`) to establish:
   unconditional MPS/MPO bond certification, unconditional declared-cost bound
   `countQueries ≤ cost ≤ ldAlgorithmCostBound`, and high-probability (`≥ 1 - (L - 1) β`) unit
   open-MPS output `z` of bond `≤ Bout`, mutually `δ / 2`-close to `ℂ ∙ Γ`, with energy `≤ δ`.
-- `exists_ffAlgorithmProgram_honest_oracle_spec`: specialization to `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model):** declared polynomial query costs follow
 `docs/paper-gaps/alvv16_cost_model.tex`; single-round canonical word-trim tree conventions follow
@@ -34,9 +40,11 @@ Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theo
 (lines 1829–1855).
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -99,7 +107,8 @@ private lemma minEigenvalue_eq_zero_of_ff {L q : ℕ} (hq : 2 ≤ q)
   intro config hRaw
   let : Nonempty (Fin L → Fin q) := config
   have hG0 : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues 0 = ℂ ∙ Γ :=
-    hRaw.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+    hRaw.spectralSpanLE_zero_eq_span_singleton
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hge0 : 0 ≤ minEigenvalue hRaw := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
     rcases hgap _ (hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0) with h | h
@@ -217,7 +226,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
   have hH : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hG0 : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ :=
-    hH.spectralSpanLE_zero_eq_span_singleton hγ Γ hΓ huniq hgap
+    hH.spectralSpanLE_zero_eq_span_singleton
+      (fun z hz ↦ (hgap z hz).elim (·.ge) (hγ.le.trans ·)) Γ hΓ huniq
   have hGne : (ℂ ∙ Γ) ≠ ⊥ := fun h ↦
     hΓ0 ((Submodule.eq_bot_iff _).mp h Γ (Submodule.mem_span_singleton_self Γ))
   have hGoodMeas : MeasurableSet Good :=
@@ -230,8 +240,8 @@ theorem valid_oracle_ff_tree_good {L q : ℕ} {γ beta : ℝ}
     obtain ⟨Delta, hDelta, htrade, himprove⟩ := hfam J
     rw [hG0] at himprove
     let RC := Entropy.regionTensorCoordinates q (interval L J.val.1 J.val.2)
-    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base hpj hjr hD2 hs1
-      hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
+    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base hpj hjr
+      hD2 hs1 hc1 hsc (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) (ℂ ∙ Γ) hGne (by norm_num : (0 : ℝ) ≤ 1 / 10000)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       (Submodule.isCloseTo_of_le (le_refl (0 : ℝ)) le_rfl)
       hDelta.le htrade (F J) himprove S1 S2 hS1 hS2 hd1 hd2
@@ -310,7 +320,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
                 U 0 L (Nat.zero_le L) le_rfl
             let prog := fun U : IntervalSamplingChoices L q ↦
               ffAlgorithmProgram hq Φ h0 γ width hwidth D Bop power s count xi A τ Bout xiR U
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
             (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
             (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
               ldAlgorithmCostBound L q width D Bop power s count τ xi Bout) ∧
@@ -352,7 +362,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
     valid_oracle_ff_tree_good hq hγ hbeta hbeta1 Φ h0 h1 Γ hΓ0 hΓ huniq hgap hDref
       ⟨Uref, hGU, hUG, hUMPS⟩ (ALVVQuery.isValidOracle_honestOracle L q)
   obtain ⟨⟨_, _, hτ1, _, _, hxiR0_raw, hBout1_raw⟩, hstep3⟩ :=
-    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap' count hcount1 δ hδ hδ1
+    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap' count hcount1 δ hδ _ le_rfl
   have hxiR0 : 0 < xiR := by simpa only [xiR, hdim1] using hxiR0_raw
   have hBout1 : 1 ≤ Bout := by simpa only [Bout, hdim1] using hBout1_raw
   have hff : ∃ Γ' : EuclideanSpace ℂ (Fin L → Fin q), Γ' ≠ 0 ∧
@@ -370,7 +380,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
     exact forallQueries_isBondBounded_ffAlgorithmProgram_of_valid ho hq Φ h0 h1 hγ hff rfl hwidth
       le_rfl le_rfl hleaf le_rfl hxi A hτ1 hxiR0 rfl U
   · intro U
-    exact ALVVQuery.countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
+    exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
       (prog U)
   · intro U
     exact cost_ffAlgorithmProgram_le o hq Φ h0 γ width hwidth D Bop power s count xi A τ Bout xiR U
@@ -464,63 +474,6 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
     · rw [hspan_eq, hGeq'] at hcl2''; exact hcl2''
     · have h1 := henergy' (Fin.cast hdim1.symm 0)
       simpa only [h0_eq, hmin0, zero_add] using h1
-
-/-- Honest-oracle specialization of `exists_ffAlgorithmProgram_valid_oracle_spec`. -/
-theorem exists_ffAlgorithmProgram_honest_oracle_spec :
-    ∃ K : ℝ, 0 < K ∧
-      ∀ (K' : ℝ), K ≤ K' →
-      ∀ (L q : ℕ) (_hL : 2 ≤ L) (hq : 2 ≤ q)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (γ : ℝ), 0 < γ →
-        ∀ (Γ : EuclideanSpace ℂ (Fin L → Fin q)), Γ ≠ 0 →
-        Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 →
-        (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
-          Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
-        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) →
-        ∀ (beta δ : ℝ), 0 < beta → beta < 1 → 0 < δ → δ < 1 →
-        let ell := ffHalfScaleEll q γ
-        let width := 4 * ell
-        let D := ffHalfScaleCount q γ
-        let Bop := ffHalfScaleMPOBond q γ
-        let Dref := dgReferenceBond K' L q 1 γ (1 / 10000)
-        let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-        let s := Nat.ceil (4096 * (1 + Real.log (D : ℝ) + Real.log (1 / beta)))
-        let power := Nat.clog D s
-        let count := D ^ power * s
-        let delta' := dgStep3TargetCloseness δ γ L
-        let A := affineFilterScale L γ
-        let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
-        let xiR := dgAffineRefinementTrimRadius K' L q 1 γ δ
-        let Bout := dgAffineRefinementOutputBond K' L q count 1 γ δ
-        ∃ (hwidth : 1 ≤ width),
-          let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-          let progTree := fun U : IntervalSamplingChoices L q ↦
-            ffMergeTreeProgram hq Φ h0 γ width hwidth D Bop power s count xi
-              U 0 L (Nat.zero_le L) le_rfl
-          let prog := fun U : IntervalSamplingChoices L q ↦
-            ffAlgorithmProgram hq Φ h0 γ width hwidth D Bop power s count xi A τ Bout xiR U
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
-            ldAlgorithmCostBound L q width D Bop power s count τ xi Bout) ∧
-          ∃ Good : Set (IntervalSamplingChoices L q),
-            MeasurableSet Good ∧
-            intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
-            ∀ U ∈ Good,
-              Submodule.IsCloseTo (3 / 200 : ℝ)
-                (nativeFullIntervalSpace L q (FreeM.eval o (progTree U))) (ℂ ∙ Γ) ∧
-              let z := FreeM.eval o (prog U) 0
-              ‖z‖ = 1 ∧
-              IsOpenMPS L q Bout (fun x ↦ z x) ∧
-              Submodule.IsCloseTo (δ / 2) (ℂ ∙ Γ) (ℂ ∙ z) ∧
-              Submodule.IsCloseTo (δ / 2) (ℂ ∙ z) (ℂ ∙ Γ) ∧
-              (inner ℂ z (Matrix.toEuclideanLin Φ.hamiltonian z)).re ≤ δ := by
-  obtain ⟨K, hK, hspec⟩ := exists_ffAlgorithmProgram_valid_oracle_spec
-  refine ⟨K, hK, fun K' hKK' L q hL hq Φ h0 h1 γ hγ Γ hΓ0 hΓ huniq hgap beta δ hbeta hbeta1 hδ
-    hδ1 ↦ ?_⟩
-  obtain ⟨hwidth, _, hall⟩ :=
-    hspec K' hKK' L q hL hq Φ h0 h1 γ hγ Γ hΓ0 hΓ huniq hgap beta δ hbeta hbeta1 hδ hδ1
-  exact ⟨hwidth, hall _ (ALVVQuery.isValidOracle_honestOracle L q)⟩
 
 end FFValidOracleSpec
 

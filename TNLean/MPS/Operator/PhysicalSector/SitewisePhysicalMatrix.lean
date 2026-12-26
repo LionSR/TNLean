@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
+module
+
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
-import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Sitewise physical matrices on periodic MPOs
@@ -26,6 +26,8 @@ below with the BNT physical-sector projections of arXiv:1606.00608,
 Appendix C.2, equations `generateMPDO` and `sigmaNKj`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor
@@ -40,26 +42,10 @@ private theorem trace_mul_evalWord_ketLeftMul_ofFn {α : Type*} [Fintype α]
     Matrix.trace (X * evalWord (ketLeftMul M P) (List.ofFn σ) (List.ofFn τ)) =
       ∑ ρ : Fin N → α, (∏ n : Fin N, P (σ n) (ρ n)) *
         Matrix.trace (X * evalWord M (List.ofFn ρ) (List.ofFn τ)) := by
-  induction N generalizing X with
-  | zero => simp
-  | succ n ih =>
-      simp only [List.ofFn_succ, evalWord_cons, ketLeftMul]
-      rw [← Matrix.mul_assoc, Matrix.mul_sum, Finset.sum_mul, Matrix.trace_sum]
-      simp_rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      have reindex : ∀ F : (Fin (n + 1) → α) → ℂ,
-          ∑ ρ, F ρ = ∑ k : α, ∑ ρ' : Fin n → α, F (Fin.cons k ρ') :=
-        fun F => by
-          rw [← Fintype.sum_prod_type']
-          exact ((Fin.consEquiv fun _ : Fin (n + 1) ↦ α).sum_comp F).symm
-      rw [reindex]
-      simp only [Fin.cons_zero, Fin.cons_succ, Fin.prod_univ_succ]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [ih, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro ρ _
-      rw [Matrix.mul_assoc]
-      ring
+  simp only [evalWord_ofFn, ketLeftMul]
+  rw [List.prod_ofFn_sum]
+  simp only [List.prod_ofFn_smul, Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum,
+    Matrix.trace_smul, smul_eq_mul]
 
 /-- Applying a matrix to the ket leg at every site left-multiplies the closed
 MPO by its sitewise tensor power. -/
@@ -71,6 +57,23 @@ theorem mpo_ketLeftMul {α : Type*} [Fintype α] (M : MPTensor (α × α) (Fin D
   simpa only [Matrix.one_mul] using
     trace_mul_evalWord_ketLeftMul_ofFn M P (1 : Matrix (Fin D) (Fin D) ℂ) σ τ
 
+/-- Applying a matrix to the bra leg at every site right-multiplies the closed
+MPO by its sitewise tensor power. -/
+theorem mpo_braRightMul {α : Type*} [Fintype α] (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) (N : ℕ) :
+    mpo (braRightMul M P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
+  have hev : ∀ (A : MPTensor (α × α) (Fin D)) (is js : List α), is.length = js.length →
+      evalWord (fun (i, j) ↦ A (j, i)) is js = evalWord A js is := by
+    intro A is; induction is with
+    | nil => intro js h; cases js <;> simp_all [evalWord]
+    | cons i is ih => intro js h; cases js with
+      | nil => simp at h | cons j js => simp [evalWord_cons, ih js (by simpa using h)]
+  have hTr (A : MPTensor (α × α) (Fin D)) : mpo (fun (i, j) ↦ A (j, i)) N = (mpo A N)ᵀ := by
+    ext σ τ; simp only [mpo_apply, mpoMatrixEntry, Matrix.transpose_apply]; rw [hev A _ _ (by simp)]
+  have heq : braRightMul M P = fun (i, j) ↦ ketLeftMul (fun (a, b) ↦ M (b, a)) Pᵀ (j, i) := by
+    funext ⟨i, j⟩; simp [braRightMul, ketLeftMul]
+  rw [heq, hTr, mpo_ketLeftMul, hTr, Matrix.transpose_mul, Matrix.transpose_transpose]; congr 1
+
 /-- Reindex a pair of bra and ket configurations as a configuration of pairs. -/
 def braKetFunctionsEquiv {i a b : Type*} :
     ((i → b) × (i → a)) ≃ (i → a × b) :=
@@ -79,11 +82,10 @@ def braKetFunctionsEquiv {i a b : Type*} :
 
 /-- Word evaluation after a physical basis change, expanded over the original
 ket and bra configurations. -/
-theorem evalWord_changePhysicalBasis_ofFn
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) {N : ℕ}
-    (s t : Fin N → Fin e) :
+theorem evalWord_changePhysicalBasis_ofFn {α β : Type*} [Fintype α]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) {N : ℕ} (s t : Fin N → β) :
     evalWord (changePhysicalBasis V M) (List.ofFn s) (List.ofFn t) =
-      ∑ x : Fin N → Fin d × Fin d,
+      ∑ x : Fin N → α × α,
         (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) •
           evalWord M
             (List.ofFn fun i : Fin N ↦ (x i).1)
@@ -101,71 +103,22 @@ of `M` to the corresponding closure after changing the physical basis.
 This is the configuration-index form of
 \((V^{\otimes N})\rho_X^{(N)}(M)(V^{\otimes N})^\dagger\), with the same
 virtual boundary matrix \(X\) on both sides. -/
-theorem singleKrausMap_piKronecker_physCloseN
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ)
+theorem singleKrausMap_piKronecker_physCloseN {α β : Type*} [Fintype α] [Fintype β]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (physCloseN M N X) =
       physCloseN (changePhysicalBasis V M) N X := by
   ext s t
   simp only [singleKrausMap_apply, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Matrix.piKronecker_apply, physCloseN_apply,
-    evalWord_changePhysicalBasis_ofFn, Matrix.sum_mul, Matrix.smul_mul,
-    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod]
-  have hexpand :
-      (∑ q : Fin N → Fin d,
-        (∑ p : Fin N → Fin d,
-          (∏ i : Fin N, V (s i) (p i)) *
-            Matrix.trace
-              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
-          (∏ i : Fin N, star (V (t i) (q i)))) =
-        ∑ q : Fin N → Fin d, ∑ p : Fin N → Fin d,
-          ((∏ i : Fin N, V (s i) (p i)) *
-            Matrix.trace
-              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
-          (∏ i : Fin N, star (V (t i) (q i))) := by
-    apply Finset.sum_congr rfl
-    intro q _
-    simpa only using Finset.sum_mul Finset.univ
-      (fun p : Fin N → Fin d ↦
-        (∏ i : Fin N, V (s i) (p i)) *
-          Matrix.trace
-            (evalWord M (List.ofFn p) (List.ofFn q) * X))
-      (∏ i : Fin N, star (V (t i) (q i)))
-  rw [hexpand]
-  have h := Fintype.sum_equiv
-    (braKetFunctionsEquiv (i := Fin N) (a := Fin d) (b := Fin d))
-    (fun p : (Fin N → Fin d) × (Fin N → Fin d) ↦
-      (∏ i : Fin N, V (s i) (p.2 i)) *
-        Matrix.trace
-          (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
-        (∏ i : Fin N, star (V (t i) (p.1 i))))
-    (fun x : Fin N → Fin d × Fin d ↦
-      (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) *
-        Matrix.trace
-          (evalWord M
-            (List.ofFn fun i : Fin N ↦ (x i).1)
-            (List.ofFn fun i : Fin N ↦ (x i).2) * X))
-    (fun p ↦ by
-      dsimp
-      change
-        (∏ i : Fin N, V (s i) (p.2 i)) *
-              Matrix.trace
-                (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
-            (∏ i : Fin N, star (V (t i) (p.1 i))) =
-          (∏ i : Fin N,
-            V (s i) (p.2 i) * star (V (t i) (p.1 i))) *
-            Matrix.trace
-              (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X)
-      have hprod :
-          (∏ i : Fin N,
-            V (s i) (p.2 i) * star (V (t i) (p.1 i))) =
-            (∏ i : Fin N, V (s i) (p.2 i)) *
-              (∏ i : Fin N, star (V (t i) (p.1 i))) := by
-        exact Finset.prod_mul_distrib
-      rw [hprod]
-      ring)
-  rw [Fintype.sum_prod_type] at h
-  exact h
+    evalWord_changePhysicalBasis_ofFn, Matrix.smul_mul,
+    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod, Finset.sum_mul]
+  rw [← (braKetFunctionsEquiv (i := Fin N) (a := α) (b := α)).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+  change _ = (∏ i, V (s i) (p i) * star (V (t i) (q i))) *
+    Matrix.trace (evalWord M (List.ofFn p) (List.ofFn q) * X)
+  rw [Finset.prod_mul_distrib]
+  ring
 
 /-- Acting on every site by `V` sends the MPO of `M` to the MPO obtained by
 changing every local physical matrix by `V`.
@@ -173,8 +126,8 @@ changing every local physical matrix by `V`.
 This is the configuration-index form of
 \((V^{\otimes N})\rho^{(N)}(M)(V^{\otimes N})^\dagger\).
 -/
-theorem singleKrausMap_piKronecker_mpo
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ) :
+theorem singleKrausMap_piKronecker_mpo {α β : Type*} [Fintype α] [Fintype β]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (mpo M N) =
       mpo (changePhysicalBasis V M) N := by
   simpa only [physCloseN_identity_eq_mpo] using

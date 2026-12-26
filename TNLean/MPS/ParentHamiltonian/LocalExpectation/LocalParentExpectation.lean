@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 
 /-!
 # Exact local support of the quasi-local MPS state
@@ -20,6 +21,8 @@ has expectation zero. No primitivity or purity is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and equations
 (3.1)--(3.2b); CPGSV21, arXiv:2011.12127, lines 1996--1999.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open SpinChain

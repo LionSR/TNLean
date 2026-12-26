@@ -3,23 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Ising.IsingDimension
-import TNLean.MPS.Examples.Ising.IsingFusion
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
-import TNLean.MPS.Examples.Ising.IsingGSymbol
-import TNLean.MPS.Examples.Ising.IsingGauge
-import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
-import TNLean.MPS.Examples.Ising.IsingSectorAction
-import TNLean.MPS.Examples.Ising.IsingSigmaProduct
-import TNLean.MPS.Examples.Ising.IsingTensors
-import TNLean.MPS.Examples.Ising.IsingThreeObjectGauge
-import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
-import TNLean.MPS.Examples.Ising.IsingWeightedTwist
-import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
+module
+
+public import TNLean.MPS.Examples.Ising.IsingDimension
+public import TNLean.MPS.Examples.Ising.IsingFSymbol
+public import TNLean.MPS.Examples.Ising.IsingFusion
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingFusionRules
+public import TNLean.MPS.Examples.Ising.IsingGSymbol
+public import TNLean.MPS.Examples.Ising.IsingSectorAction
+public import TNLean.MPS.Examples.Ising.IsingSigmaProduct
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
+public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
 
 /-!
 # The Ising matrix product operator algebra
@@ -35,8 +31,10 @@ length, the Ising analogue of the operator identities the source prints only for
 object `5 A_1 ⊕ 3 A_ψ`, or `5 A_1 ⊕ 3 A_ψ ⊕ 2 A_σ`, inserted before the `σ` strand, is a
 construction of this development motivated by the question after Theorem 4.14 of CPSV16
 (arXiv:1606.00608, line 995): it gives the length-dependent coefficient `5^L + 3^L`; the
-three-object statement concerns only the sitewise product of bond dimension forty
-(**Scope restriction**, `docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`).
+three-object statement concerns the sitewise product of bond dimension forty. The full boundary
+tensors with this bond object, of bond dimensions 48, 48 and 64, fuse with coefficients
+`∑_b λ_b^L N_{fbf'}^c`, and their weighted sum is a renormalization fixed point generating
+normalized density operators (`docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`).
 
 ## General theorems instantiated
 
@@ -48,16 +46,15 @@ three-object statement concerns only the sitewise product of bond dimension fort
 * `MPOTensor.not_isMPOSymmetric_of_forall_not_isFusionCharacter` (fusion-character
   obstruction): the Ising ring has no fusion character in `ℕ`, so no single normal matrix product
   state is symmetric under the algebra with the unit acting trivially.
-* `MPOTensor.mpo_eq_of_conj` and `MPOTensor.mpo_eq_of_diagonal_conj` (bond similarities): the
-  signed-permutation gauges prove the fusion rules from letter identities over `ℤ[√2]`, and a
-  diagonal similarity carries the source's G-symbol tensors to the stored blocks.
-* `MPSTensor.MultiBlockCompression.ofRingBlockDiagonal` and
-  `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` (multi-block compression): the stacked
-  product `(5 A_1 ⊕ 3 A_ψ) ⋆ (√2 A_σ)` and the action of the three-object bond object on
-  `|σ1σ⟩^{⊗ L}` compress with vanishing remainder, giving their word-trace identities.
-* `MPSTensor.exists_multiBlockCompression_of_isNormal` (multi-block asymmetric compression
-  theorem): the three-object product compresses onto four weighted normal blocks, with
-  twenty-six zero slots.
+* `MPSTensor.MultiBlockCompression.ofRingFusionTensors` (split compressions from fusion tensors):
+  the fusion rules, the weighted products `(5 A_1 ⊕ 3 A_ψ) ⋆ (√2 A_σ)` and
+  `(5 A_1 ⊕ 3 A_ψ ⊕ 2 A_σ) ⋆ (√2 A_σ)`, and the action of the three-object bond object on
+  `|σ1σ⟩^{⊗ L}` are each given by fusion tensors with at most two nonzero entries in a column, over
+  `ℤ[√2]`; the remainder vanishes.
+* `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` (word traces of a compression): the
+  word-trace identities of these products.
+* `MPOTensor.mpo_eq_of_diagonal_conj` (bond similarities): a diagonal similarity carries the
+  source's G-symbol tensors to the stored blocks.
 * `MPOTensor.mpo_mulTensor` and `MPOTensor.mpo_mulVec_mpv` (operator products and action
   tensors): the word-trace identities become identities of periodic operators and of periodic
   vectors; arXiv:1606.00608, lines 962–993, and arXiv:2203.12563, lines 1070–1078.

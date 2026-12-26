@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+module
+
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
@@ -22,6 +25,8 @@ transformation applies at every chain length.
   gauge-matrix similarity convention at lines 186--195, and Appendix C.2,
   lines 1646--1665 and 1810--1825.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -96,7 +101,7 @@ theorem physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor
     (N : ℕ) (X : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) :
     physCloseN M N X =
       ∑ j : Fin S.basisCount,
-        physCloseN (S.commonWeightAbsorbedBasis hWeight j) N
+        physCloseN (S.commonWeightAbsorbedBasis j) N
           (representativeBoundary S
             ((↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) * X *
               (G : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)) j) := by
@@ -106,7 +111,7 @@ theorem physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor
   let Y := (↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) * X *
     (G : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)
   let f : ((j : Fin S.basisCount) × Fin (S.copies j)) → ℂ := fun jq ↦
-    physCloseN (S.commonWeightAbsorbedBasis hWeight jq.1) N
+    physCloseN (S.commonWeightAbsorbedBasis jq.1) N
       (cast (by rw [S.flatDim_flatIndexEquiv jq] :
         Matrix
             (Fin (S.flatDim (S.flatIndexEquiv jq)))
@@ -127,7 +132,7 @@ theorem physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor
         simp only [physCloseN_apply]
         change Matrix.trace
             (evalWord
-                (S.commonWeight hWeight j • S.basis j)
+                (S.commonWeight j • S.basis j)
                 (List.ofFn σ) (List.ofFn τ) *
               cast _ (Matrix.finSigmaDiagonalBlock Y
                 (S.flatIndexEquiv ⟨j, q⟩))) = _

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.CoherentMarginals
-import TNLean.PEPS.Approximation.Local.WindowShifts
+module
+
+public import TNLean.PEPS.Approximation.Local.CoherentMarginals
+public import TNLean.PEPS.Approximation.Local.WindowShifts
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Physical records for shifted tiles
@@ -16,6 +19,8 @@ two completions. A width-`w` test misses at least one witness as soon as `w ≤ 
 
 Local PEPS approximations on an open square, Section III.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators ComplexConjugate InnerProductSpace

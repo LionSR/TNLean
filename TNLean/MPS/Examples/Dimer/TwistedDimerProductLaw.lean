@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 
 /-!
 # The same-length product law of the twisted-dimer flag sectors
 
 **Scope: the product law of the sector operators.**  This file proves that the
 closed operators $O_L(\widehat M_f)$ of the two normalized flag sectors of the
-$\mathbb Z_2$-twisted quantum dimer (`TNLean.MPS.MPDO.TwistedDimerFlagSectors`)
+$\mathbb Z_2$-twisted quantum dimer (`TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors`)
 satisfy, for every positive length $L$ and all flag values $f, f'$,
 $$
   O_L(\widehat M_f)\,O_L(\widehat M_{f'})
@@ -21,7 +23,7 @@ $$
 $$
 which is the same-length product law of arXiv:1606.00608, Theorem 4.14(ii),
 lines 972--985, with the two-label coefficient family of
-`TNLean.MPS.MPDO.TwistedDimerCoefficients`.  The flag-sector operators of the
+`TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients`.  The flag-sector operators of the
 displayed tensor therefore satisfy the product law with the two-label
 coefficients; it is not asserted here that the two sectors form the canonical
 basis of normal tensors of the tensor.  The tensor is a project example
@@ -64,6 +66,8 @@ operators at the labels $f + f'$ and $f + f' + 1$.
   995--1010 (the length-dependence question motivating this project example)
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -71,10 +75,6 @@ noncomputable section
 namespace MPOTensor.TwistedDimer
 
 /-! ### Sign form of the bond matrices -/
-
-/-- The flag sign $(\tau_k)_{11} = (-1)^k$ squares to one. -/
-lemma tau_one_mul_self (k : Fin 2) : tau k 1 * tau k 1 = 1 := by
-  fin_cases k <;> simp [tau]
 
 /-- The flag signs are multiplicative in the flag value:
 $(\tau_k)_{f+f', f+f'} = (\tau_k)_{ff}\,(\tau_k)_{f'f'}$. -/

@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 
@@ -21,6 +24,8 @@ Source: arXiv:2203.12563, Section 5, lines 1695–1777. This establishes a
 finite-volume open-kernel assertion. It does not establish an endpoint gap,
 periodic endpoint identification, MPO commutation, or a gapped phase path.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -56,7 +61,6 @@ theorem ker_hamiltonian_chainTranslates_blockInserted_eq
     ext v
     have hv : v = 0 := Subsingleton.elim _ _
     simp only [hv, Submodule.zero_mem]
-  let : NeZero d := ⟨hd⟩
   have hpos :
       (1 - (blockInsertedBoundaryMap A W 2).range.starProjection).toLinearMap.IsPositive := by
     simpa only [Submodule.starProjection_orthogonal'] using
@@ -78,15 +82,15 @@ theorem ker_hamiltonian_chainTranslates_blockInserted_eq
     · intro s hs τ
       have hlocal := hv ⟨⟨s, by omega⟩, hs⟩ τ
       rw [mem_range_blockInsertedBoundaryMap_iff] at hlocal
-      change cyclicRestrictₗ (by omega) 2 ⟨s, by omega⟩ τ
+      change cyclicRestrictₗ 2 ⟨s, by omega⟩ τ
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈
           blockInsertedGroundSpace A W 2 at hlocal
-      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at hlocal
+      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ hs] at hlocal
   · intro hv i τ
     rw [mem_range_blockInsertedBoundaryMap_iff]
-    change cyclicRestrictₗ (Fin.pos i.val) 2 i.val τ
+    change cyclicRestrictₗ 2 i.val τ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ blockInsertedGroundSpace A W 2
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.property]
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ i.property]
     exact contiguousRestrictₗ_blockInsertedGroundSpace_mem A W
       (by omega) i.val.val i.property τ hv
 

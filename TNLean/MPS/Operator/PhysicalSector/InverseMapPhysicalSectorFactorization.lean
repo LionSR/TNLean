@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.Simple.SectorFactorization
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Physical-sector factorization from the inverse-map tensors
@@ -21,6 +24,8 @@ it does not assert positivity of those contractions.
   lines 1406--1411; equation `formK`, lines 1434--1439; and equation `etarl`,
   lines 1441--1445
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -64,7 +69,7 @@ noncomputable def inverseMapPhysicalSectorFactorization
   physicalIsometry := hη.U_B
   physicalIsometry_isometry := by
     simpa only [Matrix.star_eq_conjTranspose] using
-      (Matrix.mem_unitaryGroup_iff').mp hη.U_B.2
+      (Matrix.mem_unitaryGroup_iff').mp hη.U_B.property
   leftTensor := fun k beta ↦ sectorTensorL K hK hη R α₁ β₃ k beta
   rightTensor := fun k alpha ↦ sectorTensorR K hK hη β₃ k alpha
   factorization := physicalSlice_sector_factorization K hK R rho hρ hη hm
@@ -93,13 +98,9 @@ theorem inverseMapPhysicalSectorFactorization_neighboringOperator_eq_sectorEta
 factorization obtained from the four-site Hayashi decomposition.
 
 This conclusion contains no positivity, recurrence, ZCL, primitivity, or
-normality assertion.  Those are subsequent steps in the proof of the positive
-factorization used in Proposition C.8.
-
-**Scope restriction (raw sector factorization):** this is the algebraic
-factorization step of Lemma C.4, not the coherent positivity conclusion used
-later in Proposition C.8.  The remaining steps are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+normality assertion.  It is the algebraic factorization step of Lemma C.4; the
+coherently positive factorization used in Proposition C.8 is
+`exists_positive_physicalSectorFactorization_of_isSAL`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1411, and equations `formK` and `etarl`, lines 1434--1445. -/

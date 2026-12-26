@@ -1,17 +1,18 @@
 \section{Primitive boundaries of cell fans}
 \label{sec:area_law_fan_frontiers}
 
-The local mesh argument of \cite[Section~11]{OpenAI2026AreaLaw} tracks the
-endpoints of boundary segments. Fix an origin, a dyadic exponent, an
+The boundary segments of a fan are those of \cite[Section~11]{OpenAI2026AreaLaw}. Fix an origin, a dyadic exponent, an
 integer cell index, and optional midpoint subdivisions. Write $Q$ for the
 half-open square, $c$ for its center, $\mathcal E$ for its cyclic fan slots,
 $P_e$ for the corresponding closed triangle, and $v_e$ for its final base
 endpoint.
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--323,
 % and geometry:initial-stars, lines 333--370, especially 352--359;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% This is a primitive frontier inclusion, not the active-star assertion.
 
 % Source: 10-geometry.tex, prop:two-families, lines 308--323 and 545--559;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -23,13 +24,12 @@ endpoint.
     Let $Q\subseteq\mathbb R^2$, let $\mathcal E$ be a finite index set,
     and let $P_e$ be closed sets satisfying
     $\bigcup_{e\in\mathcal E}P_e=\overline Q$.
-    In the finite-cover inclusion entering the local geometric argument
-    of \cite[Section~11]{OpenAI2026AreaLaw}, every $e\in\mathcal E$ satisfies
-    \begin{align}
+    Every $e\in\mathcal E$ satisfies (\cite[Section~11]{OpenAI2026AreaLaw})
+    \begin{align*}
         \partial P_e
          & \subseteq\partial Q\cup
         \bigcup_{\substack{f\in\mathcal E \\f\ne e}}(P_e\cap P_f).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Let $x\in\partial P_e$ with $x\notin\partial Q$.
@@ -48,22 +48,21 @@ endpoint.
     \leanok
     \uses{def:area_law_cell_fan}
     For every fan slot $e\in\mathcal E$,
-    \begin{align}
+    \begin{align*}
         \partial P_e & \subseteq\partial Q\cup
         \bigcup_{f\in\mathcal E}[c,v_f].
-    \end{align}
+    \end{align*}
+    When the right side alone is divided, for its upper half $e$ and its lower half $f$,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face (0,0), (3,0), (3,3) \\ \wire (3,0), (3,-3), (-3,-3), (-3,3), (3,3) \\ \wire (0,0), 3*u(k) : dashes \for k=3,5,7 \\ \wire (0,0), (3,0) : red, heavy \\ \wire (0,0), (3,3) : red, heavy \\ \wire (3,0), (3,3) : blue, heavy \\
+            : point \at 3*u(k) \for k=0,1,3,5,7 \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ P_e : text \at (2.1,.9) \\ P_f : text \at (2.1,-.9) \\ v_e : text \at (3.5,3) \\ v_f : text \at (3.6,0) \\ Q : note, left \on (-3,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_cover,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
     Because the closed fan triangles $P_e$ have union $\overline Q$,
     Lemma~\ref{thm:area_law_finite_cover_frontier} places every boundary
     point of $P_e$ outside $\partial Q$ in some intersection $P_e\cap P_f$
-    ($f\ne e$). Any point in $P_e\cap P_f$ is either the center $c$ or a
-    second common point distinct from $c$; in the latter case the
-    triangle-contact classification places it on a radial segment $[c,v_f]$,
-    while $c$ itself belongs to every such segment.
+    ($f\ne e$). If it is not $c$, which lies on every radial segment, the triangle-contact classification places it on one of them.
 \end{proof}
-
-The inclusion retains all radial edges of the fan, including seams that
-disappear when neighboring triangles of the same region are merged.
 

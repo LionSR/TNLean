@@ -1,9 +1,9 @@
-On the square lattice, the injective regions are built from $2\times 3$ and
-$3\times 2$ coordinate rectangles: the nested regions $R\subseteq S$ with
-$S\setminus R=\{(x_0+2,y_0)\}$ for the one-site comparison, and the local
-window $T$ around an edge. By the union closure of
-Section~\ref{sec:peps_normal_union}, rectangular injectivity guarantees their
-injectivity.
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+On the square lattice the injective regions are unions of $2\times 3$ and
+$3\times 2$ rectangles (Section~\ref{sec:peps_normal_union}): two regions $R\subseteq S$ that differ in one site, and
+the blocks around an edge.
 
 \begin{definition}[Complement of a finite region]%
     \label{def:peps_regionComplement}
@@ -23,11 +23,8 @@ injectivity.
     \lean{ManyBody.IsHorizontalSquareLatticeEdge}
     \lean{ManyBody.IsVerticalSquareLatticeEdge}
     \lean{TNLean.PEPS.squareLatticeRectangle}
-    \lean{TNLean.PEPS.squareLatticeFull}
     \lean{TNLean.PEPS.squareLatticeCoordinateInterval}
     \lean{TNLean.PEPS.squareLatticeContiguousRectangle}
-    \lean{TNLean.PEPS.IsTwoByThreeSquareLatticeProduct}
-    \lean{TNLean.PEPS.IsThreeByTwoSquareLatticeProduct}
     \lean{TNLean.PEPS.IsTwoByThreeContiguousSquareLatticeRectangle}
     \lean{TNLean.PEPS.IsThreeByTwoContiguousSquareLatticeRectangle}
     \lean{TNLean.PEPS.normalSquareRegionR}
@@ -35,8 +32,8 @@ injectivity.
     \lean{TNLean.PEPS.normalSquareRegionTVerticalBlock}
     \lean{TNLean.PEPS.normalSquareRegionTHorizontalBlock}
     \lean{TNLean.PEPS.normalSquareRegionTHole}
-    \lean{TNLean.PEPS.normalSquareRegionT}
     \lean{TNLean.PEPS.normalSquareEdgeComplementRegion}
+    \lean{TNLean.PEPS.normalSquareVerticalEdgeComplementRegion}
     \lean{ManyBody.squareLatticeGraph_adj}
     \lean{ManyBody.squareLatticeGraph_adj_right}
     \lean{ManyBody.squareLatticeGraph_adj_up}
@@ -57,69 +54,39 @@ injectivity.
     $e_{\mathrm U}(x,y)=\bigl((x,y),(x,y+1)\bigr)$ ($y+1<m$); every edge is
     uniquely of the form $e_{\mathrm R}(x,y)$ (horizontal) or
     $e_{\mathrm U}(x,y)$ (vertical). A coordinate rectangle is a product
-    $X\times Y$ (with $2\times 3$ and $3\times 2$ products defined by
-    $(|X|,|Y|)=(2,3)$ and $(3,2)$); with
-    $I(a,a+\ell)=\{t\mid a\le t<a+\ell\}$, a contiguous coordinate rectangle is
+    $X\times Y$; with $I(a,a+\ell)=\{t\mid a\le t<a+\ell\}$, a contiguous
+    coordinate rectangle is
     $R(x_0,y_0;w,h)=I(x_0,x_0+w)\times I(y_0,y_0+h)$, giving the contiguous
     $2\times 3$ and $3\times 2$ families $\mathcal R_{2\times 3}$ and
     $\mathcal R_{3\times 2}$. At an origin $(x_0,y_0)$, define
     \begin{align}
         R             & = R(x_0,y_0;2,3)\cup R(x_0,y_0+1;3,2), \notag                     \\
         S             & = R(x_0,y_0;2,3)\cup R(x_0+1,y_0;2,3)=R(x_0,y_0;3,3), \notag      \\
-        B_{\mathrm v} & = R(x_0,y_0+1;2,3),\qquad
-        B_{\mathrm h}=R(x_0+2,y_0+3;3,2), \notag                                          \\
-        T             & = R(x_0,y_0;5,6)\setminus(B_{\mathrm v}\cup B_{\mathrm h}),\qquad
-        A_3 = V\setminus(B_{\mathrm v}\cup B_{\mathrm h}), \notag
+        B_{\mathrm v} & = R(x_0,y_0+2;2,3),\qquad
+        B_{\mathrm h}=R(x_0+2,y_0+1;3,2), \notag                                          \\
+        A_3           & = V\setminus(B_{\mathrm v}\cup B_{\mathrm h}), \notag
     \end{align}
     where $A_3$ is the complementary block in the proof of
-    \cite[Theorem~3]{Molnar2018NormalPEPS}.
-    The source shapes are:
-    \begin{tenkzequation}
-        % Source/formula verdict: Molnar et al., arXiv:1804.04964,
-        % paper_normal.tex:1405--1429 and source PDF p. 15 depict
-        % R=(2-4,2-4)\{(4,4)} and S=(2-4,2-4).
-        % Ink-to-index verdict: every dot is an ordinary tensor; every lattice
-        % edge is a virtual index, and the selected fill records membership only.
-        % Structural count verdict (not mechanically emitted as a lattice
-        % signature): each 5-by-5 panel has 25 sites, 40 internal virtual
-        % contractions, and 20 cut virtual bonds; (4,4) remains ordinary.
-        % Structurally derived boundary/type verdict: no physical index is
-        % exposed, so each panel has (V,P)=(20,0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\text{and}\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % Formula verdict: in row-column coordinates the exact local formal
-        % region is T=(1-6,1-5) minus (3-5,1-2) and (2-3,3-5); the two
-        % removed blocks are respectively 3-by-2 and 2-by-3 cell rectangles.
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, and the selected fill records only
-        % membership in T; it adds no contraction or tensor operation.
-        % Contraction/boundary verdict: the 6-by-5 panel has 49 internal
-        % virtual contractions and 22 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(22,0).
-        % Source verdict: arXiv:1804.04964, paper_normal.tex:1430--1445
-        % depicts the same 5-by-6 window complement; this panel uses the exact
-        % cell set of normalSquareRegionT rather than the source's rounded ink.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=n]
-            {(1,1) .. (6,5) - (3,1) .. (5,2) - (2,3) .. (3,5)}{$T$}
-        \end{tenkz}
-    \end{tenkzequation}
-    % Maintainer note: injectivity of this finite-lattice complementary block
-    % is not yet proved; this definition only names the region.
+    \cite[Theorem~3]{Molnar2018NormalPEPS} around the horizontal edge from
+    $(x_0+1,y_0+2)$ to $(x_0+2,y_0+2)$. For a vertical edge the two blocks are
+    transposed, and the complementary block is
+    $A_3^{\mathrm v}=V\setminus\bigl(R(x_0+2,y_0;3,2)\cup R(x_0+1,y_0+2;2,3)\bigr)$.
+    The regions are
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
+            \qquad\qquad
+            \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
+    \end{tnmath}
+    and the blocks around a horizontal and a vertical edge are
+    \begin{tnmath}
+        \[ \tn[lattice]{ B_{\mathrm v} : region, red, label=left \on (2,4)..(3,6) \\ B_{\mathrm h} : region, blue, label=right \on (4,3)..(6,4) \\
+                A_3 : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (4,5)..(6,6), (2,2)..(3,3), (4,2)..(6,2) \\
+                \sites{7}{7} \\ \wire (3,4), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
+            \qquad
+            \tn[lattice]{ : region, blue \on (4,2)..(6,3) \\ : region, red \on (3,4)..(4,6) \\
+                A_3^{\mathrm v} : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (5,4)..(6,6), (2,2)..(3,3), (2,4)..(2,6) \\
+                \sites{7}{7} \\ \wire (4,3), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Basic identities for square-lattice coordinate regions]%
@@ -132,17 +99,15 @@ injectivity.
     \lean{TNLean.PEPS.mem_normalSquareRegionTVerticalBlock}
     \lean{TNLean.PEPS.mem_normalSquareRegionTHorizontalBlock}
     \lean{TNLean.PEPS.mem_normalSquareRegionTHole}
-    \lean{TNLean.PEPS.mem_normalSquareRegionT}
     \lean{TNLean.PEPS.mem_normalSquareEdgeComplementRegion}
     \lean{TNLean.PEPS.isTwoByThreeContiguousSquareLatticeRectangle_of_bounds}
     \lean{TNLean.PEPS.isThreeByTwoContiguousSquareLatticeRectangle_of_bounds}
     \lean{TNLean.PEPS.card_squareLatticeRectangle}
-    \lean{TNLean.PEPS.squareLatticeFull_eq_univ}
     \leanok
     \uses{def:peps_squareLatticeCoordinateRegions}
     With the notation of Definition~\ref{def:peps_squareLatticeCoordinateRegions},
     $(x,y)\in X\times Y\Longleftrightarrow x\in X\wedge y\in Y$,
-    $|X\times Y|=|X|\,|Y|$, $I(0,n)\times I(0,m)=V$,
+    $|X\times Y|=|X|\,|Y|$,
     $t\in I(a,a+\ell)\Longleftrightarrow a\le t<a+\ell$, and
     \begin{align}
         (x,y)\in R(x_0,y_0;w,h)
@@ -153,12 +118,11 @@ injectivity.
     Consequently, $R(x_0,y_0;2,3)\in\mathcal R_{2\times 3}$ for $x_0+2\le n$,
     $y_0+3\le m$, and $R(x_0,y_0;3,2)\in\mathcal R_{3\times 2}$ for
     $x_0+3\le n$, $y_0+2\le m$; membership in $R$, $S$, $B_{\mathrm v}$,
-    $B_{\mathrm h}$, $T$, and $A_3$ is given by the corresponding boolean
+    $B_{\mathrm h}$, and $A_3$ is given by the corresponding boolean
     combinations of these interval inequalities.
 \end{lemma}
 \begin{proof}\leanok
-    Unfold Definition~\ref{def:peps_squareLatticeCoordinateRegions} using
-    Cartesian product, union, and set-difference membership.
+    These are the definitions of the product, the union and the complement.
 \end{proof}
 
 \begin{lemma}[The normal regions $R$ and $S$ are unions of contiguous
@@ -172,157 +136,50 @@ injectivity.
     $R=R_1\cup R_2$ with $R_1=R(x_0,y_0;2,3)\in\mathcal R_{2\times 3}$ and
     $R_2=R(x_0,y_0+1;3,2)\in\mathcal R_{3\times 2}$, while
     $S=S_1\cup S_2$ with $S_1=R(x_0,y_0;2,3)\in\mathcal R_{2\times 3}$ and
-    $S_2=R(x_0+1,y_0;2,3)\in\mathcal R_{2\times 3}$.
+    $S_2=R(x_0+1,y_0;2,3)\in\mathcal R_{2\times 3}$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ R_1 : region, red, label=below \on (2,2)..(3,4) \\ R_2 : region, blue, label=above \on (2,3)..(4,4) \\ \sites{5}{5} }
+            \qquad
+            \tn[lattice]{ S_1 : region, red, label=below \on (2,2)..(3,4) \\ S_2 : region, blue, label=above \on (3,2)..(4,4) \\ \sites{5}{5} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Combine Definition~\ref{def:peps_squareLatticeCoordinateRegions} with the
     bound criteria of Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities}.
 \end{proof}
 
-\begin{lemma}[The edge blocks removed from $T$ are contiguous rectangles]%
+\begin{lemma}[The two edge blocks are contiguous rectangles]%
     \label{lem:peps_normalSquareRegionTHole_rectangular_decomposition}
     \lean{TNLean.PEPS.normalSquareRegionTVerticalBlock_rectangular}
     \lean{TNLean.PEPS.normalSquareRegionTHorizontalBlock_rectangular}
-    \lean{TNLean.PEPS.normalSquareRegionTHole_rectangular_decomposition}
     \leanok
     \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_squareLatticeCoordinateRegion_identities}
-    If $x_0+5\le n$ and $y_0+5\le m$, then the removed edge blocks of
+    If $x_0+5\le n$ and $y_0+5\le m$, then the edge blocks of
     Definition~\ref{def:peps_squareLatticeCoordinateRegions} satisfy
-    $B_{\mathrm v}=R(x_0,y_0+1;2,3)\in\mathcal R_{2\times 3}$ and
-    $B_{\mathrm h}=R(x_0+2,y_0+3;3,2)\in\mathcal R_{3\times 2}$.
+    $B_{\mathrm v}=R(x_0,y_0+2;2,3)\in\mathcal R_{2\times 3}$ and
+    $B_{\mathrm h}=R(x_0+2,y_0+1;3,2)\in\mathcal R_{3\times 2}$.
 \end{lemma}
 \begin{proof}\leanok
     Combine Definition~\ref{def:peps_squareLatticeCoordinateRegions} with
     Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities}.
 \end{proof}
 
-\begin{lemma}[The local $T$-region and its removed edge blocks fill the window]%
-    \label{lem:peps_normalSquareRegionT_window_complement}
-    \lean{TNLean.PEPS.normalSquareRegionTHole_subset_window}
-    \lean{TNLean.PEPS.normalSquareRegionTVerticalBlock_disjoint_horizontalBlock}
-    \lean{TNLean.PEPS.normalSquareRegionT_disjoint_THole}
-    \lean{TNLean.PEPS.normalSquareRegionT_disjoint_verticalBlock}
-    \lean{TNLean.PEPS.normalSquareRegionT_disjoint_horizontalBlock}
-    \lean{TNLean.PEPS.normalSquareRegionT_union_THole}
-    \lean{TNLean.PEPS.normalSquareRegionT_union_verticalBlock_union_horizontalBlock}
-    \leanok
-    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_squareLatticeCoordinateRegion_identities}
-    Inside the $5\times 6$ window $W=R(x_0,y_0;5,6)$,
-    $B_{\mathrm v}\cup B_{\mathrm h}\subseteq W$,
-    $B_{\mathrm v}\cap B_{\mathrm h}=T\cap B_{\mathrm v}=T\cap B_{\mathrm h}=\varnothing$,
-    and $T\cup B_{\mathrm v}\cup B_{\mathrm h}=W$.
-\end{lemma}
-\begin{proof}\leanok
-    Unfold $T=W\setminus(B_{\mathrm v}\cup B_{\mathrm h})$ from
-    Definition~\ref{def:peps_squareLatticeCoordinateRegions} and check the
-    coordinate intervals via
-    Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities}.
-\end{proof}
-
 \begin{lemma}[The edge-complementary block fills the finite lattice]%
     \label{lem:peps_normalSquareEdgeComplementRegion}
-    \lean{TNLean.PEPS.normalSquareRegionT_subset_edgeComplementRegion}
-    \lean{TNLean.PEPS.normalSquareEdgeComplementRegion_disjoint_THole}
+    \lean{TNLean.PEPS.normalSquareRegionTVerticalBlock_disjoint_horizontalBlock}
     \lean{TNLean.PEPS.normalSquareEdgeComplementRegion_union_THole}
     \lean{TNLean.PEPS.normalSquareEdgeComplementRegion_union_verticalBlock_union_horizontalBlock}
     \leanok
     \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_squareLatticeCoordinateRegion_identities}
     For $A_3=V\setminus(B_{\mathrm v}\cup B_{\mathrm h})$
-    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}), $T\subseteq A_3$,
-    $A_3\cap(B_{\mathrm v}\cup B_{\mathrm h})=\varnothing$, and
+    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}),
+    $B_{\mathrm v}\cap B_{\mathrm h}=\varnothing$ and
     $A_3\cup B_{\mathrm v}\cup B_{\mathrm h}=V$.
 \end{lemma}
 \begin{proof}\leanok
-    Immediate from $T=W\setminus(B_{\mathrm v}\cup B_{\mathrm h})\subseteq
-        V\setminus(B_{\mathrm v}\cup B_{\mathrm h})=A_3$ and
-    $B_{\mathrm v}\cup B_{\mathrm h}\subseteq V$.
-\end{proof}
-
-\begin{definition}[Rectangular covers of square-lattice regions]%
-    \label{def:peps_normalSquareRectangleCover}
-    \lean{TNLean.PEPS.SquareLatticeRectangleCover}
-    \lean{TNLean.PEPS.NormalSquareRegionTRectangleCover}
-    \lean{TNLean.PEPS.NormalSquareEdgeComplementRectangleCover}
-    \lean{TNLean.PEPS.normalSquareVerticalEdgeComplementRegion}
-    \lean{TNLean.PEPS.NormalSquareVerticalEdgeComplementRectangleCover}
-    \leanok
-    \uses{def:peps_squareLatticeCoordinateRegions,lem:peps_normalSquareEdgeComplementRegion}
-    A \emph{rectangular cover} of a region $Q\subseteq V$ is a nonempty finite
-    family $(R_i)_{i\in I}$ such that $Q=\bigcup_{i\in I}R_i$ and
-    $R_i\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$ for each $i\in I$
-    (specializing to $Q=T$, $Q=A_3$, or the vertical complement $Q=A_3^{\mathrm v}$):
-    \begin{tenkzequation}
-        % Formula verdict: the selected cells form one 2-by-3 rectangle and
-        % the secondary cells form one 3-by-2 rectangle.  This is a schematic
-        % of the two allowed member shapes, not a union equation or a cover.
-        % Ink-to-index verdict: every dot is an ordinary tensor and every
-        % lattice edge is a virtual contraction; the outlined fills record
-        % rectangle membership only and remain independently customizable.
-        % Contraction/boundary verdict: the 4-by-4 panel has 24 internal
-        % virtual contractions and 16 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(16,0).
-        % Source verdict: arXiv:1804.04964, paper_normal.tex:1405--1445 uses
-        % 2-by-3 and 3-by-2 injective pieces.  The following formal lemma proves
-        % the local no-cover obstruction for the present origin-based T and A3,
-        % so no stronger geometric claim is encoded by this schematic.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket}, cols=4,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected]{(1,1) .. (2,3)}{$2\times3$}
-            \tnmark[form=enclosure, species=secondary]{(2,3) .. (4,4)}{$3\times2$}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{definition}
-% Maintainer note: this definition records sufficient coordinate criteria.
-% The concrete local T cover remains to be constructed.
-
-\begin{lemma}[The present local $T$-window and $A_3$ cover obstructions]%
-    \label{lem:peps_normalSquareRegionT_no_five_by_six_cover}
-    \lean{TNLean.PEPS.not_squareLatticeRectangleCover_of_forced_points}
-    \lean{TNLean.PEPS.not_normalSquareRegionT_rectangleCover_at_origin}
-    \lean{TNLean.PEPS.not_normalSquareRegionT_rectangleCover_five_by_six}
-    \lean{TNLean.PEPS.not_normalSquareVerticalRegionT_rectangleCover_at_origin}
-    \lean{TNLean.PEPS.not_normalSquareVerticalRegionT_rectangleCover_six_by_five}
-    \lean{TNLean.PEPS.not_normalSquareEdgeComplementRectangleCover_at_origin}
-    \lean{TNLean.PEPS.not_normalSquareEdgeComplementRectangleCover_five_by_seven}
-    \lean{TNLean.PEPS.not_normalSquareVerticalEdgeComplementRectangleCover_at_origin}
-    \lean{TNLean.PEPS.not_normalSquareVerticalEdgeComplementRectangleCover_seven_by_five}
-    \leanok
-    \uses{def:peps_normalSquareRectangleCover,lem:peps_normalSquareRegionT_window_complement}
-    At origin $(0,0)$, none of the regions $T$ ($n\ge 5,m\ge 6$),
-    $T^{\mathrm v}$ ($n\ge 6,m\ge 5$), $A_3$ ($n\ge 5,m\ge 7$), or
-    $A_3^{\mathrm v}$ ($n\ge 7,m\ge 5$) admits a rectangular cover in the sense
-    of Definition~\ref{def:peps_normalSquareRectangleCover}.
-\end{lemma}
-% Maintainer note: this is a local-model obstruction, not a statement of the
-% source theorem. It records that the current coordinate model is not yet the
-% source cover needed for the $T$-injectivity sentence.
-\begin{proof}\leanok
-    For $T$ and $A_3$ at $(0,0)$, the corner $(0,0)$ belongs to the region,
-    whereas every $R'\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$ with
-    $(0,0)\in R'$ contains $(0,1)\in B_{\mathrm v}$, which lies outside $T$ and
-    $A_3$ (Lemma~\ref{lem:peps_normalSquareRegionT_window_complement}). The
-    vertical cases $T^{\mathrm v}$ and $A_3^{\mathrm v}$ follow by transposing
-    the coordinates.
-\end{proof}
-
-\begin{lemma}[Injectivity from a rectangular cover]%
-    \label{lem:peps_normalSquareRectangleCover_injective}
-    \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.injective_of_rectangleCover}
-    \leanok
-    \uses{def:peps_normalSquareRectangleCover,def:peps_normalRectangleInjectivityHypotheses,lem:peps_regionInjectivityUnionClosure_finite}
-    Under rectangular injectivity
-    (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}) and finite
-    union closure (Lemma~\ref{lem:peps_regionInjectivityUnionClosure_finite}),
-    any region $Q=\bigcup_{i\in I}R_i$ admitting a rectangular cover
-    (Definition~\ref{def:peps_normalSquareRectangleCover}) satisfies $\inj(Q)$.
-\end{lemma}
-\begin{proof}\leanok
-    Each $R_i\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$ satisfies
-    $\inj(R_i)$ by
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}, so
-    Lemma~\ref{lem:peps_regionInjectivityUnionClosure_finite} gives
-    $\inj\bigl(\bigcup_{i\in I}R_i\bigr)=\inj(Q)$.
+    The first coordinates of $B_{\mathrm v}$ are less than $x_0+2$ and those of
+    $B_{\mathrm h}$ are at least $x_0+2$. The second identity is the definition
+    of $A_3$.
 \end{proof}
 
 \begin{lemma}[The normal regions $R$ and $S$ differ in one site]%
@@ -336,8 +193,7 @@ injectivity.
     and $S\setminus R=\{(x_0+2,y_0)\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the coordinate intervals via
-    Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities} shows that
+    By Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities},
     $(x_0+2,y_0)$ is the unique element of $R(x_0+1,y_0;2,3)$ not in
     $R(x_0,y_0;2,3)\cup R(x_0,y_0+1;3,2)$.
 \end{proof}

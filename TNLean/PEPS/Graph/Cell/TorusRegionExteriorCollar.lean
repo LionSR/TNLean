@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import Mathlib.Topology.Instances.AddCircle.Defs
 
 /-!
 # Exterior collars of the genuine planar torus region
@@ -40,6 +43,8 @@ assumed here.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section
 
@@ -119,10 +124,10 @@ private theorem integerSquare_periodTranslate (width height : ℕ) (b j : ℤ ×
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable (R : Finset (TorusVertex width height))
 variable (F : C(torusRegionRealization R, ℝ × ℝ))
-variable (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+variable (hF : ∀ p, torusRealProjection width height (F p) = p.val)
 variable (L : {v // v ∈ R} → ℤ × ℤ)
 variable (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-  F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩)
+  F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩)
 
 include F hF hL
 

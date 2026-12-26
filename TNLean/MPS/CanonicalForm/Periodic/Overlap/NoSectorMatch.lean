@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import Mathlib.Algebra.Module.Equiv.Basic
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap dichotomy: Case 2
@@ -19,7 +25,6 @@ forces the overlap to tend to $0$.
 ## Main declarations
 
 * `sectorBlocked_isNormal_of_isPeriodic`
-* `exists_sector_match_of_gaugePhaseEquiv`
 * `periodicOverlap_tendsto_zero_of_no_sector_match`
 * `MPSTensor.periodicOverlap_tendsto_zero_of_ne_period`: periodic overlap dichotomy: Case 1.
 
@@ -29,6 +34,8 @@ forces the overlap to tend to $0$.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -73,7 +80,7 @@ If two periodic tensors (same bond dimension) are gauge-phase equivalent,
 they must have the same period.
 
 arXiv:0909.5347, via eigenvalue uniqueness (Wolf Theorem 6.3). This is the
-load-bearing step of the substitute proof route for different-period decay — the
+main step of the substitute proof route for different-period decay — the
 peripheral spectrum in place of the paper's lcm-blocking and one-site translation
 argument — documented in docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex. -/
 private theorem period_eq_of_gaugePhaseEquiv_of_isPeriodic
@@ -184,15 +191,11 @@ lines 377--384: after blocking by the period, each cyclic sector is a normal
 tensor. The statement uses the compressed sector tensor on the corner bond
 space, as produced by `exists_cyclic_sector_decomp_after_blocking_of_isPeriodic`.
 
-The nontriviality hypothesis `dim u ≠ 0` excludes the degenerate
-zero-dimensional "missing sector" case. An `MPSTensor _ 0` may satisfy
-block-injectivity/normality vacuously, so this assumption focuses the statement
-on genuine nonempty sectors.
-
-The `hBlocks_mpv` hypothesis ties the compressed block decomposition back to
-the original blocked tensor, and `hCyclic` ensures the block indexing
-follows the cyclic orbit structure of the transfer map's peripheral
-spectrum (see `IsCyclicSectorDecomp`).
+The cyclic sector decomposition `hCyclic` alone supplies what the argument needs
+about the sectors: they are left-canonical
+(`IsCyclicSectorDecomp.isLeftCanonical_blocks`) and nonempty
+(`IsCyclicSectorDecomp.dim_ne_zero`), and their indexing follows the cyclic
+orbit structure of the transfer map's peripheral spectrum.
 
 The orbit-lift / corner-irreducibility input is supplied unconditionally by
 `SelfOverlap.primitive_and_irreducible_sectorBlocks_of_cyclicDecomp`. -/
@@ -202,20 +205,16 @@ lemma sectorBlocked_isNormal_of_isPeriodic
     {dim : Fin m → ℕ}
     (blocks :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     (hCyclic : IsCyclicSectorDecomp A blocks)
-    (u : Fin m) (hNonzero : dim u ≠ 0) :
+    (u : Fin m) :
     Kraus.IsNormal (blocks u) := by
-  have : NeZero (dim u) := ⟨hNonzero⟩
+  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
+  have : NeZero (dim u) := ⟨hCyclic.dim_ne_zero u⟩
   obtain ⟨hPrim, hIrr⟩ :=
     primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hCyclic u hNonzero
-  exact isNormal_of_tp_primitive_irreducible (blocks u) (hBlocks_lc u) hPrim hIrr
+      A hP blocks hCyclic u
+  exact isNormal_of_tp_primitive_irreducible (blocks u)
+    (hCyclic.isLeftCanonical_blocks hP.leftCanonical u) hPrim hIrr
 
 omit [Fintype α] in
 /-- Gauge-phase equivalence is preserved by physical blocking.
@@ -262,9 +261,9 @@ private theorem gaugePhaseEquiv_blockTensor
 
 /-- A periodic tensor has nonzero blocked self-overlap limit after blocking by
 its period; the limit is the period itself. This restates
-`periodicSelfOverlap_tendsto` for the blocked tensor. -/
+`IsSpectrallyPeriodic.tendsto_mpvOverlap_self` for the blocked tensor. -/
 private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) {m : ℕ}
     (hP : IsPeriodic m A) :
     Tendsto
       (fun N => mpvOverlap (α := (Fin m → α))
@@ -273,7 +272,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
       atTop (nhds (m : ℂ)) := by
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   have hSelf : Tendsto (fun N => mpvOverlap A A (m * N)) atTop (nhds (m : ℂ)) :=
-    periodicSelfOverlap_tendsto A hP
+    hP.isSpectrallyPeriodic.tendsto_mpvOverlap_self
   refine hSelf.congr' ?_
   filter_upwards with N
   rw [mpvOverlap_block_self_eq]
@@ -313,16 +312,13 @@ private theorem gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic
   have hm_norm_ne : ‖(m : ℂ)‖ ≠ 0 := by
     simpa using (Nat.cast_ne_zero.mpr (NeZero.ne m) : (m : ℂ) ≠ 0)
   have hζnorm : ‖ζ‖ = 1 := by
-    exact norm_eq_one_of_selfOverlap_scale_at_nonzero_limit
-      (A := Ablk) (B := Bblk) (ζ := ζ) hm_norm_ne
-      hA_self.norm hB_self.norm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk) (ζ := ζ) hmpv)
+    exact norm_eq_one_of_mpv_eq_pow_mul hm_norm_ne hA_self.norm hB_self.norm
+      fun N _ => hmpv N
   have hCrossNormEq : ∀ N,
       ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖ =
         ‖mpvOverlap (α := (Fin m → α)) Ablk Ablk N‖ := by
     intro N
-    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk)
-      (ζ := ζ) hmpv N]
+    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (hmpv N)]
     simp [norm_pow, hζnorm]
   have hCrossNormZero : Tendsto
       (fun N => ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖)
@@ -338,252 +334,17 @@ private theorem gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic
     (norm_nonneg _).lt_of_ne (Ne.symm hm_norm_ne)
   exact (ne_of_gt hm_pos) hLimit.symm
 
-/-- Mixed-overlap extraction after blocking.
-
-If two blocked tensors are globally gauge-phase equivalent and both are decomposed
-into cyclic compressed sectors, then some sector of the `A` decomposition has a
-non-decaying overlap with some sector of the `B` decomposition.
-
-This is the contrapositive extraction behind the same-period case in
-arXiv:1708.00029, Appendix A, lines 952-960. The proof expands the total
-blocked overlap, using the two block decompositions, as a finite double sum of
-sector overlaps. Global gauge-phase equivalence keeps the total blocked overlap
-from tending to zero, so not every mixed sector overlap can tend to zero. -/
-private lemma exists_nondecaying_sectorOverlap_of_blockedGaugePhaseEquiv_cyclicDecomp
-    (A B : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    (hA : IsPeriodic m A) (hB : IsPeriodic m B)
-    {dimA dimB : Fin m → ℕ}
-    (blocksA :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
-    (blocksB :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
-    (hGPE_block :
-      GaugePhaseEquiv (Kraus.block A m)
-        (Kraus.block B m)) :
-    ∃ u v : Fin m,
-      ¬ Tendsto
-        (fun N => mpvOverlap (α := (Fin m → α))
-          (blocksA u) (blocksB v) N)
-        atTop (nhds (0 : ℂ)) := by
-  classical
-  by_contra hNone
-  simp only [not_exists, not_not] at hNone
-  have hOverlap_eq : ∀ N,
-      mpvOverlap (α := (Fin m → α))
-          (Kraus.block A m)
-          (Kraus.block B m) N =
-        ∑ u : Fin m, ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocksA u) (blocksB v) N := by
-    intro N
-    exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
-      (Kraus.block A m)
-      (Kraus.block B m)
-      blocksA blocksB hA_mpv hB_mpv N
-  have hInnerZero : ∀ u : Fin m,
-      Tendsto
-        (fun N => ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocksA u) (blocksB v) N)
-        atTop (nhds (0 : ℂ)) := by
-    intro u
-    have := tendsto_finsetSum (s := Finset.univ) fun v _ => hNone u v
-    simpa using this
-  have hSumZero :
-      Tendsto
-        (fun N => ∑ u : Fin m, ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocksA u) (blocksB v) N)
-        atTop (nhds (0 : ℂ)) := by
-    have := tendsto_finsetSum (s := Finset.univ) fun u _ => hInnerZero u
-    simpa using this
-  have hGlobalZero :
-      Tendsto
-        (fun N => mpvOverlap (α := (Fin m → α))
-          (Kraus.block A m)
-          (Kraus.block B m) N)
-        atTop (nhds (0 : ℂ)) :=
-    hSumZero.congr fun N => (hOverlap_eq N).symm
-  exact
-    (gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic
-      A B hA hB hGPE_block) hGlobalZero
-
-/-- Existence of a matching pair of compressed sectors after blocking.
-
-After transporting global gauge-phase equivalence to the blocked tensors, the
-block-sum overlap gives a non-decaying pair of sectors. Irreducibility then
-forces equal dimensions and gauge-phase equivalence for that pair. -/
-private lemma exists_sector_match_of_blockedGaugePhaseEquiv_cyclicDecomp
-    (A B : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    (hA : IsPeriodic m A) (hB : IsPeriodic m B)
-    {dimA dimB : Fin m → ℕ}
-    (blocksA :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
-    (blocksB :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
-    (hA_cyclic : IsCyclicSectorDecomp A blocksA)
-    (hB_cyclic : IsCyclicSectorDecomp B blocksB)
-    (hNondegA : ∀ u, dimA u ≠ 0)
-    (hNondegB : ∀ v, dimB v ≠ 0)
-    (hGPE_block :
-      GaugePhaseEquiv (Kraus.block A m)
-        (Kraus.block B m)) :
-    ∃ (u v : Fin m) (hdim : dimA u = dimB v),
-      dimA u ≠ 0 ∧
-      GaugePhaseEquiv
-        (cast (congr_arg
-          (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
-          (blocksA u))
-        (blocksB v) := by
-  obtain ⟨u, v, hNondecay⟩ :=
-    exists_nondecaying_sectorOverlap_of_blockedGaugePhaseEquiv_cyclicDecomp
-      A B hA hB blocksA blocksB hA_mpv hB_mpv hGPE_block
-  have : NeZero (dimA u) := ⟨hNondegA u⟩
-  have : NeZero (dimB v) := ⟨hNondegB v⟩
-  have hA_irr : Kraus.IsIrreducibleFamily (blocksA u) :=
-    (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hA blocksA hA_blocks_lc hA_mpv hA_cyclic u (hNondegA u)).2
-  have hB_irr : Kraus.IsIrreducibleFamily (blocksB v) :=
-    (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      B hB blocksB hB_blocks_lc hB_mpv hB_cyclic v (hNondegB v)).2
-  have hdim : dimA u = dimB v := by
-    by_contra hne
-    exact hNondecay
-      (mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
-        (blocksA u) (blocksB v) hA_irr hB_irr
-        (hA_blocks_lc u) (hB_blocks_lc v) hne)
-  refine ⟨u, v, hdim, hNondegA u, ?_⟩
-  by_contra hNot
-  exact hNondecay
-    (mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-      hdim (blocksA u) (blocksB v) hA_irr hB_irr
-      (hA_blocks_lc u) (hB_blocks_lc v) hNot)
-
-/-- A global gauge-phase equivalence between two periodic tensors forces at
-least one compatible nonzero pair of compressed cyclic sectors to be
-gauge-phase equivalent.
-
-This is the structural step used by the no-sector-match case: the cyclic
-sector decomposition is unique up to relabeling, and a global gauge-phase
-equivalence carries a nonzero sector of `A` to a sector of `B`. The
-nondegeneracy assumptions ensure that the returned `A` sector has nonzero
-virtual dimension and that the corresponding `B` sector has positive bond
-dimension. Both assumptions come from the periodic sector decomposition. -/
-lemma exists_sector_match_of_gaugePhaseEquiv
-    (A B : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    (hA : IsPeriodic m A) (hB : IsPeriodic m B)
-    {dimA dimB : Fin m → ℕ}
-    (blocksA :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
-    (blocksB :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
-    (hA_cyclic : IsCyclicSectorDecomp A blocksA)
-    (hB_cyclic : IsCyclicSectorDecomp B blocksB)
-    (hNondegA : ∀ u, dimA u ≠ 0)
-    (hNondegB : ∀ v, dimB v ≠ 0)
-    (hGPE : GaugePhaseEquiv A B) :
-    ∃ (u v : Fin m) (hdim : dimA u = dimB v),
-      dimA u ≠ 0 ∧
-      GaugePhaseEquiv
-        (cast (congr_arg
-          (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
-          (blocksA u))
-        (blocksB v) := by
-  exact exists_sector_match_of_blockedGaugePhaseEquiv_cyclicDecomp
-    A B hA hB blocksA blocksB hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv
-    hA_cyclic hB_cyclic hNondegA hNondegB
-    (gaugePhaseEquiv_blockTensor A B m hGPE)
-
-/-- If no nonzero compressed sector pair matches, then the original periodic
-tensors cannot be globally gauge-phase equivalent. -/
-lemma not_gaugePhaseEquiv_of_no_sector_match
-    (A B : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    (hA : IsPeriodic m A) (hB : IsPeriodic m B)
-    {dimA dimB : Fin m → ℕ}
-    (blocksA :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
-    (blocksB :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
-    (hA_cyclic : IsCyclicSectorDecomp A blocksA)
-    (hB_cyclic : IsCyclicSectorDecomp B blocksB)
-    (hNondegA : ∀ u, dimA u ≠ 0)
-    (hNondegB : ∀ v, dimB v ≠ 0)
-    (hNoMatch : ∀ u v (hdim : dimA u = dimB v),
-      dimA u ≠ 0 →
-      ¬ GaugePhaseEquiv
-        (cast (congr_arg
-          (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
-          (blocksA u))
-        (blocksB v)) :
-    ¬ GaugePhaseEquiv A B := by
-  intro hGPE
-  obtain ⟨u, v, hdim, hNondeg, hMatch⟩ :=
-    exists_sector_match_of_gaugePhaseEquiv
-      A B hA hB blocksA blocksB hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv
-      hA_cyclic hB_cyclic hNondegA hNondegB hGPE
-  exact hNoMatch u v hdim hNondeg hMatch
-
 /-- Same-period / no-match statement using compressed sector tensors.
 
 If two periodic tensors have the same period `m` but no compressed sector
 pair matches (up to dimension cast and gauge-phase equivalence), their
 overlap decays to zero.
 
-The no-match condition quantifies over nondegenerate dimension equalities:
-for each sector pair `(u, v)` with `dimA u ≠ 0` and any proof that
-`dimA u = dimB v`, the compressed blocks are not gauge-phase equivalent.
-The nondegeneracy guard `dimA u ≠ 0` is essential: when `dimA u = 0`,
-gauge-phase equivalence may hold vacuously for `MPSTensor _ 0`, and without
-this guard the no-match condition would be unsatisfiable whenever a
-zero-dimensional sector pair exists. With this guard and the separate
-assumption that every sector in both decompositions has nonzero virtual
-dimension, the no-match and sector-match conditions are complementary for
-the dichotomy proof. Positive virtual dimension on the `B` sectors is also
-needed by the mixed-sector overlap dichotomy used to extract a sector match
-from global gauge-phase equivalence.
+The no-match condition quantifies over dimension equalities: for each sector
+pair `(u, v)` and any proof that `dimA u = dimB v`, the compressed blocks are
+not gauge-phase equivalent. Every sector of a cyclic sector decomposition has
+nonzero dimension (`IsCyclicSectorDecomp.dim_ne_zero`), so no vacuous
+zero-dimensional equivalence can make this condition unsatisfiable.
 
 This is the "first case" of the same-period argument in Appendix A:
 block by `m`, decompose into normal sectors, and observe that all
@@ -597,35 +358,51 @@ theorem periodicOverlap_tendsto_zero_of_no_sector_match
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
-    (hNondegA : ∀ u, dimA u ≠ 0)
-    (hNondegB : ∀ v, dimB v ≠ 0)
     (hNoMatch : ∀ u v (hdim : dimA u = dimB v),
-      dimA u ≠ 0 →
       ¬ GaugePhaseEquiv
         (cast (congr_arg
           (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
           (blocksA u))
         (blocksB v)) :
     Tendsto (fun N => mpvOverlap A B N) atTop (nhds 0) := by
+  classical
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  have h_notGPE : ¬ GaugePhaseEquiv A B :=
-    not_gaugePhaseEquiv_of_no_sector_match A B hA hB blocksA blocksB
-      hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic hB_cyclic
-      hNondegA hNondegB hNoMatch
+  have hA_blocks_lc := hA_cyclic.isLeftCanonical_blocks hA.leftCanonical
+  have hB_blocks_lc := hB_cyclic.isLeftCanonical_blocks hB.leftCanonical
+  have hNondegA := hA_cyclic.dim_ne_zero
+  have hNondegB := hB_cyclic.dim_ne_zero
+  -- Every mixed sector overlap decays, by the dichotomy for irreducible tensors.
+  have hSector : ∀ u v : Fin m,
+      Tendsto (fun N => mpvOverlap (α := (Fin m → α)) (blocksA u) (blocksB v) N)
+        atTop (nhds (0 : ℂ)) := by
+    intro u v
+    have : NeZero (dimA u) := ⟨hNondegA u⟩
+    have : NeZero (dimB v) := ⟨hNondegB v⟩
+    have hA_irr := (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
+      A hA blocksA hA_cyclic u).2
+    have hB_irr := (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
+      B hB blocksB hB_cyclic v).2
+    by_cases hdim : dimA u = dimB v
+    · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
+        hdim (blocksA u) (blocksB v) hA_irr hB_irr (hA_blocks_lc u) (hB_blocks_lc v)
+        (hNoMatch u v hdim)
+    · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
+        (blocksA u) (blocksB v) hA_irr hB_irr (hA_blocks_lc u) (hB_blocks_lc v) hdim
+  -- Hence so does the blocked overlap, which a gauge-phase equivalence would forbid.
+  have hBlocked : Tendsto
+      (fun N => mpvOverlap (α := (Fin m → α)) (Kraus.block A m) (Kraus.block B m) N)
+      atTop (nhds (0 : ℂ)) := by
+    have hSum := tendsto_finsetSum (s := Finset.univ) fun u _ =>
+      tendsto_finsetSum (s := Finset.univ) fun v _ => hSector u v
+    simp only [Finset.sum_const_zero] at hSum
+    exact hSum.congr fun N => (mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
+      (Kraus.block A m) (Kraus.block B m) blocksA blocksB hA_cyclic.sameMPV hB_cyclic.sameMPV
+      N).symm
+  have h_notGPE : ¬ GaugePhaseEquiv A B := fun hGPE =>
+    gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic A B hA hB
+      (gaugePhaseEquiv_blockTensor A B m hGPE) hBlocked
   exact mpvOverlap_tendsto_zero_of_irreducible_TP A B
     hA.irreducible hB.irreducible hA.leftCanonical hB.leftCanonical h_notGPE
 

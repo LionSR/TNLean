@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentOpenBondSupport
-import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenBondSupport
+public import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
 
 /-!
 # Open cut intersections when the internal labels can be removed
@@ -18,6 +20,8 @@ For a three-core path the required vertex labels are given explicitly.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

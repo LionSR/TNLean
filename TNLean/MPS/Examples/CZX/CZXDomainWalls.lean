@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.CZXPermutedBlocks
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+module
+
+public import TNLean.MPS.Examples.CZX.CZXPermutedBlocks
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 
 /-!
 # CZX: domain walls between the two product states and `c_{AB} c_{BA} = -1`
@@ -46,6 +48,8 @@ against regions longer than a buffer; documented in
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

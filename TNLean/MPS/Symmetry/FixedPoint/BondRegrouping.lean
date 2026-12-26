@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Logic.Equiv.Fin.Rotate
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-import TNLean.MPS.FundamentalTheorem.Sectors.FundamentalCoord
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+module
+
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 
 /-!
 # Regrouping physical registers into neighboring bonds
@@ -36,6 +35,8 @@ It also contains the following results.
   `MPSTensor.incomingBondPerm_conj_sptFixedPointAction`: physical symmetry in incoming-bond
   coordinates.
 -/
+
+@[expose] public section
 
 section BondRegrouping
 
@@ -95,8 +96,7 @@ theorem incomingBondPerm_conj_local_apply {D N : ℕ} (hN : 1 ≤ N) (i : Fin N)
           (finProdFinEquiv (incomingBondEquiv D N t j))
       else if incomingBondEquiv D N s j = incomingBondEquiv D N t j then 1 else 0 := by
   classical
-  rw [Matrix.conjTranspose_permMatrix, Equiv.Perm.inv_def, permMatrix_conj_eq_submatrix,
-    ← MPOTensor.piKronecker_mulSingle]
+  rw [permMatrix_mul_mul_conjTranspose, ← MPOTensor.piKronecker_mulSingle]
   change (∏ j, (Pi.mulSingle
     (M := fun _ : Fin N => Matrix (Fin (D * D)) (Fin (D * D)) ℂ) i K) j
     (incomingBondPerm D N s j) (incomingBondPerm D N t j)) = _
@@ -140,8 +140,7 @@ theorem incomingBondPerm_conj_registerAction (D N : ℕ)
     Matrix.piKronecker (fun _ : Fin N =>
       Matrix.reindex finProdFinEquiv finProdFinEquiv (L ⊗ₖ R)) := by
   classical
-  rw [Matrix.conjTranspose_permMatrix, Equiv.Perm.inv_def,
-    permMatrix_conj_eq_submatrix]
+  rw [permMatrix_mul_mul_conjTranspose]
   ext s t
   simp only [Matrix.submatrix_apply, Matrix.piKronecker_apply,
     Matrix.reindex_apply, Matrix.kroneckerMap_apply]

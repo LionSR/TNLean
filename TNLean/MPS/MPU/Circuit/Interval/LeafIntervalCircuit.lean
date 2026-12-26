@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import QICLean.Circuit.Model.CleanWorkspace
+public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+public import QICLean.Circuit.Geometry.Graph
 import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.CleanWorkspace
-import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Clean circuits for one-site interval isometries
@@ -28,6 +31,8 @@ is essential for the inverse calls in the recursive construction.
 Source: the leaf construction in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 

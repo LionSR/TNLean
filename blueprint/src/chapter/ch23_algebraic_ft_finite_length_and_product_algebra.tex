@@ -1,0 +1,136 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X_k,X_k^{-1},X_{k+1},X_{k+1}^{-1}}{matrix, red}
+\end{tntensors}
+
+%% ---------------------------------------------------------
+\section{Finite-length MPV agreement}%
+\label{sec:finite_length_mpv}
+%% ---------------------------------------------------------
+
+For an injective tensor, agreement of the matrix product vectors from any threshold
+$N_0$ onward already implies agreement at all lengths.
+
+\begin{definition}[Finite-length MPV agreement]\label{def:same_mpv_from}
+    \lean{MPSTensor.SameMPVFrom}
+    \leanok
+    \uses{def:same_mpv}
+    Two tensors $A$ and $B$ of the same bond dimension satisfy
+    \emph{finite-length MPV agreement from $N_0$ onward} if, for every $\sigma \in [d]^N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_N }
+            = \tn[trace]{ B : up=\sigma_1 & B : up=\sigma_2 & \cdots & B : up=\sigma_N } \qquad\text{for all } N\ge N_0. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Single-block Fundamental Theorem from finite lengths]%
+    \label{thm:ft_singleBlock_finiteLength}
+    \lean{MPSTensor.fundamentalTheorem_singleBlock_finiteLength}
+    \lean{MPSTensor.sameMPV_of_sameMPVFrom_of_injective}
+    \leanok
+    \uses{def:same_mpv_from,def:injective,def:gauge_equiv,def:same_mpv}
+    Let $A$ be an injective tensor, and let $B$ be a tensor of the same bond
+    dimension. If $A$ and $B$ agree on all MPV coefficients for system sizes
+    $N \ge N_0$, for some threshold $N_0$, then $A$ and $B$ are gauge
+    equivalent. In particular, they generate the same MPV family for every
+    system size.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ft_single,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    Let $k\ge1$ with $k\ge N_0$. The blocked tensors $A^{[k]}$ and $B^{[k]}$
+    generate the same MPV family, and $A^{[k]}$ is injective. By
+    Theorem~\ref{thm:ft_single} there is $X_k\in\GL_D(\C)$ with
+    $B^w=X_kA^wX_k^{-1}$ for every word $w$ of length $k$. Hence, for
+    $|w|=k$ and $0\le i<d$,
+    \begin{tnmath}
+        \[ \tn{ X_k & A : up[heavy]=w & X_k^{-1} & B : up=i } = \tn{ B : up[heavy]=w & B : up=i }
+            = \tn{ X_{k+1} & A : up[heavy]=w & A : up=i & X_{k+1}^{-1} } \]
+    \end{tnmath}
+    The matrices $A^w$ with $|w|=k$ span $\MN{D}$, so $A^w$ may be replaced by
+    $\Id$, which gives
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ X_{k+1} & A & X_{k+1}^{-1} } \]
+    \end{tnmath}
+\end{proof}
+
+%% ---------------------------------------------------------
+\section{Automorphisms of products of matrix algebras}%
+\label{sec:pi_algebra}
+%% ---------------------------------------------------------
+
+The $k$-th block ideal consists of the tuples that vanish outside the
+$k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}.
+
+\begin{lemma}[Each block ideal is an atom]\label{thm:block_ideal_atom}
+    \lean{TwoSidedIdeal.isAtom_blockIdeal}
+    \leanok
+
+    Let $R_0,\ldots,R_{r-1}$ be simple rings. Each block ideal $I_k$ is an
+    atom in the lattice of two-sided ideals of $\prod_{j=0}^{r-1} R_j$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Two-sided ideals of $\prod_{j=0}^{r-1} R_j$ are products of two-sided ideals, and
+    $I_k$ is the tuple with
+    $\top$ in the $k$-th coordinate and $\bot$ elsewhere, which is an atom.
+\end{proof}
+
+\begin{lemma}[Ring isomorphisms match block ideals]\label{thm:ring_perm}
+    \lean{TwoSidedIdeal.exists_blockEquiv_of_ringEquiv_pi_simple}
+    \leanok
+
+    Let $\{R_i\}_{i\in I}$ and $\{S_j\}_{j\in J}$ be two finite families of
+    simple rings. Every ring isomorphism
+    $T : \prod_{i\in I}R_i \to \prod_{j\in J}S_j$ determines an equivalence
+    $\sigma:I\simeq J$ such that $T$ maps the $i$-th block ideal onto the
+    $\sigma(i)$-th block ideal. In particular, an automorphism of one product
+    permutes its block ideals.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:block_ideal_atom}
+    By Lemma~\ref{thm:block_ideal_atom} the block ideals are the atoms of the two
+    lattices of two-sided ideals, and $T$ and $T^{-1}$ induce order isomorphisms.
+\end{proof}
+
+\begin{lemma}[Decomposition of automorphisms of $\prod \MN{D_k}$]\label{thm:pi_auto_decomp}
+    \lean{MPSTensor.algEquiv_pi_matrix_decomposition}
+    \leanok
+    Assume $D_k \ge 1$ for all~$k$.
+    Every $\C$-algebra automorphism $T$ of $\prod_{k=0}^{r-1} \MN{D_k}$
+    decomposes as per-block inner automorphisms followed by a block
+    permutation~$\pi$:
+    there exist $\pi \in S_r$ with $D_{\pi(k)} = D_k$
+    and invertible matrices $X_k \in \GL_{D_k}(\C)$ such that,
+    for every tuple $M = (M_0,\ldots,M_{r-1})$ and every block index~$k$,
+    $T(M)_{\pi(k)} = X_k M_k X_k^{-1}$,
+    where $T(M)_j$ denotes the $j$-th block component of $T(M)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ring_perm}
+    This is the standard decomposition for semisimple algebras (used
+    in~\cite[Section~IV.A]{Cirac2021Matrix} for MPS).
+    Lemma~\ref{thm:ring_perm} gives the permutation $\pi$, and
+    Theorem~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint} the matrix sizes
+    $D_{\pi(k)} = D_k$.
+    By Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} the
+    elements supported on one factor give an algebra automorphism of $\MN{D_k}$, which is
+    inner by Skolem--Noether (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}).
+\end{proof}
+
+\begin{remark}[Ring level versus algebra level]\label{rem:ring_vs_alg}
+    Lemma~\ref{thm:ring_perm} and
+    Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} use only
+    the ideals of $\prod_k R_k$.
+    Theorems~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint}
+    and~\ref{thm:pi_auto_decomp} need $\C$-algebra
+    automorphisms: they compare dimensions over $\C$, and Skolem--Noether is about
+    central simple $\C$-algebras.
+\end{remark}

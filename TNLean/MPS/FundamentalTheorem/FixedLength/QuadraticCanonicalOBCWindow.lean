@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPrescribedOBCWindow
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPrescribedOBCWindow
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
 import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
 
 /-!
@@ -14,7 +16,7 @@ The source canonical equations force the original OBC bond dimensions
 to be the actual physical cut ranks. The existing periodic cut-rank
 bound then derives the squared-bond common bound. Changing that bound
 retains the original bond spaces, site matrices and coefficient vector
-definitionally. The quadratic supplier therefore applies to the original
+definitionally. The quadratic theorem therefore applies to the original
 prescribed canonical representation, with no supplied squared-bond bound,
 canonical TI representative, nonzero-state premise or comparison gauge.
 
@@ -26,6 +28,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem thm:OBC-Vidal,
 MPSarchive.tex lines 431--458, and the first clause of Theorem 8,
 lines 1139--1169.
 -/
+
+@[expose] public section
 
 open MPTensor
 

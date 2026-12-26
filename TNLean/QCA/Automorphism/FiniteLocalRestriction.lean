@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.BipartiteLocalAlgebra
-import TNLean.QCA.Automorphism.FinitePropagation
-import TNLean.QCA.Automorphism.TranslationCovariance
+module
+
+public import TNLean.QCA.Automorphism.FinitePropagation
+public import TNLean.QCA.Automorphism.TranslationCovariance
 
 /-!
 # Finite-region restrictions of finite-propagation automorphisms
@@ -34,6 +35,8 @@ commute with every lattice translation.
 * Schumacher--Werner, quant-ph/0405174, Definition 1 and Lemma `lem:localrule`.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, lines 589--600 and 1251--1266.
 -/
+
+@[expose] public section
 
 namespace SpinSystem
 
@@ -100,7 +103,7 @@ region. -/
 theorem localRestriction_localInclusion (hω : PropagatesWithin ω 𝓝)
     {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra X Λ) :
     hω.localRestriction Γ (localInclusion hΛΓ A) =
-      localInclusion (SpinChain.regionSumset_mono_left 𝓝 hΛΓ) (hω.localRestriction Λ A) := by
+      localInclusion (Finset.add_subset_add_right hΛΓ) (hω.localRestriction Λ A) := by
   apply quasiLocalObservable_injective X (SpinChain.regionSumset Γ 𝓝)
   rw [hω.quasiLocalObservable_localRestriction,
     quasiLocalObservable_localInclusion,
@@ -112,28 +115,6 @@ theorem localRestriction_localInclusion (hω : PropagatesWithin ω 𝓝)
 noncomputable def localRestrictionRange (hω : PropagatesWithin ω 𝓝) (Λ : Finset ℤ) :
     StarSubalgebra ℂ (LocalAlgebra X (SpinChain.regionSumset Λ 𝓝)) :=
   (hω.localRestriction Λ).range
-
-/-- The defining finite-restriction equality after rewriting the target region along an
-identity for it. -/
-lemma quasiLocalObservable_transport_localRestriction
-    {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : SpinChain.regionSumset Λ 𝓝 = T) (A : LocalAlgebra X Λ) :
-    quasiLocalObservable X T (hT ▸ hω.localRestriction Λ A) =
-      ω (quasiLocalObservable X Λ A) := by
-  subst T
-  exact hω.quasiLocalObservable_localRestriction Λ A
-
-/-- Membership in a finite local image whose target region has been rewritten along an identity
-for it. -/
-lemma mem_transport_localRestrictionRange_iff
-    {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : SpinChain.regionSumset Λ 𝓝 = T) (A : LocalAlgebra X T) :
-    A ∈ hT ▸ hω.localRestrictionRange Λ ↔
-      ∃ A₀, A = hT ▸ hω.localRestriction Λ A₀ := by
-  subst T
-  change (∃ A₀, hω.localRestriction Λ A₀ = A) ↔
-    ∃ A₀, A = hω.localRestriction Λ A₀
-  constructor <;> rintro ⟨A₀, hA₀⟩ <;> exact ⟨A₀, hA₀.symm⟩
 
 /-- The source local algebra is star-algebra equivalent to the range of its finite-region
 restriction. -/
@@ -160,6 +141,8 @@ end PropagatesWithin
 end SpinSystem
 
 namespace SpinChain
+
+open SpinSystem
 
 namespace PropagatesWithin
 

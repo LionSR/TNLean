@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.ManyBody.Sites.ReplicaSwap
+import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
-import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-import QICLean.ManyBody.Sites.Lattice.Plane
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # The partially swapped doubled Hamiltonian at interaction range `R`
@@ -68,6 +70,8 @@ This is a finite-range extension of the polynomial-PEPS manuscript,
 from the area-law manuscript, `02-initial.tex`, lines 202–206.
 The whole-domain estimate in `SwappedPlaneInteraction` remains available.
 -/
+
+@[expose] public section
 
 open ManyBody (reindex_physicalBuffer_eq_place)
 
@@ -237,7 +241,7 @@ theorem supported_buffer_gaussian_integral (hq : 1 ≤ q) (hJ : 0 ≤ J)
     exact ManyBody.place_mem_supportedOperators _
   obtain ⟨hDs, hDn⟩ := h.swapped_doubled_boundary_bound hhJ hJ A
   have hVn : ‖V‖ ≤ ‖W‖ :=
-    (Matrix.l2_opNorm_reindex_equiv (g.symm.trans p) _).trans_le
+    (Matrix.l2_opNorm_reindex (g.symm.trans p) (g.symm.trans p) _).trans_le
       (Matrix.l2_opNorm_one_kronecker_le W)
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) R
@@ -253,60 +257,5 @@ theorem supported_buffer_gaussian_integral (hq : 1 ≤ q) (hJ : 0 ≤ J)
 
 end ManyBody.PlaneInteraction
 end
-
-end
-
-section
-
-open Matrix QuantumCircuit
-open scoped BigOperators Kronecker Matrix.Norms.L2Operator
-
-open ManyBody (AdmissibleSupport PlaneInteraction)
-
-namespace ManyBody.PlaneInteraction
-
-open TNLean.PEPS.Approximation
-
-/-- The edge-boundary norm estimate for the actual swapped doubled Hamiltonian.
-This finite-range extension combines polynomial-PEPS `02-information.tex`,
-lines 416–424 and 513–524, with the area-law crossing-support count in
-`02-initial.tex`, lines 202–206. The coefficient retains the diamond count
-`v_R = 1 + 2 R (R + 1)`. -/
-theorem swapped_doubled_boundary_bound_edgeBoundary
-    {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J : ℝ}
-    (h : PlaneInteraction Λ q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hJ : 0 ≤ J)
-    (A : Finset ↥Λ) :
-    let pr := Equiv.arrowProdEquivProdArrow ↥Λ (fun _ ↦ Fin q) fun _ ↦ Fin q
-    let p := pr.symm.trans (Equiv.arrowCongr (Equiv.refl ↥Λ) finProdFinEquiv)
-    let K := Matrix.reindex p p (doubledHamiltonian h.hamiltonian)
-    let F := Matrix.reindex p p (Matrix.reindex pr pr (ManyBody.pairSwapOp A))
-    ‖F * K * Fᴴ - K‖ ≤
-      swapBoundaryCoefficient R * ((1 + 2 * R * (R + 1) : ℕ) : ℝ) *
-        J * ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) := by
-  intro pr p K F
-  classical
-  have hsum := congrArg (Matrix.reindex p p)
-    (h.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing A)
-  simp only [← Matrix.coe_reindexRingEquiv, map_sum, map_sub, map_mul] at hsum
-  change F * K * Fᴴ - K = ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A,
-    (F * Matrix.reindex p p (doubledHamiltonian (h.term X)) * Fᴴ -
-      Matrix.reindex p p (doubledHamiltonian (h.term X))) at hsum
-  have hbound : ‖F * K * Fᴴ - K‖ ≤
-      ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card : ℝ) * (4 * J) :=
-    hsum.symm ▸ norm_sum_pairSwapOp_conj_pairedDoubled_sub_le A _ h.term fun X _ ↦ hhJ X
-  have hcard : ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card : ℝ) ≤
-      ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) *
-        (((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) := by
-    exact_mod_cast TNLean.PEPS.AreaLaw.card_crossingTerms_le_edgeBoundary Λ R A
-  refine hbound.trans ?_
-  calc
-    _ ≤ (((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) *
-        (((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ)) * (4 * J) :=
-      mul_le_mul_of_nonneg_right hcard (by positivity)
-    _ = _ := by
-      simp only [swapBoundaryCoefficient, Nat.cast_mul]
-      ring
-
-end ManyBody.PlaneInteraction
 
 end

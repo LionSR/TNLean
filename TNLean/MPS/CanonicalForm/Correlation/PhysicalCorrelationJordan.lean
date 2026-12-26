@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.RingTheory.Polynomial.Pochhammer
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Polynomial factors and finite transients in physical correlations
@@ -27,6 +28,8 @@ It also contains the following results.
 - arXiv:2011.12127, Section II.B.3, lines 433–441, with the Jordan correction
   documented in `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 section PhysicalCorrelationBinomial
 
@@ -66,9 +69,9 @@ theorem transfer_pairing_pow_binomial {D : ℕ}
   have hbin : F ((T ^ n) v) = ∑ j ∈ Finset.range (n + 1),
       (n.choose j : ℂ) * μ ^ (n - j) * F ((N ^ j) v) := by
     conv_lhs => rw [show T = N + μ • 1 by simp [N], hcomm.add_pow n]
-    simp only [LinearMap.sum_apply, map_sum, Module.End.mul_apply,
-      Module.End.natCast_apply, smul_pow, one_pow, LinearMap.smul_apply,
-      Module.End.one_apply, map_smul, map_nsmul]
+    simp only [LinearMap.sum_apply, map_sum, mul_apply_eq_comp,
+      natCast_apply_eq_smul, smul_pow, one_pow, LinearMap.smul_apply,
+      one_apply_eq_self, map_smul, map_nsmul]
     apply Finset.sum_congr rfl
     intro j _
     simp only [smul_eq_mul, nsmul_eq_mul]

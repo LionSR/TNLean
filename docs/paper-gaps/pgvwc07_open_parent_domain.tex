@@ -20,8 +20,8 @@ onto the complement of the corresponding two-site boundary range.
 The formalization constructs these projectors and their open
 sum, derives the adjacent coefficient sections from the actual kernel,
 reconstructs the full chain by the printed canonical adjoint method,
-and closes the singleton endpoint bonds. The dependent-physical-space
-continuation allows arbitrary physical dimensions at the different sites.
+and closes the singleton endpoint bonds. The physical and bond dimensions may
+differ from site to site throughout.
 Let $B^{[j]}_i\in M_{D_j,D_{j+1}}(\mathbb C)$ be the site matrices of an
 open chain of $N$ sites with $D_0=D_N=1$. Let $h_{j,j+1}$ be the local
 projector on the adjacent pair $j,j+1$, extended by the identity, and let
@@ -64,8 +64,7 @@ blocked sites. With this convention the formal conclusion
 (\ref{eq:pgvwc07_open_parent_domain_ground_state_line}) is Theorem~9 for
 arbitrary physical and bond dimensions. Uniqueness of the ground state is
 uniqueness of the ground-state line, as in the source's normalization step
-(lines~1233--1236). The intermediate statements for a common physical alphabet
-are special cases used in the proof, not a restriction of the final theorem.
+(lines~1233--1236).
 
 \section{Verdict}
 \textbf{Verdict: local correction, resolved.} The length bound $N\ge2$ is the
@@ -74,19 +73,10 @@ varying-bond open parent Hamiltonian has the normalized canonical state as its
 unique ground-state line, with arbitrary physical dimensions.
 
 \section{Formalization}
-The actual local terms and their kernel characterization are in
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingOBCProjectorKernel.lean}.
-The full-chain adjoint induction is in
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingOBCReconstruction.lean},
-and actual boundary-state annihilation is in
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingOBCBoundaryStates.lean}.
-The scalar-endpoint normalization and final kernel statements are in
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingOBCParentUniqueness.lean}.
-The actual dependent-physical-space parent, physical support extraction,
-common-alphabet comparison and final normalized state line are in
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingPhysicalParentHamiltonian.lean},
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingPhysicalKernelSupport.lean},
-\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingPhysicalKernelSupport.lean}, and
+The local terms, their sum and the characterization of its kernel are in
+\path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingPhysicalParentHamiltonian.lean}.
+The reconstruction along the chain, the normalized chain state and the final
+kernel statements are in
 \path{TNLean/MPS/ParentHamiltonian/OpenBoundary/VaryingPhysicalParentUniqueness.lean}.
 
 \bibliographystyle{alpha}

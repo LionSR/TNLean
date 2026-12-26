@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Compatibility of virtual comparisons across a regular cut
@@ -25,6 +28,8 @@ boundary; factorization into individual bond maps requires further work.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace TNLean.PEPS
@@ -32,9 +37,7 @@ namespace TNLean.PEPS
 variable {G Phys Out : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable [Fintype Phys] [Fintype Out]
 
-noncomputable local instance instInvertibleCardCutCompatibility :
-    Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 omit [Fintype Phys] [Fintype Out] in
 /-- Equal regular cut coefficients yield equal physical ranges on the

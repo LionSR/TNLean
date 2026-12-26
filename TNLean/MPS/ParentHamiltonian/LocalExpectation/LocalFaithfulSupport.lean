@@ -3,16 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
 import QICLean.Channel.Positive.PositiveConditionalExpectation
-import QICLean.Analysis.Optimization.SemidefiniteProgram
 import QICLean.Channel.Schwarz.Closure
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Faithfulness and finite MPS support
@@ -41,6 +40,8 @@ It also contains the following results.
   `MPSTensor.exists_quasiLocalExpectation_density_range_eq_map_groundSpace`: finite local densities
   and their MPS support.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -178,7 +179,7 @@ length zero are included.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and
 lines 1724--1738, where faithful generating data identify the local supports.
-See the module docstring for the supplied-generator scope and the end-to-end
+See the module docstring for the supplied-generator scope and the
 derivation from raw GVBS boundary limits in `GVBSMinimalGenerators`.
 
 ### Finite restrictions of faithful MPS states

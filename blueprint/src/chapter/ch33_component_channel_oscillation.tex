@@ -1,9 +1,8 @@
 % Source: OpenAI2026AreaLaw, 09-amplification.tex, lines 124--139,
 % openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% This leaf states exact finite component stabilization and the finite-shell
-% full-channel bound. It does not assert deterministic Poisson propagation.
+% This leaf states exact finite component stabilization.
 
-\section{Component support and full-channel oscillation}
+\section{Component support of local channels}
 \label{sec:qc_component_channel}
 
 Let $G$ be a graph on a finite set $I$, with extended graph distance
@@ -13,15 +12,13 @@ $N_l(a)=\{x\in I:d_G(a,x)\le l\}$.
 Let $R_a$ be the maximum distance from $a$ to a vertex in $C(a)$, or
 equivalently the maximum over all vertices after assigning zero to the
 distance from $a$ to an unreachable vertex.
-All distances are measured in $G$ itself; when $G$ is an induced-domain
-graph, no ambient distance is substituted.
+All distances are measured in $G$ itself, also when $G$ is an induced subgraph.
 
 \begin{lemma}[Stabilization of graph balls]
     \label{thm:qc_graph_ball_stabilization}
     \lean{ManyBody.graphBall_mono,
         ManyBody.notMem_graphBall_of_edist_eq_top,
-        ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le,
-        ManyBody.exists_graphBall_eq_reachable}
+        ManyBody.graphBall_eq_componentFinset}
     \leanok
     The balls $N_l(a)$ increase with $l$. Every $n\ge R_a$ satisfies
     $N_n(a)=C(a)$. If $d_G(a,y)=\infty$, then $y\notin N_n(a)$ for
@@ -29,11 +26,8 @@ graph, no ambient distance is substituted.
 \end{lemma}
 \begin{proof}
     \leanok
-    The implication $d_G(a,x)\le m\le n\Rightarrow d_G(a,x)\le n$
-    gives monotonicity of $N_l(a)$. Membership in a finite ball implies finite
-    distance and hence reachability from $a$; conversely, every reachable
-    vertex $x\in C(a)$ satisfies $d_G(a,x)\le R_a\le n$, whereas an infinite
-    distance cannot be bounded by any natural number.
+    A vertex of a finite ball is at finite distance from $a$, and every
+    $x\in C(a)$ satisfies $d_G(a,x)\le R_a\le n$.
 \end{proof}
 
 Let $q>0$, $\mathcal H=(\C^q)^{\otimes I}$, and let
@@ -50,81 +44,23 @@ For a positive contraction $k$ on $\mathcal H$, define its root channel by
     \label{eq:qc_component_root_channel}
 \end{align}
 The local channels are $\mathcal E_{k,l}=\mathcal E_{E_{N_l(a)}(k)}$.
-Their shells are $\Delta_0=\mathcal E_{k,0}-\mathrm{id}$ and
-$\Delta_{l+1}=\mathcal E_{k,l+1}-\mathcal E_{k,l}$.
 
 \begin{lemma}[Exact component localization]
     \label{thm:qc_component_channel_stabilization}
     \uses{def:qc_site_expectation}
     \lean{ManyBody.regionExpectation_graphBall_eq_of_component_support,
-        ManyBody.norm_sub_regionExpectation_graphBall_eq_zero_of_component_support,
-        ManyBody.localRootChannel_graphBall_eq_of_component_support,
-        ManyBody.exists_localRootChannel_graphBall_eq_of_component_support,
-        ManyBody.localRootChannelShell_graphBall_succ_eq_zero_of_component_support}
+        ManyBody.localRootChannel_graphBall_eq_of_component_support}
     \leanok
     Every physical operator $A$ supported on $C(a)$ satisfies
-    $E_{N_n(a)}(A)=A$ and $\|A-E_{N_n(a)}(A)\|=0$ for $n\ge R_a$.
+    $E_{N_n(a)}(A)=A$ for $n\ge R_a$.
     In particular, if $k$ is a positive contraction supported on $C(a)$,
-    then $\mathcal E_{k,n}(B)=\mathcal E_k(B)$ and
-    $\Delta_{n+1}(B)=0$ for all $n\ge R_a$ and all $B$.
-    The same radius works for every observable.
+    then $\mathcal E_{k,n}(B)=\mathcal E_k(B)$ for all $n\ge R_a$ and all $B$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:qc_graph_ball_stabilization,lem:qc_site_expectation_properties}
+    \uses{thm:qc_graph_ball_stabilization}
     For $n\ge R_a$, the ball $N_n(a)$ equals $C(a)$, so $E_{N_n(a)}$ fixes
     every operator supported on $C(a)$. Substituting $E_{N_n(a)}(k)=k$ into
     (\ref{eq:qc_component_root_channel}) identifies $\mathcal E_{k,n}$ with
-    $\mathcal E_k$, which makes both terms in $\Delta_{n+1}(B)$ equal to
-    $\mathcal E_k(B)$.
-\end{proof}
-
-For a real sequence $\varepsilon_l$, put $b_0=2$ and
-$b_{l+1}=4(\sqrt{\varepsilon_{l+1}}+\sqrt{\varepsilon_l})$.
-Write $d_y(B)$ for the physical-site oscillation of
-Definition~\ref{def:qc_site_oscillation}.
-
-\begin{lemma}[Finite-shell bound for the full channel]
-    \label{thm:qc_component_channel_increment}
-    \uses{def:qc_site_oscillation,thm:qc_component_channel_stabilization}
-    \lean{ManyBody.siteOscillation_spectatorRootChannel_le_of_component_support}
-    \leanok
-    As the finite-radius consequence of component support in
-    \cite{OpenAI2026AreaLaw} before choosing a decaying error bound,
-    suppose $0\le k\le1$, $k$ is supported on $C(a)$, and $n\ge R_a$.
-    If $\|k-E_{N_l(a)}(k)\|\le\varepsilon_l$ for every $l\le n$, then
-    \begin{align}
-        \label{eq:qc_component_increment}
-        d_y(\mathcal E_k(B))
-         & \le d_y(B)+2\sum_{0\le l\le n,\ d_G(a,y)\le l}
-        b_l\sum_{z\in N_l(a)}d_z(B).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:qc_graph_ball_stabilization,thm:qc_component_channel_stabilization,thm:al_channel_finite_increment}
-    Applying Lemma~\ref{thm:al_channel_finite_increment} to the increasing
-    regions $N_l(a)$ bounds $d_y(\mathcal E_{k,n}(B))$ by the right-hand side
-    of~(\ref{eq:qc_component_increment}).
-    Component localization then identifies $\mathcal E_{k,n}$ with
-    $\mathcal E_k$, while the condition $y\in N_l(a)$ is $d_G(a,y)\le l$.
-\end{proof}
-
-\begin{lemma}[No increase across components]
-    \label{thm:qc_component_channel_disconnected}
-    \uses{def:qc_site_oscillation,thm:qc_component_channel_stabilization}
-    \lean{ManyBody.siteOscillation_spectatorRootChannel_le_of_edist_eq_top}
-    \leanok
-    If $0\le k\le1$, $k$ is supported on $C(a)$, and
-    $d_G(a,y)=\infty$, then $d_y(\mathcal E_k(B))\le d_y(B)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:qc_graph_ball_stabilization,thm:qc_component_channel_stabilization,thm:al_root_channel_outside_oscillation}
-    At radius $R_a$, the local channel $\mathcal E_{k,R_a}$ equals the full
-    channel $\mathcal E_k$ and $y\notin N_{R_a}(a)$. By
-    Lemma~\ref{thm:al_root_channel_outside_oscillation}, $\mathcal E_{k,R_a}$
-    commutes with on-site unitary conjugation at $y$, and its contractivity
-    bounds each resulting commutator by its original norm, so taking the
-    supremum over unitaries at $y$ gives $d_y(\mathcal E_k(B))\le d_y(B)$.
+    $\mathcal E_k$.
 \end{proof}

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetPhase
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetPhase
 
 /-!
 # Rounded magnitudes and mixing angles for complex Givens steps
@@ -18,6 +20,8 @@ This verifies the Givens angle calculation in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -95,7 +99,7 @@ theorem toNat_complexModulusWord {w f : ℕ} {x y : BitVec w}
     have h := Nat.one_le_pow (f + 1) 2 (by decide : 0 < (2 : ℕ))
     omega
   have hq' : q < hi ^ 2 := hq.trans_lt (Nat.pow_lt_pow_left (Nat.lt_succ_self _) (by decide))
-  have hhi' : hi < 2 ^ w := (by nlinarith : hi ≤ hi ^ 2).trans_lt hw
+  have hhi' : hi < 2 ^ w := (by nlinarith only : hi ≤ hi ^ 2).trans_lt hw
   have ht : 2 < 2 ^ w := hhi.trans_lt hhi'
   have hx : x.toNat * x.toNat < 2 ^ w := by
     rw [← sq x.toNat]
@@ -180,7 +184,7 @@ theorem norm_mixingAngleWord_sub_le (p : ℕ) (ar ai br bi : BitVec (2 * p + 15)
       norm_num
       ring
     rw [hw']
-    nlinarith
+    nlinarith only [hS2]
   have hA := toNat_complexModulusWord (x := ar) (y := ai)
     (by rw [hscale]; exact componentSquares_le_of_norm_le hS0 ha) hw
   have hB := toNat_complexModulusWord (x := br) (y := bi)
@@ -274,7 +278,6 @@ theorem norm_givensEuler_of_words_sub_le (p : ℕ) (ar ai br bi : BitVec (2 * p 
   have ha0 : a ≠ 0 := norm_ne_zero_iff.mp (hs.trans_le hsa).ne'
   change ‖givensEuler (signedAngleValue α nai) (signedAngleValue β nbi) θ - givensPair a b‖ ≤ _
   refine (norm_givensEuler_sub_givensPair_le a b ha0 α₀ β₀ _ _ θ hα₀ hβ₀).trans ?_
-  have hα' : ‖signedAngleValue α nai - α₀‖ ≤ (1 / 2 : ℝ) ^ p := hα
   have hβ' : ‖signedAngleValue β nbi - β₀‖ ≤ (1 / 2 : ℝ) ^ p := hβ
   linarith
 

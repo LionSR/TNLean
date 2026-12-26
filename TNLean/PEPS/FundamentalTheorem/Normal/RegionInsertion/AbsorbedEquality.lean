@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateReconcile
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # The region-level absorbed plain equality from the per-edge conjugation identity
@@ -12,7 +14,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateReconcile
 This file performs the first step of the normal PEPS Fundamental Theorem's final comparison
 on a single comparison region: it turns the per-edge gauge's *conjugation*-form region-inserted
 coefficient identity into the *absorbed plain* equality the region comparison
-`regionComplement_comparison` consumes (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+`regionComplement_comparison` consumes (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 The per-edge gauge engine delivers, at a region `R` with single boundary edge `f`, the
@@ -20,7 +22,7 @@ conjugation form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff B R f (Z · M · Z⁻¹)`
 
-(`exists_regionEdgeGauge_torus_coeff`, the witness field `EdgeCoeffIdentityWitness.hidZ`).  The
+(`exists_regionEdgeGauge_of_blockingData`, `HasConjugateEdgeInsertion`).  The
 region comparison wants instead the *absorbed* form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff (applyGauge B X) R f M`
@@ -38,14 +40,11 @@ the conjugation `Xᵀ · orient(·) · (X⁻¹)ᵀ` from
 be the orientation-adapted transpose of the engine gauge:
 when `f`'s left endpoint lies in `R`, `X = (Zᵀ)`, so the two transposes cancel;
 otherwise `X = Z⁻¹`, so the outer transpose flips the conjugation onto the same
-form.  This is the region analogue of the edge-level absorbed equality
-`post_absorption_edge_insertion_equality`, whose absorbed gauge is likewise the
-transposed engine gauge.
+form.
 
-The single absorbing matrix is region/orientation-dependent at `f`; assembling
-these into one orientation-uniform absorbing family on the torus is the open
-obligation 5 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.  This file
-supplies the per-region step.
+The absorbing matrix depends on the side of `f` on which the region lies.  One absorbing
+family for all edges of the torus is constructed in
+`TNLean/PEPS/FundamentalTheorem/Torus/TorusAbsorbedCovariance.lean`.
 
 ## References
 
@@ -54,6 +53,8 @@ supplies the per-region step.
   3, proof of Theorem 3, lines 1519--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -74,8 +75,8 @@ cancel) and the inverse of `Z` otherwise (so the outer transpose flips
 the conjugation back). -/
 noncomputable def absorbedBoundaryGauge (B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ) : GL (Fin (B.bondDim f.1)) ℂ :=
-  if f.1.1.1 ∈ R then glTranspose Z else Z⁻¹
+    (Z : GL (Fin (B.bondDim f.val)) ℂ) : GL (Fin (B.bondDim f.val)) ℂ :=
+  if f.val.val.1 ∈ R then glTranspose Z else Z⁻¹
 
 omit [Fintype V] in
 /-- The matrix reconciliation behind the absorbed equality.  Conjugating `N`
@@ -83,20 +84,20 @@ by `Xᵀ · orient(·) · (X⁻¹)ᵀ` with `X` the orientation-adapted
 absorbing gauge of `Z` reproduces the engine's `Z · N · Z⁻¹` conjugation. -/
 theorem regionEdgeOrient_absorbedBoundaryGauge (B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :
     regionEdgeOrient (G := G) B R f
         ((absorbedBoundaryGauge (G := G) B R f Z :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)ᵀ *
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)ᵀ *
           regionEdgeOrient (G := G) B R f N *
           ((absorbedBoundaryGauge (G := G) B R f Z :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)⁻¹)ᵀ) =
-      (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := by
-  have hdetZ : IsUnit (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ).det :=
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)⁻¹)ᵀ) =
+      (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
+  have hdetZ : IsUnit (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp Z.isUnit
   unfold absorbedBoundaryGauge regionEdgeOrient
-  by_cases h : f.1.1.1 ∈ R
+  by_cases h : f.val.val.1 ∈ R
   · -- Orientation is the identity; `X = glTranspose Z` so `Xᵀ = Z` and `(X⁻¹)ᵀ = Z⁻¹`.
     simp only [ite_eq_left h, glTranspose_coe, Matrix.GeneralLinearGroup.coe_inv,
       Matrix.transpose_transpose, Matrix.transpose_nonsing_inv]
@@ -115,42 +116,42 @@ identity at a region `R` with single boundary edge `f` --- `A` inserting `M` mat
 absorbing gauge `absorbedBoundaryGauge` at `f` (and an arbitrary invertible matrix on every other
 edge, since only the gauge on `f` enters `regionInsertedCoeff … f`).
 
-This is the region analogue of `post_absorption_edge_insertion_equality`: the conjugation-form
+The conjugation-form
 coefficient identity becomes the absorbed plain equality.  The matrix reconciliation is
 `regionEdgeOrient_absorbedBoundaryGauge`; the bond cancellation is
 `regionInsertedCoeff_applyGauge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hbd : A.bondDim = B.bondDim)
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (hXf : X f.1 = absorbedBoundaryGauge (G := G) B R f Z)
-    (hid : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hXf : X f.val = absorbedBoundaryGauge (G := G) B R f Z)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
+              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M *
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) (applyGauge B X) R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ := by
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ := by
   -- Apply the gauge-absorption identity with the gauge on `f` chosen as the
   -- orientation-adapted absorber.
   rw [regionInsertedCoeff_applyGauge B R X f
-    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ]
+    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ]
   -- The engine identity on the left.
   rw [hid M σ τ]
   -- Reconcile the two conjugation forms.
   rw [hXf, regionEdgeOrient_absorbedBoundaryGauge B R f Z
-    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M)]
+    (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M)]
 
 /-! ### From the region absorbed equality to the edge-level absorbed equality
 
@@ -166,7 +167,7 @@ so it transports to every region with `f` on its boundary. -/
 /-- Restricting a global physical configuration to a region and its complement and gluing back
 recovers the global configuration. -/
 theorem assembleRegionσ_restrict (R : Finset V) (σ : V → Fin d) :
-    assembleRegionσ (V := V) (d := d) R (fun w => σ w.1) (fun w => σ w.1) = σ := by
+    assembleRegionσ (V := V) (d := d) R (fun w => σ w.val) (fun w => σ w.val) = σ := by
   funext w
   by_cases h : w ∈ R
   · rw [assembleRegionσ, dite_eq_left h]
@@ -186,23 +187,23 @@ of the assembled configuration with the orientation-corrected matrix; cancelling
 and running over the assembled configurations and the orientation involution gives the edge-level
 identity over the bare edge `f.1`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem edgeInsertedCoeff_eq_applyGauge_of_region (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hbd : A.bondDim = B.bondDim)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e)
-    (hregion : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hregion : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) (applyGauge B X) R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ)
-    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
-    edgeInsertedCoeff (G := G) A f.1 σ N =
-      edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) := by
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ)
+    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
+    edgeInsertedCoeff (G := G) A f.val σ N =
+      edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) := by
   classical
   let : DecidableEq V := LinearOrder.toDecidableEq
   -- The interior multiplicity is shared and positive.
@@ -217,32 +218,32 @@ theorem edgeInsertedCoeff_eq_applyGauge_of_region (A B : Tensor G d) (R : Finset
   -- Evaluate the region absorbed equality at the orientation-corrected matrix and the assembled
   -- configuration, and read both sides through the region-to-edge identity.
   have hkey := hregion (regionEdgeOrient (G := G) A R f N)
-    (fun w => σ w.1) (fun w => σ w.1)
+    (fun w => σ w.val) (fun w => σ w.val)
   rw [regionInsertedCoeff_eq_smul_edgeInsertedCoeff A R f
       (regionEdgeOrient (G := G) A R f N),
     regionInsertedCoeff_eq_smul_edgeInsertedCoeff (applyGauge B X) R f
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
         (regionEdgeOrient (G := G) A R f N))
-      (fun w => σ w.1) (fun w => σ w.1)] at hkey
+      (fun w => σ w.val) (fun w => σ w.val)] at hkey
   -- The orientation is an involution, so the corrected matrices unwind on both sides.
   rw [regionEdgeOrient_regionEdgeOrient A R f] at hkey
   -- The bond dimension of `applyGauge B X` at `f.1` is that of `B`, so the two orientations agree.
   have horient : regionEdgeOrient (G := G) (applyGauge B X) R f
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
         (regionEdgeOrient (G := G) A R f N)) =
-        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N := by
+        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N := by
     rw [regionEdgeOrient_applyGauge]
-    by_cases h : f.1.1.1 ∈ R
+    by_cases h : f.val.val.1 ∈ R
     · rw [show regionEdgeOrient (G := G) B R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
             (regionEdgeOrient (G := G) A R f N)) =
-          Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+          Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
             (regionEdgeOrient (G := G) A R f N) from ite_eq_left h,
         show regionEdgeOrient (G := G) A R f N = N from ite_eq_left h]
     · rw [show regionEdgeOrient (G := G) B R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
             (regionEdgeOrient (G := G) A R f N)) =
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
             (regionEdgeOrient (G := G) A R f N)).transpose from ite_eq_right h,
         show regionEdgeOrient (G := G) A R f N = N.transpose from ite_eq_right h]
       ext i j
@@ -267,7 +268,7 @@ multiplies the edge-level identity back up by the (shared) interior multiplicity
 the two directions express the region-independence the route note records: the absorbed plain
 equality over any region follows from the single edge-level identity at the boundary edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_edge (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)
@@ -277,37 +278,38 @@ theorem regionInsertedCoeff_eq_applyGauge_of_edge (A B : Tensor G d)
       edgeInsertedCoeff (G := G) A e σ N =
         edgeInsertedCoeff (G := G) (applyGauge B X) e σ
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd e)) N))
-    (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (hfe : f.1 = e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
+      (hfe : f.val = e)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) (applyGauge B X) R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ := by
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ := by
   let : DecidableEq V := LinearOrder.toDecidableEq
   subst hfe
   -- Read both region coefficients through the region-to-edge identity.
   rw [regionInsertedCoeff_eq_smul_edgeInsertedCoeff A R f M σ τ,
     regionInsertedCoeff_eq_smul_edgeInsertedCoeff (applyGauge B X) R f
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ]
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ]
   -- The interior multiplicities agree (gauge preserves bond dimensions, `A.bondDim = B.bondDim`).
   rw [regionInteriorBondProd_congr A (applyGauge B X) R hbd]
   congr 1
   -- The orientation of the reindexed `M` matches the reindex of the oriented `M`.
   have horient : regionEdgeOrient (G := G) (applyGauge B X) R f
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) =
-        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1))
+      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) =
+        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))
           (regionEdgeOrient (G := G) A R f M) := by
     rw [regionEdgeOrient_applyGauge]
-    by_cases h : f.1.1.1 ∈ R
+    by_cases h : f.val.val.1 ∈ R
     · rw [show regionEdgeOrient (G := G) B R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) =
-          Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M from ite_eq_left h,
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) =
+          Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M from ite_eq_left h,
         show regionEdgeOrient (G := G) A R f M = M from ite_eq_left h]
     · rw [show regionEdgeOrient (G := G) B R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) =
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) =
           (Matrix.reindexAlgEquiv ℂ ℂ
-            (finCongr (congr_fun hbd f.1)) M).transpose from ite_eq_right h,
+            (finCongr (congr_fun hbd f.val)) M).transpose from ite_eq_right h,
         show regionEdgeOrient (G := G) A R f M = M.transpose from ite_eq_right h]
       ext i j
       rfl

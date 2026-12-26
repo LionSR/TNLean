@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # Restricting a group of matrix product operators along a homomorphism
@@ -44,6 +46,8 @@ subgroups of order two.
   *Symmetry defects and gauging for quantum states with matrix product unitary symmetries*,
   `main.tex` lines 1403--1546 (fusion tensors, the three-cocycle `ω` and its gauge freedom).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

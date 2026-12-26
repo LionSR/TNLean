@@ -10,96 +10,62 @@
     \emph{rectangular mixed transfer operator}) is the linear map
     $F_{AB}^{\mathrm{rect}}:
         M_{D_1\times D_2}(\C)\to M_{D_1\times D_2}(\C)$ defined by
-    \begin{align}
-        F_{AB}^{\mathrm{rect}}(X)
-         & :=\sum_{i=0}^{d-1}A^iX(B^i)^\dagger.
-        \label{eq:spectral_mixed_transfer_rect}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            F_{AB}^{\mathrm{rect}}(X) = \tn{ A & X) \\ \bar B & } \label{eq:spectral_mixed_transfer_rect}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
-The self-transfer identity $F_{AA}=\E_A$, the iterated word expansion of
-$F_{AB}$, and the trace-expansion lemma over matrix units are proved in
+The identity $F_{AA}=\E_A$, the expansion of the powers of
+$F_{AB}$ in words, and the trace expansion over matrix units are proved in
 Section~\ref{sec:app_spectral_mixed_trace}.
 
 \section{MPV overlap as transfer trace}
-
-The overlap $O_{AB}(N)=\sum_{\sigma\in\{0,\ldots,d{-}1\}^N}
-    V^{(N)}(A)_\sigma\overline{V^{(N)}(B)_\sigma}$ (\ref{eq:mps_overlap})
-coincides with the operator trace of the $N$-th power of the mixed transfer
-operator.
 
 \begin{lemma}[Overlap equals transfer trace]\label{thm:overlap_trace}
     \lean{MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap}
     \leanok
     \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ and $B$ of bond dimension $D\geq1$,
-    \begin{align}
-        O_{AB}(N)
-         & =\Tr(F_{AB}^N).
-        \label{eq:spectral_overlap_trace}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:overlap_trace_rect}
-    Setting $D_1=D_2=D$ in Lemma~\ref{thm:overlap_trace_rect} gives the
-    identity.
-\end{proof}
-
-\begin{lemma}[Rectangular overlap as transfer trace]\label{thm:overlap_trace_rect}
-    \lean{MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap}
-    \leanok
-    \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ of bond dimension $D_1\geq1$ and $B$ of bond
-    dimension $D_2\geq1$,
-    \begin{align}
-        O_{AB}(N)
-         & =\Tr((F_{AB}^{\mathrm{rect}})^N).
-        \label{eq:spectral_overlap_trace_rect}
-    \end{align}
+    For tensors $A$ of bond dimension $D_1$ and $B$ of bond
+    dimension $D_2$,
+    \begin{tnmath}
+        \begin{equation}
+            O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }
+            = \Tr\Bigl[\Bigl(\ \tn{ A \\ \bar B }\ \Bigr)^{\!N}\,\Bigr]
+            =\Tr((F_{AB}^{\mathrm{rect}})^N) \label{eq:spectral_overlap_trace}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mixed_pow}
-    Section~\ref{sec:app_spectral_mixed_trace} expands the operator trace
-    over the rectangular matrix-unit basis $E_{pq}$, $0\leq p\leq D_1-1$,
-    $0\leq q\leq D_2-1$ (Lemma~\cite[``Trace expansion over matrix units'']{QICLean2026Blueprint}), and
-    the transfer power by words (Lemma~\ref{thm:mixed_pow}); reassembling
-    the sums over matrix-unit indices gives
-    \begin{align}
-        \Tr((F_{AB}^{\mathrm{rect}})^N)
-         & =\sum_\sigma
-        \tr(A^\sigma)\overline{\tr(B^\sigma)}
-        =\sum_\sigma
-        V^{(N)}(A)_\sigma\overline{V^{(N)}(B)_\sigma}
-        =O_{AB}(N).
-        \notag
-    \end{align}
+    Each of the $N$ columns is the mixed transfer operator.
+    Section~\ref{sec:app_spectral_mixed_trace} expands the operator trace over the rectangular matrix units
+    $E_{pq}$ (Lemma~\cite[``Trace expansion over matrix units'']{QICLean2026Blueprint}) and the transfer power by words
+    (Lemma~\ref{thm:mixed_pow}).
 \end{proof}
 
 \section{Eigenvalue bound and transfer-operator gap}
 
-For trace-preserving Kraus maps, every eigenvalue of the rectangular mixed
-transfer operator has modulus at most $1$. When the spectral radius reaches $1$,
-Kadison--Schwarz rigidity (\cite[Theorem~5.3]{Wolf2012Quantum}) applied to a block
+Every eigenvalue of the mixed transfer operator of two trace-preserving tensors has modulus at most $1$. If the modulus
+$1$ occurs,
+Kadison--Schwarz rigidity (\cite[Theorem~5.3]{Wolf2012Quantum}) for a block
 embedding of the eigenvector forces gauge-phase equivalence between two injective
-(or irreducible trace-preserving) tensors.
+(or irreducible) tensors.
 
 \begin{lemma}[Eigenvalue bound]\label{thm:eigenvalue_bound}
     \lean{Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP}
     \leanok
     \uses{def:mixed_transfer_rect}
     Let $A$ and $B$ be normalized MPS tensors of bond dimensions
-    $D_1\geq1$ and $D_2\geq1$ (in particular $D_1=D_2=D$). Every eigenvalue
+    $D_1$ and $D_2$ (in particular $D_1=D_2=D$). Every eigenvalue
     $\mu$ of $F_{AB}^{\mathrm{rect}}$ satisfies $|\mu|\leq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $F_{AB}^{\mathrm{rect}}$ is the mixed Kraus map of the two matrix
-    families and the normalizations of $A$ and $B$ are its two trace-preserving
-    hypotheses, the bound follows directly from the companion quantum-channel
-    theorem~\cite[``Eigenvalue bound for a trace-preserving mixed Kraus map'']{QICLean2026Blueprint}.
+    This is the bound for the mixed Kraus map of two trace-preserving
+    families~\cite[``Eigenvalue bound for a trace-preserving mixed Kraus map'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Spectral radius bound]\label{thm:spectral_radius_le_one}
@@ -112,8 +78,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}\leanok
     \uses{thm:eigenvalue_bound}
-    The spectral radius is the maximum of $|\mu|$ over the eigenvalues, and
-    each satisfies $|\mu|\leq1$ by Lemma~\ref{thm:eigenvalue_bound}.
+    By Lemma~\ref{thm:eigenvalue_bound}, since the spectral radius is the maximum of $|\mu|$ over the eigenvalues.
 \end{proof}
 
 \begin{theorem}[Spectral radius $\ge 1$ implies gauge-phase equivalence]%
@@ -128,89 +93,21 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}
     \leanok
-    \uses{thm:spectral_radius_le_one,def:gauge_phase_equiv,thm:qpf,thm:simplicity}
-    Since $\rho_{\spec}(F_{AB})\leq1$ by
-    Lemma~\ref{thm:spectral_radius_le_one}, the hypothesis gives an
-    eigenvalue $\mu$ with $|\mu|=1$ and a nonzero eigenvector $X$ satisfying
-    $F_{AB}(X)=\mu X$. The proof proceeds in five steps, elaborated in
-    Section~\ref{sec:app_spectral_rigidity}.
-
-    \emph{Step~1 (Separate gauging).}
-    Theorem~\ref{thm:qpf} provides positive definite fixed points $\rho_A$ and
-    $\rho_B$ of $\E_A$ and $\E_B$, and
-    Theorem~\cite[``Right-canonical (unital) gauge'']{QICLean2026Blueprint}
-    gauges the tensors separately to unital Kraus families
-    $A'^i=\rho_A^{-1/2}A^i\rho_A^{1/2}$ and $B'^i=\rho_B^{-1/2}B^i\rho_B^{1/2}$,
-    with rescaled eigenvector $X'=\rho_A^{-1/2}X\rho_B^{-1/2}$.
-
-    \emph{Step~2 (Block Kraus family and off-diagonal embedding).}
-    The block matrices
-    \begin{align}
-        C^i
-         & :=
-        \begin{pmatrix}
-            A'^i & 0    \\
-            0    & B'^i
-        \end{pmatrix},
-         &
-        Y
-         & :=
-        \begin{pmatrix}
-            0 & X' \\
-            0 & 0
-        \end{pmatrix}
-        \notag
-    \end{align}
-    define a unital Kraus family $\{C^i\}$ on $\MN{2D}$ satisfying
-    $E_C(Y)=\mu Y$.
-
-    \emph{Step~3 (Kadison--Schwarz equality and Kraus relations).}
-    The positive definite fixed points of the adjoint maps give a faithful
-    weighted trace for the block map. Applying the Kadison--Schwarz
-    inequality to $Y$ and pairing its positive semidefinite gap with this
-    fixed point shows that the gap vanishes. The Kraus relation of
-    the corresponding theorem in the companion quantum-channel volume~\cite[``KS equality implies Kraus commutation'']{QICLean2026Blueprint} then gives
-    $Y(C^i)^\dagger=\mu(C^i)^\dagger Y$. Applying the same argument to the
-    complementary product gives $C^iY=\mu YC^i$.
-
-    \emph{Step~4 (Intertwining identity and invertibility).}
-    Expanding the block relations from Step~3 gives
-    \begin{align}
-        X'(B'^i)^\dagger
-         & =\mu(A'^i)^\dagger X',
-         &
-        A'^iX'
-         & =\mu X'B'^i.
-        \notag
-    \end{align}
-    The corresponding multiplicative identities make $X'^\dagger X'$ and
-    $X'X'^\dagger$ nonzero positive semidefinite fixed points of the
-    appropriate transfer maps. Injectivity upgrades them to positive
-    definite matrices, so $X'$ is invertible.
-
-    \emph{Step~5 (Skolem--Noether conclusion).}
-    The intertwining identity and invertibility of $X'$ give an algebra
-    isomorphism between the full matrix algebras generated by the two
-    families. By Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}, this isomorphism is inner.
-    Undoing the separate gauges gives
-    $B^i=\overline{\mu}XA^iX^{-1}$ for every $i$, which is the gauge-phase
-    relation (\ref{eq:mps_gauge_phase_equiv}).
-
-    The gauging is applied separately to $\E_A$ and $\E_B$; the mixed
-    transfer map $F_{AB}$ need not be simultaneously unital and
-    trace-preserving.
+    \uses{def:irreducible_tensor,thm:modulus_one_gauge_irr_tp}
+    A subspace invariant under all matrices of an injective tensor is invariant
+    under $\MN{D}$, hence trivial. Injective tensors are therefore irreducible,
+    and Lemma~\ref{thm:modulus_one_gauge_irr_tp} applies.
 \end{proof}
 
 \begin{remark}[Two gauge conventions]\label{rem:gauge_conventions}\leanok
-    The right-canonical gauge used here,
-    $A'^i=\rho^{-1/2}A^i\rho^{1/2}$, makes $\{A'^i\}$ a unital Kraus family:
-    $\sum_iA'^i(A'^i)^\dagger=\Id$. The convention
-    $\widetilde A^i=\rho^{1/2}A^i\rho^{-1/2}$ makes the family
-    trace-preserving:
-    $\sum_i(\widetilde A^i)^\dagger\widetilde A^i=\Id$.
-    Both conventions appear in practice: the unital form is used in the
-    transfer-operator gap proof above, while the trace-preserving form is used
-    in the canonical-form reduction of Chapter~\ref{ch:canonical}.
+    Let $\rho$ and $\sigma$ be positive definite fixed points of $\E_A$ and of its adjoint. The first gives a unital gauge, which is used for the transfer-operator gap, and the second gives a trace-preserving gauge, which is used in Chapter~\ref{ch:canonical}:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A' } & = \tn{ \rho^{-1/2} & A & \rho^{1/2} } & \tn{ A' & ) \\ \bar A' & } & = \tn{ ) } \\
+            \tn{ \widetilde A } & = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } &
+            \tn{ ( & \widetilde A \\ & \overline{\widetilde A} } & = \tn{ ( }
+        \end{align*}
+    \end{tnmath}
 \end{remark}
 
 \begin{lemma}[Strict transfer-operator gap]\label{thm:transfer_operator_gap}
@@ -223,9 +120,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}\leanok
     \uses{thm:spectral_radius_le_one,thm:modulus_one_gauge}
-    Lemma~\ref{thm:spectral_radius_le_one} gives
-    $\rho_{\spec}(F_{AB})\leq1$. Equality would imply gauge-phase equivalence
-    by Theorem~\ref{thm:modulus_one_gauge}, contradicting the hypothesis.
+    This follows from Lemma~\ref{thm:spectral_radius_le_one} and Theorem~\ref{thm:modulus_one_gauge}.
 \end{proof}
 
 \section{Transfer-operator gap --- rectangular case}
@@ -238,31 +133,24 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
     Let $A$ and $B$ be injective tensors of bond dimensions $D_1$ and $D_2$.
     If there are $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$ and $\mu\in\C$
     such that, for every physical index $i$,
-    \begin{align}
-        X(B^i)^\dagger
-         & =\mu(A^i)^\dagger X,
-        \label{eq:spectral_rect_intertwining_adj} \\
-        A^iX
-         & =\mu XB^i,
-        \label{eq:spectral_rect_intertwining_fwd}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ X & B^\dagger } & = \mu\,\tn{ A^\dagger & X }, \label{eq:spectral_rect_intertwining_adj} \\
+            \tn{ A & X } & = \mu\,\tn{ X & B }, \label{eq:spectral_rect_intertwining_fwd}
+        \end{align}
+    \end{tnmath}
     then $D_1=D_2$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:injective}
-    Relation~(\ref{eq:spectral_rect_intertwining_adj}) shows that
-    $\ker(X)$ is invariant under every $(B^i)^\dagger$: if $Xv=0$, then
-    $X(B^i)^\dagger v=\mu(A^i)^\dagger Xv=0$. Since the $\{B^i\}$ span the
-    full matrix algebra, so do the $\{(B^i)^\dagger\}$ (conjugate
-    transposition is a conjugate-linear bijection and therefore preserves
-    complex linear spans), so
-    $\ker(X)$ is invariant under every matrix; injectivity of the resulting
-    map forces $\ker(X)=0$, giving $D_2\leq D_1$. Taking adjoints of
-    (\ref{eq:spectral_rect_intertwining_fwd}) gives $X^\dagger(A^i)^\dagger=\overline\mu(B^i)^\dagger
-        X^\dagger$, so the same argument applied to $X^\dagger$ shows
-    $\ker(X^\dagger)$ is invariant under every $(A^i)^\dagger$ and hence
-    trivial, giving $D_1\leq D_2$.
+    Let $Xv=0$. By (\ref{eq:spectral_rect_intertwining_adj}),
+    \begin{tnmath}
+        \[ \tn{ X & B^\dagger & |v\rangle } = \mu\,\tn{ A^\dagger & X & |v\rangle } = 0, \]
+    \end{tnmath}
+    so $\ker(X)$ is invariant under every $(B^i)^\dagger$. Since the $B^i$ span the full matrix algebra, so do the
+    $(B^i)^\dagger$, and $\ker(X)$ is invariant under every matrix. As $X\neq0$, this forces $\ker(X)=0$ and $D_2\leq D_1$.
+    Taking adjoints of (\ref{eq:spectral_rect_intertwining_fwd}), the same argument for $X^\dagger$ gives $D_1\leq D_2$.
 \end{proof}
 
 \begin{lemma}[Rectangular transfer-operator gap]\label{thm:transfer_operator_gap_rect}
@@ -300,18 +188,11 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
     dimensions $D_1$ and $D_2$, respectively. If
     $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$, then, for every
     $X\in M_{D_1\times D_2}(\C)$,
-    \begin{align}
-        (F_{AB}^{\mathrm{rect}})^n(X)\longrightarrow0.
-        \notag
-    \end{align}
+    $(F_{AB}^{\mathrm{rect}})^n(X)\to0$.
 \end{lemma}
 
 \begin{proof}\leanok
-
-    The Gelfand formula implies convergence of
-    $(F_{AB}^{\mathrm{rect}})^n$ to zero in operator norm. Evaluation at a
-    fixed rectangular matrix is continuous, and therefore preserves this
-    limit.
+    By the Gelfand formula $(F_{AB}^{\mathrm{rect}})^n$ converges to zero in operator norm, hence on every $X$.
 \end{proof}
 
 \begin{lemma}[Rectangular overlap decay]\label{thm:overlap_decay_rect}
@@ -323,47 +204,32 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace_rect}
-    The gap $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$ from
-    Lemma~\ref{thm:transfer_operator_gap_rect} and
-    Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint} imply operator-norm convergence
-    $(F_{AB}^{\mathrm{rect}})^N\to0$, so its operator trace tends to zero.
-    The identity (\ref{eq:spectral_overlap_trace_rect}) therefore gives
-    $O_{AB}(N)\to0$.
+    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace}
+    By Lemma~\ref{thm:transfer_operator_gap_rect} and
+    Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint},
+    $(F_{AB}^{\mathrm{rect}})^N\to0$, and with it the trace (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \section{MPV overlap decay}
 
-The spectral radius on complex Banach algebras satisfies two standard
-identities used in the overlap and fixed-point analysis.
-
-\begin{lemma}[Spectral radius under nonzero scaling]%
+\begin{lemma}[Spectral radius under scaling]%
     \label{thm:spectral_radius_smul}
     \lean{spectralRadius_smul}
     \leanok
-    Let $a$ belong to a complex Banach algebra and let $c\in\C\setminus\{0\}$.
-    Then
-    \begin{align}
-        \rho_{\spec}(ca) & =|c|\,\rho_{\spec}(a).
-        \notag
-    \end{align}
+    Let $a$ belong to a complex normed algebra and let $c\in\C$.
+    Then $\rho_{\spec}(ca)=|c|\,\rho_{\spec}(a)$.
 \end{lemma}
 
 \begin{proof}\leanok
     Multiplication by $c$ sends the spectrum of $a$ onto the spectrum of
-    $ca$. Taking the supremum of the moduli of the spectral values gives the
-    formula.
+    $ca$; for $c=0$ both sides vanish.
 \end{proof}
 
 \begin{lemma}[Spectral radius of a nonzero idempotent]%
     \label{thm:idempotent_spectral_radius_one}
     \lean{IsIdempotentElem.spectralRadius_eq_one_of_ne_zero}
     \leanok
-    Let $a$ be a nonzero element of a complex normed algebra. If $a^2=a$, then
-    \begin{align}
-        \rho_{\spec}(a) & =1.
-        \notag
-    \end{align}
+    Let $a$ be a nonzero element of a complex normed algebra. If $a^2=a$, then $\rho_{\spec}(a)=1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -373,23 +239,18 @@ identities used in the overlap and fixed-point analysis.
     contained in $\{0,1\}$.
 \end{proof}
 
-The Banach-algebra fact that powers below unit spectral radius vanish is
-proved in Section~\ref{sec:app_spectral_decay}.
-
 \begin{lemma}[An idempotent below unit spectral radius vanishes]%
     \label{lem:idempotent_spectral_radius_zero}
     \lean{IsIdempotentElem.eq_zero_of_spectralRadius_lt_one}
     \leanok
-    Let $a$ be an element of a complex Banach algebra with $a^2=a$ and
+    Let $a$ be an element of a complex normed algebra with $a^2=a$ and
     $\rho_{\spec}(a)<1$. Then $a=0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-
-    Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint} gives $a^n\to0$.
-    Idempotence gives $a^{n+1}=a$ for every $n$, so uniqueness of limits
-    yields $a=0$.
+    \uses{thm:idempotent_spectral_radius_one}
+    By Lemma~\ref{thm:idempotent_spectral_radius_one}, a nonzero idempotent has spectral radius one.
 \end{proof}
 
 \begin{lemma}[Transfer powers converge to zero]\label{thm:transfer_pow_zero}
@@ -403,10 +264,7 @@ proved in Section~\ref{sec:app_spectral_decay}.
 \begin{proof}
     \leanok
     \uses{thm:transfer_operator_gap,thm:rectangular_transfer_pow_zero}
-    The gap $\rho_{\spec}(F_{AB})<1$ from
-    Lemma~\ref{thm:transfer_operator_gap} and the equal-bond-dimension case
-    of Lemma~\ref{thm:rectangular_transfer_pow_zero} give
-    $F_{AB}^n(X)\to0$ for every $X$.
+    This follows from Lemma~\ref{thm:transfer_operator_gap} and the equal-bond-dimension case of Lemma~\ref{thm:rectangular_transfer_pow_zero}.
 \end{proof}
 
 \begin{theorem}[Overlap decay]\label{thm:overlap_decay}
@@ -422,16 +280,9 @@ proved in Section~\ref{sec:app_spectral_decay}.
     \leanok
     \uses{thm:transfer_pow_zero,thm:overlap_trace}
     By (\ref{eq:spectral_overlap_trace}) and
-    the trace-expansion formula of
     \cite[``Trace expansion over matrix units'']{QICLean2026Blueprint},
-    \begin{align}
-        O_{AB}(N)
-         & =\Tr(F_{AB}^N)
-        =\sum_{p,q}(F_{AB}^N(E_{pq}))_{pq}.
-        \notag
-    \end{align}
-    Lemma~\ref{thm:transfer_pow_zero} makes every summand tend to zero.
-    Since the sum is finite, $O_{AB}(N)\to0$.
+    $O_{AB}(N)=\Tr(F_{AB}^N)=\sum_{p,q}(F_{AB}^N(E_{pq}))_{pq}$, a finite sum whose terms tend to zero by
+    Lemma~\ref{thm:transfer_pow_zero}.
 \end{proof}
 
 Cross-correlation decay between distinct blocks and the persistence of
@@ -461,18 +312,39 @@ fixed point.
 
 \begin{proof}
     \leanok
-    \uses{thm:modulus_one_gauge,thm:qpf,thm:transfer_psd_fp_pd_irred,thm:gauged_intertwining_core,thm:gauged_intertwining_gauge_phase}
-    Choosing a modulus-one eigenvector as in
-    Theorem~\ref{thm:modulus_one_gauge}, the proof follows its five steps,
-    with one change: separate gauging, the block Kraus family, and the
-    Kadison--Schwarz equality proceed as before, making the
-    relevant positive products of the gauged intertwiner nonzero
-    positive semidefinite fixed points. Under irreducibility,
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} makes these fixed points positive
-    definite, so the gauged intertwiner is invertible.
-    Lemma~\ref{thm:gauged_intertwining_core} gives
-    (\ref{eq:spectral_gauged_intertwining}), and
-    Lemma~\ref{thm:gauged_intertwining_gauge_phase} then gives gauge-phase
+    \uses{thm:spectral_radius_le_one, thm:qpf, thm:gauged_intertwining_core,
+        thm:gauged_intertwining_gauge_phase}
+    An eigenvector of the mixed transfer map whose eigenvalue has modulus one
+    saturates the Kadison--Schwarz inequality. It therefore intertwines the two
+    tensors, and irreducibility makes it invertible.
+
+    Since $\rho_{\spec}(F_{AB})\leq1$ by Lemma~\ref{thm:spectral_radius_le_one},
+    the hypothesis gives $\mu$ with $|\mu|=1$ and $X\neq0$ satisfying
+    $F_{AB}(X)=\mu X$. Let $\rho_A,\rho_B$ be the positive definite fixed points of
+    $\E_A$ and $\E_B$ from Theorem~\ref{thm:qpf}, and put
+    $X'=\rho_A^{-1/2}X\rho_B^{-1/2}$ and
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ A' } = \tn{ \rho_A^{-1/2} & A & \rho_A^{1/2} } \qquad\qquad \tn{ A' & ) \\ \bar A' & } = \tn{ ) } \\
+            \tn{ B' } = \tn{ \rho_B^{-1/2} & B & \rho_B^{1/2} } \qquad\qquad \tn{ B' & ) \\ \bar B' & } = \tn{ ) }
+        \end{gather*}
+    \end{tnmath}
+    By
+    Lemma~\ref{thm:gauged_intertwining_core} the matrix $X'\neq0$ satisfies
+    (\ref{eq:spectral_gauged_intertwining}). Hence
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A' & X' & ) \\ \bar A' & \bar X' & }
+             & = |\mu|^2\,\tn{ X' & B' & ) \\ \bar X' & \bar B' & } = \tn{ X' & ) \\ \bar X' & } \\
+            \tn{ B' & X'^\dagger & ) \\ \bar B' & X'^T & }
+             & = |\mu|^2\,\tn{ X'^\dagger & A' & ) \\ X'^T & \bar A' & } = \tn{ X'^\dagger & ) \\ X'^T & }
+        \end{align*}
+    \end{tnmath}
+    Both products $X'X'^\dagger$ and $X'^\dagger X'$ are nonzero positive semidefinite fixed points of irreducible
+    maps, so they are positive definite by
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint},
+    and $X'$ is invertible.
+    Lemma~\ref{thm:gauged_intertwining_gauge_phase} now gives gauge-phase
     equivalence.
 \end{proof}
 
@@ -488,9 +360,7 @@ fixed point.
 
 \begin{proof}\leanok
     \uses{thm:spectral_radius_le_one,thm:modulus_one_gauge_irr_tp}
-    Lemma~\ref{thm:spectral_radius_le_one} gives
-    $\rho_{\spec}(F_{AB})\leq1$, while the contrapositive of
-    Lemma~\ref{thm:modulus_one_gauge_irr_tp} excludes equality.
+    This follows from Lemmas~\ref{thm:spectral_radius_le_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
 \end{proof}
 
 \begin{lemma}[Overlap decay (irreducible-TP)]%
@@ -505,9 +375,8 @@ fixed point.
 
 \begin{proof}\leanok
     \uses{thm:transfer_operator_gap_irr_tp,thm:overlap_trace}
-    Lemma~\ref{thm:transfer_operator_gap_irr_tp} gives
-    $\rho_{\spec}(F_{AB})<1$, so $F_{AB}^N\to0$. The overlap--trace identity
-    (\ref{eq:spectral_overlap_trace}) gives $O_{AB}(N)\to0$.
+    By Lemma~\ref{thm:transfer_operator_gap_irr_tp}, $F_{AB}^N\to0$, and with it the trace
+    (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \begin{lemma}[Rectangular transfer-operator gap (irreducible-TP)]%
@@ -522,16 +391,32 @@ fixed point.
 
 \begin{proof}
     \leanok
-    \uses{thm:eigenvalue_bound,thm:transfer_psd_fp_pd_irred}
+    \uses{thm:eigenvalue_bound}
     If instead $\rho_{\spec}(F_{AB}^{\mathrm{rect}})=1$ with a modulus-one
     eigenvector $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$, gauging $A$ and
     $B$ separately to unital families $A'$ and $B'$ produces a nonzero gauged
     intertwiner $X'$. The matrix $X'X'^\dagger$ is a nonzero positive
     semidefinite fixed point of the appropriate transfer map on $\MN{D_1}$, so
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} makes it positive definite; thus
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} makes it positive definite; thus
     $X'$ has full row rank and $D_1\leq D_2$. Similarly, $X'^\dagger X'$ is
     positive definite, so $X'$ has full column rank and $D_2\leq D_1$,
     forcing $D_1=D_2$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Transfer-operator gap for inequivalent tensors]
+    \label{lem:transfer_operator_gap_inequivalent_irr_tp}
+    \lean{MPSTensor.mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP}
+    \leanok
+    \uses{def:mixed_transfer_rect,def:irreducible_tensor,def:gauge_phase_equiv}
+    Let $A$ and $B$ be irreducible trace-preserving normalized tensors of
+    positive bond dimensions which, if these dimensions agree, are not
+    gauge-phase equivalent. Then $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp}
+    Apply Lemma~\ref{thm:transfer_operator_gap_irr_tp} if the bond dimensions
+    agree and Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} otherwise.
 \end{proof}
 
 \begin{lemma}[Rectangular overlap decay (irreducible-TP)]%
@@ -544,18 +429,14 @@ fixed point.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace_rect}
-    Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} gives
-    $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$, so
-    $(F_{AB}^{\mathrm{rect}})^N\to0$. The rectangular overlap--trace identity
-    (\ref{eq:spectral_overlap_trace_rect}) gives $O_{AB}(N)\to0$.
+    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace}
+    By Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp},
+    $(F_{AB}^{\mathrm{rect}})^N\to0$, and with it the trace
+    (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \section{Overlap rigidity for normal blocks}
 \label{sec:bnt_overlap_rigidity}
-
-A non-decaying overlap between irreducible tensors forces unit spectral radius
-for their mixed transfer operator, establishing gauge-phase equivalence.
 
 \begin{lemma}[Mixed-transfer spectral radius from unit-modulus overlap]%
     \label{lem:overlap_norm_one_implies_spectral_radius_ge_one}
@@ -569,10 +450,8 @@ for their mixed transfer operator, establishing gauge-phase equivalence.
 
 \begin{proof}\leanok
     \uses{thm:overlap_trace}
-    If the mixed-transfer spectral radius were less than~$1$, the iterated
-    mixed transfer map would tend to zero in operator norm, hence so would its
-    trace. By (\ref{eq:spectral_overlap_trace}), the overlap would tend to
-    zero, contradicting the hypothesis.
+    If the spectral radius were less than~$1$, the powers of the mixed transfer map would tend to zero, and with them
+    the overlap (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \begin{lemma}[Gauge-phase equivalence from unit-modulus overlap]%
@@ -591,8 +470,5 @@ for their mixed transfer operator, establishing gauge-phase equivalence.
 
 \begin{proof}\leanok
     \uses{lem:overlap_norm_one_implies_spectral_radius_ge_one,thm:modulus_one_gauge_irr_tp}
-    By Lemma~\ref{lem:overlap_norm_one_implies_spectral_radius_ge_one}, the
-    mixed-transfer spectral radius is at least~$1$, and
-    Lemma~\ref{thm:modulus_one_gauge_irr_tp} then gives gauge-phase
-    equivalence.
+    This follows from Lemmas~\ref{lem:overlap_norm_one_implies_spectral_radius_ge_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
 \end{proof}

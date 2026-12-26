@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-import Mathlib.Algebra.Module.Submodule.Equiv
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 
 /-!
 # Regional ground spaces under physical changes of coordinates
@@ -28,6 +29,8 @@ hold for arbitrary finite graphs and do not require group injectivity.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

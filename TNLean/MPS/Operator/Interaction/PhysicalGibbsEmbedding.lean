@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Generic physical Gibbs embedding
@@ -22,6 +28,8 @@ energies.
   lines 999--1016
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open ManyBody
 
@@ -33,7 +41,7 @@ variable {d N : ℕ}
 
 /-- A one-site matrix in the configuration indexing of the windows of one site.
 
-This wrapper will carry the physical one-site energy in the complement
+It carries the physical one-site energy in the complement
 construction for CPSV16, Definition 4.8, lines 831–847. See
 `docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
 def oneSiteOperator (k : Matrix (Fin d) (Fin d) ℂ) :

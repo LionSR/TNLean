@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
-import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # An entropy bound for regular G-injective cuts
@@ -31,6 +36,8 @@ for the entropy bound by the logarithm of the support dimension.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 - M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 8.2
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

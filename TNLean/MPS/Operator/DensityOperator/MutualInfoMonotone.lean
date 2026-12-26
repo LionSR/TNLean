@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import QICLean.Entropy.StrongSubadditivity.Basic
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 
 /-!
 # Strong subadditivity for contiguous blocks of an MPDO
@@ -35,6 +36,8 @@ information, equals the source formula `I_L = S_L + S_{N-L} - S_N`.
   (`PropILILp1`, line 801), Appendix proof (line 1319), and the mutual
   information of lines 792--797.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder
@@ -69,7 +72,7 @@ theorem ssa_cast_ineq {d a b c : ℕ}
       + vonNeumannEntropy (Matrix.traceA_ABC (σ.submatrix (tripartiteSplitEquiv d a b c).symm
             (tripartiteSplitEquiv d a b c).symm))
           (Matrix.traceA_ABC_isHermitian (hσ.submatrix _).1) := by
-  set E := tripartiteSplitEquiv d a b c with hE
+  set E := tripartiteSplitEquiv d a b c
   have hcast : (σ.submatrix E.symm E.symm).PosSemidef ∧ (σ.submatrix E.symm E.symm).trace = 1 :=
     ⟨hσ.submatrix E.symm, by rw [Matrix.trace_submatrix_equiv]; exact htr⟩
   have ssa := strong_subadditivity_general (σ.submatrix E.symm E.symm) hcast

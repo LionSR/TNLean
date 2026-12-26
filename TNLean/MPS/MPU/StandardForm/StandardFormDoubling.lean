@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 /-!
 # The standard form of the doubled block
@@ -22,6 +24,8 @@ and right rank `d r`. In the indices of arXiv:1703.09188, lines 1456--1458 and
 * `MPOTensor.TwoSiteStandardFormData.doubled`: the standard form of `W.blockOp 2` with
   these gates.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -126,7 +130,7 @@ theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hu : u.IsUnitaryBetween)
     (hv : v.IsUnitaryBetween) : (doubledU u v).IsUnitaryBetween := by
   have h1 : ∀ n : ℕ, (1 : Matrix (Fin n) (Fin n) ℂ).IsUnitaryBetween := fun n ↦
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have hmid := Matrix.IsUnitaryBetween.kronecker _ _ (h1 ℓ)
     (Matrix.IsUnitaryBetween.kronecker _ _ hv (h1 r))
   have huu := (Matrix.IsUnitaryBetween.kronecker _ _ hu hu).reindex _ (doubledMidEquiv ℓ r)
@@ -136,7 +140,7 @@ theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
 theorem isUnitaryBetween_doubledV {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hv : v.IsUnitaryBetween) : (doubledV v).IsUnitaryBetween := by
   have h1 : (1 : Matrix α α ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   exact (Matrix.IsUnitaryBetween.kronecker _ _ h1
     (Matrix.IsUnitaryBetween.kronecker _ _ hv h1)).reindex _ _ _
 

@@ -3,11 +3,18 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Fusion tensors and action tensors of matrix product operator algebras
@@ -47,9 +54,7 @@ periodic-boundary relation `O_a ψ_{A_x} = ∑_y M_{a,x}^y ψ_{A_y}` (lines 567-
   fusion algebra.
 * `MPOTensor.exists_actionTensors_of_mpo_mulVec_eq_sum`: action tensors with multiplicity.
 * `MPSTensor.NilpotentBiorthogonalReductions`: biorthogonal reductions onto a finite family of
-  blocks with a nilpotent remainder, and
-  `MPSTensor.MultiBlockCompression.toNilpotentBiorthogonalReductions`, which reads one off a
-  multi-block compression.
+  blocks with a nilpotent remainder.
 * `MPOTensor.FusionTensors`, `MPOTensor.ActionTensors`: the fusion tensors of a pair of labels
   and the action tensors of a label on a block, as such reductions.
 * `MPOTensor.IsMPOFusionAlgebra.nonempty_fusionTensors`: every pair of labels of a fusion
@@ -60,9 +65,6 @@ periodic-boundary relation `O_a ψ_{A_x} = ∑_y M_{a,x}^y ψ_{A_y}` (lines 567-
   tensors of positive bond dimension with linearly independent periodic vectors at one length,
   the coefficients are nonnegative integers and every pair `(a, x)` has action tensors with
   these multiplicities.
-* `MPOTensor.exists_boundary_dressed_proportional_of_mpo_mul_eq`: the gauge freedom of the
-  fusion tensors of a multiplicity-free single fusion channel is one nonzero scalar, after
-  sufficiently long words.
 
 ## References
 
@@ -73,6 +75,8 @@ periodic-boundary relation `O_a ψ_{A_x} = ∑_y M_{a,x}^y ψ_{A_y}` (lines 567-
   J. I. Cirac, *A generalization of the injectivity condition for projected entangled pair
   states*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -203,41 +207,7 @@ structure NilpotentBiorthogonalReductions (B : MPTensor α (Fin DB))
   nilpotent : ∃ ℓ : ℕ, ∀ w : List α, ℓ ≤ w.length →
     Kraus.evalWord (fun i => B i - ∑ s, W s * C s i * V s) w = 0
 
-/-- The full biorthogonality relations `V s W t = δ_{st} 1`, the `n = 0` case of the source
-equation `fusiontensorG2` together with `eq:orthoW`. -/
-theorem NilpotentBiorthogonalReductions.V_mul_W_self {B : MPTensor α (Fin DB)}
-    {C : ∀ s : κ, MPTensor α (Fin (δ s))} (F : NilpotentBiorthogonalReductions B C) (s : κ) :
-    F.V s * F.W s = 1 :=
-  (F.isReduction s).mul_eq_one
-
 end NilpotentBiorthogonalReductions
-
-/-- **A multi-block compression gives biorthogonal reductions with a nilpotent remainder**: its
-compression pairs `(left s, right s)` (P5 note, Theorem 7.7(iv)--(vi)), with nilpotency length
-the number of blocks. -/
-noncomputable def MultiBlockCompression.toNilpotentBiorthogonalReductions {ι : Type*}
-    [DecidableEq ι] {D : ι → ℕ} {B : MPSTensor d DB} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
-    (P : MultiBlockCompression B S C) :
-    NilpotentBiorthogonalReductions (δ := fun s : {s // s ∈ S} => D s.1) B fun s => C s.1 where
-  V := P.left
-  W := P.right
-  isReduction := P.isReduction
-  orthogonal _ _ hst := P.left_mul_right_of_ne hst
-  nilpotent := ⟨S.card + P.z, P.evalWord_remainder_eq_zero⟩
-
-omit [DecidableEq L] in
-/-- **Existence of biorthogonal reductions onto blocks with multiplicity**: under the hypotheses
-of `MPSTensor.exists_multiplicityReductions_of_isNormal`, the copies `(c, μ)`, `μ < N_c`, of the
-blocks `C_c` carry biorthogonal reductions of `B` with a nilpotent remainder. -/
-theorem nonempty_nilpotentBiorthogonalReductions_sigma_of_isNormal (B : MPSTensor d DB)
-    (C : ∀ c, MPSTensor d (D c)) (N : L → ℕ) (hC : ∀ c, Kraus.IsNormal (C c))
-    (hD : ∀ c, 0 < D c)
-    (hmpv : ∀ n : ℕ, 0 < n → ∀ σ : Fin n → Fin d,
-      mpv B σ = ∑ c, (N c : ℂ) * mpv (C c) σ) :
-    Nonempty (NilpotentBiorthogonalReductions (δ := fun s : Σ c, Fin (N c) => D s.1) B
-      fun s => C s.1) := by
-  obtain ⟨V, W, hred, horth, hnil⟩ := exists_multiplicityReductions_of_isNormal B C N hC hD hmpv
-  exact ⟨⟨V, W, hred, horth, ⟨DB, hnil⟩⟩⟩
 
 section IsReduction
 
@@ -440,44 +410,12 @@ theorem IsMPOSymmetricFamily.exists_nat_actionTensors {K : Type*} [Fintype K] {�
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => MPTensor.mpv (A x) σ) :
     ∃ N : L → K → K → ℕ, (∀ a x y, M a x y = N a x y) ∧
       ∀ a x, Nonempty (ActionTensors O A N a x) := by
-  choose N hN using exists_nat_eq_of_isMPOSymmetricFamily O A M hsym hA hD hli
+  choose N hN using exists_nat_eq_of_isMPOSymmetricFamily O A M hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent hli)
   refine ⟨N, hN, fun a x => nonempty_actionTensors_of_mpo_mulVec_eq_sum O A N hA hD a x
     fun n hn => ?_⟩
   rw [hsym a x n hn]
   simp only [hN]
-
-/-- **Gauge freedom of a multiplicity-free fusion channel** (arXiv:2203.12563, line 361: the
-fusion tensors are unique up to a gauge; line 416 describes the gauge for exact
-decompositions).  Let `(V, W)` and `(V', W')` be two reductions of the stacked product
-`B = mulTensor (O_a) (O_b)` onto the same normal tensor `O_c`, each with a remainder
-`B^i - W O_c^i V` whose words of every length at least `K` vanish.  Then they agree up to one
-nonzero scalar `z` once dressed with a word of the stacked product longer than `2K`:
-`V B^w = z V' B^w` and `B^w W = z⁻¹ B^w W'`.
-
-Such pairs are exactly the fusion tensors of a single multiplicity-free channel: when
-`O_a O_b = O_c` at every positive length, `MPOTensor.exists_fusionTensors_of_mpo_mul_eq_sum`
-with `N_{ab}^{c'} = δ_{c c'}` produces one with `K = χ_a χ_b`.  With several channels the
-single-copy remainder is not nilpotent, and the dressed proportionality fails in general
-(two compressions of `A ⊕ A'` may differ by an off-diagonal shear on the `A'` block).
-
-This is the boundary-dressed uniqueness theorem of Molnár--Ge--Schuch--Cirac,
-arXiv:1706.07329v2, Theorem 22 (`cornerproblem.tex` lines 3156--3162), on the pair alphabet.
-The source's gauge `W ↦ y W`, `\hat W ↦ y⁻¹ \hat W` is recovered only after dressing, because in the
-periodic setting the fusion tensors are not determined off the support of long words. -/
-theorem exists_boundary_dressed_proportional_of_mpo_mul_eq {χa χb χc : ℕ}
-    {Oa : MPOTensor d χa} {Ob : MPOTensor d χb} {Oc : MPOTensor d χc}
-    (hOc : Kraus.IsNormal Oc)
-    {V V' : Matrix (Fin χc) (Fin (χa * χb)) ℂ} {W W' : Matrix (Fin (χa * χb)) (Fin χc) ℂ}
-    (h : MPTensor.IsReduction (mulTensor Oa Ob) Oc V W)
-    (h' : MPTensor.IsReduction (mulTensor Oa Ob) Oc V' W') {K : ℕ}
-    (hK : ∀ w : List (Fin d × Fin d), K ≤ w.length →
-      Kraus.evalWord (fun i => mulTensor Oa Ob i - W * Oc i * V) w = 0)
-    (hK' : ∀ w : List (Fin d × Fin d), K ≤ w.length →
-      Kraus.evalWord (fun i => mulTensor Oa Ob i - W' * Oc i * V') w = 0) :
-    ∃ z : ℂ, z ≠ 0 ∧ ∀ w : List (Fin d × Fin d), 2 * K < w.length →
-      V * Kraus.evalWord (mulTensor Oa Ob) w = z • (V' * Kraus.evalWord (mulTensor Oa Ob) w) ∧
-        Kraus.evalWord (mulTensor Oa Ob) w * W =
-          z⁻¹ • (Kraus.evalWord (mulTensor Oa Ob) w * W') :=
-  h.exists_boundary_dressed_proportional_of_forall_le h' hOc hK hK'
 
 end MPOTensor

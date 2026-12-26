@@ -3,20 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
-import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Pair windows and the layer of entangled pairs
 
 The ring of `N` sites is cut into `M` blocks of consecutive sites of lengths `ℓ 0, …, ℓ (M - 1)`
-(`MPSPreparation.blockSite`, in `TNLean.MPS.Preparation.BlockSites`). In the preparation of
-arXiv:2307.01696 (eqs. (10)–(12) and Fig. 1) the right leg `R_k` of block `k` (its last `r₁`
-sites) and the left leg `L_{k+1}` of the next block (its first `r₁` sites) carry the entangled
-pair `|ω⟩`; these `2 r₁` sites form the pair window `MPSPreparation.pairSite k`, which wraps
-around the ring for the last block.
+(`MPSPreparation.blockSite`, in `TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites`). In the
+preparation of arXiv:2307.01696 (eqs. (10)–(12) and Fig. 1) the right leg `R_k` of block `k` (its
+last `r₁` sites) and the left leg `L_{k+1}` of the next block (its first `r₁` sites) carry the
+entangled pair `|ω⟩`; these `2 r₁` sites form the pair window `MPSPreparation.pairSite k`, which
+wraps around the ring for the last block.
 
 This file places these windows as consecutive, pairwise disjoint sites of the ring
 (`MPSPreparation.pairSite_injective`, `MPSPreparation.disjoint_range_pairSite`,
@@ -24,8 +25,11 @@ This file places these windows as consecutive, pairwise disjoint sites of the ri
 pair (`MPSPreparation.exists_pairUnitary`). The layer of these unitaries and the identification
 of its action on the all-`|0⟩` state with the product of the pairs, with all other sites in
 `|0⟩`, are `MPSPreparation.pairLayerOp` and `MPSPreparation.pairLayerOp_mulVec_apply` in
-`TNLean.MPS.Preparation.DepthUpperBound`; the unitaries form a circuit of constant depth.
+`TNLean.MPS.Preparation.Circuit.BlockStatePreparation`; the unitaries form a circuit of constant
+depth.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

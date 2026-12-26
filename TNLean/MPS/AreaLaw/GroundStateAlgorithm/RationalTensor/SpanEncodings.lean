@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
+public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+public import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Rational representations of finite spans
@@ -12,6 +18,8 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFami
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -282,9 +290,8 @@ theorem coefficient_exists_bitLength_le
 
 /-- Polynomial cardinality bounds on the input and output families give the expected
 quadratic bound on the number of stored rational coordinates. -/
-theorem rationalCoordinateCount_le {H s t : ℕ}
+theorem rationalCoordinateCount_le {s t : ℕ}
     {S T : Finset (LeftBlockVector L q k)}
-    (_E : RationalSpanFamilyEncodingOfHeight H S T)
     (hS : S.card ≤ s) (hT : T.card ≤ t) :
     rationalCoordinateCount S T ≤ 2 * t * s := by
   unfold rationalCoordinateCount
@@ -293,11 +300,10 @@ theorem rationalCoordinateCount_le {H s t : ℕ}
 /-- The same family-cardinality bounds control the complete coefficient bit-size. -/
 theorem coefficientBitSizeBound_le {H s t : ℕ}
     {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T)
     (hS : S.card ≤ s) (hT : T.card ≤ t) :
     coefficientBitSizeBound H S T ≤ 2 * t * s * (Nat.log2 H + 1) := by
   unfold coefficientBitSizeBound
-  exact Nat.mul_le_mul_right _ (E.rationalCoordinateCount_le hS hT)
+  exact Nat.mul_le_mul_right _ (rationalCoordinateCount_le hS hT)
 
 /-- Every encoded output vector belongs to the span of the retained input family. -/
 theorem mem_span {H : ℕ} {S T : Finset (LeftBlockVector L q k)}
@@ -332,22 +338,22 @@ theorem coordinate_height_of_input
 /-- Querying any physical coordinate of an encoded output vector gives a rational
 number with a uniform explicit height bound. -/
 theorem coordinate_height {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (hk : k ≤ L)
     (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val)
     (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinatesOfHeight
       (outputCoordinateHeight H Hv b k S.card) (t.val x) := by
   exact E.coordinate_height_of_input
-    (fun s x ↦ (hS s).coordinate_height_le hHv hk x) t x
+    (fun s x ↦ (hS s).coordinate_height_le hk x) t x
 
 /-- In particular, every physical coordinate of the compactly encoded output family is
 Gaussian rational. -/
 theorem coordinate_rational {H Hv b : ℕ} {S T : Finset (LeftBlockVector L q k)}
-    (E : RationalSpanFamilyEncodingOfHeight H S T) (hHv : 0 < Hv) (hk : k ≤ L)
+    (E : RationalSpanFamilyEncodingOfHeight H S T) (hk : k ≤ L)
     (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val)
     (t : T) (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinates (t.val x) :=
-  (E.coordinate_height hHv hk hS t x).forget
+  (E.coordinate_height hk hS t x).forget
 
 /-- A compact rational span encoding transports the coordinate-rational viable-MPS
 invariant from its input family to any viable decoded output family. -/
@@ -534,12 +540,7 @@ theorem exists_rational_spanColumnFamily
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∃ qc : Fin n → Fin m → S → ℂ,
@@ -592,12 +593,12 @@ theorem coordinate_height
     {H Hv : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b : ℕ} {δ : ℝ}
     {S T : Finset (LeftBlockVector L q k)}
     (D : RationalSpanViableMPSDataOfHeight H Hv Γ s b δ S T)
-    (hHv : 0 < Hv) (hk : k ≤ L) (t : T)
+    (hk : k ≤ L) (t : T)
     (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinatesOfHeight
       (RationalSpanFamilyEncodingOfHeight.outputCoordinateHeight H Hv b k S.card)
       (t.val x) :=
-  D.encoding.coordinate_height hHv hk D.input_representation t x
+  D.encoding.coordinate_height hk D.input_representation t x
 
 /-- A compact span-encoded output supplies exactly the coordinate-rational viable-MPS
 invariant required by the next LVV iteration.  No direct-sum tensor expansion is
@@ -606,15 +607,14 @@ queried through the stored coefficient array. -/
 theorem coordinateViableMPSData
     {H Hv : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b : ℕ} {δ : ℝ}
     {S T : Finset (LeftBlockVector L q k)}
-    (D : RationalSpanViableMPSDataOfHeight H Hv Γ s b δ S T)
-    (hHv : 0 < Hv) (hk : k ≤ L) :
+    (D : RationalSpanViableMPSDataOfHeight H Hv Γ s b δ S T) (hk : k ≤ L) :
     RationalCoordinateViableMPSDataOfHeight
       (RationalSpanFamilyEncodingOfHeight.outputCoordinateHeight H Hv b k S.card)
       Γ s (S.card * max 1 b) δ T where
   card_le := D.card_le
   isLeftOpenMPS t := D.encoding.isLeftOpenMPS
     (fun u hu ↦ (D.input_representation ⟨u, hu⟩).data.isLeftOpenMPS) t
-  coordinate_height t x := D.coordinate_height hHv hk t x
+  coordinate_height t x := D.coordinate_height hk t x
   viable := D.viable
 
 /-- Enlarging the permitted overlap error leaves all rational encoding, cardinality,

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
 import QICLean.Algebra.Matrix.RankOneFactorization
-import QICLean.Analysis.TensorProduct.CyclicInsertion
 import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 
 /-!
@@ -24,6 +28,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.IsOpenMPS.exists_unit_copy_product_overlap_ge`: MPS bond bounds for factors of
   a block product.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -68,10 +74,10 @@ private theorem copySite_mem_interval_iff (i : Fin K) (j : Fin L) (t : ℕ) :
   · intro h
     by_contra hi
     have ht : t ≤ i.val := Nat.le_of_not_gt hi
-    nlinarith [Nat.mul_le_mul_right L ht]
+    linarith [Nat.mul_le_mul_right L ht]
   · intro hi
     have ht : i.val + 1 ≤ t := hi
-    nlinarith [Nat.mul_le_mul_right L ht, j.isLt]
+    linarith [Nat.mul_le_mul_right L ht, j.isLt]
 
 /-- A literal block product factors at every boundary between copies.
 Source: arXiv:0705.0292v2, lines 421–470. -/
@@ -156,7 +162,7 @@ private def spliceSites {T q : ℕ} (k : ℕ) (σ τ : Fin T → Fin q) : Fin T 
 /-- A cut matrix entry is the coefficient of the corresponding joined configuration. -/
 private theorem cutMatrix_restrictions {T q : ℕ} (ψ : EuclideanSpace ℂ (Fin T → Fin q))
     (k : ℕ) (σ τ : Fin T → Fin q) :
-    cutMatrix (interval T 0 k) ψ (fun i ↦ σ i.1) (fun i ↦ τ i.1) =
+    cutMatrix (interval T 0 k) ψ (fun i ↦ σ i.val) (fun i ↦ τ i.val) =
       ψ (spliceSites k σ τ) := by
   rw [ManyBody.cutMatrix_apply]
   apply congrArg ψ
@@ -172,7 +178,7 @@ private theorem cross_mul_eq_of_cut_rank_le_one {T q : ℕ} (ψ : EuclideanSpace
     (k : ℕ) (hk : (cutMatrix (interval T 0 k) ψ).rank ≤ 1) (σ τ : Fin T → Fin q) :
     ψ σ * ψ τ = ψ (spliceSites k σ τ) * ψ (spliceSites k τ σ) := by
   have hc := Matrix.cross_mul_eq_of_rank_le_one (cutMatrix (interval T 0 k) ψ) hk
-    (fun i ↦ σ i.1) (fun i ↦ τ i.1) (fun i ↦ σ i.1) (fun i ↦ τ i.1)
+    (fun i ↦ σ i.val) (fun i ↦ τ i.val) (fun i ↦ σ i.val) (fun i ↦ τ i.val)
   have hself : ∀ x : Fin T → Fin q, spliceSites k x x = x := by
     intro x
     funext i
@@ -285,7 +291,7 @@ private theorem copyConfigurationEquiv_insertInterval
       intro ⟨ha, hb⟩
       have hne : j.val ≠ i.val := fun h ↦ hji (Fin.ext h)
       rcases lt_or_gt_of_ne hne with hj | hj
-      · nlinarith [Nat.mul_le_mul_right L (show j.val + 1 ≤ i.val from hj), k.isLt]
+      · linarith [Nat.mul_le_mul_right L (show j.val + 1 ≤ i.val from hj), k.isLt]
       · nlinarith [Nat.mul_le_mul_right L (show i.val + 1 ≤ j.val from hj)]
     rw [insertInterval, dite_eq_right hm, Function.update_of_ne hji]
     change σ (finProdFinEquiv.symm (finProdFinEquiv (j, k))).1

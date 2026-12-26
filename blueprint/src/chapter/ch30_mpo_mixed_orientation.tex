@@ -13,11 +13,15 @@
     fully right associated fourfold fusion tree. Let $D,E$ be the changes
     along the two-edge path, and let $Q$ be the reverse of $A$. Then
     \begin{align}
-        AQ & =I, & EDQ & =CB.
+        AQ & =I, & EDQ & =CB,
         \label{eq:glm_mixed_orientation}
     \end{align}
-    These identities hold on the finite multiplicity spaces, including
-    when a multiplicity space is zero-dimensional.
+        where, for the ordinary pentagon $CBA=ED$,
+        \begin{tnmath}
+            \[ \diagram
+{ & \tree{ ((a b) (c d)) } & & \\ \tree{ (((a b) c) d) } & & & \tree{ (a (b (c d))) } \\ & \tree{ ((a (b c)) d) } & \tree{ (a ((b c) d)) } & \\
+                D \wire (1,2), (2,3) \\ E \wire (2,3), (4,2) \\ A : bend=-20, below \wire (1,2), (2,1) \\ Q : bend=-20 \wire (2,1), (1,2) \\ B \wire (2,1), (3,1) \\ C \wire (3,1), (4,2) } \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -25,8 +29,7 @@
     Grouping the first edge by its spectator label and multiplicity makes
     each diagonal block of $AQ$ the product of the corresponding forward
     and reverse triple comparisons, tensored with the spectator identity,
-    so $AQ=I$. Multiplying the ordinary pentagon $CBA=ED$ by $Q$ on the
-    right and cancelling $AQ$ then yields (\ref{eq:glm_mixed_orientation}).
+    so $AQ=I$. Multiply the pentagon $CBA=ED$ by $Q$ on the right.
 \end{proof}
 
 % For an operator/operator/operator/state input, identifying the four
@@ -67,18 +70,15 @@
     Here $k$ runs over the block labels, while $\tau,\mu,\nu,\omega$
     run respectively over the multiplicity spaces of dimensions
     $N_{kj}^{e}$, $N_{ab}^{k}$, $N_{kc}^{g}$, and $N_{fd}^{i}$.
-    Empty multiplicity spaces contribute zero to these sums.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:glm_mixed_orientation}
-    Evaluating $EDQ=CB$ from (\ref{eq:glm_mixed_orientation}) at the
+    This is the entry of $EDQ=CB$ in the
     right-associated row $(j,i,\gamma,\delta,\kappa)$ and the left-inner
-    column $(f,g,\sigma,\lambda,\rho)$, the spectator identities in
+    column $(f,g,\sigma,\lambda,\rho)$: the spectator identities in
     the five lifted comparisons remove every intermediate index except
-    $k,\mu,\tau,\nu$ on the left and $\omega$ on the right. Interchanging
-    the independent finite sums over $\mu$ and $\tau$ then yields
-    (\ref{eq:glm_mixed_entries}).
+    $k,\mu,\tau,\nu$ on the left and $\omega$ on the right.
 \end{proof}
 
 % Exact source: Papers/2203.12563/REsubmission.tex, coupledpent,

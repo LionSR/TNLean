@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Data.ZMod.Defs
-import TNLean.MPS.Examples.GHZ.GHZQudit
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
-import TNLean.MPS.Symmetry.OnSite.GInjective
+module
+
+public import TNLean.MPS.Examples.GHZ.GHZQudit
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+public import TNLean.MPS.Symmetry.OnSite.GInjective
+public import TNLean.Algebra.GInjective
+import QICLean.Kraus.Transfer
 
 /-!
 # GHZ: the `G`-injective fixed-point tensor
@@ -58,6 +60,8 @@ and virtual levels and a blocking of two sites, it is the GHZ tensor.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -144,7 +148,7 @@ theorem gInjTensor_isTransferIdempotent (e : G ≃ Fin n) :
   refine LinearMap.ext fun X => Matrix.ext fun a b => ?_
   obtain ⟨α, rfl⟩ := e.surjective a
   obtain ⟨β, rfl⟩ := e.surjective b
-  simp only [Module.End.mul_apply, gInjTensor_transferMap_apply]
+  simp only [mul_apply_eq_comp, gInjTensor_transferMap_apply]
   have hshift : ∀ m : G, ∑ l : G, X (e (α * m * l)) (e (β * m * l)) =
       ∑ l : G, X (e (α * l)) (e (β * l)) := fun m => by
     simpa [mul_assoc] using Equiv.sum_comp (Equiv.mulLeft m) fun l => X (e (α * l)) (e (β * l))

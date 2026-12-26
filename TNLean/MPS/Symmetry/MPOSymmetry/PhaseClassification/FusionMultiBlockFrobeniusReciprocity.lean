@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Automatic multi-block Frobenius reciprocity and pairing-block invertibility
@@ -24,7 +31,7 @@ Haar-cointegral assumption:
    NIM-rep eigenvector `d_a * v_w` forces full rank on every pairing block `C_{a,x,z}` and
    `B_{a,x,z}`, proving `M (dual b) x w = M b w x` and two-sided invertibility of both blocks.
 4. `canonicalMultiBlockGram_dual`, `canonicalMultiBlockGram_mul_cointegralWeight`,
-   `canonicalMultiBlockCointegralWeight_mul_gram`, `canonicalMultiBlockGram_det_ne_zero`, and
+   `canonicalMultiBlockGram_det_ne_zero`, and
    `canonicalMultiBlockCointegralWeight_dual_transpose`: invertibility of the transposed pairing
    Gram matrix `(B_{c*,x,t} * C_{c*,x,t})ᵀ` across the entire coupled-pentagon locus.
 
@@ -32,17 +39,15 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 open MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 section MultiBlockPairingDefs
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
@@ -111,10 +116,6 @@ section FrobeniusAndPairingInvertibility
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
 
-private theorem sum_single_fr {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
-    (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
-  Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
-
 private theorem sum_pull_dep3_fr {κ α : Type*} {β γ : α → Type*}
     [Fintype κ] [Fintype α] [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)]
     (f : κ → (a : α) → β a → γ a → ℂ) :
@@ -174,21 +175,21 @@ theorem multiBlockExtCoprod_integral_apply (hN : IsFusionRing Nf e dual)
     by_contra hne
     have h0 : M e u v = 0 := (by rw [hMe]; simp [hne]); have := l.isLt; omega
   rw [multiBlockExtCoprod_apply,
-    sum_single_fr e _ fun f hf ↦ by simp [multiBlockIntegral, hf]]
+    Fintype.sum_eq_single e fun f hf ↦ by simp [multiBlockIntegral, hf]]
   rcases eq_or_ne b (dual a) with rfl | hbd
   · simp only [↓reduceDIte]
     have hμ0 : ∀ μ : Fin (Nf a (dual a) e), μ = ⟨0, by rw [hN.apply_unit]; simp⟩ := fun μ ↦
       Fin.ext (by
         have := μ.isLt; have h1 : Nf a (dual a) e = 1 := (by simp [hN.apply_unit]); omega)
-    rw [sum_single_fr (⟨0, by rw [hN.apply_unit]; simp⟩ : Fin (Nf a (dual a) e)) _
+    rw [Fintype.sum_eq_single (⟨0, by rw [hN.apply_unit]; simp⟩ : Fin (Nf a (dual a) e))
       fun μ hμ ↦ absurd (hμ0 μ) hμ]
     by_cases hz : z = x
     · subst z; simp only [↓reduceDIte]
       by_cases hz' : z' = x
       · subst z'; simp only [↓reduceDIte]
-        rw [sum_single_fr (⟨0, by rw [hMe]; simp⟩ : Fin (M e x x)) _
+        rw [Fintype.sum_eq_single (⟨0, by rw [hMe]; simp⟩ : Fin (M e x x))
               fun l hl ↦ absurd (hie x l) hl,
-          sum_single_fr (⟨0, by rw [hMe]; simp⟩ : Fin (M e x x)) _
+          Fintype.sum_eq_single (⟨0, by rw [hMe]; simp⟩ : Fin (M e x x))
               fun l hl ↦ absurd (hie x l) hl]
         simp [multiBlockIntegral, multiBlockPairC, multiBlockPairB]
       · simp only [hz', ↓reduceDIte]
@@ -230,7 +231,7 @@ private theorem coassoc_integral_entry (hN : IsFusionRing Nf e dual)
         K b (dual d) x z₂ ⟨dual a, l', μ⟩ ⟨w₂, j₂, k₂⟩ := by
   calc _ = multiBlockExtCoprodLeft L K (multiBlockExtCoprod L K (multiBlockIntegral e M))
           a b (dual d) x ⟨x, z₁, w₁, i₁, j₁, k₁⟩ ⟨x, z₂, w₂, i₂, j₂, k₂⟩ := by
-        rw [multiBlockExtCoprodLeft, sum_single_fr d _ fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+        rw [multiBlockExtCoprodLeft, Fintype.sum_eq_single d fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
             rw [multiBlockExtCoprod_integral_apply hN hMe L K]
             simp [hN.dual_injective.eq_iff, Ne.symm hv]]
@@ -244,7 +245,7 @@ private theorem coassoc_integral_entry (hN : IsFusionRing Nf e dual)
           (multiBlockExtCoprod_coassoc hLK hKL hPent (multiBlockIntegral e M)) a) b)
           (dual d)) x) ⟨x, z₁, w₁, i₁, j₁, k₁⟩) ⟨x, z₂, w₂, i₂, j₂, k₂⟩
     _ = _ := by
-        rw [multiBlockExtCoprodRight, sum_single_fr (dual a) _ fun f hf ↦
+        rw [multiBlockExtCoprodRight, Fintype.sum_eq_single (dual a) fun f hf ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
             Finset.sum_eq_zero fun _ _ ↦ by
               rw [multiBlockExtCoprod_integral_apply hN hMe L K]; simp [hf]]
@@ -305,10 +306,10 @@ private theorem rank_eq_of_le_mul_sum (hN : IsFusionRing Nf e dual)
     exact Nat.cast_injective (R := ℝ)
       (by simpa [Nat.cast_sum, Nat.cast_mul] using mul_left_cancel₀ (hwt_pos (a, w)).ne' hpt)
   intro b w x; have h := hEq e b w x
-  rw [Finset.sum_eq_single b (fun d _ hd ↦ by simp [(hN.isFusionUnit b d).1, hd]) (by simp),
-    hN.unit_left b, one_mul, Finset.sum_eq_single x (fun z _ hz ↦ by
+  rw [Fintype.sum_eq_single b (fun d hd ↦ by simp [(hN.isFusionUnit b d).1, hd]),
+    hN.unit_left b, one_mul, Fintype.sum_eq_single x (fun z hz ↦ by
       have h0 : M e z x = 0 := by simp [hMe, hz]
-      have hle0 := hle e z x; rw [h0] at hle0; rw [Nat.le_zero.mp hle0, zero_mul]) (by simp),
+      have hle0 := hle e z x; rw [h0] at hle0; rw [Nat.le_zero.mp hle0, zero_mul]),
     hre x, one_mul] at h
   exact h
 
@@ -359,8 +360,8 @@ private theorem coassoc_integral_right_cancel (hN : IsFusionRing Nf e dual)
           Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
     _ = _ := by
         simp_rw [hKL']
-        rw [sum_single_fr η _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h],
-          sum_single_fr n₀ _ fun _ h ↦ by simp [h]]; simp [LC]
+        rw [Fintype.sum_eq_single η fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h],
+          Fintype.sum_eq_single n₀ fun _ h ↦ by simp [h]]; simp [LC]
 
 private theorem coassoc_integral_left_cancel (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
@@ -389,8 +390,8 @@ private theorem coassoc_integral_left_cancel (hN : IsFusionRing Nf e dual)
             L a b w x ⟨z₁, i₁, j₁⟩ ⟨d, n, η'⟩) := by
         simp_rw [hKL']
         conv_rhs =>
-          rw [sum_single_fr η _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h.symm],
-            sum_single_fr n₀ _ fun _ h ↦ by simp [h.symm]]
+          rw [Fintype.sum_eq_single η fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h.symm],
+            Fintype.sum_eq_single n₀ fun _ h ↦ by simp [h.symm]]
         simp [BK]
     _ = ∑ z₁, ∑ i₁, ∑ j₁, K a b w x ⟨d, n₀, η⟩ ⟨z₁, i₁, j₁⟩ *
           (∑ η', (∑ n, L a b w x ⟨z₁, i₁, j₁⟩ ⟨d, n, η'⟩ *
@@ -420,7 +421,7 @@ private theorem pairC_rank_eq (hN : IsFusionRing Nf e dual)
   · have hCne : multiBlockPairC hN hMe L e x x ≠ 0 := fun h0 ↦ zero_ne_one <| by
       have h1 : (∑ z, ∑ i : Fin (M e z x), ∑ j : Fin (M (dual e) x z),
           multiBlockPairB hN hMe K e x z j i * multiBlockPairC hN hMe L e x z i j) = 0 := by
-        rw [sum_single_fr x _ fun z hz ↦ Finset.sum_eq_zero fun i _ ↦ by
+        rw [Fintype.sum_eq_single x fun z hz ↦ Finset.sum_eq_zero fun i _ ↦ by
           have : M e z x = 0 := (by simp [hMe, hz]); exact absurd i.isLt (by omega)]; simp [h0]
       exact h1.symm.trans (sum_pairB_mul_pairC hN hMe hKL e x)
     have hneW : W e x x ≠ ⊥ := fun hbot ↦ hCne (Matrix.ext fun i j ↦ by
@@ -473,7 +474,7 @@ private theorem pairC_rank_eq (hN : IsFusionRing Nf e dual)
                 K b (dual d) x z₂ ⟨dual a, l', μ⟩ ⟨w₂, j₂, k₂⟩ *
                 L a b w₂ x ⟨z₂, i₂, j₂⟩ ⟨d, n₀, η⟩,
         funext fun i ↦ ?_⟩
-      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct]
+      change ∑ l, multiBlockPairC hN hMe L a x z i l * _ = _
       calc _ = ∑ w₂, ∑ n₀, ∑ k₂, multiBlockPairC hN hMe L d x w₂ n₀ k₂ *
               (∑ l, multiBlockPairC hN hMe L a x z i l *
                 ∑ z₂, ∑ i₂, ∑ j₂, ∑ μ, ∑ l', multiBlockPairB hN hMe K a x z₂ l' i₂ *
@@ -491,7 +492,9 @@ private theorem pairC_rank_eq (hN : IsFusionRing Nf e dual)
         _ = (∑ n, L a b w x ⟨z, i, j⟩ ⟨d, n, η⟩ * multiBlockPairC hN hMe L d x w n k₀) *
               (∑ w₂, ∑ n₀, ∑ k₂, multiBlockPairB hN hMe K d x w₂ k₂ n₀ *
                 multiBlockPairC hN hMe L d x w₂ n₀ k₂) := by
-            simp_rw [coassoc_integral_right_cancel hN hMe hLK hKL hPent a b d x w _ z i j k₀ η]
+            refine (Finset.sum_congr rfl fun w₂ _ ↦ Finset.sum_congr rfl fun n₀ _ ↦
+              Finset.sum_congr rfl fun k₂ _ ↦ congrArg _ (coassoc_integral_right_cancel
+                hN hMe hLK hKL hPent a b d x w w₂ z i j k₀ η n₀ k₂)).trans ?_
             simp only [Finset.mul_sum]
             exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
               Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -572,7 +575,7 @@ theorem exists_multiBlockPairB_inv (hN : IsFusionRing Nf e dual)
           by_contra hall; push Not at hall
           have h0 : (∑ z, ∑ i' : Fin (M e z x), ∑ j : Fin (M (dual e) x z),
               multiBlockPairB hN hMe K e x z j i' * multiBlockPairC hN hMe L e x z i' j) = 0 := by
-            rw [sum_single_fr x _ fun z hz ↦ Finset.sum_eq_zero fun i' _ ↦ by
+            rw [Fintype.sum_eq_single x fun z hz ↦ Finset.sum_eq_zero fun i' _ ↦ by
               have : M e z x = 0 := (by simp [hMe, hz]); exact absurd i'.isLt (by omega)]
             refine Finset.sum_eq_zero fun i' _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
             have hii' : i' = i := Fin.ext (by
@@ -583,7 +586,7 @@ theorem exists_multiBlockPairB_inv (hN : IsFusionRing Nf e dual)
         have h0 := congrFun (LinearMap.mem_ker.mp hv) j
         simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
                    Pi.zero_apply] at h0
-        rw [sum_single_fr i _ fun i' hi' ↦ absurd (Fin.ext (by
+        rw [Fintype.sum_eq_single i fun i' hi' ↦ absurd (Fin.ext (by
           have := i.isLt; have := i'.isLt; have h1 : M e x x = 1 := (by simp [hMe]); omega)) hi']
           at h0
         exact (mul_eq_zero.mp h0).resolve_left hBne
@@ -606,9 +609,9 @@ theorem exists_multiBlockPairB_inv (hN : IsFusionRing Nf e dual)
         rintro _ ⟨f, rfl⟩
         refine ⟨fun ⟨d, η⟩ ↦ ⟨fun n' ↦ (Matrix.toLin' (K a b w x) (ιDom f)) ⟨d, n', η⟩, ?_⟩, rfl⟩
         rw [LinearMap.mem_ker]; ext k₂
-        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
-                   Pi.zero_apply,
-          Fintype.sum_sigma, Fintype.sum_prod_type, ιDom, LinearMap.coe_mk, AddHom.coe_mk]
+        change ∑ n', multiBlockPairB hN hMe K d x w k₂ n' *
+          ∑ p, K a b w x ⟨d, n', η⟩ p * (f ⟨p.1, p.2.2⟩).val p.2.1 = 0
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
         rcases Nat.eq_zero_or_pos (M d w x) with h0 | hpos
         · exact Finset.sum_eq_zero fun n' _ ↦ absurd n'.isLt (by omega)
         · let n₀ : Fin (M d w x) := ⟨0, hpos⟩
@@ -642,9 +645,9 @@ theorem exists_multiBlockPairB_inv (hN : IsFusionRing Nf e dual)
                   rw [Finset.sum_comm]; refine Finset.sum_eq_zero fun μ _ ↦ ?_
                   rw [Finset.sum_comm]; refine Finset.sum_eq_zero fun l _ ↦ ?_
                   rw [Finset.sum_comm]; refine Finset.sum_eq_zero fun l' _ ↦ ?_
-                  have hker := congrFun (LinearMap.mem_ker.mp (f ⟨z₂, j₂⟩).property) l'
-                  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec,
-                             dotProduct, Pi.zero_apply] at hker
+                  have hker : ∑ i₂, multiBlockPairB hN hMe K a x z₂ l' i₂ *
+                      (f ⟨z₂, j₂⟩).val i₂ = 0 :=
+                    congrFun (LinearMap.mem_ker.mp (f ⟨z₂, j₂⟩).property) l'
                   calc _ = (K a b w x ⟨d, n₀, η⟩ ⟨z₁, i₁, j₁⟩ *
                         multiBlockPairC hN hMe L a x z₁ i₁ l *
                         L b (dual d) x z₁ ⟨w, j₁, k₁⟩ ⟨dual a, l, μ⟩ *
@@ -749,16 +752,6 @@ theorem canonicalMultiBlockGram_mul_cointegralWeight (hN : IsFusionRing Nf e dua
     canonicalMultiBlockGram hN hMe L c x t *
       canonicalMultiBlockCointegralWeight hN hMe L c x t = 1 := by
   obtain ⟨Ginv, h1, _⟩ := canonicalMultiBlockGram_invertible hN hMe hL c x t
-  dsimp only [canonicalMultiBlockCointegralWeight]; rwa [Matrix.inv_eq_right_inv h1]
-
-/-- Left inverse identity `canonicalMultiBlockCointegralWeight * canonicalMultiBlockGram = 1`. -/
-theorem canonicalMultiBlockCointegralWeight_mul_gram (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (c : Fin r) (x t : Fin s) :
-    canonicalMultiBlockCointegralWeight hN hMe L c x t *
-      canonicalMultiBlockGram hN hMe L c x t = 1 := by
-  obtain ⟨Ginv, h1, h2⟩ := canonicalMultiBlockGram_invertible hN hMe hL c x t
   dsimp only [canonicalMultiBlockCointegralWeight]; rwa [Matrix.inv_eq_right_inv h1]
 
 /-- Nonvanishing determinant of `canonicalMultiBlockGram` on `MultiBlockCoupledPentagonLocus F`. -/

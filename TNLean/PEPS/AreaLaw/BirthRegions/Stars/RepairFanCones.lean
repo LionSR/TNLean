@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The eight closed cones of the normalized fan
@@ -28,6 +31,8 @@ September 24, 2026, Section 11, `geometry:initial-stars`, lines 340–348, and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -127,7 +132,7 @@ theorem smul_mem_repairFanCone {s : RepairFanSlot} {y : ℝ × ℝ} {t : ℝ} (h
     (hy : y ∈ repairFanCone s) : t • y ∈ repairFanCone s := by
   simp only [repairFanCone, repairCross, Set.mem_ofPred_eq, Prod.smul_fst, Prod.smul_snd,
     smul_eq_mul] at hy ⊢
-  constructor <;> nlinarith [mul_nonneg ht hy.1, mul_nonneg ht hy.2]
+  constructor <;> linarith [mul_nonneg ht hy.1, mul_nonneg ht hy.2]
 
 /-- A vector with vanishing cross product against `d` is a multiple of `d`,
 with coefficient read by any `a` with `a × d = 1`.
@@ -195,13 +200,29 @@ theorem mem_repairFanCone_inter_next_iff (s : RepairFanSlot) (y : ℝ × ℝ) :
       rw [this, h2, mul_one]
       exact hpos
 
+/-- The two inequalities of a closed cone, written out wedge by wedge. -/
+private theorem mem_repairFanCone_iff {s : RepairFanSlot} {y : ℝ × ℝ} :
+    y ∈ repairFanCone s ↔
+      match s.1.val, s.2.val with
+      | 0, 0 => 0 ≤ y.1 + y.2 ∧ y.2 ≤ 0
+      | 0, _ => 0 ≤ y.2 ∧ y.2 ≤ y.1
+      | 1, 0 => y.1 ≤ y.2 ∧ 0 ≤ y.1
+      | 1, _ => y.1 ≤ 0 ∧ 0 ≤ y.1 + y.2
+      | 2, 0 => y.1 + y.2 ≤ 0 ∧ 0 ≤ y.2
+      | 2, _ => y.2 ≤ 0 ∧ y.1 ≤ y.2
+      | 3, 0 => y.2 ≤ y.1 ∧ y.1 ≤ 0
+      | _, _ => 0 ≤ y.1 ∧ y.1 + y.2 ≤ 0 := by
+  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
+  rcases s with ⟨i, j⟩
+  fin_cases i <;> fin_cases j <;> simp only [cellFanSideVector, repairCross] <;>
+    refine and_congr ?_ ?_ <;> norm_num <;> constructor <;> intro h <;> linarith only [h]
+
 /-- Cones that are neither equal nor consecutive meet only at the origin.
 Auxiliary to area-law Section 11, lines 340–348 and 497–504. -/
 theorem eq_zero_of_mem_repairFanCone {s u : RepairFanSlot} {y : ℝ × ℝ} (hsu : s ≠ u)
     (h₁ : u ≠ cellFanNext s) (h₂ : s ≠ cellFanNext u)
     (hs : y ∈ repairFanCone s) (hu : y ∈ repairFanCone u) : y = 0 := by
-  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
-    at hs hu
+  rw [mem_repairFanCone_iff] at hs hu
   rcases s with ⟨i, j⟩
   rcases u with ⟨i', j'⟩
   fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;>
@@ -209,43 +230,28 @@ theorem eq_zero_of_mem_repairFanCone {s u : RepairFanSlot} {y : ℝ × ℝ} (hsu
     | exact absurd rfl hsu
     | exact absurd rfl h₁
     | exact absurd rfl h₂
-    | (simp only [cellFanSideVector, repairCross] at hs hu
-       norm_num at hs hu
-       ext <;> simp <;> linarith [hs.1, hs.2, hu.1, hu.2])
+    | (obtain ⟨a₁, a₂⟩ := hs
+       obtain ⟨b₁, b₂⟩ := hu
+       apply Prod.ext <;> simp only [Prod.fst_zero, Prod.snd_zero] <;>
+         linarith only [a₁, a₂, b₁, b₂])
 
 /-- Every plane vector lies in one of the eight closed cones.
 Auxiliary to area-law Section 11, lines 340–348. -/
 theorem exists_mem_repairFanCone (y : ℝ × ℝ) : ∃ s, y ∈ repairFanCone s := by
-  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
+  simp only [mem_repairFanCone_iff]
   rcases le_total 0 y.2 with h2 | h2 <;> rcases le_total 0 y.1 with h1 | h1
   · rcases le_total y.2 y.1 with h | h
-    · exact ⟨⟨0, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨1, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨0, 1⟩, h2, h⟩
+    · exact ⟨⟨1, 0⟩, h, h1⟩
   · rcases le_total y.2 (-y.1) with h | h
-    · exact ⟨⟨2, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨1, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨2, 0⟩, by linarith only [h], h2⟩
+    · exact ⟨⟨1, 1⟩, h1, by linarith only [h]⟩
   · rcases le_total (-y.1) y.2 with h | h
-    · exact ⟨⟨0, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨3, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨0, 0⟩, by linarith only [h], h2⟩
+    · exact ⟨⟨3, 1⟩, h1, by linarith only [h]⟩
   · rcases le_total y.1 y.2 with h | h
-    · exact ⟨⟨2, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨3, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨2, 1⟩, h2, h⟩
+    · exact ⟨⟨3, 0⟩, h, h1⟩
 
 /-- On a closed cone the sup norm is the linear functional `y × b + a × y`.
 Auxiliary to area-law Section 11, lines 340–348. -/
@@ -361,14 +367,14 @@ theorem pos_of_mem_interior_repairCross {a c x : ℝ × ℝ} (ha : a ≠ 0)
       ring
     rw [hw']
     rcases this with h | h
-    · nlinarith [sq_pos_of_ne_zero h, sq_nonneg a.2]
-    · nlinarith [sq_pos_of_ne_zero h, sq_nonneg a.1]
+    · linarith only [sq_pos_of_ne_zero h, sq_nonneg a.2, h]
+    · linarith only [sq_pos_of_ne_zero h, sq_nonneg a.1, h]
   set t := ε / (2 * (‖w‖ + 1))
   have ht : 0 < t := by positivity
   have hmem : x - t • w ∈ Metric.ball x ε := by
     rw [Metric.mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
       Real.norm_of_nonneg ht.le]
-    calc t * ‖w‖ ≤ t * (‖w‖ + 1) := by nlinarith [norm_nonneg w]
+    calc t * ‖w‖ ≤ t * (‖w‖ + 1) := by linarith only [norm_nonneg w, ht]
       _ = ε / 2 := by simp only [t]; field_simp
       _ < ε := by linarith
   have h := interior_subset (hball hmem)
@@ -378,7 +384,7 @@ theorem pos_of_mem_interior_repairCross {a c x : ℝ × ℝ} (ha : a ≠ 0)
       smul_eq_mul]
     ring
   rw [hlin] at h
-  nlinarith
+  linarith only [hw, ht, h, mul_pos hw ht]
 
 /-- The interior of a closed triangle of half-side `r > 0` is the set of
 points `x` with `x - c` in the open cone and `‖x - c‖ < r`.
@@ -412,7 +418,7 @@ theorem interior_repairCurrentFanTriangle {c : ℝ × ℝ} {r : ℝ} (hr : 0 < r
     have p₂ := pos_of_mem_interior_repairCross (neg_ne_zero.mpr hs) h₂
     refine ⟨⟨p₁, ?_⟩, by simpa [dist_eq_norm] using h₃⟩
     simp only [repairCross, Prod.fst_neg, Prod.snd_neg] at p₂ ⊢
-    linarith
+    linarith only [p₂]
   · apply interior_maximal
     · intro x ⟨hx, hn⟩
       rw [mem_repairCurrentFanTriangle_iff hr]
@@ -440,16 +446,16 @@ theorem mem_closure_openCone_inter {c x : ℝ × ℝ} {s : RepairFanSlot} {N : S
   have hdist : dist x (x + t • m) < min ε δ := by
     rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
     have hpos : 0 < min ε δ := lt_min hε hδ
-    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by nlinarith [norm_nonneg m]
+    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by linarith only [norm_nonneg m, ht]
       _ = min ε δ / 2 := by simp only [t]; field_simp
-      _ < min ε δ := by linarith
+      _ < min ε δ := by linarith only [hpos]
   refine ⟨x + t • m, ⟨?_, hball ?_⟩, hdist.trans_le (min_le_left _ _)⟩
   · have h1 := repairCross_start_direction s
     obtain ⟨hx₁, hx₂⟩ := hx
     simp only [repairFanOpenCone, Set.mem_ofPred_eq, m]
     simp only [repairCross, Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add,
       Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h1 hx₁ hx₂ ⊢
-    constructor <;> nlinarith
+    constructor <;> nlinarith only [ht, h1, hx₁, hx₂]
   · rw [Metric.mem_ball, dist_comm]
     exact hdist.trans_le (min_le_right _ _)
 

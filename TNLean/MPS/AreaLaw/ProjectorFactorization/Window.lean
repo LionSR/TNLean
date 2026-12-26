@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The entropy window of Hastings' area-law proof
@@ -63,6 +65,8 @@ past the end of the chain: the chain end needs no separate hypothesis, because e
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval)
 
@@ -190,7 +194,6 @@ theorem windowEntropy_nonneg (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) : 0 ≤ windo
 arXiv:0705.2024v4, line 172 for `l = 1` and line 214. -/
 theorem windowEntropy_le (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) :
     windowEntropy Ω i l₀ l ≤ l * Real.log q := by
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   by_cases hl : l ≤ l₀
   · obtain ⟨a, -, -, heq⟩ := exists_windowEntropy_eq (Ω := Ω) (i := i) hl
     rw [heq]

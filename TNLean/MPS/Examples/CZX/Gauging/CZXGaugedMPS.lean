@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+module
+
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+import QICLean.Representation.ZMod2Representation
+import TNLean.Algebra.CyclicSuccessor
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 
 /-!
 # The gauged CZX matrix product state and its modified Gauss law
@@ -53,6 +58,8 @@ an identity of these factors on one window, decided over the Gaussian integers.
 * `MPOTensor.CZX.not_commute_placedGaussProjector`: neighbouring modified projectors do not
   commute.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -169,7 +176,7 @@ theorem gaugedMPS_replaceWindow {N : ℕ} [NeZero N] (hN : 2 ≤ N) (j : Fin N) 
     (u : Fin 2 → Gs)
     (hu : gaugedLeftBond (gaugedSite (u 0)) = gaugedLeftBond (gaugedSite (s j))) :
     ∃ R : ℂ,
-      gaugedMPS N (MPSTensor.replaceWindow 2 hN j s u) =
+      gaugedMPS N (MPSTensor.replaceWindow 2 j s u) =
         GaussianInt.toComplex (gaugedBondFactorZ (gaugedSite (u 0)) (gaugedSite (u 1)) *
           gaugedBondWeightZ (gaugedSite (u 1)) (gaugedLeftBond (gaugedSite (s (j + 1 + 1))))) *
           R ∧
@@ -177,9 +184,9 @@ theorem gaugedMPS_replaceWindow {N : ℕ} [NeZero N] (hN : 2 ≤ N) (j : Fin N) 
         GaussianInt.toComplex (gaugedBondFactorZ (gaugedSite (s j)) (gaugedSite (s (j + 1))) *
           gaugedBondWeightZ (gaugedSite (s (j + 1)))
             (gaugedLeftBond (gaugedSite (s (j + 1 + 1))))) * R := by
-  have hj1 : j + 1 ≠ j := succ_ne_self hN j
-  have hj21 : j + 1 + 1 ≠ j + 1 := succ_ne_self hN (j + 1)
-  set t := MPSTensor.replaceWindow 2 hN j s u with htdef
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self hN j
+  have hj21 : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self hN (j + 1)
+  set t := MPSTensor.replaceWindow 2 j s u
   have ht : ∀ k, t k = if k = j then u 0 else if k = j + 1 then u 1 else s k :=
     fun k ↦ replaceWindow_two_apply hN j s u k
   have ht0 : t j = u 0 := by rw [ht, ite_eq_left rfl]
@@ -438,9 +445,9 @@ theorem not_commute_placedGaussOperator (N : ℕ) [NeZero N] (hN : 3 ≤ N) (j :
     ¬ Commute (placedGaussOperator N (Nat.le_of_succ_le hN) j)
       (placedGaussOperator N (Nat.le_of_succ_le hN) (j + 1)) := by
   set hN2 : 2 ≤ N := Nat.le_of_succ_le hN
-  have hj1 : j + 1 ≠ j := succ_ne_self hN2 j
-  have hj2 : j + 1 + 1 ≠ j := succ_succ_ne_self hN j
-  have hj21 : j + 1 + 1 ≠ j + 1 := succ_ne_self hN2 (j + 1)
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self hN2 j
+  have hj2 : j + 1 + 1 ≠ j := Fin.add_one_add_one_ne_self hN j
+  have hj21 : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self hN2 (j + 1)
   intro hc
   have h := hc.eq
   rw [placedGaussOperator_eq_monomial, placedGaussOperator_eq_monomial, monomial_mul_monomial,
@@ -456,13 +463,14 @@ theorem not_commute_placedGaussOperator (N : ℕ) [NeZero N] (hN : 3 ≤ N) (j :
       if k = j then gaugedSite.symm (3, 1) else if k = j + 1 then gaugedSite.symm (0, 1)
       else c := by
     intro k
-    rw [placeAlongPerm_ringWindow_apply, extractWindow_two hN2 j, replaceWindow_two_apply, hπ]
+    rw [placeAlongPerm_ringWindow_apply, extractWindow_two hN2 j, replaceWindow_two_apply hN2, hπ]
     rfl
   have hPj1 : ∀ k, ManyBody.placeAlongPerm (ManyBody.ringWindow hN2 (j + 1)) π s k =
       if k = j + 1 then gaugedSite.symm (3, 1) else if k = j + 1 + 1 then gaugedSite.symm (0, 1)
       else c := by
     intro k
-    rw [placeAlongPerm_ringWindow_apply, extractWindow_two hN2 (j + 1), replaceWindow_two_apply, hπ]
+    rw [placeAlongPerm_ringWindow_apply, extractWindow_two hN2 (j + 1),
+      replaceWindow_two_apply hN2, hπ]
     rfl
   -- The phases.
   have hΦj1 : localPhase (windowCoordinates.symm (MPSTensor.extractWindow 2 j

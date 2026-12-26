@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The sine matrix of a positive defect
@@ -20,6 +22,8 @@ The resulting sine coefficient matrix has full rank.
 Source: "Positive defects and signed completions" in
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -150,12 +154,12 @@ theorem sineDistanceMatrix_pi_over_two_size_isUnit (n : ℕ) :
   have hnπ : (0 : ℝ) ≤ n * Real.pi := mul_nonneg hn Real.pi_pos.le
   have hdenom : (0 : ℝ) < 2 * (n + 2) := by positivity
   have hpos : 0 < h := div_pos Real.pi_pos hdenom
-  have hlt : h < Real.pi := (div_lt_iff₀ hdenom).mpr (by nlinarith [Real.pi_pos])
+  have hlt : h < Real.pi := (div_lt_iff₀ hdenom).mpr (by linarith [Real.pi_pos])
   have hend_pos : 0 < h * (n + 1) := by positivity
   have hend_lt : h * (n + 1) < Real.pi := by
     change Real.pi / (2 * (n + 2)) * (n + 1) < Real.pi
     rw [div_mul_eq_mul_div, div_lt_iff₀ hdenom]
-    nlinarith [Real.pi_pos]
+    linarith [Real.pi_pos]
   exact sineDistanceMatrix_isUnit n h
     (Real.sin_pos_of_pos_of_lt_pi hpos hlt).ne'
     (Real.sin_pos_of_pos_of_lt_pi hend_pos hend_lt).ne'
@@ -201,7 +205,7 @@ theorem operatorSchmidtRank_diagonal_cosineDefect (n : ℕ) :
   have hend : h * (n + 1) ≤ Real.pi := by
     change Real.pi / (2 * (n + 2)) * (n + 1) ≤ Real.pi
     rw [div_mul_eq_mul_div, div_le_iff₀ hdenom]
-    nlinarith [Real.pi_pos, mul_nonneg (Nat.cast_nonneg n) Real.pi_pos.le]
+    linarith [Real.pi_pos, mul_nonneg (Nat.cast_nonneg n) Real.pi_pos.le]
   have hM : M = (sineDistanceMatrix (n + 2) h).map Complex.ofReal := by
     ext i j
     have hi : (i.val : ℝ) ≤ n + 1 := by exact_mod_cast (show i.val ≤ n + 1 by omega)
@@ -252,7 +256,7 @@ theorem operatorSchmidtRank_diagonal_cosineDifference (n : ℕ) {h : ℝ} (hs : 
     push_cast; rfl
   have hB : IsUnit B := (Matrix.isUnit_iff_isUnit_det B).mpr
     (isUnit_iff_ne_zero.mpr (hdet ▸ pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hs)))
-  have hB_le := Matrix.rank_submatrix_le C e e
+  have hB_le := Matrix.rank_submatrix_le_of_finite_width C e e
   change B.rank ≤ C.rank at hB_le
   rwa [Matrix.rank_of_isUnit B hB, Fintype.card_fin] at hB_le
 

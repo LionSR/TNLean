@@ -3,9 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Preparation.Sequential.Sequential
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Sequential.Sequential
 import TNLean.MPS.Tensor.VaryingBond.Staircase
+import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Exact preparation of an open-boundary MPS by a linear-size staircase
@@ -46,6 +54,8 @@ arXiv:quant-ph/0501096 and of arXiv:quant-ph/0608197, lines 1553--1554.
 * Pérez-García, Verstraete, Wolf, Cirac, *Matrix product state representations*,
   arXiv:quant-ph/0608197, lines 1553--1554 of `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open MPSChainTensor (eval)

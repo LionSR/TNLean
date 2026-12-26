@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
 
 /-!
 # The bulk operations of a large repainting with their point treatments
@@ -17,7 +20,7 @@ small-patch rewrites of the protocol.
 
 * `IsLocalLabel` : the final label of `R` or the label of a block next to `R`;
 * `IsPointTreatable` : the point treatments of a repainting are bounded changes, as provided by
-  `exists_pointTreatment_hasSourceBoundedChange`;
+  `pointTreatment_hasSourceBoundedChange_of_le`;
 * `isStepChain_centralBirth` : the `9` changes of the central birth;
 * `isStepChain_bandOperation` : the `5` changes of a birth or death along an edge.
 
@@ -28,13 +31,15 @@ small-patch rewrites of the protocol.
   changes (lines 572–583).
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### The marks of a bulk operation -/
 
@@ -82,7 +87,7 @@ theorem zpow_neg_thirty_le {L : ℕ} (hL : 1 ≤ L) (b : ℕ) :
     rw [← zpow_natCast, ← zpow_neg]
     exact zpow_le_zpow_right₀ hL' (by norm_num)
   have h2 : (0 : ℝ) ≤ ((L : ℝ) ^ 20)⁻¹ := by positivity
-  nlinarith
+  nlinarith only [h1, h2]
 
 /-- The error `4 L⁻³⁰` of the lens exchange is at most the error of a small-patch rewrite once
 `b ≥ 2`. -/
@@ -105,8 +110,8 @@ block next to `R`, possibly `R` itself.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 585–596. -/
 def IsLocalLabel (R : RepaintedSquare k) (done : Set (ℤ × ℤ)) (l : GuideLabel) : Prop :=
-  l = newParty Sum.inl R.1.1 R.1.index ∨
-    ∃ R' ∈ blockWindow 1, l = protocolLevelLabels k R.1.1 done (R' + R.1.index)
+  l = newParty Sum.inl R.val.1 R.val.index ∨
+    ∃ R' ∈ blockWindow 1, l = protocolLevelLabels k R.val.1 done (R' + R.val.index)
 
 variable {L q : ℕ} [NeZero q] {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {B₀ C c : ℝ}
@@ -117,13 +122,13 @@ variable {L q : ℕ} [NeZero q] {Ω : EuclideanSpace ℂ (Config (Qudits (Square
 square `R` at the stage `done` of its level, adding or removing one mark at a corner of `R`, for
 an unmodified guide and a homogenizing label that is the final label or a label of a block next
 to `R`, is a bounded change with the given participants and bounds. This is the conclusion of
-`exists_pointTreatment_hasSourceBoundedChange` for one repainting.
+`pointTreatment_hasSourceBoundedChange_of_le` for one repainting.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339 and 481–505. -/
 def IsPointTreatable {ε₀ t : ℝ} (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t ∧ ε₀ * t ≤ B₀ * Real.log L)
     (done : Set (ℤ × ℤ)) (S : Set (ProtocolParty k)) (r K rs : ℕ) (ε : ℝ) : Prop :=
   ∀ {g : ℝ × ℝ → GuideLabel}, (repaintBaseline R done).IsUnmodifiedGuide g →
-    ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.1.index Q₀ →
+    ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.val.index Q₀ →
       (∀ Q, Q ≠ Q₀ → (Q ∈ M ↔ Q ∈ M')) → ∀ L₀ : GuideLabel,
       IsLocalLabel R done L₀ →
       HasFrameChange Ω (treatedFrame (q := q) P rank R hr M L₀ g)
@@ -144,7 +149,7 @@ theorem isHomogenizing_finalLabel (done : Set (ℤ × ℤ)) :
 theorem isHomogenizing_nbrLabel (done : Set (ℤ × ℤ)) (e : SquareEdge) :
     IsLocalLabel R done ((repaintBaseline R done).nbrLabel e) := by
   refine Or.inr ⟨e.nbrBlock (0, 0), nbrBlock_zero_mem_blockWindow e, ?_⟩
-  change protocolLevelLabels k R.1.1 done (e.nbrBlock R.1.index) = _
+  change protocolLevelLabels k R.val.1 done (e.nbrBlock R.val.index) = _
   congr 1
   cases e <;> simp [SquareEdge.nbrBlock, Prod.ext_iff, add_comm] <;> ring
 
@@ -161,7 +166,7 @@ theorem isStepChain_sheetOperation {ε₀ t : ℝ}
     (hg : (repaintBaseline R done).IsUnmodifiedGuide g)
     (hg' : (repaintBaseline R done).IsUnmodifiedGuide g') {L₀ : GuideLabel}
     (hL₀ : IsLocalLabel R done L₀)
-    (marks : List (ℤ × ℤ)) (hmarks : ∀ Q ∈ marks, IsBlockCornerOf R.1.index Q)
+    (marks : List (ℤ × ℤ)) (hmarks : ∀ Q ∈ marks, IsBlockCornerOf R.val.index Q)
     (hb : HasFrameChange Ω (treatedFrame (q := q) P rank R hr marks.toFinset L₀ g)
       (treatedFrame P rank R hr marks.toFinset L₀ g') S r K rs ε) :
     IsStepChain (fun F F' => HasFrameChange Ω F F' S r K rs ε) (2 * marks.length + 1)

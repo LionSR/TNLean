@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
 
 /-!
 # Intersection and closure properties of G-injective matrix product states
@@ -24,11 +26,11 @@ Hamiltonians", `Papers/1001.3807/paper_v3.tex`:
   The proof (figure `figs2/prove-1dsym-closure`, lines 1149–1161) gives
   `λ_g = tr[U_{g⁻¹} N Δ]` for the twirled `N`.
 
-**Formalized here.** In the setting of `TNLean.PEPS.GInjectiveMPS`: a bond space `V` carrying a
-representation `ρ` of a finite group, MPS tensors `A : ι → End V`, `B : κ → End V`, and
-`G`-injectivity `IsGInjective (linHom ρ ρ) (mpsSiteMap A)`. The vectors on the right-hand sides
-are the images of the existing map `mpsSiteMap` of concatenated tensors: `tr[A^i B^j A^k X]` is
-`mpsSiteMap (concatTensor (concatTensor A B) A) X`, and `tr[B^i A^j U_g]` is
+**Formalized here.** In the setting of `TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS`: a bond
+space `V` carrying a representation `ρ` of a finite group, MPS tensors `A : ι → End V`,
+`B : κ → End V`, and `G`-injectivity `IsGInjective (linHom ρ ρ) (mpsSiteMap A)`. The vectors on the
+right-hand sides are the images of the existing map `mpsSiteMap` of concatenated tensors:
+`tr[A^i B^j A^k X]` is `mpsSiteMap (concatTensor (concatTensor A B) A) X`, and `tr[B^i A^j U_g]` is
 `mpsSiteMap (concatTensor B A) (ρ g)`, the two-site MPS with closure `U_g` of
 Definition 4.10 (lines 1165–1176). Theorem 4.8 is `IsGInjective.intersection_property` and
 Theorem 4.9 is `IsGInjective.closure_property`, with the explicit coefficients
@@ -55,6 +57,8 @@ tensor `C^{jk} = B^j A^k` from Lemma 4.7), but evaluate the left inverse directl
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation
 

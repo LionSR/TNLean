@@ -1,31 +1,37 @@
 \section{Hermitian parts of operator chains}
 \label{sec:hermitian_operator_chains}
 
-The approximation to a Hamiltonian may be taken Hermitian while preserving
-its norm error. The following tensor identities supply this property for
-actual site-dependent matrix product operators. They support the operator
-approximation in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
+An approximation to a Hamiltonian by a matrix product operator may be taken
+Hermitian without increasing its norm error, as used
+in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_v,A_{L-1}}{mpo, gray}
+    \tndeclare{B_0,B_v,B_{L-1}}{mpo, blue}
+    \tndeclare{C,\overline C}{matrix, red}
+    \tndeclare{A_0\oplus B_0,A_{L-1}\oplus B_{L-1}}{mpo, gray, bond[blue,heavy]}
+    \tndeclare{\tfrac12(C\oplus\overline C)}{matrix, red, bond[blue,heavy]}
+\end{tntensors}
 
 \begin{lemma}[The adjoint of an operator chain]
     \label{lem:trace_chain_adjoint}
     \lean{MPOTensor.traceChainOperator_conjTranspose}
     \leanok
-    Let
-    \begin{align}
-        T_{\sigma,\tau}
-        =\operatorname{tr}\bigl(CA_0^{\sigma_0,\tau_0}
-        \cdots A_{L-1}^{\sigma_{L-1},\tau_{L-1}}\bigr).
-    \end{align}
-    Define $B_v^{i,j}=\overline{A_v^{j,i}}$, where the conjugation is
-    entrywise on the virtual matrix, and replace $C$ by $\overline C$.
-    These tensors represent $T^*$ at the same bond dimension.
+    Let $T$ be an operator chain with closing matrix $C$, and let $B_v$ be the
+    entrywise conjugate of $A_v$ with its physical indices exchanged. Then $T^*$
+    is an operator chain of the same bond dimension:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ B_v : up=i, down=j } = \tn{ \bar A_v : up=j, down=i }, \\
+            T = \tn[trace]{ C & A_0 & \cdots & A_{L-1} }, \qquad
+            T^* = \tn[trace]{ \overline C & B_0 & \cdots & B_{L-1} } .
+        \end{gather*}
+    \end{tnmath}
     The chain, physical dimension and virtual dimension may be zero.
 \end{lemma}
 \begin{proof}\leanok
-    Exchanging the physical indices and conjugating the scalar trace gives
-    the adjoint entry. Complex conjugation preserves the order of matrix
-    multiplication and commutes with the trace. Applying these identities
-    to the finite product proves the result.
+    $(T^*)_{\sigma,\tau}=\overline{T_{\tau,\sigma}}$, and entrywise conjugation
+    commutes with products and traces of the virtual matrices.
 \end{proof}
 
 \begin{lemma}[A Hermitian approximation with actual tensors]
@@ -33,18 +39,16 @@ approximation in~\cite[lines 1262--1268 and 1412--1420]{Arad2016RigorousRG}.
     \lean{MPOTensor.exists_traceChainOperator_selfAdjointPart,
         MPOTensor.exists_hermitian_traceChainOperator_approximation}
     \leanok
-    On a nonempty chain, an operator $T$ with actual tensors of virtual
-    dimension $D$ has a Hermitian part $(T+T^*)/2$ with actual tensors of
-    virtual dimension $2D$. If $H=H^*$ and $\|H-T\|\leq\epsilon$, this
-    constructed Hermitian operator satisfies
-    \begin{align}
-        \|H-(T+T^*)/2\|\leq\epsilon.
-    \end{align}
+    On a nonempty chain, let $T$ be an operator chain of virtual dimension $D$.
+    Then $(T+T^*)/2$ is a Hermitian operator chain of virtual dimension $2D$, and
+    $\|H-(T+T^*)/2\|\leq\epsilon$ whenever $H=H^*$ and $\|H-T\|\leq\epsilon$.
 \end{lemma}
 \begin{proof}\leanok
-    Use the preceding tensors for $T^*$ and put the two operator chains
-    on diagonal blocks, with coefficients $1/2$ in the closing matrix.
-    Absorb that closing matrix into the first site. The resulting operator
-    is the Hermitian part. Its error is at most the original error because
-    the Hermitian-part map is real-linear, fixes $H$, and has norm at most one.
+    Put the two chains on diagonal blocks, with the coefficients $1/2$ in the
+    closing matrix, which is then absorbed into the first site:
+    \begin{tnmath}
+        \[ \tfrac12(T+T^*) = \tn[trace]{ \tfrac12(C\oplus\overline C) & A_0\oplus B_0 & \cdots & A_{L-1}\oplus B_{L-1} }. \]
+    \end{tnmath}
+    The map to the Hermitian part is real-linear, fixes $H$ and has norm at most
+    one.
 \end{proof}

@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.CleanWorkspace
-import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
-import Mathlib.Logic.Equiv.Set
+module
+
+public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 
 /-!
 # Coordinate identities for prescribed basis inclusions
@@ -18,6 +18,8 @@ encoding.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSPreparation MPSTensor QuantumCircuit
 open scoped Kronecker

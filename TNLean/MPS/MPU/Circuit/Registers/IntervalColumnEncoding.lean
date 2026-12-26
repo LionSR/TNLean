@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.EndpointBondEncoding
-import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
-import QICLean.Circuit.Model.CleanWorkspace
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
 
 /-!
 # Physical inputs and bond-label outputs of an interval
@@ -24,7 +24,9 @@ separate boundary bond registers.
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
 
-open Matrix MPSTensor MPSPreparation
+@[expose] public section
+
+open Matrix MPSTensor
 
 namespace MPUCircuit
 
@@ -55,7 +57,7 @@ theorem intervalPacketSites_range (d D N j k : ℕ) :
   ext s
   constructor
   · rintro ⟨a, rfl⟩
-    exact ⟨_, ((Fintype.equivFin _).symm a).2, rfl⟩
+    exact ⟨_, ((Fintype.equivFin _).symm a).property, rfl⟩
   · rintro ⟨a, ha, rfl⟩
     refine ⟨(Fintype.equivFin _) ⟨a, ha⟩, ?_⟩
     change (logicalSiteEquivFin d D N)
@@ -97,7 +99,7 @@ theorem intervalPacketLogicalSite_mem (d D N j k : ℕ)
     (i : Fin (intervalPacketCard d D N j k)) :
     intervalPacketLogicalSite d D N j k i ∈ intervalLogicalSupport d D N j k := by
   classical
-  exact ((Fintype.equivFin _).symm i).2
+  exact ((Fintype.equivFin _).symm i).property
 
 /-- Every site of the logical support occurs in the interval enumeration.
 
@@ -139,7 +141,7 @@ noncomputable def intervalInputEmbedding {d D N : ℕ} [NeZero d] (j k : ℕ) :
   inj' x y h := by
     classical
     funext s
-    have hs := ManyBody.mem_interval.mp s.2
+    have hs := ManyBody.mem_interval.mp s.property
     obtain ⟨i, hi⟩ := intervalPacketLogicalSite_surjective (D := D) (Sum.inl s.val) hs
     have hh := congrFun h i
     change intervalPhysicalZeroConfig j k x (intervalPacketLogicalSite d D N j k i) =
@@ -225,8 +227,9 @@ noncomputable def intervalOutputEmbedding {d D N : ℕ} [NeZero d] {ρ σ : Type
       exact hi ▸ congrFun h i
     apply Prod.ext
     · funext s
-      simpa only [intervalBoundaryConfig_physical j k _ _ _ _ (ManyBody.mem_interval.mp s.2)] using
-        heq (Sum.inl s.val) (ManyBody.mem_interval.mp s.2)
+      simpa only [intervalBoundaryConfig_physical j k _ _ _ _ (ManyBody.mem_interval.mp s.property)]
+        using
+        heq (Sum.inl s.val) (ManyBody.mem_interval.mp s.property)
     · apply Prod.ext
       · apply eρ.injective
         funext q

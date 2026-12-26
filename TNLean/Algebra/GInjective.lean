@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.RepresentationTheory.Invariants
+module
+
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # G-injective and G-isometric PEPS tensors
@@ -62,6 +65,8 @@ in `⟪T x, T y⟫ = c ⟪x, y⟫`, which the normalization `T / √c` removes. 
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace TNLean
@@ -104,7 +109,7 @@ theorem isGInjective_iff_exists_leftInverse [Fintype G] [Invertible (Fintype.car
     have hker : LinearMap.ker (T ∘ₗ ρ.invariants.subtype) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro x hx
-      exact Subtype.ext (hinj x.1 x.2 hx)
+      exact Subtype.ext (hinj x.val x.property hx)
     obtain ⟨L', hL'⟩ := LinearMap.exists_leftInverse_of_injective _ hker
     refine ⟨ρ.invariants.subtype ∘ₗ L', LinearMap.ext fun v => ?_⟩
     have h := LinearMap.congr_fun hL' ⟨ρ.averageMap v, ρ.averageMap_invariant v⟩

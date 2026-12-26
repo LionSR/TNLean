@@ -11,6 +11,11 @@
 
 \subsection{Weights with a phase}\label{sec:ldp_complex_weights}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{K_{j,k},L_j}{gate, yellow, wide=2, down[blue]}
+\end{tntensors}
+
 For blocks of multiplicity one write $\mu_j=\lvert\mu_j\rvert u_j$ with
 $\lvert u_j\rvert=1$. The blocked map is $B=B_0U$, where $B_0$ is the blocked map
 for the weights $\lvert\mu_j\rvert$ and the diagonal unitary $U$ multiplies the
@@ -31,11 +36,11 @@ sites. The coefficients $\beta_j=\mu_j^N$ of
 \cite[eq.~(S3)]{Malz2024Preparation} of $\ket{\phi_N}$, but under
 $V^{\otimes M}$ in \cite[eqs.~(S6) and (S7)]{Malz2024Preparation} they count the
 phase $u_j^N$ twice, and already for orthogonal blocks the approximating state
-does not converge (Lemma~\ref{thm:ldp_approximation_error_phase_weights}). As
-recorded in \cite{gap:mswc24_block_form_mixed_overlap}, for multiplicity one
-replacing $\beta_j$ by $\beta'_j=\lvert\mu_j\rvert^N$
-(Definition~\ref{def:ldp_one_copy_weight}) restores convergence as a special
-case of Lemma~\ref{thm:ldp_approximation_error_one_copy}.
+does not converge (Lemma~\ref{thm:ldp_approximation_error_phase_weights}).
+With $\beta'_j=\lvert\mu_j\rvert^N$ in place of $\beta_j$
+(Definition~\ref{def:ldp_one_copy_weight}) it does, by
+Lemma~\ref{thm:ldp_approximation_error_one_copy}
+\cite{gap:mswc24_block_form_mixed_overlap}.
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for two
 % orthogonal blocks of multiplicity one with weights 1 and -1;
@@ -147,13 +152,13 @@ Definition~\ref{def:ldp_repeated_block_state} the coefficients are those of
 \cite[eq.~(S4)]{Malz2024Preparation}, $\beta_j=\sum_k\mu_{j,k}^N$, because the
 isometry $L_j$ of Definition~\ref{def:ldp_repeated_block_sum} carries the phases
 $\overline{\mu_{j,k}^q}/c_j$ of the copies:
-Lemmas~\ref{thm:ldp_approximation_error_repeated_overlapping}
-and~\ref{lem:ldp_repeated_approximation_second_order} hold for complex weights.
-As recorded in \cite{gap:mswc24_repeated_block_corrected_state}, neither
-$\sum_k\lvert\mu_{j,k}\rvert^N$ nor $c_j^M$ works in their place. The
-source's construction itself, with the pairs of each block on one of its copies,
-converges once its coefficients are changed: the partial isometry $V$ sends the
-pairs placed on one copy to a multiple of the pairs placed by $L_j$.
+Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} holds for complex weights.
+Neither
+$\sum_k\lvert\mu_{j,k}\rvert^N$ nor $c_j^M$ works in their
+place~\cite{gap:mswc24_repeated_block_corrected_state}. The source's own
+construction, with the pairs of each block on one of its copies, converges with
+other coefficients, since $V$ sends the pairs placed on one copy to a multiple
+of the pairs placed by $L_j$.
 
 \begin{definition}[Coefficients for the pairs on one copy]
     \label{def:ldp_one_copy_weight}
@@ -193,7 +198,11 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
               projector of $Q$, then $WY=0$.
         \item $L_j^\dagger K_{j,k}=(\mu_{j,k}^q/c_j)\mathbf 1$, and
               $L_{j'}^\dagger K_{j,k}=0$ for $j'\neq j$.
-        \item $VK_{j,k}=(\mu_{j,k}^q/c_j)\,VL_j$.
+        \item Behind $V$ the two embeddings differ by a factor,
+              \begin{tnmath}
+                  \[ \tn{ V & \\ K_{j,k} & }
+= \frac{\mu_{j,k}^q}{c_j}\;\tn{ V & \\ L_j & }. \]
+              \end{tnmath}
         \item For any matrices $\sigma_j$ and coefficients $\alpha_j$, with
               $\ket{\Omega_j}$ the product of the pairs of $\sigma_j$ over $M$ sites,
               \begin{align*}
@@ -246,7 +255,7 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
     (\ref{eq:ldp_normal_gauge}) and positive definite fixed points $\rho_j$ of trace one,
     let $\lambda_2$ bound the moduli of the eigenvalues other than one of every transfer
     map $\E_{A_j}$ and the moduli of all eigenvalues of the mixed transfer maps
-    $\E_{jj'}$, $j\neq j'$, with correlation length $\xi$, let $0<\gamma<1$, and let
+    $\E_{jj'}$, $j\neq j'$, with correlation length $\xi$, let $0<\gamma<2$, and let
     $\widetilde\phi_N$ be the approximating state of
     Definition~\ref{def:ldp_non_normal_fixed_point} with the pairs of $\rho_j$ on the
     copies $k_j$ and the coefficients $\beta'_j$ of
@@ -258,18 +267,16 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
         \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy},
         \qquad\varepsilon(\widetilde\phi_N,\phi_N)\leq C'y.
     \end{align*}
-    Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for the source's construction,
-    this replaces the coefficients $\beta_j$ that
+    This is \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for the source's construction, in the
+    scope of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, with
+    $\beta'_j$ in place of the coefficients $\beta_j$ that
     \cite[eq.~(S7)]{Malz2024Preparation} takes from
-    \cite[eq.~(S4)]{Malz2024Preparation} by $\beta'_j$, for weights of any phase, in the
-    scope of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}. For blocks of
-    multiplicity one, $\beta'_j=\lvert\mu_{j,k_j}\rvert^N$
-    (Definition~\ref{def:ldp_one_copy_weight}), and when distinct blocks have orthogonal
-    $q$-site states the mixed transfer maps are nilpotent so $\xi_{\mathrm{off\text{-}diag}}$
-    drops out. As recorded in \cite{gap:mswc24_repeated_block_corrected_state}
+    \cite[eq.~(S4)]{Malz2024Preparation}. With $\beta_j$ the bound is
+    false~\cite{gap:mswc24_repeated_block_corrected_state}
     (Lemmas~\ref{thm:ldp_approximation_error_repeated_block}
-    and~\ref{thm:ldp_approximation_error_phase_weights}), with the coefficients
-    $\beta_j$ the bound is false.
+    and~\ref{thm:ldp_approximation_error_phase_weights}). When distinct blocks have orthogonal
+    $q$-site states, the mixed transfer maps are nilpotent and $\xi_{\mathrm{off\text{-}diag}}$
+    drops out.
 \end{lemma}
 \begin{proof}
     \leanok

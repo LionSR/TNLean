@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.ResidualAlgebra
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.CanonicalForm.SimpleMPU.ResidualAlgebra
 
 /-!
 # Three-form span for the second MPU blocking
@@ -18,6 +20,8 @@ No assertion is made that a coefficient in an arbitrary physical basis has one
 exclusive type.  The invariant conclusion is membership in the sum of the
 three submodules.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -142,7 +146,6 @@ private theorem ordered_option_word_classification
             left
             simp
           · right; right
-            have hpos : 0 < la.length := List.length_pos_iff.mpr hla
             rw [show (none :: List.map some la).map
                 (fun o ↦ o.elim E (fun a ↦ (a : B))) =
                 E :: la.map ((↑) : A → B) by simp,

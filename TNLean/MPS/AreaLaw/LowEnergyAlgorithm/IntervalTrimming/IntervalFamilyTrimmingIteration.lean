@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
 import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
 
 /-!
@@ -29,6 +31,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.isViable_intervalFamilyTrimIterate_of_reference_budgets`: reference budgets
   for actual interleaved family trims.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped TensorProduct InnerProductSpace
@@ -216,7 +220,7 @@ theorem isViable_intervalFamilyTrimIterate_of_reference_budgets
     K hdec hKT hKTo hlow hhigh delta hdelta0 hdelta ?_ S hS j
   intro i
   have hden : 0 < 1 - delta i + Delta * delta i := by
-    nlinarith [mul_nonneg hDelta (hdelta0 i), hdelta i]
+    linarith [mul_nonneg hDelta (hdelta0 i), hdelta i]
   have hf0 : 0 ≤ Delta * delta i / (1 - delta i + Delta * delta i) :=
     div_nonneg (mul_nonneg hDelta (hdelta0 i)) hden.le
   have hf1 : Delta * delta i / (1 - delta i + Delta * delta i) ≤ 1 := by

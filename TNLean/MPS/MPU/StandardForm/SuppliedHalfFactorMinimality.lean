@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 import TNLean.MPS.MPU.Simple.StaircaseUnitarity
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Minimal supplied half factors from the shifted gate
@@ -25,6 +26,8 @@ Source: CPSV17, arXiv:1703.09188, equations `vdagger` and `StandardForm`,
 lines 532–543 and 603–617. These are properties of the supplied open data;
 no global-to-local symmetry implication is asserted here.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 

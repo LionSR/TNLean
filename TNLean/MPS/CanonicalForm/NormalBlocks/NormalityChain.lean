@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Construction
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
 import TNLean.MPS.Transfer.Primitivity.Bounds
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Normality consequences of TP-primitive irreducible blocks
@@ -43,6 +50,8 @@ shows that blocking keeps normality.
 
 matrix product states, canonical form, normality, blocking
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -178,7 +187,7 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     rw [hbot] at hmem
     exact hi₀ hmem
   have hDsq_pos : 1 ≤ D ^ 2 := by
-    nlinarith
+    nlinarith only [hDpos]
   have hFactor : D ^ 2 - Kraus.krausRank A + 1 ≤ D ^ 2 := by
     by_cases hKraus_le : Kraus.krausRank A ≤ D ^ 2
     · omega
@@ -229,41 +238,6 @@ theorem block_isInjective_mul_of_block_isInjective
   (Kraus.isNBlkInjective_iff_isInjective_block A (m * N)).1
     (isNBlkInjective_mul_of_isNBlkInjective A hm
       ((Kraus.isNBlkInjective_iff_isInjective_block A N).2 hN))
-
-/-- **Common exact block-injectivity length for a finite normal left-canonical family.**
-
-Let `blocks k` be a finite family of positive-dimensional left-canonical normal tensors.
-Then there is a single positive length `L` such that every block is `L`-block-injective.
-
-The proof first uses the bounded positive blocking theorem for each block, and then takes
-the product of the finitely many individual lengths. Exact block-injectivity persists at
-positive multiples, so this product is a common length for all sectors. -/
-theorem exists_common_isNBlkInjective_of_isNormal_leftCanonical
-    {r : ℕ} {dim : Fin r → ℕ}
-    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hLeft : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
-    (hNonzero : ∀ k, dim k ≠ 0)
-    (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
-    ∃ L : ℕ, 0 < L ∧ ∀ k : Fin r, Kraus.IsNBlkInjective (blocks k) L := by
-  classical
-  have : ∀ k : Fin r, NeZero (dim k) := fun k => ⟨hNonzero k⟩
-  have hBlock : ∀ k : Fin r, ∃ L : ℕ, 0 < L ∧ L ≤ (dim k) ^ 4 ∧
-      Kraus.IsNBlkInjective (blocks k) L := fun k =>
-    exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical
-      (blocks k) (hLeft k) (hNormal k)
-  let L : Fin r → ℕ := fun k => Classical.choose (hBlock k)
-  have hL_pos : ∀ k, 0 < L k := fun k => (Classical.choose_spec (hBlock k)).1
-  refine ⟨∏ k : Fin r, L k, Finset.prod_pos fun k _ => hL_pos k, ?_⟩
-  intro k
-  have hL_blk : Kraus.IsNBlkInjective (blocks k) (L k) := (Classical.choose_spec (hBlock k)).2.2
-  have hcommon : (∏ j : Fin r, L j) = (∏ j ∈ Finset.univ.erase k, L j) * L k := by
-    simpa using (Finset.prod_erase_mul (s := Finset.univ) (a := k) (f := L)
-      (Finset.mem_univ k)).symm
-  have hmult_pos : 0 < ∏ j ∈ Finset.univ.erase k, L j :=
-    Finset.prod_pos fun j _ => hL_pos j
-  have hmul := isNBlkInjective_mul_of_isNBlkInjective
-    (blocks k) hmult_pos hL_blk
-  simpa [hcommon] using hmul
 
 /-- **Uniform finite-family injective blocking for normal blocks.**
 

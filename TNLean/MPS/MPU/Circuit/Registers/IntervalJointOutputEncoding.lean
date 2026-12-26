@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
-import TNLean.MPS.MPU.Circuit.Registers.IntervalColumnEncoding
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalColumnEncoding
 
 /-!
 # Coordinates of the actual joint child output
@@ -17,7 +19,9 @@ registers. Initialization on a complement is an explicit injective inclusion.
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
 
-open Matrix MPSTensor MPSPreparation
+@[expose] public section
+
+open Matrix MPSTensor
 
 namespace MPUCircuit
 
@@ -74,7 +78,7 @@ noncomputable def initializedComplementEmbedding {d : ℕ} [NeZero d] {ι : Type
     intro x y h
     funext i
     have hh := congrFun h i.val
-    simpa only [dite_eq_left i.2] using hh⟩
+    simpa only [dite_eq_left i.property] using hh⟩
 
 /-- The selected coordinates of the initialized inclusion are zero.
 

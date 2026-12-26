@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import TNLean.MPS.Preparation.Tree.IsometryTree
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import TNLean.MPS.Preparation.Tree.IsometryTree
 
 /-!
 # Isometric completions at a binary polar merge
@@ -20,6 +22,8 @@ Consequently two independently chosen child isometries admit a full-domain paren
 This is the finite-dimensional completion needed for an inhomogeneous version of the tree
 in arXiv:2307.01696, eq. (16). It assumes no common coordinate support.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

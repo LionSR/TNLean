@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+module
+
+public import TNLean.MPS.Operator.Defs
+public import Mathlib.Analysis.Complex.Order
+import QICLean.Algebra.Word.OrderedProduct
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Zero correlation length for MPO tensors
@@ -23,13 +29,19 @@ networks, following arXiv:1606.00608, lines 736–741.
   space.
 * `MPOTensor.isSourceZCL_of_physTraceTransfer_sq`: literal idempotence of the
   physical-trace transfer gives the up-to-scalar relation.
+* `MPOTensor.trace_mpo_eq_trace_physTraceTransfer_pow`: `tr H^{(N)} = tr (𝒯_M ^ N)`.
+* `MPOTensor.trace_mpo_ne_zero_of_isSourceZCL`, `MPOTensor.trace_mpo_pos_of_isMPDO_isSourceZCL`:
+  under this relation the operators at positive lengths have nonzero trace, and positive trace if
+  the tensor generates density operators.
 
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.3
 -/
 
-open scoped Matrix
+@[expose] public section
+
+open scoped Matrix ComplexOrder
 
 namespace MPOTensor
 
@@ -133,5 +145,77 @@ theorem IsSourceZCL.normalized_idempotent {M : MPTensor (α × α) (Fin D)} (h :
   change ((lam : ℂ)⁻¹ • physTraceTransfer M) * ((lam : ℂ)⁻¹ • physTraceTransfer M)
     = (lam : ℂ)⁻¹ • physTraceTransfer M
   rw [smul_mul_smul_comm, hidem, smul_smul, mul_assoc, inv_mul_cancel₀ hlamC, mul_one]
+
+/-! ### Traces of the generated operators -/
+
+/-- **Summing the diagonal word evaluations closes the vertical loops.** The
+sum $\sum_\sigma M^{\sigma_0\sigma_0}\cdots M^{\sigma_{N-1}\sigma_{N-1}}$ over
+all length-$N$ configurations $\sigma$ is the $N$-th
+power of the single-site vertical loop.  This is the contraction pattern of
+the closed diagrams in the proof of Proposition 4.13 of arXiv:1606.00608,
+lines 1895--1902: each site contributes one loop, and the loops multiply
+along the horizontal bond. -/
+theorem sum_evalWord_diag_eq_physTraceTransfer_pow (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
+    ∑ σ : Fin N → α, evalWord M (List.ofFn σ) (List.ofFn σ) =
+      physTraceTransfer M ^ N := by
+  rw [physTraceTransfer, ← List.prod_replicate,
+    ← List.ofFn_const, List.prod_ofFn_sum]
+  exact Finset.sum_congr rfl fun σ _ => evalWord_ofFn M σ σ
+
+/-- **The trace of the density operator is a chain of vertical loops:**
+$\tr H^{(N)} = \tr(E^N)$ with `E` the single-site vertical loop.  This is the
+fully closed diagram of the proof of Proposition 4.13 of arXiv:1606.00608,
+lines 1895--1902, with no site marked. -/
+theorem trace_mpo_eq_trace_physTraceTransfer_pow (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
+    Matrix.trace (mpo M N) = Matrix.trace (physTraceTransfer M ^ N) := by
+  rw [← sum_evalWord_diag_eq_physTraceTransfer_pow M N, Matrix.trace_sum]
+  simp only [Matrix.trace, Matrix.diag, mpo_apply, mpoMatrixEntry]
+
+/-- Source zero correlation length forces the trace of every nonempty-chain
+density operator to be nonzero.  Indeed, after dividing the physical-trace
+transfer by its positive eigenvalue, one obtains a nonzero idempotent.  Its
+trace is nonzero, and all its positive powers are equal to itself.
+
+This supplies the strict normalization needed in the sector entropy identity;
+it does not use the empty-chain convention.
+
+Source: arXiv:1606.00608, Definition 4.2, lines 735--739, and Appendix C.2,
+lines 1760--1780. -/
+theorem trace_mpo_ne_zero_of_isSourceZCL (M : MPTensor (α × α) (Fin D))
+    (hZCL : IsSourceZCL M) {N : ℕ} (hN : 0 < N) :
+    Matrix.trace (mpo M N) ≠ 0 := by
+  obtain ⟨lam, hlam, hidem⟩ := hZCL.normalized_idempotent
+  let E := ((lam : ℂ)⁻¹) • physTraceTransfer M
+  have hlamC : (lam : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hlam
+  have hEne : E ≠ 0 := by
+    dsimp only [E]
+    exact smul_ne_zero (inv_ne_zero hlamC) hZCL.1
+  have hEtrace : Matrix.trace E ≠ 0 := by
+    intro htrace
+    have hLinIdem : IsIdempotentElem (Matrix.toLinAlgEquiv' E) :=
+      hidem.map
+        (Matrix.toLinAlgEquiv' : Matrix (Fin D) (Fin D) ℂ ≃ₐ[ℂ]
+          Module.End ℂ (Fin D → ℂ)).toMonoidHom
+    have hLinZero : E.toLin' = 0 :=
+      LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero hLinIdem
+        (by simpa using htrace)
+    exact hEne (Matrix.toLin'.injective (hLinZero.trans (map_zero _).symm))
+  have hscale : physTraceTransfer M = (lam : ℂ) • E := by
+    dsimp only [E]
+    rw [smul_smul, mul_inv_cancel₀ hlamC, one_smul]
+  rw [trace_mpo_eq_trace_physTraceTransfer_pow,
+    hscale, smul_pow, hidem.pow_eq hN.ne', Matrix.trace_smul, smul_eq_mul]
+  exact mul_ne_zero (pow_ne_zero N hlamC) hEtrace
+
+/-- An MPDO tensor with source zero correlation length has strictly positive
+normalization on every nonempty chain.
+
+Source: arXiv:1606.00608, Appendix C.2, lines 1760--1780.  This is the strict
+form of the displayed inequality \(p_j\geq0\)
+needed to divide each sector by its trace. -/
+theorem trace_mpo_pos_of_isMPDO_isSourceZCL (M : MPTensor (α × α) (Fin D))
+    (hM : IsMPDO M) (hZCL : IsSourceZCL M) {N : ℕ} (hN : 0 < N) :
+    0 < Matrix.trace (mpo M N) :=
+  lt_of_le_of_ne (hM N hN).trace_nonneg (trace_mpo_ne_zero_of_isSourceZCL M hZCL hN).symm
 
 end MPOTensor

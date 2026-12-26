@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.NormalBlocks.TensorProduct
-import TNLean.MPS.Tensor.Physical.TensorProduct
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.MPU.CanonicalForm.TensorProduct
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TensorProduct
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Canonical-form-II data for an independent tensor product
@@ -40,6 +40,8 @@ not part of the generic canonical-form construction.
   `eq:transfer-op`, lines 336--340, and the proof of Theorem `IndexTh` (ii),
   lines 824--845.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
@@ -96,7 +98,7 @@ For retained labels `(a,b)`, this uses the CPSV16 data
 `Λ_(a,b) = reind (Λ_a ⊗ Γ_b)`.  The canonical-form and CFII conditions are
 arXiv:1606.00608, equation `II_CF1`, lines 214--245, and Appendix A,
 equations `TP` and `Lambda`, lines 1054--1077.  The final physical relabeling
-uses `normalizedFlattening_tensorProduct`.  This is project infrastructure for
+uses `normalizedFlattening_tensorProduct`.  This is an auxiliary construction for
 the tensoring sentence in arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
 lines 824--845, not a theorem separately stated there. -/
 noncomputable def tensorProductCFIIData (U : MPOTensor d D) (V : MPOTensor e E)

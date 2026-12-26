@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
 import TNLean.PEPS.ParentHamiltonian.Cycle.CycleParentGroundSpace
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 
 /-!
 # Periodic-chain physical deformation from the graph theorem
@@ -28,6 +32,8 @@ and `0<L<n`; full-ring and smaller-cycle comparisons require their own
 boundary and graph conventions. See
 `docs/paper-gaps/cpgsv21_physical_deformation_general_graph.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

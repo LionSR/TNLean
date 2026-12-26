@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
 import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
 
 /-!
 # A quadratic solution over the prescribed OBC representation
@@ -26,6 +29,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, the prescribed squared-bond
 canonical OBC window and first clause of Theorem 8, MPSarchive.tex
 lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -50,7 +55,8 @@ private theorem toMatrix_reindex_reindex_apply {ι κ ι' κ' M₁ M₂ : Type*}
 private theorem prescribedOBCBondNeZero (B : OBCChainTensor d (D * D) N) : NeZero D :=
   ⟨fun hD ↦ by have h := B.bondBound_pos; simp [hD] at h⟩
 
-private def reconstructionCut (hN : 2 * L + D ^ 4 < N)
+/-- The `j`-th cut inside the reconstruction window. -/
+def reconstructionCut (hN : 2 * L + D ^ 4 < N)
     (j : Fin (D ^ 4 + 1)) : Fin (N + 1) :=
   ⟨L + j.val, by have := j.isLt; omega⟩
 
@@ -62,7 +68,6 @@ theorem prescribedOBC_window_bondDim_eq (hletter : ∃ i, A i ≠ 0)
     (hC1 : Kraus.IsNBlkInjective A L) (hN : 2 * L + D ^ 4 < N)
     (B : OBCChainTensor d (D * D) N) (hcoeff : B.coeff = mpv A)
     (j : Fin (D ^ 4 + 1)) : B.bondDim (reconstructionCut hN j) = D * D := by
-  have : NeZero D := prescribedOBCBondNeZero B
   have hrank :
       cutRank (ManyBody.interval N 0 (L + j.val)) B.coeff = D * D := by
     rw [hcoeff]
@@ -75,7 +80,6 @@ private theorem prescribedOBC_window_minimal (hletter : ∃ i, A i ≠ 0)
     (B : OBCChainTensor d (D * D) N) (hcoeff : B.coeff = mpv A)
     (j : Fin (D ^ 4 + 1)) :
     B.bondDim (reconstructionCut hN j) = cutRank (interval N 0 (L + j.val)) B.coeff := by
-  have : NeZero D := prescribedOBCBondNeZero B
   rw [prescribedOBC_window_bondDim_eq hletter hC1 hN B hcoeff, hcoeff,
     quadraticWindow_cutRank_eq_of_isNBlkInjective A hC1 hletter hN j]
 
@@ -111,7 +115,7 @@ noncomputable def prescribedOBCWindowCutBases (hletter : ∃ i, A i ≠ 0)
     (j : Fin (D ^ 4 + 1)) :
     Module.Basis (Fin D × Fin D) ℂ (cutColumnSpace B.coeff (L + j.val)) :=
   (physicalPrefixBasis B (reconstructionCut hN j)
-    (prescribedOBC_window_minimal hletter hC1 hN B hcoeff j)).reindex
+    (by exact prescribedOBC_window_minimal hletter hC1 hN B hcoeff j)).reindex
       (prescribedOBCWindowBondEquiv hletter hC1 hN B hcoeff j)
 
 /-- The actual original supplied window is exactly physical slicing
@@ -159,7 +163,6 @@ theorem exists_quadraticSolution_prescribedOBCWindow
     (hcoeff : B.coeff = mpv A) :
     Nonempty (QuadraticReconstructionSolution
       (quadraticPrescribedOBCWindow hletter hC1 hN B hcoeff)) := by
-  have : NeZero D := prescribedOBCBondNeZero B
   rw [quadraticPrescribedOBCWindow_eq_physicalCutWindow]
   have hsource : ∀ (ψ : (Fin N → Fin d) → ℂ), ψ = mpv A →
       ∀ C : (j : Fin (D ^ 4 + 1)) →

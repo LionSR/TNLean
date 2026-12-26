@@ -7,9 +7,9 @@ status=0
 fail() { echo "::error::$1"; status=1; }
 
 # TNLean.lean imports every module outside Archive.
-root="$(sed '/^import /,$d' TNLean.lean
+root="$(sed '/^public import /,$d' TNLean.lean
   find TNLean -name '*.lean' -not -path 'TNLean/Archive/*' |
-    sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/import /' | LC_ALL=C sort)"
+    sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/public import /' | LC_ALL=C sort)"
 [ "${1:-}" != --fix ] || printf '%s\n' "$root" > TNLean.lean
 diff TNLean.lean <(printf '%s\n' "$root") ||
   fail "TNLean.lean does not import every module; run scripts/check_policies.sh --fix"

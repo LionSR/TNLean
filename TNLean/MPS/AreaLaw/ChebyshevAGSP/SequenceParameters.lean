@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 
 /-!
 # Thresholds and degrees for the changing-target AKLV sequence
@@ -17,6 +19,8 @@ These explicit conservative constants serve the actual normalized-filter
 recursion; the separate accuracy-dependent enlarged-window optimization is
 not asserted here.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -52,7 +56,6 @@ theorem aklvSequenceWeight_pos_le_one (i : ℕ) :
 /-- The chosen threshold is always above the physical logarithmic threshold. -/
 theorem aklvLogarithmicThreshold_le_sequenceThreshold (g : ℝ) (i : ℕ) :
     aklvLogarithmicThreshold g ≤ aklvSequenceThreshold g i := by
-  have hlog : 0 ≤ log 2 := log_nonneg (by norm_num)
   unfold aklvSequenceThreshold
   exact le_add_of_nonneg_right (by positivity)
 
@@ -76,7 +79,7 @@ theorem exp_neg_sequenceThreshold_div_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) 
       -aklvLogarithmicThreshold g / 16 - (i : ℝ) * log 2 := by
     unfold aklvSequenceThreshold
     ring
-  rw [heq, exp_sub, exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
+  rw [heq, exp_sub, Real.exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   have hexp : exp (-aklvLogarithmicThreshold g / 16) ≤ 1 :=
     exp_le_one_iff.mpr (by linarith)
   simpa only [aklvSequenceWeight, one_div] using
@@ -111,12 +114,12 @@ theorem aklvSequenceDegree_shrink_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (s i
     (aklvSequenceDegree_bounds g s i).1
   have hscaled : 10 ≤ 4 * (ell : ℝ) * sqrt ((9 * g / 10) / W) := by
     have hmul := mul_le_mul_of_nonneg_right hdegree (sqrt_nonneg ((9 * g / 10) / W))
-    nlinarith [hproduct]
+    linarith [hproduct]
   have hexp : exp (-10) ≤ (1 : ℝ) / 1024 := by
     have htwo : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
     have hten : (1024 : ℝ) ≤ exp 10 := by
       have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) htwo 10
-      rw [← exp_nat_mul] at hp
+      rw [← Real.exp_natCast_mul] at hp
       norm_num at hp ⊢
       exact hp
     rw [exp_neg, ← one_div]
@@ -124,7 +127,7 @@ theorem aklvSequenceDegree_shrink_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (s i
   change (2 * exp (-2 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) ^ 2 ≤ _
   calc
     _ = 4 * exp (-(4 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) := by
-      rw [mul_pow, ← exp_nat_mul]
+      rw [mul_pow, ← Real.exp_natCast_mul]
       congr 2 <;> norm_num
       ring
     _ ≤ 4 * exp (-10) := by

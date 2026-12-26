@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterGrowth
 
 /-!
@@ -14,6 +17,8 @@ their product at every chain length. Constants are chosen before length. These a
 conservative existence estimates for Huang, arXiv:1406.6355v6, Section 5.4, Lemmas 18--19;
 no sharper printed quantitative bound is asserted.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 
@@ -65,7 +70,7 @@ theorem exists_huangFilter_count_polynomials {c Delta : ℝ}
       _ = (2 * A / Delta) * ((L : ℝ) + 1) ^ 2 + 2 := by ring
       _ ≤ E * ((L : ℝ) + 1) ^ 2 := by
         dsimp only [E]
-        nlinarith
+        nlinarith only [htime]
   · have hx : 0 ≤ 2 * huangFilterTime c Delta L * (2 * (L : ℝ) + 1) /
         huangFilterEta c L + 2 := by positivity
     have hceil := (Nat.ceil_lt_add_one hx).le

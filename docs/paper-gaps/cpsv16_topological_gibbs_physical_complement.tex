@@ -9,27 +9,11 @@
 
 \title{The Physical Complement in the Topological Gibbs Decomposition}
 \author{}
-\date{2026-07-23}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
-\gapnote{open-gap}{resolved}
-
-\section{Status}
-
-The physical-coordinate construction is resolved on the source-defined domain
-of chain lengths $L\geq2$. The generic fusion-clause theorem is
-\leanid{MPOTensor.BNTFusionTensorClause.hasPhysicalTopologicalGibbsDecomposition}.
-The literal CPSV fixed-point capstone is
-\leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm}.
-The earlier BNT-refined corollary
-\leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS} remains
-available.
-
-These theorems construct a finite extension to the physical complement,
-transport the retained projectors, and prove the physical density formula. The
-separate undefined length-one convention is recorded in
-\path{docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex}.
+\gapnote{local-correction}{resolved}
 
 \section{Source statement}
 
@@ -111,11 +95,9 @@ $(V^\dagger)^{\otimes N}$ on the left and $V^{\otimes N}$ on the right of
 Eq.~\ref{eq:cpsv16_topological_gibbs_physical_complement_retained_decomposition}
 reconstructs $\rho^{(N)}(M)$ exactly.
 
-This reconstruction does not yet prove the physical-chain statement of
-Ref.~\cite[lines~1013--1016]{Cirac2016MPDO_arXiv}. The Hamiltonian
-$H_{N,\mathrm{ret}}$ and the projections
-$P_{i,\mathrm{ret}}^{(N)}$ act on $(\mathbb C^s)^{\otimes N}$, whereas the
-source theorem requires operators on $(\mathbb C^d)^{\otimes N}$.
+The source theorem, however, requires operators on the physical chain
+$(\mathbb C^d)^{\otimes N}$, whereas $H_{N,\mathrm{ret}}$ and the projections
+$P_{i,\mathrm{ret}}^{(N)}$ act on $(\mathbb C^s)^{\otimes N}$.
 
 \section{Failure of direct compression}
 
@@ -199,37 +181,16 @@ and
 supply the physical Hamiltonian and physical projections required by the
 source statement.
 
-\section{Resolution}
+\section{Formal statement}
 
-The formalization resolves the physical-complement gap through four steps:
-\begin{enumerate}
-    \item It proves
-    Eq.~\ref{eq:cpsv16_topological_gibbs_physical_complement_physical_gibbs_factor}
-    from $VV^\dagger=I_s$.
-    \item It defines the fixed physical two-site interaction
-    $k_{\mathrm{phys}}\otimes I_d$ and proves
-    Eq.~\ref{eq:cpsv16_topological_gibbs_physical_complement_physical_chain_extension}
-    for every chain length at least two.
-    \item It transports the retained terminal projections by
-    Eq.~\ref{eq:cpsv16_topological_gibbs_physical_complement_transported_projectors}
-    and proves their projection, orthogonality, and commutation identities.
-    \item It combines these identities with exact vertical reconstruction to
-    obtain
-    Eq.~\ref{eq:cpsv16_topological_gibbs_physical_complement_physical_decomposition}.
-\end{enumerate}
-
-The generic theorem
-\leanid{MPOTensor.BNTFusionTensorClause.hasPhysicalTopologicalGibbsDecomposition},
-the CPSV fixed-point theorem
-\leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm},
-and the BNT-refined corollary
-\leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS} formalize
-this construction.
-
-The result applies on the source-defined domain $N\geq2$. The separate
-one-site ambiguity in the periodic two-site interaction remains recorded in
-\path{docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex}; the
-physical-complement construction neither resolves nor supplies that convention.
+\textbf{Local fix.} The construction is
+\leanid{MPOTensor.BNTFusionTensorClause.hasPhysicalTopologicalGibbsDecomposition}
+for a chosen fusion clause, and
+\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition} for a
+renormalization fixed point in canonical form; both are in
+\doclink{TNLean/MPS/MPDO/TopologicalForm/TopologicalPhysicalGibbs}. They cover the
+chain lengths $N\geq2$, for which the source defines $H_N$; the case of one site is
+discussed in \path{docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

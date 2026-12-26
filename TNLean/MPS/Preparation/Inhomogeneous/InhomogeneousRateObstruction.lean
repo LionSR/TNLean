@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Circuit.Protocol.GHZ
 import QICLean.Analysis.Isometry.UnitaryExpectation
 import QICLean.Circuit.Model.UnitaryRing
 import QICLean.Circuit.Protocol.WeightedGHZ
-import QICLean.ManyBody.Sites.Lattice.Ring
 import TNLean.MPS.Preparation.Circuit.StateApproximationError
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Rate obstruction for inhomogeneous matrix product state preparation
@@ -52,6 +56,8 @@ is genuinely required. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
   Material, proof of Theorem 1 (vanishing connected correlations beyond ring distance `2T`).
 * `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit VaryingBondChain
 open scoped BigOperators InnerProductSpace MatrixOrder ComplexOrder
@@ -343,9 +349,10 @@ theorem isPairApproximable_skewedGHZChain_sq {N M : ℕ} [NeZero N] {s : ℝ}
     IsPairApproximable (skewedGHZChain N s) hN (s ^ 2) := by
   obtain ⟨hne, ω, hω, hδ⟩ := isPairApproximable_skewedGHZChain hs0 hs1 ℓ hN hℓ
   refine ⟨hne, ω, hω, hδ.trans ?_⟩
-  have ht0 : 0 ≤ 1 - s ^ 2 := by nlinarith
+  have ht0 : 0 ≤ 1 - s ^ 2 := by nlinarith only [hs0, hs1]
   have hle : 1 - s ^ 2 ≤ Real.sqrt (1 - s ^ 2) := by
-    simpa [Real.sqrt_sq ht0] using Real.sqrt_le_sqrt (by nlinarith : (1 - s ^ 2) ^ 2 ≤ 1 - s ^ 2)
+    simpa [Real.sqrt_sq ht0] using Real.sqrt_le_sqrt (by
+        nlinarith only [ht0] : (1 - s ^ 2) ^ 2 ≤ 1 - s ^ 2)
   linarith
 
 /-! ### Connected-correlation infidelity and linear depth lower bounds -/
@@ -367,11 +374,11 @@ theorem skewedGHZChain_infidelity_lower_bound {N T : ℕ} [NeZero N] {s : ℝ}
   rw [hnormA, Complex.ofReal_one, inv_one, one_smul, state_skewedGHZChain]
   let c : ℝ := Real.sqrt (1 - s ^ 2)
   let φ : (Fin N → Fin 2) → ℂ := ghzState (ι := Fin N) ![(c : ℂ), (s : ℂ)]
-  have hc2 : c ^ 2 = 1 - s ^ 2 := Real.sq_sqrt (by nlinarith)
+  have hc2 : c ^ 2 = 1 - s ^ 2 := Real.sq_sqrt (by nlinarith only [hs0, hs1])
   have hcs : star (c : ℂ) * (c : ℂ) + star (s : ℂ) * (s : ℂ) = 1 := by
     simp only [Complex.star_def, Complex.conj_ofReal]
     norm_cast
-    nlinarith [hc2]
+    linarith only [hc2]
   have hφ : ‖(WithLp.toLp 2 φ : EuclideanSpace ℂ (Fin N → Fin 2))‖ = 1 :=
     norm_ghzState_two hcs
   have hψ' : ‖(WithLp.toLp 2 (fun σ => ψ σ) : EuclideanSpace ℂ (Fin N → Fin 2))‖ = 1 := by
@@ -409,11 +416,11 @@ theorem skewedGHZChain_infidelity_lower_bound {N T : ℕ} [NeZero N] {s : ℝ}
     rw [diagonal_mul_diagonal, dotProduct_ghzState_diagonal_mulVec, Fin.sum_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Complex.star_def, Complex.conj_ofReal,
       ite_true, one_ne_zero, ite_false, mul_one, neg_mul, one_mul, neg_neg]
-    exact_mod_cast (by nlinarith [hc2] : c * c + s * s = 1)
+    exact_mod_cast (by linarith only [hc2] : c * c + s * s = 1)
   have hcovφ : star φ ⬝ᵥ ((Z i * Z j) *ᵥ φ) -
       star φ ⬝ᵥ (Z i *ᵥ φ) * star φ ⬝ᵥ (Z j *ᵥ φ) =
       ((4 * (1 - s ^ 2) * s ^ 2 : ℝ) : ℂ) := by
-    rw [hZZφ, hZφ i, hZφ j]; norm_cast; nlinarith [hc2]
+    rw [hZZφ, hZφ i, hZφ j]; norm_cast; nlinarith only [hc2]
   obtain ⟨u, hu, heq⟩ := exists_norm_sub_smul_sq_eq hψ hφ
   have huφ : ‖(WithLp.toLp 2 (u • φ) : EuclideanSpace ℂ (Fin N → Fin 2))‖ = 1 := by
     change ‖u • (WithLp.toLp 2 φ : EuclideanSpace ℂ (Fin N → Fin 2))‖ = 1
@@ -422,13 +429,14 @@ theorem skewedGHZChain_infidelity_lower_bound {N T : ℕ} [NeZero N] {s : ℝ}
     EuclideanSpace ℂ (Fin N → Fin 2))‖
   have hdiff := norm_covariance_sub_le hψ' huφ (hZu i) (hZu j)
   simp only [star_smul_dotProduct_mulVec_smul hu, hcovψ, hcovφ, zero_sub, norm_neg,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by nlinarith : 0 ≤ 4 * (1 - s ^ 2) * s ^ 2)]
+    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by
+        nlinarith only [hc2] : 0 ≤ 4 * (1 - s ^ 2) * s ^ 2)]
     at hdiff
-  have hη : (2 : ℝ) / 3 * (1 - s ^ 2) * s ^ 2 ≤ η := by linarith
+  have hη : (2 : ℝ) / 3 * (1 - s ^ 2) * s ^ 2 ≤ η := by linarith only [hdiff]
   have hηsq : ((2 : ℝ) / 3 * (1 - s ^ 2) * s ^ 2) ^ 2 ≤ η ^ 2 :=
-    pow_le_pow_left₀ (by nlinarith) hη 2
+    pow_le_pow_left₀ (by nlinarith only [hc2]) hη 2
   have heq' : η ^ 2 = 2 * (1 - ‖⟪ψ, WithLp.toLp 2 φ⟫_ℂ‖) := heq
-  nlinarith [hηsq, heq']
+  linarith only [heq', hηsq]
 
 /-- Preparing `skewedGHZChain N s` to overlap error strictly below `(2 / 9) (1 - s²)² s⁴` forces
 `N ≤ 4T + 4`. -/
@@ -453,7 +461,7 @@ theorem le_depth_of_skewedGHZChain_infidelity_le {N T : ℕ} [NeZero N] {s ε : 
     ((N : ℝ) - 4) / 4 ≤ T := by
   have hle : (N : ℝ) ≤ 4 * (T : ℝ) + 4 := by
     exact_mod_cast length_le_of_skewedGHZChain_infidelity_lt hs0 hs1 hψ hprep (herr.trans_lt hε)
-  linarith
+  linarith only [hle]
 
 /-! ### Insufficiency of qualitative convergence for logarithmic depth -/
 
@@ -506,7 +514,7 @@ theorem exists_inhomogeneous_tendsto_zero_not_log_depth :
       hm₀.trans_le (by exact_mod_cast le_max_right (max N₀ 2) m₀)
     let n : ℕ := m ^ 2
     have hnN₀ : N₀ ≤ n + 1 := by
-      have : m ≤ m ^ 2 := by nlinarith [Nat.le_of_lt (by omega : 1 < max (max N₀ 2) m₀)]
+      have : m ≤ m ^ 2 := by nlinarith only []
       omega
     let ε : ℝ := 1 / (16 * ((n : ℝ) + 3) ^ 4)
     have hεpos : 0 < ε := by dsimp [ε]; positivity
@@ -515,30 +523,32 @@ theorem exists_inhomogeneous_tendsto_zero_not_log_depth :
       rw [div_le_one (by positivity)]
       have hpow : (1 : ℝ) ≤ ((n : ℝ) + 3) ^ 4 :=
         one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
-      linarith
+      linarith only [hpow]
     obtain ⟨ψ, T, hψ, hT, hprep, herr⟩ := hC n hnN₀ ε hεpos hεle1
     have hsn3 : s n ≤ 1 / 3 := by
       dsimp [s]; rw [div_le_div_iff₀ (by positivity) (by positivity)]
       linarith [Nat.cast_nonneg (α := ℝ) n]
     have hεlt : ε < (2 : ℝ) / 9 * (1 - s n ^ 2) ^ 2 * s n ^ 4 := by
-      have hcoef : (1 : ℝ) / 8 < (2 : ℝ) / 9 * (1 - s n ^ 2) ^ 2 := by nlinarith [hs0 n, hsn3]
+      have hcoef : (1 : ℝ) / 8 < (2 : ℝ) / 9 * (1 - s n ^ 2) ^ 2 := by nlinarith only [hsn3,
+          (hs0 n)]
       have hs4 : s n ^ 4 = 1 / ((n : ℝ) + 3) ^ 4 := by simp [s]
       have h2 : ε < (1 : ℝ) / 8 * s n ^ 4 := by
         rw [hs4]; dsimp [ε]; have : 0 < ((n : ℝ) + 3) ^ 4 := by positivity
-        field_simp; linarith
+        field_simp; linarith only []
       exact h2.trans (mul_lt_mul_of_pos_right hcoef (by rw [hs4]; positivity))
     have hlin_depth : (m : ℝ) ^ 2 + 1 ≤ 4 * (T : ℝ) + 4 := by
       have h := length_le_of_skewedGHZChain_infidelity_lt (hs0 n) (hs1 n) hψ hprep
         (herr.trans_lt hεlt)
       have h' : ((n + 1 : ℕ) : ℝ) ≤ 4 * (T : ℝ) + 4 := by exact_mod_cast h
       have hn_eq : ((n + 1 : ℕ) : ℝ) = (m : ℝ) ^ 2 + 1 := by dsimp [n]; push_cast; ring
-      linarith
+      linarith only [h', hn_eq]
     have hratio_le : ((n + 1 : ℕ) : ℝ) / ε ≤ (2 * ((m : ℝ) + 1)) ^ 10 := by
       have hratio : ((n + 1 : ℕ) : ℝ) / ε =
           16 * ((n + 1 : ℕ) : ℝ) * ((n : ℝ) + 3) ^ 4 := by dsimp [ε]; field_simp
       rw [hratio]
-      have hn1 : ((n + 1 : ℕ) : ℝ) ≤ ((m : ℝ) + 1) ^ 2 := by dsimp [n]; push_cast; nlinarith
-      have hn3 : (n : ℝ) + 3 ≤ ((m : ℝ) + 1) ^ 2 := by dsimp [n]; push_cast; nlinarith
+      have hn1 : ((n + 1 : ℕ) : ℝ) ≤ ((m : ℝ) + 1) ^ 2 := by
+        dsimp [n]; push_cast; linarith only [hmK]
+      have hn3 : (n : ℝ) + 3 ≤ ((m : ℝ) + 1) ^ 2 := by dsimp [n]; push_cast; linarith only [hm2]
       calc 16 * ((n + 1 : ℕ) : ℝ) * ((n : ℝ) + 3) ^ 4
           ≤ 2 ^ 10 * ((m : ℝ) + 1) ^ 2 * (((m : ℝ) + 1) ^ 2) ^ 4 := by
             gcongr; norm_num
@@ -552,13 +562,13 @@ theorem exists_inhomogeneous_tendsto_zero_not_log_depth :
         Real.log_le_log (by positivity) hratio_le
       rw [Real.log_pow, Nat.cast_ofNat] at h1
       have h2 := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 2 * ((m : ℝ) + 1))
-      linarith
+      linarith only [h1, h2]
     have hT_le : (T : ℝ) ≤ 20 * K * ((m : ℝ) + 1) := by
       calc (T : ℝ) ≤ C * Real.log (((n + 1 : ℕ) : ℝ) / ε) := hT
         _ ≤ K * Real.log (((n + 1 : ℕ) : ℝ) / ε) :=
           mul_le_mul_of_nonneg_right (le_max_left C 0) hlog_nonneg
         _ ≤ K * (20 * ((m : ℝ) + 1)) := mul_le_mul_of_nonneg_left hlog_le (le_max_right C 0)
         _ = 20 * K * ((m : ℝ) + 1) := by ring
-    nlinarith [le_max_right C 0]
+    nlinarith only [hmK, hlin_depth, hT_le]
 
 end MPSPreparation

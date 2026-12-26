@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.QCA.QuasiLocal.LocalNorm
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Actual compatible forward local action of an MPU
@@ -17,27 +21,33 @@ The actual finite conjugations also prove norm preservation.
 
 Source: arXiv:1703.09188, Appendix lines 2292--2306.
 
-**Scope restriction (supplied standard form):** Forward compatibility
-uses a positive supplied block length and its actual two-site standard
-form. The inverse family, derivation of that data from a bare MPU, source
-bond-dimension radius and completed automorphism remain separate. See
+**Scope restriction (supplied standard form):** Forward compatibility uses a positive supplied
+block length and its actual two-site standard form. A general matrix product unitary is treated
+in `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
 
-private def actionBufferRadius (k : ℕ) (Λ : Finset ℤ) : ℕ :=
+/-- The radius of the finite chain that contains the action of the block gates on the region `Λ`. -/
+def actionBufferRadius (k : ℕ) (Λ : Finset ℤ) : ℕ :=
   Λ.sup Int.natAbs + 4 * k + 1
 
-private def actionBufferAnchor (k : ℕ) (Λ : Finset ℤ) : ℤ :=
+/-- The left end of the finite chain that contains the action on the region `Λ`. -/
+def actionBufferAnchor (k : ℕ) (Λ : Finset ℤ) : ℤ :=
   -(actionBufferRadius k Λ : ℤ)
 
-private def actionBufferLength (k : ℕ) (Λ : Finset ℤ) : ℕ :=
+/-- The length of the finite chain that contains the action on the region `Λ`. -/
+def actionBufferLength (k : ℕ) (Λ : Finset ℤ) : ℕ :=
   2 * actionBufferRadius k Λ + 1
 
 private theorem actionBuffer_spec (k : ℕ) (Λ : Finset ℤ) :
@@ -70,8 +80,9 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 noncomputable def bufferedMPULocalAction {d D : ℕ} {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (Λ : Finset ℤ) :
     LocalAlgebra (Fin d) Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d) :=
-  finiteChainLocalObservable hU (actionBuffer_spec k Λ).1 (actionBufferAnchor k Λ)
-    (actionBuffer_spec k Λ).2.1
+  finiteChainLocalObservable hU (N := actionBufferLength k Λ)
+    (by exact (actionBuffer_spec k Λ).1) (actionBufferAnchor k Λ)
+    (by exact (actionBuffer_spec k Λ).2.1)
 
 /-- The finite-local action is represented by an actual chain with
 all required original-site buffers. The chain and its geometric bounds

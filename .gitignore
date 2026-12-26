@@ -58,15 +58,15 @@ blueprint/web/
 blueprint/print/
 blueprint/lean_decls
 blueprint/src/web.paux
+blueprint/src/.tnmath/
 blueprint/src/*.xdv
+blueprint/src/print*.pdf
 blueprint/src/ch13_more-*.png
 blueprint/src/Packages/__pycache__/
 
 # Local notes / mail exports
 MeetingNotes/*.eml
 /References/
-
-blueprint/src/print.xdv
 
 # Local scratch / experiments
 Scratch/
@@ -89,10 +89,6 @@ scripts/__pycache__/
 Draft/
 Draft_OLD/
 *.bak*
-blueprint/src/.tenkz_svg_cache
-blueprint/src/.tenkz_svg_cache/
-blueprint/src/.tenkz_svg_cache/*
-.tenkz_svg_cache
 output/
 .tn_svg_cache/
 
