@@ -63,6 +63,9 @@ from one to two, satisfying
 \end{equation}
 These are the local equations of \cite[Definition 4.1]{CPSV}.
 We use no canonical-form hypothesis. An insertion need not give a state.
+Under \eqref{eq:rfp} one can check positivity and nonvanishing just at
+length one. Indeed the refinement of Step 1 generates each successive
+$S_N$ by a channel.
 
 \begin{theorem}\label{thm:main}
 There are a Hermitian operator $h$ on $\HH^{\otimes 2}$ and distinct positive
@@ -600,12 +603,26 @@ multiplication by $\rho_N$.
 This proves the existence assertions of Theorem~\ref{thm:main}.
 Proposition~\ref{prop:sharp} below proves optimality.
 
+\paragraph{Two further consequences.}
+The proof gives a more precise estimate for an individual tensor.
+On the support of $G_*$ the relative operator is an invertible
+congruence of $\rho_1$, so it has rank $\operatorname{rank}\rho_1$.
+Counting its distinct positive eigenvalues gives
+$r\le\operatorname{rank}\rho_1$.
+Also, if $\tr(W^N)=c$ for all large $N$, then $c$ is the algebraic
+multiplicity of the eigenvalue one, possibly zero. Apply the shift
+differences in Step 5 to $\tr(W^N)-c$ to isolate the coefficient of
+$1^N$. In particular the common reference trace $\tr G_N=\tr T^N$
+is a positive integer bounded by the number of labels. These two
+refinements are analytic corollaries of the proof.
+
 \section{Examples and tests of the hypotheses}
 
 \paragraph{Product states.}
 For a density matrix $\tau$, take the scalar tensor $M^{ij}=\tau_{ij}$.
 Partial trace and appending $\tau$ give \eqref{eq:rfp}. Put
-$B=\tau\otimes\one$ so $G_N=\rho_N=\tau^{\otimes N}$ and
+$B=\tau\otimes S_\tau$ with $S_\tau$ the support projection of $\tau$.
+Then $G_N=\rho_N=\tau^{\otimes N}$ and
 $\Lambda=\{1\}$. Zero eigenvalues simply restrict the sole projection.
 
 \paragraph{Classical and coherent copy sectors.}
@@ -630,6 +647,14 @@ vertical coefficient is $2^{-L/2}$. Its full three-site state has
 $I(1:3\mid2)=\log 2$, although the three-site marginal of every longer
 ring has zero conditional mutual information. The restriction to proper
 intervals is essential.
+
+This example also shows why the output MPO may need a boundary insertion.
+The rank-one support projection is the normalized GHZ state itself.
+Its entry between all-zero words is $1/2$ at every length. A single
+ordinary periodic tensor $A$ for this projection would have
+$\tr((A^{00})^N)=1/2$ on a tail, contradicting the integrality just
+proved. Even a finite sum of such ordinary periodic families is ruled
+out, since the direct sum of their tensors would give one such tensor.
 
 A weighted coherent variant assigns $m_{ij}$ diagonal virtual copies to
 the letter $(i,j)$, for an integral positive semidefinite matrix $m$
@@ -746,6 +771,22 @@ closures are $p$ and $p^2$. A CPTP map cannot send the latter Hermitian
 operator to the former. The relative eigenvalues for the product reference
 are $1\pm p^N$. Proper Markov structure alone does not give Step 4.
 
+In fact no alternative fixed two-site interaction can rescue the
+conclusion on a tail of lengths. Suppose such a decomposition exists
+and put $A_N=H_N-N\log(2)\one$. The matrix
+$e^{A_N}(\one+p^N X^{\otimes N})$ has spectrum in the fixed finite
+positive coefficient set, since the state has full rank. The two
+factors commute and the second has spectrum in $[1-p,1+p]$.
+Thus $\|A_N\|$ is uniformly bounded. For any product of unit vectors
+$v$ on $m\ge2$ sites the expectation of $A_{km}$ in $v^{\otimes k}$
+is $k\bra v A_m\ket v$. This includes the joining edges because $v$
+is a product over individual sites. Taking $k$ arbitrarily large forces
+the expectation to vanish. Single-site pure projections span the
+Hermitian matrices over the reals, and so their tensor products span
+the Hermitian matrices on the ring. Hence $A_m=0$. Both $1+p^N$ and
+$1-p^N$ would then have to lie in the same finite set for all large
+$N$, which is impossible.
+
 Also let $W=\operatorname{diag}(1,i)$. Its trace is nonzero and
 $\tr(W^2)=0$. This rules out a proof requiring survival at every repetition.
 If a boundary insertion is allowed in the \emph{input}, even eventual
@@ -758,7 +799,11 @@ The equality characterization used in Step 2 is \cite[Theorem 6]{HJPW}.
 The local channel equations and the conditional Gibbs statement appear
 in \cite[Definition 4.1 and Theorem 4.15]{CPSV}.
 Kato discusses the additional condition in \cite[Eq.~(8)]{Kato} and
-studies exact renormalization flows. Liu et al.\ \cite[Section VI]{Liu}
+studies exact renormalization flows. Our construction gives a reference
+at a fixed point. Whether a prescribed factor $\Omega^{(L)}$ of a more
+general flow has a local Gibbs form is a separate question
+\cite[Theorem 2 and discussion after Fig.~8]{Kato}.
+Liu et al.\ \cite[Section VI]{Liu}
 treat nonsimple examples in a study of parent Lindbladians.
 Weighted reversibility is part of the established theory of sufficient
 channels \cite{Jencova}. The proposed contribution here is the

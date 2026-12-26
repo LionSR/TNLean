@@ -85,6 +85,11 @@ For examples with varying vertical coefficients see the
 and [Ising boundary](../../TNLean/MPS/Examples/Ising/IsingBoundaryTensor.lean).
 The [deformed example](../../TNLean/MPS/Examples/MPDOCounterexamples/KatoDeformedRFPObstruction.lean)
 shows why the reversible equations cannot be replaced by entropy saturation.
+The note also proves directly that the deformed states admit no such
+uniform decomposition and that the normalized GHZ projector can require a
+boundary insertion. These two obstructions, the refinement
+$r\le\operatorname{rank}\rho_1$ and integrality of the reference trace
+are analytic supplements to the Lean statements above.
 
 ## Local PEPS approximation on open squares
 
