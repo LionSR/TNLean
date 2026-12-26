@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\title{Circuits for permutation and monomial MPUs polynomial in the length
+and the bond dimension, and a bound for flag merges}
+\author{TNLean contributors}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+
+\section{Statement and scope}
+
+Let $U$ act on $N\geq1$ qubits, and write its coefficients as a function of
+the paired physical indices, output first, as in
+\nolinkurl{docs/audits/2026-10-02_mpu_finite_alphabet_circuits.tex}:
+\begin{align}
+ f\bigl((a_1,b_1),\ldots,(a_N,b_N)\bigr)
+ &=\langle a_1\cdots a_N|U|b_1\cdots b_N\rangle .
+ \label{eq:coefficients}
+\end{align}
+For $0\leq k\leq N$ let $M_k$ be the matrix of $f$ with rows indexed by the
+first $k$ letters $(a_j,b_j)$ and columns by the remaining ones. Its rank is
+the operator Schmidt rank of $U$ at the cut after site $k$. We say that
+$U$ has cut rank at most $D$ if $\operatorname{rank}M_k\leq D$ for every $k$;
+an open-boundary MPO of bond dimension $D$ has this property.
+
+The fixed-$D$ polynomial theorem for every such unitary is proved in
+\nolinkurl{docs/audits/2026-10-02_mpu_rank_two_circuits.tex}, Section~5, with
+gate count $(D+1)^{O(1)}N^{O(\log(D+1))}$. A bound polynomial jointly in
+$N$ and $D$ is recorded there as open. This note proves such a bound for two
+classes, and explains why the merging mechanism of the general construction
+cannot give it.
+\begin{itemize}
+\item Theorem~\ref{thm:permutation}: a permutation MPU of cut rank at most
+  $D$ has an exact circuit of $O(ND^2)$ gates and $O(ND)$ clean auxiliary
+  qubits. The finite-state argument of the finite-alphabet note gives
+  $O(N8^D)$.
+\item Theorem~\ref{thm:monomial}: the same holds, with a factor
+  $O(\log^2(q+1))$ and an additive $O(q\log(q+1))$, for monomial MPUs whose
+  phases are $q$-th roots of unity; Remark~\ref{rem:finite-set} treats any
+  finite set of phases. Corollary~\ref{cor:monomial} reduces every monomial
+  MPU, with arbitrary phases, to a diagonal MPU at cost $O(ND^4)$.
+\item Proposition~\ref{prop:merge}: one postselected contraction of the flags
+  of two isometries has subnormalization at least
+  $\|s\|_{2/3}=(\sum_is_i^{2/3})^{3/2}$, where $s$ is the normalized operator
+  Schmidt spectrum at the merged cut. For a flat spectrum this equals the cut
+  rank, for every choice of flags, metrics and contraction vector.
+\end{itemize}
+No hypothesis on Schmidt coefficients is made anywhere. The question for
+arbitrary MPUs, including those with continuous phases and those mixing
+computational basis states, is not resolved here. The question of polynomial
+circuit complexity is raised in the outlook of Styliaris, Trivedi,
+P\'erez-Garc\'ia and Cirac \cite{STPC24} and studied in \cite{STC25}.
+No claim of priority for the classical ingredients is intended: tensor
+trains over arbitrary fields, reduction modulo a prime, and Bennett's
+reversible computation \cite{Bennett73}.
+
+All circuits use the gate model of the two earlier notes: arbitrary one- and
+two-qubit gates, auxiliary qubits beginning and ending in $|0\rangle$, and
+interactions between arbitrary pairs of qubits unless stated otherwise.
+The Toffoli gate is an exact product of six controlled-NOT gates and nine
+one-qubit gates \cite{NC10}, so counts of NOT, controlled-NOT and Toffoli
+gates bound gate counts up to a factor $15$.
+
+\section{Tensor trains over a field, and reduction of ranks}
+
+\begin{lemma}\label{lem:tt}
+Let $K$ be a field, $\Sigma$ a finite alphabet, and $g:\Sigma^N\to K$ nonzero.
+Let $r_k$ be the rank over $K$ of the unfolding of $g$ at cut $k$, so that
+$r_0=r_N=1$. There are matrices $G_j(\sigma)\in K^{r_{j-1}\times r_j}$ with
+\begin{align}
+ g(\sigma_1,\ldots,\sigma_N)&=G_1(\sigma_1)G_2(\sigma_2)\cdots G_N(\sigma_N)
+ \qquad\text{for all }\sigma\in\Sigma^N.
+ \label{eq:tt}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For each $k$ choose $r_k$ functions $R_k^{(1)},\ldots,R_k^{(r_k)}$ on
+$\Sigma^{N-k}$ forming a basis of the row space of the unfolding at cut $k$;
+take $R_0^{(1)}=g$ and $R_N^{(1)}=1$. A row at cut $k-1$ is a function
+$t\mapsto g(pt)$ with $|p|=k-1$. Fixing the first letter $\sigma$ of $t$
+gives $u\mapsto g(p\sigma u)$, which is a row at cut $k$. By linearity every
+$u\mapsto R_{k-1}^{(\alpha)}(\sigma u)$ lies in the row space at cut $k$, so
+there are unique coefficients with
+$R_{k-1}^{(\alpha)}(\sigma u)=\sum_\beta G_k(\sigma)_{\alpha\beta}R_k^{(\beta)}(u)$.
+Iterating from $R_0^{(1)}=g$ to $R_N^{(1)}=1$ gives (\ref{eq:tt}).
+\end{proof}
+
+\begin{lemma}\label{lem:reduction}
+Let $A\subseteq\mathbb C$ be a subring, $\pi:A\to\F$ a ring homomorphism to a
+field, and $M$ a matrix with entries in $A$. Then
+$\operatorname{rank}_\F\pi(M)\leq\operatorname{rank}_{\mathbb C}M$.
+\end{lemma}
+
+\begin{proof}
+A nonvanishing $r\times r$ minor of $\pi(M)$ is the image of the
+corresponding minor of $M$, which is therefore nonzero.
+\end{proof}
+
+\section{Prefix decoding}
+
+\begin{lemma}\label{lem:decoding}
+Let $K$ be a field and $g:(\{0,1\}\times\{0,1\})^N\to K$ a function given by
+(\ref{eq:tt}), written $g(a,b)$ for output word $a$ and input word $b$.
+Suppose that for each $b$ there is exactly one word $F(b)$ with
+$g(F(b),b)\neq0$. Fix $b$ and put
+\begin{align}
+ \rho_N&=1,&
+ \rho_{j-1}&=\bigl(G_j(0,b_j)+G_j(1,b_j)\bigr)\rho_j .
+ \label{eq:suffix}
+\end{align}
+For an output prefix $p=(p_1,\ldots,p_j)$ put
+$\lambda_p=G_1(p_1,b_1)\cdots G_j(p_j,b_j)$. Then
+\begin{align}
+ \lambda_p\rho_j
+ &=\sum_{t\in\{0,1\}^{N-j}}g(pt,b)
+  =\begin{cases} g(F(b),b), & p=(F(b)_1,\ldots,F(b)_j),\\
+   0, & \text{otherwise.}\end{cases}
+ \label{eq:marginal}
+\end{align}
+Consequently $F(b)_j$ is the unique $c\in\{0,1\}$ with
+$\lambda_{p}G_j(c,b_j)\rho_j\neq0$ for $p=(F(b)_1,\ldots,F(b)_{j-1})$, and
+$\lambda_{F(b)}=g(F(b),b)$.
+\end{lemma}
+
+\begin{proof}
+Expanding (\ref{eq:suffix}) gives
+$\rho_j=\sum_t G_{j+1}(t_1,b_{j+1})\cdots G_N(t_{N-j},b_N)$, hence the first
+equality. Only the completion of $p$ to $F(b)$ can contribute, and it exists
+exactly when $p$ is a prefix of $F(b)$.
+\end{proof}
+
+Only field operations on vectors of length at most $\max_kr_k$ occur.
+The answer is exact because the marginal sums (\ref{eq:marginal}) have at
+most one nonzero term; no cancellation between different terms occurs.
+
+\section{Permutation MPUs}
+
+\begin{theorem}\label{thm:permutation}
+Let $U|x\rangle=|F(x)\rangle$ for a permutation $F$ of $\{0,1\}^N$, and
+suppose $U$ has cut rank at most $D\geq1$. Then there is a circuit of at most
+\[
+ 32ND^2+4ND+9N+8
+\]
+NOT, controlled-NOT and Toffoli gates on the $N$ data qubits and at most
+$3(N+1)D+3N$ auxiliary qubits, all beginning and ending in $|0\rangle$, which
+implements $U$ exactly. In particular $U$ has an exact circuit of
+$O(ND^2)$ one- and two-qubit gates.
+\end{theorem}
+
+\begin{proof}
+The coefficients $f(a,b)=[F(b)=a]$ are integers. Let $\pi:\mathbb Z\to\F_2$ be
+reduction modulo two. Lemma~\ref{lem:reduction} gives
+$\operatorname{rank}_{\F_2}\pi(M_k)\leq\operatorname{rank}M_k\leq D$, and
+Lemma~\ref{lem:tt} gives a tensor train for $\pi f$ over $\F_2$ with ranks
+$r_k\leq D$. For each input $b$ the word $F(b)$ is the only one with
+$\pi f(a,b)\neq0$, so Lemma~\ref{lem:decoding} applies with $K=\F_2$.
+
+\emph{Computation.} On a zero workspace, the following gates compute the bits
+of $\rho_0,\ldots,\rho_N$, of $\lambda_j=\lambda_{(F(x)_1,\ldots,F(x)_j)}$, of
+$F(x)$, and auxiliary bits, from the input word $x$. First set
+$\rho_N=1$. For $j=N,\ldots,1$ and every pair $(i,k)$, add
+$H_j^0{}_{ik}\rho_{j,k}$ to $\rho_{j-1,i}$ by a controlled-NOT and
+$x_j(H_j^1-H_j^0)_{ik}\rho_{j,k}$ by a Toffoli, where
+$H_j^b=G_j(0,b)+G_j(1,b)$; each is applied only when the constant coefficient
+is one. This takes at most $2r_{j-1}r_j$ gates. Then set $\lambda_0=1$ and,
+for $j=1,\ldots,N$:
+compute $w=G_j(1,x_j)\rho_j$ into $r_{j-1}$ fresh bits in the same way
+($2r_{j-1}r_j$ gates); add $\sum_i\lambda_{j-1,i}w_i$ to a fresh bit
+$y_j$ by $r_{j-1}$ Toffolis, so that $y_j=F(x)_j$ by
+Lemma~\ref{lem:decoding}; compute $y_jx_j$ into a fresh bit by one Toffoli;
+and add $\lambda_{j-1}G_j(y_j,x_j)$ to $\lambda_j$ by expanding
+\[
+\begin{split}
+ G_j(y,x)={}&G_j(0,0)+y\,\bigl(G_j(1,0)-G_j(0,0)\bigr)
+          +x\,\bigl(G_j(0,1)-G_j(0,0)\bigr)\\
+          &+yx\,\bigl(G_j(1,1)-G_j(1,0)-G_j(0,1)+G_j(0,0)\bigr),
+\end{split}
+\]
+which takes at most $4r_{j-1}r_j$ controlled-NOT and Toffoli gates.
+Every gate is a permutation of basis states. Each bit receives additions
+only after their controls hold their final values, so the bits take the
+values described, and the computation uses at most $2+\sum_j(8r_{j-1}r_j+r_{j-1}+1)\leq
+2+N(8D^2+D+1)$ gates and at most
+$2\sum_{j=0}^Nr_j+\sum_{j=1}^Nr_{j-1}+2N\leq3(N+1)D+2N$ workspace bits.
+
+\emph{Erasure.} Copy $y$ onto an output register by $N$ controlled-NOTs and
+apply the computation in reverse. This gives a circuit $C_F$ with
+$C_F|x\rangle|z\rangle|0\rangle=|x\rangle|z\oplus F(x)\rangle|0\rangle$
+\cite{Bennett73}. The coefficient function of $U^\dagger=U^{\mathsf T}$ is
+$f^{\mathrm{op}}(a,b)=f(b,a)$, whose unfoldings are those of $f$ with the two
+indices of each letter exchanged; its cut ranks are the same, so the same
+construction gives $C_{F^{-1}}$. Starting from $|x\rangle|0\rangle|0\rangle$,
+apply $C_F$, exchange the two data registers by $3N$ controlled-NOTs, and
+apply $C_{F^{-1}}$, reusing the cleared workspace:
+\[
+ |x\rangle|0\rangle\longmapsto|x\rangle|F(x)\rangle\longmapsto
+ |F(x)\rangle|x\rangle\longmapsto|F(x)\rangle|0\rangle .
+\]
+The gate count is $2(2(2+N(8D^2+D+1))+N)+3N$, the stated bound, and the
+auxiliary qubits are the second data register and the workspace. The circuit
+permutes basis states and agrees with $U\otimes|0\rangle$ on each of them,
+hence everywhere.
+\end{proof}
+
+\begin{remark}\label{rem:geometry}
+Place, for each $j$, the data qubit $j$ and all bits indexed by $j$ in one
+contiguous block of a line. Every gate above acts inside two neighbouring
+blocks, of $O(D)$ qubits each, so routing by swaps multiplies the count by
+$O(D)$ and gives $O(ND^3)$ nearest-neighbour gates. For qudits of dimension
+$d$, encode each letter in one-hot form and test the $d$ candidate output
+letters at each site; the same argument gives $O(N(d^2D^2+d\log(d+1)))$
+gates, and Lemma~\ref{lem:decoding} holds verbatim over the alphabet
+$\{0,\ldots,d-1\}^2$.
+\end{remark}
+
+\begin{remark}
+The ranks over $\F_2$ can be strictly smaller than the cut ranks; the
+four-qubit permutation in the check script below has ranks $(4,10,4)$ over
+$\F_2$ and $(4,11,4)$ over $\mathbb Q$. Lemma~\ref{lem:decoding} does not
+need equality.
+\end{remark}
+
+\section{Monomial MPUs}
+
+\begin{theorem}\label{thm:monomial}
+Let $U|x\rangle=\omega^{t(x)}|F(x)\rangle$ with $\omega=e^{2\pi i/q}$,
+$t(x)\in\mathbb Z/q$ and $F$ a permutation, and suppose $U$ has cut rank at most
+$D$. Let $p$ be a prime with $p\equiv1\pmod q$. Then $U$ has an exact circuit
+of $O(ND^2\log^2p+q\log p)$ one- and two-qubit gates with $O(ND\log p)$ clean
+auxiliary qubits. By Linnik's theorem one may take $p\leq Cq^L$ for absolute
+constants $C,L$, which gives $O(ND^2\log^2(q+1)+q\log(q+1))$ gates.
+\end{theorem}
+
+\begin{proof}
+The coefficients lie in $\mathbb Z[\omega]\cong\mathbb Z[X]/(\Phi_q)$. Since
+$q$ divides $p-1$, there is $h\in\F_p$ of multiplicative order $q$; it is a
+root of $\Phi_q$ modulo $p$, so $\omega\mapsto h$ defines a ring homomorphism
+$\pi:\mathbb Z[\omega]\to\F_p$ with $\pi(\omega^t)=h^t$. These images are
+distinct and nonzero. By Lemmas~\ref{lem:reduction} and~\ref{lem:tt} the
+function $\pi f$ has a tensor train over $\F_p$ with ranks at most $D$, and
+$F(x)$ is the only output word with $\pi f(\cdot,x)\neq0$.
+Lemma~\ref{lem:decoding} therefore computes $F(x)$ and
+$\lambda_{F(x)}=h^{t(x)}$.
+
+Encode elements of $\F_p$ in $\lceil\log_2p\rceil$ qubits. The computation
+in the proof of Theorem~\ref{thm:permutation} becomes a sequence of
+operations $u\leftarrow u+cv$ and $u\leftarrow u+vw\pmod p$, controlled by at
+most two bits, with constants $c\in\F_p$; each is a permutation of basis
+states with a reversible circuit of $O(\log^2p)$ gates and $O(\log p)$
+reusable auxiliary qubits, by modular adders
+\cite{VBE96}. The tests $u\neq0$ that produce the output bits cost
+$O(\log p)$ gates each. This gives $O(D^2\log^2p)$ gates per site.
+
+After the copy of $F(x)$, and before the computation is reversed, the
+register $\lambda_N$ holds $h^{t(x)}$. For each $s\in\mathbb Z/q$ compute the
+indicator of $\lambda_N=h^s$ into a fresh qubit with $O(\log p)$ gates,
+apply $\operatorname{diag}(1,\omega^s)$ to it, and erase it. This multiplies
+the state by $\omega^{t(x)}$ and costs $O(q\log p)$ gates. The coefficient
+function $f^{\mathrm{op}}$ of $U^{\mathsf T}$ has the same cut ranks, and its
+nonzero values $\omega^{t(F^{-1}(y))}$ are again roots of unity, so the same
+decoding computes $F^{-1}$; its phases are not used. The in-place assembly of
+Theorem~\ref{thm:permutation} completes the proof.
+\end{proof}
+
+\begin{remark}\label{rem:finite-set}
+More generally, let the nonzero coefficients of $U$ lie in a finite set
+$S\subset\mathbb C^\times$. Put
+$\Delta=\prod_{s\in S}s\prod_{s\neq s'}(s-s')$ in the domain
+$\mathbb Z[S]$. The localization $\mathbb Z[S][\Delta^{-1}]$ is a nonzero
+finitely generated $\mathbb Z$-algebra, so its residue field at a maximal
+ideal is a finite field $\F$, by the Nullstellensatz for the Jacobson ring
+$\mathbb Z$ \cite[Chapter~4]{Eisenbud95}. The resulting homomorphism
+$\pi:\mathbb Z[S]\to\F$ is injective on $S\cup\{0\}$, and the proof of
+Theorem~\ref{thm:monomial} gives $c_S\,ND^2$ gates, with $c_S$ depending only
+on $S$. The finite-alphabet note obtains $O(N(|S|+1)^{3D})$.
+\end{remark}
+
+\begin{corollary}\label{cor:monomial}
+Let $U$ be a monomial MPU of cut rank at most $D$, with arbitrary phases.
+Then $U=P\Phi$, where the permutation part $P$ has an exact circuit of
+$O(ND^4)$ gates and $O(ND^2)$ clean auxiliary qubits, and $\Phi$ is a
+diagonal MPU of cut rank at most $D^3$. Thus exact circuits for diagonal MPUs
+that are polynomial jointly in $N$ and the cut rank give such circuits for
+all monomial MPUs.
+\end{corollary}
+
+\begin{proof}
+The factorization and the ranks $D^2$ and $D^3$ are Theorem~4 of the
+finite-alphabet note (label \texttt{thm:diagonal-reduction}), which
+represents $P_{yx}=|U_{yx}|^2=[y=F(x)]$ by the tensors
+$A_j\otimes\overline{A_j}$. Apply Theorem~\ref{thm:permutation} to $P$ with
+$D^2$ in place of $D$.
+\end{proof}
+
+\section{A lower bound for one-step flag merges}
+
+The general construction of the rank-two note builds interval isometries
+and merges two adjacent ones by projecting the pair of flags at their common
+cut onto a fixed vector, followed by exact amplitude amplification. The next
+proposition bounds the success amplitude of every such merge.
+
+Normalize Hilbert--Schmidt inner products on $B(H,K)$ by
+$\langle X,Y\rangle=\operatorname{Tr}(X^\dagger Y)/\dim H$. An isometry $W$
+from $H_L\otimes H_R$ to $K_L\otimes K_R$ has an operator Schmidt
+decomposition $W=\sum_is_iX_i\otimes Y_i$ with orthonormal $X_i\in
+B(H_L,K_L)$, $Y_i\in B(H_R,K_R)$ and $s_i>0$; then
+$\sum_is_i^2=\operatorname{Tr}(W^\dagger W)/(\dim H_L\dim H_R)=1$.
+
+\begin{proposition}\label{prop:merge}
+Let $V_L:H_L\to K_L\otimes E_L$ and $V_R:H_R\to E_R\otimes K_R$ be isometries,
+let $\tau\in E_L\otimes E_R$ be a unit vector, and suppose
+\[
+ (1_{K_L}\otimes\langle\tau|\otimes1_{K_R})(V_L\otimes V_R)=\alpha^{-1}W
+\]
+for an isometry $W$ and a number $\alpha>0$. Then
+\[
+ \alpha\geq\|s\|_{2/3}=\Bigl(\sum_is_i^{2/3}\Bigr)^{3/2},
+\]
+where $s$ is the operator Schmidt spectrum of $W$. If $s$ is flat, with $r$
+coefficients $r^{-1/2}$, the bound $\alpha=r$ is attained.
+\end{proposition}
+
+\begin{proof}
+Write $V_L=\sum_aK_a\otimes|e_a\rangle$ and $V_R=\sum_b|f_b\rangle\otimes M_b$
+in orthonormal bases of $E_L,E_R$. Then $\sum_aK_a^\dagger K_a=1$, so
+$\sum_a\|K_a\|^2=1$, and likewise $\sum_b\|M_b\|^2=1$. Expand
+$K_a=\sum_\mu k_{\mu a}A_\mu$ and $M_b=\sum_\nu m_{\nu b}B_\nu$ in orthonormal
+bases of $B(H_L,K_L)$ and $B(H_R,K_R)$, and put
+$\tau=\sum_{ab}\tau_{ab}|e_a\rangle|f_b\rangle$. The coefficient matrix of
+$\alpha^{-1}W=\sum_{ab}\overline{\tau_{ab}}K_a\otimes M_b$ in the product basis
+is $k\,\overline\tau\,m^{\mathsf T}$, and its singular values are
+$\alpha^{-1}s_i$. The three factors have Frobenius norm one. Horn's
+inequalities for singular values of products \cite[Chapter~III]{Bhatia97}
+give the weak log-majorization of the singular values of
+$k\overline\tau m^{\mathsf T}$ by the products of those of the factors; since
+$u\mapsto e^{2u/3}$ is convex and increasing, this implies weak majorization
+of the $2/3$ powers \cite[Chapter~II]{Bhatia97}, and H\"older's inequality for
+sequences with exponents $(3,3,3)$ gives
+\[
+ \alpha^{-1}\|s\|_{2/3}=\|k\overline\tau m^{\mathsf T}\|_{2/3}
+ \leq\|k\|_2\,\|\tau\|_2\,\|m\|_2=1 .
+\]
+For attainment, the normalized partial trace of $W^\dagger W=1$ over the
+right factor gives $\sum_is_i^2X_i^\dagger X_i=1$, and likewise
+$\sum_is_i^2Y_i^\dagger Y_i=1$. In the flat case $K_i=r^{-1/2}X_i$ and
+$M_i=r^{-1/2}Y_i$ define isometries, and
+$\tau=r^{-1/2}\sum_i|e_i\rangle|f_i\rangle$ gives
+$\alpha^{-1}W=r^{-1/2}\sum_iK_i\otimes M_i=r^{-1}W$.
+\end{proof}
+
+The bound holds for flags of any dimension, minimal or not, and for every
+choice of metrics. The rank-two note proves the lower bound $r$ within its
+normalization $\operatorname{Tr}(PQ)=1$, and computes the unrestricted
+infimum $(c^{2/3}+s^{2/3})^{3/2}$ for the two-site unitaries $U_\theta$, whose
+normalized operator Schmidt spectrum is $(c,s)$; that value is
+$\|s\|_{2/3}$. Proposition~\ref{prop:merge} gives $\|s\|_{2/3}\leq r$ in
+general, with equality exactly for flat spectra. With a flat spectrum, a
+merge of this kind needs $\Theta(r)$ rounds of amplitude amplification, each
+using both halves. In a balanced tree these
+factors multiply over the $\lceil\log_2N\rceil$ levels whenever the merged
+interval isometries have flat spectra at their cuts. A bound polynomial
+jointly in $N$ and $D$ therefore needs merges of another kind, such as the
+classical decoding of Theorems~\ref{thm:permutation} and~\ref{thm:monomial},
+which never contracts flags. This is a statement about the merging mechanism,
+not a lower bound on circuit size.
+
+\section{Why the decoding is restricted to monomial unitaries}
+
+Theorem~\ref{thm:permutation} computes the output word as a classical
+function, and erases the input by computing the inverse function. For a
+general unitary the analogue of the first step is the isometry
+$|x\rangle\mapsto|x\rangle\otimes U|x\rangle$. Erasing $|x\rangle$ from
+$|x\rangle\otimes U|x\rangle$ is a coherent measurement in the basis
+$\{U|x\rangle\}$, which for permutations is the computation of $F^{-1}$ and in
+general amounts to implementing $U^\dagger$. The finite field step also uses
+that each marginal (\ref{eq:marginal}) has at most one nonzero term, which
+fails as soon as $U$ maps a basis vector to a superposition.
+
+\section{Checks}
+
+The script \texttt{scripts/check\_mpu\_field\_decoding.py}, which uses only
+the Python standard library and exact arithmetic, builds the tensor trains
+over $\F_2$ and $\F_p$, compares their ranks with the exact cut ranks
+(over $\mathbb Q$ for permutations, and over $\mathbb Q(i)$ for phases of
+order dividing four), and checks the decoding on every basis input.
+For permutations it compiles the circuit of Theorem~\ref{thm:permutation}
+into NOT, controlled-NOT and Toffoli gates, runs it on every basis input,
+and checks that the output word is $F(x)$, that the auxiliary qubits return
+to zero, and that the gate and auxiliary counts satisfy the stated bounds.
+It covers 429 permutations on three to six qubits (random reversible circuits,
+random three-qubit permutations, addition and multiplication by constants,
+the Gray code and a multi-controlled NOT, and the rank-gap example above) and
+120 monomial unitaries with phases of order $2,3,4$ and $8$. The theorems are
+mathematical proofs in this note; none of them is a Lean theorem.
+
+\begin{thebibliography}{9}
+\bibitem{STPC24}
+G.~Styliaris, R.~Trivedi, D.~P\'erez-Garc\'ia, and J.~I.~Cirac,
+\emph{Matrix-product unitaries: beyond quantum cellular automata},
+\href{https://arxiv.org/abs/2406.10195}{arXiv:2406.10195}, outlook.
+\bibitem{STC25}
+G.~Styliaris, R.~Trivedi, and J.~I.~Cirac,
+\emph{Quantum Circuits for Matrix-Product Unitaries},
+Physical Review Letters \textbf{135}, 260602 (2025),
+\href{https://arxiv.org/abs/2508.08160}{arXiv:2508.08160}.
+\bibitem{Bennett73}
+C.~H.~Bennett, \emph{Logical Reversibility of Computation},
+IBM Journal of Research and Development \textbf{17}, 525--532 (1973).
+\bibitem{NC10}
+M.~A.~Nielsen and I.~L.~Chuang, \emph{Quantum Computation and Quantum
+Information}, Cambridge University Press (2010), Figure~4.9.
+\bibitem{VBE96}
+V.~Vedral, A.~Barenco, and A.~Ekert, \emph{Quantum networks for elementary
+arithmetic operations}, Physical Review A \textbf{54}, 147--153 (1996),
+\href{https://arxiv.org/abs/quant-ph/9511018}{arXiv:quant-ph/9511018}.
+\bibitem{Eisenbud95}
+D.~Eisenbud, \emph{Commutative Algebra with a View Toward Algebraic
+Geometry}, Graduate Texts in Mathematics 150, Springer (1995).
+\bibitem{Bhatia97}
+R.~Bhatia, \emph{Matrix Analysis}, Graduate Texts in Mathematics 169,
+Springer (1997).
+\end{thebibliography}
+\end{document}
