@@ -15,6 +15,7 @@ import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
 import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 
 /-!
 # The gate statements for every choice of compact decompositions
@@ -34,10 +35,6 @@ proposal, `ME.tex`, Corollary 1.4).
 * `MPOTensor.IsMPUCanonicalFormII.isMPUSimple_iff_sourceU_sourceFactorsOf_isUnitaryBetween`,
   `isMPUSimple_iff_sourceV_sourceFactorsOf_isUnitaryBetween`: simplicity is unitarity of either
   gate of any choice (Corollary 1.4(b)).
-* `MPOTensor.TwoSiteStandardFormData.ofGateGauges`: two-site standard-form data transported along
-  unitaries on the two internal legs.
-* `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactorsOf`: two-site
-  standard-form data for the gates of any choice (Corollary 1.4(c)).
 * `MPOTensor.IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceFactorsOf`:
   the gate relation of the fundamental theorem for any choices (Corollary 1.4(d)).
 
@@ -54,45 +51,6 @@ open scoped Matrix Kronecker ComplexOrder
 open Matrix
 
 namespace MPOTensor
-
-/-- Two-site standard-form data for gates $u$, $v$ give data for the gauged gates
-$(x\otimes y)u$ and $v(y^\dagger\otimes x^\dagger)$, with half factors $X_1y^\dagger$ and
-$X_2x^\dagger$ (ME.tex, proof of Corollary 1.4(c); arXiv:1703.09188, `StandardForm` and
-Definition `SF`, lines 603--622). -/
-noncomputable def TwoSiteStandardFormData.ofGateGauges
-    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
-    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
-    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
-    (data : TwoSiteStandardFormData W u v) (x : unitaryGroup (Fin ℓ) ℂ)
-    (y : unitaryGroup (Fin r) ℂ) :
-    TwoSiteStandardFormData W ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ) * u)
-      (v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) where
-  phys_nonempty := data.phys_nonempty
-  bond_pos := data.bond_pos
-  left_pos := data.left_pos
-  right_pos := data.right_pos
-  X₁ := data.X₁ * star (y : Matrix (Fin r) (Fin r) ℂ)
-  X₂ := data.X₂ * star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)
-  u_unitary := ((Matrix.isUnitaryBetween_coe_unitaryGroup x).kronecker _ _
-    (Matrix.isUnitaryBetween_coe_unitaryGroup y)).mul _ _ data.u_unitary
-  v_unitary := data.v_unitary.mul _ _ ((Matrix.isUnitaryBetween_star_coe_unitaryGroup y).kronecker
-    _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup x))
-  v_apply := by
-    intro i₁ i₂ s t
-    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, data.v_apply,
-      Finset.sum_mul, Finset.mul_sum]
-    conv_lhs =>
-      enter [2, s']
-      rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun _ _ ↦ ?_
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-  W_apply := by
-    intro i j a c
-    rw [data.W_apply]
-    exact (Matrix.sum_sum_vecMul_star_mul_kronecker_mul (data.X₂ (a, _)) (data.X₁ (_, c))
-      u x y _).symm
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
@@ -136,20 +94,6 @@ theorem IsMPUCanonicalFormII.isMPUSimple_iff_sourceV_sourceFactorsOf_isUnitaryBe
         _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup _))]
   have h := hU.isMPUSimple_tfae.out 1 4
   rwa [← sourceFactors_sourceV, sourceFactors_eq_sourceFactorsOf] at h
-
-/-- For a simple MPU tensor in canonical form II, the gates built from any compact
-decompositions carry two-site standard-form data (ME.tex, Corollary 1.4(c); arXiv:1703.09188,
-`StandardForm` and Definition `SF`, lines 603--622, with the factors of lines 479--502). -/
-theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactorsOf
-    (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
-    (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U]) :
-    Nonempty (TwoSiteStandardFormData (U.blockOp 2)
-      (SourceFactors.sourceU U (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef))
-      (SourceFactors.sourceV U (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef))) := by
-  obtain ⟨hu, hv⟩ := sourceU_sourceV_sourceFactorsOf_relatingUnitary (sourceSVD₁ U) S₁
-    (sourceSVD₂ U) S₂ hU.ρ hU.ρ_posDef
-  rw [hu, hv]
-  exact ⟨(hU.twoSiteStandardFormData hS).ofGateGauges _ _⟩
 
 /-- **Fundamental theorem, gates, necessity, for every choice of decompositions.** Simple tensors
 in canonical form II with equal periodic operators at every length at least two have gates,
@@ -230,124 +174,6 @@ theorem IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceF
     rw [h₁, h₂]
     simp only [Matrix.mul_assoc]
 
-/-- Source factors of a tensor and of its unitary virtual conjugate differ, after transport, by
-unitary changes of the two rank coordinates, for any source factors whose gates $u$ are unitary
-(chapter Lemma 6.4; arXiv:1703.09188, Theorem `FundamentalMPU`, lines 624--648, with the factors
-of lines 479--502; ME.tex, Corollary 1.4). -/
-theorem exists_source_factor_unitary_gauges_of_virtualSandwich
-    (U : MPTensor (α × α) (Fin D)) (z : Matrix.unitaryGroup (Fin D) ℂ)
-    {ρ ρ' : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (T : SourceFactors (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))) ρ')
-    (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
-    (huT : (SourceFactors.sourceU _ T).IsUnitaryBetween) :
-    let V := virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))
-    let er : Fin r[U] ≃ Fin r[V] :=
-      (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm
-    let el : Fin ℓ[U] ≃ Fin ℓ[V] :=
-      (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm
-    let X₁ := Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix α α ℂ) ⊗ₖ
-        (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁)
-    let Y₁ := Matrix.reindex er (Equiv.refl _)
-      (S.Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-        (1 : Matrix α α ℂ)))
-    let X₂ := Matrix.reindex (Equiv.refl _) el
-      (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix α α ℂ)) * S.X₂)
-    let Y₂ := Matrix.reindex el (Equiv.refl _)
-      (S.Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
-        star (z : Matrix (Fin D) (Fin D) ℂ)))
-    ∃ (W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ)
-      (W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ),
-      T.X₁ = X₁ * (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) ∧
-      T.Y₁ = star (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) * Y₁ ∧
-      T.X₂ = X₂ * (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ∧
-      T.Y₂ = star (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) * Y₂ := by
-  let V := virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))
-  let er : Fin r[U] ≃ Fin r[V] :=
-    (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm
-  let el : Fin ℓ[U] ≃ Fin ℓ[V] :=
-    (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm
-  let R₁ := ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-      (1 : Matrix α α ℂ))
-  let R₂ := ((1 : Matrix α α ℂ) ⊗ₖ
-      star (z : Matrix (Fin D) (Fin D) ℂ))
-  let X₁ := Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix α α ℂ) ⊗ₖ
-        (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁)
-  let Y₁ := Matrix.reindex er (Equiv.refl _) (S.Y₁ * R₁)
-  let Z₁ := Matrix.reindex (Equiv.refl _) er (R₁ᴴ * S.Z₁)
-  let X₂ := Matrix.reindex (Equiv.refl _) el
-      (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix α α ℂ)) * S.X₂)
-  let Y₂ := Matrix.reindex el (Equiv.refl _) (S.Y₂ * R₂)
-  let Z₂ := Matrix.reindex (Equiv.refl _) el (R₂ᴴ * S.Z₂)
-  have hp := transported_source_factor_premises_at_selected_ranks U z S huS
-  have hleft₁ : (T.X₁ᴴ * sourceWeight (α := α) ρ') * T.X₁ = 1 :=
-    T.X₁_weighted_isometry
-  have hleft₂ : T.X₂ᴴ * T.X₂ = 1 := T.X₂_isometry
-  exact exists_unitary_source_gauges_of_isometric_second_factors
-    (U := V) (X₁ := X₁) (Xt₁ := T.X₁) (Y₁ := Y₁) (Yt₁ := T.Y₁)
-    (X₂ := X₂) (Xt₂ := T.X₂) (Y₂ := Y₂) (Yt₂ := T.Y₂)
-    (Lt₁ := T.X₁ᴴ * sourceWeight (α := α) ρ') (R₁ := Z₁)
-    (Lt₂ := T.X₂ᴴ) (R₂ := Z₂)
-    hp.1.symm T.sourceCutM₁_eq.symm hp.2.1.symm T.sourceCutM₂_eq.symm
-    hleft₁ hp.2.2.1 hleft₂ hp.2.2.2.1 hp.2.2.2.2.2 huT
-    hp.2.2.2.2.1 T.X₂_isometry
-
-/-- The factors of two simple tensors in canonical form II related by a bond unitary, built from
-any compact decompositions of their cuts, differ by unitaries on the two rank coordinates
-(chapter Lemma 6.4 for every choice; arXiv:1703.09188, Theorem `FundamentalMPU`, lines
-624--648, with the factors of lines 479--502; ME.tex, Corollary 1.4). -/
-theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges_sourceFactorsOf
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hSimpleU : IsMPUSimple U)
-    (z : Matrix.unitaryGroup (Fin D) ℂ)
-    (hV : IsMPUCanonicalFormII
-      (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-        (star (z : Matrix (Fin D) (Fin D) ℂ))))
-    (hSimpleV : IsMPUSimple
-      (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-        (star (z : Matrix (Fin D) (Fin D) ℂ))))
-    (S₁ : SourceCutSVD (sourceCutM₁ U) r[U]) (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U])
-    (T₁ : SourceCutSVD (sourceCutM₁ (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))))
-      r[virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U (star (z : Matrix (Fin D) (Fin D) ℂ))])
-    (T₂ : SourceCutSVD (sourceCutM₂ (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))))
-      ℓ[virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U (star (z : Matrix (Fin D) (Fin D) ℂ))]) :
-    let V := virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-      (star (z : Matrix (Fin D) (Fin D) ℂ))
-    let er : Fin r[U] ≃ Fin r[V] :=
-      (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm
-    let el : Fin ℓ[U] ≃ Fin ℓ[V] :=
-      (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm
-    let S := sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef
-    let T := sourceFactorsOf T₁ T₂ hV.ρ hV.ρ_posDef
-    let X₁ := Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix α α ℂ) ⊗ₖ
-        (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁)
-    let Y₁ := Matrix.reindex er (Equiv.refl _)
-      (S.Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-        (1 : Matrix α α ℂ)))
-    let X₂ := Matrix.reindex (Equiv.refl _) el
-      (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix α α ℂ)) * S.X₂)
-    let Y₂ := Matrix.reindex el (Equiv.refl _)
-      (S.Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
-        star (z : Matrix (Fin D) (Fin D) ℂ)))
-    ∃ (W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ)
-      (W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ),
-      T.X₁ = X₁ * (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) ∧
-      T.Y₁ = star (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) * Y₁ ∧
-      T.X₂ = X₂ * (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ∧
-      T.Y₂ = star (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) * Y₂ :=
-  exists_source_factor_unitary_gauges_of_virtualSandwich U z _ _
-    ((hU.isMPUSimple_iff_sourceU_sourceFactorsOf_isUnitaryBetween S₁ S₂).mp hSimpleU)
-    ((hV.isMPUSimple_iff_sourceU_sourceFactorsOf_isUnitaryBetween T₁ T₂).mp hSimpleV)
-
 /-- **Fundamental theorem, gates, sufficiency, for every choice of decompositions.** If, after
 bijections `el`, `er` of the internal legs, the gates of `V` built from any decompositions are
 those of `U` built from any decompositions dressed by unitaries, then the two-site blocks of `U`
@@ -372,8 +198,10 @@ theorem IsMPUCanonicalFormII.mpo_blockOp_two_eq_of_source_gate_gauges_sourceFact
         (star (y : Matrix (Fin r[V]) (Fin r[V]) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)))
     (N : ℕ) [NeZero N] :
     mpo (U.blockOp 2) N = mpo (V.blockOp 2) N := by
-  obtain ⟨S⟩ := hU.exists_twoSiteStandardFormData_sourceFactorsOf hSU S₁ S₂
-  obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactorsOf hSV T₁ T₂
+  obtain ⟨S⟩ := hU.exists_twoSiteStandardFormData_sourceFactors hSU
+    (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef)
+  obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactors hSV
+    (sourceFactorsOf T₁ T₂ hV.ρ hV.ρ_posDef)
   rw [hu, hv] at T
   exact (S.reindexRanks el er).mpo_eq_of_gate_gauges x y T
 

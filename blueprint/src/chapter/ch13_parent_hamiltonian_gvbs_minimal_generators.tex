@@ -323,6 +323,27 @@
     $B_0$, and $(A,\rho)$ is primitive.
 \end{proof}
 
+\begin{theorem}[Purity of a purely generated finitely correlated state]
+    \label{thm:purity_iff_normal_generators}
+    \lean{MPSTensor.isPureQuasiLocalState_iff_exists_isNormal_generators}
+    \leanok
+    \uses{def:normal}
+    Let $\sum_sA_s^\dagger A_s=\Id$, and let $\rho\ge0$ be nonzero with $E_A(\rho)=\rho$. The state
+    $\omega_{A,\rho}$ of the infinite chain is pure if and only if $\omega_{A,\rho}=\omega_{B,\sigma}$
+    for a normal tensor $B$ with $\sum_sB_s^\dagger B_s=\Id$ and a matrix $\sigma>0$ of trace one with
+    $E_B(\sigma)=\sigma$, where the bond dimension of $B$ is at most that of $A$
+    \cite[Section~II]{PerezGarcia2007Matrix}\cite[Proposition~5.9]{Fannes1992Finitely}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:primitive_quasi_local_purity}
+    By Lemma~\ref{lem:observable_algebra_minimality} there are $B$ and $\sigma$ with minimal
+    auxiliary dimension that generate the state. If it is pure, $(B,\sigma)$ is primitive by
+    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim}, and since $\sigma>0$, $B$ is normal.
+    Conversely, the transfer map of a normal tensor in this gauge has a unique fixed point of trace
+    one and no other eigenvalue of modulus one, so that $(B,\sigma)$ is primitive and
+    $\omega_{B,\sigma}$ is pure.
+\end{proof}
+
 \begin{corollary}[Minimal faithful generators, local supports, pure primitivity, and parent gaps from raw GVBS limits]
     \label{cor:gvbs_end_to_end_discharge}
     \lean{MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit,

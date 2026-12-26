@@ -185,7 +185,7 @@ theorem projRep_conj_Z_by_X {D : ℕ}
         (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) := by
   have h1 := ρ.map_mul zmod2SqGenCZ zmod2SqGenZ
   have h2 := ρ.map_mul zmod2SqGenZ zmod2SqGenCZ
-  rw [zmod2Sq_mul_comm zmod2SqGenZ zmod2SqGenCZ] at h2
+  rw [mul_comm zmod2SqGenZ zmod2SqGenCZ] at h2
   have hXZ : (ρ.X zmod2SqGenCZ : Matrix (Fin D) (Fin D) ℂ) *
         (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) =
       (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) •

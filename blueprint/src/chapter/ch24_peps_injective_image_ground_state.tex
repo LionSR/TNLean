@@ -37,18 +37,22 @@
         TNLean.PEPS.ker_hamiltonian_ofPlace_plaquetteProduct_eq_span}
     \leanok
     \uses{thm:peps_injective_image_ground_state}
-    Let every plaquette $q$ consist of finitely many pieces, each at one of the sites, and let every
-    site hold at least one piece. Let $\ket{\phi_q}\ne0$ be a state of the pieces of $q$, and let $P_v$
-    be an injective map on all pieces at $v$. Let $k_q\ge0$ act on the sites of $q$, with kernel the
+    Let every plaquette $q$ carry finitely many particles in a state $\ket{\phi_q}\ne0$. Each
+    particle belongs to one of the sites, every site holds at least one, and $P_v$ is an injective
+    map on all particles at $v$:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, gray \face p..p+(2,2) \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)} \\ : face, orange \face p..p+(1.8,1.8) \for p={(1.6,1.6),(4.6,1.6)} \\ : point \at p+q \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)}, q={(0,0),(2,0),(0,2),(2,2)} \\ \phi_q : text \at p+(1,1) \for p={(0,0),(3,0),(6,0),(0,3),(3,3),(6,3)} \\ P_v : text \at p+(.9,.9) \for p={(1.6,1.6),(4.6,1.6)} } \]
+    \end{tnmath}
+    Let $k_q\ge0$ act on the sites of $q$, with kernel the
     image under the maps $P_v$ of the vectors $\ket{\phi_q}\otimes\ket\chi$, where $\ket\chi$ is a
-    state of the pieces of the other plaquettes at these sites. Then the ground space of $\sum_qk_q$
+    state of the particles of the other plaquettes at these sites. Then the ground space of $\sum_qk_q$
     is spanned by $\bigl(\bigotimes_vP_v\bigr)\bigotimes_q\ket{\phi_q}$
     \cite[Section~IV.C]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_injective_image_ground_state}
     By Theorem~\ref{thm:peps_injective_image_ground_state} it is enough to find the vectors that
-    contain the factor $\ket{\phi_q}$ for every $q$. Take a configuration $z$ of the pieces with
+    contain the factor $\ket{\phi_q}$ for every $q$. Take a configuration $z$ of the particles with
     $\phi_q(z)\ne0$ for all $q$. Replacing the entries of $x$ by those of $z$ on one plaquette after
     the other gives $\psi(x)\prod_q\phi_q(z)=\psi(z)\prod_q\phi_q(x)$.
 \end{proof}

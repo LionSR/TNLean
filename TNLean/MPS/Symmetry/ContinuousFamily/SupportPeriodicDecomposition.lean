@@ -22,6 +22,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
+import TNLean.Algebra.DirectSumFixedPoints
 
 /-!
 # Periodic decomposition along a one-sided invariant support
@@ -151,27 +152,6 @@ a physical Hamiltonian gap.
 
 open scoped Matrix
 
-private theorem finrank_ker_traceAdjointMap_eq
-    {n : Type*} [Fintype n]
-    (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    Module.finrank ℂ (Matrix.traceAdjointMap E).ker = Module.finrank ℂ E.ker := by
-  classical
-  let b := Matrix.stdBasis ℂ n n
-  let bT := b.reindex (Equiv.prodComm n n)
-  have hRange : Module.finrank ℂ (Matrix.traceAdjointMap E).range =
-      Module.finrank ℂ E.range := by
-    calc
-      _ = (LinearMap.toMatrix bT bT (Matrix.traceAdjointMap E)).rank := by
-        rw [Matrix.rank_eq_finrank_range_toLin _ bT bT, Matrix.toLin_toMatrix]
-      _ = (LinearMap.toMatrix b b E).rank := by
-        rw [Matrix.traceAdjointMap_toMatrix_transpose E, Matrix.rank_transpose]
-      _ = Module.finrank ℂ E.range := by
-        rw [Matrix.rank_eq_finrank_range_toLin _ b b, Matrix.toLin_toMatrix]
-  have hAdj := LinearMap.finrank_range_add_finrank_ker (Matrix.traceAdjointMap E)
-  have hOrig := LinearMap.finrank_range_add_finrank_ker E
-  rw [hRange] at hAdj
-  exact Nat.add_left_cancel (hAdj.trans hOrig.symm)
-
 namespace MPSTensor
 
 /-- The adjoint stationary space and the transfer fixed space have equal
@@ -188,7 +168,7 @@ theorem finrank_adjointFixedSpace_eq_transferFixedSpace
     ext X i j
     simp only [Matrix.traceAdjointMap_apply_apply, LinearMap.id_apply,
       Matrix.trace_mul_single, MulOpposite.op_one, one_smul]
-  have hEq := finrank_ker_traceAdjointMap_eq (LinearMap.id - Kraus.mapLM B)
+  have hEq := Matrix.finrank_ker_traceAdjointMap (LinearMap.id - Kraus.mapLM B)
   rw [Matrix.traceAdjointMap_sub, hId, Kraus.traceAdjointMap_mapLM] at hEq
   rw [Module.End.eigenspace_def, one_smul, Module.End.one_eq_id]
   change Module.finrank ℂ (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM B)) =

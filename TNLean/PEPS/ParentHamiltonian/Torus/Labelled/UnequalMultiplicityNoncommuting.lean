@@ -85,7 +85,7 @@ end Sectors
 
 section Plaquette
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {V : Type*} [Fintype V] (s : V → Bool) {d : ℕ} (e : V × V × V × V ≃ Fin d)
 local notation "TV" => TorusVertex width height
@@ -103,7 +103,7 @@ private def glue (q : TV) (θ : Fin 4 × Fin 2 → V) (x : Fin 4 → V) (ρ : TV
   fun v ↦ if h : v ∈ torusLabelledPlaquetteRegion q then
     e (plaquetteCornerTuple θ x ((torusLabelledPlaquetteCorner q).symm ⟨v, h⟩)) else ρ v
 
-omit [NeZero width] [NeZero height] [Fintype V] in
+omit [Fintype V] in
 private theorem glue_corner (q : TV) (θ : Fin 4 × Fin 2 → V) (x : Fin 4 → V) (ρ : TV → Fin d)
     (i : Fin 4) : glue e q θ x ρ (torusLabelledPlaquetteCorner q i) =
       e (plaquetteCornerTuple θ x i) := by
@@ -118,7 +118,6 @@ private theorem plaquetteCornerTuple_injective {θ θ' : Fin 4 × Fin 2 → V} {
   · funext ⟨i, j⟩; fin_cases i <;> fin_cases j <;> simp_all
   · funext i; fin_cases i <;> simp_all
 
-omit [NeZero width] [NeZero height] in
 private theorem openWeight_evenSiteTensor (q : TV) (θ : Fin 4 × Fin 2 → V)
     (σ : RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) :
     torusLabelledPlaquetteOpenWeight (evenSiteTensor s e) q θ σ =
@@ -247,7 +246,7 @@ private def pairConfig (z u : V) (p : TV) (x : V × V × V) (m : V) (y : V × V 
 
 section Geometry
 
-omit [NeZero width] [NeZero height] [Fintype V] in
+omit [Fintype V] in
 private theorem pairConfig_eq_right (z u : V) (p : TV) (x : V × V × V) (m m₀ : V)
     (y y₀ : V × V × V) :
     pairConfig e z u p x m y =
@@ -268,7 +267,7 @@ private theorem pairConfig_eq_right (z u : V) (p : TV) (x : V × V × V) (m m₀
       · rfl
     · simp [pairConfig, glue, hq, hp]
 
-omit [NeZero width] [NeZero height] [Fintype V] in
+omit [Fintype V] in
 private theorem pairConfig_eq_left (z u : V) (p : TV) (x x₀ : V × V × V) (m m₀ : V)
     (y : V × V × V) (hw : 2 < width) :
     pairConfig e z u p x m y =
@@ -301,7 +300,7 @@ private theorem pairConfig_eq_left (z u : V) (p : TV) (x x₀ : V × V × V) (m 
 
 end Geometry
 
-omit [NeZero width] [NeZero height] [Fintype V] in
+omit [Fintype V] in
 private theorem pairConfig_injective (z u : V) (p : TV) (hw : 2 < width) {x x' y y' : V × V × V}
     {m m' : V} (h : pairConfig e z u p x m y = pairConfig e z u p x' m' y') :
     x = x' ∧ m = m' ∧ y = y' := by

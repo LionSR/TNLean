@@ -31,7 +31,6 @@ noncomputable def aklvInitialRankLogCoefficient (A : ℝ) : ℝ :=
 /-- For `s ≥ 1`, `log (q (s² + 1)) ≤ log q + 1 + 2 log s`. -/
 private theorem log_width_base_le {q s : ℝ} (hq : 0 < q) (hs : 1 ≤ s) :
     log (q * (s ^ 2 + 1)) ≤ log q + 1 + 2 * log s := by
-  have hs0 : 0 < s := by linarith only [hs]
   have h : q * (s ^ 2 + 1) ≤ q * (2 * s ^ 2) :=
     mul_le_mul_of_nonneg_left (by nlinarith only [hs]) hq.le
   refine (log_le_log (by positivity) h).trans ?_

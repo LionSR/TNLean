@@ -56,8 +56,6 @@ theorem front_mono_succ (g r k : ℕ) (side : Bool) :
     exact Nat.le_add_right _ _
   have hd := Nat.div_le_div_right (c := S.n) hcount
   simp only [front, nominalFront]
-  have hcast : ((fillCount k side / S.n : ℕ) : ℤ) ≤
-      ((fillCount (k + 1) side / S.n : ℕ) : ℤ) := by exact_mod_cast hd
   omega
 
 omit [Fintype V] [DecidableEq V] in

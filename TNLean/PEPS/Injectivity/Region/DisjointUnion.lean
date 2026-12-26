@@ -505,7 +505,7 @@ theorem ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq
 /-! ### The union of the blue and complement blocks is injective
 
 Assembling the blue inversion, the complement coupling collapse, and the host boundary
-surjectivity into the source's `injective_union` for the load-bearing instance: the
+surjectivity into the source's `injective_union` for the instance used: the
 host block `univ \ red`, the union of the blue and complement blocks, is blocked-tensor
 injective. -/
 

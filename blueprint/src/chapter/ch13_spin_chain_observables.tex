@@ -155,8 +155,7 @@
 \begin{definition}[Sumset of finite regions]
     \label{def:qca_region_sumset}
     \lean{SpinChain.regionSumset,SpinChain.mem_regionSumset,
-        SpinChain.regionSumset_singleton_right,SpinChain.regionSumset_mono,
-        SpinChain.regionSumset_mono_left,SpinChain.regionSumset_mono_right,
+        SpinChain.regionSumset_singleton_right,
         SpinChain.regionSumset_zero_left,SpinChain.regionSumset_zero_right,
         SpinChain.regionSumset_assoc}
     \leanok
@@ -1189,7 +1188,6 @@ $\mathcal A^X$ for the norm completion of their union.
         SpinChain.quasiLocalBlocking_quasiLocalObservable,
         SpinChain.quasiLocalBlocking_symm_quasiLocalObservable,
         SpinChain.quasiLocalBlocking_symm_quasiLocalObservable_expandedRegion,
-        SpinChain.norm_quasiLocalBlocking,
         SpinChain.quasiLocalBlocking_isometry}
     \leanok
     \uses{def:qca_quasi_local_blocking,lem:qca_algebraic_blocking_formulas,lem:qca_quasi_local_observable}
@@ -1870,9 +1868,17 @@ $\mathcal A^X$ for the norm completion of their union.
     \leanok
     \uses{def:mpv,def:l_blk_injective}
     Let $\psi_N(A)$ be the periodic state of a tensor $A$ of bond dimension $D\ge1$ on $N$ sites,
-    and let $\mathrm d_A(B)$ be its derivative at $A$ in the direction $B$. Then
+    and let
+    \begin{tnmath}
+        \[ \mathrm d_A(B) = \sum_{j=1}^N\;\tn[trace]{ A : mps & \cdots & B : mps, blue & \cdots & A : mps \\ "$j$" : above=17 \at (3,1) } \]
+    \end{tnmath}
+    be its derivative at $A$ in the direction $B$. Then
     $\mathrm d_A(A)=N\psi_N(A)$. If $A$ is $L$-block injective with $L\ge1$ and $N\ge3L$, then
-    $\mathrm d_A(B)=0$ if and only if there is a matrix $K$ with $B^i=KA^i-A^iK$ for all $i$. So
+    $\mathrm d_A(B)=0$ if and only if there is a matrix $K$ with
+    \begin{tnmath}
+        \[ \tn{ B : mps, blue } = \tn{ K : matrix, orange & A : mps } - \tn{ A : mps & K : matrix, orange }\,. \]
+    \end{tnmath}
+    So
     the tangent vectors span a space of dimension $(d-1)D^2+1$, and modulo the state itself of
     dimension $(d-1)D^2$ \cite[Section~III]{Cirac2021Matrix}, \cite{gap:cpgsv21_tangent_space_dimension}.
 \end{theorem}

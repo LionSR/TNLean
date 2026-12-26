@@ -122,7 +122,7 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
         MPSTensor.norm_blockIsoVector_of_isInjectiveOn,
         Matrix.sum_star_mul_prod_eq_sum_conjTranspose_mul,
         Matrix.sum_star_mul_prod_of_support,
-        MPSTensor.pairFamilyState_inner, MPSTensor.pairFamilyState_norm_sq,
+        MPSTensor.pairFamilyState_inner,
         MPSTensor.norm_pairFamilyVector,
         MPSPreparation.blockIsoVector_smul, MPSPreparation.chainPosState_eq_zero,
         MPSPreparation.norm_chainState_eq,
@@ -551,7 +551,7 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
         MPSTensor.inner_blockMatVector, MPSTensor.norm_blockMatVector,
         MPSPreparation.blockMatVector_smul,
         MPSPreparation.chainState_eq_blockMatVector,
-        MPSPreparation.inner_blockMatVector_chainState_normalize}
+        MPSPreparation.inner_blockMatVector_normalizedChainState}
     \leanok
     \uses{def:ldp_chain_pos_state,thm:ldp_chain_state_eq_pos}
     For matrices $W_k$ from $\C^{D^2}$ to the sites of block $k$, let
@@ -560,7 +560,8 @@ discussed in~\cite{gap:mswc24_inhomogeneous_scope}.
     isometry, $\bigotimes_kW_k$ preserves inner products and norms. If
     $W_k\Pi_k=V_k$ for every $k$, then
     $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$, and if
-    every $W_k$ is an isometry, then for all vectors $\omega^k$
+    every $W_k$ is an isometry, then for every vector $\Omega$ on the
+    bond-pair spaces
     \begin{align}
         \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)\Omega,
         \frac{\phi_N}{\lVert\phi_N\rVert}\Bigr\rangle

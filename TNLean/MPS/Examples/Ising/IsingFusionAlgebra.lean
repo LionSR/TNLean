@@ -203,7 +203,7 @@ theorem isingOne_eq_smul_single (h h' : Fin 10) :
     isingOne (h, h') = (if h' = h then 1 else 0 : ℂ) •
       Matrix.single (isingLeft h) (isingRight h) 1 := by
   ext a b
-  simp only [isingOne, isingOneZ_eq_smul_single h h', complexOfZsqrt2_apply, Matrix.smul_apply,
+  simp only [isingOne, isingOneZ_eq_smul_single h h', Matrix.complexOfRing_apply, Matrix.smul_apply,
     Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 
@@ -212,7 +212,7 @@ theorem isingPsi_eq_smul_single (h h' : Fin 10) :
     isingPsi (h, h') = (if h' = isingPsiFuse h then (if h = 7 then -1 else 1) else 0 : ℂ) •
       Matrix.single (isingPsiFlip (isingLeft h)) (isingPsiFlip (isingRight h)) 1 := by
   ext a b
-  simp only [isingPsi, isingPsiZ_eq_smul_single h h', complexOfZsqrt2_apply, Matrix.smul_apply,
+  simp only [isingPsi, isingPsiZ_eq_smul_single h h', Matrix.complexOfRing_apply, Matrix.smul_apply,
     Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 

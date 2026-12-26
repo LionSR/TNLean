@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Scalar-gauge separation under triangular physical padding
@@ -43,18 +44,6 @@ theorem gaugePhaseEquiv_of_statePhysicalPadding {A B : MPSTensor d D}
   obtain ⟨X, ζ, hζ, hrel⟩ := h
   exact ⟨X, ζ, hζ, fun i ↦ by simpa using hrel (i.castSucc, Fin.last d)⟩
 
-private theorem not_isNormal_of_forall_eq_zero {α : Type*} {A : MPTensor α (Fin D)}
-    (hD : 0 < D) (hA : ∀ i, A i = 0) : ¬ Kraus.IsNormal A := by
-  rintro ⟨L, hL, hSpan⟩
-  obtain ⟨L, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hL.ne'
-  have hle : Kraus.wordSpan A (L + 1) ≤ ⊥ := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨w, rfl⟩
-    simp [List.ofFn_succ, hA]
-  have hone : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).1 (hle (hSpan ▸ Submodule.mem_top))
-  simpa using congrFun (congrFun hone ⟨0, hD⟩) ⟨0, hD⟩
-
 /-- A padded operator cannot be scalar-gauge equivalent to a padded
 normal state of positive virtual dimension: its last column is zero. -/
 theorem not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding
@@ -62,9 +51,9 @@ theorem not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding
     (hA : Kraus.IsNormal A) :
     ¬ MPTensor.GaugePhaseEquiv (operatorPhysicalPadding O) (statePhysicalPadding A) := by
   rintro ⟨X, ζ, _, hrel⟩
-  apply not_isNormal_of_forall_eq_zero hD ?_ hA
-  intro i
-  simpa using hrel (i.castSucc, Fin.last d)
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨i, hi⟩ := MPSTensor.exists_apply_ne_zero_of_isNormal hA
+  exact hi (by simpa using hrel (i.castSucc, Fin.last d))
 
 /-- A padded state cannot be scalar-gauge equivalent to a padded
 normal operator of positive virtual dimension: its retained corner is zero. -/
@@ -73,8 +62,8 @@ theorem not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding
     (hO : Kraus.IsNormal O) :
     ¬ MPTensor.GaugePhaseEquiv (statePhysicalPadding A) (operatorPhysicalPadding O) := by
   rintro ⟨X, ζ, _, hrel⟩
-  apply not_isNormal_of_forall_eq_zero hD ?_ hO
-  intro q
-  simpa using hrel (q.1.castSucc, q.2.castSucc)
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨q, hq⟩ := MPSTensor.exists_apply_ne_zero_of_isNormal hO
+  exact hq (by simpa using hrel (q.1.castSucc, q.2.castSucc))
 
 end MPOTensor

@@ -9,6 +9,7 @@ public import TNLean.QCA.Automorphism.FinitePropagation
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 import Mathlib.Analysis.CStarAlgebra.Hom
+import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
 # Pair-blocking geometry, even-pair generation, and matrix-coefficient compressions on \(\mathbb Z\)
@@ -202,7 +203,7 @@ theorem card_regionConfig_pair {V : Type*} [DecidableEq V]
     (X : V → Type*) [∀ v, Fintype (X v)] {a b : V} (hab : a ≠ b) :
     Fintype.card (ManyBody.RegionConfig X ({a, b} : Finset V)) =
       Fintype.card (X a) * Fintype.card (X b) := by
-  rw [card_regionConfig, Finset.prod_pair hab]
+  rw [ManyBody.card_regionConfig, Finset.prod_pair hab]
 
 /-- The even pairs meeting a finite set of pair labels generate no more than the join of all
 even-pair algebras. -/
@@ -403,7 +404,7 @@ abbrev LocalAlgebra (d : ℤ → ℕ) (Λ : Finset ℤ) :=
 theorem card_config (d : ℤ → ℕ) (Λ : Finset ℤ) :
     Fintype.card (Config d Λ) = ∏ y ∈ Λ, d y := by
   simpa only [Fintype.card_fin] using
-    SpinSystem.card_regionConfig (fun y : ℤ ↦ Fin (d y)) Λ
+    ManyBody.card_regionConfig (X := fun y : ℤ ↦ Fin (d y)) Λ
 
 /-- Two-site configuration count \(d(a) d(b)\) for distinct sites \(a \ne b\). -/
 theorem card_config_pair (d : ℤ → ℕ) {a b : ℤ} (hab : a ≠ b) :

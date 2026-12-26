@@ -148,7 +148,7 @@ private lemma sum_trace_proj_overlap_shift {L' m : ℕ} [NeZero m]
 /-- The cross overlap of two compressed cyclic sectors, expanded via the
 `IsCyclicSectorDecomp` trace formula and reindexed to physical configurations
 of length `N * m`. -/
-private lemma sectorOverlap_eq_physical_sum {m : ℕ} [NeZero m]
+private lemma sectorOverlap_eq_physical_sum {m : ℕ}
     {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
@@ -251,7 +251,7 @@ trace-preserving sectors of the same bond dimension, the cross overlap has norm
 tending to `1`.  The unit modulus of the gauge phase follows from the matching
 self-overlap limits (arXiv:1606.00608, Lemma equalMPS). -/
 private lemma overlap_norm_tendsto_one_of_gaugePhase_cast
-    {DA DB : ℕ} [NeZero DA] [NeZero DB]
+    {DA DB : ℕ} [NeZero DB]
     (CA : MPTensor α (Fin DA)) (CB : MPTensor α (Fin DB))
     (hdim : DA = DB)
     (hCA_irr : Kraus.IsIrreducibleFamily CA) (hCB_irr : Kraus.IsIrreducibleFamily CB)

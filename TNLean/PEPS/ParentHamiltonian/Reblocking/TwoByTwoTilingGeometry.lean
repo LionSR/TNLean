@@ -541,7 +541,7 @@ theorem doubleCoord_sub0 (w : ℕ) [NeZero w] (x : ZMod w) :
 
 /-- Torus incidence bijection `(TorusLabelledBond w h × Bool) ⊕ Empty ≃ TorusVertex w h × Fin 4`
 for all `w, h ≥ 1`. Source: SCP10, Observation 6.6. -/
-def multRegTorusLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
+def multRegTorusLegEquiv (w h : ℕ) :
     (TorusLabelledBond w h × Bool) ⊕ Empty ≃ TorusVertex w h × Fin 4 where
   toFun
     | Sum.inl ((v, false), false) => (v, 1)
@@ -561,7 +561,7 @@ def multRegTorusLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
   right_inv := fun ⟨⟨_, _⟩, j⟩ ↦ by fin_cases j <;> simp
 
 /-- Seam twist assignment `(g, h')` on native labelled torus bonds. Source: SCP10, Def. 5.6. -/
-def torusClosedTwist {G : Type*} [One G] (w h : ℕ) [NeZero w] [NeZero h] (g h' : G) :
+def torusClosedTwist {G : Type*} [One G] (w h : ℕ) (g h' : G) :
     TorusLabelledBond w h → G
   | (v, false) => if v.1 + 1 = 0 then h' else 1
   | (v, true) => if v.2 + 1 = 0 then g else 1
@@ -706,7 +706,7 @@ def cylTilingEquiv (w h : ℕ) [NeZero w] : CylVertex w h × Fin 4 ≃ CylVertex
       ((kitaevDoubleCoordinateEquiv w).prodCongr (finProdFinEquiv (m := h) (n := 2))))
 
 /-- Incidence bijection for the periodic-horizontal / open-vertical `w × h` cylinder. SCP10. -/
-def cylLegEquiv (w h : ℕ) [NeZero w] [NeZero h] :
+def cylLegEquiv (w h : ℕ) [NeZero h] :
     (CylInteriorBond w h × Bool) ⊕ CylBoundary w ≃ CylVertex w h × Fin 4 where
   toFun
     | Sum.inl (Sum.inl (x, y), false) => ((x, y), 1)
@@ -789,7 +789,7 @@ def cylFineBondEquiv (w h : ℕ) [NeZero w] :
         first | contradiction | (simp [Fin.ext_iff]; done) | (simp [Fin.ext_iff]; omega))
 
 /-- Horizontal seam twist assignment `g` on interior cylinder bonds. Source: SCP10, Obs. 6.6. -/
-def cylTwist {G : Type*} [One G] (w h : ℕ) [NeZero w] (g : G) : CylInteriorBond w h → G
+def cylTwist {G : Type*} [One G] (w h : ℕ) (g : G) : CylInteriorBond w h → G
   | Sum.inl (x, _) => if x + 1 = 0 then g else 1
   | Sum.inr _ => 1
 

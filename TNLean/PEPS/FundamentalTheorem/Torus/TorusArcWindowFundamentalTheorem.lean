@@ -52,7 +52,7 @@ namespace TNLean.PEPS
 
 open scoped Matrix
 
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Equal-state normal translation-invariant tensors have a translation-covariant bond
@@ -103,7 +103,7 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height L K : ℕ} [NeZero width] [NeZero height]
+variable {width height L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The rightward edge from the omitted corner crosses the punctured rectangle. -/
@@ -231,7 +231,7 @@ namespace TNLean.PEPS
 
 open scoped Matrix
 
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The normal translation-invariant PEPS Fundamental Theorem at the minimal torus sizes:

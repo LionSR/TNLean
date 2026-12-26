@@ -136,6 +136,7 @@ private theorem projection_mem_of_mem_planarRealization
 
 variable [Fact (2 < width)] [Fact (2 < height)]
 
+omit [NeZero width] [NeZero height] in
 private theorem exists_integerUnitStep (a : ℤ × ℤ) (w : TorusVertex width height)
     (h : (torusGraph width height).Adj
       ((a.1 : ZMod width), (a.2 : ZMod height)) w) :

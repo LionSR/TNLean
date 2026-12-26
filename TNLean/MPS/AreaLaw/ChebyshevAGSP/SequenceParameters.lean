@@ -56,7 +56,6 @@ theorem aklvSequenceWeight_pos_le_one (i : ℕ) :
 /-- The chosen threshold is always above the physical logarithmic threshold. -/
 theorem aklvLogarithmicThreshold_le_sequenceThreshold (g : ℝ) (i : ℕ) :
     aklvLogarithmicThreshold g ≤ aklvSequenceThreshold g i := by
-  have hlog : 0 ≤ log 2 := log_nonneg (by norm_num)
   unfold aklvSequenceThreshold
   exact le_add_of_nonneg_right (by positivity)
 

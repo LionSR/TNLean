@@ -306,17 +306,13 @@ private theorem base_mul_bondProj (x : Fin s) (b : Bool)
   · cases i <;> cases j <;> cases b <;>
       simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
 
-private theorem ite_zero_sum {ι E : Type*} [Fintype ι] [AddCommMonoid E] (P : Prop) [Decidable P]
-    (f : ι → E) : ∑ q, (if P then f q else 0) = if P then ∑ q, f q else 0 := by
-  split_ifs <;> simp
-
 private theorem bondProj_mul_rotatedBase (hR : IsCrossingMetric R) (x : Fin s) (b : Bool)
     (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     bondProj x b * rotatedJointMixedBase R A₀ A₁ x p =
       if (physSector p).fst = b then rotatedJointMixedBase R A₀ A₁ x p else 0 := by
   simp only [rotatedJointMixedBase, rotatePhysical_apply, Matrix.mul_sum, Matrix.mul_smul,
     bondProj_mul_base]
-  rw [← ite_zero_sum]
+  rw [Finset.ite_sum_zero]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   by_cases hpq : physSector p = physSector q
   · rw [hpq]; split_ifs <;> simp
@@ -328,7 +324,7 @@ private theorem rotatedBase_mul_bondProj (hR : IsCrossingMetric R) (x : Fin s) (
       if (physSector p).snd = b then rotatedJointMixedBase R A₀ A₁ x p else 0 := by
   simp only [rotatedJointMixedBase, rotatePhysical_apply, Matrix.sum_mul, Matrix.smul_mul,
     base_mul_bondProj]
-  rw [← ite_zero_sum]
+  rw [Finset.ite_sum_zero]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   by_cases hpq : physSector p = physSector q
   · rw [hpq]; split_ifs <;> simp

@@ -165,7 +165,7 @@ theorem exists_norm_sub_smul_le (h : HasCorrelations φ S₁ S₂ δ) {w : H} (h
   have hε : 0 ≤ ε := (norm_nonneg _).trans hLR
   have hφ1 : ∀ {T : H →L[ℂ] H}, ‖T‖ ≤ 1 → ‖T φ‖ ≤ 1 := fun hT ↦
     (norm_apply_le_of_le hT φ).trans h.norm_eq_one.le
-  set η := δ + 2 * ε with hη
+  set η := δ + 2 * ε
   have hη0 : 0 ≤ η := by positivity
   rcases lt_or_ge (1 / 4) η with hbig | hsmall
   · refine ⟨1, norm_one, ?_⟩
@@ -331,7 +331,6 @@ private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ)
   have s7 := dist_trans (dist_trans (dist_trans (dist_trans s2 s3) s4) s5) s6
   -- the vector on which the two scalars act is not small
   have hlow : 1 / 2 ≤ ‖R g (L (g * k) φ)‖ := by
-    have hε8 : ε ≤ 1 / 8 := by linarith
     have b1 : 7 / 8 ≤ ‖R g φ‖ := by
       have b2 := norm_sub_norm_le (u g φ) (L g (R g φ))
       have b3 := norm_apply_le_of_le (h.norm_left_le g) (R g φ)
@@ -392,7 +391,6 @@ theorem transport (h : IsEdgeFamily ψ T₁ T₂ u ω ε μ L R)
     (hψ : ‖ψ‖ ≤ 1) {θ : ℂ} (hθ : ‖θ‖ = 1)
     (hWψ : ‖W ((K₁ * K₂) ψ) - θ • φ‖ ≤ β) :
     ∃ L' R' : G → H →L[ℂ] H, IsEdgeFamily φ S₁ S₂ u ω (ε + 4 * β) (μ + 5 * β) L' R' := by
-  have hβ : 0 ≤ β := (norm_nonneg _).trans hWψ
   have nK₁ := CStarRing.norm_le_one_of_mem_unitary hK₁'
   have nK₂ := CStarRing.norm_le_one_of_mem_unitary hK₂'
   have nW := CStarRing.norm_le_one_of_mem_unitary hW

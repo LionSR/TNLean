@@ -82,15 +82,6 @@ private theorem single_conjTranspose_mul_single {n : ℕ} (r₁ c₁ r₂ c₂ :
     refine Finset.sum_eq_zero fun x _ => ?_
     split_ifs <;> simp_all
 
-private theorem single_mulVec {n : ℕ} (r c : Fin n) (z : ℂ) (u : Fin n → ℂ) :
-    (Matrix.single r c z : Matrix (Fin n) (Fin n) ℂ) *ᵥ u = (z * u c) • Pi.single r 1 := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.single_apply, Pi.smul_apply, Pi.single_apply,
-    smul_eq_mul]
-  by_cases hi : i = r
-  · subst hi; simp
-  · simp [hi, Ne.symm hi]
-
 private theorem invSqrtTwo_mul_star : Complex.invSqrtTwo * star Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
   rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]
 
@@ -343,22 +334,22 @@ private theorem blockA_isIrreducible : Kraus.IsIrreducibleFamily blockA := by
       have h := W.smul_mem c⁻¹ hu; rwa [smul_smul, inv_mul_cancel₀ hc, one_smul] at h
     have he2 : Pi.single (2 : Fin 3) (1 : ℂ) ∈ W := by
       by_cases h0 : v 0 ≠ 0
-      · exact hMem h0 (by simpa [blockA_apply, single_mulVec] using hW 0 v hvW)
+      · exact hMem h0 (by simpa [blockA_apply, Matrix.single_mulVec_eq] using hW 0 v hvW)
       by_cases h1 : v 1 ≠ 0
-      · exact hMem h1 (by simpa [blockA_apply, single_mulVec] using hW 1 v hvW)
+      · exact hMem h1 (by simpa [blockA_apply, Matrix.single_mulVec_eq] using hW 1 v hvW)
       have h2 : v 2 ≠ 0 := fun h2 => hv0 (funext fun
         | 0 => not_not.mp h0
         | 1 => not_not.mp h1
         | 2 => h2)
       have he0 : Pi.single (0 : Fin 3) (1 : ℂ) ∈ W := hMem
         (mul_ne_zero Complex.invSqrtTwo_ne_zero h2)
-        (by simpa [blockA_apply, single_mulVec] using hW 2 v hvW)
-      have h := hW 0 _ he0; rw [blockA_apply.1, single_mulVec] at h; simpa using h
+        (by simpa [blockA_apply, Matrix.single_mulVec_eq] using hW 2 v hvW)
+      have h := hW 0 _ he0; rw [blockA_apply.1, Matrix.single_mulVec_eq] at h; simpa using h
     have he0 : Pi.single (0 : Fin 3) (1 : ℂ) ∈ W := by
-      have h := hW 2 _ he2; rw [blockA_apply.2.2.1, single_mulVec] at h
+      have h := hW 2 _ he2; rw [blockA_apply.2.2.1, Matrix.single_mulVec_eq] at h
       exact hMem Complex.invSqrtTwo_ne_zero (by simpa using h)
     have he1 : Pi.single (1 : Fin 3) (1 : ℂ) ∈ W := by
-      have h := hW 3 _ he2; rw [blockA_apply.2.2.2.1, single_mulVec] at h
+      have h := hW 3 _ he2; rw [blockA_apply.2.2.2.1, Matrix.single_mulVec_eq] at h
       exact hMem Complex.invSqrtTwo_ne_zero (by simpa using h)
     rw [eq_top_iff]; intro u _
     rw [show u = u 0 • Pi.single 0 1 + u 1 • Pi.single 1 1 + u 2 • Pi.single 2 1 by
@@ -645,7 +636,7 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
       weight_pos := fun _ => by norm_num, sameMPV := fun N σ => ?_ }⟩
     rw [mpv_toTensorFromBlocks_eq_sum]; simp only [Fin.sum_univ_two, one_pow, one_smul]
     simp only [mpv, coeff, hEval, re, Matrix.coe_reindexAlgEquiv, Matrix.trace_reindex,
-      trace_fromBlocks_diag, Matrix.cons_val_zero, Matrix.cons_val_one]
+      Matrix.trace_fromBlocks, Matrix.cons_val_zero, Matrix.cons_val_one]
   have hRnn : ∀ i j : Fin 6, 0 ≤ rootMat i j := rootMat_nonneg
   have hFchan : IsChannel rootChannel := diagChannelMap_isChannel rootMat hRnn fun j => by
     have h : ∑ i, (rootMatInt i j : ℝ) = 2 := by

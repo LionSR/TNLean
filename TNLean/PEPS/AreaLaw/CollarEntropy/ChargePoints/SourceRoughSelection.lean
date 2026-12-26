@@ -79,7 +79,7 @@ of its nonempty typical set `E`, and of a global Schmidt--Bell label sequence `e
 unit-bounded prevectors for all `k > 0`, the projected-mass lower bound and the asymptotic
 label-dimension rate, extended by `P hm hM e Ωt E z hd ell`.
 Source: `08-scanner.tex`, lines 399--533, and `07-comparators.tex`, lines 37--53 and 130--166. -/
-abbrev HasSourceReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
+abbrev HasSourceReplicaWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ}
     (h : PlaneInteraction Λ q R) (J Δ C_T Ctarget : ℝ)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
     (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (L : ℕ)

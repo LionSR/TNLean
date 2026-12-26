@@ -30,14 +30,14 @@ open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 omit [Fact (3 < width)] [Fact (2 < height)] in
 /-- A site precedes its upper neighbour exactly when its vertical coordinate does. -/
-theorem up_lt_iff (x : ZMod width) (y : ZMod height) :
+theorem up_lt_iff [NeZero width] [NeZero height] (x : ZMod width) (y : ZMod height) :
     ((x, y) : X) < (x, y + 1) ↔ y.val < (y + 1).val := by
   change toLex (x.val, y.val) < toLex (x.val, (y + 1).val) ↔ _
   simp [Prod.Lex.toLex_lt_toLex]

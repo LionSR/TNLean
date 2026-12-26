@@ -33,7 +33,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -48,7 +48,6 @@ private theorem point_mem (v : TV) (i : Fin 4) : kitaevBlockSite v i ∈ torusPl
   fin_cases i <;> simp [kitaevBlockSite, torusPlaquetteRegion, torusPlaquetteWalk,
     SimpleGraph.Walk.support]
 
-omit [NeZero width] [NeZero height] in
 private theorem point_injective (v : TV) : Function.Injective (kitaevBlockSite v) := by
   rcases v with ⟨x,y⟩
   intro i j h
@@ -280,7 +279,6 @@ def kitaevNativeBlockBoundary (v : TV)
     KitaevBlockBoundary :=
   fun i => (θ (kitaevBlockBoundary v i false),θ (kitaevBlockBoundary v i true))
 
-omit [NeZero width] [NeZero height] in
 private theorem corner_orientation (v : TV) (i : Fin 4) :
     decide (kitaevBlockSite v i = (v.1 + 1,v.2 + 1) ∨ kitaevBlockSite v i = v) =
       decide (i = 0 ∨ i = 2) := by

@@ -334,7 +334,6 @@ theorem exists_soft_word_node_energy_update_of_precision
       HasSoftWordNodeEnergyUpdate (u := u) (v := v) hq hlk hkr Φ F S1 S2 := by
   classical
   intro config H hH G J coords hdimT hGT hword k hlk hkr S1 S2 hS1 hS2
-  let : Nonempty (Fin L → Fin q) := config
   obtain ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin,
     hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_word_compressed_energy_estimate_of_precision hq hlu huv hvr hrL

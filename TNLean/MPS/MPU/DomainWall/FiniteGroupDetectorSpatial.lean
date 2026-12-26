@@ -111,7 +111,6 @@ private theorem spatialEndpointWord_left (u w : Γ) {m k : ℕ}
     trans ((List.range m).map fun r ↦
       if r + 1 = k then w * u else if r + 1 < k then u else 1).prod
     · refine congrArg List.prod (List.map_congr_left fun r hr ↦ ?_)
-      have hrm := List.mem_range.mp hr
       exact intervalSiteFactor_of_le_right u w _ _ _ (by omega)
     · simpa [Nat.ne_of_gt hk0, hkm] using prod_range_spike u (w * u) m k
   have hb : ((List.range m).map fun r ↦

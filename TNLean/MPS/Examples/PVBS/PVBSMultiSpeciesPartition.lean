@@ -611,51 +611,54 @@ theorem pvbsPartitionFn_insert_le (q : Fin n → ℂ) (L : ℕ) {A : Finset (Fin
     simp only [Fin.val_castSucc, Fin.val_last, ← hg]
     nlinarith [ih ha, mul_nonneg (pow_nonneg (sq_nonneg ‖q a‖) L) hnn]
 
-/-- Inserting a species `a` with `1 ≤ ‖q a‖` into a set `B` with fewer than `L` elements gains
-the factor `‖q a‖ ^ (2 (L - 1 - |B|))`. -/
-private theorem pow_mul_pvbsPartitionFn_le_insert_of_one_le {q : Fin n → ℂ} {a : Fin n}
-    (hqa : 1 ≤ ‖q a‖) {L : ℕ} {B : Finset (Fin n)} (ha : a ∉ B) (hB : B.card < L) :
-    (‖q a‖ ^ 2) ^ (L - 1 - B.card) * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+/-- Insertion lower bound: with `r = ‖q a‖ ^ 2`,
+`min(1, r)^|B| (∑_{x < L - |B|} r^x) Z_L(B) ≤ Z_L(insert a B)`. The sum runs over as many sites as
+the species of `B` leave free. -/
+private theorem geom_sum_mul_pvbsPartitionFn_le_insert {q : Fin n → ℂ} {a : Fin n} {L : ℕ}
+    {B : Finset (Fin n)} (ha : a ∉ B) :
+    min 1 (‖q a‖ ^ 2) ^ B.card * (∑ x ∈ Finset.range (L - B.card), (‖q a‖ ^ 2) ^ x) *
+      pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+  have hr : 0 ≤ ‖q a‖ ^ 2 := sq_nonneg _
+  have hc0 : 0 ≤ min 1 (‖q a‖ ^ 2) := le_min zero_le_one hr
   induction L generalizing B with
-  | zero => omega
+  | zero => simpa using pvbsPartitionFn_nonneg q 0 (insert a B)
   | succ L ih =>
-    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum]
-    refine le_add_of_nonneg_of_le (pvbsPartitionFn_nonneg q L _) (add_le_add
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqa) (by omega))
-        (pvbsPartitionFn_nonneg q L _)) (Finset.sum_le_sum fun b hb => ?_))
-    have hc := Finset.card_erase_of_mem hb
-    have hpos := Finset.card_pos.mpr ⟨b, hb⟩
-    rw [mul_left_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    convert ih (B := B.erase b) (fun h => ha (Finset.mem_of_mem_erase h)) (by omega) using 3
-    omega
-
-/-- Inserting a species `a` with `‖q a‖ ≤ 1` into a set `B` with fewer than `L` elements costs at
-most the factor `‖q a‖ ^ (2 |B|)`. -/
-private theorem pow_mul_pvbsPartitionFn_le_insert_of_le_one {q : Fin n → ℂ} {a : Fin n}
-    (hqa : ‖q a‖ ≤ 1) {L : ℕ} {B : Finset (Fin n)} (ha : a ∉ B) (hB : B.card < L) :
-    (‖q a‖ ^ 2) ^ B.card * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
-  induction L generalizing B with
-  | zero => omega
-  | succ L ih =>
-    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum,
+    rcases Nat.lt_or_ge L B.card with h | h
+    · rw [Nat.sub_eq_zero_of_le h]
+      simpa using pvbsPartitionFn_nonneg q (L + 1) (insert a B)
+    rw [pvbsPartitionFn_insert_succ q L ha, pvbsPartitionFn_succ q L B, mul_add, Finset.mul_sum B,
       ← add_assoc]
     refine add_le_add ?_ (Finset.sum_le_sum fun b hb => ?_)
-    · rcases Nat.lt_succ_iff_lt_or_eq.mp hB with h | h
-      · exact (ih ha h).trans (le_add_of_nonneg_right
-          (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q L _)))
-      · rw [h]
-        exact le_add_of_nonneg_left (pvbsPartitionFn_nonneg q L _)
+    · rw [Nat.succ_sub h, Finset.sum_range_succ, mul_add, add_mul]
+      refine add_le_add (ih ha) (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L _))
+      calc _ ≤ (‖q a‖ ^ 2) ^ B.card * (‖q a‖ ^ 2) ^ (L - B.card) := mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ hc0 (min_le_right _ _) _) (by positivity)
+        _ = _ := by rw [← pow_add, Nat.add_sub_cancel' h]
     · have hc := Finset.card_erase_of_mem hb
       have hpos := Finset.card_pos.mpr ⟨b, hb⟩
       rw [mul_left_comm]
-      refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right
-        (pow_le_pow_of_le_one (sq_nonneg _) (pow_le_one₀ (norm_nonneg _) hqa) (by omega))
-        (pvbsPartitionFn_nonneg q L _)).trans
-          (ih (fun h => ha (Finset.mem_of_mem_erase h)) (by omega))) (by positivity)
+      refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right ?_
+        (pvbsPartitionFn_nonneg q L _)).trans (ih fun h => ha (Finset.mem_of_mem_erase h)))
+          (by positivity)
+      rw [show L - (B.erase b).card = L + 1 - B.card by omega]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hc0 (min_le_left _ _) (by omega))
+        (Finset.sum_nonneg fun _ _ => by positivity)
 
 private theorem card_lt_of_notMem {B : Finset (Fin n)} {a : Fin n} (ha : a ∉ B) : B.card < n := by
   simpa using Finset.card_lt_univ_of_notMem ha
+
+/-- Insertion lower bound with constants independent of the set: with `r = ‖q a‖ ^ 2`,
+`min(1, r)^n (∑_{x < L - n} r^x) Z_L(B) ≤ Z_L(insert a B)`. -/
+theorem pvbsPartitionFn_insert_ge (q : Fin n → ℂ) (L : ℕ) {B : Finset (Fin n)} {a : Fin n}
+    (ha : a ∉ B) :
+    min 1 (‖q a‖ ^ 2) ^ n * (∑ x ∈ Finset.range (L - n), (‖q a‖ ^ 2) ^ x) *
+      pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
+  have hB := card_lt_of_notMem ha
+  have hc0 : 0 ≤ min 1 (‖q a‖ ^ 2) := le_min zero_le_one (sq_nonneg _)
+  refine (mul_le_mul_of_nonneg_right (mul_le_mul (pow_le_pow_of_le_one hc0 (min_le_left _ _) hB.le)
+    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by omega))
+      fun _ _ _ => by positivity) (Finset.sum_nonneg fun _ _ => by positivity) (by positivity))
+    (pvbsPartitionFn_nonneg q L B)).trans (geom_sum_mul_pvbsPartitionFn_le_insert ha)
 
 /-- Right-insertion lower bound for right-localized species (`1 < ‖q a‖`, `n ≤ L`):
 `‖q a‖^{2(L - n)} * Z_L(B) ≤ Z_L(insert a B)`. -/
@@ -663,9 +666,11 @@ theorem pvbsPartitionFn_insert_ge_right {q : Fin n → ℂ} {L : ℕ} {B : Finse
     (ha : a ∉ B) (hqa : 1 < ‖q a‖) (hL : n ≤ L) :
     (‖q a‖ ^ 2) ^ (L - n) * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
   have hB := card_lt_of_notMem ha
-  exact (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqa.le) (by omega))
-    (pvbsPartitionFn_nonneg q L B)).trans
-      (pow_mul_pvbsPartitionFn_le_insert_of_one_le hqa.le ha (hB.trans_le hL))
+  refine (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L B)).trans
+    (geom_sum_mul_pvbsPartitionFn_le_insert ha)
+  rw [min_eq_left (one_le_pow₀ hqa.le), one_pow, one_mul]
+  exact Finset.single_le_sum (f := fun x => (‖q a‖ ^ 2) ^ x) (fun _ _ => by positivity)
+    (Finset.mem_range.mpr (by omega))
 
 /-- Left-insertion lower bound for left-localized species (`‖q a‖ < 1`, `n ≤ L`):
 `‖q a‖^{2n} * Z_L(B) ≤ Z_L(insert a B)`. -/
@@ -673,9 +678,14 @@ theorem pvbsPartitionFn_insert_ge_left {q : Fin n → ℂ} {L : ℕ} {B : Finset
     (ha : a ∉ B) (hqa : ‖q a‖ < 1) (hL : n ≤ L) :
     (‖q a‖ ^ 2) ^ n * pvbsPartitionFn q L B ≤ pvbsPartitionFn q L (insert a B) := by
   have hB := card_lt_of_notMem ha
-  exact (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (sq_nonneg _)
-    (pow_le_one₀ (norm_nonneg _) hqa.le) hB.le) (pvbsPartitionFn_nonneg q L B)).trans
-      (pow_mul_pvbsPartitionFn_le_insert_of_le_one hqa.le ha (hB.trans_le hL))
+  have hr : ‖q a‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hqa.le
+  refine (mul_le_mul_of_nonneg_right ?_ (pvbsPartitionFn_nonneg q L B)).trans
+    (geom_sum_mul_pvbsPartitionFn_le_insert ha)
+  rw [min_eq_right hr]
+  refine (pow_le_pow_of_le_one (sq_nonneg _) hr hB.le).trans
+    (le_mul_of_one_le_right (by positivity) ?_)
+  exact (pow_zero _).ge.trans (Finset.single_le_sum (f := fun x => (‖q a‖ ^ 2) ^ x)
+    (fun _ _ => by positivity) (Finset.mem_range.mpr (by omega)))
 
 /-- Right-localized species: `Z_L(B) ≤ ‖q a‖^{2n} ‖q a‖^{-2L} Z_L(insert a B)`. -/
 theorem pvbsPartitionFn_le_mul_insert_right {q : Fin n → ℂ} {L : ℕ} {B : Finset (Fin n)}

@@ -104,7 +104,6 @@ theorem exists_aklv_sharp_physical_sequential_mps_approximation :
   have hrho1 : rho ≤ 1 := by
     dsimp only [rho]
     apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
-    have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
     nlinarith only [hepsilon, hepsilon1]
   obtain ⟨_hq, _hg1, hlog, hlogLVV, hcut⟩ :=
     hphysical L q Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited rho hrho hrho1
@@ -167,7 +166,6 @@ theorem exists_aklv_fixed_gap_physical_sequential_mps_approximation :
     exact (aklvAccuracyLog_bounds (by dsimp only [rho]; positivity) (by
       dsimp only [rho]
       apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
-      have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
       nlinarith only [hepsilon, hepsilon1])).1.trans' (by norm_num)
   have hcoef : 0 ≤ 11 * C := by positivity
   with_reducible_and_instances refine ⟨hlog.trans ?_, hnonzero, hnorm, hmps, herror⟩
@@ -226,7 +224,6 @@ private lemma aklv_certificate_core {c N Lg ell s g X : ℝ}
     (hdiv : ell < s * N) (hsq : ell < N ^ 2) (hM : c * N * Lg < X)
     (hX2 : X ^ 2 ≤ 16 * ell ^ 2 * (g / s)) :
     c ^ 3 * Lg ^ 3 / (16 * g) < c * N * Lg ∧ 1 / g ^ 2 ≤ ell + 1 := by
-  have hc0 : 0 < c := by linarith only [hc]
   have hL0 : 0 < Lg := by linarith only [hL]
   have hM0 : 0 < c * N * Lg := by positivity
   have hell0 : 0 < ell := by linarith only [hell]
@@ -317,7 +314,6 @@ theorem aklv_certificate_log_rank_gt {q ell s c : ℕ} {g γ w : ℝ}
     have hq0 : 0 ≤ γ / w := div_nonneg hγ (hsR.le.trans hsw)
     have hratio : γ / w ≤ g / s := div_le_div₀ hg.le hγg hsR hsw
     rw [hX, mul_pow, mul_pow, sq_sqrt hq0]
-    have : (0 : ℝ) ≤ 4 ^ 2 * (ell : ℝ) ^ 2 := by positivity
     nlinarith only [hratio]
   -- The degree is positive, so the rank base is at least four.
   have hell : 1 ≤ ell := by
@@ -397,7 +393,6 @@ theorem aklv_certificate_not_uniform_log_cube {q : ℕ} (hq : 2 ≤ q) (C : ℝ)
   have hg : 0 < exp (-x) := exp_pos _
   rw [div_le_div_iff₀ hg (by positivity)]
   have hstep : C * log q ^ 3 * 16 ≤ (c : ℝ) ^ 3 * (log q + 2 * x) ^ 3 := by
-    have h0 : 0 ≤ (log q + 2 * x) ^ 3 := by positivity
     nlinarith only [hx1, hcube, hcR, hCx, hx3]
   linarith only [mul_le_mul_of_nonneg_right hstep hg.le, hg, hstep]
 

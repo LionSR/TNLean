@@ -267,7 +267,6 @@ theorem norm_five_region_soft_three_bulk_le {L q k1 k2 k3 k4 ell : ℕ}
         2 * (ell : ℝ) + 4 = upper := by dsimp only [upper, cap]; ring
     simpa only [hcoeff] using hcap
   have hupper0 : 0 ≤ upper := by
-    have hlog := Real.log_natCast_nonneg m
     dsimp only [upper, cap]
     positivity
   have : Nonempty (Fin L → Fin q) := by

@@ -356,7 +356,6 @@ theorem exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination
       ‖Matrix.polarPos (physicalMatrix (MPSChainTensor.eval A)) -
           (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤ K * (1 - ε) ^ (N / s) := by
   classical
-  have := Matrix.neZero_of_trace_eq_one htr
   have hpd : (σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).PosDef :=
     (Matrix.PosDef.transpose_iff.2 hσ).kronecker Matrix.PosDef.one
   obtain ⟨L, hL, hlip⟩ := hpd.isStrictlyPositive.exists_norm_sqrt_sub_sqrt_le

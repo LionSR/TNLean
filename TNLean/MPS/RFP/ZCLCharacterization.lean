@@ -56,9 +56,8 @@ variable {d D : ℕ} {A : MPSTensor d D} {P : SectorDecomposition (Fin d)}
 norms of its vectors equal the square of the bond dimension and tend to one. -/
 theorem _root_.MPTensor.IsNormalTensor.bondDim_eq_one_of_mapLM_eq_one (hA : IsNormalTensor A)
     (h : Kraus.mapLM A = 1) : D = 1 := by
-  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
   have hconst : ∀ N, mpvOverlap A A N = ((D * D : ℕ) : ℂ) := fun N ↦ by
-    rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, h, one_pow,
+    rw [← trace_mixedMapLM_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, h, one_pow,
       LinearMap.trace_one, Module.finrank_matrix]
     simp
   have hlim := hA.selfOverlap_tendsto_one

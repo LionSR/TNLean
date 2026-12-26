@@ -357,6 +357,31 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
     Theorem~\ref{thm:parent_hamiltonian_unique_gs} with $L_0=1$ applies.
 \end{proof}
 
+\begin{theorem}[Parent Hamiltonians of logarithmic range]%
+    \label{thm:generic_parent_hamiltonian_log_range}
+    \lean{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_clog,
+        MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_log}
+    \leanok
+    \uses{def:chain_ground_space,def:has_unique_ground_state}
+    Let $D\ge1$, and let $r=\max(1,2\lceil\log_2D\rceil)$ and $d\ge4$, or $r=5\lfloor\log_2D\rfloor+2$
+    and $d\ge2$. There is a nonzero polynomial $p$ in the $dD^2$ entries of a tensor such that, for
+    every tensor $A$ with $p(A)\ne0$ and all $r<L\le N$, one has $V^{(N)}(A)\ne0$ and the ground
+    space at energy $0$ of the parent Hamiltonian of range $L$ on the ring of $N$ sites is
+    $\C\,V^{(N)}(A)$. The range stated in \cite[Section~II]{PerezGarcia2007Matrix} is
+    $2\log D/\log d$ \cite{gap:spc11_generic_injectivity_length}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:generic_injectivity_length,thm:parent_hamiltonian_unique_gs}
+    By Theorem~\ref{thm:generic_injectivity_length} there is a nonzero polynomial $q$ such that
+    every $A$ with $q(A)\ne0$ is injective after blocking $2\lceil\log_2D\rceil$, respectively
+    $5\lfloor\log_2D\rfloor+2$, sites. Let $p$ be the product of $q$ and one entry of $A^0$. If
+    $p(A)\ne0$, then $A^0\ne0$. For $D=1$ the tensor is therefore injective, and in all cases it is
+    injective after blocking $r\ge1$ sites. Now
+    Theorem~\ref{thm:parent_hamiltonian_unique_gs} applies.
+\end{proof}
+
 \begin{theorem}[Unique ground state after blocking]%
     \label{thm:unique_gs_injective}
     \lean{MPSTensor.parentHamiltonian_unique_gs_injective}

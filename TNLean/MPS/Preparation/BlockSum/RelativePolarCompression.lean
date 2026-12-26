@@ -651,7 +651,7 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
     change LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ)
       (Φ.symm ((Φ (Kraus.mixedMapLM (ofPhysicalMatrixLM G) F)) ^ M)) = _
     rw [← map_pow, AlgEquiv.symm_apply_apply]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap _ _ M
+    exact trace_mixedMapLM_pow_eq_mpvOverlap _ _ M
   rw [← hover]
   calc
     _ ≤ Kr * ‖(Ψ G) ^ M‖ := (LinearMap.toContinuousLinearMap tr).le_opNorm _

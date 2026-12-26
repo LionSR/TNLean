@@ -39,7 +39,6 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
 private theorem wallMatrix_secondCountableTopology (a b : ℕ) :
     SecondCountableTopology (Matrix (Fin a) (Fin b) ℂ) := by
-  let : SecondCountableTopology (Fin b → ℂ) := inferInstance
   exact inferInstanceAs (SecondCountableTopology (Fin a → Fin b → ℂ))
 
 omit [DecidableEq α] [Fintype α] in

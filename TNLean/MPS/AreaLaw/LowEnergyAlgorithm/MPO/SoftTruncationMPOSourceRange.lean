@@ -130,7 +130,6 @@ theorem clusterBond_le_rpow {N q : ℕ} {W xi b : ℝ} (hq : 1 ≤ q) (hb0 : 0 <
   intro E c r
   obtain ⟨hE1, hr⟩ := clusterOrder_le_one_add_log (N := N) hb0 hb1 hxi hxiW
   change (r : ℝ) ≤ 1 + Real.log E / c at hr
-  have hc : 0 < c := neg_pos.mpr (Real.log_neg hb0 hb1)
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : (0 : ℝ) < q := by linarith
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r

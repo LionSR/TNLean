@@ -45,8 +45,7 @@ of `Kraus.block M L` along `(Equiv.arrowProdEquivProdArrow (Fin L) _ _).symm`.
   `MPOTensor.blockOp_mulTensor`, `MPOTensor.blockOp_actTensor`,
   `MPOTensor.physicalAdjointTensor_blockOp`, `MPOTensor.blockOp_ketLeftMul`: compatibility
   with periodic operators, stacking, action, adjoints, and one-site physical multiplication.
-* `MPOTensor.physTraceTransfer_blockOp`, `MPOTensor.IsPhysicalTraceIdempotent.blockOp`,
-  `MPOTensor.IsSourceZCL.blockOp`, `MPOTensor.IsMPDO.blockOp`,
+* `MPOTensor.physTraceTransfer_blockOp`, `MPOTensor.IsMPDO.blockOp`,
   `MPOTensor.physClose1_blockOp_two`, `MPOTensor.physClose1_blockOp_two_reindex`,
   `MPOTensor.physClose2_blockOp_two_reindex`, `MPOTensor.IsRFPViaTS.blockOp`:
   density-operator, physical-closure, zero-correlation-length, and renormalization-fixed-point
@@ -409,35 +408,6 @@ theorem physTraceTransfer_blockOp [Fintype α] (M : MPTensor (α × α) (Fin D))
         Finset.sum_comm]
       refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
       simp [Fin.consEquiv, Function.comp_def]
-
-/-- Positive-length blocking preserves literal physical-trace idempotence. -/
-theorem IsPhysicalTraceIdempotent.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)}
-    (h : IsPhysicalTraceIdempotent M) (L : ℕ) (hL : 0 < L) :
-    IsPhysicalTraceIdempotent (M.blockOp L) := by
-  rw [IsPhysicalTraceIdempotent, physTraceTransfer_blockOp, h.pow_eq hL.ne']
-  exact h
-
-/-- Positive-length blocking preserves the scale-invariant nonzero physical-trace relation. -/
-theorem IsSourceZCL.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)}
-    (h : IsSourceZCL M) (L : ℕ) (hL : 0 < L) :
-    IsSourceZCL (M.blockOp L) := by
-  obtain ⟨h0, lam, hlam, hidem⟩ := h
-  have hpow : ∀ k : ℕ, physTraceTransfer M ^ (k + 1) =
-      ((lam : ℂ) ^ k) • physTraceTransfer M := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-        rw [pow_succ, ih, Matrix.smul_mul, hidem, smul_smul, pow_succ]
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-  have hlamC : (lam : ℂ) ≠ 0 := by exact_mod_cast hlam.ne'
-  refine ⟨?_, lam ^ (k + 1), pow_pos hlam _, ?_⟩
-  · rw [physTraceTransfer_blockOp, hpow k]
-    exact smul_ne_zero (pow_ne_zero k hlamC) h0
-  · rw [physTraceTransfer_blockOp, hpow k, smul_mul_smul_comm, hidem, smul_smul, smul_smul]
-    congr 1
-    push_cast
-    ring
 
 /-! ### Two-site physical closures and renormalization fixed points -/
 

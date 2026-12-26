@@ -9,7 +9,7 @@ to `MPSTensor` or complete; "QICLean" marks the others.
 statement of the main declaration was read and its hypotheses compared; nothing was compiled for
 this comparison. For the entries called missing, names and docstrings of both libraries were
 searched with several keywords; the entries on matrix product states were then searched again by their
-content, which turned four of them into proved or narrower, and two were then proved. A result under an unexpected name can still
+content, which turned four of them into proved or narrower. Those marked as easy were then proved, except [1932–1938]. A result under an unexpected name can still
 have been overlooked.
 Entries marked (n) rest on a numerical test of small cases, not on a proof. "(s)" marks work
 estimated at a few hundred lines or fewer; the estimates are untested. An entry can bundle the parts
@@ -18,12 +18,12 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Section 2: definitions, examples, finitely correlated states | 7 | 5 | 1 | 2 | 0 |
-| Section 3: canonical forms | 10 | 1 | 2 | 4 | 0 |
+| Section 2: definitions, examples, finitely correlated states | 9 | 3 | 1 | 2 | 0 |
+| Section 3: canonical forms | 12 | 1 | 0 | 4 | 0 |
 | Section 4: parent Hamiltonians, gap, sequential generation | 11 | 0 | 0 | 0 | 0 |
 | Section 5: simulation | 4 | 2 | 5 | 0 | 2 |
-| Appendix | 3 | 0 | 2 | 2 | 0 |
-| total | 35 | 8 | 10 | 8 | 2 |
+| Appendix | 5 | 0 | 0 | 2 | 0 |
+| total | 41 | 6 | 6 | 8 | 2 |
 
 ## Section 2: definitions, examples, finitely correlated states
 
@@ -31,19 +31,19 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 |---|---|---|---|
 | 60–235 | every state is an open-boundary matrix product state, bond dimension the largest cut rank | proved | `hasOBCRep_iff_cutRank_le` |
 | 240–248 | expectation values of product operators as traces of products of `E_S` | proved | `MPSChainTensor.prod_weightedTransferMatrix_apply`: different tensors and operators at the sites, for every boundary entry; for one tensor and one operator also `mpvExpectation_piKronecker_const_eq_trace_div` |
-| 263–285 | a completely positive map with a fixed density defines a translation-invariant state on the infinite chain | narrower | `quasiLocalExpectation`, `stationaryBlockDensity`: purely generated states only |
+| 263–285 | a completely positive map with a fixed density defines a translation-invariant state on the infinite chain | proved | `existsUnique_finitelyCorrelatedState`, `quasiLocalTranslation_eq_of_forall_interval` |
 | 287–289 | purely generated states are weakly dense in the translation-invariant states | missing | |
 | 290–294 | ergodic if and only if the eigenvalue 1 of `E` is nondegenerate | wrong or imprecise | see below; `pgvwc07_printed_statements.tex`; the corrected statement is missing |
 | 295–299 | unique ergodic decomposition; an ergodic state is an average of `p` periodic states | narrower | `average_translates_blockedState`, `directSum_faithful_stationary_of_periodic_weights`: the averages, without uniqueness or extremality |
-| 299–301 | pure if and only if purely generated with trivial peripheral spectrum | narrower | `isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim`: the state is assumed purely generated, with minimal auxiliary dimension |
+| 299–301 | pure if and only if purely generated with trivial peripheral spectrum | proved | `isPureQuasiLocalState_finitelyCorrelated_iff`: for every completely positive map; `isPureQuasiLocalState_iff_exists_isNormal_generators`: for purely generated states. The spectral condition is read for a minimal representation, as in [290–294] |
 | 301–309 | exponential clustering of such states, with rate `\|ν₂\|` | proved | `exists_rate_physicalConnectedCorrelator_le_geometric`: every rate above `\|ν₂\|`, observables on arbitrary intervals, no one-site injectivity; `physicalConnectedCorrelator_exists_jordan_expansion`: the exact expansion. The printed rate needs a power of the distance if `ν₂` has a Jordan block |
 | 326–329 | gapped Hamiltonians are approximated by frustration-free ones of range `O(log N)` | narrower | QICLean `ManyBody/Hamiltonian/Constraint/PositiveConstraints`: positive terms with approximate locality; the statement with a range `O(log N)` was not located |
-| 331–337 | every such state has a frustration-free parent Hamiltonian of range about `2 log D / log d` | narrower | `parentHamiltonian_unique_gs` and Section 4 for every range above the injectivity length; the value of that length is the generic claim [898–903] |
+| 331–337 | every such state has a frustration-free parent Hamiltonian of range about `2 log D / log d` | narrower | `exists_mvPolynomial_parentHamiltonian_unique_gs_clog`: for generic tensors every range `L > max(1, 2 ⌈log₂ D⌉)` if `d ≥ 4`; `exists_mvPolynomial_parentHamiltonian_unique_gs_log`: every range `L > 5 ⌊log₂ D⌋ + 2` if `d ≥ 2`. The printed range is `2 ln D / ln d`, see [898–903] |
 | 340–350 | AKLT state and its Hamiltonian | proved | `akltHamiltonian_eigenspace_eq_mpvSubmodule`; for the matrices see below |
 | 351–373 | Majumdar–Ghosh state | proved | `majumdarGhosh_mpv_eq_pairCovering`, `majumdarGhoshHamiltonian_eigenspace_eq_span` (even `N ≥ 4`) |
 | 377–389 | cluster state | proved | `clusterSource_hamiltonian_eigenspace_eq_mpvSubmodule` |
 | 374–376 | GHZ and Néel states | proved | `ghzB_mpv`, `neelTensor_isPeriodic` |
-| 390–397 | W state: site-dependent matrices with `D = 2`; none that are translation invariant | wrong or imprecise | the first part is `wTensor_openState_eq_wIndicator`; the second fails for `N = 2, 3`, see below |
+| 390–397 | W state: site-dependent matrices with `D = 2`; none that are translation invariant | wrong or imprecise | the first part is `wTensor_openState_eq_wIndicator`; the second holds if and only if `N ≥ 4`, `exists_isPeriodicWState_two_iff`, see below |
 
 ## Section 3: canonical forms
 
@@ -53,8 +53,8 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 | 451–458 | its uniqueness; `Λ` holds the eigenvalues of the reduced states; the ranks are minimal | proved | `exists_unitary_gauge_of_coeff_eq`, `nonzero_eigenvalues_regionState_eq`, `exists_isCanonicalForm_iff_cutRank_le` |
 | 461–522 | Theorem 2: all open-boundary representations from the canonical one | proved | `exists_canonical_coeff_eq_rectangular_maps` |
 | 620–649 | Theorem 3: site-independent matrices, bond dimension `ND` | proved | `exists_mpvState_eq_iff_cyclic_invariant`, `pgvwc07_site_independent_matrices` |
-| 612–619 | a reflection-symmetric state has `A_i = A_iᵀ`, a real state has real `A_i`, after doubling `D` | missing (s) | |
-| 715–730 | for `N = 2` diagonal matrices give the same state | missing (s) | |
+| 612–619 | a reflection-symmetric state has `A_i = A_iᵀ`, a real state has real `A_i`, after doubling `D` | proved | `exists_transpose_eq_of_reflection`, `exists_real_of_im_eq_zero` |
+| 715–730 | for `N = 2` diagonal matrices give the same state | proved | `exists_mpv_diagonal_two` |
 | 742–763 | Theorem 4: canonical form of a translation-invariant tensor | proved | `exists_pgvwc07_normalized_exact_form_after_rescaling_allow_empty`; `pgvwc07_ti_canonical_form_scope.tex` |
 | 849–880 | Theorem 5: decomposition into `p` periodic states | proved | `pgvwc07_unital_stateVector_decomposition`; `pgvwc07_periodic_decomposition_scope.tex` |
 | 896–898 | injectivity persists for larger lengths | proved | `isNBlkInjective_of_le_of_apply_ne_zero` |
@@ -107,11 +107,11 @@ The notes named in this and the other tables are in `docs/paper-gaps/`.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 2094–2100 | an example with `L₀ ~ D²` | missing (s) | (n) `L₀ = D² - D` for `D = 2, …, 8` |
+| 2094–2100 | an example with `L₀ ~ D²` | proved | `CyclicWielandt.iIndex_eq`: the printed matrices, `L₀ = D(D - 1)` for every `D ≥ 2` |
 | 2101–2111 | the two conjectures: injectivity at a length `O(D²)` | proved | QICLean `Kraus.wielandtIndex_le_shitov`: `D² + 2D - 3` |
 | 2115–2133 | with an invertible matrix the length `D²` suffices | proved | QICLean `Kraus.wordSpan_eq_top_of_isNormal_of_isUnit`: `D² - r + 1`, `r` the dimension of the span of the matrices |
 | 2134–2143 | the same after blocking two sites if a matrix is Hermitian | wrong or imprecise | the argument needs all matrices Hermitian; the conclusion holds, without blocking, for one nonzero Hermitian matrix, `iIndex_le_sq_of_isHermitian`, since such a matrix has a nonzero eigenvalue; `pgvwc07_printed_statements.tex` |
-| 2158–2170 | the W state with diagonal matrices of size `N + 1` | missing (s) | |
+| 2158–2170 | the W state with diagonal matrices of size `N + 1` | proved | `exists_isPeriodicWState_diagonal` |
 | 2182–2225 | a translation-invariant representation of the W state needs `D ≥ O(N^{1/3})` | proved | `lt_periodic_wState_poly_bound`, without a conjecture; `rmp_w_state_ti_bound.tex` |
 | 2245–2268 | the bond dimension of exact ground states is independent of `N` or larger than `O(N^{1/3})` | wrong or imprecise | `pgvwc07_ground_state_dichotomy.tex` |
 
@@ -130,8 +130,8 @@ The notes named in this and the other tables are in `docs/paper-gaps/`.
   degrees at most one and two. A representation gives `tr (A₀ + xA₁)^N = Nx`. The left side is a product
   of at least two factors `t² - c_kδ`, with different `c_k > 0`, and for odd `N` of the factor `t`. All
   factors but one are constant, so two of them give `t` constant and `δ` of degree at most one. Then
-  either all factors are constant or at least two are not, a contradiction. This argument is not in the
-  library: `not_isPeriodicWState_of_lt` excludes one tensor for all lengths.
+  either all factors are constant or at least two are not, a contradiction. The library proves the
+  equivalence as `exists_isPeriodicWState_two_iff`.
 - **[1127–1131] Number of unknowns.** There are `2D⁴` matrices `Y_j, Z_j` of size `D² × D²`, which
   makes `O(D⁸)` unknowns.
 - **[1650–1668] Overlap.** No normalization of `h`, no norm on the reduced states and no choice of
@@ -147,9 +147,6 @@ The notes named in this and the other tables are in `docs/paper-gaps/`.
 
 ## Left
 
-- To be proved: reflection-symmetric and real matrices [612–619], diagonal matrices for `N = 2`
-  [715–730], the W state with diagonal matrices [2158–2170] and for one length [390–397], the example
-  with `L₀ ~ D²` [2094–2100].
 - Larger: ergodic decomposition and extremality for finitely correlated states.
 - Not planned: the complexity statements, `♯P`-completeness, the entropy of critical chains, weak
   density.

@@ -224,7 +224,6 @@ theorem norm_eq_one_of_isGaugeRelated_smul {D₁ D₂ : ℕ} {C : MPSTensor d D�
         (Kraus.mapLM (ι := Fin d) (n := Fin D₂) C')) = 1)
     (h : IsGaugeRelated C (c • C')) : ‖c‖ = 1 := by
   obtain rfl : D₁ = D₂ := h.dim_eq
-  have : NeZero D₁ := ⟨matrix_dim_ne_zero_of_spectralRadius_eq_one _ hC'⟩
   obtain ⟨M, hM, hmap⟩ := (isGaugeRelated_iff_gaugeEquiv.1 h).transferMap_eq_similarityMap
   have hr := spectralRadius_similarityMap_eq M hM (Kraus.mapLM C)
   rw [← hmap, hC, show c • C' = fun i => c • C' i from rfl, spectralRadius_transferMap_smul, hC',
@@ -239,7 +238,6 @@ theorem IsSpectrallyPeriodic.period_eq_of_isGaugeRelated_smul {D₁ D₂ m m' : 
     {C : MPSTensor d D₁} {C' : MPSTensor d D₂} {a a' c : ℂ}
     (hC : IsSpectrallyPeriodic m (a • C)) (hC' : IsSpectrallyPeriodic m' (a' • C'))
     (h : IsGaugeRelated C (c • C')) : m = m' := by
-  have : NeZero D₂ := ⟨hC'.bondDim_ne_zero⟩
   have ha' : a' ≠ 0 := by
     rintro rfl
     have h1 := hC'.spectral_radius_one

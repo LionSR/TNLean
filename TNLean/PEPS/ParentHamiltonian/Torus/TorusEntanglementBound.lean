@@ -38,7 +38,7 @@ Source: CPGSV21, arXiv:2011.12127, Section II.A.3, PEPS area law,
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The rectangular boundary-count entropy bound for arbitrary tensors.

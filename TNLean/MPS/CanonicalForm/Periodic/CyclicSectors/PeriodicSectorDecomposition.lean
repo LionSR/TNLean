@@ -194,7 +194,7 @@ lemma primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
 /-- The self-overlap of a blocked tensor at length `N` is the self-overlap of
 the original tensor at length `N * L`. -/
 theorem mpvOverlap_block_self_eq
-    [NeZero D] (A : MPTensor α (Fin D)) (L N : ℕ) :
+   (A : MPTensor α (Fin D)) (L N : ℕ) :
     mpvOverlap (α := (Fin L → α)) (Kraus.block A L)
         (Kraus.block A L) N =
       mpvOverlap (α := α) A A (N * L) := by

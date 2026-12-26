@@ -340,7 +340,7 @@ theorem primaryBirthTemplate_scale {Ctpl CP : ℝ} (hCP : 18 * Ctpl ≤ CP) (o :
     Ctpl * ((primaryFragmentIndices o k ℓ (pitchScaleIndex k) Z C a b j).card : ℝ) *
       ((2 : ℝ) ^ k + 1) ≤ primaryScannerScale CP k := by
   set N := ((primaryFragmentIndices o k ℓ (pitchScaleIndex k) Z C a b j).card : ℝ)
-  set R : ℝ := (2 : ℝ) ^ k with hR
+  set R : ℝ := (2 : ℝ) ^ k
   have hR1 : 1 ≤ R := one_le_pow₀ (by norm_num)
   have hR0 : 0 < R := by positivity
   rcases le_or_gt Ctpl 0 with hC | hC

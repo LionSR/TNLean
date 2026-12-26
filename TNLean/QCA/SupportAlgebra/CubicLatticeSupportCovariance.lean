@@ -226,9 +226,6 @@ private lemma embeddedSupportAlgebraOn_eq_adjoin (hγ : N.PropagatesWithin γ �
     by rintro ⟨B, i, j, rfl⟩
        exact ⟨_, ⟨_, ⟨hγ.localRestrictionTo hΩ B, ⟨B, rfl⟩, rfl⟩, i, j, rfl⟩,
          hslice B i j⟩⟩
-private lemma subset_union_sdiff_target (Λ Δ 𝓝 : Finset V) :
-    Λ + 𝓝 ⊆ Δ ∪ ((Λ + 𝓝) \ Δ) := by
-  rw [Finset.union_sdiff_self_eq_union]; exact Finset.subset_union_right
 
 /-- Canonical embedded support algebra
 \(\operatorname{Spp}(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta))\subseteq\mathcal A(\Delta)\)
@@ -236,7 +233,7 @@ private lemma subset_union_sdiff_target (Λ Δ 𝓝 : Finset V) :
 noncomputable def embeddedSupportAlgebra (hγ : N.PropagatesWithin γ 𝓝)
     (Λ Δ : Finset V) : StarSubalgebra ℂ 𝒜 :=
   hγ.embeddedSupportAlgebraOn Λ Δ ((Λ + 𝓝) \ Δ) Finset.disjoint_sdiff
-    (by exact subset_union_sdiff_target Λ Δ 𝓝)
+    le_sup_sdiff
 
 omit [AddCommGroup V] [Nonempty α] in
 private lemma bipartiteSlice_localInclusion_union_right {Δ Γ₀ Γ : Finset V}
@@ -273,7 +270,7 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     (Finset.mem_union.mp (hΩ (Finset.mem_sdiff.mp hx).1)).resolve_left (Finset.mem_sdiff.mp hx).2
   have hloc (B : LocalAlgebra (fun _ : V ↦ α) Λ) :
       hγ.localRestrictionTo hΩ B = localInclusion (Finset.union_subset_union_right hsub)
-        (hγ.localRestrictionTo (subset_union_sdiff_target Λ Δ 𝓝) B) :=
+        (hγ.localRestrictionTo le_sup_sdiff B) :=
     N.embed_injective (Δ ∪ Γ) <| by
       rw [N.embed_localInclusion, hγ.embed_localRestrictionTo, hγ.embed_localRestrictionTo]
   unfold embeddedSupportAlgebra embeddedSupportAlgebraOn; congr 1; apply le_antisymm
@@ -283,7 +280,7 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     rw [hloc B, bipartiteSlice_localInclusion_union_right Finset.disjoint_sdiff hΔΓ hsub]
     split_ifs
     · exact Matrix.bipartite_slice_mem_left_support_algebra
-        ((hγ.localRestrictionTo (subset_union_sdiff_target Λ Δ 𝓝)).range.map
+        ((hγ.localRestrictionTo le_sup_sdiff).range.map
           (bipartiteLocalAlgebraEquiv Finset.disjoint_sdiff).toStarAlgHom)
         ⟨hγ.localRestrictionTo _ B, ⟨B, rfl⟩, rfl⟩ _ _
     · exact zero_mem _

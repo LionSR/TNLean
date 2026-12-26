@@ -16,6 +16,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \tndeclare{P_u,P_{u+n}}{matrix, red}              % cyclic projections
     \tndeclare{G_N,G_{(K+M)m},G_{Mm+r},P_N,P_{\mathrm L},P_{\mathrm R}}{gate, red}   % projections onto ground spaces
     \tndeclare{X}{gate, orange}                       % an observable
+    \tndeclare{h}{gate, yellow}                       % a term of an interaction
 \end{tntensors}
 
 \begin{lemma}[Ground-space projection observables under blocking]
@@ -684,7 +685,16 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $(i,j)$ determines $s$, giving the lower bound by a positive subsum.
     Conversely, the start $s$ occurs for those $i$ with
     $iL\leq s\leq iL+KL-R$. These are at most $\lfloor(KL-R)/L\rfloor+1$
-    values, which gives the upper bound. Two-sided positive comparison gives
+    values, which gives the upper bound. For $L=3$, $K=2$ and $R=2$ the left term belongs to the
+    grouped terms $i=0,1$ and the right one only to $i=2$:
+    \begin{tnmath}
+        \[ \tn{ & & & h : wide=2 & & & & & h : wide=2 & & & \\
+            | & | & | & | & | & | & | & | & | & | & | & | \\
+            : region, blue \on (3x-2,1)..(3x,1) \for x=1..4 \\
+            "$i=0$" : brace, below \on (1,1)..(6,1) \\ "$i=1$" : brace, above \on (4,2)..(9,2) \\
+            "$i=2$" : brace, below \on (7,1)..(12,1) } \]
+    \end{tnmath}
+    Two-sided positive comparison gives
     kernel equality, and the configuration isometry carries that kernel.
 \end{proof}
 

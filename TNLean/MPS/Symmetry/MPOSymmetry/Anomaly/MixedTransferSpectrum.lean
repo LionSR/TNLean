@@ -102,11 +102,11 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
     rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]
     rfl
-  rw [htr₁, htr₂, MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap]
+  rw [htr₁, htr₂, MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap]
   have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
       MPTensor.mpvOverlap A A k := by
     simpa only [Kraus.mixedMapLM_self] using
-      MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
+      MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap A A k
   rw [htrA]
   simp only [MPTensor.mpvOverlap]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_

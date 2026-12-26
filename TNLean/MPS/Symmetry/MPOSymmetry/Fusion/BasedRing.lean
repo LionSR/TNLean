@@ -187,8 +187,8 @@ theorem nimRepHom_basis_nonneg (F : FusionRing ι) {κ : Type*}
   rw [nimRepHom_basis]
   exact Int.natCast_nonneg _
 
-/-- A ring-valued fusion character extends to a RingHom on integer combinations.
-The ring target is explicit: the old predicate also permits semiring targets. -/
+/-- A ring-valued fusion character extends to a ring homomorphism on integer combinations. The
+target must be a ring, whereas `IsFusionCharacter` allows a semiring. -/
 def characterHom (F : FusionRing ι) {R : Type*} [Ring R] (χ : ι → R)
     (hχ : IsFusionCharacter F.constants F.unit χ) : F.Carrier →+* R :=
   F.lift χ hχ.1 (by

@@ -8,8 +8,6 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
@@ -108,47 +106,6 @@ theorem pairTwist_star_pairTwist {u : Matrix (Fin d) (Fin d) ℂ} (hu : star u *
       (pairTwist u (u.map (starRingEnd ℂ)) M) = M := by
   rw [pairTwist_pairTwist, hu, ← Matrix.map_mul, hu, Matrix.map_one _ (map_zero _) (map_one _),
     pairTwist_one_one]
-
-/-- The letters of a physical twist are linear combinations of the letters of the original
-tensor, with the coefficients `u_{ik} v_{jl}` of `u ⊗ v` on the pair alphabet. -/
-theorem pairTwist_eq_sum_smul (u v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) :
-    pairTwist u v M = fun p ↦ ∑ q : Fin d × Fin d, (u p.1 q.1 * v p.2 q.2) • M q := by
-  funext ⟨i, j⟩
-  rw [Fintype.sum_prod_type]
-  simp only [pairTwist, Finset.smul_sum, smul_smul]
-
-/-- **A unitary change of physical basis commutes with stacking**: for a unitary `u`, the
-stacked product of `u M u^†` and `u N u^†` is `u (M N) u^†`, at the level of tensors. -/
-theorem mulTensor_pairTwist_map_star {u : Matrix (Fin d) (Fin d) ℂ} (hu : star u * u = 1)
-    (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    mulTensor (pairTwist u (u.map (starRingEnd ℂ)) M) (pairTwist u (u.map (starRingEnd ℂ)) N) =
-      pairTwist u (u.map (starRingEnd ℂ)) (mulTensor M N) := by
-  have hδ : ∀ b c, ∑ k, starRingEnd ℂ (u k b) * u k c = if b = c then 1 else 0 := by
-    intro b c
-    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hu b) c
-  funext ⟨i, j⟩
-  ext r s
-  simp only [pairTwist, mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
-    Matrix.smul_apply, Matrix.map_apply, Matrix.kroneckerMap_apply, smul_eq_mul,
-    Finset.mul_sum, Finset.sum_mul]
-  have key : ∀ (a b c e : Fin d) (X Y : ℂ),
-      ∑ k, u i a * (starRingEnd ℂ (u k b) * X) * (u k c * (starRingEnd ℂ (u j e) * Y)) =
-        if c = b then u i a * (starRingEnd ℂ (u j e) * (X * Y)) else 0 := by
-    intro a b c e X Y
-    calc _ = (∑ k, starRingEnd ℂ (u k b) * u k c) *
-          (u i a * (starRingEnd ℂ (u j e) * (X * Y))) := by
-          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ ↦ by ring
-      _ = _ := by rw [hδ]; split_ifs with h₁ h₂ h₂ <;> simp_all
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    enter [2, c]
-    rw [Finset.sum_comm]
-    enter [2, e]
-    rw [Finset.sum_comm]
-    enter [2, a]
-    rw [Finset.sum_comm]
-  simp only [key, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  exact Fintype.sum_reverse_three _
 
 /-- A unitary change of physical basis fixes the identity tensor. -/
 theorem pairTwist_idTensor {u : Matrix (Fin d) (Fin d) ℂ} (hu : star u * u = 1) :

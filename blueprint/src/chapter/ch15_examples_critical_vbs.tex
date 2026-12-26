@@ -5,6 +5,13 @@ $\lambda\in[0,1]$ and has a spectral gap for small $1-\lambda>0$, which closes a
 $\ket0,\ket+,\ket-$ for the eigenvectors of $S^z$ with the eigenvalues $0,1,-1$, and
 $H_N(h)=\sum_{i=1}^{N-1}h_{i,i+1}$ for the Hamiltonian of an open chain of $N$ sites with the two-site
 term $h$.
+\begin{tntensors}
+    \tndeclare{0}{state, white}
+    \tndeclare{{+}}{state, red}
+    \tndeclare{{-}}{state, blue}
+    \tndeclare{a,b,s}{state, gray}
+    \tndeclare{h^{\mathrm N}_1,h^0_1}{gate, yellow}
+\end{tntensors}
 
 \begin{theorem}[A diagonal lower bound gives the kernel and a gap]\label{thm:diagonal_bound_kernel_gap}
     \lean{MPSTensor.kernel_and_gap_of_smul_diagonal_le,MPSTensor.isHermitian_smul_diagonal,MPSTensor.vecTwo_eta,MPSTensor.sum_vecTwo,MPSTensor.quadraticForm_pair}
@@ -127,8 +134,12 @@ term $h$.
     \leanok
     \uses{def:critical_vbs_terms}
     Let $0<\lambda<1$ and $N\ge2$. The kernel of $H_N(h^{\mathrm N}_\lambda)$ is spanned by the two
-    antiferromagnetic configurations $\ket{+-+\cdots}$ and $\ket{-+-\cdots}$, and every nonzero
-    eigenvalue is at least $\min(1-\lambda,2\lambda)$ \cite[Example~2]{Nachtergaele1996Spectral}.
+    antiferromagnetic configurations, for $N=4$
+    \begin{tnmath}
+        \[ \tn{ {+} & {-} & {+} & {-} }\qquad\text{and}\qquad\tn{ {-} & {+} & {-} & {+} }, \]
+    \end{tnmath}
+    and every nonzero eigenvalue is at least
+    $\min(1-\lambda,2\lambda)$ \cite[Example~2]{Nachtergaele1996Spectral}.
 \end{theorem}
 
 \begin{proof}
@@ -144,9 +155,17 @@ term $h$.
     \lean{MPSTensor.neelVBS_one_kernel,MPSTensor.neelDefectConfig,MPSTensor.neelVBS_one_hasEigenvalue,MPSTensor.neelVBS_one_not_hasGapAboveKernel}
     \leanok
     \uses{def:critical_vbs_terms}
-    Let $N\ge2$. For $s\in\{+,-\}$ let $\ket{d^s_j}$ be the configuration with the letter $0$ at site $j$
-    from which the antiferromagnetic configuration on $N-1$ sites that starts with $s$ remains when the
-    $0$ is deleted. The two antiferromagnetic configurations and the vectors
+    Let $N\ge2$. For $s\in\{+,-\}$ let $\ket{d^s_j}$ have the letter $0$ at site $j$ and, on the other
+    $N-1$ sites, the antiferromagnetic configuration that starts with $s$. For $N=4$,
+    \begin{tnmath}
+        \begin{align}
+            \ket{d^+_1} & =\tn{ 0 & {+} & {-} & {+} }, \notag \\
+            \ket{d^+_2} & =\tn{ {+} & 0 & {-} & {+} }, \notag \\
+            \ket{d^+_3} & =\tn{ {+} & {-} & 0 & {+} }, \notag \\
+            \ket{d^+_4} & =\tn{ {+} & {-} & {+} & 0 }. \notag
+        \end{align}
+    \end{tnmath}
+    The two antiferromagnetic configurations and the vectors
     $\sum_{j=1}^N(-1)^{j-1}\ket{d^s_j}$ form a basis of the kernel of $H_N(h^{\mathrm N}_1)$. The number
     $2(1-\cos\frac\pi N)$ is an eigenvalue. Hence no $\gamma>0$ is a lower bound for the nonzero
     eigenvalues on all long chains.
@@ -155,8 +174,12 @@ term $h$.
 \begin{proof}
     \leanok
     \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements}
-    At $\lambda=1$ the term maps $\ket{0s}$ and $\ket{s0}$ to $\ket{0s}+\ket{s0}$, so
-    Theorem~\ref{thm:hopping_letter} with $\kappa=1$ gives the vectors and the eigenvalue. For a vector
+    At $\lambda=1$ the letter $0$ hops,
+    \begin{tnmath}
+        \[ \tn{ h^{\mathrm N}_1 : wide=2 & \\ 0 & s }=\tn{ h^{\mathrm N}_1 : wide=2 & \\ s & 0 }
+        =\tn{ 0 & s }+\tn{ s & 0 }, \]
+    \end{tnmath}
+    so Theorem~\ref{thm:hopping_letter} with $\kappa=1$ gives the vectors and the eigenvalue. For a vector
     $\psi$ in the kernel, $\psi$ vanishes on configurations with a neighbouring pair $00$, $++$ or $--$ and
     changes sign when a $0$ is exchanged with a neighbour. By Lemma~\ref{lem:exchange_relations} it vanishes
     on configurations with two zeros, and those with one zero are reduced to a zero at the first site.
@@ -184,7 +207,11 @@ term $h$.
     \leanok
     \uses{def:critical_vbs_terms}
     Let $N\ge2$. Write $\ket{s_x}$ for the configuration with $s$ at site $x$ and $0$ elsewhere, and
-    $\ket{+_x-_y}$ for the one with $+$ at $x$, $-$ at $y$ and $0$ elsewhere. The vectors
+    $\ket{+_x-_y}$ for the one with $+$ at $x$, $-$ at $y$ and $0$ elsewhere. For $N=4$,
+    \begin{tnmath}
+        \[ \ket{+_2}=\tn{ 0 & {+} & 0 & 0 },\qquad\ket{+_4-_2}=\tn{ 0 & {-} & 0 & {+} }. \]
+    \end{tnmath}
+    The vectors
     \begin{align}
         \ket{0\cdots0},\qquad
         \sum_x(-1)^{x-1}\ket{+_x},\qquad
@@ -199,7 +226,11 @@ term $h$.
 \begin{proof}
     \leanok
     \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements,thm:neel_vbs_critical}
-    At $\lambda=1$ the term maps $\ket{ab}$ to $\frac12(\ket{ab}+\ket{ba})$ for $a\ne b$.
+    At $\lambda=1$ any two different letters are exchanged,
+    \begin{tnmath}
+        \[ \tn{ h^0_1 : wide=2 & \\ a & b }
+        =\tfrac12\Bigl(\tn{ a & b }+\tn{ b & a }\Bigr)\qquad(a\ne b). \]
+    \end{tnmath}
     Theorem~\ref{thm:hopping_letter} with $\kappa=\frac12$ gives the second and third vector and the
     eigenvalue. The local terms annihilate the fourth vector because its amplitudes change sign when two
     different neighbouring letters are exchanged. A vector $\psi$ in the kernel has this property too, and

@@ -45,7 +45,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- **Transport of a conjugation coefficient identity along a torus translation.**
@@ -117,8 +117,8 @@ theorem regionInsertedCoeff_translate_coeffIdentity_conj
   -- It remains to align the transported transfer with conjugation by `glReindex hbB.symm Z`.
   congr 1
   -- Abbreviate the two bond-dimension reindexings.
-  set hbA := bondDim_boundaryEdgeMap_translate hA a b R f with hbAdef
-  set hbB := bondDim_boundaryEdgeMap_translate hB a b R f with hbBdef
+  set hbA := bondDim_boundaryEdgeMap_translate hA a b R f
+  set hbB := bondDim_boundaryEdgeMap_translate hB a b R f
   -- Expand `g`, then pull the conjugation through the bond-dimension reindexing.
   simp only [hg]
   rw [map_mul, map_mul, glReindex_coe,
@@ -144,7 +144,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Every region/complement physical-configuration pair on the image region of a translation is the

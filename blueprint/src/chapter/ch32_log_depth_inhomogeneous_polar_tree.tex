@@ -314,7 +314,7 @@ such a bound uniformly for the long-range sequence class.
     \uses{lem:ldp_inhomogeneous_polar_tree_rounds,
         thm:ldp_sparse_window_ghz,
         lem:ldp_balanced_widths,
-        lem:ldp_inhomogeneous_long_range_overlap,
+        lem:ldp_inhomogeneous_long_range_linear,thm:ldp_isometric_extension_overlap,
         lem:ldp_inhomogeneous_long_range_norm}
     Fix $d\ge1$, $s\ge2$ and $c$. There is $C$, depending only on $d,s,c$, such
     that for every $D\ge1$ with $D^2\le d^s$, every label count $b\le d^s$,
@@ -325,7 +325,7 @@ such a bound uniformly for the long-range sequence class.
     (\ref{eq:ldp_inhomogeneous_long_range_pairs}) yields the unit vector
     $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
     state by a measurement circuit of depth at most $C(h+1)$ with exact
-    normalized overlap (\ref{eq:ldp_inhomogeneous_long_range_overlap}).
+    normalized overlap (\ref{eq:ldp_isometric_extension_overlap}).
 \end{lemma}
 \begin{proof}\leanok
     Encode each bond leg in $s-1$ sites padded by one trailing zero site and
@@ -337,7 +337,8 @@ such a bound uniformly for the long-range sequence class.
     in $\ket0$), and apply the measurement circuit of
     Lemma~\ref{lem:ldp_inhomogeneous_polar_tree_rounds} in depth at most
     $C_T(h+1)$. Linearity and overlap preservation follow from
-    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_overlap}
+    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_linear},
+    \ref{thm:ldp_isometric_extension_overlap}
     and~\ref{lem:ldp_inhomogeneous_long_range_norm}.
 \end{proof}
 

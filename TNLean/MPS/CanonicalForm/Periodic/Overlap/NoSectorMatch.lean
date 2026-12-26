@@ -80,7 +80,7 @@ If two periodic tensors (same bond dimension) are gauge-phase equivalent,
 they must have the same period.
 
 arXiv:0909.5347, via eigenvalue uniqueness (Wolf Theorem 6.3). This is the
-load-bearing step of the substitute proof route for different-period decay — the
+main step of the substitute proof route for different-period decay — the
 peripheral spectrum in place of the paper's lcm-blocking and one-site translation
 argument — documented in docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex. -/
 private theorem period_eq_of_gaugePhaseEquiv_of_isPeriodic
@@ -263,7 +263,7 @@ private theorem gaugePhaseEquiv_blockTensor
 its period; the limit is the period itself. This restates
 `IsSpectrallyPeriodic.tendsto_mpvOverlap_self` for the blocked tensor. -/
 private theorem blockTensor_selfOverlap_tendsto_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) {m : ℕ}
     (hP : IsPeriodic m A) :
     Tendsto
       (fun N => mpvOverlap (α := (Fin m → α))

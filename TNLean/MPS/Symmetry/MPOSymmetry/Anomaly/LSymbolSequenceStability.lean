@@ -138,17 +138,6 @@ private theorem tendsto_mixedAdjMapLM_entry {α : Type*} [Fintype α] {D₁ D₂
   exact tendsto_matrix_entry h1 i j
 
 open scoped Matrix.Norms.Frobenius in
-private theorem entrywise_tendsto_of_frobenius {m n : Type*} [Finite m] [Finite n]
-    {X : ℕ → Matrix m n ℂ} {X₀ : Matrix m n ℂ}
-    (h : Tendsto X atTop (𝓝 X₀)) (i : m) (j : n) :
-    Tendsto (fun k ↦ X k i j) atTop (𝓝 (X₀ i j)) := by
-  let _ : Fintype m := Fintype.ofFinite m
-  let _ : Fintype n := Fintype.ofFinite n
-  let ev : Matrix m n ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  exact (ev.continuous_of_finiteDimensional.tendsto X₀).comp h
-
-open scoped Matrix.Norms.Frobenius in
 /-- Entrywise convergence of normalized simple fixed points of a converging sequence of linear
 maps on finite-dimensional matrices. -/
 theorem tendsto_normalized_fixedPoint_matrix_entrywise
@@ -172,7 +161,7 @@ theorem tendsto_normalized_fixedPoint_matrix_entrywise
     tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_normalized_fixedPoint_of_simpleEigenvalue_one
     Mc M₀c hMc hSimple hM₀w₀ (φ₀ := φ₀c) hφ₀M₀ hpair w hw_ne hw_fix
-  exact ⟨hres.1, fun i j ↦ entrywise_tendsto_of_frobenius hres.2 i j⟩
+  exact ⟨hres.1, fun i j ↦ tendsto_matrix_entry hres.2 i j⟩
 
 private theorem idKron_mul_evalWord_actTensor_of_intertwine
     {α : Type*} [Fintype α] {D₁ k E : ℕ}

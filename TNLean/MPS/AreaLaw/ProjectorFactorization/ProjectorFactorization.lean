@@ -261,8 +261,8 @@ theorem exists_isFactorizationAt_sqrt_decay (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ 
       linarith)
     (chainLRPrefactor_nonneg R J) (by positivity) hJ
     (v := chainLRVelocity R J) (a := chainLRPrefactor R J) (cR := cutCommutatorConst R * J ^ 2)
-  set a := lemmaOneSqrtA R J ΔE with ha
-  set B := lemmaOneSqrtB R J ΔE with hBdef
+  set a := lemmaOneSqrtA R J ΔE
+  set B := lemmaOneSqrtB R J ΔE
   have hB : 0 ≤ B := lemmaOneBudgetB_nonneg hΔ (by positivity)
   have hq1 : 1 ≤ q := NeZero.one_le
   rcases lt_or_ge l (12 * R + 8) with hl | hl

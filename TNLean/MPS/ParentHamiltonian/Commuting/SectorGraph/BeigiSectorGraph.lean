@@ -259,7 +259,7 @@ coordinates.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, equation (2), page 3. -/
 theorem singleKrausMap_groundBondProduct (F : BeigiSectorGraphData A)
-    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
+    {N : ℕ} (hN : 2 ≤ N) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.unitaryᴴ)
         ((List.ofFn fun i : Fin N ↦
           ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
@@ -283,7 +283,7 @@ theorem singleKrausMap_groundBondProduct (F : BeigiSectorGraphData A)
   simpa only [groundBond, transformedGroundBond] using hprod
 
 private theorem groundBondEmbeddings_commute (F : BeigiSectorGraphData A)
-    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i j : Fin N) :
+    {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
     Commute
       (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A))
       (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN j) (groundBond A)) := by

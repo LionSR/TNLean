@@ -383,23 +383,6 @@ private def finSuccEquiv (α : Type*) (n : ℕ) : (Fin (n + 1) → α) ≃ α ×
   ⟨fun f => (f 0, fun j => f j.succ), fun p => Fin.cons p.1 p.2,
     fun f => by ext k; exact Fin.cases rfl (fun _ => rfl) k, fun p => by ext <;> simp⟩
 
-private lemma akltWordSum_eq_transferMap_pow (N : ℕ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    ∑ σ : Fin N → Fin 3, Kraus.evalWord akltCartesianNormalized (List.ofFn σ) * X *
-        (Kraus.evalWord akltCartesianNormalized (List.ofFn σ))ᴴ =
-      (Kraus.mapLM akltCartesianNormalized ^ N) X := by
-  induction N with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ← ih, Kraus.transferMap_apply,
-      Fintype.sum_equiv (finSuccEquiv (Fin 3) n) _ (fun p => Kraus.evalWord akltCartesianNormalized
-        (List.ofFn (Fin.cons p.1 p.2)) * X *
-        (Kraus.evalWord akltCartesianNormalized (List.ofFn (Fin.cons p.1 p.2)))ᴴ)
-        (fun σ => by simp [finSuccEquiv]), Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp_rw [List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, Kraus.evalWord_cons, conjTranspose_mul,
-      Matrix.mul_assoc]; rw [← Finset.mul_sum]; simp_rw [← Matrix.mul_assoc]
-    rw [← Finset.sum_mul]; simp only [Matrix.mul_assoc]
-
 /-- Reduced state on `A × D` of a tripartite pure vector `ψ` on `A × (C × D)`. -/
 def pureMarginalAD {A C D : Type*} [Fintype C] (ψ : A × (C × D) → ℂ) :
     Matrix (A × D) (A × D) ℂ :=
@@ -472,7 +455,7 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
   intro t; ext ⟨a, b⟩ ⟨a', b'⟩
   have hent : akltCapDensity N (a, b) (a', b') = (1 / 2 : ℂ) *
       ((Kraus.mapLM akltCartesianNormalized ^ N) (Matrix.single b b' (1 : ℂ))) a a' := by
-    rw [← akltWordSum_eq_transferMap_pow]
+    rw [Kraus.mapLM_pow_apply]
     simp only [akltCapDensity, pureMarginalAD, partialTraceRight_apply, vecMulVec_apply,
       akltCappedRowState, Pi.star_apply, Matrix.sum_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_

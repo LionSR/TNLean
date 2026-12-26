@@ -57,8 +57,7 @@ Inserting the identity matrix on a boundary edge `f` of `R` collapses the double
 boundary-configuration sum of `regionInsertedCoeff` to its diagonal: the identity
 forces the two endpoint values on `f` to agree, and `SameAwayFromBond` forces
 agreement on every other boundary bond, so the two boundary configurations
-coincide. The result is the single-sum region/complement contraction. This is the
-region analogue of `edgeInsertedCoeff_identity`. -/
+coincide. The result is the single-sum region/complement contraction. -/
 
 open scoped Classical in
 /-- **Identity region insertion.** Inserting the identity matrix on a boundary

@@ -104,6 +104,7 @@ private theorem le_succ_of_natCast {N : ℕ} [NeZero N] (c : ZMod N) {i j : ℕ}
       (by push_cast; exact add_left_cancel h)
     omega
 
+omit [NeZero N₂] in
 /-- Without the last column, neighbouring sites have columns differing by at most one. -/
 theorem torusChart_fst_le_succ (s : TorusVertex N₁ N₂) : ∀ p ∈ gridBox 0 0 (N₁ - 1) N₂,
     ∀ q ∈ gridBox 0 0 (N₁ - 1) N₂, (torusGraph N₁ N₂).Adj (torusChart s p) (torusChart s q) →
@@ -115,6 +116,7 @@ theorem torusChart_fst_le_succ (s : TorusVertex N₁ N₂) : ∀ p ∈ gridBox 0
   · have := (natCast_eq_iff (by omega) (by omega)).mp (add_left_cancel h)
     omega
 
+omit [NeZero N₁] in
 /-- Without the last row, neighbouring sites have rows differing by at most one. -/
 theorem torusChart_snd_le_succ (s : TorusVertex N₁ N₂) : ∀ p ∈ gridBox 0 0 N₁ (N₂ - 1),
     ∀ q ∈ gridBox 0 0 N₁ (N₂ - 1), (torusGraph N₁ N₂).Adj (torusChart s p) (torusChart s q) →

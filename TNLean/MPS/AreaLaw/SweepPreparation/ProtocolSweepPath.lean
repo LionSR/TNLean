@@ -351,7 +351,6 @@ theorem operationFrames_stageBoundary (k : Fin (stageCount L w)) (j : Fin 19) :
       stageBoundaryFrames L w k j.val := by
   by_cases hj : j.val < 18
   · have hn : 18 * k.val + j.val < sweepOperationCount L w := by
-      have hk := k.isLt
       unfold sweepOperationCount
       omega
     unfold operationFrames

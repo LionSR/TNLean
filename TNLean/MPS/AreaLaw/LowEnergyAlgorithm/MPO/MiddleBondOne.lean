@@ -367,7 +367,6 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one {L q ell a b k : �
         rw [Finset.mem_compl, mem_interval]; rw [mem_interval] at hv; omega
     have hWL' : (∑ r : Fin (2 * ell), WL r) ∈ ManyBody.supportedOperators β Zᶜ :=
       sum_mem fun r _ ↦ (hleft r).mono fun v hv ↦ by
-        have hr := r.isLt
         rw [Finset.mem_compl, mem_interval]; rw [mem_interval] at hv; omega
     have hWR' : (∑ r : Fin (2 * ell), WR r) ∈ ManyBody.supportedOperators β Zᶜ :=
       sum_mem fun r _ ↦ (hright r).mono fun v hv ↦ by

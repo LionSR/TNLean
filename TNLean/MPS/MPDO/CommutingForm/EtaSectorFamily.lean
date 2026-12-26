@@ -12,6 +12,7 @@ import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Operator.PhysicalSector.SectorBondInteraction
 import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Commuting bonds matched to jointly spanning tensors
@@ -169,12 +170,6 @@ theorem changePhysicalBasis_activeProjection (hm : ∀ s, m s ≠ 0)
     · rw [ite_eq_right fun h ↦ not_active_of_ne _ hm hE hA hts h2 h.1, ite_eq_right hts]
       rfl
 
-private theorem mpo_zero {D N : ℕ} (hN : 0 < N) : mpo (0 : MPOTensor d D) N = 0 := by
-  have : NeZero N := ⟨hN.ne'⟩
-  ext σ τ
-  rw [mpo_apply_of_vecMulVec _ (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ by simp)]
-  simpa using hN.ne'
-
 /-- If the sum of the chain operators with positive multiplicities is positive semidefinite, so is
 every summand, at every positive length. -/
 theorem isMPDO_block {m : Fin g → ℕ} (hm : ∀ s, 0 < m s)
@@ -189,7 +184,7 @@ theorem isMPDO_block {m : Fin g → ℕ} (hm : ∀ s, 0 < m s)
   have h1 : singleKrausMap Q (∑ t, (m t : ℂ) • mpo (A t) N) = (m s : ℂ) • mpo (A s) N := by
     simp only [map_sum, map_smul, Q, singleKrausMap_piKronecker_mpo,
       changePhysicalBasis_activeProjection dl dr e η hm' hE hA]
-    rw [Finset.sum_eq_single s (fun t _ hts ↦ by simp [hts, mpo_zero hN]) (by simp)]
+    rw [Finset.sum_eq_single s (fun t _ hts ↦ by simp [hts, mpo_zero_of_pos hN]) (by simp)]
     simp
   have h2 : (singleKrausMap Q (∑ t, (m t : ℂ) • mpo (A t) N)).PosSemidef := by
     rw [singleKrausMap_apply]

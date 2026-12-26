@@ -13,6 +13,8 @@ $N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}; closed by a trace, its 
 \begin{tntensors}
     \tndeclare{A,B}{mps, gray}
     \tndeclare{W_N}{state, gray, wide=5}
+    \tndeclare{D}{mps, green}                         % diagonal matrices
+    \tndeclare{x_n}{state, gray}
     \tndeclare{u}{state, blue, wide=2}                % exactly m excitations
 \end{tntensors}
 
@@ -218,8 +220,12 @@ the same tensor is not the W state.
 
 \begin{proof}
     \leanok
-    A representation with diagonal matrices is a sum of tensor powers $c_n\,x_n^{\otimes N}$ with
-    $c_n$ an $N$-th power, and conversely. So one has to show that the tensor powers span the
+    A representation with diagonal matrices is a sum of tensor powers, and conversely:
+    \begin{tnmath}
+        \[ \tn[trace]{ D & D & \cdots & D } = \sum_n\ \tn{ x_n & x_n & \cdots & x_n }, \qquad
+            x_n=\sum_i(D_i)_{nn}\ket i. \]
+    \end{tnmath}
+    A coefficient in front of $x_n^{\otimes N}$ is an $N$-th power and can be absorbed in $x_n$. So one has to show that the tensor powers span the
     invariant vectors. Let the functional $\varphi=\sum_\sigma c_\sigma\sigma^*$ vanish on all
     tensor powers. Then the polynomial $\sum_\sigma c_\sigma\prod_jX_{\sigma_j}$ vanishes everywhere,
     so the sum of $c_\sigma$ over all $\sigma$ with given multiplicities is zero, and $\varphi$

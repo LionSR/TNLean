@@ -13,6 +13,8 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Second group cohomology for cyclic groups and the Klein four-group
@@ -145,14 +147,6 @@ local notation "ka" => (Multiplicative.ofAdd (1, 0) : Multiplicative (ZMod 2 × 
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : Multiplicative (ZMod 2 × ZMod 2))
 local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × ZMod 2))
 
-private theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
-private theorem zmod2_neg_one_pow_add (a b : ZMod 2) :
-    ((-1 : ℂˣ) ^ a.val) * ((-1 : ℂˣ) ^ b.val) = (-1 : ℂˣ) ^ (a + b).val := by
-  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
-    simp [ZMod.val_one, show (1 : ZMod 2) + 1 = 0 by decide]
-
 /-- Explicit Haldane-phase 2-cocycle `ω_H((g₁,g₂),(h₁,h₂)) = (-1)^{g₁ h₂}` on `ℤ₂ × ℤ₂`.
 Source: GLM23, `arXiv:2203.12563v3`, §6.1.2 (line 1875, Haldane phase). -/
 def kleinHaldaneCocycle : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2)) :=
@@ -163,7 +157,7 @@ theorem kleinHaldaneCocycle_isMulCocycle₂ :
     groupCohomology.IsMulCocycle₂ kleinHaldaneCocycle := by
   rw [isMulCocycle₂_iff]
   intro g h k
-  simp only [kleinHaldaneCocycle, zmod2_neg_one_pow_add, toAdd_mul, Prod.fst_add, Prod.snd_add]
+  simp only [kleinHaldaneCocycle, ← ZMod.neg_one_pow_val_add, toAdd_mul, Prod.fst_add, Prod.snd_add]
   congr 2; ring
 
 /-- The commutator phase of `kleinHaldaneCocycle` on the generators `(1, 0), (0, 1)` is `-1`. -/
@@ -305,7 +299,8 @@ def kleinH2Hom :
         simp [ScalarCocycle.commPhase, kleinHaldaneCocycle, ZMod.val_one]
       intro a b
       have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-      rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
+      rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
+        rcases Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl
       · simp
       · simp
       · simp
@@ -325,7 +320,8 @@ def kleinH2Equiv :
         (mul_comm ka kb) (by
           rw [commPhase_kleinHaldaneCocycle]
           intro h; exact absurd (congrArg Units.val h) (by norm_num))
-    rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
+    rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
+      rcases Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl
     · rfl
     · simp only [kleinH2Hom, AddMonoidHom.mk'_apply, ↓reduceIte, one_ne_zero] at hab
       exact (hne hab.symm).elim

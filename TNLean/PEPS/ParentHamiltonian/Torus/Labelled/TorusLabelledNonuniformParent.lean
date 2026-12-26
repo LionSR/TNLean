@@ -310,7 +310,7 @@ def IsTorusLabelledDependentPlaquetteParent [∀ v, Fintype (Phys v)]
 
 /-- The ground space of a plaquette for site-dependent physical spaces, in the Euclidean space of
 configurations. -/
-def depPlaquetteGroundSpaceES [∀ v, Fintype (Phys v)]
+def depPlaquetteGroundSpaceES
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig Phys (PR q))) :=
   (torusLabelledDependentPlaquetteGroundSpace D A q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap

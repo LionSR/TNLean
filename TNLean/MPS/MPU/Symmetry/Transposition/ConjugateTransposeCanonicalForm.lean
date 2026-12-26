@@ -28,7 +28,7 @@ the accompanying canonical-form, simplicity, blocking, and MPU-index identities:
 * Preservation of the MPU canonical form (`MPTensor.IsMPUCanonicalForm`) under entrywise
   conjugation, physical adjunction, and physical transposition.
 * Preservation of `MPOTensor.IsMPU`, commutation with arbitrary-length physical blocking
-  (`mapStar_blockOp`, `physicalTransposeTensor_blockOp`), unconditional preservation of
+  (`physicalTransposeTensor_blockOp`), unconditional preservation of
   `MPOTensor.IsMPUSimple` under entrywise conjugation, fixed-point projection lemmas for
   `MPOTensor.IsMPUCanonicalFormII`, and invariance / sign reversal of both the canonical-form-II
   and representative MPU indices (`IsMPUCanonicalFormII.index_mapStar`,
@@ -392,14 +392,6 @@ Source: arXiv:1703.09188, transposition subsection, lines 1258--1267. -/
 theorem IsMPU.physicalTransposeTensor [DecidableEq α] {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPU U) : IsMPU (physicalTransposeTensor U) :=
   hU.physicalAdjointTensor.mapStar
-
-omit [Fintype α] in
-/-- Operator blocking commutes with entrywise complex conjugation at every length `L`.
-Source: arXiv:1703.09188, `blocking`, lines 297--305, and `prop1conj`, lines 1008--1012. -/
-theorem mapStar_blockOp (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
-    MPOTensor.mapStar (U.blockOp L) = (MPOTensor.mapStar U).blockOp L := by
-  funext ⟨σ, τ⟩
-  exact (MPSTensor.evalWord_mapStar U (List.ofFn fun k ↦ (σ k, τ k))).symm
 
 omit [Fintype α] in
 /-- Operator blocking commutes with physical transposition at every length `L`.

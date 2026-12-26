@@ -476,7 +476,6 @@ theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D :
   have hdig : Function.Injective dig := dig.injective
   choose Cπ hCπ using fun π : Fin (D * D) ≃ Fin D × Fin D =>
     exists_blockUnitary_of_equiv hd (r₁ := D) (by omega) hdig hD π
-  have : NeZero (D + D) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ,
       X ∈ unitary (Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (D + D))) Kw X :=

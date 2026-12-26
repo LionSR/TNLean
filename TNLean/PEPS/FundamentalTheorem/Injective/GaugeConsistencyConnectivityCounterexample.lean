@@ -80,9 +80,6 @@ noncomputable def B2 : Tensor G2 1 where
   bondDim := bd
   component := fun v _ _ => if v = false then 6 else 1
 
-/-- The bond dimensions agree (both vacuous). -/
-theorem bondDim_eq : A2.bondDim = B2.bondDim := rfl
-
 /-- Positivity is vacuous for `A`: there are no edges. -/
 theorem hpos_A : ∀ e : Edge G2, 0 < A2.bondDim e := fun e => (instIsEmptyEdge.false e).elim
 

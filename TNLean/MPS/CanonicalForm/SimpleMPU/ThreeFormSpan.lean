@@ -146,7 +146,6 @@ private theorem ordered_option_word_classification
             left
             simp
           · right; right
-            have hpos : 0 < la.length := List.length_pos_iff.mpr hla
             rw [show (none :: List.map some la).map
                 (fun o ↦ o.elim E (fun a ↦ (a : B))) =
                 E :: la.map ((↑) : A → B) by simp,

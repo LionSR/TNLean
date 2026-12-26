@@ -63,11 +63,6 @@ private lemma trace_single_eq_if {a : Type*} [Fintype a] [DecidableEq a]
     exact Matrix.trace_single_eq_same i x
   · exact Matrix.trace_single_eq_of_ne i j x h
 
-private lemma trace_ite {a : Type*} [Fintype a] (p : Prop) [Decidable p]
-    (A B : Matrix a a ℂ) :
-    Matrix.trace (if p then A else B) = if p then Matrix.trace A else Matrix.trace B := by
-  split_ifs <;> rfl
-
 variable {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
 
 private def toggle (k x : Fin 2) : Fin 2 := if k = 0 then x else 1 - x
@@ -169,7 +164,7 @@ private theorem amplitude (κ : Fin 4 → Fin 2) (σ : Fin 4 → Fin 4) :
   simp only [purifier_eq_single, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one,
     Fin.succ_one_eq_two, Fin.reduceSucc, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one,
     single_mul_single_eq_if, mul_ite, mul_zero, one_div]
-  simp only [trace_ite, Matrix.trace_zero, trace_single_eq_if,
+  simp only [apply_ite Matrix.trace, Matrix.trace_zero, trace_single_eq_if,
     toggle_eq_iff_xor_eq, ← ite_and]
   refine if_congr ?_ ?_ rfl
   · simp only [physicalBondPattern, flipTuple, boolOfFin,

@@ -234,21 +234,5 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     Definition~\ref{def:czx_rectangle_simple_dual_boundary}.
 \end{proof}
 
-\begin{lemma}[Trace normalization preserves the physical support]%
-    \label{thm:czx_rectangle_density_normalization}
-    \lean{TNLean.PEPS.trace_regionReducedDensity_czxRectangle_ne_zero,
-        TNLean.PEPS.range_normalizedRegionReducedDensity_czxRectangle,
-        TNLean.PEPS.rank_normalizedRegionReducedDensity_czxRectangle}
-    \leanok
-    \uses{def:peps_region_reduced_density,def:czx_rectangle_simple_dual_boundary}
-    One has $\operatorname{Tr}\rho_R\ne0$, and $\rho_R/\operatorname{Tr}\rho_R$
-    has range $\operatorname{im}A_R$ and rank $2^P$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}
-    Specialize Lemma~\ref{lem:czx_simple_region_boundary} to
-    Definition~\ref{def:czx_rectangle_simple_dual_boundary}.
-\end{proof}
-
 Nonrectangular regions, arbitrary-region flat spectra, entropies, and cylinders
 are treated in Section~\ref{sec:czx_boundary_anomaly}.

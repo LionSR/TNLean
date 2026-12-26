@@ -236,6 +236,7 @@ private def integerExteriorProjection (R : Finset (TorusVertex width height)) :
     · rw [h]
       simp [integerVertex, torusHorizontalNeighbor, torusVerticalNeighbor]
 
+omit [NeZero width] [NeZero height] in
 private theorem projected_step_winding (a b : ℤ × ℤ)
     (hab : integerLatticeGraph.Adj a b)
     (h : (torusGraph width height).Adj (integerVertex a) (integerVertex b)) :
@@ -267,6 +268,7 @@ private theorem projected_walk_winding (R : Finset (TorusVertex width height))
           torusIntegerDeckCoordinate width height v.val + ·) hs
       _ = _ := by abel
 
+omit [NeZero width] [NeZero height] in
 private theorem winding_copy {u v u' v' : TorusVertex width height}
     (p : (torusGraph width height).Walk u v) (hu : u = u') (hv : v = v') :
     torusWalkWinding (p.copy hu hv) = torusWalkWinding p := by

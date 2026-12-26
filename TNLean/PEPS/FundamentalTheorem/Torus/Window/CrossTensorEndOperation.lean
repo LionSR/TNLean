@@ -175,7 +175,7 @@ end RegionPhysicalOperation
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K : ℕ}
 
@@ -189,7 +189,7 @@ noncomputable def regionPhysicalOperationCongr
   subst S
   exact O
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_mul
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ

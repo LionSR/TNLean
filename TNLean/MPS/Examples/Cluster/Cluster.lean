@@ -187,22 +187,17 @@ private lemma clusterBlocked_apply (i : Fin 4) :
   simp only [clusterBlocked, Kraus.block_apply]
   simp [List.ofFn_succ, List.ofFn_zero, Kraus.evalWord]
 
-private lemma finFunctionFinEquiv_symm_val (i : Fin 4) (j : Fin 2) :
-    ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) j : ℕ) =
-      i.val / 2 ^ (j : ℕ) % 2 := by
-  simp only [finFunctionFinEquiv_symm_apply_val]
-
 private lemma decode_0 : (finFunctionFinEquiv.symm (0 : Fin 4) : Fin 2 → Fin 2) = ![0, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_1 : (finFunctionFinEquiv.symm (1 : Fin 4) : Fin 2 → Fin 2) = ![1, 0] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_2 : (finFunctionFinEquiv.symm (2 : Fin 4) : Fin 2 → Fin 2) = ![0, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2) = ![1, 1] := by
-  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_apply_val]; fin_cases j <;> decide
 
 /-- The blocked letter `A⁰A⁰ = (1/√2)|+⟩⟨0|`. -/
 @[simp] lemma clusterBlocked_zero :

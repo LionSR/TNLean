@@ -331,7 +331,6 @@ parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
     (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 =
       4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ)))) := by
-  have hℓR : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
   have harg : (g / 20 - 0) / (10 * (ℓ : ℝ) - 0) = (4 * g / 5) / (160 * ℓ) := by
     field_simp
     ring

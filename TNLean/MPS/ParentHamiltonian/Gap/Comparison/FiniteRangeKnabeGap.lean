@@ -101,7 +101,7 @@ theorem re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates
   intro A
   let U := MPSTensor.cyclicActiveBlockConfigLinearIsometryEquiv (α := α) (m + R - 1) hWN
     ((ZMod.finEquiv N).symm s)
-  -- Caching this instance is load-bearing: without it, synthesizing
+  -- Without a cached instance, synthesizing
   -- `ContinuousSMul ℂ` on this Euclidean space times out in the statements below.
   let : T2Space (EuclideanSpace ℂ (Fin (m + R - 1) → α)) := inferInstance
   let G : EuclideanSpace ℂ (Fin (m + R - 1) → α) →L[ℂ] EuclideanSpace ℂ (Fin (m + R - 1) → α) :=

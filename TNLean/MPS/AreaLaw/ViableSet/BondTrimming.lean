@@ -304,8 +304,6 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
       norm_inner_symm v w, le_div_iff₀ hw0]
     linarith only [hi, hw, hφv, herr, hbudget, htri]
   have hΓz : 7 / 12 ≤ ‖⟪Γ, z⟫_ℂ‖ := by
-    have ha1 : ‖⟪Γ, v⟫_ℂ‖ ≤ 1 := by
-      simpa only [hΓ, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) Γ v
     have hb1 : ‖⟪z, v⟫_ℂ‖ ≤ 1 := by
       simpa only [hz, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) z v
     have ha : 1 - ‖⟪Γ, v⟫_ℂ‖ ^ 2 ≤ 1 / 24 := by

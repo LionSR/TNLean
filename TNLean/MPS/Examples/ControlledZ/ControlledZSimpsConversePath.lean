@@ -136,7 +136,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
   have hL : (∑ k, blockKronFin L E k j •
       (groupFamilyBlockFin ⟨F₀.bondDim, hbd_pos, T⟩ L).tensor g (i, k)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E a (t r) • T g (s r, a)).prod := by
-    rw [← (blockFinEquiv d L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -145,7 +145,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
         List.prod_ofFn_smul]; rfl
   have hR : (∑ j', blockKronFin L E i j' • (groupFamilyBlockFin F₀ L).tensor g (j', j)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E (s r) a • F₀.tensor g (a, t r)).prod := by
-    rw [← (blockFinEquiv d₀ L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d₀ L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -162,7 +162,7 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
     Kraus.evalWord (rotatePhysical E A) w =
       ∑ s : Fin w.length → Fin d₀,
         (∏ k : Fin w.length, E (w.get k) (s k)) • Kraus.evalWord A (List.ofFn s) := by
-  have h := list_prod_sum_fin (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
+  have h := List.prod_ofFn_sum (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
   rw [← show Kraus.evalWord (rotatePhysical E A) w =
       (List.ofFn fun k : Fin w.length ↦ ∑ a, E (w.get k) a • A a).prod by
     conv_lhs => rw [← List.ofFn_get w]
@@ -879,7 +879,7 @@ theorem simps_binary_phase_classification
     rw [hcl_neg]
     constructor
     · intro h
-      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (zmod2Sq_mul_comm _ _)
+      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (mul_comm _ _)
         (by rw [h]; intro h1; exact absurd (congrArg Units.val h1) (by norm_num))
     · intro hne
       exact (MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω).resolve_left

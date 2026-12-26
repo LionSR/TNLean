@@ -600,7 +600,6 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
     (one_le_pow₀ (one_le_mul_of_one_le_of_one_le (by omega) hk)) : 2 * 1 ≤ D)
   have ht : 0 < t := by dsimp only [t]; positivity
   have hM34 : 34 ≤ M := by
-    have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
     have hpart : 0 ≤ 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) := by positivity
     dsimp only [M]
     linarith only [hpart]

@@ -71,7 +71,12 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The trace over the ancillas is a product of a channel on $R$ and a channel on $R^c$,
+    The state is
+    \begin{tnmath}
+        \[ \tn[gap=2, bond[red,heavy]]{ X_R : up[heavy]=R, down & X_{R^c} : up[heavy]=R^c, down \\ \bar X_R : mps, blue, up, down[heavy]=R, left=none & \bar X_{R^c} : mps, gray, up, down[heavy]=R^c, right=none }\,, \]
+    \end{tnmath}
+    where the two vertical lines are the ancillas in $R$ and in $R^c$. The trace over them
+    is a product of a channel on $R$ and a channel on $R^c$,
     so it does not increase the mutual information. For the normalized pure state the
     two marginal entropies agree and the total entropy vanishes, so the mutual information
     is $2S(\widehat\rho_R)$. Apply

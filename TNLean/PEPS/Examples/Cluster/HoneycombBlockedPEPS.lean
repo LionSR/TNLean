@@ -243,6 +243,7 @@ private lemma cast_zmod_mul_sub_one {M k N : ℕ} [NeZero N] (hM : M = k * N) (a
   rw [sub_add_cancel] at h
   linear_combination -h
 
+omit [Fact (1 < 6 * m)] [Fact (1 < 2 * n)] in
 /-- The `i`-th exterior neighbour of plaquette `c` is the `(i + 3)`-th vertex of its `i`-th
 neighbouring plaquette. -/
 theorem honeycombPlaquette_exterior_eq (c : TorusVertex (2 * m) n) (i : Fin 6) :

@@ -321,7 +321,7 @@ private theorem residualSlice_eq_contractPhysical_sub_trace [Fintype α] [Decida
   rw [mul_comm (Matrix.trace X)]
 
 /-- Residual slices are exactly contractions against traceless physical matrices. -/
-theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ} [NeZero d]
+theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ}
     (W : MPOTensor d D) (X : Matrix (Fin d) (Fin d) ℂ) :
     residualSlice W X = contractPhysical W (Matrix.tracelessPart X) := by
   simpa [Matrix.tracelessPart, Fintype.card_fin] using

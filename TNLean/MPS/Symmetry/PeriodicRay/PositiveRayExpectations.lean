@@ -72,23 +72,3 @@ theorem SamePositiveMpvRay.mpvConnectedCorrelator_eq
   simp only [mpvConnectedCorrelator, hRay.mpvExpectation_eq hN]
 
 end MPSTensor
-
-section MpvRayLimit
-
-/-!
-## Periodic ground-state lines under tensor limits
-
-Equality of two nonzero limiting periodic lines follows from eventual line
-equality along a convergent family. The proof passes the vanishing two by two
-coordinate minors to the limit and uses a nonzero coordinate to recover the
-scalar of proportionality. No choice of proportionality scalars is needed
-along the family. Nonvanishing of both limiting vectors is essential.
-
-This is an auxiliary limit result for the exact MPS families of
-arXiv:1010.3732, Section II.F.2 and Appendix C, lines 2653–2717.
--/
-
-open scoped Topology
-open Filter
-
-end MpvRayLimit

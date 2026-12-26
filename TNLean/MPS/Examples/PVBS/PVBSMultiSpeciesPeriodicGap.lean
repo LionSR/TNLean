@@ -94,7 +94,6 @@ private theorem closingBond_pointwise_lower_bound {q : Fin n → ℂ} {η : Fin 
     haveI : NeZero N := ⟨by omega⟩;
     (1 / 16 : ℝ) * ‖wt q η σ‖ ^ 2 ≤
       ‖toEuclideanLin ((Hring q η N).term ⟨N - 1, by omega⟩) (ψOpen q η N S) σ‖ ^ 2 := by
-  let : NeZero N := ⟨by omega⟩
   let eL : Fin N := ⟨N - 1, by omega⟩
   let e0 : Fin N := ⟨0, by omega⟩
   set x := σ eL

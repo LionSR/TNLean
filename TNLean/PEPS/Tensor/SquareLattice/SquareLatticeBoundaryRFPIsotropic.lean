@@ -590,8 +590,6 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
         (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂ := by
     intro l r u₁ u₂ b₁ b₂ s₁ s₂
-    have hUh (x y : Fin 2 × Fin 2) : Uᴴ x y = if x = (y.1 + y.2, y.2) then 1 else 0 := by
-      simp only [Matrix.conjTranspose_apply, U, Matrix.of_apply]; split_ifs <;> simp
     rw [show (∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m, U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ *
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂)) =
         ∑ m : Fin 2, A l m (u₁ + u₂) (b₁ + b₂) s₁ * A m r u₂ b₂ s₂ by

@@ -621,7 +621,6 @@ theorem exists_norm_polarPos_block_blockSum_sub_le (hι : ∀ j, Function.Inject
         K * Real.exp (-γ / correlationLength lam₂) ^ q := fun q hq => by
     simpa using hG₀ (fun _ => 1) (fun _ => norm_one.le) q hq
   obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ
-  have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
   refine ⟨K / Real.sqrt c, by positivity, fun q hq => ?_⟩
   set B := physicalMatrix (Kraus.block (blockSum Aj ι fun _ => 1) q)
   set P := Matrix.polarPos B
