@@ -1,0 +1,289 @@
+\section{Commuting Gibbs weights without a fusion hypothesis}
+\label{sec:mpdo_markov_gibbs}
+
+We now allow an arbitrary tensor $M$ with physical dimension $d$ and
+bond dimension $D$ satisfying the two channel equations of
+Definition~\ref{def:is_rfp_via_ts}. We assume positive semidefinite
+periodic operators at every positive length and nonzero trace at length
+one. Write $\mathcal M_N(X)$ for the operator obtained with virtual
+insertion $X$, $Z=\tr\mathcal M_1(\Id)$ and
+$\rho_N=Z^{-1}\mathcal M_N(\Id)$. We obtain the state decomposition of
+\cite[Theorem~4.15]{Cirac2016MPDO_arXiv} for these normalized operators,
+without imposing length independence on the vertical structure
+coefficients. The argument also gives a uniform matrix product
+representation of each spectral projection.
+
+\subsection{From proper intervals to a reference on the ring}
+
+\begin{lemma}[Markov equality on proper intervals]
+    \label{lem:mpdo_proper_markov}
+    \lean{MPOTensor.IsRFPViaTS.reducedBlockState_eq_physCloseN,
+        MPOTensor.IsRFPViaTS.reducedBlockState_eq,
+        MPOTensor.partialTraceRight_windowComplement,
+        MPOTensor.IsRFPViaTS.isSSAEquality_reducedBlockState,
+        MPOTensor.IsRFPViaTS.exists_etaStructure_reducedBlockState}
+    \leanok
+    \uses{def:mpdo,def:is_rfp_via_ts}
+    A proper interval of length $m$ has state $\omega_m$ independent of
+    its position and of $N>m$. For a consecutive splitting into $A,B,C$
+    with $B$ nonempty, $I(A:C\mid B)_{\omega_m}=0$. In particular the
+    equality decomposition of \cite{Hayden2004Structure} applies.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:rfp_via_ts_physical_trace_idempotent,thm:mpdo_rfp_implies_sal}
+    The physical trace transfer $E$ satisfies $E^2=E$. Hence the trace
+    is $Z$ at every positive length and $\omega_m=Z^{-1}\mathcal M_m(E)$
+    by cyclicity. Write $s_m=S(\omega_m)$. Equality of the mutual
+    informations at cuts one and two on the ring of length $m+2$ gives
+    $s_1+s_{m+1}=s_2+s_m$ for $m\ge2$. The increments are constant from
+    length one onward, giving the asserted entropy identity.
+\end{proof}
+
+\begin{lemma}[One commuting bond for all open intervals]
+    \label{lem:mpdo_open_markov_bond}
+    \lean{HayashiMarkovDecomposition.exists_commuting_middle_slices,
+        HayashiMarkovDecomposition.exists_positive_middle_weights,
+        Matrix.exists_commuting_markov_bond,
+        MPOTensor.CommutingBond.exists_of_overlappingLifts_commute,
+        MPOTensor.IsRFPViaTS.exists_open_bond,
+        MPOTensor.IsRFPViaTS.open_recursion,
+        MPOTensor.IsRFPViaTS.open_scaled_eq_product}
+    \leanok
+    \uses{lem:mpdo_proper_markov}
+    There exist positive definite one-site matrices $K,L$ and a positive
+    semidefinite two-site bond $B=\omega_2(K\otimes L)$ with commuting
+    translates such that for every $m\ge2$,
+    \begin{align}
+        \omega_m K_0 L_{m-1}&=\prod_{i=0}^{m-2} B_{i,i+1}.
+        \label{eq:mpdo_open_weights}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_sal_three_site_eta_structure,thm:mpdo_rfp_implies_sal}
+    Split only the middle of $\omega_3$. Its slices at the two outside
+    pairs of indices have the form $P_{ij}Q_{kl}$ with every $P$ commuting
+    with every $Q$. Set $X=\sum_iP_{ii}$ and $Y=\sum_kQ_{kk}$. The pair
+    slices are $P_{ij}Y$ and $XQ_{kl}$. Take $K,L$ to invert $X,Y$
+    respectively, acting as the identity on the kernels. The support
+    projections of $X,Y$ fix the triple slices because the middle marginal
+    is $XY$. Thus $P_{ij}Q_{kl}=(P_{ij}Y)LK(XQ_{kl})$. Its adjoint with
+    the indices interchanged gives the commutation on the overlap.
+    Expanding just the first site carries this identity to an arbitrary
+    prefix. Induction on the last pair gives~(\ref{eq:mpdo_open_weights}).
+\end{proof}
+
+\begin{lemma}[Exterior contraction and a fixed insertion]
+    \label{lem:mpdo_exterior_contraction}
+    \lean{MPOTensor.CommutingBond.exists_exterior_contraction,
+        MPOTensor.onEndpoints_sqrt_of_isHermitian,
+        MPOTensor.CommutingBond.exists_closing_kraus,
+        MPOTensor.IsRFPViaTS.exists_reference_insertion,
+        MPOTensor.IsRFPViaTS.exists_endpointReference}
+    \leanok
+    \uses{lem:mpdo_open_markov_bond}
+    Write $G_N=\prod_{i=0}^{N-1}B_{i,i+1}$ with cyclic indices.
+    One matrix $X_*$ satisfies $G_N=\mathcal M_N(X_*)$ for all $N\ge2$.
+    A fixed completely positive operation on the first and last sites
+    also takes $\omega_N$ to $G_N$ for every $N\ge2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpdo_open_markov_bond}
+    In~(\ref{eq:mpdo_open_weights}) right multiplication by the missing
+    bond after removing the end weights closes the product. Each of the two
+    right multiplications by a positive matrix has Hermitian input and
+    output. Taking adjoints shows that the multiplier commutes with the
+    input, so conjugation by its positive square root has the same effect.
+    The two conjugations compose to a single Kraus operation.
+    To obtain the insertion, take $m=N+2$ and realign $B$ to
+    $A_{(i,j),(k,l)}=B_{(i,k),(j,l)}$. For $AUA=A$, contract the last
+    and first sites against $U$ in that order. The two exterior bonds
+    become the bond crossing the cut by the identity $AUA=A$. On the
+    left, every slice at the two exterior sites is a closure of the
+    interior word, so the fixed linear combination gives a single insertion.
+\end{proof}
+
+\begin{lemma}[Recovery of a pair of positive operators]
+    \label{lem:mpdo_joint_recovery}
+    \lean{MPOTensor.IsRFPViaTS.exists_block_channels,
+        MPOTensor.IsRFPViaTS.exists_joint_channels,
+        MPOTensor.CommutingBond.product_support_normalizedMPO,
+        Matrix.PosSemidef.supportProj_mul_of_cpMap,
+        MPOTensor.CommutingBond.IsEndpointReference.exists_channels_three,
+        MPOTensor.CommutingBond.IsEndpointReference.trace_product_eq_three,
+        MPOTensor.CommutingBond.IsEndpointReference.support_product}
+    \leanok
+    \uses{lem:mpdo_exterior_contraction}
+    The support of $\rho_N$ lies in that of $G_N$. For every $N\ge2$ a
+    pair of channels exchanges $(\rho_N,G_N)$ and $(\rho_3,G_3)$ in both
+    directions. In particular $\tr G_N=\tr G_3$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpdo_proper_markov,lem:mpdo_exterior_contraction}
+    For $N\ge3$ keep the two ends fixed and contract the interior to one
+    site. This commutes with the closing operation, as does the reverse
+    expansion. Every directed pair has marginal $\omega_2$, supported on
+    $B$, so that each local kernel projection has zero expectation. The
+    commuting product then supports $\rho_N$. At $N=2$ use $X_*$ and the
+    identity insertion to pass through one site in both directions.
+    Complete positivity transports support inclusion from three sites.
+\end{proof}
+
+\subsection{Relative spectra and commutation}
+
+\begin{lemma}[Reversibility and modular ratios]
+    \label{lem:mpdo_reversible_weights}
+    \lean{MPOTensor.IsWeightPreserving.map_mul,
+        MPOTensor.IsWeightPreserving.map_modular,
+        MPOTensor.IsWeightPreserving.spectrum_eq,
+        MPOTensor.IsWeightPreserving.map_spectralProjector,
+        MPOTensor.IsWeightPreserving.relative_spectrum_eq,
+        MPOTensor.IsWeightPreserving.exists_ratio_of_channels,
+        MPOTensor.relativeCoefficients_card_le_of_recovery}
+    \leanok
+    Suppose channels exchange the pairs $(X,G)$ and $(Y,K)$, with
+    $X,Y\ge0$ and $G,K>0$. The spectra of $G^{-1/2}XG^{-1/2}$ and
+    $K^{-1/2}YK^{-1/2}$ agree as sets. The unitalized channels exchange
+    their spectral projections. In a reference eigenbasis,
+    $X_{ij}\ne0$ implies $g_i/g_j=k_a/k_b$ for some eigenvalues of $K$.
+    If the pair is recoverable through a system of dimension $d$, there
+    are at most $d$ distinct positive relative eigenvalues.
+\end{lemma}
+\begin{proof}\leanok
+    Conjugating the forward channel by $G^{1/2}$ at input and $K^{-1/2}$
+    at output gives a unital completely positive map $A$ preserving
+    the faithful weights $f_G(Z)=\tr(GZ)$ and $f_K$. Do the reverse for
+    the other channel. Schwarz inequality in both directions forces
+    equality on each recovered $U$. Polarization gives $A(UZ)=A(U)A(Z)$,
+    so resolvents are transported. Interpolation gives the same conclusion
+    for spectral projections. For $V=A(U)$ put $S=GUG^{-1}$
+    and $T=KVK^{-1}$. The identity $f_K(A(Z)T)=f_G(ZS)$ with $Z=S^\dagger$
+    gives $\|A(S)-T\|_K^2\le\|T\|_K^2-\|S\|_G^2$, where
+    $\|Z\|_G^2=f_G(Z^\dagger Z)$. The reverse inequality for the reverse
+    map forces both squared distances to vanish. Applying the polynomial
+    with roots $k_a/k_b$ to the modular action now gives the ratio claim.
+    For a singular intermediate reference compress to its support before
+    counting the spectrum.
+\end{proof}
+
+\begin{lemma}[Periodic trace bound]
+    \label{lem:mpdo_power_traces}
+    \lean{Matrix.norm_trace_pow_le_card_of_bounded,
+        Matrix.exists_trace_pow_ne_zero_gt,Matrix.eq_one_of_finite_trace_pow_ratios}
+    \leanok
+    If the power traces of an $m$ by $m$ complex matrix are eventually
+    bounded, their absolute values are at most $m$ at every nonnegative
+    power. If the first trace is nonzero, arbitrarily high power traces
+    are nonzero. If at all such positive powers $k$ a fixed positive
+    ratio $a$ satisfies $a^k\in F$ for a fixed finite set $F$, then $a=1$.
+\end{lemma}
+\begin{proof}\leanok
+    For the first assertion isolate any eigenvalue $z$ in the power sum
+    by successive differences $f(n+1)-w f(n)$ over the other distinct
+    eigenvalues $w$. Boundedness gives $|z|\le1$. For the second,
+    eventual vanishing implies nilpotence by the power sums. Distinct
+    positive powers of $a$ are distinct unless $a=1$.
+\end{proof}
+
+\begin{lemma}[Commutation with the ring reference]
+    \label{lem:mpdo_reference_commutation}
+    \lean{MPOTensor.CommutingBond.exists_mpo_product,
+        MPOTensor.CommutingBond.exists_moment_transfer,
+        MPOTensor.norm_modularMoment_le,MPOTensor.commute_of_modularMoment_bounded,
+        MPOTensor.CommutingBond.IsEndpointReference.commute_product}
+    \leanok
+    \uses{lem:mpdo_exterior_contraction}
+    For every $N\ge2$ one has $[\rho_N,G_N]=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpdo_joint_recovery,lem:mpdo_reversible_weights,lem:mpdo_power_traces,thm:mpdo_commuting_bond_positive_eta_decomposition}
+    For nonnegative integers $q$, work on the reference support and form
+    \begin{align}
+        m_q(N)&=\tr(G_N^q\rho_NG_N^{-q}\rho_N)
+        =\sum_{i,j}(g_i/g_j)^q|(\rho_N)_{ij}|^2. \notag
+    \end{align}
+    For fixed $q$ the ratios from three sites bound the moment uniformly
+    in $N$. The powers and support inverses of a commuting bond again
+    give commuting bonds. In the incoming and outgoing factors their
+    products have periodic tensors of dimension $d^2$. Contracting
+    alternately with two copies of $M$ gives $Z^2m_q(N)=\tr(T_q^N)$ for
+    a matrix of size $d^4D^2$. Lemma~\ref{lem:mpdo_power_traces} removes
+    the dependence of the bound on $q$. A nonzero entry with $g_i>g_j$
+    contradicts this as $q$ tends to infinity. Hermiticity deals with
+    the reverse order.
+\end{proof}
+
+\begin{theorem}[Uniform Gibbs decomposition for exact fixed points]
+    \label{thm:mpdo_exact_markov_gibbs}
+    \lean{MPOTensor.IsRFPViaTS.exists_markov_gibbs_decomposition,
+        MPOTensor.IsRFPViaTS.exists_markov_gibbs_mpo}
+    \leanok
+    \uses{def:mpdo,def:is_rfp_via_ts,def:mpo_tensor}
+    There is one Hermitian two-site interaction $h$ with commuting
+    translates and a fixed set $\Lambda$ of $1\le r\le d$ distinct
+    positive numbers. For every $N\ge2$,
+    \begin{align}
+        H_N&=\sum_{i=0}^{N-1}h_{i,i+1},&
+        \rho_N&=e^{-H_N}\sum_{\lambda\in\Lambda}\lambda P_{\lambda,N}.
+        \label{eq:mpdo_markov_gibbs}
+    \end{align}
+    The mutually orthogonal Hermitian projections commute with $H_N$
+    and sum to the support projection of $\rho_N$. Their probabilities
+    $\tr(\rho_N P_{\lambda,N})$ are positive and fixed. For each $\lambda$
+    a fixed tensor and virtual insertion give $P_{\lambda,N}$ at all
+    lengths, with bond dimension at most $\sum_{j=1}^r (Dd^2)^j$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mpdo_exterior_contraction,lem:mpdo_joint_recovery,lem:mpdo_reversible_weights,lem:mpdo_reference_commutation}
+    Take $h=-\log B$ on the support and zero on the kernel.
+    Then $e^{-H_N}$ agrees with $G_N$ on its support. By commutation,
+    $Q_N=e^{H_N}\rho_N$ is the relative operator there and vanishes on
+    the complement. Its positive spectrum is independent of length.
+    The insertion $X_*$ also gives joint recovery through one site, so
+    Lemma~\ref{lem:mpdo_reversible_weights} bounds the count by $d$.
+    For $\lambda\in\Lambda$ evaluate
+    \begin{align}
+        p_\lambda(t)&=\frac{t}{\lambda}
+          \prod_{\nu\in\Lambda\setminus\{\lambda\}}
+          \frac{t-\nu}{\lambda-\nu} \notag
+    \end{align}
+    at $Q_N$. The zero at the origin removes the kernel. The projections
+    give~(\ref{eq:mpdo_markov_gibbs}) by the spectral theorem. The
+    unitalized channels carry the projections on the reference support
+    to their three-site counterparts, preserving the faithful weights.
+    Hence $\tr(\rho_N P_{\lambda,N})=\lambda\tr(G_3P_{\lambda,3})>0$.
+    The commuting product for $e^{H_N}$ has bond dimension $d^2$. Stack its
+    tensor with $M$ and take a direct sum of the first $r$ positive
+    powers. The boundary of each summand inserts its polynomial
+    coefficient and corresponding power of $Z^{-1}$ once.
+\end{proof}
+
+The $\lambda$ in~(\ref{eq:mpdo_markov_gibbs}) multiply a Gibbs operator.
+Sector probabilities also contain $\tr(P_{\lambda,N}e^{-H_N})$. The
+vertical structure coefficients in
+Theorem~\ref{thm:mpdo_topological_gibbs_decomposition} concern a different
+decomposition and need not be constant here.
+
+\begin{lemma}[Sharpness on classical copies]
+    \label{lem:mpdo_markov_gibbs_sharp}
+    \lean{MPOTensor.WeightedCopy.tensor,MPOTensor.WeightedCopy.isRFPViaTS,
+        MPOTensor.WeightedCopy.isMPDO,MPOTensor.WeightedCopy.trace_ne_zero,
+        MPOTensor.WeightedCopy.normalized_eq_diagonal,
+        MPOTensor.WeightedCopy.probability_injective,
+        MPOTensor.WeightedCopy.coefficient_lower_bound}
+    \leanok
+    \uses{def:mpdo,def:is_rfp_via_ts,thm:mpdo_exact_markov_gibbs}
+    For every $d\ge1$ there is an exact fixed point on $d$ letters for
+    which every decomposition~(\ref{eq:mpdo_markov_gibbs}) requires at
+    least $d$ coefficients, even on a tail of the lengths.
+\end{lemma}
+\begin{proof}\leanok
+    Use a diagonal virtual tensor with $i+1$ copies of the symbol $(i,i)$,
+    for $0\le i<d$. Tracing out the second letter and the isometry sending
+    $|i\rangle$ to $|ii\rangle$ give the channels on every insertion.
+    The normalized state is diagonal on the constant words $i^N$ with
+    probabilities $p_i$ proportional to $i+1$. These positive eigenvalues
+    are simple. In any such decomposition $H_N$ commutes with the state,
+    so $i^N$ has energy $N e_i$, with $e_i=\langle ii|h|ii\rangle$.
+    Hence $p_i\exp(N e_i)$ belongs to the fixed finite set of coefficients.
+    This forces $e_i=0$ for every $i$, and all $p_i$ belong to the set.
+\end{proof}

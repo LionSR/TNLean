@@ -1,0 +1,834 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\id}{\mathop{\rm id}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{\mathcal M}
+\newcommand{\coarse}{\mathcal C}
+\newcommand{\refine}{\mathcal R}
+\newcommand{\close}{\mathcal J}
+\newcommand{\B}{\mathcal B}
+\title{Commuting Gibbs weights for exact MPDO fixed points\\
+\large A proper-interval Markov argument and a periodic trace test}
+\date{19 November argument, revised proof for review}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Local reversible blocking fixes the quantum Markov structure of every proper
+interval. We close the interval bonds to build a reference operator that can
+be recovered together with the periodic state from three sites. Joint recovery
+bounds the ratios of reference eigenvalues connected by the state. Repetition
+around longer rings forces each such ratio to equal one. This gives a fixed
+commuting interaction and a uniform matrix product representation of
+the spectral projections. The three-site argument gives at most $d^3$
+positive coefficients. An exterior contraction reduces this to $d$, the
+single-site dimension, and includes the two-site ring. A weighted copy
+family makes the bound sharp. The main statement
+including these refinements and the uniform projection bound is also
+proved in Lean.
+\end{abstract}
+
+\section{Statement and scope}
+
+Write $\HH=\C^d$, and fix matrices $M^{ij}\in M_D(\C)$ in a physical
+orthonormal basis. For every $X\in M_D(\C)$ put
+\[
+  \bra{\boldsymbol i}\M_m(X)\ket{\boldsymbol j}
+    =\tr(M^{i_1j_1}\cdots M^{i_mj_m}X),\qquad S_N=\M_N(\one).
+\]
+Assume that $S_N$ is positive semidefinite and nonzero for every $N\ge1$.
+Set $\rho_N=S_N/\tr S_N$. Assume there are fixed completely positive,
+trace preserving (CPTP) maps $\coarse$ from two sites to one and $\refine$
+from one to two, satisfying
+\begin{equation}\label{eq:rfp}
+   \coarse(\M_2(X))=\M_1(X),\qquad
+   \refine(\M_1(X))=\M_2(X) \qquad\text{for every }X.
+\end{equation}
+These are the local equations of \cite[Definition 4.1]{CPSV}.
+We use no canonical-form hypothesis. An insertion need not give a state.
+Under \eqref{eq:rfp} one can check positivity and nonvanishing just at
+length one. Indeed the refinement of Step 1 generates each successive
+$S_N$ by a channel.
+
+\begin{theorem}\label{thm:main}
+There are a Hermitian operator $h$ on $\HH^{\otimes 2}$ and distinct positive
+numbers $\lambda_1,\ldots,\lambda_r$, with $1\le r\le d$, independent of $N$,
+such that for each $N\ge2$, with cyclically ordered edges,
+\begin{align*}
+ H_N&=\sum_{i=1}^N h_{i,i+1},&
+ [h_{i,i+1},h_{j,j+1}]&=0,\\
+ \rho_N&=e^{-H_N}\sum_{a=1}^r\lambda_a P_{a,N},&
+ [P_{a,N},H_N]&=0,\\
+ P_{a,N}^{*}&=P_{a,N},&
+ P_{a,N}P_{b,N}&=\delta_{ab}P_{a,N}.
+\end{align*}
+The universal upper bound $d$ is optimal, even on arbitrarily long rings.
+The projections sum to the support projection of $\rho_N$. The numbers
+$\tr(\rho_N P_{a,N})$ are strictly positive and independent of $N$.
+Each projection family has a fixed matrix product operator (MPO) tensor
+of bond dimension at most $\sum_{j=1}^r(Dd^2)^j$ with a fixed virtual
+insertion.
+\end{theorem}
+
+Theorem~4.15 of \cite{CPSV} gives a related expression under length
+independence of the vertical structure coefficients. Its displayed sum
+has $d$ terms. We retain this count as an upper bound and remove the
+hypothesis on fusion at the state level for $N\ge2$. We make no claim
+about a topological interpretation of the resulting projections.
+The coefficient
+$\lambda_a$ is distinguished from the probability
+$\lambda_a\tr(P_{a,N}e^{-H_N})$ and from a structure coefficient
+$c^{(L)}_{\alpha\beta\gamma}$. In particular the proof gives neither a
+finite quotient preserving arbitrary vertical stacks nor a conclusion about
+bulk chirality.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\subsection*{1. Proper intervals}
+
+Let $E=\sum_i M^{ii}$. Trace preservation in \eqref{eq:rfp} gives
+$\tr((E^2-E)X)=0$ for every $X$, hence $E^2=E$. Consequently
+$Z=\tr S_N=\tr E^N=\tr E>0$ for every $N\ge1$. Cyclicity of the virtual
+trace implies translation invariance. A contiguous interval of $m$ sites
+with $1\le m<N$ has marginal
+\begin{equation}\label{eq:proper}
+  \omega_m=Z^{-1}\M_m(E^{N-m})=Z^{-1}\M_m(E).
+\end{equation}
+This includes intervals crossing the chosen cut, in their cyclic order.
+Thus $\omega_m$ is positive, of trace one, and consistent under deletion of
+either endpoint. It can always be taken from a ring of $m+1$ sites.
+In particular $\omega_m$ and $\rho_m$ have different definitions.
+
+With the remaining physical indices fixed, the operator on any one or two
+successive sites is a closure with the remaining word as insertion, by
+cyclicity. This remains true with the $E$ in \eqref{eq:proper} at the outside
+cut. Linearity and \eqref{eq:rfp} therefore implement each elementary
+contraction and expansion on the whole operator. On an open interval use
+only edges internal to the interval. Disjoint blocks can be treated
+independently, and each sequence can be reversed on the particular states
+involved. In particular adjacent nonempty blocks $A,B$ in a proper interval
+can be reduced to one site each and recovered by a product of channels.
+Mutual information is monotone under local channels in either direction, so
+$I(A:B)_{\omega_{|AB|}}=I(1:2)_{\omega_2}$, where $1,2$ label the two sites.
+Subtracting this from the same identity for $A,BC$ gives
+\[
+  I(A:C\mid B)_{\omega_{|ABC|}}=0
+\]
+whenever the three consecutive blocks are nonempty and their union is proper.
+
+An equivalent entropy proof uses saturation of the area law on the whole
+ring. Transfer one site between the two nonempty parts by contraction and
+expansion. Equality of the mutual informations at cuts $1,2$ on the
+$(m+2)$-ring gives $s_1+s_{m+1}=s_2+s_m$ for $m\ge2$, where
+$s_j=S(\omega_j)$ and $S$ denotes von Neumann entropy. This holds trivially
+for $m=1$. The increments are constant, so
+$s_{a+b+c}+s_b=s_{a+b}+s_{b+c}$ for $b\ge1$ and $a,c\ge0$.
+There is no claim of Markov equality for three blocks exhausting a ring.
+
+\subsection*{2. One site decomposition and a consistent open product}
+
+Apply the exact equality theorem of Hayden, Jozsa, Petz and Winter
+\cite[Theorem 6]{HJPW} to $\omega_3$, obtained for instance from $\rho_4$.
+Work on $\HH_0=\ran\omega_1$. Every relevant state with one-site marginals
+$\omega_1$ is supported on the tensor power of $\HH_0$. Indeed a projection
+$P$ with zero expectation in a positive matrix $X$ satisfies
+$\|P\sqrt X\|_2^2=0$, so $PX=0$. Apply this to each forbidden subspace.
+The theorem supplies one orthogonal decomposition and normalized states
+\[
+  \HH_0=\bigoplus_a L_a\otimes R_a,\qquad
+  \omega_3=\bigoplus_a\pi_a\, F_{1,a}\otimes D_{a,1}
+   \quad\text{on }\HH_0\otimes(L_a\otimes R_a)\otimes\HH_0.
+\]
+Here $F_{1,a}$ acts on the first site and $L_a$, and $D_{a,1}$ on
+$R_a$ and the third site. Delete zero-mass summands. Taking the outside
+traces gives $\omega_1=\bigoplus_a\pi_a\,\ell_a\otimes r_a$ with
+$\pi_a>0$, $\sum_a\pi_a=1$, and $\ell_a,r_a$ faithful states on their
+factors. This also explains how to restrict a decomposition initially
+given on the ambient space.
+
+For $p,q\ge1$, expand the first and last sites of $\omega_3$ to $p,q$
+sites by the channels of Step 1, leaving the middle untouched. With the
+\emph{same} middle splitting this gives
+\begin{equation}\label{eq:split}
+ \omega_{p+1+q}=\bigoplus_a\pi_a F_{p,a}\otimes D_{a,q}.
+\end{equation}
+The formula also holds with an outer length zero by tracing, with
+$F_{0,a}=\ell_a$ and $D_{a,0}=r_a$. It holds at every position because
+the open family is stationary. No uniqueness of the splitting or simultaneous
+choice among different equality witnesses is needed.
+
+In particular $\omega_2$ has the two descriptions
+$\bigoplus_a\pi_a\ell_a\otimes D_{a,1}$ and
+$\bigoplus_b\pi_b F_{1,b}\otimes r_b$. They imply block diagonality at
+both sites. On the $(a,b)$ block the first description factors out
+$\ell_a$ and the second factors out $r_b$. Tracing out both factors and
+dividing by $\pi_a$ defines $B_{ab}\ge0$ on $R_a\otimes L_b$ and yields
+\[
+  \omega_2|_{ab}=\pi_a\ell_a\otimes B_{ab}\otimes r_b,\qquad
+  D_{a,1}=\bigoplus_b B_{ab}\otimes r_b .
+\]
+Thus $T_{ab}=\tr B_{ab}$ obeys $\sum_b T_{ab}=1$ and $\pi T=\pi$.
+For $T_{ab}>0$ put $\sigma_{ab}=B_{ab}/T_{ab}$. Otherwise $B_{ab}=0$,
+and no conditional state is required.
+For example $\sum_b\tr_{L_b}B_{ab}=r_a$ and
+$\sum_a\pi_a\tr_{R_a}B_{ab}=\pi_b\ell_b$.
+
+For $m\ge1$, the split of $\omega_m$ at its last site ends in
+$\pi_a F_{m-1,a}\otimes r_a$ in sector $a$. Equation~\eqref{eq:split}
+at the same position in $\omega_{m+1}$ replaces $r_a$ by $D_{a,1}$.
+This proves by induction, including absence of all off-diagonal sector
+blocks,
+\begin{equation}\label{eq:open}
+  \omega_m=\bigoplus_{a_1,\ldots,a_m}
+     \pi_{a_1}\ell_{a_1}\otimes
+     \bigotimes_{i=1}^{m-1} B_{a_i a_{i+1}}\otimes r_{a_m}.
+\end{equation}
+The tensor order inside a summand is
+$L_{a_1},R_{a_1},L_{a_2},R_{a_2},\ldots,L_{a_m},R_{a_m}$.
+This derivation never divides by a transition probability to extend a path.
+
+\paragraph{An equivalent construction in site coordinates.}
+The following matrix identities implement the same induction without
+choosing conditional states on null sectors. Write $T_{ij;kl}$ for the
+middle-site matrix with entries $\omega_3(i,u,k\,;\,j,v,l)$. From the
+single splitting of $\omega_3$ it is $P_{ij}Q_{kl}$, where in sector $a$
+the first factor is $\pi_a\bra i F_{1,a}\ket j\otimes\one$ and the
+second is $\one\otimes\bra k D_{a,1}\ket l$. Each $P$ commutes with
+each $Q$. Put $X=\sum_iP_{ii}$, $Y=\sum_kQ_{kk}$, so $XY=\omega_1$.
+Let $K_L,K_R$ be the inverses of $X,Y$ on their respective supports,
+each completed with the identity on the kernel. For $A=\omega_2$,
+write $A_{ij}^{\rm l}$ for the slice fixing its left indices and
+$A_{kl}^{\rm r}$ for the slice fixing its right indices. Then
+\[
+ A_{ij}^{\rm l}=P_{ij}Y,\qquad A_{kl}^{\rm r}=XQ_{kl},\qquad
+ T_{ij;kl}=A_{ij}^{\rm l} K_R K_L A_{kl}^{\rm r}.
+\]
+Indeed the last product inserts only the two support projections into
+$P_{ij}Q_{kl}$. They can be moved to the outer sides, where they act
+as identities by the zero-expectation argument for $XY$. In particular
+this proof also works before restricting to $\HH_0$.
+
+Now $A$ commutes with $K_L\otimes\one$ and $\one\otimes K_R$.
+The product $B=A(K_L\otimes K_R)$ is positive. Its translates commute
+because the two matrices $A_{ij}^{\rm l}K_R$ and $A_{kl}^{\rm r}K_L$
+commute for all indices, by taking the adjoint of the formula for
+$T_{ji;lk}$. Expanding only the first site carries this formula to
+every last pair of an open interval. Multiplying the recurrence on
+the outside legs by $K_L$ on the first site and $K_R$ on the last
+gives, by induction starting with $m=2$,
+\begin{equation}\label{eq:scale}
+ \omega_m (K_{L,1}K_{R,m})=\prod_{i=1}^{m-1} B_{i,i+1}.
+\end{equation}
+Equivalently this follows at once from \eqref{eq:open}, since on
+$\HH_0$ the two endpoint weights being removed are $\pi_a\ell_a$
+and $r_b$. This form of the construction uses only matrix products
+and remains valid for singular local marginals.
+
+\subsection*{3. Closing the reference and recovering both operators}
+
+Define the two-site positive operator $B$ by its $(a,b)$ block
+$\one_{L_a}\otimes B_{ab}\otimes\one_{R_b}$ and by zero on the orthogonal
+complement of $\HH_0^{\otimes 2}$. Its translates commute. They preserve
+every site label, and the incoming and outgoing bonds use disjoint factors
+in each sector. Include the unused one-site subspace as a further label
+with zero incident blocks. For $N\ge3$ define
+\begin{equation}\label{eq:ring}
+ G_N=\prod_{i=1}^N B_{i,i+1}
+     =\bigoplus_{\boldsymbol a}\bigotimes_{i=1}^N B_{a_i a_{i+1}},
+ \qquad a_{N+1}=a_1 .
+\end{equation}
+The second expression uses the unitary permutation from site order to
+the edge pairs $(R_{a_i},L_{a_{i+1}})$, including $(R_{a_N},L_{a_1})$.
+In particular $G_N\ge0$ and $\tr G_N=\tr T^N$.
+
+There is a single completely positive (CP) map $\close$ on the ordered
+pair of endpoints (first, last). Project onto their labels $a,b$ and
+discard coherences between outcomes. Leave $R_a,L_b$ alone, trace out
+$L_a,R_b$, and insert $B_{ba}/\pi_a$ on $(R_b,L_a)$, restoring the
+physical order. Give unused outcomes zero output. This is CP by
+compression, partial trace and preparation of a positive matrix. On
+allowed outcomes the weight is $T_{ba}/\pi_a$ times preparation of
+$\sigma_{ba}$, with zero output if $T_{ba}=0$. It need not preserve
+trace. By \eqref{eq:open},
+\[
+  (\close_{\{1,N\}}\otimes\id_{\mathrm{int}})(\omega_N)=G_N .
+\]
+In this equation $\omega_N$ is taken from a \emph{larger} ring. The
+factor $\pi_{a_1}$ cancels exactly, and there is no partition function
+in the definition of $G_N$.
+
+Equivalently, one Kraus operator suffices. In the $(a,b)$ block let
+$D_{ab}=\pi_a r_b\otimes\ell_a$ on the ordered pair $(R_b,L_a)$.
+On these legs use $K_{ab}=B_{ba}^{1/2} (D_{ab}^{+})^{1/2}$ and on the
+other two legs use the identity. Here $+$ means the inverse on the
+support, extended by zero. The direct sum $K$ with zero on unused
+outcomes gives the same closed state by $X\mapsto KXK^*$, since
+$K_{ab}D_{ab}K_{ab}^*=B_{ba}$. The two maps need agree only on the open
+states. This also shows why trace preservation of the closing map
+would be an unnecessary restriction.
+
+There is also a direct check in the matrix coordinates of \eqref{eq:scale}.
+First multiply on the right by $K_L\otimes K_R$ on the endpoints and
+then by the closing bond in the order (last, first). In each step $X$
+and $XA$ are Hermitian with $A\ge0$. Taking adjoints gives $XA=AX$,
+so $XA=\sqrt A X\sqrt A$. Here $A$ includes an identity on the interior.
+Composing these two conjugations gives the one-Kraus operation above
+on the occupied subspace. This argument also applies to the open
+two-site state when the two directed edges are used.
+
+Each directed two-site marginal of $\rho_N$, including $(N,1)$, equals
+$\omega_2$ because $N\ge3$. Its support is the support of $B$ by the
+faithfulness of the endpoint states. Each local kernel projection thus
+annihilates $\rho_N$ by the zero-expectation argument in Step 2.
+Simultaneous diagonalization of the commuting bonds now gives
+\begin{equation}\label{eq:supp}
+ \ran\rho_N\subseteq\ran G_N
+   =\bigcap_i\ran B_{i,i+1}.
+\end{equation}
+In particular the reference is nonzero even when some cyclic label paths
+are forbidden.
+
+Keep the two endpoints fixed. Contract the nonempty interior from $N-2$
+sites to one and reverse the steps with the refinement channel. Denote the
+two CPTP maps by $\Phi_N,\Psi_N$, including identities for $N=3$.
+Step 1 gives the two-way identities for $\rho_N,\rho_3$ and, separately,
+for $\omega_N,\omega_3$. The endpoint map commutes with these operations
+in the sense of tensoring linear maps on disjoint factors, with output
+endpoints relabeled. Consequently
+\begin{equation}\label{eq:recover}
+  \Phi_N(\rho_N,G_N)=(\rho_3,G_3),\qquad
+  \Psi_N(\rho_3,G_3)=(\rho_N,G_N),
+\end{equation}
+where maps act componentwise. In particular $\tr G_N=\tr G_3>0$.
+This trace can exceed one. Neither a normalized closure channel nor a
+separate recovery hypothesis is needed.
+
+\paragraph{A sharper reduction to one site.}
+The preceding argument suffices for the bound $d^3$ on rings of
+length at least three. To improve both the count and the threshold,
+we prove that a single matrix $X_*$, independent of $N$, satisfies
+\begin{equation}\label{eq:insert}
+                     G_N=\M_N(X_*) \qquad(N\ge 2),
+\end{equation}
+where $G_2=B_{12}B_{21}$. The insertion need not be positive.
+Apply \eqref{eq:scale} to an open interval of $N+2$ sites numbered
+$0,1,\ldots,N,N+1$. The product on the right can be ordered with the
+$N-1$ internal bonds first, followed by $B_{0,1}B_{N,N+1}$.
+
+Realign the bond matrix by pairing the two indices at each site,
+\[
+   A_{(i,j),(k,l)}=B_{(i,k),(j,l)}.
+\]
+Choose $U$ with $AUA=A$, for instance the Moore--Penrose inverse.
+On the two extra sites apply the scalar functional
+$F(\ket a\!\bra b\otimes\ket c\!\bra f)=U_{(c,f),(a,b)}$.
+In the remaining order $(N,1)$ the matrix entry from the exterior bonds is
+\[
+ \sum_{a,b,c,f} B_{(r,c),(l,f)}\,U_{(c,f),(a,b)}\, B_{(a,s),(b,j)}
+   =(AUA)_{(r,l),(s,j)}= B_{(r,s),(l,j)} .
+\]
+Thus the contraction replaces the exterior bonds by $B_{N,1}$.
+The interior product passes through unchanged. This works even for
+$N=2$, when the restored edge has the opposite orientation to the
+single internal edge.
+
+On the left of \eqref{eq:scale} this contraction after right
+multiplication is one fixed linear functional on the two exterior
+sites. Each exterior block of $\omega_{N+2}$, with first indices $a,b$
+and last indices $c,f$, equals
+$Z^{-1}\M_N(M^{cf}E M^{ab})$ by cyclicity. Their fixed linear
+combination proves \eqref{eq:insert}. Positivity of this functional
+is immaterial. The contracted operators are positive by construction.
+
+Use the block channels from Step 1 on all three sites of the pair
+$(\rho_3,G_3)$. By \eqref{eq:insert} these channels reduce the pair to
+$(\rho_1,\M_1(X_*))$ and recover it exactly. In particular
+$G_*=\M_1(X_*)$ is positive, with $\ran\rho_1\subseteq\ran G_*$
+by applying the contraction to $\rho_3\le cG_3$ for some finite $c$.
+There is no need to interpret $G_*$ as a one-site Hamiltonian with a
+self-edge.
+
+For $N=2$ use the same insertion to identify the pair
+$(\rho_2,G_2)$ with the refinement of $(\rho_1,G_*)$. Going through
+one site in both directions proves \eqref{eq:recover} also for $N=2$.
+Applying the channel from three sites to two to $\rho_3\le cG_3$ gives
+$\rho_2\le cG_2$, hence \eqref{eq:supp}. This is where the two-site
+case differs from the longer rings. We never identify $\rho_2$ with
+$\omega_2$. With the two oppositely oriented edges, the product basis
+of \eqref{eq:ring} and every subsequent argument apply unchanged.
+
+\subsection*{4. A finite-dimensional reversibility lemma}
+
+We give the argument in full to specify the required modular invariance.
+For the general sufficiency theory see \cite{Jencova}. On the support
+spaces the reference matrices are positive definite. The channels in
+\eqref{eq:recover} restrict to channels between these spaces. Indeed
+$0\le X\le cG$ implies $0\le\Phi(X)\le c\Phi(G)$, and the positive
+matrices supported on $G$ span that full matrix algebra. Restriction
+and compression therefore preserve both complete positivity and trace.
+Equation~\eqref{eq:supp} retains both states.
+
+\begin{lemma}\label{lem:weights}
+Suppose $\Phi,\Psi$ are CPTP maps in opposite directions and
+$\Phi(G)=K$, $\Psi(K)=G$ with $G,K>0$. Put
+\[
+ A(X)=K^{-1/2}\Phi(G^{1/2}XG^{1/2})K^{-1/2},\qquad
+ D(Y)=G^{-1/2}\Psi(K^{1/2}YK^{1/2})G^{-1/2}.
+\]
+The maps $A,D$ restrict to mutually inverse $*$-isomorphisms between
+$\mathrm{Fix}(DA)$ and $\mathrm{Fix}(AD)$. For $AX=Y$, $DY=X$ they
+identify the spectra as sets and intertwine
+$\Delta_G X=GXG^{-1}$ and $\Delta_K Y=KYK^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Both maps are unital CP. With $f_G(Z)=\tr(GZ)$ and $f_K$ defined
+likewise, trace preservation gives $f_K A=f_G$ and $f_G D=f_K$.
+These are faithful positive functionals, generally nontracial.
+The Schwarz inequality makes $A,D$ contractions for the Hilbert norms
+$\|Z\|_G^2=f_G(Z^*Z)$ and $\|\cdot\|_K$.
+For a reversible pair $X,Y$ both inequalities are equalities.
+The positive defect $A(X^*X)-Y^*Y$ has zero $f_K$ and vanishes.
+Apply the same argument to the adjoint pair and to $D$.
+Equality places $X$ in the multiplicative domain of $A$.
+Indeed expand the Schwarz defect at $X+tZ$ for real $t$.
+The constant term is zero, so the linear term vanishes after testing
+against every vector. Substituting $iZ$ also separates the cross terms.
+Using $X^*$ as well gives, for every $Z$,
+\[
+  A(XZ)=Y A(Z),\qquad A(ZX)=A(Z)Y .
+\]
+Thus products and adjoints of reversible pairs are reversible and the
+two unital fixed spaces form $*$-algebras. For an explicit spectral
+test, apply the first identity to $(z\one-X)^{-1}$ whenever it exists.
+Its image is a right inverse of $z\one-Y$, hence an inverse in finite
+dimensions. The reverse implication uses $D$.
+
+Set $U=\Delta_G X$, $V=\Delta_K Y$. Cyclicity gives
+$f_G(ZU)=f_G(XZ)$ and similarly for $K$. Consequently
+\[
+ f_K(A(Z)V)=f_K(Y A(Z))=f_G(XZ)=f_G(ZU).
+\]
+At $Z=U^*$ this says $\langle A(U),V\rangle_K=\|U\|_G^2$.
+The reverse identity holds with $D,V,U$ exchanged. Contractivity gives
+$\|A(U)-V\|_K^2\le\|V\|_K^2-\|U\|_G^2$, and the reverse bound has the
+opposite right hand side. Both squared distances vanish. Hence $A(U)=V$
+and $D(V)=U$. This proof uses reversibility and the weights throughout.
+\end{proof}
+
+Define $Q_N=G_N^{-1/2}\rho_NG_N^{-1/2}$ on the reference support, extending
+by zero when acting on the ambient space. By \eqref{eq:recover} these
+matrices are a reversible pair under the unitalized maps. Their spectra
+\emph{on the supports} agree with that of $Q_3$, including a possible
+zero. In particular the distinct positive values form a nonempty set
+$\Lambda$ with $|\Lambda|\le\operatorname{rank}G_3\le d^3$.
+
+Applying Lemma~\ref{lem:weights} once more to the last pair of Step 3
+proves the stronger bound
+\[
+  1\le |\Lambda|
+    \le \operatorname{rank}G_*\le d.
+\]
+Only the rank of the support of the one-site reference enters this
+argument. No faithfulness on the ambient one-site space is required.
+
+Let $F=\{u/v:u,v\in\spec(G_3),\ u,v>0\}$. In a reference eigenbasis
+$\Delta_G$ acts on entry $(i,j)$ by multiplication by $g_i/g_j$.
+Thus $p(t)=\prod_{s\in F}(t-s)$ annihilates $\Delta_{G_3}$ on its
+matrix space. The lemma gives $p(\Delta_{G_N})Q_N=0$ by transport in
+the reverse direction. A nonzero entry of $Q_N$ can only connect a
+ratio in $F$. The corresponding entry of $\rho_N$ is multiplied by
+$\sqrt{g_i g_j}>0$, so the same test applies to it. Equivalently all
+logarithmic frequencies belong to the finite set $\log F$. Functional
+calculus on the finite ratio set also intertwines
+$\Delta^{it}$ for every real $t$.
+
+\subsection*{5. Repetition across the seam}
+
+Choose for each $B_{ab}$ an orthonormal eigenbasis on its support.
+The positive-eigenvalue basis of \eqref{eq:ring} consists of label
+cycles together with one such vector on every edge. Its eigenvalue is
+the product of the edge eigenvalues. Repeat two choices of these data
+$k$ times to get vectors $u^{[k]},v^{[k]}$ on $kN$ sites. Reconnect
+the last right factor of each copy to the first left factor of the
+\emph{next} copy. This is generally different from taking the tensor
+power of a closed-ring vector. Every edge still has the prescribed
+labels and vector, so the two new eigenvalues are $g_u^k,g_v^k>0$.
+
+For clarity, use site bases $\ket{a,\ell,r}$ in the chosen splitting,
+transforming the physical entries of $M$ once into that basis.
+Write $a_i,b_i$ for the bra and ket labels and $u_i,v_i$ for their
+edge wave functions. Define a rectangular transfer matrix
+\[
+ (W_i)_{(p,\ell,\ell'),(q,t,t')}
+   =\sum_{r,r'}\overline{u_i(r,t)}\,v_i(r',t')\,
+       (M^{(a_i,\ell,r),(b_i,\ell',r')})_{pq}.
+\]
+Here $t,t'$ belong to the next left factors, and $p,q$ range over the
+virtual space. Multiplication contracts every internal index and
+$W=W_1\cdots W_N$ is square by cyclicity. Taking the trace across the
+reconnected seam gives exactly
+\begin{equation}\label{eq:repeat}
+ \bra{u^{[k]}}\rho_{kN}\ket{v^{[k]}}=Z^{-1}\tr(W^k).
+\end{equation}
+In general $\tr(W^k)\ne(\tr W)^k$. If all sufficiently large traces
+vanished, some $W^m$ would have vanishing power sums in every positive
+degree. Newton's identities would make $W^m$ nilpotent, hence $W$
+nilpotent and $\tr W=0$. Thus a nonzero original entry survives for
+unbounded $k$. By Step 4, $(g_u/g_v)^k\in F$ on that subsequence.
+A positive number different from one has distinct positive integer
+powers, equivalently a nonzero log difference grows linearly under
+repetition. It follows that $g_u=g_v$. By \eqref{eq:supp} there are
+no further entries to check, proving $[\rho_N,G_N]=0$.
+
+\paragraph{An alternative using only traces.}
+There is a second way to avoid any choice of eigenvectors across ring
+lengths. For integral $q\ge0$ take the moment
+\[
+ m_q(N)=\tr\bigl(G_N^q\rho_N(G_N^+)^q\rho_N\bigr)
+       =\sum_{u,v}(g_u/g_v)^q|\rho_N(u,v)|^2.
+\]
+All indices lie in the support. Step 4 gives the bound
+$\max(1,\max F)^q\tr(\rho_N^2)\le\max(1,\max F)^q$.
+Both $G_N^q$ and $(G_N^+)^q$ have periodic tensors of bond dimension
+at most $d^2$, uniformly in $q$. For $q>0$ take the local powers of $B$
+and $B^+$ and use the incoming and outgoing factorization in the proof
+of Proposition~\ref{prop:mpo}. For $q=0$ use the identity.
+Stacking these tensors alternately with $M$ and tracing the physical
+legs gives a matrix $T_q$ of size at most $d^4D^2$ with
+$\tr(T_q^N)=Z^2 m_q(N)$ for every $N\ge2$.
+
+If the tail of the power traces of a finite matrix is bounded, all
+its eigenvalues lie in the closed unit disk. Indeed the traces are
+$\sum_z n_z z^N$ over distinct eigenvalues, with positive integral
+multiplicities $n_z$. To isolate $z$, apply the product of the
+forward-shift differences $f(N)\mapsto f(N+1)-w f(N)$ over all
+$w\ne z$. These differences preserve boundedness and leave a nonzero
+constant times $z^N$. Consequently
+$Z^2 m_q(N)\le d^4D^2$ independently of $q$. At fixed $N$ a nonzero
+entry with $g_u>g_v$ would violate this bound as $q\to\infty$.
+Hermiticity handles the reverse inequality. This proves commutation
+using ordinary periodic traces alone.
+
+\subsection*{6. Local logarithms and spectral projections}
+
+Let $S$ denote the support projection of $B$ and put
+$\widehat B=B+\one-S$, $h=-\log\widehat B$. This fills the zero
+eigenvalues by one before taking the logarithm. All translates of $h$
+commute by functional calculus. With $S^{\rm ref}_N=\prod_i S_{i,i+1}$
+we have
+\[
+ e^{-H_N}=\prod_i\widehat B_{i,i+1},\qquad
+ G_N=e^{-H_N}S^{\rm ref}_N,\qquad
+ G_N^+=e^{H_N}S^{\rm ref}_N ,
+\]
+where $+$ denotes the Moore--Penrose inverse. By support and Step 5,
+$\rho_N$ commutes with $e^{-H_N}$, hence with its Hermitian logarithm.
+In particular the zero extension of $Q_N$ satisfies
+\[
+  Q_N=G_N^+\rho_N=e^{H_N}\rho_N,\qquad [Q_N,H_N]=0 .
+\]
+For $\lambda\in\Lambda$ take the real polynomial
+\[
+ p_\lambda(t)=\frac{t}{\lambda}
+   \prod_{\nu\in\Lambda\setminus\{\lambda\}}
+     \frac{t-\nu}{\lambda-\nu},\qquad
+ P_{\lambda,N}=p_\lambda(Q_N).
+\]
+Its zero at the origin removes the kernel, including the unused ambient
+space. The spectral theorem gives mutually orthogonal Hermitian
+projections commuting with $H_N$, with sum the support of $Q_N$, also
+the support of $\rho_N$. Since $Q_N=\sum_\lambda\lambda P_{\lambda,N}$,
+multiplication by $e^{-H_N}$ gives the claimed equality, with no residual
+length-dependent scalar. In particular
+$\sum_\lambda\lambda\tr(P_{\lambda,N}e^{-H_N})=1$.
+
+For these spectral projections even the probabilities are independent
+of $N$, though they usually differ from $\lambda$. Indeed on the
+reference support the unital maps of Lemma~\ref{lem:weights} transport
+$p_\lambda(Q_N)$ to $p_\lambda(Q_3)$ by multiplicativity. They preserve
+the weighted functionals, so
+\[
+ \tr(\rho_N P_{\lambda,N})=\lambda\tr(G_N P_{\lambda,N})
+    =\lambda\tr(G_3P_{\lambda,3}).
+\]
+The last weight is positive because $P_{\lambda,3}$ is nonzero on the
+reference support and $G_3$ is faithful there. The weights sum to one by
+the support identity. This conclusion concerns these spectral sectors.
+
+\begin{proposition}[Uniform MPOs]\label{prop:mpo}
+Each $P_{\lambda,N}$ is generated by a single site tensor with a single
+fixed virtual insertion. One possible bond bound is
+$\sum_{j=1}^{|\Lambda|}(D d^2)^j$.
+\end{proposition}
+\begin{proof}
+The operator $B^+$ belongs to the tensor product of the outgoing and
+incoming site algebras. On $\HH_0$ these are respectively
+$\bigoplus_a \one_{L_a}\otimes\B(R_a)$ and
+$\bigoplus_a \B(L_a)\otimes\one_{R_a}$, extended by zero off $\HH_0$.
+They commute with one another. Expanding in a basis of the first gives
+$B^+=\sum_{s=1}^q U_s\otimes V_s$ with $q\le d^2$. Simultaneous
+diagonalization gives $G_N^+=\prod_i(B^+)_{i,i+1}$. Its periodic MPO
+has site operator $V_s U_t$ for incoming and outgoing indices $s,t$.
+This also handles the seam because $[U_t,V_s]=0$. Stack with the given
+tensor $M$ by contracting the intermediate physical index to get the
+product with $S_N$. Inserting $Z^{-1}\one$ produces $Q_N$. Stack $j$
+copies for its $j$th power and take the direct sum over positive degrees
+of $p_\lambda$. On the $j$th block insert the scalar coefficient of
+$t^j$ times $Z^{-j}\one$ once. This proves the bound, without a scalar
+being raised to the $N$th power. One can equally use $e^h$ in place
+of $B^+$. Adjoin the unused site subspace as a separate scalar block
+in both site algebras and take the unital functional calculus,
+which keeps $e^h$ in the same tensor product of commuting algebras.
+Its cyclic product is $e^{H_N}$ and gives the same $Q_N$ after
+multiplication by $\rho_N$.
+\end{proof}
+This proves the existence assertions of Theorem~\ref{thm:main}.
+Proposition~\ref{prop:sharp} below proves optimality.
+
+\paragraph{Two further consequences.}
+The proof gives a more precise estimate for an individual tensor.
+On the support of $G_*$ the relative operator is an invertible
+congruence of $\rho_1$, so it has rank $\operatorname{rank}\rho_1$.
+Counting its distinct positive eigenvalues gives
+$r\le\operatorname{rank}\rho_1$.
+Also, if $\tr(W^N)=c$ for all large $N$, then $c$ is the algebraic
+multiplicity of the eigenvalue one, possibly zero. Apply the shift
+differences in Step 5 to $\tr(W^N)-c$ to isolate the coefficient of
+$1^N$. In particular the common reference trace $\tr G_N=\tr T^N$
+is a positive integer bounded by the number of labels. These two
+refinements are analytic corollaries of the proof.
+
+\section{Examples and tests of the hypotheses}
+
+\paragraph{Product states.}
+For a density matrix $\tau$, take the scalar tensor $M^{ij}=\tau_{ij}$.
+Partial trace and appending $\tau$ give \eqref{eq:rfp}. Put
+$B=\tau\otimes S_\tau$ with $S_\tau$ the support projection of $\tau$.
+Then $G_N=\rho_N=\tau^{\otimes N}$ and
+$\Lambda=\{1\}$. Zero eigenvalues simply restrict the sole projection.
+
+\paragraph{Classical and coherent copy sectors.}
+A diagonal copy tensor with $m_a$ identical virtual copies for letter $a$
+gives $\rho_N=\sum_a p_a\proj{a^N}$ with $p_a=m_a/\sum_b m_b$.
+Copying the classical label and discarding a repeated label give the
+channels. Here $G_N=\sum_a\proj{a^N}$, so $\tr G_N$ is the number of
+labels and $\Lambda$ consists of the distinct $p_a$. Arbitrary real
+mixture weights cannot simply be placed at every site of an ordinary
+trace tensor. In this example multiplicities realize the stated rational
+weights without an insertion.
+
+For the coherent two-letter copy state use
+$M^{ij}=\proj{(i,j)}$ on the four-dimensional virtual space. The
+two-site closure is the one-site closure conjugated by the isometry
+$\ket i\mapsto\ket{ii}$. A channel inverse on the code is obtained by
+compressing and preparing a fixed state on the complement. Thus $\rho_N$
+projects onto $(\ket{0^N}+\ket{1^N})/\sqrt2$. The reference is the sum
+of the two classical copy projections and $\Lambda=\{1\}$. This is the
+physical GHZ family of the bond-two singleton in TNLean, whose exhibited
+vertical coefficient is $2^{-L/2}$. Its full three-site state has
+$I(1:3\mid2)=\log 2$, although the three-site marginal of every longer
+ring has zero conditional mutual information. The restriction to proper
+intervals is essential.
+
+This example also shows why the output MPO may need a boundary insertion.
+The rank-one support projection is the normalized GHZ state itself.
+Its entry between all-zero words is $1/2$ at every length. A single
+ordinary periodic tensor $A$ for this projection would have
+$\tr((A^{00})^N)=1/2$ on a tail, contradicting the integrality just
+proved. Even a finite sum of such ordinary periodic families is ruled
+out, since the direct sum of their tensors would give one such tensor.
+
+A weighted coherent variant assigns $m_{ij}$ diagonal virtual copies to
+the letter $(i,j)$, for an integral positive semidefinite matrix $m$
+with nonnegative entries and strictly positive diagonal. The same
+isometry gives both channels. The normalized state on the copy space is
+$m/\tr m$ and $G_N$ is the identity on that space. For
+$m=\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)$,
+the two coefficients are $(3\pm\sqrt5)/6$.
+
+\begin{proposition}[Sharpness for every choice of interaction]\label{prop:sharp}
+For classical copies with $d$ distinct positive integer multiplicities,
+every decomposition of the form in Theorem~\ref{thm:main}, even one
+required only for sufficiently large $N$, uses at least $d$ coefficients.
+\end{proposition}
+\begin{proof}
+Write $\Lambda'$ for any finite coefficient set and $h'$ for the fixed
+interaction, with total Hamiltonian $H'_N$. The decomposition implies
+$[H'_N,\rho_N]=0$. The eigenvalue $p_a$ of $\rho_N$ is simple, so
+$\ket{a^N}$ is an eigenvector of $H'_N$ with eigenvalue
+$N e_a$, where $e_a=\bra{aa}h'\ket{aa}$. Therefore
+\[
+  p_a e^{N e_a}\in\Lambda'
+\]
+because the nonzero spectrum of $e^{H'_N}\rho_N$ is contained in
+$\Lambda'$ by orthogonality of the projections. If $e_a\ne0$ these
+values are all distinct, a contradiction. Thus $e_a=0$ and every
+$p_a$ belongs to $\Lambda'$. This also proves optimality when the
+interaction terms need not commute with each other.
+\end{proof}
+
+\paragraph{Weighted dimers.}
+For a normalized state $\sigma$ on $R\otimes L$ put one copy on every
+$(R_i,L_{i+1})$. The site tensor is obtained by the outgoing and incoming
+operator expansion used in Proposition~\ref{prop:mpo}. On a two-site
+closure the inner bond is always $\sigma$ and the remaining registers
+carry the boundary operator. Discarding and re-inserting that bond
+implements \eqref{eq:rfp}. Here $G_N=\rho_N$ and $\Lambda=\{1\}$.
+In the rescaling-stable dimer of TNLean the bond on the copy subspace
+$\ket{00},\ket{11}$ is
+$\frac1{32}\left(\begin{smallmatrix}16&9\\9&16\end{smallmatrix}\right)$.
+The eigenvalues are $25/32,7/32$ and the exhibited coefficient
+$1+(7/25)^L$ varies. The bond eigenvalues contribute to $h$.
+
+For a seam test, tensor this dimer with the weighted coherent example
+just given. Choose the first copy letter throughout and the edge vector
+$(\ket{00}+\ket{11})/\sqrt2$ on all bonds. Write $a=25/32$.
+For a three-site block repeated twice, \eqref{eq:repeat} gives
+$2a^6/3$ while the incorrect expression $(\tr W)^2/Z$ gives $4a^6/3$.
+The tensor square of the already closed vector gives yet another
+answer, $2a^4\tr(\sigma^2)/(3\cdot4)$, since the four unchanged edges
+supply $a^4$ and the two crossed edge contractions supply
+$\sum_{ij}|\sigma_{ii,jj}|^2/4$. Thus even a diagonal matrix element
+detects both possible errors in the repetition argument.
+
+\paragraph{A global constraint and a weighted nonabelian example.}
+For a group of order $n$ let $U_g$ be its left regular representation.
+Use $M^{gh}=\delta_{gh}U_g/n$. Coarsening reads two letters and outputs
+their ordered product. Refinement reads the product and chooses uniformly
+among its $n$ factorizations. Substitution verifies both equations for
+every insertion. The state is uniform on strings of product $e$, with
+each proper marginal maximally mixed. Thus $G_N=n^{-N}\one$ and the sole
+coefficient is $n$, although the corresponding probability is one.
+
+A weighted version on registers $L,R,f$ uses
+$\Pi_b=\proj{\phi_b}$, $\ket{\phi_b}=n^{-1/2}\sum_r\ket{r,rb}$
+on $(R_i,L_{i+1})$, and a positive probability vector $w$ on the group.
+In the orthogonal flag and bond basis the weight of a string is
+\[
+  n^{1-N}\one_{\{f_1 b_1\cdots f_N b_N=e\}}\prod_i w_{b_i}.
+\]
+Indeed the regular-representation matrices for $f_i b_i$ give the
+constraint by their trace. More explicitly take the tensor with incoming
+index $(r,s,p)$, outgoing index $(t,u,q)$, and site operator
+\[
+ n^{-2}\sum_{b,f} w_b (U_{bf})_{pq}
+    \ket{rb}\!\bra{sb}_L\otimes\ket t\!\bra u_R\otimes\proj f .
+\]
+Each inner contraction supplies $n\Pi_b$ and places $b$ between the two
+flags. Reading this orthogonal inner bond and replacing $f,b,f'$ with
+$fbf'$ contracts the closures. For a given output $g$ refine with
+probability $w_b/n$ on each triple $fbf'=g$, preserving the outside
+registers. This verifies \eqref{eq:rfp} including arbitrary outside
+indices. Complete the readout arbitrarily on the unused subspace.
+The reference drops the constraint and uses the factor $n^{-N}$.
+Indeed summing a missing flag removes the constraint, and the exposed
+halves of every $\Pi_b$ are maximally mixed. Again $\Lambda=\{n\}$.
+For $S_3$ take $w_e=1/2$ and $w_b=1/10$ otherwise. The intermediate
+bond in two successive flag blocks has amplitude $w_b/n$ with target
+$fbf'$, so in a stack of height $L$ it contributes $(w_b/n)^L$ before
+vertical normalization. This distinction survives for noncommuting
+flags. For example take $f=(12)$, $b=(23)$, $f'=b^{-1}f^{-1}$ and
+$b'=e$. Then $fbf'b'=e$ while $ff'bb'\ne e$. Reordering the flags and
+the bonds would remove an allowed configuration.
+
+\paragraph{Ising boundary.}
+The Ising boundary tensor in TNLean has $d=D=160$ and positive input
+weights $w_1,w_\psi,w_\sigma$. Its verified fusion formula has coefficient
+$\sum_b w_b^L N_{fbf'}^c$ with
+$N_{fbf'}^c=\sum_e N_{fb}^e N_{ef'}^c$. In particular for
+$f=1$, $f'=c=\sigma$ the coefficient is $w_1^L+w_\psi^L$.
+The same construction proves the two local channel equations, positivity
+and unit trace for all positive lengths. Hence the theorem applies even
+when this sum varies. This is a check of the hypotheses, without a
+numerical diagonalization of the Ising reference.
+
+\paragraph{Two negative controls.}
+For $0<p<1$ the tensor
+$M^{ij}=\tfrac12\operatorname{diag}(\delta_{ij},p X_{ij})$ with $X$ the
+Pauli flip gives $2^{-N}(\one+p^N X^{\otimes N})$, as in
+\cite[Section V]{Kato}. All proper marginals are product, $E^2=E$, and
+the ring mutual information is independent of the cut. For the second
+virtual coordinate projection, the trace norms of the one- and two-site
+closures are $p$ and $p^2$. A CPTP map cannot send the latter Hermitian
+operator to the former. The relative eigenvalues for the product reference
+are $1\pm p^N$. Proper Markov structure alone does not give Step 4.
+
+In fact no alternative fixed two-site interaction can rescue the
+conclusion on a tail of lengths. Suppose such a decomposition exists
+and put $A_N=H_N-N\log(2)\one$. The matrix
+$e^{A_N}(\one+p^N X^{\otimes N})$ has spectrum in the fixed finite
+positive coefficient set, since the state has full rank. The two
+factors commute and the second has spectrum in $[1-p,1+p]$.
+Thus $\|A_N\|$ is uniformly bounded. For any product of unit vectors
+$v$ on $m\ge2$ sites the expectation of $A_{km}$ in $v^{\otimes k}$
+is $k\bra v A_m\ket v$. This includes the joining edges because $v$
+is a product over individual sites. Taking $k$ arbitrarily large forces
+the expectation to vanish. Single-site pure projections span the
+Hermitian matrices over the reals, and so their tensor products span
+the Hermitian matrices on the ring. Hence $A_m=0$. Both $1+p^N$ and
+$1-p^N$ would then have to lie in the same finite set for all large
+$N$, which is impossible.
+
+Also let $W=\operatorname{diag}(1,i)$. Its trace is nonzero and
+$\tr(W^2)=0$. This rules out a proof requiring survival at every repetition.
+If a boundary insertion is allowed in the \emph{input}, even eventual
+vanishing is possible, for example $W=\ket0\!\bra1$ with insertion
+$\ket1\!\bra0$. Step 5 uses ordinary trace closure of the input tensor.
+
+\section{Relation to earlier results}
+
+The equality characterization used in Step 2 is \cite[Theorem 6]{HJPW}.
+The local channel equations and the conditional Gibbs statement appear
+in \cite[Definition 4.1 and Theorem 4.15]{CPSV}.
+Kato discusses the additional condition in \cite[Eq.~(8)]{Kato} and
+studies exact renormalization flows. Our construction gives a reference
+at a fixed point. Whether a prescribed factor $\Omega^{(L)}$ of a more
+general flow has a local Gibbs form is a separate question
+\cite[Theorem 2 and discussion after Fig.~8]{Kato}.
+Liu et al.\ \cite[Section VI]{Liu}
+treat nonsimple examples in a study of parent Lindbladians.
+Weighted reversibility is part of the established theory of sufficient
+channels \cite{Jencova}. The proposed contribution here is the
+Markov endpoint construction, the exterior contraction and the
+periodic trace argument to remove the length-independence condition from a state-level
+decomposition. These comparisons do not establish priority.
+
+\begin{thebibliography}{9}
+\bibitem{CPSV} J.~I.~Cirac, D.~P\'erez-Garc\'ia, N.~Schuch and F.~Verstraete,
+\emph{Matrix product density operators: Renormalization fixed points and
+boundary theories}, Ann. Phys. \textbf{378} (2017), 100--149,
+\href{https://arxiv.org/abs/1606.00608}{arXiv:1606.00608}.
+\bibitem{HJPW} P.~Hayden, R.~Jozsa, D.~Petz and A.~Winter,
+\emph{Structure of states which satisfy strong subadditivity of quantum
+entropy with equality}, Commun. Math. Phys. \textbf{246} (2004), 359--374,
+\href{https://arxiv.org/abs/quant-ph/0304007}{arXiv:quant-ph/0304007}.
+\bibitem{Jencova} A.~Jen\v{c}ov\'a,
+\emph{Reversibility conditions for quantum operations},
+\href{https://arxiv.org/abs/1107.0453}{arXiv:1107.0453}.
+\bibitem{Kato} K.~Kato,
+\emph{Exact renormalization group flow for matrix product density operators},
+\href{https://arxiv.org/abs/2410.22696}{arXiv:2410.22696}.
+\bibitem{Liu} Y.~Liu, A.~Ruiz-de-Alarc\'on, G.~Styliaris, X.-Q.~Sun,
+D.~P\'erez-Garc\'ia and J.~I.~Cirac,
+\emph{Parent Lindbladians for matrix product density operators},
+\href{https://arxiv.org/abs/2501.10552}{arXiv:2501.10552}.
+\end{thebibliography}
+\end{document}
