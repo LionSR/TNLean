@@ -46,27 +46,11 @@ Section~\ref{sec:app_wielandt_exact_word_support}.
     \tninline{ \tn{ A^{[L]} : up[heavy] } = \tn{ A & A & \cdots & A } }.
 \end{proof}
 
-\begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
-    \leanok
-    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,
-        lem:word_span_le_blockTensor}
-    If the blocked tensor $A^{[L]}$ satisfies
-    $S_n(A^{[L]})=\MN{D}$, then $S_{nL}(A)=\MN{D}$.
-    In particular, $A$ is $L$-block injective if and only if $A^{[L]}$ is
-    one-site injective.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By (\ref{eq:mps_blocked_tensor}), words of length $n$ in $A^{[L]}$ are words of length $nL$ in $A$, so
-    $S_n(A^{[L]})\subseteq S_{nL}(A)$, with equality for $n=1$.
-\end{proof}
-
 \begin{lemma}[Bounded injective blocking for left-canonical normal tensors]%
     \label{thm:bounded_injective_blocking_normal_left_canonical}
     \lean{MPSTensor.exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical}
     \leanok
-    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,lem:blocking_transfer,thm:wielandt_general,thm:wielandt_proposition_three}
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,thm:wielandt_general,thm:wielandt_proposition_three}
     As the bounded form of the quantum Wielandt input in
     \cite[Section~II]{Cirac2016MPDO_arXiv} (with the index estimate
     of~\cite[Theorem~1]{Sanz2010Quantum} and the left-canonical hypothesis of
@@ -83,7 +67,7 @@ Section~\ref{sec:app_wielandt_exact_word_support}.
     $\iota(A)\le(D^2-\krausrk(A)+1)D^2$.
     Trace preservation gives a nonzero Kraus operator, so
     $\krausrk(A)\ge1$ and the bound is at most $D^4$.
-    Take $L=\iota(A)$ and apply Lemma~\ref{lem:blocking_transfer}.
+    Take $L=\iota(A)$ and apply Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
 \end{proof}
 
 \begin{theorem}[Exact quantum-Wielandt blocking length]
@@ -367,7 +351,7 @@ $D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least 
     fixed-length vector spreading, it yields matrix spanning via
     Lemma~\ref{thm:lemma2b_assembly}. Fullness of $S_N(A)$ is equivalent to
     injectivity of $\Gamma_N$ and to one-site injectivity of the blocked tensor
-    $A^{[N]}$ (Lemma~\ref{lem:blocking_transfer}).
+    $A^{[N]}$ (Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}).
 \end{remark}
 
 \section{Primitive MPS tensors}

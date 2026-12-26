@@ -1380,7 +1380,7 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
         MPSTensor.commute_parentRingInteraction_term_blockKron,
         MPSTensor.commute_hamiltonian_parentRingInteraction_blockKron}
     \leanok
-    \uses{def:gauge_equiv,def:physical_rotation,def:parent_interaction,def:parent_hamiltonian}
+    \uses{def:gauge_equiv,def:rotate_physical,def:parent_interaction,def:parent_hamiltonian}
     Let $U$ be a unitary on the physical space, and suppose the physical
     rotation of $A$ by $U$ is gauge equivalent to $A$.  The canonical
     parent interaction of range $L$ commutes with $U^{\otimes L}$.
@@ -1395,7 +1395,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
 
 \begin{definition}[Ordered interactions with common periodic ground spaces]
     \label{def:spt_ordered_interaction_path}
-    \lean{MPSTensor.orderedGappedInteractionPath}
+    \lean{MPSTensor.orderedGappedInteractionPath,
+        MPSTensor.isGapped_hamiltonian_translationInvariant_add_smul_sub}
     \leanok
     \uses{def:spt_common_space_gapped_path}
     Let $a,b$ be positive two-site interactions on one physical space,
@@ -1404,8 +1405,8 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     have the same nonzero ground space at zero energy, and both commute
     with the same on-site symmetry. If $H_N(a)$ has a spectral gap
     at least $\delta>0$ for all $N\geq2$, then $h_\gamma=a+\gamma(b-a)$, $0\leq\gamma\leq1$,
-    is a symmetric gapped interaction path from $a$ to $b$, with a
-    positive gap uniform in $\gamma$ and $N$. It compares independent-bond and
+    is a symmetric gapped interaction path from $a$ to $b$, along which
+    every $H_N(h_\gamma)$ with $N\geq2$ has gap at least $\delta$. It compares independent-bond and
     canonical parent interactions in the fixed-point construction
     \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{definition}

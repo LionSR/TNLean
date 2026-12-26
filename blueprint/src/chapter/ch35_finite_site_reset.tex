@@ -367,20 +367,6 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
 
 \section{Support and entropy after the reset}
 
-\begin{lemma}[A supported unitary and the mutual information of untouched sets]
-    \label{lem:lattice_supported_unitary_entropy}
-    \leanok
-    \uses{thm:al_amp_entropy_comparison}
-    Let $X,J\subseteq\Lambda$ be disjoint on a finite lattice $\Lambda$ with local space $\C^q$, and let $\varphi,\eta$ be unit vectors with $I_\eta(X:J)=0$. If $U$ is a unitary supported on $S\subseteq\Lambda\setminus(X\cup J)$, then $U=\id_X\otimes U_2$ on $\mathcal H_X\otimes\mathcal H_{\Lambda\setminus X}$ and
-    \begin{align}
-        I_\varphi(X:J) & \le8\sqrt{\lVert U\varphi-\eta\rVert}\,\log(e\,q^{|X|}).
-        \label{eq:lattice_supported_unitary_entropy}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Since $S\cap(X\cup J)=\varnothing$, $U=\id_{X\cup J}\otimes U'$ preserves the $(X,J)$ marginal, so $I_\varphi(X:J)=I_{U\varphi}(X:J)$, and continuity of mutual information against $\eta$ (with $I_\eta(X:J)=0$ and $\dim\mathcal H_X=q^{|X|}$) yields (\ref{eq:lattice_supported_unitary_entropy}).
-\end{proof}
-
 \begin{lemma}[Operators on paired sites act on both replicas]
     \label{thm:peps_reset_paired_support}
     \lean{ManyBody.reindex_replicaPairEquiv_place,

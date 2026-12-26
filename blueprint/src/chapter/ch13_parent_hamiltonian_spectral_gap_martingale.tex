@@ -1424,9 +1424,9 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
 
 \begin{proof}
     \leanok
-    \uses{lem:mem_ground_space_es,thm:contiguous_restriction_ground_space_map,rem:cyclic_window_operators,rem:euclidean_local_projector_ingredients,lem:local_term_es_kernel_restrictions}
+    \uses{def:ground_space_es,thm:contiguous_restriction_ground_space_map,rem:cyclic_window_operators,rem:euclidean_local_projector_ingredients,lem:local_term_es_kernel_restrictions}
     Let $v=\iota_N(\Gamma_N^A(X))\in G_N^{\mathrm{ES}}(A)$. By
-    Lemmas~\ref{thm:contiguous_restriction_ground_space_map} and~\ref{lem:mem_ground_space_es}, every restriction
+    Lemma~\ref{thm:contiguous_restriction_ground_space_map} and Definition~\ref{def:ground_space_es}, every restriction
     $R_{s,\tau}v$ to a non-wrapping window lies in $G_L^{\mathrm{ES}}(A)$, and the local kernel criterion gives
     \begin{tnmath}
         \[ h_{s,\mathrm{ES}}(A,L)v = \tn[trace]{ & & & h & & & & & \\ A & \cdots & A & A & \cdots & A & A & \cdots & A & X } = 0. \]
@@ -1449,7 +1449,7 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
+    \uses{thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,def:ground_space_es}
     Every summand annihilates $v$ by Lemma~\ref{thm:open_parent_hamiltonian_zero_local_terms}; apply the
     local kernel criterion.
 \end{proof}
@@ -1469,7 +1469,7 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
 
 \begin{proof}
     \leanok
-    \uses{thm:open_parent_hamiltonian_window_ground_space,lem:mem_ground_space_es,rem:cyclic_window_operators,thm:normal_open_chain_range_reduction}
+    \uses{thm:open_parent_hamiltonian_window_ground_space,def:ground_space_es,rem:cyclic_window_operators,thm:normal_open_chain_range_reduction}
     By Lemma~\ref{thm:open_parent_hamiltonian_window_ground_space}, every restriction of a kernel vector to $L_0+1$
     consecutive sites lies in $G_{L_0+1}(A)$. The open-chain intersection theorem places the vector in
     $G_N^{\mathrm{ES}}(A)$.

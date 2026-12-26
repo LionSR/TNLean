@@ -307,9 +307,12 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \leanok
     \uses{def:peps_party_layout,def:peps_party_monomial}
     An allowed monomial $M$ (Definition~\ref{def:peps_party_monomial}) uses
-    only parties in $S$ when every local map acts at a party in $S$ and every
-    pair source or pair effect joins two parties in $S$ (tensor-factor
-    reorderings use no party). Denote by $s(M)$ and $e(M)$ its numbers of pair
+    only parties in $S$ when every local map acts at a party in $S$, every
+    pair source or pair effect joins two parties in $S$, and every step that
+    acts at all parties at once, in particular every reordering of tensor
+    factors or relabelling of bases, is the identity at each party outside $S$.
+    A reordering that moves registers of parties outside $S$ is therefore not
+    counted as using only $S$, and is named separately below. Denote by $s(M)$ and $e(M)$ its numbers of pair
     sources and pair effects.
 \end{definition}
 
@@ -418,8 +421,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \uses{def:lattice_site_registers,lem:lattice_site_register_coordinates,thm:peps_append_spectators}
     For a list $\ell$ of sites and a condition $f$, let $\ell_+$ and $\ell_-$
     be the sublists of the sites satisfying $f$ and not satisfying it; if $\ell$ has no repeated site, neither part has one. The following
-    compositions of exchanges of adjacent tensor factors use no party and no pair
-    resource, and each sends product basis vectors to the indicated product basis
+    compositions of exchanges of adjacent tensor factors only relabel the product
+    basis of each party and use no pair resource, and each sends product basis vectors to the indicated product basis
     vectors: moving the site registers of the sites satisfying a condition in front
     of the others, keeping the order within both parts, and back; reassociating and
     interchanging blocks of registers; adjoining or removing an empty trailing list;
@@ -448,8 +451,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     register blocks, splitting/merging tag registers across concatenated hole
     lists, and permuting holes with pairwise disjoint outer footprints (preserving
     the sheet encoding; \texttt{05-frames.tex}, lines 84--85) are realized by
-    compositions of adjacent swaps, which are allowed reorderings using no
-    party and $(s,e)=(0,0)$. Framing any effect-free word by untouched
+    compositions of adjacent swaps, which are allowed reorderings that only
+    relabel the product basis of each party, with $(s,e)=(0,0)$. Framing any effect-free word by untouched
     registers preserves allowedness, party set, and source count $s$, acting as
     $\id\otimes(\cdot)$.
 \end{lemma}
@@ -951,8 +954,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     region $Y$, a block for its inside, and its site registers. Moving the site
     registers of the sites of $Y$ of each sheet next to its inside block,
     exchanging these pairs of blocks between the two sheets, and merging back is a
-    composition of exchanges of tensor factors that uses no party and no pair
-    resource. Every register keeps its party, and on product basis vectors the
+    composition of exchanges of tensor factors that only relabels the product
+    basis of each party and uses no pair resource. Every register keeps its party, and on product basis vectors the
     configurations inside $Y$ and the inside blocks of the two sheets change
     places.
 \end{lemma}
@@ -971,7 +974,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     The renaming $\mathcal R$ of Definition~\ref{def:peps_frame_exchange_data}
     is realized by an allowed register reordering (Lemma~\ref{lem:peps_register_reorderings})
     between the registers of $(\mathcal F_1,\mathcal F_2)$ and
-    $(\mathcal F_1',\mathcal F_2')$, using no party and $(s,e)=(0,0)$
+    $(\mathcal F_1',\mathcal F_2')$, which only relabels the product basis of
+    each party and has $(s,e)=(0,0)$
     (\texttt{05-frames.tex}, lines 485--490).
 \end{lemma}
 
@@ -1067,10 +1071,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \uses{thm:peps_frame_exchange,thm:peps_frame_exchange_any_order,def:peps_frame_registers,def:peps_monomial_parties}
     Under the hypotheses of Theorem~\ref{thm:peps_frame_exchange} (or
     Lemma~\ref{thm:peps_frame_exchange_any_order} for arbitrary hole
-    orderings), the two-sheet exchange is realized by an allowed monomial
-    between the registers of $(\mathcal F_1,\mathcal F_2)$ and
-    $(\mathcal F_1',\mathcal F_2')$ using only $\{P_\circ\}$ and $(s,e)=(0,0)$,
-    with operator $C=D_UF_A\mathcal R$ (or $CG$) and reference-vector error
+    orderings), the two-sheet exchange is realized by an allowed register
+    reordering from the registers of $(\mathcal F_1,\mathcal F_2)$ to those of
+    $(\mathcal F_1',\mathcal F_2')$, which only relabels the product basis of
+    each party, followed by an allowed word using only $\{P_\circ\}$. The
+    composition has $(s,e)=(0,0)$, operator $C=D_UF_A\mathcal R$ (or $CG$) and reference-vector error
     $\le 4L^{-30}$ (\cite[Lemma~6.6 and Theorem~5.2]{OpenAI2026PolynomialPEPS},
     \texttt{05-frames.tex}, lines 460--479).
 \end{corollary}
@@ -1157,8 +1162,9 @@ three owners meet and no encoded holes are needed.
     $I_\Omega(T:E)\le L^{-2p}$, there
     are splitting data and an allowed monomial from the registers of the two
     sheets to those of the two exchanged sheets, consisting of exchanges of
-    tensor factors and one private contraction at $P_\circ$, so using only
-    $P_\circ$ and no pair resource, whose operator in product coordinates is
+    tensor factors, which only relabel the product basis of each party, followed
+    by an allowed word using only $P_\circ$, with no pair resource, whose
+    operator in product coordinates is
     $C=D_UF_AF_Y=D_UF_T$, and which maps $\Omega\otimes\Omega$ within
     $4L^{-p}$ of $\Omega\otimes\Omega$. For $p=30$ this is the case without
     holes of \cite[Lemma~6.6]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},

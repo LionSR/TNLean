@@ -21,6 +21,8 @@ of the two positive spectral-gap bounds is a uniform bound for the result.
 
 It also contains the following results.
 
+* `MPSTensor.isGapped_hamiltonian_translationInvariant_add_smul_sub`: the interpolation keeps the
+  gap of its smaller endpoint.
 * `MPSTensor.orderedGappedInteractionPath`: a gapped path from ordered interactions with common
   ground spaces.
 -/
@@ -112,6 +114,56 @@ open ManyBody
 
 namespace MPSTensor
 
+/-- The periodic Hamiltonian of the affine interpolation between two two-site interactions is
+the affine interpolation of their periodic Hamiltonians. -/
+theorem hamiltonian_translationInvariant_add_smul_sub {d N : ℕ}
+    (A B : MPOTensor.ChainOperator d 2) (hN : 2 ≤ N) (γ : ℝ) :
+    haveI : NeZero N := ⟨by omega⟩
+    (Interaction.translationInvariant N (A + γ • (B - A))).hamiltonian =
+      (Interaction.translationInvariant N A).hamiltonian +
+        γ • ((Interaction.translationInvariant N B).hamiltonian -
+          (Interaction.translationInvariant N A).hamiltonian) := by
+  have : NeZero N := ⟨by omega⟩
+  have hmap (i : Fin N) :
+      placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) (A + γ • (B - A)) =
+        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) A +
+          γ • (placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) B -
+            placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) A) := by
+    let f := (placeAlongHom (X := fun _ ↦ Fin d) (ringWindow hN i)).toAlgHom.toLinearMap
+      |>.restrictScalars ℝ
+    change f (A + γ • (B - A)) = f A + γ • (f B - f A)
+    simp only [map_add, map_smul, map_sub]
+  simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN, hmap]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.smul_sum, smul_sub]
+
+/-- If `0 ≤ A ≤ B`, every periodic zero mode of `A` is one of `B`, and the periodic Hamiltonian
+of `A` is gapped by `δ` above zero energy, then so is that of `A + γ (B - A)` for every `γ ≥ 0`.
+The comparison is applied in arXiv:1010.3732, Section II.F.2. -/
+theorem isGapped_hamiltonian_translationInvariant_add_smul_sub {d N : ℕ}
+    {A B : MPOTensor.ChainOperator d 2} (hA : A.PosSemidef) (hAB : A ≤ B) (hN : 2 ≤ N)
+    (hker : haveI : NeZero N := ⟨by omega⟩
+      ∀ x : Cfg d N → ℂ, (Interaction.translationInvariant N A).hamiltonian.mulVec x = 0 →
+        (Interaction.translationInvariant N B).hamiltonian.mulVec x = 0)
+    {δ : ℝ} (hgap : haveI : NeZero N := ⟨by omega⟩
+      IsGapped (Interaction.translationInvariant N A).hamiltonian 0 δ) {γ : ℝ} (hγ : 0 ≤ γ) :
+    haveI : NeZero N := ⟨by omega⟩
+    IsGapped (Interaction.translationInvariant N (A + γ • (B - A))).hamiltonian 0 δ := by
+  have : NeZero N := ⟨by omega⟩
+  have hHA : (Interaction.translationInvariant N A).hamiltonian.PosSemidef :=
+    Interaction.posSemidef_hamiltonian fun _ ↦
+      Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg hA.nonneg _)
+  have hHAB : (Interaction.translationInvariant N A).hamiltonian ≤
+      (Interaction.translationInvariant N B).hamiltonian := by
+    simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN]
+    exact Finset.sum_le_sum fun i _ ↦
+      placeAlong_le_placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) hAB
+  rw [hamiltonian_translationInvariant_add_smul_sub A B hN]
+  refine hgap.of_le hHA ?_ fun x hx ↦ ?_
+  · rw [Matrix.le_iff, add_sub_cancel_left]
+    exact (Matrix.le_iff.mp hHAB).smul hγ
+  · rw [mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul] at hx ⊢
+    simp [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.sub_mulVec, hx, hker _ hx]
+
 /-- Ordered positive interactions with common periodic zero modes are
 connected by affine interpolation with the original uniform gap above zero.
 The zero modes and gap (`IsGapped` at energy `0`) are hypotheses of this
@@ -139,24 +191,6 @@ noncomputable def orderedGappedInteractionPath
         (Matrix.piKronecker fun _ : Fin N => (U g : Matrix (Fin d) (Fin d) ℂ))) :
     SymmetricGappedInteractionPath U A B := by
   have hAffine (γ : ℝ) : A + γ • (B - A) = (1 - γ) • A + γ • B := by module
-  have hHam (N : ℕ) (hN : 2 ≤ N) (γ : ℝ) :
-      haveI : NeZero N := ⟨by omega⟩
-      (Interaction.translationInvariant N (A + γ • (B - A))).hamiltonian =
-        (Interaction.translationInvariant N A).hamiltonian +
-          γ • ((Interaction.translationInvariant N B).hamiltonian -
-            (Interaction.translationInvariant N A).hamiltonian) := by
-    have : NeZero N := ⟨by omega⟩
-    have hmap (i : Fin N) :
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) (A + γ • (B - A)) =
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) A +
-            γ • (placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) B -
-              placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) A) := by
-      let f := (placeAlongHom (X := fun _ ↦ Fin d) (ringWindow hN i)).toAlgHom.toLinearMap
-        |>.restrictScalars ℝ
-      change f (A + γ • (B - A)) = f A + γ • (f B - f A)
-      simp only [map_add, map_smul, map_sub]
-    simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN, hmap]
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.smul_sum, smul_sub]
   refine {
     interaction := fun γ => A + γ • (B - A)
     interaction_zero := by simp
@@ -179,25 +213,11 @@ noncomputable def orderedGappedInteractionPath
       _ ≤ 1 := by linarith [mul_le_mul_of_nonneg_left hAnorm (sub_nonneg.mpr hγ.2),
         mul_le_mul_of_nonneg_left hBnorm hγ.1]
   · obtain ⟨δ, hδ, hGap⟩ := hgap
-    refine ⟨δ, hδ, fun γ hγ N hN ↦ ⟨0, ?_⟩⟩
-    have : NeZero N := ⟨by omega⟩
-    have hHA : (Interaction.translationInvariant N A).hamiltonian.PosSemidef :=
-      Interaction.posSemidef_hamiltonian fun _ ↦
-        Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg hA.nonneg _)
-    have hHAB : (Interaction.translationInvariant N A).hamiltonian ≤
-        (Interaction.translationInvariant N B).hamiltonian := by
-      simp only [Interaction.hamiltonian_translationInvariant_of_le _ hN]
-      exact Finset.sum_le_sum fun i _ ↦
-        placeAlong_le_placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) hAB
-    rw [hHam N hN]
-    refine (hGap N hN).of_le hHA ?_ fun x hx ↦ ?_
-    · rw [Matrix.le_iff, add_sub_cancel_left]
-      exact (Matrix.le_iff.mp hHAB).smul hγ.1
-    · rw [mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul] at hx ⊢
-      simp [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.sub_mulVec, hx, hker N hN _ hx]
+    exact ⟨δ, hδ, fun γ hγ N hN ↦ ⟨0, isGapped_hamiltonian_translationInvariant_add_smul_sub
+      hA hAB hN (hker N hN) (hGap N hN) hγ.1⟩⟩
   · intro γ hγ g N hN
     have : NeZero N := ⟨by omega⟩
-    rw [hHam N hN]
+    rw [hamiltonian_translationInvariant_add_smul_sub A B hN]
     exact (hSymA N hN g).add_left (((hSymB N hN g).sub_left (hSymA N hN g)).smul_left γ)
 
 end MPSTensor

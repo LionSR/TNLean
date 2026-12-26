@@ -642,9 +642,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
               Uren.symm (physicalStateProduct ψc (Ω δ)) = (R : ℂ)⁻¹ • ψf ∧
               Uren ((‖ψf‖ : ℂ)⁻¹ • ψf) = physicalStateProduct ((‖ψc‖ : ℂ)⁻¹ • ψc) (Ω δ)) ∧
           (∀ z : (ORB w h → G × G) → ℂ,
-            Uren (∑ β, z β • openRectFineStateHet w h a β) = (R : ℂ) • ∑ β, z β •
-              physicalStateProduct (openRectRegularStateHet w h b (Prod.fst ∘ β))
-                (Ω fun e ↦ (β e).1⁻¹ * (β e).2)) ∧
+            let x := ∑ β, z β • openRectFineStateHet w h a β
+            let y := ∑ β, z β • physicalStateProduct (openRectRegularStateHet w h b (Prod.fst ∘ β))
+              (Ω fun e ↦ (β e).1⁻¹ * (β e).2)
+            Uren x = (R : ℂ) • y ∧ Uren.symm y = (R : ℂ)⁻¹ • x ∧
+              Uren ((‖x‖ : ℂ)⁻¹ • x) = (‖y‖ : ℂ)⁻¹ • y) ∧
           Submodule.map Uren.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
           (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = Uren x.val) ∧
           Module.finrank ℂ Imf = Fintype.card G ^ (4 * (w + h) - 1) ∧
@@ -689,12 +691,13 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
         rw [hsplit] at h0
         simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
           multRegBoundarySurplus, Function.comp_def] using h0)
-  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
+  obtain ⟨hstate, -, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
     (openRectRegularStateHet (w * 2) (h * 2) a) (openRectRegularStateHet w h b) _
     (splitPair_surjective (openRectFineBoundaryEquiv w h)) fst_surplus_surjective hRpos hortho.1
     hstep
   exact ⟨c, hc, d, hd, ι, Uloc, hortho,
-    fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩, hsum, hmap, hΦ,
+    fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩,
+    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap, hΦ,
     by simpa [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using
       finrank_openRectBoundaryImageHet (w * 2) (h * 2) a ha,
     finrank_openRectBoundaryImageHet w h b hb,
@@ -758,9 +761,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
                 Uren.symm (physicalStateProduct ψc (Ω δ)) = (R : ℂ)⁻¹ • ψf ∧
                 Uren ((‖ψf‖ : ℂ)⁻¹ • ψf) = physicalStateProduct ((‖ψc‖ : ℂ)⁻¹ • ψc) (Ω δ)) ∧
             (∀ z : (CB w → G × G) → ℂ,
-              Uren (∑ β, z β • cylFineStateHet w h a g β) = (R : ℂ) • ∑ β, z β •
-                physicalStateProduct (cylRegularStateHet w h b g (Prod.fst ∘ β))
-                  (Ω fun e ↦ (β e).1⁻¹ * (β e).2)) ∧
+              let x := ∑ β, z β • cylFineStateHet w h a g β
+              let y := ∑ β, z β • physicalStateProduct (cylRegularStateHet w h b g (Prod.fst ∘ β))
+                (Ω fun e ↦ (β e).1⁻¹ * (β e).2)
+              Uren x = (R : ℂ) • y ∧ Uren.symm y = (R : ℂ)⁻¹ • x ∧
+                Uren ((‖x‖ : ℂ)⁻¹ • x) = (‖y‖ : ℂ)⁻¹ • y) ∧
             Submodule.map Uren.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
             (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = Uren x.val) ∧
             Module.finrank ℂ Imc * Nat.card (Subgroup.centralizer ({g} : Set G)) =
@@ -807,10 +812,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
         rw [hsplit] at h0
         simpa only [multRegOpenNetScale, Nat.cast_one, one_pow, mul_one, hE,
           multRegBoundarySurplus, Function.comp_def] using h0)
-  obtain ⟨hstate, hsum, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
+  obtain ⟨hstate, -, hmap, hΦ, hdim⟩ := physicalStateProduct_factorization_of_step Uren
     (cylRegularStateHet (w * 2) (h * 2) a g) (cylRegularStateHet w h b g) _
     (splitPair_surjective (cylFineBoundaryEquiv w)) fst_surplus_surjective hRpos hortho.1 hstep
-  exact ⟨fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩, hsum, hmap, hΦ,
+  exact ⟨fun β ↦ ⟨hstep β, (hstate β).1, (hstate β).2.1⟩,
+    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap, hΦ,
     finrank_cylBoundaryImageHet_mul_centralizer w h b hb g,
     by simpa [show 2 * (w * 2) = 4 * w by omega] using
       finrank_cylBoundaryImageHet_mul_centralizer (w * 2) (h * 2) a ha g, hdim⟩

@@ -386,22 +386,6 @@
     by the coordinate unitaries.
 \end{proof}
 
-\begin{lemma}[Unit scalar in the physical-sector product]
-    \label{thm:mpdo_physical_sector_bond_product_unit_scalar}
-    \lean{MPOTensor.PhysicalSectorFactorization.exists_positive_scalar_mpo_eq_product_physicalBond}
-    \leanok
-    \uses{thm:mpdo_exact_physical_sector_bond_product}
-    Under the physical-sector factorization $F$ of
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}, for every $N\geq2$
-    there is a real number $c>0$ such that $\rho_N=c\,B_0B_1\cdots B_{N-1}$ for the
-    bonds determined by $F$, and one may take $c=1$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
-\end{proof}
-
 \begin{lemma}[The physical bond is a commuting bond]
     \label{thm:mpdo_positive_translation_invariant_bond_data}
     \lean{MPOTensor.PhysicalSectorFactorization.commutingBond}

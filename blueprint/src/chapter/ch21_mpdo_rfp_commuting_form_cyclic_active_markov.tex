@@ -271,12 +271,16 @@ then $\mathcal K$ saturates the area law
     % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
 \end{lemma}
 
-\begin{proof}\leanok
-    \uses{thm:mpdo_commuting_form_positive_sector_factorization,thm:mpdo_physical_sector_factorization_zcl_sal}
-    By Lemma~\ref{thm:mpdo_commuting_form_positive_sector_factorization} the
-    tensor has a physical-sector factorization with positive semidefinite
-    neighboring operators, and
-    Lemma~\ref{thm:mpdo_physical_sector_factorization_zcl_sal} applies.
+\begin{proof}
+    \leanok
+    \uses{thm:mpdo_commuting_form_positive_sector_factorization,thm:mpdo_physical_sector_factorization_zcl_sal,thm:mpo_source_zcl_bond_dim_ne_zero}
+    By Lemma~\ref{thm:mpdo_commuting_form_positive_sector_factorization},
+    $\mathcal K$ has a physical-sector factorization $F$ whose neighboring
+    operators $\eta^F_{q,h}$ are all positive semidefinite. Zero correlation
+    length includes $\mathcal T_{\mathcal K}\ne0$, so the bond dimension is
+    positive. The tensor $\mathcal K$ is injective by assumption, and
+    Lemma~\ref{thm:mpdo_physical_sector_factorization_zcl_sal} applied to $F$ gives
+    saturation of the area law.
 \end{proof}
 
 \begin{lemma}[The commuting form gives the one-sector GSNNCH form]

@@ -200,7 +200,7 @@ theorem exists_bondOperator_of_intertwine_span_rect {ι κ : Type*} {p q r : ℕ
     (hW₂ : Submodule.span ℂ (Set.range W₂) = ⊤)
     (F : ι → Matrix (Fin p) (Fin q) ℂ) (G : κ → Matrix (Fin q) (Fin r) ℂ)
     (h : ∀ a b, F a * W₂ b = W₁ a * G b) :
-    ∃ X : Matrix (Fin q) (Fin q) ℂ,
+    ∃! X : Matrix (Fin q) (Fin q) ℂ,
       (∀ a, F a = W₁ a * X) ∧ (∀ b, G b = X * W₂ b) := by
   classical
   let k₀ : Fin r := ⟨0, hr⟩
@@ -229,7 +229,8 @@ theorem exists_bondOperator_of_intertwine_span_rect {ι κ : Type*} {p q r : ℕ
             rw [Finset.sum_comm]
             exact Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun b _ => by ring
       _ = (W₁ a * X) i β := rfl
-  refine ⟨X, hF, fun b => eq_of_span_mul_left_rect hp hW₁ fun a => ?_⟩
+  refine ⟨X, ⟨hF, fun b => eq_of_span_mul_left_rect hp hW₁ fun a => ?_⟩,
+    fun Y hY => eq_of_span_mul_left_rect hp hW₁ fun a => (hY.1 a).symm.trans (hF a)⟩
   rw [← h a b, hF a, Matrix.mul_assoc]
 
 /-! ### Cyclic site shifts and arc products -/
@@ -938,7 +939,7 @@ theorem overlapWindow_exists_bondOperator {d D : Fin n → ℕ} {A : VaryingChai
           (A (shiftSite r j) (u 0) * C (j + 1) (arcWordTail u)) *
           matReindex rfl (congrArg D (by rw [← shiftSite_add, hq, shiftSite_n]))
             (arcEval A (shiftSite r (L + (j + 1))) q post))) :
-    ∃ X : Matrix (Fin (D (shiftSite r L))) (Fin (D (shiftSite r L))) ℂ,
+    ∃! X : Matrix (Fin (D (shiftSite r L))) (Fin (D (shiftSite r L))) ℂ,
       (∀ a, C 0 a = arcEval A r L a * X) ∧
         (∀ b, C L b = X * matReindex rfl (congrArg D (shiftSite_add r L L).symm)
           (arcEval A (shiftSite r L) L b)) := by

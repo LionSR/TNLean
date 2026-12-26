@@ -198,9 +198,8 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
     \lean{MPOTensor.IsMPOSymmetricFamily.exists_nat_actionTensors}
     \leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    Let $(A_x)$ be normal tensors of positive bond dimension whose periodic
-    vectors are linearly independent at some length, symmetric under
-    $(T_a)$ with coefficients $M_{a,x}^y$. Then the $M_{a,x}^y$ are
+    Let $(A_x)$ be normal tensors of positive bond dimension, no two of them
+    gauge related, symmetric under $(T_a)$ with coefficients $M_{a,x}^y$. Then the $M_{a,x}^y$ are
     nonnegative integers, and every pair $(a,x)$ admits a family of action tensors as in
     \cite[Section~3]{GarreRubio2023MPOSym}, reducing $T_a\cdot A_x$ onto the
     blocks $A_y$ with multiplicities $M_{a,x}^y$.
@@ -209,7 +208,7 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
 
 \begin{proof}\leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    The tensors are irreducible, nonzero and, by independence at one length, pairwise not gauge related. By
+    The tensors are irreducible and nonzero. By
     Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients in (\ref{eq:mpo_symmetric_family}) are nonnegative
     integers; apply the action clause of Corollary~\ref{cor:asym_fusion_action_multiplicity}.
 \end{proof}

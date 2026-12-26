@@ -560,7 +560,8 @@
     density operators.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:prfp_is_lpdo,thm:lpdo_is_mpdo}
     This is Lemma~\ref{thm:lpdo_is_mpdo} with Lemma~\ref{thm:prfp_is_lpdo}.
 \end{proof}
@@ -703,33 +704,22 @@
 
 \begin{lemma}[A nonzero purification RFP satisfies the up-to-scalar relation]
     \label{thm:source_zcl_of_prfp}
-    \lean{MPOTensor.isSourceZCL_of_isPRFP}
+    \lean{MPOTensor.isSourceZCL_of_isPRFP,
+        MPOTensor.IsNondegeneratePRFP.isSourceZCL}
     \leanok
-    \uses{def:mpdo_is_prfp,def:mpo_source_zcl}
+    \uses{def:mpdo_is_prfp,def:is_nondegenerate_prfp,def:mpo_source_zcl}
     If $M$ is a purification renormalization fixed point and
     $\mathcal T_M\ne0$, then $M$ satisfies the nonzero up-to-scalar
-    physical-trace relation.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:prfp_physical_trace_idempotent,thm:mpo_source_zcl_of_physical_trace_idempotent}
-    By Theorem~\ref{thm:prfp_physical_trace_idempotent} the relation holds with $\lambda=1$.
-\end{proof}
-
-\begin{lemma}[A nondegenerate purification RFP satisfies the nonzero
-        physical-trace relation]
-    \label{thm:nondegenerate_prfp_source_zcl}
-    \lean{MPOTensor.IsNondegeneratePRFP.isSourceZCL}
-    \leanok
-    \uses{def:is_nondegenerate_prfp,def:mpo_source_zcl}
-    Every nondegenerate purification renormalization fixed point satisfies the
-    nonzero up-to-scalar physical-trace relation.
+    physical-trace relation. In particular, every nondegenerate purification
+    renormalization fixed point satisfies this relation.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:source_zcl_of_prfp}
-    This is Lemma~\ref{thm:source_zcl_of_prfp}.
+    \uses{thm:prfp_physical_trace_idempotent,thm:mpo_source_zcl_of_physical_trace_idempotent}
+    By Theorem~\ref{thm:prfp_physical_trace_idempotent} the relation holds with $\lambda=1$;
+    a nondegenerate purification renormalization fixed point has $\mathcal T_M\ne0$ by
+    Definition~\ref{def:is_nondegenerate_prfp}.
 \end{proof}
 
 \begin{lemma}[The tensor purification identity yields the global purification equation]

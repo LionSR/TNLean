@@ -57,10 +57,7 @@ theorem continuousAt_map_groundSpace_starProjection_of_isNBlkInjective
       (fun B : MPTensor α (Fin D) => B) continuous_id L).continuousAt.comp hA
   have hproj := ContinuousLinearMap.continuousAt_range_starProjection_of_injective
     (fun x => groundSpaceMapES (A x) L) hT
-    (show Function.Injective (groundSpaceMapES (A x₀) L) from
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
-        ((groundSpaceMap_injective_of_isNBlkInjective hInj).comp
-          (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective))
+    (groundSpaceMapES_injective_of_isNBlkInjective hInj)
   simpa only [range_groundSpaceMapES] using hproj
 
 /-- The matrix of the actual canonical interaction on \(L\) sites is continuous when the tensor

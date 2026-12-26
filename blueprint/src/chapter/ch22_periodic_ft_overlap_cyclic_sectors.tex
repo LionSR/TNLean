@@ -288,7 +288,7 @@
 
 \begin{lemma}[Global-gauge construction]
     \label{lem:periodic_global_gauge_assembly}
-    \lean{MPSTensor.exists_unitary_globalGauge}
+    \lean{MPSTensor.globalGauge_mem_unitaryGroup_and_conj}
     \leanok
     \uses{def:cyclic_sector_decomp,def:periodic_global_gauge,lem:periodic_global_gauge_eq_sum,lem:left_canonical_irreducible_unitary_gauge}
     Let $m\ge1$, and let $A$ and $B$ carry the cyclic off-diagonal structure
@@ -307,11 +307,12 @@
     Assume the per-site proportionality of
     \cite[eq.~result]{DeLasCuevas2017Irreducible},
     \begin{tnmath}
-        \[ \tn{ P_u & A & P_{u+1} } = \zeta\,\tn{ U_{u+q} & Q_{u+q} & B & Q_{u+q+1} & U_{u+q+1}^\dagger }, \qquad |\zeta|=1. \]
+        \[ \tn{ P_u & A & P_{u+1} } = \zeta\,\tn{ U_{u+q} & Q_{u+q} & B & Q_{u+q+1} & U_{u+q+1}^\dagger }, \qquad \zeta\in\C. \]
     \end{tnmath}
-    Then there is a unitary $U$ with
-    $A^i=\zeta UB^iU^\dagger$ for every $i$, so $A$ and $B$ are repeated
-    blocks.
+    Then the global gauge $U=\sum_uP_uU_{u+q}Q_{u+q}$ of
+    Definition~\ref{def:periodic_global_gauge} is unitary, and
+    $A^i=\zeta UB^iU^\dagger$ for every $i$. When $|\zeta|=1$, as in the
+    source, $A$ and $B$ are repeated blocks.
 \end{lemma}
 
 \begin{proof}\leanok
