@@ -18,6 +18,26 @@ $\Phi=Q\Omega/\|Q\Omega\|$. In every bound $\log(N/\varepsilon)$ is read as
 $1+\log(N/\varepsilon)$; the choices made where the source is not explicit are
 collected in~\cite{gap:gmc15_preparation_resources}.
 
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tntype{level}{up!, down!}
+    \tndeclare{Q_1,Q_1^{-1},Q_1^2}{gate, red}
+    \tndeclare{Q_2,Q_3,Q_4,Q_3(s),Q_2^{-1},Q_3^{-1},Q_2^2,Q_3^2}{gate, red, wide=2}
+    \tndeclare{P_e}{gate, blue, wide=2}
+    \tndeclare{W_1}{gate, yellow, wide=2}                                % the evolution of a stage, on its region
+    \tndeclare{W_2,W_3,W_4}{gate, yellow, wide=4}
+    \tndeclare{U_1,U_3}{sitemap, yellow}                                 % polar isometries
+    \tndeclare{U_2}{sitemap, yellow, wide=2}
+    \tndeclare{A_1,A_3}{sitemap, gray}
+    \tndeclare{A_2}{sitemap, gray, wide=2}
+    \tndeclare{\Phi}{state, gray, wide=4}
+    \tndeclare{V}{isometry, yellow}
+    \tndeclare{V^\dagger}{coisometry, yellow}
+    \tndeclare{G}{level, blue, wide=2}
+    % a vertex mu of the overlap graph with its surroundings
+    \tndefine{\overlaps}{ \wire (0,0), (1,0), (2,.6), (3,.6) \\ \wire (1,0), (2,-.6), (3,-.6) \\ \wire (2,.6), (2,-.6) \\ \mu : node, dot, blue, label=below \at (1,0) \\ : point \at (0,0) \\ : point \at (3,.6) \\ : point \at (3,-.6) }
+\end{tntensors}
+
 \begin{definition}[Interpolated filters and stages]
     \label{def:peps_adiabatic_stages}
     \lean{TNLean.PEPS.CommutingFilters.IsBounded,
@@ -36,7 +56,12 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     are on, those after $n$ are off, and $u_n=f(s)$ with a function $f$ of Gevrey
     class $1+\alpha$ whose derivatives vanish at $0$ and $1$. The localized
     Hamiltonian of the stage \cite[Eq.~(7)]{Ge2016Rapid} is the sum of the terms
-    $G_e$ at distance less than $\rho$ from the support of $Q_n$.
+    $G_e$ at distance less than $\rho$ from the support of $Q_n$, blue on the right.
+    On the left is the state in the third stage, with $Q_3(s)=(1-f(s))+f(s)Q_3$.
+    \begin{tnmath}
+        \[ \tn{ Q_1 & Q_2 & & Q_3(s) & & | & | & | \\ \cup & & \cup & & \cup & & \cup & }\,,\qquad\qquad
+            \tn[lattice, gap=1.2]{ Q_n : region, red, above \on (6,1)..(7,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) : blue, heavy \for x=3..9 \\ \wire (x,1), (x+1,1) \for x=10..11 \\ : point \for x=1..12 \\ \rho : brace, below \on (7,1)..(10,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Bounded and polynomial geometry]
@@ -93,7 +118,11 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     runtime $\tau$ and the localized Hamiltonians with radius $\rho$ carry
     $\Omega$ to $\Phi$ up to a phase and the error $\varepsilon$. For Bell pairs
     the case $n=0$ of the gap hypothesis holds with gap $1$. This is the content
-    of \cite[Eqs.~(7)--(12)]{Ge2016Rapid}.
+    of \cite[Eqs.~(7)--(12)]{Ge2016Rapid}. For $N=4$, up to normalization on the right,
+    \begin{tnmath}
+        \[ \tn{ | & | & | & | & W_4 & & & \\ | & | & W_3 & & & & | & | \\ W_2 & & & & | & | & | & | \\ W_1 & & | & | & | & | & | & | \\ \cup & & \cup & & \cup & & \cup & }
+            \approx e^{i\theta}\,\tn{ Q_1 & Q_2 & & Q_3 & & Q_4 & & | \\ \cup & & \cup & & \cup & & \cup & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -167,9 +196,12 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \uses{thm:peps_preparation_gate_count}
     Join two filters if the regions of their stages meet. The degree of this
     graph is polynomial in $\log(N/\varepsilon)$, so it has a colouring with
-    polylogarithmically many colours. Order the filters by colour. Stages of one
-    colour act on disjoint regions and are carried out in parallel. The gap
-    hypothesis for all sets $s$ covers the new order.
+    polylogarithmically many colours. Order the filters by colour: stages of one
+    colour act on disjoint regions and are carried out in parallel,
+    \begin{tnmath}
+        \[ \tn{ W_2 & & & & W_4 & & & \\ W_1 & & W_3 & & & & | & | \\ \cup & & \cup & & \cup & & \cup & }\,. \]
+    \end{tnmath}
+    The gap hypothesis for all sets $s$ covers the new order.
 \end{proof}
 
 \begin{theorem}[Injective PEPS]
@@ -190,8 +222,11 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     positive bond dimensions and physical dimension $d$. Let the filters be the
     normalized polar factors $Q_v/(1+\|Q_v\|)\ge q_0$. The product
     $\bigotimes_vU_v$ of the polar isometries maps $\Phi$ to the normalized PEPS
-    vector. If the parent Hamiltonians of the first $n$ vertices, in some order,
-    have the gap $\delta$ for $1\le n<N$, then $\Phi$ is prepared from the product
+    vector,
+    \begin{tnmath}
+        \[ \tn{ U_1 & U_2 & & U_3 \\ \Phi & & & } = \frac1{\|\Psi\|}\;\tn{ A_1 & A_2 & & A_3 \\ \llcorner & \lrcorner & \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
+    If the parent Hamiltonians of the first $n$ vertices, in some order, have the gap $\delta$ for $1\le n<N$, then $\Phi$ is prepared from the product
     of Bell pairs within $\varepsilon$ with
     $O(N\,\mathrm{polylog}(N/\varepsilon))$ gates; if those of all nonempty sets
     of vertices have the gap $\delta$, the depth is
@@ -271,11 +306,14 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \uses{thm:peps_preparation_depth}
     Let $q_1=e^{-2t}$. A filter $q_1\le Q_i\le1$ is $e^{-t(h_i+1)}$ with
     $\|h_i\|\le1$, and the $h_i$ commute. This applies also to the filters
-    $(1-u_i)+u_iQ_i$. In $e^{tH}P_ee^{-2tH}P_ee^{tH}$ the terms $h_i$ that do not
-    touch $e$ cancel, and so do multiples of the identity, which leaves
-    $D_eP_eR_e^2P_eD_e$ with the subproduct $R_e=D_e^{-1}$ of the filters that
-    touch $e$. Since $R_e\le1$, this is at most $D_eP_eD_e=G_e$, and both operators
-    have the same kernel. The sum of the former operators has the gap $1/2$ for
+    $(1-u_i)+u_iQ_i$. Then $e^{tH}P_ee^{-2tH}P_ee^{tH}=Q^{-1}P_eQ^2P_eQ^{-1}$. The
+    filters that do not touch $e$ cancel, and the others satisfy $Q_i\le1$:
+    \begin{tnmath}
+        \[ \tn{ Q_1^{-1} & Q_2^{-1} & & Q_3^{-1} & & | \\ | & | & P_e & & | & | \\ Q_1^2 & Q_2^2 & & Q_3^2 & & | \\ | & | & P_e & & | & | \\ Q_1^{-1} & Q_2^{-1} & & Q_3^{-1} & & | }
+            = \tn{ | & Q_2^{-1} & & Q_3^{-1} & & | \\ | & | & P_e & & | & | \\ | & Q_2^2 & & Q_3^2 & & | \\ | & | & P_e & & | & | \\ | & Q_2^{-1} & & Q_3^{-1} & & | }
+            \le \tn{ | & Q_2^{-1} & & Q_3^{-1} & & | \\ | & | & P_e & & | & | \\ | & Q_2^{-1} & & Q_3^{-1} & & | } = G_e\,. \]
+    \end{tnmath}
+    Both sides of the inequality have the same kernel. The sum of the former operators has the gap $1/2$ for
     small $t$, also for terms that do not commute
     \cite[``Gap at high temperature'']{QICLean2026Blueprint}.
 \end{proof}
@@ -327,7 +365,13 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     the neighbours of a vertex of the overlap graph of the supports. For orders
     $r$ and $m$ and $t\ge0$ consider the following procedure. It finds the sets
     $\Omega$ of fewer than $r$ terms that are connected together with a $P_\mu$ by
-    adding one neighbour at a time. For each pair $(\mu,\Omega)$ it computes, on
+    adding one neighbour at a time,
+    \begin{tnmath}
+        \[ \graph{ \overlaps \\ : point \at (2,.6) \\ : point \at (2,-.6) } \;\to\;
+            \graph{ \overlaps \\ : node, dot, red \at (2,.6) \\ : point \at (2,-.6) } \;\to\;
+            \graph{ \overlaps \\ : node, dot, red \at (2,.6) \\ : node, dot, red \at (2,-.6) }\,. \]
+    \end{tnmath}
+    For each pair $(\mu,\Omega)$ it computes, on
     the sites of the supports,
     \begin{align}
         \sum_{\Theta\subseteq\Omega}(-1)^{|\Omega\setminus\Theta|}
@@ -414,7 +458,11 @@ collected in~\cite{gap:gmc15_preparation_resources}.
         TNLean.PEPS.MarkovGenerator.hamiltonian_posSemidef}
     \leanok
     Let $H$ be a real function on a finite set and $S$ a real matrix with
-    $S_{ij}e^{-\beta H_j}=S_{ji}e^{-\beta H_i}$. Then
+    $S_{ij}e^{-\beta H_j}=S_{ji}e^{-\beta H_i}$, that is, with equal flows
+    \begin{tnmath}
+        \[ \graph[gap=3]{ S_{ji}e^{-\beta H_i} : above \wire (0,0), (1,0) : >, bend=20 \\ S_{ij}e^{-\beta H_j} : below \wire (1,0), (0,0) : >, bend=20 \\ i : vertex, circle \at (0,0) \\ j : vertex, circle \at (1,0) }\,. \]
+    \end{tnmath}
+    Then
     $G=-e^{\beta H/2}Se^{-\beta H/2}$ is Hermitian and has the characteristic
     polynomial of $-S$. If the columns of $S$ add up to zero, $G$ annihilates
     $\sum_ie^{-\beta H_i/2}|i\rangle$, and if the off-diagonal entries of $S$ are
@@ -550,9 +598,13 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \uses{thm:peps_markov_adiabatic}
     The map $V|i\rangle=|ii\rangle$ is an isometry, and the marginal of
     $V\sum_i\sqrt{\pi_i}|i\rangle$ is the thermal state
-    $\sum_i\pi_i|i\rangle\langle i|$. For every matrix $G$ one has
-    $(VGV^\dagger)V=VG$ and $V^\dagger(VGV^\dagger)V=G$, so $VGV^\dagger$ acts as $G$
-    on the span of the vectors $|ii\rangle$.
+    $\sum_i\pi_i|i\rangle\langle i|$. For every matrix $G$ the matrix $VGV^\dagger$ acts
+    as $G$ on the span of the vectors $|ii\rangle$:
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & \\ V & } = \tn{ | }\,,\qquad
+            \tn{ V & \\ G & \\ V^\dagger & \\ V & } = \tn{ V & \\ G & }\,,\qquad
+            \tn{ V^\dagger & \\ V & \\ G & \\ V^\dagger & \\ V & } = \tn{ G & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

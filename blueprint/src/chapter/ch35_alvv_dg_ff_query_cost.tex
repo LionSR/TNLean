@@ -631,6 +631,10 @@ constant bond dimension as well and contracts by a constant. The rest of the
 section replaces the one by the other and selects the output vector by an
 observable of norm at most one.
 
+\begin{tntensors}
+    \tndeclare{e_1,e_2,e_3,e_4,e_5,e_6,e_7}{gate, yellow, wide=2}        % the projections of the detectability operator
+\end{tntensors}
+
 \begin{lemma}[The detectability operator as a filter]
     \label{lem:alvv_detectability_filter}
     \lean{TNLean.MPS.AreaLaw.detectabilityMatrix,
@@ -655,8 +659,12 @@ observable of norm at most one.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_detectability_energy,thm:physical_parity_projection}
-    At most one term of each parity crosses a cut, and one of the two factors
-    acts there as a product operator, which gives the rank. The products
+    One of the two parities has no term across a given cut, and the other has one, $e_4$ here,
+    which gives the rank:
+    \begin{tnmath}
+        \[ K = \tn{ | & e_2 & & e_4 & & e_6 & & | \\ e_1 & & e_3 & & e_5 & & e_7 & \\ : cut \on (4.5,1)..(4.5,2) }\,. \]
+    \end{tnmath}
+    The products
     of both parities fix $\Gamma$, and so do their adjoints, which gives the
     first two claims. For $x\perp\Gamma$ the vector $\phi=Kx$ is also
     orthogonal to $\Gamma$. Since $h_i$ is at most the projection onto its
@@ -698,7 +706,11 @@ observable of norm at most one.
     and replaces $R$ by at most $\kappa R$. Trimming does not increase the norm,
     and by Theorem~\ref{thm:interval_trimming_reference} it changes the overlap
     by at most $\eta\|y\|$ with $\eta=\xi D\sqrt{L-1}+\sqrt\epsilon$, so it adds
-    at most $8\eta$ to $R$. After $t$ rounds
+    at most $8\eta$ to $R$. The bounds of $R$ in one round are
+    \begin{tnmath}
+        \[ \diagram[gap=4]{ R & \kappa R & \kappa R+8\eta \\ K \wire (1,1), (2,1) : -> \\ \operatorname{Trim}_\xi \wire (2,1), (3,1) : -> }\,. \]
+    \end{tnmath}
+    After $t$ rounds
     $R\le\kappa^t+8\eta/(1-\kappa)\le\rho$: the losses form a geometric series
     and the budget~(\ref{eq:alvv_refinement_budget}) does not depend on $t$.
     For the second claim, $0\le\Id-K^\dagger K\le\Id$ annihilates $\Gamma$ and is

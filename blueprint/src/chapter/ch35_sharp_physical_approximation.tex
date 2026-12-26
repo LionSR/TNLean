@@ -347,7 +347,12 @@ dimension and gives $\gamma\le1$ when that dimension is smaller than $q$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:spectral_values_add_disjoint_regions}
-    Let $A_m=\sum_{i<m}h_i$, $B_m=\sum_{i>m}h_i$ and
+    Leave out the bond $m$, here for $L=8$ and $m=3$, so that $A_m=\sum_{i<m}h_i$ and
+    $B_m=\sum_{i>m}h_i$ act on complementary intervals,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ A_m : region, blue, above \on (1,1)..(4,1) \\ B_m : region, orange, above \on (5,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..3 \\ h_m : below \wire (4,1), (5,1) : dashed \\ \wire (x,1), (x+1,1) \for x=5..7 \\ : point \for x=1..8 }\,, \]
+    \end{tnmath}
+    and put
     \begin{align}
         t_m & =\max\operatorname{spec}(A_m)+\min\operatorname{spec}(B_m),
             & 0 & \le m\le L-1.
@@ -360,8 +365,8 @@ dimension and gives $\gamma\le1$ when that dimension is smaller than $q$.
         t_m\le\mu\quad\text{or}\quad t_m\ge\mu+\gamma-1.
         \label{eq:physical_dg_gap_dichotomy}
     \end{align}
-    Passing from $m$ to $m+1$ adds one bond to $A_m$ and removes one from $B_m$,
-    so $t_{m+1}\le t_m+1$. If $\gamma>2$ and $t_m\le\mu$, then
+    Passing from $m$ to $m+1$ adds one bond to $A_m$ and removes one from $B_m$, so
+    $t_{m+1}\le t_m+1$. If $\gamma>2$ and $t_m\le\mu$, then
     $t_{m+1}\le\mu+1<\mu+\gamma-1$, forcing $t_{m+1}\le\mu$ by
     (\ref{eq:physical_dg_gap_dichotomy}). As
     $t_0=\min\operatorname{spec}(H-h_0)\le\mu$, induction gives
