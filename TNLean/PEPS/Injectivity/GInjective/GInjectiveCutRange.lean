@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundary
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
@@ -27,6 +32,8 @@ boundary maps is a separate geometric assertion.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace TNLean.PEPS
@@ -34,8 +41,7 @@ namespace TNLean.PEPS
 variable {G Phys Out : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable [Fintype Phys] [DecidableEq Phys] [Fintype Out] [DecidableEq Out]
 
-noncomputable local instance instInvertibleCardCutRange : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- Contract the common regular boundary of two open physical maps.
 Source: SCP10, proof of Theorem 6.9, lines 2043–2076. -/

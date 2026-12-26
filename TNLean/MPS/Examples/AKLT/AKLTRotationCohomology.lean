@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SO3ProjectiveCohomology
-import TNLean.MPS.Examples.AKLT.AKLTRotation
+module
+
+public import QICLean.Representation.SO3ProjectiveCohomology
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
 
 /-!
 # Continuous `SO(3)` projective representation and SPT phase of the AKLT tensor
@@ -44,16 +46,18 @@ continuously to `SO(3) →* U(4)`.
   lines 1158–1160.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open SpinCover
 
 namespace MPSTensor
 
-private abbrev SU (D : ℕ) := Matrix.specialUnitaryGroup (Fin D) ℂ
-private abbrev UGroup (D : ℕ) := Matrix.unitaryGroup (Fin D) ℂ
-private abbrev SO3 := Matrix.specialOrthogonalGroup (Fin 3) ℝ
-private abbrev PU (D : ℕ) := SpinCover.ProjectiveUnitaryGroup D
+local notation "SU" D:max => Matrix.specialUnitaryGroup (Fin D) ℂ
+local notation "UGroup" D:max => Matrix.unitaryGroup (Fin D) ℂ
+local notation "SO3" => Matrix.specialOrthogonalGroup (Fin 3) ℝ
+local notation "PU" D:max => SpinCover.ProjectiveUnitaryGroup D
 
 /-! ### The AKLT virtual spin-`½` representation and its nontrivial `SO(3)` phase -/
 
@@ -80,13 +84,13 @@ theorem akltVirtualSO3Rep_intertwines (R : SO3) (V : UGroup 2)
   obtain ⟨c, hVU⟩ := exists_circle_smul_of_quotient_eq (U := suToU 2 U) (V := V)
     ((akltVirtualSO3Rep_spinHalfCoverSO3 U).symm.trans hV.symm)
   have hU_eq : twistedTensor akltCartesian so3DefiningRep (SpinCover.spinHalfCoverSO3 U) i =
-      star U.1 * akltCartesian i * U.1 := by
+      star U.val * akltCartesian i * U.val := by
     simp only [twistedTensor, so3DefiningRep_apply, SpinCover.spinHalfCoverSO3_coe_map,
       akltCartesian_apply]
-    have hc' := SpinCover.pauli_conj_eq (SpinCover.su2ToGL U.1 U.2)⁻¹ i
+    have hc' := SpinCover.pauli_conj_eq (SpinCover.su2ToGL U.val U.property)⁻¹ i
     rw [su2ToGL_inv_eq_star, inv_inv, SpinCover.su2ToGL_coe] at hc'; rw [hc']
     exact Finset.sum_congr rfl fun j _ => by rw [SpinCover.pauliConjAd_swap]
-  rw [hU_eq, show (V : Matrix (Fin 2) (Fin 2) ℂ) = (c : ℂ) • U.1 from hVU, star_smul,
+  rw [hU_eq, show (V : Matrix (Fin 2) (Fin 2) ℂ) = (c : ℂ) • U.val from hVU, star_smul,
     Complex.star_def, ← Circle.coe_inv_eq_conj, Circle.coe_inv, Matrix.smul_mul, Matrix.smul_mul,
     Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (Circle.coe_ne_zero c), one_smul]
 
@@ -100,19 +104,20 @@ theorem eq_akltVirtualSO3Rep_of_intertwines (R : SO3) (V : UGroup 2)
   rw [akltVirtualSO3Rep_spinHalfCoverSO3]
   have hU := akltVirtualSO3Rep_intertwines (SpinCover.spinHalfCoverSO3 U) (suToU 2 U)
     (akltVirtualSO3Rep_spinHalfCoverSO3 U).symm
-  have hsc : (V * (suToU 2 U)⁻¹).1 = (V * (suToU 2 U)⁻¹).1 0 0 • 1 :=
+  have hsc : (V * (suToU 2 U)⁻¹).val = (V * (suToU 2 U)⁻¹).val 0 0 • 1 :=
     commutes_pauli_imp_scalar fun i : Fin 3 => by
-      have hi : star V.1 * SpinCover.pauli i * V.1 = star U.1 * SpinCover.pauli i * U.1 := by
+      have hi : star V.val * SpinCover.pauli i * V.val = star U.val * SpinCover.pauli i * U.val :=
+          by
         simpa [akltCartesian, suToU] using (hV i).symm.trans (hU i)
-      have h1 := congrArg (V.1 * · * star U.1) hi
-      rw [← Matrix.mul_assoc V.1, ← Matrix.mul_assoc V.1, V.2.2, Matrix.one_mul] at h1
-      change (V.1 * star U.1) * SpinCover.pauli i = SpinCover.pauli i * (V.1 * star U.1)
-      simpa only [Matrix.mul_assoc, U.2.1.2, Matrix.mul_one] using h1.symm
+      have h1 := congrArg (V.val * · * star U.val) hi
+      rw [← Matrix.mul_assoc V.val, ← Matrix.mul_assoc V.val, V.property.2, Matrix.one_mul] at h1
+      change (V.val * star U.val) * SpinCover.pauli i = SpinCover.pauli i * (V.val * star U.val)
+      simpa only [Matrix.mul_assoc, U.property.1.2, Matrix.mul_one] using h1.symm
   exact (QuotientGroup.eq.mpr ((mem_center_unitaryGroup_iff _).mpr
-    ⟨⟨(V * (suToU 2 U)⁻¹).1 0 0, mem_sphere_zero_iff_norm.mpr (unitary_smul_one_norm hsc)⟩, by
-      have hVeq : V.1 = (V * (suToU 2 U)⁻¹).1 0 0 • U.1 := by
-        simpa [suToU, Matrix.mul_assoc, U.2.1.1] using congrArg (· * U.1) hsc
-      change star U.1 * V.1 = _; rw [hVeq, Matrix.mul_smul, U.2.1.1]⟩)).symm
+    ⟨⟨(V * (suToU 2 U)⁻¹).val 0 0, mem_sphere_zero_iff_norm.mpr (unitary_smul_one_norm hsc)⟩, by
+      have hVeq : V.val = (V * (suToU 2 U)⁻¹).val 0 0 • U.val := by
+        simpa [suToU, Matrix.mul_assoc, U.property.1.1] using congrArg (· * U.val) hsc
+      change star U.val * V.val = _; rw [hVeq, Matrix.mul_smul, U.property.1.1]⟩)).symm
 
 /-- The unique continuous `SU(2)` lift of `akltVirtualSO3Rep` is `id : SU(2) →* SU(2)`. -/
 theorem so3ProjectiveLift_akltVirtualSO3Rep :

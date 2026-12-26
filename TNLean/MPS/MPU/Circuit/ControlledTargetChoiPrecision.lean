@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiCoefficients
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
 import Mathlib.Analysis.Complex.ExponentialBounds
-import TNLean.MPS.MPU.Circuit.ControlledTargetChoiCoefficients
 
 /-!
 # Precision for the Choi contraction
@@ -17,6 +20,8 @@ contractive representation gives the estimate for all selected blocks.
 This is the precision selection in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -72,7 +77,7 @@ theorem choiPrecision_correct (N D q p : ℕ) (hD : 1 ≤ D) (hq : 1 ≤ q) :
     rw [show (2 : ℝ) ^ 4 = 16 by norm_num]
     change 2 * (S + 1) ≤ S ^ 2 * 16 * D
     have he := mul_le_mul_of_nonneg_left hD' (show 0 ≤ S ^ 2 * 16 by positivity)
-    nlinarith [sq_nonneg (S - 1)]
+    linarith [sq_nonneg (S - 1)]
   have hlog : (P : ℝ) ≤ 2 ^ (P.log2 + 1) := by exact_mod_cast (Nat.lt_log2_self (n := P)).le
   have hSf : (2 : ℝ) ^ h * P * 2 ^ p ≤ S := by
     calc
@@ -84,7 +89,7 @@ theorem choiPrecision_correct (N D q p : ℕ) (hD : 1 ≤ D) (hq : 1 ≤ q) :
         omega
   have hsqrt : Real.sqrt D ≤ (D : ℝ) := by
     calc
-      _ ≤ Real.sqrt ((D : ℝ) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg ((D : ℝ) - 1)])
+      _ ≤ Real.sqrt ((D : ℝ) ^ 2) := Real.sqrt_le_sqrt (by linarith [sq_nonneg ((D : ℝ) - 1)])
       _ = _ := Real.sqrt_sq (Nat.cast_nonneg D)
   have ht : t ≤ 12 * (D : ℝ) * N := by
     calc
@@ -97,7 +102,7 @@ theorem choiPrecision_correct (N D q p : ℕ) (hD : 1 ≤ D) (hq : 1 ≤ q) :
   have hEeq : E = t / S := by simp only [E, t, κ, S, div_eq_mul_inv]; ring
   have hP : (q : ℝ) * (12 * (D : ℝ) * N + 3) ≤ P := by
     have he : 12 * (D : ℝ) * N + 3 ≤ 16 * ((N : ℝ) + 1) * ((D : ℝ) + 1) := by
-      nlinarith [mul_nonneg (Nat.cast_nonneg D : (0 : ℝ) ≤ D) (Nat.cast_nonneg N)]
+      linarith [mul_nonneg (Nat.cast_nonneg D : (0 : ℝ) ≤ D) (Nat.cast_nonneg N)]
     push_cast [P]
     calc
       _ ≤ ((q : ℝ) + 1) * (16 * ((N : ℝ) + 1) * ((D : ℝ) + 1)) := by gcongr; linarith

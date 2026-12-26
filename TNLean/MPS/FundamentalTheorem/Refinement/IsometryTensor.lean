@@ -3,19 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 
 /-!
 # Theorem 4.1, forward direction
 
 This module constructs the tensor \(C\) from the refinement isometry
 \(W\) in arXiv:1708.00029, lines 735--743. The corrected forward
-implication is proved in `Theorem41ForwardBlockForm`; the refuted legacy
-canonicalization premises are not retained.
+implication is proved in `Theorem41ForwardBlockForm`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -72,24 +76,9 @@ theorem sameMPV_sum_smul_ofFn
     SameMPV
       (fun τ : ι => ∑ σ : α, W τ σ • A σ)
       (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
-  have : Fintype ι := Fintype.ofFinite ι
   intro N τ
-  calc
-    mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • A σ') τ =
-        ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff A (List.ofFn σ) := by
-          exact mpv_sum_smul_ofFn A W N τ
-    _ = ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          simpa [mpv_eq, coeff_eq] using
-            congrArg
-              (fun z : ℂ => (∏ k : Fin N, W (τ k) (σ k)) * z)
-              (hAB N σ)
-    _ = mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • B σ') τ := by
-          symm
-          exact mpv_sum_smul_ofFn B W N τ
+  rw [mpv_sum_smul_ofFn, mpv_sum_smul_ofFn]
+  exact Finset.sum_congr rfl fun σ _ => congrArg _ (hAB N σ)
 
 /-- A physical-index isometry preserves periodicity and its period. -/
 theorem isPeriodic_kraus_isometry [DecidableEq α]
@@ -109,111 +98,38 @@ theorem isPeriodic_kraus_isometry [DecidableEq α]
     hB.period_pos, ?_⟩
   simpa [C, hEq] using hB.peripheral_eq
 
-private theorem sameMPV_toTensorFromBlocks_sum_smul_ofFn
-    {ι : Type*} [Finite ι] {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ)
-    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (W : Matrix ι α ℂ) :
-    SameMPV
-      (fun τ : ι => ∑ σ : α, W τ σ •
-        toTensorFromBlocks (μ := μ) blocks σ)
-      (toTensorFromBlocks (α := ι) (μ := μ)
-        (fun k : Fin r => fun τ : ι => ∑ σ : α, W τ σ • blocks k σ)) := by
-  have : Fintype ι := Fintype.ofFinite ι
-  intro N τ
-  calc
-    mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' •
-        toTensorFromBlocks (μ := μ) blocks σ') τ =
-        ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) *
-            mpv (toTensorFromBlocks (μ := μ) blocks) σ := by
-          simpa [mpv_eq, coeff_eq] using
-            mpv_sum_smul_ofFn (B := toTensorFromBlocks (μ := μ) blocks) W N τ
-    _ = ∑ σ : Fin N → α,
-          (∏ k : Fin N, W (τ k) (σ k)) *
-            ∑ j : Fin r, (μ j) ^ N * mpv (blocks j) σ := by
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          rw [mpv_toTensorFromBlocks_eq_sum]
-          simp only [smul_eq_mul]
-    _ = ∑ σ : Fin N → α,
-          ∑ j : Fin r,
-            (∏ k : Fin N, W (τ k) (σ k)) *
-              ((μ j) ^ N * mpv (blocks j) σ) := by
-          simp_rw [Finset.mul_sum]
-    _ = ∑ j : Fin r,
-          ∑ σ : Fin N → α,
-            (∏ k : Fin N, W (τ k) (σ k)) *
-              ((μ j) ^ N * mpv (blocks j) σ) := by
-          rw [Finset.sum_comm]
-    _ = ∑ j : Fin r,
-          (μ j) ^ N *
-            ∑ σ : Fin N → α,
-              (∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ := by
-          refine Finset.sum_congr rfl ?_
-          intro j _
-          calc
-            ∑ σ : Fin N → α,
-                (∏ k : Fin N, W (τ k) (σ k)) *
-                  ((μ j) ^ N * mpv (blocks j) σ)
-                = ∑ σ : Fin N → α,
-                    (μ j) ^ N *
-                      ((∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ) := by
-                    refine Finset.sum_congr rfl ?_
-                    intro σ _
-                    simp [mul_assoc, mul_comm]
-            _ = (μ j) ^ N *
-                  ∑ σ : Fin N → α,
-                    (∏ k : Fin N, W (τ k) (σ k)) * mpv (blocks j) σ := by
-                    rw [← Finset.mul_sum]
-    _ = ∑ j : Fin r,
-          (μ j) ^ N *
-            mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • blocks j σ') τ := by
-          refine Finset.sum_congr rfl ?_
-          intro j _
-          congr 1
-          symm
-          simpa [mpv_eq, coeff_eq] using mpv_sum_smul_ofFn (B := blocks j) W N τ
-    _ = mpv (toTensorFromBlocks (α := ι) (μ := μ)
-          (fun k : Fin r => fun τ' : ι => ∑ σ : α, W τ' σ • blocks k σ)) τ := by
-          symm
-          rw [mpv_toTensorFromBlocks_eq_sum]
-          simp only [smul_eq_mul]
+/-- Physical mixing commutes with a weighted direct sum, letter by letter.
+Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
+theorem toTensorFromBlocks_sum_smul {α β : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (B : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (W : Matrix β α ℂ) (τ : β) :
+    ∑ σ, W τ σ • toTensorFromBlocks μ B σ =
+      toTensorFromBlocks μ (fun k τ ↦ ∑ σ, W τ σ • B k σ) τ := by
+  classical
+  ext x y
+  simp only [toTensorFromBlocks, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
+  split_ifs with h
+  · rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun σ _ ↦ smul_comm _ _ _
+  · simp
 
 /-- A physical-index isometry preserves irreducible form II. -/
 noncomputable def isIrreducibleForm_kraus_isometry [DecidableEq α]
     {ι : Type*} [Fintype ι] (B : MPTensor α (Fin D))
     (W : Matrix ι α ℂ) (hW : Wᴴ * W = 1)
     (hB : IsIrreducibleForm B) :
-    IsIrreducibleForm (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
-  refine
-    { r := hB.r
-      dim := hB.dim
-      blocks := fun k : Fin hB.r =>
-        fun τ : ι => ∑ σ : α, W τ σ • hB.blocks k σ
-      μ := hB.μ
-      period := hB.period
-      periodic := ?_
-      weight_pos := hB.weight_pos
-      sameMPV := ?_ }
-  · intro k
-    exact isPeriodic_kraus_isometry (B := hB.blocks k) W hW (hB.periodic k)
-  · have hPullbackSame :
-        SameMPV
-          (fun τ : ι => ∑ σ : α, W τ σ • B σ)
-          (fun τ : ι => ∑ σ : α, W τ σ •
-            toTensorFromBlocks (μ := hB.μ) hB.blocks σ) :=
-        sameMPV_sum_smul_ofFn B
-          (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV
-    have hBlocksSame :
-        SameMPV
-          (fun τ : ι => ∑ σ : α, W τ σ •
-            toTensorFromBlocks (μ := hB.μ) hB.blocks σ)
-          (toTensorFromBlocks (α := ι) (μ := hB.μ)
-            (fun k : Fin hB.r => fun τ : ι => ∑ σ : α, W τ σ • hB.blocks k σ)) :=
-        sameMPV_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W
-    intro N τ
-    exact (hPullbackSame N τ).trans (hBlocksSame N τ)
+    IsIrreducibleForm (fun τ : ι => ∑ σ : α, W τ σ • B σ) where
+  r := hB.r
+  dim := hB.dim
+  blocks k τ := ∑ σ : α, W τ σ • hB.blocks k σ
+  μ := hB.μ
+  period := hB.period
+  periodic k := isPeriodic_kraus_isometry (B := hB.blocks k) W hW (hB.periodic k)
+  weight_pos := hB.weight_pos
+  sameMPV N τ :=
+    (sameMPV_sum_smul_ofFn B (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV N τ).trans
+      (by rw [funext (toTensorFromBlocks_sum_smul hB.μ hB.blocks W)])
 
 section Refinable
 
@@ -234,23 +150,18 @@ paper applies the equal-case periodic Fundamental Theorem. -/
 theorem pRefinementCanonicalization_pullback
     (B : MPSTensor d D) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ),
       Wᴴ * W = 1 ∧
       Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
         Kraus.mapLM B ∧
-      SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
+      SameMPV₂Pos (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  rcases hRefine with ⟨A, W, hW, hCoeff⟩
-  refine ⟨A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
-  intro N τ
-  calc
-    mpv (fun τ' : Fin p → Fin d => ∑ σ' : Fin d, W τ' σ' • B σ') τ =
-        ∑ σ : Fin N → Fin d,
-          (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
-          simp [mpv_eq, coeff_eq, evalWord_sum_smul_ofFn, Matrix.trace_sum, Matrix.trace_smul]
-    _ = mpv (Kraus.block A p) τ := by
-          simpa [mpv_eq] using (hCoeff N τ).symm
+  rcases hRefine with ⟨D', A, W, hW, hCoeff⟩
+  refine ⟨D', A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
+  intro N hN τ
+  rw [mpv_sum_smul_ofFn]
+  simpa [mpv_eq] using (hCoeff N hN τ).symm
 
 /-- **The tensor \(C\) is still in irreducible form II.**
 
@@ -263,43 +174,20 @@ index, is again in irreducible form II. -/
 theorem pRefinementCanonicalization_pullback_of_irreducibleForm
     (B : MPSTensor d D) (hB : IsIrreducibleForm B) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ)
       (_ : IsIrreducibleForm
         (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)),
       Wᴴ * W = 1 ∧
       Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
         Kraus.mapLM B ∧
-      SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
+      SameMPV₂Pos (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback B p hRefine
-  exact ⟨A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
+  exact ⟨D', A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
 
 end Refinable
-
-/-- **Theorem 4.1, forward direction (witness-based form).**
-
-If we can produce a witness `A : MPTensor α (Fin D)` for the `p`-refinement of `B`
-satisfying *both* left-canonical normalization (`∑ᵢ Aᵢᴴ · Aᵢ = 1`, so that the
-transfer map `E_A` is a CPTP channel) *and* the channel-level matching
-`E_B = E_{A^{[p]}}`, then `E_B` is `p`-divisible: concretely, it equals
-`(E_A)^p`.
-
-The proof combines the channel-level blocking identity `E_{A^{[p]}} = (E_A)^p`
-(`Kraus.transferMap_block`) with the left-canonical channel property
-`Kraus.isChannel_mapLM`. The bridging from the direct coefficient-level
-`IsPRefinable B p` hypothesis to this witness is handled in
-`isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks` in
-`Theorem41ForwardBlockForm`. -/
-theorem thm_4_1_p_refinement_forward_witness
-    (B : MPTensor α (Fin D)) (p : ℕ)
-    (A : MPTensor α (Fin D))
-    (hA_norm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hTransferEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
-    IsPDivisibleChannel (Kraus.mapLM B) p :=
-  ⟨Kraus.mapLM A, Kraus.isChannel_mapLM A hA_norm, by
-    rw [hTransferEq, Kraus.transferMap_block]⟩
 
 end Theorem41Forward
 

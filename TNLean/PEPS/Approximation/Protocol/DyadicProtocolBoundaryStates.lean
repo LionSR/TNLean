@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
-import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
 
 /-!
 # The memory of the dyadic protocol between events
@@ -32,6 +33,8 @@ The holes of a block guide sit at grid corners of the closed root square
   guides (lines 60–100), the holes and their resizes (lines 102–133), and the memory of the
   protocol (lines 653–667).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 
@@ -75,7 +78,7 @@ theorem exists_index_of_isTrueVertex_levelGuide {j : ℕ} {done : Set (ℤ × �
     constructor
     · refine Int.le_floor.2 ?_
       rw [le_div_iff₀ hn, Int.cast_sub, Int.cast_one]
-      nlinarith
+      linarith
     · refine Int.floor_le_iff.2 ?_
       rw [div_lt_iff₀ hn]
       nlinarith

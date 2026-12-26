@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Intersection of joint inserted supports
@@ -19,6 +23,8 @@ is required.
 Source: arXiv:2203.12563, Section 5, lines 1695–1777, extending the
 one-block restriction argument at lines 1690–1692 to the common block labels.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -137,7 +143,7 @@ theorem contiguousRestrictₗ_blockInsertedGroundSpace_mem
     (W : (x : Fin r) → Matrix (Fin (dim x)) (Fin (dim x)) ℂ)
     {N L : ℕ} (hL : 0 < L) (s : ℕ) (hs : s + L ≤ N)
     (τ : Cfg d N) {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ blockInsertedGroundSpace A W N) :
-    contiguousRestrictₗ s L hs τ ψ ∈ blockInsertedGroundSpace A W L := by
+    contiguousRestrictₗ s L τ ψ ∈ blockInsertedGroundSpace A W L := by
   apply contiguousRestrictₗ_mem_of_restriction_closed (blockInsertedGroundSpace A W)
     ?_ ?_ hL s hs τ hψ
   · intro M hM φ hφ j

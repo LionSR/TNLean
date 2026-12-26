@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Definition 4.7 simplicity
@@ -24,7 +30,7 @@ a defining clause.
 
 * `MPOTensor.IsSimple`: Definition 4.7 read over the canonical blocks.
 * `MPOTensor.IsSimpleCanonicalForm.isSimple`: the fixed-representative canonical
-  package implies source-facing simplicity.
+  package implies simplicity.
 * `MPOTensor.IsSimple.exists_mpo_ne_zero`: simplicity supplies a nonzero closed
   MPO at some positive chain length.
 
@@ -34,6 +40,8 @@ a defining clause.
   canonical-block convention at lines 217--246 and Definition 4.7 at lines
   815--822
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 
@@ -66,9 +74,6 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 /-- Two BNT presentations of tensors with the same positive-length matrix product vectors have
 gauge-phase equivalent representatives, matched by a bijection.
 
-The physical alphabet is relabelled by `Fin (Fintype.card α)`, where the uniqueness theorem
-`IsBNTSectorPresentation.equiv_of_sameMPV₂Pos` applies.
-
 Source: arXiv:1606.00608, Proposition 2.7, lines 1135--1148. -/
 private theorem exists_basis_gaugePhaseEquiv_of_presentations {α : Type*} [Fintype α]
     {D₁ : ℕ} {A : MPTensor α (Fin D₁)} {P Q : MPSTensor.SectorDecomposition α}
@@ -78,19 +83,11 @@ private theorem exists_basis_gaugePhaseEquiv_of_presentations {α : Type*} [Fint
       ∃ hdim : P.basisDim j = Q.basisDim (e j),
         MPTensor.GaugePhaseEquiv
           (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (P.basis j)) (Q.basis (e j)) := by
-  classical
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨e, hEquiv⟩ := (hP.reindexPhysical f).equiv_of_sameMPV₂Pos (hQ.reindexPhysical f)
-    (fun _ _ _ ↦ rfl)
-  refine ⟨e, fun j ↦ ?_⟩
-  obtain ⟨hdim, hGauge⟩ := hEquiv j
-  refine ⟨hdim, ?_⟩
-  have hG := hGauge.toGaugePhaseEquiv
-  change MPTensor.GaugePhaseEquiv
-    (cast (congr_arg (fun n ↦ MPTensor (Fin (Fintype.card α)) (Fin n)) hdim)
-      (Kraus.reindexPhysical f (P.basis j))) (Kraus.reindexPhysical f (Q.basis (e j))) at hG
-  rw [← MPSTensor.reindexPhysical_cast_dim f hdim (P.basis j)] at hG
-  exact (MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv f _ _).1 hG
+  obtain ⟨β, hβ⟩ := MPSTensor.SectorDecomposition.exists_equiv_mpvBlockPhaseEquiv
+    hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hP.blocks_not_gaugePhaseEquiv
+    (hQ.sameMPV₂Pos.symm.trans hP.sameMPV₂Pos).toNonzeroProportionalMPV₂.eventually
+  exact ⟨β, fun j ↦ (hβ j).symm.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+    (hP.basis_normal j) (hQ.basis_normal (β j))⟩
 
 /-- Nonnilpotency of all BNT representatives is independent of the chosen presentation.
 
@@ -151,7 +148,7 @@ def IsSimple [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : Prop :=
         MPSTensor.IsBNTSectorPresentation (M.blockOp L) P ∧
           ∀ j, ¬ IsNilpotent (physTraceTransfer (P.basis j))
 
-/-- A simple canonical-form tensor is simple in the source-facing sense of
+/-- A simple canonical-form tensor is simple in the sense of
 Definition 4.7.
 
 Take blocking length $L=1$ and relabel the displayed BNT by the canonical

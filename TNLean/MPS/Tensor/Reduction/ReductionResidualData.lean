@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import TNLean.Tactic.Attr
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Residual data for a rectangular MPS reduction
@@ -19,11 +23,11 @@ use a pure residual term and a nonempty central window, as documented in
 `docs/paper-gaps/mgsc18_residual_expansion_empty_word_error.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace MPTensor
-
-open MPSTensor
 
 variable {α : Type*} {D_A D_B : ℕ}
 
@@ -119,8 +123,8 @@ noncomputable def reductionInitialWindowRangeSum (B : MPTensor α (Fin D_B))
     (W : Matrix (Fin D_B) (Fin D_A) ℂ) (w : List α) :
     Matrix (Fin D_B) (Fin D_B) ℂ :=
   ∑ k : Fin w.length,
-    W * Kraus.evalWord A (w.take (k.1 + 1)) * V *
-      Kraus.evalWord (reductionResidual B A V W) (w.drop (k.1 + 1))
+    W * Kraus.evalWord A (w.take (k.val + 1)) * V *
+      Kraus.evalWord (reductionResidual B A V W) (w.drop (k.val + 1))
 
 /-- The explicit corrected strict-window sum.  Its indices are a start
 `r : Fin w.length` and a positive central length `k + 1` within `w.drop r`.
@@ -135,11 +139,11 @@ noncomputable def reductionStrictWindowRangeSum (B : MPTensor α (Fin D_B))
     (A : MPTensor α (Fin D_A)) (V : Matrix (Fin D_A) (Fin D_B) ℂ)
     (W : Matrix (Fin D_B) (Fin D_A) ℂ) (w : List α) :
     Matrix (Fin D_B) (Fin D_B) ℂ :=
-  ∑ r : Fin w.length, ∑ k : Fin (w.drop r.1).length,
-    Kraus.evalWord (reductionResidual B A V W) (w.take r.1) * W *
-      Kraus.evalWord A ((w.drop r.1).take (k.1 + 1)) * V *
+  ∑ r : Fin w.length, ∑ k : Fin (w.drop r.val).length,
+    Kraus.evalWord (reductionResidual B A V W) (w.take r.val) * W *
+      Kraus.evalWord A ((w.drop r.val).take (k.val + 1)) * V *
         Kraus.evalWord (reductionResidual B A V W)
-          ((w.drop r.1).drop (k.1 + 1))
+          ((w.drop r.val).drop (k.val + 1))
 
 /-- The all-cut left-contracted sum
 $\sum_{s=0}^{|w|} A^{w_{<s}}V N^{w_{\geq s}}$.

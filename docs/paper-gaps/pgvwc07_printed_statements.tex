@@ -1,0 +1,77 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Four Printed Statements of the Matrix Product State Representations Paper}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+The line numbers refer to \path{Papers/quant-ph_0608197/MPSarchive.tex}, the
+source of \cite{PerezGarcia2007Matrix}. None of the four statements is used in
+the form printed there.
+
+\section{Ergodicity and the eigenvalue one}
+
+Lines~290--294 state that a finitely correlated state is ergodic if and only if
+the map $\mathcal E(X)=\sum_iA_iXA_i^\dagger$ has a nondegenerate eigenvalue~$1$. The
+condition is sufficient. It is not necessary for an arbitrary representation:
+if $A$ gives an ergodic state with density $\Lambda$, then $A_i\oplus A_i$ with
+the density $\tfrac12(\Lambda\oplus\Lambda)$ gives the same state, while
+$\Id\oplus0$ and $0\oplus\Id$ are both fixed by its map. The equivalence is to
+be read for representations of minimal bond dimension.
+
+\section{Unknowns in the quadratic system}
+
+Lines~1127--1131 announce $O(D^8)$ quadratic equations with $O(D^4)$ unknowns.
+The unknowns are $2D^4$ matrices $Y_j,Z_j$ of size $D^2\times D^2$ and $d$
+matrices of size $D\times D$. This is $O(D^4)$ matrices, with $O(D^8)$ entries.
+
+\section{One Hermitian matrix}
+
+Lines~2134--2143 treat a canonical representation in which one matrix is
+Hermitian. The products $\widetilde A_{ij}=A_iA_j$ of two sites are formed, and
+the condition $\sum_iA_iA_i^\dagger=\Id$ is written as $\sum_i\widetilde
+    A_{ii}=\Id$. This requires every $A_i$ to be Hermitian.
+
+If all matrices are Hermitian, the identity lies in the span of the blocked
+matrices, and the proposition for a family containing an invertible matrix
+applies to the blocked family. For one Hermitian matrix $A_{i_0}\ne0$ the
+conclusion holds for another reason. Such a matrix has a nonzero eigenvalue,
+and for a normal family containing a matrix with a nonzero eigenvalue the words
+of length $D^2$ span all
+matrices.\footnote{\leanid{MPSTensor.iIndex_le_sq_of_isHermitian},
+    after \cite[Theorem~1, case~(3)]{Sanz2010Quantum}.}
+Blocking is not needed.
+
+\section{Close reduced states and the global overlap}
+
+Lines~1650--1668 compare the ground state $\psi_{ex}$ of a Hamiltonian with
+nearest-neighbour terms and gap $\Delta$ with a state $\psi_{appr}$ whose
+reduced states on neighbouring sites are within $\delta$ of those of
+$\psi_{ex}$. They conclude
+$\lVert\psi_{ex}-\psi_{appr}\rVert^2\leq N\delta/\Delta$. The bound changes with
+the scale of the Hamiltonian and with the phase of $\psi_{appr}$, and neither is
+fixed there.
+
+Let $H=\sum_iK_i$ have $N$ terms with $0\leq K_i\leq\Id$, let $\delta$ bound the
+trace norms, and let $o=|\langle\psi_{ex},\psi_{appr}\rangle|$. Each term
+changes its expectation value by at most $\delta/2$, and the gap gives
+\begin{align}
+    \Delta(1-o^2)
+    \leq\langle\psi_{appr},H\psi_{appr}\rangle-E_0
+    \leq\frac{N\delta}2.
+\end{align}
+For the phase $\zeta$ with $\zeta\langle\psi_{ex},\psi_{appr}\rangle=o$,
+\begin{align}
+    \lVert\psi_{ex}-\zeta\psi_{appr}\rVert^2=2(1-o)\leq2(1-o^2)
+    \leq\frac{N\delta}\Delta,
+\end{align}
+which is the printed bound.\footnote{\leanid{ManyBody.exists_norm_sub_smul_sq_le_of_traceNorm_regionState_sub_le}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

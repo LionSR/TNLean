@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!
@@ -21,6 +23,8 @@ The derivation is recorded in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 Source: arXiv:1804.04964, the algebra assignment at lines 563--582 and the two-dimensional
 end-window comparison at lines 2368--2444 of `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -59,18 +63,6 @@ end Region
 section IdentityInsert
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
-
-/-- Inserting the identity on a boundary bond leaves each blocked tensor unchanged. -/
-theorem bondInsertedRegionInsert_one (A : Tensor G d) (R : Finset V)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (μ : RegionBoundaryConfig (G := G) A R) :
-    bondInsertedRegionInsert (G := G) A R f 1 μ =
-      regionBlockedWeight (G := G) A R μ := by
-  classical
-  simpa [Matrix.one_apply] using
-    bondInsertedRegionInsert_splitAt A R f 1
-      (regionBoundaryConfigSplitAt (G := G) A R f μ).1
-      (regionBoundaryConfigSplitAt (G := G) A R f μ).2
 
 /-- The family of all boundary insertions determines its bond matrix, when the region and its
 complement are injective.
@@ -116,7 +108,7 @@ private theorem physicalOpOfRegionInsert_smul (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves addition of bond matrices. -/
 theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (X Y : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (X Y : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (X + Y) =
       bondInsertedRegionInsert (G := G) A R f X +
         bondInsertedRegionInsert (G := G) A R f Y := by
@@ -126,7 +118,7 @@ theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves complex scalar multiplication. -/
 theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (c : ℂ) (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (c : ℂ) (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (c • X) =
       c • bondInsertedRegionInsert (G := G) A R f X := by
   ext μ σ
@@ -135,10 +127,10 @@ theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
 end InsertLinearity
 
 section CastIdentity
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_add
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -147,7 +139,7 @@ private theorem regionPhysicalOperationCongr_add
   cases h
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_smul
     {R S : Finset (TorusVertex width height)} (h : R = S) (c : ℂ)
     (O : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -158,7 +150,7 @@ private theorem regionPhysicalOperationCongr_smul
 end CastIdentity
 
 section StaircaseAlgebra
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -236,13 +228,13 @@ theorem leftEnd_regionInsertOfPhysicalOp_eq_bondInserted
         ((a : ZMod width), (b : ZMod height)) L K)))
       (Fin (A.bondDim (horizontalStaircaseReferenceEdge
         ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
-    (hO : ∀ eta : HorizontalStaircaseLeftExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height)),
+    (hO : ∀ eta : AwayBoundaryConfig A
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+        ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩,
       IsO1VirtualOperation
         (fun k => regionBlockedWeight (G := torusGraph width height) A
           (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-          ((horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm
-            (k, eta))) O M) :
+          ((regionBoundaryConfigSplitAt A _ _).symm (k, eta))) O M) :
     regionInsertOfPhysicalOp (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) O =
     bondInsertedRegionInsert (G := torusGraph width height) A
@@ -250,19 +242,11 @@ theorem leftEnd_regionInsertOfPhysicalOp_eq_bondInserted
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge
         A hL hK ha0 haw hbh⟩ M := by
   funext ν
-  let E := horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh
   let F := regionBoundaryConfigSplitAt (G := torusGraph width height) A
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩
-  have h := (hO (E ν).2) (E ν).1
-  have hconfig (i) : E.symm (i, (E ν).2) = F.symm (i, (F ν).2) := by
-    simp only [E, F, horizontalStaircaseLeftWindowBoundaryConfigEquiv,
-      regionBoundaryConfigSplitAt, Equiv.symm_trans_apply, Equiv.trans_apply,
-      Equiv.prodCongr_symm, Equiv.prodCongr_apply, Equiv.refl_symm,
-      Equiv.refl_apply, Prod.map_apply, Prod.map_snd, Equiv.symm_apply_apply]
-  simp only [E, Prod.mk.eta, Equiv.symm_apply_apply] at h
-  dsimp only [E] at hconfig
-  simp_rw [hconfig] at h
+  have h := (hO (F ν).2) (F ν).1
+  simp only [F, Prod.mk.eta, Equiv.symm_apply_apply] at h
   change O (regionBlockedWeight (G := torusGraph width height) A
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) ν) =
     ∑ i, M i (F ν).1 • regionBlockedWeight (G := torusGraph width height) A

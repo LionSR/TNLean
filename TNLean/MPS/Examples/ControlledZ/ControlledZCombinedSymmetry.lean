@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # The combined controlled-Z and on-site Z representation
@@ -18,12 +21,11 @@ two, according to the second bit. The periodic operators are exactly the product
 split-leg phases around the ring. Both the controlled-Z state and the reference product
 state are invariant at every positive length.
 
-**Scope restriction (split-index phase):** these results construct the combined normal family
-and its invariant states. The relative action L-symbol class is computed in
-`TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol` and equals the nontrivial
-split-index class. The physical gapped-path classification remains unproved, as documented in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+The relative action L-symbol class of the two states is the nontrivial split-index class; see
+`ControlledZGauging.simps_relativeLSymbol_H2π_eq`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

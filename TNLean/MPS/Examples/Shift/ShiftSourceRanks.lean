@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.Shift
-import TNLean.MPS.Operator.Unitary.SourceCuts
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Vec
+module
+
+public import TNLean.MPS.Examples.Shift.Shift
 
 /-!
 # Source cuts and ranks of the cyclic shifts
@@ -22,6 +21,8 @@ by physical adjunction.
 
 No compact-SVD factors or standard-form data are chosen here.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -75,7 +76,7 @@ theorem leftRank_rightShiftTensor (d : ℕ) [NeZero d] :
           (fun _ : Fin 1 ↦ (i, i)) = 1 := by
     ext a b
     simp [v, Matrix.vecMulVec_apply, Matrix.one_apply, Subsingleton.elim a b]
-  have hlower := Matrix.rank_submatrix_le (Matrix.vecMulVec v v)
+  have hlower := Matrix.rank_submatrix_le_of_finite_width (Matrix.vecMulVec v v)
     (fun _ : Fin 1 ↦ (i, i)) (fun _ : Fin 1 ↦ (i, i))
   rw [hminor, Matrix.rank_one] at hlower
   simpa using Nat.le_antisymm hle hlower

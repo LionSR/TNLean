@@ -9,395 +9,175 @@
 
 \title{The Vertical Canonical Form Retains Only the Nonzero Physical Sectors}
 \author{}
-\date{2026-07-13}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
 \gapnote{local-correction}{resolved}
 
-\section{The dimension allowed by canonical form}
+\section{The vertical tensor}
 
-The canonical-form construction of
-Ref.~\cite{Cirac2016MPDO_arXiv} decomposes a tensor into nonzero irreducible
-blocks of dimensions $D_k$. It permits zero blocks in the original
-$D$-dimensional space and therefore states, at source lines~214--225, that
+Proposition~4.13 of Ref.~\cite{Cirac2016MPDO_arXiv} views an MPO tensor $M$
+``as generating MPV by concatenating it vertically'', which exchanges the
+physical and the virtual indices (line~943). For the entries $M^{ij}_{ab}$ with
+the physical pair $(i,j)$ and the bond pair $(a,b)$, the vertical tensor
+$\widetilde M$ has the letters
 \begin{align}
-    \sum_k D_k
-        &\leq D.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_dimension_bound}
+    (\widetilde M_{ab})_{ij}
+        &=M^{ij}_{ab},
+    \label{eq:cpgsv17_vertical_isometry_zero_sector_letters}
 \end{align}
-Proposition~4.13 applies this construction to the vertically viewed tensor
-$\widetilde M$ and obtains, at source lines~943--951 and~1863--1870,
+which act on the physical space. The proposition states that, for $M$ in
+canonical form and generating density operators,
 \begin{align}
     U\widetilde M U^\dagger
         &=
-        \bigoplus_\alpha\mu_\alpha\otimes M_\alpha.
+        \bigoplus_\alpha\mu_\alpha\otimes M_\alpha
     \label{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form}
 \end{align}
-Here each $\mu_\alpha$ is positive and diagonal, and the tensors
-$M_\alpha$ form a basis of normal tensors
-\cite[Proposition~4.13]{Cirac2016MPDO_arXiv}.
+with positive diagonal matrices $\mu_\alpha$ and a basis of normal tensors
+$(M_\alpha)_\alpha$ of $\widetilde M$ (lines~943--951 and 1863--1870).
 
-Let $d$ be the original physical dimension, and let $s$ be the dimension of
-the direct sum in
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form}. Applied in
-the vertical direction,
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_dimension_bound} gives
-$s\leq d$. In the displayed orientation, the map
-$U:\mathbb C^d\to\mathbb C^s$ sends the physical space onto the retained
-nonzero-sector space. Hence
+The conclusion concerns $\widetilde M$, not the diagonal tensor
+$i\mapsto M^{ii}$, whose matrices act on the bond space, and the $M_\alpha$ are
+not restrictions of the horizontal blocks to the pairs $(i,i)$. For example,
+$M^{ij}=\delta_{ij}/2$ with physical dimension two and bond dimension one has
+$\widetilde M_{11}=\tfrac12\Id_2$, hence $\mu=\operatorname{diag}(\tfrac12,\tfrac12)$
+and $\tr\mu=1$, whereas the diagonal tensor generates the scalars $2^{-N}$,
+which are not of the form $\omega_1^N+\omega_2^N$ with
+$\omega_1,\omega_2>0$. The numbers $m_\alpha=\tr\mu_\alpha$ are needed in
+Appendix~C.4 (line~1956).
+
+\section{The map \texorpdfstring{$U$}{U} is a coisometry}
+
+The canonical form of Ref.~\cite{Cirac2016MPDO_arXiv} omits zero blocks, so that
+$\sum_kD_k\leq D$ (lines~214--225). In the vertical direction, the dimension
+$s$ of the direct sum in
+Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form} is therefore at
+most the physical dimension $d$, and $U:\C^d\to\C^s$ satisfies
 \begin{align}
     UU^\dagger
-        &=I_s,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_coisometry}\\
-    U^\dagger U
-        &=P,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_support_projection}
+        &=\Id_s,
+    \label{eq:cpgsv17_vertical_isometry_zero_sector_coisometry}
 \end{align}
-where $P$ is the support projection of the retained sectors. The identity
-$U^\dagger U=I_d$ holds only when the zero complement is absent. It is neither
-a hypothesis nor a conclusion of Proposition~4.13 in
-Ref.~\cite{Cirac2016MPDO_arXiv}.
+while $P=U^\dagger U$ is the projection onto the retained sectors. The source
+calls $U$ an isometry. The identity $P=\Id_d$ fails already for bond dimension
+one, $d=2$, $M^{00}=1$ and $M^{ij}=0$ otherwise. This tensor is normal and
+generates $\ket{0\cdots0}\bra{0\cdots0}$; its vertical tensor has the single
+letter $\operatorname{diag}(1,0)$, and $U=(1\ \ 0)$.
 
-The source does not print a separate reverse identity. Its preceding statement
-that $\widetilde M$ is in canonical form requires the discarded complement to
-be a zero sector, which is recorded by
+Equation~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form} alone does
+not exclude nonzero entries of $\widetilde M$ outside the range of $P$. They are
+excluded by the assertion that $\widetilde M$ is in canonical form, that is, by
+the reconstruction
 \begin{align}
     \widetilde M
         &=
         U^\dagger
-        \left(\bigoplus_\alpha\mu_\alpha\otimes M_\alpha\right)U.
+        \Bigl(\bigoplus_\alpha\mu_\alpha\otimes M_\alpha\Bigr)U.
     \label{eq:cpgsv17_vertical_isometry_zero_sector_reconstruction}
 \end{align}
-Without
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_reconstruction},
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form} is only a
-compression; it does not exclude nonzero entries in the discarded corner or
-the off-diagonal corners.
 
-\section{A zero-sector example}
+\textbf{Local fix.} The formal vertical canonical form
+\leanid{MPOTensor.CPSVVerticalDecomposition}, in
+\doclink{TNLean/MPS/CanonicalForm/VerticalForm/VerticalCF}, consists of a basis of
+normal tensors, positive multiplicities and weights, and a matrix $U$ satisfying
+Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_coisometry}
+and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_reconstruction};
+Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form} follows.
+Proposition~4.13 is \leanid{MPOTensor.verticalCF_of_canonicalForm} in
+\doclink{TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm}. Its hypotheses are the
+canonical form of $M$ and the positivity of the operators generated by $M$, as in
+the source.
 
-Take horizontal bond dimension one and physical dimension two. Define
-\begin{align}
-    M^{00}
-        &=1,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_rank_one_nonzero_entry}\\
-    M^{01}
-        &=M^{10}
-        =M^{11}
-        =0.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_rank_one_zero_entries}
-\end{align}
-This is a one-block horizontal normal tensor. At every positive length $N$, it
-generates the positive operator
-\begin{align}
-    \rho^{(N)}(M)
-        &=
-        \ket{0\cdots0}\bra{0\cdots0}.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_rank_one_operator}
-\end{align}
-The vertically viewed tensor has the single letter
-\begin{align}
-    \widetilde M
-        &=
-        \begin{pmatrix}
-            1&0\\
-            0&0
-        \end{pmatrix}.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_vertical_letter}
-\end{align}
-Its nonzero canonical part is the one-dimensional tensor whose letter is $1$.
-Equation~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form} holds
-with
-\begin{align}
-    U
-        &=
-        \begin{pmatrix}
-            1&0
-        \end{pmatrix},
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_example_map}\\
-    UU^\dagger
-        &=1,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_example_coisometry}\\
-    U^\dagger U
-        &=
-        \begin{pmatrix}
-            1&0\\
-            0&0
-        \end{pmatrix}.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_example_support}
-\end{align}
+\section{The physical maps in Theorem 4.14}
 
-A square unitary description can retain an explicit zero block $[0]$. The
-earlier formal predicate did not include such a block: its right-hand side
-contained only strictly positive weights multiplying normal tensors. Within
-that positive-block-only assembly, a unitary preserves the two-dimensional
-space, but the second one-dimensional corner of
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_letter} necessarily
-has weight zero. Treating the full matrix as one block does not produce a
-normal tensor. Thus a two-sided unitary combined with the positive-block-only
-assembly would make Proposition~4.13 false even in this elementary example.
+Theorem~4.14 of Ref.~\cite{Cirac2016MPDO_arXiv} compares the vertical canonical
+forms of $M$ and of the two-site tensor $M^{[2]}$, with coisometries $U_1,U_2$,
+projections $P_i=U_i^\dagger U_i$, and multiplicity matrices $\mu_\alpha$ and
+$\nu_\beta$. Write $m_\alpha=\tr\mu_\alpha$ and $n_\beta=\tr\nu_\beta$. The
+omitted zero sectors matter in both directions of the proof in Appendix~C.4.
 
-\section{Trace loss under transported sector maps}
+\subsection{From channels to sectors}
 
-Appendix~C.4 of Ref.~\cite{Cirac2016MPDO_arXiv} transports the physical
-refinement and coarse-graining maps to the retained one-site and two-site
-vertical coordinates at source lines~1955--1980. Let $U_1$ and $U_2$ be the
-corresponding coisometries, and define
+Lines~1955--1980 compress the physical channels $T$ and $S$ to maps
+$\widetilde T$ and $\widetilde S$ between the algebras
+$\bigoplus_\alpha M_{d_\alpha}(\C)$ and $\bigoplus_\beta M_{d'_\beta}(\C)$. If
+$Z\geq0$ is the matrix before the last compression, then
 \begin{align}
-    P_1
-        &=U_1^\dagger U_1,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_one_site_projection}\\
-    P_2
-        &=U_2^\dagger U_2.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_two_site_projection}
+    \tr(U_2ZU_2^\dagger)
+        &=\tr(P_2Z)\leq\tr Z,
+    \label{eq:cpgsv17_vertical_isometry_zero_sector_trace_loss}
 \end{align}
-The normalized diagonal embedding and the sectorwise partial trace preserve
-the sum of sector traces, and the physical maps preserve trace. Let $Z_T\geq0$
-be the matrix immediately before the final $U_2$ compression in the
-transported refinement map $\widetilde T$. Then
-\begin{align}
-    \tr_{\mathrm{sec}}(\widetilde T(X))
-        &=
-        \tr(U_2Z_TU_2^\dagger),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_refinement_trace_compression}\\
-        &=
-        \tr(P_2Z_T),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_refinement_trace_projection}\\
-        &\leq
-        \tr(Z_T)
-        =
-        \tr_{\mathrm{sec}}(X).
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_refinement_trace_loss}
-\end{align}
-For positive $Z_T$, equality in
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_refinement_trace_loss}
-holds if and only if
-\begin{align}
-    P_2Z_T
-        &=Z_T.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_refinement_support}
-\end{align}
+with equality only if $P_2Z=Z$. This support condition holds for the operators
+generated by $M$, but it is not established in the source for every element of
+the algebra, so that trace preservation of $\widetilde T$ and $\widetilde S$
+requires an argument. The next step of the source (lines~1980--1995) applies the
+structure of fixed-point spaces, Theorem~6.14 of Ref.~\cite{Wolf2012Quantum}, to
+$\widetilde S\widetilde T$ and $\widetilde T\widetilde S$ and concludes that
+they are identities.
 
-For the transported coarse-graining map $\widetilde S$, let $Z_S\geq0$ denote
-the matrix before the final $U_1$ compression. The same argument gives
-\begin{align}
-    \tr_{\mathrm{sec}}(\widetilde S(Y))
-        &\leq
-        \tr_{\mathrm{sec}}(Y),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_coarse_trace_loss}\\
-    \tr_{\mathrm{sec}}(\widetilde S(Y))
-        &=
-        \tr_{\mathrm{sec}}(Y)
-        \quad\Longleftrightarrow\quad
-        P_1Z_S=Z_S.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_coarse_trace_equality}
-\end{align}
+The formal proof completes the compressions to channels first. By
+\leanid{MPOTensor.CPSVVerticalDecomposition.exists_isChannel_sectorSum}, two
+channels exchange the letters of $\widetilde M$ and those of
+$\bigoplus_\alpha m_\alpha M_\alpha$. Composition with $T$ and $S$ gives trace
+preserving completely positive maps between the two algebras, which exchange the
+families $\bigoplus_\alpha m_\alpha M_\alpha$ and
+$\bigoplus_\beta n_\beta A_\beta$. Products of some fixed length of these
+fixed points of the two compositions span the respective algebra, which forces
+the compositions to be identities by
+\leanid{Matrix.IsKrausDirectSumMap.eq_id_of_span_prod_eq_top}. The resulting
+equivalence of the sectors, with unitaries $V_\alpha$, is
+\leanid{MPOTensor.CPSVVerticalDecomposition.matched_of_isChannel} in
+\doclink{TNLean/MPS/MPDO/Vertical/ReversibleChannels}. It contains
+$m_\alpha=n_{\sigma(\alpha)}$, because $M_\alpha$ and $A_{\sigma(\alpha)}$ are
+normalized. The source keeps the ratio $m_\alpha/n_{\sigma(\alpha)}$ and prints
+it at line~2013 as $m_\alpha^L/n_{\sigma(\alpha)}$, with the exponent $L$
+missing from the denominator; line~2040 has the correct power
+$(m_\alpha/n_{\sigma(\alpha)})^L$.
 
-Consequently, trace preservation of the physical maps does not imply that the
-transported maps preserve trace on arbitrary elements of the full finite
-products. That conclusion would require
-\begin{align}
-    P_2Z_T
-        &=Z_T,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_transport_refinement_image}\\
-    P_1Z_S
-        &=Z_S.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_transport_coarse_image}
-\end{align}
-The identities displayed in Appendix~C.4 of
-Ref.~\cite{Cirac2016MPDO_arXiv} establish the required action on the weighted
-sector operators arising from the canonical forms. By themselves, they do not
-establish
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_refinement_image}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_coarse_image}
-for every element of the finite products.
+\subsection{From sectors to channels}
 
-For every virtual bond matrix $X$, the source-generated families now satisfy
-these support identities. The normalized embedding produces the contracted
-weighted direct sum; the two reconstruction identities identify the
-precompression matrix with $U_i^\dagger B_i(X)U_i$; and
-$U_iU_i^\dagger=I$ gives the support equation. Cyclicity of trace then gives
-trace equality on these families. No global trace-preserving extension,
-complete-positivity assertion for the finite products, or inverse relation is
-claimed.
-
-\section{Ambient completion in the converse construction}
-
-Definition~4.1 of Ref.~\cite{Cirac2016MPDO_arXiv} requires trace-preserving
-completely positive maps on the full one-site and two-site physical matrix
-algebras. In the converse implication of Theorem~4.14, Appendix~C.4 first
-defines, at source lines~2065--2085, the retained-sector compositions
+Lines~2065--2085 define $T$ and $S$ through the retained sectors. The maps
+$T_0,S_0$ obtained in this way satisfy
 \begin{align}
-    T_0
-        &=\widetilde R_2\widetilde T R_1,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_active_refinement_composite}\\
-    S_0
-        &=\widetilde R_1\widetilde S R_2.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_active_coarse_composite}
-\end{align}
-The maps $R_1$ and $R_2$ begin by compressing with the one-site and two-site
-coisometries. After the canonical relabelling of the two-site indices, with
-$P_i=U_i^\dagger U_i$, one obtains
-\begin{align}
-    \tr(T_0(X))
+    \tr T_0(X)
         &=\tr(P_1X),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_active_refinement_trace}\\
-    \tr(S_0(Y))
-        &=\tr(P_2Y).
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_active_coarse_trace}
+        &
+    \tr S_0(Y)
+        &=\tr(P_2Y),
+    \label{eq:cpgsv17_vertical_isometry_zero_sector_active_traces}
 \end{align}
-These maps preserve trace on matrices supported in the retained sectors, but
-not on arbitrary ambient matrices when $P_i\neq I$.
+and are trace preserving only on the retained sectors, whereas Definition~4.1
+of Ref.~\cite{Cirac2016MPDO_arXiv} asks for trace preserving maps on the full
+physical algebras.
 
-Define the complementary projections by
-\begin{align}
-    Q_i
-        &=I-P_i.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_complement_projection}
-\end{align}
-When $d>0$, choose density matrices $\tau_1$ and $\tau_2$ on the one-site and
-two-site physical spaces. Define the measure-and-prepare completions
+\textbf{Local fix.} Let $\tau_1,\tau_2$ be density matrices on one and on two
+sites, and put
 \begin{align}
     T(X)
-        &=
-        T_0(X)+\tr(Q_1XQ_1)\tau_2,
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_completed_refinement_channel}\\
+        &=T_0(X)+\tr\bigl((\Id-P_1)X\bigr)\tau_2,
+        &
     S(Y)
-        &=
-        S_0(Y)+\tr(Q_2YQ_2)\tau_1.
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_completed_coarse_channel}
+        &=S_0(Y)+\tr\bigl((\Id-P_2)Y\bigr)\tau_1.
+    \label{eq:cpgsv17_vertical_isometry_zero_sector_completion}
 \end{align}
-Both maps are completely positive. Since each $Q_i$ is a projection and
-$\tr(\tau_i)=1$,
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_active_refinement_trace}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_active_coarse_trace} give
-\begin{align}
-    \tr(T(X))
-        &=\tr(X),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_completed_refinement_trace}\\
-    \tr(S(Y))
-        &=\tr(Y).
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_completed_coarse_trace}
-\end{align}
-When $d=0$, both ambient physical matrix algebras contain only zero. The
-uncompleted maps are then already completely positive and trace preserving,
-and no density matrix is needed.
+These maps are completely positive and trace preserving, and the added terms
+vanish on the operators generated by $M$, which are supported on $P_1$ and
+$P_2$ by Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_reconstruction}. The
+choice of $\tau_1,\tau_2$ is immaterial. The completion is
+\leanid{Matrix.supportCompletion_isChannel} in
+\href{https://github.com/LionSR/QICLean}{QICLean}, and the resulting channel
+between two matched vertical decompositions is
+\leanid{MPOTensor.CPSVVerticalDecomposition.Matched.exists_isChannel} in
+\doclink{TNLean/MPS/MPDO/Vertical/MatchedSectors}.
 
-The source does not specify $\tau_i$ or any other trace-restoring action on the
-discarded complements. This freedom does not affect its conclusion. For every
-virtual matrix $Z$, reconstruction gives
-\begin{align}
-    P_1M_1(Z)P_1
-        &=M_1(Z),
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_one_site_source_support}\\
-    P_2M_2(Z)P_2
-        &=M_2(Z).
-    \label{eq:cpgsv17_vertical_isometry_zero_sector_two_site_source_support}
-\end{align}
-The added terms in
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_refinement_channel}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_coarse_channel}
-therefore vanish on the source-generated family to which source
-lines~2074 and~2085 are applied.
+\section{Verdict}
 
-This completion differs from the transported maps of the preceding section.
-In the forward implication at source lines~1955--1980, full physical channels
-are hypotheses and are compressed to retained-sector coordinates; their
-possible trace loss is governed by
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_refinement_image}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_coarse_image}. In
-the converse implication at source lines~2065--2085, sector maps are used to
-construct full physical channels, and
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_refinement_channel}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_coarse_channel}
-supply the otherwise unspecified action on the orthogonal complements.
-
-\section{Formal correction}
-
-The vertical canonical-form predicate now requires
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_coisometry} in the
-orientation of
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_vertical_form}, together
-with exact reconstruction from
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_reconstruction}. This
-conclusion is compatible with
-Eq.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_dimension_bound} and is
-faithful to Proposition~4.13 of Ref.~\cite{Cirac2016MPDO_arXiv}: the proposition
-prints the compression, while its preceding canonical-form assertion supplies
-reconstruction. The retained part is represented rectangularly, and the
-omitted part must be zero. No full-support hypothesis is added.
-
-Literal Proposition~4.13 now uses this condition in
-\path{TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean}.\footnote{Formal
-declaration: \leanid{MPOTensor.verticalCF\_of\_canonicalForm}.}
-The theorem under the BNT-refined horizontal form remains available
-separately in
-\path{TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean}.\footnote{Formal declaration:
-\leanid{MPOTensor.verticalCF\_of\_horizontalCF}.}
-The vertical phase-class grouping and normalization preceding both coisometry
-constructions are recorded in
-\path{cpgsv17_vertical_cf_grouping.tex}. The coisometry correction is tracked
-in \href{https://github.com/LionSR/TNLean/issues/3869}{GitHub issue \#3869}.
-
-The source-generated support identities and their trace consequences are
-proved in
-\path{TNLean/MPS/MPDO/SectorMaps/VerticalSectorImagePreservation.lean}.\footnote{The image
-identities are
-\leanid{MPOTensor.precompressionVerticalSectorT_image_preservation} and
-\leanid{MPOTensor.precompressionVerticalSectorS_image_preservation}; their
-trace consequences are
-\leanid{MPOTensor.transportedVerticalSectorT_trace_of_source_generated} and
-\leanid{MPOTensor.transportedVerticalSectorS_trace_of_source_generated}.}
-
-The general measure-and-prepare completion is formalized in
-\path{TNLean/Channel/SupportCompletion.lean}.\footnote{Formal declaration:
-\leanid{Matrix.supportCompletion\_isChannel}.}
-Under supplied unitary conjugacies between the paired sectors, the active
-compositions and completed physical channels are formalized in
-\path{TNLean/MPS/MPDO/AmbientSectorMaps/BNTAlgebraTensorClauseConditionalPhysicalMaps.lean}.%
-\footnote{Formal declaration:
-\leanid{MPOTensor.BNTAlgebraTensorClause.TwoSiteExactSectorGauge.%
-UnitarySectorConjugacy.isRFPViaTS}.}
-The existence of these unitary conjugacies is treated in
-\path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. The complementary terms
-are choices on discarded subspaces, not additional claims about Appendix~C.4
-of Ref.~\cite{Cirac2016MPDO_arXiv}. Their action on the source-generated family
-is fixed by
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_one_site_source_support}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_two_site_source_support}.
-
-\paragraph{Verdict.}
-The earlier two-sided-unitary condition was absent from the source and failed
-when the vertically viewed tensor contained a zero sector. Replacing it with
-the coisometry identity $UU^\dagger=I$, while retaining exact reconstruction
-from the nonzero sectors, corrects the conclusion without adding a full-support
-hypothesis. Literal Proposition~4.13 and the separate stronger horizontal
-theorem now prove this corrected conclusion.
-
-This completion does not make the forward transported maps trace preserving on
-every element of the finite products in Appendix~C.4; the support conditions
-in
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_refinement_image}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_transport_coarse_image}
-remain necessary. It also does not choose a preferred action on the discarded
-physical complements.
-
-For the converse implication, the measure-and-prepare terms in
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_refinement_channel}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_completed_coarse_channel}
-produce global physical channels with the same action on the source-generated
-family. Within this note, the construction is conditional on the unitary
-sector conjugacies used in
-Eqs.~\ref{eq:cpgsv17_vertical_isometry_zero_sector_active_refinement_composite}
-and~\ref{eq:cpgsv17_vertical_isometry_zero_sector_active_coarse_composite}.
-The later mixed one-site/two-site prefix argument proves these conjugacies from
-the tensor-attached BNT clause, as documented in
-\path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. Consequently, the
-zero-sector completion is used unconditionally by
-\leanid{MPOTensor.BNTAlgebraTensorClause.isRFPViaTS}, closing
-Theorem~4.14(ii)$\Rightarrow$(i) under the standing canonical-form and MPDO
-hypotheses of Ref.~\cite{Cirac2016MPDO_arXiv}.
+Proposition~4.13 and the implications between statements (i) and (ii) of
+Theorem~4.14 of Ref.~\cite{Cirac2016MPDO_arXiv} hold with the hypotheses of the
+source, once $U$ is read as a coisometry onto the nonzero sectors and the
+physical maps are completed on the omitted ones.
 
 \bibliographystyle{alpha}
 \bibliography{references}

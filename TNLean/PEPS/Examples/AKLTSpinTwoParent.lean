@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import TNLean.PEPS.Examples.AKLT
+module
+
+public import TNLean.PEPS.Examples.AKLT
+public import TNLean.PEPS.Examples.ValenceBondSolid
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Spin-2 AKLT tensor, irreducible SU(2) representation, and torus parent Hamiltonian
@@ -16,23 +20,30 @@ Formalizes for the 2D AKLT PEPS (Affleck–Kennedy–Lieb–Tasaki 1987, 1988; a
 Appendix A, `Papers/2011.12127/TN-Review-main.tex` lines 2432–2437): spin-2 isometry \(V\),
 compressed \(d = 5\) tensor \(A^{(2)}\) and sitewise map \(V^{\otimes |V|}\), irreducible
 unitary representation \(D^{(2)} : \mathrm{SU}(2) \to^* \mathrm{U}(5)\) with generators and
-Casimir \(6 I_5\), rank-9 \(\mathrm{SU}(2)\)-invariant \(P_{S=4}\), and frustration-free
-annihilation of `akltSpin2PEPS` by \(H_{\mathrm{AKLT}}\) (no uniqueness claim).
+Casimir \(6 I_5\), rank-9 \(\mathrm{SU}(2)\)-invariant \(P_{S=4}\), frustration-free
+annihilation of `akltSpin2PEPS` by \(H_{\mathrm{AKLT}}\), and uniqueness of this zero-energy state.
 
-**Scope restriction (torus size):** Projected-singlet expansion and frustration-free annihilation
-assume torus periods \(\ge 3\) (`stateCoeff_akltPEPS`;
+**Scope restriction (torus size):** The projected-singlet expansion, the frustration-free
+annihilation and the uniqueness assume torus periods \(\ge 3\) (`stateCoeff_akltPEPS`;
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`).
 -/
+
+@[expose] public section
+
 open scoped Kronecker ComplexOrder
 open Matrix ManyBody
 namespace TNLean.PEPS
+open ValenceBond
 local notation "Leg4" => Fin 4 → Fin 2
 local notation "M2" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "M5" => Matrix (Fin 5) (Fin 5) ℂ
 local notation "SU2" => Matrix.specialUnitaryGroup (Fin 2) ℂ
 
 /-! ### Orthonormal spin-2 isometry and compressed `d = 5` AKLT PEPS -/
-private noncomputable def weightIsometry {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ) :
+
+/-- The isometry from the symmetric space of dimension `n + 1` into the configurations graded by the
+weight `w`. -/
+noncomputable def weightIsometry {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ) :
     Matrix α (Fin (n + 1)) ℂ := Matrix.of fun s m =>
   if w s = m.val then (Real.sqrt (Nat.choose n m.val : ℝ) : ℂ)⁻¹ else 0
 private theorem weightIsometry_conjTranspose_apply {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ)
@@ -80,7 +91,7 @@ private theorem prod_fin4_ite {R : Type} [CommMonoid R] (s : Leg4) (a b : R) :
     => ¬s k = 1).card = 4 - legWeight s by
       simp only [Finset.card_univ, Fintype.card_fin] at h; rw [legWeight]; omega]; rfl
 theorem card_legWeight_eq (m : Fin 5) : (Finset.univ.filter fun s : Leg4 =>
-    legWeight s = m.val).card = Nat.choose 4 m.val := by revert m; decide
+    legWeight s = m.val).card = Nat.choose 4 m.val := by revert m; decide +kernel
 private theorem legWeight_lt_five (s : Leg4) : legWeight s < 5 :=
   Nat.lt_succ_of_le ((Finset.card_le_univ _).trans (by simp))
 /-- Source: arXiv:2011.12127, Appendix A, lines 2432–2437.
@@ -189,7 +200,7 @@ noncomputable def spinTwoRep : SU2 →* Matrix.unitaryGroup (Fin 5) ℂ where
   toFun U := ⟨spinTwoRepMatrix U.val, Matrix.mem_unitaryGroup_iff'.mpr <| by
     rw [star_eq_conjTranspose, spinTwoRepMatrix_conjTranspose, ← spinTwoRepMatrix_mul,
       ← star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff'.mp U.property.1, spinTwoRepMatrix_one]⟩
-  map_one' := Subtype.ext spinTwoRepMatrix_one
+  map_one' := Subtype.ext (by exact spinTwoRepMatrix_one)
   map_mul' U W := Subtype.ext (spinTwoRepMatrix_mul U.val W.val)
 /-- `SU(2)` intertwining: \(D^{(2)}(U) A^{(2)} = A^{(2)} (U \otimes U \otimes \bar U \otimes
 \bar U)\). -/
@@ -238,8 +249,7 @@ theorem spinTwoRep_su2Diag (θ : ℝ) : (spinTwoRep (su2Diag θ) : M5) = Matrix.
     ![Complex.exp (4 * Complex.I * θ), Complex.exp (2 * Complex.I * θ), 1,
       Complex.exp (-2 * Complex.I * θ), Complex.exp (-4 * Complex.I * θ)] := by
   change spinTwoRepMatrix (su2Diag θ).val = _; rw [su2Diag, spinTwoRepMatrix_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp [← Complex.exp_natCast_mul, ← Complex.exp_add] <;>
-    ring_nf
+  congr 1; ext m; fin_cases m <;> simp [← Complex.exp_natCast_mul, ← Complex.exp_add] <;> ring_nf
 /-- Collective four-qubit operator and spin-2 generators \(S_z, S_+, S_-, S_x, S_y\). -/
 def fourQubitSum (X : M2) : Matrix Leg4 Leg4 ℂ :=
   ∑ k : Fin 4, legKronecker (Function.update (fun _ => 1) k X)
@@ -286,9 +296,9 @@ theorem spinTwoSPlus_apply (m n : Fin 5) : spinTwoSPlus m n = if m.val + 1 = n.v
     (Real.sqrt (((m.val + 1) * (4 - m.val) : ℕ) : ℝ) : ℂ) else 0 := by
   have hcnt : ∀ i j : Fin 5, (∑ k : Fin 4, ∑ s : Leg4, if legWeight s = i.val ∧ s k = 0 ∧
       legWeight (Function.update s k 1) = j.val then (1 : ℕ) else 0) =
-      if i.val + 1 = j.val then Nat.choose 4 i.val * (4 - i.val) else 0 := by decide
+      if i.val + 1 = j.val then Nat.choose 4 i.val * (4 - i.val) else 0 := by decide +kernel
   have hrel : ∀ i j : Fin 5, i.val + 1 = j.val →
-      Nat.choose 4 i.val * (4 - i.val) = Nat.choose 4 j.val * (i.val + 1) := by decide
+      Nat.choose 4 i.val * (4 - i.val) = Nat.choose 4 j.val * (i.val + 1) := by decide +kernel
   have hrow : ∀ s, (fourQubitSum !![0, 1; 0, 0] * spinTwoIsometry) s n =
       ∑ k : Fin 4, if s k = 0 then spinTwoIsometry (Function.update s k 1) n else 0 := fun s => by
     rw [Matrix.mul_apply]; simp_rw [fourQubitSum, Matrix.sum_apply, legKronecker_update_apply,
@@ -297,7 +307,7 @@ theorem spinTwoSPlus_apply (m n : Fin 5) : spinTwoSPlus m n = if m.val + 1 = n.v
       split_ifs with h
       · have hne : t k ≠ 1 := fun h1 => ht (funext fun r => if hr : r = k then
           by subst hr; simp [h1] else by rw [Function.update_of_ne hr, h r hr])
-        generalize s k = a; generalize t k = b at hne; fin_cases a <;> fin_cases b <;> simp_all
+        rw [show t k = 0 by omega]; generalize s k = a; fin_cases a <;> simp
       · rw [zero_mul]) (by simp),
       ite_eq_left (fun r hr => (Function.update_of_ne hr _ _).symm), Function.update_self]
     generalize s k = a; fin_cases a <;> simp
@@ -340,27 +350,45 @@ private theorem spinTwo_pm_mp : spinTwoSPlus * spinTwoSMinus = Matrix.diagonal !
   have hsq : ∀ c : ℝ, 0 ≤ c → (Real.sqrt c : ℂ) * Real.sqrt c = c := fun c hc => by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt hc]
   have h6 := hsq 6 (by norm_num); have h4 := hsq 4 (by norm_num)
-  constructor <;> (ext m n; rw [Matrix.mul_apply]; fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSPlus_apply, spinTwoSMinus_apply, diagonal_apply] <;>
-    norm_num [h6, h4])
+  constructor
+  · ext m n; rw [Matrix.mul_apply, diagonal_apply]
+    simp only [spinTwoSPlus_apply, spinTwoSMinus_apply]; by_cases hmn : m = n
+    · subst hmn; fin_cases m <;> simp only [Fin.sum_univ_five] <;> norm_num [h6, h4]
+    · rw [ite_eq_right hmn]; exact Finset.sum_eq_zero fun k _ => by
+        by_cases h1 : m.val + 1 = k.val
+        · rw [ite_eq_right fun h2 : n.val + 1 = k.val => hmn (Fin.ext (by omega)), mul_zero]
+        · rw [ite_eq_right h1, zero_mul]
+  · ext m n; rw [Matrix.mul_apply, diagonal_apply]
+    simp only [spinTwoSPlus_apply, spinTwoSMinus_apply]; by_cases hmn : m = n
+    · subst hmn; fin_cases m <;> simp only [Fin.sum_univ_five] <;> norm_num [h6, h4]
+    · rw [ite_eq_right hmn]; exact Finset.sum_eq_zero fun k _ => by
+        by_cases h1 : k.val + 1 = m.val
+        · rw [ite_eq_right fun h2 : k.val + 1 = n.val => hmn (Fin.ext (by omega)), mul_zero]
+        · rw [ite_eq_right h1, zero_mul]
+private theorem spinTwoSz_eq_diagonal_sub : spinTwoSz = Matrix.diagonal fun m : Fin 5 =>
+    (2 : ℂ) - m.val := by
+  rw [spinTwoSz_eq_diagonal]; congr 1; ext m; fin_cases m <;> simp <;> norm_num
 /-- Commutation relations \([S_z, S_\pm] = \pm S_\pm\), \([S_+, S_-] = 2 S_z\), and Casimir
 \(S_x^2 + S_y^2 + S_z^2 = 6 I_5 = 2(2 + 1) I_5\). -/
 theorem spinTwo_comm_sz_sPlus : spinTwoSz * spinTwoSPlus - spinTwoSPlus * spinTwoSz =
     spinTwoSPlus := by
-  ext m n; rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]
-  fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSz_eq_diagonal, spinTwoSPlus_apply, diagonal_apply] <;>
-    norm_num <;> ring
+  ext m n
+  rw [spinTwoSz_eq_diagonal_sub, Matrix.sub_apply, diagonal_mul, mul_diagonal, spinTwoSPlus_apply]
+  split_ifs with h
+  · rw [← h]; push_cast; ring
+  · ring
 theorem spinTwo_comm_sz_sMinus : spinTwoSz * spinTwoSMinus - spinTwoSMinus * spinTwoSz =
     -spinTwoSMinus := by
-  ext m n; rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]
-  fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSz_eq_diagonal, spinTwoSMinus_apply, diagonal_apply,
-      Matrix.neg_apply] <;> norm_num <;> ring
+  ext m n
+  rw [spinTwoSz_eq_diagonal_sub, Matrix.sub_apply, diagonal_mul, mul_diagonal, Matrix.neg_apply,
+    spinTwoSMinus_apply]
+  split_ifs with h
+  · rw [← h]; push_cast; ring
+  · ring
 theorem spinTwo_comm_sPlus_sMinus : spinTwoSPlus * spinTwoSMinus - spinTwoSMinus * spinTwoSPlus =
     (2 : ℂ) • spinTwoSz := by
-  rw [spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp <;> norm_num
+  rw [spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal, diagonal_sub, ← diagonal_smul]
+  congr 1; ext m; fin_cases m <;> simp <;> norm_num
 theorem spinTwo_casimir : spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy + spinTwoSz * spinTwoSz =
     (6 : ℂ) • (1 : M5) := by
   rw [show spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy = (1 / 2 : ℂ) •
@@ -368,11 +396,12 @@ theorem spinTwo_casimir : spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy + spinTw
     rw [spinTwoSx, spinTwoSy]; ext m n; simp only [Matrix.add_apply, Matrix.smul_apply,
       Matrix.mul_apply, Matrix.sub_apply, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring_nf; simp [Complex.I_sq]; ring,
-    spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp <;> norm_num
+    spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal, diagonal_mul_diagonal, diagonal_add,
+    ← diagonal_smul, diagonal_add, smul_one_eq_diagonal]
+  congr 1; ext m; fin_cases m <;> simp <;> norm_num
 private theorem spinTwoRepMatrix_zero_ne_zero {U : M2} (h0 : U 0 0 ≠ 0) (h1 : U 0 1 ≠ 0)
     (m : Fin 5) : spinTwoRepMatrix U 0 m ≠ 0 := by
-  have hz : ∀ s : Leg4, legWeight s = 0 ↔ s = 0 := by decide
+  have hz : ∀ s : Leg4, legWeight s = 0 ↔ s = 0 := by decide +kernel
   have hrow : ∀ t, (spinTwoIsometryᴴ * legKronecker (fun _ => U)) 0 t =
       U 0 1 ^ legWeight t * U 0 0 ^ (4 - legWeight t) := fun t => by
     rw [Matrix.mul_apply]
@@ -407,8 +436,12 @@ theorem spinTwoRep_irreducible (W : Submodule ℂ (Fin 5 → ℂ))
     (show (spinTwoRep ud : M5) *ᵥ w = fun m => lam m * w m by
       change spinTwoRepMatrix (Matrix.diagonal ![z, cz]) *ᵥ w = _; rw [spinTwoRepMatrix_diagonal,
         hlam]; exact funext fun m => mulVec_diagonal _ _ m) ▸ hW ud w hw
-  have hlam_inj : ∀ i j : Fin 5, i ≠ j → lam i ≠ lam j := fun i j hij hEq => by
-    fin_cases i <;> fin_cases j <;> simp [lam, Complex.ext_iff] at hij hEq <;> norm_num at hEq
+  let im₀ : Fin 5 → ℤ := ![-336, 600, 0, -600, 336]
+  have him (i : Fin 5) : (lam i).im * 625 = im₀ i := by
+    fin_cases i <;> norm_num [lam, im₀]
+  have hlam_inj : ∀ i j : Fin 5, i ≠ j → lam i ≠ lam j := fun i j hij hEq => hij
+    ((by decide : Function.Injective im₀) (Int.cast_injective
+      ((him i).symm.trans ((congrArg (fun x => x.im * 625) hEq).trans (him j)))))
   have hsingle {w : Fin 5 → ℂ} (hw : w ∈ W) (m₀) (hm₀ : w m₀ ≠ 0) : Pi.single m₀ (1 : ℂ) ∈ W := by
     let p (S : Finset (Fin 5)) : Fin 5 → ℂ := fun m => (∏ j ∈ S, (lam m - lam j)) * w m
     have hprod (S) : p S ∈ W := Finset.induction_on S (by simpa [p] using hw) fun a S ha ih =>
@@ -441,17 +474,18 @@ theorem spinTwoRep_irreducible (W : Submodule ℂ (Fin 5 → ℂ))
 
 /-! ### Eight-qubit symmetric projector and spin-4 two-site bond projector -/
 
-private abbrev Leg8 := Leg4 × Leg4
-private def kron8 (U : M2) : Matrix Leg8 Leg8 ℂ :=
+/-- The eight virtual spins of two neighbouring sites. -/
+abbrev PairLegs := Leg4 × Leg4
+private def kron8 (U : M2) : Matrix PairLegs PairLegs ℂ :=
   legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)
 /-- Eight-qubit Hamming weight, weight-class cardinality, and symmetric projector
 \(\bigl(\Pi_{\mathrm{sym}}^{(8)}\bigr)_{p, q} = \binom{8}{|p|}^{-1} \delta_{|p|, |q|}\). -/
 def pairWeight (p : Leg4 × Leg4) : ℕ := legWeight p.1 + legWeight p.2
-private theorem pairWeight_lt_nine (p : Leg8) : pairWeight p < 9 := by
+private theorem pairWeight_lt_nine (p : PairLegs) : pairWeight p < 9 := by
   have := legWeight_lt_five p.1; have := legWeight_lt_five p.2; rw [pairWeight]; omega
 theorem card_pairWeight_eq (k : Fin 9) : (Finset.univ.filter fun p : Leg4 × Leg4 =>
-    pairWeight p = k.val).card = Nat.choose 8 k.val := by revert k; decide
-noncomputable def symProjectorEight : Matrix Leg8 Leg8 ℂ := Matrix.of fun p q =>
+    pairWeight p = k.val).card = Nat.choose 8 k.val := by revert k; decide +kernel
+noncomputable def symProjectorEight : Matrix PairLegs PairLegs ℂ := Matrix.of fun p q =>
   if pairWeight p = pairWeight q then (Nat.choose 8 (pairWeight q) : ℂ)⁻¹ else 0
 private theorem symProjectorEight_eq_weightIsometry : symProjectorEight =
     weightIsometry 8 pairWeight * (weightIsometry 8 pairWeight)ᴴ :=
@@ -509,14 +543,14 @@ private theorem legPoly_eq (U : M2) (s : Leg4) : (∑ t : Leg4, C (legKronecker 
 theorem symProjectorEight_mul_legKronecker (U : M2) :
     symProjectorEight * (legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)) =
       (legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)) * symProjectorEight := by
-  let W (k : ℕ) := Finset.univ.filter fun r : Leg8 => pairWeight r = k
+  let W (k : ℕ) := Finset.univ.filter fun r : PairLegs => pairWeight r = k
   let c8 (k : ℕ) : ℂ := (Nat.choose 8 k : ℂ)⁻¹
   have h8 (V : M2) (q₁ q₂ : Leg4) (k : ℕ) : ∑ r ∈ W k, kron8 V (q₁, q₂) r =
       (legPoly V 1 ^ pairWeight (q₁, q₂) * legPoly V 0 ^ (8 - pairWeight (q₁, q₂))).coeff k := by
     have ha := legWeight_lt_five q₁; have hb := legWeight_lt_five q₂
-    rw [← show (∑ r : Leg8, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
+    rw [← show (∑ r : PairLegs, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
         legPoly V 1 ^ pairWeight (q₁, q₂) * legPoly V 0 ^ (8 - pairWeight (q₁, q₂)) by
-      rw [show (∑ r : Leg8, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
+      rw [show (∑ r : PairLegs, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
           (∑ r₁, C (legKronecker (fun _ => V) q₁ r₁) * X ^ legWeight r₁) *
           (∑ r₂, C (legKronecker (fun _ => V) q₂ r₂) * X ^ legWeight r₂) by
         rw [Fintype.sum_prod_type, Finset.sum_mul]; refine Finset.sum_congr rfl fun r₁ _ => ?_
@@ -527,18 +561,18 @@ theorem symProjectorEight_mul_legKronecker (U : M2) :
       ← lcoeff_apply, map_sum, Finset.sum_filter]
     exact Finset.sum_congr rfl fun r _ => by
       rw [lcoeff_apply, coeff_C_mul_X_pow]; by_cases h : pairWeight r = k <;> simp [h, Ne.symm]
-  have hrow (V : M2) (k l : Fin 9) (q : Leg8) (hq : pairWeight q = k.val) :
+  have hrow (V : M2) (k l : Fin 9) (q : PairLegs) (hq : pairWeight q = k.val) :
       ∑ p' ∈ W k.val, ∑ r ∈ W l.val, kron8 V p' r = (Nat.choose 8 k.val : ℂ) *
         ∑ r ∈ W l.val, kron8 V q r := by
     rw [Finset.sum_congr rfl fun p' hp' => show _ = ∑ r ∈ W l.val, kron8 V q r by
       rw [h8, h8, (Finset.mem_filter.mp hp').2, hq], Finset.sum_const, nsmul_eq_mul,
       card_pairWeight_eq k]
-  have htr (a b : Leg8) : kron8 U a b = kron8 Uᵀ b a := by simp [kron8, legKronecker]
+  have htr (a b : PairLegs) : kron8 U a b = kron8 Uᵀ b a := by simp [kron8, legKronecker]
   change symProjectorEight * kron8 U = kron8 U * symProjectorEight
   ext p q; simp only [Matrix.mul_apply, symProjectorEight, of_apply]
   let a : Fin 9 := ⟨pairWeight p, pairWeight_lt_nine p⟩
   let b : Fin 9 := ⟨pairWeight q, pairWeight_lt_nine q⟩
-  have hfilt (k : Fin 9) (f : Leg8 → ℂ) : (∑ r, (if pairWeight r = k.val then c8 k.val else 0) *
+  have hfilt (k : Fin 9) (f : PairLegs → ℂ) : (∑ r, (if pairWeight r = k.val then c8 k.val else 0) *
       f r) = c8 k.val * ∑ r ∈ W k.val, f r := by
     rw [Finset.mul_sum, Finset.sum_filter]
     exact Finset.sum_congr rfl fun r _ => by by_cases hr : pairWeight r = k.val <;> simp [hr]
@@ -557,11 +591,6 @@ Two-site spin-4 projector \(P_{S=4} = (V \otimes V)^\dagger \Pi_{\mathrm{sym}}^{
 (V \otimes V)\) on \(\mathbb C^5 \otimes \mathbb C^5\). -/
 noncomputable def spinFourProjector : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℂ :=
   (spinTwoIsometry ⊗ₖ spinTwoIsometry)ᴴ * symProjectorEight * (spinTwoIsometry ⊗ₖ spinTwoIsometry)
-theorem spinFourProjector_mul_isometryConjTranspose :
-    spinFourProjector * (spinTwoIsometryᴴ ⊗ₖ spinTwoIsometryᴴ) =
-      (spinTwoIsometryᴴ ⊗ₖ spinTwoIsometryᴴ) * symProjectorEight := by
-  rw [spinFourProjector, conjTranspose_kronecker, Matrix.mul_assoc, Matrix.mul_assoc,
-    ← mul_kronecker_mul, spinTwoIsometry_mul_conjTranspose, symProjectorEight_mul_kronecker]
 theorem spinFourProjector_conjTranspose : spinFourProjectorᴴ = spinFourProjector := by
   simp only [spinFourProjector, conjTranspose_mul, conjTranspose_conjTranspose,
     symProjectorEight_conjTranspose, Matrix.mul_assoc]
@@ -585,6 +614,50 @@ theorem finrank_range_spinFourProjector :
       ← Matrix.mulVecLin_mul, spinFourProjector_mul_self])).trace
   rw [Matrix.trace_mulVecLin_eq, trace_spinFourProjector] at htr
   exact_mod_cast htr.symm
+private theorem isometry_apply (s : Fin 4 → Fin 2) (m : Fin 5) :
+    spinTwoIsometry s m = if legWeight s = m.val then (√(Nat.choose 4 m : ℝ) : ℂ)⁻¹ else 0 := rfl
+
+private theorem isometryConj_apply (s : Fin 4 → Fin 2) (m : Fin 5) :
+    spinTwoIsometryᴴ m s = if legWeight s = m.val then (√(Nat.choose 4 m : ℝ) : ℂ)⁻¹ else 0 :=
+  weightIsometry_conjTranspose_apply 4 legWeight m s
+
+private theorem sqrt_choose_ne_zero (m : Fin 5) : (√(Nat.choose 4 m : ℝ) : ℂ) ≠ 0 := by
+  simpa using (Nat.choose_pos (Nat.lt_succ_iff.mp m.isLt)).ne'
+
+private theorem sum_isometry (m : Fin 5) : ∑ s, spinTwoIsometry s m = √(Nat.choose 4 m : ℝ) := by
+  simp_rw [isometry_apply]
+  rw [← Finset.sum_filter, Finset.sum_const, card_legWeight_eq, nsmul_eq_mul,
+    mul_inv_eq_iff_eq_mul₀ (sqrt_choose_ne_zero m), ← Complex.ofReal_mul,
+    Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_natCast]
+
+/-- The spin-4 projector of two spins 2 is the highest-spin projector in the weight basis. -/
+theorem spinFourProjector_eq_topSpinProjector : spinFourProjector = topSpinProjector 4 4 := by
+  ext ⟨i, j⟩ ⟨k, l⟩
+  let c : ℂ := if i.val + j.val = k.val + l.val then (Nat.choose 8 (i + j) : ℂ)⁻¹ else 0
+  have hterm (p q : (Fin 4 → Fin 2) × (Fin 4 → Fin 2)) :
+      (spinTwoIsometry ⊗ₖ spinTwoIsometry)ᴴ (i, j) p * symProjectorEight p q *
+        (spinTwoIsometry ⊗ₖ spinTwoIsometry) q (k, l) =
+      c * ((spinTwoIsometry p.1 i * spinTwoIsometry p.2 j) *
+        (spinTwoIsometry q.1 k * spinTwoIsometry q.2 l)) := by
+    rw [conjTranspose_kronecker, kronecker_apply, kronecker_apply, isometryConj_apply,
+      isometryConj_apply]
+    simp only [isometry_apply, symProjectorEight, pairWeight, of_apply, c]
+    by_cases h₁ : legWeight p.1 = i <;> by_cases h₂ : legWeight p.2 = j <;>
+      by_cases h₃ : legWeight q.1 = k <;> by_cases h₄ : legWeight q.2 = l <;>
+      simp only [h₁, h₂, h₃, h₄, ite_true, ite_false, mul_zero, zero_mul]
+    split_ifs with h
+    · rw [h]
+      ring
+    · ring
+  rw [spinFourProjector, Matrix.mul_apply]
+  simp_rw [Matrix.mul_apply, Finset.sum_mul, hterm, ← Finset.mul_sum, ← Finset.sum_mul,
+    Fintype.sum_prod_type, ← Finset.mul_sum, ← Finset.sum_mul, sum_isometry]
+  simp only [topSpinProjector, of_apply, c]
+  split_ifs
+  · push_cast
+    ring
+  · ring
+
 theorem spinFourProjector_su2_invariant (U : SU2) :
     ((spinTwoRep U : M5) ⊗ₖ (spinTwoRep U : M5)) * spinFourProjector =
       spinFourProjector * ((spinTwoRep U : M5) ⊗ₖ (spinTwoRep U : M5)) := by
@@ -610,18 +683,6 @@ private theorem torus_right_ne {w h : ℕ} [Fact (1 < w)] (u : TorusVertex w h) 
     u ≠ (u.1 + 1, u.2) := fun e => zmod_ne_add_one u.1 (congrArg Prod.fst e)
 private theorem torus_up_ne {w h : ℕ} [Fact (1 < h)] (u : TorusVertex w h) :
     u ≠ (u.1, u.2 + 1) := fun e => zmod_ne_add_one u.2 (congrArg Prod.snd e)
-private theorem legWeight_update (s : Leg4) (j : Fin 4) (b : Fin 2) :
-    legWeight (Function.update s j b) + (if s j = 1 then 1 else 0) =
-      legWeight s + (if b = 1 then 1 else 0) := by revert s j b; decide
-private theorem singletY_antisymm (a b : Fin 2) : singletY b a = -singletY a b := by
-  fin_cases a <;> fin_cases b <;> simp [singletY]
-private def swapTwoBits {V : Type*} [DecidableEq V] (u v : V) (j₁ j₂ : Fin 4) (τ : V → Leg4) :
-    V → Leg4 := Function.update (Function.update τ u (Function.update (τ u) j₁ (τ v j₂)))
-      v (Function.update (τ v) j₂ (τ u j₁))
-private theorem swapTwoBits_apply_ne {V : Type*} [DecidableEq V] {u v : V} (huv : u ≠ v)
-    (j₁ j₂ : Fin 4) (τ : V → Leg4) {z : V} {k : Fin 4} (h1 : z ≠ u ∨ k ≠ j₁)
-    (h2 : z ≠ v ∨ k ≠ j₂) : swapTwoBits u v j₁ j₂ τ z k = τ z k := by
-  by_cases hzv : z = v <;> by_cases hzu : z = u <;> simp_all [swapTwoBits]
 section TorusHamiltonian
 variable {width height : ℕ} [NeZero width] [NeZero height]
 local notation "TV" => TorusVertex width height
@@ -630,6 +691,11 @@ local notation "TV" => TorusVertex width height
 noncomputable def akltBondProjector (u v : TV) : Matrix (TV → Fin 5) (TV → Fin 5) ℂ :=
   Matrix.of fun σ τ => if ∀ w, w ≠ u → w ≠ v → σ w = τ w then spinFourProjector (σ u, σ v)
     (τ u, τ v) else 0
+/-- The AKLT bond projector is the highest-spin projector of two spins 2. -/
+theorem akltBondProjector_eq_bondProjector (u v : TV) :
+    akltBondProjector u v = bondProjector (fun _ : TV ↦ 4) u v := by
+  ext σ τ
+  simp only [akltBondProjector, bondProjector, of_apply, spinFourProjector_eq_topSpinProjector]
 theorem akltBondProjector_mulVec {u v : TV} (huv : u ≠ v) (ψ : (TV → Fin 5) → ℂ)
     (σ : TV → Fin 5) : (akltBondProjector u v *ᵥ ψ) σ = ∑ a : Fin 5, ∑ b : Fin 5,
       spinFourProjector (σ u, σ v) (a, b) * ψ (Function.update (Function.update σ u a) v b) := by
@@ -703,26 +769,6 @@ theorem akltParentHamiltonian_mulVec_eq_zero_iff [Fact (1 < width)] [Fact (1 < h
   fun hall => by
     rw [akltParentHamiltonian, sum_mulVec]
     exact Finset.sum_eq_zero fun u _ => by rw [add_mulVec, (hall u).1, (hall u).2, add_zero]⟩
-private def akltSingletProd (τ : TV → Leg4) : ℂ :=
-  ∏ w, (singletY (τ (w.1 + 1, w.2) 3) (τ w 1) * singletY (τ (w.1, w.2 + 1) 2) (τ w 0))
-private theorem prod_singlet_swap {u v : TV} (huv : u ≠ v) (j₁ j₂ : Fin 4) (hj : j₁ ≠ j₂)
-    (τ : TV → Leg4) (s : TV → TV) (hinj : Function.Injective s) (hs : s u = v) :
-    (∏ w, singletY (swapTwoBits u v j₁ j₂ τ (s w) j₂) (swapTwoBits u v j₁ j₂ τ w j₁)) =
-      -(∏ w, singletY (τ (s w) j₂) (τ w j₁)) := by
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ u),
-    ← Finset.mul_prod_erase _ _ (Finset.mem_univ u), Finset.prod_congr rfl fun w hw => by
-      have hwu : w ≠ u := Finset.ne_of_mem_erase hw
-      rw [swapTwoBits_apply_ne huv j₁ j₂ τ (Or.inr hj.symm)
-          (Or.inl fun h => hwu (hinj (h.trans hs.symm))),
-        swapTwoBits_apply_ne huv j₁ j₂ τ (Or.inl hwu) (Or.inr hj)]]
-  simp only [hs, swapTwoBits, Function.update_self, Function.update_of_ne huv]
-  rw [singletY_antisymm]; ring
-private theorem prod_singlet_fix {u v : TV} (huv : u ≠ v) (j₁ j₂ j₃ j₄ : Fin 4)
-    (h3 : j₃ ≠ j₁ ∧ j₃ ≠ j₂) (h4 : j₄ ≠ j₁ ∧ j₄ ≠ j₂) (τ : TV → Leg4) (s : TV → TV) :
-    (∏ w, singletY (swapTwoBits u v j₁ j₂ τ (s w) j₄) (swapTwoBits u v j₁ j₂ τ w j₃)) =
-      ∏ w, singletY (τ (s w) j₄) (τ w j₃) := Finset.prod_congr rfl fun _ _ => by
-  rw [swapTwoBits_apply_ne huv j₁ j₂ τ (Or.inr h4.1) (Or.inr h4.2),
-    swapTwoBits_apply_ne huv j₁ j₂ τ (Or.inr h3.1) (Or.inr h3.2)]
 section
 variable [Fact (1 < width)] [Fact (1 < height)] [Fact (2 < width)] [Fact (2 < height)]
 /-- Projected-singlet formula for `akltSpin2PEPS` on tori with periods at least three. -/
@@ -740,67 +786,154 @@ theorem stateCoeff_akltSpin2PEPS (σ : TV → Fin 5) : stateCoeff (akltSpin2PEPS
       Matrix.mul_apply]
     exact Fintype.sum_equiv finFunctionFinEquiv.symm _
       (fun s => spinTwoIsometryᴴ (σ v) s * symProjector s (τ v)) fun _ => rfl
-private theorem akltBondProjector_mulVec_of_involution {u v : TV} (huv : u ≠ v) (j₁ j₂ : Fin 4)
-    (hsing : ∀ τ : TV → Leg4, akltSingletProd (swapTwoBits u v j₁ j₂ τ) = -akltSingletProd τ) :
-    akltBondProjector u v *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 := by
-  ext σ; rw [akltBondProjector_mulVec huv, Pi.zero_apply, ← Fintype.sum_prod_type']
-  simp_rw [stateCoeff_akltSpin2PEPS, Finset.mul_sum]; rw [Finset.sum_comm]
-  let S : Finset TV := (Finset.univ.erase v).erase u
-  have hS (w) (hw : w ∈ S) : w ≠ u ∧ w ≠ v :=
-    ⟨(Finset.mem_erase.mp hw).1, (Finset.mem_erase.mp (Finset.mem_erase.mp hw).2).1⟩
-  let M := (spinTwoIsometryᴴ ⊗ₖ spinTwoIsometryᴴ) * symProjectorEight
-  let F (τ : TV → Leg4) : ℂ :=
-    M (σ u, σ v) (τ u, τ v) * (∏ w ∈ S, spinTwoIsometryᴴ (σ w) (τ w)) * akltSingletProd τ
-  trans ∑ τ, F τ
-  · refine Finset.sum_congr rfl fun τ _ => ?_
-    have he := congrFun (congrFun spinFourProjector_mul_isometryConjTranspose (σ u, σ v)) (τ u, τ v)
-    rw [Matrix.mul_apply] at he; dsimp only [F, M, akltSingletProd]
-    rw [← he, Finset.sum_mul, Finset.sum_mul]; exact Finset.sum_congr rfl fun ⟨_, _⟩ _ => by
-      rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v), ← Finset.mul_prod_erase _ _
-          (Finset.mem_erase.mpr ⟨huv, Finset.mem_univ u⟩), Finset.prod_congr rfl fun w hw => by
-            rw [Function.update_of_ne (hS w hw).2, Function.update_of_ne (hS w hw).1],
-        Function.update_self, Function.update_of_ne huv, Function.update_self, kronecker_apply]
-      ring
-  let sw := swapTwoBits (V := TV) u v j₁ j₂
-  let φ := (show Function.Involutive sw from fun τ => funext fun w => funext fun k => by
-    by_cases hwv : w = v <;> by_cases hwu : w = u <;> by_cases hk1 : k = j₁ <;>
-      by_cases hk2 : k = j₂ <;> simp_all [sw, swapTwoBits]).toPerm
-  have hneg (τ) : F (φ τ) = -F τ := by
-    have hpw : pairWeight (φ τ u, φ τ v) = pairWeight (τ u, τ v) := by
-      change pairWeight (sw τ u, sw τ v) = _
-      simp only [pairWeight, sw, swapTwoBits, Function.update_self, Function.update_of_ne huv]
-      have := legWeight_update (τ u) j₁ (τ v j₂); have := legWeight_update (τ v) j₂ (τ u j₁); omega
-    dsimp only [F]; rw [show M (σ u, σ v) (φ τ u, φ τ v) = M (σ u, σ v) (τ u, τ v) by
-        simp only [M, Matrix.mul_apply, symProjectorEight, of_apply, hpw],
-      Finset.prod_congr rfl fun w hw => congrArg (spinTwoIsometryᴴ (σ w))
-        (show φ τ w = τ w from by change sw τ w = τ w; simp [sw, swapTwoBits, (hS w hw).1,
-          (hS w hw).2]),
-      show akltSingletProd (φ τ) = -akltSingletProd τ from hsing τ, mul_neg]
-  have hsum : ∑ τ, F τ = -(∑ τ, F τ) :=
-    ((Fintype.sum_equiv φ _ _ fun _ => rfl).symm).trans (by simp_rw [hneg, Finset.sum_neg_distrib])
-  exact (mul_eq_zero.mp (by linear_combination hsum : (2 : ℂ) * ∑ τ, F τ = 0)).resolve_left
-    (by norm_num)
-/-- Frustration-freeness on every horizontal and vertical nearest-neighbour torus bond, and
-exact zero-energy annihilation of `akltSpin2PEPS` by `akltParentHamiltonian`. -/
+open MvPolynomial
+
+/-- Splitting the leg labels into the two labels of every bond. -/
+private def legsEquivBonds : (TV → Fin 4 → Fin 2) ≃ (TV → (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) where
+  toFun τ v := ((τ v 1, τ (v.1 + 1, v.2) 3), (τ v 0, τ (v.1, v.2 + 1) 2))
+  invFun q v := ![(q v).2.1, (q v).1.1, (q (v.1, v.2 - 1)).2.2, (q (v.1 - 1, v.2)).1.2]
+  left_inv τ := by
+    funext v k
+    fin_cases k <;> simp
+  right_inv q := by
+    funext v
+    simp
+
+/-- The polynomial of the spin-2 AKLT PEPS is the product over all bonds of the difference of the
+two variables of the bond. -/
+theorem polynomial_akltSpin2PEPS :
+    polynomial (fun _ : TV ↦ 4) (stateCoeff (akltSpin2PEPS width height)) =
+      ∏ v : TV, ((X (v.1 + 1, v.2) - X v) * (X (v.1, v.2 + 1) - X v)) := by
+  have hσ (τ : TV → Fin 4 → Fin 2) : ∑ σ : TV → Fin 5, (∏ v, spinTwoIsometryᴴ (σ v) (τ v)) •
+      monomial (Finsupp.equivFunOnFinite.symm fun v ↦ (σ v).val)
+        (∏ v, (√(Nat.choose 4 (σ v) : ℝ) : ℂ)) =
+      ∏ v, (X v : MvPolynomial TV ℂ) ^ legWeight (τ v) := by
+    have hm (v : TV) : ∑ m : Fin 5, C (spinTwoIsometryᴴ m (τ v) * √(Nat.choose 4 m : ℝ)) *
+        (X v : MvPolynomial TV ℂ) ^ m.val = X v ^ legWeight (τ v) := by
+      have hlt : legWeight (τ v) < 5 := Nat.lt_succ_of_le ((Finset.card_le_univ _).trans (by simp))
+      rw [Finset.sum_eq_single ⟨legWeight (τ v), hlt⟩ (fun m _ hm ↦ by
+        rw [isometryConj_apply, ite_eq_right fun h ↦ hm (Fin.ext h.symm), zero_mul, C_0, zero_mul])
+        (by simp), isometryConj_apply, ite_eq_left rfl, inv_mul_cancel₀ (sqrt_choose_ne_zero _),
+        C_1, one_mul]
+    simp_rw [← hm, Fintype.prod_sum]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [monomial_eq, Finsupp.prod_fintype _ _ (by simp), smul_eq_C_mul, ← mul_assoc, ← C_mul,
+      ← Finset.prod_mul_distrib, map_prod, ← Finset.prod_mul_distrib]
+    rfl
+  have hleg (s : Fin 4 → Fin 2) : legWeight s = s 0 + s 1 + s 2 + s 3 := by
+    revert s; decide +kernel
+  have hbond (x y : MvPolynomial TV ℂ) :
+      ∑ p : Fin 2 × Fin 2, C (singletY p.2 p.1) * (x ^ p.1.val * y ^ p.2.val) = y - x := by
+    simp [Fintype.sum_prod_type, singletY]
+    ring
+  have hτ (τ : TV → Fin 4 → Fin 2) : ∏ v, (X v : MvPolynomial TV ℂ) ^ legWeight (τ v) =
+      ∏ v, ((X v ^ (τ v 1).val * X (v.1 + 1, v.2) ^ (τ (v.1 + 1, v.2) 3).val) *
+        (X v ^ (τ v 0).val * X (v.1, v.2 + 1) ^ (τ (v.1, v.2 + 1) 2).val)) := by
+    simp only [hleg, pow_add, Finset.prod_mul_distrib]
+    rw [← prod_torus_sub_fst fun a _ ↦ (X a : MvPolynomial TV ℂ) ^ (τ a 3).val,
+      ← prod_torus_sub_snd fun a _ ↦ (X a : MvPolynomial TV ℂ) ^ (τ a 2).val]
+    ring
+  calc _ = ∑ τ : TV → Fin 4 → Fin 2, C (∏ v, (singletY (τ (v.1 + 1, v.2) 3) (τ v 1) *
+        singletY (τ (v.1, v.2 + 1) 2) (τ v 0))) * ∏ v, X v ^ legWeight (τ v) := by
+        simp_rw [polynomial, Fintype.linearCombination_apply, stateCoeff_akltSpin2PEPS,
+          Finset.sum_smul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun τ _ ↦ ?_
+        simp_rw [← hσ, Finset.mul_sum, mul_comm (∏ v, spinTwoIsometryᴴ _ _), mul_smul,
+          smul_eq_C_mul]
+    _ = ∑ q : TV → (Fin 2 × Fin 2) × (Fin 2 × Fin 2), ∏ v,
+        ((C (singletY (q v).1.2 (q v).1.1) *
+          (X v ^ (q v).1.1.val * X (v.1 + 1, v.2) ^ (q v).1.2.val)) *
+        (C (singletY (q v).2.2 (q v).2.1) *
+          (X v ^ (q v).2.1.val * X (v.1, v.2 + 1) ^ (q v).2.2.val))) := by
+        refine Fintype.sum_equiv legsEquivBonds _ _ fun τ ↦ ?_
+        rw [hτ, map_prod, ← Finset.prod_mul_distrib]
+        refine Finset.prod_congr rfl fun v _ ↦ ?_
+        simp only [legsEquivBonds, Equiv.coe_fn_mk, C_mul]
+        ring
+    _ = _ := by
+        rw [← Fintype.prod_sum fun (v : TV) (p : (Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ↦
+          (C (singletY p.1.2 p.1.1) * (X v ^ p.1.1.val * X (v.1 + 1, v.2) ^ p.1.2.val)) *
+          (C (singletY p.2.2 p.2.1) *
+            ((X v : MvPolynomial TV ℂ) ^ p.2.1.val * X (v.1, v.2 + 1) ^ p.2.2.val))]
+        refine Finset.prod_congr rfl fun v _ ↦ ?_
+        rw [Fintype.sum_prod_type, ← hbond, ← hbond, Finset.sum_mul_sum]
+
+private theorem dvd_polynomial_akltSpin2PEPS {u : TV} {p : MvPolynomial TV ℂ}
+    (h : p ∣ (X (u.1 + 1, u.2) - X u) * (X (u.1, u.2 + 1) - X u)) :
+    p ∣ polynomial (fun _ : TV ↦ 4) (stateCoeff (akltSpin2PEPS width height)) :=
+  h.trans <| by
+    rw [polynomial_akltSpin2PEPS]
+    exact Finset.dvd_prod_of_mem (fun v : TV ↦ (X (v.1 + 1, v.2) - X v) * (X (v.1, v.2 + 1) - X v))
+      (Finset.mem_univ u)
+
+/-- Frustration-freeness on every horizontal nearest-neighbour torus bond. -/
 theorem akltBondProjector_horizontal_mulVec_akltSpin2PEPS (u : TV) :
-    akltBondProjector u (u.1 + 1, u.2) *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 :=
-  akltBondProjector_mulVec_of_involution (torus_right_ne u) 1 3 fun τ => by
-    simp only [akltSingletProd, Finset.prod_mul_distrib]
-    rw [prod_singlet_swap (torus_right_ne u) 1 3 (by decide) τ (fun w => (w.1 + 1, w.2))
-        (fun _ _ h => Prod.ext (add_right_cancel (Prod.mk.inj h).1) (Prod.mk.inj h).2) rfl,
-      prod_singlet_fix (torus_right_ne u) 1 3 0 2 (by decide) (by decide)]; ring
+    akltBondProjector u (u.1 + 1, u.2) *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 := by
+  rw [akltBondProjector_eq_bondProjector,
+    bondProjector_mulVec_eq_zero_iff _ (torusGraph_adj_right u.1 u.2).ne]
+  exact dvd_polynomial_akltSpin2PEPS ((dvd_sub_comm.mp dvd_rfl).mul_right _)
+
+/-- Frustration-freeness on every vertical nearest-neighbour torus bond. -/
 theorem akltBondProjector_vertical_mulVec_akltSpin2PEPS (u : TV) :
-    akltBondProjector u (u.1, u.2 + 1) *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 :=
-  akltBondProjector_mulVec_of_involution (torus_up_ne u) 0 2 fun τ => by
-    simp only [akltSingletProd, Finset.prod_mul_distrib]
-    rw [prod_singlet_fix (torus_up_ne u) 0 2 1 3 (by decide) (by decide),
-      prod_singlet_swap (torus_up_ne u) 0 2 (by decide) τ (fun w => (w.1, w.2 + 1))
-        (fun _ _ h => Prod.ext (Prod.mk.inj h).1 (add_right_cancel (Prod.mk.inj h).2)) rfl]; ring
+    akltBondProjector u (u.1, u.2 + 1) *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 := by
+  rw [akltBondProjector_eq_bondProjector,
+    bondProjector_mulVec_eq_zero_iff _ (torusGraph_adj_up u.1 u.2).ne]
+  exact dvd_polynomial_akltSpin2PEPS ((dvd_sub_comm.mp dvd_rfl).mul_left _)
+
+/-- Exact zero-energy annihilation of `akltSpin2PEPS` by `akltParentHamiltonian`. -/
 theorem akltParentHamiltonian_mulVec_akltSpin2PEPS :
     akltParentHamiltonian width height *ᵥ stateCoeff (akltSpin2PEPS width height) = 0 := by
   rw [akltParentHamiltonian, sum_mulVec]; exact Finset.sum_eq_zero fun u _ => by
     rw [add_mulVec, akltBondProjector_horizontal_mulVec_akltSpin2PEPS,
       akltBondProjector_vertical_mulVec_akltSpin2PEPS, add_zero]
+
+/-- The spin-2 AKLT PEPS is nonzero. -/
+theorem stateCoeff_akltSpin2PEPS_ne_zero : stateCoeff (akltSpin2PEPS width height) ≠ 0 := by
+  intro h
+  have h0 := polynomial_akltSpin2PEPS (width := width) (height := height)
+  rw [h, map_zero] at h0
+  refine Finset.prod_ne_zero_iff.mpr (fun v _ ↦ mul_ne_zero ?_ ?_) h0.symm
+  · exact sub_ne_zero.mpr fun h ↦ (torusGraph_adj_right v.1 v.2).ne (X_injective h).symm
+  · exact sub_ne_zero.mpr fun h ↦ (torusGraph_adj_up v.1 v.2).ne (X_injective h).symm
+
+omit [Fact (2 < width)] [Fact (2 < height)] in
+/-- The zero-energy space of the torus Hamiltonian is the valence-bond ground space of the torus
+graph with a spin 2 at every site. -/
+theorem ker_akltParentHamiltonian_eq_groundSpace :
+    LinearMap.ker (akltParentHamiltonian width height).mulVecLin =
+      groundSpace (fun _ ↦ 4) (torusGraph width height) := by
+  ext ψ
+  rw [LinearMap.mem_ker, mulVecLin_apply, akltParentHamiltonian_mulVec_eq_zero_iff]
+  simp only [groundSpace, Submodule.mem_iInf, LinearMap.mem_ker, mulVecLin_apply,
+    akltBondProjector_eq_bondProjector]
+  refine ⟨fun h u v huv ↦ ?_, fun h u ↦
+    ⟨h _ _ (torusGraph_adj_right u.1 u.2), h _ _ (torusGraph_adj_up u.1 u.2)⟩⟩
+  have hsymm (h' : bondProjector (fun _ : TV ↦ 4) v u *ᵥ ψ = 0) :
+      bondProjector (fun _ : TV ↦ 4) u v *ᵥ ψ = 0 := by
+    rw [bondProjector_mulVec_eq_zero_iff _ huv.ne]
+    rw [bondProjector_mulVec_eq_zero_iff _ huv.ne'] at h'
+    rwa [← neg_sub, neg_dvd]
+  obtain ⟨a, b⟩ := u
+  obtain ⟨c, d⟩ := v
+  rcases huv with ⟨h₁, h₂ | h₂⟩ | ⟨h₁, h₂ | h₂⟩ <;> dsimp only at h₁ h₂ <;> subst h₁ h₂
+  exacts [(h _).1, hsymm (h _).1, (h _).2, hsymm (h _).2]
+
+/-- **Uniqueness of the AKLT ground state.** On a torus with periods at least three, the zero-energy
+space of the AKLT Hamiltonian is spanned by the spin-2 AKLT PEPS. Source: arXiv:2011.12127,
+`Papers/2011.12127/TN-Review-main.tex`, line 1458, which states without proof that the 2D AKLT model
+on the square lattice has a unique ground state. -/
+theorem ker_akltParentHamiltonian : LinearMap.ker (akltParentHamiltonian width height).mulVecLin =
+    ℂ ∙ stateCoeff (akltSpin2PEPS width height) := by
+  have hdeg (v : TV) : (torusGraph width height).degree v = 4 := by
+    rw [← card_incidentEdge, ← Fintype.card_congr (torusIncidentLegEquiv v), Fintype.card_fin]
+  have h1 := finrank_groundSpace_eq_one (fun _ ↦ 4) (torusGraph width height) fun v ↦ (hdeg v).symm
+  rw [ker_akltParentHamiltonian_eq_groundSpace]
+  symm
+  refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
+  · rw [Submodule.span_singleton_le_iff_mem, ← ker_akltParentHamiltonian_eq_groundSpace]
+    exact akltParentHamiltonian_mulVec_akltSpin2PEPS
+  · rw [h1, finrank_span_singleton stateCoeff_akltSpin2PEPS_ne_zero]
 end
 end TorusHamiltonian
 end TNLean.PEPS

@@ -3,8 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # GHZ sectors: an upper-triangular tensor generating the GHZ state
@@ -49,18 +53,20 @@ compression datum instantiates Theorem 7.7 (`thm:p5-asymmetric-compression`) of
 verification records, not the source.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 /-- The physical alphabet index type of Example B. -/
-private abbrev GHZIx : Type := Fin 2
+abbrev GHZIx : Type := Fin 2
 
 /-- The target slots of Example B: both letters of the alphabet. -/
-private abbrev GHZS : Finset GHZIx := Finset.univ
+abbrev GHZS : Finset GHZIx := Finset.univ
 
 /-- The bond dimension of each target slot: both sectors are one-dimensional. -/
-private abbrev GHZD : GHZIx → ℕ := fun _ => 1
+abbrev GHZD : GHZIx → ℕ := fun _ => 1
 
 /-- The two symmetry-broken sectors of the GHZ family: `ghzC 0` is the all-zeros sector, and
 `ghzC 1` is the all-ones sector (construction note, Example B, `ex:p5ft-ghz`). -/
@@ -107,7 +113,8 @@ noncomputable def ghzGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace GHZD GHZS 2
 /-- Conjugating a matrix by `ghzGauge` reindexes it along `ghzTau`. -/
 theorem conjMatrix_ghzGauge (A : Matrix (Fin 4) (Fin 4) ℂ) :
     conjMatrix ghzGauge A = A.submatrix ghzTau ghzTau := by
-  rw [ghzGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [ghzGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 /-- **The multi-block asymmetric compression datum of Example B.** -/
 noncomputable def ghzSectors_compression : MultiBlockCompression ghzB GHZS ghzC where

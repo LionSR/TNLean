@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
 
 /-!
@@ -44,6 +46,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `geometry:bad-sites`, lines 694–707.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (integerPoint)
 
@@ -87,24 +91,6 @@ theorem isEmpty_repairStage_markIndex_add (j n : ℕ)
   exact
     letI := h
     Function.isEmpty (repairMarkAncestor o Λ A C k₀ hC h₀ Sstar j n)
-
-/-- The stopping-scale and lower-layer thresholds precede the finite domain
-and cut; each resulting repair has a common empty generation.
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–394,
-initial marks, lines 325–363, and `geometry:repair-induction`, lines 538–541. -/
-theorem exists_uniform_isEmpty_repairStage_markIndex {a₀ : ℝ}
-    (ha₀ : 0 < a₀) (ha₀' : a₀ ≤ 1 / 4) :
-    ∃ T : ℝ, ∀ Sstar, T ≤ Sstar → ∀ C : ℕ, ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-          ∃ N : ℕ, IsEmpty (repairStage o Λ A C k₀ hC h₀ Sstar N).markIndex := by
-  exact
-    let ⟨T, hT⟩ := exists_repairMetricHypotheses ha₀ ha₀'
-    ⟨T, fun Sstar hSstar C ↦
-      let ⟨K, hK⟩ := hT Sstar hSstar C
-      ⟨K, fun o Λ A k₀ hC h₀ hk ↦
-        RepairMetricHypotheses.exists_isEmpty_markIndex o Λ A C k₀ hC h₀ Sstar
-          (hK o Λ A k₀ hC h₀ hk)⟩⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 end
@@ -154,45 +140,6 @@ variable (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
   (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (Sstar : ℝ)
 
 local notation "𝔇" => repairStage o Λ A C k₀ hC h₀ Sstar
-
-/-- At an empty generation, the exceptional-site count is bounded by the
-existing dummy-site estimate and the terminal-site prefix estimate.
-Source: area-law Section 11, `geometry:bad-sites`, lines 694–707;
-this is the finite-union counting consequence before the uniform mark bound. -/
-theorem card_repairStageExceptionalSites_le_prefix (N : ℕ)
-    [IsEmpty (𝔇 N).markIndex] :
-    ((repairStageExceptionalSites o Λ A C k₀ hC h₀ Sstar N).card : ℝ) ≤
-      ((2 * (2 * ((C + 1) * 2 ^ k₀) + 1) ^ 2 : ℕ) : ℝ) *
-        ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) +
-      (2 * Sstar + 1) ^ 2 *
-        ∑ j ∈ Finset.range N, (Nat.card (𝔇 j).markIndex : ℝ) := by
-  classical
-  have hterminal :=
-    repairTerminalInteriors_eq_iUnion_lt_of_isEmpty o Λ A C k₀ hC h₀ Sstar N
-  have hsplit : repairStageExceptionalSites o Λ A C k₀ hC h₀ Sstar N =
-      (𝔇 N).regionSites Λ A (𝔇 N).dummy ∪
-        A.filter (fun x ↦ integerPoint x.val ∈
-          ⋃ j < N, repairTerminalInteriorSet
-            (𝔇 j).location (𝔇 j).scale Sstar) := by
-    simp only [repairStageExceptionalSites, RepairStage.regionSites,
-      Set.mem_union, Finset.filter_or, hterminal]
-  have hdummy : (((𝔇 N).regionSites Λ A (𝔇 N).dummy).card : ℝ) ≤
-      ((2 * (2 * ((C + 1) * 2 ^ k₀) + 1) ^ 2 : ℕ) : ℝ) *
-        ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) := by
-    exact_mod_cast card_repairStage_dummySites_le o Λ A C k₀ hC h₀ Sstar N
-  rw [hsplit]
-  calc
-    _ ≤ (((𝔇 N).regionSites Λ A (𝔇 N).dummy).card : ℝ) +
-        ((A.filter (fun x ↦ integerPoint x.val ∈
-          ⋃ j < N, repairTerminalInteriorSet
-            (𝔇 j).location (𝔇 j).scale Sstar)).card : ℝ) := by
-      exact_mod_cast Finset.card_union_le
-        ((𝔇 N).regionSites Λ A (𝔇 N).dummy)
-        (A.filter (fun x ↦ integerPoint x.val ∈
-          ⋃ j < N, repairTerminalInteriorSet
-            (𝔇 j).location (𝔇 j).scale Sstar))
-    _ ≤ _ := add_le_add hdummy
-      (card_repairTerminalInteriorSites_prefix_le o Λ A C k₀ hC h₀ Sstar N)
 
 end TNLean.PEPS.AreaLaw.Geometry
 end

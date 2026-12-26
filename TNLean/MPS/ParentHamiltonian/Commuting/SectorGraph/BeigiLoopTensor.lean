@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiEventuallyConstantSectorGraph
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiEventuallyConstantSectorGraph
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Matrix product tensors associated with Beigi loops
@@ -35,6 +41,8 @@ length greater than two.  The short-chain conventions are recorded in
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section IV.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped BigOperators Kronecker Matrix
@@ -50,23 +58,23 @@ variable {d D : ℕ} {A : MPSTensor d D}
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 noncomputable def loopBondVector (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) :
-    Matrix.EtaEdgeIndex F.leftDim F.rightDim l.1 l.1 → ℂ :=
+    Matrix.EtaEdgeIndex F.leftDim F.rightDim l.val l.val → ℂ :=
   Classical.choose <| Submodule.exists_mem_ne_zero_of_ne_bot <|
-    (F.isEdge_iff_edgeWeight_ne_zero l.1 l.1).2 l.2
+    (F.isEdge_iff_edgeWeight_ne_zero l.val l.val).2 l.property
 
 /-- The chosen loop vector belongs to its edge ground space. -/
 theorem loopBondVector_mem (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) :
-    F.loopBondVector l ∈ F.edgeGroundSpace l.1 l.1 :=
+    F.loopBondVector l ∈ F.edgeGroundSpace l.val l.val :=
   (Classical.choose_spec <| Submodule.exists_mem_ne_zero_of_ne_bot <|
-    (F.isEdge_iff_edgeWeight_ne_zero l.1 l.1).2 l.2).1
+    (F.isEdge_iff_edgeWeight_ne_zero l.val l.val).2 l.property).1
 
 /-- The chosen loop vector is nonzero. -/
 theorem loopBondVector_ne_zero (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) :
     F.loopBondVector l ≠ 0 :=
   (Classical.choose_spec <| Submodule.exists_mem_ne_zero_of_ne_bot <|
-    (F.isEdge_iff_edgeWeight_ne_zero l.1 l.1).2 l.2).2
+    (F.isEdge_iff_edgeWeight_ne_zero l.val l.val).2 l.property).2
 
 /-- The sector-coordinate tensor associated with a positive loop.
 
@@ -77,9 +85,9 @@ vector.  Coordinates in every other sector give the zero matrix.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 noncomputable def loopCoordinateTensor (F : BeigiSectorGraphData A)
-    (l : Loop F.edgeWeight) : MPSTensor d (F.leftDim l.1) :=
+    (l : Loop F.edgeWeight) : MPSTensor d (F.leftDim l.val) :=
   fun i a b ↦
-    if hq : (F.sectorEquiv.symm i).1 = l.1 then
+    if hq : (F.sectorEquiv.symm i).1 = l.val then
       if a = Fin.cast (congrArg F.leftDim hq) (F.sectorEquiv.symm i).2.2 then
         F.loopBondVector l
           (Fin.cast (congrArg F.rightDim hq) (F.sectorEquiv.symm i).2.1, b)
@@ -91,24 +99,24 @@ unitary to the sector-coordinate tensor.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 noncomputable def loopTensor (F : BeigiSectorGraphData A)
-    (l : Loop F.edgeWeight) : MPSTensor d (F.leftDim l.1) :=
+    (l : Loop F.edgeWeight) : MPSTensor d (F.leftDim l.val) :=
   rotatePhysical F.unitary (F.loopCoordinateTensor l)
 
 /-- The left sector factor at site `n`, transported to the loop sector using
 the hypothesis that the physical index at that site belongs to the loop. -/
-private def loopLeftIndex (F : BeigiSectorGraphData A)
+def loopLeftIndex (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} (s : Fin N → Fin d)
-    (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.1) (n : Fin N) :
-    Fin (F.leftDim l.1) :=
+    (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val) (n : Fin N) :
+    Fin (F.leftDim l.val) :=
   Fin.cast (congrArg F.leftDim (hsector n))
     (F.sectorEquiv.symm (s n)).2.2
 
 /-- The right sector factor at site `n`, transported to the loop sector using
 the hypothesis that the physical index at that site belongs to the loop. -/
-private def loopRightIndex (F : BeigiSectorGraphData A)
+def loopRightIndex (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} (s : Fin N → Fin d)
-    (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.1) (n : Fin N) :
-    Fin (F.rightDim l.1) :=
+    (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val) (n : Fin N) :
+    Fin (F.rightDim l.val) :=
   Fin.cast (congrArg F.rightDim (hsector n))
     (F.sectorEquiv.symm (s n)).2.1
 
@@ -121,7 +129,7 @@ Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 noncomputable def loopCyclicProduct (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} [NeZero N]
     (s : Fin N → Fin d) : ℂ :=
-  if hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.1 then
+  if hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val then
     ∏ n : Fin N, F.loopBondVector l
       (F.loopRightIndex l s hsector n, F.loopLeftIndex l s hsector (n + 1))
   else 0
@@ -139,25 +147,25 @@ noncomputable def loopProductState (F : BeigiSectorGraphData A)
 
 private theorem edgeProjector_mulVec_loopBondVector
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight) :
-    (F.edgeProjector l.1 l.1).mulVec (F.loopBondVector l) =
+    (F.edgeProjector l.val l.val).mulVec (F.loopBondVector l) =
       F.loopBondVector l := by
-  exact (F.edgeProjector_isProj l.1 l.1).mem_iff_map_id.mp
+  exact (F.edgeProjector_isProj l.val l.val).mem_iff_map_id.mp
     (F.loopBondVector_mem l)
 
 private theorem loopCyclicProduct_etaCyclicEdgeEquiv_symm_constant
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
     {N : ℕ} [NeZero N]
-    (x : (n : Fin N) → Matrix.EtaEdgeIndex F.leftDim F.rightDim l.1 l.1) :
+    (x : (n : Fin N) → Matrix.EtaEdgeIndex F.leftDim F.rightDim l.val l.val) :
     F.loopCyclicProduct l
         ((Matrix.etaCyclicEdgeEquiv F.leftDim F.rightDim F.sectorEquiv).symm
-          ⟨fun _ ↦ l.1, x⟩) =
+          ⟨fun _ ↦ l.val, x⟩) =
       ∏ n : Fin N, F.loopBondVector l (x n) := by
   classical
   unfold loopCyclicProduct
   have hsector : ∀ n : Fin N,
       (F.sectorEquiv.symm
         ((Matrix.etaCyclicEdgeEquiv F.leftDim F.rightDim F.sectorEquiv).symm
-          ⟨fun _ ↦ l.1, x⟩ n)).1 = l.1 := by
+          ⟨fun _ ↦ l.val, x⟩ n)).1 = l.val := by
     intro n
     rw [Matrix.etaCyclicEdgeEquiv_symm_apply]
     simp
@@ -165,10 +173,10 @@ private theorem loopCyclicProduct_etaCyclicEdgeEquiv_symm_constant
   have hsite (m : Fin N) :
       F.sectorEquiv.symm
           ((Matrix.etaCyclicEdgeEquiv F.leftDim F.rightDim F.sectorEquiv).symm
-            ⟨fun _ ↦ l.1, x⟩ m) =
-        ⟨l.1,
+            ⟨fun _ ↦ l.val, x⟩ m) =
+        ⟨l.val,
           (Matrix.etaFixedSectorCyclicEdgeEquiv F.leftDim F.rightDim
-            (fun _ : Fin N ↦ l.1)).symm x m⟩ := by
+            (fun _ : Fin N ↦ l.val)).symm x m⟩ := by
     rw [Matrix.etaCyclicEdgeEquiv_symm_apply]
     exact Equiv.symm_apply_apply F.sectorEquiv _
   apply Finset.prod_congr rfl
@@ -183,13 +191,13 @@ private theorem loopCyclicProduct_etaCyclicEdgeEquiv_symm_constant
     simp only [loopLeftIndex, Fin.val_cast]
     have h := congrArg (fun z ↦ z.2.2.val) (hsite (n + 1))
     have hedge := Matrix.etaFixedSectorCyclicEdgeEquiv_symm_edge
-      F.leftDim F.rightDim (fun _ : Fin N ↦ l.1) x n
+      F.leftDim F.rightDim (fun _ : Fin N ↦ l.val) x n
     exact h.trans (congrArg (fun z ↦ z.2.val) hedge)
 
 private theorem loopCyclicProduct_etaCyclicEdgeEquiv_symm_of_ne
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
     {N : ℕ} [NeZero N] (k : Fin N → Fin F.sectorCount)
-    (hk : k ≠ fun _ ↦ l.1)
+    (hk : k ≠ fun _ ↦ l.val)
     (x : (n : Fin N) →
       Matrix.EtaEdgeIndex F.leftDim F.rightDim (k n) (k (n + 1))) :
     F.loopCyclicProduct l
@@ -226,11 +234,11 @@ theorem loopCyclicProduct_ne_zero (F : BeigiSectorGraphData A)
     exact h q
   obtain ⟨q, hq⟩ := hexists
   let x : (n : Fin N) →
-      Matrix.EtaEdgeIndex F.leftDim F.rightDim l.1 l.1 := fun _ ↦ q
+      Matrix.EtaEdgeIndex F.leftDim F.rightDim l.val l.val := fun _ ↦ q
   intro hzero
   have hvalue := congrFun hzero
     ((Matrix.etaCyclicEdgeEquiv F.leftDim F.rightDim F.sectorEquiv).symm
-      ⟨fun _ ↦ l.1, x⟩)
+      ⟨fun _ ↦ l.val, x⟩)
   rw [F.loopCyclicProduct_etaCyclicEdgeEquiv_symm_constant l x] at hvalue
   have hprod : ∏ n : Fin N, F.loopBondVector l (x n) ≠ 0 := by
     exact Finset.prod_ne_zero_iff.mpr fun n _ ↦ by simpa only [x] using hq
@@ -249,8 +257,8 @@ theorem loopCyclicProduct_inner_eq_zero_of_ne
   rw [EuclideanSpace.inner_toLp_toLp, dotProduct]
   apply Finset.sum_eq_zero
   intro s _
-  by_cases hl : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.1
-  · have hm : ¬ ∀ n, (F.sectorEquiv.symm (s n)).1 = m.1 := by
+  by_cases hl : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val
+  · have hm : ¬ ∀ n, (F.sectorEquiv.symm (s n)).1 = m.val := by
       intro hm
       apply hlm
       apply Subtype.ext
@@ -296,11 +304,11 @@ private theorem blockGroundProduct_mulVec_loopCyclicProduct
       exact Matrix.blockDiagonal'_apply_eq B k x y
     simp_rw [hdiag]
     simp only [B]
-    by_cases hk : k = fun _ ↦ l.1
+    by_cases hk : k = fun _ ↦ l.val
     · subst k
       simp_rw [F.loopCyclicProduct_etaCyclicEdgeEquiv_symm_constant l]
       exact Matrix.piProduct_mulVec_pureTensor_of_mulVec_eq_self
-        (fun _ : Fin N ↦ F.edgeProjector l.1 l.1)
+        (fun _ : Fin N ↦ F.edgeProjector l.val l.val)
         (fun _ : Fin N ↦ F.loopBondVector l)
         (fun _ ↦ F.edgeProjector_mulVec_loopBondVector l) x
     · simp_rw [F.loopCyclicProduct_etaCyclicEdgeEquiv_symm_of_ne l k hk]
@@ -315,8 +323,7 @@ private theorem blockGroundProduct_mulVec_loopCyclicProduct
 
 private theorem transformedGroundBondProduct_mulVec_loopCyclicProduct
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
         (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
@@ -325,7 +332,6 @@ private theorem transformedGroundBondProduct_mulVec_loopCyclicProduct
             twoSiteParentGroundProjectorMatrix A *
               (F.unitary ⊗ₖ F.unitary)))).prod).mulVec
         (F.loopCyclicProduct l) = F.loopCyclicProduct l := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let e := Matrix.etaCyclicEdgeEquiv (N := N)
     F.leftDim F.rightDim F.sectorEquiv
@@ -426,15 +432,13 @@ theorem linearIndependent_toLp_loopProductState
 
 private theorem groundBondProduct_mulVec_loopProductState
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
         (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
           (finTwoArrowEquiv (Fin d)).symm
           (twoSiteParentGroundProjectorMatrix A))).prod).mulVec
         (F.loopProductState l) = F.loopProductState l := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let W := (Matrix.piKronecker fun _ : Fin N ↦ F.unitary)
   let Q := (List.ofFn fun i : Fin N ↦
@@ -481,11 +485,9 @@ assert that the loop states span the ground space.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem loopProductState_mem_ker_parentHamiltonian
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     F.loopProductState l ∈ LinearMap.ker (Matrix.toLin'
       (parentRingInteraction A 2 N).hamiltonian) := by
-  let : NeZero N := ⟨by omega⟩
   exact F.mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self hN
     (F.loopProductState l) (F.groundBondProduct_mulVec_loopProductState l hN)
 
@@ -498,26 +500,22 @@ ground space is a separate part of Beigi's argument.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem loopProductState_mem_groundSpace_hamiltonian_parentRingInteraction
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     WithLp.toLp 2 (F.loopProductState l) ∈
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
-  let : NeZero N := ⟨by omega⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     Submodule.mem_map]
   exact ⟨F.loopProductState l, F.loopProductState_mem_ker_parentHamiltonian l hN, rfl⟩
 
 private theorem
     span_toLp_loopProductState_eq_groundSpace_of_finrank_eq
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 < N)
-    (hfinrank : haveI : NeZero N := ⟨by omega⟩;
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 < N)
+    (hfinrank :
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
         Fintype.card (Loop F.edgeWeight)) :
-    letI : NeZero N := ⟨by omega⟩
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
-  let : NeZero N := ⟨by omega⟩
   apply Submodule.eq_of_le_of_finrank_eq
   · rw [Submodule.span_le]
     rintro _ ⟨l, rfl⟩
@@ -539,10 +537,9 @@ ground space.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV. -/
 theorem span_toLp_loopProductState_eq_groundSpace
     (F : BeigiSectorGraphData A)
-    (hparent : ∃ c N₀ : ℕ, ∀ M : ℕ, ∀ hM : N₀ < M, haveI : NeZero M := ⟨Nat.ne_zero_of_lt hM⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (M : ℕ) [NeZero M], N₀ < M →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 M).hamiltonian 0) = c)
-    {N : ℕ} (hN : 2 < N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
@@ -558,8 +555,7 @@ theorem span_toLp_loopProductState_eq_groundSpace_of_hasBNTSectorData
     {P : SectorDecomposition (Fin d)} (F : BeigiSectorGraphData P.toTensor)
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis)
-    {N : ℕ} (hN : 2 < N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction P.toTensor 2 N).hamiltonian 0 := by
@@ -577,9 +573,9 @@ theorem mpv_loopCoordinateTensor (F : BeigiSectorGraphData A)
   classical
   rw [mpv, coeff, trace_evalWord_eq_sum_cyclic]
   unfold loopCyclicProduct
-  by_cases hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.1
+  by_cases hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val
   · rw [dite_eq_left hsector]
-    let g : Fin N → Fin (F.leftDim l.1) := F.loopLeftIndex l s hsector
+    let g : Fin N → Fin (F.leftDim l.val) := F.loopLeftIndex l s hsector
     rw [Finset.sum_eq_single g]
     · apply Finset.prod_congr rfl
       intro n _

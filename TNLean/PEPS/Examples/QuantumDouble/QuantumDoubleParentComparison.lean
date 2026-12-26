@@ -3,10 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledGroundStateEntropy
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 
 /-!
 # Equivalence of the quantum-double and PEPS parent Hamiltonians
@@ -32,6 +43,8 @@ carry flat reduced spectrum with Rényi entropies `(b - 1) log |G|`.
 See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex` and
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix ComplexOrder
@@ -127,7 +140,7 @@ theorem isGInjective_quantumDoubleKTensor :
 
 variable (G) in
 /-- The clockwise `K`-tensor with its four-spin physical alphabet enumerated by
-`Fin |G⁴|`, ready for the generic torus PEPS parent-Hamiltonian API. -/
+`Fin |G⁴|`, as in the parent Hamiltonian of a general torus PEPS. -/
 noncomputable def quantumDoubleKSiteTensor (p q r s : G)
     (i : Fin (Fintype.card (G × G × G × G))) : ℂ :=
   quantumDoubleKTensor G p q r s ((Fintype.equivFin (G × G × G × G)).symm i)
@@ -207,8 +220,6 @@ section TorusParentComparison
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -248,7 +259,7 @@ noncomputable def quantumDoubleKConfigEquiv (G : Type*) [Fintype G] (width heigh
     (Fintype.equivFin (G × G × G × G))
 
 /-- The explicit three-family quantum-double Hamiltonian written in the
-enumerated `Fin |G⁴|` physical coordinates used by the generic PEPS parent API. -/
+enumerated `Fin |G⁴|` physical coordinates of the general PEPS parent Hamiltonian. -/
 noncomputable def quantumDoubleKHamiltonianFin (G : Type*) [Group G] [Fintype G] [DecidableEq G]
     (width height : ℕ) [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] :
     Matrix (TorusVertex width height → Fin (Fintype.card (G × G × G × G)))
@@ -307,11 +318,6 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure :
       have hcomp : (E φ) ∘ e = φ := funext fun x => congrArg φ (e.symm_apply_apply x)
       change (E φ) ∘ e ∈ _
       rwa [hcomp]
-  have hcl (g h : G) :
-      E (torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKTensor G) g h) =
-        torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKSiteTensor G) g h := rfl
   rw [hker, ker_quantumDoubleKHamiltonian_eq_span_commutingClosure, LinearMap.map_span,
     ← Set.range_comp]
   rfl
@@ -371,6 +377,20 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel
     ha.torusParentKernel_eq_commutingClosureSpan P hP]
   simp_rw [torusGClosure_quantumDoubleKLeftRegularSiteTensor_eq]
 
+/-- The kernel of the explicit quantum-double Hamiltonian is the ground space of the plaquette
+parents of the left-regular presentation of `K` on the torus with labelled bonds. -/
+private theorem ker_quantumDoubleKHamiltonianFin_eq_labelledParentKernel :
+    (Matrix.mulVecLin (quantumDoubleKHamiltonianFin G width height)).ker =
+      (Matrix.mulVecLin (ManyBody.Interaction.ofPlace
+        (X := fun _ ↦ Fin (Fintype.card (G × G × G × G))) torusLabelledPlaquetteRegion
+        (torusLabelledPlaquetteProjector (width := width) (height := height)
+          (quantumDoubleKLeftRegularSiteTensor G))).hamiltonian).ker := by
+  have ha := (isGIsometric_quantumDoubleKLeftRegularSiteTensor (G := G)).toIsGInjective
+  rw [ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure,
+    ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan _
+      fun q => isTorusLabelledPlaquetteParent_projector _ q]
+  simp_rw [torusGClosure_quantumDoubleKLeftRegularSiteTensor_eq]
+
 /-- **Topological stripe-unitary equivalence on the explicit quantum-double ground space:**
 any two nonzero vectors in the kernel of the explicit three-family quantum-double
 Hamiltonian have normalized cuts across the interior rectangle related by a unitary
@@ -394,17 +414,18 @@ theorem quantumDoubleKHamiltonianFin_stripe_local_equivalence
       normalizedPureCutMatrix B = normalizedPureCutMatrix A *
         (U : Matrix (RegionPhysicalConfig (d := d) (Finset.univ \ R))
           (RegionPhysicalConfig (d := d) (Finset.univ \ R)) ℂ).transpose := by
-  let B₀ := groupBondTensor
-    (torusIncidentSite (width := width) (height := height)
-      (quantumDoubleKLeftRegularSiteTensor G))
-  let P := fun v : TV => canonicalRegionParentInteraction B₀ (torusPlaquetteRegion v)
-  have hP : ∀ v, IsRegionParentInteraction B₀ (torusPlaquetteRegion v) (P v) :=
-    fun v => isRegionParentInteraction_canonical B₀ (torusPlaquetteRegion v)
-  have heq := ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel
-    (width := width) (height := height) (G := G) P hP
-  exact (isGIsometric_quantumDoubleKLeftRegularSiteTensor
-      (G := G)).torusParentKernel_stripe_local_equivalence
-    P hP ψ φ (heq ▸ hψ) (heq ▸ hφ) hneψ hneφ
+  have hw := Fact.out (p := 2 < width)
+  have hh := Fact.out (p := 2 < height)
+  have heq := ker_quantumDoubleKHamiltonianFin_eq_labelledParentKernel
+    (width := width) (height := height) (G := G)
+  exact ((isGIsometric_quantumDoubleKLeftRegularSiteTensor
+    (G := G)).torusGroundState_local_equivalence _
+    (fun q => isTorusLabelledPlaquetteParent_projector _ q) _
+    (torusGraph_rectangle_connected 1 1 (width - 1) (height - 1) (by omega) (by omega)
+      (by omega) (by omega))
+    (isSimplyConnected_torusRegionRealization_rectangle 1 1 (width - 1) (height - 1) (by omega)
+      (by omega) (by omega) (by omega) (by omega) (by omega))
+    (heq ▸ hψ) (heq ▸ hφ) hneψ hneφ).2
 
 /-- **Common reduced density and exact area-law Rényi entropy on the explicit
 quantum-double ground space:** every nonzero vector in the kernel of the explicit
@@ -432,16 +453,12 @@ theorem exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected
             vonNeumannEntropy ρ hρ = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) ∧
               ∀ α : ℝ, 0 ≤ α →
                 renyiEntropy ρ hρ α = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) := by
-  let B₀ := groupBondTensor
-    (torusIncidentSite (width := width) (height := height)
-      (quantumDoubleKLeftRegularSiteTensor G))
-  let P := fun v : TV => canonicalRegionParentInteraction B₀ (torusPlaquetteRegion v)
-  have hP : ∀ v, IsRegionParentInteraction B₀ (torusPlaquetteRegion v) (P v) :=
-    fun v => isRegionParentInteraction_canonical B₀ (torusPlaquetteRegion v)
-  have heq := ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel
-    (width := width) (height := height) (G := G) P hP
+  have heq := ker_quantumDoubleKHamiltonianFin_eq_labelledParentKernel
+    (width := width) (height := height) (G := G)
   obtain ⟨ρ, hρ⟩ := (isGIsometric_quantumDoubleKLeftRegularSiteTensor
-      (G := G)).exists_torusParentKernel_common_density_of_isSimplyConnected P hP R hR hSC
+    (G := G)).exists_torusGroundState_common_density _
+      (fun q => isTorusLabelledPlaquetteParent_projector _ q) R hR hSC
+  rw [← card_torusCrossingBond R]
   exact ⟨ρ, fun ψ hψ hne => hρ ψ (heq ▸ hψ) hne⟩
 
 end TorusParentComparison

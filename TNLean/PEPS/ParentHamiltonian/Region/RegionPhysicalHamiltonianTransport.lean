@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
@@ -26,6 +27,8 @@ regional Hamiltonian sum in arXiv:2011.12127, Section IV.C.1, lines 2003–2011.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

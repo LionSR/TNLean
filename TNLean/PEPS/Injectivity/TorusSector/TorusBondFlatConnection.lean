@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 
 /-!
 # Flat connections on the actual labelled torus bonds
@@ -18,6 +20,8 @@ This is the group-theoretic closure reduction in Schuch, Cirac, and P√©rez-Garc√
 arXiv:1001.3807, Theorem 5.5 and `eq:2d:move-strings`. No simple-graph encoding or
 lower bound of three on the periods is used in these statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

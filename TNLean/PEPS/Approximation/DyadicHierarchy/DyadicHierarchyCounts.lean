@@ -3,14 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Prod
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
 import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Prod
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Counting the padded dyadic hierarchy
@@ -35,7 +42,7 @@ This file proves the geometric counts behind Proposition 7.1 (`prop:protocol`), 
   of their parents are at the same or adjacent scales and at address distance `O(n)`;
 * one coordinate of the count of blocks meeting an interval, an ingredient of the bounded
   lifetime participation. The guide part of the active-label invariant is in
-  `TNLean.PEPS.Approximation.DyadicLevelSchedule`; its part on tags is not treated here.
+  `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`; its part on tags is not treated here.
 
 ## References
 
@@ -43,6 +50,8 @@ This file proves the geometric counts behind Proposition 7.1 (`prop:protocol`), 
   `prop:protocol` (lines 12–53), the hierarchy (lines 62–67), the addresses
   `eq:geometry-addresses` (lines 633–647), and the counts (lines 649–652).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -222,12 +231,12 @@ theorem dyadicAnchor_dist_lt_of_adjacent {j q q' : ℕ} (hq : q ≤ q' + 1) (hq'
     · have h1 : 2 * (q / 2) ≤ q := Nat.mul_div_le q 2
       have h2 : q < 2 * (q / 2) + 2 := by omega
       refine ⟨?_, ?_, le_rfl, le_rfl⟩
-      · rw [hP]; nlinarith [Nat.mul_le_mul_left (2 ^ j) h1]
-      · rw [hP]; nlinarith [Nat.mul_le_mul_left (2 ^ j) h2]
+      · rw [hP]; linarith [Nat.mul_le_mul_left (2 ^ j) h1]
+      · rw [hP]; linarith [Nat.mul_le_mul_left (2 ^ j) h2]
   obtain ⟨a1, b1, c1, d1⟩ := hint h₁
   obtain ⟨a2, b2, c2, d2⟩ := hint h₂
-  have e1 : 2 ^ j * q ≤ 2 ^ j * q' + 2 ^ j := by nlinarith
-  have e2 : 2 ^ j * q' ≤ 2 ^ j * q + 2 ^ j := by nlinarith
+  have e1 : 2 ^ j * q ≤ 2 ^ j * q' + 2 ^ j := by nlinarith only [hq, hP0]
+  have e2 : 2 ^ j * q' ≤ 2 ^ j * q + 2 ^ j := by nlinarith only [hq', hP0]
   have k1 := dyadicAnchor_lt_add (j := j₁) (r := a₁) (j' := j₂) (r' := a₂) (g := 0) (by omega)
   have k2 := dyadicAnchor_lt_add (j := j₂) (r := a₂) (j' := j₁) (r' := a₁) (g := 0) (by omega)
   constructor <;> omega

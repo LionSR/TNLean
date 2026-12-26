@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+public import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Complete zipper fusion families from split compressions
@@ -52,6 +53,8 @@ associativity analysis (lines 193--200 and 247).  The star-closed case supplies 
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--200.
 * arXiv:2203.12563, `REsubmission.tex`, lines 361--391 (fusion tensors and their orthogonality).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -206,12 +209,6 @@ noncomputable def ofCompression (hD : ∀ a, 0 < D a)
   fusionSynthesis a b := compressionSynthesis (P a b)
   fusionAnalysis a b := compressionAnalysis (P a b)
   analysis_mul_synthesis a b := compressionAnalysis_mul_compressionSynthesis (P a b)
-  pairLetter_mul_synthesis a b i k := by
-    rw [pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b), Matrix.mul_assoc,
-      compressionAnalysis_mul_compressionSynthesis, Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b), ← Matrix.mul_assoc,
-      ← Matrix.mul_assoc, compressionAnalysis_mul_compressionSynthesis, Matrix.one_mul]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k :=
     pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b) i k
   blockLeftInverse := K

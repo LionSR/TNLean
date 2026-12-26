@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.WeylWords
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The local Weyl boundary space
@@ -18,6 +21,8 @@ intersection and all-volume uniqueness remain separate obligations.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880;
 see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators
@@ -110,16 +115,5 @@ theorem mem_groundSpace_threeLetterTensor_iff {ζ : ℂ} (hζ : IsPrimitiveRoot 
     rw [smul_mul_assoc, Matrix.trace_smul, smul_eq_mul,
       trace_chargedWeyl_mul_chargeBoundary hζ]
     exact (hg σ).symm
-
-/-- Equal-charge configurations have exactly the corresponding phase relation
-in every local boundary vector. -/
-theorem groundSpace_threeLetterTensor_same_charge {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)
-    {n : ℕ} {f : NSiteSpace (Fin 3) n} (hf : f ∈ groundSpace (threeLetterTensor ζ) n)
-    (σ τ : Cfg 3 n) (hcharge : wordCharge (List.ofFn σ) = wordCharge (List.ofFn τ)) :
-    rootCharacter ζ (wordPhase (List.ofFn τ)) * f σ =
-      rootCharacter ζ (wordPhase (List.ofFn σ)) * f τ := by
-  obtain ⟨g, hg⟩ := (mem_groundSpace_threeLetterTensor_iff hζ n f).mp hf
-  rw [hg σ, hg τ, hcharge]
-  ring
 
 end MPSTensor.ShortMomentum

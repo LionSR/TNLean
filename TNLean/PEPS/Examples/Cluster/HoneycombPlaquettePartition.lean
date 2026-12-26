@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 import TNLean.PEPS.Injectivity.Region.UnionClosure
 
 /-!
@@ -39,18 +41,12 @@ general brick-wall torus results algebraically:
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 open scoped BigOperators
 
 namespace TNLean.PEPS
-
-/-- A positive natural number strictly below `N` has nonzero image in `ZMod N`. -/
-theorem zmod_natCast_ne_zero_of_lt {N k : ℕ} [NeZero N] (hk0 : 0 < k) (hkl : k < N) :
-    (k : ZMod N) ≠ 0 := by
-  intro h
-  have hdvd := (ZMod.natCast_eq_zero_iff k N).mp h
-  have hle := Nat.le_of_dvd hk0 hdvd
-  omega
 
 /-! ### Part 1: General brick-wall honeycomb hexagonal face -/
 
@@ -96,18 +92,44 @@ private lemma honeycombUp_add_x [Fact (Even width)] (x : ZMod width) (y : ZMod h
   dsimp only
   omega
 
-omit [NeZero width] [Fact (1 < width)] in
-private lemma honeycombUp_add_y [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
-    honeycombUp width height (x, y + 1) ↔ ¬ honeycombUp width height (x, y) := by
-  have hy := zmod_add_one_val_mod_two y
-  unfold honeycombUp
-  dsimp only
-  omega
-
 omit [NeZero height] [Fact (1 < height)] in
 private lemma honeycombUp_add_two_x [Fact (Even width)] (x : ZMod width) (y : ZMod height) :
     honeycombUp width height (x + 2, y) ↔ honeycombUp width height (x, y) := by
   rw [show x + 2 = (x + 1) + 1 by ring, honeycombUp_add_x, honeycombUp_add_x, not_not]
+
+/-- The horizontal and vertical steps from the anchor of a face to its six vertices. -/
+private def faceVertexStep : Fin 6 → ℤ × ℤ :=
+  ![(0, 0), (1, 0), (2, 0), (2, 1), (1, 1), (0, 1)]
+
+/-- The horizontal and vertical steps from the anchor of a face to its six exterior neighbours. -/
+private def faceExteriorStep : Fin 6 → ℤ × ℤ :=
+  ![(-1, 0), (1, -1), (3, 0), (3, 1), (1, 2), (-1, 1)]
+
+omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+private lemma honeycombFaceVertex_eq_step (s : TorusVertex width height) (i : Fin 6) :
+    honeycombFaceVertex width height s i =
+      (s.1 + ((faceVertexStep i).1 : ZMod width), s.2 + ((faceVertexStep i).2 : ZMod height)) := by
+  fin_cases i <;> simp [honeycombFaceVertex, faceVertexStep]
+
+omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+private lemma honeycombFaceExterior_eq_step (s : TorusVertex width height) (i : Fin 6) :
+    honeycombFaceExterior width height s i =
+      (s.1 + ((faceExteriorStep i).1 : ZMod width),
+        s.2 + ((faceExteriorStep i).2 : ZMod height)) := by
+  fin_cases i <;> simp [honeycombFaceExterior, faceExteriorStep, sub_eq_add_neg]
+
+omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+/-- Two integer steps from one vertex with the same endpoint agree if they differ by less than
+the side lengths of the torus. -/
+private lemma step_eq_of_add_eq (hw : 4 ≤ width) (hh : 4 ≤ height) (s : TorusVertex width height)
+    {p q : ℤ × ℤ} (h₁ : |p.1 - q.1| < 4) (h₂ : |p.2 - q.2| < 4)
+    (h : (s.1 + (p.1 : ZMod width), s.2 + (p.2 : ZMod height)) =
+      (s.1 + (q.1 : ZMod width), s.2 + (q.2 : ZMod height))) : p = q := by
+  have aux {N : ℕ} (hN : 4 ≤ N) {a b : ℤ} (hab : |a - b| < 4) (he : (a : ZMod N) = b) : a = b :=
+    sub_eq_zero.mp (Int.eq_zero_of_abs_lt_dvd
+      ((ZMod.intCast_eq_intCast_iff_dvd_sub b a N).mp he.symm) (by omega))
+  exact Prod.ext (aux hw h₁ (add_left_cancel (Prod.ext_iff.mp h).1))
+    (aux hh h₂ (add_left_cancel (Prod.ext_iff.mp h).2))
 
 /-- On a brick-wall torus with even `width ≥ 4` and even `height ≥ 4`, any even-parity anchor
 `s` defines a `HexFace` of `honeycombGraph width height`. -/
@@ -117,48 +139,18 @@ def honeycombFace [Fact (Even width)] [Fact (Even height)]
     HexFace (honeycombGraph width height) where
   vertex := honeycombFaceVertex width height s
   exterior := honeycombFaceExterior width height s
-  vertex_injective := by
-    have hx1 : (1 : ZMod width) ≠ 0 := one_ne_zero
-    have hx2 : (2 : ZMod width) ≠ 0 := by
-      simpa using zmod_natCast_ne_zero_of_lt (N := width) (k := 2) (by omega) (by omega)
-    have hy1 : (1 : ZMod height) ≠ 0 := one_ne_zero
-    intro i j h
-    fin_cases i <;> fin_cases j <;>
-      simp only [honeycombFaceVertex, Prod.mk.injEq] at h <;> try rfl
-    all_goals
-      rcases h with ⟨h1, h2⟩
-      first
-      | exact absurd (by linear_combination h1) hx1
-      | exact absurd (by linear_combination -h1) hx1
-      | exact absurd (by linear_combination h1) hx2
-      | exact absurd (by linear_combination -h1) hx2
-      | exact absurd (by linear_combination h2) hy1
-      | exact absurd (by linear_combination -h2) hy1
-  exterior_ne_vertex := by
-    have hx1 : (1 : ZMod width) ≠ 0 := one_ne_zero
-    have hx2 : (2 : ZMod width) ≠ 0 := by
-      simpa using zmod_natCast_ne_zero_of_lt (N := width) (k := 2) (by omega) (by omega)
-    have hx3 : (3 : ZMod width) ≠ 0 := by
-      simpa using zmod_natCast_ne_zero_of_lt (N := width) (k := 3) (by omega) (by omega)
-    have hy1 : (1 : ZMod height) ≠ 0 := one_ne_zero
-    have hy2 : (2 : ZMod height) ≠ 0 := by
-      simpa using zmod_natCast_ne_zero_of_lt (N := height) (k := 2) (by omega) (by omega)
-    intro i j h
-    fin_cases i <;> fin_cases j <;>
-      simp only [honeycombFaceExterior, honeycombFaceVertex, Prod.mk.injEq] at h
-    all_goals
-      rcases h with ⟨h1, h2⟩
-      first
-      | exact absurd (by linear_combination h1) hx1
-      | exact absurd (by linear_combination -h1) hx1
-      | exact absurd (by linear_combination h1) hx2
-      | exact absurd (by linear_combination -h1) hx2
-      | exact absurd (by linear_combination h1) hx3
-      | exact absurd (by linear_combination -h1) hx3
-      | exact absurd (by linear_combination h2) hy1
-      | exact absurd (by linear_combination -h2) hy1
-      | exact absurd (by linear_combination h2) hy2
-      | exact absurd (by linear_combination -h2) hy2
+  vertex_injective i j h := by
+    have hbound : ∀ i j, |(faceVertexStep i).1 - (faceVertexStep j).1| < 4 ∧
+        |(faceVertexStep i).2 - (faceVertexStep j).2| < 4 := by decide
+    have hinj : ∀ i j, faceVertexStep i = faceVertexStep j → i = j := by decide
+    rw [honeycombFaceVertex_eq_step, honeycombFaceVertex_eq_step] at h
+    exact hinj i j (step_eq_of_add_eq width height hw hh s (hbound i j).1 (hbound i j).2 h)
+  exterior_ne_vertex i j h := by
+    have hbound : ∀ i j, |(faceExteriorStep i).1 - (faceVertexStep j).1| < 4 ∧
+        |(faceExteriorStep i).2 - (faceVertexStep j).2| < 4 := by decide
+    have hne : ∀ i j, faceExteriorStep i ≠ faceVertexStep j := by decide
+    rw [honeycombFaceExterior_eq_step, honeycombFaceVertex_eq_step] at h
+    exact hne i j (step_eq_of_add_eq width height hw hh s (hbound i j).1 (hbound i j).2 h)
   adj_iff := by
     have : Fact (2 < width) := ⟨by omega⟩
     have hup0 : honeycombUp width height (s.1, s.2) := hs
@@ -167,11 +159,11 @@ def honeycombFace [Fact (Even width)] [Fact (Even height)]
     have hup2 : honeycombUp width height (s.1 + 2, s.2) :=
       (honeycombUp_add_two_x width height s.1 s.2).2 hup0
     have hup3 : ¬ honeycombUp width height (s.1 + 2, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact not_not.2 hup2
+      rw [honeycombUp_add_one]; exact not_not.2 hup2
     have hup4 : honeycombUp width height (s.1 + 1, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact hup1
+      rw [honeycombUp_add_one]; exact hup1
     have hup5 : ¬ honeycombUp width height (s.1, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact not_not.2 hup0
+      rw [honeycombUp_add_one]; exact not_not.2 hup0
     intro i w
     rw [← SimpleGraph.mem_neighborFinset, honeycombGraph_neighborFinset]
     fin_cases i
@@ -335,18 +327,17 @@ theorem honeycombUp_honeycombPlaquetteAnchor {m n : ℕ} (hm : 1 ≤ m) (hn : 2 
   omega
 
 /-- Map a `(cell, local face index)` pair to its torus site on the `(6 * m) × (2 * n)` torus. -/
-def honeycombPlaquetteSite (m n : ℕ) [NeZero (6 * m)] [NeZero (2 * n)]
-    [Fact (1 < 6 * m)] [Fact (1 < 2 * n)]
+def honeycombPlaquetteSite (m n : ℕ)
     (p : TorusVertex (2 * m) n × Fin 6) : TorusVertex (6 * m) (2 * n) :=
   honeycombFaceVertex (6 * m) (2 * n) (honeycombPlaquetteAnchor m n p.1) p.2
 
 /-- The six-site region of plaquette cell `c` on the `(6 * m) × (2 * n)` torus. -/
-def honeycombPlaquetteRegion (m n : ℕ) [NeZero (6 * m)] [NeZero (2 * n)]
-    [Fact (1 < 6 * m)] [Fact (1 < 2 * n)]
+def honeycombPlaquetteRegion (m n : ℕ)
     (c : TorusVertex (2 * m) n) : Finset (TorusVertex (6 * m) (2 * n)) :=
   honeycombFaceRegion (6 * m) (2 * n) (honeycombPlaquetteAnchor m n c)
 
-private def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
+/-- The position in a hexagon of the site with coordinates `dx` and `dy` in its brick. -/
+def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
   match dx, dy with
   | 0, 0 => 0
   | 1, 0 => 1
@@ -355,7 +346,8 @@ private def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
   | 1, 1 => 4
   | _, _ => 5
 
-private def honeycombPlaquetteSiteInv (m n : ℕ) (v : TorusVertex (6 * m) (2 * n)) :
+/-- The hexagon that contains a site of the brick lattice, and the position of the site in it. -/
+def honeycombPlaquetteSiteInv (m n : ℕ) (v : TorusVertex (6 * m) (2 * n)) :
     TorusVertex (2 * m) n × Fin 6 :=
   let a : ℕ := v.1.val / 3
   let dx : ℕ := v.1.val % 3
@@ -504,29 +496,10 @@ theorem exists_honeycombFacePartition_iff {width height : ℕ}
         simp [row0, eq_comm]
       rw [heq, Finset.card_image_of_injective _ (fun _ _ h => (Prod.mk.inj h).1),
         Finset.card_univ, ZMod.card]
-    have hrow0_biUnion : row0 =
-        F.biUnion (fun s => honeycombFaceRegion width height s ∩ row0) := by
-      ext v
-      simp only [Finset.mem_biUnion, Finset.mem_inter]
-      constructor
-      · intro hv
-        have hv' : v ∈ F.biUnion (honeycombFaceRegion width height) := by
-          rw [hcov]; exact Finset.mem_univ v
-        rw [Finset.mem_biUnion] at hv'
-        obtain ⟨s, hs, hvs⟩ := hv'
-        exact ⟨s, hs, hvs, hv⟩
-      · rintro ⟨_, _, _, hv⟩
-        exact hv
-    have hdisj_row : (F : Set (TorusVertex width height)).PairwiseDisjoint
-        (fun s => honeycombFaceRegion width height s ∩ row0) := by
-      intro s hs t ht hst
-      exact (hdisj hs ht hst).mono Finset.inter_subset_left Finset.inter_subset_left
-    have hcard_sum : width = ∑ s ∈ F, (honeycombFaceRegion width height s ∩ row0).card :=
-      calc width = row0.card := hrow0_card.symm
-        _ = (F.biUnion (fun s => honeycombFaceRegion width height s ∩ row0)).card :=
-          congrArg Finset.card hrow0_biUnion
-        _ = ∑ s ∈ F, (honeycombFaceRegion width height s ∩ row0).card :=
-          Finset.card_biUnion hdisj_row
+    have hcard_sum : width = ∑ s ∈ F, (honeycombFaceRegion width height s ∩ row0).card := by
+      rw [← Finset.card_biUnion fun s hs t ht hst =>
+        (hdisj hs ht hst).mono Finset.inter_subset_left Finset.inter_subset_left,
+        ← Finset.biUnion_inter, hcov, Finset.univ_inter, hrow0_card]
     have h3_dvd_piece (s : TorusVertex width height) :
         3 ∣ (honeycombFaceRegion width height s ∩ row0).card := by
       rw [honeycombFaceRegion_eq_torusArcRectangle width height (by omega) (by omega)]
@@ -549,19 +522,14 @@ theorem exists_honeycombFacePartition_iff {width height : ℕ}
         have hinj : Function.Injective
             (fun i : Fin 3 => (s.1 + (i.val : ZMod width), (0 : ZMod height))) := by
           intro i j h
-          have hx : (i.val : ZMod width) = (j.val : ZMod width) := by
-            have := (Prod.mk.inj h).1
-            linear_combination this
-          have hval := congrArg ZMod.val hx
+          have hval := congrArg ZMod.val (add_left_cancel (Prod.mk.inj h).1)
           rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at hval
           exact Fin.ext hval
         rw [hinter, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
       · have hempty : torusArcRectangle s 3 2 ∩ row0 = ∅ := by
-          ext ⟨x, y⟩
-          simp only [Finset.mem_inter, mem_torusArcRectangle, row0, Finset.mem_filter,
-            Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-          rintro ⟨⟨_, hy'⟩, rfl⟩
-          exact hy hy'
+          refine Finset.eq_empty_of_forall_notMem fun v hv => ?_
+          simp only [Finset.mem_inter, mem_torusArcRectangle, row0, Finset.mem_filter] at hv
+          exact hy (hv.2.2 ▸ hv.1.2)
         rw [hempty, Finset.card_empty]
         exact dvd_zero 3
     have h3 : 3 ∣ width := by
@@ -613,7 +581,7 @@ private lemma zmod_add_even_val_mod_two {N : ℕ} [NeZero N] [Fact (Even N)]
   omega
 
 private lemma honeycombUp_add_even_shift {width height : ℕ}
-    [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)]
+    [NeZero width] [NeZero height]
     [Fact (Even width)] [Fact (Even height)]
     (s : TorusVertex width height) (hs : honeycombUp width height s) (i j : ℕ) :
     honeycombUp width height (s.1 + ((2 * i : ℕ) : ZMod width),
@@ -627,7 +595,7 @@ private lemma honeycombUp_add_even_shift {width height : ℕ}
 /-- Every parity-aligned `(2 * a + 3) × (2 * b + 2)` brick anchored at `s` is the union of
 `(a + 1) * (b + 1)` overlapping hexagonal faces. -/
 theorem torusArcRectangle_eq_biUnion_honeycombFace {width height : ℕ}
-    [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)]
+    [NeZero width] [NeZero height]
     (s : TorusVertex width height) (a b : ℕ)
     (ha : 2 * a + 3 ≤ width) (hb : 2 * b + 2 ≤ height) :
     torusArcRectangle s (2 * a + 3) (2 * b + 2) =

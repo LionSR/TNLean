@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+module
+
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 
 /-!
 # The source-oriented fusion matrix of exact boundary maps
@@ -12,7 +14,7 @@ import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 GLM23 uses the analysis-oriented fusion comparison: left-tree analysis
 followed by right-tree synthesis. The actual contraction below has rows
 `(e,mu,nu)` and columns `(f,lambda,sigma)`. It agrees with the inverse of
-the printed comparison in the reused complete-zipper API, including after
+the printed comparison in the complete-zipper construction, including after
 any common physical blocking that leaves the virtual maps unchanged.
 
 This is a coefficient construction, with zero entries allowed. No
@@ -22,6 +24,8 @@ Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `Fsymbolsdef`.
 The convention and the corrected mixed-pentagon index order are recorded
 in `docs/paper-gaps/glm23_multiplicity_l_indices.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -87,5 +91,28 @@ theorem ofBiorthogonal_inversePrintedFMatrix_eq_fusionFMatrix
   rcases q with ⟨e, mu, nu⟩
   rcases t with ⟨f, lambda, sigma⟩
   rfl
+
+section Group
+
+variable {r s : ℕ} {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+  {G : Type*} [Group G] {X : Type*} [MulAction G X] (eG : G ≃ Fin r) (eX : X ≃ Fin s)
+  (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
+  (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
+
+include hN in
+/-- Group fusion multiplicity spaces have at most one element. -/
+theorem subsingleton_fin_fusion_of_group (a b c : Fin r) :
+    Subsingleton (Fin (N a b c)) := by
+  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
+  split_ifs <;> omega
+
+include hM in
+/-- Group action multiplicity spaces have at most one element. -/
+theorem subsingleton_fin_action_of_group (a : Fin r) (x y : Fin s) :
+    Subsingleton (Fin (M a x y)) := by
+  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eX.apply_symm_apply x, hM]
+  split_ifs <;> omega
+
+end Group
 
 end MPOTensor

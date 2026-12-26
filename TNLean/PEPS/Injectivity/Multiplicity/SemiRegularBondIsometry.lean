@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Representation.Character.Theta
 import QICLean.Algebra.Module.FinSpanOfFinrank
-import QICLean.Representation.Character.Theta
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Algebra.DirectSum.LinearMap
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The isometry which restores representation multiplicities on a bond
@@ -38,6 +37,8 @@ It also contains the following results.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section SemiRegularBondIsometry
 

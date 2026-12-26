@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
 import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Physical ranks of a prescribed faithful canonical OBC tensor
@@ -21,6 +23,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, conditions 1--3 of Theorem
 thm:OBC-Vidal, MPSarchive.tex lines 431--458, and the prescribed OBC
 canonical window in Theorem 8, lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

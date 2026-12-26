@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A soft-truncation MPO whose bond does not grow with the scale
@@ -27,6 +35,8 @@ estimate in place of the false printed one; no computational running time is ass
 See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -38,7 +48,7 @@ lines 1262–1268. -/
 theorem softHeat_base_le_sqrt_two_mul_div {m t : ℝ} (hm : 0 ≤ m) (ht : 0 < t)
     (hscale : m < Real.log 2 / 2 * t) :
     2 * (Real.exp (m / t) - 1) ≤ 2 * Real.sqrt 2 * (m / t) := by
-  set x := m / t with hxdef
+  set x := m / t
   have hx0 : 0 ≤ x := div_nonneg hm ht.le
   have hx : x ≤ Real.log 2 / 2 := ((div_lt_iff₀ ht).mpr hscale).le
   have he : Real.exp x ≤ Real.sqrt 2 := by
@@ -49,8 +59,9 @@ theorem softHeat_base_le_sqrt_two_mul_div {m t : ℝ} (hm : 0 ≤ m) (ht : 0 < t
     rw [← Real.exp_add]
     simp
   have hpos := Real.exp_pos x
-  have hmain : Real.exp x - 1 ≤ x * Real.exp x := by nlinarith
-  nlinarith
+  have hmain : Real.exp x - 1 ≤ x * Real.exp x := by
+      linarith only [h1, h2, hpos, mul_nonneg (sub_nonneg.2 h1) hpos.le]
+  nlinarith only [hx0, he, hmain]
 
 /-- The scale-adapted cluster base `min {2 (√2 - 1), 2 √2 m / t}` lies strictly between zero
 and one and dominates every heat-time base on the source's scale range. Numerical auxiliary to
@@ -92,15 +103,16 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   have hlog2 : Real.log 2 < 1 := by
     have := Real.log_two_lt_d9
-    linarith
+    linarith only [hB, hs2, this]
   -- The scale is at least one, so the accuracy does not exceed the coefficient budget.
   have ht1 : 1 ≤ t := by
-    have : (m : ℝ) < t / 2 := by nlinarith
-    linarith
+    have : (m : ℝ) < t / 2 := by nlinarith only [hscale, hl2, hB, hs2, hlog2]
+    linarith only [hmR, hB, hs2, this]
   have hpow : (0 : ℝ) < (2 : ℝ) ^ (m + 1) := by positivity
   have hxiW : xi ≤ W := by
     dsimp only [W]
-    nlinarith
+    linarith only [hxi, hxi2, ht, ht1, mul_nonneg hxi.le (sub_nonneg.2 ht1),
+      mul_nonneg (sub_nonneg.2 hxi2) ht.le]
   obtain ⟨-, hr⟩ := clusterOrder_le_one_add_log (N := N) hb0 hb1 hxi hxiW
   change (r : ℝ) ≤ 1 + Real.log (2 * max 1 ((N : ℝ) ^ 2) * W / xi) / (-Real.log b) at hr
   have hM : 1 ≤ max 1 ((N : ℝ) ^ 2) := le_max_left _ _
@@ -115,14 +127,13 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
   have hE0 : 1 ≤ E0 := by
     dsimp only [E0]
     rw [le_div_iff₀ hxi]
-    have h2 : (2 : ℝ) ≤ 2 * Real.sqrt 2 * m := by nlinarith
+    have h2 : (2 : ℝ) ≤ 2 * Real.sqrt 2 * m := by nlinarith only [hmR, hB]
     have h3 : (2 : ℝ) ^ (m + 1) ≤ 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) := by
-      nlinarith
+      nlinarith only [hxi, hxi2, hB, hs2, hM]
     have h4 : 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) ≤
         2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) * (2 * Real.sqrt 2 * m) := by
-      have : 0 ≤ 2 * max 1 ((N : ℝ) ^ 2) * (2 : ℝ) ^ (m + 1) := by positivity
-      nlinarith
-    linarith
+      nlinarith only [hxi, hxi2, hB, hs2, hM, hk, h2, h3]
+    linarith only [hxi2, h3, h4]
   refine ⟨hc0, hE0, ?_⟩
   -- `-log b` dominates both `c₀` and `log s`.
   have hcc0 : c0 ≤ -Real.log b := by
@@ -135,7 +146,7 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
   have hcs : Real.log s ≤ -Real.log b := by
     have h := Real.log_le_log hb0 hbs
     rw [Real.log_inv] at h
-    linarith
+    linarith only [h]
   have hlogE : Real.log (E0 * s) = Real.log E0 + Real.log s :=
     Real.log_mul (by positivity) hs0.ne'
   have hL0 : 0 ≤ Real.log E0 := Real.log_nonneg hE0
@@ -143,7 +154,7 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
     div_le_div_of_nonneg_left hL0 hc0 hcc0
   have hpart2 : Real.log s / (-Real.log b) ≤ 1 := (div_le_one hc).mpr hcs
   rw [hE, hlogE, add_div] at hr
-  linarith
+  linarith only [hr, hpart1, hpart2]
 
 /-- The cluster bond `r² q^r` at the scale-adapted base is bounded independently of the scale
 by `(2 + log E₀ / c₀)² q² E₀^{log q / c₀}`. Numerical auxiliary to ALVV,
@@ -162,7 +173,7 @@ theorem softClusterBond_le_scaleFree {N q m : ℕ} {t xi : ℝ} (hq : 1 ≤ q) (
   obtain ⟨hc0, hE0, hr⟩ := softClusterOrder_le_scaleFree (N := N) hm hscale hxi hxi2
   change (r : ℝ) ≤ 2 + Real.log E0 / c0 at hr
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq0 : (0 : ℝ) < q := by linarith
+  have hq0 : (0 : ℝ) < q := by linarith only [hq1]
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
   have hpow : (q : ℝ) ^ r ≤ (q : ℝ) ^ 2 * E0 ^ (Real.log q / c0) := by
     rw [← Real.rpow_natCast]
@@ -171,7 +182,7 @@ theorem softClusterBond_le_scaleFree {N q m : ℕ} {t xi : ℝ} (hq : 1 ≤ q) (
         Real.rpow_le_rpow_of_exponent_le hq1 hr
       _ = (q : ℝ) ^ 2 * E0 ^ (Real.log q / c0) := by
         rw [Real.rpow_add hq0, Real.rpow_two, Real.rpow_def_of_pos hq0,
-          Real.rpow_def_of_pos (by linarith : (0 : ℝ) < E0)]
+          Real.rpow_def_of_pos (by linarith only [hE0] : (0 : ℝ) < E0)]
         ring_nf
   push_cast
   exact mul_le_mul (pow_le_pow_left₀ hr0 hr 2) hpow (by positivity) (by positivity)
@@ -223,7 +234,7 @@ theorem exists_softTruncatedHamiltonian_mpo_scaleFree {N q m : ℕ}
   have hm1 : (0 : ℝ) ≤ (m : ℝ) + 1 := by positivity
   have := mul_le_mul_of_nonneg_left hbond hm1
   dsimp only [E0, c0] at this ⊢
-  linarith
+  linarith only [this]
 
 /-- **Lemma 5.4 for every accuracy, with a bond independent of the scale.** For every positive
 order `m`, scale with `m < (ln 2 / 2) t` and accuracy `ξ > 0`, the actual soft-truncated

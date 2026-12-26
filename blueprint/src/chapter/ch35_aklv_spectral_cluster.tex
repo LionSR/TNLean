@@ -16,7 +16,7 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
     \end{align}
 \end{definition}
 
-\begin{lemma}[Gap preservation and a phased ground vector for the actual truncation]
+\begin{lemma}[Gap preservation and a phased ground vector for the truncation]
     \label{thm:aklv_two_block_scaled_low_cluster}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_two_block_scaled_low_cluster}
     \leanok
@@ -28,10 +28,10 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
         H'-\mu\Id\ge g(\Id-|\Omega\rangle\langle\Omega|).
         \label{eq:aklv_original_rank_one_gap}
     \end{align}
-    The three genuine reference minima $e_j$ and a real number $E_0$ can be
+    The three reference minima $e_j$ and a real number $E_0$ can be
     chosen with $E_0+\sum_j e_j=\mu$ and $0\le E_0\le6$.
     They are fixed before $\tau,t$. For $0<\tau\le1$ and
-    $t\ge\Theta(g,\tau)$, form the actual two-exterior family $B_T$
+    $t\ge\Theta(g,\tau)$, form the two-exterior family $B_T$
     with cuts $a+2,a+s-1$ and those same minima.
     Write $(v_j)$ for an orthonormal eigenbasis of $B_{\{0,1\}}$,
     with eigenvalues $\lambda_j$, and put
@@ -44,7 +44,7 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
     There is an index $j_0$ with $\lambda_{j_0}\le E_0+g/20$ such that
     every other eigenvalue satisfies
     $\lambda_j\ge\lambda_{j_0}+9g/10$.
-    Thus $v_{j_0}$ is an actual unit ground vector and the truncated gap is
+    Thus $v_{j_0}$ is a unit ground vector and the truncated gap is
     at least $9g/10$. There is a real phase $\theta$ satisfying
     \begin{align}
         \|v_{j_0}-e^{i\theta}\Omega\|^2\le\frac{\tau}{100}.
@@ -63,7 +63,7 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
     Set $\xi=64e^{3/4}e^{-(t-g)/8}$.
     The threshold (\ref{eq:aklv_cluster_threshold}) gives
     $t\ge g+11$ and $\xi\le\tau g/10^6$.
-    Lemma~\ref{thm:aklv_normalized_two_block_residual} bounds the actual
+    Lemma~\ref{thm:aklv_normalized_two_block_residual} bounds the
     residual on each partially clipped space below $E_0+g$ by $\xi$.
     Restrict further to the original cutoff $E_0+g/40$ and the truncated
     cutoff $E_0+19g/20$.
@@ -90,7 +90,7 @@ therefore subtracts $d/(s-6)$ per term when the range is nonempty; see \cite{gap
     \leanok
     \uses{def:aklv_two_block_threshold,def:aklv_normalization_regions,def:aklv_two_block_truncation}
     Let $s\ge1$ and keep the remaining hypotheses of
-    Lemma~\ref{thm:aklv_two_block_scaled_low_cluster}. Form the actual
+    Lemma~\ref{thm:aklv_two_block_scaled_low_cluster}. Form the
     two-exterior family with cuts $a+1,a+s$, which clips the two reference
     sums themselves. All conclusions of
     Lemma~\ref{thm:aklv_two_block_scaled_low_cluster} hold for it, with the

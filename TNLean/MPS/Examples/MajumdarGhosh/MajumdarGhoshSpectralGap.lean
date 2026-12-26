@@ -3,7 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Uniform spectral gap of the Majumdar–Ghosh chain and ring
@@ -28,6 +42,8 @@ Lifts the uniform even open-chain spectral gap `majumdarGhoshEvenOpenGap` from
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:2011.12127, Appendix A, lines 2397–2405.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 open Matrix Finset
 
@@ -35,47 +51,9 @@ noncomputable section
 
 namespace MPSTensor
 
-private lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
-    ⟪u, v⟫_ℂ = ∑ σ : Cfg 2 n, v σ * conj (u σ) := by
-  simp only [PiLp.inner_apply, RCLike.inner_apply]
-
 private lemma majumdarGhoshSinglet_antisymm (a b : Fin 2) :
     majumdarGhoshSinglet a b = -majumdarGhoshSinglet b a := by
   fin_cases a <;> fin_cases b <;> simp [majumdarGhoshSinglet, majumdarGhoshSingletY]
-
-private lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
-    g a b = ((g 1 0 - g 0 1) / (2 * Complex.invSqrtTwo)) * majumdarGhoshSinglet a b +
-      (g a b + g b a) / 2 := by
-  have hs := Complex.invSqrtTwo_ne_zero
-  fin_cases a <;> fin_cases b <;>
-    simp [majumdarGhoshSinglet, majumdarGhoshSingletY] <;> field_simp [hs] <;> ring
-
-private lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
-    ∀ {l₁ : List α}, Even l₁.length → ∀ l₂ : List α,
-      pairProduct f (l₁ ++ l₂) = pairProduct f l₁ * pairProduct f l₂
-  | [], _, _ => by simp
-  | [_], h, _ => by simp at h
-  | a :: b :: t, h, l₂ => by
-      have ht : Even t.length := by
-        simpa [Nat.even_add_one, Nat.not_even_iff_odd, Nat.odd_add_one] using h
-      simp only [List.cons_append, pairProduct_cons_cons, pairProduct_append_of_even f ht l₂,
-        mul_assoc]
-
-private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
-    (ω : Fin (n + 1) → Fin 2) :
-    (List.ofFn fun j : Fin (m + n) =>
-        Fin.append (m := m + 1) (n := n + 1) τ ω (Fin.cast (by omega) j.succ.castSucc)) =
-      List.ofFn (Fin.tail τ) ++ List.ofFn (Fin.init ω) := by
-  refine List.ext_getElem (by simp) fun i hi _ => ?_; rw [List.getElem_ofFn]
-  have hi' : i < m + n := by simpa using hi
-  by_cases h : i < m
-  · rw [List.getElem_append_left (by simp [h]), List.getElem_ofFn,
-      show Fin.cast (by omega) (⟨i, hi'⟩ : Fin (m + n)).succ.castSucc =
-        Fin.castAdd (n + 1) ⟨i + 1, by omega⟩ from Fin.ext (by simp), Fin.append_left]; rfl
-  · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn,
-      show Fin.cast (by omega) (⟨i, hi'⟩ : Fin (m + n)).succ.castSucc =
-        Fin.natAdd (m + 1) ⟨i - m, by omega⟩ from Fin.ext (by simp; omega), Fin.append_right]
-    exact congrArg ω (Fin.ext (by simp))
 
 /-! ### Section 1: Uniform open-chain spectral gap for all lengths `N ≥ 3` -/
 
@@ -83,7 +61,7 @@ private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
 def majumdarGhoshOpenGap : ℝ := majumdarGhoshEvenOpenGap / 4
 
 theorem majumdarGhoshOpenGap_gt_inv_360 : (1 / 360 : ℝ) < majumdarGhoshOpenGap := by
-  rw [majumdarGhoshOpenGap]; linarith [majumdarGhoshEvenOpenGap_gt_inv_90]
+  rw [majumdarGhoshOpenGap]; linarith only [majumdarGhoshEvenOpenGap_gt_inv_90]
 
 theorem majumdarGhoshOpenGap_pos : 0 < majumdarGhoshOpenGap :=
   lt_trans (by norm_num) majumdarGhoshOpenGap_gt_inv_360
@@ -97,10 +75,10 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       (Matrix.toEuclideanLin (parentChainInteraction majumdarGhoshTensor 3 N).hamiltonian) μ →
         μ = 0 ∨ (majumdarGhoshOpenGap : ℂ) ≤ μ := by
   have hle_even : majumdarGhoshOpenGap ≤ majumdarGhoshEvenOpenGap := by
-    rw [majumdarGhoshOpenGap]; linarith [majumdarGhoshEvenOpenGap_pos]
+    rw [majumdarGhoshOpenGap]; linarith only [majumdarGhoshEvenOpenGap_pos]
   have hle_23 : majumdarGhoshEvenOpenGap ≤ 2 / 3 := by
     rw [majumdarGhoshEvenOpenGap]; have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2 / 3)
-    have hpos := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2 / 3); nlinarith
+    have hpos := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2 / 3); nlinarith only [hsq, hpos]
   rcases Nat.even_or_odd N with he | ho
   · exact ManyBody.forall_hasEigenvalue_mono hle_even
       (majumdarGhosh_parentChainInteraction_three_gap_even he (by obtain ⟨k, rfl⟩ := he; omega))
@@ -124,23 +102,15 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       have hPR := Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_hamiltonian_restrict_parentChainInteraction A 3 (2 * r + 5) pR)
       have hLL : HL ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pL)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pL)
       have hLR : HR ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pR)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pR)
       have hU_eq : LinearMap.ker HL = openChainLeftGroundSpaceES A (2 * r + 4) := by
         rw [show HL = _ from rfl,
           ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
             A (R := 3) (n := 2 * r + 4) (r := 1)
             (majumdarGhosh_ker_parentChainInteraction_eq_map_groundSpace (by omega) (by omega))]
-        ext v; rw [mem_range_leftBoundaryMapES_iff_rightFiber, mem_openChainLeftGroundSpaceES_iff]
-        refine ⟨fun hv j => ?_, fun hv s => by
-          rw [mem_map_groundSpace_iff, rightFiber_rightSpectatorConfigLinearIsometryEquiv_one]
-          exact hv (s 0)⟩
-        have hs := (mem_map_groundSpace_iff _ _ _).mp (hv (fun _ => j))
-        change WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) (2 * r + 4))
-            (ContinuousLinearMap.rightFiber
-              (rightSpectatorConfigLinearIsometryEquiv (2 * r + 4) 1 v) (fun _ => j)) ∈ _ at hs
-        rwa [rightFiber_rightSpectatorConfigLinearIsometryEquiv_one] at hs
+        exact range_leftBoundaryMapES_one A _
       have hV_eq : LinearMap.ker HR = openChainTailGroundSpaceES A (2 * r + 1) 4 :=
         (ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel A
           (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)
@@ -226,12 +196,13 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       simpa only [hval] using forall_hasEigenvalue_of_two_sub_hamiltonians hPL hPR hLL hLR
         majumdarGhoshEvenOpenGap_pos.le (by norm_num : (1 / 2 : ℝ) < 1)
         (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A
-          (R := 3) (n := 2 * r + 4) (q := 1) majumdarGhoshEvenOpenGap_pos
+          (R := 3) (n := 2 * r + 4) (q := 1)
           (majumdarGhosh_parentChainInteraction_three_gap_even ⟨r + 2, by omega⟩ (by omega)))
         (ManyBody.forall_hasEigenvalue_mono hle_23
-          (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A
+          (hamiltonian_restrict_chainTranslates_gap_of_local_gap
+            (posSemidef_toMatrix'_parentInteraction A 3)
             (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)
-            le_rfl (κ := 2 / 3) (by norm_num) majumdarGhosh_parentChainInteraction_four_gap))
+            le_rfl (κ := 2 / 3) majumdarGhosh_parentChainInteraction_four_gap))
         hDefect
 
 /-- The open-chain range-three Majumdar–Ghosh parent Hamiltonian is uniformly gapped above `0`
@@ -278,7 +249,8 @@ private lemma isPositive_conj {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     change 0 ≤ (⟪e (A (e.symm x)), x⟫_ℂ).re
     rw [← e.symm.inner_map_map, e.symm_apply_apply]; exact hA.2 _⟩
 
-private def cyclicShiftTwoEquiv (N : ℕ) [NeZero N] :
+/-- Translation of a periodic chain by two sites as a unitary map of its states. -/
+def cyclicShiftTwoEquiv (N : ℕ) [NeZero N] :
     EuclideanSpace ℂ (Cfg 2 N) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Cfg 2 N) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     { toFun := fun σ j => σ (j - 2), invFun := fun σ j => σ (j + 2)
@@ -302,7 +274,7 @@ private lemma cyclicShiftTwoEquiv_conj_ring {N : ℕ} (hN : 3 ≤ N) [NeZero N] 
       · simp [Equiv.swap_apply_of_ne_of_ne h1 h2,
           Equiv.swap_apply_of_ne_of_ne (fun h => h1 (eq_add_of_sub_eq h))
             (fun h => h2 (eq_add_of_sub_eq h))]
-  simp only [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (Equiv.addRight (2 : Fin N)) _ _ fun i =>
     LinearMap.ext fun v => PiLp.ext fun σ => ?_
   change Matrix.toEuclideanLin ((parentRingInteraction majumdarGhoshTensor 3 N).term i)
@@ -513,7 +485,7 @@ theorem majumdarGhosh_ring_two_cut_projection_mul {N : ℕ} (hN : Even N) (hN4 :
 def majumdarGhoshPeriodicGap : ℝ := majumdarGhoshEvenOpenGap / 2
 
 theorem majumdarGhoshPeriodicGap_gt_inv_180 : (1 / 180 : ℝ) < majumdarGhoshPeriodicGap := by
-  rw [majumdarGhoshPeriodicGap]; linarith [majumdarGhoshEvenOpenGap_gt_inv_90]
+  rw [majumdarGhoshPeriodicGap]; linarith only [majumdarGhoshEvenOpenGap_gt_inv_90]
 
 theorem majumdarGhoshPeriodicGap_pos : 0 < majumdarGhoshPeriodicGap :=
   lt_trans (by norm_num) majumdarGhoshPeriodicGap_gt_inv_180
@@ -580,7 +552,7 @@ Heisenberg Majumdar–Ghosh Hamiltonian on every even periodic ring `N ≥ 4`. -
 def majumdarGhoshHamiltonianGap : ℝ := (3 / 4 : ℝ) * majumdarGhoshPeriodicGap
 
 theorem majumdarGhoshHamiltonianGap_gt_inv_240 : (1 / 240 : ℝ) < majumdarGhoshHamiltonianGap := by
-  rw [majumdarGhoshHamiltonianGap]; linarith [majumdarGhoshPeriodicGap_gt_inv_180]
+  rw [majumdarGhoshHamiltonianGap]; linarith only [majumdarGhoshPeriodicGap_gt_inv_180]
 
 theorem majumdarGhoshHamiltonianGap_pos : 0 < majumdarGhoshHamiltonianGap :=
   lt_trans (by norm_num) majumdarGhoshHamiltonianGap_gt_inv_240
@@ -607,7 +579,8 @@ theorem majumdarGhoshHamiltonian_spectral_gap {N : ℕ} (hN : Even N) (hN4 : 4 �
       ⟨?_, by simpa [WithLp.toLp_eq_zero] using hv.right⟩
     rw [Module.End.mem_eigenspace_iff, Matrix.toLpLin_apply, WithLp.ofLp_toLp]
     ext σ; have hσ := congrFun hid σ
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply] at hσ
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply] at hσ
     simp only [PiLp.smul_apply, smul_eq_mul]
     change ((parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian *ᵥ v) σ = _
     linear_combination (4 / 3 : ℂ) * hσ.symm
@@ -617,7 +590,7 @@ theorem majumdarGhoshHamiltonian_spectral_gap {N : ℕ} (hN : Even N) (hN4 : 4 �
   · right; rw [Complex.le_def] at hge ⊢
     simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
       Complex.ofReal_re, Complex.ofReal_im, majumdarGhoshHamiltonianGap] at hge ⊢
-    norm_num at hge ⊢; exact ⟨by linarith [hge.1], by linarith [hge.2]⟩
+    norm_num at hge ⊢; exact ⟨by linarith only [hge.1, hge], by linarith only [hge.2, hge]⟩
 
 /-- The physical spin-`½` Majumdar–Ghosh Hamiltonian is uniformly gapped above its ground energy
 `-3N / 8` with gap `majumdarGhoshHamiltonianGap = (1 / 8)(1 - √(2 / 3))² > 1 / 240` on every even

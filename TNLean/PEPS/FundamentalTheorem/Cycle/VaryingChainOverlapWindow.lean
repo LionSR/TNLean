@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.TraceFormDuality
-import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 
 /-!
 # Varying-dimension periodic chains, arc spanning, and overlapping-window Lemma 5
@@ -29,6 +29,8 @@ site-dependent physical dimensions `d : Fin n → ℕ` and positive bond dimensi
 * `VaryingChainTensor.overlapWindow_exists_bondOperator`: Lemma 5 of arXiv:1804.04964 for
   varying-dimension site-dependent closed chains on `n ≥ 2L + 1` sites.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Fin.NatCast
 
@@ -56,10 +58,6 @@ theorem matReindex_mul {p₁ q₁ r₁ p₂ q₂ r₂ : ℕ}
     (M : Matrix (Fin p₁) (Fin q₁) ℂ) (N : Matrix (Fin q₁) (Fin r₁) ℂ) :
     matReindex hp hq M * matReindex hq hr N = matReindex hp hr (M * N) := by
   subst hp; subst hq; subst hr; simp [matReindex]
-
-theorem matReindex_mul_left {p₁ p₂ q r : ℕ} (hp : p₁ = p₂)
-    (M : Matrix (Fin p₁) (Fin q) ℂ) (N : Matrix (Fin q) (Fin r) ℂ) :
-    matReindex hp rfl M * N = matReindex hp rfl (M * N) := by subst hp; simp [matReindex]
 
 theorem matReindex_mul_right {p q r₁ r₂ : ℕ} (hr : r₁ = r₂)
     (M : Matrix (Fin p) (Fin q) ℂ) (N : Matrix (Fin q) (Fin r₁) ℂ) :
@@ -277,7 +275,7 @@ theorem shiftSite_zero_val {n : ℕ} [NeZero n] (k : Fin n) : shiftSite (0 : Fin
 abbrev ArcWord {n : ℕ} (d : Fin n → ℕ) (s : Fin n) (m : ℕ) : Type :=
   (j : Fin m) → Fin (d (shiftSite s j.val))
 
-private theorem arcWord_val_congr {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
+theorem arcWord_val_congr {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
     (w : ArcWord d s m) {j₁ j₂ : Fin m} (h : j₁.val = j₂.val) :
     (w j₁).val = (w j₂).val :=
   congrArg (fun j => (w j).val) (Fin.ext h)
@@ -835,7 +833,6 @@ private theorem tail_snoc_shiftWindow {d : Fin n → ℕ} {r : Fin n} {L' k : �
       Fin.val_cast]
     exact arcWord_val_congr b (by change k = (Fin.last L').val + (k + 1) - (L' + 1); simp; omega)
   · simp only [Fin.succ_castSucc, arcWordSnoc, Fin.lastCases_castSucc]; unfold shiftWindow
-    have hp := p.isLt
     by_cases h2 : p.val + 1 + k < L' + 1
     · rw [dite_eq_left (by simp; omega : (p.succ : Fin (L' + 1)).val + k < L' + 1),
         dite_eq_left (by simp; omega : (p.castSucc : Fin (L' + 1)).val + (k + 1) < L' + 1),

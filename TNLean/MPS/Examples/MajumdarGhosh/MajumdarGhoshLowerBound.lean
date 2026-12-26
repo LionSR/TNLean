@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Majumdar-Ghosh: the ground space of the review's Hamiltonian
@@ -32,7 +39,7 @@ ring of \(N\ge5\) sites the value \(-\tfrac{3N}8\) is not an eigenvalue.
 The same projector is the projector \(P^{3/2}\) onto total spin \(\tfrac32\)
 of three spins, so the identity reads
 \(H+\tfrac{3N}8=\tfrac34\sum_iP^{3/2}_{i,i+1,i+2}\); the identification with total
-spin is proved in `TNLean.MPS.Examples.MajumdarGhoshTotalSpin`.
+spin is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin`.
 
 ## Main results
 * `MPSTensor.majumdarGhoshTerm_shift_eq_parentInteraction` :
@@ -52,6 +59,8 @@ spin is proved in `TNLean.MPS.Examples.MajumdarGhoshTotalSpin`.
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset
@@ -102,7 +111,7 @@ private lemma majumdarGhoshTerm_shift_idem (v : NSiteSpace (Fin 2) 3) :
   ext σ
   rw [Matrix.eq_vecCons_fin_three σ]
   generalize σ 0 = a, σ 1 = b, σ 2 = c
-  simp only [majumdarGhoshTerm_shift_apply, Matrix.vec3_comp_swap_zero_one,
+  simp only [majumdarGhoshTerm_shift_apply, Matrix.cons_cons_comp_swap_zero_one,
     Matrix.vec3_comp_swap_one_two, Matrix.vec3_comp_swap_zero_two]
   fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one] <;> ring
 
@@ -137,16 +146,16 @@ theorem majumdarGhosh_parentHamiltonian_three_apply {N : ℕ} (hN3 : 3 ≤ N)
       (1 / 3) * ∑ i : Fin N, (ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 1)) +
         ψ (σ ∘ Equiv.swap (cyclicForwardSite i 1) (cyclicForwardSite i 2)) +
           ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 2))) := by
-  have hN : 0 < N := by omega
   have : NeZero N := ⟨by omega⟩
   have hw : ∀ (i : Fin N) (a b : Fin 3),
-      replaceWindow 3 hN3 i σ (extractWindow 3 i σ ∘ Equiv.swap a b) =
+      replaceWindow 3 i σ (extractWindow 3 i σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) :=
-    fun i a b => cyclicCfg_extractWindow_comp_swap hN hN3 i σ a b
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
+    fun i a b => replaceWindow_extractWindow_comp_swap hN3 i σ a b
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.toLin'_apply, parentRingInteraction_term_mulVec_apply_of_le _ 3 N hN3 i]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le
+    _ 3 N hN3 i]
   rw [← majumdarGhoshTerm_shift_eq_parentInteraction, majumdarGhoshTerm_shift_apply]
   simp only [hw]
   simp [cyclicForwardSite_zero]
@@ -232,8 +241,9 @@ eigenvalue of the review's Hamiltonian, so there the bound of
 `majumdarGhoshHamiltonian_eigenvalue_ge` is strict. -/
 theorem majumdarGhoshHamiltonian_not_hasEigenvalue_of_odd {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) :
     ¬ Module.End.HasEigenvalue (majumdarGhoshHamiltonian N) (-(3 * N / 8) : ℂ) := by
+  have : NeZero N := ⟨by omega⟩
   rw [Module.End.hasEigenvalue_iff, majumdarGhoshHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_bot_of_odd hN hN5, not_not]
 
 end MPSTensor

@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
 import QICLean.Analysis.Norm.BlockDiagonalNorm
 import QICLean.Analysis.Norm.L2OpNormReindex
-import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
 
 /-!
 # Uniform product error for the scheduled QR gates
@@ -19,9 +20,10 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
-open Matrix QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Matrix QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 
@@ -41,9 +43,9 @@ theorem norm_targetByControlWord_sub (V W : (C → Bool) → Matrix (T → Bool)
   change ‖R (blockDiagonal V) - R (blockDiagonal W)‖ = ‖V - W‖
   rw [← map_sub, ← blockDiagonal_sub, show R (blockDiagonal (V - W)) =
     reindex e e (blockDiagonal (V - W)) from rfl]
-  rw [l2_opNorm_reindex_equiv, ← blockDiagonal'_submatrix_eq_blockDiagonal]
+  rw [l2_opNorm_reindex, ← blockDiagonal'_submatrix_eq_blockDiagonal]
   change ‖reindex d.symm d.symm (blockDiagonal' (V - W))‖ = _
-  rw [l2_opNorm_reindex_equiv, l2_opNorm_blockDiagonal']
+  rw [l2_opNorm_reindex, l2_opNorm_blockDiagonal']
 
 /-- Replacing the factors of an ordered unitary product changes the product
 by at most the sum of the factor errors. -/

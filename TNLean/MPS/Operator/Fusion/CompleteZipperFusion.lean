@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
 import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 
 /-!
 # The printed F-move
@@ -18,6 +22,8 @@ It also contains the following results.
   `MPOTensor.CompleteZipperFusionFamily.printedFMatrix_eq_inv_dim_mul_trace`: normalized trace of
   the constructed fusion comparison.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -55,47 +61,16 @@ theorem rightTripleDirectSumLetter_mul_fullPrintedFMatrix
     (a b c : Λ) (i l : α) :
     Fus.rightTripleDirectSumLetter a b c i l * Fus.fullPrintedFMatrix a b c =
       Fus.fullPrintedFMatrix a b c * Fus.leftTripleDirectSumLetter a b c i l := by
-  unfold fullPrintedFMatrix
-  calc
-    Fus.rightTripleDirectSumLetter a b c i l *
-          (Fus.rightTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) =
-        (Fus.rightTripleDirectSumLetter a b c i l *
-          Fus.rightTripleAnalysisFull a b c) * Fus.leftTripleSynthesisFull a b c := by
-      rw [Matrix.mul_assoc]
-    _ = (Fus.rightTripleAnalysisFull a b c * Fus.tripleProductLetter a b c i l) *
-        Fus.leftTripleSynthesisFull a b c := by
-      rw [Fus.rightTripleAnalysisFull_mul_tripleProductLetter]
-    _ = Fus.rightTripleAnalysisFull a b c *
-        (Fus.tripleProductLetter a b c i l * Fus.leftTripleSynthesisFull a b c) := by
-      rw [Matrix.mul_assoc]
-    _ = Fus.rightTripleAnalysisFull a b c *
-        (Fus.leftTripleSynthesisFull a b c *
-          Fus.leftTripleDirectSumLetter a b c i l) := by
-      rw [Fus.tripleProductLetter_mul_leftTripleSynthesisFull]
-    _ = (Fus.rightTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) *
-        Fus.leftTripleDirectSumLetter a b c i l := by
-      rw [Matrix.mul_assoc]
+  rw [fullPrintedFMatrix, ← Matrix.mul_assoc, ← Fus.rightTripleAnalysisFull_mul_tripleProductLetter,
+    Matrix.mul_assoc, Fus.tripleProductLetter_mul_leftTripleSynthesisFull, Matrix.mul_assoc]
 
 /-- The full source-oriented comparison carries the right-associated synthesis
 map to the left-associated synthesis map. -/
 theorem rightTripleSynthesisFull_mul_fullPrintedFMatrix (a b c : Λ) :
     Fus.rightTripleSynthesisFull a b c * Fus.fullPrintedFMatrix a b c =
       Fus.leftTripleSynthesisFull a b c := by
-  unfold fullPrintedFMatrix
-  calc
-    Fus.rightTripleSynthesisFull a b c *
-          (Fus.rightTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) =
-        (Fus.rightTripleSynthesisFull a b c *
-          Fus.rightTripleAnalysisFull a b c) * Fus.leftTripleSynthesisFull a b c := by
-      rw [Matrix.mul_assoc]
-    _ = (Fus.leftTripleSynthesisFull a b c *
-          Fus.leftTripleAnalysisFull a b c) * Fus.leftTripleSynthesisFull a b c := by
-      rw [Fus.leftTripleSupport_eq_rightTripleSupport]
-    _ = Fus.leftTripleSynthesisFull a b c *
-        (Fus.leftTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) := by
-      rw [Matrix.mul_assoc]
-    _ = Fus.leftTripleSynthesisFull a b c := by
-      rw [Fus.leftTripleAnalysisFull_mul_synthesis, Matrix.mul_one]
+  rw [fullPrintedFMatrix, ← Matrix.mul_assoc, ← Fus.leftTripleSupport_eq_rightTripleSupport,
+    Matrix.mul_assoc, Fus.leftTripleAnalysisFull_mul_synthesis, Matrix.mul_one]
 
 /-- The full comparison in the opposite orientation. -/
 noncomputable def fullInversePrintedFMatrix (a b c : Λ) :
@@ -105,54 +80,18 @@ noncomputable def fullInversePrintedFMatrix (a b c : Λ) :
 /-- The two full comparison matrices are inverse in this order. -/
 theorem fullPrintedFMatrix_mul_fullInversePrintedFMatrix (a b c : Λ) :
     Fus.fullPrintedFMatrix a b c * Fus.fullInversePrintedFMatrix a b c = 1 := by
-  unfold fullPrintedFMatrix fullInversePrintedFMatrix
-  calc
-    (Fus.rightTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) *
-          (Fus.leftTripleAnalysisFull a b c * Fus.rightTripleSynthesisFull a b c) =
-        Fus.rightTripleAnalysisFull a b c *
-          ((Fus.leftTripleSynthesisFull a b c *
-            Fus.leftTripleAnalysisFull a b c) *
-              Fus.rightTripleSynthesisFull a b c) := by
-      simp only [Matrix.mul_assoc]
-    _ = Fus.rightTripleAnalysisFull a b c *
-          ((Fus.rightTripleSynthesisFull a b c *
-            Fus.rightTripleAnalysisFull a b c) *
-              Fus.rightTripleSynthesisFull a b c) := by
-      rw [Fus.leftTripleSupport_eq_rightTripleSupport]
-    _ = Fus.rightTripleAnalysisFull a b c *
-        (Fus.rightTripleSynthesisFull a b c *
-          (Fus.rightTripleAnalysisFull a b c *
-            Fus.rightTripleSynthesisFull a b c)) := by
-      simp only [Matrix.mul_assoc]
-    _ = 1 := by
-      rw [Fus.rightTripleAnalysisFull_mul_synthesis, Matrix.mul_one,
-        Fus.rightTripleAnalysisFull_mul_synthesis]
+  rw [fullPrintedFMatrix, fullInversePrintedFMatrix, Matrix.mul_assoc,
+    ← Matrix.mul_assoc (Fus.leftTripleSynthesisFull a b c),
+    Fus.leftTripleSupport_eq_rightTripleSupport, Matrix.mul_assoc,
+    Fus.rightTripleAnalysisFull_mul_synthesis, Matrix.mul_one,
+    Fus.rightTripleAnalysisFull_mul_synthesis]
 
 /-- The two full comparison matrices are inverse in the other order. -/
 theorem fullInversePrintedFMatrix_mul_fullPrintedFMatrix (a b c : Λ) :
     Fus.fullInversePrintedFMatrix a b c * Fus.fullPrintedFMatrix a b c = 1 := by
-  unfold fullPrintedFMatrix fullInversePrintedFMatrix
-  calc
-    (Fus.leftTripleAnalysisFull a b c * Fus.rightTripleSynthesisFull a b c) *
-          (Fus.rightTripleAnalysisFull a b c * Fus.leftTripleSynthesisFull a b c) =
-        Fus.leftTripleAnalysisFull a b c *
-          ((Fus.rightTripleSynthesisFull a b c *
-            Fus.rightTripleAnalysisFull a b c) *
-              Fus.leftTripleSynthesisFull a b c) := by
-      simp only [Matrix.mul_assoc]
-    _ = Fus.leftTripleAnalysisFull a b c *
-          ((Fus.leftTripleSynthesisFull a b c *
-            Fus.leftTripleAnalysisFull a b c) *
-              Fus.leftTripleSynthesisFull a b c) := by
-      rw [← Fus.leftTripleSupport_eq_rightTripleSupport]
-    _ = Fus.leftTripleAnalysisFull a b c *
-        (Fus.leftTripleSynthesisFull a b c *
-          (Fus.leftTripleAnalysisFull a b c *
-            Fus.leftTripleSynthesisFull a b c)) := by
-      simp only [Matrix.mul_assoc]
-    _ = 1 := by
-      rw [Fus.leftTripleAnalysisFull_mul_synthesis, Matrix.mul_one,
-        Fus.leftTripleAnalysisFull_mul_synthesis]
+  rw [fullInversePrintedFMatrix, Matrix.mul_assoc,
+    Fus.rightTripleSynthesisFull_mul_fullPrintedFMatrix,
+    Fus.leftTripleAnalysisFull_mul_synthesis]
 
 /-- Include a fixed final label in the right-associated full coordinate space. -/
 def rightFinalRow (a b c d : Λ) :
@@ -170,36 +109,49 @@ private theorem rectangularIntertwiner_eq_zero (d e : Λ) (hde : d ≠ e)
     (C : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim e)) ℂ)
     (hC : ∀ (i k : α), Fus.tensor d (i, k) * C = C * Fus.tensor e (i, k)) :
     C = 0 := by
-  classical
   calc
-    C = (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) * C := by
-      rw [Matrix.one_mul]
-    _ = (∑ i : α, ∑ k : α,
-          Fus.finalBlockSelector d (i, k) • Fus.tensor d (i, k)) * C := by
-      rw [Fus.finalBlockSelector_sum d d]
-      simp
-    _ = ∑ i : α, ∑ k : α,
-          (Fus.finalBlockSelector d (i, k) • Fus.tensor d (i, k)) * C := by
-      rw [Matrix.sum_mul]
-      congr 1
-      funext i
-      rw [Matrix.sum_mul]
-    _ = ∑ i : α, ∑ k : α,
-          C * (Fus.finalBlockSelector d (i, k) • Fus.tensor e (i, k)) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [Matrix.smul_mul, Matrix.mul_smul, hC]
-    _ = C * (∑ i : α, ∑ k : α,
-          Fus.finalBlockSelector d (i, k) • Fus.tensor e (i, k)) := by
-      rw [Matrix.mul_sum]
-      congr 1
-      funext i
-      rw [Matrix.mul_sum]
-    _ = C * (0 : Matrix (Fin (Fus.bondDim e)) (Fin (Fus.bondDim e)) ℂ) := by
-      rw [Fus.finalBlockSelector_sum d e, ite_eq_right hde]
-    _ = 0 := Matrix.mul_zero C
+    C = (∑ i : α, ∑ k : α, Fus.finalBlockSelector d (i, k) • Fus.tensor d (i, k)) * C := by
+      rw [Fus.finalBlockSelector_sum d d, ite_eq_left rfl, Matrix.one_mul]
+    _ = C * (∑ i : α, ∑ k : α, Fus.finalBlockSelector d (i, k) • Fus.tensor e (i, k)) := by
+      simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, hC]
+    _ = 0 := by rw [Fus.finalBlockSelector_sum d e, ite_eq_right hde, Matrix.mul_zero]
+
+/-- An entry of a direct sum of final-block letters, repeated over arbitrary multiplicity
+spaces, times a matrix. -/
+theorem blockLetter_mul_apply {M : Λ → Type*} {κ : Type*} [∀ d, Fintype (M d)]
+    [∀ d, DecidableEq (M d)] (i k : α)
+    (N : Matrix ((d : Λ) × (M d × Fin (Fus.bondDim d))) κ ℂ) (d : Λ) (m : M d)
+    (x : Fin (Fus.bondDim d)) (y : κ) :
+    ((Matrix.blockDiagonal' fun d => (1 : Matrix (M d) (M d) ℂ) ⊗ₖ Fus.tensor d (i, k)) * N)
+      ⟨d, m, x⟩ y = ∑ z, Fus.tensor d (i, k) x z * N ⟨d, m, z⟩ y := by
+  simp [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type,
+    Matrix.blockDiagonal'_apply, Matrix.one_apply, dite_mul]
+
+/-- An entry of a matrix times a direct sum of final-block letters, repeated over arbitrary
+multiplicity spaces. -/
+theorem mul_blockLetter_apply {M : Λ → Type*} {κ : Type*} [∀ d, Fintype (M d)]
+    [∀ d, DecidableEq (M d)] (i k : α)
+    (N : Matrix κ ((d : Λ) × (M d × Fin (Fus.bondDim d))) ℂ) (d : Λ) (m : M d)
+    (x : κ) (y : Fin (Fus.bondDim d)) :
+    (N * Matrix.blockDiagonal' fun d => (1 : Matrix (M d) (M d) ℂ) ⊗ₖ Fus.tensor d (i, k))
+      x ⟨d, m, y⟩ = ∑ z, N x ⟨d, m, z⟩ * Fus.tensor d (i, k) z y := by
+  simp [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type,
+    Matrix.blockDiagonal'_apply, Matrix.one_apply, mul_dite]
+
+/-- The full comparison intertwines the final-block letters, read between one right-tree
+multiplicity and one left-tree multiplicity. -/
+private theorem tensor_mul_fullPrintedFMatrix_corner (a b c d e : Λ)
+    (m : Fus.RightTripleMultiplicity a b c d) (n : Fus.LeftTripleMultiplicity a b c e) (i k : α) :
+    Fus.tensor d (i, k) *
+        (Matrix.of fun u v => Fus.fullPrintedFMatrix a b c ⟨d, m, u⟩ ⟨e, n, v⟩) =
+      (Matrix.of fun u v => Fus.fullPrintedFMatrix a b c ⟨d, m, u⟩ ⟨e, n, v⟩) *
+        Fus.tensor e (i, k) := by
+  ext u v
+  have h := congrFun₂ (Fus.rightTripleDirectSumLetter_mul_fullPrintedFMatrix a b c i k)
+    ⟨d, m, u⟩ ⟨e, n, v⟩
+  rw [rightTripleDirectSumLetter, leftTripleDirectSumLetter, blockLetter_mul_apply,
+    mul_blockLetter_apply] at h
+  exact h
 
 /-- The bond-amplified corner of the printed comparison at a fixed final label. -/
 noncomputable def printedFMatrixAmplified (a b c d : Λ) :
@@ -219,77 +171,9 @@ theorem fullPrintedFMatrix_finalSector_eq_zero
     (a b c d d' : Λ) (hdd' : d ≠ d') :
     (Fus.fullPrintedFMatrix a b c).submatrix
       (Fus.rightFinalRow a b c d) (Fus.leftFinalRow a b c d') = 0 := by
-  funext x y
-  rcases x with ⟨mR, x⟩
-  rcases y with ⟨mL, y⟩
-  rcases mR with ⟨f, l, s⟩
-  rcases mL with ⟨e, μ, ν⟩
-  let mR : Fus.RightTripleMultiplicity a b c d := ⟨f, l, s⟩
-  let mL : Fus.LeftTripleMultiplicity a b c d' := ⟨e, μ, ν⟩
-  let C : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d')) ℂ :=
-    fun u v => Fus.fullPrintedFMatrix a b c
-      (Fus.rightFinalRow a b c d ⟨mR, u⟩)
-      (Fus.leftFinalRow a b c d' ⟨mL, v⟩)
-  have hC : ∀ (i k : α), Fus.tensor d (i, k) * C = C * Fus.tensor d' (i, k) := by
-    intro i k
-    funext u v
-    have hFull := Fus.rightTripleDirectSumLetter_mul_fullPrintedFMatrix a b c i k
-    have hEntry := congrArg
-      (fun M => M (Fus.rightFinalRow a b c d ⟨mR, u⟩)
-        (Fus.leftFinalRow a b c d' ⟨mL, v⟩)) hFull
-    have hLeft :
-        (Fus.rightTripleDirectSumLetter a b c i k *
-          Fus.fullPrintedFMatrix a b c)
-            (Fus.rightFinalRow a b c d ⟨mR, u⟩)
-            (Fus.leftFinalRow a b c d' ⟨mL, v⟩) =
-          ∑ z : Fin (Fus.bondDim d), Fus.tensor d (i, k) u z *
-            Fus.fullPrintedFMatrix a b c
-              (Fus.rightFinalRow a b c d ⟨mR, z⟩)
-              (Fus.leftFinalRow a b c d' ⟨mL, v⟩) := by
-      rw [Matrix.mul_apply, Fintype.sum_sigma]
-      rw [Finset.sum_eq_single d
-        (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-          rw [rightTripleDirectSumLetter, rightFinalRow,
-            Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hq), zero_mul])
-        (fun h => absurd (Finset.mem_univ d) h)]
-      rw [Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single mR
-        (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-          rw [rightTripleDirectSumLetter, rightFinalRow,
-            Matrix.blockDiagonal'_apply_eq]
-          simp only [kroneckerMap_apply, Matrix.one_apply,
-            ite_eq_right (Ne.symm hq), zero_mul])
-        (fun h => absurd (Finset.mem_univ mR) h)]
-      refine Finset.sum_congr rfl fun z _ => ?_
-      simp [rightTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-        Matrix.blockDiagonal'_apply_eq]
-    have hRight :
-        (Fus.fullPrintedFMatrix a b c * Fus.leftTripleDirectSumLetter a b c i k)
-            (Fus.rightFinalRow a b c d ⟨mR, u⟩)
-            (Fus.leftFinalRow a b c d' ⟨mL, v⟩) =
-          ∑ z : Fin (Fus.bondDim d'),
-            Fus.fullPrintedFMatrix a b c
-              (Fus.rightFinalRow a b c d ⟨mR, u⟩)
-              (Fus.leftFinalRow a b c d' ⟨mL, z⟩) *
-                Fus.tensor d' (i, k) z v := by
-      rw [Matrix.mul_apply, Fintype.sum_sigma]
-      rw [Finset.sum_eq_single d'
-        (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-          rw [leftTripleDirectSumLetter, leftFinalRow,
-            Matrix.blockDiagonal'_apply_ne _ _ _ hq, mul_zero])
-        (fun h => absurd (Finset.mem_univ d') h)]
-      rw [Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single mL
-        (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-          simp [leftTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-            Matrix.blockDiagonal'_apply_eq, hq])
-        (fun h => absurd (Finset.mem_univ mL) h)]
-      refine Finset.sum_congr rfl fun z _ => ?_
-      simp [leftTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-        Matrix.blockDiagonal'_apply_eq]
-    exact hLeft.symm.trans (hEntry.trans hRight)
-  have hZero := Fus.rectangularIntertwiner_eq_zero d d' hdd' C hC
-  exact congrArg (fun M => M x y) hZero
+  funext ⟨m, x⟩ ⟨n, y⟩
+  exact congrFun₂ (Fus.rectangularIntertwiner_eq_zero d d' hdd' _
+    (Fus.tensor_mul_fullPrintedFMatrix_corner a b c d d' m n)) x y
 
 /-- The fixed-final corner of the printed comparison acts only on fusion
 multiplicity coordinates.
@@ -304,67 +188,11 @@ theorem exists_printedFMatrixAmplified_eq_kronecker_one (a b c d : Λ) :
   apply Matrix.exists_eq_kronecker_one_of_intertwines_span_eq_top
     (Fus.tensor d) (Fus.printedFMatrixAmplified a b c d)
     (Fus.tensor_injective d).span_eq_top
-  intro ij
-  obtain ⟨i, k⟩ := ij
-  have hFull := Fus.rightTripleDirectSumLetter_mul_fullPrintedFMatrix a b c i k
-  funext x y
-  rcases x with ⟨mR, x⟩
-  rcases y with ⟨mL, y⟩
-  have hEntry := congrArg
-    (fun M => M (Fus.rightFinalRow a b c d ⟨mR, x⟩)
-      (Fus.leftFinalRow a b c d ⟨mL, y⟩)) hFull
-  have hLeft :
-      (Fus.rightTripleDirectSumLetter a b c i k * Fus.fullPrintedFMatrix a b c)
-          (Fus.rightFinalRow a b c d ⟨mR, x⟩)
-          (Fus.leftFinalRow a b c d ⟨mL, y⟩) =
-        ∑ z : Fin (Fus.bondDim d), Fus.tensor d (i, k) x z *
-          Fus.fullPrintedFMatrix a b c
-            (Fus.rightFinalRow a b c d ⟨mR, z⟩)
-            (Fus.leftFinalRow a b c d ⟨mL, y⟩) := by
-    rw [Matrix.mul_apply, Fintype.sum_sigma]
-    rw [Finset.sum_eq_single d
-      (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-        rw [rightTripleDirectSumLetter, rightFinalRow,
-          Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hq), zero_mul])
-      (fun h => absurd (Finset.mem_univ d) h)]
-    rw [Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single mR
-      (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-        rw [rightTripleDirectSumLetter, rightFinalRow,
-          Matrix.blockDiagonal'_apply_eq]
-        simp only [kroneckerMap_apply, Matrix.one_apply,
-          ite_eq_right (Ne.symm hq), zero_mul])
-      (fun h => absurd (Finset.mem_univ mR) h)]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp [rightTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-      Matrix.blockDiagonal'_apply_eq]
-  have hRight :
-      (Fus.fullPrintedFMatrix a b c * Fus.leftTripleDirectSumLetter a b c i k)
-          (Fus.rightFinalRow a b c d ⟨mR, x⟩)
-          (Fus.leftFinalRow a b c d ⟨mL, y⟩) =
-        ∑ z : Fin (Fus.bondDim d),
-          Fus.fullPrintedFMatrix a b c
-            (Fus.rightFinalRow a b c d ⟨mR, x⟩)
-            (Fus.leftFinalRow a b c d ⟨mL, z⟩) * Fus.tensor d (i, k) z y := by
-    rw [Matrix.mul_apply, Fintype.sum_sigma]
-    rw [Finset.sum_eq_single d
-      (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-        rw [leftTripleDirectSumLetter, leftFinalRow,
-          Matrix.blockDiagonal'_apply_ne _ _ _ hq, mul_zero])
-      (fun h => absurd (Finset.mem_univ d) h)]
-    rw [Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single mL
-      (fun q _ hq => Finset.sum_eq_zero fun z _ => by
-        simp [leftTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-          Matrix.blockDiagonal'_apply_eq, hq])
-      (fun h => absurd (Finset.mem_univ mL) h)]
-    refine Finset.sum_congr rfl fun z _ => ?_
-    simp [leftTripleDirectSumLetter, rightFinalRow, leftFinalRow,
-      Matrix.blockDiagonal'_apply_eq]
-  have hSimple := hLeft.symm.trans (hEntry.trans hRight)
-  simpa [printedFMatrixAmplified,
-    Matrix.submatrix_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    Matrix.one_apply] using hSimple
+  rintro ⟨i, k⟩
+  funext ⟨m, x⟩ ⟨n, y⟩
+  simpa [printedFMatrixAmplified, rightFinalRow, leftFinalRow, Matrix.submatrix_apply,
+    Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply] using
+    congrFun₂ (Fus.tensor_mul_fullPrintedFMatrix_corner a b c d d m n i k) x y
 
 /-- The printed $F$-matrix.  Its rows are the right-tree indices
 $(f,\lambda,\sigma)$ and its columns are the left-tree indices

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schmidt.Trimming
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 
 /-!
 # Stability of viability under column approximation
@@ -12,6 +16,8 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -78,14 +84,6 @@ theorem isViable_of_close_supported_vector
         gcongr
   linarith
 
-/-- Increasing the permitted overlap error preserves viability. -/
-theorem IsViable.mono_error
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ δ' : ℝ}
-    {T : Set (LeftBlockVector L q k)} (h : IsViable Γ δ T) (hδ : δ ≤ δ') :
-    IsViable Γ δ' T := by
-  obtain ⟨φ, hφ, hoverlap, hsupport⟩ := h
-  exact ⟨φ, hφ, hoverlap.trans' (by linarith), hsupport⟩
-
 /-- Assemble a finite collection of left-block columns into one vector with an auxiliary
 right index. -/
 noncomputable def assembleLeftColumns (w : Fin m → LeftBlockVector L q k) :
@@ -133,10 +131,7 @@ theorem physicalRightApply_gluingLeftCoordinates
     (W : Matrix (CutRight L q k) (Fin m) ℂ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
     physicalRightApply W (gluingLeftCoordinates L q k m u) =
-      WithLp.toLp 2
-        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-            gluingCut L q k) := by
+      gluedVector W u := by
   exact (gluingLeftCoordinates_rightApply W u).symm
 
 /-- In cut coordinates, `physicalRightApply` is exactly the corresponding right
@@ -292,12 +287,12 @@ theorem isViable_half_of_approximating_trimmed_leftFamily
     have hdenom : 0 < 1152 * (Real.sqrt (m : ℝ) + 1) := by positivity
     have h := (le_div_iff₀ hdenom).mp hmesh
     apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 37 / 48)).mpr
-    nlinarith [Real.sqrt_nonneg (m : ℝ)]
+    linarith [Real.sqrt_nonneg (m : ℝ)]
   have hviable := isViable_of_approximating_leftFamily (δ := 5 / 12) hΓ hθ
     (by norm_num : (0 : ℝ) < 37 / 48)
     (lt_of_le_of_lt hbudget (by norm_num)) S T hcover W hW u hcols hnorm
     (by linarith only [hoverlap])
-  exact hviable.mono_error (by linarith only [hbudget])
+  exact hviable.mono (by linarith only [hbudget])
 
 /-- A rational decoded column family is viable whenever it approximates all columns of
 one exact LVV witness.  This is the stability statement needed to turn certificate
@@ -313,11 +308,11 @@ theorem isViable_spanColumnFamily_of_close
     (hunit : ‖physicalRightApply W u‖ = 1)
     (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W u, Γ⟫_ℂ‖)
     (hclose : ∀ a,
-      ‖WithLp.toLp 2 (fun x ↦ u (x, a)) - ∑ s : S, c j a s • s.1‖ ≤ θ) :
+      ‖WithLp.toLp 2 (fun x ↦ u (x, a)) - ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * θ))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   apply isViable_of_close_leftColumns hΓ hθ hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ s : S, c j a s • s.val)
   · intro a
     exact Submodule.subset_span (sum_mem_spanColumnFamily S m c j a)
   · exact hclose
@@ -386,12 +381,12 @@ theorem isViable_spanColumnFamily_of_close_linearCombination
     (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W u, Γ⟫_ℂ‖)
     (v : Fin n → Fin m → LeftBlockVector L q k)
     (hu : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) = ∑ j, z j • v j a)
-    (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.1‖ ≤ θ) :
+    (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * (n * θ)))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   apply isViable_of_close_leftColumns hΓ (mul_nonneg (Nat.cast_nonneg n) hθ)
     hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.val)
   · intro a
     apply Submodule.sum_mem
     intro j _hj
@@ -400,7 +395,7 @@ theorem isViable_spanColumnFamily_of_close_linearCombination
   · intro a
     rw [hu a]
     exact norm_sum_smul_sub_sum_smul_le z hz (fun j ↦ v j a)
-      (fun j ↦ ∑ s : S, c j a s • s.1) (fun j ↦ hclose j a)
+      (fun j ↦ ∑ s : S, c j a s • s.val) (fun j ↦ hclose j a)
 
 /-- Specialization of the preceding stability theorem to the compressed vector `Z z`.
 It removes the coordinate bookkeeping between matrix-vector multiplication and the
@@ -424,7 +419,7 @@ theorem isViable_spanColumnFamily_of_close_mulVec
     (hclose : ∀ j a,
       ‖WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-        ∑ s : S, c j a s • s.1‖ ≤ θ) :
+        ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * (Real.sqrt n * θ)))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   let u := gluingLeftCoordinates L q k m
@@ -434,7 +429,7 @@ theorem isViable_spanColumnFamily_of_close_mulVec
       gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a))
   apply isViable_of_close_leftColumns hΓ
     (mul_nonneg (Real.sqrt_nonneg n) hθ) hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.val)
   · intro a
     apply Submodule.sum_mem
     intro j _hj
@@ -445,6 +440,6 @@ theorem isViable_spanColumnFamily_of_close_mulVec
       ext x
       simp [u, v, gluingLeftCoordinates, Matrix.mulVec, dotProduct, mul_comm]]
     exact norm_sum_smul_sub_sum_smul_le_sqrt z hz (fun j ↦ v j a)
-      (fun j ↦ ∑ s : S, c j a s • s.1) hθ (fun j ↦ hclose j a)
+      (fun j ↦ ∑ s : S, c j a s • s.val) hθ (fun j ↦ hclose j a)
 
 end TNLean.MPS.AreaLaw

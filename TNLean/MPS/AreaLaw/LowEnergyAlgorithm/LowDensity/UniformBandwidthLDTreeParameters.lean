@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
-import QICLean.Spectral.LowEnergy.WindowExtraction
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Bandwidth-uniform reference bonds and scalar helpers for low-density trees
@@ -20,6 +26,8 @@ soft-`Generate` merge trees, and the low-density query-program stack.
 Source: ALVV, arXiv:1602.08828v2, Theorems `thm:al-ld` (lines 1096–1105) and `t:alg2`
 (lines 1869–1878).
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
 open scoped Matrix.Norms.L2Operator
@@ -51,15 +59,6 @@ noncomputable def uniformLDBasisLogBound (K : ℝ) (L q rInner : ℕ) (etaLD v e
 end UniformRefinementDefinitions
 
 section ScalarHelpers
-
-/-- For any Hermitian matrix `A` and `c ≥ 0`, the spectral span below `minEigenvalue A + c` is
-nontrivial. -/
-theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
-    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
-    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
 
 /-- For `E ≥ 0`, `⌊exp E⌋₊` is positive and its logarithm is at most `E`. -/
 theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
@@ -103,8 +102,9 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
   have hY : 1 ≤ Y := by
     dsimp only [Y]; rw [one_le_div (sq_pos_of_pos hd0)]
     have hD2 : (1 : ℝ) ≤ (DrefR : ℝ) ^ 2 := one_le_pow₀ hDR
-    nlinarith only [hd0, hd1, one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le hD2 hLR) hMR]
+    linarith only [one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le hD2 hLR) hMR, hd0, hd1, hMR, hLR, hD2,
+      mul_nonneg hd0.le (sub_nonneg.2 hd1)]
   have hXeq : 256 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) * (M : ℝ) / delta' ^ 2 = 256 * Y := by
     dsimp only [Y]; ring
   have hBout1 : 1 ≤ Bout := by
@@ -117,9 +117,8 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
       linarith only [Nat.ceil_lt_add_one (by linarith only [hY] : 0 ≤ 256 * Y), hY])
       (by linarith only [hMR])).trans_eq (by dsimp only [Y]; ring)
   refine ⟨hBout1, hpoly, ?_⟩
-  have hDpos : (0 : ℝ) < DrefR := by linarith
-  have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by linarith
-  have hMpos : (0 : ℝ) < M := by linarith
+  have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by linarith only
+  have hMpos : (0 : ℝ) < M := by linarith only [hMR]
   have hiPos : (0 : ℝ) < 1 / delta' := one_div_pos.mpr hd0
   refine (show Real.log (Bout : ℝ) ≤ Real.log (257 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) *
       (M : ℝ) ^ 2 * (1 / delta') ^ 2) by
@@ -147,8 +146,10 @@ private theorem uniformBasisArgs_bounds {etaLD v eps : ℝ} {L q r : ℕ}
   have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
   exact ⟨hg, hinv,
-    by dsimp only [u]; linarith [Real.log_nonneg hqR, Real.log_nonneg hinv, hlogeta],
-    by dsimp only [a]; linarith [Real.log_nonneg hinv, Real.log_nonneg harg, hlogeta]⟩
+    by dsimp only [u]; linarith only [Real.log_nonneg hqR, Real.log_nonneg hinv, hlogeta, hinv,
+        hqR],
+    by dsimp only [a]; linarith only [Real.log_nonneg hinv, Real.log_nonneg harg, hlogeta, hinv,
+        harg]⟩
 
 /-- Nonnegativity of `uniformLDBasisLogBound` for `K > 0`, `etaLD > 0`, `v > 0`, `q ≥ 1`, and
 `0 < eps ≤ 1`. -/
@@ -192,15 +193,15 @@ theorem uniformLDBasisLogBound_mono {K1 K2 etaLD v1 v2 eps : ℝ} {L q r1 r2 : �
     min_le_min_right 1 (div_le_div_of_nonneg_right (min_le_min_right _ hv12) (by norm_num))
   have hinv12 : 1 / g2 ≤ 1 / g1 := one_div_le_one_div_of_le hg1 hg12
   have hu12 : u1 ≤ u2 := by
-    dsimp only [u1, u2]; linarith [Real.log_le_log (by positivity) hinv12]
+    dsimp only [u1, u2]; linarith only [Real.log_le_log (by positivity) hinv12, hg2, hinv12]
   have ha12 : a1 ≤ a2 := by
     have hrR : (r1 : ℝ) ≤ r2 := by exact_mod_cast hr12
     dsimp only [a1, a2]
-    linarith [Real.log_le_log (by positivity) hinv12, Real.log_le_log (by positivity)
+    linarith only [Real.log_le_log (by positivity) hinv12, Real.log_le_log (by positivity)
       (div_le_div_of_nonneg_right (show 1024 * ((L : ℝ) + 1) * ((r1 : ℝ) + 1) ≤
-        1024 * ((L : ℝ) + 1) * ((r2 : ℝ) + 1) by nlinarith [Nat.cast_nonneg (α := ℝ) L])
-        heps0.le)]
-  have hlog1 : 0 ≤ 1 + Real.log a1 := by linarith [Real.log_nonneg ha1]
+        1024 * ((L : ℝ) + 1) * ((r2 : ℝ) + 1) by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hrR])
+        heps0.le), heps0, hu12, hrR]
+  have hlog1 : 0 ≤ 1 + Real.log a1 := by linarith only [Real.log_nonneg ha1, ha1]
   have ha1_pos : 0 < a1 := by linarith only [ha1]
   have hK2 : 0 ≤ K2 := hK1.le.trans hK12
   have _ : 0 ≤ (1 / g2) ^ (1 / 4 : ℝ) ∧ 0 ≤ a1 ^ (3 / 4 : ℝ) ∧
@@ -247,7 +248,8 @@ theorem exists_uniform_bandwidth_ld_tree_reference_bond_log_bound :
   refine ⟨K, hK, ?_⟩
   intro K' hKK' etaLD hLD L q w hq hw Φ h0 h1 config hRaw G rG Etree Btree Dref
   let : Nonempty (Fin L → Fin q) := config
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBtree, hlogBtree⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Etree from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD (by positivity) hq
       (by norm_num) (by norm_num))

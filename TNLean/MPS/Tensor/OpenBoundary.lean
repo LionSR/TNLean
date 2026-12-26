@@ -3,20 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Overlap
+module
 
-import Mathlib.Data.Matrix.Mul
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 
 /-!
 # Open-boundary matrix product states
 
-The translation-invariant tensors of `TNLean.MPS.Defs` close a chain into a ring
+The translation-invariant tensors of `TNLean.MPS.Tensor.Defs` close a chain into a ring
 by tracing the ordered matrix product.  Some states only admit a non-periodic
 representation: the matrix product is closed not by a trace but by a left and a
 right boundary vector.
 
-This file adds the minimal infrastructure for that contraction.  For a tensor
+This file defines that contraction.  For a tensor
 `A : MPTensor α (Fin D)` over a physical alphabet `α`, a left boundary `vL : Fin D → ℂ`, a
 right boundary `vR : Fin D → ℂ`, and a configuration `σ : Fin N → α`, the open-boundary amplitude
 is
@@ -45,6 +45,8 @@ real boundary vectors, so the bilinear and sesquilinear pairings agree there.
 * Cirac--Pérez-García--Schuch--Verstraete 2021, arXiv:2011.12127, lines
   2348--2362 (the open-boundary contraction `(l| A^{i_1} … A^{i_N} |r)`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

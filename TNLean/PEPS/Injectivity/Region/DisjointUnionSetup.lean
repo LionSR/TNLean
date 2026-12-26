@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+module
+
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 /-!
 # The general union-of-injective-regions lemma for normal PEPS
 
 This file proves the union lemma of the normal PEPS Fundamental Theorem
-(arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+(arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`) in its source-faithful generality: for two
 disjoint finite regions whose blocked tensors are injective, the blocked tensor of
 their union is injective. The earlier
-`TNLean.PEPS.RegionBlock.UnionInjectivity` proves the same conclusion only for the
+`TNLean.PEPS.Injectivity.Region.UnionInjectivity` proves the same conclusion only for the
 edge-centred blue/complement triple of a `NormalEdgeBlockingData`, whose third
 region (the red block) is additionally required to be injective and to carry the
 endpoints of a distinguished edge. The source lemma asks for neither; this file
@@ -36,10 +38,12 @@ boundary label (positive bond dimensions) makes every residual realized.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -53,7 +57,7 @@ variable {A : Tensor G d}
 /-- A geometry of three pairwise-disjoint finite regions covering the vertex set.
 
 This carries only the set-theoretic data of the four-region decomposition used by
-the source union-of-injective-regions lemma (arXiv:1804.04964, Section 3, Lemma
+the source union-of-injective-regions lemma (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`): the
 blocks `red`, `blue`, `complement` are disjoint and cover `V`. There is no
 injectivity hypothesis on any block and no distinguished edge; the host block
@@ -79,7 +83,7 @@ variable (g : ThreeBlockGeometry V)
 
 omit [LinearOrder V] in
 /-- A vertex outside the red and blue blocks lies in the complementary block.
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400. -/
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400. -/
 theorem ThreeBlockGeometry.mem_complement_of_notMem {w : V} (hr : w ∉ g.red)
     (hb : w ∉ g.blue) : w ∈ g.complement := by
   have hw : w ∈ g.red ∪ g.blue ∪ g.complement := g.cover_univ ▸ Finset.mem_univ w
@@ -88,7 +92,7 @@ theorem ThreeBlockGeometry.mem_complement_of_notMem {w : V} (hr : w ∉ g.red)
 omit [LinearOrder V] in
 /-- A vertex lies in the complementary block exactly when it lies outside the red and
 blue blocks.
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400. -/
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400. -/
 theorem ThreeBlockGeometry.mem_complement_iff {w : V} :
     w ∈ g.complement ↔ w ∉ g.red ∧ w ∉ g.blue :=
   ⟨fun hc => ⟨fun hr => Finset.disjoint_left.mp g.red_disjoint_complement hr hc,
@@ -99,7 +103,7 @@ omit [LinearOrder V] in
 /-- The set complement of the red block is the disjoint union of the blue and
 complement blocks.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.sdiff_red_eq_blue_union_complement :
     Finset.univ \ g.red = g.blue ∪ g.complement := by
@@ -118,48 +122,48 @@ theorem ThreeBlockGeometry.sdiff_red_eq_blue_union_complement :
 a complement physical leg: a vertex `w ∉ red` lies in `blue` (read `σblue`) or in
 `complement` (read `σcompl`).
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def ThreeBlockGeometry.complPhysical
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
     (σcompl : RegionPhysicalConfig (V := V) (d := d) g.complement) :
     RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ g.red) :=
   fun w =>
-    if hb : w.1 ∈ g.blue then σblue ⟨w.1, hb⟩
-    else σcompl ⟨w.1, g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.2).2 hb⟩
+    if hb : w.val ∈ g.blue then σblue ⟨w.val, hb⟩
+    else σcompl ⟨w.val, g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.property).2 hb⟩
 
 omit [LinearOrder V] in
 @[simp] theorem ThreeBlockGeometry.complPhysical_apply_blue
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
     (σcompl : RegionPhysicalConfig (V := V) (d := d) g.complement)
-    (w : {w : V // w ∈ Finset.univ \ g.red}) (hb : w.1 ∈ g.blue) :
-    g.complPhysical (d := d) σblue σcompl w = σblue ⟨w.1, hb⟩ := by
+    (w : {w : V // w ∈ Finset.univ \ g.red}) (hb : w.val ∈ g.blue) :
+    g.complPhysical (d := d) σblue σcompl w = σblue ⟨w.val, hb⟩ := by
   rw [ThreeBlockGeometry.complPhysical, dite_eq_left hb]
 
 omit [LinearOrder V] in
 @[simp] theorem ThreeBlockGeometry.complPhysical_apply_not_blue
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
     (σcompl : RegionPhysicalConfig (V := V) (d := d) g.complement)
-    (w : {w : V // w ∈ Finset.univ \ g.red}) (hb : w.1 ∉ g.blue) (hc : w.1 ∈ g.complement) :
-    g.complPhysical (d := d) σblue σcompl w = σcompl ⟨w.1, hc⟩ := by
+    (w : {w : V // w ∈ Finset.univ \ g.red}) (hb : w.val ∉ g.blue) (hc : w.val ∈ g.complement) :
+    g.complPhysical (d := d) σblue σcompl w = σcompl ⟨w.val, hc⟩ := by
   rw [ThreeBlockGeometry.complPhysical, dite_eq_right hb]
 
 /-- The product of the vertex tensors over `univ \ red`, read with the fused
 blue/complement physical leg, factors as the blue product times the complement
 product.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
     (σcompl : RegionPhysicalConfig (V := V) (d := d) g.complement)
     (ζ : VirtualConfig A) :
     (∏ w : {w : V // w ∈ Finset.univ \ g.red},
-        A.component w.1 (fun ie => ζ ie.1) (g.complPhysical (d := d) σblue σcompl w)) =
+        A.component w.val (fun ie => ζ ie.val) (g.complPhysical (d := d) σblue σcompl w)) =
       (∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => ζ ie.1) (σblue w)) *
+          A.component w.val (fun ie => ζ ie.val) (σblue w)) *
         ∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => ζ ie.1) (σcompl w) := by
+          A.component w.val (fun ie => ζ ie.val) (σcompl w) := by
   classical
   rcases isEmpty_or_nonempty (Fin d) with hd | hd
   · have hblue : IsEmpty {w : V // w ∈ g.blue} := ⟨fun w => hd.elim (σblue w)⟩
@@ -172,40 +176,40 @@ theorem ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement
       else if hc : w ∈ g.complement then σcompl ⟨w, hc⟩
       else Classical.arbitrary (Fin d) with hgf
     have hsdiff : (∏ w : {w : V // w ∈ Finset.univ \ g.red},
-          A.component w.1 (fun ie => ζ ie.1)
+          A.component w.val (fun ie => ζ ie.val)
             (g.complPhysical (d := d) σblue σcompl w)) =
         ∏ w : {w : V // w ∈ Finset.univ \ g.red},
-          A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
+          A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
       refine Finset.prod_congr rfl (fun w _ => ?_)
       congr 1
-      by_cases hb : w.1 ∈ g.blue
+      by_cases hb : w.val ∈ g.blue
       · rw [g.complPhysical_apply_blue (d := d) σblue σcompl w hb, hgf]; simp only [dite_eq_left hb]
-      · have hc : w.1 ∈ g.complement :=
-          g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.2).2 hb
+      · have hc : w.val ∈ g.complement :=
+          g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.property).2 hb
         rw [g.complPhysical_apply_not_blue (d := d) σblue σcompl w hb hc, hgf]
         simp only [dite_eq_right hb, dite_eq_left hc]
     have hblue : (∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => ζ ie.1) (σblue w)) =
+          A.component w.val (fun ie => ζ ie.val) (σblue w)) =
         ∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
+          A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
       refine Finset.prod_congr rfl (fun w _ => ?_)
-      congr 1; rw [hgf]; simp only [dite_eq_left w.2]
+      congr 1; rw [hgf]; simp only [dite_eq_left w.property]
     have hcompl : (∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => ζ ie.1) (σcompl w)) =
+          A.component w.val (fun ie => ζ ie.val) (σcompl w)) =
         ∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
+          A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
       refine Finset.prod_congr rfl (fun w _ => ?_)
       congr 1
-      have hb : w.1 ∉ g.blue := fun h =>
-        (Finset.disjoint_left.mp g.blue_disjoint_complement) h w.2
-      rw [hgf]; simp only [dite_eq_right hb, dite_eq_left w.2]
+      have hb : w.val ∉ g.blue := fun h =>
+        (Finset.disjoint_left.mp g.blue_disjoint_complement) h w.property
+      rw [hgf]; simp only [dite_eq_right hb, dite_eq_left w.property]
     rw [hsdiff, hblue, hcompl]
     rw [← Finset.prod_subtype (Finset.univ \ g.red) (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       ← Finset.prod_subtype g.blue (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       ← Finset.prod_subtype g.complement (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       g.sdiff_red_eq_blue_union_complement,
       Finset.prod_union g.blue_disjoint_complement]
 
@@ -213,7 +217,7 @@ theorem ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement
 leg unfolds to the single constrained sum of the blue product times the complement
 product.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedWeight_complPhysical_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
@@ -225,9 +229,9 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complPhysical_eq
           (fun ζ : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
         (∏ w : {w : V // w ∈ g.blue},
-            A.component w.1 (fun ie => ζ ie.1) (σblue w)) *
+            A.component w.val (fun ie => ζ ie.val) (σblue w)) *
           ∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => ζ ie.1) (σcompl w) := by
+            A.component w.val (fun ie => ζ ie.val) (σcompl w) := by
   rw [regionBlockedWeight]
   exact Finset.sum_congr rfl
     (fun ζ _ => g.prod_sdiff_red_eq_blue_mul_complement (A := A) σblue σcompl ζ)
@@ -251,9 +255,9 @@ theorem ThreeBlockGeometry.blueProd_eq_regionMerge_complement
     (p : VirtualConfig A × VirtualConfig A)
     (hp : regionBoundaryLabel (G := G) A g.complement p.1 =
       regionBoundaryLabel (G := G) A g.complement p.2) :
-    (∏ w : {w : V // w ∈ g.blue}, A.component w.1 (fun ie => p.2 ie.1) (σblue w)) =
+    (∏ w : {w : V // w ∈ g.blue}, A.component w.val (fun ie => p.2 ie.val) (σblue w)) =
       ∏ w : {w : V // w ∈ g.blue},
-        A.component w.1 (fun ie => regionMerge (G := G) A g.complement p ie.1) (σblue w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A g.complement p ie.val) (σblue w) := by
   classical
   apply regionProd_subtype_congr
   intro ie hie
@@ -284,17 +288,17 @@ theorem ThreeBlockGeometry.hostLabel_p2_eq_hostLabel_regionMerge_complement
   classical
   funext f
   simp only [regionBoundaryLabel_apply]
-  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) g.complement f.1
+  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) g.complement f.val
   · -- A complement-incident host boundary edge is a boundary edge of the complement.
-    have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.1 := by
-      have h2 := f.2
+    have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.val := by
+      have h2 := f.property
       have := @Finset.disjoint_left.mp g.red_disjoint_complement
       simp only [ManyBody.IsRegionBoundaryEdge, ManyBody.IsRegionIncidentEdge,
         Finset.mem_sdiff, Finset.mem_univ,
         true_and] at h2 hinc ⊢
       grind
     rw [regionMerge_of_incident (G := G) A _ p hinc]
-    have := congrFun hp ⟨f.1, hbdry⟩
+    have := congrFun hp ⟨f.val, hbdry⟩
     simpa [regionBoundaryLabel] using this.symm
   · rw [regionMerge_of_not_incident (G := G) A _ p hinc]
 open scoped Classical in
@@ -370,118 +374,35 @@ theorem ThreeBlockGeometry.threeBlockDoubleSum_eq_smul_single
             regionBoundaryLabel (G := G) A g.complement p.1 =
               regionBoundaryLabel (G := G) A g.complement p.2),
       (∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => p.1 ie.1) (σcompl w)) *
+          A.component w.val (fun ie => p.1 ie.val) (σcompl w)) *
         ∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => p.2 ie.1) (σblue w)) =
+          A.component w.val (fun ie => p.2 ie.val) (σblue w)) =
       regionInteriorBondProd (G := G) A g.complement •
         ∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig A =>
               regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
           (∏ w : {w : V // w ∈ g.complement},
-              A.component w.1 (fun ie => ζ ie.1) (σcompl w)) *
+              A.component w.val (fun ie => ζ ie.val) (σcompl w)) *
             ∏ w : {w : V // w ∈ g.blue},
-              A.component w.1 (fun ie => ζ ie.1) (σblue w) := by
+              A.component w.val (fun ie => ζ ie.val) (σblue w) := by
   classical
-  -- Read each agreeing summand through the merged configuration.
-  rw [show (∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2),
-      (∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => p.1 ie.1) (σcompl w)) *
-        ∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => p.2 ie.1) (σblue w)) =
-      ∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2),
-        (∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => regionMerge (G := G) A g.complement p ie.1) (σcompl w)) *
-          ∏ w : {w : V // w ∈ g.blue},
-            A.component w.1
-              (fun ie => regionMerge (G := G) A g.complement p ie.1) (σblue w) from ?_]
-  · -- Group the agreeing pairs by their merged configuration.
-    rw [← Finset.sum_fiberwise (Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2))
-      (fun p => regionMerge (G := G) A g.complement p)
-      (fun p =>
-        (∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => regionMerge (G := G) A g.complement p ie.1) (σcompl w)) *
-          ∏ w : {w : V // w ∈ g.blue},
-            A.component w.1
-              (fun ie => regionMerge (G := G) A g.complement p ie.1) (σblue w))]
-    -- Compare the η-indexed sums on both sides.
-    rw [show (regionInteriorBondProd (G := G) A g.complement •
-          ∑ ζ ∈ Finset.univ.filter
-              (fun ζ : VirtualConfig A =>
-                regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
-            (∏ w : {w : V // w ∈ g.complement},
-                A.component w.1 (fun ie => ζ ie.1) (σcompl w)) *
-              ∏ w : {w : V // w ∈ g.blue},
-                A.component w.1 (fun ie => ζ ie.1) (σblue w)) =
-        ∑ η : VirtualConfig A,
-          regionInteriorBondProd (G := G) A g.complement •
-            (if regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry then
-              (∏ w : {w : V // w ∈ g.complement},
-                  A.component w.1 (fun ie => η ie.1) (σcompl w)) *
-                ∏ w : {w : V // w ∈ g.blue},
-                  A.component w.1 (fun ie => η ie.1) (σblue w)
-              else 0) from ?_]
-    · refine Finset.sum_congr rfl (fun η _ => ?_)
-      rw [Finset.filter_filter,
-        Finset.sum_congr rfl (g := fun _ =>
-            (∏ w : {w : V // w ∈ g.complement},
-                A.component w.1 (fun ie => η ie.1) (σcompl w)) *
-              ∏ w : {w : V // w ∈ g.blue},
-                A.component w.1 (fun ie => η ie.1) (σblue w))
-          (fun p hp => by rw [Finset.mem_filter] at hp; rw [hp.2.2]),
-        Finset.sum_const]
-      -- The fiber count is the conditional complement interior bond product.
-      rw [show (Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
-            (regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-                regionBoundaryLabel (G := G) A g.complement p.1 =
-                  regionBoundaryLabel (G := G) A g.complement p.2) ∧
-              regionMerge (G := G) A g.complement p = η)) =
-          Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
-            regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-              (regionBoundaryLabel (G := G) A g.complement p.1 =
-                  regionBoundaryLabel (G := G) A g.complement p.2 ∧
-                regionMerge (G := G) A g.complement p = η)) from by
-          refine Finset.filter_congr (fun p _ => ?_); tauto,
-        g.threeBlockFiber_card bdry η]
-      by_cases hcompat : regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry
-      · rw [ite_eq_left hcompat, ite_eq_left hcompat]
-      · rw [ite_eq_right hcompat, ite_eq_right hcompat, zero_smul, smul_zero]
-    · rw [Finset.smul_sum, ← Finset.sum_filter_add_sum_filter_not Finset.univ
-          (fun η : VirtualConfig A =>
-            regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry)]
-      rw [show (∑ η ∈ Finset.univ.filter
-            (fun η : VirtualConfig A =>
-              ¬ regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry),
-          regionInteriorBondProd (G := G) A g.complement •
-            (if regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry then
-              (∏ w : {w : V // w ∈ g.complement},
-                  A.component w.1 (fun ie => η ie.1) (σcompl w)) *
-                ∏ w : {w : V // w ∈ g.blue},
-                  A.component w.1 (fun ie => η ie.1) (σblue w)
-              else 0)) = 0 from ?_,
-        add_zero]
-      · refine Finset.sum_congr rfl (fun η hη => ?_)
-        rw [Finset.mem_filter] at hη
-        rw [ite_eq_left hη.2]
-      · refine Finset.sum_eq_zero (fun η hη => ?_)
-        rw [Finset.mem_filter] at hη
-        rw [ite_eq_right hη.2, smul_zero]
-  · -- Each agreeing summand is the merged summand at the merged configuration.
-    refine Finset.sum_congr rfl (fun p hp => ?_)
-    rw [Finset.mem_filter] at hp
+  let F : VirtualConfig A → ℂ := fun ζ =>
+    (∏ w : {w : V // w ∈ g.complement}, A.component w.val (fun ie => ζ ie.val) (σcompl w)) *
+      ∏ w : {w : V // w ∈ g.blue}, A.component w.val (fun ie => ζ ie.val) (σblue w)
+  -- Each agreeing summand is `F` at the merged configuration; group by that configuration.
+  refine (Finset.sum_congr rfl (g := fun p => F (regionMerge (G := G) A g.complement p))
+    fun p hp => ?_).trans ?_
+  · simp only [F]
     rw [regionProd_eq_merge (G := G) A g.complement σcompl p,
-      g.blueProd_eq_regionMerge_complement σblue p hp.2.2]
+      g.blueProd_eq_regionMerge_complement σblue p (Finset.mem_filter.mp hp).2.2]
+  rw [← Finset.sum_fiberwise _ (regionMerge (G := G) A g.complement), Finset.sum_filter,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun η _ => ?_
+  rw [Finset.sum_congr rfl (g := fun _ => F η) fun p hp => by rw [(Finset.mem_filter.mp hp).2],
+    Finset.sum_const, Finset.filter_filter]
+  simp only [and_assoc]
+  rw [g.threeBlockFiber_card bdry η, ite_smul, zero_smul, smul_ite, smul_zero]
+
 open scoped Classical in
 /-- **The blue coupling coefficient.** The blue vertex product summed over all global
 configurations whose host label is `bdry` and whose complement boundary label is the
@@ -499,7 +420,7 @@ noncomputable def ThreeBlockGeometry.threeBlockBlueCoeff
       (fun q : VirtualConfig A =>
         regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
           regionBoundaryLabel (G := G) A g.complement q = bc'),
-    ∏ w : {w : V // w ∈ g.blue}, A.component w.1 (fun ie => q ie.1) (σblue w)
+    ∏ w : {w : V // w ∈ g.blue}, A.component w.val (fun ie => q ie.val) (σblue w)
 open scoped Classical in
 /-- **The host-relative decoupling.** The boundary-agreeing double sum of the
 complement vertex product against the host-constrained blue vertex product decouples,
@@ -522,9 +443,9 @@ theorem ThreeBlockGeometry.threeBlockDoubleSum_eq_blueCoeff_sum
             regionBoundaryLabel (G := G) A g.complement p.1 =
               regionBoundaryLabel (G := G) A g.complement p.2),
       (∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => p.1 ie.1) (σcompl w)) *
+          A.component w.val (fun ie => p.1 ie.val) (σcompl w)) *
         ∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => p.2 ie.1) (σblue w)) =
+          A.component w.val (fun ie => p.2 ie.val) (σblue w)) =
       ∑ bc' : RegionBoundaryConfig (G := G) A g.complement,
         regionBlockedWeight (G := G) A g.complement bc' σcompl *
           g.threeBlockBlueCoeff bdry σblue bc' := by
@@ -538,9 +459,9 @@ theorem ThreeBlockGeometry.threeBlockDoubleSum_eq_blueCoeff_sum
     (fun p => regionBoundaryLabel (G := G) A g.complement p.1)
     (fun p =>
       (∏ w : {w : V // w ∈ g.complement},
-          A.component w.1 (fun ie => p.1 ie.1) (σcompl w)) *
+          A.component w.val (fun ie => p.1 ie.val) (σcompl w)) *
         ∏ w : {w : V // w ∈ g.blue},
-          A.component w.1 (fun ie => p.2 ie.1) (σblue w))]
+          A.component w.val (fun ie => p.2 ie.val) (σblue w))]
   refine Finset.sum_congr rfl (fun bc' _ => ?_)
   -- On the `bc'` fiber the complement and blue constraints separate.
   rw [regionBlockedWeight, threeBlockBlueCoeff, Finset.sum_mul_sum]
@@ -586,16 +507,16 @@ theorem ThreeBlockGeometry.regionInteriorBondProd_smul_regionBlockedWeight_compl
           (fun ζ : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
         (∏ w : {w : V // w ∈ g.blue},
-            A.component w.1 (fun ie => ζ ie.1) (σblue w)) *
+            A.component w.val (fun ie => ζ ie.val) (σblue w)) *
           ∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => ζ ie.1) (σcompl w)) =
+            A.component w.val (fun ie => ζ ie.val) (σcompl w)) =
       ∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
         (∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => ζ ie.1) (σcompl w)) *
+            A.component w.val (fun ie => ζ ie.val) (σcompl w)) *
           ∏ w : {w : V // w ∈ g.blue},
-            A.component w.1 (fun ie => ζ ie.1) (σblue w) from
+            A.component w.val (fun ie => ζ ie.val) (σblue w) from
       Finset.sum_congr rfl (fun ζ _ => mul_comm _ _)]
   -- The smul of the single sum is the boundary-agreeing double sum (merge collapse),
   -- which decouples into the blue coupling against the complement weight.
@@ -622,19 +543,20 @@ theorem ThreeBlockGeometry.complPhysical_surjective (g : ThreeBlockGeometry V) :
         g.complPhysical (d := d) p.1 p.2) := by
   classical
   intro τ
-  refine ⟨⟨fun w => τ ⟨w.1, ?_⟩, fun w => τ ⟨w.1, ?_⟩⟩, ?_⟩
+  refine ⟨⟨fun w => τ ⟨w.val, ?_⟩, fun w => τ ⟨w.val, ?_⟩⟩, ?_⟩
   · -- A blue vertex lies in the host `univ \ red`.
     rw [Finset.mem_sdiff]
-    exact ⟨Finset.mem_univ _, fun hr => (Finset.disjoint_left.mp g.red_disjoint_blue) hr w.2⟩
+    exact ⟨Finset.mem_univ _, fun hr => (Finset.disjoint_left.mp g.red_disjoint_blue) hr w.property⟩
   · -- A complement vertex lies in the host `univ \ red`.
     rw [Finset.mem_sdiff]
-    exact ⟨Finset.mem_univ _, fun hr => (Finset.disjoint_left.mp g.red_disjoint_complement) hr w.2⟩
+    exact ⟨Finset.mem_univ _, fun hr => (Finset.disjoint_left.mp
+      g.red_disjoint_complement) hr w.property⟩
   · funext w
     simp only
-    by_cases hb : w.1 ∈ g.blue
+    by_cases hb : w.val ∈ g.blue
     · rw [g.complPhysical_apply_blue _ _ w hb]
-    · have hc : w.1 ∈ g.complement :=
-        g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.2).2 hb
+    · have hc : w.val ∈ g.complement :=
+        g.mem_complement_of_notMem (Finset.mem_sdiff.mp w.property).2 hb
       rw [g.complPhysical_apply_not_blue _ _ w hb hc]
 
 end PEPS

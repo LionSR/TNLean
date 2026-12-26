@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
+module
+
+public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPairOneBlock
 
 /-!
@@ -26,6 +28,8 @@ one-block theorem cannot be lowered for the embeddings either.
   the failure at
   length `z - 1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

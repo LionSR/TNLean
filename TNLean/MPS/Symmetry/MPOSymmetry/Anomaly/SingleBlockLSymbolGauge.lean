@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Relative L-symbols of two invariant normal states
@@ -16,6 +19,8 @@ Changing either action reduction therefore changes the relative factor system by
 two-coboundary. This is the relative version of arXiv:2502.20257, equation `eq:Lsymbgauge`.
 -/
 
+@[expose] public section
+
 open scoped Matrix ScalarCohomology
 open ScalarCohomology
 
@@ -23,12 +28,6 @@ namespace MPOTensor.GroupFamily.ActionData
 
 variable {G : Type} [Group G] {d D E : ℕ} {F : GroupFamily G (Fin d)}
   {A : MPSTensor d D} {B : MPSTensor d E}
-
-/-- View a single invariant state's action reductions as a one-block action. -/
-def toBlockActionData (ad : ActionData F A) : BlockActionData F (fun _ : Unit ↦ A) where
-  V g _ := ad.V g
-  W g _ := ad.W g
-  isReduction g _ := ad.isReduction g
 
 /-- The one-block and single-state constructions give the same selected L-symbol. -/
 theorem toBlockActionData_lSymbol (ad : ActionData F A) (fd : FusionData F) :

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
+public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Regional slices after the product site inverse
@@ -24,6 +26,8 @@ CPGSV21, arXiv:2011.12127, Section IV.C.1, lines 2017–2044.
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open ManyBody (assembleDependentRegionConfig)
 
 open scoped BigOperators Matrix
@@ -38,14 +42,14 @@ variable {Out : V → Type*}
 noncomputable def globalDependentPhysicalMap
     (F : (v : V) → Matrix (Out v) (Fin d) ℂ) :
     ((V → Fin d) → ℂ) →ₗ[ℂ]
-      (((w : {w : V // w ∈ Finset.univ}) → Out w.1) → ℂ) :=
+      (((w : {w : V // w ∈ Finset.univ}) → Out w.val) → ℂ) :=
   regionPhysicalMap Finset.univ F ∘ₗ (fullRegionPhysicalEquiv d).toLinearMap
 
 /-- Extract a regional slice in independent, possibly heterogeneous coordinates. -/
 def dependentRegionSlice (R : Finset V)
-    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.1) :
-    ((((w : {w : V // w ∈ Finset.univ}) → Out w.1) → ℂ)) →ₗ[ℂ]
-      (((w : {w : V // w ∈ R}) → Out w.1) → ℂ) where
+    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.val) :
+    ((((w : {w : V // w ∈ Finset.univ}) → Out w.val) → ℂ)) →ₗ[ℂ]
+      (((w : {w : V // w ∈ R}) → Out w.val) → ℂ) where
   toFun ψ α := ψ (assembleDependentRegionConfig R α τ)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -54,7 +58,7 @@ def dependentRegionSlice (R : Finset V)
 theorem globalDependentPhysicalMap_apply
     (F : (v : V) → Matrix (Out v) (Fin d) ℂ)
     (ψ : (V → Fin d) → ℂ)
-    (η : (w : {w : V // w ∈ Finset.univ}) → Out w.1) :
+    (η : (w : {w : V // w ∈ Finset.univ}) → Out w.val) :
     globalDependentPhysicalMap F ψ η =
       ∑ σ : V → Fin d,
         (∏ v, F v (η ⟨v, Finset.mem_univ v⟩) (σ v)) * ψ σ := by
@@ -63,7 +67,7 @@ theorem globalDependentPhysicalMap_apply
   rw [regionPhysicalMap_apply]
   refine Fintype.sum_equiv (fullRegionConfigEquiv d).symm _ _ ?_
   intro σ
-  change (∏ w : {w : V // w ∈ Finset.univ}, F w.1 (η w) (σ w)) *
+  change (∏ w : {w : V // w ∈ Finset.univ}, F w.val (η w) (σ w)) *
     ψ (fun v => σ ⟨v, Finset.mem_univ v⟩) = _
   congr 1
   exact (Finset.prod_subtype Finset.univ (fun _ => Iff.rfl)
@@ -74,26 +78,26 @@ Source: the finite product of independent site inverses in CPGSV21,
 Section IV.C.1, lines 2017–2044. -/
 theorem dependentPhysicalProduct_assembleRegion (R : Finset V)
     (F : (v : V) → Matrix (Out v) (Fin d) ℂ)
-    (α : (w : {w : V // w ∈ R}) → Out w.1)
-    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.1)
+    (α : (w : {w : V // w ∈ R}) → Out w.val)
+    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.val)
     (σ : RegionPhysicalConfig (d := d) R)
     (β : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (∏ v, F v ((assembleDependentRegionConfig R α τ) ⟨v, Finset.mem_univ v⟩)
       (assembleRegionσ R σ β v)) =
-      (∏ w : {w : V // w ∈ R}, F w.1 (α w) (σ w)) *
-        ∏ w : {w : V // w ∈ Finset.univ \ R}, F w.1 (τ w) (β w) := by
+      (∏ w : {w : V // w ∈ R}, F w.val (α w) (σ w)) *
+        ∏ w : {w : V // w ∈ Finset.univ \ R}, F w.val (τ w) (β w) := by
   classical
   symm
   calc
     _ = (∏ w : {w : V // w ∈ R},
-        F w.1 ((assembleDependentRegionConfig R α τ) ⟨w.1, Finset.mem_univ w.1⟩)
-          (assembleRegionσ R σ β w.1)) *
+        F w.val ((assembleDependentRegionConfig R α τ) ⟨w.val, Finset.mem_univ w.val⟩)
+          (assembleRegionσ R σ β w.val)) *
       ∏ w : {w : V // w ∈ Finset.univ \ R},
-        F w.1 ((assembleDependentRegionConfig R α τ) ⟨w.1, Finset.mem_univ w.1⟩)
-          (assembleRegionσ R σ β w.1) := by
+        F w.val ((assembleDependentRegionConfig R α τ) ⟨w.val, Finset.mem_univ w.val⟩)
+          (assembleRegionσ R σ β w.val) := by
       congr 1 <;> apply Finset.prod_congr rfl <;> intro w _
-      · simp only [assembleDependentRegionConfig, w.2, dite_true, assembleRegionσ_mem]
-      · have hw : w.1 ∉ R := (Finset.mem_sdiff.mp w.2).2
+      · simp only [assembleDependentRegionConfig, w.property, dite_true, assembleRegionσ_mem]
+      · have hw : w.val ∉ R := (Finset.mem_sdiff.mp w.property).2
         simp only [assembleDependentRegionConfig, hw, dite_false, assembleRegionσ_notMem]
     _ = _ := by
       rw [← Finset.prod_subtype R (fun _ => Iff.rfl)
@@ -110,10 +114,10 @@ Source: the independent inverse contraction in CPGSV21,
 Section IV.C.1, lines 2017–2044. -/
 theorem dependentRegionSlice_globalDependentPhysicalMap (R : Finset V)
     (F : (v : V) → Matrix (Out v) (Fin d) ℂ) (ψ : (V → Fin d) → ℂ)
-    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.1) :
+    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.val) :
     dependentRegionSlice R τ (globalDependentPhysicalMap F ψ) =
       ∑ β : RegionPhysicalConfig (d := d) (Finset.univ \ R),
-        (∏ w : {w : V // w ∈ Finset.univ \ R}, F w.1 (τ w) (β w)) •
+        (∏ w : {w : V // w ∈ Finset.univ \ R}, F w.val (τ w) (β w)) •
           regionPhysicalMap R F (regionSliceMap R β ψ) := by
   classical
   funext α

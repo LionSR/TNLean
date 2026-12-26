@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 
 /-!
 # Internal Bell constraints from actual regional virtual contractions
@@ -26,6 +27,8 @@ virtual-bond constraints and site inverses, lines 2017–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig)
 
@@ -51,12 +54,12 @@ Source: the common label of each virtual pair in CPGSV21, lines 2017–2028. -/
 noncomputable def regionVertexEdgeLabelPerm (A : Tensor Γ d) (R : Finset V)
     (e : Edge Γ) (σ : Equiv.Perm (Fin (A.bondDim e))) :
     Equiv.Perm (RegionVertexVirtualConfig A R) :=
-  Equiv.piCongrRight (fun _ => Equiv.piCongrRight (fun f => edgeLabelPerm A e σ f.1))
+  Equiv.piCongrRight (fun _ => Equiv.piCongrRight (fun f => edgeLabelPerm A e σ f.val))
 
 private noncomputable def regionIncidentEdgeLabelPerm (A : Tensor Γ d) (R : Finset V)
     (e : Edge Γ) (σ : Equiv.Perm (Fin (A.bondDim e))) :
     Equiv.Perm (RegionIncidentConfig A R) :=
-  Equiv.piCongrRight (fun f => edgeLabelPerm A e σ f.1)
+  Equiv.piCongrRight (fun f => edgeLabelPerm A e σ f.val)
 
 omit [Fintype V] in
 private theorem edgeLabelPerm_apply_self (A : Tensor Γ d) (e : Edge Γ)
@@ -78,15 +81,15 @@ private theorem regionIncidentVertexConfig_edgeLabelPerm (A : Tensor Γ d) (R : 
 
 omit [Fintype V] in
 private theorem regionIncidentBoundaryLabel_edgeLabelPerm (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     (σ : Equiv.Perm (Fin (A.bondDim e))) (η : RegionIncidentConfig A R) :
     regionIncidentBoundaryLabel A R (regionIncidentEdgeLabelPerm A R e σ η) =
       regionIncidentBoundaryLabel A R η := by
   funext f
-  change edgeLabelPerm A e σ f.1 _ = _
+  change edgeLabelPerm A e σ f.val _ = _
   apply edgeLabelPerm_apply_of_ne
   intro h
-  have hf := f.2
+  have hf := f.property
   rw [h] at hf
   simp [ManyBody.IsRegionBoundaryEdge, hfirst, hsecond] at hf
 
@@ -94,7 +97,7 @@ private theorem regionIncidentBoundaryLabel_edgeLabelPerm (A : Tensor Γ d) (R :
 of an internal edge together. Source: the independent Bell-bond summation
 of CPGSV21, Section IV.C.1, lines 2017–2028. -/
 theorem regionVirtualBondWeight_edgeLabelPerm (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     (σ : Equiv.Perm (Fin (A.bondDim e))) (μ : RegionBoundaryConfig A R)
     (α : RegionVertexVirtualConfig A R) :
     regionVirtualBondWeight A R μ (regionVertexEdgeLabelPerm A R e σ α) =
@@ -114,17 +117,17 @@ unequal endpoint labels. Source: the virtual Bell-bond constraint of
 CPGSV21, Section IV.C.1, lines 2017–2028. -/
 theorem regionVirtualBondWeight_eq_zero_of_internal_off_diagonal
     (A : Tensor Γ d) (R : Finset V) (e : Edge Γ)
-    (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R) (μ : RegionBoundaryConfig A R)
+    (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R) (μ : RegionBoundaryConfig A R)
     (α : RegionVertexVirtualConfig A R)
-    (hne : α ⟨e.1.1, hfirst⟩ ⟨e, Or.inl rfl⟩ ≠
-      α ⟨e.1.2, hsecond⟩ ⟨e, Or.inr rfl⟩) :
+    (hne : α ⟨e.val.1, hfirst⟩ ⟨e, Or.inl rfl⟩ ≠
+      α ⟨e.val.2, hsecond⟩ ⟨e, Or.inr rfl⟩) :
     regionVirtualBondWeight A R μ α = 0 := by
   classical
   have hn (η : RegionIncidentConfig A R) : regionIncidentVertexConfig A R η ≠ α := by
     intro h
     apply hne
-    have h₁ := congrFun (congrFun h ⟨e.1.1, hfirst⟩) ⟨e, Or.inl rfl⟩
-    have h₂ := congrFun (congrFun h ⟨e.1.2, hsecond⟩) ⟨e, Or.inr rfl⟩
+    have h₁ := congrFun (congrFun h ⟨e.val.1, hfirst⟩) ⟨e, Or.inl rfl⟩
+    have h₂ := congrFun (congrFun h ⟨e.val.2, hsecond⟩) ⟨e, Or.inr rfl⟩
     exact h₁.symm.trans h₂
   simp [regionVirtualBondWeight, ite_apply, hn]
 
@@ -133,7 +136,7 @@ simultaneous internal-label permutation symmetry.
 Source: linear consequence of the virtual Bell-bond contraction in
 CPGSV21, Section IV.C.1, lines 2017–2028. -/
 theorem regionVirtualBondMap_range_edgeLabelPerm (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     (σ : Equiv.Perm (Fin (A.bondDim e))) {q : RegionVertexVirtualConfig A R → ℂ}
     (hq : q ∈ (regionVirtualBondMap A R).range) (α : RegionVertexVirtualConfig A R) :
     q (regionVertexEdgeLabelPerm A R e σ α) = q α := by
@@ -147,11 +150,11 @@ Source: linear consequence of the Bell-bond contraction in CPGSV21,
 Section IV.C.1, lines 2017–2028. -/
 theorem regionVirtualBondMap_range_eq_zero_of_internal_off_diagonal
     (A : Tensor Γ d) (R : Finset V) (e : Edge Γ)
-    (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {q : RegionVertexVirtualConfig A R → ℂ} (hq : q ∈ (regionVirtualBondMap A R).range)
     (α : RegionVertexVirtualConfig A R)
-    (hne : α ⟨e.1.1, hfirst⟩ ⟨e, Or.inl rfl⟩ ≠
-      α ⟨e.1.2, hsecond⟩ ⟨e, Or.inr rfl⟩) : q α = 0 := by
+    (hne : α ⟨e.val.1, hfirst⟩ ⟨e, Or.inl rfl⟩ ≠
+      α ⟨e.val.2, hsecond⟩ ⟨e, Or.inr rfl⟩) : q α = 0 := by
   obtain ⟨x, rfl⟩ := hq
   simp only [regionVirtualBondMap, Fintype.linearCombination_apply, Finset.sum_apply,
     Pi.smul_apply,
@@ -161,48 +164,48 @@ theorem regionVirtualBondMap_range_eq_zero_of_internal_off_diagonal
 private theorem assembleDependentRegionConfig_restrict (A : Tensor Γ d) (R : Finset V)
     (ξ : RegionVertexVirtualConfig A Finset.univ) :
     assembleDependentRegionConfig R
-      (fun w => ξ ⟨w.1, Finset.mem_univ w.1⟩)
-      (fun w => ξ ⟨w.1, Finset.mem_univ w.1⟩) = ξ := by
+      (fun w => ξ ⟨w.val, Finset.mem_univ w.val⟩)
+      (fun w => ξ ⟨w.val, Finset.mem_univ w.val⟩) = ξ := by
   funext w
   simp only [assembleDependentRegionConfig]
   split_ifs <;> rfl
 
 private theorem regionVertexEdgeLabelPerm_assemble (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     (σ : Equiv.Perm (Fin (A.bondDim e))) (α : RegionVertexVirtualConfig A R)
     (τ : RegionVertexVirtualConfig A (Finset.univ \ R)) :
     regionVertexEdgeLabelPerm A Finset.univ e σ (assembleDependentRegionConfig R α τ) =
       assembleDependentRegionConfig R (regionVertexEdgeLabelPerm A R e σ α) τ := by
   classical
   funext w f
-  by_cases hw : w.1 ∈ R
+  by_cases hw : w.val ∈ R
   · simp only [regionVertexEdgeLabelPerm, Equiv.piCongrRight_apply, Pi.map_apply,
       assembleDependentRegionConfig, hw, dite_true]
-  · have hfe : f.1 ≠ e := by
+  · have hfe : f.val ≠ e := by
       intro h
-      rcases f.2 with hf | hf
+      rcases f.property with hf | hf
       · rw [h] at hf
         exact hw (hf ▸ hfirst)
       · rw [h] at hf
         exact hw (hf ▸ hsecond)
     simp only [regionVertexEdgeLabelPerm, Equiv.piCongrRight_apply, Pi.map_apply,
       assembleDependentRegionConfig, hw, dite_false,
-      edgeLabelPerm_apply_of_ne A e f.1 σ hfe]
+      edgeLabelPerm_apply_of_ne A e f.val σ hfe]
 
 /-- Regional virtual support implies simultaneous internal-bond label
 permutation symmetry of the global independent-vertex coefficient vector.
 Source: the actual virtual Bell-bond constraints of CPGSV21,
 Section IV.C.1, lines 2017–2044. -/
 theorem vertexVirtual_edgeLabelPerm_of_regionSlices (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ R),
       dependentRegionSlice R τ ξ ∈ (regionVirtualBondMap A R).range)
     (σ : Equiv.Perm (Fin (A.bondDim e))) (α : RegionVertexVirtualConfig A Finset.univ) :
     ξ (regionVertexEdgeLabelPerm A Finset.univ e σ α) = ξ α := by
-  let β : RegionVertexVirtualConfig A R := fun w => α ⟨w.1, Finset.mem_univ w.1⟩
+  let β : RegionVertexVirtualConfig A R := fun w => α ⟨w.val, Finset.mem_univ w.val⟩
   let τ : RegionVertexVirtualConfig A (Finset.univ \ R) :=
-    fun w => α ⟨w.1, Finset.mem_univ w.1⟩
+    fun w => α ⟨w.val, Finset.mem_univ w.val⟩
   have ha : assembleDependentRegionConfig R β τ = α :=
     assembleDependentRegionConfig_restrict A R α
   have h := regionVirtualBondMap_range_edgeLabelPerm A R e hfirst hsecond σ (hξ τ) β
@@ -216,16 +219,16 @@ whenever all complementary regional slices lie in the actual virtual bond range.
 Source: the actual Bell-bond constraint in CPGSV21,
 Section IV.C.1, lines 2017–2044. -/
 theorem vertexVirtual_eq_zero_of_regionSlices_off_diagonal (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ R),
       dependentRegionSlice R τ ξ ∈ (regionVirtualBondMap A R).range)
     (α : RegionVertexVirtualConfig A Finset.univ)
-    (hne : α ⟨e.1.1, Finset.mem_univ _⟩ ⟨e, Or.inl rfl⟩ ≠
-      α ⟨e.1.2, Finset.mem_univ _⟩ ⟨e, Or.inr rfl⟩) : ξ α = 0 := by
-  let β : RegionVertexVirtualConfig A R := fun w => α ⟨w.1, Finset.mem_univ w.1⟩
+    (hne : α ⟨e.val.1, Finset.mem_univ _⟩ ⟨e, Or.inl rfl⟩ ≠
+      α ⟨e.val.2, Finset.mem_univ _⟩ ⟨e, Or.inr rfl⟩) : ξ α = 0 := by
+  let β : RegionVertexVirtualConfig A R := fun w => α ⟨w.val, Finset.mem_univ w.val⟩
   let τ : RegionVertexVirtualConfig A (Finset.univ \ R) :=
-    fun w => α ⟨w.1, Finset.mem_univ w.1⟩
+    fun w => α ⟨w.val, Finset.mem_univ w.val⟩
   have h := regionVirtualBondMap_range_eq_zero_of_internal_off_diagonal A R e
     hfirst hsecond (hξ τ) β hne
   change ξ (assembleDependentRegionConfig R β τ) = 0 at h
@@ -258,7 +261,7 @@ theorem fullRegionVertexConfigEquivEdgePair_edgeLabelPerm (A : Tensor Γ d)
 bond coefficient vanishes under the actual regional virtual conditions.
 Source: the Bell-bond constraints of CPGSV21, lines 2017–2044. -/
 theorem edgePair_eq_zero_of_regionSlices_off_diagonal (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ R),
       dependentRegionSlice R τ ξ ∈ (regionVirtualBondMap A R).range)
@@ -267,8 +270,8 @@ theorem edgePair_eq_zero_of_regionSlices_off_diagonal (A : Tensor Γ d) (R : Fin
   let α := (fullRegionVertexConfigEquivEdgePair A).symm ζ
   change ξ α = 0
   have hp := congrFun ((fullRegionVertexConfigEquivEdgePair A).apply_symm_apply ζ) e
-  change (α ⟨e.1.1, Finset.mem_univ _⟩ ⟨e, Or.inl rfl⟩,
-    α ⟨e.1.2, Finset.mem_univ _⟩ ⟨e, Or.inr rfl⟩) = ζ e at hp
+  change (α ⟨e.val.1, Finset.mem_univ _⟩ ⟨e, Or.inl rfl⟩,
+    α ⟨e.val.2, Finset.mem_univ _⟩ ⟨e, Or.inr rfl⟩) = ζ e at hp
   apply vertexVirtual_eq_zero_of_regionSlices_off_diagonal A R e hfirst hsecond hξ α
   simpa only [← congrArg Prod.fst hp, ← congrArg Prod.snd hp] using hne
 
@@ -276,7 +279,7 @@ theorem edgePair_eq_zero_of_regionSlices_off_diagonal (A : Tensor Γ d) (R : Fin
 bond leaves every global coefficient unchanged under actual regional virtual
 support conditions. Source: CPGSV21, lines 2017–2044. -/
 theorem edgePair_diagonal_update_eq_of_regionSlices (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ R),
       dependentRegionSlice R τ ξ ∈ (regionVirtualBondMap A R).range)
@@ -301,7 +304,7 @@ global pair coordinates when the original regional virtual slice conditions
 hold. No positivity or injectivity assumption is needed.
 Source: the independent-bond step of CPGSV21, lines 2017–2044. -/
 theorem virtualBondSlice_mem_span_of_regionVirtualSlices (A : Tensor Γ d) (R : Finset V)
-    (e : Edge Γ) (hfirst : e.1.1 ∈ R) (hsecond : e.1.2 ∈ R)
+    (e : Edge Γ) (hfirst : e.val.1 ∈ R) (hsecond : e.val.2 ∈ R)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ R),
       dependentRegionSlice R τ ξ ∈ (regionVirtualBondMap A R).range)
@@ -328,13 +331,13 @@ constraint on the edge joining those vertices. Source: the nearest-neighbour
 virtual-bond step of CPGSV21, Section IV.C.1, lines 2017–2044. -/
 theorem virtualBondSlice_mem_span_of_twoVertexRegionSlices (A : Tensor Γ d)
     (e : Edge Γ) {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
-    (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ {e.1.1, e.1.2}),
-      dependentRegionSlice {e.1.1, e.1.2} τ ξ ∈
-        (regionVirtualBondMap A {e.1.1, e.1.2}).range)
+    (hξ : ∀ τ : RegionVertexVirtualConfig A (Finset.univ \ {e.val.1, e.val.2}),
+      dependentRegionSlice {e.val.1, e.val.2} τ ξ ∈
+        (regionVirtualBondMap A {e.val.1, e.val.2}).range)
     (ζ : EdgePairVirtualConfig A) :
     virtualBondSlice A.bondDim e ζ (fullRegionVertexVectorEquivEdgePair A ξ) ∈
       Submodule.span ℂ {virtualBondBell A.bondDim e} := by
-  apply virtualBondSlice_mem_span_of_regionVirtualSlices A {e.1.1, e.1.2} e
+  apply virtualBondSlice_mem_span_of_regionVirtualSlices A {e.val.1, e.val.2} e
     (by simp) (by simp) hξ ζ
 
 /-- Regional virtual conditions whose regions contain both endpoints of
@@ -343,7 +346,7 @@ Source: the simultaneous virtual-pair conditions in CPGSV21,
 Section IV.C.1, lines 2017–2044. -/
 theorem edgePair_mem_virtualBondGroundSpace_of_vertexVirtualParentGroundSpace
     {ι : Type*} (A : Tensor Γ d) (R : ι → Finset V)
-    (hcover : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i)
+    (hcover : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i)
     {ξ : RegionVertexVirtualConfig A Finset.univ → ℂ}
     (hξ : ξ ∈ vertexVirtualParentGroundSpace A R) :
     fullRegionVertexVectorEquivEdgePair A ξ ∈ virtualBondGroundSpace A.bondDim := by

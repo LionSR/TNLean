@@ -3,9 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
-import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
+import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Single-base scalar parameters for sample-once interleaved trimming
@@ -26,6 +35,8 @@ D_inner ^ 12 * Delta = 1 / 200000 ≤ 1 / 100000`, and `M = D ^ k * s ≤ D * s 
 for every `k = Nat.clog D s ≥ 1` and every `beta ∈ (0, 1]`. See
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -78,6 +89,7 @@ theorem interleaved_single_base_sample_and_accuracy_bounds
   change s ≤ D ^ k at hBk
   change D ^ k ≤ D * s at hDkUpper
   change M ≤ D * s ^ 2 at hMUpper
+  clear_value M k s A w
   have hD2k : D ^ (2 * k) * s ≤ D ^ 2 * s ^ 3 := by
     calc
       D ^ (2 * k) * s = (D ^ k) ^ 2 * s := by rw [Nat.mul_comm 2 k, pow_mul]
@@ -96,7 +108,7 @@ theorem interleaved_single_base_sample_and_accuracy_bounds
   have ha1 : a ≤ 1 / 100 := by
     dsimp only [a]
     apply (div_le_iff₀ (by positivity : 0 < 32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3)).mpr
-    nlinarith only [hprod]
+    linarith only [hprod]
   have haLe : a ≤ 3 / (32 * (D : ℝ) ^ (2 * k) * (s : ℝ)) := by
     dsimp only [a]
     apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
@@ -105,11 +117,11 @@ theorem interleaved_single_base_sample_and_accuracy_bounds
   have htau : 0 < tau := by dsimp only [tau]; positivity
   have htauSmall : tau ≤ 1 / 10000 := by dsimp only [tau]; linarith only [haSq]
   have heps1 : 200 * tau ≤ 1 := by dsimp only [tau]; linarith only [haSq]
-  have htauRef : 4 * tau ≤ a ^ 2 / 16384 := by dsimp only [tau]; nlinarith [sq_nonneg a]
+  have htauRef : 4 * tau ≤ a ^ 2 / 16384 := by dsimp only [tau]; nlinarith only [sq_nonneg a]
   have hlog2 : 0 ≤ log 2 := log_nonneg (by norm_num)
   have hlog2up : log 2 ≤ 1 := by
     have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-    linarith
+    linarith only [h]
   have hratio0 : 0 ≤ log (32 / 3 : ℝ) := log_nonneg (by norm_num)
   have hratioup : log (32 / 3 : ℝ) ≤ 4 := by
     calc
@@ -182,13 +194,15 @@ theorem interleaved_single_base_threshold_width_bounds
   have hD : 4 ≤ D := by dsimp only [D]; nlinarith only [hDinner]
   obtain ⟨_, hs2, _, hsLog, _, _, _, _, _, _, _, _, _, _, _, htauLo, htauHi⟩ :=
     interleaved_single_base_sample_and_accuracy_bounds r D beta hr hD hbeta hbeta1
+  change 2 ≤ s at hs2
   change log (s : ℝ) ≤ 13 * (log (D : ℝ) + w) at hsLog
   change 4 * log (D : ℝ) ≤ log (1 / tau) at htauLo
   change log (1 / tau) ≤ 28 + 4 * log (D : ℝ) + 6 * log (s : ℝ) at htauHi
+  clear_value tau a s
   have hlogm : 0 ≤ log (m : ℝ) := log_nonneg (by linarith only [hmR])
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogw : 0 ≤ log (1 + w) := log_nonneg (by linarith only [hw])
-  have hv : 1 ≤ v := one_le_interleaved_log_scale m g w hmR hg hg1 hw
+  have hv : 1 ≤ v := one_le_log_scale (by linarith only [hmR]) hg hg1 (by linarith only [hw])
   have hv0 : 0 ≤ v := by linarith only [hv]
   have hInv : (ell : ℝ)⁻¹ ≤ 1 / 2 := by
     simpa only [one_div] using
@@ -235,7 +249,7 @@ theorem interleaved_single_base_threshold_width_bounds
     nlinarith only [htlower, hlogDinner0, log_filter_margin_le]
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le (by linarith only [hellR]) hB
   have hinnerUp : 1 + log (1 / g) + log (1 / tau) ≤ 4000 * ((ell : ℝ) * B + w) := by
-    nlinarith only [htauHi, hsLog, hgapLog, hlogDEq, hEB, hw]
+    linarith only [htauHi, hsLog, hgapLog, hlogDEq, hEB, hw]
   have htUpper : t ≤ 4000 * Ctail * ((ell : ℝ) * B + w) := by
     calc
       t ≤ Ctail * (4000 * ((ell : ℝ) * B + w)) := mul_le_mul_of_nonneg_left hinnerUp hC0
@@ -284,15 +298,13 @@ theorem interleaved_single_base_filter_tradeoff
   have hDinner0 : (0 : ℝ) < Dinner := by exact_mod_cast (show 0 < Dinner by omega)
   have hD0 : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   have hP0 : 0 ≤ P := by
-    have hlogDinner0 : 0 ≤ log (Dinner : ℝ) :=
-      log_nonneg (by exact_mod_cast (show 1 ≤ Dinner by omega))
     have hlogMargin : 0 ≤ log (800000 : ℝ) := log_nonneg (by norm_num)
     dsimp only [P]
     positivity
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le hE1 hB
   have hdegree : P ≤ 72 * (ell : ℝ) * B := by
     dsimp only [P]
-    nlinarith only [hlogDinnerEq, hEB, log_filter_margin_le]
+    linarith only [hlogDinnerEq, hEB, log_filter_margin_le]
   have hK : 1 ≤ 100000 * T0 := by dsimp only [T0]; linarith only [hCtail]
   obtain ⟨hfirst, hsecond⟩ := interleaved_filter_scale_dominates_width
     (100000 * T0) C m g w hK hC habsorb hm hg hg1 hw
@@ -324,6 +336,25 @@ theorem interleaved_single_base_filter_tradeoff
   rw [mul_comm, hDpow]
   have harg := (mul_assoc (-2 : ℝ) ((ell : ℝ) ^ 2) (sqrt ((4 * g / 5) / R))).symm
   simpa only [harg] using hproduct
+
+/-- Leaf domination of the single-base counts: `q ^ (4 * ell) ≤ D ≤ D ^ k * s` for
+`D = ((m * ell ^ 2) ^ (22 * ell)) ^ 2` and `q ≤ m`. Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1817. -/
+private theorem pow_leaf_width_le_single_base {q m ell s k D : ℕ} (hqm : q ≤ m) (hm : 1 ≤ m)
+    (hell : 1 ≤ ell) (hs : 1 ≤ s) (hk : 1 ≤ k)
+    (hDeq : D = ((m * ell ^ 2) ^ (22 * ell)) ^ 2) :
+    q ^ (4 * ell) ≤ D ∧ D ≤ D ^ k * s := by
+  have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell hell
+  constructor
+  · calc
+      q ^ (4 * ell) ≤ m ^ (4 * ell) := Nat.pow_le_pow_left hqm (4 * ell)
+      _ ≤ (m * ell ^ 2) ^ (4 * ell) :=
+        Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m hsq) (4 * ell)
+      _ ≤ (m * ell ^ 2) ^ (22 * ell) :=
+        Nat.pow_le_pow_right (Nat.mul_pos hm hsq) (Nat.mul_le_mul_right ell (by decide))
+      _ ≤ ((m * ell ^ 2) ^ (22 * ell)) ^ 2 := Nat.le_pow two_pos
+      _ = D := hDeq.symm
+  · exact (Nat.le_self_pow (Nat.one_le_iff_ne_zero.mp hk) D).trans (Nat.le_mul_of_pos_right _ hs)
 
 /-- Universal constants construct the single-base interleaved physical parameters
 for every local scale `m ≥ 50`, multiplicity `r ≥ 1`, capped gap `g ∈ (0, 1]`,
@@ -396,23 +427,9 @@ theorem exists_interleaved_single_base_physical_scalar_parameters :
     rw [hcast, log_pow]
     norm_num only [Nat.cast_ofNat]
     linarith only [hlogDinner]
-  have hleaf : ∀ q : ℕ, q ≤ m → q ^ (4 * ell) ≤ D ∧ D ≤ M := by
-    intro q hqm
-    have hbase : 1 ≤ m * ell ^ 2 := by
-      have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
-      nlinarith only [hm, hsq]
-    have hqDinner : q ^ (4 * ell) ≤ Dinner := by
-      calc
-        q ^ (4 * ell) ≤ m ^ (4 * ell) := Nat.pow_le_pow_left hqm (4 * ell)
-        _ ≤ (m * ell ^ 2) ^ (4 * ell) :=
-          Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m (by positivity)) (4 * ell)
-        _ ≤ (m * ell ^ 2) ^ (22 * ell) := Nat.pow_le_pow_right hbase (by omega)
-    have hDinnerD : Dinner ≤ D := by dsimp only [D]; nlinarith only [hDinner]
-    have hDM : D ≤ M := by
-      calc
-        D = D ^ 1 * 1 := by ring
-        _ ≤ D ^ k * s := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hk1) (by omega)
-    exact ⟨hqDinner.trans hDinnerD, hDM⟩
+  have hleaf : ∀ q : ℕ, q ≤ m → q ^ (4 * ell) ≤ D ∧ D ≤ M := fun _ hqm ↦
+    pow_leaf_width_le_single_base hqm (Nat.zero_lt_of_lt hm) (Nat.zero_lt_of_lt hell)
+      (Nat.zero_lt_of_lt hs2) hk1 rfl
   exact ⟨hell, hDinner, hD, hs2, hsUpper, hk1, hBk, hDkUpper, hMUpper,
     ha, ha1, haLe, htau, htauSmall, htauRef,
     mul_pos (by norm_num : (0 : ℝ) < 200) htau, heps1, ht21, htailEpsilon,
@@ -431,11 +448,11 @@ theorem interleaved_single_base_tree_radius_le {L Dref : ℕ} {a : ℝ}
   have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) := by exact_mod_cast Nat.zero_lt_one.trans_le hNtree
   have hroot : 0 < sqrt ((L : ℝ) + 1) := sqrt_pos.mpr (by positivity)
   have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
+    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); linarith only [hb]
   have hDR : 0 < (Dref : ℝ) * sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
   rw [Nat.cast_mul]
   apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-  nlinarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
+  linarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
 
 private theorem effective_length_for_failure (L : ℕ) {beta : ℝ} (hbeta : 0 < beta) :
     let Leff := max L (Nat.ceil (sqrt (1 / beta)))
@@ -480,7 +497,8 @@ private theorem sampleOnce_dsm_polynomial_bounds
   intro C Z0
   have hC : 0 < C := lt_max_of_lt_left hC0
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hLeff1 : (1 : ℝ) ≤ (Leff : ℝ) + 1 := by linarith [(Nat.cast_nonneg Leff : (0 : ℝ) ≤ Leff)]
+  have hLeff1 : (1 : ℝ) ≤ (Leff : ℝ) + 1 := by
+      linarith only [(Nat.cast_nonneg Leff : (0 : ℝ) ≤ Leff)]
   have hww' : 1 + log (r : ℝ) + log (1 / beta) ≤ 1 + log (r : ℝ) + 2 * log ((Leff : ℝ) + 1) := by
     have h1 := log_le_log (one_div_pos.mpr hbeta) hbetaLeff
     rw [log_pow, Nat.cast_ofNat] at h1
@@ -491,7 +509,7 @@ private theorem sampleOnce_dsm_polynomial_bounds
   have hZ0 : 1 ≤ Z0 := one_le_mul_of_one_le_of_one_le hLeff1 (by linarith only [hrR])
   have hrlZ0 : (r : ℝ) * ((Leff : ℝ) + 1) ≤ Z0 := by
     dsimp only [Z0]; rw [mul_comm]
-    exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    exact mul_le_mul_of_nonneg_left (by linarith only) (by positivity)
   obtain ⟨hDpoly, hSpoly⟩ := interleaved_count_sample_polynomial_bounds KD hKD D s (by omega)
     (r : ℝ) ((Leff : ℝ) + 1) Z0 hrR hLeff1 hrlZ0 hlogD_w' hsUpper_w'
   have hCdsm0 : 0 ≤ Cdsm := hCdsmEq ▸ by positivity
@@ -520,18 +538,6 @@ private theorem sampleOnce_dsm_polynomial_bounds
         (pow_le_pow_right₀ hZ0 hp4k) (by positivity) hC.le
   exact ⟨hlogD_w', hsUpper_w', hDbound, hSbound, hMbound⟩
 
-private theorem sampleOnce_ref_profile_mono {g u K0 x y : ℝ}
-    (hg : 0 < g) (hu : 0 ≤ u) (hK0 : 0 ≤ K0) (hx : 1 ≤ x) (hxy : x ≤ y) :
-    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + log x) ≤
-    K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) * (1 + log y) := by
-  have hy : 0 ≤ y := by linarith only [hx, hxy]
-  have hpow : x ^ (3 / 4 : ℝ) ≤ y ^ (3 / 4 : ℝ) :=
-    rpow_le_rpow (by linarith only [hx]) hxy (by norm_num)
-  have hlog : log x ≤ log y := log_le_log (by linarith only [hx]) hxy
-  have hlogx : 0 ≤ log x := log_nonneg hx
-  have hfac : 0 ≤ K0 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * y ^ (3 / 4 : ℝ) * u) := by positivity
-  gcongr
-
 private theorem nat_bout_mono {k c1 c2 n1 n2 l1 l2 m1 m2 : ℕ}
     (hc : c1 ≤ c2) (hn : n1 ≤ n2) (hl : l1 ≤ l2) (hm : m1 ≤ m2) :
     ((k * (c1 * n1) ^ 2 * l1 * m1 ^ 2 : ℕ) : ℝ) ≤
@@ -542,7 +548,7 @@ private theorem sampleOnce_log_max_bound
     {gamma g u U0 K KD CK C0 Cdegree Ccoeff : ℝ}
     (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hgGamma : g ≤ gamma)
     (hu : 0 ≤ u) (hU0 : 1 ≤ U0) (huU : u ≤ U0) (hloggU : log (1 / g) ≤ U0)
-    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK) (hcount : KD ≤ CK * U0 ^ 7 / g)
+    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hcount : KD ≤ CK * U0 ^ 7 / g)
     (hCcoeff : Ccoeff = 70000000 * (K + 1) * (CK + 4))
     (hlogC0 : log (max C0 1) ≤ 10000000 * (K + 1) *
       (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
@@ -558,8 +564,8 @@ private theorem sampleOnce_log_max_bound
       (1 + KD + log (1 / g) + log (1 + 1 / gamma)) := by
     have hlogS : log (8194 * (KD + 1)) ≤ 8194 + KD := by
       rw [log_mul (by norm_num) (by positivity)]
-      linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 8194),
-        log_le_sub_one_of_pos (by positivity : 0 < KD + 1)]
+      linarith only [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 8194),
+        log_le_sub_one_of_pos (by positivity : 0 < KD + 1), hKD]
     have hraw : log Cdsm ≤ 16388 + 3 * KD := by
       dsimp only [Cdsm]
       rw [log_mul (exp_pos KD).ne' (by positivity), log_exp, log_pow]
@@ -569,7 +575,8 @@ private theorem sampleOnce_log_max_bound
       linarith only [this]
     have hfac2 : 1 + KD ≤ 1 + KD + log (1 / g) + log (1 + 1 / gamma) := by
       have h1 : 0 ≤ log (1 / g) := log_nonneg hgInv
-      have h2 : 0 ≤ log (1 + 1 / gamma) := log_nonneg (by linarith [one_div_pos.mpr hgamma])
+      have h2 : 0 ≤ log (1 + 1 / gamma) := log_nonneg
+          (by linarith only [one_div_pos.mpr hgamma, hgamma])
       linarith only [h1, h2]
     have hA : 10000000 * (1 : ℝ) ≤ 10000000 * (K + 1) *
         (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) := by nlinarith only [hK, hfac1]
@@ -584,7 +591,7 @@ private theorem sampleOnce_log_max_bound
     · rw [max_eq_right h]; exact hlogCdsm
     · rw [max_eq_left h]; exact hlogC0
   exact hle1.trans ((interleaved_log_coefficient_bound_le U0 u gamma g K KD CK
-    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hCK hcount).trans (by
+    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hcount).trans (by
     rw [← hCcoeff]
     apply div_le_div_of_nonneg_right _ (sq_nonneg g)
     exact mul_le_mul_of_nonneg_right (le_max_right Cdegree Ccoeff) (by positivity)))
@@ -645,8 +652,10 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   have hg : 0 < g := lt_min hgamma (by norm_num)
   have hg1 : g ≤ 1 := min_le_right gamma 1
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
-  have hu : 0 ≤ u := by dsimp only [u]; linarith [log_natCast_nonneg q, log_nonneg hgInv]
-  have hU0 : 1 ≤ U0 := by dsimp only [U0]; linarith [log_natCast_nonneg m, log_nonneg hgInv]
+  have hu : 0 ≤ u := by dsimp only [u]; linarith only [log_natCast_nonneg q, log_nonneg hgInv,
+      hgInv]
+  have hU0 : 1 ≤ U0 := by dsimp only [U0]; linarith only [log_natCast_nonneg m, log_nonneg hgInv,
+      hgInv]
   have hKD : 0 ≤ KD := by dsimp only [KD]; positivity
   have huU : u ≤ U0 := by
     have hqm : log (q : ℝ) ≤ log (m : ℝ) := by
@@ -662,10 +671,10 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   let Cdsm := exp KD * (8194 * (KD + 1)) ^ 2
   let C := max C0 Cdsm
   have hC : 0 < C := lt_max_of_lt_left hC0
-  have hloggU : log (1 / g) ≤ U0 := by dsimp only [U0]; linarith [log_natCast_nonneg m]
+  have hloggU : log (1 / g) ≤ U0 := by dsimp only [U0]; linarith only [log_natCast_nonneg m]
   have hlogMaxC : log (max C 1) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 :=
     sampleOnce_log_max_bound hgamma hg hg1 (min_le_left gamma 1) hu hU0 huU hloggU
-      hK hKD hCK hcount rfl hlogC0
+      hK hKD hcount rfl hlogC0
   have hkBound : (kPoly : ℝ) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 := by
     rw [hkPoly]
     exact (interleaved_output_polynomial_degree_le U0 u g K KD CK hU0 hu huU hg hg1
@@ -680,7 +689,8 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
     _ _ w v hlogD hsUpper Z0
   have hw : 1 ≤ w := by
     dsimp only [w]
-    linarith [log_natCast_nonneg r, log_nonneg ((one_le_div hbeta).mpr hbeta1.le)]
+    linarith only [log_natCast_nonneg r, log_nonneg ((one_le_div hbeta).mpr hbeta1.le), hbeta,
+      hbeta1]
   have hlogD_w : log (D : ℝ) ≤ KD * w :=
     interleaved_log_bound_le_linear Alog g U0 w (log (D : ℝ)) hAlog hg hU0 hw hlogD
   obtain ⟨hlogD_w', hsUpper_w', hDbound, hSbound, hMbound⟩ := sampleOnce_dsm_polynomial_bounds
@@ -695,7 +705,7 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   let btreeOld := 16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / tauOld)
   let brefOld := 16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / epsOld)
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
   have hLLeffR : (L : ℝ) + 1 ≤ (Leff : ℝ) + 1 := by
     have : (L : ℝ) ≤ (Leff : ℝ) := by exact_mod_cast hLLeff
     linarith only [this]
@@ -728,33 +738,29 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
     have ha1 : a ≤ 1 := (div_le_one (by positivity)).mpr (by linarith only [hDs])
     dsimp only [tau]; nlinarith only [ha0, ha1]
   have hepsTargetLe1 : epsilonFinal ≤ 1 := by
-    have hc2 : c ^ 2 ≤ 1 := by nlinarith only [hc0, hc1]
+    have hc2 : c ^ 2 ≤ 1 := by linarith only [hc0, hc1, mul_nonneg hc0.le (sub_nonneg.2 hc1)]
     dsimp only [epsilonFinal]; nlinarith only [hc2, hrhoTarget0, hrho1]
-  have hbtree1 : 1 ≤ btree := by
-    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / tau := (one_le_div htau0).mpr (by
-      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
-      linarith only [htauLe1, this])
-    dsimp only [btree]; linarith [log_nonneg hgInv, log_nonneg harg]
-  have hbfinal1 : 1 ≤ bfinal := by
-    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal := (one_le_div hepsTarget0).mpr (by
-      have : (1 : ℝ) ≤ (r : ℝ) * ((L : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hrR hL1
-      linarith only [hepsTargetLe1, this])
-    dsimp only [bfinal]; linarith [log_nonneg hgInv, log_nonneg harg]
-  have hbtreeLe : btree ≤ btreeOld := by
-    dsimp only [btree, btreeOld]
-    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / tau ≤ 32 * (r : ℝ) * ((Leff : ℝ) + 1) / tauOld :=
-      div_le_div₀ (by positivity) (by gcongr) htauOld0 htauOldLe
-    linarith [log_le_log (by positivity) hdiv]
-  have hbfinalLe : bfinal ≤ brefOld := by
-    dsimp only [bfinal, brefOld]
-    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / epsilonFinal ≤
-        32 * (r : ℝ) * ((Leff : ℝ) + 1) / epsOld :=
-      div_le_div₀ (by positivity) (by gcongr) hepsOld0 hepsOldLe
-    linarith [log_le_log (by positivity) hdiv]
+  -- shortening the chain or lowering the accuracy lowers the logarithmic variable
+  have hlogs {x y : ℝ} (hy : 0 < y) (hyx : y ≤ x) (hx1 : x ≤ 1) :
+      1 ≤ 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / x) ∧
+      16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / x) ≤
+        16 + log (1 / g) + log (32 * (r : ℝ) * ((Leff : ℝ) + 1) / y) := by
+    have hx : 0 < x := hy.trans_le hyx
+    have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / x := (one_le_div hx).mpr (by
+      linarith only [hx1, one_le_mul_of_one_le_of_one_le hrR hL1])
+    have hdiv : 32 * (r : ℝ) * ((L : ℝ) + 1) / x ≤ 32 * (r : ℝ) * ((Leff : ℝ) + 1) / y :=
+      div_le_div₀ (by positivity) (by gcongr) hy hyx
+    exact ⟨by linarith only [log_nonneg hgInv, log_nonneg harg],
+      by linarith only [log_le_log (zero_lt_one.trans_le harg) hdiv]⟩
+  obtain ⟨hbtree1, hbtreeLe⟩ := hlogs htauOld0 htauOldLe htauLe1
+  obtain ⟨hbfinal1, hbfinalLe⟩ := hlogs hepsOld0 hepsOldLe hepsTargetLe1
+  have hmono {K0 x y : ℝ} (hK0 : 0 ≤ K0) (hx : 1 ≤ x) (hxy : x ≤ y) :=
+    sharp_rate_mono (X := u ^ 3 / g) (c := (1 / g) ^ (1 / 4 : ℝ)) hK0 (by positivity)
+      (by positivity) hu hx hxy
   have hboundOld := hpoly Leff r D s A eta hr (by omega) (by omega) hgammaA (hAL.trans hLLeffR)
     heta hlogD_w' hsUpper_w' Btree Bfinal hBtree hBfinal
-    (hlogBtree.trans (sampleOnce_ref_profile_mono hg hu hKtree.le hbtree1 hbtreeLe))
-    (hlogBfinal.trans (sampleOnce_ref_profile_mono hg hu hKfinal.le hbfinal1 hbfinalLe))
+    (hlogBtree.trans (hmono hKtree.le hbtree1 hbtreeLe))
+    (hlogBfinal.trans (hmono hKfinal.le hbfinal1 hbfinalLe))
   have hcommonLe : Dcommon ≤ max (r ^ 2 * Btree * Nat.ceil (1 / aOld)) (r ^ 2 * Bfinal) :=
     max_le_max_right _
       (Nat.mul_le_mul_left _ (Nat.ceil_mono (one_div_le_one_div_of_le haOld0 haOldLe)))

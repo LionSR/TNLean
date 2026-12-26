@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
-import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
+public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
 /-!
 # The tensor-attached algebra clause of the $\mathbb Z_2$-twisted quantum dimer
 
 **Scope: the algebra clause of Theorem 4.14(ii) attached to the vertical
 canonical form of `T`.**  The vertical canonical form of the twisted quantum
-dimer (`TNLean.MPS.MPDO.TwistedDimerVerticalCF`) has the two normalized flag
+dimer (`TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF`) has the two normalized flag
 sectors as basis of normal tensors, and the same-length product law of their
-closed operators (`TNLean.MPS.MPDO.TwistedDimerProductLaw`) carries the
+closed operators (`TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`) carries the
 two-label coefficient family with $\alpha = 7/10$, $\beta = 1/10$.  This file
 combines the two into the tensor-attached algebra clause
 `MPOTensor.BNTAlgebraTensorClause` of arXiv:1606.00608, Theorem 4.14(ii),
@@ -27,8 +29,7 @@ $$
 $$
 The tensor is a project example motivated by the length-dependence question
 after Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
-No comparison with a blocked basis, fusion isometry, or renormalization map is
-asserted here.
+No fusion isometry or renormalization map is constructed here.
 
 ## Main results
 
@@ -43,6 +44,8 @@ asserted here.
   lines 995--1010 (the length-dependence question motivating this project
   example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 
@@ -101,7 +104,6 @@ def T_bntAlgebraTensorClause : BNTAlgebraTensorClause T where
   weight_pos _ _ := Complex.zero_lt_real.mpr (by norm_num [mu])
   coisometry := verticalCoisometry_mul_conjTranspose
   isBasisOfNormalTensors := flagMPO_isBasisOfNormalTensors
-  forward := verticalCoisometry_conj_verticalTensor
   reconstruction := verticalTensor_T_eq_conjTranspose_mul
   coeffs := twoLabelCoeffs
   algebraClause := flagAlgebraClause

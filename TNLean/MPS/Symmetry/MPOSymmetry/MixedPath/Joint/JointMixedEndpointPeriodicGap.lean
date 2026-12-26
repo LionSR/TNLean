@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicSectors
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockGapThreshold
-import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import QICLean.Kraus.Word
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicSectors
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Periodic kernel and uniform gap of the actual joint mixed endpoint
@@ -26,6 +35,8 @@ Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777. These results
 concern the first endpoint on periodic chains. They assert no open-chain
 comparison, near-endpoint uniform gap, or classification of phases.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -312,7 +323,7 @@ theorem exists_uniform_jointMixedEndpoint_periodic_gap
   · let : NeZero (jointMixedPhysicalDim d₀ d₁ D₀ D₁) := ⟨hd⟩
     let : ∀ x, NeZero (D₀ x) := fun x => ⟨Nat.ne_of_gt (hD₀ x)⟩
     obtain ⟨δ, hδ, hGap⟩ :=
-      exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_uniform_gap_of_wordTupleSpanTop
+      exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
         (fun _ => 1) (jointMixedEndpointLeftTensor A₀ d₁ D₁) (fun _ => one_ne_zero)
         (by decide : 0 < 1) (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁)
         (by decide : 1 + 1 ≤ 2)

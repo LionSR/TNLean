@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import Mathlib.Algebra.Star.LinearMap
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.PreBialgebra
-import TNLean.MPS.Operator.Boundary.Boundary
-import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Arbitrary-boundary adjoints from a coalgebra representation
@@ -29,6 +33,8 @@ algebra, realize a given mixed tensor by these data, or normalize an integral.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, lines 1236--1320.
 * Molnár et al., arXiv:2204.05940v1, Proposition 5.4 and Definition 5.8.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

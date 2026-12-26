@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+module
+
+public import TNLean.MPS.MPU.Index.IdentityIndex
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Tensor-product additivity of the MPU index
@@ -26,6 +29,8 @@ is asserted. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
   Theorem `IndexTh` (ii), lines 824--845.
 * The finite identity factor in `def:equivalent-tensors`, lines 706--720.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 
@@ -49,17 +54,15 @@ theorem IsMPUCanonicalFormII.index_tensorProduct
       (hU.tensorProduct hV).isMPU
   exact let hu := hU.sourceRanks_blockOp_pos hk hSU
     let hv := hV.sourceRanks_blockOp_pos hk hSV
-    let hw := (hU.tensorProduct hV).sourceRanks_blockOp_pos hk hSW
-    ((hU.tensorProduct hV).sourceIndexValue_eq_index
-      hk hSW hw.1 hw.2).symm.trans
+    ((hU.tensorProduct hV).sourceIndexValue_eq_index hk hSW).symm.trans
       ((sourceIndexValue_eq_add_of_common_rank_product
         (U.blockOp k) (V.blockOp k) ((MPOTensor.tensorProduct U V).blockOp k)
-        1 Nat.one_pos hu.1 hu.2 hv.1 hv.2 hw.1 hw.2
+        1 Nat.one_pos hu.1 hu.2 hv.1 hv.2
         (by simp only [rightRank_blockOp_tensorProduct, one_mul])
         (by simp only [leftRank_blockOp_tensorProduct, one_mul])).trans
         (congrArg₂ (· + ·)
-          (hU.sourceIndexValue_eq_index hk hSU hu.1 hu.2)
-          (hV.sourceIndexValue_eq_index hk hSV hv.1 hv.2)))
+          (hU.sourceIndexValue_eq_index hk hSU)
+          (hV.sourceIndexValue_eq_index hk hSV)))
 
 /-- Tensoring with the bond-one identity gives exactly the periodic operators
 of physical identity-ancilla attachment. The two constructions retain their

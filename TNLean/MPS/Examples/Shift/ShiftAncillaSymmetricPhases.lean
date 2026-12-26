@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
-import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
 import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Time-reversal and transposition ancilla equivalence of `U1Tilde` and `U2Tilde`
@@ -55,6 +61,8 @@ landing directly on $\widetilde U_2 \otimes I_d$.
   swap-combined equivalences for `U₁` and `U₂`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 open Matrix
 
@@ -85,15 +93,14 @@ private theorem diagCollapseGauge_mul_inv [NeZero D₀] (S : Finset (Fin D₀)) 
   by_cases ha : a = 0
   · subst ha; by_cases hb : b = 0
     · subst hb
-      rw [Finset.sum_eq_single (0 : Fin D₀) (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc])
-        (by simp)]
+      rw [Fintype.sum_eq_single (0 : Fin D₀) (fun c hc ↦ by simp [diagCollapseGaugeInv, hc])]
       simp [diagCollapseGauge, diagCollapseGaugeInv]
     · by_cases hbS : b ∈ S
       · rw [sum_eq_pair_of_ne hb _ (fun c hc0 hcb ↦ by simp [diagCollapseGaugeInv, hc0, hcb])]
         simp [diagCollapseGauge, diagCollapseGaugeInv, Ne.symm hb, hbS]
-      · rw [Finset.sum_eq_single b (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc, hbS]) (by simp)]
+      · rw [Fintype.sum_eq_single b (fun c hc ↦ by simp [diagCollapseGaugeInv, hc, hbS])]
         simp [diagCollapseGauge, diagCollapseGaugeInv, Ne.symm hb, hbS]
-  · rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [diagCollapseGauge, ha, Ne.symm hc]) (by simp)]
+  · rw [Fintype.sum_eq_single a (fun c hc ↦ by simp [diagCollapseGauge, ha, Ne.symm hc])]
     simp [diagCollapseGauge, diagCollapseGaugeInv, ha]
 
 private theorem diagCollapseGauge_rankOne_mul_inv [NeZero D₀] {S : Finset (Fin D₀)} (h0 : 0 ∈ S)
@@ -104,13 +111,12 @@ private theorem diagCollapseGauge_rankOne_mul_inv [NeZero D₀] {S : Finset (Fin
       (diagCollapseGauge S *
           Matrix.of (fun u v : Fin D₀ ↦ if v ∈ S ∧ u = x then (1 : ℂ) else 0)) p r =
         if r ∈ S then diagCollapseGauge S p x else 0 := fun p r ↦ by
-    rw [Matrix.mul_apply, Finset.sum_eq_single x (fun c _ hc ↦ by simp [hc]) (by simp)]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single x (fun c hc ↦ by simp [hc])]
     by_cases hr : r ∈ S <;> simp [hr]
   rw [Matrix.mul_apply]; simp_rw [hPM]
   by_cases hb : b = 0
   · subst hb
-    rw [Finset.sum_eq_single (0 : Fin D₀) (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc])
-      (by simp)]
+    rw [Fintype.sum_eq_single (0 : Fin D₀) (fun c hc ↦ by simp [diagCollapseGaugeInv, hc])]
     simp [diagCollapseGaugeInv, h0]
   · rw [ite_eq_right (fun h ↦ absurd h hb)]
     by_cases hbS : b ∈ S
@@ -224,21 +230,32 @@ private theorem finProdFin_div_mod {m n : ℕ} (x : Fin (m * n)) :
     finProdFinEquiv (x.divNat, x.modNat) = x :=
   finProdFinEquiv.apply_symm_apply x
 
-private theorem divNat_finProdFin {m n : ℕ} (a : Fin m) (b : Fin n) :
-    (finProdFinEquiv (a, b)).divNat = a :=
-  congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (a, b))
+private theorem eq_finProdFinEquiv_diag_iff {m : ℕ} {p : Fin (m * m)} (hp : p.divNat = p.modNat)
+    (x : Fin m) : p = finProdFinEquiv (x, x) ↔ x = p.modNat := by
+  nth_rewrite 1 [← finProdFin_div_mod p]
+  simp [hp, eq_comm]
 
-private theorem modNat_finProdFin {m n : ℕ} (a : Fin m) (b : Fin n) :
-    (finProdFinEquiv (a, b)).modNat = b :=
-  congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (a, b))
-
-private def tripleEquiv (d : ℕ) : (Fin d × Fin d) × Fin d ≃ Fin (d * d * d) :=
+/-- A triple of labels in `Fin d` as one label. -/
+def tripleEquiv (d : ℕ) : (Fin d × Fin d) × Fin d ≃ Fin (d * d * d) :=
   (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin d))).trans finProdFinEquiv
 
 private theorem tripleEquiv_symm_eq {d : ℕ} (x : Fin (d * d * d)) :
     tripleEquiv d ((x.divNat.divNat, x.divNat.modNat), x.modNat) = x := by
   simp only [tripleEquiv, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
     Prod.map_apply, finProdFin_div_mod]
+
+/-- The exchange of the first two labels of a triple. -/
+private def tripleSwapEquiv (d : ℕ) : Equiv.Perm (Fin (d * d * d)) :=
+  (tripleEquiv d).symm.trans
+    ((Equiv.prodCongr (Equiv.prodComm _ _) (Equiv.refl _)).trans (tripleEquiv d))
+
+private theorem ancillaSwapMatrix_eq_permMatrix (d : ℕ) :
+    ancillaSwapMatrix d d = (tripleSwapEquiv d).permMatrix ℂ := by
+  ext a b
+  obtain ⟨⟨⟨i₁, i₂⟩, ia⟩, rfl⟩ := (tripleEquiv d).surjective a
+  obtain ⟨⟨⟨j₁, j₂⟩, ja⟩, rfl⟩ := (tripleEquiv d).surjective b
+  simp [ancillaSwapMatrix, tripleSwapEquiv, tripleEquiv, Equiv.Perm.permMatrix,
+    PEquiv.toMatrix_apply, ite_and, and_comm]
 
 private def assocTripleEquiv (d : ℕ) : Fin d × (Fin d × Fin d) ≃ Fin (d * d * d) :=
   (Equiv.prodAssoc (Fin d) (Fin d) (Fin d)).symm.trans (tripleEquiv d)
@@ -251,7 +268,9 @@ private def configTripleEquiv (N d : ℕ) :
   left_inv p := by ext n <;> simp [tripleEquiv]
   right_inv σ := funext fun n ↦ tripleEquiv_symm_eq (σ n)
 
-private def crossPairEquiv (N d : ℕ) :
+/-- Physical configurations of the triple shift, regrouped into the middle factors and the pairs
+that cross a bond. -/
+def crossPairEquiv (N d : ℕ) :
     (Fin N → Fin (d * d * d)) ≃ (Fin N → Fin d) × (Fin N → Fin d × Fin d) where
   toFun σ :=
     (fun n ↦ (σ n).divNat.modNat,
@@ -265,7 +284,7 @@ private def crossPairEquiv (N d : ℕ) :
     · simp [tripleEquiv]
     · dsimp only [tripleEquiv]
       simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
-        divNat_finProdFin, Equiv.symm_apply_apply]
+        MPSTensor.finProdFinEquiv_divNat, Equiv.symm_apply_apply]
 
 /-- The nearest-neighbor crossed two-spin gate layer acting on `(a_n, s₁_{n+1})` with `G` at
 every site `n` and the identity on the second physical species.
@@ -357,10 +376,10 @@ private theorem ancillaLocalPath_one_apply (d : ℕ) (i₁ i₂ ia j₁ j₂ ja 
       Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.swapPath_one, Matrix.swapMatrix_apply]
     by_cases h₁ : i₁ = k₁ <;> by_cases h₂ : i₂ = ka <;> by_cases h₃ : ia = k₂ <;> simp [h₁, h₂, h₃]
   rw [ancillaLocalPath, hswap1, Matrix.mul_apply,
-    Finset.sum_eq_single (tripleEquiv d ((i₁, ia), i₂)) (fun k _ hk ↦ by
+    Fintype.sum_eq_single (tripleEquiv d ((i₁, ia), i₂)) (fun k hk ↦ by
       obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k; rw [h2a]
       have hne : ¬(i₁ = k₁ ∧ i₂ = ka ∧ ia = k₂) := by rintro ⟨rfl, rfl, rfl⟩; exact hk rfl
-      simp [hne]) (by simp), h2a]
+      simp [hne]), h2a]
   simp only [tripleEquiv, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
     Prod.map_apply, physicalIdMatrix_apply, shiftPhysicalSwap_apply, and_self, ↓reduceIte, one_mul]
   by_cases h₁ : i₁ = j₂ <;> by_cases h₂ : i₂ = ja <;> by_cases h₃ : ia = j₁ <;> simp [h₁, h₂, h₃]
@@ -428,8 +447,8 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
     rw [mpo_apply_eq_prod_of_forced_bond _ σ τ g₀]
     · refine Finset.prod_congr rfl fun n _ ↦ ?_
       have hrot : n + 1 = finRotate N n := (finRotate_apply n).symm
-      simp only [ancillaCrossSandwich, g₀, hrot, divNat_finProdFin, modNat_finProdFin,
-        and_self, ↓reduceIte]
+      simp only [ancillaCrossSandwich, g₀, hrot, MPSTensor.finProdFinEquiv_divNat,
+        MPSTensor.finProdFinEquiv_modNat, and_self, ↓reduceIte]
     · intro g hg
       obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
       refine ⟨n, ?_⟩; simp only [ancillaCrossSandwich]
@@ -447,54 +466,66 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
           ancillaCrossLayer N d H) k τ =
         ancillaCrossLayer N d H
           (fun n ↦ tripleEquiv d (((k n).divNat.modNat, (k n).divNat.divNat), (k n).modNat))
-          τ := by
-    intro k
-    let k' : Fin N → Fin (d * d * d) := fun n ↦
-      tripleEquiv d (((k n).divNat.modNat, (k n).divNat.divNat), (k n).modNat)
-    rw [Matrix.mul_apply, Finset.sum_eq_single k' (fun m _ hm ↦ by
-        obtain ⟨n, hn⟩ := Function.ne_iff.mp hm
-        have h0 : (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) k m = 0 := by
-          rw [Matrix.piKronecker_apply]; refine Finset.prod_eq_zero (Finset.mem_univ n) ?_
-          rw [← tripleEquiv_symm_eq (k n), ← tripleEquiv_symm_eq (m n)]
-          simp only [ancillaSwapMatrix, tripleEquiv, Equiv.trans_apply, Equiv.prodCongr_apply,
-            Equiv.refl_apply, Prod.map_apply, physicalIdMatrix_apply, shiftPhysicalSwap_apply]
-          split_ifs with h12 h3
-          · exfalso; apply hn; rw [← tripleEquiv_symm_eq (m n)]
-            simp only [k', ← h12.1, ← h12.2, ← h3]
-          all_goals simp
-        rw [h0, zero_mul]) (by simp)]
-    have hswap : (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) k k' = 1 := by
-      rw [Matrix.piKronecker_apply]; refine Finset.prod_eq_one fun n _ ↦ ?_
-      nth_rewrite 1 [← tripleEquiv_symm_eq (k n)]
-      simp [k', ancillaSwapMatrix, tripleEquiv, physicalIdMatrix_apply, shiftPhysicalSwap_apply]
-    rw [hswap, one_mul]
+          τ := fun k ↦ by
+    rw [ancillaSwapMatrix_eq_permMatrix]
+    exact congrFun (Matrix.piKronecker_permMatrix_mulVec (fun _ : Fin N ↦ tripleSwapEquiv d)
+      fun m ↦ ancillaCrossLayer N d H m τ) k
   rw [Matrix.mul_assoc, Matrix.mul_apply]; simp_rw [hmid, ancillaCrossLayer_apply]
   rw [← (configTripleEquiv N d).sum_comp, Fintype.sum_prod_type, Fintype.sum_prod_type,
-    Finset.sum_eq_single (fun n ↦ (τ n).divNat.modNat) (fun k₁ _ hk₁ ↦
+    Fintype.sum_eq_single (fun n ↦ (τ n).divNat.modNat) (fun k₁ hk₁ ↦
       Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [configTripleEquiv, tripleEquiv, hk₁]) (by simp),
-    Finset.sum_eq_single (fun n ↦ (σ n).divNat.modNat) (fun k₂ _ hk₂ ↦
+        simp [configTripleEquiv, tripleEquiv, hk₁]),
+    Fintype.sum_eq_single (fun n ↦ (σ n).divNat.modNat) (fun k₂ hk₂ ↦
       Finset.sum_eq_zero fun _ _ ↦ by
-        simp [configTripleEquiv, tripleEquiv, Ne.symm hk₂]) (by simp),
+        simp [configTripleEquiv, tripleEquiv, Ne.symm hk₂]),
     Fintype.prod_sum]
   refine Finset.sum_congr rfl fun ka _ ↦ ?_
   simp [configTripleEquiv, tripleEquiv, Finset.prod_mul_distrib]
 
 /-! ### The two symmetric paths and their endpoint reductions -/
 
+/-- The crossed-swap sandwich between one-site matrices `P` and `P'`. -/
+private noncomputable def ancillaSandwich (d : ℕ) (P : Matrix (Fin (d * d * d)) (Fin (d * d * d)) ℂ)
+    (G G' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    (P' : Matrix (Fin (d * d * d)) (Fin (d * d * d)) ℂ) :
+    MPOTensor (d * d * d) ((d * d) * (d * d)) :=
+  braRightMul (ketLeftMul (ancillaCrossSandwich d G G') P) P'
+
 private noncomputable def ancillaDaggerPath (d : ℕ) (x : ℝ) :
     MPOTensor (d * d * d) ((d * d) * (d * d)) :=
-  braRightMul
-    (ketLeftMul (ancillaCrossSandwich d (Matrix.swapPath d x) (Matrix.swapPath d x)ᴴ)
-      (ancillaLocalPath d x))
+  ancillaSandwich d (ancillaLocalPath d x) (Matrix.swapPath d x) (Matrix.swapPath d x)ᴴ
     (ancillaLocalPath d x)ᴴ
 
 private noncomputable def ancillaTransposePath (d : ℕ) (x : ℝ) :
     MPOTensor (d * d * d) ((d * d) * (d * d)) :=
-  braRightMul
-    (ketLeftMul (ancillaCrossSandwich d (Matrix.swapPath d x) (Matrix.swapPath d x)ᵀ)
-      (ancillaLocalPath d x))
+  ancillaSandwich d (ancillaLocalPath d x) (Matrix.swapPath d x) (Matrix.swapPath d x)ᵀ
     (ancillaLocalPath d x)ᵀ
+
+private theorem mpo_ancillaSandwich (d : ℕ) (P P' : Matrix (Fin (d * d * d)) (Fin (d * d * d)) ℂ)
+    (G G' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (N : ℕ) [NeZero N] :
+    mpo (ancillaSandwich d P G G' P') N =
+      (Matrix.piKronecker fun _ : Fin N ↦ P) * (ancillaCrossLayer N d G *
+        ((Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) *
+          (ancillaCrossLayer N d G' * Matrix.piKronecker fun _ : Fin N ↦ P'))) := by
+  simp only [ancillaSandwich, mpo_braRightMul, mpo_ketLeftMul, mpo_ancillaCrossSandwich,
+    Matrix.mul_assoc]
+
+private theorem isMPU_ancillaSandwich {d : ℕ}
+    {P P' : Matrix (Fin (d * d * d)) (Fin (d * d * d)) ℂ}
+    {G G' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
+    (hP : P ∈ Matrix.unitaryGroup (Fin (d * d * d)) ℂ)
+    (hG : G ∈ Matrix.unitaryGroup (Fin d × Fin d) ℂ)
+    (hG' : G' ∈ Matrix.unitaryGroup (Fin d × Fin d) ℂ)
+    (hP' : P' ∈ Matrix.unitaryGroup (Fin (d * d * d)) ℂ) :
+    IsMPU (ancillaSandwich d P G G' P') := fun N hN ↦ by
+  have : NeZero N := ⟨by omega⟩
+  rw [mpo_ancillaSandwich]
+  exact mul_mem (Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hP)
+    (mul_mem (ancillaCrossLayer_mem_unitaryGroup N d hG)
+      (mul_mem (Matrix.piKronecker_mem_unitaryGroup fun _ ↦
+          physicalIdMatrix_mem_unitaryGroup _ d (shiftPhysicalSwap_mem_unitaryGroup d))
+        (mul_mem (ancillaCrossLayer_mem_unitaryGroup N d hG')
+          (Matrix.piKronecker_mem_unitaryGroup fun _ ↦ hP'))))
 
 private theorem continuous_braRightMul_ketLeftMul {q D : ℕ} {T : Type*} [TopologicalSpace T]
     {M : T → MPOTensor q D} {P Q : T → Matrix (Fin q) (Fin q) ℂ}
@@ -505,12 +536,14 @@ private theorem continuous_braRightMul_ketLeftMul {q D : ℕ} {T : Type*} [Topol
 private theorem ancillaDaggerPath_zero (d : ℕ) :
     ancillaDaggerPath d 0 = ancillaCrossSandwich d 1 1 := by
   funext ⟨i, j⟩
-  simp [ancillaDaggerPath, ancillaLocalPath_zero, braRightMul, ketLeftMul, Matrix.one_apply]
+  simp [ancillaDaggerPath, ancillaSandwich, ancillaLocalPath_zero, braRightMul, ketLeftMul,
+    Matrix.one_apply]
 
 private theorem ancillaTransposePath_zero (d : ℕ) :
     ancillaTransposePath d 0 = ancillaCrossSandwich d 1 1 := by
   funext ⟨i, j⟩
-  simp [ancillaTransposePath, ancillaLocalPath_zero, braRightMul, ketLeftMul, Matrix.one_apply]
+  simp [ancillaTransposePath, ancillaSandwich, ancillaLocalPath_zero, braRightMul, ketLeftMul,
+    Matrix.one_apply]
 
 private theorem ancillaTransposePath_one (d : ℕ) :
     ancillaTransposePath d 1 = ancillaDaggerPath d 1 := by
@@ -519,83 +552,47 @@ private theorem ancillaTransposePath_one (d : ℕ) :
   simp only [ancillaTransposePath, ancillaDaggerPath, Matrix.swapPath_one, ← hs,
     ancillaLocalPath_one_conjTranspose_eq_transpose]
 
-private theorem transpose_mem_unitaryGroup {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) : Uᵀ ∈ Matrix.unitaryGroup ι ℂ := by
-  have h1 := Matrix.mem_unitaryGroup_iff.mp hU; rw [Matrix.star_eq_conjTranspose] at h1
-  rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
-  calc (Uᵀ)ᴴ * Uᵀ = (U * Uᴴ)ᵀ := (Matrix.transpose_mul U Uᴴ).symm
-    _ = 1 := by rw [h1, Matrix.transpose_one]
-
 private theorem ancillaDaggerPath_mem (d : ℕ) (x : ℝ) :
     IsMPU (ancillaDaggerPath d x) ∧
       IsInvariantUnderSymmetry (daggerSymmetry (Fin (d * d * d))) (ancillaDaggerPath d x) := by
+  have hP := ancillaLocalPath_mem_unitaryGroup d x
+  have hG := Matrix.swapPath_mem_unitaryGroup d x
+  refine ⟨isMPU_ancillaSandwich hP hG (Unitary.star_mem hG) (Unitary.star_mem hP), fun N hN ↦ ?_⟩
+  have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
   have hS : (ancillaSwapMatrix d d)ᴴ = ancillaSwapMatrix d d := by
     simp only [ancillaSwapMatrix, physicalIdMatrix_conjTranspose, shiftPhysicalSwap,
       Matrix.conjTranspose_permMatrix, Equiv.Perm.inv_def, bondPairSwapEquiv_symm]
-  have hmpo : ∀ (N : ℕ) [NeZero N], mpo (ancillaDaggerPath d x) N =
-      ((Matrix.piKronecker fun _ : Fin N ↦ ancillaLocalPath d x) *
-          ancillaCrossLayer N d (Matrix.swapPath d x)) *
-        (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) *
-        ((Matrix.piKronecker fun _ : Fin N ↦ ancillaLocalPath d x) *
-          ancillaCrossLayer N d (Matrix.swapPath d x))ᴴ := fun N _ ↦ by
-    simp only [ancillaDaggerPath, mpo_braRightMul, mpo_ketLeftMul, mpo_ancillaCrossSandwich,
-      Matrix.conjTranspose_mul, Matrix.conjTranspose_piKronecker, ancillaCrossLayer_conjTranspose,
-      Matrix.mul_assoc]
-  refine ⟨fun N hN ↦ ?_, fun N hN ↦ ?_⟩
-  · have : NeZero N := ⟨by omega⟩
-    have hU := mul_mem
-      (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦ ancillaLocalPath_mem_unitaryGroup d x)
-      (ancillaCrossLayer_mem_unitaryGroup N d (Matrix.swapPath_mem_unitaryGroup d x))
-    rw [hmpo N]
-    exact mul_mem (mul_mem hU (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦
-      physicalIdMatrix_mem_unitaryGroup _ d (shiftPhysicalSwap_mem_unitaryGroup d)))
-      (Unitary.star_mem hU)
-  · have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
-    change (mpo (ancillaDaggerPath d x) N)ᴴ = mpo (ancillaDaggerPath d x) N
-    rw [hmpo N]
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_piKronecker, hS, Matrix.mul_assoc]
+  change (mpo (ancillaDaggerPath d x) N)ᴴ = mpo (ancillaDaggerPath d x) N
+  simp only [ancillaDaggerPath, mpo_ancillaSandwich, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_piKronecker, ancillaCrossLayer_conjTranspose,
+    Matrix.conjTranspose_conjTranspose, hS, Matrix.mul_assoc]
 
 private theorem ancillaTransposePath_mem (d : ℕ) (x : ℝ) :
     IsMPU (ancillaTransposePath d x) ∧
       IsInvariantUnderSymmetry (transposeSymmetry (Fin (d * d * d)))
         (ancillaTransposePath d x) := by
+  have hP := ancillaLocalPath_mem_unitaryGroup d x
+  have hG := Matrix.swapPath_mem_unitaryGroup d x
+  refine ⟨isMPU_ancillaSandwich hP hG (Matrix.transpose_mem_unitaryGroup_iff.mpr hG)
+    (Matrix.transpose_mem_unitaryGroup_iff.mpr hP), fun N hN ↦ ?_⟩
+  have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
   have hS : (ancillaSwapMatrix d d)ᵀ = ancillaSwapMatrix d d := by
     simp only [ancillaSwapMatrix, physicalIdMatrix_transpose, shiftPhysicalSwap,
       Matrix.transpose_permMatrix, Equiv.Perm.inv_def, bondPairSwapEquiv_symm]
-  have hmpo : ∀ (N : ℕ) [NeZero N], mpo (ancillaTransposePath d x) N =
-      ((Matrix.piKronecker fun _ : Fin N ↦ ancillaLocalPath d x) *
-          ancillaCrossLayer N d (Matrix.swapPath d x)) *
-        (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) *
-        ((Matrix.piKronecker fun _ : Fin N ↦ ancillaLocalPath d x) *
-          ancillaCrossLayer N d (Matrix.swapPath d x))ᵀ := fun N _ ↦ by
-    simp only [ancillaTransposePath, mpo_braRightMul, mpo_ketLeftMul, mpo_ancillaCrossSandwich,
-      Matrix.transpose_mul, ancillaCrossLayer_transpose, Matrix.transpose_piKronecker,
-      Matrix.mul_assoc]
-  refine ⟨fun N hN ↦ ?_, fun N hN ↦ ?_⟩
-  · have : NeZero N := ⟨by omega⟩
-    have hU := mul_mem
-      (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦ ancillaLocalPath_mem_unitaryGroup d x)
-      (ancillaCrossLayer_mem_unitaryGroup N d (Matrix.swapPath_mem_unitaryGroup d x))
-    rw [hmpo N]
-    exact mul_mem (mul_mem hU (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦
-      physicalIdMatrix_mem_unitaryGroup _ d (shiftPhysicalSwap_mem_unitaryGroup d)))
-      (transpose_mem_unitaryGroup hU)
-  · have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
-    change (mpo (ancillaTransposePath d x) N)ᵀ = mpo (ancillaTransposePath d x) N
-    rw [hmpo N]
-    simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
-      Matrix.transpose_piKronecker, hS, Matrix.mul_assoc]
+  change (mpo (ancillaTransposePath d x) N)ᵀ = mpo (ancillaTransposePath d x) N
+  simp only [ancillaTransposePath, mpo_ancillaSandwich, Matrix.transpose_mul,
+    Matrix.transpose_piKronecker, ancillaCrossLayer_transpose, Matrix.transpose_transpose, hS,
+    Matrix.mul_assoc]
 
 private theorem ketLeftMul_shiftPhysicalSwap_apply' {d D : ℕ} (U : MPOTensor (d * d) D)
     (i₁ i₂ : Fin d) (j : Fin (d * d)) (α β : Fin D) :
     ketLeftMul U (shiftPhysicalSwap d) (finProdFinEquiv (i₁, i₂), j) α β =
       U (finProdFinEquiv (i₂, i₁), j) α β := by
   simp only [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single (finProdFinEquiv (i₂, i₁)) (fun k _ hk ↦ by
+  rw [Fintype.sum_eq_single (finProdFinEquiv (i₂, i₁)) (fun k hk ↦ by
       obtain ⟨⟨k₁, k₂⟩, rfl⟩ := finProdFinEquiv.surjective k
       have hne : ¬(i₁ = k₂ ∧ i₂ = k₁) := fun ⟨h1, h2⟩ ↦ hk (by simp [h1, h2])
-      simp [shiftPhysicalSwap_apply, hne]) (by simp)]
+      simp [shiftPhysicalSwap_apply, hne])]
   simp [shiftPhysicalSwap_apply]
 
 /-- Endpoint `x = 0`: `ancillaCrossSandwich d 1 1` reduces in `SameMPOSet` to the bond padding of
@@ -630,7 +627,7 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_zero (d : ℕ) [NeZero d] :
       (∑ ka : Fin d, (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (ia, q₁) (ka, s₁) *
         (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (ka, s₂) (ja, q₂)) =
         if ia = ja ∧ q₁ = s₁ ∧ q₂ = s₂ then 1 else 0 := fun ia ja q₁ q₂ s₁ s₂ ↦ by
-    rw [Finset.sum_eq_single ia (fun ka _ hka ↦ by simp [Matrix.one_apply, Ne.symm hka]) (by simp)]
+    rw [Fintype.sum_eq_single ia (fun ka hka ↦ by simp [Matrix.one_apply, Ne.symm hka])]
     simp only [Matrix.one_apply, Prod.mk.injEq, true_and]
     by_cases h1 : ia = ja <;> by_cases h2 : q₁ = s₁ <;> by_cases h3 : q₂ = s₂ <;>
       simp [h1, h2, h3, eq_comm]
@@ -652,22 +649,11 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_zero (d : ℕ) [NeZero d] :
     have hqeq : e (q', 0) = q' := Fin.ext (by simp [e, finProdFinEquiv])
     rw [hpeq, hqeq, htildeU₁]
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    simp only [ancillaCrossSandwich, hsum1, hp, hq]
-    by_cases hpf : p = f (i, j)
-    · subst hpf
-      simp only [f, modNat_finProdFin, true_and, and_self, ↓reduceIte]
-      by_cases h1 : i.divNat.divNat = j.divNat.modNat <;>
-        by_cases h2 : i.divNat.modNat = j.divNat.divNat <;>
-        by_cases h3 : i.modNat = j.modNat <;>
-        simp [h1, h2, h3, Ne.symm]
-    · rw [ite_eq_right (fun h ↦ absurd h hpf)]
-      refine ite_eq_right fun hc ↦ hpf ?_
-      calc p = finProdFinEquiv (p.divNat, p.modNat) := (finProdFin_div_mod p).symm
-        _ = finProdFinEquiv (p.modNat, p.modNat) := by rw [hp]
-        _ = finProdFinEquiv (i.divNat, i.divNat) := by
-            have hpm : p.modNat = i.divNat := by
-              rw [← finProdFin_div_mod p.modNat, ← finProdFin_div_mod i.divNat, hc.1, hc.2.2.2]
-            rw [hpm]
+    have hpm (x : Fin (d * d)) : x = p.modNat ↔
+        x.divNat = p.modNat.divNat ∧ x.modNat = p.modNat.modNat := by
+      rw [← finProdFinEquiv.symm.injective.eq_iff]; exact Prod.ext_iff
+    simp only [ancillaCrossSandwich, hsum1, hp, hq, f, eq_finProdFinEquiv_diag_iff hp, hpm]
+    grind
   exact joinedIn_sameMPOSet_collapseDiagRankOne e he0 S h0S f hf hvanish hdiag
 
 /-- Endpoint `x = 1`: `ancillaDaggerPath d 1` reduces in `SameMPOSet` to the bond padding of
@@ -691,25 +677,16 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
         ancillaCrossSandwich d (Matrix.swapMatrix d) (Matrix.swapMatrix d)
           (tripleEquiv d ((ia, i₁), i₂), tripleEquiv d ((ja, j₁), j₂)) α β := by
     intro i₁ i₂ ia j₁ j₂ ja α β
-    simp only [ancillaDaggerPath, Matrix.swapPath_one, Matrix.swapMatrix_conjTranspose,
-      braRightMul, ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single (tripleEquiv d ((ja, j₁), j₂)) (fun k _ hk ↦ by
-        obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k
-        have hne : ¬(j₁ = k₂ ∧ j₂ = ka ∧ ja = k₁) := fun ⟨h1, h2, h3⟩ ↦ hk (by simp [h1, h2, h3])
-        simp [Matrix.conjTranspose_apply, ancillaLocalPath_one_apply, hne]) (by simp)]
-    simp only [Matrix.conjTranspose_apply, ancillaLocalPath_one_apply, and_self, ↓reduceIte,
-      star_one, one_mul]
-    rw [Finset.sum_eq_single (tripleEquiv d ((ia, i₁), i₂)) (fun k _ hk ↦ by
-        obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k
-        have hne : ¬(i₁ = k₂ ∧ i₂ = ka ∧ ia = k₁) := fun ⟨h1, h2, h3⟩ ↦ hk (by simp [h1, h2, h3])
-        simp [ancillaLocalPath_one_apply, hne]) (by simp)]
-    simp [ancillaLocalPath_one_apply]
+    simp only [ancillaDaggerPath, ancillaSandwich, Matrix.swapPath_one,
+      Matrix.swapMatrix_conjTranspose, braRightMul, ketLeftMul, Matrix.sum_apply,
+      Matrix.smul_apply, smul_eq_mul, ← (tripleEquiv d).sum_comp, Fintype.sum_prod_type,
+      Matrix.conjTranspose_apply, ancillaLocalPath_one_apply]
+    simp [ite_and]
   have hsumS : ∀ i₂ j₂ q₁ q₂ s₁ s₂ : Fin d,
       (∑ ka : Fin d, Matrix.swapMatrix d (i₂, q₁) (ka, s₁) *
         Matrix.swapMatrix d (ka, s₂) (j₂, q₂)) =
         if i₂ = s₁ ∧ j₂ = s₂ ∧ q₁ = q₂ then 1 else 0 := fun i₂ j₂ q₁ q₂ s₁ s₂ ↦ by
-    rw [Finset.sum_eq_single q₁ (fun ka _ hka ↦ by simp [Matrix.swapMatrix_apply, Ne.symm hka])
-      (by simp)]
+    rw [Fintype.sum_eq_single q₁ (fun ka hka ↦ by simp [Matrix.swapMatrix_apply, Ne.symm hka])]
     simp only [Matrix.swapMatrix_apply]
     by_cases h1 : i₂ = s₁ <;> by_cases h2 : j₂ = s₂ <;> by_cases h3 : q₁ = q₂ <;>
       simp [h1, h2, h3, eq_comm]
@@ -721,7 +698,8 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
             j₁ = r.divNat ∧ i₁ = r.modNat ∧ i₂ = s.divNat ∧ j₂ = s.modNat then 1 else 0 := by
     intro i₁ i₂ ia j₁ j₂ ja p r q' s; rw [hW1_relabel]
     simp only [ancillaCrossSandwich, tripleEquiv, e, Equiv.trans_apply, Equiv.prodCongr_apply,
-      Equiv.refl_apply, Prod.map_apply, hsumS, divNat_finProdFin, modNat_finProdFin]
+      Equiv.refl_apply, Prod.map_apply, hsumS, MPSTensor.finProdFinEquiv_divNat,
+      MPSTensor.finProdFinEquiv_modNat]
     by_cases h1 : ia = p.divNat <;> by_cases h2 : ja = p.modNat <;>
       by_cases h3 : q'.divNat = q'.modNat <;> by_cases h4 : j₁ = r.divNat <;>
       by_cases h5 : i₁ = r.modNat <;> by_cases h6 : i₂ = s.divNat <;>
@@ -755,16 +733,8 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
     rw [hW1_apply, htildeU₂]
     have hmod : (tripleEquiv d ((i₁, i₂), ia)).modNat = ia := by simp [tripleEquiv]
-    by_cases hpf : p = f (tripleEquiv d ((i₁, i₂), ia), tripleEquiv d ((j₁, j₂), ja))
-    · subst hpf
-      simp only [f, hmod, divNat_finProdFin, modNat_finProdFin, true_and, hq, ↓reduceIte]
-      by_cases h2 : ia = ja <;> simp [h2, eq_comm]
-    · rw [ite_eq_right (fun h ↦ absurd h hpf)]
-      refine ite_eq_right fun hc ↦ hpf ?_
-      calc p = finProdFinEquiv (p.divNat, p.modNat) := (finProdFin_div_mod p).symm
-        _ = finProdFinEquiv (p.divNat, p.divNat) := by rw [← hp]
-        _ = finProdFinEquiv (ia, ia) := by rw [← hc.1]
-        _ = f (tripleEquiv d ((i₁, i₂), ia), tripleEquiv d ((j₁, j₂), ja)) := by simp [f, hmod]
+    simp only [f, hmod, eq_finProdFinEquiv_diag_iff hp, hp, hq]
+    grind
   exact joinedIn_sameMPOSet_collapseDiagRankOne e he0 S h0S f hf hvanish hdiag
 
 private theorem ancillaStrictEquiv_of_path (d : ℕ) [NeZero d]

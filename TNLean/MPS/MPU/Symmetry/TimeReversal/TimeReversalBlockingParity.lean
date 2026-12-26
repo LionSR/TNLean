@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 
 /-!
 # Blocking parity of the time-reversal sign
@@ -46,6 +47,8 @@ the source's. Documented in `docs/paper-gaps/mpu_time_reversal_blocking_parity_r
   a sitewise relabelling of the physical index.
 * `MPOTensor.TwoSiteStandardFormData.timeReversalSign_blocking_parity`: the proposition.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

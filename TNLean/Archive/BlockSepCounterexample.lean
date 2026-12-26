@@ -3,16 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.Basic
+module
+
+public import TNLean.MPS.Tensor.Words.Basic
+import QICLean.Kraus.Blocking
 
 /-!
-# Scratch counterexample for naive block separation
+# Counterexample to naive block separation
 
-This file records a concrete counterexample to the naive implication from the
-weighted MPV cancellation identity to per-block `SameMPV`. It is imported by
-neither `TNLean` nor `TNLean.Experimental`; it is retained only as documentary
-scratch material explaining why the naive separation statement is false.
+A concrete counterexample to the naive implication from the weighted MPV
+cancellation identity to per-block `SameMPV`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open MPTensor

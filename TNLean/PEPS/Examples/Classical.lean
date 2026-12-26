@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Data.Matrix.Basic
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.LinearAlgebra.Matrix.Defs
+import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Classical models: the Gibbs weights of a classical model as a PEPS
@@ -43,6 +46,7 @@ edge of the simple lattice graph. Documented in
 
 ## Main results
 
+* `TNLean.PEPS.sum_prod_classicalSiteTensor`: the contraction at every positive lattice size.
 * `TNLean.PEPS.stateCoeff_classicalPEPS`: the coefficient is $e^{-\beta H(\sigma)/2}$.
 * `TNLean.PEPS.normSq_stateCoeff_classicalPEPS`: its squared modulus is $e^{-\beta H(\sigma)}$.
 * `TNLean.PEPS.expectation_classicalPEPS`: diagonal expectation values are Gibbs averages.
@@ -53,6 +57,8 @@ edge of the simple lattice graph. Documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate
 
@@ -85,27 +91,16 @@ def classicalEnergy {width height : ℕ} [NeZero width] [NeZero height] (h : Fin
     (σ : TorusVertex width height → Fin q) : ℝ :=
   ∑ v : TorusVertex width height, (h (σ v) (σ (v.1 - 1, v.2)) + h (σ v) (σ (v.1, v.2 - 1)))
 
-variable (width height : ℕ) [NeZero width] [NeZero height]
-  [Fact (1 < width)] [Fact (1 < height)]
-
-/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2491–2493.
-The classical-model tensor at every site of the `width × height` torus. -/
-noncomputable def classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ) :
-    Tensor (torusGraph width height) q :=
-  torusSiteTensor (classicalSiteTensor β h)
-
-variable {width height} [Fact (2 < width)] [Fact (2 < height)]
-
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2483–2493.
-The classical-model PEPS on a torus has coefficient $e^{-\beta H(\sigma)/2}$ at `σ`: every
-bond contributes one factor $e^{-\beta h/2}$. Stated for width and height at least three (the
-module's scope restriction on the torus size). -/
-theorem stateCoeff_classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ)
-    (σ : TorusVertex width height → Fin q) :
-    stateCoeff (classicalPEPS width height β h) σ =
+The four-leg contraction of the classical-model tensor on every nonempty periodic lattice is
+$e^{-\beta H(\sigma)/2}$. Horizontal and vertical bonds are indexed separately, so the formula
+includes parallel bonds and self-loops at widths and heights one and two. -/
+theorem sum_prod_classicalSiteTensor {width height : ℕ} [NeZero width] [NeZero height]
+    (β : ℝ) (h : Fin q → Fin q → ℝ) (σ : TorusVertex width height → Fin q) :
+    (∑ hb : TorusVertex width height → Fin q, ∑ vb : TorusVertex width height → Fin q,
+      ∏ v, classicalSiteTensor β h (vb v) (hb v) (vb (v.1, v.2 - 1)) (hb (v.1 - 1, v.2)) (σ v)) =
       (Real.exp (-(β / 2 * classicalEnergy h σ)) : ℂ) := by
-  rw [classicalPEPS, stateCoeff_torusSiteTensor, Fintype.sum_eq_single σ,
-    Fintype.sum_eq_single σ]
+  rw [Fintype.sum_eq_single σ, Fintype.sum_eq_single σ]
   · have hsite : ∀ v : TorusVertex width height,
         classicalSiteTensor β h (σ v) (σ v) (σ (v.1, v.2 - 1)) (σ (v.1 - 1, v.2)) (σ v) =
           (Real.exp (-(β / 2 * (h (σ v) (σ (v.1 - 1, v.2)) +
@@ -125,6 +120,27 @@ theorem stateCoeff_classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ)
     obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
     exact Finset.sum_eq_zero fun vb _ =>
       Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2)
+
+variable (width height : ℕ)
+  [Fact (1 < width)] [Fact (1 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2491–2493.
+The classical-model tensor at every site of the `width × height` torus. -/
+noncomputable def classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ) :
+    Tensor (torusGraph width height) q :=
+  torusSiteTensor (classicalSiteTensor β h)
+
+variable {width height} [Fact (2 < width)] [Fact (2 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2483–2493.
+The classical-model PEPS on a torus has coefficient $e^{-\beta H(\sigma)/2}$ at `σ`: every
+bond contributes one factor $e^{-\beta h/2}$. Stated for width and height at least three (the
+module's scope restriction on the torus size). -/
+theorem stateCoeff_classicalPEPS (β : ℝ) (h : Fin q → Fin q → ℝ)
+    (σ : TorusVertex width height → Fin q) :
+    stateCoeff (classicalPEPS width height β h) σ =
+      (Real.exp (-(β / 2 * classicalEnergy h σ)) : ℂ) := by
+  rw [classicalPEPS, stateCoeff_torusSiteTensor, sum_prod_classicalSiteTensor]
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2483–2493.
 The product of the classical-model coefficient with its complex conjugate is the Gibbs

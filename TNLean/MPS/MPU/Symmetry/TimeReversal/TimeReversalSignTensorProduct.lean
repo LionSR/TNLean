@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
 import TNLean.MPS.MPU.Index.TensorProductIndex
@@ -23,6 +28,8 @@ Definition `def:equivalent-symmetry` (lines 1356--1366).
 * `MPOTensor.intrinsicTimeReversalSign_blockOp_tensorPhysicalId`: identity ancillas do not
   change the sign of any blocking.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

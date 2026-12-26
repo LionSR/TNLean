@@ -1,81 +1,18 @@
-\begin{definition}[Entrywise periodic $Z$-gauge ratio]\label{def:z_gauge_entry}
-    \lean{MPSTensor.zGaugeEntry}
-    \leanok
-    Given complex multiplicity entries $\mu,\nu$, define the entrywise
-    $Z$-gauge ratio by $z(\mu,\nu):=\mu/\nu$.
-\end{definition}
-
-\begin{lemma}[Matched powers imply root-of-unity ratio]\label{lem:z_gauge_entry_pow}
-    \lean{MPSTensor.zGaugeEntry_pow_eq_one_of_pow_eq}
-    \leanok
-    \uses{def:z_gauge_entry}
-    If $\mu^m=\nu^m$ and $\nu\neq 0$, then $z(\mu,\nu)^m=1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The power is $\mu^m/\nu^m$. The numerator equals the nonzero denominator.
-\end{proof}
-
-\begin{lemma}[Ratio rescales denominator back to numerator]\label{lem:z_gauge_entry_mul}
-    \lean{MPSTensor.zGaugeEntry_mul_right}
-    \leanok
-    \uses{def:z_gauge_entry}
-    If $\nu\neq 0$, then $z(\mu,\nu)\nu=\mu$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Substitute $z(\mu,\nu)=\mu/\nu$ and cancel $\nu\ne0$.
-\end{proof}
-
-\begin{definition}[Diagonal periodic $Z$-gauge matrix]\label{def:z_gauge_diagonal}
-    \lean{MPSTensor.zGaugeDiagonal}
-    \leanok
-    \uses{def:z_gauge_entry}
-    For matched multiplicity entries $(\mu_i)_i$ and $(\nu_i)_i$ on a finite
-    index type, define the diagonal matrix
-    $Z:=\diag\!(z(\mu_i,\nu_i))_i$.
-\end{definition}
-
-\begin{lemma}[Diagonal $Z$-gauge has finite order under matched powers]%
-    \label{lem:z_gauge_diagonal_pow}
-    \lean{MPSTensor.zGaugeDiagonal_pow_eq_one}
-    \leanok
-    \uses{def:z_gauge_diagonal,lem:z_gauge_entry_pow}
-    If $\mu_i^m=\nu_i^m$ and $\nu_i\neq 0$ for all~$i$, then $Z^m=\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-    A power of a diagonal matrix raises each diagonal entry to the same power.
-    Apply Lemma~\ref{lem:z_gauge_entry_pow} at each index.
-\end{proof}
-
-\begin{lemma}[Diagonal $Z$-gauge rescales diagonal multiplicities]\label{lem:z_gauge_diagonal_mul}
-    \lean{MPSTensor.zGaugeDiagonal_mul_diagonal}
-    \leanok
-    \uses{def:z_gauge_diagonal,lem:z_gauge_entry_mul}
-    Under $\nu_i\neq 0$ for all~$i$, one has
-    $Z\diag(\nu)=\diag(\mu)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Multiply the diagonal entries and apply Lemma~\ref{lem:z_gauge_entry_mul}.
-\end{proof}
-
 \begin{definition}[$Z$-gauge equivalence]
     \label{def:z_gauge_equiv}
     \lean{MPSTensor.ZGaugeEquiv}
     \leanok
     Let $A$ be an $m$-periodic irreducible tensor of bond dimension $D$.
-    A global finite-order intertwining relation is given by a matrix
-    $Z\in\MN{D}$ satisfying:
-    \begin{enumerate}
-        \item $Z$ commutes with every tensor matrix: $[A^i,Z]=0$
-              for all physical indices~$i$, and
-        \item $Z^m=\Id_D$.
-    \end{enumerate}
-    Two tensors $A,B$ are \emph{$Z$-gauge equivalent} if there exists
+    A \emph{$Z$-gauge transformation} for $A$ is a matrix
+    $Z\in\MN{D}$ with $Z^m=\Id_D$ that commutes with every tensor matrix,
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ A & Z }. \]
+    \end{tnmath}
+    Two tensors $A,B$ are \emph{$Z$-gauge equivalent} if there exist
     an invertible $Y$ and a $Z$-gauge transformation $Z$ for $A$ such that
-    $ZA^i=YB^iY^{-1}$ for all~$i$.
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ Y & B & Y^{-1} }. \]
+    \end{tnmath}
     Theorem~\ref{thm:periodic_ft} refines this global relation to block-multiplicity diagonal gauges $Z_j$.
 \end{definition}
 
@@ -83,10 +20,8 @@
     \label{rem:z_gauge_trivial_period1}
     \lean{MPSTensor.ZGaugeEquiv.of_period_one}
     \leanok
-    When $m=1$, the condition $Z^1=\Id$ forces $Z=\Id$,
-    so $Z$-gauge equivalence reduces to ordinary gauge equivalence
-    (Definition~\ref{def:gauge_equiv}).
-    Nontrivial $Z$-gauges can only appear when $m>1$.
+    For $m=1$ one has $Z=\Id$, and a $Z$-gauge equivalence is an ordinary gauge
+    equivalence (Definition~\ref{def:gauge_equiv}).
 \end{remark}
 
 \begin{lemma}[Blocking a $\Z_m$-gauge gives an ordinary gauge]
@@ -99,10 +34,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the $\Z_m$-gauge relation $ZA^i=YB^iY^{-1}$ with $Z^m=\Id$ and
-    $[A^i,Z]=0$, commuting one factor of $Z$ past each physical letter of a
-    length-$m$ blocked word collects the prefactor $Z^m=\Id$, leaving the
-    entire blocked word conjugated by the ordinary gauge $Y$.
+    In a product of $m$ letters the gauges $Y$ cancel, and the $m$ factors $Z$ meet and give $Z^m=\Id$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ Y & B & B & \cdots & B & Y^{-1} }
+             & = \tn{ Z & A & Z & A & \cdots & Z & A } \\
+             & = \tn{ Z^m & A & A & \cdots & A } = \tn{ A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Blocking a $\Z_m$-gauge preserves the MPV family]
@@ -115,7 +54,6 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:z_gauge_blockTensor_gauge_equiv} makes $A^{[m]}$ and
-    $B^{[m]}$ gauge equivalent, and gauge invariance of MPV families then
-    identifies their state vectors at every length.
+    Gauge equivalent tensors
+    (Lemma~\ref{thm:z_gauge_blockTensor_gauge_equiv}) have the same MPV family.
 \end{proof}

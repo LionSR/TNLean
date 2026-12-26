@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicRouting
-import TNLean.PEPS.Approximation.Routing.RoutedContraction
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+module
+
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicRouting
+public import TNLean.PEPS.Approximation.Routing.RoutedContraction
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Folding the dyadic routing into the genuine square
@@ -51,6 +52,8 @@ an arbitrary party network; they are verified for the compressed protocol networ
 * Polynomial-PEPS manuscript (Sept 24 2026), Lemma 8.2 `lem:routing`, its proof, and equation
   `eq:final-bond`, `07-assembly.tex:102–177`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex horizontalSquareLatticeEdge_coords
   squareLatticeEdge_horizontal_or_vertical squareLatticeGraph squareLatticeGraph_adj
@@ -211,7 +214,7 @@ def foldedRouting (hL : 0 < L) (N : PartyNetwork P Λ d) (A : DyadicPlacement P)
   route_adj ℓ i :=
     foldVertex_adj hL (linkRoute_lt hL A _ _ hgrid ℓ (by simp only [Fin.val_castSucc]; omega))
       (linkRoute_lt hL A _ _ hgrid ℓ (by simp only [Fin.val_succ]; omega))
-      (hvRoute_isUnitStep _ _ i.2)
+      (hvRoute_isUnitStep _ _ i.isLt)
 
 omit [DecidableEq Λ] in
 /-- **Lemma 8.2 (routing), folded congestion.** Under the dyadic hypotheses, every edge of the
@@ -240,12 +243,12 @@ theorem foldedRouting_card_traversal_le (hL : 0 < L) (N : PartyNetwork P Λ d)
       ((A.linkRoute N.src N.tgt t.1 (t.2 + 1)).1 + 1 < 2 * L ∧
         (A.linkRoute N.src N.tgt t.1 (t.2 + 1)).2 + 1 < 2 * L) ∧
       IsUnitStep (A.linkRoute N.src N.tgt t.1 t.2) (A.linkRoute N.src N.tgt t.1 (t.2 + 1)) :=
-    fun t => ⟨linkRoute_lt hL A _ _ hgrid t.1 t.2.2.le, linkRoute_lt hL A _ _ hgrid t.1 t.2.2,
-      hvRoute_isUnitStep _ _ t.2.2⟩
+    fun t => ⟨linkRoute_lt hL A _ _ hgrid t.1 t.2.isLt.le, linkRoute_lt hL A _ _ hgrid t.1 t.2.isLt,
+      hvRoute_isUnitStep _ _ t.2.isLt⟩
   rcases squareLatticeEdge_horizontal_or_vertical e with he | he
   · obtain ⟨hy, hx⟩ := horizontalSquareLatticeEdge_coords e he
-    let S := ({e.1.1.1.1, 2 * L - 3 - e.1.1.1.1} : Finset ℕ) ×ˢ
-      ({e.1.1.2.1, 2 * (L - 1) - e.1.1.2.1} : Finset ℕ)
+    let S := ({e.val.1.1.val, 2 * L - 3 - e.val.1.1.val} : Finset ℕ) ×ˢ
+      ({e.val.1.2.val, 2 * (L - 1) - e.val.1.2.val} : Finset ℕ)
     calc _ ≤ #(S.biUnion fun xy => ({t : Σ ℓ, Fin (A.linkLength N.src N.tgt ℓ) |
             IsUnitCrossing (A.linkRoute N.src N.tgt t.1 t.2)
               (A.linkRoute N.src N.tgt t.1 (t.2 + 1))
@@ -266,8 +269,8 @@ theorem foldedRouting_card_traversal_le (hL : 0 < L) (N : PartyNetwork P Λ d)
           exact Nat.mul_le_mul_right _ (card_pair_product_pair_le _ _ _ _)
       _ = 8 * (2 * c + 1) * B * Δ := by ring
   · obtain ⟨hx, hy⟩ := verticalSquareLatticeEdge_coords e he
-    let S := ({e.1.1.1.1, 2 * (L - 1) - e.1.1.1.1} : Finset ℕ) ×ˢ
-      ({e.1.1.2.1, 2 * L - 3 - e.1.1.2.1} : Finset ℕ)
+    let S := ({e.val.1.1.val, 2 * (L - 1) - e.val.1.1.val} : Finset ℕ) ×ˢ
+      ({e.val.1.2.val, 2 * L - 3 - e.val.1.2.val} : Finset ℕ)
     calc _ ≤ #(S.biUnion fun xy => ({t : Σ ℓ, Fin (A.linkLength N.src N.tgt ℓ) |
             IsUnitCrossing (A.linkRoute N.src N.tgt t.1 t.2)
               (A.linkRoute N.src N.tgt t.1 (t.2 + 1))

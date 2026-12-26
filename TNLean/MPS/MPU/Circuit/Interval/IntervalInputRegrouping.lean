@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
-import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
-import QICLean.Circuit.Protocol.ZeroRegister.Projection
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
 
 /-!
 # The actual initialized input of an interval merge
@@ -36,6 +37,8 @@ invariant. All outside logical configurations remain unrestricted.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -239,15 +242,7 @@ theorem intervalJointInputEmbedding_eq_parent_input {d D N : ℕ} [NeZero d]
     intervalJointInputEmbedding (d := d) (D := D) j m k hjm hmk p =
       minimalIntervalInputEmbedding (D := D) j.val k.val
         (intervalJointInputConfigEquiv j m k hjm hmk p) := by
-  apply (placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).injective
-  change (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      (intervalJointInputEmbedding j m k hjm hmk p) =
-    (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      ((placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).symm
-        (intervalInputEmbedding j.val k.val (joinCutInterval j.val m.val k.val p.1.1 p.1.2),
-          Equiv.arrowCongr (intervalJointRemainingSiteEquiv j m k hjm hmk)
-            (Equiv.refl (Fin d)) p.2))
-  rw [Equiv.apply_symm_apply]
+  rw [minimalIntervalInputEmbedding, placedBasisEmbedding_apply, Equiv.eq_symm_apply]
   apply Prod.ext
   · rw [placedConfigEquiv_fst]
     funext i
@@ -346,11 +341,7 @@ theorem mem_range_minimalIntervalInputEmbedding_iff {d D N : ℕ} [NeZero d]
       x (logicalSiteEquivFin d D N (Sum.inl s.val))
     let z : OutsidePlacedConfig d (intervalPacketSites d D N j k) := fun s ↦ x s.val
     refine ⟨(w, z), ?_⟩
-    apply (placedConfigEquiv d (intervalPacketSites d D N j k)).injective
-    change (placedConfigEquiv d (intervalPacketSites d D N j k))
-        ((placedConfigEquiv d (intervalPacketSites d D N j k)).symm
-          (intervalInputEmbedding j k w, z)) = _
-    rw [Equiv.apply_symm_apply]
+    rw [minimalIntervalInputEmbedding, placedBasisEmbedding_apply, Equiv.symm_apply_eq]
     apply Prod.ext
     · rw [placedConfigEquiv_fst]
       funext i
@@ -364,6 +355,7 @@ theorem mem_range_minimalIntervalInputEmbedding_iff {d D N : ℕ} [NeZero d]
         exact dite_eq_left hs
       · exact (hx (Sum.inr a) ⟨hs, ⟨a, rfl⟩⟩).symm
     · rw [placedConfigEquiv_snd]
+      rfl
 
 /-- The canonical initialized interval input and the concrete zero-flag inclusion have the same
 range. This identifies the actual selected input subspace.
@@ -475,7 +467,7 @@ theorem minimalIntervalJointInitializedChildColumns_of_supported_individual {d D
       (CFC.sqrt (P m)) (CFC.sqrt (dualGramMetric (P k))))
     (by rwa [image_univ_intervalPacketSites])
         (by rwa [image_univ_intervalPacketSites]) hX hY using 1
-  all_goals congr!
+  congr!
 
 
 end MPUCircuit

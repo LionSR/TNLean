@@ -3,14 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 import TNLean.MPS.MPDO.Purification.PureRFPSAL
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Ambient blocks for the rank-one neighboring-trace obstruction
@@ -27,14 +36,16 @@ of the CPSV16 form
 The module also embeds the already-constructed left-canonical normal
 representative without repeating its Perron--Frobenius argument.
 
-Every definition and result here is project-derived auxiliary counterexample
-infrastructure, not an assertion of arXiv:1606.00608. The factorization above
+Every definition and result here is an auxiliary step of a counterexample
+derived in this project, not an assertion of arXiv:1606.00608. The factorization above
 is Theorem 4.9(iv), equations `tralktrrk` and `PsiPhi`, lines 864--888; its
 Appendix-C form is given at lines 1383--1401, derived in Lemma `SALZCL` at
 lines 1484--1499, and used in Proposition `prop2to3` at lines 1740--1782.
 Lines 217--246 and 1628--1665 provide only the normal-block, coefficient, and
 simple-biCF context.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -50,12 +61,18 @@ coordinates of the five-dimensional physical space. -/
 def physicalInclusion : Matrix (Fin 5) (Fin 4) ℂ :=
   fun i p ↦ if i.val = p.val then 1 else 0
 
+private lemma physicalInclusion_apply (i : Fin 5) (p : Fin 4) :
+    physicalInclusion i p = if i = p.castSucc then 1 else 0 := by
+  simp only [physicalInclusion, Fin.ext_iff, Fin.val_castSucc]
+
 /-- The literal coordinate inclusion is an isometry. -/
 theorem physicalInclusion_isometry :
     physicalInclusionᴴ * physicalInclusion = 1 := by
   ext p q
-  fin_cases p <;> fin_cases q <;>
-    norm_num [physicalInclusion, Matrix.mul_apply, Fin.sum_univ_five]
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, physicalInclusion_apply,
+    apply_ite (star : ℂ → ℂ), star_one, star_zero, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.one_apply,
+    (Fin.castSucc_injective 4).eq_iff]
 
 /-- The projection onto the first four ambient physical coordinates. -/
 def obstructionPhysicalSupport : Matrix (Fin 5) (Fin 5) ℂ :=
@@ -69,9 +86,10 @@ theorem tensor_physicalSupportProj_eq_one :
   have hSlice : physicalSlice tensor (0 : Fin 2) (0 : Fin 2) =
       (1 / 4 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing,
-        Matrix.vecMulVec]
+    by_cases h : i = j
+    · subst h
+      fin_cases i <;> simp [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing]
+    · simp [physicalSlice, tensor, h]
   have hFix := physicalSupportProj_mul_physicalSlice tensor
     (0 : Fin 2) (0 : Fin 2)
   rw [hSlice, Matrix.mul_smul, Matrix.mul_one] at hFix
@@ -226,10 +244,10 @@ theorem terminalPhysicalInclusion_isometry :
   norm_num [terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_five]
 
 /-- The scalar product-state MPO before inclusion into the ambient coordinate. -/
-private noncomputable def terminalSource : MPOTensor 1 1 :=
+noncomputable def terminalSource : MPOTensor 1 1 :=
   doubledTensor (MPSTensor.scalarUnitTensor (α := Fin 1))
 
-@[simp] private theorem terminalSource_apply (i j : Fin 1) :
+@[simp] theorem terminalSource_apply (i j : Fin 1) :
     terminalSource (i, j) = 1 := by
   fin_cases i
   fin_cases j
@@ -247,15 +265,6 @@ private theorem scalarUnitTensor_transferMap_eq_id :
   fin_cases b
   simp [MPSTensor.scalarUnitTensor]
 
-private theorem terminalSource_transferMap_eq_id :
-    Kraus.mapLM terminalSource = LinearMap.id := by
-  apply LinearMap.ext
-  intro X
-  ext a b
-  fin_cases a
-  fin_cases b
-  simp [Fintype.sum_prod_type, terminalSource_apply]
-
 /-- The terminal bond-one block, supported exactly on ambient coordinate four. -/
 def terminalBlock : MPOTensor 5 1 :=
   changePhysicalBasis terminalPhysicalInclusion terminalSource
@@ -263,27 +272,6 @@ def terminalBlock : MPOTensor 5 1 :=
 /-- The projection onto ambient physical coordinate four. -/
 def terminalPhysicalSupport : Matrix (Fin 5) (Fin 5) ℂ :=
   terminalPhysicalInclusion * terminalPhysicalInclusionᴴ
-
-/-- The scalar source is one-site injective. -/
-private theorem terminalSource_isInjective : Kraus.IsInjective terminalSource := by
-  apply top_unique
-  intro X _hX
-  have hGenerator : terminalSource (0, 0) ∈
-      Submodule.span ℂ (Set.range terminalSource) :=
-    Submodule.subset_span (Set.mem_range_self (0, 0))
-  have hScalar := (Submodule.span ℂ (Set.range terminalSource)).smul_mem
-    (X 0 0) hGenerator
-  convert hScalar using 1
-  ext a b
-  fin_cases a
-  fin_cases b
-  simp [terminalSource_apply]
-
-/-- The terminal block is one-site injective. -/
-theorem terminalBlock_isInjective : Kraus.IsInjective terminalBlock :=
-  (isInjective_changePhysicalBasis_iff
-    terminalPhysicalInclusion terminalPhysicalInclusion_isometry terminalSource).2
-      terminalSource_isInjective
 
 /-- The terminal block is left-canonical. -/
 theorem terminalBlock_isLeftCanonical : MPTensor.IsLeftCanonical terminalBlock := by
@@ -295,8 +283,8 @@ theorem terminalBlock_isLeftCanonical : MPTensor.IsLeftCanonical terminalBlock :
 theorem terminalBlock_isNormalTensor : MPTensor.IsNormalTensor terminalBlock :=
   (isNormalTensor_changePhysicalBasis_iff
     terminalPhysicalInclusion terminalPhysicalInclusion_isometry terminalSource).2
-      (MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id terminalSource
-        terminalSource_transferMap_eq_id)
+      (MPSTensor.isNormalTensor_of_dim_one terminalSource
+        (by simp [Fintype.sum_prod_type, terminalSource_apply]))
 
 private theorem terminalSource_isMPDO : IsMPDO terminalSource := by
   intro N _hN
@@ -383,32 +371,53 @@ theorem terminalBlock_physicalSupportProj :
     terminalSource_physicalSupportProj]
   simp [terminalPhysicalSupport]
 
+/-- The obstruction physical support is the projection onto the coordinates other than `4`. -/
+private lemma obstructionPhysicalSupport_eq_diagonal :
+    obstructionPhysicalSupport = Matrix.diagonal fun i ↦ if i = 4 then 0 else 1 := by
+  ext i j
+  rw [obstructionPhysicalSupport, Matrix.mul_apply, Matrix.diagonal_apply]
+  have h : ∀ i j : Fin 5, (∑ p : Fin 4,
+      (if i = p.castSucc then 1 else 0) * (if j = p.castSucc then 1 else 0) : ℕ) =
+        if i = j then if i = 4 then 0 else 1 else 0 := by
+    decide
+  simp only [Matrix.conjTranspose_apply, physicalInclusion_apply, apply_ite (star : ℂ → ℂ),
+    star_one, star_zero]
+  exact_mod_cast h i j
+
+/-- The terminal physical support is the projection onto the coordinate `4`. -/
+private lemma terminalPhysicalSupport_eq_diagonal :
+    terminalPhysicalSupport = Matrix.diagonal fun i ↦ if i = 4 then 1 else 0 := by
+  ext i j
+  rw [terminalPhysicalSupport, Matrix.mul_apply, Matrix.diagonal_apply]
+  by_cases hi : i = 4 <;> by_cases hj : j = 4 <;>
+    simp [terminalPhysicalInclusion, hi, hj, eq_comm (a := (4 : Fin 5))]
+
 /-- The obstruction and terminal physical supports are orthogonal, in this order. -/
 theorem obstructionPhysicalSupport_mul_terminalPhysicalSupport :
     obstructionPhysicalSupport * terminalPhysicalSupport = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-- The terminal and obstruction physical supports are orthogonal, in the reverse order. -/
 theorem terminalPhysicalSupport_mul_obstructionPhysicalSupport :
     terminalPhysicalSupport * obstructionPhysicalSupport = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-- The obstruction and terminal physical supports resolve the ambient identity. -/
 theorem obstructionPhysicalSupport_add_terminalPhysicalSupport :
     obstructionPhysicalSupport + terminalPhysicalSupport = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_add, ← Matrix.diagonal_one]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-! ## The two-block BNT canonical form -/
 

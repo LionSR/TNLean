@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+module
+
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Cluster state as the `Z₂ × Z₂` SPT fixed point
@@ -27,7 +30,7 @@ representation of the fixed-point tensor has a non-trivial class.
 prints, `A^{ab}_{xy} = e^{i(ω(a,x) + φ(b))} δ_{y,ax}`, whose letters commute with the printed
 gauges, so it is not normal and cannot equal the injective blocked cluster tensor.  The
 comparison here uses the dimer fixed point `D^{-1/2} |a⟩⟨b|` of
-`TNLean.MPS.Symmetry.SPTFixedPoint`, which the printed claims describe; documented in
+`TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint`, which the printed claims describe; documented in
 `docs/paper-gaps/rmp_spt_fixed_point_tensor.tex`.
 
 ## Main definitions
@@ -47,6 +50,8 @@ comparison here uses the dimer fixed point `D^{-1/2} |a⟩⟨b|` of
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
 
 /-!
@@ -15,6 +16,8 @@ commutation from intertwiners on the virtual coordinates. The argument
 cancels only the nonzero complementary product of site projections; it does
 not require the full product site map to be surjective.
 -/
+
+@[expose] public section
 
 open ManyBody (exists_place_commutator_union)
 

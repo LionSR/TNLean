@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
 import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
 # The central birth as a change of the main sheet
@@ -26,6 +31,8 @@ Proposition 3.4 through `IsAngularScale`:
   (lines 155–160), the point treatment and the bulk operations (lines 328–387 and 440–445);
   Lemma 6.5 `lem:birth`, `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)
@@ -121,7 +128,7 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
   have hTfar : ∀ z, IsTrueVertex fb z → ∀ p, fb p ≠ fa p → 2 * ε₀ * t < dist z p :=
     fun z hz p hp => by
       have := hfar z (hfb.isTrueVertex hz) p (hfb.ne_subset_closure hfa hp)
-      nlinarith [angularConstant_pos]
+      nlinarith only [ht, hε2, hδ, this]
   have hTdiam : ∀ p p', fb p ≠ fa p → fb p' ≠ fa p' → dist p p' ≤ Bl.n := fun p p' hp hp' => by
     have hsub : ∀ x, fb x ≠ fa x → x - d ∈ closedSquare Bl.n := fun x hx =>
       closure_minimal (Bl.central_treated_ne_subset t) (isClosed_Icc.prod isClosed_Icc)
@@ -134,6 +141,8 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
   have hVV : Va = Vb := Finset.ext fun z => by rw [hma, hmb, hV]
   set T : Finset (SquareLatticeVertex L L) :=
     Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
+  have hT : ∀ x ∈ T, fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := fun x hx =>
+    (Finset.mem_filter.1 hx).2
   have hafter : guideFrame (cellCenterPos L) q fa own guidePlaceholder rank Va
       (suppliedPatch P _ hr) hda =
       (guideFrame (cellCenterPos L) q fb own guidePlaceholder rank Vb
@@ -149,19 +158,14 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
     ((1 : ℝ), (1 : ℝ)) ht.le htn hnL hε2 hfb hfa (fun z hz => (hmb z).1 hz)
     (fun z _ => ⟨suppliedPatch_center P hr z, by simp⟩) (T := T)
     (Q := own Bl.finalLabel)
-    (fun x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      rw [(hkey _ hx').1])
+    (fun x hx => by rw [(hkey _ (hT x hx)).1])
     (disjoint_outerHoles_guideFrame (g := fb) (V := Vb) (hV := hdb)
       (T := T) fun z hz x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
       simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
-        hTfar z ((hmb z).1 hz) _ hx')
-    (fun x hx y hy => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
-      exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left (ht.le.trans htn) hA₀))
-    (fun x hx => by simpa [T] using hx)
+        hTfar z ((hmb z).1 hz) _ (hT x hx))
+    (fun x hx y hy => (hTdiam _ _ (hT x hx) (hT y hy)).trans
+      (le_mul_of_one_le_left (ht.le.trans htn) hA₀))
+    hT
   refine ⟨w.toOriginalCircuit hw, (Word.isBoundedChange_toOriginalCircuit hw hu hs hK
     (by exact herr)).mono ?_ le_rfl le_rfl le_rfl,
     w.isSourceBounded_toOriginalCircuit_of_one_le hw hrs⟩
@@ -185,40 +189,42 @@ theorem centralBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 4 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ))
     {S : Set (ProtocolParty k)}
-    (hPS : labelParty R (protocolLevelLabels k R.1.1 done R.1.index) ∈ S)
-    (hQS : labelParty R (newParty Sum.inl R.1.1 R.1.index) ∈ S)
+    (hPS : labelParty R (protocolLevelLabels k R.val.1 done R.val.index) ∈ S)
+    (hQS : labelParty R (newParty Sum.inl R.val.1 R.val.index) ∈ S)
     {r K rs : ℕ} (hK : 1 ≤ K) (hrs : 1 ≤ rs) :
     HasFrameChange Ω
-      (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) (cornerBlocks R.1.index)
-        (protocolLevelLabels k R.1.1 done R.1.index)
-        (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-          (protocolLevelLabels k R.1.1 done) R.1.index (newParty Sum.inl R.1.1 R.1.index)).guide)
-      (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) (cornerBlocks R.1.index)
-        (protocolLevelLabels k R.1.1 done R.1.index)
-        (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-          (protocolLevelLabels k R.1.1 done) R.1.index
-          (newParty Sum.inl R.1.1 R.1.index)).centralGuide) S r K rs
+      (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) (cornerBlocks R.val.index)
+        (protocolLevelLabels k R.val.1 done R.val.index)
+        (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+          (protocolLevelLabels k R.val.1 done) R.val.index
+            (newParty Sum.inl R.val.1 R.val.index)).guide)
+      (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) (cornerBlocks R.val.index)
+        (protocolLevelLabels k R.val.1 done R.val.index)
+        (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+          (protocolLevelLabels k R.val.1 done) R.val.index
+          (newParty Sum.inl R.val.1 R.val.index)).centralGuide) S r K rs
       ((L : ℝ) ^ (-30 : ℤ)) := by
   have hr := hc.treatedRadius_bounds hL
-  have hn : (0 : ℝ) < 2 ^ (R.1.1 : ℕ) := by positivity
+  have hn : (0 : ℝ) < 2 ^ (R.val.1 : ℕ) := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < D * Real.log L := mul_pos hc.D_pos hℓ
   have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
     have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
-    (Or.inl rfl) (cornerBlocks R.1.index) (protocolLevelLabels k R.1.1 done R.1.index)
+    (Or.inl rfl) (cornerBlocks R.val.index) (protocolLevelLabels k R.val.1 done R.val.index)
   obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
-    (Or.inr (Or.inl rfl)) (cornerBlocks R.1.index) (protocolLevelLabels k R.1.1 done R.1.index)
+    (Or.inr (Or.inl rfl)) (cornerBlocks R.val.index) (protocolLevelLabels k R.val.1 done
+      R.val.index)
   rw [homogenize_cornerBlocks] at hfb hfa
   rw [hFb, hFa]
   exact centralBirth_hasFrameChange_of hD hLL hΩ hΩ₁ hm₀ hA₀ hc.a_le
-    (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index (newParty Sum.inl R.1.1 R.1.index))
-    (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index) ht rfl
-    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.1.1 : ℕ); nlinarith [hc.twenty_le_K₀, hlarge, ht])
+    (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index (newParty Sum.inl R.val.1 R.val.index))
+    (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index) ht rfl
+    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.val.1 : ℕ); nlinarith [hc.twenty_le_K₀, hlarge, ht])
     (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
     hε2 hfb hfa hmb hma P hr hdb hda _ rank hPS hQS hK hrs
 

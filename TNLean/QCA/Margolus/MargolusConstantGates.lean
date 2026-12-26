@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusCoherentCoordinates
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
+module
+
+public import TNLean.QCA.Margolus.MargolusCoherentCoordinates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
+import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
 
 /-!
 # One fixed pair of actual Margolus gates
@@ -25,10 +28,13 @@ positive integer; see
 `docs/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -41,14 +47,14 @@ lines 1199–1226. -/
 theorem coherentMargolusOutputRule_left
     (A : Matrix (Fin (supportAlgebraMatrixSize hω 0))
       (Fin (supportAlgebraMatrixSize hω 0)) ℂ) :
-    quasiLocalTranslation α (-2)
+    quasiLocalTranslation ℤ α (-2)
       (matrixToQuasiLocalObservable α (rightPair 0)
         (coherentMargolusOutputRule hω hcov (1 ⊗ₖ A))) =
       matrixToQuasiLocalObservable α (leftPair 0)
         ((evenSupportMatrixEquiv hω 0).symm A) := by
   have h := coherentMargolusOutputRule_kronecker hω hcov 1 A
   simp only [map_one, OneMemClass.coe_one, one_mul] at h
-  rw [h, ← quasiLocalTranslation_symm α 2, StarAlgEquiv.symm_apply_apply]
+  rw [h, ← quasiLocalTranslation_symm ℤ α 2, StarAlgEquiv.symm_apply_apply]
 
 /-- The same shifted output rule recovers the odd input factor directly.
 Source: Schumacher–Werner defBBq and bruleV, lines 980–1001 and 1199–1226. -/
@@ -72,7 +78,7 @@ theorem coherentMargolus_alternating_kronecker
       (Fin (supportAlgebraMatrixSize hω 1)) ℂ) :
     ω (matrixToQuasiLocalObservable α (evenPair 0)
       ((margolusInputRule hω 0).symm (A ⊗ₖ B))) =
-      quasiLocalTranslation α (-2)
+      quasiLocalTranslation ℤ α (-2)
           (matrixToQuasiLocalObservable α (rightPair 0)
             (coherentMargolusOutputRule hω hcov (1 ⊗ₖ A))) *
         matrixToQuasiLocalObservable α (rightPair 0)
@@ -93,7 +99,7 @@ noncomputable def constantMargolusGateRule
       (Fin (supportAlgebraMatrixSize hω 0) × Fin (supportAlgebraMatrixSize hω 1)) ℂ) :
     QuasiLocalAlgebra α :=
   ∑ i, ∑ j, K i j •
-    (quasiLocalTranslation α (-2)
+    (quasiLocalTranslation ℤ α (-2)
         (matrixToQuasiLocalObservable α (rightPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv α 1) (consecutivePairConfigEquiv α 1)
             (V * ((1 : Matrix (Fin (supportAlgebraMatrixSize hω 1))
@@ -104,13 +110,6 @@ noncomputable def constantMargolusGateRule
           (V * (Matrix.single i.2 j.2 (1 : ℂ) ⊗ₖ
             (1 : Matrix (Fin (supportAlgebraMatrixSize hω 0))
               (Fin (supportAlgebraMatrixSize hω 0)) ℂ)) * Vᴴ)))
-
-private theorem single_prod_eq_smul_kronecker
-    {p q : Type*} [DecidableEq p] [DecidableEq q]
-    (i j : p × q) (z : ℂ) :
-    Matrix.single i j z = z •
-      (Matrix.single i.1 j.1 (1 : ℂ) ⊗ₖ Matrix.single i.2 j.2 (1 : ℂ)) := by
-  rw [Matrix.single_kronecker_single, one_mul, Matrix.smul_single, smul_eq_mul, mul_one]
 
 private theorem constantMargolusGateRule_eq
     (V : Matrix (α × α)
@@ -150,11 +149,11 @@ theorem exists_fixed_margolus_unitary_gates :
         Matrix.reindex (consecutivePairConfigEquiv α 1) (consecutivePairConfigEquiv α 1)
           (V * B * Vᴴ)) ∧
       ∀ (t : ℤ) (A : Matrix (α × α) (α × α) ℂ),
-        ω (quasiLocalTranslation α t (matrixToQuasiLocalObservable α (evenPair 0)
+        ω (quasiLocalTranslation ℤ α t (matrixToQuasiLocalObservable α (evenPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv α 0) (consecutivePairConfigEquiv α 0) A))) =
-          quasiLocalTranslation α t (constantMargolusGateRule hω V (U * A * Uᴴ)) := by
-  let E := Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 1)
-  let F := (Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 0)).trans
+          quasiLocalTranslation ℤ α t (constantMargolusGateRule hω V (U * A * Uᴴ)) := by
+  let E := Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 1)
+  let F := (Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 0)).trans
     (margolusInputRule hω 0)
   let G := (coherentMargolusOutputRule hω hcov).trans E.symm
   obtain ⟨U, hU, hInput⟩ :=

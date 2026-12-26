@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -20,6 +23,8 @@ with `D^{2k} ≥ s`, the overlap of the sample, and the error of the filtered sa
 `D^{2k} ≥ s` gives `s ≤ D^{2k} ≤ D² s`, one factor of `D` above the source's `D^{2k} ≤ D s` in
 that case. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -69,17 +74,16 @@ theorem merge_rounds_lt_of_odd {D s j : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s)
 Auxiliary to ALVV, arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558. -/
 theorem merge_sample_overlap_lower {s Q M : ℕ} (hQ0 : 0 < Q) (hM : 1 ≤ M) (hQ : Q ≤ M * s) :
     (3 : ℝ) / (32 * M) ≤ (1 - (1 / 4 : ℝ)) * (min s Q : ℕ) / (8 * Q) := by
-  have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ0
   have hMR : (1 : ℝ) ≤ M := by exact_mod_cast hM
   rcases le_total Q s with hQs | hsQ
   · rw [min_eq_right hQs]
     rw [show (1 - (1 / 4 : ℝ)) * (Q : ℝ) / (8 * Q) = 3 / 32 by field_simp; ring]
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
+    linarith
   · rw [min_eq_left hsQ]
     have hQR' : (Q : ℝ) ≤ M * s := by exact_mod_cast hQ
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith
+    linarith
 
 /-- With a family of at most `B` operators (`2 ≤ B`), `c = ⌈log_B s⌉` rounds satisfy `1 ≤ c` and
 `s ≤ B^c ≤ B s`, giving node bound `B^c s ≤ B s²` for every `s ≥ 2`. Auxiliary to ALVV,
@@ -147,7 +151,6 @@ theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 
     ring
   have hlow := merge_sample_overlap_lower hQ0 hM hQM
   have hlow0 : (0 : ℝ) < 3 / (32 * M) := by
-    have : (0 : ℝ) < M := by exact_mod_cast hM
     positivity
   refine ⟨hlow0.trans_le hlow, ?_⟩
   have hMR : ((M : ℕ) : ℝ) = (B : ℝ) ^ (2 * k) * s := by simp only [M]; push_cast; ring
@@ -169,7 +172,6 @@ theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 
         div_le_div_of_nonneg_left (pow_nonneg hDelta k) (by positivity)
           (pow_le_pow_left₀ hlow0.le hlow 2)
     _ = (1024 / 9 : ℝ) * (Delta ^ k * ((M : ℕ) : ℝ) ^ 2) := by
-        have : (0 : ℝ) < M := by exact_mod_cast hM
         field_simp
         ring
     _ ≤ (1024 / 9 : ℝ) * (Delta ^ k * (B : ℝ) ^ (6 * k)) := by

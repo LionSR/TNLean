@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.PowerExponential
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exact thresholds for an assumed exponential error certificate
@@ -16,6 +19,8 @@ inhomogeneous MPS has this error rate, or that its actual optimal blocking scale
 Source context: arXiv:2307.01696, eq. (23) and the inhomogeneous remark after eq. (19).
 The source's numerical eq. (S42) is not a uniform rate theorem for all inhomogeneous chains.
 -/
+
+@[expose] public section
 
 namespace MPSPreparation
 
@@ -35,7 +40,7 @@ theorem mul_pow_mul_exp_neg_le_iff {K N ε r q : ℝ} {k : ℕ}
       rw [heq, Real.exp_log hε]
     _ ↔ _ := by
       rw [Real.exp_le_exp, div_le_iff₀ hr]
-      constructor <;> intro h <;> nlinarith
+      constructor <;> intro h <;> linarith
 
 /-- The least natural blocking scale satisfying the assumed scalar certificate is the
 natural ceiling of its exact logarithmic threshold. This is not a state-preparation lower

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCoordinateParentTransport
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyParentTransport
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyWeightPhysicalTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCoordinateParentTransport
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 
@@ -24,6 +28,8 @@ Neither a local-range comparison nor a parent-kernel identity is assumed.
 
 Source: SCP10, arXiv:1001.3807, Definition 4.5, Theorem 5.7, and Section 7.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

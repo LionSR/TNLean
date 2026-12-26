@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Initialization
-import TNLean.PEPS.Approximation.Frames.FrameRegisters
+module
+
+public import QICLean.Circuit.Party.Sheet.Initialization
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 
 /-!
 # The memory of several encoded frames
@@ -28,19 +30,12 @@ adjacent sheets (the lens exchange). Lifting the change to the whole stack, with
 sheets as spectators (`QuantumCircuit.Party.liftOne`, `QuantumCircuit.Party.liftTwo`), changes
 neither its gates nor its participants, and its reference error on the stack is at most its
 reference error on the frames it acts on, because the spectator factors have norm at most one
-(`EncodedFrame.norm_op_liftOne_stackRef_sub_le`, `EncodedFrame.norm_op_liftTwo_stackRef_sub_le`).
+(`06-geometry.tex`, lines 658–667).
 
 ## Main definitions
 
 * `EncodedFrame.framesSystem`, `EncodedFrame.stackRef`, `EncodedFrame.framesRef`,
   `EncodedFrame.pairRef`.
-
-## Main results
-
-* `EncodedFrame.norm_stackRef` : the norm of the reference vector is the product of the norms of
-  its factors.
-* `EncodedFrame.norm_op_liftOne_stackRef_sub_le`, `EncodedFrame.norm_op_liftTwo_stackRef_sub_le`:
-  the reference error of a lifted change.
 
 ## References
 
@@ -49,6 +44,8 @@ reference error on the frames it acts on, because the spectator factors have nor
   658–667 (initialization and the reference vectors); encoded frames, `05-frames.tex`,
   lines 71–96.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -90,14 +87,6 @@ abbrev pairRef (F₁ F₂ : Frame pos q Party) (Ω : EuclideanSpace ℂ (ι → 
     EuclideanSpace ℂ (Config fun p ↦ F₁.system p × F₂.system p) :=
   prodVec (F₁.regRef Ω) (F₂.regRef Ω)
 
-/-- The norm of the reference vector of several sheets is the product of the norms of the frame
-reference vectors and of the idle vector. -/
-theorem norm_stackRef (Ω : EuclideanSpace ℂ (ι → Fin q)) (Fs : List (Frame pos q Party))
-    {W : Party → Type} [∀ p, Fintype (W p)] (ξ : EuclideanSpace ℂ (Config W)) :
-    ‖stackRef Ω Fs ξ‖ = (Fs.map fun F ↦ ‖F.refVec Ω‖).prod * ‖ξ‖ := by
-  rw [stackRef, norm_stackVec]
-  simp only [Frame.norm_regRef]
-
 /-- Every factor of the reference vector of several sheets has norm at most one. -/
 theorem norm_stackRef_le {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
     (Fs : List (Frame pos q Party)) {W : Party → Type} [∀ p, Fintype (W p)]
@@ -105,34 +94,6 @@ theorem norm_stackRef_le {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω�
   norm_stackVec_le (fun F ↦ F.norm_regRef_le hΩ) ξ Fs
 
 variable {W : Party → Type} [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
-
-/-- **The reference error of a change of one sheet.** On the whole stack, the change takes the
-reference vector within the error it makes on its own sheet.
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 39–41 and 574–583. -/
-theorem norm_op_liftOne_stackRef_sub_le {F F' : Frame pos q Party}
-    (post : List (Frame pos q Party)) (c : OriginalCircuit F.system F'.system)
-    {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1) {ξ : EuclideanSpace ℂ (Config W)}
-    (hξ : ‖ξ‖ ≤ 1) (pre : List (Frame pos q Party)) :
-    ‖Matrix.toEuclideanLin (liftOne Frame.system W post c pre).op
-        (stackRef Ω (pre ++ F :: post) ξ) - stackRef Ω (pre ++ F' :: post) ξ‖ ≤
-      ‖Matrix.toEuclideanLin c.op (F.regRef Ω) - F'.regRef Ω‖ :=
-  QuantumCircuit.Party.norm_op_liftOne_stackVec_sub_le W post c
-    (fun F ↦ F.norm_regRef_le hΩ) hξ pre
-
-/-- **The reference error of a change of two adjacent sheets.** On the whole stack, the change
-takes the reference vector within the error it makes on its two sheets.
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 39–41 and 574–583. -/
-theorem norm_op_liftTwo_stackRef_sub_le {F₁ F₂ F₁' F₂' : Frame pos q Party}
-    (post : List (Frame pos q Party))
-    (c : OriginalCircuit (fun p ↦ F₁.system p × F₂.system p)
-      (fun p ↦ F₁'.system p × F₂'.system p))
-    {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1) {ξ : EuclideanSpace ℂ (Config W)}
-    (hξ : ‖ξ‖ ≤ 1) (pre : List (Frame pos q Party)) :
-    ‖Matrix.toEuclideanLin (liftTwo Frame.system W post c pre).op
-        (stackRef Ω (pre ++ F₁ :: F₂ :: post) ξ) - stackRef Ω (pre ++ F₁' :: F₂' :: post) ξ‖ ≤
-      ‖Matrix.toEuclideanLin c.op (pairRef F₁ F₂ Ω) - pairRef F₁' F₂' Ω‖ :=
-  QuantumCircuit.Party.norm_op_liftTwo_stackVec_sub_le W post c
-    (fun F ↦ F.norm_regRef_le hΩ) hξ pre
 
 end Reference
 

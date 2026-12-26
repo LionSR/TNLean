@@ -7,8 +7,17 @@ uses the earlier normalized standard form: the two diagonal blocks have
 unital transfer operators of spectral radius one, faithful trace-one dual
 fixed densities, and no other peripheral eigenvalues. Distinct blocks have
 mixed transfer spectral radius strictly below one. These conditions are
-needed for the asymptotic estimates and do not follow merely from the full
-perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
+needed for the asymptotic estimates.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{W_L}{mps, orange, left[blue]}
+    \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
+\end{tntensors}
 
 \begin{definition}[The finite two-wall trial]
     \label{def:uncle_two_wall_trial}
@@ -17,15 +26,18 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     \leanok
     \uses{def:uncle_boundary_space}
     For five consecutive words $u,v,w,x,y$, define the coefficient
-    \begin{align}
-        \operatorname{tr}\!\left(A(u)\,R(v)\,B(w)\,L(x)\,A(y)\right),
-    \end{align}
-    where $R(v)$ and $L(x)$ are the sums with one rectangular wall at each
-    position of their respective words. On a chain of
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=u & W_R : up[heavy]=v & B : up[heavy]=w & W_L : up[heavy]=x & A : up[heavy]=y } \]
+    \end{tnmath}
+    where $W_R(v)$ and $W_L(x)$ are the sums with one wall $R$, respectively $L$,
+    at each position of their words. On a chain of
     length $6N+1$ with $N\ge1$, choose consecutive segment lengths
     $N,N+1,2N-1,N+1,N$. In coordinates numbered from zero, the first wall
     ranges from $N$ through $2N$, and the second from $4N$ through $5N$.
-    Denote the resulting vector by $\phi_N$.
+    Denote the resulting vector by $\phi_N$; with the position of a site above its tensor,
+    \begin{tnmath}
+        \[ \phi_N = \sum_{j=N}^{2N}\sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coordinates of the two-wall trial]
@@ -64,17 +76,15 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     Fix all exterior physical letters, and vary two adjacent physical
     letters entirely inside either moving-wall interval. The resulting
     two-site vector is annihilated by the actual uncle local projector.
-    This algebraic cancellation requires neither perturbation injectivity
-    nor canonical normalization.
 \end{lemma}
 \begin{proof}\leanok
     Concatenation multiplies the single-wall coefficient words by the
-    bilinear product defining $S_n$. A fixed exterior contraction therefore
-    composes a linear functional with multiplication by the two fixed
-    exterior coefficient words. Trace duality represents that functional
-    by a boundary matrix, so its two-site range lies in $S_2$, the actual
-    local projector kernel. Reading the upper or lower rectangular block
-    gives the first or second wall interval, respectively. For the latter,
+    bilinear product defining $S_n$. By trace duality a fixed exterior is a boundary matrix, so the two-site range lies in $S_2=\ker h'_P$. The upper and the lower rectangular blocks are the two wall intervals:
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & R } + \tn{ h'_P & \\ R & B } = 0, \qquad\quad
+            \tn{ h'_P & \\ L & A } + \tn{ h'_P & \\ B & L } = 0 \]
+    \end{tnmath}
+    For the latter,
     the rectangular trace identity rotates the fixed exterior first wall
     around the trace. Each wall position is included in the moving sum.
 \end{proof}
@@ -83,6 +93,8 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     \label{lem:uncle_trial_four_bond_localization}
     \lean{MPSTensor.uncleTrialEndpointBonds,
         MPSTensor.uncleTrialEndpointBonds_card,
+        MPSTensor.mem_uncleTrialEndpointBonds_iff,
+        MPSTensor.uncleInteraction_twoWallTrial_contiguous_eq_zero,
         MPSTensor.uncleInteraction_trial_cyclicRestrict_eq_zero,
         MPSTensor.hamiltonian_uncleInteraction_trial_eq_sum_endpoints}
     \leanok
@@ -94,8 +106,8 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     \begin{align}
         H'_P\phi_N=\sum_{i\in E_N}(h'_P)_{i,i+1}\phi_N.
     \end{align}
-    This finite identity uses no perturbation injectivity or normalization
-    assumption and does not yet bound the surviving contributions.
+    More generally, a five-segment trial with arbitrary segment lengths is
+    annihilated by the local term of every bond contained in one segment.
 \end{lemma}
 \begin{proof}\leanok
     A nonwrapping pair outside the four endpoints lies entirely in one of
@@ -103,32 +115,22 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     preceding local cancellation with all exterior physical letters fixed.
     In a uniform segment the same fixed-exterior contraction is in the
     corresponding two-site parent space, which the uncle projector kills.
-    At the periodic cut, the first segment begins with the second local
-    letter and the last segment ends with the first local letter. Trace
-    cyclicity brings these two A letters together in their cyclic order,
-    giving the A-parent local space again. Expanding the actual finite
-    Hamiltonian and discarding these derived zero terms leaves precisely
-    the four displayed summands.
+    At the periodic cut, trace cyclicity brings the last and the first $A$ together, again in the $A$-parent space. The four displayed summands of $H'_P$ remain.
 \end{proof}
 
 \begin{lemma}[Norm partition through cyclic restrictions]
     \label{lem:cyclic_restriction_norm_partition}
     \lean{MPSTensor.cyclicWindowCfgEquiv,
         MPSTensor.cyclicWindowCfgEquiv_apply_window,
-        MPSTensor.cyclicCfg_cyclicWindowCfgEquiv,
+        MPSTensor.replaceWindow_cyclicWindowCfgEquiv,
         MPSTensor.sum_norm_sq_withLpMap_cyclicRestrictₗ,
         MPSTensor.inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ}
     \leanok
     \uses{def:parent_hamiltonian}
-    On a chain of length $T$, let $L\le T$ and choose a cyclic starting
-    site $i$. Splitting a physical configuration into its ordered window
-    and complement is a bijection. Consequently, for every full-chain vector $v$,
+    On a chain of length $T$, let $L\le T$ and choose a cyclic starting site $i$. For every full-chain vector $v$,
     \begin{align}
         \sum_\tau\|R_{i,\tau}v\|^2=d^L\|v\|^2.
     \end{align}
-    When $d>0$, multiplication by $d^{-L}$ gives an exact norm partition.
-    The unnormalized identity also includes zero physical dimension and
-    empty windows.
 \end{lemma}
 \begin{proof}\leanok
     Write each full exterior configuration as its old window label and
@@ -160,7 +162,6 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
         =d^{-2}\sum_{i\in E_N}\sum_\tau\|h'_P R_{i,\tau}\phi_N\|^2
         \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\phi_N\|^2.
     \end{align}
-    The latter finite bound does not yet assert the source's linear energy rate.
 \end{lemma}
 \begin{proof}\leanok
     The local interaction is an isometric conjugate of an orthogonal projector.
@@ -176,45 +177,65 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     \label{lem:uncle_trial_pinned_endpoint_residuals}
     \lean{MPSTensor.uncleDomainWallWord_append,
         MPSTensor.uncleTwoWallCoefficient_rotate,
-        MPSTensor.uncleInteraction_pin_upper_left,
-        MPSTensor.uncleInteraction_pin_upper_right,
-        MPSTensor.uncleInteraction_pin_lower_left,
-        MPSTensor.uncleInteraction_pin_lower_right,
-        MPSTensor.uncleInteraction_trial_pin_first_endpoint,
-        MPSTensor.uncleInteraction_trial_pin_second_endpoint,
-        MPSTensor.uncleInteraction_trial_pin_third_endpoint,
-        MPSTensor.uncleInteraction_trial_pin_fourth_endpoint,
-        MPSTensor.uncleTrialPinnedEndpointState,
-        MPSTensor.uncleInteraction_trial_eq_pinnedEndpointState,
-        MPSTensor.re_inner_hamiltonian_uncleInteraction_trial_le_pinnedEndpoint_norms}
+        MPSTensor.uncleTwoWallTrial_cast_split_first,
+        MPSTensor.uncleTwoWallTrial_cast_split_second,
+        MPSTensor.uncleTrialPinnedGlobalState,
+        MPSTensor.uncleInteraction_trial_eq_pinnedGlobalState,
+        MPSTensor.re_inner_hamiltonian_uncleInteraction_trial_le_pinned_norms}
     \leanok
-    \uses{lem:uncle_trial_endpoint_quadratic_energy,lem:uncle_two_wall_interior_cancellation}
-    At the four endpoints, the actual projected residual is the image of
-    an explicit vector with one wall pinned to the cut. In local order,
-    the surviving pairs are $A_iR_j$, $R_iB_j$, $B_iL_j$, and $L_iA_j$,
-    respectively. The pinned physical sites are $N,2N,4N,5N$.
-    Denote these explicit local vectors by $\eta_{i,\tau}$. The opposite
-    wall still ranges over all $N+1$ positions in its original interval;
-    every exterior physical word is fixed by $\tau$. Then
+    \uses{def:uncle_two_wall_trial,lem:uncle_trial_endpoint_quadratic_energy,lem:uncle_trial_four_bond_localization}
+    Write $\varphi_{p,r,q,s,t}$ for the five-segment trial with the given segment
+    lengths. On the chain of $6N+1$ sites let $\Phi_i$, for the endpoint bonds
+    $i=N-1,2N,4N-1,5N$ in this order, be
     \begin{align}
-        h'_P R_{i,\tau}\phi_N=h'_P\eta_{i,\tau},\qquad
-        \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle
-        \le d^{-2}\sum_{i\in E_N}\sum_\tau\|\eta_{i,\tau}\|^2.
+         & \varphi_{N,1,3N-1,N+1,N}, &  & \varphi_{2N,1,2N-1,N+1,N}, \notag \\
+         & \varphi_{N,N+1,2N-1,1,2N}, &  & \varphi_{N,N+1,3N-1,1,N}. \notag
     \end{align}
-    No asymptotic norm estimate is imposed as a hypothesis.
+    One wall of $\Phi_i$ is pinned to the site $N$, $2N$, $4N$ or $5N$, and the
+    opposite wall ranges over all $N+1$ positions of its interval:
+    \begin{tnmath}
+        \begin{align*}
+            \Phi_{N-1} & = \sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=N & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \\
+            \Phi_{2N} & = \sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=2N & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \\
+            \Phi_{4N-1} & = \sum_{j=N}^{2N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=4N & A & \cdots & A : note=6N } \\
+            \Phi_{5N} & = \sum_{j=N}^{2N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=5N & A & \cdots & A : note=6N }
+        \end{align*}
+    \end{tnmath}
+    Then
+    \begin{align}
+        h'_P R_{i,\tau}\phi_N=h'_P R_{i,\tau}\Phi_i,\qquad
+        \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle
+        \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\Phi_i\|^2.
+    \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Split the wall sum at the endpoint site. The contribution with the
-    wall elsewhere has a pure A/A or B/B local pair, hence is killed by
-    the actual projector. Only the displayed pinned pair remains.
-    Splitting the two physical segments adjacent to each numbered cut
-    identifies the actual cyclic restriction with this expression.
-    For the L cuts, rotate the first rectangular wall around the trace.
-    Substitute the four derived identities into the preceding exact
-    quadratic energy sum and use local contraction.
+    A wall in an interval of length $r_1+r_2$ lies in one of its two parts. With the length of a word on the leg of its
+    matrices, the sum $W_R$ over the positions of the first wall satisfies
+    \begin{tnmath}
+        \[ \tn{ W_R : up[heavy]=r_1+r_2 } = \tn{ A : up[heavy]=r_1 & W_R : up[heavy]=r_2 }
+            + \tn{ W_R : up[heavy]=r_1 & B : up[heavy]=r_2 } \]
+    \end{tnmath}
+    so that
+    \begin{align}
+        \varphi_{p,r_1+r_2,q,s,t}
+         & =\varphi_{p+r_1,r_2,q,s,t}+\varphi_{p,r_1,r_2+q,s,t}, \notag
+    \end{align}
+    and likewise for the second interval. Cut one site off the interval at the
+    endpoint $i$. The summand with the wall at that site is $\Phi_i$, which has on the bond $(i,i+1)$, in the order of the
+    four endpoints, the pair
+    \begin{tnmath}
+        \[ \tn{ A & R } \qquad\quad \tn{ R & B } \qquad\quad \tn{ B & L } \qquad\quad \tn{ L & A } \]
+    \end{tnmath}
+    In the four cases the other summand is
+    \begin{align}
+         & \varphi_{N+1,N,2N-1,N+1,N}, &  & \varphi_{N,N,2N,N+1,N}, \notag \\
+         & \varphi_{N,N+1,2N,N,N}, &  & \varphi_{N,N+1,2N-1,N,N+1}, \notag
+    \end{align}
+    and the bond $(i,i+1)$ lies inside its first, third, third and fifth segment, where the pair is $AA$ or $BB$.
+    By the cancellation in Lemma~\ref{lem:uncle_trial_four_bond_localization},
+    which holds for arbitrary segment lengths, $h'_P$ annihilates that summand.
+    Substitute the four identities into the exact quadratic energy sum of
+    Lemma~\ref{lem:uncle_trial_endpoint_quadratic_energy} and use that $h'_P$ is
+    a contraction.
 \end{proof}
 
-The four interval-end energy estimates, the asymptotic norm and ground-sector
-orthogonality estimates, the proper algebraic exceptional sets, and the
-variational spectral conclusion are separate steps. The exact finite
-localization does not yet assert finite-volume gaplessness.

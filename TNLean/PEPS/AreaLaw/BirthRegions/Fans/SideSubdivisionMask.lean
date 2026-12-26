@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import Mathlib.Analysis.Convex.Between
-import Mathlib.Analysis.Normed.Affine.Convex
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Side subdivisions determined by actual opposing corners
@@ -33,6 +38,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dyadicCell dyadicCellCorner fineLayerIndices)
 
@@ -63,7 +70,8 @@ theorem fineLayerSplitMask_eq_true_iff (o : ℝ × ℝ) (k₀ k : ℕ)
         (cellFanStart o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩)
         (cellFanEnd o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩) := by
   classical
-  simp [fineLayerSplitMask]
+  simp only [fineLayerSplitMask, ge_iff_le, Bool.false_eq_true, ↓dreduceIte, Fin.isValue,
+    Prod.exists, Fin.exists_fin_two, decide_eq_true_eq]
 
 private theorem side_interpolation (c : ℝ × ℝ) (r : ℝ) (s : Fin 4) (u : ℝ) :
     c + r • cellFanSideVector s u =
@@ -341,13 +349,28 @@ private theorem nontrivial_side_inter_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ �
   have hy₁ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨s, 0⟩ hy.1
   have hy₂ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨t, 0⟩ hy.2
   have hq : 0 < (2 : ℝ) ^ ℓ / 2 := by positivity
-  fin_cases s <;> fin_cases t <;>
-    norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
-  all_goals first
-    | exact hne rfl
-    | exact hxy (Prod.ext (by linarith) (by linarith))
+  dsimp only at hx₁ hx₂ hy₁ hy₂
+  have hst : s.val ≠ t.val := fun h ↦ hne (Fin.ext h)
+  by_cases hp : s.val % 2 = t.val % 2
+  · -- Opposite sides: the same normal coordinate with opposite signs.
+    have hn : normal s = normal t := by simp only [normal, hp]
+    have hsgn : normalSign s = -normalSign t ∧ normalSign t ≠ 0 := by
+      unfold normalSign; split_ifs <;> first | omega | norm_num
+    rw [hn, hx₂, hsgn.1] at hx₁
+    exact mul_ne_zero hq.ne' hsgn.2 (by linarith only [hx₁])
+  · -- Adjacent sides: both coordinates of `x` and `y` agree.
+    have h₁ := hx₁.trans hy₁.symm; have h₂ := hx₂.trans hy₂.symm
+    rcases Nat.mod_two_eq_zero_or_one s.val with hs | hs
+    · have ht : t.val % 2 = 1 := by omega
+      simp only [normal, hs, ht, ↓reduceIte, one_ne_zero, AffineMap.coe_fst,
+        AffineMap.coe_snd] at h₁ h₂
+      exact hxy (Prod.ext h₁ h₂)
+    · have ht : t.val % 2 = 0 := by omega
+      simp only [normal, hs, ht, ↓reduceIte, one_ne_zero, AffineMap.coe_fst,
+        AffineMap.coe_snd] at h₁ h₂
+      exact hxy (Prod.ext h₂ h₁)
 
-private theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
+theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :
     segment ℝ (cellFanStart o ℓ z split i) (cellFanEnd o ℓ z split i) ⊆
       closure (dyadicCell o ℓ z) := by
@@ -406,7 +429,7 @@ private theorem unsplit_endpoints (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
   · exact ⟨ha, hb⟩
   all_goals simp [hi] at hm
 
-private theorem whole_endpoints_ne (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) (s : Fin 4) :
+theorem whole_endpoints_ne (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) (s : Fin 4) :
     cellFanStart o ℓ z (fun _ ↦ false) ⟨s, 0⟩ ≠
       cellFanEnd o ℓ z (fun _ ↦ false) ⟨s, 0⟩ := by
   intro he
@@ -688,7 +711,7 @@ private theorem mesh_segment_endpoints {o : ℝ × ℝ} {q : ℝ}
   have hax := affineMesh_dist_ge hq ha hx hne.1.symm
   have hxb := affineMesh_dist_ge hq hx hb hne.2
   have hsum := dist_add_dist_of_mem_segment hseg
-  linarith
+  linarith only [hq, hlen, hax, hxb, hsum]
 
 private theorem corner_mem_fullMesh (o : ℝ × ℝ) (ℓ j : ℕ)
     (w : ℤ × ℤ) (ε : Fin 2 × Fin 2) (hℓj : ℓ ≤ j) :
@@ -709,19 +732,6 @@ private theorem whole_endpoints_mem_fullMesh (o : ℝ × ℝ) (ℓ : ℕ)
   exact ⟨corner_mem_fullMesh o ℓ ℓ z ε le_rfl,
     corner_mem_fullMesh o ℓ ℓ z η le_rfl⟩
 
-private theorem corner_mem_closure (o : ℝ × ℝ) (j : ℕ)
-    (w : ℤ × ℤ) (ε : Fin 2 × Fin 2) :
-    dyadicCellCorner o j w ε ∈ closure (dyadicCell o j w) := by
-  have hbound (a : ℝ) (v : ℤ) (e : Fin 2) :
-      a + (2 : ℝ) ^ j * ((v : ℝ) + e.val) ∈
-        Set.Icc (a + (2 : ℝ) ^ j * v) (a + (2 : ℝ) ^ j * (v + 1)) := by
-    have he0 : (0 : ℝ) ≤ e.val := Nat.cast_nonneg _
-    have he1 : (e.val : ℝ) ≤ 1 := by exact_mod_cast (show e.val ≤ 1 by omega)
-    have ht : 0 < (2 : ℝ) ^ j := by positivity
-    constructor <;> nlinarith
-  rw [closure_dyadicCell]
-  exact ⟨hbound o.1 w.1 ε.1, hbound o.2 w.2 ε.2⟩
-
 /-- A corner of an actual coarse cell contributing to the dummy neighborhood
 on a whole actual fine-cell side is a side endpoint.
 Source: area-law Section 11, lines 160–191, 200–207 and 299–310. -/
@@ -741,7 +751,7 @@ theorem dyadicNeighborhood_corner_on_side (o : ℝ × ℝ) (k₀ k : ℕ)
   have hdummyCell : dyadicCell o k₀ w ⊆ dyadicNeighborhood o k₀ Z C := by
     intro y hy
     exact Set.mem_iUnion₂.mpr ⟨w, hw, hy⟩
-  have hxN := closure_mono hdummyCell (corner_mem_closure o k₀ w ε)
+  have hxN := closure_mono hdummyCell (ManyBody.dyadicCellCorner_mem_closure o k₀ w ε)
   have hv := (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
     (fun _ ↦ false)).2 ⟨s, 0⟩
   have ha := beltCellMarks_subset_closure_dyadicCell o (fineScaleIndex k) z hv.1

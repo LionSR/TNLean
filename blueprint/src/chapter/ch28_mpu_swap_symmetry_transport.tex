@@ -33,29 +33,7 @@
 
 \begin{proof}\leanok
     \uses{def:mpu_finite_chain_operator_symmetry}
-    Restricting the pointwise equivalences to the common set of applicable
-    chain lengths and quantifying over that set yields the equivalence of
-    invariance.
-\end{proof}
-
-\begin{lemma}[An involution converts a combined fixed equation]
-    \label{thm:mpu_involution_combined_fixed_equation}
-    \lean{Matrix.swapCombined_fixed_iff_leftMul}
-    \leanok
-    Let $Q,X$ be complex matrices indexed by the same finite set, and let
-    $F$ be a map on that matrix space. If $Q^2=I$ and
-    $F(QX)=F(X)Q$, then
-    \begin{align}
-        QF(X)Q=X
-         & \quad\Longleftrightarrow\quad F(QX)=QX.
-        \label{eq:mpu_involution_combined_fixed}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Replacing $F(QX)$ by $F(X)Q$ and multiplying on the left by the
-    involution $Q$ gives both implications in
-    (\ref{eq:mpu_involution_combined_fixed}).
+    Restrict the equivalences to the common set of applicable chain lengths.
 \end{proof}
 
 \begin{lemma}[Symmetry invariance under the one-sided swap]
@@ -67,47 +45,33 @@
     \leanok
     \uses{def:mpu_swap_comparison_symmetries,threeMPU2}
     Let $\mathcal U$ be a local tensor with two $d$-dimensional physical
-    spins, and let $\widetilde{\mathcal U}=\mathbb S\mathcal U$ denote the
-    action on its output physical leg. The swap satisfies $\mathbb S^2=I$.
-    For every $N>0$,
-    $\widetilde U^{(N)}=S_NU^{(N)}$. Then $\mathcal U$ is invariant under
-    swap-combined adjunction if and only if $\widetilde{\mathcal U}$ is
-    invariant under adjunction, $\mathcal U$ is invariant under
-    swap-combined transposition if and only if $\widetilde{\mathcal U}$ is
-    invariant under transposition, and $\mathcal U$ is invariant under
-    conjugation if and only if $\widetilde{\mathcal U}$ is.
-    As prescribed by the transformed examples in
-    \cite[Section~VI.B.1]{Cirac2017MPU} and recorded in
-    \cite{gap:mpu_swap_symmetry_one_sided}, the local transformation
-    $\widetilde{\mathcal U}=\mathbb S\mathcal U$ acts on one physical leg
-    rather than by two-sided conjugation.
+    spins, and let $\widetilde{\mathcal U}=\mathbb S\mathcal U$, that is
+    \tninline{ \tn{ \widetilde{\mathcal U} : mpo, gray, physical[heavy] } = \tn{ \swap \\ \mathcal U : physical[heavy] } }, with the swap on the output leg.
+    The swap satisfies $\mathbb S^2=I$, and
+    $\widetilde U^{(N)}=S_NU^{(N)}$ for every $N>0$. Then $\mathcal U$ is invariant under
+    swap-combined adjunction, swap-combined transposition, or conjugation if and only if $\widetilde{\mathcal U}$ is
+    invariant under adjunction, transposition, or conjugation, respectively.
+    The swap acts on one physical leg, not by two-sided conjugation, as in the transformed examples of
+    \cite[Section~VI.B.1]{Cirac2017MPU}; see
+    \cite{gap:mpu_swap_symmetry_one_sided}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:threeMPU2_chain_formulas,thm:mpu_pointwise_symmetry_invariance_comparison,thm:mpu_involution_combined_fixed_equation}
-    The swap satisfies
-    $S_N^2=I$, $S_N^\dagger=S_N^{\mathsf T}=S_N$, and
-    $\overline{S_N}=S_N$. Consequently, for every $N>0$,
-    \begin{align}
+    \uses{thm:threeMPU2_chain_formulas, thm:mpu_pointwise_symmetry_invariance_comparison}
+    Since $S_N^2=I$, $S_N^\dagger=S_N^{\mathsf T}=S_N$ and
+    $\overline{S_N}=S_N$, for every $N>0$
+    \begin{align*}
         S_N(U^{(N)})^\dagger S_N=U^{(N)}
-         & \quad\Longleftrightarrow\quad
-        (\widetilde U^{(N)})^\dagger=\widetilde U^{(N)},
-        \label{eq:mpu_swap_transport_dagger}    \\
+         & \iff
+        (S_NU^{(N)})^\dagger=S_NU^{(N)},    \\
         S_N(U^{(N)})^{\mathsf T}S_N=U^{(N)}
-         & \quad\Longleftrightarrow\quad
-        (\widetilde U^{(N)})^{\mathsf T}=\widetilde U^{(N)},
-        \label{eq:mpu_swap_transport_transpose} \\
+         & \iff
+        (S_NU^{(N)})^{\mathsf T}=S_NU^{(N)}, \\
         \overline{U^{(N)}}=U^{(N)}
-         & \quad\Longleftrightarrow\quad
-        \overline{\widetilde U^{(N)}}=\widetilde U^{(N)}.
-        \label{eq:mpu_swap_transport_conjugation}
-    \end{align}
-    Substituting $\widetilde U^{(N)}=S_NU^{(N)}$ and multiplying by
-    $S_N$ proves (\ref{eq:mpu_swap_transport_dagger}) and
-    (\ref{eq:mpu_swap_transport_transpose}), while reality of $S_N$ proves
-    (\ref{eq:mpu_swap_transport_conjugation}). Since all three symmetries
-    apply at the same chain lengths, these pointwise equivalences give the
-    three equivalences of invariance.
+         & \iff
+        \overline{S_NU^{(N)}}=S_NU^{(N)}.
+    \end{align*}
+    The three symmetries apply at the same chain lengths.
 \end{proof}
 
 \begin{lemma}[Continuous involutive physical left actions]
@@ -123,9 +87,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Each tensor entry is a finite linear combination of the original entries.
-    Applying two physical left actions gives
-    $P(Q\mathcal U)=(PQ)\mathcal U$; hence $Q^2=I$ gives the involution.
+    Each entry of $Q\mathcal U$ is a finite linear combination of entries of $\mathcal U$, and
+    $Q(Q\mathcal U)=Q^2\mathcal U=\mathcal U$.
 \end{proof}
 
 \begin{lemma}[Canonical form under a physical output unitary]
@@ -176,12 +139,11 @@
     \uses{thm:mpu_continuous_involutive_left_action,thm:threeMPU2_chain_formulas,thm:mpu_canonical_form_physical_left_action}
     If $p\mapsto\mathcal W(p)$ is the first path, then
     $p\mapsto Q\mathcal W(p)$ is continuous and has the required
-    endpoints and symmetry. Its periodic operators are
-    $Q^{\otimes N}W^{(N)}(p)$ and are unitary, and applying the same
-    involution proves the converse. For strict equivalence, this
-    fixed-dimension equivalence applies to the paths between the enlarged
-    tensors because the action of $Q$ commutes with adjoining unused
-    virtual directions and
+    endpoints and symmetry; its periodic operators
+    $Q^{\otimes N}W^{(N)}(p)$ are unitary. The converse is the same
+    involution. For strict equivalence, apply this to the paths between the enlarged
+    tensors: the action of $Q$ commutes with adjoining unused
+    virtual directions, and
     Lemma~\ref{thm:mpu_canonical_form_physical_left_action} preserves
     canonical form at both endpoints.
 \end{proof}
@@ -192,21 +154,18 @@
     \leanok
     \uses{def:blocked_tensor,def:mpdo_vertical_one_site_actions}
     For every local MPO tensor $\mathcal U$, one-site matrix $Q$, and
-    $k\geq0$, output-leg multiplication commutes with blocking:
-    \begin{align}
-        (Q\mathcal U)^{[k]}
-         & =Q^{\otimes k}\mathcal U^{[k]}.
-        \label{eq:mpu_left_action_blocking}
-    \end{align}
-    The identity includes the empty block, with $Q^{\otimes0}=1$.
+    $k\geq0$,
+    \begin{tnmath}
+        \begin{equation}
+            (Q\mathcal U)^{[k]} = \tn{ Q\mathcal U & Q\mathcal U & \cdots & Q\mathcal U } = \tn{ Q & Q & \cdots & Q \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = Q^{\otimes k}\mathcal U^{[k]}, \label{eq:mpu_left_action_blocking}
+        \end{equation}
+    \end{tnmath}
+    with $Q^{\otimes0}=1$ for the empty block.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding each output-leg action in the ordered product of $k$ local
-    tensors gives the coefficient $\prod_{n=0}^{k-1} Q_{i_n,r_n}$ for each
-    intermediate physical configuration $(r_0,\ldots,r_{k-1})$, which is
-    the corresponding entry of $Q^{\otimes k}$. Summing over these
-    configurations gives (\ref{eq:mpu_left_action_blocking}).
+    Each $Q$ acts on the output leg of its own site, so the $k$ matrices form $Q^{\otimes k}$ on the block.
 \end{proof}
 
 \begin{lemma}[Symmetry-preserving paths after positive blocking]
@@ -231,12 +190,11 @@
 
 \begin{proof}\leanok
     \uses{thm:mpu_symmetry_path_transport,thm:mpu_physical_left_action_blocking}
-    For each positive blocking length $k$, the matrix $Q^{\otimes k}$ is
-    again a unitary involution on the blocked physical space, so
+    For each $k>0$, $Q^{\otimes k}$ is
+    a unitary involution on the blocked physical space, so
     Lemma~\ref{thm:mpu_symmetry_path_transport} applies to
-    $\mathcal U^{[k]}$ and $\mathcal V^{[k]}$. Identifying the transformed
-    endpoints by (\ref{eq:mpu_left_action_blocking}) and quantifying over
-    $k>0$ gives the equivalence.
+    $\mathcal U^{[k]}$ and $\mathcal V^{[k]}$. By (\ref{eq:mpu_left_action_blocking}) the transformed
+    endpoints are $(Q\mathcal U)^{[k]}$ and $(Q\mathcal V)^{[k]}$.
 \end{proof}
 
 \begin{lemma}[Swap comparison after positive blocking]
@@ -260,17 +218,18 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_positive_block_symmetry_path_transport,thm:mpu_pointwise_symmetry_invariance_comparison,thm:mpu_involution_combined_fixed_equation,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
+    \uses{thm:mpu_positive_block_symmetry_path_transport,
+        thm:mpu_pointwise_symmetry_invariance_comparison, thm:mpu_one_sided_swap_invariance,
+        thm:threeMPU2_chain_formulas}
     Blocking identifies the sitewise swap with
-    $B_N=(\mathbb S^{\otimes k})^{\otimes N}$. Reindexing the original
-    $Nk$ physical sites preserves adjunction, transposition, and
-    entrywise conjugation, and
+    $B_N=(\mathbb S^{\otimes k})^{\otimes N}$, which satisfies
     $B_N^2=I$, $B_N^\dagger=B_N^{\mathsf T}=B_N$, and
-    $\overline{B_N}=B_N$. Hence on every blocked tensor the same
-    one-sided involution gives the three symmetry-invariance
-    correspondences, and
+    $\overline{B_N}=B_N$; reindexing the
+    $Nk$ physical sites preserves adjunction, transposition, and
+    entrywise conjugation. So the one-sided involution gives the three correspondences of
+    invariance on every blocked tensor. Apply
     Lemma~\ref{thm:mpu_positive_block_symmetry_path_transport} with
-    $Q=\mathbb S$ completes the proof.
+    $Q=\mathbb S$.
 \end{proof}
 
 \input{chapter/ch28_mpu_swap_stabilization}

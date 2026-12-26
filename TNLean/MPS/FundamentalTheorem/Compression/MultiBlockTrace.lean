@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.Operator.Product.ActionTensor
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -29,6 +32,8 @@ to exist, but is exactly the trace identity that every multi-block compression d
   `MPOTensor.mpo_mulVec_mpv_eq_sum_of_multiBlockCompression`: periodic-operator readings of a
   multi-block compression datum.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -76,10 +81,10 @@ theorem trace_evalWord_eq_sum (P : MultiBlockCompression B S C) (w : List α)
     Fintype.sum_sum_type]
   have hleft : ∀ s : {s // s ∈ S},
       Matrix.trace ((Kraus.evalWord T w).blockDiag' (Sum.inl s)) =
-        Matrix.trace (Kraus.evalWord (C s.1) w) := by
+        Matrix.trace (Kraus.evalWord (C s.val) w) := by
     intro s
     rw [Matrix.blockDiag'_evalWord P.ord.injective P.triangular w (Sum.inl s)]
-    have hs : (fun i => (T i).blockDiag' (Sum.inl s)) = fun i => C s.1 i :=
+    have hs : (fun i => (T i).blockDiag' (Sum.inl s)) = fun i => C s.val i :=
       funext fun i => P.matched i s
     rw [hs]
   have hright : ∀ t : Fin P.z,
@@ -132,9 +137,9 @@ section CompressionPeriodic
 The word-trace identity of a multi-block compression datum
 (`MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum`) has two readings on the periodic
 operators of matrix product operators, converse to the existence theorems of
-`TNLean/MPS/FundamentalTheorem/Reduction/MPOProduct.lean`: a compression of the stacked product
-of two operator tensors onto the doubled-index views of a family of operator tensors gives the
-product of the periodic operators as the sum of the periodic operators of the family, and a
+`TNLean/MPS/FundamentalTheorem/OperatorProduct/MPOProduct.lean`: a compression of the stacked
+product of two operator tensors onto the doubled-index views of a family of operator tensors gives
+the product of the periodic operators as the sum of the periodic operators of the family, and a
 compression of an action tensor onto a family of state tensors gives the periodic operator
 applied to the periodic vector as the sum of the periodic vectors of the family (P5 note,
 Theorem 7.12 and its action-tensor corollary, arXiv:2203.12563, equation `mpoMPSsten`).

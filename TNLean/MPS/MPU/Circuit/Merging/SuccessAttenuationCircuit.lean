@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
-import QICLean.Circuit.Gate.TwoLevel
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Model.Unitary
+module
+
+public import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Gate.TwoLevel
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A physical qudit circuit for success attenuation
@@ -25,6 +28,8 @@ witness is assumed. Source: the fixed-size attenuation primitive in Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. This module proves the
 physical primitive, separately from the complete recursive circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix

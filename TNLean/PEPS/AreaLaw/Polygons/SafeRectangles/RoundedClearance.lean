@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Defs
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
-import QICLean.Analysis.Real.ExplicitThresholds
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Rounded scales for safe rectangle shells
@@ -23,6 +25,8 @@ and `scanner:scales` / `scanner:test-geometry`, lines 32–49, at
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Original proof from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (cappedDyadicPartition latticeDyadicRect)
 
@@ -74,12 +78,12 @@ theorem rounded_clearance_of_threshold_le {C₂ Cr ell : ℝ}
     have h := (Nat.ceil_lt_add_one (show 0 ≤ C₂ * s by positivity)).le
     have hsreal : (1 : ℝ) ≤ s := by exact_mod_cast hs1
     dsimp [n]
-    nlinarith
+    linarith
   have htotal : 4 * (n : ℝ) ^ (1 - ell) + 20 * (Cr * Real.log n ^ 2 + 1) < s := by
     have hηn : 3 * (η * n) < (n : ℝ) / (C₂ + 1) := by
       rw [hη_def, lt_div_iff₀ (by positivity)]
       field_simp
-      nlinarith
+      linarith
     have h := (div_le_iff₀' (show 0 < C₂ + 1 by positivity)).mpr hnupper
     linarith
   have hLupper : (L : ℝ) ≤ (n : ℝ) ^ (1 - ell) := Nat.floor_le (by positivity)
@@ -98,20 +102,7 @@ theorem rounded_clearance_of_threshold_le {C₂ Cr ell : ℝ}
   have hmul := Nat.mul_le_mul_left D₀ htwo
   have hside : L ≤ D₀ * L := Nat.le_mul_of_pos_left L hD₀
   have hsafety : s ≤ D₀ * s := Nat.le_mul_of_pos_left s hD₀
-  constructor <;> nlinarith
-
-/-- Rounded collar and truncation scales satisfy the safe-box and scanner
-clearance budgets eventually. The threshold precedes the safety parameter.
-Source: Proposition 9.5, `08-scanner.tex`, lines 707–729. -/
-theorem exists_rounded_clearance_threshold {C₂ Cr ell : ℝ}
-    (hC₂ : 0 < C₂) (hCr : 0 ≤ Cr) (hell : 0 < ell) (hell1 : ell < 1) :
-    ∃ S : ℕ, 1 ≤ S ∧ ∀ s : ℕ, S ≤ s →
-      let n := ⌈C₂ * s⌉₊
-      let L := ⌊(n : ℝ) ^ (1 - ell)⌋₊
-      let r₀ := ⌈Cr * Real.log n ^ 2⌉₊
-      1 ≤ L ∧ L ≤ s ∧ ∀ D₀ : ℕ, 1 ≤ D₀ →
-        (D₀ + 1) * L ≤ D₀ * s ∧ 2 * L + 10 * r₀ ≤ D₀ * s :=
-  ⟨_, le_max_left _ _, fun _ ↦ rounded_clearance_of_threshold_le hC₂ hCr hell hell1⟩
+  constructor <;> linarith
 
 /-- The rounded clearance budgets at the scanner's actual collar scale, at every size from the
 explicit threshold `roundedClearanceThreshold C₂ Cr X.ell` on. Source: Proposition 9.5,
@@ -124,46 +115,5 @@ theorem ScannerExponents.rounded_clearance_of_threshold_le (X : ScannerExponents
     1 ≤ X.L n ∧ X.L n ≤ s ∧ ∀ D₀ : ℕ, 1 ≤ D₀ →
       (D₀ + 1) * X.L n ≤ D₀ * s ∧ 2 * X.L n + 10 * r₀ ≤ D₀ * s :=
   Scan.rounded_clearance_of_threshold_le hC₂ hCr X.ell_pos X.ell_lt_one hs
-
-/-- The rounded clearance theorem uses the scanner's actual collar scale;
-it imposes no condition on the scanner band count. Source: Proposition 9.5,
-`08-scanner.tex`, lines 707–729. -/
-theorem ScannerExponents.exists_rounded_clearance_threshold (X : ScannerExponents)
-    {C₂ Cr : ℝ} (hC₂ : 0 < C₂) (hCr : 0 ≤ Cr) :
-    ∃ S : ℕ, 1 ≤ S ∧ ∀ s : ℕ, S ≤ s →
-      let n := ⌈C₂ * s⌉₊
-      let r₀ := ⌈Cr * Real.log n ^ 2⌉₊
-      1 ≤ X.L n ∧ X.L n ≤ s ∧ ∀ D₀ : ℕ, 1 ≤ D₀ →
-        (D₀ + 1) * X.L n ≤ D₀ * s ∧ 2 * X.L n + 10 * r₀ ≤ D₀ * s :=
-  Scan.exists_rounded_clearance_threshold hC₂ hCr X.ell_pos X.ell_lt_one
-
-
-/-- One rounded-scale threshold gives scanner clearance and safe actual shell
-cells uniformly in the domain, cut, safety parameter and parent rectangle.
-Source: Proposition 9.5, `08-scanner.tex`, lines 707–729. -/
-theorem exists_safe_shell_cells_of_rounded_scales (X : ScannerExponents)
-    {C₂ Cr : ℝ} (hC₂ : 0 < C₂) (hCr : 0 ≤ Cr) :
-    ∃ S : ℕ, 1 ≤ S ∧ ∀ {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ)
-      (D₀ : ℕ), 1 ≤ D₀ → ∀ Q : IntRect, S ≤ Q.size → IsSafe Λ A D₀ Q →
-      let n := ⌈C₂ * Q.size⌉₊
-      let L := X.L n
-      let r₀ := ⌈Cr * Real.log n ^ 2⌉₊
-      1 ≤ L ∧ L ≤ Q.size ∧
-      (∀ e ∈ ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) A, ∀ z ∈ e, ∀ p ∈ Q.toFinset,
-        2 * L + 10 * r₀ < supDist p z.1) ∧
-      ∀ j Kcap : ℕ, j ≤ L → 2 ^ Kcap ≤ L → ∀ k z,
-        (k, z) ∈ cappedDyadicPartition ((Q.dilate j).toFinset \ Q.toFinset) Kcap →
-        IsSafe Λ A D₀ (latticeDyadicRect k z) := by
-  obtain ⟨S, hS, h⟩ := X.exists_rounded_clearance_threshold hC₂ hCr
-  refine ⟨S, hS, ?_⟩
-  intro Λ A D₀ hD₀ Q hQ hsafe
-  obtain ⟨hLone, hLsize, hbudgets⟩ := h Q.size hQ
-  obtain ⟨hbudget, hclear⟩ := hbudgets D₀ hD₀
-  refine ⟨hLone, hLsize, ?_, ?_⟩
-  · intro e he z hz p hp
-    exact hclear.trans_lt (hsafe e he z hz p hp)
-  · intro j Kcap hj hcap k z hcell
-    exact hsafe.isSafe_cappedDyadicPartition_shell j _ Kcap k z hj hcap
-      ((add_one_mul D₀ _).symm.trans_le hbudget) hcell
 
 end TNLean.PEPS.AreaLaw.Scan

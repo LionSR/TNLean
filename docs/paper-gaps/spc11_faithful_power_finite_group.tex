@@ -1,0 +1,50 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\input{command}
+
+\title{Tensor Powers of a Faithful Representation in Schuch--P\'erez-Garc{\'\i}a--Cirac: Finite Groups}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The source statement}
+
+arXiv:1010.3732 (\path{Papers/1010.3732/paper_v3.tex}, lines~1826--1843)
+considers a faithful representation $U_g\cong V_g\otimes\bar V_g$ of a compact
+group and asserts that every representation $W_g$ is contained in
+$U_g^{\otimes N}$ for $N$ large enough. For finite groups the source gives an
+argument with characters. For Lie groups it refers to the literature.
+
+\section{What is formalized}
+
+Let $G$ be a finite group and let $U$ be a unitary representation on a space of
+dimension at least two such that $U_g$ is a multiple of $\mathbf 1$ only for
+$g=1$. Then for every finite-dimensional representation $W$ there is $N_0$ such
+that for every $N\ge N_0$ there is an injective linear map $J$ with
+$U_g^{\otimes N}J=JW_g$ for all $g$. A faithful $U$ with a nonnegative
+character satisfies the condition, because $U_g=c\mathbf 1$ with $c\ge0$ gives
+$c=1$.\footnote{Results:
+    \leanid{TNLean.exists_injective_intertwiner_tensorPower} and
+    \leanid{TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg}.}
+
+The condition on the dimension excludes only the case of a one-dimensional
+$U_g=\mathbf 1$, that is of the trivial group and bond dimension one, where
+$U_g^{\otimes N}$ stays one-dimensional.
+
+\section{What is missing}
+
+Compact Lie groups are not covered. The proof uses that the overlaps
+$\langle\psi,U_g\psi\rangle^M$ tend to zero for each of the finitely many
+$g\ne1$. For a Lie group they are not uniformly small near $g=1$. A proof along
+the lines of the source needs the density of the matrix coefficients of the
+powers of $U$, by the Stone--Weierstrass theorem, and the orthogonality
+relations for compact groups.
+
+\end{document}

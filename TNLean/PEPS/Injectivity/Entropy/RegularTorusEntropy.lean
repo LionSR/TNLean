@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Injectivity.Entropy.RegularTwistedCutEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Entropy of regular torus closures across an interior rectangle
@@ -17,19 +19,20 @@ the two closure seams lie entirely in its complement, which remains connected
 after the seams are removed. The finite twisted-cut calculation therefore applies
 to arbitrary nonzero superpositions of the native closure vectors.
 
-**Scope restriction (interior rectangles on a simple torus graph):** both torus
-dimensions are at least three, the rectangle has positive side lengths and lies
-strictly between the two coordinate seams. This is a restricted form of Schuch,
-Cirac, and Pérez-García, arXiv:1001.3807, Theorem 6.9, proof, lines 2043–2076.
-The source's arbitrary topologically trivial disk remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Noncommuting closure pairs are
-allowed only for this interior cut. No parent-Hamiltonian or ground-space assertion is made here.
+**Scope restriction (interior rectangles on a simple torus graph):** both torus dimensions are
+at least three, the rectangle has positive side lengths and lies strictly between the two
+coordinate seams. This is a restricted form of Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
+Theorem 6.9, proof, lines 2043–2076. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Noncommuting closure pairs are allowed
+only for this interior cut. No parent-Hamiltonian or ground-space assertion is made here.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -38,10 +41,8 @@ open Matrix LinearMap
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
 /-- Local regular isometry in the native torus coordinates gives the identical group-average
@@ -80,12 +81,7 @@ theorem IsGIsometric.isGIsometric_torusIncidentSite
     apply LinearMap.ext
     intro x
     funext s
-    change ((fun s η => torusIncidentSite a v η s) *ᵥ
-      (regularLegRepresentation (IncidentEdge (torusGraph width height) v) g x)) s =
-        ((fun s η => torusIncidentSite a v η s) *ᵥ x) s
-    simp only [Matrix.mulVec, dotProduct, regularLegRepresentation_apply]
-    change (∑ η, torusIncidentSite a v η s * x (g⁻¹ • η)) =
-      ∑ η, torusIncidentSite a v η s * x η
+    simp only [LinearMap.comp_apply, regularSiteMap_apply, regularLegRepresentation_apply]
     rw [← Equiv.sum_comp (MulAction.toPermHom G
       (IncidentEdge (torusGraph width height) v → G) g)]
     simp only [MulAction.toPermHom_apply, MulAction.toPerm_apply, inv_smul_smul,
@@ -93,8 +89,8 @@ theorem IsGIsometric.isGIsometric_torusIncidentSite
   obtain ⟨c, hc, hgram⟩ := ha.exists_torusIncidentSiteGram (width := width) (height := height)
   apply isGIsometric_of_coordinateAdjoint_comp hinv hc
   apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    toMatrix_regularSiteMap, map_smul]
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, toMatrix_regularSiteMap, map_smul]
   ext η θ
   change (∑ s : Fin d, star (torusIncidentSite a v η s) * torusIncidentSite a v θ s) =
     (c : ℂ) * regularLegProjector (IncidentEdge (torusGraph width height) v) η θ
@@ -105,15 +101,15 @@ omit [Fintype G] [DecidableEq G] in
 /-- The closure assignment is trivial on every nonseam graph edge. -/
 theorem torusClosureEdgeAssignment_eq_one_of_nonseam (g h : G)
     (f : Edge (torusGraph width height))
-    (hf : (torusNonseamGraph width height).Adj f.1.1 f.1.2) :
+    (hf : (torusNonseamGraph width height).Adj f.val.1 f.val.2) :
     torusClosureEdgeAssignment g h f = 1 := by
   obtain ⟨z, rfl⟩ := torusEdgeEquiv.surjective f
   rcases z with v | v
   · change torusClosureEdgeAssignment g h (torusRightEdge v) = 1
     rw [torusClosureEdgeAssignment_right]
     change (torusNonseamGraph width height).Adj
-      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).1.1
-      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).1.2 at hf
+      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).val.1
+      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).val.2 at hf
     by_cases hw : v.1 + 1 = 0
     · have hv : (torusNonseamGraph width height).Adj v (v.1 + 1, v.2) := by
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -124,8 +120,8 @@ theorem torusClosureEdgeAssignment_eq_one_of_nonseam (g h : G)
   · change torusClosureEdgeAssignment g h (torusUpEdge v) = 1
     rw [torusClosureEdgeAssignment_up]
     change (torusNonseamGraph width height).Adj
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).1.1
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).1.2 at hf
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).val.1
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).val.2 at hf
     by_cases hw : v.2 + 1 = 0
     · have hv : (torusNonseamGraph width height).Adj v (v.1, v.2 + 1) := by
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -247,8 +243,8 @@ theorem exists_normalization_torusClosureSuperpositionCut_rectangle
     intro hzero
     apply hne
     funext σ
-    have h := congrFun hzero ((fun v => σ v.1), (fun v => σ v.1))
-    have hglue : assembleRegionσ R (fun v => σ v.1) (fun v => σ v.1) = σ := by
+    have h := congrFun hzero ((fun v => σ v.val), (fun v => σ v.val))
+    have hglue : assembleRegionσ R (fun v => σ v.val) (fun v => σ v.val) = σ := by
       funext v
       simp only [assembleRegionσ]
       split_ifs <;> rfl

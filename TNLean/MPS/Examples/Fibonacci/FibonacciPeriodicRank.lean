@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciBoundaryRank
-import TNLean.MPS.MPDO.Purification.PureRecovery
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciBoundaryRank
+public import TNLean.MPS.MPDO.Purification.PureRecovery
+public import TNLean.MPS.MPDO.RFP.StrongRFP
 import TNLean.MPS.MPDO.RFP.StrongRFPRankGrowth
 
 /-!
@@ -22,6 +25,8 @@ MPO rank is one, whereas `periodicTransitionCount 0 = 2`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix D, lines 2116--2176.
 -/
+
+@[expose] public section
 
 open MPTensor
 

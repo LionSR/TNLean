@@ -3,11 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Fin.Rev
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Group.Fin.Basic
-import Mathlib.Algebra.Group.End
+module
+
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Spin flip and the cyclic controlled-Z exponent
@@ -15,6 +15,8 @@ import Mathlib.Algebra.Group.End
 The global spin flip and the nearest-neighbor phase exponent on a binary periodic chain.
 These operations are independent of a choice of matrix product tensor.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

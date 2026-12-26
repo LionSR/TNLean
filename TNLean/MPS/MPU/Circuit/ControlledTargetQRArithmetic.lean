@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
-import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
+public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
 
 /-!
 # Fixed-point division and length for QR elimination
@@ -17,6 +19,8 @@ square root of the four squared components of the pivot pair.
 This is the row arithmetic in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -224,7 +228,7 @@ theorem pairLengthWord_error {w f : ℕ} (a b : ComplexWord w)
     have hh : (h : ℝ) = 4 * S := by simp [h, S, pow_add, mul_comm]
     have hn'' : (n : ℝ) < (h : ℝ) ^ 2 := by
       rw [he, hh]
-      nlinarith [sq_pos_of_pos hS]
+      linarith [sq_pos_of_pos hS]
     exact_mod_cast hn''
   have hfit : h ^ 2 < 2 ^ w := by
     change (2 ^ (f + 2) : ℕ) ^ 2 < 2 ^ w
@@ -234,7 +238,7 @@ theorem pairLengthWord_error {w f : ℕ} (a b : ComplexWord w)
     rw [pairLengthSqWord_eq, ← hn, BitVec.ofInt_natCast, BitVec.toNat_ofNat,
       Nat.mod_eq_of_lt (hn'.trans hfit)]
   have hh : (BitVec.ofNat w h).toNat = h := by
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ((by nlinarith : h ≤ h ^ 2).trans_lt hfit)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ((by nlinarith only : h ≤ h ^ 2).trans_lt hfit)]
   have h2 : 2 < 2 ^ w := by
     simpa only [pow_one] using Nat.pow_lt_pow_right (by decide : 1 < (2 : ℕ))
       (show 1 < w by omega)

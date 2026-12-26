@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
-import QICLean.Circuit.Party.Syntax.OwnerMap
-import QICLean.Circuit.Party.Syntax.PartySelector
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+public import QICLean.Circuit.Party.Syntax.PartySelector
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-! # Gate labels visible at one party
 
@@ -23,6 +24,8 @@ It also contains the following results.
 * `QuantumCircuit.Party.SourceCircuit.originalGateLabelsAtOfAllChoices_eq_restrictGates`: incident
   labels after reindexing all-party choices.
 -/
+
+@[expose] public section
 
 section IncidentGateLabels
 
@@ -69,7 +72,7 @@ Source: polynomial-PEPS 04-compression.tex, lines 565–579. -/
 abbrev OriginalGateLabelsAt {X Y : P → Type} (w : SourceCircuit X Y) (p : P) :=
   DistributedOperatorContraction.GateLabelsAt
     (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g => w.participants g.1) (fun g => w.branchLabels g.1) p
+    (fun g => w.participants g.val) (fun g => w.branchLabels g.val) p
 
 open Classical in
 /-- Construct the actual incident partial choices from the gate labels carried
@@ -88,7 +91,7 @@ open Classical in
 an original party. Source: polynomial-PEPS 04-compression.tex, lines 565–579. -/
 def originalGateLabelsAtOfAllChoices {X Y : P → Type} (w : SourceCircuit X Y) (p : P)
     (ξ : Choices (fun _ => true) w) : OriginalGateLabelsAt w p :=
-  fun g => allChoicesNonemptyLabelsEquiv w ξ g.1.1
+  fun g => allChoicesNonemptyLabelsEquiv w ξ g.val.val
 
 open Classical in
 /-- The incident choices reconstructed from incident gate labels are precisely the
@@ -137,17 +140,17 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 351–381
 and 565–579. -/
 theorem originalGateLabelsAtOfAllChoices_eq_restrictGates
     {X Y : P → Type} (w : SourceCircuit X Y) (p : P)
-    (η : (g : w.nonemptyGateLocations) → w.branchLabels g.1) :
+    (η : (g : w.nonemptyGateLocations) → w.branchLabels g.val) :
     originalGateLabelsAtOfAllChoices w p ((allChoicesNonemptyLabelsEquiv w).symm η) =
       DistributedOperatorContraction.restrictGates
         (Finset.univ : Finset w.nonemptyGateLocations)
-        (fun g ↦ w.participants g.1) (fun g ↦ w.branchLabels g.1)
+        (fun g ↦ w.participants g.val) (fun g ↦ w.branchLabels g.val)
         (fun g : DistributedOperatorContraction.ActiveGate
-          (Finset.univ : Finset w.nonemptyGateLocations) ↦ η g.1) p := by
+          (Finset.univ : Finset w.nonemptyGateLocations) ↦ η g.val) p := by
   funext g
   change allChoicesNonemptyLabelsEquiv w
-      ((allChoicesNonemptyLabelsEquiv w).symm η) g.1.1 = η g.1.1
-  exact congrFun ((allChoicesNonemptyLabelsEquiv w).apply_symm_apply η) g.1.1
+      ((allChoicesNonemptyLabelsEquiv w).symm η) g.val.val = η g.val.val
+  exact congrFun ((allChoicesNonemptyLabelsEquiv w).apply_symm_apply η) g.val.val
 
 end QuantumCircuit.Party.SourceCircuit
 

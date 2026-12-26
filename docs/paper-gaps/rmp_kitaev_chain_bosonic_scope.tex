@@ -48,35 +48,28 @@ injective matrix product states, each mixing even and odd fermion
 numbers.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 1261--1266.}
 
-\section{The former bosonic-only restriction}
-The initial formalization in \path{TNLean/MPS/Examples/KitaevChain/Bosonic.lean}
-treated only the ordinary (ungraded) contraction of the
-matrices~\eqref{eq:kitaev_tensor}.\footnote{Bosonic results:
-    \leanid{MPSTensor.kitaevTensor},
-    \leanid{MPSTensor.kitaevTensor_coeff},
-    \leanid{MPSTensor.kitaevTwistedCoeff_eq},
-    \leanid{MPSTensor.kitaevTensor_not_isNormal},
-    \leanid{MPSTensor.kitaevTwistedCoeff_eq_add}.}
-While this captured the closed-form twisted amplitudes of~\eqref{eq:kitaev_state},
-their complementary parity supports, the open-boundary entry relations, bosonic
-reducibility and non-normality, and the decomposition
+\section{The ungraded reading}
+As an ordinary matrix product tensor, \eqref{eq:kitaev_tensor} is not normal,
+and
 \begin{align}
     \tr(YA^{i_1}\cdots A^{i_N})
     = i\,a_+^{i_1}\cdots a_+^{i_N} - i\,a_-^{i_1}\cdots a_-^{i_N}
     \label{eq:kitaev_bosonic_decomp}
 \end{align}
-into bond-dimension-one injective tensors $a_\pm=a_{\pm i}$, it left the
-$\mathbb{Z}_2$-graded tensor-network formalism, the fermionic translation sign
-rules, graded irreducibility and odd-type graded injectivity of the Kitaev
-chain, parity mixing of $a_\pm$, and the stacking of two Kitaev chains
-unformalized.
+with injective tensors $a_\pm=a_{\pm i}$ of bond dimension one. The untwisted
+and twisted coefficients vanish on words of odd and of even parity,
+respectively.\footnote{Results:
+    \leanid{MPSTensor.kitaevTensor},
+    \leanid{MPSTensor.kitaevTensor_coeff},
+    \leanid{MPSTensor.kitaevTwistedCoeff_eq},
+    \leanid{MPSTensor.kitaevTensor_not_isNormal},
+    \leanid{MPSTensor.kitaevTwistedCoeff_eq_add}.}
+This reading does not express the graded claims of the source.
 
-\section{Resolution via graded matrix product states}
-The restriction is completely resolved by
-\path{TNLean/MPS/Examples/KitaevChain/GradedMPS.lean}, which formalizes the
-$\mathbb{Z}_2$-graded matrix product state layer of
-\cite{Bultinck2017FermionicMPS} and proves all graded claims for the Kitaev
-chain:
+\section{The graded reading}
+The graded claims hold in the following form, proved in
+\path{TNLean/MPS/Tensor/Graded.lean} and
+\path{TNLean/MPS/Examples/KitaevChain/GradedMPS.lean}.
 \begin{enumerate}
     \item \textbf{Even $\mathbb{Z}_2$-graded tensors, contractions, and
               translation sign rules.} For arbitrary $\mathbb{Z}_2$-gradings on
@@ -186,6 +179,49 @@ chain:
               \leanid{MPSTensor.kitaevDouble_gauge_blockDiagonal},
               \leanid{MPSTensor.kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff}.}
 \end{enumerate}
+
+\section{The vacuum and the order of the fermions}
+The source defines the vacuum by $c_{2n}c_{2n+1}\ket\Omega=0$ with
+$\{c_j,c_k\}=2\delta_{jk}$. The product $c_{2n}c_{2n+1}$ is invertible, so the
+condition is read as $(c_{2n}+ic_{2n+1})\ket\Omega=0$ for $n=1,\ldots,N$, with
+$c_{2N+1}=c_1$.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, lines 2526--2532.}
+
+The source does not say in which order the fermions of
+$\ket{i_1}\otimes_g\cdots\otimes_g\ket{i_N}$ are created, and the printed
+matrices depend on it. Let $k$ be the number of occupied sites. In the
+increasing order $(a_1^\dagger)^{i_1}\cdots(a_N^\dagger)^{i_N}\ket0$ one has
+$-ic_{2n}c_{2n+1}=X_nX_{n+1}$ for $n<N$, so the amplitudes of $\ket\Omega$ are
+constant on odd $k$. The printed amplitudes are $2(-1)^{(k+1)/2}$. They are not
+an eigenvector of $-ic_2c_3$ for $N\ge3$. In the reversed order
+$(a_N^\dagger)^{i_N}\cdots(a_1^\dagger)^{i_1}\ket0$ they are multiplied by
+$(-1)^{k(k-1)/2}$ and become the constant $-2$, which satisfies all $N$
+conditions, the closing bond included.\footnote{Results:
+    \leanid{MPSTensor.kitaevRingState_eq},
+    \leanid{MPSTensor.kitaevRingState_pairing}, and
+    \leanid{MPSTensor.kitaevTwistedCoeff_not_eigenvector}, in
+    \path{TNLean/MPS/Examples/KitaevChain/KitaevRing.lean}.}
+The closing bond needs no further convention. In the increasing order, with
+$a_n^\dagger$ occupying site $n$ and $c_{2n-1}=a_n+a_n^\dagger$,
+\begin{align}
+    -ic_{2n}c_{2n+1}
+     & =X_nX_{n+1}\quad(1\le n<N),
+     &
+    -ic_{2N}c_1
+     & =-(-1)^kX_NX_1.
+\end{align}
+The second sign comes from moving $c_1$ past the strings of all the other sites, which leaves the
+parity $(-1)^k$ of the whole ring. On a state constant on odd $k$ it equals $1$. On a state
+constant on even $k$ it would be $-1$. This is why the ground state of the ring is odd.
+The Hamiltonian with all $N$ pairs has this vector as its unique ground state,
+and the state has odd parity, as the source
+asserts.\footnote{\leanid{MPSTensor.kitaevRingHamiltonian_unique_groundState},
+    in the same file.}
+The printed tensor is therefore correct for the reversed order. For the
+increasing order one takes $A^1=Y=\sigma_y$, as the source does in
+Section~III.A.4: then $\tr(YA^{i_1}\cdots A^{i_N})=\tr\sigma_y^{k+1}=2$ for odd
+$k$.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, line 1261.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

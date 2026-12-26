@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
@@ -13,6 +16,8 @@ A common denominator controls the physical-coordinate heights without multiplyin
 denominators over virtual paths. The contraction norm accounts for the number of
 paths; its logarithm, rather than the path count itself, enters the binary bound.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -128,7 +133,7 @@ theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_common_denom
       OBCChainTensor.norm_scalar_mul_coeff_le_of_height A R.scalar_height hA (fun _ ↦ 0)
   have hbase : 1 ≤ 2 * H * D := by
     have hHD := Nat.mul_le_mul hH hD
-    nlinarith
+    linarith
   have hone : 1 ≤ (2 * H * D) ^ (k + 1) := one_le_pow₀ hbase
   have hheight := hclear.height_of_norm_le hnorm
   rw [max_eq_right hone] at hheight
@@ -137,7 +142,7 @@ theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_common_denom
 /-- The coordinate bound used by rational viable families follows from clearing
 the selected tensor entries, independently of the number of virtual paths. -/
 theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_le
-    {L q k H b : ℕ} (_hH : 0 < H) {v : LeftBlockVector L q k}
+    {L q k H b : ℕ} {v : LeftBlockVector L q k}
     (R : RationalLeftOpenMPSRepresentationOfHeight H b v) (hk : k ≤ L)
     (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinatesOfHeight

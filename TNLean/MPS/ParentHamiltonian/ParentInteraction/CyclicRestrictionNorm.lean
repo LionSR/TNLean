@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.CyclicWindowIndex
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -16,6 +17,8 @@ Summing all squared restriction norms therefore counts each full coefficient
 exactly \(d^L\) times. Dividing by that multiplicity gives the actual normalized
 restriction identity used by the finite parent and uncle Hamiltonians.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -45,14 +48,14 @@ omit [DecidableEq α] [Fintype α] in
 
 omit [DecidableEq α] [Fintype α] in
 /-- Replacing the window keeps its ordered complement and discards the old window. -/
-theorem cyclicCfg_cyclicWindowCfgEquiv [Finite α] {N L : ℕ} {η : (Fin L → α)} (hN : L ≤ N)
+theorem replaceWindow_cyclicWindowCfgEquiv [Finite α] {N L : ℕ} {η : (Fin L → α)} (hN : L ≤ N)
     (i : Fin N) (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
-    cyclicCfg (Fin.pos i) L i σ (cyclicWindowCfgEquiv hN i (η, τ)) =
+    replaceWindow L i (cyclicWindowCfgEquiv hN i (η, τ)) σ =
       cyclicWindowCfgEquiv hN i (σ, τ) := by
   classical
   have : Fintype α := Fintype.ofFinite α
   funext k
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   by_cases hk : (k.val + N - i.val) % N < L
   · rw [dite_eq_left hk]
     let r : Fin L := ⟨(k.val + N - i.val) % N, hk⟩
@@ -93,7 +96,7 @@ times. This identity includes zero physical dimension and empty windows;
 the supplied cyclic site already forces the full chain to be nonempty. -/
 theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
     (v : EuclideanSpace ℂ (Fin N → α)) :
-    (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^ 2) =
+    (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v‖ ^ 2) =
       (Fintype.card α : ℝ) ^ L * ‖v‖ ^ 2 := by
   classical
   let e := cyclicWindowCfgEquiv (α := α) hLN i
@@ -104,8 +107,8 @@ theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i :
       e.sum_comp (fun ξ ↦ ‖v ξ‖ ^ 2)
   calc
     _ = ∑ z : (Fin L → α) × (Fin (N - L) → α),
-        ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i (e z)) v‖ ^ 2 := by
-      exact (e.sum_comp (fun τ ↦ ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^
+        ‖LinearMap.withLpMap 2 (cyclicRestrictₗ L i (e z)) v‖ ^ 2 := by
+      exact (e.sum_comp (fun τ ↦ ‖LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v‖ ^
           2)).symm
     _ = ∑ η : (Fin L → α), ∑ τ : (Fin (N - L) → α),
         ∑ σ : (Fin L → α), ‖v (e (σ, τ))‖ ^ 2 := by
@@ -113,8 +116,8 @@ theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i :
       refine Finset.sum_congr₂ fun η _ τ _ ↦ ?_
       apply Finset.sum_congr rfl
       intro σ _
-      change ‖v (cyclicCfg (Fin.pos i) L i σ (e (η, τ)))‖ ^ 2 = _
-      rw [cyclicCfg_cyclicWindowCfgEquiv]
+      change ‖v (replaceWindow L i (e (η, τ)) σ)‖ ^ 2 = _
+      rw [replaceWindow_cyclicWindowCfgEquiv]
     _ = (Fintype.card (Fin L → α) : ℝ) * ‖v‖ ^ 2 := by
       rw [hv]
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -128,7 +131,7 @@ theorem inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ}
     (hd : Fintype.card α ≠ 0) (hLN : L ≤ N) (i : Fin N)
     (v : EuclideanSpace ℂ (Fin N → α)) :
     (((Fintype.card α ^ L : ℕ) : ℝ)⁻¹) *
-        (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^
+        (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v‖ ^
             2) = ‖v‖ ^ 2 := by
   classical
   rw [sum_norm_sq_withLpMap_cyclicRestrictₗ hLN i v, Nat.cast_pow, ← mul_assoc,

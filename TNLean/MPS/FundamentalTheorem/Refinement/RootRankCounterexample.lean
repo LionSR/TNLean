@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import QICLean.Kraus.IrreducibleAction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A cyclic-reset channel whose square has smaller Kraus rank
@@ -36,6 +37,13 @@ It also contains the following results.
   `MPSTensor.CyclicResetCounterexample.root_isIrreducibleFamily`: irreducibility of the
   seven-dimensional cyclic-reset channel.
 -/
+
+@[expose] public section
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 section RootRankCounterexample
 
@@ -60,11 +68,11 @@ private theorem card_twoStepPair : Fintype.card TwoStepPair = 9 := by
 
 /-- The chosen order of the ten adjacent-sector matrix units. -/
 noncomputable def adjacentIndex : Fin 10 ≃ AdjacentPair :=
-  (finCongr card_adjacentPair.symm).trans (Fintype.equivFin AdjacentPair).symm
+  (finCongr (by exact card_adjacentPair.symm)).trans (Fintype.equivFin AdjacentPair).symm
 
 /-- The chosen order of the nine two-step matrix units. -/
 noncomputable def twoStepIndex : Fin 9 ≃ TwoStepPair :=
-  (finCongr card_twoStepPair.symm).trans (Fintype.equivFin TwoStepPair).symm
+  (finCongr (by exact card_twoStepPair.symm)).trans (Fintype.equivFin TwoStepPair).symm
 
 /-- The normalization of a matrix unit with the given output row. -/
 noncomputable def outputWeight (row : Fin 7) : ℂ :=
@@ -130,6 +138,20 @@ theorem outputWeight_norm (row : Fin 7) :
   unfold outputWeight
   split_ifs <;> simp [Complex.invSqrtTwo_mul_self]
 
+/-- Column sums of the output weights over the pairs of sectors at cyclic distance `k`, reduced
+to the integer statement obtained by doubling every weight. -/
+private theorem sum_sector_weight (k : Fin 5)
+    (hN : ∀ b : Fin 7, ∑ x : Fin 7, ∑ y : Fin 7, (if sector x = sector y + k then
+      (if sector x = 1 ∨ sector x = 2 then 1 else 2) * (if y = b then 1 else 0) else 0) = 2)
+    (b : Fin 7) :
+    ∑ x : Fin 7, ∑ y : Fin 7, (if sector x = sector y + k then
+      (if sector x = 1 ∨ sector x = 2 then (2 : ℂ)⁻¹ else 1) • (if y = b then (1 : ℂ) else 0)
+        else 0) = 1 := by
+  have h := congrArg (fun n : ℕ ↦ (2 : ℂ)⁻¹ * n) (hN b)
+  simp only [Nat.cast_sum, Finset.mul_sum] at h
+  refine Eq.trans (Finset.sum_congr₂ fun x _ y _ ↦ ?_) (h.trans (by norm_num))
+  split_ifs <;> norm_num
+
 /-- The cyclic-reset root is trace preserving. -/
 theorem root_isTP : Kraus.IsTP root := by
   classical
@@ -157,10 +179,8 @@ theorem root_isTP : Kraus.IsTP root := by
         (h := by simp)
         (f := fun p ↦ (if sector p.1 = 1 ∨ sector p.1 = 2
           then (2 : ℂ)⁻¹ else 1) • if p.2 = b then (1 : ℂ) else 0)]
-    fin_cases b <;>
-      (rw [Finset.sum_filter]
-       rw [Fintype.sum_prod_type]
-       simp +decide [Fin.sum_univ_succ, sector, show (2 : ℂ)⁻¹ + 2⁻¹ = 1 by norm_num])
+    rw [Finset.sum_filter, Fintype.sum_prod_type]
+    simpa only [ite_true] using sum_sector_weight 1 (by decide +kernel) b
   · have h : ∀ x : Fin 7, ¬(x = b ∧ x = c) := by
       intro x hx
       exact hbc (hx.1.symm.trans hx.2)
@@ -193,10 +213,8 @@ theorem square_isTP : Kraus.IsTP square := by
         (h := by simp)
         (f := fun p ↦ (if sector p.1 = 1 ∨ sector p.1 = 2
           then (2 : ℂ)⁻¹ else 1) • if p.2 = b then (1 : ℂ) else 0)]
-    fin_cases b <;>
-      (rw [Finset.sum_filter]
-       rw [Fintype.sum_prod_type]
-       simp +decide [Fin.sum_univ_succ, sector, show (2 : ℂ)⁻¹ + 2⁻¹ = 1 by norm_num])
+    rw [Finset.sum_filter, Fintype.sum_prod_type]
+    simpa only [ite_true] using sum_sector_weight 2 (by decide +kernel) b
   · have h : ∀ x : Fin 7, ¬(x = b ∧ x = c) := by
       intro x hx
       exact hbc (hx.1.symm.trans hx.2)
@@ -512,7 +530,7 @@ open CyclicResetCounterexample in
 square root of Kraus rank ten. That root has no nine-term Kraus
 representation. This refutes the universal supplied-root bound, not the
 existential root-selection claim in arXiv:1708.00029, Theorem 4.1,
-lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem supplied_root_rank_counterexample :
     Nonempty (IsIrreducibleForm square) ∧
       (∃ m, IsPeriodic m square) ∧

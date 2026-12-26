@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Defs
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # FNW transfer-map convention
@@ -23,6 +27,8 @@ same map also agrees with the Hilbert-space adjoint of TNLean's transfer map.
 It is generally different from the Hilbert-space adjoint for the rho-weighted
 inner product of FNW equation (5.6).
 -/
+
+@[expose] public section
 
 open MPTensor
 

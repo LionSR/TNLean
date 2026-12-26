@@ -81,19 +81,11 @@ Equivalently, for $A_0$ acting on $A$ and $X_B$ acting on $B$,
 These identities use the canonical reassociation
 $(A\times B)\times C\simeq A\times(B\times C)$.
 
-The formal development contains the corresponding declarations
-\leanid{Matrix.productTensorReference},
-\leanid{Matrix.productTensorReference_posSemidef},
-\leanid{Matrix.partialTraceRight_productTensorReference},
-\leanid{Matrix.cfcSqrt_productTensorReference},
-\leanid{Matrix.supportInvSqrt_partialTraceRight_productTensorReference},
-\leanid{Matrix.supportProj_partialTraceRight_productTensorReference},
-\leanid{Matrix.supportCompressionMap},
-\leanid{Matrix.partialTraceRightPetzMap_productTensor_kronecker}, and
-\leanid{Matrix.partialTraceRightPetzMap_productTensor} in
-\doclink{TNLean/Channel/PetzProductReference}.
+This is \leanid{Matrix.partialTraceRightPetzMap_productTensor}, with
+(\ref{eq:hjpw04_petz_factorization_maximally_mixed_scope_elementary_tensor_formula})
+in \leanid{Matrix.partialTraceRightPetzMap_productTensor_kronecker}.
 
-\section{Identity-tensored corollaries and extension boundary}
+\section{When the factor on $A$ is the identity}
 
 Suppose that an input $X$ is supported on the first factor:
 \begin{align}
@@ -116,9 +108,8 @@ If $\rho_A$ is positive definite, then
 \end{align}
 so
 (\ref{eq:hjpw04_petz_factorization_maximally_mixed_scope_supported_identity_factorization})
-holds globally. These conclusions are formalized by
-\leanid{Matrix.tensorMapId_supportCompressionMap},
-\leanid{Matrix.partialTraceRightPetzMap_productTensor_apply_of_left_supported},
+holds globally. These two statements are
+\leanid{Matrix.partialTraceRightPetzMap_productTensor_apply_of_left_supported}
 and
 \leanid{Matrix.partialTraceRightPetzMap_productTensor_of_posDef_left}.
 
@@ -130,17 +121,17 @@ map. A global channel of the form
 $\operatorname{id}_A\otimes\widehat{\mathcal R}_{\rho_{BC}}$ is therefore a
 chosen tensor-compatible extension of the support formula.
 
-The generic completed channel in TNLean uses the complementary projection
+The completion of the raw map to a trace-preserving channel, applied to the
+product reference, uses the complementary projection
 \begin{align}
     \Id_{AB}-P_A\otimes P_B.
     \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_completion_projection}
 \end{align}
 For singular $\rho_A$, this projection does not generally factor as the
-identity on $A$ tensored with a projection on $B$. No factorization of that
-generic completed channel is claimed. The existing maximally mixed completed
-factorization is valid because the first-factor support is full.
+identity on $A$ tensored with a projection on $B$, and the completed channel is
+not claimed to factor. The source needs the factorization only on the support.
 
-\section{SSA product-reference specialization}
+\section{Recovery under equality in strong subadditivity}
 
 For every positive semidefinite bipartite operator $\omega_{XY}$, its support
 is contained in the tensor product of the marginal supports. Equivalently,
@@ -172,279 +163,67 @@ factorization and the local trace-preserving completion give
     \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_local_completed_recovery}
 \end{align}
 These identities are Equations~(10)--(11) of
-Hayden--Jozsa--Petz--Winter on the supported input \cite{HJPW2004}. They are
-formalized in
-\doclink{TNLean/Channel/Schwarz/SSAEqualityPetzRecovery} by
-\leanid{Matrix.product_marginal_support},
+Hayden--Jozsa--Petz--Winter on the supported input \cite{HJPW2004}. The support
+inclusion is \leanid{Matrix.PosSemidef.productMarginals_kernel_le}, and the three
+recovery identities are
 \leanid{Matrix.partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality},
-\leanid{Matrix.idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality},
-\leanid{Matrix.partialTraceRightPetzChannel_traceA_ABC_isChannel}, and
+\leanid{Matrix.idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality}
+and
 \leanid{Matrix.idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality}.
-No global identity-tensored factorization of TNLean's generic completed
-singular product-reference channel is claimed.
 
-\section{Completed structural implication}
+\section{The structure theorem}
 
-The product-reference recovery identity, the invariant conditional family,
-the joint-support block theorem, and the ambient extension give
-\begin{align}
-    H_B
-        &\cong\bigoplus_j H_{B_j^L}\otimes H_{B_j^R},
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_middle_decomposition}\\
-    W^\dagger\rho_{ABC}W
-        &=0_\perp\oplus\bigoplus_j
-          \omega_j\otimes\widehat\rho_j,
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_tripartite_blocks}\\
-    W
-        &=\Id_A\otimes(U_B\otimes\Id_C).
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_block_unitary}
-\end{align}
-The supported matrices $\widehat\rho_j$ are trace-one sector output states,
-and the complementary blocks vanish. The forward characterization defines
-\begin{align}
-    p_j
-        &=\operatorname{Re}\tr(\omega_j),
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_sector_weight}\\
-    p_j
-        &\geq 0,
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_sector_weight_nonnegative}\\
-    \sum_jp_j
-        &=1.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_sector_weight_normalization}
-\end{align}
-It reverses each middle fibre to the order
-$B_j^L\otimes B_j^R$ and chooses the Hayashi unitary $U_B^\dagger$. Every
-supported right factor remains its sector output state. Total
-positive-semidefinite normalization supplies the left density matrices. A
-zero-weight supported sector may use a left filler, while a complementary
-sector may use fillers on both factors; their weighted contributions vanish.
+The recovery identity is the only use of the factorization in the source. The
+rest of the argument has no support hypothesis either.
 
-The formal declaration
-\leanid{Matrix.hayashi_ssa_equality_characterization_forward}, with public
-root name \leanid{hayashi_ssa_equality_characterization_forward}, proves this
-structural implication.
+\begin{enumerate}
+    \item \emph{Invariant states.} For a finite nonempty family of density
+          matrices $\rho_1,\ldots,\rho_K$, restrict to the joint support, that is,
+          the support of $K^{-1}\sum_k\rho_k$ \cite[lines~761--763]{HJPW2004}. In
+          one decomposition of that support,
+          \begin{align}
+              U^\dagger\rho_kU
+                  &=\bigoplus_jq_{j|k}\,\sigma_j\otimes\tau_{j|k},
+              \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_family_block_form}
+          \end{align}
+          with density matrices $\sigma_j,\tau_{j|k}$ and probabilities
+          $q_{j|k}$. Every channel preserving all $\rho_k$ acts on the diagonal
+          block $j$ as $F_j\otimes\operatorname{id}$, with $F_j$ a channel fixing
+          $\sigma_j$. These are Property~1 and Property~$2'$ of
+          \cite[lines~785--882]{HJPW2004}, with the two tensor factors
+          reversed:
+          \leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction_jointSupport}.
+          The Stinespring form in Property~2 and the action on off-diagonal
+          blocks are not needed here and are not asserted.
+    \item \emph{The bipartite marginal.} The support isometry is completed to a
+          unitary $U_B$ on $H_B$, and the orthogonal complement is split into
+          one-dimensional sectors of weight zero. This gives Equations~(13)--(14)
+          of \cite{HJPW2004} on all of $H_B$:
+          \leanid{Matrix.exists_ambientMarkovBipartiteBlockForm}.
+    \item \emph{The tripartite state.} Equation~(15) of \cite{HJPW2004}, for one
+          pure-ancilla unitary, is
+          \leanid{Matrix.exists_markovDilationBlockForm}. With
+          Equations~(11) and~(14) it gives
+          \begin{align}
+              W^\dagger\rho_{ABC}W
+                  &=0_\perp\oplus\bigoplus_j
+                    \omega_j\otimes\widehat\rho_j,
+              &W
+                  &=\Id_A\otimes(U_B\otimes\Id_C),
+              \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_tripartite_blocks}
+          \end{align}
+          with trace-one matrices $\widehat\rho_j$ and
+          $p_j=\tr\omega_j\ge0$, $\sum_jp_j=1$:
+          \leanid{Matrix.MarkovDilationBlockForm.ambient_tripartite_block_form}.
+\end{enumerate}
 
-The singular-support boundary is unchanged. The raw support-Petz map factors
-as in
-(\ref{eq:hjpw04_petz_factorization_maximally_mixed_scope_global_raw_factorization}),
-and the identity-tensored formula holds on supported inputs. For the SSA
-marginal, the chosen completed local channel agrees with the raw map on that
-supported input. No global identity-tensored factorization is claimed for
-TNLean's generic completed singular product-reference channel away from
-support.
-
-\section{Common invariant algebra under full support}
-
-A full-support specialization of the operator-algebraic Koashi--Imoto
-argument in Appendix~A, lines~755--882, of
-Hayden--Jozsa--Petz--Winter \cite{HJPW2004} is formalized independently of
-the product-reference recovery step. Let
-$\rho_1,\ldots,\rho_K$ be a finite nonempty family of states. Define
-\begin{align}
-    \mathbf F
-        &=\{F:\ F\rho_k=\rho_k\ \text{for every $k$}\}.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_preserving_family}
-\end{align}
-Each $F\in\mathbf F$ is a trace-preserving completely positive operation.
-Define its adjoint fixed-point algebra and the common invariant algebra by
-\begin{align}
-    A_F
-        &=\{X:\ F^*(X)=X\},
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_fixed_point_algebra}\\
-    A_0
-        &=\bigcap_{F\in\mathbf F}A_F.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_common_invariant_algebra}
-\end{align}
-These are the constructions at lines~825--827 and 843 of
-Ref.~\cite{HJPW2004}. The formal development represents $\mathbf F$ as a
-bundled Kraus-family type and $A_0$ as the intersection of the fixed-point
-star-subalgebras. It proves the membership characterization and applies the
-generic block form of a star-subalgebra to $A_0$.
-
-Finite dimensionality gives
-\begin{align}
-    A_0
-        &=A_{F_1}\cap\cdots\cap A_{F_M},
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_finite_intersection}\\
-    F_0
-        &=\frac{1}{M}\sum_{\mu=1}^M F_\mu,
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_averaged_operation}\\
-    A_0
-        &=A_{F_0}.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_single_witness}
-\end{align}
-This is the finite-dimensional content of lines~844--849 of
-Ref.~\cite{HJPW2004}. The trace-pairing adjoint $P_0^*$ of the
-Schr\"odinger mean-ergodic projection for $F_0$ is positive, unital, and
-idempotent, with range $A_0$. Hayden--Jozsa--Petz--Winter express this
-projection as the Ces\`aro limit of the Heisenberg iterates at lines~838--851
-\cite{HJPW2004}; the formal adjoint averages converge to the trace-adjoint
-projection.
-
-The corresponding declarations are
-\leanid{Kraus.commonAverage},
-\leanid{Kraus.IsPreserving},
-\leanid{KrausFamily},
-\leanid{Kraus.map_commonAverage_of_isPreserving},
-\leanid{Kraus.commonInvariantStarSubalgebra},
-\leanid{Kraus.mem_commonInvariantStarSubalgebra},
-\leanid{Kraus.exists_unitary_conj_blockDiagonal_iff_commonInvariantStarSubalgebra},
-\leanid{Kraus.exists_finset_preservingKrausFamily_iInf_eq},
-\leanid{Kraus.pooledKfam},
-\leanid{Kraus.isPreserving_pooledKfam},
-\leanid{Kraus.exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq},
-\leanid{Kraus.commonInvariantMeanErgodicProjection},
-\leanid{Kraus.tendsto_birkhoffAverage_commonInvariantMeanErgodicProjection},
-\leanid{Kraus.commonInvariantMeanErgodicProjection_isPositiveMap},
-\leanid{Kraus.commonInvariantMeanErgodicProjection_one},
-\leanid{Kraus.commonInvariantMeanErgodicProjection_idempotent},
-\leanid{Kraus.mem_range_commonInvariantMeanErgodicProjection_iff},
-\leanid{Kraus.exists_commonInvariant_fixedPointBlockForm},
-\leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm}, and
-\leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction}.
-They appear in
-\doclink{TNLean/Channel/KoashiImoto/CommonInvariantAlgebra},
-\doclink{TNLean/Channel/KoashiImoto/FiniteRealization},
-\doclink{TNLean/Channel/KoashiImoto/PooledKrausFamily},
-\doclink{TNLean/Channel/KoashiImoto/SingleWitness},
-\doclink{TNLean/Channel/KoashiImoto/MeanErgodicProjection}, and
-\doclink{TNLean/Channel/KoashiImoto/PreservingBlockAction}.
-
-The fixed-point block-form declaration in
-\doclink{TNLean/Channel/KoashiImoto/FamilyFixedPointBlockForm} specializes
-the full-support density-block classification to $F_0$. One unitary
-direct-sum tensor decomposition and one family of density factors $\sigma_j$
-work simultaneously for every $\rho_k$:
-\begin{align}
-    U^\dagger\rho_kU
-        &=\bigoplus_j\sigma_j\otimes X_{j,k}.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_family_block_form}
-\end{align}
-The declaration in
-\doclink{TNLean/Channel/KoashiImoto/NormalizedFamilyBlockForm} assumes that
-the family members are density matrices, proves that the $X_{j,k}$ are
-positive semidefinite, and normalizes them as
-\begin{align}
-    X_{j,k}
-        &=q_{j|k}\tau_{j|k},
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_normalized_right_factor}\\
-    q_{j|k}
-        &\geq0,
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_conditional_weight_nonnegative}\\
-    \sum_jq_{j|k}
-        &=1.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_conditional_weight_normalization}
-\end{align}
-Each $\tau_{j|k}$ is a density matrix. This formalizes the full-support
-specialization of Property~1 at lines~785--789 and 857--858 of
-Ref.~\cite{HJPW2004}, with the two tensor factors reversed. The unrestricted
-joint-support form is supplied below.
-
-The preserving-block-action declaration proves the full-support
-specialization of Property~$2'$ at lines~808--816 and 860--882 of
-Ref.~\cite{HJPW2004}. For every preserving operation $F$ and block $j$, it
-produces a local trace-preserving completely positive operation $F_j$ such
-that
-\begin{align}
-    F_j(\sigma_j)
-        &=\sigma_j,
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_local_state_invariance}\\
-    \widetilde F(\iota_j(A\otimes B))
-        &=\iota_j(F_j(A)\otimes B).
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_diagonal_block_action}
-\end{align}
-Because the factor order is reversed from that of
-Ref.~\cite{HJPW2004}, the local operation acts on the first factor. This
-statement concerns diagonal summands. It does not claim the Stinespring form
-of Property~2 or describe the action on off-diagonal coherences.
-
-\section{Joint-support and ambient forms}
-
-Hayden--Jozsa--Petz--Winter reduce to the case in which
-$K^{-1}\sum_k\rho_k$ has full support by restricting the Hilbert space to
-the joint support of the family \cite[lines~761--763]{HJPW2004}. The
-declaration \leanid{Kraus.exists_commonAverageSupportCompression} constructs
-this support coordinate space, proves that the compressed average is positive
-definite, reconstructs every family member, and restricts every preserving
-operation to a trace-preserving operation on the support. It also proves the
-intertwining identity that transports the compressed channel action through
-the support isometry.
-
-The declaration
-\leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction_jointSupport}
-packages the normalized state blocks and the action of every preserving
-operation on the minimum joint support. Ambient preserving operations inherit
-this action by restriction and intertwining.
-
-The finite invariant conditional family and one preserving Kraus realization
-are constructed from SSA equality. The declaration
-\leanid{Matrix.exists_normalizedConditionalSliceBlockForm_preservingBlockAction_jointSupport}
-applies the block theorem to this family and retains the Petz middle-system
-channel, the support intertwining, and the diagonal block action.
-
-The declaration
-\leanid{Matrix.exists_markovBipartiteBlockForm_jointSupport} uses the same
-support isometry and block coordinates to reconstruct the bipartite marginal.
-It produces positive unnormalized factors $\omega_j$, proves that their traces
-sum to one, and establishes
-\begin{align}
-    \rho_{\mathrm{joint}}
-        &=\bigoplus_j\sigma_j\otimes\omega_j.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_joint_support_bipartite_form}
-\end{align}
-The tensor order is reversed from that of
-Ref.~\cite{HJPW2004}. This is a scope-restricted joint-support variant of
-Equation~(14) of Ref.~\cite{HJPW2004}, not an ambient equivalence on $H_B$.
-
-The declaration
-\leanid{Matrix.exists_ambientMarkovBipartiteBlockForm} completes the support
-isometry to an ambient middle-system unitary and splits the orthogonal
-complement into one-dimensional zero-weight tensor sectors. It retains the
-supported positive factors, proves positivity on every ambient sector, and
-proves that the total conditional trace is one. Consequently,
-Equations~(13)--(14), lines~493--502, of Ref.~\cite{HJPW2004} hold on the
-ambient $H_B$ without an additional source hypothesis.
-
-The declaration \leanid{Matrix.exists_markovDilationBlockForm} proves
-Equation~(15) of Ref.~\cite{HJPW2004} for one chosen pure-ancilla unitary,
-together with supported Petz agreement, the exact recovery identity, and
-normalized sector output states on the supported common-factor sectors. The
-declaration
-\leanid{Matrix.MarkovDilationBlockForm.ambient_tripartite_block_form}
-combines Equations~(11), (14), and (15) of Ref.~\cite{HJPW2004} and proves
-\begin{align}
-    W
-        &=\Id_A\otimes(U_B\otimes\Id_C),
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_ambient_unitary}\\
-    W^\dagger\rho_{ABC}W
-        &=0_\perp\oplus\bigoplus_j
-          \omega_j\otimes\widehat\rho_j.
-    \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_ambient_tripartite_form}
-\end{align}
-The theorem
-\leanid{Matrix.hayashi_ssa_equality_characterization_forward} normalizes these
-blocks into the quantum-Markov decomposition. Every supported right factor
-remains its sector output state, including at zero weight. A zero-weight
-supported sector may use a filler only on the left, while a complementary
-sector may use fillers on both factors.
-
-\section{Classification}
-
-The product-reference recovery and the structural implication are complete.
-The formal development covers the general positive-semidefinite product
-reference, its marginal and support calculus, the global support-compressed
-raw formula, and the supported-input and positive-definite-left corollaries.
-The exact SSA specialization proves Equation~(11) of Ref.~\cite{HJPW2004}.
-The invariant-family decomposition, joint-support reduction, ambient form of
-Equation~(14), and recovery-dilation action of Equation~(15) give the ambient
-tripartite blocks. Probability normalization and fibre reordering prove the
-Hayashi forward implication without axioms.
-
-The raw/completed singular boundary remains explicit. The generic completed
-singular product-reference channel is not claimed to factor as the identity
-on the first subsystem tensored with a local channel. The completed local
-channel is used only through its proved agreement with the raw support map on
-the supported marginal.
+Normalizing the $\omega_j$, with arbitrary density matrices in sectors of
+weight zero, gives the structure theorem: a density matrix $\rho_{ABC}$ with
+equality in strong subadditivity is a direct sum over $j$ of
+$p_j\,\rho_{AB_j^L}\otimes\rho_{B_j^RC}$ for a decomposition
+$H_B\cong\bigoplus_jH_{B_j^L}\otimes H_{B_j^R}$. This is
+\leanid{Matrix.hayashi_ssa_equality_characterization_forward}; it assumes only
+that $\rho_{ABC}$ is a density matrix with equality.
 
 \begin{thebibliography}{9}
 

@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeNormalization
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeNormalization
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # Canonical projection constraints under joint boundary normalization
@@ -25,6 +25,8 @@ boundary columns, their polar factors and the compression below are not in
 the source; they are this library's proof of that assertion.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
@@ -33,14 +35,15 @@ noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
 
-private def matrixEquiv {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- The linear automorphism of coordinate vectors given by a matrix and its inverse. -/
+def matrixEquiv {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F G : Matrix ι ι ℂ) (hFG : F * G = 1) (hGF : G * F = 1) :
     (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ) :=
   LinearEquiv.ofLinearMap F.mulVecLin G.mulVecLin
     (by rw [← Matrix.mulVecLin_mul, hFG]; ext v i; simp)
     (by rw [← Matrix.mulVecLin_mul, hGF]; ext v i; simp)
 
-private theorem polarPos_inverse_pair {ι κ : Type*} [Fintype ι] [Fintype κ]
+theorem polarPos_inverse_pair {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq κ] (M : Matrix ι κ ℂ) (hM : Function.Injective M.mulVec) :
     (Matrix.polarPos M)⁻¹ * Matrix.polarPos M = 1 ∧
       Matrix.polarPos M * (Matrix.polarPos M)⁻¹ = 1 := by

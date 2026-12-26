@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Whole-group tensor bounds for finite tensor graphs
@@ -38,9 +43,16 @@ functions on `P v`. A vertex without open legs has a one-point configuration typ
   05-frames.tex:125–179.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix Matrix.Norms.Frobenius
 
 noncomputable section
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 namespace TNLean.Network.WholeGroup
 
@@ -239,7 +251,7 @@ def cutSplitLeft (hd : ∀ v, v ∈ S₁ → v ∉ S₂) :=
   piSubtypeSplit D (IsCut tail head S₁) (IsLink tail head S₁ S₂) (IsExit tail head S₁ S₂)
     (fun e ↦ by
       have := hd (tail e); have := hd (head e)
-      simp only [IsExit, IsLink, IsCut]; tauto)
+      simp only [IsExit, IsLink, IsCut]; grind)
     (fun _ h h' ↦ h'.2 h)
 
 variable (D) in
@@ -249,8 +261,8 @@ def cutSplitRight (hd : ∀ v, v ∈ S₁ → v ∉ S₂) :=
   piSubtypeSplit D (IsCut tail head S₂) (IsLink tail head S₁ S₂) (IsExit tail head S₂ S₁)
     (fun e ↦ by
       have := hd (tail e); have := hd (head e)
-      simp only [IsExit, IsLink, IsCut]; tauto)
-    (fun _ h h' ↦ h'.2 (by unfold IsLink at h ⊢; tauto))
+      simp only [IsExit, IsLink, IsCut]; grind)
+    (fun _ h h' ↦ h'.2 (Or.symm h))
 
 variable (D) in
 /-- The boundary edges of `S = S₁ ∪ S₂` split into the exits of `S₁` and those of `S₂`. -/
@@ -314,7 +326,7 @@ theorem partialContraction_merge (hS : ∀ v, v ∈ S ↔ v ∈ S₁ ∨ v ∈ S
     (fun e ↦ by simp only [int12, IsInternal, IsLink]; grind)
     (fun e ↦ by simp only [int12, IsInternal, IsLink]; grind)
   let e12 := piSubtypeSplit D int12 (IsInternal tail head S₁) (IsInternal tail head S₂)
-    (fun _ ↦ Iff.rfl) (fun e ↦ by have := hd (tail e); unfold IsInternal; tauto)
+    (fun _ ↦ Iff.rfl) (fun e h₁ h₂ ↦ hd (tail e) h₁.1 h₂.1)
   unfold partialContraction
   rw [← eInt.symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
@@ -550,10 +562,6 @@ def flattening (Z : ((v : V) → P v) → ℂ) (T : Finset V) :
   fun x y ↦ Z ((Equiv.piEquivPiSubtypeProd (· ∈ T) P).symm (x, y))
 
 omit [Fintype E] [DecidableEq E] in
-theorem mem_compl_disjoint (T : Finset V) : ∀ v, v ∈ T → v ∉ Tᶜ :=
-  fun _ h h' ↦ Finset.mem_compl.mp h' h
-
-omit [Fintype E] [DecidableEq E] in
 theorem not_isExit_compl_left (T : Finset V) (e : E) : ¬IsExit tail head T Tᶜ e := by
   simp only [IsExit, IsCut, IsLink, Finset.mem_compl]
   tauto
@@ -568,7 +576,7 @@ edges crossing the bipartition. -/
 def bipartitionLeft (T : Finset V) :
     Matrix ((v : {v // v ∈ T}) → P v) ((e : {e // IsLink tail head T Tᶜ e}) → D e) ℂ :=
   fun x c ↦ partialContraction A T x
-    ((cutSplitLeft D (mem_compl_disjoint T)).symm
+    ((cutSplitLeft D (fun _ ↦ Finset.notMem_compl.2)).symm
       (c, fun e ↦ absurd e.property (not_isExit_compl_left (tail := tail) (head := head) T e)))
 
 /-- The partial contraction of the complement of `T`, as a matrix from its open legs to the labels
@@ -576,7 +584,7 @@ of the edges crossing the bipartition. -/
 def bipartitionRight (T : Finset V) :
     Matrix ((v : {v // v ∉ T}) → P v) ((e : {e // IsLink tail head T Tᶜ e}) → D e) ℂ :=
   fun y c ↦ partialContraction A Tᶜ (fun v ↦ y ⟨v, Finset.mem_compl.mp v.property⟩)
-    ((cutSplitRight D (mem_compl_disjoint T)).symm
+    ((cutSplitRight D (fun _ ↦ Finset.notMem_compl.2)).symm
       (c, fun e ↦ absurd e.property (not_isExit_compl_right (tail := tail) (head := head) T e)))
 
 omit [∀ v, Fintype (P v)] in
@@ -593,16 +601,16 @@ theorem flattening_contraction (T : Finset V) :
     simp [Finset.mem_compl, em]
   ext x y
   rw [flattening, contraction_eq_partialContraction_univ A _
-      ((cutSplit D hS (mem_compl_disjoint T)).symm
+      ((cutSplit D hS (fun _ ↦ Finset.notMem_compl.2)).symm
         (fun e ↦ absurd e.property (not_isExit_compl_left (tail := tail) (head := head) T e),
           fun e ↦ absurd e.property (not_isExit_compl_right (tail := tail) (head := head) T e)))]
   have hσ : (fun v : {v // v ∈ (Finset.univ : Finset V)} ↦
       (Equiv.piEquivPiSubtypeProd (· ∈ T) P).symm (x, y) v) =
-      (vertexSplit P hS (mem_compl_disjoint T)).symm
+      (vertexSplit P hS (fun _ ↦ Finset.notMem_compl.2)).symm
         (x, fun v ↦ y ⟨v, Finset.mem_compl.mp v.property⟩) := by
     funext v
     by_cases hv : (v : V) ∈ T <;> simp [vertexSplit, piSubtypeSplit, hv]
-  rw [hσ, partialContraction_merge A hS (mem_compl_disjoint T), Matrix.mul_apply]
+  rw [hσ, partialContraction_merge A hS (fun _ ↦ Finset.notMem_compl.2), Matrix.mul_apply]
   rfl
 
 theorem norm_sq_bipartitionLeft (T : Finset V) :
@@ -612,7 +620,7 @@ theorem norm_sq_bipartitionLeft (T : Finset V) :
   rw [Matrix.frobenius_norm_sq_eq_sum]
   unfold partialNormSq bipartitionLeft
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [← (cutSplitLeft D (mem_compl_disjoint T)).symm.sum_comp, Fintype.sum_prod_type]
+  rw [← (cutSplitLeft D (fun _ ↦ Finset.notMem_compl.2)).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [Fintype.sum_unique]
   congr 4
@@ -625,7 +633,7 @@ theorem norm_sq_bipartitionRight (T : Finset V) :
   unfold partialNormSq bipartitionRight
   rw [← (piSubtypeCongr P (· ∈ Tᶜ) (· ∉ T) fun v ↦ Finset.mem_compl).sum_comp]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [← (cutSplitRight D (mem_compl_disjoint T)).symm.sum_comp, Fintype.sum_prod_type]
+  rw [← (cutSplitRight D (fun _ ↦ Finset.notMem_compl.2)).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [Fintype.sum_unique]
   congr 4

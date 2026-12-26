@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
@@ -14,6 +17,8 @@ supports commute by locality.  Hence the source commutation condition for
 interacting translates reduces the all-pairs commuting condition to the pairs
 whose cyclic supports overlap.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 
@@ -40,8 +45,8 @@ theorem isCommutingParentHam_of_cyclicWindowsOverlap_commute
   have : NeZero N := NeZero.of_pos i.pos
   by_cases hij : cyclicWindowsOverlap N L i j
   · exact hOverlap i j hij
-  · rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      ← Matrix.toLin'_mul,
+  · rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply',
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
       (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN
         (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij)).eq]
 

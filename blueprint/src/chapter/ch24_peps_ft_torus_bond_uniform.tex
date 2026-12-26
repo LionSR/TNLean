@@ -15,12 +15,7 @@ over the non-boundary edges of $R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    An edge of $\phi(R)$ is non-boundary exactly when its preimage is
-    non-boundary for $R$:
-    $e'\notin\partial\phi(R)$ if and only if
-    $\phi^{-1}(e')\notin\partial R$.
-    Reindexing the product over non-boundary edges by the edge bijection
-    $e\mapsto\phi(e)$ gives the stated equality.
+    $e'\notin\partial\phi(R)$ if and only if $\phi^{-1}(e')\notin\partial R$; reindex the product by $e\mapsto\phi(e)$.
 \end{proof}
 
 \begin{lemma}[Translation invariance of the interior-bond product]%
@@ -49,15 +44,18 @@ over the non-boundary edges of $R$.
     Let $A$ be translation invariant on a torus whose periods $W,H$ satisfy
     $1<W$ and $1<H$. If $Q(s;x,y)$ denotes the cyclic $x\times y$ rectangle
     starting at $s$, then for any starts $s,s'$,
-    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$.
+    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$. For a $3\times2$ rectangle and its translate across the vertical seam, the product
+    leaves out the red bonds:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.1]{ : region, orange, label=none \on (2,2)..(4,3) \\ \sites{6}{4} \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 }
+            \qquad
+            \tn[lattice, periodic=xy, gap=1.1]{ : region, orange, label=none \on (5,2)..(6,3) \\ : region, orange, label=none \on (1,2)..(1,3) \\ \sites{6}{4} \\ \wire (x,3)--(x,4) : red, heavy \for x=1..6 \where x<2 or x>4 \\ \wire (x,1)--(x,2) : red, heavy \for x=1..6 \where x<2 or x>4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    If $s=(s_x,s_y)$ and $s'=(s'_x,s'_y)$, then the translation by
-    $(s_x-s'_x,s_y-s'_y)$ carries one rectangle to the other:
-    $\tau_{s_x-s'_x,s_y-s'_y}(Q(s';x,y))=Q(s;x,y)$,
-    so Lemma~\ref{thm:peps_regionInteriorBondProd_translate} gives
-    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$.
+    The translation by $s-s'$ takes $Q(s';x,y)$ to $Q(s;x,y)$; apply
+    Lemma~\ref{thm:peps_regionInteriorBondProd_translate}.
 \end{proof}
 
 \begin{lemma}[Uniform interior-bond product of the staircase windows]%
@@ -72,88 +70,7 @@ over the non-boundary edges of $R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each staircase window is an $L\times K$ cyclic rectangle:
-    $W_j=Q(s_j;L,K)$ and $W_{j'}=Q(s_{j'};L,K)$.
-    Lemma~\ref{thm:peps_regionInteriorBondProd_torusArcRectangle_eq}
-    gives $P_A(Q(s_j;L,K))=P_A(Q(s_{j'};L,K))$.
+    Each staircase window is an $L\times K$ cyclic rectangle, so
+    Lemma~\ref{thm:peps_regionInteriorBondProd_torusArcRectangle_eq} applies.
 \end{proof}
 
-\begin{lemma}[Uniform horizontal per-step bond relation]%
-    \label{thm:peps_horizontal_staircase_consecutive_window_bond_transport_uniform}
-    \lean{TNLean.PEPS.horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq_uniform}
-    \leanok
-    \uses{def:peps_corner_extension,thm:peps_regionInteriorBondProd_staircaseWindow_eq}
-    Let $B$ be translation invariant on a torus whose periods $W,H$ satisfy
-    $1<W$ and $1<H$. Assume the one-orientation $L\times K$
-    window-injectivity hypotheses,
-    positive bond dimensions, and the bounds
-    $2\le L$, $2\le K$, $2L+1\le W$, and $2K+1\le H$.
-    Let $j<L$, let $U_j=W_j\cup W_{j+1}$ be the horizontal consecutive-window
-    union, and let $g$ be a boundary edge of both $W_j$ and $W_{j+1}$. If the
-    matrices obtained from $M_1$ and $M_2$ by the orientation convention at
-    $g$ agree, then, with $P_j=P_B(W_j)$,
-    \begin{align}
-        \Ext_{W_j\subseteq U_j}
-        (P_j\,I_{B,W_j,g,M_1})
-         & =
-        \Ext_{W_{j+1}\subseteq U_j}
-        (P_j\,I_{B,W_{j+1},g,M_2}).
-        \label{eq:peps_horizontal_uniform}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    The consecutive-window relation gives the cross-rescaled equality
-    \begin{align}
-        \Ext_{W_j\subseteq U_j}
-        (P_B(W_{j+1})\,I_{B,W_j,g,M_1})
-         & =
-        \Ext_{W_{j+1}\subseteq U_j}
-        (P_B(W_j)\,I_{B,W_{j+1},g,M_2}).
-        \label{eq:peps_horizontal_cross}
-    \end{align}
-    By Lemma~\ref{thm:peps_regionInteriorBondProd_staircaseWindow_eq},
-    $P_B(W_{j+1})=P_B(W_j)=P_j$.
-    Substituting this equality into (\ref{eq:peps_horizontal_cross})
-    gives (\ref{eq:peps_horizontal_uniform}).
-\end{proof}
-
-\begin{lemma}[Uniform vertical per-step bond relation]%
-    \label{thm:peps_vertical_staircase_consecutive_window_bond_transport_uniform}
-    \lean{TNLean.PEPS.verticalStaircaseConsecutiveWindow_bondTransport_extend_eq_uniform}
-    \leanok
-    \uses{def:peps_corner_extension,thm:peps_regionInteriorBondProd_staircaseWindow_eq}
-    Let $B$ be translation invariant on a torus whose periods $W,H$ satisfy
-    $1<W$ and $1<H$. Assume the one-orientation $L\times K$
-    window-injectivity hypotheses,
-    positive bond dimensions, and the bounds
-    $2\le L$, $2\le K$, $2L+1\le W$, and $2K+1\le H$.
-    Let $L\le j$ and $j+1<L+K$, let $U_j=W_j\cup W_{j+1}$ be the vertical
-    consecutive-window union, and let $g$ be a boundary edge of both $W_j$ and
-    $W_{j+1}$. If the matrices obtained from $M_1$ and $M_2$ by the
-    orientation convention at $g$ agree, then, with $P_j=P_B(W_j)$,
-    \begin{align}
-        \Ext_{W_j\subseteq U_j}
-        (P_j\,I_{B,W_j,g,M_1})
-         & =
-        \Ext_{W_{j+1}\subseteq U_j}
-        (P_j\,I_{B,W_{j+1},g,M_2}).
-        \label{eq:peps_vertical_uniform}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    The descending-arm relation gives the same cross-rescaled equality as in
-    the horizontal case, with $U_j$ now the $L\times(K+1)$ union:
-    \begin{align}
-        \Ext_{W_j\subseteq U_j}
-        (P_B(W_{j+1})\,I_{B,W_j,g,M_1})
-         & =
-        \Ext_{W_{j+1}\subseteq U_j}
-        (P_B(W_j)\,I_{B,W_{j+1},g,M_2}).
-        \label{eq:peps_vertical_cross}
-    \end{align}
-    The uniformity theorem gives $P_B(W_{j+1})=P_B(W_j)=P_j$.
-    Substituting this equality into (\ref{eq:peps_vertical_cross})
-    gives (\ref{eq:peps_vertical_uniform}).
-\end{proof}

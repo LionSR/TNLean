@@ -3,9 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
@@ -29,12 +32,11 @@ here, not the coefficients $c^{(L)}$ of Theorem 4.14: the sector tensors are not
 put in the canonical form of that theorem. The coefficients of the same-length
 product law of Theorem 4.14(ii) for the flag-sector operators, $\alpha^L$ and
 $\beta^L$ with $\alpha=7/10$ and $\beta=1/10$, are proved in
-`TNLean.MPS.MPDO.TwistedDimerProductLaw`, which does not assert that the two
+`TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`, which does not assert that the two
 sectors form the canonical basis of normal tensors. These
 modules prove the compression and its word-trace identity only; the fixed-point
 property of the twisted dimer is proved separately for the operator of
-`TNLean.MPS.MPDO.TwistedDimer`
-(`MPOTensor.TwistedDimer.isRFPViaTS_T`), and no formal identification of that
+this file (`MPOTensor.TwistedDimer.isRFPViaTS_T`), and no formal identification of that
 operator's tensor with the sector tensors here is asserted.
 
 A horizontal bond index is a triple `(p, p', k)` of bits: the ket and bra of the left half-bond
@@ -83,8 +85,8 @@ flag sector `MPOTensor.TwistedDimer.flagMPO f`.
 * `P6Compression.dimer_letter_int`: the integer letter identity of the fusion of the zero sector
   with itself, its two exhaustive checks carried out.
 * `P6Compression.dimerM_isNormal`: each sector is normal at blocking length one.
-* `P6Compression.dimerM_not_gaugeEquiv`, `P6Compression.dimerBlocks_not_gaugeEquiv`: the two
-  sectors, hence the two targets of every fusion, are not gauge equivalent.
+* `P6Compression.dimerM_not_gaugeEquiv`: the two sectors, hence the two targets of every fusion,
+  are not gauge equivalent.
 
 ## Provenance
 
@@ -95,6 +97,8 @@ The construction and its exact data were first recorded in
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, §1, with the exact-arithmetic
 check `checks/round44_p6_z2_twisted_dimer.py`; they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -358,7 +362,7 @@ private theorem dimer_hB_of_letter_int (f f' : Fin 2)
 
 /-- **The multi-block asymmetric compression datum of a fusion of two sectors** (P5 note,
 Theorem 7.7(i)–(iii)), from the integer letter identity of the pair: the two normal sectors
-`f + f'` and `f + f' + 1` (not gauge equivalent by `dimerBlocks_not_gaugeEquiv`) with the weights
+`f + f'` and `f + f' + 1` (not gauge equivalent by `dimerM_not_gaugeEquiv`) with the weights
 `7/16` and `1/16`, and eight zero slots (`p6_examples_compression_data.md`, §1.2–1.3). -/
 noncomputable def dimerCompressionOfLetterIdentity (f f' : Fin 2)
     (hint : ∀ a, (2 : ℤ) • dimerStackedInt f f' a =
@@ -366,7 +370,7 @@ noncomputable def dimerCompressionOfLetterIdentity (f f' : Fin 2)
     MultiBlockCompression (D := fun _ : Fin 2 => 4) (dimerStacked f f') pairSlots
       fun s => dimerWeights s • dimerBlocks f f' s :=
   MultiBlockCompression.ofProjectorSum (zz := 2) pairU_mul_pairUinv pairUinv_mul_pairU
-    pairRho pairReorder pairRho_inl (dimer_hB_of_letter_int f f' hint)
+    pairRho pairReorder pairRho_inl (by exact dimer_hB_of_letter_int f f' hint)
 
 /-- **The remainder of a dimer compression vanishes** (P5 note, Theorem 7.7(vi)): the conjugated
 tensor is block diagonal, so the extension splits. -/
@@ -398,28 +402,64 @@ theorem dimer_trace_evalWord_of_compression (f f' : Fin 2)
 
 /-! ### The letter identity of the fusion of the zero sector with itself -/
 
-private theorem dimer_letter_int_even : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 0 →
-      bitF a.2 = 0 →
-        (2 : ℤ) • dimerStackEven 0 0 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a := by
-  decide +kernel
+private theorem dimerMInt_eq_pairKron (f : Fin 2) {a b : Fin 8} (h : bitF a = bitF b) :
+    dimerMInt f a b = pairKron (dimerScalarInt f a • Matrix.single (bitL a) (bitR a) 1)
+      (Matrix.single (bitL b) (bitR b) 1) := by
+  have hs : ∀ (c : ℤ) (P Q : Matrix (Fin 2) (Fin 2) ℤ),
+      pairKron (c • P) Q = c • pairKron P Q := fun c P Q => by
+    ext x y
+    exact mul_assoc _ _ _
+  have hE : ∀ l r l' r' : Fin 2,
+      (Matrix.single (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) 1 :
+        Matrix (Fin 4) (Fin 4) ℤ) =
+      pairKron (Matrix.single l r 1) (Matrix.single l' r' 1) := fun l r l' r' => by
+    rw [pairKron, Matrix.single_kronecker_single, mul_one, Matrix.submatrix_single_equiv,
+      Equiv.symm_symm]
+  rw [dimerMInt, ite_eq_left h, hs, hE]
 
-private theorem dimer_letter_int_odd : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 1 →
-      bitF a.2 = 1 →
-        (2 : ℤ) • dimerStackOdd 0 0 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a := by
-  decide +kernel
+/-- **The integer letter identity of the fusion of the zero sector with the sector `g`**, on the
+letters whose two bond indices carry the sector label `c`. -/
+theorem dimer_letter_int_of_flag_eq (g c : Fin 2) {i k : Fin 8} (hi : bitF i = c)
+    (hk : bitF k = c) (e : Fin 4 → Fin 8) (he : e = ![![0, 2, 4, 6], ![1, 3, 5, 7]] c) :
+    (2 : ℤ) • (∑ j, dimerMInt 0 i (e j) ⊗ₖ dimerMInt g (e j) k).submatrix
+        (finProdFinEquiv (m := 4) (n := 4)).symm (finProdFinEquiv (m := 4) (n := 4)).symm =
+      ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 g) s (i, k) := by
+  have hflag : ∀ j, bitF (e j) = c := by
+    subst he
+    clear hi hk
+    revert c
+    decide
+  let t : Fin 2 → ℤ := fun s => if c = 1 ∧ g + s = 1 then -1 else 1
+  have hin : (2 : ℤ) • ∑ j, pairKron (Matrix.single (bitL (e j)) (bitR (e j)) 1)
+        (dimerScalarInt g (e j) • Matrix.single (bitL (e j)) (bitR (e j)) 1) =
+      ∑ s, (dimerCoefInt s * t s) • pairProjInt s := by
+    subst he
+    clear hi hk hflag
+    revert c g
+    decide +kernel
+  have ht : ∀ s, dimerBlockInt 0 g s (i, k) = t s • dimerMInt 0 i k := fun s => by
+    rw [dimerBlockInt, dimerTargetInt, dimerMInt_eq_sign_smul, hi, zero_add]
+  simp only [pairBlockInt, ht, dimerMInt_eq_pairKron _ (hi.trans (hflag _).symm),
+    dimerMInt_eq_pairKron _ ((hflag _).trans hk.symm), dimerMInt_eq_pairKron _ (hi.trans hk.symm)]
+  exact stackedPair_int_identity _ _ _ _ _ _ hin
+
+/-- **The integer letter identity of the fusion of the zero sector with the sector `g`**
+(`p6_examples_compression_data.md`, §1.3). -/
+theorem dimer_letter_int_zero (g : Fin 2) (a : Fin 8 × Fin 8) :
+    (2 : ℤ) • dimerStackedInt 0 g a =
+      ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 g) s a := by
+  refine dimer_letter_int_of_halves 0 g (fun a h₁ h₂ => ?_) (fun a h₁ h₂ => ?_) a
+  · rw [← dimer_letter_int_of_flag_eq g 0 h₁ h₂ _ rfl, Fin.sum_univ_four]
+    rfl
+  · rw [← dimer_letter_int_of_flag_eq g 1 h₁ h₂ _ rfl, Fin.sum_univ_four]
+    rfl
 
 /-- **The integer letter identity of the fusion of the zero sector with itself**
 (`p6_examples_compression_data.md`, §1.3). -/
 theorem dimer_letter_int (a : Fin 8 × Fin 8) :
     (2 : ℤ) • dimerStackedInt 0 0 a =
       ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a :=
-  dimer_letter_int_of_halves 0 0 dimer_letter_int_even dimer_letter_int_odd a
+  dimer_letter_int_zero 0 a
 
 /-! ### Normality and inequivalence of the sectors -/
 
@@ -454,11 +494,5 @@ theorem dimerM_not_gaugeEquiv (f : Fin 2) :
     Matrix.trace_smul, Matrix.trace_smul, trace_complexOfInt, trace_complexOfInt] at h
   exact dimerTargetInt_trace_nine f
     (by exact_mod_cast (smul_right_injective ℂ (by norm_num) h).symm)
-
-/-- **The two targets of every fusion are not gauge equivalent**: the sectors `f + f'` and
-`f + f' + 1` are the two distinct sectors, in some order. -/
-theorem dimerBlocks_not_gaugeEquiv (f f' : Fin 2) :
-    ¬ GaugeEquiv (dimerBlocks f f' 0) (dimerBlocks f f' 1) := by
-  simpa [dimerBlocks] using dimerM_not_gaugeEquiv (f + f')
 
 end P6Compression

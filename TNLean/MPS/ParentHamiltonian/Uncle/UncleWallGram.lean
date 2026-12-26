@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-import QICLean.Kraus.MixedMap.Basic
-import QICLean.Kraus.Transfer
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+import TNLean.Algebra.InstanceShortcuts
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite Gram matrices of a moving domain wall
@@ -19,6 +21,8 @@ The resulting finite weighted mixed-transfer sum is the quantity entering
 lines 1230–1265. Neither asymptotic norm growth nor generic positivity is
 assumed or concluded here.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -200,7 +204,7 @@ theorem uncleWallCorrelation_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (
       rw [uncleWallCorrelation_succ A B R hB, ih]
       simp only [map_sum]
       rw [Finset.sum_range_succ']
-      simp only [pow_zero, Module.End.one_apply, pow_succ', Module.End.mul_apply]
+      simp only [pow_zero, one_apply_eq_self, pow_succ', mul_apply_eq_comp]
 
 /-- The weighted Gram coefficient with the canonical left density;
 arXiv:1210.6613, the quantity \(\Xi_R\). -/

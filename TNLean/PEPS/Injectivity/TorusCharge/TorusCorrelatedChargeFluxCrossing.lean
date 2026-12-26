@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
-import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
+public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The remote charge partner in an actual physical crossing
@@ -16,26 +19,19 @@ closed contraction. The fixed strip unitary acts through the exact native cut
 sum and gives the joint character weight in its original order.
 
 Source: SCP10, arXiv:1001.3807, lines 2505–2535 and 2560–2581.
-**Scope restriction (local crossing with remote partner):** This is an actual
-closed-state consequence of the derived eight-site crossing. The complete
-prescribed braid and reunion experiment remain separate; see
+**Scope restriction (local crossing with remote partner):** This is an actual closed-state
+consequence of the derived eight-site crossing. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance correlatedHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance correlatedWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance correlatedHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance correlatedWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -59,7 +55,7 @@ private theorem lowerRow_not_mem (v : X) (x : ZMod width) :
 including when the horizontal bond reverses at a periodic seam.
 Source: SCP10, lines 2505–2581. -/
 theorem torusChargeFluxPartnerEdge_tail_not_mem (v : X) :
-    (torusChargeFluxPartnerEdge v).1.1 ∉ torusChargeFluxCrossingRegion v := by
+    (torusChargeFluxPartnerEdge v).val.1 ∉ torusChargeFluxCrossingRegion v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right (v.1+1) v.2) with
     ⟨ht,hh⟩ | ⟨ht,hh⟩ <;>
     simpa only [torusChargeFluxPartnerEdge, ht] using lowerRow_not_mem v _
@@ -91,7 +87,7 @@ theorem IsGIsometric.exists_unitary_torusCorrelatedChargeFluxCrossing_global {d 
     (torusIncidentSite a) (torusChargeFluxCrossingRegion v)
     (torusSweptStringInitialOperators v k 1)
     (torusSweptStringChargeEdge v) (torusChargeFluxPartnerEdge v)
-    (torusChargeFluxCrossingChargeBond v).2.1
+    (torusChargeFluxCrossingChargeBond v).property.1
     (torusChargeFluxPartnerEdge_tail_not_mem v) k W
   · exact hact k
 

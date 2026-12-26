@@ -3,7 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 
 /-!
 # Row-bordered `Skew_3(ℂ)` rectangular subspaces and `dim v = 2` classification
@@ -27,6 +38,8 @@ form, column-span, and `dim v = 2` classification lemmas feeding `dim S ≥ 5 �
 for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
+@[expose] public section
+
 open Module (finrank)
 open Submodule (finrank_mono)
 open LinearMap (ker range mem_ker)
@@ -40,8 +53,7 @@ namespace Matrix
 and there exist invertible `P ∈ M_4(ℂ)` and `Q ∈ M_n(ℂ)` such that every `M ∈ L` transforms to
 `N = P * M * Q` with `N i j = 0` for `i ≥ 1, j ≥ 3`, `N 1 0 = N 3 2`, `N 2 0 = -N 3 1`,
 `N 1 1 = N 2 2`, `N 1 2 = N 2 1 = N 3 0 = 0`, and `(N 3 1, N 3 2, N 1 1) : L → ℂ³` surjective.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 def IsRowBorderedSkewThreeRect {n : ℕ}
     (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)) : Prop :=
   ∃ (hn : 3 ≤ n) (P : Matrix (Fin 4) (Fin 4) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -60,8 +72,7 @@ def IsRowBorderedSkewThreeRect {n : ℕ}
       (P * M * Q) 1 ⟨1, by omega⟩ = c)
 
 /-- Pullback of `IsRowBorderedSkewThreeRect` along an invertible left-right transformation
-`M ↦ P₀ * M * Q₀`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`M ↦ P₀ * M * Q₀`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem IsRowBorderedSkewThreeRect.of_mul_left_right {n : ℕ}
     {L L' : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)}
     {P₀ : Matrix (Fin 4) (Fin 4) ℂ} {Q₀ : Matrix (Fin n) (Fin n) ℂ}
@@ -79,7 +90,7 @@ theorem IsRowBorderedSkewThreeRect.of_mul_left_right {n : ℕ}
 
 /-- For any subspace `H ≤ Fin 3 → ℂ` of dimension at least `2`, the vectors `![x 1, -x 0, 0]`,
 `![x 2, 0, x 0]`, and `![0, x 2, x 1]` for `x ∈ H` span all of `Fin 3 → ℂ`. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem skew_three_colSpan_eq_top_of_finrank_ge_two
     (H : Submodule ℂ (Fin 3 → ℂ)) (hH : 2 ≤ finrank ℂ H) :
     Submodule.span ℂ {w : Fin 3 → ℂ | ∃ x ∈ H,
@@ -512,8 +523,7 @@ private lemma cubic_eq_zero_four_by_ge_five {n : ℕ} (hn : 5 ≤ n)
 /-- The `dim v(L) = 2` branch of the `4 × n` (`n ≥ 5`) kernel-free rank-`≤ 3` classification:
 if `diag(1, 1, 1, 0) ∈ L`, `M 3 0 = 0` on `L`, and `(M 3 1, M 3 2) : L → ℂ²` is surjective,
 then `L` is either `(n - 2, 1)`-compressed or satisfies `IsRowBorderedSkewThreeRect L`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_four_by_ge_five_dim_v_two {n : ℕ} (hn : 5 ≤ n)
     (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>

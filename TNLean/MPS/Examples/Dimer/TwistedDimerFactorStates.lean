@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The density factors of the twisted dimer
@@ -27,6 +30,8 @@ flag tensor claimed to have literally length-independent coefficients in a
 spectrally normalized vertical basis; see
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.pdf>.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 
@@ -60,7 +65,7 @@ theorem evenFlagState_eq_mpo_Mhat (N : ℕ) :
       subst t
       simp [evenFlagState, powN, configurationSign]
   | succ N =>
-      rw [CPSVExample412Literal.rho_eq_piKronecker (N + 1) (by omega)]
+      rw [CPSVExample412Literal.rho_eq_piKronecker (N + 1)]
       ext s t
       norm_num [evenFlagState, flagMatrix_zero, flagMatrix_one, powN, Matrix.piKronecker]
 
@@ -116,7 +121,7 @@ lemma trace_powN_sigma (N : ℕ) : (powN sigma N).trace = 1 := by
 positive semidefinite operator in the original site coordinates. -/
 theorem decoratedState_posSemidef {N : ℕ} (hN : 0 < N) :
     (decoratedState N).PosSemidef :=
-  ((Matrix.piKronecker_posSemidef (fun _ : Fin N => sigma)
+  ((Matrix.PosSemidef.piKronecker (H := fun _ : Fin N => sigma)
     (fun _ => sigma_posSemidef)).kronecker (evenFlagState_posSemidef hN)).submatrix
       ((incomingCellEquiv N).trans (bondFlagEquiv N))
 

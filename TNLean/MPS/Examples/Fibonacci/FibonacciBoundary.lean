@@ -3,8 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
+import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Fibonacci: the positive symmetric boundary state
@@ -24,8 +28,9 @@ positive common eigenvector, and `ψ = ψ_A + φ ψ_C` satisfies `O_1 ψ = ψ` a
 every positive length: `r_τ = d_τ = φ`.
 
 **Local fix (provenance):** the operator blocks `O_1`, `O_τ` and the two normal states are those
-of `Examples/Fibonacci.lean` and `Examples/FibonacciAction.lean`, whose entries the source does not
-print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+of `Examples/Fibonacci.lean` and `TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, whose entries
+the source does not print; documented in
+`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
 ## Main results
 
@@ -40,6 +45,8 @@ print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenanc
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

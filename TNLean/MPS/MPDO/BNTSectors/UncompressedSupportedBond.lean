@@ -3,12 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
+module
+
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
 import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Uncompressed support-projected commuting bonds for physical sectors
@@ -36,6 +47,8 @@ compression-free proofs of CPSV16 Proposition `prop3to4`.
   1570--1594; Proposition `prop3to4`, lines 1786--1797.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder Kronecker
 
 open ManyBody
@@ -43,11 +56,6 @@ open ManyBody
 namespace MPOTensor
 
 /-! ### Elementary support and ordered-product lemmas -/
-
-private theorem reindex_mul {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ≃ β) (A B : Matrix α α ℂ) :
-    Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B :=
-  (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e A B).symm
 
 private theorem familySupportProj_eq_zero_of_forall_eq_zero
     {ι m n : Type*} [Fintype ι] [Fintype m] [DecidableEq m] [Fintype n]
@@ -78,11 +86,6 @@ private theorem list_prod_mul_eq_prod_mul_prod_of_commute {ι α : Type*} [Monoi
     rw [← mul_assoc (g i), (Commute.list_prod_right (t.map f) (g i) fun x hx ↦ by
       obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; exact (hcomm j i).symm).eq, mul_assoc]
 
-private theorem twoSiteSectorProjection_mul_eq {d : ℕ}
-    (P Q R : Matrix (Fin d) (Fin d) ℂ) (hPQR : P * Q = R) :
-    twoSiteSectorProjection P * twoSiteSectorProjection Q = twoSiteSectorProjection R := by
-  simp only [twoSiteSectorProjection, ← reindex_mul, ← Matrix.mul_kronecker_mul, hPQR]
-
 private theorem placeAt_two_zero_eq_kronecker_one {d : ℕ} (P : Matrix (Fin d) (Fin d) ℂ) :
     placeAt (X := fun _ : Fin 2 ↦ Fin d) (0 : Fin 2) P =
       Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm (P ⊗ₖ 1) := by
@@ -103,7 +106,7 @@ private theorem twoSiteSectorProjection_eq_placeAt_mul {d : ℕ} (P : Matrix (Fi
     twoSiteSectorProjection P = placeAt (X := fun _ : Fin 2 ↦ Fin d) (0 : Fin 2) P *
       placeAt (X := fun _ : Fin 2 ↦ Fin d) (1 : Fin 2) P := by
   rw [placeAt_two_zero_eq_kronecker_one, placeAt_two_one_eq_one_kronecker,
-    ← reindex_mul, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]; rfl
+    ← Matrix.reindex_mul, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]; rfl
 
 private theorem placeAlong_placeAt_eq {d N : ℕ} (w : Fin 2 ↪ Fin N)
     (u : Fin 2) (P : Matrix (Fin d) (Fin d) ℂ) :
@@ -115,7 +118,8 @@ namespace PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-private abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
+/-- An enumeration of the pairs of a sector and a site label of the factorization. -/
+abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
 
 /-! ### Uncompressed support projections and support-projected bond -/
 
@@ -192,23 +196,18 @@ theorem supportedPhysicalBond_pos (F : PhysicalSectorFactorization K)
 
 /-! ### Inactive-sector vanishing and two-sided absorption -/
 
-private theorem neighboringOperator_eq_sum_kronecker_local
-    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
-    F.neighboringOperator k h = ∑ a : Fin D, F.rightTensor k a ⊗ₖ F.leftTensor h a := by
-  ext x y; simp [neighboringOperator, Matrix.sum_apply]
-
 private theorem leftProj_or_neighboring_eq_zero (F : PhysicalSectorFactorization K)
     {k : Fin F.sectorCount} (hk : ¬ F.IsActiveSector k) (h : Fin F.sectorCount) :
     F.leftFactorSupportProj k = 0 ∨ F.neighboringOperator k h = 0 := by
   rcases (F.not_isActiveSector_iff_left_or_right_eq_zero k).mp hk with hL | hR
   · exact Or.inl (familySupportProj_eq_zero_of_forall_eq_zero (F.leftTensor k) hL)
-  · exact Or.inr (by rw [F.neighboringOperator_eq_sum_kronecker_local]; simp [hR])
+  · exact Or.inr (by rw [F.neighboringOperator_eq_sum_kronecker]; simp [hR])
 
 private theorem rightProj_or_neighboring_eq_zero (F : PhysicalSectorFactorization K)
     (k : Fin F.sectorCount) {h : Fin F.sectorCount} (hh : ¬ F.IsActiveSector h) :
     F.rightFactorSupportProj h = 0 ∨ F.neighboringOperator k h = 0 := by
   rcases (F.not_isActiveSector_iff_left_or_right_eq_zero h).mp hh with hL | hR
-  · exact Or.inr (by rw [F.neighboringOperator_eq_sum_kronecker_local]; simp [hL])
+  · exact Or.inr (by rw [F.neighboringOperator_eq_sum_kronecker]; simp [hL])
   · exact Or.inl (familySupportProj_eq_zero_of_forall_eq_zero (F.rightTensor h) hR)
 
 /-- Any block of the uncompressed support-projected bond involving an inactive
@@ -232,7 +231,7 @@ private theorem kronecker_mul_neighboring (F : PhysicalSectorFactorization K)
       F.leftTensor h a * PL = F.leftTensor h a) :
     (PR ⊗ₖ PL) * F.neighboringOperator k h = F.neighboringOperator k h ∧
       F.neighboringOperator k h * (PR ⊗ₖ PL) = F.neighboringOperator k h := by
-  rw [F.neighboringOperator_eq_sum_kronecker_local]; constructor
+  rw [F.neighboringOperator_eq_sum_kronecker]; constructor
   · rw [Matrix.mul_sum]; exact Finset.sum_congr rfl fun a _ ↦ by
       rw [← Matrix.mul_kronecker_mul, (hR a).1, (hL a).1]
   · rw [Matrix.sum_mul]; exact Finset.sum_congr rfl fun a _ ↦ by
@@ -298,9 +297,9 @@ private theorem sectorSupport_side_comm_sectorBond (F : PhysicalSectorFactorizat
     simp [sectorCoordinateBond]
   constructor <;>
   · apply (Matrix.reindex F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv).injective
-    rw [reindex_mul, reindex_mul, F.one_eq_reindex_blockDiagonal', sectorOneSiteSupportProj,
-      F.reindex_blockDiagonal'_kronecker_blockDiagonal', hB, ← Matrix.blockDiagonal'_mul,
-      ← Matrix.blockDiagonal'_mul]
+    rw [Matrix.reindex_mul, Matrix.reindex_mul, F.one_eq_reindex_blockDiagonal',
+      sectorOneSiteSupportProj, F.reindex_blockDiagonal'_kronecker_blockDiagonal', hB,
+      ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_mul]
     congr 1; funext ⟨k, h⟩
     rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
     first
@@ -325,7 +324,8 @@ theorem sectorOneSiteSupportProj_kronecker_mul_sectorCoordinateBond
     (F.sectorOneSiteSupportProj ⊗ₖ F.sectorOneSiteSupportProj) * F.sectorCoordinateBond =
       F.supportedSectorCoordinateBond := by
   apply (Matrix.reindex F.twoSiteGlobalRegroupEquiv F.twoSiteGlobalRegroupEquiv).injective
-  rw [reindex_mul, sectorOneSiteSupportProj, F.reindex_blockDiagonal'_kronecker_blockDiagonal']
+  rw [Matrix.reindex_mul, sectorOneSiteSupportProj,
+    F.reindex_blockDiagonal'_kronecker_blockDiagonal']
   simp only [sectorCoordinateBond, supportedSectorCoordinateBond, Matrix.reindex_apply,
     Equiv.symm_symm, Matrix.submatrix_submatrix, Equiv.self_comp_symm, Matrix.submatrix_id_id,
     ← Matrix.blockDiagonal'_mul]
@@ -347,7 +347,7 @@ theorem isOrthogonalProjection_sectorOneSiteSupportProj (F : PhysicalSectorFacto
       Matrix.blockDiagonal'_conjTranspose]
     simp only [Matrix.conjTranspose_kronecker,
       (Matrix.isOrthogonalProjection_familySupportProj _).1.eq]
-  · rw [sectorOneSiteSupportProj, ← reindex_mul, ← Matrix.blockDiagonal'_mul]
+  · rw [sectorOneSiteSupportProj, ← Matrix.reindex_mul, ← Matrix.blockDiagonal'_mul]
     simp only [← Matrix.mul_kronecker_mul,
       (Matrix.isOrthogonalProjection_familySupportProj _).2]
 
@@ -371,7 +371,7 @@ private theorem physicalSectorSupportProj_mul_physicalSlice
       physicalSlice F.sectorCoordinateTensor β α := by
     have hslice : physicalSlice F.sectorCoordinateTensor β α = Matrix.reindex F.sectorFinEquiv.symm
         F.sectorFinEquiv.symm (F.transformedPhysicalSlice β α) := by ext i j; rfl
-    rw [hslice, sectorOneSiteSupportProj, ← reindex_mul, F.transformedPhysicalSlice_eq,
+    rw [hslice, sectorOneSiteSupportProj, ← Matrix.reindex_mul, F.transformedPhysicalSlice_eq,
       ← Matrix.blockDiagonal'_mul]
     congr 2; funext k; rw [← F.sectorProductFamily_supportProj k]
     exact Matrix.familySupportProj_mul (F.sectorProductFamily k) (β, α)
@@ -411,14 +411,14 @@ theorem physicalSectorSupportProj_eq_physicalSupportProj (F : PhysicalSectorFact
     have hslice : Matrix.reindex F.sectorFinEquiv F.sectorFinEquiv
         (physicalSlice F.sectorCoordinateTensor β α) = F.transformedPhysicalSlice β α := by
       ext x y; simp [Matrix.reindex_apply, physicalSlice]
-    simpa only [reindex_mul, Rσ, hslice] using
+    simpa only [Matrix.reindex_mul, Rσ, hslice] using
       congrArg (Matrix.reindex F.sectorFinEquiv F.sectorFinEquiv) hR
   have hRP : R * F.sectorOneSiteSupportProj = F.sectorOneSiteSupportProj := by
     apply (Matrix.reindex F.sectorFinEquiv F.sectorFinEquiv).injective
     have hQsec : Matrix.reindex F.sectorFinEquiv F.sectorFinEquiv F.sectorOneSiteSupportProj =
         Matrix.blockDiagonal' fun k ↦ F.leftFactorSupportProj k ⊗ₖ F.rightFactorSupportProj k := by
       simp [sectorOneSiteSupportProj]
-    rw [reindex_mul, hQsec, Matrix.blockDiagonal'_eq_sum_sigmaBlockInclusion, Matrix.mul_sum]
+    rw [Matrix.reindex_mul, hQsec, Matrix.blockDiagonal'_eq_sum_sigmaBlockInclusion, Matrix.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     have hGram : Rσ * E k * Matrix.familyColumnGram (F.sectorProductFamily k) =
         E k * Matrix.familyColumnGram (F.sectorProductFamily k) := by
@@ -472,8 +472,8 @@ private theorem twoSiteSupport_mul_physicalBond (F : PhysicalSectorFactorization
     twoSiteSectorProjection F.physicalSectorSupportProj * F.physicalBond =
       F.supportedPhysicalBond := by
   rw [twoSiteSectorProjection, physicalBond, supportedPhysicalBond, physicalSectorSupportProj,
-    ← F.singleKrausMap_two_kronecker, ← reindex_mul, physicalPairBond, F.singleKrausMap_two_mul,
-    F.sectorOneSiteSupportProj_kronecker_mul_sectorCoordinateBond hK hη]
+    ← F.singleKrausMap_two_kronecker, ← Matrix.reindex_mul, physicalPairBond,
+    F.singleKrausMap_two_mul, F.sectorOneSiteSupportProj_kronecker_mul_sectorCoordinateBond hK hη]
 
 private theorem placeAt_two_support_comm_physicalBond (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) (u : Fin 2) :
@@ -484,11 +484,11 @@ private theorem placeAt_two_support_comm_physicalBond (F : PhysicalSectorFactori
   have hComm := F.sectorSupport_side_comm_sectorBond hK hη
   match u with
   | 0 => rw [placeAt_two_zero_eq_kronecker_one, physicalBond, physicalPairBond,
-      physicalSectorSupportProj, ← h1, ← F.singleKrausMap_two_kronecker, ← reindex_mul,
-      ← reindex_mul, F.singleKrausMap_two_mul, F.singleKrausMap_two_mul, hComm.1]
+      physicalSectorSupportProj, ← h1, ← F.singleKrausMap_two_kronecker, ← Matrix.reindex_mul,
+      ← Matrix.reindex_mul, F.singleKrausMap_two_mul, F.singleKrausMap_two_mul, hComm.1]
   | 1 => rw [placeAt_two_one_eq_one_kronecker, physicalBond, physicalPairBond,
-      physicalSectorSupportProj, ← h1, ← F.singleKrausMap_two_kronecker, ← reindex_mul,
-      ← reindex_mul, F.singleKrausMap_two_mul, F.singleKrausMap_two_mul, hComm.2]
+      physicalSectorSupportProj, ← h1, ← F.singleKrausMap_two_kronecker, ← Matrix.reindex_mul,
+      ← Matrix.reindex_mul, F.singleKrausMap_two_mul, F.singleKrausMap_two_mul, hComm.2]
 
 /-- The uncompressed support-projected bond is absorbed on both sides by
 `physicalSupportProj K ⊗ physicalSupportProj K`. -/
@@ -500,7 +500,8 @@ theorem supportedPhysicalBond_supported_physicalSupportProj
   rw [← F.physicalSectorSupportProj_eq_physicalSupportProj]
   let Q2 := twoSiteSectorProjection F.physicalSectorSupportProj
   have hIdem : Q2 * Q2 = Q2 :=
-    twoSiteSectorProjection_mul_eq _ _ _ F.isOrthogonalProjection_physicalSectorSupportProj.2
+    twoSiteSectorProjection_mul_eq_of_mul_eq _ _ _
+      F.isOrthogonalProjection_physicalSectorSupportProj.2
   have hComm : Q2 * F.physicalBond = F.physicalBond * Q2 := by
     rw [show Q2 = _ from twoSiteSectorProjection_eq_placeAt_mul _, Matrix.mul_assoc,
       F.placeAt_two_support_comm_physicalBond hK hη 1, ← Matrix.mul_assoc,
@@ -532,8 +533,9 @@ theorem supportedPhysicalBond_supported (F : PhysicalSectorFactorization K)
     F.supportedPhysicalBond_supported_physicalSupportProj hK hη
   change P2 * F.supportedPhysicalBond * P2 = F.supportedPhysicalBond
   conv_lhs => rw [← hB]
-  rw [← Matrix.mul_assoc P2, ← Matrix.mul_assoc P2, twoSiteSectorProjection_mul_eq P Q Q hPQ,
-    Matrix.mul_assoc _ Q2, twoSiteSectorProjection_mul_eq Q P Q hQP, hB]
+  rw [← Matrix.mul_assoc P2, ← Matrix.mul_assoc P2,
+    twoSiteSectorProjection_mul_eq_of_mul_eq P Q Q hPQ, Matrix.mul_assoc _ Q2,
+    twoSiteSectorProjection_mul_eq_of_mul_eq Q P Q hQP, hB]
 
 /-! ### Pairwise commutativity and exact all-length MPO realization -/
 
@@ -615,27 +617,6 @@ theorem supportedPhysicalBond_pairwise_comm (F : PhysicalSectorFactorization K)
   rw [Matrix.mul_assoc Qi, ← Matrix.mul_assoc Bi, ← hQjBi, Matrix.mul_assoc Qj,
     ← Matrix.mul_assoc Qi, hQcomm, hBcomm, Matrix.mul_assoc Qj, ← Matrix.mul_assoc Qi,
     hQiBj, Matrix.mul_assoc Bj, ← Matrix.mul_assoc Qj]
-
-/-- Adjacent translates of `supportedPhysicalBond` commute for `N ≥ 3`. -/
-theorem supportedPhysicalBond_adjacent_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη (by omega) i (finRotate N i)
-
-/-- The two crossed periodic translates of `supportedPhysicalBond` commute at `N = 2`. -/
-theorem supportedPhysicalBond_two_zero_one_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη le_rfl 0 1
 
 /-- At every chain length `N ≥ 2`, the periodic MPO of `K` is identically the
 ordered product of the translated uncompressed support-projected bonds.

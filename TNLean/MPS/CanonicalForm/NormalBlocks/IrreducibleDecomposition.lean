@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 
 /-!
 # Canonical form existence reductions from the source proofs
@@ -49,10 +53,10 @@ Th:TIcanonical.
 
 Maintainer note: the blueprint cites
 `MPSTensor.exists_pgvwc07_normalized_exact_form_after_rescaling_allow_empty` in
-`TNLean.MPS.CanonicalForm.NormalReduction.WeightNormalization`.  The
+`TNLean.MPS.CanonicalForm.NormalBlocks.WeightNormalization`.  The
 positive-length bond-dimension bound is recorded by
 `MPSTensor.exists_pgvwc07_unital_dualDiag_from_arbitrary` in
-`TNLean.MPS.CanonicalForm.NormalReduction.TPGauge`.  The audit boundary is
+`TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge`.  The audit boundary is
 recorded in `docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`.
 For Pérez-García, Verstraete, Wolf, and Cirac, the faithful proof order is the
 one in `Papers/quant-ph_0608197/MPSarchive.tex`: lines 765–770 for
@@ -61,37 +65,11 @@ spectral-radius normalization and the full-rank fixed-point gauge, lines
 and then splitting the trace, lines 816–826 for iteration and non-scalar
 fixed-point splitting, and lines 827–832 for dual fixed-point diagonalization.
 
-## External input — Quantum Wielandt strong irreducibility ⇒ full Kraus rank
-
-This file imports `TNLean.MPS.Transfer.Primitivity.Definitions`,
-which supplies the hardest direction of the Quantum Wielandt primitivity equivalence:
-
-> **Proposition 3(c)→(b) of arXiv:0909.5347 / Wolf Theorem 6.7 case (iii).**
-> If `E_A` is **strongly irreducible** — the Kraus operators' word products
-> eventually span the full matrix algebra `M_D(ℂ)` — then the fixed-point
-> space of `E_A` has full Kraus rank: `dim S_1(A) = D` (the Kraus operators
-> themselves span `M_D(ℂ)` at word-length `1`).
-
-In MPS notation after blocking: `IsStronglyIrreducible A` (Kraus word products
-eventually span `M_D(ℂ)`) implies `IsInjective A` (the single-site
-Kraus operators `{A_i}` already span `M_D(ℂ)`).  This is a
-step in the canonical-form existence argument: it upgrades the cumulative word
-span to single-site injectivity, which then yields block injectivity at every
-positive length.
-
-The formal statement:
-
-> `TNLean.MPS.Transfer.Primitivity.Definitions` proves
-> `Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive`: a left-canonical tensor whose
-> transfer map is irreducible with peripheral spectrum `{1}` is normal.  This
-> is the hardest direction in the Sanz–Pérez-García–Wolf–Cirac primitivity
-> equivalence.
-
 ## External input — invariant subspace decomposition in the canonical-form proof
 
 The iterated invariant-projection splitting in arXiv:1606.00608, lines
 201–219, is formalized in
-`TNLean.MPS.Structure.InvariantSubspaceDecomp`.
+`TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp`.
 This external input provides:
 
 > **Pérez-García, Verstraete, Wolf, and Cirac, proof of Theorem
@@ -110,7 +88,7 @@ The formal statement:
 
 The Appendix A PF/TP gauge step uses the Perron-Frobenius theorem for
 completely positive maps (Wolf Chapter 6), formalized in
-`QICLean.Channel.PerronFrobenius.Existence`:
+`QICLean.Channel.Irreducible.CollatzWielandt`:
 
 > An irreducible CP map on `M_D(ℂ)` with spectral radius `1` has a
 > positive-definite fixed point `ρ > 0`.  This provides the TP gauge
@@ -120,6 +98,8 @@ completely positive maps (Wolf Chapter 6), formalized in
 The complementary transfer-map gap connection to peripheral primitivity is supplied by
 `QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral` (Wolf Proposition 6.8).
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -132,7 +112,8 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 /-!
 ## (1) Irreducible block decomposition
 
-We use `MPSTensor.exists_irreducible_blockDecomp` from `Reduction.lean` directly below.
+We use `MPSTensor.exists_irreducible_blockDecomp` from
+`TNLean/MPS/Tensor/DirectSum/IrreducibleDecomposition.lean` directly below.
 -/
 
 
@@ -140,7 +121,7 @@ We use `MPSTensor.exists_irreducible_blockDecomp` from `Reduction.lean` directly
 ## (2) Perron–Frobenius / trace-preserving gauge for irreducible blocks
 
 We use `MPSTensor.exists_tp_data_of_irreducible` from
-`MPS/Irreducible/PerronGauge.lean` directly below.
+`TNLean/MPS/Transfer/Irreducible/PerronGauge.lean` directly below.
 -/
 
 
@@ -183,20 +164,9 @@ theorem exists_CFII_data_of_TP_of_isIrreducibleFamily {α : Type*} [Fintype α]
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, (B i)ᴴ * (B i) = 1) ∧
         Kraus.mapLM (ι := α) (n := Fin D) B Λ = Λ := by
-  classical
-  obtain ⟨U, Λ, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩ :=
-    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
-      (D := D) A hTP hIrr hD
-  refine ⟨U, Λ, ?_⟩
-  -- MPV is invariant under unitary conjugation.
-  have hSame :
-      SameMPV A
-        (fun i =>
-          (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (↑U : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro N σ
-    exact sameMPV_conj_unitary (D := D) A U N σ
-  -- Collect the statements under the `let B := ...` binder.
-  exact ⟨hSame, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩
+  obtain ⟨U, Λ, h⟩ :=
+    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily A hTP hIrr hD
+  exact ⟨U, Λ, fun N σ => sameMPV_conj_unitary A U N σ, h⟩
 
 
 /-!
@@ -243,8 +213,9 @@ theorem mpv_eq_zero_of_all_zero [Finite α] (A : MPTensor α (Fin D))
 ## Irreducible decomposition from arbitrary input
 
 The arbitrary-input part of this file stops at the nonzero irreducible block decomposition below.
-The blockwise trace-preserving gauge is constructed in `NormalReduction/TPGauge.lean`; subsequent
-period removal and normalization are developed in the normal-reduction modules.
+The blockwise trace-preserving gauge is constructed in
+`TNLean/MPS/CanonicalForm/NormalBlocks/TPGauge.lean`; subsequent period removal and normalization
+are developed in the normal-reduction modules.
 
 The normal-canonical-form file starts from a primitive weighted block family with positive bond
 dimensions and non-increasing nonzero weight moduli. This file does **not** construct that input
@@ -291,70 +262,21 @@ theorem exists_irreducible_blockDecomp_nonzeroBlocks [Finite α] (A : MPTensor �
   classical
   obtain ⟨r₀, dim₀, blocks₀, hIrr₀, hSame₀, hDim₀⟩ :=
     exists_irreducible_blockDecomp (α := α) (D := D) A
-  set isNonzero : Fin r₀ → Prop := fun k => ∃ i, blocks₀ k i ≠ 0 with isNonzero_def
-  set nonzeroSet : Finset (Fin r₀) := Finset.univ.filter (fun k => isNonzero k)
-    with nonzeroSet_def
-  set nonzeroEquiv : nonzeroSet ≃ Fin nonzeroSet.card := nonzeroSet.equivFin
-    with nonzeroEquiv_def
-  set r := nonzeroSet.card with r_def
-  set dim : Fin r → ℕ := fun j => dim₀ (nonzeroEquiv.symm j).val with dim_def
-  set newBlocks : (k : Fin r) → MPTensor α (Fin (dim k)) :=
-    fun j => blocks₀ (nonzeroEquiv.symm j).val with newBlocks_def
-  refine ⟨r, dim, newBlocks, ?_, ?_, ?_, ?_, ?_⟩
-  · intro k
-    exact hIrr₀ (nonzeroEquiv.symm k).val
-  · intro k
-    exact (Finset.mem_filter.mp (nonzeroEquiv.symm k).property).2
-  · intro k
-    obtain ⟨i, hi⟩ := (Finset.mem_filter.mp (nonzeroEquiv.symm k).property).2
-    by_contra h
-    push Not at h
-    have hd0 : dim k = 0 := Nat.le_zero.mp h
-    have hEmpty : IsEmpty (Fin (dim k)) := by rw [hd0]; infer_instance
-    have hzero : newBlocks k i = 0 := by ext a b; exact (hEmpty.false a).elim
-    exact hi hzero
-  · intro N hN σ
-    have hA : mpv A σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ := by
-      have h := hSame₀ N σ
-      rw [h, mpv_toTensorFromBlocks_eq_sum]
-      simp only [one_pow, one_smul]
-    have hNonzero :
-        mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) newBlocks) σ =
-          ∑ j : Fin r, mpv (newBlocks j) σ := by
-      rw [mpv_toTensorFromBlocks_eq_sum]
-      simp only [one_pow, one_smul]
-    have hNonzeroSum : nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) =
-        ∑ j : Fin r, mpv (newBlocks j) σ := by
-      rw [← nonzeroSet.sum_coe_sort (fun k => mpv (blocks₀ k) σ)]
-      exact (nonzeroEquiv.symm.sum_comp
-        (fun x : nonzeroSet => mpv (blocks₀ x.val) σ)).symm
-    have hAllEqNonzero : (∑ k : Fin r₀, mpv (blocks₀ k) σ) =
-        nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) := by
-      rw [nonzeroSet_def, Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro k _
-      by_cases hk : isNonzero k
-      · simp [hk]
-      · have hkz : ∀ i, blocks₀ k i = 0 := by
-          intro i
-          by_contra hi
-          exact hk ⟨i, hi⟩
-        have hzero := mpv_eq_zero_of_all_zero (blocks₀ k) hkz σ hN
-        rw [ite_eq_right hk]
-        exact hzero
-    calc
-      mpv A σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ := hA
-      _ = nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) := hAllEqNonzero
-      _ = ∑ j : Fin r, mpv (newBlocks j) σ := hNonzeroSum
-      _ = mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) newBlocks) σ :=
-        hNonzero.symm
-  · have hSelectedDim : nonzeroSet.sum dim₀ = ∑ j : Fin r, dim j := by
-      rw [← nonzeroSet.sum_coe_sort dim₀]
-      exact (nonzeroEquiv.symm.sum_comp (fun x : nonzeroSet => dim₀ x.val)).symm
-    calc
-      ∑ j : Fin r, dim j = nonzeroSet.sum dim₀ := hSelectedDim.symm
-      _ ≤ ∑ k : Fin r₀, dim₀ k :=
-        Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
-      _ = D := hDim₀
+  let s : Finset (Fin r₀) := Finset.univ.filter fun k => ∃ i, blocks₀ k i ≠ 0
+  let e := s.equivFin.symm
+  have hne (j : Fin s.card) : ∃ i, blocks₀ (e j) i ≠ 0 := (Finset.mem_filter.mp (e j).property).2
+  refine ⟨s.card, fun j => dim₀ (e j), fun j => blocks₀ (e j), fun j => hIrr₀ _, hne,
+    fun j => ?_, fun N hN σ => ?_, ?_⟩
+  · obtain ⟨i, hi⟩ := hne j
+    by_contra! h
+    have : IsEmpty (Fin (dim₀ (e j))) := by rw [Nat.le_zero.mp h]; infer_instance
+    exact hi (Subsingleton.elim _ _)
+  · simp only [hSame₀ N σ, mpv_toTensorFromBlocks_eq_sum, one_pow, one_smul]
+    rw [e.sum_comp (fun k : s => mpv (blocks₀ k) σ), s.sum_coe_sort (fun k => mpv (blocks₀ k) σ)]
+    refine (Finset.sum_filter_of_ne fun k _ hk => ?_).symm
+    by_contra! h
+    exact hk (mpv_eq_zero_of_all_zero _ h σ hN)
+  · rw [e.sum_comp (fun k : s => dim₀ k), s.sum_coe_sort dim₀, ← hDim₀]
+    exact Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
 
 end MPSTensor

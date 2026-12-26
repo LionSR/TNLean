@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import TNLean.MPS.Tensor
 
 /-!
 # Corner-transition tensors for the periodic-overlap Case 3 contraction
@@ -30,7 +33,7 @@ requires no injectivity or normality input:
   `P (u + w₁.length • 1)` is absorbed by idempotency.
 
 These are the `A_u^i`/`F_u` building blocks for the sector-match case. In
-`TNLean.MPS.Periodic.Overlap.SectorMatch.Contraction`, the theorem
+`TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport`, the theorem
 `sectorTensor_proportional_of_blockedMatch` uses their right-inverse contraction
 to obtain the uniform product-tensor identity, applies
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`,
@@ -42,6 +45,8 @@ and assembles the global gauge.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A (eq:Auprop, eq:Fu).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

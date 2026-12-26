@@ -1,9 +1,21 @@
-\subsection{Continuity of the relative action class}
+\subsection{Path invariance of the relative action class}
 
-\begin{lemma}[A uniform comparison and continuity of reduction scalars]
-    \label{lem:mpug_reduction_scalar_continuity}
-    \lean{MPTensor.IsReduction.mul_evalWord_eq_dressedScalar_smul,
-        MPTensor.continuous_dressedScalar_of_reductions}
+\begin{tntensors}
+    \tndeclare{V,V'}{matrix, taper-left, green}
+    \tndeclare{W}{matrix, taper-right, green}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A,A^{(L)}}{mps, orange}
+    \tndeclare{\bar A}{mps, down, orange}
+    \tndeclare{O_g,O_g^{(L)},T_g,T_{gh}}{mpo, gray}
+    \tndeclare{T_h}{mpo, violet}
+    \tndeclare{F^<_{g,h}}{split}
+    \tndeclare{F^>_{g,h}}{fuse}
+    \tndeclare{V_g}{split, green}
+    \tndeclare{W_g}{fuse, green}
+\end{tntensors}
+\begin{lemma}[A uniform comparison of reductions]
+    \label{lem:mpug_reduction_long_word_comparison}
+    \lean{MPTensor.IsReduction.mul_evalWord_eq_dressedScalar_smul}
     \leanok
     \uses{thm:mps_reduction_residual_dimension_bound,
         thm:mps_reduction_boundary_dressed_uniqueness}
@@ -11,46 +23,16 @@
     onto the same normal tensor $A$ of positive bond dimension. Assume
     $B$ and $A$ have equal periodic vectors at every positive length.
     Their selected comparison scalar $z$ satisfies
-    \begin{align}
-        VB^w & =zV'B^w\qquad (|w|>2E).
-        \label{eq:mpug_reduction_comparison}
-    \end{align}
-    In a family over a topological space, if $B,V,V'$ are continuous and
-    these hypotheses hold at every parameter, then $z$ is continuous.
-    Neither the right caps nor the target tensors need be continuous.
+    \begin{tnmath}
+        \begin{equation} \tn[physical[heavy]]{ V & B : up=w } = z\, \tn[physical[heavy]]{ V' & B : up=w } \qquad (|w|>2E). \label{eq:mpug_reduction_comparison} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{thm:mps_reduction_residual_dimension_bound} bounds both residual
     nilpotency lengths by the source bond dimension.
     Lemma~\ref{thm:mps_reduction_boundary_dressed_uniqueness} therefore gives
     (\ref{eq:mpug_reduction_comparison}) after the common threshold $2E$.
-    Uniqueness identifies its
-    scalar with the selected one. At any parameter choose a longer word
-    and an entry of $V'B^w$ that is nonzero there. It remains nonzero on a
-    neighborhood, on which $z$ is the quotient of the corresponding
-    entries of $VB^w$ and $V'B^w$. Both entries are continuous.
-\end{proof}
-
-\begin{lemma}[Continuity of actual action L-symbols]
-    \label{lem:mpug_action_l_continuity}
-    \lean{MPOTensor.continuous_actTensor_family,
-        MPOTensor.GroupFamily.ActionData.continuous_actV,
-        MPOTensor.GroupFamily.ActionData.continuous_fuseV,
-        MPOTensor.GroupFamily.ActionData.continuous_lSymbol}
-    \leanok
-    \uses{lem:mpug_reduction_scalar_continuity}
-    Fix a group MPO family and fusion reductions. Let $A_x$ be a continuous
-    family of normal invariant states of fixed positive bond dimension,
-    with actual action reductions whose left caps $V_g(x)$ are continuous
-    for every $g$. Then the two action trees and their selected scalar
-    $L_x(g,h)$ are continuous in $x$, for every $g,h$.
-\end{lemma}
-\begin{proof}\leanok
-    The action tensor is a finite sum of Kronecker products. The two left
-    action trees are finite matrix products of the continuous caps, fixed
-    fusion caps and fixed bond identifications. They reduce the same
-    stacked action to $A_x$. Periodic invariance gives equality of its
-    periodic vectors with those of $A_x$, so the preceding lemma applies.
+    Uniqueness identifies its scalar with the selected one.
 \end{proof}
 
 \begin{lemma}[Continuous finite-group cocycle paths]
@@ -58,25 +40,22 @@
     \lean{TNLean.Algebra.isMulCoboundary₂_div_of_continuous_cocyclePath,
         TNLean.Algebra.H2π_eq_of_continuous_cocyclePath}
     \leanok
-    \uses{thm:mpug_generalized_cocycle_power,
-        thm:spt_virtual_path_class_invariance}
+    \uses{thm:spt_virtual_path_class_invariance}
     Let $G$ be finite and let $\omega_t:G^2\to\C^\times$ be two-cocycles
     for $t\in[0,1]$. If $t\mapsto\omega_t(g,h)$ is continuous for every
     $g,h$, then $\omega_1/\omega_0$ is a coboundary. In particular,
-    $[\omega_1]=[\omega_0]$ in $H^2(G,\C^\times)$. No virtual matrix path
-    is supplied as a hypothesis.
+    $[\omega_1]=[\omega_0]$ in $H^2(G,\C^\times)$.
 \end{lemma}
 \begin{proof}\leanok
-    Construct the regular projective representation of each $\omega_t$.
-    Its matrices, and hence their nonzero determinants $d_t(g)$, depend
-    continuously on $t$. The determinant identity is
-    \begin{align}
-        d_t(g)d_t(h) & =\omega_t(g,h)^{|G|}d_t(gh).
-    \end{align}
+    The matrices of the regular projective representation of $\omega_t$, and hence their nonzero determinants $d_t(g)$, depend
+    continuously on $t$, and
+    \[
+        d_t(g)d_t(h) =\omega_t(g,h)^{|G|}d_t(gh).
+    \]
     Lift every $d_t(g)$ continuously through the $|G|$th power covering
     of $\C^\times$. After removing the resulting coboundary, the cocycle
-    values lie among finitely many roots of unity, so are constant on
-    the interval. This gives the endpoint coboundary.
+    values are $|G|$th roots of unity, so they are constant on
+    the interval.
 \end{proof}
 
 \begin{lemma}[Cancellation of the common associator]
@@ -87,75 +66,20 @@
     Two normal positive-dimensional states invariant under the same normal
     group MPO representation have a relative scalar two-cocycle
     $Q(g,h)=L_A(g,h)/L_B(g,h)$, for any common fusion reductions and any
-    action reductions. The associator need not be the constant one, and
-    the reductions need not be normalized.
+    action reductions.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:mpug_single_block_l_compatibility}, both states satisfy
-    the compatibility equation with the common associator. Dividing the two
-    equations cancels the associator, leaving the scalar two-cocycle equation.
+    the compatibility equation with the common associator. Divide the two
+    equations.
 \end{proof}
 
-\begin{lemma}[Relative class along continuous action reductions]
-    \label{lem:mpug_continuous_reduction_path_class}
-    \lean{MPOTensor.GroupFamily.ActionData.relative_lSymbol_endpoints_H2π_eq}
-    \leanok
-    \uses{lem:mpug_action_l_continuity, lem:mpug_finite_cocycle_path,
-        lem:mpug_relative_l_is_cocycle}
-    Fix a normal representation of a finite group by MPO tensors, with
-    fixed fusion reductions. Let $A_t,B_t$, $t\in[0,1]$, be continuous
-    normal invariant tensor families of fixed positive bond dimensions
-    $D,E$. Suppose actual action reductions have been chosen with left
-    caps continuous for every group element. Then
-    \begin{align}
-        [L_{A_1}/L_{B_1}] & =[L_{A_0}/L_{B_0}]
-        \quad\hbox{in }H^2(G,\C^\times).
-    \end{align}
-    No continuity of the right caps is required.
-\end{lemma}
-\begin{proof}\leanok
-    The actual L-symbols are continuous by
-    Lemma~\ref{lem:mpug_action_l_continuity}. Their ratio is a continuous
-    two-cocycle by Lemma~\ref{lem:mpug_relative_l_is_cocycle}, and its
-    class is constant by Lemma~\ref{lem:mpug_finite_cocycle_path}.
-\end{proof}
-
-This theorem assumes continuous left action reductions and fixed state
-bond dimensions. It does not construct them from a physical Hamiltonian
-path, nor handle changes of minimal bond dimension. Those steps remain
-part of the physical phase problem
-\cite{gap:fbc25_controlled_z_split_index_class_scope}.
-
-\begin{lemma}[Closed-fusion obstruction for the controlled-Z family]
-    \label{lem:mpug_controlled_z_no_closed_fusion}
-    \lean{ControlledZGauging.combinedFamily_not_isClosed,
-        ControlledZGauging.combinedFamily_block_not_isClosed}
-    \leanok
-    \uses{lem:mpug_controlled_z_explicit_reductions}
-    The combined controlled-$Z$ family admits no fusion reductions with
-    exact closed reconstruction on each letter. This remains true after
-    every positive physical blocking length. Thus periodic multiplication
-    and all-word reductions for this family do not supply the exact
-    arbitrary-boundary closed-fusion premise of
-    \cite[equation \texttt{fusiontensorG}]{GarreRubio2023MPOSym}.
-\end{lemma}
-\begin{proof}\leanok
-    Square the controlled-$Z$ generator. The two diagonal physical letters
-    $P_0,P_1$ of the stacked product are idempotent and distinct: their
-    upper-left entries are respectively $1$ and $0$. The corresponding
-    identity-label letters are equal. Exact closed reconstruction through
-    that label would force $P_0=P_1$, a contradiction. After blocking $L>0$
-    sites, the constant zero and constant one physical words give
-    $P_0^L=P_0$ and $P_1^L=P_1$, so the same contradiction persists.
-\end{proof}
-
-The last lemma concerns this fixed family and its blockings. The next two
-results upgrade it to a representation-independent obstruction on the qubit
-chain and on every $L$-site blocking, ruling out any normal closed-fusion
-realization and any arbitrary-boundary closed injective block sum reproducing
-the physical operators (leaving open only embeddings into strictly larger
-physical Hilbert spaces and the general non-MPS gapped-path
-problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
+By the next two results, on the qubit
+chain and on every $L$-site blocking, no normal closed-fusion realization and
+no arbitrary-boundary closed injective block sum reproduces the combined
+controlled-$Z$ operators. Embeddings into strictly larger physical Hilbert
+spaces and the general non-MPS gapped-path problem remain
+open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
 
 \begin{lemma}[Non-onsite obstruction for the controlled-$Z$ operators at every blocking length]
     \label{lem:mpug_controlled_z_not_onsite}
@@ -192,15 +116,13 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpug_controlled_z_combined_representation, lem:mpug_l_symbol_blocking}
-    Reindexing the $4L$ qubits by four blocks of $L$ sites shows that on any
-    block-constant configuration $(c_0^L,c_1^L,c_2^L,c_3^L)$ the operator
-    $\prod_k Z_k$ contributes $\prod_{b=0}^3 (-1)^{L c_b}$ while
-    $\prod_k \mathrm{CZ}_{k,k+1}$ contributes
-    $\prod_{b=0}^3 (-1)^{(L-1)c_b^2}(-1)^{c_b c_{b+1}}$. Both $w_1$ and $w_2$
-    have two blocks of $1^L$ and two blocks of $0^L$, so $\prod_k Z_k$ acts by
-    $((-1)^L)^2=1$ on both. On $w_1$ there are $2L-1$ adjacent $(1,1)$ pairs,
-    giving sign $-1$, whereas on $w_2$ there are $2(L-1)$ adjacent $(1,1)$
-    pairs, giving sign $+1$; this proves
+    Both $w_1$ and $w_2$ have $2L$ ones, so $\prod_k Z_k$ acts by $1$. The operator
+    $\prod_k \mathrm{CZ}_{k,k+1}$ gives a sign for every pair of neighbouring ones,
+    \begin{tnmath}
+        \begin{align*} w_1 &:\; \graph[gap=1.4]{ \bullet \at (x,1) \for x=1..6 \\ \circ \at (x,1) \for x=7..12 \\ \wire (1,1), (6,1) : red, heavy \\ "$1^L$" : brace, below \on (1,1)..(3,1) \\ "$1^L$" : brace, below \on (4,1)..(6,1) \\ "$0^L$" : brace, below \on (7,1)..(9,1) \\ "$0^L$" : brace, below \on (10,1)..(12,1) }\,, \\
+            w_2 &:\; \graph[gap=1.4]{ \bullet \at (x,1) \for x=1..3 \\ \circ \at (x,1) \for x=4..6 \\ \bullet \at (x,1) \for x=7..9 \\ \circ \at (x,1) \for x=10..12 \\ \wire (1,1), (3,1) : red, heavy \\ \wire (7,1), (9,1) : red, heavy \\ "$1^L$" : brace, below \on (1,1)..(3,1) \\ "$0^L$" : brace, below \on (4,1)..(6,1) \\ "$1^L$" : brace, below \on (7,1)..(9,1) \\ "$0^L$" : brace, below \on (10,1)..(12,1) }\,, \end{align*}
+    \end{tnmath}
+    that is $2L-1$ signs on $w_1$ and $2(L-1)$ on $w_2$; this proves
     (\ref{eq:mpug_controlled_z_not_onsite_1100})--(\ref{eq:mpug_controlled_z_not_onsite_1010}).
     Any fourfold tensor power $u^{\otimes 4}$ assigns identical diagonal
     entries $u_{1^L,1^L}^2 u_{0^L,0^L}^2$ to $w_1$ and $w_2$, contradicting
@@ -211,8 +133,6 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     \label{thm:mpug_controlled_z_no_closed_fusion_embedding}
     \lean{ControlledZGauging.isClosed_fusionDataBlockFin,
         ControlledZGauging.bondDim_eq_one_and_isOnSite_of_normal_closed_fusion,
-        ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily,
-        ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily_blockFin,
         ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily,
         ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily_blockFin,
         ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily_blockFin,
@@ -245,7 +165,15 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
         thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
     For item~1, induction on nonempty words cancels every interior factor
-    $F^<_{g,h}F^>_{g,h}=\Id$, so closed fusion passes to $L$-site blocks
+    $F^<_{g,h}F^>_{g,h}=\Id$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ T_g & T_g & \cdots \\ T_h & T_h & \cdots }
+            &= \tn{ F^>_{g,h} & T_{gh} : mid & F^<_{g,h} & F^>_{g,h} & T_{gh} : mid & F^<_{g,h} & \cdots \\ & & & & & & \cdots } \\
+            &= \tn{ F^>_{g,h} & T_{gh} : mid & T_{gh} : mid & \cdots : mid \\ & & & },
+        \end{align*}
+    \end{tnmath}
+    so closed fusion passes to $L$-site blocks
     (Lemma~\ref{lem:mpug_l_symbol_blocking}). Because $G$ is finite, blocking
     to a common injectivity length $L=\max(1,\max_{g\in G}L_g)$ renders every
     blocked tensor injective while keeping closed fusion, $U_e=\Id$, and the
@@ -264,10 +192,7 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
 
 \begin{lemma}[Mixed transfer spectrum and spectral action reductions]
     \label{lem:mpug_spectral_action_reduction}
-    \lean{TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots,
-        TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two,
-        TNLean.MPS.MixedTransferSpectrum.trace_eq_of_forall_trace_pow_eq_ge_two,
-        TNLean.MPS.MixedTransferSpectrum.fixesMPV_of_forall_ge_two,
+    \lean{TNLean.MPS.MixedTransferSpectrum.fixesMPV_of_forall_ge_two,
         TNLean.MPS.MixedTransferSpectrum.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq,
         TNLean.MPS.MixedTransferSpectrum.simpleEigenvalue_one_pairing_ne_zero,
         TNLean.MPS.MixedTransferSpectrum.tendsto_normalized_fixedPoint_of_simpleEigenvalue_one,
@@ -284,11 +209,11 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
         TNLean.MPS.LSymbolSpectralReduction.trace_mul_mixedMapLM,
         TNLean.MPS.LSymbolSpectralReduction.mixedAdjMapLM_charpoly_eq,
         TNLean.MPS.LSymbolSpectralReduction.mixedAdjMapLM_pow_apply,
-        TNLean.MPS.LSymbolSpectralReduction.tendsto_pow_rankOne_of_simpleEigenvalue_one,
+        tendsto_pow_rankOne_of_simpleEigenvalue_one,
         TNLean.MPS.LSymbolSpectralReduction.exists_spectral_actionData}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_relative_l_is_cocycle,def:mpug_single_block_l_symbol}
+    \uses{lem:mpug_relative_l_is_cocycle,def:mpug_single_block_l_symbol,lem:asym_long_word_traces}
     Let $O_g$ ($g\in G$) be a normal representation of a finite group $G$ by
     matrix product operators, and let $A$ be a normal unital tensor with
     strictly positive invariant weight $\rho$ whose periodic states are fixed
@@ -305,24 +230,25 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     at $N=1$ as well.
 \end{lemma}
 \begin{proof}\leanok
-    For any finite-dimensional linear map, $\operatorname{tr}(T^N)$ is the
-    power sum of the roots of its characteristic polynomial; agreement of
-    $\operatorname{tr}(T^N)$ for all $N\ge 2$ therefore forces equal
-    multiplicities for every nonzero root, and hence equal traces at $N=1$.
-    Applying this to the mixed transfer map $\mathcal E_{O_g(A),A}$ and the
-    self-transfer map $\mathcal E_{A,A}$ shows that $1$ is an algebraically
-    simple peripheral eigenvalue of $\mathcal E_{O_g(A),A}$ with nonvanishing
+    Since $O_g$ fixes the periodic states, the powers of the mixed transfer map $\mathcal E_{O_g(A),A}$ and of the
+    self-transfer map $\mathcal E_{A,A}$ have equal traces for
+    $N\ge2$,
+    \begin{tnmath}
+        \[ \tr\bigl(\mathcal E_{O_g(A),A}^N\bigr) = \tn[trace]{ \bar A & \bar A & \cdots & \bar A \\ O_g & O_g & \cdots & O_g \\ A & A & \cdots & A }
+            = \tn[trace]{ \bar A & \bar A & \cdots & \bar A \\ A & A & \cdots & A } = \tr\bigl(\mathcal E_{A,A}^N\bigr), \]
+    \end{tnmath}
+    These traces are the power sums of the roots of the characteristic polynomials, so every nonzero root has the same multiplicity in both
+    and the traces agree at $N=1$ too. Hence $1$ is an algebraically
+    simple peripheral eigenvalue of $\mathcal E_{O_g(A),A}$, with nonvanishing
     left-right pairing $\langle W_g, V_g\rangle\ne 0$. Power convergence
-    produces the exact reduction caps, and a sequence of two-cocycles
+    gives the reduction caps. A sequence of two-cocycles
     converging pointwise to $1$ is eventually a coboundary because
     $H^2(G,\C^\times)$ is discrete for finite $G$.
 \end{proof}
 
 \begin{lemma}[Physical blocking preserves the relative $L$-symbol cohomology class]
     \label{lem:mpug_l_symbol_blocking}
-    \lean{TNLean.MPS.LSymbolBlocking.actTensor_blockOp_block,
-        TNLean.MPS.LSymbolBlocking.mulTensor_blockOp,
-        TNLean.MPS.LSymbolBlocking.isNormalRepresentation_block,
+    \lean{MPOTensor.GroupFamily.IsNormalRepresentation.block,
         TNLean.MPS.LSymbolBlocking.fixesMPV_blockOp_block,
         TNLean.MPS.LSymbolBlocking.blockFinEquiv,
         TNLean.MPS.LSymbolBlocking.groupFamilyBlockFin,
@@ -348,11 +274,14 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     tensors is independent of the blocking length $L>0$.
 \end{lemma}
 \begin{proof}\leanok
-    Every word of length $n$ in the $L$-blocked alphabet evaluates to the
-    corresponding word of length $nL$ in the unblocked alphabet. The unblocked
-    action and fusion reduction caps therefore satisfy the blocked reduction
-    identities verbatim, yielding identical scalar $L$-symbols and hence the
-    same relative cohomology class.
+    A word of length $n$ in the $L$-blocked alphabet is a word of length $nL$ in the original one. For one blocked letter
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_g & O_g^{(L)} & W_g \\ & A^{(L)} & }
+            = \tn{ V_g & O_g & \cdots & O_g & W_g \\ & A & \cdots & A & }
+            = \tn{ A & \cdots & A } = \tn[physical[heavy]]{ A^{(L)} }. \]
+    \end{tnmath}
+    So the action and fusion reduction caps satisfy the blocked reduction
+    identities, with the same scalar $L$-symbols.
 \end{proof}
 
 \begin{lemma}[Sequence stability of the relative $L$-symbol class under support compression]
@@ -391,117 +320,18 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     coboundary for all sufficiently large $k$.
 \end{proof}
 
-\begin{theorem}[Path invariance of the relative $L$-symbol class along MPO-symmetric gapped paths]
-    \label{thm:mpug_mpo_exact_ground_path_invariance}
-    \lean{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toGappedMPSGroundLinePath,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.exists_uniform_unital_normal_transfer_bound,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.fixesMPV_of_zero,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_isMulCoboundary₂,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero}
-    \leanok
-    \discussion{10521}
-    \uses{lem:spt_exact_ground_gaussian_bounds,cor:spt_physical_window_clustering,lem:mpug_l_symbol_sequence_stability,lem:mpug_l_symbol_blocking}
-    Let $O_g$ ($g\in G$) be a normal representation of a finite group $G$ by
-    matrix product operators, and let $\gamma$ be a uniformly gapped
-    nearest-neighbour translation-invariant Hamiltonian path on $[0,1]$
-    with continuous Hermitian local interactions of norm at most $1$ whose
-    periodic Hamiltonians commute with every $O_g^{(N)}$ ($N\ge 2$). Assume
-    there is a continuous family of ambient matrix product tensors
-    $T(t)$ ($t\in[0,1]$) of fixed finite bond dimension $D_{\mathrm{amb}}>0$
-    such that:
-    \begin{enumerate}
-        \item for every $t\in[0,1]$ and every positive ring length $N\ge 1$
-              (including $N=1$), the periodic vector generated by $T(t)$ is
-              nonzero;
-        \item for every $t\in[0,1]$ and every ring length $N\ge 2$, the
-              periodic vector generated by $T(t)$ spans the unique
-              least-energy eigenspace of the periodic Hamiltonian at $t$;
-        \item at every parameter $t\in[0,1]$, there exists a normal
-              representative $B_t$ of positive bond dimension
-              $D_t\le D_{\mathrm{amb}}$ generating the same periodic ray as
-              $T(t)$ at every positive length $N\ge 1$ (allowing $D_t$ to
-              vary along $[0,1]$).
-    \end{enumerate}
-    Suppose the normal endpoint tensors $A_0,A_1$ generate the same
-    positive-length periodic rays as $T(0),T(1)$ and $A_0$ is fixed by every
-    $O_g$. Then $A_1$ is also fixed by every $O_g$, and their relative
-    $L$-symbol two-cocycle $L_{A_0}/L_{A_1}$ is a coboundary, so in
-    $H^2(G,\C^\times)$ we have
-    \begin{align}
-        [L_{A_0}/L_{A_1}] & = 0.
-        \label{eq:mpug_mpo_exact_ground_path_invariance}
-    \end{align}
-\end{theorem}
-\begin{proof}\leanok
-    The uniform spectral gap along the path supplies uniform exponential
-    clustering of connected window correlators
-    (Lemma~\ref{cor:spt_physical_window_clustering}), which yields a single
-    strictly sub-unit spectral bound on the transfer operators of the normal
-    unital representatives along $[0,1]$. Commutation of the path Hamiltonians
-    with $O_g^{(N)}$ forces the unique ground line at every parameter
-    $t\in[0,1]$ to be invariant under $O_g^{(N)}$ up to a phase that is
-    trivial along $[0,1]$ from invariance at $A_0$ and continuity (in
-    particular fixing $A_1$). By compactness and
-    Lemma~\ref{lem:mpug_l_symbol_sequence_stability}, the cohomology class of
-    the relative $L$-symbol is locally constant on $[0,1]$, even across points
-    where the minimal bond dimension drops; by connectedness of $[0,1]$, the
-    endpoint classes agree.
-\end{proof}
-
-\begin{theorem}[Blocking-invariant gapped phase obstruction for the controlled-$Z$ symmetry]
-    \label{thm:mpug_controlled_z_combined_phase_obstruction}
-    \lean{ControlledZGauging.not_exists_mpoExactMPSGroundPath_stateTensor_zeroState,
-        ControlledZGauging.not_exists_mpoExactMPSGroundPath_zeroState_stateTensor,
-        ControlledZGauging.not_exists_mpoExactMPSGroundPath_blockFin_stateTensor_zeroState}
-    \leanok
-    \discussion{10521}
-    \uses{thm:mpug_mpo_exact_ground_path_invariance,lem:mpug_controlled_z_combined_class,lem:mpug_l_symbol_blocking}
-    Under the combined $\Z_2\times\Z_2$ symmetry generated by the
-    controlled-$Z$ matrix product unitary and the on-site $Z$-parity
-    operator, there is no MPO-symmetric uniformly gapped exact MPS ground
-    path in the class of
-    Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance} (continuous
-    ambient tensor family with nonzero periodic vectors at every positive
-    length $N\ge 1$ and pointwise normal representatives of bounded bond
-    dimension at every parameter $t\in[0,1]$, allowing the minimal bond
-    dimension to vary along the path) connecting the split-index cluster
-    tensor and the trivial product state $\ket{0\cdots 0}$, in either
-    direction. The same obstruction persists after blocking any positive
-    number $L>0$ of consecutive physical sites. This formalizes the
-    nontrivial combined-phase assertion of
-    \cite[line~3970]{FrancoRubio2025MPUGauging} within that exact-MPS path
-    class \cite{gap:fbc25_controlled_z_split_index_class_scope}.
-\end{theorem}
-\begin{proof}\leanok
-    By Lemma~\ref{lem:mpug_controlled_z_combined_class}, the split-index
-    tensor carries a nontrivial $L$-symbol class in
-    $H^2(\Z_2\times\Z_2,\C^\times)$ while $\ket{0\cdots 0}$ carries the
-    trivial class, so their relative class is nonzero.
-    Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance} excludes any
-    symmetric exact MPS ground path between them in either direction, and
-    Lemma~\ref{lem:mpug_l_symbol_blocking} preserves the nonzero relative
-    class under every blocking length $L>0$.
-\end{proof}
-
 \begin{definition}[Pointwise normal MPO-symmetric ground path]
     \label{def:mpug_mpo_pointwise_ground_path}
-    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath,
-        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise}
+    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath}
     \leanok
     \discussion{10521}
-    \uses{thm:mpug_mpo_exact_ground_path_invariance}
     For an MPO-symmetric uniformly gapped nearest-neighbour Hamiltonian path
     $P$ on $[0,1]$, a \emph{pointwise normal MPS ground path} consists of a
     positive bond-dimension bound $M>0$ such that, for every $\gamma\in[0,1]$,
     there exist a positive bond dimension $0<D_\gamma\le M$ and a normal
     tensor $A_\gamma$ of bond dimension $D_\gamma$ whose periodic vector spans
     the unique least-energy eigenspace of the periodic Hamiltonian of
-    $P(\gamma)$ at every ring length $N\ge 2$. No continuous ambient tensor
-    family and no $N=1$ nonvanishing or ray hypothesis are assumed. Every
-    continuous exact MPS ground path
-    (Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance}) forgets to a
-    pointwise normal MPS ground path.
+    $P(\gamma)$ at every ring length $N\ge 2$. The tensor $A_\gamma$ need not depend continuously on $\gamma$.
 \end{definition}
 
 \begin{theorem}[Path invariance of the relative $L$-symbol class along pointwise normal MPO-symmetric gapped paths]
@@ -516,8 +346,7 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     Let $O_g$ ($g\in G$) be a normal representation of a finite group $G$ by
     matrix product operators, and let $P$ be an MPO-symmetric uniformly gapped
     nearest-neighbour Hamiltonian path on $[0,1]$ admitting a pointwise normal
-    MPS ground path $Q$ (Definition~\ref{def:mpug_mpo_pointwise_ground_path},
-    without continuous ambient tensors or $N=1$ hypotheses).
+    MPS ground path $Q$ (Definition~\ref{def:mpug_mpo_pointwise_ground_path}).
     \begin{enumerate}
         \item There is a single bound $0<r<1$ on the modulus of every nonunit
               transfer eigenvalue of every unital normal tensor spanning the
@@ -534,50 +363,23 @@ problem~\cite{gap:fbc25_controlled_z_split_index_class_scope}).
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:mpug_mpo_pointwise_ground_path,def:spt_pad_zero_tensor,lem:hermitian_ground_line_limit,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
+    \uses{def:mpug_mpo_pointwise_ground_path,lem:periodic_uniform_bond_padding,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
     Zero-padding the pointwise normal representatives into bond dimension $M$
-    (Definition~\ref{def:spt_pad_zero_tensor}) builds a symmetry-free gapped
+    (Lemma~\ref{lem:periodic_uniform_bond_padding}) builds a symmetry-free gapped
     ground-line path whose uniform window clustering
     (Lemma~\ref{cor:spt_physical_window_clustering}) supplies the uniform
-    sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$,
-    Lemma~\ref{lem:hermitian_ground_line_limit}(3) forces the eigenvalue of
-    $O_g^{(N)}$ on the unique ground line to be constant along $[0,1]$, hence
-    equal to $1$ from $A_0$; Lemma~\ref{lem:mpug_spectral_action_reduction}
+    sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$, the
+    eigenvalue of $O_g^{(N)}$ on the unique ground line is constant along $[0,1]$
+    \cite[``A symmetry on a connected family of ground
+        lines'']{QICLean2026Blueprint},
+    hence equal to $1$ from $A_0$; Lemma~\ref{lem:mpug_spectral_action_reduction}
     promotes $N\ge 2$ invariance to all positive lengths $N\ge 1$. Along any
     convergent sequence $t_n\to t_0$, pigeonhole fixes a bond dimension
     $k\le M$, compactness yields a convergent subsequence of unital normal
-    tensors and stationary densities $(C_{n_j},\sigma_{n_j})\to(b,\tau)$,
-    Lemma~\ref{lem:hermitian_ground_line_limit}(2) identifies the periodic
-    ground lines of $b$ and $B_{t_0}$ for all large $N$, and
+    tensors and stationary densities $(C_{n_j},\sigma_{n_j})\to(b,\tau)$. The
+    periodic ground lines of $b$ and $B_{t_0}$ agree for all large $N$
+    \cite[``Limits of ground vectors'']{QICLean2026Blueprint}, and
     Lemma~\ref{lem:mpug_l_symbol_sequence_stability} proves local constancy of
     the relative $L$-symbol cohomology class across changes of minimal bond
     dimension. Connectedness of $[0,1]$ identifies the endpoint classes.
-\end{proof}
-
-\begin{theorem}[Blocking-invariant pointwise-normal gapped phase obstruction for the controlled-$Z$ symmetry]
-    \label{thm:mpug_controlled_z_pointwise_phase_obstruction}
-    \lean{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_stateTensor_zeroState,
-        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_zeroState_stateTensor,
-        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_stateTensor_zeroState}
-    \leanok
-    \discussion{10521}
-    \uses{def:mpug_mpo_pointwise_ground_path}
-    Under the combined $\Z_2\times\Z_2$ symmetry generated by the
-    controlled-$Z$ matrix product unitary and the on-site $Z$-parity
-    operator, there is no MPO-symmetric uniformly gapped Hamiltonian path
-    admitting a pointwise normal MPS ground path
-    (Definition~\ref{def:mpug_mpo_pointwise_ground_path}, with no continuous
-    ambient tensor family and no $N=1$ hypotheses) whose endpoints have unique
-    ground lines ($N\ge 2$) spanned by the split-index cluster tensor and the
-    trivial product state $\ket{0\cdots 0}$, in either direction, nor after
-    blocking any positive number $L>0$ of consecutive physical sites
-    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:mpug_mpo_pointwise_ground_path_invariance,lem:mpug_controlled_z_combined_class,lem:mpug_l_symbol_blocking}
-    Apply Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} in place
-    of Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance} to the nonzero
-    relative class of Lemma~\ref{lem:mpug_controlled_z_combined_class}, using
-    Lemma~\ref{lem:mpug_l_symbol_blocking} for arbitrary positive blocking
-    length $L>0$.
 \end{proof}

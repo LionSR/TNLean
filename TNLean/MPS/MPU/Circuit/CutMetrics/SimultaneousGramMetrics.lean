@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
 
 /-!
 # Simultaneous balanced metrics at minimal cuts
@@ -19,6 +21,8 @@ boundary normalizer is supplied. Compatibility with interval transfer maps
 is treated separately. Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder
@@ -86,7 +90,7 @@ equality. Source: Section 5 of
 theorem exists_simultaneous_balanced_prefix_metrics_of_coefficientFlattening_ranks
     {ι : Type*} {a b e f : ι → Type*} {D : ι → ℕ}
     [∀ j, Fintype (a j)] [∀ j, Fintype (b j)] [∀ j, Fintype (e j)]
-    [∀ j, Fintype (f j)] [∀ j, Nonempty (b j)] [∀ j, Nonempty (f j)]
+    [∀ j, Finite (f j)] [∀ j, Nonempty (b j)] [∀ j, Nonempty (f j)]
     [∀ j, DecidableEq (b j)] [∀ j, DecidableEq (f j)]
     [∀ j, Nonempty (Fin (D j))]
     (F : ∀ j, a j → Matrix (b j) (Fin (D j)) ℂ)

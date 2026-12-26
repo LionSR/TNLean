@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
 import QICLean.Analysis.Isometry.IsometricCompression
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
@@ -17,6 +21,8 @@ parent projection on the larger space also penalizes the orthogonal
 complement of the included physical space. These are the endpoint
 embeddings of arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -86,7 +92,7 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α :
   let I := T.isometryOfInner hinner
   let : CompleteSpace (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
       I.toLinearMap) :=
-    FiniteDimensional.complete ℂ _
+    FiniteDimensional.completeSpace ℂ _
   let : (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
       I.toLinearMap).HasOrthogonalProjection :=
     Submodule.HasOrthogonalProjection.ofCompleteSpace _
@@ -135,7 +141,7 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply
     Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) L)) v =
       v := by
   rw [toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry E hE]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply,
     hv, map_zero, sub_zero]
 
 end MPSTensor

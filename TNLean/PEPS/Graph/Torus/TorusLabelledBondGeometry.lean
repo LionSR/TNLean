@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-import TNLean.Network.DependentBond.DependentBondCut
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import TNLean.Network.DependentBond.DependentBondCut
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The native labelled bonds and four seam cuts
@@ -17,6 +20,8 @@ edges and periods one retain both incidences of each self edge.
 These edge maps instantiate the dependent-dimensional contraction model for
 SCP10, Theorem 5.5. The four seam cuts at period two each remove four edges.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 
@@ -86,7 +91,7 @@ def torusIncidentEndpointEquiv (v : TorusVertex width height) :
     TNLean.Network.DependentBondNetwork.IncidentEndpoint torusLabelledBondTail
         torusLabelledBondHead v ≃
       Bool × Bool where
-  toFun p := (p.1.1.2, p.1.2)
+  toFun p := (p.val.1.2, p.val.2)
   invFun := torusIncidentEndpoint v
   left_inv p := by
     rcases p with ⟨⟨⟨w, d⟩, b⟩, hp⟩

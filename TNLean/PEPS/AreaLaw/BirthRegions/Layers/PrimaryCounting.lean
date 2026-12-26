@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
 
 /-!
 # Number of primary birth regions in one layer
@@ -21,6 +23,8 @@ of `prop:two-families`. Source revision:
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (boundaryEndpoints card_dyadicLayerIndices_boundary_le dyadicCell dyadicCellIndex
   dyadicLayer dyadicLayerIndices dyadicLayer_eq_iUnion mem_dyadicCell_iff)
 
@@ -30,10 +34,12 @@ open ManyBody (edgeBoundary planeDomainGraph)
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-private def shiftedPitchOrigin (o : ℝ × ℝ) (ℓ : ℕ) (a b : ℤ) : ℝ × ℝ :=
+/-- The origin of the dyadic grid, shifted by multiples of the pitch `2 ^ ℓ`. -/
+def shiftedPitchOrigin (o : ℝ × ℝ) (ℓ : ℕ) (a b : ℤ) : ℝ × ℝ :=
   (o.1 + (2 : ℝ) ^ ℓ * a, o.2 + (2 : ℝ) ^ ℓ * b)
 
-private def pitchCornerBox (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (z : ℤ × ℤ) :
+/-- The cells of level `p` in the shifted grid that meet the cell `z` of level `k`. -/
+def pitchCornerBox (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (z : ℤ × ℤ) :
     Finset (ℤ × ℤ) :=
   let o' := shiftedPitchOrigin o ℓ a b
   let q := dyadicCellIndex o' p (o.1 + (2 : ℝ) ^ k * z.1, o.2 + (2 : ℝ) ^ k * z.2)
@@ -114,7 +120,7 @@ private theorem card_pitchCornerBox_le (o : ℝ × ℝ) (k ℓ p : ℕ)
     apply card_floor_interval_le_two
     apply (div_le_iff₀ hs).mpr
     rw [add_mul, div_mul_cancel₀ _ hs.ne']
-    nlinarith
+    linarith
   dsimp [pitchCornerBox, dyadicCellIndex]
   rw [Finset.card_product]
   exact Nat.mul_le_mul (hc _ _ _) (hc _ _ _)

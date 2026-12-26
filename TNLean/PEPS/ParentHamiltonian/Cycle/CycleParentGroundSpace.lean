@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # The full parent space of proper arcs on a cycle
@@ -24,6 +27,8 @@ constructions at source lines 1987–2011.
 see `docs/paper-gaps/cpgsv21_physical_deformation_general_graph.tex`.
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 variable {n d D L : ℕ} [NeZero n]
@@ -41,17 +46,17 @@ private theorem cycle_offset_eq (s v : Fin n) :
 /-- The regional assembly and cyclic-window assembly give the same full
 configuration on a proper arc. Source: arXiv:2011.12127, local and graph
 physical coordinates in Section IV.C.1, lines 1987–2011. -/
-theorem assembleRegion_cycleArc_eq_cyclicCfg (hLn : L < n) (s : Fin n)
+theorem assembleRegion_cycleArc_eq_replaceWindow (hLn : L < n) (s : Fin n)
     (σ : Fin L → Fin d) (τ : Fin n → Fin d) :
     assembleRegionσ (cycleArcFrom s L) (cycleArcConfigEquiv hLn s σ)
-        (fun v ↦ τ v.1) =
-      MPSTensor.cyclicCfg (NeZero.pos n) L s σ τ := by
+        (fun v ↦ τ v.val) =
+      MPSTensor.replaceWindow L s τ σ := by
   funext v
   by_cases hv : v ∈ cycleArcFrom s L
   · have hoff : (v.val + n - s.val) % n < L := by
       rw [← cycle_offset_eq s v]
       exact mem_cycleArcFrom.mp hv
-    simp only [assembleRegionσ, dite_eq_left hv, MPSTensor.cyclicCfg, dite_eq_left hoff]
+    simp only [assembleRegionσ, dite_eq_left hv, MPSTensor.replaceWindow, dite_eq_left hoff]
     change σ ((arcSiteEquiv hLn s).symm ⟨v, hv⟩) = σ ⟨_, hoff⟩
     congr 1
     apply Fin.ext
@@ -59,19 +64,19 @@ theorem assembleRegion_cycleArc_eq_cyclicCfg (hLn : L < n) (s : Fin n)
   · have hoff : ¬((v.val + n - s.val) % n < L) := by
       rw [← cycle_offset_eq s v]
       exact fun h ↦ hv (mem_cycleArcFrom.mpr h)
-    simp [assembleRegionσ, hv, MPSTensor.cyclicCfg, hoff]
+    simp [assembleRegionσ, hv, MPSTensor.replaceWindow, hoff]
 
 /-- Ordering a regional slice is the actual cyclic restriction of the full
 state. Source: arXiv:2011.12127, Section IV.C.1, lines 1987–2011. -/
 theorem cycleArcPhysical_regionSliceMap (hLn : L < n) (s : Fin n)
     (τ : Fin n → Fin d) (ψ : MPSTensor.NSiteSpace (Fin d) n) :
     cycleArcPhysicalEquiv hLn s
-        (regionSliceMap (cycleArcFrom s L) (fun v ↦ τ v.1) ψ) =
-      MPSTensor.cyclicRestrictₗ (NeZero.pos n) L s τ ψ := by
+        (regionSliceMap (cycleArcFrom s L) (fun v ↦ τ v.val) ψ) =
+      MPSTensor.cyclicRestrictₗ L s τ ψ := by
   funext σ
   change ψ (assembleRegionσ (cycleArcFrom s L) (cycleArcConfigEquiv hLn s σ)
-    (fun v ↦ τ v.1)) = ψ (MPSTensor.cyclicCfg (NeZero.pos n) L s σ τ)
-  rw [assembleRegion_cycleArc_eq_cyclicCfg]
+    (fun v ↦ τ v.val)) = ψ (MPSTensor.replaceWindow L s τ σ)
+  rw [assembleRegion_cycleArc_eq_replaceWindow]
 
 /-- A complementary assignment on a proper arc extends to a full background.
 The exterior site supplies the filling value, so no nonzero physical-dimension
@@ -80,7 +85,7 @@ regional parent conditions, Section IV.C.1, lines 2003–2011. -/
 theorem exists_cycleArc_complement_extension (hLn : L < n) (s : Fin n)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ cycleArcFrom s L)) :
     ∃ κ : Fin n → Fin d,
-      (fun v : {v : Fin n // v ∈ Finset.univ \ cycleArcFrom s L} ↦ κ v.1) = τ := by
+      (fun v : {v : Fin n // v ∈ Finset.univ \ cycleArcFrom s L} ↦ κ v.val) = τ := by
   let v : Fin n := s + ⟨L, hLn⟩
   have hv : v ∉ cycleArcFrom s L := by
     rw [mem_cycleArcFrom]
@@ -118,12 +123,12 @@ theorem regionParentGroundSpace_cycleTensorOfMPS (hn : 3 ≤ n) (hL : 0 < L)
       MPSTensor.chainGroundSpace A L n := by
   ext ψ
   rw [mem_regionParentGroundSpace_iff, MPSTensor.chainGroundSpace,
-    dite_eq_left ⟨NeZero.pos n, Nat.le_of_lt hLn⟩]
+    ite_eq_left hLn.le]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   constructor
   · intro hψ s τ
     have hlocal := (mem_regionGroundSpace_cycleTensorOfMPS_iff hn hL hLn A s _).mp
-      (hψ s (fun v ↦ τ v.1))
+      (hψ s (fun v ↦ τ v.val))
     rwa [cycleArcPhysical_regionSliceMap] at hlocal
   · intro hψ s τ
     obtain ⟨κ, hκ⟩ := exists_cycleArc_complement_extension hLn s τ

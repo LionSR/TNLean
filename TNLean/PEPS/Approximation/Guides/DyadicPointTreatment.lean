@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Convex.PathConnected
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+public import Mathlib.Topology.Connected.Basic
 import Mathlib.Analysis.Normed.Affine.Convex
-import Mathlib.Analysis.Normed.Module.Convex
-import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
 
 /-!
 # Point treatment of the large-scale dyadic repainting
@@ -39,6 +40,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 389–430).
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS.Approximation
 
 open Set Metric SquareEdge
@@ -50,6 +53,10 @@ open Set Metric SquareEdge
 Source: Polynomial-PEPS manuscript (Sept 24 2026), equation `eq:geometry-scales`,
 `06-geometry.tex:102–108`. -/
 noncomputable def holeRadius (ε₀ n t : ℝ) : ℝ := ε₀ * min n t
+
+/-- A hole radius is at most `ε₀ n`. -/
+theorem holeRadius_le_mul {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
+  mul_le_mul_of_nonneg_left (min_le_left n t) hε
 
 /-- In the large-scale case `t ≤ n`, the hole radius is `ε₀ t`.
 
@@ -314,11 +321,11 @@ theorem tapered_clearance_of_center {X : Type*} [PseudoMetricSpace X] {g h : X �
       linarith [le_max_right t (min n (h c))]
   have htQ : t ≤ max t (min n (h x)) := le_max_left _ _
   have h1 := hg x c
-  have h2 : a * max t (min n (h x)) ≤ a * max t (min n (h c)) + a * δ := by nlinarith
+  have h2 : a * max t (min n (h x)) ≤ a * max t (min n (h c)) + a * δ := by nlinarith only [ha, hQ]
   have h3 : (a + 1) * δ ≤ (a + 1) * (2 * ε * t) := mul_le_mul_of_nonneg_left hx (by linarith)
   have h4 : (a + 1) * (2 * ε * t) ≤ a / 2 * t := by nlinarith
   have h5 : a / 2 * t ≤ a / 2 * max t (min n (h x)) := mul_le_mul_of_nonneg_left htQ (by linarith)
-  nlinarith
+  linarith
 
 /-- **The Lipschitz step, instantiated.** If a hole center `c` has clearance
 `a max(t, min(n, d_V(c)))` from every point of the lens boundary, then so, with `a / 2`, does every
@@ -437,5 +444,10 @@ theorem le_dist_of_frontier {Y : Set (ℝ × ℝ)} {x z : ℝ × ℝ} {b : ℝ}
   · obtain ⟨w, hw, hd⟩ := exists_mem_frontier_dist_le (Y := Yᶜ) hx (not_not.2 hz)
     rw [frontier_compl] at hw
     exact (h w hw).trans hd
+
+/-- A hole radius is positive for positive `ε₀`, `n` and `t`. -/
+theorem holeRadius_pos {ε₀ n t : ℝ} (hε : 0 < ε₀) (hn : 0 < n) (ht : 0 < t) :
+    0 < holeRadius ε₀ n t :=
+  mul_pos hε (lt_min hn ht)
 
 end TNLean.PEPS.Approximation

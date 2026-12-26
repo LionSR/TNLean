@@ -1,4 +1,7 @@
 \section{Simple tensors}
+\begin{tntensors}
+    \tndeclare{S,A_j}{mpo, gray}
+\end{tntensors}
 
 \begin{lemma}[Blockwise form of the physical-trace transfer]
     \label{lem:mpdo_phys_trace_transfer_blockwise}
@@ -6,26 +9,16 @@
     \leanok
     \uses{def:mpo_physical_trace_transfer}
     For a sector decomposition with basis elements $A_{j}$ and weights
-    $\mu_{j,q}$, the physical-trace transfer of the direct-sum tensor is the
-    block direct sum of the weighted transfers of the copies:
-    \begin{align}
-        \mathcal T
-         & =\bigoplus_{j}\bigoplus_{q}\mu_{j,q} \mathcal T_{A_{j}}.
-        \label{eq:rfp_blockwise_transfer}
-    \end{align}
+    $\mu_{j,q}$, the physical-trace transfer of the direct-sum tensor $S$ is
+    \begin{tnmath}
+        \[ \mathcal T = \tn{ S : trace } = \bigoplus_{j,q}\mu_{j,q}\;\tn{ A_j : trace }
+            = \bigoplus_{j,q}\mu_{j,q}\mathcal T_{A_{j}}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The diagonal physical sum distributes over the block direct sum:
-    \begin{align}
-        \mathcal T
-         & =\sum_i S^{ii}
-        =\sum_i\bigoplus_{j,q}\mu_{j,q}A_j^{ii}
-        \notag                                      \\
-         & =\bigoplus_{j,q}\mu_{j,q}\sum_i A_j^{ii}
-        =\bigoplus_{j,q}\mu_{j,q}\mathcal T_{A_j}.
-        \notag
-    \end{align}
+    The sum over the diagonal physical index distributes over the block direct
+    sum $S=\bigoplus_{j,q}\mu_{j,q}A_j$.
 \end{proof}
 
 \begin{lemma}[Gauge-phase invariance of nilpotent physical trace]
@@ -44,10 +37,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The physical-trace transfer transforms by the same nonzero phase and
-    simultaneous similarity. Powers therefore transform by the corresponding
-    nonzero scalar power and similarity, which preserves whether a power
-    vanishes.
+    The gauge conjugates the physical-trace transfer and the phase multiplies it
+    by a nonzero scalar, so a power of one vanishes exactly when that power of
+    the other does.
 \end{proof}
 
 \begin{lemma}[Presentation independence of BNT nonnilpotency]
@@ -61,11 +53,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_bnt_presentation_uniqueness,thm:mpdo_phys_trace_nilpotent_gauge_phase}
-    Matching the representatives by
-    Lemma~\ref{thm:cpsv_bnt_presentation_uniqueness} and applying
-    Lemma~\ref{thm:mpdo_phys_trace_nilpotent_gauge_phase} to each
-    matched pair proves the equivalence.
+    \uses{thm:cpgsv_multiblock_ft_source,thm:mpdo_phys_trace_nilpotent_gauge_phase}
+    Match the representatives by
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} and apply
+    Lemma~\ref{thm:mpdo_phys_trace_nilpotent_gauge_phase} to each pair.
 \end{proof}
 
 \begin{definition}[Simple tensor]
@@ -100,13 +91,11 @@
 
 \begin{proof}\leanok
     \uses{def:cpsv_bnt_sector_presentation,lem:mpdo_three_first_site_contraction_coefficients,thm:mpdo_closed_chain_physical_blocking}
-    For any representative and one of its copies, every copy weight over that
-    representative is nonzero, so its power-sum coefficient cannot vanish at
-    every sufficiently large length. At a large length where this coefficient
-    is nonzero, eventual
-    linear independence of the BNT representatives makes the blocked matrix
-    product vector nonzero. The closed-chain blocking identity then gives a
-    nonzero unblocked MPO at a positive length.
+    Take a representative and one of its copies. The weights of its copies are
+    nonzero, so their power sum does not vanish at every large length. At a
+    large length where it is nonzero, eventual linear independence of the
+    representatives makes the blocked matrix product vector nonzero, and the
+    closed-chain blocking identity gives a nonzero $\rho^{(N)}(M)$ with $N>0$.
 \end{proof}
 
 \begin{lemma}[Scaling law for MPO words]
@@ -115,17 +104,12 @@
     \leanok
     \uses{def:mpo_eval_word}
     Let $M$ be an MPO tensor and let $c\in\mathbb C$. If two physical words
-    $u,v$ have the same length, then
-    \begin{align}
-        (cM)^{u,v} & =c^{|u|}M^{u,v}.
-        \notag
-    \end{align}
+    $u,v$ have the same length, then $(cM)^{u,v}=c^{|u|}M^{u,v}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpo_eval_word}
-    Inducting on the common word length and collecting one factor of $c$ from
-    each tensor letter yields $(cM)^{u,v}=c^{|u|}M^{u,v}$.
+    Each tensor letter gives one factor $c$.
 \end{proof}
 
 \begin{lemma}[Scaling a BNT presentation]
@@ -148,36 +132,8 @@
 
 \begin{proof}\leanok
     \uses{lem:mpv_smul,lem:mpv_to_tensor_from_blocks_weight_mul_left}
-    The new copy weights remain nonzero. Normality and eventual linear
-    independence of the representatives are unchanged, and both total matrix
-    product vectors acquire the common factor $c^N$ at length $N$.
-\end{proof}
-
-\begin{lemma}[Invariance of a normal basis across equal MPV families]
-    \label{thm:mpdo_cpsv_bnt_of_same_mpv}
-    \lean{MPSTensor.IsBasisOfNormalTensors.of_sameMPV₂Pos}
-    \leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    If $A$ and $A'$ generate the same positive-length MPV family, then every
-    basis of normal tensors for $A$ is also a basis of normal tensors for
-    $A'$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    The basis tensors, their normality, and their eventual linear independence
-    are unchanged. For every $N>0$,
-    \begin{align}
-        \ket{V^{(N)}(A')}
-         & =\ket{V^{(N)}(A)}
-        \label{eq:bnt_same_mpv_eval}                    \\
-         & =\sum_{j=1}^{g} c_j^{(N)}\ket{V^{(N)}(B_j)},
-        \label{eq:bnt_same_mpv_expansion}
-    \end{align}
-    where (\ref{eq:bnt_same_mpv_eval}) is Definition~\ref{def:same_mpv2_pos} and
-    (\ref{eq:bnt_same_mpv_expansion}) is the spanning identity in
-    Definition~\ref{def:bnt_cpsv}. Thus the unchanged
-    coefficients $c_j^{(N)}$ give the required expansion for $A'$.
+    The new weights are nonzero, the representatives are unchanged, and both
+    total matrix product vectors acquire the factor $c^N$ at length $N$.
 \end{proof}
 
 \begin{lemma}[Scaling law for closed matrix-product operators]
@@ -186,18 +142,13 @@
     \leanok
     \uses{def:mpo_family}
     Let $M$ be an MPO tensor and let $c\in\mathbb C$. For every chain length
-    $N$, the closed operator generated by $cM$ is
-    \begin{align}
-        \rho^{(N)}(cM) & =c^N\rho^{(N)}(M).
-        \notag
-    \end{align}
+    $N$, $\rho^{(N)}(cM)=c^N\rho^{(N)}(M)$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpo_family,lem:mpdo_eval_word_scalar_scaling}
-    Applying Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the two length-$N$
-    physical words, unfolding the closed MPO family, and using linearity of the
-    virtual trace gives $\rho^{(N)}(cM)=c^N\rho^{(N)}(M)$.
+    Apply Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the two length-$N$
+    physical words and take the virtual trace.
 \end{proof}
 
 \begin{lemma}[Normalization is invariant under nonzero rescaling]
@@ -207,20 +158,17 @@
     \uses{def:mpo_family}
     Let $M$ be an MPO tensor and let $c\in\mathbb C$ be nonzero. For every
     chain length $N$, the normalized density operators agree:
-    \begin{align}
+    \[
         \tr\!\left[\rho^{(N)}(cM)\right]^{-1}\rho^{(N)}(cM)
-         & =\tr\!\left[\rho^{(N)}(M)\right]^{-1}\rho^{(N)}(M),
-        \notag
-    \end{align}
+        =\tr\!\left[\rho^{(N)}(M)\right]^{-1}\rho^{(N)}(M),
+    \]
     with the inverse of zero understood to be zero.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_mpo_scalar_scaling}
-    By Lemma~\ref{thm:mpdo_mpo_scalar_scaling}, the closed operator and its
-    trace are both multiplied by $c^N$, and the two nonzero factors cancel in
-    the normalization. When the trace vanishes, both sides are zero by the
-    convention on the inverse of zero.
+    By Lemma~\ref{thm:mpdo_mpo_scalar_scaling}, the operator and its trace are
+    both multiplied by $c^N\ne0$. When the trace vanishes, both sides are zero.
 \end{proof}
 
 \begin{lemma}[Scaling law for physically blocked MPO tensors]
@@ -229,18 +177,13 @@
     \leanok
     \uses{def:mpdo_physical_blocking}
     Let $M$ be an MPO tensor and let $c\in\mathbb C$. For every blocking length
-    $L$, one has
-    \begin{align}
-        (cM)^{[L]} & =c^L M^{[L]}.
-        \notag
-    \end{align}
+    $L$, $(cM)^{[L]}=c^L M^{[L]}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpdo_physical_blocking,lem:mpdo_eval_word_scalar_scaling}
-    Unfolding physical blocking and applying
-    Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the length-$L$ paired word gives
-    $(cM)^{[L]}=c^L M^{[L]}$.
+    Apply Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the paired words of
+    length $L$.
 \end{proof}
 
 \begin{lemma}[Nonnegative rescaling preserves the MPDO condition]
@@ -269,8 +212,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_nonnegative_rescaling}
-    Applying Lemma~\ref{thm:mpdo_nonnegative_rescaling} first with $r$ and
-    then with $r^{-1}$ proves both directions.
+    Apply Lemma~\ref{thm:mpdo_nonnegative_rescaling} with $r$ and with $r^{-1}$.
 \end{proof}
 
 \begin{lemma}[Positive rescaling preserves simplicity]
@@ -301,14 +243,14 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_simple_positive_rescaling}
-    Applying the preceding implication first with $r$ and then with $r^{-1}$
-    proves the equivalence.
+    Apply Lemma~\ref{thm:mpdo_simple_positive_rescaling} with $r$ and with
+    $r^{-1}$.
 \end{proof}
 \begin{definition}[Simplicity in blocked canonical form]
     \label{def:mpdo_simple_cf_tensor}
     \lean{MPOTensor.IsSimpleCanonicalForm}
     \leanok
-    \uses{def:mpdo,def:horizontal_cf_mpdo,def:mpo_physical_trace_transfer}
+    \uses{def:mpdo,def:mpo_physical_trace_transfer}
     A tensor generating MPDOs satisfies this predicate if it has a
     horizontal basis-of-normal-tensors decomposition whose basis elements all
     have non-nilpotent physical-trace transfer. This records the
@@ -325,20 +267,6 @@
 % condition is not used by the copy-independence argument and is introduced
 % separately when the inverse tensor is needed.
 
-\begin{lemma}[Normalized simple canonical forms are horizontal canonical]
-    \label{lem:mpdo_simple_tensor_horizontal_cf}
-    \lean{MPOTensor.IsSimpleCanonicalForm.isHorizontalCF}
-    \leanok
-    \uses{def:mpdo_simple_cf_tensor,def:horizontal_cf_mpdo}
-    A tensor in normalized simple canonical form is in horizontal canonical form.
-\end{lemma}
-
-\begin{proof}\leanok
-    The sector decomposition, its basis-of-normal-tensors property, and the
-    block-diagonal gauge directly satisfy the requirements of a horizontal
-    canonical form.
-\end{proof}
-
 \begin{lemma}[Normalized simple canonical forms are simple]
     \label{thm:mpdo_simple_cf_is_simple}
     \lean{MPOTensor.IsSimpleCanonicalForm.isSimple}
@@ -350,23 +278,18 @@
 
 \begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer,def:global_gauge_of_blocks,thm:gauge_invariance,thm:is_normal_tensor_of_is_normal_left_canonical,thm:sector_bnt_cf_reindex_physical}
-    At blocking length one, the canonical bijection between the
-    one-site blocked ket--bra alphabet and the original doubled alphabet
-    relabels the displayed sector decomposition into a BNT presentation of the
-    blocked tensor. Normality and eventual linear independence are preserved
-    by this relabeling, and the global block gauge gives equality of all
-    positive-length closed matrix-product coefficients. Write $e_1$ for the
-    one-site physical bijection, $\widehat e=e_1\times e_1$ for its induced
-    bijection of ket--bra pairs, and $\widehat e^{\,*}A_j$ for the corresponding
-    relabeling of the $j$-th representative. Since
-    $\widehat e(i,i)=(e_1(i),e_1(i))$, reindexing the diagonal sum gives
-    \begin{align}
+    At blocking length one, the bijection $e_1$ between the one-site blocked
+    alphabet and the original one relabels the sector decomposition into a BNT
+    presentation of the blocked tensor. Normality and eventual linear
+    independence are preserved, and the global block gauge gives equality of all
+    positive-length closed matrix-product coefficients. The bijection
+    $\widehat e=e_1\times e_1$ of ket--bra pairs maps diagonal pairs to diagonal
+    pairs, so
+    \[
         \mathcal T_{\widehat e^{\,*}A_j}
-         & =\sum_i(\widehat e^{\,*}A_j)^{ii}
         =\sum_iA_j^{e_1(i),e_1(i)}
         =\sum_kA_j^{kk}
-        =\mathcal T_{A_j}.
-        \notag
-    \end{align}
-    The assumed non-nilpotency certificates therefore prove simplicity.
+        =\mathcal T_{A_j}
+    \]
+    is not nilpotent.
 \end{proof}

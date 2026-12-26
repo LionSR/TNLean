@@ -27,18 +27,27 @@ rules, blueprint conventions, GitHub workflow, and source-faithfulness
 requirements.
 
 - `CONTRIBUTING.md`
+- `blueprint_dependency_graphs.md`
 - `blueprint_style_guide.md`
 - `ci-automation.md`
+- `circuit_channel_architecture.md`
 - `counterexamples.md`
 - `deploy.md`
 - `getting_started.md`
+- `glossary.md`
+- `import_structure.md`
+- `lake_build_cache.md`
+- `library_layers.md`
+- `many_body_circuit_architecture.md`
 - `open_problems.md`
 - `paper-gaps/`
 - `pr_review_management.md`
 - `project_conventions.md`
 - `proof_debt.md`
+- `related_libraries.md`
 - `shared_lemmas.md`
 - `tactic_development.md`
+- `tensor_type_unification.md`
 
 When a TNLean rule concerns Lean docstrings or blueprint prose, put it in
 the prose section of [`project_conventions.md`](project_conventions.md) or
@@ -53,5 +62,12 @@ git history keeps them. Name a new memo `<YYYY-MM-DD>_<topic>.md` and cite it
 by its `docs/audits/...` path.
 
 `formalization/` holds the scope notes that the glossary, a paper-gap note or
-a module docstring cites. `campaign/` holds the data of the daily campaign
+a module docstring cites, and three notes with paper proofs that are only partly
+formalized: [`affine-qubit-ground-projector.md`](formalization/affine-qubit-ground-projector.md)
+(a square lattice with superlinear ground-projector mutual information),
+[`two-qubit-ground-space-cut-rank.md`](formalization/two-qubit-ground-space-cut-rank.md)
+(cut rank of two-body frustration-free qubit ground spaces) and
+[`toric-code-boundary-gibbs.md`](formalization/toric-code-boundary-gibbs.md)
+(boundary interactions of the toric code with string tension). Their finite checks are
+`scripts/check_affine_ground_projector.py` and `scripts/check_peps_boundary_gibbs.py`. `campaign/` holds the data of the daily campaign
 boards (see `campaign/README.md`).

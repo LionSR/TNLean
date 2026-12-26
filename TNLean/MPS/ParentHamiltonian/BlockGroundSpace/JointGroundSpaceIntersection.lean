@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import Mathlib.LinearAlgebra.DFinsupp
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import Mathlib.Analysis.Normed.Lp.WithLp
 import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!
@@ -27,6 +28,8 @@ finite family of periodic tensors.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4, Proposition
 forintersection and Lemma intersectionequivalence, equations (4.4).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -51,7 +54,7 @@ private theorem iInf_comap_iSup_of_linearEquiv [Finite ι]
     have hy : ∀ i, y i ∈ ⨅ t, (U i).comap ((LinearMap.proj t).comp e.toLinearMap) := by
       intro i
       simp only [Submodule.mem_iInf, Submodule.mem_comap, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearMap.proj_apply, y, LinearEquiv.apply_symm_apply]
+        LinearEquiv.coe_toLinearMap, LinearMap.proj_apply, y, LinearEquiv.apply_symm_apply]
       exact fun t => hv t i
     have heq : ∑ i, y i = x := by
       apply e.injective

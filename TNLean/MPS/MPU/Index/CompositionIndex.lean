@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
-import TNLean.MPS.MPU.Index.RepresentativeIndex
 import TNLean.MPS.Operator.Unitary.StandardForm
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Additivity of the matrix product unitary index under composition
@@ -39,6 +41,8 @@ It also contains the following results.
 
 * CPSV17, arXiv:1703.09188, Theorem `IndexTh` (ii), lines 824–845.
 -/
+
+@[expose] public section
 
 section CompositionRanks
 
@@ -545,14 +549,12 @@ theorem IsMPUCanonicalFormII.index_eq_add_of_mpo_eq_mulTensor
   have hValue :=
     let hu := hU.sourceRanks_blockOp_pos hcommon.1 hcommon.2.1
     let hv := hV.sourceRanks_blockOp_pos hcommon.1 hcommon.2.2.1
-    let hr := (hR.blockOp k hcommon.1).sourceRanks_blockOp_pos
-      (by decide) (hcommon.2.2.2.blockOp 4 (by decide))
     have := (hU.blockOp k hcommon.1).nonempty_phys
     sourceIndexValue_eq_add_of_common_rank_product
       (U.blockOp k) (V.blockOp k) ((R.blockOp k).blockOp 4)
       (Fintype.card (Fin k → α) ^ 2)
       (pow_pos (Fintype.card_pos (α := Fin k → α)) _)
-      hu.1 hu.2 hv.1 hv.2 hr.1 hr.2 hRanks.1 hRanks.2
+      hu.1 hu.2 hv.1 hv.2 hRanks.1 hRanks.2
   simpa only [
     (hR.blockOp k hcommon.1).sourceIndexValue_eq_index
       (by decide) (hcommon.2.2.2.blockOp 4 (by decide)),

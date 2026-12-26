@@ -3,6 +3,11 @@
 
 \section{Exact lattice constants}
 
+\begin{tntensors}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % sites on a path of the graph
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{definition}[Lattice diamond]
     \label{def:area_lattice_diamond}
     \uses{def:area_lattice_displacement}
@@ -10,7 +15,12 @@
         ManyBody.mem_latticeDiamond}
     \leanok
     For $a\in\Z^2$ and $R\in\N$, define the lattice diamond
-    $D_R(a)=\{x\in\Z^2:\ell(a,x)\le R\}$.
+    $D_R(a)=\{x\in\Z^2:\ell(a,x)\le R\}$. For $R=0,1,2$ it has $1$, $5$ and $13$ points:
+    \begin{tnmath}
+        \[ D_0(a)=\graph[gap=.6]{ : blue \face (0,1),(1,2),(2,1),(1,0) \\ : point, red, size=.6 \at (1,1) }\,,\qquad
+            D_1(a)=\graph[gap=.6]{ : blue \face (.5,2),(2,3.5),(3.5,2),(2,.5) \\ \points{3}{3} \\ : point, red, size=.6 \at (2,2) }\,,\qquad
+            D_2(a)=\graph[gap=.6]{ : blue \face (.5,3),(3,5.5),(5.5,3),(3,.5) \\ \points{5}{5} \\ : point, red, size=.6 \at (3,3) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact lattice diamond count]
@@ -40,6 +50,10 @@
         =1+2R(R+1).
         \label{eq:area_diamond_rows}
     \end{align}
+    For $R=3$ the fibers have $1,3,5,7,5,3,1$ points, together $25$:
+    \begin{tnmath}
+        \[ \graph[gap=.6]{ : region, blue \on (x,1+abs(x-4))..(x,7-abs(x-4)) \for x=1..7 \\ \points{7}{7} \\ : point, red, size=.6 \at (4,4) } \]
+    \end{tnmath}
     For injective $\iota$, $\iota(S)\subseteq D_R(\iota(a))$ gives
     $|S|\le v_R$, and Lemma~\ref{thm:area_walk_displacement} reduces the
     walk and $d_G(a,x)\le R$ hypotheses to $\ell(\iota(a),\iota(x))\le R$.
@@ -51,9 +65,7 @@
     \lean{ManyBody.card_support_le_diamond,
         ManyBody.card_supports_containing_le_diamond,
         ManyBody.sum_supportWeights_containing_le_diamond,
-        ManyBody.sum_supportNorms_containing_le_diamond,
-        ManyBody.interactionChainWeightSum_le_diamond_pow,
-        ManyBody.interactionChainWeightSum_norm_le_diamond_pow}
+        ManyBody.interactionChainWeightSum_le_diamond_pow}
     \leanok
     Following \cite[Sections~2 and~4]{OpenAI2026AreaLaw}, let $V$ be a finite
     graph embedded injectively into $\Z^2$ with edge displacement at most $1$,
@@ -103,6 +115,12 @@ on $V$, and let $w_X\in\R$.
         \sum_{Y\in\mathcal F:\,Y\cap X\ne\varnothing}w_YT_n^y(Y).
         \label{eq:area_target_step}
     \end{align}
+    Thus $T_n^y(X)$ is the sum of $w_{Y_1}\cdots w_{Y_n}$ over the chains $X,Y_1,\ldots,Y_n$ in which
+    consecutive supports meet and the last one contains $y$. A chain that contributes to $T_2^y(X)$ is
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ X : region, gray, label=above \on (1,1)..(3,1) \\ Y_1 : region, blue, label=above \on (3,1)..(6,1) \\ Y_2 : region, orange, label=above \on (5,1)..(8,1) \\
+            \sites{10} \\ y : dot, red, label=below \at (7,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nonnegative target weights]
@@ -133,7 +151,12 @@ on $V$, and let $w_X\in\R$.
     $G$-walk of length at most $R\ge0$. For $X\in\mathcal F$, $a\in X$, and
     any $w_Y\in\R$, $T_n^y(X)=0$ whenever no walk of length at most $(n+1)R$
     joins $a$ to $y$, and in particular whenever $(n+1)R<d_G(a,y)$ (including
-    $d_G(a,y)=\infty$).
+    $d_G(a,y)=\infty$). On a path with $R=3$ and $n=2$, three supports from $a$ reach the first $9$ sites
+    after $a$, and $y$ is not among them:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ X : region, gray, label=above \on (1,1)..(4,1) \\ Y_1 : region, blue, label=above \on (4,1)..(7,1) \\ Y_2 : region, orange, label=above \on (7,1)..(10,1) \\
+            \sites{12} \\ a : dot, red, label=below \at (1,1) \\ y : dot, red, label=below \at (11,1) \\ "$(n+1)R$" : span, below \on (1,.2)..(10,.2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -231,19 +254,4 @@ on $V$, and let $w_X\in\R$.
     \end{align}
     and summing~(\ref{eq:area_series_comparison}) over $n\ge0$ yields
     summability and~(\ref{eq:area_chain_series_bound}).
-\end{proof}
-
-\begin{lemma}[Series vanishing between components]
-    \label{thm:area_chain_series_zero}
-    \uses{def:area_chain_series}
-    \lean{ManyBody.interactionChainPropagationSeries_eq_zero_of_edist_eq_top}
-    \leanok
-    Under the range hypothesis of Lemma~\ref{thm:area_target_zero}, if
-    $d_G(a,y)=\infty$, then $S_t^y(X)=0$ for all $t\in\R$ and $w_Y\in\R$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_target_zero,def:area_chain_series}
-    By Lemma~\ref{thm:area_target_zero}, $T_n^y(X)=0$ for all $n\ge0$ in
-    (\ref{eq:area_chain_series}).
 \end{proof}

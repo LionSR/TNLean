@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Group.Constructions
+module
+
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Order.BourbakiWitt
 import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Algebra.Order.Round
 import Mathlib.Tactic.IntervalCases
 
 /-!
@@ -46,6 +49,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -192,11 +197,6 @@ theorem IsQuarterSectorial.iInter {ι : Sort*} {q : ℝ × ℝ} {P : ι → Set 
   radial x h0 h1 := by simp only [Set.mem_iInter]; exact forall_congr' fun i ↦ (h i).radial x h0 h1
   box d hd hm e he := Set.mem_iInter.mpr fun i ↦ (h i).box d hd (Set.mem_iInter.mp hm i) e he
 
-theorem IsQuarterSectorial.union {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
-    (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :
-    IsQuarterSectorial q (P ∪ P') := by
-  rw [Set.union_eq_iUnion]; exact .iUnion fun b ↦ by cases b <;> assumption
-
 theorem IsQuarterSectorial.inter {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
     (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :
     IsQuarterSectorial q (P ∩ P') := by
@@ -255,7 +255,7 @@ private theorem homogeneous_side {α β : ℤ} (hαβ : |α| + |β| ≤ 2) {t s 
     obtain ⟨e₀, e₁⟩ := homogeneous_endpoints hαβ hm hlt hlt' h
     have hs₁ := hs.1
     have hs₂ : s ≤ ⌊t⌋ + 1 := hc' ▸ hs.2
-    nlinarith [mul_nonneg (sub_nonneg.mpr hs₁) (neg_nonneg.mpr e₁),
+    linarith [mul_nonneg (sub_nonneg.mpr hs₁) (neg_nonneg.mpr e₁),
       mul_nonneg (sub_nonneg.mpr hs₂) (neg_nonneg.mpr e₀)]
 
 /-- A homogeneous axis-and-diagonal inequality valid at a unit direction is
@@ -356,8 +356,8 @@ theorem isQuarterSectorial_intHalfPlane {a b n : ℤ} (hab : |a| + |b| ≤ 2) (i
     · exact Or.inl h
     · refine Or.inr ⟨h, ?_⟩
       simp only [add_sub_cancel_left, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h' ⊢
-      have := homogeneous_unitBox hab hd he (by nlinarith)
-      nlinarith
+      have := homogeneous_unitBox hab hd he (by linarith)
+      linarith
 
 /-! ### The contact estimate -/
 

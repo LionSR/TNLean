@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+module
+
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Positive-gap length and distance independence for matrix product density operators
@@ -14,13 +16,14 @@ positive-gap correlation independence underlying the CID discussion at lines
 433--500 and the mixed-state assertion following Definition `DefinitionZCL`,
 lines 735--742.
 
-The observable insertion is the existing matrix
+The observable insertion is the matrix
 `verticalLoopWith M O = ∑ i, j, O j i • M i j`. The two complementary gap
 lengths are used directly, avoiding truncated subtraction in the source
 exponents.
 
 ## Main definitions and results
 
+* `MPOTensor.verticalLoopWith`: the single-site loop with an observable inserted.
 * `MPOTensor.periodicTwoPointCorrelation`: the unnormalized periodic
   two-observable contraction.
 * `MPOTensor.periodicTwoPointCorrelation_positiveWrapGaps_independent`:
@@ -37,11 +40,20 @@ exponents.
   following prose, lines 735--742
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPOTensor
 
 variable {d D : ℕ}
+
+/-- The single-site loop with an observable $O$ inserted,
+$\mathbb E_O = \sum_{i,j}O_{ji}\,M^{ij}$, obtained by closing the ket and bra legs of one tensor
+through $O$ (arXiv:1606.00608, equation `Corr`, lines 490--496). -/
+noncomputable def verticalLoopWith (M : MPOTensor d D) (O : Matrix (Fin d) (Fin d) ℂ) :
+    Matrix (Fin D) (Fin D) ℂ :=
+  ∑ a : Fin d, ∑ i : Fin d, O a i • M (i, a)
 
 /-- The unnormalized periodic two-point correlation function of an MPO tensor,
 with one-site observables $O_1,O_2$ and complementary gap lengths
@@ -87,7 +99,9 @@ for MPDO correlations at lines 740--742, including adjacent marked sites.
 **Scope restriction (positive varied wrapping gaps):** Idempotence identifies
 every positive power of $\mathcal T_M$, but does not identify
 $\mathcal T_M^0=1$ with $\mathcal T_M$. Hence the theorem does not compare a
-zero wrapping gap with a positive one. This boundary is documented in
+zero wrapping gap with a positive one; that comparison is false, by
+`MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`.
+This boundary is documented in
 `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`. -/
 theorem periodicTwoPointCorrelation_positiveWrapGaps_independent
     (M : MPOTensor d D) (hZCL : IsPhysicalTraceIdempotent M)

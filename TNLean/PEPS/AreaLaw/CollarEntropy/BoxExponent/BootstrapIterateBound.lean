@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
 
 /-!
 # A closed-form bound for the iterated bootstrap constants
@@ -25,6 +27,8 @@ September 24, 2026, proof of Proposition 9.5, `prop:small-box`,
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -81,7 +85,7 @@ theorem one_add_iterate_mul_one_add_pow_le {A x : ℝ} {K : ℕ} (hA : 0 ≤ A) 
     have hu : 1 ≤ 1 + f^[j] x := le_add_of_nonneg_right (hnonneg j)
     have hm : 1 ≤ (2 * K) ^ j := Nat.one_le_pow _ _ (by omega)
     calc 1 + A * (1 + f^[j] x) ^ K ≤ (A + 1) * (1 + f^[j] x) ^ K := by
-          nlinarith [one_le_pow₀ (n := K) hu]
+          linarith [one_le_pow₀ (n := K) hu]
       _ ≤ b * (b ^ (2 * K) ^ j) ^ K :=
           mul_le_mul hAb (pow_le_pow_left₀ (by linarith) hj K) (by positivity) (by linarith)
       _ = b ^ (1 + K * (2 * K) ^ j) := by

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.PlaneGroundState
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 
 /-!
 # Ground states of range-`R` Hamiltonians on the square
@@ -34,6 +37,8 @@ revision `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator
 
@@ -50,10 +55,7 @@ Source: polynomial-PEPS `eq:model` and `eq:global-gap` (`00-introduction.tex`, l
 read with interactions of range `R` as in area-law Theorem 1.1. -/
 def IsRangeSquareGroundState (q R : ℕ) (J Δ : ℝ) (L : ℕ)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) : Prop :=
-  ∃ (H : PlaneInteraction (ManyBody.rectangularDomain L L) q R) (_ : ∀ X, (H.term X).IsHermitian)
-      (_ : ∀ X, ‖H.term X‖ ≤ J) (E₀ : ℝ),
-    (‖ManyBody.rectangleAreaLawState Ω‖ = 1 ∧ IsGapped H.hamiltonian E₀ Δ ∧
-      groundSpace H.hamiltonian E₀ = Submodule.span ℂ {ManyBody.rectangleAreaLawState Ω})
+  AreaLaw.IsPlaneGroundState R J Δ (ManyBody.rectangleAreaLawState Ω)
 
 /-- A ground vector of the range-`R` family is a unit vector.
 Source: polynomial-PEPS `eq:global-gap` (`00-introduction.tex`, lines 46–49). -/

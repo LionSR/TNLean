@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
+import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
@@ -25,6 +27,8 @@ sampling probability remain separate.
 current space, rather than the unchanged initial sample printed in the
 repeated assignment. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -126,7 +130,7 @@ theorem isViable_intervalFamilyTrimStep_of_tensor_decomposition
   have halpha : 0 ≤ alpha := by
     dsimp only [alpha]
     exact div_nonneg (mul_nonneg hDelta hdelta0)
-      (by nlinarith [mul_nonneg hDelta hdelta0])
+      (by linarith [mul_nonneg hDelta hdelta0])
   have hcloseV := (Entropy.isCloseTo_prodExt_region_iff_isViable
     (interval L p r) V T).mpr hviableV
   have htrim := isCloseTo_prodExt_intervalTrimSubspace_of_reference_weighted

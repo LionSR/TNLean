@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+module
+
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 
 /-!
 # Spatial decomposition of the two-site parent interaction
@@ -32,6 +34,8 @@ commute.  Beigi's spatial decomposition therefore applies directly.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Theorem 3.10, lines 534--540.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -131,21 +135,9 @@ theorem IsNNCPH.twoSiteParentInteractionMatrix_overlappingLifts_commute
     term_two_three_one_eq_rightPairLift_parentInteraction] at hComm
   have hMatrix := congrArg LinearMap.toMatrix' hComm
   simp only [LinearMap.toMatrix'_mul] at hMatrix
-  let e := threeSiteParentInteractionEquiv α
-  rw [twoSiteParentInteractionMatrix,
-    ← leftPairLift_toMatrix_reindex_leftAssociated,
-    ← rightPairLift_toMatrix_reindex_leftAssociated]
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (leftPairLift (parentInteraction A 2))) *
-      (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (rightPairLift (parentInteraction A 2))) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (rightPairLift (parentInteraction A 2))) *
-      (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (leftPairLift (parentInteraction A 2)))
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  exact congrArg (Matrix.reindex e e) hMatrix
+  rw [twoSiteParentInteractionMatrix, ← leftPairLift_toMatrix_reindex_leftAssociated,
+    ← rightPairLift_toMatrix_reindex_leftAssociated, ← Matrix.reindex_mul,
+    ← Matrix.reindex_mul, hMatrix]
 
 /-- The canonical two-site interaction is Hermitian, and its two overlapping
 lifts commute on three sites.

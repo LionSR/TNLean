@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Polynomial bounds for the finite bad-history tail
@@ -17,6 +19,8 @@ polynomial loss does not affect arbitrary inverse-power decay.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 309–329, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -67,9 +71,9 @@ theorem badHistory_prefactor_le {K L m t n : ℕ} {Ct : ℝ}
   have hL' : (L : ℝ) ≤ n := by exact_mod_cast hL
   have hm' : (m : ℝ) ≤ n := by exact_mod_cast hm
   have hnm : (n : ℝ) * m + 1 ≤ 2 * (n : ℝ) ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hm' (Nat.cast_nonneg n)]
+    nlinarith only [hnR, mul_le_mul_of_nonneg_left hm' (Nat.cast_nonneg n)]
   have htL : (t : ℝ) + n * L ≤ (Ct + 1) * (n : ℝ) ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hL' (Nat.cast_nonneg n)]
+    linarith [mul_le_mul_of_nonneg_left hL' (Nat.cast_nonneg n)]
   push_cast
   calc
     _ ≤ (n : ℝ) * 2 * ((Ct + 1) * (n : ℝ) ^ 2) *

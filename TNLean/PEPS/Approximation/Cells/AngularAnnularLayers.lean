@@ -3,18 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Data.Finset.Max
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Tactic.ByContra
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Ext
-import Lean.Elab.Tactic.Omega
-import Lean.Elab.Tactic.RCases
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Lean.Elab.Tactic.Ext
+public import Lean.Elab.Tactic.Omega
+public import Lean.Elab.Tactic.RCases
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Dyadic annular layers and cumulative angular separation
@@ -32,6 +28,8 @@ The proofs below are an original formalization of the manuscript. No
 upstream Lean proof text was reused. This file contains only the geometric
 scale/layer argument, not the conditional-information estimate.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -104,10 +102,10 @@ theorem exists_dyadicCutoff {n t : ℝ} (ht : 0 < t) (htn : t ≤ n) :
   refine ⟨⟨m, ?_, ?_⟩⟩
   · change t ≤ n / (2 : ℝ) ^ m
     apply (le_div_iff₀ hp).2
-    nlinarith
+    linarith
   · change n / (2 : ℝ) ^ m < 2 * t
     apply (div_lt_iff₀ hp).2
-    nlinarith
+    linarith
 
 /-- A selected cutoff, available uniformly for every `0 < t ≤ n`. -/
 def chooseDyadicCutoff {n t : ℝ} (ht : 0 < t) (htn : t ≤ n) :

@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-import Mathlib.LinearAlgebra.AffineSpace.Midpoint
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Opposing corners on fine-cell sides
@@ -32,6 +32,8 @@ It also contains the following results.
   dyadic-cell sides.
 -/
 
+@[expose] public section
+
 open ManyBody (convex_closure_dyadicCell dyadicCell dyadicCellCorner dyadicCellCorner_mem_closure
   dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices dyadicLayer fineLayerIndices integerPoint)
 
@@ -42,7 +44,7 @@ section SideSubdivision
 private theorem half_parameter_trichotomy {q θ : ℝ} (hq : 0 < q)
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (n : ℤ)
     (he : q * (n : ℝ) = 2 * q * θ) : θ = 0 ∨ θ = 1 / 2 ∨ θ = 1 := by
-  have hnθ : (n : ℝ) = 2 * θ := mul_left_cancel₀ hq.ne' (by nlinarith [he])
+  have hnθ : (n : ℝ) = 2 * θ := mul_left_cancel₀ hq.ne' (by linarith [he])
   have hn0 : (0 : ℤ) ≤ n := by exact_mod_cast (show (0 : ℝ) ≤ n by linarith [hθ.1])
   have hn2 : n ≤ (2 : ℤ) := by exact_mod_cast (show (n : ℝ) ≤ 2 by linarith [hθ.2])
   have hn : n = 0 ∨ n = 1 ∨ n = 2 := by omega
@@ -72,10 +74,10 @@ private theorem halfMesh_on_side (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
         Bool.false_eq_true, ↓reduceIte, Fin.isValue,
         Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk_sub_mk, Prod.fst_add, Prod.snd_add,
         mul_one, mul_neg, neg_neg] at h1 h2
-    · exact ⟨m.2 - 2 * z.2, by push_cast; nlinarith [h2]⟩
-    · exact ⟨2 * z.1 + 2 - m.1, by push_cast; nlinarith [h1]⟩
-    · exact ⟨2 * z.2 + 2 - m.2, by push_cast; nlinarith [h2]⟩
-    · exact ⟨m.1 - 2 * z.1, by push_cast; nlinarith [h1]⟩
+    · exact ⟨m.2 - 2 * z.2, by push_cast; linarith [h2]⟩
+    · exact ⟨2 * z.1 + 2 - m.1, by push_cast; linarith [h1]⟩
+    · exact ⟨2 * z.2 + 2 - m.2, by push_cast; linarith [h2]⟩
+    · exact ⟨m.1 - 2 * z.1, by push_cast; linarith [h1]⟩
   obtain ⟨n, hn⟩ := hn
   rcases half_parameter_trichotomy (by positivity) hθ n hn with ht | ht | ht
   · left

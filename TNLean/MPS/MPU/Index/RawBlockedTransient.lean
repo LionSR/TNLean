@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite-blocking transient obstructions for nonminimal MPUs
@@ -18,37 +21,26 @@ of an arbitrary (possibly nonminimal) MPU tensor stabilize to the canonical-form
 ranks for all `k ≥ 3 * D * D` (and at `k = D ^ 4`), this module shows that blocking
 past the nilpotent virtual transient is strictly necessary:
 
-* In bond dimension `D = 3`, a bordered qubit identity has raw ranks `(3, 3)` versus
-  CFII ranks `(2, 2)`, and a bordered qubit right shift has raw ranks `(4, 2)` versus
-  CFII ranks `(4, 1)` with wrong raw index `(1 / 2) * log₂(4 / 2) = 1 / 2 ≠ 1`.
-* In bond dimension `D = 4`, an asymmetric bordered qubit identity has raw ranks
-  `(3, 4)` versus CFII ranks `(2, 2)`, giving a nonzero raw index
-  `(1 / 2) * log₂(3 / 4) ≠ 0`.
-* For every `m ≥ 2`, a bond-`(m + 1)` nilpotent Jordan-chain bordered qubit identity
+* In bond dimension `D = 3`, a bordered qubit right shift has raw ranks `(4, 2)` versus
+  CFII ranks `(4, 1)`, with wrong raw index `(1 / 2) * log₂(4 / 2) = 1 / 2 ≠ 1`.
+* For every `m`, a bond-`(m + 1)` nilpotent Jordan-chain bordered qubit identity
   has exact raw blocked source ranks `r[U.blockOp k] = ℓ[U.blockOp k] = 2 ^ k + (m - k)`
-  for every `k ≥ 1`, failing to match the CFII ranks `(2 ^ k, 2 ^ k)` for every
-  `1 ≤ k ≤ m - 1`.
+  for every `1 ≤ k ≤ m - 1`, failing to match the CFII ranks `(2 ^ k, 2 ^ k)`.
 
 ## Main results
 
-* `MPOTensor.exists_isMPU_bondThree_identity_rawRanks_ne_cfii`:
-  `D = 3` bordered qubit identity with raw ranks `(3, 3)` vs CFII `(2, 2)`.
 * `MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index`:
-  `D = 3` bordered qubit right shift with raw ranks `(4, 2)` vs CFII `(4, 1)` and
-  wrong raw index.
-* `MPOTensor.exists_isMPU_bondThree_rawRanks_ne_cfii`:
-  combined `D = 3` bordered-identity and bordered-shift obstructions.
-* `MPOTensor.exists_isMPU_bondFour_rawIndex_ne_index`:
-  `D = 4` asymmetric bordered qubit identity with raw ranks `(3, 4)` and wrong raw index.
+  the bordered right shift with its wrong raw index.
 * `MPOTensor.exists_isMPU_arbitrary_transient_rawRanks_ne_cfii`:
-  for every `m ≥ 2`, a `D = m + 1` Jordan-chain bordered identity whose raw blocked
-  source ranks disagree with the CFII ranks for every `1 ≤ k ≤ m - 1`.
+  the Jordan-chain bordered identity.
 
 ## References
 
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Section III--IV.
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -57,7 +49,7 @@ namespace MPOTensor
 /-! ### Exact rank computation from a factorization and identity submatrix -/
 
 private theorem rank_eq_of_factor_and_selector_one
-    {ι κ ι₀ : Type} [Finite ι] [Fintype κ] [Fintype ι₀] [DecidableEq ι₀]
+    {ι κ ι₀ : Type} [Finite ι] [Finite κ] [Fintype ι₀] [DecidableEq ι₀]
     (M : Matrix ι κ ℂ) (L : Matrix ι ι₀ ℂ) (R : Matrix ι₀ κ ℂ)
     (rSel : ι₀ → ι) (cSel : ι₀ → κ)
     (hLR : ∀ i j, M i j = ∑ p : ι₀, L i p * R p j)
@@ -65,6 +57,7 @@ private theorem rank_eq_of_factor_and_selector_one
     M.rank = Fintype.card ι₀ := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
+  have : Fintype κ := Fintype.ofFinite κ
   have hM : M = L * R := by
     ext i j
     change M i j = ∑ p : ι₀, L i p * R p j
@@ -91,7 +84,7 @@ private theorem rank_eq_of_factor_and_selector_one
       _ ≤ (P * M).rank := Matrix.rank_mul_le_left _ _
       _ ≤ M.rank := Matrix.rank_mul_le_right _ _
 
-private theorem rank_partialPerm {ι κ ι₀ : Type} [Finite ι] [Fintype κ] [Fintype ι₀]
+private theorem rank_partialPerm {ι κ ι₀ : Type} [Finite ι] [Finite κ] [Fintype ι₀]
     [DecidableEq ι] [DecidableEq κ]
     (M : Matrix ι κ ℂ) (rowIdx : ι₀ → ι) (colIdx : ι₀ → κ)
     (hrow : Function.Injective rowIdx) (hcol : Function.Injective colIdx)
@@ -645,148 +638,7 @@ private theorem leftRank_borderedQubitShift : ℓ[borderedQubitShift] = 2 := by
       fin_cases p <;> fin_cases q <;> simp [sourceCutM₂_apply, borderedQubitShift])
   simpa [leftRank] using hℓ
 
-/-! ### Bond-four asymmetric bordered qubit identity -/
-
-/-- A bond-4 asymmetric nilpotent bordering of the qubit identity:
-`U(0, 0) = E_{0,0} + E_{1,2}`, `U(1, 1) = E_{0,0}`, `U(1, 0) = E_{1,3}`, `U(0, 1) = 0`. -/
-private def asymBorderedIdentity : MPOTensor 2 4 :=
-  fun (i, j) a b =>
-    (if a = 0 ∧ b = 0 ∧ i = j then (1 : ℂ) else 0) +
-    (if a = 1 ∧ b = 2 ∧ i = 0 ∧ j = 0 then 1 else 0) +
-    (if a = 1 ∧ b = 3 ∧ i = 1 ∧ j = 0 then 1 else 0)
-
-private theorem asymBorderedIdentity_mul (i₁ j₁ i₂ j₂ : Fin 2) :
-    asymBorderedIdentity (i₁, j₁) * asymBorderedIdentity (i₂, j₂) =
-      if i₁ = j₁ ∧ i₂ = j₂ then Matrix.single 0 0 1 else 0 := by
-  ext a b
-  rw [Matrix.mul_apply, Fin.sum_univ_four]
-  simp only [asymBorderedIdentity, Matrix.single]
-  by_cases ha0 : a = 0 <;> by_cases hb0 : b = 0 <;>
-    by_cases h1 : i₁ = j₁ <;> by_cases h2 : i₂ = j₂ <;>
-    simp [ha0, hb0, h1, h2, eq_comm]
-
-private theorem evalWord_asymBorderedIdentity_length_ge_two (is js : List (Fin 2))
-    (hlen : is.length = js.length) (h2 : 2 ≤ is.length) :
-    evalWord asymBorderedIdentity is js = if is = js then Matrix.single 0 0 1 else 0 := by
-  induction is generalizing js with
-  | nil => simp at h2
-  | cons i₁ is ih =>
-      cases js with
-      | nil => simp at hlen
-      | cons j₁ js =>
-          cases is with
-          | nil => simp at h2
-          | cons i₂ is' =>
-              cases js with
-              | nil => simp at hlen
-              | cons j₂ js' =>
-                  cases is' with
-                  | nil =>
-                      cases js' with
-                      | nil =>
-                          simpa [evalWord_cons, evalWord_nil] using
-                            asymBorderedIdentity_mul i₁ j₁ i₂ j₂
-                      | cons _ _ => simp at hlen
-                  | cons i₃ is'' =>
-                      have hlen' : (i₂ :: i₃ :: is'').length = (j₂ :: js').length := by
-                        simpa using hlen
-                      have h2' : 2 ≤ (i₂ :: i₃ :: is'').length := by simp
-                      rw [evalWord_cons, ih (j₂ :: js') hlen' h2']
-                      by_cases htail : i₂ :: i₃ :: is'' = j₂ :: js'
-                      · simp only [htail, ite_true]
-                        ext a b
-                        rw [Matrix.mul_apply, Fin.sum_univ_four]
-                        fin_cases a <;> fin_cases b <;> fin_cases i₁ <;> fin_cases j₁ <;>
-                          simp [asymBorderedIdentity, Matrix.single]
-                      · simp [htail]
-
-private theorem mpo_asymBorderedIdentity (N : ℕ) (hN : 0 < N) :
-    mpo asymBorderedIdentity N = mpo (identityMPUTensor 2) N := by
-  ext σ τ
-  rw [mpo_apply, mpoMatrixEntry, mpo_identityMPUTensor, Matrix.one_apply]
-  by_cases h1 : N = 1
-  · subst h1
-    have hστ : σ = τ ↔ σ 0 = τ 0 :=
-      ⟨fun h => congrFun h 0, fun h => funext fun i => by fin_cases i; exact h⟩
-    simp [Matrix.trace, Fin.sum_univ_four, asymBorderedIdentity, hστ]
-  · have h2 : 2 ≤ (List.ofFn σ).length := by simp; omega
-    rw [evalWord_asymBorderedIdentity_length_ge_two (List.ofFn σ) (List.ofFn τ) (by simp) h2]
-    have hlist : List.ofFn σ = List.ofFn τ ↔ σ = τ :=
-      ⟨fun h => funext fun i => by
-        have := congrArg (fun l => l[i.val]?) h
-        simpa using this,
-       fun h => by rw [h]⟩
-    by_cases hστ : σ = τ
-    · simp [hστ, Matrix.trace_single_eq_same]
-    · simp [hστ, show List.ofFn σ ≠ List.ofFn τ from fun h => hστ (hlist.mp h)]
-
-private theorem asymBorderedIdentity_isMPU : IsMPU asymBorderedIdentity := by
-  intro N hN
-  rw [mpo_asymBorderedIdentity N (by omega)]
-  exact identityMPUTensor_isMPU 2 N hN
-
-private theorem rightRank_asymBorderedIdentity : r[asymBorderedIdentity] = 3 := by
-  have hr := rank_eq_of_factor_and_selector_one (sourceCutM₁ asymBorderedIdentity)
-    (fun (i, b) (q : Fin 3) => match q with
-      | 0 => if i = 0 ∧ b = 0 then 1 else 0
-      | 1 => if i = 1 ∧ b = 0 then 1 else 0
-      | 2 => if (i = 0 ∧ b = 2) ∨ (i = 1 ∧ b = 3) then 1 else 0)
-    (fun (q : Fin 3) (a, j) => match q with
-      | 0 => if a = 0 ∧ j = 0 then 1 else 0
-      | 1 => if a = 0 ∧ j = 1 then 1 else 0
-      | 2 => if a = 1 ∧ j = 0 then 1 else 0)
-    (![((0 : Fin 2), (0 : Fin 4)), (1, 0), (0, 2)])
-    (![((0 : Fin 4), (0 : Fin 2)), (0, 1), (1, 0)])
-    (fun ⟨i, b⟩ ⟨a, j⟩ => by
-      rw [sourceCutM₁_apply, Fin.sum_univ_three]
-      simp only [asymBorderedIdentity]
-      fin_cases i <;> fin_cases j <;> fin_cases a <;>
-        (by_cases hb0 : b = 0 <;> by_cases hb2 : b = 2 <;> by_cases hb3 : b = 3 <;>
-          simp [hb0, hb2, hb3]))
-    (fun p q => by
-      fin_cases p <;> fin_cases q <;> simp [sourceCutM₁_apply, asymBorderedIdentity])
-  simpa [rightRank] using hr
-
-private theorem leftRank_asymBorderedIdentity : ℓ[asymBorderedIdentity] = 4 := by
-  let rowFn : Fin 4 → Fin 4 × Fin 2 := ![((0 : Fin 4), (0 : Fin 2)), (0, 1), (1, 0), (1, 1)]
-  let colFn : Fin 4 → Fin 2 × Fin 4 := ![((0 : Fin 2), (0 : Fin 4)), (1, 0), (0, 2), (0, 3)]
-  have hrow : Function.Injective rowFn := by
-    intro p q h; fin_cases p <;> fin_cases q <;> simp [rowFn] at h ⊢
-  have hcol : Function.Injective colFn := by
-    intro p q h; fin_cases p <;> fin_cases q <;> simp [colFn] at h ⊢
-  have hℓ := rank_partialPerm (sourceCutM₂ asymBorderedIdentity) rowFn colFn hrow hcol
-    (fun ⟨a, i⟩ ⟨j, b⟩ => by
-      rw [sourceCutM₂_apply, Fin.sum_univ_four]
-      simp only [rowFn, colFn, asymBorderedIdentity]
-      fin_cases i <;> fin_cases j <;> fin_cases a <;>
-        (by_cases hb0 : b = 0 <;> by_cases hb2 : b = 2 <;> by_cases hb3 : b = 3 <;>
-          simp [hb0, hb2, hb3]))
-  simpa [leftRank] using hℓ
-
-/-! ### Public counterexample theorems -/
-
-/-- **Bond-three bordered qubit identity obstruction.** There is a bond-3 MPU tensor
-generating the qubit identity whose raw source ranks are `(3, 3)`, strictly larger
-than the canonical-form-II ranks `(2, 2)`. -/
-theorem exists_isMPU_bondThree_identity_rawRanks_ne_cfii :
-    ∃ (U : MPOTensor 2 3) (_hU : IsMPU U) (V : MPOTensor 2 1) (_hV : IsMPUCanonicalFormII V),
-      (∀ N, 0 < N → mpo V N = mpo U N) ∧
-      r[U] = 3 ∧ ℓ[U] = 3 ∧ r[V] = 2 ∧ ℓ[V] = 2 ∧
-      r[U] ≠ r[V] ∧ ℓ[U] ≠ ℓ[V] := by
-  have hr : r[jordanBorderedIdentity 2] = 3 := by
-    have h1 := rightRank_jordanBorderedIdentity_blockOp 2 1 le_rfl
-    rw [blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical] at h1
-    exact h1
-  have hℓ : ℓ[jordanBorderedIdentity 2] = 3 := by
-    have h1 := leftRank_jordanBorderedIdentity_blockOp 2 1 le_rfl
-    rw [blockOp_one_eq_reindexPhysical, leftRank_reindexPhysical] at h1
-    exact h1
-  refine ⟨jordanBorderedIdentity 2, jordanBorderedIdentity_isMPU 2,
-    identityMPUTensor 2, identityMPUTensorCanonicalFormII 2,
-    fun N hN => (mpo_jordanBorderedIdentity 2 N hN).symm,
-    hr, hℓ, rightRank_identityMPUTensor 2, leftRank_identityMPUTensor 2, ?_, ?_⟩
-  · rw [hr, rightRank_identityMPUTensor]; decide
-  · rw [hℓ, leftRank_identityMPUTensor]; decide
+/-! ### The two obstructions -/
 
 /-- **Bond-three bordered right-shift obstruction.** There is a bond-3 MPU tensor
 generating the qubit right shift whose raw source ranks are `(4, 2)` versus the
@@ -811,52 +663,12 @@ theorem exists_isMPU_bondThree_shift_rawIndex_ne_index :
   rw [hdiv, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
   norm_num
 
-/-- **Combined bond-three raw source-rank obstructions.** In bond dimension `D = 3`,
-both a bordered qubit identity (raw ranks `(3, 3)` vs CFII `(2, 2)`) and a bordered
-qubit right shift (raw ranks `(4, 2)` vs CFII `(4, 1)`, wrong raw index `1 / 2 ≠ 1`)
-fail unblocked raw source-rank agreement with their canonical-form-II representatives. -/
-theorem exists_isMPU_bondThree_rawRanks_ne_cfii :
-    (∃ (U : MPOTensor 2 3) (_hU : IsMPU U) (V : MPOTensor 2 1) (_hV : IsMPUCanonicalFormII V),
-      (∀ N, 0 < N → mpo V N = mpo U N) ∧
-      r[U] = 3 ∧ ℓ[U] = 3 ∧ r[V] = 2 ∧ ℓ[V] = 2 ∧
-      r[U] ≠ r[V] ∧ ℓ[U] ≠ ℓ[V]) ∧
-    (∃ (U : MPOTensor 2 3) (hU : IsMPU U) (V : MPOTensor 2 2) (_hV : IsMPUCanonicalFormII V),
-      (∀ N, 0 < N → mpo V N = mpo U N) ∧
-      r[U] = 4 ∧ ℓ[U] = 2 ∧ r[V] = 4 ∧ ℓ[V] = 1 ∧
-      hU.index = 1 ∧
-      (1 / 2 : ℝ) * Real.logb 2 ((r[U] : ℝ) / (ℓ[U] : ℝ)) ≠ hU.index) :=
-  ⟨exists_isMPU_bondThree_identity_rawRanks_ne_cfii,
-   exists_isMPU_bondThree_shift_rawIndex_ne_index⟩
-
-/-- **Bond-four asymmetric bordered identity obstruction.** There is a bond-4 MPU
-tensor generating the qubit identity (index `0`) whose raw source ranks are `(3, 4)`
-versus the canonical-form-II ranks `(2, 2)`, giving a strictly negative raw index
-`(1 / 2) * log₂(3 / 4) ≠ 0`. -/
-theorem exists_isMPU_bondFour_rawIndex_ne_index :
-    ∃ (U : MPOTensor 2 4) (hU : IsMPU U) (V : MPOTensor 2 1) (_hV : IsMPUCanonicalFormII V),
-      (∀ N, 0 < N → mpo V N = mpo U N) ∧
-      r[U] = 3 ∧ ℓ[U] = 4 ∧ r[V] = 2 ∧ ℓ[V] = 2 ∧
-      hU.index = 0 ∧
-      (1 / 2 : ℝ) * Real.logb 2 ((r[U] : ℝ) / (ℓ[U] : ℝ)) ≠ hU.index := by
-  have hidx : asymBorderedIdentity_isMPU.index = 0 := by
-    rw [asymBorderedIdentity_isMPU.index_eq_of_mpo_eq (identityMPUTensor_isMPU 2)
-      (fun N hN => mpo_asymBorderedIdentity N (by omega)), IsMPU.index_identityMPUTensor]
-  refine ⟨asymBorderedIdentity, asymBorderedIdentity_isMPU,
-    identityMPUTensor 2, identityMPUTensorCanonicalFormII 2,
-    fun N hN => (mpo_asymBorderedIdentity N hN).symm,
-    rightRank_asymBorderedIdentity, leftRank_asymBorderedIdentity,
-    rightRank_identityMPUTensor 2, leftRank_identityMPUTensor 2, hidx, ?_⟩
-  rw [rightRank_asymBorderedIdentity, leftRank_asymBorderedIdentity, hidx]
-  have hneg : Real.logb 2 (((3 : ℕ) : ℝ) / ((4 : ℕ) : ℝ)) < 0 :=
-    Real.logb_neg (by norm_num : (1 : ℝ) < 2) (by norm_num) (by norm_num)
-  linarith
-
-/-- **Arbitrary-length nilpotent transient obstruction.** For every `m ≥ 2`, there is
+/-- **Arbitrary-length nilpotent transient obstruction.** For every `m`, there is
 a bond-`(m + 1)` MPU tensor generating the qubit identity whose raw blocked source
 ranks are `2 ^ k + (m - k)` and therefore fail to equal the canonical-form-II ranks
 `2 ^ k` for every `1 ≤ k ≤ m - 1`. Blocking past the nilpotent transient is therefore
 strictly necessary for raw source-rank stabilization. -/
-theorem exists_isMPU_arbitrary_transient_rawRanks_ne_cfii (m : ℕ) (hm : 2 ≤ m) :
+theorem exists_isMPU_arbitrary_transient_rawRanks_ne_cfii (m : ℕ) :
     ∃ (U : MPOTensor 2 (m + 1)) (_hU : IsMPU U)
       (V : MPOTensor 2 1) (_hV : IsMPUCanonicalFormII V),
       (∀ N, 0 < N → mpo V N = mpo U N) ∧
@@ -864,7 +676,6 @@ theorem exists_isMPU_arbitrary_transient_rawRanks_ne_cfii (m : ℕ) (hm : 2 ≤ 
         r[U.blockOp k] = 2 ^ k + (m - k) ∧ ℓ[U.blockOp k] = 2 ^ k + (m - k) ∧
         r[V.blockOp k] = 2 ^ k ∧ ℓ[V.blockOp k] = 2 ^ k ∧
         r[U.blockOp k] ≠ r[V.blockOp k] ∧ ℓ[U.blockOp k] ≠ ℓ[V.blockOp k] := by
-  have _ := hm
   refine ⟨jordanBorderedIdentity m, jordanBorderedIdentity_isMPU m,
     identityMPUTensor 2, identityMPUTensorCanonicalFormII 2,
     fun N hN => (mpo_jordanBorderedIdentity m N hN).symm, fun k hk1 hkm => ?_⟩

@@ -7,7 +7,7 @@ restriction of configurations identifies the full space with
 $\mathcal H_T\otimes\mathcal H_E\otimes\mathcal H_R$.
 Write $P^g$ for an operator in these coordinates. Support on a set $D$
 means that the operator acts trivially on the sites outside $D$.
-The statements below give supporting locality algebra for
+The statements are used for
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
 
 \begin{lemma}[Support of partial matrix elements]
@@ -52,7 +52,7 @@ The statements below give supporting locality algebra for
         \Id_T\otimes W\otimes \Id_R=\Id_T\otimes M\otimes \Id_R,
         \label{eq:three_region_middle_lift_equality}
     \end{align}
-    then $W=M$. No positive-local-dimension assumption is required.
+    then $W=M$, also when $q=0$.
 \end{lemma}
 \begin{proof}\leanok
     For $q>0$, evaluate the identity at equal fixed configurations on $T$ and
@@ -75,9 +75,7 @@ The statements below give supporting locality algebra for
 \end{lemma}
 \begin{proof}\leanok
     The extension has entry $W(x,y)$ when the two configurations agree off
-    $E$, and zero otherwise. In three-region coordinates, agreement off $E$
-    is precisely equality of both the $T$ and $R$ configurations. These two
-    equalities give the entries of the two identity matrices.
+    $E$, that is on $T$ and on $R$, and zero otherwise.
 \end{proof}
 
 \begin{lemma}[Two-window factors with their collars]
@@ -88,7 +86,7 @@ The statements below give supporting locality algebra for
     Consider a chain of $L$ sites and nonnegative integers $a,b,\ell$ with
     $a+2\ell\le b$ and $b+2\ell\le L-1$.
     Let the label set consist of $L_r,R_r$ for $0\le r<2\ell$, together
-    with $B_0,B_1,B_2$. Suppose the supplied operator family $F$ satisfies
+    with $B_0,B_1,B_2$. Suppose the operator family $F$ satisfies
     \begin{align}
         \operatorname{supp}F_{L_r} & \subseteq[a+r,a+r+2),         &
         \operatorname{supp}F_{R_r} & \subseteq[b+r,b+r+2),\notag     \\
@@ -129,25 +127,31 @@ The statements below give supporting locality algebra for
         \operatorname{supp}H^M_{R_r} & \subseteq C_R\quad(0\le r<2\ell).
         \label{eq:three_region_collar_conditions}
     \end{align}
-    The three bulk operators are supplied independently; no identity with
-    complementary sums of bond terms is assumed.
+    The three bulk operators are arbitrary.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank,thm:three_region_partial_support}
     The selected bonds meet each side of their cut at one site, so their
-    crossing operators have operator Schmidt rank at most $q^2$.
-    Every other left-window bond lies either in $T$ or in $E$, according as
-    its position is before or after $p$. Similarly, every other right-window
-    bond lies in $E$ or $R$ according as its position is before or after $s$.
-    Choose zero for every unused regional component, including the two selected
-    middle components. The three bulk supports lie in $T,E,R$, respectively.
-    This gives the identities and zero conditions.
+    crossing operators have operator Schmidt rank at most $q^2$. For $L=12$,
+    $a=2$, $b=7$, $\ell=1$ and $p=s=0$,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..12 \\
+                T : region, blue, label=below \on (1,1)..(3,1) \\
+                E : region, orange, label=below \on (4,1)..(8,1) \\
+                R : region, blue, label=below \on (9,1)..(12,1) \\
+                F_{L_p} : span, label=above \on (3,1)..(4,1) \\
+                F_{R_s} : span, label=above \on (8,1)..(9,1) } \]
+    \end{tnmath}
+    Every other left-window bond lies in $T$ or in $E$, according as
+    its position is before or after $p$, and every other right-window
+    bond in $E$ or $R$, according as its position is before or after $s$.
+    The three bulk supports lie in $T,E,R$. With zero for every unused regional
+    component, including the two selected
+    middle ones, this gives the identities and zero conditions.
 
-    Each nonzero window middle component inherits its original two-site support
-    restricted to $E$, by the partial-matrix-element argument above applied to
-    an identity lift. The bounds on the window positions place left-window
-    restricted supports in $C_L$ and right-window restricted supports in $C_R$.
-    Monotonicity of support gives the last two assertions.
+    A nonzero middle component of a window has its two-site support
+    restricted to $E$, by Lemma~\ref{thm:three_region_partial_support}. The bounds on the
+    window positions place these supports in $C_L$ and $C_R$.
 \end{proof}
 
 \begin{lemma}[The weighted middle sum and its supported remainders]
@@ -175,6 +179,5 @@ The statements below give supporting locality algebra for
         K_R=\sum_{0\le r<s}z_{R_r}H^M_{R_r}.
         \label{eq:three_region_weighted_remainder_formula}
     \end{align}
-    The discarded terms vanish by the stated hypotheses. Support on each
-    collar is preserved by scalar multiplication and finite addition.
+    The discarded terms vanish by hypothesis, and sums keep the supports.
 \end{proof}

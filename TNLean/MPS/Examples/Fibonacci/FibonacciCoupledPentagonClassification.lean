@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Topology.Instances.Matrix
 import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockOffHaarYangLeeRigidity
 
 /-!
 # Coupled-pentagon `L`-symbol classification for Fibonacci and Yang–Lee
@@ -45,9 +50,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 Bultinck et al., `arXiv:1511.08090`, Appendix D.1.1.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -56,19 +59,15 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 section FibonacciClassification
 
 private theorem fibonacciFusionTable_eq_fibNim : fibonacciFusionTable = fibNim := by
   funext a b c
   fin_cases a <;> fin_cases b <;> fin_cases c <;> rfl
 
-private theorem fib_sub_idx {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
-  Fin.ext (by have := fibonacciFusionTable_le_one u v t; omega)
-
-private def fibUnitGolden (a b c e u v : Fin 2) : GoldenInt :=
+/-- The golden-ratio entries of the unitary Fibonacci associator, as pairs over the golden integers.
+-/
+def fibUnitGolden (a b c e u v : Fin 2) : GoldenInt :=
   if a = 1 ∧ b = 1 ∧ c = 1 ∧ e = 1 then
     match u.val, v.val with
     | 0, 0 => ⟨0, 0, 1, 0⟩
@@ -203,8 +202,8 @@ private theorem unitaryFibonacciLSymbols_mul_inv (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     by_cases hv : 0 < fibonacciFusionTable v x y ∧ 0 < fibonacciFusionTable a b v
     · simp only [hv.1, hv.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun k _ hk ↦ (hk (fib_sub_idx k _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2⟩ (fun μ _ hμ ↦ (hμ (fib_sub_idx μ _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun k hk ↦ (hk (fib_sub k _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2⟩ (fun μ hμ ↦ (hμ (fib_sub μ _)).elim)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
         (hv ⟨Nat.pos_of_ne_zero (Fin.pos k).ne', Nat.pos_of_ne_zero (Fin.pos μ).ne'⟩).elim
@@ -216,7 +215,7 @@ private theorem unitaryFibonacciLSymbols_mul_inv (a b x y : Fin 2) :
       (SequentialActionMultiplicity fibonacciFusionTable a b x y) ℂ) ⟨u, i, j⟩ ⟨w, i', j'⟩
   rw [Matrix.one_apply]
   by_cases huw : u = w
-  · subst huw; rw [fib_sub_idx i i', fib_sub_idx j j']; simp
+  · subst huw; rw [fib_sub i i', fib_sub j j']; simp
   · have hne : (⟨u, i, j⟩ : SequentialActionMultiplicity fibonacciFusionTable a b x y) ≠
         ⟨w, i', j'⟩ := fun h0 ↦ huw (Sigma.mk.inj_iff.mp h0).1
     simp [huw, hne]
@@ -238,8 +237,8 @@ private theorem unitaryFibonacciLSymbolsInv_mul (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases hz : 0 < fibonacciFusionTable a z y ∧ 0 < fibonacciFusionTable b x z
     · simp only [hz.1, hz.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (fib_sub_idx i _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (fib_sub_idx j _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hz.1⟩ (fun i hi ↦ (hi (fib_sub i _)).elim),
+        Fintype.sum_eq_single ⟨0, hz.2⟩ (fun j hj ↦ (hj (fib_sub j _)).elim)]
     · simp only [hz, ↓reduceIte]
       exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
         (hz ⟨Nat.pos_of_ne_zero (Fin.pos i).ne', Nat.pos_of_ne_zero (Fin.pos j).ne'⟩).elim
@@ -252,7 +251,7 @@ private theorem unitaryFibonacciLSymbolsInv_mul (a b x y : Fin 2) :
       ⟨c, k, μ⟩ ⟨c', k', μ'⟩
   rw [Matrix.one_apply]
   by_cases hcc : c = c'
-  · subst hcc; rw [fib_sub_idx k k', fib_sub_idx μ μ']; simp
+  · subst hcc; rw [fib_sub k k', fib_sub μ μ']; simp
   · have hne : (⟨c, k, μ⟩ : FusionActionMultiplicity fibonacciFusionTable fibonacciFusionTable
         a b x y) ≠ ⟨c', k', μ'⟩ := fun h0 ↦ hcc (Sigma.mk.inj_iff.mp h0).1
     simp [hcc, hne]
@@ -303,9 +302,9 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
         0 < fibonacciFusionTable v c e
     · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, unitaryFibonacciLSymbols,
         unitaryFibonacciFSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (fib_sub_idx n _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (fib_sub_idx η _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (fib_sub_idx χ' _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun n hn ↦ (hn (fib_sub n _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.1⟩ (fun η hη ↦ (hη (fib_sub η _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' hχ ↦ (hχ (fib_sub χ' _)).elim)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦
         Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne',
@@ -318,7 +317,7 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
       else 0 := by
     by_cases hf : 0 < fibonacciFusionTable f x z
     · simp only [hf, ↓reduceIte, unitaryFibonacciLSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (fib_sub_idx l _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (fib_sub l _)).elim)]
     · simp only [hf, ↓reduceIte]
       exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
   rw [hLHS, hRHS, Fin.sum_univ_two]
@@ -336,15 +335,8 @@ theorem exists_multiBlockLSymbolGaugeEquiv_unitaryFibonacci
     {L : MultiBlockLSymbols fibonacciFusionTable fibonacciFusionTable}
     (hL : L ∈ MultiBlockCoupledPentagonLocus unitaryFibonacciFSymbols) :
     MultiBlockLSymbolGaugeEquiv L unitaryFibonacciLSymbols :=
-  exists_multiBlockLSymbolGaugeEquiv_regular_of_le_one isFusionRing_fibonacciFusionTable
-    fibonacciFusionTable_le_one
-    (fun c p q ↦ by
-      change goldenToComplex (1 : GoldenInt) = 1
-      exact map_one goldenToComplex)
-    (fun a p q ↦ by
-      have h1 : fibUnitGolden a 0 0 a p.1 q.1 = 1 := by simp [fibUnitGolden]; rfl
-      simp [unitaryFibonacciFSymbols, h1])
-    hL unitaryFibonacciLSymbols_mem_coupledPentagonLocus
+  multiBlockLSymbolGaugeEquiv_regular isFusionRing_fibonacciFusionTable hL
+    unitaryFibonacciLSymbols_mem_coupledPentagonLocus
 
 /-- **Unique `GL`-orbit for non-unitary Yang–Lee Fibonacci:** every coupled-pentagon `L`-symbol on
 the regular Fibonacci module for `yangLeeFSymbols` is `GL`-gauge equivalent to `yangLeeLSymbols`.
@@ -353,22 +345,8 @@ theorem exists_multiBlockLSymbolGaugeEquiv_yangLee
     {L : MultiBlockLSymbols fibonacciFusionTable fibonacciFusionTable}
     (hL : L ∈ MultiBlockCoupledPentagonLocus yangLeeFSymbols) :
     MultiBlockLSymbolGaugeEquiv L yangLeeLSymbols :=
-  exists_multiBlockLSymbolGaugeEquiv_regular_of_le_one isFusionRing_fibonacciFusionTable
-    fibonacciFusionTable_le_one
-    (fun c p q ↦ by
-      have h0 : (0 : Fin 2) ≠ 1 := by decide
-      change yangLeeLSymbols 0 0 0 0 ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩
-        ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩ = 1
-      simp [yangLeeLSymbols_apply, h0])
-    (fun a p q ↦ by
-      fin_cases a
-      · change yangLeeLSymbols 0 0 0 0 ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩
-          ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩ = 1
-        simp [yangLeeLSymbols_apply]
-      · change yangLeeLSymbols 0 0 0 0 ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩
-          ⟨0, ⟨0, by decide⟩, ⟨0, by decide⟩⟩ = 1
-        simp [yangLeeLSymbols_apply])
-    hL yangLeeLSymbols_mem_coupledPentagonLocus
+  multiBlockLSymbolGaugeEquiv_regular isFusionRing_fibonacciFusionTable hL
+    yangLeeLSymbols_mem_coupledPentagonLocus
 
 /-- Local Ocneanu rigidity for unitary Fibonacci on the regular module with trivial neighbourhood
 `Set.univ`. -/
@@ -383,8 +361,7 @@ theorem locallyRigidMultiBlockLSymbols_unitaryFibonacci :
 private theorem exists_permGaugeEquiv_fibonacci_aux
     {F : FusionFSymbols fibonacciFusionTable}
     {Lcan : MultiBlockLSymbols fibonacciFusionTable fibonacciFusionTable}
-    (hUniq : ∀ L' : MultiBlockLSymbols fibonacciFusionTable fibonacciFusionTable,
-      L' ∈ MultiBlockCoupledPentagonLocus F → MultiBlockLSymbolGaugeEquiv L' Lcan)
+    (hLcan : Lcan ∈ MultiBlockCoupledPentagonLocus F)
     {s : ℕ} [NeZero s] {M : Fin 2 → Fin s → Fin s → ℕ}
     (hMe : ∀ x y : Fin s, M 0 x y = if x = y then 1 else 0)
     (hind : Matrix.IsIndecomposable (M 1))
@@ -404,7 +381,9 @@ private theorem exists_permGaugeEquiv_fibonacci_aux
   have hM : M = permuteMultiplicity e fibonacciFusionTable := by
     funext a x y
     rw [he a x y, ← fibonacciFusionTable_eq_fibNim]
-  exact ⟨rfl, multiBlockLSymbolPermGaugeEquiv_of_unique_orbit e hM hL hUniq⟩
+  exact ⟨rfl, multiBlockLSymbolPermGaugeEquiv_of_unique
+    (fun _ _ ↦ multiBlockLSymbolGaugeEquiv_regular isFusionRing_fibonacciFusionTable)
+    e (Equiv.refl _) hM rfl hL hLcan⟩
 
 /-- **Complete indecomposable module-category classification for unitary Fibonacci:** every
 nonempty indecomposable coupled-pentagon `L`-symbol for `unitaryFibonacciFSymbols` has rank `s = 2`
@@ -422,7 +401,7 @@ theorem exists_permGaugeEquiv_fibonacci_of_isIndecomposable {s : ℕ} [NeZero s]
         (M₀ := hs ▸ M) (M₁ := fibonacciFusionTable)
         (cast (by subst hs; rfl) L) unitaryFibonacciLSymbols :=
   exists_permGaugeEquiv_fibonacci_aux
-    (fun _ h ↦ exists_multiBlockLSymbolGaugeEquiv_unitaryFibonacci h) hMe hind hL
+    unitaryFibonacciLSymbols_mem_coupledPentagonLocus hMe hind hL
 
 /-- **Complete indecomposable module-category classification for non-unitary Yang–Lee Fibonacci:**
 every nonempty indecomposable coupled-pentagon `L`-symbol for `yangLeeFSymbols` has rank `s = 2`
@@ -439,7 +418,7 @@ theorem exists_permGaugeEquiv_yangLee_of_isIndecomposable {s : ℕ} [NeZero s]
         (M₀ := hs ▸ M) (M₁ := fibonacciFusionTable)
         (cast (by subst hs; rfl) L) yangLeeLSymbols :=
   exists_permGaugeEquiv_fibonacci_aux
-    (fun _ h ↦ exists_multiBlockLSymbolGaugeEquiv_yangLee h) hMe hind hL
+    yangLeeLSymbols_mem_coupledPentagonLocus hMe hind hL
 
 end FibonacciClassification
 

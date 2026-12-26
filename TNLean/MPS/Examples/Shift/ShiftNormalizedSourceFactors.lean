@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
 
 /-!
 # Trace-normalized source factors for the two counterpropagating shifts
@@ -13,11 +15,14 @@ trace-one matrix on the product bond, while the second cut stays isometric.
 Source: CPSV17, `Y1Y1X1X1`, lines 487--495, and `eq:uv2_U2`, `eq:uv2_U3`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPOTensor
 
-private noncomputable def normalizeProductShiftSourceFactors {p d : ℕ} [NeZero d]
+/-- The source factors of a product of shifts, rescaled to the normalized weight of the shift. -/
+noncomputable def normalizeProductShiftSourceFactors {p d : ℕ} [NeZero d]
     {U : MPOTensor p (d * d)} (S : SourceFactors U 1) :
     SourceFactors U (shiftPaperWeightSquared d) := by
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)

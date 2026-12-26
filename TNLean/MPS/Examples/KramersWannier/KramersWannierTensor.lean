@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Operator.Defs
 
 /-!
 # Kramers–Wannier duality and translation tensors
@@ -15,6 +17,8 @@ flipped-translation tensors have letters `E_{s,s'}` and `E_{s,1-s'}`.
 The explicit entries are recorded in
 `Notes/OpenProblemsTN/checks/p5_more_examples_data.md`, §1.1–1.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

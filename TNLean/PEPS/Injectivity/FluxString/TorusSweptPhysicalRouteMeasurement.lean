@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalRouteComposition
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteJointFluxMeasurement
+module
+
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalRouteComposition
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteJointFluxMeasurement
+
 /-!
 # Original-spin endpoint route followed by the actual reunion measurement
 
@@ -19,19 +22,14 @@ eight and the height at least seven. All translations and both seams are
 included. The result concerns the specified physical route and its class
 measurement. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance measuredRouteWidthFour : Fact (4 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance measuredRouteHeightThree : Fact (3 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance measuredRouteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance measuredRouteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}

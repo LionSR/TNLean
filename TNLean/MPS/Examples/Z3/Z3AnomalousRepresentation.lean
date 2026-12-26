@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` as a group family
@@ -32,7 +37,7 @@ in the blocked sense.
 Beside it stands the representation `cocycleFamily` produced by the general construction of
 arXiv:2203.12563 from the cocycle `ω_1` of line 2040, of bond dimension three. Both are exact
 representations of `ℤ₃`. The anomaly class of `{1, U, U†}` is computed in `Z3AnomalyClass`,
-and `Z3AnomalousCocycleBridge` shows that the two families are conjugate by one diagonal
+and `Z3AnomalousCocycleConjugation` shows that the two families are conjugate by one diagonal
 unitary built from on-site and two-site gates; no purely on-site diagonal gauge relates them.
 Built from `ω_1`, the construction carries `ω_1⁻¹ = ω_2`, as its source states (line 2044),
 which is the class of `{1, U, U†}`.
@@ -65,6 +70,8 @@ their exact-arithmetic checks in `Notes/OpenProblemsTN/checks/asym_z3_anomalous_
 §1–§2, where the class `j = 1` of `ω_j` is certified in two independent ways; these are
 verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

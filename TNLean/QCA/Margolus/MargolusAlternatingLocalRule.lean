@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusUnitaryGates
-import TNLean.QCA.Automorphism.TranslationCovariance
-import Mathlib.Data.Matrix.Basis
+module
+
+public import TNLean.QCA.Margolus.MargolusUnitaryGates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -27,11 +27,13 @@ The finite local identities here use position-dependent prescribed
 factor coordinates and no translation-covariance premise.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
-open SpinSystem (quasiLocalStarAlgHom_ext_evenPair)
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -80,7 +82,8 @@ noncomputable def margolusAlternatingPairRule
       matrixToQuasiLocalObservable α (rightPair (x + 1))
         (margolusOutputRule hω (x + 1) (Matrix.single i.2 j.2 (1 : ℂ) ⊗ₖ 1)))
 
-private theorem single_prod_eq_smul_kronecker
+/-- A matrix unit on a product basis is a scaled Kronecker product of matrix units. -/
+theorem single_prod_eq_smul_kronecker
     {p q : Type*} [DecidableEq p] [DecidableEq q]
     (i j : p × q) (z : ℂ) :
     Matrix.single i j z = z •
@@ -158,9 +161,9 @@ theorem margolusAlternatingPairRule_translation
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
     (hcov : TranslationCovariant ω) (t x : ℤ)
     (A : Matrix (Config α (evenPair (x + 1))) (Config α (evenPair (x + 1))) ℂ) :
-    ω (quasiLocalTranslation α t
+    ω (quasiLocalTranslation ℤ α t
       (matrixToQuasiLocalObservable α (evenPair (x + 1)) A)) =
-      quasiLocalTranslation α t
+      quasiLocalTranslation ℤ α t
         (margolusAlternatingPairRule hω x (margolusInputRule hω (x + 1) A)) := by
   rw [(translationCovariant_iff ω).mp hcov t,
     margolusAlternatingPairRule_input]

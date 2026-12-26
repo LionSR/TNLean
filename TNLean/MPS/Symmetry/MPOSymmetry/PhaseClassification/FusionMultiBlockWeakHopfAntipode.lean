@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Antipode Algebra and Pivotal Conjugation for Multi-Block Coupled-Pentagon Data
@@ -18,10 +21,12 @@ associated with any invertible solution `L` of `MultiBlockCoupledPentagon F` ove
   (`antipode_mul`), and `S²(X) = G * X * G⁻¹` (`antipode_sq`) follow directly from matrix
   identities.
 * `MultiBlockWeakHopfData.pivotalElem`, `pivotalElemInv`, `pivotalMat_dual_conj`,
-  `pivotalMatInv_dual_conj`, `pivotalMat_conj_pairC`, `antipode_pivotalElem`,
-  `antipode_pivotalElemInv`, and `antipodeInv`: block-diagonal pivotal element `G`, conjugation
-  relations with `C_{a,y,x}`, `S(G) = G⁻¹`, and inverse antipode `S⁻¹(X) = G⁻¹ * S(X) * G`.
+  `pivotalMatInv_dual_conj`, `pivotalMat_conj_pairC`, and `antipodeInv`: block-diagonal pivotal
+  element `G`, conjugation relations with `C_{a,y,x}`, and inverse antipode
+  `S⁻¹(X) = G⁻¹ * S(X) * G`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -29,20 +34,27 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 namespace MultiBlockWeakHopfData
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 variable {e : Fin r} {dual : Fin r → Fin r} {F : FusionFSymbols Nf}
 variable {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
 
-private theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
+/-- Equal indices have equal first block labels. -/
+theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
     p.1 = q.1 := congrArg Sigma.fst h
 
-private theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
+/-- Equal indices have equal second block labels. -/
+theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
     p.2.1 = q.2.1 := congrArg (fun u ↦ u.2.1) h
+
+/-- A sum over a weak-Hopf index supported on one pair of blocks. -/
+private theorem sum_whIdx_eq_single {a : Fin r} {f : MultiBlockWeakHopfIdx M a → ℂ}
+    (u₀ v₀ : Fin s) (h : ∀ u v, u ≠ u₀ ∨ v ≠ v₀ → ∀ j, f ⟨u, v, j⟩ = 0) :
+    ∑ p, f p = ∑ j, f ⟨u₀, v₀, j⟩ := by
+  rw [Fintype.sum_sigma, Fintype.sum_eq_single u₀ fun u hu ↦
+    Finset.sum_eq_zero fun p _ ↦ h u p.1 (.inl hu) p.2, Fintype.sum_sigma]
+  exact Fintype.sum_eq_single v₀ fun v hv ↦ Finset.sum_eq_zero fun j _ ↦ h u₀ v (.inr hv) j
 
 private def antipodeLeft (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     Matrix (MultiBlockWeakHopfIdx M a) (MultiBlockWeakHopfIdx M (dual a)) ℂ :=
@@ -138,31 +150,27 @@ private theorem antipode_eq_mul_transpose_mul (hd : MultiBlockWeakHopfData Nf M 
     (X : MultiBlockWeakHopfAlg M) (a : Fin r) :
     hd.antipode X a = hd.antipodeLeft a *ₘ (X (dual a))ᵀ *ₘ hd.antipodeRight a := by
   ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, i₂⟩
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_sigma, antipodeLeft,
-    antipodeRight, antipode]
-  rw [Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, mul_zero])
-          (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [h, ↓reduceDIte, mul_zero]) (absurd (Finset.mem_univ _))]
-  have h1 : ∀ j₂ : Fin (M (dual a) y₂ x₂),
-      (∑ u, ∑ v, ∑ j₁ : Fin (M (dual a) u v),
-        (if hu : u = y₁ then if hv : v = x₁ then
-          hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ (hu ▸ hv ▸ j₁) else 0 else 0) *
-        X (dual a) ⟨y₂, x₂, j₂⟩ ⟨u, v, j₁⟩) =
-      ∑ j₁ : Fin (M (dual a) y₁ x₁),
-        hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ j₁ *
-          X (dual a) ⟨y₂, x₂, j₂⟩ ⟨y₁, x₁, j₁⟩ := fun j₂ ↦ by
-    rw [Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, zero_mul])
-            (absurd (Finset.mem_univ _)),
-      Finset.sum_eq_single x₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp only [h, ↓reduceDIte, zero_mul]) (absurd (Finset.mem_univ _))]
-    simp only [↓reduceDIte]
-  simp only [↓reduceDIte]
-  simp_rw [h1, Finset.sum_mul, Finset.mul_sum]
-  exact (Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ by ring).trans Finset.sum_comm
+  have hL (u v : Fin s) (h : u ≠ y₁ ∨ v ≠ x₁) (j₁ : Fin (M (dual a) u v)) :
+      hd.antipodeLeft a ⟨x₁, y₁, i₁⟩ ⟨u, v, j₁⟩ = 0 := by
+    by_cases hu : u = y₁
+    · exact (dite_eq_left hu).trans (dite_eq_right (h.resolve_left (not_not.mpr hu)))
+    · exact dite_eq_right hu
+  have hR (u v : Fin s) (h : u ≠ y₂ ∨ v ≠ x₂) (j₂ : Fin (M (dual a) u v)) :
+      hd.antipodeRight a ⟨u, v, j₂⟩ ⟨x₂, y₂, i₂⟩ = 0 := by
+    by_cases hu : u = y₂
+    · exact (dite_eq_left hu).trans (dite_eq_right (h.resolve_left (not_not.mpr hu)))
+    · exact dite_eq_right hu
+  rw [Matrix.mul_apply, sum_whIdx_eq_single y₂ x₂ fun u v h j ↦ mul_eq_zero_of_right _ (hR u v h j)]
+  have hmul (j₂ : Fin (M (dual a) y₂ x₂)) :
+      (hd.antipodeLeft a *ₘ (X (dual a))ᵀ) ⟨x₁, y₁, i₁⟩ ⟨y₂, x₂, j₂⟩ =
+        ∑ j₁ : Fin (M (dual a) y₁ x₁), hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ j₁ *
+          X (dual a) ⟨y₂, x₂, j₂⟩ ⟨y₁, x₁, j₁⟩ := by
+    rw [Matrix.mul_apply,
+      sum_whIdx_eq_single y₁ x₁ fun u v h j ↦ mul_eq_zero_of_left (hL u v h j) _]
+    simp only [antipodeLeft, ↓reduceDIte, Matrix.transpose_apply]
+  simp only [hmul, antipode, antipodeRight, ↓reduceDIte, Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ by ring)
 
 theorem antipode_zero (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
     hd.antipode 0 = 0 := by
@@ -267,70 +275,43 @@ theorem pivotalElemInv_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
       fun h ↦ hx (whIdx_fst_eq h)
     simp [hne]
 
+/-- The index identification between the block of `a` and the block of its double dual. -/
+private def dualDualIdxEquiv (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
+    MultiBlockWeakHopfIdx M a ≃ MultiBlockWeakHopfIdx M (dual (dual a)) :=
+  Equiv.sigmaCongrRight fun x ↦ Equiv.sigmaCongrRight fun y ↦ multiBlockDualCast hd.hN a x y
+
 private def dualDualReidx (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     Matrix (MultiBlockWeakHopfIdx M (dual (dual a))) (MultiBlockWeakHopfIdx M a) ℂ :=
-  fun ⟨x₁, y₁, k₁⟩ ⟨x₂, y₂, k₂⟩ ↦
-    if hx : x₁ = x₂ then if hy : y₁ = y₂ then
-      if k₁ = hx ▸ hy ▸ multiBlockDualCast hd.hN a x₂ y₂ k₂ then 1 else 0 else 0 else 0
+  (1 : Matrix (MultiBlockWeakHopfIdx M (dual (dual a))) (MultiBlockWeakHopfIdx M (dual (dual a)))
+    ℂ).submatrix id (hd.dualDualIdxEquiv a)
 
 private def dualDualReidxInv (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     Matrix (MultiBlockWeakHopfIdx M a) (MultiBlockWeakHopfIdx M (dual (dual a))) ℂ :=
-  fun ⟨x₁, y₁, k₁⟩ ⟨x₂, y₂, k₂⟩ ↦
-    if hx : x₁ = x₂ then if hy : y₁ = y₂ then
-      if k₂ = hx ▸ hy ▸ multiBlockDualCast hd.hN a x₁ y₁ k₁ then 1 else 0 else 0 else 0
+  (1 : Matrix (MultiBlockWeakHopfIdx M (dual (dual a))) (MultiBlockWeakHopfIdx M (dual (dual a)))
+    ℂ).submatrix (hd.dualDualIdxEquiv a) id
 
 private theorem antipode_sq_hXdd (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (X : MultiBlockWeakHopfAlg M) (a : Fin r) :
     X (dual (dual a)) = hd.dualDualReidx a *ₘ X a *ₘ hd.dualDualReidxInv a := by
+  rw [dualDualReidx, dualDualReidxInv, Matrix.one_submatrix_mul, Matrix.mul_submatrix_one]
   ext ⟨x₁, y₁, k₁⟩ ⟨x₂, y₂, k₂⟩
-  rw [Matrix.mul_apply]; simp_rw [Matrix.mul_apply]
-  simp only [Fintype.sum_sigma, dualDualReidx, dualDualReidxInv]
-  rw [Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, mul_zero])
-          (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [h, ↓reduceDIte, mul_zero]) (absurd (Finset.mem_univ _))]
-  rw [Finset.sum_eq_single ((multiBlockDualCast hd.hN a x₂ y₂).symm k₂)
-    (fun k _ hk ↦ by
-      simp only [↓reduceDIte]
-      have hne : k₂ ≠ multiBlockDualCast hd.hN a x₂ y₂ k := fun h ↦
-        hk ((multiBlockDualCast hd.hN a x₂ y₂).symm_apply_eq.mpr h).symm
-      simp only [hne, ↓reduceIte, mul_zero]) (absurd (Finset.mem_univ _))]
-  simp only [↓reduceDIte]
-  rw [Finset.sum_eq_single x₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [Ne.symm h, ↓reduceDIte, zero_mul])
-          (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [Ne.symm h, ↓reduceDIte, zero_mul]) (absurd (Finset.mem_univ _))]
-  rw [Finset.sum_eq_single ((multiBlockDualCast hd.hN a x₁ y₁).symm k₁)
-    (fun k _ hk ↦ by
-      simp only [↓reduceDIte]
-      have hne : k₁ ≠ multiBlockDualCast hd.hN a x₁ y₁ k := fun h ↦
-        hk ((multiBlockDualCast hd.hN a x₁ y₁).symm_apply_eq.mpr h).symm
-      simp only [hne, ↓reduceIte, zero_mul]) (absurd (Finset.mem_univ _))]
-  simp only [↓reduceDIte]
   have haux : ∀ (a' : Fin r) (ha : a' = a) (p₁ : Fin (M a' x₁ y₁)) (p₂ : Fin (M a' x₂ y₂)),
       X a' ⟨x₁, y₁, p₁⟩ ⟨x₂, y₂, p₂⟩ =
         X a ⟨x₁, y₁, finCongr (congrArg (fun d ↦ M d x₁ y₁) ha) p₁⟩
           ⟨x₂, y₂, finCongr (congrArg (fun d ↦ M d x₂ y₂) ha) p₂⟩ := by
     intro a' ha; subst ha; intro _ _; rfl
-  simpa [multiBlockDualCast] using haux (dual (dual a)) (hd.hN.dual_dual a) k₁ k₂
+  exact haux (dual (dual a)) (hd.hN.dual_dual a) k₁ k₂
 
 private theorem antipode_sq_hL (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     hd.antipodeLeft a *ₘ (hd.antipodeRight (dual a))ᵀ *ₘ hd.dualDualReidx a =
       hd.pivotalElem a := by
+  refine (Matrix.mul_submatrix_one (Equiv.refl _) _ _).trans ?_
   ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, k₂⟩
-  rw [Matrix.mul_apply]; simp_rw [Matrix.mul_apply]
-  simp only [Matrix.transpose_apply, Fintype.sum_sigma, antipodeLeft, antipodeRight, dualDualReidx,
+  change (hd.antipodeLeft a *ₘ (hd.antipodeRight (dual a))ᵀ) ⟨x₁, y₁, i₁⟩
+    ⟨x₂, y₂, multiBlockDualCast hd.hN a x₂ y₂ k₂⟩ = _
+  rw [Matrix.mul_apply]
+  simp only [Matrix.transpose_apply, Fintype.sum_sigma, antipodeLeft, antipodeRight,
     pivotalElem, pivotalMat, Matrix.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, mul_zero])
-          (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [h, ↓reduceDIte, mul_zero]) (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single (multiBlockDualCast hd.hN a x₂ y₂ k₂) (fun _ _ h ↦ by
-        simp only [↓reduceDIte, h, ↓reduceIte, mul_zero]) (absurd (Finset.mem_univ _))]
-  simp only [↓reduceDIte, ↓reduceIte, mul_one]
   rw [Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, zero_mul])
           (absurd (Finset.mem_univ _)),
@@ -348,41 +329,19 @@ private theorem antipode_sq_hL (hd : MultiBlockWeakHopfData Nf M e dual F L K) (
 private theorem antipode_sq_hR (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     hd.dualDualReidxInv a *ₘ (hd.antipodeLeft (dual a))ᵀ *ₘ hd.antipodeRight a =
       hd.pivotalElemInv a := by
+  refine (congrArg (· *ₘ _) (Matrix.one_submatrix_mul _ (Equiv.refl _) _)).trans ?_
   ext ⟨x₁, y₁, k₁⟩ ⟨x₂, y₂, i₂⟩
-  rw [Matrix.mul_apply]; simp_rw [Matrix.mul_apply]
+  change ((hd.antipodeLeft (dual a))ᵀ *ₘ hd.antipodeRight a)
+    ⟨x₁, y₁, multiBlockDualCast hd.hN a x₁ y₁ k₁⟩ ⟨x₂, y₂, i₂⟩ = _
+  rw [Matrix.mul_apply]
   simp only [Matrix.transpose_apply, Fintype.sum_sigma, antipodeLeft, antipodeRight,
-    dualDualReidxInv, pivotalElemInv, pivotalMatInv, Matrix.smul_apply, smul_eq_mul]
+    pivotalElemInv, pivotalMatInv, Matrix.smul_apply, smul_eq_mul]
   rw [Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, mul_zero])
           (absurd (Finset.mem_univ _)),
     Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp only [h, ↓reduceDIte, mul_zero]) (absurd (Finset.mem_univ _))]
   simp only [↓reduceDIte]
-  have hinner : ∀ j : Fin (M (dual a) y₂ x₂),
-      (∑ u, ∑ v, ∑ k' : Fin (M (dual (dual a)) u v),
-        (if hx : x₁ = u then if hy : y₁ = v then
-          if k' = hx ▸ hy ▸ multiBlockDualCast hd.hN a x₁ y₁ k₁ then (1 : ℂ) else 0 else 0
-          else 0) *
-        (if hu : u = x₂ then if hv : v = y₂ then
-          hd.lam x₂ * multiBlockPairC hd.hN hd.hMe L (dual a) x₂ y₂ j (hu ▸ hv ▸ k') else 0
-          else 0)) =
-      if hx : x₁ = x₂ then if hy : y₁ = y₂ then
-        hd.lam x₂ * multiBlockPairC hd.hN hd.hMe L (dual a) x₂ y₂ j
-          (hx ▸ hy ▸ multiBlockDualCast hd.hN a x₁ y₁ k₁) else 0 else 0 := fun j ↦ by
-    rw [Finset.sum_eq_single x₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp only [Ne.symm h, ↓reduceDIte, zero_mul])
-            (absurd (Finset.mem_univ _)),
-      Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp only [Ne.symm h, ↓reduceDIte, zero_mul]) (absurd (Finset.mem_univ _)),
-      Finset.sum_eq_single (multiBlockDualCast hd.hN a x₁ y₁ k₁)
-        (fun _ _ h ↦ by simp only [↓reduceDIte, h, ↓reduceIte, zero_mul])
-          (absurd (Finset.mem_univ _))]
-    by_cases hx : x₁ = x₂
-    · subst hx; by_cases hy : y₁ = y₂
-      · subst hy; simp only [↓reduceDIte, ↓reduceIte, one_mul]
-      · simp only [hy, ↓reduceDIte, mul_zero]
-    · simp only [hx, ↓reduceDIte, mul_zero]
-  simp_rw [hinner]
   by_cases hx : x₁ = x₂
   · subst hx; by_cases hy : y₁ = y₂
     · subst hy
@@ -473,31 +432,6 @@ theorem pivotalMat_conj_pairC (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     _ = (hd.pivotalMatInv (dual a) y x)ᵀ := by
         rw [hd.hCiC a y x, Matrix.one_mul, Matrix.mul_one]
 
-/-- The antipode inverts the pivotal element: `S(G) = G⁻¹`. -/
-theorem antipode_pivotalElem (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
-    hd.antipode hd.pivotalElem = hd.pivotalElemInv := by
-  funext a; ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, i₂⟩
-  simp only [antipode, pivotalElem, pivotalElemInv]
-  by_cases hx : x₁ = x₂
-  · subst hx; by_cases hy : y₁ = y₂
-    · subst hy
-      rw [mul_inv_cancel₀ (hd.hlam y₁), one_mul]
-      simp only [↓reduceDIte]
-      have h := congrFun (congrFun (hd.pivotalMat_dual_conj a x₁ y₁) i₁) i₂
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul] at h
-      rw [← h]; exact Finset.sum_comm
-    · simp only [hy, ↓reduceDIte]
-      exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Ne.symm hy])
-  · simp only [hx, ↓reduceDIte]
-    exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      by_cases hy : y₂ = y₁ <;> simp [hy, Ne.symm hx])
-
-/-- `S(G⁻¹) = G`. -/
-theorem antipode_pivotalElemInv (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
-    hd.antipode hd.pivotalElemInv = hd.pivotalElem := by
-  rw [← hd.antipode_pivotalElem, hd.antipode_sq, mul_assoc, hd.pivotalElem_mul_inv, mul_one]
-
 /-- Inverse antipode `S⁻¹(X) = G⁻¹ * S(X) * G`. -/
 def antipodeInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (X : MultiBlockWeakHopfAlg M) : MultiBlockWeakHopfAlg M :=
@@ -508,15 +442,6 @@ theorem antipodeInv_antipode (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   simp only [antipodeInv, hd.antipode_sq]
   rw [← mul_assoc, ← mul_assoc, hd.pivotalElemInv_mul, one_mul, mul_assoc,
     hd.pivotalElemInv_mul, mul_one]
-
-theorem antipode_antipodeInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
-    (X : MultiBlockWeakHopfAlg M) : hd.antipode (hd.antipodeInv X) = X := by
-  simp only [antipodeInv, hd.antipode_mul, hd.antipode_pivotalElem, hd.antipode_pivotalElemInv,
-    hd.antipode_sq]
-  calc hd.pivotalElemInv * (hd.pivotalElem * X * hd.pivotalElemInv * hd.pivotalElem)
-      = (hd.pivotalElemInv * hd.pivotalElem) * X * (hd.pivotalElemInv * hd.pivotalElem) := by
-        simp only [mul_assoc]
-    _ = X := by rw [hd.pivotalElemInv_mul, one_mul, mul_one]
 
 end MultiBlockWeakHopfData
 end MPSTensor.MPOSymmetry

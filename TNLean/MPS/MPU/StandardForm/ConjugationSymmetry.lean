@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
 
 /-!
 # Conjugation equations of a supplied two-site standard form
@@ -24,6 +28,8 @@ supplied blocked tensor; for a standard form of `U.blockOp 2`, it therefore
 concerns even lengths of the original tensor `U`. See
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex` for the unblocked reading.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -52,6 +58,14 @@ theorem mpo_map_star (W : MPTensor (α × α) (Fin D)) (N : ℕ) :
     MPOTensor.mapStar] using
     (map_list_prod (starRingEnd ℂ).mapMatrix
       (List.ofFn fun i : Fin N ↦ W (σ i, τ i))).symm
+
+omit [Fintype α] [DecidableEq α] in
+/-- Operator blocking commutes with entrywise complex conjugation at every length `L`.
+Source: arXiv:1703.09188, `blocking`, lines 297--305, and `prop1conj`, lines 1008--1012. -/
+theorem mapStar_blockOp (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    MPOTensor.mapStar (U.blockOp L) = (MPOTensor.mapStar U).blockOp L := by
+  funext ⟨σ, τ⟩
+  exact (MPSTensor.evalWord_mapStar U (List.ofFn fun k ↦ (σ k, τ k))).symm
 
 /-- Conjugating every coefficient transports the actual supplied standard
 form to the conjugate tensor, with gates exactly `conj(u), conj(v)`.

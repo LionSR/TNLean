@@ -3,8 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+module
+
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Ising anyon chain: the sigma operator on the constant closed path
@@ -41,6 +46,8 @@ these `v`-free tensors. Documented in
   operator algebras*
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace IsingTwist
@@ -52,7 +59,7 @@ theorem isingSigma_eq_smul_single (h h' : Fin 10) :
     isingSigma (h, h') = zsqrt2ToComplex (isingSigmaCoefZ h h') •
       Matrix.single (isingSigmaRow h h') (isingSigmaCol h h') 1 := by
   ext a b
-  simp only [isingSigma, isingSigmaZ_eq_smul_single h h', complexOfZsqrt2_apply,
+  simp only [isingSigma, isingSigmaZ_eq_smul_single h h', Matrix.complexOfRing_apply,
     Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 

@@ -1,6 +1,14 @@
 \subsection{Unscaled coefficients and the normal-window gauge}
 \label{subsec:peps_arc_window_transfer}
 
+\begin{tntensors}
+    \tndeclare{T_{A,W},T_{A,V\setminus W}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{T_{B,W},T_{B,V\setminus W}}{block, blue, tall=2, up[heavy]}
+    \tndeclare{X,Y,Z,F_{AB}(X)}{matrix, red}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{B}{peps, blue}
+\end{tntensors}
+
 \begin{definition}[Injective cyclic windows]%
     \label{def:peps_normal_arc_windows}
     \lean{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses}
@@ -19,8 +27,8 @@
     A PEPS tensor on the $w\times h$ torus is normal at window size $L\times K$
     (as in~\cite{Molnar2018NormalPEPS}) if its injective-region family
     $\mathcal I$ satisfies Definition~\ref{def:peps_normal_arc_windows} and all
-    virtual bond dimensions satisfy $D(e)>0$ (since zero-dimensional bonds can
-    make local domains empty and vacuously injective).
+    virtual bond dimensions satisfy $D(e)>0$ (a zero-dimensional bond can
+    make a local domain empty and vacuously injective).
 \end{definition}
 
 \begin{lemma}[Unscaled staircase coefficient correspondence]%
@@ -30,58 +38,24 @@
     Under the horizontal staircase hypotheses of
     Lemma~\ref{thm:peps_cross_tensor_virtual_operation_of_staircase} with left
     end window $W$ and highlighted boundary edge $e$, for every
-    $X\in\MN{D_A(e)}$ and $\sigma,\tau$,
-    \begin{align}
-        C_A(W,e,X;\sigma,\tau)
-         & =C_B(W,e,F_{AB}(X);\sigma,\tau).
-        \label{eq:peps_staircase_unscaled_coefficients}
-    \end{align}
+    $X\in\MN{D_A(e)}$ and $\sigma,\tau$, with $e$ on the upper line and the other bonds of
+    $\partial W$ on the lower one,
+    \begin{tnmath}
+        \begin{equation}
+            C_A(W,e,X;\sigma,\tau) = \tn{ T_{A,W} : up[heavy]=\sigma & X & T_{A,V\setminus W} : up[heavy]=\tau \\ & - : heavy & }
+            = \tn{ T_{B,W} : up[heavy]=\sigma & F_{AB}(X) & T_{B,V\setminus W} : up[heavy]=\tau \\ & - : heavy & }\,,
+            \label{eq:peps_staircase_unscaled_coefficients}
+        \end{equation}
+    \end{tnmath}
+    the right side being $C_B(W,e,F_{AB}(X);\sigma,\tau)$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_cross_tensor_realization_coefficients,thm:peps_arc_window_all_bond_dimensions}
     By Lemma~\ref{thm:peps_arc_window_all_bond_dimensions}, $D_A=D_B>0$, so
-    $P_A(W)=\prod_{g\notin\partial W}D_A(g)=P_B(W)>0$. Canceling $P_A(W)=P_B(W)$
+    $P_A(W)=\prod_{g\notin\partial W}D_A(g)=P_B(W)>0$. Cancel this factor
     in $P_B(W)C_A(W,e,X)=P_A(W)C_B(W,e,F_{AB}(X))$ from
-    Lemma~\ref{thm:peps_cross_tensor_realization_coefficients} gives
-    (\ref{eq:peps_staircase_unscaled_coefficients}).
-\end{proof}
-
-\begin{definition}[The staircase insertion transfer]%
-    \label{def:peps_staircase_insertion_transfer}
-    \lean{TNLean.PEPS.staircaseRegionInsertionTransfer}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_staircase_unscaled_coefficients},
-    the region-insertion transfer on $(W,e)$ consists of $(F_{AB},F_{BA})$
-    satisfying (\ref{eq:peps_staircase_unscaled_coefficients}), its $(A,B)$-swap,
-    and $F_{AB}(XY)=F_{AB}(X)F_{AB}(Y)$, $F_{AB}(I)=I$.
-\end{definition}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_staircase_unscaled_coefficients,def:peps_staircase_cross_tensor_algebra_isomorphism}
-    The coefficient identities hold by
-    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, and multiplicativity
-    and unitality hold by
-    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism}.
-\end{proof}
-
-\begin{lemma}[Uniqueness of the staircase coefficient transfer]%
-    \label{thm:peps_staircase_coefficient_transfer_unique}
-    \lean{TNLean.PEPS.coeffTransferMap_eq_staircaseCrossTensorVirtualOperation}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_staircase_unscaled_coefficients},
-    any map $T$ satisfying
-    $C_A(W,e,X;\sigma,\tau)=C_B(W,e,T(X);\sigma,\tau)$ for all $X,\sigma,\tau$
-    satisfies $T=F_{AB}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_staircase_unscaled_coefficients,thm:peps_torus_window_complement_injectivity,thm:peps_regionInsertedCoeff_injective}
-    By (\ref{eq:peps_staircase_unscaled_coefficients}),
-    $C_B(W,e,T(X);\sigma,\tau)=C_B(W,e,F_{AB}(X);\sigma,\tau)$. Injectivity of
-    $B$ on $W$ and $W^c$ (Lemma~\ref{thm:peps_torus_window_complement_injectivity})
-    and $D_B>0$ make $Y\mapsto C_B(W,e,Y;\cdot,\cdot)$ injective by
-    Lemma~\ref{thm:peps_regionInsertedCoeff_injective}, so $T(X)=F_{AB}(X)$.
+    Lemma~\ref{thm:peps_cross_tensor_realization_coefficients}.
 \end{proof}
 
 \begin{lemma}[An unscaled conjugating gauge on the staircase bond]%
@@ -91,38 +65,37 @@
     Under the hypotheses of Lemma~\ref{thm:peps_staircase_unscaled_coefficients},
     $D_A(e)=D_B(e)$ and, after identifying $\MN{D_A(e)}\cong\MN{D_B(e)}$, there
     exists $Z\in\mathrm{GL}_{D_A(e)}(\mathbb C)$ such that for all $X,\sigma,\tau$,
-    \begin{align}
-        C_A(W,e,X;\sigma,\tau)
-         & =C_B(W,e,ZXZ^{-1};\sigma,\tau).
-        \label{eq:peps_staircase_unscaled_gauge}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ T_{A,W} : up[heavy]=\sigma & X & T_{A,V\setminus W} : up[heavy]=\tau \\ & - : heavy & }
+            = \tn{ T_{B,W} : up[heavy]=\sigma & Z & X & Z^{-1} & T_{B,V\setminus W} : up[heavy]=\tau \\ & - : heavy & - : heavy & - : heavy & }\,.
+            \label{eq:peps_staircase_unscaled_gauge}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_staircase_cross_tensor_algebra_isomorphism,thm:matrixAlgEquiv_inner_of_fin,thm:peps_staircase_unscaled_coefficients}
-    Applying Lemma~\ref{thm:matrixAlgEquiv_inner_of_fin} to
-    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism} gives
-    $F_{AB}(X)=ZXZ^{-1}$; substituting into
-    (\ref{eq:peps_staircase_unscaled_coefficients}) yields
-    (\ref{eq:peps_staircase_unscaled_gauge}).
+    Lemma~\ref{thm:matrixAlgEquiv_inner_of_fin} for the isomorphism of
+    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism} gives $F_{AB}(X)=ZXZ^{-1}$; insert it into
+    (\ref{eq:peps_staircase_unscaled_coefficients}).
 \end{proof}
 
 \begin{lemma}[Horizontal reference data from equal normal states]%
     \label{thm:peps_horizontal_arc_window_witness}
-    \lean{TNLean.PEPS.exists_staircaseWindowEdgeCoeffIdentityWitness}
+    \lean{TNLean.PEPS.hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge}
     \leanok
+    \uses{def:peps_conjugate_edge_insertion}
     Under the horizontal staircase hypotheses of
-    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, the highlighted edge
-    $e$ admits reference coefficient-identity data on the left end window $W$
-    with $e_1\in W$.
+    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, the insertions in $A$ and $B$ are
+    conjugate at the highlighted edge $e$
+    (Definition~\ref{def:peps_conjugate_edge_insertion}), with the left end window $W$ as region.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_staircase_unscaled_gauge,def:peps_window_edge_coeff_identity_witness_of_hypotheses,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    Combine (\ref{eq:peps_staircase_unscaled_gauge}) with normal-window
-    injectivity (Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap})
-    in Definition~\ref{def:peps_window_edge_coeff_identity_witness_of_hypotheses};
-    the non-wrapping right-edge endpoint formula gives $e_1\in W$.
+    \uses{thm:peps_staircase_unscaled_gauge}
+    The identity is (\ref{eq:peps_staircase_unscaled_gauge}); the non-wrapping right-edge endpoint
+    formula gives $e_-\in W$.
 \end{proof}
 
 \begin{lemma}[Existence of a translation-covariant normal-window gauge]%
@@ -137,10 +110,10 @@
     $D_A=D_B$ and, after identifying equal bond dimensions, there exist a
     translation-covariant invertible edge gauge family $X$ and
     $\lambda\in\mathbb C$ such that for all $v$,
-    \begin{align}
-        A_v          & =\lambda(X\cdot B)_v,\label{eq:peps_arc_window_local_gauge} \\
-        \lambda^{wh} & =1.\label{eq:peps_arc_window_volume_phase}
-    \end{align}
+    \begin{align*}
+        A_v          & =\lambda(X\cdot B)_v, \\
+        \lambda^{wh} & =1.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -148,10 +121,9 @@
     By Lemma~\ref{thm:peps_arc_window_all_bond_dimensions}, $D_A=D_B$.
     Lemmas~\ref{thm:peps_horizontal_arc_window_witness} and
     \ref{thm:peps_vertical_arc_window_witness} (at $(1,0)$ and its coordinate
-    transpose) supply horizontal and vertical reference data; translating them via
-    Lemma~\ref{thm:peps_absorbed_family_reference_witnesses} and applying
-    Lemma~\ref{thm:peps_window_absorbed_scalar} yields
-    (\ref{eq:peps_arc_window_local_gauge})--(\ref{eq:peps_arc_window_volume_phase}).
+    transpose) supply horizontal and vertical reference data. Translate them by
+    Lemma~\ref{thm:peps_absorbed_family_reference_witnesses} and apply
+    Lemma~\ref{thm:peps_window_absorbed_scalar}.
 \end{proof}
 
 \begin{lemma}[Fundamental Theorem for normal torus windows]%
@@ -164,14 +136,14 @@
     $n\geq2L+1$, and $m\geq2K+1$~\cite{Molnar2018NormalPEPS}. Then $D_A=D_B$
     and there exist invertible horizontal and vertical gauges $X,Y$ (unique up
     to $\mathbb C^\times$) and $\lambda\in\mathbb C$ such that
-    \begin{align}
-        A^i          & =\lambda(X\otimes Y)B^i(X^{-1}\otimes Y^{-1}),
-        \label{eq:peps_normal_window_ft}                              \\
-        \lambda^{nm} & =1,\notag
-    \end{align}
-    where (\ref{eq:peps_normal_window_ft}) abbreviates the horizontal and
-    vertical virtual-leg contractions (corresponding to a translation-covariant
-    edge gauge family with seam-reversed edges carrying $M^{-\top}$).
+    \begin{tnmath}
+        \begin{equation}
+            \tn[lattice]{ A } = \lambda\; \tn[lattice]{ & Y & \\ X & B & X^{-1} \\ & Y^{-1} & }, \qquad \lambda^{nm}=1,
+            \label{eq:peps_normal_window_ft}
+        \end{equation}
+    \end{tnmath}
+    that is, $A^i=\lambda(X\otimes Y)B^i(X^{-1}\otimes Y^{-1})$, for a translation-covariant
+    edge gauge family in which seam-reversed edges carry $M^{-\top}$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -182,7 +154,6 @@
     $\lambda'$, corner-and-complement injectivity
     (Lemmas~\ref{thm:peps_window_corner_injectivity} and
     \ref{thm:peps_regionInjectivityUnionClosure_of_overlap}) makes the torus
-    state nonzero, so Lemma~\ref{thm:peps_common_scalar_volume} forces
-    $(\lambda')^{nm}=1$ and Lemma~\ref{thm:peps_window_gauge_unique} gives
-    proportionality of the edge matrices (hence of $X,Y$).
+    state nonzero, so $(\lambda')^{nm}=1$ by Lemma~\ref{thm:peps_common_scalar_volume}, and
+    the edge matrices, hence $X,Y$, are proportional by Lemma~\ref{thm:peps_window_gauge_unique}.
 \end{proof}

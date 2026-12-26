@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+module
+
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 
 /-!
 # Orthogonal and symplectic standard forms of conjugation-invariant MPUs
@@ -46,6 +53,8 @@ form. This is the source's reading, not an added hypothesis.
 source prints `S_rᵀ ⊗ S_ℓᵀ`; see
 `docs/paper-gaps/mpu_conjugation_symplectic_uniqueness_transpose.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -221,16 +230,6 @@ theorem IsMPUCanonicalFormII.exists_conjugation_standard_form
       S.exists_symplectic_rankGauge_of_skew x.property y.property hxT hyT hu hv
     exact Or.inr ⟨hℓ, hr, S.rankGauge ha hb, hu', hv'⟩
 
-/-- Reindexing a left Kronecker action along a product of equivalences. -/
-private theorem reindex_kronecker_mul {a a' b b' P : Type*} [Fintype a] [Fintype b]
-    [Fintype a'] [Fintype b'] (ea : a ≃ a') (eb : b ≃ b')
-    (A : Matrix a a ℂ) (B : Matrix b b ℂ) (M : Matrix (a × b) P ℂ) :
-    Matrix.reindex (Equiv.prodCongr ea eb) (Equiv.refl P) ((A ⊗ₖ B) * M) =
-      (Matrix.reindex ea ea A ⊗ₖ Matrix.reindex eb eb B) *
-        Matrix.reindex (Equiv.prodCongr ea eb) (Equiv.refl P) M := by
-  rw [Matrix.kroneckerMap_reindex]
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-
 /-- **Case I uniqueness of `corconj`.** Let `U, V` be simple tensors in
 canonical form II whose standard forms generate the same MPU at every positive
 length of the two-spin chain, and let source factors of both, normalized at
@@ -320,7 +319,7 @@ theorem IsMPUCanonicalFormII.exists_symplectic_gauge_of_mpo_eq
       (Matrix.sourceSkewForm hℓ' ⊗ₖ Matrix.sourceSkewForm hr') * u₀ := by
     have h := congrArg (Matrix.reindex (Equiv.prodCongr (finCongr hll.symm)
       (finCongr hrr.symm)) (Equiv.refl _)) hS
-    rw [reindex_kronecker_mul, Matrix.reindex_finCongr_sourceSkewForm,
+    rw [Matrix.reindex_kronecker_mul, Matrix.reindex_finCongr_sourceSkewForm,
       Matrix.reindex_finCongr_sourceSkewForm] at h
     simpa only [u₀, Matrix.reindex_apply, ← Matrix.submatrix_map] using h
   obtain ⟨Sℓ, Sr, hSℓ, hSℓS, hSr, hSrS, hab, hba⟩ :=

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Boundary.Boundary
+module
+
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Arbitrary boundaries and exact local decompositions
@@ -36,6 +40,8 @@ alone does not give this identity on the ambient bond space.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, source lines 321--391,
   431--490, and Appendix A, lines 2305 onwards.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -143,6 +149,18 @@ structure IsBiorthogonalDecomposition (B : MPTensor α (Fin D))
 
 namespace IsBiorthogonalDecomposition
 
+/-- A biorthogonal decomposition may be checked after a relabelling of its summands. -/
+theorem of_bijective {κ : Type*} [Fintype κ] {B : MPTensor α (Fin D)}
+    {A : ∀ c : ι, MPTensor α (Fin (δ c))} {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
+    {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ} {e : κ → ι} (he : Function.Bijective e)
+    (h : IsBiorthogonalDecomposition B (fun k ↦ A (e k)) (fun k ↦ V (e k)) fun k ↦ W (e k)) :
+    IsBiorthogonalDecomposition B A V W where
+  retract := he.surjective.forall.mpr h.retract
+  orthogonal := he.surjective.forall.mpr fun _ ↦ he.surjective.forall.mpr fun _ hne ↦
+    h.orthogonal _ _ (ne_of_apply_ne e hne)
+  letter i := (h.letter i).trans
+    (Fintype.sum_bijective e he _ (fun c ↦ W c * A c i * V c) fun _ ↦ rfl)
+
 variable {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
   {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
   {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
@@ -168,6 +186,23 @@ theorem sum_mul_sum (F G : ∀ c : ι, Matrix (Fin (δ c)) (Fin (δ c)) ℂ) :
           W c * F c * (V c * W b) * G b * V b := by simp [Matrix.mul_assoc]
       _ = 0 := by rw [h.orthogonal c b (Ne.symm hbc)]; simp
   · simp
+
+/-- Rescaling each analysis map by `t⁻¹` and each synthesis map by `t`
+preserves an exact biorthogonal decomposition. This is the scalar case of
+the fusion- and action-tensor gauge freedom, GLM23 lines 415--424 and
+595--602. -/
+theorem inv_smul_smul (t : ι → ℂ) (ht : ∀ c, t c ≠ 0) :
+    IsBiorthogonalDecomposition B A (fun c ↦ (t c)⁻¹ • V c) (fun c ↦ t c • W c) where
+  retract c := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (ht c), one_smul,
+      h.retract]
+  orthogonal c b hcb := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, h.orthogonal c b hcb, smul_zero, smul_zero]
+  letter i := by
+    rw [h.letter i]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ (ht c),
+      one_smul]
 
 /-- Exact local reconstruction extends to every nonempty word, without a
 nilpotency threshold. Source: GLM23, arXiv:2203.12563v3, Appendix A,

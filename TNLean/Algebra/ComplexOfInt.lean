@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
 
 /-!
 # Integer matrices over the complex numbers
@@ -15,6 +17,8 @@ arithmetic are the instances at that homomorphism of the general statements of
 with,
 two of them phrased through the integer cast.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -55,5 +59,9 @@ theorem complexOfInt_zsmul {m n : Type*} (c : ℤ) (X : Matrix m n ℤ) :
 theorem complexOfInt_sum {m n κ : Type*} (t : Finset κ) (f : κ → Matrix m n ℤ) :
     complexOfInt (∑ x ∈ t, f x) = ∑ x ∈ t, complexOfInt (f x) :=
   Matrix.complexOfRing_sum (Int.castRingHom ℂ) t f
+
+theorem conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
+    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
+  ext i j; simp
 
 end MPSTensor

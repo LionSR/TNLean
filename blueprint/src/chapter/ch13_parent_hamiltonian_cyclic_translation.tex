@@ -1,0 +1,107 @@
+\section{Cyclic translations and cuts}\label{sec:parent_cyclic_translation}
+
+A periodic ground vector satisfies the open-boundary constraints at every cut of the
+ring. Translating the cut compares the boundary matrices of neighboring cuts and
+yields the intertwining relations used in the periodic closure of block sums.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+\end{tntensors}
+
+\begin{definition}[Cyclic translation of configurations]
+    \label{def:parent_cyclic_translate_configuration}
+    \lean{MPSTensor.cyclicTranslateCfg}
+    \leanok
+    For a periodic configuration $\sigma$ on $N$ sites and $s\in\Z/N\Z$,
+    the cyclic translation $T_s\sigma$ is given by $(T_s\sigma)(k)=\sigma(k+s)$.
+\end{definition}
+
+\begin{definition}[Cyclic translation of states]
+    \label{def:parent_cyclic_translate_state}
+    \lean{MPSTensor.cyclicTranslateState}
+    \leanok
+    For a state $\psi$ on a periodic chain, the cyclic translation $T_s\psi$ is
+    given by $(T_s\psi)(\sigma)=\psi(T_s\sigma)$.
+\end{definition}
+
+\begin{lemma}[Cyclic translations compose]
+    \label{thm:parent_cyclic_translate_add}
+    \lean{MPSTensor.cyclicTranslateState_add}
+    \leanok
+    \uses{def:parent_cyclic_translate_state}
+    For offsets $s,t\in\mathbb Z/N\mathbb Z$ and a state $\psi$ on the
+    periodic chain,
+    \begin{align}
+        T_s(T_t\psi) & =T_{s+t}\psi.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:parent_cyclic_translate_configuration}
+    For every configuration $\sigma$, the two sides evaluate $\psi$ on the
+    same configuration because $T_t(T_s\sigma)=T_{s+t}\sigma$.
+\end{proof}
+
+\begin{lemma}[Cyclic translation preserves the periodic chain space]
+    \label{lem:parent_cyclic_translate_preserves_chain_space}
+    \lean{MPSTensor.cyclicTranslateState_mem_chainGroundSpace}
+    \leanok
+    \uses{def:parent_cyclic_translate_configuration,def:parent_cyclic_translate_state}
+    If $\psi\in\mathcal G_{N,L}(A)$, then
+    $T_s\psi\in\mathcal G_{N,L}(A)$ for every cyclic translation $s$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A length-$L$ interval of $T_s\psi$ beginning at $i$ is the corresponding
+    interval of $\psi$ beginning at $i-s$, with the outside configuration
+    translated by $s$.
+\end{proof}
+
+\begin{lemma}[Translation exchanges the two words at a cut]
+    \label{lem:parent_cyclic_translate_append}
+    \lean{MPSTensor.cyclicTranslateCfg_fin_append}
+    \leanok
+    \uses{def:parent_cyclic_translate_configuration}
+    If $\beta$ has length $K$ and $\alpha$ has positive length $S$, then
+    $T_K(\beta\alpha)=\alpha\beta$ as configurations on the periodic chain of
+    length $K+S$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Addition modulo $K+S$, separated according to whether the site
+    lies before or after the cut, exchanges $\beta$ and $\alpha$.
+\end{proof}
+
+\begin{lemma}[Comparison across a global cut]
+    \label{lem:block_boundary_intertwiner_from_global_cut}
+    \lean{MPSTensor.block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq}
+    \leanok
+    \uses{def:parent_cyclic_translate_state,lem:parent_cyclic_translate_append,lem:block_matrices_equal_from_trace_pairings}
+    Let $X_j,Y_j\in\MN{D_j}$, and suppose
+    \begin{align}
+        T_K\!\left(\sum_j\Gamma_{K+S}^{A_j}(X_j)\right)
+         & =
+        \sum_j\Gamma_{K+S}^{A_j}(Y_j).
+        \notag
+    \end{align}
+    If the simultaneous block words of length $K$ span
+    $\prod_j\MN{D_j}$, then, for every block $j$ and every word $\alpha$ of
+    length $S$,
+    \begin{tnmath}
+        \[ \tn{ X_j & A^j : up[heavy]=\alpha } = \tn{ A^j : up[heavy]=\alpha & Y_j }. \]
+    \end{tnmath}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Evaluate the translated equality on the word $\beta\alpha$ with $|\beta|=K$:
+    \begin{tnmath}
+        \[ \sum_j\;\tn[trace]{ X_j & A^j : up[heavy]=\alpha & A^j : up[heavy]=\beta }
+            = \sum_j\;\tn[trace]{ A^j : up[heavy]=\alpha & Y_j & A^j : up[heavy]=\beta } \]
+    \end{tnmath}
+    The words $\beta$ span $\prod_j\MN{D_j}$, so they separate the blocks and give the asserted identities.
+\end{proof}

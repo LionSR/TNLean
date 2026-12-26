@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanUnit
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanUnit
 
 /-!
 # Reciprocal reduction for fixed-width arctangent
@@ -20,6 +23,8 @@ This is the reciprocal reduction used in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -148,8 +153,8 @@ theorem toNat_arctanNonnegWord {w f n : ℕ} {a halfPi : BitVec w}
   let s := BitVec.ofNat w S
   have hS0 : 0 < S := by dsimp [S]; positivity
   have hw' : (2 * S) ^ 2 < 2 ^ w := by simpa only [S, pow_succ, Nat.mul_comm] using hw
-  have hS : S < 2 ^ w := by nlinarith
-  have hSS : S * S < 2 ^ w := by nlinarith
+  have hS : S < 2 ^ w := by nlinarith only [hw']
+  have hSS : S * S < 2 ^ w := by linarith
   have hs : s.toNat = S := (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt hS)
   have hc : s.ult a = true ↔ S < a.toNat := by rw [BitVec.ult_eq_decide, decide_eq_true_eq, hs]
   by_cases ha : a.toNat ≤ S

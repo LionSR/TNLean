@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Pure states as MPDOs and the pure-state area law
@@ -23,6 +30,8 @@ mixed-state block-entropy results apply to pure-state block entropies.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, eq:MPDO-Puri-1
   (line 752), Section 3 (pure-state area law, line 599).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -120,33 +129,6 @@ theorem reducedPureBlockState_eq_gram (A : MPSTensor d D) (N L : ℕ) (hL : L �
     MPSTensor.pureState, Matrix.vecMulVec_apply, Pi.star_apply, smul_eq_mul, RCLike.star_def,
     Finset.mul_sum]
 
-/-- Cyclicity: the closed-word MPV trace is invariant under one list rotation. -/
-theorem trace_evalWord_rotate_mps (A : MPSTensor d D) (l : List (Fin d)) :
-    Matrix.trace (Kraus.evalWord A (l.rotate 1)) = Matrix.trace (Kraus.evalWord A l) := by
-  cases l with
-  | nil => rfl
-  | cons a t =>
-    rw [List.rotate_cons_succ, List.rotate_zero, Kraus.evalWord_append, Kraus.evalWord_cons,
-      Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, Matrix.trace_mul_comm]
-
-/-- **Cyclic invariance of the MPV.** `mpv A` is invariant under a cyclic shift of
-the configuration. -/
-theorem mpv_comp_finRotate (A : MPSTensor d D) {N : ℕ} (σ : Fin N → Fin d) :
-    MPTensor.mpv A (σ ∘ finRotate N) = MPTensor.mpv A σ := by
-  cases N with
-  | zero => rfl
-  | succ n =>
-    simp only [MPTensor.mpv, MPTensor.coeff, ofFn_comp_finRotate, trace_evalWord_rotate_mps]
-
-/-- The MPV is invariant under a `p`-fold cyclic shift. -/
-theorem mpv_comp_finRotate_pow (A : MPSTensor d D) {N : ℕ} (p : ℕ) (σ : Fin N → Fin d) :
-    MPTensor.mpv A (σ ∘ (finRotate N : Fin N → Fin N)^[p]) = MPTensor.mpv A σ := by
-  induction p with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ, ← Function.comp_assoc, mpv_comp_finRotate, ih]
-
-
 /-- The inverse block-reindexing equivalence acts by precomposition with the
 length cast identifying N with L + (N - L). -/
 theorem blockReindexEquiv_symm_apply {N L : ℕ} (hL : L ≤ N) (c : Fin (L + (N - L)) → Fin d) :
@@ -191,7 +173,7 @@ theorem schmidt_swap (A : MPSTensor d D) {N L : ℕ} (hL : L ≤ N)
         simp; omega
       rw [hL2, hR2, Fin.append_right, Fin.append_left, Function.comp_apply]
       congr 1
-  rw [hcfg, mpv_comp_finRotate_pow]
+  rw [hcfg, MPSTensor.mpv_comp_finRotate_pow]
 
 /-- The complement-block Gram matrix is the entrywise conjugate of the
 kept-block Gram matrix of `schmidtMat A N L`. -/
@@ -235,7 +217,7 @@ theorem pureBlockEntropy_complement (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ 
     rw [Matrix.smul_mul]; exact (Matrix.isHermitian_mul_conjTranspose_self W).smul hsa
   have hWcW : (Wᴴ * (c • W)).IsHermitian := by rw [Matrix.mul_smul]; exact hHWW
   have hmapH : ((c • (Wᴴ * W)).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hHWW]; exact hHWW.transpose
+    rw [← hHWW.transpose_eq_map_conj]; exact hHWW.transpose
   have e1 : MPSTensor.reducedPureBlockState A N L hL = (c • W) * Wᴴ :=
     (reducedPureBlockState_eq_gram A N L hL).trans (Matrix.smul_mul c W Wᴴ).symm
   have e2 : Wᴴ * (c • W) = c • (Wᴴ * W) := Matrix.mul_smul Wᴴ c W
@@ -387,6 +369,14 @@ theorem rank_reducedPureBlockState_le (A : MPSTensor d D) (N L : ℕ) (hL : L �
     _ ≤ Fintype.card (Fin D × Fin D) := Matrix.rank_le_card_width _
     _ = D * D := by simp [Fintype.card_prod]
 
+/-- An MPS whose vector on `N` sites is nonzero has positive bond dimension. -/
+theorem bondDim_pos_of_trace_pureState_ne_zero {N : ℕ} (A : MPSTensor d D)
+    (htr : Matrix.trace (pureState A N) ≠ 0) : 0 < D := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact absurd (by simp [pureState, MPTensor.mpv, MPTensor.coeff, Matrix.trace,
+      Matrix.vecMulVec_apply]) htr
+  · exact hD
+
 /-- **Pure-state area-law upper bound.** The block entropy of an MPS pure state is
 bounded by twice the logarithm of the bond dimension, `S_L ≤ 2 log D`, uniformly
 in the block size `L` and the system size `N`.
@@ -396,9 +386,10 @@ two bonds cut by the block), and von Neumann entropy is bounded by the log of th
 rank.
 
 Source: arXiv:1606.00608, eq. line 599 (`S_L` bounded by a constant). -/
-theorem pureBlockEntropy_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N) (hD : 0 < D)
+theorem pureBlockEntropy_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N)
     (htr : Matrix.trace (pureState A N) ≠ 0) :
     pureBlockEntropy A N L hL ≤ 2 * Real.log D := by
+  have hD := bondDim_pos_of_trace_pureState_ne_zero A htr
   -- the reduced block state is a density matrix
   have hPSD : (reducedPureBlockState A N L hL).PosSemidef :=
     reducedPureBlockState_posSemidef A N L hL
@@ -462,12 +453,10 @@ For a pure state `I_L = 2 S_L` (the global entropy `S_N` vanishes and the block 
 its complement share the same Schmidt spectrum), so the bound follows from the
 pure-state block-entropy bound `S_L ≤ 2 log D`.
 
-For a general (mixed) MPDO the analogous bound `I_L ≤ 4 log D` is a cited external
-result (arXiv:1606.00608, line 1319, attributing it to Wolf et al.'s mutual-information
-area law); arXiv:1606.00608 itself proves only the monotonicity `I_L ≤ I_{L+1}`
-(`MPOTensor.mutualInfoChain_monotone`). -/
+The analogous bound for a general MPDO (arXiv:1606.00608, line 1319) is
+`MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`. -/
 theorem mutualInfoChain_doubledTensor_le (A : MPSTensor d D) (N L : ℕ) (hL : L ≤ N)
-    (hD : 0 < D) (htr : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
+    (htr : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
     (doubledTensor A).mutualInfoChain N L hL (doubledTensor_posSemidef A N) ≤ 4 * Real.log D := by
   rw [mutualInfoChain_doubledTensor A N L hL htr]
-  linarith [MPSTensor.pureBlockEntropy_le A N L hL hD htr]
+  linarith [MPSTensor.pureBlockEntropy_le A N L hL htr]

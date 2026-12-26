@@ -3,8 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointActiveFrame
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointActiveFrame
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Boundary normalization and spectator-core identification on the open chain
@@ -28,12 +36,17 @@ This module proves:
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
 
+@[expose] public section
+
 open MPTensor ManyBody ManyBody.Interaction
 
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder InnerProductSpace
 open scoped Matrix.Norms.L2Operator
 
 namespace MPSTensor.MPOSymmetry
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 noncomputable section
 
@@ -323,7 +336,7 @@ private theorem jointChainNormalizedHamiltonian_conj_bulk
         (n + 1)).hamiltonian).toContinuousLinearMap).toLinearMap v (l, σ, t)
   rw [hRHS]
   simp only [eB, jointEndpointChainBulkEquiv, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk]
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply]
   have hcard : n + 1 + 1 - 2 = n := by omega
   refine Fintype.sum_equiv (finCongr hcard.symm) _ _ fun k ↦ ?_
@@ -462,12 +475,12 @@ def jointChainNormalizationEquiv
     (Matrix.toEuclideanLin (Matrix.piKronecker (jointChainNormMatrix A₀ A₁ n)))
     (Matrix.toEuclideanLin (Matrix.piKronecker (jointChainNormInvMatrix A₀ A₁ n)))
     (by
-      rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
+      rw [← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormMatrix A₀ A₁ n s * jointChainNormInvMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).1
       rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])
     (by
-      rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
+      rw [← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormInvMatrix A₀ A₁ n s * jointChainNormMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).2
       rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])

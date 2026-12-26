@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 
 /-!
@@ -28,6 +31,8 @@ parent Hamiltonian is made here.
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
@@ -49,7 +54,7 @@ theorem fullRegionVertexTensorMapEdgePairs_virtualBondProduct (A : Tensor Γ d) 
     fullRegionVertexTensorMapEdgePairs A (virtualBondProduct A.bondDim) =
       fullRegionPhysicalEquiv d (stateCoeff A) := by
   let μ : RegionBoundaryConfig A Finset.univ :=
-    fun e => False.elim (not_isRegionBoundaryEdge_univ e.1 e.2)
+    fun e => False.elim (not_isRegionBoundaryEdge_univ e.val e.property)
   change regionVertexTensorMap A Finset.univ
     ((fullRegionVertexVectorEquivEdgePair A).symm (virtualBondProduct A.bondDim)) = _
   rw [← fullRegionVertexVectorEquivEdgePair_virtualBondWeight A μ,

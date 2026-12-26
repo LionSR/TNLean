@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
-import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
 
 /-!
 # The initial step of the dyadic protocol
@@ -28,9 +28,7 @@ memory of a protocol can be the memory of the frames itself.
   vector exactly to the reference vector of the frames: the relabelling of the bases along the
   identification.
 * `initialFrames`: the main raw frame at the root party followed by one raw frame for each change
-  of the schedule that initializes an auxiliary sheet, held by an arbitrary assigned future owner;
-  `length_initialFrames_le` counts them by `countP_isAuxInit_protocolSchedule_le`.
-* `DyadicProtocol.exists_originalCircuit_initialFrames`: the initial step for these frames.
+  of the schedule that initializes an auxiliary sheet, held by an arbitrary assigned future owner.
 
 The future owners of the auxiliary copies are arbitrary here; the trajectory of the protocol is
 not fixed.
@@ -40,6 +38,8 @@ not fixed.
 * Polynomial-PEPS manuscript (September 24, 2026), Proposition 7.1 `prop:protocol`, item 1,
   `06-geometry.tex`, lines 21–23, and its proof, lines 576, 649–652 and 658–667.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 
@@ -218,10 +218,6 @@ theorem length_initialFrames_le (k : ℕ) (large : DyadicSquare k → Bool)
   rw [initialFrames, List.length_cons, List.length_map]
   omega
 
-/-- The party holding a raw frame on the square of side `L > 0`: the owner of its first site. -/
-def rawHolder (hL : 0 < L) (F : Frame (cellCenterPos L) q (ProtocolParty k)) : ProtocolParty k :=
-  F.owner (⟨0, hL⟩, ⟨0, hL⟩)
-
 theorem mem_initialFrames {large : DyadicSquare k → Bool}
     {auxOwner : ProtocolEvent k × RepaintOp → ProtocolParty k}
     {F : Frame (cellCenterPos L) q (ProtocolParty k)} (hF : F ∈ initialFrames k large auxOwner) :
@@ -230,33 +226,6 @@ theorem mem_initialFrames {large : DyadicSquare k → Bool}
   · exact ⟨_, rfl⟩
   · obtain ⟨x, -, rfl⟩ := List.mem_map.1 hF
     exact ⟨_, rfl⟩
-
-/-- **The initial step of the dyadic protocol.** Let the whole initial memory of each party of a
-protocol on the parties of the hierarchy be, through an identification `e` of the bases, its
-memory on the initial sheets, the main copy at the root party and every auxiliary copy at its
-future owner, and let the initial reference vector be the reference vector of the initial sheets
-read through `e`. Then an original circuit with no nonprivate gate
-carries the initial reference vector exactly to the reference vector of the initial sheets.
-
-Polynomial-PEPS manuscript, Proposition 7.1 `prop:protocol`, item 1, `06-geometry.tex`,
-lines 21–23, and its proof, lines 658–667. -/
-theorem DyadicProtocol.exists_originalCircuit_initialFrames [NeZero q]
-    (D : DyadicProtocol L q (ProtocolParty k))
-    (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)))
-    (large : DyadicSquare k → Bool)
-    (auxOwner : ProtocolEvent k × RepaintOp → ProtocolParty k)
-    (e : ∀ p, D.system 0 p ≃
-      framesSystem q (cellCenterPos L) (initialFrames (q := q) k large auxOwner) (fun _ ↦ Unit) p)
-    (href : D.reference 0 = LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Equiv.piCongrRight e).symm
-      (framesRef Ω (initialFrames (q := q) k large auxOwner))) :
-    ∃ c : OriginalCircuit (D.system 0)
-        (framesSystem q (cellCenterPos L) (initialFrames (q := q) k large auxOwner) fun _ ↦ Unit),
-      c.nonprivateCount = 0 ∧ (∀ (S : Set (ProtocolParty k)) g,
-        (↑(c.participants g) : Set (ProtocolParty k)) ⊆ S) ∧
-        (∀ r s, c.IsExpansionBounded r s) ∧ (∀ K, c.IsMonomialBounded K) ∧
-          Matrix.toEuclideanLin c.op (D.reference 0) =
-            framesRef Ω (initialFrames (q := q) k large auxOwner) :=
-  D.exists_originalCircuit_initial Ω _ e href
 
 end Approximation
 

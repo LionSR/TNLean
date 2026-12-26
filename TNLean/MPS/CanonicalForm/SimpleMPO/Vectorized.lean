@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Strong and weak on-site symmetry of the vectorized density operator
@@ -50,8 +54,8 @@ vectors, and weak symmetry becomes on-site symmetry of `M` on the pair alphabet.
   equal density operators at every positive length.
 * `MPOTensor.isWeakOnSiteSymmetry_iff_mpvWithBoundary`,
   `MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary`: the general vectorized forms.
-* `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric`,
-  `MPOTensor.isStrongOnSiteSymmetry_iff_mpv`: the identity-boundary forms.
+* `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric`: the identity-boundary form of weak
+  symmetry.
 
 ## References
 - [arXiv:2603.28349](https://arxiv.org/abs/2603.28349) -- J. Garre Rubio, A. Molnár,
@@ -59,6 +63,8 @@ vectors, and weak symmetry becomes on-site symmetry of `M` on the pair alphabet.
 - [arXiv:2504.16985](https://arxiv.org/abs/2504.16985) -- X.-Q. Sun, *Anomalous matrix
   product operator symmetries and 1D mixed-state phases*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -301,26 +307,6 @@ theorem isWeakOnSiteSymmetry_iff_isOnSiteSymmetric (M : MPOTensor d D)
   change _ ↔ _ = _ * _ * (Matrix.piKronecker fun _ : Fin L => (U g).map (starRingEnd ℂ))ᵀ
   rw [Matrix.transpose_piKronecker_map_star,
     commute_iff_mul_mul_conjTranspose (Matrix.IsIsometry.piKronecker (fun _ ↦ hU g))]
-
-/-- **Strong on-site symmetry on the vectorized state.**
-
-Bridge: the matrix product density operator is strongly symmetric under `U_g^{⊗L}` with
-eigenvalues `c_g^{(L)}` (arXiv:2504.16985, line 182) if and only if, at every positive length,
-the twist of the doubled tensor by `g ↦ U_g ⊗ 1` generates `c_g^{(L)}` times the matrix product
-vector of the doubled tensor, i.e. `(U_g ⊗ 1)^{⊗L} |ρ⟩⟩ = c_g^{(L)} |ρ⟩⟩` (arXiv:2603.28349,
-lines 362–368, where `c = 1`). -/
-theorem isStrongOnSiteSymmetry_iff_mpv (M : MPOTensor d D)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ) (c : G → ℕ → ℂ) :
-    IsStrongOnSiteSymmetry M 1 U c ↔
-      ∀ g L, 0 < L → ∀ w : Fin L → Fin d × Fin d,
-        MPTensor.mpv (MPSTensor.twistedTensor M (pairRep U 1) g) w =
-          c g L * MPTensor.mpv M w := by
-  unfold IsStrongOnSiteSymmetry IsStrongMPOSymmetry
-  simp only [mpoWithBoundary_one]
-  refine forall_congr' fun g => forall_congr' fun L => forall_congr' fun _ => ?_
-  rw [twistedTensor_pairRep, forall_mpv_eq_mul_iff, mpo_pairTwist,
-    mpo_onSite, MonoidHom.one_apply, Matrix.piKronecker_one, Matrix.transpose_one,
-    Matrix.mul_one]
 
 /-- Weak on-site symmetry of the boundary-weighted vectorized state.
 Source: arXiv:2504.16985, lines 175–182, and arXiv:2603.28349, lines 362–368. -/

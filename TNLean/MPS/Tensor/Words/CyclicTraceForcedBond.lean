@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.Words.CyclicTrace
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Periodic amplitudes along a forced bond configuration
@@ -37,6 +39,8 @@ length, including lengths preceding any injectivity threshold.
 Source: the trace-MPS definition in SPWC10, arXiv:0909.5347, and the
 finite-prefix boundary of Theorem 5, local main.tex lines 850--880.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -110,11 +114,12 @@ variable {d N : ℕ}
 /-- At bond dimension one, the periodic amplitude is the product of the
 actual one-site scalar entries. Source: the trace-MPS definition used in
 SPWC10, arXiv:0909.5347, Theorem 5, lines 850--880. -/
-theorem mpv_apply_of_bondOne [NeZero N] (A : MPSTensor d 1) (σ : Fin N → Fin d) :
+theorem mpv_apply_of_bondOne (A : MPSTensor d 1) (σ : Fin N → Fin d) :
     mpv A σ = ∏ k, A (σ k) 0 0 := by
-  rw [mpv_eq_prod_of_forced_bond A σ 0
-    (fun g hg ↦ absurd (Subsingleton.elim g 0) hg)]
-  rfl
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [mpv_eq, coeff_eq]
+  have : NeZero N := ⟨hN.ne'⟩
+  exact mpv_eq_prod_of_forced_bond A σ 0 fun g hg ↦ absurd (Subsingleton.elim g 0) hg
 
 /-- A nonzero bond-one letter supplies an actual nonzero periodic
 amplitude at every positive length. No finite-length nonvanishing

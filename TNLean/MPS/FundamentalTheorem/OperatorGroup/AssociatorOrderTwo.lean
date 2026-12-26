@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # Order-two families with a bond-two generator
@@ -37,6 +39,8 @@ Source: arXiv:2502.20257, equations `eq:fusion_1` and `eq:fusion_2`, `main.tex`
 lines 1403--1497, for the fusion tensors, and the display preceding `eq:3-cocycle`,
 lines 1506--1535, for the anomaly three-cochain.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -127,16 +131,6 @@ variable {E : MPTensor (α × α) (Fin 1)} {A : MPTensor (α × α) (Fin 2)}
   {hEA : mulTensor E A = A}
   {hAE : mulTensor A E = A}
   {hAA : MPTensor.IsReduction (mulTensor A A) E V W}
-
-private theorem assocInv_two_two_two :
-    mulTensorAssocInvMatrix 2 2 2 = (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
-private theorem assocInv_two_one_two :
-    mulTensorAssocInvMatrix 2 1 2 = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
 
 omit [Fintype α] in
 private theorem castMat_gen_gen_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :

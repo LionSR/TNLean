@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Bilinear
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Words.TracePairing
+module
+
+public import TNLean.MPS.Tensor.Words.TracePairing
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Finite-ring trace data and the bond matrix algebra
@@ -15,16 +16,14 @@ trace data identifies the kernel of the physical coefficient map and the
 minimal bond dimension. Three-site trace data then identify multiplication,
 up to the ratio of the trace normalization constants.
 
-The trace pairing is complex bilinear; it is not a positive Hermitian form.
-These finite-data results are auxiliary to the extraction of tensor data in
-arXiv:1010.3732, Section II.F.2, lines 953–993. Continuous canonical coordinates
-through a changing quotient dimension remain a separate problem, recorded in
+The trace pairing is complex bilinear; it is not a positive Hermitian form. These finite-data
+results are auxiliary to the extraction of tensor data in arXiv:1010.3732, Section II.F.2, lines
+953–993. The classification along paths does not use canonical coordinates that are continuous
+through a changing quotient dimension; see
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -136,6 +135,6 @@ theorem bondDimension_eq_of_twoSite_trace_eq
   rw [LinearMap.range_eq_top.mpr hB.linearCombination_surjective, finrank_top, hker] at hRB
   have hdim := Nat.add_right_cancel (hRA.trans hRB.symm)
   have hsq : D * D = E * E := by simpa [Module.finrank_matrix] using hdim
-  nlinarith
+  nlinarith only [hsq]
 
 end MPSTensor

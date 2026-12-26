@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicExchangeChange
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The treated frames at the ends of a large-scale repainting
@@ -28,6 +32,8 @@ frames without marks:
   (lines 142–221) and the point treatment (lines 328–339).
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 noncomputable section
@@ -36,7 +42,7 @@ open Set Metric Filter Topology
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### Readings off the boundary of a square -/
 
@@ -146,7 +152,7 @@ variable {L q : ℕ} {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVert
 theorem treatedFrame_congr {ε₀ t : ℝ}
     {hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t ∧ ε₀ * t ≤ B₀ * Real.log L} {M : Finset (ℤ × ℤ)}
     {L₀ L₀' : GuideLabel} {g g' : ℝ × ℝ → GuideLabel}
-    (h : treatedGuide R.1.1 R.1.index t M L₀ g = treatedGuide R.1.1 R.1.index t M L₀' g') :
+    (h : treatedGuide R.val.1 R.val.index t M L₀ g = treatedGuide R.val.1 R.val.index t M L₀' g') :
     treatedFrame (q := q) P rank R hr M L₀ g = treatedFrame P rank R hr M L₀' g' := by
   unfold treatedFrame
   rw [h]
@@ -172,22 +178,22 @@ theorem treatedFrame_empty_congr {ε₀ t : ℝ}
 /-- The repainting baseline of the square `R` at a stage `done` of its level. -/
 abbrev repaintBaseline (R : RepaintedSquare k) (done : Set (ℤ × ℤ)) :
     RepaintingBaseline GuideLabel :=
-  blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-    (protocolLevelLabels k R.1.1 done) R.1.index (newParty Sum.inl R.1.1 R.1.index)
+  blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+    (protocolLevelLabels k R.val.1 done) R.val.index (newParty Sum.inl R.val.1 R.val.index)
 
 /-- Transfer a treated guide's frame to a level frame once their guides agree. -/
 private theorem treatedFrame_eq_levelFrame_of_guide_eq {K₀ ε₀ ν a D : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hkL : L ≤ 2 ^ k)
-    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ)) (R₀ : RepaintedSquare k)
+    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ)) (R₀ : RepaintedSquare k)
     (done stage : Set (ℤ × ℤ)) {g : ℝ × ℝ → GuideLabel}
     (hum : (repaintBaseline R done).IsUnmodifiedGuide g) (L₀ : GuideLabel)
-    (hg : treatedGuide R.1.1 R.1.index (D * Real.log L) ∅ L₀ g =
-      levelGuide k R.1.1 stage) :
+    (hg : treatedGuide R.val.1 R.val.index (D * Real.log L) ∅ L₀ g =
+      levelGuide k R.val.1 stage) :
     treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) ∅ L₀ g =
-      levelFrame P rank R₀ R.1.1 stage
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
-        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)) := by
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ) with hn_def
+      levelFrame P rank R₀ R.val.1 stage
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
+        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)) := by
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
   set t := D * Real.log L with ht_def
   have hr := hc.treatedRadius_bounds hL
   have hρ := hc.holeRadius_bounds hL (n := n) (by positivity)
@@ -195,24 +201,25 @@ private theorem treatedFrame_eq_levelFrame_of_guide_eq {K₀ ε₀ ν a D : ℝ}
   have ht : 0 < t := mul_pos hc.D_pos hℓ
   have htn : t ≤ n := by nlinarith [hc.twenty_le_K₀]
   obtain ⟨-, hmem, hd, hF⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hum ∅ L₀
-  have hV : treatedVertices k R.1.1 t ∅ (treatedGuide R.1.1 R.1.index t ∅ L₀ g) =
-      levelVertices k R.1.1 stage :=
+  have hV : treatedVertices k R.val.1 t ∅ (treatedGuide R.val.1 R.val.index t ∅ L₀ g) =
+      levelVertices k R.val.1 stage :=
     Finset.ext fun z => by rw [hmem, mem_levelVertices, hg]
   have hpatch : ∀ z, suppliedPatch P (fun _ => ε₀ * t) hr z =
       suppliedPatch P (fun _ => holeRadius ε₀ n t) hρ z := fun z =>
     suppliedPatch_congr P hr hρ (holeRadius_of_le htn).symm
-  have hd' : ((levelVertices k R.1.1 stage : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)).Pairwise
+  have hd' : ((levelVertices k R.val.1 stage : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)).Pairwise
       fun z z' => Disjoint (suppliedPatch P (fun _ => holeRadius ε₀ n t) hρ z).outer
         (suppliedPatch P (fun _ => holeRadius ε₀ n t) hρ z').outer := by
     intro z hz z' hz' hne
     rw [← hpatch, ← hpatch]
     exact hd (by rw [Finset.mem_coe, hV]; exact hz) (by rw [Finset.mem_coe, hV]; exact hz') hne
   rw [hF, levelFrame_eq P rank R₀ hd']
-  calc _ = guideFrame (cellCenterPos L) q (levelGuide k R.1.1 stage) (labelParty R)
-        guidePlaceholder rank (levelVertices k R.1.1 stage)
+  calc _ = guideFrame (cellCenterPos L) q (levelGuide k R.val.1 stage) (labelParty R)
+        guidePlaceholder rank (levelVertices k R.val.1 stage)
         (suppliedPatch P (fun _ => holeRadius ε₀ n t) hρ) hd' :=
         guideFrame_congr_guide hg hV fun z _ => hpatch z
-    _ = _ := guideFrame_levelLabels_labelParty_eq hkL R.2 (isDisplacedReading_levelGuide _ _) R
+    _ = _ := guideFrame_levelLabels_labelParty_eq hkL R.property (isDisplacedReading_levelGuide _ _)
+      R
         R₀ rank (fun z hz => mem_levelVertices.1 hz) _ hd'
 
 /-- **The main frame before the repainting.** At the constants of the protocol, for a square `R`
@@ -222,20 +229,20 @@ of side `n = 2 ^ j > K₀ t`, the main frame of level `j` at the stage `done`, w
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 82–125 and 142–160. -/
 theorem levelFrame_eq_treatedFrame_guide {K₀ ε₀ ν a D : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hkL : L ≤ 2 ^ k)
-    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ)) (R₀ : RepaintedSquare k)
+    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ)) (R₀ : RepaintedSquare k)
     (done : Set (ℤ × ℤ)) (L₀ : GuideLabel) :
-    levelFrame (q := q) P rank R₀ R.1.1 done
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
-        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)) =
+    levelFrame (q := q) P rank R₀ R.val.1 done
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
+        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)) =
       treatedFrame P rank R (hc.treatedRadius_bounds hL) ∅ L₀ (repaintBaseline R done).guide := by
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ) with hn_def
-  have hg : treatedGuide R.1.1 R.1.index (D * Real.log L) ∅ L₀ (repaintBaseline R done).guide =
-      levelGuide k R.1.1 done := by
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
+  have hg : treatedGuide R.val.1 R.val.index (D * Real.log L) ∅ L₀ (repaintBaseline R done).guide =
+      levelGuide k R.val.1 done := by
     rw [treatedGuide_empty]
     congr 1
     funext p
     have hguide : ∀ x, (repaintBaseline R done).guide x = blockGuide n
-        (protocolLevelLabels k R.1.1 done) (x + blockCorner n R.1.index) := fun _ => rfl
+        (protocolLevelLabels k R.val.1 done) (x + blockCorner n R.val.index) := fun _ => rfl
     rw [shiftGuide, hguide, sub_add_cancel]
   exact (treatedFrame_eq_levelFrame_of_guide_eq P rank R hc hL hkL hlarge R₀ done done
     (Or.inl rfl) L₀ hg).symm
@@ -248,16 +255,16 @@ displacement leaves at once.
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 69–100 and 215–221. -/
 theorem treatedGuide_completedGuide (done : Set (ℤ × ℤ)) {E : List SquareEdge}
     (hE : ∀ e, e ∈ E) (t : ℝ) (L₀ : GuideLabel) :
-    treatedGuide R.1.1 R.1.index t ∅ L₀ ((repaintBaseline R done).completedGuide E) =
-      levelGuide k R.1.1 (insert R.1.index done) := by
+    treatedGuide R.val.1 R.val.index t ∅ L₀ ((repaintBaseline R done).completedGuide E) =
+      levelGuide k R.val.1 (insert R.val.index done) := by
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ) with hn_def
-  set d := blockCorner n R.1.index with hd_def
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
+  set d := blockCorner n R.val.index with hd_def
   have hn : 0 < n := by positivity
   rw [treatedGuide_empty]
   symm
-  refine IsDisplacedReading.eq_sampleGuide ((isDisplacedReading_levelGuide (k := k) R.1.1
-    (insert R.1.index done)).congr_eventually fun p => ?_)
+  refine IsDisplacedReading.eq_sampleGuide ((isDisplacedReading_levelGuide (k := k) R.val.1
+    (insert R.val.index done)).congr_eventually fun p => ?_)
   filter_upwards [eventually_mem_openSquare_or_notMem_closedSquare n (p - d)] with ε hε
   have hx : p + ε • ((1 : ℝ), (1 : ℝ)) - d = p - d + ε • ((1 : ℝ), (1 : ℝ)) := by abel
   have hx' : p + ε • ((1 : ℝ), (1 : ℝ)) = (p - d + ε • ((1 : ℝ), (1 : ℝ))) + d := by abel
@@ -266,12 +273,12 @@ theorem treatedGuide_completedGuide (done : Set (ℤ × ℤ)) {E : List SquareEd
   rcases hε with hε | hε
   · rw [(repaintBaseline R done).completedGuide_of_mem_openSquare hE hε, blockGuide, hx',
       blockIndex_of_mem_openSquare hn _ hε]
-    simp [protocolLevelLabels, levelLabels, R.1.inRoot_index, repaintBaseline, blockBaseline]
+    simp [protocolLevelLabels, levelLabels, R.val.inRoot_index, repaintBaseline, blockBaseline]
   · rw [(repaintBaseline R done).completedGuide_of_notMem_closedSquare E hε]
     have hguide : ∀ x, (repaintBaseline R done).guide x =
-        blockGuide n (protocolLevelLabels k R.1.1 done) (x + d) := fun _ => rfl
+        blockGuide n (protocolLevelLabels k R.val.1 done) (x + d) := fun _ => rfl
     rw [hguide, ← hx']
-    have hne : blockIndex n (p + ε • ((1 : ℝ), (1 : ℝ))) ≠ R.1.index := fun h => hε (by
+    have hne : blockIndex n (p + ε • ((1 : ℝ), (1 : ℝ))) ≠ R.val.index := fun h => hε (by
       rw [← hx]; exact sub_blockCorner_mem_closedSquare hn h)
     simp only [blockGuide, protocolLevelLabels]
     exact levelLabels_insert_of_ne _ _ _ _ hne
@@ -284,16 +291,16 @@ mark, is the main frame of level `j` with `R` repainted as well, with holes of r
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 82–125 and 215–221. -/
 theorem treatedFrame_completedGuide_eq_levelFrame {K₀ ε₀ ν a D : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hkL : L ≤ 2 ^ k)
-    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ)) (R₀ : RepaintedSquare k)
+    (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ)) (R₀ : RepaintedSquare k)
     (done : Set (ℤ × ℤ)) {E : List SquareEdge} (hE : ∀ e, e ∈ E)
     (L₀ : GuideLabel) :
     treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) ∅ L₀
         ((repaintBaseline R done).completedGuide E) =
-      levelFrame P rank R₀ R.1.1 (insert R.1.index done)
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
-        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)) := by
+      levelFrame P rank R₀ R.val.1 (insert R.val.index done)
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
+        (hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)) := by
   exact treatedFrame_eq_levelFrame_of_guide_eq P rank R hc hL hkL hlarge R₀ done
-    (insert R.1.index done) (Or.inr (Or.inr (Or.inl ⟨E, rfl⟩))) L₀
+    (insert R.val.index done) (Or.inr (Or.inr (Or.inl ⟨E, rfl⟩))) L₀
     (treatedGuide_completedGuide R done hE (D * Real.log L) L₀)
 
 /-- **The start of an edge construction.** At the constants of the protocol, the frame of the
@@ -303,7 +310,7 @@ interface curves of the band, which the displacement leaves at once, so their re
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 62–80 and 160–168. -/
 theorem treatedFrame_edgeStart {K₀ ε₀ ν a D : ℝ} (hc : IsProtocolConstants K₀ ε₀ ν a D B₀)
-    (hL : 2 ≤ L) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (hL : 2 ≤ L) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) {E : List SquareEdge} {e : SquareEdge} (he : e ∉ E)
     (L₀ L₀' : GuideLabel) :
     treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) ∅ L₀
@@ -312,9 +319,8 @@ theorem treatedFrame_edgeStart {K₀ ε₀ ν a D : ℝ} (hc : IsProtocolConstan
         ((repaintBaseline R done).mainGuide E e
           (edgeStartWord (repaintBaseline R done).oldLabel (repaintBaseline R done).finalLabel
             ((repaintBaseline R done).nbrLabel e))) := by
-  have hr := hc.treatedRadius_bounds hL
   classical
-  set d := blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index
+  set d := blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index
   obtain ⟨hf, -⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inr (Or.inr (Or.inl ⟨E, rfl⟩))) ∅ L₀
   refine treatedFrame_congr P rank R ((hf.congr_eventually fun p => ?_).eq_sampleGuide)
@@ -344,17 +350,17 @@ theorem treatedFrame_auxStart_eq_raw {ε₀ t : ℝ}
     funext p
     by_cases hb : p ∈ edgeBand (repaintBaseline R done).n e (-8) 2 <;>
       simp [RepaintingBaseline.auxGuide, bandUpdate, bandWord, hb, C₀]
-  have hg : treatedGuide R.1.1 R.1.index t ∅ L₀
+  have hg : treatedGuide R.val.1 R.val.index t ∅ L₀
       ((repaintBaseline R done).auxGuide e (bandWord C₀ [])) = fun _ => C₀ := by
     rw [haux, treatedGuide_empty]
     exact ((isDisplacedReading_const C₀ ((1 : ℝ), (1 : ℝ))).eq_sampleGuide).symm
-  have hV : treatedVertices k R.1.1 t ∅ (treatedGuide R.1.1 R.1.index t ∅ L₀
+  have hV : treatedVertices k R.val.1 t ∅ (treatedGuide R.val.1 R.val.index t ∅ L₀
       ((repaintBaseline R done).auxGuide e (bandWord C₀ []))) = ∅ := by
     rw [hg]
     refine Finset.filter_false_of_mem fun z _ => not_isTrueVertex_of_subset_pair (P := C₀)
       (Q := C₀) ?_
     exact incidentLabels_subset univ_mem fun _ _ => by simp
-  have hd : (((treatedVertices k R.1.1 t ∅ (treatedGuide R.1.1 R.1.index t ∅ L₀
+  have hd : (((treatedVertices k R.val.1 t ∅ (treatedGuide R.val.1 R.val.index t ∅ L₀
       ((repaintBaseline R done).auxGuide e (bandWord C₀ [])))) : Finset (ℝ × ℝ)) :
       Set (ℝ × ℝ)).Pairwise fun z z' =>
         Disjoint (suppliedPatch P _ hr z).outer (suppliedPatch P _ hr z').outer := by

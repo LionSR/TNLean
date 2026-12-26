@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentAssignments
-import Mathlib.Algebra.BigOperators.Finprod
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentAssignments
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!
 # The recursive repair family
@@ -52,10 +53,11 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_weighted_sum_le`,
-  `TNLean.PEPS.AreaLaw.Geometry.exists_uniform_initialRepairStage_weighted_sum_bound`: uniform
+* `TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_weighted_sum_le`:
   weighted sums over the actual initial repair marks.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints fineLayerIndices)
 
@@ -340,24 +342,6 @@ theorem initialRepairStage_weighted_sum_le (P : ℝ) {c : ℝ} (hc : 0 ≤ c)
     (show 0 ≤ 576 * c * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card by
       positivity) using 1
   ring
-
-/-- A numerical budget for weighted sums over the actual initial roots,
-chosen before the coefficient and all geometric data. The weight hypothesis
-uses the actual root scale and applies at every admissible upper layer. The
-budget is `polynomialDyadicBudget P` (`initialRepairStage_weighted_sum_le`).
-Source: area-law Section 11, lines 212–233 and 325–363;
-`geometry:total-repairs`, lines 668–692, especially 683–692. -/
-theorem exists_uniform_initialRepairStage_weighted_sum_bound (P : ℝ) :
-    ∃ B : ℝ, 0 < B ∧ ∀ (c : ℝ), 0 ≤ c →
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
-        (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀),
-        let D := initialRepairStage o Λ A C k₀ hC h₀
-        ∀ (w : D.markIndex → ℝ),
-          (∀ (p : D.markIndex) (k : ℕ), k₀ ≤ k →
-            D.scale p ≤ (2 : ℝ) ^ k → w p ≤ c * ((k : ℝ) + 1) ^ P) →
-          (∑ᶠ p : D.markIndex, w p) ≤
-            576 * c * B * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card :=
-  ⟨_, polynomialDyadicBudget_pos P, fun _ hc ↦ initialRepairStage_weighted_sum_le P hc⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 

@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Support.ReducedProjection
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Simplicity under support compression
@@ -25,6 +31,8 @@ uniform blocking is a separate part of the index-continuity argument.
 Cirac–Pérez-García–Schuch–Verstraete, arXiv:1703.09188, Proposition IV.5,
 lines 773–804.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

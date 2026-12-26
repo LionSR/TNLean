@@ -3,7 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.LineCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # All-singular classification on `M_3(ℂ)` and low-dimension / rank-two word expansion
@@ -11,18 +19,20 @@ import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 Proves the Dieudonné / Atkinson--Lloyd classification of all-singular subspaces of `M_3(ℂ)`
 (`Matrix.allSingular_classification_fin_three`), delegating the rank-`≤ 1` dichotomy and rank-`2`
 normal form to `RectRankTwoCompression`, and derives full `HasWordExpansion` for all irreducible
-subspaces of dimension `d ≤ 3` (`Matrix.hasWordExpansion_of_irreducible_le_three`, combining
-`hasWordExpansion_of_compressed_pred_one` and `hasWordExpansion_of_equiv_skew` from
-`LowDimWordExpansion`) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
+subspaces of dimension `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`, combining
+`hasWordExpansion_of_nondecreasing` and `hasWordExpansion_of_compressed_line`; the
+classification is not used) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
 (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`). Channel and Theorem 4.1 consequences for
 `D ≤ 4` (including all `D = 3` irreducible and multi-block targets) live in `QuarticRootRank`.
 
-**Scope restriction (qutrit classification and `d ≤ 3` / rank-`≤ 2` word expansion):**
+**Scope restriction (qutrit classification and `d ≤ 4` / rank-`≤ 2` word expansion):**
 Resolves all-singular subspaces of `M_3(ℂ)` and establishes `HasWordExpansion` for irreducible
-subspaces of dimension `d ≤ 3` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
+subspaces of dimension `d ≤ 4` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
 arXiv:1708.00029, Theorem 4.1, lines 715--818; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open LinearMap (range)
@@ -62,11 +72,6 @@ private theorem mulVecLin_inj_of_left_inv {M Mi : QutritMat} (h : Mi * M = 1) :
 private theorem finrank_pos_of_ne_bot {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] {W : Submodule ℂ V} (h : W ≠ ⊥) : 0 < finrank ℂ W :=
   Nat.pos_of_ne_zero fun h0 => h (Submodule.finrank_eq_zero.mp h0)
-private theorem span_eq_of_finrank_one {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] {W : Submodule ℂ V} (hW : finrank ℂ W = 1)
-    {v : V} (hv : v ∈ W) (hv0 : v ≠ 0) : Submodule.span ℂ {v} = W :=
-  Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
-    (by rw [finrank_span_singleton hv0, hW])
 
 /-! ## Rank-one branch via `RectRankTwoCompression` -/
 
@@ -124,6 +129,66 @@ private theorem allSingular_pullback {S : Submodule ℂ QutritMat} {P Q : Qutrit
         fun ⟨M, hM, hEq⟩ => ⟨lrMap P Q M, ⟨M, hM, rfl⟩, ?_⟩⟩⟩)) <;>
       (rw [← hEq]; simp only [lrMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_assoc])
 
+/-- The coefficients of a two-variable cubic polynomial that vanishes identically. -/
+private theorem coeff_eq_zero_of_cubic {k₁ k₂ k₃ a₁ a₂ a₃ b₁ b₂ b₃ : ℂ}
+    (ev : ∀ s t : ℂ, (k₁ + s * a₁ + t * b₁) * s ^ 2 + (k₂ + s * a₂ + t * b₂) * s * t -
+      (k₃ + s * a₃ + t * b₃) * t ^ 2 = 0) :
+    (k₁ = 0 ∧ k₃ = 0 ∧ k₂ = 0) ∧ a₁ = 0 ∧ b₃ = 0 ∧ b₁ + a₂ = 0 ∧ b₂ - a₃ = 0 := by
+  have h₁ : k₁ = 0 := eq_zero_of_two_mul (by linear_combination ev 1 0 + ev (-1) 0)
+  have h₂ : a₁ = 0 := eq_zero_of_two_mul (by linear_combination ev 1 0 - ev (-1) 0)
+  have h₃ : k₃ = 0 := eq_zero_of_two_mul (by linear_combination -(ev 0 1 + ev 0 (-1)))
+  have h₄ : b₃ = 0 := eq_zero_of_two_mul (by linear_combination -(ev 0 1 - ev 0 (-1)))
+  have h₅ : b₁ + a₂ = 0 := eq_zero_of_two_mul (by
+    linear_combination ev 1 1 + ev (-1) 1 - 2 * h₁ + 2 * h₃ + 2 * h₄)
+  have h₆ : b₂ - a₃ = 0 := eq_zero_of_two_mul (by
+    linear_combination ev 1 1 + ev 1 (-1) - 2 * h₁ - 2 * h₂ + 2 * h₃)
+  exact ⟨⟨h₁, h₃, by linear_combination ev 1 1 - h₁ - h₂ - h₅ - h₆ + h₃ + h₄⟩, h₂, h₄, h₅, h₆⟩
+
+private theorem eta_skew_three {K : QutritMat} (hK : Kᵀ = -K) :
+    K = !![0, K 0 1, K 0 2; -K 0 1, 0, K 1 2; -K 0 2, -K 1 2, 0] := by
+  have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hK i) j
+  have hdiag (i : Fin 3) : K i i = 0 := self_eq_neg.mp (hoff i i)
+  conv_lhs => rw [Matrix.eta_fin_three K, hoff 0 1, hoff 0 2, hoff 1 2, hdiag, hdiag, hdiag]
+
+private theorem transpose_skew_three (a b c : ℂ) :
+    (!![0, a, b; -a, 0, c; -b, -c, 0] : QutritMat)ᵀ = -!![0, a, b; -a, 0, c; -b, -c, 0] :=
+  Matrix.ext fun
+    | 0, 0 | 1, 1 | 2, 2 => neg_zero.symm
+    | 0, 1 | 0, 2 | 1, 2 => rfl
+    | 1, 0 | 2, 0 | 2, 1 => (neg_neg _).symm
+
+/-- Left multiplication by an explicit matrix turns the span of `diag(1, 1, 0)` and two bordered
+matrices into the skew-symmetric matrices. -/
+private theorem mul_combination_eq_skew {κ : ℂ} (hκ : κ ≠ 0) (p q a b c : ℂ) :
+    (!![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹] : QutritMat) *
+      (a • Matrix.diagonal ![1, 1, 0] + b • !![0, -q, 1; 0, -p, 0; 0, κ, 0] +
+        c • !![q, 0, 0; p, 0, 1; -κ, 0, 0]) = !![0, a, c; -a, 0, -b; -c, b, 0] := by
+  have hsum : a • Matrix.diagonal ![1, 1, 0] + b • (!![0, -q, 1; 0, -p, 0; 0, κ, 0] : QutritMat) +
+      c • !![q, 0, 0; p, 0, 1; -κ, 0, 0] =
+      !![a + c * q, -(b * q), b; c * p, a - b * p, c; -(c * κ), b * κ, 0] :=
+    Matrix.ext fun
+      | 0, 0 => by change a * 1 + b * 0 + c * q = a + c * q; ring
+      | 0, 1 => by change a * 0 + b * -q + c * 0 = -(b * q); ring
+      | 0, 2 => by change a * 0 + b * 1 + c * 0 = b; ring
+      | 1, 0 => by change a * 0 + b * 0 + c * p = c * p; ring
+      | 1, 1 => by change a * 1 + b * -p + c * 0 = a - b * p; ring
+      | 1, 2 => by change a * 0 + b * 0 + c * 1 = c; ring
+      | 2, 0 => by change a * 0 + b * 0 + c * -κ = -(c * κ); ring
+      | 2, 1 => by change a * 0 + b * κ + c * 0 = b * κ; ring
+      | 2, 2 => by change a * 0 + b * 0 + c * 0 = 0; ring
+  have hκ' : κ⁻¹ * κ = 1 := inv_mul_cancel₀ hκ
+  rw [hsum, Matrix.mul_fin_three]
+  exact Matrix.ext fun
+    | 0, 0 => by change 0 * _ + 1 * _ + p * κ⁻¹ * _ = 0; linear_combination -(p * c) * hκ'
+    | 0, 1 => by change 0 * _ + 1 * _ + p * κ⁻¹ * _ = a; linear_combination p * b * hκ'
+    | 0, 2 => by change 0 * _ + 1 * _ + p * κ⁻¹ * _ = c; ring
+    | 1, 0 => by change -1 * _ + 0 * _ + -(q * κ⁻¹) * _ = -a; linear_combination q * c * hκ'
+    | 1, 1 => by change -1 * _ + 0 * _ + -(q * κ⁻¹) * _ = 0; linear_combination -(q * b) * hκ'
+    | 1, 2 => by change -1 * _ + 0 * _ + -(q * κ⁻¹) * _ = -b; ring
+    | 2, 0 => by change 0 * _ + 0 * _ + κ⁻¹ * _ = -c; linear_combination -c * hκ'
+    | 2, 1 => by change 0 * _ + 0 * _ + κ⁻¹ * _ = b; linear_combination b * hκ'
+    | 2, 2 => by change 0 * _ + 0 * _ + κ⁻¹ * _ = 0; ring
+
 private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
     (hE : Matrix.diagonal ![1, 1, 0] ∈ S) (hDet : ∀ M ∈ S, M.det = 0) : AllSingularCase S := by
   let E : QutritMat := Matrix.diagonal ![1, 1, 0]
@@ -159,7 +224,7 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
   by_cases hU1 : Module.finrank ℂ (LinearMap.range (uMap S)) = 1
   · obtain ⟨_, ⟨B₀, rfl⟩, hB₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU0
     obtain ⟨_, ⟨Bv, rfl⟩, hBvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hV0
-    have hUspan := span_eq_of_finrank_one hU1 ⟨B₀, rfl⟩ hB₀ne
+    have hUspan := (eq_span_singleton_of_mem_of_finrank_eq_one hU1 ⟨B₀, rfl⟩ hB₀ne).symm
     let u₀ : ℂ := B₀.val 0 2; let u₁ : ℂ := B₀.val 1 2
     obtain ⟨s₀, s₁, hδ⟩ : ∃ s₀ s₁ : ℂ, s₀ * u₀ + s₁ * u₁ ≠ 0 := by
       by_cases h0 : u₀ = 0
@@ -264,55 +329,47 @@ private theorem allSingular_with_diag110 (S : Submodule ℂ QutritMat)
           (S.add_mem (S.add_mem hKS (S.smul_mem s hM₀S)) (S.smul_mem t hM₁S))
         simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hK02, hK12, hM₀u.1, hM₀u.2.1,
           hM₀u.2.2, hM₁u.1, hM₁u.2.1, hM₁u.2.2] at h; linear_combination h
-      have hK10 : K 1 0 = 0 := eq_zero_of_two_mul (by linear_combination ev 1 0 + ev (-1) 0)
-      have hM010 : M₀ 1 0 = 0 := eq_zero_of_two_mul (by linear_combination ev 1 0 - ev (-1) 0)
-      have hK01 : K 0 1 = 0 := eq_zero_of_two_mul (by linear_combination -(ev 0 1 + ev 0 (-1)))
-      have hM101 : M₁ 0 1 = 0 := eq_zero_of_two_mul (by linear_combination -(ev 0 1 - ev 0 (-1)))
-      have hC1 : M₁ 1 0 + M₀ 1 1 = 0 := eq_zero_of_two_mul (by
-        linear_combination ev 1 1 + ev (-1) 1 - 2 * hK10 + 2 * hK01 + 2 * hM101)
-      have hC2 : -M₁ 0 0 - M₀ 0 1 = 0 := eq_zero_of_two_mul (by
-        linear_combination ev 1 1 + ev 1 (-1) - 2 * hK10 - 2 * hM010 + 2 * hK01)
-      exact ⟨⟨hK10, hK01, by linear_combination ev 1 1 - hK10 - hM010 - hC1 - hC2 + hK01 + hM101⟩,
-        ⟨hM010, hM101, hC1, hC2⟩⟩
+      obtain ⟨⟨h₁, h₂, h₃⟩, h⟩ := coeff_eq_zero_of_cubic ev
+      exact ⟨⟨h₁, h₂, sub_eq_zero.mp h₃⟩, h⟩
     obtain ⟨_, hM010, hM101, hC1, hC2⟩ := hKerAndGen 0 S.zero_mem rfl rfl
     let p : ℂ := M₁ 1 0; let q : ℂ := M₁ 0 0
-    have hM₀_eq : M₀ = ![![0, -q, 1], ![0, -p, 0], ![0, κ, 0]] := by
+    have hM₀_eq : M₀ = !![0, -q, 1; 0, -p, 0; 0, κ, 0] := by
       obtain ⟨hv0, hv1⟩ := hvFormula M₀ hM₀S; have h01 : M₀ 0 1 = -q := by linear_combination -hC2
       have h11 : M₀ 1 1 = -p := (by linear_combination hC1)
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [hM₀u.1, hM₀u.2.1, hM₀u.2.2, hM010, h01, h11, hv0, hv1, (hBasic M₀ hM₀S).1]
-    have hM₁_eq : M₁ = ![![q, 0, 0], ![p, 0, 1], ![-κ, 0, 0]] := by
-      obtain ⟨hv0, hv1⟩ := hvFormula M₁ hM₁S; ext i j; fin_cases i <;> fin_cases j <;>
-        simp [hM₁u.1, hM₁u.2.1, hM₁u.2.2, hM101, hv0, hv1, (hBasic M₁ hM₁S).1, p, q]
-    let P₁ : QutritMat := ![![0, 1, p * κ⁻¹], ![-1, 0, -(q * κ⁻¹)], ![0, 0, κ⁻¹]]
+      rw [hM₀u.2.1, mul_zero] at hv0; rw [hM₀u.1, mul_one] at hv1
+      conv_lhs => rw [Matrix.eta_fin_three M₀, hM₀u.1, hM₀u.2.1, hM₀u.2.2, hM010, h01, h11, hv0,
+        hv1, (hBasic M₀ hM₀S).1]
+    have hM₁_eq : M₁ = !![q, 0, 0; p, 0, 1; -κ, 0, 0] := by
+      obtain ⟨hv0, hv1⟩ := hvFormula M₁ hM₁S
+      rw [hM₁u.2.1, mul_one] at hv0; rw [hM₁u.1, mul_zero] at hv1
+      conv_lhs => rw [Matrix.eta_fin_three M₁, hM₁u.1, hM₁u.2.1, hM₁u.2.2, hM101, hv0, hv1,
+        (hBasic M₁ hM₁S).1]
+    let P₁ : QutritMat := !![0, 1, p * κ⁻¹; -1, 0, -(q * κ⁻¹); 0, 0, κ⁻¹]
     have hP₁ : IsUnit P₁ := isUnit_iff_det_ne_zero'.mpr
       (by rw [show P₁.det = κ⁻¹ by rw [Matrix.det_fin_three]; simp [P₁]]; exact inv_ne_zero hκ)
     have hLinComb (a b c : ℂ) :
-        P₁ * (a • E + b • M₀ + c • M₁) = ![![0, a, c], ![-a, 0, -b], ![-c, b, 0]] := by
-      simp only [Matrix.mul_add, Matrix.mul_smul]; ext i j
-      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-        Fin.sum_univ_three]; rw [hM₀_eq, hM₁_eq]
-      fin_cases i <;> fin_cases j <;> simp [P₁, E, mul_assoc, inv_mul_cancel₀ hκ]
+        P₁ * (a • E + b • M₀ + c • M₁) = !![0, a, c; -a, 0, -b; -c, b, 0] := by
+      rw [hM₀_eq, hM₁_eq]; exact mul_combination_eq_skew hκ p q a b c
     refine Or.inr (Or.inr (Or.inr ⟨P₁, 1, hP₁, isUnit_one, fun K => ⟨fun hK => ?_, ?_⟩⟩))
-    · have hdiag (i : Fin 3) : K i i = 0 := eq_zero_of_two_mul (by
-        have h := congrFun (congrFun hK i) i
-        simp only [Matrix.transpose_apply, Matrix.neg_apply] at h; linear_combination h)
-      have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hK i) j
-      refine ⟨K 0 1 • E + (-K 1 2) • M₀ + K 0 2 • M₁,
+    · refine ⟨K 0 1 • E + (-K 1 2) • M₀ + K 0 2 • M₁,
         S.add_mem (S.add_mem (S.smul_mem _ hE) (S.smul_mem _ hM₀S)) (S.smul_mem _ hM₁S), ?_⟩
-      rw [Matrix.mul_one, hLinComb]; ext i j; fin_cases i <;> fin_cases j <;>
-        simp [hdiag 0, hdiag 1, hdiag 2, hoff 0 1, hoff 0 2, hoff 1 2]
+      rw [Matrix.mul_one, hLinComb, neg_neg]; exact (eta_skew_three hK).symm
     · rintro ⟨B, hBS, rfl⟩; let K₀ : QutritMat := B - B 0 2 • M₀ - B 1 2 • M₁
       have hK₀S : K₀ ∈ S := S.sub_mem (S.sub_mem hBS (S.smul_mem _ hM₀S)) (S.smul_mem _ hM₁S)
       have hK₀u : K₀ 0 2 = 0 ∧ K₀ 1 2 = 0 := by simp [K₀, hM₀u.1, hM₀u.2.1, hM₁u.1, hM₁u.2.1]
       obtain ⟨⟨h10, h01, h11⟩, _⟩ := hKerAndGen K₀ hK₀S hK₀u.1 hK₀u.2
       obtain ⟨hv0, hv1⟩ := hvFormula K₀ hK₀S
       have hBeq : B = K₀ 0 0 • E + B 0 2 • M₀ + B 1 2 • M₁ := by
-        rw [show K₀ 0 0 • E = K₀ by ext i j; fin_cases i <;> fin_cases j <;>
-          simp [E, h10, h01, h11, hv0, hv1, hK₀u.1, hK₀u.2, (hBasic K₀ hK₀S).1]]
-        ext i j; simp only [K₀, Matrix.sub_apply, Matrix.add_apply]; ring
-      ext i j; simp only [Matrix.transpose_apply, Matrix.neg_apply]
-      rw [hBeq, Matrix.mul_one, hLinComb]; fin_cases i <;> fin_cases j <;> simp
+        have hK₀E : K₀ 0 0 • E = K₀ := by
+          rw [hK₀u.2, mul_zero] at hv0; rw [hK₀u.1, mul_zero] at hv1
+          conv_rhs => rw [Matrix.eta_fin_three K₀, h10, h01, h11, hv0, hv1, hK₀u.1, hK₀u.2,
+            (hBasic K₀ hK₀S).1]
+          exact Matrix.ext fun
+            | 0, 0 | 1, 1 => mul_one _
+            | 0, 1 | 0, 2 | 1, 0 | 1, 2 | 2, 0 | 2, 1 | 2, 2 => mul_zero _
+        rw [hK₀E]; ext i j; simp only [K₀, Matrix.sub_apply, Matrix.add_apply]; ring
+      rw [hBeq, Matrix.mul_one, hLinComb]
+      simpa only [neg_neg] using transpose_skew_three (K₀ 0 0) (B 1 2) (-B 0 2)
 
 /-- **Dieudonné / Atkinson--Lloyd classification of all-singular subspaces of `M_3(ℂ)`.**
 Every complex subspace `S ⊆ M_3(ℂ)` of singular matrices has a nonzero common right kernel,
@@ -335,7 +392,7 @@ theorem allSingular_classification_fin_three
         hv0 ((Submodule.mem_bot (R := ℂ)).mp (hbot ▸ LinearMap.mem_ker.mpr hAv))
       have := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
       rw [Module.finrank_fin_fun] at this; omega
-    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag11_rect hA2
+    obtain ⟨P, Q, hP, hQ, hPAQ⟩ := exists_units_mul_eq_diag_rect hA2
     have hPAQ' : P * A * Q = Matrix.diagonal ![1, 1, 0] := by
       rw [hPAQ]; ext i j; fin_cases i <;> fin_cases j <;> simp
     exact allSingular_pullback hP hQ (allSingular_with_diag110 (S.map (lrMap P Q))
@@ -343,41 +400,40 @@ theorem allSingular_classification_fin_three
 
 /-! ## Word expansion for `d ≤ 3` and arbitrary-dimension rank-`≤ 2` irreducible subspaces -/
 
-/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 3`.**
-Combines invertibility for `d ≤ 2` (`exists_isUnit_mem_of_irreducible_le_two`) with the `M_3(ℂ)`
-all-singular classification (`allSingular_classification_fin_three`), `(2, 1)`-compressed expansion
-(`hasWordExpansion_of_compressed_pred_one`), and skew-symmetric expansion
-(`hasWordExpansion_of_equiv_skew`). Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
-    HasWordExpansion S₀ := by
-  by_cases hBot : S₀ = ⊥
-  · intro p _ K hKS
-    have hK : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS)
-    rw [hK, finrank_bot]; exact Nat.zero_le _
-  rcases (by omega : d = 0 ∨ (1 ≤ d ∧ d ≤ 2) ∨ d = 3) with rfl | ⟨hd1, hd2⟩ | rfl
-  · intro p _ K _; simp [Module.finrank_zero_of_subsingleton]
-  · obtain ⟨G, hG, hGu⟩ := exists_isUnit_mem_of_irreducible_le_two hd1 hd2 S₀ hBot hIrr
-    exact hasWordExpansion_of_unit_mem hG hGu
-  · by_cases hUnit : ∃ X ∈ S₀, IsUnit X
-    · obtain ⟨X, hX, hXu⟩ := hUnit
-      exact hasWordExpansion_of_unit_mem hX hXu
-    · push Not at hUnit
-      rcases allSingular_classification_fin_three S₀ (fun M hM =>
-          not_ne_iff.mp (isUnit_iff_det_ne_zero'.not.mp (hUnit M hM))) with
-        ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V, W, hV, hW, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
-      · exact (hx0 (no_right_ker_of_irreducible (by omega) hIrr x hx)).elim
-      · exact (hy0 (no_left_ker_of_irreducible (by omega) hIrr y hy)).elim
-      · exact hasWordExpansion_of_compressed_pred_one (by omega) S₀ hIrr V W hV hW hComp
-      · exact hasWordExpansion_of_equiv_skew (by omega) hP hQ hSk
+/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 4`.**
+For `d ≥ 2`, such a subspace decreases the dimension of no subspace
+(`hasWordExpansion_of_nondecreasing`), or it sends a subspace `V` into a smaller one `W`. Then
+either `W` is a line, so `hasWordExpansion_of_compressed_line` applies, or `(dim V, dim W) = (3, 2)`
+with `d = 4`, and the transpose sends a plane into a line. Source: arXiv:1708.00029, Theorem 4.1,
+lines 715--818. -/
+theorem hasWordExpansion_of_irreducible_le_four {d : ℕ} (hd : d ≤ 4)
+    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
+    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
+    HasWordExpansion S := by
+  rcases (by omega : d ≤ 1 ∨ 2 ≤ d) with hd1 | hd2
+  · exact hasWordExpansion_of_irreducible_finrank_le_four S hIrr
+      (S.finrank_le.trans (by
+        rw [Module.finrank_matrix, Module.finrank_self, Fintype.card_fin]; nlinarith))
+  rcases nondecreasing_or_exists_compression S (no_right_ker_of_irreducible hd2 hIrr)
+    (no_left_ker_of_irreducible hd2 hIrr) with h | ⟨V, W, hW1, hWV, hV, hComp⟩
+  · exact hasWordExpansion_of_nondecreasing S h
+  by_cases hW' : finrank ℂ W = 1
+  · exact hasWordExpansion_of_compressed_line S hIrr V W (by omega) hV (by omega) hW' hComp
+  -- The transpose sends the annihilator of `W` into the annihilator of `V`.
+  obtain ⟨V', hV', hV'd⟩ := exists_dotProduct_annihilator V
+  obtain ⟨W', hW'', hW'd⟩ := exists_dotProduct_annihilator W
+  refine (hasWordExpansion_iff_transpose S).mpr
+    (hasWordExpansion_of_compressed_line _ ((isIrreducible_iff_transpose S).mp hIrr)
+      W' V' (by omega) (by omega) (by omega) (by omega) ?_)
+  rintro _ ⟨M, hMS, rfl⟩ w hw
+  refine (hV' _).mpr fun v hv ↦ ?_
+  change v ⬝ᵥ (Mᵀ *ᵥ w) = 0
+  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+  exact (hW'' w).mp hw _ (hComp M hMS v hv)
 
 /-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
 complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -385,7 +441,7 @@ theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
     HasWordExpansion S := by
   by_cases hd : d ≤ 3
-  · exact hasWordExpansion_of_irreducible_le_three hd S hIrr
+  · exact hasWordExpansion_of_irreducible_le_four (by omega) S hIrr
   · obtain ⟨V, W, hV, hW, hComp⟩ := allSingular_rank_le_two_compressed_pred_one (by omega) S
       (no_right_ker_of_irreducible (by omega) hIrr)
       (no_left_ker_of_irreducible (by omega) hIrr) hRank

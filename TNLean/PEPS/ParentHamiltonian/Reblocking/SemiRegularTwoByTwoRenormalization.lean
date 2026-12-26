@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
 import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
 import TNLean.PEPS.Injectivity.Multiplicity.TorusWeightedSiteGInjective
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Exact constant-depth local two-by-two RG for arbitrary unitary semi-regular PEPS
@@ -32,6 +41,8 @@ See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`,
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix Kronecker InnerProductSpace Matrix.Norms.L2Operator
 namespace TNLean.PEPS
@@ -43,7 +54,7 @@ variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
 
 /-- Group element carried by oriented torus bond `e : TorusVertex w h × Bool` under vertex gauge
 `q` and seam twists `(g, h')`. Source: SCP10, §7, lines 2977–3019. -/
-def torusTwistedBondElement {w h : ℕ} [NeZero w] [NeZero h]
+def torusTwistedBondElement {w h : ℕ}
     (q : TorusVertex w h → G) (g h' : G) : TorusVertex w h × Bool → G
   | (v, false) => q (v.1 + 1, v.2) * (if v.1 + 1 = 0 then h' else 1) * (q v)⁻¹
   | (v, true) => q v * (if v.2 + 1 = 0 then g else 1) * (q (v.1, v.2 + 1))⁻¹
@@ -69,10 +80,12 @@ private theorem torusBondRegrouping_twistedDressedAveragingSite {w h : ℕ} [NeZ
   rw [torusBondRegrouping_apply, torusGClosure, ← hgauge,
     show (fun v ↦ W * torusHorizontalClosure U h' v * W) =
       fun v ↦ W ^ 2 * U (if v.1 + 1 = 0 then h' else 1) from
-        funext fun v ↦ by simpa [torusHorizontalClosure] using hHV (v.1 + 1 = 0) h',
+        funext fun v ↦ by simpa only [torusHorizontalClosure, mul_ite, mul_one,
+          ite_mul] using hHV (v.1 + 1 = 0) h',
     show (fun v ↦ W * torusVerticalClosure U g v * W) =
       fun v ↦ W ^ 2 * U (if v.2 + 1 = 0 then g else 1) from
-        funext fun v ↦ by simpa [torusVerticalClosure] using hHV (v.2 + 1 = 0) g,
+        funext fun v ↦ by simpa only [torusVerticalClosure, mul_ite, mul_one,
+          ite_mul] using hHV (v.2 + 1 = 0) g,
     torusBondNetwork_averagingSite]
   simp only [torusSiteBondEndpointEquiv_symm_apply, add_sub_cancel_right, Prod.mk.eta]
   congr 1; refine Finset.sum_congr rfl fun q _ ↦ ?_
@@ -111,9 +124,8 @@ theorem torusBondRegrouping_twistedRegularAveragingSite [DecidableEq G] {w h : �
     (leftRegularMatrix G) 1 (fun _ ↦ Commute.one_left _) g h' β
   have hK1 : torusLegKernel (1 : Matrix G G ℂ) 1 = 1 := by
     ext ⟨a, b, c, d⟩ ⟨a', b', c', d'⟩
-    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq]
-    by_cases h1 : a = a' <;> by_cases h2 : b = b' <;> by_cases h3 : c = c' <;>
-      by_cases h4 : d = d' <;> simp_all [eq_comm]
+    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq, ite_zero_mul_ite_zero,
+      one_mul, eq_comm (a := b'), eq_comm (a := c'), and_assoc]
   have hdress : (fun t r b l s ↦ torusDress (1 : Matrix G G ℂ) 1
       (fun c ↦ averagingSite (leftRegularMatrix G) c.1 c.2.1 c.2.2.1 c.2.2.2 s) (t, r, b, l)) =
       averagingSite (leftRegularMatrix G) := by
@@ -157,18 +169,12 @@ private theorem norm_mulVec_le_of_gram_proj {α β γ : Type*} [Fintype α] [Fin
     ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
   classical
   have h1 : ‖Vᴴ * V‖ ≤ 1 := by
-    simpa [bondConjugate] using
+    simpa only [bondConjugate, Matrix.mul_one] using
       (bondConjugate_partialIsometry_props hJ hgram).2.2.2.1 (1 : Matrix β β ℂ) (one_mem _)
   have hV : ‖V‖ ≤ 1 := by
     have hsq : ‖V‖ ^ 2 ≤ 1 := by rwa [sq, ← Matrix.l2_opNorm_conjTranspose_mul_self]
-    nlinarith [norm_nonneg V]
-  calc ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖
-      = ‖((Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V) v‖ := rfl
-    _ ≤ ‖(Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V‖ * ‖v‖ :=
-        ContinuousLinearMap.le_opNorm _ v
-    _ = ‖V‖ * ‖v‖ := by rw [← Matrix.l2_opNorm_def]
-    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hV (norm_nonneg v)
-    _ = ‖v‖ := one_mul _
+    nlinarith only [hsq]
+  exact (Matrix.l2_opNorm_mulVec V v).trans (mul_le_of_le_one_left (norm_nonneg v) hV)
 
 private theorem reindex_piKronecker_isIsometry {ι α β α' : Type*} [Fintype ι]
     [Fintype α] [DecidableEq β] [Fintype α']
@@ -342,7 +348,7 @@ theorem isGIsometric_regularAveragingFourLegSite :
       simp only [mul_eq_zero, not_or, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hne
       have ht : t = g⁻¹ * c.1 := eq_inv_mul_iff_mul_eq.mpr hne.1.1.1.symm
       have hl : l = g⁻¹ * c.2.2.2 := eq_inv_mul_iff_mul_eq.mpr hne.2.symm
-      simp [θ₀, ht, hne.1.1.2, hne.1.2, hl]
+      simp only [ht, hne.1.1.2, hne.1.2, hl, θ₀]
     · simp
   · change (∑ η : Fin 4 → G, regularAveragingFourLegSite G η (regularFourTupleFinEquiv G s) *
         x η) = ∑ c : G × G × G × G,
@@ -381,26 +387,6 @@ def semiRegularTwoByTwoRenormMatrix (w h : ℕ) [NeZero w] [NeZero h]
       (fun _ ↦ Uloc) *
     Matrix.reindex eGf (Equiv.refl _) (torusBondLiftMatrix (w * 2) (h * 2) B)
 
-private theorem norm_sq_prod_slices {ι γ : Type*} [Fintype ι] [Fintype γ]
-    (z : EuclideanSpace ℂ (ι × γ)) :
-    ‖z‖ ^ 2 = ∑ c : γ, ‖WithLp.toLp 2 (fun a : ι ↦ z (a, c))‖ ^ 2 := by
-  simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type_right]
-
-private theorem norm_kronecker_one_mulVec_le {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    [DecidableEq γ] (A : Matrix α β ℂ)
-    (hA : ∀ v : EuclideanSpace ℂ β, ‖WithLp.toLp 2 (A *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (x : EuclideanSpace ℂ (β × γ)) :
-    ‖WithLp.toLp 2 ((A ⊗ₖ (1 : Matrix γ γ ℂ)) *ᵥ x.ofLp)‖ ≤ ‖x‖ := by
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_prod_slices, norm_sq_prod_slices]
-  refine Finset.sum_le_sum fun c _ ↦ ?_
-  have hcol : WithLp.toLp 2 (fun a ↦ ((A ⊗ₖ (1 : Matrix γ γ ℂ)) *ᵥ x.ofLp) (a, c)) =
-      WithLp.toLp 2 (A *ᵥ (WithLp.toLp 2 (fun b ↦ x (b, c))).ofLp) := by
-    apply WithLp.ofLp_injective 2; funext a
-    simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kronecker_apply,
-      Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-      Finset.mem_univ, ↓reduceIte]
-  rw [hcol]; exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (hA _)
-
 private theorem mulVec_kronecker_one_physicalStateProduct {α β γ : Type*} [Fintype β] [Fintype γ]
     [DecidableEq γ] (A : Matrix α β ℂ) (ψ : EuclideanSpace ℂ β) (ω : EuclideanSpace ℂ γ) :
     WithLp.toLp 2 ((A ⊗ₖ (1 : Matrix γ γ ℂ)) *ᵥ (physicalStateProduct ψ ω).ofLp) =
@@ -409,25 +395,6 @@ private theorem mulVec_kronecker_one_physicalStateProduct {α β γ : Type*} [Fi
   simp only [WithLp.ofLp_toLp, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
     Matrix.kronecker_apply, Matrix.one_apply, physicalStateProduct, mul_ite, mul_one, mul_zero,
     ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.sum_mul, mul_assoc]
-
-/-- Reindexing rows and columns of a contractive matrix along coordinate bijections preserves the
-Euclidean contractive bound. Source: SCP10, Section 7. -/
-theorem norm_reindex_mulVec {α β α' β' : Type*} [Fintype α] [Fintype β] [Fintype α']
-    [Fintype β'] (e₁ : α ≃ α') (e₂ : β ≃ β') (A : Matrix α β ℂ)
-    (hA : ∀ v : EuclideanSpace ℂ β, ‖WithLp.toLp 2 (A *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (x : EuclideanSpace ℂ β') :
-    ‖WithLp.toLp 2 (Matrix.reindex e₁ e₂ A *ᵥ x.ofLp)‖ ≤ ‖x‖ := by
-  let U₁ := LinearIsometryEquiv.piLpCongrLeft (p := 2) ℂ ℂ e₁
-  let U₂ := LinearIsometryEquiv.piLpCongrLeft (p := 2) ℂ ℂ e₂
-  have h1 : WithLp.toLp 2 (Matrix.reindex e₁ e₂ A *ᵥ x.ofLp) =
-      U₁ (WithLp.toLp 2 (A *ᵥ (U₂.symm x).ofLp)) := by
-    apply WithLp.ofLp_injective 2; funext a'
-    simp only [U₁, U₂, LinearIsometryEquiv.piLpCongrLeft_apply,
-      LinearIsometryEquiv.piLpCongrLeft_symm, Equiv.piCongrLeft'_apply, Matrix.mulVec, dotProduct,
-      Matrix.reindex_apply, Matrix.submatrix_apply]
-    simpa only [Equiv.symm_apply_apply, Equiv.symm_symm] using
-      (e₂.sum_comp fun b' : β' ↦ A (e₁.symm a') (e₂.symm b') * x.ofLp b').symm
-  rw [h1, U₁.norm_map]; exact (hA (U₂.symm x)).trans (U₂.symm.norm_map x).le
 
 private theorem reindex_lift_cl {G X : Type*} [Fintype G] [Fintype X]
     {w' h' : ℕ} [NeZero w'] [NeZero h']
@@ -509,7 +476,8 @@ private theorem regularAveraging_scale_eq_one {w h : ℕ} [NeZero w] [NeZero h]
           t.1 t.2.1 t.2.2.1 t.2.2.2 (σ v)) 1 1 :=
       funext fun σ ↦ by simp only [torusGClosure, hH, hV]
     rw [hψeq]
-    simpa [TorusVertex, ZMod.card, ← Complex.ofReal_natCast, ← Complex.ofReal_pow] using hre
+    simpa only [TorusVertex, ← Complex.ofReal_natCast, Fintype.card_prod, ZMod.card,
+      ← Complex.ofReal_pow, Complex.ofReal_re] using hre
   rw [hnf, hnf] at hnormEq
   have hGpos : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
   have hexp : 0 < 3 * (w * h) := by have := NeZero.pos w; have := NeZero.pos h; positivity
@@ -520,73 +488,71 @@ private theorem regularAveraging_scale_eq_one {w h : ℕ} [NeZero w] [NeZero h]
     rw [hGpow, mul_pow, mul_assoc] at hnormEq
     have hne : (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) ≠ 0 :=
       by positivity
-    exact mul_right_cancel₀ hne (by linarith)
+    exact mul_right_cancel₀ hne (by linarith only [hnormEq])
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact absurd hpow (ne_of_lt (pow_lt_one₀ hc.le hlt hexp.ne'))
   · exact absurd hpow (ne_of_gt (one_lt_pow₀ hgt hexp.ne'))
 
-omit [Group G] [DecidableEq G] [DecidableEq X] in
-private theorem semiRegularTwoByTwoRenorm_contraction {w h : ℕ} [NeZero w] [NeZero h]
+open scoped Matrix.Norms.L2Operator in
+omit [Group G] [DecidableEq G] in
+private theorem norm_semiRegularTwoByTwoRenormMatrix_le_one {w h : ℕ} [NeZero w] [NeZero h]
     {B : Matrix (G × G) (X × X) ℂ}
     (Uloc : Matrix.unitaryGroup (Fin 4 → Fin (Fintype.card G ^ 4)) ℂ)
-    (hLf0_n : ∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X),
+    (hf : ∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X),
       ‖WithLp.toLp 2 (torusBondLiftMatrix (w * 2) (h * 2) B *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (hLfh0_n : ∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → G × G × G × G),
-      ‖WithLp.toLp 2 ((torusBondLiftMatrix (w * 2) (h * 2) B)ᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (hLc0_n : ∀ v : EuclideanSpace ℂ (TorusVertex w h → X × X × X × X),
-      ‖WithLp.toLp 2 (torusBondLiftMatrix w h B *ᵥ v.ofLp)‖ ≤ ‖v‖)
-    (hLch0_n : ∀ v : EuclideanSpace ℂ (TorusVertex w h → G × G × G × G),
-      ‖WithLp.toLp 2 ((torusBondLiftMatrix w h B)ᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖) :
-    let M := semiRegularTwoByTwoRenormMatrix w h B Uloc
-    (∀ v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → X × X × X × X),
-      ‖WithLp.toLp 2 (M *ᵥ v.ofLp)‖ ≤ ‖v‖) ∧
-    (∀ v : EuclideanSpace ℂ ((TorusVertex w h → X × X × X × X) ×
-        (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4))),
-      ‖WithLp.toLp 2 (Mᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖) := by
+    (hc : ∀ v : EuclideanSpace ℂ (TorusVertex w h → X × X × X × X),
+      ‖WithLp.toLp 2 (torusBondLiftMatrix w h B *ᵥ v.ofLp)‖ ≤ ‖v‖) :
+    ‖semiRegularTwoByTwoRenormMatrix w h B Uloc‖ ≤ 1 := by
   classical
-  dsimp only
-  let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
-  let eGc := Equiv.piCongrRight fun _ : TorusVertex w h ↦ regularFourTupleFinEquiv G
-  let eGf := Equiv.piCongrRight fun _ : TorusVertex (w * 2) (h * 2) ↦ regularFourTupleFinEquiv G
-  let Lf := Matrix.reindex eGf (Equiv.refl _) (torusBondLiftMatrix (w * 2) (h * 2) B)
-  let Lc := Matrix.reindex eGc (Equiv.refl _) (torusBondLiftMatrix w h B)
-  let Mreg := twoByTwoDepthOneRenormMatrix tile (fun _ ↦ Uloc)
-  have hMreg_lin : Matrix.toEuclideanLin Mreg = (openNetRenormUnitary tile Uloc).toLinearMap :=
-    LinearEquiv.apply_symm_apply _ _
-  have hMreg_adj := toEuclideanLin_conjTranspose_of_isometryEquiv
-    (openNetRenormUnitary tile Uloc) Mreg hMreg_lin
-  have hM_eq : semiRegularTwoByTwoRenormMatrix w h B Uloc =
-      (Lcᴴ ⊗ₖ (1 : Matrix _ _ ℂ)) * Mreg * Lf := by
-    simp only [semiRegularTwoByTwoRenormMatrix, Lf, Lc, Mreg, tile, eGc, eGf,
-      Matrix.conjTranspose_reindex]
-  have hMh_eq : (semiRegularTwoByTwoRenormMatrix w h B Uloc)ᴴ =
-      Lfᴴ * Mregᴴ * (Lc ⊗ₖ (1 : Matrix _ _ ℂ)) := by
-    rw [hM_eq]; simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one, Matrix.mul_assoc]
-  have hMreg_n (v : EuclideanSpace ℂ (TorusVertex (w * 2) (h * 2) → Fin (Fintype.card G ^ 4))) :
-      ‖WithLp.toLp 2 (Mreg *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    change ‖Matrix.toEuclideanLin Mreg v‖ ≤ ‖v‖
-    rw [hMreg_lin]; exact (openNetRenormUnitary tile Uloc).norm_map v |>.le
-  have hMregh_n (v : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
-      (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4)))) :
-      ‖WithLp.toLp 2 (Mregᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
-    change ‖Matrix.toEuclideanLin Mregᴴ v‖ ≤ ‖v‖
-    rw [hMreg_adj]; exact (openNetRenormUnitary tile Uloc).symm.norm_map v |>.le
-  refine ⟨fun v ↦ ?_, fun v ↦ ?_⟩
-  · rw [hM_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    exact (norm_kronecker_one_mulVec_le Lcᴴ
-      (fun u ↦ by rw [Matrix.conjTranspose_reindex]; exact norm_reindex_mulVec _ _ _ hLch0_n u)
-      (WithLp.toLp 2 (Mreg *ᵥ (Lf *ᵥ v.ofLp)))).trans
-      ((hMreg_n (WithLp.toLp 2 (Lf *ᵥ v.ofLp))).trans (norm_reindex_mulVec _ _ _ hLf0_n v))
-  · rw [hMh_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    let v₁ : EuclideanSpace ℂ ((TorusVertex w h → Fin (Fintype.card G ^ 4)) ×
-        (TorusVertex w h → Fin 3 → Fin (Fintype.card G ^ 4))) :=
-      WithLp.toLp 2 ((Lc ⊗ₖ (1 : Matrix _ _ ℂ)) *ᵥ v.ofLp)
-    exact (show ‖WithLp.toLp 2 (Lfᴴ *ᵥ (WithLp.toLp 2 (Mregᴴ *ᵥ v₁.ofLp)).ofLp)‖ ≤
-        ‖WithLp.toLp 2 (Mregᴴ *ᵥ v₁.ofLp)‖ by
-      rw [Matrix.conjTranspose_reindex]; exact norm_reindex_mulVec _ _ _ hLfh0_n _).trans
-      ((hMregh_n v₁).trans (norm_kronecker_one_mulVec_le Lc (norm_reindex_mulVec _ _ _ hLc0_n) v))
+  have hf' : ‖torusBondLiftMatrix (w * 2) (h * 2) B‖ ≤ 1 :=
+    Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hf (WithLp.toLp 2 v)).trans (one_mul _).ge
+  have hc' : ‖torusBondLiftMatrix w h B‖ ≤ 1 :=
+    Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hc (WithLp.toLp 2 v)).trans (one_mul _).ge
+  rw [semiRegularTwoByTwoRenormMatrix]
+  refine (Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+    ((Matrix.l2_opNorm_reindex _ _ _).le.trans hf')).trans
+      ((Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) ?_).trans ?_)))
+  · exact Matrix.IsIsometry.l2_opNorm_le_one (twoByTwoDepthOneRenormMatrix_isUnitaryBetween _ _).1
+  · refine Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦
+      (Matrix.l2_opNorm_kronecker_one_mulVec_le _ (WithLp.toLp 2 v)).trans
+        (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    exact (Matrix.l2_opNorm_reindex _ _ _).le.trans
+      ((Matrix.l2_opNorm_conjTranspose _).trans_le hc')
+
+open scoped Matrix.Norms.L2Operator in
+private theorem norm_mulVec_le_of_norm_le_one {α β : Type*} [Fintype α] [Fintype β]
+    [DecidableEq α] {M : Matrix β α ℂ} (hM : ‖M‖ ≤ 1) :
+    (∀ v : EuclideanSpace ℂ α, ‖WithLp.toLp 2 (M *ᵥ v.ofLp)‖ ≤ ‖v‖) ∧
+      ∀ v : EuclideanSpace ℂ β, ‖WithLp.toLp 2 (Mᴴ *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
+  classical
+  exact ⟨fun v ↦ (M.l2_opNorm_mulVec v).trans (mul_le_of_le_one_left (norm_nonneg v) hM),
+    fun v ↦ (Mᴴ.l2_opNorm_mulVec v).trans (mul_le_of_le_one_left (norm_nonneg v)
+      (M.l2_opNorm_conjTranspose.trans_le hM))⟩
+
+/-- If `M` sends `x` to `R` times `y ⊗ Ω` and `Mᴴ` sends `y ⊗ Ω` to `R⁻¹` times `x`, with
+`‖x‖ = R ‖y‖`, then the two maps exchange the normalized vectors. -/
+private theorem normalized_transport {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (M : Matrix (β × γ) α ℂ) {x : EuclideanSpace ℂ α} {y : EuclideanSpace ℂ β}
+    {Ω : EuclideanSpace ℂ γ} {R : ℝ} (hR : 0 < R)
+    (hfwd : WithLp.toLp 2 (M *ᵥ x.ofLp) = (R : ℂ) • physicalStateProduct y Ω)
+    (hinv : WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct y Ω).ofLp) = (R : ℂ)⁻¹ • x)
+    (hn : ‖x‖ = R * ‖y‖) :
+    (x ≠ 0 ↔ y ≠ 0) ∧
+      WithLp.toLp 2 (M *ᵥ ((‖x‖ : ℂ)⁻¹ • x).ofLp) =
+        physicalStateProduct ((‖y‖ : ℂ)⁻¹ • y) Ω ∧
+      WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct ((‖y‖ : ℂ)⁻¹ • y) Ω).ofLp) =
+        (‖x‖ : ℂ)⁻¹ • x := by
+  have hRc : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
+  have hsmul : physicalStateProduct ((‖y‖ : ℂ)⁻¹ • y) Ω =
+      (‖y‖ : ℂ)⁻¹ • physicalStateProduct y Ω :=
+    WithLp.ofLp_injective 2 <| funext fun _ ↦ by simp [physicalStateProduct, mul_assoc]
+  refine ⟨not_congr ?_, ?_, ?_⟩
+  · rw [← norm_eq_zero, hn, mul_eq_zero, or_iff_right hR.ne', norm_eq_zero]
+  · rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hfwd, smul_smul, hn,
+      Complex.ofReal_mul, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hRc, mul_one, hsmul]
+  · rw [hsmul, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hinv, smul_smul, hn,
+      Complex.ofReal_mul, mul_inv_rev]
 
 private theorem coherent_transport_of_basis {α β γ ι : Type*}
     [Fintype α] [Fintype β] [Fintype γ] [Fintype ι]
@@ -729,11 +695,12 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
   have hRpos : 0 < R := pow_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) _
   have hReq : multRegOpenNetScale G 1 (TorusVertex w h) (TorusLabelledBond w h) 1 = R := by
     rw [hRpow, mul_one]
-  obtain ⟨hLf0_n, hLfh0_n, hLf0_cl, _⟩ :=
+  obtain ⟨hLf0_n, _, hLf0_cl, _⟩ :=
     torusBondLiftMatrix_closure_transport (w := w * 2) (h := h * 2) hJm hJd hJm_x hJd_x
-  obtain ⟨hLc0_n, hLch0_n, hLc0_cl, _⟩ :=
+  obtain ⟨hLc0_n, _, hLc0_cl, _⟩ :=
     torusBondLiftMatrix_closure_transport (w := w) (h := h) hJm hJd hJm_x hJd_x
-  obtain ⟨hM_n, hMh_n⟩ := semiRegularTwoByTwoRenorm_contraction Uloc hLf0_n hLfh0_n hLc0_n hLch0_n
+  obtain ⟨hM_n, hMh_n⟩ := norm_mulVec_le_of_norm_le_one
+    (norm_semiRegularTwoByTwoRenormMatrix_le_one Uloc hLf0_n hLc0_n)
   have hMreg_lin : Matrix.toEuclideanLin Mreg = (openNetRenormUnitary tile Uloc).toLinearMap :=
     LinearEquiv.apply_symm_apply _ _
   have hMreg_adj := toEuclideanLin_conjTranspose_of_isometryEquiv
@@ -786,9 +753,6 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
       WithLp.ofLp_injective 2 (hLf_cl g h').2
     rw [hMh_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, h1, h2,
       WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, h3]
-  have hsmul_prod (a : ℂ) (v : EuclideanSpace ℂ (TorusVertex w h → X × X × X × X)) :
-      physicalStateProduct (a • v) Ω = a • physicalStateProduct v Ω :=
-    WithLp.ofLp_injective 2 <| funext fun _ ↦ by simp [physicalStateProduct, mul_assoc]
   obtain ⟨hcoh, hiso, hnorm_coh⟩ := coherent_transport_of_basis M
     (fun p : G × G ↦ ψf p.1 p.2) (fun p : G × G ↦ ψc p.1 p.2) Ω hω hRpos
     (fun p ↦ hfwd p.1 p.2) (fun p ↦ hinv p.1 p.2)
@@ -800,30 +764,12 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
       rw [← (hLc_cl g h').1, congrArg WithLp.ofLp h0, WithLp.ofLp_zero, Matrix.mulVec_zero]; rfl))
   refine ⟨B, ι, Uloc, hM_n, hMh_n, hω, fun g h' ↦ ?_, fun z ↦ ?_, hiso⟩
   · have hn : ‖ψf g h'‖ = R * ‖ψc g h'‖ := by
-      simpa [Pi.single_apply] using hnorm_coh (Pi.single (g, h') 1)
-    have hnormF : WithLp.toLp 2 (M *ᵥ ((‖ψf g h'‖ : ℂ)⁻¹ • ψf g h').ofLp) =
-        physicalStateProduct ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω := by
-      rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hfwd g h', smul_smul, hn,
-        Complex.ofReal_mul, mul_inv, mul_comm (R : ℂ)⁻¹, mul_assoc,
-        inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), mul_one, hsmul_prod]
-    have hnormI : WithLp.toLp 2 (Mᴴ *ᵥ (physicalStateProduct
-        ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω).ofLp) = (‖ψf g h'‖ : ℂ)⁻¹ • ψf g h' := by
-      rw [hsmul_prod, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hinv g h', smul_smul,
-        hn, Complex.ofReal_mul, mul_inv, mul_comm (R : ℂ)⁻¹]
-    exact ⟨hne_f g h', hne_c g h', hfwd g h', hinv g h', hnormF, hnormI⟩
-  · refine ⟨(hcoh z).1, (hcoh z).2, ?_, ?_⟩
-    · constructor <;> intro h0 h1 <;> apply h0
-      · exact norm_eq_zero.mp (by rw [hnorm_coh z, h1, norm_zero, mul_zero])
-      · have h2 := hnorm_coh z; rw [h1, norm_zero] at h2
-        exact norm_eq_zero.mp ((mul_eq_zero.mp h2.symm).resolve_left hRpos.ne')
-    · by_cases hy : ∑ p, z p • ψc p.1 p.2 = 0
-      · have hx : ∑ p, z p • ψf p.1 p.2 = 0 := by
-          rw [← norm_eq_zero, hnorm_coh z, hy, norm_zero, mul_zero]
-        rw [hx, hy]; simp only [smul_zero, WithLp.ofLp_zero, Matrix.mulVec_zero]
-        apply WithLp.ofLp_injective 2; funext _; simp [physicalStateProduct]
-      · rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, (hcoh z).1, smul_smul,
-          hnorm_coh z, Complex.ofReal_mul, mul_inv, mul_comm (R : ℂ)⁻¹, mul_assoc,
-          inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), mul_one, hsmul_prod]
+      simpa only [Pi.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
+        Finset.mem_univ, ↓reduceIte] using hnorm_coh (Pi.single (g, h') 1)
+    exact ⟨hne_f g h', hne_c g h', hfwd g h', hinv g h',
+      (normalized_transport M hRpos (hfwd g h') (hinv g h') hn).2⟩
+  · have h := normalized_transport M hRpos (hcoh z).1 (hcoh z).2 (hnorm_coh z)
+    exact ⟨(hcoh z).1, (hcoh z).2, h.1, h.2.1⟩
 
 end SemiRegularTwoByTwoRG
 end TNLean.PEPS

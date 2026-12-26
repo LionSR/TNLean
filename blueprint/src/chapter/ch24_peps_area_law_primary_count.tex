@@ -8,8 +8,6 @@ $o'=o+t(a,b)$. The count below is the primary count in
 \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, lines 212--218 and 237--238.
-% The entries count the actual primary interiors in a single layer;
-% they do not assert the remaining two-family or repair properties.
 
 \begin{definition}[Primary pitch indices]
     \label{def:area_law_primary_pitch_indices}
@@ -19,18 +17,25 @@ $o'=o+t(a,b)$. The count below is the primary count in
     For every $z\in I_k$, let $L_z$ and $H_z$ be the lower and upper
     corners of the closed cell of side $r$. For each coordinate $i$,
     define
-    \begin{align}
+    \begin{align*}
         q_{z,i}^- & =\left\lfloor\frac{L_{z,i}-o'_i}{s}\right\rfloor, \\
         q_{z,i}^+ & =\left\lfloor\frac{H_{z,i}-o'_i}{s}\right\rfloor.
-    \end{align}
+    \end{align*}
     Let $B_z$ be the integer rectangle
     $[q_{z,1}^-,q_{z,1}^+]\times[q_{z,2}^-,q_{z,2}^+]$.
     The finite set of primary pitch indices is
-    \begin{align}
+    \begin{align*}
         \mathcal P_k
          & =\left\{j\in\bigcup_{z\in I_k}B_z:
         D_k\cap U_j\ne\varnothing\right\}.
-    \end{align}
+    \end{align*}
+    For $r=4t$, $s=8t$ and the cell $C_{k,z}$ below, $q_{z,i}^-=-1$ and $q_{z,i}^+=0$ for both $i$, and all four indices $j$ in
+    $B_z$ are in $\mathcal P_k$:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, gray \face (0,-3)..(1,6) \\ : face, gray \face (-4,0)..(6,1) \\ : face, blue \face (-1,-1)..(3,3) \\ \wire (-1,-1)..(3,3) \\ \wire (-4,0), (0,0), (0,-3) : red, heavy \\ \wire (1,-3), (1,0), (6,0) : red, heavy \\ \wire (-4,1), (0,1), (0,6) : red, heavy \\ \wire (6,1), (1,1), (1,6) : red, heavy \\
+            : point, size=.35 \at p \for p={(-1,-1),(3,3)} \\ L_z : text \at (-1.5,-1.4) \\ H_z : text \at (3.5,3.4) \\ : point, red, size=.35 \at (0,0) \\ o' : text, red \at (-.4,.45) \\ C_{k,z} : text \at (2,2) \\
+            U_{(0,0)} : text \at (4.5,5) \\ U_{(-1,0)} : text \at (-2.6,5) \\ U_{(0,-1)} : text \at (4.5,-2) \\ U_{(-1,-1)} : text \at (-2.6,-2.1) \\ r : span, below, pad=0 \on (-1,-3)..(3,-3) \\ t : span, above, pad=0 \on (0,6)..(1,6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact primary membership]
@@ -40,14 +45,14 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \uses{def:area_law_primary_pitch_indices}
     For every choice of the nonnegative scale indices and every
     $j\in\mathbb Z^2$,
-    \begin{align}
+    \begin{align*}
         j\in\mathcal P_k & \quad\Longleftrightarrow\quad
         D_k\cap U_j\ne\varnothing.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_nesting}
-    Only the reverse implication needs proof. A point $x\in D_k\cap U_j$
+    For the reverse implication, a point $x\in D_k\cap U_j$
     belongs to a cell $C_{k,z}$ with $z\in I_k$. Since $L_{z,i}\le x_i\le H_{z,i}$,
     monotonicity of the floor gives
     $q_{z,i}^-\le\lfloor(x_i-o'_i)/s\rfloor\le q_{z,i}^+$.
@@ -61,17 +66,17 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \leanok
     \uses{def:area_law_primary_pitch_indices}
     If $k\le p$, then
-    \begin{align}
+    \begin{align*}
         |\mathcal P_k| & \le4|I_k|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_dyadic_cells}
     Since $k\le p$, we have $r\le s$. In each coordinate,
     $H_{z,i}=L_{z,i}+r\le L_{z,i}+s$, so
-    \begin{align}
+    \begin{align*}
         q_{z,i}^- & \le q_{z,i}^+\le q_{z,i}^-+1.
-    \end{align}
+    \end{align*}
     Hence $|B_z|\le4$ for every $z\in I_k$, and summing over $z\in I_k$ gives
     $|\mathcal P_k|\le4|I_k|$.
 \end{proof}
@@ -83,9 +88,9 @@ $o'=o+t(a,b)$. The count below is the primary count in
     \uses{def:area_law_primary_pitch_indices,def:area_law_hamiltonian}
     Take $Z$ to be the endpoint set of the crossing edges of a cut $A$
     in a finite domain $\Lambda$. If $k\le p$, then
-    \begin{align}
+    \begin{align*}
         |\mathcal P_k| & \le32(2C_0+1)^2|\partial_\Lambda A|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_pitch_count,thm:area_law_dyadic_layer_count}
@@ -98,7 +103,7 @@ $o'=o+t(a,b)$. The count below is the primary count in
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[The primary error sum over finitely many layers]
     \label{thm:area_law_initial_primary_error_sum}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_primaryPitchIndices_error_sum_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.primaryPitchIndices_error_sum_le}
     \leanok
     \uses{def:area_law_primary_pitch_indices,def:area_law_fine_belt_scales,def:area_law_hamiltonian,thm:area_law_exponent_gaps}
     For every $C_P>0$, there is $M>0$ with the following property.
@@ -110,12 +115,11 @@ $o'=o+t(a,b)$. The count below is the primary count in
     boundary endpoint set of $A$, and shifts $a_k,b_k$. Set
     $n_k=\lceil C_P(2^k)^{1+2\delta_0}\rceil\in\mathbb N$.
     Then
-    \begin{align}
+    \begin{align*}
         \sum_{k\in F}|\mathcal P_k|\bigl(n_k^{100}\bigr)^{-1}
-         & \le M(2C_0+1)^2|\partial_\Lambda A|.\notag
-    \end{align}
-    The coefficient $M$ is chosen before all geometric data, the
-    integer sequences, and $F$.
+         & \le M(2C_0+1)^2|\partial_\Lambda A|.
+    \end{align*}
+    
 \end{lemma}
 
 \begin{proof}
@@ -126,11 +130,11 @@ $o'=o+t(a,b)$. The count below is the primary count in
     Since $2^k\ge1$ and $1+2\delta_0\ge1$, the ceiling satisfies
     $n_k\ge C_P(2^k)^{1+2\delta_0}\ge C_P2^k>0$.
     The inequality $100\ge\delta_0/2$ and $k\ge0$ give
-    \begin{align}
+    \begin{align*}
         \bigl(n_k^{100}\bigr)^{-1}
          & \le\bigl(C_P^{100}\bigr)^{-1}2^{-100k}
-        \le\bigl(C_P^{100}\bigr)^{-1}2^{-\delta_0 k/2}.\notag
-    \end{align}
+        \le\bigl(C_P^{100}\bigr)^{-1}2^{-\delta_0 k/2}.
+    \end{align*}
     Apply the uniform finite-sum estimate at exponent zero, obtaining
     $B_0>0$ before $F$. Multiplication by the nonnegative count bound
     and summation give the conclusion with

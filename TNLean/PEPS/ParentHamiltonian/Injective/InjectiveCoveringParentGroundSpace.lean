@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondRegionConstraint
 import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondState
@@ -40,6 +44,8 @@ the closed PEPS vector is zero. Documented in
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
@@ -66,7 +72,7 @@ Section IV.C.1, the virtual-pair uniqueness argument, lines 2017–2044. -/
 theorem regionParentGroundSpace_eq_span_of_isVertexInjective_of_cover
     (A : Tensor Γ d) (hA : IsVertexInjective A) {ι : Type*} (R : ι → Finset V)
     (hvertices : ∀ v, ∃ i, v ∈ R i)
-    (hedges : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i) :
+    (hedges : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i) :
     regionParentGroundSpace A R = Submodule.span ℂ {stateCoeff A} := by
   apply le_antisymm
   · intro ψ hψ
@@ -95,7 +101,7 @@ lines 2003–2044. -/
 theorem ker_hamiltonian_ofPlace_eq_span_of_isVertexInjective_of_cover
     (A : Tensor Γ d) (hA : IsVertexInjective A) {ι : Type*} [Fintype ι]
     (R : ι → Finset V) (hvertices : ∀ v, ∃ i, v ∈ R i)
-    (hedges : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i)
+    (hedges : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i)
     (H : (i : ι) → Matrix (RegionPhysicalConfig (d := d) (R i))
       (RegionPhysicalConfig (d := d) (R i)) ℂ)
     (hH : ∀ i, IsRegionParentInteraction A (R i) (H i)) :
@@ -113,7 +119,7 @@ CPGSV21, Section IV.C.1, lines 2017–2044. -/
 theorem finrank_regionParentGroundSpace_eq_one_of_isInjective_of_cover
     (A : Tensor Γ d) (hA : A.IsInjective) {ι : Type*} (R : ι → Finset V)
     (hvertices : ∀ v, ∃ i, v ∈ R i)
-    (hedges : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i) :
+    (hedges : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i) :
     Module.finrank ℂ (regionParentGroundSpace A R) = 1 := by
   rw [regionParentGroundSpace_eq_span_of_isVertexInjective_of_cover A hA.isVertexInjective R
     hvertices hedges]

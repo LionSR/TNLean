@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Local conditions for the actual uncle Hamiltonian kernel
@@ -18,6 +22,8 @@ Source: arXiv:1210.6613, proof of Theorem thm:gs-subspace-uncle,
 lines 1050–1065. This identifies the analytic kernel conditions; their
 intersection and periodic closure still require separate algebraic proofs.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -76,14 +82,12 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Fin N → α)) :
     Matrix.toEuclideanLin
         (translationInvariant N (uncleInteraction A B R L)).hamiltonian v = 0 ↔
       ∀ (i : Fin N) (τ : (Fin N → α)),
         Matrix.toEuclideanLin (uncleInteraction A B R L)
-          (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ) v) = 0 :=
-  haveI : NeZero N := ⟨by omega⟩
+          (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) v) = 0 :=
   toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections hN _
     (posSemidef_uncleInteraction A B R L) v
 

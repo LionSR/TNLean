@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
-import QICLean.ManyBody.Dynamics.Interaction
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+public import QICLean.ManyBody.Dynamics.Interaction
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Bell constraints on separate endpoint registers
@@ -14,6 +16,8 @@ Ge, Molnár and Cirac, [arXiv:1508.00570v2](https://arxiv.org/pdf/1508.00570),
 Eqs. (3), (6). Label the paired registers by a bond and a side, and the remaining
 registers by a separate type. This lets a filter touch just one side of a bond.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder
@@ -36,12 +40,12 @@ theorem pair_disjoint {e f : E} (h : e ≠ f) : Disjoint (pair U e) (pair U f) :
 /-- Separate labels for each endpoint and each free site. -/
 abbrev Registers (E U : Type) (d : ℕ) := Config (fun _ : (E × Bool) ⊕ U ↦ Fin d)
 
-private def pack (z : VirtualBondConfig (fun _ : E ↦ d)) (u : U → Fin d) : Registers E U d
+def pack (z : VirtualBondConfig (fun _ : E ↦ d)) (u : U → Fin d) : Registers E U d
   | .inl (e, false) => (z e).1
   | .inl (e, true) => (z e).2
   | .inr i => u i
 
-private def bonds (x : Registers E U d) : VirtualBondConfig (fun _ : E ↦ d) :=
+def bonds (x : Registers E U d) : VirtualBondConfig (fun _ : E ↦ d) :=
   fun e ↦ (x (.inl (e, false)), x (.inl (e, true)))
 
 omit [Fintype E] [DecidableEq E] [Fintype U] [DecidableEq U] in
@@ -55,7 +59,7 @@ def projection (d : ℕ) (e : E) : Matrix (Registers E U d) (Registers E U d) �
     if (bonds x e).1 = (bonds x e).2 ∧ (bonds y e).1 = (bonds y e).2 ∧
         ∀ v ∉ pair U e, x v = y v then (d : ℂ)⁻¹ else 0
 
-private theorem projection_mem (e : E) :
+theorem projection_mem (e : E) :
     projection d e ∈ supportedOperators (fun _ : (E × Bool) ⊕ U ↦ Fin d) (pair U e) := by
   apply mem_supportedOperators_iff.mpr
   constructor
@@ -116,7 +120,7 @@ private theorem projection_apply (e : E) (z : VirtualBondConfig (fun _ : E ↦ d
       · simpa [f, pack, bonds] using h.2.1
     · exact (outside e z u _ v hv).trans ((outside e z u p v hv).symm.trans (h.2.2 v hv))
 
-private def slice (e : E) (x : Registers E U d → ℂ) : Prop :=
+def slice (e : E) (x : Registers E U d → ℂ) : Prop :=
   ∀ (u : U → Fin d) z, virtualBondSlice (fun _ ↦ d) e z (fun w ↦ x (pack w u)) ∈
     Submodule.span ℂ {virtualBondBell (fun _ ↦ d) e}
 

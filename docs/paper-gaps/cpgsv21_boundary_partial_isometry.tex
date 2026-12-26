@@ -1,0 +1,78 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{The Boundary Isometry of a PEPS Region Is a Partial Isometry}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source statement}
+
+Section~III.A of the review states that for a PEPS and any region $R$ there is an
+isometry $U_R:\mathcal H_R\to\mathcal H_{\partial R}$ from the spins of the
+region to the bonds that leave it, with $U_R^\dagger U_R=1_{\partial R}$ and
+$U_RU_R^\dagger=P_R$, such that
+$\rho_R=U_R^\dagger\sigma_{\partial R}U_R$ and
+$\sigma_{\partial R}=U_R\rho_RU_R^\dagger$. The proof writes the contracted
+tensors of $R$ and of its complement as matrices $A$ and $B$ with the polar
+decompositions $A=U^A\sigma^A$ and $B=U^B\sigma^B$, and sets $U_R=U^A$ and
+$\sigma_{\partial R}=\sigma^A(\overline{\sigma^B})^2\sigma^A$
+\cite[lines~761--799]{Cirac2021Matrix}.
+
+\section{The deviation}
+
+There are two slips.
+
+First, the adjoints do not match. The matrix $U^A$ maps
+$\mathcal H_{\partial R}$ to $\mathcal H_R$. The printed relations
+$U_R^\dagger U_R=1_{\partial R}$ and $U_RU_R^\dagger=P_R$ hold for $U_R=U^A$, and
+the printed relations between $\rho_R$ and $\sigma_{\partial R}$ hold for
+$U_R=(U^A)^\dagger$.
+
+Second, $(U^A)^\dagger U^A$ is the projection onto the support of $A^\dagger A$.
+It equals $1_{\partial R}$ exactly when $A$ is injective, that is, when the region
+is injective. An isometry from $\mathcal H_{\partial R}$ to $\mathcal H_R$ needs
+$\dim\mathcal H_R\ge\dim\mathcal H_{\partial R}$. A region with one spin of
+dimension $2$ and two bonds of dimension $2$ violates this, for instance one site
+of the cluster state. The same projection is a proper one for tensors with a
+virtual symmetry, where the review itself uses it: every boundary Hamiltonian
+commutes with it \cite[line~855]{Cirac2021Matrix}.
+
+\section{What is proved}
+
+Let $U=U^A$ and $\Pi=U^\dagger U$. For every finite graph, every tensor and every
+region
+\begin{align*}
+    \rho_R            & =U\sigma_{\partial R}U^\dagger,
+                      &
+    \sigma_{\partial R} & =U^\dagger\rho_RU,
+                      &
+    \operatorname{tr}(X\rho_R)
+                      & =\operatorname{tr}(U^\dagger XU\,\sigma_{\partial R}),
+\end{align*}
+the nonzero spectra of $\rho_R$ and $\sigma_{\partial R}$ agree, and $\Pi$ commutes
+with $U^\dagger XU$. For an injective region $\Pi=1$.\footnote{Formal
+    declarations in \doclink{TNLean/PEPS/ParentHamiltonian/Region/BoundaryTheory}:
+    \leanid{TNLean.PEPS.regionReducedDensity_eq_boundary},
+    \leanid{TNLean.PEPS.regionBoundaryDensity_eq},
+    \leanid{TNLean.PEPS.trace_mul_regionReducedDensity},
+    \leanid{TNLean.PEPS.charpoly_regionReducedDensity},
+    \leanid{TNLean.PEPS.commute_polarSupport_regionBoundary} and
+    \leanid{TNLean.PEPS.isIsometry_regionBoundaryIsometry}.}
+So the correspondence holds for every region with a partial isometry in the place
+of the isometry, and all its stated consequences for expectation values and for
+the entanglement spectrum remain true.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

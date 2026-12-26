@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
 import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-import TNLean.MPS.Tensor.Physical.SupportedPolar
 
 /-!
 # Sequential factorization of the isometry of a blocked tensor
@@ -19,7 +20,7 @@ bond factors, and `P⁻¹` is absorbed into the right end, where the input `|α,
 Successive decompositions from the left make every site map an isometry, and the remainder left
 at the right end is an isometry because `V` is. This is arXiv:2307.01696, eqs. (13)–(15).
 
-The chain is stored as in `TNLean.MPS.Preparation.IsometricChain`: square
+The chain is stored as in `TNLean.MPS.Tensor.VaryingBond.IsometricChain`: square
 `D² × D²` site matrices `Q_p(i)` together with bond dimensions `b₀, …, b_q`, where
 `Q_p(i)` vanishes outside the upper-left `b_p × b_{p+1}` block and the site map
 `|β⟩ ↦ ∑_{α,i} Q_p(i)_{αβ} |α⟩|i⟩` is isometric on the first `b_{p+1}` levels. The
@@ -71,6 +72,8 @@ on the first column of `T` breaks. Documented in
   Material, "Proof of Lemma 1 and extension to non-normal tensors".
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix Kronecker ComplexOrder
 
 namespace MPSPreparation
@@ -84,7 +87,7 @@ variable {d D : ℕ}
 `ℂ^D ⊗ ℂ^D ≅ ℂ^{D²}`, as a monoid homomorphism. Its values on the letters of a tensor
 are the site matrices `A'^i` of arXiv:2307.01696, eq. (13) (there written
 `A^i ⊗ 1_D`; the order of the two bond factors is immaterial). Its underlying matrix
-is that of `MPOTensor.idKron D X` in `TNLean.MPS.Core.ReductionComposition`, which is not
+is that of `MPOTensor.idKron D X` in `TNLean.MPS.Operator.ReductionComposition`, which is not
 imported here because that module pulls in the matrix-product-operator layer; this
 version adds the monoid-homomorphism packaging used by `eval_pairEmbed`. -/
 noncomputable def pairEmbed (D : ℕ) :

@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # High-probability Ritz output for the soft-`Generate` `D s²`-bounded merge tree
@@ -34,48 +41,25 @@ one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
 
-**Scope restriction (modified tree and running time):** the tree retains full leaves (`≤ 4 ℓ`),
-one final collective trim per long node, `q ≥ 2`, and asserts no running-time or query-complexity
-bound; every long node carries explicit open-boundary soft-truncated MPO families with sharp
+**Scope restriction (local dimension and running time):** the statements assume `q ≥ 2` and assert
+no running-time or query-complexity bound. The leaves of the tree are single sites, and every
+interval of two or more sites carries explicit open-boundary MPO families with sharp
 `e^{\tilde O((log³ L / μ²) log q)}` member bond certificates. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`,
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`, and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder ComplexOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw Matrix
 
 section BufferScheduleBounds
-
-private theorem clog_add_one_le_four_log_add_two {L : ℕ} (hL : 2 ≤ L) :
-    (Nat.clog 2 L : ℝ) + 1 ≤ 4 * Real.log ((L : ℝ) + 2) := by
-  have hclog1 : 1 ≤ Nat.clog 2 L := by
-    have h0 : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
-    omega
-  have hpow_lt : 2 ^ (Nat.clog 2 L - 1) < L :=
-    (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mp (by omega)
-  have hpow_le : ((2 : ℝ) ^ (Nat.clog 2 L - 1)) ≤ (L : ℝ) + 2 := by
-    have : (2 ^ (Nat.clog 2 L - 1) : ℕ) ≤ L + 2 := by omega
-    exact_mod_cast this
-  have hlog_pow : ((Nat.clog 2 L - 1 : ℕ) : ℝ) * Real.log 2 ≤ Real.log ((L : ℝ) + 2) := by
-    have hlog := Real.log_le_log (by positivity) hpow_le
-    rwa [Real.log_pow] at hlog
-  have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
-  have hpred : ((Nat.clog 2 L - 1 : ℕ) : ℝ) ≤ 2 * Real.log ((L : ℝ) + 2) := by
-    nlinarith only [hlog_pow, hlog2, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L - 1)]
-  have hLL1 : (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-    have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
-    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-      _ ≤ Real.log ((L : ℝ) + 2) := Real.log_le_log (Real.exp_pos 1) (he4.trans h4)
-  have hcast : (Nat.clog 2 L : ℝ) = ((Nat.clog 2 L - 1 : ℕ) : ℝ) + 1 := by
-    exact_mod_cast (Nat.sub_add_cancel hclog1).symm
-  linarith only [hcast, hpred, hLL1]
 
 private theorem log_le_clog_add_one {L : ℕ} (hL : 2 ≤ L) :
     Real.log (L : ℝ) ≤ (Nat.clog 2 L : ℝ) + 1 := by
@@ -115,7 +99,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_output :
       let eta := etaLD - 3 * w * Nat.clog 2 L
       HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq
         (fun _ _ _ _ M0 Good S0 ↦
-          ∀ δ : ℝ, 0 < δ → δ < 1 →
+          ∀ δ : ℝ, 0 < δ →
           let rInner := Module.finrank ℂ (G c₀)
           let delta' := ldOutputAccuracy c₀ ‖Matrix.toEuclideanCLM (𝕜 := ℂ)
             (n := Fin L → Fin q) (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1)‖ δ
@@ -139,9 +123,9 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_output :
   have hetaLe : eta ≤ etaLD := by
     dsimp only [eta]; nlinarith only [hw, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L)]
   exact (htree K (le_max_left _ _) etaLD hLD L q w hq hw hdepth Φ h0 h1).mono hLD
-    fun _ _ _ _ M0 Good S0 hM0 hfin _ _ hclose _ δ hδ hδ1 ↦
+    fun _ _ _ _ M0 Good S0 hM0 hfin _ _ hclose _ δ hδ ↦
       let ⟨hBounds, hritz⟩ := href K (le_max_right _ _) etaLD hLD L q (by omega) Φ h0 h1
-        c₀ eta hc₀ hc₀lt hetaLe M0 hM0 δ hδ hδ1
+        c₀ eta hc₀ hc₀lt hetaLe M0 hM0 δ hδ
       ⟨hBounds.2.2.2.2.2.2.2.1, hBounds.2.2.2.2.2.2.2.2,
         fun U hU ↦ ⟨hclose U hU, hritz _ (hclose U hU) (hfin U)⟩⟩
 
@@ -191,7 +175,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob :
               intervalSamplingMeasure L q Good ∧
             1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
             1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
+            ∀ δ : ℝ, 0 < δ →
               ∀ U ∈ Good,
                 HasRawChebyshevRefinedRitzOutput K M0 etaLD (etaLD - μ) eta μ (etaLD - μ) δ
                   h0 (by omega) (S0 U)) := by
@@ -218,8 +202,8 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob :
       subst hbeq
       obtain ⟨h1, h2, h3, h4⟩ :=
         one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-      refine ⟨h1, h2, h3, h4, fun δ hδ hδ1 U hU ↦ ?_⟩
-      have h := ((hOut δ hδ hδ1).2.2 U hU).2
+      refine ⟨h1, h2, h3, h4, fun δ hδ U hU ↦ ?_⟩
+      have h := ((hOut δ hδ).2.2 U hU).2
       rwa [hv_eq] at h
 
 /-- **High-probability (`> 1 - 1 / L`) soft-`Generate` `D s²`-bounded tree with raw Chebyshev root
@@ -271,7 +255,7 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
               intervalSamplingMeasure L q Good ∧
             1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
             1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ δ : ℝ, 0 < δ → δ < 1 →
+            ∀ δ : ℝ, 0 < δ →
               ∀ U ∈ Good,
                 HasRawChebyshevRefinedRitzOutput K M0 etaLD x eta (etaLD - x) (etaLD - μ) δ
                   h0 (by omega) (S0 U)) := by
@@ -307,8 +291,8 @@ theorem exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob :
       subst hbeq
       obtain ⟨h1, h2, h3, h4⟩ :=
         one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-      exact ⟨h1, h2, h3, h4, fun δ hδ hδ1 U hU ↦
-        hasRawChebyshevRefinedRitzOutput_mono_energy ((hOut δ hδ hδ1).2.2 U hU).2 (by
+      exact ⟨h1, h2, h3, h4, fun δ hδ U hU ↦
+        hasRawChebyshevRefinedRitzOutput_mono_energy ((hOut δ hδ).2.2 U hU).2 (by
           have hbuf := source_buffer_le_window_shortening hL hμ.le
           dsimp only [x, eta, w]; linarith only [hbuf])⟩
 

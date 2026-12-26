@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondTransport
-import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
@@ -14,10 +17,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of `Papers/1804.04964/paper_normal.tex`) is the
 strengthening of the *torus* Theorem 3, whose tensors are translation invariant
 (`IsTorusTranslationInvariant`).  This file records the consequence of that translation invariance
-that the per-consecutive-window bond transport
-`horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq`
-(`TNLean/PEPS/TorusWindowBondTransport.lean`) needs to glue into a single common-state family: every
-staircase window `W_j` has the *same* interior-bond product `regionInteriorBondProd`.
+that every staircase window `W_j` has the *same* interior-bond product `regionInteriorBondProd`.
 
 ## The mechanism
 
@@ -32,11 +32,9 @@ translation (`regionInteriorBondProd_translate_of_translationInvariant`), hence 
 rectangle's start vertex (`regionInteriorBondProd_torusArcRectangle_eq`), hence equal for every
 window of the staircase (`regionInteriorBondProd_staircaseWindow_eq`).
 
-This is the translation-invariance input that turns the neighbour-dependent rescaling of the
-per-step bond transport into a uniform one: the per-step transport scales window `W_j` by
-`regionInteriorBondProd W_{j+1}` and `W_{j+1}` by `regionInteriorBondProd W_j`, and under
-translation invariance both equal one common constant, so the rescalings agree across the whole
-chain and the per-step transports glue into a single common-state family.
+The deformed state of a bond insertion on `W_j` carries the factor `regionInteriorBondProd W_j`.
+Under translation invariance this factor is the same for all windows, so the insertions of one
+matrix on the windows of the staircase have one common deformed state.
 
 ## References
 
@@ -45,6 +43,8 @@ chain and the per-step transports glue into a single common-state family.
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the filled-in derivation
   in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped Matrix
@@ -82,7 +82,7 @@ of the *transported* tensor at the image edge.  The interior edges of the image 
 the images of the interior edges of `R` under the edge action (`isRegionBoundaryEdge_map'`),
 reindexing the product by the edge bijection `Edge.equiv φ`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_map (A' : Tensor G' d) (φ : G ≃g G') (R : Finset V) :
     regionInteriorBondProd (G := G') A' (Region.map φ R) =
@@ -114,7 +114,7 @@ staircase. -/
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d : ℕ}
 
@@ -137,7 +137,7 @@ is the product of the transported bond dimensions (`regionInteriorBondProd_map`)
 invariance equates the bond dimension at an edge and at its translate
 (`bondDim_translateEdge_of_translationInvariant`).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_translate_of_translationInvariant
     {A : Tensor (torusGraph width height) d} (hA : IsTorusTranslationInvariant A)
@@ -152,7 +152,7 @@ theorem regionInteriorBondProd_translate_of_translationInvariant
 invariance.**  Any two cyclic rectangles of the same dimensions are translates of one another, so a
 translation-invariant tensor has the same interior-bond product on both.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
 theorem regionInteriorBondProd_torusArcRectangle_eq
     {A : Tensor (torusGraph width height) d} (hA : IsTorusTranslationInvariant A)
@@ -183,110 +183,6 @@ theorem regionInteriorBondProd_staircaseWindow_eq
   rw [staircaseWindow, staircaseWindow]
   exact regionInteriorBondProd_torusArcRectangle_eq hA _ _ L K
 
-/-! ### The per-step bond transport with a uniform rescaling
-
-Under translation invariance the per-consecutive-window bond transport of
-`TNLean/PEPS/TorusWindowBondTransport.lean` --- which rescales the two windows by each *other's*
-interior-bond product --- becomes a transport rescaling *both* windows by the one common
-interior-bond product, since all staircase windows share it
-(`regionInteriorBondProd_staircaseWindow_eq`).  This is the honest single-scalar form of the
-per-step transport the chain composition would consume; the cross-rescaling of the general form is
-the obstruction the corollary's translation invariance removes. -/
-
-variable {L K : ℕ} {B : Tensor (torusGraph width height) d}
-
-/-- **The per-consecutive-window bond transport with a uniform rescaling (sliding arm).**
-
-The translation-invariant specialization of
-`horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq`: under translation invariance the two
-windows are rescaled by the one common interior-bond product `regionInteriorBondProd (W_j)` rather
-than by each other's, since all staircase windows share the same interior-bond product
-(`regionInteriorBondProd_staircaseWindow_eq`).  The corner-extended bond inserts on the injective
-overlap `U_j = W_j ∪ W_{j+1}`, each scaled by the one common interior-bond product, are equal.
-
-This is the honest single-scalar per-step transport: the cross-rescaling of the general form ---
-the neighbour-dependent `ribp(W_{j+1})` against `ribp(W_j)` --- collapses to one scalar under the
-corollary's translation invariance.  It does not on its own assemble the common-state family the
-end-pair peeling consumes: the chain composition across the staircase needs the operation pushed
-across the *distinct* boundary bonds of consecutive windows, the window-inversion residual recorded
-in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, the multiplicativity verdict.
-
-Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 and the proof sketch at
-lines 2320--2445 of `Papers/1804.04964/paper_normal.tex`;
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
-theorem horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq_uniform
-    (hTI : IsTorusTranslationInvariant B)
-    (h : NormalTorusArcWindowInjectivityHypotheses L K
-      (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hpos : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
-    (s : TorusVertex width height) {j : ℕ} (hj : j < L) (g : Edge (torusGraph width height))
-    (hf : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) (staircaseWindow s L K j) g)
-    (hg : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) (staircaseWindow s L K (j +
-      1)) g)
-    (M₁ M₂ : Matrix (Fin (B.bondDim g)) (Fin (B.bondDim g)) ℂ)
-    (horient : regionEdgeOrient (G := torusGraph width height) B (staircaseWindow s L K j) ⟨g, hf⟩
-        M₁ =
-      regionEdgeOrient (G := torusGraph width height) B (staircaseWindow s L K (j + 1)) ⟨g, hg⟩
-        M₂) :
-    extendInsert (G := torusGraph width height) (staircaseWindow_subset_staircaseUnion s L K j)
-        (scaledBondInsert (d := d) B (staircaseWindow s L K j) ⟨g, hf⟩
-          (regionInteriorBondProd (G := torusGraph width height) B
-            (staircaseWindow s L K j)) M₁) =
-      extendInsert (G := torusGraph width height)
-        (staircaseWindow_succ_subset_staircaseUnion s L K j)
-        (scaledBondInsert (d := d) B (staircaseWindow s L K (j + 1)) ⟨g, hg⟩
-          (regionInteriorBondProd (G := torusGraph width height) B
-            (staircaseWindow s L K j)) M₂) := by
-  rw [show regionInteriorBondProd (G := torusGraph width height) B (staircaseWindow s L K j)
-      = regionInteriorBondProd (G := torusGraph width height) B (staircaseWindow s L K (j + 1))
-      from regionInteriorBondProd_staircaseWindow_eq hTI s L K j (j + 1)]
-  conv_rhs => rw [regionInteriorBondProd_staircaseWindow_eq hTI s L K (j + 1) j]
-  exact horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq h hpos hL hK hxw hyh s hj
-    g hf hg M₁ M₂ horient
-
-/-- **The per-consecutive-window bond transport with a uniform rescaling (descending arm).**
-
-The descending-arm transpose of the sliding-arm uniform transport
-`horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq_uniform`:
-under translation invariance the descending-arm bond transport
-`verticalStaircaseConsecutiveWindow_bondTransport_extend_eq` rescales both windows by the one common
-interior-bond product, inverting the `L × (K + 1)` union rectangle.
-
-Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 and the proof sketch at
-lines 2320--2445 of `Papers/1804.04964/paper_normal.tex`;
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 1. -/
-theorem verticalStaircaseConsecutiveWindow_bondTransport_extend_eq_uniform
-    (hTI : IsTorusTranslationInvariant B)
-    (h : NormalTorusArcWindowInjectivityHypotheses L K
-      (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hpos : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
-    (s : TorusVertex width height) {j : ℕ} (hj : L ≤ j) (hjK : j + 1 < L + K)
-    (g : Edge (torusGraph width height))
-    (hf : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) (staircaseWindow s L K j) g)
-    (hg : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) (staircaseWindow s L K (j +
-      1)) g)
-    (M₁ M₂ : Matrix (Fin (B.bondDim g)) (Fin (B.bondDim g)) ℂ)
-    (horient : regionEdgeOrient (G := torusGraph width height) B (staircaseWindow s L K j) ⟨g, hf⟩
-        M₁ =
-      regionEdgeOrient (G := torusGraph width height) B (staircaseWindow s L K (j + 1)) ⟨g, hg⟩
-        M₂) :
-    extendInsert (G := torusGraph width height) (staircaseWindow_subset_staircaseUnion s L K j)
-        (scaledBondInsert (d := d) B (staircaseWindow s L K j) ⟨g, hf⟩
-          (regionInteriorBondProd (G := torusGraph width height) B
-            (staircaseWindow s L K j)) M₁) =
-      extendInsert (G := torusGraph width height)
-        (staircaseWindow_succ_subset_staircaseUnion s L K j)
-        (scaledBondInsert (d := d) B (staircaseWindow s L K (j + 1)) ⟨g, hg⟩
-          (regionInteriorBondProd (G := torusGraph width height) B
-            (staircaseWindow s L K j)) M₂) := by
-  rw [show regionInteriorBondProd (G := torusGraph width height) B (staircaseWindow s L K j)
-      = regionInteriorBondProd (G := torusGraph width height) B (staircaseWindow s L K (j + 1))
-      from regionInteriorBondProd_staircaseWindow_eq hTI s L K j (j + 1)]
-  conv_rhs => rw [regionInteriorBondProd_staircaseWindow_eq hTI s L K (j + 1) j]
-  exact verticalStaircaseConsecutiveWindow_bondTransport_extend_eq h hpos hL hK hxw hyh s hj hjK
-    g hf hg M₁ M₂ horient
 
 end Torus
 

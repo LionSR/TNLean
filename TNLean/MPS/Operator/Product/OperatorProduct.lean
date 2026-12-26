@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
+module
+
+public import Mathlib.Data.Matrix.PEquiv
+public import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.PartialTrace
-import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.Word.OrderedProduct
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # The operator product of MPO tensors
@@ -39,12 +38,13 @@ periodic operator, so that a word-trace identity between two tensors at
 every positive length determines an operator identity between the two
 periodic operator families. This is the tool behind fusion identities such
 as `U_g U_h = λ(g,h)^L U_{gh}` for a periodic operator family indexed by a
-group, and is general MPO/MPS infrastructure with no reference to any
+group, and it does not refer to any
 particular example.
 
 ## Main definitions
 
 * `MPOTensor.mulTensor`: the product tensor.
+* `MPOTensor.stackedTensor`: the product of `p` copies of one tensor.
 
 ## Main results
 
@@ -58,6 +58,8 @@ particular example.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.5, lines 962--993, and Appendix C.4, lines 2015--2065
 -/
+
+@[expose] public section
 
 section OperatorProduct
 
@@ -218,6 +220,20 @@ theorem mpo_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × 
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_mulTensor, Matrix.trace_submatrix_equiv, Matrix.trace_sum]
   simp_rw [Matrix.trace_kronecker]
+
+/-- The `p`-fold vertical stack of an MPO tensor: `p` copies placed on top of each other, with
+neighbouring physical indices contracted. Its operator on every ring is the `p`-th power of the
+operator of `M` (`mpo_stackedTensor`), as in arXiv:1606.00608, lines 1890--1891. -/
+noncomputable def stackedTensor {d : ℕ} (M : MPOTensor d D) : (p : ℕ) → MPOTensor d (D ^ p)
+  | 0 => idTensor d
+  | p + 1 => mulTensor (stackedTensor M p) M
+
+/-- The operator of `p` stacked layers is the `p`-th power of the operator of one layer. -/
+theorem mpo_stackedTensor {d : ℕ} (M : MPOTensor d D) (p N : ℕ) :
+    mpo (stackedTensor M p) N = mpo M N ^ p := by
+  induction p with
+  | zero => exact mpo_idTensor d N
+  | succ p ih => exact (mpo_mulTensor (stackedTensor M p) M N).trans (by rw [ih, ← pow_succ])
 
 /-! ### Word products of conjugated and block-diagonal letters -/
 
@@ -385,8 +401,8 @@ Source: `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, section 0,
 and `Model.half` and `twisted_fusion_lhs` in
 `Notes/OpenProblemsTN/checks/round45_p6_ising_twist.py`. The identities are stated
 here independently of the construction record. They provide the register
-contraction needed before the fusion of the reduced Ising letters; the full
-boundary-fusion scope is recorded in
+contraction used in the fusion of boundary tensors with registers
+(`TNLean/MPS/MPDO/Fusion/RegisterBoundaryTensor.lean`), described in
 `docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`.
 -/
 

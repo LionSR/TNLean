@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.Classical.MutualInformation
+public import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Entropy.Classical.MutualInformation
-import TNLean.MPS.Operator.Defs
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Rank of a diagonal matrix-product-operator cut
@@ -19,7 +23,7 @@ This is the algebraic part of the classical-diagonal analysis of the estimate
 in Proposition 4.5 of arXiv:1606.00608.  Combined with Theorem 4.1 of
 arXiv:1704.06507, it gives the stronger classical estimate
 $I(X:Y) \leq 2\log D$.  The information-versus-rank theorem is formalized in
-`TNLean.Entropy.ClassicalMutualInformation`; rank invariance under scalar
+`QICLean.Entropy.Classical.MutualInformation`; rank invariance under scalar
 normalization is supplied by Mathlib, while scalar extension is proved in
 `QICLean.Algebra.Matrix.MatrixRankBaseChange`.
 
@@ -37,6 +41,8 @@ normalization is supplied by Mathlib, while scalar extension is proved in
   real diagonal coefficients define a joint distribution whose mutual
   information is at most $2\log D$.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix
@@ -113,8 +119,8 @@ theorem diagonalCutMatrix_rank_le (M : MPOTensor d D) (L R : ℕ) :
   exact Matrix.rank_traceMulMatrix_le A B
 
 /-- **Classical diagonal-MPO cut estimate.** Let `W` be the real diagonal
-coefficient matrix of a periodic MPO cut, let `Z > 0` be its total mass, and
-let `P = Z⁻¹ • W` be the normalized joint distribution. Then the classical
+coefficient matrix of a periodic MPO cut and suppose that a multiple
+`P = Z⁻¹ • W` is a joint distribution. Then the classical
 mutual information of `P` is at most `2 * log D`.
 
 This is the formal assembly of Riazanov--Vyalyi, Theorem 4.1
@@ -125,45 +131,35 @@ quantum mutual information.
 This conditional form keeps the real coefficient matrix, its normalization,
 and its scalar-extension identity as explicit hypotheses.  For a positive
 diagonal finite-chain operator they are derived in
-`TNLean.MPS.MPDO.DiagonalFiniteChain`. -/
-theorem diagonalCut_classicalMutualInformation_le_two_log [NeZero D]
+`TNLean.MPS.MPDO.Entropy.DiagonalFiniteChain`. -/
+theorem diagonalCut_classicalMutualInformation_le_two_log
     (M : MPOTensor d D) (L R : ℕ)
     (W P : Matrix (Fin L → Fin d) (Fin R → Fin d) ℝ) (Z : ℝ)
-    (hP : P.IsJointDistribution) (hZ : 0 < Z)
+    (hP : P.IsJointDistribution)
     (hnorm : P = Z⁻¹ • W)
     (hcut : W.map Complex.ofReal = diagonalCutMatrix M L R) :
     Entropy.classicalMutualInformation P ≤ 2 * Real.log D := by
-  have hD : (D : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne D
-  have hPrank : P.rank = W.rank := by
-    rw [hnorm, Matrix.rank_smul_of_mem_nonZeroDivisors W
-      (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero hZ.ne'))]
+  have hPrank : P.rank ≤ W.rank := by
+    rw [hnorm, ← Matrix.mul_one W, ← Matrix.mul_smul, Matrix.mul_one]
+    exact Matrix.rank_mul_le_left _ _
   have hmap : W.map (algebraMap ℝ ℂ) = W.map Complex.ofReal := rfl
   have hWrank : W.rank ≤ D * D := by
     rw [← Matrix.rank_map_algebraMap (L := ℂ) W, hmap, hcut]
     exact diagonalCutMatrix_rank_le M L R
   have hPrank_pos : 0 < P.rank := by
-    rw [← Matrix.finrank_range_mulVecLin, Module.finrank_pos_iff_exists_ne_zero]
-    by_contra h
-    push Not at h
-    have hrange : LinearMap.range P.mulVecLin = ⊥ := by
-      ext v
-      simp only [Submodule.mem_bot]
-      constructor
-      · intro hv
-        exact congrArg Subtype.val (h ⟨v, hv⟩)
-      · rintro rfl
-        exact Submodule.zero_mem _
-    have hlin : P.mulVecLin = 0 := LinearMap.range_eq_bot.mp hrange
-    have hPzero : P = 0 := by
-      apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_apply', hlin, map_zero]
-    rw [hPzero] at hP
-    simpa using hP.2
+    refine Nat.pos_of_ne_zero fun h ↦ ?_
+    rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+    have hPzero : P = 0 := Matrix.toLin'.injective (by rw [Matrix.toLin'_apply', h, map_zero])
+    simpa [hPzero] using hP.2
+  have hD : (D : ℝ) ≠ 0 := by
+    rintro h
+    have := hPrank.trans hWrank
+    simp_all
   calc
     Entropy.classicalMutualInformation P ≤ Real.log P.rank :=
       Entropy.classicalMutualInformation_le_log_rank P hP
     _ ≤ Real.log (D * D) :=
-      Real.log_le_log (by exact_mod_cast hPrank_pos) (by exact_mod_cast hPrank ▸ hWrank)
+      Real.log_le_log (by exact_mod_cast hPrank_pos) (by exact_mod_cast hPrank.trans hWrank)
     _ = 2 * Real.log D := by
       rw [Real.log_mul hD hD]
       ring

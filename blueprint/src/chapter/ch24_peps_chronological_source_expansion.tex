@@ -1,12 +1,13 @@
 \section{Chronological partial source expansions}
 
-We follow the chronological expansion in
-\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
-\texttt{04-compression.tex}, lines 342--434. Each gate has its own
-participating parties and the common source data constructed above.
-The following statements establish the exact partial expansion and
-its scalar cost. The estimate for corrected source operators requires
-the subsequent separation and second-moment arguments.
+\begin{tntensors}
+    \tndeclare{G_1}{gate, blue, wide=2}
+    \tndeclare{G_2,G_3}{gate, gray, wide=2}
+    \tndeclare{M_{1,\xi}}{gate, orange, wide=2}
+\end{tntensors}
+
+The exact partial expansion and its scalar cost follow \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
+\texttt{04-compression.tex}, lines 342--434.
 
 \begin{definition}[A chronological composition]
     \label{def:peps_source_circuit}
@@ -22,22 +23,6 @@ the subsequent separation and second-moment arguments.
     a contraction; its complete operator $W:\mathcal H_a\to\mathcal H_b$
     evaluates the aggregate operator at each nonprivate gate.
 \end{definition}
-
-\begin{lemma}[Norm of the complete composition]
-    \label{thm:peps_source_circuit_norm}
-    \lean{QuantumCircuit.Party.PartyCircuit.norm_op_le_one}
-    \leanok
-    \uses{def:peps_source_circuit}
-    Every allowed chronological composition satisfies $\|W\|\leq1$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peps_grouped_gate_sum}
-    By Lemma~\ref{thm:peps_grouped_gate_sum} and the remark after it, each gate is a contraction,
-    and composition, identity extension, and register swaps preserve
-    $\|\cdot\|\le1$.
-\end{proof}
 
 \begin{definition}[Gate occurrences and source positions]
     \label{def:peps_source_circuit_positions}
@@ -97,6 +82,11 @@ the subsequent separation and second-moment arguments.
     and grouping exterior owners via Definition~\ref{def:peps_affected_owner})
     with coefficient $c_\xi=\prod_{g\in\mathcal G_{\mathcal A}}c_{g,\xi_g}$ and
     weighted sum $\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi$.
+    For four parties, gates $G_1$ on $\{1,2\}$, $G_2$ on $\{3,4\}$ and $G_3$ on $\{2,3\}$ in this order, read from below upwards, and $\mathcal A=\{1\}$,
+    only $G_1=\sum_{\xi}c_{1,\xi}M_{1,\xi}$ is replaced, and the three exterior parties have one owner:
+    \begin{tnmath}
+        \[ W=\tn{ | & G_3 & & | \\ G_1 & & G_2 & }\,,\qquad W_\xi=\tn{ : region, blue, label=none \on (2,1)..(4,2) \\ | & G_3 & & | \\ M_{1,\xi} & & G_2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Allowed partial branches and their retained sources]
@@ -133,12 +123,11 @@ the subsequent separation and second-moment arguments.
     \leanok
     \uses{def:peps_partial_source_choices}
     With $I_a,I_b$ the isometries identifying the input and output memories with
-    their grouped-owner memories,
-    \begin{align}
-        \left(\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi\right)I_a
-         & = I_bW.
-        \label{eq:peps_partial_source_evaluation}
-    \end{align}
+    their grouped-owner memories $\widetilde{\mathcal H}_a$ and $\widetilde{\mathcal H}_b$, the diagram commutes:
+    \begin{tnmath}
+        \[ \diagram[gap=2.4]{ \mathcal H_a & \mathcal H_b \\ \widetilde{\mathcal H}_a & \widetilde{\mathcal H}_b \\ W : above \wire (1,2), (2,2) \\ I_a : left \wire (1,2), (1,1) \\ I_b : right \wire (2,2), (2,1) \\
+            {\sum_{\xi\in\Xi_{\mathcal A}}c_\xi W_\xi} : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -146,9 +135,8 @@ the subsequent separation and second-moment arguments.
     \uses{thm:peps_grouped_gate_sum,thm:peps_grouped_block_map,def:peps_source_circuit}
     By Lemma~\ref{thm:peps_grouped_gate_sum}, summing $\xi_g\in\Xi_g$ at
     $g\in\mathcal G_{\mathcal A}$ recovers the gate operator, while
-    $g\notin\mathcal G_{\mathcal A}$ already carries its aggregate operator;
-    inducting over consecutive compositions and idle-register extensions gives
-    (\ref{eq:peps_partial_source_evaluation}).
+    $g\notin\mathcal G_{\mathcal A}$ already carries its aggregate operator. Consecutive compositions put two such squares side by
+    side, and idle registers tensor them with the identity.
 \end{proof}
 
 \begin{lemma}[Local contributions to the scalar cost]

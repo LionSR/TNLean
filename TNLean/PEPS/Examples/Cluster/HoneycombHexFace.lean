@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 
 /-!
 # Graph-generic six-site hexagonal face of the graph-state PEPS
@@ -28,6 +31,8 @@ These graph-generic results are instantiated on brick-wall honeycomb tori in
   Concepts, symmetries, theorems*, Section IV, lines 1445--1452
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge isRegionBoundaryEdge_touches)
 open scoped BigOperators
@@ -83,19 +88,19 @@ def outer (i : Fin 6) : Edge G :=
   ManyBody.Edge.ofAdj ((F.adj_iff i (F.exterior i)).2 (Or.inr (Or.inr rfl)))
 
 private theorem inner_endpoints (i : Fin 6) :
-    ((F.inner i).1.1 = F.vertex i ∧ (F.inner i).1.2 = F.vertex (i + 1)) ∨
-      ((F.inner i).1.1 = F.vertex (i + 1) ∧ (F.inner i).1.2 = F.vertex i) :=
+    ((F.inner i).val.1 = F.vertex i ∧ (F.inner i).val.2 = F.vertex (i + 1)) ∨
+      ((F.inner i).val.1 = F.vertex (i + 1) ∧ (F.inner i).val.2 = F.vertex i) :=
   ManyBody.Edge.ofAdj_endpoints _
 
 /-- Endpoints of the `i`-th boundary edge of `F`. -/
 theorem outer_endpoints (i : Fin 6) :
-    ((F.outer i).1.1 = F.vertex i ∧ (F.outer i).1.2 = F.exterior i) ∨
-      ((F.outer i).1.1 = F.exterior i ∧ (F.outer i).1.2 = F.vertex i) :=
+    ((F.outer i).val.1 = F.vertex i ∧ (F.outer i).val.2 = F.exterior i) ∨
+      ((F.outer i).val.1 = F.exterior i ∧ (F.outer i).val.2 = F.vertex i) :=
   ManyBody.Edge.ofAdj_endpoints _
 
 /-- Both endpoints of an internal edge lie in `F.region`. -/
 theorem inner_mem_region (i : Fin 6) :
-    (F.inner i).1.1 ∈ F.region ∧ (F.inner i).1.2 ∈ F.region := by
+    (F.inner i).val.1 ∈ F.region ∧ (F.inner i).val.2 ∈ F.region := by
   rcases F.inner_endpoints i with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
     rw [h1, h2] <;> exact ⟨F.vertex_mem_region _, F.vertex_mem_region _⟩
 
@@ -143,11 +148,11 @@ private theorem outer_injective : Function.Injective F.outer := by
   · exact F.vertex_injective (h2.symm.trans h4)
 
 /-- Every edge of `G` with both endpoints in `F.region` is one of `F.inner i`. -/
-theorem eq_inner_of_internal (e : Edge G) (h1 : e.1.1 ∈ F.region) (h2 : e.1.2 ∈ F.region) :
+theorem eq_inner_of_internal (e : Edge G) (h1 : e.val.1 ∈ F.region) (h2 : e.val.2 ∈ F.region) :
     ∃ i : Fin 6, F.inner i = e := by
   obtain ⟨i, hi⟩ := (F.mem_region_iff _).1 h1
   obtain ⟨j, hj⟩ := (F.mem_region_iff _).1 h2
-  have hadj : G.Adj (F.vertex i) (F.vertex j) := by rw [hi, hj]; exact e.2.2
+  have hadj : G.Adj (F.vertex i) (F.vertex j) := by rw [hi, hj]; exact e.property.2
   rcases (F.adj_iff i (F.vertex j)).1 hadj with hprev | hnext | hext
   · refine ⟨i - 1, ManyBody.Edge.ofAdj_eq_of_endpoints _ e (Or.inr ⟨?_, ?_⟩)⟩
     · rw [← hj, hprev]
@@ -161,14 +166,14 @@ theorem eq_outer_of_boundary (e : Edge G) (hb : IsRegionBoundaryEdge F.region e)
     ∃ i : Fin 6, F.outer i = e := by
   rcases hb with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · obtain ⟨i, hi⟩ := (F.mem_region_iff _).1 h1
-    have hadj : G.Adj (F.vertex i) e.1.2 := by rw [hi]; exact e.2.2
-    rcases (F.adj_iff i e.1.2).1 hadj with hprev | hnext | hext
+    have hadj : G.Adj (F.vertex i) e.val.2 := by rw [hi]; exact e.property.2
+    rcases (F.adj_iff i e.val.2).1 hadj with hprev | hnext | hext
     · exact absurd (hprev ▸ F.vertex_mem_region (i - 1)) h2
     · exact absurd (hnext ▸ F.vertex_mem_region (i + 1)) h2
     · exact ⟨i, ManyBody.Edge.ofAdj_eq_of_endpoints _ e (Or.inl ⟨hi, hext.symm⟩)⟩
   · obtain ⟨i, hi⟩ := (F.mem_region_iff _).1 h2
-    have hadj : G.Adj (F.vertex i) e.1.1 := by rw [hi]; exact e.2.2.symm
-    rcases (F.adj_iff i e.1.1).1 hadj with hprev | hnext | hext
+    have hadj : G.Adj (F.vertex i) e.val.1 := by rw [hi]; exact e.property.2.symm
+    rcases (F.adj_iff i e.val.1).1 hadj with hprev | hnext | hext
     · exact absurd (hprev ▸ F.vertex_mem_region (i - 1)) h1
     · exact absurd (hnext ▸ F.vertex_mem_region (i + 1)) h1
     · exact ⟨i, ManyBody.Edge.ofAdj_eq_of_endpoints _ e (Or.inr ⟨hi, hext.symm⟩)⟩
@@ -176,15 +181,16 @@ theorem eq_outer_of_boundary (e : Edge G) (hb : IsRegionBoundaryEdge F.region e)
 /-- Bijection between `Fin 6` and the crossing boundary edges of `F.region`. -/
 noncomputable def boundaryEquiv :
     Fin 6 ≃ {e : Edge G // IsRegionBoundaryEdge F.region e} :=
-  Equiv.ofBijective (fun i => ⟨F.outer i, F.outer_isBoundary i⟩)
-    ⟨fun _ _ h => F.outer_injective (congrArg Subtype.val h),
+  Equiv.ofBijective (fun i => ⟨F.outer i, by exact F.outer_isBoundary i⟩)
+    ⟨fun _ _ h => by exact F.outer_injective (congrArg Subtype.val h),
      fun ⟨e, hb⟩ => by
        obtain ⟨i, hi⟩ := F.eq_outer_of_boundary e hb
        exact ⟨i, Subtype.ext hi⟩⟩
 
-private def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
+/-- The six inner and the six outer bonds of a hexagonal face as bonds incident to it. -/
+def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
   | .inl i => ⟨F.inner i, Or.inl (F.inner_mem_region i).1⟩
-  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (F.outer_isBoundary i)⟩
+  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (by exact F.outer_isBoundary i)⟩
 
 /-- Bijection between `Fin 6 ⊕ Fin 6` and all edges incident to `F.region`. -/
 noncomputable def incidentEquiv :
@@ -196,7 +202,7 @@ noncomputable def incidentEquiv :
     · exact absurd (congrArg Subtype.val h).symm (F.inner_ne_outer j i)
     · exact congrArg Sum.inr (F.outer_injective (congrArg Subtype.val h)), by
     rintro ⟨e, he⟩
-    by_cases h1 : e.1.1 ∈ F.region <;> by_cases h2 : e.1.2 ∈ F.region
+    by_cases h1 : e.val.1 ∈ F.region <;> by_cases h2 : e.val.2 ∈ F.region
     · obtain ⟨i, hi⟩ := F.eq_inner_of_internal e h1 h2
       exact ⟨.inl i, Subtype.ext hi⟩
     · obtain ⟨i, hi⟩ := F.eq_outer_of_boundary e (Or.inl ⟨h1, h2⟩)
@@ -216,51 +222,51 @@ noncomputable def rowEquiv : Fin 6 ≃ {w : V // w ∈ F.region} :=
        exact ⟨i, Subtype.ext hi⟩⟩
 
 private theorem outer_incident (i : Fin 6) :
-    (F.outer i).1.1 = F.vertex i ∨ (F.outer i).1.2 = F.vertex i := by
+    (F.outer i).val.1 = F.vertex i ∨ (F.outer i).val.2 = F.vertex i := by
   rcases F.outer_endpoints i with ⟨h1, _⟩ | ⟨_, h2⟩
   · exact Or.inl h1
   · exact Or.inr h2
 
 private def rolePair :
-    ((Fin 6 ⊕ Fin 6) ⊕ Fin 6) → ((w : {w : V // w ∈ F.region}) × IncidentEdge G w.1)
+    ((Fin 6 ⊕ Fin 6) ⊕ Fin 6) → ((w : {w : V // w ∈ F.region}) × IncidentEdge G w.val)
   | .inl (.inl i) =>
-    ⟨⟨(F.inner i).1.1, (F.inner_mem_region i).1⟩, ⟨F.inner i, Or.inl rfl⟩⟩
+    ⟨⟨(F.inner i).val.1, (F.inner_mem_region i).1⟩, ⟨F.inner i, Or.inl rfl⟩⟩
   | .inl (.inr i) =>
-    ⟨⟨(F.inner i).1.2, (F.inner_mem_region i).2⟩, ⟨F.inner i, Or.inr rfl⟩⟩
+    ⟨⟨(F.inner i).val.2, (F.inner_mem_region i).2⟩, ⟨F.inner i, Or.inr rfl⟩⟩
   | .inr i =>
     ⟨⟨F.vertex i, F.vertex_mem_region i⟩, ⟨F.outer i, F.outer_incident i⟩⟩
 
-private theorem pair_ext {p q : (w : {w : V // w ∈ F.region}) × IncidentEdge G w.1}
-    (hv : p.1.1 = q.1.1) (he : p.2.1 = q.2.1) : p = q := by
+private theorem pair_ext {p q : (w : {w : V // w ∈ F.region}) × IncidentEdge G w.val}
+    (hv : p.1.val = q.1.val) (he : p.2.val = q.2.val) : p = q := by
   rcases p with ⟨⟨w₁, hw₁⟩, ⟨e₁, he₁⟩⟩
   rcases q with ⟨⟨w₂, hw₂⟩, ⟨e₂, he₂⟩⟩
   dsimp only at hv he
   subst hv; subst he; rfl
 
 private noncomputable def roleEquiv :
-    ((Fin 6 ⊕ Fin 6) ⊕ Fin 6) ≃ ((w : {w : V // w ∈ F.region}) × IncidentEdge G w.1) :=
+    ((Fin 6 ⊕ Fin 6) ⊕ Fin 6) ≃ ((w : {w : V // w ∈ F.region}) × IncidentEdge G w.val) :=
   Equiv.ofBijective F.rolePair ⟨by
     intro r₁ r₂ h
-    have hvtx : (F.rolePair r₁).1.1 = (F.rolePair r₂).1.1 := congrArg (fun p => p.1.1) h
-    have hedge : (F.rolePair r₁).2.1 = (F.rolePair r₂).2.1 := congrArg (fun p => p.2.1) h
+    have hvtx : (F.rolePair r₁).1.val = (F.rolePair r₂).1.val := congrArg (fun p => p.1.val) h
+    have hedge : (F.rolePair r₁).2.val = (F.rolePair r₂).2.val := congrArg (fun p => p.2.val) h
     rcases r₁ with (i | i) | i <;> rcases r₂ with (j | j) | j
     · exact congrArg (Sum.inl ∘ Sum.inl) (F.inner_injective hedge)
     · exfalso
       have hij : i = j := F.inner_injective hedge
       subst hij
-      exact (F.inner i).2.1.ne hvtx
+      exact (F.inner i).property.1.ne hvtx
     · exact absurd hedge (F.inner_ne_outer i j)
     · exfalso
       have hij : i = j := F.inner_injective hedge
       subst hij
-      exact (F.inner i).2.1.ne hvtx.symm
+      exact (F.inner i).property.1.ne hvtx.symm
     · exact congrArg (Sum.inl ∘ Sum.inr) (F.inner_injective hedge)
     · exact absurd hedge (F.inner_ne_outer i j)
     · exact absurd hedge.symm (F.inner_ne_outer j i)
     · exact absurd hedge.symm (F.inner_ne_outer j i)
     · exact congrArg Sum.inr (F.outer_injective hedge), by
     rintro ⟨⟨w, hw⟩, ⟨e, he⟩⟩
-    by_cases h1 : e.1.1 ∈ F.region <;> by_cases h2 : e.1.2 ∈ F.region
+    by_cases h1 : e.val.1 ∈ F.region <;> by_cases h2 : e.val.2 ∈ F.region
     · obtain ⟨i, hi⟩ := F.eq_inner_of_internal e h1 h2
       rcases he with he | he
       · exact ⟨.inl (.inl i), F.pair_ext (by simp [rolePair, hi, he]) (by simp [rolePair, hi])⟩
@@ -337,7 +343,7 @@ private noncomputable def rows : (Fin 6 → Fin 2) ≃ RegionPhysicalConfig (d :
   Equiv.arrowCongr F.rowEquiv (Equiv.refl _)
 
 private theorem rows_apply (s : Fin 6 → Fin 2) (v : {w : V // w ∈ F.region}) :
-    F.rows s v = F.faceSpin s v.1 := by
+    F.rows s v = F.faceSpin s v.val := by
   obtain ⟨i, rfl⟩ := F.rowEquiv.surjective v
   change s (F.rowEquiv.symm (F.rowEquiv i)) = F.faceSpin s (F.vertex i)
   rw [Equiv.symm_apply_apply, F.faceSpin_vertex]
@@ -355,6 +361,11 @@ noncomputable def configEquiv :
   (Equiv.arrowCongr F.incidentEquiv.symm (Equiv.refl (Fin 2))).trans
     (Equiv.sumArrowEquivProdArrow _ _ _)
 
+/-- The configuration assembled from internal bits `x` and boundary bits `y` has these values. -/
+theorem configEquiv_symm_apply_incidentEquiv (x y : Fin 6 → Fin 2) (i : Fin 6 ⊕ Fin 6) :
+    F.configEquiv.symm (x, y) (F.incidentEquiv i) = Sum.elim x y i :=
+  congrArg (Sum.elim x y) (F.incidentEquiv.symm_apply_apply i)
+
 /-- Reindexing `openRegionWeight` on a hexagonal face as a sum over its six internal bond bits. -/
 theorem openRegionWeight_eq_sum_internal
     (b : RegionBoundaryConfig (graphStatePEPS G) F.region)
@@ -368,10 +379,8 @@ theorem openRegionWeight_eq_sum_internal
   refine Finset.sum_congr rfl fun x _ => ?_
   let t : Fin 6 → Fin 2 := fun i => b (F.boundaryEquiv i)
   have readOuter (y : Fin 6 → Fin 2) (i : Fin 6) :
-      regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) (F.boundaryEquiv i) = y i := by
-    change Sum.elim x y (F.incidentEquiv.symm (F.incidentEquiv (.inr i))) = y i
-    rw [Equiv.symm_apply_apply]
-    rfl
+      regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) (F.boundaryEquiv i) = y i :=
+    F.configEquiv_symm_apply_incidentEquiv x y (.inr i)
   have h (y : Fin 6 → Fin 2) :
       regionIncidentBoundaryLabel _ _ (F.configEquiv.symm (x, y)) = b ↔ y = t := by
     constructor
@@ -395,20 +404,10 @@ private theorem openRegionCoefficientMatrix_eq_sixBondContraction
   unfold sixBondContraction
   refine Finset.sum_congr rfl fun x _ => ?_
   let t : Fin 6 → Fin 2 := fun i => b (F.boundaryEquiv i)
-  have hreadIn (i : Fin 6) :
-      F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i)) = x i := by
-    change Sum.elim x t (F.incidentEquiv.symm (F.incidentEquiv (.inl i))) = x i
-    rw [Equiv.symm_apply_apply]
-    rfl
-  have hreadOut (i : Fin 6) :
-      F.configEquiv.symm (x, t) (F.incidentEquiv (.inr i)) = t i := by
-    change Sum.elim x t (F.incidentEquiv.symm (F.incidentEquiv (.inr i))) = t i
-    rw [Equiv.symm_apply_apply]
-    rfl
-  let f (p : (w : {w : V // w ∈ F.region}) × IncidentEdge G w.1) : ℂ :=
-    graphStateLeg G p.1.1 p.2.1
-      (F.configEquiv.symm (x, t) ⟨p.2.1, isRegionIncidentEdge_of_regionVertex _ p.1 p.2⟩)
-      (F.faceSpin s p.1.1)
+  let f (p : (w : {w : V // w ∈ F.region}) × IncidentEdge G w.val) : ℂ :=
+    graphStateLeg G p.1.val p.2.val
+      (F.configEquiv.symm (x, t) ⟨p.2.val, isRegionIncidentEdge_of_regionVertex _ p.1 p.2⟩)
+      (F.faceSpin s p.1.val)
   have hw : regionIncidentWeight (graphStatePEPS G) F.region (F.configEquiv.symm (x, t))
       (F.rows s) = ∏ w, ∏ e, f ⟨w, e⟩ := by
     unfold regionIncidentWeight
@@ -417,13 +416,13 @@ private theorem openRegionCoefficientMatrix_eq_sixBondContraction
     rfl
   rw [hw, ← Fintype.prod_sigma, ← F.roleEquiv.prod_comp f, Fintype.prod_sum_type,
     Fintype.prod_sum_type, Finset.prod_mul_distrib]
-  change ((∏ i, graphStateLeg G (F.inner i).1.1 (F.inner i)
-        (F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i))) (F.faceSpin s (F.inner i).1.1)) *
-      (∏ i, graphStateLeg G (F.inner i).1.2 (F.inner i)
-        (F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i))) (F.faceSpin s (F.inner i).1.2))) *
+  change ((∏ i, graphStateLeg G (F.inner i).val.1 (F.inner i)
+        (F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i))) (F.faceSpin s (F.inner i).val.1)) *
+      (∏ i, graphStateLeg G (F.inner i).val.2 (F.inner i)
+        (F.configEquiv.symm (x, t) (F.incidentEquiv (.inl i))) (F.faceSpin s (F.inner i).val.2))) *
       (∏ i, graphStateLeg G (F.vertex i) (F.outer i)
         (F.configEquiv.symm (x, t) (F.incidentEquiv (.inr i))) (F.faceSpin s (F.vertex i))) = _
-  simp_rw [hreadIn, hreadOut]
+  simp_rw [F.configEquiv_symm_apply_incidentEquiv]
   rfl
 
 /-- **Column Gram matrix of any six-site hexagonal face of `graphStatePEPS G`.**

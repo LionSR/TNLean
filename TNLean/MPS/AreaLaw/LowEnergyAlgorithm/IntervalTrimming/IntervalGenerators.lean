@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
 
 /-!
 # Recorded spanning vectors on an interval
@@ -34,6 +35,8 @@ spanning family. This common leaf argument is shared by the viable-tree
 constructions. Source: ALVV, arXiv:1602.08828v2, initialization,
 lines 1650–1662. No viability premise is required for these size bounds.
 -/
+
+@[expose] public section
 
 section
 
@@ -86,8 +89,7 @@ dimension fits the count budget and the trimming radius is at most one.
 Supporting ALVV, arXiv:1602.08828v2, full local initialization,
 lines 1650–1662. -/
 theorem isIntervalSpanWithRankBound_top {L q p r count : ℕ} {xi : ℝ}
-    (hq : 1 ≤ q) (hcount : Module.finrank ℂ
-      (EuclideanSpace ℂ (interval L p r → Fin q)) ≤ count)
+    (hcount : Module.finrank ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) ≤ count)
     (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1) :
     IsIntervalSpanWithRankBound L q p r count xi ⊤ := by
   classical
@@ -104,8 +106,16 @@ theorem isIntervalSpanWithRankBound_top {L q p r count : ℕ} {xi : ℝ}
         Matrix.schmidtRank_le_left _
       _ = q ^ (intervalTrimCut L p r j).card := by simp
       _ ≤ q ^ (interval L p r).card := by
-        apply Nat.pow_le_pow_right hq
-        simpa only [Fintype.card_coe] using Finset.card_le_univ (intervalTrimCut L p r j)
+        have hle : (intervalTrimCut L p r j).card ≤ (interval L p r).card := by
+          simpa only [Fintype.card_coe] using Finset.card_le_univ (intervalTrimCut L p r j)
+        rcases Nat.eq_zero_or_pos q with rfl | hq
+        · have hpos : 0 < 0 ^ (interval L p r).card := by
+            simpa only [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin,
+              Fintype.card_coe] using i.pos
+          have hcard : (interval L p r).card = 0 := of_not_not fun h ↦ by
+            simp [zero_pow h] at hpos
+          rw [hcard, Nat.le_zero.mp (hle.trans hcard.le)]
+        · exact Nat.pow_le_pow_right hq hle
       _ = Module.finrank ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) := by
         rw [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
   have hxiSq : xi ^ 2 ≤ 1 := pow_le_one₀ hxi0 hxi1
@@ -118,70 +128,6 @@ theorem isIntervalSpanWithRankBound_top {L q p r count : ℕ} {xi : ℝ}
           (ManyBody.cutVector (X := fun _ ↦ Fin q)
             (intervalTrimCut L p r j) (b i)))))
     _ ≤ count := by exact_mod_cast hrank.trans hcount
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-/-- For every finite sequence, any count at least N times the stopping
-threshold bounds the number of recorded generators and their weighted
-internal-cut ranks. The actual parent dimension has the same bound.
-Supporting ALVV, arXiv:1602.08828v2, lines 749–755 and 660–697. -/
-theorem isIntervalSpanWithRankBound_canonicalHalfSampledIntervalParent
-    {L q p r N D threshold rounds count : ℕ} {xi : ℝ} (hxi : 0 < xi)
-    (F : Fin N → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q))
-    (hN : N ≤ D ^ 2) (hthreshold : 2 ≤ threshold) (hcount : N * threshold ≤ count)
-    (hrounds : Fintype.card (interval L p r → Fin q) ≤ 2 ^ rounds)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) :
-    IsIntervalSpanWithRankBound L q p r count xi
-      (canonicalHalfSampledIntervalParent L q p r D threshold rounds F xi W U) := by
-  classical
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  let Q := Entropy.canonicalHalfSampleTrimIterate e (intervalTrimCut L p r) xi
-    (r - p - 1) D threshold (Entropy.nativeFamilyMatrix e F) P
-    (Entropy.halfSamplingSeedSequence U) rounds
-  let WQ := (Matrix.toEuclideanLin Q).range.map
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
-  let image := ⨆ i, WQ.map (F i).toLinearMap
-  have hP : P.rank ≤ 2 ^ rounds := P.rank_le_card_width.trans
-    (by simpa only [Fintype.card_fin] using hrounds)
-  obtain ⟨_hStop, hImage, _hOutput⟩ :=
-    Entropy.finrank_canonicalHalfSamplingParent_le_threshold
-      (n := fun _ : interval L p r ↦ q) e (intervalTrimCut L p r) xi
-      (r - p - 1) D threshold rounds F
-      (by simpa only [Fintype.card_fin] using hN) hthreshold P hP
-      (Entropy.halfSamplingSeedSequence U)
-  have hRange : (Matrix.toEuclideanLin (Matrix.familySupportProj
-      (fun i ↦ Entropy.nativeFamilyMatrix e F i * Q))).range = image :=
-    Matrix.range_familySupportProj_comp_linearIsometryEquiv
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e) F Q
-  have hImageDim : Module.finrank ℂ image ≤ count := by
-    apply (show Module.finrank ℂ image ≤ N * threshold from ?_).trans hcount
-    rw [← hRange]
-    change Module.finrank ℂ ((Matrix.toEuclideanLin (Matrix.familySupportProj
-      (fun i ↦ Entropy.nativeFamilyMatrix e F i * Q))).range) ≤
-        Fintype.card (Fin N) * threshold at hImage
-    simpa only [Fintype.card_fin] using hImage
-  have hProfile := isIntervalSpanWithRankBound_intervalTrimSubspace
-    hxi (stdOrthonormalBasis ℂ image) hImageDim
-  change IsIntervalSpanWithRankBound L q p r count xi
-    (Entropy.nativeFamilyTrimSpace e (intervalTrimCut L p r) xi (r - p - 1) F Q)
-  exact (Entropy.nativeFamilyTrimSpace_eq_trimSubspace
-    (n := fun _ : interval L p r ↦ q) e (intervalTrimCut L p r) xi
-    (r - p - 1) F Q).symm ▸ hProfile
 
 end TNLean.MPS.AreaLaw
 
@@ -208,7 +154,7 @@ theorem interval_top_dimension_and_rank_bounds
       _ ≤ q ^ width := Nat.pow_le_pow_right hq ((card_interval_le _ _).trans hshort)
       _ ≤ count := hleaf
   exact ⟨by simpa only [finrank_top] using hdim,
-    isIntervalSpanWithRankBound_top hq hdim hxi0 hxi1⟩
+    isIntervalSpanWithRankBound_top hdim hxi0 hxi1⟩
 
 end TNLean.MPS.AreaLaw
 

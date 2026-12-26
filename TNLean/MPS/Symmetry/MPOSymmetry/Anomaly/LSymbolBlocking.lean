@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking invariance of MPO action L-symbols
@@ -14,7 +16,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 Simultaneously blocking a normal MPO group family `F` and invariant normal state tensors `A`, `B`
 by any positive block length `L` preserves:
 
-* `GroupFamily.IsNormalRepresentation` (`isNormalRepresentation_block`,
+* `GroupFamily.IsNormalRepresentation` (`GroupFamily.IsNormalRepresentation.block`,
   `isNormalRepresentation_blockFin`),
 * periodic-vector invariance `FixesMPV` (`fixesMPV_blockOp_block`, `fixesMPV_blockFin`),
 * `FusionData` and `ActionData` with unchanged virtual boundary matrices, and
@@ -23,6 +25,8 @@ by any positive block length `L` preserves:
 
 Source context: arXiv:2203.12563, Section 4; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -33,68 +37,6 @@ namespace TNLean.MPS.LSymbolBlocking
 
 section RawBlocking
 
-/-- Blocking an action tensor equals the action of the blocked operator on the blocked state. -/
-theorem actTensor_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
-    (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) (L : ℕ) :
-    actTensor (T.blockOp L) (Kraus.block A L) = Kraus.block (actTensor T A) L := by
-  funext x
-  rw [actTensor_apply, Kraus.block_apply, evalWord_actTensor]
-  congr 1
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  rw [MPOTensor.blockOp_apply_eq_evalWord, Kraus.block_apply]
-
-/-- Blocking a product of MPO tensors commutes with `mulTensor`. -/
-theorem mulTensor_blockOp {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
-    (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) (L : ℕ) :
-    mulTensor (M.blockOp L) (N.blockOp L) = (mulTensor M N).blockOp L := by
-  funext ⟨x, z⟩
-  rw [mulTensor_apply, MPOTensor.blockOp_apply_eq_evalWord, evalWord_mulTensor]
-  congr 1
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  rw [MPOTensor.blockOp_apply_eq_evalWord, MPOTensor.blockOp_apply_eq_evalWord]
-
-private theorem evalWord_reindexPhysical {α β : Type*} {D : ℕ}
-    (f : α → β) (A : MPTensor β (Fin D)) (w : List α) :
-    Kraus.evalWord (Kraus.reindexPhysical f A) w = Kraus.evalWord A (w.map f) := by
-  induction w with
-  | nil => simp
-  | cons a w ih => simp [Kraus.reindexPhysical, ih]
-
-private theorem isInjective_block_reindexPhysical {α β : Type*} {D : ℕ}
-    (e : α ≃ β) (A : MPTensor β (Fin D)) (m : ℕ) (hA : Kraus.IsInjective (Kraus.block A m)) :
-    Kraus.IsInjective (Kraus.block (Kraus.reindexPhysical e A) m) := by
-  unfold Kraus.IsInjective at hA ⊢
-  have hfn : Kraus.block (Kraus.reindexPhysical e A) m =
-      Kraus.block A m ∘ (Equiv.arrowCongr (Equiv.refl (Fin m)) e) := by
-    funext s
-    simp only [Function.comp_def, Kraus.block_apply, evalWord_reindexPhysical, List.map_ofFn]
-    rfl
-  rw [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]
-  exact hA
-
-/-- Positive physical blocking preserves `GroupFamily.IsNormalRepresentation`. -/
-theorem isNormalRepresentation_block {G : Type} [Group G] {α : Type*} [Fintype α]
-    {F : GroupFamily G α} (hF : F.IsNormalRepresentation) {L : ℕ} (hL : 0 < L) :
-    (F.block L).IsNormalRepresentation where
-  isNormal g := by
-    obtain ⟨m, hm, hinj⟩ := (hF.isNormal g).block hL
-    refine ⟨m, hm, ?_⟩
-    rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
-    dsimp only [GroupFamily.block]
-    rw [MPTensor.blockOp_eq_reindexPhysical_block]
-    exact isInjective_block_reindexPhysical _ _ m hinj
-  operator_mul g h N hN := by
-    classical
-    simp only [GroupFamily.block]
-    rw [mpo_blockOp, mpo_blockOp, mpo_blockOp]
-    change
-      (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm) (mpo (F.tensor g) (N * L)) *
-        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
-          (mpo (F.tensor h) (N * L)) =
-        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
-          (mpo (F.tensor (g * h)) (N * L))
-    rw [← map_mul, hF.operator_mul g h (N * L) (Nat.mul_pos hN hL)]
-
 /-- Positive physical blocking preserves `FixesMPV`. -/
 theorem fixesMPV_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
     {T : MPTensor (α × α) (Fin D₁)} {A : MPTensor α (Fin D)}
@@ -103,7 +45,7 @@ theorem fixesMPV_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
   intro N hN
   ext σ
   rw [congrFun (mpo_mulVec_mpv (T.blockOp L) (Kraus.block A L) N) σ,
-    actTensor_blockOp_block, MPSTensor.mpv_block_eq_mpv_blockConfig,
+    ← blockOp_actTensor, MPSTensor.mpv_block_eq_mpv_blockConfig,
     MPSTensor.mpv_block_eq_mpv_blockConfig,
     ← congrFun (mpo_mulVec_mpv T A (N * L)) (Kraus.blockConfigEquiv α N L σ),
     congrFun (hfix (N * L) (Nat.mul_pos hN hL)) (Kraus.blockConfigEquiv α N L σ)]
@@ -139,7 +81,7 @@ theorem mpo_reindexPhysical_prodCongr {α β : Type*} {D : ℕ}
   simp only [mpo_apply, Matrix.reindex_apply, Matrix.submatrix_apply, mpoMatrixEntry,
     Equiv.arrowCongr_symm, Equiv.refl_symm, Equiv.symm_symm]
   congr 1
-  rw [← kraus_evalWord_ofFn_pair, ← kraus_evalWord_ofFn_pair, evalWord_reindexPhysical]
+  rw [← kraus_evalWord_ofFn_pair, ← kraus_evalWord_ofFn_pair, Kraus.evalWord_reindexPhysical]
   congr 1
   rw [List.map_ofFn]
   rfl
@@ -170,13 +112,13 @@ theorem isNormalRepresentation_blockFin {G : Type} [Group G] {d : ℕ}
     {F : GroupFamily G (Fin d)} (hF : F.IsNormalRepresentation) {L : ℕ} (hL : 0 < L) :
     (groupFamilyBlockFin F L).IsNormalRepresentation where
   isNormal g := by
-    obtain ⟨m, hm, hinj⟩ := (isNormalRepresentation_block hF hL).isNormal g
+    obtain ⟨m, hm, hinj⟩ := (hF.block hL).isNormal g
     refine ⟨m, hm, ?_⟩
     rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
     dsimp only [groupFamilyBlockFin, GroupFamily.block] at hinj ⊢
-    exact isInjective_block_reindexPhysical _ _ m hinj
+    exact hinj.block_reindexPhysical _
   operator_mul g h N hN := by
-    have hblk := (isNormalRepresentation_block hF hL).operator_mul g h N hN
+    have hblk := (hF.block hL).operator_mul g h N hN
     simp only [groupFamilyBlockFin, GroupFamily.block] at hblk ⊢
     rw [mpo_reindexPhysical_prodCongr, mpo_reindexPhysical_prodCongr, mpo_reindexPhysical_prodCongr]
     let eN := (Equiv.arrowCongr (Equiv.refl (Fin N)) (blockFinEquiv d L).symm).symm
@@ -192,10 +134,10 @@ theorem isNormal_tensorBlockFin {d D : ℕ} {A : MPSTensor d D}
   obtain ⟨m, hm, hinj⟩ := hA.block hL
   refine ⟨m, hm, ?_⟩
   rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
-  exact isInjective_block_reindexPhysical _ _ m hinj
+  exact hinj.block_reindexPhysical _
 
 /-- `FixesMPV` transfers to `groupFamilyBlockFin` and `tensorBlockFin`. -/
-theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}
+theorem fixesMPV_blockFin {G : Type} {d D : ℕ}
     {F : GroupFamily G (Fin d)} {A : MPSTensor d D} {g : G}
     (hfix : FixesMPV (F.tensor g) A) {L : ℕ} (hL : 0 < L) :
     FixesMPV ((groupFamilyBlockFin F L).tensor g) (tensorBlockFin A L) := by
@@ -203,14 +145,14 @@ theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}
   ext σ
   rw [congrFun (mpo_mulVec_mpv ((groupFamilyBlockFin F L).tensor g) (tensorBlockFin A L) N) σ]
   simp only [groupFamilyBlockFin, tensorBlockFin, actTensor_reindexPhysical_prodCongr,
-    actTensor_blockOp_block, MPTensor.mpv_reindexPhysical]
+    ← blockOp_actTensor, MPTensor.mpv_reindexPhysical]
   have h1 := congrFun (fixesMPV_blockOp_block hfix hL N hN) ((blockFinEquiv d L).symm ∘ σ)
   rw [congrFun (mpo_mulVec_mpv ((F.tensor g).blockOp L) (Kraus.block A L) N) _,
-    actTensor_blockOp_block] at h1
+    ← blockOp_actTensor] at h1
   exact h1
 
 /-- `ActionData` transfers across `blockFin` with identical boundary matrices. -/
-def actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
+def actionDataBlockFin {G : Type} {d D : ℕ}
     {F : GroupFamily G (Fin d)} {A : MPSTensor d D} (ad : ActionData F A) (L : ℕ) :
     ActionData (groupFamilyBlockFin F L) (tensorBlockFin A L) where
   V := ad.V
@@ -223,8 +165,8 @@ def actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
           ((F.tensor g).blockOp L))
         (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w * ad.W g =
       Kraus.evalWord (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L)) w
-    rw [actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
-      evalWord_reindexPhysical, evalWord_reindexPhysical, Kraus.evalWord_block,
+    rw [actTensor_reindexPhysical_prodCongr, ← blockOp_actTensor,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
       Kraus.evalWord_block]
     exact (ad.isReduction g).evalWord _
 
@@ -248,10 +190,10 @@ def fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
         (Kraus.reindexPhysical
           (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
           ((F.tensor (g * h)).blockOp L)) w
-    rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
-      evalWord_reindexPhysical, evalWord_reindexPhysical,
+    rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical,
       MPTensor.blockOp_eq_reindexPhysical_block, MPTensor.blockOp_eq_reindexPhysical_block,
-      evalWord_reindexPhysical, evalWord_reindexPhysical, Kraus.evalWord_block,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
       Kraus.evalWord_block]
     exact (fd.isReduction g h).evalWord _
 
@@ -291,9 +233,9 @@ theorem lSymbol_actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
               (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
               ((F.tensor h).blockOp L)))
           (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w = _
-      rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
-        actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
-        evalWord_reindexPhysical, Kraus.evalWord_block]
+      rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor,
+        actTensor_reindexPhysical_prodCongr, ← blockOp_actTensor,
+        Kraus.evalWord_reindexPhysical, Kraus.evalWord_block]
     rw [hact, hfuse, hword]
     refine hN₀ _ ?_
     rw [List.length_flatMap]

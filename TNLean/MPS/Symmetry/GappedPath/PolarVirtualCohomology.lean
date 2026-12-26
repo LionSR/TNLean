@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
-import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 
 /-!
 # Virtual cohomology along the symmetric polar deformation
@@ -22,6 +27,8 @@ exact symmetry of the periodic MPS vectors.
 gap are proved in the single-block, one-site injective case. The several-block
 case is documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -49,7 +56,7 @@ theorem exists_unitary_virtualRep_polarDeformation
   obtain ⟨X, hX⟩ := exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
     A hA hNorm U hSym
   obtain ⟨ω, ρ, hρX, _⟩ := exists_projectiveRepresentation_of_virtual_covariance
-    A hA ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)
+    A hA.isNormal ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)
     (fun g => Unitary.toUnits (X g)) (fun g i => congrFun (hX g) i)
   refine ⟨ω, ρ, ?_, ?_⟩
   · intro g
@@ -59,40 +66,6 @@ theorem exists_unitary_virtualRep_polarDeformation
     rw [hρX, inv_inv]
     exact congrFun (rotatePhysical_polarDeformation_of_unitary_covariance hA
       (U g) (X g) (SetLike.coe_mem _) (SetLike.coe_mem _) (hX g) γ) i
-
-/-- Any virtual representations chosen at the endpoints of the symmetric
-polar path have cohomologous factor systems. Source: arXiv:1010.3732,
-Sections II.C and II.F.2, preservation of the virtual class on passing to
-isometric form. -/
-theorem cohomologousTo_polarIsometricTensor_of_isInjective_unital
-    {G : Type} [Group G] {d D : ℕ} [NeZero D]
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.mapLM A 1 = 1)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
-    (hSym : IsOnSiteSymmetric A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U))
-    {ω₀ ω₁ : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D) ω₁)
-    (hρ₀ : ∀ g i, twistedTensor (polarIsometricTensor A)
-      ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
-      (ρ₀.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * polarIsometricTensor A i *
-        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-    (hρ₁ : ∀ g i, twistedTensor A
-      ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
-      (ρ₁.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
-        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :
-    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D))) =
-    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D))) := by
-  obtain ⟨ω, ρ, _, hρ⟩ := exists_unitary_virtualRep_polarDeformation A hA hNorm U hSym
-  have h₀ := cohomologousTo_of_isInjective (polarIsometricTensor A)
-    (by simpa using isInjective_polarDeformation hA (γ := 0) (by simp))
-    _ (NeZero.pos D) (ρ₁ := ρ) (ρ₂ := ρ₀)
-    (by simpa using hρ 0) hρ₀
-  have h₁ := cohomologousTo_of_isInjective A hA _ (NeZero.pos D)
-    (ρ₁ := ρ) (ρ₂ := ρ₁) (by simpa using hρ 1) hρ₁
-  exact h₁.trans h₀.symm
 
 /-- Preparation and polar deformation join the original parent to an
 isometric parent while retaining the original virtual cohomology class.
@@ -130,7 +103,7 @@ theorem exists_prepared_polarGappedInteractionPath_with_virtual_class
   obtain ⟨ω, ρ, hUnitary, hρ⟩ := exists_unitary_virtualRep_polarDeformation
     B hB hNorm U ((hSym.smul c).of_gaugeEquiv hGauge)
   refine ⟨B, c, ω, ρ, hc, hGauge, hB, hNorm, hParent, ?_, hUnitary, hρ, hPath⟩
-  exact cohomologousTo_of_smul_gaugeEquiv hB _ c hGauge ρA ρ hρA
+  exact cohomologousTo_of_smul_gaugeEquiv hB.isNormal _ c hGauge ρA ρ hρA
     (by simpa using hρ 1)
 
 end MPSTensor

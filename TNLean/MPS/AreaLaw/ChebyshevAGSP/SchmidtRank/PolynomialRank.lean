@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.WindowFrequencyRank
-import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Algebra.Combinatorics.TwoWindowCounts
 
 /-!
 # The AKLV polynomial rank estimate from the original physical interactions
@@ -15,8 +19,8 @@ are actually summed into the exterior operators, and the uniform polynomial esti
 is applied to this unchanged Hamiltonian. The numerical constant is universal.
 Zero degree and odd window lengths are included.
 
-**Local fix (count):** The commuting-gap coefficient uses the correction documented at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+**Local fix (count):** The commuting-gap coefficient and the rank proof use the corrected count
+documented at https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 586--663.
 This module proves an explicit constant bound with base `q * (ell + 1)`;
@@ -30,12 +34,11 @@ shrinking bound are combined with the spatial rank estimate for that same polyno
 of that same Hamiltonian. No approximate ground-space projector or rank estimate is
 supplied as an input.
 
-**Local fix (count):** The rank proof uses the corrected commuting-gap count recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
-
 Source: AKLV, arXiv:1301.1162v1, Section 4, Lemmas 4.1 and 4.2, lines 530--663.
 The hard-truncation robustness theorem and subsequent entropy arguments are separate.
 -/
+
+@[expose] public section
 
 section
 
@@ -97,7 +100,7 @@ theorem operatorSchmidtRank_aklv_polynomial_le {L q a s ell : ℕ}
     H' hH' HL' HR' hL' hR' P hP
   have hcut : a + b + m / 2 = a + s / 2 := by omega
   rw [← hG, hcut] at hrank
-  exact hrank.trans (Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1)) hexp)
+  exact hrank.trans (Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1)) hexp)
 
 /-- The maximum-form AKLV exponent for positive degree, with a universal explicit
 constant. AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`). -/
@@ -114,7 +117,7 @@ theorem operatorSchmidtRank_aklv_polynomial_le_max {L q a s ell : ℕ}
       (Polynomial.aeval (HL + (∑ j, H j) + HR) P)) ≤
       (q * (ell + 1)) ^ (48 * max (ell / s) (Nat.sqrt ell)) := by
   refine (operatorSchmidtRank_aklv_polynomial_le hq hs hspace H hH HL HR hL hR P hP).trans ?_
-  apply Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1))
+  apply Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1))
   have hn : 1 ≤ Nat.sqrt ell := Nat.sqrt_pos.mpr (by omega)
   have h1 := le_max_left (ell / s) (Nat.sqrt ell)
   have h2 := le_max_right (ell / s) (Nat.sqrt ell)
@@ -147,8 +150,8 @@ theorem operatorSchmidtRank_aklv_polynomial_le_source_base {L q a s ell : ℕ}
     rw [← pow_mul]
     congr 1
     omega
-  · have hq1 : q = 1 := by nlinarith
-    have hell1 : ell = 1 := by nlinarith
+  · have hq1 : q = 1 := by nlinarith only [hq, hell, hlarge]
+    have hell1 : ell = 1 := by nlinarith only [hq, hell, hlarge]
     subst q
     subst ell
     rw [operatorSchmidtRank_eq_rank_realignment]
@@ -213,6 +216,19 @@ theorem exists_aklv_chebyshev_filter {L q a s : ℕ}
     (p.map (algebraMap ℝ ℂ)) hdegreeMap
   rw [← hmap] at hrank
   exact ⟨p, hdegree, hp0, hfix, herror, hrank, horth⟩
+
+/-- Shortening a window of length at least six by two sites at most doubles the number of windows
+that fit, up to one. -/
+theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
+    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
+  have hrem : ell < (ell / s + 1) * s :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
+  have hs' : s ≤ 2 * (s - 2) := by omega
+  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
+    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
+  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
+  omega
 
 end TNLean.MPS.AreaLaw
 

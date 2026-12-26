@@ -1,9 +1,14 @@
 \section{Natural coordinates for physical interval operators}
 
-The following identities give the coordinate and placement steps supporting
-\cite[Proposition~5.7]{Arad2016RigorousRG}. All endpoints and dimensions below
-are nonnegative integers. Intervals are half-open and intersected with the
-finite chain. Subtraction of natural numbers is truncated at zero.
+Coordinates and placements for \cite[Proposition~5.7]{Arad2016RigorousRG}. All
+endpoints and dimensions are nonnegative integers. Intervals are half-open and
+intersected with the finite chain. Subtraction of natural numbers is truncated at
+zero.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{L-1}}{mpo, gray}
+    \tndeclare{C}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[Increasing coordinates on an interval]
     \label{def:physical_interval_increasing_coordinates}
@@ -85,7 +90,12 @@ finite chain. Subtraction of natural numbers is truncated at zero.
         \end{cases}
         \label{eq:physical_interval_identity_extension}
     \end{align}
-    The virtual space remains the supplied $B$-dimensional space.
+    The virtual space remains $B$-dimensional. Outside
+    $[a,a+L)$ the bond passes the sites; for $a=2$ and $T=L+3$, closed by a
+    matrix $C$,
+    \begin{tnmath}
+        \[ \tn[trace]{ C & + & + & A_0 & A_1 & \cdots & A_{L-1} & + } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reading a nested physical interval in natural coordinates]
@@ -111,11 +121,8 @@ finite chain. Subtraction of natural numbers is truncated at zero.
 \begin{proof}\leanok
     When the two physical configurations agree outside the core interval,
     all exterior letters are identities, and the ordered product is the
-    original core product. Otherwise one exterior letter is zero. This
-    is exactly the canonical extension of the core operator. Composition
-    of the increasing interval inclusions gives the stated physical
-    placement, and reading along the inverse increasing coordinates
-    recovers its natural matrix.
+    core product. Otherwise one exterior letter is zero. This is the extension of the
+    core operator by the identity.
 \end{proof}
 
 \begin{lemma}[A physical complement operator as a retained matrix]
@@ -135,8 +142,6 @@ finite chain. Subtraction of natural numbers is truncated at zero.
         K_{\rm ret}\otimes I_{q^L}.
         \label{eq:physical_interval_retained_matrix}
     \end{align}
-    The retained matrix is obtained from the supplied regional matrix
-    by this coordinate identification. No interior operator is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:retained_interval_coordinates}
@@ -165,7 +170,6 @@ finite chain. Subtraction of natural numbers is truncated at zero.
     The support hypothesis supplies a matrix on the interval coordinates.
     Pull it back along the increasing identification, represent that finite
     matrix by a trace chain, and transport the representation to its sites.
-    This supplies no efficient bond bound.
 \end{proof}
 
 \begin{lemma}[Inward effective cuts with a bounded collar]

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
@@ -24,8 +27,8 @@ This supplies a sufficient condition for the unit-support normalization used in
 GLM23 Appendix B, for an arbitrary operator tensor. The represented unit of a
 weak-Hopf representation need not be the identity at the injectivity length;
 its unit support is derived instead from the ideal structure of the state
-boundary space in `TNLean.MPS.Symmetry.WeakHopfParentAverage`. No weak Hopf
-algebra, integral, adjoint closure, or general block-injective classification
+boundary space in `TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage`. No weak
+Hopf algebra, integral, adjoint closure, or general block-injective classification
 is constructed here. In particular, \(Q_n\) is not asserted to be the ambient
 identity, a projection, or an adjoint-preserving representation at every length.
 
@@ -33,9 +36,11 @@ identity, a projection, or an adjoint-preserving representation at every length.
 
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:compatible`,
   lines 431--469; Section 5, lines 1236--1320; Appendix B, lines 2463--2466.
-* `docs/paper-gaps/glm23_wha_parent_completion.tex` records the remaining
-  weak-Hopf realization and averaging obligations.
+* `docs/paper-gaps/glm23_wha_parent_completion.tex` treats the
+  weak-Hopf average and the action of its unit on several blocks.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

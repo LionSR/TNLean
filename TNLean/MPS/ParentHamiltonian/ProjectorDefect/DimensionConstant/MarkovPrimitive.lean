@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
-import QICLean.Kraus.PrimitiveFixedPoint
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # The faithful primitive fixed point of the Markov example
@@ -18,6 +19,8 @@ The uniform density matrix is the stationary state of the doubly stochastic
 matrix-unit tensor. Its one-site injectivity and transfer spectrum give the
 complementary spectral gap required by the FNW estimates.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

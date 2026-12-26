@@ -1,0 +1,61 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{The Period of an Irreducible Transfer Map and the Bond Dimension in CPGSV21}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The statement}
+
+The review considers a block $A^i\in M_D(\mathbb C)$ whose transfer map
+$E(X)=\sum_iA^iXA^{i\dagger}$ is irreducible with spectral radius one. It states
+that the eigenvalues of modulus one have the form $e^{2\pi iq/p}$ with
+$\gcd(q,p)=1$, ``where $p$ is a divisor of $D$''
+\cite[line~1817]{Cirac2021Matrix}.
+
+\section{Counterexample}
+
+Let $D=3$ and
+\begin{align}
+    A^1 & =E_{01}, & A^2 & =E_{02}, &
+    A^3 & =\tfrac{1}{\sqrt2}E_{10}, & A^4 & =\tfrac{1}{\sqrt2}E_{20}.
+\end{align}
+Then $\sum_iA^{i\dagger}A^i=\mathbf 1$ and
+\begin{align}
+    E(X) & =\operatorname{diag}\Bigl(X_{11}+X_{22},\;\tfrac12X_{00},\;\tfrac12X_{00}\Bigr).
+    \label{eq:cpgsv21_period_transfer}
+\end{align}
+The fixed points are the multiples of $\operatorname{diag}(2,1,1)>0$, so $E$ is
+irreducible. By~(\ref{eq:cpgsv21_period_transfer}) $E^3=E$, and
+$E(Z)=-Z$ for $Z=\operatorname{diag}(2,-1,-1)$. The eigenvalues of modulus one are
+therefore exactly $1$ and $-1$. The period is $2$, which does not divide
+$3$.\footnote{Formal declaration in \doclink{TNLean/MPS/Examples/Neel}:
+    \leanid{MPSTensor.alternatingThreeTensor_isPeriodic}.}
+
+\section{What holds}
+
+The period satisfies $p\leq D$, because the cyclic projections
+$P_1,\dots,P_p$ are nonzero and sum to the identity.\footnote{Formal declaration
+    in \doclink{TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/PeriodicSectorDecomposition}:
+    \leanid{MPSTensor.IsPeriodic.period_le_bondDim}.}
+If $E$ is in addition both unital and trace preserving, the projections have equal
+rank and $p$ divides $D$. An irreducible map can be brought to either normalization
+by a gauge transformation, but in general not to both at once.
+
+The argument of the review only uses that blocking $p$ sites, with $p$ finite,
+gives primitive transfer maps, so nothing that follows is affected.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

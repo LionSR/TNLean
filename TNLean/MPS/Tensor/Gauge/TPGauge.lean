@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.Tensor.Defs
+module
+
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # MPS bridges for Kraus gauges
@@ -12,6 +15,8 @@ import TNLean.MPS.Tensor.Defs
 This file records the genuine `GaugeEquiv` and `SameMPV` consequences of the
 generic TP and unital gauge constructions.
 -/
+
+@[expose] public section
 
 open MPTensor
 

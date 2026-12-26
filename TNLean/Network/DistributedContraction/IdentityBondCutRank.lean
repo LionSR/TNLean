@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.WholeGroupNetwork
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import TNLean.Network.DependentBond.DependentNetworkColumn
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import TNLean.Network.DependentBond.WholeGroupNetwork
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import TNLean.Network.DependentBond.DependentNetworkColumn
 
 /-!
 # Cut ranks of heterogeneous identity-bond networks
@@ -31,6 +32,8 @@ and crossing-link contraction in `part2b_mps_protocol.tex`, lines 587–604; pol
 manuscript, Lemma 8.1 `lem:columns`, `07-assembly.tex`, lines 67–94. The finite-coordinate
 factorization is the one already proved in `WholeGroup.flattening_contraction`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -59,7 +62,7 @@ theorem flattening_network_one_eq_mul
 /-- The cut rank of an identity-bond network is at most the product of the actual crossing
 alphabet sizes. The alphabet of each tagged crossing edge occurs once.
 Source: the one-dimensional note, Part II, proof of Theorem B, lines 597–604. -/
-theorem rank_flattening_network_one_le [∀ v, Fintype (P v)]
+theorem rank_flattening_network_one_le [∀ v, Finite (P v)]
     (A : (v : V) → LocalConfig tail head D v → P v → ℂ) (S : Finset V) :
     (WholeGroup.flattening (network tail head D A (fun _ ↦ 1)) S).rank ≤
       ∏ e : {e // WholeGroup.IsLink tail head S Sᶜ e}, Fintype.card (D e) := by
@@ -114,7 +117,7 @@ open Classical in
 /-- Every actual product-basis column has cut rank bounded by the product of the alphabets
 of its tagged crossing star and sample links, with no change in physical dimensions.
 Source: the one-dimensional note, Part II, proof of Theorem B, lines 587–604. -/
-theorem rank_flattening_contractedOperator_column_le [∀ p, Fintype (Out p)]
+theorem rank_flattening_contractedOperator_column_le [∀ p, Finite (Out p)]
     (c : (g : Gate) → Label g → ℂ)
     (T : (p : Party) → GateLabelsAt gates participants Label p →
       (SampleAt gates participants p → Fin k) → Matrix (Out p) (In p) ℂ)

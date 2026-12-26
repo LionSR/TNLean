@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # The fixed-point state of a tensor in canonical form
@@ -18,7 +20,7 @@ normal positive part `P_j` by its fixed point `P_{j,∞}` and obtain the state
 `⟨ω_j|ω_{j'}⟩ = δ_{jj'}` of the pairs, which makes `W : |j⟩ ↦ |ω_j⟩` an isometry and
 gives the GHZ form `|Ω'⟩ = W^{⊗M} |χ_M⟩` of eq. (19).
 
-`TNLean.MPS.Preparation.NonNormalFixedPoint` states these objects for an arbitrary pair
+`TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint` states these objects for an arbitrary pair
 family and takes the local orthogonality as a hypothesis. This file makes one instance of
 these objects for a canonical form: the pairs are the fixed-point pairs of the blocks of a
 sector decomposition, each embedded in the bond space of the assembled tensor on the
@@ -41,8 +43,8 @@ basis-of-normal-tensors, or gauge condition on its blocks.
   parameter of the construction; the intended instance is the positive definite,
   unit-trace right fixed point of the transfer map of `A_j` in the gauge of eq.
   `eq:Ek_decomp`, but nothing here ties `σ_j` to `A_j`. Its pair is `fixedPointPair σ_j`
-  (see `TNLean.MPS.Preparation.FixedPointPairs` for the vectorization convention). The
-  only properties used are `σ_j ≥ 0` and `Tr σ_j = 1`.
+  (see `TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState` for the vectorization
+  convention). The only properties used are `σ_j ≥ 0` and `Tr σ_j = 1`.
 * **The embedding.** The source calls the pairs vectors of `ℂ^{D²}`, the physical space of
   the positive part `P` of the blocked tensor, which is the bond space `ℂ^D ⊗ ℂ^D` of `A`,
   but does not say where the pair of block `j` sits when `m_j > 1`. Here the pair of
@@ -65,9 +67,9 @@ arbitrary family.
 
 Neither the block form of eq. (S5) nor the error estimate is formalized here.
 
-`TNLean.MPS.Preparation.CanonicalFixedPoint` identifies these matrices with the unique
+`TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint` identifies these matrices with the unique
 normalized faithful fixed points of the actual BNT canonical blocks.
-`TNLean.MPS.Preparation.CanonicalOneCopyState` uses the corrected coefficients at `N = qM`
+`TNLean.MPS.Preparation.BlockSum.CanonicalOneCopyState` uses the corrected coefficients at `N = qM`
 and proves the exact physical-vector identity for the assembled canonical tensor.
 
 ## Main declarations
@@ -93,6 +95,8 @@ and proves the exact physical-vector identity for the assembled canonical tensor
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, eqs. (19), (S2), (S4), (S5), (S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

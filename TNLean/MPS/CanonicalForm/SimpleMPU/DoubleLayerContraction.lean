@@ -3,17 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Double-layer blocking and mixed physical contractions
@@ -36,6 +35,8 @@ order; see `docs/paper-gaps/mpu_one_letter_mixed_residual_trace.tex`. Applies to
 `IsMPU.trace_residualSlice_doubleLayerTensor_eq_zero`,
 `IsMPU.trace_prod_mixedResidualFactor_doubleLayerTensor_eq_zero_of_pos`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -320,13 +321,13 @@ private theorem residualSlice_eq_contractPhysical_sub_trace [Fintype α] [Decida
   rw [mul_comm (Matrix.trace X)]
 
 /-- Residual slices are exactly contractions against traceless physical matrices. -/
-theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ} [NeZero d]
+theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ}
     (W : MPOTensor d D) (X : Matrix (Fin d) (Fin d) ℂ) :
     residualSlice W X = contractPhysical W (Matrix.tracelessPart X) := by
   simpa [Matrix.tracelessPart, Fintype.card_fin] using
     residualSlice_eq_contractPhysical_sub_trace W X
 
-/-- Source-facing `WIsom` decomposition. There is a physical basis `σ` with a
+/-- The `WIsom` decomposition. There is a physical basis `σ` with a
 distinguished identity vector and traceless remaining vectors, and virtual
 coefficients `S`, such that every double-layer letter is the identity term
 plus the residual basis terms. The coefficients are constructed by contracting
@@ -359,7 +360,7 @@ theorem exists_identity_add_traceless_decomposition {d : ℕ} [NeZero d]
     · subst a
       rw [he, Matrix.trace_one, Fintype.card_fin, ite_eq_left rfl]
       field_simp [Nat.cast_ne_zero.mpr (NeZero.ne d)]
-    · rw [htr a hae, mul_zero, ite_eq_right (Ne.symm hae)]
+    · rw [htr a hae, mul_zero, ite_eq_right hae]
   have hSe : S e = normalizedDiagonal W := by
     simp only [S, hτe, normalizedDiagonal, Fintype.card_fin]
     change contractPhysicalLinear W (((d : ℂ)⁻¹) • 1) = _

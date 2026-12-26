@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
 import QICLean.Spectral.Eigenvalue.CompactSVD
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Endpoint normalizations of OBC cut factors
@@ -25,6 +26,8 @@ It also contains the following results.
 * `MPSPreparation.exists_weightedSchmidtCutBasis`, `MPSPreparation.exists_canonicalCutBasisFamily`:
   weighted Schmidt bases at the physical cuts of an open chain.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -178,76 +181,47 @@ theorem exists_weightedSchmidtCutBasis {d N : ℕ} (ψ : (Fin N → Fin d) → �
   let M := cutMatrix (interval N 0 k) ψ
   let S := Classical.choice (Matrix.exists_compactSVD M)
   let F := S.Vᴴ * S.diagonal
-  let T := S.inverseDiagonal * S.V
-  have hTF : T * F = 1 := by
-    calc
-      T * F = S.inverseDiagonal * (S.V * S.Vᴴ) * S.diagonal := by
-        simp only [T, F, Matrix.mul_assoc]
-      _ = 1 := by
-        rw [S.V_mul_conjTranspose, Matrix.mul_one, S.inverseDiagonal_mul_diagonal]
   have hM : M = F * S.U := S.factorization_diagonal
   have hF : F = M * S.Uᴴ := by
-    calc
-      F = F * (S.U * S.Uᴴ) := by rw [S.U_mul_conjTranspose, Matrix.mul_one]
-      _ = (F * S.U) * S.Uᴴ := (Matrix.mul_assoc _ _ _).symm
-      _ = M * S.Uᴴ := congrArg (fun X ↦ X * S.Uᴴ) hM.symm
-  have hmem : ∀ q, F.col q ∈ cutColumnSpace ψ k := by
-    intro q
+    refine Eq.trans ?_ (congrArg (· * S.Uᴴ) hM).symm
+    simp only [Matrix.mul_assoc, S.U_mul_conjTranspose, Matrix.mul_one]
+  have hmem (q) : F.col q ∈ cutColumnSpace ψ k := by
     rw [cutColumnSpace, ← Matrix.range_mulVecLin]
-    refine ⟨S.Uᴴ.col q, ?_⟩
-    change M *ᵥ S.Uᴴ.col q = F.col q
-    rw [← Matrix.col_mul_eq_mulVec_col, ← hF]
-  let b : Fin (cutRank (interval N 0 k) ψ) → cutColumnSpace ψ k :=
-    fun q ↦ ⟨F.col q, hmem q⟩
-  have hinj : Function.Injective F.mulVec := by
-    intro x y hxy
-    have h := congrArg T.mulVec hxy
-    simpa only [Matrix.mulVec_mulVec, hTF, Matrix.one_mulVec] using h
-  have hli : LinearIndependent ℂ b :=
-    LinearIndependent.of_comp (cutColumnSpace ψ k).subtype
-      (Matrix.mulVec_injective_iff.mp hinj)
+    exact ⟨S.Uᴴ.col q, by rw [hF, Matrix.col_mul_eq_mulVec_col]; rfl⟩
+  let b : Fin (cutRank (interval N 0 k) ψ) → cutColumnSpace ψ k := fun q ↦ ⟨F.col q, hmem q⟩
+  have hTF : S.inverseDiagonal * S.V * F = 1 := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc S.V, S.V_mul_conjTranspose, Matrix.one_mul,
+      S.inverseDiagonal_mul_diagonal]
+  have hinj : Function.Injective F.mulVec := fun x y hxy ↦ by
+    simpa only [Matrix.mulVec_mulVec, hTF, Matrix.one_mulVec] using
+      congrArg (S.inverseDiagonal * S.V).mulVec hxy
+  have hli : LinearIndependent ℂ b := LinearIndependent.of_comp (cutColumnSpace ψ k).subtype
+    (Matrix.mulVec_injective_iff.mp hinj)
   let B := basisOfLinearIndependentOfCardEqFinrank' b hli
     (by simp only [Fintype.card_fin, finrank_cutColumnSpace])
-  have hB : ∀ q, (B q).val = F.col q := by
-    intro q
-    change ((basisOfLinearIndependentOfCardEqFinrank' b hli _) q).val = F.col q
-    rw [coe_basisOfLinearIndependentOfCardEqFinrank']
-  have hrepr : ∀ v,
-      B.equivFun ⟨M.col v, Submodule.subset_span ⟨v, rfl⟩⟩ = S.U.col v := by
-    intro v
-    let c : Fin (cutRank (interval N 0 k) ψ) → ℂ := fun q ↦ S.U q v
-    have hsum : (⟨M.col v, Submodule.subset_span ⟨v, rfl⟩⟩ : cutColumnSpace ψ k)
-        = ∑ q, c q • B q := by
-      apply Subtype.val_injective
-      funext u
-      simp only [Submodule.coe_sum, Submodule.coe_smul, hB, Finset.sum_apply, Pi.smul_apply,
-        smul_eq_mul, c]
-      change M u v = ∑ q, S.U q v * F u q
-      rw [congrFun (congrFun hM u) v, Matrix.mul_apply]
-      exact Finset.sum_congr rfl fun q _ ↦ mul_comm _ _
-    rw [hsum, B.equivFun_apply]
-    exact B.repr_sum_self c
+  have hB (q) : (B q).val = F.col q := by
+    simp only [B, coe_basisOfLinearIndependentOfCardEqFinrank', b]
+  have hrepr (v) : B.equivFun ⟨M.col v, Submodule.subset_span ⟨v, rfl⟩⟩ = S.U.col v := by
+    let c : Fin (cutRank (interval N 0 k) ψ) → ℂ := S.U.col v
+    refine ((B.equivFun.symm_apply_eq (x := c)).mp ?_).symm
+    rw [B.equivFun_symm_apply]
+    apply Subtype.val_injective
+    funext u
+    simp only [Submodule.coe_sum, Submodule.coe_smul, hB, Finset.sum_apply, Pi.smul_apply,
+      smul_eq_mul, Matrix.col_apply]
+    rw [congrFun (congrFun hM u) v, Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun q _ ↦ mul_comm _ _
   refine ⟨B, S.singularValues, S.singularValues_pos, ?_, ?_⟩
   · intro F₀
-    have hBF : F₀ = F := by
-      funext u q
-      exact congrFun (hB q) u
-    rw [hBF]
-    calc
-      Fᴴ * F = S.diagonal * (S.V * S.Vᴴ) * S.diagonal := by
-        simp only [F, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          S.diagonal_posDef.isHermitian.eq, Matrix.mul_assoc]
-      _ = Matrix.diagonal (fun q ↦ (S.singularValues q : ℂ) ^ 2) := by
-        rw [S.V_mul_conjTranspose, Matrix.mul_one, Matrix.CompactSVD.diagonal,
-          Matrix.diagonal_mul_diagonal]
-        congr 1
-        funext q
-        exact (pow_two _).symm
+    rw [show F₀ = F from funext fun u ↦ funext fun q ↦ congrFun (hB q) u]
+    change (S.Vᴴ * S.diagonal)ᴴ * (S.Vᴴ * S.diagonal) = _
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
+      ← Matrix.mul_assoc S.V, S.V_mul_conjTranspose, Matrix.one_mul,
+      S.diagonal_posDef.isHermitian.eq, Matrix.CompactSVD.diagonal, Matrix.diagonal_mul_diagonal]
+    simp only [pow_two]
+    rfl
   · intro G₀
-    have hG : G₀ = S.U := by
-      funext q v
-      exact congrFun (hrepr v) q
-    rw [hG]
+    rw [show G₀ = S.U from funext fun q ↦ funext fun v ↦ congrFun (hrepr v) q]
     exact S.U_mul_conjTranspose
 
 end MPSPreparation

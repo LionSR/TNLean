@@ -1,6 +1,14 @@
 \section{Entanglement bounds on finite graphs}%
 \label{sec:peps_region_entanglement_bound}
 
+\begin{tntensors}
+    \tndeclare{V}{gate, blue, up, down}
+    \tndeclare{G_0^{-1}}{gate, orange}
+    \tndeclare{V^\dagger}{gate, blue, up, down}
+    \tndeclare{X_R}{mps, blue, left=none}
+    \tndeclare{X_{R^c}}{mps, gray, right=none}
+\end{tntensors}
+
 \begin{lemma}[Crossing-bond rank and entropy bounds]%
     \label{thm:peps_region_boundary_entanglement_bound}
     \lean{TNLean.PEPS.bondDim_pos_of_stateCoeff_ne_zero,
@@ -11,8 +19,11 @@
     \leanok
     \uses{def:peps_normalized_region_reduced_density}
     Let a PEPS on a finite graph have virtual dimension $D_e$ on
-    edge $e$, and let $R$ be any region. Its unnormalized reduced
-    density satisfies
+    edge $e$, and let $R$ be any region, such as the blue one, with $\partial R$ in red:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : region, blue, label=none, pad=.3 \on (0,0)..(1,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (1,1), (0,0) \\ \wire (2,1.4), (3,1), (3,0), (2,-.4) \\ \wire (2,1.4), (3,0) \\ \wire (1,1), (2,1.4) : red, heavy \\ \wire (1,0), (3,1) : red, heavy \\ \wire (1,0), (2,-.4) : red, heavy \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1), (2,1.4), (2,-.4), (3,1), (3,0) \\ R : text \at (-.75,.5) } \]
+    \end{tnmath}
+    Its unnormalized reduced density satisfies
     \[
         \operatorname{rank}\rho_R\leq
         \prod_{e\in\partial R}D_e.
@@ -31,15 +42,45 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The reduced-density range lies in the span of the open-region
-    tensors, indexed by the crossing-bond configurations. That
-    span has dimension at most $\prod_{e\in\partial R}D_e$.
-    Normalization preserves the range when the vector is nonzero.
-    The entropy of a trace-one positive operator is at most the
-    logarithm of its rank. Monotonicity of the logarithm and
-    the logarithm-of-product identity yield the entropy bound.
-    If any bond dimension vanished, every virtual contraction
-    would be an empty sum, contradicting nonvanishing.
+    Only the crossing bonds join the tensors of $R$ to those of $R^c$:
+    \begin{tnmath}
+        \[ \ket\psi=\tn[gap=2.2, bond[red,heavy]]{ X_R : up[heavy]=R & X_{R^c} : up[heavy]=R^c \\ \partial R \wire X_R, X_{R^c} } \]
+    \end{tnmath}
+    so the range of $\rho_R$ lies in the span of
+    $\prod_{e\in\partial R}D_e$ vectors. The entropy of a positive operator
+    of trace one is at most the logarithm of its rank. If a bond dimension
+    vanished, the contraction would be an empty sum and the vector zero.
+\end{proof}
+
+\begin{theorem}[The area law for mixed PEPS]
+    \label{thm:mixed_peps_mutual_information_area_law}
+    \lean{ManyBody.stateMutualInformation_ancillaryTrace_le,
+        TNLean.PEPS.stateMutualInformation_mixedDensity_le_boundary}
+    \leanok
+    \uses{thm:peps_region_boundary_entanglement_bound}
+    Let the site tensors of a PEPS on a finite graph be completely positive maps from the
+    virtual to the physical space; that is, let the state be obtained from a pure PEPS,
+    with bond dimensions $D_e$, by tracing out one ancilla at every site. If the pure
+    vector is nonzero, the normalized state satisfies, for every region $R$ with
+    complement $R^c$,
+    \[
+        I(R:R^c)\leq2\sum_{e\in\partial R}\log D_e.
+    \]
+    For a common bond dimension $D$ this is the bound $2|\partial R|\log D$ of
+    \cite[Equation~(4)]{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The state is
+    \begin{tnmath}
+        \[ \tn[gap=2, bond[red,heavy]]{ X_R : up[heavy]=R, down & X_{R^c} : up[heavy]=R^c, down \\ \bar X_R : mps, blue, up, down[heavy]=R, left=none & \bar X_{R^c} : mps, gray, up, down[heavy]=R^c, right=none }\,, \]
+    \end{tnmath}
+    where the two vertical lines are the ancillas in $R$ and in $R^c$. The trace over them
+    is a product of a channel on $R$ and a channel on $R^c$,
+    so it does not increase the mutual information. For the normalized pure state the
+    two marginal entropies agree and the total entropy vanishes, so the mutual information
+    is $2S(\widehat\rho_R)$. Apply
+    Lemma~\ref{thm:peps_region_boundary_entanglement_bound}.
 \end{proof}
 
 \begin{lemma}[Physical-dimension bounds and trivial cuts]%
@@ -59,11 +100,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The reduced-density rank equals the rank of the physical
-    coefficient matrix across the cut. Its row and column
-    dimensions are $d^{|R|}$ and $d^{|R^c|}$. If all crossing
-    dimensions are one, the preceding entropy upper bound is zero;
-    nonnegativity gives equality.
+    The rank of $\rho_R$ is that of the $d^{|R|}\times d^{|R^c|}$
+    coefficient matrix across the cut. If all crossing dimensions are one,
+    the entropy bound of
+    Lemma~\ref{thm:peps_region_boundary_entanglement_bound} is zero.
 \end{proof}
 
 \subsection{Mixed ground-projector area laws and exact Gram-inverse projector}%
@@ -78,19 +118,17 @@
     on $\C^{A\times B}$ with marginals $\rho_A=\Tr_B(\rho)$ and
     $\rho_B=\Tr_A(\rho)$. The fixed-marginal max-information of $\rho$
     in bits is
-    \begin{align}
+    \begin{align*}
         I_{\max}(A:B)_\rho
          & =\inf\bigl\{\log_2\re\Tr(Y_B)
         : Y_B\ge0,\;\rho\le\rho_A\otimes Y_B\bigr\}.
-        \notag
-    \end{align}
+    \end{align*}
     When $\rho$ is Hermitian, the quantum mutual information of $\rho$
     in nats is (\cite[Chapter~8]{Wolf2012Quantum})
-    \begin{align}
+    \begin{align*}
         I(A:B)_\rho
          & =S(\rho_A)+S(\rho_B)-S(\rho).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Weyl-twirl domination and bipartite correlation bounds]%
@@ -175,11 +213,10 @@
         \item For any subspace $S\subseteq\C^{A\times B}$, writing
               $M_\phi:\C^B\to\C^A$ for the bipartite coefficient
               matrix of $\phi\in\C^{A\times B}$,
-              \begin{align}
+              \begin{align*}
                   \ran\bigl(\Tr_B(P_S)\bigr)
                    & =\sum_{\phi\in S}\ran(M_\phi).
-                  \notag
-              \end{align}
+              \end{align*}
         \item If $S=\spn\{\psi_i : i\in\kappa\}$ for a finite family
               $\{\psi_i\}_{i\in\kappa}\subset\C^{A\times B}$, then
               $\ran(\Tr_B(P_S))=\sum_{i\in\kappa}\ran(M_{\psi_i})$.
@@ -241,15 +278,13 @@
         \item Every nonzero coherent superposition $\psi\in S$ has
               normalized reduced density $\widehat\rho_{\psi,R}$
               satisfying
-              \begin{align}
+              \begin{align*}
                   0 & \le S(\widehat\rho_{\psi,R})
-                  \le\log|\kappa|+\sum_{e\in\partial R}\log D_e,
-                  \notag                           \\
+                  \le\log|\kappa|+\sum_{e\in\partial R}\log D_e,                           \\
                   \frac{S(\widehat\rho_{\psi,R})}{\log2}
                     & \le\log_2|\kappa|
                   +\sum_{e\in\partial R}\log_2 D_e.
-                  \notag
-              \end{align}
+              \end{align*}
     \end{enumerate}
 \end{theorem}
 
@@ -292,18 +327,14 @@
     below $W$ and $H$). Writing $\rho=\rho_{\ker H}^{(R)}$ for the
     cut reindexing of $(\dim\ker H)^{-1}P_{\ker H}$ and
     $\rho_R=\Tr_{R^c}(\rho)$,
-    \begin{align}
+    \begin{align*}
         \ran(\rho_R) & =\mc G_R,
-                     & \rank(\rho_R)                                   & =|G|^{2w+2h-1},
-        \notag                                                                              \\
-        0            & \le I_{\max}(R:R^c)_\rho\le2(2w+2h-1)\log_2|G|,
-        \notag                                                                              \\
-        0            & \le I(R:R^c)_\rho\le2(2w+2h-1)\log|G|,
-        \notag                                                                              \\
+                     & \rank(\rho_R)                                   & =|G|^{2w+2h-1},                                                                              \\
+        0            & \le I_{\max}(R:R^c)_\rho\le2(2w+2h-1)\log_2|G|,                                                                              \\
+        0            & \le I(R:R^c)_\rho\le2(2w+2h-1)\log|G|,                                                                              \\
         0            & \le S(\rho_R)\le(2w+2h-1)\log|G|,
                      & S_0(\rho_R)                                     & =(2w+2h-1)\log|G|.
-        \notag
-    \end{align}
+    \end{align*}
     Neither $G$-isometry nor spectral flatness is assumed. This
     combines the ground-space classification of
     \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} with the interior
@@ -351,16 +382,17 @@
     $V_{x,i}=\psi_i(x)$ and span $S=\spn\{\psi_i:i\in\kappa\}$.
     \begin{enumerate}
         \item The Gram matrix $G_0=V^\dagger V$ is positive definite.
-        \item The orthogonal projector onto $S$ satisfies
-              $P_S=V G_0^{-1}V^\dagger$.
+        \item The orthogonal projector onto $S$ is, with $\C^\kappa$ on the inner lines,
+              \begin{tnmath}
+                  \[ P_S=\tn{ V \\ G_0^{-1} \\ V^\dagger }\,. \]
+              \end{tnmath}
         \item The normalized subspace projector admits the
               outer-product expansion
-              \begin{align}
+              \begin{align*}
                   \rho_S
                    & =\frac{1}{|\kappa|}\sum_{i,j\in\kappa}
                   (G_0^{-1})_{ij}\ketbra{\psi_i}{\psi_j}.
-                  \notag
-              \end{align}
+              \end{align*}
     \end{enumerate}
     In particular, both identities hold for any linearly independent
     finite-graph PEPS basis $\{A_i\}_{i\in\kappa}$.

@@ -3,8 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Algebra.TracePowers
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # The approximation error of the log-depth preparation, normal case
@@ -48,29 +61,29 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
    `‖T^M - T_∞^M‖ ≤ c((1 + cδ)^M - 1)` (eqs. `final_eq` to `finished`), applied with
    `δ = K e^{-γ q/ξ}` from step 2 to the mixed transfer matrices `τ_{AB}` and `τ_{BB}` of `P_q`
    against `P_∞`.
-4. **Normalization.** `exists_norm_transferMatrix_pow_sub_le` calls the gap of step 1 at the
-   same rate `γ`; hence `c_N² = Tr E_A^N` differs from `1` by `O(e^{-γ N/ξ})` for every
-   `0 < γ < 1`. The triangle inequality of arXiv:2307.01696, proof of Lemma 1'(i), combines the
-   two errors. Since `N ≥ q` the normalization term is dominated by the overlap term; no
-   condition `q = o(N)` is needed.
+4. **Normalization.** `c_N² = Tr E_A^N` differs from `1` by at most `D² |λ₂|ᴺ` for `N ≥ 1`
+   (`abs_norm_mpvState_sq_sub_one_le_pow`), the exact rate `e^{-N/ξ}`; since `|λ₂| ≤ e^{-γ/ξ}`
+   for `|λ₂| ≤ 1`, this is also `O(e^{-γ N/ξ})`. The triangle inequality of arXiv:2307.01696,
+   proof of Lemma 1'(i), combines the two errors. Since `N ≥ q` the normalization term is
+   dominated by the overlap term; no condition `q = o(N)` is needed.
 5. **Second order.** This step is a project result. The error is at most
    `2 (‖φ_N‖² - |⟨φ'_N|φ_N⟩|²)`, which is of second order in `‖P_q - P_∞‖`. Since `τ_∞` is the
-   rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `1 - |α| = O(‖P_q - P_∞‖²)`,
-   and `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`. The trace of `(τ_∞ + Z)^M` is `1` up to
-   `O(M ‖Z‖²)` for `M ≥ 2` (`IsIdempotentElem.norm_trace_add_pow_sub_le_of_le`). This gives the
-   rate `e^{-2γ q/ξ}` for every `γ < 1`. The normalization is used at rate `γ` and
-   `N = Mq ≥ 2q`, and `M = 1` is a direct estimate. For comparison, arXiv:2606.24475, App. B4,
-   eq. (S52), bounds the trace linearly in the residual, which gives the rate `e^{-q/ξ}`. The
-   error observed numerically decays as `e^{-γ q/ξ}` with `γ ≈ 2` (arXiv:2307.01696,
-   Supplemental Material, discussion of Fig. S1; arXiv:2503.14645, eq. (4)).
+   rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `α` real and
+   `0 ≤ 1 - α = O(‖P_q - P_∞‖²)`. Hence `Tr τ_q^M` is `1` up to `O(M ‖P_q - P_∞‖²)` for `M ≥ 2`
+   (`IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq`). This gives the rate `e^{-2γ q/ξ}` for
+   every `γ < 1`. The normalization is used at rate `γ` and `N = Mq ≥ 2q`, and `M = 1` is a direct
+   estimate. For comparison, arXiv:2606.24475, App. B4, eq. (S52), bounds the trace linearly in
+   the residual, which gives the rate `e^{-q/ξ}`. The error observed numerically decays as `e^{-γ
+   q/ξ}` with `γ ≈ 2` (arXiv:2307.01696, Supplemental Material, discussion of Fig. S1;
+   arXiv:2503.14645, eq. (4)).
 
 ## Main declarations
 
-* `norm_pow_sub_pow_le_of_isIdempotentElem` (in `TNLean.Algebra.NormedRingTelescoping`) — the
+* `norm_pow_sub_pow_le_of_isIdempotentElem` (in `QICLean.Analysis.Norm.NormedRingTelescoping`) — the
   telescoping bound of step 3.
 * Steps 1 and 2 are `MPSTensor.exists_norm_transferMap_pow_sub_le` and
   `MPSTensor.exists_norm_polarPos_block_sub_le` in
-  `TNLean.MPS.Preparation.PositivePartRate`.
+  `TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate`.
 * `MPSTensor.exists_norm_trace_prod_range_transferMatrix_sub_one_le` — the telescoping
   estimate for a product of mixed transfer matrices, each near the idempotent `τ_∞`.
 * `MPSTensor.exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le` and its `O`-form
@@ -82,7 +95,7 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
   proof of Lemma 1'(i), as a statement about vectors.
 * Step 5 is `MPSTensor.exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq` (the overlap to
   second order, for `M ≥ 2`) and `MPSTensor.exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le`
-  (the case `M = 1`) in `TNLean.MPS.Preparation.SecondOrderOverlap`.
+  (the case `M = 1`) in `TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap`.
 * `MPSTensor.exists_approximationError_le` and its `O`-form
   `MPSTensor.exists_approximationError_le_mul` — the approximation error, Lemma 1'(i), at rate
   `2γ/ξ`.
@@ -98,6 +111,8 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
 * arXiv:2606.24475, App. B3, eqs. (S27)–(S32), and App. B4, eq. (S52).
 * arXiv:2503.14645, eq. (4).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -118,6 +133,12 @@ noncomputable def mixedTransferMatrixLeft (B : MPSTensor (D * D) D) :
     Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ →ₗ[ℂ]
       Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
   transferMatrixLM ∘ₗ mixedMapLMLeft B ∘ₗ ofPhysicalMatrixLM
+
+private theorem mul_mul_exp_mul_le {a k u : ℝ} (ha : 0 ≤ a) (hk : 0 ≤ k) (hu : 0 ≤ u) :
+    a * u * Real.exp (k * u) ≤ (a + k + 1) * u * Real.exp ((a + k + 1) * u) :=
+  mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) hu)
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith) hu)) (Real.exp_nonneg _)
+    (mul_nonneg (by linarith) hu)
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Telescoping bound for products of mixed transfer matrices.** In the setting of
@@ -148,7 +169,6 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
         ‖Matrix.trace ((List.range M).map X).prod - 1‖ ≤
           C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
             Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K₁, hK₁, hpos⟩ :=
     exists_norm_polarPos_block_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
   set Ψ := mixedTransferMatrixLeft (fixedPointTensor σ)
@@ -203,10 +223,8 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
           Real.exp (M * (c * (K₃ * K₁ * x ^ q))))) := by gcongr
     _ = K₄ * c * K * u * Real.exp (K * u) := by
         simp only [u, K]; ring_nf
-    _ ≤ (K₄ * c * K + K + 1) * u * Real.exp ((K₄ * c * K + K + 1) * u) := by
-        have hKC : K ≤ K₄ * c * K + K + 1 := by nlinarith [mul_nonneg (mul_nonneg hK₄ hc) hK]
-        have hKC' : K₄ * c * K ≤ K₄ * c * K + K + 1 := by linarith
-        gcongr
+    _ ≤ (K₄ * c * K + K + 1) * u * Real.exp ((K₄ * c * K + K + 1) * u) :=
+        mul_mul_exp_mul_le (mul_nonneg (mul_nonneg hK₄ hc) hK) hK hu
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Overlap of the positive part with the fixed point, as a complex number.** In the setting of
@@ -226,7 +244,6 @@ theorem exists_norm_mpvOverlap_polarPosTensor_sub_one_le (A : MPSTensor d D)
       ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M - 1‖ ≤
         C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
           Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨K, C, -, hC, hδ, h⟩ :=
     exists_norm_trace_prod_range_transferMatrix_sub_one_le A hN hA hσ htr hfix hlam hγ0 hγ
   refine ⟨C, hC, fun q M _ => ?_⟩
@@ -292,38 +309,53 @@ theorem exists_norm_transferMatrix_pow_sub_le (A : MPSTensor d D) (hN : Kraus.Is
   rw [Matrix.sub_apply, Matrix.sub_apply, ← transferMap_fixedPointTensor_apply hσ.posSemidef]
   rfl
 
-open scoped Matrix.Norms.L2Operator in
-/-- **Normalization.** In the setting of `exists_norm_transferMap_pow_sub_le`, the squared norm
-`c_N² = Tr E_A^N` of the periodic state satisfies `|c_N² - 1| ≤ K e^{-γ N/ξ}` for every
-`0 < γ < 1`.
+/-- **Normalization at the exact rate.** In the setting of `exists_norm_transferMap_pow_sub_le`,
+`|c_N² - 1| ≤ D² |λ₂|ᴺ` for every `N ≥ 1`. For `N ≥ 1`, `E_Aᴺ = P + (E_A - P)ᴺ` with `P` the
+fixed-point projection of trace one, so `c_N² - 1 = Tr (E_A - P)ᴺ` is a power sum of the
+eigenvalues of `E_A - P`, each of modulus at most `|λ₂|`. No Jordan factor enters.
 
 arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): `c_N = √(Tr E_A^N)` and
-`|c_N - 1| = O(e^{-N/ξ})`. -/
-theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
+`|c_N - 1| = O(e^{-N/ξ})`, where `e^{-1/ξ} = |λ₂|`. -/
+theorem abs_norm_mpvState_sq_sub_one_le_pow (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
     (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
     (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
-      |‖mpvState A N‖ ^ 2 - 1| ≤ K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  have := Matrix.neZero_of_trace_eq_one htr
-  obtain ⟨K₀, hK₀, hT⟩ := exists_norm_transferMatrix_pow_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
-  set trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
-  have htrace : ∀ G, ‖Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ G‖ ≤ ‖trL‖ * ‖G‖ := trL.le_opNorm
-  have hK₄ : 0 ≤ ‖trL‖ := norm_nonneg _
-  refine ⟨‖trL‖ * K₀, by positivity, fun N => ?_⟩
-  have hone : Matrix.trace (transferMatrix (Kraus.mapLM (fixedPointTensor σ))) = 1 := by
-    have h := trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor σ) 1
-    rwa [pow_one, mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h
-  have hc : (((‖mpvState A N‖ ^ 2 - 1 : ℝ)) : ℂ) =
-      Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ (transferMatrix (Kraus.mapLM A) ^ N -
-        transferMatrix (Kraus.mapLM (fixedPointTensor σ))) := by
-    rw [map_sub, Matrix.traceLinearMap_apply, Matrix.traceLinearMap_apply, hone,
-      trace_transferMatrix_transferMap_pow_eq_mpvOverlap, ← ofReal_norm_mpvState_sq]
-    push_cast
-    ring
-  rw [← Real.norm_eq_abs, ← Complex.norm_real, hc, mul_assoc]
-  exact (htrace _).trans (mul_le_mul_of_nonneg_left (hT N) hK₄)
+    {N : ℕ} (hN1 : 1 ≤ N) :
+    |‖mpvState A N‖ ^ 2 - 1| ≤ (D * D : ℕ) * ‖lam₂‖ ^ N := by
+  have htr' : σ.trace ≠ 0 := by simp [htr]
+  have : NeZero D := ⟨by rintro rfl; simp at htr⟩
+  have hNT := isNormalTensor_of_isNormal_leftCanonical A hN hA
+  have hpow := pow_eq_fixedPointProj_add_compl_pow (Kraus.mapLM A) htr'
+    (Kraus.isChannel_mapLM A hA).tp hfix hN1
+  have h := LinearMap.norm_trace_pow_le_of_spectrum_norm_le
+    (Kraus.mapLM A - fixedPointProj σ htr') (fun z hz =>
+      (norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj A hNT hA hσ htr' hfix hlam
+        (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)).2) N
+  have hc : (((‖mpvState A N‖ ^ 2 - 1 : ℝ)) : ℂ) = LinearMap.trace ℂ _
+      ((Kraus.mapLM A - fixedPointProj σ htr') ^ N) := by
+    rw [Complex.ofReal_sub, ofReal_norm_mpvState_sq, ← Kraus.mixedMapLM_self,
+      ← trace_mixedMapLM_pow_eq_mpvOverlap, Kraus.mixedMapLM_self, hpow, map_add,
+      fixedPointProj_trace]
+    push_cast; ring
+  rw [← hc, Complex.norm_real, Real.norm_eq_abs, Module.finrank_matrix, Module.finrank_self,
+    mul_one, Fintype.card_fin] at h
+  exact_mod_cast h
+
+/-- **Normalization at the exact rate, unsquared.** `|c_N - 1| ≤ D² |λ₂|ᴺ` for every `N ≥ 1`,
+since `|c - 1| ≤ |c² - 1|` for `c ≥ 0`.
+
+arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): `|c_N - 1| = O(e^{-N/ξ})`. -/
+theorem abs_norm_mpvState_sub_one_le_pow (A : MPSTensor d D) (hN : Kraus.IsNormal A)
+    (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {N : ℕ} (hN1 : 1 ≤ N) :
+    |‖mpvState A N‖ - 1| ≤ (D * D : ℕ) * ‖lam₂‖ ^ N := by
+  refine le_trans ?_ (abs_norm_mpvState_sq_sub_one_le_pow A hN hA hσ htr hfix hlam hN1)
+  have hc := norm_nonneg (mpvState A N)
+  rw [show ‖mpvState A N‖ ^ 2 - 1 = (‖mpvState A N‖ - 1) * (‖mpvState A N‖ + 1) by ring,
+    abs_mul]
+  exact le_mul_of_one_le_right (abs_nonneg _) (by rw [abs_of_nonneg (by positivity)]; linarith)
 
 /-- **A gap for a normal tensor.** For a normal left-canonical tensor `A` with `D ≥ 1` there is
 `0 < t < 1` bounding the moduli of the eigenvalues other than `1` of its transfer map
@@ -351,16 +383,15 @@ theorem exists_norm_mpvState_sq_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
   have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨t, ht0, ht1, hgap⟩ := exists_eigenvalue_norm_le_of_isNormal A hN hA
   have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
-  obtain ⟨K, hK, hc⟩ := exists_abs_norm_mpvState_sq_sub_one_le A hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (fun μ hμ hne => by rw [hnorm]; exact hgap μ hμ hne)
-    (γ := 1 / 4) (by norm_num) (by norm_num)
-  refine ⟨1 + K, fun N => ?_⟩
-  have hx : Real.exp (-(1 / 4) / correlationLength (t : ℂ)) ≤ 1 :=
-    exp_neg_div_correlationLength_le_one (by norm_num) (hnorm.trans_le ht1.le)
-  have hpow : Real.exp (-(1 / 4) / correlationLength (t : ℂ)) ^ N ≤ 1 :=
-    pow_le_one₀ (by positivity) hx
-  have := (abs_le.1 ((hc N).trans (mul_le_of_le_one_right hK hpow))).2
-  linarith
+  refine ⟨max (1 + (D * D : ℕ)) (‖mpvState A 0‖ ^ 2), fun N => ?_⟩
+  rcases Nat.eq_zero_or_pos N with rfl | hN1
+  · exact le_max_right _ _
+  have hc := abs_norm_mpvState_sq_sub_one_le_pow A hN hA hσ htr hfix (lam₂ := (t : ℂ))
+    (fun μ hμ hne => by rw [hnorm]; exact hgap μ hμ hne) hN1
+  rw [hnorm] at hc
+  have hpow : t ^ N ≤ 1 := pow_le_one₀ ht0.le ht1.le
+  have := (abs_le.1 (hc.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hpow))).2
+  exact le_max_of_le_left (by linarith)
 
 /-- The overlap of two periodic states is bounded by the product of their norms. -/
 theorem norm_mpvOverlap_le {n D₁ D₂ : ℕ} (X : MPSTensor n D₁) (Y : MPSTensor n D₂) (M : ℕ) :
@@ -372,7 +403,7 @@ theorem norm_mpvOverlap_le {n D₁ D₂ : ℕ} (X : MPSTensor n D₁) (Y : MPSTe
 same norm as the periodic state of `A` on `qM` sites: both squared norms are `Tr E_A^{qM}`.
 The source states `E_B = E_A^q` (arXiv:2307.01696, text after eq. (6)); `E_P = E_B` follows from
 `B = V P` (`transferMap_polarPosTensor_block`). -/
-theorem norm_mpvState_polarPosTensor_block [NeZero D] (A : MPSTensor d D) (q M : ℕ) :
+theorem norm_mpvState_polarPosTensor_block (A : MPSTensor d D) (q M : ℕ) :
     ‖mpvState (polarPosTensor (Kraus.block A q)) M‖ = ‖mpvState A (q * M)‖ := by
   have h : ((‖mpvState (polarPosTensor (Kraus.block A q)) M‖ ^ 2 : ℝ) : ℂ) =
       ((‖mpvState A (q * M)‖ ^ 2 : ℝ) : ℂ) := by
@@ -412,7 +443,7 @@ theorem exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le_mul (A : MPSTensor 
   have hz : ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M‖ ≤ 1 + B := by
     refine (norm_mpvOverlap_le _ _ M).trans ?_
     rw [hfp, mul_one, norm_mpvState_polarPosTensor_block]
-    nlinarith [hB (q * M), norm_nonneg (mpvState A (q * M))]
+    nlinarith only [hB (q * M)]
   refine le_mul_of_le_mul_exp_of_le hC.le (by linarith) (by positivity) (h q M) ?_
   rw [abs_le]
   constructor <;> linarith [norm_nonneg
@@ -509,7 +540,7 @@ theorem one_sub_norm_inner_smul_inv_norm_le {E : Type*} [NormedAddCommGroup E]
     (ha : |1 - ‖⟪ψ, v⟫_ℂ‖| ≤ a) (hb : |‖v‖ ^ 2 - 1| ≤ b) :
     1 - ‖⟪ψ, ((‖v‖ : ℂ)⁻¹) • v⟫_ℂ‖ ≤ a + b := by
   have ha0 : 0 ≤ a := (abs_nonneg _).trans ha
-  set c := ‖v‖ with hcdef
+  set c := ‖v‖
   set z := ⟪ψ, v⟫_ℂ
   rcases eq_or_ne c 0 with hc0 | hc0
   · have : 1 ≤ b := by simpa [hc0] using hb
@@ -555,7 +586,8 @@ theorem one_sub_norm_inner_smul_inv_norm_le_two_mul {E : Type*} [NormedAddCommGr
       abs_of_pos hc, inv_mul_eq_div]
   have h2 : ‖⟪ψ, v⟫_ℂ‖ ≤ ‖v‖ :=
     (norm_inner_le_norm ψ v).trans (mul_le_of_le_one_left (norm_nonneg _) hψ)
-  have hW0 : 0 ≤ W := by nlinarith [norm_nonneg ⟪ψ, v⟫_ℂ]
+  have hW0 : 0 ≤ W := by
+    linarith only [hW, pow_le_pow_left₀ (norm_nonneg _) h2 2]
   rw [h1]
   set s := ‖⟪ψ, v⟫_ℂ‖
   have hs : 0 ≤ s := norm_nonneg _
@@ -563,8 +595,8 @@ theorem one_sub_norm_inner_smul_inv_norm_le_two_mul {E : Type*} [NormedAddCommGr
   have key : (1 - s / ‖v‖) * ‖v‖ ^ 2 ≤ ‖v‖ ^ 2 - s ^ 2 := by
     rw [sub_mul, one_mul, div_mul_eq_mul_div, sq, ← mul_assoc, mul_div_assoc,
       div_self hc.ne', mul_one]
-    nlinarith
-  nlinarith
+    nlinarith only [h2, hs]
+  nlinarith only [hv, hW0, hW, key]
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Approximation error, normal case, at rate `2γ/ξ`** (arXiv:2307.01696, Lemma 1 and
@@ -581,7 +613,7 @@ arXiv:2606.24475, App. B4, eqs. (S52) and (S53). The error is of second order in
 of the positive parts. With `b = ‖φ_N(A)‖²` and `a = ⟨φ'_N|φ_N(A)⟩ = ⟨φ_M(P_∞)|φ_M(P_q)⟩`,
 `ε ≤ 2 (b - |a|²)` once `b ≥ 1/2` (`one_sub_norm_inner_smul_inv_norm_le_two_mul`). For `M = 1`,
 `b - |a|²` is bounded by `exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le`; for `M ≥ 2`,
-`b - 1 = O(e^{-γ N/ξ}) = O(e^{-2γ q/ξ})` (`exists_abs_norm_mpvState_sq_sub_one_le`) and
+`b - 1 = O(|λ₂|ᴺ) = O(e^{-2γ q/ξ})` (`abs_norm_mpvState_sq_sub_one_le_pow`) and
 `1 - |a|` is bounded by `exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq`. For the finitely
 many `q` below the injectivity length of `A`, and for `C y ≥ 1`, the bound holds because
 `ε ≤ 1`. -/
@@ -599,19 +631,23 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq A hN hA hσ htr hfix hlam hγ0 hγ
   obtain ⟨K₁, hK₁, hone⟩ :=
     exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le A hN hA hσ htr hfix hlam hγ0 hγ
-  obtain ⟨K₅, hK₅, hc⟩ := exists_abs_norm_mpvState_sq_sub_one_le A hN hA hσ htr hfix hlam hγ0 hγ
+  obtain ⟨K₅, hK₅, hc⟩ : ∃ K₅ : ℝ, 0 ≤ K₅ ∧ ∀ n, 1 ≤ n →
+      |‖mpvState A n‖ ^ 2 - 1| ≤ K₅ * ‖lam₂‖ ^ n :=
+    ⟨_, Nat.cast_nonneg _, fun n hn =>
+      abs_norm_mpvState_sq_sub_one_le_pow A hN hA hσ htr hfix hlam hn⟩
   obtain ⟨L, hLpos, hL⟩ := hN
   set x := Real.exp (-γ / correlationLength lam₂) with hxdef
   have hx : 0 < x := Real.exp_pos _
   set C := 1 + ((x ^ 2) ^ L)⁻¹ + 4 * K₅ ^ 2 + 2 * K₅ + 2 * K₁ + 4 * C₁
   have hL0 : 0 < ((x ^ 2) ^ L)⁻¹ := by positivity
   have hK₅2 : 0 ≤ 4 * K₅ ^ 2 := by positivity
-  have hCL : 1 + ((x ^ 2) ^ L)⁻¹ ≤ C := by simp only [C]; linarith
-  have hCa : 4 * K₅ ^ 2 ≤ C := by simp only [C]; linarith
-  have hCc : C₁ ≤ C := by simp only [C]; linarith
-  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by simp only [C]; linarith
-  have hCe : 2 * K₁ ≤ C := by simp only [C]; linarith
-  have hCpos : 0 < C := by linarith
+  have hCL : 1 + ((x ^ 2) ^ L)⁻¹ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCa : 4 * K₅ ^ 2 ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCc : C₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCe : 2 * K₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCpos : 0 < C := by linarith only [hCL, hL0]
+  clear_value C
   refine ⟨C, hCpos, fun q M _ => ?_⟩
   have hxq : Real.exp (-(2 * γ) * q / correlationLength lam₂) = (x ^ 2) ^ q := by
     rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
@@ -623,13 +659,24 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (by simpa only [Finset.univ_unique, Finset.sum_singleton] using hCL) hM hε1
     fun hx1 hLq hsmall => ?_
   replace hLq := hLq ()
-  have hx1' : x ≤ 1 := by nlinarith
+  have hx1' : x ≤ 1 := by nlinarith only [hx1, hx]
+  have hl1 : ‖lam₂‖ ≤ 1 := by
+    by_contra h
+    have : 1 < x := by
+      rw [hxdef, neg_div_correlationLength]
+      exact Real.one_lt_exp_iff.2 (mul_pos hγ0 (Real.log_pos (not_le.1 h)))
+    linarith only [this, hx1']
+  have hq1 : 1 ≤ q := hLpos.trans_le hLq
+  replace hc : ∀ n, 1 ≤ n → |‖mpvState A n‖ ^ 2 - 1| ≤ K₅ * x ^ n := fun n hn =>
+    (hc n hn).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_le_exp_neg_div_correlationLength hγ.le hl1) n) hK₅)
   set δ := x ^ q with hδdef
   set y := (M : ℝ) * (x ^ 2) ^ q with hydef
   have hδ0 : 0 ≤ δ := by positivity
   have hδ2 : (x ^ 2) ^ q = δ ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
   have hy0 : 0 ≤ y := by positivity
   have hδy : δ ^ 2 ≤ y := by rw [← hδ2]; exact le_mul_of_one_le_left (by positivity) hM
+  clear_value δ
   have hexp : 1 ≤ Real.exp (C * y) := Real.one_le_exp (by positivity)
   have hB : Kraus.IsInjective (Kraus.block A q) :=
     (Kraus.isNBlkInjective_iff_isInjective_block A q).1 (Kraus.isNBlkInjective_of_le hLpos hL hLq)
@@ -645,14 +692,14 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
   rcases Nat.lt_or_ge M 2 with hM2 | hM2
   · -- One block.
     obtain rfl : M = 1 := by have := NeZero.ne M; omega
-    have hc1 := hc (1 * q)
+    have hc1 := hc (1 * q) (by rwa [one_mul])
     rw [one_mul] at hc1
     have hK5 : K₅ * δ ≤ 1 / 2 := by
       have h4 : 4 * K₅ ^ 2 * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hCa hy0) hsmall
       have h5 : K₅ ^ 2 * δ ^ 2 ≤ K₅ ^ 2 * y := mul_le_mul_of_nonneg_left hδy (sq_nonneg _)
       have h6 : (K₅ * δ) ^ 2 < (1 / 2) ^ 2 := by rw [mul_pow]; linarith only [h4, h5]
       exact ((pow_lt_pow_iff_left₀ (by positivity) (by norm_num) two_ne_zero).1 h6).le
-    have hK5' : K₅ * x ^ q ≤ 1 / 2 := hK5
+    have hK5' : K₅ * x ^ q ≤ 1 / 2 := by rw [← hδdef]; exact hK5
     have hAq : ‖mpvState A (1 * q)‖ = ‖mpvState A q‖ := by rw [one_mul]
     have hvu : ‖mpvState A q‖ = ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ := by
       rw [norm_mpvState_polarPosTensor_block, mul_one]
@@ -668,12 +715,13 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
   -- At least two blocks.
   have hlow := hover q M hM2 (lt_of_le_of_lt (mul_le_mul_of_nonneg_right hCc hy0) hsmall)
   have hcy : |‖mpvState A (M * q)‖ ^ 2 - 1| ≤ K₅ * y := by
-    refine (hc (M * q)).trans (mul_le_mul_of_nonneg_left ?_ hK₅)
-    calc x ^ (M * q) ≤ x ^ (2 * q) := pow_le_pow_of_le_one hx.le hx1' (by nlinarith)
+    refine (hc (M * q) (by nlinarith only [hM2, hq1])).trans (mul_le_mul_of_nonneg_left ?_ hK₅)
+    calc x ^ (M * q) ≤ x ^ (2 * q) := pow_le_pow_of_le_one hx.le hx1' (Nat.mul_le_mul_right q hM2)
       _ = δ ^ 2 := by rw [hδdef, ← pow_mul, mul_comm]
       _ ≤ y := hδy
   have hK5y : K₅ * y ≤ 1 / 2 := by
-    have h := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (show 2 * K₅ ≤ C by linarith) hy0)
+    have h := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (show 2 * K₅ ≤ C by
+      linarith only [hCd, hC₁]) hy0)
       hsmall
     linarith only [h]
   refine ⟨by linarith only [(abs_le.1 hcy).1, hK5y], ?_⟩

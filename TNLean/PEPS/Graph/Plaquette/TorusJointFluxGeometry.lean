@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
 import QICLean.Algebra.Combinatorics.ZModIntCast
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.Group
 
 /-!
 # The outer walk and joint flux of two adjacent torus plaquettes
@@ -24,18 +28,14 @@ joint-measurement step; it asserts neither braiding nor parent-Hamiltonian
 membership. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance jointFluxWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance jointFluxWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance jointFluxHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -93,7 +93,10 @@ theorem torusTwoPlaquetteOuterWalk_support (v : X) :
     fin_cases i <;> simp
 
 variable {G : Type*} [Group G]
-private def orderedUp (v : X) (g : G) : G :=
+
+/-- The element `g` on the bond from `v` to the north, inverted if the bond has the opposite
+orientation. -/
+def orderedUp (v : X) (g : G) : G :=
   if v.2.val < (v.2 + 1).val then g else g⁻¹
 
 /-- The literal routed assignment with upward transports `(a * b)⁻¹` and
@@ -105,8 +108,8 @@ def torusJointFluxAssignment (v : X) (a b : G) (e : Edge Γₜ) : G :=
   else 1
 
 private theorem up_endpoints_fst (x : ZMod width) (y : ZMod height) :
-    (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).1.1.1 = x ∧
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).1.2.1 = x := by
+    (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).val.1.1 = x ∧
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).val.2.1 = x := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
     simp only [h₁, h₂, and_self]
 
@@ -120,24 +123,6 @@ private theorem up_edge_eq_iff (x x' : ZMod width) (y : ZMod height) :
     exact hx.symm
   · rintro rfl
     rfl
-
-private theorem horizontal_ne_vertical (x a : ZMod width) (y b : ZMod height) :
-    ManyBody.Edge.ofAdj (torusGraph_adj_right x y) ≠
-        ManyBody.Edge.ofAdj (torusGraph_adj_up a b) := by
-  intro h
-  have hv := up_endpoints_fst a b
-  rw [← h] at hv
-  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right x y) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-  · simp only [h₁, h₂] at hv
-    exact (show x ≠ x + 1 by simp) (hv.1.trans hv.2.symm)
-  · simp only [h₁, h₂] at hv
-    exact (show x + 1 ≠ x by simp) (hv.1.trans hv.2.symm)
-
-omit [Fact (3 < width)] [Fact (2 < height)] in
-private theorem up_lt_iff (x : ZMod width) (y : ZMod height) :
-    ((x, y) : X) < (x, y + 1) ↔ y.val < (y + 1).val := by
-  change toLex (x.val, y.val) < toLex (x.val, (y + 1).val) ↔ _
-  simp [Prod.Lex.toLex_lt_toLex]
 
 /-- The directed upward values of the joint assignment, including its seam
 orientation. Source: SCP10, joint flux measurement, lines 2380–2415. -/
@@ -157,7 +142,6 @@ private theorem horizontal_transport (v : X) (a b : G)
   simp [regularDirectedTransport, torusJointFluxAssignment,
     horizontal_ne_vertical x v.1 y v.2, horizontal_ne_vertical x (v.1 + 1) y v.2]
 
-omit [NeZero width] in
 private theorem two_right_ne (x : ZMod width) : x + 1 + 1 ≠ x := by
   have htwo : (2 : ZMod width) ≠ 0 := by
     simpa using ZMod.intCast_ne_intCast_of_natAbs_sub_lt (n := width) 2 0

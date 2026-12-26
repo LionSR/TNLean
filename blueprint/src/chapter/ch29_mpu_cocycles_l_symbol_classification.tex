@@ -2,6 +2,20 @@
 
 \subsection{Restriction to subgroups}
 
+\begin{tntensors}
+    \tndeclare{T,T_g,\overline T,\overline{T_g},\mathcal TT,\mathcal TS,O_g,O_{gh}}{mpo, gray}
+    \tndeclare{T_h,\overline S,O_h}{mpo, blue}
+    \tndeclare{A,\overline A,A_x,\overline{A_x},\mathcal TA}{mps, orange}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{v,v^\dagger}{gate, yellow}
+    \tndeclare{L,R,V}{matrix, taper-left, green}
+    \tndeclare{W}{matrix, taper-right, green}
+    \tndeclare{P,Q,P_g,Q_g,P_h,Q_h,P_{gh},Q_{gh},P_x,Q_x,S_x,S_x^{-1},S_{gx},S_{ghx}}{matrix, red}
+    \tndeclare{V_{g,h},V'_{g,h},F'^<_{g,h},\overline{F^<_{g,h}}}{split}
+    \tndeclare{W_{g,h},W'_{g,h}}{fuse}
+    \tndeclare{V_{g,x},V'_{g,x},\overline{V_{g,x}},V_{h,x},V'_{h,x},V_{g,hx},V'_{g,hx},V_{gh,x},V'_{gh,x}}{split, green}
+    \tndeclare{\overline{V_{h,x}},\overline{V_{g,hx}}}{split, green}
+\end{tntensors}
 \begin{definition}[Restriction of a group of matrix product operators]
     \label{def:mpug_family_restriction}
     \lean{MPOTensor.GroupFamily.comap,
@@ -35,13 +49,14 @@
     fusion tensors is $f^*\omega$. Consequently, if $a\in H$ and $a^n=e$,
     then for every choice of fusion tensors of the restricted family, with
     anomaly three-cochain $\omega_H$,
-    \begin{align}
+    \begin{align*}
         I_{f(a),n}(\omega) & =I_{a,n}(\omega_H).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_family_restriction,thm:mpug_anomaly_three_cochain_spec,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_cyclic_invariant_gauge}
+    \uses{def:mpug_family_restriction, thm:mpug_anomaly_three_cochain_spec,
+        thm:mpug_anomaly_three_cocycle_gauge}
     The operator law of the restricted family is that of the family at the
     elements $f(a)$, $f(b)$ and $f(ab)=f(a)f(b)$. The two fusion trees of the
     restricted fusion tensors at $(a,b,c)$ are those of the family at
@@ -53,7 +68,7 @@
     tensors. For any other choice of fusion tensors of the restricted family,
     Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge} makes the two
     three-cochains cohomologous, and
-    Lemma~\ref{thm:mpug_cyclic_invariant_gauge} makes their cyclic
+    Lemma~\cite[``Cohomology invariance of the cyclic invariant'']{QICLean2026Blueprint} makes their cyclic
     invariants at $a$ equal. Finally $I_{a,n}(f^*\omega)=I_{f(a),n}(\omega)$
     because $f(a^k)=f(a)^k$.
 \end{proof}
@@ -70,10 +85,14 @@
     \uses{def:mpug_anomaly_three_cochain}
     Let $T$ be a tensor with integer letters, $A$ a family of integer
     matrices, $L$ and $R$ integer matrices, and $z\in\{1,-1\}$. Suppose
-    that $LT^aT^b=A^aLT^b$ for all letters $a,b$ and that $LT^a=zRT^a$ for
-    every letter $a$. Then $LT^{\mathbf w}=zRT^{\mathbf w}$ for every nonempty
-    word $\mathbf w$. It suffices to check these identities on a list of pairs
-    $(T^a,A^a)$ that contains the pair of every letter. In particular, for the
+    that, for all letters $a,b$,
+    \begin{tnmath}
+        \[ \tn{ L & T : mps, up=a & T : mps, up=b } = \tn{ A : up=a & L & T : mps, up=b }, \qquad
+            \tn{ L & T : mps, up=a } = z\, \tn{ R & T : mps, up=a }. \]
+    \end{tnmath}
+    Then $LT^{\mathbf w}=zRT^{\mathbf w}$ for every nonempty
+    word $\mathbf w$, and it suffices to check these identities on a list of pairs
+    $(T^a,A^a)$ that contains the pair of every letter. For the
     anomaly three-cochain of Definition~\ref{def:mpug_anomaly_three_cochain}:
     if the two fusion trees of a triple coincide, then $\omega$ is one at
     that triple; and a family of bond-one tensors whose stacked products
@@ -83,9 +102,15 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_anomaly_three_cochain,thm:mpug_anomaly_three_cochain_spec}
-    Since $z^2=1$, the identity $LT^a=zRT^a$ gives $RT^a=zLT^a$, and hence
-    $RT^aT^b=zA^aLT^b=A^aRT^b$. Induction on the word gives the dressed
-    identity, and the entrywise image in $\C$ preserves all products. When
+    Since $z^2=1$, the second identity also gives $RT^a=zLT^a$, and hence
+    $RT^aT^b=A^aRT^b$. By induction on the word,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ L & T : mps & \cdots & T : mps & T : mps } &= \tn{ A & \cdots & A & L & T : mps } \\
+            &= z\, \tn{ A & \cdots & A & R & T : mps } = z\, \tn{ R & T : mps & \cdots & T : mps & T : mps },
+        \end{align*}
+    \end{tnmath}
+    and the entrywise image in $\C$ preserves all products. When
     the two fusion trees coincide, the scalar $1$ satisfies the dressed
     identity, so Lemma~\ref{thm:mpug_anomaly_three_cochain_spec} gives
     $\omega=1$. For bond dimension one, both fusion trees are products of
@@ -95,171 +120,15 @@
 
 \subsection{Time reversal}
 
-\begin{definition}[Unimodular square root and modulus of a phase]
-    \label{def:mpug_phase_root}
-    \lean{Units.phaseRoot,
-        Units.modulusUnit}
-    \leanok
-    For $u\in\C^\times$, let $s_u=e^{i\arg(u)/2}$ be the unimodular square root
-    of the phase of $u$, with $|u|$ viewed as an element of $\C^\times$.
-    This is~\cite[``Unimodular square root and modulus of a
-        phase'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Unimodular square roots of phases]
-    \label{thm:mpug_phase_root}
-    \lean{Units.star_phaseRoot,
-        Units.phaseRoot_mul_phaseRoot_mul_modulusUnit,
-        Units.star_eq_self_of_star_eq_ofReal_mul}
-    \leanok
-    \uses{def:mpug_phase_root}
-    For $u\in\C^\times$, $\overline{s_u}=s_u^{-1}$ and $u=s_u^2\,|u|$. If
-    $w\in\C^\times$ and $\overline w=p\,w$ for a positive real number $p$,
-    then $p=1$ and $w$ is real.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Unimodular square roots of phases'']{QICLean2026Blueprint}.
-    The first two claims are $\overline{e^{i\theta}}=e^{-i\theta}$ and the
-    polar form $u=|u|e^{i\arg u}$. For the third, taking absolute values in
-    $\overline w=p\,w$ gives $p=1$.
-\end{proof}
-
-\begin{lemma}[Time reversal makes the anomaly real]
-    \label{thm:mpug_time_reversal_real_anomaly}
-    \lean{ScalarCohomology.star_d₂₃_toMul_apply,
-        ScalarCohomology.d₂₃_modulusUnit_pos,
-        ScalarCohomology.star_d₂₃_mul_phaseRoot,
-        ScalarCohomology.exists_isMulCoboundary₃_div_star_eq_self,
-        ScalarCohomology.exists_H3π_eq_star_eq_self}
-    \leanok
-    \uses{def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_phase_root,thm:mpug_h3_group_cohomology}
-    Let $\omega$ be a scalar $3$-cochain and $\beta$ a scalar $2$-cochain with
-    $(d\beta)\omega=\overline\omega$. Then $(ds)\omega$ is real-valued, where
-    $s(g,h)=s_{\beta(g,h)}$ is the unimodular square root of the phase of
-    $\beta(g,h)$ from Definition~\ref{def:mpug_phase_root}. Consequently, a
-    scalar $3$-cochain cohomologous to its complex conjugate is cohomologous
-    to a real-valued one, and any scalar $3$-cocycle satisfying
-    $[\omega]=[\overline\omega]$ in $H^3(G,\C^\times_{\mathrm{triv}})$ has a
-    real-valued representative in the same cohomology class. This is the
-    conclusion of~\cite[Section~4.3]{GarreRubio2023MPOSym} that, when time
-    reversal commutes with a group matrix product operator symmetry, the
-    three-cocycle can be gauge transformed to a real number; no finiteness of
-    $G$ is needed.
-    % Source anchor: arXiv:2203.12563, lines 873--891.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_fusion_gauge,thm:mpug_phase_root}
-    The coboundary is multiplicative in $\beta$ and commutes with complex
-    conjugation. Writing $\beta=s^2N$ with $N(g,h)=|\beta(g,h)|$ and using
-    $\overline s=s^{-1}$ gives
-    \begin{align}
-        \overline{(ds)\omega}
-         & =(ds^{-1})\overline\omega
-        =(ds^{-1})(ds^2)(dN)\omega
-        =(dN)(ds)\omega.
-    \end{align}
-    The values of $dN$ are positive real numbers, so
-    Lemma~\ref{thm:mpug_phase_root} gives $dN=1$ and
-    $\overline{(ds)\omega}=(ds)\omega$. If $\omega/\overline\omega=d\beta$,
-    conjugating gives $(d\overline\beta)\omega=\overline\omega$, and the
-    first part applies.
-\end{proof}
-
-\begin{lemma}[Time reversal makes the anomaly and the L-symbols jointly real]
-    \label{thm:mpug_time_reversal_real_l_symbols}
-    \lean{PermutationCochains.starOne,
-        PermutationCochains.starTwo,
-        PermutationCochains.starTwo_gauge,
-        PermutationCochains.gauge_modulusUnit_pos,
-        PermutationCochains.starTwo_gauge_phaseRoot,
-        PermutationCochains.exists_gauge_star_eq_self}
-    \leanok
-    \uses{def:mpug_fusion_gauge,def:mpug_l_gauge,def:mpug_phase_root}
-    Let $\omega$ be a scalar $3$-cochain, $L$ an $L$-symbol, $\beta$ a
-    scalar $2$-cochain and $\gamma$ an action-tensor scalar gauge with
-    $(d\beta)\omega=\overline\omega$ and
-    $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$. Let $s$ and $t$ be
-    the unimodular square roots of the phases of $\beta$ and $\gamma$. Then
-    $(ds)\omega$ and $(s,t)\mathbin{\triangleright}L$ are both real-valued.
-    This result is not stated in~\cite[Section~4.3]{GarreRubio2023MPOSym}.
-    The source derives $(d\beta)\omega=\overline\omega$
-    and, with the fusion-tensor phase omitted,
-    $(1,\gamma)\mathbin{\triangleright}L=\overline L$; the hypothesis here,
-    with the same $\beta$ in both relations, is the gauge-consistent pair
-    and is assumed rather than derived from time reversal.
-    % Source anchor: arXiv:2203.12563, lines 873--891 and 935--957.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_l_gauge,thm:mpug_l_gauge_composition,thm:mpug_time_reversal_real_anomaly,thm:mpug_phase_root}
-    The claim for $\omega$ is Lemma~\ref{thm:mpug_time_reversal_real_anomaly}.
-    For $L$, writing $\beta=s^2N$ and $\gamma=t^2M$ with
-    $N_{g,h}=|\beta_{g,h}|$ and $M^x_g=|\gamma^x_g|$ gives, as in that proof,
-    $\overline{(s,t)\mathbin{\triangleright}L}
-        =(N,M)\mathbin{\triangleright}((s,t)\mathbin{\triangleright}L)$, whose
-    prefactor
-    $M^x_{gh}N_{g,h}/(M^{h x}_gM^x_h)$ is a positive real number, hence
-    equal to one by Lemma~\ref{thm:mpug_phase_root}.
-\end{proof}
-
-\begin{lemma}[The L-symbol relation imposed by time reversal]
-    \label{thm:mpug_time_reversal_l_symbol_relation}
-    \lean{PermutationCochains.star_apply_eq_sub_d₁₂_apply,
-        PermutationCochains.phase_sq_eq_of_gauge_eq_star}
-    \leanok
-    \uses{def:mpug_l_gauge}
-    Let $T\neq0$ and $P$ be vectors in a complex vector space and let
-    $L^x_{g,h}$ and $\gamma$ be as in Definition~\ref{def:mpug_l_gauge}.
-    If $P=\overline{L^x_{g,h}}\,T$ and
-    $\gamma^x_h\gamma^{h x}_gP=L^x_{g,h}\gamma^x_{gh}T$, then
-    \begin{align}
-        \frac{\overline{L^x_{g,h}}}{L^x_{g,h}}
-         & =\frac{\gamma^x_{gh}}{\gamma^x_h\gamma^{h x}_g}.
-        \label{eq:mpug_time_reversal_l_symbol}
-    \end{align}
-    More generally, if $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$,
-    then for all $x$, $g$ and $h$,
-    \begin{align}
-        \left(\frac{L^x_{g,h}}{|L^x_{g,h}|}\right)^2
-         & =\frac{\gamma^{h x}_g\gamma^x_h}{\gamma^x_{gh}\beta_{g,h}}.
-    \end{align}
-    In~\cite[Section~4.3]{GarreRubio2023MPOSym}, $T$ and $P$ are the
-    complex conjugates of the two composite reductions compared by the
-    $L$-symbol, the first hypothesis is the conjugate of the defining
-    relation of $L$, and the second is the display derived from time
-    reversal. The source prints the consequence as
-    $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{h x}_g)$; that form fails
-    for an on-site $\mathbb Z_2\times\mathbb Z_2$ symmetry, and
-    (\ref{eq:mpug_time_reversal_l_symbol}) is the local correction recorded
-    in~\cite{gap:glm23_time_reversal_l_symbol}. The second display is the
-    corrected sense in which the $L$-symbols squared are gauge
-    transformations: the square of the phase of $L$ is, while its modulus is
-    unconstrained.
-    % Source anchor: arXiv:2203.12563, lines 935--957 (TRSF1group at
-    %   line 954).
-    % Local fix: docs/paper-gaps/glm23_time_reversal_l_symbol.tex.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_l_gauge}
-    Substituting the first hypothesis into the second gives
-    $\gamma^x_h\gamma^{h x}_g\overline{L^x_{g,h}}\,T
-        =L^x_{g,h}\gamma^x_{gh}T$, and $T\neq0$ gives
-    (\ref{eq:mpug_time_reversal_l_symbol}). For the second claim,
-    $\overline L=cL$ with
-    $c=\gamma^x_{gh}\beta_{g,h}/(\gamma^{h x}_g\gamma^x_h)$, so
-    $|L|^2=\overline LL=cL^2$ and $(L/|L|)^2=c^{-1}$.
-\end{proof}
-
 \begin{definition}[The time-reversed tensor]
     \label{def:mpug_time_reversed_tensor}
     \lean{MPOTensor.timeReversal}
     \leanok
     Let $v$ be a $d\times d$ matrix and $T$ a matrix product operator tensor.
-    The time-reversed tensor $\mathcal T T$ has letters
-    $(\mathcal T T)^{ij}=\sum_{k,l}v_{ik}\,\overline{T^{kl}}\,\overline{v_{jl}}$,
+    The time-reversed tensor $\mathcal T T$ is
+    \begin{tnmath}
+        \[ \tn{ \mathcal TT : up=i, down=j } = \tn{ v : up=i \\ \overline T \\ v^\dagger : down=j }, \]
+    \end{tnmath}
     where the bar is entrywise complex conjugation of the virtual matrices.
     For the antiunitary time reversal $\mathcal T=v^{\otimes N}K$ of
     \cite[Section~4.3]{GarreRubio2023MPOSym}, with $K$ complex conjugation,
@@ -275,21 +144,17 @@
     \uses{def:mpug_time_reversed_tensor,def:mpdo_operator_product}
     For every $N$, the periodic operator of $\mathcal T T$ is
     $O_N(\mathcal T T)=v^{\otimes N}\,\overline{O_N(T)}\,(v^{\otimes N})^\dagger$.
-    On the doubled physical index, each letter of $\mathcal T T$ is the
-    combination $\sum_{k,l}v_{ik}\overline{v_{jl}}\,\overline{T^{kl}}$ of the
-    conjugated letters of $T$. If $v^\dagger v=1$, then time reversal
-    commutes with stacking: the time-reversed tensor of the stacked product
+    If $v^\dagger v=1$, then the time-reversed tensor of the stacked product
     of two tensors is the stacked product of their time-reversed tensors.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The periodic operator is the trace of a product of letters, and complex
-    conjugation commutes with products and traces. The physical factors
-    $v$ and $\overline v$ act on the ket and bra legs and produce
-    $v^{\otimes N}$ and $(\overline v^{\otimes N})^T=(v^{\otimes N})^\dagger$.
-    For stacking, the contracted middle leg carries
-    $\sum_k\overline{v_{kb}}v_{kc}=(v^\dagger v)_{bc}=\delta_{bc}$.
+    Complex conjugation commutes with products and traces, so
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal TT & \cdots & \mathcal TT } = \tn[trace]{ v & & v \\ \overline T & \cdots & \overline T \\ v^\dagger & & v^\dagger }, \qquad\qquad
+            \tn{ \mathcal TT \\ \mathcal TS } = \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline S \\ v^\dagger } = \tn{ v \\ \overline T \\ \overline S \\ v^\dagger }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Reductions under recombination, conjugation and gauges]
@@ -316,12 +181,15 @@
 
 \begin{proof}
     \leanok
-    A word in the recombined letters is the combination, with the same
-    coefficients for both tensors, of words of the same length in the
-    original letters; induction on the word with an arbitrary prefix gives
+    A word in the recombined letters is the same combination, for both tensors,
+    of words of the same length in the original letters; induction on the word with
+    an arbitrary prefix gives
     both recombination claims. Conjugation commutes with products. For the
-    gauge, $A'^{\mathbf w}Q=QA^{\mathbf w}$ gives
-    $PVB^{\mathbf w}WQ=PA'^{\mathbf w}Q=A^{\mathbf w}$.
+    gauge,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ P & V & B : up=\mathbf w & W & Q } = \tn[physical[heavy]]{ P & A' : mps, orange, up=\mathbf w & Q }
+            = \tn[physical[heavy]]{ P & Q & A : up=\mathbf w } = \tn[physical[heavy]]{ A : up=\mathbf w }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Fusion tensors along exact bond gauges]
@@ -342,11 +210,10 @@
     $g\mapsto O_g$, and let $P_g,Q_g$ be mutually inverse matrices with
     $T_g^{il}Q_g=Q_gO_g^{il}$. If $(V_{g,h},W_{g,h})$ are fusion tensors of
     the family $T$, then
-    \begin{align}
-        V'_{g,h} & =P_{gh}V_{g,h}(Q_g\otimes Q_h), &
-        W'_{g,h} & =(P_g\otimes P_h)W_{g,h}Q_{gh}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ V'_{g,h} \\ } = \tn{ P_{gh} : mid & V_{g,h} & Q_g \\ & & Q_h }, \qquad\qquad
+            \tn{ W'_{g,h} \\ } = \tn{ P_g & W_{g,h} & Q_{gh} : mid \\ P_h & & } \]
+    \end{tnmath}
     are fusion tensors of the family $O$, and the two fusion trees of the
     triple product compare by the same scalar for both choices.
 \end{lemma}
@@ -354,19 +221,26 @@
 \begin{proof}
     \leanok
     The gauges $P_g\otimes P_h$ intertwine the stacked letters, so
-    Lemma~\ref{lem:mpug_reduction_recombination} gives the reductions. The
-    tensor products of the gauges commute with identity strands and with the
-    bond associator, which gives
-    $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$ and the same for the second
+    Lemma~\ref{lem:mpug_reduction_recombination} gives the reductions; on a
+    letter,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V'_{g,h} & O_g & W'_{g,h} \\ & O_h & }
+            &= \tn{ P_{gh} : mid & V_{g,h} & Q_g & O_g & P_g & W_{g,h} & Q_{gh} : mid \\ & & Q_h & O_h & P_h & & } \\
+            &= \tn{ P_{gh} : mid & V_{g,h} & T_g & W_{g,h} & Q_{gh} : mid \\ & & T_h & & }
+            = \tn{ O_{gh} }.
+        \end{align*}
+    \end{tnmath}
+    The tensor products of the gauges commute with identity strands and with the
+    bond associator, so
+    $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$, and the same holds for the second
     tree. The gauge $Q_g\otimes Q_h\otimes Q_k$ intertwines the letters of
-    the two triple products, so the dressed proportionality of the trees
-    is transported unchanged.
+    the two triple products, so the scalar that compares the trees is unchanged.
 \end{proof}
 
 \begin{lemma}[Conjugated fusion tensors of the time-reversed family]
     \label{lem:mpug_conjugated_fusion_tensors}
-    \lean{MPOTensor.kronId_map_starRingEnd, MPOTensor.idKron_map_starRingEnd,
-        MPOTensor.mulTensorAssocInvMatrix_map_starRingEnd,
+    \lean{MPOTensor.mulTensorAssocInvMatrix_map_starRingEnd,
         MPOTensor.GroupFamily.castMat_map_starRingEnd,
         MPOTensor.GroupFamily.FusionData.timeReversal,
         MPOTensor.GroupFamily.FusionData.timeReversal_leftV,
@@ -402,9 +276,12 @@
     tensors, let $v$ be unitary, and suppose that
     $v^{\otimes N}\overline{O_g}=O_gv^{\otimes N}$ for every $g$ and every
     $N\geq1$, that is, $\mathcal TO_g=O_g\mathcal T$. Then for every $g$
-    there are mutually inverse matrices $P_g,Q_g$ with
-    $(\mathcal TT_g)^{il}Q_g=Q_gT_g^{il}$, where $T_g$ is the tensor of
-    $O_g$. These are the matrices $q_g$ of
+    there are mutually inverse matrices $P_g,Q_g$ with, for the tensor $T_g$ of
+    $O_g$,
+    \begin{tnmath}
+        \[ \tn{ & v & \\ - & \overline{T_g} & Q_g \\ & v^\dagger & } = \tn{ Q_g & T_g }. \]
+    \end{tnmath}
+    These are the matrices $q_g$ of
     \cite[Section~4.3]{GarreRubio2023MPOSym}.
     % Source anchor: arXiv:2203.12563, lines 869--870.
 \end{lemma}
@@ -424,7 +301,8 @@
     \lean{MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div_star_of_timeReversal,
         MPOTensor.GroupFamily.FusionData.exists_isMulCoboundary₃_div_omega_star_eq_self_of_timeReversal}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_conjugated_fusion_tensors,lem:mpug_fusion_tensor_gauge_transport,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_time_reversal_real_anomaly}
+    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_conjugated_fusion_tensors,
+        lem:mpug_fusion_tensor_gauge_transport, thm:mpug_anomaly_three_cocycle_gauge}
     Under the hypotheses of Lemma~\ref{lem:mpug_time_reversal_bond_gauge},
     the anomaly three-cochain $\omega$ of any choice of fusion tensors is
     cohomologous to its complex conjugate, and hence to a real-valued
@@ -446,7 +324,7 @@
     By Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, the two choices of
     fusion tensors have cohomologous three-cochains; the scalars $\beta_{g,h}$
     of the source are their relative scalars. The second claim is
-    Lemma~\ref{thm:mpug_time_reversal_real_anomaly}.
+    Lemma~\cite[``A conjugation-invariant class has a real representative'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[The time-reversed state tensor and state invariance]
@@ -455,9 +333,12 @@
     \leanok
     \uses{def:mps_tensor}
     Let $v$ be a $d\times d$ matrix and $A$ a matrix product state tensor.
-    The time-reversed state tensor $\mathcal TA$ has letters
-    $(\mathcal TA)^i=\sum_j v_{ij}\overline{A^j}$, where the bar is entrywise
-    complex conjugation of the virtual matrices. The state tensor $A$ is
+    The time-reversed state tensor $\mathcal TA$, where the bar is entrywise
+    complex conjugation of the virtual matrices, is
+    \begin{tnmath}
+        \[ \tn{ \mathcal TA : up=i } = \tn{ v : up=i \\ \overline A }. \]
+    \end{tnmath}
+    The state tensor $A$ is
     time-reversal invariant under $\mathcal T=v^{\otimes N}K$ if
     $v^{\otimes N}\overline{\ket{V^{(N)}(A)}}=\ket{V^{(N)}(A)}$ for every
     $N\geq1$. This is the non-permuting block invariance of
@@ -477,11 +358,11 @@
     Let $v$ be a $d\times d$ matrix, $T$ a matrix product operator tensor,
     and $A$ a matrix product state tensor. For every $N$, entrywise
     conjugation conjugates each coefficient of $\ket{V^{(N)}(A)}$, and
-    \begin{align}
-        \ket{V^{(N)}(\mathcal TA)}
-         & =v^{\otimes N}\overline{\ket{V^{(N)}(A)}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(\mathcal TA)} = \tn[trace]{ \mathcal TA & \cdots & \mathcal TA }
+            = \tn[trace]{ v & & v \\ \overline A & \cdots & \overline A }
+            = v^{\otimes N}\overline{\ket{V^{(N)}(A)}}. \]
+    \end{tnmath}
     Consequently, $A$ is time-reversal invariant under $v^{\otimes N}K$
     exactly when $\mathcal TA$ and $A$ generate the same positive-length
     periodic vectors. If $v^\dagger v=1$, then time reversal commutes with
@@ -494,16 +375,12 @@
 \begin{proof}
     \leanok
     \uses{lem:mpug_reduction_recombination}
-    Entrywise conjugation commutes with matrix products and traces. Expanding
-    the product of recombined letters $\sum_j v_{ij}\overline{A^j}$ by
-    induction on $N$ produces the sum over configurations $\tau$ weighted by
-    $\prod_{k=0}^{N-1}v_{\sigma_k,\tau_k}=(v^{\otimes N})_{\sigma,\tau}$,
-    giving $\ket{V^{(N)}(\mathcal TA)}=v^{\otimes N}\overline{\ket{V^{(N)}(A)}}$
-    and hence the equivalence with positive-length equality of periodic
-    vectors. For $v^\dagger v=1$, contracting the shared physical index in
-    $(\mathcal TT)\cdot(\mathcal TA)$ inserts
-    $\sum_k\overline{v_{kb}}v_{kc}=\delta_{bc}$, giving
-    $\mathcal T(T\cdot A)$. The final claims follow from
+    Conjugation commutes with matrix products and traces, which gives the first
+    claim and with it the second. For $v^\dagger v=1$,
+    \begin{tnmath}
+        \[ \tn{ \mathcal TT \\ \mathcal TA } = \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline A } = \tn{ v \\ \overline T \\ \overline A }. \]
+    \end{tnmath}
+    The final claims follow from
     Lemma~\ref{lem:mpug_reduction_recombination} applied to entrywise
     conjugation followed by recombination with coefficients $v_{ij}$.
 \end{proof}
@@ -518,10 +395,12 @@
     Let $\{A_x\}_{x\in\mathsf X}$ be normal matrix product state tensors of
     positive bond dimensions $D_x$ that are each time-reversal invariant
     under $v^{\otimes N}K$. Then for every $x\in\mathsf X$ there are
-    mutually inverse $D_x\times D_x$ matrices $P_x,Q_x$ satisfying
-    $(\mathcal TA_x)^i Q_x=Q_x A_x^i$, and equivalently
-    $A_x^i P_x=P_x(\mathcal TA_x)^i$. With $P_x=S_x$ and $Q_x=S_x^{-1}$,
-    these are the matrices $S_x$ of
+    mutually inverse $D_x\times D_x$ matrices $P_x,Q_x$ satisfying the two
+    equivalent equations
+    \begin{tnmath}
+        \[ \tn{ v & \\ \overline{A_x} & Q_x } = \tn{ Q_x & A_x }, \qquad\qquad \tn{ A_x & P_x } = \tn{ & v \\ P_x & \overline{A_x} }. \]
+    \end{tnmath}
+    With $P_x=S_x$ and $Q_x=S_x^{-1}$,
     \cite[Section~4.3]{GarreRubio2023MPOSym}.
     % Source anchor: arXiv:2203.12563, line 867.
 \end{lemma}
@@ -554,21 +433,18 @@
     \leanok
     \uses{def:mpug_permuted_block_l_symbol,lem:mpug_time_reversed_mps_properties,lem:mpug_fusion_tensor_gauge_transport,lem:mpug_conjugated_fusion_tensors,lem:mpug_time_reversal_state_bond_gauge}
     Keep the setting of Definition~\ref{def:mpug_permuted_block_l_symbol},
-    let $v^\dagger v=1$, and let $(P_g,Q_g)$ and $(S_x,S_x^{-1})$ be exact
-    operator and state bond gauges satisfying
-    $(\mathcal TT_g)^{il}Q_g=Q_gT_g^{il}$ and
-    $(\mathcal TA_x)^i S_x^{-1}=S_x^{-1}A_x^i$. Given fusion tensors
+    let $v^\dagger v=1$, and let $(P_g,Q_g)$ and $(S_x,S_x^{-1})$ be
+    operator and state bond gauges as in
+    Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
+    and~\ref{lem:mpug_time_reversal_state_bond_gauge}. Given fusion tensors
     $(F^<_{g,h},F^>_{g,h})$ and action tensors $(V_{g,x},W_{g,x})$ with
     anomaly three-cochain $\omega$ and $L$-symbols $L$, conjugating both
     families gives fusion and action tensors of the time-reversed data, and
     transporting them by
-    \begin{align}
-        F'^<_{g,h}
-         & =P_{gh}\overline{F^<_{g,h}}(Q_g\otimes Q_h),   &
-        V'_{g,x}
-         & =S_{gx}\overline{V_{g,x}}(Q_g\otimes S_x^{-1})
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ F'^<_{g,h} \\ } = \tn{ P_{gh} : mid & \overline{F^<_{g,h}} & Q_g \\ & & Q_h }, \qquad\qquad
+            \tn{ V'_{g,x} \\ } = \tn{ S_{gx} : mid & \overline{V_{g,x}} & Q_g \\ & & S_x^{-1} } \]
+    \end{tnmath}
     (with the matching right maps) gives fusion and action tensors of the
     original family and blocks whose anomaly three-cochain is
     $\overline\omega$ and whose $L$-symbols are $\overline L$.
@@ -585,11 +461,16 @@
     Lemma~\ref{lem:mpug_reduction_recombination} shows that the transported
     maps $(V'_{g,x},W'_{g,x})$ reduce $T_g\cdot A_x$ onto $A_{gx}$. The
     identity strands, index identifications, and bond associator are real and
-    commute with the tensor products of the gauges, so the two composite
-    boundaries of the transported conjugated tensors equal
-    $S_{ghx}\,\overline{\alpha^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$
-    and
-    $S_{ghx}\,\overline{\varphi^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$.
+    commute with the tensor products of the gauges. So both composite
+    boundaries of the transported tensors are the conjugated ones between
+    $S_{ghx}$ and $Q_g\otimes Q_h\otimes S_x^{-1}$; for two successive actions
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V'_{g,hx} : tall=3 & - \\ & V'_{h,x} \\ & }
+            &= \tn{ S_{ghx} : mid=3 & \overline{V_{g,hx}} : tall=3 & - & - & Q_g \\ & & S_{hx}^{-1}S_{hx} : matrix, red, mid & \overline{V_{h,x}} & Q_h \\ & & & & S_x^{-1} } \\
+            &= \tn{ S_{ghx} : mid=3 & \overline{V_{g,hx}} : tall=3 & - & Q_g \\ & & \overline{V_{h,x}} & Q_h \\ & & & S_x^{-1} }.
+        \end{align*}
+    \end{tnmath}
     Applying Lemma~\ref{lem:mpug_time_reversed_mps_properties} and
     Lemma~\ref{lem:mpug_time_reversed_tensor_properties} to the dressed
     proportionality of Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}
@@ -611,7 +492,9 @@
         MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal,
         MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_time_reversal_real_l_symbols,thm:mpug_time_reversal_l_symbol_relation}
+    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_time_reversal_state_bond_gauge,
+        lem:mpug_action_tensor_time_reversal_transport, lem:mpug_permuted_block_l_gauge,
+        thm:mpug_anomaly_three_cocycle_gauge}
     Let $g\mapsto O_g$ be a group of matrix product operators with normal
     tensors and let $\{A_x\}_{x\in\mathsf X}$ be normal state blocks of
     positive bond dimensions permuted by $O_g$, with fusion tensors, action
@@ -648,20 +531,20 @@
               (\ref{eq:mpug_tr_l_ratio}) and (\ref{eq:mpug_tr_l_phase}) hold
               with $\beta_{g,h}=1$.
     \end{enumerate}
-    This is the tensor-level realization of
-    \cite[Section~4.3]{GarreRubio2023MPOSym}, with the local correction
-    of~\cite{gap:glm23_time_reversal_l_symbol} replacing the printed modulus
-    identity $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$ by the
-    conjugate-ratio and squared-phase relations (\ref{eq:mpug_tr_l_ratio})
-    and (\ref{eq:mpug_tr_l_phase}) and retaining the fusion-tensor phase
-    $\beta_{g,h}$.
+    This is \cite[Section~4.3]{GarreRubio2023MPOSym}, where, by the local correction
+    of~\cite{gap:glm23_time_reversal_l_symbol}, the relations
+    (\ref{eq:mpug_tr_l_ratio}) and (\ref{eq:mpug_tr_l_phase}) with the
+    fusion-tensor phase $\beta_{g,h}$ replace the printed modulus
+    identity $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$.
     % Source anchor: arXiv:2203.12563, lines 865--958 (TRSF1group at line 954).
     % Local fix: docs/paper-gaps/glm23_time_reversal_l_symbol.tex.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_time_reversal_real_l_symbols,thm:mpug_time_reversal_l_symbol_relation}
+    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_time_reversal_state_bond_gauge,
+        lem:mpug_action_tensor_time_reversal_transport, lem:mpug_permuted_block_l_gauge,
+        thm:mpug_anomaly_three_cocycle_gauge}
     Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
     and~\ref{lem:mpug_time_reversal_state_bond_gauge} supply exact operator
     and state bond gauges $q$ and $s$. By
@@ -674,12 +557,12 @@
     $\beta\mathbin{\triangleright}\omega=\overline\omega$ and
     $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ with the same
     relative fusion scalar $\beta$. Applying
-    Lemma~\ref{thm:mpug_time_reversal_real_l_symbols} and realizing the
+    Lemma~\cite[``Time reversal makes the anomaly and the L-symbols jointly real'']{QICLean2026Blueprint} and realizing the
     resulting joint scalar gauge $(\beta',\gamma')$ on the tensors by
     Lemma~\ref{lem:mpug_permuted_block_l_gauge} makes both $\omega$ and $L$
     real. Dividing $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ by
     $L$ yields (\ref{eq:mpug_tr_l_ratio}), and
-    Lemma~\ref{thm:mpug_time_reversal_l_symbol_relation} yields
+    Lemma~\cite[``The L-symbol relation imposed by time reversal'']{QICLean2026Blueprint} yields
     (\ref{eq:mpug_tr_l_phase}). When the transported conjugated fusion
     tensors agree with the original ones on long words, uniqueness of the
     dressed comparison scalar gives $\beta=1$, yielding the final claim.
@@ -705,318 +588,8 @@
     This is~\cite[``Pullback of scalar cohomology'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Pullback preserves cocycles and cohomology]
-    \label{thm:mpug_h2_pullback_preserves}
-    \lean{ScalarCocycle.isMulCocycle₂_comap,
-        ScalarCohomology.isMulCoboundary₂_div_comap}
-    \leanok
-    \uses{def:mpug_h2_pullback,def:cohomologous_to,def:is_cocycle}
-    Let $f:K\to G$ be a group homomorphism. If $\omega$ is a scalar
-    $2$-cocycle on $G$, then $f^*\omega$ is a scalar $2$-cocycle on $K$.
-    If $\omega_1$ and $\omega_2$ are cohomologous scalar $2$-cochains on $G$,
-    then $f^*\omega_1$ and $f^*\omega_2$ are cohomologous on $K$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_h2_pullback,def:cohomologous_to,def:is_cocycle}
-    This is~\cite[``Pullback preserves cocycles and
-        cohomology'']{QICLean2026Blueprint}.
-    For $a,b,c\in K$, substituting $f(a),f(b),f(c)$ into the cocycle equation
-    for $\omega$ and using $f(ab)=f(a)f(b)$ and $f(bc)=f(b)f(c)$ shows that
-    $f^*\omega$ is a $2$-cocycle.
-    If $\omega_1(g,h)=\varphi(g)\varphi(h)\varphi(gh)^{-1}\omega_2(g,h)$,
-    then with $\eta=\varphi\circ f$, substituting $g=f(a)$ and $h=f(b)$ gives
-    $(f^*\omega_1)(a,b)=\eta(a)\eta(b)\eta(ab)^{-1}(f^*\omega_2)(a,b)$,
-    so $\eta$ gives the required cohomology relation.
-\end{proof}
-
-\begin{lemma}[Restriction is the inhomogeneous restriction map]
-    \label{lem:mpug_restriction_inhomogeneous}
-    \lean{ScalarCohomology.scalarRepresentationRes,
-        groupCohomology.cochainsMap_f_4_comp_cochainsIso₄,
-        groupCohomology.cocyclesMap_comp_isoCocycles₃_hom}
-    \leanok
-    \uses{def:mpug_h2_pullback,def:mpug_cochain_restriction,def:mpug_h3_group_cohomology}
-    Let $f:K\to G$ be a group homomorphism. Under the identification of tuple
-    $n$-cochains and $3$-cocycles with inhomogeneous cochains and cocycles,
-    the pullback $f^*$ along $f$ with coefficient morphism $\varphi$ (in
-    particular, the identity on $\C^\times_{\mathrm{triv}}$ for scalar
-    coefficients) agrees with the inhomogeneous restriction map
-    $x\mapsto \varphi\circ x\circ(f\times\cdots\times f)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_h2_pullback,def:mpug_cochain_restriction,def:mpug_h3_group_cohomology}
-    Both sides send a cochain $x$ to $(g_1,\dots,g_n)\mapsto x(f(g_1),\dots,f(g_n))$.
-\end{proof}
-
 % Partial support for #7361 (child #7754), not the full prop:BI_psi criterion.
 % No U(1) restriction naturality or tensor-level block-independence claim.
-\begin{lemma}[Exact extension of a subgroup cocycle]
-    \label{thm:mpug_h2_exact_extension}
-    \lean{ScalarCocycle.H2π_mem_range_map_subtype_iff,
-        ScalarCocycle.isMulCocycle₂_coboundary_mul}
-    \leanok
-    \uses{def:mpug_h2_pullback,def:is_cocycle}
-    Let $H\le G$ be any subgroup, let $\iota:H\hookrightarrow G$ be its
-    inclusion, and let $\psi:H\times H\to\C^\times$ be a $2$-cocycle.
-    Then $[\psi]$ belongs to the image of $\iota^*$ if and only if there is
-    a $2$-cocycle $\Psi:G\times G\to\C^\times$ with
-    $\Psi(a,b)=\psi(a,b)$ for every $a,b\in H$.
-    No normalization of either cocycle is required.
-    This is the representative adjustment implicit in the extension
-    condition of \cite[lines~7042--7064]{FrancoRubio2025MPUGauging},
-    here stated with $\C^\times$ coefficients.
-    % Source: Papers/2502.20257/main.tex:7042--7064.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_h2_pullback,def:cohomologous_to,def:is_cocycle}
-    If $[\psi]=\iota^*[\omega]$, there is a cochain
-    $\varphi:H\to\C^\times$ such that
-    $\psi(a,b)=\varphi(a)\varphi(b)\varphi(ab)^{-1}\omega(a,b)$.
-    Extending $\varphi$ to a function $\Phi:G\to\C^\times$ that takes value $1$
-    outside $H$, define
-    $\Psi(g,h)=\Phi(g)\Phi(h)\Phi(gh)^{-1}\omega(g,h)$.
-    In the cocycle equation for $\Psi$, cancellation leaves the common
-    factor $\Phi(g)\Phi(h)\Phi(k)\Phi(ghk)^{-1}$ multiplied by the two sides
-    of the cocycle equation for $\omega$. Hence $\Psi$ is a cocycle, and
-    $\Phi|_H=\varphi$ gives $\Psi|_{H\times H}=\psi$ exactly.
-    Conversely, any exact extension $\Psi$ satisfies
-    $\iota^*[\Psi]=[\psi]$.
-\end{proof}
-
-\begin{lemma}[Circle and nonzero-complex coefficients in degree two]
-    \label{thm:mpug_circle_complex_units_h2}
-    \lean{Complex.div_toUnits_unitsPhase,
-        ScalarCocycle.circlePhase_isMulCocycle₂,
-        ScalarCocycle.circlePhaseInclusion_isMulCocycle₂,
-        ScalarCocycle.H2π_circlePhaseInclusion,
-        ScalarCocycle.circlePhaseMathlibCocycle,
-        ScalarCocycle.H2π_map_circlePhaseMathlibCocycle,
-        ScalarCohomology.circleToComplexUnits_map_injective,
-        ScalarCohomology.circleToComplexUnits_map_surjective,
-        ScalarCohomology.circleToComplexUnits_map_bijective}
-    \leanok
-    \uses{thm:mpug_h2_group_cohomology_comparison,thm:mpug_positive_generalized_cocycle}
-    Let $G$ be finite, with $U(1)$ and $\C^\times$ carrying the trivial
-    $G$-actions.  Inclusion of the unit circle induces an equivalence
-    \begin{align}
-        H^2(G,U(1))
-         & \simeq H^2(G,\C^\times).
-        \label{eq:mpug_circle_complex_units_h2}
-    \end{align}
-    More concretely, for a $\C^\times$-valued cocycle $\omega$, define its
-    pointwise phase and radial residual by
-    \begin{align}
-        u(g,h)
-         & =\frac{\omega(g,h)}{|\omega(g,h)|}\in U(1),
-         &
-        r(g,h)
-         & =\frac{\omega(g,h)}{u(g,h)}=|\omega(g,h)|.
-        \label{eq:mpug_circle_phase_residual}
-    \end{align}
-    Then $u$ is a cocycle, $r$ is a positive coboundary, and hence $\omega$
-    is cohomologous to the inclusion of $u$.  The inclusion map is injective
-    for every group because pointwise phase is its left inverse; finiteness is
-    used only to prove surjectivity.
-
-    As recorded in \cite{gap:fbc25_circle_complex_units_cohomology}, this
-    algebraic group-cohomology statement for a finite discrete group replaces
-    the comparison of sheaf cohomology with topological coefficient groups
-    invoked in the footnote at
-    \cite[line~1931]{FrancoRubio2025MPUGauging}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_positive_generalized_cocycle}
-    This is~\cite[``Circle and nonzero-complex coefficients in degree
-        two'']{QICLean2026Blueprint}.
-    The phase map $q(z)=z/|z|$ is multiplicative and satisfies
-    $q(u)=u$ for $u\in U(1)$, so it preserves the cocycle equation and
-    retracts inclusion.  The polar identity in
-    (\ref{eq:mpug_circle_phase_residual}) identifies the residual $r$ with a
-    positive cocycle.  Applying
-    Lemma~\ref{thm:mpug_positive_generalized_cocycle} to the one-point block
-    space writes $r=d\chi$.  Therefore $\omega\sim u$, which proves
-    surjectivity of coefficient inclusion on degree-two classes.  Its left
-    inverse induced by $q$ proves injectivity.
-\end{proof}
-
-\subsection{Cocycle-twisted regular matrices}
-
-\begin{definition}[Cocycle-twisted regular matrices]
-    \label{def:mpug_twisted_regular_matrices}
-    \lean{ScalarCocycle.phase,
-        ScalarCocycle.twistedLeftRegular,
-        ScalarCocycle.twistedRightRegular}
-    \leanok
-    \uses{def:scalar_cocycle,thm:mpug_circle_complex_units_h2}
-    Let $G$ be a group and let $\omega$ be a $\C^\times$-valued scalar
-    cochain.  Write
-    \begin{align}
-        \phi(g,h) & =\frac{\omega(g,h)}{|\omega(g,h)|}\in U(1).
-    \end{align}
-    On the standard basis of $\C^G$, define
-    \begin{align}
-        L_g^\phi
-         & =\sum_{h\in G}\phi(g,h)^{-1}|gh\rangle\langle h|,
-         &
-        R_g^\phi
-         & =\sum_{h\in G}\phi(h,g^{-1})^{-1}|hg^{-1}\rangle\langle h|.
-        \label{eq:mpug_twisted_regular_matrices}
-    \end{align}
-    Whereas \cite[lines~412--418]{FrancoRubio2025MPUGauging} starts from a
-    $U(1)$-valued cocycle $\Omega$, taking $\Omega=\phi$ reproduces its leg and
-    inverse conventions.
-\end{definition}
-
-\begin{lemma}[Cocycle equation for the circle phase]
-    \label{lem:mpug_circle_phase_cocycle}
-    \lean{ScalarCocycle.phase_isCocycle}
-    \leanok
-    \uses{def:is_cocycle,thm:mpug_circle_complex_units_h2}
-    If $\omega$ is a cocycle, then its circle phase satisfies
-    \begin{align}
-        \phi(g,h)\phi(gh,k)
-         & =\phi(g,hk)\phi(h,k)
-    \end{align}
-    for all $g,h,k\in G$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_circle_complex_units_h2}
-    This is~\cite[``Cocycle equation for the circle
-        phase'']{QICLean2026Blueprint}.
-    The pointwise phase map $z\mapsto z/|z|$ is multiplicative, so it preserves
-    the cocycle equation.
-\end{proof}
-
-\begin{lemma}[Action of the twisted regular matrices]
-    \label{thm:mpug_twisted_regular_action}
-    \lean{ScalarCocycle.twistedLeftRegular_mulVec_apply,
-        ScalarCocycle.twistedRightRegular_mulVec_apply}
-    \leanok
-    \uses{def:mpug_twisted_regular_matrices}
-    If $G$ is finite, then for $v\in\C^G$ and $g,h\in G$,
-    \begin{align}
-        (L_g^\phi v)(gh)
-         & =\phi(g,h)^{-1}v(h),
-         &
-        (R_g^\phi v)(hg^{-1})
-         & =\phi(h,g^{-1})^{-1}v(h).
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 412--418.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_twisted_regular_matrices}
-    This is~\cite[``Action of the twisted regular
-        matrices'']{QICLean2026Blueprint}.
-    In each matrix-vector product, exactly one summand is nonzero: the column
-    indexed by $h$.
-\end{proof}
-
-\begin{lemma}[Multiplication laws for twisted regular matrices]
-    \label{thm:mpug_twisted_regular_multiplication}
-    \lean{ScalarCocycle.twistedLeftRegular_mul,
-        ScalarCocycle.twistedRightRegular_mul}
-    \leanok
-    \uses{def:mpug_twisted_regular_matrices,lem:mpug_circle_phase_cocycle}
-    If $G$ is finite and $\omega$ is a cocycle, then
-    \begin{align}
-        L_g^\phi L_h^\phi
-         & =\phi(g,h)^{-1}L_{gh}^\phi,           \\
-        R_g^\phi R_h^\phi
-         & =\phi(h^{-1},g^{-1})^{-1}R_{gh}^\phi.
-        \label{eq:mpug_twisted_regular_multiplication}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 406--418; the laws follow from
-    % the displayed twisted regular matrices and the cocycle equation.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpug_circle_phase_cocycle}
-    This is~\cite[``Multiplication laws for twisted regular
-        matrices'']{QICLean2026Blueprint}.
-    Expanding the matrix products entrywise reduces the two scalar identities
-    to the cocycle equation at $(g,h,k)$ and $(k,h^{-1},g^{-1})$, respectively.
-\end{proof}
-
-\begin{lemma}[Commutation of twisted left and right actions]
-    \label{thm:mpug_twisted_regular_commutation}
-    \lean{ScalarCocycle.twistedLeftRegular_commute}
-    \leanok
-    \uses{def:mpug_twisted_regular_matrices}
-    If $G$ is finite and $\omega$ is a cocycle, then
-    \begin{align}
-        L_g^\phi R_h^\phi
-         & =R_h^\phi L_g^\phi.
-        \label{eq:mpug_twisted_regular_commutation}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 406--418 and 457; the latter
-    % explicitly attributes commuting local symmetries to commutativity of the
-    % left and right group actions.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpug_circle_phase_cocycle}
-    This is~\cite[``Commutation of twisted left and right
-        actions'']{QICLean2026Blueprint}.
-    Expanding both matrix products entrywise and applying the cocycle equation
-    at $(g,k,h^{-1})$ yields the equality.
-\end{proof}
-
-\begin{lemma}[Unitarity of twisted regular matrices]
-    \label{thm:mpug_twisted_regular_unitary}
-    \lean{ScalarCocycle.twistedLeftRegular_mem_unitaryGroup,
-        ScalarCocycle.twistedRightRegular_mem_unitaryGroup}
-    \leanok
-    \uses{def:mpug_twisted_regular_matrices}
-    If $G$ is finite, the matrices $L_g^\phi$ and $R_g^\phi$ are unitary for
-    every $g\in G$.
-    % Source anchor: arXiv:2502.20257, lines 406--418, where these matrices
-    % form the two gauge legs of the local unitary representation.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_twisted_regular_matrices}
-    This is~\cite[``Unitarity of twisted regular
-        matrices'']{QICLean2026Blueprint}.
-    Each matrix is a permutation matrix whose nonzero entries have modulus
-    one.  Distinct columns therefore have disjoint support, while every column
-    has squared norm one.
-\end{proof}
-
-\begin{lemma}[Onsite Gauss coefficient identity]
-    \label{thm:mpug_onsite_gauss_phase}
-    \lean{ScalarCocycle.onsiteGauss_phase_div}
-    \leanok
-    \uses{def:mpug_twisted_regular_matrices,lem:mpug_circle_phase_cocycle}
-    Suppose that $\omega$ is a cocycle and impose the additional normalization
-    \begin{align}
-        \phi(t^{-1},t) & =1
-    \end{align}
-    for every $t\in G$.  Then
-    \begin{align}
-        \frac{\phi(ag^{-1},gb)}{\phi(a,b)}
-         & =\frac{1}{\phi(a,g^{-1})\phi(g,b)}.
-        \label{eq:mpug_onsite_gauss_phase}
-    \end{align}
-    The scalar convention $S_{t^{-1}}=S_t^{-1}$ appears in
-    \cite[line~238]{FrancoRubio2025MPUGauging}, and the coefficient rewrite is
-    at lines 3763--3766. The displayed normalization remains an explicit
-    assumption here; it is not a consequence of cocyclicity.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpug_circle_phase_cocycle}
-    This is~\cite[``A coefficient identity for the circle
-        phase'']{QICLean2026Blueprint}.
-    Applying the cocycle equation first at $(a,g^{-1},gb)$ and then at
-    $(g^{-1},g,b)$, together with $\phi(e,b)=1$ from the normalization at
-    $t=e$, yields the identity.
-\end{proof}
 
 \subsection{Block independence}
 
@@ -1027,17 +600,15 @@
     \leanok
     \uses{def:mpug_l_symbols}
     For an $L$-symbol, define
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\frac{L^x_{ar,r^{-1}b}}{L^x_{a,b}}.
-        \label{eq:mpug_block_scalar}
-    \end{align}
+    \end{align*}
     The scalar $\ell$ is block-independent when
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\ell^y_{a,b;r}
-        \label{eq:mpug_block_independence}
-    \end{align}
+    \end{align*}
     for all $a,b,r\in G$ and $x,y\in\mathsf X$.
     % Source anchor: arXiv:2502.20257, app:block_indep, lines 6965--6974.
 \end{definition}
@@ -1057,269 +628,22 @@
     gauge of a permutation $2$-cochain, the four scalar $L$-symbol properties
     used in the proof of the source proposition are, respectively, the
     existence of $\beta$ and $c$ such that
-    \begin{align}
+    \begin{align*}
         (L')^x_{g,h}       & =1
-                           &                     & \text{for all $x,g,h$ (i.e., $F'=0$)},
-        \label{eq:mpug_block_form_trivial}                                                \\
+                           &                     & \text{for all $x,g,h$ (i.e., $F'=0$)},                                                \\
         (L')^x_{a,b}       & =(L')^y_{a,b}
-                           &                     & \text{for all $x,y,a,b$},
-        \label{eq:mpug_block_form_constant}                                               \\
+                           &                     & \text{for all $x,y,a,b$},                                               \\
         \ell[L']^x_{a,b;r} & =1
-                           &                     & \text{for all $x,a,b,r$},
-        \label{eq:mpug_block_form_trivial_ell}                                            \\
+                           &                     & \text{for all $x,a,b,r$},                                            \\
         \ell[L']^x_{a,b;r} & =\ell[L']^y_{a,b;r}
                            &                     & \text{for all $x,y,a,b,r$}.
-        \label{eq:mpug_block_form_independent_ell}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, prop:technical01, lines 6975--6989.
     This is~\cite[``Four scalar gauge formulations'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Corrected block factorization]
-    \label{thm:mpug_block_factorization}
-    \lean{PermutationCochains.apply_right_one_of_d₂₃_eq_const,
-        PermutationCochains.blockFactor,
-        PermutationCochains.factorization_of_isBlockIndependentEll}
-    \leanok
-    \uses{def:mpug_l_symbols,def:mpug_block_independence_factor}
-    Suppose that $L$ is compatible with $\omega$ and that $\ell$ is
-    block-independent. Fix $x_0\in\mathsf X$ and set
-    \begin{align}
-        A(g,h)
-         & =\bigl(\omega(gh,e,e)\ell^{x_0}_{g,h;h}\bigr)^{-1}.
-        \label{eq:mpug_block_factor}
-    \end{align}
-    Then, with the reciprocal factor recorded in
-    \cite{gap:fbc25_block_independence_reciprocal_errors}, for every
-    $x\in\mathsf X$ and $g,h\in G$,
-    \begin{align}
-        L^x_{g,h}
-         & =A(g,h)L^x_{e,e}.
-        \label{eq:mpug_corrected_block_factorization}
-    \end{align}
-    % Local correction:
-    % https://sirui-lu.com/QICLean/paper-gaps/fbc25_block_independence_reciprocal_errors.pdf.
-    % Source anchor: arXiv:2502.20257, eq:Lfact, lines 6994--7002.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_block_independence_factor}
-    This is~\cite[``Corrected block factorization'']{QICLean2026Blueprint}.
-    Definition~\ref{def:mpug_block_independence_factor} gives
-    \begin{align}
-        L^x_{g,h}
-         & =\frac{L^x_{gh,e}}{\ell^x_{g,h;h}}.
-        \label{eq:mpug_block_factorization_first}
-    \end{align}
-    Block independence replaces $x$ by $x_0$ in the denominator.
-    Compatibility at $(gh,e,e)$ gives
-    $L^x_{gh,e}=L^x_{e,e}/\omega(gh,e,e)$, which proves
-    (\ref{eq:mpug_corrected_block_factorization}).
-\end{proof}
-
-\begin{lemma}[Relative block character]
-    \label{thm:mpug_relative_block_character}
-    \lean{PermutationCochains.apply_left_one_of_d₂₃_eq_const,
-        PermutationCochains.relativeCharacter,
-        PermutationCochains.relativeCharacter_mul_base,
-        PermutationCochains.relativeCharacter_mul}
-    \leanok
-    \uses{thm:mpug_block_factorization}
-    Under the hypotheses of Lemma~\ref{thm:mpug_block_factorization}, define
-    \begin{align}
-        \rho(g)
-         & =\bigl(\ell^{x_0}_{e,g;g}\omega(g,e,e)
-        \omega(e,e,g)\bigr)^{-1}.
-        \label{eq:mpug_relative_block_character}
-    \end{align}
-    As recorded in \cite{gap:fbc25_block_independence_reciprocal_errors}, the
-    reciprocal factor $(\ell^{x_0}_{e,g;g})^{-1}$ corrects the corresponding
-    printed factor. Then
-    \begin{align}
-        L^{g x}_{e,e}
-         & =\rho(g)L^x_{e,e},
-        \label{eq:mpug_relative_block_transport} \\
-        \rho(gh)
-         & =\rho(g)\rho(h).
-        \label{eq:mpug_relative_block_multiplicative}
-    \end{align}
-    Thus $\rho\colon G\to\C^\times$ is a one-dimensional character. No
-    transitivity or finiteness assumption on the action is required.
-    % Local correction:
-    % https://sirui-lu.com/QICLean/paper-gaps/fbc25_block_independence_reciprocal_errors.pdf.
-    % Source anchor: arXiv:2502.20257, eq:defrho, lines 7003--7018.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_block_factorization}
-    This is~\cite[``Relative block character'']{QICLean2026Blueprint}.
-    Compatibility at $(e,e,g)$ gives
-    $L^x_{e,g}=\omega(e,e,g)L^{g x}_{e,e}$, and comparing this with
-    (\ref{eq:mpug_corrected_block_factorization}) at $(e,g)$ yields
-    (\ref{eq:mpug_relative_block_transport}). Applying that identity first
-    to $h$ and then to $g$, and comparing with its application to $gh$, proves
-    (\ref{eq:mpug_relative_block_multiplicative}) by cancellation.
-\end{proof}
-
-\begin{lemma}[Explicit inverse gauge]
-    \label{thm:mpug_block_independence_inverse_gauge}
-    \lean{PermutationCochains.factorFusionGauge,
-        PermutationCochains.factorActionGauge,
-        PermutationCochains.gauge_zero_eq_of_isBlockIndependentEll,
-        PermutationCochains.gauge_inv_eq_zero_of_isBlockIndependentEll,
-        PermutationCochains.hasTrivialGauge_of_isBlockIndependentEll}
-    \leanok
-    \uses{def:mpug_l_gauge,thm:mpug_l_gauge_composition,thm:mpug_block_factorization,thm:mpug_relative_block_character}
-    With $A$ and $\rho$ as above, define the forward gauges by
-    \begin{align}
-        \beta^+_{g,h}
-         & =\frac{A(g,h)}{\rho(h)},
-        \label{eq:mpug_forward_fusion_gauge} \\
-        \gamma^{+,x}_g
-         & =\bigl(L^{g x}_{e,e}\bigr)^{-1}.
-        \label{eq:mpug_forward_action_gauge}
-    \end{align}
-    Their joint gauge multiplier equals $L$:
-    \begin{align}
-        (\beta^+,\gamma^+)\mathbin{\triangleright}1
-         & =L.
-        \label{eq:mpug_forward_gauge_multiplier}
-    \end{align}
-    Consequently the pointwise inverse gauges trivialize $L$:
-    \begin{align}
-        ((\beta^+)^{-1},(\gamma^+)^{-1})
-        \mathbin{\triangleright}L
-         & =1.
-        \label{eq:mpug_inverse_gauge_trivialization}
-    \end{align}
-    As recorded in \cite{gap:fbc25_block_independence_reciprocal_errors}, the
-    distinction between the forward multiplier and its pointwise inverse
-    corrects the orientation of the displayed source calculation.
-    If $\mathsf X$ is nonempty, a choice of $x_0$ therefore gives a
-    trivializing joint scalar gauge for every compatible block-independent
-    $L$-symbol.
-    % Local correction:
-    % https://sirui-lu.com/QICLean/paper-gaps/fbc25_block_independence_reciprocal_errors.pdf.
-    % Source anchor: arXiv:2502.20257, eq:Lgauge and lines 7019--7027.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_l_gauge_composition,thm:mpug_block_factorization,thm:mpug_relative_block_character}
-    This is~\cite[``Explicit inverse gauge'']{QICLean2026Blueprint}.
-    Substituting (\ref{eq:mpug_forward_fusion_gauge}) and
-    (\ref{eq:mpug_forward_action_gauge}) into
-    (\ref{eq:mpug_l_gauge}), equation
-    (\ref{eq:mpug_relative_block_transport}) reduces the multiplier to
-    $A(g,h)L^x_{e,e}$, which equals $L^x_{g,h}$ by
-    (\ref{eq:mpug_corrected_block_factorization}). Joint gauges compose by
-    pointwise multiplication, so the inverse gauges give
-    (\ref{eq:mpug_inverse_gauge_trivialization}).
-\end{proof}
-
-\begin{lemma}[Trivial and block-constant gauges]
-    \label{thm:mpug_trivial_iff_block_constant}
-    \lean{PermutationCochains.isBlockConstant_zero,
-        PermutationCochains.IsBlockConstant.isBlockIndependentEll,
-        PermutationCochains.HasTrivialGauge.hasBlockConstantGauge,
-        PermutationCochains.HasBlockConstantGauge.isBlockIndependent,
-        PermutationCochains.hasTrivialGauge_iff_hasBlockConstantGauge}
-    \leanok
-    \uses{def:mpug_block_independence_gauge_forms,thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    Let $L$ be an $L$-symbol compatible with a scalar $3$-cochain,
-    and suppose that $\mathsf X$ is nonempty. A joint scalar gauge trivializes
-    $L$ if and only if a joint scalar gauge makes $L^x_{g,h}$ independent of
-    $x$.
-    % Source anchor: arXiv:2502.20257, prop:technical01, items 1 and 2.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    This is~\cite[``Trivial and block-constant gauges'']{QICLean2026Blueprint}.
-    A trivial $L$-symbol is block-constant. Conversely, a block-constant
-    representative has block-independent $\ell$, so applying
-    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} to that
-    representative and composing the two joint gauges trivializes $L$.
-\end{proof}
-
-\begin{lemma}[Trivial gauges and trivial block scalars]
-    \label{thm:mpug_trivial_iff_trivial_ell}
-    \lean{PermutationCochains.isTrivialEll_zero,
-        PermutationCochains.IsTrivialEll.isBlockIndependentEll,
-        PermutationCochains.HasTrivialGauge.hasTrivialEllGauge,
-        PermutationCochains.HasTrivialEllGauge.isBlockIndependent,
-        PermutationCochains.hasTrivialGauge_iff_hasTrivialEllGauge}
-    \leanok
-    \uses{def:mpug_block_independence_gauge_forms,thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    Let $L$ be an $L$-symbol compatible with a scalar $3$-cochain,
-    and suppose that $\mathsf X$ is nonempty. A joint scalar gauge trivializes
-    $L$ if and only if a joint scalar gauge makes every
-    $\ell^x_{a,b;r}$ equal to $1$.
-    % Source anchor: arXiv:2502.20257, prop:technical01, items 1 and 3.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    This is~\cite[``Trivial gauges and trivial block
-        scalars'']{QICLean2026Blueprint}.
-    A trivial $L$-symbol has $\ell=1$. Conversely, the identity $\ell=1$
-    implies block independence, so applying
-    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} and composing the
-    gauges trivializes $L$.
-\end{proof}
-
-\begin{lemma}[Scalar gauge triviality and block independence]
-    \label{thm:mpug_trivial_iff_block_independent}
-    \lean{PermutationCochains.IsBlockIndependent.hasTrivialGauge,
-        PermutationCochains.hasTrivialGauge_iff_isBlockIndependent}
-    \leanok
-    \uses{def:mpug_block_independence_gauge_forms,thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    Let $L$ be an $L$-symbol compatible with a scalar $3$-cochain,
-    and suppose that $\mathsf X$ is nonempty. A joint scalar gauge trivializes
-    $L$ if and only if a joint scalar gauge makes $\ell^x_{a,b;r}$ independent
-    of $x$.
-    % Source anchor: arXiv:2502.20257, prop:technical01, items 1 and 4.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation,thm:mpug_block_independence_inverse_gauge}
-    This is~\cite[``Scalar gauge triviality and block
-        independence'']{QICLean2026Blueprint}.
-    Gauge triviality implies block constancy and hence block independence.
-    For the converse, apply
-    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} to the
-    block-independent representative and compose its trivializing gauge with
-    the original gauge.
-\end{proof}
-
-\begin{lemma}[Four scalar gauge formulations of block independence]
-    \label{thm:mpug_block_independence_four_forms}
-    \lean{PermutationCochains.hasTrivialGauge_tfae}
-    \leanok
-    \uses{def:mpug_block_independence_gauge_forms,thm:mpug_trivial_iff_block_constant,thm:mpug_trivial_iff_trivial_ell,thm:mpug_trivial_iff_block_independent}
-    Let $L$ be an $L$-symbol compatible with a scalar $3$-cochain,
-    and suppose that $\mathsf X$ is nonempty. The four scalar gauge
-    properties (\ref{eq:mpug_block_form_trivial}),
-    (\ref{eq:mpug_block_form_constant}),
-    (\ref{eq:mpug_block_form_trivial_ell}), and
-    (\ref{eq:mpug_block_form_independent_ell}) of $L$ are equivalent. This is
-    the scalar core of the block-independence proposition of
-    \cite{FrancoRubio2025MPUGauging}, whose fourth condition is stated for an
-    MPS--MPU pair.
-    % Source anchor: arXiv:2502.20257, prop:technical01, lines 6975--6989.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_trivial_iff_block_constant,thm:mpug_trivial_iff_trivial_ell,thm:mpug_trivial_iff_block_independent}
-    Lemmas~\ref{thm:mpug_trivial_iff_block_constant},
-    \ref{thm:mpug_trivial_iff_trivial_ell}, and
-    \ref{thm:mpug_trivial_iff_block_independent} identify each of the last
-    three properties with the first.
-\end{proof}
-
-For a compatible scalar $L$-symbol,
-Lemma~\ref{thm:mpug_block_independence_four_forms} establishes the
-algebraic equivalence among its four scalar gauge properties; the corresponding
-tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
+For a compatible scalar $L$-symbol the four properties are equivalent by
+Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean2026Blueprint}.
 % Scope boundary: the tensor-facing bridge for arXiv:2502.20257,
 % prop:technical01 is not contained in the scalar L-symbol declarations.
 
@@ -1359,8 +683,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         \label{eq:mpug_stabilizer_h1}
     \end{align}
     As recorded in \cite{gap:fbc25_stabilizer_transition_index_typo}, the last
-    representative in $h_1$ corrects the printed $k_{g_1x}$. No finiteness or
-    normality assumption is required.
+    representative in $h_1$ corrects the printed $k_{g_1x}$.
     % Local correction:
     % https://sirui-lu.com/QICLean/paper-gaps/fbc25_stabilizer_transition_index_typo.pdf.
     % Source anchor: arXiv:2502.20257, lemma:h1h2 and eq:h1h2,
@@ -1370,13 +693,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \begin{proof}\leanok
     This is~\cite[``Stabilizer transition elements'']{QICLean2026Blueprint}.
     Transitivity gives one element carrying $x_0$ to each $x$, with the
-    identity chosen at $x=x_0$. Acting with (\ref{eq:mpug_stabilizer_transition})
-    on $x_0$ gives
-    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$.
-    For (\ref{eq:mpug_stabilizer_transition_product}), substituting
-    (\ref{eq:mpug_stabilizer_transition}) and cancelling
-    $k_{g_2x}k_{g_2x}^{-1}$ yields the product formula. The two formulas for
-    $h_1$ and $h_2$ are the corresponding specializations.
+    identity chosen at $x=x_0$. By (\ref{eq:mpug_stabilizer_transition})
+    $t_k(g,x)$ carries $x_0$ to $x$, to $gx$ and back to $x_0$, and in the product
+    (\ref{eq:mpug_stabilizer_transition_product}) the factors
+    $k_{g_2x}k_{g_2x}^{-1}$ cancel.
 \end{proof}
 
 \begin{lemma}[L-symbol induced by a stabilizer cocycle]
@@ -1408,7 +728,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     \end{align}
     for all $a,b\in H$.
 
-    More precisely, two stabilizer cocycles are cohomologous exactly when
+    Two stabilizer cocycles are cohomologous exactly when
     their induced $L$-symbols differ by an action-tensor gauge and the trivial
     fusion-tensor gauge:
     \begin{align}
@@ -1430,13 +750,8 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         \gamma_{g,x} & =\varphi\bigl(t_k(g,x)\bigr)^{-1}.
         \label{eq:mpug_induced_action_gauge}
     \end{align}
-    Thus the induced action-gauge class depends only on the cohomology class
-    of $\psi$.
-
-    This establishes the scalar part of the $L$-symbol reduction in
-    \cite[lines~7028--7042]{FrancoRubio2025MPUGauging}; the
-    representation-theoretic claim for a tensor-derived $L$-symbol is not
-    asserted here.
+    This is the scalar part of the $L$-symbol reduction in
+    \cite[lines~7028--7042]{FrancoRubio2025MPUGauging}.
     % Source anchor: arXiv:2203.12563, Eq. (20).
 \end{lemma}
 
@@ -1446,202 +761,38 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $a=t_k(g,hkx)$, $b=t_k(h,kx)$, and $c=t_k(k,x)$,
     the product law (\ref{eq:mpug_stabilizer_transition_product}) gives
     $t_k(gh,kx)=ab$ and $t_k(hk,x)=bc$. Compatibility is therefore
-    \begin{align}
+    \begin{align*}
         \psi(a,b)\psi(ab,c)
          & =\psi(a,bc)\psi(b,c),
-    \end{align}
+    \end{align*}
     which is the cocycle equation. If $p,q\in H$, then
     $t_k(p,x_0)=p$ and $t_k(q,x_0)=q$ because $k_{x_0}=e$, proving
     (\ref{eq:mpug_induced_stabilizer_base}). For the forward gauge
     calculation, setting $a=t_k(g,hx)$ and $b=t_k(h,x)$ gives
     $t_k(gh,x)=ab$. Substituting (\ref{eq:mpug_induced_action_gauge}) into
     (\ref{eq:mpug_l_gauge}) gives the multiplier
-    \begin{align}
+    \begin{align*}
         \frac{\gamma_{gh,x}}{\gamma_{g,hx}\gamma_{h,x}}
          & =\varphi(ab)^{-1}
         \bigl(\varphi(a)^{-1}\varphi(b)^{-1}\bigr)^{-1}
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}.
-    \end{align}
+    \end{align*}
     Formula (\ref{eq:mpug_stabilizer_cocycle_gauge}) now identifies the two
     induced $L$-symbols. Conversely, if
     $L[\psi_1]=(1,\gamma)\mathbin{\triangleright}L[\psi_2]$ and
     $\varphi(a)=\gamma_{a,x_0}^{-1}$ for $a\in H$, evaluating the gauge
     equality at $x_0$ and $a,b\in H$ gives
-    \begin{align}
+    \begin{align*}
         \psi_1(a,b)
          & =\frac{\gamma_{ab,x_0}}
         {\gamma_{a,x_0}\gamma_{b,x_0}}\psi_2(a,b)
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}\psi_2(a,b).
-    \end{align}
+    \end{align*}
     Hence $\psi_1\sim\psi_2$, which proves the reverse implication in
     (\ref{eq:mpug_induced_cohomology_iff}).
 \end{proof}
 
-\begin{lemma}[Explicit gauge from a stabilizer cocycle extension]
-    \label{thm:mpug_stabilizer_extension_gauge}
-    \lean{StabilizerRepresentatives.extensionActionGauge,
-        StabilizerRepresentatives.inducedLSymbol_eq_extensionActionGauge,
-        StabilizerRepresentatives.inducedLSymbol_hasTrivialGauge_of_extension}
-    \leanok
-    \uses{thm:mpug_stabilizer_cocycle_l_symbol,def:mpug_l_gauge,def:mpug_block_independence_gauge_forms}
-    Let $G$ act on $\mathsf X$, with basepoint $x_0$, stabilizer
-    $H=\operatorname{Stab}_G(x_0)$, and representatives $k_x$ satisfying
-    $k_xx_0=x$ and $k_{x_0}=e$.
-    Let $\psi\colon H\times H\to\C^\times$ and let
-    $\Psi\colon G\times G\to\C^\times$ be a two-cocycle whose restriction
-    to $H\times H$ is $\psi$. Define
-    \begin{align}
-        \gamma_g^x
-         & =\frac{\Psi(k_{gx}^{-1},gk_x)\Psi(g,k_x)}
-        {\Psi(e,e)\Psi(k_x,k_x^{-1})}.
-        \label{eq:mpug_extension_gamma}
-    \end{align}
-    With $h_1=t_k(g_1,g_2x)$ and $h_2=t_k(g_2,x)$, the induced symbols satisfy
-    \begin{align}
-        L^x_{g_1,g_2}=\psi(h_1,h_2)
-         & =\Psi(g_1,g_2)\frac{\gamma_{g_1g_2}^x}
-        {\gamma_{g_1}^{g_2x}\gamma_{g_2}^x}.
-        \label{eq:mpug_extension_identity}
-    \end{align}
-    Consequently the inverse fusion and action gauges
-    $(\Psi^{-1},\gamma^{-1})$ make $L$ identically one.
-    This is the scalar representative calculation in the forward proof of
-    the block-independence extension proposition of
-    \cite{FrancoRubio2025MPUGauging};
-    here extension means the equality $\Psi|_{H\times H}=\psi$ of chosen
-    cocycle representatives, rather than only equality of their classes.
-    See \cite{gap:fbc25_mpu_action_stabilizer_source_audit} for the
-    relationship between cocycle representatives, cohomology classes, and
-    tensor data.
-\end{lemma}
-
-\begin{proof}\leanok
-    With $a=k_{g_1g_2x}$, $b=k_{g_2x}$, $c=k_x$, $u=g_1$, and $v=g_2$,
-    the cocycle equation gives $\Psi(z,e)=\Psi(e,z)=\Psi(e,e)$ and
-    $\Psi(b^{-1},b)=\Psi(b,b^{-1})$. Applying it successively to the triples
-    \begin{align}
-         & (a^{-1}ub,b^{-1},vc),\quad (a^{-1}ub,b^{-1},b),\quad
-        (a^{-1},u,vc),\quad (a^{-1},u,b),\quad (u,v,c)
-    \end{align}
-    and solving these equalities for the corresponding factors of
-    $\Psi(a^{-1}ub,b^{-1}vc)$ yields
-    (\ref{eq:mpug_extension_identity}) with
-    (\ref{eq:mpug_extension_gamma}) after cancellation. The restriction
-    hypothesis identifies its left side with $\psi(h_1,h_2)$. Substitution into
-    (\ref{eq:mpug_l_gauge}) cancels the multiplier under the inverse gauges.
-\end{proof}
-
-\begin{lemma}[Exact extension from trivializing scalar gauges]
-    \label{lem:mpug_trivializing_extension}
-    \lean{PermutationCochains.isMulCocycle₂_of_add_constCochain_sub_d₁₂_eq_zero,
-        PermutationCochains.basepointExtension,
-        PermutationCochains.basepointExtension_isMulCocycle₂,
-        StabilizerRepresentatives.basepointExtension_restrict,
-        StabilizerRepresentatives.exists_extension_of_inducedLSymbol_hasTrivialGauge}
-    \leanok
-    \uses{thm:mpug_stabilizer_cocycle_l_symbol,def:mpug_l_gauge}
-    Let $G$ act on $\mathsf X$ with basepoint $x_0$, stabilizer
-    $H=\operatorname{Stab}_G(x_0)$, and representatives $k_x$ satisfying
-    $k_xx_0=x$ and $k_{x_0}=e$. Let $\psi:H\times H\to\C^\times$ be a
-    two-cocycle and $L[\psi]$ its induced scalar $L$-symbol.
-    Suppose scalar cochains $\beta:G\times G\to\C^\times$ and
-    $\gamma:G\times\mathsf X\to\C^\times$ satisfy
-    $(\beta,\gamma)\mathbin{\triangleright}L[\psi]=1$.
-    Then $\beta$ is a two-cocycle and
-    \begin{align}
-        \Psi(g,h)
-         & =\beta(g,h)^{-1}
-        \frac{\gamma_{g,x_0}\gamma_{h,x_0}}{\gamma_{gh,x_0}}
-        \label{eq:mpug_trivializing_extension}
-    \end{align}
-    is a two-cocycle with $\Psi|_{H\times H}=\psi$ exactly.
-    Neither cocycles nor gauges need be normalized.
-    This is the converse scalar calculation in
-    \cite[lines~7057--7064]{FrancoRubio2025MPUGauging}, with gauges that
-    trivialize $L[\psi]$, the inverses of the source's forward gauges.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_stabilizer_cocycle_l_symbol,def:mpug_l_gauge,thm:mpug_h2_exact_extension}
-    This is~\cite[``Exact extension from trivializing scalar
-        gauges'']{QICLean2026Blueprint}.
-    Compatibility of $L[\psi]$ with $\omega=1$ transports under
-    $(\beta,\gamma)$ to compatibility of the constant symbol $1$ with
-    $d\beta$. Thus $d\beta=1$, which is the two-cocycle equation for
-    $\beta$. Setting $\varphi(g)=\gamma_{g,x_0}$, formula
-    (\ref{eq:mpug_trivializing_extension}) is
-    $\Psi=d\varphi\,\beta^{-1}$, hence is a two-cocycle.
-    For $a,b\in H$, the equality $bx_0=x_0$ and the chosen
-    $k_{x_0}=e$ identify $L[\psi]^{x_0}_{a,b}$ with $\psi(a,b)$.
-    Evaluating the trivializing-gauge identity there gives
-    $\Psi(a,b)=\psi(a,b)$.
-\end{proof}
-
-\begin{lemma}[Block independence extends the stabilizer cocycle]
-    \label{lem:mpug_bi_basepoint_extension}
-    \lean{PermutationCochains.basepointExtension_apply_of_add_constCochain_sub_d₁₂_eq_zero,
-        PermutationCochains.exists_extension_of_isBlockIndependent}
-    \leanok
-    \uses{lem:mpug_trivializing_extension,thm:mpug_block_independence_four_forms,def:mpug_block_independence_gauge_forms}
-    Let $G$ act on $\mathsf X$ with basepoint $x_0$ and stabilizer
-    $H=\operatorname{Stab}_G(x_0)$, and let $L$ be any $L$-symbol compatible
-    with $\omega=1$. If $L$ is block independent after a joint scalar gauge,
-    then there is a two-cocycle $\Psi:G\times G\to\C^\times$ with
-    $\Psi(a,b)=L^{x_0}_{a,b}$ for all $a,b\in H$. This is the converse
-    direction of \cite[lines~7057--7064]{FrancoRubio2025MPUGauging} for an
-    arbitrary compatible $L$-symbol, not only for one induced by
-    representatives.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpug_trivializing_extension,thm:mpug_block_independence_four_forms}
-    This is~\cite[``Block independence extends the stabilizer
-        cocycle'']{QICLean2026Blueprint}.
-    By Lemma~\ref{thm:mpug_block_independence_four_forms}, some joint scalar
-    gauge $(\beta,\gamma)$ trivializes $L$. The cochain
-    (\ref{eq:mpug_trivializing_extension}) is a two-cocycle by
-    Lemma~\ref{lem:mpug_trivializing_extension}. For $b\in H$ the trivializing
-    identity at $(x_0,a,b)$ uses only $bx_0=x_0$, and it gives
-    $\Psi(a,b)=L^{x_0}_{a,b}$.
-\end{proof}
-
 % Scalar criterion; the circle-coefficient and tensor forms follow below.
-\begin{lemma}[Scalar block independence and restriction of the stabilizer class]
-    \label{lem:mpug_scalar_bi_restriction}
-    \lean{StabilizerRepresentatives.inducedLSymbol_isBlockIndependent_iff_exists_extension,
-        StabilizerRepresentatives.inducedLSymbol_isBlockIndependent_iff_H2π_mem_range_map_subtype}
-    \leanok
-    \uses{lem:mpug_trivializing_extension,thm:mpug_stabilizer_extension_gauge,thm:mpug_h2_exact_extension,thm:mpug_block_independence_four_forms}
-    Let $G$ act on $\mathsf X$ with basepoint $x_0$, stabilizer
-    $H=\operatorname{Stab}_G(x_0)$, and representatives $k_x$ satisfying
-    $k_xx_0=x$ and $k_{x_0}=e$. For a two-cocycle
-    $\psi:H\times H\to\C^\times$, the following are equivalent:
-    \begin{enumerate}
-        \item The induced scalar $L$-symbol $L[\psi]$ is block independent
-              after a joint scalar gauge.
-        \item There is a two-cocycle $\Psi:G\times G\to\C^\times$ with
-              $\Psi|_{H\times H}=\psi$ exactly.
-        \item The class $[\psi]$ belongs to the image of the restriction map
-              $H^2(G,\C^\times)\to H^2(H,\C^\times)$ for trivial coefficients.
-    \end{enumerate}
-    No normality or finiteness assumption is imposed on $H$ or $G$.
-    This states the scalar consequence of
-    \cite[lines~7042--7064]{FrancoRubio2025MPUGauging} for the induced symbols.
-    The distinction between classes, representatives, and tensor data is
-    explained in \cite{gap:fbc25_mpu_action_stabilizer_source_audit}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_block_independence_four_forms,lem:mpug_trivializing_extension,thm:mpug_stabilizer_extension_gauge,thm:mpug_h2_exact_extension}
-    By Lemma~\ref{thm:mpug_block_independence_four_forms}, scalar block
-    independence is equivalent to the existence of a trivializing scalar
-    gauge. Lemma~\ref{lem:mpug_trivializing_extension} constructs an exact
-    extension from such a gauge, and
-    Lemma~\ref{thm:mpug_stabilizer_extension_gauge} constructs a trivializing
-    gauge from an exact extension. Finally,
-    Lemma~\ref{thm:mpug_h2_exact_extension} identifies exact extension of
-    $\psi$ with membership of $[\psi]$ in the image of restriction.
-\end{proof}
 
 \begin{lemma}[Reconstruction of stabilizer L-symbols]
     \label{thm:mpug_stabilizer_reconstruction}
@@ -1697,10 +848,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     and, by (\ref{eq:mpug_stabilizer_transition_product}),
     $t_k(hk,x)=ba$ and $t_k(gh,kx)=cb$. The compatibility equation then
     follows from the $3$-cocycle equation at the four quadruples
-    \begin{align}
+    \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
-    \end{align}
+    \end{align*}
     together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
     every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
     lies in $H$, which gives $L^{x_0}_{a,b}=\psi(a,b)$. If
@@ -1710,155 +861,19 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $\beta\mathbin{\triangleright}\omega$ back to $\omega$.
 \end{proof}
 
-\begin{lemma}[Classification and torsor of stabilizer L-symbols]
-    \label{thm:mpug_stabilizer_torsor}
-    \lean{StabilizerRepresentatives.sub_inducedLSymbol_mem_coboundaries₂,
-        StabilizerRepresentatives.exists_sub_reconstructedLSymbol_mem_coboundaries₂,
-        StabilizerRepresentatives.exists_add_constCochain_sub_reconstructedLSymbol_mem_coboundaries₂,
-        StabilizerRepresentatives.d₂₃_eq_const_iff_exists_sub_add_inducedLSymbol_mem_coboundaries₂,
-        StabilizerRepresentatives.add_inducedLSymbol_sub_mem_coboundaries₂_iff,
-        StabilizerRepresentatives.solutionSetoid,
-        StabilizerRepresentatives.h2EquivSolutionClasses,
-        StabilizerRepresentatives.h2EquivSolutionClasses_H2π,
-        StabilizerRepresentatives.h2EquivSolutionClasses_apply,
-        StabilizerRepresentatives.solutionAddAction,
-        StabilizerRepresentatives.existsUnique_vadd_eq,
-        PermutationCochains.isMulCocycle₂_restrict}
-    \leanok
-    \uses{thm:mpug_stabilizer_reconstruction,def:mpug_l_gauge,thm:mpug_h2_group_cohomology_comparison,def:cohomologous_to}
-    Keep the setting of Lemma~\ref{thm:mpug_stabilizer_reconstruction},
-    and call two permutation $2$-cochains action-gauge equivalent when their
-    difference lies in the $2$-coboundaries $B^2(G,A)$ (in label coordinates,
-    they differ by $(1,\gamma)\mathbin{\triangleright}$ for some action-tensor
-    gauge $\gamma$).
-    \begin{enumerate}
-        \item If $R$ is compatible with the trivial $3$-cochain, then
-              $R=(1,\gamma)\mathbin{\triangleright}L[\psi]$ for the induced
-              $L$-symbol (\ref{eq:mpug_induced_stabilizer_l_symbol}) of the
-              $2$-cocycle $\psi(a,b)=R^{x_0}_{a,b}$, with
-              $\gamma^x_g=R^{x_0}_{k_{gx},t_k(g,x)}/R^{x_0}_{g,k_x}$.
-        \item If $\omega$ is a $3$-cocycle equal to one on
-              $H\times H\times H$, every $L$-symbol compatible with $\omega$
-              is action-gauge equivalent to
-              (\ref{eq:mpug_stabilizer_reconstruction}) for some $2$-cocycle
-              $\psi$ on $H$. For a general fusion gauge $\beta$ making
-              $\beta\mathbin{\triangleright}\omega$ trivial on $H$, the
-              same holds for $(\beta,1)\mathbin{\triangleright}L$ and the
-              formula built from $\beta\mathbin{\triangleright}\omega$.
-        \item Let $L_0$ be compatible with an arbitrary scalar $3$-cochain
-              $\omega$. An $L$-symbol $L$ is compatible with $\omega$ if and
-              only if $L$ is action-gauge equivalent to $L_0L[\psi]$ for
-              some $2$-cocycle $\psi$ on $H$, and $L_0L[\psi_1]$ and
-              $L_0L[\psi_2]$ are action-gauge equivalent if and only if
-              $\psi_1\sim\psi_2$. Hence sending the class of $\psi$ to the
-              class of $L_0L[\psi]$ is a bijection from $H^2(H,\C^\times)$
-              onto the action-gauge classes of $L$-symbols compatible with
-              $\omega$.
-        \item Sending the class of $\psi$ and the class of $L$ to the
-              class of $L\,L[\psi]$ is a well-defined action of the group
-              cohomology $H^2(H,\C^\times)$, for the trivial action of $H$
-              on $\C^\times$, on these classes, and for any two classes
-              exactly one cohomology class carries the first to the second.
-    \end{enumerate}
-    The last two items are the torsor statement of \cite{GarreRubio2023MPOSym}
-    for fixed $(G,\omega,H)$, with the fusion gauge held fixed as in the
-    source. In all four items $G$, and hence $H$, is a small group: its
-    underlying set lies in a fixed set-theoretic universe containing $\Z$,
-    in which the group cohomology $H^2(H,\C^\times)$ is formed. In the last
-    two items the set $\mathsf X$ lies in the same universe.
-    % Source anchor: arXiv:2203.12563, REsubmission.tex lines 749--761.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_stabilizer_reconstruction,thm:mpug_stabilizer_cocycle_l_symbol}
-    For the first item, compatibility at $x_0$ with arguments
-    $(g,h,k_x)$ expresses $R^x_{g,h}$ through basepoint values. Rewriting
-    $hk_x=k_{hx}t_k(h,x)$ and $gk_{hx}=k_{ghx}t_k(g,hx)$ and using
-    compatibility at $x_0$ with arguments $(g,k_{hx},t_k(h,x))$ and
-    $(k_{ghx},t_k(g,hx),t_k(h,x))$ combines the three equations into
-    $R^x_{g,h}=\gamma^x_{gh}(\gamma^{hx}_g\gamma^x_h)^{-1}
-        \psi(t_k(g,hx),t_k(h,x))$. Compatibility at $x_0$ with arguments in
-    $H$ is the cocycle equation for $\psi$.
-
-    For the third item, if $L$ and $L_0$ are compatible with $\omega$,
-    then $LL_0^{-1}$ is compatible with the trivial $3$-cochain, and the first
-    item applies; conversely $L_0L[\psi]$ is compatible with $\omega$, and an
-    action gauge with trivial fusion part preserves compatibility and
-    commutes with multiplication by $L_0$. Cancelling $L_0$ reduces the
-    freeness statement to (\ref{eq:mpug_induced_cohomology_iff}). The second
-    item is the third with $L_0$ the formula at $\psi=1$, which is
-    compatible by Lemma~\ref{thm:mpug_stabilizer_reconstruction}.
-    For the last item, cocycles modulo cohomology form the second group
-    cohomology of $H$ with coefficients in $\C^\times$, and
-    \begin{align}
-        [\psi_1]+[\psi_2] & =[\psi_1\psi_2],
-        \notag                                     \\
-        L[\psi_1\psi_2]   & =L[\psi_1]\,L[\psi_2].
-        \notag
-    \end{align}
-    Cohomologous cocycles give induced $L$-symbols related by an action
-    gauge, so the rule is well defined, and by the two identities acting by
-    $[\psi_1]+[\psi_2]$ is acting by $[\psi_2]$ and then by $[\psi_1]$. With
-    base point $L$ the action is the bijection of the third item.
-\end{proof}
-
-\begin{lemma}[Scalar block independence with circle coefficients]
-    \label{lem:mpug_scalar_bi_restriction_circle}
-    \lean{ScalarCohomology.circleRepresentationRes,
-        ScalarCohomology.circleToComplexUnits_map_comp_map_res,
-        ScalarCohomology.circleToComplexUnits_map_res_apply,
-        ScalarCohomology.mem_range_map_circleRepresentationRes_iff,
-        PermutationCochains.isBlockIndependent_gauge_iff,
-        StabilizerRepresentatives.inducedLSymbol_isBlockIndependent_iff_circle}
-    \leanok
-    \uses{lem:mpug_scalar_bi_restriction,thm:mpug_circle_complex_units_h2}
-    Restriction along a group homomorphism $f\colon S\to G$ commutes with
-    the maps $H^2(-,U(1))\to H^2(-,\C^\times)$ induced by inclusion of the
-    unit circle. If $G$ is finite, a class $c\in H^2(S,U(1))$ is the
-    restriction of a class of $G$ exactly when its image in
-    $H^2(S,\C^\times)$ is. Block independence of an $L$-symbol after
-    a joint scalar gauge is unchanged by any further joint scalar gauge.
-
-    Consequently, in the setting of Lemma~\ref{lem:mpug_scalar_bi_restriction}
-    with $G$ finite, the induced $L$-symbol $L[\psi]$ is block independent
-    after a joint scalar gauge if and only if the class in $H^2(H,U(1))$ of
-    the pointwise phase $\psi/|\psi|$ lies in the image of the restriction map
-    $H^2(G,U(1))\to H^2(H,U(1))$. For a cocycle of modulus one this phase is
-    $\psi$ itself. This is the coefficient group of
-    \cite[lines~7042--7064]{FrancoRubio2025MPUGauging}; the comparison of
-    coefficients is the algebraic one of
-    Lemma~\ref{thm:mpug_circle_complex_units_h2}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpug_scalar_bi_restriction,thm:mpug_circle_complex_units_h2,thm:mpug_l_gauge_composition}
-    This is~\cite[``Scalar block independence with circle
-        coefficients'']{QICLean2026Blueprint}.
-    Both composites of restriction and inclusion are induced by the same
-    homomorphism $S\to G$ and the same coefficient map
-    $U(1)\to\C^\times$, so they agree. If $c=\operatorname{res}(a)$, then
-    the image of $c$ is the restriction of the image of $a$. Conversely, if
-    the image of $c$ is $\operatorname{res}(b)$, surjectivity of inclusion
-    for the finite group $G$ writes $b$ as the image of some $a$; then $c$
-    and $\operatorname{res}(a)$ have the same image, and inclusion is
-    injective for every group. Gauge invariance follows from
-    (\ref{eq:mpug_l_gauge_composition}) applied with the inverse gauge. By
-    Lemma~\ref{thm:mpug_circle_complex_units_h2} the class of the phase of
-    $\psi$ maps to $[\psi]$, and Lemma~\ref{lem:mpug_scalar_bi_restriction}
-    finishes the proof.
-\end{proof}
-
 \begin{lemma}[Stabilizer form of the L-symbols of permuted blocks]
     \label{lem:mpug_permuted_block_stabilizer_form}
     \lean{MPOTensor.GroupFamily.BlockActionData.exists_rescale_lSymbol_eq_inducedLSymbol,
         MPOTensor.GroupFamily.BlockActionData.exists_rescale_lSymbol_eq_inducedLSymbol_of_finite}
     \leanok
-    \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility,cor:mpug_anomaly_class,thm:mpug_stabilizer_torsor,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_transition,thm:mpug_circle_complex_units_h2}
+    \uses{lem:mpug_permuted_block_l_gauge, thm:mpug_permuted_block_l_compatibility,
+        cor:mpug_anomaly_class, thm:mpug_stabilizer_cocycle_l_symbol,
+        thm:mpug_stabilizer_transition}
     In the setting of Lemma~\ref{lem:mpug_permuted_block_l_gauge}, choose
     $x_0\in\mathsf X$, let $H$ be its stabilizer, and choose $k_x\in G$ with
     $k_xx_0=x$ and $k_{x_0}=e$. If the anomaly class vanishes, some rescaling
     of the fusion and action tensors gives $\omega=1$ and
-    \begin{align}
+    \begin{align*}
         L^x_{g_1,g_2}
          & =\psi(h_1,h_2),
          &
@@ -1867,8 +882,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
          &
         h_2
          & =k_{g_2x}^{-1}g_2k_x,
-        \notag
-    \end{align}
+    \end{align*}
     for a two-cocycle $\psi\colon H\times H\to\C^\times$. If $G$ is finite,
     $\psi$ can be chosen with values of modulus one.
 
@@ -1879,7 +893,8 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility,cor:mpug_anomaly_class,thm:mpug_stabilizer_torsor,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_circle_complex_units_h2}
+    \uses{lem:mpug_permuted_block_l_gauge, thm:mpug_permuted_block_l_compatibility,
+        cor:mpug_anomaly_class, thm:mpug_stabilizer_cocycle_l_symbol}
     By Corollary~\ref{cor:mpug_anomaly_class} there is $\beta$ with
     $\beta\mathbin{\triangleright}\omega=1$, and by
     Lemma~\ref{lem:mpug_permuted_block_l_gauge} rescaling the fusion tensors
@@ -1887,11 +902,11 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $(\beta,1)\mathbin{\triangleright}L$, which is compatible with the
     trivial three-cochain by
     Lemma~\ref{thm:mpug_permuted_block_l_compatibility}. The first item of
-    Lemma~\ref{thm:mpug_stabilizer_torsor} writes it as
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} writes it as
     $(1,\gamma)\mathbin{\triangleright}L[\psi]$, so rescaling the action
     tensors by $\gamma^{-1}$ gives $L[\psi]$. For finite $G$, $\psi$ is
     cohomologous to its pointwise phase by
-    Lemma~\ref{thm:mpug_circle_complex_units_h2}, and by
+    Lemma~\cite[``Circle and nonzero-complex coefficients in degree two'']{QICLean2026Blueprint}, and by
     Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} the coboundary is an
     action gauge, which is absorbed into the rescaling of the action tensors.
 \end{proof}
@@ -1901,7 +916,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     \lean{MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff,
         MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff_circle}
     \leanok
-    \uses{lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_l_gauge,lem:mpug_scalar_bi_restriction,lem:mpug_scalar_bi_restriction_circle}
+    \uses{lem:mpug_permuted_block_stabilizer_form, lem:mpug_permuted_block_l_gauge}
     In the setting of Lemma~\ref{lem:mpug_permuted_block_stabilizer_form},
     take any rescaling of the tensors for which $L^x_{g_1,g_2}=\psi(h_1,h_2)$
     with a two-cocycle $\psi$ on $H$. The $L$-symbols are block independent
@@ -1914,18 +929,18 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     This is \cite[lines~7042--7064]{FrancoRubio2025MPUGauging} for the
     $L$-symbols of actual tensors, stated for the class of $\psi$; the
     representative form, an exact extension of $\psi$ to a cocycle on $G$, is
-    Lemma~\ref{lem:mpug_scalar_bi_restriction}. The subgroup $H$ need not be
+    Lemma~\cite[``Scalar block independence and restriction of the stabilizer class'']{QICLean2026Blueprint}. The subgroup $H$ need not be
     normal.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpug_permuted_block_l_gauge,lem:mpug_scalar_bi_restriction,lem:mpug_scalar_bi_restriction_circle}
+    \uses{lem:mpug_permuted_block_l_gauge}
     By Lemma~\ref{lem:mpug_permuted_block_l_gauge} the rescaled $L$-symbols
     are a joint scalar gauge of the original ones, and block independence is
-    gauge invariant by Lemma~\ref{lem:mpug_scalar_bi_restriction_circle}.
+    gauge invariant by Lemma~\cite[``Scalar block independence with circle coefficients'']{QICLean2026Blueprint}.
     The two criteria for $L[\psi]$ are
-    Lemmas~\ref{lem:mpug_scalar_bi_restriction}
-    and~\ref{lem:mpug_scalar_bi_restriction_circle}.
+    Lemmas~\cite[``Scalar block independence and restriction of the stabilizer class'']{QICLean2026Blueprint}
+    and~\cite[``Scalar block independence with circle coefficients'']{QICLean2026Blueprint}.
 \end{proof}
 
 \subsection{Simple matrix product unitary action tensors and stabilizer classification}
@@ -1972,19 +987,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class,thm:mpug_permuted_block_l_symbol_spec,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
-    For any blocked word $\mathbf w$ of length $n$ over the $L$-blocked
-    alphabet, write $\widetilde{\mathbf w}$ for its flattened word of length
-    $|\widetilde{\mathbf w}|=nL\ge n$ over the original alphabet. Every
-    blocked tensor and tensor product evaluates by flattening,
-    \begin{align}
-        (O_gO_h)^{[L],\,\mathbf w}
-         & = (O_gO_h)^{\widetilde{\mathbf w}},                      \\
-        \bigl((O_gO_h)\cdot A_x\bigr)^{[L],\,\mathbf w}
-         & = \bigl((O_gO_h)\cdot A_x\bigr)^{\widetilde{\mathbf w}},
-        \notag
-    \end{align}
-    so any boundary dressed proportionality $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
-    holding for all words $\mathbf u$ of length $|\mathbf u|\ge N_0$ passes to
+    A word $\mathbf w$ of length $n$ of a blocked tensor is a word of length
+    $nL\ge n$ of the tensor itself, so a dressed proportionality
+    $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
+    for all words with $|\mathbf u|\ge N_0$ passes to
     $B_1 (T^{[L]})^{\mathbf w} = \lambda\,B_2 (T^{[L]})^{\mathbf w}$ for all
     $|\mathbf w|\ge N_0$ with the same scalar $\lambda$. Uniqueness of
     $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}) and of $L$
@@ -1994,18 +1000,21 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     of the anomaly class in $H^3(G,\C^\times)$.
 
     For fixed fusion tensors and two choices of action reductions
-    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing reductions against
-    long words yields scalars $\gamma_{g,x}\in\C^\times$ with
-    $V'_{g,x}(O_g\cdot A_x)^{\mathbf u}=\gamma_{g,x}\,V_{g,x}(O_g\cdot A_x)^{\mathbf u}$.
+    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing them against
+    long words $\mathbf u$ gives scalars $\gamma_{g,x}\in\C^\times$ with
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V'_{g,x} & O_g : up=\mathbf u \\ & A_x } = \gamma_{g,x}\, \tn[physical[heavy]]{ V_{g,x} & O_g : up=\mathbf u \\ & A_x }. \]
+    \end{tnmath}
     Composing the two steps on $(O_gO_h)\cdot A_x$ and applying the defining
     identities for $L$ and $L'$ gives, for all sufficiently long $\mathbf u$,
-    \begin{align}
-        V'_{g,hx}(\Id\otimes V'_{h,x})\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}
-         & = \gamma_{g,hx}\gamma_{h,x}\,V_{g,hx}(\Id\otimes V_{h,x})\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}                              \\
-         & = \gamma_{g,hx}\gamma_{h,x}\,L(g,h;x)\,V_{gh,x}(V_{g,h}\otimes\Id)\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u}                     \\
-         & = \gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)\,V'_{gh,x}(V_{g,h}\otimes\Id)\bigl((O_gO_h)\cdot A_x\bigr)^{\mathbf u},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn[physical[heavy]]{ V'_{g,hx} : tall=3 & - & O_g : up=\mathbf u \\ & V'_{h,x} & O_h \\ & & A_x }
+            &= \gamma_{g,hx}\gamma_{h,x}\, \tn[physical[heavy]]{ V_{g,hx} : tall=3 & - & O_g : up=\mathbf u \\ & V_{h,x} & O_h \\ & & A_x }
+            \\ &= \gamma_{g,hx}\gamma_{h,x}\,L(g,h;x)\, \tn[physical[heavy]]{ V_{gh,x} : tall=3 & V_{g,h} & O_g : up=\mathbf u \\ & & O_h \\ & - & A_x } \\
+            &= \gamma_{g,hx}\gamma_{h,x}\gamma_{gh,x}^{-1}\,L(g,h;x)\, \tn[physical[heavy]]{ V'_{gh,x} : tall=3 & V_{g,h} & O_g : up=\mathbf u \\ & & O_h \\ & - & A_x },
+        \end{align*}
+    \end{tnmath}
     while the left-hand side equals
     $L'(g,h;x)\,V'_{gh,x}(V_{g,h}\otimes\Id)((O_gO_h)\cdot A_x)^{\mathbf u}$.
     Evaluating on a nonvanishing word gives
@@ -2084,7 +1093,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         MPOTensor.GroupFamily.h2EquivSolutionClasses_basepointH2Equiv,
         MPOTensor.GroupFamily.h2EquivSolutionClasses_eq_of_representatives}
     \leanok
-    \uses{def:mpug_h2_pullback,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_torsor}
+    \uses{def:mpug_h2_pullback, thm:mpug_stabilizer_cocycle_l_symbol}
     Let $G$ act on $\mathsf X$, let $x_0\in\mathsf X$ and $g\in G$, and put
     $H_0=\operatorname{Stab}_G(x_0)$ and $H_1=\operatorname{Stab}_G(gx_0)$.
     Pullback along the conjugation isomorphism $h'\mapsto g^{-1}h'g$ from
@@ -2101,7 +1110,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     for every scalar $3$-cochain $\omega$, every action-gauge class $c$ of
     solutions to $d^2F=\operatorname{const}(\omega)$, and every
     $a\in H^2(H_0,\C^\times)$, the $H^2$-torsor actions and bijections of
-    Lemma~\ref{thm:mpug_stabilizer_torsor} satisfy
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} satisfy
     \begin{align}
         \Phi_{g,x_0}(a)+_{K_1}c & =a+_{K_0}c,
         \label{eq:mpug_basepoint_torsor_transport}
@@ -2112,11 +1121,11 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_h2_pullback,thm:mpug_h2_pullback_preserves,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_torsor}
+    \uses{def:mpug_h2_pullback, thm:mpug_stabilizer_cocycle_l_symbol}
     Functoriality of group cohomology along the mutually inverse conjugation
     isomorphisms between $H_0$ and $H_1$ yields the isomorphism
     (\ref{eq:mpug_basepoint_h2_equiv}). By
-    Lemma~\ref{thm:mpug_stabilizer_torsor}, the cocycle $R=L_{K_0}[\psi]$
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint}, the cocycle $R=L_{K_0}[\psi]$
     differs by a coboundary from $L_{K_1}[\psi_1]$, where
     $\psi_1(a',b')=R^{gx_0}_{a',b'}=\psi(u\,g^{-1}a'g\,u^{-1},u\,g^{-1}b'g\,u^{-1})$
     with $u=k_{gx_0}^{-1}g\in H_0$. For any $2$-cocycle $\psi$ on $H_0$ and
@@ -2129,7 +1138,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     differ by a coboundary, giving (\ref{eq:mpug_basepoint_torsor_transport}).
     For two choices of representatives at $x_0$, the basepoint restriction of
     $L_{K_0}[\psi]$ is $\psi$ itself, so
-    Lemma~\ref{thm:mpug_stabilizer_torsor} identifies the two induced
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} identifies the two induced
     $L$-symbols up to a coboundary.
 \end{proof}
 
@@ -2146,7 +1155,9 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         MPOTensor.GroupFamily.IsRepresentation.existsUnique_relative_h2_of_permutedBlocks,
         MPOTensor.GroupFamily.IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff}
     \leanok
-    \uses{def:mpug_group_representation,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_l_gauge,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension,thm:mpug_stabilizer_torsor}
+    \uses{def:mpug_group_representation, thm:mpug_simultaneous_common_blocking,
+        lem:mpug_basepoint_conjugacy_torsor, lem:mpug_permuted_block_l_gauge,
+        lem:mpug_permuted_block_stabilizer_form, lem:mpug_permuted_block_bi_extension}
     Let $\{\mathcal U_g\}_{g\in G}$ be a simple injective matrix product
     unitary representation acting on injective matrix product state blocks
     $\{A_x\}_{x\in\mathsf X}$ of positive bond dimensions via the
@@ -2191,15 +1202,14 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
               both blocked families one-site exterior buffers while preserving
               $\omega=1$ and $L=L_K[\psi]$.
     \end{enumerate}
-    These statements give the simple-MPU reduction-to-action-tensor and
-    stabilizer classification of
+    This is the classification of
     \cite[lines~1403--1931 and~7028--7064]{FrancoRubio2025MPUGauging} and
     \cite[Section~4.1, lines~731--761]{GarreRubio2023MPOSym}
-    (see~\cite{gap:fbc25_mpu_action_stabilizer_source_audit}), using the
+    (see~\cite{gap:fbc25_mpu_action_stabilizer_source_audit}), with the
     boundary-dressed comparison scalars of
     \cite{gap:fbc25_boundary_dressed_l_symbols}, the one-site exterior
-    buffer reading of \cite{gap:mgsc18_nilpotency_length_one_terminology},
-    the transition index correction of
+    buffers of \cite{gap:mgsc18_nilpotency_length_one_terminology},
+    the index correction of
     \cite{gap:fbc25_stabilizer_transition_index_typo}, and the
     stabilizer-trivial fusion gauge of \cite{gap:glm23_eq20_fusion_gauge}
     for (\ref{eq:mpug_stabilizer_reconstruction}).
@@ -2209,7 +1219,12 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_pair_reductions_exist,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_permuted_block_l_compatibility,lem:mpug_permuted_block_l_gauge,cor:mpug_anomaly_class,thm:mpug_stabilizer_reconstruction,thm:mpug_stabilizer_torsor,lem:mpug_action_blocking_invariance,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension}
+    \uses{thm:mpug_pair_reductions_exist, thm:mpug_permuted_block_l_symbol_spec,
+        thm:mpug_permuted_block_l_compatibility, lem:mpug_permuted_block_l_gauge,
+        cor:mpug_anomaly_class, thm:mpug_stabilizer_reconstruction,
+        lem:mpug_action_blocking_invariance, thm:mpug_simultaneous_common_blocking,
+        lem:mpug_basepoint_conjugacy_torsor, lem:mpug_permuted_block_stabilizer_form,
+        lem:mpug_permuted_block_bi_extension}
     Injectivity of every $\mathcal U_g$ and $A_x$ implies normality, so
     Lemma~\ref{thm:mpug_pair_reductions_exist} and
     Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} supply fusion and
@@ -2220,12 +1235,12 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $3$-coboundary and hence annihilates the restricted class in
     $H^3(H,\C^\times)$; Lemma~\ref{thm:mpug_stabilizer_reconstruction}
     supplies a fusion gauge $\beta$ making $\omega'=d\beta\cdot\omega$ equal
-    to $1$ on $H^3$, and Lemma~\ref{thm:mpug_stabilizer_torsor} together with
+    to $1$ on $H^3$, and Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} together with
     rescaling of the action tensors yields
     (\ref{eq:mpug_stabilizer_reconstruction}). Independence of
     $[L_{\mathrm{ten}}]$ from action-tensor choices and from blocking is
     Lemma~\ref{lem:mpug_action_blocking_invariance}, while
-    Lemma~\ref{thm:mpug_stabilizer_torsor} and
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} and
     Lemma~\ref{lem:mpug_basepoint_conjugacy_torsor} yield the anchored
     $H^2(H,\C^\times)$-torsor bijection, its basepoint-conjugacy transport,
     and the unique relative class between two realizations. In the finite
@@ -2262,19 +1277,17 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     on block-dependent scalar cochains as follows. For a block-dependent
     $1$-cochain $\chi\colon G\times\mathsf X\to\C^\times$, its generalized
     coboundary is
-    \begin{align}
+    \begin{align*}
         (d\chi)^x_{g,h}
          & =\frac{\chi^{h x}_g\chi^x_h}{\chi^x_{gh}}.
-        \label{eq:mpug_generalized_coboundary}
-    \end{align}
+    \end{align*}
     For a block-dependent scalar $2$-cochain
     $f\colon\mathsf X\times G^2\to\C^\times$,
-    \begin{align}
+    \begin{align*}
         (df)^x_{g,h,k}
          & =\frac{f^x_{g,hk}f^x_{h,k}}
         {f^{k x}_{g,h}f^x_{gh,k}}.
-        \label{eq:mpug_generalized_two_coboundary}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_two_cochain_coboundary_index_typo}, the
     final group index in the denominator is $k$, correcting the printed
     formula. For a block-dependent scalar $3$-cochain
@@ -2290,18 +1303,15 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     A permutation $2$-cochain $F$ with label coordinates
     $\Omega\colon\mathsf X\times G^2\to\C^\times$ is a generalized
     $2$-cocycle, i.e., $F\in Z^2(G,A)$, if and only if
-    \begin{align}
+    \begin{align*}
         \Omega^x_{g,hk}\Omega^x_{h,k}
          & =\Omega^{k x}_{g,h}\Omega^x_{gh,k}.
-        \label{eq:mpug_generalized_cocycle}
-    \end{align}
+    \end{align*}
     The differential identities $d\Omega=1$ and $d(df)=1$ follow the group
     cohomology conventions of
     \cite[lines~5914--5922]{FrancoRubio2025MPUGauging}, with the
     three-to-four-cochain coboundary given explicitly by
     (\ref{eq:mpug_generalized_three_coboundary}).
-    No transitivity or finiteness assumption is imposed on $\mathsf X$.
-
     % Local fix: https://sirui-lu.com/QICLean/paper-gaps/fbc25_two_cochain_coboundary_index_typo.pdf.
     % Source anchor: arXiv:2502.20257, lines 5914--5922 and lemma:G_cocycle.
 \end{definition}
@@ -2318,10 +1328,9 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     block-dependent scalar $2$-cochain $f$ also satisfies $d^3\circ d^2=0$,
     yielding the identity of
     \cite[line~5922]{FrancoRubio2025MPUGauging},
-    \begin{align}
+    \begin{align*}
         d(df) & =1.
-        \label{eq:mpug_generalized_coboundary_squared}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2333,667 +1342,11 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     original cochain between numerator and denominator.
 \end{proof}
 
-\begin{definition}[Positive block-dependent cochains]
-    \label{def:mpug_positive_generalized_cochains}
-    \lean{PositiveUnits.embedding,
-        PositiveUnits.IsPositive,
-        PermutationCochains.IsPositiveValuedOne,
-        PermutationCochains.IsPositiveValuedTwo}
-    \leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_gauge}
-    Let $\iota\colon\mathbb R_{>0}\to\C^\times$ be the natural
-    multiplicative embedding. A block-dependent scalar $1$-cochain $\chi$ is
-    positive when
-    \begin{align}
-        \chi^x_g & \in\iota(\mathbb R_{>0})
-        \label{eq:mpug_positive_one_cochain}
-    \end{align}
-    for every $x\in\mathsf X$ and $g\in G$. A block-dependent scalar
-    $2$-cochain $\Omega$ is positive when
-    \begin{align}
-        \Omega^x_{g,h} & \in\iota(\mathbb R_{>0})
-        \label{eq:mpug_positive_two_cochain}
-    \end{align}
-    for every $x\in\mathsf X$ and $g,h\in G$. Thus positivity means
-    membership in the embedded subgroup of strictly positive real numbers,
-    not positivity of the real part.
-\end{definition}
+\subsection{The group of order two}
 
-\begin{definition}[Hat operation on block-dependent cochains]
-    \label{def:mpug_generalized_hat}
-    \lean{PermutationCochains.hatOne,
-        PermutationCochains.hatTwo}
-    \leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_gauge}
-    Following the one-index and two-index cases of the hat operation in
-    \cite[line~5912]{FrancoRubio2025MPUGauging}, for block-dependent scalar
-    cochains define
-    \begin{align}
-        \widehat\chi^{\,x}_g
-         & =\chi^{\,g x}_{g^{-1}},
-        \label{eq:mpug_generalized_hat_one}
-    \end{align}
-    and
-    \begin{align}
-        \widehat\Omega^{\,x}_{g,h}
-         & =\Omega^{\,(gh)x}_{h^{-1},g^{-1}}.
-        \label{eq:mpug_generalized_hat_two}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Hat involution and generalized coboundaries]
-    \label{thm:mpug_generalized_hat_coboundary}
-    \lean{PermutationCochains.hatOne_hatOne,
-        PermutationCochains.hatTwo_hatTwo,
-        PermutationCochains.hatTwo_d₁₂}
-    \leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_generalized_hat}
-    The block-dependent hat operation is an involution:
-    \begin{align}
-        \widehat{\widehat\chi} & =\chi,
-        \label{eq:mpug_generalized_hat_hat_one}
-    \end{align}
-    and
-    \begin{align}
-        \widehat{\widehat\Omega} & =\Omega.
-        \label{eq:mpug_generalized_hat_hat_two}
-    \end{align}
-    It commutes with the generalized coboundary:
-    \begin{align}
-        \widehat{d\chi} & =d\widehat\chi.
-        \label{eq:mpug_generalized_hat_coboundary}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_generalized_hat}
-    Applying (\ref{eq:mpug_generalized_hat_one}) twice and cancelling each
-    group element with its inverse gives
-    (\ref{eq:mpug_generalized_hat_hat_one}), and applying
-    (\ref{eq:mpug_generalized_hat_two}) twice gives
-    (\ref{eq:mpug_generalized_hat_hat_two}). For
-    (\ref{eq:mpug_generalized_hat_coboundary}), the action law
-    $g(h x)=(gh)x$ and $g^{-1}\bigl((gh)x\bigr)=h x$ give
-    \begin{align}
-        (d\widehat\chi)^x_{g,h}
-         & =\frac{\widehat\chi^{\,h x}_g\widehat\chi^{\,x}_h}
-        {\widehat\chi^{\,x}_{gh}}
-        =\frac{\chi^{(gh)x}_{g^{-1}}\chi^{h x}_{h^{-1}}}
-        {\chi^{(gh)x}_{(gh)^{-1}}}
-        =(d\chi)^{(gh)x}_{h^{-1},g^{-1}}
-        =\widehat{d\chi}^{\,x}_{g,h}.
-    \end{align}
-    The two sides therefore carry the same three values of $\chi$, reordered
-    in $\C^\times$.
-\end{proof}
-
-\begin{definition}[Regular-action matrices]
-    \label{def:mpug_generalized_regular_matrices}
-    \lean{PermutationCochains.regularMatrix}
-    \leanok
-    \uses{def:mpug_l_symbols}
-    Let $\Omega\colon\mathsf X\times G^2\to\C^\times$ be an $L$-symbol.
-    As in \cite[Lemma~\texttt{lemma:G\_cocycle}]{FrancoRubio2025MPUGauging},
-    define the regular-action matrix $X^x_g$ on the group algebra $\C G$ by
-    \begin{align}
-        X^x_g\ket{k}
-         & =\Omega^{k^{-1}x}_{g,k}\ket{gk}.
-        \label{eq:mpug_generalized_regular_matrix}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 5938--5942.
-    This is~\cite[``Regular-action matrices'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Generalized projective multiplication law]
-    \label{thm:mpug_generalized_regular_multiplication}
-    \lean{PermutationCochains.regularMatrix_mul}
-    \leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_generalized_regular_matrices}
-    Let $G$ be finite. If $\Omega$
-    satisfies~(\ref{eq:mpug_generalized_cocycle}), then
-    \begin{align}
-        X^{h x}_gX^x_h
-         & =\Omega^x_{g,h}X^x_{gh}.
-        \label{eq:mpug_generalized_regular_multiplication}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lemma:G_cocycle, lines 5931--5943,
-    %   which states this multiplication law "for G being a finite group".
-    %   The blueprint statement previously omitted that hypothesis, which the
-    %   formal statement carries.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_generalized_regular_matrices}
-    This is~\cite[``Generalized projective multiplication
-        law'']{QICLean2026Blueprint}.
-    Applying the left side to $\ket{k}$ yields the coefficient
-    \begin{align}
-        \Omega^{(hk)^{-1}h x}_{g,hk}\Omega^{k^{-1}x}_{h,k}
-         & =\Omega^{k^{-1}x}_{g,hk}\Omega^{k^{-1}x}_{h,k} \\
-         & =\Omega^x_{g,h}\Omega^{k^{-1}x}_{gh,k},
-    \end{align}
-    where the last equality is
-    (\ref{eq:mpug_generalized_cocycle}) at the block $k^{-1}x$.
-    Formula~(\ref{eq:mpug_generalized_regular_matrix}) now gives
-    (\ref{eq:mpug_generalized_regular_multiplication}).
-\end{proof}
-
-\begin{lemma}[Finite-group power trivialization]
-    \label{thm:mpug_generalized_cocycle_power}
-    \lean{PermutationCochains.regularMatrix_eq_permutation_mul_diagonal,
-        PermutationCochains.regularDeterminant_ne_zero,
-        PermutationCochains.determinantCochain,
-        PermutationCochains.nsmul_card_eq_d₁₂_apply,
-        PermutationCochains.nsmul_card_eq_d₁₂,
-        PermutationCochains.card_nsmul_H2π_eq_zero}
-    \leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_generalized_regular_matrices}
-    Let $G$ be finite and let $F\in Z^2(G,A)$ be a generalized $2$-cocycle
-    with label coordinates $\Omega$. Then $|G|\,F=d^1c$ (multiplicatively,
-    $\Omega^{|G|}$ is a generalized coboundary), and hence $|G|\,[F]=0$ in
-    $H^2(G,A)$. More precisely, with
-    \begin{align}
-        \chi^x_g
-         & =\det X^x_g,
-        \label{eq:mpug_generalized_determinant_cochain}
-    \end{align}
-    one has
-    \begin{align}
-        \left(\Omega^x_{g,h}\right)^{|G|}
-         & =\frac{\det X^{h x}_g\det X^x_h}{\det X^x_{gh}}
-        =(d\chi)^x_{g,h}.
-        \label{eq:mpug_generalized_power_coboundary}
-    \end{align}
-    This establishes
-    \cite[Lemma~\texttt{lemma:G\_cocycle}]{FrancoRubio2025MPUGauging}; as
-    recorded in \cite{gap:fbc25_generalized_cocycle_determinant_typo}, the
-    second numerator determinant in
-    (\ref{eq:mpug_generalized_power_coboundary}) carries the index $h$,
-    correcting the printed formula.
-
-    % Local fix: https://sirui-lu.com/QICLean/paper-gaps/fbc25_generalized_cocycle_determinant_typo.pdf.
-    % Source anchor: arXiv:2502.20257, lemma:G_cocycle, lines 5931--5948.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_generalized_regular_matrices,thm:mpug_generalized_regular_multiplication}
-    This is~\cite[``Finite-group power trivialization'']{QICLean2026Blueprint}.
-    Let $P_g$ be the regular-action permutation matrix defined by
-    $P_g\ket{k}=\ket{gk}$, and set
-    $D^x_g=\operatorname{diag}(\Omega^{k^{-1}x}_{g,k})_{k\in G}$.
-    Then
-    \begin{align}
-        X^x_g
-         & =P_gD^x_g.
-    \end{align}
-    Since $\det P_g\in\{1,-1\}$ and every diagonal entry of $D^x_g$
-    is nonzero, $\det X^x_g\ne0$. Thus
-    (\ref{eq:mpug_generalized_determinant_cochain}) takes values in
-    $\C^\times$. Taking determinants in
-    (\ref{eq:mpug_generalized_regular_multiplication}), using
-    multiplicativity of the determinant on the left and
-    $\det(cX)=c^{|G|}\det X$ for the $|G|\times|G|$ matrix $X^x_{gh}$ on the
-    right, gives
-    \begin{align}
-        \det X^{h x}_g\det X^x_h
-         & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh}.
-        \label{eq:mpug_generalized_determinant_product}
-    \end{align}
-    Dividing (\ref{eq:mpug_generalized_determinant_product}) by
-    $\det X^x_{gh}$ gives
-    (\ref{eq:mpug_generalized_power_coboundary}), so $|G|\,F\in B^2(G,A)$ and
-    $|G|\,[F]=0$ in $H^2(G,A)$.
-\end{proof}
-
-\begin{lemma}[Positive generalized cocycles are coboundaries]
-    \label{thm:mpug_positive_generalized_cocycle}
-    \lean{PositiveUnits.positiveRpow,
-        PositiveUnits.positiveRpow_inv_natCast_pow,
-        PermutationCochains.positiveRpowOne,
-        PermutationCochains.positivePrimitive,
-        PermutationCochains.isPositiveValuedOne_positivePrimitive,
-        PermutationCochains.exists_positive_d₁₂}
-    \leanok
-    \uses{def:mpug_generalized_cocycle,def:mpug_positive_generalized_cochains,thm:mpug_generalized_cocycle_power}
-    Let $G$ be finite and let $G$ act on a set $\mathsf X$. If $\Omega$ is a
-    positive generalized $2$-cocycle, then there is a positive
-    block-dependent scalar $1$-cochain $\chi_0$ such that
-    \begin{align}
-        \Omega^x_{g,h}
-         & =(d\chi_0)^x_{g,h}
-        =\frac{\chi^{\,h x}_{0,g}\chi^x_{0,h}}
-        {\chi^x_{0,gh}}
-        \label{eq:mpug_positive_coboundary}
-    \end{align}
-    for all $x\in\mathsf X$ and $g,h\in G$.
-    This establishes the first assertion of
-    \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}; as
-    recorded in \cite{gap:fbc25_positive_generalized_cocycle_block_index},
-    whereas the source writes $\chi_g$,
-    Lemma~\ref{thm:mpug_generalized_cocycle_power} constructs $\chi^x_g$
-    through (\ref{eq:mpug_generalized_determinant_cochain}) and the block label
-    $x$ is therefore retained.
-    % Local correction:
-    % https://sirui-lu.com/QICLean/paper-gaps/fbc25_positive_generalized_cocycle_block_index.pdf.
-    % Source anchor: arXiv:2502.20257, cor:positive_trivial, lines 5950--5956.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_positive_generalized_cochains,thm:mpug_generalized_cocycle_power}
-    With $\delta^x_g=\det X^x_g$ denoting the determinant cochain from
-    Lemma~\ref{thm:mpug_generalized_cocycle_power}, set
-    \begin{align}
-        \chi^x_{0,g}
-         & =\lvert\delta^x_g\rvert^{1/\lvert G\rvert}.
-        \label{eq:mpug_positive_determinant_root}
-    \end{align}
-    As recorded in
-    \cite{gap:fbc25_positive_generalized_cocycle_determinant_sign}, because
-    the regular-action permutation can contribute a sign to $\delta^x_g$, its
-    norm is taken before the positive $\lvert G\rvert$-th root.
-    Since $\Omega$ is positive and the complex norm is multiplicative, taking
-    norms in (\ref{eq:mpug_generalized_power_coboundary}) gives
-    \begin{align}
-        \Omega^{\lvert G\rvert} & =d\lvert\delta\rvert.
-        \label{eq:mpug_positive_norm_power}
-    \end{align}
-    Positive real powers are multiplicative, so
-    (\ref{eq:mpug_positive_determinant_root}) and
-    (\ref{eq:mpug_positive_norm_power}) give
-    \begin{align}
-        (d\chi_0)^{\lvert G\rvert}
-         & =d\lvert\delta\rvert=\Omega^{\lvert G\rvert},
-        \label{eq:mpug_positive_root_power}
-    \end{align}
-    and the $\lvert G\rvert$-th power is injective on $\mathbb R_{>0}$. Hence
-    $d\chi_0=\Omega$.
-    % Consolidated clarification:
-    % https://sirui-lu.com/QICLean/paper-gaps/fbc25_positive_generalized_cocycle_determinant_sign.pdf.
-\end{proof}
-
-\begin{lemma}[Hat-compatible positive primitive]
-    \label{thm:mpug_positive_generalized_cocycle_hat}
-    \lean{PermutationCochains.twoCochainEquiv_symm_d₁₂_positiveRpowOne,
-        PermutationCochains.exists_positive_d₁₂_hat_add_eq_zero}
-    \leanok
-    \uses{def:mpug_generalized_hat,def:mpug_positive_generalized_cochains,thm:mpug_generalized_hat_coboundary,thm:mpug_positive_generalized_cocycle}
-    Under the hypotheses of
-    Lemma~\ref{thm:mpug_positive_generalized_cocycle}, suppose additionally
-    that
-    \begin{align}
-        \Omega^x_{g,h}\widehat\Omega^{\,x}_{g,h}
-         & =1
-        \label{eq:mpug_positive_hat_hypothesis}
-    \end{align}
-    for every $x\in\mathsf X$ and $g,h\in G$. Then, as in the second assertion
-    of \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}, the
-    positive cochain can be chosen so that
-    \begin{align}
-        \Omega & =d\chi,
-        \label{eq:mpug_positive_hat_coboundary}
-    \end{align}
-    and
-    \begin{align}
-        \chi^x_g\widehat\chi^{\,x}_g
-         & =1.
-        \label{eq:mpug_positive_hat_witness_identity}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, cor:positive_trivial, lines 5955--5960.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_generalized_hat_coboundary,thm:mpug_positive_generalized_cocycle}
-    This is~\cite[``Hat-compatible positive primitive'']{QICLean2026Blueprint}.
-    Let $\chi_0$ satisfy $d\chi_0=\Omega$ as in
-    Lemma~\ref{thm:mpug_positive_generalized_cocycle}. Define
-    \begin{align}
-        \chi^x_g
-         & =\sqrt{\frac{\chi^x_{0,g}}
-            {\widehat\chi^{\,x}_{0,g}}}
-        =\sqrt{\frac{\chi^x_{0,g}}
-            {\chi^{\,g x}_{0,g^{-1}}}}.
-        \label{eq:mpug_positive_hat_witness}
-    \end{align}
-    All values are positive, so the positive square roots are unambiguous.
-    Using (\ref{eq:mpug_generalized_hat_coboundary}) and the hypothesis
-    (\ref{eq:mpug_positive_hat_hypothesis}) gives
-    \begin{align}
-        d\chi
-         & =\sqrt{d\chi_0/d\widehat\chi_0}
-        =\sqrt{\Omega/\widehat\Omega}
-        =\sqrt{\Omega^2}
-        =\Omega.
-    \end{align}
-    The same substitution in
-    (\ref{eq:mpug_positive_hat_witness}) gives
-    \begin{align}
-        \widehat\chi
-         & =\sqrt{\widehat\chi_0/\chi_0}
-        =\chi^{-1},
-    \end{align}
-    which proves
-    (\ref{eq:mpug_positive_hat_witness_identity}).
-\end{proof}
-
-\subsection{Inversion cochains and the group of order two}
-
-\begin{definition}[Inversion cochains]
-    \label{def:mpug_inversion_cochains}
-    \lean{ScalarCohomology.d₁₂_toMul_apply,
-        ScalarCocycle.hat,
-        ScalarCohomology.hat₃,
-        ScalarCohomology.Xi,
-        ScalarCohomology.sigma}
-    \leanok
-    \uses{def:mpug_scalar_cochains}
-    These conventions and inversion cochains follow
-    \cite[lines~5910--5916 and 5967--5973]{FrancoRubio2025MPUGauging}.
-    For scalar cochains with one, two, and three arguments, the first
-    differential with trivial action on $\C^\times$ is
-    \begin{align}
-        (d\sigma)(g,h) & =\frac{\sigma(g)\sigma(h)}{\sigma(gh)}.
-        \label{eq:mpug_one_coboundary}
-    \end{align}
-    The hat reverses the arguments and replaces each group element by its
-    inverse:
-    \begin{align}
-        \widehat\beta(g,h)    & =\beta(h^{-1},g^{-1}),
-        \label{eq:mpug_two_hat}                                \\
-        \widehat\omega(g,h,k) & =\omega(k^{-1},h^{-1},g^{-1}).
-        \label{eq:mpug_three_hat}
-    \end{align}
-    Define the inversion cochains by
-    \begin{align}
-        \Xi(g,h)  & =
-        \frac{\omega(h^{-1},g^{-1},g)}
-        {\omega(h^{-1}g^{-1},g,h)},
-        \label{eq:mpug_intro_Xi}         \\
-        \sigma(g) & =\omega(g,g^{-1},g).
-        \label{eq:mpug_intro_sigma}
-    \end{align}
-    % Source anchors: arXiv:2502.20257, lines 5910--5916 and eq:introXi.
-    This is~\cite[``Inversion cochains'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[The hat operation is an involution]
-    \label{thm:mpug_scalar_hat_involution}
-    \lean{ScalarCocycle.hat_hat,
-        ScalarCohomology.hat₃_hat₃}
-    \leanok
-    \uses{def:mpug_inversion_cochains}
-    Let $G$ be an arbitrary group. Every scalar $2$-cochain $\beta$ and every
-    scalar $3$-cochain $\omega$ satisfy
-    \begin{align}
-        \widehat{\widehat\beta} & =\beta,
-        \label{eq:mpug_two_hat_hat}
-    \end{align}
-    \begin{align}
-        \widehat{\widehat\omega} & =\omega.
-        \label{eq:mpug_three_hat_hat}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, line 5912, where the hat operation is
-    %   introduced as an involution for cochains of any arity.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_inversion_cochains}
-    This is~\cite[``The hat operation is an involution'']{QICLean2026Blueprint}.
-    Reversing the arguments of (\ref{eq:mpug_two_hat}) and inverting each of
-    them twice restores the original arguments, and likewise for
-    (\ref{eq:mpug_three_hat}).
-\end{proof}
-
-\begin{lemma}[Two inversion-cochain formulas]
-    \label{thm:mpug_inversion_cochain_formulas}
-    \lean{ScalarCohomology.Xi_eq_second_formula,
-        ScalarCohomology.sigma_inv}
-    \leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_three_cocycle,def:mpug_inversion_cochains}
-    These formulas are part of the cocycle calculation in
-    \cite[lines~5967--5979]{FrancoRubio2025MPUGauging}.
-    Let $G$ be an arbitrary group and let $\omega$ be a normalized scalar
-    $3$-cocycle. Then
-    \begin{align}
-        \Xi(g,h) & =
-        \frac{\omega(h^{-1},g^{-1},g)}
-        {\omega(h^{-1}g^{-1},g,h)}
-        =
-        \frac{\omega(h^{-1},g^{-1},gh)}
-        {\omega(g^{-1},g,h)}.
-        \label{eq:mpug_Xi_two_formulas}
-    \end{align}
-    The inversion one-cochain satisfies
-    \begin{align}
-        \sigma(g^{-1}) & =\sigma(g)^{-1}.
-        \label{eq:mpug_sigma_inverse}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, eq:introXi and lemma:omegaXi.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_three_cocycle,def:mpug_inversion_cochains}
-    This is~\cite[``Two inversion-cochain formulas'']{QICLean2026Blueprint}.
-    Applying (\ref{eq:mpug_three_cocycle}) to $(h^{-1},g^{-1},g,h)$ and using
-    (\ref{eq:mpug_three_normalized}) gives the second quotient in
-    (\ref{eq:mpug_Xi_two_formulas}). Applying
-    (\ref{eq:mpug_three_cocycle}) to
-    $(g,g^{-1},g,g^{-1})$ gives
-    $1=\sigma(g)\sigma(g^{-1})$, hence
-    (\ref{eq:mpug_sigma_inverse}).
-\end{proof}
-
-\begin{lemma}[Inversion identities for a normalized three-cocycle]
-    \label{thm:mpug_omega_Xi}
-    \lean{ScalarCohomology.hat₃_eq_mul_d₂₃_Xi,
-        ScalarCohomology.Xi_eq_hat_mul_d₁₂_sigma}
-    \leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_inversion_cochains}
-    These inversion identities and their cocycle substitutions are given in
-    \cite[lines~5967--5979]{FrancoRubio2025MPUGauging}.
-    Let $\omega$ be a normalized scalar $3$-cocycle. Then
-    \begin{align}
-        \widehat\omega & =\omega\,d\Xi.
-        \label{eq:mpug_hat_omega}
-    \end{align}
-    The inversion two-cochain also satisfies
-    \begin{align}
-        \Xi & =\widehat\Xi\,d\sigma.
-        \label{eq:mpug_Xi_hat_sigma}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lemma:omegaXi, lines 5967--5979.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_inversion_cochains,thm:mpug_inversion_cochain_formulas}
-    This is~\cite[``Inversion identities for a normalized
-        three-cocycle'']{QICLean2026Blueprint}.
-    For (\ref{eq:mpug_hat_omega}), multiplying the cocycle identities at
-    \begin{align}
-         & (k^{-1},h^{-1},g^{-1},g),\quad
-        (k^{-1},h^{-1}g^{-1},g,h),\quad
-        (k^{-1}h^{-1}g^{-1},g,h,k),
-    \end{align}
-    and cancelling the normalized factors gives the equality. For
-    (\ref{eq:mpug_Xi_hat_sigma}), substituting the second expression in
-    (\ref{eq:mpug_Xi_two_formulas}) for $\widehat\Xi$ and combining the
-    identities at
-    \begin{align}
-         & (h^{-1}g^{-1},g,h,h^{-1}g^{-1}),\quad
-        (h^{-1},h,h^{-1},g^{-1}),\quad
-        (h^{-1},g^{-1},g,g^{-1}),\quad
-        (g,g^{-1},g,g^{-1})
-    \end{align}
-    gives (\ref{eq:mpug_sigma_inverse}) in the three required places at $g$,
-    $h$, and $gh$.
-\end{proof}
-
-Let $\Z_2=\{e,s\}$ with $s^2=e$.
-
-\begin{lemma}[Normalized $L$-symbol ratio]
-    \label{thm:mpug_sigma_l_ratio}
-    \lean{PermutationCochains.sigma_eq_div}
-    \leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_normalized,def:mpug_inversion_cochains}
-    Let $G$ act on a set $\mathsf X$. Suppose that a normalized $L$-symbol
-    $L$ is compatible with a scalar $3$-cochain $\omega$. Then, as in
-    \cite[lines~5327--5329]{FrancoRubio2025MPUGauging}, for every
-    $x\in\mathsf X$ and $g\in G$,
-    \begin{align}
-        \sigma(g)
-         & =\frac{L^x_{g^{-1},g}}{L^{g x}_{g,g^{-1}}}.
-        \label{eq:mpug_sigma_l_ratio}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 5327--5329.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_normalized,def:mpug_inversion_cochains}
-    This is~\cite[``Normalized $L$-symbol ratio'']{QICLean2026Blueprint}.
-    Applying the compatibility relation
-    (\ref{eq:mpug_l_compatibility}) to $(g,g^{-1},g)$, the two factors with an
-    identity argument are $1$ by normalization, leaving
-    (\ref{eq:mpug_sigma_l_ratio}).
-\end{proof}
-
-\begin{lemma}[Trivial scalar gauge class for $\Z_2$]
-    \label{thm:mpug_z2_trivial_scalar_class}
-    \lean{ScalarCohomology.isMulCoboundary₃_iff_sigma_generator_eq_one}
-    \leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,def:mpug_inversion_cochains}
-    Let $\omega$ be a normalized scalar $3$-cochain on $\Z_2$. It is a
-    $3$-coboundary if and only if
-    \begin{align}
-        \sigma(s) & =1.
-        \label{eq:mpug_z2_trivial_sigma}
-    \end{align}
-    This strengthens the scalar step in
-    \cite[lines~5339--5341]{FrancoRubio2025MPUGauging}: only normalization,
-    rather than the cocycle identity, is needed for this equivalence.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_fusion_gauge,thm:mpug_gauge_preserves_normalization,thm:mpug_cohomologous_to_equivalence}
-    Suppose first that $\omega=d\beta$ for an arbitrary scalar $2$-cochain
-    $\beta$. Although $\beta$ need not be normalized, the normalization of
-    $d\beta$ implies that there is a constant $c\in\C^\times$ such that
-    $\beta(e,h)=\beta(h,e)=c$ for every $h\in\Z_2$. Since $s^2=e$,
-    \begin{align}
-        (d\beta)(s,s,s)
-         & =\frac{\beta(s,e)\beta(s,s)}
-        {\beta(s,s)\beta(e,s)}=\frac{c}{c}=1.
-        \label{eq:mpug_z2_coboundary_generator}
-    \end{align}
-    Thus every scalar $2$-cochain whose coboundary is normalized contributes
-    the factor $1$ at $(s,s,s)$. In particular, an arbitrary coboundary
-    between normalized scalar $3$-cochains cannot change this value, and
-    $\sigma(s)=1$. Conversely, normalization determines every
-    value of $\omega$ except $\omega(s,s,s)=\sigma(s)$. Hence
-    (\ref{eq:mpug_z2_trivial_sigma}) makes $\omega$ the constant cochain $1$.
-\end{proof}
-
-\begin{lemma}[Sign dichotomy for the $\Z_2$ inversion scalar]
-    \label{thm:mpug_z2_sigma_sign}
-    \lean{ScalarCohomology.sigma_generator_eq_one_or_eq_neg_one}
-    \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_inversion_cochains}
-    Let $\omega$ be a normalized scalar $3$-cocycle on $\Z_2$. Then
-    \begin{align}
-        \sigma(s) & \in\{1,-1\}.
-        \label{eq:mpug_z2_sigma_sign}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_inversion_cochain_formulas}
-    This is~\cite[``Sign dichotomy for the $\Z_2$ inversion
-        scalar'']{QICLean2026Blueprint}.
-    Since $s^{-1}=s$, formula (\ref{eq:mpug_sigma_inverse}) gives
-    $\sigma(s)=\sigma(s)^{-1}$. Hence $\sigma(s)^2=1$, whose two solutions in
-    $\C^\times$ are $1$ and $-1$.
-\end{proof}
-
-For an element $g$ whose square is the identity, the source condition
-$\xi_g(x)\xi_{g^{-1}}(g\mathbin{\cdot}x)=-1$ reduces to
-$\xi_g(x)\xi_g(g\mathbin{\cdot}x)=-1$ because $g^{-1}=g$.
-
-\begin{definition}[Anomalous sign for an involution]
-    \label{def:mpug_anomalous_involution_sign}
-    \lean{IsComplexUnitSign,
-        HasAnomalousInvolutionSign}
-    \leanok
-    Let $f\colon\mathsf X\to\mathsf X$. An anomalous sign for $f$ is a
-    function $\xi\colon\mathsf X\to\C^\times$ such that
-    \begin{align}
-        \xi(x) & \in\{1,-1\},
-        \label{eq:mpug_anomalous_sign_range}
-    \end{align}
-    and
-    \begin{align}
-        \xi(x)\xi(f(x)) & =-1
-        \label{eq:mpug_anomalous_sign_pairing}
-    \end{align}
-    for every $x\in\mathsf X$.
-    % Source anchor: arXiv:2502.20257, prop:def_tens_anomalous,
-    % eq:defects_Z2b, lines 2979--2981.
-\end{definition}
-
-\begin{lemma}[Anomalous signs and fixed points]
-    \label{thm:mpug_anomalous_involution_sign_iff}
-    \lean{hasAnomalousInvolutionSign_of_fixedPointFree,
-        not_hasAnomalousInvolutionSign_of_fixedPoint,
-        hasAnomalousInvolutionSign_iff_fixedPointFree,
-        involutive_smul_of_mul_self_eq_one,
-        hasAnomalousInvolutionSign_smul_iff}
-    \leanok
-    \uses{def:mpug_anomalous_involution_sign}
-    Let $f\colon\mathsf X\to\mathsf X$ be an involution. An anomalous sign
-    exists if and only if $f$ has no fixed point. In particular, if a group
-    acts on $\mathsf X$ from the left and $g^2=e$, the sign condition for
-    anomalous defect tensors in
-    \cite[lines~2979--2981]{FrancoRubio2025MPUGauging} holds for the action
-    $x\mapsto g\mathbin{\cdot}x$ if and only if
-    $g\mathbin{\cdot}x\neq x$ for every $x\in\mathsf X$.
-    % Source anchor: arXiv:2502.20257, prop:def_tens_anomalous,
-    % eq:defects_Z2b, lines 2979--2981.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_anomalous_involution_sign}
-    Choosing a well-order on $\mathsf X$ and assigning $1$ to the smaller
-    element and $-1$ to the larger in each two-element orbit $\{x,f(x)\}$,
-    involutivity exchanges the two elements so that their signs multiply to
-    $-1$. Conversely, at a fixed point the product is the square of either
-    $1$ or $-1$, hence equals $1$ rather than $-1$. For the action statement,
-    $g\mathbin{\cdot}(g\mathbin{\cdot}x)=(g^2)\mathbin{\cdot}x=x$.
-\end{proof}
-
-\begin{lemma}[Nontrivial scalar gauge class for $\Z_2$]
-    \label{thm:mpug_z2_nontrivial_scalar_class}
-    \lean{ScalarCohomology.H3π_ne_zero_iff_sigma_generator_eq_neg_one}
-    \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_trivial_gauge_class,def:mpug_inversion_cochains,thm:mpug_h3_group_cohomology}
-    For a normalized scalar $3$-cocycle $\omega$ on $\Z_2$, the scalar
-    cohomology classification used in the proof at
-    \cite[lines~5339--5341]{FrancoRubio2025MPUGauging} states that its class
-    in $H^3(\Z_2,\C^\times_{\mathrm{triv}})$ is nonzero if and only if
-    \begin{align}
-        \sigma(s) & =-1.
-        \label{eq:mpug_z2_nontrivial_sigma}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 5339--5341.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_z2_trivial_scalar_class,thm:mpug_z2_sigma_sign,thm:mpug_h3_group_cohomology}
-    This is~\cite[``Nontrivial scalar gauge class for
-        $\Z_2$'']{QICLean2026Blueprint}.
-    By Theorem~\ref{thm:mpug_h3_group_cohomology} and
-    Lemma~\ref{thm:mpug_z2_trivial_scalar_class}, a nonzero class in
-    $H^3(\Z_2,\C^\times_{\mathrm{triv}})$ is not a $3$-coboundary and hence
-    has $\sigma(s)\neq1$. The dichotomy
-    (\ref{eq:mpug_z2_sigma_sign}) then forces $\sigma(s)=-1$, and the converse
-    follows from the same statements.
-\end{proof}
-
-This completes the classification of the normalized scalar $3$-cocycle by
-$\sigma(s)$ in the setting of \cite[lines~5207--5338]{FrancoRubio2025MPUGauging}.
+Let $\Z_2=\{e,s\}$ with $s^2=e$. A normalized scalar $3$-cocycle on $\Z_2$ is
+classified by its inversion scalar $\sigma(s)=\pm1$, which is $-1$ exactly when
+the class in $H^3(\Z_2,\C^\times)$ is nontrivial
+(Lemmas~\cite[``Sign dichotomy for the $\Z_2$ inversion scalar'']{QICLean2026Blueprint}
+and~\cite[``Nontrivial $H^3$ class for $\Z_2$'']{QICLean2026Blueprint}). This is the
+setting of \cite[lines~5207--5338]{FrancoRubio2025MPUGauging}.

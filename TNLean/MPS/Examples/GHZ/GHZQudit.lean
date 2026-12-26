@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.Tensor.Overlap
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Kraus.Transfer
 
 /-!
 # GHZ: the `d`-level GHZ tensor
@@ -46,6 +51,8 @@ empty chain, where both sides equal `d`.
   Verstraete, *Matrix product states and projected entangled pair states: Concepts,
   symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -129,7 +136,7 @@ theorem ghzTensorD_transferMap (X : Matrix (Fin d) (Fin d) ℂ) :
 renormalization fixed point. -/
 theorem ghzTensorD_isTransferIdempotent : IsTransferIdempotent (ghzTensorD d) := by
   refine LinearMap.ext fun X => ?_
-  simp only [Module.End.mul_apply, ghzTensorD_transferMap, Matrix.diagonal_apply_eq]
+  simp only [mul_apply_eq_comp, ghzTensorD_transferMap, Matrix.diagonal_apply_eq]
 
 /-! ### Non-injectivity -/
 

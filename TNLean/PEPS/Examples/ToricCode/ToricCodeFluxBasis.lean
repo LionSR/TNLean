@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
+module
+
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 
 /-!
 # Flux-resolved amplitudes of the primal toric-code tensor
@@ -16,6 +18,8 @@ each diagonal entry.
 The starting amplitudes are those of the primal tensor in arXiv:2011.12127,
 Appendix A, contracted with the closures of arXiv:1001.3807, Definition 5.6.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate
 
@@ -41,9 +45,6 @@ private theorem sum_seamCharacter_mul (a b : ToricCodeGroup) :
     norm_num [toricCodeSeamCharacter, ZMod.val_one_eq_one_mod, hne]
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
-
-private abbrev PhysicalConfig := TorusVertex width height →
-  ToricCodeGroup × ToricCodeGroup × ToricCodeGroup × ToricCodeGroup
 
 /-- The products of virtual labels crossing the vertical and horizontal seams,
 in the order used by the two arguments of the torus closure. -/

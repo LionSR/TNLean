@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
-import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftTilde
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Explicit two-site decompositions of the shift families
@@ -27,6 +30,8 @@ matching, are proved in
 `TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification` (resolving
 `docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -71,7 +76,7 @@ theorem shiftExampleU₁StandardForm_normalized (d : ℕ) [NeZero d] :
   simp only [Matrix.IsIsometry]
   constructor <;> ext r t <;>
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type] <;>
-    simp [shiftExampleU₁StandardForm, Matrix.one_apply, eq_comm] <;> split_ifs <;> simp
+    simp [shiftExampleU₁StandardForm, Matrix.one_apply, eq_comm]
 
 /-- The counterpropagating family has swap gates (CPSV17, `eq:SF_u1_u3`). -/
 noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
@@ -135,6 +140,68 @@ theorem shiftExampleU₃StandardForm_normalized (d : ℕ) [NeZero d] :
       ite_and, mul_ite, eq_comm]
     split_ifs <;> simp_all [Complex.ofReal_sqrt_inv_mul_self, Nat.cast_nonneg]
 
+/-- The blocked standard form of the shift product obtained from its source factors and two unitary
+gates. -/
+noncomputable def blockedStandardFormOfSourceFactors {d D : ℕ} [NeZero d] (hD : 0 < D)
+    {U : MPOTensor (d * d) D} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    (eL : Fin d × Fin d ≃ Fin ℓ[U]) (eR : Fin d × Fin d ≃ Fin r[U])
+    (uM vM : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ)
+    (huM : uM.IsUnitaryBetween) (hvM : vM.IsUnitaryBetween)
+    (hu : ∀ a b c e i j k l, SourceFactors.sourceU U S (eL (a, b), eR (c, e))
+        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) = uM ((a, b), (c, e)) ((i, j), (k, l)))
+    (hv : ∀ i j k l a b c e, SourceFactors.sourceV U S
+        (shiftTwoSitePhysicalEquiv d ((i, j), (k, l))) (eR (a, b), eL (c, e)) =
+        vM ((i, j), (k, l)) ((a, b), (c, e))) :
+    TwoSiteStandardFormData (U.blockOp 2)
+      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) uM)
+      (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) vM) := by
+  classical
+  let fL := finProdFinEquiv.symm.trans eL
+  let fR := finProdFinEquiv.symm.trans eR
+  have hdecode (x : Fin (d * d)) : finProdFinEquiv (x.divNat, x.modNat) = x :=
+    finProdFinEquiv.apply_symm_apply x
+  have hu' (l r i j : Fin (d * d)) :
+      SourceFactors.sourceU U S (fL l, fR r) (i, j) =
+        Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) uM
+          (l, r) (i, j) := by
+    simpa [fL, fR, shiftTwoSitePhysicalEquiv, Matrix.reindex_apply, hdecode] using
+      hu l.divNat l.modNat r.divNat r.modNat i.divNat i.modNat j.divNat j.modNat
+  have hv' (i j r l : Fin (d * d)) :
+      Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) vM
+          (i, j) (r, l) =
+        SourceFactors.sourceV U S (i, j) (fR r, fL l) := by
+    simpa [fL, fR, shiftTwoSitePhysicalEquiv, Matrix.reindex_apply, hdecode] using
+      (hv i.divNat i.modNat j.divNat j.modNat r.divNat r.modNat l.divNat l.modNat).symm
+  refine {
+    phys_nonempty := inferInstance, bond_pos := hD,
+    left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d),
+    right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d),
+    X₁ := fun i r ↦ S.X₁ i (fR r), X₂ := fun i l ↦ S.X₂ i (fL l),
+    u_unitary := huM.reindex _ _ _, v_unitary := hvM.reindex _ _ _,
+    v_apply := hv', W_apply := ?_ }
+  intro i j α γ
+  rw [SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U S, ← Equiv.sum_comp fL]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  rw [← Equiv.sum_comp fR]
+  simp only [hu']
+
+/-- The standard form pulled back from source factors keeps their normalization identities. -/
+theorem blockedStandardFormOfSourceFactors_normalized {d D : ℕ} [NeZero d] (hD : 0 < D)
+    {U : MPOTensor (d * d) D} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    (eL : Fin d × Fin d ≃ Fin ℓ[U]) (eR : Fin d × Fin d ≃ Fin r[U])
+    (uM vM : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ)
+    (huM : uM.IsUnitaryBetween) (hvM : vM.IsUnitaryBetween) (hu hv) :
+    let T := blockedStandardFormOfSourceFactors hD S eL eR uM vM huM hvM hu hv
+    T.X₁ᴴ * sourceWeight (α := Fin (d * d)) ρ * T.X₁ = 1 ∧ T.X₂.IsIsometry := by
+  let fR := finProdFinEquiv.symm.trans eR
+  let fL := finProdFinEquiv.symm.trans eL
+  constructor
+  · ext r t
+    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) ρ * S.X₁) (fR r) (fR t) =
+      (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
+    rw [S.X₁_weighted_isometry]; simp [Matrix.one_apply]
+  · exact S.X₂_isometry.reindex S.X₂ (Equiv.refl _) fL.symm
+
 /-- The first counterpropagating family after two-site blocking, with the
 four-spin gates of CPSV17, equation `eq:uv2_U2`, lines 2021–2026. -/
 noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
@@ -142,49 +209,14 @@ noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
         (identitySwapIdentityMatrix d))
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-        (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)) := by
-  classical
-  let S := shiftExampleU₂PaperSourceFactors d
-  let eL := finProdFinEquiv.symm.trans (shiftExampleU₂LeftRankEquiv d)
-  let eR := finProdFinEquiv.symm.trans (shiftExampleU₂RightRankEquiv d)
-  have hdecode (x : Fin (d * d)) : finProdFinEquiv (x.divNat, x.modNat) = x :=
-    finProdFinEquiv.apply_symm_apply x
-  have hu (l r : Fin (d * d)) (i j : Fin (d * d)) :
-      SourceFactors.sourceU (shiftExampleU₂ d) S (eL l, eR r) (i, j) =
-        Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-          (identitySwapIdentityMatrix d) (l, r) (i, j) := by
-    simpa [S, eL, eR, shiftExampleU₂SourceURowEquiv, shiftTwoSitePhysicalEquiv,
-      Matrix.reindex_apply, hdecode] using
-      shiftExampleU₂Paper_sourceU_fourSpin_apply d l.divNat l.modNat r.divNat r.modNat
-        i.divNat i.modNat j.divNat j.modNat
-  have hv (i j r l : Fin (d * d)) :
-      Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-          ((swapTensorSwapMatrix d * identitySwapIdentityMatrix d)) (i, j) (r, l) =
-        SourceFactors.sourceV (shiftExampleU₂ d) S (i, j) (eR r, eL l) := by
-    simpa [S, eL, eR, shiftExampleU₂SourceVColumnEquiv, shiftTwoSitePhysicalEquiv,
-      Matrix.reindex_apply, hdecode] using
-      (shiftExampleU₂Paper_sourceV_fourSpin_apply d i.divNat i.modNat j.divNat j.modNat
-        r.divNat r.modNat l.divNat l.modNat).symm
-  refine {
-    phys_nonempty := inferInstance
-    bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    X₁ := fun i r => S.X₁ i (eR r)
-    X₂ := fun i l => S.X₂ i (eL l)
-    u_unitary := (identitySwapIdentityMatrix_isUnitaryBetween d).reindex _ _ _
-    v_unitary :=
-      (swapTensorSwapMatrix_mul_identitySwapIdentityMatrix_isUnitaryBetween d).reindex _ _ _
-    v_apply := hv
-    W_apply := ?_
-  }
-  intro i j α γ
-  rw [SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₂ d) S,
-    ← Equiv.sum_comp eL]
-  apply Finset.sum_congr rfl
-  intro l _
-  rw [← Equiv.sum_comp eR]
-  simp only [hu]
+        (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)) :=
+  blockedStandardFormOfSourceFactors (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
+    (shiftExampleU₂PaperSourceFactors d) (shiftExampleU₂LeftRankEquiv d)
+    (shiftExampleU₂RightRankEquiv d) _ _
+    (identitySwapIdentityMatrix_isUnitaryBetween d)
+    (swapTensorSwapMatrix_mul_identitySwapIdentityMatrix_isUnitaryBetween d)
+    (shiftExampleU₂Paper_sourceU_fourSpin_apply d)
+    (shiftExampleU₂Paper_sourceV_fourSpin_apply d)
 
 /-- The reversed family after two-site blocking, with the four-spin gates
 of CPSV17, equation `eq:uv2_U3`, lines 2030–2034. -/
@@ -193,94 +225,36 @@ noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
         (identitySwapIdentityMatrix d * swapTensorSwapMatrix d))
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-        (identitySwapIdentityMatrix d)) := by
-  classical
-  let S := shiftExampleU₃PaperSourceFactors d
-  let eL := finProdFinEquiv.symm.trans (shiftExampleU₃LeftRankEquiv d)
-  let eR := finProdFinEquiv.symm.trans (shiftExampleU₃RightRankEquiv d)
-  have hdecode (x : Fin (d * d)) : finProdFinEquiv (x.divNat, x.modNat) = x :=
-    finProdFinEquiv.apply_symm_apply x
-  have hu (l r : Fin (d * d)) (i j : Fin (d * d)) :
-      SourceFactors.sourceU (shiftExampleU₃ d) S (eL l, eR r) (i, j) =
-        Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-          ((identitySwapIdentityMatrix d * swapTensorSwapMatrix d)) (l, r) (i, j) := by
-    simpa [S, eL, eR, shiftExampleU₃SourceURowEquiv, shiftTwoSitePhysicalEquiv,
-      Matrix.reindex_apply, hdecode] using
-      shiftExampleU₃Paper_sourceU_fourSpin_apply d l.divNat l.modNat r.divNat r.modNat
-        i.divNat i.modNat j.divNat j.modNat
-  have hv (i j r l : Fin (d * d)) :
-      Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
-          (identitySwapIdentityMatrix d) (i, j) (r, l) =
-        SourceFactors.sourceV (shiftExampleU₃ d) S (i, j) (eR r, eL l) := by
-    simpa [S, eL, eR, shiftExampleU₃SourceVColumnEquiv, shiftTwoSitePhysicalEquiv,
-      Matrix.reindex_apply, hdecode] using
-      (shiftExampleU₃Paper_sourceV_fourSpin_apply d i.divNat i.modNat j.divNat j.modNat
-        r.divNat r.modNat l.divNat l.modNat).symm
-  refine {
-    phys_nonempty := inferInstance
-    bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
-    X₁ := fun i r => S.X₁ i (eR r)
-    X₂ := fun i l => S.X₂ i (eL l)
-    u_unitary :=
-      (identitySwapIdentityMatrix_mul_swapTensorSwapMatrix_isUnitaryBetween d).reindex _ _ _
-    v_unitary := (identitySwapIdentityMatrix_isUnitaryBetween d).reindex _ _ _
-    v_apply := hv
-    W_apply := ?_
-  }
-  intro i j α γ
-  rw [SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₃ d) S,
-    ← Equiv.sum_comp eL]
-  apply Finset.sum_congr rfl
-  intro l _
-  rw [← Equiv.sum_comp eR]
-  simp only [hu]
-
+        (identitySwapIdentityMatrix d)) :=
+  blockedStandardFormOfSourceFactors (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
+    (shiftExampleU₃PaperSourceFactors d) (shiftExampleU₃LeftRankEquiv d)
+    (shiftExampleU₃RightRankEquiv d) _ _
+    (identitySwapIdentityMatrix_mul_swapTensorSwapMatrix_isUnitaryBetween d)
+    (identitySwapIdentityMatrix_isUnitaryBetween d)
+    (shiftExampleU₃Paper_sourceU_fourSpin_apply d)
+    (shiftExampleU₃Paper_sourceV_fourSpin_apply d)
 
 /-- The blocked standard form retains the trace-normalized source-factor identities.
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U2`. -/
 theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₂BlockedStandardForm d
     T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
-      T.X₂.IsIsometry := by
-  let S := shiftExampleU₂PaperSourceFactors d
-  let eR := finProdFinEquiv.symm.trans (shiftExampleU₂RightRankEquiv d)
-  let eL := finProdFinEquiv.symm.trans (shiftExampleU₂LeftRankEquiv d)
-  constructor
-  · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
-      fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
-    ext r t
-    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
-      (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
-    rw [S.X₁_weighted_isometry]
-    change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
-    simp
-  · exact S.X₂_isometry.reindex S.X₂ (Equiv.refl _) eL.symm
+      T.X₂.IsIsometry :=
+  blockedStandardFormOfSourceFactors_normalized (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
+    (shiftExampleU₂PaperSourceFactors d) (shiftExampleU₂LeftRankEquiv d)
+    (shiftExampleU₂RightRankEquiv d) _ _ _ _ _ _
 
 /-- The blocked standard form retains the trace-normalized source-factor identities.
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U3`. -/
 theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₃BlockedStandardForm d
     T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
-      T.X₂.IsIsometry := by
-  let S := shiftExampleU₃PaperSourceFactors d
-  let eR := finProdFinEquiv.symm.trans (shiftExampleU₃RightRankEquiv d)
-  let eL := finProdFinEquiv.symm.trans (shiftExampleU₃LeftRankEquiv d)
-  constructor
-  · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
-      fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
-    ext r t
-    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
-      (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
-    rw [S.X₁_weighted_isometry]
-    change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
-    simp
-  · exact S.X₂_isometry.reindex S.X₂ (Equiv.refl _) eL.symm
+      T.X₂.IsIsometry :=
+  blockedStandardFormOfSourceFactors_normalized (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
+    (shiftExampleU₃PaperSourceFactors d) (shiftExampleU₃LeftRankEquiv d)
+    (shiftExampleU₃RightRankEquiv d) _ _ _ _ _ _
 
-private theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
+theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
     (U : MPOTensor (d * d) D) (i j : Fin (d * d)) (α β : Fin D) :
     ketLeftMul U (shiftPhysicalSwap d) (i, j) α β =
       U (finProdFinEquiv (i.modNat, i.divNat), j) α β := by

@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Defs
+module
+
+public import TNLean.MPS.Operator.Defs
 import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
@@ -28,6 +30,8 @@ multiplicativity of `MPOTensor.mulTensor`.
 * `MPOTensor.mpo_directSum`: the operator family of the direct sum is the sum of the operator
   families.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

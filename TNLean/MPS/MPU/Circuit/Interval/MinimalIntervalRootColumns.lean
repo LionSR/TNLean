@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import QICLean.Circuit.Model.CleanWorkspace
 import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
 
 /-!
@@ -27,6 +30,8 @@ implementation, used after the recursive circuit construction. See
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
 
+@[expose] public section
+
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
 open Matrix MPSTensor MPSPreparation QuantumCircuit
@@ -48,7 +53,7 @@ See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
 theorem outsidePlacedConfig_full_subsingleton (d D N : ℕ) :
     Subsingleton (OutsidePlacedConfig d (intervalPacketSites d D N 0 N)) := by
   refine ⟨fun x y ↦ funext fun s ↦ ?_⟩
-  exact False.elim (s.2 (by simp only [intervalPacketSites_full_range, Set.mem_univ]))
+  exact False.elim (s.property (by simp only [intervalPacketSites_full_range, Set.mem_univ]))
 
 private theorem intervalPhysicalZeroConfig_full {d D N : ℕ} [NeZero d]
     (x : Cfg d N) (s : LogicalSite d D N) :
@@ -222,12 +227,18 @@ theorem minimalIntervalRootColumns_eq_physical_of_fullInterval {d D N : ℕ} [Ne
     exact congrArg (fun M ↦ M x y) (hfull default default)
   unfold IsMinimalIntervalColumnImplementation at hX
   simp only [Fin.val_zero, Fin.val_last] at hX
-  have hh := congrArg (fun M ↦ M.submatrix id ei) hX
-  erw [← Matrix.submatrix_mul_equiv X _ id (Equiv.refl _) ei,
-    ← Matrix.submatrix_mul_equiv _ _ id eo ei] at hh
-  simp only [Equiv.coe_refl, Matrix.submatrix_id_id] at hh
-  erw [hinput, houtput, hweighted] at hh
-  exact hh
+  have hh : X * (basisInclusion
+        (minimalIntervalInputEmbedding (d := d) (D := D) (N := N) 0 N)).submatrix id ei =
+      (basisInclusion
+        (minimalIntervalOutputEmbedding hd U hU hbound 0 (Fin.last N))).submatrix id eo *
+      ((vectorizedWeightedInterval (minimalOperatorInterval U B (Nat.zero_le N))
+        (CFC.sqrt (P 0)) (CFC.sqrt (dualGramMetric (P (Fin.last N))))) ⊗ₖ
+        (1 : Matrix (OutsidePlacedConfig d (intervalPacketSites d D N 0 N))
+          (OutsidePlacedConfig d (intervalPacketSites d D N 0 N)) ℂ)).submatrix eo ei :=
+    (Matrix.submatrix_mul_equiv X _ id (Equiv.refl _) ei).trans
+      ((congrArg (fun M ↦ M.submatrix id ei) hX).trans
+        (Matrix.submatrix_mul_equiv _ _ id eo ei).symm)
+  rwa [hinput, houtput, hweighted] at hh
 
 open scoped Classical in
 /-- Endpoint-normalized minimal factors and their actual Gram hulls identify the root columns

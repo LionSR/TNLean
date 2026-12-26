@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Boundary-limit normalization of general GVBS presentations
@@ -40,12 +49,30 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 1, equation (1.1), and
 Section 3, equations (3.1)--(3.5), lines 1387--1451.
 -/
 
+@[expose] public section
+
 open MPTensor SpinChain
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
 variable {d k : ℕ}
+
+private theorem sum_comp_le_of_injective {m r : ℕ} {sel : Fin m → Fin r}
+    (hsel : Function.Injective sel) (f : Fin r → ℕ) : ∑ j, f (sel j) ≤ ∑ i, f i :=
+  (Finset.sum_image fun _ _ _ _ h => hsel h).symm.trans_le
+    (Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _)
+
+/-- A sum over an enumeration of the indices of positive weight is the full sum when the summand
+vanishes at weight zero. -/
+private theorem sum_comp_eq_of_pos {m g : ℕ} {c : Fin m → ℝ} (hc : ∀ j, 0 ≤ c j)
+    (e : Fin g ≃ {j : Fin m // 0 < c j}) {M : Type*} [AddCommMonoid M] (f : Fin m → M)
+    (hf : ∀ j, c j = 0 → f j = 0) : ∑ a, f (e a).val = ∑ j, f j := by
+  rw [e.sum_comp fun x => f x.val,
+    ← Finset.sum_subtype (Finset.univ.filter fun j => 0 < c j) (fun _ => by simp) f]
+  refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj => hf j ?_
+  exact le_antisymm (not_lt.mp fun h => hj (by simpa using h)) (hc j)
 
 /-- **Periodic-support faithful generator extraction (FNW92 Lemma 3.5 / Prop 3.7;
 Nachtergaele96 §3 eqs. 3.1--3.5).** Any translation-invariant quasi-local state
@@ -61,7 +88,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     (hPerC : ∀ j, IsPeriodic (perC j) (C j))
     (ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) (hState : ω ∈ quasiLocalStateSpace (Fin d))
     (hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X)
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X)
     (hSuppC : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1) :
@@ -79,18 +106,13 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (by rw [hTr']; exact one_ne_zero) = ω := by
   classical
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hbdimPos j)⟩
-  obtain ⟨g₀, sel, hselInj, hdim₀, hPer₀, hSep₀, _hCover, hGS₀⟩ :=
-    exists_periodic_sector_representatives (fun _ => 1) C (fun _ => one_ne_zero) hPerC
+  obtain ⟨g₀, sel, hselInj, hSep₀, _, hGS₀⟩ :=
+    exists_gaugePhase_representatives (fun _ => 1) C (fun _ => one_ne_zero)
   let dim₀ : Fin g₀ → ℕ := fun j => bdim (sel j)
-  let : ∀ j, NeZero (dim₀ j) := fun j => ⟨Nat.ne_of_gt (hdim₀ j)⟩
   let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => C (sel j)
   let per₀ : Fin g₀ → ℕ := fun j => perC (sel j)
-  have hdim₀Sum : (∑ j, dim₀ j) ≤ ∑ i, bdim i := by
-    calc
-      (∑ j : Fin g₀, bdim (sel j))
-          = ∑ i ∈ Finset.univ.image sel, bdim i :=
-            (Finset.sum_image (fun x _ y _ h => hselInj h)).symm
-      _ ≤ ∑ i : Fin r, bdim i := Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
+  have hPer₀ : ∀ j, IsPeriodic (per₀ j) (E₀ j) := fun j => hPerC (sel j)
+  have hdim₀Sum : (∑ j, dim₀ j) ≤ ∑ i, bdim i := sum_comp_le_of_injective hselInj bdim
   have hSuppE₀ : ∀ (a : ℤ) (N : ℕ), 0 < N →
       ω (quasiLocalIntervalObservable (Fin d) a N
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) E₀) N)) = 1 := by
@@ -107,15 +129,14 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     Finset.dvd_prod_of_mem per₀ (Finset.mem_univ j)
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ j, NeZero (per₀ j) := fun j => ⟨Nat.ne_of_gt (hPer₀ j).period_pos⟩
-  choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk hProjBlk hSumBlk hShiftBlk
-    hIsoBlk hVblk hIntBlk hCoIntBlk _hGram using fun j : Fin g₀ =>
+  choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk _ hSumBlk _
+    hIsoBlk hVblk hIntBlk hCoIntBlk using fun j : Fin g₀ =>
       (hPer₀ j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
   let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
   let SIdx := (j : Fin g₀) × Fin (per₀ j)
   let sCard := Fintype.card SIdx
   let eS : Fin sCard ≃ SIdx := (Fintype.equivFin SIdx).symm
   let sdim : Fin sCard → ℕ := fun i => sdimB (eS i).1 (eS i).2
-  let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdimB (eS i).1 (eS i).2)⟩
   let Bflat : ∀ i : Fin sCard, MPTensor (Fin L → Fin d) (Fin (sdim i)) :=
     fun i => Bblk (eS i).1 (eS i).2
   let ρflat : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ :=
@@ -123,48 +144,14 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   have hPflat : ∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i) :=
     fun i => hPblk (eS i).1 (eS i).2
   have hρflat : ∀ i, (ρflat i).PosDef := fun i => hρblk (eS i).1 (eS i).2
-  have hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁) := by
-    intro i₁ i₂ hne e hGauge
-    have hsne : eS i₁ ≠ eS i₂ := fun h => hne (eS.injective h)
-    rcases eq_or_ne (eS i₁).1 (eS i₂).1 with h1 | h1
-    · have h2 : (eS i₂).2 ≠ (h1 ▸ (eS i₁).2) := by
-        intro h; apply hsne
-        generalize eS i₁ = s₁ at h1 h ⊢
-        generalize eS i₂ = s₂ at h1 h ⊢
-        cases s₁ with | mk j₁ u₁ =>
-        cases s₂ with | mk j₂ u₂ =>
-        dsimp only at h1
-        subst h1
-        dsimp only at h
-        subst h
-        rfl
-      have hcast : ∀ {j₁ j₂ : Fin g₀} (hj : j₁ = j₂) (u₁ : Fin (per₀ j₁)) (u₂ : Fin (per₀ j₂))
-          (hne : u₂ ≠ hj ▸ u₁) (e' : sdimB j₂ u₂ = sdimB j₁ u₁),
-          ¬ GaugePhaseEquiv (e' ▸ Bblk j₂ u₂) (Bblk j₁ u₁) := by
-        intro j₁ j₂ hj; subst hj
-        intro u₁ u₂ hne' e' hG
-        exact hSepBlk j₁ u₂ u₁ hne' e' (by simpa only [eqRec_eq_cast] using hG)
-      exact hcast h1 (eS i₁).2 (eS i₂).2 h2 e hGauge
-    · have hOrig : ∀ e' : dim₀ (eS i₂).1 = dim₀ (eS i₁).1,
-          ¬ GaugePhaseEquiv (e' ▸ E₀ (eS i₂).1) (E₀ (eS i₁).1) := fun e' h =>
-        hSep₀ (eS i₂).1 (eS i₁).1 (Ne.symm h1) e' (by simpa only [eqRec_eq_cast] using h)
-      exact (hPer₀ (eS i₁).1).not_gaugePhaseEquiv_of_primitive_corners (hPer₀ (eS i₂).1)
-        hOrig hLpos (Bblk (eS i₁).1 (eS i₁).2) (Bblk (eS i₂).1 (eS i₂).2)
-        (Vblk (eS i₁).1 (eS i₁).2) (Vblk (eS i₂).1 (eS i₂).2)
-        (hPblk (eS i₁).1 (eS i₁).2) (hρblk (eS i₁).1 (eS i₁).2)
-        (hIsoBlk (eS i₁).1 (eS i₁).2) (hIsoBlk (eS i₂).1 (eS i₂).2)
-        (hCoIntBlk (eS i₁).1 (eS i₁).2) (hCoIntBlk (eS i₂).1 (eS i₂).2) e hGauge
+  have hBsep : BlocksNotGaugePhaseEquiv Bflat :=
+    (blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic hPer₀ hSep₀ hLpos Bblk Vblk hPblk
+      hρblk hSepBlk hIsoBlk hCoIntBlk).comp eS.injective
   let Vflat : ∀ i : Fin sCard, Matrix (Fin (∑ j, dim₀ j)) (Fin (sdim i)) ℂ :=
     fun i => blockInclusion dim₀ (eS i).1 * Vblk (eS i).1 (eS i).2
   have hVflatIso (i : Fin sCard) : (Vflat i)ᴴ * Vflat i = 1 := by
-    change (blockInclusion dim₀ (eS i).1 * Vblk (eS i).1 (eS i).2)ᴴ *
-      (blockInclusion dim₀ (eS i).1 * Vblk (eS i).1 (eS i).2) = 1
-    calc
-      _ = (Vblk (eS i).1 (eS i).2)ᴴ *
-            ((blockInclusion dim₀ (eS i).1)ᴴ * blockInclusion dim₀ (eS i).1) *
-            Vblk (eS i).1 (eS i).2 := by simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [blockInclusion_conjTranspose_mul_self, Matrix.mul_one, hIsoBlk]
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (blockInclusion _ _),
+      blockInclusion_conjTranspose_mul_self, Matrix.one_mul, hIsoBlk]
   have hVflatSum : (∑ i : Fin sCard, Vflat i * (Vflat i)ᴴ) = 1 := by
     rw [Fintype.sum_equiv eS (fun i => Vflat i * (Vflat i)ᴴ)
       (fun s : SIdx => blockInclusion dim₀ s.1 * Pblk s.1 s.2 * (blockInclusion dim₀ s.1)ᴴ)
@@ -186,12 +173,10 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
       toTensorFromBlocks_mul_blockInclusion, one_smul]
     rw [Matrix.mul_assoc, hIntBlk, ← Matrix.mul_assoc]
   have hJoint (N : ℕ) :
-      ((groundSpace (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-    exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
+      groundSpace (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) N =
+        groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N := by
+    rw [groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
+    exact groundSpace_eq_iSup_of_isometric_sector_resolution
       (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) Bflat Vflat
       hVflatIso hVflatSum hVflatInt N
   obtain ⟨wFlat, hwFlatNonneg, hwFlatSum, hωDecomp⟩ :=
@@ -203,22 +188,16 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let c : Fin g₀ → ℝ := fun j => ∑ u : Fin (per₀ j), wFlat (eS.symm ⟨j, u⟩)
   have hcNonneg (j : Fin g₀) : 0 ≤ c j :=
     Finset.sum_nonneg fun u _ => hwFlatNonneg _
-  have hcSum : (∑ j : Fin g₀, c j) = 1 := by
-    dsimp only [c]
-    calc
-      (∑ j : Fin g₀, ∑ u : Fin (per₀ j), wFlat (eS.symm ⟨j, u⟩))
-          = ∑ s : SIdx, wFlat (eS.symm s) :=
-            (Fintype.sum_sigma (fun s : SIdx => wFlat (eS.symm s))).symm
-      _ = ∑ i : Fin sCard, wFlat i :=
-        Fintype.sum_equiv eS.symm (fun s => wFlat (eS.symm s)) wFlat (fun _ => rfl)
-      _ = 1 := hwFlatSum
+  have hcSum : (∑ j : Fin g₀, c j) = 1 :=
+    (Fintype.sum_sigma fun s : SIdx => wFlat (eS.symm s)).symm.trans
+      ((eS.symm.sum_comp wFlat).trans hwFlatSum)
   have hTPE₀ (j : Fin g₀) : ∑ s, (E₀ j s)ᴴ * E₀ j s = 1 := (hPer₀ j).leftCanonical
   have hωAvg : ω = ∑ j : Fin g₀, c j • quasiLocalExpectation (E₀ j) (hTPE₀ j)
       (hρE j).posSemidef (hFixE j) (by rw [hTrE j]; exact one_ne_zero) := by
     ext Z
     have hLne : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
     have hLHS : ω Z =
-        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) := by
+        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) := by
       simp_rw [hTrans]
       simp [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hLne]
     rw [hLHS, hωDecomp]
@@ -229,16 +208,14 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (wFlat i : ℂ) * quasiLocalBlockingFunctional (Fin d) L
               (quasiLocalExpectation (Bflat i) (hPflat i).norm (hPflat i).fixedPoint_psd
                 (hPflat i).fixedPoint_is_fixed (hPflat i).trace_ne_zero)
-              (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) =
+              (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) =
           (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)
             (hρE (eS i).1).posSemidef (hFixE (eS i).1)
             (by rw [hTrE (eS i).1]; exact one_ne_zero) Z := by
       rw [← Finset.mul_sum, mul_left_comm]
       congr 1
-      exact (periodic_cyclic_sector_shift_and_average (hPer₀ (eS i).1) hLpos (hdiv (eS i).1)
-        (hρE (eS i).1) (hTrE (eS i).1) (hFixE (eS i).1) (hPblk (eS i).1) (hProjBlk (eS i).1)
-        (hSumBlk (eS i).1) (hShiftBlk (eS i).1) (hIsoBlk (eS i).1) (hVblk (eS i).1)
-        (hIntBlk (eS i).1) (hCoIntBlk (eS i).1)).2 (eS i).2 Z
+      exact average_translates_blockedState (hPer₀ (eS i).1) (hρE (eS i).1) (hTrE (eS i).1)
+        (hFixE (eS i).1) (hIsoBlk (eS i).1 (eS i).2) (hIntBlk (eS i).1 (eS i).2) _ _ _ _ Z
     simp_rw [hterm]
     rw [Fintype.sum_equiv eS
       (fun i => (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)
@@ -254,78 +231,35 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let g := Fintype.card active
   let eA : Fin g ≃ active := (Fintype.equivFin active).symm
   have hgPos : 0 < g := by
-    by_contra hg0
-    have hzero : ∀ j : Fin g₀, c j = 0 := fun j => by
-      by_contra hne
-      have hpos : 0 < c j := lt_of_le_of_ne (hcNonneg j) (Ne.symm hne)
-      have hcard : 0 < g := Fintype.card_pos_iff.mpr ⟨⟨j, hpos⟩⟩
-      exact hg0 hcard
-    have : (∑ j : Fin g₀, c j) = 0 := Finset.sum_eq_zero fun j _ => hzero j
-    linarith [hcSum]
-  let edim : Fin g → ℕ := fun a => dim₀ (eA a).1
-  have hedimPos : ∀ a, 0 < edim a := fun a => hdim₀ (eA a).1
-  have hedimSum : (∑ a, edim a) ≤ ∑ i, bdim i := by
-    have hinj : Function.Injective (fun a : Fin g => (eA a).1) :=
-      fun a b hab => eA.injective (Subtype.ext hab)
-    calc
-      (∑ a : Fin g, dim₀ (eA a).1)
-          = ∑ j ∈ Finset.univ.image (fun a : Fin g => (eA a).1), dim₀ j :=
-            (Finset.sum_image (fun x _ y _ h => hinj h)).symm
-      _ ≤ ∑ j : Fin g₀, dim₀ j := Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
-      _ ≤ ∑ i, bdim i := hdim₀Sum
-  let E : ∀ a : Fin g, MPSTensor d (edim a) := fun a => E₀ (eA a).1
-  let per : Fin g → ℕ := fun a => per₀ (eA a).1
-  have hPerE : ∀ a, IsPeriodic (per a) (E a) := fun a => hPer₀ (eA a).1
+    obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hcSum ▸ one_ne_zero)
+    exact Fintype.card_pos_iff.mpr ⟨⟨j, (hcNonneg j).lt_of_ne' hj⟩⟩
+  let edim : Fin g → ℕ := fun a => dim₀ (eA a).val
+  have hedimPos : ∀ a, 0 < edim a := fun a => NeZero.pos (dim₀ (eA a).val)
+  have hedimSum : (∑ a, edim a) ≤ ∑ i, bdim i :=
+    (sum_comp_le_of_injective (fun a b hab => eA.injective (Subtype.ext hab)) dim₀).trans hdim₀Sum
+  let E : ∀ a : Fin g, MPSTensor d (edim a) := fun a => E₀ (eA a).val
+  let per : Fin g → ℕ := fun a => per₀ (eA a).val
+  have hPerE : ∀ a, IsPeriodic (per a) (E a) := fun a => hPer₀ (eA a).val
   have hSepE : BlocksNotGaugePhaseEquiv E := by
     intro a b hab e hG
-    have hne : (eA a).1 ≠ (eA b).1 := fun h => hab (eA.injective (Subtype.ext h))
-    exact hSep₀ (eA a).1 (eA b).1 hne e hG
-  let wA : Fin g → ℝ := fun a => c (eA a).1
-  have hwAPos : ∀ a, 0 < wA a := fun a => (eA a).2
-  have hwASum : (∑ a : Fin g, wA a) = 1 := by
-    rw [← hcSum]
-    calc
-      (∑ a : Fin g, c (eA a).1)
-          = ∑ x : active, c x.1 :=
-            Fintype.sum_equiv eA (fun a => c (eA a).1) (fun x => c x.1) (fun _ => rfl)
-      _ = ∑ j ∈ Finset.univ.filter (fun j : Fin g₀ => 0 < c j), c j := by
-            symm
-            exact Finset.sum_subtype (Finset.univ.filter (fun j : Fin g₀ => 0 < c j))
-              (fun _ => by simp) c
-      _ = ∑ j : Fin g₀, c j := by
-            refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj => ?_
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hj
-            exact le_antisymm hj (hcNonneg j)
+    have hne : (eA a).val ≠ (eA b).val := fun h => hab (eA.injective (Subtype.ext h))
+    exact hSep₀ (eA a).val (eA b).val hne e hG
+  let wA : Fin g → ℝ := fun a => c (eA a).val
+  have hwAPos : ∀ a, 0 < wA a := fun a => (eA a).property
+  have hwASum : (∑ a : Fin g, wA a) = 1 :=
+    (sum_comp_eq_of_pos hcNonneg eA c fun _ hj => hj).trans hcSum
   obtain ⟨_, hTP', hρ'pd, hTr', hFix', hStateEq⟩ :=
     directSum_faithful_stationary_of_periodic_weights hgPos hedimPos E per hPerE
-      (fun a => ρE (eA a).1) (fun a => hρE (eA a).1) (fun a => hTrE (eA a).1)
-      (fun a => hFixE (eA a).1) wA hwAPos hwASum
+      (fun a => ρE (eA a).val) (fun a => hρE (eA a).val) (fun a => hTrE (eA a).val)
+      (fun a => hFixE (eA a).val) wA hwAPos hwASum
   refine ⟨g, hgPos, edim, hedimPos, hedimSum, E, per, hPerE, hSepE,
-    ∑ a, blockInclusion edim a * ((wA a : ℂ) • ρE (eA a).1) * (blockInclusion edim a)ᴴ,
+    ∑ a, blockInclusion edim a * ((wA a : ℂ) • ρE (eA a).val) * (blockInclusion edim a)ᴴ,
     hTP', hρ'pd, hTr', hFix', ?_⟩
   rw [hStateEq hTP' hρ'pd.posSemidef hFix' (by rw [hTr']; exact one_ne_zero), hωAvg]
   ext Z
   simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, Complex.real_smul]
-  calc
-    (∑ a : Fin g, (c (eA a).1 : ℂ) * quasiLocalExpectation (E₀ (eA a).1) (hTPE₀ (eA a).1)
-        (hρE (eA a).1).posSemidef (hFixE (eA a).1)
-        (by rw [hTrE (eA a).1]; exact one_ne_zero) Z)
-        = ∑ x : active, (c x.1 : ℂ) * quasiLocalExpectation (E₀ x.1) (hTPE₀ x.1)
-            (hρE x.1).posSemidef (hFixE x.1)
-            (by rw [hTrE x.1]; exact one_ne_zero) Z :=
-          Fintype.sum_equiv eA _ _ (fun _ => rfl)
-    _ = ∑ j ∈ Finset.univ.filter (fun j : Fin g₀ => 0 < c j),
-          (c j : ℂ) * quasiLocalExpectation (E₀ j) (hTPE₀ j)
-            (hρE j).posSemidef (hFixE j) (by rw [hTrE j]; exact one_ne_zero) Z := by
-          symm
-          exact Finset.sum_subtype (Finset.univ.filter (fun j : Fin g₀ => 0 < c j))
-            (fun _ => by simp) _
-    _ = ∑ j : Fin g₀, (c j : ℂ) * quasiLocalExpectation (E₀ j) (hTPE₀ j)
-          (hρE j).posSemidef (hFixE j) (by rw [hTrE j]; exact one_ne_zero) Z := by
-          refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj => ?_
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hj
-          have hc0 : c j = 0 := le_antisymm hj (hcNonneg j)
-          simp [hc0]
+  exact sum_comp_eq_of_pos hcNonneg eA (fun j => (c j : ℂ) * quasiLocalExpectation (E₀ j) (hTPE₀ j)
+    (hρE j).posSemidef (hFixE j) (by rw [hTrE j]; exact one_ne_zero) Z) fun j hj => by simp [hj]
 
 /-- **Boundary-limit normalization (FNW92 Lemma 3.5 / Prop 3.7; Nachtergaele96 §3
 eqs. 3.1--3.5).** Every translation-invariant quasi-local state obtained as a

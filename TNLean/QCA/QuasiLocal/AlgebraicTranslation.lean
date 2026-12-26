@@ -3,28 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.Translation
-import TNLean.QCA.QuasiLocal.LocalNorm
+module
+
+public import TNLean.QCA.LocalAlgebra.Translation
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 
 /-!
 # Translations of algebraic-local observables
 
 Finite-region translations on an additive abelian lattice `V` (`[AddCommGroup V]`) induce an
 additive action by norm-preserving star-algebra equivalences on
-`SpinSystem.AlgebraicLocalAlgebra (fun _ : V ↦ α)`, specialized to `V = ℤ` in `namespace SpinChain`.
+`SpinSystem.AlgebraicLocalAlgebra (fun _ : V ↦ α)`.
 
 ## Main definitions
 
 * `SpinSystem.algebraicLocalTranslationHom`, `SpinSystem.algebraicLocalTranslation` — lattice
   translations on `SpinSystem.AlgebraicLocalAlgebra (fun _ : V ↦ α)`.
-* `SpinChain.algebraicLocalTranslationHom`, `SpinChain.algebraicLocalTranslation` — the `V = ℤ`
-  specializations.
 
 ## References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2306.
 * Schumacher--Werner, quant-ph/0405174, Definition 1, lines 287--293.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -92,7 +94,7 @@ noncomputable def algebraicLocalTranslation (a : V) :
     AlgebraicLocalAlgebra (fun _ : V ↦ α) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra (fun _ : V ↦ α) where
   __ := algebraicLocalTranslationHom V α a
   invFun := algebraicLocalTranslationHom V α (-a)
-  left_inv := algebraicLocalTranslationHom_cancel V α a
+  left_inv := by exact algebraicLocalTranslationHom_cancel V α a
   right_inv A := by
     change algebraicLocalTranslationHom V α a (algebraicLocalTranslationHom V α (-a) A) = A
     simpa only [neg_neg] using algebraicLocalTranslationHom_cancel V α (-a) A
@@ -159,83 +161,3 @@ lemma algebraicLocalTranslation_isometry [Nonempty α] (a : V) :
 end AlgebraicTranslation
 
 end SpinSystem
-
-namespace SpinChain
-
-attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
-  CStarMatrix.instNormedRing CStarMatrix.instCStarRing
-
-noncomputable abbrev algebraicLocalTranslationHom (α : Type*) [Fintype α] [DecidableEq α]
-    (a : ℤ) : AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
-  SpinSystem.algebraicLocalTranslationHom ℤ α a
-
-@[simp]
-lemma algebraicLocalTranslationHom_localObservable (α : Type*) [Fintype α] [DecidableEq α]
-    (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
-    algebraicLocalTranslationHom α a (localObservable α Λ A) =
-      localObservable α (translateRegion a Λ) (localTranslation α a Λ A) :=
-  rfl
-
-@[simp]
-lemma algebraicLocalTranslationHom_zero (α : Type*) [Fintype α] [DecidableEq α] :
-    algebraicLocalTranslationHom α 0 = StarAlgHom.id ℂ (AlgebraicLocalAlgebra α) :=
-  SpinSystem.algebraicLocalTranslationHom_zero ℤ α
-
-lemma algebraicLocalTranslationHom_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) :
-    (algebraicLocalTranslationHom α b).comp (algebraicLocalTranslationHom α a) =
-      algebraicLocalTranslationHom α (a + b) :=
-  SpinSystem.algebraicLocalTranslationHom_add ℤ α a b
-
-noncomputable abbrev algebraicLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) :
-    AlgebraicLocalAlgebra α ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
-  SpinSystem.algebraicLocalTranslation ℤ α a
-
-@[simp]
-lemma algebraicLocalTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (A : AlgebraicLocalAlgebra α) :
-    algebraicLocalTranslation α a A = algebraicLocalTranslationHom α a A :=
-  rfl
-
-lemma algebraicLocalTranslation_localObservable (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
-    algebraicLocalTranslation α a (localObservable α Λ A) =
-      localObservable α (translateRegion a Λ) (localTranslation α a Λ A) :=
-  rfl
-
-@[simp]
-lemma algebraicLocalTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] :
-    algebraicLocalTranslation α 0 = StarAlgEquiv.refl ℂ (AlgebraicLocalAlgebra α) :=
-  SpinSystem.algebraicLocalTranslation_zero ℤ α
-
-lemma algebraicLocalTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) :
-    (algebraicLocalTranslation α a).trans (algebraicLocalTranslation α b) =
-      algebraicLocalTranslation α (a + b) :=
-  SpinSystem.algebraicLocalTranslation_add ℤ α a b
-
-@[simp]
-lemma algebraicLocalTranslation_symm (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) :
-    (algebraicLocalTranslation α a).symm = algebraicLocalTranslation α (-a) :=
-  SpinSystem.algebraicLocalTranslation_symm ℤ α a
-
-lemma algebraicLocalTranslation_supportedIn (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    {A : AlgebraicLocalAlgebra α} {Λ : Finset ℤ} (hA : SupportedIn A Λ) :
-    SupportedIn (algebraicLocalTranslation α a A) (translateRegion a Λ) :=
-  SpinSystem.algebraicLocalTranslation_supportedIn ℤ α a hA
-
-lemma algebraicLocalTranslation_supportedIn_iff (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (A : AlgebraicLocalAlgebra α) (Λ : Finset ℤ) :
-    SupportedIn A Λ ↔
-      SupportedIn (algebraicLocalTranslation α a A) (translateRegion a Λ) :=
-  SpinSystem.algebraicLocalTranslation_supportedIn_iff ℤ α a A Λ
-
-lemma norm_algebraicLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (a : ℤ) (A : AlgebraicLocalAlgebra α) :
-    ‖algebraicLocalTranslation α a A‖ = ‖A‖ :=
-  SpinSystem.norm_algebraicLocalTranslation ℤ α a A
-
-lemma algebraicLocalTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (a : ℤ) :
-    Isometry (algebraicLocalTranslation α a) :=
-  SpinSystem.algebraicLocalTranslation_isometry ℤ α a
-
-end SpinChain

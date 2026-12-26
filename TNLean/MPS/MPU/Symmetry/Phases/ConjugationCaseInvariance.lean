@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 
 /-!
 # The case of a conjugation-invariant standard form
@@ -24,6 +27,8 @@ The last point is the continuity argument of the "only if" direction of Theorem
 continuous families. Here the matrix `conj(u) u† = x ⊗ y` itself is continuous, and
 its partial transpose on the first factor is `± (x ⊗ y)` according to the case.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -197,12 +202,12 @@ private theorem gauge_conjugation_relations {u : Matrix (Fin ℓ × Fin r) (α �
   have hstar' : ∀ {n : ℕ} (c : Matrix (Fin n) (Fin n) ℂ), (c.map (starRingEnd ℂ))ᴴ = cᵀ :=
     fun c ↦ by ext i j; simp
   refine ⟨?_, ?_⟩
-  · rw [Matrix.map_mul, map_star_kronecker, hu, Matrix.mul_kronecker_mul,
+  · rw [Matrix.map_mul, Matrix.map_star_kronecker, hu, Matrix.mul_kronecker_mul,
       Matrix.mul_kronecker_mul]
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (aᴴ ⊗ₖ bᴴ), ← Matrix.mul_kronecker_mul, haa, hbb,
       Matrix.one_kronecker_one, Matrix.one_mul]
-  · rw [Matrix.map_mul, hv, map_star_kronecker, hstar, hstar, Matrix.conjTranspose_mul,
+  · rw [Matrix.map_mul, hv, Matrix.map_star_kronecker, hstar, hstar, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hstar',
       Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hstar', Matrix.mul_assoc, Matrix.mul_assoc]

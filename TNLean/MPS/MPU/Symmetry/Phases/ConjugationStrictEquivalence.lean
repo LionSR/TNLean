@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-import QICLean.Analysis.Topology.OrthogonalGroupJoined
+module
+
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
-import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Strict equivalence under conjugation
@@ -27,11 +31,11 @@ standard form, as computed at line 1416 of the source
 
 The "only if" direction of Theorem `conjphs` is
 `MPOTensor.StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation`, in
-`TNLean.MPS.MPU.ConjugationDeterminantInvariant`. That of Theorem
-`prop:conjsym-strict-equiv` rests on the forward direction of Lemma
-`lem:equivalent-symmetry`, which is available only after blocking, where the
-determinant invariants are trivial; it remains open, see
-`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+`TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant`. That of Theorem
+`prop:conjsym-strict-equiv` is false, `MPOTensor.not_printed_conjsym_strict_equiv`: at even
+ranks strict equivalence is decided by the case and the single determinant of `u v`,
+`MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even`.
+See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 ## Main results
 
@@ -51,6 +55,8 @@ determinant invariants are trivial; it remains open, see
 The standard forms need not come from canonical form II: the statements only use the
 standard-form data and the canonical form of the endpoints, which strict equivalence requires.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -203,7 +209,6 @@ theorem exists_real_gate_path_of_det_mul_eq
       (∀ p, (u p).map (starRingEnd ℂ) = u p) ∧ (∀ p, (v p).map (starRingEnd ℂ) = v p) ∧
       Nonempty (TwoSiteStandardFormData W₁ (u 0) (v 0)) ∧
       Nonempty (TwoSiteStandardFormData W₂ (u 1) (v 1)) := by
-  have : Nonempty α := S₁.phys_nonempty
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
   -- Real gates for both standard forms (Case I of `corconj`).

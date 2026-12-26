@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
-import TNLean.QCA.State.StateSpace
-import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.State.StateSpace
 
 /-!
 # State and purity transport under site grouping
@@ -30,6 +31,8 @@ or its finite-interval support spaces.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308 and
   2313--2320: site grouping.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -62,20 +65,38 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
     (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) (X : QuasiLocalAlgebra α₂) :
     quasiLocalFunctionalCongr e ω X = ω (e.symm X) := rfl
 
+private theorem norm_eq_of_forall_apply_symm {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
+    (e : A ≃⋆ₐ[ℂ] B) {ω : A →L[ℂ] ℂ} {ψ : B →L[ℂ] ℂ} (h : ∀ X, ψ X = ω (e.symm X)) :
+    ‖ψ‖ = ‖ω‖ := by
+  refine le_antisymm (ψ.opNorm_le_bound (norm_nonneg ω) fun X => ?_)
+    (ω.opNorm_le_bound (norm_nonneg ψ) fun X => ?_)
+  · rw [h, ← StarAlgEquiv.norm_map e.symm X]
+    exact ω.le_opNorm _
+  · rw [← StarAlgEquiv.norm_map e X, ← e.symm_apply_apply X, ← h, e.symm_apply_apply]
+    exact ψ.le_opNorm _
+
+private theorem forall_nonneg_star_mul_self_iff {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
+    (e : A ≃⋆ₐ[ℂ] B) (ω : A →L[ℂ] ℂ) :
+    (∀ X, 0 ≤ ω (e.symm (star X * X))) ↔ ∀ X, 0 ≤ ω (star X * X) := by
+  refine ⟨fun h X => ?_, fun h X => ?_⟩
+  · simpa only [map_mul, map_star, e.symm_apply_apply] using h (e X)
+  · rw [map_mul, map_star]
+    exact h _
+
+private theorem apply_mem_extremePoints_image_iff {V W : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [NormedAddCommGroup W] [NormedSpace ℂ W] (E : V ≃L[ℂ] W) (s : Set V) (x : V) :
+    E x ∈ (E '' s).extremePoints ℝ ↔ x ∈ s.extremePoints ℝ := by
+  have h : E '' s.extremePoints ℝ = (E '' s).extremePoints ℝ :=
+    image_extremePoints (E.toLinearEquiv.restrictScalars ℝ) s
+  rw [← h, E.injective.mem_set_image]
+
 /-- Inverse precomposition by a star-algebra equivalence preserves the
 functional norm. Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
 theorem norm_quasiLocalFunctionalCongr
     (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂)
     (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
-    ‖quasiLocalFunctionalCongr e ω‖ = ‖ω‖ := by
-  apply le_antisymm
-  · exact (quasiLocalFunctionalCongr e ω).opNorm_le_bound (norm_nonneg ω)
-      (fun X => by simpa only [quasiLocalFunctionalCongr_apply, StarAlgEquiv.norm_map]
-        using ω.le_opNorm (e.symm X))
-  · refine ω.opNorm_le_bound (norm_nonneg (quasiLocalFunctionalCongr e ω)) ?_
-    intro X
-    simpa only [quasiLocalFunctionalCongr_apply, StarAlgEquiv.symm_apply_apply,
-      StarAlgEquiv.norm_map] using (quasiLocalFunctionalCongr e ω).le_opNorm (e X)
+    ‖quasiLocalFunctionalCongr e ω‖ = ‖ω‖ :=
+  norm_eq_of_forall_apply_symm e (quasiLocalFunctionalCongr_apply e ω)
 
 /-- A star-algebra equivalence preserves normalization and positivity of states.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 854--887. -/
@@ -84,9 +105,11 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 854--887. -/
     (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
     quasiLocalFunctionalCongr e ω ∈ quasiLocalStateSpace α₂ ↔
       ω ∈ quasiLocalStateSpace α₁ := by
-  simp only [quasiLocalStateSpace, Set.mem_ofPred_eq, norm_quasiLocalFunctionalCongr,
-    quasiLocalFunctionalCongr_apply, map_one, map_mul, map_star]
-  rw [(EquivLike.surjective e.symm).forall]
+  change ‖quasiLocalFunctionalCongr e ω‖ = 1 ∧ ω (e.symm 1) = 1 ∧
+      (∀ X, 0 ≤ ω (e.symm (star X * X))) ↔
+    ‖ω‖ = 1 ∧ ω 1 = 1 ∧ ∀ X, 0 ≤ ω (star X * X)
+  rw [norm_quasiLocalFunctionalCongr, forall_nonneg_star_mul_self_iff,
+    show e.symm 1 = 1 from e.symm.toAlgEquiv.map_one]
 
 /-- The induced functional equivalence maps the entire state space onto
 the entire state space. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -107,14 +130,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 1469--1482. -/
     (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
     IsPureQuasiLocalState α₂ (quasiLocalFunctionalCongr e ω) ↔
       IsPureQuasiLocalState α₁ ω := by
-  have hImage := image_extremePoints
-    ((quasiLocalFunctionalCongr e).toLinearEquiv.restrictScalars ℝ)
-    (quasiLocalStateSpace α₁)
-  change quasiLocalFunctionalCongr e '' (quasiLocalStateSpace α₁).extremePoints ℝ =
-    (quasiLocalFunctionalCongr e '' quasiLocalStateSpace α₁).extremePoints ℝ at hImage
-  simpa only [IsPureQuasiLocalState, quasiLocalFunctionalCongr_image_stateSpace,
-    (EquivLike.injective (quasiLocalFunctionalCongr e)).mem_set_image] using
-    (Iff.of_eq (congrArg (fun S => quasiLocalFunctionalCongr e ω ∈ S) hImage)).symm
+  rw [IsPureQuasiLocalState, IsPureQuasiLocalState, ← quasiLocalFunctionalCongr_image_stateSpace e]
+  exact apply_mem_extremePoints_image_iff (quasiLocalFunctionalCongr e) (quasiLocalStateSpace α₁) ω
 
 /-- A functional on the blocked chain becomes a functional on the original
 chain by inverse blocking of observables. Source: Nachtergaele,

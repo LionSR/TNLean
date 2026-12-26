@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.EncodedFrame
+module
+
+public import TNLean.PEPS.Approximation.EncodedFrame
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Small-patch rewrites of encoded frames
@@ -51,6 +58,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -204,7 +213,7 @@ theorem norm_affectedRewrite_le_one [NeZero q] : ‖R.affectedRewrite‖ ≤ 1 :
 
 Polynomial-PEPS manuscript, `05-frames.tex`, line 232. -/
 theorem norm_rewrite_le_one [NeZero q] : ‖R.rewrite‖ ≤ 1 :=
-  ((l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_one_le _)).trans
+  ((l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_one_le _)).trans
     R.norm_affectedRewrite_le_one
 
 /-! ### The exact intertwining identity and the reference error -/
@@ -384,7 +393,7 @@ theorem exists_norm_le_one_and_refVec_sub_le_of_perm [NeZero q] (hR : R.AvoidsUn
   have hKn : Fn.encoder = R.newFrame.encoder.submatrix eN'.symm id := by
     rw [Frame.encoder, Frame.encoder, ← frameEncoder_submatrix_of_rawProd_eq eN heN,
       submatrix_submatrix, Equiv.self_comp_symm, Function.comp_id, submatrix_id_id]
-  refine ⟨reindex eN' eO' R.rewrite, (l2_opNorm_reindex_le _ _ _).trans R.norm_rewrite_le_one,
+  refine ⟨reindex eN' eO' R.rewrite, (l2_opNorm_reindex _ _ _).le.trans R.norm_rewrite_le_one,
     ?_⟩
   have hE : toEuclideanLin (reindex eN' eO' R.rewrite) (Fo.refVec Ω) - Fn.refVec Ω =
       toEuclideanLin

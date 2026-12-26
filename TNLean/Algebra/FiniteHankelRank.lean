@@ -28,7 +28,7 @@ variable {K : Type*} [Field K]
   fun i j ↦ s (i.val + j.val)
 
 /-- Index of a coefficient in a shifted finite window. -/
-private def shiftIndex {n k : ℕ} (i : Fin (n + 1)) (d : Fin (k + 1)) :
+def shiftIndex {n k : ℕ} (i : Fin (n + 1)) (d : Fin (k + 1)) :
     Fin (n + k + 1) :=
   ⟨i.val + d.val, by have := i.isLt; have := d.isLt; omega⟩
 
@@ -72,7 +72,8 @@ theorem rank_contractionMatrix (n : ℕ) {k : ℕ} (p : Fin (k + 1) → K)
     exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ (hdiag i).symm ▸ hd₀
   apply le_antisymm
   · simpa using (contractionMatrix n p).rank_le_card_height
-  · have hminor := (contractionMatrix n p).rank_submatrix_le id (fun i ↦ shiftIndex i d₀)
+  · have hminor := (contractionMatrix n p).rank_submatrix_le_of_finite_width id
+      (fun i ↦ shiftIndex i d₀)
     change minor.rank ≤ _ at hminor
     simpa [Matrix.rank_of_det_ne_zero hdet] using hminor
 

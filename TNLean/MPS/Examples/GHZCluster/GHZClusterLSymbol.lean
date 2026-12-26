@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.CocycleCommPhase
-import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
-import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Cohomology.CocycleRestriction
 
 /-!
 # L-symbols of the `ℤ₄ × ℤ₂` GHZ–cluster state and the failure of block independence
@@ -64,6 +69,8 @@ see `docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
   `MPSTensor.z4z2StabilizerCocycle_H2π_not_mem_range`: it does not extend to `ℤ₄ × ℤ₂`.
 * `MPSTensor.z4z2LSymbol_not_isBlockIndependent`: block independence fails.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 open Matrix
@@ -127,26 +134,30 @@ def z4z2XCode (a : ZMod 4) (x : Fin 2) : ZMod 2 := ![![0, 1, 1, 0], ![0, 0, 1, 1
 def z4z2PauliPhase (α β α' β' : ZMod 2) : ℕ :=
   α.val * β.val + α'.val * β'.val + 2 * (β.val * α'.val) + 3 * ((α + α').val * (β + β').val)
 
-private theorem pauliX_eq : pauliX = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
+/-- The Pauli words over the Gaussian integers. -/
+private def pauliWordGaussian (α β : ZMod 2) : Matrix (Fin 2) (Fin 2) GaussianInt :=
+  (⟨0, 1⟩ : GaussianInt) ^ (α.val * β.val) • (!![0, 1; 1, 0] ^ α.val * !![1, 0; 0, -1] ^ β.val)
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
+private theorem toComplex_I : GaussianInt.toComplex ⟨0, 1⟩ = Complex.I := by
+  simp [GaussianInt.toComplex_def]
 
-private theorem val_one_two : (1 : ZMod 2).val = 1 := rfl
-
-private theorem one_add_one_two : (1 + 1 : ZMod 2) = 0 := rfl
+private theorem z4z2PauliWord_eq_complexOfGaussian (α β : ZMod 2) :
+    z4z2PauliWord α β = complexOfGaussian (pauliWordGaussian α β) := by
+  have hpow : ∀ (X : Matrix (Fin 2) (Fin 2) GaussianInt) (n : ℕ),
+      complexOfGaussian (X ^ n) = complexOfGaussian X ^ n :=
+    fun X n => map_pow GaussianInt.toComplex.mapMatrix X n
+  refine Eq.symm ((Matrix.complexOfRing_smul _ _ _).trans ?_)
+  rw [Matrix.complexOfRing_mul, map_pow, toComplex_I, z4z2PauliWord, pauliX_eq_complexOfGaussian,
+    pauliZ_eq_complexOfGaussian, ← hpow, ← hpow]
 
 /-- Every action tensor is a Pauli word. -/
 theorem z4z2ActionMatrix_eq_pauliWord (g : Multiplicative (ZMod 4 × ZMod 2)) (x : Fin 2) :
     z4z2ActionMatrix g x = z4z2PauliWord (z4z2XCode g.toAdd.1 x) g.toAdd.2 := by
-  obtain ⟨⟨a, b⟩, rfl⟩ : ∃ p, Multiplicative.ofAdd p = g := ⟨g.toAdd, rfl⟩
-  rcases zmod_two_cases b with rfl | rfl <;> fin_cases a <;> fin_cases x <;>
-    (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [z4z2ActionMatrix, z4z2GHZClusterVirtual, z4z2PauliWord, z4z2XCode,
-        z4z2GHZClusterPauliY, pauliX_eq, pauliZ, val_one_two])
+  have h : ∀ (g : ZMod 4 × ZMod 2) (x : Fin 2),
+      z4z2GHZClusterVirtualGaussian g x = pauliWordGaussian (z4z2XCode g.1 x) g.2 := by
+    decide_sparse [pauliWordGaussian]
+  rw [z4z2ActionMatrix, z4z2GHZClusterVirtual_eq_complexOfGaussian, h,
+    z4z2PauliWord_eq_complexOfGaussian]
 
 /-- **The multiplication of Pauli words**:
 `(i^{αβ} X^α Z^β)(i^{α'β'} X^{α'} Z^{β'}) = i^{e} · i^{(α+α')(β+β')} X^{α+α'} Z^{β+β'}`, with
@@ -154,18 +165,22 @@ the phase exponent `e = z4z2PauliPhase α β α' β'`. -/
 theorem z4z2PauliWord_mul (α β α' β' : ZMod 2) :
     z4z2PauliWord α β * z4z2PauliWord α' β' =
       Complex.I ^ z4z2PauliPhase α β α' β' • z4z2PauliWord (α + α') (β + β') := by
-  rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases β with rfl | rfl <;>
-    rcases zmod_two_cases α' with rfl | rfl <;> rcases zmod_two_cases β' with rfl | rfl <;>
-    (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [z4z2PauliWord, z4z2PauliPhase, pauliX_eq, pauliZ, val_one_two,
-        one_add_one_two, Matrix.mul_apply, Fin.sum_univ_two, pow_succ, Complex.I_mul_I])
+  have h : ∀ α β α' β' : ZMod 2, pauliWordGaussian α β * pauliWordGaussian α' β' =
+      (⟨0, 1⟩ : GaussianInt) ^ z4z2PauliPhase α β α' β' •
+        pauliWordGaussian (α + α') (β + β') := by
+    decide_sparse [pauliWordGaussian]
+  simp only [z4z2PauliWord_eq_complexOfGaussian]
+  refine (Matrix.complexOfRing_mul _ _ _).symm.trans ?_
+  rw [h]
+  refine (Matrix.complexOfRing_smul _ _ _).trans ?_
+  rw [map_pow, toComplex_I]
 
 /-- The `X` exponents of the action tensors are additive along the action:
 `α(gh, x) = α(g, h • x) + α(h, x)`. -/
 theorem z4z2XCode_mul (g h : Multiplicative (ZMod 4 × ZMod 2)) (x : Fin 2) :
     z4z2XCode (g * h).toAdd.1 x = z4z2XCode g.toAdd.1 (h • x) + z4z2XCode h.toAdd.1 x := by
   revert g h x
-  decide
+  decide +kernel
 
 /-! ### The L-symbols -/
 
@@ -269,10 +284,6 @@ private theorem commPhase_stabilizerCocycle :
     Units.val_one, Units.val_inv_eq_inv_val, z4z2LSymbol_zero_sq_v.1, z4z2LSymbol_zero_sq_v.2]
   field_simp
 
-private theorem units_neg_one_ne_one : (-1 : ℂˣ) ≠ 1 := fun h ↦ by
-  have := congrArg Units.val h
-  norm_num at this
-
 /-- **The stabilizer class is nontrivial**: the class of `ψ` in `H²(H, ℂˣ)` is not zero, since
 the action tensors `X` of `(2,0)` and `Z` of `(0,1)` anticommute (arXiv:2502.20257,
 lines 4489–4490). -/
@@ -280,7 +291,7 @@ theorem z4z2StabilizerCocycle_H2π_ne_zero :
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       z4z2StabilizerCocycle_isMulCocycle₂) ≠ 0 :=
   ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one _ (mul_comm _ _)
-    (by rw [commPhase_stabilizerCocycle]; exact units_neg_one_ne_one)
+    (by rw [commPhase_stabilizerCocycle]; exact neg_units_ne_self _)
 
 /-- **No two-cocycle of `ℤ₄ × ℤ₂` has a commutator phase other than one at `(u², v)`**: the
 commutator phase is a bicharacter of the commutative group, so `c(u², v) = c(u, v²) = 1`. -/
@@ -303,7 +314,7 @@ theorem z4z2StabilizerCocycle_not_extends :
     at h
   have hc := commPhase_stabilizerCocycle
   rw [ScalarCocycle.commPhase] at hc
-  exact units_neg_one_ne_one (hc.symm.trans h)
+  exact neg_units_ne_self _ (hc.symm.trans h)
 
 /-- **The stabilizer class is not a restriction**: the class of `ψ` is not in the image of the
 restriction map `H²(ℤ₄ × ℤ₂, ℂˣ) → H²(H, ℂˣ)` (arXiv:2502.20257, line 4385). -/

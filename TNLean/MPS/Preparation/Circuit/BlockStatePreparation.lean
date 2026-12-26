@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Circuit.PairLayer
+public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.Circuit.Geometry.Ring
 import QICLean.Algebra.Combinatorics.FinsetEnumeration
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.Circuit.PairLayer
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
 import QICLean.Circuit.Compile.ChainUniversality
 import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.Circuit.Model.UnitaryRing
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.ConfigurationMap
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Preparing arbitrary block-isometry states in depth `O(L)`
@@ -32,8 +34,7 @@ The circuit is that of arXiv:2307.01696, eqs. (10)–(12) and Fig. 1:
   staircase of the isometries of the sequential factorization together with SWAP gates, of depth
   `O(ℓ k)` (`MPSPreparation.exists_blockUnitary`).
 
-For blocks of equal length `q` and the pair of the fixed point,
-`TNLean.MPS.Preparation.DepthUpperBound` identifies this construction with the uniform
+For blocks of equal length `q` and the pair of the fixed point, this construction is the uniform
 approximating state `|φ'_N⟩` on `N = M q` sites.
 The Supplemental Material, proof of Theorem 1, lets the last block be larger; the lengths here
 are arbitrary. This is the construction behind eq. (1) of the source; the choice of the block
@@ -47,8 +48,8 @@ isometric factor is then a partial isometry, and the block unitary implements it
 with "bond dimension at most `D`" varying along the ring, padded with zeros. The state of the
 two layers is computed for any matrices on the blocks
 (`MPSPreparation.blockMatVector_pairFamilyVector_eq_mulVec`), which
-`TNLean.MPS.Preparation.PartialIsometryPreparation` uses for blocked tensors that are not
-injective.
+`TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation` uses for blocked tensors that are
+not injective.
 
 **Scope restriction (injective blocks of length at least `3D`):** the site-dependent depth bounds
 `MPSPreparation.exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn` and
@@ -74,6 +75,8 @@ It also contains the following results.
 * arXiv:2307.01696, eqs. (1) and (10)–(12), Fig. 1, the paragraphs "The sequential-RG circuit"
   and "Inhomogeneous short-range correlated MPS", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 
@@ -408,30 +411,6 @@ theorem chainBlockIsometryState_eq_mulVec (hd : 0 < d) (hN : ∑ k, ℓ k = N)
   rw [chainBlockIsometryState, blockIsoVector_eq_blockMatVector]
   exact blockMatVector_pairFamilyVector_eq_mulVec hd hN hr hdig _ ω hU hW s
 
-/-- **The state is the output of the two layers**, for one tensor and one pair: if each `U_k`
-implements the isometry `V_k` of the blocked tensor of block `k` on the placed inputs
-`|l, 0 ⋯ 0, r⟩` and `W` prepares the pair `|ω⟩` on a window, then
-`(⊗ₖ V_k) ⊗ₖ |ω⟩ = (⊗ₖ U_k) W^{⊗M} |0 ⋯ 0⟩`. This is
-`MPSPreparation.chainBlockIsometryState_eq_mulVec` for a constant chain and equal pairs.
-
-arXiv:2307.01696, eqs. (10), (11), and (12). -/
-theorem blockIsometryState_eq_mulVec (hd : 0 < d) (hN : ∑ k, ℓ k = N)
-    (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig)
-    (A : MPSTensor d D) (ω : Fin D × Fin D → ℂ) {U : ∀ k, Matrix (Cfg d (ℓ k)) (Cfg d (ℓ k)) ℂ}
-    (hU : ∀ k l r τ, U k τ (blockInputCfg hd (ℓ k) dig l r) =
-      polarIsoMatrix (Kraus.block A (ℓ k)) (τ)
-        (finProdFinEquiv (l, r)))
-    {W : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ}
-    (hW : ∀ u, W u (fun _ => ⟨0, hd⟩) =
-      Function.extend (fun p : Fin D × Fin D => twoCfg dig p.1 p.2) ω 0 u)
-    (s : Cfg d N) :
-    blockIsometryState A ω hN s =
-      ((blockLayerOp hN U * pairLayerOp hN hr fun _ => W) *ᵥ
-        fun σ : Cfg d N => ∏ i, (Pi.single (⟨0, hd⟩ : Fin d) (1 : ℂ) : Fin d → ℂ) (σ i)) s := by
-  rw [blockIsometryState_eq_chainBlockIsometryState]
-  exact chainBlockIsometryState_eq_mulVec hd hN hr hdig _ _
-    (fun c _ k τ => by rw [chainBlockTensor_const]; exact hU k _ _ τ) (fun _ => hW) s
-
 end Layers
 
 /-! ### The depth of the preparation -/
@@ -497,7 +476,6 @@ theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D :
   have hdig : Function.Injective dig := dig.injective
   choose Cπ hCπ using fun π : Fin (D * D) ≃ Fin D × Fin D =>
     exists_blockUnitary_of_equiv hd (r₁ := D) (by omega) hdig hD π
-  have : NeZero (D + D) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ,
       X ∈ unitary (Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (D + D))) Kw X :=
@@ -538,7 +516,7 @@ theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D :
       (isUnitaryCircuitOn_pairLayerOp hN hr fun k => hKw (W k) (hWu k))
     refine (hc.mono ?_).isUnitaryCircuit
     have : Kw ≤ Kw * L := Nat.le_mul_of_pos_right _ hL1
-    nlinarith
+    linarith
   · exact chainBlockIsometryState_eq_mulVec hd hN hr hdig A ω
       (fun c hc k τ => hU k _ _ τ (hωS c hc k)) hW s
 
@@ -716,8 +694,8 @@ section ConfigurationLayers
 /-!
 ## The layers of the depth count act by configuration maps
 
-The block layer and the layer on the pair windows of `TNLean.MPS.Preparation.BlockStatePreparation`,
-built from gates acting by configuration maps, act by the configuration map changing each block
+The block layer and the layer on the pair windows, built from gates acting by configuration
+maps, act by the configuration map changing each block
 (`MPSPreparation.blockLayerOp_mulVec_eq_comp`) or each pair window
 (`MPSPreparation.pairLayerOp_mulVec_eq_comp`) by its gate. Both are cases of
 `QuantumCircuit.noncommProd_placeAlong_mulVec_eq_comp`.

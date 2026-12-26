@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Fixed-length rescaling of orthogonal commuting sectors
@@ -22,6 +25,8 @@ precisely the quantifier order in the GSNNCH form of Definition 4.8.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.8, lines 829--850
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

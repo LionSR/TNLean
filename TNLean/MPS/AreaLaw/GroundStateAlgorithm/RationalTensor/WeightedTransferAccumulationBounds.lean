@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Bounds during construction of weighted transfer entries
@@ -14,6 +19,8 @@ physical weight, and then by the second tensor entry. These intermediate
 products have denominators of degrees two and three. Every actual prefix of
 the physical-pair accumulation retains the degree-three common denominator.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

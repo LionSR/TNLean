@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Geometry.Ring
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Preparation.Circuit.StateApproximationError
-import QICLean.Circuit.Model.Unitary
-import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Circuit conversion through compatible coherent seeds
@@ -25,6 +27,8 @@ The seed compatibility required here is explicit; the informal general phase
 claim remains unresolved. See
 `docs/paper-gaps/mswc24_same_phase_compatible_seed.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace
@@ -133,6 +137,6 @@ theorem exists_isUnitaryCircuit_le_log_of_compatible_seeds
     ha hb hχA hUA hUB hR hA hB hseed heA heB
   refine ⟨U, TA + TR + TB, ψ, hU, ?_, hψ, by linarith⟩
   push_cast
-  nlinarith
+  linarith
 
 end MPSPreparation

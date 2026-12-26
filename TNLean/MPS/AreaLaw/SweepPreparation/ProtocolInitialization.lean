@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-import QICLean.Circuit.Party.Sheet.Initialization
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
+public import QICLean.Circuit.Party.Sheet.Initialization
 
 /-!
 # Private initialization of the chain sheets
@@ -20,6 +22,8 @@ Construction `con:sweep`, lines 330–343, and Proposition `prop:sweep`,
 item 1, lines 349–351. This is the initialization of the specified copies;
 it does not construct the subsequent sweep or its information estimates.
 -/
+
+@[expose] public section
 
 noncomputable section
 

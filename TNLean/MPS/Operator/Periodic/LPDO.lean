@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.PartialTrace
-import TNLean.MPS.Operator.Defs
+module
+
+public import QICLean.Algebra.PartialTrace
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Locally purifiable density operators
@@ -24,11 +26,14 @@ arXiv:1606.00608, Section 4.3.
 * `MPOTensor.lpdo_prod_decomp`: products of LPDO entries decompose as sums of
   Kronecker products of purifying-tensor products.
 * `MPOTensor.IsLPDO.isMPDO`: every LPDO is an MPDO.
+* `MPOTensor.IsLPDO.isMPDO_of_gauge`: the same for a local purification up to a gauge.
 
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.3
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators Kronecker
 open Matrix Finset
@@ -144,6 +149,34 @@ theorem IsLPDO.isMPDO {M : MPOTensor d D} (h : IsLPDO M) : IsMPDO M := by
   simp_rw [← AddMonoidHom.map_trace (starRingEnd ℂ)]
   -- Evaluate the entries of the finite sum of rank-one matrices.
   simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, starRingEnd_apply]
+
+/-- **A local purification up to a gauge implies positivity.** If `M^{ij} = Y O^{ij} Z` with
+`Z Y = 1`, in particular if `Y` is invertible and `Z = Y⁻¹`, and `O` has a local purification,
+then `M` generates positive semidefinite operators on all nonempty chains: the factors `Z Y`
+between neighbouring sites cancel. Source: arXiv:2011.12127, line 375 and the figure `sec2fig6`,
+where `Y = X⁻¹` and `Z = X`. -/
+theorem IsLPDO.isMPDO_of_gauge {M : MPOTensor d D} {D₀ : ℕ} {O : MPOTensor d D₀} (h : IsLPDO O)
+    {Y : Matrix (Fin D) (Fin D₀) ℂ} {Z : Matrix (Fin D₀) (Fin D) ℂ} (hZY : Z * Y = 1)
+    (hM : ∀ i j, M (i, j) = Y * O (i, j) * Z) : IsMPDO M := by
+  have hprod : ∀ {N : ℕ} (σ τ : Fin (N + 1) → Fin d),
+      (List.ofFn fun l => M (σ l, τ l)).prod = Y * (List.ofFn fun l => O (σ l, τ l)).prod * Z := by
+    intro N
+    induction N with
+    | zero => intro σ τ; simp [hM]
+    | succ N ih =>
+      intro σ τ
+      rw [List.ofFn_succ, List.prod_cons, ih, List.ofFn_succ (f := fun l => O (σ l, τ l)),
+        List.prod_cons, hM]
+      calc _ = Y * O (σ 0, τ 0) * (Z * Y) *
+            (List.ofFn fun l : Fin (N + 1) => O (σ l.succ, τ l.succ)).prod * Z := by
+            simp only [Matrix.mul_assoc]
+        _ = _ := by rw [hZY, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  intro N hN
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  suffices hmpo : mpo M (n + 1) = mpo O (n + 1) from hmpo ▸ h.isMPDO _ hN
+  ext σ τ
+  simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
+  rw [hprod, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hZY, Matrix.one_mul]
 
 /-! ### Purifying spin-ancilla tensors and finite-chain densities -/
 

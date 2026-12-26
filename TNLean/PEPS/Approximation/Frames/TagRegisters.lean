@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.SystemUpdate
-import TNLean.PEPS.Approximation.EncodedFrame
+module
+
+public import QICLean.ManyBody.Sites.SystemUpdate
+public import TNLean.PEPS.Approximation.EncodedFrame
 
 /-!
 # Tag registers of holes
@@ -33,6 +35,8 @@ point for every other hole.
   `05-frames.tex`, lines 71–82.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace TNLean.PEPS.EncodedFrame
@@ -55,7 +59,7 @@ abbrev holeTag (h : Hole pos q Party) : Party → Type :=
 
 instance (h : Hole pos q Party) : Unique {p // p ∈ ({h.tagOwner} : Finset Party)} where
   default := ⟨h.tagOwner, Finset.mem_singleton_self _⟩
-  uniq p := Subtype.ext (Finset.mem_singleton.mp p.2)
+  uniq p := Subtype.ext (Finset.mem_singleton.mp p.property)
 
 /-- The configurations of the tag of one hole are its tags. -/
 def holeTagConfigEquiv (h : Hole pos q Party) : Config (holeTag h) ≃ h.patch.Tag :=

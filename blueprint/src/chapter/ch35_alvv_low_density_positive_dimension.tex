@@ -144,15 +144,17 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $\xi\le\tau g^2/10^6\le1$ and $2B\xi\le\frac{\delta}{100}g^2$. The
     independent filter-scale choice produces $\ell\ge1$ with
     $\ell\le8/g+(7ta^2/g)^{1/4}$ and $a\le\ell^2\sqrt{g/R}$ for all
-    $R\in(0,3t+4\ell]$, which yields the Chebyshev bound $\delta/8$. Using
-    $(x+y)^{1/4}\le x^{1/4}+y^{1/4}$, $7^{1/4}\le2$, and
+    $R\in(0,3t+4\ell]$, which yields the Chebyshev bound $\delta/8$. Put
+    $x=g^{-1/4}a^{3/4}$ and $s=\eta+x+g^{-1}$, so that $x^4=a^3/g$. If
+    $a\le\eta$, then $\eta a^2/g\le\eta^3g^{-1}\le s^4$; if $\eta\le a$, then
+    $\eta a^2/g\le a^3/g=x^4\le s^4$. Hence
     \begin{align}
-        \eta^{1/4}g^{-1/4}a^{1/2}
-        =\eta^{1/4}\bigl(g^{-1/4}a^{3/4}\bigr)^{2/3}\bigl(g^{-1}\bigr)^{1/12}
-        \le\max\{\eta,g^{-1/4}a^{3/4},g^{-1}\}
-        \le\eta+g^{-1/4}a^{3/4}+g^{-1}
+        \frac{7ta^2}{g}=7Cx^4+\frac{7\eta a^2}{g}
+        \le\bigl((7C)^{1/4}x\bigr)^4+(2s)^4
+        \le\bigl((7C)^{1/4}x+2s\bigr)^4,
         \label{eq:ld_unif_quarter_absorb}
     \end{align}
+    and taking fourth roots
     gives (\ref{eq:ld_unif_sharp_ell}).
 \end{proof}
 
@@ -171,12 +173,12 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:polynomial_family_log_count_window}
     Since $1\le1/g$, $1\le a$ and $\eta\le1+\eta$, the window bound yields
-    $\ell\le(12+b)(1/g)a(1+\eta)$, so
-    $\log\ell\le\log(12+b)+\log(1/g)+\log a+\log(1+\eta)$ and
-    $\log q+2\log\ell\le2(1+\log(12+b))u(1+\log a)$. Multiplying by
-    $22\ell$ and bounding $u/g\le u^3/g$ gives
-    (\ref{eq:ld_unif_sharp_log_count}).
+    $\ell\le(12+b)(1/g)(1+\eta)a$. Apply
+    Lemma~\ref{lem:polynomial_family_log_count_window} with $K=12+b$,
+    $s=(1/g)(1+\eta)$ and $W=10/g+bg^{-1/4}a^{3/4}+2\eta$. Bounding
+    $u/g\le u^3/g$ gives (\ref{eq:ld_unif_sharp_log_count}).
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform regional low-density improving family]
@@ -243,14 +245,35 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     nested targets $T_j=G(\eta-6w_j)$, Theorem~\ref{thm:ld_unif_regional_family}
     at $i=0$ supplies the improving families, while
     Lemma~\ref{lem:ld_unif_half_step} verifies $\log D_j\ge100$ and
-    $\log D_{j+1}\le\frac{13}{6}\log D_j$. Since the additive-bandwidth
-    ceiling dominates the unshifted ceiling, $D_j$ eventually exceeds
+    $\log D_{j+1}\le\frac{13}{6}\log D_j$. Moreover
+    $D_j\ge\ell_j\ge1/w_j$, so $D_j$ eventually exceeds
     $\dim\mathcal H_J$. The dyadic minimum-dimension bootstrap produces
     $W$ with $\dim W\le r_\eta D_0^3$ that is $\frac{3}{200}$-viable for
     $G(\eta-b)\supseteq G(\eta-v)$. Bounding
     $v_0=1+\log m+\log(1/g)+\log(1+\eta)\le102u$ in
     (\ref{eq:ld_unif_filter_log_count}) yields (\ref{eq:ld_unif_min_dim_capped})
     with $K=66(6+2\log(A+2))(A+1)\cdot102^3$.
+\end{proof}
+
+\begin{lemma}[Halving the buffer in the capped-width bound]
+    \label{lem:ld_unif_halved_buffer}
+    \lean{TNLean.MPS.AreaLaw.uniform_bandwidth_initial_log_dim_le}
+    \leanok
+    Let $K,\eta,w,s>0$, $0<b\le\eta/2$ and let $q\ge1$ be an integer. Set
+    $g=\min\{b/6,1\}$, $u=1+\log q+\log(1/g)+\log(1+\eta)$,
+    $g'=\min\{\min\{b/2,\eta/2\}/6,1\}$ and
+    $u'=1+\log q+\log(1/g')+\log(1+\eta)$. If
+    $w\le s\exp\bigl(K(u'^3/g'+\eta u')\bigr)$, then
+    \begin{align}
+        \log w\le\log s+16K\left(\frac{u^3}{g}+\eta u\right).
+        \label{eq:ld_unif_halved_buffer}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $b\le\eta/2$, one has $g'=\min\{b/12,1\}\ge g/2$. Hence
+    $\log(1/g')\le\log2+\log(1/g)$, and $u\ge1$ gives $u'\le2u$. Therefore
+    $u'^3/g'\le16u^3/g$ and $\eta u'\le2\eta u\le16\eta u$, and taking logarithms in the
+    hypothesis gives (\ref{eq:ld_unif_halved_buffer}).
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform low-density viable-subspace dimension]
@@ -279,6 +302,49 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $0$-viable for every target.
 \end{proof}
 
+\begin{lemma}[Bandwidth-uniform entropy of a probability vector with viable tails]
+    \label{lem:ld_unif_probability_entropy}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_probability_entropy}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    local dimension $q\ge2$, $0\le p\le r\le L$, $v>0$ and
+    positive-contraction $H$ with $G(\eta-v)\ne\{0\}$, setting
+    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$, the following holds on $J=[p,r)$.
+    Let $x_0,\ldots,x_{M-1}\ge0$, $M=\dim\mathcal H_J$, have sum one, and
+    suppose that $\sum_{a\ge R}x_a\le\delta$ whenever $\delta<1$ and a
+    subspace of $\mathcal H_J$ of dimension at most $R$ is $\delta$-viable for
+    $G(\eta-v)$. Then
+    \begin{align}
+        -\sum_{a=0}^{M-1}x_a\log x_a\le\log r_\eta
+        +K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+        \label{eq:ld_unif_probability_entropy}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_halved_buffer,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    Since $G(\eta-v)\ne\{0\}$, one has $v\le\eta$.
+    Let $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
+    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; by
+    Lemma~\ref{lem:ld_unif_halved_buffer}, the resulting
+    $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
+    $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
+    $u_i=1+\log(m2^i)+\log(1/g)$, $v_i=u_i+\log(1+\eta)$ and
+    $K_{\mathrm{eff}}=22(6+2\log(A+2))((A+1)v_0^3/g+\eta v_0)/u_0^3$.
+    Because $u_i\ge u_0\ge1$, one has $v_i/u_i\le v_0/u_0$, so
+    $v_i^3\le(v_0^3/u_0^3)u_i^3$ and $v_i\le(v_0/u_0^3)u_i^3$, hence
+    $\log D_i\le K_{\mathrm{eff}}u_i^3$. Refining $W_0$ by
+    Theorem~\ref{thm:ld_unif_regional_family} at width $b/6$ yields
+    $2^{-(i+1)}$-viable subspaces for $G(\eta-v)$, hence tail mass
+    at most $2^{-(i+1)}$ beyond index $(\dim W_0)D_0^{24}D_i^2$. The
+    logarithmic rank-tail entropy bound gives
+    $-\sum_ax_a\log x_a\le\log\dim W_0+676K_{\mathrm{eff}}u_0^3+54\log 2$, where
+    $u_0^3$ cancels in $K_{\mathrm{eff}}u_0^3$. Using $v_0\le102u$ and
+    Lemma~\ref{lem:ld_unif_capped_width} yields
+    (\ref{eq:ld_unif_probability_entropy}).
+\end{proof}
+
 \begin{theorem}[Bandwidth-uniform regional entropy area law]
     \label{thm:ld_unif_regional_entropy}
     \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy}
@@ -295,27 +361,12 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
-    For $q=1$, $S(\psi_J)\le|J|\log 1=0$, and for $v>\eta$ no unit vector lies
-    in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, let
-    $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
-    $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
-    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; since
-    $g'=\min\{b/12,1\}\ge g/2$ gives $u'\le2u$, the resulting
-    $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
-    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
-    $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
-    $u_i=1+\log(m2^i)+\log(1/g)$, $v_i=u_i+\log(1+\eta)$ and
-    $K_{\mathrm{eff}}=22(6+2\log(A+2))((A+1)v_0^3/g+\eta v_0)/u_0^3$.
-    Because $u_i\ge u_0\ge1$, one has $v_i/u_i\le v_0/u_0$, so
-    $v_i^3\le(v_0^3/u_0^3)u_i^3$ and $v_i\le(v_0/u_0^3)u_i^3$, hence
-    $\log D_i\le K_{\mathrm{eff}}u_i^3$. Refining $W_0$ by
-    Theorem~\ref{thm:ld_unif_regional_family} at width $b/6$ yields tail mass
-    at most $2^{-(i+1)}$ beyond rank $(\dim W_0)D_0^{24}D_i^2$. The
-    logarithmic rank-tail entropy bound gives
-    $S(\psi_J)\le\log\dim W_0+676K_{\mathrm{eff}}u_0^3+54\log 2$, where
-    $u_0^3$ cancels in $K_{\mathrm{eff}}u_0^3$. Using $v_0\le102u$ and
-    Lemma~\ref{lem:ld_unif_capped_width} yields
+    \uses{lem:ld_unif_probability_entropy}
+    For $q=1$, $S(\psi_J)\le|J|\log 1=0$. For $q\ge2$, the eigenvalues of
+    $\psi_J$ in decreasing order satisfy the tail hypothesis of
+    Lemma~\ref{lem:ld_unif_probability_entropy}, by
+    \cite[``One spectral distribution for all viable approximations'']{QICLean2026Blueprint},
+    and (\ref{eq:ld_unif_probability_entropy}) is
     (\ref{eq:ld_unif_regional_entropy}).
 \end{proof}
 
@@ -337,10 +388,11 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_halved_buffer,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
     For $q=1$, $\phi=\psi$ has Schmidt rank at most $1$. For $q\ge2$, fix
     $W_0$ from Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$ (with
-    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$) and select $(t,\ell)$
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$ by
+    Lemma~\ref{lem:ld_unif_halved_buffer}) and select $(t,\ell)$
     from Lemma~\ref{lem:ld_unif_sharp_params} at accuracy $\epsilon=\delta/2$.
     If $r-p\le4\ell$, take $\phi=\psi$, whose Schmidt rank is at most
     $q^{|J|}\le D_1^2\le(\dim W_0)D_1^2$ for $D_1=(q\ell^2)^{22\ell}$.
@@ -375,16 +427,17 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/2$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:designated_sequential_mass}
+    \uses{lem:ld_unif_fixed_cut,lem:sharp_log_rank_rate,lem:mps_of_prefix_log_rank}
     With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
     $B_s=\lceil\exp(K_0F_\eta(a))\rceil$ and
-    $B_g=\lceil\exp(K_0F_\eta(b))\rceil$. Since $1\le F_\eta(a)\le F_\eta(b)$,
-    one has $1\le B_s\le B_g$ and $\log B_s\le(K_0+1)F_\eta(a)$,
-    $\log B_g\le(K_0+1)F_\eta(b)$. Applying Lemma~\ref{lem:ld_unif_fixed_cut}
-    at accuracy $\delta/64$ on $[0,k_0)$ and at accuracy $\delta/(64(L+1))$ on
-    every other internal prefix, Lemma~\ref{lem:regional_overlap_to_missing_mass}
-    gives the missing marginal mass hypotheses of
-    Lemma~\ref{lem:designated_sequential_mass}, which constructs $\Phi$.
+    $B_g=\lceil\exp(K_0F_\eta(b))\rceil$. Since $1\le a\le b$,
+    Lemma~\ref{lem:sharp_log_rank_rate} gives $1\le B_s\le B_g$ and
+    $\log B_s\le(4K_0+1)F_\eta(a)$, $\log B_g\le(4K_0+1)F_\eta(b)$.
+    Lemma~\ref{lem:ld_unif_fixed_cut} supplies the hypothesis of
+    Lemma~\ref{lem:mps_of_prefix_log_rank} with
+    $E(\epsilon)=K_0F_\eta\bigl(16+\log(1/g)+\log(2/\epsilon)+\log(1+\eta)\bigr)$,
+    whose values at $\delta/64$ and $\delta/(64(L+1))$ are $K_0F_\eta(a)$ and
+    $K_0F_\eta(b)$. That lemma constructs $\Phi$.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform global open-boundary MPS approximation]
@@ -402,16 +455,14 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/4$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:normalized_sequential_prefix_mass}
-    With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
-    $B=\lceil\exp(K_0F_\eta(b))\rceil$, so $\log B\le(K_0+1)F_\eta(b)$. At
-    each internal prefix $[0,k)$, applying Lemma~\ref{lem:ld_unif_fixed_cut}
-    at accuracy $\delta/(32(L+1))$ (whose logarithm argument is
-    $64(L+1)/\delta$) and Lemma~\ref{lem:regional_overlap_to_missing_mass}
-    bounds the missing leading mass by $(\delta/2)/(8(L+1))$. Applying
-    Lemma~\ref{lem:normalized_sequential_prefix_mass} at accuracy $\delta/2$
-    yields $\Phi$ with $|\langle\Phi,\psi\rangle|\ge1-\delta/2>1-\delta$ and
-    $\|\Phi-\psi\|^2\le\delta/4$.
+    \uses{thm:ld_unif_single_vector,lem:sharp_log_rank_rate}
+    Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy $\delta/2$ and
+    take $B=B_g$. The approximants satisfy
+    $|\langle\Phi,\psi\rangle|>1-\delta/2$ and
+    $\|\Phi-\psi\|^2\le\delta/4$, and $\log B\le K_1F_\eta(b')$ with
+    $b'=16+\log(1/g)+\log(256(L+1)/\delta)+\log(1+\eta)=b+\log4$. Since
+    $b\ge16$, one has $b'\le2b$, so Lemma~\ref{lem:sharp_log_rank_rate}
+    gives $F_\eta(b')\le4F_\eta(b)$, and $K=4K_1$ suffices.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform approximate orthonormal MPS basis]
@@ -435,15 +486,14 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     bond dimension at most $nrB$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ld_unif_single_vector,lem:mps_indexed_family_span}
+    \uses{thm:ld_unif_single_vector,lem:mps_basis_of_vector_approximations}
     Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy
     $\epsilon=\delta/(8(n+1))$ so that
     $128(L+1)/\epsilon=1024(L+1)(n+1)/\delta$, yielding one bond factor $B$
-    and approximants $\phi_i$ with
-    $\sum_{i=1}^n\|\phi_i-b_i\|^2\le n\epsilon/2\le\delta/16<1$. Parseval and
-    Cauchy--Schwarz give injectivity, $\dim V=n$, and bilateral
-    $(\delta/16)$-closeness (hence $\delta$-closeness) between $V$ and
-    $G(\eta-v)$, while $G(\eta-v)\subseteq G(\eta)$ yields $\delta$-closeness
-    of $G(\eta)$ to $V$. Lemma~\ref{lem:mps_indexed_family_span} bounds the
-    bond dimension of every vector in $V$ by $nrB$.
+    and MPS approximations of bond dimension at most $rB$ with squared error
+    at most $\epsilon/2$ for all unit vectors of $G(\eta-v)$.
+    Lemma~\ref{lem:mps_basis_of_vector_approximations} gives the $\phi_i$,
+    the properties of $F$ and $V$, and the bond dimension $nrB$, while
+    $G(\eta-v)\subseteq G(\eta)$ yields $n\le r$ and the $\delta$-closeness
+    of $G(\eta)$ to $V$.
 \end{proof}

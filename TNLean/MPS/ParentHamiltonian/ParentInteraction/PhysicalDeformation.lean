@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Ground-space correspondence under an invertible on-site map
@@ -48,6 +49,8 @@ the periodic chain.
 * `MPSTensor.chainGroundSpace_rotatePhysical_eq_span` — uniqueness of the
   ground state transfers along the correspondence.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -248,34 +251,19 @@ private lemma prod_eq_window_mul_compl {N L : ℕ} (hLN : L ≤ N) (i : Fin N) (
   simp only [cyclicForwardSite] at hval
   rwa [offset_mod_eq i.isLt hxN, offset_mod_eq i.isLt hyN] at hval
 
-omit [DecidableEq α] [Fintype α] in
-/-- Outside the cyclic window the replaced configuration agrees with the original one. -/
-private lemma replaceWindow_apply_of_notMem {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
-    (σ : Fin N → α) (τ : Fin L → α) {k : Fin N} (hk : k ∉ cyclicWindowSupport N L i) :
-    replaceWindow L hLN i σ τ k = σ k := by
-  rw [mem_cyclicWindowSupport_iff hLN] at hk
-  simp [replaceWindow, hk]
-
-omit [DecidableEq α] [Fintype α] in
-/-- Inside the cyclic window the replaced configuration reads the inserted word. -/
-private lemma replaceWindow_cyclicForwardSite {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
-    (σ : Fin N → α) (τ : Fin L → α) (r : Fin L) :
-    replaceWindow L hLN i σ τ (cyclicForwardSite i r.val) = τ r :=
-  congrFun (extractWindow_replaceWindow L hLN i σ τ) r
-
 /-- The involution on pairs (word, configuration) exchanging the inserted window word with
 the window read from the configuration. -/
 private def windowSwap {N L : ℕ} (hLN : L ≤ N) (i : Fin N) :
     (Fin L → α) × (Fin N → α) ≃ (Fin L → α) × (Fin N → α) where
-  toFun p := (extractWindow L i p.2, replaceWindow L hLN i p.2 p.1)
-  invFun p := (extractWindow L i p.2, replaceWindow L hLN i p.2 p.1)
+  toFun p := (extractWindow L i p.2, replaceWindow L i p.2 p.1)
+  invFun p := (extractWindow L i p.2, replaceWindow L i p.2 p.1)
   left_inv p := by
     obtain ⟨σ', ω⟩ := p
-    simp only [extractWindow_replaceWindow, replaceWindow_replaceWindow_same,
+    simp only [extractWindow_replaceWindow L hLN, replaceWindow_replaceWindow_same,
       replaceWindow_extractWindow]
   right_inv p := by
     obtain ⟨σ', ω⟩ := p
-    simp only [extractWindow_replaceWindow, replaceWindow_replaceWindow_same,
+    simp only [extractWindow_replaceWindow L hLN, replaceWindow_replaceWindow_same,
       replaceWindow_extractWindow]
 
 /-- Restricting \(\Lambda^{\otimes N}\phi\) to the cyclic window at \(i\) with outside
@@ -283,22 +271,20 @@ configuration \(\tau\) is \(\Lambda^{\otimes L}\) applied to a linear combinatio
 restrictions of \(\phi\); the coefficients are the products of the entries of \(\Lambda\)
 over the sites outside the window.  This is the factorization behind the operator \(X\) of
 arXiv:2011.12127, lines 2035--2037. -/
-theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤ N)
+theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hLN : L ≤ N)
     (i : Fin N) (τ : Fin N → α) (Λ : Matrix α α ℂ) (φ : NSiteSpace α N) :
-    cyclicRestrictₗ hN L i τ (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) φ) =
+    cyclicRestrictₗ L i τ (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ) φ) =
       Matrix.toLin' (Matrix.piKronecker fun _ : Fin L ↦ Λ)
         (∑ ω : (Fin N → α),
           (if extractWindow L i ω = extractWindow L i τ then
             ∏ k ∈ (cyclicWindowSupport N L i)ᶜ, Λ (τ k) (ω k) else 0) •
-            cyclicRestrictₗ hN L i ω φ) := by
+            cyclicRestrictₗ L i ω φ) := by
   ext σ
-  have hcfg : ∀ (σ' : Fin L → α) (ω : Fin N → α),
-      cyclicCfg hN L i σ' ω = replaceWindow L hLN i ω σ' := fun _ _ => rfl
   -- Reindex a double sum over (window word, configuration) by the window swap.
   have key : ∀ F : (Fin L → α) → (Fin N → α) → ℂ,
       ∑ σ' : (Fin L → α), ∑ ω : (Fin N → α), F σ' ω =
         ∑ σ' : (Fin L → α), ∑ ω : (Fin N → α),
-          F (extractWindow L i ω) (replaceWindow L hLN i ω σ') := by
+          F (extractWindow L i ω) (replaceWindow L i ω σ') := by
     intro F
     calc
       ∑ σ' : (Fin L → α), ∑ ω : (Fin N → α), F σ' ω
@@ -307,30 +293,30 @@ theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤
             F (windowSwap hLN i p).1 (windowSwap hLN i p).2 :=
           ((windowSwap hLN i).sum_comp fun p => F p.1 p.2).symm
       _ = ∑ σ' : (Fin L → α), ∑ ω : (Fin N → α),
-            F (extractWindow L i ω) (replaceWindow L hLN i ω σ') :=
+            F (extractWindow L i ω) (replaceWindow L i ω σ') :=
           Fintype.sum_prod_type'
-            fun σ' ω => F (extractWindow L i ω) (replaceWindow L hLN i ω σ')
-  change cyclicRestrictₗ hN L i τ ((Matrix.piKronecker fun _ : Fin N ↦ Λ) *ᵥ φ) σ =
+            fun σ' ω => F (extractWindow L i ω) (replaceWindow L i ω σ')
+  change cyclicRestrictₗ L i τ ((Matrix.piKronecker fun _ : Fin N ↦ Λ) *ᵥ φ) σ =
     ((Matrix.piKronecker fun _ : Fin L ↦ Λ) *ᵥ _) σ
   simp only [cyclicRestrictₗ_apply, Matrix.mulVec, dotProduct,
-    Matrix.piKronecker_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcfg]
+    Matrix.piKronecker_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   simp only [Finset.mul_sum]
   rw [key]
-  simp only [extractWindow_replaceWindow, replaceWindow_replaceWindow_same,
+  simp only [extractWindow_replaceWindow L hLN, replaceWindow_replaceWindow_same,
     replaceWindow_extractWindow]
   rw [Finset.sum_comm]
   simp only [ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
     ↓reduceIte]
   refine Finset.sum_congr rfl fun ω _ => ?_
   have hwin : ∀ r : Fin L,
-      Λ (replaceWindow L hLN i τ σ (cyclicForwardSite i r.val))
+      Λ (replaceWindow L i τ σ (cyclicForwardSite i r.val))
           (ω (cyclicForwardSite i r.val)) =
         Λ (σ r) (extractWindow L i ω r) := fun r => by
     rw [replaceWindow_cyclicForwardSite hLN i τ σ]
     rfl
   have hout : ∀ k ∈ (cyclicWindowSupport N L i)ᶜ,
-      Λ (replaceWindow L hLN i τ σ k) (ω k) =
-        Λ (τ k) (replaceWindow L hLN i ω (extractWindow L i τ) k) := fun k hk => by
+      Λ (replaceWindow L i τ σ k) (ω k) =
+        Λ (τ k) (replaceWindow L i ω (extractWindow L i τ) k) := fun k hk => by
     rw [replaceWindow_apply_of_notMem hLN i τ σ (Finset.mem_compl.1 hk),
       replaceWindow_apply_of_notMem hLN i ω (extractWindow L i τ) (Finset.mem_compl.1 hk)]
   rw [prod_eq_window_mul_compl hLN i, mul_assoc, Finset.prod_congr rfl fun r _ => hwin r,
@@ -345,14 +331,14 @@ theorem map_chainGroundSpace_le_chainGroundSpace_rotatePhysical
   intro ψ hψ
   obtain ⟨φ, hφ, rfl⟩ := Submodule.mem_map.1 hψ
   rw [chainGroundSpace] at hφ ⊢
-  by_cases hNL : 0 < N ∧ L ≤ N
-  · rw [dite_eq_left hNL] at hφ ⊢
+  by_cases hLN : L ≤ N
+  · rw [ite_eq_left hLN] at hφ ⊢
     simp only [Submodule.mem_iInf, Submodule.mem_comap] at hφ ⊢
     intro i τ
-    rw [cyclicRestrictₗ_toLin'_blockKron hNL.1 hNL.2 i τ Λ φ, groundSpace_rotatePhysical]
+    rw [cyclicRestrictₗ_toLin'_blockKron hLN i τ Λ φ, groundSpace_rotatePhysical]
     exact Submodule.mem_map_of_mem
       (Submodule.sum_mem _ fun ω _ => Submodule.smul_mem _ _ (hφ i ω))
-  · rw [dite_eq_right hNL]
+  · rw [ite_eq_right hLN]
     exact Submodule.mem_top
 
 /-- The one-to-one correspondence of arXiv:2011.12127, lines 2035--2037, between the ground
@@ -383,13 +369,12 @@ theorem chainGroundSpace_rotatePhysical {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ
 Hamiltonians in the range \(0 < N\), \(L \le N\) where the local terms act on genuine
 cyclic windows. -/
 theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α ℂ}
-    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
         (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
     chainGroundSpace_rotatePhysical hΛ]
 
 /-- The tensor power of an invertible on-site map as a linear automorphism of the

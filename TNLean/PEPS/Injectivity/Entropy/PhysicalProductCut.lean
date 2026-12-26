@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
-import QICLean.ManyBody.Sites.CutMatrix
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+public import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
 # Physical product maps across a finite partition
@@ -30,6 +30,8 @@ physical maps. They do not assume that a PEPS has the rank asserted in the sourc
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 
@@ -89,7 +91,7 @@ theorem cutMatrix_physicalProductMap [Fintype Phys]
 /-- Local physical maps cannot increase the Schmidt rank of a finite vector.
 Source: SCP10, the rank-preservation argument of Corollary 6.10, lines 2074–2090. -/
 theorem rank_cutMatrix_physicalProductMap_le
-    [Fintype Phys] [Fintype Out] (F : Matrix Out Phys ℂ) (ψ : (Site → Phys) → ℂ) :
+    [Fintype Phys] [Finite Out] (F : Matrix Out Phys ℂ) (ψ : (Site → Phys) → ℂ) :
     (ManyBody.cutMatrix R (physicalProductMap Site F ψ)).rank ≤
       (ManyBody.cutMatrix R ψ).rank :=
   ManyBody.cutRank_mulVec_le_of_cutOperator_eq_kronecker

@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+module
+
+public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+public import QICLean.Analysis.Real.ScaleRecurrence
+public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Sites.Lattice.RectangleChildren
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.Analysis.Real.ScaleRecurrence
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The initial safe-box estimate
@@ -73,12 +72,10 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Proposition 3.3 (`prop:initial-box`), `02-initial.tex`,
 lines 596–604; safe rectangles, lines 220–228; safe-box entropy, lines 590–594,
 at `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-**Scope restriction (integer clearance):** This auxiliary pointwise consequence
-uses integer safety parameters. The comparison with arbitrary real clearance
-is explained in `docs/paper-gaps/arealaw2d_safe_box_collar_scope.tex`; the
-real-clearance physical conclusion is proved in `PhysicalSafeBox.lean`.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (regionEntropy_biUnion_le_rotations regionEntropy_nonneg)
 
@@ -111,6 +108,28 @@ noncomputable def boxEntropy (q R : ℕ) (J Δ : ℝ) (D₀ r : ℕ) : ℝ :=
   sSup (boxEntropyValues q R J Δ D₀ r)
 
 variable {q R : ℕ} {J Δ : ℝ} {D₀ : ℕ}
+
+/-- The children of a rectangle at spacing `r` partition its part of the region `A`. -/
+theorem biUnion_rectRegion_child {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (Q : IntRect) {r : ℕ}
+    (hr : 1 ≤ r) :
+    (Finset.univ.biUnion fun i : Fin (Q.numChunksX r) × Fin (Q.numChunksY r) ↦
+      rectRegion A (Q.child r i.1 i.2)) = rectRegion A Q ∧
+    Pairwise fun i j : Fin (Q.numChunksX r) × Fin (Q.numChunksY r) ↦
+      Disjoint (rectRegion A (Q.child r i.1 i.2)) (rectRegion A (Q.child r j.1 j.2)) := by
+  constructor
+  · ext x
+    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, mem_rectRegion]
+    constructor
+    · rintro ⟨i, hxA, hx⟩
+      exact ⟨hxA, IntRect.child_subset hr i.1.isLt i.2.isLt hx⟩
+    · rintro ⟨hxA, hx⟩
+      obtain ⟨a, ha, b, hb, hab⟩ := IntRect.exists_mem_child hr hx
+      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hxA, hab⟩
+  · intro i j hij
+    refine Finset.disjoint_left.mpr fun x hxi hxj ↦ hij ?_
+    rw [mem_rectRegion] at hxi hxj
+    obtain ⟨h1, h2⟩ := IntRect.eq_of_mem_child hr i.1.isLt i.2.isLt j.1.isLt j.2.isLt hxi.2 hxj.2
+    exact Prod.ext (Fin.ext h1) (Fin.ext h2)
 
 /-- The number of sites of `A ∩ Q` is at most `size(Q)²`. -/
 theorem card_rectRegion_le {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (Q : IntRect) :
@@ -170,18 +189,6 @@ theorem boxEntropy_mono (hq : 1 ≤ q) : Monotone (boxEntropy q R J Δ D₀) := 
   refine Real.sSup_le (fun s hs ↦ ?_) (boxEntropy_nonneg r')
   obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
   exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan hsafe (hQ.trans hrr)
-
-/-- The safe-box entropy decreases with the safety parameter. Increasing the threshold
-in the safety condition (`02-initial.tex`, lines 220–228) reduces the collection of
-rectangles in the supremum defining `F_box` (lines 590–594). -/
-theorem boxEntropy_antitone (hq : 1 ≤ q) (r : ℕ) :
-    Antitone (fun D₀ : ℕ => boxEntropy q R J Δ D₀ r) := by
-  intro D₀ D₁ hD
-  refine Real.sSup_le (fun s hs ↦ ?_) (boxEntropy_nonneg (D₀ := D₀) r)
-  obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
-  exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan
-    (fun e he z hz p hp ↦
-      (Nat.mul_le_mul_right Q.size hD).trans_lt (hsafe e he z hz p hp)) hQ
 
 /-! ### Children of a safe parent -/
 
@@ -276,26 +283,15 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
     have h1 := Nat.mod_lt (i.1 : ℕ) hP
     have h2 := Nat.mod_lt (i.2 : ℕ) hP
     simp only [col, N, sq]
-    nlinarith
+    nlinarith only [h1, h2]
   have hsub : ∀ i : ι, (ch i).toFinset ⊆ Q.toFinset := fun i ↦
     IntRect.child_subset hr i.1.isLt i.2.isLt
   have hchsafe : ∀ i : ι, IsSafe Λ A D₀ (ch i) := fun i ↦
     hsafe.mono (hsub i) (IntRect.size_le_of_subset (hsub i))
   -- the children partition `A ∩ Q`
-  have hunion : Finset.univ.biUnion Xs = rectRegion A Q := by
-    ext x
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Xs, mem_rectRegion]
-    constructor
-    · rintro ⟨i, hxA, hx⟩; exact ⟨hxA, hsub i hx⟩
-    · rintro ⟨hxA, hx⟩
-      obtain ⟨a, ha, b, hb, hab⟩ := IntRect.exists_mem_child hr hx
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hxA, hab⟩
-  have hdisj : Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) := by
-    intro i j hij
-    refine Finset.disjoint_left.mpr fun x hxi hxj ↦ hij ?_
-    rw [mem_rectRegion] at hxi hxj
-    obtain ⟨h1, h2⟩ := IntRect.eq_of_mem_child hr i.1.isLt i.2.isLt j.1.isLt j.2.isLt hxi.2 hxj.2
-    exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+  obtain ⟨hunion, hdisj⟩ : Finset.univ.biUnion Xs = rectRegion A Q ∧
+      Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) :=
+    biUnion_rectRegion_child A Q hr
   -- buffers of interior children lie in children of other colors
   have hT : ∀ i ∈ good, T i ⊆ (Finset.univ.filter fun j ↦ col j ≠ col i).biUnion Xs := by
     intro i hi x hx
@@ -351,7 +347,7 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
       Fintype.card_fin, Fintype.card_fin]
     have := Nat.mul_le_mul h1 hny
     have := Nat.mul_le_mul hnx h2
-    nlinarith
+    linarith
   -- assemble
   set p : ℝ := 1 / (2 * (N : ℝ))
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_pow _ _ hP
@@ -382,7 +378,6 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
   have hgood' : (good.card : ℝ) * (Cbuf * r) / N ≤ Cbuf * M ^ 2 * r := by
     rw [div_le_iff₀ (by linarith)]
     have hgM : (good.card : ℝ) ≤ M ^ 2 := by
-      have : (0 : ℝ) ≤ (Finset.univ \ good).card := Nat.cast_nonneg _
       linarith
     have h0 : 0 ≤ Cbuf * r := by positivity
     calc (good.card : ℝ) * (Cbuf * r) ≤ M ^ 2 * (Cbuf * r) :=
@@ -429,10 +424,6 @@ theorem boxEntropy_le_of_scale (hq : 1 ≤ q) {Cpad : ℕ} {Cbuf : ℝ} (hCbuf :
       rw [div_le_one (by positivity)]
       have : (1 : ℝ) ≤ ((2 * Cpad + 1) ^ 2 : ℕ) := by exact_mod_cast Nat.one_le_pow _ _ (by omega)
       linarith
-    have : 0 ≤ (1 - 1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ))) * M ^ 2 +
-        1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ)) * (2 * (2 * Cpad + 1) * M) := by
-      have : (0 : ℝ) ≤ 1 - 1 / (2 * (((2 * Cpad + 1) ^ 2 : ℕ) : ℝ)) := by linarith
-      positivity
     positivity
 
 /-! ### The constants of Proposition 3.3 -/
@@ -515,7 +506,7 @@ theorem initialBoxScale_lt_initialBoxRatio_and_lt_sq (q R : ℕ) (J Δ : ℝ) :
   have hM0 : (0 : ℝ) < M := by linarith
   rw [hlam]
   constructor
-  · nlinarith
+  · nlinarith only [hM', h1]
   · have : (1 - p / 2) * M < M := by nlinarith
     nlinarith
 
@@ -551,10 +542,10 @@ theorem boxEntropy_le_initialBoxRatio_mul (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0
   have hB : 2 * (2 * (Cpad : ℝ) + 1) * M ≤ (M : ℝ) ^ 2 / 2 := by
     have : 2 * (2 * (Cpad : ℝ) + 1) ≤ M / 2 := by
       simp only [M, initialBoxScale]; push_cast; linarith
-    nlinarith
+    nlinarith only [this]
   change (1 - p) * M ^ 2 + p * (2 * (2 * Cpad + 1) * M) ≤ initialBoxRatio q R J Δ
   simp only [initialBoxRatio]
-  nlinarith
+  nlinarith only [hp0, hB]
 
 /-- **Proposition 3.3 at the named constants** (`prop:initial-box`, `02-initial.tex`,
 lines 596–669): for every safety parameter `D₀ > 2R + 10` and every `r ≥ 1`,
@@ -625,44 +616,6 @@ end TNLean.PEPS.AreaLaw
 
 end
 
-section
-
-open scoped Matrix.Norms.L2Operator
-
-open ManyBody (IsGapped groundSpace PlaneInteraction)
-
-namespace TNLean.PEPS.AreaLaw
-
-/-- A uniform actual-state safe-rectangle bound at the initial exponent.
-The constant and exponent depend only on `q, R, J, Δ` and precede every integer safety
-parameter, domain, Hamiltonian, ground vector, cut and rectangle.
-Source: `02-initial.tex`, lines 590–604 (`prop:initial-box`), at
-`openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem exists_regionEntropy_safe_rect_le_rpow
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-        ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-            (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (A : Finset ↥Λ) (Q : IntRect), IsSafe Λ A D₀ Q →
-            ManyBody.regionEntropy Ω (rectRegion A Q) ≤
-              C * (Q.size : ℝ) ^ (1 + e₀) := by
-  obtain ⟨C₀, e₀, he₀, he₀', hbox⟩ := exists_boxEntropy_le_rpow q R hq hJ hΔ
-  have hC₀ : 0 ≤ C₀ := by
-    simpa only [Nat.cast_one, Real.one_rpow, mul_one] using
-      (boxEntropy_nonneg (q := q) (R := R) (J := J) (Δ := Δ) (D₀ := 2 * R + 11) 1).trans
-        (hbox (2 * R + 11) (Nat.lt_succ_self (2 * R + 10)) 1 le_rfl)
-  refine ⟨C₀, e₀, hC₀, he₀, he₀', fun D₀ hD₀ Λ h hh hhJ E₀ Ω hΩ hgap hspan A Q hsafe ↦ ?_⟩
-  exact (regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan hsafe le_rfl).trans
-    (hbox D₀ hD₀ Q.size Q.one_le_size)
-
-end TNLean.PEPS.AreaLaw
-
-end
-
 end InitialBoxEstimate
 
 section InitialExponentGain
@@ -726,7 +679,7 @@ theorem initialBoxExponent_gain_bounds (q R : ℕ) (J Δ : ℝ) :
     apply (le_div_iff₀ (by linarith : 0 < 2 - p)).2
     have h := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos hprob) hprob.le
     have hinv := mul_inv_cancel₀ hprob.ne'
-    nlinarith
+    linarith
   rw [one_sub_initialBoxExponent_eq]
   constructor
   · simpa only [div_div] using div_le_div_of_nonneg_right hlower hlog

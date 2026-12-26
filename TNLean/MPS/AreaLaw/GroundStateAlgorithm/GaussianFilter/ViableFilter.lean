@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalFilterFamily
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalFilterFamily
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
 
 /-!
 # Error reduction by a finite family of physical Gaussian filters
@@ -26,6 +28,8 @@ projection, a supplied family of suitable factors, or knowledge of the ground en
 The polynomial quantitative scope is the conservative one stated in
 `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -167,7 +171,7 @@ theorem isViable_errorReductionSet_gaussianFilterFactors {L q i : ℕ} (hq : 1 �
     calc
       _ ≤ 32 * huangFilterEta c L := by
         apply (div_le_iff₀ ha0).mpr
-        nlinarith
+        nlinarith only [ha, hη]
       _ ≤ c / L := huangFilterEta_length_budget hc hL
   obtain ⟨v, hv1, hvΓ, hvS⟩ := hout
   refine ⟨v, hv1, by linarith, ?_⟩

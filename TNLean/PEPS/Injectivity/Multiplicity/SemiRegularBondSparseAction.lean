@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 
 /-!
 # Sparse coefficients of the supported multiplicity-restoring bond map
@@ -17,6 +19,8 @@ The product map therefore acts by a weighted pullback on all configurations.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 7,
 local source lines 2992–3019.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace TNLean.PEPS

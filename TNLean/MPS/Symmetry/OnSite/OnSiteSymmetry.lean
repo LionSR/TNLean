@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Defs
 
 /-!
 # On-site symmetry with a character
@@ -23,6 +24,8 @@ A monoid acting on the physical index set, that is, a `MulAction G (Fin d)`, twi
 relabelling its physical index; when `G` is a group, each element acts by a permutation. The
 twist by a product is the composite of the twists, and the twist by the identity is trivial.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,41 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Data.Nat.Log
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-import TNLean.MPS.Preparation.Tree.PolarMerge
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
 
 /-!
-# The state of blocks of unequal lengths with measurements in depth `O(log q)`
+# Leaves and roots of the trees of blocks of unequal lengths
 
 The paragraph "Tree-RG circuit with measurements" of arXiv:2307.01696 applies the tree-RG
-circuit of eq. (16) to every block with measurements, every isometry in constant time. The
-Supplemental Material, proof of Theorem 1, cuts a chain of any length into blocks "all of the
-same size, `q_N`, except for the last one, which may be larger". This file prepares the state
-`(⊗ₖ V_k) ⊗ₖ |ω⟩` of eq. (10) for blocks of unequal lengths with measurements: for blocks of
-lengths between `2^{h+2} s` and `2^{h+1} c` the depth is at most `C (h + 1)`, with `C` depending
-only on `d`, `s` and `c`
-(`MPSPreparation.exists_isMeasurementConversion_blockIsometryState`).
+circuit of eq. (16) to every block. The Supplemental Material, proof of Theorem 1, cuts a chain of
+any length into blocks "all of the same size, `q_N`, except for the last one, which may be
+larger". This file cuts a block of any length into bounded leaves.
 
-## The protocol
-
-Let the blocked tensors of `A` over `m ≥ s` sites be injective, `s ≥ 2`. Every block of `ℓ` sites
-is cut into `2^{h+1}` leaves of even widths, as equal as possible
-(`MPSPreparation.balancedWidths`); when `ℓ` is odd the last leaf has one more site. A register of
-`s` sites carries `ℂ^{D²}`, and a leg of a pair is written on the first `s - 1` sites of a register,
-its last site in `|0⟩`. The protocol
-
-1. prepares the pairs `|ω⟩` across the boundaries of the blocks by a local circuit, as in
-   eq. (12), in one round without measurements;
-2. applies the depths `0, …, h` of the trees of all the blocks with measurement rounds
-   (`MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp`);
-3. applies the leaves of all the blocks by a local circuit, in one round without measurements.
-
+Every block of `ℓ` sites is cut into `2^{h+1}` leaves of even widths, as equal as possible
+(`MPSPreparation.balancedWidths`); when `ℓ` is odd the last leaf has one more site. A leg of a
+pair is written on the first `s - 1` sites of a register of `s` sites, its last site in `|0⟩`.
 When `ℓ` is odd, the right leg of the pair of a block ends on the last site of the block, which
 carries `|0⟩` and lies outside the last register of the root, so the registers of every node are
-an even number of sites apart. After every sequence of outcomes the output is a scalar multiple of
-`(⊗ₖ V_k) ⊗ₖ |ω⟩` (`MPSPreparation.treeBlockOp_apply`).
+an even number of sites apart.
 
 ## Main definitions
 
@@ -46,7 +30,9 @@ an even number of sites apart. After every sequence of outcomes the output is a 
 ## Main results
 
 * `MPSPreparation.isTreeLayout_balancedWidths`.
-* `MPSPreparation.exists_isMeasurementConversion_blockIsometryState`.
+* `MPSPreparation.blockInputCfg_eq_placeCfg` — the input of a block lies on the registers of its
+  root.
+* `MPSPreparation.exists_injective_cfg_last_eq_zero` — legs on registers whose last site is `|0⟩`.
 * `MPSPreparation.natCast_mul_succ_le_mul_log`, `MPSPreparation.exists_two_pow_le` —
   double-logarithmic tree-height bounds from logarithmic block scales.
 
@@ -55,6 +41,8 @@ an even number of sites apart. After every sequence of outcomes the output is a 
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eqs. (10)–(12) and (16), the paragraph
   "Tree-RG circuit with measurements", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators
@@ -182,10 +170,10 @@ theorem blockInputCfg_eq_placeCfg (hT : IsTreeLayout h s n w)
 
 end Root
 
-/-! ### The preparation -/
+/-! ### Legs on registers -/
 
 /-- `D² ≤ d^s` with `s ≥ 2` gives `D ≤ d^{s-1}`: a leg fits in `s - 1` sites. -/
-theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s) (hd : 0 < d)
+theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s)
     (h : D * D ≤ d ^ s) : D ≤ d ^ (s - 1) := by
   by_contra hc
   push Not at hc
@@ -193,115 +181,19 @@ theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s) (hd : 0 < d)
   have h2 : d ^ s = d * d ^ (s - 1) := by
     rw [← pow_succ']; congr 1; omega
   have h3 : (d ^ (s - 1) + 1) * (d ^ (s - 1) + 1) ≤ D * D := Nat.mul_le_mul hc hc
-  nlinarith
+  nlinarith only [h, hc, h1, h2]
 
-/-- **The state of blocks of unequal lengths with measurements in depth `O(h)`**
-(arXiv:2307.01696, paragraph "Tree-RG circuit with measurements", with eqs. (10)–(12) and (16),
-for the blocks of unequal lengths of the Supplemental Material, proof of Theorem 1). For every
-`d ≥ 1`, `s ≥ 2` and `c` there is `C`, depending only on `d`, `s` and `c`, with the following
-property. Let `A` be a tensor whose blocked tensors over `m ≥ s` sites are injective, and `ω` a
-unit vector on the pair space. For every `h` and every cutting of a ring of `N` sites into
-`M ≥ 1` blocks of lengths `2^{h+2} s ≤ ℓ_k ≤ 2^{h+1} c`, the state `(⊗ₖ V_k) ⊗ₖ |ω⟩` is prepared
-with measurements in depth at most `C (h + 1)`: the pairs and the leaves of the trees by
-local circuits, and the depths `0, …, h` of the trees one at a time with measurements. No outcome
-is post-selected. -/
-theorem exists_isMeasurementConversion_blockIsometryState (d s c : ℕ) [NeZero d]
-    (hs : 2 ≤ s) :
-    ∃ C : ℕ, ∀ {D : ℕ} (A : MPSTensor d D), (∀ m, s ≤ m → Kraus.IsInjective (Kraus.block A m)) →
-      ∀ (ω : Fin D × Fin D → ℂ), ∑ p, star (ω p) * ω p = 1 →
-      ∀ (h : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ b, ℓ b = N),
-        (∀ b, 2 ^ (h + 2) * s ≤ ℓ b) → (∀ b, ℓ b ≤ 2 ^ (h + 1) * c) →
-          ∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) (C * (h + 1))
-            (fun x ↦ ∏ i, v i (x i)) fun x => blockIsometryState A ω hN x := by
-  classical
-  have hd : 0 < d := NeZero.pos d
-  have : NeZero s := ⟨by omega⟩
-  have : NeZero (s + s) := ⟨by omega⟩
-  obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
-      X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=
-    ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
-  obtain ⟨C, hC⟩ := exists_rounds_blockLayerOp_treeBlockOp d s (c + 3)
-  refine ⟨K + C, fun {D} A hinj ω hω h M _ ℓ N _ hN hℓ₁ hℓ₂ => ?_⟩
-  rcases Nat.eq_zero_or_pos D with rfl | hD
-  · exact absurd hω (by simp)
-  -- the legs on the first `s - 1` sites of a register, and `ℂ^{D²}` on a register
-  have hDD := mul_self_le_pow_of_isInjective_block (hinj s le_rfl)
+/-- If `D ≤ d^{s-1}`, a leg `|l⟩` with `l < D` is written on `s` sites whose last site is in
+`|0⟩`. -/
+theorem exists_injective_cfg_last_eq_zero {d D s : ℕ} [NeZero d] (hs : 0 < s)
+    (h : D ≤ d ^ (s - 1)) :
+    ∃ dig : Fin D → Cfg d s, Function.Injective dig ∧ ∀ l, dig l ⟨s - 1, by omega⟩ = 0 := by
   obtain ⟨dig₀⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using le_pow_sub_one_of_mul_self_le hs hd hDD)
-  obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using hDD)
-  let dig : Fin D → Cfg d s := fun l i => if hi : i.val < s - 1 then dig₀ l ⟨i.val, hi⟩ else 0
-  have hdig : Function.Injective dig := fun l l' he => dig₀.injective (funext fun i => by
-    have := congrFun he ⟨i.val, by omega⟩
-    simpa [dig, show i.val < s - 1 from i.isLt] using this)
-  have hdig0 : ∀ l, dig l ⟨s - 1, by omega⟩ = 0 := fun l => by simp [dig]
-  -- the trees of the blocks
-  have hT : ∀ b, IsTreeLayout h s (ℓ b) (balancedWidths (2 ^ (h + 1)) (ℓ b)) := fun b =>
-    isTreeLayout_balancedWidths (hℓ₁ b)
-  have hr : ∀ b, s + s ≤ ℓ b := fun b => by
-    have := hℓ₁ b
-    have : 4 ≤ 2 ^ (h + 2) := by
-      calc 4 = 2 ^ 2 := rfl
-        _ ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-    nlinarith
-  set ι₀ : ∀ b, Fin (D * D) → Cfg d (s + s) := fun b x =>
-    blockInputCfg hd (ℓ b) dig (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm x).2 ∘
-      nodeWindow (hT b) 0 0 with hι₀def
-  have hroot : ∀ b l r, blockInputCfg hd (ℓ b) dig l r =
-      placeCfg (fun p : Fin (2 ^ 0) => nodeWindow (hT b) 0 p)
-        fun _ => ι₀ b (finProdFinEquiv (l, r)) := fun b l r => by
-    rw [blockInputCfg_eq_placeCfg (hT b) (le_leafOffset_balancedWidths_add_one h (ℓ b)) hdig0]
-    simp only [hι₀def, Equiv.symm_apply_apply]
-  have hι₀ : ∀ b, Function.Injective (ι₀ b) := fun b x x' he => by
-    obtain ⟨⟨l, r⟩, rfl⟩ := finProdFinEquiv.surjective x
-    obtain ⟨⟨l', r'⟩, rfl⟩ := finProdFinEquiv.surjective x'
-    have := blockInputCfg_injective hd (hr b) hdig (l := l) (r := r) (l' := l') (r' := r')
-      (by rw [hroot b l r, hroot b l' r', he])
-    rw [this.1, this.2]
-  -- the pairs
-  obtain ⟨W, hWu, hW⟩ := exists_pairUnitary hd hdig ω hω
-  obtain ⟨u, -, hud, huop⟩ := isUnitaryCircuitOn_pairLayerOp hN hr fun _ => hK W hWu
-  -- The same coherent tree implementation is used for all root inputs.
-  obtain ⟨R, hRf, hRd, hRE, -⟩ := hC (fun n => polarIsoMatrix (Kraus.block A n)) (mergeIso A) h ℓ hN
-    (fun b => balancedWidths (2 ^ (h + 1)) (ℓ b)) hT
-    (fun b p => leafLen_balancedWidths_le (hℓ₂ b) p.val) ι₀ enc
-  set v₀ : Fin N → Fin d → ℂ := fun _ => Pi.single ⟨0, hd⟩ 1
-  set φ₀ : Cfg d N → ℂ := fun x => ∏ i, v₀ i (x i) with hφ₀
-  have hv₀ : φ₀ ≠ 0 := fun h0 => by
-    have := congrFun h0 fun _ => ⟨0, hd⟩
-    simp [φ₀, v₀] at this
-  have h₀ : u.toCircuit.IsImplementationOn KrausGate.ev {φ₀} (pairLayerOp hN hr fun _ => W) := by
-    rw [← huop]
-    exact u.isImplementationOn _
-  have hall := (h₀.comp hRE fun v hv => by
-    rw [Set.mem_singleton_iff] at hv
-    subst hv
-    refine (isZeroOn_pairLayerOp_mulVec_productVector hN hr _).mono ?_
-    intro x hx
-    obtain ⟨b, y, hy1, hy2, rfl⟩ := mem_treeCentralSites.mp hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, b, y, hy1,
-      by have := (hT b).le; omega, rfl⟩)
-  have hdepth : (u.toCircuit.comp R).depth ≤ (K + C) * (h + 1) := by
-    have hu : u.toCircuit.depth ≤ K := hud
-    refine (Circuit.depth_comp _ _).trans ?_
-    nlinarith
-  have hprep := hall.isMeasurementConversion
-    ((u.forall_isUnitary.mono fun _ hK ↦ Or.inl hK).comp _ hRf) hdepth hv₀ rfl
-  have hψ : (fun x => blockIsometryState A ω hN x) =
-      ((blockLayerOp hN fun b =>
-        treeBlockOp (hT b) (fun n => polarIsoMatrix (Kraus.block A n)) (mergeIso A) (ι₀ b) enc) *
-        pairLayerOp hN hr fun _ => W) *ᵥ φ₀ := by
-    funext x
-    exact blockIsometryState_eq_mulVec hd hN hr hdig A ω
-      (U := fun b => treeBlockOp (hT b) (fun n => polarIsoMatrix (Kraus.block A n)) (mergeIso A)
-        (ι₀ b) enc) (fun b l r τ => by
-        rw [hroot, treeBlockOp_apply (hT b)
-          (fun m hm => isIsometry_polarIsoMatrix_of_isInjective (hinj m hm))
-          (fun m₁ m₂ hm₁ _ => isIsometry_mergeIso A (hinj _ (by omega)))
-          (fun _ _ hn τ x => polarIsoMatrix_block_split A hn τ x) (hι₀ b) enc.injective]) hW x
-  rw [hψ]
-  exact ⟨v₀, hprep⟩
+    Function.Embedding.nonempty_of_card_le (by simpa using h)
+  refine ⟨fun l i => if hi : i.val < s - 1 then dig₀ l ⟨i.val, hi⟩ else 0,
+    fun l l' he => dig₀.injective (funext fun i => ?_), fun l => by simp⟩
+  have := congrFun he ⟨i.val, by omega⟩
+  simpa [show i.val < s - 1 from i.isLt] using this
 
 /-! ### Logarithmic block scales and double-logarithmic tree depth -/
 
@@ -320,7 +212,7 @@ theorem natCast_mul_succ_le_mul_log {C h : ℕ} {a b X : ℝ} (ha : 0 < a) (hb :
   have hh' : (h : ℝ) ≤ Real.logb 2 (a * X + b + 1) := by
     rw [Real.le_logb_iff_rpow_le one_lt_two hpos, Real.rpow_natCast]
     exact hh
-  have hmul : a * X + b + 1 ≤ (a + b + 1) * (X + 1) := by nlinarith
+  have hmul : a * X + b + 1 ≤ (a + b + 1) * (X + 1) := by nlinarith only [ha, hb, hX, hl2]
   have hlog : Real.logb 2 (a * X + b + 1) ≤ Real.logb 2 (a + b + 1) + Real.logb 2 (X + 1) := by
     rw [← Real.logb_mul (by positivity) (by positivity)]
     exact Real.logb_le_logb_of_le one_lt_two hpos hmul
@@ -334,7 +226,7 @@ theorem natCast_mul_succ_le_mul_log {C h : ℕ} {a b X : ℝ} (ha : 0 < a) (hb :
   have hsucc : (h : ℝ) + 1 ≤
       (κ / Real.log (1 + Real.log 2) + 1 / Real.log 2) * Real.log (X + 1) := by
     simp only [κ] at hκμ ⊢
-    nlinarith
+    linarith
   push_cast
   have hC : (0 : ℝ) ≤ C := Nat.cast_nonneg C
   calc (C : ℝ) * (h + 1) ≤ C * ((κ / Real.log (1 + Real.log 2) + 1 / Real.log 2) *

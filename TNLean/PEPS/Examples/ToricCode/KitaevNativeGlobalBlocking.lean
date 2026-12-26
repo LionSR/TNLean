@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+module
+
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Native periodic checkerboard blocking
@@ -20,6 +25,8 @@ No statement about twisted sectors or the general-group Bell-pair fixed-point
 claim is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
@@ -30,37 +37,14 @@ local notation "PairConfig" => (TV → KitaevBit × KitaevBit)
 local notation "InnerConfig" => (TV → Fin 4 → KitaevBit)
 local notation "TiledConfig" => (TV × Fin 4 → KitaevBit)
 
-private def tiledBondEquiv :
-    ((PairConfig × PairConfig) × InnerConfig) ≃
-      (TiledConfig × TiledConfig) where
-  toFun p :=
-    (fun q => ![(p.1.1 q.1).1, (p.1.1 q.1).2, p.2 q.1 2, p.2 q.1 0] q.2,
-     fun q => ![(p.1.2 q.1).2, p.2 q.1 1, p.2 q.1 3, (p.1.2 q.1).1] q.2)
-  invFun q :=
-    ((fun v => (q.1 (v, 0), q.1 (v, 1)), fun v => (q.2 (v, 3), q.2 (v, 0))),
-      fun v => ![q.1 (v, 3), q.2 (v, 1), q.1 (v, 2), q.2 (v, 2)])
-  left_inv p := by
-    apply Prod.ext
-    · apply Prod.ext <;> funext v <;> rfl
-    · funext v i
-      fin_cases i <;> rfl
-  right_inv q := by
-    apply Prod.ext
-    · funext p
-      rcases p with ⟨v, i⟩
-      fin_cases i <;> rfl
-    · funext p
-      rcases p with ⟨v, i⟩
-      fin_cases i <;> rfl
-
 omit [NeZero width] [NeZero height] in
 private theorem siteLegs_eq_tiledBonds
     (p : (PairConfig × PairConfig) × InnerConfig)
     (v : TV × Fin 4) :
     kitaevPeriodicSiteLegs p.1.1 p.1.2 p.2 v.1 v.2 =
-      ![(tiledBondEquiv p).2 v, (tiledBondEquiv p).1 v,
-        (tiledBondEquiv p).2 (kitaevTiledDown v),
-        (tiledBondEquiv p).1 (kitaevTiledLeft v)] := by
+      ![(twoByTwoTiledBondEquiv p).2 v, (twoByTwoTiledBondEquiv p).1 v,
+        (twoByTwoTiledBondEquiv p).2 (kitaevTiledDown v),
+        (twoByTwoTiledBondEquiv p).1 (kitaevTiledLeft v)] := by
   rcases v with ⟨v, i⟩
   fin_cases i <;> rfl
 
@@ -126,7 +110,7 @@ theorem torusBondNetwork_kitaevPeriodicElementarySite_eq_fineCoeff
     (σ : FV → KitaevBit) :
     torusBondNetwork (kitaevPeriodicElementarySite (width := width) (height := height) σ) 1 1 =
       kitaevPeriodicFineCoeff (fun p => σ (kitaevPeriodicTilingEquiv p)) := by
-  rw [nativeNetwork_eq_tiledSum, ← tiledBondEquiv.sum_comp]
+  rw [nativeNetwork_eq_tiledSum, ← twoByTwoTiledBondEquiv.sum_comp]
   simp only [Fintype.sum_prod_type]
   unfold kitaevPeriodicFineCoeff
   apply Finset.sum_congr₂

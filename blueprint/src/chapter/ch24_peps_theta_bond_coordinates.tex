@@ -1,26 +1,30 @@
+\begin{tntensors}
+    \tndeclare{D_i(g)}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Weighted bond coefficients in irreducible-sector coordinates]%
     \label{thm:peps_theta_bond_coordinates}
     \lean{TNLean.PEPS.exists_thetaBond_blockCoordinates}
     \leanok
-    \uses{thm:peps_representation_theta_squared,thm:peps_multiplicity_bond_weight}
+    \uses{thm:peps_multiplicity_bond_weight}
     Let a finite-dimensional representation $\rho$ of a finite group have a
     given internal decomposition into irreducible subrepresentations $S_i$,
     each with character multiplicity one. Choose coordinates
     $\psi_i:S_i\cong\mathbb C^{d_i}$, and let $D_i(g)$ be the matrices of
     the restricted representations in these coordinates.
     There is one coordinate equivalence $e$ for which
-    \begin{align}
+    \begin{align*}
         [\rho(g)]_e         & =\bigoplus_iD_i(g),             &
         [\Theta^2\rho(g)]_e & =\bigoplus_i\sqrt{d_i}\,D_i(g).
-    \end{align}
+    \end{align*}
     Applying the normalized multiplicity-restoring bond map to the
     diagonal blocks of the second matrix gives the coefficient transformation
     $\bigl(D_i(g)\otimes I_{d_i}\bigr)_i$ displayed in
-    \cite[Section~7]{Schuch2010PEPS}.
-    The assertion concerns the occurring irreducible sectors in the given
-    decomposition; it does not require all irreducibles to occur.
-    The coordinates are arbitrary linear coordinates, so the assertion
-    does not claim that $e$ is unitary.
+    \cite[Section~7]{Schuch2010PEPS}, in the sector $i$
+    \begin{tnmath}
+        \[ \sqrt{d_i}\ \tn[left=a, right=b]{ D_i(g) }\ \longmapsto\ \tn[left={a,u}, right={b,v}]{ D_i(g) \\ - }\,. \]
+    \end{tnmath}
+    Not all irreducibles need occur, and $e$ need not be unitary.
 \end{lemma}
 
 \begin{proof}\leanok

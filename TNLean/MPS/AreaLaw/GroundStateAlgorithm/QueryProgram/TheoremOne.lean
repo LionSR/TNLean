@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Theorem 1: polynomial time in the chain length and the accuracy
@@ -35,6 +37,8 @@ bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--216.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -90,7 +94,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
   have hLr : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hx1 : 1 ≤ x := by
     rw [hx, le_div_iff₀ (by positivity)]
-    nlinarith
+    linarith
   have hx0 : 0 ≤ x := by linarith
   have hceil : (⌈Real.sqrt x⌉₊ : ℝ) ≤ Real.sqrt x + 1 :=
     (Nat.ceil_lt_add_one (Real.sqrt_nonneg x)).le
@@ -109,7 +113,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
         rw [add_sq, Real.sq_sqrt hx0]
         ring
       _ ≤ 2 * x + 2 := by
-        nlinarith [sq_nonneg (Real.sqrt x - 1), Real.sq_sqrt hx0]
+        linarith [sq_nonneg (Real.sqrt x - 1), Real.sq_sqrt hx0]
   have hxL : x ≤ 4 * L / (Δ * η) := le_of_eq hx
   push_cast
   calc
@@ -120,7 +124,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
       have h1 : 4 * x = 16 * L / (Δ * η) := by rw [hx]; ring
       have h2 : (L : ℝ) ≤ L / (Δ * η) := by
         rw [le_div_iff₀ (by positivity)]
-        nlinarith
+        nlinarith only [hΔη]
       have h3 : (5 : ℝ) ≤ 5 * L := by linarith
       linarith
     _ = 17 * L / (Δ * η) + 5 * L := by ring

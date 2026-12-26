@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
 
 /-!
 # Projector insertion on the three-form span
@@ -19,14 +21,14 @@ the contractions `simple1` and `simple2` of arXiv:1703.09188, Proposition
 
 * `MPOTensor.mul_eq_mul_projector_mul_of_mem_threeFormSubmodule`
 * `MPOTensor.trace_mul_projector_eq_zero_of_mem_threeFormSubmodule`
-* `MPOTensor.IsMPU.blockTensor_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`
+* `MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec`
 
 **Local fix (nil-matrix length):** The second blocking uses \(D^2\), replacing the
 unsupported strict intermediate bound; see
-<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. Applies to
-`IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec`,
-`IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`.
+<https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -249,18 +251,6 @@ theorem IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
       ((if i = j then (1 : ℂ) else 0) • E + Rij) * E *
         ((if k = l then (1 : ℂ) else 0) • E + Rkl)
     simp [Matrix.add_mul, Matrix.mul_add, hEidem, hRR, mul_assoc]
-
-/-- A first-block MPU with supplied normalized rank-one fixed witnesses becomes
-MPU-simple after the corrected second operator blocking of exact length \(D^2\).
-
-Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427. -/
-theorem IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec
-    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
-    (ρ Φ : Fin (D * D) → ℂ) (hpair : Φ ⬝ᵥ ρ = 1)
-    (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ) :
-    IsMPUSimple (U.blockOp (D * D)) :=
-  ⟨Φ, ρ, hU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec ρ Φ hpair hE⟩
 
 end ThreeFormInsertion
 

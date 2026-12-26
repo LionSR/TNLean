@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.Tensor.Tactic
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Reduced canonical representatives of matrix product unitaries
@@ -45,6 +51,8 @@ References: CPSV17, arXiv:1703.09188, canonical-form discussion, lines 319–356
 MGSC18, arXiv:1706.07329v2, Proposition 20, lines 3815–3938 of `cornerproblem.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix BigOperators ComplexOrder
@@ -78,7 +86,7 @@ normalized flattening.
 Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
     [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
-    {E : ℕ} [NeZero E] {A : MPSTensor (Fintype.card (α × α)) E}
+    {E : ℕ} {A : MPSTensor (Fintype.card (α × α)) E}
     (hSame : MPTensor.SameMPV₂Pos (flat U) A)
     (N : ℕ) (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1 := by
@@ -123,7 +131,6 @@ transfer matrix has unit shifted traces `Tr(E^N) = 1` (`1 < N`) is normal. -/
 private theorem isNormalTensor_block_of_shifted_transfer_trace
     {d r : ℕ} {dim : Fin r → ℕ}
     {blocks : (k : Fin r) → MPSTensor d (dim k)}
-    [NeZero (∑ k : Fin r, dim k)]
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hNonzero : ∀ k, ∃ i, blocks k i ≠ 0)
     (hDim : ∀ k, 0 < dim k)

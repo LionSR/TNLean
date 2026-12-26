@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Kraus.Transfer
 
 /-!
 # Pure-state recovery inside the MPO formalism
@@ -13,6 +17,8 @@ This file studies the diagonal embedding of a pure MPS tensor into the MPO
 formalism and compares doubled-index transfer-map idempotence with the usual
 pure-state `IsTransferIdempotent` condition.
 -/
+
+@[expose] public section
 
 open MPTensor
 

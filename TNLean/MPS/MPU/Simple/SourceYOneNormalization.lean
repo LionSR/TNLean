@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+module
+
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Normalization of the first source Y factor
@@ -14,6 +17,8 @@ factoring the raw adjoint-simple contraction, cancelling the chosen source
 factors, and taking the physical trace (proof, lines 1326–1398).
 No additional physical-dimension normalization is inserted.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

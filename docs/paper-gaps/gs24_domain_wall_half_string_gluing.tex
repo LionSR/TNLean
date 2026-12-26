@@ -69,11 +69,11 @@ satisfies, for $j<i$,
     \label{eq:gs24hs_group_open_exchange}
 \end{align}
 
-\section{The earlier glued statement}
+\section{The glued statement}
 
-The initial formalization glued both sides of (\ref{eq:gs24hs_open_exchange})
+Gluing both sides of (\ref{eq:gs24hs_open_exchange})
 with right endpoints at two sites $r_1\neq r_2$ to the right of $i$, closing
-$x$ at $r_1$ and $y$ at $r_2$, to obtain an identity of periodic states,
+$x$ at $r_1$ and $y$ at $r_2$, gives an identity of periodic states,
 \begin{align}
     O^{[j,r_1]}\,O^{[i,r_2]}\,\lvert\psi_A\rangle
         &= c_{AB}\,O^{[i,r_1]}\,O^{[j,r_2]}\,\lvert\psi_A\rangle,
@@ -81,7 +81,7 @@ $x$ at $r_1$ and $y$ at $r_2$, to obtain an identity of periodic states,
 \end{align}
 proved for both orders of $r_1$ and $r_2$ whenever the regions between the four
 endpoints exceed the buffer of the local action (and analogously for the
-finite-group strings).\footnote{\raggedright Earlier glued declarations:
+finite-group strings).\footnote{\raggedright Formal declarations:
 \leanid{MPOTensor.GroupFamily.BlockActionData.wallString_mul_wallString_mulVec_mpv_swap_left_far},
 \leanid{MPOTensor.GroupFamily.BlockActionData.wallString_mul_wallString_mulVec_mpv_swap_left_near},
 and
@@ -153,8 +153,8 @@ in \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallHalfChain}.}
 The same generic endpoint theorem yields the finite-group open-leg exchange
 (\ref{eq:gs24hs_group_open_exchange}) on $\lvert\psi_{A_x}\rangle_{\alpha,\beta}$
 for all open operator legs $a,b$ and all open state boundaries $\alpha,\beta$.
-Peeling two right-cut tails and applying the pair-crossing local action proves
-the triple-exchange statistics relation (\ref{eq:gs24hs_triple_exchange}) for
+When the last operator passes over two walls, applying the local action to
+each wall in turn proves the triple-exchange statistics relation (\ref{eq:gs24hs_triple_exchange}) for
 $k<j<i$ with open legs $z,y,x$ and its finite-group counterpart with phases
 $B^g_{x,gx}$ and $B^g_{x,gx}B^g_{gx,g^2x}$.\footnote{\raggedright Formal declarations:
 \leanid{MPOTensor.GroupFamily.BlockActionData.groupWallHalfChain} and

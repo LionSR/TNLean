@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Normalized adjoints on the physical support of G-isometric tensors
@@ -27,6 +28,8 @@ G-isometry whenever the virtual permutation intertwines the representations
 Source: SCP10, arXiv:1001.3807, Definition 6.1, Observation 6.4, and
 Observations 6.5–6.6, lines 1692–1700, 1765–1820, and 1825–1920.
 -/
+
+@[expose] public section
 
 section
 
@@ -106,6 +109,18 @@ theorem coordinateSupportIsometry_apply (T : (ι → ℂ) →ₗ[ℂ] (κ → �
     (coordinateSupportIsometry T J hJ x).ofLp = J x.val.ofLp := by
   change LinearMap.toMatrix' J *ᵥ x.val.ofLp = J x.val.ofLp
   exact LinearMap.toMatrix'_mulVec J _
+
+omit [DecidableEq κ] in
+/-- The support isometry on the range of a matrix `M`, stated for `M` itself rather than for
+the matrix of `M.mulVecLin`. Source: SCP10, Observation 6.4. -/
+theorem exists_supportIsometry_mulVecLin (M : Matrix κ ι ℂ) (J : (κ → ℂ) →ₗ[ℂ] (ν → ℂ))
+    (hJ : ∀ x ∈ M.mulVecLin.range, ∀ y ∈ M.mulVecLin.range, star (J x) ⬝ᵥ J y = star x ⬝ᵥ y) :
+    ∃ I : (Matrix.toEuclideanLin M).range →ₗᵢ[ℂ] EuclideanSpace ℂ ν,
+      ∀ x, (I x).ofLp = J x.val.ofLp := by
+  classical
+  rw [show Matrix.toEuclideanLin M = Matrix.toEuclideanLin (LinearMap.toMatrix' M.mulVecLin) by
+    rw [Matrix.toMatrix'_mulVecLin]]
+  exact ⟨coordinateSupportIsometry M.mulVecLin J hJ, coordinateSupportIsometry_apply _ _ hJ⟩
 
 end TNLean.PEPS
 

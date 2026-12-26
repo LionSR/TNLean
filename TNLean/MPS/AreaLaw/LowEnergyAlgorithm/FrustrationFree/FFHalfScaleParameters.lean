@@ -3,11 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Half-scale frustration-free parameters and improving family for the printed `D s²` node bound
@@ -36,6 +46,8 @@ give norm up to `4 ℓ' + 6` and cutwise operator Schmidt rank at most
 `δ < 1`, where it is defined; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix
@@ -67,185 +79,69 @@ theorem exists_ff_half_scale_scalar_parameters :
     Real.exists_dg_scalar_parameters 720 0 (by norm_num)
   refine ⟨2 * A₀ + 2, by linarith only [hA₀1], ?_⟩
   intro d g hd hg hg1 u ℓ D
-  have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith only [hdR]
-  have hd1 : (1 : ℝ) ≤ d := by linarith only [hdR]
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast one_le_two.trans hd
   have hlogd : 0 ≤ Real.log (d : ℝ) := Real.log_nonneg hd1
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
   have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogd, hlogg]
-  have hu2g : 1 ≤ u ^ 2 / g := by
-    rw [le_div_iff₀ hg]
-    nlinarith only [hu1, hg, hg1]
   obtain ⟨hlower', hupper', hscale', -, -, htrade', -⟩ := hall d g hd hg hg1
   let ℓ' : ℕ := ⌈A₀ * u ^ 2 / g⌉₊
   let D' : ℕ := (d * ℓ' ^ 2) ^ (22 * ℓ')
   let Δ' : ℝ := 4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ'))))
-  refine ⟨ℓ', ?_⟩
-  have hℓ'21 : 21 ≤ ℓ' := by
-    exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ (ℓ' : ℝ))
-  have hℓLower : (2 * A₀ + 2) * u ^ 2 / g ≤ (ℓ : ℝ) := Nat.le_ceil _
-  have h2ℓ'R : (2 * ℓ' : ℝ) ≤ (ℓ : ℝ) := by
-    calc (2 * ℓ' : ℝ) ≤ 2 * ((A₀ + 1) * u ^ 2 / g) := by linarith only [hupper']
-      _ = (2 * A₀ + 2) * u ^ 2 / g := by ring
-      _ ≤ (ℓ : ℝ) := hℓLower
-  have h2ℓ' : 2 * ℓ' ≤ ℓ := by exact_mod_cast h2ℓ'R
-  have hℓ21 : 21 ≤ ℓ := by omega
-  have hℓUpper : (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := by
-    have hlt : (ℓ : ℝ) < (2 * A₀ + 2) * u ^ 2 / g + 1 :=
-      Nat.ceil_lt_add_one (by positivity)
-    have hsplit : ((2 * A₀ + 2) + 1) * u ^ 2 / g = (2 * A₀ + 2) * u ^ 2 / g + u ^ 2 / g := by
-      ring
-    linarith only [hlt, hu2g, hsplit]
-  have hℓ3R : (ℓ : ℝ) ≤ 3 * (ℓ' : ℝ) := by
-    calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
-      _ ≤ (3 * A₀) * u ^ 2 / g := by
-            apply div_le_div_of_nonneg_right _ hg.le
-            nlinarith only [hA₀21, hu1]
-      _ = 3 * (A₀ * u ^ 2 / g) := by ring
-      _ ≤ 3 * (ℓ' : ℝ) := by linarith only [hlower']
-  have hℓ3 : ℓ ≤ 3 * ℓ' := by exact_mod_cast hℓ3R
-  have hbase' : 2 ≤ d * ℓ' ^ 2 := by
-    have : 1 ≤ ℓ' ^ 2 := Nat.one_le_pow 2 ℓ' (by omega)
-    nlinarith only [hd, this]
-  have hbase : 2 ≤ d * ℓ ^ 2 := by
-    have : 1 ≤ ℓ ^ 2 := Nat.one_le_pow 2 ℓ (by omega)
-    nlinarith only [hd, this]
-  have hD2 : 2 ≤ D := Nat.one_lt_pow (by omega : 22 * ℓ ≠ 0) (by omega)
-  have hD'sq : D' ^ 2 ≤ D := by
-    calc D' ^ 2 = (d * ℓ' ^ 2) ^ (22 * ℓ' * 2) := by
-            dsimp only [D']
-            rw [← pow_mul]
-      _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ' * 2) :=
-            Nat.pow_le_pow_left (Nat.mul_le_mul_left d (Nat.pow_le_pow_left (by omega) 2)) _
-      _ ≤ (d * ℓ ^ 2) ^ (22 * ℓ) :=
-            Nat.pow_le_pow_right (by omega) (by omega)
-  have hD6 : D ^ 6 ≤ D' ^ 36 := by
-    have h9 : d * ℓ ^ 2 ≤ (d * ℓ' ^ 2) ^ 2 := by
-      have hℓsq : ℓ ^ 2 ≤ 9 * ℓ' ^ 2 := by nlinarith only [hℓ3]
-      have hdℓ : 9 ≤ d * ℓ' ^ 2 := by nlinarith only [hd, hℓ'21]
-      calc d * ℓ ^ 2 ≤ d * (9 * ℓ' ^ 2) := Nat.mul_le_mul_left d hℓsq
-        _ = 9 * (d * ℓ' ^ 2) := by ring
-        _ ≤ (d * ℓ' ^ 2) * (d * ℓ' ^ 2) := Nat.mul_le_mul_right _ hdℓ
-        _ = (d * ℓ' ^ 2) ^ 2 := by ring
-    calc D ^ 6 = (d * ℓ ^ 2) ^ (22 * ℓ * 6) := by
-            dsimp only [D]
-            rw [← pow_mul]
-      _ ≤ ((d * ℓ' ^ 2) ^ 2) ^ (22 * ℓ * 6) := Nat.pow_le_pow_left h9 _
-      _ = (d * ℓ' ^ 2) ^ (2 * (22 * ℓ * 6)) := by rw [← pow_mul]
-      _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ' * 36) :=
-            Nat.pow_le_pow_right (by omega) (by omega)
-      _ = D' ^ 36 := by dsimp only [D']; rw [pow_mul]
-  -- Logarithmic upper bound on `D`.
-  have hlogD : Real.log (D : ℝ) ≤
-      22 * ((2 * A₀ + 2) + 1) * (6 + 2 * Real.log ((2 * A₀ + 2) + 1)) / g * u ^ 3 := by
-    set C : ℝ := 2 * A₀ + 2
-    have hC1 : 1 ≤ C + 1 := by linarith only [hA₀1]
-    have hCpos : 0 < C + 1 := by linarith only [hC1]
-    have hℓpos : (0 : ℝ) < ℓ := by exact_mod_cast (show 0 < ℓ by omega)
-    have hlogu : Real.log u ≤ u - 1 := Real.log_le_sub_one_of_pos (by linarith only [hu1])
-    have hlogℓ : Real.log (ℓ : ℝ) ≤ Real.log (C + 1) + 2 * Real.log u + Real.log (1 / g) := by
-      calc Real.log (ℓ : ℝ) ≤ Real.log ((C + 1) * u ^ 2 / g) :=
-              Real.log_le_log hℓpos hℓUpper
-        _ = Real.log ((C + 1) * u ^ 2 * (1 / g)) := by rw [div_eq_mul_one_div]
-        _ = Real.log (C + 1) + 2 * Real.log u + Real.log (1 / g) := by
-              rw [Real.log_mul (by positivity) (by positivity),
-                Real.log_mul hCpos.ne' (by positivity), Real.log_pow]
-              ring
-    have hlogbase : Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2) ≤ (6 + 2 * Real.log (C + 1)) * u := by
-      have hlogC0 : 0 ≤ Real.log (C + 1) := Real.log_nonneg hC1
-      rw [Real.log_mul hd0.ne' (by positivity), Real.log_pow]
-      push_cast
-      have hsum : Real.log (d : ℝ) + 2 * Real.log (ℓ : ℝ) ≤
-          2 * Real.log (C + 1) + 6 * u - 4 := by
-        have h1 : Real.log (d : ℝ) + 2 * Real.log (1 / g) ≤ 2 * u := by
-          dsimp only [u]; linarith only [hlogd, hlogg]
-        linarith only [hlogℓ, hlogu, h1]
-      nlinarith only [hsum, hlogC0, hu1]
-    have hlogD_eq : Real.log (D : ℝ) = (22 * (ℓ : ℝ)) * Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2) := by
-      dsimp only [D]
-      push_cast
-      rw [Real.log_pow]
-      push_cast
-      ring
-    rw [hlogD_eq]
-    have hnonneg : 0 ≤ 6 + 2 * Real.log (C + 1) := by
-      have hlogC : 0 ≤ Real.log (C + 1) := Real.log_nonneg hC1
-      linarith only [hlogC]
-    calc (22 * (ℓ : ℝ)) * Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2)
-        ≤ (22 * ((C + 1) * u ^ 2 / g)) * ((6 + 2 * Real.log (C + 1)) * u) :=
-            mul_le_mul (by linarith only [hℓUpper]) hlogbase
-              (Real.log_nonneg (by
-                have : (1 : ℝ) ≤ (ℓ : ℝ) ^ 2 := by
-                  have : (1 : ℝ) ≤ ℓ := by exact_mod_cast (show 1 ≤ ℓ by omega)
-                  nlinarith only [this]
-                nlinarith only [hd1, this]))
-              (by positivity)
-      _ = 22 * (C + 1) * (6 + 2 * Real.log (C + 1)) / g * u ^ 3 := by ring
-  -- Logarithmic upper bound on the operator Schmidt rank bound `(d² + 4)^{ℓ² + 1}`.
+  have hA1 : 1 ≤ 2 * A₀ + 2 := by linarith only [hA₀1]
+  obtain ⟨hℓLower, hℓUpper, hAℓ, -, -, hlogD⟩ :=
+    Real.polynomial_filter_count_bounds (2 * A₀ + 2) d g hA1 hd hg hg1
   have hlogBond : Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤
-      4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 := by
-    have hlogBase : Real.log ((d : ℝ) ^ 2 + 4) ≤ 2 * u := by
-      have h4 : (d : ℝ) ^ 2 + 4 ≤ 2 * (d : ℝ) ^ 2 := by nlinarith only [hdR]
-      calc Real.log ((d : ℝ) ^ 2 + 4) ≤ Real.log (2 * (d : ℝ) ^ 2) :=
-              Real.log_le_log (by positivity) h4
-        _ = Real.log 2 + 2 * Real.log (d : ℝ) := by
-              rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-              push_cast
-              ring
-        _ ≤ 2 * u := by
-              have h2 := Real.log_two_lt_d9
-              dsimp only [u]
-              linarith only [h2, hlogg]
-    have hℓ1R : (1 : ℝ) ≤ ℓ := by exact_mod_cast (show 1 ≤ ℓ by omega)
-    set X : ℝ := ((2 * A₀ + 2) + 1) * u ^ 2 / g
-    have hsq : (ℓ : ℝ) ^ 2 + 1 ≤ 2 * X ^ 2 := by nlinarith only [hℓ1R, hℓUpper]
-    have hcast : (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) = ((d : ℝ) ^ 2 + 4) ^ (ℓ ^ 2 + 1) := by
-      push_cast
-      ring
-    rw [hcast, Real.log_pow]
-    have hlog0 : 0 ≤ Real.log ((d : ℝ) ^ 2 + 4) := Real.log_nonneg (by nlinarith only [hdR])
-    calc ((ℓ ^ 2 + 1 : ℕ) : ℝ) * Real.log ((d : ℝ) ^ 2 + 4)
-        ≤ (2 * X ^ 2) * (2 * u) := by
-          push_cast
-          exact mul_le_mul hsq hlogBase hlog0 (by positivity)
-      _ = 4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 := by
-          dsimp only [X]
-          field_simp
-          ring
-  -- Single-base Chebyshev budget `D⁶ · Δ' ≤ 10⁻⁵` from `htrade'` at `1440 ℓ' = 2 · 720 ℓ'`.
+      4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 :=
+    log_bond_le (2 * A₀ + 2) hA1 d hd g hg hg1 ℓ (by exact_mod_cast hA1.trans hAℓ) hℓUpper
+  have hℓ'21 : 21 ≤ ℓ' := by exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ ℓ')
+  have h2ℓ' : 2 * ℓ' ≤ ℓ := by
+    have h : (2 * ℓ' : ℝ) ≤ ℓ := by
+      calc (2 * ℓ' : ℝ) ≤ 2 * ((A₀ + 1) * u ^ 2 / g) := by gcongr
+        _ = (2 * A₀ + 2) * u ^ 2 / g := by ring
+        _ ≤ ℓ := hℓLower
+    exact_mod_cast h
+  have hℓ3 : ℓ ≤ 3 * ℓ' := by
+    have h : (ℓ : ℝ) ≤ 3 * ℓ' := by
+      calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
+        _ ≤ (3 * A₀) * u ^ 2 / g := by gcongr; linarith only [hA₀21]
+        _ = 3 * (A₀ * u ^ 2 / g) := by ring
+        _ ≤ 3 * ℓ' := by gcongr
+    exact_mod_cast h
+  have hbase' : 9 ≤ d * ℓ' ^ 2 := by nlinarith only [hd, hℓ'21]
+  have hD'sq : D' ^ 2 ≤ D := by
+    calc D' ^ 2 = (d * ℓ' ^ 2) ^ (22 * (2 * ℓ')) := by dsimp only [D']; ring
+      _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ D := by dsimp only [D]; gcongr; omega
+  have hD6 : D ≤ D' ^ 6 := by
+    calc D ≤ (d * (3 * ℓ') ^ 2) ^ (22 * ℓ) := by dsimp only [D]; gcongr
+      _ = (9 * (d * ℓ' ^ 2)) ^ (22 * ℓ) := by ring
+      _ ≤ ((d * ℓ' ^ 2) * (d * ℓ' ^ 2)) ^ (22 * ℓ) := by gcongr
+      _ ≤ ((d * ℓ' ^ 2) * (d * ℓ' ^ 2)) ^ (22 * (3 * ℓ')) :=
+          Nat.pow_le_pow_right (by positivity) (by omega)
+      _ = D' ^ 6 := by dsimp only [D']; ring
+  have hD2 : 2 ≤ D := by
+    have h : 9 ≤ D' := hbase'.trans (Nat.le_self_pow (by omega) _)
+    nlinarith only [h, hD'sq]
+  -- The budget `D⁶ Δ' ≤ 10⁻⁵` is the cube of the one at `1440 ℓ' = 9 · 160 ℓ'`.
   have hbudget : (D : ℝ) ^ 6 * Δ' ≤ 1 / 100000 := by
-    have hℓ'pos : (0 : ℝ) < ℓ' := by exact_mod_cast (show 0 < ℓ' by omega)
-    have htr := htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
+    let E : ℝ := 4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (1440 * ℓ'))
+    have htr : (D' : ℝ) ^ 12 * (4 * Real.exp (-E)) ≤ 1 / 100000 :=
+      htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
     have hsqrt : Real.sqrt ((4 * g / 5) / (160 * (ℓ' : ℝ))) =
         3 * Real.sqrt ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
-      have hdiv : (4 * g / 5) / (160 * (ℓ' : ℝ)) = 9 * ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
-        field_simp [hℓ'pos.ne']
-        ring
-      rw [hdiv, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 9),
-        show Real.sqrt 9 = 3 by
-          rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    set E' : ℝ := 4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (1440 * (ℓ' : ℝ)))
-    have hexp : Δ' ≤ (4 * Real.exp (-E')) ^ 3 := by
-      have harg : -(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * (ℓ' : ℝ)))) =
-          3 * (-E') := by
-        rw [hsqrt]; dsimp only [E']; ring
-      dsimp only [Δ']
-      rw [harg, mul_pow, ← Real.exp_nat_mul]
-      push_cast
-      have : (0 : ℝ) < Real.exp (3 * -E') := Real.exp_pos _
-      linarith only [this]
-    have hD6R : (D : ℝ) ^ 6 ≤ ((D' : ℝ) ^ 12) ^ 3 := by
-      have hcast : ((D ^ 6 : ℕ) : ℝ) ≤ ((D' ^ 36 : ℕ) : ℝ) := by exact_mod_cast hD6
-      push_cast at hcast
-      calc (D : ℝ) ^ 6 ≤ (D' : ℝ) ^ 36 := hcast
-        _ = ((D' : ℝ) ^ 12) ^ 3 := by rw [← pow_mul]
-    calc (D : ℝ) ^ 6 * Δ'
-        ≤ ((D' : ℝ) ^ 12) ^ 3 * (4 * Real.exp (-E')) ^ 3 :=
-            mul_le_mul hD6R hexp (by positivity) (by positivity)
-      _ = ((D' : ℝ) ^ 12 * (4 * Real.exp (-E'))) ^ 3 := (mul_pow _ _ 3).symm
-      _ ≤ (1 / 100000 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) htr 3
+      rw [show (4 * g / 5) / (160 * (ℓ' : ℝ)) = 3 ^ 2 * ((4 * g / 5) / (1440 * ℓ')) by ring,
+        Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+    have hΔ : Δ' = 4 * Real.exp (-E) ^ 3 := by
+      dsimp only [Δ', E]
+      rw [hsqrt, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
+    calc (D : ℝ) ^ 6 * Δ' ≤ ((D' : ℝ) ^ 6) ^ 6 * (4 ^ 3 * Real.exp (-E) ^ 3) := by
+          rw [hΔ]; gcongr
+          · exact_mod_cast hD6
+          · norm_num
+      _ = ((D' : ℝ) ^ 12 * (4 * Real.exp (-E))) ^ 3 := by ring
+      _ ≤ (1 / 100000 : ℝ) ^ 3 := by gcongr
       _ ≤ 1 / 100000 := by norm_num
-  exact ⟨hℓ'21, hℓ21, h2ℓ', hℓ3, hD2, hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
+  exact ⟨ℓ', hℓ'21, by omega, h2ℓ', hℓ3, hD2, hD'sq, hlogD, hlogBond, by positivity, hbudget⟩
 
 /-- Single-base printed-node round and leaf-dimension arithmetic for the frustration-free tree with
 `c = ⌈log_D s⌉` and `count = D^c * s ≤ D * s²`. Auxiliary to ALVV, arXiv:1602.08828v2,
@@ -304,12 +200,13 @@ private theorem exists_supportProj_interaction {L q : ℕ}
   have hH : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hkerΓ := ker_toEuclideanCLM_eq_span_singleton Γ hΓ huniq
-  have hgapQ : ∀ y ∈ (LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ)
-      (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap)ᗮ,
-      γ * ‖y‖ ^ 2 ≤ Complex.re ⟪y,
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian y⟫_ℂ :=
-    fun y hy ↦ hH.mul_norm_sq_le_re_inner_of_spectral_gap hgap y fun z hz ↦
-      Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_ker.mpr hz) hy
+  with_reducible_and_instances
+    have hgapQ : ∀ y ∈ (LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ)
+        (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap)ᗮ,
+        γ * ‖y‖ ^ 2 ≤ Complex.re ⟪y,
+          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian y⟫_ℂ :=
+      fun y hy ↦ hH.mul_norm_sq_le_re_inner_of_spectral_gap hgap y fun z hz ↦
+        Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_ker.mpr hz) hy
   have hpsd (i : Fin (L - 1)) : (Φ.term i).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (h0 i)
   let P : Fin (L - 1) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun i ↦ (hpsd i).supportProj
   have hPp : ∀ i, IsStarProjection (P i) := fun i ↦
@@ -351,22 +248,9 @@ private theorem exists_supportProj_interaction {L q : ℕ}
     simp only [_root_.sub_apply, inner_sub_right, map_sub] at this
     change 0 ≤ RCLike.re _ - RCLike.re _ at this
     simp only [RCLike.re_to_complex] at this
-    linarith
+    linarith only [this]
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
-
-/-- Identification of the exterior-first tensor isometry of `exists_long_frustrationFree_family`
-with `Entropy.regionTensorCoordinates`. -/
-private theorem exteriorFirst_eq_regionTensorCoordinates {L q : ℕ} (I : Finset (Fin L)) :
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) I).trans
-          (Equiv.prodComm (I → Fin q) ({v // v ∉ I} → Fin q)))).trans
-      ((EuclideanSpace.basisFun ({v // v ∉ I} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (I → Fin q) ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ ({v // v ∉ I} → Fin q))
-        (EuclideanSpace ℂ (I → Fin q))) =
-    Entropy.regionTensorCoordinates q I :=
-  (Entropy.regionTensorCoordinates_eq_exteriorFirst q I).symm
 
 /-- **The half-scale frustration-free improving family in region coordinates on long intervals.**
 Under the hypotheses of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855, with local
@@ -425,7 +309,8 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
   obtain ⟨ℓ', hℓ'21, hℓ21, h2ℓ', -, hD2, hD'sq, hlogD, hlogBond, hΔ'pos, hbudget⟩ :=
     hparams d g hd2 hg hg1
   refine ⟨hℓ21, hD2, hlogD, hlogBond, ?_⟩
-  obtain ⟨ΦP, hPp, hkerP, hgapP⟩ := exists_supportProj_interaction Φ h0 h1 Γ hΓ huniq hgap
+  with_reducible_and_instances
+    obtain ⟨ΦP, hPp, hkerP, hgapP⟩ := exists_supportProj_interaction Φ h0 h1 Γ hΓ huniq hgap
   intro J I G cut
   have hℓ'le : ℓ' ≤ ℓ := by
     dsimp only [ℓ, u] at h2ℓ' ⊢
@@ -434,8 +319,9 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
     lt_of_le_of_lt (Nat.mul_le_mul_left 4 hℓ'le) J.property.2.2
   obtain ⟨-, -, hab, hb, -, -, -, -, -, -, -, hsub, hcollar⟩ :=
     inward_effective_cuts L ℓ' J.val.1 J.val.2 (by omega) J.property.1 J.property.2.1 hlong'
-  obtain ⟨N, W, hN', hrank', himprove⟩ := exists_long_frustrationFree_family L q J.val.1 J.val.2
-    ℓ' _ _ d hdq hq (by omega) hab hb hsub hcollar ΦP hPp g hg hg1 hgapP (ℂ ∙ Γ) hkerP
+  with_reducible_and_instances
+    obtain ⟨N, W, hN', hrank', himprove⟩ := exists_long_frustrationFree_family L q J.val.1 J.val.2
+      ℓ' _ _ d hdq hq (by omega) hab hb hsub hcollar ΦP hPp g hg hg1 hgapP (ℂ ∙ Γ) hkerP
   refine ⟨N, W, 4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ')))),
     hN'.trans hD'sq, hΔ'pos, hbudget, ?_, ?_⟩
   · intro j c
@@ -444,7 +330,6 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
       have : ℓ' ^ 2 ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ'le 2
       omega
     exact (hrank' j c).trans hpow
-  · rw [exteriorFirst_eq_regionTensorCoordinates I] at himprove
-    exact himprove
+  · exact himprove
 
 end TNLean.MPS.AreaLaw.ALVV

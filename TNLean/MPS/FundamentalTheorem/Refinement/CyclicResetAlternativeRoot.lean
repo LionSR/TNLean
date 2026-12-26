@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A bounded alternative root of the cyclic-reset square
@@ -19,6 +23,8 @@ This resolves the alternative-root calculation in
 bounded-root selection for arbitrary singular transfer maps in the converse
 of arXiv:1708.00029, Theorem 4.1, lines 812--818.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -54,7 +60,16 @@ private theorem alternativeRoot_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
       else if a = 3 ∧ b = 4 then X 1 2
       else if a = 4 ∧ b = 3 then X 2 1 else 0 := by
   rw [alternativeRoot_map_eq]
-  fin_cases a <;> fin_cases b <;> simp
+  simp only [Matrix.add_apply, Matrix.single_apply]
+  by_cases hab : a = b
+  · subst hab
+    fin_cases a <;> simp
+  · have hdiag (k : Fin 7) : ¬(k = a ∧ k = b) := fun h ↦ hab (h.1.symm.trans h.2)
+    simp only [hab, hdiag, ite_false, add_zero, zero_add]
+    by_cases h34 : a = 3 ∧ b = 4
+    · obtain ⟨rfl, rfl⟩ := h34
+      simp
+    · simp only [h34, ite_false, zero_add, eq_comm]
 
 /-- The seven-letter alternative root is trace preserving. -/
 theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
@@ -62,7 +77,12 @@ theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
       (Matrix.single 1 1 1 + Matrix.single 2 2 1) + Matrix.single 3 3 1 + Matrix.single 4 4 1 +
       Matrix.single 5 5 1 + Matrix.single 6 6 1 = (1 : Matrix (Fin 7) (Fin 7) ℂ) := by
     ext a b
-    fin_cases a <;> fin_cases b <;> norm_num
+    simp only [Matrix.add_apply, Matrix.single_apply]
+    by_cases hab : a = b
+    · subst hab
+      fin_cases a <;> norm_num
+    · have hdiag (k : Fin 7) : ¬(k = a ∧ k = b) := fun h ↦ hab (h.1.symm.trans h.2)
+      simp only [hdiag, ite_false, add_zero, Matrix.one_apply_ne hab]
   refine Eq.trans ?_ h
   simp [Fin.sum_univ_seven, alternativeRoot, Matrix.conjTranspose_single, Matrix.add_mul,
     Matrix.mul_add, Matrix.smul_single, Complex.invSqrtTwo_mul_self]

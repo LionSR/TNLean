@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+module
+
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
@@ -70,6 +72,8 @@ they are verification records, not the source.
 * `P6Compression.oneLabelTarget_isNormal`: the target is normal at blocking length one.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace P6Compression
@@ -127,8 +131,12 @@ def oneLabelCoefInt : Fin 2 → ℤ := ![25, 7]
 private theorem oneLabel_letter_int (a : Fin 4 × Fin 4) :
     (2 : ℤ) • oneLabelStackedInt a =
       ∑ s, oneLabelCoefInt s • pairBlockInt (fun _ => oneLabelMInt) s a := by
-  revert a
-  decide +kernel
+  have h : (2 : ℤ) • ∑ j, pairKron (oneLabelAInt j) (oneLabelAInt j) =
+      ∑ s, (oneLabelCoefInt s * 1) • pairProjInt s := by decide +kernel
+  refine (stackedPair_int_identity (oneLabelAInt a.1) (oneLabelAInt a.2) oneLabelAInt oneLabelAInt
+    oneLabelCoefInt (fun _ => 1) h).trans ?_
+  simp only [one_smul]
+  rfl
 
 private theorem oneLabel_scalar (s : Fin 2) :
     (((2 : ℤ) : ℂ)) * (oneLabelWeights s * ((2 : ℂ)⁻¹ * (25 : ℂ)⁻¹)) =
@@ -150,7 +158,7 @@ noncomputable def oneLabelCompression :
     MultiBlockCompression (D := fun _ : Fin 2 => 4) oneLabelStacked pairSlots
       fun s => oneLabelWeights s • oneLabelBlocks s :=
   MultiBlockCompression.ofProjectorSum (zz := 2) pairU_mul_pairUinv pairUinv_mul_pairU
-    pairRho pairReorder pairRho_inl oneLabel_hB
+    pairRho pairReorder pairRho_inl (by exact oneLabel_hB)
 
 /-- **The remainder of the one-label compression vanishes** (P5 note, Theorem 7.7(vi)): the
 conjugated tensor is block diagonal, so the extension splits. -/

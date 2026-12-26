@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The translated swept-string patch]%
     \label{def:peps_torus_swept_string_patch}
     \lean{TNLean.PEPS.torusSweptStringPatch,
@@ -6,14 +10,13 @@
     \leanok
     Let the torus periods satisfy $w\geq5$ and $H\geq4$.
     For $v=(x,y)$, with all coordinates read periodically, define
-    \begin{align}
-        P_v & =\{x,x+1,x+2,x+3\}\times\{y,y+1,y+2\},                     \\
-        S_1 & =\{x+1,x+2\}\times\{y+1\},                                 \\
+    \begin{align*}
+        P_v & =\{x,x+1,x+2,x+3\}\times\{y,y+1,y+2\}, \\
+        S_1 & =\{x+1,x+2\}\times\{y+1\}, \\
         B   & =\{x+1,x+2\}\times\{y\},               & S_2 & =S_1\cup B.
-    \end{align}
-    These finite sets specify the two successive sweeps in the virtual
-    string-deformation figure of \cite[Section~6.6]{Schuch2010PEPS},
-    local source lines 2361--2386.
+    \end{align*}
+    These are the two sweeps in the string-deformation figure of
+    \cite[Section~6.6]{Schuch2010PEPS}, lines 2361--2386.
     % Source label: eq:anyons:fluxon-braiding-lazy.
 \end{definition}
 
@@ -43,12 +46,16 @@
     Assign each native right or up edge the prescribed bond value if
     its forward direction agrees with the ordered orientation, and its
     inverse otherwise. Denote this ordered assignment by $u^{(0)}$,
-    and put $u^{(j)}=(u^{(0)})^{S_j,g}$ for $j=1,2$.
-    The second string continues below the displayed patch to retain
-    its distant partner, and in this finite realization of the virtual figure in
-    \cite[Section~6.6]{Schuch2010PEPS}, lines 2361--2386, a displayed
-    rightward or downward matrix labelled $s$ has bond value $s^{-1}$ in the
-    corresponding direction.
+    and put $u^{(j)}=(u^{(0)})^{S_j,g}$ for $j=1,2$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2, title="$u^{(0)}$"]{ \sites{4}{4} \\ g : red \along (.4,3.5), (4.6,3.5) \\ h : blue \along (2.5,.4), (2.5,3.4) }
+            \quad\longrightarrow\quad
+            \tn[lattice, gap=1.2, title="$u^{(1)}$"]{ S_1 : region, blue, left \on (2,3)..(3,3) \\ \sites{4}{4} \\ g : red \along (.4,3.5), (1.5,3.5), (1.5,2.5), (3.5,2.5), (3.5,3.5), (4.6,3.5) \\ h : blue \along (2.5,.4), (2.5,2.5) \\ ghg^{-1} : violet, label=none \along (2.5,2.5), (2.5,3.5) \\ "$\scriptstyle ghg^{-1}$" : violet \at (2.5,3.76) }
+            \quad\longrightarrow\quad
+            \tn[lattice, gap=1.2, title="$u^{(2)}$"]{ S_2 : region, blue, left \on (2,2)..(3,3) \\ \sites{4}{4} \\ g : red \along (.4,3.5), (1.5,3.5), (1.5,1.5), (3.5,1.5), (3.5,3.5), (4.6,3.5) \\ h : blue \along (2.5,.4), (2.5,1.5) \\ ghg^{-1} : violet, label=none \along (2.5,1.5), (2.5,3.5) \\ "$\scriptstyle ghg^{-1}$" : violet \at (2.5,3.76) } \]
+    \end{tnmath}
+    The string of $h$ continues below the patch to its distant partner. A rightward or downward matrix labelled $s$ in the
+    figure of \cite[Section~6.6]{Schuch2010PEPS} has bond value $s^{-1}$ in that direction.
 \end{definition}
 
 \begin{lemma}[Native directed bond tables, including both seams]%
@@ -90,14 +97,11 @@
     \leanok
     \uses{def:peps_torus_swept_string_assignment}
     The bond assignments satisfy $u^{(2)}=(u^{(1)})^{B,g}$.
-    Thus no vertex in $S_1$ receives the gauge $g^{-1}$ twice.
 \end{lemma}
 
 \begin{proof}\leanok
-    The sets $S_1$ and $B$ are disjoint and have union $S_2$.
-    At each endpoint, composing the two gauges therefore gives
-    $g^{-1}$ on the union and identity elsewhere. Substitution into
-    the ordered endpoint formula proves the asserted equality.
+    The sets $S_1$ and $B$ are disjoint and have union $S_2$, so
+    the two gauges compose to $g^{-1}$ on $S_2$ and the identity elsewhere.
 \end{proof}
 
 \begin{lemma}[Closed coefficient equality of the three presentations]%
@@ -110,13 +114,9 @@
     invariant under simultaneous left translation. The closed
     coefficient vectors obey
     $\Psi_a(u^{(0)})=\Psi_a(u^{(1)})=\Psi_a(u^{(2)})$.
-    The changed crossing bonds are included in each contraction;
-    no equality of fixed boundary columns is asserted.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_swept_patch_state}
-    Applying the closed swept-patch identity separately to $S_1$ and $S_2$
-    equates each swept vector with the initial vector, and hence also equates
-    the two swept vectors.
+    Apply the closed swept-patch identity to $S_1$ and to $S_2$.
 \end{proof}

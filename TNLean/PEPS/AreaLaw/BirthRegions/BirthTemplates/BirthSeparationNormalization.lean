@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import QICLean.ManyBody.Sites.Template.Polygons
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import QICLean.ManyBody.Sites.Template.Rows
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 
 /-!
 # Normalization of a belt cell
@@ -31,6 +30,8 @@ construction, lines 299–330.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (closure_dyadicCell convex_closure_dyadicCell dyadicCell dyadicCellCorner_lt
   interior_dyadicCell_eq_corners)
@@ -130,7 +131,7 @@ theorem isBeltArrangementPoint_of_mem_frontier_dyadicCell (hℓ : ℓ ≤ ℓ' +
     IsBeltArrangementPoint (beltNormalize o ℓ z p) := by
   have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ' := by positivity
   have hlt (a : ℝ) (i : ℤ) : a + (2 : ℝ) ^ ℓ' * i < a + (2 : ℝ) ^ ℓ' * (i + 1) := by
-    nlinarith
+    linarith
   rw [dyadicCell, frontier_prod_eq, frontier_Ico (hlt _ _), frontier_Ico (hlt _ _)] at hp
   have hH := scale_ratio (ℓ := ℓ) (ℓ' := ℓ') hℓ
   have hQ := scale_self (ℓ := ℓ)
@@ -210,10 +211,6 @@ theorem isBeltArrangementPoint_of_mem_radial (hℓ : ℓ ≤ ℓ' + 1) (split : 
   · refine Or.inr (Or.inr (Or.inl ⟨2 ^ (ℓ' + 1 - ℓ) * (w.1 + w.2 + 1) - 2 * (z.1 + z.2), ?_⟩))
     rw [e₁, e₂, h]; push_cast; ring
 
-private theorem isClosed_cellFanPolygon_region (split : Fin 4 → Bool)
-    (i : CellFanSlot split) : IsClosed (cellFanPolygon o ℓ' w split i).region :=
-  (cellFanPolygon o ℓ' w split i).isCompact_region.isClosed
-
 /-- **Atoms in a fan triangle.** After normalization at a fine cell of scale
 `ℓ`, every point of a fan triangle of a cell of scale `ℓ' ≥ ℓ - 1` lies in an
 atom contained in the normalized triangle.
@@ -223,7 +220,7 @@ theorem exists_beltAtom_subset_cellFanPolygon (hℓ : ℓ ≤ ℓ' + 1) (split :
     ∃ c s, beltNormalize o ℓ z p ∈ beltAtom c s ∧
       beltAtom c s ⊆ beltNormalize o ℓ z '' (cellFanPolygon o ℓ' w split i).region := by
   refine exists_beltAtom_subset ((beltNormalize o ℓ z).isClosed_image.mpr
-    (isClosed_cellFanPolygon_region split i)) (convex_beltNormalize_image ?_) ?_ ?_
+    (fan_polygon_isClosed o ℓ' w split i)) (convex_beltNormalize_image ?_) ?_ ?_
     (Set.mem_image_of_mem _ hp)
   · rw [ManyBody.TemplatePolygon.region_eq_convexHull_vertices]; exact convex_convexHull ℝ _
   · rw [← Homeomorph.image_interior]
@@ -278,7 +275,6 @@ theorem beltNormalize_image_segment (a b : ℝ × ℝ) :
 theorem beltNormalize_cellFanCenter_add (u : ℝ × ℝ) :
     beltNormalize o ℓ z (cellFanCenter o ℓ z + ((2 : ℝ) ^ ℓ / 2) • u) =
       (2 + 2 * u.1, 2 + 2 * u.2) := by
-  have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ := by positivity
   ext
   · rw [beltNormalize_fst]
     simp only [cellFanCenter, Prod.fst_add, Prod.smul_fst, smul_eq_mul]
@@ -331,7 +327,6 @@ theorem mem_beltCellMarks_of_beltNormalize_eq {v : ℝ × ℝ} {m n : ℤ} (hm :
     (h : beltNormalize o ℓ z v = (((2 * m : ℤ) : ℝ), ((2 * n : ℤ) : ℝ))) :
     v ∈ beltCellMarks o ℓ z := by
   classical
-  have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ := by positivity
   let i : Fin 3 × Fin 3 := (⟨m.toNat, by omega⟩, ⟨n.toNat, by omega⟩)
   have hmark : beltNormalize o ℓ z
       (o.1 + (2 : ℝ) ^ ℓ * z.1 + (2 : ℝ) ^ ℓ * (i.1.val : ℝ) / 2,
@@ -358,7 +353,7 @@ theorem beltNormalize_mem_Icc {v : ℝ × ℝ} (hv : v ∈ closure (dyadicCell o
   rw [beltNormalize_fst, beltNormalize_snd]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · apply mul_nonneg (by positivity); linarith
-  · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; nlinarith
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; linarith
   · apply mul_nonneg (by positivity); linarith
   · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; nlinarith
 

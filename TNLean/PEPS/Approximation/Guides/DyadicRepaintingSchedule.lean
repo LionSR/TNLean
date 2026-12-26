@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance
+import Mathlib.Topology.Order.OrderClosed
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # The schedule of guides of a large-scale dyadic repainting
@@ -14,7 +18,7 @@ from its old label `A` to its final label `B`. At the start of the repainting th
 each edge `e`. The repainting first births `B` in the central region, and then processes the
 four edges one at a time: along an edge `e` the guides of the main sheet and of a fresh auxiliary
 sheet change only on the band `-8 < x < 2`, through the normal words of
-`TNLean.PEPS.Approximation.DyadicRepaintingClearance`. This file constructs these guides and
+`TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance`. This file constructs these guides and
 proves:
 
 * the guides after the central birth and after any set of completed edges, and their values on
@@ -40,12 +44,12 @@ operation. Within an edge construction consecutive labellings match exactly. At 
 construction along `e` the schedule passes from the completed guide to the main guide with the
 starting word `C | A | B`; the two agree only off the curves `x = 0` and `x = 1`
 (`RepaintingBaseline.completedGuide_eq_mainGuide_start`), and no lattice site lies on those curves
-(`IsCellCenter.notMem_edgeInterface` in `TNLean.PEPS.Approximation.DyadicLevelSchedule`). The
+(`IsCellCenter.notMem_edgeInterface` in `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`). The
 estimates are not claimed for every labelling that agrees with the schedule's off these curves:
 the set where two labellings differ depends on their values on a curve. They are proved, in
-`TNLean.PEPS.Approximation.DyadicGuideReadings`, for every reading of the schedule's labellings
-after one small displacement, which is how the source samples its guides; these readings exist by
-`TNLean.PEPS.Approximation.DyadicSampledGuides`.
+`TNLean.PEPS.Approximation.Guides.DyadicGuideReadings`, for every reading of the schedule's
+labellings after one small displacement, which is how the source samples its guides; these readings
+exist by `TNLean.PEPS.Approximation.Guides.DyadicSampledGuides`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -57,6 +61,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -137,7 +143,6 @@ theorem exists_edgeBand_of_notMem_centralRegion {n : ℝ} {p : ℝ × ℝ} (hp :
   push Not at this
   obtain ⟨e, he⟩ := this
   obtain ⟨s1, s2, d0⟩ := par_nor_of_mem_openSquare hp e
-  have hw := bandWidth_pos s1 s2
   exact ⟨e, ⟨s1, s2, by linarith, by linarith⟩, he⟩
 
 /-- A point of the open square outside the bands `-8 < x < 2` of all edges lies in the central
@@ -583,8 +588,7 @@ theorem dist_le_central {y z : ℝ × ℝ}
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`,
 equation `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 283–286`. -/
-theorem clearance_auxStep (e : SquareEdge) {op : BandOperation ι}
-    (_hop : op ∈ auxSteps R.oldLabel R.finalLabel (R.nbrLabel e)) {y : ℝ × ℝ}
+theorem clearance_auxStep (e : SquareEdge) (op : BandOperation ι) {y : ℝ × ℝ}
     (hy : y ∈ closure {p | R.auxGuide e op.before p ≠ R.auxGuide e op.after p})
     {z : ℝ × ℝ} (hz : R.auxGuide e op.surrounding z ≠ op.label) :
     angularConstant * min R.n (edgeMarkDist R.n e y) ≤ dist y z :=
@@ -596,8 +600,7 @@ list `E`, since it uses only that these guides are band replacements of one guid
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`,
 equation `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 286–293`. -/
-theorem clearance_mainStep (E : List SquareEdge) (e : SquareEdge) {op : BandOperation ι}
-    (_hop : op ∈ mainSteps R.oldLabel R.finalLabel (R.nbrLabel e)) {y : ℝ × ℝ}
+theorem clearance_mainStep (E : List SquareEdge) (e : SquareEdge) (op : BandOperation ι) {y : ℝ × ℝ}
     (hy : y ∈ closure {p | R.mainGuide E e op.before p ≠ R.mainGuide E e op.after p})
     {z : ℝ × ℝ} (hz : R.mainGuide E e op.surrounding z ≠ op.label) :
     angularConstant * min R.n (edgeMarkDist R.n e y) ≤ dist y z :=

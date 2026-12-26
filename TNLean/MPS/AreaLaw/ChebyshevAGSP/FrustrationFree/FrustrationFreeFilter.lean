@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # A physical Chebyshev filter for the original frustration-free ground vector
@@ -37,6 +40,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.AKLV.frustrationFree_twoSidedEnergyTruncation_ground_gap`: exact ground-vector
   preservation for frustration-free clipping.
 -/
+
+@[expose] public section
 
 section FrustrationFreeFilterSection
 
@@ -129,12 +134,12 @@ lemma frustrationFree_twoSidedEnergyTruncation_ground_gap {L q : ℕ}
   have hgap0 : (H - (0 : ℂ) • 1 - (g : ℂ) •
       (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
     simpa only [H, zero_smul, sub_zero] using hgap
-  have hcut : 1024 * (0 + g) ≤ t * g ^ 2 := by
-    have htg := (div_le_iff₀ hg).mp ht
-    have hmul := mul_le_mul_of_nonneg_right htg hg.le
-    nlinarith
-  have horth := Matrix.orthogonal_clipped_energy_ge X N Y A hX hN hY hA hXN hXY hNY hAcap
-    Ω hΩ 0 g t (by norm_num) (by norm_num) hg hg1 ht0 hcut
+  have hcut : 0 + 3 * g / 2 + 8 / g ≤ t := by
+    refine le_trans ?_ ht
+    rw [add_div' _ _ _ hg.ne', div_le_div_iff_of_pos_right hg]
+    nlinarith only [hg, hg1]
+  have horth := Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff X N Y A hX hN hY hA hXN
+    hXY hNY hAcap Ω hΩ 0 g t hg ht0.le hcut
     (by
       intro v
       simpa only [hH, ← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin,
@@ -249,17 +254,6 @@ private theorem ff_clipped_hamiltonian_eq {L q a s : ℕ}
   unfold energyTruncation
   abel
 
-private theorem ff_shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
-    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
-  have hrem : ell < (ell / s + 1) * s :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
-  have hs' : s ≤ 2 * (s - 2) := by omega
-  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
-    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
-  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
-  omega
-
 open Classical in
 /-- The original frustration-free unit vector is fixed by one actual physical
 Chebyshev filter with both its shrinking and same-cut operator Schmidt rank
@@ -317,10 +311,9 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
     (le_abs_self x).trans ((by simpa only [Real.norm_eq_abs] using
       spectrum.norm_le_norm_of_mem hx : |x| ≤ ‖B‖).trans hBnorm)
   have ht1 : 1 ≤ t :=
-    (show (1 : ℝ) ≤ 1024 / g from (le_div_iff₀ hg).mpr (by linarith)).trans ht
+    (show (1 : ℝ) ≤ 1024 / g from (le_div_iff₀ hg).mpr (by linarith only [hg1])).trans ht
   have hgu : 0 + g / 2 ≤ 2 * t + s := by
-    have hs0 : (0 : ℝ) ≤ s := by positivity
-    linarith
+    linarith only [hg1, ht1]
   refine ⟨hBpos, hBH, hBnorm, hBΩ, hBgap, ?_⟩
   intro ell
   let H := fun j : Fin (s - 2) ↦ Φ.term ⟨a + 1 + j.val, by omega⟩
@@ -343,10 +336,10 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
   rw [hcenter] at hrank
   have hexponent : 16 * (ell / (s - 2) + Nat.sqrt ell + 1) ≤
       32 * (ell / s + Nat.sqrt ell + 1) := by
-    have := ff_shorter_window_div_le (ell := ell) hs
+    have := shorter_window_div_le (ell := ell) hs
     omega
   refine ⟨p, hdegree, hp0, hfix, ?_, hrank,
-    hrank.trans (Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1)) hexponent), ?_⟩
+    hrank.trans (Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1)) hexponent), ?_⟩
   · simpa only [sub_zero] using herr
   · intro ψ hψ hperp
     simpa only [sub_zero] using horth ψ hψ hperp
@@ -391,33 +384,10 @@ theorem aklv_frustrationFree_dimension_and_gap_bounds {L q : ℕ}
       (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
     (hg : 0 < g) (hexcited : g ∈ spectrum ℝ Φ.hamiltonian) :
     2 ≤ q ∧ g ≤ 1 := by
-  classical
-  replace hzero : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = 0 :=
-    (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
-      fun j ↦ Matrix.nonneg_iff_posSemidef.mp (h0 j)).mp hzero
-  have hH : Φ.hamiltonian.IsHermitian :=
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
-  have hground : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = ((0 : ℝ) : ℂ) • WithLp.ofLp Ω := by
-    rw [hzero, Complex.ofReal_zero, zero_smul]
-  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
-    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
-  have hq : 2 ≤ q :=
-    hH.two_le_local_dimension_of_two_spectral_values hmu hexcited (ne_of_lt hg)
-  have hL : 0 < L := by
-    by_contra hnot
-    have hL0 : L = 0 := by omega
-    have hcfg : Subsingleton (Fin L → Fin q) := by subst L; infer_instance
-    let := hcfg
-    obtain ⟨i, hi⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
-    obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hexcited
-    have heq : (0 : ℝ) = g := hi.symm.trans
-      ((congrArg hH.eigenvalues (Subsingleton.elim i j)).trans hj)
-    linarith
-  obtain ⟨-, -, hgap, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
-    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
-      WithLp.ofLp_smul]; exact hground, by simpa only [Complex.ofReal_zero, zero_smul, sub_zero]
-        using hgap⟩
-  exact ⟨hq, ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one hL hq Φ h0 h1 hΩ hgap hspan⟩
+  have hz := (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
+    fun j ↦ Matrix.nonneg_iff_posSemidef.mp (h0 j)).mp hzero
+  exact (aklv_chain_dimension_and_gap_bounds Φ h0 h1 0 g Ω hΩ (by simpa using hz)
+    (by simpa using hgap) hg (by simpa using hexcited)).2
 
 end TNLean.MPS.AreaLaw
 
@@ -478,8 +448,8 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   refine ⟨A, hA, hA21, ?_⟩
   intro q g hq hg hg1 g0 u u0 s ell t R D delta
   have hg0 : 0 < g0 := by dsimp only [g0]; positivity
-  have hg01 : g0 ≤ 1 := by dsimp only [g0]; linarith
-  have hg0g : g0 ≤ g := by dsimp only [g0]; linarith
+  have hg01 : g0 ≤ 1 := by dsimp only [g0]; linarith only [hg1]
+  have hg0g : g0 ≤ g := by dsimp only [g0]; linarith only [hg]
   let t0 := 1024 + 16 * log (1 / g0)
   let R0 := 2 * t0 + (s : ℝ)
   let delta0 := 4 * exp (-(4 * (ell : ℝ) * sqrt ((9 * g0 / 10) / R0)))
@@ -496,8 +466,8 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogg0 : 0 ≤ log (1 / g0) := log_nonneg ((one_le_div hg0).mpr hg01)
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hu : 1 ≤ u := by dsimp only [u]; linarith
-  have hu0 : 1 ≤ u0 := by dsimp only [u0]; linarith
+  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq]
+  have hu0 : 1 ≤ u0 := by dsimp only [u0]; linarith only [hlogg0, hlogq]
   have hL : 0 ≤ log (8192 : ℝ) := log_nonneg (by norm_num)
   have hu0eq : u0 = u + log 8192 := by
     have hfrac : 1 / g0 = 8192 * (1 / g) := by dsimp only [g0]; field_simp [hg.ne']
@@ -506,11 +476,11 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
     ring
   have hu0le : u0 ≤ (1 + log 8192) * u := by
     rw [hu0eq]
-    nlinarith [mul_le_mul_of_nonneg_left hu hL]
-  have hlarge : 1 ≤ A * u0 ^ 2 := by
-    have hsquare : 1 ≤ u0 ^ 2 := by nlinarith
-    have hm := mul_le_mul_of_nonneg_left hsquare (by linarith : 0 ≤ A)
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left hu hL, hu, hL]
+  clear_value D ell s u u0
+  have hu00 : 0 ≤ u0 := zero_le_one.trans hu0
+  have hA0 : 0 ≤ A + 1 := by linarith only [hA21]
+  have hlarge : 1 ≤ A * u0 ^ 2 := one_le_mul_of_one_le_of_one_le hA (one_le_pow₀ hu0)
   have hsInv : 1 / g ≤ (s : ℝ) := by
     calc
       1 / g ≤ 1 / g0 := one_div_le_one_div_of_le hg0 hg0g
@@ -520,15 +490,15 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   have hRbound : R ≤ 2049 * (s : ℝ) := by
     dsimp only [R, t]
     rw [show (1024 : ℝ) / g = 1024 * (1 / g) by ring]
-    linarith
-  have hsR0 : (s : ℝ) ≤ R0 := by dsimp only [R0, t0]; linarith
+    linarith only [hsInv]
+  have hsR0 : (s : ℝ) ≤ R0 := by dsimp only [R0, t0]; linarith only [hlogg0]
   have hRcompare : R ≤ 2049 * R0 :=
     hRbound.trans (mul_le_mul_of_nonneg_left hsR0 (by norm_num))
-  have hcoef : (9 * g0 / 10) * 2049 ≤ g / 2 := by dsimp only [g0]; linarith
+  have hcoef : (9 * g0 / 10) * 2049 ≤ g / 2 := by dsimp only [g0]; linarith only [hg]
   have hcross : (9 * g0 / 10) * R ≤ (g / 2) * R0 := by
     have hm := mul_le_mul_of_nonneg_left hRcompare (by positivity : 0 ≤ 9 * g0 / 10)
     have hc := mul_le_mul_of_nonneg_right hcoef hR0.le
-    nlinarith
+    exact hm.trans ((mul_assoc _ _ _).symm.trans_le hc)
   have hratio : (9 * g0 / 10) / R0 ≤ (g / 2) / R :=
     (div_le_div_iff₀ hR0 hR).mpr hcross
   have hdelta : 0 < delta := by dsimp only [delta]; positivity
@@ -544,10 +514,9 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
       (s : ℝ) ≤ (A + 1) * u0 ^ 2 / g0 := hsUpper
       _ ≤ (A + 1) * ((1 + log 8192) * u) ^ 2 / g0 :=
         div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ u0) hu0le 2)
-            (by linarith : 0 ≤ A + 1)) hg0.le
+          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu00 hu0le 2) hA0) hg0.le
       _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
-  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith)
+  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA21])
   have hC : 0 ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 := by positivity
   refine ⟨hs21, hsInv, hsUpper', hdiv, hsqrt, hR, hdelta, htrade,
     htrade.trans_lt (by norm_num), ?_⟩
@@ -555,7 +524,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
     log (D : ℝ) ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 * u0 ^ 3 := hlogD
     _ ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 *
         ((1 + log 8192) * u) ^ 3 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ u0) hu0le 3) hC
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu00 hu0le 3) hC
     _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
 
 end Real

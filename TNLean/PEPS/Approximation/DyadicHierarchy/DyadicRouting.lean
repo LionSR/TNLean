@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Order.Interval.Finset.Nat
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+module
+
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
+public import Mathlib.Data.Nat.Dist
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-!
 # Horizontal-then-vertical routing on dyadic anchors
@@ -68,6 +67,8 @@ Source: polynomial-PEPS manuscript, Theorem 5.2, `04-compression.tex`,
 lines 581–588, and Section 8.1, `07-assembly.tex`, lines 61–62; revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 
@@ -352,15 +353,15 @@ theorem load_vertical_le {B Δ c : ℕ} (hB : A.BlockBounded B)
   calc A.load src tgt (x, y) (x, y + 1) ≤ #{ℓ | Q (tgt ℓ)} := by
         refine card_le_card_of_injOn Sigma.fst (fun t ht => ?_) (fun t ht t' ht' htt => ?_)
         · simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at ht ⊢
-          obtain ⟨hx, hy, -⟩ := hvRoute_cross_vertical t.2.2 ht
+          obtain ⟨hx, hy, -⟩ := hvRoute_cross_vertical t.2.isLt ht
           exact ⟨hx, hy.trans ((hsep t.1 _ (Or.inr rfl)).2)⟩
         · simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at ht ht'
           obtain ⟨ℓ, i⟩ := t
           obtain ⟨ℓ', i'⟩ := t'
           dsimp only at htt
           subst htt
-          have e1 := (hvRoute_cross_vertical i.2 ht).2.2
-          have e2 := (hvRoute_cross_vertical i'.2 ht').2.2
+          have e1 := (hvRoute_cross_vertical i.isLt ht).2.2
+          have e2 := (hvRoute_cross_vertical i'.isLt ht').2.2
           exact Sigma.ext rfl (heq_of_eq (Fin.ext (e1.trans e2.symm)))
     _ ≤ Δ * #{p | Q p} := DyadicPlacement.card_link_le tgt hΔ.tgt_le Q
     _ ≤ Δ * (2 * ((2 * c + 1) * B)) :=
@@ -372,52 +373,5 @@ theorem load_vertical_le {B Δ c : ℕ} (hB : A.BlockBounded B)
 end DyadicPlacement
 
 end TNLean.PEPS.Approximation
-
-end
-
-section
-
-namespace TNLean.PEPS.Approximation.DistributedOperatorContraction
-open TNLean.Network TNLean.Network.DistributedOperatorContraction GateIncidence
-
-/-- The incidence count of the actual tagged link family is its routing degree.
-Source: polynomial-PEPS manuscript, Theorem 5.2, 04-compression.tex,
-lines 581–588, and 07-assembly.tex, lines 61–62. -/
-theorem degreeBounded_of_card_incidentDistributedLinks_le
-    {Party Gate : Type*} [DecidableEq Party] [DecidableEq Gate]
-    (gates : Finset Gate) (participants : Gate → Finset Party)
-    (root : Gate → Party) (d : ℕ)
-    (h : ∀ p, (incidentDistributedLinks gates participants root p).card ≤ d) :
-    DyadicPlacement.DegreeBounded
-      (src gates participants root) (tgt gates participants root) d := by
-  intro p
-  have hmem (e : Link gates participants root) :
-      (src gates participants root e = p ∨ tgt gates participants root e = p) ↔
-      p ∈ distributedLinkParties root e.1 := by
-    simp only [← endpoints_eq gates participants root e,
-      Finset.mem_insert, Finset.mem_singleton, eq_comm]
-  simp_rw [hmem]
-  rw [Finset.univ_eq_attach,
-    Finset.filter_attach (fun e ↦ p ∈ distributedLinkParties root e),
-    Finset.card_map, Finset.card_attach]
-  exact h p
-
-/-- Bounded gate arity and lifetime participation bound the degree of the actual
-star and sample link family, counting parallel links separately.
-Source: polynomial-PEPS manuscript, Theorem 5.2, 04-compression.tex, lines 581–588. -/
-theorem degreeBounded_of_arity_and_lifetime
-    {Party Gate : Type*} [DecidableEq Party] [DecidableEq Gate]
-    (gates : Finset Gate) (participants : Gate → Finset Party)
-    (root : Gate → Party) (b : ℕ)
-    (hroot : ∀ g ∈ gates, root g ∈ participants g)
-    (harity : ∀ g ∈ gates, (participants g).card ≤ b)
-    (hlifetime : ∀ p, (incidentGates gates participants p).card ≤ b) :
-    DyadicPlacement.DegreeBounded
-      (src gates participants root) (tgt gates participants root) (2 * b * (b - 1)) := by
-  exact degreeBounded_of_card_incidentDistributedLinks_le gates participants root _
-    (fun p ↦ card_incidentDistributedLinks_le gates participants root b hroot harity p
-      (hlifetime p))
-
-end TNLean.PEPS.Approximation.DistributedOperatorContraction
 
 end

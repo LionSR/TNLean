@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.ManyBody.Sites.Support
+import Mathlib.Topology.GDelta.MetrizableSpace
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # A hard truncation whose flat sector enters the low-energy space
@@ -32,6 +31,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 The source paper is unchanged.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 
 open Matrix
@@ -45,7 +46,8 @@ namespace TNLean.MPS.AreaLaw.HardTruncationCutoff
 /-- The actual qubit chain has sites `0, …, K+1`. -/
 abbrev Config (K : ℕ) := Fin (K + 2) → Fin 2
 
-private def bit {K : ℕ} (i : Fin (K + 2)) (σ : Config K) : ℝ := (σ i).val
+/-- The occupation of site `i` as a real number. -/
+def bit {K : ℕ} (i : Fin (K + 2)) (σ : Config K) : ℝ := (σ i).val
 
 private theorem bit_bounds {K : ℕ} (i : Fin (K + 2)) (σ : Config K) :
     0 ≤ bit i σ ∧ bit i σ ≤ 1 := by
@@ -57,18 +59,23 @@ private theorem bit_bounds {K : ℕ} (i : Fin (K + 2)) (σ : Config K) :
 private def oneSite (K : ℕ) (i : Fin (K + 2)) : Matrix (Config K) (Config K) ℂ :=
   diagonal fun σ ↦ (bit i σ : ℂ)
 
-private def boundaryWeight (K : ℕ) (σ : Config K) : ℝ :=
+/-- The diagonal weight of the boundary term on the first two sites. -/
+def boundaryWeight (K : ℕ) (σ : Config K) : ℝ :=
   (1 - bit (0 : Fin (K + 2)) σ / 4) * (1 - bit (1 : Fin (K + 2)) σ)
 
-private def internalWeight (K : ℕ) (j : Fin K) (σ : Config K) : ℝ :=
+/-- The diagonal weight of the `j`-th internal term; the last one averages the final two
+occupations. -/
+def internalWeight (K : ℕ) (j : Fin K) (σ : Config K) : ℝ :=
   if j.val + 1 = K then
     (bit ⟨K, by omega⟩ σ + bit ⟨K + 1, by omega⟩ σ) / 2
   else bit ⟨j.val + 1, by omega⟩ σ
 
-private def boundary (K : ℕ) : Matrix (Config K) (Config K) ℂ :=
+/-- The boundary term as a diagonal matrix. -/
+def boundary (K : ℕ) : Matrix (Config K) (Config K) ℂ :=
   diagonal fun σ ↦ (boundaryWeight K σ : ℂ)
 
-private def internalTerm (K : ℕ) (j : Fin K) : Matrix (Config K) (Config K) ℂ :=
+/-- The `j`-th internal term as a diagonal matrix. -/
+def internalTerm (K : ℕ) (j : Fin K) : Matrix (Config K) (Config K) ℂ :=
   diagonal fun σ ↦ (internalWeight K j σ : ℂ)
 
 /-- The crossing bond is `(I-P₁(0)/4)P₀(1)`; internal bonds are the indicated
@@ -211,7 +218,7 @@ private theorem internal_formula (K : ℕ) (j : Fin K) :
   split_ifs
   · ext σ τ
     simp [oneSite, diagonal_apply, smul_eq_mul, Complex.ofReal_add, Complex.ofReal_div]
-    ring
+    ring_nf
   · ext σ τ
     simp [oneSite, diagonal_apply]
 
@@ -242,8 +249,11 @@ theorem bondTerm_supported (K : ℕ) (i : Fin (K + 1)) :
     · exact oneSite_mem _ _ (by simp only [interval, Finset.mem_filter,
         Finset.mem_univ, true_and, Fin.val_succ]; omega)
 
-private def groundConfig (K : ℕ) : Config K := fun i ↦ if i = 0 then 1 else 0
-private def highConfig (K : ℕ) : Config K := fun _ ↦ 1
+/-- The configuration with a single occupied site at the left end. -/
+def groundConfig (K : ℕ) : Config K := fun i ↦ if i = 0 then 1 else 0
+
+/-- The configuration with every site occupied. -/
+def highConfig (K : ℕ) : Config K := fun _ ↦ 1
 
 private theorem regional_nonneg (K : ℕ) (σ : Config K) : 0 ≤ regionalWeight K σ :=
   Finset.sum_nonneg fun j _ ↦ (internal_bounds K j σ).1

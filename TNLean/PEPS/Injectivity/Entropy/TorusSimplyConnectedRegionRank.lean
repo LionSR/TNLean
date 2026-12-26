@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 
 /-!
@@ -32,14 +35,14 @@ calculation in Theorem 6.9, local source lines 1935–1990 and 2027–2037.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
 /-- The actual open-region matrix of a commuting native closure has the regular

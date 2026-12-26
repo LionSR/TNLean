@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Fixing the exterior coordinates of an MPS
@@ -17,6 +21,8 @@ Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 436–470. This supplies the bond-bound step when product
 replacement separates a chain into consecutive blocks.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 
@@ -39,23 +45,24 @@ def intervalSlice (ψ : EuclideanSpace ℂ (Fin T → Fin q)) (a : ℕ)
 private def prefixMap (a j : ℕ) (hj : j ≤ L) (σ₀ : Fin T → Fin q)
     (x : (v : {v : Fin L // v ∈ interval L 0 j}) → Fin q) :
     (v : {v : Fin T // v ∈ interval T 0 (a + j)}) → Fin q :=
-  fun v ↦ if ha : a ≤ v.1.val then
-    x ⟨⟨v.1.val - a, by have := (mem_interval.mp v.2).2; omega⟩,
-      mem_interval.mpr ⟨Nat.zero_le _, by dsimp only; have := (mem_interval.mp v.2).2; omega⟩⟩
-  else σ₀ v.1
+  fun v ↦ if ha : a ≤ v.val.val then
+    x ⟨⟨v.val.val - a, by have := (mem_interval.mp v.property).2; omega⟩,
+      mem_interval.mpr ⟨Nat.zero_le _,
+        by dsimp only; have := (mem_interval.mp v.property).2; omega⟩⟩
+  else σ₀ v.val
 
 /-- Extend suffix coordinates by the fixed exterior configuration. -/
 private def suffixMap (a j : ℕ) (σ₀ : Fin T → Fin q)
     (x : (v : {v : Fin L // v ∉ interval L 0 j}) → Fin q) :
     (v : {v : Fin T // v ∉ interval T 0 (a + j)}) → Fin q :=
-  fun v ↦ if hb : v.1.val < a + L then
-    x ⟨⟨v.1.val - a, by
-        have := v.2; simp only [mem_interval, Nat.zero_le, true_and] at this; omega⟩,
+  fun v ↦ if hb : v.val.val < a + L then
+    x ⟨⟨v.val.val - a, by
+        have := v.property; simp only [mem_interval, Nat.zero_le, true_and] at this; omega⟩,
       (by
-        have := v.2
+        have := v.property
         simp only [mem_interval, Nat.zero_le, true_and] at this ⊢
         omega)⟩
-  else σ₀ v.1
+  else σ₀ v.val
 
 /-- An interval slice at a local cut is a submatrix at the corresponding full cut. -/
 private theorem cutMatrix_intervalSlice (ψ : EuclideanSpace ℂ (Fin T → Fin q))
@@ -96,7 +103,7 @@ theorem rank_cutMatrix_intervalSlice_le (ψ : EuclideanSpace ℂ (Fin T → Fin 
     (cutMatrix (interval L 0 j) (intervalSlice (L := L) ψ a σ₀)).rank ≤
       (cutMatrix (interval T 0 (a + j)) ψ).rank := by
   rw [cutMatrix_intervalSlice ψ a j hj σ₀]
-  exact Matrix.rank_submatrix_le _ _ _
+  exact Matrix.rank_submatrix_le_of_finite_width _ _ _
 
 /-- The usual cut-rank bound for a full chain also bounds every interval slice. -/
 theorem IsOpenMPS.intervalSlice {D : ℕ}

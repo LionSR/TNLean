@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import Mathlib.Data.Matrix.Basis
+module
+
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.FiniteType
 
 /-!
 # Physical endpoints for string order
@@ -25,6 +31,8 @@ lines 241--276.
 identities for a supplied twist and intertwiner, not the full existential
 Theorem 1. See `docs/paper-gaps/pgwsvc08_string_order_virtual_boundary.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

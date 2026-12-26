@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+module
+
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 
 /-!
 # The approximating state with the pairs on one copy
@@ -21,8 +28,8 @@ blocks with the weights `1` and `μ ≠ 1` with `|μ| = 1`
 (`MPSTensor.nonNormalApproxOverlap_phaseBlockTensor`). This file
 shows that both failures concern only the coefficients. Write `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` and
 `L_j = ∑ₖ (conj(μ_{j,k}^q) / cⱼ) K_{j,k}` for the copy isometry of
-`TNLean.MPS.Preparation.RepeatedBlockSum`, with `K_{j,k}` the isometry placing the bond pairs of
-copy `k` of block `j`. The blocked tensor is `B = ∑ⱼ cⱼ B_j L_jᴴ`, so
+`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`, with `K_{j,k}` the isometry placing the bond
+pairs of copy `k` of block `j`. The blocked tensor is `B = ∑ⱼ cⱼ B_j L_jᴴ`, so
 `B K_{j,k} = μ_{j,k}^q B_j = (μ_{j,k}^q / cⱼ) B L_j`. The partial isometry `V` vanishes on the
 kernel of `B` (`Matrix.polarIso_mul_eq_zero`), hence
 
@@ -75,6 +82,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
   (`eq:fid_err_gen_non_normal`).
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped BigOperators Matrix ComplexOrder
@@ -108,7 +117,6 @@ theorem oneCopyWeight_of_subsingleton (μ : CopyWeights b m) (k : (j : Fin b) �
   have hc : copyNorm μ q j = ‖μ j (k j)‖ ^ q := by
     rw [copyNorm, hsumR, pow_mul', Real.sqrt_sq (by positivity)]
   rw [oneCopyWeight, bntWeight, hsum, hc]
-  have hq : μ j (k j) ^ q ≠ 0 := pow_ne_zero q hμ
   push_cast
   rw [div_pow, mul_div_assoc', ← pow_mul, mul_comm q M, ← pow_mul, mul_comm q M]
   field_simp
@@ -304,7 +312,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (k : (j : Fin b) → Fin (m j)) (q M : ℕ) [NeZero M],
       q ≠ 0 → bntWeight μ (M * q) ≠ 0 →
       1 - ‖nonNormalApproxOverlap (repeatedBlockSum Aj ι μ) q M
@@ -334,7 +342,7 @@ theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (k : (j : Fin b) → Fin (m j)) (q M : ℕ) [NeZero M],
       q ≠ 0 → bntWeight μ (M * q) ≠ 0 →
       1 - ‖nonNormalApproxOverlap (repeatedBlockSum Aj ι μ) q M

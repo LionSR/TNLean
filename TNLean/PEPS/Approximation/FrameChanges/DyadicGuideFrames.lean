@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
 import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Encoded frames of guides
@@ -30,8 +34,8 @@ every sheet.
 
 ## Main results
 
-* `Approximation.isTagHolder_tagHolder`, `Approximation.tagHolder_ne`: at a true vertex the
-  canonical tag holder is an incident label other than the placeholder.
+* `Approximation.isTagHolder_tagHolder`: at a true vertex the canonical tag holder is an incident
+  label other than the placeholder.
 * `Approximation.tagHolder_congr`: guides with the same incident labels at a point have the same
   canonical tag holder there.
 * `Approximation.disjoint_outer_of_disjoint_closedBall`: patches whose closed outer squares are
@@ -51,6 +55,8 @@ every sheet.
   at `n = 1` (lines 669–672). Definition 6.1 `def:frame` and `eq:frame-norm`,
   `05-frames.tex`, lines 71–94.
 -/
+
+@[expose] public section
 
 open Set Metric Matrix
 

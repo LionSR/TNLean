@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridPropagation
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridPropagation
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Uniform physical propagation at prescribed accuracy
@@ -18,6 +21,8 @@ Neither a partition nor any approximate propagator is supplied as input.
 Source: Osborne, arXiv:quant-ph/0508031v2, Figure 2 and equations (12)--(13), and Huang,
 arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -57,7 +62,7 @@ theorem physicalChainPropagator_spec {L q : ℕ} (hq : 1 ≤ q)
   · intro t ht
     have hexp : Real.exp (chainGridLRVelocity * |t| - (r : ℝ) / 2) ≤
         Real.exp (chainGridLRVelocity * T - (r : ℝ) / 2) :=
-      Real.exp_le_exp.mpr (by nlinarith [mul_le_mul_of_nonneg_left ht hv])
+      Real.exp_le_exp.mpr (by linarith [mul_le_mul_of_nonneg_left ht hv])
     have hcoefficient : 0 ≤ (((L - 1) / w : ℕ) : ℝ) * chainGridLRPrefactor := by positivity
     calc
       _ ≤ (((L - 1) / w : ℕ) : ℝ) * chainGridLRPrefactor *

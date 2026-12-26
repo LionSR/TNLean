@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Sequential generation of matrix product states with an ancilla
@@ -75,9 +77,9 @@ representation. Documented in
 
 The deterministic transition scheme (scheme 3, a fixed interaction), stated for
 sites `ℂ^d` with a tag qudit and containing the source's `d = 2` case, is in
-`TNLean.MPS.Preparation.SequentialTransition`, and the theorem on sequential
+`TNLean.MPS.Preparation.Sequential.SequentialTransition`, and the theorem on sequential
 generation without ancilla (lines 1580--1616) is in
-`TNLean.MPS.Preparation.SequentialNoAncilla`.
+`TNLean.MPS.Preparation.Sequential.SequentialNoAncilla`.
 
 ## References
 
@@ -88,6 +90,8 @@ generation without ancilla (lines 1580--1616) is in
 * Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled
   multiqubit states*, arXiv:quant-ph/0501096, eqs. `MPSiso`, `MPS`, `induction`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

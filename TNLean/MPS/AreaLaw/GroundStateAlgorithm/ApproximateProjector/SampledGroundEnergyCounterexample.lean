@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.SpecialFunctions.Exp
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Probability.Kernel.Composition.CompProd
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ground-energy counterexample and ground-line extensions for the sampled projector
@@ -29,6 +38,8 @@ Corollary `c:agsp`, lines 626–649; published Methods correction `Landau2015Pub
    before every normalized vector `Ω` in `groundSpace`.
 -/
 
+@[expose] public section
+
 open ManyBody (IsGapped groundSpace interval mem_interval)
 open Matrix MeasureTheory ProbabilityTheory
 open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator Kronecker
@@ -40,7 +51,10 @@ namespace TNLean.MPS.AreaLaw
 private theorem diagonal_le_smul_one_iff {α : Type*} [DecidableEq α] (f : α → ℝ) (c : ℝ) :
     Matrix.diagonal (fun x ↦ (f x : ℂ)) ≤ ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) ↔ ∀ x, f x ≤ c := by
   have hsub : ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) - Matrix.diagonal (fun x ↦ (f x : ℂ)) =
-      Matrix.diagonal (fun x ↦ ((c - f x : ℝ) : ℂ)) := by ext x y; by_cases h : x = y <;> simp [h]
+      Matrix.diagonal (fun x ↦ ((c - f x : ℝ) : ℂ)) := by ext x y; by_cases h : x = y <;> simp only
+          [Complex.coe_smul, h, Matrix.sub_apply, Matrix.smul_apply, one_apply_eq,
+          Complex.real_smul, mul_one, diagonal_apply_eq, Complex.ofReal_sub, ne_eq,
+          not_false_eq_true, one_apply_ne, smul_zero, diagonal_apply_ne, sub_self]
   rw [Matrix.le_iff, hsub, Matrix.posSemidef_diagonal_iff]; simp [Complex.le_def, sub_nonneg]
 
 private theorem sqrt_finset_sum_le_sum_sqrt {ι : Type*} (s : Finset ι) (f : ι → ℝ)
@@ -62,11 +76,12 @@ private theorem finrank_groundSpace_eq_one_exists_unit_span {n : Type*} [Fintype
     {H : Matrix n n ℂ} {E₀ : ℝ} (hdim : Module.finrank ℂ (groundSpace H E₀) = 1) :
     ∃ Γ : EuclideanSpace ℂ n, ‖Γ‖ = 1 ∧ groundSpace H E₀ = Submodule.span ℂ {Γ} := by
   obtain ⟨v, hv0⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (hdim.symm ▸ one_pos)
-  have hv := (finrank_eq_one_iff_of_nonzero' v hv0).mp hdim
+  have hv := (finrank_eq_one_iff_of_ne_zero' v hv0).mp hdim
   have hvn : 0 < ‖(v : EuclideanSpace ℂ n)‖ := norm_pos_iff.mpr (by simpa using hv0)
   let Γ : EuclideanSpace ℂ n := ((‖(v : EuclideanSpace ℂ n)‖⁻¹ : ℝ) : ℂ) • (v : EuclideanSpace ℂ n)
   refine ⟨Γ, by simp [Γ, norm_smul, inv_mul_cancel₀ hvn.ne'], le_antisymm (fun w hw ↦ ?_)
-    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ((groundSpace H E₀).smul_mem _ v.2)))⟩
+    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
+      ((groundSpace H E₀).smul_mem _ v.property)))⟩
   obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
   refine Submodule.mem_span_singleton.mpr ⟨c * (‖(v : EuclideanSpace ℂ n)‖ : ℂ), ?_⟩
   dsimp only [Γ]; rw [smul_smul, mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hvn.ne',
@@ -138,7 +153,10 @@ theorem counterexampleInteraction_term_even (r : ℕ) (j : Fin r) :
       (1 / 8 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val, by omega⟩ +
         (3 / 4 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val + 1, by omega⟩ := by
   ext σ τ; by_cases h : σ = τ
-  · subst h; simp [counterexampleInteraction, counterexampleBondEnergy, siteNumberOp]
+  · subst h; simp only [Nat.add_one_sub_one, counterexampleInteraction, counterexampleBondEnergy,
+      one_div, even_two, Even.mul_right, ↓reduceIte, Complex.ofReal_add, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_ofNat, Complex.ofReal_natCast, Complex.ofReal_div,
+      diagonal_apply_eq, siteNumberOp, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   · simp [counterexampleInteraction, siteNumberOp, h]
 
 /-- Odd bond term `H_{2 j + 1} = (1 / 2) (1 - N_{2 j + 1}) + (1 / 8) N_{2 j + 2}`. -/
@@ -148,7 +166,11 @@ theorem counterexampleInteraction_term_odd (r : ℕ) (j : Fin r) :
         (1 / 8 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val + 2, by omega⟩ := by
   ext σ τ; have hodd : ¬ Even (2 * j.val + 1) := Nat.not_even_iff_odd.mpr ⟨j.val, rfl⟩
   by_cases h : σ = τ
-  · subst h; simp [counterexampleInteraction, counterexampleBondEnergy, siteNumberOp, hodd]
+  · subst h; simp only [Nat.add_one_sub_one, counterexampleInteraction, counterexampleBondEnergy,
+      one_div, hodd, ↓reduceIte, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_inv,
+      Complex.ofReal_ofNat, Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_natCast,
+      diagonal_apply_eq, siteNumberOp, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
+      one_apply_eq, smul_eq_mul]
   · simp [counterexampleInteraction, siteNumberOp, h]
 
 private theorem counterexampleBondEnergy_bounds (r : ℕ) (i : Fin (2 * r))
@@ -224,7 +246,8 @@ private theorem sum_bond_range (b : ℕ → ℝ) : ∀ r : ℕ, 1 ≤ r →
 private theorem counterexampleInteraction_hamiltonian_eq_diagonal (r : ℕ) (hr : 1 ≤ r) :
     (counterexampleInteraction r).hamiltonian =
       Matrix.diagonal fun σ ↦ (counterexampleTotalEnergy r σ : ℂ) := by
-  ext σ τ; simp only [ManyBody.Interaction.hamiltonian, counterexampleInteraction, Matrix.sum_apply]
+  ext σ τ; simp only [ManyBody.LocalInteraction.hamiltonian, counterexampleInteraction,
+    Matrix.sum_apply]
   by_cases h : σ = τ
   · subst h; simp only [Matrix.diagonal_apply_eq, ← Complex.ofReal_sum]; congr 1
     let b : ℕ → ℝ := fun k ↦ if hk : k < 2 * r + 1 then ((σ ⟨k, hk⟩).val : ℝ) else 0
@@ -246,7 +269,8 @@ private theorem counterexampleInteraction_hamiltonian_eq_diagonal (r : ℕ) (hr 
           simp only [b, show k < 2 * r + 1 by have := (Finset.mem_Ico.mp hk).2; omega, dite_true]
     rw [hIco, show b 0 = ((σ 0).val : ℝ) by simp [b],
       show b (2 * r) = ((σ (Fin.last (2 * r))).val : ℝ) by simp [b]; rfl]; rfl
-  · simp [h]
+  · simp only [Nat.add_one_sub_one, ne_eq, h, not_false_eq_true, diagonal_apply_ne,
+      Finset.sum_const_zero]
 
 /-- Exact total Hamiltonian:
 `H = (r / 2) I + (1 / 8) (N_0 + N_{2 r}) + (1 / 4) ∑_{0 < s < 2 r} N_s`
@@ -260,7 +284,10 @@ theorem counterexampleInteraction_hamiltonian (r : ℕ) (hr : 1 ≤ r) :
           siteNumberOp (2 * r + 1) s := by
   rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr]
   ext σ τ; by_cases h : σ = τ
-  · subst h; simp [counterexampleTotalEnergy, siteNumberOp, Matrix.sum_apply]
+  · subst h; simp only [counterexampleTotalEnergy, one_div, Fin.val_pos_iff, Complex.ofReal_add,
+      Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_sum, diagonal_apply_eq, siteNumberOp, diagonal_add,
+      Matrix.add_apply, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one, Matrix.sum_apply]
   · simp [siteNumberOp, Matrix.sum_apply, h]
 
 /-- The ground state `|0 ⋯ 0⟩` is a unit vector. -/
@@ -281,7 +308,8 @@ private theorem counterexampleTotalEnergy_ge_of_ne_zero (r : ℕ) {σ : Fin (2 *
     · have hmem : s ∈ Finset.univ.filter fun t : Fin (2 * r + 1) ↦ 0 < t.val ∧ t.val < 2 * r :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.pos_of_ne_zero fun h ↦ h0 (Fin.ext h),
           lt_of_le_of_ne (Nat.lt_succ_iff.mp s.isLt) fun h ↦ hlast (Fin.ext h)⟩
-      linarith [Finset.single_le_sum (fun t _ ↦ hnn t) hmem, hnn 0, hnn (Fin.last (2 * r))]
+      linarith only [Finset.single_le_sum (fun t _ ↦ hnn t) hmem, hnn 0, hnn (Fin.last (2 * r)),
+        hs1, hnn, hmem]
 
 /-- Ground space at energy `r / 2` is the line spanned by `|0 ⋯ 0⟩` (`§2`). -/
 theorem groundSpace_counterexampleInteraction (r : ℕ) (hr : 1 ≤ r) :
@@ -440,8 +468,6 @@ theorem integral_counterexampleWordEigenvalue (r m : ℕ) :
   have hbase : (((2 * r + 1 : ℕ) : ℝ))⁻¹ * ((1 - counterexampleOddRate r / 2)⁻¹ *
       ((r : ℝ) * (1 / 2) + ((r + 1 : ℕ) : ℝ) * 1)) = 1 := by
     rw [h1p]; push_cast
-    have : (2 : ℝ) * r + 1 ≠ 0 := by positivity
-    have : (3 : ℝ) * r + 2 ≠ 0 := by positivity
     field_simp; ring
   rw [hbase, one_pow]
 
@@ -495,12 +521,14 @@ theorem counterexampleDecayFactor_sq_le (r : ℕ) (hr : 1 ≤ r) :
     linarith
   have hnum : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 := by
-    have : (1 / 6 : ℝ) ≤ counterexampleOddRate r * (1 - counterexampleOddRate r) := by nlinarith
-    nlinarith [show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
+    have : (1 / 6 : ℝ) ≤ counterexampleOddRate r * (1 - counterexampleOddRate r) := by
+      nlinarith only [hp_hi, hp_lo]
+    nlinarith only [this, show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
   have hfrac : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 /
-        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith)).mpr (by linarith)
-  linarith
+        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi, hp_lo])).mpr (by
+            linarith only [hp_hi, hp_lo, hnum])
+  linarith only [hfrac]
 
 /-- Non-concentration of `sampledProjector` on the counterexample: whenever `⟨Γ, A Γ⟩ = 1`,
 `P(‖K - A‖ ≤ 1 / (2 r + 1)) ≤ √(2 ℓ) (95 / 96)^{m / 2}` (`eq:lvv_sampling_failure`). -/
@@ -538,12 +566,12 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
         rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs],
         ← hinner]
       exact (norm_inner_le_norm _ _).trans ((mul_le_mul_of_nonneg_left
-        (Entropy.norm_toEuclideanLin_le M _) (norm_nonneg _)).trans_eq
+        (Matrix.norm_toEuclideanLin_apply_le M _) (norm_nonneg _)).trans_eq
         (by rw [norm_counterexampleGroundVector]; ring))
     have hhalf : 1 / ((2 * r + 1 : ℕ) : ℝ) ≤ 1 / 2 :=
       one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast (show 2 ≤ 2 * r + 1 by omega))
     rw [show (Real.sqrt 2)⁻¹ = Real.sqrt (1 / 2) by rw [one_div, Real.sqrt_inv]]
-    exact Real.sqrt_le_sqrt (by linarith [(abs_le.mp (hdiff.trans hω)).1])
+    exact Real.sqrt_le_sqrt (by linarith only [(abs_le.mp (hdiff.trans hω)).1, hω, hdiff, hhalf])
   have hint_le : ∫ ω, Real.sqrt (Y ω) ∂sampleMeasure ℓ m (2 * r + 1) ≤
       Real.sqrt (ℓ : ℝ) * counterexampleDecayFactor (counterexampleOddRate r) ^ m := by
     refine (integral_mono (g := fun ω ↦ (Real.sqrt (ℓ : ℝ))⁻¹ * ∑ t : Fin ℓ, Real.sqrt (Z (ω t)))
@@ -561,7 +589,8 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
     field_simp; exact (Real.sq_sqrt hℓpos.le).symm
   have hα0 : 0 ≤ counterexampleDecayFactor (counterexampleOddRate r) := by
     obtain ⟨hp0, hph, _⟩ := counterexampleOddRate_bounds r
-    exact div_nonneg (by linarith [div_nonneg hp0 (Real.sqrt_nonneg 2)]) (Real.sqrt_nonneg _)
+    exact div_nonneg
+        (by linarith only [div_nonneg hp0 (Real.sqrt_nonneg 2), hp0, hph]) (Real.sqrt_nonneg _)
   have hα_pow : counterexampleDecayFactor (counterexampleOddRate r) ^ m ≤
       (95 / 96 : ℝ) ^ ((m : ℝ) / 2) :=
     (pow_le_pow_left₀ hα0 ((Real.le_sqrt hα0 (by norm_num)).mpr
@@ -637,11 +666,12 @@ theorem tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero
     (Real.sqrt_le_sqrt (show 2 * (ℓ r : ℝ) ≤
       (2 * max C 0) * (((2 * r + 1 : ℕ) : ℝ) ^ d) ^ 2 by
         have := (hℓpoly r hr).trans (mul_le_mul_of_nonneg_right (le_max_left C 0) (by positivity))
-        nlinarith [le_max_right C 0])).trans_eq
+        nlinarith only [le_max_right C 0, hpow1, this])).trans_eq
       (by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)])
   have hexp_le : (95 / 96 : ℝ) ^ ((m r : ℝ) / 2) ≤ Real.exp (-(a * ((2 * r + 1 : ℕ) : ℝ))) :=
     (Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num)
-      (show c * ((2 * r + 1 : ℕ) : ℝ) / 2 ≤ (m r : ℝ) / 2 by linarith [hmlin r hr])).trans_eq
+      (show c * ((2 * r + 1 : ℕ) : ℝ) / 2 ≤ (m r : ℝ) / 2 by
+          linarith only [hmlin r hr, hmlin, hr])).trans_eq
       (by rw [Real.rpow_def_of_pos (by norm_num)]; congr 1; dsimp only [a]; ring)
   refine (measureReal_norm_sampledProjector_sub_le_counterexample r (ℓ r) (m r) hr (A r)
     (hA r)).trans ((mul_le_mul hsqrt_le hexp_le (by positivity) (by positivity)).trans_eq ?_)
@@ -683,9 +713,10 @@ theorem operatorSchmidtRank_cutOperator_sampledProjector_le {L q ℓ m u : ℕ}
       (sampledProjector Φ E₀ I) = (((powerNormalization L E₀ ^ m * (ℓ : ℝ)⁻¹ : ℝ) : ℂ)) •
         ∑ t : Fin ℓ, ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k)
           (bondComplementWord Φ (I t)) := by
-    ext x y; simp [sampledProjector, ManyBody.cutOperator, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul,
-      Finset.mul_sum, mul_assoc]
+    ext x y; simp only [ManyBody.cutOperator, sampledProjector, reindex_apply, submatrix_apply,
+        Matrix.smul_apply, Matrix.sum_apply, Complex.real_smul, Complex.ofReal_inv,
+        Complex.ofReal_natCast, Finset.mul_sum, Complex.ofReal_pow, Complex.ofReal_mul, smul_eq_mul,
+        mul_assoc]
   rw [hcut]
   exact (Matrix.operatorSchmidtRank_smul_le _ _).trans
     ((Matrix.operatorSchmidtRank_sum_le Finset.univ _).trans ((Finset.sum_le_sum fun t _ ↦
@@ -716,32 +747,34 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
   intro m ℓ u
   obtain ⟨Γ, hΓ, hspan⟩ := finrank_groundSpace_eq_one_exists_unit_span hdim
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΓ hspan
-  have hQpos : 0 < Q := by linarith
+  have hQpos : 0 < Q := by linarith only [hQ]
   have hη : 0 < 1 / Q := one_div_pos.mpr hQpos
   have hCm1 : 1 ≤ powerNormalization L E₀ ^ m :=
-    one_le_pow₀ (one_le_powerNormalization hE₀ (by linarith))
+    one_le_pow₀ (one_le_powerNormalization hE₀ (by linarith only [hE₀L]))
   have hCsq : (powerNormalization L E₀ ^ m) ^ 2 ≤ (L : ℝ) ^ 2 * Q ^ (2 * E₀ / Δ) := by
     simpa [← pow_mul, Nat.mul_comm] using powerNormalization_pow_two_mul_ceil_le hE₀ hE₀L hΔ hQ
   have hR_le : 2 * (powerNormalization L E₀ ^ m + 1) ^ 2 +
       2 * (powerNormalization L E₀ ^ m + 1) * (1 / Q) / 3 ≤
       10 * ((L : ℝ) ^ 2 * Q ^ (2 * E₀ / Δ)) := by
-    have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by linarith)
+    have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by
+        linarith only [hCm1])
       (div_le_one_of_le₀ hQ hQpos.le)
-    nlinarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by nlinarith]
+    linarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by
+        nlinarith only [hCm1]]
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 :=
     one_le_pow₀ (Nat.one_le_cast.mpr (Nat.pos_of_neZero L) : (1 : ℝ) ≤ L)
   have hℓ_bound : (2 * (powerNormalization L E₀ ^ m + 1) ^ 2 +
       2 * (powerNormalization L E₀ ^ m + 1) * (1 / Q) / 3) / (1 / Q) ^ 2 *
         Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) ≤ ℓ := by
     have hlog0 : 0 ≤ Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) := Real.log_nonneg (by
-      nlinarith [one_le_pow₀ (show (1 : ℝ) ≤ q by exact_mod_cast hq) (n := L)])
+      nlinarith only [one_le_pow₀ (show (1 : ℝ) ≤ q by exact_mod_cast hq) (n := L), hq, hL3])
     rw [show (1 / Q) ^ 2 = (Q ^ 2)⁻¹ by rw [_root_.one_div_pow, one_div], div_inv_eq_mul]
     have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hR_le (sq_nonneg Q)) hlog0
     exact hmul.trans ((Nat.le_ceil _).trans (by simp [ℓ, sampledProjectorEnergyWordCount]))
   have hpos : 0 < (sampleMeasure ℓ m L).real
       {I | ‖sampledProjector Φ E₀ I - powerProjector Φ.hamiltonian L E₀ m‖ < 1 / Q ∧
         ∀ k j, letterCount (I k) j ≤ sampledProjectorLetterBound L ℓ m} :=
-    lt_of_lt_of_le (by rw [sub_pos, div_lt_one (by positivity)]; linarith)
+    lt_of_lt_of_le (by rw [sub_pos, div_lt_one (by positivity)]; linarith only [hL3])
       (one_sub_le_measureReal_sampledProjector Φ h0 h1 hΓ hgap hspan hΔ m hη
         (ℓ := ℓ) (κ := sampledProjectorLetterBound L ℓ m) hℓ_bound (Nat.le_ceil _))
   obtain ⟨I, hKA, hcount_le⟩ := nonempty_of_measureReal_ne_zero hpos.ne'
@@ -791,7 +824,7 @@ theorem exists_sampled_errorReduction_groundLine {L q : ℕ} [NeZero L] (hq : 1 
             IsViableMPS Ω (ℓ * D * s) (D * max 1 b) δ
               (errorReductionSet Finset.univ A S) := by
   intro Q m ℓ u D
-  have hQ : 1 ≤ Q := by dsimp only [Q]; rw [one_le_div hδ]; linarith
+  have hQ : 1 ≤ Q := by dsimp only [Q]; rw [one_le_div hδ]; linarith only [hδ1]
   obtain ⟨hℓpos, I, hKA, hcount, hosr, hline⟩ :=
     exists_sampledProjector_joint_groundLine hq Φ h0 h1 hgap hdim hΔ hQ
   refine ⟨hℓpos, I, (show 1 / Q = δ / 8 by dsimp only [Q]; field_simp) ▸ hKA, hcount, hosr,

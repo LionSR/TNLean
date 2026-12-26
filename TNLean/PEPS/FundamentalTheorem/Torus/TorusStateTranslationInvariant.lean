@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
-import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 
 /-!
 # Translation-invariant torus states have orientation-uniform bond dimensions
@@ -24,7 +27,7 @@ Transitivity of torus translations on each orientation class then gives one
 horizontal and one vertical dimension.
 
 The repeated injective tensor representing the same state is constructed in
-`TNLean.PEPS.TorusCommonTensor` when both torus periods are at least three,
+`TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensor` when both torus periods are at least three,
 as in the source's simple square lattice. The derivation is recorded in
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
@@ -36,12 +39,14 @@ as in the source's simple square lattice. The derivation is recorded in
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A torus PEPS represents a translation-invariant state when every state

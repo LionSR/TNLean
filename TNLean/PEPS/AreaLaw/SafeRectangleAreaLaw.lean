@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
 import QICLean.ManyBody.Sites.Template.CutBoundary
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
 
 /-!
 # Linear entropy bounds for safe rectangles
@@ -30,6 +34,8 @@ the safe-box entropy at lines 590–594, and the recurrence
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 section InitialBufferReal
 
@@ -222,7 +228,7 @@ theorem exists_initialBuffer_and_real_boxEntropy_recurrence
       exact (hlinear d hd0 Λ h hh hhJ E₀ Ω hΩ hgap hspan A Q hclear).trans
         (mul_le_mul_of_nonneg_left (by exact_mod_cast hQ) hK)
     have hden : 1 ≤ (2 * (c : ℝ) + 5) ^ 2 := by
-      nlinarith [sq_nonneg (c : ℝ), show (0 : ℝ) ≤ c from Nat.cast_nonneg c]
+      linarith [sq_nonneg (c : ℝ), show (0 : ℝ) ≤ c from Nat.cast_nonneg c]
     have hp0 : 0 ≤ p₀ := by dsimp [p₀]; positivity
     have hp1 : p₀ ≤ 1 := by
       change 1 / (2 * (c : ℝ) + 5) ^ 2 ≤ 1
@@ -233,7 +239,7 @@ theorem exists_initialBuffer_and_real_boxEntropy_recurrence
       add_nonneg (mul_nonneg (by linarith) (sq_nonneg _))
         (mul_nonneg (div_nonneg hp0 (by norm_num)) (by positivity))
     have hM' : (1 : ℝ) ≤ M := by exact_mod_cast hM
-    have hMsq : (M : ℝ) ≤ (M : ℝ) ^ 2 := by nlinarith
+    have hMsq : (M : ℝ) ≤ (M : ℝ) ^ 2 := by nlinarith only [hM']
     calc
       F (M * r) ≤ K * (↑(M * r) : ℝ) := hFle _
       _ = K * (M : ℝ) * (r : ℝ) := by push_cast; ring

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
@@ -24,27 +27,22 @@ lower and middle chords with its top and middle internal references.
 See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (3 < height)]
-local instance chargePairWidthTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance chargePairWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance chargePairHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
-private abbrev R (v : X) := verticalTwoPlaquetteRegion v
-private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).1
-private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).1
-private abbrev A (a : G → G → G → G → Fin d → ℂ) :=
-  torusIncidentSite (width := width) (height := height) a
+local notation "R" => verticalTwoPlaquetteRegion
+local notation:max "e₀" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 0)
+local notation:max "e₁" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 1)
+local notation "A" => torusIncidentSite (width := width) (height := height)
 
 /-- One unitary on the actual six original spins prepares the literal correlated
 charge-pair insertion, uniformly in all crossing labels. The tree, root, local
@@ -66,12 +64,12 @@ theorem IsGIsometric.exists_unitary_torusPhysicalChargePairCreation
     (fun w => ha.isGIsometric_torusIncidentSite w) (verticalTwoPlaquetteRegion v)
     (verticalTwoPlaquetteTree v) (verticalTwoPlaquetteTree_le v)
     (verticalTwoPlaquetteTree_isTree v) (verticalTwoPlaquetteIso v 0)
-    (verticalTwoPlaquetteCycleBond v 0).1 (verticalTwoPlaquetteCycleBond v 1).1 hne χ hχ p
+    (verticalTwoPlaquetteCycleBond v 0).val (verticalTwoPlaquetteCycleBond v 1).val hne χ hχ p
   refine ⟨W, hW, fun θ => ?_⟩
   have hinput := regularChargePairOpenRegionMatrix_one_eq_openRegionWeight
     (torusIncidentSite (width := width) (height := height) a)
     (fun w => (ha.isGIsometric_torusIncidentSite w).toIsGInjective)
     (verticalTwoPlaquetteRegion v)
-    (verticalTwoPlaquetteCycleBond v 0).1 (verticalTwoPlaquetteCycleBond v 1).1 θ
+    (verticalTwoPlaquetteCycleBond v 0).val (verticalTwoPlaquetteCycleBond v 1).val θ
   exact (congrArg (fun ψ => W *ᵥ ψ) hinput).symm.trans (hact θ)
 end TNLean.PEPS

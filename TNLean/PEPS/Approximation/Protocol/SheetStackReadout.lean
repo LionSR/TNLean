@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The final reference vector `Ω ⊗ Ξ`
@@ -16,9 +19,9 @@ trivial tags, and the other reference factors form the vector `Ξ` of registers 
 (`06-geometry.tex`, lines 669–681).
 
 This file computes the final regrouping `EncodedFrame.readoutCircuit` of
-`TNLean.PEPS.Approximation.SheetStackReadoutCircuit` on the reference vector of a sheet stack.
-After the regrouping, the physical-private readout of the reference vector is `Ω ⊗ Ξ`, where `Ξ`
-is the vector of the private registers (`EncodedFrame.readoutPrivateRef`), of the norm of the
+`TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit` on the reference vector of a sheet
+stack. After the regrouping, the physical-private readout of the reference vector is `Ω ⊗ Ξ`, where
+`Ξ` is the vector of the private registers (`EncodedFrame.readoutPrivateRef`), of the norm of the
 reference vector of the other sheets (`EncodedFrame.physicalReadout_readoutCircuit_stackRef`).
 With the total hole count of the other sheets at most `C L³` this norm is between `1 - C L⁻⁵⁷`
 and `1` (`EncodedFrame.exists_readoutCircuit_norm`). For a protocol, the physical-private readout
@@ -38,6 +41,8 @@ of the final memory, read on the configurations of the square, is the readout of
   `06-geometry.tex`, lines 39–51 (the final reference `Ω ⊗ Ξ` and the physical outputs) and
   653–681 (the frozen-hole count, the main reference at level one and the discarded factors).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

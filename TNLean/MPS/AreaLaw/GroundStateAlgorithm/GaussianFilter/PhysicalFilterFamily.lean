@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalGaussian
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
 import QICLean.Spectral.Filter.Gaussian.ApproximateEnergy
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalGaussian
 import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # A finite family of ground filters from a positive nearest-neighbour chain
@@ -24,6 +27,8 @@ The construction uses Huang, arXiv:1406.6355v6, Section 5.4, Lemmas 18--19,
 in place of the energy-dependent power sampler of LVV; see
 `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

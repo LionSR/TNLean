@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBS
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
@@ -19,6 +21,8 @@ and the geometric one-particle state on an open interval.
 - Bachmann and Nachtergaele, arXiv:1112.4097, Section II,
 equations (4), (6)–(8); arXiv:1212.3718, Section 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -103,8 +107,8 @@ theorem groundSpace_pvbs_intersection (q : ℂ) (N : ℕ) :
 vacuum-particle superposition. This uses the existing general interval iteration. -/
 theorem contiguous_mem_groundSpace_pvbs {N : ℕ} (q : ℂ) (hN : 2 ≤ N)
     {v : NSiteSpace (Fin 2) N}
-    (hv : ∀ (s : ℕ) (hs : s + 2 ≤ N) (τ : Cfg 2 N),
-      contiguousRestrictₗ s 2 hs τ v ∈ groundSpace (pvbsTensor q) 2) :
+    (hv : ∀ s : ℕ, s + 2 ≤ N → ∀ τ : Cfg 2 N,
+      contiguousRestrictₗ s 2 τ v ∈ groundSpace (pvbsTensor q) 2) :
     v ∈ groundSpace (pvbsTensor q) N := by
   apply contiguous_mem_of_restriction_intersection_submodules
     (fun n => groundSpace (pvbsTensor q) n) (by omega) hN ?_ hv

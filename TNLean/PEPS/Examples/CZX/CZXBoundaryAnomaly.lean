@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
+module
+
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # CZX: the boundary symmetry of the CZX PEPS carries the nontrivial three-cocycle
@@ -60,6 +67,8 @@ boundary. Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
   blocked generator.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix ScalarCohomology
@@ -96,8 +105,23 @@ theorem pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor :
     pairTwist czxPhaseGate (czxPhaseGate.map (starRingEnd ℂ))
         (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
           (CZXCompression.reviewCZXTensor.blockOp 2)) = -CZX.tensor := by
+  have hphase (a b : Fin 2) :
+      (![1, Complex.I, Complex.I, -1] : Fin 4 → ℂ) (finProdFinEquiv (m := 2) (n := 2) (a, b)) =
+        Complex.I ^ (a.val + b.val) := by
+    fin_cases a <;> fin_cases b <;> simp [finProdFinEquiv]
+  have hz (a b : Fin 2) (h : a ≠ b.rev) : CZXCompression.reviewCZXTensor (a, b) = 0 := by
+    ext l r
+    rw [CZXCompression.reviewCZXTensor_apply, ite_eq_right_iff.2 fun h' ↦ absurd h'.1 h]
+    rfl
+  have hsite (a b : Fin 2) : CZX.decoratedSiteTensor (a, b) =
+      ((-1 : ℂ) ^ a.val) • CZXCompression.reviewCZXTensor (a, b) := by
+    ext l r
+    rw [Matrix.smul_apply, CZXCompression.reviewCZXTensor_apply]
+    fin_cases a <;> fin_cases b <;> fin_cases l <;> fin_cases r <;>
+      simp [CZX.decoratedSiteTensor, Fin.rev]
   funext ⟨i, j⟩
-  ext l r
+  obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective i
+  obtain ⟨⟨c, d⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective j
   have hb : ∀ p q : Fin 4,
       reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
           (CZXCompression.reviewCZXTensor.blockOp 2) (p, q) =
@@ -107,13 +131,18 @@ theorem pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor :
             ((finProdFinEquiv (m := 2) (n := 2)).symm q).2) := by
     intro p q
     simp [reindexPhysical]
-  simp only [pairTwist, czxPhaseGate, Matrix.map_apply, Matrix.diagonal_apply, ite_smul,
-    zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.smul_apply, Pi.neg_apply,
-    Matrix.neg_apply, CZX.tensor_apply_pair, hb]
-  fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-    simp [Matrix.sum_apply, Fin.sum_univ_four, Matrix.mul_apply, Fin.sum_univ_two,
-      CZXCompression.reviewCZXTensor_apply, CZX.decoratedSiteTensor, Fin.rev, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, Complex.conj_I]
+  simp only [pairTwist, czxPhaseGate, Matrix.map_apply, Matrix.diagonal_apply,
+    apply_ite (starRingEnd ℂ), map_zero, ite_smul, zero_smul, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true, Pi.neg_apply, CZX.tensor_apply_pair, hb, Equiv.symm_apply_apply,
+    hphase, hsite]
+  by_cases h₁ : a = c.rev
+  · by_cases h₂ : b = d.rev
+    · subst h₁ h₂
+      rw [smul_mul_smul_comm, ← neg_smul, smul_smul]
+      congr 1
+      fin_cases c <;> fin_cases d <;> simp [Fin.rev, Complex.conj_I]
+    · simp [hz b d h₂]
+  · simp [hz a c h₁]
 
 /-- The sign character `x ↦ (-1)^x` of `ℤ₂`. -/
 def czxSign (x : Multiplicative (ZMod 2)) : ℂ := if Multiplicative.toAdd x = 0 then 1 else -1
@@ -165,11 +194,10 @@ private theorem twistedFamily_tensor_eq (g : Multiplicative (ZMod 2)) :
     simp [czxSign]
 
 private theorem twistedFamily_isNormalRepresentation :
-    twistedFamily.IsNormalRepresentation := by
-  have h := IsNormalRepresentation.withTensor_smul (F := CZX.family)
+    twistedFamily.IsNormalRepresentation :=
+  IsNormalRepresentation.withTensor_smul (F := CZX.family)
     (T := twistedFamily.tensor) CZX.family_isNormalRepresentation czxSign_mul czxSign_ne_zero
     twistedFamily_tensor_eq
-  exact h
 
 /-- **The CZX boundary family is a normal representation of `ℤ₂`**: both tensors are normal
 and the blocked operators satisfy `O_g O_h = O_{gh}` on every nonempty chain.

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
-import QICLean.Spectral.Filter.Gaussian.Quadrature
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
+public import QICLean.Spectral.Filter.Gaussian.Quadrature
 
 /-!
 # Explicit scalar parameters for approximate-energy Gaussian filtering
@@ -17,6 +19,8 @@ These are conservative supporting choices for Huang, arXiv:1406.6355v6, Section 
 equations (19)--(22) and Lemmas 18--19. No assertion of the source's sharper gap dependence
 or printed constants is made.
 -/
+
+@[expose] public section
 
 open scoped NNReal
 
@@ -60,13 +64,12 @@ noncomputable def huangFilterRankBound (q : ℕ) (c Delta : ℝ) (L : ℕ) : ℕ
 Huang, Section 5.4, supporting precision choice for Lemmas 18--19. -/
 theorem huangFilterEta_bounds {c : ℝ} (hc : 0 < c) (L : ℕ) :
     0 < huangFilterEta c L ∧ huangFilterEta c L < 1 / 64 := by
-  have hL : 0 ≤ (L : ℝ) := Nat.cast_nonneg L
   have hden : 0 < 64 * (c + L + 1) := by positivity
   constructor
   · exact div_pos hc hden
   · dsimp only [huangFilterEta]
     rw [div_lt_div_iff₀ hden (by norm_num : (0 : ℝ) < 64)]
-    nlinarith
+    linarith
 
 /-- The logarithmic spectral scale is at least eight; Huang, Section 5.4, equation (19). -/
 theorem huangFilterScale_ge_eight {c : ℝ} (hc : 0 < c) (L : ℕ) :
@@ -118,7 +121,7 @@ theorem huangFilterTime_tail_le {c Delta : ℝ} (hc : 0 < c) (hDelta : 0 < Delta
     apply Real.exp_le_exp.mpr
     rw [div_le_iff₀ (by positivity : 0 < 2 * v)]
     dsimp only [huangFilterTime] at *
-    nlinarith
+    linarith
   have hη := huangFilterEta_bounds hc L
   calc
     _ ≤ 2 * Real.exp (-s) := mul_le_mul_of_nonneg_left hexp (by norm_num)
@@ -134,7 +137,6 @@ theorem huangFilterVariance_suppression_le {c Delta : ℝ}
     Real.exp (-(huangFilterVariance c Delta L : ℝ) * Delta ^ 2 / 8) ≤
       huangFilterEta c L := by
   rw [huangFilterVariance_coe hc]
-  have hDelta2 : Delta ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hDelta)
   have hcancel : -(huangFilterScale c L / Delta ^ 2) * Delta ^ 2 / 8 =
       -Real.log (1 / huangFilterEta c L) - 1 := by
     dsimp only [huangFilterScale]
@@ -179,7 +181,7 @@ theorem huangEnergyMesh_accuracy {c Delta E E₀ : ℝ} (hc : 0 < c) (hDelta : 0
     field_simp
   rw [heq]
   apply (div_le_one (by positivity : 0 < (huangFilterScale c L + 1) ^ 2)).mpr
-  nlinarith
+  nlinarith only
 
 /-- The final overlap loss fits the prescribed inverse-length precision.
 Huang, Section 5.4, supporting error budget for Lemmas 18--19. -/

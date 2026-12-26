@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+module
+
+public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
 import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
@@ -17,6 +19,8 @@ an explicit coordinate restriction as a left inverse. The constructed object
 is the existing graph PEPS tensor, so its parent is the existing positive
 regional parent rather than a replacement definition.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -31,7 +35,7 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 /-- Forget endpoint polarity after locating its unique incident graph edge. -/
 def graphEndpointIncident (v : V)
     (p : IncidentEndpoint (graphEdgeTail (Γ := Γ)) graphEdgeHead v) : IncidentEdge Γ v :=
-  ⟨p.1.1, by
+  ⟨p.val.1, by
     rcases p with ⟨⟨e, b⟩, hp⟩
     cases b
     · exact Or.inl hp
@@ -44,11 +48,11 @@ omit [Fintype V] [DecidableRel Γ.Adj] in
     graphIncidentEndpoint v (graphEndpointIncident v p) = p := by
   rcases p with ⟨⟨e, b⟩, hp⟩
   cases b
-  · have ht : e.1.1 = v := hp
+  · have ht : e.val.1 = v := hp
     apply Subtype.ext
     simp [graphIncidentEndpoint, graphEndpointIncident, ht]
-  · have hh : e.1.2 = v := hp
-    have ht : e.1.1 ≠ v := by rw [← hh]; exact ne_of_lt e.2.1
+  · have hh : e.val.2 = v := hp
+    have ht : e.val.1 ≠ v := by rw [← hh]; exact ne_of_lt e.property.1
     apply Subtype.ext
     simp [graphIncidentEndpoint, graphEndpointIncident, ht]
 

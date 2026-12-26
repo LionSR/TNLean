@@ -3,8 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusion
 
 /-!
@@ -46,6 +47,8 @@ verification record, not a source.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- the `ℤ/n` three-cocycle formula from
   which the anomalous `ℤ/3` tensor is built
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

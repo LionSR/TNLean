@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 
 /-!
 # Arbitrary-dimensional non-invertible QCA support-algebra covariance
@@ -30,6 +31,8 @@ and instantiating on `SpinChain.QuasiLocalAlgebra` recovers non-invertible two-s
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, equation `RR2x`, lines 1251--1266.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2328.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise
 open SpinSystem
@@ -223,9 +226,6 @@ private lemma embeddedSupportAlgebraOn_eq_adjoin (hγ : N.PropagatesWithin γ �
     by rintro ⟨B, i, j, rfl⟩
        exact ⟨_, ⟨_, ⟨hγ.localRestrictionTo hΩ B, ⟨B, rfl⟩, rfl⟩, i, j, rfl⟩,
          hslice B i j⟩⟩
-private lemma subset_union_sdiff_target (Λ Δ 𝓝 : Finset V) :
-    Λ + 𝓝 ⊆ Δ ∪ ((Λ + 𝓝) \ Δ) := by
-  rw [Finset.union_sdiff_self_eq_union]; exact Finset.subset_union_right
 
 /-- Canonical embedded support algebra
 \(\operatorname{Spp}(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta))\subseteq\mathcal A(\Delta)\)
@@ -233,7 +233,7 @@ private lemma subset_union_sdiff_target (Λ Δ 𝓝 : Finset V) :
 noncomputable def embeddedSupportAlgebra (hγ : N.PropagatesWithin γ 𝓝)
     (Λ Δ : Finset V) : StarSubalgebra ℂ 𝒜 :=
   hγ.embeddedSupportAlgebraOn Λ Δ ((Λ + 𝓝) \ Δ) Finset.disjoint_sdiff
-    (subset_union_sdiff_target Λ Δ 𝓝)
+    le_sup_sdiff
 
 omit [AddCommGroup V] [Nonempty α] in
 private lemma bipartiteSlice_localInclusion_union_right {Δ Γ₀ Γ : Finset V}
@@ -270,7 +270,7 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     (Finset.mem_union.mp (hΩ (Finset.mem_sdiff.mp hx).1)).resolve_left (Finset.mem_sdiff.mp hx).2
   have hloc (B : LocalAlgebra (fun _ : V ↦ α) Λ) :
       hγ.localRestrictionTo hΩ B = localInclusion (Finset.union_subset_union_right hsub)
-        (hγ.localRestrictionTo (subset_union_sdiff_target Λ Δ 𝓝) B) :=
+        (hγ.localRestrictionTo le_sup_sdiff B) :=
     N.embed_injective (Δ ∪ Γ) <| by
       rw [N.embed_localInclusion, hγ.embed_localRestrictionTo, hγ.embed_localRestrictionTo]
   unfold embeddedSupportAlgebra embeddedSupportAlgebraOn; congr 1; apply le_antisymm
@@ -280,7 +280,7 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     rw [hloc B, bipartiteSlice_localInclusion_union_right Finset.disjoint_sdiff hΔΓ hsub]
     split_ifs
     · exact Matrix.bipartite_slice_mem_left_support_algebra
-        ((hγ.localRestrictionTo (subset_union_sdiff_target Λ Δ 𝓝)).range.map
+        ((hγ.localRestrictionTo le_sup_sdiff).range.map
           (bipartiteLocalAlgebraEquiv Finset.disjoint_sdiff).toStarAlgHom)
         ⟨hγ.localRestrictionTo _ B, ⟨B, rfl⟩, rfl⟩ _ _
     · exact zero_mem _
@@ -488,9 +488,9 @@ theorem homEmbeddedSupportAlgebra_map_quasiLocalTranslation_two
     {γ : QuasiLocalAlgebra α →⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hγ : (quasiLocalNet α).PropagatesWithin γ (Finset.Icc (-1) 1))
     (hcov : (quasiLocalNet α).TranslationCovariant γ) (y : ℤ) :
-    (homEmbeddedSupportAlgebra hγ y).map (quasiLocalTranslation α 2).toStarAlgHom =
+    (homEmbeddedSupportAlgebra hγ y).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
       homEmbeddedSupportAlgebra hγ (y + 2) := by
-  rw [show quasiLocalTranslation α 2 = (quasiLocalNet α).translate 2 from rfl]
+  rw [show quasiLocalTranslation ℤ α 2 = (quasiLocalNet α).translate 2 from rfl]
   obtain ⟨x, rfl | rfl⟩ := Int.even_or_odd' y
   · rw [homEmbeddedSupportAlgebra_even, show 2 * x + 2 = 2 * (x + 1) by ring,
       homEmbeddedSupportAlgebra_even, hγ.embeddedSupportAlgebra_map_translate hcov 2]
@@ -564,7 +564,7 @@ from the non-invertible homomorphism covariance theorem (SW lines 1199--1226; GN
 lines 1251--1266; Cirac et al., arXiv:1703.09188, lines 2292--2298). -/
 theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (y : ℤ) :
-    (embeddedSupportAlgebra hω y).map (quasiLocalTranslation α 2).toStarAlgHom =
+    (embeddedSupportAlgebra hω y).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
       embeddedSupportAlgebra hω (y + 2) := by
   rw [← homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra hω y,
     ← homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra hω (y + 2)]
@@ -576,7 +576,7 @@ theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two
 -/
 theorem embeddedEvenSupportAlgebra_map_quasiLocalTranslation_two
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
-    (embeddedEvenSupportAlgebra hω x).map (quasiLocalTranslation α 2).toStarAlgHom =
+    (embeddedEvenSupportAlgebra hω x).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
       embeddedEvenSupportAlgebra hω (x + 1) := by
   have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x)
   rwa [embeddedSupportAlgebra_even, show 2 * x + 2 = 2 * (x + 1) by ring,
@@ -587,25 +587,17 @@ theorem embeddedEvenSupportAlgebra_map_quasiLocalTranslation_two
 lines 1251--1266). -/
 theorem embeddedOddSupportAlgebra_map_quasiLocalTranslation_two
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
-    (embeddedOddSupportAlgebra hω x).map (quasiLocalTranslation α 2).toStarAlgHom =
+    (embeddedOddSupportAlgebra hω x).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
       embeddedOddSupportAlgebra hω (x + 1) := by
   have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x + 1)
   rwa [embeddedSupportAlgebra_odd, show 2 * x + 1 + 2 = 2 * (x + 1) + 1 by ring,
     embeddedSupportAlgebra_odd] at h
 
-/-- Even parity specialization \(\tau_2(\mathcal R_{2x})=\mathcal R_{2x+2}\) of
-`embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
-theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_even
-    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
-    (embeddedSupportAlgebra hω (2 * x)).map (quasiLocalTranslation α 2).toStarAlgHom =
-      embeddedSupportAlgebra hω (2 * x + 2) :=
-  embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x)
-
 /-- Odd parity specialization \(\tau_2(\mathcal R_{2x+1})=\mathcal R_{2x+3}\) of
 `embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
 theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_odd
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
-    (embeddedSupportAlgebra hω (2 * x + 1)).map (quasiLocalTranslation α 2).toStarAlgHom =
+    (embeddedSupportAlgebra hω (2 * x + 1)).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
       embeddedSupportAlgebra hω (2 * x + 3) := by
   have h := embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x + 1)
   rwa [show 2 * x + 1 + 2 = 2 * x + 3 by ring] at h

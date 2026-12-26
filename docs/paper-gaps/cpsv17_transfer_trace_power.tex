@@ -182,20 +182,17 @@ characteristic polynomial splits over $\mathbb C$, one obtains
 The argument uses no identity for $\tr(E)$ and requires no positivity,
 normality, or diagonalizability assumption.
 
-\section{Verdict and formalization status}
+\section{Conclusion}
 
-\textbf{Verdict: the shifted-moment multiplicity gap is closed.}
-The set-spectrum result in
-Eq.~\ref{eq:cpsv17_transfer_trace_power_nonzero_spectrum} remains available
-as a deliberately narrower consequence. The exact source conclusion in
-Eq.~\ref{eq:cpsv17_transfer_trace_power_derived_characteristic_polynomial} is
-now formalized directly from moments with exponent greater than
-one.\footnote{Formal declarations:
+The source conclusion
+Eq.~\ref{eq:cpsv17_transfer_trace_power_derived_characteristic_polynomial}
+follows from the moments with exponent greater than one.\footnote{Formal
+declarations:
 \leanid{Matrix.spectrum_diff_zero_eq_singleton_of_forall_trace_pow_eq_one_of_one_lt},
 \leanid{Matrix.charpoly_rootMultiplicity_one_eq_one_of_forall_trace_pow_eq_one_of_one_lt},
 and
 \leanid{Matrix.charpoly_eq_X_pow_pred_mul_X_sub_one_of_forall_trace_pow_eq_one_of_one_lt}
-in \doclink{TNLean/Algebra/ShiftedTracePowerSpectrum}.}
+in \path{QICLean/Spectral/Eigenvalue/ShiftedTracePowerSpectrum.lean}.}
 For the normalized flattening of an MPU with bond dimension $D$, the
 specialization gives the exponent $D^2-1$.\footnote{Formal declaration:
 \leanid{MPOTensor.IsMPU.normalizedFlattening_charpoly} in

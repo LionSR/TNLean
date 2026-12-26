@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+module
+
+public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 
 /-!
 # Births, deaths and exchanges as bounded changes
@@ -47,6 +50,8 @@ companions in `TNLean.Network.Party.SheetBoundedChanges`.
   lines 99–105; Lemma 6.5 `lem:birth`, lines 396–447; Lemma 6.6 `lem:exchange`, lines 460–561;
   allowed monomials, `04-compression.tex`, lines 32–35.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -401,13 +406,13 @@ theorem exchange_ofFrames_bounded [NeZero q] (F₁ F₂ : Frame pos q Party) (Y 
   have hG : tagReorder e₁ e₂ * (F₁.encoder ⊗ₖ F₂.encoder) =
       X.frame₁.encoder ⊗ₖ X.frame₂.encoder :=
     tagReorder_mul_kronecker he₁ he₂
+  have hassoc : Word.op ((g.comp X.renameWord).comp c) =
+      Word.op (PartyCircuit.comp X.renameWord c) * g.op := by
+    rw [Word.op_comp, Word.op_comp, Word.op_comp, Matrix.mul_assoc]
   have hop' : Word.op ((g.comp X.renameWord).comp c) =
       reindex (twoFrameEquiv X.newFrame₁ X.newFrame₂).symm (twoFrameEquiv F₁ F₂).symm
         (X.exchangeOp P σ * tagReorder e₁ e₂) := by
-    simp only [Word.op_comp]
-    rw [← Matrix.mul_assoc, show c.op * X.renameWord.op =
-        Word.op (PartyCircuit.comp X.renameWord c) from (Word.op_comp X.renameWord c).symm, hop,
-      hg, reindex_apply, reindex_apply, reindex_apply, submatrix_mul_equiv]
+    rw [hassoc, hop, hg, reindex_apply, reindex_apply, reindex_apply, submatrix_mul_equiv]
   refine ⟨e₁, e₂, he₁, he₂, σ, hσ, ?_, g, hgA, hgS, c, hcA, hcU, hcS, hop', ?_⟩
   · rw [Matrix.mul_assoc]
     exact (congrArg _ hG).trans hK
@@ -422,10 +427,7 @@ theorem exchange_ofFrames_bounded [NeZero q] (F₁ F₂ : Frame pos q Party) (Y 
     have hgv : toEuclideanLin g.op (pairRef F₁ F₂ Ω) = pairRef X.frame₁ X.frame₂ Ω := by
       rw [hg, pairRef_eq_twoFrameEquiv_symm, pairRef_eq_twoFrameEquiv_symm,
         toEuclideanLin_reindex_piLpCongrLeft₂, hv]
-    simp only [Word.op_comp]
-    rw [← Matrix.mul_assoc, show c.op * X.renameWord.op =
-        Word.op (PartyCircuit.comp X.renameWord c) from (Word.op_comp X.renameWord c).symm,
-      toEuclideanLin_mul_apply, hgv]
+    rw [hassoc, toEuclideanLin_mul_apply, hgv]
     exact herr
 
 end TwoSheetExchange

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.CoarseInformation
-import TNLean.PEPS.Approximation.Cells.CellTwoFamilyPartition
+module
+
+public import TNLean.PEPS.Approximation.Information.CoarseInformation
+public import TNLean.PEPS.Approximation.Cells.CellTwoFamilyPartition
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
 import TNLean.PEPS.Approximation.Information.ConditionalTwoFamilies
 import QICLean.ManyBody.Sites.Template.OrderedTwoFamilyPartitionComap
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Conditional information of a physical cell
@@ -21,9 +23,8 @@ cells and the original gapped ground state.
 `cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt` gives the bound with the
 named prefactor `cellInformationConstant` and exponent `cellInformationExponent`, as
 functions of the collar and amplification constants and thresholds and of the clearance
-coefficient; `exists_cell_conditionalMutualInformation_le_of_sublinearCollarBound` is its
-existential form. Both hold at every interaction range `R`; the source states Lemma 3.2 only
-for site and nearest-neighbour terms (range one), so the range-`R` statements extend it. The
+coefficient. It holds at every interaction range `R`; the source states Lemma 3.2 only
+for site and nearest-neighbour terms (range one), so the range-`R` statement extends it. The
 proof uses the Hamiltonian only through the coarse tile bound of Proposition 3.1.
 
 Source: polynomial-PEPS manuscript, Lemma 3.2 (`lem:cell-cmi`),
@@ -39,6 +40,8 @@ supplies the range-`R` estimate with any clearance above `2R + 10` and template 
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (OrderedTwoFamilyPartition integerPoint)
 
@@ -114,11 +117,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
     (hamp : AmplificationBoundAt q R J Δ (max C 1) 1 Ca Na) {c : ℝ} (hc : 0 < c) :
     ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
       m₀ ∉ A →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), IsPlaneGroundState R J Δ Ω →
         let G : Finset ↥Λ :=
           Finset.univ.filter (fun x ↦ x.val ∈ CellPartition.cellSample o s m₀)
         let B : Finset ↥Λ := Finset.univ.filter
@@ -144,7 +143,8 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
   set ustar := CellPartition.cellStopScale β (max u₀ u₁)
   set Cp := CellPartition.cellPartitionConstant β (max u₀ u₁)
   set K := CellPartition.cellPartitionExponent β (max u₀ u₁)
-  intro s hs o m₀ A hm₀ Λ h hh hhJ E₀ Ω hΩ hgap hspan G B E hE hclear
+  intro s hs o m₀ A hm₀ Λ Ω hΩ G B E hE hclear
+  obtain ⟨-, -, -, -, hnorm, -⟩ := id hΩ
   obtain ⟨P, scale, hscale, hrect, hdiam, houtside, hearlier, hcount⟩ :=
     hpart s hs o m₀ (fun i ↦ if i ∈ A then 0 else 1)
   let Q : OrderedTwoFamilyPartition G := P.comap (fun x : ↥Λ ↦ x.val)
@@ -171,7 +171,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
         scale i ^ β < dist (integerPoint x) (integerPoint y.val)) :
       ManyBody.regionMutualInformation Ω (Q.piece i) F ≤ C₂ :=
     hcoarse (scale i) ((le_max_left _ _).trans (hustar.trans (hscale i).1))
-      Λ h hh hhJ E₀ Ω hΩ hgap hspan (P.piece i) (hbox i)
+      Λ Ω hΩ (P.piece i) (hbox i)
       (fun x hx y hy ↦ by simpa only [hdist, one_mul] using hdiam i x hx y hy)
       (Q.piece i) (fun _ hx ↦ hx) F
       (fun x hx y hy ↦ by simpa only [hdist] using hF x hx y hy)
@@ -219,7 +219,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
       Ω G E B ≤ 2 * (Q.residual.card : ℝ) * Real.log q + Q.pieceCount * C₂ := by
     simpa only [ManyBody.conditionalMutualInformation] using
       regionEntropy_conditional_le_card_residual_add_pieceCount
-        Λ q Ω hΩ G B E Q hGB hdisj.1 hdisj.2 C₂ h₀ h₁
+        Λ q Ω hnorm G B E Q hGB hdisj.1 hdisj.2 C₂ h₀ h₁
   have hres : (Q.residual.card : ℝ) ≤ P.residual.card :=
     Nat.cast_le.mpr (P.card_residual_comap_le (fun x : ↥Λ ↦ x.val)
       Subtype.val_injective)
@@ -236,44 +236,5 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
   have hM : 0 ≤ M := le_trans zero_le_one (le_max_left _ _)
   exact hinfo.trans (hcost.trans ((mul_le_mul_of_nonneg_left hcount hM).trans
     (le_of_eq (mul_assoc _ _ _).symm)))
-
-open Classical in
-/-- Conditional information of one physical cell, assuming the original-gap
-sublinear collar bound. The conditioning region is the physical sample of an
-arbitrary union of other cells. Separation is measured from the full closed
-ambient cell. The constants precede the side length, origin, conditioning cells,
-finite domain and Hamiltonian. No nonempty-region or local-dimension assumption
-is imposed. The constants are `cellInformationConstant` and `cellInformationExponent`
-(`cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt`), at the collar constant
-and threshold and at the amplification constant and threshold
-`collarAmplificationConstant` and `collarAmplificationThreshold`.
-
-Source: polynomial-PEPS Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`,
-lines 163–222 and 302–311; the coarse tile estimate is Proposition 3.1. -/
-theorem exists_cell_conditionalMutualInformation_le_of_sublinearCollarBound
-    {q R : ℕ} {J Δ D₀ Ctpl : ℝ} (hΔ : 0 < Δ)
-    (hcol : SublinearCollarBound q R J Δ D₀ Ctpl) {c : ℝ} (hc : 0 < c) :
-    ∃ C₁ K : ℝ, 0 < C₁ ∧ 0 ≤ K ∧
-      ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
-        m₀ ∉ A →
-        ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-            (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          let G : Finset ↥Λ :=
-            Finset.univ.filter (fun x ↦ x.val ∈ CellPartition.cellSample o s m₀)
-          let B : Finset ↥Λ := Finset.univ.filter
-            (fun x ↦ CellPartition.cellIndex o s (integerPoint x.val) ∈ A)
-          ∀ E : Finset ↥Λ, E ⊆ (G ∪ B)ᶜ →
-            (∀ x ∈ closure (CellPartition.box (CellPartition.cellCorner o s m₀) s),
-              ∀ y ∈ E, c * s ≤ dist x (integerPoint y.val)) →
-            ManyBody.conditionalMutualInformation (fun _ : ↥Λ ↦ Fin q)
-              Ω G E B ≤ C₁ * (1 + Real.log s) ^ K := by
-  obtain ⟨C, N, Ca, Na, hcol, hamp⟩ :=
-    exists_sublinearCollarBoundAt_amplificationBoundAt hΔ hcol
-  exact ⟨_, _, cellInformationConstant_pos q c Ctpl N Ca Na,
-    (cellInformationExponent_pos c Ctpl N Ca Na).le,
-    cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt hcol hamp hc⟩
 
 end TNLean.PEPS.Approximation

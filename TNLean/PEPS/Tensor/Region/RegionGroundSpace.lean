@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 
 /-!
 # Ground spaces of finite PEPS regions
@@ -30,6 +31,8 @@ Section IV.C.1, local source lines 2003–2011.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -80,7 +83,7 @@ crossing-bond dimensions. Source: arXiv:2011.12127, the boundary-condition
 construction at lines 2003–2008. -/
 theorem finrank_regionGroundSpace_le (A : Tensor Γ d) (R : Finset V) :
     Module.finrank ℂ (regionGroundSpace A R) ≤
-      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.1 := by
+      ∏ e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}, A.bondDim e.val := by
   classical
   calc
     Module.finrank ℂ (regionGroundSpace A R) ≤
@@ -99,23 +102,11 @@ theorem stateCoeff_slice_mem_regionGroundSpace (A : Tensor Γ d) (R : Finset V)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (fun σ => stateCoeff A (assembleRegionσ R σ τ)) ∈ regionGroundSpace A R := by
   classical
-  by_cases h : Nonempty (VirtualConfig A)
-  · obtain ⟨ζ⟩ := h
-    have hA (e : Edge Γ) : A.bondDim e ≠ 0 :=
-      Nat.ne_zero_of_lt (lt_of_le_of_lt (Nat.zero_le (ζ e).val) (ζ e).isLt)
-    refine ⟨fun μ => openRegionWeight A (Finset.univ \ R)
-      (regionComplementBoundaryConfig A R μ) τ, ?_⟩
-    funext σ
-    rw [openRegionMap_apply, stateCoeff_eq_openRegionComplement A R hA σ τ]
-    apply Finset.sum_congr rfl
-    intro μ _
-    exact mul_comm _ _
-  · let : IsEmpty (VirtualConfig A) := not_nonempty_iff.mp h
-    have hzero : (fun σ => stateCoeff A (assembleRegionσ R σ τ)) = 0 := by
-      funext σ
-      simp [stateCoeff]
-    rw [hzero]
-    exact Submodule.zero_mem _
+  refine ⟨fun μ => openRegionWeight A (Finset.univ \ R)
+    (regionComplementBoundaryConfig A R μ) τ, ?_⟩
+  funext σ
+  rw [openRegionMap_apply, stateCoeff_eq_openRegionComplement A R σ τ]
+  exact Finset.sum_congr rfl fun μ _ => mul_comm _ _
 
 /-- Every linear operator vanishing on the local ground space annihilates
 all slices of the closed PEPS vector. Source: arXiv:2011.12127,

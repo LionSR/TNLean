@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Elementary triangles of the normalized belt arrangement
@@ -37,12 +41,10 @@ of the birth-separation lemma:
   by belt facets, so this explicit constant can be used instead of the
   compactness minimum.
 
-The manuscript's contact dichotomy for two compact sets that are
-quarter-sectorial at integer points and meet only there
-(`exists_pos_common_contact_dichotomy`) is proved by compactness and gives a
-positive `η` without a value. The explicit separation constant
-`birthSeparationConstant = 1/28` gives a quantitative version for atoms; the
-birth-separation estimate and the explicit area-law constant use that version.
+The manuscript proves the contact dichotomy for two compact sets that are
+quarter-sectorial at integer points and meet only there by compactness, which
+gives a positive `η` without a value. For atoms the explicit value
+`birthSeparationConstant = 1/28` replaces it.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `geometry:birth-separation`, lines 573–659,
@@ -52,6 +54,8 @@ the four slopes are from `geometry:initial-stars`, lines 352–359.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (closure_dyadicCell)
 
@@ -88,7 +92,7 @@ theorem lt_of_mem_interior_intHalfPlane {a b n : ℤ} (hab : ((a : ℝ), (b : �
       positivity
     · positivity
   have htp : (0 : ℝ) < t := htpos
-  nlinarith [mul_pos htp hpos]
+  linarith only [mul_pos htp hpos, ht, hpos, htp]
 
 /-! ### Atoms -/
 
@@ -213,12 +217,17 @@ private theorem interior_repairNormTriangle_avoid {s : RepairFanSlot} {x : ℝ �
   have g₃ := lt_of_mem_interior_intHalfPlane (hne s 2) h₃
   obtain ⟨x₁, x₂⟩ := x
   rcases s with ⟨k, j⟩
-  fin_cases k <;> fin_cases j <;> simp [beltAtomFacet, repairSlotFacets] at g₁ g₂ g₃ <;>
+  fin_cases k <;> fin_cases j <;> simp only [beltAtomFacet, repairSlotFacets, Int.reduceNeg,
+      Prod.fst_zero, mul_zero, zero_add, mul_one, Int.reduceAdd, Prod.snd_zero, add_zero,
+      Int.cast_one, one_mul, Int.cast_zero, zero_mul, Int.cast_neg, neg_mul, add_neg_lt_iff_lt_add,
+      Left.neg_neg_iff, neg_add_cancel, neg_add_lt_iff_lt_add, add_neg_cancel] at g₁ g₂ g₃ <;>
     refine ⟨fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_⟩ <;>
     simp only at hm <;>
     first
-    | exact no_int_between_zero_one m (by linarith) (by linarith)
-    | exact no_int_between_neg_one_zero m (by linarith) (by linarith)
+    | exact no_int_between_zero_one m (by linarith only [g₁, g₂, g₃, hm])
+        (by linarith only [g₁, g₂, g₃, hm])
+    | exact no_int_between_neg_one_zero m (by linarith only [g₁, g₂, g₃, hm])
+        (by linarith only [g₁, g₂, g₃, hm])
 
 /-- The interior of an atom meets no line of the normalized belt arrangement. -/
 theorem not_isBeltArrangementPoint_of_mem_interior {c : ℤ × ℤ} {s : RepairFanSlot}
@@ -298,7 +307,7 @@ private theorem exists_odd_center_ray (a e : ℝ) :
           (ht.1.trans ht.2)
         linarith
       rw [abs_le]; push_cast
-      constructor <;> nlinarith [mul_nonneg ht.1 he]
+      constructor <;> linarith only [h₁, h₂, hτ, hte, mul_nonneg ht.1 he]
   · refine ⟨⌈a / 2⌉ - 1, (a - 2 * (⌈a / 2⌉ - 1)) / (-e + 1), ?_, fun t ht ↦ ?_⟩
     · have h := Int.ceil_lt_add_one (a / 2)
       apply div_pos <;> linarith
@@ -310,7 +319,8 @@ private theorem exists_odd_center_ray (a e : ℝ) :
         have := mul_le_mul ht.2 (by linarith : -e ≤ -e + 1) (by linarith) (ht.1.trans ht.2)
         linarith
       rw [abs_le]; push_cast
-      constructor <;> nlinarith [mul_nonneg ht.1 (by linarith : (0 : ℝ) ≤ -e)]
+      constructor <;>
+        linarith only [h₁, h₂, hτ, hte, mul_nonneg ht.1 (neg_nonneg.2 he.le)]
 
 /-- A ray issuing from any point stays, for a short time, in one atom.
 Source: area-law Section 11, `geometry:birth-separation`, lines 597–604. -/
@@ -349,7 +359,7 @@ theorem exists_beltAtom_subset {P : Set (ℝ × ℝ)} (hP : IsClosed P) (hconv :
     have h := hconv.openSegment_closure_interior_subset_interior
       (subset_closure hq : q ∈ closure P) hc₀
     apply h
-    refine ⟨1 - t, t, by linarith, ht, by ring, ?_⟩
+    refine ⟨1 - t, t, by linarith only [ht1], ht, by ring, ?_⟩
     rw [smul_sub, sub_smul, one_smul]; abel
   have hA : q + t • (c₀ - q) ∈ beltAtom c s := hray t ⟨ht.le, min_le_left _ _⟩
   have hnon : (interior (beltAtom c s) ∩ interior P).Nonempty := by
@@ -401,7 +411,7 @@ theorem exists_segment_subset_iInter_intHalfPlane {ι : Type*} [Finite ι]
           have h0' : (((F i).1 * (F i₀).2.1 - (F i₀).1 * (F i).2.1 : ℤ) : ℝ) = 0 := by
             exact_mod_cast h0
           push_cast at h0'
-          linarith
+          linarith only [h0']
         obtain ⟨p, q, hpq⟩ := exists_int_eq_of_isBeltFacet (hF i) (hF i₀) hdet hi hi₀
         exact hzZ p q hpq
     · push Not at hT
@@ -437,8 +447,8 @@ theorem exists_segment_subset_iInter_intHalfPlane {ι : Type*} [Finite ι]
     · exact hε.ne' h'
     · exact hd0 h'
   · apply (convex_iInter fun i ↦ convex_intHalfPlane _ _ _).segment_subset
-    · exact hmem _ (by rw [abs_neg, abs_of_pos (by linarith)]; linarith)
-    · exact hmem _ (by rw [abs_of_pos (by linarith)]; linarith)
+    · exact hmem _ (by rw [abs_neg, abs_of_pos (by linarith only [hε])]; linarith only [hε])
+    · exact hmem _ (by rw [abs_of_pos (by linarith only [hε])]; linarith only [hε])
 
 /-- **Common points of two atoms.** Two atoms sharing a point that is not an
 integer point share a nondegenerate segment.
@@ -459,31 +469,37 @@ theorem exists_segment_subset_beltAtom_inter {c c' : ℤ × ℤ} {s s' : RepairF
   rw [beltAtom_eq_iInter, beltAtom_eq_iInter]
   exact ⟨Set.mem_iInter.mpr fun i ↦ h (Sum.inl i), Set.mem_iInter.mpr fun i ↦ h (Sum.inr i)⟩
 
+/-- Membership of an integer point in the elementary triangle, as integer inequalities. -/
+private theorem intCast_mem_repairNormTriangle_iff {s : RepairFanSlot} {α β : ℤ} :
+    ((α : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s ↔
+      match s.1.val, s.2.val with
+      | 0, 0 => α ≤ 1 ∧ β ≤ 0 ∧ 0 ≤ α + β
+      | 0, _ => α ≤ 1 ∧ 0 ≤ β ∧ β ≤ α
+      | 1, 0 => β ≤ 1 ∧ 0 ≤ α ∧ α ≤ β
+      | 1, _ => β ≤ 1 ∧ α ≤ 0 ∧ 0 ≤ α + β
+      | 2, 0 => -α ≤ 1 ∧ 0 ≤ β ∧ α + β ≤ 0
+      | 2, _ => -α ≤ 1 ∧ β ≤ 0 ∧ α ≤ β
+      | 3, 0 => -β ≤ 1 ∧ α ≤ 0 ∧ β ≤ α
+      | _, _ => -β ≤ 1 ∧ 0 ≤ α ∧ α + β ≤ 0 := by
+  rw [mem_repairNormTriangle_iff]
+  rcases s with ⟨k, l⟩
+  fin_cases k <;> fin_cases l <;> simp only <;> norm_cast
+
 private theorem repairNormTriangle_axis {s : RepairFanSlot} {α β : ℤ} (hodd : Odd (α + β))
     (h : ((α : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s) :
     (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ((α : ℝ) + σ, (β : ℝ)) ∈ repairNormTriangle 1 s) ∧
       ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ((α : ℝ), (β : ℝ) + σ) ∈ repairNormTriangle 1 s := by
-  have hn := norm_le_of_mem_repairNormTriangle h
-  rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, max_le_iff, abs_le, abs_le] at hn
-  obtain ⟨⟨a₁, a₂⟩, b₁, b₂⟩ := hn
-  simp only [Int.cast_one] at a₁ a₂ b₁ b₂
-  have ha₁ : -1 ≤ α := by exact_mod_cast a₁
-  have ha₂ : α ≤ 1 := by exact_mod_cast a₂
-  have hb₁ : -1 ≤ β := by exact_mod_cast b₁
-  have hb₂ : β ≤ 1 := by exact_mod_cast b₂
+  suffices hint : ((((α + 1 : ℤ) : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s ∨
+      (((α + -1 : ℤ) : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s) ∧
+      (((α : ℝ), ((β + 1 : ℤ) : ℝ)) ∈ repairNormTriangle 1 s ∨
+        ((α : ℝ), ((β + -1 : ℤ) : ℝ)) ∈ repairNormTriangle 1 s) by
+    simp only [Int.cast_add, Int.cast_neg, Int.cast_one] at hint
+    exact ⟨hint.1.elim (fun h ↦ ⟨1, Or.inl rfl, h⟩) fun h ↦ ⟨-1, Or.inr rfl, h⟩,
+      hint.2.elim (fun h ↦ ⟨1, Or.inl rfl, h⟩) fun h ↦ ⟨-1, Or.inr rfl, h⟩⟩
   obtain ⟨r, hr⟩ := hodd
-  have hα : α = -1 ∨ α = 0 ∨ α = 1 := by omega
-  have hβ : β = -1 ∨ β = 0 ∨ β = 1 := by omega
-  obtain ⟨⟨h₁, h₂⟩, h₃⟩ := h
+  simp only [intCast_mem_repairNormTriangle_iff] at h ⊢
   rcases s with ⟨k, l⟩
-  have hh := And.intro h₁ (And.intro h₂ h₃)
-  clear h₁ h₂ h₃
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at hh
-  rcases hα with rfl | rfl | rfl <;> rcases hβ with rfl | rfl | rfl <;>
-    (try (exfalso; omega)) <;>
-    fin_cases k <;> fin_cases l
-  all_goals norm_num [repairSlotFacets] at hh
-  all_goals simp [repairNormTriangle, intHalfPlane, repairSlotFacets, or_and_right, exists_or]
+  fin_cases k <;> fin_cases l <;> simp only at h ⊢ <;> omega
 
 /-- **Axis segments at a contact of opposite parity.** An atom through an
 integer point whose coordinates have odd sum contains a horizontal and a
@@ -520,69 +536,6 @@ theorem beltAtom_axis_segments {c : ℤ × ℤ} {s : RepairFanSlot} {i j : ℤ}
 
 /-! ### The uniform dichotomy for atoms -/
 
-/-- **Contact dichotomy at common points.** Two compact sets, quarter-sectorial at
-every integer point and meeting only in integer points, have a constant `η > 0`
-such that each pair of their points is at distance at least `η`, or lies in the
-open quarter-square about a common point `q` of the two sets, where the angular
-estimate `‖x - y‖ ≥ ‖y - q‖ / 2` holds.
-Source: area-law Section 11, `geometry:birth-separation`, lines 616–645. -/
-theorem exists_pos_common_contact_dichotomy {X Y : Set (ℝ × ℝ)}
-    (hX : IsCompact X) (hY : IsCompact Y)
-    (hXs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) X)
-    (hYs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) Y)
-    (hXY : ∀ z ∈ X, z ∈ Y → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) :
-    ∃ η > 0, ∀ x ∈ X, ∀ y ∈ Y, η ≤ ‖x - y‖ ∨ ∃ q ∈ X ∩ Y,
-      ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ := by
-  set K : Set ((ℝ × ℝ) × (ℝ × ℝ)) := (X ×ˢ Y) ∩ ⋂ q ∈ X ∩ Y,
-    {p | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)}
-  have hKc : IsCompact K := by
-    have hcl : ∀ q : ℝ × ℝ, IsClosed
-        {p : (ℝ × ℝ) × (ℝ × ℝ) | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)} := by
-      intro q
-      have ho : IsOpen
-          {p : (ℝ × ℝ) × (ℝ × ℝ) | ‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4} :=
-        (isOpen_lt (continuous_norm.comp (continuous_fst.sub continuous_const))
-          continuous_const).inter
-          (isOpen_lt (continuous_norm.comp (continuous_snd.sub continuous_const))
-            continuous_const)
-      simpa only [Set.compl_ofPred] using ho.isClosed_compl
-    change IsCompact ((X ×ˢ Y) ∩ ⋂ q ∈ X ∩ Y,
-      {p : (ℝ × ℝ) × (ℝ × ℝ) | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)})
-    exact (hX.prod hY).inter_right (isClosed_biInter fun q _ ↦ hcl q)
-  have hnear : ∀ x ∈ X, ∀ y ∈ Y, (x, y) ∉ K → ∃ q ∈ X ∩ Y,
-      ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ := by
-    intro x hx y hy hK
-    have : ∃ q ∈ X ∩ Y, ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 := by
-      by_contra hne
-      push Not at hne
-      exact hK ⟨⟨hx, hy⟩, Set.mem_iInter₂.mpr fun q hq h ↦
-        absurd (hne q hq h.1) (not_le.mpr h.2)⟩
-    obtain ⟨q, hq, hxq, hyq⟩ := this
-    refine ⟨q, hq, hxq, hyq, ?_⟩
-    obtain ⟨i, j, rfl⟩ := hXY q hq.1 hq.2
-    have hcontact : ∀ z ∈ X, z ∈ Y → ‖z - ((i : ℝ), (j : ℝ))‖ ≤ 1 / 4 →
-        z = ((i : ℝ), (j : ℝ)) := by
-      intro z hzX hzY hz
-      obtain ⟨i', j', rfl⟩ := hXY z hzX hzY
-      obtain ⟨rfl, rfl⟩ := eq_of_norm_sub_intPoint_le_quarter hz
-      rfl
-    have := half_max_le_norm_sub_of_isQuarterSectorial (hXs i j) (hYs i j) hcontact hx hy
-      hxq.le hyq.le
-    linarith [le_max_right ‖x - ((i : ℝ), (j : ℝ))‖ ‖y - ((i : ℝ), (j : ℝ))‖]
-  rcases K.eq_empty_or_nonempty with hK | hK
-  · refine ⟨1, one_pos, fun x hx y hy ↦ Or.inr (hnear x hx y hy (by rw [hK]; exact id))⟩
-  obtain ⟨p, hp, hmin⟩ := hKc.exists_isMinOn hK
-    (continuous_norm.comp (continuous_fst.sub continuous_snd)).continuousOn
-  refine ⟨‖p.1 - p.2‖, ?_, fun x hx y hy ↦ ?_⟩
-  · refine norm_pos_iff.mpr fun h0 ↦ ?_
-    have he : p.1 = p.2 := sub_eq_zero.mp h0
-    have := Set.mem_iInter₂.mp hp.2 p.1 ⟨hp.1.1, he ▸ hp.1.2⟩
-    apply this
-    rw [← he]; simp
-  · by_cases hxy : (x, y) ∈ K
-    · exact Or.inl (hmin hxy)
-    · exact Or.inr (hnear x hx y hy hxy)
-
 theorem beltAtom_eq_facetPolygon (c : ℤ × ℤ) (s : RepairFanSlot) :
     beltAtom c s = facetPolygon (Set.range (beltAtomFacet c s)) := by
   rw [facetPolygon_range, beltAtom_eq_iInter]
@@ -601,20 +554,5 @@ theorem beltAtom_dichotomy (c c' : ℤ × ℤ) (s s' : RepairFanSlot)
   intro x hx y hy
   refine facetPolygon_contact_dichotomy ?_ ?_ hV hx hy <;>
     exact fun _ ⟨i, hi⟩ ↦ hi ▸ isBeltFacet_beltAtomFacet _ _ i
-
-/-- **The uniform dichotomy for atoms.** There is one `η ∈ (0, 1]` such that,
-for any two atoms meeting only in integer points, each pair of their points is
-at distance at least `η`, or lies in the open quarter-square about a common
-point `q` of the two atoms, where `‖x - y‖ ≥ ‖y - q‖ / 2`. One may take
-`η = 1/28` (`beltAtom_dichotomy`).
-Source: area-law Section 11, `geometry:birth-separation`, lines 597–645. -/
-theorem exists_beltAtom_dichotomy :
-    ∃ η > 0, η ≤ 1 ∧ ∀ (c c' : ℤ × ℤ) (s s' : RepairFanSlot),
-      (∀ z ∈ beltAtom c s, z ∈ beltAtom c' s' → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) →
-      ∀ x ∈ beltAtom c s, ∀ y ∈ beltAtom c' s', η ≤ ‖x - y‖ ∨
-        ∃ q ∈ beltAtom c s ∩ beltAtom c' s',
-          ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos, birthSeparationConstant_le_one,
-    beltAtom_dichotomy⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

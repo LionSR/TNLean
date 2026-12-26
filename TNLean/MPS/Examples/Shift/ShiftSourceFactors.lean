@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.IdentitySourceRanks
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
+public import TNLean.MPS.MPU.Simple.SourceFactorsTensorProduct
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+public import TNLean.MPS.MPU.Index.IdentitySourceRanks
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftSourceRanks
-import TNLean.MPS.MPU.Simple.SourceFactorsTensorProduct
 
 /-!
 # Supplied source factors for the cyclic-shift examples
@@ -27,11 +28,14 @@ coordinates, and the four-spin permutation matrices of the paper's blocked
 formulas follow.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
 namespace MPOTensor
 
-private noncomputable def sourceSqrt (d : ℕ) : ℂ :=
+/-- The square root of `d` as a complex number. -/
+noncomputable def sourceSqrt (d : ℕ) : ℂ :=
   Real.sqrt d
 
 private theorem sourceSqrt_ne_zero (d : ℕ) [NeZero d] : sourceSqrt d ≠ 0 := by
@@ -70,10 +74,12 @@ theorem shiftSourceScale_cancel (d : ℕ) [NeZero d] :
     ((d : ℂ) * (Real.sqrt d : ℂ)⁻¹) * (Real.sqrt d : ℂ)⁻¹ = 1 := by
   simpa [sourceSqrt, mul_assoc] using nat_mul_sourceSqrt_inv_mul_inv d
 
-private noncomputable def normalizedIdentityVec (d : ℕ) : Fin d × Fin d → ℂ :=
+/-- The unit vector `d^(-1/2) ∑ i, |i, i⟩`. -/
+noncomputable def normalizedIdentityVec (d : ℕ) : Fin d × Fin d → ℂ :=
   (sourceSqrt d)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℂ).vec
 
-private noncomputable def normalizedIdentityColumn (d : ℕ) :
+/-- The unit vector `d^(-1/2) ∑ i, |i, i⟩` as a matrix with one column. -/
+noncomputable def normalizedIdentityColumn (d : ℕ) :
     Matrix (Fin d × Fin d) (Fin 1) ℂ :=
   Matrix.replicateCol (Fin 1) (normalizedIdentityVec d)
 
@@ -109,11 +115,11 @@ private theorem normalizedIdentityColumn_mul_scaled_conjTranspose (d : ℕ)
         (1 : Matrix (Fin d) (Fin d) ℂ).vec := by
   ext ⟨a, b⟩ ⟨c, e⟩
   have hsstar : star (sourceSqrt d) = sourceSqrt d := by simp [sourceSqrt]
+  have h : (sourceSqrt d)⁻¹ * ((d : ℂ) * (sourceSqrt d)⁻¹) = 1 := by
+    rw [← mul_assoc, sourceSqrt_inv_mul_nat_mul_inv]
   by_cases hab : b = a <;> by_cases hce : e = c <;>
-    simp [Matrix.mul_apply, normalizedIdentityColumn,
-      normalizedIdentityVec, Matrix.vecMulVec_apply, Matrix.vec,
-      hab, hce, hsstar, nat_mul_sourceSqrt_inv_mul_inv,
-      mul_comm, mul_left_comm]
+    simp [Matrix.mul_apply, normalizedIdentityColumn, normalizedIdentityVec, Matrix.vecMulVec_apply,
+      Matrix.vec, hab, hce, hsstar, h]
 
 private theorem scaled_conjTranspose_mul_inverse_scaled_column (d : ℕ)
     [NeZero d] :
@@ -276,7 +282,7 @@ noncomputable def rightShiftSourceFactors (d : ℕ) [NeZero d] :
     apply Matrix.IsUnitaryBetween.reindex
     exact ⟨by simp [Matrix.IsIsometry], by simp [Matrix.IsCoisometry]⟩
   have hC : C.IsIsometry :=
-    Matrix.IsIsometry.reindex _ (normalizedIdentityColumn_isIsometry d)
+    Matrix.IsIsometry.reindex _ (by exact normalizedIdentityColumn_isIsometry d)
       (Equiv.refl _) eL
   have hcut₁ : sourceCutM₁ (rightShiftTensor d) = P * Pᴴ := by
     rw [sourceCutM₁_rightShiftTensor]
@@ -340,11 +346,11 @@ noncomputable def rightShiftPaperSourceFactors (d : ℕ) [NeZero d] :
   let Y₁ := s⁻¹ • S.Y₁
   let Z₁ := s • S.Z₁
   have hs_mul_inv : s * s⁻¹ = 1 := by
-    simpa only [s] using mul_inv_cancel₀ (sourceSqrt_ne_zero d)
+    simpa only [s] using mul_inv_cancel₀ (by exact sourceSqrt_ne_zero d)
   have hs_inv_mul : s⁻¹ * s = 1 := by
-    simpa only [s] using inv_mul_cancel₀ (sourceSqrt_ne_zero d)
+    simpa only [s] using inv_mul_cancel₀ (by exact sourceSqrt_ne_zero d)
   have hs_weight : s * ((d : ℂ)⁻¹ * s) = 1 := by
-    simpa only [s, mul_assoc] using sourceSqrt_mul_nat_inv_mul_sourceSqrt d
+    exact by simpa only [s, mul_assoc] using sourceSqrt_mul_nat_inv_mul_sourceSqrt d
   have hcut₁ : sourceCutM₁ (rightShiftTensor d) = X₁ * Y₁ := by
     calc
       sourceCutM₁ (rightShiftTensor d) = S.X₁ * S.Y₁ := S.sourceCutM₁_eq
@@ -376,7 +382,7 @@ noncomputable def rightShiftPaperSourceFactors (d : ℕ) [NeZero d] :
             (S.X₁ᴴ * sourceWeight (α := Fin d)
               (1 : Matrix (Fin d) (Fin d) ℂ) * S.X₁) := by
         simp [X₁, hweight, Matrix.conjTranspose_smul, Matrix.smul_mul,
-          Matrix.mul_smul, smul_smul, mul_comm, mul_left_comm]
+          Matrix.mul_smul, smul_smul, mul_comm]
       _ = 1 := by
         rw [hscalar, S.X₁_weighted_isometry]
         simp
@@ -412,11 +418,11 @@ theorem sourceU_rightShiftPaperSourceFactors_apply (d : ℕ) [NeZero d]
   have hscale : (d : ℂ) *
       ((Real.sqrt d : ℂ)⁻¹ * (Real.sqrt d : ℂ)⁻¹) = 1 := by
     simpa only [sourceSqrt] using nat_mul_sourceSqrt_inv_mul_inv d
+  simp [SourceFactors.sourceU_apply, rightShiftPaperSourceFactors, rightShiftSourceFactors,
+    normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply,
+    sourceSqrt]
   by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, rightShiftPaperSourceFactors,
-      rightShiftSourceFactors, normalizedIdentityColumn, normalizedIdentityVec,
-      Matrix.reindex_apply, Matrix.one_apply, sourceSqrt, ha, hb,
-      hscale, mul_comm, mul_left_comm]
+    simp [ha, hb, hscale, mul_comm, mul_left_comm]
 
 /-- The trace-one right-shift source gate has identity Gram matrix.
 This is the normalization and orientation specialization for the complete-network
@@ -445,7 +451,7 @@ theorem sourceU_rightShiftPaperSourceFactors_gram (d : ℕ) [NeZero d]
   simp_rw [happly]
   simp only [Fintype.sum_prod_type, Prod.mk.injEq]
   by_cases h₁ : p₁ = q₁ <;> by_cases h₂ : p₂ = q₂ <;>
-    simp [ite_and, h₁, h₂, ne_comm]
+    simp [ite_and, h₁, h₂]
 
 /-- The paper source gate of the right shift is an isometry when its first
 source cut uses the trace-normalized scalar weight.
@@ -484,7 +490,7 @@ noncomputable def leftShiftSourceFactors (d : ℕ) [NeZero d] :
     Matrix.reindex (Equiv.refl _) eL
       (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
   have hC : C.IsIsometry :=
-    Matrix.IsIsometry.reindex _ (normalizedIdentityColumn_isIsometry d)
+    Matrix.IsIsometry.reindex _ (by exact normalizedIdentityColumn_isIsometry d)
       (Equiv.refl _) eR
   have hP : P.IsUnitaryBetween := by
     apply Matrix.IsUnitaryBetween.reindex
@@ -565,11 +571,10 @@ theorem sourceU_rightShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceU (rightShiftTensor d) (rightShiftSourceFactors d)
         (rightShiftLeftRankEquiv d 0, rightShiftRightRankEquiv d (a, b)) (i₁, i₂) =
       if a = i₁ ∧ b = i₂ then (d : ℂ) * (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceU_apply, rightShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, rightShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb,
-      mul_comm, mul_left_comm]
+    simp [ha, hb]
 
 /-- Entry formula for the paper gate $v=X_1\mathbin{-}X_2$ of the right shift.
 
@@ -580,10 +585,10 @@ theorem sourceV_rightShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceV (rightShiftTensor d) (rightShiftSourceFactors d)
         (j₁, j₂) (rightShiftRightRankEquiv d (a, b), rightShiftLeftRankEquiv d 0) =
       if a = j₁ ∧ b = j₂ then (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceV_apply, rightShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : j₁ = a <;> by_cases hb : j₂ = b <;>
-    simp [SourceFactors.sourceV_apply, rightShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb, eq_comm]
+    simp [ha, hb, eq_comm]
 
 /-- Entry formula for the paper gate $u=Y_2\mathbin{-}Y_1$ of the left shift.
 
@@ -594,11 +599,8 @@ theorem sourceU_leftShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceU (leftShiftTensor d) (leftShiftSourceFactors d)
         (leftShiftLeftRankEquiv d (a, b), leftShiftRightRankEquiv d 0) (i₁, i₂) =
       if a = i₁ ∧ b = i₂ then (d : ℂ) * (Real.sqrt d : ℂ)⁻¹ else 0 := by
-  by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, leftShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb,
-      mul_comm, mul_left_comm]
+  simp [SourceFactors.sourceU_apply, leftShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
 
 /-- Entry formula for the paper gate $v=X_1\mathbin{-}X_2$ of the left shift.
 
@@ -609,10 +611,10 @@ theorem sourceV_leftShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceV (leftShiftTensor d) (leftShiftSourceFactors d)
         (j₁, j₂) (leftShiftRightRankEquiv d 0, leftShiftLeftRankEquiv d (a, b)) =
       if a = j₁ ∧ b = j₂ then (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceV_apply, leftShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : j₁ = a <;> by_cases hb : j₂ = b <;>
-    simp [SourceFactors.sourceV_apply, leftShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb, eq_comm]
+    simp [ha, hb, eq_comm]
 
 /-! ### Supplied source factors and four-spin matrices of the three shift MPUs -/
 

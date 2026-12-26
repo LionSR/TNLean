@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four-block plaquette term in the clockwise quantum double
@@ -18,6 +21,8 @@ invariance under the incident coherent top-bond action and shows that it
 fixes the actual four-tensor contraction. It does not identify a periodic
 ground space with a single trivial-holonomy contraction.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -159,8 +164,7 @@ theorem quantumDoubleKPlaquetteContraction_eq
   unfold quantumDoubleKPlaquetteContraction quantumDoubleKTensor quantumDoubleKPlaquetteSpins
   apply Finset.sum_congr rfl
   intro k _
-  simp only [Prod.ext_iff]
-  split_ifs <;> simp_all
+  simp only [Prod.ext_iff, ite_zero_mul_ite_zero, mul_one, and_assoc]
 
 /-- The source's physical plaquette projector fixes every open-boundary
 column of the actual four-tensor K network. -/

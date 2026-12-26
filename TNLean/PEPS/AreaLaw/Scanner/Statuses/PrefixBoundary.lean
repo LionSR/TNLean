@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-import QICLean.ManyBody.Sites.Lattice.SupDistance
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 import QICLean.ManyBody.Sites.Template.CutBoundary
-import QICLean.ManyBody.Sites.Template.AmbientBoundary
 
 /-!
 # Physical edge boundaries of deterministic depth prefixes
@@ -21,6 +21,8 @@ positive-depth prefix bound.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, Lemma 9.1(2), lines 243–257, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientBoundary card_ambientBoundary_dilation_le_layer
   card_ambientBoundary_le_outer_layer mem_ambientDilation_iff)

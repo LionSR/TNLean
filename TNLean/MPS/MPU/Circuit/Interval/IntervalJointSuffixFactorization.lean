@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
-import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
-import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
-import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
-import QICLean.Circuit.Protocol.ZeroRegister.Projection
-import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
+public import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
+public import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
+public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 
 /-!
 # The actual joining packet encoding
@@ -45,6 +45,8 @@ It also contains the following results.
 * `MPUCircuit.prefixBasisEmbedding`, `MPUCircuit.appendBasisEmbedding_prefixBasisEmbedding`:
   factorization of product-compatible computational basis encodings.
 -/
+
+@[expose] public section
 
 section ProductBasisFactorization
 
@@ -353,7 +355,8 @@ theorem exists_regroupedIntervalJointOutput_product_coordinates
   have hsuffix : ∀ p, E' p ∘ Fin.natAdd a = e p.2 := by
     intro p
     funext i
-    change E p (τ (Fin.cast hn (Fin.natAdd a i))) = e p.2 i
+    dsimp only [Function.comp_apply, E', pullbackBasisEmbedding_apply]
+    change E p (τ (Fin.cast hn (Fin.natAdd a i))) = _
     rw [hτ i]
     have hh := congrFun (intervalJointOutputEmbedding_joiningPacket_active hd c j k
       hjm hmk em ej ek p.1.1 p.2.2 p.2.1 p.1.2) i

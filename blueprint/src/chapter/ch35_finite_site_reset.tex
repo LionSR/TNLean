@@ -1,18 +1,28 @@
 \chapter{Finite-site swaps, information reset, and product ground states}
 \label{ch:finite_site_reset}
 
-The arguments in this chapter hold on arbitrary finite tensor products.
-They will be used for both chains and two-dimensional lattices. Let
+On any finite tensor product, the information reset
+\cite{OpenAI2026PolynomialPEPS} is a two-sided Gaussian filter
+(Theorem~\ref{thm:peps_reset_regional_filter_explicit}), and a gapped ground vector of a
+sum of Hamiltonians on two factors is a product vector
+(Theorem~\ref{thm:area_law_product_ground_state}, \cite[Lemma~2.2]{OpenAI2026AreaLaw}).
+Both are used for chains and for two-dimensional lattices. Let
 $\Lambda$ be a finite set of sites of local dimension $q$, with
 $\mathcal H_\Lambda=(\C^q)^{\otimes\Lambda}$. A sheet is one copy of
 this tensor product. Write $\mathcal X_D=[q]^D$ for configurations on a
 region $D$ and $F_R$ for the swap of the two sheets on $R$.
-The chapter proves the two-sided Gaussian filter of the information reset
-(Theorem~\ref{thm:peps_reset_regional_filter_explicit}), following
-\cite{OpenAI2026PolynomialPEPS}, and shows that a gapped ground vector of a
-sum of Hamiltonians on two factors is a product vector
-(Theorem~\ref{thm:area_law_product_ground_state}), which is Lemma~2.2 of
-\cite{OpenAI2026AreaLaw}.
+
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray}
+    \tndeclare{\bar\Omega}{block, gray}
+    \tndeclare{A,B}{gate, red}
+    \tndeclare{V}{isometry, green}
+    \tndeclare{V^\dagger}{coisometry, green}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{H}{gate, red, wide=2}
+    \tndeclare{v}{state, blue}
+    \tndeclare{\bar v}{state, down, blue}
+\end{tntensors}
 
 \section{Sheet swaps and supported operators}
 
@@ -63,7 +73,11 @@ sum of Hamiltonians on two factors is a product vector
         ManyBody.pairSwapOp}
     \leanok
     For $S\subseteq\Lambda$, let $F_S$ be the unitary swapping the two sheets
-    at the sites in $S$ (\texttt{05-frames.tex}, lines 476--477).
+    at the sites in $S$ (\texttt{05-frames.tex}, lines 476--477). On the two
+    sheets side by side, each split into $S^c=\Lambda\setminus S$ and $S$,
+    \begin{tnmath}
+        \[ F_S = \tn[up={S^c,S,S^c,S}]{ \times : perm={1,4,3,2} & & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Permutation matrices are unitary]
@@ -105,8 +119,12 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 
 \begin{proof}\leanok
-    Swapping at $Y$ and then at $A\subseteq Y$ swaps on $Y\setminus A=T$, so
-    $F_AF_Y=F_T$. When $R_1,R_2$ are supported in $\Lambda\setminus S$,
+    Swapping at $Y$ and then at $A\subseteq Y$ swaps on $Y\setminus A=T$:
+    \begin{tnmath}
+        \[ F_AF_Y = \tn[up={A,T,A,T}]{ \times : perm={3,2,1,4} & & & \\ \times : perm={3,4,1,2} & & & }
+            = \tn[up={A,T,A,T}]{ \times : perm={1,4,3,2} & & & } = F_T \]
+    \end{tnmath}
+    When $R_1,R_2$ are supported in $\Lambda\setminus S$,
     $F_S$ and $R_1\otimes R_2$ act on disjoint tensor factors.
 \end{proof}
 
@@ -136,17 +154,19 @@ sum of Hamiltonians on two factors is a product vector
     supported on $R$, the replica-term exchange identity of
     \cite{OpenAI2026PolynomialPEPS} (\texttt{02-information.tex}, lines 416--424)
     is
-    \begin{align}
-        F_R(A\otimes B)=(B\otimes A)F_R.
-        \label{eq:peps_sheet_swap_supported_exchange}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            F_R(A\otimes B) = \tn[up={R,R}, down={R,R}]{ \times & \\ A & B } = \tn[up={R,R}, down={R,R}]{ B & A \\ \times & } = (B\otimes A)F_R.
+            \label{eq:peps_sheet_swap_supported_exchange}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:peps_frame_split_forms,lem:lattice_sheet_split_swap}
-    By Lemma~\ref{lem:peps_frame_split_forms}, $A=A_R\otimes I_{R^c}$ and
-    $B=B_R\otimes I_{R^c}$, while $F_R$ swaps the two copies of $\mathcal H_R$
-    and acts as $I$ on $\mathcal H_{R^c}^{\otimes 2}$, giving~(\ref{eq:peps_sheet_swap_supported_exchange}).
+    By Lemma~\ref{lem:peps_frame_split_forms}, $A$, $B$ and $F_R$ act as the identity on
+    the two copies of $\mathcal H_{R^c}$, and on those of $\mathcal H_R$ the operators
+    slide through the swap.
 \end{proof}
 
 \begin{lemma}[Cancellation of a noncrossing doubled interaction]
@@ -171,7 +191,11 @@ sum of Hamiltonians on two factors is a product vector
     if $S\cap R=\varnothing$, Lemma~\ref{lem:peps_frame_sheet_swap_compose}
     gives $[F_R,A\otimes I]=[F_R,I\otimes A]=0$. Multiplying on the right by
     $F_R^\dagger=F_R^{-1}$ (Lemma~\ref{thm:permutation_matrix_unitary})
-    yields~(\ref{eq:peps_sheet_swap_doubled_cancellation}).
+    yields~(\ref{eq:peps_sheet_swap_doubled_cancellation}). For $S\subseteq R$ the
+    two terms are exchanged, on the two copies of $\mathcal H_R$:
+    \begin{tnmath}
+        \[ \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A }, \qquad \tn{ \times & \\ | & A \\ \times & } = \tn{ A & | } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Restricting a swap to an interaction support]
@@ -180,36 +204,27 @@ sum of Hamiltonians on two factors is a product vector
     \leanok
     \uses{def:peps_frame_sheet_swap}
     Let $q$ be a natural local dimension, let $\Lambda$ be a finite set of
-    sites, and let $R,S\subseteq\Lambda$. Suppose that $A$ and $B$ are
-    operators supported on $S$. If $F_R$ exchanges the two copies at the
-    sites in $R$, then
+    sites, and let $R,S\subseteq\Lambda$. Suppose that $A$ is an
+    operator supported on $S$, and put $T(A)=A\otimes I+I\otimes A$.
+    If $F_R$ exchanges the two copies at the sites in $R$, then
     \begin{align}
-        F_R(A\otimes B)F_R^\dagger
-        =F_{R\cap S}^\dagger(A\otimes B)F_{R\cap S}.
-    \end{align}
-    In particular, writing $T(A)=A\otimes I+I\otimes A$, one has
-    \begin{align}
-        F_R T(A) F_R^\dagger = F_{R\cap S}^\dagger T(A) F_{R\cap S}.
+        F_R T(A) F_R^\dagger = F_{R\cap S} T(A) F_{R\cap S}^\dagger.
         \label{eq:peps_swap_interaction_restriction}
     \end{align}
     This is the support reduction used in the boundary perturbation argument
-    of \cite{OpenAI2026PolynomialPEPS}. Neither Hermiticity nor a positive
-    local dimension is required.
+    of \cite{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:peps_frame_sheet_swap_compose,thm:permutation_matrix_unitary}
-    Put $K=R\cap S$, $O=R\setminus S$, and $M=A\otimes B$. Composition
-    of the swaps gives $F_K F_R=F_O$, hence $F_R=F_K^\dagger F_O$ by
-    unitarity. Since $O$ is disjoint from $S$, the swap $F_O$ commutes
-    with $M$, and $F_O M F_O^\dagger=M$. Consequently,
+    Put $K=R\cap S$, $O=R\setminus S$, and $M=T(A)$. Composition of the
+    swaps gives $F_R=F_K F_O$. Since $O$ is disjoint from $S$, the swap
+    $F_O$ commutes with $M$, and $F_O M F_O^\dagger=M$. Consequently,
     \begin{align}
         F_R M F_R^\dagger
-        =F_K^\dagger(F_O M F_O^\dagger)F_K
-        =F_K^\dagger M F_K.
+        =F_K(F_O M F_O^\dagger)F_K^\dagger
+        =F_K M F_K^\dagger.
     \end{align}
-    Apply this identity to $(A,I)$ and $(I,A)$ and add the two equations
-    to obtain the assertion for $T(A)$.
 \end{proof}
 
 \begin{lemma}[Support of the swap in paired coordinates]
@@ -223,10 +238,9 @@ sum of Hamiltonians on two factors is a product vector
     (\cite{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qc_permutation_layers}
     In paired coordinates $x_i=(a_i,b_i)$, $F_R$ is the permutation matrix of
     $\sigma(x)_i=(b_i,a_i)$ for $i\in R$ and $(a_i,b_i)$ for $i\notin R$, which
-    is supported on $R$ by Lemma~\ref{lem:qc_permutation_layers}.
+    is supported on $R$ by Lemma~\cite[``Permutations of configurations'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Support of a swapped tensor product]
@@ -247,9 +261,10 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_sheet_swap_interaction_restriction,thm:peps_sheet_swap_paired_site_support,thm:qc_site_pair_tensor_support}
-    Put $K=R\cap S$. Restricting the swap gives
-    $F_R(A\otimes B)F_R^\dagger=F_K^\dagger(A\otimes B)F_K$.
+    \uses{lem:peps_frame_sheet_swap_compose, thm:peps_sheet_swap_paired_site_support}
+    Put $K=R\cap S$ and $O=R\setminus S$. Then $F_R=F_KF_O$, and $F_O$
+    commutes with $A\otimes B$ because $O$ is disjoint from $S$, so
+    $F_R(A\otimes B)F_R^\dagger=F_K(A\otimes B)F_K^\dagger$.
     In paired-site coordinates, $F_K$ is supported on $K\subseteq S$,
     and $A\otimes B$ is supported on $S$. The operators supported on
     $S$ are closed under adjoints and products, which proves the first
@@ -321,7 +336,18 @@ sum of Hamiltonians on two factors is a product vector
 \begin{proof}
     \leanok
     \uses{thm:peps_reset_regional_coordinates,def:lattice_reset_constants}
-    By Lemma~\ref{thm:peps_reset_regional_coordinates}, $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$, so the purified relative-entropy overlap bound gives a Hermitian contraction $W$ on the buffer with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$. Since $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$ and $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter residual is at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$ and truncation at $T$ adds at most $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$, giving (\ref{eq:peps_reset_regional_filter_err}).
+    By Lemma~\ref{thm:peps_reset_regional_coordinates}, $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$, so the purified relative-entropy overlap bound gives a Hermitian contraction $W$ on the buffer with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$:
+    an isometry $V:\mathcal H_Q\to\mathcal B_R\otimes\mathcal B_C$ brings $\Omega$ close to a product of purifications of $\rho_R$ and $\rho_C$,
+    \begin{tnmath}
+        \[ \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ | & V & & | \\ \Omega : wide=4 & & & } \approx \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ s & & s' & },
+            \qquad\qquad W = \tn[up={Q,Q}, down={Q,Q}]{ V^\dagger & & V^\dagger & \\ \times : perm={3,2,1,4} & & & \\ V & & V & }\;, \]
+    \end{tnmath}
+    where $W$ swaps the two copies of $\mathcal B_R$. The overlap $z$ is then the purity of $(\id\otimes V)\Omega$ on $R$ and $\mathcal B_R$,
+    \begin{tnmath}
+        \[ z = \tn[closed]{ \bar\Omega : wide=4 & & & & \bar\Omega : wide=4 & & & \\ | & V^\dagger & & | & | & V^\dagger & & | \\
+                \times : perm={5,6,3,4,1,2,7,8} & & & & & & & \\ | & V & & | & | & V & & | \\ \Omega : wide=4 & & & & \Omega : wide=4 & & & } \]
+    \end{tnmath}
+    Since $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$ and $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter residual is at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$ and truncation at $T$ adds at most $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$, giving (\ref{eq:peps_reset_regional_filter_err}).
 \end{proof}
 
 \begin{corollary}[The two-sided Gaussian filter of the physical buffer]
@@ -387,18 +413,11 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 \begin{proof}
     \leanok
-    The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state.
-\end{proof}
-
-\begin{lemma}[The entropy cost of the reset]
-    \label{thm:peps_reset_entropy_scalar}
-    \lean{Real.eight_mul_sqrt_mul_le_rpow_neg}
-    \leanok
-    If $C\ge0$, $p\in\mathbb R$, $L\ge\max(1,8\sqrt C(1+\lambda))$, $\delta\le CL^{-(2p+10)}$, and $0\le N\le1+L^2\lambda$, then $8\sqrt\delta\,N\le L^{-p}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since $\sqrt\delta\le\sqrt CL^{-p-5}$ and $N\le L^2(1+\lambda)$, we have $8\sqrt\delta\,N\le8\sqrt C(1+\lambda)L^{-p-3}\le L^{-p}$.
+    The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state. On the legs $R^c,R$ of the first replica and $R^c,R$ of the second,
+    \begin{tnmath}
+        \[ \Phi = F_R(\Omega\otimes\Omega) = \tn[up={R^c,R,R^c,R}]{ \times : perm={1,4,3,2} & & & \\ \Omega : wide=2 & & \Omega : wide=2 & } \]
+    \end{tnmath}
+    and the first two legs come from different copies of $\Omega$.
 \end{proof}
 
 \section{Product ground states}
@@ -422,9 +441,7 @@ sum of Hamiltonians on two factors is a product vector
         H_A-aI & \ge\Delta(I-|u\rangle\langle u|),       &
         H_B-bI & \ge\Delta(I-|v\rangle\langle v|).\notag
     \end{align}
-    The phase is included in the chosen factors, so the product equality
-    is exact. Both factors retain the same lower gap bound $\Delta$.
-    These factor gap inequalities are the spectral step in the reduction
+    The factor gap inequalities are the spectral step in the reduction
     to connected domains in \cite[Part~I]{TNLean2026OneDimensional}.
 \end{theorem}
 
@@ -442,8 +459,11 @@ sum of Hamiltonians on two factors is a product vector
     The exact relation is $\omega=\overline z\,u\otimes v$ with $|z|=1$.
     Replacing $u$ by $\overline z\,u$ preserves its norm, eigenvalue
     equation and rank-one projection and makes $\omega=u\otimes v$.
-    For the isometric inclusion $B_v\xi=\xi\otimes v$, direct compression
-    of the gap defect gives
+    For the isometric inclusion $B_v\xi=\xi\otimes v$,
+    \begin{tnmath}
+        \[ B_v^*HB_v = \tn{ | & \bar v \\ H & \\ | & v } = H_A+bI, \]
+    \end{tnmath}
+    so that direct compression of the gap defect gives
     \begin{align}
          & B_v^*\bigl(H-E_0I-\Delta(I-|\omega\rangle\langle\omega|)\bigr)B_v
         \notag                                                               \\
@@ -453,6 +473,5 @@ sum of Hamiltonians on two factors is a product vector
     Positivity is preserved under rectangular compression, so the last
     operator is positive semidefinite. Compressing instead along
     $B_u\eta=u\otimes\eta$ gives the second factor inequality.
-    No factor is lost in $\Delta$, since both inclusions are isometries.
 \end{proof}
 

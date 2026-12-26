@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Kraus.Transfer
 
 /-!
 # FNW lower boundary constant
@@ -25,6 +27,8 @@ least squared singular value indexed by the finite virtual domain. Stationarity
 of the faithful density and the exact boundary recursion show that \(a_-(N)\)
 is nondecreasing. No coordinate Gram or periodic-chain estimate is used here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 
@@ -45,7 +49,7 @@ theorem norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le_fnwMixingQuantity
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     ‖inner ℂ (fnwBoundaryMapCLM ρ hρ A N B)
         (fnwBoundaryMapCLM ρ hρ A N C) - inner ℂ B C‖ ≤
-      fnwMixingQuantity ρ hρ A htr N * ‖B‖ * ‖C‖ := by
+      fnwMixingQuantity ρ hρ A N * ‖B‖ * ‖C‖ := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   simpa only [fnwMixingQuantity, fnwTraceInverseFactor] using
@@ -59,7 +63,7 @@ theorem abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
     (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     |‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 - ‖B‖ ^ 2| ≤
-      fnwMixingQuantity ρ hρ A htr N * ‖B‖ ^ 2 := by
+      fnwMixingQuantity ρ hρ A N * ‖B‖ ^ 2 := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   have hbound :=
@@ -74,8 +78,8 @@ theorem abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
       rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K]
       congr 1
       norm_cast
-    _ ≤ fnwMixingQuantity ρ hρ A htr N * ‖B‖ * ‖B‖ := hbound
-    _ = fnwMixingQuantity ρ hρ A htr N * ‖B‖ ^ 2 := by ring
+    _ ≤ fnwMixingQuantity ρ hρ A N * ‖B‖ * ‖B‖ := hbound
+    _ = fnwMixingQuantity ρ hρ A N * ‖B‖ ^ 2 := by ring
 
 omit [DecidableEq α] in
 /-- Equation (5.9) gives the quadratic lower estimate
@@ -85,14 +89,14 @@ theorem one_sub_fnwMixingQuantity_mul_norm_sq_le_fnwBoundaryMapCLM_norm_sq
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    (1 - fnwMixingQuantity ρ hρ A htr N) * ‖B‖ ^ 2 ≤
+    (1 - fnwMixingQuantity ρ hρ A N) * ‖B‖ ^ 2 ≤
       ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   have hbound := abs_le.mp
     (abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
       ρ hρ htr A N B)
-  nlinarith only [hbound.1]
+  linarith only [hbound.1]
 
 /-- The nonzero boundary norm-square ratio whose infimum is the source constant
 \(a_-(N)\). -/
@@ -129,14 +133,14 @@ theorem fnwBoundaryNormRatio_eq_gram_rayleighQuotient
 
 /-- The lower boundary constant \(a_-(N)\) from FNW 1992, Lemma 5.3. It is the
 infimum of the boundary norm-square ratio over nonzero virtual matrices. -/
-noncomputable def fnwLowerBoundaryConstant [NeZero D]
+noncomputable def fnwLowerBoundaryConstant
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) : ℝ :=
   ⨅ B : {B : Mat // B ≠ 0}, fnwBoundaryNormRatio ρ hρ A N B
 
 omit [DecidableEq α] in
 /-- The source infimum is the infimum of the Rayleigh quotient of the weighted
 Gram operator. -/
-theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf [NeZero D]
+theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A N =
@@ -193,7 +197,7 @@ private theorem fnwBoundaryNormRatio_bddBelow
 omit [DecidableEq α] in
 /-- The lower boundary constant is at most every nonzero boundary norm-square
 ratio. -/
-theorem fnwLowerBoundaryConstant_le_ratio [NeZero D]
+theorem fnwLowerBoundaryConstant_le_ratio
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (B : Mat) (hB : B ≠ 0) :
     fnwLowerBoundaryConstant ρ hρ A N ≤
@@ -206,7 +210,7 @@ omit [DecidableEq α] in
 \(a_-(N)\). Together with
 `fnwLowerBoundaryConstant_mem_spectrum_fnwBoundaryGram`, this is the ordered
 meaning of \(a_-(N)=\inf\operatorname{spec}(F_N^*F_N)\). -/
-theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram [NeZero D]
+theorem fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (z : ℂ) (hz : z ∈ spectrum ℂ (fnwBoundaryGram ρ hρ A N)) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
@@ -306,7 +310,7 @@ theorem fnwLowerBoundaryConstant_pos_of_isNBlkInjective [NeZero D]
 omit [DecidableEq α] in
 /-- The source constant gives its universal quadratic lower bound, including at
 the zero matrix. -/
-theorem fnwLowerBoundaryConstant_mul_norm_sq_le [NeZero D]
+theorem fnwLowerBoundaryConstant_mul_norm_sq_le
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤
@@ -344,7 +348,7 @@ omit [DecidableEq α] in
 theorem one_sub_fnwMixingQuantity_le_fnwLowerBoundaryConstant [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ) :
-    1 - fnwMixingQuantity ρ hρ A htr N ≤
+    1 - fnwMixingQuantity ρ hρ A N ≤
       fnwLowerBoundaryConstant ρ hρ A N := by
   classical
   rw [le_fnwLowerBoundaryConstant_iff]
@@ -357,7 +361,7 @@ quantity is strictly below one. -/
 theorem fnwLowerBoundaryConstant_pos [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ)
-    (ha : fnwMixingQuantity ρ hρ A htr N < 1) :
+    (ha : fnwMixingQuantity ρ hρ A N < 1) :
     0 < fnwLowerBoundaryConstant ρ hρ A N := by
   classical
   exact lt_of_lt_of_le (sub_pos.mpr ha)

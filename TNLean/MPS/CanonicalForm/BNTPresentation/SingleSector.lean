@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.Tensor.Tactic
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Single-sector BNT canonical forms
@@ -28,6 +31,8 @@ a presentation after its pure trace-preserving Perron gauge.
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1606.00608, Section 2.3,
   lines 217--301.
 -/
+
+@[expose] public section
 
 open MPTensor
 

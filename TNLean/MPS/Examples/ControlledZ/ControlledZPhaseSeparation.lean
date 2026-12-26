@@ -3,26 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Controlled-Z / SIMPS circuit obstructions and phase separation
 
 This module specializes the split-index cohomology invariance of
 `ControlledZSimpsInvariance` to the controlled-Z / cluster MPS representative
-`ControlledZGauging.stateTensor` (with split-index tensor `ControlledZGauging.simpsTensor`) and
-packages it alongside the fixed-bond continuous symmetric MPS path obstructions of
-`ControlledZPathObstruction`.
+`ControlledZGauging.stateTensor` (with split-index tensor `ControlledZGauging.simpsTensor`).
 
 Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-Rubio
 (`arXiv:2502.20257`, lines 3970–4001).
 
-**Scope restriction (arbitrary gapped paths):** the circuit obstructions proved here apply to
-locally `combinedFamily`-symmetric bounded-range finite-depth unitary circuits, and the path
-obstructions in `ControlledZPathObstruction` apply to fixed-bond continuous paths with continuous
-left action caps. Unrestricted arbitrary-varying-bond gapped Hamiltonian paths remain open as
-documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+arXiv:2404.15883 defines a symmetry-protected phase as the set of states related by finite-depth
+circuits of gates commuting with the symmetry (Section 3.4.4). The obstructions proved here are
+therefore the statement of arXiv:2502.20257, line 3970, that the controlled-Z state lies in the
+nontrivial phase of the combined symmetry. Phases defined by gapped Hamiltonian paths are treated in
+`ControlledZSimpsConversePath`; see
+`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main results
 
@@ -44,6 +46,8 @@ documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
   exhibiting an explicit non-diagonal depth-1 locally `combinedFamily`-symmetric unitary circuit
   of range `3`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -76,19 +80,14 @@ theorem simpsTensor_isPinnedZeroSpanning : IsPinnedZeroSpanning simpsTensor 4 :=
   let u2 : Fin 4 → Fin 2 := ![1, 1, 0, 0]
   let u3 : Fin 4 → Fin 2 := ![1, 1, 0, 1]
   have h0 : simpsWordProd simpsTensor 0 u0 0 = !![(1 : ℂ), 0; 0, 1] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u0, simpsTensor_00]
+    simp [simpsWordProd, List.ofFn_succ, u0, simpsTensor_00, Matrix.one_fin_two]
   have h1 : simpsWordProd simpsTensor 0 u1 0 = !![(0 : ℂ), 1; 1, 0] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u1, simpsTensor_00, simpsTensor_01, simpsTensor_10]
+    simp [simpsWordProd, List.ofFn_succ, u1, simpsTensor_00, simpsTensor_01, simpsTensor_10]
   have h2 : simpsWordProd simpsTensor 0 u2 0 = !![(-1 : ℂ), 0; 0, 1] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u2, simpsTensor_00, simpsTensor_01, simpsTensor_10,
-        simpsTensor_11, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [simpsWordProd, List.ofFn_succ, u2, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+      simpsTensor_11]
   have h3 : simpsWordProd simpsTensor 0 u3 0 = !![(0 : ℂ), -1; 1, 0] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [simpsWordProd, List.ofFn_succ, u3, simpsTensor_01, simpsTensor_10, simpsTensor_11,
-        Matrix.mul_apply, Fin.sum_univ_two]
+    simp [simpsWordProd, List.ofFn_succ, u3, simpsTensor_01, simpsTensor_10, simpsTensor_11]
   have hM : M = ((M 0 0 + M 1 1) / 2) • simpsWordProd simpsTensor 0 u0 0 +
       ((M 0 1 + M 1 0) / 2) • simpsWordProd simpsTensor 0 u1 0 +
       ((M 1 1 - M 0 0) / 2) • simpsWordProd simpsTensor 0 u2 0 +
@@ -106,8 +105,7 @@ theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsT
   have hinv_a : simpsTensor a 0 * simpsTensor a 0 = 1 := by
     fin_cases a
     · simp [simpsTensor_00]
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [simpsTensor_10, Matrix.mul_apply, Fin.sum_univ_two]
+    · simp [simpsTensor_10, Matrix.one_fin_two]
   have h0b : simpsTensor 0 b = 1 := by
     fin_cases b
     · exact simpsTensor_00
@@ -321,8 +319,8 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     obtain ⟨z, hz, hle⟩ := mem_graphNeighborhood.mp hnb
     rwa [Finset.mem_singleton.mp hz] at hle
   let b : (ringRangeGeometry N 3).Cell := ⟨B, hB_diam⟩
-  let a1 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.1 = s1 then 1 else 0
-  let a2 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.1 = s2 then 1 else 0
+  let a1 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.val = s1 then 1 else 0
+  let a2 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.val = s2 then 1 else 0
   let π : Equiv.Perm (RegionConfig (fun _ : Fin N ↦ Fin 2) B) := Equiv.swap a1 a2
   let U : Matrix (RegionConfig (fun _ : Fin N ↦ Fin 2) B)
       (RegionConfig (fun _ : Fin N ↦ Fin 2) B) ℂ :=
@@ -346,8 +344,8 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     UnitaryCircuit.gate b U hU_unit
   have hphase_pair (g : Multiplicative (ZMod 2 × ZMod 2)) {σ τ : Fin N → Fin 2}
       (hout : ∀ k ∉ B, σ k = τ k)
-      (hσ1 : (fun v : {v // v ∈ B} ↦ σ v.1) = a1)
-      (hτ2 : (fun v : {v // v ∈ B} ↦ τ v.1) = a2) :
+      (hσ1 : (fun v : {v // v ∈ B} ↦ σ v.val) = a1)
+      (hτ2 : (fun v : {v // v ∈ B} ↦ τ v.val) = a2) :
       (∏ k : Fin N, splitLegPhase g (σ k) (σ (k + 1))) =
         ∏ k : Fin N, splitLegPhase g (τ k) (τ (k + 1)) := by
     have hmatch (k : Fin N) (hk : k ∉ ({s1, s2} : Finset (Fin N))) : σ k = τ k := by
@@ -395,13 +393,13 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     ext σ τ
     rw [Matrix.mul_diagonal, Matrix.diagonal_mul, place_apply]
     split_ifs with hout
-    · by_cases hπ : (fun v : {v // v ∈ B} ↦ σ v.1) = π (fun v : {v // v ∈ B} ↦ τ v.1)
+    · by_cases hπ : (fun v : {v // v ∈ B} ↦ σ v.val) = π (fun v : {v // v ∈ B} ↦ τ v.val)
       · have hphase : (∏ k : Fin N, splitLegPhase g (σ k) (σ (k + 1))) =
             ∏ k : Fin N, splitLegPhase g (τ k) (τ (k + 1)) := by
-          by_cases ht1 : (fun v : {v // v ∈ B} ↦ τ v.1) = a1
+          by_cases ht1 : (fun v : {v // v ∈ B} ↦ τ v.val) = a1
           · rw [ht1, Equiv.swap_apply_left] at hπ
             exact (hphase_pair g (fun k hk ↦ (hout k hk).symm) ht1 hπ).symm
-          · by_cases ht2 : (fun v : {v // v ∈ B} ↦ τ v.1) = a2
+          · by_cases ht2 : (fun v : {v // v ∈ B} ↦ τ v.val) = a2
             · rw [ht2, Equiv.swap_apply_right] at hπ
               exact hphase_pair g hout hπ ht2
             · rw [Equiv.swap_apply_of_ne_of_ne ht1 ht2] at hπ
@@ -438,16 +436,16 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
         by_cases hστ : σ = τ
         · subst hστ
           simp only [implies_true, ↓reduceIte]
-          change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.1) (σ site.1) = 1
+          change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.val) (σ site.val) = 1
           exact Matrix.one_apply_eq _
         · simp only [hστ, ↓reduceIte]
           by_cases hout : ∀ v ∉ lay.region (.inr site), σ v = τ v
           · simp only [eq_true hout, ↓reduceIte]
-            have hne : σ site.1 ≠ τ site.1 := fun hs ↦ hστ (funext fun k ↦ by
-              by_cases hk : k = site.1
+            have hne : σ site.val ≠ τ site.val := fun hs ↦ hστ (funext fun k ↦ by
+              by_cases hk : k = site.val
               · exact hk ▸ hs
               · exact hout k (by simp [lay, Layer.region, hk]))
-            change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.1) (τ site.1) = 0
+            change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.val) (τ site.val) = 0
             exact Matrix.one_apply_ne hne
           · simp only [eq_false hout, ↓reduceIte]
       rw [hblk]; exact Commute.one_left _
@@ -463,9 +461,9 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
       have hout : ∀ k ∉ B, σ1 k = σ2 k := fun k hk ↦ by
         simp [σ1, σ2, show k ≠ s1 from fun he ↦ hk (he ▸ by simp [B]),
           show k ≠ s2 from fun he ↦ hk (he ▸ by simp [B])]
-      have hπ : (fun v : {v // v ∈ B} ↦ σ1 v.1) = π (fun v : {v // v ∈ B} ↦ σ2 v.1) := by
-        have h1 : (fun v : {v // v ∈ B} ↦ σ1 v.1) = a1 := rfl
-        have h2 : (fun v : {v // v ∈ B} ↦ σ2 v.1) = a2 := rfl
+      have hπ : (fun v : {v // v ∈ B} ↦ σ1 v.val) = π (fun v : {v // v ∈ B} ↦ σ2 v.val) := by
+        have h1 : (fun v : {v // v ∈ B} ↦ σ1 v.val) = a1 := rfl
+        have h2 : (fun v : {v // v ∈ B} ↦ σ2 v.val) = a2 := rfl
         rw [h1, h2, Equiv.swap_apply_right]
       simp only [eq_true hout, ↓reduceIte, U, Matrix.of_apply, hπ]
       exact one_ne_zero

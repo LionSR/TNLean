@@ -3,12 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
 import QICLean.Algebra.SpinCover.Basic
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # A four-letter tensor with scalar-only unphased physical symmetry
@@ -34,6 +41,8 @@ It also contains the following results.
 * Wolf, *Quantum Channels & Operations*, Theorems 6.4 and 6.7.
 -/
 
+@[expose] public section
+
 section StringOrderScalarPhase
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -42,9 +51,11 @@ noncomputable section
 
 namespace MPSTensor
 
-private def phaseExampleWeight : Fin 4 → ℝ := ![1 / 2, 1 / 8, 1 / 12, 1 / 24]
+/-- The four weights of the example, with sum less than one. -/
+def phaseExampleWeight : Fin 4 → ℝ := ![1 / 2, 1 / 8, 1 / 12, 1 / 24]
 
-private def phaseExampleRaw : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The four unnormalized matrices of the example. -/
+def phaseExampleRaw : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
   ![1, !![1, -Complex.I; -Complex.I, 1], !![1, -1; 1, 1],
     !![1 - Complex.I, 0; 0, 1 + Complex.I]]
 
@@ -110,14 +121,46 @@ private lemma stringPhaseTensor_transfer_apply (X : Matrix (Fin 2) (Fin 2) ℂ) 
   simp only [Kraus.transferMap_apply, stringPhaseTensor, Matrix.conjTranspose_smul,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul, phaseExampleCoeff_star_mul]
 
-/-- The example transfer map is unital. -/
-theorem stringPhaseTensor_unital : Kraus.mapLM stringPhaseTensor 1 = 1 := by
-  rw [stringPhaseTensor_transfer_apply]
+/-- The adjoints of the last three matrices of the example. -/
+private lemma phaseExampleRaw_conjTranspose :
+    !![1, -Complex.I; -Complex.I, 1]ᴴ = !![1, Complex.I; Complex.I, 1] ∧
+      (!![1, -1; 1, 1] : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = !![1, 1; -1, 1] ∧
+      !![1 - Complex.I, 0; 0, 1 + Complex.I]ᴴ = !![1 + Complex.I, 0; 0, 1 - Complex.I] := by
+  refine ⟨?_, ?_, ?_⟩ <;> rw [Matrix.eta_fin_two (_ᴴ)] <;> simp [sub_eq_add_neg]
+
+private lemma phaseExampleRaw_eq :
+    phaseExampleRaw 0 = 1 ∧ phaseExampleRaw 1 = !![1, -Complex.I; -Complex.I, 1] ∧
+      phaseExampleRaw 2 = !![1, -1; 1, 1] ∧
+      phaseExampleRaw 3 = !![1 - Complex.I, 0; 0, 1 + Complex.I] :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+private lemma phaseExampleWeight_cast :
+    (phaseExampleWeight 0 : ℂ) = 1 / 2 ∧ (phaseExampleWeight 1 : ℂ) = 1 / 8 ∧
+      (phaseExampleWeight 2 : ℂ) = 1 / 12 ∧ (phaseExampleWeight 3 : ℂ) = 1 / 24 := by
+  simp [phaseExampleWeight]
+
+/-- The example transfer map in coordinates. -/
+private lemma stringPhaseTensor_transfer_entries (a b c d : ℂ) :
+    Kraus.mapLM stringPhaseTensor !![a, b; c, d] =
+      !![a / 2 + (a - Complex.I * (c - b) + d) / 8 + (a - b - c + d) / 12 + a / 12,
+          b / 2 + (b - Complex.I * (d - a) + c) / 8 + (b + a - d - c) / 12 - Complex.I * b / 12;
+        c / 2 + (c - Complex.I * (a - d) + b) / 8 + (c + a - d - b) / 12 + Complex.I * c / 12,
+          d / 2 + (d - Complex.I * (b - c) + a) / 8 + (d + b + c + a) / 12 + d / 12] := by
+  rw [stringPhaseTensor_transfer_apply, Fin.sum_univ_four]
+  simp only [phaseExampleRaw_eq, phaseExampleRaw_conjTranspose, phaseExampleWeight_cast,
+    Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [phaseExampleWeight, phaseExampleRaw, Fin.sum_univ_four,
-      Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply] <;> ring_nf <;> norm_num
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, smul_eq_mul] <;>
+    ring_nf <;> simp only [Complex.I_sq] <;> ring
+
+/-- The example transfer map is unital. -/
+theorem stringPhaseTensor_unital : Kraus.mapLM stringPhaseTensor 1 = 1 := by
+  rw [Matrix.one_fin_two, stringPhaseTensor_transfer_entries]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num
 
 /-- The example transfer map is trace preserving. -/
 theorem stringPhaseTensor_isTP : Kraus.IsTP stringPhaseTensor := by
@@ -127,11 +170,10 @@ theorem stringPhaseTensor_isTP : Kraus.IsTP stringPhaseTensor := by
     simp only [stringPhaseTensor, Matrix.conjTranspose_smul, smul_mul_smul_comm]
     rw [phaseExampleCoeff_star_mul]
   simp_rw [hterm]
+  simp only [Fin.sum_univ_four, phaseExampleRaw_eq, phaseExampleRaw_conjTranspose,
+    phaseExampleWeight_cast, Matrix.conjTranspose_one, Matrix.mul_one, Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [phaseExampleWeight, phaseExampleRaw, Fin.sum_univ_four,
-      Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply] <;> ring_nf <;> norm_num
+  fin_cases i <;> fin_cases j <;> simp <;> ring_nf <;> norm_num
 
 /-- The faithful normalized dual density is the maximally mixed matrix `I/2`. -/
 theorem stringPhaseTensor_canonical :
@@ -169,15 +211,19 @@ theorem stringPhaseTensor_pure (ev : ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ)
 private def stringPhaseBloch : Matrix (Fin 3) (Fin 3) ℂ :=
   !![3 / 4, -1 / 12, 1 / 6; 1 / 12, 2 / 3, -1 / 4; -1 / 6, 1 / 4, 7 / 12]
 
+private lemma sum_smul_pauli (c : Fin 3 → ℂ) :
+    ∑ i, c i • SpinCover.pauli i =
+      !![c 2, c 0 - Complex.I * c 1; c 0 + Complex.I * c 1, -c 2] := by
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [SpinCover.pauli, Fin.sum_univ_three] <;> ring
+
 private lemma stringPhaseTensor_transfer_pauli (j : Fin 3) :
     Kraus.mapLM stringPhaseTensor (SpinCover.pauli j) =
       ∑ i : Fin 3, stringPhaseBloch i j • SpinCover.pauli i := by
-  rw [stringPhaseTensor_transfer_apply]
-  fin_cases j <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    norm_num [phaseExampleWeight, phaseExampleRaw, stringPhaseBloch, SpinCover.pauli,
-      Fin.sum_univ_four, Fin.sum_univ_three, Matrix.mul_apply, Matrix.vecMul,
-      Matrix.vecHead, Matrix.vecTail, dotProduct, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply] <;> ring_nf <;> norm_num <;> ring
+  rw [sum_smul_pauli]
+  fin_cases j <;> dsimp only [SpinCover.pauli, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
+    rw [stringPhaseTensor_transfer_entries] <;> norm_num [stringPhaseBloch] <;>
+    ring_nf <;> norm_num
 
 private lemma stringPhaseBloch_joint_centralizer
     (R : Matrix (Fin 3) (Fin 3) ℂ)

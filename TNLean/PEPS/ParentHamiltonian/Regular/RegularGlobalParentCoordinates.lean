@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Global regular coordinates of arbitrary parent ground vectors
@@ -29,6 +31,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Definition 5.1,
 Theorems 5.5 and 5.7, and the accessible regular coordinates in Section 6. The
 results here concern the regular representation on finite simple graphs.
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig)
 
@@ -156,7 +160,7 @@ theorem globalDependentPhysicalMap_regularInverse_leftMul
       regularLegProjector (IncidentEdge Γ v) α η)
     {Ψ : (V → Fin d) → ℂ} (hΨ : Ψ ∈ vertexImageGroundSpace (groupBondTensor a))
     (k : V → G) (α : RegionHalfEdgeConfig (Γ := Γ) G Finset.univ) :
-    globalDependentPhysicalMap F Ψ (fun w e => k w.1 * α w e) =
+    globalDependentPhysicalMap F Ψ (fun w e => k w.val * α w e) =
       globalDependentPhysicalMap F Ψ α := by
   classical
   let φ := globalDependentPhysicalMap F Ψ
@@ -173,7 +177,7 @@ theorem globalDependentPhysicalMap_regularInverse_leftMul
       funext v η θ
       exact hF v η θ
     rwa [hmat] at h
-  change φ (fun w e => k w.1 * α w e) = φ α
+  change φ (fun w e => k w.val * α w e) = φ α
   rw [← hproj]
   simp only [regionPhysicalMap_apply]
   apply Finset.sum_congr rfl
@@ -181,7 +185,7 @@ theorem globalDependentPhysicalMap_regularInverse_leftMul
   congr 1
   apply Finset.prod_congr rfl
   intro w _
-  exact regularLegProjector_leftMul (k w.1) (α w) (β w)
+  exact regularLegProjector_leftMul (k w.val) (α w) (β w)
 
 /-- Global inverse slices inherit shared internal-edge right invariance from
 the original local parent equation. Source: SCP10, Theorems 5.5 and 5.7. -/
@@ -241,14 +245,14 @@ theorem globalDependentPhysicalMap_regularInverse_singleEdgeRightMul
     (F : (v : V) → Matrix (IncidentEdge Γ v → G) (Fin d) ℂ)
     (hF : ∀ v α η, (∑ s : Fin d, F v α s * a v η s) =
       regularLegProjector (IncidentEdge Γ v) α η)
-    (R : Finset V) (e : Edge Γ) (he : e.1.1 ∈ R ∧ e.1.2 ∈ R) (g : G)
+    (R : Finset V) (e : Edge Γ) (he : e.val.1 ∈ R ∧ e.val.2 ∈ R) (g : G)
     (P : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)
     (hP : IsRegionParentInteraction (groupBondTensor a) R P)
     (Ψ : (V → Fin d) → ℂ) (hΨ : ManyBody.place (X := fun _ ↦ Fin _) R P *ᵥ Ψ = 0)
     (α : RegularHalfEdgeConfig Γ G) :
     globalDependentPhysicalMap F Ψ
-        (fun w => regularHalfEdgeRightMul (Function.update 1 e g) α w.1) =
-      globalDependentPhysicalMap F Ψ (fun w => α w.1) := by
+        (fun w => regularHalfEdgeRightMul (Function.update 1 e g) α w.val) =
+      globalDependentPhysicalMap F Ψ (fun w => α w.val) := by
   classical
   let r := Function.update (1 : Edge Γ → G) e g
   have hr : ∀ f, ManyBody.IsRegionBoundaryEdge R f → r f = 1 := by
@@ -259,25 +263,25 @@ theorem globalDependentPhysicalMap_regularInverse_singleEdgeRightMul
       · exact h.2 he.2
       · exact h.1 he.1
     simp [r, Function.update_of_ne hne]
-  let β : RegionHalfEdgeConfig (Γ := Γ) G R := fun w => α w.1
-  let τ : RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R) := fun w => α w.1
+  let β : RegionHalfEdgeConfig (Γ := Γ) G R := fun w => α w.val
+  let τ : RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R) := fun w => α w.val
   have h := dependentRegionSlice_regularInverse_halfEdgeRightMul
     a F hF R r hr P hP Ψ hΨ τ β
   have hbase : assembleDependentRegionConfig (Out := fun v => IncidentEdge Γ v → G) R β τ =
-      fun w : {v : V // v ∈ Finset.univ} => α w.1 := by
+      fun w : {v : V // v ∈ Finset.univ} => α w.val := by
     funext w f
     simp only [assembleDependentRegionConfig, β, τ]
     split_ifs <;> rfl
   have htrans : assembleDependentRegionConfig (Out := fun v => IncidentEdge Γ v → G) R
       (regularRegionHalfEdgeRightMul R r β) τ =
-      fun w : {v : V // v ∈ Finset.univ} => regularHalfEdgeRightMul r α w.1 := by
+      fun w : {v : V // v ∈ Finset.univ} => regularHalfEdgeRightMul r α w.val := by
     funext w f
-    by_cases hw : w.1 ∈ R
+    by_cases hw : w.val ∈ R
     · simp [assembleDependentRegionConfig, hw, regularRegionHalfEdgeRightMul,
         regularHalfEdgeRightMul, β]
-    · have hne : f.1 ≠ e := by
+    · have hne : f.val ≠ e := by
         intro hfe
-        have hf := f.2
+        have hf := f.property
         rw [hfe] at hf
         rcases hf with hf | hf
         · exact hw (hf ▸ he.1)
@@ -296,17 +300,17 @@ theorem globalDependentPhysicalMap_regularInverse_rightMul
     (hF : ∀ v α η, (∑ s : Fin d, F v α s * a v η s) =
       regularLegProjector (IncidentEdge Γ v) α η)
     {ι : Type*} (R : ι → Finset V)
-    (hcover : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i)
+    (hcover : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i)
     (P : (i : ι) → Matrix (RegionPhysicalConfig (d := d) (R i))
       (RegionPhysicalConfig (d := d) (R i)) ℂ)
     (hP : ∀ i, IsRegionParentInteraction (groupBondTensor a) (R i) (P i))
     (Ψ : (V → Fin d) → ℂ) (hΨ : ∀ i, ManyBody.place (X := fun _ ↦ Fin _) (R i) (P i) *ᵥ Ψ = 0)
     (r : Edge Γ → G) (α : RegularHalfEdgeConfig Γ G) :
-    globalDependentPhysicalMap F Ψ (fun w => regularHalfEdgeRightMul r α w.1) =
-      globalDependentPhysicalMap F Ψ (fun w => α w.1) := by
+    globalDependentPhysicalMap F Ψ (fun w => regularHalfEdgeRightMul r α w.val) =
+      globalDependentPhysicalMap F Ψ (fun w => α w.val) := by
   classical
   let φ : RegularHalfEdgeConfig Γ G → ℂ := fun α =>
-    globalDependentPhysicalMap F Ψ (fun w => α w.1)
+    globalDependentPhysicalMap F Ψ (fun w => α w.val)
   have hsingle (e : Edge Γ) (g : G) (β : RegularHalfEdgeConfig Γ G) :
       φ (regularHalfEdgeRightMul (Function.update 1 e g) β) = φ β := by
     obtain ⟨i, he⟩ := hcover e
@@ -323,7 +327,7 @@ theorem globalDependentPhysicalMap_regularInverse_rightMul
           regularHalfEdgeRightMul (Function.update 1 e (r e))
             (regularHalfEdgeRightMul (rS S) α) := by
         funext v f
-        by_cases hf : f.1 = e
+        by_cases hf : f.val = e
         · simp [regularHalfEdgeRightMul, rS, hf, he]
         · simp [regularHalfEdgeRightMul, rS, hf]
       rw [haction, hsingle, ih]
@@ -345,10 +349,10 @@ theorem globalDependentPhysicalMap_regularInverse_eq_zero_of_holonomy_ne_one
     (α : RegularHalfEdgeConfig Γ G)
     (hhol : regularWalkHolonomy
       (regularRegionInternalOperators R (regularHalfEdgeOperators α)) p ≠ 1) :
-    globalDependentPhysicalMap F Ψ (fun w => α w.1) = 0 := by
+    globalDependentPhysicalMap F Ψ (fun w => α w.val) = 0 := by
   classical
   obtain ⟨T, hT, htree⟩ := hR.exists_isTree_le
-  let β : RegionHalfEdgeConfig (Γ := Γ) G R := fun w => α w.1
+  let β : RegionHalfEdgeConfig (Γ := Γ) G R := fun w => α w.val
   let c := regularRegionCoordinatesEquiv R T hT htree o β
   have hdecode : (regularRegionCoordinatesEquiv R T hT htree o).symm c = β :=
     (regularRegionCoordinatesEquiv R T hT htree o).symm_apply_apply β
@@ -356,26 +360,26 @@ theorem globalDependentPhysicalMap_regularInverse_eq_zero_of_holonomy_ne_one
     intro hc
     apply hhol
     have hops : regularRegionInternalOperators R (regularHalfEdgeOperators α) =
-        fun e => c.2.2.1.1 e.1.2 * (c.2.2.1.1 e.1.1)⁻¹ := by
+        fun e => c.2.2.1.val e.val.2 * (c.2.2.1.val e.val.1)⁻¹ := by
       funext e
       let f := inducedRegionEdgeEquiv R e
       have ht := regularRegionCoordinatesEquiv_symm_internal_tail R T hT htree o c f
       have hh := regularRegionCoordinatesEquiv_symm_internal_head R T hT htree o c f
       rw [hdecode] at ht hh
-      change α e.1.1.1 _ = _ at ht
-      change α e.1.2.1 _ = _ at hh
-      change α e.1.2.1 _ * (α e.1.1.1 _)⁻¹ = _
+      change α e.val.1.val _ = _ at ht
+      change α e.val.2.val _ = _ at hh
+      change α e.val.2.val _ * (α e.val.1.val _)⁻¹ = _
       rw [ht, hh, hc]
       simp only [Pi.one_apply]
       split_ifs <;> dsimp [f, inducedRegionEdgeEquiv] <;> group
     rw [hops]
     exact regularWalkHolonomy_gradient_loop _ p
-  let τ : RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R) := fun w => α w.1
+  let τ : RegionHalfEdgeConfig (Γ := Γ) G (Finset.univ \ R) := fun w => α w.val
   have h := dependentRegionSlice_regularInverse_apply_eq_zero_of_cycle_ne_one
     a F hF R T hT htree o P hP Ψ hΨ τ c hc
   rw [hdecode] at h
   have hassemble : assembleDependentRegionConfig (Out := fun v => IncidentEdge Γ v → G) R β τ =
-      fun w : {v : V // v ∈ Finset.univ} => α w.1 := by
+      fun w : {v : V // v ∈ Finset.univ} => α w.val := by
     funext w f
     simp only [assembleDependentRegionConfig, β, τ]
     split_ifs <;> rfl
@@ -396,7 +400,7 @@ theorem globalRegularTensorMap_regularProjectorClosedState
   funext σ
   change regionPhysicalMap Finset.univ (fun v => Matrix.of (fun s α => a v α s))
     (fun α => regularProjectorClosedState u (fullRegionHalfEdgeConfigEquiv α))
-      (fun w => σ w.1) = _
+      (fun w => σ w.val) = _
   rw [regionPhysicalMap_apply]
   trans ∑ α : RegularHalfEdgeConfig Γ G,
     (∏ v, a v (α v) (σ v)) * regularProjectorClosedState u α

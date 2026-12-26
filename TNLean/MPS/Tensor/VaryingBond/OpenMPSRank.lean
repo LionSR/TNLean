@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
@@ -25,8 +27,10 @@ Empty and one-site chains are represented directly, without a condition on `D`.
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Proposition 7.1.
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Proposition 7.1.
 -/
+
+@[expose] public section
 
 open Matrix Module
 open ManyBody (cutMatrix interval mem_interval)
@@ -45,15 +49,16 @@ sites, columns are full configurations, and the entry is the coefficient of the 
 configuration. It is a submatrix of the cut matrix. -/
 noncomputable def sliceMatrix (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     Matrix (Fin k → Fin q) (Fin L → Fin q) ℂ :=
-  (cutMatrix (interval L 0 k) ψ).submatrix (fun a v ↦ a ⟨v.1.val, (mem_interval.mp v.2).2⟩)
-    (fun x v ↦ x v.1)
+  (cutMatrix (interval L 0 k) ψ).submatrix (fun a v ↦ a ⟨v.val.val, (mem_interval.mp v.property).2⟩)
+    (fun x v ↦ x v.val)
 
 /-- The entries of the slice matrix are the coefficients at the glued configuration. -/
 theorem sliceMatrix_apply (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) (a : Fin k → Fin q)
     (x : Fin L → Fin q) : sliceMatrix ψ k a x = ψ (glueLeft k a x) := by
   rw [sliceMatrix, submatrix_apply, ManyBody.cutMatrix_apply]
   have hglue : (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)).symm
-      (fun v ↦ a ⟨v.1.val, (mem_interval.mp v.2).2⟩, fun v ↦ x v.1) = glueLeft k a x := by
+      (fun v ↦ a ⟨v.val.val, (mem_interval.mp v.property).2⟩, fun v ↦ x v.val) = glueLeft k a x :=
+        by
     funext i
     by_cases h : i.val < k
     · rw [ManyBody.cutEquiv_symm_apply_mem _ _ (mem_interval.mpr ⟨Nat.zero_le _, h⟩)]
@@ -65,7 +70,7 @@ theorem sliceMatrix_apply (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) 
 /-- The rank of the slice matrix is at most the rank of the cut matrix. -/
 theorem rank_sliceMatrix_le (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     (sliceMatrix ψ k).rank ≤ (cutMatrix (interval L 0 k) ψ).rank :=
-  rank_submatrix_le _ _ _
+  rank_submatrix_le_of_finite_width _ _ _
 
 /-- The space of left slices after `k` sites: the column space of the slice matrix. -/
 noncomputable def sliceSpace (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
@@ -75,7 +80,7 @@ noncomputable def sliceSpace (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : �
 /-- The dimension of the slice space is at most the rank of the cut matrix. -/
 theorem finrank_sliceSpace_le (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     finrank ℂ (sliceSpace ψ k) ≤ (cutMatrix (interval L 0 k) ψ).rank := by
-  rw [sliceSpace, ← rank_eq_finrank_span_cols]
+  rw [sliceSpace, ← Matrix.finrank_span_range_col]
   exact rank_sliceMatrix_le ψ k
 
 /-- Gluing a configuration extended by one last site. -/

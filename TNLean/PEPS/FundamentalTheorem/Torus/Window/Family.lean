@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The staircase window family around a horizontal edge
@@ -13,7 +16,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 `Papers/1804.04964/paper_normal.tex`) compares, around a horizontal edge, a
 family of `L + K` overlapping windows that turn the corner of the edge: the first
 `L + 1` slide left across the edge one column at a time, then the last `K - 1`
-descend one row at a time.  `TNLean/PEPS/TorusWindowChain.lean` records the two
+descend one row at a time.  `TNLean/PEPS/FundamentalTheorem/Torus/Window/Chain.lean` records the two
 end windows of this family and the staircase patch they sweep; this file builds
 the full indexed family `W_0, …, W_{L+K-1}` interpolating between the end
 windows, the consecutive-window unions `U_j = W_j ∪ W_{j+1}`, and the subset
@@ -60,6 +63,8 @@ horizontal `(L + 1) × K` rectangle.
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, the
   section on the window family around an edge.
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS
@@ -221,7 +226,6 @@ theorem mem_staircaseWindow {L K j : ℕ} (hxw : 2 * L ≤ width) (hyh : 2 * K �
   rw [staircaseWindow, mem_torusArcRectangle,
     zmod_val_sub_shift width v.1 s.1 (L - j) (by omega),
     zmod_val_sub_shift height v.2 s.2 (K - 1 - (j - L)) (by omega)]
-  have hdx := ZMod.val_lt (v.1 - s.1)
   have hdy := ZMod.val_lt (v.2 - s.2)
   constructor
   · rintro ⟨hx, hy⟩
@@ -233,7 +237,7 @@ theorem mem_staircaseWindow {L K j : ℕ} (hxw : 2 * L ≤ width) (hyh : 2 * K �
 
 /-! ### The subset nesting `W_j ⊆ U_j ⊆ P`
 
-The nesting consumed by the patch chaining.  Each window sits in its consecutive
+The nesting used by the patch chaining.  Each window sits in its consecutive
 union (definitionally), and every window — hence every union — sits in the
 staircase patch `P`. -/
 
@@ -263,7 +267,6 @@ theorem staircaseWindow_subset_patch {L K j : ℕ} (hK : 0 < K)
   obtain ⟨⟨hx0, hx1⟩, ⟨hy0, hy1⟩⟩ := hv
   rw [horizontalStaircasePatch, Finset.mem_union, mem_torusArcRectangle, mem_torusArcRectangle]
   dsimp only
-  have hdx := ZMod.val_lt (v.1 - s.1)
   have hdy := ZMod.val_lt (v.2 - s.2)
   have hh0 : 0 < height := NeZero.pos height
   have hLj : L - j ≤ L := Nat.sub_le _ _
@@ -290,62 +293,6 @@ theorem staircaseUnion_subset_patch {L K j : ℕ} (hK : 0 < K)
     staircaseUnion s L K j ⊆ horizontalStaircasePatch s L K := by
   rw [staircaseUnion, Finset.union_subset_iff]
   exact ⟨staircaseWindow_subset_patch hK hxw hyh s, staircaseWindow_subset_patch hK hxw hyh s⟩
-
-/-! ### The patch is the union of the family
-
-The staircase patch `P = ⋃_j W_j` is exactly the union of the `L + K` windows of
-the family.  The forward inclusion is the per-window subset; the reverse threads a
-patch vertex through the arm it lies on — a horizontal-band vertex through a
-sliding window, a vertical-band vertex through a descending window. -/
-
-/-- **The patch is the union of the staircase family.**  The staircase patch `P`
-equals the union of the `L + K` windows `W_0, …, W_{L+K-1}`: every window sits in
-`P`, and conversely every vertex of `P` lies in some window — a horizontal-band
-vertex in a sliding window `W_j` with `j ≤ L`, a vertical-band vertex in a
-descending window `W_{L+i}`.
-
-Source: arXiv:1804.04964, the proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (the patch `P = ⋃_j W_j`);
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, the section on the window
-family. -/
-theorem biUnion_staircaseWindow_eq_patch {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
-    (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (s : TorusVertex width height) :
-    (Finset.range (L + K)).biUnion (staircaseWindow s L K) =
-      horizontalStaircasePatch s L K := by
-  apply Finset.Subset.antisymm
-  · -- Forward: every window sits in the patch.
-    rw [Finset.biUnion_subset]
-    exact fun j _ => staircaseWindow_subset_patch hK hxw hyh s
-  · -- Reverse: thread a patch vertex through its arm.
-    intro v hv
-    simp only [Finset.mem_biUnion, Finset.mem_range]
-    rw [horizontalStaircasePatch, Finset.mem_union, mem_torusArcRectangle,
-      mem_torusArcRectangle] at hv
-    dsimp only at hv
-    have hw0 : 0 < width := NeZero.pos width
-    have hh0 : 0 < height := NeZero.pos height
-    have hdx := ZMod.val_lt (v.1 - s.1)
-    have hdy := ZMod.val_lt (v.2 - s.2)
-    rcases hv with ⟨hcx, hcy⟩ | ⟨hcx, hcy⟩
-    · -- Horizontal band: a sliding window `W_j`, `j = L - min (v.1 - s.1).val L`.
-      rw [zmod_val_sub_shift height v.2 s.2 (K - 1) (by omega)] at hcy
-      have hnw : ¬ (v.2 - s.2).val < K - 1 := by
-        intro h; rw [ite_eq_left h] at hcy; omega
-      rw [ite_eq_right hnw] at hcy
-      refine ⟨L - min (v.1 - s.1).val L, by omega, ?_⟩
-      rw [mem_staircaseWindow hxw hyh]
-      have hcol : L - (L - min (v.1 - s.1).val L) = min (v.1 - s.1).val L := by omega
-      have hrow : K - 1 - ((L - min (v.1 - s.1).val L) - L) = K - 1 := by omega
-      rw [hcol, hrow]
-      exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
-    · -- Vertical band: a descending window `W_{L+i}`, `i = (K - 1) - min (v.2 - s.2).val (K - 1)`.
-      refine ⟨L + ((K - 1) - min (v.2 - s.2).val (K - 1)), by omega, ?_⟩
-      rw [mem_staircaseWindow hxw hyh]
-      have hcol : L - (L + ((K - 1) - min (v.2 - s.2).val (K - 1))) = 0 := by omega
-      have hrow : K - 1 - ((L + ((K - 1) - min (v.2 - s.2).val (K - 1))) - L) =
-          min (v.2 - s.2).val (K - 1) := by omega
-      rw [hcol, hrow]
-      exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
 
 end PEPS
 end TNLean

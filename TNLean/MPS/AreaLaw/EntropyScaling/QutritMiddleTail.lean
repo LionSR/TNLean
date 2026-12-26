@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
-import QICLean.Spectral.Eigenvalue.KyFanNorm
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Middle-cut tail of the qutrit family
@@ -13,6 +17,8 @@ The explicit marginal of the qutrit state bounds the mass captured by a
 finite-rank projection. Source: Schuch, Wolf, Verstraete and Cirac,
 arXiv:0705.0292v2, `paper_v2.tex`, lines 475–479.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators MatrixOrder ComplexOrder
@@ -65,7 +71,7 @@ theorem trace_projection_qutritMiddleMarginal_le {N : ℕ} (hN : 0 < N) {p : ℝ
   change (P (qutritWord N (.inl default)) (qutritWord N (.inl default))).re ≤ 1 at hdiag
   generalize ht : p / (2 : ℝ) ^ N = t at *
   have ht0 : 0 ≤ t := ht ▸ div_nonneg hp (by positivity)
-  nlinarith [mul_nonneg (sub_nonneg.mpr hflag) (sub_nonneg.mpr hdiag),
+  linarith [mul_nonneg (sub_nonneg.mpr hflag) (sub_nonneg.mpr hdiag),
     mul_le_mul_of_nonneg_right hsum ht0]
 
 /-- The middle marginal is positive semidefinite, being the Gram matrix of the

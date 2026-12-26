@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 
 /-!
@@ -20,6 +22,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 32–58 and 400–414; `07-comparators.tex`, lines 70–85,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport latticeCutBudgetConstant latticeCutBudgetConstant_nonneg
   latticeCutBudget_le_log)
@@ -72,10 +76,26 @@ private theorem statusMarginalRegions_boundary {Λ : Finset (ℤ × ℤ)}
     (edgeBoundary (planeDomainGraph Λ) Q).card ≤ 40 * n * D := by
   classical
   simp only [statusMarginalRegions, Finset.mem_insert, Finset.mem_singleton] at hQ
-  rcases hQ with rfl | rfl | rfl | rfl | rfl <;> nlinarith [hcuts.1, hcuts.2.1,
+  rcases hQ with rfl | rfl | rfl | rfl | rfl <;> linarith [hcuts.1, hcuts.2.1,
     hcuts.2.2.1, hcuts.2.2.2.1, hcuts.2.2.2.2]
 
 namespace CollarScan
+
+/-- A property holds on the five marginal regions of every completed status with `k ≤ n m` and of
+every pre-charge status with `k + 1 ≤ n m` (`08-scanner.tex`, lines 400–414). -/
+def ForallStatusMarginal {Λ : Finset (ℤ × ℤ)} {I : Type*} [Fintype I] [LinearOrder I]
+    (S : CollarScan ↥Λ I) (P : Finset ↥Λ → Prop) : Prop :=
+  ∀ (k : ℕ) (h : History S.K S.m S.M k) (g : Fin S.K),
+    (k ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state h g), P Q) ∧
+    (k + 1 ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState h g), P Q)
+
+/-- The surprisal moments of the states of `Ωt` on all status marginal regions satisfy the
+quadratic bound with coefficient `K` for `|u| ≤ r` (`07-comparators.tex`, lines 70–85). -/
+def HasStatusMoments {Λ : Finset (ℤ × ℤ)} {q : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
+    (S : CollarScan ↥Λ I) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (K r : ℝ) : Prop :=
+  S.ForallStatusMarginal fun Q ↦ ∀ u : ℝ, |u| ≤ r →
+    Real.log (Entropy.surprisalMoment (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
+      u * ManyBody.regionEntropy Ωt Q + K * u ^ 2
 
 /-- The explicit coefficient `latticeCutBudgetConstant q R Cr 40 + 1` of the five status
 cut budgets (`08-scanner.tex`, lines 32–58 and 400–414). -/
@@ -107,16 +127,10 @@ theorem statusMarginal_cutLogBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
         ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
       let B := statusMarginalBudgetConstant q R Cr *
         ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
-      1 ≤ B ∧ ∀ (k : ℕ) (h : History S.K S.m S.M k) (g : Fin S.K),
-        (k ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state h g),
-          ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-            (fun _ ↦ q) Q ≤ B) ∧
-        (k + 1 ≤ S.n * S.m →
-          ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState h g),
-            ManyBody.cutLogBudget
-              (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-              (fun _ ↦ q) Q ≤ B) := by
+      1 ≤ B ∧ S.ForallStatusMarginal fun Q ↦
+        ManyBody.cutLogBudget
+          (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
+          (fun _ ↦ q) Q ≤ B := by
   classical
   have hbudget := latticeCutBudget_le_log hq R hCr (show (0 : ℝ) ≤ 40 by norm_num)
   have hC := latticeCutBudgetConstant_nonneg q R hCr (show (0 : ℝ) ≤ 40 by norm_num)
@@ -147,53 +161,15 @@ theorem statusMarginal_cutLogBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
   refine ⟨(Entropy.one_le_cutLogBudget _ _).trans
     (hbound ∅ (Finset.empty_subset _) (by simp [ManyBody.edgeBoundary_empty])), ?_⟩
   intro k h g
-  constructor
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.state h g)
-        (S.state_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.state h g)
-        (state_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.oldChargeState h g)
-        (S.oldChargeState_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.oldChargeState h g)
-        (oldChargeState_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
-
-/-- A single coefficient bounds all five actual cut budgets, at every completed
-and pre-charge status. The lower bound by one also holds when there are no bands.
-The literal scale inequalities are geometric premises; no asymptotic premise,
-cut-containment certificate or cut-edge estimate is supplied. -/
-theorem exists_statusMarginal_cutLogBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
-    {Cr : ℝ} (hCr : 0 ≤ Cr) :
-    ∃ CB : ℝ, 0 < CB ∧
-      ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)] (hT : T.Nonempty)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-        S.graph = planeDomainGraph Λ →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ i, S.anchor i ∈ i.val) →
-        ∀ L : ℕ, 2 ≤ S.n →
-        S.r₀ = ⌈Cr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-        S.r₀ ≤ S.D → 1 ≤ S.D → 4 * S.D ≤ S.m → 8 * S.K * S.m ≤ L →
-        (∀ d : ℕ, 1 ≤ d → d ≤ L →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
-        1 ≤ B ∧ ∀ (k : ℕ) (h : History S.K S.m S.M k) (g : Fin S.K),
-          (k ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state h g),
-            ManyBody.cutLogBudget
-              (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-              (fun _ ↦ q) Q ≤ B) ∧
-          (k + 1 ≤ S.n * S.m →
-            ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState h g),
-              ManyBody.cutLogBudget
-                (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-                (fun _ ↦ q) Q ≤ B) :=
-  ⟨_, statusMarginalBudgetConstant_pos q R hCr, statusMarginal_cutLogBudget_le_log hq R hCr⟩
+  have hS : S.PrefixGeometry hT L :=
+    ⟨hgraph, hdepth, by omega, hr, hDpos, hD, hL, hrows⟩
+  have hstatus {t : ℕ} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g (h.1 g) t σ)
+      (ht : t ≤ S.n * S.m) (Q : Finset ↥Λ) (hQ : Q ∈ statusMarginalRegions S.depth σ) :=
+    hboundEither Q
+      (statusMarginalRegions_containment S.depth σ (fun x hx ↦ hσ.mem_truncationSet hL
+        (by simpa [receiving] using hx)) hQ)
+      (statusMarginalRegions_boundary S.depth σ (hσ.cut_bounds hS ht hclear) hQ)
+  exact ⟨hstatus (S.isBandStatus_state h g), hstatus (S.isBandStatus_oldChargeState h g)⟩
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

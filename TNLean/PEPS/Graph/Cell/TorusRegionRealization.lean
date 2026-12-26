@@ -3,17 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.Separation.Hausdorff
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Topology.Instances.AddCircle.Real
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Topology.Algebra.Module.LocallyConvex
-import Mathlib.Topology.Homotopy.Lifting
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
-import Mathlib.Analysis.Convex.Contractible
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Topology.Covering.AddCircle
+import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Group.AddCircle
 import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -58,6 +58,8 @@ or entropy assertion is introduced. See
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section TorusRegionRealization
 
@@ -117,7 +119,8 @@ theorem continuous_torusRealProjection : Continuous (torusRealProjection width h
   ((AddCircle.continuous_mk' (width : ℝ)).comp continuous_fst).prodMk
     ((AddCircle.continuous_mk' (height : ℝ)).comp continuous_snd)
 
-private def coordinatePoint (n : ℕ) : ZMod n →+ AddCircle (n : ℝ) :=
+/-- The residue classes modulo `n` as points of the circle of length `n`. -/
+def coordinatePoint (n : ℕ) : ZMod n →+ AddCircle (n : ℝ) :=
   ZMod.lift n ⟨AddMonoidHom.mk' (fun j : ℤ => ((j : ℝ) : AddCircle (n : ℝ)))
     (by intro a b; simp), by simp⟩
 
@@ -196,7 +199,7 @@ def torusRightUnitPath (v : TorusVertex width height) :
     Path (torusVertexPoint v) (torusVertexPoint (v.1 + 1, v.2)) where
   toFun t := torusVertexPoint v + torusRealProjection width height ((t : ℝ), 0)
   continuous_toFun := continuous_const.add
-    (continuous_torusRealProjection.comp (continuous_subtype_val.prodMk continuous_const))
+    (continuous_torusRealProjection.comp (continuous_subtypeVal.prodMk continuous_const))
   source' := by simp
   target' := by simpa using (torusVertexPoint_right v).symm
 
@@ -205,7 +208,7 @@ def torusUpUnitPath (v : TorusVertex width height) :
     Path (torusVertexPoint v) (torusVertexPoint (v.1, v.2 + 1)) where
   toFun t := torusVertexPoint v + torusRealProjection width height (0, (t : ℝ))
   continuous_toFun := continuous_const.add
-    (continuous_torusRealProjection.comp (continuous_const.prodMk continuous_subtype_val))
+    (continuous_torusRealProjection.comp (continuous_const.prodMk continuous_subtypeVal))
   source' := by simp
   target' := by simpa using (torusVertexPoint_up v).symm
 
@@ -245,14 +248,14 @@ instance torusRegionRealization_locallyPathConnectedSpace
       (convex_Icc (-1 / 2 : ℝ) (1 / 2))).locallyPathConnectedSpace
   let f (v : {v : TorusVertex width height // v ∈ R}) :
       C(S, AddCircle (width : ℝ) × AddCircle (height : ℝ)) :=
-    ⟨fun d => torusVertexPoint v.1 + torusRealProjection width height d.1,
-      continuous_const.add (continuous_torusRealProjection.comp continuous_subtype_val)⟩
+    ⟨fun d => torusVertexPoint v.val + torusRealProjection width height d.val,
+      continuous_const.add (continuous_torusRealProjection.comp continuous_subtypeVal)⟩
   have hset : (⋃ v, Set.range (f v)) = torusRegionRealization R := by
     ext x
     constructor
     · intro hx
       obtain ⟨v, d, rfl⟩ := Set.mem_iUnion.mp hx
-      exact mem_iUnion_of_mem v.1 (mem_iUnion_of_mem v.2 ⟨d.1, d.2, rfl⟩)
+      exact mem_iUnion_of_mem v.val (mem_iUnion_of_mem v.property ⟨d.val, d.property, rfl⟩)
     · intro hx
       obtain ⟨v, hx⟩ := Set.mem_iUnion.mp hx
       obtain ⟨hv, d, hd, rfl⟩ := Set.mem_iUnion.mp hx
@@ -266,15 +269,15 @@ private theorem offsetPath_mem_cells (v w : TorusVertex width height) (d : ℝ �
     (t : unitInterval) :
     torusVertexPoint v + torusRealProjection width height ((t : ℝ) * d.1, (t : ℝ) * d.2) ∈
       torusClosedUnitCell v ∪ torusClosedUnitCell w := by
-  have ht0 := t.2.1
-  have ht1 := t.2.2
+  have ht0 := t.property.1
+  have ht1 := t.property.2
   by_cases ht : (t : ℝ) ≤ 1 / 2
   · left
     refine ⟨((t : ℝ) * d.1, (t : ℝ) * d.2), ?_, rfl⟩
-    constructor <;> constructor <;> nlinarith [hdx.1, hdx.2, hdy.1, hdy.2]
+    constructor <;> constructor <;> nlinarith only [ht0, hdx.1, ht, hdx.2, hdy.1, hdy.2]
   · right
     refine ⟨(((t : ℝ) - 1) * d.1, ((t : ℝ) - 1) * d.2), ?_, ?_⟩
-    · constructor <;> constructor <;> nlinarith [hdx.1, hdx.2, hdy.1, hdy.2]
+    · constructor <;> constructor <;> nlinarith only [ht1, ht, hdx.2, hdx.1, hdy.2, hdy.1]
     · have hd : d + (((t : ℝ) - 1) * d.1, ((t : ℝ) - 1) * d.2) =
           ((t : ℝ) * d.1, (t : ℝ) * d.2) := Prod.ext (by dsimp; ring) (by dsimp; ring)
       dsimp only
@@ -336,13 +339,13 @@ theorem eq_affine_of_addCircle_eq (period : ℝ) (f : unitInterval → ℝ)
     funext t
     exact (hproj t).trans (AddCircle.coe_add _ _ _).symm
   have h := (AddCircle.isCoveringMap_coe period).eq_of_comp_eq hf
-    (continuous_const.add (continuous_subtype_val.mul continuous_const)) he 0 (by simp)
+    (continuous_const.add (continuous_subtypeVal.mul continuous_const)) he 0 (by simp)
   exact congrFun h
 
 private theorem continuousLift_offsetPath
     (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (v w : TorusVertex width height) (hv : v ∈ R) (hwR : w ∈ R) (d : ℝ × ℝ)
     (hw : torusVertexPoint w = torusVertexPoint v + torusRealProjection width height d)
     (hp : ∀ t : unitInterval, torusVertexPoint v +
@@ -356,8 +359,8 @@ private theorem continuousLift_offsetPath
   have hγ : Continuous γ := by
     apply Continuous.subtype_mk
     exact continuous_const.add (continuous_torusRealProjection.comp
-      ((continuous_subtype_val.mul continuous_const).prodMk
-        (continuous_subtype_val.mul continuous_const)))
+      ((continuous_subtypeVal.mul continuous_const).prodMk
+        (continuous_subtypeVal.mul continuous_const)))
   have h0 : torusRealProjection width height (F (γ 0)) = torusVertexPoint v := by
     refine (hF (γ 0)).trans ?_
     simp only [γ, Set.Icc.coe_zero, zero_mul]
@@ -397,46 +400,46 @@ The hypotheses concern the geometric covering map, not group-valued flatness. -/
 theorem exists_isTorusRegionIntegerLift_of_continuousLift [NeZero width] [NeZero height]
     (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1) :
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val) :
     ∃ L : {v // v ∈ R} → ℤ × ℤ, IsTorusRegionIntegerLift R L := by
   classical
   let p (v : {v // v ∈ R}) : torusRegionRealization R :=
-    ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩
+    ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩
   have hj (v : {v // v ∈ R}) : ∃ j : ℤ × ℤ,
       ((j.1 : ℝ), (j.2 : ℝ)) = F (p v) ∧
-        ((j.1 : ZMod width), (j.2 : ZMod height)) = v.1 := by
-    have hc := (hF (p v)).trans (torusVertexPoint_eq_projection v.1)
-    obtain ⟨x, hx, hxv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val width (F (p v)).1 v.1.1
+        ((j.1 : ZMod width), (j.2 : ZMod height)) = v.val := by
+    have hc := (hF (p v)).trans (torusVertexPoint_eq_projection v.val)
+    obtain ⟨x, hx, hxv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val width (F (p v)).1 v.val.1
       (congrArg Prod.fst hc)
-    obtain ⟨y, hy, hyv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val height (F (p v)).2 v.1.2
+    obtain ⟨y, hy, hyv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val height (F (p v)).2 v.val.2
       (congrArg Prod.snd hc)
     exact ⟨(x, y), Prod.ext hx hy, Prod.ext hxv hyv⟩
   choose L hreal hproj using hj
   refine ⟨L, hproj, ?_, ?_⟩
   · intro v he
-    have hstep := continuousLift_offsetPath R F hF v.1 (v.1.1 + 1, v.1.2)
-      v.2 he (1, 0) (torusVertexPoint_right v.1) (by
+    have hstep := continuousLift_offsetPath R F hF v.val (v.val.1 + 1, v.val.2)
+      v.property he (1, 0) (torusVertexPoint_right v.val) (by
         intro t
         simpa only [mul_one, mul_zero, torusRightUnitPath_apply] using
-          torusRightUnitPath_mem_torusRegionRealization R v.1 v.2 he t)
-    have h : (((L ⟨(v.1.1 + 1, v.1.2), he⟩).1 : ℝ),
-        ((L ⟨(v.1.1 + 1, v.1.2), he⟩).2 : ℝ)) =
+          torusRightUnitPath_mem_torusRegionRealization R v.val v.property he t)
+    have h : (((L ⟨(v.val.1 + 1, v.val.2), he⟩).1 : ℝ),
+        ((L ⟨(v.val.1 + 1, v.val.2), he⟩).2 : ℝ)) =
           (((L v).1 : ℝ), ((L v).2 : ℝ)) + (1, 0) :=
-      (hreal ⟨(v.1.1 + 1, v.1.2), he⟩).trans
+      (hreal ⟨(v.val.1 + 1, v.val.2), he⟩).trans
         (hstep.trans (congrArg (fun a : ℝ × ℝ => a + (1, 0)) (hreal v).symm))
     apply Prod.ext
     · exact (Int.cast_injective (α := ℝ)) (by simpa using congrArg Prod.fst h)
     · exact (Int.cast_injective (α := ℝ)) (by simpa using congrArg Prod.snd h)
   · intro v hn
-    have hstep := continuousLift_offsetPath R F hF v.1 (v.1.1, v.1.2 + 1)
-      v.2 hn (0, 1) (torusVertexPoint_up v.1) (by
+    have hstep := continuousLift_offsetPath R F hF v.val (v.val.1, v.val.2 + 1)
+      v.property hn (0, 1) (torusVertexPoint_up v.val) (by
         intro t
         simpa only [mul_zero, mul_one, torusUpUnitPath_apply] using
-          torusUpUnitPath_mem_torusRegionRealization R v.1 v.2 hn t)
-    have h : (((L ⟨(v.1.1, v.1.2 + 1), hn⟩).1 : ℝ),
-        ((L ⟨(v.1.1, v.1.2 + 1), hn⟩).2 : ℝ)) =
+          torusUpUnitPath_mem_torusRegionRealization R v.val v.property hn t)
+    have h : (((L ⟨(v.val.1, v.val.2 + 1), hn⟩).1 : ℝ),
+        ((L ⟨(v.val.1, v.val.2 + 1), hn⟩).2 : ℝ)) =
           (((L v).1 : ℝ), ((L v).2 : ℝ)) + (0, 1) :=
-      (hreal ⟨(v.1.1, v.1.2 + 1), hn⟩).trans
+      (hreal ⟨(v.val.1, v.val.2 + 1), hn⟩).trans
         (hstep.trans (congrArg (fun a : ℝ × ℝ => a + (0, 1)) (hreal v).symm))
     apply Prod.ext
     · exact (Int.cast_injective (α := ℝ)) (by simpa using congrArg Prod.fst h)
@@ -449,18 +452,18 @@ theorem exists_continuousLift_torusRegionRealization [NeZero width] [NeZero heig
     (R : Finset (TorusVertex width height))
     (hR : IsSimplyConnected (torusRegionRealization R)) (o : {v // v ∈ R}) :
     ∃ F : C(torusRegionRealization R, ℝ × ℝ),
-      ∀ p, torusRealProjection width height (F p) = p.1 := by
+      ∀ p, torusRealProjection width height (F p) = p.val := by
   let : SimplyConnectedSpace (torusRegionRealization R) := hR.simplyConnectedSpace
   let p₀ : torusRegionRealization R :=
-    ⟨torusVertexPoint o.1, torusVertexPoint_mem_torusRegionRealization R o.1 o.2⟩
+    ⟨torusVertexPoint o.val, torusVertexPoint_mem_torusRegionRealization R o.val o.property⟩
   let fx : C(torusRegionRealization R, AddCircle (width : ℝ)) :=
-    ⟨fun p => p.1.1, continuous_fst.comp continuous_subtype_val⟩
+    ⟨fun p => p.val.1, continuous_fst.comp continuous_subtypeVal⟩
   let fy : C(torusRegionRealization R, AddCircle (height : ℝ)) :=
-    ⟨fun p => p.1.2, continuous_snd.comp continuous_subtype_val⟩
+    ⟨fun p => p.val.2, continuous_snd.comp continuous_subtypeVal⟩
   obtain ⟨Fx, hFx, _⟩ := (AddCircle.isCoveringMap_coe (width : ℝ)).existsUnique_continuousMap_lifts
-    fx p₀ (o.1.1.val : ℝ) (coordinatePoint_val width o.1.1).symm
+    fx p₀ (o.val.1.val : ℝ) (coordinatePoint_val width o.val.1).symm
   obtain ⟨Fy, hFy, _⟩ := (AddCircle.isCoveringMap_coe (height : ℝ)).existsUnique_continuousMap_lifts
-    fy p₀ (o.1.2.val : ℝ) (coordinatePoint_val height o.1.2).symm
+    fy p₀ (o.val.2.val : ℝ) (coordinatePoint_val height o.val.2).symm
   refine ⟨⟨fun p => (Fx p, Fy p), Fx.continuous.prodMk Fy.continuous⟩, ?_⟩
   intro p
   exact Prod.ext (congrFun hFx.2 p) (congrFun hFy.2 p)
@@ -647,12 +650,12 @@ theorem isSimplyConnected_torusRegionRealization_rectangle
     constructor <;> constructor <;> linarith
   let : ContractibleSpace S := hc.contractibleSpace hn
   let f : S → AddCircle (width : ℝ) × AddCircle (height : ℝ) :=
-    fun p => torusRealProjection width height p.1
-  have hcont : Continuous f := continuous_torusRealProjection.comp continuous_subtype_val
+    fun p => torusRealProjection width height p.val
+  have hcont : Continuous f := continuous_torusRealProjection.comp continuous_subtypeVal
   have hinj : Function.Injective f := by
     intro p q he
     exact Subtype.ext (projection_planarRectangle_injOn
-      xStart yStart xLen yLen hxl hyl p.2 q.2 he)
+      xStart yStart xLen yLen hxl hyl p.property q.property he)
   have hemb := hcont.isClosedEmbedding hinj
   have hSC : IsSimplyConnected (Set.range f) :=
     hemb.isEmbedding.toHomeomorph.symm.toHomotopyEquiv.simplyConnectedSpace

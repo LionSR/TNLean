@@ -3,6 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
@@ -41,15 +44,17 @@ source.
   direct sum `A ⊕ A`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 /-- The target slots of Example C: both copies of the repeated block. -/
-private abbrev RepS : Finset (Fin 2) := Finset.univ
+abbrev RepS : Finset (Fin 2) := Finset.univ
 
 /-- The bond dimension of each copy: the scalar target is one-dimensional. -/
-private abbrev RepD : Fin 2 → ℕ := fun _ => 1
+abbrev RepD : Fin 2 → ℕ := fun _ => 1
 
 /-- The scalar normal target of Example C: `A^1 = (1)`, `A^2 = (2)` (P5 note, Example C,
 `ex:p5ft-jordan`). -/
@@ -88,7 +93,8 @@ noncomputable def repGauge : (Fin 2 → ℂ) ≃ₗ[ℂ] (BlockSpace RepD RepS 0
 /-- Conjugating a matrix by `repGauge` reindexes it along `repTau`. -/
 theorem conjMatrix_repGauge (A : Matrix (Fin 2) (Fin 2) ℂ) :
     conjMatrix repGauge A = A.submatrix repTau repTau := by
-  rw [repGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [repGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 /-- **The multi-block asymmetric compression datum of Example C.** -/
 noncomputable def repeatedBlock_compression : MultiBlockCompression repB RepS repC where

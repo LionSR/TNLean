@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.TaggedExchange
-import TNLean.PEPS.Approximation.Frames.SheetStack
-import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
+module
+
+public import QICLean.Circuit.Party.Sheet.TaggedExchange
+public import TNLean.PEPS.Approximation.Frames.SheetStack
+public import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
 
 /-!
 # The registers of two encoded frames and the two-sheet exchange
@@ -44,6 +46,8 @@ lines 485–515). This file writes both on the registers of the frames:
 * Polynomial-PEPS manuscript (September 24, 2026), proof of Lemma 6.6 `lem:exchange`,
   `05-frames.tex`, lines 481–561.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -110,16 +114,6 @@ theorem tagAppendEquiv_tagConfigEquiv_snd (l₁ l₂ : List (Hole pos q Party))
 namespace TwoSheetExchange
 
 variable (X : TwoSheetExchange pos q Party)
-
-omit [DecidableEq Party] in
-/-- The sheet of the first frame after the exchange: inside `Y` the owners of the second. -/
-theorem newFrame₁_sheet :
-    X.newFrame₁.sheet = Sheet.swapIn X.frame₁.sheet X.frame₂.sheet X.region := rfl
-
-omit [DecidableEq Party] in
-/-- The sheet of the second frame after the exchange. -/
-theorem newFrame₂_sheet :
-    X.newFrame₂.sheet = Sheet.swapIn X.frame₂.sheet X.frame₁.sheet X.region := rfl
 
 /-- The registers of the two frames at a party, grouped as the tags of the holes outside and
 inside `Y` on both sheets, followed by the raw configurations on both sheets. -/
@@ -238,7 +232,7 @@ theorem isAllowed_correctionWord
     (σ : SplittingData (fun _ : ι ↦ Fin q) (X.tSet P) (X.tSet P ∪ X.eSet P)) :
     (X.correctionWord P σ).IsAllowed := by
   intro r
-  refine (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans ?_)
+  refine (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_one_kronecker_le _).trans ?_)
   by_cases hr : r = P
   · subst hr
     rw [Function.update_self]

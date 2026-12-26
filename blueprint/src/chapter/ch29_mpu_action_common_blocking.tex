@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{T,T^{[L]}}{mpo, gray}
+    \tndeclare{A,A^{[L]}}{mps, orange}
+    \tndeclare{O_g^{[L]}}{mpo, gray, physical[heavy]}
+    \tndeclare{A_x^{[L]}}{mps, orange}
+    \tndeclare{A_{gx}^{[L]}}{mps, blue}
+    \tndeclare{V_{g,x}}{split, green}
+    \tndeclare{W_{g,x}}{fuse, green}
+\end{tntensors}
 \begin{lemma}[Blocking the action tensors]
     \label{lem:mpug_action_blocking}
     \lean{MPOTensor.blockOp_actTensor,
@@ -16,16 +25,14 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_action_tensor,thm:mps_reduction_exterior_buffer}
-    Decode a blocked input index as a word of length $L$. Reindexing
-    the contracted input sum gives
-    \begin{align}
-        (T\cdot A)^{[L],I}
-         & =\sum_J T^{[L],IJ}\otimes A^{[L],J}.
-        \label{eq:mpug_action_blocking}
-    \end{align}
-    A word of blocked letters is the corresponding flattened word of
-    original letters. The reduction equations and the periodic action law
-    therefore apply at the flattened lengths.
+    Decode a blocked input index as a word of length $L$ and reindex
+    the contracted input sum:
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ T^{[L]} : up=I \\ A^{[L]} } = \tn{ T : up=i_1 & T : up=i_2 & \cdots & T : up=i_L \\ A & A & \cdots & A }. \]
+    \end{tnmath}
+    A word of blocked letters is the flattened word of
+    original letters, so the reduction equations and the periodic action law
+    apply at the flattened lengths.
 \end{proof}
 
 \begin{definition}[A common action buffer]
@@ -62,23 +69,22 @@
     length $L$ for which all the blocked action tensors
     $B_{g,x}=O_g^{[L]}\cdot A_x^{[L]}$ have reductions
     $(V_{g,x},W_{g,x})$ onto $C_{g,x}=A_{gx}^{[L]}$ satisfying
-    \begin{align}
-        V_{g,x}B_{g,x}^{\mathbf w}W_{g,x}
-         & =C_{g,x}^{\mathbf w},
-        \label{eq:mpug_action_interior}            \\
-        B_{g,x}^{\mathbf p}W_{g,x}C_{g,x}^{\mathbf c}
-        V_{g,x}B_{g,x}^{\mathbf q}
-         & =B_{g,x}^{\mathbf p\mathbf c\mathbf q}.
-        \label{eq:mpug_action_exterior}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather}
+            \tn[physical[heavy]]{ V_{g,x} & O_g^{[L]} : up=\mathbf w & W_{g,x} \\ & A_x^{[L]} & }
+            = \tn[physical[heavy]]{ A_{gx}^{[L]} : up=\mathbf w }, \label{eq:mpug_action_interior} \\
+            \tn[physical[heavy]]{ O_g^{[L]} : up=\mathbf p & W_{g,x} & A_{gx}^{[L]} : mid, up=\mathbf c & V_{g,x} & O_g^{[L]} : up=\mathbf q \\ A_x^{[L]} & & & & A_x^{[L]} }
+            = \tn[physical[heavy]]{ O_g^{[L]} : up=\mathbf p & O_g^{[L]} : up=\mathbf c & O_g^{[L]} : up=\mathbf q \\ A_x^{[L]} & A_x^{[L]} & A_x^{[L]} }. \label{eq:mpug_action_exterior}
+        \end{gather}
+    \end{tnmath}
     The interior word $\mathbf w$ may be empty. In the exterior identity
     $\mathbf c$ is nonempty and $|\mathbf p|,|\mathbf q|\geq1$.
     These are the interior and exterior equations of
-    \cite[lines~1782--1873]{FrancoRubio2025MPUGauging}, with
-    $A^\Gamma_{g,x}=V_{g,x}$ and
-    $A^{\text{\reflectbox{$\Gamma$}}}_{g,x}=W_{g,x}$.
-    The periodic action hypothesis is explicit, as in
-    \cite[line~1064]{GarreRubio2023MPOSym}; see also
+    \cite[lines~1782--1873]{FrancoRubio2025MPUGauging}, where
+    $V_{g,x}$ is written $A^\Gamma_{g,x}$ and $W_{g,x}$ is written with the
+    mirror image of the superscript $\Gamma$.
+    For the periodic action hypothesis see
+    \cite[line~1064]{GarreRubio2023MPOSym} and
     \cite{gap:fbc25_mpu_action_stabilizer_source_audit}.
 
     In particular, for a transitive action of finite $G$ on $\mathsf X$
@@ -92,12 +98,11 @@
     \uses{def:mpug_action_buffer,lem:mpug_action_blocking,thm:mpug_permuted_block_l_symbol_spec,thm:mps_reduction_exterior_buffer}
     Choose the action reductions and the common length of
     Definition~\ref{def:mpug_action_buffer}. Their residual bounds follow
-    from equality of the positive-length periodic vectors. Since
-    $N_0(g,x)-1\leq L$, one exterior block supplies the required buffer
+    from equality of the positive-length periodic vectors, and
+    $N_0(g,x)-1\leq L$, so one exterior block is a sufficient buffer
     for every pair. The interior identity holds on all words by the
     reduction equations. If $\mathsf X$ is nonempty and the action is
-    transitive, the map $g\mapsto gx_0$ is onto, so $\mathsf X$ is finite;
-    the empty case needs no choice of $x_0$. Positive blocking preserves
+    transitive, $g\mapsto gx_0$ is onto, so $\mathsf X$ is finite. Positive blocking preserves
     injectivity and the MPU representation laws.
 \end{proof}
 
@@ -118,7 +123,5 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The two scalars cancel inside $V_{g,x}B_{g,x}^{\mathbf w}W_{g,x}$
-    and $W_{g,x}C_{g,x}^{\mathbf c}V_{g,x}$. Blocking changes the physical
-    tensors and leaves the reduction matrices unchanged.
+    The two scalars cancel, since $V_{g,x}$ and $W_{g,x}$ occur once each on the left sides. Blocking leaves the reduction matrices unchanged.
 \end{proof}

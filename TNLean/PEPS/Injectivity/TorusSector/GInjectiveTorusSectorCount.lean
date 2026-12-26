@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.Group.ConjFinite
+public import QICLean.Representation.Character.Delta
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Dimension of the commuting G-injective torus closure space
@@ -16,18 +20,18 @@ Their span therefore has dimension equal to the sum of the numbers of
 conjugacy classes of centralizers, one summand for each conjugacy class
 of the group.
 
-Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 5.9 and
-the discussion following its proof, `Papers/1001.3807/paper_v3.tex`,
-lines 1582–1621. This is the dimension of the actual commuting closure
-span. Identification of this span with the parent-Hamiltonian ground
-space remains a separate assertion. Rectangular and size-one tori are
-algebraic extensions of the source's square-torus contraction.
+Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 5.9 and the discussion
+following its proof, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. This is the dimension of
+the actual commuting closure span. Rectangular and size-one tori are algebraic extensions of the
+source's square-torus contraction.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -46,13 +50,13 @@ theorem range_torusGClosure_commuting_eq_range_torusGClosureClass
     (U : G →* Matrix V V ℂ) (a : V → V → V → V → Phys → ℂ)
     (ha : ∀ x, siteMap a ∘ₗ torusLegRep U x = siteMap a) :
     Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-      torusGClosure (width := width) (height := height) U a p.1.1 p.1.2) =
+      torusGClosure (width := width) (height := height) U a p.val.1 p.val.2) =
       Set.range (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha C.1) := by
+        torusGClosureClass (width := width) (height := height) U a ha C.val) := by
   ext ψ
   constructor
   · rintro ⟨p, rfl⟩
-    exact ⟨⟨pairConjugacyClass G p.1, p.2⟩, rfl⟩
+    exact ⟨⟨pairConjugacyClass G p.val, p.property⟩, rfl⟩
   · rintro ⟨⟨C, hC⟩, rfl⟩
     revert hC
     refine Quotient.inductionOn C (fun p ↦ ?_)
@@ -68,7 +72,7 @@ theorem IsGInjective.finrank_span_torusGClosureClass_commuting_of_isSemiRegular
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha.invariant C.1))) =
+        torusGClosureClass (width := width) (height := height) U a ha.invariant C.val))) =
       Nat.card (CommutingPairConjugacyClass G) := by
   let _ := Fintype.ofFinite (CommutingPairConjugacyClass G)
   simpa only [Nat.card_eq_fintype_card] using
@@ -87,7 +91,7 @@ theorem IsGInjective.finrank_span_torusGClosureClass_commuting_eq_sum_card_centr
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha.invariant C.1))) =
+        torusGClosureClass (width := width) (height := height) U a ha.invariant C.val))) =
       ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
   rw [ha.finrank_span_torusGClosureClass_commuting_of_isSemiRegular hU,
     card_commutingPairConjugacyClass_eq_sum_card_centralizer]
@@ -103,7 +107,7 @@ theorem IsGInjective.finrank_span_torusGClosure_commuting_eq_sum_card_centralize
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2))) =
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2))) =
       ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
   rw [range_torusGClosure_commuting_eq_range_torusGClosureClass U a ha.invariant]
   exact ha.finrank_span_torusGClosureClass_commuting_eq_sum_card_centralizer hU

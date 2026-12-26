@@ -3,14 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.MPS.ParentHamiltonian.BulkObservable.PrimitiveLocalParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalSupport
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Local zero energy implies finite-interval ground-space support
@@ -40,6 +45,8 @@ It also contains the following results.
   `MPSTensor.mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel`: zero local
   energy and support in every finite MPS interval.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -84,7 +91,7 @@ in the joint MPS space of each interval of length at least the interaction range
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and equation (3.12);
 CPGSV21, arXiv:2011.12127, lines 2114--2129. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_wordTupleSpanTop
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
@@ -110,7 +117,7 @@ theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_word
 intervals with endpoints tending to both infinities. No invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and Section 3. -/
 theorem eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)

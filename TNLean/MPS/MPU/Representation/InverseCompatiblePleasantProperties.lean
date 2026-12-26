@@ -3,11 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
+public import TNLean.MPS.MPU.Representation.InverseCompatiblePeriodicComposition
+public import TNLean.MPS.MPU.Simple.ThreeLeggedDecomposition
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
 import TNLean.MPS.MPU.Representation.InverseCompatibleSourceProperties
-import TNLean.MPS.MPU.Representation.InverseCompatibleGates
-import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
-import TNLean.MPS.MPU.Representation.InverseCompatiblePeriodicComposition
-import TNLean.MPS.MPU.Simple.ThreeLeggedDecomposition
+import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.SourceXPhysicalNormalization
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # The pleasant properties of the inverse-compatible source decomposition
@@ -94,6 +103,8 @@ Applies to `complementaryTruncatedSymmetry`,
   the same at an involutive element of a canonical representation, with the chosen
   dagger-inverse gauge and sign.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker BigOperators
 open Matrix

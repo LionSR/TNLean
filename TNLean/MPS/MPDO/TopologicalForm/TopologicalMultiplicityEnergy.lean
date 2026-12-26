@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
 
 /-!
 # The retained one-site multiplicity energy
@@ -25,10 +26,6 @@ factor and does not construct the many-body Hamiltonian $H_N$.
 
 ## Main results
 
-* `MPOTensor.BNTFusionTensorClause.retainedMultiplicityOperator_posDef`:
-  the retained multiplicity operator is positive definite.
-* `MPOTensor.BNTFusionTensorClause.retainedMultiplicityOperator_isUnit`:
-  the retained multiplicity operator is invertible.
 * `MPOTensor.BNTFusionTensorClause.exp_neg_retainedMultiplicityEnergy`:
   exponentiating the negative one-site energy recovers the multiplicity
   operator exactly.
@@ -43,6 +40,8 @@ factor and does not construct the many-body Hamiltonian $H_N$.
 * The many-body Gibbs theorem is stated later in the same source, local lines
   1013–1016; it is not formalized in this file.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -59,15 +58,14 @@ and is independent of its simple-bond coordinate.
 Source: CPSV16, Proposition 4.13 (local source lines 943–951) and
 local source lines 999–1002. -/
 def retainedMultiplicityWeightEntry (H : BNTFusionTensorClause M)
-    (u : Fin H.verticalRetainedDim) : ℂ :=
-  let px := verticalCopyCoordinateEquiv H.bondDim H.multiplicity u
-  H.weight px.1.1 px.1.2
+    (u : H.RetainedIndex) : ℂ :=
+  H.weight u.1.1 u.1.2
 
 /-- Every retained one-site multiplicity weight is strictly positive.
 
 Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
 theorem retainedMultiplicityWeightEntry_pos (H : BNTFusionTensorClause M)
-    (u : Fin H.verticalRetainedDim) :
+    (u : H.RetainedIndex) :
     (0 : ℂ) < H.retainedMultiplicityWeightEntry u := by
   unfold retainedMultiplicityWeightEntry
   exact H.weight_pos _ _
@@ -76,7 +74,7 @@ theorem retainedMultiplicityWeightEntry_pos (H : BNTFusionTensorClause M)
 
 Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
 theorem retainedMultiplicityWeightEntry_re_pos (H : BNTFusionTensorClause M)
-    (u : Fin H.verticalRetainedDim) :
+    (u : H.RetainedIndex) :
     0 < (H.retainedMultiplicityWeightEntry u).re :=
   (Complex.pos_iff.mp (H.retainedMultiplicityWeightEntry_pos u)).1
 
@@ -86,22 +84,8 @@ physical space.
 Its entry at the coordinate `u ↔ ((α, q), x)` is `H.weight α q`.
 Source: CPSV16, local source lines 999–1002. -/
 def retainedMultiplicityOperator (H : BNTFusionTensorClause M) :
-    Matrix (Fin H.verticalRetainedDim) (Fin H.verticalRetainedDim) ℂ :=
+    Matrix H.RetainedIndex H.RetainedIndex ℂ :=
   Matrix.diagonal H.retainedMultiplicityWeightEntry
-
-/-- The retained one-site multiplicity operator is positive definite.
-
-Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
-theorem retainedMultiplicityOperator_posDef (H : BNTFusionTensorClause M) :
-    H.retainedMultiplicityOperator.PosDef := by
-  exact Matrix.PosDef.diagonal H.retainedMultiplicityWeightEntry_pos
-
-/-- The retained one-site multiplicity operator is invertible.
-
-Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
-theorem retainedMultiplicityOperator_isUnit (H : BNTFusionTensorClause M) :
-    IsUnit H.retainedMultiplicityOperator :=
-  H.retainedMultiplicityOperator_posDef.isUnit
 
 /-- The real one-site energy associated with a retained multiplicity weight.
 
@@ -112,7 +96,7 @@ this definition.
 Source: CPSV16, Proposition 4.13 (local source lines 943–951) and
 local source lines 999–1002. -/
 def retainedMultiplicityEnergyEntry (H : BNTFusionTensorClause M)
-    (u : Fin H.verticalRetainedDim) : ℝ :=
+    (u : H.RetainedIndex) : ℝ :=
   -Real.log (H.retainedMultiplicityWeightEntry u).re
 
 /-- The Hermitian diagonal one-site multiplicity energy on the retained
@@ -121,7 +105,7 @@ physical space.
 Source: CPSV16, Proposition 4.13 (local source lines 943–951) and
 local source lines 999–1002. -/
 def retainedMultiplicityEnergy (H : BNTFusionTensorClause M) :
-    Matrix (Fin H.verticalRetainedDim) (Fin H.verticalRetainedDim) ℂ :=
+    Matrix H.RetainedIndex H.RetainedIndex ℂ :=
   Matrix.diagonal fun u ↦ (H.retainedMultiplicityEnergyEntry u : ℂ)
 
 /-- The retained one-site multiplicity energy is Hermitian.
@@ -136,7 +120,7 @@ theorem retainedMultiplicityEnergy_isHermitian (H : BNTFusionTensorClause M) :
   simp [Complex.conj_ofReal]
 
 private theorem exp_log_retainedMultiplicityWeightEntry
-    (H : BNTFusionTensorClause M) (u : Fin H.verticalRetainedDim) :
+    (H : BNTFusionTensorClause M) (u : H.RetainedIndex) :
     NormedSpace.exp
         ((Real.log (H.retainedMultiplicityWeightEntry u).re : ℝ) : ℂ) =
       H.retainedMultiplicityWeightEntry u := by

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import QICLean.Analysis.Parameter.ViableNodeParameters
-import QICLean.Probability.Haar.VariableRankSampleProjection
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # A Borel canonical sample followed by the literal interleaved iteration
@@ -31,11 +35,11 @@ count therefore gives the same recorded dimension and rank bounds on all
 histories, regardless of viability. Source: ALVV, arXiv:1602.08828v2,
 Figure `fig:merge-prime`, lines 1668–1670.
 
-**Local fix (assignment and integer rounds):** The literal current-space
-iteration and larger integer count are those documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`. These are recorded
-spanning-vector bounds, not an all-span Schmidt-rank or runtime assertion.
+These are recorded spanning-vector bounds, not an all-span Schmidt-rank or
+runtime assertion.
 -/
+
+@[expose] public section
 
 section
 
@@ -43,6 +47,60 @@ open ManyBody (interval)
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator
+
+namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- The canonical range sample of an interval subspace: the orthogonal projection is written in
+one fixed finite chart, its range is sampled through the coordinate of its rank, and the sample is
+carried back to the interval's coordinates. Supporting ALVV, arXiv:1602.08828v2, Lemma `l:rs`,
+lines 530–558. -/
+noncomputable def canonicalIntervalRangeSample (L q p r s : ℕ)
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
+    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
+  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
+  let P := (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm W.starProjection
+  (Matrix.randomRangeSubspace (P.reindex e.symm e.symm) s U).map
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
+
+/-- The canonical range sample has a jointly Borel orthogonal projection whenever the sampled
+subspace does. -/
+theorem measurable_projectionMatrix_canonicalIntervalRangeSample
+    {X : Type*} [MeasurableSpace X] {L q p r : ℕ} (s : ℕ)
+    (W : X → Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (hW : Measurable (fun x ↦ (Matrix.toEuclideanCLM
+      (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection)) :
+    Measurable (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
+      (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
+        (canonicalIntervalRangeSample L q p r s (W x.1) x.2).starProjection) := by
+  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
+  let P := fun x ↦ ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
+    (W x).starProjection).reindex e.symm e.symm
+  have hP : Measurable P := by
+    have hc : Continuous (fun M : Matrix (interval L p r → Fin q)
+        (interval L p r → Fin q) ℂ ↦ M.reindex e.symm e.symm) := by
+      change Continuous (fun M : Matrix (interval L p r → Fin q)
+        (interval L p r → Fin q) ℂ ↦ fun i j ↦ M (e i) (e j))
+      fun_prop
+    exact hc.measurable.comp hW
+  have hsample0 := (Matrix.measurable_randomRangeSubspace_projection s).comp
+    ((hP.comp measurable_fst).prodMk measurable_snd)
+  convert Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
+    (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
+      Matrix.randomRangeSubspace (P x.1) s x.2) (by convert hsample0; rfl)
+  rfl
+
+/-- The canonical range sample has dimension at most the sample size `s`, for every coordinate. -/
+theorem finrank_canonicalIntervalRangeSample (L q p r s : ℕ)
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
+    (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
+    Module.finrank ℂ (canonicalIntervalRangeSample L q p r s W U) ≤ s := by
+  unfold canonicalIntervalRangeSample
+  refine (Submodule.finrank_map_le _ _).trans ?_
+  rw [Matrix.finrank_randomRangeSubspace]
+  exact min_le_left _ _
+
+end TNLean.MPS.AreaLaw.ALVV
 
 namespace TNLean.MPS.AreaLaw
 
@@ -55,11 +113,8 @@ noncomputable def canonicalSampledIntervalInterleavedTrim (L q p r D s : ℕ) {N
     (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
     (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
     Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm W.starProjection
-  let sample := (Matrix.randomRangeSubspace (P.reindex e.symm e.symm) s U).map
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
-  intervalFamilyTrimIterate L q p r F xi sample (Nat.clog D (D ^ 2 * s))
+  intervalFamilyTrimIterate L q p r F xi (ALVV.canonicalIntervalRangeSample L q p r s W U)
+    (Nat.clog D (D ^ 2 * s))
 
 /-- The actual canonical sampled parent has a jointly Borel orthogonal
 projection whenever the constructed candidate's actual projection is Borel. -/
@@ -73,26 +128,12 @@ theorem measurable_projectionMatrix_canonicalSampledIntervalInterleavedTrim
     Measurable (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
       (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
         (canonicalSampledIntervalInterleavedTrim L q p r D s F xi (W x.1) x.2).starProjection) := by
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := fun x ↦ ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    (W x).starProjection).reindex e.symm e.symm
-  have hP : Measurable P := by
-    have hc : Continuous (fun M : Matrix (interval L p r → Fin q)
-        (interval L p r → Fin q) ℂ ↦ M.reindex e.symm e.symm) := by
-      change Continuous (fun M : Matrix (interval L p r → Fin q)
-        (interval L p r → Fin q) ℂ ↦ fun i j ↦ M (e i) (e j))
-      fun_prop
-    exact hc.measurable.comp hW
-  let sample := fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-    (Matrix.randomRangeSubspace (P x.1) s x.2).map
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
-  have hsample0 := (Matrix.measurable_randomRangeSubspace_projection s).comp
-    ((hP.comp measurable_fst).prodMk measurable_snd)
-  have hsample := Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
+  have h := measurable_projectionMatrix_intervalFamilyTrimIterate F xi
     (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-      Matrix.randomRangeSubspace (P x.1) s x.2) hsample0
-  exact measurable_projectionMatrix_intervalFamilyTrimIterate F xi sample hsample
-    (Nat.clog D (D ^ 2 * s))
+      ALVV.canonicalIntervalRangeSample L q p r s (W x.1) x.2)
+    (ALVV.measurable_projectionMatrix_canonicalIntervalRangeSample s W hW) (Nat.clog D (D ^ 2 * s))
+  unfold canonicalSampledIntervalInterleavedTrim
+  exact h
 
 /-- The exact sampled interleaved parent has a Borel original viability
 event for the same fixed global target and whole parent exterior. -/
@@ -138,15 +179,10 @@ theorem canonicalSampledIntervalInterleavedTrim_profile
         D ^ 6 * s ^ 3 ∧
       IsIntervalSpanWithRankBound L q p r (D ^ 6 * s ^ 3) xi
         (canonicalSampledIntervalInterleavedTrim L q p r D s F xi W U) := by
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  let sample := (Matrix.randomRangeSubspace P s U).map
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
+  let sample := ALVV.canonicalIntervalRangeSample L q p r s W U
   let power := Nat.clog D (D ^ 2 * s)
   have hsampleDim : Module.finrank ℂ sample ≤ s :=
-    Matrix.finrank_map_randomRangeSubspace_le P s U
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
+    ALVV.finrank_canonicalIntervalRangeSample L q p r s W U
   have hcount : N ^ power * Module.finrank ℂ sample ≤ D ^ 6 * s ^ 3 := by
     calc
       _ ≤ (D ^ 2) ^ power * s := Nat.mul_le_mul (Nat.pow_le_pow_left hN power) hsampleDim

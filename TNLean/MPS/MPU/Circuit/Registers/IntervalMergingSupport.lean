@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
-import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
-import QICLean.ManyBody.Sites.Support
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
 
 /-!
 # Support of an interval merger in joining-packet coordinates
@@ -23,6 +23,8 @@ flags or the packet. Child operator support is the recursive induction data.
 Source: the interval merger and common-register construction in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 

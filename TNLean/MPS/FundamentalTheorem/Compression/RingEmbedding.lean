@@ -3,16 +3,19 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.ComplexOfRing
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Product.OperatorProduct
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Product.OperatorProduct
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers
 
-**Source.** None: this is infrastructure of this development for exact arithmetic in the worked
+**Source.** None: this is auxiliary material of this development for exact arithmetic in the worked
 examples, and no paper states it.
 
 **Formalized here.** The worked examples of compression data are given by matrices over a
@@ -47,6 +50,8 @@ certificate that every worked example over such a ring reads off a decided table
 * `MPSTensor.isNormal_of_complexOfRing_letter_eq_smul_single`: normality of a rescaled tensor
   whose letters realise every matrix unit up to a coefficient with nonzero image.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -86,7 +91,7 @@ theorem isNBlkInjective_of_complexOfRing_smul_single {A : α → Matrix (Fin D) 
     Kraus.IsNBlkInjective A N := by
   rw [Kraus.IsNBlkInjective, Kraus.wordSpan]
   set T := Submodule.span ℂ
-    (Set.range fun w : Fin N → α => Kraus.evalWord A (List.ofFn w)) with hT
+    (Set.range fun w : Fin N → α => Kraus.evalWord A (List.ofFn w))
   have hA' : A = fun a => Matrix.complexOfRing f (AR a) := funext hA
   refine T.eq_top_of_forall_single_mem fun i j => ?_
   have h1 := congrArg (Matrix.complexOfRing f) (h i j)
@@ -132,14 +137,10 @@ theorem isNormal_of_complexOfRing_letter_eq_smul_single {A : α → Matrix (Fin 
     (hA : ∀ a, A a = c • Matrix.complexOfRing f (AR a)) (ℓ : Fin D → Fin D → α)
     (w : Fin D → Fin D → R) (hw : ∀ x y, f (w x y) ≠ 0)
     (h : ∀ x y, AR (ℓ x y) = w x y • Matrix.single x y 1) :
-    Kraus.IsNormal A := by
-  refine Kraus.IsInjective.isNormal
-    (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  have hAl : A (ℓ x y) = (c * f (w x y)) • Matrix.single x y (1 : ℂ) := by
-    rw [hA, h x y, Matrix.complexOfRing_smul, Matrix.complexOfRing_single, smul_smul]
-  have hmul := Submodule.smul_mem (Submodule.span ℂ (Set.range A)) (c * f (w x y))⁻¹
-    (Submodule.subset_span (Set.mem_range_self (ℓ x y)))
-  rwa [hAl, smul_smul, inv_mul_cancel₀ (mul_ne_zero hc (hw x y)), one_smul] at hmul
+    Kraus.IsNormal A :=
+  (MPSTensor.isInjective_of_letter_eq_smul_single fun x y =>
+    ⟨ℓ x y, c * f (w x y), mul_ne_zero hc (hw x y), by
+      rw [hA, h x y, Matrix.complexOfRing_smul, Matrix.complexOfRing_single, smul_smul]⟩).isNormal
 
 /-! ### Bond-space products and actions -/
 

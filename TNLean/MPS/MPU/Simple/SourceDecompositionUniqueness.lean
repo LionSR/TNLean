@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.Operator.Unitary.SourceCuts
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniqueness of the raw source decompositions
@@ -33,6 +36,8 @@ replacement for the unrestricted decomposition lemma.
 * FBC25, arXiv:2502.20257, Lemma `lem:deco` (lines 1052–1066).
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix Kronecker BigOperators
@@ -42,7 +47,7 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
-omit [DecidableEq α] in
+omit [Fintype α] [DecidableEq α] in
 /-- Transport of the raw source $u$ contraction under left multiplication of
 its two factors (FBC25, `lem:deco`, lines 1052--1066). The row order is
 $\ell\times r$, so the comparison operator is $K_2\otimes K_1$. -/
@@ -168,7 +173,7 @@ private theorem real_smul_isometry_eq_one
   have hreal : δ * δ = 1 := by
     apply Complex.ofReal_injective
     simpa using hcomplex
-  nlinarith
+  nlinarith only [hδ, hreal]
 
 namespace MPOTensor
 
@@ -232,7 +237,7 @@ theorem exists_unitary_source_gauges_of_isometric_second_factors
   obtain ⟨δ, hδ, W₁, W₂, hXt₁, hYt₁, hXt₂eq, hYt₂, _⟩ :=
     exists_reciprocal_unitary_source_gauges
       hfac₁ hfact₁ hfac₂ hfact₂ hleft₁ hright₁ hleft₂ hright₂ hu hut
-  have hW₂ : (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ).IsIsometry := W₂.2.1
+  have hW₂ : (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ).IsIsometry := W₂.property.1
   have hprod : (X₂ * (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)).IsIsometry :=
     Matrix.IsIsometry.mul X₂ (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) hX₂ hW₂
   have hscaled : ((δ : ℂ) • (X₂ * (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ))).IsIsometry :=

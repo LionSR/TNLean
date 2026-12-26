@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-import TNLean.PEPS.Injectivity.GInjective.GIsometric
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
+public import TNLean.PEPS.Injectivity.GInjective.GIsometric
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Commuting parent Hamiltonians of G-isometric matrix product states
@@ -81,6 +85,8 @@ the source writes the proof, on rings of `N ≥ 3` sites. Documented in
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open Module LinearMap Representation
 open scoped Matrix
 
@@ -104,11 +110,10 @@ theorem regularAdjoint_leftRegular (g : G) :
     MonoidAlgebra.ofCoeff_single, ofMulAction_single, smul_eq_mul,
     MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single, RCLike.star_def]
   by_cases hk : g * k = h
-  · simp [Finsupp.single_apply, hk, inv_mul_eq_iff_eq_mul]
-  · simp only [Finsupp.single_apply, hk, ite_false, map_zero]
-    split_ifs with h'
-    · exact absurd (h' ▸ mul_inv_cancel_left g h) hk
-    · rfl
+  · subst hk
+    simp
+  · have hk' : ¬k = g⁻¹ * h := fun e ↦ hk (by rw [e, mul_inv_cancel_left])
+    simp [Ne.symm hk, hk']
 
 /-- The adjoint of an operator commuting with every `L_g` commutes with every `L_g`. -/
 theorem commute_leftRegular_regularAdjoint {X : Module.End ℂ (MonoidAlgebra ℂ G)}
@@ -228,7 +233,9 @@ theorem sum_trace_concatTensor_mul_trace_regularAdjoint {c : ℂ}
     apply_averageMap_of_forall_comp_eq hCinv, smul_eq_mul] at h
   rw [mpsSiteMap_apply, mpsSiteMap_apply, concatTensor_apply] at h
   rw [← h, mpsAdjointSiteMap]
-  simp [Finset.mul_sum, map_sum, Fintype.sum_prod_type]
+  simp only [concatTensor_apply, Fintype.sum_prod_type, coe_sum, coe_smulRight, coe_proj,
+    Function.eval, Finset.sum_apply, mpsSiteMap_apply, Finset.mul_sum, Algebra.mul_smul_comm,
+    map_sum, map_smul, smul_eq_mul]
 
 /-- Source: arXiv:1001.3807, proof of Theorem 6.12, `Papers/1001.3807/paper_v3.tex`
 lines 2138–2151, figures `figs4/ham-comm-step1.pdf` and `figs4/ham-comm-step2.pdf`, for the

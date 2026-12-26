@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
-import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 
 /-!
 # The parties of the dyadic distribution protocol
@@ -22,8 +25,8 @@ that depend only on which events use which parties.
   one placeholder for each repainted (non-root) square. A placeholder has the scale and address
   of its square (lines 36–37, 643). There are fewer than `32 L ^ 2 / 3` parties when
   `2 ^ k < 2 L`, at most two at each square, and every party lies in the padded square.
-* The guides of `TNLean.PEPS.Approximation.DyadicLevelSchedule` carry labels in a type with an
-  injective block labelling and a placeholder label. Here that type is
+* The guides of `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` carry labels in a type with
+  an injective block labelling and a placeholder label. Here that type is
   `GuideLabel = (ℕ × ℕ × ℕ) ⊕ Unit`, and a label is read as a party of a repainting by
   `labelParty`, which is injective on the labels of genuine squares and the placeholder; the
   block labels of every level take only such labels (`levelLabels_mem_validLabels`).
@@ -31,8 +34,7 @@ that depend only on which events use which parties.
   placeholder of a square only by the repainting of that square (lines 91–95, 627–630). If
   every gate in which a party participates belongs to an event using it, then the party
   participates in at most `64 G` gates, where `G` bounds the gates of one event
-  (`participation_le_of_eventUses`); with the patch data of each gate this is
-  `participation_le_of_repaintingRewrites`.
+  (`participation_le_of_eventUses`).
 * Two parties used by one event have equal or adjacent scales and anchors within `12` times the
   side of either square in each coordinate (lines 34–37, 633–647).
 
@@ -47,8 +49,7 @@ conclusion of the small-patch rewrite, birth and exchange lemmas for the constru
   `TNLean.PEPS.Approximation.three_mul_card_protocolParty_lt`.
 * `TNLean.PEPS.Approximation.labelParty`, `TNLean.PEPS.Approximation.labelParty_injOn`,
   `TNLean.PEPS.Approximation.levelLabels_mem_validLabels`.
-* `TNLean.PEPS.Approximation.participation_le_of_eventUses`,
-  `TNLean.PEPS.Approximation.participation_le_of_repaintingRewrites`.
+* `TNLean.PEPS.Approximation.participation_le_of_eventUses`.
 * `TNLean.PEPS.Approximation.EventUses.scale_le`,
   `TNLean.PEPS.Approximation.EventUses.anchor_dist_le`.
 
@@ -58,6 +59,8 @@ conclusion of the small-patch rewrite, birth and exchange lemmas for the constru
   `prop:protocol` (lines 12–53), the placeholder (lines 91–100), the party lifetimes and
   locality (lines 585–631), the addresses (lines 633–647), and the counts (lines 649–652).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -100,9 +103,9 @@ abbrev RepaintedSquare (k : ℕ) : Type := {S : DyadicSquare k // (S.1 : ℕ) < 
 /-- The side of a non-root dyadic square is at most `L` when the root side is less than
 `2 * L`. -/
 theorem RepaintedSquare.side_le {k L : ℕ} (R : RepaintedSquare k)
-    (hk2 : 2 ^ k < 2 * L) : (2 : ℝ) ^ (R.1.1 : ℕ) ≤ (L : ℝ) := by
-  have hk : (R.1.1 : ℕ) + 1 ≤ k := R.2
-  have h1 : (2 : ℝ) ^ (R.1.1 : ℕ) * 2 ≤ 2 ^ k := by
+    (hk2 : 2 ^ k < 2 * L) : (2 : ℝ) ^ (R.val.1 : ℕ) ≤ (L : ℝ) := by
+  have hk : (R.val.1 : ℕ) + 1 ≤ k := R.property
+  have h1 : (2 : ℝ) ^ (R.val.1 : ℕ) * 2 ≤ 2 ^ k := by
     rw [← pow_succ]
     exact pow_le_pow_right₀ (by norm_num) hk
   have h2 : (2 : ℝ) ^ k < 2 * L := by exact_mod_cast hk2
@@ -123,7 +126,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 36–
 belong.” -/
 def ProtocolParty.square {k : ℕ} : ProtocolParty k → DyadicSquare k
   | .inl S => S
-  | .inr S => S.1
+  | .inr S => S.val
 
 /-- The dyadic placement of the parties at their squares.
 
@@ -196,7 +199,7 @@ theorem three_mul_card_protocolParty_lt {k L : ℕ} (hk : 2 ^ k < 2 * L) :
 /-- The labels of the guides: the block labels `(j, r, s)` and the placeholder. The labels of
 squares outside the hierarchy never occur in the schedule's guides
 (`levelLabels_mem_validLabels`); they let the geometry of
-`TNLean.PEPS.Approximation.DyadicLevelSchedule` use an injective block labelling.
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` use an injective block labelling.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 82–95`. -/
 abbrev GuideLabel : Type := (ℕ × ℕ × ℕ) ⊕ Unit
@@ -278,7 +281,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 585�
 repainting has no raw main register or persistent main tag to inherit.” -/
 def EventUses {k : ℕ} : ProtocolEvent k → ProtocolParty k → Prop
   | e, .inl Q => Sum.elim (fun S => S.Uses Q.toTriple) (fun J => J.Uses Q.toTriple) e
-  | e, .inr S => e = .inl S.1
+  | e, .inr S => e = .inl S.val
 
 /-- **Bounded lifetime participation.** Let the gates `Γ` of a schedule belong to events `ev γ`,
 at most `G` gates to each. If every gate in which the party `p` participates belongs to an event
@@ -293,39 +296,9 @@ theorem participation_le_of_eventUses {k : ℕ} {Γ : Type*} [Fintype Γ]
     #{γ | P γ} ≤ 64 * G := by
   rcases p with Q | S
   · exact card_gates_le_of_uses ev hG Q.toTriple P hP
-  · refine (card_le_card fun γ hγ => ?_).trans ((hG (.inl S.1)).trans (by omega))
+  · refine (card_le_card fun γ hγ => ?_).trans ((hG (.inl S.val)).trans (by omega))
     simp only [mem_filter, mem_univ, true_and] at hγ ⊢
     exact hP γ hγ
-
-/-- **Bounded lifetime participation from patch data.** Let the gates `Γ` of a schedule belong
-to events `ev γ`, at most `G` gates to each, and let each gate carry patch data `rw γ` on the
-guide labels: a direct repainting or a large-scale repainting step for a repainting, a resize
-for a junction. If a block party participates in a gate only when its label is a party of the
-gate's patch data, and a placeholder only in gates of its own repainting, then every party
-participates in at most `64 G` gates.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
-`06-geometry.tex, lines 31–32`, and the lifetime argument, lines 572–631. -/
-theorem participation_le_of_repaintingRewrites {k : ℕ} {Γ : Type*} [Fintype Γ]
-    (ev : Γ → ProtocolEvent k) {G : ℕ} (hG : ∀ e, #{γ | ev γ = e} ≤ G)
-    (rw : Γ → GuidePatchRewrite GuideLabel)
-    (hrw : ∀ γ, Sum.elim
-      (fun S => (rw γ).IsDirectRepainting Sum.inl guidePlaceholder ((2 : ℤ) ^ (k - (S.1 : ℕ)))
-          S.1 S.2.1 S.2.2 ∨
-        (rw γ).IsLargeRepaintingStep Sum.inl guidePlaceholder ((2 : ℤ) ^ (k - (S.1 : ℕ))) S.1
-          S.2.1 S.2.2)
-      (fun J => (rw γ).IsJunctionResize Sum.inl guidePlaceholder ((2 : ℤ) ^ (k - (J.1 : ℕ))) J.1
-        J.2.1 J.2.2)
-      (ev γ))
-    (p : ProtocolParty k) (P : Γ → Prop) [DecidablePred P]
-    (hP : ∀ γ, P γ → Sum.elim
-      (fun Q => (.inl Q.toTriple : GuideLabel) ∈ (rw γ).parties guidePlaceholder)
-      (fun S => ev γ = .inl S.1) p) :
-    #{γ | P γ} ≤ 64 * G := by
-  rcases p with Q | S
-  · exact card_gates_le_of_repaintingRewrites Sum.inl_injective inl_ne_guidePlaceholder ev hG rw
-      hrw Q.toTriple P hP
-  · exact participation_le_of_eventUses ev hG (.inr S) P hP
 
 /-- **Gates of one event.** If each change of the schedule has at most `b` gates, then at most
 `189 b` gates belong to any one event.
@@ -370,7 +343,6 @@ theorem near_of_eventUses_repaint {k : ℕ} {S : DyadicSquare k} {p : ProtocolPa
       Nat.dist ((protocolPlacement k).anchor p).1 (dyadicAnchor S.1 S.2.1) < 6 * 2 ^ (S.1 : ℕ) ∧
       Nat.dist ((protocolPlacement k).anchor p).2 (dyadicAnchor S.1 S.2.2) <
         6 * 2 ^ (S.1 : ℕ) := by
-  have hP : 3 * 2 ^ ((S.1 : ℕ) + 1) = 6 * 2 ^ (S.1 : ℕ) := by rw [pow_succ]; ring
   rcases p with Q | ⟨Q, hQ⟩
   · obtain ⟨q, t, hq1, hq2, ht1, ht2, hown⟩ := h
     have hj := hown.scale
@@ -398,7 +370,6 @@ private theorem near_of_eventUses_resize {k : ℕ} {J : DyadicJunction k} {p : P
         6 * 2 ^ (J.1 : ℕ) ∧
       Nat.dist ((protocolPlacement k).anchor p).2 (dyadicAnchor J.1 (J.2.2 - 1)) <
         6 * 2 ^ (J.1 : ℕ) := by
-  have hP : 3 * 2 ^ ((J.1 : ℕ) + 1) = 6 * 2 ^ (J.1 : ℕ) := by rw [pow_succ]; ring
   rcases p with Q | S
   · obtain ⟨hj, h1, h2, h3, h4⟩ := h
     simp only [DyadicSquare.toTriple] at hj h1 h2 h3 h4

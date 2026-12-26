@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
@@ -48,13 +53,13 @@ sense of arXiv:2502.20257.
 
 ## Main results
 
-* `MPOTensor.SourceFactors.X₁_leftInverse`, `MPOTensor.SourceFactors.X₂_leftInverse`:
-  the left inverses of $X_1$ and $X_2$.
 * `MPOTensor.IsMPUCanonicalFormII.sourceFactors_isThreeLegged`: the compact-SVD
   source factors of a simple MPU in canonical form II satisfy `thm:mpu`.
 * `MPOTensor.IsMPUCanonicalFormII.exists_threeLegged`: Theorem `thm:mpu` in
   existential form.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix
@@ -65,21 +70,6 @@ variable {d D : ℕ} {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
 
 namespace SourceFactors
 
-/-- The first left factor is left-invertible, with left inverse
-$X_1^\dagger(I_d\otimes\rho)$.  This is the left-invertibility of $X_1$ in
-arXiv:2502.20257, Theorem `thm:mpu`, read off from the weighted normalization
-`eq:thm1c` (arXiv:1703.09188, `Y1Y1X1X1`, lines 487--494). -/
-theorem X₁_leftInverse (S : SourceFactors U ρ) :
-    (S.X₁ᴴ * sourceWeight (α := Fin d) ρ) * S.X₁ = 1 :=
-  S.X₁_weighted_isometry
-
-/-- The second left factor is left-invertible, with left inverse $X_2^\dagger$.
-This is the left-invertibility of $X_2$ in arXiv:2502.20257, Theorem `thm:mpu`,
-read off from the normalization `eq:thm1c` (arXiv:1703.09188, `Y1Y1X1X1`,
-lines 487--494). -/
-theorem X₂_leftInverse (S : SourceFactors U ρ) : S.X₂ᴴ * S.X₂ = 1 :=
-  S.X₂_isometry
-
 /-- Clause (b) of Theorem `thm:mpu` of arXiv:2502.20257, together with the
 dimension identity following it, for supplied source factors.
 
@@ -89,10 +79,9 @@ The remaining content of the theorem is carried by the fields of
 * clause (a), `eq:3-leg`, is `sourceCutM₁_eq` and `sourceCutM₂_eq`, in entry form
   `MPOTensor.SourceFactors.X₁_mul_Y₁_apply` and
   `MPOTensor.SourceFactors.X₂_mul_Y₂_apply`;
-* clause (c), `eq:thm1c`, is `X₂_isometry` and `X₁_weighted_isometry`;
-* the right inverses of $Y_1,Y_2$ are `Y₁_mul_Z₁` and `Y₂_mul_Z₂`, and the left
-  inverses of $X_1,X_2$ are `MPOTensor.SourceFactors.X₁_leftInverse` and
-  `MPOTensor.SourceFactors.X₂_leftInverse`.
+* clause (c), `eq:thm1c`, is `X₂_isometry` and `X₁_weighted_isometry`, which also give
+  the left inverses $X_1^\dagger(I_d\otimes\rho)$ and $X_2^\dagger$ of $X_1,X_2$;
+* the right inverses of $Y_1,Y_2$ are `Y₁_mul_Z₁` and `Y₂_mul_Z₂`.
 
 The thick leg of the source has dimension $d_l=\ell$ and the curly leg has
 dimension $d_r=r$.

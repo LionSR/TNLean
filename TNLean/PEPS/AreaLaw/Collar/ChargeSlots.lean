@@ -3,16 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.List.Nodup
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Labelled charge candidates and uniform padded slots
@@ -29,6 +26,8 @@ claimed atom weight, with an explicit positive constant after ceiling normalizat
   `08-scanner.tex`, lines 125–137 and 331–337, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -168,7 +167,6 @@ theorem existsUnique_orderedChargeSlot [Fintype I] [LinearOrder I]
 theorem chargeSlotCount_pos {C₁ : ℝ} (hC : 0 < C₁) {n D : ℕ} (hn : 1 ≤ n) (hD : 1 ≤ D) :
     0 < chargeSlotCount C₁ n D := by
   apply Nat.one_le_ceil_iff.mpr
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hD' : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   positivity
 
@@ -197,6 +195,6 @@ theorem chargeSlotWeight_lower_bound {C₁ : ℝ} (hC : 0 < C₁) {n D : ℕ}
   · positivity
   · rw [div_div]
     apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
+    linarith
 
 end TNLean.PEPS.AreaLaw.Scan

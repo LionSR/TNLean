@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
 
 /-!
 # Fixed-length open-boundary chains with varying bond dimensions
@@ -17,7 +15,8 @@ PGVWC07, Theorem 3. The virtual cut is fixed: only the physical configuration
 is translated. Rectangular site matrices are also embedded entrywise into a
 square site-dependent chain (`Matrix.zeroPad`). This embedding is an algebraic factorization
 used inside TNLean; it is not a separately stated result of PGVWC07. The periodic chains with
-varying bond dimensions of `TNLean.MPS.Chain.VaryingBondChain` are padded in the same way.
+varying bond dimensions of `TNLean.MPS.Tensor.VaryingBond.VaryingBondChain` are padded in the same
+way.
 
 It also contains the following results.
 
@@ -42,6 +41,8 @@ These are the coordinate identities used in the minimal representation
 step of Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 section VaryingBondOBC
 
@@ -320,8 +321,6 @@ theorem coeff_snoc (A : OBCChainTensor d D N) (f : Fin d → ℂ)
   congr 1
   rw [chain_eval_submatrix_eq hb _ A.siteTensor hsite (fun k => σ k.castSucc),
     Matrix.submatrix_apply]
-  let : Subsingleton (Fin (A.bondDimNat 0)) :=
-    Fin.subsingleton_iff_le_one.mpr (by rw [A.bondDimNat_zero, A.left_dim])
   let : Subsingleton (Fin (A.bondDimNat N)) :=
     Fin.subsingleton_iff_le_one.mpr (by rw [A.bondDimNat_last, A.right_dim])
   rw [coeff, eval, Matrix.submatrix_apply]

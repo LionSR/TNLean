@@ -3,24 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry
+module
+
+public import TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # The overlapping union lemma: the P₀-outer bridge and the closure
 
 This file supplies the final sub-step of the source's overlapping union-of-injective-regions
-lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
+lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) and assembles
 the full overlapping union theorem `regionBlockedTensorInjective_union_overlap`.
 
-The companion `TNLean.PEPS.RegionBlock.UnionInjectivityOverlapSetup` lands the two host
+The companion `TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry` lands the two host
 three-block geometries (`overlapLeftGeometry`, `overlapRightGeometry`), the first inverse
 application `overlap_firstStrip`, and the rebuild step
 `overlapRight_bondProd_smul_hostWeight_combination_eq_zero`.
 
 With the four parts `P₀ = R₁ \ R₂`, `P₁ = R₁ ∩ R₂`, `P₂ = R₂ \ R₁`, both the left geometry's
 complement coupling and the right geometry's complement coupling are sums of the same `P₂`
-vertex product over global virtual configurations. The landed crossing collapse
+vertex product over global virtual configurations. The crossing collapse
 (`blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq`) reads each coupling, scaled by its
 own positive blue/red crossing bond product, as the same family of `P₂` blocked-region
 weights `regionBlockedWeight A P₂`, with an existence-indicator coefficient. The bridge matches
@@ -31,10 +34,12 @@ the same weights, so it vanishes by `overlap_firstStrip`.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -49,7 +54,7 @@ variable {A : Tensor G d}
 
 /-! ### Reducing a coupling combination to the `P₂` blocked-region weights
 
-The landed crossing collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` reads, for
+The crossing collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` reads, for
 either overlap geometry `g`, the positive crossing-bond multiple of the complement coupling
 `threeBlockComplCoeff g hostlab σ bluelab` as a sum over complement boundary configurations
 `bc'` of an existence indicator times the complement weight `regionBlockedWeight A g.complement
@@ -185,7 +190,7 @@ theorem regionBoundaryLabel_inter_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, p0OuterGlue,
-    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_inter_of_p0Outer (G := G) hp0 f.2)]
+    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_inter_of_p0Outer (G := G) hp0 f.property)]
 
 omit [Fintype V] in
 /-- The glued configuration agrees with `q₂` on the difference `R₂ \ R₁` boundary label. -/
@@ -195,7 +200,7 @@ theorem regionBoundaryLabel_sdiff_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, p0OuterGlue,
-    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_sdiff_of_p0Outer (G := G) hp0 f.2)]
+    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_sdiff_of_p0Outer (G := G) hp0 f.property)]
 
 omit [Fintype V] in
 /-- The glued configuration carries the union host label `bdry`, provided `q₁` carries it and
@@ -210,12 +215,12 @@ theorem regionBoundaryLabel_union_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, p0OuterGlue]
-  by_cases hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.1
+  by_cases hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.val
   · rw [ite_eq_left hp0]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
   · rw [ite_eq_right hp0]
-    have hR₂edge := isRegionBoundaryEdge_R₂_of_unionBoundary_not_p0Outer (G := G) f.2 hp0
-    have hq := congrFun hR₂ ⟨f.1, hR₂edge⟩
+    have hR₂edge := isRegionBoundaryEdge_R₂_of_unionBoundary_not_p0Outer (G := G) f.property hp0
+    have hq := congrFun hR₂ ⟨f.val, hR₂edge⟩
     rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at hq
     rw [hq]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
@@ -248,11 +253,27 @@ theorem regionBoundaryLabel_R₂_eq_of_inter_sdiff {R₁ R₂ : Finset V} {q q' 
     regionBoundaryLabel (G := G) A R₂ q = regionBoundaryLabel (G := G) A R₂ q' := by
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-  rcases isRegionBoundaryEdge_inter_or_sdiff_of_R₂ (G := G) (R₁ := R₁) f.2 with he | he
-  · have := congrFun hinter ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  rcases isRegionBoundaryEdge_inter_or_sdiff_of_R₂ (G := G) (R₁ := R₁) f.property with he | he
+  · have := congrFun hinter ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
-  · have := congrFun hsdiff ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  · have := congrFun hsdiff ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
+
+/-- Summing the product of two indicators over a label that the second one determines gives the
+indicator that some label satisfies both. -/
+private theorem sum_indicator_mul_indicator {B : Type*} [Fintype B] (C₁ C₂ : B → Prop) {P : Prop}
+    [DecidablePred C₁] [DecidablePred C₂] [Decidable P]
+    (hex : P → ∃ b, C₁ b ∧ C₂ b) (huniq : ∀ b b', C₂ b → C₂ b' → b = b')
+    (hglue : ∀ b, C₁ b → C₂ b → P) :
+    ∑ b, (if C₁ b then (1 : ℂ) else 0) * (if C₂ b then (1 : ℂ) else 0) =
+      if P then (1 : ℂ) else 0 := by
+  simp only [ite_zero_mul_ite_zero, mul_one]
+  by_cases hP : P
+  · obtain ⟨b, h₁, h₂⟩ := hex hP
+    rw [Finset.sum_eq_single b (fun b' _ hne => ite_eq_right fun h => hne (huniq _ _ h.2 h₂))
+      (fun h => absurd (Finset.mem_univ b) h), ite_eq_left ⟨h₁, h₂⟩, ite_eq_left hP]
+  · rw [ite_eq_right hP]
+    exact Finset.sum_eq_zero fun b _ => ite_eq_right fun h => hP (hglue b h.1 h.2)
 
 /-! ### The right-geometry indicator gathers the host glue
 
@@ -288,52 +309,17 @@ theorem sum_hostGlue_mul_rightIndicator_eq {R₁ R₂ : Finset V}
               regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
         then (1 : ℂ) else 0 := by
   classical
-  by_cases hbig : ∃ q : VirtualConfig A,
-      regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-        regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-          regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-  · rw [ite_eq_left hbig]
-    obtain ⟨q, hqu, hqi, hqs⟩ := hbig
-    -- The unique `R₂` label realizing both halves is the `R₂` label of `q`.
-    rw [Finset.sum_eq_single (regionBoundaryLabel (G := G) A R₂ q)]
-    · rw [ite_eq_left ⟨q, hqu, rfl⟩, ite_eq_left ⟨q, rfl, hqi, hqs⟩, mul_one]
-    · intro b₂ _ hne
-      -- Any `b₂ ≠ lab_{R₂} q` cannot realize both: the right half forces `b₂ = lab_{R₂}`.
-      by_cases hr : ∃ q₂ : VirtualConfig A,
-          regionBoundaryLabel (G := G) A R₂ q₂ = b₂ ∧
-            regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₂ = β ∧
-              regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-      · exfalso
-        obtain ⟨q₂, hq₂r, hq₂i, hq₂s⟩ := hr
-        -- `lab_{R₂} q₂` is determined by the overlap and difference labels, both shared with
-        -- `q`, so `b₂ = lab_{R₂} q₂ = lab_{R₂} q`.
-        apply hne
-        rw [← hq₂r]
-        exact regionBoundaryLabel_R₂_eq_of_inter_sdiff (G := G) (hq₂i.trans hqi.symm)
-          (hq₂s.trans hqs.symm)
-      · rw [ite_eq_right hr, mul_zero]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [ite_eq_right hbig]
-    refine Finset.sum_eq_zero (fun b₂ _ => ?_)
-    by_cases hg : ∃ q₁ : VirtualConfig A,
-        regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₁ = bdry ∧
-          regionBoundaryLabel (G := G) A R₂ q₁ = b₂
-    · by_cases hr : ∃ q₂ : VirtualConfig A,
-          regionBoundaryLabel (G := G) A R₂ q₂ = b₂ ∧
-            regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₂ = β ∧
-              regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-      · -- Both halves hold: glue them into a union witness, contradicting `¬ hbig`.
-        exfalso
-        obtain ⟨q₁, hq₁u, hq₁r⟩ := hg
-        obtain ⟨q₂, hq₂r, hq₂i, hq₂s⟩ := hr
-        apply hbig
-        refine ⟨p0OuterGlue (G := G) R₁ R₂ q₁ q₂, ?_, ?_, ?_⟩
-        · exact regionBoundaryLabel_union_p0OuterGlue (G := G) q₁ q₂ hq₁u
-            (by rw [hq₂r, hq₁r])
-        · rw [regionBoundaryLabel_inter_p0OuterGlue]; exact hq₂i
-        · rw [regionBoundaryLabel_sdiff_p0OuterGlue]; exact hq₂s
-      · rw [ite_eq_right hr, mul_zero]
-    · rw [ite_eq_right hg, zero_mul]
+  refine sum_indicator_mul_indicator _ _ ?_ ?_ ?_
+  · rintro ⟨q, hqu, hqi, hqs⟩
+    exact ⟨_, ⟨q, hqu, rfl⟩, q, rfl, hqi, hqs⟩
+  · rintro _ _ ⟨q, rfl, hqi, hqs⟩ ⟨q', rfl, hqi', hqs'⟩
+    exact regionBoundaryLabel_R₂_eq_of_inter_sdiff (G := G) (hqi.trans hqi'.symm)
+      (hqs.trans hqs'.symm)
+  · rintro _ ⟨q₁, hq₁u, hq₁r⟩ ⟨q₂, hq₂r, hq₂i, hq₂s⟩
+    exact ⟨p0OuterGlue (G := G) R₁ R₂ q₁ q₂,
+      regionBoundaryLabel_union_p0OuterGlue (G := G) q₁ q₂ hq₁u (hq₂r.trans hq₁r.symm),
+      (regionBoundaryLabel_inter_p0OuterGlue q₁ q₂).trans hq₂i,
+      (regionBoundaryLabel_sdiff_p0OuterGlue q₁ q₂).trans hq₂s⟩
 
 /-! ### Gluing along the overlap-crossing edges
 
@@ -379,7 +365,8 @@ theorem regionBoundaryLabel_union_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, interCrossGlue,
-    ite_eq_right (fun hc => not_isRegionBoundaryEdge_union_of_overlapCrossing (G := G) hc f.2)]
+    ite_eq_right (fun hc => not_isRegionBoundaryEdge_union_of_overlapCrossing (G :=
+      G) hc f.property)]
 
 omit [Fintype V] in
 /-- The overlap-crossing glue keeps `q₂`'s difference label. -/
@@ -389,7 +376,8 @@ theorem regionBoundaryLabel_sdiff_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, interCrossGlue,
-    ite_eq_right (fun hc => not_isRegionBoundaryEdge_sdiff_of_overlapCrossing (G := G) hc f.2)]
+    ite_eq_right (fun hc => not_isRegionBoundaryEdge_sdiff_of_overlapCrossing (G :=
+      G) hc f.property)]
 
 omit [Fintype V] in
 /-- The overlap-crossing glue carries the overlap label `β`, provided `q₁` carries it and
@@ -404,15 +392,15 @@ theorem regionBoundaryLabel_inter_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, interCrossGlue]
-  by_cases hc : IsOverlapCrossingEdge (G := G) R₁ R₂ f.1
+  by_cases hc : IsOverlapCrossingEdge (G := G) R₁ R₂ f.val
   · rw [ite_eq_left hc]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
   · rw [ite_eq_right hc]
     -- `f` is an overlap boundary edge, not crossing, hence an `R₁` boundary edge.
-    have hR₁edge : ManyBody.IsRegionBoundaryEdge (G := G) R₁ f.1 := by
+    have hR₁edge : ManyBody.IsRegionBoundaryEdge (G := G) R₁ f.val := by
       by_contra hn
-      exact hc (isOverlapCrossingEdge_of_interBoundary_not_R₁ (G := G) f.2 hn)
-    have hq := congrFun hR₁ ⟨f.1, hR₁edge⟩
+      exact hc (isOverlapCrossingEdge_of_interBoundary_not_R₁ (G := G) f.property hn)
+    have hq := congrFun hR₁ ⟨f.val, hR₁edge⟩
     rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at hq
     rw [hq]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
@@ -444,10 +432,10 @@ theorem regionBoundaryLabel_R₁_eq_of_union_sdiff {R₁ R₂ : Finset V} {q q' 
     regionBoundaryLabel (G := G) A R₁ q = regionBoundaryLabel (G := G) A R₁ q' := by
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-  rcases isRegionBoundaryEdge_union_or_sdiff_of_R₁ (G := G) (R₂ := R₂) f.2 with he | he
-  · have := congrFun hunion ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  rcases isRegionBoundaryEdge_union_or_sdiff_of_R₁ (G := G) (R₂ := R₂) f.property with he | he
+  · have := congrFun hunion ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
-  · have := congrFun hsdiff ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  · have := congrFun hsdiff ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
 
 /-! ### The left-geometry indicator gathers the overlap glue
@@ -480,48 +468,17 @@ theorem sum_interGlue_mul_leftIndicator_eq {R₁ R₂ : Finset V}
               regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
         then (1 : ℂ) else 0 := by
   classical
-  by_cases hbig : ∃ q : VirtualConfig A,
-      regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-        regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-          regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-  · rw [ite_eq_left hbig]
-    obtain ⟨q, hqu, hqi, hqs⟩ := hbig
-    -- The unique `R₁` label realizing both halves is the `R₁` label of `q`.
-    rw [Finset.sum_eq_single (regionBoundaryLabel (G := G) A R₁ q)]
-    · rw [ite_eq_left ⟨q, rfl, hqi⟩, ite_eq_left ⟨q, hqu, rfl, hqs⟩, mul_one]
-    · intro β₁ _ hne
-      by_cases hl : ∃ q₂ : VirtualConfig A,
-          regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-            regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-              regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-      · exfalso
-        obtain ⟨q₂, hq₂u, hq₂r, hq₂s⟩ := hl
-        apply hne
-        rw [← hq₂r]
-        exact regionBoundaryLabel_R₁_eq_of_union_sdiff (G := G) (hq₂u.trans hqu.symm)
-          (hq₂s.trans hqs.symm)
-      · rw [ite_eq_right hl, mul_zero]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [ite_eq_right hbig]
-    refine Finset.sum_eq_zero (fun β₁ _ => ?_)
-    by_cases hg : ∃ q₁ : VirtualConfig A,
-        regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-          regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-    · by_cases hl : ∃ q₂ : VirtualConfig A,
-          regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-            regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-              regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-      · exfalso
-        obtain ⟨q₁, hq₁r, hq₁i⟩ := hg
-        obtain ⟨q₂, hq₂u, hq₂r, hq₂s⟩ := hl
-        apply hbig
-        refine ⟨interCrossGlue (G := G) R₁ R₂ q₁ q₂, ?_, ?_, ?_⟩
-        · rw [regionBoundaryLabel_union_interCrossGlue]; exact hq₂u
-        · exact regionBoundaryLabel_inter_interCrossGlue (G := G) q₁ q₂ hq₁i
-            (by rw [hq₂r, hq₁r])
-        · rw [regionBoundaryLabel_sdiff_interCrossGlue]; exact hq₂s
-      · rw [ite_eq_right hl, mul_zero]
-    · rw [ite_eq_right hg, zero_mul]
+  refine sum_indicator_mul_indicator _ _ ?_ ?_ ?_
+  · rintro ⟨q, hqu, hqi, hqs⟩
+    exact ⟨_, ⟨q, rfl, hqi⟩, q, hqu, rfl, hqs⟩
+  · rintro _ _ ⟨q, hqu, rfl, hqs⟩ ⟨q', hqu', rfl, hqs'⟩
+    exact regionBoundaryLabel_R₁_eq_of_union_sdiff (G := G) (hqu.trans hqu'.symm)
+      (hqs.trans hqs'.symm)
+  · rintro _ ⟨q₁, hq₁r, hq₁i⟩ ⟨q₂, hq₂u, hq₂r, hq₂s⟩
+    exact ⟨interCrossGlue (G := G) R₁ R₂ q₁ q₂,
+      (regionBoundaryLabel_union_interCrossGlue q₁ q₂).trans hq₂u,
+      regionBoundaryLabel_inter_interCrossGlue (G := G) q₁ q₂ hq₁i (hq₂r.trans hq₁r.symm),
+      (regionBoundaryLabel_sdiff_interCrossGlue q₁ q₂).trans hq₂s⟩
 
 /-! ### The `P₀`-outer bridge
 
@@ -578,112 +535,14 @@ theorem overlapBridge_coeff_eq {R₁ R₂ : Finset V}
                       regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
                 then (1 : ℂ) else 0) := by
   classical
-  -- The common value: the `c`-combination of the union-level existence indicators.
-  have hcommon : ∀ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-      ∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                regionBoundaryLabel (G := G) A R₂ q = b₂
-            then (1 : ℂ) else 0) *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0) =
-        if ∃ q : VirtualConfig A,
-            regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-              regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-          then (1 : ℂ) else 0 :=
-    fun bdry => sum_hostGlue_mul_rightIndicator_eq (G := G) (A := A) bdry β bc'
-  -- LHS: expand the bridge row, swap the `b₂`/`bdry` summation, gather the right indicator.
-  rw [show (∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-        overlapBridgeRow (G := G) (A := A) c b₂ *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0)) =
-      ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-        c bdry *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0) from ?_]
-  · -- RHS: expand the inner left indicator combination, swap, gather the left indicator.
-    rw [show (∑ β₁ : RegionBoundaryConfig (G := G) A R₁,
-          (if ∃ q₁ : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-            then (1 : ℂ) else 0) *
-            ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-              c bdry *
-                (if ∃ q₂ : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                      regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                  then (1 : ℂ) else 0)) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-          c bdry *
-            ∑ β₁ : RegionBoundaryConfig (G := G) A R₁,
-              (if ∃ q₁ : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                    regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-                then (1 : ℂ) else 0) *
-                (if ∃ q₂ : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                      regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                  then (1 : ℂ) else 0) from ?_]
-    · refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [sum_interGlue_mul_leftIndicator_eq (G := G) (A := A) bdry β bc']
-    · -- Distribute the left indicator into the `bdry` sum, swap, and regroup.
-      rw [Finset.sum_congr rfl (g := fun β₁ =>
-            ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-              (if ∃ q₁ : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                    regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-                then (1 : ℂ) else 0) *
-                (c bdry *
-                  (if ∃ q₂ : VirtualConfig A,
-                      regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                        regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                          regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                    then (1 : ℂ) else 0)))
-          (fun β₁ _ => by rw [Finset.mul_sum])]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun β₁ _ => ?_)
-      ring
-  · -- Expand the bridge row and gather the right indicator.
-    rw [show (∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          overlapBridgeRow (G := G) (A := A) c b₂ *
-            (if ∃ q : VirtualConfig A,
-                regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                  regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                    regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-              then (1 : ℂ) else 0)) =
-        ∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-            c bdry *
-              ((if ∃ q : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                    regionBoundaryLabel (G := G) A R₂ q = b₂
-                then (1 : ℂ) else 0) *
-                (if ∃ q : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                      regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-                  then (1 : ℂ) else 0)) from ?_]
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [← Finset.mul_sum, hcommon bdry]
-    · refine Finset.sum_congr rfl (fun b₂ _ => ?_)
-      rw [overlapBridgeRow, Finset.sum_mul]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [smul_eq_mul, mul_assoc]
+  -- Both sides are the `c`-combination of the union-level existence indicators.
+  simp only [overlapBridgeRow, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ (α := RegionBoundaryConfig (G := G) A R₁))]
+  refine Finset.sum_congr rfl fun bdry _ => ?_
+  have hright := sum_hostGlue_mul_rightIndicator_eq (G := G) (A := A) bdry β bc'
+  have hleft := sum_interGlue_mul_leftIndicator_eq (G := G) (A := A) bdry β bc'
+  simp only [mul_assoc, mul_left_comm _ (c bdry), ← Finset.mul_sum]
+  rw [hright, hleft]
 
 /-! ### Positivity of the crossing bond product -/
 
@@ -716,7 +575,8 @@ theorem regionBoundaryLabel_eq_iff_congr {S R : Finset V} (h : S = R) (q : Virtu
     rw [regionBoundaryLabel_apply, regionBoundaryConfigCongr_apply, ← hq, regionBoundaryLabel_apply]
   · intro hq
     funext f
-    have := congrFun hq ⟨f.1, (ManyBody.isRegionBoundaryEdge_congr (G := G) h f.1).mp f.2⟩
+    have := congrFun hq ⟨f.val, (ManyBody.isRegionBoundaryEdge_congr (G := G) h f.val).mp
+        f.property⟩
     rw [regionBoundaryLabel_apply, regionBoundaryConfigCongr_apply] at this
     rw [regionBoundaryLabel_apply, this]
 

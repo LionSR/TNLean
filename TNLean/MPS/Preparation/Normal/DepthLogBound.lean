@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Preparation.Normal.BlockApproximationError
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Preparation in depth `O(log(N/ε))` with blocks of equal length
@@ -23,7 +31,7 @@ for the `N/q` equal blocks of eq. (10).
 * `MPSPreparation.exists_approximationError_le_of_slope`: for every slope `a > ξ/2` there is
   `b₀ ≥ 0` such that the approximating state of eq. (10) has error at most `ε` once the block
   length satisfies `q ≥ a log(Mq/ε) + b₀`; it is shared with the preparation with measurements
-  of `TNLean.MPS.Preparation.LogLogDepthPreparation`.
+  of `TNLean.MPS.Preparation.Normal.LogLogDepthPreparation`.
 * `MPSPreparation.exists_isPreparedInDepth_approximationError_le_of_slope`: the preparation below
   holds with every slope `a > ξ/2`, where `ξ = -1/log t` is the correlation length at a bound
   `t < 1` on the moduli of the transfer eigenvalues other than `1` in the gauge of eq. (5).
@@ -38,7 +46,8 @@ for the `N/q` equal blocks of eq. (10).
   most `c log(N/ε)` with `c` depending only on `A`.
 * `MPSPreparation.exists_normalGaugeData`: the gauge of eq. (5) of the source, with the bound on
   the subleading eigenvalues and the injectivity length used by these proofs and by those of
-  `TNLean.MPS.Preparation.LogDepthPreparation`, where eq. (1) is proved for every chain length.
+  `TNLean.MPS.Preparation.Normal.LogDepthPreparation`, where eq. (1) is proved for every chain
+  length.
 
 The tensor is not assumed to be in the gauge of eq. (5) of the source: a normal tensor is brought
 into it by a gauge transformation and a rescaling
@@ -68,6 +77,8 @@ overlap estimate, not a claim that the optimal physical circuit depth has been h
 * [arXiv:2307.01696](https://arxiv.org/abs/2307.01696), Supplemental Material, proof of Theorem 1.
   The prescribed slope is a refinement using the quadratic overlap estimate.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -234,7 +245,7 @@ takes `q = O(ξ log(Γ L/ε))` in its notation. Here the rate `2γ/ξ` with `γ 
 `exists_approximationError_le_mul` gives every slope `a > ξ/2`. The vector
 `|ψ⟩` is the approximating state `|φ'_N⟩` of eq. (10) for `B`, prepared in depth `C q` as in
 the paragraph "The sequential-RG circuit" of the source. -/
-theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZero D] :
+theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) :
     ∃ C : ℕ, ∀ (A B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ),
       ζ ≠ 0 → (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) →
       Kraus.IsNormal B → IsLeftCanonical B → σ.PosDef → σ.trace = 1 →
@@ -276,7 +287,6 @@ theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZ
   refine ⟨approximatingMPVState B σ q M, norm_approximatingMPVState B hB hσ.posSemidef htr M,
     hC B σ hσ.posSemidef htr q h3D hB M, herr ε hε q M hq1 ?_⟩
   push_cast at hq
-  have : (0 : ℝ) ≤ L + 3 * D + 1 := by positivity
   linarith
 
 /-- **Error `ε` in depth `O(q)` with `q ∝ log(N/ε)`.** There is `C`, depending only on `d` and
@@ -455,7 +465,7 @@ theorem exists_isPreparedInDepth_allLength_of_slope (d D : ℕ) (hd : 0 < d) :
             gcongr
             exact_mod_cast Nat.div_le_self N q
         _ ≤ ε := mul_pow_mul_exp_neg_le_of_le hK (by positivity) hN1 hε hε1
-          (by simp) (by dsimp [b]; simp only [one_div, div_inv_eq_mul]; nlinarith) hq
+          (by simp) (by dsimp [b]; simp only [one_div, div_inv_eq_mul]; linarith) hq
   · have hstate : chainState (fun _ : Fin N => A) = mpvState A N := by
       ext s
       rw [chainState_apply, mpvState_apply, MPSChainTensor.coeff,

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularGridCells
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularGridCells
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TNLean.PEPS.Approximation.Cells.AngularResetWidth
 
 /-!
@@ -22,6 +25,8 @@ These are original Lean proofs of the manuscript's geometry; no upstream
 Lean proof text was reused. No conditional-information or reset theorem
 is assumed or proved here.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation.AngularGrid
 
@@ -128,7 +133,6 @@ theorem near_core_clearance {A : Set (ℝ × ℝ)} {r t : ℝ}
     t - r < dist x y := by
   obtain ⟨z, hz, hxz⟩ := hx
   by_contra h
-  have hxy : dist x y ≤ t - r := le_of_not_gt h
   apply hy
   refine ⟨z, hz, ?_⟩
   have htri := dist_triangle y x z
@@ -144,14 +148,14 @@ theorem old_selectedRegion_subset {o : ℝ × ℝ} {a' d s : ℝ}
     selectedRegion o (d * s) ((3 / 2) * a' * s) A ⊆ near (2 * a' * s) A := by
   apply (selectedRegion_subset_near A (mul_pos hd hs)).trans
   apply near_mono (Set.Subset.refl A)
-  nlinarith [mul_pos ha' hs, mul_lt_mul_of_pos_right hda' hs]
+  linarith [mul_pos ha' hs, mul_lt_mul_of_pos_right hda' hs]
 
 /-- The enlarged exterior fits inside its preceding-scale enlargement. -/
 theorem exterior_near_subset {a' s : ℝ} (E : Set (ℝ × ℝ))
     (ha' : 0 ≤ a') (hs : 0 ≤ s) :
     near ((3 / 2) * a' * s) E ⊆ near (2 * a' * s) E := by
   apply near_mono (Set.Subset.refl E)
-  nlinarith [mul_nonneg ha' hs]
+  linarith [mul_nonneg ha' hs]
 
 /-- Both physically sampled cores are contained in their enlarged regions. -/
 theorem angular_core_subsets {o : ℝ × ℝ} {a' d s : ℝ}
@@ -160,7 +164,7 @@ theorem angular_core_subsets {o : ℝ × ℝ} {a' d s : ℝ}
       Λ ∩ selectedRegion o (d * s) ((3 / 2) * a' * s) A) ∧
     (Λ ∩ near (a' * s) E ⊆ Λ ∩ near ((3 / 2) * a' * s) E) := by
   have hr : a' * s ≤ (3 / 2) * a' * s := by
-    nlinarith [mul_nonneg ha' hs.le]
+    linarith [mul_nonneg ha' hs.le]
   constructor
   · rintro x ⟨hxΛ, hx⟩
     exact ⟨hxΛ, near_subset_selectedRegion A (mul_pos hd hs)
@@ -185,7 +189,7 @@ theorem angular_selectedRegion_clearance {o : ℝ × ℝ} {a a' d s : ℝ}
     (hy : y ∈ near ((3 / 2) * a' * s) E) :
     (a / 2 - 3 * a' - d) * s ≤ dist x y := by
   have h := selectedRegion_clearance (mul_pos hd hs) hsep hx hy
-  nlinarith
+  linarith
 
 /-- Arbitrary physical clipping preserves disjointness of the two regions.
 Source: Proposition 3.4, the physical regions `R` and `C`. -/
@@ -222,18 +226,5 @@ theorem angular_exterior_core_clearance {a' s : ℝ}
     a' * s / 2 < dist x y := by
   have h := near_core_clearance hx.2 hy.2
   linarith
-
-/-- The accepted uniform numerical estimate fits the geometric choice `a'/3`.
-The slope and threshold are chosen before every system size and annular scale.
-This does not assert the physical information-reset theorem. -/
-theorem exists_angular_cell_reset_width (K C₃ C₄ a' : ℝ) (ha' : 0 < a') :
-    ∃ D : ℝ, 1 ≤ D ∧ 4 * C₄ / (a' / 3) ≤ D ∧
-      ∃ L₀ : ℝ, 2 ≤ L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
-        ∀ s : ℝ, D * Real.log L ≤ s →
-          C₃ * (1 + Real.log s) ^ K + C₄ * Real.log L < (a' / 3) * s := by
-  obtain ⟨D, hD, hCD, L₀, hL₀, hbound⟩ :=
-    exists_angular_reset_width_bound K C₃ C₄ (a' / 3) (by positivity)
-  refine ⟨D, hD, hCD, L₀, hL₀, fun L hL s hs ↦ ?_⟩
-  exact ((hbound L hL).2 s hs).1.trans_lt ((hbound L hL).2 s hs).2
 
 end TNLean.PEPS.Approximation.AngularGrid

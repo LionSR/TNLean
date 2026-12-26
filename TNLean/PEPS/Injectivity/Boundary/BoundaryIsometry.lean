@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Renyi.FlatDensityEntropy
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Algebra.Star.StarProjection
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Physical realization of a regular boundary state
@@ -31,6 +31,8 @@ separate geometric statement.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix
@@ -183,7 +185,7 @@ theorem trace_physicalRegularBoundaryProjector (n : ℕ)
 
 omit [Fintype α] [DecidableEq α] in
 /-- The transported boundary density is positive semidefinite. -/
-theorem physicalRegularBoundaryDensity_posSemidef (n : ℕ) [Finite α]
+theorem physicalRegularBoundaryDensity_posSemidef (n : ℕ)
     (A : Matrix α (Fin (n + 1) → G) ℂ) : (physicalRegularBoundaryDensity n A).PosSemidef := by
   have h := PosSemidef.mul_mul_conjTranspose_same
     (posSemidef_self_mul_conjTranspose (regularBoundarySchmidtMatrix (G := G) n)) A

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
 
 /-!
 # Sector identifiers chosen from the current regions
@@ -23,6 +25,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417,
 and `geometry:repair-induction`, lines 471–514, especially 486–514.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

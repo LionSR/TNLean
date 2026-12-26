@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianChernNumber
-import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
+module
+
+public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianChernNumber
+public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
 
 /-!
 # Gaussian fermionic and chiral PEPS examples

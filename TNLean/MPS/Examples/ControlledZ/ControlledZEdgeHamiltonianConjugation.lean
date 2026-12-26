@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Hamiltonian conjugation by bond-2 commuting-gate matrix product unitaries
@@ -24,9 +30,7 @@ blocked into one supersite:
 * Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -35,7 +39,8 @@ open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator
 
 namespace ControlledZGauging
 
-private def win4in6 (s : Fin 3) : Fin 4 ↪ Fin 6 :=
+/-- The window of four consecutive sites starting at site `s` of six. -/
+def win4in6 (s : Fin 3) : Fin 4 ↪ Fin 6 :=
   ⟨fun i ↦ ⟨s.val + i.val, by omega⟩,
     fun _ _ h ↦ Fin.ext (by simp [Fin.ext_iff] at h; omega)⟩
 
@@ -78,7 +83,7 @@ theorem norm_edgeConj3_le {d : ℕ} (ed : EdgeMPUData d) (h : MPOTensor.ChainOpe
     show ∀ A : MPOTensor.ChainOperator d 6,
       A.submatrix (chain3Equiv d 2) (chain3Equiv d 2) =
         Matrix.reindex (chain3Equiv d 2).symm (chain3Equiv d 2).symm A from fun _ ↦ rfl,
-    Matrix.l2_opNorm_reindex_equiv]
+    Matrix.l2_opNorm_reindex]
   have hsum : ‖∑ s : Fin 3, placeAlong (X := fun _ : Fin 6 ↦ Fin d) (win4in6 s)
       (edge4Op ed.Q₀ ed.Q₁ ed.Φ * placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 1) h *
         (edge4Op ed.Q₀ ed.Q₁ ed.Φ)ᴴ)‖ ≤ ∑ _s : Fin 3, ‖h‖ := by

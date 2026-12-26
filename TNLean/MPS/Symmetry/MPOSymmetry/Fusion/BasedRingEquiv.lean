@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
 
 /-!
 # Universal property and representation equivalences of integer fusion rings
@@ -30,6 +32,8 @@ This universal property yields canonical equivalences:
 * `MPOTensor.FusionRing.regularHom`: the faithful regular representation of `F.Carrier` into
   `Matrix ι ι ℤ`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -86,12 +90,12 @@ theorem sum_apply {α : Type*} (F : FusionRing ι) (s : Finset α) (f : α → F
 @[simp]
 theorem basis_apply (F : FusionRing ι) (a b : ι) :
     F.basis a b = if a = b then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 @[simp]
 theorem one_apply (F : FusionRing ι) (a : ι) :
     (1 : F.Carrier) a = if F.unit = a then 1 else 0 :=
-  Finsupp.single_apply
+  Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 /-- Multiplication of distinguished basis elements reproduces the fusion structure constants. -/
 theorem basis_mul (F : FusionRing ι) (a b : ι) :
@@ -143,23 +147,23 @@ unit and fusion multiplication relations. -/
 def liftEquiv (F : FusionRing ι) (R : Type*) [Ring R] :
     { f : ι → R // f F.unit = 1 ∧ ∀ a b, f a * f b = ∑ c, (F.constants a b c : ℤ) • f c } ≃
       (F.Carrier →+* R) where
-  toFun f := F.lift f.1 f.2.1 f.2.2
+  toFun f := F.lift f.val f.property.1 f.property.2
   invFun φ := ⟨fun a ↦ φ (F.basis a), by dsimp only; rw [F.basis_unit, map_one], fun a b ↦ by
     dsimp only
     rw [← map_mul, F.basis_mul, map_sum]
     exact Finset.sum_congr rfl fun c _ ↦ map_zsmul φ (F.constants a b c : ℤ) (F.basis c)⟩
-  left_inv f := Subtype.ext (funext fun a ↦ F.lift_basis f.1 f.2.1 f.2.2 a)
+  left_inv f := Subtype.ext (funext fun a ↦ F.lift_basis f.val f.property.1 f.property.2 a)
   right_inv _ := ringHom_ext_basis fun a ↦ F.lift_basis _ _ _ a
 
 @[simp]
 theorem liftEquiv_apply (F : FusionRing ι) (R : Type*) [Ring R]
     (f : { f : ι → R // f F.unit = 1 ∧ ∀ a b, f a * f b = ∑ c, (F.constants a b c : ℤ) • f c }) :
-    F.liftEquiv R f = F.lift f.1 f.2.1 f.2.2 :=
+    F.liftEquiv R f = F.lift f.val f.property.1 f.property.2 :=
   rfl
 
 @[simp]
 theorem liftEquiv_symm_apply (F : FusionRing ι) (R : Type*) [Ring R] (φ : F.Carrier →+* R)
-    (a : ι) : ((F.liftEquiv R).symm φ).1 a = φ (F.basis a) :=
+    (a : ι) : ((F.liftEquiv R).symm φ).val a = φ (F.basis a) :=
   rfl
 
 /-! ### Fusion characters and ring homomorphisms -/
@@ -180,21 +184,21 @@ of `F.Carrier`. The target must be a `Ring` (unlike `MPOTensor.IsFusionCharacter
 admits semiring targets such as `ℕ`). -/
 def characterEquivRingHom (F : FusionRing ι) (R : Type*) [Ring R] :
     { χ : ι → R // IsFusionCharacter F.constants F.unit χ } ≃ (F.Carrier →+* R) where
-  toFun χ := F.characterHom χ.1 χ.2
+  toFun χ := F.characterHom χ.val χ.property
   invFun φ := ⟨fun a ↦ φ (F.basis a), isFusionCharacter_of_ringHom φ⟩
-  left_inv χ := Subtype.ext (funext fun a ↦ F.characterHom_basis χ.1 χ.2 a)
+  left_inv χ := Subtype.ext (funext fun a ↦ F.characterHom_basis χ.val χ.property a)
   right_inv _ := ringHom_ext_basis fun a ↦ F.characterHom_basis _ _ a
 
 @[simp]
 theorem characterEquivRingHom_apply (F : FusionRing ι) (R : Type*) [Ring R]
     (χ : { χ : ι → R // IsFusionCharacter F.constants F.unit χ }) :
-    F.characterEquivRingHom R χ = F.characterHom χ.1 χ.2 :=
+    F.characterEquivRingHom R χ = F.characterHom χ.val χ.property :=
   rfl
 
 @[simp]
 theorem characterEquivRingHom_symm_apply (F : FusionRing ι) (R : Type*) [Ring R]
     (φ : F.Carrier →+* R) (a : ι) :
-    ((F.characterEquivRingHom R).symm φ).1 a = φ (F.basis a) :=
+    ((F.characterEquivRingHom R).symm φ).val a = φ (F.basis a) :=
   rfl
 
 /-- A natural-valued fusion character casts to an integer-valued fusion character. -/
@@ -209,41 +213,41 @@ def natCharacterEquivNonnegRingHom (F : FusionRing ι) :
     { m : ι → ℕ // IsFusionCharacter F.constants F.unit m } ≃
       { φ : F.Carrier →+* ℤ // ∀ a, 0 ≤ φ (F.basis a) } where
   toFun m :=
-    ⟨F.characterHom (fun a ↦ (m.1 a : ℤ)) (F.isFusionCharacter_natCast m.2),
+    ⟨F.characterHom (fun a ↦ (m.val a : ℤ)) (F.isFusionCharacter_natCast m.property),
       fun a ↦ by
         rw [F.characterHom_basis]
         exact Int.natCast_nonneg _⟩
   invFun φ :=
-    ⟨fun a ↦ (φ.1 (F.basis a)).toNat, by
-      have hχ := isFusionCharacter_of_ringHom φ.1
+    ⟨fun a ↦ (φ.val (F.basis a)).toNat, by
+      have hχ := isFusionCharacter_of_ringHom φ.val
       refine ⟨?_, fun a b ↦ ?_⟩
       · dsimp only
-        have h1 : φ.1 (F.basis F.unit) = 1 := hχ.1
+        have h1 : φ.val (F.basis F.unit) = 1 := hχ.1
         rw [h1]; rfl
       · dsimp only
-        have hcast : ((φ.1 (F.basis a)).toNat : ℤ) * ((φ.1 (F.basis b)).toNat : ℤ) =
-            ∑ c, (F.constants a b c : ℤ) * ((φ.1 (F.basis c)).toNat : ℤ) := by
-          simp_rw [Int.toNat_of_nonneg (φ.2 _)]
+        have hcast : ((φ.val (F.basis a)).toNat : ℤ) * ((φ.val (F.basis b)).toNat : ℤ) =
+            ∑ c, (F.constants a b c : ℤ) * ((φ.val (F.basis c)).toNat : ℤ) := by
+          simp_rw [Int.toNat_of_nonneg (φ.property _)]
           exact hχ.2 a b
         exact_mod_cast hcast⟩
   left_inv m := Subtype.ext (funext fun a ↦ by
     dsimp only
     rw [F.characterHom_basis]
-    exact Int.toNat_natCast (m.1 a))
+    exact Int.toNat_natCast (m.val a))
   right_inv φ := Subtype.ext (ringHom_ext_basis fun a ↦ by
     rw [F.characterHom_basis]
-    exact Int.toNat_of_nonneg (φ.2 a))
+    exact Int.toNat_of_nonneg (φ.property a))
 
 @[simp]
 theorem natCharacterEquivNonnegRingHom_apply_basis (F : FusionRing ι)
     (m : { m : ι → ℕ // IsFusionCharacter F.constants F.unit m }) (a : ι) :
-    (F.natCharacterEquivNonnegRingHom m).1 (F.basis a) = (m.1 a : ℤ) :=
-  F.characterHom_basis (fun b ↦ (m.1 b : ℤ)) (F.isFusionCharacter_natCast m.2) a
+    (F.natCharacterEquivNonnegRingHom m).val (F.basis a) = (m.val a : ℤ) :=
+  F.characterHom_basis (fun b ↦ (m.val b : ℤ)) (F.isFusionCharacter_natCast m.property) a
 
 @[simp]
 theorem natCharacterEquivNonnegRingHom_symm_apply (F : FusionRing ι)
     (φ : { φ : F.Carrier →+* ℤ // ∀ a, 0 ≤ φ (F.basis a) }) (a : ι) :
-    (F.natCharacterEquivNonnegRingHom.symm φ).1 a = (φ.1 (F.basis a)).toNat :=
+    (F.natCharacterEquivNonnegRingHom.symm φ).val a = (φ.val (F.basis a)).toNat :=
   rfl
 
 /-! ### Unital nonnegative integer representations and matrix ring homomorphisms -/
@@ -285,28 +289,29 @@ def nimRepEquivRingHom (F : FusionRing ι) (κ : Type*) [Fintype κ] [DecidableE
     { M : ι → κ → κ → ℕ //
       IsNIMRep F.constants M ∧ ∀ x y, M F.unit x y = if x = y then 1 else 0 } ≃
     { ρ : F.Carrier →+* Matrix κ κ ℤ // ∀ a x y, 0 ≤ ρ (F.basis a) y x } where
-  toFun M := ⟨F.nimRepHom M.1 M.2.1 M.2.2, F.nimRepHom_basis_nonneg M.1 M.2.1 M.2.2⟩
+  toFun M := ⟨F.nimRepHom M.val M.property.1 M.property.2, F.nimRepHom_basis_nonneg M.val
+    M.property.1 M.property.2⟩
   invFun ρ :=
-    ⟨F.nimRepOfRingHom ρ.1, F.isNIMRep_nimRepOfRingHom ρ.1 ρ.2,
-      F.nimRepOfRingHom_unit ρ.1 ρ.2⟩
+    ⟨F.nimRepOfRingHom ρ.val, F.isNIMRep_nimRepOfRingHom ρ.val ρ.property,
+      F.nimRepOfRingHom_unit ρ.val ρ.property⟩
   left_inv M := Subtype.ext (funext fun a ↦ funext fun x ↦ funext fun y ↦ by
     simp only [nimRepOfRingHom, nimRepHom_basis, integerNIMRepMatrix, Int.toNat_natCast])
   right_inv ρ := Subtype.ext (ringHom_ext_basis fun a ↦ by
     rw [F.nimRepHom_basis]
-    exact (F.nimRepOfRingHom_spec ρ.1 ρ.2 a).symm)
+    exact (F.nimRepOfRingHom_spec ρ.val ρ.property a).symm)
 
 @[simp]
 theorem nimRepEquivRingHom_apply (F : FusionRing ι) (κ : Type*) [Fintype κ] [DecidableEq κ]
     (M : { M : ι → κ → κ → ℕ //
       IsNIMRep F.constants M ∧ ∀ x y, M F.unit x y = if x = y then 1 else 0 }) :
-    (F.nimRepEquivRingHom κ M).1 = F.nimRepHom M.1 M.2.1 M.2.2 :=
+    (F.nimRepEquivRingHom κ M).val = F.nimRepHom M.val M.property.1 M.property.2 :=
   rfl
 
 @[simp]
 theorem nimRepEquivRingHom_symm_apply (F : FusionRing ι) (κ : Type*) [Fintype κ] [DecidableEq κ]
     (ρ : { ρ : F.Carrier →+* Matrix κ κ ℤ // ∀ a x y, 0 ≤ ρ (F.basis a) y x })
     (a : ι) (x y : κ) :
-    ((F.nimRepEquivRingHom κ).symm ρ).1 a x y = (ρ.1 (F.basis a) y x).toNat :=
+    ((F.nimRepEquivRingHom κ).symm ρ).val a x y = (ρ.val (F.basis a) y x).toNat :=
   rfl
 
 /-! ### The faithful regular representation -/

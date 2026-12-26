@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
-import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Symmetry.FixedPoint.NormalizedBondInteraction
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
 import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
+import TNLean.MPS.Tensor.IsometricBondCompression
 
 /-!
 # Canonical parents of the weighted matrix-unit interpolation
@@ -19,6 +25,8 @@ vectors and is bounded above by the canonical parent projection.
 Source: arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 The argument includes the endpoints, where some bond coefficients vanish.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -72,19 +80,6 @@ theorem twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation
     (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ)
     (fun a d => normalizedBondInterpolationMatrix D₀ D₁ γ a a * X d a)
 
-/-- Matrix form of the canonical-parent comparison for the weighted
-interpolation. Source: arXiv:1010.3732, Section II.F.2,
-`eq:sym:omega-gamma`, canonical parent comparison. -/
-theorem twoSiteBondInteraction_le_parentInteraction_weightedMatrixUnitInterpolation
-    {D₀ D₁ : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ) :
-    twoSiteBondInteraction
-      (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
-        (bondPenalty (normalizedBondInterpolationVector D₀ D₁ γ))) ≤
-      LinearMap.toMatrix' (parentInteraction (weightedMatrixUnitInterpolation D₀ D₁ γ) 2) :=
-  twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap _ _
-    (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ)
-    (twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation h₀ h₁ γ)
-
 /-- The weighted periodic MPS is the unit product of its interpolating
 bonds after regrouping the physical registers. Source: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`. -/
@@ -113,7 +108,6 @@ theorem hamiltonian_translationInvariant_normalizedBondInteraction_groundSpace
       Submodule.span ℂ
         ({WithLp.toLp 2 (mpv (N := N) (weightedMatrixUnitInterpolation D₀ D₁ γ))} :
           Set (EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) N))) := by
-  have : NeZero N := ⟨by omega⟩
   rw [normalizedBondInteraction, hamiltonian_translationInvariant_twoSiteBondPenalty hN,
     ← bondMatrixEquiv_symm_eq_toEuclideanLin,
     ← physicalBondProductParentHamiltonianLin_eq_matrix,
@@ -139,21 +133,8 @@ theorem ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent
   apply Submodule.span_le.mpr
   rintro x (rfl : x = WithLp.toLp 2 (mpv B))
   change WithLp.toLp 2 (Matrix.toLin' (parentRingInteraction B 2 N).hamiltonian (mpv B)) = 0
-  rw [Matrix.toLin'_apply, hamiltonian_parentRingInteraction_mulVec_mpv, WithLp.toLp_zero]
-
-/-- Every periodic zero mode of the bond interaction is a zero mode of
-its canonical parent. Source: arXiv:1010.3732, Section II.F.2,
-`eq:sym:omega-gamma`, comparison with the canonical parent. -/
-theorem ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent
-    {D₀ D₁ N : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩; LinearMap.ker (Matrix.toEuclideanLin
-      (Interaction.translationInvariant N (normalizedBondInteraction D₀ D₁ γ)).hamiltonian) ≤
-    LinearMap.ker (Matrix.toEuclideanLin (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction
-        (weightedMatrixUnitInterpolation D₀ D₁ γ) 2))).hamiltonian) :=
-  haveI : NeZero N := ⟨by omega⟩;
-  ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent_of_mpv_eq
-    h₀ h₁ γ hN _ (fun _ => rfl)
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hamiltonian_parentRingInteraction_mulVec_mpv,
+    WithLp.toLp_zero]
 
 /-- Function-coordinate form of the periodic kernel inclusion. Source:
 arXiv:1010.3732, Section II.F.2, canonical parent comparison. -/
@@ -180,18 +161,33 @@ theorem
   simpa only [LinearMap.mem_ker, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
     WithLp.ofLp_toLp, WithLp.toLp_eq_zero] using hparent
 
-/-- Function-coordinate form of the periodic kernel inclusion. Source:
-arXiv:1010.3732, Section II.F.2, canonical parent comparison. -/
-theorem hamiltonian_translationInvariant_parent_mulVec_eq_zero_of_normalizedBondInteraction
-    {D₀ D₁ N : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N)
-    (x : Cfg ((D₀ + D₁) * (D₀ + D₁)) N → ℂ)
-    (hx : haveI : NeZero N := ⟨by omega⟩; (Interaction.translationInvariant N
-      (normalizedBondInteraction D₀ D₁ γ)).hamiltonian.mulVec x = 0) :
+/-- An isometric bond restriction of the weighted tensor has canonical
+parent interaction at least as large as the independent-bond interaction.
+Source context: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`,
+restriction to an occupied endpoint summand. -/
+theorem normalizedBondInteraction_le_parent_of_isometric_bond_intertwiner
+    {D₀ D₁ E : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ)
+    (B : MPSTensor ((D₀ + D₁) * (D₀ + D₁)) E)
+    (V : Matrix (Fin (D₀ + D₁)) (Fin E) ℂ) (hV : Vᴴ * V = 1)
+    (hInt : ∀ i, weightedMatrixUnitInterpolation D₀ D₁ γ i * V = V * B i) :
+    normalizedBondInteraction D₀ D₁ γ ≤ LinearMap.toMatrix' (parentInteraction B 2) := by
+  refine twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap B _
+    (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ) ?_
+  intro X
+  simpa only [groundSpaceMap_eq_of_isometric_bond_intertwiner _ B V hV hInt] using
+    twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation h₀ h₁ γ
+      (V * X * Vᴴ)
+
+/-- The periodic normalized-bond Hamiltonian is gapped above its zero ground
+energy with gap one for every real parameter. Source: arXiv:1010.3732,
+Section II.F.2, `eq:sym:omega-gamma`. -/
+theorem isGapped_hamiltonian_translationInvariant_normalizedBondInteraction
+    {D₀ D₁ N : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
-    (Interaction.translationInvariant N (LinearMap.toMatrix' (parentInteraction
-      (weightedMatrixUnitInterpolation D₀ D₁ γ) 2))).hamiltonian.mulVec x = 0 :=
-  haveI : NeZero N := ⟨by omega⟩;
-  hamiltonian_translationInvariant_parent_mulVec_eq_zero_of_normalizedBondInteraction_of_mpv_eq
-    h₀ h₁ γ hN _ (fun _ => rfl) x hx
+    ManyBody.IsGapped (ManyBody.Interaction.translationInvariant N
+      (normalizedBondInteraction D₀ D₁ γ)).hamiltonian 0 1 := by
+  simpa only [normalizedBondInteraction,
+    hamiltonian_translationInvariant_twoSiteBondPenalty hN] using
+    isGapped_normalizedPhysicalBondInterpolation_parent h₀ h₁ γ (by omega : 1 ≤ N)
 
 end MPSTensor

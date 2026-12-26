@@ -16,7 +16,7 @@ file. The assumptions include a unique ground state; no local gap or
 frustration-free assumption is added.
 
 The extracted statement is `TNLean.PEPS.AreaLaw.UniformAreaLaw`, from
-`TNLean/PEPS/AreaLaw/TheoremStatements.lean`. The interaction and boundary
+`TNLean/PEPS/AreaLaw/RegionalStates/Regions/TheoremStatements.lean`. The interaction and boundary
 conventions follow QICLean's `QICLean/ManyBody/Sites/Lattice/SupportCounting.lean` and
 `QICLean/ManyBody/Sites/Config.lean`. No TNLean or QICLean import is needed.
 

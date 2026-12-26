@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
 import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Logarithmic rank costs for the actual AKLV sequence
@@ -29,6 +31,8 @@ bound entropy by a universal multiple of the initial logarithmic rank.
 Source: AKLV, arXiv:1301.1162v1, lines 1059--1075. The multiplicative rank
 product is retained, correcting the additive rank summary at line 1053.
 -/
+
+@[expose] public section
 
 section
 
@@ -56,8 +60,8 @@ theorem aklvSequenceDegree_le_linear {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
     positivity
   have hW : W ≤ 2113 * (s : ℝ) * ((j : ℝ) + 1) := by
     dsimp only [W, aklvSequenceThreshold]
-    nlinarith [mul_nonneg (sub_nonneg.mpr hsR) hj,
-      mul_le_mul_of_nonneg_left hlog2 hj]
+    linarith only [mul_nonneg (sub_nonneg.mpr hsR) hj,
+      mul_le_mul_of_nonneg_left hlog2 hj, hT, hsR, hj, hlog2]
   have hWG : W / g ≤ 2113 * (s : ℝ) ^ 2 * ((j : ℝ) + 1) := by
     calc
       _ ≤ 2113 * (s : ℝ) * ((j : ℝ) + 1) / g := div_le_div_of_nonneg_right hW hg.le
@@ -73,7 +77,7 @@ theorem aklvSequenceDegree_le_linear {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
           _ ≤ 2116 * (s : ℝ) ^ 2 * ((j : ℝ) + 1) ^ 2 := by
             gcongr
             · norm_num
-            · nlinarith
+            · nlinarith only
           _ = _ := by ring)
       _ = _ := sqrt_sq (by positivity)
   have hdegree := (aklvSequenceDegree_bounds g s j).1
@@ -84,7 +88,8 @@ theorem aklvSequenceDegree_le_linear {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
   apply Nat.ceil_le.mpr
   push_cast
   change 5 * sqrt (W / g) ≤ 240 * (s : ℝ) * ((j : ℝ) + 1)
-  nlinarith [mul_nonneg (Nat.cast_nonneg s) (show 0 ≤ (j : ℝ) + 1 by positivity)]
+  nlinarith only [mul_nonneg (Nat.cast_nonneg s) (show 0 ≤ (j : ℝ) + 1 by positivity), hroot,
+    hscaledpos]
 
 /-- Every actual filter rank dominates the local dimension. -/
 theorem aklvSequenceFilterRank_two_le {q : ℕ} (hq : 2 ≤ q)
@@ -93,7 +98,7 @@ theorem aklvSequenceFilterRank_two_le {q : ℕ} (hq : 2 ≤ q)
   have hb : 2 ≤ q * (ell + 1) := by nlinarith
   exact hb.trans (by
     change q * (ell + 1) ≤ (q * (ell + 1)) ^ (32 * (ell / s + Nat.sqrt ell + 1))
-    simpa only [pow_one] using pow_le_pow_right' (by omega : 1 ≤ q * (ell + 1))
+    simpa only [pow_one] using pow_le_pow_right (by omega : 1 ≤ q * (ell + 1))
       (by change 0 < 32 * (ell / s + Nat.sqrt ell + 1); positivity :
         1 ≤ 32 * (ell / s + Nat.sqrt ell + 1)))
 
@@ -112,8 +117,8 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
   obtain ⟨hell1, hell⟩ := aklvSequenceDegree_le_linear hg hg1 hs hgap hT j
   change 1 ≤ ell at hell1
   change ell ≤ 240 * s * (j + 1) at hell
-  have hb2 : 2 ≤ b := by dsimp only [b]; nlinarith
-  have hc1 : 1 ≤ c := by dsimp only [c]; nlinarith
+  have hb2 : 2 ≤ b := by dsimp only [b]; nlinarith only [hq]
+  have hc1 : 1 ≤ c := by dsimp only [c]; nlinarith only [hq]
   have hb : 0 < (b : ℝ) := by exact_mod_cast (show 0 < b by omega)
   have hc : 0 < (c : ℝ) := by exact_mod_cast (show 0 < c by omega)
   have hlog2 : (1 : ℝ) / 2 ≤ log 2 := by linarith only [log_two_gt_d9]
@@ -121,16 +126,16 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
     hlog2.trans (log_le_log (by norm_num) (by exact_mod_cast hb2))
   have hLc : 0 ≤ log (c : ℝ) := log_nonneg (by exact_mod_cast hc1)
   have hds : ell + 1 ≤ 241 * (s ^ 2 + 1) * (j + 1) := by
-    have hsq : s ≤ s ^ 2 + 1 := by nlinarith
+    have hsq : s ≤ s ^ 2 + 1 := by nlinarith only [hs]
     have h := Nat.mul_le_mul_right (j + 1) hsq
     have hp : 1 ≤ (s ^ 2 + 1) * (j + 1) := by
       change 0 < (s ^ 2 + 1) * (j + 1)
       positivity
-    nlinarith only [hell, h, hp]
+    linarith only [hell, h, hp]
   have hcb : c ≤ 241 * (j + 1) * b := by
     have h := Nat.mul_le_mul_left q hds
     dsimp only [b, c]
-    nlinarith only [h]
+    linarith only [h]
   have hbase : log (c : ℝ) ≤ 485 * ((j : ℝ) + 1) * log (b : ℝ) := by
     have h := log_le_log hc (show (c : ℝ) ≤ 241 * ((j : ℝ) + 1) * (b : ℝ) by
       exact_mod_cast hcb)
@@ -139,9 +144,10 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
     have h241 : log (241 : ℝ) ≤ 241 :=
       (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
     have hjlog : log ((j : ℝ) + 1) ≤ (j : ℝ) + 1 :=
-      (log_le_sub_one_of_pos (by positivity)).trans (by linarith)
+      (log_le_sub_one_of_pos (by positivity)).trans (by linarith only)
     have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg _
-    nlinarith [mul_le_mul_of_nonneg_left hLb (show 0 ≤ (j : ℝ) + 1 by positivity)]
+    nlinarith only [mul_le_mul_of_nonneg_left hLb (show 0 ≤ (j : ℝ) + 1 by positivity), hLb, h,
+      h241, hjlog]
   have hE : ((32 * (ell / s + Nat.sqrt ell + 1) : ℕ) : ℝ) ≤
       23040 * (s : ℝ) * ((j : ℝ) + 1) := by
     have hdiv : ell / s ≤ ell := Nat.div_le_self _ _
@@ -157,9 +163,9 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
   change _ * log (c : ℝ) ≤ 200000 * ((j : ℝ) + 1) ^ 2 * (_ * log (b : ℝ))
   push_cast at hfirst hsecond ⊢
   have hnonneg : 0 ≤ (s : ℝ) * ((j : ℝ) + 1) ^ 2 * log (b : ℝ) := by positivity
-  nlinarith only [hfirst, hsecond, hnonneg,
+  linarith only [hfirst, hsecond, hnonneg,
     mul_nonneg (show 0 ≤ ((j : ℝ) + 1) ^ 2 by positivity)
-      (show 0 ≤ log (b : ℝ) by linarith)]
+      (show 0 ≤ log (b : ℝ) by linarith only [hLb])]
 
 end TNLean.MPS.AreaLaw
 
@@ -182,7 +188,7 @@ theorem aklvSequenceRankBound_growth {q : ℕ} (hq : 2 ≤ q) (g : ℝ) (s : ℕ
   have hR0 : 2 ≤ aklvSequenceRankBound q g s 0 := by
     rw [(aklvSequenceRankBound_zero_succ q g s 0).1]
     exact hbase.trans (by
-      simpa only [pow_one] using pow_le_pow_right' (by omega : 1 ≤ q * (s ^ 2 + 1))
+      simpa only [pow_one] using pow_le_pow_right (by omega : 1 ≤ q * (s ^ 2 + 1))
         (by change 0 < 32 * (2 * s + 1); positivity : 1 ≤ 32 * (2 * s + 1)))
   constructor
   · intro i
@@ -274,7 +280,7 @@ theorem probabilityEntropy_le_aklvSequenceRankBound {N q s : ℕ}
   have hmiddle := mul_le_mul_of_nonneg_left (add_le_add_left hmass 1) hlog2pos
   change Entropy.probabilityEntropy p ≤ 300000 * L0
   change Entropy.probabilityEntropy p ≤ L0 + _ + _ at hraw
-  nlinarith only [hraw, hweighted, hmiddle, hlog2, hL0]
+  linarith only [hraw, hweighted, hmiddle, hlog2, hL0]
 
 end TNLean.MPS.AreaLaw
 

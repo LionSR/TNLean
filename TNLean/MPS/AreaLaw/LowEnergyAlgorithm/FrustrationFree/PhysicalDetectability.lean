@@ -3,19 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.Analysis.Projection.Geometry
-import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Projection.WeightedProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Detectability for a physical nearest-neighbour projection chain
@@ -45,9 +42,13 @@ The regional truncated Hamiltonian remains a separate construction.
 
 It also contains the following results.
 
+* `TNLean.MPS.AreaLaw.isGapped_hamiltonian_supportProj`: the range projections have the same ground
+  space and at least the same gap.
 * `TNLean.MPS.AreaLaw.norm_sq_physicalDetectability_supportProj_le`: detectability after replacing
   positive contractions by range projections.
 -/
+
+@[expose] public section
 
 section PhysicalDetectability
 
@@ -64,7 +65,8 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
 
-private noncomputable def parityTerm
+/-- The interaction term on bond `k` if that bond exists and has parity `p`, and zero otherwise. -/
+noncomputable def parityTerm
     (Φ : ManyBody.BondInteraction L q) (p k : ℕ) :
     EuclideanSpace ℂ (Fin L → Fin q) →L[ℂ] EuclideanSpace ℂ (Fin L → Fin q) :=
   if hk : k < L - 1 then
@@ -237,7 +239,7 @@ private theorem sum_parityTerm
     (∑ k ∈ Finset.range (L - 1), parityTerm Φ 0 k) +
       (∑ k ∈ Finset.range (L - 1), parityTerm Φ 1 k) =
       Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian := by
-  rw [← Finset.sum_add_distrib, Finset.sum_range, ManyBody.Interaction.hamiltonian, map_sum]
+  rw [← Finset.sum_add_distrib, Finset.sum_range, ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Finset.sum_congr rfl ?_
   intro i _
   by_cases hp : i.val % 2 = 0
@@ -278,13 +280,19 @@ theorem physicalParityProduct_partition
     t (L - 1)
   have hu : (fun k ↦ if t k then parityTerm Φ p k else 0) = parityTerm (Φ.restrict s) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
+          ite_true, ite_false, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   have hv : (fun k ↦ if t k then 0 else parityTerm Φ p k) =
       parityTerm (Φ.restrict (¬ s ·)) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
+          ite_true, ite_false, not_true, not_false_iff, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   simpa only [physicalParityProduct, hu, hv] using heq
 
 /-- The actual product on one parity is an orthogonal projection. Its
@@ -388,7 +396,7 @@ private theorem bond_apply_eq_zero_of_sum
     (fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Φ.term j)).toLinearMap)
     (fun j ↦ ContinuousLinearMap.IsStarProjection.isSymmetricProjection
       ((hp j).map (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)))) ?_ i
-  simpa only [ManyBody.Interaction.hamiltonian, map_sum, _root_.sum_apply, LinearMap.sum_apply,
+  simpa only [ManyBody.LocalInteraction.hamiltonian, map_sum, _root_.sum_apply, LinearMap.sum_apply,
     ContinuousLinearMap.coe_coe] using hz
 
 /-- Each parity product fixes every vector in the actual Hamiltonian kernel.
@@ -458,7 +466,7 @@ theorem norm_sq_physicalDetectability_le_of_gappedGroundState
   rw [le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
   rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] at hgap
   simp only [ContinuousLinearMap.coe_coe] at hgap
-  nlinarith only [hgap, henergy]
+  linarith only [hgap, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -500,7 +508,7 @@ theorem norm_sq_physicalDetectability_le_of_spectral_gap
       Φ.hamiltonian y⟫_ℂ).re ≤ 4 * (‖x‖ ^ 2 - ‖y‖ ^ 2) :=
     re_inner_physicalDetectability_le Φ hp x
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy]
+  linarith only [hlo, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -527,6 +535,33 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms
 namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
+
+/-- **Replacing the terms by the projections on their ranges.** For positive contractions `h_i`
+whose sum has a nonzero kernel and spectral gap `γ` above zero, the sum of the projections on the
+ranges of the `h_i` has the same ground space and a gap at least `γ`. ALVV, arXiv:1602.08828v2,
+Section 6.1, lines 1457–1460. -/
+theorem isGapped_hamiltonian_supportProj (Φ : ManyBody.BondInteraction L q)
+    (hh : ∀ i, (Φ.term i).PosSemidef) (hn : ∀ i, ‖Φ.term i‖ ≤ 1) {gamma : ℝ}
+    (hgap : ManyBody.IsGapped Φ.hamiltonian 0 gamma) :
+    ManyBody.groundSpace (Φ.supportProj hh).hamiltonian 0 =
+        ManyBody.groundSpace Φ.hamiltonian 0 ∧
+      ManyBody.IsGapped (Φ.supportProj hh).hamiltonian 0 gamma := by
+  have hp (i) : ((Φ.supportProj hh).term i).PosSemidef :=
+    (ManyBody.Interaction.isStarProjection_supportProj_term Φ hh i).nonneg.posSemidef
+  have hground : ManyBody.groundSpace (Φ.supportProj hh).hamiltonian 0 =
+      ManyBody.groundSpace Φ.hamiltonian 0 := by
+    ext x
+    simpa [ManyBody.mem_groundSpace_iff_mulVec] using
+      ManyBody.Interaction.hamiltonian_supportProj_mulVec_eq_zero_iff Φ hh (WithLp.ofLp x)
+  have hzero : (Φ.supportProj hh).zeroSpace = Φ.zeroSpace := by
+    rw [ManyBody.Interaction.zeroSpace_eq_groundSpace hp, hground,
+      ManyBody.Interaction.zeroSpace_eq_groundSpace hh]
+  obtain ⟨hne, hlow⟩ := (ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner hh).mp hgap
+  refine ⟨hground, (ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner hp).mpr
+    ⟨hzero ▸ hne, fun v hv ↦ (hlow v (hzero ▸ hv)).trans ?_⟩⟩
+  have h := (Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.le_iff.mp
+    (ManyBody.Interaction.hamiltonian_le_hamiltonian_supportProj Φ hh hn))).re_inner_nonneg_right v
+  simpa [inner_sub_right] using h
 
 /-- Range projections of the actual positive local terms give the detectability
 contraction for the original spectral gap and the full original ground kernel.
@@ -570,7 +605,7 @@ theorem norm_sq_physicalDetectability_supportProj_le
     exact sub_nonneg.mp (by
       simpa only [_root_.sub_apply, inner_sub_right, map_sub, RCLike.re_to_complex] using hc)
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy, hcomparison]
+  linarith only [hlo, henergy, hcomparison]
 
 end TNLean.MPS.AreaLaw
 

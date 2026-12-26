@@ -3,11 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.TracePowers
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Vandermonde
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Multi-block multiplicity locking, phase locking, and mixed-transfer root multiplicity
@@ -36,9 +53,7 @@ Establishes the spectral and algebraic locking theorems needed to transfer multi
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -48,31 +63,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace Matri
 namespace MPSTensor.MPOSymmetry
 
 /-! ### Vandermonde strict spectral bound from vanishing power traces -/
-
-private theorem multiset_map_sum_eq_sum_toFinset_count' (s : Multiset ℂ) (f : ℂ → ℂ) :
-    (s.map f).sum = ∑ z ∈ s.toFinset, (s.count z : ℂ) * f z := by
-  classical
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    rw [Multiset.map_cons, Multiset.sum_cons, ih]
-    by_cases ha : a ∈ s
-    · have hfin : (a ::ₘ s).toFinset = s.toFinset := by
-        ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
-        exact ⟨fun h ↦ h.elim (fun h' ↦ h' ▸ ha) id, Or.inr⟩
-      rw [hfin, ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha),
-        ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha)]
-      have hrest : ∑ x ∈ s.toFinset.erase a, ((a ::ₘ s).count x : ℂ) * f x =
-          ∑ x ∈ s.toFinset.erase a, (s.count x : ℂ) * f x :=
-        Finset.sum_congr rfl fun x hx ↦ by
-          rw [Multiset.count_cons_of_ne (Finset.ne_of_mem_erase hx)]
-      rw [hrest, Multiset.count_cons_self, Nat.cast_add, Nat.cast_one]; ring
-    · have hfin : (a ::ₘ s).toFinset = insert a s.toFinset := by ext x; simp
-      rw [hfin, Finset.sum_insert (by simp [ha]), Multiset.count_cons_self,
-        Multiset.count_eq_zero.mpr ha, Nat.zero_add, Nat.cast_one, one_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      rw [Multiset.count_cons_of_ne (fun h ↦ by subst h; exact ha (Multiset.mem_toFinset.mp hx))]
 
 /-- **Vandermonde strict spectral bound:** if `Tr(M^N) → 0` for a square complex matrix `M`, then
 every root `z` of `M.charpoly` satisfies `‖z‖ < 1`. -/
@@ -123,8 +113,8 @@ theorem forall_norm_lt_one_of_trace_pow_tendsto_zero {n : Type*} [Fintype n] [De
         ∑ z ∈ Slt, (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N) atTop (𝓝 0) := by
       simpa only [sub_zero] using hTrDiv.sub hLtZero
     refine hsub.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ ?_)
-    rw [TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots M (by omega),
-      multiset_map_sum_eq_sum_toFinset_count']
+    rw [Matrix.trace_pow_eq_sum_roots_charpoly, Finset.sum_multiset_map_count]
+    simp only [nsmul_eq_mul]
     have hcnt : ∀ z ∈ S₀, (M.charpoly.roots.count z : ℂ) * z ^ N / (R : ℂ) ^ N =
         (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N := fun z _ ↦ by
       rw [Polynomial.count_roots, div_pow, mul_div_assoc]
@@ -274,12 +264,12 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     have hpow : A ^ N = LinearMap.toMatrix bA bA (Kraus.mixedMapLM (actTensor O (b x)) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv bA) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ bA]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
   have hTrBw : ∀ w (N : ℕ), Matrix.trace ((Bw w) ^ N) = mpvOverlap (b w) (b y) N := fun w N ↦ by
     have hpow : (Bw w) ^ N = LinearMap.toMatrix (bW w) (bW w) (Kraus.mixedMapLM (b w) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv (bW w)) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ (bW w)]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (b w) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (b w) (b y) N
   have hTrEq : ∀ N : ℕ, 2 ≤ N → Matrix.trace (A ^ N) = Matrix.trace (B ^ N) := fun N hN ↦ by
     dsimp only [B]
     rw [hTrA N, ← Matrix.blockDiagonal'_pow, Matrix.trace_blockDiagonal', Fintype.sum_sigma]
@@ -292,8 +282,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     rw [hσ, Finset.sum_mul]
     exact Finset.sum_congr rfl fun w _ ↦ by ring
   have hMult :=
-    TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two
-      A B hTrEq 1 one_ne_zero
+    Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq A B 2 hTrEq one_ne_zero
   have hcharA : (Kraus.mixedMapLM (actTensor O (b x)) (b y)).charpoly = A.charpoly :=
     (LinearMap.charpoly_toMatrix _ bA).symm
   rw [hcharA, hMult, charpoly_blockDiagonal',

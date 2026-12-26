@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
 import QICLean.Algebra.Kronecker.PiKroneckerRange
-import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
 import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Representation.Character.TensorProduct
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Depth-1 ambient unitary two-by-two RG for multiplicity-r regular fixed points
@@ -36,17 +42,25 @@ and every finite group `G`:
    coherent superposition with exact scale `(√(r^2 |G| c))^{3 w h}`.
 5. **Regular (`r = 1`) bridge (`multRegOneEquiv`, `multRegOneSite`, `multRegOneEmb`,
    `twoByTwoEmbeddedBellState`):** identifies four-leg `L_G`-isometric tensors with the `r = 1`
-   instance of `L_G^{⊕ r}` for downstream inhomogeneous, ancilla-Hamiltonian, and semi-regular
+   instance of `L_G^{⊕ r}` for the inhomogeneous, ancilla-Hamiltonian, and semi-regular
    reblocking developments.
 
 Parent ground spaces (`w, h ≥ 2`), open rectangles, and twisted cylinders (`w, h ≥ 1`) are
-instantiated from this machinery in `MultiplicityRegularTwoByTwoGeometries`.
+obtained from these results in `MultiplicityRegularTwoByTwoGeometries`.
+
+**Relation to site-dependent tensors.** `RegularTwoByTwoInhomogeneousUnitary` treats tensors that
+vary with the site, for `r = 1` only, by conjugating the translation-invariant theorem of this
+module with one-site unitaries. Its block unitaries depend on the site, whereas for one repeated
+tensor the block unitary here is the same at every site. Neither statement contains the other; the
+common generalization to site-dependent tensors with `r > 1` is not formalized.
 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Observations 6.5–6.6,
 Definition 5.6, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915). See
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker InnerProductSpace
@@ -191,7 +205,10 @@ private theorem multRegTwoByTwoSiteLegs_compatible_iff
       funext (fun | 0 => h' 0 3 | 1 => h' 0 2 | 2 => h' 1 3 | 3 => h' 2 0)⟩
   · rintro ⟨hq, rfl, rfl⟩ i; funext j
     have hq_at (k : Fin 4) : q k = q 0 := congrFun hq k
-    fin_cases i <;> fin_cases j <;> simp [twoByTwoSiteLegs, multRegPairAct, hq_at]
+    fin_cases i <;> fin_cases j <;> simp only [twoByTwoSiteLegs, multRegPairAct, Fin.isValue,
+      Fin.zero_eta, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, hq_at,
+      Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+      Matrix.cons_val]
 
 omit [NeZero r] in
 private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
@@ -228,19 +245,20 @@ private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
           then (1 : ℂ) else 0) =
           if q = (fun _ ↦ q 0) ∧ α = (fun i ↦ multRegPairAct (q 0) (β i)) then 1 else 0 := by
         rw [Finset.sum_eq_single (fun i ↦ multRegAct (q 0) (y i))]
-        · simp
+        · simp only [and_true]
         · exact fun _ _ hx ↦ ite_eq_right fun h ↦ hx h.2.2
-        · simp
+        · exact fun h ↦ (h (Finset.mem_univ _)).elim
       simp_rw [hx]
       have hq (q : Fin 4 → G) :
           (if q = (fun _ ↦ q 0) ∧ α = (fun i ↦ multRegPairAct (q 0) (β i)) then (1 : ℂ) else 0) =
             ∑ g : G, if q = (fun _ ↦ g) ∧ α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0 := by
-        symm; refine Finset.sum_eq_single (q 0) (fun g _ hg ↦ ?_) (by simp)
+        symm; refine Fintype.sum_eq_single (q 0) (fun g hg ↦ ?_)
         exact ite_eq_right fun h ↦ hg (congrFun h.1 0).symm
       simp_rw [hq]; rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun g _ ↦ by
         by_cases hg : α = (fun i ↦ multRegPairAct g (β i)) <;> simp [hg]
-    simp_rw [hy]; simp [Fintype.card_prod]
+    simp only [hy, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+      Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_mul]
   rw [hcount]; change ((c : ℂ) ^ 4 / (Fintype.card G : ℂ) ^ 4) * _ =
     (c : ℂ) ^ 4 * (r : ℂ) ^ 4 * ∑ g : G, if α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0
   rw [mul_pow]
@@ -273,7 +291,9 @@ theorem multRegTwoByTwoEmbeddedSurplusMatrix_gram [DecidableEq G] [Fintype P]
     rw [Finset.sum_eq_single (ι α₂)]
     · by_cases h : α₂ = β₂ <;> simp [α₁, β₁, α₂, β₂, ι.injective.eq_iff, h]
     · intro t _ ht; simp [α₂, ht]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, EmbeddingLike.apply_eq_iff_eq, mul_ite,
+        mul_one, mul_zero, RCLike.star_def, ite_eq_right_iff, mul_eq_zero, map_eq_zero,
+        IsEmpty.forall_iff]
   simp_rw [hterm, ← Finset.sum_mul, hlocal α₁ β₁, mul_assoc, Finset.sum_mul]
   change _ = ((c : ℂ) / (Fintype.card G : ℂ)) *
     ∑ g : G, if α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0
@@ -386,8 +406,9 @@ theorem multRegOpenNetEmbeddedAncilla_inner [DecidableEq G] {V E B : Type*}
       multRegOpenNetEmbeddedAncilla leg ι δ =
         s • ∑ d : E → G × Fin r, EuclideanSpace.single (f d δ) (1 : ℂ) :=
     WithLp.ofLp_injective 2 <| funext fun q ↦ by
-      simp [multRegOpenNetEmbeddedAncilla, s, f, EuclideanSpace.single, PiLp.ofLp_single,
-        Pi.single_apply, instS]
+      simp only [multRegOpenNetEmbeddedAncilla, Nat.cast_nonneg, Real.sqrt_mul, Complex.ofReal_mul,
+        Finset.sum_boole, EuclideanSpace.single, PiLp.smul_apply, WithLp.ofLp_sum, PiLp.ofLp_single,
+        Finset.sum_apply, Pi.single_apply, smul_eq_mul, s, f, instS]
   rw [heq, heq, inner_smul_left, inner_smul_right, sum_inner]
   simp_rw [inner_sum, orthonormal_iff_ite.mp (EuclideanSpace.orthonormal_single (𝕜 := ℂ))]
   have hcard : starRingEnd ℂ s * s =
@@ -480,8 +501,10 @@ theorem multRegOpenNet_renorm {V FV E FE B FB : Type*}
         if s v = ι (fun j ↦ ((openLegConfig legC twC η β v j).1.1⁻¹ *
             (openLegConfig legC twC η β v j).2.1, (openLegConfig legC twC η β v j).2.2))
         then 1 else 0 from fun v ↦ by
-      simpa [U, lam, Matrix.mul_apply, multRegTwoByTwoBlockMatrix,
-        multRegTwoByTwoEmbeddedSurplusMatrix, mul_assoc] using
+      simpa only [mul_assoc, Nat.cast_nonneg, Real.sqrt_mul, pow_succ_nonneg, Complex.ofReal_mul,
+        mul_ite, mul_one, mul_zero, multRegTwoByTwoBlockMatrix, Matrix.mul_apply, Matrix.of_apply,
+        multRegTwoByTwoEmbeddedSurplusMatrix, Fin.isValue, Matrix.smul_apply, Fin.cons_succ,
+        Fin.cons_zero, smul_eq_mul, U, lam] using
         congrFun (congrFun hU (Fin.cons (σc v) (s v))) (openLegConfig legC twC η β v),
       Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.prod_boole,
       ← funext_iff]
@@ -566,7 +589,7 @@ theorem isGIsometric_torusLegRep_of_multRegFourLeg [Fintype P] {a : (Fin 4 → G
       simp only [mul_eq_zero, not_or, ite_eq_right_iff, one_ne_zero, imp_false, not_not,
         hcond] at hne
       simp [θ₀, hne]
-    · simp
+    · exact fun h ↦ (h (Finset.mem_univ _)).elim
   · change (∑ c, a ![c.1, c.2.1, c.2.2.1, c.2.2.2] s * x c) = ∑ η, a η s * x (E.symm η)
     rw [← E.sum_comp]
     exact Finset.sum_congr rfl fun c _ ↦ by simp [E, finFourArrowEquiv]
@@ -617,7 +640,7 @@ theorem torusGClosure_multReg_eq_openNet {w h : ℕ} [NeZero w] [NeZero h]
           if (β v).2.1 = multRegAct (torusClosedTwist w h g h' (v, false)) (β v).1 ∧
               (β v).2.2.2 = multRegAct (torusClosedTwist w h g h' (v, true)) (β v).2.2.1
           then 1 else 0 := by
-      rw [h1 v, h2 v]; split_ifs <;> simp_all
+      rw [h1 v, h2 v, ite_zero_mul_ite_zero, one_mul]
     simp_rw [hpair, Fintype.prod_boole]
   unfold torusBondNetwork; simp_rw [hterm, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
   refine Finset.sum_bij (fun β _ ↦ fun e ↦ if e.2 then (β e.1).2.2.1 else (β e.1).1)
@@ -712,17 +735,22 @@ theorem multRegTwoByTwoRenormUnitary_torus [Fintype P] [DecidableEq P]
         have h1 : kitaevDoubleCoordinateEquiv n (u, 1) = 0 := by
           rw [← sub_add_cancel (kitaevDoubleCoordinateEquiv n (u, 1)) 1, doubleCoord_sub1, h0]
         have h2 : kitaevDoubleCoordinateEquiv n (0, 0) = 0 := by
-          simp [kitaevDoubleCoordinateEquiv,
+          simp only [kitaevDoubleCoordinateEquiv, RingEquiv.toEquiv_eq_coe, Fin.isValue,
+            Equiv.trans_apply, Equiv.prodCongr_apply, RingEquiv.coe_coe_toEquiv_symm,
+            Equiv.coe_refl, Prod.map_apply, map_zero, id_eq,
             show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from
-              Fin.ext (by simp [finProdFinEquiv])]
+              Fin.ext (by simp [finProdFinEquiv]),
+            EquivLike.coe_coe]
         exact one_ne_zero (congrArg Prod.snd
           ((kitaevDoubleCoordinateEquiv n).injective (h1.trans h2.symm)))
       fin_cases k <;> fin_cases j <;>
-        simp [twoByTwoSiteLegs, openLegConfig, multRegTorusLegEquiv, torusClosedTwist,
-          openNetBondPackEquiv, torusFineBondEquiv, hR0, hR1, hR2, hR3, doubleCoord_sub0,
-          doubleCoord_sub1, ht0, kitaevDoubleCoordinateEquiv_seam,
-          kitaevPeriodicTilingEquiv_symm_double, HSMul.hSMul, SMul.smul, multRegPairAct,
-          multRegAct]
+        simp only [openLegConfig, multRegTorusLegEquiv, Fin.isValue, Equiv.symm_mk, Fin.zero_eta,
+          hR0, Equiv.coe_fn_mk, HSMul.hSMul, SMul.smul, multRegAct, torusClosedTwist,
+          kitaevDoubleCoordinateEquiv_seam, true_and, openNetBondPackEquiv, torusFineBondEquiv,
+          kitaevPeriodicTilingEquiv_symm_double, one_ne_zero, ↓reduceIte, ite_mul, one_mul,
+          twoByTwoSiteLegs, multRegPairAct, sub_add_cancel, Matrix.cons_val', Matrix.cons_val_zero,
+          Matrix.cons_val_fin_one, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+          doubleCoord_sub1, Matrix.cons_val, ht0, Prod.mk.eta, hR1, doubleCoord_sub0, hR2, hR3]
   exact ⟨hfwd, Uren.injective <| by
     rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
       inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]⟩
@@ -780,7 +808,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
     have hsq : ‖Ω‖ ^ 2 = 1 := by
       rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
         multRegOpenNetEmbeddedAncilla_inner]; simp
-    nlinarith [norm_nonneg Ω]
+    nlinarith only [hsq, norm_nonneg Ω]
   have hRpos : 0 < R := multRegOpenNetScale_pos hc
   have hRpow : R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) := by
     have hV : Fintype.card (TorusVertex w h) = w * h := by simp [TorusVertex, ZMod.card]
@@ -871,7 +899,8 @@ theorem isGIsometric_multRegOneSite [Group G] [Fintype G] [Fintype P] {a : (Fin 
     ((Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)).symm
   refine ha.of_coordinateEquiv E (Equiv.refl P) (fun g x ↦ funext fun η ↦ ?_)
     (fun x ↦ funext fun s ↦ ?_)
-  · simp [E, multRegOneEquiv, multRegLegRep, regularLegRepresentation_apply]; rfl
+  · simp only [Function.comp_apply, regularLegRepresentation_apply]
+    rfl
   · exact (E.symm.sum_comp fun η : Fin 4 → G × Fin 1 ↦ a (fun i ↦ (η i).1) s * x η).symm
 
 /-- Canonical ancilla embedding `(Fin 4 → G) ↪ (Fin 3 → P)` via `r = 1`. SCP10, Obs. 6.6. -/

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
-import TNLean.PEPS.Approximation.Local.RectanglePaths
+module
+
+public import TNLean.PEPS.Approximation.Local.RectanglePaths
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.PEPS.Approximation.Local.AssembledWindows
+public import QICLean.Analysis.Norm.SchattenNorm
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
@@ -17,6 +22,8 @@ target. The same tensor works for every subset of every tested window.
 This is a local-marginal approximation for arbitrary pure targets. The global
 polynomial-PEPS theorem of OpenAI (2026) instead estimates the whole ground vector.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 
@@ -160,7 +167,7 @@ theorem exists_open_square_window_peps (hL : 1 ≤ L) (hq : 2 ≤ q) (hw : 1 ≤
     refine ⟨D, A, hD, hlog, fun e ↦ ⟨(hb e).1, (hb e).2.trans ?_⟩, he ▸ hΩ, ?_⟩
     · have hsize : L ^ 2 ≤ 9 * m ^ 2 := by
         have := Nat.mul_self_le_mul_self (by omega : L ≤ 3 * m)
-        nlinarith
+        linarith
       exact (Nat.pow_le_pow_right (by omega) (Nat.div_le_div_right hsize)).trans
         (Nat.le_mul_of_pos_left _ hmpos)
     · intro x y R _

@@ -1,70 +1,34 @@
-\begin{definition}[Star algebra of a unitary representation]
-    \label{def:peps_unitary_representation_algebra}
-    \lean{Representation.euclideanMatrixRepresentation,
-        Representation.generatedMatrixStarAlgebra,
-        Representation.matrixInvariantSubrepresentation}
-    \leanok
-    Let $U:G\to\mathrm U(D)$ be a unitary representation. Regard its
-    matrices as operators on the standard Hilbert space $\mathbb C^D$,
-    and let $\mathcal A_U$ be their generated unital star algebra.
-    Every $\mathcal A_U$-invariant subspace carries the restriction of $U$,
-    giving the algebra and invariant sectors of
-    \cite[Section~4.1]{Schuch2010PEPS}.
-\end{definition}
 
-\begin{lemma}[Group and algebra invariant sectors]
-    \label{thm:peps_unitary_representation_algebra}
-    \lean{Subrepresentation.isAtom_of_isIrreducible_toRepresentation,
-        Representation.isInvariantSubspace_generatedMatrixStarAlgebra_iff,
-        Representation.isIrreducibleSubspace_generatedMatrixStarAlgebra_iff,
-        Representation.isIntertwiner_generatedMatrixStarAlgebra_iff,
-        Representation.sameIsotype_generatedMatrixStarAlgebra_iff}
-    \leanok
-    \uses{def:peps_unitary_representation_algebra}
-    A subspace is invariant under $\mathcal A_U$ if and only if it is
-    invariant under every $U(g)$. Its restricted group representation
-    is irreducible if and only if it is an irreducible invariant subspace
-    of $\mathcal A_U$. An operator intertwines the algebra on an invariant
-    subspace if and only if it intertwines every group operator there.
-    Two irreducible invariant subspaces have the same algebra isotype
-    if and only if their restricted group representations are equivalent.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Group and algebra invariant
-        subspaces'']{QICLean2026Blueprint}.
-    Since $U(g)^*=U(g^{-1})$, closure under adjoints introduces no new
-    generators. Invariance and intertwining extend from the generators
-    by sums, products, and scalar multiples. Thus the two notions have
-    identical invariant subspaces. Irreducibility is minimality among
-    nonzero invariant subspaces, or equivalently the atom condition for
-    the lattice of subrepresentations. A nonzero intertwiner between
-    irreducible subspaces is an isomorphism; conversely, extending an
-    isomorphism of the restricted representations to the ambient space
-    by first projecting orthogonally onto its source subspace produces an
-    algebra intertwiner.
-\end{proof}
+\begin{tntensors}
+    \tndeclare{V_i}{split, gray}
+    \tndeclare{U(g),D_i(g)}{matrix, red}
+\end{tntensors}
 
 \begin{lemma}[Orthonormal irreducible matrix blocks]
     \label{thm:peps_unitary_irreducible_blocks}
     \lean{Representation.exists_unitary_irreducible_matrix_blocks}
     \leanok
-    \uses{thm:peps_unitary_representation_algebra}
     Suppose $G$ is finite. There are positive integers $d_i,m_i$ and an
     orthonormal basis $(e_{i,a,j})$, with $1\leq a\leq m_i$ and
     $1\leq j\leq d_i$, such that every row spans an irreducible
     subrepresentation. Rows belonging to distinct indices $i$ have
     distinct characters. For each $g\in G$, the unitary sector decomposition of
     \cite[Sections~4.1 and~7]{Schuch2010PEPS} provides matrices $D_i(g)$
-    satisfying
-    \begin{align}
-        U(g)e_{i,a,j}=\sum_{j'}D_i(g)_{j'j}e_{i,a,j'}.
-        \label{eq:peps_unitary_irreducible_rows}
-    \end{align}
+    satisfying, on the space $\mathcal H$ of $U$ and with $V_i:\mathbb C^{d_i}\otimes\mathbb C^{m_i}\to\mathcal H$, $V_i(|j\rangle\otimes|a\rangle)=e_{i,a,j}$,
+    \begin{tnmath}
+        \begin{equation}
+            U(g)e_{i,a,j}=\sum_{j'}D_i(g)_{j'j}e_{i,a,j'}\,,\qquad\text{or}\qquad
+            \tn{ U(g) } = \sum_i\ \tn{ V_i & D_i(g) & V_i^\dagger : fuse \\ & & \\ a : above \wire V_i.right_2, V_i^\dagger.left_2 }\,.
+            \label{eq:peps_unitary_irreducible_rows}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Applying the orthonormal adapted-basis decomposition of a
-    finite-dimensional star algebra to $\mathcal A_U$, the preceding
-    correspondence identifies its irreducible rows and distinct isotypes with
+    Apply the orthonormal adapted-basis decomposition of a
+    finite-dimensional star algebra to the algebra spanned by the operators
+    $U(g)$. The correspondence
+    of~\cite[``Group and algebra invariant subspaces'']{QICLean2026Blueprint}
+    identifies its irreducible rows and distinct isotypes with
     irreducible group representations and distinct characters, and its common
     matrix action on the multiplicity rows gives
     (\ref{eq:peps_unitary_irreducible_rows}).

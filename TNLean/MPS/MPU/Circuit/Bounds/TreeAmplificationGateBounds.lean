@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
+module
+
+public import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
+public import Mathlib.Algebra.Group.Nat.Defs
 import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
 
 /-!
@@ -20,6 +23,8 @@ These results count the stated recursive operations. They do not assume
 or assert the existence of any circuit. Source: the resource calculation
 in Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

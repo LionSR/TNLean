@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
-import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import Mathlib.Data.Set.Card
+import Mathlib.Topology.Algebra.Group.ContinuousDiv
 
 /-!
 # The holes of the frozen auxiliary sheets
@@ -58,6 +62,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

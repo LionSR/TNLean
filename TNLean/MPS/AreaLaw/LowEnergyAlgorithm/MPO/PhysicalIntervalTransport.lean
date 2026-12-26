@@ -3,20 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Entropy.Filter.OutputCovariance
-import Mathlib.Data.List.OfFn
-import Mathlib.Order.Interval.Finset.Nat
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Natural coordinates for physical interval operators
@@ -45,6 +37,8 @@ This is operator algebra for ALVV, arXiv:1602.08828v2,
 `lem:exp-approx-eff`, lines 1262–1268.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (card_interval_le interval interval_mono mem_interval)
@@ -62,7 +56,7 @@ complementary sites. The supplied virtual dimension is unchanged.
 Supporting the cut movement in ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1332–1333. -/
 def identityExtendInterval {T L q B : ℕ}
-    (A : Fin L → MPOTensor q B) (a : ℕ) (_ha : a + L ≤ T) :
+    (A : Fin L → MPOTensor q B) (a : ℕ) :
     Fin T → MPOTensor q B := fun v (i, j) ↦
   if h : a ≤ v.val ∧ v.val < a + L then
     A ⟨v.val - a, by omega⟩ (i, j)
@@ -75,10 +69,10 @@ private theorem prod_identityExtendInterval_of_eq_outside {T L q B : ℕ}
     (A : Fin L → MPOTensor q B) (a : ℕ) (ha : a + L ≤ T)
     (σ τ : Fin T → Fin q)
     (h : ∀ v, (∀ r : Fin L, (⟨a + r.val, by omega⟩ : Fin T) ≠ v) → σ v = τ v) :
-    (List.ofFn (fun v ↦ identityExtendInterval A a ha v (σ v, τ v))).prod =
+    (List.ofFn (fun v ↦ identityExtendInterval A a v (σ v, τ v))).prod =
       (List.ofFn (fun r : Fin L ↦
         A r ((σ ⟨a + r.val, by omega⟩), (τ ⟨a + r.val, by omega⟩)))).prod := by
-  let f := List.ofFn (fun v ↦ identityExtendInterval A a ha v (σ v, τ v))
+  let f := List.ofFn (fun v ↦ identityExtendInterval A a v (σ v, τ v))
   have hp : f.take a = List.replicate a (1 : Matrix (Fin B) (Fin B) ℂ) := by
     apply List.ext_getElem
     · simp only [f, List.length_take, List.length_ofFn, List.length_replicate]
@@ -131,7 +125,7 @@ private theorem trace_identityExtendInterval_eq_placeAlong {T L q B : ℕ}
     (A : Fin L → MPOTensor q B) (C : Matrix (Fin B) (Fin B) ℂ)
     (a : ℕ) (ha : a + L ≤ T) :
     (Matrix.of fun σ τ : Fin T → Fin q ↦ Matrix.trace (C *
-      (List.ofFn (fun v ↦ identityExtendInterval A a ha v (σ v, τ v))).prod)) =
+      (List.ofFn (fun v ↦ identityExtendInterval A a v (σ v, τ v))).prod)) =
       ManyBody.placeAlong (X := fun _ ↦ Fin q) (ManyBody.chainWindow a ha)
         (Matrix.of fun σ τ : Fin L → Fin q ↦ Matrix.trace
           (C * (List.ofFn (fun v ↦ A v (σ v, τ v))).prod)) := by
@@ -153,10 +147,10 @@ private theorem trace_identityExtendInterval_eq_placeAlong {T L q B : ℕ}
       apply Fin.ext
       change a + (v.val - a) = v.val
       omega
-    have hz : identityExtendInterval A a ha v (σ v, τ v) = 0 := by
+    have hz : identityExtendInterval A a v (σ v, τ v) = 0 := by
       simp [identityExtendInterval, hout, hne]
     have hmem : (0 : Matrix (Fin B) (Fin B) ℂ) ∈
-        List.ofFn (fun v ↦ identityExtendInterval A a ha v (σ v, τ v)) := by
+        List.ofFn (fun v ↦ identityExtendInterval A a v (σ v, τ v)) := by
       simp only [List.mem_ofFn]
       exact ⟨v, hz⟩
     simp only [Matrix.of_apply, List.prod_eq_zero hmem, Matrix.mul_zero, Matrix.trace_zero]
@@ -259,7 +253,7 @@ private theorem trace_identityExtendInterval_nested_inclusion
       ManyBody.placeAlong (X := fun _ ↦ Fin q) eE.toEquiv.toEmbedding
         (Matrix.of fun σ τ : Fin (d - c) → Fin q ↦
           Matrix.trace (C * (List.ofFn (fun v ↦
-            identityExtendInterval (T := d - c) A (a - c) (by omega)
+            identityExtendInterval (T := d - c) A (a - c)
               v (σ v, τ v))).prod)) := by
   intro eK eE inc
   have hpad := trace_identityExtendInterval_eq_placeAlong (T := d - c)
@@ -471,7 +465,7 @@ theorem trace_identityExtendInterval_nested_natural
         (fun σ : Fin (d - c) → Fin q ↦ σ ∘ eE.symm) =
       (Matrix.of fun σ τ : Fin (d - c) → Fin q ↦ Matrix.trace (C *
         (List.ofFn (fun v ↦ identityExtendInterval (T := d - c) A (a - c)
-          (by omega) v (σ v, τ v))).prod)) := by
+          v (σ v, τ v))).prod)) := by
   intro eK eE inc
   have hME := trace_identityExtendInterval_nested_inclusion hca hab hbd hd A C
   have hread := congrArg
@@ -559,7 +553,6 @@ theorem inward_effective_cuts (L ell p q : ℕ)
   have hqLower : q - ell ≤ q' := by
     change q - ell ≤ min q (L - ell)
     omega
-  have hspan : p' + 2 * ell + 1 ≤ q' := by omega
   have hmidOrder : p' ≤ q' := by omega
   have hgap : 2 * ell + 1 ≤ q' - p' := by omega
   have hleft : p' - p ≤ ell := by omega
@@ -688,7 +681,7 @@ theorem exists_native_interval_slice_of_mpo_approximation {N q l r D : ℕ}
         from hread).injective
     rw [← hcore]
     change ‖(P - MPOTensor.traceChainOperator Aglobal 1).submatrix insert insert‖ ≤ xi
-    exact (Matrix.l2_opNorm_principal_submatrix_le _ _ hinj).trans herr
+    exact (Matrix.l2_opNorm_submatrix_le_of_injective _ hinj hinj).trans herr
   exact
     let Z := MPOTensor.traceChainOperator Acore C0
     let hZ : Z.IsHermitian :=

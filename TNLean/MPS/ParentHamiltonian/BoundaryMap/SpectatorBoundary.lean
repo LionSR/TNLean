@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 
 /-!
 # Spectator-indexed boundary maps for overlapping MPS windows
@@ -49,18 +50,13 @@ estimate is asserted.
   --- at \(L=1\) (the C3 specialization), the Euclidean-space transport of the
   left range identifies with `openChainLeftGroundSpaceES`.
 
-## Scope restriction (FNW contraction not derived)
-
 The algebraic identities above place both ground spaces as ranges of boundary
-maps on the same ambient \(\mathcal{H}_{K+L}\).  The FNW transfer-mixing estimate that
-would bound the defect \(\|P_{\mathrm{tail}}\circ P_{\mathrm{left}}
--P_{\mathrm{full}}\|\) using the inverse-Gram range-projector formula
-(`GroundSpaceGram.lean`) and the spectral properties of the transfer operator
-is not derived here.  Deriving that numerical contraction from the Gram/transfer
-identities and inverse-Gram control remains open.  Both boundary maps are
-unweighted (Frobenius) and the Gram identities are normalization-neutral; the
-contraction estimate may require a second fixed-point metric or weighted
-boundary coordinates.
+maps on the same ambient \(\mathcal{H}_{K+L}\).  The estimate of
+Fannes--Nachtergaele--Werner for the defect
+\(\|P_{\mathrm{tail}}\circ P_{\mathrm{left}}-P_{\mathrm{full}}\|\) is
+`MPSTensor.wholeIncrement_groundProjection_defect_le_fnw_geometric`; it uses
+boundary coordinates weighted by the fixed point of the transfer map, whereas
+the boundary maps here are unweighted.
 
 ## Open-chain context
 
@@ -77,6 +73,8 @@ both C3 subspaces as boundary-map ranges in this common ambient space.
 * B. Nachtergaele, arXiv:cond-mat/9410110, eqs. (2.4)--(2.5), Theorem 3,
   and Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

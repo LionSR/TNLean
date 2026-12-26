@@ -3,15 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
+module
 
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Parent interaction and parent Hamiltonian (definitions)
@@ -44,6 +40,8 @@ The vectors annihilated by every local term, the frustration-free ground vectors
 model, are the zero space `ManyBody.Interaction.zeroSpace` of the parent interaction on the
 ring.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -101,18 +99,14 @@ variable {N : ℕ}
 
 /-- Replace \(L\) consecutive values in an \(N\)-periodic sequence \(\sigma\),
 starting at position \(i\), with values from \(\tau\) (periodic boundary conditions).
+Site \(k\) gets \(\tau(\mathrm{offset})\), where \(\mathrm{offset} = (k - i + N) \bmod N\), if
+\(\mathrm{offset} < L\); otherwise it keeps \(\sigma(k)\).
 
-Requires \(L ≤ N\) to ensure the \(L\)-site window is represented faithfully.
-
-Note: the offset logic mirrors `cyclicCfg` in `CyclicWindow.lean`, but this
-function is type-generic (`α` instead of a numbered alphabet) and *replaces* a window
-rather than constructing a full configuration from one. -/
-def replaceWindow (L : ℕ) (_hLN : L ≤ N) {α : Type*}
-    (i : Fin N) (σ : Fin N → α) (τ : Fin L → α) :
+For \(L \le N\) every value of \(\tau\) is used; for \(L > N\) only the first \(N\) are. -/
+def replaceWindow (L : ℕ) {α : Type*} (i : Fin N) (σ : Fin N → α) (τ : Fin L → α) :
     Fin N → α :=
   fun k =>
-    let offset := (k.val + N - i.val) % N
-    if h : offset < L then τ ⟨offset, h⟩ else σ k
+    if h : (k.val + N - i.val) % N < L then τ ⟨(k.val + N - i.val) % N, h⟩ else σ k
 
 /-- If \(a\) and \(b\) are residues modulo \(N\), then the cyclic offset of
 \(a + b\) from \(a\) is \(b\). -/
@@ -142,7 +136,7 @@ lemma add_offset_mod_eq {a b N : ℕ} (ha : a < N) (hb : b < N) :
 /-- Extracting a window after replacing it recovers the replacement values. -/
 @[simp] lemma extractWindow_replaceWindow (L : ℕ) (hLN : L ≤ N) {α : Type*}
     (i : Fin N) (σ : Fin N → α) (τ : Fin L → α) :
-    extractWindow L i (replaceWindow L hLN i σ τ) = τ := by
+    extractWindow L i (replaceWindow L i σ τ) = τ := by
   funext ⟨j, hj⟩
   unfold extractWindow replaceWindow
   have key : ((i.val + j) % N + N - i.val) % N = j :=
@@ -152,16 +146,12 @@ lemma add_offset_mod_eq {a b N : ℕ} (ha : a < N) (hb : b < N) :
 
 /-- Replacing a window by the values extracted from the same configuration leaves
 that configuration unchanged. -/
-@[simp] lemma replaceWindow_extractWindow (L : ℕ) (hLN : L ≤ N) {α : Type*}
+@[simp] lemma replaceWindow_extractWindow (L : ℕ) {α : Type*}
     (i : Fin N) (σ : Fin N → α) :
-    replaceWindow L hLN i σ (extractWindow L i σ) = σ := by
+    replaceWindow L i σ (extractWindow L i σ) = σ := by
   funext ⟨k, hk⟩
   unfold replaceWindow extractWindow
-  set offset := (k + N - i.val) % N with hoff
-  have hN : 0 < N := Fin.pos i
-  have hoffN : offset < N := by
-    rw [hoff]
-    exact Nat.mod_lt _ hN
+  set offset := (k + N - i.val) % N
   by_cases hoffset : offset < L
   · rw [dite_eq_left hoffset]
     have key : (i.val + offset) % N = k := add_offset_mod_eq i.isLt hk
@@ -170,10 +160,10 @@ that configuration unchanged. -/
 
 /-- Replacing the same cyclic window twice is the same as keeping only the
 second replacement. -/
-@[simp] lemma replaceWindow_replaceWindow_same (L : ℕ) (hLN : L ≤ N) {α : Type*}
+@[simp] lemma replaceWindow_replaceWindow_same (L : ℕ) {α : Type*}
     (i : Fin N) (σ : Fin N → α) (τ υ : Fin L → α) :
-    replaceWindow L hLN i (replaceWindow L hLN i σ τ) υ =
-      replaceWindow L hLN i σ υ := by
+    replaceWindow L i (replaceWindow L i σ τ) υ =
+      replaceWindow L i σ υ := by
   funext ⟨k, hk⟩
   unfold replaceWindow
   by_cases hoffset : (k + N - i.val) % N < L
@@ -241,13 +231,13 @@ theorem forall_ringWindow_ne_imp_iff (hLN : L ≤ N) (i : Fin N) (σ τ : Fin N 
 /-- Replacing the window at `i` writes the new values at the sites of the window. -/
 @[simp] theorem replaceWindow_ringWindow (hLN : L ≤ N) (i : Fin N) (σ : Fin N → α)
     (τ : Fin L → α) (u : Fin L) :
-    replaceWindow L hLN i σ τ (ManyBody.ringWindow hLN i u) = τ u :=
+    replaceWindow L i σ τ (ManyBody.ringWindow hLN i u) = τ u :=
   congrFun (extractWindow_replaceWindow L hLN i σ τ) u
 
 /-- Replacing the window at `i` leaves the sites outside the window unchanged. -/
 theorem replaceWindow_of_forall_ringWindow_ne (hLN : L ≤ N) (i : Fin N) (σ : Fin N → α)
     (τ : Fin L → α) {v : Fin N} (hv : ∀ u, ManyBody.ringWindow hLN i u ≠ v) :
-    replaceWindow L hLN i σ τ v = σ v := by
+    replaceWindow L i σ τ v = σ v := by
   rw [replaceWindow, dite_eq_right ((forall_ringWindow_ne_iff hLN i v).mp hv)]
 
 /-- Two configurations agree outside the window at `i` exactly when replacing the window
@@ -255,7 +245,7 @@ of the second by the window of the first gives the first. -/
 theorem forall_ringWindow_ne_imp_iff_replaceWindow (hLN : L ≤ N) (i : Fin N)
     (σ τ : Fin N → α) :
     (∀ v, (∀ u, ManyBody.ringWindow hLN i u ≠ v) → σ v = τ v) ↔
-      replaceWindow L hLN i τ (extractWindow L i σ) = σ := by
+      replaceWindow L i τ (extractWindow L i σ) = σ := by
   constructor
   · intro h
     funext v
@@ -305,13 +295,13 @@ theorem parentRingInteraction_term_mulVec_apply_of_le (A : MPTensor α (Fin D)) 
     (hLN : L ≤ N) (i : Fin N) (ψ : NSiteSpace α N) (σ : (Fin N → α)) :
     ((parentRingInteraction A L N).term i *ᵥ ψ) σ =
       parentInteraction A L
-        (fun τ => ψ (replaceWindow L hLN i σ τ)) (extractWindow L i σ) := by
+        (fun τ => ψ (replaceWindow L i σ τ)) (extractWindow L i σ) := by
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN i,
-    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow L hLN i σ)
+    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow L i σ)
       (replaceWindow_ringWindow hLN i σ)
       (fun τ _ hv ↦ replaceWindow_of_forall_ringWindow_ne hLN i σ τ hv)]
-  exact (congrFun (LinearMap.congr_fun (Matrix.toLin'_toMatrix' (parentInteraction A L))
-    (fun τ ↦ ψ (replaceWindow L hLN i σ τ))) (extractWindow L i σ))
+  exact (congrFun (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' (parentInteraction A L))
+    (fun τ ↦ ψ (replaceWindow L i σ τ))) (extractWindow L i σ))
 
 /-- The two-site parent interaction on a one-site ring has zero Hamiltonian: its terms vanish
 under the convention for a window longer than the chain.

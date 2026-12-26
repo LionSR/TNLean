@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.AreaLaw.RectangularSpecialization
 import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
-import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The two-dimensional area law
@@ -33,11 +35,13 @@ rectangles.
   lines 803–857. Source revision:
   `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
-The explicit constant is recorded in `docs/notes/arealaw2d_explicit_constant.tex`
+The explicit constant is recorded in `gapped-2d-notes/arealaw2d_explicit_constant.tex`
 (Section `sec:top`).
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

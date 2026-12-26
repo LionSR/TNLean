@@ -1,13 +1,22 @@
 \section{Infinite-volume gaps and ground states of primitive sectors}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{X}{gate, orange}                       % an observable
+    \tndeclare{P_A(N),P_B(N),P_A(\ell),P_B(\ell),P_A(L)}{gate, red}              % projections onto ground spaces
+\end{tntensors}
+
 \begin{definition}[Insertion expectation]
     \label{def:primitive_insertion_expectation}
     \lean{MPSTensor.observableInsertionExpectation}
     \leanok
     For a tensor $A$, a matrix $\rho$ with nonzero trace, and an observable
     $X$ on $k$ sites, write
-    $E_X(Y)=\sum_{\sigma,\tau}X_{\sigma\tau}A^\tau Y(A^\sigma)^*$ and
-    $\eta_A(X)=\operatorname{tr}(E_X(\rho))/\operatorname{tr}\rho$.
+    \begin{tnmath}
+        \[ E_X(Y) = \tn{ A : down[heavy] & Y) \\ X : physical[heavy] & \\ \bar A : up[heavy] & }, \qquad
+            \eta_A(X) = \frac1{\tr\rho}\; \tn{ ( & A : down[heavy] & \rho) \\ & X : physical[heavy] & \\ & \bar A : up[heavy] & }. \]
+    \end{tnmath}
     This is the local expectation appearing in
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{definition}
@@ -39,9 +48,11 @@
     \uses{def:ground_space_map_es,def:gram_reshuffle,def:primitive_bulk_observable}
     Pair both sides of the first identity with matrix-unit boundary vectors.
     The resulting finite sums agree term by term.
-    Insertion transfers multiply under consecutive tensor products,
-    while the identity insertion on $n$ sites is $E^n$.
-    These facts give the remaining identities.
+        The identity on $n$ sites gives $n$ copies of the transfer map, hence
+    \begin{tnmath}
+        \[ E_{X_{\ell,r}} = \tn{ A : down & \cdots & A : down & A : down[heavy] & A : down & \cdots & A : down \\ | & & | & X : physical[heavy] & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up[heavy] & \bar A : up & \cdots & \bar A : up \\ \ell : brace, below \on (1,1)..(3,1) \\ r : brace, below \on (5,1)..(7,1) } = E^\ell E_XE^r, \]
+    \end{tnmath}
+    and the first identity for $X_{\ell,r}$ is the last one.
 \end{proof}
 
 \begin{lemma}[Primitive insertion limit]
@@ -113,8 +124,7 @@
     $\eta_A(X)=0$, then $\|P_NX_{\ell,r}\psi_N\|^2\to0$.
     If instead $\|\psi_N\|=1$, then
     $\langle\psi_N,X_{\ell,r}\psi_N\rangle\to\eta_A(X)$.
-    These assertions concern one primitive sector; the general pure-GVBS
-    infinite-volume statement is discussed in
+    For general pure GVBS states in infinite volume see
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
@@ -165,15 +175,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:primitive_insertion_expectation,thm:primitive_insertion_positive}
-    Linearity follows from linearity of the insertion and the trace.
-    The positive numerator and denominator give positivity.
-    At a fixed point, $E^m(\rho)=\rho$, so the identity insertion
-    $E_{I_m}=E^m$ gives normalization. Consecutive insertions compose,
-    giving $E_{X\otimes I_m}=E_XE^m$ and
-    $E_{I_m\otimes X}=E^mE_X$. Invariance removes the right factor,
-    while trace preservation removes the left factor after taking the
-    trace. The primitive assumptions include positivity, invariance,
-    nonzero trace, and trace preservation.
+    Linearity follows from linearity of the insertion and the trace, and
+    positivity from the positive numerator and denominator.
+    The identity insertion is $E_{I_m}=E^m$, so $E(\rho)=\rho$ gives normalization. Consecutive insertions
+    compose. Invariance of $\rho$ removes identity factors on the right, and trace preservation those on the left:
+    \begin{tnmath}
+        \[ \tn{ ( & A : down[heavy] & A & \cdots & A & \rho) \\ & X : physical[heavy] & | & & | & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & }
+            = \tn{ ( & A : down[heavy] & \rho) \\ & X : physical[heavy] & \\ & \bar A : up[heavy] & }
+            = \tn{ ( & A & \cdots & A & A : down[heavy] & \rho) \\ & | & & | & X : physical[heavy] & \\ & \bar A & \cdots & \bar A & \bar A : up[heavy] & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Limiting norm of a primitive-sector excitation]
@@ -194,45 +204,13 @@
     Apply local expectation convergence to $X^*X$ and take real parts.
 \end{proof}
 
-\begin{lemma}[Primitive-sector commutator gap reduction]
-    \label{thm:primitive_bulk_commutator_gap_reduction}
-    \lean{Kraus.HasComplementaryFixedPointGap.commutator_gap_of_bulkObservable_energy_limit}
-    \leanok
-    Let $A$ be a normalized primitive tensor with positive-definite invariant
-    matrix $\rho$, and let $X$ be a fixed observable with $\eta_A(X)=0$.
-    Consider a sequence $N_n=\ell_n+k+r_n$ with both $\ell_n,r_n\to\infty$.
-    Suppose the operators $H_n$ are eventually positive, have kernel equal
-    to the open-boundary MPS space, and have a common gap $\gamma\geq0$
-    above the kernel: every eigenvalue of $H_n$ other than $0$ is at least
-    $\gamma$.
-    Let $\psi_n$ be unit vectors eventually in that ground space.
-    If
-    \begin{align}
-        \operatorname{Re}\langle X_{\ell_n,r_n}^*
-        [H_n,X_{\ell_n,r_n}]\psi_n,\psi_n\rangle & \longrightarrow e,
-    \end{align}
-    then $\gamma\operatorname{Re}\eta_A(X^*X)\leq e$.
-    The energy limit is an explicit hypothesis here; the passage to the
-    infinite-volume state in \cite[Section~6]{Nachtergaele1996Spectral}
-    remains separate, as discussed in
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:primitive_bulk_excitation_norm_limit,thm:primitive_bulk_ground_vector_limits,thm:commutator_gap_projection_limit}
-    The excitation norm squared tends to $\operatorname{Re}\eta_A(X^*X)$,
-    while the squared norm of its full ground-space projection tends to zero.
-    Take limits in the finite-volume commutator gap inequality.
-\end{proof}
-
 \begin{lemma}[Interval inclusions and interior observable placement]
     \label{thm:local_interval_bulk_observable}
     \lean{SpinChain.intervalCoordinates_localInclusion_eq_bulkObservable}
     \leanok
     With $I,J$ as above,
     $C_{a-b,b+N+c}(\iota_{I,J}(X))=I_b\otimes C_{a,N}(X)\otimes I_c$.
-    Thus the integer-interval inclusion agrees with the interior placement
-    used in the local GVBS expectations of
-    \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
+    This is the placement used in \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:local_interval_coordinate_inclusion,def:primitive_bulk_observable}
@@ -266,7 +244,7 @@
                     & \eta_A(X^\dagger) & =\overline{\eta_A(X)}.
     \end{align}
     The adjoint identity requires only $\rho\geq0$; the norm-one assertion
-    also uses invariance and nonzero trace. Primitivity is unnecessary.
+    also uses invariance and nonzero trace.
     This is the finite local state of
     \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
@@ -300,13 +278,12 @@
     \label{def:fixed_local_commutator_observable}
     \lean{MPSTensor.localCommutatorObservable}
     \leanok
-    Let $R,k\geq1$, put $t=R-1$ and $w=2t+k$, and let $X$ be supported
+    Let $R\geq1$, put $t=R-1$ and $w=2t+k$, and let $X$ be supported
     on $k$ sites. On $w$ sites set $B=I_t\otimes X\otimes I_t$ and
     \begin{align}
         Y_h(X) & =B^\dagger\bigl(H_w(h)B-BH_w(h)\bigr).
     \end{align}
-    Neither positivity nor self-adjointness of $h$ is needed for this
-    definition. It is the fixed local expression used in the limiting
+    It is the fixed local expression used in the limiting
     argument of \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{definition}
 
@@ -317,7 +294,8 @@
         MPSTensor.placeAlong_chainWindow_adjoint_mul_hamiltonian_chainTranslates_commutator,
         MPSTensor.bulkObservable_adjoint_mul_hamiltonian_chainTranslates_commutator}
     \leanok
-    Let $R,k\geq1$ and $X_N=I_\ell\otimes X\otimes I_r$, where
+    Let $R\geq1$, let $X$ act on $k$ sites, and put
+    $X_N=I_\ell\otimes X\otimes I_r$, where
     $\ell,r\geq t=R-1$ and $N=\ell+k+r$. Then
     \begin{align}
         [H_N(h),X_N]
@@ -325,12 +303,11 @@
         X_N^\dagger[H_N(h),X_N]
          & =I_{\ell-t}\otimes Y_h(X)\otimes I_{r-t}.
     \end{align}
-    Equivalently, both identities hold for an arbitrary placement of the
-    enlarged interval inside a longer chain. These are locality identities;
-    no spectral-gap assumption is made.
+    Both identities hold for an arbitrary placement of the enlarged interval inside a longer chain.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:finite_open_interaction_matrix,def:fixed_local_commutator_observable,lem:qc_placed_operators,thm:bulk_observable_algebra}
+    \uses{def:finite_open_interaction_matrix, def:fixed_local_commutator_observable,
+        thm:bulk_observable_algebra}
     Terms disjoint from the support of $X$ have zero commutator. The remaining
     terms are precisely the translates in the enlarged interval. Reindex
     their sum and use multiplicativity of the interval inclusion. Multiplying
@@ -342,7 +319,7 @@
     \lean{Kraus.HasComplementaryFixedPointGap.localCommutatorObservable_expectation_tendsto}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
-    matrix $\rho$, let $h$ act on $R>0$ sites, and let $X$ act on $k>0$
+    matrix $\rho$, let $h$ act on $R>0$ sites, and let $X$ act on $k$
     sites. Put $t=R-1$, $w=2t+k$, $B=I_t\otimes X\otimes I_t$, and
     $Y=B^*[H_w(h),B]$. On chains of length $N_n=2n+w$, place $X$ at
     start $n+t$. For any eventually unit vectors $\psi_n$ in the
@@ -374,56 +351,6 @@
     at every length.
 \end{proof}
 
-\begin{lemma}[Primitive-sector local commutator inequality]
-    \label{thm:primitive_local_commutator_gap}
-    \lean{Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_open_gap}
-    \leanok
-    Let $A$ be a normalized primitive tensor with positive-definite invariant
-    matrix $\rho$, and let $X$ act on $k>0$ sites with $\eta_A(X)=0$.
-    Fix $R>0$ and let $h=I-P_{G_R(A)}$. Suppose that, on the expanding
-    chains $N_n=2n+2(R-1)+k$, the canonical open Hamiltonians eventually
-    have kernel $G_{N_n}(A)$ and all their nonzero eigenvalues at least
-    $\gamma\geq0$.
-    Suppose also that a family of unit vectors eventually belongs to these
-    ground spaces. With $B=I_{R-1}\otimes X\otimes I_{R-1}$,
-    \begin{align}
-        \gamma\operatorname{Re}\eta_A(X^*X)
-         & \leq \operatorname{Re}\eta_A\bigl(B^*[H_{2(R-1)+k}(h),B]\bigr).
-    \end{align}
-    This is a statement about finite-interval primitive-sector expectations.
-    Their extension to the quasi-local algebra and the GNS Hamiltonian remains
-    separate, as discussed in
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:primitive_local_commutator_energy_limit,thm:primitive_bulk_excitation_norm_limit,thm:primitive_bulk_ground_vector_limits,thm:commutator_gap_projection_limit,thm:finite_open_commutator_locality}
-    The excitation norm squared tends to $\operatorname{Re}\eta_A(X^*X)$;
-    its full ground-space projection tends to zero. The canonical matrix
-    interaction sum is the open parent Hamiltonian. Apply the commutator
-    energy limit and take limits in the finite-volume gap inequality.
-\end{proof}
-
-\begin{lemma}[A positive local commutator bound at the Wielandt range]
-    \label{thm:primitive_local_commutator_wielandt}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_localCommutator_gap_of_wielandt_range}
-    \leanok
-    Let $A$ be a normalized primitive tensor of bond dimension $D>0$ with
-    positive-definite invariant matrix $\rho$. At each fixed range
-    $R\geq D^4+1$, there exists $\gamma>0$ such that the preceding local
-    commutator inequality holds for every observable on every nonempty
-    finite interval with $\eta_A(X)=0$.
-    The interaction is $h=I-P_{G_R(A)}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:normal_from_primitive_posdef,thm:normal_open_gap_every_sufficient_range,thm:open_parent_hamiltonian_kernel_ground_space,thm:primitive_unit_boundary_approximants,thm:primitive_local_commutator_gap}
-    Primitivity and positive definiteness imply normality.
-    The dimension bound gives injectivity at $D^4$ and hence at $R-1$.
-    The open-chain kernel is therefore the MPS ground space, and the normal
-    open-chain gap theorem gives one positive constant independent of
-    length. Choose eventually normalized boundary vectors and apply the
-    preceding inequality.
-\end{proof}
-
 \begin{lemma}[Equality of open parent-interaction kernels]
     \label{thm:open_parent_interaction_kernel_equal}
     \lean{MPSTensor.IsParentInteraction.%
@@ -439,52 +366,6 @@
     $\kappa H_N(q)\leq H_N(h)\leq C H_N(q)$ at every length.
     For positive operators, either bound gives the corresponding reverse
     inclusion of kernels. Their combination gives equality.
-\end{proof}
-
-\begin{lemma}[Primitive-sector commutator bound for an open interaction]
-    \label{thm:primitive_local_open_interaction_commutator_gap}
-    \lean{Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_openInteraction_gap}
-    \leanok
-    Let $A$ be a normalized primitive tensor with positive-definite invariant
-    matrix $\rho$, let $h\geq0$ act on $R>0$ sites, and let $X$ act on
-    $k>0$ sites with $\eta_A(X)=0$. Suppose the open interaction sums
-    on chains $N_n=2n+2(R-1)+k$ eventually have kernel $G_{N_n}(A)$
-    and all their nonzero eigenvalues at least $\gamma\geq0$. Suppose that
-    a family of unit
-    vectors eventually belongs to these ground spaces.
-    With $B=I_{R-1}\otimes X\otimes I_{R-1}$,
-    \begin{align}
-        \gamma\operatorname{Re}\eta_A(X^*X)
-         & \leq\operatorname{Re}\eta_A\bigl(B^*[H_{2(R-1)+k}(h),B]\bigr).
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:primitive_bulk_commutator_gap_reduction,thm:primitive_local_commutator_energy_limit,thm:finite_open_commutator_locality}
-    The open matrix sum represents the open interaction Hamiltonian.
-    Its commutator energy tends to the expectation of the fixed local patch.
-    Apply the primitive boundary commutator reduction, which derives the
-    excitation norm and full ground-space projection limits from the tensor.
-\end{proof}
-
-\begin{lemma}[Positive parent interactions satisfy a primitive-sector local gap]
-    \label{thm:primitive_local_positive_parent_commutator_gap}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_localCommutator_gap_of_isParentInteraction}
-    \leanok
-    Let $A$ be a normalized primitive tensor of bond dimension $D>0$ with
-    positive-definite invariant matrix $\rho$. Let $h\geq0$ act on
-    $R\geq D^4+1$ sites with kernel $G_R(A)$. There exists $\gamma>0$
-    such that the preceding local commutator bound holds for every
-    observable on every nonempty finite interval with $\eta_A(X)=0$.
-    This concerns one primitive sector and its finite-interval expectations;
-    the quasi-local, GNS, and pure multiblock conclusions remain separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:normal_from_primitive_posdef,thm:normal_open_gap_every_sufficient_range,thm:open_positive_parent_gap,thm:open_parent_interaction_kernel_equal,thm:open_parent_hamiltonian_kernel_ground_space,thm:primitive_unit_boundary_approximants,thm:primitive_local_open_interaction_commutator_gap}
-    The canonical open Hamiltonian has a uniform positive gap and the MPS
-    ground-space kernel. Positive local comparison transfers the gap and
-    preserves that kernel. Choose eventually normalized boundary vectors
-    and apply the preceding local commutator inequality.
 \end{proof}
 
 \begin{lemma}[Compression between two injective ranges]
@@ -532,10 +413,7 @@
         \eta_{A,\Lambda}(X)
          & =\eta_A\bigl(C_{a,N}(\iota_{\Lambda,I(a,N)}X)\bigr).
     \end{align}
-    To define the functional before proving independence, one may use
-    $I(-r,2r+1)$ with $r=\max_{x\in\Lambda}|x|$ and $r=0$ when
-    $\Lambda=\varnothing$. This gives a complex-linear functional without
-    a normalization assumption on $A$ or $\rho$.
+    For definiteness take $I(-r,2r+1)$ with $r=\max_{x\in\Lambda}|x|$, and $r=0$ when $\Lambda=\varnothing$.
 \end{definition}
 
 \begin{lemma}[Independence and compatibility of finite-region expectations]
@@ -547,8 +425,6 @@
     Then the preceding definition is independent of the containing interval.
     For $\Lambda\subseteq\Gamma$ and $X\in\mathcal A_\Lambda$,
     $\eta_{A,\Gamma}(\iota_{\Lambda,\Gamma}X)=\eta_{A,\Lambda}(X)$.
-    Neither positivity nor nonzero trace of $\rho$ is required for these
-    algebraic compatibility identities.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mps_finite_region_expectation,thm:local_interval_bulk_observable,thm:primitive_insertion_local_state,lem:qca_local_inclusion_trans}
@@ -598,7 +474,7 @@
     Thus $\omega_A(X)=\eta_A(C_{a,N}X)$ for an observable on $I(a,N)$,
     including $N=0$. The extension satisfies
     $\|\omega_A\|=1$, $\omega_A(I)=1$, and $\omega_A(X^*X)\geq0$
-    for every quasi-local observable $X$. No primitivity or purity is asserted.
+    for every quasi-local observable $X$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mps_quasi_local_expectation,def:mps_compatible_local_state,thm:qca_compatible_state_evaluation,thm:qca_compatible_state_extension}
@@ -634,7 +510,6 @@
     For every finite region $\Lambda\subset\mathbb Z$, displacement
     $b\in\mathbb Z$, and observable $X\in\mathcal A_\Lambda$,
     $\eta_{A,\Lambda+b}(T_bX)=\eta_{A,\Lambda}(X)$.
-    Positivity and nonzero trace of $\rho$ are unnecessary for this identity.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_finite_region_expectation_compatible,thm:local_interval_translation_coordinates,lem:qca_finite_local_translation_naturality,def:qca_translate_region}
@@ -652,8 +527,7 @@
     For every displacement $b\in\mathbb Z$ and quasi-local observable $X$,
     the completed state satisfies $\omega_A(T_bX)=\omega_A(X)$.
     This proves translation invariance of the local GVBS state in
-    \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral};
-    no purity conclusion is asserted.
+    \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_finite_region_translation_invariance,thm:mps_quasi_local_expectation_state,def:qca_quasi_local_translation}
@@ -677,47 +551,16 @@
     the interval algebra. The inverse coordinate maps cancel.
 \end{proof}
 
-\begin{lemma}[A primitive-sector quasi-local commutator gap]
-    \label{thm:primitive_quasi_local_parent_commutator_gap}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_quasiLocalCommutator_gap_of_isParentInteraction}
-    \leanok
-    Let $d,D>0$, and let $A$ be a normalized primitive tensor with a
-    positive-definite invariant matrix $\rho$. Suppose that $h\geq0$ has
-    kernel $G_R(A)$ and $R\geq D^4+1$. There is a constant $\gamma>0$
-    such that, for every $a\in\mathbb Z$, $k\geq1$, and
-    $X\in M_{d^k}(\mathbb C)$ with $\omega_A(j_{a,k}(X))=0$,
-    \begin{align}
-        \gamma\operatorname{Re}\omega_A\bigl(j_{a,k}(X)^*j_{a,k}(X)\bigr)
-        \leq \operatorname{Re}\omega_A\bigl(j_{a-t,w}(Y)\bigr),
-        \notag
-    \end{align}
-    where $t=R-1$, $w=2t+k$, $B=I_t\otimes X\otimes I_t$, and
-    $Y=B^*[H_w(h),B]$. The constant is independent of $a$, $k$, and $X$.
-    This is the local commutator inequality in the constructed primitive
-    quasi-local state, at sufficient range. Identification of all pure
-    multiblock GVBS states and construction of the GNS Hamiltonian remain
-    separate from this consequence of
-    \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:primitive_local_positive_parent_commutator_gap,thm:mps_quasi_local_interval_expectation,thm:quasi_local_interval_observable}
-    The interval inclusion preserves products and adjoints. Evaluate both
-    sides with the trace insertion formula and apply the finite-interval
-    primitive-sector bound.
-\end{proof}
-
 \begin{lemma}[Prefix ground projection]
     \label{thm:ground_prefix_projection_identity}
     \lean{MPSTensor.placeAlong_chainWindow_groundSpaceProjection_comp_groundSpaceProjection}
     \leanok
     \uses{def:ground_space_es}
-    Let $A$ be an MPS tensor, let $1\leq L\leq N$, and denote its open
-    ground projection on $n$ sites by $P_A(n)$. If $Q_A(L,N)$ is $P_A(L)$
-    placed on the first $L$ sites and extended by the identity, then
-    \begin{align}
-        Q_A(L,N)P_A(N)=P_A(N)=P_A(N)Q_A(L,N).
-        \notag
-    \end{align}
+    Let $A$ be an MPS tensor, let $L\leq N$, and denote its open
+    ground projection on $n$ sites by $P_A(n)$. With one line for the first $L$ sites and one for the others,
+    \begin{tnmath}
+        \[ \tn{ P_A(L) & | \\ P_A(N) : wide=2 & } = \tn{ P_A(N) : wide=2 & } = \tn{ P_A(N) : wide=2 & \\ P_A(L) & | }. \]
+    \end{tnmath}
     No injectivity or normalization is assumed.
 \end{lemma}
 \begin{proof}\leanok
@@ -732,7 +575,7 @@
     \lean{MPSTensor.norm_map_groundSpace_bulkObservable_cross_compression_le}
     \leanok
     Let $A,B$ be arbitrary MPS tensors with the same physical dimension.
-    Let $X$ act on $k\geq1$ sites, and let $\ell\geq1$ and $r\geq0$.
+    Let $X$ act on $k$ sites, and let $\ell,r\geq0$.
     Write $N=\ell+k+r$ and let $X_{\ell,r}$ be the placement of $X$ after
     the first $\ell$ sites. Then
     \begin{align}
@@ -742,12 +585,15 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ground_prefix_projection_identity,lem:qc_placed_operators}
-    The observable commutes with both prefix projections. The preceding
-    identity therefore gives
-    $P_AX_{\ell,r}P_B=P_AQ_AQ_BX_{\ell,r}P_B$.
-    The norm of $Q_AQ_B$ is bounded by the norm of the prefix product,
-    while the remaining ground projections are contractions.
+    \uses{thm:ground_prefix_projection_identity}
+        By the preceding identity a projection on the first $\ell$ sites may be put
+    below $P_A(N)$ and above $P_B(N)$, and it acts on other sites than $X$.
+    With one line for each of the three intervals of $\ell$, $k$ and $r$ sites,
+    \begin{tnmath}
+        \[ \tn{ P_A(N) : wide=3 & & \\ | & X & | \\ P_B(N) : wide=3 & & } = \tn{ P_A(N) : wide=3 & & \\ P_A(\ell) & | & | \\ P_B(\ell) & X & | \\ P_B(N) : wide=3 & & }, \]
+    \end{tnmath}
+    The norm of $P_A(\ell)P_B(\ell)$ and that of $X$ are the factors of the bound; the other projections are
+    contractions.
 \end{proof}
 
 \begin{lemma}[Cross-sector decay by prefix locality]
@@ -763,15 +609,14 @@
         \|P_A(n)P_B(n)\|\longrightarrow0\qquad(n\longrightarrow\infty).
         \notag
     \end{align}
-    For any fixed observable $X$ on $k\geq1$ sites, any filter along which
+    For any fixed observable $X$ on $k$ sites, any filter along which
     $\ell\longrightarrow\infty$, and any choice of $r\geq0$, one also has
     \begin{align}
         \|P_A(\ell+k+r)X_{\ell,r}P_B(\ell+k+r)\|
         \longrightarrow0.
         \notag
     \end{align}
-    No growth condition is required of the right interval. This is a
-    locality consequence of the overlap estimate in
+    This is a locality consequence of the overlap estimate in
     \cite[proof of the lemma on distinct local support spaces]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
@@ -809,8 +654,7 @@
     Under the preceding asymptotic overlap hypothesis, let $W_n\subseteq E_n$
     have orthogonal projection $Q_n$, and let the operators $X_n$ be
     eventually uniformly bounded. If $\|P_{j,n}X_nQ_n\|\to0$ for every
-    sector $j$, then $\|P_nX_nQ_n\|\to0$. The input space $W_n$ may be
-    arbitrary and need not be a member of the finite family.
+    sector $j$, then $\|P_nX_nQ_n\|\to0$. The space $W_n$ need not belong to the family.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sector_projection_sum_error_decay}
@@ -831,7 +675,7 @@
     Let $A_j$ be finitely many normalized primitive tensors with positive
     bond dimensions $D_j$, positive-definite invariant matrices $\rho_j$,
     and pairwise gauge-and-phase inequivalence whenever their bond dimensions
-    agree. Fix a sector $\alpha$ and an observable $X$ on $k>0$ sites
+    agree. Fix a sector $\alpha$ and an observable $X$ on $k$ sites
     with $\eta_{A_\alpha}(X)=0$. Along an arbitrary filter let
     $\ell_n,r_n\to\infty$ and $N_n=\ell_n+k+r_n$.
     If $P_n$ projects onto $\sum_jG_{N_n}(A_j)$ and $P_{\alpha,n}$
@@ -841,8 +685,7 @@
          & \longrightarrow0.
     \end{align}
     This gives the full finite-ground-space projection term in
-    \cite[Section~6]{Nachtergaele1996Spectral}. No finite-chain uniqueness
-    or purity of a completed state is inferred.
+    \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sector_compression_assembly,thm:primitive_bulk_ground_compression,thm:bulk_cross_compression_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:bulk_observable_algebra}
@@ -887,7 +730,7 @@
     trace-preserving primitive tensors with positive bond dimensions and
     positive-definite invariant matrices. Write
     $G(N)=\sum_jG_{A_j}(N)$ and let $P(N)$ be its orthogonal projection.
-    Fix a sector $\alpha$, an observable $X$ on $k\geq1$ sites with
+    Fix a sector $\alpha$, an observable $X$ on $k$ sites with
     $\eta_\alpha(X)=0$, and free lengths $\ell,r\longrightarrow\infty$.
     For any varying boundary vectors $\psi\in G_{A_\alpha}(\ell+k+r)$
     with eventually $\|\psi\|\leq1$,
@@ -913,8 +756,8 @@
     with $\ell_n,r_n\longrightarrow\infty$, and eventually
     \begin{align}
         \ker H_n=G(N_n),\qquad
-        \lambda\in\operatorname{spec}H_n\setminus\{0\}\implies\lambda\geq\gamma,
-        \qquad \gamma\geq0.
+        \lambda\in\operatorname{spec}H_n\setminus\{0\}\implies\lambda\geq\gamma
+        \qquad (\gamma\in\mathbb R).
         \notag
     \end{align}
     Let $\psi_n\in G_{A_\alpha}(N_n)$ be eventually unit vectors, and
@@ -931,7 +774,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:multiblock_sector_excitation_projection_limit,thm:primitive_bulk_excitation_norm_limit,thm:commutator_gap_projection_limit}
+    \uses{thm:multiblock_sector_excitation_projection_limit,
+        thm:primitive_bulk_excitation_norm_limit}
     The distinguished sector lies in the full ground space. Primitive
     convergence gives $\|B_n\psi_n\|^2\to\operatorname{Re}\eta_\alpha(X^*X)$,
     and the preceding theorem removes its full ground component. Apply the
@@ -946,8 +790,8 @@
     interaction on $R\geq1$ sites. Put $t=R-1$,
     $N_n=(n+t+k)+(t+n)$, and let $H_n$ be its open interaction sum.
     Suppose that these operators eventually have kernel $G(N_n)$ and
-    all their nonzero eigenvalues at least $\gamma\geq0$. For eventually unit
-    $\psi_n\in G_{A_\alpha}(N_n)$ and every $k\geq1$ observable $X$
+    all their nonzero eigenvalues at least $\gamma\in\mathbb R$. For eventually unit
+    $\psi_n\in G_{A_\alpha}(N_n)$ and every $k$-site observable $X$
     with $\eta_\alpha(X)=0$,
     \begin{align}
         \gamma\operatorname{Re}\eta_\alpha(X^*X)
@@ -964,83 +808,15 @@
     energy limit.
 \end{proof}
 
-\begin{lemma}[A common local commutator bound for all primitive sectors]
-    \label{thm:multiblock_local_parent_commutator_gap}
-    \lean{MPSTensor.exists_pos_multiblock_localCommutator_gap_of_isParentInteraction,
-        MPSTensor.exists_pos_multiblock_localCommutator_gap_of_wordTupleSpanTop}
-    \leanok
-    Let $A_j$ be trace-preserving primitive tensors of positive bond
-    dimensions, with positive definite invariant matrices $\rho_j$,
-    and let $T=\bigoplus_j\mu_jA_j$, where every $\mu_j\neq0$.
-    Assume that the simultaneous word span is the full product of the bond
-    matrix algebras at a length $S\geq1$. Let $R\geq S+1$, and let $h$ be
-    a positive interaction on $R$ sites with $\ker h=G_T(R)$.
-    There exists $\gamma>0$ such that, for every sector $\alpha$ and every
-    observable $X$ on any $k\geq1$ sites with $\eta_\alpha(X)=0$,
-    \begin{align}
-        \gamma\operatorname{Re}\eta_\alpha(X^*X)
-        \leq\operatorname{Re}\eta_\alpha(C_h(X)).
-        \notag
-    \end{align}
-    In particular this holds for the canonical parent projection
-    $h=I-P_T(R)$. These are finite-interval sector expectation statements;
-    they do not assert the construction of a GNS Hamiltonian or purity of
-    its state. The range is sufficient and need not be optimal.
-    \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral},
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:multiblock_local_open_interaction_commutator_gap,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block-word-span-separation,thm:block_open_kernel_simultaneous_injectivity,thm:open_positive_parent_gap,thm:open_parent_interaction_kernel_equal,thm:primitive_unit_boundary_approximants}
-    Simultaneous injectivity implies sector inequivalence and identifies
-    the open-chain kernel with the sum of the sector spaces at this range.
-    The open-chain theorem gives a uniform canonical gap; positivity
-    and the prescribed local kernel transfer it to $h$.
-    Choose eventual unit boundary vectors independently in each sector
-    and apply the preceding local inequality. The same gap constant works
-    for every sector and every observable.
-\end{proof}
-
-\begin{lemma}[One quasi-local commutator gap in all constructed sectors]
-    \label{thm:multiblock_quasi_local_parent_commutator_gap}
-    \lean{MPSTensor.exists_pos_multiblock_quasiLocalCommutator_gap_of_isParentInteraction}
-    \leanok
-    Let $d>0$, and let $A_j$ be finitely many normalized primitive tensors
-    with positive bond dimensions and positive-definite invariant matrices
-    $\rho_j$. Suppose that the simultaneous word span is full at a length
-    $S>0$. Let $T=\bigoplus_j\mu_jA_j$ with $\mu_j\neq0$, and let $h\geq0$
-    have kernel $G_R(T)$ at range $R\geq S+1$.
-    There is a constant $\gamma>0$ such that, for every sector $\alpha$,
-    $a\in\mathbb Z$, $k\geq1$, and $X\in M_{d^k}(\mathbb C)$
-    with $\omega_{A_\alpha}(j_{a,k}(X))=0$,
-    \begin{align}
-        \gamma\operatorname{Re}\omega_{A_\alpha}
-        \bigl(j_{a,k}(X)^*j_{a,k}(X)\bigr)
-        \leq\operatorname{Re}\omega_{A_\alpha}(j_{a-t,w}(Y)),
-        \notag
-    \end{align}
-    where $t=R-1$, $w=2t+k$, $B=I_t\otimes X\otimes I_t$, and
-    $Y=B^*[H_w(h),B]$. The same constant applies to all sectors,
-    positions, and centered observables. The states are the completed
-    expectations of the given primitive blocks; identification of the full
-    pure GVBS ground-state face remains a separate assertion.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:multiblock_local_parent_commutator_gap,thm:mps_quasi_local_interval_expectation,thm:quasi_local_interval_observable}
-    The common finite-interval bound is expressed in the constructed states
-    by interval evaluation. The interval inclusions preserve products and
-    adjoints, so the centered hypothesis and both terms agree exactly.
-\end{proof}
-
 \begin{definition}[Rectangular observable insertion]
     \label{def:mixed_observable_insertion}
     \lean{MPSTensor.mixedPhysicalObservableTransfer, MPSTensor.mixedPhysicalObservableTransfer_apply, MPSTensor.mixedPhysicalObservableTransfer_self}
     \leanok
     For tensors $A$ and $B$ with a common physical alphabet and possibly different
     bond dimensions, define the insertion of a $k$-site matrix $X$ by
-    \begin{align}
-        E_{B,A;X}(Y)=\sum_{\sigma,\tau}X_{\sigma\tau}B_\tau Y A_\sigma^*.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ E_{B,A;X}(Y) = \tn{ B : down[heavy] & Y) \\ X : physical[heavy] & \\ \bar A : up[heavy] & }. \]
+    \end{tnmath}
     Here $Y$ is a rectangular matrix from the virtual space of $A$ to that of $B$.
     For $A=B$, this is the ordinary observable insertion.
 \end{definition}
@@ -1102,37 +878,12 @@
         \bigl\|\Gamma_{A,N}^*X_{\ell,r}\Gamma_{B,N}\bigr\|\longrightarrow0.
         \notag
     \end{align}
-    No injectivity of the boundary maps is required. This is a distinct-sector
-    estimate, rather than an assertion of the infinite-volume spectral gap.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mixed_observable_insertion_identities,thm:mixed_observable_sandwich_decay}
     The pullback is the rectangular coefficient reshuffling of the virtual
     sandwich. This reshuffling is linear between fixed finite-dimensional
     spaces and hence continuous. Apply it to the sandwich limit.
-\end{proof}
-
-\begin{lemma}[Constructing sector states from simultaneous injectivity]
-    \label{thm:normalized_multiblock_quasi_local_parent_gap}
-    \lean{MPSTensor.exists_primitiveFamily_quasiLocalCommutator_gap_of_wordTupleSpanTop}
-    \leanok
-    Let $d>0$, and let $A_j$ have positive bond dimensions and full
-    simultaneous word span at $S>0$. Let $T=\bigoplus_j\mu_jA_j$ with
-    $\mu_j\neq0$, and let $h\geq0$ have kernel $G_R(T)$ at $R\geq S+1$.
-    There exist normalized primitive representatives $B_j$ with
-    positive-definite invariant matrices $\rho_j$ such that
-    $G_N(A_j)=G_N(B_j)$ for every $j,N$. Their constructed quasi-local
-    states satisfy the preceding common commutator inequality for the
-    original interaction $h$, with one positive constant for all sectors,
-    interval positions, and centered local observables.
-    No normalized representatives or invariant matrices are given.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,thm:multiblock_quasi_local_parent_commutator_gap}
-    Primitive normalization preserves each block support and simultaneous
-    injectivity. Hence it also preserves the combined local support and
-    the parent-interaction kernel. Apply the common bound to the normalized
-    family with the original positive interaction.
 \end{proof}
 
 \begin{lemma}[Quasi-local images of interior inclusions]
@@ -1146,7 +897,7 @@
         j_{a-\ell,\ell+k+r}(I_\ell\otimes X\otimes I_r)=j_{a,k}(X).
         \notag
     \end{align}
-    For $k>0$, the nonwrapping inclusion of $X$ at position $b$ in a chain of
+    The nonwrapping inclusion of $X$ at position $b$ in a chain of
     length $N$, where $b+k\leq N$, has quasi-local image $j_{a+b,k}(X)$ when the
     chain begins at $a$.
 \end{lemma}
@@ -1162,7 +913,8 @@
     \label{thm:quasi_local_commutator_locality}
     \lean{SpinChain.quasiLocalIntervalObservable_bulkObservable_commutator, SpinChain.quasiLocalIntervalObservable_commutator_locality}
     \leanok
-    Let $R,k>0$, $t=R-1$, $w=k+2t$, and let $h$ be an arbitrary $R$-site matrix.
+    Let $R>0$, $t=R-1$, $w=k+2t$, let $h$ be an arbitrary $R$-site matrix, and
+    let $X$ be a $k$-site matrix.
     Write $H_N$ for its open-chain sum and $X_N=I_\ell\otimes X\otimes I_r$, with
     $\ell,r\geq t$ and $N=\ell+k+r$. Let
     \begin{align}
@@ -1178,7 +930,6 @@
     Equivalently, putting $x=j_{a,k}(X)$ and
     $\widehat H_N=j_{a-\ell,N}(H_N)$ gives
     $x^*[\widehat H_N,x]=j_{a-t,w}(Y)$.
-    Neither positivity nor a state assumption is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:finite_open_commutator_locality,thm:quasi_local_bulk_inclusion}
@@ -1200,7 +951,7 @@
         \omega(x^*[\widehat H_N,x])\longrightarrow\omega(j_{a-t,w}(Y)).
         \notag
     \end{align}
-    Continuity is unnecessary here because the observable is eventually constant.
+    No continuity of $\omega$ is needed, as the observable is eventually constant.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_commutator_locality}
@@ -1277,12 +1028,7 @@
         \varphi(j_{a,k}(X))=\eta_A(X),
         \notag
     \end{align}
-    and consequently $\varphi=\omega_A$. The competing state need not be
-    translation invariant. This uniqueness statement is a consequence of
-    primitive boundary convergence, as used in
-    \cite[Sections~3 and~6]{Nachtergaele1996Spectral}; purity is a separate
-    consequence of uniqueness and inheritance of support in convex
-    decompositions.
+    and consequently $\varphi=\omega_A$. This is used in \cite[Sections~3 and~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_functional_support_compression,thm:primitive_bulk_ground_compression,thm:qca_compatible_state_extension,lem:qca_quasi_local_observable}
@@ -1309,7 +1055,6 @@
     virtual matrix of nonzero trace. For every $a\in\Z$ and $N\ge0$, the
     constructed state satisfies
     $\omega_A(j_{a,N}(P_{G_N(A)}))=1$.
-    Primitivity and faithfulness of $\rho$ are not required.
 \end{lemma}
 \begin{proof}
     \uses{def:mps_ground_space_projection_matrix,thm:mps_state_local_support,thm:mps_quasi_local_expectation_state}
@@ -1326,10 +1071,7 @@
     Let $d,D>0$, let $A$ be a trace-preserving primitive tensor, and let
     $\rho>0$ be its invariant virtual matrix. The completed MPS state
     $\omega_A$ is pure among all states of the quasi-local algebra.
-    The states in a proposed convex decomposition need not be translation
-    invariant. This proves the primitive canonical case of the purity
-    assertion in \cite[Section~3]{Nachtergaele1996Spectral}; no classification
-    of the multiblock ground-state face is asserted here.
+    This is the primitive case of the purity assertion in \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}
     \uses{thm:qca_purity_of_supported_uniqueness,thm:mps_support_projection_expectation_one,thm:primitive_supported_quasi_local_state_unique,thm:mps_quasi_local_expectation_state,def:mps_ground_space_projection_matrix}
@@ -1338,94 +1080,6 @@
     all translated finite-interval MPS projections. They have expectation
     one in $\omega_A$, and every state satisfying the same support constraints
     equals $\omega_A$ by primitive supported-state uniqueness.
-\end{proof}
-
-\begin{lemma}[Positivity of a locally supported commutator expectation]
-    \label{thm:local_commutator_expectation_positive}
-    \lean{MPSTensor.observableInsertionExpectation_adjoint_commutator_nonneg}
-    \leanok
-    Let $A$ be a tensor, let $\rho\geq0$ be a virtual matrix, and let $H\geq0$
-    act on $N$ physical sites with $G_N(A)\subseteq\ker H$. For every $N$-site
-    matrix $B$,
-    \begin{align}
-        \eta_{A,\rho}(B^*[H,B])\geq0.
-        \notag
-    \end{align}
-    In particular, the commutator expectation is real. Neither primitivity nor a
-    spectral gap is needed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mps_state_local_support,thm:primitive_insertion_local_state}
-    The matrix $B^*BH$ annihilates $G_N(A)$, so its expectation vanishes.
-    The remaining matrix $B^*HB$ is positive, and the insertion expectation is a
-    positive linear functional.
-\end{proof}
-
-\begin{lemma}[Reality and positivity of sector commutator patches]
-    \label{thm:sector_commutator_patch_positive}
-    \lean{MPSTensor.IsParentInteraction.localCommutatorObservable_nonneg, MPSTensor.IsParentInteraction.localCommutatorObservable_im_eq_zero, MPSTensor.IsParentInteraction.quasiLocalExpectation_localCommutatorObservable_nonneg}
-    \leanok
-    Let $T$ be the weighted sum of tensors $A_\alpha$, with nonzero weights.
-    Suppose $h\geq0$ acts on $R>0$ sites and has kernel $G_R(T)$. For a $k$-site
-    matrix $X$ with $k>0$, put $t=R-1$, $w=k+2t$, and
-    \begin{align}
-        Y=(I_t\otimes X\otimes I_t)^*
-        [H_w,I_t\otimes X\otimes I_t],
-        \notag
-    \end{align}
-    where $H_w$ is the open-chain sum of $h$. For every block $\alpha$ and every
-    virtual matrix $\rho_\alpha\geq0$,
-    \begin{align}
-        \eta_{A_\alpha,\rho_\alpha}(Y)\geq0,
-        \qquad \operatorname{Im}\eta_{A_\alpha,\rho_\alpha}(Y)=0.
-        \notag
-    \end{align}
-    If $A_\alpha$ is trace preserving and $\rho_\alpha$ is an invariant matrix
-    of nonzero trace, the corresponding constructed quasi-local state satisfies
-    $\omega_\alpha(j_{a,w}(Y))\geq0$ for every interval position $a$.
-    No simultaneous injectivity bound is imposed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:local_commutator_expectation_positive,thm:open_parent_interaction_kernel_equal,thm:mps_quasi_local_expectation_state,thm:block_ground_space_le_joint,def:finite_open_interaction_matrix,lem:open_local_interaction_sum_properties,thm:open_ground_space_le_hamiltonian_kernel}
-    The positive parent sum and the canonical open Hamiltonian have the same
-    kernel. The canonical open Hamiltonian annihilates $G_w(T)$, which contains
-    $G_w(A_\alpha)$. Apply the preceding lemma to $H_w$ and the padded observable.
-    The quasi-local statement follows from exact local evaluation of the
-    constructed state.
-\end{proof}
-
-\begin{lemma}[Infinite-volume commutator gap in the primitive sectors]
-    \label{thm:multiblock_quasi_local_commutator_limit_gap}
-    \lean{MPSTensor.exists_pos_multiblock_quasiLocalCommutator_limit_gap}
-    \leanok
-    Let $A=\bigoplus_{\alpha=0}^{b-1}\mu_\alpha A_\alpha$, with nonzero
-    coefficients, trace-preserving primitive blocks, and faithful invariant
-    density matrices. Suppose that the blocks have simultaneous injectivity
-    length $S>0$, and that $h\geq0$ is a parent interaction of range
-    $R\geq S+1$. Then there is $\gamma>0$ such that, for every constructed
-    sector state $\omega_\alpha$ and every local observable $X$ satisfying
-    $\omega_\alpha(X)=0$,
-    \begin{align}
-        \lim_{\ell,r\to\infty}
-        \omega_\alpha\bigl(X^*[H_{[a-\ell,a+k+r)},X]\bigr)
-        \geq \gamma\,\omega_\alpha(X^*X).
-        \notag
-    \end{align}
-    Here $X$ is supported on $[a,a+k)$, with $k>0$, and the limit may be
-    taken along any filter for which both margins tend to infinity.
-    The limit is real and nonnegative. This proves the displayed
-    infinite-volume estimate of \cite[Theorem~1.2]{Nachtergaele1996Spectral}
-    for these constructed sectors at the stated sufficient range;
-    identification of the entire source ground-state face is a separate result.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:multiblock_quasi_local_parent_commutator_gap,thm:quasi_local_commutator_energy_limit,thm:local_commutator_expectation_positive}
-    Once both margins contain $R-1$ sites, the quasi-local energy observable
-    equals the inclusion of the fixed commutator patch. Thus its expectation
-    is eventually constant. Local support and positivity make this expectation
-    real and nonnegative. The common sector gap bounds its real part by
-    $\gamma\omega_\alpha(X^*X)$, and positivity of the state makes the latter
-    real as well.
 \end{proof}
 
 \begin{lemma}[Joint compression from sector column limits]
@@ -1461,7 +1115,7 @@
     Let $(A_j)_{j\in J}$ be a finite family of trace-preserving primitive
     tensors of positive bond dimensions, with faithful invariant matrices
     $\rho_j$. Suppose distinct tensors are inequivalent up to virtual gauge
-    and phase. Fix a sector $\alpha$, an observable $X$ on $k>0$ sites,
+    and phase. Fix a sector $\alpha$, an observable $X$ on $k$ sites,
     and margins $\ell_n,r_n\to\infty$ along any filter. Put
     $N_n=\ell_n+k+r_n$, let $P_j(n)=P_{G_{N_n}(A_j)}$, let $P(n)$ project
     onto $\sum_jG_{N_n}(A_j)$, and put
@@ -1508,7 +1162,7 @@
     In particular, if $H\geq0$ is a finite-interval Hamiltonian with
     $\ker H=G_N(A)$, then every normalized positive quasi-local state
     satisfying $\varphi(j_{a,N}(H))=0$ also satisfies
-    $\varphi(j_{a,N}(p_A(N)))=1$. No uniform gap is required.
+    $\varphi(j_{a,N}(p_A(N)))=1$.
     This is the finite-dimensional support implication used in
     \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
@@ -1537,14 +1191,12 @@
         \notag
     \end{align}
     Consequently the same support constraint holds eventually on the
-    symmetric intervals $[-n,n+1)$. The state need not be translation
-    invariant, and primitive normalization of the original blocks is
-    unnecessary. This is the local support consequence of the zero-energy
+    symmetric intervals $[-n,n+1)$. This is the local support consequence of the zero-energy
     condition in \cite[Theorem~1.1]{Nachtergaele1996Spectral}, at the stated
     sufficient range.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:quasi_local_open_interaction_zero_expectation,thm:block_open_kernel_simultaneous_injectivity,thm:positive_functional_zero_energy_support}
+    \uses{thm:quasi_local_open_interaction_zero_expectation,thm:ph_tp_block_open_ground_space,thm:positive_functional_zero_energy_support}
     Every finite open sum has zero expectation, since each translated local
     term does. Positivity is preserved by the sum, and its kernel is exactly
     $G_N(A)$ when $N\geq R$. The preceding support lemma applies.
@@ -1568,8 +1220,7 @@
         \varphi(j_{a,N}(H_N))=0
         \notag
     \end{align}
-    for every $a$ and $N$. This applies in particular to arbitrary continuous
-    states, without requiring translation invariance.
+    for every $a$ and $N$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_bulk_inclusion,def:finite_open_interaction_matrix}
@@ -1624,60 +1275,12 @@
     final difference to the expectation of $pXp-Y$.
 \end{proof}
 
-\begin{lemma}[Compactness of finite convex weights]
-    \label{thm:finite_convex_weights_compactness}
-    \lean{exists_convex_weights_subsequence,
-        exists_convex_weights_of_approximate_evaluations}
-    \leanok
-    Let $J$ be finite, and let $w_j(n)$ be real weights that eventually lie
-    in $[0,1]$, with $\sum_jw_j(n)\to1$. There are a strictly increasing
-    subsequence $n_s$ and weights $p_j\geq0$, $\sum_jp_j=1$, such that
-    $w_j(n_s)\to p_j$ for every $j$.
-    For any family of tests $x$, if
-    $f(x)-\sum_jw_j(n)g_j(x)\longrightarrow0$ for every test $x$,
-    then one choice of normalized weights satisfies
-    $f(x)=\sum_jp_jg_j(x)$ for all tests. The test family need not be countable.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Compactness of finite convex
-        weights'']{QICLean2026Blueprint}.
-    Extract a convergent subsequence in the compact cube $[0,1]^J$.
-    Continuity of the finite sum shows that the limit has total mass one.
-    For each test, compare the assumed limit with the evaluation along
-    this same subsequence. Uniqueness of limits gives the asserted identity.
-\end{proof}
-
-\begin{lemma}[Pure sector states and the commutator gap from the original blocks]
-    \label{thm:original_blocks_pure_sector_commutator_limit_gap}
-    \lean{MPSTensor.%
-        exists_pure_primitiveFamily_quasiLocalCommutator_limit_gap_of_wordTupleSpanTop}
-    \leanok
-    Let the original block family have simultaneous injectivity length $S>0$
-    and nonzero weights. For every positive parent interaction of the original
-    weighted tensor at range $R\geq S+1$, there are trace-preserving primitive
-    representatives, with faithful invariant matrices, preserving every
-    block ground space at every length. Their completed sector states are
-    pure among all quasi-local states and have a common positive
-    infinite-volume commutator gap for the original interaction.
-    The original blocks need not be normalized, and the invariant matrices
-    and purity are conclusions. The two free margins may tend to infinity
-    along any filter, as in the preceding theorem.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,thm:multiblock_quasi_local_commutator_limit_gap,thm:primitive_quasi_local_purity}
-    Normalize the blocks without changing their local ground spaces or their
-    simultaneous span. Equality of the block spaces preserves the local
-    kernel of the original positive interaction. Apply the common sector
-    commutator theorem to the representatives and the primitive purity theorem
-    to each completed sector state.
-\end{proof}
-
 \begin{lemma}[Ground-state support from the eventual kernel identity]
     \label{thm:quasi_local_zero_energy_support_eventual_kernel}
     \lean{MPSTensor.%
         eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one_of_eventual_kernel}
     \leanok
-    Let $h\geq0$ have positive finite interaction range. Suppose that
+    Let $h\geq0$ have finite interaction range $R$. Suppose that
     $\ker H_N(h)=G_N(A)$ for every sufficiently large $N$.
     If a normalized positive quasi-local state $\varphi$ has
     $\varphi(j_{a,R}(h))=0$ for every $a\in\mathbb Z$, then, for every sufficiently large $n$,
@@ -1686,9 +1289,7 @@
         \notag
     \end{align}
     This uses the eventual kernel hypothesis in
-    \cite[Theorem~1.2]{Nachtergaele1996Spectral} directly. It imposes no
-    local parent-kernel equality and no lower bound on the interaction
-    range in terms of injectivity.
+    \cite[Theorem~1.2]{Nachtergaele1996Spectral} directly.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_open_interaction_zero_expectation,thm:positive_functional_zero_energy_support}
@@ -1705,7 +1306,6 @@
     Let $d>0$ and let $h$ be an observable on $R$ consecutive sites.
     Define $\mathcal F_h$ to be the set of all states $\phi$ of the
     quasi-local algebra such that $\phi(j_{a,R}(h))=0$ for every $a\in\Z$.
-    Translation invariance of $\phi$ is not required.
     For a positive parent interaction, this is its zero-energy state set,
     as in \cite[Section~1 and Theorem~1.1]{Nachtergaele1996Spectral}.
 \end{definition}
@@ -1741,11 +1341,10 @@
     Consequently, if $B=\bigoplus_j\mu_jA_j$, with all $\mu_j\ne0$, and
     $h$ is a positive parent interaction for $B$, every sector for which
     such trace-preserving and invariant-matrix data are given determines
-    a state in $\mathcal F_h$. Neither primitivity nor faithfulness of
-    the invariant matrix is required.
+    a state in $\mathcal F_h$.
 \end{lemma}
 \begin{proof}
-    \uses{thm:mps_state_local_support,thm:mps_quasi_local_expectation_state,thm:block_sum_local_ground_space,def:quasi_local_parent_ground_state_face,thm:block_ground_space_le_joint}
+    \uses{thm:mps_state_local_support,thm:mps_quasi_local_expectation_state,thm:block_sum_local_ground_space,def:quasi_local_parent_ground_state_face,lem:local_ground_space_block_le_assembled}
     \leanok
     Exact local support gives $\omega_A(j_{a,R}(h))=0$ at every position,
     while normalization and positivity make $\omega_A$ a state.
@@ -1776,12 +1375,14 @@
         \varphi=\sum_jw_j\omega_j.
         \notag
     \end{align}
-    The competing state need not be translation invariant. This is the
-    support-to-convex-hull implication in the argument for
+    This is the support-to-convex-hull implication in the argument for
     \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:interval_state_projection_estimates,thm:finite_convex_weights_compactness,thm:multiblock_bulk_observable_sector_decomposition,thm:sector_projection_sum_error_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:quasi_local_interval_observable,thm:mps_quasi_local_interval_expectation}
+    \uses{thm:interval_state_projection_estimates,
+        thm:multiblock_bulk_observable_sector_decomposition, thm:sector_projection_sum_error_decay,
+        thm:inequivalent_block_ground_space_overlap_decay, thm:quasi_local_interval_observable,
+        thm:mps_quasi_local_interval_expectation}
     On $I_n=[-n,n+1)$, put
     $w_j(n)=\varphi(j_{-n,2n+1}(p_{A_j}(2n+1)))$.
     Positivity gives real weights in $[0,1]$. The sum of the sector
@@ -1805,61 +1406,9 @@
     on the completed algebra.
 \end{proof}
 
-\begin{lemma}[Sector zero energy from a finite open kernel]
-    \label{thm:sector_local_zero_from_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$, and let $A_\alpha$
-    be a trace-preserving block with positive invariant density
-    $\rho_\alpha$ of nonzero trace, and let $\omega_\alpha$ be its constructed
-    quasi-local state. Let $h$ act on $R>0$ sites. Suppose that, for some
-    $N\geq R$, the joint MPS space $G_N(T)$ is contained in $\ker H_N$, where $H_N$ is
-    the open-chain sum of $h$. Then $\omega_\alpha(j_{a,R}(h))=0$ for every
-    interval position $a$. Positivity of $h$ is unnecessary.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:quasi_local_open_interaction_zero_expectation,thm:mps_state_local_support,thm:block_ground_space_le_joint,thm:mps_quasi_local_interval_expectation}
-    The sector space is contained in the joint MPS space, so
-    $\omega_\alpha(j_{a,N}(H_N))=0$. Exact interval evaluation gives the
-    same expectation $\eta_\alpha(h)$ for each translate of $h$. Thus
-    $(N-R+1)\eta_\alpha(h)=0$. Since $N\geq R$, the coefficient is positive.
-\end{proof}
-
-\begin{lemma}[Block spaces inside the joint space]
-    \label{thm:block_ground_space_le_joint}
-    \lean{MPSTensor.map_groundSpace_block_le_toTensorFromBlocks}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$. For every block
-    $\alpha$ and every length $L$, the boundary space $G_L(A_\alpha)$ is
-    contained in $G_L(T)$ \cite[Lemma~commutation~(ii)]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_sum_local_ground_space}
-    With nonzero weights, the joint boundary space is the sum of the block
-    boundary spaces.
-\end{proof}
-
-\begin{lemma}[Sector membership from eventual open kernels]
-    \label{thm:sector_local_zero_from_eventual_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_eventually_ker_hamiltonian_chainTranslates}
-    \leanok
-    Under the same sector-state assumptions, suppose that
-    $\ker H_N=\mathcal G_N$ for every sufficiently large $N$, where
-    $\mathcal G_N$ is the joint open-boundary MPS space. Then
-    $\omega_\alpha(j_{a,R}(h))=0$ for every $a$ and every sector $\alpha$.
-    No injectivity condition at the interaction range is required.
-    This is the sector-membership consequence of the finite-volume kernel
-    hypothesis in \cite[Theorem~1.2]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:sector_local_zero_from_open_kernel,def:finite_open_interaction_matrix}
-    Choose a volume $N\geq R$ at which the kernel equality holds, and apply
-    the finite-volume statement.
-\end{proof}
-
 \begin{lemma}[Subwindows in active-block coordinates]
     \label{lem:open_interaction_subwindow_coordinates}
-    \lean{MPSTensor.cyclicCfg_join_cyclicActiveBlock,
+    \lean{MPSTensor.replaceWindow_join_cyclicActiveBlock,
         MPSTensor.extractWindow_join_cyclicActiveBlock,
         MPSTensor.toEuclideanLin_translationInvariant_term_apply}
     \leanok
@@ -1891,15 +1440,14 @@
     for all sufficiently large $N$. Then there exists $\gamma>0$ such that,
     for every $N\in\mathbb N$, every nonzero eigenvalue of
     $H^{\mathrm{open}}_{h,N}$ is at least $\gamma$.
-    No condition on the local kernel of $h$, or lower bound on $R$,
-    is required. This is the finite-chain conclusion of
+    This is the finite-chain conclusion of
     \cite[Theorem~1.2]{Nachtergaele1996Spectral}, under its eventual
     finite-interval kernel hypothesis, for the primitive-sector representation;
-    the passage from more general periodic presentations is separate
+    for general presentations see
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_block_sum_open_gap_all_lengths,thm:ph_primitive_blocks_open_kernel,lem:parent-finite-interval-comparison,lem:open_parent_range_comparison}
+    \uses{lem:parent-finite-interval-comparison,lem:open_parent_range_comparison}
     Choose a canonical interaction range $W=2p$ above the original range
     and both kernel thresholds, with canonical gap $\delta>0$ uniform in
     the volume. Finite dimensionality and positivity give
@@ -1914,81 +1462,6 @@
     $\kappa\delta/(W-R+1)$. Taking a minimum with the positive gaps
     on the kernel complements at the finitely many volumes $N<W$
     gives one constant for every volume.
-\end{proof}
-
-\begin{theorem}[Classification of the zero-energy state face for primitive sectors]
-    \label{thm:primitive_multiblock_quasi_local_ground_state_classification}
-    \lean{MPSTensor.mem_parentGroundStateFace_iff_convex_combination_of_eventually_open_kernel}
-    \leanok
-    \uses{def:quasi_local_parent_ground_state_face}
-    Let $T=\bigoplus_{j=0}^{b-1}\mu_jA_j$, with $\mu_j\ne0$, be a finite
-    weighted sum of inequivalent trace-preserving primitive tensors with
-    faithful invariant density matrices. Write $\omega_j$ for their
-    constructed quasi-local states. Let $h\geq0$ have range $R\geq1$,
-    and suppose $\ker H_N^{\mathrm{open}}(h)=G_N(T)$ for all sufficiently
-    large $N$. Then, for every normalized positive state $\varphi$,
-    \begin{align}
-        \varphi\in\mathcal F_h
-        \quad\Longleftrightarrow\quad
-        \exists (w_j)_j:\ w_j\geq0,\quad\sum_jw_j=1,\quad
-        \varphi=\sum_j w_j\omega_j.
-        \notag
-    \end{align}
-    No translation invariance of $\varphi$ is assumed. This is the
-    ground-state classification associated with
-    \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral} for the stated
-    primitive sector family. More general periodic presentations remain
-    separate \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:quasi_local_zero_energy_support_eventual_kernel,thm:multiblock_supported_quasi_local_state_convex_combination,thm:quasi_local_parent_ground_state_face_properties,thm:sector_local_zero_from_eventual_open_kernel}
-    Zero local energy and the eventual kernel identity give expectation
-    one on the joint support projections of sufficiently large intervals.
-    The supported-state decomposition gives the convex coefficients.
-    Conversely, each sector state has zero local interaction expectation:
-    its expectation of a sufficiently long open sum is zero, and every
-    summand has the same expectation. Convexity preserves this property.
-\end{proof}
-
-\begin{corollary}[Pure ground states are precisely the primitive sectors]
-    \label{thm:primitive_multiblock_pure_ground_state_classification}
-    \lean{MPSTensor.isPure_mem_parentGroundStateFace_iff_sector_of_eventually_open_kernel}
-    \leanok
-    Under the preceding hypotheses, a state $\varphi$ is a pure element of
-    $\mathcal F_h$ if and only if $\varphi=\omega_j$ for some $j$.
-    Purity is extremality among all states of the quasi-local algebra.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:primitive_multiblock_quasi_local_ground_state_classification,thm:finite_pure_state_decomposition,thm:primitive_quasi_local_purity}
-    A pure state in a finite convex combination equals one of the
-    constituent states. Each constructed primitive sector state is pure
-    and has zero local energy.
-\end{proof}
-
-\begin{lemma}[Positive commutator expectation from eventual joint support]
-    \label{thm:eventual_kernel_sector_commutator_positive}
-    \lean{MPSTensor.quasiLocalExpectation_localCommutatorObservable_nonneg_of_eventual_kernel}
-    \leanok
-    Let $h\geq0$ have range $R>0$, and suppose that the kernels of its
-    sufficiently long open-chain Hamiltonians equal the joint boundary spaces
-    of a weighted tensor family with nonzero weights. Let $\omega_\alpha$ be
-    a constructed sector state, with a trace-preserving tensor and a positive
-    invariant matrix of nonzero trace. For $X$ on $k>0$ sites,
-    \begin{align}
-        \omega_\alpha\bigl(j_{a-(R-1),\,2(R-1)+k}
-        (X^*[H_{\mathrm{patch}},X])\bigr)\geq0.
-        \notag
-    \end{align}
-    Neither primitivity nor faithfulness of the invariant matrix is needed
-    for this assertion. The local commutator patch has real expectation.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:local_commutator_expectation_positive,thm:quasi_local_commutator_locality,thm:mps_quasi_local_interval_expectation}
-    Choose one sufficiently large volume containing both interaction
-    margins. Its Hamiltonian annihilates the sector boundary space and is
-    positive. The expectation of $B^*[H,B]$ therefore equals that of
-    $B^*HB$ and is nonnegative. The quasi-local commutator identity identifies
-    this expectation with the fixed local patch.
 \end{proof}
 
 \begin{lemma}[One finite-chain and local commutator gap for all primitive sectors]
@@ -2009,13 +1482,14 @@
     and, for every sector, position, and centered observable $X$ on $k>0$
     sites,
     \begin{align}
-        \gamma\omega_\alpha(X^*X)
-        \leq\omega_\alpha(X^*[H_{\mathrm{patch}},X]).
+        \gamma\operatorname{Re}\omega_\alpha(X^*X)
+        \leq\operatorname{Re}\omega_\alpha(X^*[H_{\mathrm{patch}},X]),
         \notag
     \end{align}
+    where $H_{\mathrm{patch}}$ is the open Hamiltonian on the support of $X$
+    enlarged by $R-1$ sites on each side.
     The same inequality holds for the finite-interval insertion expectations.
-    No local parent-kernel equality or lower bound on $R$ in terms of an
-    injectivity length is assumed. This is the primitive-sector specialization
+    This is the primitive-sector specialization
     of the argument in \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral};
     the more general GVBS presentations are recorded in
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
@@ -2028,194 +1502,112 @@
     Evaluation on consecutive intervals is the insertion expectation.
 \end{proof}
 
-\begin{lemma}[A common finite-chain and infinite-volume sector gap]
-    \label{thm:eventual_kernel_sector_literal_gap}
-    \lean{MPSTensor.exists_pos_multiblock_quasiLocalCommutator_limit_gap_of_eventual_kernel}
-    \leanok
-    Under the primitive-family hypotheses of
-    Lemma~\ref{thm:eventual_kernel_sector_local_gap}, choose the same
-    $\gamma>0$ for the finite-chain bound. Let $\ell,r$ tend to infinity
-    along any filter. For every constructed sector state and centered local
-    $X$ on $k>0$ sites, the finite-volume energies
-    \begin{align}
-        \omega_\alpha\bigl(X^*[H_{[a-\ell,\,a+k+r)}(h),X]\bigr)
-        \notag
-    \end{align}
-    converge to a real number $e$ satisfying
-    $\gamma\omega_\alpha(X^*X)\leq e$. Thus one constant gives both the
-    all-volume finite-chain norm gap and the infinite-volume sector bound.
-    This states the primitive-sector case explicitly; classification of all
-    pure zero-energy states is a separate assertion.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_sector_commutator_positive,thm:quasi_local_commutator_locality}
-    Once both margins exceed $R-1$, locality makes the commutator observable
-    equal to its fixed patch. Its expectation is real and nonnegative by
-    eventual support. Combine this finite-volume limit with the local bound using
-    the same finite-chain constant.
-\end{proof}
+\begin{tntensors}
+    \tndeclare{A,A^{\mathsf T}}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,X^{-1}}{matrix, orange}              % a gauge
+\end{tntensors}
 
-\begin{lemma}[Ground-state classification after primitive normalization]
-    \label{thm:normalized_quasi_local_ground_state_classification}
-    \lean{MPSTensor.%
-        exists_normalized_parentGroundStateFace_classification_of_eventually_open_kernel}
+\begin{theorem}[Normal tensors with the same state]
+    \label{thm:same_state_gauge}
+    \lean{MPSTensor.exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq,
+        MPSTensor.exists_gaugePhaseEquiv_of_groundSpace_eq}
     \leanok
-    Let $A_j$ be a finite family with positive bond dimensions whose
-    word tuples at some length $S>0$ span the full product matrix algebra.
-    This is the simultaneous spanning condition of
-    \cite[Section~IV.C]{Cirac2021Matrix}.
-    Let $T_A=\bigoplus_j\mu_jA_j$, with every $\mu_j\ne0$.
-    Suppose that $h\geq0$ has range $R\geq1$ and that
-    $\ker H^{\mathrm{open}}_{h,N}=G_N(T_A)$ for all sufficiently large $N$.
-    There exist primitive trace-preserving tensors $B_j$ with faithful
-    invariant matrices $\rho_j$ such that their word tuples still span the
-    full product algebra at length $S$. Write $T_B=\bigoplus_j\mu_jB_j$. Then
-    \begin{align}
-        G_N(A_j) & =G_N(B_j), &
-        G_N(T_A) & =G_N(T_B).
-        \notag
-    \end{align}
-    These equalities hold for every block $j$ and every length $N$.
-    Let $\omega_j$ be the quasi-local state constructed from $B_j,\rho_j$.
-    For every continuous complex-linear functional $\varphi$ on the
-    quasi-local algebra,
-    \begin{align}
-        \varphi\in\mathcal F_h
-         & \quad\Longleftrightarrow\quad
-        \exists (w_j)_j:\ w_j\geq0,\quad\sum_jw_j=1,\quad
-        \varphi=\sum_jw_j\omega_j,\notag \\
-        \varphi\in\mathcal F_h\ \text{and }\varphi\text{ is pure}
-         & \quad\Longleftrightarrow\quad
-        \exists j:\ \varphi=\omega_j.\notag
-    \end{align}
-    The original interaction range need not exceed $S$.
-    This combines the normalization in
-    \cite[equations~(3.1)--(3.2b)]{Nachtergaele1996Spectral}
-    with the ground-state classification of
-    \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral}, for the original
-    simultaneously spanning family. The passage from more general periodic
-    presentations is separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,thm:block-word-span-separation,thm:ph_block_replacement_parent_equality,thm:primitive_multiblock_quasi_local_ground_state_classification,thm:primitive_multiblock_pure_ground_state_classification}
-    Normalize each block by a nonzero rescaling and a virtual gauge.
-    These operations preserve every block ground space and the simultaneous
-    word span. The weighted joint ground spaces therefore coincide at every
-    length, and the eventual kernel identity transfers to $T_B$.
-    Simultaneous spanning excludes gauge-phase equivalence between distinct
-    normalized blocks. Apply the convex-combination and pure-sector
-    classifications to this normalized family and the unchanged interaction.
-\end{proof}
-
-\begin{theorem}[Finite and infinite-volume gaps in every pure ground state]
-    \label{thm:eventual_kernel_pure_ground_state_gap}
-    \lean{MPSTensor.exists_pos_pure_ground_state_commutator_limit_gap_of_eventual_kernel}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ be a finite weighted family of inequivalent
-    trace-preserving primitive tensors with faithful invariant density matrices
-    and nonzero coefficients. Let $h\geq0$ have range $R\geq1$, and suppose
-    $\ker H_N^{\mathrm{open}}(h)=G_N(T)$ for every sufficiently large $N$.
-    Let both free margins tend to infinity. Then there is one $\gamma>0$
-    such that
-    \begin{align}
-        \gamma\|v\|\leq\|H_N^{\mathrm{open}}(h)v\|
-        \qquad\bigl(N\geq0,\ v\perp\ker H_N^{\mathrm{open}}(h)\bigr),
-        \notag
-    \end{align}
-    and, for every pure $\eta\in\mathcal F_h$ and every local observable
-    $X$ with $\eta(X)=0$, the finite-volume limit exists and satisfies
-    \begin{align}
-        \lim_{M\to-\infty,\,N\to+\infty}
-        \eta\bigl(X^*[H_{[M,N]}(h),X]\bigr)
-        \geq\gamma\eta(X^*X).
-        \notag
-    \end{align}
-    The margins may diverge along an arbitrary filter. This is the pair
-    of conclusions in \cite[Theorem~1.2]{Nachtergaele1996Spectral} for
-    the stated primitive family; the original range has no injectivity
-    lower bound. General periodic presentations remain separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
+    Let $A$ and $B$ be normal tensors with $\sum_iA^{i\dagger}A^i=\Id$ and
+    $\sum_iB^{i\dagger}B^i=\Id$. If their positive definite invariant matrices give the same state of
+    the infinite chain, then the bond dimensions agree and
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\;\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    with an invertible $X$ and $|\zeta|=1$. A relation of this kind with some $\zeta\ne0$ also holds for all
+    normal tensors with $\mathcal G_k(A)=\mathcal G_k(B)$ for one $k>L$, if $A$ is injective on
+    $L\ge1$ sites.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:eventual_kernel_sector_literal_gap,thm:primitive_multiblock_pure_ground_state_classification}
-    The sector gap theorem gives one constant for both conclusions.
-    The pure-state classification identifies each pure zero-energy state
-    with a constructed sector, to which the same finite-volume limit and bound apply.
+    \uses{thm:local_mps_density_support,thm:chain_ground_space_eq_mpv_normal,
+        thm:normal_frequently_proportional_gauge_phase}
+    The range of the density matrix of the state on $k$ sites is $\mathcal G_k(A)$ and also
+    $\mathcal G_k(B)$. Let these spaces agree for one $k>L$. On every ring of $N\ge k$ sites the
+    vectors with all windows of $k$ sites in this space are the multiples of the vector of $A$, and
+    the vector of $B$ is one of them. By the fundamental theorem $A$ and $B$ are related by a gauge
+    and a scalar $\zeta$, and the normalization of both tensors gives $|\zeta|=1$.
 \end{proof}
 
-\begin{lemma}[The pure ground-state gap from an original spanning family]
-    \label{thm:original_family_eventual_kernel_pure_ground_state_gap}
-    \lean{MPSTensor.exists_pos_pure_ground_state_commutator_limit_gap_of_wordTupleSpanTop}
+\begin{lemma}[Transposed matrices and reflected vectors]
+    \label{thm:mpv_transpose_reflection}
+    \lean{MPSTensor.mpv_transpose_apply, MPSTensor.isNormal_transpose,
+        MPSTensor.mpv_comp_rev_eq_of_transpose_eq}
     \leanok
-    The preceding finite and infinite-volume conclusions also hold when
-    the original blocks are only assumed to have full simultaneous word
-    span at some positive length $S$. Their normalization and invariant
-    density matrices are derived internally. No condition $R\geq S+1$
-    is required; positivity and the eventual open-chain kernel identity
-    remain the hypotheses on the original interaction.
+    The tensor $(A^i)^{\mathsf T}$ is normal if $A$ is normal, and on every ring its vector is the
+    reflected vector of $A$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{\mathsf T} : up=i_1 & A^{\mathsf T} : up=i_2 & \cdots & A^{\mathsf T} : up=i_N }
+            = \tn[trace]{ A : up=i_N & \cdots & A : up=i_2 & A : up=i_1 }\,. \]
+    \end{tnmath}
+    If $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ for all $i$, then the
+    reflected vector on $N$ sites is $\varepsilon^N$ times the vector of $A$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:normalized_quasi_local_ground_state_classification,thm:eventual_kernel_pure_ground_state_gap}
-    Normalize the blocks, preserving every block ground space and every
-    weighted joint ground space. The eventual kernel condition transfers
-    to this family. Its simultaneous span excludes gauge-and-phase
-    equivalence of different blocks. Apply the preceding theorem.
+    A matrix and its transpose have the same trace, and
+    $(A^{i_1}\cdots A^{i_N})^{\mathsf T}=(A^{i_N})^{\mathsf T}\cdots(A^{i_1})^{\mathsf T}$.
 \end{proof}
 
-\begin{lemma}[Existence of a positive interaction for a primitive family]
-    \label{thm:primitive_ground_state_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_of_hasComplementaryFixedPointGap}
+\begin{theorem}[Reflection-invariant pure states]
+    \label{thm:reflection_invariant_state}
+    \lean{MPSTensor.quasiLocalExpectation_reflection_iff,
+        MPSTensor.exists_transpose_eq_of_frequently_reflection}
     \leanok
-    \uses{def:open_local_interaction_sum}
-    Let $T=\bigoplus_{j=0}^{b-1}\mu_jA_j$, with nonzero weights, be a finite
-    family of pairwise gauge-phase inequivalent trace-preserving primitive
-    tensors of positive bond dimensions. Suppose each tensor has a faithful
-    invariant matrix. There exist $R>0$ and a positive interaction $h$ on
-    $R$ sites such that, for every $N\geq R$,
-    \begin{align}
-        \ker H_N^{\mathrm{open}}(h)=G_N(T).
-        \notag
-    \end{align}
-    Neither $R$ nor a simultaneous injectivity length is given.
-    The inequality $N\geq R$ is stronger than the inclusive-interval bound
-    $N\geq R+1$ in
-    \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
-\end{lemma}
+    \uses{thm:mpv_transpose_reflection}
+    Let $A$ be a normal tensor with $\sum_iA^{i\dagger}A^i=\Id$, let $\rho$ be its positive definite
+    invariant matrix, and let $\omega$ be the state of the infinite chain given by $A$ and $\rho$.
+    Then $\omega$ is invariant under the reflection $x\mapsto-x$ of the chain if and only if there
+    are an invertible matrix $X$ and $\varepsilon\in\{1,-1\}$ with
+    \begin{tnmath}
+        \[ \tn{ A^{\mathsf T} } = \varepsilon\;\tn{ X^{-1} & A & X }\,. \]
+    \end{tnmath}
+    For a normal tensor this also follows if on infinitely many rings the reflected vector is a
+    multiple of the vector of $A$. This corrects the criterion of
+    \cite[Section~5]{Nachtergaele1996Spectral}, which has a unitary matrix and no sign
+    \cite{gap:nachtergaele96_reflection_criterion}.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ph_primitive_blocks_open_kernel,rem:euclidean_local_projector_ingredients}
-    Choose the positive open-kernel threshold $R$ and let $h$ be the
-    orthogonal projection onto $G_R(T)^\perp$. Its open sum is the canonical
-    range-$R$ parent Hamiltonian. The threshold theorem gives the stated
-    kernel equality, including the single-window volume $N=R$.
+    \uses{thm:mpv_transpose_reflection,thm:same_state_gauge,thm:local_mps_density_support,
+        thm:normal_frequently_proportional_gauge_phase,thm:index_path}
+    Let $\omega$ be invariant. The range of its density matrix on $k$ sites is the ground space
+    $\mathcal G_k(A)$, so $\mathcal G_k(A)$ is invariant under reflection and equals
+    $\mathcal G_k(A^{\mathsf T})$. By Theorem~\ref{thm:same_state_gauge}
+    $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ with a scalar $\varepsilon$. Transposing and inserting
+    the relation shows that $\varepsilon^2A^i$ and $A^i$ are related by a gauge, so $\varepsilon^2=1$.
+
+    Conversely $X^{\mathsf T}=\pm X$ by Theorem~\ref{thm:index_path}. The relation and
+    $\sum_iA^{i\dagger}A^i=\Id$ show that $XX^\dagger$ is invariant, so $XX^\dagger=c\rho$ with
+    $c\ne0$. For words $s$ and $t$ of length $k$ and the reversed words $\bar s$ and $\bar t$ this
+    gives
+    \begin{align*}
+        c\operatorname{tr}(A^{\bar s}\rho A^{\bar t\dagger})
+         & =\operatorname{tr}\bigl(X(A^s)^{\mathsf T}\,\overline{A^t}X^\dagger\bigr)
+        =\operatorname{tr}\bigl((X^\dagger X)^{\mathsf T}A^{t\dagger}A^s\bigr)
+        =c\operatorname{tr}(A^s\rho A^{t\dagger}).\qedhere
+    \end{align*}
 \end{proof}
 
-\begin{lemma}[An interaction realizing the entire primitive-sector ground-state face]
-    \label{thm:primitive_ground_state_face_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_groundStateFace_of_hasComplementaryFixedPointGap}
+\begin{theorem}[The matrix need not be unitary]
+    \label{thm:reflection_not_unitary}
+    \lean{MPSTensor.sum_mul_conjTranspose_eq_one_of_transpose_eq,
+        MPSTensor.exists_reflection_invariant_not_unitary_transpose}
     \leanok
-    For the primitive family of the preceding theorem, one can choose a
-    single $R>0$ and $h\geq0$ such that the open kernels equal $G_N(T)$
-    for every $N\geq R$, and hence for all sufficiently large $N$, and
-    \begin{align}
-        \mathcal F_h
-        =\left\{\sum_{j=0}^{b-1} w_j\omega_j:
-        w_j\geq0,\ \sum_jw_j=1\right\}.
-        \notag
-    \end{align}
-    Here $\omega_j$ is the constructed quasi-local state of $A_j$.
-    The pure states in $\mathcal F_h$ are precisely the states $\omega_j$.
-    Purity is extremality among all normalized positive quasi-local states;
-    no translation invariance of a state being classified is assumed.
-    This is the stated primitive-family case of the existence assertion in
-    \cite[Theorem~1.1 and its finite-family consequence]{Nachtergaele1996Spectral}.
-    More general periodic GVBS presentations remain separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
+    \uses{thm:mpv_transpose_reflection}
+    Let $\sum_aV_a^\dagger V_a=\Id$ and $V_a^{\mathsf T}=\pm U^\dagger V_aU$ with a unitary $U$. Then
+    $\sum_aV_aV_a^\dagger=\Id$. There is a normal tensor with $\sum_aV_a^\dagger V_a=\Id$ whose
+    vectors on all rings are invariant under reflection and for which no such $U$ exists.
+\end{theorem}
 \begin{proof}\leanok
-    \uses{thm:primitive_ground_state_interaction_exists,thm:primitive_multiblock_quasi_local_ground_state_classification,thm:primitive_multiblock_pure_ground_state_classification}
-    The all-volume kernel bound implies the eventual kernel hypothesis.
-    Apply the two classification theorems to the same positive canonical
-    interaction. They characterize the entire zero-energy face and its pure
-    states without an invariance assumption on the state.
+    The first claim follows from
+    $(\sum_aV_aV_a^\dagger)^{\mathsf T}=U^\dagger(\sum_aV_a^\dagger V_a)U$. For the second take
+    \begin{align*}
+        V_0 & =\begin{pmatrix}4/5&0\\0&0\end{pmatrix}, &
+        V_1 & =\begin{pmatrix}0&1\\3/5&0\end{pmatrix}, &
+        X   & =\begin{pmatrix}5&0\\0&3\end{pmatrix}.
+    \end{align*}
+    Then $V_a^{\mathsf T}=X^{-1}V_aX$ and $\sum_aV_aV_a^\dagger\ne\Id$.
 \end{proof}

@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
+module
+
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
 
 /-!
 # Integer matrix form of a NIM-representation
@@ -18,6 +20,8 @@ The zero action satisfies that predicate and need not preserve the unit.
 This module does not construct a Ring instance on integer combinations.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPOTensor
@@ -29,8 +33,8 @@ Source: arXiv:2203.12563, lines 564–565, in ordinary matrix convention. -/
 def integerNIMRepMatrix (M : ι → κ → κ → ℕ) (a : ι) : Matrix κ κ ℤ :=
   fun y x ↦ (M a x y : ℤ)
 
-/-- The old NIM-rep equation gives multiplication in the ordinary matrix order
-after transposing the source's input/output indices. -/
+/-- The NIM-rep equation, with the input and output indices of the source transposed, is
+multiplication in the ordinary matrix order. -/
 theorem IsNIMRep.integerNIMRepMatrix_mul [Fintype ι] [Fintype κ]
     {N : ι → ι → ι → ℕ}
     {M : ι → κ → κ → ℕ} (h : IsNIMRep N M) (a b : ι) :
@@ -53,7 +57,7 @@ theorem integerNIMRepMatrix_unit [DecidableEq κ] {M : ι → κ → κ → ℕ}
   simp [integerNIMRepMatrix, hunit, Matrix.one_apply, eq_comm]
 
 /-- The additive extension of the transposed integer matrices. -/
-def integerNIMRepEval [Fintype ι] (M : ι → κ → κ → ℕ) :
+def integerNIMRepEval (M : ι → κ → κ → ℕ) :
     (ι →₀ ℤ) →+ Matrix κ κ ℤ :=
   integerFusionEval (integerNIMRepMatrix M)
 

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Words.TracePairing
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Word.WordMultiplicity
 
 /-!
 # The mixed-bond cross matrix in the MPS reduction proof
@@ -23,7 +26,7 @@ For a blocked source `B`, the paper's matrix is literally
 \]
 
 The ordinary transpose and the reversal of the `C` word in powers of `K` are
-load-bearing.  No conjugate transpose or same-bond Fundamental Theorem is used.
+essential.  No conjugate transpose or same-bond Fundamental Theorem is used.
 
 Source: arXiv:1706.07329v2, proof of Proposition 20,
 `cornerproblem.tex` lines 3815--3866 and 3866--3936.
@@ -34,6 +37,8 @@ specialization of the proportional premise printed in Proposition 20.  The
 unscaled conclusion is false for unrestricted `λ ≠ 1`; see
 `docs/paper-gaps/mgsc18_reduction_proportionality_scalar.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -121,14 +126,6 @@ private theorem listProd_kronecker_transpose
   congr 1
   simpa using (Kraus.evalWord_transpose C w.reverse).symm
 
-private theorem sum_family_pow_eq_sum_listProd
-    {m : Type*} [Fintype m] [DecidableEq m]
-    (F : α → Matrix m m ℂ) (n : ℕ) :
-    (∑ i : α, F i) ^ n =
-      ∑ σ : Fin n → α, (List.ofFn fun k => F (σ k)).prod := by
-  rw [← List.prod_replicate, ← List.ofFn_const]
-  exact List.prod_ofFn_sum (fun _ : Fin n => F)
-
 /-- Power expansion of the mixed-bond cross matrix.  The theorem freezes the
 source orientation explicitly: the lower `B` word is in site order while the
 upper `C` word is reversed before taking its ordinary transpose.
@@ -140,7 +137,7 @@ theorem reductionCrossMatrix_pow_eq_sum (B : MPTensor α (Fin D_B))
       ∑ σ : Fin n → α,
         Kraus.evalWord B (List.ofFn σ) ⊗ₖ
           (Kraus.evalWord C (List.ofFn σ).reverse)ᵀ := by
-  rw [reductionCrossMatrix, sum_family_pow_eq_sum_listProd]
+  rw [reductionCrossMatrix, Fintype.sum_pow_eq_sum_ordered_words]
   apply Finset.sum_congr rfl
   intro σ _
   simpa only [List.map_ofFn, Function.comp_def] using
@@ -164,7 +161,8 @@ theorem reductionCrossMatrix_pow_apply (B : MPTensor α (Fin D_B))
   simpa only [Matrix.sum_apply, Matrix.kroneckerMap_apply,
     Matrix.transpose_apply] using h
 
-private def diagonalBondVector (D : ℕ) : Fin D × Fin D → ℂ :=
+/-- The diagonal vector `∑ i, |i, i⟩` on two copies of the bond space. -/
+def diagonalBondVector (D : ℕ) : Fin D × Fin D → ℂ :=
   fun p => if p.1 = p.2 then 1 else 0
 
 private theorem diagonalBondVector_dotProduct (D : ℕ) :

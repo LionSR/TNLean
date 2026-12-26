@@ -7,13 +7,18 @@
 %% docs/paper-gaps/mswc24_repeated_block_corrected_state.tex; rate including
 %% the mixed transfer maps, docs/paper-gaps/mswc24_block_form_mixed_overlap.tex.
 %% The bound holds for all nonzero weights, with no factor depending on them,
-%% docs/paper-gaps/mswc24_repeated_overlap_small_weight_sum.tex (resolved).
+%% docs/paper-gaps/mswc24_repeated_block_corrected_state.tex.
 %% ==================================================
 
 \subsection{Repeated blocks whose states overlap}\label{sec:ldp_repeated_overlapping_blocks}
 
-The two corrections of the preceding subsections combine: for blocks with
-multiplicities whose states on $q$ sites overlap, the corrected approximating state
+\begin{tntensors}
+    \tndeclare{H_{jj},H_{jj'}}{mps, red}           % the blocks of the positive part relative to the weights
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\sigma_j}{matrix, orange}
+\end{tntensors}
+
+For blocks with multiplicities whose states on $q$ sites overlap, the corrected approximating state
 of Definition~\ref{def:ldp_repeated_block_state} converges at the rate set by the
 correlation lengths of the blocks and of their mixed transfer maps
 \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_block_form_mixed_overlap}.
@@ -21,85 +26,29 @@ The estimates of Lemma~\ref{lem:ldp_shared_overlap_estimates} use only that the
 embeddings are isometries with orthogonal ranges, and apply with the isometries
 $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 
-\begin{lemma}[Positive part and overlaps for repeated overlapping blocks]
+\begin{lemma}[The corrected state and the limit of the positive part]
     \label{lem:ldp_repeated_overlapping_overlaps}
-    \lean{MPSTensor.copyPosLimitRow, MPSTensor.copyPosLimit,
-        MPSTensor.conjTranspose_copyIsometry_mul_copyPosLimit,
-        MPSTensor.posSemidef_copyPosLimit, MPSTensor.copyPosLimit_mul_self,
-        MPSTensor.exists_norm_polarPos_block_repeatedBlockSum_sub_le,
-        MPSTensor.mixedMapLM_copyPosLimitRow_apply,
-        MPSTensor.exists_norm_mpvOverlap_sub_bntWeight_le_of_norm_sub_copyPosLimitRow_le,
+    \lean{MPSTensor.copyPosLimit,
         MPSTensor.sum_star_copyApproxVector_mul_mpv,
         MPSTensor.sum_norm_sq_copyApproxVector_le}
     \leanok
-    \uses{lem:ldp_shared_overlap_estimates,thm:ldp_repeated_block_polar,def:ldp_repeated_block_state,lem:ldp_overlapping_overlaps_weights,def:prep_fixed_point_tensor}
-    With the notation of Lemma~\ref{thm:ldp_repeated_block_polar}, let the blocks be
-    as in Lemma~\ref{lem:ldp_overlapping_positive_part}, with $c_j$ and $L_j$ the norms
-    and isometries of the copies on $q$ sites, and define
+    \uses{lem:ldp_shared_overlap_estimates,thm:ldp_repeated_block_polar,def:ldp_repeated_block_state,def:prep_fixed_point_tensor}
+    With the notation of Lemma~\ref{thm:ldp_repeated_block_polar}, let $c_j$ and $L_j$ be
+    the norms and isometries of the copies on $q$ sites, and define
     \begin{align*}
-        P_\infty=\sum_jc_jL_j\bigl(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id\bigr)L_j^\dagger,
-        \qquad
-        L_j^\dagger P_\infty=\sum_k\mu_{j,k}^q\bigl(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id\bigr)
-        K_{j,k}^\dagger.
+        P_\infty=\sum_jc_jL_j\bigl(\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id\bigr)L_j^\dagger.
     \end{align*}
-    \begin{enumerate}
-        \item $P_\infty$ is positive semidefinite, its square is
-              $\sum_jc_j^2L_j(\rho_j^{\mathsf T}\otimes\Id)L_j^\dagger$, and for
-              $0<\gamma<1/2$ there is $K$ such that for all weights with
-              $\lvert\mu_{j,k}\rvert\leq1$ and every $q\geq1$ the positive part $P$ of the
-              blocked map satisfies $\lVert P-P_\infty\rVert\leq Ke^{-\gamma q/\xi}$.
-        \item The mixed transfer map of $L_j^\dagger P_\infty$, read as a tensor whose
-              physical leg is a bond pair of block $j$, against the fixed-point tensor
-              of $\rho_j$ is $X\mapsto\sum_k\mu_{j,k}^q\Tr(E_{j,k}^\dagger X)\,E_{j,k}\rho_j$.
-        \item For a block $j$ with at least one copy there is $C_j>0$ such that for all
-              weights with $\lvert\mu_{j,k}\rvert\leq1$, all $q$, $\delta$, $M\geq1$ and
-              every $G$ with $\lVert G-L_j^\dagger P_\infty\rVert\leq\delta$, the overlap
-              of $G$ with the fixed-point tensor of $\rho_j$ on $M$ sites is
-              $\beta_j=\sum_k\mu_{j,k}^{qM}$ up to $C_j(M\delta)\,e^{C_jM\delta}$.
-        \item The unnormalized corrected state has inner product
-              $\sum_j\overline{\alpha_j}\braket{\phi_M(P_{\infty,\rho_j})}
-                  {\phi_M(L_j^\dagger P)}$ with $\ket{\phi_N(A)}$, and for isometries
-              $L_j$ with orthogonal ranges, $\beta\neq0$ and
-              $\alpha_j=\beta_j/(\sum_l\lvert\beta_l\rvert^2)^{1/2}$ it has norm at most one.
-    \end{enumerate}
+    The unnormalized corrected state has inner product
+    $\sum_j\overline{\alpha_j}\braket{\phi_M(P_{\infty,\rho_j})}
+        {\phi_M(L_j^\dagger P)}$ with $\ket{\phi_N(A)}$, where $P$ is the positive part of
+    the blocked map of $A$, and for isometries $L_j$ with orthogonal ranges, $\beta\neq0$
+    and $\alpha_j=\beta_j/(\sum_l\lvert\beta_l\rvert^2)^{1/2}$ it has norm at most one.
 \end{lemma}
 \begin{proof}
     \leanok
-    Part~(1): $c_jL_j^\dagger=\sum_k\mu_{j,k}^qK_{j,k}^\dagger$ and
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(1) give the form of $L_j^\dagger P_\infty$
-    and of $P_\infty^2$; Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with
-    $c_j\leq(\sum_lm_l)^{1/2}$ and $2\gamma$ in place of $\gamma$, and
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5), give the rate. Part~(2): the letter of
-    $(\sqrt\rho^{\,\mathsf T}\otimes\Id)K^\dagger$ at $(l,r)$ is
-    $E\sqrt\rho\ket l\bra rE^\dagger$, and $\E_{P_{\infty,\rho}}(Y)=\Tr(Y)\rho$. Part~(3): the maps
-    $R_k(X)=\Tr(E_{j,k}^\dagger X)E_{j,k}\rho_j$ satisfy $R_kR_{k'}=\delta_{kk'}R_k$ and
-    $\Tr R_k=1$, so $(\sum_k\mu_{j,k}^qR_k)^n=\sum_k\mu_{j,k}^{qn}R_k$ for $n\geq1$ has norm
-    at most $\sum_k\lVert R_k\rVert$ and its $M$-th power has trace $\beta_j$;
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) applies. Part~(4) follows from
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(7),
+    This follows from Lemma~\ref{lem:ldp_shared_overlap_estimates}(6),
     $\braket{L_j^{\otimes M}\Omega_j}{\psi}=\braket{\Omega_j}{(L_j^\dagger)^{\otimes M}\psi}$,
     and the orthonormality of the states $L_j^{\otimes M}\ket{\Omega_j}$.
-\end{proof}
-
-\begin{lemma}[A Sylvester equation with positive coefficients]
-    \label{lem:ldp_sylvester_bound}
-    \lean{Matrix.norm_le_of_mul_add_mul_eq_mul}
-    \leanok
-    Let $P$ and $S$ be positive semidefinite $n\times n$ matrices, let $\lambda>0$ and $R$
-    satisfy $\lambda RR^\dagger\leq P^2$, and let $X=PW_1+W_2S$ satisfy $PX+XS=RZ$. Then
-    $\lVert X\rVert\leq n^2\lambda^{-1/2}\lVert Z\rVert$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``A Sylvester equation with positive
-        coefficients'']{QICLean2026Blueprint}.
-    In orthonormal eigenbases $P=\sum_ap_af_af_a^\dagger$ and $S=\sum_is_ie_ie_i^\dagger$ the
-    equation reads $(p_a+s_i)\braket{f_a}{Xe_i}=\braket{R^\dagger f_a}{Ze_i}$. From
-    $\lambda RR^\dagger\leq P^2$, $\lVert R^\dagger f_a\rVert\leq\lambda^{-1/2}p_a$, so
-    $\lvert\braket{f_a}{Xe_i}\rvert\leq\lambda^{-1/2}\lVert Z\rVert$ whenever
-    $p_a+s_i>0$, since $p_a/(p_a+s_i)\leq1$. When $p_a=s_i=0$ the entry vanishes, because
-    $f_a^\dagger P=0$ and $Se_i=0$. The operator norm is at most the sum of the moduli of
-    the $n^2$ entries.
 \end{proof}
 
 \begin{lemma}[Positive part relative to the block weights]
@@ -110,7 +59,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
         MPSTensor.relativeRowLimit_self, MPSTensor.relativeRowLimit_of_ne,
         MPSTensor.exists_norm_relativeRow_sub_le}
     \leanok
-    \uses{lem:ldp_sylvester_bound,lem:ldp_repeated_overlapping_overlaps,lem:ldp_shared_overlap_estimates,thm:ldp_repeated_block_polar}
+    \uses{lem:ldp_repeated_overlapping_overlaps, lem:ldp_shared_overlap_estimates,
+        thm:ldp_repeated_block_polar}
     \begin{enumerate}
         \item Let $L_j$ be isometries with orthogonal ranges in dimension $n$, $c_j>0$,
               $C=\sum_jc_jL_jL_j^\dagger$ and $C^{-1}=\sum_jc_j^{-1}L_jL_j^\dagger$, let
@@ -139,13 +89,14 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:ldp_common_lower_bound}
     (1) The positive part satisfies $P^2=\mathcal B^\dagger\mathcal B
         =C\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}C\geq(\lambda/2)C^2$, because
     $\widetilde{\mathcal B}^\dagger\widetilde{\mathcal B}\geq\sum_jL_jg_jL_j^\dagger
         -(\lambda/2)\Id$ and $g_j\geq\lambda\Id$. The matrix $X=(P-S)C^{-1}$ solves
     $PX+XS=C\Delta\Pi$ with $\Pi=CC^{-1}$, since $S^2=C\bigl(\sum_jL_jg_jL_j^\dagger\bigr)C$
     and $S$ commutes with $C^{-1}$. It has the form $PW_1+W_2S$ with $W_1=C^{-1}$ and
-    $W_2=-C^{-1}$, and $\lVert\Pi\rVert\leq1$; Lemma~\ref{lem:ldp_sylvester_bound}
+    $W_2=-C^{-1}$, and $\lVert\Pi\rVert\leq1$; Lemma~\cite[``A Sylvester equation with positive coefficients'']{QICLean2026Blueprint}
     applies with $R=C$ and $Z=\Delta\Pi$. (2) follows from the orthogonality of the ranges of the $L_j$ and
     the form of $P_\infty$ in Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}. (3) By
     Lemma~\ref{thm:ldp_repeated_block_polar} the blocked map is
@@ -153,8 +104,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     and Lemma~\ref{lem:ldp_shared_overlap_estimates}(4) with unit coefficients gives
     $\lVert\Delta\rVert\leq Ke^{-\gamma q/\xi}$ for
     $g_j=\rho_j^{\mathsf T}\otimes\Id$ and $h_j=\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id$, which
-    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ bounds every
-    $\rho_j^{\mathsf T}\otimes\Id$ from below. Part~(1) gives the first bound, and the
+    is at most $\lambda/2$ for $q\geq q_0$, where $\lambda>0$ is a common lower bound of
+    the $\rho_j^{\mathsf T}\otimes\Id$ from Lemma~\ref{lem:ldp_common_lower_bound}. Part~(1) gives the first bound, and the
     blocks follow from part~(2) since the $L_j$ have norm one.
 \end{proof}
 
@@ -165,10 +116,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
         MPSTensor.polarPos_mul_sum_copyIsometry,
         MPSTensor.conjTranspose_copyIsometry_mul_polarPos_eq_sum,
         MPSTensor.ofPhysicalMatrixLM_conjTranspose_copyIsometry_mul_polarPos,
-        MPSTensor.mpvOverlap_conjTranspose_copyIsometry_mul_polarPos,
-        MPSTensor.exists_norm_mpvOverlap_sub_ite_le}
+        MPSTensor.mpvOverlap_conjTranspose_copyIsometry_mul_polarPos}
     \leanok
-    \uses{lem:ldp_relative_positive_part,lem:ldp_repeated_overlapping_overlaps,lem:ldp_shared_overlap_estimates,def:prep_fixed_point_tensor}
+    \uses{lem:ldp_relative_positive_part,lem:ldp_repeated_overlapping_overlaps}
     With the notation of Lemma~\ref{lem:ldp_relative_positive_part}, let $q\geq1$ and
     $M\geq1$, with $N=qM$.
     \begin{enumerate}
@@ -180,14 +130,11 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
               sum over the copies $(j',k)$, with the weights $\mu_{j',k}^q$, of the tensors
               read from the blocks $L_j^\dagger PC^{-1}L_{j'}$.
         \item For every tensor $F$ on the bond pairs of block $j$,
-              $\braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
-                  =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}$
+              \begin{align*}
+                  \braket{\phi_M(F)}{\phi_M(L_j^\dagger P)}
+                   & =\sum_{j'}\beta_{j'}\braket{\phi_M(F)}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}
+              \end{align*}
               with $\beta_{j'}=\sum_k\mu_{j',k}^N$.
-        \item For positive semidefinite $\rho_j$ of trace one and blocks $j,j'$ there is
-              $C>0$ such that for all nonzero weights, all $q$, $\delta$, $M\geq1$, and every
-              $G$ with $\lVert G-L_j^\dagger P_\infty C^{-1}L_{j'}\rVert\leq\delta$, the
-              overlap of the tensor read from $G$ with the fixed-point tensor of $\rho_j$ on
-              $M$ sites is $\delta_{jj'}$ up to $C(M\delta)\,e^{CM\delta}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -196,12 +143,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     $L_j^\dagger P=\sum_{j'}L_j^\dagger PL_{j'}L_{j'}^\dagger$, and
     $c_{j'}L_{j'}^\dagger=\sum_k\mu_{j',k}^qK_{j',k}^\dagger$; part~(1) gives the direct sum.
     (3) The state of a direct sum of copies with weights $\mu_{j',k}^q$ on $M$ sites is
-    $\sum_{j'}(\sum_k\mu_{j',k}^{qM})$ times the state of block $j'$. (4) By
-    Lemma~\ref{lem:ldp_relative_positive_part}(2) the limit is
-    $\sqrt{\rho_j}^{\,\mathsf T}\otimes\Id$ for $j=j'$, read as the fixed-point tensor of
-    $\rho_j$, whose mixed transfer map against itself is the idempotent
-    $X\mapsto\Tr(X)\rho_j$ of trace one, and zero otherwise, whose mixed transfer map
-    vanishes. Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) applies.
+    $\sum_{j'}(\sum_k\mu_{j',k}^{qM})$ times the state of block $j'$.
 \end{proof}
 
 \begin{lemma}[Second-order deficit of the relative diagonal coefficient]
@@ -217,7 +159,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     semidefinite $\sigma$ let $\lVert X\rVert_\sigma^2=\Tr\sum_iX^i\sigma(X^i)^\dagger$
     for a tensor $X$ read from a matrix. Let $\sigma_j$ be a positive semidefinite fixed
     point of $\E_{A_j}$ of trace one, $F_j$ its fixed-point tensor, and
-    $\alpha_j=\Tr\E_{H_{jj}F_j}(\sigma_j)$.
+    \begin{tnmath}
+        \[ \alpha_j = \tn{ ( & H_{jj} & \sigma_j) \\ & \bar F_j & }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item $\sum_kH_{kj}^\dagger H_{kj}=\mathcal B_j^\dagger\mathcal B_j$, where
               $\mathcal B_j$ is the physical matrix of the $q$-blocked tensor $A_j$, and
@@ -249,39 +193,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_relative_positive_part}(3) gives the exponential bound.
 \end{proof}
 
-\begin{lemma}[Powers of an element compressed by an idempotent]
-    \label{thm:ldp_idempotent_compressed_second_order}
-    \lean{IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq}
-    \leanok
-    \uses{thm:ldp_idempotent_second_order}
-    Let $e$ be an idempotent of a normed algebra over $\C$, and let $\Tr$ be linear with
-    $\Tr(xy)=\Tr(yx)$, $\lvert\Tr x\rvert\le K\lVert x\rVert$ and $\Tr e=1$. There is $C>0$
-    such that every $T$ with $eTe=\alpha e$ for a real $\alpha\le1$,
-    $\lVert T-e\rVert\le\delta$ and $1-\alpha\le\delta^2$ satisfies, for $M\ge2$ and
-    $CM\delta^2<1$,
-    \begin{align*}
-        \bigl\lvert\Tr T^M-1\bigr\rvert\le C(M\delta^2)\,e^{CM\delta^2}.
-    \end{align*}
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Powers of an element compressed by an
-        idempotent'']{QICLean2026Blueprint}.
-    From $CM\delta^2<1$ with $C\ge4$ one gets $\delta\le1$ and $\alpha\ge3/4$. For
-    $Z=\alpha^{-1}T-e$, one has $eZe=0$, $T=\alpha(e+Z)$, and
-    $\lVert Z\rVert\le\alpha^{-1}(\lVert T-e\rVert+(1-\alpha)\lVert e\rVert)
-        \le2(1+\lVert e\rVert)\delta$, so the blocks of $Z$ are bounded by a multiple $z$ of
-    $\delta$ with $z\le1/2$. Lemma~\ref{thm:ldp_idempotent_second_order} bounds
-    $\lvert\Tr(e+Z)^M-1\rvert$ by a multiple of $M\delta^2e^{cM\delta^2}$. Finally
-    $\Tr T^M-1=\alpha^M(\Tr(e+Z)^M-1)+(\alpha^M-1)$, with $0\le\alpha^M\le1$ and
-    $1-\alpha^M\le M(1-\alpha)\le M\delta^2$.
-\end{proof}
-
 \begin{lemma}[Second-order overlaps of the relative rows]
     \label{lem:ldp_relative_overlaps_second_order}
     \lean{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_sq}
     \leanok
-    \uses{lem:ldp_relative_diagonal_deficit,lem:ldp_relative_overlaps,lem:ldp_shared_overlap_estimates,thm:ldp_idempotent_compressed_second_order}
+    \uses{lem:ldp_relative_diagonal_deficit, lem:ldp_relative_overlaps,
+        lem:ldp_shared_overlap_estimates}
     With the notation of Lemma~\ref{lem:ldp_relative_diagonal_deficit}, let $\sigma_k$ be a
     positive semidefinite fixed point of $\E_{A_k}$ of trace one for every block $k$, and
     let $j,j'$ be blocks. There is $C>0$ such that for all nonzero weights, all $q\geq1$,
@@ -292,17 +209,22 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \end{lemma}
 \begin{proof}
     \leanok
+    The overlap is the trace of a power of the mixed transfer map,
+    \begin{tnmath}
+        \[ \braket{\phi_M(F_j)}{\phi_M(H_{jj'})}
+            = \tn[trace]{ H_{jj'} & H_{jj'} & \cdots & H_{jj'} \\ \bar F_j & \bar F_j & \cdots & \bar F_j }
+            = \Tr\E_{H_{jj'}F_j}^{\,M}. \]
+    \end{tnmath}
     For $j=j'$ the mixed transfer map of $H_{jj}$ and $F_j$ is within $O(\delta)$ of the
     idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
     which is $1$ up to $O(\delta^2)$ by
     Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3);
-    Lemma~\ref{thm:ldp_idempotent_compressed_second_order} gives the bound. For $j\neq j'$ the
+    Lemma~\cite[``Powers of an element compressed by an idempotent'']{QICLean2026Blueprint} gives the bound. For $j\neq j'$ the
     limit of $H_{jj'}$ is zero, so the mixed transfer map has norm $O(\delta)$ and its
     $M$-th power has norm $O(\delta^M)$, which is $O(M\delta^2)$ for $M\geq2$ under the
     smallness condition.
 \end{proof}
 
-% This intermediate result does not settle thm:ldp_approximation_error_general.
 \begin{lemma}[Spectral rate of the relative-row overlaps]
     \label{lem:ldp_relative_overlap_spectral_second_order}
     \lean{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_exp_sq}
@@ -339,8 +261,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     \leanok
     \uses{lem:ldp_relative_positive_part, lem:ldp_relative_overlaps,
         lem:ldp_repeated_overlapping_overlaps, def:ldp_repeated_block_state,
-        def:prep_fixed_point_tensor, def:correlation_length,
-        thm:ldp_approximation_error_repeated_overlapping}
+        def:prep_fixed_point_tensor, def:correlation_length}
     With the notation of Lemma~\ref{lem:ldp_relative_positive_part}, let $D_j$ be the bond
     dimension of block $j$, let $\beta_j=\sum_k\mu_{j,k}^q$, and let
     $B=\sum_j\lvert\beta_j\rvert^2$.
@@ -354,10 +275,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
                   \leq\lVert(P-P_\infty)C^{-1}\rVert^2\Bigl(\sum_j D_j\Bigr)B,
               \end{align*}
               where $F_j$ is the fixed-point tensor of $\rho_j$.
-        \item Under the hypotheses of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}
-              with $0<\gamma<1$, there is $C>0$ such that for every choice of nonzero complex copy
-              weights and every block length $q$ with $\beta\neq0$, the one-block ($M=1$) corrected
-              approximating state satisfies
+        \item Let the blocks be normal in the gauge (\ref{eq:ldp_normal_gauge}) with positive
+              definite fixed points $\rho_j$ of trace one, let $\lambda_2\in\C$ bound the moduli
+              of the eigenvalues other than one of every $\E_{A_j}$ and of all eigenvalues of the
+              mixed transfer maps $\E_{jj'}$, $j\neq j'$, and let $0<\gamma<1$. There is $C>0$
+              such that for every choice of nonzero complex copy weights and every block length
+              $q$ with $\beta\neq0$, the one-block ($M=1$) corrected approximating state satisfies
               \begin{align*}
                   \varepsilon(\widetilde\phi_q,\phi_q)\leq C e^{-2\gamma q/\xi}.
               \end{align*}
@@ -391,9 +314,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 
     For part~(2), put $x=e^{-\gamma/\xi}$. When $x\geq1$, or $q<\max(q_0,1)$, or $Cx^{2q}\geq1$,
     the trivial bound $\varepsilon\leq1$ suffices. Otherwise Lemma~\ref{lem:ldp_relative_positive_part}(3)
-    bounds $\lVert(P-P_\infty)C^{-1}\rVert\leq Kx^q$, Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}(4)
+    bounds $\lVert(P-P_\infty)C^{-1}\rVert\leq Kx^q$, Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}
     gives $\varepsilon\leq1-\lvert\braket{W}{u}\rvert/(\sqrt B\lVert\phi_q(A)\rVert)$, and
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(6) with $R=\sqrt B$ gives
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt B$ gives
     $\bigl\lvert\lVert\phi_q(A)\rVert^2/B-1\bigr\rvert\leq K_tx^q\leq1/2$ once $4K_t^2\leq C$, so
     $\lVert\phi_q(A)\rVert^2/B\geq1/2$. Dividing part~(1) by $B$ and applying the elementary
     inequality $1-s/t\leq2(t^2-s^2)$ for $s\geq0$, $t^2\geq1/2$ (immediate for $s\geq t$, and
@@ -401,78 +324,22 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     $\varepsilon\leq2(\sum_j D_j)K^2x^{2q}\leq Cx^{2q}$.
 \end{proof}
 
-\begin{lemma}[Second-order approximation for repeated overlapping blocks]
-    \label{lem:ldp_repeated_approximation_second_order}
-    \lean{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq,
-        MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq}
-    \leanok
-    \uses{lem:ldp_repeated_one_block_second_order,
-        lem:ldp_relative_overlap_spectral_second_order,
-        lem:ldp_repeated_overlapping_overlaps, lem:ldp_overlapping_overlaps_weights,
-        def:ldp_repeated_block_state, def:ldp_pair_family_fixed_point,
-        thm:ldp_approximation_error_repeated_overlapping}
-    With the blocks, fixed points and spectral bound of
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, let $0<\gamma<1$.
-    There are constants $C,C'>0$ such that, for every choice of nonzero complex copy
-    weights, every block length $q$, and every $M\geq1$ with
-    $\beta_j=\sum_k\mu_{j,k}^{Mq}$ not all zero, the corrected approximating state
-    satisfies, with $y=Me^{-2\gamma q/\xi}$,
-    \begin{align*}
-        \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy},
-        \qquad \varepsilon(\widetilde\phi_N,\phi_N)\leq C'y.
-    \end{align*}
-    The constants do not depend on the copy weights or on
-    $B=\sum_j\lvert\beta_j\rvert^2>0$; the power sums may cancel arbitrarily closely.
-    For the overlapping blocks of Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}
-    the error is at least $(9/25)^q/16$ for $M\geq3$, with $3/5$ the eigenvalue of their mixed
-    transfer map and $\lambda_2=3/5$ admissible, so the exponent $2\gamma q/\xi$ cannot be
-    replaced by $cq/\xi$ with $c>2$ \cite{gap:mswc24_block_form_mixed_overlap}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:ldp_repeated_one_block_second_order,
-        lem:ldp_relative_overlap_spectral_second_order,
-        lem:ldp_repeated_overlapping_overlaps, lem:ldp_relative_overlaps,
-        lem:ldp_shared_overlap_estimates, def:ldp_pair_family_fixed_point,
-        thm:ldp_approximation_error_repeated_overlapping}
-    For $M=1$, Lemma~\ref{lem:ldp_repeated_one_block_second_order}(2) gives
-    $\varepsilon(\widetilde\phi_q,\phi_q)\leq C_1y\leq C_1ye^{C_1y}$. For $M\geq2$, put
-    $w_{jj'}=\braket{\phi_M(F_j)}{\phi_M(H_{jj'})}$ and $z_j=\sum_{j'}\beta_{j'}w_{jj'}$ by
-    Lemma~\ref{lem:ldp_relative_overlaps}(3). The unnormalized overlap is
-    $B^{-1/2}\sum_j\overline{\beta_j}z_j$, while the approximating vector has norm
-    at most one. Since $\lvert\beta_j\beta_{j'}\rvert\leq B$,
-    \begin{align*}
-        \left|\frac{\sum_j\overline{\beta_j}z_j}{B}-1\right|
-        \leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert.
-    \end{align*}
-    Choose a common block-length threshold for the finitely many pairs. Beyond it,
-    Lemma~\ref{lem:ldp_relative_overlap_spectral_second_order} makes the right side
-    $O(ye^{O(y)})$ when $C_2y<1$. For $t=\lVert\phi_N\rVert/\sqrt B$, the relative
-    target-norm estimate of Lemma~\ref{lem:ldp_shared_overlap_estimates}(6) gives
-    $\lvert t^2-1\rvert\leq K e^{-\gamma Mq/\xi}$, at most $K e^{-2\gamma q/\xi}\leq Ky$ because
-    $M\geq2$. The normalization estimate in
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} combines the two
-    relative errors, and the trivial bound $\varepsilon\leq1$ handles short block lengths and
-    $C_2y\geq1$. Taking $C=\max(C_1,C_2)$ yields $\varepsilon\leq Cy\,e^{Cy}$ for every $M\geq1$,
-    and the trivial bound $\varepsilon\leq1$ removes the exponential factor after increasing the
-    constant to $C'=Ce^C+1$.
-\end{proof}
-
 \begin{lemma}[Approximation error for repeated overlapping blocks]
     \label{thm:ldp_approximation_error_repeated_overlapping}
     \lean{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum,
         MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum,
-        MPSTensor.one_sub_norm_div_le_of_norm_sub_le,
-        MPSTensor.one_sub_le_mul_mul_exp_div_of_one_le,
-        MPSTensor.one_sub_le_mul_mul_exp_div_of_sum_le}
+        MPSTensor.one_sub_norm_div_le_of_norm_sub_le}
     \leanok
-    \uses{lem:ldp_repeated_overlapping_overlaps,lem:ldp_shared_overlap_estimates,lem:ldp_relative_positive_part,lem:ldp_relative_overlaps,def:ldp_repeated_block_state,def:correlation_length}
+    \uses{lem:ldp_repeated_one_block_second_order,
+        lem:ldp_relative_overlap_spectral_second_order,
+        lem:ldp_repeated_overlapping_overlaps,
+        def:ldp_repeated_block_state, def:correlation_length}
     With the notation of Lemma~\ref{thm:ldp_repeated_block_polar}, let the blocks $A_j$
     be normal in the gauge (\ref{eq:ldp_normal_gauge}) with positive definite fixed points
     $\rho_j$ of trace one, let $\lambda_2\in\C$ bound the moduli of the eigenvalues other
     than one of every transfer map $\E_{A_j}$ and the moduli of all eigenvalues of the
     mixed transfer maps $\E_{jj'}$, $j\neq j'$, let $\xi$ be its correlation length, and
-    let $0<\gamma<1$. There are $C,C'>0$ such that for all nonzero complex weights, every
+    let $0<\gamma<2$. There are $C,C'>0$ such that for all nonzero complex weights, every
     block length $q$ and every $M\geq1$ with $N=qM$ and $(\beta_1,\dots,\beta_b)\neq0$, the
     corrected approximating state of Definition~\ref{def:ldp_repeated_block_state}
     satisfies, with $y=Me^{-\gamma q/\xi}$,
@@ -482,43 +349,50 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     \end{align*}
     Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation}, this establishes the
     error bound for the corrected state with $\xi_{\mathrm{diag}}$ replaced by
-    $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$ and with $0<\gamma<1$ in
+    $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$ and with $0<\gamma<2$ in
     place of $0<\gamma<1/2$. As recorded in
-    \cite{gap:mswc24_repeated_overlap_small_weight_sum}, the constants do not depend on
+    \cite{gap:mswc24_repeated_block_corrected_state}, the constants do not depend on
     the weights: the sums $\beta_j$ may cancel and $\sum_j\lvert\beta_j\rvert^2$ may be
     arbitrarily small, while the normalization $\lvert\mu_{j,k}\rvert\leq1$ of the source
     is not used. The states of distinct blocks need not be orthogonal, and no condition
     $q=o(N)$ is needed.
+    For the overlapping blocks of Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}
+    the error is at least $(9/25)^q/16$ for $M\geq3$, with $3/5$ the eigenvalue of their mixed
+    transfer map and $\lambda_2=3/5$ admissible, so $\gamma$ cannot be replaced by a number
+    larger than $2$ \cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Let $q_0$ be the threshold of Lemma~\ref{lem:ldp_relative_positive_part}(3). If
-    $e^{-\gamma/\xi}\geq1$, or $q=0$, or $q<q_0$, then $C$ can be chosen with $Cy\geq1$, and
-    $\varepsilon\leq1$ gives the bound. Otherwise $\lvert\lambda_2\rvert<1$. By
-    Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}(4) the unnormalized corrected state
-    has inner product $S/\sqrt b$ with $\ket{\phi_N(A)}=\sum_j\beta_j\ket{\phi_N(A_j)}$,
-    where $b=\sum_j\lvert\beta_j\rvert^2$, $S=\sum_j\overline{\beta_j}z_j$ and
-    $z_j=\braket{\phi_M(P_{\infty,\rho_j})}{\phi_M(L_j^\dagger P)}$, and it has norm at most
-    one, so $\lvert\braket{\widetilde\phi_N}{\phi_N}\rvert\geq\lvert S\rvert/(\sqrt bt)$ with
-    $t=\lVert\phi_N(A)\rVert$. By Lemma~\ref{lem:ldp_relative_overlaps}(3),
-    $z_j=\sum_{j'}\beta_{j'}w_{jj'}$, and by Lemma~\ref{lem:ldp_relative_positive_part}(3)
-    and Lemma~\ref{lem:ldp_relative_overlaps}(4),
-    $\lvert w_{jj'}-\delta_{jj'}\rvert\leq C_{jj'}y\,e^{C_{jj'}y}$. Hence
+    \uses{lem:ldp_repeated_one_block_second_order,
+        lem:ldp_relative_overlap_spectral_second_order,
+        lem:ldp_repeated_overlapping_overlaps, lem:ldp_relative_overlaps,
+        lem:ldp_shared_overlap_estimates}
+    Write $\gamma=2\gamma'$ with $0<\gamma'<1$ and $B=\sum_j\lvert\beta_j\rvert^2$.
+    For $M=1$, Lemma~\ref{lem:ldp_repeated_one_block_second_order}(2) for $\gamma'$ gives
+    $\varepsilon(\widetilde\phi_q,\phi_q)\leq C_1y\leq C_1ye^{C_1y}$. For $M\geq2$, put
+    $w_{jj'}=\braket{\phi_M(F_j)}{\phi_M(H_{jj'})}$, with
+    $H_{jj'}=L_j^\dagger PC^{-1}L_{j'}$ and $F_j$ the fixed-point tensor of $\rho_j$, and
+    $z_j=\sum_{j'}\beta_{j'}w_{jj'}$. By
+    Lemma~\ref{lem:ldp_relative_overlaps}(3) and
+    Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}, the unnormalized overlap is
+    $B^{-1/2}\sum_j\overline{\beta_j}z_j$, while the approximating vector has norm
+    at most one. By Lemma~\ref{lem:ldp_shared_overlap_estimates}(8),
     \begin{align*}
-        \frac Sb-1=\frac1b\sum_{j,j'}\overline{\beta_j}\beta_{j'}(w_{jj'}-\delta_{jj'}),
-        \qquad
-        \Bigl\lvert\frac Sb-1\Bigr\rvert\leq\sum_{j,j'}C_{jj'}y\,e^{C_{jj'}y},
+        \left|\frac{\sum_j\overline{\beta_j}z_j}{B}-1\right|
+        \leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert.
     \end{align*}
-    since $\lvert\beta_j\beta_{j'}\rvert\leq b$. Lemma~\ref{lem:ldp_shared_overlap_estimates}(6)
-    with $R=\sqrt b$ gives $\lvert t^2/b-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$.
-    Two elementary inequalities finish the proof. First, if $\lvert S'-1\rvert\leq\delta$ and
-    $\lvert t'^2-1\rvert\leq\eta$ with $t'\geq0$, then
-    $1-\lvert S'\rvert/t'\leq\delta+\eta$: this is trivial when $\delta+\eta\geq1$, and
-    otherwise $t'>0$, $\lvert S'\rvert\geq1-\delta$ and $t'\leq(1+t'^2)/2\leq1+\eta/2$.
-    Second, let $0<s\leq1$. If $r\geq0$, $C\geq1$ and $u\geq1$, then
-    $1-r\leq Cu\,e^{Cu}/s$; and if $0\leq x\leq1$, $M\geq1$, $u=Mx^q$, $K'\geq0$,
-    $C_j\geq0$, $e_j\leq C_ju\,e^{C_ju}$ and $1-r\leq s^{-1}\sum_je_j+K'x^{Mq}$, then
-    $1-r\leq Cu\,e^{Cu}/s$ with $C=\sum_jC_j+K'+1$. Applied with $S'=S/b$,
-    $t'=t/\sqrt b$, $s=1$ and $x=e^{-\gamma/\xi}$, they give $\varepsilon\leq Cy\,e^{Cy}$,
-    and the second form follows because $\varepsilon\leq1$.
+    Choose a common block-length threshold for the finitely many pairs. Beyond it,
+    Lemma~\ref{lem:ldp_relative_overlap_spectral_second_order} for $\gamma'$ makes the
+    right side $O(ye^{O(y)})$ when $C_2y<1$. For $t=\lVert\phi_N\rVert/\sqrt B$, the relative
+    target-norm estimate of Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) gives
+    $\lvert t^2-1\rvert\leq K e^{-\gamma'Mq/\xi}$, at most $K e^{-2\gamma'q/\xi}\leq Ky$ because
+    $M\geq2$. If $\lvert S-1\rvert\leq\delta$ and $\lvert t^2-1\rvert\leq\eta$ with
+    $t\geq0$, then $1-\lvert S\rvert/t\leq\delta+\eta$: this is trivial when
+    $\delta+\eta\geq1$, and otherwise $t>0$, $\lvert S\rvert\geq1-\delta$ and
+    $t\leq(1+t^2)/2\leq1+\eta/2$. This combines the two
+    relative errors, and Lemma~\ref{lem:ldp_shared_overlap_estimates}(9) removes the
+    conditions on $q$, $\xi$ and $C_2y$. Taking $C=\max(C_1,C_2)$ yields
+    $\varepsilon\leq Cy\,e^{Cy}$ for every $M\geq1$,
+    and the trivial bound $\varepsilon\leq1$ removes the exponential factor after increasing the
+    constant to $C'=Ce^C+1$.
 \end{proof}

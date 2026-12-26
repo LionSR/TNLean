@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeStringDeformation
-import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeStringDeformation
+public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
 import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # An original-spin charge crossing beside an actual flux endpoint
@@ -23,20 +27,14 @@ is not identified with the complete prescribed braid or its reunion experiment.
 See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance crossingHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance crossingWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance crossingHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance crossingWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
@@ -46,9 +44,10 @@ private abbrev base (v : X) : X := (v.1 - 1, v.2 + 1)
 Source: SCP10, charge–flux crossing, lines 2560–2581; auxiliary finite-strip geometry. -/
 abbrev torusChargeFluxCrossingRegion (v : X) : Finset X :=
   translatedThreePlaquetteRegion (v.1-1,v.2+1)
-private abbrev R (v : X) := torusChargeFluxCrossingRegion v
-private abbrev T (v : X) := translatedThreePlaquetteTree (base v)
-private abbrev E (v : X) := translatedThreePlaquetteVertexEquiv (base v)
+local notation "R" => torusChargeFluxCrossingRegion
+local notation:max "T" v:max => translatedThreePlaquetteTree (Prod.fst v - 1, Prod.snd v + 1)
+local notation:max "E" v:max =>
+  translatedThreePlaquetteVertexEquiv (Prod.fst v - 1, Prod.snd v + 1)
 
 private theorem vertex_table (v : X) (i : Fin 8) :
     (E v i).val =
@@ -127,13 +126,6 @@ private theorem path_step (v : X) (i : Fin 7) :
   exact Or.inl rfl
 
 omit [Fintype G] in
-private theorem transport_eq_of_vertices (u : Edge Γₜ → G) {a b c d : X}
-    (h : (Γₜ).Adj a b) (h' : (Γₜ).Adj c d) (ha : a = c) (hb : b = d) :
-    regularDirectedTransport u h = regularDirectedTransport u h' := by
-  subst c d
-  rfl
-
-omit [Fintype G] in
 private theorem source_horizontal_one (v q : X) (k : G) :
     regularDirectedTransport (torusSweptStringInitialOperators v k 1)
         (torusGraph_adj_right q.1 q.2) = 1 ∧
@@ -152,85 +144,40 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
       (show (Γₜ).Adj (E v i.castSucc).val (E v i.succ).val from
         translatedThreePlaquetteTree_le (base v) (path_step v i)) =
       ![1,1,1,k,1,1,1] i := by
+  have hcoord (i : Fin 7) {x y : X} (h : (Γₜ).Adj x y) (hx : (E v i.castSucc).val = x)
+      (hy : (E v i.succ).val = y) :=
+    regularDirectedTransport_eq_of_endpoints (torusSweptStringInitialOperators v k 1)
+      (translatedThreePlaquetteTree_le (base v) (path_step v i)) h hx hy
   fin_cases i
-  · let q : X := (v.1-1,v.2+1)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (0 : Fin 7).castSucc).val
-          (E v (0 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 0))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1,v.2+1)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (1 : Fin 7).castSucc).val
-          (E v (1 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 1))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1+1,v.2+1)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (2 : Fin 7).castSucc).val
-          (E v (2 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 2))
-      (torusGraph_adj_right q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).1
-  · let q : X := (v.1+2,v.2+1)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (3 : Fin 7).castSucc).val
-          (E v (3 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 3))
-      (torusGraph_adj_up q.1 q.2)
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    have ht := torusSweptStringInitialOperators_up_transport v q k (1 : G)
-    simpa [q, torusSweptStringInitialUp] using ht
-  · let q : X := (v.1+1,v.2+2)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (4 : Fin 7).castSucc).val
-          (E v (4 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 4))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
-  · let q : X := (v.1,v.2+2)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (5 : Fin 7).castSucc).val
-          (E v (5 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 5))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
-  · let q : X := (v.1-1,v.2+2)
-    have hcoord := transport_eq_of_vertices
-      (torusSweptStringInitialOperators v k 1)
-      (show (Γₜ).Adj (E v (6 : Fin 7).castSucc).val
-          (E v (6 : Fin 7).succ).val from
-        translatedThreePlaquetteTree_le (base v) (path_step v 6))
-      (torusGraph_adj_right q.1 q.2).symm
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-      (by norm_num [vertex_table, q, sub_eq_add_neg, add_assoc])
-    rw [hcoord]
-    exact (source_horizontal_one v q k).2
+  · exact (hcoord 0 (torusGraph_adj_right (v.1-1) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1-1,v.2+1) k).1
+  · exact (hcoord 1 (torusGraph_adj_right v.1 (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1,v.2+1) k).1
+  · exact (hcoord 2 (torusGraph_adj_right (v.1+1) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1+1,v.2+1) k).1
+  · refine (hcoord 3 (torusGraph_adj_up (v.1+2) (v.2+1))
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans ?_
+    simpa [torusSweptStringInitialUp] using
+      torusSweptStringInitialOperators_up_transport v (v.1+2,v.2+1) k (1 : G)
+  · exact (hcoord 4 (torusGraph_adj_right (v.1+1) (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1+1,v.2+2) k).2
+  · exact (hcoord 5 (torusGraph_adj_right v.1 (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1,v.2+2) k).2
+  · exact (hcoord 6 (torusGraph_adj_right (v.1-1) (v.2+2)).symm
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])
+      (by norm_num [vertex_table, sub_eq_add_neg, add_assoc])).trans
+      (source_horizontal_one v (v.1-1,v.2+2) k).2
 
 private theorem source_treeGauge_vertex (v : X) (k : G) (i : Fin 8) :
     (regularRegionTreeGauge (R v) (T v)
@@ -287,12 +234,9 @@ private theorem source_up_left (v : X) (k : G) :
   split_ifs at ht' <;> simpa only [inv_eq_one] using ht'
 
 omit [Fintype G] in
-/-- The actual displayed horizontal charge bond, with its derived internal-edge certificate.
-Source: SCP10, charge–flux crossing, lines 2560–2581. -/
-def torusChargeFluxCrossingChargeBond (v : X) :
-    {e : Edge Γₜ // e.val.1 ∈ torusChargeFluxCrossingRegion v ∧
-      e.val.2 ∈ torusChargeFluxCrossingRegion v} := by
-  refine ⟨torusSweptStringChargeEdge v, ?_⟩
+private theorem chargeEdge_mem (v : X) :
+    (torusSweptStringChargeEdge v).val.1 ∈ torusChargeFluxCrossingRegion v ∧
+      (torusSweptStringChargeEdge v).val.2 ∈ torusChargeFluxCrossingRegion v := by
   have h2 : (v.1+1,v.2+1) ∈ R v := by
     have h := (E v 2).property
     simpa [vertex_table] using h
@@ -307,6 +251,13 @@ def torusChargeFluxCrossingChargeBond (v : X) :
   · change (ManyBody.Edge.ofAdj _).val.1 ∈ _ ∧ (ManyBody.Edge.ofAdj _).val.2 ∈ _
     rw [ht,hh]
     simpa only [add_assoc, one_add_one_eq_two] using And.intro h3 h2
+
+/-- The actual displayed horizontal charge bond, with its derived internal-edge certificate.
+Source: SCP10, charge–flux crossing, lines 2560–2581. -/
+def torusChargeFluxCrossingChargeBond (v : X) :
+    {e : Edge Γₜ // e.val.1 ∈ torusChargeFluxCrossingRegion v ∧
+      e.val.2 ∈ torusChargeFluxCrossingRegion v} :=
+  ⟨torusSweptStringChargeEdge v, by exact chargeEdge_mem v⟩
 
 private theorem source_charge_tail (v : X) (k : G) :
     (regularRegionTreeGauge (R v) (T v)

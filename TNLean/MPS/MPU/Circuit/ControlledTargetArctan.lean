@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Data.Finset.Range
 import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 
 /-!
@@ -17,6 +22,8 @@ Source: the angle calculation in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace MPUCircuit
@@ -30,7 +37,7 @@ theorem norm_arctanReducedArgument_le (x : ℝ) (hx : ‖x‖ ≤ 1) :
     ‖arctanReducedArgument x‖ ≤ 1 / 2 := by
   have hs : 1 ≤ Real.sqrt (1 + x ^ 2) := by
     simpa only [Real.sqrt_one] using
-      (Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 1 + x ^ 2 by nlinarith [sq_nonneg x]))
+      (Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 1 + x ^ 2 by linarith [sq_nonneg x]))
   have hd : 0 < 1 + Real.sqrt (1 + x ^ 2) := by linarith
   rw [arctanReducedArgument, norm_div, Real.norm_of_nonneg hd.le, div_le_iff₀ hd]
   linarith
@@ -47,7 +54,7 @@ theorem arctan_eq_two_mul_arctanReducedArgument (x : ℝ) (hx : ‖x‖ ≤ 1) :
   change ‖r‖ ≤ 1 / 2 at hnorm
   have hr : r * r < 1 := by
     rw [Real.norm_eq_abs, abs_le] at hnorm
-    nlinarith [mul_nonneg (show 0 ≤ r + 1 / 2 by linarith)
+    linarith [mul_nonneg (show 0 ≤ r + 1 / 2 by linarith)
       (show 0 ≤ 1 / 2 - r by linarith)]
   have heq : (r + r) / (1 - r * r) = x := by
     apply (div_eq_iff (by linarith : 1 - r * r ≠ 0)).2
@@ -56,7 +63,8 @@ theorem arctan_eq_two_mul_arctanReducedArgument (x : ℝ) (hx : ‖x‖ ≤ 1) :
     linear_combination -x * hs
   rw [two_mul, Real.arctan_add hr, heq]
 
-private noncomputable def arctanTerm (r : ℝ) (n : ℕ) : ℝ :=
+/-- The `n`-th term of the power series of the arctangent at `r`. -/
+noncomputable def arctanTerm (r : ℝ) (n : ℕ) : ℝ :=
   (-1) ^ n * r ^ (2 * n + 1) / ↑(2 * n + 1)
 
 private theorem norm_arctanTerm_le (r : ℝ) (hr : ‖r‖ ≤ 1 / 2) (n : ℕ) :

@@ -3,9 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Operator.Product.BlockOp
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Blocked renormalization channels from representative trace factorizations
@@ -58,6 +66,8 @@ conclusion of `prop2to5`. See
 `blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_commonWeight`.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 
 namespace MPOTensor
@@ -66,143 +76,21 @@ namespace PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D} {F : PhysicalSectorFactorization K}
 
-/-- Transport a channel through a change of blocked physical coordinates:
-relabel the source index along `eS`, conjugate by `V`, then relabel the target
-index back along `eT`. -/
-private noncomputable def blockTransportMap {a b a' b' : Type*}
-    [Fintype b] [Fintype b'] (eS : a ≃ b) (eT : a' ≃ b') (V : Matrix b' b ℂ) :
-    Matrix a a ℂ →ₗ[ℂ] Matrix a' a' ℂ :=
-  Matrix.equivReindexMap eT.symm ∘ₗ singleKrausMap V ∘ₗ
-    Matrix.equivReindexMap eS
-
-/-- A coordinate transport by an isometry is trace-preserving completely
-positive. -/
-private theorem blockTransportMap_isChannel {a b a' b' : Type*}
-    [Fintype a] [Fintype b] [DecidableEq b]
-    [Fintype a'] [Fintype b']
-    (eS : a ≃ b) (eT : a' ≃ b') (V : Matrix b' b ℂ) (hV : Vᴴ * V = 1) :
-    IsChannel (blockTransportMap eS eT V) := by
+/-- If conjugation by an isometry sends one family of matrices to another after relabelling the
+indices of both, then some channel sends the first family to the second. -/
+private theorem exists_isChannel_of_reindex {ι a b a' b' : Type*}
+    [Fintype a] [Fintype b] [DecidableEq b] [Fintype a'] [Fintype b']
+    (eS : a ≃ b) (eT : a' ≃ b') {V : Matrix b' b ℂ} (hV : Vᴴ * V = 1)
+    {A : ι → Matrix a a ℂ} {A' : ι → Matrix a' a' ℂ}
+    (h : ∀ X, singleKrausMap V (Matrix.reindex eS eS (A X)) = Matrix.reindex eT eT (A' X)) :
+    ∃ T : Matrix a a ℂ →ₗ[ℂ] Matrix a' a' ℂ, IsChannel T ∧ ∀ X, T (A X) = A' X := by
   classical
-  exact isChannel_comp
-    (isChannel_comp (Matrix.equivReindexMap_isChannel eS)
-      (singleKrausMap_isChannel V hV))
-    (Matrix.equivReindexMap_isChannel eT.symm)
-
-private noncomputable def physicalBlockOneMap
-    (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (finTwoArrowEquiv (Fin d))
-    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    F.physicalCoordinateMatrixTwo
-
-private noncomputable def physicalBlockOneInverseMap
-    (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    (finTwoArrowEquiv (Fin d)) F.physicalCoordinateMatrixTwoᴴ
-
-private noncomputable def physicalBlockTwoMap
-    (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockOpTwoPairEquiv (Fin d))
-    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    F.physicalCoordinateMatrixFour
-
-private noncomputable def physicalBlockTwoInverseMap
-    (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
-
-private theorem physicalBlockOneMap_isChannel
-    (F : PhysicalSectorFactorization K) :
-    IsChannel (physicalBlockOneMap F) :=
-  blockTransportMap_isChannel (finTwoArrowEquiv (Fin d))
-    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    F.physicalCoordinateMatrixTwo F.physicalCoordinateMatrixTwo_isometry
-
-private theorem physicalBlockOneInverseMap_isChannel
-    (F : PhysicalSectorFactorization K) :
-    IsChannel (physicalBlockOneInverseMap F) :=
-  blockTransportMap_isChannel
-    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    (finTwoArrowEquiv (Fin d)) F.physicalCoordinateMatrixTwoᴴ
-    (by simpa using F.physicalCoordinateMatrixTwo_coisometry)
-
-private theorem physicalBlockTwoMap_isChannel
-    (F : PhysicalSectorFactorization K) :
-    IsChannel (physicalBlockTwoMap F) :=
-  blockTransportMap_isChannel (blockOpTwoPairEquiv (Fin d))
-    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    F.physicalCoordinateMatrixFour F.physicalCoordinateMatrixFour_isometry
-
-private theorem physicalBlockTwoInverseMap_isChannel
-    (F : PhysicalSectorFactorization K) :
-    IsChannel (physicalBlockTwoInverseMap F) :=
-  blockTransportMap_isChannel
-    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-    (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
-    (by simpa using F.physicalCoordinateMatrixFour_coisometry)
-
-private theorem physicalBlockOneMap_closure
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockOneMap F (physClose1 (K.blockOp 2) X) =
-      physClose1 (F.sectorCoordinateTensor.blockOp 2) X := by
-  change Matrix.reindex
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
-      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
-      (singleKrausMap F.physicalCoordinateMatrixTwo
-        (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-          (physClose1 (K.blockOp 2) X))) = _
-  rw [physClose1_blockOp_two_reindex K X]
-  rw [F.physicalCoordinateMatrixTwo_physClose2]
-  rw [← physClose1_blockOp_two_reindex F.sectorCoordinateTensor X]
-  ext σ τ
-  simp
-
-private theorem physicalBlockOneInverseMap_closure
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockOneInverseMap F
-        (physClose1 (F.sectorCoordinateTensor.blockOp 2) X) =
-      physClose1 (K.blockOp 2) X := by
-  change Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
-      (singleKrausMap F.physicalCoordinateMatrixTwoᴴ
-        (Matrix.reindex
-          (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-          (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-          (physClose1 (F.sectorCoordinateTensor.blockOp 2) X))) = _
-  rw [physClose1_blockOp_two_reindex F.sectorCoordinateTensor X]
-  rw [F.physicalCoordinateMatrixTwo_conjTranspose_physClose2]
-  rw [← physClose1_blockOp_two_reindex K X]
-  ext σ τ
-  simp
-
-private theorem physicalBlockTwoMap_closure
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockTwoMap F (physClose2 (K.blockOp 2) X) =
-      physClose2 (F.sectorCoordinateTensor.blockOp 2) X := by
-  change Matrix.reindex
-      (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
-      (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
-      (singleKrausMap F.physicalCoordinateMatrixFour
-        (Matrix.reindex (blockOpTwoPairEquiv (Fin d)) (blockOpTwoPairEquiv (Fin d))
-          (physClose2 (K.blockOp 2) X))) = _
-  rw [physClose2_blockOp_two_reindex K X]
-  rw [F.physicalCoordinateMatrixFour_physClose4]
-  rw [← physClose2_blockOp_two_reindex F.sectorCoordinateTensor X]
-  ext σ τ
-  simp
-
-private theorem physicalBlockTwoInverseMap_closure
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockTwoInverseMap F
-        (physClose2 (F.sectorCoordinateTensor.blockOp 2) X) =
-      physClose2 (K.blockOp 2) X := by
-  change Matrix.reindex (blockOpTwoPairEquiv (Fin d)).symm (blockOpTwoPairEquiv (Fin d)).symm
-      (singleKrausMap F.physicalCoordinateMatrixFourᴴ
-        (Matrix.reindex
-          (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-          (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
-          (physClose2 (F.sectorCoordinateTensor.blockOp 2) X))) = _
-  rw [physClose2_blockOp_two_reindex F.sectorCoordinateTensor X]
-  rw [F.physicalCoordinateMatrixFour_conjTranspose_physClose4]
-  rw [← physClose2_blockOp_two_reindex K X]
+  refine ⟨Matrix.equivReindexMap eT.symm ∘ₗ singleKrausMap V ∘ₗ Matrix.equivReindexMap eS,
+    isChannel_comp (isChannel_comp (Matrix.equivReindexMap_isChannel eS)
+      (singleKrausMap_isChannel V hV)) (Matrix.equivReindexMap_isChannel eT.symm), fun X ↦ ?_⟩
+  change Matrix.reindex eT.symm eT.symm
+    (singleKrausMap V (Matrix.reindex eS eS (A X))) = A' X
+  rw [h]
   ext σ τ
   simp
 
@@ -217,25 +105,37 @@ theorem NeighboringTraceFactorization.blockTwo_isRFPViaTS
     (H : NeighboringTraceFactorization F) : IsRFPViaTS (K.blockOp 2) := by
   rcases H.blockOp_two_sectorCoordinateTensor_isRFPViaTS with
     ⟨sectorS, sectorT, hSectorS, hSectorT, hSectorSClose, hSectorTClose⟩
-  let rawS := F.physicalBlockOneInverseMap ∘ₗ sectorS ∘ₗ F.physicalBlockTwoMap
-  let rawT := F.physicalBlockTwoInverseMap ∘ₗ sectorT ∘ₗ F.physicalBlockOneMap
-  refine ⟨rawS, rawT, ?_, ?_, ?_, ?_⟩
-  · exact isChannel_comp
-      (isChannel_comp F.physicalBlockTwoMap_isChannel hSectorS)
-      F.physicalBlockOneInverseMap_isChannel
-  · exact isChannel_comp
-      (isChannel_comp F.physicalBlockOneMap_isChannel hSectorT)
-      F.physicalBlockTwoInverseMap_isChannel
-  · intro X
-    change F.physicalBlockOneInverseMap
-      (sectorS (F.physicalBlockTwoMap (physClose2 (K.blockOp 2) X))) = _
-    rw [F.physicalBlockTwoMap_closure, hSectorSClose,
-      F.physicalBlockOneInverseMap_closure]
-  · intro X
-    change F.physicalBlockTwoInverseMap
-      (sectorT (F.physicalBlockOneMap (physClose1 (K.blockOp 2) X))) = _
-    rw [F.physicalBlockOneMap_closure, hSectorTClose,
-      F.physicalBlockTwoInverseMap_closure]
+  obtain ⟨P₁, hP₁, hP₁A⟩ := exists_isChannel_of_reindex
+    (finTwoArrowEquiv _) (finTwoArrowEquiv _) F.physicalCoordinateMatrixTwo_isometry
+    (A := physClose1 (K.blockOp 2)) (A' := physClose1 (F.sectorCoordinateTensor.blockOp 2))
+    fun X ↦ by
+      rw [physClose1_blockOp_two_reindex, physClose1_blockOp_two_reindex,
+        F.physicalCoordinateMatrixTwo_physClose2]
+  obtain ⟨Q₁, hQ₁, hQ₁A⟩ := exists_isChannel_of_reindex
+    (finTwoArrowEquiv _) (finTwoArrowEquiv _) (V := F.physicalCoordinateMatrixTwoᴴ)
+    (by simpa using F.physicalCoordinateMatrixTwo_coisometry)
+    (A := physClose1 (F.sectorCoordinateTensor.blockOp 2)) (A' := physClose1 (K.blockOp 2))
+    fun X ↦ by
+      rw [physClose1_blockOp_two_reindex, physClose1_blockOp_two_reindex,
+        F.physicalCoordinateMatrixTwo_conjTranspose_physClose2]
+  obtain ⟨P₂, hP₂, hP₂A⟩ := exists_isChannel_of_reindex
+    (blockOpTwoPairEquiv _) (blockOpTwoPairEquiv _) F.physicalCoordinateMatrixFour_isometry
+    (A := physClose2 (K.blockOp 2)) (A' := physClose2 (F.sectorCoordinateTensor.blockOp 2))
+    fun X ↦ by
+      rw [physClose2_blockOp_two_reindex, physClose2_blockOp_two_reindex,
+        F.physicalCoordinateMatrixFour_physClose4]
+  obtain ⟨Q₂, hQ₂, hQ₂A⟩ := exists_isChannel_of_reindex
+    (blockOpTwoPairEquiv _) (blockOpTwoPairEquiv _) (V := F.physicalCoordinateMatrixFourᴴ)
+    (by simpa using F.physicalCoordinateMatrixFour_coisometry)
+    (A := physClose2 (F.sectorCoordinateTensor.blockOp 2)) (A' := physClose2 (K.blockOp 2))
+    fun X ↦ by
+      rw [physClose2_blockOp_two_reindex, physClose2_blockOp_two_reindex,
+        F.physicalCoordinateMatrixFour_conjTranspose_physClose4]
+  exact ⟨Q₁ ∘ₗ sectorS ∘ₗ P₂, Q₂ ∘ₗ sectorT ∘ₗ P₁,
+    isChannel_comp (isChannel_comp hP₂ hSectorS) hQ₁,
+    isChannel_comp (isChannel_comp hP₁ hSectorT) hQ₂,
+    fun X ↦ by simp only [LinearMap.comp_apply, hP₂A, hSectorSClose, hQ₁A],
+    fun X ↦ by simp only [LinearMap.comp_apply, hP₁A, hSectorTClose, hQ₂A]⟩
 
 end PhysicalSectorFactorization
 
@@ -298,15 +198,15 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization
         (↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
+      (fun s ↦ S.commonWeightAbsorbedBasis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hTrace : ∀ s,
       PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
     IsRFPViaTS (M.blockOp 2) := by
   obtain ⟨P, hProj, hOrth, hSupport⟩ :=
     exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis
-      S hWeight hSpan F
+      S hSpan F
       (fun s k h ↦ (hTrace s).neighboringOperator_pos k h) hLayer
   exact blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports
     S hWeight M G hG P hProj hOrth hSupport
@@ -336,9 +236,9 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_c
         (↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
+      (fun s ↦ S.commonWeightAbsorbedBasis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hOne : ∀ s, (F s).sectorCount = 1)
     (hPos : ∀ s k h, ((F s).neighboringOperator k h).PosSemidef)
     (hUnit : ∀ s k h, ((F s).neighboringOperator k h).trace = 1) :

@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import TNLean.MPS.Operator.Unitary.Identity
 import TNLean.MPS.MPU.Index.IdentitySourceRanks
-import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Index of the bond-one identity tensor
@@ -27,6 +32,8 @@ the three two-spin tensors $U_1,U_2,U_3$, of which $U_1$ is an identity family.
   bond-one transfer argument (lines 397–409), and Definition `def:index`
   with Proposition `index-well-defined` (lines 681–704).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -58,7 +65,7 @@ index zero.
 Its source-cut ranks are both `d`, and one-site blocking only relabels the
 physical alphabet. Source: the index definition and blocking independence in
 CPSV17, arXiv:1703.09188, lines 681–704. -/
-theorem IsMPUCanonicalFormII.index_identityMPUTensor (d : ℕ) [NeZero d]
+theorem IsMPUCanonicalFormII.index_identityMPUTensor (d : ℕ)
     (hI : IsMPUCanonicalFormII (identityMPUTensor d)) : hI.index = 0 := by
   have hS : IsMPUSimple (identityMPUTensor d) :=
     (hI.isMPUSimple_tfae.out 2 1).mp (by

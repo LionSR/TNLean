@@ -3,29 +3,31 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.SpectralRadius
-import TNLean.MPS.CanonicalForm.Definitions
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.PrimitiveFixedPoint
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.CanonicalForm.BNT.Construction
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import QICLean.Channel.Irreducible.KrausGauge
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Transfer.Primitivity.Equivalence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 
 /-!
-# Normal tensors: eventual injectivity and separation
+# Normal tensors: eventual injectivity and normalization
 
 This file connects the spectral normal-tensor condition of
 Cirac--Pérez-García--Schuch--Verstraete with eventual block injectivity.
@@ -44,15 +46,12 @@ transports eventual injectivity back to the original tensor.
   left-canonical tensor is a spectrally normalized normal tensor.
 * `isNormalTensor_of_isIrreducibleFamily_leftCanonical`: an irreducible left-canonical tensor
   whose transfer map has `1` as its only unit-modulus eigenvalue is a normal tensor.
-* `MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor`: exact MPV
-  phase equivalence between normal tensors is realized by an invertible gauge.
-* `IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv`: distinct members of
-  a basis of normal tensors are not gauge-phase equivalent.
-* `exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv`:
-  a separated finite family of normal tensors is eventually linearly
-  independent.
 * `MPSTensor.exists_hasComplementaryFixedPointGap_gauge_of_isNormal`: the normalized primitive gauge
   of a normal tensor.
+* `MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal`: the left-canonical normalized
+  representative of a normal tensor.
+* `MPSTensor.isNBlkInjective_pow_four_of_isNormal`: the quantum Wielandt bound for every normal
+  tensor.
 
 ## References
 
@@ -70,7 +69,14 @@ by transport through this gauge.
 Source context: arXiv:1606.00608, lines 318–344, and quantum Wielandt theory.
 -/
 
+@[expose] public section
+
 open MPTensor
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 section NormalTensorGauge
 
@@ -162,8 +168,7 @@ irreducibility follows from normality, and so does the peripheral condition afte
 trace-preserving gauge. -/
 theorem isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (A : MPSTensor d D) :
     IsNormalTensor A ↔ Kraus.IsNormal A ∧
-      spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM (ι := Fin d) (n := Fin D) A)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1 := by
   refine ⟨fun h => ⟨h.isNormal, h.spectral_radius_one⟩, fun ⟨hN, hr⟩ => ?_⟩
   have : NeZero D := ⟨matrix_dim_ne_zero_of_spectralRadius_eq_one _ hr⟩
   obtain ⟨σ, _, _, hLeft, hGauge, _⟩ :=
@@ -219,8 +224,6 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
       (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) i *
       (↑(X⁻¹) : Matrix (Fin D₂) (Fin D₂) ℂ))) :
     ‖ζ‖ = 1 := by
-  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
-  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   subst D₂
   have hAA : Tendsto (fun N => ‖mpvOverlap A A N‖)
       atTop (nhds (1 : ℝ)) := by
@@ -228,179 +231,8 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
   have hBB : Tendsto (fun N => ‖mpvOverlap B B N‖)
       atTop (nhds (1 : ℝ)) := by
     simpa using hB.selfOverlap_tendsto_one.norm
-  exact norm_eq_one_of_selfOverlap_scale hAA hBB
-    (mpvOverlap_self_scale_of_mpv_eq_pow_mul
-      (mpv_eq_pow_mul_of_gaugePhase A B X ζ hrel))
-
-/-- MPV phase equivalence between normal tensors is realized letterwise by a
-gauge and a nonzero scalar, after identifying their bond dimensions.
-
-This is the grouping implication in arXiv:1606.00608, Lemma `equalMPS`
-(lines 1080--1117) and Proposition `prop:char-BNT` (lines 1135--1148).
-Each tensor is first put into its trace-preserving Perron gauge.  The gauges
-are pure similarities because both tensors have spectral radius one.  The
-rectangular overlap-decay theorem gives equality of the bond dimensions from
-the positive-length overlaps, without using the empty word.  The
-trace-preserving equal-overlap theorem then supplies the gauge-phase relation,
-which is transported back to the original tensors. -/
-theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-    {α : Type*} [Fintype α] {DX DY : ℕ}
-    {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
-    (hX : IsNormalTensor X) (hY : IsNormalTensor Y)
-    (h : MPVBlockPhaseEquiv X Y) :
-    ∃ hdim : DX = DY,
-      GaugePhaseEquiv
-        (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) X) Y := by
-  have : NeZero DX := ⟨hX.bondDim_ne_zero⟩
-  have : NeZero DY := ⟨hY.bondDim_ne_zero⟩
-  classical
-  obtain ⟨σX, _hσX, _hσXfix, hTPX, hGaugeX, hPrimX, hIrrX⟩ := hX.exists_tpGauge
-  obtain ⟨σY, _hσY, _hσYfix, hTPY, hGaugeY, hPrimY, hIrrY⟩ := hY.exists_tpGauge
-  let X' := Kraus.tpGauge (ι := α) (D := DX) X σX
-  let Y' := Kraus.tpGauge (ι := α) (D := DY) Y σY
-  have hPhase : MPVBlockPhaseEquiv X' Y' := by
-    obtain ⟨ζ, hζ, hmpv⟩ := h
-    refine ⟨ζ, hζ, ?_⟩
-    intro N hN w
-    calc
-      mpv Y' w = mpv Y w := (GaugeEquiv.sameMPV hGaugeY N w).symm
-      _ = ζ ^ N * mpv X w := hmpv N hN w
-      _ = ζ ^ N * mpv X' w := by rw [GaugeEquiv.sameMPV hGaugeX N w]
-  have hSelf : Tendsto
-      (fun N => mpvOverlap X' X' N) atTop (nhds (1 : ℂ)) :=
-    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-      X' hIrrX hTPX hPrimX
-  have hSelfY : Tendsto
-      (fun N => mpvOverlap Y' Y' N) atTop (nhds (1 : ℂ)) :=
-    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-      Y' hIrrY hTPY hPrimY
-  have hSelfNorm : Tendsto
-      (fun N => ‖mpvOverlap X' X' N‖) atTop (nhds (1 : ℝ)) := by
-    simpa using hSelf.norm
-  have hSelfYNorm : Tendsto
-      (fun N => ‖mpvOverlap Y' Y' N‖) atTop (nhds (1 : ℝ)) := by
-    simpa using hSelfY.norm
-  have hζ : ‖hPhase.choose‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale_pos hSelfNorm hSelfYNorm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2)
-  have hCrossEq : ∀ N, 0 < N →
-      mpvOverlap X' Y' N =
-        (star hPhase.choose) ^ N * mpvOverlap X' X' N :=
-    mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2
-  have hCrossNormEq : ∀ N, 0 < N →
-      ‖mpvOverlap X' Y' N‖ = ‖mpvOverlap X' X' N‖ := by
-    intro N hN
-    rw [hCrossEq N hN, norm_mul, norm_pow]
-    calc
-      ‖star hPhase.choose‖ ^ N * ‖mpvOverlap X' X' N‖ =
-          ‖hPhase.choose‖ ^ N * ‖mpvOverlap X' X' N‖ := by
-            rw [norm_star]
-      _ = ‖mpvOverlap X' X' N‖ := by rw [hζ, one_pow, one_mul]
-  have hCrossNorm : Tendsto
-      (fun N => ‖mpvOverlap X' Y' N‖) atTop (nhds (1 : ℝ)) :=
-    hSelfNorm.congr' (by
-      filter_upwards [eventually_ge_atTop 1] with N hN
-      exact (hCrossNormEq N hN).symm)
-  have hdim : DX = DY :=
-    dim_eq_of_mpvOverlap_norm_tendsto_one_of_irreducible_TP
-      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
-  subst DY
-  have hGaugePhase : GaugePhaseEquiv X' Y' :=
-    gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP
-      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
-  refine ⟨rfl, ?_⟩
-  exact gaugePhaseEquiv_of_gaugeEquiv_left_right hGaugeX hGaugePhase hGaugeY
-
-/-- Eventual linear independence excludes gauge-phase-equivalent duplicate
-members of a basis of normal tensors.
-
-This is condition (ii) in the characterization of arXiv:1606.00608,
-Proposition 2.7 (`prop:char-BNT`, lines 278--280 and 1137--1142). -/
-theorem IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
-    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
-    BlocksNotGaugePhaseEquiv B := by
-  intro j k hjk hdim hGPE
-  obtain ⟨N₀, hLI⟩ := hBNT.eventually_li
-  have hN := hLI (N₀ + 1) (by omega)
-  obtain ⟨X, ζ, _hζ, hConj⟩ := hGPE
-  have hState : ζ ^ (N₀ + 1) • mpvState (B j) (N₀ + 1) =
-      mpvState (B k) (N₀ + 1) := by
-    apply PiLp.ext
-    intro σ
-    simp only [PiLp.smul_apply, mpvState_apply, smul_eq_mul]
-    rw [mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (B j))
-      (B := B k) X ζ hConj (N₀ + 1) σ,
-      mpv_cast_dim hdim (B j) (N₀ + 1) σ]
-  have hPair : LinearIndepOn ℂ
-      (fun l : Fin g => mpvState (B l) (N₀ + 1)) {j, k} :=
-    hN.linearIndepOn {j, k}
-  have hNot := (linearIndepOn_pair_iff _ hjk (hN.ne_zero j)).mp hPair
-  exact hNot (ζ ^ (N₀ + 1)) hState
-
-/-- A finite gauge-phase-separated family of normal tensors is eventually
-linearly independent at the level of matrix product vectors.
-
-This is the corollary to Lemma `equalMPS` at arXiv:1606.00608, lines
-1121--1132.  The proof puts each tensor into its trace-preserving Perron gauge,
-applies the overlap orthogonality criterion there, and uses gauge invariance of
-the matrix product vectors. -/
-theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hNormal : ∀ k, IsNormalTensor (A k))
-    (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k : Fin r => mpvState (A k) N) := by
-  classical
-  choose σ hσ hσfix hTP hGauge hPrim hIrr using
-    fun k => (hNormal k).exists_tpGauge
-  let prepared : (k : Fin r) → MPTensor α (Fin (dim k)) :=
-    fun k => Kraus.tpGauge (ι := α) (D := dim k) (A k) (σ k)
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
-    intro j k hjk hdim hGPE
-    apply hDistinct j k hjk hdim
-    exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
-      (hGauge j) (by simpa [prepared] using hGPE) (hGauge k)
-  obtain ⟨N₀, hLI⟩ :=
-    exists_eventually_linearIndependent_of_overlap_tendsto_orthonormal prepared
-      (fun k => overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-        (prepared k) (hIrr k) (hTP k) (hPrim k))
-      (fun j k hjk =>
-        cross_overlap_tendsto_zero_of_separated_normal_bnt_data prepared
-          hIrr
-          hTP
-          hPreparedDistinct j k hjk)
-  refine ⟨N₀, fun N hN => ?_⟩
-  have hFamily :
-      (fun k : Fin r => mpvState (prepared k) N) =
-        fun k : Fin r => mpvState (A k) N := by
-    funext k
-    ext w
-    exact (GaugeEquiv.sameMPV (hGauge k) N w).symm
-  rw [← hFamily]
-  exact hLI N hN
-
-/-- **Bases of normal tensors of a weighted direct sum.** A finite family of normal tensors is a
-basis of normal tensors of the weighted direct sum `⊕_k μ_k A_k` exactly when distinct members
-are not gauge-phase equivalent; the weights are arbitrary.
-
-The spanning clause is the block expansion `V^{(N)}(⊕_k μ_k A_k) = ∑_k μ_k^N V^{(N)}(A_k)`;
-eventual linear independence is equivalent to gauge-phase separation by the corollary to
-Lemma `equalMPS` and by condition (ii) of Proposition 2.7 of arXiv:1606.00608
-(`prop:char-BNT`, lines 271--280 and 1121--1142). -/
-theorem isBasisOfNormalTensors_toTensorFromBlocks_iff
-    {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
-    {A : (k : Fin r) → MPSTensor d (dim k)} (hNormal : ∀ k, IsNormalTensor (A k)) :
-    IsBasisOfNormalTensors (toTensorFromBlocks μ A) (fun k => ⟨dim k, A k⟩) ↔
-      BlocksNotGaugePhaseEquiv (α := Fin d) A := by
-  refine ⟨fun h => h.blocks_not_gaugePhaseEquiv, fun hDistinct => ?_⟩
-  have : ∀ k, NeZero (dim k) := fun k => ⟨(hNormal k).bondDim_ne_zero⟩
-  refine ⟨hNormal, fun N _ => ⟨fun k => μ k ^ N, fun σ => ?_⟩,
-    exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv A hNormal
-      hDistinct⟩
-  simpa [smul_eq_mul] using mpv_toTensorFromBlocks_eq_sum μ A σ
+  exact norm_eq_one_of_mpv_eq_pow_mul one_ne_zero hAA hBB
+    fun N _ => mpv_eq_pow_mul_of_gaugePhase A B X ζ hrel N
 
 end MPSTensor
 
@@ -517,6 +349,23 @@ theorem exists_hasComplementaryFixedPointGap_gauge_of_isNormal {α : Type*} [Fin
   · exact fun L => parentInteraction_eq_of_groundSpace_eq (hGS L)
   · exact fun L N => chainGroundSpace_eq_of_groundSpace_eq (hGS L)
 
+/-- **Left-canonical normalized representative of an algebraically normal tensor.**
+
+An algebraically normal tensor is, after a gauge and a nonzero rescaling,
+left-canonical with primitive irreducible transfer map and spectral radius one.
+This is the normalization taken without loss of generality at
+arXiv:quant-ph/0608197, proof of Theorem 4, lines 765--770.  The scalar `ζ`
+records the rescaling in the periodic vectors. -/
+theorem exists_leftCanonical_normalTensor_scale_of_isNormal {α : Type*} [Fintype α]
+    [NeZero D] {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) :
+    ∃ (B : MPTensor α (Fin D)) (ζ : ℂ), ζ ≠ 0 ∧ GaugeEquiv (ζ • A) B ∧
+      (∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ) ∧
+      IsLeftCanonical B ∧ IsNormalTensor B := by
+  obtain ⟨B, ζ, _, hζ, hGauge, hMpv, hPrim, _⟩ :=
+    exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA
+  exact ⟨B, ζ, hζ, hGauge, hMpv, hPrim.norm, isNormalTensor_of_isNormal_leftCanonical B
+    (isNormal_of_gaugeEquiv ((isNormal_smul_iff hζ A).2 hA) hGauge) hPrim.norm⟩
+
 /-- A normal tensor of bond dimension \(D>0\) is injective at length
 \(D^4\), without assuming a trace-preserving normalization. A nonzero
 rescaling and a virtual gauge reduce to the normalized quantum Wielandt
@@ -534,17 +383,6 @@ theorem isNBlkInjective_pow_four_of_isNormal {α : Type*} [Finite α] [NeZero D]
     isNBlkInjective_pow_four_of_isNormal_leftCanonical B hP.norm hNormalB
   exact (isNBlkInjective_smul_iff hζ A (D ^ 4)).1
     (isNBlkInjective_of_gaugeEquiv hInjB hGauge.symm)
-
-/-- A bound \(K\) on the bond dimension of a normalized normal tensor gives
-the common injective length \(K^4\): products of length \(K^4\) span the full
-matrix algebra. Source: arXiv:1606.00608, lines 318–344, bounded common
-physical blocking; arXiv:0909.5347, Theorem 1. -/
-theorem _root_.MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le
-    {α : Type*} [Fintype α] {K : ℕ} {A : MPTensor α (Fin D)} (hA : IsNormalTensor A) (hDK : D ≤ K) :
-    Kraus.IsNBlkInjective A (K ^ 4) := by
-  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  exact Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)
-    (isNBlkInjective_pow_four_of_isNormal A hA.isNormal) (Nat.pow_le_pow_left hDK 4)
 
 /-- **Normality, four equivalent forms.** For bond dimension `D > 0`, with no
 normalization:

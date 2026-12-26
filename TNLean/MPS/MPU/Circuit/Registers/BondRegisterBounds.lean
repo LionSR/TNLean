@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Dimensions of encoded bond registers
@@ -20,6 +24,8 @@ synthesis without changing this estimate.
 Source: the register encoding in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

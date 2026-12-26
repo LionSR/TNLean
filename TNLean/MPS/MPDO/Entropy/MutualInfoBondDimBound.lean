@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import QICLean.Entropy.MutualInformation.OperatorSchmidt
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
 
 /-!
 # Finite-chain mutual-information bound for matrix product operators
@@ -22,12 +24,13 @@ thermodynamic limit of the mutual information.
 
 ## Main declarations
 
-* `MPOTensor.bipartitionedNormalizedMPO_hasOperatorSchmidtDecomposition`,
+* `MPOTensor.bipartitionedNormalizedMPO_eq_sum_kronecker`,
+  `MPOTensor.bipartitionedNormalizedMPO_hasOperatorSchmidtDecomposition`,
   `MPOTensor.operatorSchmidtRank_bipartitionedNormalizedMPO_le`: the
   operator-Schmidt decomposition at a contiguous cut and its rank bound.
 * `MPOTensor.mutualInfoChain_le_two_log_bondDim`: the sharp finite-chain bound
   in the operator bond dimension.
-* `MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`: the source-facing
+* `MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`: the
   coefficient appearing in arXiv:1606.00608, Proposition 4.5.
 
 ## References
@@ -35,8 +38,10 @@ thermodynamic limit of the mutual information.
 * arXiv:1606.00608, lines 792--797 and Appendix C, lines 1316--1321.
 -/
 
+@[expose] public section
+
 open Matrix
-open scoped Matrix ComplexOrder
+open scoped Matrix ComplexOrder Kronecker
 
 namespace MPOTensor
 
@@ -61,29 +66,36 @@ noncomputable def periodicCutRightFactor (M : MPOTensor d D) (K : ℕ)
     evalWord M (List.ofFn (finFunctionFinEquiv.symm y))
       (List.ofFn (finFunctionFinEquiv.symm y')) b a
 
-/-- Opening the two virtual bonds at a contiguous cut gives an explicit
-operator-Schmidt decomposition of a normalized periodic MPO with `D * D`
-product terms.
+/-- Opening the two virtual bonds at a contiguous cut writes a normalized
+periodic MPO as the sum over the two virtual indices of the products of the
+left-block and right-block factors.
 
 The statement is purely algebraic: it requires neither positivity nor a
 nonzero trace. The factor `(mpo M N).trace⁻¹` uses the convention \(0⁻¹ = 0\),
 so a zero trace makes every left factor zero. -/
-theorem bipartitionedNormalizedMPO_hasOperatorSchmidtDecomposition
+theorem bipartitionedNormalizedMPO_eq_sum_kronecker
     (M : MPOTensor d D) (N L K : ℕ) (h : N = L + K) :
-    Matrix.HasOperatorSchmidtDecomposition
-      (bipartitionedNormalizedMPO M N L K h) (D * D) := by
+    bipartitionedNormalizedMPO M N L K h =
+      ∑ ab : Fin D × Fin D, periodicCutLeftFactor M N L ab.1 ab.2 ⊗ₖ
+        periodicCutRightFactor M K ab.1 ab.2 := by
   subst N
-  refine ⟨fun t ↦ periodicCutLeftFactor M (L + K) L
-      (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2,
-    fun t ↦ periodicCutRightFactor M K
-      (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2, ?_⟩
   ext ⟨x, y⟩ ⟨x', y'⟩
-  rw [← finProdFinEquiv.sum_comp]
   simp [bipartitionedNormalizedMPO, normalizedMPO, chainBipartitionEquiv,
     biSplitEquiv, MPOTensor.blockSplitEquiv_symm_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, periodicCutLeftFactor, periodicCutRightFactor,
     mpoMatrixEntry, List.ofFn_fin_append, evalWord_append, Matrix.trace,
     Matrix.mul_apply, Fintype.sum_prod_type, Finset.mul_sum, mul_assoc]
+
+/-- The two exposed virtual bonds give an operator-Schmidt decomposition of a
+normalized periodic MPO with `D * D` product terms. -/
+theorem bipartitionedNormalizedMPO_hasOperatorSchmidtDecomposition
+    (M : MPOTensor d D) (N L K : ℕ) (h : N = L + K) :
+    Matrix.HasOperatorSchmidtDecomposition
+      (bipartitionedNormalizedMPO M N L K h) (D * D) :=
+  ⟨fun t ↦ periodicCutLeftFactor M N L (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2,
+    fun t ↦ periodicCutRightFactor M K (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2, by
+    rw [bipartitionedNormalizedMPO_eq_sum_kronecker, ← finProdFinEquiv.sum_comp]
+    simp only [Equiv.symm_apply_apply]⟩
 
 /-- The operator-Schmidt rank across a contiguous cut of a normalized periodic
 MPO is at most the number \(D^2\) of ordered pairs of virtual-boundary indices.

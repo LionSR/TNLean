@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Combinatorics.SimpleGraph.Cayley
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
@@ -33,6 +34,8 @@ see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Pointwise unitInterval
@@ -63,8 +66,8 @@ def integerExteriorBand (A : Finset (ℤ × ℤ)) : Set (ℤ × ℤ) :=
 /-- Four-neighbor exterior edges supported by one common nearby occupied cell. -/
 def integerExteriorCollarGraph (A : Finset (ℤ × ℤ)) :
     SimpleGraph (integerExteriorBand A) where
-  Adj q r := (SimpleGraph.addCayley {(1, 0), (0, 1)}).Adj q.1 r.1 ∧
-    ∃ a ∈ A, IsIntegerCellNear q.1 a ∧ IsIntegerCellNear r.1 a
+  Adj q r := (SimpleGraph.addCayley {(1, 0), (0, 1)}).Adj q.val r.val ∧
+    ∃ a ∈ A, IsIntegerCellNear q.val a ∧ IsIntegerCellNear r.val a
   symm := ⟨by
     rintro q r ⟨hqr, a, ha, hq, hr⟩
     exact ⟨hqr.symm, a, ha, hr, hq⟩⟩
@@ -104,7 +107,6 @@ private theorem integer_endpoint_of_unit_combination (q r a : ℤ) (hr : q + 1 =
     (m n : ℝ) (hm : 0 ≤ m) (hn : 0 ≤ n) (hmn : m + n = 1)
     (ha : |m * (q : ℝ) + n * (r : ℝ) - (a : ℝ)| ≤ 1 / 2) :
     a = q ∨ a = r := by
-  have hn1 : n ≤ 1 := by linarith
   have hq : m * (q : ℝ) + n * (r : ℝ) = (q : ℝ) + n := by
     rw [← hr, show m = 1 - n by linarith]
     push_cast
@@ -205,21 +207,21 @@ radius-three-quarters collar. Locally proved auxiliary geometry for the block se
 lines 1935–1990; the source states no such lemma. -/
 theorem integerExteriorCollarGraph_segment_subset (A : Finset (ℤ × ℤ))
     {q r : integerExteriorBand A} (hqr : (integerExteriorCollarGraph A).Adj q r) :
-    segment ℝ (integerCellCenter q.1) (integerCellCenter r.1) ⊆ integerExteriorCollar A := by
+    segment ℝ (integerCellCenter q.val) (integerCellCenter r.val) ⊆ integerExteriorCollar A := by
   rw [segment_subset_iff]
   intro m n hm hn hmn
   obtain ⟨hstep, a, ha, hq, hr⟩ := hqr
   refine ⟨?_, ?_⟩
   · obtain ⟨y, hy, d, hd, hxy⟩ := Set.mem_add.mp
-      (mem_integerClosedCell_add_of_abs_le_one a _ (combination_near_cell a q.1 r.1 hq hr
+      (mem_integerClosedCell_add_of_abs_le_one a _ (combination_near_cell a q.val r.val hq hr
         m n hm hn hmn))
     exact Set.mem_add.mpr ⟨y, mem_iUnion_of_mem a (mem_iUnion_of_mem ha hy), d, hd, hxy⟩
   · intro hx
     obtain ⟨b, hx⟩ := Set.mem_iUnion.mp hx
     obtain ⟨hb, hx⟩ := Set.mem_iUnion.mp hx
-    rcases occupiedCell_of_mem_unit_segment q.1 r.1 b hstep m n hm hn hmn hx with h | h
-    · exact q.2.1 (h ▸ hb)
-    · exact r.2.1 (h ▸ hb)
+    rcases occupiedCell_of_mem_unit_segment q.val r.val b hstep m n hm hn hmn hx with h | h
+    · exact q.property.1 (h ▸ hb)
+    · exact r.property.1 (h ▸ hb)
 
 /-- An integer center belongs to the occupied closed-cell domain precisely when
 that center is occupied. -/
@@ -277,10 +279,11 @@ separate combinatorial assertion, not a hypothesis defining a disk.
 Source: SCP10, proof of Theorem 6.9, lines 1935–1990. -/
 theorem joinedIn_integerExteriorCollar_of_reachable (A : Finset (ℤ × ℤ))
     {q r : integerExteriorBand A} (hqr : (integerExteriorCollarGraph A).Reachable q r) :
-    JoinedIn (integerExteriorCollar A) (integerCellCenter q.1) (integerCellCenter r.1) := by
+    JoinedIn (integerExteriorCollar A) (integerCellCenter q.val) (integerCellCenter r.val) := by
   obtain ⟨p⟩ := hqr
   induction p with
-  | @nil q => exact JoinedIn.refl ((integerCellCenter_mem_exteriorCollar_iff A q.1).mpr q.2)
+  | @nil q => exact JoinedIn.refl ((integerCellCenter_mem_exteriorCollar_iff A q.val).mpr
+      q.property)
   | cons h p ih =>
     exact (JoinedIn.of_segment_subset (integerExteriorCollarGraph_segment_subset A h)).trans ih
 

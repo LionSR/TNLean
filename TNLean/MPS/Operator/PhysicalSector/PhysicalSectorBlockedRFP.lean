@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPhysicalMaps
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPhysicalMaps
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Two-site blocked renormalization of the physical-sector tensor
@@ -57,6 +59,8 @@ Documented in
   Proposition C.7, Appendix C.2, source lines 1510--1563, composed twice as
   observed at source lines 1821--1825; Theorem 4.9, source lines 851--893
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

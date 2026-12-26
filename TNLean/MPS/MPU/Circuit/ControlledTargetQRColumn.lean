@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRExchange
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExchange
+import QICLean.Circuit.Gate.Givens
 
 /-!
 # Pivoted column sweeps for rounded QR
@@ -17,6 +20,8 @@ retains the pairs used to compute the rotations.
 This realizes the column step of Proposition `prop:controlled-approx`
 in `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
@@ -411,8 +416,8 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α : Type} [Hashable α] [DecidableEq α] {w : ℕ}
 variable {ρ : Type} [Fintype ρ] [DecidableEq ρ]

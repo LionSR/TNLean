@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
@@ -26,6 +28,8 @@ lengths `max(2v/Δ, 8)` are exactly the two lengths used in the factorization.
 Source: Hastings, arXiv:0705.2024v4, eq. `lrb` and the definition of `ξ`,
 lines 96–112 and 139–142.
 -/
+
+@[expose] public section
 
 open QuantumCircuit
 open ManyBody (ChainSupport ChainInteraction)
@@ -51,12 +55,12 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_numeric
       4 * (X.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp (2 * (chainLRVelocity R J - 1) * |t| - d) := by
   classical
-  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin q) (fun Z : ChainSupport L R ↦ Z.1) :=
+  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin q) (fun Z : ChainSupport L R ↦ Z.val) :=
     ⟨h.term, h.mem⟩
   have hBound := ManyBody.norm_heisenberg_commutator_le_graphDistance_finsets_numeric
     (SimpleGraph.pathGraph L) Φ
     hh R (fun Z x hx y hy ↦ ManyBody.ChainSupport.edist_le Z x hx y hy)
-    (R + 1) (fun Z ↦ Z.2.card_le)
+    (R + 1) (fun Z ↦ Z.property.card_le)
     (((2 ^ (2 * R + 1) : ℕ) : ℝ) * J) (h.sum_norm_terms_containing_le hhJ) X hA Y hB 1
         (by norm_num) d
     (fun x hx y hy ↦ by
@@ -85,12 +89,11 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings
       4 * (X.card : ℝ) * ‖A‖ * ‖B‖ * Real.exp (-(d / ξC)) := by
   have hcone : |t| * v ≤ (d : ℝ) := (le_div_iff₀ hvpos).mp ht
   have hspeed : 2 * (chainLRVelocity R J - 1) * |t| ≤ (d : ℝ) / 4 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hv) (abs_nonneg t)]
+    linarith [mul_nonneg (sub_nonneg.mpr hv) (abs_nonneg t)]
   have hdecay : (d : ℝ) / ξC ≤ d / 8 :=
     div_le_div_of_nonneg_left (Nat.cast_nonneg d) (by norm_num) hξC
   exact (h.norm_heisenberg_commutator_le_numeric hh hhJ X Y hA hB d hd t).trans
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
-      have := Nat.cast_nonneg (α := ℝ) d
       linarith)) (by positivity))
 
 /-- The interaction-dependent part of the chain velocity is positive for `J > 0`.
@@ -168,7 +171,7 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_
   have hκ' := mul_le_mul_of_nonneg_right hκ
     (show 0 ≤ Δ * chainLRVelocity R (J / Δ) from mul_nonneg hΔ.le (by linarith))
   have hv : 8 * (chainLRVelocity R J - 1) ≤ κ * Δ * chainLRVelocity R (J / Δ) := by
-    nlinarith only [hscale, hκ', hΔ]
+    linarith only [hscale, hκ', hΔ]
   exact h.norm_heisenberg_commutator_le_hastings hh hhJ hvpos hv (by norm_num) X Y hA hB d hd t ht
 
 end TNLean.MPS.AreaLaw

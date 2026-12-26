@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Subspace.Trimming
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 
 /-!
 # Collective trimming on an arbitrary interval
@@ -48,10 +47,8 @@ image before the terminal collective trim. It has no spectral target or
 energy-center parameter. Supporting ALVV, arXiv:1602.08828v2,
 lines 749–755 and 1801–1813.
 
-**Local fix (repeated sampling and terminal amplification):** The image
-belongs to the corrected repeated-sampling operation, including a terminal
-full-family image even when the initial rank is below the threshold. See
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_bootstrap_constants.pdf.
+The terminal full-family image is taken even when the initial rank is below
+the threshold.
 
 ## Weighted reference bounds for interval trimming
 
@@ -64,10 +61,12 @@ arbitrarily close to one.
 This supports the reference argument in ALVV, arXiv:1602.08828v2,
 proof of `t:alg1`, lines 1801–1813.
 
-**Local fix (collective trimming constant):** The increment is the proved
-`2 ξ √(m b)`; see
+**Local fix (collective trimming constant):** The reference bounds with factor-two losses use the
+proved increment `ξ √(m b)`, the weighted bound uses `2 ξ √(m b)`; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf.
 -/
+
+@[expose] public section
 
 section
 
@@ -129,6 +128,24 @@ theorem intervalTrimSubspace_eq_span (L q p r : ℕ) {s : ℕ} (xi : ℝ)
     intervalTrimSubspace L q p r xi u =
       Submodule.span ℂ (Set.range (intervalTrimVector L q p r xi u)) := rfl
 
+/-- Trimming with radius zero discards nothing: every Schmidt coefficient is nonnegative, so the
+trimmed space is the span of the given vectors. ALVV, arXiv:1602.08828v2, `def:trimming`,
+lines 646–655, at `ξ = 0`. -/
+theorem intervalTrimSubspace_zero (L q p r : ℕ) {s : ℕ}
+    (u : Fin s → EuclideanSpace ℂ (interval L p r → Fin q)) :
+    intervalTrimSubspace L q p r 0 u = Submodule.span ℂ (Set.range u) := by
+  have hproj (j : ℕ) : Entropy.trimProj (intervalTrimCut L p r) 0 u j = 1 := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Entropy.trimProj_succ, ih, one_mul, Entropy.trimStep, zero_pow two_ne_zero,
+        (Matrix.posSemidef_leftMarginal _).spectralProjectionGE_zero, ManyBody.place_one]
+  rw [intervalTrimSubspace_eq_span]
+  congr 2
+  funext k
+  rw [intervalTrimVector, hproj]
+  simp
+
 /-- Collective trimming does not increase the dimension of its recorded
 spanning family. Supporting ALVV, arXiv:1602.08828v2, `lem:trimming`,
 lines 662–663. -/
@@ -170,7 +187,7 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
       (Submodule.prodExt S ({v // v ∉ interval L p r} → Fin q))
       (G.map (Entropy.regionConfigurationSplit q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsCloseTo
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (Submodule.prodExt
         (intervalTrimSubspace L q p r xi
           (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
@@ -194,14 +211,9 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
   have htrim := Entropy.isCloseTo_prodExt_trimSubspace
     (intervalTrimCut_mono L p r) hxi u hSU hrank
   have hback := htrim.trans hUGmap (by positivity)
-  have herror :
-      2 * (2 * (delta + epsilon) +
-        2 * (xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ))) + epsilon) ≤
-      4 * delta + 6 * epsilon +
-        4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2) := by
-    push_cast
-    exact le_of_eq (by ring)
-  exact hback.of_le herror
+  refine hback.of_le (le_of_eq ?_)
+  push_cast
+  ring
 
 /-- The reference-space interval trimming bound in the actual tensor
 coordinates. Supporting ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1801–1805. -/
@@ -217,110 +229,13 @@ theorem isViable_intervalTrimSubspace_of_reference
       delta S
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ interval L p r} → Fin q))
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (intervalTrimSubspace L q p r xi
         (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by
   apply (Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) _ G).mp
   exact isCloseTo_prodExt_intervalTrimSubspace_of_reference hD hepsilon hdelta hxi
     hGU hUG hU u ((Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) S G).mpr hS)
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-open MeasureTheory
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-/-- The literal native complete parent, using the candidate's actual
-projection, the interval's internal cuts and the fixed finite sequence
-extended by identity coordinates. Supporting ALVV, arXiv:1602.08828v2,
-lines 749–755 and 1801–1813. -/
-noncomputable def canonicalHalfSampledIntervalParent (L q p r D threshold rounds : ℕ)
-    {N : ℕ} (F : Fin N →
-      EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) :
-    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  Entropy.canonicalHalfSamplingParent (n := fun _ : interval L p r ↦ q)
-    e (intervalTrimCut L p r) xi (r - p - 1) D threshold rounds F P
-    (Entropy.halfSamplingSeedSequence U)
-
-/-- The literal finite-seed parent has measurable actual projection for
-any candidate family with measurable projection. No successful-sampling
-or measurable-basis hypothesis is supplied. Supporting ALVV,
-arXiv:1602.08828v2, lines 749–755 and 1801–1813. -/
-theorem measurable_projectionMatrix_canonicalHalfSampledIntervalParent
-    {X : Type*} [MeasurableSpace X] {L q p r N : ℕ}
-    (D threshold rounds : ℕ)
-    (F : Fin N → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : X → Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (hW : Measurable (fun x ↦ (Matrix.toEuclideanCLM
-      (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection)) :
-    Measurable (fun x : X × (Fin rounds → Matrix.rankUnitaryProduct
-        (Fintype.card (interval L p r → Fin q))) ↦
-      (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-        (canonicalHalfSampledIntervalParent L q p r D threshold rounds F xi
-          (W x.1) x.2).starProjection) := by
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := fun x ↦ ((Matrix.toEuclideanCLM
-    (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection).reindex e.symm e.symm
-  let input := fun x : X × (Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) ↦
-    (P x.1, Entropy.halfSamplingSeedSequence x.2)
-  have hP : Measurable P :=
-    ((continuous_id : Continuous (fun M : Matrix (interval L p r → Fin q)
-      (interval L p r → Fin q) ℂ ↦ M)).matrix_reindex e.symm e.symm).measurable.comp hW
-  have hInput : Measurable input := (hP.comp measurable_fst).prodMk
-    ((Entropy.measurable_halfSamplingSeedSequence _ rounds).comp measurable_snd)
-  exact (Entropy.measurable_projectionMatrix_canonicalHalfSamplingParent
-    (n := fun _ : interval L p r ↦ q) e (intervalTrimCut L p r) xi
-    (r - p - 1) D threshold rounds F).comp (f := input) hInput
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-/-- The actual last full-family image of the prescribed stopped interval
-run, before its final collective trim. All family, cut and sequence data
-are the same as in the complete parent. Supporting ALVV,
-arXiv:1602.08828v2, lines 749–755 and 1801–1813. -/
-noncomputable def canonicalHalfSampledIntervalImage (L q p r D threshold rounds : ℕ)
-    {N : ℕ} (F : Fin N →
-      EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) :
-    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  let Q := Entropy.canonicalHalfSampleTrimIterate (n := fun _ : interval L p r ↦ q)
-    e (intervalTrimCut L p r) xi (r - p - 1) D threshold (Entropy.nativeFamilyMatrix e F) P
-    (Entropy.halfSamplingSeedSequence U) rounds
-  (Matrix.toEuclideanLin (Matrix.familySupportProj
-    (fun i ↦ Entropy.nativeFamilyMatrix e F i * Q))).range
 
 end TNLean.MPS.AreaLaw
 

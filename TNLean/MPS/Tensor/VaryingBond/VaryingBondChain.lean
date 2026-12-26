@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Chain.Defs
 
 /-!
 # Periodic chains with bond dimensions at most `D`
@@ -15,7 +15,7 @@ A periodic chain on a ring of `N` sites whose bond dimensions `D_0, …, D_{N-1}
 the ring and are at most `D` (`VaryingBondChain`): site `k` carries rectangular matrices `A_k^i`
 of size `D_k × D_{k+1}`, the bond `k` being the one to the left of site `k`, and the state has
 coefficients `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})`. This is the periodic counterpart of the
-open-boundary chains `OBCChainTensor` of `TNLean.MPS.Chain.VaryingBondOBC`.
+open-boundary chains `OBCChainTensor` of `TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC`.
 
 Padding every matrix with zeros to a `D × D` matrix (`VaryingBondChain.zeroPad`, built from
 `Matrix.zeroPad`) gives a chain with the common bond dimension `D` and, on a ring of `N ≥ 1`
@@ -30,6 +30,8 @@ for matrix product states "with bond dimension at most `D`".
 
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 open MPTensor
 

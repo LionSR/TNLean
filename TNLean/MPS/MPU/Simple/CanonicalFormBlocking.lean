@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
@@ -20,6 +25,8 @@ their factors are computed on the blocked tensor.
 * arXiv:1703.09188, canonical form II, lines 269--281; blocking,
   lines 297--305; Theorem `ThmFund1`, lines 577--588.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -42,7 +49,7 @@ noncomputable def IsMPUCanonicalFormII.blockOp
   ρ_isDiag := hU.ρ_isDiag
   ρ_trace := hU.ρ_trace
   ρ_fixed := by
-    rw [normalizedFlattening_blockOp, MPTensor.transferMap_blockOp, Module.End.pow_apply,
+    rw [normalizedFlattening_blockOp, MPTensor.transferMap_blockOp, pow_apply_eq_iterate,
       Function.iterate_fixed hU.ρ_fixed]
 
 /-- If a positive block is simple, its source gate is an isometry for the

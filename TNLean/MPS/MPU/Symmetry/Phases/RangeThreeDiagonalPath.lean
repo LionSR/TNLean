@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
+public import TNLean.MPS.MPU.Equivalence.Equivalence
 import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Range-three diagonal MPU path and path-fixing symmetry
@@ -40,6 +47,8 @@ symmetries; see `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
   `MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_two_rangeThreePathSymmetry`: strict
   equivalence of `parityIdentityTensor` and `pauliZTensor` (and their two-site blocks).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -131,7 +140,9 @@ def bondBit2 (a : Fin 8) : Fin 2 := ⟨a.val % 2, by omega⟩
 /-- Pack three bits into a bond index in `Fin 8`. -/
 def packBondBits (b₀ b₁ b₂ : Fin 2) : Fin 8 := ⟨4 * b₀.val + 2 * b₁.val + b₂.val, by omega⟩
 
-private def shiftBond (a : Fin 8) (i : Fin 2) : Fin 8 := ⟨2 * (a.val % 4) + i.val, by omega⟩
+/-- The bond label after one step of a range-three diagonal chain: forget the oldest bit and append
+`i`. -/
+def shiftBond (a : Fin 8) (i : Fin 2) : Fin 8 := ⟨2 * (a.val % 4) + i.val, by omega⟩
 
 theorem bondBit0_packBondBits (b₀ b₁ b₂ : Fin 2) : bondBit0 (packBondBits b₀ b₁ b₂) = b₀ := by
   ext; dsimp [bondBit0, packBondBits]; omega
@@ -569,7 +580,7 @@ noncomputable def rangeThreePathImage (N : ℕ) :
 
 /-- View a length-`N` matrix as a function on pairs of configurations so `Pi.metricSpace` supplies
 a canonical metric agreeing with the product topology. -/
-private def matToFun {N : ℕ} (X : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) :
+def matToFun {N : ℕ} (X : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) :
     (Fin N → Fin 2) → (Fin N → Fin 2) → ℂ :=
   fun σ τ ↦ X σ τ
 
@@ -582,7 +593,8 @@ private theorem matToFun_injective (N : ℕ) : Function.Injective (@matToFun N) 
   ext σ τ
   exact congrFun (congrFun h σ) τ
 
-private noncomputable def rangeThreePathFunImage (N : ℕ) :
+/-- The operators of the range-three path as functions of two configurations. -/
+noncomputable def rangeThreePathFunImage (N : ℕ) :
     Set ((Fin N → Fin 2) → (Fin N → Fin 2) → ℂ) :=
   matToFun '' rangeThreePathImage N
 

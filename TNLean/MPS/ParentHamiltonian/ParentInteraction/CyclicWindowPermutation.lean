@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import Mathlib.Data.ZMod.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 
 /-!
 # Cyclic site permutations and window exchange
@@ -15,8 +16,10 @@ Knabe, spectator-transport, and singlet-Hamiltonian developments that use them.
 
 ## References
 
-See `TNLean.MPS.ParentHamiltonian.CyclicWindow` for the cyclic window convention.
+See `TNLean.MPS.Tensor.GroundSpace.CyclicWindow` for the cyclic window convention.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 
@@ -47,10 +50,8 @@ theorem cyclicSuccessorEquiv_apply {N : ℕ} [NeZero N] (i : Fin N) :
     finEquiv_symm_add_eq_cyclicForwardSite (ZMod.finEquiv N i) 1
 
 /-- The successor on a ring of at least two sites has no fixed point. -/
-theorem cyclicSuccessorEquiv_ne {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+theorem cyclicSuccessorEquiv_ne {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i : Fin N) :
     cyclicSuccessorEquiv N i ≠ i := by
-  have : NeZero N := ⟨by omega⟩
   let : Fact (1 < N) := ⟨by omega⟩
   intro hi
   change (ZMod.finEquiv N).symm (ZMod.finEquiv N i + 1) = i at hi
@@ -73,14 +74,13 @@ theorem finEquiv_cyclicSuccessorEquiv_symm {N : ℕ} [NeZero N] (i : Fin N) :
 
 /-- Exchanging two entries of an extracted window exchanges the corresponding
 sites when the window is inserted back into the chain. -/
-theorem cyclicCfg_extractWindow_comp_swap_of_le {α : Type*} [Finite α] {N L : ℕ}
-    (hN : 0 < N) (hLN : L ≤ N) (i : Fin N) (σ : (Fin N → α)) (a b : Fin L) :
-    cyclicCfg hN L i (extractWindow L i σ ∘ Equiv.swap a b) σ =
+theorem replaceWindow_extractWindow_comp_swap {α : Type*} {N L : ℕ}
+    (hLN : L ≤ N) (i : Fin N) (σ : (Fin N → α)) (a b : Fin L) :
+    replaceWindow L i σ (extractWindow L i σ ∘ Equiv.swap a b) =
       σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) := by
   classical
-  have : Fintype α := Fintype.ofFinite α
-  rw [Equiv.comp_swap_eq_update, Equiv.comp_swap_eq_update, ← update_cyclicCfg hN hLN,
-    ← update_cyclicCfg hN hLN, cyclicCfg_extractWindow hN hLN]
+  rw [Equiv.comp_swap_eq_update, Equiv.comp_swap_eq_update, ← update_replaceWindow hLN,
+    ← update_replaceWindow hLN, replaceWindow_extractWindow]
   rfl
 
 end MPSTensor

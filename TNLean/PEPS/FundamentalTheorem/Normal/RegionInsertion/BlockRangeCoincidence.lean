@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.OutRegionEndpoint
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Block-level image coincidence for the normal PEPS Fundamental Theorem
@@ -13,11 +18,8 @@ the range of the blocked-region tensor map of a region `R` is the same for two
 tensors `A` and `B`, provided the *complement* block `univ \ R` of each tensor is
 blocked-tensor injective and the bond dimensions are positive and equal.
 
-This is the block-granularity analogue of the vertex-level image coincidence
-`range_localTensorMap_eq_of_sameState` of `TNLean.PEPS.RegionBlock.Recovery3`. The
-vertex frame is too weak for the general normal theorem because a single vertex
-need not be injective; the *block* `R` is the object that is injective in the
-normal setting, so the image coincidence must hold at block granularity.
+In a normal PEPS a single vertex need not be injective; the block `R` is, so the images are
+compared for blocks.
 
 ## The Schmidt-span argument
 
@@ -27,8 +29,7 @@ cut, which is `SameState`-invariant. Concretely, both ranges equal the span of t
 
 > `regionPartialState A R τ := fun σ => stateCoeff A (assembleRegionσ R σ τ)`
 
-as the complement physical configuration `τ` ranges. The proof mirrors the
-vertex-level proof of `TNLean.PEPS.RegionBlock.Recovery3` at block granularity:
+as the complement physical configuration `τ` ranges:
 
 * The range of the blocked-region tensor map is the span of the blocked-region
   weights (`Fintype.range_linearCombination`).
@@ -44,16 +45,15 @@ vertex-level proof of `TNLean.PEPS.RegionBlock.Recovery3` at block granularity:
 
 Combining these gives
 `range (regionBlockedTensorMap A R) = span τ {regionPartialState A R τ}
-  = span τ {regionPartialState B R τ} = range (regionBlockedTensorMap B R)`,
-the block analogue of `range_localTensorMap_eq_of_sameState`.
+  = span τ {regionPartialState B R τ} = range (regionBlockedTensorMap B R)`.
 
 The same region cut also produces a nonvanishing closed state coefficient
 (`exists_stateCoeff_ne_zero_of_regionInjective`), and the file closes with the
 region-injective form of the per-vertex scalar condition of the Fundamental
-Theorem (arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Theorem (arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`),
-which is that existence lemma fed into the scalar-product argument stated once in
-`TNLean/PEPS/FundamentalTheorem.lean`.
+which is that existence lemma fed into the scalar-product argument stated once as
+`prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
 ## References
 
@@ -62,6 +62,8 @@ which is that existence lemma fed into the scalar-product argument stated once i
   `inj_isomorph`, lines 254--582 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -72,6 +74,31 @@ namespace PEPS
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
+
+/-- If a finite family `g : ι → (κ → ℂ)` is linearly independent, then the
+"columns" `fun k => fun i => g i k` span the full row-index space `ι → ℂ`. This
+is the row-rank–column-rank duality: linear independence of the rows forces the
+column span to have full dimension. -/
+private theorem span_cols_eq_top_of_linearIndependent
+    {ι κ : Type*} [Finite ι] [Finite κ]
+    (g : ι → (κ → ℂ)) (hg : LinearIndependent ℂ g) :
+    Submodule.span ℂ (Set.range (fun k : κ => fun i : ι => g i k)) = ⊤ := by
+  classical
+  cases nonempty_fintype ι
+  cases nonempty_fintype κ
+  set M : Matrix ι κ ℂ := fun i k => g i k with hM
+  have hrow : M.row = g := by funext i; rfl
+  have hrank : M.rank = Fintype.card ι := by
+    have hrli : LinearIndependent ℂ M.row := by rw [hrow]; exact hg
+    exact hrli.rank_matrix
+  have hcols : M.col = (fun k : κ => fun i : ι => g i k) := by funext k i; rfl
+  have hspanfr :
+      Module.finrank ℂ (Submodule.span ℂ (Set.range M.col)) = Fintype.card ι := by
+    rw [Matrix.finrank_span_range_col, hrank]
+  have hambient : Module.finrank ℂ (ι → ℂ) = Fintype.card ι := by simp
+  rw [← hcols]
+  apply Submodule.eq_top_of_finrank_eq
+  rw [hspanfr, hambient]
 
 /-! ### The partial states across the region cut
 
@@ -315,8 +342,7 @@ theorem range_regionBlockedTensorMap_eq_span_regionPartialState (A : Tensor G d)
 Under `SameState`, the partial states of the two tensors coincide
 (`regionPartialState_sameState`), so the spans of the partial states coincide.
 With each range identified as the span of the partial states, the two ranges of
-the blocked-region tensor maps coincide. This is the block-granularity analogue of
-`range_localTensorMap_eq_of_sameState`. -/
+the blocked-region tensor maps coincide. -/
 
 /-- **Block-level image coincidence.** Under `SameState`, with both complement
 blocks blocked-tensor injective and positive bond dimensions, the ranges of the
@@ -325,10 +351,7 @@ of the partial states across the region cut
 (`range_regionBlockedTensorMap_eq_span_regionPartialState`), and the partial
 states are `SameState`-invariant (`regionPartialState_sameState`).
 
-This is the block analogue of `range_localTensorMap_eq_of_sameState`: the single
-vertex of the vertex frame need not be injective, but the block is, so the image
-coincidence holds at block granularity. It is the block-level image preservation
-the general region-injective normal PEPS Fundamental Theorem needs.
+No single vertex tensor need be injective, only the block and its complement.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -395,7 +418,7 @@ theorem exists_stateCoeff_ne_zero_of_regionInjective (A : Tensor G d) (R : Finse
   -- Positive bond dimensions make every crossing-edge fibre nonempty, so the
   -- complement boundary-configuration type has a member `ν₀`.
   have hNeBdry : Nonempty (RegionBoundaryConfig (G := G) A (Finset.univ \ R)) :=
-    ⟨fun f => ⟨0, hpos f.1⟩⟩
+    ⟨fun f => ⟨0, hpos f.val⟩⟩
   obtain ⟨ν₀⟩ := hNeBdry
   -- The complement weight family is linearly independent, hence nonzero at `ν₀`.
   have hne : regionBlockedTensorFamily (G := G) A (Finset.univ \ R) ν₀ ≠ 0 := hC.ne_zero ν₀
@@ -474,13 +497,11 @@ family at every vertex (`A_v = c_v · gaugeVertex B Z v`), then under
 block are both blocked-tensor injective, the nonvanishing closed state equality
 forces `∏_v c_v = 1`.
 
-This is the region-injective analogue of `prod_perVertexScalar_eq_one`: the
-nonvanishing state coefficient comes from region injectivity of `R` and its set
-complement (`exists_stateCoeff_ne_zero_of_regionInjective`) rather than from vertex
-injectivity. The remaining argument depends on neither injectivity hypothesis and is
+The nonvanishing state coefficient comes from injectivity of `R` and its set complement
+(`exists_stateCoeff_ne_zero_of_regionInjective`). The remaining argument is
 run once in `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Source: arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_perVertexScalar_eq_one_of_regionInjective (A B : Tensor G d)
     (R : Finset V)
@@ -491,9 +512,9 @@ theorem prod_perVertexScalar_eq_one_of_regionInjective (A B : Tensor G d)
     (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
     (hbd : A.bondDim = B.bondDim)
     (c : V → ℂ)
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
+        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
     (∏ v, c v) = 1 :=
   prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero A B
     (exists_stateCoeff_ne_zero_of_regionInjective A R hRA hCA hpos) hAB Z hbd c hPV

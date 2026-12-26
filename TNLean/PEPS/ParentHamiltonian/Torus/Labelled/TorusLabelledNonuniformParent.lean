@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteCut
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 import TNLean.Network.DependentBond.DependentDiagonalContraction
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
 
 /-!
 # Nonuniform labelled-bond torus parent classification (`width, height ≥ 2`) and odd-period no-go
@@ -29,6 +31,8 @@ ground-state criterion. Also proves the exact odd-period Kitaev checkerboard bip
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9
 (`Papers/1001.3807/paper_v3.tex`, lines 1424–1621) and Section 7.1 (lines 2718–2827).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -304,7 +308,9 @@ def IsTorusLabelledDependentPlaquetteParent [∀ v, Fintype (Phys v)]
     Prop :=
   P.PosSemidef ∧ (Matrix.mulVecLin P).ker = torusLabelledDependentPlaquetteGroundSpace D A q
 
-private def depPlaquetteGroundSpaceES [∀ v, Fintype (Phys v)]
+/-- The ground space of a plaquette for site-dependent physical spaces, in the Euclidean space of
+configurations. -/
+def depPlaquetteGroundSpaceES
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig Phys (PR q))) :=
   (torusLabelledDependentPlaquetteGroundSpace D A q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
@@ -461,7 +467,7 @@ private theorem network_slice_mem_depPlaquetteGroundSpace_of_internal_eq_one
           ManyBody.cutEquiv_symm_apply_not_mem σ τ v.property]
     rw [hInt, hCut, hIn, hOut]; dsimp only [cutFactor]; ac_rfl
   simp_rw [hbw]; rw [sum_int_identity_collapse D q, ← Finset.mul_sum]
-  congr 1; unfold torusLabelledDependentPlaquetteOpenWeight
+  refine congrArg (_ * ·) ?_; unfold torusLabelledDependentPlaquetteOpenWeight
   exact Finset.sum_congr rfl fun x _ ↦ Finset.prod_congr rfl fun v _ ↦ by
     rw [endpointSiteEquiv_plaquetteSplit_inside]
 
@@ -525,7 +531,9 @@ private theorem mem_liftedCutSpace_of_depPlaquette_slices [∀ e, DecidableEq (D
             ((plaquetteEndpointSplitDep D q).symm (ξ, θ, ω)) v) (η v)) =
       c (outsidePhysicalRestriction (PR q) η) θ *
         torusLabelledDependentPlaquetteOpenWeight D A q θ (fun v ↦ η v.val) := by
-    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp [hω]) (by simp)]
+    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp only [hω, ↓reduceIte, Finset.univ_eq_attach,
+      zero_mul, Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+      not_true_eq_false, ↓reduceIte, Finset.univ_eq_attach, IsEmpty.forall_iff])]
     simp only [↓reduceIte, mul_assoc, ← Finset.mul_sum]; congr 1
     rw [sum_int_identity_collapse D q]
     exact Finset.sum_congr rfl fun x _ ↦ by
@@ -893,7 +901,7 @@ theorem isTorusLabelledCheckerboardColoring_parity {width height : ℕ}
   · have hx := zmod_val_add_one_mod_two hw x; omega
   · have hy := zmod_val_add_one_mod_two hh y; omega
 
-private theorem even_of_zmod_alternating {n : ℕ} [NeZero n] (f : ZMod n → Bool)
+private theorem even_of_zmod_alternating {n : ℕ} (f : ZMod n → Bool)
     (hf : ∀ x, f (x + 1) ≠ f x) : Even n := by
   have hiter : ∀ k : ℕ, f (k : ZMod n) = if Even k then f 0 else !f 0 := fun k ↦ by
     induction k with

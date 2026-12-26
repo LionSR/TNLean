@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # Common one-site image conditions and the product vertex image
@@ -25,6 +27,8 @@ constraints, and is not a ground-state uniqueness assertion.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -69,7 +73,7 @@ theorem globalPhysicalMap_oneVertex_apply (v : V) (P : Matrix (Fin d) (Fin d) �
   let e := Equiv.funSplitAt v (Fin d)
   have hcoeff (s : Fin d) (β : {w : V // w ≠ v} → Fin d) :
       (∏ w, oneVertexPhysicalFamily v P w (τ w) (e.symm (s, β) w)) =
-        P (τ v) s * if (fun w : {w : V // w ≠ v} => τ w.1) = β then 1 else 0 := by
+        P (τ v) s * if (fun w : {w : V // w ≠ v} => τ w.val) = β then 1 else 0 := by
     rw [Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ v)]
     have hfirst : oneVertexPhysicalFamily v P v (τ v) (e.symm (s, β) v) = P (τ v) s := by
       simp [oneVertexPhysicalFamily, e, Equiv.funSplitAt, Equiv.piSplitAt]
@@ -78,9 +82,9 @@ theorem globalPhysicalMap_oneVertex_apply (v : V) (P : Matrix (Fin d) (Fin d) �
     rw [Finset.prod_subtype (Finset.univ \ {v}) (p := fun w => w ≠ v) (F := inferInstance)
       (fun w => by simp)]
     have hout (w : {w : V // w ≠ v}) :
-        oneVertexPhysicalFamily v P w.1 (τ w.1) (e.symm (s, β) w.1) =
-          if τ w.1 = β w then 1 else 0 := by
-      simp [oneVertexPhysicalFamily, e, Equiv.funSplitAt, Equiv.piSplitAt, w.2,
+        oneVertexPhysicalFamily v P w.val (τ w.val) (e.symm (s, β) w.val) =
+          if τ w.val = β w then 1 else 0 := by
+      simp [oneVertexPhysicalFamily, e, Equiv.funSplitAt, Equiv.piSplitAt, w.property,
         Matrix.one_apply]
     simp only [hout, Fintype.prod_boole, ← funext_iff]
   rw [globalPhysicalMap_apply]
@@ -88,8 +92,8 @@ theorem globalPhysicalMap_oneVertex_apply (v : V) (P : Matrix (Fin d) (Fin d) �
   apply Finset.sum_congr rfl
   intro s _
   simp only [hcoeff]
-  rw [Finset.sum_eq_single (fun w : {w : V // w ≠ v} => τ w.1)]
-  · have hcfg : e.symm (s, fun w : {w : V // w ≠ v} => τ w.1) =
+  rw [Finset.sum_eq_single (fun w : {w : V // w ≠ v} => τ w.val)]
+  · have hcfg : e.symm (s, fun w : {w : V // w ≠ v} => τ w.val) =
         Function.update τ v s := by
       funext w
       by_cases h : w = v

@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
+import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The nested retained spaces of the hierarchy
@@ -19,6 +23,8 @@ space at the root. Every vector it retains still belongs to the retained spaces
 below the root. The correction is recorded in
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

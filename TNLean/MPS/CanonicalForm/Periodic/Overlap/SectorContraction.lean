@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
 
 /-!
 # Lifting the sector right inverse to an ambient corner right inverse
@@ -13,7 +17,7 @@ import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
 This file builds the **sector → ambient-corner `Ω` lift** of arXiv:1708.00029,
 Appendix A (lines 1026--1062): the construction that turns the *sector* right
 inverse `Ω` — the one supplied by the normality input
-`exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, which recovers
+`exists_common_sectorDecompositionMaps_of_isNormal`, which recovers
 `Kraus.evalWord (blocks k) …` on the sector bond space `Fin (dim k)` — into the
 *ambient corner* right inverse that the contraction lemma
 `MPSTensor.cornerProd_contraction` needs, recovering `cornerProd P A k …` on the
@@ -55,6 +59,8 @@ right inverse.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A (eq:Auprop, eq:Fu, eq:Omegauprop).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -112,17 +118,17 @@ theorem cornerProd_flatten_eq_phi_evalWord [Finite α]
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).1 = (φ k X).1 * (φ k Y).1)
+      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
     (hletter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).1 = P k * (Kraus.block A m) i * P k)
+      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
     (k : Fin m) :
     ∀ W : List ((Fin m → α)), W ≠ [] →
-      cornerProd P A k (W.flatMap List.ofFn) = (φ k (Kraus.evalWord (blocks k) W)).1 := by
+      cornerProd P A k (W.flatMap List.ofFn) = (φ k (Kraus.evalWord (blocks k) W)).val := by
   have : Fintype α := Fintype.ofFinite α
   intro W
   -- Single-block collapse, reused below.
   have hsingle : ∀ I : (Fin m → α),
-      cornerProd P A k (List.ofFn I) = (φ k (blocks k I)).1 := by
+      cornerProd P A k (List.ofFn I) = (φ k (blocks k I)).val := by
     intro I
     rw [cornerProd_eq_blockDiagCorner P A hproj hshift k I, hletter k I]
   -- Junction shift of one length-`m` block is trivial.
@@ -162,13 +168,13 @@ Given:
 * a positive common word length `L` and a *sector* right inverse `Ω` recovering
   every sector word product, `∑_σ Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X`
   (the output of
-  `exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, eq:Omegauprop),
+  `exists_common_sectorDecompositionMaps_of_isNormal`, eq:Omegauprop),
 
 there is an *ambient corner* right inverse `Ω̂` over single-site words of length
 `m·L` recovering every corner-supported matrix:
 `∑_j Ω̂ k Y j • cornerProd P A k (List.ofFn j) = Y` whenever `P k · Y · P k = Y`.
 
-This is exactly the `hΩ` hypothesis consumed by `MPSTensor.cornerProd_contraction`
+This is exactly the `hΩ` hypothesis used by `MPSTensor.cornerProd_contraction`
 (applied at sector `k+1` to the corner-supported inserted matrices `X k`). -/
 theorem exists_ambientCornerRightInverse_of_sectorRightInverse
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
@@ -179,9 +185,9 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).1 = (φ k X).1 * (φ k Y).1)
+      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
     (hletter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).1 = P k * (Kraus.block A m) i * P k)
+      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
     (L : ℕ) (hL : 0 < L)
     (Ω : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ]
@@ -209,17 +215,17 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
   set X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ :=
     (φ k).symm ⟨P k * Y * P k, hcornerMem k Y⟩ with hX
   -- The recovered ambient matrix is `Y`.
-  have hφX : (φ k X).1 = Y := by
+  have hφX : (φ k X).val = Y := by
     rw [hX, LinearEquiv.apply_symm_apply]; exact hY
   -- The corner-embedding of `φ k`, as a linear map.
   let ψ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ] MatrixAlg D :=
     (cornerSubmodule (P k)).subtype ∘ₗ
       (φ k : Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ] cornerSubmodule (P k))
-  have hψ : ∀ Z, ψ Z = (φ k Z).1 := fun _ => rfl
+  have hψ : ∀ Z, ψ Z = (φ k Z).val := fun _ => rfl
   -- Telescoping identity per blocked word, after reindexing.
   have hbridge : ∀ σ : Fin L → (Fin m → α),
       cornerProd P A k (List.ofFn (blockFlattenEquiv m L σ))
-        = (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).1 := by
+        = (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).val := by
     intro σ
     rw [ofFn_blockFlattenEquiv]
     exact cornerProd_flatten_eq_phi_evalWord P A blocks φ hproj hshift hMul hletter k
@@ -229,7 +235,7 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
       ψ (∑ σ : Fin L → (Fin m → α),
           Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ))
         = ∑ σ : Fin L → (Fin m → α),
-            Ω k X σ • (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).1 := by
+            Ω k X σ • (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).val := by
     rw [map_sum]
     refine Finset.sum_congr rfl (fun σ _ => ?_)
     rw [map_smul, hψ]
@@ -241,7 +247,7 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
         rw [← Equiv.sum_comp (blockFlattenEquiv m L)
           (fun j => Ω k X ((blockFlattenEquiv m L).symm j) • cornerProd P A k (List.ofFn j))]
     _ = ∑ σ : Fin L → (Fin m → α),
-          Ω k X σ • (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).1 := by
+          Ω k X σ • (φ k (Kraus.evalWord (blocks k) (List.ofFn σ))).val := by
         refine Finset.sum_congr rfl (fun σ _ => ?_)
         rw [Equiv.symm_apply_apply, hbridge σ]
     _ = ψ X := by rw [← hlin, hΩ k X]
@@ -252,7 +258,8 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
 1057--1062, the `Ω`-contraction producing eq:resultprop).
 
 Given the same cyclic sector data as
-`exists_ambientCornerRightInverse_of_sectorRightInverse` and a family of inserted
+`exists_ambientCornerRightInverse_of_sectorRightInverse`, there is one lifted inverse, chosen
+before the letters `σ` and the inserted matrices, with the following property. For every family of
 matrices `X k` supported on the corner `P (k+1)`, summing the concatenated chain
 `∏_k (A_k^{σ_k} · F_{k+1}^{ρ_k})` against the lifted inverse coefficients
 collapses each repeated product `F_{k+1}` to the inserted matrix `X k`, leaving
@@ -269,19 +276,19 @@ theorem exists_cornerProd_contraction_of_sectorRightInverse
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).1 = (φ k X).1 * (φ k Y).1)
+      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
     (hletter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).1 = P k * (Kraus.block A m) i * P k)
+      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
     (L : ℕ) (hL : 0 < L)
     (Ω : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ]
         ((Fin L → (Fin m → α)) → ℂ))
     (hΩ : ∀ (k : Fin m) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       ∑ σ : Fin L → (Fin m → α),
-        Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X)
-    (σ : Fin m → α) (X : Fin m → MatrixAlg D)
-    (hXcorner : ∀ k : Fin m, P (k + 1) * X k * P (k + 1) = X k) :
+        Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X) :
     ∃ Ωhat : (k : Fin m) → MatrixAlg D → ((Fin (m * L) → α) → ℂ),
+      ∀ (σ : Fin m → α) (X : Fin m → MatrixAlg D),
+        (∀ k : Fin m, P (k + 1) * X k * P (k + 1) = X k) →
       ∑ ρ : Fin m → (Fin (m * L) → α),
           (∏ k, Ωhat (k + 1) (X k) (ρ k)) •
             (List.ofFn (fun k => cornerLetter P A k (σ k) *
@@ -290,7 +297,7 @@ theorem exists_cornerProd_contraction_of_sectorRightInverse
   obtain ⟨Ωhat, hΩhat⟩ :=
     exists_ambientCornerRightInverse_of_sectorRightInverse
       P A blocks φ hproj hshift hMul hletter L hL Ω hΩ
-  exact ⟨Ωhat,
+  exact ⟨Ωhat, fun σ X hXcorner =>
     cornerProd_contraction P A (m * L) Ωhat σ X
       (fun k => hΩhat (k + 1) (X k) (hXcorner k))⟩
 

@@ -3,12 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepMiddle
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepMiddle
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Circuit.Party.Compression.Construction
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 
 /-!
@@ -45,6 +44,8 @@ as a premise.
 Source: one-dimensional note, Part II, proof of Theorem B,
 part2b_mps_protocol.tex:594–614 and order of constants:626–632.
 -/
+
+@[expose] public section
 
 section
 

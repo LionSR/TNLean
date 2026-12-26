@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+module
+
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Module.BipartiteSumUniqueness
 import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The fixed-length intertwiner of the PGVWC07 uniqueness theorem
@@ -33,7 +36,7 @@ of sites between \(L_0\) and \(N-L_0\). The chain-combination result and the
 Kronecker intertwiner result stated before the proof then produce a nonzero
 matrix \(R\) and a scalar \(x\neq0\) with \(RC_i=x^{-1}B_iR\).
 
-The open-boundary canonical form is not yet formalized. The formal route
+The formal route does not pass through the open-boundary canonical form and
 obtains the same intertwiner chain directly: the cut vectors of the proof of
 the proposition on condition C1 (lines 911-950) are linearly independent by
 condition C1, and two linearly independent bipartite decompositions of the
@@ -47,6 +50,8 @@ docs/paper-gaps/pgvwc07_intertwiner_chain_off_by_one.tex.
 
 ## Main declarations
 
+* MPSTensor.isNBlkInjective_of_le_of_apply_ne_zero - condition C1 at one length gives it at
+  every longer length.
 * MPSTensor.leftCutVector, MPSTensor.rightCutVector - the cut vectors
   \(\lvert\Phi_{\alpha,\beta}\rangle\) and \(\lvert\Psi_{\alpha,\beta}\rangle\)
   of the proof of the proposition on condition C1.
@@ -60,6 +65,8 @@ docs/paper-gaps/pgvwc07_intertwiner_chain_off_by_one.tex.
   intertwiner \(R\) with \(RC_i=x^{-1}B_iR\), lines 1087-1095.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
@@ -67,6 +74,35 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 namespace MPSTensor
 
 variable {d D : ℕ}
+
+/-! ## Condition C1 at longer lengths -/
+
+/-- A nonzero state of positive length has a nonzero letter.
+Source: the nonzero state represented in PGVWC07, lines 1139--1169. -/
+theorem exists_apply_ne_zero_of_mpv_ne_zero {N : ℕ} (A : MPSTensor d D) (hN : 0 < N)
+    (hnonzero : ∃ σ : Fin N → Fin d, mpv A σ ≠ 0) : ∃ i, A i ≠ 0 := by
+  by_contra! hzero
+  obtain ⟨σ, hσ⟩ := hnonzero
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  exact hσ (by simp [mpv, coeff, List.ofFn_succ, hzero])
+
+/-- **Condition C1 at a length `L` gives condition C1 at every longer length**, as soon as some
+letter is nonzero. For `0 < L` the letters may be arbitrary, because a word of length `L + 1` is a
+word of length `L` followed by a letter. For `L = 0` every matrix is scalar, so a nonzero letter is
+invertible.
+Source: PGVWC07, MPSarchive.tex lines 895--919. -/
+theorem isNBlkInjective_of_le_of_apply_ne_zero {A : MPSTensor d D} {L m : ℕ}
+    (hA : ∃ i, A i ≠ 0) (hC1 : Kraus.IsNBlkInjective A L) (hLm : L ≤ m) :
+    Kraus.IsNBlkInjective A m := by
+  obtain rfl | hL := L.eq_zero_or_pos
+  · obtain ⟨i, hi⟩ := hA
+    obtain ⟨c, hc⟩ : ∃ c : ℂ, c • (1 : Matrix (Fin D) (Fin D) ℂ) = A i := by
+      have h : A i ∈ Kraus.wordSpan A 0 := (show Kraus.wordSpan A 0 = ⊤ from hC1) ▸ trivial
+      rwa [Kraus.wordSpan_zero, Submodule.mem_span_singleton] at h
+    have hc0 : c ≠ 0 := by rintro rfl; exact hi (by rw [← hc, zero_smul])
+    exact Kraus.wordSpan_eq_top_of_ge_of_isUnit A i
+      (hc ▸ isUnit_one.smul (Units.mk0 c hc0)) hC1 hLm
+  · exact Kraus.isNBlkInjective_of_le hL hC1 hLm
 
 /-! ## Cut vectors -/
 
@@ -441,7 +477,7 @@ theorem exists_intertwiner_of_kronecker_chain {B C : MPSTensor d D}
 (arXiv:quant-ph/0608197, MPSarchive.tex lines 1063-1095), for two
 representations of the same length-`N` state.
 
-Let `B` be unital with condition C1 at length `L₀`, let `2 L₀ + D⁴ ≤ N`, and
+Let `B` have a nonzero letter and condition C1 at length `L₀`, let `2 L₀ + D⁴ ≤ N`, and
 let `B` and `C` have the same length-`N` coefficients. Then there are a
 nonzero matrix `R` and a scalar `x ≠ 0` with `R C_i = x⁻¹ B_i R` for every
 physical index `i`.
@@ -454,7 +490,7 @@ intertwiner and consecutive cuts satisfy the chain relation
 is `exists_intertwiner_of_kronecker_chain` (lines 1087-1095). -/
 theorem exists_intertwiner_of_fixedLength_mpv_eq [NeZero D] {B C : MPSTensor d D}
     {L₀ N : ℕ}
-    (hB_unital : ∑ i, B i * (B i)ᴴ = 1)
+    (hB : ∃ i, B i ≠ 0)
     (hC1 : Kraus.IsNBlkInjective B L₀)
     (hN : 2 * L₀ + D ^ 4 ≤ N)
     (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ) :
@@ -474,10 +510,10 @@ theorem exists_intertwiner_of_fixedLength_mpv_eq [NeZero D] {B C : MPSTensor d D
     by_cases hj : j ≤ D ^ 4
     · have hΦ : LinearIndependent ℂ (leftCutVector B (L₀ + j)) :=
         linearIndependent_leftCutVector
-          (Kraus.wordSpan_eq_top_of_ge_of_unital _ hB_unital hC1 (by omega))
+          (isNBlkInjective_of_le_of_apply_ne_zero hB hC1 (by omega))
       have hΨ : LinearIndependent ℂ (rightCutVector B (N - (L₀ + j))) :=
         linearIndependent_rightCutVector
-          (Kraus.wordSpan_eq_top_of_ge_of_unital _ hB_unital hC1 (by omega))
+          (isNBlkInjective_of_le_of_apply_ne_zero hB hC1 (by omega))
       obtain ⟨W, hW, hWrel⟩ := exists_cutGauge_of_coeff_eq hΦ hΨ
         (fun σ τ => hlist _ (by simp only [List.length_append, List.length_ofFn]; omega))
       exact ⟨W, fun _ => ⟨hW, hWrel⟩⟩
@@ -490,7 +526,7 @@ theorem exists_intertwiner_of_fixedLength_mpv_eq [NeZero D] {B C : MPSTensor d D
     intro j hj i
     have hΦ : LinearIndependent ℂ (leftCutVector B (L₀ + j)) :=
       linearIndependent_leftCutVector
-        (Kraus.wordSpan_eq_top_of_ge_of_unital _ hB_unital hC1 (by omega))
+        (isNBlkInjective_of_le_of_apply_ne_zero hB hC1 (by omega))
     exact cutGauge_chain hΦ (hW j (by omega)).2 (hW (j + 1) (by omega)).2 i
   exact exists_intertwiner_of_kronecker_chain W (fun j hj ↦ (hW j hj).1.ne_zero) hchain
 

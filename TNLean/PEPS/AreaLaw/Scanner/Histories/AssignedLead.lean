@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
 
 /-!
 # Unconditional lead of the actual scanner
@@ -17,6 +19,8 @@ is essential because its exterior starts on the far side.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 234–242, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -52,8 +56,6 @@ theorem front_mono_succ (g r k : ℕ) (side : Bool) :
     exact Nat.le_add_right _ _
   have hd := Nat.div_le_div_right (c := S.n) hcount
   simp only [front, nominalFront]
-  have hcast : ((fillCount k side / S.n : ℕ) : ℤ) ≤
-      ((fillCount (k + 1) side / S.n : ℕ) : ℤ) := by exact_mod_cast hd
   omega
 
 omit [Fintype V] [DecidableEq V] in

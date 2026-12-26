@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.Convex.Between
 
 /-!
 # Contacts between triangles and runs of one cell fan
@@ -31,13 +31,9 @@ Manuscript file:
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
 
-namespace TNLean.PEPS.AreaLaw.Geometry
+@[expose] public section
 
-private theorem whole_start_ne_end (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
-    (s : Fin 4) :
-    cellFanStart o ℓ z (fun _ ↦ false) ⟨s, 0⟩ ≠
-      cellFanEnd o ℓ z (fun _ ↦ false) ⟨s, 0⟩ := by
-  exact (cellFan_elementary_geometry o ℓ z (fun _ ↦ false) ⟨s, 0⟩).1
+namespace TNLean.PEPS.AreaLaw.Geometry
 
 private theorem whole_common_point (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (s t : Fin 4) (hst : s ≠ t) {x : ℝ × ℝ}
@@ -64,7 +60,6 @@ private theorem whole_common_point (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   have hY : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + 2 ^ ℓ * (z.2 + 1) := by
-    have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   fin_cases s <;> fin_cases t <;> norm_num at hst
   all_goals norm_num at hsa hsb hta htb
@@ -94,7 +89,7 @@ private theorem whole_end_of_mem_elementary (o : ℝ × ℝ) (ℓ : ℕ)
     ⟨_, ha, hb⟩ | ⟨_, ha, hm⟩ | ⟨_, hm, hb⟩
   · exact hb
   · rw [ha, hm] at hx
-    exact False.elim ((sbtw_midpoint_of_ne ℝ (whole_start_ne_end o ℓ z i.1)).not_swap_right
+    exact False.elim ((sbtw_midpoint_of_ne ℝ (whole_endpoints_ne o ℓ z i.1)).not_swap_right
       (mem_segment_iff_wbtw.mp hx))
   · exact hb
 
@@ -108,7 +103,7 @@ private theorem whole_start_of_mem_elementary (o : ℝ × ℝ) (ℓ : ℕ)
   · exact ha
   · exact ha
   · rw [hm, hb] at hx
-    exact False.elim ((sbtw_midpoint_of_ne ℝ (whole_start_ne_end o ℓ z i.1)).not_swap_left
+    exact False.elim ((sbtw_midpoint_of_ne ℝ (whole_endpoints_ne o ℓ z i.1)).not_swap_left
       (mem_segment_iff_wbtw.mp hx))
 
 private theorem distinct_side_inter (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
@@ -350,7 +345,7 @@ theorem finiteCover_frontier_subset {ι : Type*} [Finite ι]
 
 /-- An actual fan triangle is a closed finite convex hull.
 Auxiliary to area-law Section 11, `prop:two-families`, lines 308–316 and 545–559. -/
-private theorem fan_polygon_isClosed (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
+theorem fan_polygon_isClosed (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :
     IsClosed (cellFanPolygon o ℓ z split i).region := by
   change IsClosed (convexHull ℝ {cellFanCenter o ℓ z,

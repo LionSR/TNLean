@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # Majumdar-Ghosh: the ground space of the parent Hamiltonian
@@ -67,6 +70,8 @@ and \(X=0\) on odd rings.
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix product state representations*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -260,6 +265,26 @@ private lemma majumdarGhosh_coords_of_mem {v : NSiteSpace (Fin 2) 3}
   rw [majumdarGhosh_groundSpace_three_eq_eigenspace, Module.End.mem_eigenspace_iff] at hv
   exact (majumdarGhoshTerm_eigen_iff_coords v).mp hv
 
+private lemma majumdarGhoshTensor_eq_offDiagonal (a : Fin 2) :
+    majumdarGhoshTensor a = !![0, ![1, 0] a, ![0, 1] a; ![0, -Complex.invSqrtTwo] a, 0, 0;
+      ![Complex.invSqrtTwo, 0] a, 0, 0] := by
+  fin_cases a <;> rfl
+
+/-- The trace of four matrices supported on the off-diagonal blocks of sizes one and two
+against a block-diagonal matrix. -/
+private lemma trace_offDiagonal_four (p q r s : Fin 2 → ℂ) (x u v y z : ℂ) (a b c e : Fin 2) :
+    Matrix.trace (!![0, p a, q a; r a, 0, 0; s a, 0, 0] *
+      (!![0, p b, q b; r b, 0, 0; s b, 0, 0] * (!![0, p c, q c; r c, 0, 0; s c, 0, 0] *
+        (!![0, p e, q e; r e, 0, 0; s e, 0, 0] * !![x, 0, 0; 0, u, v; 0, y, z])))) =
+      (p a * r b + q a * s b) * (p c * r e + q c * s e) * x +
+        (p b * r c + q b * s c) *
+          (r a * (p e * u + q e * y) + s a * (p e * v + q e * z)) := by
+  simp only [Matrix.trace_fin_three, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
+    Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const,
+    Matrix.tail_cons]
+  ring
+
 /-- The intersection property at three sites, by a computation on the sixteen
 coordinates of a four-site vector. -/
 private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1)}
@@ -278,27 +303,13 @@ private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1
   rw [Matrix.eq_vecCons_fin_four σ]
   generalize σ 0 = a, σ 1 = b, σ 2 = c, σ 3 = e
   rw [groundSpaceMap_four_apply]
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-    simp only [Fin.zero_eta, Fin.mk_one, majumdarGhoshTensor, Matrix.trace_fin_three,
-      Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
-      Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons]
-  · linear_combination -hL0a
-  · linear_combination -hL1a
-  · linear_combination hL1a - hR0c + (-2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![0, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination -hR0d + (-2*ψ ![0, 0, 1, 1] - 2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hR0b
-  · linear_combination -hL0c - hL1a + hR0c
-  · linear_combination -hL1c + hR0d + (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hL0d + (-2*ψ ![0, 1, 1, 0] - 2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination -hL1d + hR0b + (-2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination -hL0b
-  · linear_combination -hL1b
+  simp only [majumdarGhoshTensor_eq_offDiagonal]
+  rw [trace_offDiagonal_four]
+  have h01 : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
+  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;>
+    rcases h01 c with rfl | rfl <;> rcases h01 e with rfl | rfl <;>
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  all_goals grind
 
 /-- The intersection property from four sites on: the overlap comparison of
 the two restrictions is decided by graded injectivity at \(M-1\ge3\) sites,
@@ -350,7 +361,7 @@ local space \(\mathcal G_N\). -/
 theorem majumdarGhosh_chainGroundSpace_le_groundSpace {N : ℕ} (hN3 : 3 ≤ N) :
     chainGroundSpace majumdarGhoshTensor 3 N ≤ groundSpace majumdarGhoshTensor N :=
   chainGroundSpace_le_of_local_le_restriction_intersection_submodules _
-    (groundSpace majumdarGhoshTensor) (by omega) (by norm_num) hN3 le_rfl
+    (groundSpace majumdarGhoshTensor) (by norm_num) hN3 le_rfl
     fun _ hM => majumdarGhosh_groundSpace_intersection hM
 
 /-! ### Closing the ring -/
@@ -367,7 +378,7 @@ private lemma majumdarGhosh_exists_intertwine {n : ℕ} (hn : 3 ≤ n)
       groundSpaceMap majumdarGhoshTensor (n + 1) Y =
         cyclicTranslateState (⟨n, by omega⟩ : Fin (n + 1)) ψ ∧
       ∀ a : Fin 2, X * majumdarGhoshTensor a = majumdarGhoshTensor a * Y := by
-  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor (by omega)
+  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor
     (by omega) (⟨n, by omega⟩ : Fin (n + 1)) hψ
   obtain ⟨Y, hYpar, hY⟩ :=
     majumdarGhosh_exists_parity_rep (majumdarGhosh_chainGroundSpace_le_groundSpace (by omega) hT)
@@ -457,7 +468,8 @@ theorem majumdarGhosh_ker_parentHamiltonian_eq_span {N : ℕ} (hN : Even N) (hN4
     LinearMap.ker (Matrix.toLin' (parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian) =
       Submodule.span ℂ {pairCoveringEven majumdarGhoshSinglet,
         pairCoveringOdd majumdarGhoshSinglet} := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+  have : NeZero N := ⟨by omega⟩
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_span hN hN4]
 
 /-- Project result: on an even ring of \(N\ge4\) sites the two singlet coverings
@@ -527,7 +539,7 @@ theorem majumdarGhosh_chainGroundSpace_eq_bot_of_odd {N : ℕ} (hN : Odd N) (hN5
   obtain ⟨X, hXpar, hX⟩ :=
     majumdarGhosh_exists_parity_rep (majumdarGhosh_chainGroundSpace_le_groundSpace (by omega) hψ)
   obtain ⟨Y, hYpar, hY, hXY⟩ := majumdarGhosh_exists_intertwine (by omega) hψ hXpar hX
-  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor (by omega)
+  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor
     (by omega) (⟨n, by omega⟩ : Fin (n + 1)) hψ
   obtain ⟨Z, -, -, hYZ⟩ := majumdarGhosh_exists_intertwine (by omega) hT hYpar hY
   rw [hN.neg_one_pow] at hXpar hYpar

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # A normalized matrix product state in the final viable span
@@ -18,6 +23,8 @@ Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim `c:2
 lines 520--527, and the final cut of the induction, lines 652--678. The finite-span
 argument is algebraic and does not use an independent area-law approximation theorem.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open ManyBody (interval)
@@ -46,7 +53,7 @@ theorem isOpenMPS_leftChain_of_mem_span {L q i b : ℕ}
       rfl
     rw [hzero, Matrix.rank_zero]
     exact Nat.zero_le _
-  · have hcard : 1 ≤ S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hEmpty)
+  · have hcard : 1 ≤ S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hEmpty)
     have hprod : 1 ≤ S.card * max 1 b := by
       simpa only [one_mul] using Nat.mul_le_mul hcard (le_max_left 1 b)
     simpa only [IsLeftOpenMPS, max_eq_right hprod] using

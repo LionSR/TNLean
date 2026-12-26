@@ -18,22 +18,25 @@ the computational basis labelled by the configurations of the chain. A local
 circuit is a product of layers of unitaries on disjoint pairs of neighbouring
 sites of the chain closed into a ring \cite{Malz2024Preparation}, or more
 generally on disjoint bonds of a geometry such as the edges of a lattice
-\cite{Piroli2021LOCC}. A circuit of depth $T$ enlarges the set of sites on
-which an operator acts by at most $T$ steps along the bonds, on the ring by at
-most $T$ sites on each side, so a state that it prepares from a product state
-has no connected correlations beyond distance $2T$, and every unitary on a bounded
-number of sites is a product of a bounded number of gates on neighbouring
-sites. Measurements in the computational basis, followed by corrections on
-single sites chosen from all the outcomes \cite{Piroli2021LOCC}, prepare
-GHZ-type states in constant depth, teleport sites along chains of neighbouring
-pairs, and apply gates on pairs of distant sites or of distant registers in
-constant depth. Circuits of channels on neighbouring pairs, with ancillas
-attached and discarded site by site, obey the same light cone.
-This chapter treats unitary circuits;
-Chapters~\ref{ch:circuits_measurements}--\ref{ch:circuits_lieb_robinson} treat
-measurements and long-range gates, circuits of channels, and Lieb--Robinson
-bounds. Chapter~\ref{ch:log_depth_preparation} applies these results to the
-preparation of matrix product states.
+\cite{Piroli2021LOCC}. The theory of such circuits, with or without
+measurements, of circuits of local channels, and of Lieb--Robinson bounds is
+developed in the companion volume~\cite{QICLean2026Blueprint}; here are the notions and
+results that Chapter~\ref{ch:log_depth_preparation} and the following chapters use.
+
+\begin{tntensors}
+    \tndeclare{B}{gate, gray}
+    \tndeclare{\alpha}{end, blue}
+    \tndeclare{U^{[k]},U^{[k+1]}}{gate, gray}          % a site and the ancilla, the site in |0>
+    \tndeclare{P_m,P_m^\dagger}{gate, green}           % a generalized Pauli matrix
+    \tndeclare[circuit]{O_x,O_y}{op, red}
+    \tndeclare[circuit]{U}{op, gray, tall=6}
+    \tndeclare[circuit]{v_{m,1},v_{m,2},v_{m,3},v_{m,4},v_{m,5},v_{m,6}}{op, green}
+    \tndeclare[circuit]{F}{op, yellow}
+    \tndeclare[circuit]{G_{1,h},G_{2,h},G_{1,h'},G_{2,h'}}{op, tall=2}
+    \tndeclare[circuit]{V_m,V_{m'}}{op, green, tall=3}
+    \tndeclare[circuit]{u}{op, red, tall=2}
+    \tndefine{\g}{ : op, gray, wide=2, label=none }                % a gate on a bond
+\end{tntensors}
 
 \section{Operators on sets of sites and local circuits}
 \label{sec:qc_local_circuits}
@@ -48,43 +51,32 @@ preparation of matrix product states.
     \leanok
     A \emph{bond geometry} on a finite site set $I$ is a family $(B_b)_{b\in\beta}$ of subsets $B_b\subseteq I$. An operator on $(\C^d)^{\otimes I}$ \emph{acts on} $X\subseteq I$ if it lies in $\mathcal A_X=\MN{d}^{\otimes X}\otimes\mathbb 1_{I\setminus X}=\operatorname{span}\{\bigotimes_{i\in I}m_i:m_i=\mathbb 1\text{ for }i\notin X\}$. A \emph{layer} is a product of unitaries on pairwise disjoint bonds and of one-site unitaries on the remaining sites; it has depth $1$ if it contains a gate on a bond and depth $0$ otherwise. A \emph{local circuit of depth $T$} is a product $U=W_k\cdots W_1$ of layers of total depth at most $T$, and a state $\ket\psi$ is \emph{prepared in depth $T$} if $\ket\psi=U\bigotimes_{i\in I}\ket{v_i}$.
 
+    A state prepared in depth $2$ on twelve sites of a chain, read upward:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & \g & & \g & & \g & & \g & & \g & & \\ \g & & \g & & \g & & \g & & \g & & \g & \\
+                |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle & |v_8\rangle & |v_9\rangle & |v_{10}\rangle & |v_{11}\rangle & |v_{12}\rangle } \]
+    \end{tnmath}
+
     On the $N$-site chain $I=\{1,\dots,N\}$, the ring bonds are $\{k,k+1\}\pmod N$ ($\{1\}$ for $N=1$), the open-chain bonds are $\{k,k+1\}$ ($1\le k<N$), and graph bonds are the edges~\cite{Piroli2021LOCC}.
 \end{definition}
 
-\begin{lemma}[Matrix entries of a supported operator]
-    \label{thm:area_law_supported_identity}
-    \lean{ManyBody.mem_supportedOperators_iff,
-        ManyBody.supportedOperators_toSubmodule_eq_span}
-    \leanok
-    \uses{def:qc_local_circuit,thm:peps_region_site_embedding}
-    Let $I$ be a finite set, $q\in\mathbb N$, $S\subseteq I$, and $\mathcal C=\{0,\ldots,q-1\}^I$. A matrix $A\in\C^{\mathcal C\times\mathcal C}$ belongs to $\mathcal A_S=\operatorname{span}\{\bigotimes_{i\in I}m_i:m_i=\mathbb 1\text{ for }i\notin S\}$ if and only if:
-    \begin{enumerate}
-        \item $\sigma|_{S^c}\ne\tau|_{S^c}\implies A_{\sigma\tau}=0$;
-        \item $\sigma|_S=\sigma'|_S,\,\tau|_S=\tau'|_S,\,\sigma|_{S^c}=\tau|_{S^c},\,\sigma'|_{S^c}=\tau'|_{S^c}\implies A_{\sigma\tau}=A_{\sigma'\tau'}$.
-    \end{enumerate}
-    This characterizes the support condition of~\cite[Lemma~3.1]{OpenAI2026AreaLaw}, \texttt{02-initial.tex}, line~39.
-    For a matrix $K$ on $S$, placement along the inclusion $S\hookrightarrow I$
-    is the local lift $K\otimes\mathbb 1_{S^c}$ in the corresponding tensor
-    coordinates. This identity includes empty regions and zero local dimension.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:qc_local_circuit}
-    Every generator $A=\bigotimes_i m_i$ ($m_i=\mathbb 1$ for $i\notin S$) has entries
-    \begin{align}
-        A_{\sigma\tau}
-         & =\prod_{i\in S}(m_i)_{\sigma_i\tau_i}
-        \prod_{i\notin S}\delta_{\sigma_i\tau_i},\notag
-    \end{align}
-    satisfying (1)--(2), which pass to linear combinations. Conversely, if $\mathcal C=\varnothing$ then $A=0$; otherwise fix $\rho\in\mathcal C$ and set $K_{ab}=A_{a\rho,\,b\rho}$ for $a,b\in\{0,\dots,q-1\}^S$, where $a\rho|_S=a$ and $a\rho|_{S^c}=\rho|_{S^c}$. By (1)--(2),
-    \begin{align}
-        A_{\sigma\tau}
-         & =K_{\sigma|_S\,\tau|_S}\,\delta_{\sigma|_{S^c}\,\tau|_{S^c}},\notag \\
-        A
-         & =\sum_{a,b}K_{ab}\,(e_{ab}\otimes\mathbb 1)
-        =\sum_{a,b}K_{ab}\Bigl(\bigotimes_{i\in S}e_{a_ib_i}\otimes\bigotimes_{i\notin S}\mathbb 1\Bigr)\in\mathcal A_S.\notag
-    \end{align}
-\end{proof}
+A circuit of depth $T$ enlarges the set of sites on which an operator acts by at
+most $T$ steps along the bonds, on the ring by at most $T$ sites on each side
+(Theorem~\cite[``Light cone of a circuit of depth $T$'']{QICLean2026Blueprint}
+and Lemma~\cite[``Neighbourhoods on the ring'']{QICLean2026Blueprint}). A state that it
+prepares from a product state therefore has no connected correlations beyond
+distance $2T$
+(Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}):
+the gates on which two distant observables depend are disjoint, and start from
+different factors of the product state,
+\begin{tnmath}
+    \[ \circuit[upward]{ & & & O_x & & & & & O_y & & & \\ & \g & & \g & & \g & & \g & & \g & & \\ \g & & \g & & \g & & \g & & \g & & \g & \\
+            |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle & |v_8\rangle & |v_9\rangle & |v_{10}\rangle & |v_{11}\rangle & |v_{12}\rangle \\
+            : region \past O_x \\ : region, blue \past O_y } \]
+\end{tnmath}
+Every unitary on a bounded number of sites is a product of a bounded number of
+gates on neighbouring sites
+(Theorem~\cite[``Gates on windows through neighbouring gates'']{QICLean2026Blueprint}).
 
 \begin{definition}[Pairing local coordinates]
     \label{def:qc_site_pair_coordinates}
@@ -93,288 +85,237 @@ preparation of matrix product states.
     For a finite site set $I$ and integers $d,e\ge0$, the sitewise bijection $(a,b)\mapsto ea+b$ from $\{0,\dots,d-1\}\times\{0,\dots,e-1\}$ to $\{0,\dots,de-1\}$ induces a configuration bijection $p\colon\{0,\dots,d-1\}^I\times\{0,\dots,e-1\}^I\xrightarrow{\sim}\{0,\dots,de-1\}^I$.
 \end{definition}
 
-\begin{lemma}[Support of a tensor product on paired sites]
-    \label{thm:qc_site_pair_tensor_support}
-    \lean{ManyBody.reindex_kronecker_mem_supportedOperators,
-        ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators}
-    \leanok
-    \uses{def:qc_local_circuit,def:qc_site_pair_coordinates}
-    As in~\cite{OpenAI2026PolynomialPEPS}, \texttt{02-information.tex}, lines 416--424 and 513--524, if $A$ on $(\C^d)^{\otimes I}$ is supported on $S\subseteq I$ and $B$ on $(\C^e)^{\otimes I}$ is supported on $T\subseteq I$, then $A\otimes B$ reindexed by $p$ is supported on $S\cup T$ in $(\C^{de})^{\otimes I}$.
-\end{lemma}
-\begin{proof}\leanok
-    By bilinearity, for $A=\bigotimes_i A_i$ ($A_i=\mathbb 1$ outside $S$) and $B=\bigotimes_i B_i$ ($B_i=\mathbb 1$ outside $T$), reindexing by $p$ identifies $A\otimes B$ with $\bigotimes_i(A_i\otimes B_i)$, where $A_i\otimes B_i=\mathbb 1$ for $i\notin S\cup T$.
-\end{proof}
-
-\begin{definition}[Light cone of a bond geometry]
-    \label{def:qc_light_cone_geometry}
-    \uses{def:qc_local_circuit}
-    \lean{QuantumCircuit.Geometry.neighbourhood,
-        ManyBody.IsGraphSeparated, QuantumCircuit.Geometry.graph}
-    \leanok
-    For a bond geometry $(B_b)_{b\in\beta}$ on $I$ and $X\subseteq I$, the \emph{one-step neighbourhood} is $\mathcal N_1(X)=X\cup\bigcup_{B_b\cap X\ne\varnothing}B_b$, and the \emph{light cone of radius $r$} is the $r$-fold iterate $\mathcal L_r(X)=\mathcal N_1^r(X)$. On the ring, the $r$-neighbourhood of $X$ is $\{i+m\pmod N:i\in X,\,|m|\le r\}$, and $X,Y$ are separated by $s$ if $d_{\rm ring}(X,Y)>s$. On a graph, bonds are edges and distance is the path metric $d_G$~\cite{Piroli2021LOCC}.
-\end{definition}
-
-\begin{lemma}[Light cones of the ring, the open chain and a graph]
-    \label{lem:qc_light_cone_geometries}
-    \uses{def:qc_light_cone_geometry}
-    \lean{QuantumCircuit.Geometry.neighbourhood_ring,
-        QuantumCircuit.Geometry.iterate_neighbourhood_ring, ManyBody.graphNeighborhood_succ,
-        ManyBody.IsGraphSeparated.disjoint_graphNeighborhood,
-        QuantumCircuit.Geometry.iterate_neighbourhood_pathGraph_subset,
-        QuantumCircuit.Geometry.disjoint_iterate_neighbourhood_pathGraph,
-        QuantumCircuit.Geometry.iterate_neighbourhood_graph,
-        QuantumCircuit.Geometry.iterate_neighbourhood_graph_subset_dist,
-        QuantumCircuit.Geometry.disjoint_iterate_neighbourhood_graph,
-        QuantumCircuit.Geometry.disjoint_iterate_neighbourhood_graph_of_dist,
-        Function.iterate_add_apply}
-    \leanok
-    For every bond geometry, $\mathcal L_s(\mathcal L_r(X))=\mathcal L_{r+s}(X)$. Furthermore:
-    \begin{enumerate}
-        \item On the ring ($N\ge1$), $\mathcal L_r(X)=\{i+m\pmod N:i\in X,\,|m|\le r\}$.
-        \item On the open chain, $\mathcal L_r(X)\subseteq\{j:|j-i|\le r\text{ for some }i\in X\}$.
-        \item On a graph $G$, $\mathcal L_r(X)\subseteq\{v:d_G(v,X)\le r\}$.
-    \end{enumerate}
-    In each case, $d(X,Y)>2r\implies\mathcal L_r(X)\cap\mathcal L_r(Y)=\varnothing$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since $\mathcal L_r=\mathcal N_1^r$, $\mathcal L_s(\mathcal L_r(X))=\mathcal L_{r+s}(X)$. On the ring, the bonds meeting $i\in X$ are $\{i-1,i\}$ and $\{i,i+1\}$, so $\mathcal N_1(X)=\{i+m:|m|\le1\}$, and induction on $r$ gives (1). Items (2)--(3) and disjointness for $d(X,Y)>2r$ follow by induction on $r$ and the triangle inequality.
-\end{proof}
-
-\begin{lemma}[Light cone of a local circuit]
-    \label{lem:qc_light_cone}
-    \uses{def:qc_local_circuit,def:qc_light_cone_geometry,lem:qc_light_cone_geometries}
-    \lean{QuantumCircuit.IsUnitaryCircuit.conjTranspose_mul_mul_mem_supportedOperators_graphNeighborhood_cycleGraph,
-        QuantumCircuit.IsUnitaryCircuit.conjTranspose_mul_mul_mem_supportedOperators,
-        QuantumCircuit.UnitaryCircuit.conjTranspose_mul_mul_mem_supportedOperators_lightCone,
-        QuantumCircuit.UnitaryCircuit.conjTranspose_mul_mul_mem_supportedOperators}
-    \leanok
-    As in~\cite[Theorem~1]{Malz2024Preparation}, if $U$ is a local circuit of depth $T$ on a bond geometry and $Z\in\mathcal A_X$, then $U^\dagger ZU\in\mathcal A_{\mathcal L_T(X)}$ (on the ring, within ring distance $T$ of $X$).
-\end{lemma}
-\begin{proof}
-    \leanok
-    By induction on $T$ using Lemma~\ref{lem:qc_light_cone_geometries}, it suffices to treat a single layer $W=HG$, where $G$ is the product of gates on bonds meeting $X$ and $H$ is the product of the remaining gates. Since $H\in\mathcal A_{X^c}$ is unitary, $[H,Z]=0$, so $W^\dagger ZW=G^\dagger ZG\in\mathcal A_{\mathcal N_1(X)}$.
-\end{proof}
-
-\begin{lemma}[No connected correlations beyond the light cone]
-    \label{lem:qc_light_cone_correlations}
-    \uses{lem:qc_light_cone}
-    \lean{QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq_of_isGraphSeparated,
-        QuantumCircuit.IsPreparedInDepth.dotProduct_mul_mul_of_isGraphSeparated,
-        QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq,
-        QuantumCircuit.IsPreparedInDepth.dotProduct_mul_mul,
-        QuantumCircuit.star_productVector_dotProduct_piKronecker_mulVec}
-    \leanok
-    Following~\cite[Theorem~1]{Malz2024Preparation}, let $\ket\psi$ be prepared in depth $T$, and let $Z\in\mathcal A_X$, $Z'\in\mathcal A_{X'}$ with $\mathcal L_T(X)\cap\mathcal L_T(X')=\varnothing$ (e.g., $d_{\rm ring}(X,X')>2T$). Then
-    \begin{align}
-        \bra{\psi}ZZ'\ket{\psi}\braket{\psi}{\psi}
-         & =\bra{\psi}Z\ket{\psi}\bra{\psi}Z'\ket{\psi},\notag
-    \end{align}
-    and $\bra{\psi}ZZ'\ket{\psi}=\bra{\psi}Z\ket{\psi}\bra{\psi}Z'\ket{\psi}$ when $\braket{\psi}{\psi}=1$. On any product vector $\ket\pi=\bigotimes_i\ket{v_i}$, $\bra\pi\bigotimes_i m_i\ket\pi=\prod_i\bra{v_i}m_i\ket{v_i}$ and $\bra\pi AB\ket\pi\braket\pi\pi=\bra\pi A\ket\pi\bra\pi B\ket\pi$ for $A,B$ on disjoint supports.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Write $\ket\psi=U\ket\pi$ with $\ket\pi=\bigotimes_i\ket{v_i}$. By Lemma~\ref{lem:qc_light_cone}, $A=U^\dagger ZU\in\mathcal A_{\mathcal L_T(X)}$ and $B=U^\dagger Z'U\in\mathcal A_{\mathcal L_T(X')}$ have disjoint supports. For product generators $A=\bigotimes_i m_i$ and $B=\bigotimes_i m'_i$ with disjoint supports, at least one of $m_i,m'_i$ is $\mathbb 1$ at each site $i$, so $\bra\pi AB\ket\pi\braket\pi\pi=\prod_i\bra{v_i}m_im'_i\ket{v_i}\braket{v_i}{v_i}=\bra\pi A\ket\pi\bra\pi B\ket\pi$, which extends by bilinearity.
-\end{proof}
-
-\begin{lemma}[Inverses and series composition of local circuits]
-    \label{lem:qc_circuit_inverse_composition}
-    \uses{def:qc_local_circuit}
-    \lean{QuantumCircuit.Layer.adjoint, QuantumCircuit.UnitaryCircuit.adjoint,
-        QuantumCircuit.UnitaryCircuit.op_adjoint, QuantumCircuit.UnitaryCircuit.depth_adjoint,
-        QuantumCircuit.UnitaryCircuit.comp, QuantumCircuit.UnitaryCircuit.op_comp,
-        QuantumCircuit.UnitaryCircuit.depth_comp,
-        QuantumCircuit.IsUnitaryCircuit.mem_unitaryGroup,
-        QuantumCircuit.IsUnitaryCircuit.conjTranspose,
-        QuantumCircuit.IsUnitaryCircuit.mul}
-    \leanok
-    For a layer $W=\prod_k g_k$, replacing each gate $g_k$ by $g_k^\dagger$ on the same bond implements $W^\dagger$ (and likewise on any bond subset). If $U=W_T\cdots W_1$ has depth $T$ and $U'=W'_{T'}\cdots W'_1$ has depth $T'$, then $U$ is unitary, $U^\dagger=W_1^\dagger\cdots W_T^\dagger$ has depth $T$, and $U'U=W'_{T'}\cdots W'_1 W_T\cdots W_1$ has depth $T+T'$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Gates on disjoint bonds commute, so $(\prod_k g_k)^\dagger=\prod_k g_k^\dagger$, $(W_T\cdots W_1)^\dagger=W_1^\dagger\cdots W_T^\dagger$, and concatenating layer lists multiplies the circuit operators and adds their depths.
-\end{proof}
-
-\begin{lemma}[Preparation from the all-zero state]
-    \label{lem:qc_preparation_from_zero}
-    \uses{def:qc_local_circuit}
-    \lean{QuantumCircuit.piKronecker_mulVec_productVector,
-        Matrix.exists_mem_unitaryGroup_eq_smul_mulVec_single,
-        QuantumCircuit.productVector_pi_smul,
-        QuantumCircuit.exists_prod_eq_smul_piKronecker_mulVec,
-        QuantumCircuit.IsUnitaryCircuit.piKronecker,
-        QuantumCircuit.IsPreparedInDepth.exists_eq_smul_mulVec_prod_single}
-    \leanok
-    Let $d\ge1$. On any finite site set, $(\bigotimes_i m_i)(\bigotimes_i\ket{v_i})=\bigotimes_i m_i\ket{v_i}$ and $\bigotimes_i c_i\ket{v_i}=(\prod_i c_i)\bigotimes_i\ket{v_i}$. Every nonzero $\ket v\in\C^d$ equals $c\,u\ket 0$ ($c\ne0$, $u\in\mathrm U(d)$), every nonzero product vector equals $c(\bigotimes_i u_i)\ket{0\cdots0}$, $\bigotimes_i u_i$ is one layer of one-site unitaries, of depth $0$, and every nonzero vector prepared in depth $T$ equals $c\,U\ket{0\cdots0}$ for a local circuit $U$ of depth $T$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:qc_circuit_inverse_composition}
-    Factoring $\ket{v_i}=c_iu_i\ket0$ gives $\bigotimes_i\ket{v_i}=(\prod_i c_i)(\bigotimes_i u_i)\ket{0\cdots0}$. The product $\bigotimes_i u_i$ is a layer without gates on bonds, of depth $0$, and Lemma~\ref{lem:qc_circuit_inverse_composition} gives depth $T$.
-\end{proof}
-
-\begin{lemma}[Operators placed on sets of sites]
-    \label{lem:qc_placed_operators}
-    \lean{ManyBody.placeAlong, ManyBody.placeAlong_apply, ManyBody.placeAlong_placeAlong,
-        ManyBody.placeAlong_piKronecker,
-        ManyBody.commute_placeAlong_of_disjoint,
-        QuantumCircuit.noncommProd_placeAlong_apply}
-    \leanok
-    \uses{def:qc_local_circuit}
-    For an injective map $e\colon J\to I$ between finite site sets and $X$ on $(\C^d)^{\otimes J}$, the \emph{placed operator} $\operatorname{embed}_e(X)$ has entries
-    \begin{align}
-        \operatorname{embed}_e(X)_{x,y}
-         & =\begin{cases}X_{x\circ e,\,y\circ e},&\text{if }x|_{I\setminus e(J)}=y|_{I\setminus e(J)},\\0,&\text{otherwise.}\end{cases}\notag
-    \end{align}
-    For an injective $f\colon I\hookrightarrow K$, $\operatorname{embed}_e(\bigotimes_{j\in J}m_j)$ has factor $m_j$ at $e(j)$ and $\mathbb 1$ outside $e(J)$, and $\operatorname{embed}_f(\operatorname{embed}_e(X))=\operatorname{embed}_{f\circ e}(X)$. If $\{e_k\colon J_k\hookrightarrow I\}_{k\in K}$ have pairwise disjoint ranges, the operators $\operatorname{embed}_{e_k}(X_k)$ commute and
-    \begin{align}
-        \Bigl(\prod_{k\in K}\operatorname{embed}_{e_k}(X_k)\Bigr)_{x,y}
-         & =\begin{cases}\prod_{k\in K}(X_k)_{x\circ e_k,\,y\circ e_k},&\text{if }x|_{I\setminus\bigcup_k e_k(J_k)}=y|_{I\setminus\bigcup_k e_k(J_k)},\\0,&\text{otherwise.}\end{cases}\notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    The composition rule follows from $x|_{(f\circ e)(J)^c}=y|_{(f\circ e)(J)^c}\iff x|_{f(I)^c}=y|_{f(I)^c}$ and $(x\circ f)|_{e(J)^c}=(y\circ f)|_{e(J)^c}$. Disjoint ranges give commuting supports, and induction on $K$ collapses the intermediate matrix-product sum to the unique configuration matching the output on the new range and the input elsewhere.
-\end{proof}
-
-\begin{lemma}[Norm under placement on additional sites]
-    \label{lem:qc_placement_norm}
-    \lean{ManyBody.norm_placeAlong_le}
-    \leanok
-    Let $e:J\hookrightarrow I$ be an injection of finite site sets, and
-    let $X$ be a matrix on $(\C^q)^{\otimes J}$. Placing $X$ on these
-    sites and acting as the identity elsewhere gives a matrix $\iota_e(X)$
-    satisfying $\|\iota_e(X)\|\leq\|X\|$ in the Hilbert-space operator norm.
-    Empty configuration spaces are included.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:qc_placed_operators}
-    Placement preserves multiplication, addition, complex scalars and
-    adjoints. It is therefore a nonunital star-algebra homomorphism
-    between complex C-star algebras, and is contractive.
-\end{proof}
-
-\begin{lemma}[Operators supported on a set of sites]
-    \label{thm:qc_supported_operator_placement}
-    \lean{ManyBody.exists_eq_placeAlong_of_mem_supportedOperators}
-    \leanok
-    \uses{def:qc_local_circuit,lem:qc_placed_operators}
-    For any injective $e\colon\{0,\ldots,m-1\}\to\{0,\ldots,n-1\}$ ($m,n,d\ge 0$),
-    every $Z\in\operatorname{End}((\C^d)^{\otimes n})$ with
-    $\operatorname{supp}(Z)\subseteq\operatorname{im}(e)$ satisfies
-    $Z=\iota_e(X)$ for some $X\in\operatorname{End}((\C^d)^{\otimes m})$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:qc_local_circuit,lem:qc_placed_operators}
-    Writing $Z$ as a linear combination of $\bigotimes_{i<n}A_i$ with $A_i=I$
-    for $i\notin\operatorname{im}(e)$, Lemma~\ref{lem:qc_placed_operators} gives
-    $\bigotimes_{i<n}A_i=\iota_e\bigl(\bigotimes_{j<m}A_{e(j)}\bigr)$, and
-    linearity of $\iota_e$ concludes.
-\end{proof}
-
-\begin{lemma}[Products of matrices placed on disjoint windows]
-    \label{lem:qc_placed_configurations}
-    \lean{QuantumCircuit.placeCfg, QuantumCircuit.placeCfg_apply,
-        QuantumCircuit.placeCfg_comp, QuantumCircuit.placeCfg_apply_of_notMem,
-        QuantumCircuit.eq_placeCfg, QuantumCircuit.placeCfg_injective,
-        QuantumCircuit.injective_window, QuantumCircuit.disjoint_range_window,
-        QuantumCircuit.list_prod_placeAlong_placeCfg, Matrix.mul_apply_extend}
-    \leanok
-    \uses{lem:qc_placed_operators}
-    Let $d\ge1$, and let $W_1,\dots,W_n\colon\{1,\dots,m\}\to I$ be windows such that $(p,t)\mapsto W_p(t)$ is injective. For $c=(c_1,\dots,c_n)$ with $c_p\in\{0,\dots,d-1\}^m$, define $\operatorname{place}(c)\in\{0,\dots,d-1\}^I$ by $\operatorname{place}(c)(W_p(t))=c_p(t)$ and $0$ outside $\bigcup_p\operatorname{im}W_p$; then $\operatorname{place}$ is injective and fixes every configuration vanishing outside $\bigcup_p\operatorname{im}W_p$ upon restricting to $(W_p)_p$.
-    \begin{enumerate}
-        \item If $Y_p\ket{\iota_p(c_p)}=\sum_{e_p}V_p(e_p,c_p)\ket{o_p(e_p)}$ for injective maps $o_p$, then
-              \begin{align}
-                  \Bigl(\prod_{p=1}^n\operatorname{embed}_{W_p}(Y_p)\Bigr)\ket{\operatorname{place}(\iota_p(c_p))}
-                   & =\sum_{e}\Bigl(\prod_{p=1}^n V_p(e_p,c_p)\Bigr)\ket{\operatorname{place}(o_p(e_p))}.\notag
-              \end{align}
-        \item For injective $R,R'$ into a basis, if $M\ket{x_0}=\sum_a f(a)\ket{R(a)}$ and $G\ket{R(a)}=\sum_b g(a,b)\ket{R'(b)}$, then $GM\ket{x_0}=\sum_b\bigl(\sum_a g(a,b)f(a)\bigr)\ket{R'(b)}$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    Item (1) follows from the disjoint-range product formula of Lemma~\ref{lem:qc_placed_operators}, since every output with nonzero amplitude vanishes outside $\bigcup_p\operatorname{im}W_p$. Item (2) is linearity of matrix multiplication.
-\end{proof}
-
-\begin{lemma}[Circuits inside sets of sites, in series and in parallel]
-    \label{lem:qc_parallel_circuits}
-    \lean{QuantumCircuit.Layer.IsIn, QuantumCircuit.UnitaryCircuit.IsIn,
-        QuantumCircuit.IsUnitaryCircuitOn, QuantumCircuit.IsUnitaryCircuitOn.mul,
-        QuantumCircuit.IsUnitaryCircuitOn.par,
-        QuantumCircuit.IsUnitaryCircuitOn.finset_noncommProd,
-        QuantumCircuit.IsUnitaryCircuitOn.list_prod,
-        QuantumCircuit.IsGateProduct.isUnitaryCircuitOn_ring}
-    \leanok
-    \uses{def:qc_local_circuit,lem:qc_circuit_inverse_composition,lem:qc_placed_operators}
-    A layer acts \emph{inside} $R\subseteq I$ if all its bonds lie in $R$ and its one-site unitaries outside $R$ are $\mathbb 1$, and $U$ is a \emph{local circuit of depth $T$ inside $R$} if $U=W_k\cdots W_1$ with each $W_t$ acting inside $R$ and total depth at most $T$.
-    \begin{enumerate}
-        \item Series composition inside $R$ adds depths: $T$ and $T'$ give $T+T'$.
-        \item If all bonds are nonempty and $\{U_i\}_{i\in K}$ are commuting depth-$T$ circuits inside pairwise disjoint sets $R_i$, then $\prod_{i\in K}U_i$ has depth $T$ inside $\bigcup_{i\in K}R_i$.
-        \item If $e_i\colon\{1,\dots,m_i\}\hookrightarrow\Z_N$ satisfy $e_i(j+1)=e_i(j)+1$ with pairwise disjoint ranges and each $X_i$ is a product of at most $K$ nearest-neighbour unitaries on $\{1,\dots,m_i\}$, then $\prod_i\operatorname{embed}_{e_i}(X_i)$ has depth $K$ inside $\bigcup_i\operatorname{im}e_i$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    Item (1) is layer concatenation (Lemma~\ref{lem:qc_circuit_inverse_composition}). For (2), merging the $t$-th layers across $i\in K$ forms a single layer inside $\bigcup_i R_i$ because nonempty bonds in disjoint $R_i$ are disjoint. For (3), placing each of the at most $K$ gates of $X_i$ by $e_i$ gives depth at most $K$ inside $\operatorname{im}e_i$, and (2) merges them in parallel.
-\end{proof}
-
-\section{Two-site gates suffice}
-\label{sec:qc_two_site_gates}
-
-\begin{theorem}[Unitaries on a bounded number of sites]
-    \label{thm:qc_bounded_unitary_two_site_gates}
-    \uses{def:qc_local_circuit}
-    \lean{QuantumCircuit.exists_isGateProduct,
-        QuantumCircuit.isTwoLevelWord_of_det_eq_one,
-        QuantumCircuit.twoLevel_conj_quarterTwo,
-        QuantumCircuit.ctrlOp_insert_commutator,
-        QuantumCircuit.isGateProduct_of_mem_supportedOperators_pair}
-    \leanok
-    Realizing~\cite[caption of Fig.~1]{Malz2024Preparation}, for every $d\ge1$ and $n\ge2$ there exists $K$ such that every $U\in\mathrm U((\C^d)^{\otimes n})$ is a product of at most $K$ nearest-neighbour two-site unitaries on the open chain $\{1,\dots,n\}$, one-site unitaries being free.
-\end{theorem}
-\begin{proof}
-    \leanok
-    Factoring out a $d^n$-th root of $\det U$ (a $1$-site gate) reduces to $\det U=1$. Givens elimination decomposes $U$ into two-level operators $G_{ab}(g)$ ($g\in\mathrm{SU}(2)$ a rotation or diagonal phase on $\operatorname{span}\{\ket a,\ket b\}$). With $Q=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$ and distinct $a,b,c$,
-    \begin{align}
-        G_{ab}(g) & =G_{cb}(Q)^\dagger\,G_{ac}(g)\,G_{cb}(Q);
-        \label{eq:qc_two_level_quarter_turn}
-    \end{align}
-    choosing $c$ to reduce the Hamming distance $d_H(a,b)$ by $1$ reduces to $d_H(a,b)=1$, where $G_{ab}(g)=C_S(u)$ is a $1$-site gate $u=vwv^\dagger w^\dagger\in\mathrm{SU}(d)$ at $t$ controlled by $S\not\ni t$. For $s\neq t$,
-    \begin{align}
-        C_{S\cup\{s\}}(vwv^\dagger w^\dagger)
-         & =C_S(v)\,C_{\{s\}}(w)\,C_S(v^\dagger)\,C_{\{s\}}(w^\dagger),
-        \label{eq:qc_controlled_commutator}
-    \end{align}
-    which inductively reduces $|S|$ to $1$, and nearest-neighbour SWAP gates route any two-site gate $\{s,t\}$ to adjacent sites.
-\end{proof}
-
 \begin{definition}[Gates on windows of consecutive sites]
     \label{def:qc_window_gate}
     \lean{QuantumCircuit.Geometry.window, QuantumCircuit.IsGateProduct}
     \leanok
     \uses{def:qc_local_circuit}
-    Modeling the sequential-RG gates of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}, a \emph{gate on a window of $m$ sites} on $\{1,\dots,n\}$ is a unitary supported on $\{p:a\le p<\min(a+m,n+1)\}$ for some $a\in\{1,\dots,n\}$. An operator is a \emph{product of at most $K$ window-$m$ gates} if it factors into at most $K$ such gates.
+    Modeling the sequential-RG gates of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}, a \emph{gate on a window of $m$ sites} on $\{1,\dots,n\}$ is a unitary supported on $\{p:a\le p<\min(a+m,n+1)\}$ for some $a\in\{1,\dots,n\}$. An operator is a \emph{product of at most $K$ window-$m$ gates} if it is a product of at most $K$ such gates and of one-site unitaries, which are not counted.
 \end{definition}
 
-\begin{lemma}[Products of gates on windows]
-    \label{lem:qc_window_products}
-    \lean{QuantumCircuit.IsGateProduct.window_of_mem_supportedOperators,
-        QuantumCircuit.IsGateProduct.mul,
-        QuantumCircuit.IsGateProduct.place_window_two,
-        QuantumCircuit.IsGateProduct.of_window_two,
-        QuantumCircuit.isGateProduct_pathGraph_of_mem_supportedOperators_interval,
-        QuantumCircuit.IsGateProduct.of_window}
+\begin{definition}[The shift on a ring]
+    \label{def:qc_ring_shift}
+    \lean{QuantumCircuit.ringShift}
     \leanok
-    \uses{def:qc_window_gate,lem:qc_placed_operators,thm:qc_bounded_unitary_two_site_gates}
-    On the open chain of $n$ sites:
-    \begin{enumerate}
-        \item Any unitary supported on a window of $m$ consecutive sites is a window-$m$ gate.
-        \item Products of $K$ and $K'$ window-$m$ gates multiply to at most $K+K'$ window-$m$ gates.
-        \item For $n\ge2$, a window-$2$ gate is a nearest-neighbour two-site gate.
-        \item For $d\ge2$ and $m\ge1$, any product of at most $K$ window-$m$ gates is a product of at most $12\,(d^m)^5K$ nearest-neighbour two-site gates, one-site unitaries being free.
-    \end{enumerate}
-\end{lemma}
+    \uses{def:qc_local_circuit}
+    On the ring of $N$ sites with local space $\C^d$, the \emph{left shift} is the unitary $T$ with $T\ket{n_1,n_2,\dots,n_N}=\ket{n_2,\dots,n_N,n_1}$~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC}, for $N=4$
+    \begin{tnmath}
+        \[ T = \tn[up={1,2,3,4}, down={1,2,3,4}]{ : perm={2,3,4,1} & & & }\,. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[The shift with ancillas has depth two]
+    \label{thm:qc_ring_shift_ancilla_depth_two}
+    \lean{QuantumCircuit.isUnitaryCircuit_ringShift_kronecker}
+    \leanok
+    \uses{def:qc_ring_shift}
+    Place the system site $s_j$ at the site $2j$ and its ancilla $a_j$ at the site $2j+1$ of the ring of $2N$ sites. Then $T\otimes T^\dagger$ is a local circuit of depth $2$ on this ring, a product $S'S$ of two layers of swaps~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC},
+    \begin{tnmath}
+        \[ T\otimes T^\dagger = \tn[up={a_{j-1},s_j,a_j,s_{j+1},a_{j+1},s_{j+2}}, down={a_{j-1},s_j,a_j,s_{j+1},a_{j+1},s_{j+2}}]{
+                | & : perm={2,1} & & : perm={2,1} & & | \\ : perm={2,1} & & : perm={2,1} & & : perm={2,1} & \\
+                S' : brace, label=right \on (6,2)..(6,2) \\ S : brace, label=right \on (6,1)..(6,1) }\,. \]
+    \end{tnmath}
+\end{theorem}
+
 \begin{proof}
     \leanok
-    Items (1)--(2) follow from the definition. For (3), a window of length $2$ lies in $\{a',a'+1\}$ with $a'=\min(a,n-1)$. For (4), each gate is a unitary on a window of at most $m$ consecutive sites, that is, a unitary on a chain of at most $m$ sites placed on consecutive sites; by Theorem~\ref{thm:qc_bounded_unitary_two_site_gates} on that shorter chain, with the count of Lemma~\ref{thm:mpu_quantitative_unitary_synthesis}, it is a product of at most $12\,(d^m)^5$ nearest-neighbour gates.
+    Each layer consists of swaps on disjoint bonds of the ring. Along the lines the content of $s_{j+1}$ goes to $s_j$ and that of $a_{j-1}$ to $a_j$.
 \end{proof}
+
+\begin{theorem}[The shift is no circuit of depth below $N/2$]
+    \label{thm:qc_ring_shift_not_shallow}
+    \lean{QuantumCircuit.not_isUnitaryCircuit_ringShift}
+    \leanok
+    \uses{def:qc_ring_shift}
+    Let $N\ge2$ and $d\ge2$. Without ancillas, the left shift on the ring of $N$ sites is not a local circuit of depth $\ell$ for any $\ell$ with $2\ell<N$~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The source deduces this from the index theory of quantum cellular automata. The proof here counts supports instead. Lift a circuit $U$ of depth $\ell$ to an open chain of $2N$ sites, two copies of the ring cut at one bond. Conjugation by the lift enlarges the support of an operator near the start of the chain by at most $\ell$ sites; away from the cut it acts as conjugation by $U$. If $U=T$, the latter moves every site one step to the left. Together these map the operators on the first $2\ell+1$ sites of the chain into the operators on the first $2\ell$ sites. A unitary conjugation is injective, and the first algebra has the larger dimension, a contradiction.
+\end{proof}
+
+\section{Circuits of local channels}
+\label{sec:qc_channels}
+
+Circuits of channels on neighbouring pairs, with ancillas attached and
+discarded site by site, obey the same light cone
+(Theorem~\cite[``Light cones of protocols on the ring'']{QICLean2026Blueprint}).
+Two conventions of \cite{Piroli2021LOCC} have to be distinguished. If the gates
+between sites act on sites enlarged by ancillas of arbitrary dimension, the
+depth is not comparable with the depth of circuits whose gates between sites
+act on physical registers of fixed dimension
+(Theorem~\cite[``Port-depth separation for unbounded local dimensions'']{QICLean2026Blueprint}).
+Protocols with uniformly bounded local dimensions compile into the fixed-block
+protocols $\mathrm{QCcc}$ on physical registers of fixed dimension
+(Theorem~\cite[``Fixed-block port-ring simulation of bounded protocols'']{QICLean2026Blueprint}).
+The relation of these models to the definitions of \cite{Piroli2021LOCC} is
+recorded in \cite{gap:psc21_local_channel_phase_scope,gap:psc21_physical_port_simulation_scope,gap:psc21_adaptive_channel_round_scope}.
+
+\section{Circuits with measurements}
+\label{sec:qc_measurements}
+
+The model of preparation with measurements is that of \cite{Piroli2021LOCC}:
+a local circuit, measurements, and local unitaries depending on the outcomes
+of all the measurements, which are communicated to every site at no cost.
+Only the layers of the circuit are counted. In this model GHZ-type states, whose
+connected correlations do not decay with distance, are prepared in constant depth.
+
+\begin{definition}[Preparation with measurements]
+    \label{def:qc_measurement_preparation}
+    \lean{QuantumCircuit.Circuit.measureCorrect,
+        QuantumCircuit.IsOneRoundConversion}
+    \leanok
+    \uses{def:qc_local_circuit}
+    For $S\subseteq\Z_N$ and $m\colon S\to\{0,\dots,d-1\}$, let $P_m$ be the computational-basis projection onto $\operatorname{span}\{\ket x:x|_S=m\}$. A \emph{measurement protocol} $(\ket\pi,U,S,(v_{m,i}))$ consists of a product vector $\ket\pi$, a depth-$T_1$ local circuit $U$, a measured site set $S$, and single-site unitaries $v_{m,i}\in\mathrm U(d)$ forming $V_m=\bigotimes_i v_{m,i}$ (representing $\mathrm{QCcc}$ of~\cite{Piroli2021LOCC} with free classical communication and single-site corrections). It \emph{prepares} $\ket\psi$ if $\ket\pi\neq0$ and $\forall m,\,\exists c\in\C,\,V_mP_mU\ket\pi=c\ket\psi$; an outcome of probability zero gives $c=0$. A vector $\ket\psi$ is \emph{prepared with measurements in depth $T$} if prepared by a protocol with $T_1\leq T$.
+    For $N=6$ and $S=\{2,4,6\}$:
+    \begin{tnmath}
+        \[ \circuit{ |\pi_1\rangle & U & & v_{m,1} & \\ |\pi_2\rangle & & \meter & v_{m,2} & \\ |\pi_3\rangle & & & v_{m,3} & \\
+                |\pi_4\rangle & & \meter & v_{m,4} & \\ |\pi_5\rangle & & & v_{m,5} & \\ |\pi_6\rangle & & \meter & v_{m,6} & } \]
+    \end{tnmath}
+\end{definition}
+
+From here on the local labels are $\mathbb Z_d=\{0,\dots,d-1\}$ with $d\ge1$.
+
+\begin{definition}[Measurement rounds]
+    \label{def:qc_measurement_rounds}
+    \lean{KrausFamily.IsUnitaryOrMeasurement,
+        QuantumCircuit.IsMeasurementConversion}
+    \leanok
+    \uses{def:qc_measurement_preparation}
+    A \emph{measurement circuit} is a sequence of layers, each consisting of unitary gates on pairwise disjoint neighbouring pairs and single-site unitaries, or of a measurement of some sites in the computational basis followed by a relabelling of the outcome, where every layer may depend on the outcomes of the earlier measurements. Its depth is the largest number, along a sequence of outcomes, of layers containing a gate on a pair. A sequence $p$ of outcomes is a \emph{branch}, and its operator $K_p$ is the product of the operators of the layers along $p$. A \emph{measurement round} $R=(U,S,(v_{m,i}))$ of depth $\operatorname{depth}(U)$ is the measurement circuit with branch operators $K_m=V_mP_mU$ ($V_m=\bigotimes_i v_{m,i}$), and rounds $R_1,\dots,R_n$ applied in turn form a measurement circuit of depth at most $\sum_j\operatorname{depth}(R_j)$. A vector $\ket\psi$ is \emph{prepared with measurement rounds in depth $T$} if there exist a product vector $\ket\pi\neq0$ and a measurement circuit of depth at most $T$ such that every output $K_p\ket\pi$ is a scalar multiple of $\ket\psi$ (iterating the single-round $\mathrm{QCcc}_\ell$ scheme of~\cite{Piroli2021LOCC}).
+\end{definition}
+
+\begin{definition}[Implementation by rounds]
+    \label{def:qc_round_implementation}
+    \lean{QuantumCircuit.Circuit.IsImplementationOn}
+    \leanok
+    \uses{def:qc_measurement_rounds}
+    A measurement circuit \emph{implements} $W$ on a vector set $E$ if for every $\ket v\in E$ and every branch $p$, the output $K_p\ket v$ is a scalar multiple of $W\ket v$.
+\end{definition}
+
+\begin{definition}[Preparation with measurements and a circuit]
+    \label{def:qc_measurement_circuit_preparation}
+    \lean{QuantumCircuit.IsOneRoundConversion.mulVec,
+        QuantumCircuit.IsOneRoundConversion.mono}
+    \leanok
+    \uses{def:qc_measurement_preparation,def:qc_local_circuit}
+    A vector $\ket\psi$ is \emph{prepared with measurements and a circuit in depth $T$} if $\ket\psi=U\ket\varphi$ for $\ket\varphi$ prepared with measurements in depth $T_1$ and a local circuit $U$ (independent of measurement outcomes) of depth $T_2$ with $T_1+T_2\leq T$.
+\end{definition}
+
+\begin{definition}[Asymptotic preparation with measurements]
+    \label{def:qc_asymptotic_measurement_preparation}
+    \lean{QuantumCircuit.IsAsymptoticallyPreparedWithMeasurementsInDepth}
+    \leanok
+    \uses{def:qc_measurement_circuit_preparation}
+    A sequence $(\ket{\varphi_N})_N$ on $N$-site rings is \emph{asymptotically prepared with measurements in depth $f\colon\mathbb N\to\mathbb R$} if there exist unit vectors $\ket{\psi_N}$ prepared with measurements and a circuit in depth at most $f(N)$ for all large $N$ such that $\lim_{N\to\infty}\lVert\ket{\psi_N}\bra{\psi_N}-\ket{\varphi_N}\bra{\varphi_N}\rVert_1=0$ (specializing~\cite[paragraph ``Phases of matter'']{Piroli2021LOCC}).
+\end{definition}
+
+\begin{definition}[GHZ-type states]
+    \label{def:qc_ghz_state}
+    \lean{QuantumCircuit.ghzState, QuantumCircuit.ghzState_apply}
+    \leanok
+    For $b,M\geq0$ and $\alpha\in\mathbb C^b$, the \emph{GHZ-type state} on $M$ sites is $\ket{\chi_M}=\sum_{i=0}^{b-1}\alpha_i\ket{i}^{\otimes M}$.
+    With a dot for the tensor whose entry is $1$ if its indices agree and $0$
+    otherwise, for $M\ge1$,
+    \begin{tnmath}
+        \[ \ket{\chi_M} = \tn{ \alpha & \bullet : up=1, down=none & \bullet : up=2, down=none & \cdots & \bullet : up=M, right=none, down=none } \]
+    \end{tnmath}
+\end{definition}
+
+\section{Teleportation and long-range gates}
+\label{sec:qc_teleportation}
+
+Registers that are far apart ``can be teleported at neighboring registers with
+a constant overhead'' by ``creating nearest-neighbor entangled pairs, then
+performing simultaneous measurements, and correcting (without postselection)
+based on the measurement outcomes'' \cite{Malz2024Preparation}. For qudits of any
+dimension, any number of sites is moved at once along chains of
+nearest-neighbour hops of any length
+(Theorem~\cite[``Teleportation in one round'']{QICLean2026Blueprint}). In a hop from
+$c$ to $f$ through $e$, the gate $G_{1,h}$ entangles $e$ with $f$, the gate
+$G_{2,h}$ acts on $c$ and $e$, and the measurements of $c$ and $e$ leave at $f$ the
+state of $c$ up to a generalized Pauli matrix that depends on the outcomes.
+
+% Sources: arXiv:2103.13367 (Piroli, Styliaris, Cirac), paragraph "State
+    % transformations with QC and LOCC" and Example 2; arXiv:2307.01696,
+% paragraph "Tree-RG circuit with measurements".
+With $\omega=e^{2\pi i/d}$, the Fourier matrix
+$F\ket x=d^{-1/2}\sum_z\omega^{xz}\ket z$, the matrices $X\ket x=\ket{x+1}$ and
+$Z\ket x=\omega^x\ket x$, and gates $\oplus$ and $\ominus$ that add or subtract the label of
+the site marked by a dot, the outcomes $z_c$ and $z_e$ give
+\begin{tnmath}
+    \[ \circuit{ c : qubit & & & \bullet & F & \langle z_c| \\ |0\rangle_e & F & \bullet & \ominus & & \langle z_e| \\
+            |0\rangle_f & & \oplus & & & \\ G_{1,h} : region, label=below \on (2,1)..(3,2) \\
+            G_{2,h} : region, blue, label=above \on (4,2)..(5,3) }
+        = \frac1d\;\circuit{ & Z^{z_c} : op, green & X^{z_e} : op, green & } \]
+\end{tnmath}
+
+Two rounds of teleportation, one before and one after the gate, apply a two-site
+gate on the sites $a$ and $a+2L+1$ in a depth independent of $L$, simultaneously
+on pairwise disjoint stretches $\{a,\dots,a+2L+1\}$
+(Theorem~\cite[``A layer of distant gates in depth five with measurements'']{QICLean2026Blueprint}).
+Layers of unitaries on pairs of distant registers of $s$ consecutive sites are
+applied in a depth that depends only on $s$ and on the number of gates on
+neighbouring sites of each unitary
+(Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint}).
+For $L=1$ the hop $h=(a,a+1,a+2)$ carries the state of $a$ to $a+2$, next to $a+3$,
+and after the gate $u$ the hop $h'=(a+2,a+1,a)$ carries it back. The products
+$V_m$ and $V_{m'}$ of one-site unitaries undo the generalized Pauli matrices, and
+the two sites between $a$ and $a+3$ return to $\ket0$:
+\begin{tnmath}
+    \[ \circuit{ a : qubit & & G_{2,h} & \meter & V_m & & G_{1,h'} & & & V_{m'} & \\
+            |0\rangle_{a+1} & G_{1,h} & & \meter & & & & G_{2,h'} & \meter & & |0\rangle \\
+            |0\rangle_{a+2} & & & & & u & & & \meter & & |0\rangle \\ a+3 : qubit & & & & & & & & & & \\
+            "depth $2$" : brace, below \on (2,1)..(5,1) \\ "depth $3$" : brace, below \on (6,1)..(10,1) } \]
+\end{tnmath}
+
+\begin{theorem}[Teleportation chain of a sequentially generated state]
+    \label{thm:qc_sequential_teleportation_chain}
+    \lean{MPSPreparation.SequentialTeleportation.control_bellRingVec,
+        MPSPreparation.SequentialTeleportation.isOrderedBoundedSequentialControl_control}
+    \leanok
+    \uses{def:seqanc_deterministic}
+    Let $N\ge1$ and let $\ket\psi$ on $N$ sites of dimension $d$ be generated deterministically by unitaries $U^{[1]},\dots,U^{[N]}$ on a $D$-dimensional ancilla, starting in $\ket{\varphi_I}$ and decoupling in $\ket{\varphi_F}$. Let every site carry two registers $l,r$ of dimension $D$, and start from maximally entangled pairs on all bonds of the ring, between $r$ at the site $p$ and $l$ at the site $p-1$, including the bond between the sites $0$ and $N-1$. Visit the sites $N-1,\dots,0$ in turn. At each site, correct $l$ according to the previous outcomes, apply the interaction producing the physical state of the site out of $l$, and measure the produced ancilla with $r$ in the Bell basis. At the first site the correction is $\ket{\varphi_I}\bra j$, after a measurement of $l$ with outcome $j$. Then every branch of the outcomes ends in a multiple of $\ket\psi$, and the protocol prepares $\ket\psi\bra\psi$ with probability one~\cite[Supplemental Material, the teleportation chain of the W state]{Piroli2021LOCC}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let the measurement at the site $p$ have the outcome $m$, with the generalized Pauli matrix $P_m$. The Bell vector and the entangled pair transfer the ancilla from the site $p$ to the register $l$ of the site $p-1$, and the next correction undoes $P_m$: with time upward and the site of each interaction in $\ket0$,
+    \begin{tnmath}
+        \[ \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} & & \\ P_m & \ulcorner & \urcorner \\ | & | & P_m^\dagger \\
+                | & | & U^{[k]} : right=\sigma_p \\ \llcorner & \lrcorner & | }
+            = \frac1D\;\tn{ U^{[k+1]} : right=\sigma_{p-1} \\ U^{[k]} : right=\sigma_p }\,. \]
+    \end{tnmath}
+    At the site $0$ the ancilla is in $\ket{\varphi_F}$, and the last measurement only contributes the overlap of the outcome's Bell vector with $\ket{\varphi_F}\otimes\ket j$. The weights of the branches sum to one by the completeness of the Bell basis.
+\end{proof}
+
+\section{Expectations onto regions and Lieb--Robinson bounds}
+\label{sec:qc_lieb_robinson}
+
+\begin{definition}[Normalized partial-trace expectation]
+    \label{def:qc_site_expectation}
+    \lean{ManyBody.regionExpectation, ManyBody.regionExpectationLM}\leanok
+    For $K\subseteq I$, the normalized partial-trace expectation on
+    $(\C^q)^{\otimes I}$ is
+    \begin{tnmath}
+        \[ E_K(B) = \frac1{q^{|I\setminus K|}}\;\tn[up={K,I\setminus K}, down={K,I\setminus K}]{ | & \ulcorner & \urcorner & | \\
+                B : wide=2 & & | & | \\ | & \llcorner & \lrcorner & | } \]
+    \end{tnmath}
+\end{definition}
+
+Time evolution under a local Hamiltonian is not a circuit, but Lieb--Robinson
+bounds control how fast it spreads
+\cite{Hastings2006Spectral,Nachtergaele2006LiebRobinson}. For an operator $H$ put
+$\tau_t(A)=e^{itH}Ae^{-itH}$, and measure distances by the path metric
+$d_G\in\mathbb N\cup\{\infty\}$ of a simple graph $G$ on $I$, so that sites in
+different components are at infinite distance. For a sum $H=\sum_kh_k$ of
+Hermitian terms with supports of bounded diameter and size and bounded total
+strength at each site, the commutator of $\tau_t(A)$ with an operator at graph
+distance $r$ is bounded by a function decaying exponentially in $r$ beyond a
+bounded speed (Theorem~\cite[``Lieb--Robinson bound in graph distance'']{QICLean2026Blueprint}),
+and it vanishes between different components
+(Theorem~\cite[``Exact vanishing at infinite distance'']{QICLean2026Blueprint}).
+
+\input{chapter/ch33_supported_projected_relative_evolution}
+\input{chapter/ch33_area_law_site_oscillation}

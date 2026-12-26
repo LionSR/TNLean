@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.RectangularChain
+module
 
-import Batteries.Data.Fin
-import Mathlib.Logic.Equiv.Fin.Rotate
+public import QICLean.Kraus.RectangularChain
+public import Batteries.Data.Fin
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Injectivity
 
 /-!
 # Non-translation-invariant MPS chains
@@ -17,6 +18,8 @@ site-dependent local tensors, their ordered matrix product coefficient, the
 corresponding equality notion at fixed chain length, and the cyclic gauge
 relation used by the algebraic fundamental-theorem route.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

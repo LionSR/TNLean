@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndOperation
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
 
 /-!
 # The cross-tensor end operation on a staircase edge
@@ -38,6 +40,8 @@ both edge orientations in the full torus theorem. The derivation is recorded in
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean
@@ -47,16 +51,6 @@ section RegionPhysicalOperation
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
-
-/-- Separate one boundary bond coordinate from the remaining boundary coordinates. -/
-noncomputable def regionBoundaryConfigSplitAt
-    (A : Tensor G d) (R : Finset V)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    RegionBoundaryConfig (G := G) A R ≃
-      Fin (A.bondDim f.1) ×
-        ((g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-          Fin (A.bondDim g.1.1)) :=
-  Equiv.piSplitAt f (fun g ↦ Fin (A.bondDim g.1))
 
 omit [Fintype V] in
 private theorem sameAwayFromBond_iff_splitAt_snd_eq
@@ -69,7 +63,7 @@ private theorem sameAwayFromBond_iff_splitAt_snd_eq
   constructor
   · intro h
     funext g
-    exact h g.1 g.2
+    exact h g.val g.property
   · intro h g hg
     exact congrFun h ⟨g, hg⟩
 
@@ -79,13 +73,13 @@ Source: arXiv:1804.04964, the virtual insertion equations at lines 563--582. -/
 theorem bondInsertedRegionInsert_splitAt
     (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (j : Fin (A.bondDim f.1))
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (j : Fin (A.bondDim f.val))
     (eta : (g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-      Fin (A.bondDim g.1.1)) :
+      Fin (A.bondDim g.val.val)) :
     let E := regionBoundaryConfigSplitAt (G := G) A R f
     bondInsertedRegionInsert (G := G) A R f M (E.symm (j, eta)) =
-      ∑ i : Fin (A.bondDim f.1), M i j •
+      ∑ i : Fin (A.bondDim f.val), M i j •
         regionBlockedWeight (G := G) A R (E.symm (i, eta)) := by
   classical
   dsimp only
@@ -125,7 +119,7 @@ private theorem physicalOpOfRegionInsert_mul_of_apply
   classical
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   change physicalOpOfRegionInsert (G := G) A R hR C
       ((Fintype.linearCombination ℂ D)
         (regionBlockedLeftInverse (G := G) A R hR v)) =
@@ -139,12 +133,12 @@ private theorem physicalOpOfBondInsertedRegionInsert_isO1
     (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (eta : (g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-      Fin (A.bondDim g.1.1)) :
+      Fin (A.bondDim g.val.val)) :
     let E := regionBoundaryConfigSplitAt (G := G) A R f
     IsO1VirtualOperation
-      (fun i : Fin (A.bondDim f.1) ↦
+      (fun i : Fin (A.bondDim f.val) ↦
         regionBlockedWeight (G := G) A R (E.symm (i, eta)))
       (physicalOpOfRegionInsert (G := G) A R hR
         (bondInsertedRegionInsert (G := G) A R f M)) M := by
@@ -156,7 +150,7 @@ private theorem physicalOpOfBondInsertedRegionInsert_mul
     (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     physicalOpOfRegionInsert (G := G) A R hR
         (bondInsertedRegionInsert (G := G) A R f (M * N)) =
       physicalOpOfRegionInsert (G := G) A R hR
@@ -172,7 +166,7 @@ private theorem physicalOpOfBondInsertedRegionInsert_mul
     ← physicalOpOfRegionInsert_realizes A R hR
       (bondInsertedRegionInsert (G := G) A R f (M * N)) nu]
   let E := regionBoundaryConfigSplitAt (G := G) A R f
-  rw [← E.symm_apply_apply nu, ← Module.End.mul_apply]
+  rw [← E.symm_apply_apply nu, ← mul_apply_eq_comp]
   rw [(physicalOpOfBondInsertedRegionInsert_isO1 A R hR f M (E nu).2).mul
       (physicalOpOfBondInsertedRegionInsert_isO1 A R hR f N (E nu).2) (E nu).1,
     physicalOpOfBondInsertedRegionInsert_isO1 A R hR f (M * N) (E nu).2 (E nu).1]
@@ -181,7 +175,7 @@ end RegionPhysicalOperation
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K : ℕ}
 
@@ -195,7 +189,7 @@ noncomputable def regionPhysicalOperationCongr
   subst S
   exact O
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_mul
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ
@@ -226,13 +220,14 @@ theorem regionInsertOfPhysicalOp_congr
   subst S
   rfl
 
-private theorem extendInsert_congr_region
+private theorem extendInsert_regionPhysicalOperationCongr
     (B : Tensor (torusGraph width height) d)
-    {R S P : Finset (TorusVertex width height)} (h : R = S)
-    (hRP : R ⊆ P) (hSP : S ⊆ P)
-    (C : RegionInsert (G := torusGraph width height) (d := d) B R) :
-    extendInsert (G := torusGraph width height) hRP C =
-      extendInsert (G := torusGraph width height) hSP (regionInsertCongr B h C) := by
+    {R S P : Finset (TorusVertex width height)} (h : R = S) (hRP : R ⊆ P) (hSP : S ⊆ P)
+    (O : Module.End ℂ
+      (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
+    extendInsert (G := torusGraph width height) hSP
+        (fun μ ↦ regionPhysicalOperationCongr h O (regionBlockedWeight B S μ)) =
+      extendInsert hRP (regionInsertOfPhysicalOp B R O) := by
   subst S
   rfl
 
@@ -390,107 +385,37 @@ theorem existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp_sameStat
     let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
     let Wleft := horizontalStaircaseLeftWindow s L K
     let Wright := horizontalStaircaseRightWindow s L K
-    let Eleft := horizontalStaircaseLeftWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    let Eright := horizontalStaircaseRightWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
+    let h := isSingleBondPair_horizontalStaircaseEndWindows
+      (width := width) (height := height) (L := L) (K := K) (by omega) (by omega) ha0 haw hbh
     ∃! Y : Matrix
         (Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)))
         (Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K))) ℂ,
-      (∀ etaLeft : HorizontalStaircaseLeftExternalBoundaryConfig B (L := L) (K := K) s,
+      (∀ etaLeft : AwayBoundaryConfig B Wleft h.bond,
         IsO1VirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wleft
-              (Eleft.symm (k, etaLeft)))
+              ((regionBoundaryConfigSplitAt B Wleft h.bond).symm (k, etaLeft)))
           (staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X) Y) ∧
-      ∀ etaRight : HorizontalStaircaseRightExternalBoundaryConfig B (L := L) (K := K) s,
+      ∀ etaRight : AwayBoundaryConfig B Wright h.symm.bond,
         IsO3TransposeVirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wright
-              (Eright.symm (k, etaRight)))
+              ((regionBoundaryConfigSplitAt B Wright h.symm.bond).symm (k, etaRight)))
           (staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X) Y := by
-  classical
-  dsimp only
   let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
-  let O₁ := staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X
-  let O₃ := staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X
-  let C : ∀ j, RegionInsert (G := torusGraph width height) (d := d) B
-      (staircaseWindow s L K j) :=
-    fun j ↦ regionInsertOfPhysicalOp (G := torusGraph width height) B
-      (staircaseWindow s L K j)
-      (staircaseVirtualOperationPhysicalOp (B := A) hA
-        (by omega) (by omega) haw (by omega) X j)
-  let common := deformedRegionStateAssembled (G := torusGraph width height) B
-    (staircaseWindow s L K 0) (C 0)
-  have hagree : ∀ j, j < L + K →
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (staircaseWindow s L K j) (C j) = common := by
-    intro j _
-    exact deformedRegionStateAssembled_staircasePhysicalOp_sameState
-      (L := L) (K := K) (a := a) (b := b) (j := j) (j' := 0)
-      hA hATI hBTI hAB hposA (by omega) (by omega) haw (by omega) X
-  have hend := staircasePair_insert_eq_open hB hposB hL hK hxw hyh s C common hagree
-  have hleftInjective : RegionBlockedTensorInjective (G := torusGraph width height) B
-      (horizontalStaircaseLeftWindow s L K) :=
-    hB.horizontalStaircaseLeftWindow_injective s
-  have hrightInjective : RegionBlockedTensorInjective (G := torusGraph width height) B
-      (horizontalStaircaseRightWindow s L K) :=
-    hB.horizontalStaircaseRightWindow_injective s
-  have hLpos : 0 < L := by omega
-  have hKpos : 0 < K := by omega
-  have hlast := staircaseWindow_last s hLpos hKpos
-  have hzero := staircaseWindow_zero s L K
-  have hCleft :
-      regionInsertCongr B hlast (C (L + K - 1)) =
-        regionInsertOfPhysicalOp (G := torusGraph width height) B
-          (horizontalStaircaseLeftWindow s L K) O₁ := by
-    simpa only [C, O₁, s, staircaseO1PhysicalOp] using
-      regionInsertOfPhysicalOp_congr B hlast
-        (staircaseVirtualOperationPhysicalOp (B := A) hA hLpos hKpos haw (by omega) X
-          (L + K - 1))
-  have hCright :
-      regionInsertCongr B hzero (C 0) =
-        regionInsertOfPhysicalOp (G := torusGraph width height) B
-          (horizontalStaircaseRightWindow s L K) O₃ := by
-    simpa only [C, O₃, s, staircaseO3PhysicalOp] using
-      regionInsertOfPhysicalOp_congr B hzero
-        (staircaseVirtualOperationPhysicalOp (B := A) hA hLpos hKpos haw (by omega) X 0)
-  have heq :
-      extendInsert (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow_subset_endPair s)
-          (fun μ ↦ O₁ (regionBlockedWeight (G := torusGraph width height) B
-            (horizontalStaircaseLeftWindow s L K) μ)) =
-        extendInsert (G := torusGraph width height)
-          (horizontalStaircaseRightWindow_subset_endPair s)
-          (fun μ ↦ O₃ (regionBlockedWeight (G := torusGraph width height) B
-            (horizontalStaircaseRightWindow s L K) μ)) := by
-    calc
-      _ = extendInsert (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow_subset_endPair s)
-          (regionInsertCongr B hlast (C (L + K - 1))) := by
-            exact congrArg
-              (extendInsert (G := torusGraph width height)
-                (horizontalStaircaseLeftWindow_subset_endPair s)) hCleft.symm
-      _ = extendInsert (G := torusGraph width height)
-          (staircaseWindow_last_subset_endPair hLpos hKpos s) (C (L + K - 1)) :=
-            (extendInsert_congr_region B hlast
-              (staircaseWindow_last_subset_endPair hLpos hKpos s)
-              (horizontalStaircaseLeftWindow_subset_endPair s) (C (L + K - 1))).symm
-      _ = extendInsert (G := torusGraph width height)
-          (staircaseWindow_zero_subset_endPair s L K) (C 0) := hend.symm
-      _ = extendInsert (G := torusGraph width height)
-          (horizontalStaircaseRightWindow_subset_endPair s)
-          (regionInsertCongr B hzero (C 0)) :=
-            extendInsert_congr_region B hzero
-              (staircaseWindow_zero_subset_endPair s L K)
-              (horizontalStaircaseRightWindow_subset_endPair s) (C 0)
-      _ = _ := by
-        exact congrArg
-          (extendInsert (G := torusGraph width height)
-            (horizontalStaircaseRightWindow_subset_endPair s)) hCright
-  simpa only [s, O₁, O₃] using
-    existsUnique_virtualOperation_of_horizontalStaircaseEndPhysicalOperations
-      B hBTI (by omega) (by omega) ha0 haw hbh hposB hleftInjective hrightInjective O₁ O₃ heq
+  have hyh' : 2 * K ≤ height := by omega
+  have hend := staircasePair_insert_eq_open hB hposB hL hK hxw hyh s
+    (fun j ↦ regionInsertOfPhysicalOp B (staircaseWindow s L K j)
+      (staircaseVirtualOperationPhysicalOp hA hL hK haw hyh' X j)) _
+    fun _ _ ↦ deformedRegionStateAssembled_staircasePhysicalOp_sameState (j' := 0)
+      hA hATI hBTI hAB hposA hL hK haw hyh' X
+  exact existsUnique_virtualOperation_of_horizontalStaircaseEndPhysicalOperations
+    B hBTI hL hK ha0 haw hbh hposB (hB.horizontalStaircaseLeftWindow_injective s)
+    (hB.horizontalStaircaseRightWindow_injective s) _ _
+    ((extendInsert_regionPhysicalOperationCongr B (staircaseWindow_last s hL hK)
+      (staircaseWindow_last_subset_endPair hL hK s) _ _).trans
+      (hend.symm.trans (extendInsert_regionPhysicalOperationCongr B (staircaseWindow_zero s L K)
+        (staircaseWindow_zero_subset_endPair s L K) _ _).symm))
 
 /-- The canonical cross-tensor matrix assignment on the highlighted staircase edge.
 
@@ -560,23 +485,21 @@ theorem staircaseCrossTensorVirtualOperation_spec
     let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
     let Wleft := horizontalStaircaseLeftWindow s L K
     let Wright := horizontalStaircaseRightWindow s L K
-    let Eleft := horizontalStaircaseLeftWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    let Eright := horizontalStaircaseRightWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    (∀ etaLeft : HorizontalStaircaseLeftExternalBoundaryConfig B (L := L) (K := K) s,
+    let h := isSingleBondPair_horizontalStaircaseEndWindows
+      (width := width) (height := height) (L := L) (K := K) (by omega) (by omega) ha0 haw hbh
+    (∀ etaLeft : AwayBoundaryConfig B Wleft h.bond,
         IsO1VirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wleft
-              (Eleft.symm (k, etaLeft)))
+              ((regionBoundaryConfigSplitAt B Wleft h.bond).symm (k, etaLeft)))
           (staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X)
           (staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB hposA hposB
             hL hK ha0 haw hbh hxw hyh X)) ∧
-      ∀ etaRight : HorizontalStaircaseRightExternalBoundaryConfig B (L := L) (K := K) s,
+      ∀ etaRight : AwayBoundaryConfig B Wright h.symm.bond,
         IsO3TransposeVirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wright
-              (Eright.symm (k, etaRight)))
+              ((regionBoundaryConfigSplitAt B Wright h.symm.bond).symm (k, etaRight)))
           (staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X)
           (staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB hposA hposB
             hL hK ha0 haw hbh hxw hyh X) := by

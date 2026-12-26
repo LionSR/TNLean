@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, necessity
@@ -33,6 +37,8 @@ Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 640--652), "on
 direction read for the gates of the standard forms (equations `SFuu` and the contraction of
 `SFvv` over the bond).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix
@@ -66,7 +72,7 @@ private theorem twoSiteShiftedLayer_apply_const {N : ℕ} [NeZero N]
 omit [Fintype α] [DecidableEq α] in
 /-- The shifted layer on a ring of two blocks at mixed configurations is a product of two entries
 of the gate. -/
-private theorem twoSiteShiftedLayer_two_apply
+theorem twoSiteShiftedLayer_two_apply
     (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (p p' : α × α)
     (q q' : Fin r × Fin ℓ) :
     twoSiteShiftedLayer (N := 2) v ![(p'.2, p.1), (p.2, p'.1)] ![(q'.2, q.1), (q.2, q'.1)] =
@@ -157,7 +163,6 @@ theorem exists_gate_gauges_of_twoSiteCircuit_eq [NeZero ℓ] [NeZero r]
   -- `M = u u'†` is unitary and `u = M u'`.
   set M : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ := u * u'ᴴ with hMdef
   have hu'1 : u'ᴴ * u' = 1 := hu'.1
-  have hu'2 : u' * u'ᴴ = 1 := hu'.2
   have huM : M * u' = u := by rw [hMdef, Matrix.mul_assoc, hu'1, Matrix.mul_one]
   have hMunit : M.IsUnitaryBetween := hu.mul _ _ hu'.conjTranspose
   -- On every ring, the shifted layer of `v'` is that of `v` followed by the sitewise `M`.

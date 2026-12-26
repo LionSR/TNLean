@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import Mathlib.Data.Int.Interval
+module
+
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Consecutive interval coordinates for local observables
@@ -16,7 +17,7 @@ identification, adjoining sites to an interval is the inclusion that acts as
 the identity on the complementary sites.
 
 The same finite chain carries the finite-size operator \(U^{(N)}\) of a
-periodic matrix product unitary in `TNLean.MPS.MPU.FiniteChainConjugation`.
+periodic matrix product unitary in `TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation`.
 Empty intervals are included. No completion or infinite-volume state is
 constructed here.
 
@@ -28,7 +29,11 @@ constructed here.
   (identity-tensor inclusions) and equation `eq:appendix-1`, lines 2300--2306.
 -/
 
+@[expose] public section
+
 namespace SpinChain
+
+open SpinSystem
 
 /-- The half-open integer interval of \(N\) consecutive sites beginning at \(a\).
 This is the finite chain used to interpret the finite-size operator \(U^{(N)}\)
@@ -48,8 +53,8 @@ Source: arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, interval convention. -/
 def finiteChainSiteEquiv (a : ℤ) (N : ℕ) : Fin N ≃ finiteChainRegion a N where
   toFun i := ⟨a + i, by simp only [finiteChainRegion, Finset.mem_Ico]; omega⟩
-  invFun x := ⟨(x.1 - a).toNat, by
-    have hx := Finset.mem_Ico.mp x.2
+  invFun x := ⟨(x.val - a).toNat, by
+    have hx := Finset.mem_Ico.mp x.property
     omega⟩
   left_inv i := by
     apply Fin.ext
@@ -57,7 +62,7 @@ def finiteChainSiteEquiv (a : ℤ) (N : ℕ) : Fin N ≃ finiteChainRegion a N w
     omega
   right_inv x := by
     apply Subtype.ext
-    have hx := Finset.mem_Ico.mp x.2
+    have hx := Finset.mem_Ico.mp x.property
     dsimp
     omega
 
@@ -131,9 +136,9 @@ private theorem finiteChainConfigEquiv_complement_eq_iff (α : Type*) (a : ℤ) 
   · intro h
     funext x
     let i := (finiteChainSiteEquiv (a - b) ((b + N) + c)).symm
-      ⟨x.1, (Finset.mem_sdiff.mp x.2).1⟩
+      ⟨x.val, (Finset.mem_sdiff.mp x.property).1⟩
     have hi : ¬ (b ≤ i.val ∧ i.val < b + N) := by
-      have hx := Finset.mem_sdiff.mp x.2
+      have hx := Finset.mem_sdiff.mp x.property
       simp only [finiteChainRegion, Finset.mem_Ico] at hx
       dsimp [i, finiteChainSiteEquiv]
       omega
@@ -160,5 +165,17 @@ theorem intervalCoordinates_localInclusion_apply (α : Type*) [Fintype α] [Deci
     (finiteChainConfigEquiv_restrict α a N b c τ)
   simp only [Equiv.apply_symm_apply] at hσ hτ
   rw [hσ, hτ]
+
+/-- Every finite set of integer sites lies in a finite chain. -/
+theorem exists_subset_finiteChainRegion (Λ : Finset ℤ) :
+    ∃ (a : ℤ) (N : ℕ), Λ ⊆ finiteChainRegion a N := by
+  obtain ⟨u, hu⟩ := Finset.exists_le Λ
+  obtain ⟨a, ha⟩ := Finset.exists_ge Λ
+  refine ⟨a, (u + 1 - a).toNat, ?_⟩
+  intro x hx
+  have hxupper := hu x hx
+  have hxlower := ha x hx
+  simp only [finiteChainRegion, Finset.mem_Ico]
+  omega
 
 end SpinChain

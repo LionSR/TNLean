@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolRetiredAuxiliary
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalReference
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolRetiredAuxiliary
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalReference
 
 /-!
 # The labelled auxiliary sheets at successive chain stages
@@ -29,6 +31,8 @@ their actual A and B strips and their C-owned exterior. The existing
 half-open convention and physical/private distinction are recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -243,14 +247,6 @@ theorem rightAuxiliaryUpdate_eq_next (k : Fin (stageCount L w)) :
       have hiff : j.val + 1 < k.val + 1 ↔ j.val + 1 ≤ k.val := by omega
       simp only [leftAuxiliaryFrame, auxiliaryFrameBefore, auxiliaryStage,
         retiredAuxiliaryFrame, hiff]
-
-/-- Every auxiliary occurrence other than the current right copy is unchanged
-by its retirement. Source: Part II, `con:sweep`, move (4), lines 339–340. -/
-theorem rightAuxiliaryUpdate_spectator (k : Fin (stageCount L w))
-    (c : AuxiliaryCopy L w) (hc : c ≠ Sum.inl k) :
-    Function.update (leftAuxiliaryFrame L w k) (.inl k)
-        (rightRetiredAuxiliary L w k) c = leftAuxiliaryFrame L w k c :=
-  Function.update_of_ne hc _ _
 
 /-- Both actual main and auxiliary sheet endpoints give the complete next
 stage list, including the first stage. This is not a circuit hypothesis.

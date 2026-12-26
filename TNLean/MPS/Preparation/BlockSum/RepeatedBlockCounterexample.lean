@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNT.SectorOverlap
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # The approximating state fails for a block of multiplicity two
@@ -35,10 +41,10 @@ weight equal to one (`isLeftCanonicalBNTPresentation_repeatedBlockSector`,
 are those of this canonical form (`embeddedFixedPointPair_repeatedBlockSector`).
 
 Both blocks are one-dimensional, so their transfer maps are the identity and have no eigenvalue
-other than `1` (`hasEigenvalue_transferMap_repeatedBlock`): the hypothesis on the subleading
-eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any number in
-`(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above `1/2` while
-`(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
+other than `1` (`norm_le_of_hasEigenvalue_transferMap_repeatedBlockBasis`): the hypothesis on the
+subleading eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any
+number in `(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above
+`1/2` while `(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
 
 **False source (Lemma 1'(ii), multiplicity):** the approximating state of eq. (S7) does not
 approximate `|φ_N⟩` when a block has multiplicity `m_j ≥ 2`, and the bound of Lemma 1'(ii)
@@ -62,6 +68,8 @@ fails. Documented in `docs/paper-gaps/mswc24_multiplicity_fixed_point.tex`.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -110,7 +118,9 @@ theorem bntWeight_repeatedBlockWeight (N : ℕ) :
     bntWeight repeatedBlockWeight N = ![2, 1] := by
   funext j
   fin_cases j <;>
-    simp [bntWeight, repeatedBlockWeight] <;> norm_cast
+    simp only [bntWeight, Fin.zero_eta, Fin.isValue, repeatedBlockWeight, one_pow, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, Nat.succ_eq_add_one, Nat.reduceAdd,
+      cons_val_zero, Fin.mk_one, cons_val_one, cons_val_fin_one, Nat.cast_eq_one] <;> norm_cast
 
 /-- The normalized weights `α^{(N)} = (2, 1)/√5`. -/
 theorem ghzAmplitude_repeatedBlock (N : ℕ) :
@@ -148,7 +158,11 @@ theorem posSemidef_repeatedBlockSqrt : repeatedBlockSqrt.PosSemidef := by
   have h : repeatedBlockSqrt = invSqrtTwo • vecMulVec ![1, 1, 0] (star ![1, 1, 0]) +
       vecMulVec ![0, 0, 1] (star ![0, 0, 1]) := by
     ext e e'
-    fin_cases e <;> fin_cases e' <;> simp [repeatedBlockSqrt, vecMulVec]
+    fin_cases e <;> fin_cases e' <;> simp only [repeatedBlockSqrt, Fin.zero_eta, Fin.isValue,
+      of_apply, cons_val', cons_val_zero, cons_val_fin_one, Nat.succ_eq_add_one, Nat.reduceAdd,
+      vecMulVec, Pi.star_apply, RCLike.star_def, smul_of, Matrix.add_apply, Pi.smul_apply, one_mul,
+      map_one, smul_eq_mul, mul_one, map_zero, mul_zero, add_zero, Fin.mk_one, cons_val_one,
+      Fin.reduceFinMk, cons_val, zero_mul, zero_add]
   rw [h]
   exact ((posSemidef_vecMulVec_self_star _).smul invSqrtTwo_nonneg).add
     (posSemidef_vecMulVec_self_star _)
@@ -158,7 +172,7 @@ theorem repeatedBlockSqrt_mul_self {q : ℕ} (hq : q ≠ 0) :
   rw [diagGram_repeatedBlockDiag hq]
   ext e e'
   fin_cases e <;> fin_cases e' <;>
-    simp [repeatedBlockSqrt, mul_apply, Fin.sum_univ_three, invSqrtTwo_mul_self,
+    simp [repeatedBlockSqrt, invSqrtTwo_mul_self,
       two_inv_add_two_inv]
 
 /-- The positive part of the `q`-site blocked tensor, `P = J Q Jᴴ`. -/
@@ -180,7 +194,7 @@ theorem polarSupport_repeatedBlockTensor {q : ℕ} (hq : q ≠ 0) :
   all_goals
     ext e e'
     fin_cases e <;> fin_cases e' <;>
-      simp [repeatedBlockProj, repeatedBlockSqrt, mul_apply, Fin.sum_univ_three,
+      simp [repeatedBlockProj, repeatedBlockSqrt,
         invSqrtTwo_mul_self]
   all_goals ring
 
@@ -299,7 +313,7 @@ theorem not_approximationError_le_repeatedBlockTensor {lam₂ : ℂ} (h0 : 0 < �
   have hξ := correlationLength_pos h0 h1
   have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by linarith) hξ)
   have hxq : ∀ M : ℕ, Real.exp (-γ * M / correlationLength lam₂) = r ^ M := fun M => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   have h5 : 1 / Real.sqrt 5 < 1 / 2 := by
     rw [div_lt_div_iff₀ (by positivity) (by norm_num), one_mul, one_mul, Real.lt_sqrt] <;>
       norm_num
@@ -340,7 +354,9 @@ theorem hasBNTSectorData_repeatedBlockBasisSector (m : Fin 2 → ℕ) (hm : ∀ 
   intro g hg
   have hval : ∀ i : Fin 2, ∑ j : Fin 2, g j * repeatedBlockBasis j i 0 0 ^ N = 0 := fun i => by
     have := congrArg (fun v => v (fun _ : Fin N => i)) hg
-    simpa [-mpv_eq, mpv_of_dim_one, Fin.sum_univ_two] using this
+    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_apply_of_bondOne,
+      PiLp.continuousLinearEquiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, Finset.prod_const,
+      Finset.card_univ, Fintype.card_fin, smul_eq_mul, PiLp.zero_apply] using this
   have h0 : g 0 = 0 := by
     simpa [Fin.sum_univ_two, repeatedBlockBasis, zero_pow hN.ne'] using hval 0
   have h1 : g 1 = 0 := by

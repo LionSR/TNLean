@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Crossing-bond count for native torus rectangles
@@ -21,6 +24,8 @@ three, so native bonds are distinct graph edges; see
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, rectangular blocks
 in the boundary construction, local source lines 1935–1957 and 2043–2076.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -59,16 +64,16 @@ private theorem cyclic_interval_crossing_iff
 private noncomputable def cyclicIntervalEquivFin
     {n : ℕ} [NeZero n] (s l : ℕ) (hbound : s + l ≤ n) :
     {a : ZMod n // s ≤ a.val ∧ a.val < s + l} ≃ Fin l where
-  toFun a := ⟨a.1.val - s, by have := a.2; omega⟩
+  toFun a := ⟨a.val.val - s, by have := a.property; omega⟩
   invFun i := ⟨((s + i.val : ℕ) : ZMod n), by
     rw [ZMod.val_natCast_of_lt (show s + i.val < n by omega)]
     omega⟩
   left_inv a := by
     apply Subtype.ext
     apply ZMod.val_injective n
-    simp only [ZMod.val_natCast_of_lt (show s + (a.1.val - s) < n by
-      have := a.2; have := ZMod.val_lt a.1; omega)]
-    have := a.2
+    simp only [ZMod.val_natCast_of_lt (show s + (a.val.val - s) < n by
+      have := a.property; have := ZMod.val_lt a.val; omega)]
+    have := a.property
     omega
   right_inv i := by
     apply Fin.ext
@@ -118,11 +123,8 @@ private theorem mem_torusContiguousRectangle_iff_and
       (yStart ≤ p.2.val ∧ p.2.val < yStart + yLen) := by
   simp only [mem_torusContiguousRectangle, and_assoc]
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem boundary_torusRightEdge_rectangle_iff
     (xStart yStart xLen yLen : ℕ) (hxPos : 0 < xLen)
@@ -283,7 +285,7 @@ private theorem card_horizontal_boundary_torusRectangle_le
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with
             ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
           simp [h1, h2, mem_torusContiguousRectangle, hx, hs, ZMod.val_lt]
-      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.1 v.2⟩]
+      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.val v.property⟩]
       omega
 
 private theorem card_vertical_boundary_torusRectangle_le
@@ -312,7 +314,7 @@ private theorem card_vertical_boundary_torusRectangle_le
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with
             ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
           simp [h1, h2, mem_torusContiguousRectangle, hy, hs, ZMod.val_lt]
-      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.1 v.2⟩]
+      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.val v.property⟩]
       omega
 
 /-- Every bounded coordinate rectangle has at most its lattice perimeter in

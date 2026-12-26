@@ -3,17 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.CycleArcRegion
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+module
+
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 
 /-!
 # Blocking data for normal MPS on the cycle graph
 
 The first corollary after the general normal PEPS theorem (arXiv:1804.04964,
-Section 3, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) concerns
+Section 4, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) concerns
 two MPS on a closed chain of `n ≥ 3L` sites such that blocking any `L`
 consecutive sites gives an injective tensor.  This file builds, from that
-arc-injectivity hypothesis, the blocking hypotheses consumed by the general
+arc-injectivity hypothesis, the blocking hypotheses used by the general
 normal PEPS theorem on the cycle graph:
 
 * around the edge joining a vertex to its cyclic successor, the chain is
@@ -28,15 +31,17 @@ normal PEPS theorem on the cycle graph:
 
 Longer blocks of consecutive sites are injective as unions of length-`L`
 blocks, which is the source's use of its union lemma (arXiv:1804.04964,
-Section 3, Lemma labelled `injective_union`, lines 1322--1404).
+Section 4, Lemma labelled `injective_union`, lines 1322--1404).
 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, first corollary after the theorem labelled `normal`, lines
+  Section 4, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -51,7 +56,7 @@ variable {n : ℕ}
 consecutive sites of the cycle is injective.  This is the cycle counterpart of
 the torus `NormalTorusRectangleInjectivityHypotheses`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`:
 "blocking any `L` consecutive sites results in an injective tensor". -/
 structure NormalCycleArcInjectivityHypotheses (L : ℕ) (κ : RegionInjectivityData (Fin n)) where
@@ -75,58 +80,58 @@ endpoint is the cyclic predecessor of the other. -/
 /-- Every edge of the cycle graph joins a vertex to its cyclic successor, in
 one of the two endpoint orders. -/
 theorem cycleEdge_succ_or (hn : 3 ≤ n) (e : Edge (SimpleGraph.cycleGraph n)) :
-    e.1.1 + 1 = e.1.2 ∨ e.1.2 + 1 = e.1.1 :=
-  (cycleGraph_adj_iff_add_one hn).mp e.2.2
+    e.val.1 + 1 = e.val.2 ∨ e.val.2 + 1 = e.val.1 :=
+  (cycleGraph_adj_iff_add_one hn).mp e.property.2
 
 /-- The block of `L` consecutive sites on the first-endpoint side of an edge
 of the cycle graph: the `L` sites ending at the first endpoint when the
 second endpoint is its cyclic successor, and the `L` sites starting at the
 first endpoint otherwise.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 def cycleEdgeRed (L : ℕ) (e : Edge (SimpleGraph.cycleGraph n)) : Finset (Fin n) :=
-  if e.1.1 + 1 = e.1.2 then cycleArcTo e.1.1 L else cycleArcFrom e.1.1 L
+  if e.val.1 + 1 = e.val.2 then cycleArcTo e.val.1 L else cycleArcFrom e.val.1 L
 
 /-- The block of `L` consecutive sites on the second-endpoint side of an edge
 of the cycle graph, complementary to `cycleEdgeRed`.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 def cycleEdgeBlue (L : ℕ) (e : Edge (SimpleGraph.cycleGraph n)) : Finset (Fin n) :=
-  if e.1.1 + 1 = e.1.2 then cycleArcFrom e.1.2 L else cycleArcTo e.1.2 L
+  if e.val.1 + 1 = e.val.2 then cycleArcFrom e.val.2 L else cycleArcTo e.val.2 L
 
 /-- The red block when the second endpoint is the cyclic successor of the
 first. -/
 theorem cycleEdgeRed_of_succ {L : ℕ} {e : Edge (SimpleGraph.cycleGraph n)}
-    (hsucc : e.1.1 + 1 = e.1.2) :
-    cycleEdgeRed L e = cycleArcTo e.1.1 L := ite_eq_left hsucc
+    (hsucc : e.val.1 + 1 = e.val.2) :
+    cycleEdgeRed L e = cycleArcTo e.val.1 L := ite_eq_left hsucc
 
 /-- The blue block when the second endpoint is the cyclic successor of the
 first. -/
 theorem cycleEdgeBlue_of_succ {L : ℕ} {e : Edge (SimpleGraph.cycleGraph n)}
-    (hsucc : e.1.1 + 1 = e.1.2) :
-    cycleEdgeBlue L e = cycleArcFrom (e.1.1 + 1) L :=
+    (hsucc : e.val.1 + 1 = e.val.2) :
+    cycleEdgeBlue L e = cycleArcFrom (e.val.1 + 1) L :=
   (ite_eq_left hsucc).trans (congrArg (fun a => cycleArcFrom a L) hsucc.symm)
 
 /-- The red block when the first endpoint is the cyclic successor of the
 second. -/
 theorem cycleEdgeRed_of_succ' {L : ℕ} {e : Edge (SimpleGraph.cycleGraph n)}
-    (hsucc : ¬e.1.1 + 1 = e.1.2) (hsucc2 : e.1.2 + 1 = e.1.1) :
-    cycleEdgeRed L e = cycleArcFrom (e.1.2 + 1) L :=
+    (hsucc : ¬e.val.1 + 1 = e.val.2) (hsucc2 : e.val.2 + 1 = e.val.1) :
+    cycleEdgeRed L e = cycleArcFrom (e.val.2 + 1) L :=
   (ite_eq_right hsucc).trans (congrArg (fun a => cycleArcFrom a L) hsucc2.symm)
 
 /-- The blue block when the first endpoint is the cyclic successor of the
 second. -/
 theorem cycleEdgeBlue_of_succ' {L : ℕ} {e : Edge (SimpleGraph.cycleGraph n)}
-    (hsucc : ¬e.1.1 + 1 = e.1.2) :
-    cycleEdgeBlue L e = cycleArcTo e.1.2 L := ite_eq_right hsucc
+    (hsucc : ¬e.val.1 + 1 = e.val.2) :
+    cycleEdgeBlue L e = cycleArcTo e.val.2 L := ite_eq_right hsucc
 
 /-- The first endpoint of an edge lies in its red block. -/
 theorem left_mem_cycleEdgeRed {L : ℕ} (hL : 0 < L) (e : Edge (SimpleGraph.cycleGraph n)) :
-    e.1.1 ∈ cycleEdgeRed L e := by
+    e.val.1 ∈ cycleEdgeRed L e := by
   unfold cycleEdgeRed
   split_ifs
   · exact last_mem_cycleArcTo hL
@@ -134,7 +139,7 @@ theorem left_mem_cycleEdgeRed {L : ℕ} (hL : 0 < L) (e : Edge (SimpleGraph.cycl
 
 /-- The second endpoint of an edge lies in its blue block. -/
 theorem right_mem_cycleEdgeBlue {L : ℕ} (hL : 0 < L) (e : Edge (SimpleGraph.cycleGraph n)) :
-    e.1.2 ∈ cycleEdgeBlue L e := by
+    e.val.2 ∈ cycleEdgeBlue L e := by
   unfold cycleEdgeBlue
   split_ifs
   · exact start_mem_cycleArcFrom hL
@@ -146,7 +151,7 @@ theorem disjoint_cycleEdgeRed_cycleEdgeBlue {L : ℕ} (hL : 0 < L) (hn : 3 * L �
     (e : Edge (SimpleGraph.cycleGraph n)) :
     Disjoint (cycleEdgeRed L e) (cycleEdgeBlue L e) := by
   have hn3 : 3 ≤ n := by omega
-  by_cases hsucc : e.1.1 + 1 = e.1.2
+  by_cases hsucc : e.val.1 + 1 = e.val.2
   · rw [cycleEdgeRed_of_succ hsucc, cycleEdgeBlue_of_succ hsucc]
     exact disjoint_cycleArcTo_cycleArcFrom_add_one hL (by omega)
   · have hsucc2 := (cycleEdge_succ_or hn3 e).resolve_left hsucc
@@ -160,12 +165,12 @@ theorem compl_cycleEdgeRed_union_cycleEdgeBlue {L : ℕ} (hL : 0 < L) (hn : 3 * 
     ∃ s : Fin n,
       Finset.univ \ (cycleEdgeRed L e ∪ cycleEdgeBlue L e) = cycleArcFrom s (n - 2 * L) := by
   have hn3 : 3 ≤ n := by omega
-  by_cases hsucc : e.1.1 + 1 = e.1.2
-  · refine ⟨e.1.1 + 1 + ⟨L, by omega⟩, ?_⟩
+  by_cases hsucc : e.val.1 + 1 = e.val.2
+  · refine ⟨e.val.1 + 1 + ⟨L, by omega⟩, ?_⟩
     rw [cycleEdgeRed_of_succ hsucc, cycleEdgeBlue_of_succ hsucc]
     exact compl_cycleArcTo_union_cycleArcFrom_add_one hL hn
   · have hsucc2 := (cycleEdge_succ_or hn3 e).resolve_left hsucc
-    refine ⟨e.1.2 + 1 + ⟨L, by omega⟩, ?_⟩
+    refine ⟨e.val.2 + 1 + ⟨L, by omega⟩, ?_⟩
     rw [cycleEdgeRed_of_succ' hsucc hsucc2, cycleEdgeBlue_of_succ' hsucc,
       Finset.union_comm]
     exact compl_cycleArcTo_union_cycleArcFrom_add_one hL hn
@@ -199,7 +204,7 @@ first-endpoint side, the `L` sites on the second-endpoint side, and the
 remaining `n - 2L ≥ L` sites, each block injective, the blocks pairwise
 disjoint and covering the chain.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`
 ("two normal MPS on `n ≥ 3L` sites with the property that blocking any `L`
 consecutive sites results in an injective tensor"), realizing the blocking
@@ -236,7 +241,7 @@ sites, so the only nearest-neighbour pair joining the blocks is the edge
 itself.  This is the single-crossing hypothesis of the general normal PEPS
 theorem.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 via the edge blocking of the proof of Theorem 3 (lines 1475--1500). -/
 theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGraph n) d)
@@ -248,8 +253,8 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
   constructor
   · rintro ⟨hbR, hbB⟩
     -- One endpoint of `g` lies in the red block and the other in the blue block.
-    have hsplit : (g.1.1 ∈ cycleEdgeRed L e ∧ g.1.2 ∈ cycleEdgeBlue L e) ∨
-        (g.1.2 ∈ cycleEdgeRed L e ∧ g.1.1 ∈ cycleEdgeBlue L e) := by
+    have hsplit : (g.val.1 ∈ cycleEdgeRed L e ∧ g.val.2 ∈ cycleEdgeBlue L e) ∨
+        (g.val.2 ∈ cycleEdgeRed L e ∧ g.val.1 ∈ cycleEdgeBlue L e) := by
       rcases hbR with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rcases hbB with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
         · exact absurd hb1 (Finset.disjoint_left.mp hdisj h1)
@@ -257,9 +262,9 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
       · rcases hbB with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
         · exact Or.inr ⟨h2, hb1⟩
         · exact absurd hb2 (Finset.disjoint_left.mp hdisj h2)
-    have hadj : g.1.1 + 1 = g.1.2 ∨ g.1.2 + 1 = g.1.1 :=
-      (cycleGraph_adj_iff_add_one hn3).mp g.2.2
-    by_cases hsucc : e.1.1 + 1 = e.1.2
+    have hadj : g.val.1 + 1 = g.val.2 ∨ g.val.2 + 1 = g.val.1 :=
+      (cycleGraph_adj_iff_add_one hn3).mp g.property.2
+    by_cases hsucc : e.val.1 + 1 = e.val.2
     · rw [cycleEdgeRed_of_succ hsucc, cycleEdgeBlue_of_succ hsucc] at hsplit
       rcases hsplit with ⟨hu, hw⟩ | ⟨hu, hw⟩
       · obtain ⟨he1, he2⟩ :=
@@ -269,9 +274,9 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
           eq_of_adj_mem_cycleArcTo_mem_cycleArcFrom hL hn (Or.symm hadj) hu hw
         -- The crossed orientation contradicts the ordered-endpoint convention.
         exfalso
-        have hlt := g.2.1
+        have hlt := g.property.1
         rw [he1, he2, hsucc] at hlt
-        exact lt_asymm e.2.1 hlt
+        exact lt_asymm e.property.1 hlt
     · have hsucc2 := (cycleEdge_succ_or hn3 e).resolve_left hsucc
       rw [cycleEdgeRed_of_succ' hsucc hsucc2, cycleEdgeBlue_of_succ' hsucc] at hsplit
       rcases hsplit with ⟨hu, hw⟩ | ⟨hu, hw⟩
@@ -282,9 +287,9 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
           eq_of_adj_mem_cycleArcTo_mem_cycleArcFrom hL hn hadj hw hu
         -- The crossed orientation contradicts the ordered-endpoint convention.
         exfalso
-        have hlt := g.2.1
+        have hlt := g.property.1
         rw [he1, he2, hsucc2] at hlt
-        exact lt_asymm e.2.1 hlt
+        exact lt_asymm e.property.1 hlt
   · rintro rfl
     have h1 := left_mem_cycleEdgeRed (n := n) hL g
     have h2 := right_mem_cycleEdgeBlue (n := n) hL g
@@ -297,7 +302,7 @@ theorem isCrossingEdge_cycleEdge_iff {d : ℕ} (A : Tensor (SimpleGraph.cycleGra
 `L + 1` sites starting at `v` and the `L` sites starting at `v + 1` are
 injective regions with injective complements differing exactly at `v`.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex` ("for every site, there
 are injective regions with their complements also being injective that
 differ only in the given site"), realized on the chain of the first
@@ -328,7 +333,7 @@ def cycleOneSiteSeparation {L : ℕ} (h : NormalCycleArcInjectivityHypotheses L 
 graph, assembled from the arc-injectivity hypotheses of the source corollary:
 the per-edge three-block chains and the one-site comparison regions.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`,
 supplying the hypotheses of the theorem labelled `normal` (lines 1576--1583)
 on the closed chain. -/

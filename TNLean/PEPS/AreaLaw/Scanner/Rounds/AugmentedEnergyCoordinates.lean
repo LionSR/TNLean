@@ -3,17 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 import QICLean.Representation.TensorPower.ReplicaMeanIdentityExtension
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Equiv.Option
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Logic.Equiv.Prod
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 
 /-!
 # Coordinates for the same augmented replica energy
@@ -43,6 +39,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.star_dotProduct_copyMean_augmentOperator`: the global replica energy in
   the scanner coordinates.
 -/
+
+@[expose] public section
 
 section AugmentedEnergyCoordinates
 

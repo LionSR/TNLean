@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularBoundary
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundary
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Representation.Character.Delta
 import QICLean.Representation.Character.TensorProduct
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Trace
 import QICLean.Channel.Schmidt.MaximalOverlap
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The bipartite regular boundary state
@@ -29,6 +32,8 @@ across a cut requires the separate tensor-contraction and local-isometry argumen
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder
 open Module Representation
 
@@ -36,8 +41,7 @@ namespace TNLean.PEPS
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-noncomputable local instance : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- Source: arXiv:1001.3807, proof of Theorem 6.9, lines 2043–2076. The normalized
 average of the simultaneous regular action projects onto invariant boundary vectors. -/
@@ -58,8 +62,9 @@ Source: arXiv:1001.3807, Theorem 6.9, lines 2027–2037. -/
 theorem rank_regularBoundaryProjector (b : ℕ) (hb : 0 < b) :
     (regularBoundaryProjector (G := G) b).rank = Fintype.card G ^ (b - 1) := by
   rw [Matrix.rank_eq_finrank_range_toLin _ (Pi.basisFun ℂ _) (Pi.basisFun ℂ _),
-    Matrix.toLin_eq_toLin', regularBoundaryProjector, Matrix.toLin'_toMatrix',
-    (regularBoundaryRepresentation (G := G) b).isProj_averageMap.range,
+    Matrix.toLin_eq_toLin', regularBoundaryProjector, Matrix.toLin'_apply',
+    LinearMap.mulVecLin_toMatrix', (regularBoundaryRepresentation (G :=
+      G) b).isProj_averageMap.range,
     finrank_regularBoundaryInvariants b hb]
 
 /-- Two boundary configurations have nonzero projector pairing exactly when their
@@ -211,7 +216,7 @@ theorem regularBoundaryProjector_mulVec_of_mem_invariants (b : ℕ) (x : (Fin b 
     (hx : x ∈ (regularBoundaryRepresentation (G := G) b).invariants) :
     regularBoundaryProjector b *ᵥ x = x := by
   change Matrix.toLin' (regularBoundaryProjector b) x = x
-  rw [regularBoundaryProjector, Matrix.toLin'_toMatrix',
+  rw [regularBoundaryProjector, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
     Representation.averageMap_id _ x hx]
 
 /-- The virtual reduced density operator acts by `|G| ^ (-n)` on its invariant support.

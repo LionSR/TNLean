@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
 import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
@@ -25,6 +29,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Definition 5.1
 and Theorems 5.5–5.7, local source lines 1278–1296 and 1360–1588.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace TNLean.PEPS
@@ -43,8 +49,7 @@ theorem IsGInjective.exists_physicalMap_comp_eq
     (hT : IsGInjective ρ T) (hS : IsGInjective ρ S) :
     ∃ F : P →ₗ[ℂ] Q, F ∘ₗ T = S ∧ Set.InjOn F T.range := by
   let := Fintype.ofFinite G
-  let : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   obtain ⟨_, L, hL⟩ := (isGInjective_iff_exists_leftInverse ρ T).mp hT
   have hF : (S ∘ₗ L) ∘ₗ T = S := by
     rw [LinearMap.comp_assoc, hL]

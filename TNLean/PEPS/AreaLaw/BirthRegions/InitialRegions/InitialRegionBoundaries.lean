@@ -3,15 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-import Mathlib.Analysis.Convex.Topology
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Initial region boundaries avoid the integer lattice
@@ -50,6 +48,8 @@ September 24, 2026, Section 11, `prop:two-families`, lines 154–177,
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope dyadicCell dyadicNeighborhood dyadicOrigin
   dyadicOrigin_supporting_lines_avoid_lattice fineLayerIndices integerPoint occupiedCellIndices)
@@ -103,7 +103,7 @@ private theorem cell_frontier_onSupportingLine (o : ℝ × ℝ) (ℓ : ℕ)
     onSupportingLine o x := by
   have ht : 0 < (2 : ℝ) ^ ℓ := pow_pos zero_lt_two ℓ
   have h₁ : o.1 + (2 : ℝ) ^ ℓ * z.1 < o.1 + (2 : ℝ) ^ ℓ * (z.1 + 1) := by
-    nlinarith [ht]
+    linarith [ht]
   have h₂ : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + (2 : ℝ) ^ ℓ * (z.2 + 1) := by
     nlinarith [ht]
   rw [dyadicCell, frontier_prod_eq, frontier_Ico h₂, frontier_Ico h₁] at hx
@@ -233,19 +233,6 @@ theorem initialBirthRegion_frontier_avoid_lattice (k₀ : ℕ)
   · exact havoid.2.2.1 hm
   · exact havoid.2.2.2 hm
 
-/-- Initial open-region boundaries also contain no integer lattice point.
-Source: area-law Section 11, `prop:two-families`, lines 545–559,
-for the initial construction. -/
-theorem initialOpenRegion_frontier_avoid_lattice (k₀ : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (i : InitialRegionIndex dyadicOrigin k₀ Z C a b hC h₀) (v : ℤ × ℤ) :
-    integerPoint v ∉ frontier (initialOpenRegion dyadicOrigin k₀ Z C a b hC h₀ i) := by
-  intro hx
-  exact initialBirthRegion_frontier_avoid_lattice k₀ Z C a b hC h₀ i v
-    (frontier_interior_subset hx)
-
 /-- A lattice point belongs to an actual initial birth region exactly when it
 belongs to its initial open interior. Source: area-law Section 11,
 `prop:two-families`, lines 545–559, for the initial construction. -/
@@ -321,15 +308,6 @@ private theorem near_mesh_segment_allowed {o : ℝ × ℝ} {d : ℝ} (hd : 0 < d
     by_contra hout
     exact (not_le_of_gt hnear) (affineMesh_line_dist_ge hd hp hq hv hs hout hxline)
   exact isAllowedSlope_sub_of_mem_affineSpan_pair hs hvline hxline
-
-/-- One cell's marks inherit the existing quarter-mesh inclusion.
-Auxiliary to Section 11, `geometry:initial-stars`, lines 352–359. -/
-private theorem marks_subset_quarter_mesh (o : ℝ × ℝ) (ℓ j : ℕ)
-    (z : ℤ × ℤ) (hℓj : ℓ ≤ j + 1) :
-    (beltCellMarks o j z : Set (ℝ × ℝ)) ⊆ affineMesh o ((2 : ℝ) ^ ℓ / 4) := by
-  classical
-  simpa only [beltMarks, Finset.singleton_biUnion] using
-    beltMarks_subset_affineMesh o ℓ j {z} hℓj
 
 /-- A whole cell-side contact close to a common-mesh mark has an allowed
 direction from that mark. Auxiliary to Section 11, `geometry:initial-stars`,
@@ -449,9 +427,9 @@ private theorem dummy_frontier_near_allowed
   obtain ⟨w, _, hxw⟩ := Set.mem_iUnion₂.mp
     ((ambientDilation (occupiedCellIndices o k₀ Z) C).frontier_biUnion_subset
       (dyadicCell o k₀) hfront)
-  have hmarks := marks_subset_quarter_mesh o (fineScaleIndex k) k₀ w
+  have hmarks := cellMarks_subset_quarter_mesh o (fineScaleIndex k) k₀ w
     (by have := fineScaleIndex_le k; omega)
-  have hvmesh := marks_subset_quarter_mesh o (fineScaleIndex k) (fineScaleIndex k) z
+  have hvmesh := cellMarks_subset_quarter_mesh o (fineScaleIndex k) (fineScaleIndex k) z
     (by omega) hv
   exact cell_frontier_near_mesh_allowed o k₀ w
     (by positivity : 0 < (2 : ℝ) ^ fineScaleIndex k / 4) hmarks hvmesh hxw

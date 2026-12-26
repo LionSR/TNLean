@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.RegionalReset
+public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import QICLean.Analysis.Parameter.LocalizationParameters
-import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
-import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 import QICLean.Spectral.Perturbation.ResidualComparison
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # A supported Gaussian buffer operator for the square Hamiltonian
@@ -25,6 +29,8 @@ September 24, 2026, `02-information.tex`, lines 498–564,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph SquareInteraction)
 
 open Matrix MeasureTheory ProbabilityTheory QuantumCircuit
@@ -33,17 +39,15 @@ open scoped BigOperators Kronecker Matrix.Norms.L2Operator NNReal
 namespace TNLean.PEPS.Approximation
 
 /-- The localization prefactor `2 C₀(1)` for the doubled square Hamiltonian: twice the
-graph-ball prefactor at range one. Its value is `64 e^{3/2} / (1 - e^{-1/2})`
-(`squareLocalizationPrefactor_eq`).
+graph-ball prefactor at range one. Its value is `64 e^{3/2} / (1 - e^{-1/2})`.
 Source: the constant `C` of `eq:info-lr` and `eq:info-operator-localization`,
 polynomial-PEPS `02-information.tex`, lines 486–508. -/
 noncomputable def squareLocalizationPrefactor : ℝ :=
   2 * ManyBody.graphBallLocalizationPrefactor 1
 
-/-- The localization velocity of the doubled square Hamiltonian with interaction bound `J`:
-the graph-ball velocity at range one and term-norm bound `2J`. Its value is `320 e² J`
-(`squareLocalizationVelocity_eq`). The matching decay rate is `1/2`.
-Source: the velocity `v` of `eq:info-lr`, polynomial-PEPS `02-information.tex`,
+/-- The localization velocity of the doubled square Hamiltonian with interaction bound `J`: the
+graph-ball velocity at range one and term-norm bound `2J`. Its value is `320 e² J`. The matching
+decay rate is `1/2`. Source: the velocity `v` of `eq:info-lr`, polynomial-PEPS `02-information.tex`,
 lines 486–496. -/
 noncomputable def squareLocalizationVelocity (J : ℝ) : ℝ :=
   ManyBody.graphBallLocalizationVelocity 1 (2 * J)
@@ -162,18 +166,18 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
     rw [ManyBody.siteConfigurationEquiv_rectangleSiteEquiv] at hs
     rwa [hK', hKK]
   have hDn : ‖K' - K‖ ≤ 8 * J * (L : ℝ) ^ 2 := by
-    rw [hKK, Matrix.l2_opNorm_reindex_equiv]
+    rw [hKK, Matrix.l2_opNorm_reindex]
     exact (h.swapped_doubled_boundary_bound hhJ R).2
   have hVn : ‖V‖ ≤ ‖W‖ :=
-    (Matrix.l2_opNorm_reindex_equiv (g.symm.trans (p.trans e)) _).trans_le
-      (Matrix.l2_opNorm_one_kronecker_le W)
+    (Matrix.l2_opNorm_reindex (g.symm.trans (p.trans e)) (g.symm.trans (p.trans e)) _).trans_le
+      (Matrix.l2_opNorm_one_kronecker_le (κ := P × P) W)
   have hcard : (Λ.card : ℝ) = (L : ℝ) ^ 2 := by
     simpa only [Λ, SquareLatticeVertex, Fintype.card_coe,
       Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, pow_two] using
       congrArg (fun n : ℕ ↦ (n : ℝ)) (Fintype.card_congr a).symm
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) 1
-      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V
+      (by linarith only [hJ] : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V
       ((ManyBody.PlaneInteraction.doubledHamiltonian_isHermitian hh).reindex (p.trans e))
       (Q.image a) (Z.image a) hV hD l
   rw [hK'] at hU hM
@@ -183,74 +187,6 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
   refine ⟨hMs, hMn.trans hVn, hMe.trans ?_⟩
   rw [hcard, ← squareLocalizationPrefactor, ← squareLocalizationVelocity]
   gcongr
-
-
-/-- The actual square Hamiltonian and grouped buffer matrix construct a
-supported Gaussian approximation. Both spatial support hypotheses are derived
-from the original interactions and coordinate maps. The constants precede all
-finite systems, and the same relative path precedes every variance and cutoff.
-Source: polynomial-PEPS, Section 2, `eq:info-local-two-sided`, lines 513–562. -/
-theorem _root_.ManyBody.SquareInteraction.exists_supported_buffer_gaussian_integral
-    (q : ℕ) (hq : 1 ≤ q) (J : ℝ) (hJ : 0 ≤ J) :
-    ∃ C v c : ℝ, 0 < C ∧ 0 < v ∧ 0 < c ∧
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J)
-        (R C₀ : Finset (SquareLatticeVertex L L)) (hRC : Disjoint R C₀),
-        let Q := (R ∪ C₀)ᶜ
-        let P := Fin (Fintype.card (R → Fin q)) × Fin (Fintype.card (C₀ → Fin q))
-        let s := ManyBody.splitTwoRegionsEquiv
-          (fun _ : SquareLatticeVertex L L ↦ Fin q) R C₀ hRC
-        let g := (s.prodCongr s).trans (Equiv.doubledRegroup P ({v // v ∉ R ∪ C₀} → Fin q))
-        let pr := Equiv.arrowProdEquivProdArrow (SquareLatticeVertex L L) (fun _ ↦ Fin q)
-          fun _ ↦ Fin q
-        let p := pr.symm.trans
-          (Equiv.arrowCongr (Equiv.refl (SquareLatticeVertex L L)) finProdFinEquiv)
-        let Λ := ManyBody.rectangularDomain L L
-        let a := ManyBody.rectangleSiteEquiv L L
-        let e := ManyBody.rectangleConfigurationEquiv L L (q * q)
-        let K := reindex (p.trans e) (p.trans e) (doubledHamiltonian h.hamiltonian)
-        let F := reindex (p.trans e) (p.trans e) (reindex pr pr (ManyBody.pairSwapOp R))
-        let K' := F * K * Fᴴ
-        let boundary : Finset (Edge (squareLatticeGraph L L)) :=
-          Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-        let Z := boundary.biUnion fun b ↦
-          ({b.val.1, b.val.2} : Finset (SquareLatticeVertex L L))
-        ∀ W : Matrix (({v // v ∉ R ∪ C₀} → Fin q) × ({v // v ∉ R ∪ C₀} → Fin q))
-            (({v // v ∉ R ∪ C₀} → Fin q) × ({v // v ∉ R ∪ C₀} → Fin q)) ℂ,
-          let V := reindex (g.symm.trans (p.trans e)) (g.symm.trans (p.trans e))
-            ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W)
-          ∀ l : ℕ,
-            let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ)
-              (Q.image a ∪ Z.image a) l
-            ∃ U : ℝ → Matrix (↥Λ → Fin (q * q))
-                (↥Λ → Fin (q * q)) ℂ,
-              U 0 = 1 ∧
-              (∀ t, HasDerivAt U
-                ((Complex.I • ManyBody.regionExpectation B
-                  (ManyBody.heisenbergEvolution K' t (K' - K))) * U t) t) ∧
-              (∀ t, U t ∈ unitaryGroup (↥Λ → Fin (q * q)) ℂ) ∧
-              (∀ t, U t ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B) ∧
-              ∀ (η : ℝ≥0) (T : ℝ), 0 ≤ T →
-                let M := ∫ t : ℝ in Set.Icc (-T) T,
-                  ManyBody.regionExpectation B (ManyBody.heisenbergEvolution K' t V) * U t
-                    ∂gaussianReal 0 η
-                M ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B ∧
-                ‖M‖ ≤ ‖W‖ ∧
-                ‖M - GaussianFilter.gaussianIntertwinerTruncated η T K' K V‖ ≤
-                  ‖W‖ * C * (L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * T) *
-                    Real.exp (v * T - c * l) := by
-  refine ⟨squareLocalizationPrefactor, squareLocalizationVelocity J + 1, 1 / 2,
-    squareLocalizationPrefactor_pos,
-    by linarith [squareLocalizationVelocity_nonneg hJ], one_half_pos, fun L h hh hhJ R C₀ hRC ↦ ?_⟩
-  intro Q P s g pr p Λ a e K F K' boundary Z W V l B
-  obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
-    ManyBody.SquareInteraction.supported_buffer_gaussian_integral q hq J hJ L h hh hhJ R C₀ hRC W l
-  refine ⟨U, hU0, hU, hunit, hsupport, fun η T hT ↦ ?_⟩
-  obtain ⟨hMs, hMn, hMe⟩ := hM η T hT
-  refine ⟨hMs, hMn, hMe.trans ?_⟩
-  have hC := squareLocalizationPrefactor_pos
-  gcongr
-  linarith
 
 section TwoSheetBufferFilter
 
@@ -374,7 +310,7 @@ theorem regional_physicalBuffer_filter_twoSheet.{u, v} {Δ r : ℝ} (hΔ : 0 < �
     have hn : ‖ManyBody.place Q K₀‖ = ‖K₀‖ := by
       refine @ManyBody.norm_place _ _ _ (fun _ : ι ↦ Fin (q * q)) _ Q _ (fun v ↦ ?_) K₀
       exact ⟨finProdFinEquiv (hc.some v, hc.some v)⟩
-    rw [l2_opNorm_reindex_equiv, ← hn, ← hK₀, l2_opNorm_reindex_equiv]
+    rw [l2_opNorm_reindex, ← hn, ← hK₀, l2_opNorm_reindex]
     exact (ManyBody.norm_place_le W').trans hW'
   have hV (L : ℝ) : reindex (g.symm.trans t) (g.symm.trans t)
       ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W) =
@@ -391,7 +327,7 @@ theorem regional_physicalBuffer_filter_twoSheet.{u, v} {Δ r : ℝ} (hΔ : 0 < �
       (ManyBody.place (Q.disjSum Q) W')) := by
     rw [GaussianFilter.reindex_gaussianIntertwinerTruncated, hconj, hF, hK, ← hV L]
   refine ⟨mul_nonneg (GaussianFilter.resetCutoff_pos hΔ hr).le
-    (by linarith [Real.log_nonneg hL]), ?_, ?_⟩
+    (by linarith only [Real.log_nonneg hL, hb, hL]), ?_, ?_⟩
   · rw [hM, ← hF, hψ, hvec, hvec, ← WithLp.toLp_smul, ← WithLp.toLp_sub, ← Pi.smul_comp,
       ← Pi.sub_comp, hnorm', WithLp.toLp_sub, WithLp.toLp_smul, WithLp.toLp_ofLp, WithLp.toLp_ofLp]
     exact hfwd
@@ -462,15 +398,15 @@ theorem reset_localized_filter_of_supported_gaussian.{u, v}
     set T' := resetCutoff Δ r * B
     have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
     have hL4 : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := by
-      nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
+      nlinarith only [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring, hL2]
     have hpoly : n * (1 + cJ * n * T') ≤ (1 + cJ) * (L : ℝ) ^ 4 * (1 + T') := by
       have hsq : n * n ≤ (L : ℝ) ^ 4 := by
-        nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
-      have h₁ : n ≤ (L : ℝ) ^ 4 * (1 + T') := by nlinarith
+        nlinarith only [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring, hn0, hnL]
+      have h₁ : n ≤ (L : ℝ) ^ 4 * (1 + T') := by nlinarith only [hnL, hT, hL4]
       have h₂ : cJ * (n * n) * T' ≤ cJ * (L : ℝ) ^ 4 * (1 + T') := by
         have := mul_le_mul_of_nonneg_left hsq hcJ
-        nlinarith
-      linarith
+        nlinarith only [hcJ, hT, this]
+      linarith only [h₁, h₂]
     rw [show v * T' = v * resetCutoff Δ r * B by ring]
     calc ‖W‖ * Cg * n * (1 + cJ * n * T') * Real.exp (v * resetCutoff Δ r * B - 1 / 2 * ⌈K * B⌉₊)
         = ‖W‖ * Cg * (n * (1 + cJ * n * T')) *

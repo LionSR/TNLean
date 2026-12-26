@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import QICLean.Analysis.Projection.Geometry
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import TNLean.MPS.Operator.Simple.CommutingForm
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring
@@ -49,6 +50,8 @@ It also contains the following results.
   `MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction`:
   coordinate identities on periodic chains with the two-qubit singlet parent interaction.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -98,103 +101,96 @@ theorem CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap {N L : ℕ}
 attribute [local instance] Classical.propDecidable
 
 omit [DecidableEq α] [Fintype α] in
-private theorem cyclicCfg_eq_replaceWindow {N : ℕ} (hN : 0 < N) (L : ℕ)
-    (hLN : L ≤ N) (i : Fin N) (σ : (Fin L → α)) (τ : (Fin N → α)) :
-    cyclicCfg hN L i σ τ = replaceWindow L hLN i τ σ := by
-  rfl
-
-omit [DecidableEq α] [Fintype α] in
-@[simp] private theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (hN : 0 < N) (L : ℕ)
+@[simp] theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
     (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) (ω : (Fin L → α)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) v ω = v (cyclicCfg hN L i ω τ) := rfl
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ω = v (replaceWindow L i τ ω) := rfl
 
 private def SameOutsideWindow {N : ℕ} (L : ℕ) (i : Fin N) (σ τ : (Fin N → α)) : Prop :=
   ∀ k : Fin N, ¬ ((k.val + N - i.val) % N < L) → τ k = σ k
 
 omit [DecidableEq α] [Fintype α] in
-private theorem withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow {N : ℕ} (hN : 0 < N)
+private theorem withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow {N : ℕ}
     {L : ℕ} (i : Fin N) {σ τ : (Fin N → α)}
     (hστ : SameOutsideWindow (L := L) i σ τ) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i
-        τ) = LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i σ) := by
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) =
+      LinearMap.withLpMap 2 (cyclicRestrictₗ L i σ) := by
   ext v ω
-  change v.ofLp (cyclicCfg hN L i ω τ) = v.ofLp (cyclicCfg hN L i ω σ)
+  change v.ofLp (replaceWindow L i τ ω) = v.ofLp (replaceWindow L i σ ω)
   exact congrArg v.ofLp <| by
     ext k
     by_cases hk : ((k.val + N - i.val) % N) < L
-    · simp [cyclicCfg, hk]
-    · simp [cyclicCfg, hk, hστ k hk]
+    · simp [replaceWindow, hk]
+    · simp [replaceWindow, hk, hστ k hk]
 
 omit [DecidableEq α] [Fintype α] in
-private theorem sameOutsideWindow_of_cyclicCfg_eq {N : ℕ} (hN : 0 < N) {L : ℕ}
+private theorem sameOutsideWindow_of_replaceWindow_eq {N : ℕ} {L : ℕ}
     (i : Fin N) {σ τ : (Fin N → α)} {ω : (Fin L → α)}
-    (hEq : cyclicCfg hN L i ω τ = σ) :
+    (hEq : replaceWindow L i τ ω = σ) :
     SameOutsideWindow (L := L) i σ τ := by
   intro k hk
   have hEqk := congrFun hEq k
-  simpa [cyclicCfg, hk] using hEqk
+  simpa [replaceWindow, hk] using hEqk
 
 omit [Fintype α] in
 private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow [Finite α] {N : ℕ}
-    (hN : 0 < N) {L : ℕ}
+    {L : ℕ}
     (hLN : L ≤ N) (i : Fin N) (σ τ : (Fin N → α))
     (hστ : SameOutsideWindow (L := L) i σ τ) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 : ℂ)) =
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) (EuclideanSpace.single σ (1 : ℂ)) =
       EuclideanSpace.single (extractWindow L i σ) (1 : ℂ) := by
   have : Fintype α := Fintype.ofFinite α
   ext ω
   by_cases hω : ω = extractWindow L i σ
   · subst hω
-    have hreplace : replaceWindow L hLN i τ (extractWindow L i σ) =
-        replaceWindow L hLN i σ (extractWindow L i σ) := by
+    have hreplace : replaceWindow L i τ (extractWindow L i σ) =
+        replaceWindow L i σ (extractWindow L i σ) := by
       ext k
       by_cases hk : ((k.val + N - i.val) % N) < L
       · simp [replaceWindow, hk]
       · simp [replaceWindow, hk, hστ k hk]
-    have hEq : cyclicCfg hN L i (extractWindow L i σ) τ = σ := by
-      rw [cyclicCfg_eq_replaceWindow hN L hLN]
-      simpa using hreplace.trans (replaceWindow_extractWindow L hLN i σ)
+    have hEq : replaceWindow L i τ (extractWindow L i σ) = σ := by
+      simpa using hreplace.trans (replaceWindow_extractWindow L i σ)
     rw [PiLp.single_apply]
     simp [hEq]
-  · have hneq : cyclicCfg hN L i ω τ ≠ σ := by
+  · have hneq : replaceWindow L i τ ω ≠ σ := by
       intro hEq
       apply hω
       have hextract := congrArg (extractWindow L i) hEq
-      simpa [cyclicCfg_eq_replaceWindow, hLN] using hextract
+      simpa [hLN] using hextract
     simp [LinearMap.withLpMap, hneq, hω]
 
 omit [Fintype α] in
 private theorem withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow [Finite α] {N : ℕ}
-    (hN : 0 < N) {L :
+    {L :
     ℕ}
     (i : Fin N) (σ τ : (Fin N → α))
     (hστ : ¬ SameOutsideWindow (L := L) i σ τ) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 :
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) (EuclideanSpace.single σ (1 :
         ℂ)) = 0 := by
   have : Fintype α := Fintype.ofFinite α
   ext ω
-  have hneq : cyclicCfg hN L i ω τ ≠ σ := by
+  have hneq : replaceWindow L i τ ω ≠ σ := by
     intro hEq
-    exact hστ (sameOutsideWindow_of_cyclicCfg_eq hN i hEq)
+    exact hστ (sameOutsideWindow_of_replaceWindow_eq i hEq)
   simp [LinearMap.withLpMap, hneq]
 
 omit [DecidableEq α] in
-private theorem withLpMap_cyclicRestrictₗ_adjoint_apply {N : ℕ} (hN : 0 < N) {L : ℕ}
+private theorem withLpMap_cyclicRestrictₗ_adjoint_apply {N : ℕ} {L : ℕ}
     (hLN : L ≤ N) (i : Fin N) (σ τ : (Fin N → α))
     (v : EuclideanSpace ℂ (Fin L → α)) :
-    ((LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ)).adjoint v) σ =
+    ((LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint v) σ =
       if SameOutsideWindow (L := L) i σ τ then v (extractWindow L i σ) else 0 := by
   classical
-  have h : ((LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ)).adjoint v) σ =
-      ⟪LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 : ℂ)),
+  have h : ((LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint v) σ =
+      ⟪LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) (EuclideanSpace.single σ (1 : ℂ)),
           v⟫_ℂ := by
     rw [← LinearMap.adjoint_inner_right]
     simpa using (EuclideanSpace.inner_single_left σ (1 : ℂ)
-      ((LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ)).adjoint v)).symm
+      ((LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint v)).symm
   split_ifs with hστ
-  · rw [h, withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow hN hLN i σ τ hστ]
+  · rw [h, withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow hLN i σ τ hστ]
     simpa using EuclideanSpace.inner_single_left (extractWindow L i σ) (1 : ℂ) v
-  · rw [h, withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow hN i σ τ hστ, inner_zero_left]
+  · rw [h, withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow i σ τ hστ, inner_zero_left]
 
 omit [DecidableEq α] [Fintype α] in
 /-- At site \(0\) of an \((L+1)\)-site chain, fixing the final site is the
@@ -206,17 +202,16 @@ theorem restrictLast_eq_withLpMap_cyclicRestrictₗ_zero {L : ℕ}
     (v : EuclideanSpace ℂ (Fin (L + 1) → α)) (τ : (Fin (L + 1) → α)) :
     restrictLast ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (L + 1))) v) (τ (Fin.last L)) =
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α L))
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos (0 : Fin (L + 1))) L (0 : Fin (L +
-            1)) τ) v) := by
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ L (0 : Fin (L + 1)) τ) v) := by
   ext σ
   change v.ofLp (Fin.snoc σ (τ (Fin.last L))) = v.ofLp
-    (cyclicCfg (Fin.pos (0 : Fin (L + 1))) L (0 : Fin (L + 1)) σ τ)
+    (replaceWindow L (0 : Fin (L + 1)) τ σ)
   apply congrArg v.ofLp
   funext k
   rcases Fin.eq_castSucc_or_eq_last k with ⟨r, rfl⟩ | rfl
   · have hmod : r.val % (L + 1) = r.val := Nat.mod_eq_of_lt (by omega)
-    simp [cyclicCfg, hmod]
-  · simp [cyclicCfg]
+    simp [replaceWindow, hmod]
+  · simp [replaceWindow]
 
 omit [DecidableEq α] [Fintype α] in
 /-- If \(L>0\), then at site \(1\) of an \((L+1)\)-site chain, fixing the
@@ -229,28 +224,27 @@ theorem restrictFirst_eq_withLpMap_cyclicRestrictₗ_one {L : ℕ} (hL : 0 < L)
     (v : EuclideanSpace ℂ (Fin (L + 1) → α)) (τ : (Fin (L + 1) → α)) :
     restrictFirst ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (L + 1))) v) (τ 0) =
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α L))
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos (1 : Fin (L + 1))) L (1 : Fin (L +
-            1)) τ) v) := by
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ L (1 : Fin (L + 1)) τ) v) := by
   ext σ
   change v.ofLp (Fin.cons (τ 0) σ) = v.ofLp
-    (cyclicCfg (Fin.pos (1 : Fin (L + 1))) L (1 : Fin (L + 1)) σ τ)
+    (replaceWindow L (1 : Fin (L + 1)) τ σ)
   apply congrArg v.ofLp
   funext k
   have hOneNat : 1 % (L + 1) = 1 := Nat.mod_eq_of_lt (Nat.succ_lt_succ hL)
   rcases Fin.eq_zero_or_eq_succ k with rfl | ⟨r, rfl⟩
-  · simp [cyclicCfg, hOneNat]
+  · simp [replaceWindow, hOneNat]
   · have hmod : (r.val + 1 + L) % (L + 1) = r.val := by
       rw [show r.val + 1 + L = r.val + (L + 1) by omega]
       rw [Nat.add_mod_right]
       exact Nat.mod_eq_of_lt (Nat.lt_succ_of_lt r.isLt)
-    simp [cyclicCfg, hOneNat, hmod]
+    simp [replaceWindow, hOneNat, hmod]
 
 omit [DecidableEq α] in
 private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
     (i : Fin N) (σ : (Fin N → α)) :
     Fintype.card {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ} = Fintype.card α ^ L := by
   let f : (Fin L → α) → {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ} :=
-    fun ω => ⟨replaceWindow L hLN i σ ω, by
+    fun ω => ⟨replaceWindow L i σ ω, by
       intro k hk
       simp [replaceWindow, hk]⟩
   have hf : Function.Bijective f := by
@@ -258,17 +252,17 @@ private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
     · intro ω₁ ω₂ h
       have h' := congrArg (fun τ : {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ} =>
         extractWindow L i τ.val) h
-      simpa [f] using h'
+      simpa [f, hLN] using h'
     · intro τ
       refine ⟨extractWindow L i τ.val, ?_⟩
       apply Subtype.ext
-      have hreplace : replaceWindow L hLN i σ (extractWindow L i τ.val) =
-          replaceWindow L hLN i τ.val (extractWindow L i τ.val) := by
+      have hreplace : replaceWindow L i σ (extractWindow L i τ.val) =
+          replaceWindow L i τ.val (extractWindow L i τ.val) := by
         ext k
         by_cases hk : ((k.val + N - i.val) % N) < L
         · simp [replaceWindow, hk]
         · simp [replaceWindow, hk, τ.property k hk]
-      simpa [f] using hreplace.trans (replaceWindow_extractWindow L hLN i τ.val)
+      simpa [f] using hreplace.trans (replaceWindow_extractWindow L i τ.val)
   calc
     Fintype.card {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ}
         = Fintype.card (Fin L → α) := (Fintype.card_of_bijective (f := f) hf).symm
@@ -283,20 +277,20 @@ theorem inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply {N L : ℕ} 
     (T : EuclideanSpace ℂ (Fin L → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin L → α))
     (v : EuclideanSpace ℂ (Fin N → α)) (σ : (Fin N → α)) :
     ((((Fintype.card α ^ L : ℕ) : ℂ)⁻¹) • ∑ τ : (Fin N → α),
-      (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)).adjoint ∘ₗ T ∘ₗ
-        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)) v σ =
-      T (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i σ) v) (extractWindow L i σ) := by
+      (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint ∘ₗ T ∘ₗ
+        LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)) v σ =
+      T (LinearMap.withLpMap 2 (cyclicRestrictₗ L i σ) v) (extractWindow L i σ) := by
   classical
   have hsummand (τ : (Fin N → α)) :
-      ((LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)).adjoint
-        (T (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v))) σ =
+      ((LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint
+        (T (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v))) σ =
         if SameOutsideWindow (L := L) i σ τ then
-          T (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i σ) v) (extractWindow L i
+          T (LinearMap.withLpMap 2 (cyclicRestrictₗ L i σ) v) (extractWindow L i
               σ) else 0 := by
-    rw [withLpMap_cyclicRestrictₗ_adjoint_apply (Fin.pos i) hLN i σ τ]
+    rw [withLpMap_cyclicRestrictₗ_adjoint_apply hLN i σ τ]
     by_cases hστ : SameOutsideWindow (L := L) i σ τ
     · rw [ite_eq_left hστ, ite_eq_left hστ,
-        withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow (Fin.pos i) i hστ]
+        withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow i hστ]
     · rw [ite_eq_right hστ, ite_eq_right hστ]
   have hne : (((Fintype.card α ^ L : ℕ) : ℂ)) ≠ 0 := by
     have hcard : Fintype.card (Fin L → α) = Fintype.card α ^ L := by simp
@@ -306,11 +300,11 @@ theorem inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply {N L : ℕ} 
     rw [hcard] at this
     exact_mod_cast this
   have happly : ((((Fintype.card α ^ L : ℕ) : ℂ)⁻¹) • ∑ τ : (Fin N → α),
-      (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)).adjoint ∘ₗ T ∘ₗ
-        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)) v σ =
+      (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint ∘ₗ T ∘ₗ
+        LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)) v σ =
       (((Fintype.card α ^ L : ℕ) : ℂ)⁻¹) * ∑ τ : (Fin N → α),
-        ((LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)).adjoint
-          (T (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v))) σ := by
+        ((LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)).adjoint
+          (T (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v))) σ := by
     simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply, PiLp.smul_apply,
       WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
   rw [happly]
@@ -349,7 +343,7 @@ theorem isStarProjection_toMatrix'_parentInteraction (A : MPTensor α (Fin D)) (
     IsStarProjection (LinearMap.toMatrix' (parentInteraction A L)) := by
   have h := isSymmetricProjection_toEuclideanLin_toMatrix'_parentInteraction A L
   refine ⟨Matrix.toEuclideanLin.injective ?_, ?_⟩
-  · rw [Matrix.toEuclideanLin_mul]
+  · rw [Matrix.toLpLin_mul_same]
     exact h.isIdempotentElem.eq
   · exact (Matrix.isSymmetric_toEuclideanLin_iff.mp h.isSymmetric).isSelfAdjoint
 
@@ -375,12 +369,10 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff (A : MPTens
 /-- A term of the parent interaction on the ring acts at a configuration \(σ\) as the local
 parent interaction on the cyclic restriction to its window, read at the window of \(σ\). -/
 theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)) {L N : ℕ}
-    (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) (σ : (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) (σ : (Fin N → α)) :
     Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v σ =
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L))
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i σ) v) (extractWindow L i σ) := by
-  have : NeZero N := NeZero.of_pos i.pos
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ L i σ) v) (extractWindow L i σ) := by
   have h1 : Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v σ =
       ((parentRingInteraction A L N).term i *ᵥ v.ofLp) σ :=
     rfl
@@ -390,25 +382,21 @@ theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)
   rfl
 
 private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α))
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α))
         (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ)
         (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v) =
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L))
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v) := by
-  have : NeZero N := NeZero.of_pos i.pos
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v) := by
   ext ω
   rw [withLpMap_cyclicRestrictₗ_apply,
-    toEuclideanLin_parentRingInteraction_term_apply A hLN i v (cyclicCfg (Fin.pos i) L i ω τ)]
-  have hsame : SameOutsideWindow (L := L) i (cyclicCfg (Fin.pos i) L i ω τ) τ :=
-    sameOutsideWindow_of_cyclicCfg_eq (Fin.pos i) i rfl
-  have hrestrict : LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) =
-      LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i (cyclicCfg (Fin.pos i) L i ω
-          τ)) :=
-    withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow (Fin.pos i) i hsame
-  have hextract : extractWindow L i (cyclicCfg (Fin.pos i) L i ω τ) = ω := by
-    rw [cyclicCfg_eq_replaceWindow (Fin.pos i) L hLN]
+    toEuclideanLin_parentRingInteraction_term_apply A hLN i v (replaceWindow L i τ ω)]
+  have hsame : SameOutsideWindow (L := L) i (replaceWindow L i τ ω) τ :=
+    sameOutsideWindow_of_replaceWindow_eq i rfl
+  have hrestrict : LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) =
+      LinearMap.withLpMap 2 (cyclicRestrictₗ L i (replaceWindow L i τ ω)) :=
+    withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow i hsame
+  have hextract : extractWindow L i (replaceWindow L i τ ω) = ω := by
     exact extractWindow_replaceWindow L hLN i τ ω
   rw [← hrestrict, hextract]
 
@@ -416,13 +404,11 @@ private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction
 boundary-filled cyclic restriction of the vector to the window of the term lies in the local
 ground space \(G_L(A)\). -/
 theorem toEuclideanLin_parentRingInteraction_term_eq_zero_iff (A : MPTensor α (Fin D)) {L N : ℕ}
-    (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    [NeZero N] (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0 ↔
-      ∀ τ : (Fin N → α), LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v ∈
+      ∀ τ : (Fin N → α), LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ∈
           ((groundSpace A
           L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  have : NeZero N := NeZero.of_pos i.pos
   constructor
   · intro hv τ
     rw [← toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff,
@@ -437,12 +423,11 @@ theorem toEuclideanLin_parentRingInteraction_term_eq_zero_iff (A : MPTensor α (
 /-- If a term of the parent interaction on the ring annihilates a vector, every cyclic
 restriction of the vector to the window of the term lies in the local ground space. -/
 theorem withLpMap_cyclicRestrictₗ_mem_map_groundSpace_of_parentRingInteraction_term_eq_zero
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) {v : EuclideanSpace ℂ (Fin N → α)}
-    (hv : haveI : NeZero N := NeZero.of_pos i.pos;
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0) (τ : (Fin N → α)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v ∈ ((groundSpace A L).map
+    (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) (i : Fin N)
+    {v : EuclideanSpace ℂ (Fin N → α)}
+    (hv : Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0) (τ : (Fin N → α)) :
+    LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ∈ ((groundSpace A L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   (toEuclideanLin_parentRingInteraction_term_eq_zero_iff A hLN i v).1 hv τ
 
 /-- **Adjacent terms.** On a chain of \(L+1\) sites, if the two terms of the parent interaction on
@@ -501,35 +486,36 @@ theorem parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ
   ⟨fun h ↦ mem_map_groundSpace_succ_of_parentRingInteraction_term_zero_one_eq_zero hA hL h.1 h.2,
     parentRingInteraction_term_zero_one_eq_zero_of_mem_map_groundSpace_succ A (by omega)⟩
 
-/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
-theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
-    (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    IsStarProjection ((parentRingInteraction A L N).term i) := by
-  have : NeZero N := NeZero.of_pos i.pos
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- The terms of the translates of an orthogonal projection on the ring are orthogonal
+projections. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_translationInvariant_term
+    {R N : ℕ} [NeZero N] {P : Matrix (Fin R → α) (Fin R → α) ℂ} (hP : IsStarProjection P)
+    (i : Fin N) : IsStarProjection ((ManyBody.Interaction.translationInvariant N P).term i) := by
   refine ManyBody.Interaction.forall_translationInvariant_term (P := IsStarProjection)
     ⟨IsIdempotentElem.zero, IsSelfAdjoint.zero _⟩ (fun hLN i ↦ ⟨?_, ?_⟩) i
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
 
+/-- Every term of the parent interaction on the ring is an orthogonal projection. -/
+theorem isStarProjection_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ)
+    {N : ℕ} [NeZero N] (i : Fin N) :
+    IsStarProjection ((parentRingInteraction A L N).term i) :=
+  ManyBody.Interaction.isStarProjection_translationInvariant_term
+    (isStarProjection_toMatrix'_parentInteraction A L) i
+
 /-- The operator of every term of the parent interaction on the ring is a symmetric
 projection. -/
 theorem isSymmetricProjection_toEuclideanLin_parentRingInteraction_term (A : MPTensor α (Fin D))
-    (L : ℕ) {N : ℕ} (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    (L : ℕ) {N : ℕ} [NeZero N] (i : Fin N) :
     (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i)).IsSymmetricProjection :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   Matrix.isSymmetricProjection_toEuclideanLin_iff.mpr
     (isStarProjection_parentRingInteraction_term A L i)
 
 /-- Every term of the parent interaction on the ring is positive semidefinite. -/
-theorem posSemidef_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ) {N : ℕ}
-    (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+theorem posSemidef_parentRingInteraction_term (A : MPTensor α (Fin D)) (L : ℕ)
+    {N : ℕ} [NeZero N] (i : Fin N) :
     ((parentRingInteraction A L N).term i).PosSemidef :=
-  haveI : NeZero N := NeZero.of_pos i.pos
   Matrix.isPositive_toEuclideanLin_iff.mp
     (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i).isPositive
 
@@ -538,48 +524,24 @@ theorem posSemidef_hamiltonian_parentRingInteraction (A : MPTensor α (Fin D)) (
     (parentRingInteraction A L N).hamiltonian.PosSemidef :=
   ManyBody.Interaction.posSemidef_hamiltonian fun i ↦ posSemidef_parentRingInteraction_term A L i
 
+/-- Two tensors with the same local MPS space at length \(L\) have the same
+Hamiltonian of the parent interaction on every ring. -/
+theorem hamiltonian_parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+    (h : groundSpace A L = groundSpace B L) (N : ℕ) [NeZero N] :
+    (parentRingInteraction A L N).hamiltonian = (parentRingInteraction B L N).hamiltonian := by
+  simp only [parentRingInteraction, parentInteraction_eq_of_groundSpace_eq h]
+
 /-- **Disjoint windows.** Terms of the parent interaction on the ring whose cyclic windows have
 no common site commute. This is the non-overlap commutation input for the finite-overlap
 martingale reduction. -/
 theorem commute_parentRingInteraction_term_of_cyclic_windows_disjoint (A : MPTensor α (Fin D))
-    {L N : ℕ} (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
+    {L N : ℕ} [NeZero N] (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j) :
     Commute ((parentRingInteraction A L N).term i) ((parentRingInteraction A L N).term j) := by
-  have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN,
     ManyBody.Interaction.translationInvariant_term_of_le _ hLN]
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   exact hij k ((mem_map_ringWindow_iff hLN i k).mp hki) ((mem_map_ringWindow_iff hLN j k).mp hkj)
-
-/-- **Non-overlap positivity.** For terms of the parent interaction on the ring whose cyclic
-windows have no common site, the ordered cross term is nonnegative:
-\(0 ≤ \operatorname{Re}\langle h_i v, h_j v\rangle\). -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : CyclicWindowsDisjoint L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  haveI : NeZero N := NeZero.of_pos i.pos
-  LinearMap.IsSymmetricProjection.re_inner_apply_apply_nonneg_of_commute
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i)
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L j)
-    (fun w ↦ by
-      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Module.End.mul_eq_comp,
-        Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul,
-        (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN hij).eq]) v
-
-/-- Non-overlap positivity for the cyclic-window overlap predicate: when the windows of the
-terms based at `i` and `j` do not overlap, their ordered cross term is nonnegative. -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_not_cyclicWindowsOverlap
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : ¬ cyclicWindowsOverlap N L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint A hLN
-    (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij) v
 
 /-- **The parent interaction on the ring is frustration free** whenever the periodic MPS vector
 on \(N\) sites is nonzero: its terms are positive semidefinite and annihilate that vector. This
@@ -680,7 +642,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 one, as do the projector local terms of arXiv:1010.3732, Section II.B. -/
 theorem parentInteraction_toMatrix'_norm_le_one (A : MPTensor α (Fin D)) (L : ℕ) :
     ‖LinearMap.toMatrix' (parentInteraction A L)‖ ≤ 1 :=
-  (isStarProjection_toMatrix'_parentInteraction A L).norm_le _
+  (isStarProjection_toMatrix'_parentInteraction A L).norm_le
 
 end MPSTensor
 
@@ -696,38 +658,34 @@ namespace MPSTensor
 coefficient with the two spins exchanged: the term of the parent interaction on the ring at
 `i`. -/
 theorem toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction {D N : ℕ}
-    (A : MPSTensor 2 D)
+    [NeZero N] (A : MPSTensor 2 D)
     (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
         (v σ - v (σ ∘ Fin.rev)) / 2)
     (hN : 2 ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v σ =
       (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1))) / 2 := by
-  have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_parentRingInteraction_term_apply A hN i, hA]
   have hrev : (Fin.rev : Fin 2 → Fin 2) = Equiv.swap 0 1 := by
     funext j
     fin_cases j <;> decide
-  change (v (cyclicCfg (Fin.pos i) 2 i (extractWindow 2 i σ) σ) -
-    v (cyclicCfg (Fin.pos i) 2 i (extractWindow 2 i σ ∘ Fin.rev) σ)) / 2 = _
-  rw [hrev, cyclicCfg_extractWindow (Fin.pos i) hN,
-    cyclicCfg_extractWindow_comp_swap_of_le (Fin.pos i) hN]
+  change (v (replaceWindow 2 i σ (extractWindow 2 i σ)) -
+    v (replaceWindow 2 i σ (extractWindow 2 i σ ∘ Fin.rev))) / 2 = _
+  rw [hrev, replaceWindow_extractWindow,
+    replaceWindow_extractWindow_comp_swap hN]
   simp
 
 /-- The Hamiltonian of the parent interaction on the ring with a singlet parent interaction is
 the sum of nearest-neighbour singlet projections. -/
 theorem toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction
-    {D N : ℕ} (A : MPSTensor 2 D)
+    {D N : ℕ} [NeZero N] (A : MPSTensor 2 D)
     (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
       Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
         (v σ - v (σ ∘ Fin.rev)) / 2)
     (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
-    haveI : NeZero N := ⟨by omega⟩;
     Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian v σ =
       (∑ i : Fin N, (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1)))) / 2 := by
-  have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction A hA hN,
     Finset.sum_div]

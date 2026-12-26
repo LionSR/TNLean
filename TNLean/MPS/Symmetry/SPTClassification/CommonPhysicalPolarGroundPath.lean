@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.Tensor.IsometricBondCompression
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
@@ -29,6 +31,8 @@ trivial scalar character, as documented in
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix
@@ -40,18 +44,6 @@ arXiv:1010.3732, Section II.F.2, equation eq:sym:omega-gamma. -/
 def isometricBondEmbedding {d D E : ℕ}
     (V : Matrix (Fin E) (Fin D) ℂ) (A : MPSTensor d D) : MPSTensor d E :=
   fun i => V * A i * Vᴴ
-
-/-- An isometric bond inclusion preserves every positive-length periodic
-vector. Source context: arXiv:1010.3732, Section II.F.2,
-equation eq:sym:omega-gamma. -/
-theorem mpv_isometricBondEmbedding {d D E N : ℕ}
-    (V : Matrix (Fin E) (Fin D) ℂ) (hV : Vᴴ * V = 1)
-    (A : MPSTensor d D) (hN : 0 < N) (σ : Cfg d N) :
-    mpv (isometricBondEmbedding V A) σ = mpv A σ := by
-  refine mpv_eq_of_supported_isometric_bond_intertwiner
-    (isometricBondEmbedding V A) A V hV (fun i => ?_) (fun i => ?_) hN σ
-  all_goals simp only [isometricBondEmbedding, Matrix.mul_assoc,
-    ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul, Matrix.mul_one]
 
 /-- A fixed isometric bond inclusion acts continuously on tensor families.
 Source context: arXiv:1010.3732, Section II.F.2,
@@ -98,6 +90,15 @@ theorem supportedBondLift_rowSupport {d D E : ℕ}
     Matrix.mul_add, Matrix.mul_sub, hT, Matrix.mul_assoc,
     ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
 
+/-- An isometric bond intertwiner whose range contains the rows of the larger tensor preserves the
+periodic rays of positive length. -/
+theorem samePositiveMpvRay_of_supported_isometric_bond_intertwiner {d D E : ℕ}
+    {B : MPSTensor d E} {A : MPSTensor d D} (V : Matrix (Fin E) (Fin D) ℂ) (hV : Vᴴ * V = 1)
+    (hInt : ∀ i, B i * V = V * A i) (hSupport : ∀ i, V * Vᴴ * B i = B i) :
+    SamePositiveMpvRay B A := fun N hN ↦
+  congrArg (fun v : Cfg d N → ℂ ↦ Submodule.span ℂ {v})
+    (funext (mpv_eq_of_supported_isometric_bond_intertwiner B A V hV hInt hSupport hN))
+
 /-- A supported lift preserves every positive-length periodic vector ray.
 Source context: arXiv:1010.3732, Section II.F.2, equation eq:sym:omega-gamma. -/
 theorem supportedBondLift_samePositiveMpvRay {d D E : ℕ}
@@ -105,12 +106,10 @@ theorem supportedBondLift_samePositiveMpvRay {d D E : ℕ}
     (A : ℝ → MPSTensor d D) (T : MPSTensor d E)
     (hInt : ∀ i, T i * V = V * A 0 i)
     (hSupport : ∀ i, V * Vᴴ * T i = T i) (γ : ℝ) :
-    SamePositiveMpvRay (supportedBondLift V A T γ) (A γ) := by
-  intro N hN
-  exact congrArg (fun v : Cfg d N → ℂ => Submodule.span ℂ {v})
-    (funext (mpv_eq_of_supported_isometric_bond_intertwiner _ _ V hV
-      (supportedBondLift_intertwine V hV A T hInt γ)
-      (supportedBondLift_rowSupport V hV A T hSupport γ) hN))
+    SamePositiveMpvRay (supportedBondLift V A T γ) (A γ) :=
+  samePositiveMpvRay_of_supported_isometric_bond_intertwiner V hV
+    (supportedBondLift_intertwine V hV A T hInt γ)
+    (supportedBondLift_rowSupport V hV A T hSupport γ)
 
 /-- A fixed off-corner correction preserves continuity of a bond lift.
 Source context: arXiv:1010.3732, Section II.F.2,
@@ -142,18 +141,14 @@ noncomputable def ExactMPSGroundPath.of_supported_isometric_bond_intertwiner
   continuous := hB
   injective_representative γ hγ := by
     obtain ⟨D, hD, hle, A, hA, hRay⟩ := Q.injective_representative γ hγ
-    refine ⟨D, hD, hle.trans hDE, A, hA, ?_⟩
-    exact fun N hN => (congrArg (fun v : Cfg d N → ℂ => Submodule.span ℂ {v})
-      (funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
-        V hV (hInt γ) (hSupport γ) hN))).trans (hRay N hN)
+    exact ⟨D, hD, hle.trans hDE, A, hA, (samePositiveMpvRay_of_supported_isometric_bond_intertwiner
+      V hV (hInt γ) (hSupport γ)).trans hRay⟩
   nonzero γ hγ N hN := by
     simpa only [funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
       V hV (hInt γ) (hSupport γ) hN)]
       using Q.nonzero γ hγ N hN
-  ground_line γ hγ N hN := by
-    simpa only [funext (mpv_eq_of_supported_isometric_bond_intertwiner (B γ) (Q.tensor γ)
-      V hV (hInt γ) (hSupport γ) (by omega : 0 < N))]
-      using Q.ground_line γ hγ N hN
+  ground_line γ hγ := (Q.ground_line γ hγ).of_samePositiveMpvRay
+    (samePositiveMpvRay_of_supported_isometric_bond_intertwiner V hV (hInt γ) (hSupport γ)).symm
 
 /-- A supported bond lift realizes the same exact ground-state lines and
 has its prescribed initial tensor. Source context: arXiv:1010.3732,
@@ -187,7 +182,9 @@ private theorem rotatePhysical_bond_rowSupport {d m D E : ℕ}
     V * Vᴴ * rotatePhysical Q A j = rotatePhysical Q A j := by
   simp only [rotatePhysical, Matrix.mul_sum, Matrix.mul_smul, hSupport]
 
-private noncomputable def scaledEmbeddedPolarGroundPath
+/-- The polar ground path of the tensor `A`, rotated into the larger physical space by the isometry
+`E`. -/
+noncomputable def scaledEmbeddedPolarGroundPath
     {G : Type} [Group G] {d m D : ℕ} [NeZero D]
     {U : G →* Matrix.unitaryGroup (Fin m) ℂ}
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
@@ -258,7 +255,8 @@ private theorem commonWeightedEndpointRight_bond_rowSupport
     (fun p => Matrix.coordinateInclusion_projection_mul_of_rowSupport _ _
       (weightedMatrixUnitInterpolation_one_rowSupport D₀ D₁ p)) i
 
-private noncomputable def leftSupportedPolarGroundPath
+/-- The polar ground path of the left tensor inside the common physical space. -/
+noncomputable def leftSupportedPolarGroundPath
     {G : Type} [Group G] {d₀ D₀ : ℕ} [NeZero D₀] (d₁ D₁ : ℕ)
     {U : G →* Matrix.unitaryGroup
       (Fin ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁)) ℂ}
@@ -275,11 +273,12 @@ private noncomputable def leftSupportedPolarGroundPath
     (Matrix.coordinateInclusion_isometry (Fin.castAddEmb D₁))
     (rotatePhysical (commonFixedPointInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
       (weightedMatrixUnitInterpolation D₀ D₁ 0)) ?_
-    (commonWeightedEndpointLeft_bond_rowSupport d₀ d₁ D₀ D₁) ?_
-  · exact commonLeftPolarEndpoint_bond_intertwiner d₁ D₁ A hA
+    (by exact commonWeightedEndpointLeft_bond_rowSupport d₀ d₁ D₀ D₁) ?_
+  · exact by exact commonLeftPolarEndpoint_bond_intertwiner d₁ D₁ A hA
   · omega
 
-private noncomputable def rightSupportedPolarGroundPath
+/-- The polar ground path of the right tensor inside the common physical space. -/
+noncomputable def rightSupportedPolarGroundPath
     {G : Type} [Group G] {d₁ D₁ : ℕ} [NeZero D₁] (d₀ D₀ : ℕ)
     {U : G →* Matrix.unitaryGroup
       (Fin ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁)) ℂ}
@@ -296,8 +295,8 @@ private noncomputable def rightSupportedPolarGroundPath
     (Matrix.coordinateInclusion_isometry (Fin.natAddEmb D₀))
     (rotatePhysical (commonFixedPointInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
       (weightedMatrixUnitInterpolation D₀ D₁ 1))
-    (commonRightPolarEndpoint_bond_intertwiner d₀ D₀ A hA)
-    (commonWeightedEndpointRight_bond_rowSupport d₀ d₁ D₀ D₁) (Nat.le_add_left _ _)
+    (by exact commonRightPolarEndpoint_bond_intertwiner d₀ D₀ A hA)
+    (by exact commonWeightedEndpointRight_bond_rowSupport d₀ d₁ D₀ D₁) (Nat.le_add_left _ _)
 
 /-- The left polar deformation admits a continuous exact ground-state
 family in the common bond space, retaining the off-corner letters of its

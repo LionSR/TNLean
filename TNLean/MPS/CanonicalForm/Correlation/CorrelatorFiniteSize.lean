@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Finite-size corrections to the correlator of a normal matrix product state
@@ -28,6 +31,8 @@ the large-`N` limit in arXiv:2307.01696, Supplemental Material, proof of Lemma 2
   powers of `E_A - P`.
 * `Complex.norm_div_sub_div_mul_div_sub_le`: the algebraic perturbation estimate.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace NNReal ENNReal ComplexOrder
   Matrix.Norms.Operator
@@ -74,7 +79,7 @@ theorem exp_neg_div_correlationLength_le_norm_pow {lam : ℂ} (hpos : 0 < ‖lam
     field_simp
   rw [hξ', ← Real.exp_log (pow_pos hpos t), Real.log_pow, Real.exp_le_exp]
   have hts' : (t : ℝ) + 1 ≤ s := by exact_mod_cast hts
-  nlinarith
+  nlinarith only [hlog, hts']
 
 /-- The powers of the complement `E_A - P` of the fixed-point projection decay at every
 rate `r` above `|λ₂|` in operator norm.
@@ -93,7 +98,7 @@ theorem exists_compl_pow_bound [NeZero D] {A : MPSTensor d D} {L : ℕ} (hL1 : 1
       ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
         ((Kraus.mapLM A - fixedPointProj ρ htr) ^ k)‖ ≤ C * r ^ k := by
   classical
-  set E := Kraus.mapLM A with hE_def
+  set E := Kraus.mapLM A
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
@@ -188,9 +193,9 @@ theorem mpvConnectedCorrelator_eq_of_compl {A : MPSTensor d D} {L : ℕ}
         (1 + LinearMap.trace ℂ _ ((Kraus.mapLM A - fixedPointProj ρ htr) ^
           (L + t + L + n)))) := by
   classical
-  set E := Kraus.mapLM A with hE_def
+  set E := Kraus.mapLM A
   set P := fixedPointProj ρ htr with hP_def
-  set T := E - P with hT_def
+  set T := E - P
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
   have hEk : ∀ k, 1 ≤ k → E ^ k = P + T ^ k := fun k hk ↦
     pow_eq_fixedPointProj_add_compl_pow E htr hTP hρfix hk

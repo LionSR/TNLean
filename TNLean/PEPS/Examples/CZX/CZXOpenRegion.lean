@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+module
+
+public import TNLean.PEPS.Examples.CZX.CZX
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
 /-!
@@ -28,16 +30,16 @@ see `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, CZX tensor.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem czx_component_eq_one_of_ne_zero (v : TorusVertex width height)
     (η : IncidentEdge (torusGraph width height) v → Fin 4) (s : Fin 16)
@@ -114,6 +116,9 @@ theorem openRegionWeight_czxPEPS (R : Finset (TorusVertex width height))
         exact h ⟨η, hμ, hn⟩
       simp [hμ, hz]
     · simp [hμ]
+
+-- Unification of open-region weights must not unfold their defining sums.
+attribute [local irreducible] openRegionWeight
 
 /-- Different boundary basis vectors have disjoint physical supports under the
 actual CZX region map. Source: the plaquette support of CLW11, lines 330–345. -/
@@ -193,7 +198,8 @@ theorem openRegionWeight_czxPlaquettePhysical (R : Finset (TorusVertex width hei
     (fun e => czxPlaquetteBondConfig q e.val) (fun v => czxPlaquettePhysical q v.val)).trans
   apply ite_eq_left
   refine ⟨fun e => czxPlaquetteBondConfig q e.val, rfl, ?_⟩
-  simp [regionIncidentWeight, component_czxPlaquettePhysical]
+  simp only [regionIncidentWeight, component_czxPlaquettePhysical, Finset.prod_const_one, ne_eq,
+    one_ne_zero, not_false_eq_true]
 
 open Classical in
 /-- A global plaquette configuration on the complement selects exactly its
@@ -241,7 +247,7 @@ theorem stateCoeff_czxPlaquetteComplement
   classical
   let ν : RegionBoundaryConfig (czxPEPS width height) R :=
     fun e ↦ czxPlaquetteBondConfig q e.val
-  rw [stateCoeff_eq_openRegionComplement_unconditional, Finset.sum_eq_single ν]
+  rw [stateCoeff_eq_openRegionComplement, Finset.sum_eq_single ν]
   · have h := openRegionWeight_czxPlaquetteComplement R q ν
     have he : ν = (fun e ↦ czxPlaquetteBondConfig q e.val) := rfl
     rw [ite_eq_left he] at h
@@ -251,6 +257,6 @@ theorem stateCoeff_czxPlaquetteComplement
     have he : μ ≠ (fun e ↦ czxPlaquetteBondConfig q e.val) := hμ
     rw [ite_eq_right he] at h
     rw [h, mul_zero]
-  · simp
+  · exact fun h ↦ absurd (Finset.mem_univ ν) h
 
 end TNLean.PEPS

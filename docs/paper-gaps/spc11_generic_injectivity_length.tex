@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The typical injectivity length of a matrix product state}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{What the sources state}
+Schuch, P\'erez-Garc\'ia and Cirac~\cite{Schuch2011Phases} say that the number of sites
+which have to be blocked to obtain injectivity is $O(\log D)$ ``for typical
+cases''.\footnote{Source traceability: \path{Papers/1010.3732/paper_v3.tex}, lines
+    1697--1699, and \path{Papers/1001.3807/paper_v3.tex}, lines 570--577.}
+Schuch, Cirac and P\'erez-Garc\'ia~\cite{Schuch2010PEPS} say that a block of
+$k>2\log_dD$ sites is typically injective. Neither gives a proof or a condition on the
+number $d$ of matrices. For $d=1$ and $D\geq2$ no block is injective.
+
+\section{What is proved}
+If the words of length $N$ span all matrices for one tensor, they do so outside the zeros
+of a nonzero polynomial in the entries. For $D\leq q^k$ and $d\geq2q$ the shifts
+$\ket x\mapsto\ket{qx+i}$ and their transposes are such a tensor with $N=2k$. So for $d\geq4$ a
+generic tensor is injective on blocks of $2\lceil\log_2D\rceil$ sites. For every $d\geq2$ a
+tensor with two nonzero matrices, which are partial injections of the basis, gives
+$5\lfloor\log_2D\rfloor+2$ sites.\footnote{Results:
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_of_le_pow},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_clog},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_log}.}
+This is the length $O(\log D)$ of~\cite{Schuch2011Phases} for every $d\geq2$.
+
+P\'erez-Garc\'ia, Verstraete, Wolf and Cirac~\cite{PerezGarcia2007Matrix} state that the parent
+Hamiltonians have a range of about $2\log D/\log d$.\footnote{Source traceability:
+    \path{Papers/quant-ph_0608197/MPSarchive.tex}, lines 331--337.} For generic tensors the
+ground state on a ring is unique for every range above $\max(1,2\lceil\log_2D\rceil)$ if $d\geq4$
+and above $5\lfloor\log_2D\rfloor+2$ if $d\geq2$.\footnote{Results:
+    \leanid{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_clog},
+    \leanid{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_log}.}
+
+\section{What is missing}
+The length $2\log_dD$ of~\cite{Schuch2010PEPS} is not proved. There are $d^N$ words of length
+$N$, so no block with $N<2\log_dD$ is injective. If $D=d^k$, the tensor
+$A^i=\sum_xg(x_1,i)\ket{x_2\cdots x_ki}\bra{x_1\cdots x_k}$ with an invertible matrix
+$g$ without zero entries has injective blocks of $2k=2\log_dD$ sites: a word $w$ of
+length $k$ gives $\ket w\bra{c_w}$ with $c_w(x)=\prod_tg(x_t,w_t)$. This is not
+formalized. For the other $D$ a tensor with injective blocks of $\lceil2\log_dD\rceil$ sites is
+still to be found.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

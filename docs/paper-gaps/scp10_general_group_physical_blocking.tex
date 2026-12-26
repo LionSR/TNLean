@@ -25,12 +25,8 @@ insertions on edges and their coherent superpositions.\footnote{Source
     \path{figs4/renorm-fixedpoint.pdf} (lines 1880--1915) concern the separate
     geometric $2\times 2$ lattice renormalization fixed point.}
 
-Earlier formalizations of this physical bond-separation step carried three scope
-restrictions relative to Observations~6.4--6.5 of~\cite{Schuch2010PEPS}:
-(i)~every edge shared a single uniform finite surplus index set $K$;
-(ii)~the underlying graph was restricted to a finite simple graph, excluding
-parallel edges and self-loops; and (iii)~inserted edge closure operators were
-omitted from the theorem. All three restrictions have now been removed.
+The formal statement keeps the oriented edge insertions, allows a different
+number of extra bonds on each edge, and is not restricted to simple graphs.
 
 Fix an arbitrary finite group $G$ (not necessarily abelian) and an arbitrary
 finite directed multigraph $(\mathcal V,\mathcal E,t,h)$, where $t,h:\mathcal E\to\mathcal V$
@@ -162,9 +158,9 @@ $y=\sum_{i\in\Lambda}z_i\Psi_{0,h^{(i)}}$:
     \quad (x\neq 0).
     \label{eq:scp10_phys_block_coherent}
 \end{align}
-Every local positive normalization factor, every Bell-dimension factor, and
-every physical index is retained, with no ambient-surjectivity, uniform-bundle,
-simple-graph, or untwisted hypothesis.\footnote{Multigraph support membership,
+This proves Observations~6.4 and~6.5 for every finite group, every finite
+directed multigraph, all edge insertions $h$ and their coherent
+superpositions.\footnote{Multigraph support membership,
     isometry, closure separation, and coherent transport are formalized in
     \doclink{TNLean/PEPS/ParentHamiltonian/Reblocking/RegularMultigraphPhysicalBlocking}:
     \leanid{TNLean.PEPS.incidentRepresentation_regularBundle_unitary},
@@ -172,46 +168,11 @@ simple-graph, or untwisted hypothesis.\footnote{Multigraph support membership,
     \leanid{TNLean.PEPS.regularMultigraphPhysicalDisentangler_apply_eq_piKronecker},
     \leanid{TNLean.PEPS.exists_regularMultigraphPhysicalDisentangler},
     \leanid{TNLean.PEPS.exists_regularMultigraphPhysicalSupportIsometry},
-    and \leanid{TNLean.PEPS.exists_regularMultigraphPhysicalSupportIsometry_coherent}.
-    The earlier simple-graph bond-separation and support-disentangler modules have been
-    retired in favor of
-    \doclink{TNLean/PEPS/ParentHamiltonian/Reblocking/RegularMultigraphPhysicalBlocking}.}
+    and \leanid{TNLean.PEPS.exists_regularMultigraphPhysicalSupportIsometry_coherent}.}
 
-\section{Resolution and relation to \texorpdfstring{$2\times 2$}{2x2} fixed-point notes}
-Equations~(\ref{eq:scp10_phys_block_canonical}),
-(\ref{eq:scp10_phys_block_support}), and (\ref{eq:scp10_phys_block_coherent})
-eliminate all scope restrictions previously recorded in this note for
-Observations~6.4 and~6.5 of~\cite{Schuch2010PEPS}:
-\begin{itemize}
-    \item edge-dependent finite surplus index sets $K(e)$ (including empty
-          surplus sets on selected or all edges) replace the uniform $K$
-          assumption;
-    \item arbitrary finite directed multigraphs (including parallel edges,
-          self-loops, isolated vertices, disconnected components, and empty
-          graphs) replace the simple-graph restriction; and
-    \item arbitrary edge-dependent simultaneous regular closure operators
-          $h:\mathcal E\to G$ and their coherent superpositions are treated
-          uniformly by one $h$-independent support isometry $I$ and one
-          $h$-independent unit Bell product $\Omega_K$.
-\end{itemize}
-
-The separate geometric $2\times 2$ lattice renormalization fixed-point theorem
-of Observation~6.6 of~\cite{Schuch2010PEPS}---identifying a tiled $2\times 2$
-fine torus with the coarse bundled network and replacing the canonical target
-with the original coarse tensor---is formalized for all positive coarse periods
-$w,h\geq 1$ (both untwisted and uniformly across all native torus closures and
-coherent sums) and tracked in its own companion notes
-\path{scp10_two_by_two_regular_fixed_point.tex} and
-\path{scp10_twisted_two_by_two_regular_fixed_point.tex}.\footnote{Original-tensor
-    all-period torus capstones:
-    \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphOriginalTensorIsometry}
-    and \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry};
-    see also \ghissue{8676}.}
-The remaining scope of Observation~6.6 (tiny-period $w,h\in\{1,2\}$ physical
-renormalization on the torus, non-periodic boundary conditions, and non-regular
-or approximate renormalization schemes) belongs to those Observation~6.6 notes,
-while the physical bond-separation scope restriction documented here is
-resolved.
+Observation~6.6, the $2\times2$ blocking of the torus lattice to its fixed point,
+is treated in \path{scp10_two_by_two_regular_fixed_point.tex} and
+\path{scp10_twisted_two_by_two_regular_fixed_point.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

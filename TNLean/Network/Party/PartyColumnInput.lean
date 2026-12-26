@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+module
+
+public import TNLean.Network.Party.PartyNetwork
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.ColumnSelection
-import TNLean.Network.Party.PartyNetwork
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A product-basis input column of a party network
@@ -17,7 +20,7 @@ Fixing the input `z` sitewise gives a ket party network with the same links and 
 dimensions, whose coefficients are the column `σ|z⟩`. If `‖σ - |Ω⟩⟨Ω|‖₁ ≤ η < 1`, a column
 is nonzero and within `2 η` of `Ω` after normalization, up to a phase. This is Lemma 8.1 of
 the source, stated for an arbitrary finite set of parties; the routing of the column onto
-the square is in `TNLean.PEPS.Approximation.PartyColumnRouting`.
+the square is in `TNLean.PEPS.Approximation.Routing.PartyColumnRouting`.
 
 ## Main results
 
@@ -33,6 +36,8 @@ the square is in `TNLean.PEPS.Approximation.PartyColumnRouting`.
   `07-assembly.tex:21–99`, immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 noncomputable section
 

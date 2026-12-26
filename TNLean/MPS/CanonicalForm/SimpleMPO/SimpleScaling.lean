@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 
 /-!
 # Positive rescaling of simple MPO tensors
@@ -34,6 +36,8 @@ chain length `N`, the closed operator is multiplied by `c ^ N`, not by
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.7, lines 815--822
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -117,7 +121,7 @@ theorem normalizedMPO_smul [Fintype α] {c : ℂ} (hc : c ≠ 0)
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, and the exact closed-MPO scaling law above. -/
-theorem IsMPDO.smul_ofReal [Fintype α] {M : MPTensor (α × α) (Fin D)}
+theorem IsMPDO.smul_ofReal {M : MPTensor (α × α) (Fin D)}
     (hM : IsMPDO M) {r : ℝ} (hr : 0 ≤ r) :
     IsMPDO ((r : ℂ) • M) := by
   intro N hN
@@ -128,7 +132,7 @@ theorem IsMPDO.smul_ofReal [Fintype α] {M : MPTensor (α × α) (Fin D)}
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, by applying nonnegative rescaling in both directions. -/
-theorem isMPDO_smul_ofReal_iff [Fintype α]
+theorem isMPDO_smul_ofReal_iff
     (M : MPTensor (α × α) (Fin D)) {r : ℝ} (hr : 0 < r) :
     IsMPDO ((r : ℂ) • M) ↔ IsMPDO M := by
   constructor

@@ -3,20 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.MPU.Simple.SourceFactorChoice
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-import TNLean.MPS.MPU.Simple.SourceFactorChoice
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Two-sided $(L, R)$-weighted source factors and gates
 
 For a general (possibly nonminimal) matrix product unitary tensor whose stabilized
 rank-one transfer map is $X \mapsto \operatorname{tr}(L X)\,R$ with $L, R \succeq 0$,
-neither $L$ nor $R$ need be positive definite on the full ambient bond space, and
-leaving the second source cut unweighted ($X_2 = V_2^\dagger$) fails even when $R > 0$
-(see `RawBlockedUnweightedObstruction.lean`).
+neither $L$ nor $R$ need be positive definite on the full ambient bond space, and the
+second source cut must be weighted by $L$ even when $R > 0$
+(see `docs/paper-gaps/mpu_canonical_form_full_support.tex`).
 
 This module develops the symmetric two-sided $(L, R)$-weighted source-factor
 construction directly on the raw ambient cuts:
@@ -50,6 +53,8 @@ and their contracted gates $u = Y_2 \mathbin{-} Y_1$, $v = X_1 \mathbin{-} X_2$:
   (`eq:sf-svd`, `Y1Y1X1X1`, `Z1Z2`, `uuvv`, `StandardForm`, Proposition IV.5).
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder MatrixOrder
 

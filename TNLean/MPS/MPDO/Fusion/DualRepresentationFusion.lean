@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.PreBialgebra
+module
+
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
 /-!
@@ -31,6 +36,8 @@ counit witnesses are hypotheses.
 * Molnár et al., arXiv:2204.05940, Section 4.1, lines 1640--1658,
   equations `eq:irrep_product_decomposition` and `eq:splitting_algebraic`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open WithConv

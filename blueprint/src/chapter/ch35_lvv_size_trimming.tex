@@ -2,12 +2,11 @@
 \label{sec:lvv_size_trimming}
 
 Claim~2.7 of~\cite{Landau2015Polynomial} replaces a viable set by one with
-polynomially many vectors in the length of the chain. The new vectors are
-chosen before the ground state is known: the boundary states at the cut are
-discretized by a finite net, and at each point of the net one keeps the left
-columns of a leading eigenvector of a density matrix of least energy among
-those whose boundary state is close to that point. The resulting selection is
-a function of the Hamiltonian, the gap parameter and the input set.
+polynomially many vectors. The boundary states at the cut are discretized by a
+finite net, and at each point of the net one keeps the left columns of a leading
+eigenvector of a density matrix of least energy among those whose boundary state
+is close to that point. The selection depends on the Hamiltonian, the gap
+parameter and the input set, and not on the ground state.
 
 \begin{lemma}[Dyadic approximation in the open-chain unit ball]
     \label{thm:lvv_dyadic_open_mps_approximation}
@@ -29,10 +28,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
     There is a vector $w$ with the same bond bound and Gaussian-rational
     tensor parameters of common coordinate height at most $2^{2t+5}$ such
     that $\|v-w\|\le\epsilon$.
-    A finite family of such vectors admits these approximations
-    simultaneously with the same height bound and without increasing its
-    cardinality. This approximating family is chosen before any ground
-    vector or viability witness is specified.
+    For a finite family of such vectors, these approximations have the same height
+    bound and do not increase the cardinality; they are chosen before any ground
+    vector or viability witness.
 \end{lemma}
 \begin{proof}\leanok
     Choose an equivalent open-chain representation with scalar cap and
@@ -164,34 +162,13 @@ a function of the Hamiltonian, the gap parameter and the input set.
     and positive denominator of every real and imaginary coordinate have
     absolute value at most $H$.
     If $b\le b'$ and $H\le H'$, the same representation has bond budget
-    $b'$ and coordinate-height bound $H'$. Enlarging either bound leaves
-    all virtual spaces, tensor entries, and the represented vector fixed.
+    $b'$ and coordinate-height bound $H'$.
     Without a specified height bound, the bond budget may likewise be
-    enlarged while retaining rationality.
+    enlarged.
 \end{lemma}
 \begin{proof}\leanok
     Each internal dimension is at most $\max\{1,b\}\le\max\{1,b'\}$,
-    and every coordinate height at most $H$ is at most $H'$.
-    These inequalities apply to the original scalar and tensors directly.
-\end{proof}
-
-\begin{lemma}[Sequences with prescribed successive relations]
-    \label{lem:dependent_sequence_choice}
-    \lean{Nat.exists_dependent_sequence}
-    \leanok
-    Let $(X_i)_{i\ge0}$ be a family of sets, and let
-    $R_i\subseteq X_i\times X_{i+1}$ be a relation for each $i$.
-    Suppose every $x\in X_i$ has a successor $y\in X_{i+1}$ with
-    $(x,y)\in R_i$. For every prescribed $x_0\in X_0$, there is a sequence
-    $(x_i)_{i\ge0}$ beginning at $x_0$ such that
-    $(x_i,x_{i+1})\in R_i$ at every index.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Sequences with prescribed successive
-        relations'']{QICLean2026Blueprint}.
-    Choose for each $i$ a map $g_i:X_i\to X_{i+1}$ satisfying
-    $(x,g_i(x))\in R_i$ for every $x\in X_i$.
-    Recursively define $x_{i+1}=g_i(x_i)$ from the prescribed initial value.
+    and every coordinate height at most $H\le H'$.
 \end{proof}
 
 \begin{definition}[A common Gaussian-integer denominator]
@@ -321,6 +298,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
     row is $u^{(n)}$; an empty list leaves the initial row fixed.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{\widetilde A_0,\widetilde A_{n-1}}{mps, gray}
+\end{tntensors}
 \begin{lemma}[Correctness of sequential rational contraction]
     \label{lem:lvv_rational_contraction_correct}
     \lean{TNLean.MPS.AreaLaw.RationalRectMatrixCode.decode_rowMul,
@@ -344,29 +324,17 @@ a function of the Hamiltonian, the gap parameter and the input set.
     local tensor entry. Pad each selected matrix with zeros to a
     $D\times D$ matrix $\widetilde A_p^{\sigma_p}$. Starting from
     $u^{(0)}_a=\mathbf1_{a=0}$, perform the rational row contractions
-    and return $cu^{(n)}_0$. Its complex value is the represented
-    physical coefficient
-    \begin{align*}
-        cu^{(n)}_0
-         & =c\bigl(\widetilde A_0^{\sigma_0}\cdots
-        \widetilde A_{n-1}^{\sigma_{n-1}}\bigr)_{00}
-        =c\,A(\sigma).
-    \end{align*}
-    Here $A(\sigma)$ is the open-chain contraction with its
-    one-dimensional boundary indices.
-    This identity includes $n=0$: the initial zero-coordinate basis
-    row is unchanged, and the returned coefficient is $c$.
+    and return
+    \begin{tnmath}
+        \[ c\,u^{(n)}_0 = c\;\tn{ \widetilde A_0 : left=0, up=\sigma_0 & \cdots & \widetilde A_{n-1} : up=\sigma_{n-1}, right=0 } = c\,A(\sigma) , \]
+    \end{tnmath}
+    where $A(\sigma)$ is the open-chain contraction with its one-dimensional
+    boundary indices. For $n=0$ the returned coefficient is $c$.
 \end{lemma}
 \begin{proof}\leanok
-    Rational complex multiplication and finite addition agree with
-    their complex counterparts. Induction along the list of matrices,
-    using $(uA)B=u(AB)$, proves the row-product identity.
-    Entrywise zero-padding also commutes with interpreting the rational
-    coordinates as complex numbers. Apply the open-chain identity
-    $A(\sigma)=(\widetilde A_0^{\sigma_0}\cdots
-        \widetilde A_{n-1}^{\sigma_{n-1}})_{00}$ and multiply by the scalar
-    cap. At length zero the ordered matrix product is the identity,
-    whose $(0,0)$ entry is one.
+    Rational complex arithmetic agrees with complex arithmetic. Induct along the
+    list of matrices with $(uA)B=u(AB)$. Padding with zeros does not change the
+    $(0,0)$ entry of the product, which is $1$ for $n=0$.
 \end{proof}
 
 \begin{definition}[Arithmetic count of rational contraction]
@@ -436,15 +404,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
     multiplication is performed.
 \end{lemma}
 \begin{proof}\leanok
-    Each term of the scalar product performs six rational operations
-    for multiplication and two for addition to the accumulated value.
-    Induction on the number of terms gives $8D$ and the ordinary scalar
-    product as its value. Evaluating $D$ output coordinates adds these
-    counts to $8D^2$ and retains the resulting row.
-    Induction along the list of matrices therefore gives the ordinary
-    sequential row product and count $8nD^2$. The final multiplication
-    by the scalar cap adds six operations. Selecting the zero-coordinate
-    boundary entry gives the asserted open-chain coefficient evaluation.
+    Each term of the scalar product costs six operations for the product and two
+    for the sum, which gives $8D$, then $8D^2$ for the $D$ coordinates of a row and
+    $8nD^2$ for $n$ rows. The scalar cap adds six.
 \end{proof}
 
 \begin{lemma}[Heights of computed rational coordinates]
@@ -457,7 +419,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \leanok
     \uses{lem:lvv_contracted_coordinate_height,lem:lvv_rational_contraction_correct,def:lvv_rational_coordinate_storage}
     Rational real and imaginary coordinates are uniquely determined by
-    their complex value. Consequently the actual fractions returned by
+    their complex value. Consequently the fractions returned by
     sequential contraction of height-$H$, bond-$b$ tensor data on $k$
     sites have heights at most $\mathcal H(H,b,k)$. Their combined signed
     binary length is at most
@@ -472,6 +434,13 @@ a function of the Hamiltonian, the gap parameter and the input set.
     has length at most twice the height's binary length, plus one sign bit.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_p,A_0,A_1,A_2,A_{n-1}}{mps, gray}
+    \tndeclare{\bar A_p,\bar A_0,\bar A_1,\bar A_2,\bar A_{n-1}}{mps, gray, down}
+    \tndeclare{B_p,B_0,B_1,B_2,B_{n-1}}{mps, blue}
+    \tndeclare{W_p,W_0,W_1,W_2,W_{n-1}}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[Weighted mixed transfer matrices]
     \label{def:lvv_weighted_mixed_transfer}
     \lean{MPSChainTensor.weightedTransferMatrix,
@@ -481,18 +450,13 @@ a function of the Hamiltonian, the gap parameter and the input set.
     Let $A_p^s\in\mathbb C^{D_a\times D_a}$ and
     $B_p^t\in\mathbb C^{D_b\times D_b}$ be two site-dependent tensor
     families, and let $W_p\in\mathbb C^{q\times q}$ be a physical
-    operator at site $p$. Their weighted mixed transfer matrix is
-    \begin{align*}
-        E_p                 & =\sum_{s,t=0}^{q-1}(W_p)_{st}
-        \bigl(\overline{A_p^s}\otimes B_p^t\bigr),          \\
-        (E_p)_{(a,b),(c,d)} & =\sum_{s,t=0}^{q-1}
-        \overline{(A_p^s)_{ac}}(W_p)_{st}(B_p^t)_{bd}.
-    \end{align*}
-    Here the bar denotes entrywise complex conjugation, and the paired
-    virtual index has dimension $M=D_aD_b$.
+    operator at site $p$. Their weighted mixed transfer matrix, with the paired
+    virtual index of dimension $M=D_aD_b$, is
+    \begin{tnmath}
+        \[ (E_p)_{(a,b),(c,d)} = \tn[left={a,b}, right={c,d}]{ \bar A_p \\ W_p \\ B_p } . \]
+    \end{tnmath}
     For Gaussian-rational entries, compute each entry by a single sum
-    over the $q^2$ physical pairs. Interpreting its rational coordinates
-    as complex numbers gives precisely $E_p$.
+    over the $q^2$ physical pairs.
 \end{definition}
 
 \begin{lemma}[The weighted transfer product]
@@ -502,28 +466,19 @@ a function of the Hamiltonian, the gap parameter and the input set.
         MPSChainTensor.prod_weightedTransferMatrix_apply}
     \leanok
     \uses{def:lvv_weighted_mixed_transfer}
-    For $n$ sites, write $A(\sigma)=A_0^{\sigma_0}\cdots
-        A_{n-1}^{\sigma_{n-1}}$ and similarly for $B(\tau)$.
-    Then
-    \begin{align*}
-        E_0\cdots E_{n-1}
-         & =\sum_{\sigma,\tau\in\{0,\ldots,q-1\}^n}
-        \left(\prod_{p=0}^{n-1}(W_p)_{\sigma_p\tau_p}\right)
-        \bigl(\overline{A(\sigma)}\otimes B(\tau)\bigr).
-    \end{align*}
-    In particular, every boundary entry is obtained by taking the
-    corresponding entries of $A(\sigma)$ and $B(\tau)$ in this sum.
-    The identity includes empty chains, with ordered matrix products
-    interpreted as identity matrices.
+    For $n$ sites,
+    \begin{tnmath}
+        \[ E_0\cdots E_{n-1} = \tn{ \bar A_0 & \bar A_1 & \cdots & \bar A_{n-1} \\ W_0 & W_1 & \cdots & W_{n-1} \\ B_0 & B_1 & \cdots & B_{n-1} } . \]
+    \end{tnmath}
+    With $A(\sigma)=A_0^{\sigma_0}\cdots A_{n-1}^{\sigma_{n-1}}$ and similarly
+    $B(\tau)$, this is the sum of $\overline{A(\sigma)}\otimes B(\tau)$ over all
+    configurations with the weights $\prod_p(W_p)_{\sigma_p\tau_p}$, and every
+    boundary entry is the sum of the corresponding entries. For $n=0$ all products
+    are identity matrices.
 \end{lemma}
 \begin{proof}\leanok
-    Expand the product of the finite sums defining the $E_p$.
-    The identity $(X\otimes Y)(X'\otimes Y')=XX'\otimes YY'$
-    separates each term into its two ordered matrix products.
-    Entrywise conjugation commutes with multiplication, while the
-    scalar weights multiply to the displayed product.
-    Indexing the resulting terms by the two physical configurations
-    gives the formula, and taking a matrix entry gives its boundary form.
+    By $(X\otimes Y)(X'\otimes Y')=XX'\otimes YY'$ the transfer matrices are joined
+    along their two bonds, and entrywise conjugation commutes with products.
 \end{proof}
 
 \begin{lemma}[Rational weighted overlaps and Gram inner products]
@@ -549,37 +504,24 @@ a function of the Hamiltonian, the gap parameter and the input set.
     through these transfers, and return its paired zero coordinate
     multiplied by $\overline{c_a}c_b$.
 
-    Let $\mathcal W=\bigotimes_{p=0}^{n-1}W_p$ be the finite Kronecker
-    product. The resulting Gaussian rational has complex value
-    \begin{align*}
-        F & =\overline{c_a}c_b
-        \sum_{\sigma,\tau}
-        \overline{a(\sigma)}
-        \left(\prod_{p=0}^{n-1}(W_p)_{\sigma_p\tau_p}\right)b(\tau) \\
-          & =\overline{c_a}c_b\,
-        \overline a\mathbin{\cdot}\bigl(\mathcal W b\bigr).
-    \end{align*}
-    The finite Kronecker product here has entries
-    $\mathcal W_{\sigma\tau}=\prod_p(W_p)_{\sigma_p\tau_p}$.
-    Taking every $W_p$ to be the identity gives the Gram inner product
-    $F=\langle c_a a,c_b b\rangle$ of the actual physical coefficient
-    vectors, with the inner product conjugate-linear in its first argument.
-    Thus for rational representations of two vectors on the first
-    $n\le L$ sites, the same evaluation gives their left-block inner product.
-    At length zero, both contractions equal one and $F=\overline{c_a}c_b$.
+    Let $\mathcal W=\bigotimes_{p=0}^{n-1}W_p$. The resulting Gaussian rational has
+    the complex value
+    \begin{tnmath}
+        \[ F = \overline{c_a}c_b\;\tn[left={0,0}, right={0,0}]{ \bar A_0 & \bar A_1 & \cdots & \bar A_{n-1} \\ W_0 & W_1 & \cdots & W_{n-1} \\ B_0 & B_1 & \cdots & B_{n-1} }
+            = \langle c_a a,\mathcal W\,c_b b\rangle , \]
+    \end{tnmath}
+    with the inner product conjugate-linear in its first argument. Taking every
+    $W_p$ to be the identity gives the Gram inner product
+    $\langle c_a a,c_b b\rangle$, also for two vectors on the first $n\le L$ sites
+    of a chain, the left block. At length zero, $F=\overline{c_a}c_b$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_contraction_correct,lem:lvv_weighted_transfer_product}
-    Rational arithmetic and zero-padding commute with their complex
-    interpretations. Sequential row contraction therefore gives the
-    paired zero-coordinate entry of $E_0\cdots E_{n-1}$.
-    Lemma~\ref{lem:lvv_weighted_transfer_product} expands that entry
-    into the configuration sum. The entry formula for the finite
-    Kronecker product identifies this sum with the product-operator
-    matrix element. For identity weights, $\mathcal W$ is the identity,
-    giving the Gram inner product after including the scalar caps.
-    The natural bijection between numbered configurations and left-block
-    configurations is an isometry and preserves this inner product.
+    Rational arithmetic and zero-padding commute with the passage to complex
+    numbers, so the row contraction gives the entry of $E_0\cdots E_{n-1}$ at the
+    paired zero coordinates, which
+    Lemma~\ref{lem:lvv_weighted_transfer_product} evaluates. The bijection between
+    numbered and left-block configurations is an isometry.
 \end{proof}
 
 \begin{definition}[Counted weighted overlap contraction]
@@ -680,13 +622,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
     coordinates of $K$.
 \end{lemma}
 \begin{proof}\leanok
-    A matrix element of $\bigotimes_jF_j^{abcd}$ vanishes unless its
-    input and output labels at $p,r$ are precisely $a,b,c,d$, and all
-    labels outside these sites agree. In that case its value is one.
-    If the exterior labels agree, support of $X$ identifies its matrix
-    element with the entry read at $\sigma_0[a,c],\sigma_0[b,d]$.
-    If they disagree, support forces that matrix element to vanish.
-    Taking matrix elements proves the expansion.
+    If the exterior labels agree, the support of $X$ identifies its matrix element
+    with the entry of $K$ at the labels of $p,r$; if they disagree, it vanishes.
+    The matrix element of $\bigotimes_jF_j^{abcd}$ is one at exactly these labels
+    and zero otherwise.
 \end{proof}
 
 \begin{lemma}[Rational matrix elements of a sum of local operators]
@@ -719,13 +658,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_two_site_product_expansion,lem:lvv_rational_weighted_overlap}
-    Every weighted contraction returns the matrix element of the
-    corresponding product operator by
-    Lemma~\ref{lem:lvv_rational_weighted_overlap}.
-    Multiplying by the local entries and summing applies the expansion
-    of Lemma~\ref{lem:lvv_two_site_product_expansion}.
-    Linearity in the operator then gives the sum over local terms.
-    Both scalar caps are retained by each weighted contraction.
+    Lemma~\ref{lem:lvv_rational_weighted_overlap} gives the matrix element of each
+    product operator, with both scalar caps, and
+    Lemma~\ref{lem:lvv_two_site_product_expansion} the expansion of $X_i$.
 \end{proof}
 
 \begin{definition}[Counted evaluation of local matrix elements]
@@ -754,7 +689,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \uses{def:lvv_local_matrix_element_count}
     Put $M=D_aD_b$, and let
     $C=n(15q^2+8)M^2+13$ be the weighted-overlap arithmetic count.
-    The counted evaluations return the actual rational local matrix
+    The counted evaluations return the rational local matrix
     elements with exact accumulated counts
     \begin{align*}
         q^4(C+8)                & \quad\text{for one two-site term},        \\
@@ -766,14 +701,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_rational_weighted_overlap_arithmetic_count}
-    A weighted overlap contributes $C$ operations. Multiplication by
-    the local coefficient adds six, and addition to the accumulated
-    complex value adds two. The single sum over all $q^4$ labels
-    therefore has count $q^4(C+8)$.
-    The outer sum evaluates $m$ such contributions and adds each of
-    them to its own accumulated value at cost two, proving the second
-    formula. In both sums the computed values agree with the actual
-    rational evaluations term by term.
+    A weighted overlap costs $C$ operations, multiplication by the local
+    coefficient six, and the sum two, for each of the $q^4$ labels. The outer sum
+    adds two for each of the $m$ terms.
 \end{proof}
 
 \begin{lemma}[Bounds at every sequential contraction prefix]
@@ -795,8 +725,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     The row after $t$ sites has denominator $NM^t$ and entry norms at most
     $R(DC)^t$. At the next site, a scalar product accumulated over any
     $a$ coordinates has denominator $NM^{t+1}$ and norm at most
-    $aR(DC)^tC$. These assertions hold for the actual stored rows and
-    counted scalar-product accumulators.
+    $aR(DC)^tC$.
     Each norm estimate gives reduced coordinate height at most its
     denominator times the larger of one and the norm bound.
 \end{lemma}
@@ -849,7 +778,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     denominator $M$ and entry norms at most $C$.
     Zero-padding preserves these bounds. Each weighted mixed-transfer
     entry has denominator $M^3$ and norm at most $q^2C^3$.
-    For paired virtual dimension $D_aD_b$, the actual boundary-started
+    For paired virtual dimension $D_aD_b$, the boundary-started
     row after $t$ sites therefore has denominator $M^{3t}$, norm bound
     $(D_aD_bq^2C^3)^t$, and coordinate height at most
     $M^{3t}\max\{1,(D_aD_bq^2C^3)^t\}$.
@@ -859,7 +788,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     Zero and complex conjugation preserve a common denominator.
     Each transfer entry sums $q^2$ products of three entries. Its
     denominator and norm estimates follow immediately. Apply
-    Lemma~\ref{lem:lvv_contraction_intermediate_bounds} to the actual
+    Lemma~\ref{lem:lvv_contraction_intermediate_bounds} to the
     paired boundary row, whose denominator and norm bound are one.
 \end{proof}
 
@@ -880,7 +809,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         Q=D_aD_bq^2(2H)^3.
     \]
     There is a common input denominator $M\le H^{2P}$, including both
-    scalar caps. At every prefix $t\le n$, each entry of the actual
+    scalar caps. At every prefix $t\le n$, each entry of the
     weighted-contraction row has denominator $M^{3t}$, norm at most
     $Q^t$, and coordinate height at most $H^{6Pt}\max\{1,Q^t\}$.
     If $H\le2^h$, these stored coordinate heights are at most
@@ -890,7 +819,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator,lem:lvv_weighted_transfer_intermediate_bounds}
-    The caps and actual local entries form a finite family of at most
+    The caps and local entries form a finite family of at most
     $P$ complex parameters. Clear their denominators together, and
     use the entry norm bound $2H$ in
     Lemma~\ref{lem:lvv_weighted_transfer_intermediate_bounds}.
@@ -907,8 +836,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \leanok
     Let $L,B$ be natural numbers with $L>0$. Suppose the values of
     $N$ computed Gaussian rationals have common denominator $L$ and
-    norms at most $B$. The sequential sum returns their sum, regardless
-    of the arithmetic counts of the individual terms. Its actual
+    norms at most $B$. The sequential sum returns their sum, and its
     accumulator after $a\le N$ terms has denominator $L$, norm at most
     $aB$, and both coordinate heights at most $L\max\{1,aB\}$.
     This includes the zero-length sum.
@@ -932,17 +860,15 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \[
         Q=D_aD_bq^2C^3,\qquad R=C^2Q^n.
     \]
-    The actual rational weighted overlap, including both scalar caps,
+    The rational weighted overlap, including both scalar caps,
     has denominator $M^{3n+2}$, norm at most $R$, and both coordinate
     heights at most $M^{3n+2}\max\{1,R\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_weighted_transfer_intermediate_bounds}
     The final stored row has denominator $M^{3n}$ and entry norm
-    at most $Q^n$. Multiplication by the conjugate first cap and the
-    second cap adds two denominator powers and a factor $C^2$ to the
-    norm bound. The coordinate-height estimate follows from these
-    denominator and norm bounds.
+    at most $Q^n$. The two caps add two powers of the denominator and a factor
+    $C^2$ to the norm.
 \end{proof}
 
 \begin{lemma}[Partial sums within a weighted transfer entry]
@@ -956,7 +882,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     at most $C$. Multiplying the conjugate first tensor entry by the
     weight gives denominator $M^2$ and norm at most $C^2$; multiplying
     by the second entry gives denominator $M^3$ and norm at most $C^3$.
-    The actual accumulator after $a\le q^2$ physical-pair summands
+    The accumulator after $a\le q^2$ physical-pair summands
     has denominator $M^3$, norm at most $aC^3$, and both coordinate
     heights at most $M^3\max\{1,aC^3\}$.
 \end{lemma}
@@ -1010,7 +936,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \]
     Every computed matrix-unit contribution, including its local
     coefficient, has denominator $M^{3n+3}$ and norm at most $R$.
-    The actual accumulator after $t\le q^4$ contributions to one
+    The accumulator after $t\le q^4$ contributions to one
     local matrix element has the same denominator and norm at most
     $tR$. The full local matrix element has norm at most $q^4R$.
     After $a\le m$ local terms, the full energy accumulator has
@@ -1043,7 +969,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         E & =6hP(n+1)+mq^2+2q+3h+3
         +(D_aD_b+2q+3h+3)n.
     \end{align*}
-    Both rational coordinates of every actual accumulator after
+    Both rational coordinates of every accumulator after
     $a\le m$ local terms have height at most $2^E$. The same bound
     holds for the computed matrix element of the full local operator
     sum. The exponent is independent of the prefix length $a$.
@@ -1121,15 +1047,12 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \[
         ac,\quad bd,\quad ad,\quad bc,\quad ac-bd,\quad ad+bc,
     \]
-    where each record retains its two actual operands. Complex
+    where each record retains its two operands. Complex
     addition records its two coordinate additions, and conjugation
     records the subtraction of the imaginary coordinate from zero.
 \end{lemma}
 \begin{proof}\leanok
-    List concatenation preserves order and adds lengths. The explicit
-    coordinate formulas for the three complex operations give the
-    stated operation lists and show that forgetting them gives
-    precisely the corresponding arithmetic-counted computation.
+    Read off the coordinate formulas of the three complex operations.
 \end{proof}
 
 \begin{lemma}[Heights of recorded complex operations]
@@ -1165,8 +1088,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     Let $b(e)$ be the maximum numerator or denominator bit length
     of the two operands and result of an operation $e$. Its charge
     in the schoolbook cost model is $8(b(e)+1)^2$. The charge of an
-    operation list is the sum of these individual charges. This is
-    a specified mathematical cost model.
+    operation list is the sum of these charges.
 \end{definition}
 
 \begin{lemma}[Schoolbook charge from a recorded height bound]
@@ -1315,7 +1237,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     at most $D$ has at most $kqD^2$ local entries. Suppose a scalar-capped
     representation has bond budget $b$ and all parameter coordinates
     have height at most $H$. There are reduced rational coordinates for
-    its scalar and every actual local entry whose total binary length is
+    its scalar and every local entry whose total binary length is
     at most
     \[
         6\bigl(1+kq\max\{1,b\}^2\bigr)(\lfloor\log_2 H\rfloor+1).
@@ -1431,7 +1353,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{lemma}[Properties of the family of minimizing boundary states]
     \label{thm:lvv_finite_boundary_selection}
-    \lean{TNLean.MPS.AreaLaw.boundaryMinimizer_spec,
+    \lean{TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.card_boundaryMinimizerFamily_le,
         TNLean.MPS.AreaLaw.norm_le_one_of_mem_boundaryMinimizerFamily,
         TNLean.MPS.AreaLaw.boundaryMinimizerFamily_subset_span}
@@ -1473,12 +1395,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}
     \leanok
-    The chain Hilbert space and the left Hilbert space at every cut are both
-    one-dimensional.  A unit viable witness is therefore a scalar multiple
-    of the normalized chain vector.  Its support condition implies that
-    $S$ contains a nonzero vector, and any such vector spans the left Hilbert
-    space.  Taking this vector as the sole member of $T$ gives exact
-    viability.
+    The left Hilbert space at every cut is one-dimensional.  Since the unit
+    viable witness is not zero, $S$ contains a nonzero vector, and any such
+    vector spans the left Hilbert space.  Hence the normalized chain vector
+    itself is a witness for the family $T$ with this vector as its sole member.
 \end{proof}
 
 \begin{lemma}[Size trimming for the empty chain]
@@ -1493,9 +1413,8 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}
     \leanok
-    The configuration space of the empty chain, and that of every left block
-    in it, consists of one point.  Hence the corresponding Hilbert spaces are
-    one-dimensional.  Viability supplies a nonzero member of
+    The configuration space of every left block of the empty chain consists of
+    one point.  Hence the left Hilbert space is one-dimensional.  Viability supplies a nonzero member of
     $\operatorname{Span}(S)$, so $S$ contains a nonzero vector.  Its singleton
     spans the left Hilbert space and is exactly viable.  This formulation
     avoids the quotients by the chain length used for nonempty chains.
@@ -1504,7 +1423,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \begin{definition}[Solutions of the convex program and admissible solvers]
     \label{def:lvv_boundary_program_solution}
     \lean{TNLean.MPS.AreaLaw.IsBoundaryProgramSolution,
-        TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.IsAdmissibleLeadingVector,
         TNLean.MPS.AreaLaw.isAdmissibleLeadingVector_boundaryLeadingVector,
         TNLean.MPS.AreaLaw.boundaryFamily,
@@ -1542,7 +1460,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         \eta & =c/(2L).\notag
     \end{align}
     For every integer $0\le m\le D$, let $N_m$ be the chosen $\eta$-net on the
-    actual boundary space of a bond of dimension $m$
+    boundary space of a bond of dimension $m$
     (Definition~\ref{def:chain_boundary_trace_norm_net}), and let $T_m$ be the
     family of minimizing boundary states of
     Definition~\ref{def:lvv_finite_boundary_selection} for $S$, the left part
@@ -1552,11 +1470,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \begin{align}
         T=\bigcup_{m=0}^{D}T_m.\notag
     \end{align}
-    It depends only on $H$, $\Delta$ and $S$. This is the union over actual
-    bond dimensions of the construction
-    in~\cite[Claim~2.7, source lines 472--478 and 520--527]{Landau2015Polynomial},
-    with the library bond constant and the corrected matrix-space exponent
-    recorded in~\cite{gap:lvv13_constant_bond,gap:lvv13_trace_norm_net}.
+    It depends only on $H$, $\Delta$ and $S$. The construction is that
+    of~\cite[Claim~2.7, source lines 472--478 and 520--527]{Landau2015Polynomial},
+    as a union over bond dimensions, with the bond constant and the corrected
+    matrix-space exponent of~\cite{gap:lvv13_constant_bond,gap:lvv13_trace_norm_net}.
 \end{definition}
 
 \begin{lemma}[The size-trimming selection is viable before the ground state]
@@ -1589,12 +1506,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
     $u_a=(I\otimes\langle a|)u$ belongs to $T$ and
     $|\langle\Gamma,(I\otimes W)u\rangle|\ge11/12$.
 
-    This is an auxiliary version of
-    \cite[Claim~2.7, source lines 472--478 and 520--527]{Landau2015Polynomial}.
-    It uses the library bond constant, a union over actual bond dimensions,
-    and the corrected matrix-space exponent. These qualifications are
-    recorded in~\cite{gap:lvv13_constant_bond,gap:lvv13_trace_norm_net};
-    the printed quantitative AKLV dependence remains separate.
+    This is~\cite[Claim~2.7, source lines 472--478 and 520--527]{Landau2015Polynomial}
+    with the bond constant and matrix-space exponent
+    of~\cite{gap:lvv13_constant_bond,gap:lvv13_trace_norm_net} in place of the
+    printed dependence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_hamiltonian_decomposition,thm:chain_boundary_trace_norm_net,thm:lvv_finite_boundary_selection,thm:lvv_uniform_leading_bounds_library_bond,thm:chain_gluing_left_extension,thm:lvv_left_columns_right_extension}
@@ -1609,7 +1524,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
     Now fix a ground-state pair $E_0,\Gamma$ for which $S$ is
     $(k,c/L)$-viable. Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond}
-    supplies an actual bond $m\le D$, an isometry $W$ and a unit left
+    supplies a bond $m\le D$, an isometry $W$ and a unit left
     state $x$ fixed by the left support projection. Write $\mathcal A$
     for the Hilbert space on $\lbrack0,\max\{k-1,0\})$, intersected with the chain. For
     $\rho_x=|x\rangle\langle x|$ and its boundary state $Y$, one has
@@ -1692,7 +1607,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         BoundarySDP.neg_le_minEigenvalue_of_approx_gram_factor,
         BoundarySDP.norm_sq_apply_le_re_trace_mul_conjTranspose,
         BoundarySDP.norm_mul_apply_le_card_mul_of_entry_norm_le,
-        BoundarySDP.norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le,
         BoundarySDP.norm_trace_mul_le_card_sq_mul_of_entry_norm_le,
         BoundarySDP.abs_re_trace_mul_sub_le_of_entry_norm_le,
         BoundarySDP.norm_mul_conjTranspose_apply_le_card_mul_of_sq_entry_norm_le,
@@ -1765,7 +1679,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         BoundarySDP.exists_rationalComplex_close,
         BoundarySDP.RationalComplex,
         BoundarySDP.denseRange_rationalComplex_val,
-        BoundarySDP.rationalCast_le_iff,
         BoundarySDP.rationalTraceDefect_le_iff,
         BoundarySDP.rationalTraceSum_le_iff,
         BoundarySDP.rationalCastLEDecidable,
@@ -2145,12 +2058,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.RationalIndexedSpanEncodingDAGOfHeight.extend,
         TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily,
         TNLean.MPS.AreaLaw.exists_boundarySupportCoordinateRadius,
-        TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec,
-        TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec_atError,
+        TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec,
         TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec_atTarget,
-        TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec_atError,
         TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec_atTarget,
-        TNLean.MPS.AreaLaw.exists_rationalCoordinateViableMPSData_of_mulVec_atError,
         TNLean.MPS.AreaLaw.exists_rationalCoordinateViableMPSData_of_mulVec_atTarget,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.isViableMPS,
@@ -2158,7 +2068,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.coordinateViableMPSData,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.mono_error,
         TNLean.MPS.AreaLaw.isViable_of_close_supported_vector,
-        TNLean.MPS.AreaLaw.IsViable.mono_error,
         TNLean.MPS.AreaLaw.assembleLeftColumns,
         TNLean.MPS.AreaLaw.norm_sub_assembleLeftColumns_le,
         Matrix.norm_rightApply_eq_of_isometry,
@@ -2193,7 +2102,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.structuredCompressedSDPInputRationalCoordinateCount_le_max_order,
         TNLean.MPS.AreaLaw.structuredCompressedSDPInputBitSizeBound_le_max_order,
         TNLean.MPS.AreaLaw.structuredCompressedSDPInputBitSizeBound_le_of_component_height_bounds,
-        TNLean.MPS.AreaLaw.RationalStructuredCompressedSDPInputEncoding.bitSizeBound_le_max_order,
         TNLean.MPS.AreaLaw.exists_rationalStructuredCompressedSDPInputEncoding_of_orthonormal,
         TNLean.MPS.AreaLaw.exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_orthonormal,
         TNLean.MPS.AreaLaw.exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_bounded_orthonormal,
@@ -2225,8 +2133,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         BoundarySDP.uniformCertificateSearchComparisonCount_le_explicitBound,
         BoundarySDP.uniformCertificateSearchDenseProductTermCount_le_explicitBound,
         BoundarySDP.uniformCertificateSearchSchoolbookBitCost_le_explicitBound,
-        BoundarySDP.uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound,
-        BoundarySDP.RationalCompressedSDPInputEncoding.searchSchoolbookBitCost_le,
         BoundarySDP.uniformCertificateSearchGrid_entries_rational,
         BoundarySDP.uniformCertificateSearchGrid_testExpressions_rational,
         BoundarySDP.exists_rationalApproxCertificateTestValues_of_mem_searchGrid,
@@ -2271,6 +2177,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         ManyBody.ChainInteraction.exists_finite_density_search_viable_vector,
         ManyBody.ChainInteraction.exists_coordinate_finite_density_search_viable_vector,
         ManyBody.ChainInteraction.exists_canonical_coordinate_finite_density_search_viable_vector,
+        ManyBody.ChainInteraction.compressed_certificate_error_le,
         ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack,
         ManyBody.ChainInteraction.exists_viable_vector_of_rational_search_result,
         ManyBody.ChainInteraction.exists_viable_vector_of_canonical_rational_search,
@@ -2279,544 +2186,235 @@ a function of the Hamiltonian, the gap parameter and the input set.
         ManyBody.ChainInteraction.exists_boundary_coordinates_with_uniform_approx_sdp_soundness,
         TNLean.MPS.AreaLaw.exists_boundary_coordinates_with_zero_error_sdp_certificate}
     \leanok
-    Let $S$ be the retained finite family on the left block and let $m$ be
-    the actual bond dimension.  The support projection imposed on the
-    density matrix in the boundary-constrained minimization has rank at
-    most $|S|m$.  Every matrix satisfying the support constraint, and hence
-    every feasible density matrix, also has rank at most $|S|m$.
-    Moreover, there are $n\le |S|m$ and an isometry $Z:\mathbb C^n\to
-        \mathcal H$ whose range projection is precisely this support projection.
-    After joining the two left regions, every bond slice of every column of
-    $Z$ is a linear combination of $S$.  Hence its structured coefficient
-    array has $nm|S|\le (|S|m)^2$ complex entries, independently of the
-    ambient left Hilbert-space dimension.
-    Charging these coefficients instead of the ambient entries of $Z$ gives a
-    structured rational input with at most
-    $2(3M^2+2)$ scalar coordinates whenever $|S|m,n,r\le M$.  If the common
-    rational height is at most $2^p$, its bit size is at most
-    $2(3M^2+2)(p+1)$.  Canonically one may take
-    $M=\max\{|S|m,r\}$.
-    Every feasible density matrix has the form $Z\tau Z^*$ for a positive
-    semidefinite $n\times n$ matrix $\tau$.  This expansion preserves trace;
-    for a trace-one density the compressed order is strictly positive, so
-    $0<n\le |S|m$ and $\operatorname{tr}\tau=1$.  An energy observable $H$
-    is replaced by the compressed observable
-    $Z^*HZ$, whose operator norm is at most $\lVert H\rVert$.  Its boundary
-    marginal is the value at $\tau$ of an explicit
-    linear map from $n\times n$ matrices to matrices on the site-and-bond
-    boundary space; consequently the trace-norm boundary constraint is
-    unchanged after this substitution. If the net center $X$ is Hermitian,
-    this constraint has the explicit semidefinite representation
-    \begin{align*}
-        P & \ge0,                                 & N        & \ge0, & \mathcal B_Z(\tau)-X & =P-N,
-          & \operatorname{tr}P+\operatorname{tr}N & \le\eta.
-    \end{align*}
-    Together with $\tau\ge0$, $\operatorname{tr}\tau=1$, and the linear
-    objective inequality
-    $\operatorname{tr}(\tau Z^*HZ)\le E$, this is equivalent to feasibility
-    of the original compressed density problem at energy threshold $E$.
-    Writing $r$ for the order of the boundary matrices, the three Hermitian
-    variables require $n^2+2r^2$ real scalar coordinates and their three
-    positive-semidefinite cones have total order $n+2r$.  Since
-    $n\le |S|m$ and $r\le qm$, these quantities are at most
-    $(|S|m)^2+2(qm)^2$ and $|S|m+2qm$, respectively.
-    Every feasible certificate also satisfies
-    $\lVert\tau\rVert_1=1$ and
-    $\lVert P\rVert_1,\lVert N\rVert_1\le\eta$; consequently every matrix
-    entry obeys the same respective bound.  More generally, a trace-norm
-    ball of radius $R>0$ has an explicit finite $\delta$-net obtained by
-    scaling the unit-ball grid.  Thus all three variables lie in explicit
-    finite-dimensional bounded search regions with finite nets.
-    The density matrices themselves admit a finite net with exact positive
-    semidefiniteness and trace one: retain the ambient grid cells meeting the
-    density matrices and choose one density representative in each.  Its
-    cardinality is no larger than the ambient unit-ball grid and its covering
-    radius is $2\delta$.
-    The feasible density set is compact.  Hence, whenever it is nonempty,
-    the compressed energy attains a global minimum; the minimizing density
-    has positive-semidefinite witnesses $P,N$ and therefore is itself an
-    explicit feasible SDP certificate.  Starting from a certificate below
-    an energy threshold $E$, one may choose this global minimizer below the
-    same threshold.
-    Applying the density net to this optimizer gives a finite family
-    containing an exact density with boundary tolerance $\eta+2\delta$ and
-    energy at most $E_{\min}+2\lVert K\rVert\delta$.  Thus a finite-search
-    approximation exists with explicit cardinality, feasibility loss and
-    objective loss.
-    In threshold form, the existence of one feasible density of energy at
-    most $E$ guarantees a member of the same finite family with energy at
-    most $E+2\lVert K\rVert\delta$ and boundary tolerance
-    $\eta+2\delta$.
-    Filtering this family by the enlarged boundary inequality gives a
-    nonempty finite set.  A least-energy member of this filtered set has the
-    same energy bound and is no more energetic than any other retained
-    candidate satisfying that inequality.  Thus the approximation can be
-    characterized as an exhaustive finite minimization, although the chosen
-    representatives are not yet effectively enumerable.
-    For the LVV compressed Hamiltonian, choosing the mesh so that
-    $24L\delta\le\Delta/2028$ makes these two losses fit the unused
-    leading-vector margin.  Consequently the finite family contains an exact
-    density of least compressed energy among all retained densities satisfying
-    the enlarged boundary inequality.  Its physical expansion has a unit
-    vector in the retained left support, energy at most $E_0+\Delta/12$, and
-    ground-state overlap at least $11/12$.  This conclusion retains both the
-    finite family and its explicit cardinality bound; it is an existence
-    statement, not an effective enumeration procedure.
-    The canonical choice
-    $\delta=\Delta/(48672L)$ is positive and saturates this inequality,
-    since $24L\delta=\Delta/2028$.
-    With this choice, the coordinate construction, finite family, least-energy
-    relaxed-feasible member, and physical viable vector require no additional
-    mesh parameter or numerical-margin hypothesis.
-    The coordinate data need not be supplied separately.  The normalized
-    supported glued vector defines a rank-one density.  Compressing this
-    density has been isolated as a reusable construction: it produces an
-    isometry $Z:\mathbb C^n\to\mathcal H$ with $0<n\le |S|m$ and a
-    trace-one compressed density whose expansion is the original rank-one
-    density.
-    If the boundary centre is Hermitian and the original rank-one density
-    obeys the boundary inequality, these same coordinates contain an exact
-    feasible triple with all four error parameters equal to zero.  In
-    particular, the compressed problem constructed from the supported vector
-    is nonempty, while every sufficiently accurate triple in those
-    coordinates is physically sound.
-    Applying the preceding finite search then constructs the finite family
-    and its least-energy relaxed-feasible member directly from the glued
-    vector and its support equation; the physical viable vector is extracted
-    from that member.
-    If the residual identity is satisfied only within trace-norm error
-    $\delta$, while positivity and the trace budget remain exact, then the
-    original boundary inequality holds with tolerance $\eta+\delta$; this
-    estimate has no dimension-dependent factor.
-    More generally, if the returned Hermitian trace-one matrix has least
-    eigenvalue at least $-\epsilon$, shifting and normalizing it produces an
-    exact density within trace-norm distance $2n\epsilon$. Combining both
-    repairs gives boundary tolerance $\eta+\delta+2n\epsilon$ and energy
-    threshold $E+2n\epsilon\lVert Z^*HZ\rVert$.
-    If normalization is also approximate, with
-    $|1-\operatorname{tr}\tau|\le\kappa$, the exact density is within
-    $\kappa+2n\epsilon$ and the corresponding boundary tolerance is
-    $\eta+\delta+\kappa+2n\epsilon$.
-    Finally, if the auxiliary matrices $P,N$ have least eigenvalues at least
-    $-\epsilon_b$, shifting both by $\epsilon_b I$ preserves $P-N$ and adds
-    exactly $2r\epsilon_b$ to the trace budget, where
-    $r=\dim(\mathcal H_{\partial}\otimes\mathbb C^m)$.
-    These Hermiticity, trace-defect, spectral, residual, trace-budget, and
-    objective conditions form one approximate-feasibility statement.  Every
-    triple of matrices satisfying it repairs to an exact density with
-    precisely the displayed losses.  Every exact feasible triple satisfies
-    the same statement with all four error parameters equal to zero.
-    Conversely, each exact feasible density for a Hermitian boundary centre
-    admits positive and negative boundary parts, and hence extends to such a
-    zero-error triple.
-    The residual condition may be certified entrywise: if the boundary matrix
-    has order $r$ and every residual entry has modulus at most $\zeta$, then
-    its trace norm is at most $r^2\zeta$.  Hence an entrywise computation with
-    $r^2\zeta\le\delta$ supplies the trace-norm residual required above.
-    Approximate positivity also admits an entrywise certificate.  For each
-    Hermitian cone variable, if every Gershgorin row interval lies to the
-    right of the allowed negative tolerance, then its least eigenvalue obeys
-    the required lower bound.  Applying this test to all three variables and
-    the preceding entrywise residual test leaves only the scalar trace-budget,
-    normalization, and energy inequalities to be checked.
-    This diagonal-dominance test is optional.  Without any such restriction,
-    the least-eigenvalue lower bound is equivalent to a Gram factorization
-    $A+\epsilon I=RR^*$.  Gram factors for the density and both auxiliary
-    variables, together with the entrywise residual bounds, therefore give a
-    complete algebraic certificate for all nonscalar conditions.
-    This certificate is stable under entrywise error.  If
-    $A+\epsilon_0I-RR^*$ has entries of modulus at most $\zeta$ in order
-    $r$, then the least eigenvalue of $A$ is at least
-    $-\epsilon_0-(r+1)\zeta$.  Applying this estimate to all three cone
-    variables gives a unified certificate from approximate Gram factors, with
-    their dimension-weighted errors absorbed into $\epsilon$ and
-    $\epsilon_b$.
-    Conversely, every triple satisfying the unified predicate admits exact
-    Gram factors for its three shifted cone variables, and its trace-norm
-    residual bounds every residual entry.  Hence this witness format covers
-    every certificate allowed by the original spectral and trace-norm
-    specification.  These factors may moreover be chosen in explicit bounded
-    regions.  Each squared entry of the density factor is at most
-    $1+\kappa+n\epsilon$, while each squared entry of either auxiliary factor
-    is at most $\eta+2r\epsilon_b$.  Thus no unbounded factor variables are
-    needed when the algebraic certificates are discretized.  More precisely,
-    factors with squared-entry bound $C$ admit an explicit finite grid of
-    entrywise spacing $\delta$.  Replacing a factor by its grid representative
-    changes every entry of its Gram matrix by at most
-    $d\delta(2\sqrt C+\delta)$, where $d$ is the matrix order.  This is the
-    precise error accepted by the approximate Gram certificate above.  For a
-    prescribed positive Gram error $\zeta$, the canonical choice
-    \[
-        \delta=\frac{\zeta}{d(2\sqrt C+1)+\zeta}
-    \]
-    makes this error at most $\zeta$.  Hence every unified feasible certificate
-    has representatives in three finite factor grids, with explicit
-    cardinalities, whose rounded Gram identities meet any prescribed positive
-    density and auxiliary tolerances.  These grids are concrete coordinate
-    products: each real and imaginary entry is chosen from a scaled uniform
-    real grid of explicitly specified integer order.  Thus the Gram-factor
-    part of the search is an explicit finite set, rather than a classically
-    selected net.  There is also an exact-arithmetic variant: for natural
-    radius $B$ and denominator $M$, every real and imaginary coordinate is a
-    rational number in $(1/M)\mathbb Z\cap[-B,B]$.  Its cardinality is at most
-    $(2BM+1)^{2d^2}$, and choosing $B=\lceil R\rceil$ and
-    $M=\lceil1/\delta\rceil$ covers every matrix of entry radius $R$ within
-    entrywise error $\delta$.  For Gram factors with squared-entry bound $C$,
-    the square root may be removed entirely: the integer radius
-    $B=\lceil C\rceil+1$ and a denominator chosen from the target error
-    $\zeta$ give a Gaussian-rational factor whose Gram matrix is entrywise
-    $\zeta$-close.  Thus all three Gram witnesses may be searched in named
-    exact-coordinate grids.  Taking Hermitian parts preserves rational real
-    and imaginary coordinates, does not increase the cardinality or the
-    entrywise error, and therefore gives exact-coordinate Hermitian grids for
-    all three primary variables as well.
-    Their shifted Gram factorizations give explicit entry radii
-    $nC_A+\epsilon$ for the density matrix and $rC_b+\epsilon_b$ for each
-    auxiliary matrix.  At any positive entry tolerances, all three therefore
-    have representatives in named finite Hermitian coordinate grids, again
-    with cardinalities bounded by $(2M+1)^{2d^2}$.  Taking the Hermitian part
-    after coordinate rounding does not enlarge the entrywise error.  If the
-    density and auxiliary entry tolerances are $\theta_A$ and $\theta_b$,
-    respectively, then rounding enlarges the trace defect by at most
-    $n\theta_A$ and the auxiliary trace budget by at most $2r\theta_b$.
-    Under the coordinate isometry, it enlarges the boundary residual by at
-    most $n^2\theta_A+2r^2\theta_b$ and the energy threshold by at most
-    $\lVert K\rVert n^2\theta_A$.  Simultaneous factor rounding gives a
-    single certificate in the product of the six concrete grids, with
-    spectral tolerances
-    \[
-        \epsilon+(n+1)(\theta_A+\zeta_A),\qquad
-        \epsilon_b+(r+1)(\theta_b+\zeta_b).
-    \]
-    Hence every unified certificate is covered by the explicit finite product
-    after precisely these displayed tolerance enlargements.
-    The coordinate map itself is stable under entrywise rational
-    approximation.  If its entries have modulus at most $M$, its approximation
-    error is at most $\theta_Z$, and the compressed density entries have
-    modulus at most $C$, then every entry of the compressed boundary marginal
-    changes by at most
-    \[
-        |A|n^2\theta_Z C(2M+\theta_Z).
-    \]
-    The same quantity may therefore be added to the entrywise boundary-residual
-    tolerance.  This estimate does not require the approximating map to remain
-    an exact isometry.
-    Every rectangular isometry has entries of modulus at most one.  Consequently,
-    for any positive allowance $\omega$, the mesh
-    \[
-        \delta_Z=\min\left\{1,
-        \frac{\omega}{3(|A|n^2+1)}\right\}
-    \]
-    produces a Gaussian-rational coordinate map of explicit grid height and
-    increases each boundary-residual entry by at most $\omega$.  Restricting a
-    square rational grid on the disjoint union of the row and column indices
-    supplies the required rectangular approximation.  Together with rational
-    encodings of the objective, boundary target, and spectral shifts, this gives
-    a complete exact input encoding for the finite tester.
-    For soundness, the accepted numerical certificate is transferred back to
-    the exact isometry before physical expansion.  If the boundary matrices
-    have order $r$, an entry perturbation bound $e_Z$ gives trace-norm error at
-    most $r^2e_Z$.  Choosing the mesh with this factor and the common density
-    entry bound already absorbed makes the trace-norm error at most $\omega$,
-    uniformly for every candidate in the finite search.  The original LVV
-    margin remains valid when $\delta+\omega\le\Delta/(64896L)$; in particular,
-    the independent choices
-    $\delta,\omega\le\Delta/(129792L)$ suffice.
-    The remaining fixed matrices need not be rational initially.  Entrywise
-    approximations of the compressed objective and boundary center change the
-    energy comparison by at most $n^2C\theta_K$ and the boundary trace-norm
-    residual by at most $r^2\theta_X$, respectively, when the candidate entries
-    have modulus at most $C$.  These estimates hold uniformly over the finite
-    candidate grid.  Moreover, every positive real precision target admits an
-    explicitly bounded positive rational precision below it.  Hence bounded
-    physical data determine rational approximations of all three fixed matrices
-    and rational spectral shifts, together with a complete exact input encoding
-    and all witnesses needed to transfer accepted certificates back to the
-    physical data.  These two additional rounding losses fit simultaneously
-    with the coordinate error as follows.  Require each of
-    $\kappa,2n\epsilon,2r\epsilon_b,\delta$ to be at most
-    $\Delta/(129792L)$, and require
-    \[
-        n^2C\theta_K\le \frac{\Delta}{16224},\qquad
-        r^2\theta_X\le \frac{\Delta}{64896L},\qquad
-        \omega\le \frac{\Delta}{64896L}.
-    \]
-    Then the complete repaired energy loss is at most $\Delta/2028$.
-    Positive canonical entry meshes satisfying the middle two requirements are
-    \[
-        \theta_K=\frac{\Delta}{16224(n^2C+1)},\qquad
-        \theta_X=\frac{\Delta}{64896L(r^2+1)}.
-    \]
-    The added units in the denominators make these choices valid without
-    separate nonvanishing assumptions on $n^2C$ or $r^2$.
-    The transfer is two-sided.  An exact-data certificate remains feasible
-    after replacing $Z,K,X$ by their rational approximations, with the same
-    three error terms.  After simultaneously rounding the three primary
-    matrices and their three Gram factors, the concrete six-grid search
-    therefore contains a rational candidate accepted for the rationalized
-    data.  Conversely, every such accepted candidate transfers back to the
-    exact physical matrices with precisely the budget displayed above.
-    More canonically, given one positive allowance $\omega$, use the common
-    density and factor mesh
-    \[
-        \theta_d=\frac{\omega}{2(d+1)^2}
-    \]
-    in matrix order $d$ (with $d=n$ for the density variables and $d=r$ for
-    the boundary variables).  The resulting finite product contains a
-    certificate with trace budget, trace defect, and both spectral tolerances
-    enlarged by at most $\omega$, energy threshold enlarged by at most
-    $\lVert K\rVert\omega$, and boundary residual enlarged by at most
-    $2\omega$.  Thus no independent choice of four coordinate precisions is
-    needed.  The six grids form one concrete product search space.  Its
-    cardinality is bounded by the product of the six coordinate bounds
-    $(2BM+1)^{2d^2}$, and the uniformly rounded certificate is explicitly a
-    member of this product.  Every real and imaginary entry of every one of
-    the six matrices is rational.  A representation-preserving version of
-    the same product stores each entry as a pair of rational numbers.
-    Decoding commutes with Hermitian projection, maps this rational-code
-    product onto the complex-valued search, and is injective.  Hence the two
-    searches have the same cardinality and the same explicit bound; rational
-    coordinates need not be recovered from complex entries after enumeration.
-    Rational coordinates are preserved by
-    addition, subtraction, multiplication, conjugate transpose, trace,
-    reindexing, and partial trace.  Consequently, if the compressed isometry,
-    objective, boundary target, and spectral shifts also have rational
-    coordinates, then every Gram residual, boundary residual, trace, and
-    objective value tested by the certificate has rational coordinates.
-    Moreover, each entrywise comparison
-    $\lVert x+iy\rVert\le q$ is equivalent to the rational inequality
-    $x^2+y^2\le q^2$ for $q\ge0$.  Hence all finitely many entrywise norm
-    tests are decidable using rational arithmetic, without evaluating square
-    roots.  More explicitly, a test record stores the rational traces,
-    objective value, and real and imaginary coordinates of every boundary and
-    Gram residual.  Acceptance of such a record is a decidable proposition
-    over the rationals and finite index sets.  If the stored values equal the
-    corresponding matrix expressions, acceptance implies the complete
-    approximate semidefinite certificate.  Every member of the six-grid search
-    admits such a record.  A direct rational evaluator computes this record
-    from rational coordinates for the fixed compressed data and a six-matrix
-    certificate code.  Decoding its output gives exactly the complex traces,
-    objective, boundary residual, and Gram residuals.  Applied to these records,
-    a recursive finite scan returns the first accepted candidate; its soundness
-    and completeness follow from the general finite-scan theorems.  There is
-    also a canonical finite-set selector: it chooses the least natural-number
-    encoding of an accepted candidate.  The eight natural radii and denominators
-    are computed directly from rational tolerances, giving a fully discrete
-    six-matrix grid and an executable search whose returned code certifies the
-    decoded approximate semidefinite problem.
-    The tolerance-driven code grid is proved equal to this discrete grid at its
-    displayed radii and denominators.  For rational fixed data, feasibility now
-    supplies an accepted member of this grid, and the executable search therefore
-    returns a code.  If $r$ is the boundary matrix order, entrywise boundary
-    residual tolerance $\delta+2\omega$ is converted to trace norm with the
-    explicit factor $r^2$; the objective threshold is enlarged by
-    $\lVert K\rVert\omega$.  The rational codes themselves determine a common
-    coordinate height by taking the maximum reduced numerator and denominator
-    height over all fixed-data and shift coordinates.  With this canonical
-    height, the successful search and its explicit schoolbook bit-cost bound
-    hold jointly for the same parameters.  Conversely, every finite matrix
-    whose rational coordinates have height at most $H$ admits a coordinate
-    code of canonical height at most $H$.  Applying this to the three uniform
-    approximation grids produces codes $Q_Z,Q_K,Q_X$ whose common input height
-    is bounded explicitly by the three grid heights and the exact heights of
-    the two rational cone shifts.  More generally, the coordinate
-    isometry need not have rational entries.  If rational codes $Q_Z,Q_K,Q_X$
-    approximate the exact isometry, objective, and boundary centre entrywise,
-    the fixed-data stability estimates supply an accepted code and a successful
-    executable search.  Its rational thresholds $E_t,D_t$ may be any upper
-    bounds for the displayed objective and boundary perturbation losses.  Thus the
-    same successful approximate-data search also satisfies the explicit schoolbook
-    bit-cost bound, with operand length determined canonically by the three rational
-    fixed-data codes and the two cone shifts.  The
-    numerical soundness theorem no longer
-    invokes eigenvalue computation or comparison of arbitrary real numbers.
-    In particular, for bounded exact $K$ and $X$ and an exact isometry $Z$, the
-    rational codes need not be supplied separately: the approximation grids
-    select $Q_Z,Q_K,Q_X$, bound their common canonical height, and give both a
-    successful executable search and its schoolbook bit-cost estimate.  The
-    conclusion retains the three entrywise approximation witnesses, so the
-    returned certificate can be transferred back to the exact physical data.  The
-    operand length in this estimate uses the explicit approximation-grid height,
-    rather than the unknown exact height of the selected codes.  It also includes
-    the maximum rational height of all twelve scalar thresholds inspected by the
-    direct acceptance test; hence the comparison operands are covered together
-    with the matrix expressions.
-    The two enlarged rational thresholds are also canonical: round the
-    nonnegative part of the corresponding exact real objective or boundary-loss
-    expression upward on a rational mesh of spacing at most $\rho$.  These
-    choices dominate the required losses, overshoot by at most $\rho$, and have
-    explicitly bounded rational height.  Substituting
-    these choices yields the complete code-selection, search-success, and cost
-    theorem without external objective or boundary threshold hypotheses.
-    A compact companion packages the same selected codes, their approximation
-    witnesses, the returned certificate code, and its search equation for direct
-    use by physical soundness.
-    Conversely, every returned code transfers from $Q_Z,Q_K,Q_X$ to the exact
-    $Z,K,X$, with the coordinate-map, objective, and boundary-centre losses
-    displayed in its exact-data certificate; $Q_Z$ need not itself be isometric.
-    Combining both directions, exact-data feasibility produces a single code
-    together with its executable search equation and its decoded exact-data
-    certificate.
-    If the finite search enlarges the auxiliary trace allowance from $\eta$ to
-    $\eta+e_\eta$, the physical error-budget theorem charges precisely the
-    additional boundary error $e_\eta$.  In particular, the uniform rounding
-    choice is covered by $e_\eta=\omega$.
-    Consequently, a code returned by the executable rational search yields the
-    physical LVV unit vector under one combined margin inequality.  Here
-    $e_\eta$ is the difference between the rational auxiliary-trace threshold
-    and the physical boundary allowance, while $e_K$ is the corresponding
-    difference between the rational objective threshold and the physical
-    compressed energy, together with objective-matrix approximation loss.
-    Combining this with canonical code and threshold selection gives the full
-    physical statement: exact feasible compressed data with bounded fixed
-    matrices determine the executable rational search, and its returned code
-    produces the physical viable vector under independent precision bounds.
-    The compact canonical-search package retains, for these same selected codes
-    and returned certificate, the explicit schoolbook bit-cost bound; the
-    canonical physical theorem carries this same bound into its conclusion
-    alongside the selected rational codes, the exact successful-search
-    equation, and the viable vector.  The same conclusion records the common
-    code-height bound, all three fixed-data approximation estimates, and the
-    decoded certificate's feasibility for the exact physical matrices with
-    every transfer loss displayed.  It also proves that the selected codes'
-    actual operand length is bounded by the canonical operand length charged
-    in the schoolbook estimate, and consequently that its actual schoolbook
-    charge is bounded both by the canonical charge and directly by the named
-    cardinality-times-per-candidate cost bound.  The selected fixed input's
-    bit-size bound is likewise bounded by the canonical bit-size expression
-    obtained from the uniform code-height bound.
-    This explicit input model also has the lower bound $2arn$, contributed by
-    the coordinate map alone.  Here $a=q^{\min\{L,k-1\}}$; at the last cut and
-    for $q\ge2$, the bound therefore contains the factor $2^{L-1}$; when the
-    compressed and boundary orders are positive, the bit-size bound is at least
-    $2^L$ itself.
-    Conversely, if all three matrix orders are bounded by $M$ and the common
-    rational height is at most $2^p$, then the compressed input has at most
-    $2(M^3+2M^2+2)$ rational scalar coordinates and bit size at most
-    $2(M^3+2M^2+2)(p+1)$.  Thus polynomial matrix orders and polynomial
-    logarithmic height suffice for polynomial input size; the remaining issue
-    is to replace the ambient coordinate-map order by the structured support
-    coordinates.
-    Since $a$ is the ambient left-block dimension,
-    the exhaustive rational construction does not by itself establish the
-    source's polynomial-time claim; a structured representation of the support
-    coordinates would be needed for that conclusion.
-    The residual and $e_\eta$
-    each receive half of one boundary-error share, while $e_K$ receives the
-    allocated direct-energy share.
-    All these losses fit the unused LVV margin if each of
-    $\kappa$, $2n\epsilon$, $2r\epsilon_b$, and $\delta$ is at most
-    $\Delta/(64896L)$.
-    In particular, it suffices to take
-    $\epsilon\le\Delta/(129792Ln)$ and
-    $\epsilon_b\le\Delta/(129792Lr)$, together with the displayed bounds
-    on $\kappa$ and $\delta$.
-    Using the a priori order bounds $n\le |S|m$ and $r\le qm$, the same
-    physical conclusion follows from the uniform choices
-    \begin{align*}
-        \epsilon   & \le \frac{\Delta}{129792L|S|m}, &
-        \epsilon_b & \le \frac{\Delta}{129792Lqm}.
-    \end{align*}
-    These tolerances are fixed before the coordinate isometry and the
-    realized cone orders are chosen.
-    Moreover, the coordinate isometry need not be part of the numerical
-    certificate.  The normalized supported glued vector constructs
-    $0<n\le |S|m$ and $Z$ in advance, and every approximate semidefinite
-    certificate satisfying this statement and the uniform bounds in these
-    coordinates yields
-    the same physical unit vector, energy bound, and overlap bound.  Thus the
-    numerical procedure is responsible only for its matrix variables and
-    their certified residuals.
-    These tolerances may be fixed a priori by replacing $n,r$ with their
-    upper bounds $|S|m,qm$.  The resulting stronger requirements still imply
-    the same LVV margin for the actual compressed program.
-    Under these targets, the repaired compressed density expands through the
-    support isometry and its leading eigenvector gives a physical unit vector
-    in the retained left-supported space, of energy at most
-    $E_0+\Delta/12$ and ground-state overlap at least $11/12$.
-    Every normalized eigenvector in the
-    support likewise has normalized coordinates $v\in\mathbb C^n$, satisfies
-    the compressed eigenvalue equation for $\tau$, and is recovered as $Zv$.
-    More generally, the norm of every approximate eigenvalue residual is
-    preserved exactly by this expansion.  If a compressed density is changed
-    by at most $\epsilon$ in trace norm, its trace changes by at most
-    $\epsilon$, its energy against $K$ changes by at most
-    $\lVert K\rVert\epsilon$, and its boundary distance increases by at most
-    $\epsilon$.  If the perturbed compressed matrix is positive semidefinite
-    with trace one, its isometric expansion is a genuine physical density
-    with precisely these energy and boundary guarantees.  If its trace is
-    only approximate, positive trace normalization changes it by exactly the
-    absolute trace defect.  Relative to a trace-one target within
-    $\epsilon$, normalization therefore gives an exact density within
-    $2\epsilon$, and the expanded energy and boundary bounds hold with this
-    doubled error.  In particular, if the target satisfies a one-sided
-    objective bound $E$ and boundary tolerance $\eta$, the normalized
-    numerical density satisfies the objective bound
-    $E+2\lVert K\rVert\epsilon$ and boundary tolerance $\eta+2\epsilon$.
+    Let $S$ be the finite family on the left block and $m$ the bond dimension, let
+    $Q$ be the support projection $P_S\otimes I_m$ of the boundary-constrained
+    minimization, $r$ the order of the boundary matrices, $X$ the centre of the
+    boundary constraint and $\eta$ its radius, and $H$ the energy observable.
+    \begin{enumerate}
+        \item \emph{Support coordinates.} The projection $Q$ has rank at most $|S|m$, and
+              so has every matrix satisfying the support constraint, in particular every
+              feasible density matrix. There are $n\le|S|m$ and an isometry
+              $Z:\mathbb C^n\to\mathcal H$ with $ZZ^*=Q$. After joining the two left regions,
+              every bond slice of every column of $Z$ is a linear combination of $S$, so that
+              its coefficient array has $nm|S|\le(|S|m)^2$ entries, independently of the
+              dimension of the left Hilbert space. With these coefficients in place of the
+              entries of $Z$, the rational input has at most $2(3M^2+2)$ scalar coordinates
+              whenever $|S|m,n,r\le M$, for example for $M=\max\{|S|m,r\}$, and at most
+              $2(3M^2+2)(p+1)$ bits if the common rational height is at most $2^p$.
+        \item \emph{The compressed program.} Every feasible density matrix is $Z\tau Z^*$
+              for a positive semidefinite $n\times n$ matrix $\tau$ of the same trace; for
+              trace one, $0<n\le|S|m$. The energy observable becomes $K=Z^*HZ$, with
+              $\lVert K\rVert\le\lVert H\rVert$, and the boundary marginal is
+              $\mathcal B_Z(\tau)$ for an explicit linear map $\mathcal B_Z$, so that the
+              trace-norm boundary constraint is unchanged. If $X$ is Hermitian, feasibility
+              at energy threshold $E$ is equivalent to the existence of $\tau,P,N$ with
+              \begin{align*}
+                  \tau & \ge0, & \operatorname{tr}\tau                 & =1,       & \operatorname{tr}(\tau K) & \le E, \\
+                  P,N  & \ge0, & \operatorname{tr}P+\operatorname{tr}N & \le\eta, & \mathcal B_Z(\tau)-X      & =P-N.
+              \end{align*}
+              These three Hermitian variables have $n^2+2r^2\le(|S|m)^2+2(qm)^2$ real
+              coordinates and cones of total order $n+2r\le|S|m+2qm$. Moreover
+              $\lVert\tau\rVert_1=1$ and $\lVert P\rVert_1,\lVert N\rVert_1\le\eta$, which also
+              bound every entry.
+        \item \emph{Finite search among density matrices.} A trace-norm ball of radius
+              $R>0$ has an explicit finite $\delta$-net, the scaled grid of the unit ball. The
+              density matrices have a finite net of density matrices, of no larger cardinality
+              and of covering radius $2\delta$. The feasible set is compact; if it is
+              nonempty, the energy attains its minimum $E_{\min}$, at a feasible triple
+              $(\tau,P,N)$. The net contains a density with boundary tolerance $\eta+2\delta$
+              and energy at most $E_{\min}+2\lVert K\rVert\delta$, or at most
+              $E+2\lVert K\rVert\delta$ if some feasible density has energy at most $E$. A
+              member of least energy among those that satisfy the enlarged boundary inequality
+              has the same energy bound. For the compressed Hamiltonian of the chain and
+              $24L\delta\le\Delta/2028$, for example $\delta=\Delta/(48672L)$, the
+              expansion of this member has a unit vector in the retained left support, of
+              energy at most $E_0+\Delta/12$ and ground-state overlap at least $11/12$. The
+              representatives in this net exist but are not enumerated.
+        \item \emph{Coordinates from a vector.} A normalized glued vector in the support
+              defines a rank-one density matrix, and this gives an isometry
+              $Z:\mathbb C^n\to\mathcal H$ with $0<n\le|S|m$ and a trace-one $\tau$ whose
+              expansion is that density matrix. If $X$ is Hermitian and the density matrix
+              obeys the boundary inequality, these coordinates contain an exact feasible
+              triple, and the finite search and the certificates below apply in them.
+        \item \emph{Approximate certificates.} Let $\tau,P,N$ be Hermitian with
+              $|1-\operatorname{tr}\tau|\le\kappa$, least eigenvalues at least $-\epsilon$
+              for $\tau$ and $-\epsilon_b$ for $P,N$, trace budget
+              $\operatorname{tr}P+\operatorname{tr}N\le\eta$, residual
+              $\lVert\mathcal B_Z(\tau)-X-P+N\rVert_1\le\delta$ and
+              $\operatorname{tr}(\tau K)\le E$. Shifting and normalizing $\tau$ gives an exact
+              density matrix within trace-norm distance $\kappa+2n\epsilon$, of energy at most
+              $E+(\kappa+2n\epsilon)\lVert K\rVert$ and boundary tolerance
+              $\eta+\delta+\kappa+2n\epsilon+2r\epsilon_b$; the last term is the trace added
+              to $P$ and $N$ by the shift. The exact feasible triples are those with
+              $\kappa=\epsilon=\epsilon_b=\delta=0$, and every exact feasible density for
+              Hermitian $X$ extends to one.
+        \item \emph{Entrywise and Gram certificates.} If every entry of the residual has
+              modulus at most $\zeta$, its trace norm is at most $r^2\zeta$. The least
+              eigenvalue of a Hermitian $A$ is at least $-\epsilon$ if every Gershgorin row
+              interval lies to the right of $-\epsilon$, and if and only if
+              $A+\epsilon I=RR^*$ for some $R$. If $A+\epsilon_0I-RR^*$ has entries of modulus
+              at most $\zeta$ in order $r$, it is at least $-\epsilon_0-(r+1)\zeta$. The Gram
+              factors of the three shifted variables have squared entries at most
+              $1+\kappa+n\epsilon$ for $\tau$ and at most $\eta+2r\epsilon_b$ for $P,N$.
+        \item \emph{Finite grids.} For factors of order $d$ with squared entries at most
+              $C$, a grid of entrywise spacing $\delta$ changes every entry of the Gram matrix
+              by at most $d\delta(2\sqrt C+\delta)$, which is at most $\zeta$ for
+              \[
+                  \delta=\frac{\zeta}{d(2\sqrt C+1)+\zeta}.
+              \]
+              The matrices with real and imaginary coordinates in
+              $(1/M)\mathbb Z\cap[-B,B]$ number at most $(2BM+1)^{2d^2}$; with
+              $B=\lceil R\rceil$ and $M=\lceil1/\delta\rceil$ they cover every matrix of
+              entry radius $R$ within entrywise error $\delta$, and with $B=\lceil C\rceil+1$
+              and a denominator depending on $\zeta$ they give Gaussian-rational factors whose
+              Gram matrices are entrywise $\zeta$-close. Taking Hermitian parts preserves
+              rational coordinates and increases neither the cardinality nor the error. The
+              variables have entry radii $nC_A+\epsilon$ for $\tau$ and $rC_b+\epsilon_b$ for
+              $P,N$, where $C_A,C_b$ bound the squared entries of their factors.
+        \item \emph{Rounding.} Rounding $\tau$ within $\theta_A$ and $P,N$ within
+              $\theta_b$, with Gram errors $\zeta_A,\zeta_b$, enlarges the trace defect by at
+              most $n\theta_A$, the trace budget by $2r\theta_b$, the boundary residual by
+              $n^2\theta_A+2r^2\theta_b$, the energy threshold by
+              $\lVert K\rVert n^2\theta_A$, and the spectral tolerances to
+              \[
+                  \epsilon+(n+1)(\theta_A+\zeta_A),\qquad
+                  \epsilon_b+(r+1)(\theta_b+\zeta_b).
+              \]
+              For $\omega>0$ and the common mesh $\theta_d=\omega/(2(d+1)^2)$ of the
+              variables and factors of order $d\in\{n,r\}$, the trace defect, the trace budget
+              and both spectral tolerances grow by at most $\omega$, the energy threshold by
+              $\lVert K\rVert\omega$ and the boundary residual by $2\omega$. So every
+              approximate certificate has a representative in the product of the six grids of
+              the three variables and their three factors, whose cardinality is at most the
+              product of the six bounds.
+        \item \emph{Rational fixed data.} If the entries of $Z$ have modulus at most $M$
+              and are approximated within $\theta_Z$, and those of $\tau$ have modulus at most
+              $C$, every entry of the boundary marginal changes by at most
+              \[
+                  an^2\theta_Z C(2M+\theta_Z),
+              \]
+              where $a=q^{\min\{L,k-1\}}$ is the dimension traced out by the boundary
+              marginal; the approximation need not be an isometry. An entrywise error $e_Z$ of
+              the marginal has trace norm at most $r^2e_Z$. The entries of an isometry have
+              modulus at most one, so that $M=1$, and the mesh
+              \[
+                  \delta_Z=\min\left\{1,
+                  \frac{\omega}{3(r^2an^2C+1)}\right\}
+              \]
+              gives a Gaussian-rational coordinate map of explicit height that increases the
+              trace norm of the boundary residual by at most $\omega$, uniformly for every
+              candidate. Entrywise errors $\theta_K,\theta_X$
+              of $K$ and $X$ change the energy by at most $n^2C\theta_K$ and the residual by
+              at most $r^2\theta_X$. The margin of the chain remains valid if
+              $\delta+\omega\le\Delta/(64896L)$. If $\kappa,2n\epsilon,2r\epsilon_b,\delta$
+              are at most $\Delta/(129792L)$ and
+              \[
+                  n^2C\theta_K\le \frac{\Delta}{16224},\qquad
+                  r^2\theta_X\le \frac{\Delta}{64896L},\qquad
+                  \omega\le \frac{\Delta}{64896L},
+              \]
+              the energy lost by the repair is at most $\Delta/2028$; the first two hold for
+              \[
+                  \theta_K=\frac{\Delta}{16224(n^2C+1)},\qquad
+                  \theta_X=\frac{\Delta}{64896L(r^2+1)}.
+              \]
+              A certificate for $Z,K,X$ is one for their rational approximations, with these
+              three error terms, and conversely.
+        \item \emph{The exact search.} For rational data, the traces, the energy, and the
+              boundary and Gram residuals of a candidate are rational, and
+              $\lVert x+iy\rVert\le q$ is the rational inequality $x^2+y^2\le q^2$ for
+              $q\ge0$. So the acceptance test uses rational arithmetic and no eigenvalues or
+              square roots, and acceptance implies the approximate certificate. Candidates are
+              stored as pairs of rational numbers; decoding is injective and commutes with
+              taking Hermitian parts. A scan of the finite grid, whose eight radii and
+              denominators are computed from the rational tolerances, returns the first
+              accepted candidate, or the one of least encoding, if there is one.
+
+              Suppose that the exact data are feasible, with $Z$ an isometry and $K,X$ bounded.
+              Then there are rational codes $Q_Z,Q_K,Q_X$ in the approximation grids, of
+              explicitly bounded common height, for which the search succeeds; its objective
+              and boundary thresholds are the exact losses rounded upwards on a rational mesh,
+              by at most $\rho$ and with explicitly bounded height. The returned code is a
+              certificate for the exact $Z,K,X$ with the losses displayed. Its schoolbook bit
+              cost is at most the cardinality of the grid times the cost of one candidate, at
+              the operand length given by the heights of the grids, of the two cone shifts and
+              of the twelve scalar thresholds of the test.
+        \item \emph{The physical vector.} If the search enlarges the trace budget from
+              $\eta$ to $\eta+e_\eta$, the boundary error grows by $e_\eta$, with
+              $e_\eta=\omega$ for the common mesh. Let $e_K$ be the excess of the rational
+              objective threshold over the physical compressed energy, with the approximation
+              loss of $K$. The residual and $e_\eta$ each receive half of one boundary share
+              of the margin and $e_K$ the energy share. Then a returned code gives a unit
+              vector in the retained left support, of energy at most $E_0+\Delta/12$ and
+              ground-state overlap at least $11/12$. For an approximate certificate the losses
+              fit the margin if each of $\kappa$, $2n\epsilon$, $2r\epsilon_b$ and $\delta$ is
+              at most $\Delta/(64896L)$; for the spectral tolerances it suffices that
+              $\epsilon\le\Delta/(129792Ln)$ and $\epsilon_b\le\Delta/(129792Lr)$, or, fixed
+              before the coordinate isometry and the orders $n\le|S|m$ and $r\le qm$,
+              \begin{align*}
+                  \epsilon   & \le \frac{\Delta}{129792L|S|m}, &
+                  \epsilon_b & \le \frac{\Delta}{129792Lqm}.
+              \end{align*}
+        \item \emph{Size of the input.} The explicit entries of the coordinate map
+              contribute at least $2arn$ to the input, where $a=q^{\min\{L,k-1\}}$ is the
+              dimension of the left block. At the last cut and for $q\ge2$ this contains the
+              factor $2^{L-1}$, and for positive $n,r$ the bit size is at least $2^L$.
+              Conversely, if the three matrix orders are at most $M$ and the common rational
+              height at most $2^p$, the input has at most $2(M^3+2M^2+2)$ rational coordinates
+              and $2(M^3+2M^2+2)(p+1)$ bits. So this exhaustive search does not prove the
+              polynomial running time of the source; for that, $Z$ has to be given by its
+              coefficients in $S$, as in the first part.
+        \item \emph{Eigenvectors and perturbations.} A normalized eigenvector of
+              $Z\tau Z^*$ in the support is $Zv$ for a normalized eigenvector $v$ of $\tau$,
+              and the norm of an eigenvalue residual is the same for both. A change of $\tau$
+              by at most $\epsilon$ in trace norm changes its trace by at most $\epsilon$, its
+              energy by at most $\lVert K\rVert\epsilon$, and increases its boundary distance
+              by at most $\epsilon$; if the result is positive semidefinite with trace one,
+              its expansion is a density matrix with these bounds. Normalizing the trace of a
+              positive matrix changes it by exactly its trace defect. So a positive
+              semidefinite matrix within $\epsilon$ of a trace-one matrix of energy at most $E$
+              and boundary tolerance $\eta$ becomes, after normalization, a density matrix
+              within $2\epsilon$ of it, of energy at most $E+2\lVert K\rVert\epsilon$ and
+              boundary tolerance $\eta+2\epsilon$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    The projection onto $\operatorname{Span}(S)$ has rank at most $|S|$.
-    Reindexing does not change rank, while tensoring with the identity on
-    an $m$-dimensional space multiplies rank by $m$.  Finally, the rank of
-    $Q\rho$ is at most the rank of $Q$, and the support constraint is
-    $Q\rho=\rho$.  Factoring the orthogonal projection $Q$ as $ZZ^*$ gives
-    the asserted coordinates, with $Z^*Z=1$; comparison of ranks gives the
-    same bound on $n$.  For a positive semidefinite $\rho$ satisfying
-    $Q\rho=\rho$, taking adjoints also gives $\rho Q=\rho$.  Hence, with
-    $\tau=Z^*\rho Z$, positivity is preserved and
-    $Z\tau Z^*=Q\rho Q=\rho$.  Cyclicity of the trace gives
-    $\operatorname{tr}(\rho H)=\operatorname{tr}(\tau Z^*HZ)$ and, on taking
-    $H=1$, preservation of normalization.  Composing the linear expansion
-    $\tau\mapsto Z\tau Z^*$ with the partial trace gives the boundary map,
-    and its evaluation identity gives the equality of the two boundary
-    trace-norm distances. The boundary map preserves Hermiticity. The Jordan
-    decomposition of the Hermitian residual gives the displayed positive
-    matrices $P,N$; conversely, the trace-norm triangle inequality proves
-    that any such pair implies the original trace-norm bound. The same
-    argument with an inexact residual identity gives the additive error
-    $\delta$, since
-    $\lVert P-N\rVert_1\le\operatorname{tr}P+\operatorname{tr}N$.
-    If the least eigenvalue is at least $-\epsilon$, adding $\epsilon I$
-    restores positivity at trace cost $n\epsilon$; normalization costs at
-    most the same amount. The trace-norm perturbation estimates for the
-    boundary map and energy objective then give the stated combined bounds.
-    With trace defect $\kappa$, normalization instead costs at most
-    $\kappa+n\epsilon$, giving the fully approximate estimate.
-    Applying the same spectral shift to both auxiliary matrices leaves their
-    difference unchanged; the two identity traces give the additional
-    $2r\epsilon_b$ boundary loss.
-    Under the displayed independent targets, the density-repair radius is at
-    most twice the common target and the total boundary enlargement at most
-    four times it. Substitution into the objective and boundary norm bounds
-    gives the margin because $64896=32\cdot2028$.
-    The compressed-to-physical bridge preserves positivity, trace, boundary
-    distance, and the linear objective under isometric expansion. The
-    leading-vector theorem then supplies the asserted physical witness.
-    Multiplying a
-    supported eigenvalue equation on the
-    left by $Z^*$ gives the compressed equation; $Z^*Z=1$ preserves its norm,
-    while $ZZ^*=Q$ reconstructs the original vector.
-    Applying the same isometry directly to an arbitrary residual proves the
-    exact residual-norm identity.  Trace-norm duality gives the trace and
-    energy perturbation bounds.  The boundary map is one-Lipschitz because
-    isometric expansion and partial trace are both trace-norm contractions;
-    the triangle inequality then gives the enlarged boundary tolerance.
-    Positivity is preserved by congruence with $Z$, while cyclicity of trace
-    and $Z^*Z=1$ preserve normalization and identify the physical energy.
-    For a positive matrix the trace norm equals its trace; scalar homogeneity
-    then shows that trace normalization costs exactly the trace defect.  The
-    trace perturbation estimate bounds this defect by $\epsilon$, and one
-    triangle inequality gives the factor two.  Applying the preceding
-    objective and boundary perturbation bounds at radius $2\epsilon$ gives
-    the one-sided approximate-program statement.
+    The projection onto $\operatorname{Span}(S)$ has rank at most $|S|$, reindexing
+    does not change rank, and tensoring with $I_m$ multiplies it by $m$. The rank of
+    $\rho=Q\rho$ is at most that of $Q$. Factor $Q=ZZ^*$ with $Z^*Z=1$; comparison of
+    ranks bounds $n$. For a positive semidefinite $\rho=Q\rho$, taking adjoints gives
+    $\rho Q=\rho$, so $\tau=Z^*\rho Z$ is positive semidefinite and
+    $Z\tau Z^*=Q\rho Q=\rho$. Cyclicity gives
+    $\operatorname{tr}(\rho H)=\operatorname{tr}(\tau Z^*HZ)$ and, for $H=1$, the
+    trace. The map $\mathcal B_Z$ is the expansion $\tau\mapsto Z\tau Z^*$ followed by
+    the partial trace; it preserves Hermiticity. The Jordan decomposition of the
+    Hermitian residual gives $P,N$, and conversely
+    $\lVert P-N\rVert_1\le\operatorname{tr}P+\operatorname{tr}N$, with an additive
+    $\delta$ for an inexact residual.
+
+    If the least eigenvalue of $\tau$ is at least $-\epsilon$, adding $\epsilon I$
+    restores positivity at trace cost $n\epsilon$, and normalization costs at most
+    $\kappa+n\epsilon$. The same shift of $P$ and $N$ leaves their difference
+    unchanged and adds $2r\epsilon_b$ to the budget. By trace-norm duality an error
+    $\epsilon$ in trace norm changes the trace by at most $\epsilon$ and the energy by
+    at most $\lVert K\rVert\epsilon$, and the boundary map is a contraction, since
+    isometric expansion and partial trace are. Under the displayed targets, the repair
+    radius is at most twice the common target and the boundary enlargement at most four
+    times it, which fits the margin because $64896=32\cdot2028$. The leading-vector
+    theorem then gives the physical vector.
+
+    Multiplying an eigenvalue equation in the support by $Z^*$ gives the compressed
+    one, $ZZ^*=Q$ reconstructs the vector, and $Z$ preserves the norm of the residual.
+    For a positive matrix the trace norm is the trace, so normalization costs exactly
+    the trace defect, which is at most $\epsilon$; the triangle inequality gives the
+    factor two.
 \end{proof}
 
 \begin{lemma}[Stability of the leading vector under objective error]
     \label{thm:lvv_leading_objective_slack}
     \lean{Matrix.exists_leading_eigenvector_of_gluing_with_objective_slack,
         TNLean.MPS.AreaLaw.exists_leading_eigenvector_chain_with_objective_slack,
-        TNLean.MPS.AreaLaw.leading_eigenvector_bounds_chain_with_objective_slack,
         Matrix.nearby_unit_vector_energy_and_overlap_bounds,
         ManyBody.ChainInteraction.nearby_unit_vector_energy_and_overlap_bounds,
         TNLean.MPS.AreaLaw.norm_glued_vectors_sub_eq,
@@ -2842,7 +2440,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         Matrix.PosSemidef.inv_eigenvalue_scaled_power,
         Matrix.PosSemidef.exists_phase_normalized_inv_eigenvalue_scaled_power,
         Matrix.PosSemidef.exists_basisVector_phase_normalized_scaled_power,
-        norm_sub_inner_smul_le_of_norm_eq_one,
+        norm_sub_inner_smul_le,
         Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le,
         scaledPower_error_le_of_ceil_iterationCount,
         TNLean.MPS.AreaLaw.lvvPower_iterationCount_lt,
@@ -2857,6 +2455,8 @@ a function of the Hamiltonian, the gap parameter and the input set.
         ManyBody.ChainInteraction.nearby_glued_vector_bounds,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_bounds,
         ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_solution,
+        TNLean.MPS.AreaLaw.two_mul_deficit_add_boundary_le,
+        ManyBody.ChainInteraction.exists_leading_coordinates_of_compressed_boundary_solution_with_slack,
         ManyBody.ChainInteraction.exists_leading_vector_of_approximate_compressed_boundary_solution,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_precision,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_residual,
@@ -2872,224 +2472,137 @@ a function of the Hamiltonian, the gap parameter and the input set.
         ManyBody.ChainInteraction.exists_viable_vector_of_approximate_density_and_eigenresidual,
         ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approximate_density}
     \leanok
-    In the leading-vector lemma, suppose that the left-energy objective of
-    the density matrix exceeds that of the comparison state by at most
-    $\xi$.  Then the energy and overlap conclusions remain valid after
-    replacing the original energy error $e$ by $e+\xi$.  Thus, if the
-    boundary error is $\tau$ and the operator across and to the right of the
-    cut is $K$, the total error is
-    \[
-        e+\xi+\lVert K\rVert\tau.
-    \]
-    The statement holds both in three-part cut coordinates and on the
-    original chain.  Moreover, the bounds hold for every unit eigenvector
-    of the density matrix whose eigenvalue is larger than one half, so they
-    are independent of the choice made in the spectral computation.
-    More quantitatively, if the density has energy at most $E_0+e$, its
-    maximal eigenvalue is at least $1-e/\Delta$: the gap forces its
-    ground-state population to be at least this large, and no diagonal
-    matrix element can exceed the maximal eigenvalue.
-    In particular, an energy excess at most $\Delta/24$ gives the uniform
-    bound $\mu_{\max}\ge 23/24$.
-    For the glued density the relevant excess is
-    $e+\xi+\lVert K\rVert\tau$, so its maximal eigenvalue is at least
-    $1-(e+\xi+\lVert K\rVert\tau)/\Delta$.  Under the compressed-density
-    precision used below, this again gives $\mu_{\max}\ge23/24$.
-    If a numerical unit vector is within Hilbert-space distance $\zeta$ of
-    such an exact unit witness, its energy increases by at most
-    $2\lVert H\rVert\zeta$ and its ground-state overlap decreases by at most
-    $\zeta$.  For a normalized range-one chain the energy loss is at most
-    $4L\zeta$.
-    The right-bond isometry and the change from cut coordinates back to the
-    physical chain preserve this vector distance exactly.  If the numerical
-    compressed vector is fixed by the left support projection, the resulting
-    physical vector remains in the retained left-supported space.
-    Consequently, reserving $4L\zeta$ in the exact energy bound and
-    $\zeta$ in the exact overlap bound gives the original numerical
-    conclusions $E_0+\Delta/12$ and $11/12$ for the computed vector.
-    In the viable-set application, let $\delta$ be the enlargement of the
-    boundary tolerance.  The original conclusions, with energy at most
-    $E_0+\Delta/12$ and overlap at least $11/12$, continue to hold whenever
-    \[
-        2\bigl(\xi+\lVert B\rVert\delta\bigr)
-        \le \frac{\Delta}{2028}.
-    \]
-    Before this last rounding, the theorem also retains the sharper bounds
-    with total error
-    \[
-        2\left(6\frac{\Delta}{169}+\xi+
-        \lVert B\rVert\left(2\frac{(\Delta/169)^2}{2L}+\delta\right)\right).
-    \]
-    Thus unused portions of the margin may be assigned to a subsequent
-    numerical eigenvector approximation.
-    In particular, let $Z$ be the isometric coordinates of the supported
-    density problem and let $H_L$ be its physical objective.  A positive
-    compressed matrix within trace distance $\epsilon$ of an exact feasible
-    solution can be normalized and expanded to such a density.  It gives the
-    sharper physical energy error
-    \[
-        14\frac{\Delta}{169}+24L\epsilon
-    \]
-    and the corresponding overlap deficit obtained by dividing this
-    quantity by $\Delta$.  In particular, it gives the
-    same viable-vector conclusions whenever
-    \[
-        24L\epsilon\le \frac{\Delta}{2028},
-        \qquad\text{equivalently}\qquad
-        \epsilon\le\frac{\Delta}{48672L}.
-    \]
-    More generally, if the numerical compressed unit vector lies within
-    distance $\zeta$ of the exact compressed witness, the same conclusions
-    hold under the single combined condition
-    \[
-        24L\epsilon+4L\zeta\le\frac{\Delta}{2028}.
-    \]
-    One explicit equal division of this margin is
-    \[
-        \epsilon\le\frac{\Delta}{97344L},
-        \qquad
-        \zeta\le\frac{\Delta}{16224L}.
-    \]
-    At this vector tolerance, an eigenpair residual at most
-    \(11\Delta/(389376L)\) produces an exact unit leading eigenvector within
-    distance \(\zeta\), differing from the reference eigenvector only by a
-    complex phase.
-    Gluing is complex-linear, and both the energy expectation and the
-    absolute ground-state overlap are invariant under this phase.  Hence the
-    numerical viable-vector theorem accepts the residual certificate directly:
-    under \(\mu\ge23/24\), a residual at most \(11\zeta/24\) gives the same
-    physical energy, overlap, normalization, and left-support conclusions.
-    Combining this with the compressed-density approximation, trace-norm
-    accuracy \(\Delta/(97344L)\) and residual accuracy
-    \(11\Delta/(389376L)\) form a complete numerical contract for the
-    leading-vector step entirely in the reduced coordinate space.  Isometric
-    expansion preserves normalization and residual exactly and places the
-    expanded vector in the retained support automatically.
-    For a power-method implementation it suffices to try the \(n\) standard
-    coordinate vectors: at least one has squared overlap at least \(1/n\) with
-    the unit dominant eigenvector.
-    The compressed density is a Euclidean contraction, and each of its real
-    eigenvalues is at most one.  More sharply, on the orthogonal complement
-    of a unit eigenvector of eigenvalue \(\mu>1/2\), its operator norm is at
-    most \(1-\mu\).  At the LVV threshold \(\mu\ge23/24\), \(t\) power
-    iterations therefore suppress the orthogonal component by the explicit
-    factor \(24^{-t}\).  After scaling by \(\mu^{-1}\), the leading vector is
-    fixed and the orthogonal contraction factor is at most \(1/23\).
-    Normalizing the resulting power vector gives, up to a complex phase, a
-    squared distance bounded by \(2\cdot23^{-2t}\) times the initial ratio of
-    orthogonal mass to leading mass.  One of the \(n\) coordinate starts
-    satisfies this estimate with squared leading overlap at least \(1/n\);
-    consequently its squared error is at most \(2n\,23^{-2t}\).
-    In particular, for any target distance \(\zeta>0\), the explicit count
-    \[
-        t=\left\lceil \frac{n}{\zeta^2}\right\rceil
-    \]
-    makes one normalized coordinate-start sequence lie within distance
-    \(\zeta\) of the dominant vector, up to phase.  This count is polynomial
-    in the compressed dimension and the inverse target accuracy.
-    Distance \(\zeta\) gives eigenpair residual at most \(2\zeta\), so the
-    same explicit power sequence discharges any downstream numerical
-    certificate formulated with that residual tolerance.  The end-to-end
-    compressed-density theorem exposes the exact normalized compressed
-    leading vector and its isometric expansion, in addition to the ambient
-    leading eigenpair.  It also performs the composition: with
-    \[
-        \eta=\frac{11\Delta}{778752L},\qquad
-        t=\left\lceil\frac{n}{\eta^2}\right\rceil,
-    \]
-    one of the \(n\) normalized coordinate-start power vectors expands to a
-    physical vector having unit norm, the required left support, energy at
-    most \(E_0+\Delta/12\), and ground-state overlap at least \(11/12\).
-    The iteration count satisfies the explicit polynomial estimate
-    \[
-        t<\frac{n(778752L)^2}{(11\Delta)^2}+1.
-    \]
-    Trying every coordinate start therefore uses fewer than
-    \[
-        n\left(\frac{n(778752L)^2}{(11\Delta)^2}+1\right)
-    \]
-    matrix--vector iterations.
-    If the retained left family has rational matrix product representations,
-    the exact compressed boundary solution also has a rational-output form.
-    Pull the dominant eigenvector back through the support isometry and
-    rationalize its physical left columns.  Whenever the sharp overlap
-    deficit above plus a reserve \(2\xi_{\mathrm{rat}}\) is at most \(1/12\),
-    this produces compact rational matrix product data for a
-    \((k,1/12)\)-viable family.
-    The compact output also carries the invariant needed for the next
-    iteration without expanding its linear combinations into direct-sum
-    tensors: every retained vector has the finite-span bond bound, and every
-    physical coefficient has one explicit rational height bound.  Tensoring
-    with a computational-basis vector preserves both bounds and viability.
-    The same conclusion follows directly from a fully approximate
-    semidefinite certificate, including an auxiliary slack in its boundary
-    trace threshold: repair the certificate to a trace-one positive matrix,
-    charge the explicit repair losses to the sharp overlap deficit, and then
-    apply the preceding rationalization.
-    In particular, a code returned by the finite rational certificate search
-    has this conclusion directly.  The entrywise approximation losses of the
-    coordinate isometry, objective, and boundary center are first transferred
-    to the exact physical data; the resulting repaired-certificate and sharp
-    rationalization budgets then produce the compact viable family.
+    \uses{thm:chain_leading_eigenvector_uniform_bounds}
+    In the leading-vector lemma, let $e$ be the energy error, $\tau$ the boundary
+    error and $K$ the operator across and to the right of the cut.
+    \begin{enumerate}
+        \item \emph{Objective error.} If the left energy of the density matrix exceeds
+              that of the comparison state by at most $\xi$, the energy and overlap
+              conclusions hold with the total error
+              \[
+                  e+\xi+\lVert K\rVert\tau
+              \]
+              in place of $e+\lVert K\rVert\tau$, in the three-part cut coordinates and on
+              the chain, for every unit eigenvector of eigenvalue larger than one half.
+        \item \emph{Leading eigenvalue.} A density matrix of energy at most $E_0+e$ has
+              largest eigenvalue $\mu_{\max}\ge1-e/\Delta$, since the gap forces this
+              population of the ground state; in particular $\mu_{\max}\ge23/24$ if
+              $e\le\Delta/24$. For the glued density,
+              $\mu_{\max}\ge1-(e+\xi+\lVert K\rVert\tau)/\Delta$, which is again at least
+              $23/24$ at the precision of part~5.
+        \item \emph{Numerical vectors.} A unit vector within distance $\zeta$ of such an
+              eigenvector has energy larger by at most $2\lVert H\rVert\zeta$, which is at
+              most $4L\zeta$ for a normalized range-one chain, and overlap smaller by at most
+              $\zeta$. The right-bond isometry and the change to chain coordinates preserve the
+              distance, and a compressed vector fixed by the left support projection gives a
+              physical vector in the retained left support. So with $4L\zeta$ and $\zeta$
+              reserved in the exact bounds, the computed vector has energy at most
+              $E_0+\Delta/12$ and overlap at least $11/12$.
+        \item \emph{The margin.} If the boundary tolerance is enlarged by $\delta$, these
+              two bounds hold whenever
+              \[
+                  2\bigl(\xi+\lVert K\rVert\delta\bigr)
+                  \le \frac{\Delta}{2028};
+              \]
+              before this rounding, the total error is
+              \[
+                  2\left(6\frac{\Delta}{169}+\xi+
+                  \lVert K\rVert\left(2\frac{(\Delta/169)^2}{2L}+\delta\right)\right).
+              \]
+        \item \emph{Compressed density matrices.} Let $Z$ be the isometric coordinates of
+              the support and $H_L$ the physical objective. A positive compressed matrix
+              within trace distance $\epsilon$ of an exact feasible solution, normalized and
+              expanded, has the energy error
+              \[
+                  14\frac{\Delta}{169}+24L\epsilon
+              \]
+              and this error divided by $\Delta$ as its overlap deficit. A compressed unit
+              vector within $\zeta$ of the exact one gives the bounds $E_0+\Delta/12$ and
+              $11/12$ if
+              \[
+                  24L\epsilon+4L\zeta\le\frac{\Delta}{2028},
+              \]
+              for example if $\zeta=0$ and $\epsilon\le\Delta/(48672L)$, or if
+              \[
+                  \epsilon\le\frac{\Delta}{97344L},
+                  \qquad
+                  \zeta\le\frac{\Delta}{16224L}.
+              \]
+        \item \emph{Residuals.} For $\mu\ge23/24$, an eigenpair residual at most
+              $11\zeta/24$, that is $11\Delta/(389376L)$ at this $\zeta$, gives an exact unit
+              leading eigenvector within distance $\zeta$, which differs from the reference
+              one by a complex phase. Gluing is linear, and energy and absolute overlap do not
+              depend on the phase, so trace-norm accuracy $\Delta/(97344L)$ and residual
+              accuracy $11\Delta/(389376L)$ in the compressed space suffice for the same
+              energy, overlap, normalization and left support.
+        \item \emph{Power iteration.} One of the $n$ coordinate vectors has squared overlap
+              at least $1/n$ with the unit dominant eigenvector. The compressed density matrix
+              is a contraction with real eigenvalues at most one, and has norm at most $1-\mu$
+              on the orthogonal complement of a unit eigenvector of eigenvalue $\mu>1/2$. For
+              $\mu\ge23/24$, $t$ iterations suppress this complement by $24^{-t}$, and by
+              $23^{-t}$ relative to the leading vector. The normalized power vector has, up to
+              a phase, a squared distance of at most $2\cdot23^{-2t}$ times the initial ratio
+              of orthogonal to leading mass, hence at most $2n\,23^{-2t}$ for the best start,
+              and
+              \[
+                  t=\left\lceil \frac{n}{\zeta^2}\right\rceil
+              \]
+              iterations bring it within $\zeta$ of the dominant vector, with eigenpair
+              residual at most $2\zeta$. With
+              \[
+                  \eta=\frac{11\Delta}{778752L},\qquad
+                  t=\left\lceil\frac{n}{\eta^2}\right\rceil
+                  <\frac{n(778752L)^2}{(11\Delta)^2}+1,
+              \]
+              the power vector of one of the $n$ starts expands to a unit vector in the
+              required left support, of energy at most $E_0+\Delta/12$ and ground-state overlap
+              at least $11/12$. All starts together use fewer than
+              \[
+                  n\left(\frac{n(778752L)^2}{(11\Delta)^2}+1\right)
+              \]
+              matrix--vector iterations.
+        \item \emph{Rational output.} Suppose that the retained left family has rational
+              matrix product representations, and that the overlap deficit above plus
+              $2\xi_{\mathrm{rat}}$ is at most $1/12$. Pulling the dominant eigenvector back
+              through the support isometry and approximating its left columns gives rational
+              matrix product data for a $(k,1/12)$-viable family. Every vector has the
+              finite-span bond bound and every physical coefficient one explicit bound on its
+              rational height; tensoring with a basis vector preserves both bounds and
+              viability. The same holds for an approximate semidefinite certificate, also with
+              a slack in its trace budget, once its repair losses are charged to the overlap
+              deficit, and for a code returned by the finite rational search, once the
+              approximation losses of the coordinate isometry, the objective and the boundary
+              centre are added.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    The gluing estimate adds at most $\lVert K\rVert\tau$ to the energy.
-    The imperfect minimization adds the further term $\xi$.  Applying the
-    spectral leading-vector estimate with their sum gives the asserted
-    energy and overlap bounds.  Reindexing by the three-part cut preserves
-    the norm, inner product, ground-state gap, and the two conclusions.  For
-    a nearby numerical unit vector, polarization and Cauchy--Schwarz give
-    the energy loss $2\lVert H\rVert\zeta$, while the triangle inequality
-    for its inner product with the unit ground state gives the overlap loss
-    $\zeta$.  The range-one norm bound $\lVert H\rVert\le2L$ gives the
-    stated specialization.  Both the right-bond map and the coordinate
-    change are isometries, so the compressed and physical distances agree.
-    Intertwining the compressed and physical support projections shows that
-    the perturbed physical vector retains the required left support.
-    Subtracting the two reserved losses then gives the stated LVV bounds.
-    For
-    the viable-set constants, the unused margin is exactly
-    $\Delta/12-14\Delta/169=\Delta/2028$; the displayed condition absorbs
-    both numerical errors into this margin.  Trace normalization of the
-    positive compressed approximation costs at most $2\epsilon$.  Isometric
-    expansion therefore contributes objective error
-    $2\lVert Z^*H_LZ\rVert\epsilon$ and boundary error $2\epsilon$.
-    Compression by an isometry does not increase operator norm, so
-    $\lVert Z^*H_LZ\rVert\le\lVert H_L\rVert$, giving the stated physical
-    precision condition independently of the chosen coordinates.  For a
-    normalized range-one chain, $\lVert H\rVert\le2L$ and
-    $\lVert B\rVert\le2L$.  Since $H_L=H-B$, one has
-    $\lVert H_L\rVert\le4L$.  Restriction to the cut and tensoring with an
-    identity do not increase this norm, so the left side is at most
-    $24L\epsilon$.
-    The rational-output statement uses the same dominant eigenvector.
-    Isometric pullback preserves its norm, and the sharp overlap estimate
-    leaves precisely the assumed rationalization reserve.  The rational
-    column approximation then enlarges the viability error by at most
-    \(2\xi_{\mathrm{rat}}\).
-    For an approximate certificate, positivity and trace normalization are
-    restored first.  The resulting objective and boundary losses are exactly
-    those appearing in the two stated error budgets, so no additional
-    approximation is hidden in the rational output.
-    Soundness of the finite rational search supplies precisely this
-    approximate certificate for a returned code.  The operator norm bounds
-    \(\lVert Z^*H_LZ\rVert\le4L\) and \(\lVert B\rVert\le2L\) convert the
-    search-level budgets to the exact spectral budgets used above.
-    More sharply, the canonical certificate thresholds consume only
-    \(\Delta/2704\) of the overlap numerator, rather than the coarser
-    \(\Delta/2028\) bound needed for ordinary viability.  Since
+    The gluing estimate adds at most $\lVert K\rVert\tau$ to the energy, and the
+    imperfect minimization adds $\xi$; the spectral leading-vector estimate applies to
+    the sum. Reindexing by the three-part cut preserves the norm, the inner product and
+    the gap. For a nearby unit vector, polarization and Cauchy--Schwarz give the energy
+    loss $2\lVert H\rVert\zeta$, with $\lVert H\rVert\le2L$ for a range-one chain, and
+    the triangle inequality the overlap loss $\zeta$. The right-bond map and the change
+    of coordinates are isometries that intertwine the support projections.
+
+    The unused margin is $\Delta/12-14\Delta/169=\Delta/2028$. Normalizing the trace of
+    the compressed approximation costs at most $2\epsilon$, so its expansion has
+    objective error $2\lVert Z^*H_LZ\rVert\epsilon$ and boundary error $2\epsilon$. Here
+    $\lVert Z^*H_LZ\rVert\le\lVert H_L\rVert\le4L$, since $H_L=H-K$ and
+    $\lVert H\rVert,\lVert K\rVert\le2L$, and restriction to the cut and tensoring with
+    an identity do not increase the norm. The sum is at most $24L\epsilon$.
+
+    For the rational output, the pullback of the eigenvector preserves its norm, and the
+    approximation of its columns enlarges the viability error by at most
+    $2\xi_{\mathrm{rat}}$. An approximate certificate is first repaired to a positive
+    matrix of trace one, with the losses in the stated budgets, and the search supplies
+    such a certificate; $\lVert Z^*H_LZ\rVert\le4L$ and $\lVert K\rVert\le2L$ convert its
+    budgets. The canonical thresholds use only $\Delta/2704$ of the overlap numerator,
+    and
     \[
         \frac1{12}-\frac{14}{169}-\frac1{2704}=\frac1{8112},
     \]
-    the canonical search can reserve \(2\xi_{\mathrm{rat}}=1/8112\), namely
-    \(\xi_{\mathrm{rat}}=1/16224\), for rationalizing its selected columns.
-    Consequently the canonical search has a direct rational-output form:
-    from rational matrix product representations of the retained finite
-    family it constructs the fixed-data codes, finds a certificate code,
-    repairs the decoded certificate, and returns compact rational
-    \((k,1/12)\)-viable matrix product data without exposing any intermediate
-    numerical budget to the caller.
+    so that $\xi_{\mathrm{rat}}=1/16224$ is available for the columns.
 \end{proof}
 
 \begin{lemma}[Polynomial number of boundary minimizations]
@@ -3102,7 +2615,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         p & =2(qD)^2, & A & =\lceil2(qD)^2/c\rceil.
     \end{align*}
     For every $0\le m\le D$, there is a $c/(2L)$-net $N_m$ of the
-    trace-norm unit ball on the actual site-and-bond boundary space, and
+    trace-norm unit ball on the site-and-bond boundary space, and
     these nets can be chosen so that
     \begin{align*}
         |N_m| & \le(2A+1)^pL^p,
@@ -3118,10 +2631,8 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}
     \leanok
-    Choose the corrected trace-norm net separately for each actual bond
-    dimension.  The same polynomial bound applies to all $D+1$ choices;
-    summing these bounds proves the one-cut result.  Summing once more over
-    the $L$ positive cuts introduces one further factor of $L$.
+    Take the corrected trace-norm net for each of the $D+1$ bond dimensions, and sum
+    over these and over the $L$ positive cuts.
 \end{proof}
 
 \begin{lemma}[Polynomial size of the size-trimming selection]
@@ -3175,9 +2686,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     $\operatorname{Span}(S)$; when every $N_m$ has at most $K$ points the
     selection has at most $(D+1)DK$ members, and at most $Cn^{p}$ members for the
     standard point bound; and for admissible nets and solver the conclusion of
-    Lemma~\ref{thm:lvv_size_trimmed_family} holds verbatim, so size trimming is
-    correct for every solver of the convex program returning optimal solutions,
-    not only for the chosen one.
+    Lemma~\ref{thm:lvv_size_trimmed_family} holds.
 \end{lemma}
 \begin{proof}\leanok
     The proof of Lemma~\ref{thm:lvv_size_trimmed_family} uses of the chosen

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Tensor.Defs
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
 import QICLean.Kraus.Transfer
 
 /-!
@@ -43,10 +46,10 @@ antisymmetry of \(Y\) supplies the relative sign \(-1/\sqrt{2}\) below.
 
 The tensor below is the bond-dimension-three contracted representative used in
 this example. The file proves its left-canonical equation, transfer-map value,
-non-injectivity, and non-normality. `TNLean.MPS.Examples.MajumdarGhoshDimer`
+non-injectivity, and non-normality. `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer`
 proves that its periodic vector on every even ring is the sum of the two
 nearest-neighbour singlet coverings and treats the review's literal tensor;
-`TNLean.MPS.Examples.MajumdarGhoshHamiltonian` relates both to the
+`TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian` relates both to the
 Majumdar-Ghosh Hamiltonian. The source-notation gap is recorded in
 `docs/paper-gaps/rmp_majumdar_ghosh_tensor_gap.tex`.
 
@@ -67,8 +70,8 @@ together with the closed inter-dimer link.
 * `majumdarGhosh_transferMap_one` : the transfer map sends the identity to
   `diag(2, 1/2, 1/2)`
 * `majumdarGhosh_not_isInjective` : the tensor is not injective
-* `majumdarGhosh_not_isNBlkInjective_one` / `_two` : the tensor is not 1- or
-  2-block injective
+* `majumdarGhosh_not_isNBlkInjective_of_odd`, `majumdarGhosh_not_isNBlkInjective_of_even` :
+  the tensor is not `N`-block injective for any `N`
 * `majumdarGhosh_not_isNormal` : the tensor is not normal, as no blocking length
   makes it block injective, matching the two-periodic dimer-covering structure
   of the physical example
@@ -80,8 +83,10 @@ together with the closed inter-dimer link.
 * Majumdar, Ghosh (1969) — original dimer model
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
-open Matrix Finset MPSTensor
+open Matrix Finset
 
 noncomputable section
 
@@ -147,7 +152,7 @@ theorem majumdarGhosh_left_canonical :
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshTensor, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Fin.sum_univ_three, Complex.invSqrtTwo_mul_self]
-  all_goals norm_num
+  norm_num
 
 /-- The transfer map of the Majumdar-Ghosh tensor sends the identity to
 `E(1) = A⁰ (A⁰)ᴴ + A¹ (A¹)ᴴ = diag(2, 1/2, 1/2)`. -/
@@ -159,7 +164,7 @@ theorem majumdarGhosh_transferMap_one :
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshTensor, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Fin.sum_univ_three, Complex.invSqrtTwo_mul_self]
-  all_goals norm_num
+  norm_num
 
 /-! ### Non-injectivity -/
 
@@ -269,11 +274,6 @@ theorem majumdarGhosh_not_isNBlkInjective_of_even {N : ℕ} (hN : Even N) :
   Kraus.not_isNBlkInjective_of_linearMap (Matrix.entryLinearMap ℂ ℂ 1 0)
     (fun _ => majumdarGhosh_evalWord_10_of_even (by simpa [List.length_ofFn] using hN))
     (Matrix.single (1 : Fin 3) (0 : Fin 3) (1 : ℂ)) (by simp [Matrix.single])
-
-/-- The Majumdar-Ghosh tensor is not `1`-block injective. -/
-theorem majumdarGhosh_not_isNBlkInjective_one :
-    ¬ Kraus.IsNBlkInjective majumdarGhoshTensor 1 :=
-  majumdarGhosh_not_isNBlkInjective_of_odd (by decide)
 
 /-- The Majumdar-Ghosh tensor is **not** normal: no blocking length `N` makes it
 `N`-block injective.  This algebraic obstruction matches the expected

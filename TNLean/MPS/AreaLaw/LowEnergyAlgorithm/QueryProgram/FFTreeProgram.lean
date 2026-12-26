@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+public import QICLean.ManyBody.Hamiltonian.Models
 
 /-!
 # CSLib `FreeM` merge-tree and Step 3 refinement programs for the frustration-free algorithm
@@ -32,9 +35,11 @@ charge declared textbook polynomial query costs in exact arithmetic rather than 
 time; see `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -138,7 +143,7 @@ theorem forallQueries_isBondBounded_ffMergeTreeProgram_of_valid {L q : ℕ}
     (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let prog := ffMergeTreeProgram hq Φ h0 γ width hwidth Dmax Bop power s count xi U p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ count ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (ldTreeNodeBond q width count xi) v :=
   forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid ho (by omega) width hwidth
@@ -168,7 +173,7 @@ theorem forallQueries_isBondBounded_ffAlgorithmProgram_of_valid {L q : ℕ}
     (A : ℝ) {τ Bout : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
     (hBout_eq : Bout = count * ⌈(count : ℝ) / xiR ^ 2⌉₊)
     (U : IntervalSamplingChoices L q) :
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+    ForallQueries o ALVVQuery.IsBondBounded
       (ffAlgorithmProgram hq Φ h0 γ width hwidth Dmax Bop power s count xi A τ Bout xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
     (forallQueries_isBondBounded_ffMergeTreeProgram_of_valid ho hq Φ h0 h1 hγ hff hwidth_eq

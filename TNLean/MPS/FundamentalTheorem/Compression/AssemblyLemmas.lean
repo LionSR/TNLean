@@ -3,13 +3,17 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Assembly lemmas for worked compression examples
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Three general facts to which the worked examples reduce their
@@ -53,6 +57,8 @@ verifications as finite decisions.
 The compression theorem is Theorem 7.7 (`thm:p5-asymmetric-compression`, §7.5) of
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, lines 495–569.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

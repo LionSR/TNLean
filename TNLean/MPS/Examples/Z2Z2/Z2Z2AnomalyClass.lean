@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
 import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The anomaly class of the anomalous `ℤ₂ × ℤ₂` symmetry
@@ -81,6 +84,8 @@ development, recorded with their exact checks in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_data.md`, Sections 1--5; these are verification
 records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -182,27 +187,33 @@ private theorem comap_eq_orderTwoFamily
 
 private theorem eKx_int (b : Fin 4 × Fin 4) :
     mulTensorR eIntTensor kxIntTensor b = kxIntTensor b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 private theorem kxE_int (b : Fin 4 × Fin 4) :
     mulTensorR kxIntTensor eIntTensor b = kxIntTensor b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 private theorem kxKx_int (b : Fin 4 × Fin 4) :
     mulTensorR kxIntTensor kxIntTensor b = xXInt b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 private theorem eKxy_int (b : Fin 4 × Fin 4) :
     mulTensorR eIntTensor kxyIntTensor b = kxyIntTensor b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 private theorem kxyE_int (b : Fin 4 × Fin 4) :
     mulTensorR kxyIntTensor eIntTensor b = kxyIntTensor b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 private theorem kxyKxy_int (b : Fin 4 × Fin 4) :
     mulTensorR kxyIntTensor kxyIntTensor b = -xyXyInt b := by
-  revert_decide_kernel b
+  revert b
+  decide_sparse
 
 /-- Stacking `M_e` with the dressed tensor of `x` gives that tensor. -/
 theorem mulTensor_eTensor_kxTensor :
@@ -325,12 +336,28 @@ def kxyCubeInt : Fin 4 × Fin 4 → Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) �
 private theorem kxCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor (mulIntTensor kxIntTensor kxIntTensor) kxIntTensor a = kxCubeInt a := by
   rw [show mulIntTensor kxIntTensor kxIntTensor = xXInt from funext kxKx_int]
-  revert_decide_kernel a
+  have hz : ∀ o i : Fin 4, i ≠ ![2, 3, 0, 1] o →
+      (∀ j, xXInt (o, j) = 0 ∨ kxIntTensor (j, i) = 0) ∧ kxCubeInt (o, i) = 0 := by
+    decide +kernel
+  obtain ⟨o, i⟩ := a
+  by_cases h : i = ![2, 3, 0, 1] o
+  · subst h
+    revert o
+    decide_sparse
+  · exact (mulTensorR_eq_zero (hz o i h).1).trans (hz o i h).2.symm
 
 private theorem kxyCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor (mulIntTensor kxyIntTensor kxyIntTensor) kxyIntTensor a = kxyCubeInt a := by
   rw [show mulIntTensor kxyIntTensor kxyIntTensor = fun b ↦ -xyXyInt b from funext kxyKxy_int]
-  revert_decide_kernel a
+  have hz : ∀ o i : Fin 4, i ≠ ![3, 2, 1, 0] o →
+      (∀ j, (fun b ↦ -xyXyInt b) (o, j) = 0 ∨ kxyIntTensor (j, i) = 0) ∧ kxyCubeInt (o, i) = 0 := by
+    decide +kernel
+  obtain ⟨o, i⟩ := a
+  by_cases h : i = ![3, 2, 1, 0] o
+  · subst h
+    revert o
+    decide_sparse
+  · exact (mulTensorR_eq_zero (hz o i h).1).trans (hz o i h).2.symm
 
 /-- The triple product of an integer tensor is the image of its integer triple product. -/
 theorem triple_complexOfInt (M : Fin 4 × Fin 4 → Matrix (Fin 2) (Fin 2) ℤ)
@@ -366,8 +393,10 @@ theorem xFusionData_isAssociator_gen_gen_gen :
   rw [hT]
   refine MPSTensor.isDressedProportional_complexOfInt_of_mem (A := kxIntTensor)
     [(kxCubeInt (0, 2), kxIntTensor (0, 2)), (kxCubeInt (1, 3), kxIntTensor (1, 3)), (0, 0)]
-    (by decide +kernel) ?_ ?_ ?_ <;>
-    decide +kernel
+    (by decide_sparse) rfl ?_ ?_ <;>
+    · simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
+        and_true]
+      decide_sparse
 
 /-- **The associator of three copies of `xy` is `−1`**.
 
@@ -390,9 +419,10 @@ theorem xyFusionData_isAssociator_gen_gen_gen :
   rw [hT]
   refine MPSTensor.isDressedProportional_complexOfInt_of_mem (A := kxyIntTensor)
     [(kxyCubeInt (0, 3), kxyIntTensor (0, 3)), (kxyCubeInt (1, 2), kxyIntTensor (1, 2)), (0, 0)]
-    (by decide +kernel)
-    ?_ ?_ ?_ <;>
-    decide +kernel
+    (by decide_sparse) rfl ?_ ?_ <;>
+    · simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
+        and_true]
+      decide_sparse
 
 /-! ### The restriction to `{e, y}` -/
 
@@ -478,7 +508,7 @@ theorem cyclicInvariant_kleinCocycle (g : Multiplicative (ZMod 2 × ZMod 2)) :
   congr 2
   generalize Multiplicative.toAdd g = p
   revert p
-  decide
+  decide_sparse
 
 /-- **The anomaly class of the full `ℤ₂ × ℤ₂` symmetry has the detector values of
 `(−1)^{a₁ b₂ c₂}`**: for every choice of fusion tensors of the dressed family and every `g`,

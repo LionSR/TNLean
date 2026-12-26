@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
 
 /-!
 # Physical transport of the common parent ground space
@@ -28,6 +30,8 @@ Section IV.C.1, lines 2003–2011.
   Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
@@ -38,7 +42,7 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 /-- Full configurations and physical configurations on the full vertex region. -/
 def fullRegionConfigEquiv (d : ℕ) :
     (V → Fin d) ≃ RegionPhysicalConfig (V := V) (d := d) Finset.univ where
-  toFun σ w := σ w.1
+  toFun σ w := σ w.val
   invFun σ v := σ ⟨v, Finset.mem_univ v⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -65,7 +69,7 @@ theorem globalPhysicalMap_apply (F : V → Matrix (Fin e) (Fin d) ℂ)
   rw [regionPhysicalMap_apply]
   refine Fintype.sum_equiv (fullRegionConfigEquiv d).symm _ _ ?_
   intro σ
-  change (∏ w : {w : V // w ∈ Finset.univ}, F w.1 (τ w.1) (σ w)) *
+  change (∏ w : {w : V // w ∈ Finset.univ}, F w.val (τ w.val) (σ w)) *
     ψ (fun v => σ ⟨v, Finset.mem_univ v⟩) = _
   congr 1
   exact (Finset.prod_subtype Finset.univ (fun _ => Iff.rfl)
@@ -80,7 +84,7 @@ theorem stateCoeff_physicalDeform (A : Tensor Γ d)
   classical
   funext τ
   change (∑ η : VirtualConfig A, ∏ v : V,
-    ∑ s : Fin d, F v (τ v) s * A.component v (fun f => η f.1) s) = _
+    ∑ s : Fin d, F v (τ v) s * A.component v (fun f => η f.val) s) = _
   rw [globalPhysicalMap_apply]
   simp only [stateCoeff, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -88,7 +92,7 @@ theorem stateCoeff_physicalDeform (A : Tensor Γ d)
   intro η _
   simp only [← Finset.prod_mul_distrib]
   exact Fintype.prod_sum (fun (v : V) (s : Fin d) =>
-    F v (τ v) s * A.component v (fun f => η f.1) s)
+    F v (τ v) s * A.component v (fun f => η f.val) s)
 
 /-- Product physical isomorphisms give an isomorphism of the full physical space. -/
 noncomputable def globalPhysicalEquiv
@@ -112,15 +116,15 @@ theorem physicalProduct_assembleRegion (R : Finset V)
     (α : RegionPhysicalConfig (d := d) R)
     (β : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (∏ v, F v (assembleRegionσ R σ τ v) (assembleRegionσ R α β v)) =
-      (∏ w : {w : V // w ∈ R}, F w.1 (σ w) (α w)) *
-        ∏ w : {w : V // w ∈ Finset.univ \ R}, F w.1 (τ w) (β w) := by
+      (∏ w : {w : V // w ∈ R}, F w.val (σ w) (α w)) *
+        ∏ w : {w : V // w ∈ Finset.univ \ R}, F w.val (τ w) (β w) := by
   classical
   symm
   calc
     _ = (∏ w : {w : V // w ∈ R},
-        F w.1 (assembleRegionσ R σ τ w.1) (assembleRegionσ R α β w.1)) *
+        F w.val (assembleRegionσ R σ τ w.val) (assembleRegionσ R α β w.val)) *
       ∏ w : {w : V // w ∈ Finset.univ \ R},
-        F w.1 (assembleRegionσ R σ τ w.1) (assembleRegionσ R α β w.1) := by
+        F w.val (assembleRegionσ R σ τ w.val) (assembleRegionσ R α β w.val) := by
       congr 1 <;> apply Finset.prod_congr rfl <;> intro w _
       · rw [assembleRegionσ_mem, assembleRegionσ_mem]
       · rw [assembleRegionσ_notMem, assembleRegionσ_notMem]
@@ -139,7 +143,7 @@ theorem regionSliceMap_globalPhysicalMap (R : Finset V)
     (τ : RegionPhysicalConfig (d := e) (Finset.univ \ R)) :
     regionSliceMap R τ (globalPhysicalMap F ψ) =
       ∑ β : RegionPhysicalConfig (d := d) (Finset.univ \ R),
-        (∏ w : {w : V // w ∈ Finset.univ \ R}, F w.1 (τ w) (β w)) •
+        (∏ w : {w : V // w ∈ Finset.univ \ R}, F w.val (τ w) (β w)) •
           regionPhysicalMap R F (regionSliceMap R β ψ) := by
   classical
   funext σ
@@ -172,9 +176,9 @@ noncomputable def _root_.LinearMap.submoduleEquivOfInjOn {R M N : Type*} [Semiri
     [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module R N] (f : M →ₗ[R] N)
     {p : Submodule R M} {q : Submodule R N} (hinj : Set.InjOn f p) (hmap : p.map f = q) :
     p ≃ₗ[R] q :=
-  LinearEquiv.ofBijective ((f ∘ₗ p.subtype).codRestrict q fun x => hmap ▸ ⟨x, x.2, rfl⟩)
-    ⟨fun x y h => Subtype.ext (hinj x.2 y.2 (congrArg Subtype.val h)), fun y => by
-      obtain ⟨x, hx, hxy⟩ := hmap.ge y.2
+  LinearEquiv.ofBijective ((f ∘ₗ p.subtype).codRestrict q fun x => hmap ▸ ⟨x, x.property, rfl⟩)
+    ⟨fun x y h => Subtype.ext (hinj x.property y.property (congrArg Subtype.val h)), fun y => by
+      obtain ⟨x, hx, hxy⟩ := hmap.ge y.property
       exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩⟩
 
 variable {ι : Type*}

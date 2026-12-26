@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
-import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
 
+public import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
+public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four time-reversal classes of the example standard forms
@@ -50,6 +50,8 @@ first two.
   `timeReversalSigns_I_smul_one`, `timeReversalSigns_I_smul_czx`: time-reversal invariance and
   both signs of the four examples.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix
@@ -172,10 +174,7 @@ private theorem timeReversalTrace_reindex {α α' L L' R R' : Type*}
       Prod.map_apply, Equiv.apply_eq_iff_eq]
   unfold timeReversalTrace
   rw [hS, hV₁, hU, hV₂]
-  change Matrix.trace
-    (Matrix.reindexLinearEquiv ℂ ℂ p₁ p₂ _ *
-      (Matrix.reindexLinearEquiv ℂ ℂ p₂ p₃ _ * Matrix.reindexLinearEquiv ℂ ℂ p₃ p₄ _ *
-        Matrix.reindexLinearEquiv ℂ ℂ p₄ p₁ _)) = _
+  simp only [← Matrix.coe_reindexLinearEquiv ℂ ℂ]
   rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]
   simpa only [Matrix.coe_reindexLinearEquiv] using Matrix.trace_reindex p₁ _
 
@@ -284,11 +283,6 @@ theorem isUnitaryBetween_czx : (controlledZ * (pauliX ⊗ₖ pauliX)).IsUnitaryB
   rw [controlledZ_eq_monomial, pauliXX_eq_monomial, monomial_mul_monomial_intCast]
   exact isUnitaryBetween_monomial _ _ fun s ↦ by split_ifs <;> simp
 
-private theorem isUnitaryBetween_one :
-    (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).IsUnitaryBetween := by
-  rw [one_eq_monomial_intCast]
-  exact isUnitaryBetween_monomial _ _ fun s ↦ by simp
-
 private theorem isUnitaryBetween_I_smul {M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ}
     (hM : M.IsUnitaryBetween) : (Complex.I • M).IsUnitaryBetween := by
   rw [isUnitaryBetween_iff_mem_unitaryGroup, mem_unitaryGroup_iff] at *
@@ -314,8 +308,8 @@ Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 1, lines 1950--1
 theorem intrinsicTimeReversalSign_blockOp_two_one :
     intrinsicTimeReversalSign ((standardFormTensorOfGates
       (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1).blockOp 2) = 1 := by
-  rw [← (standardFormTensorOfGatesData _ _ isUnitaryBetween_one
-    isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic]
+  rw [← (standardFormTensorOfGatesData _ _ Matrix.isUnitaryBetween_one
+    Matrix.isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic]
   exact timeReversalSign_doubled_one
 
 /-- The second sign of the standard form of `i 1` and `1` is `1`.
@@ -324,8 +318,8 @@ Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 2, lines 1953--1
 theorem intrinsicTimeReversalSign_blockOp_two_I_smul_one :
     intrinsicTimeReversalSign ((standardFormTensorOfGates
       (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1).blockOp 2) = 1 := by
-  rw [← (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_one)
-    isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic, doubledU_smul_left,
+  rw [← (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul Matrix.isUnitaryBetween_one)
+    Matrix.isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic, doubledU_smul_left,
     timeReversalSign_smul_left, timeReversalSign_doubled_one]
   simp
 
@@ -517,7 +511,7 @@ theorem mpo_one_eq_conjTranspose (N : ℕ) [NeZero N] :
     mpo (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1) N =
       (mpo (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1) N)ᴴ :=
   mpo_eq_conjTranspose_of_circuit
-    (standardFormTensorOfGatesData _ _ isUnitaryBetween_one isUnitaryBetween_one)
+    (standardFormTensorOfGatesData _ _ Matrix.isUnitaryBetween_one Matrix.isUnitaryBetween_one)
     circuit_one_selfAdjoint
 
 /-- The periodic operators of the standard form of `i 1` and `1` are self-adjoint on every ring
@@ -531,8 +525,8 @@ theorem mpo_I_smul_one_eq_conjTranspose (N : ℕ) [NeZero N] (heven : Even N) :
       (mpo (standardFormTensorOfGates
         (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1) N)ᴴ :=
   mpo_eq_conjTranspose_of_circuit
-    (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_one)
-      isUnitaryBetween_one)
+    (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul Matrix.isUnitaryBetween_one)
+      Matrix.isUnitaryBetween_one)
     (circuit_I_smul_selfAdjoint heven _ _ circuit_one_selfAdjoint)
 
 /-- The periodic operators of the standard form of `i CZ (X ⊗ X)` and `CZ` are self-adjoint on

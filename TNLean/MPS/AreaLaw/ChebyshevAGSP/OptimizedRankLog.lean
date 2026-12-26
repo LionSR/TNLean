@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankScale
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Logarithmic costs of the selected AKLV rank budgets
@@ -14,6 +16,8 @@ the fourth-root accuracy contribution separate.
 
 Source: AKLV, arXiv:1301.1162v1, lines 1503--1517.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -72,7 +76,7 @@ theorem aklv_log_rank_le_initial_cost {q n s ell : ℕ} (hq : 2 ≤ q)
   have hfirst := mul_le_mul_of_nonneg_right hE hLc
   have hsecond := mul_le_mul_of_nonneg_left hbase (show 0 ≤ 2432 * (n : ℝ) by positivity)
   push_cast at hfirst hsecond ⊢
-  nlinarith [mul_nonneg (Nat.cast_nonneg n) (show 0 ≤ log (b : ℝ) by linarith)]
+  linarith [mul_nonneg (Nat.cast_nonneg n) (show 0 ≤ log (b : ℝ) by linarith)]
 
 /-- At the fourth-root scale, the logarithmic filter rank is linear in
 that scale up to the explicit logarithmic base factors. -/
@@ -92,7 +96,7 @@ theorem aklv_log_rank_le_accuracy_cost {q n s ell : ℕ} {z : ℝ} (hq : 2 ≤ q
   have hV : 0 ≤ V := by dsimp only [V]; linarith
   have hcnat : c ≤ 67 * q * n ^ 2 := by
     dsimp only [c]
-    nlinarith only [Nat.mul_le_mul_left q hell,
+    linarith only [Nat.mul_le_mul_left q hell,
       Nat.mul_le_mul_left q (one_le_pow₀ hn : 1 ≤ n ^ 2)]
   have hcR : (c : ℝ) ≤ 67 * (q : ℝ) * (z + 1) ^ 2 := by
     have hnat : (c : ℝ) ≤ 67 * (q : ℝ) * (n : ℝ) ^ 2 := by exact_mod_cast hcnat
@@ -119,6 +123,6 @@ theorem aklv_log_rank_le_accuracy_cost {q n s ell : ℕ} {z : ℝ} (hq : 2 ≤ q
   have hfirst := mul_le_mul_of_nonneg_right hE hLc
   have hsecond := mul_le_mul_of_nonneg_left hbase (show 0 ≤ 2432 * (n : ℝ) by positivity)
   push_cast at hfirst hsecond ⊢
-  nlinarith [mul_nonneg (Nat.cast_nonneg n) hV]
+  linarith [mul_nonneg (Nat.cast_nonneg n) hV]
 
 end TNLean.MPS.AreaLaw

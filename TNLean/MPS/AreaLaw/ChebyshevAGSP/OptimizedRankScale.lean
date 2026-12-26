@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
 
 /-!
 # Degree bounds for the fourth-root accuracy scale
@@ -15,6 +17,8 @@ the actual selected polynomial parameters.
 
 Source: AKLV, arXiv:1301.1162v1, lines 1503--1517.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -65,7 +69,7 @@ theorem aklvAccuracyDegree_le_large_square {g rho : ℝ}
     dsimp only [W, aklvAccuracyThreshold, aklvAccuracyWidth]
     push_cast
     change aklvLogarithmicThreshold g ≤ 1040 * (s0 : ℝ) at hT
-    nlinarith
+    linarith
   have hWpos : 0 < W := by
     have ht := (aklvAccuracyThreshold_bounds hg hg1 hrho hrho1).2.1
     dsimp only [W]
@@ -93,7 +97,7 @@ theorem aklvAccuracyDegree_le_large_square {g rho : ℝ}
   apply Nat.ceil_le.mpr
   push_cast
   change z * sqrt (W / g) ≤ 66 * (m : ℝ) ^ 2
-  nlinarith [sq_nonneg (m : ℝ)]
+  linarith [sq_nonneg (m : ℝ)]
 
 /-- Below the initial-width logarithmic scale, the selected degree is
 quadratic in that initial width. -/
@@ -125,7 +129,7 @@ theorem aklvAccuracyDegree_le_initial_square {g rho : ℝ}
     dsimp only [W, aklvAccuracyThreshold, aklvAccuracyWidth]
     push_cast
     have hmR : (m : ℝ) ≤ s0 := by exact_mod_cast hm
-    nlinarith
+    linarith
   have hWG : W / g ≤ 4225 * (s0 : ℝ) ^ 2 := by
     calc
       _ ≤ (4225 * (s0 : ℝ)) / g := div_le_div_of_nonneg_right hW hg.le
@@ -141,7 +145,7 @@ theorem aklvAccuracyDegree_le_initial_square {g rho : ℝ}
   apply Nat.ceil_le.mpr
   push_cast
   change z * sqrt (W / g) ≤ 66 * (s0 : ℝ) ^ 2
-  nlinarith [sq_nonneg (s0 : ℝ)]
+  linarith [sq_nonneg (s0 : ℝ)]
 
 /-- The fourth-root increment is nonzero for the requested accuracy scales. -/
 theorem aklvAccuracyIncrement_pos {g rho : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)

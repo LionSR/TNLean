@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Matrix product operators with a commuting boundary
@@ -38,6 +41,8 @@ Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5,
 lines 1236--1320; Molnár et al., arXiv:2204.05940v1, Section 5.5, following
 Proposition 5.4.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import QICLean.Analysis.Isometry.UnitaryKronecker
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Open words and local observables in a two-site standard form
@@ -27,6 +30,8 @@ construct a QCA.
 * arXiv:1703.09188, equations `uuvv` and `StandardForm`, lines 532--543 and
   603--622.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -212,7 +217,8 @@ private theorem twoLink_boundaryInput_pullThrough
   intro k _
   ring
 
-private noncomputable def twoLinkOutputGate
+/-- Two neighbouring copies of the gate `v`. -/
+noncomputable def twoLinkOutputGate
     (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     Matrix ((α × α) × (α × α))
       ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) ℂ :=

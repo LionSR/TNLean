@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # FNW transfer-remainder decay
@@ -28,6 +29,8 @@ with an existential rate-dependent prefactor.
 No dimension-only value of the prefactor is asserted.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder ENNReal Matrix NNReal
 
 namespace MPSTensor
@@ -43,14 +46,14 @@ omit [DecidableEq α] in
 Schrödinger remainder. Hence primitivity bounds every eigenvalue in modulus by
 one strictly. This norm-independent bridge is the spectral step in FNW 1992,
 Lemma 5.2, before the weighted norm in equations (5.9)--(5.10) is chosen. -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ) (ν : ℂ)
     (hν : Module.End.HasEigenvalue
-      (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ν) :
+      (fnwTransferMap A - fnwLimitMap ρ) ν) :
     ‖ν‖ < 1 := by
   classical
   have hremainder :
-      fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero =
+      fnwTransferMap A - fnwLimitMap ρ =
         Matrix.traceAdjointMap
           (Kraus.mapLM A - fixedPointProj ρ hP.trace_ne_zero) := by
     rw [Matrix.traceAdjointMap_sub, ← fnwTransferMap_eq_traceAdjointMap,
@@ -77,11 +80,11 @@ the local rho-weighted matrix norm of equation (5.6). This definition keeps
 the norm choice explicit without comparing it to TNLean's ambient matrix norm. -/
 noncomputable def fnwWeightedRemainderSpectralRadius {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ ≠ 0) : ℝ≥0∞ := by
+    (A : MPTensor α (Fin D)) : ℝ≥0∞ := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
-  exact spectralRadius ℂ (Φ (fnwTransferMap A - fnwLimitMap ρ htr))
+  exact spectralRadius ℂ (Φ (fnwTransferMap A - fnwLimitMap ρ))
 
 /-- The operator norm induced by the rho-weighted matrix norm of FNW 1992,
 equation (5.6). -/
@@ -98,8 +101,7 @@ private theorem rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hF : ∀ ν : ℂ, Module.End.HasEigenvalue F ν → ‖ν‖ < 1) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) F) < 1 := by
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ F) < 1 := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
   exact spectralRadius_lt_one_of_eigenvalues_lt_one F hF
 
@@ -111,11 +113,11 @@ across different matrix norm instances. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwWeightedRemainder_spectralRadius_lt_one
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ : ρ.PosDef) :
-    fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero < 1 := by
+    fnwWeightedRemainderSpectralRadius ρ hρ A < 1 := by
   classical
   simpa only [fnwWeightedRemainderSpectralRadius] using
     rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one ρ hρ
-      (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero)
+      (fnwTransferMap A - fnwLimitMap ρ)
       hP.fnwRemainder_eigenvalue_norm_lt_one
 
 /-- The source mixing quantity from FNW 1992, equations (5.9)--(5.10), with
@@ -125,9 +127,9 @@ trace-one normalization explicit:
 The norm is the local rho-weighted continuous-operator norm. -/
 noncomputable def fnwMixingQuantity {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ = 1) (n : ℕ) : ℝ :=
+    (A : MPTensor α (Fin D)) (n : ℕ) : ℝ :=
   fnwTraceInverseFactor ρ * fnwWeightedOperatorNorm ρ hρ
-    (fnwTransferMap A ^ n - fnwLimitMap ρ (by simp [htr]))
+    (fnwTransferMap A ^ n - fnwLimitMap ρ)
 
 /-- The rho-weighted operator norm of FNW 1992, equation (5.6), is nonnegative. -/
 theorem fnwWeightedOperatorNorm_nonneg {D : ℕ}
@@ -141,9 +143,9 @@ omit [DecidableEq α] in
 /-- The source mixing quantity \(a(n)\) of FNW 1992, equations (5.9)--(5.10), is
 nonnegative. -/
 theorem fnwMixingQuantity_nonneg [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ = 1)
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (n : ℕ) :
-    0 ≤ fnwMixingQuantity ρ hρ A htr n :=
+    0 ≤ fnwMixingQuantity ρ hρ A n :=
   mul_nonneg (fnwTraceInverseFactor_pos hρ).le
     (fnwWeightedOperatorNorm_nonneg ρ hρ _)
 
@@ -156,40 +158,19 @@ below one is needed for this generic power estimate, and no dimension-only
 value of the prefactor is asserted. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_geometric [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
-    (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1) (rate : ℝ≥0)
-    (hrate : fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero <
+    (hρ : ρ.PosDef) (rate : ℝ≥0)
+    (hrate : fnwWeightedRemainderSpectralRadius ρ hρ A <
       (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
-      fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n := by
-  classical
+      fnwMixingQuantity ρ hρ A n ≤ C * (rate : ℝ) ^ n := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
-  let hComplete : CompleteSpace Mat := FiniteDimensional.completeSpace ℂ Mat
-  let : CompleteSpace Mat := hComplete
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) Mat
-  let R := fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero
-  have hrate' : spectralRadius ℂ (Φ R) < (rate : ℝ≥0∞) := by
-    simpa only [fnwWeightedRemainderSpectralRadius] using hrate
-  obtain ⟨C₀, hC₀, hbound⟩ :=
-    geometric_bound_of_spectralRadius_lt (Φ R) rate hrate'
-  refine ⟨fnwTraceInverseFactor ρ * C₀,
-    mul_pos (fnwTraceInverseFactor_pos hρ) hC₀, ?_⟩
-  intro n hn
-  have hlinear :
-      fnwTransferMap A ^ n - fnwLimitMap ρ (by simp [htr]) = R ^ n := by
-    simpa only [R] using
-      (hP.fnwTransferMap_sub_fnwLimitMap_pow hn).symm
-  have hnorm :
-      fnwWeightedOperatorNorm ρ hρ
-          (fnwTransferMap A ^ n - fnwLimitMap ρ (by simp [htr])) =
-        ‖(Φ R) ^ n‖ := by
-    simp only [fnwWeightedOperatorNorm]
-    rw [hlinear, map_pow]
-  rw [fnwMixingQuantity, hnorm]
-  calc
-    fnwTraceInverseFactor ρ * ‖(Φ R) ^ n‖ ≤
-        fnwTraceInverseFactor ρ * (C₀ * (rate : ℝ) ^ n) :=
-      mul_le_mul_of_nonneg_left (hbound n) (fnwTraceInverseFactor_pos hρ).le
-    _ = (fnwTraceInverseFactor ρ * C₀) * (rate : ℝ) ^ n := by ring
+  obtain ⟨C, hC, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt
+    (fnwTransferMap_mul_fnwLimitMap A ρ hP.norm)
+    (fnwLimitMap_mul_fnwTransferMap A ρ hP.fixedPoint_is_fixed)
+    (fnwLimitMap_mul_self ρ hP.trace_ne_zero) rate hrate
+  refine ⟨fnwTraceInverseFactor ρ * C, mul_pos (fnwTraceInverseFactor_pos hρ) hC, fun n _ ↦ ?_⟩
+  rw [fnwMixingQuantity, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (hbound n) (fnwTraceInverseFactor_pos hρ).le
 
 end
 

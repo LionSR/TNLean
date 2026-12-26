@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{T_{A,R},T_{A,V\setminus R}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{I_{A,R,f,M}}{block, yellow, tall=2, up[heavy]}
+    \tndeclare{M,N}{matrix, red}
+    \tndeclare{B}{site, dot, blue, label=none}
+\end{tntensors}
+
 \begin{definition}[Region two-block tensor]%
     \label{def:peps_regionTwoBlock}
     \lean{TNLean.PEPS.regionTwoBlock}
@@ -49,18 +56,13 @@
     \lean{TNLean.PEPS.regionInsertedCoeff}
     \leanok
     \uses{def:peps_regionTwoBlock,def:peps_regionComplementTwoBlock}
-    For $f\in\partial R$ and $M\in\MN{D_f}$, the region insertion coefficient is
-    \begin{align}
-        C_A(R,f,M;\sigma,\tau)
-         & =
-        \sum_{\substack{\mu,\nu\in\partial R \\
-                \mu|_{\partial R\setminus\{f\}}
-                =\nu|_{\partial R\setminus\{f\}}}}
-        M_{\mu_f,\nu_f}
-        T_{A,R}^{\mu}(\sigma)
-        T_{A,V\setminus R}^{\nu^c}(\tau).
-        \label{eq:peps_regionInsertedCoeff_def}
-    \end{align}
+    For $f\in\partial R$ and $M\in\MN{D_f}$, the region insertion coefficient has $M$ on the bond $f$ and joins all
+    other bonds of $\partial R$:
+    \begin{tnmath}
+        \begin{equation} C_A(R,f,M;\sigma,\tau) = \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & \\ "$f$" \at (2.42,2.35) \\ "$\partial R\setminus\{f\}$" \at (2,.4) }\,, \label{eq:peps_regionInsertedCoeff_def} \end{equation}
+    \end{tnmath}
+    the sum of $M_{\mu_f,\nu_f}T_{A,R}^{\mu}(\sigma)T_{A,V\setminus R}^{\nu^c}(\tau)$ over the boundary configurations
+    $\mu,\nu$ that agree on $\partial R\setminus\{f\}$.
 \end{definition}
 
 \begin{lemma}[Region insertion coefficients determine the inserted matrix]%
@@ -86,15 +88,10 @@
     \leanok
     For $f\in\partial R$ and $M\in\MN{D_f}$, the bond-inserted region insert
     $I_{A,R,f,M}$ on $R$ (\cite[Section~3]{Molnar2018NormalPEPS}) is
-    \begin{align}
-        (I_{A,R,f,M})_{\nu,\sigma}
-         & =
-        \sum_{\substack{\mu\in\partial R \\
-                \mu|_{\partial R\setminus\{f\}}
-                =\nu|_{\partial R\setminus\{f\}}}}
-        M_{\mu_f,\nu_f}\,T_{A,R}^{\mu}(\sigma).
-        \label{eq:peps_bond_inserted_region_insert_def}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ I_{A,R,f,M} : up[heavy]=\sigma, right_1=\nu_f, right_2[heavy]=\nu|_{\partial R\setminus\{f\}} & \\ & }
+            = \tn{ T_{A,R} : up[heavy]=\sigma & M : right=\nu_f \\ & - : heavy, right=\nu|_{\partial R\setminus\{f\}} }\,. \label{eq:peps_bond_inserted_region_insert_def} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Bond insertion as a deformed region state]
@@ -106,9 +103,10 @@
     $\Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau)=C_A(R,f,M;\sigma,\tau)$.
 \end{lemma}
 \begin{proof}\leanok
-    Substituting (\ref{eq:peps_bond_inserted_region_insert_def}) into
-    $\Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau)=\sum_{\nu\in\partial R}(I_{A,R,f,M})_{\nu,\sigma}T_{A,V\setminus R}^{\nu^c}(\tau)$
-    yields (\ref{eq:peps_regionInsertedCoeff_def}).
+    \begin{tnmath}
+        \[ \Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau) = \tn{ I_{A,R,f,M} : up[heavy]=\sigma & - & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & }
+            \by{\eqref{eq:peps_bond_inserted_region_insert_def}} \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & } = C_A(R,f,M;\sigma,\tau). \]
+    \end{tnmath}
 \end{proof}
 
 For $R\subseteq V$, $\sigma$ on $R$, and $\tau$ on $V\setminus R$, define
@@ -130,7 +128,11 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
         \label{eq:peps_region_as_edge_insertion}
     \end{align}
     where $\mathcal O_{R,f}(N)=N$ if the left endpoint of $f$ lies in $R$ and
-    $\mathcal O_{R,f}(N)=N^T$ otherwise.
+    $\mathcal O_{R,f}(N)=N^T$ otherwise. For a region of a square lattice,
+    \begin{tnmath}
+        \[ \tn[gap=.7]{ T_{B,R} : block, blue, tall=2, up[heavy]=\sigma & N & T_{B,V\setminus R} : block, blue, tall=2, up[heavy]=\tau \\ & - : heavy & }
+            = p_B(R)\; \tn[lattice, closed, gap=1.1]{ R : region, orange, label=left \on (1,1)..(2,3) \\ B \for x=1..4, y=1..3 \\ N : dot, label=above \at (2.5,2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Expanding $T_{B,R}^{\mu}$ and $T_{B,V\setminus R}^{\nu^c}$ in
@@ -145,30 +147,11 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
         N_{\xi_{R,f}^{(1)},\xi_{R,f}^{(2)}}
         \prod_{v\in V}
         B_v(\xi_v,\omega_{R,\sigma,\tau}(v))
-        =p_B(R)E_B(f,\omega_{R,\sigma,\tau},\mathcal O_{R,f}(N))
+        \notag                                                     \\
+         & =p_B(R)E_B(f,\omega_{R,\sigma,\tau},\mathcal O_{R,f}(N))
         \notag
     \end{align}
     by Definition~\ref{def:peps_edgeInsertedCoeff}.
-\end{proof}
-
-\begin{lemma}[Bond insertion through a corner extension]
-    \label{thm:peps_regionInsertedCoeff_eq_extendInsert_bondInserted}
-    \lean{TNLean.PEPS.regionInsertedCoeff_eq_extendInsert_bondInserted}
-    \leanok
-    \uses{thm:peps_deformedRegionState_bondInsertedRegionInsert,thm:peps_corner_extension_state_preserves}
-    If $R\subseteq S$ and $\forall e\in E,\ D_A(e)>0$, then for every global
-    physical configuration $\sigma$,
-    \begin{align}
-        C_A(R,f,M;\sigma|_R,\sigma|_{V\setminus R})
-         & =
-        \Psi_{A,S,
-            \Ext_{R\subseteq S}(I_{A,R,f,M})}(\sigma).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemma~\ref{thm:peps_deformedRegionState_bondInsertedRegionInsert}
-    with Lemma~\ref{thm:peps_corner_extension_state_preserves}.
 \end{proof}
 
 \begin{lemma}[Region insertion as a two-block insertion]%
@@ -181,9 +164,8 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
     $C_{B_{A,R},B_{A,R^c}}(f,M;*,*,\sigma,\tau)=C_A(R,f,M;\sigma,\tau)$.
 \end{lemma}
 \begin{proof}\leanok
-    Unfold Definitions~\ref{def:peps_regionTwoBlock},
-    \ref{def:peps_regionComplementTwoBlock},
-    and~\ref{def:peps_regionInsertedCoeff}.
+    Insert Definitions~\ref{def:peps_regionTwoBlock}
+    and~\ref{def:peps_regionComplementTwoBlock} into (\ref{eq:peps_regionInsertedCoeff_def}).
 \end{proof}
 
 \begin{lemma}[Region insertion under bond-dimension identification]%
@@ -209,89 +191,20 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
     \uses{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff,thm:peps_regionInsertedCoeff_reindexTensor}
     Let $B^h$ be $B$ reindexed along $h:D_A=D_B$ with induced bond isomorphism
     $\phi_f$. If $C_A(R,f,N;\sigma,\tau)=C_B(R,f,\phi_f(N);\sigma,\tau)$ for all
-    $f\in\partial R,N,\sigma,\tau$, then
-    $C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
-        =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau)$.
+    $f\in\partial R$ and all $N,\sigma,\tau$, then
+    \begin{align*}
+        C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
+         & =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau).
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     By Lemmas~\ref{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff}
-    and~\ref{thm:peps_regionInsertedCoeff_reindexTensor},
-    $C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
-        =C_A(R,f,N;\sigma,\tau)
-        =C_B(R,f,\phi_f(N);\sigma,\tau)
-        =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau)$.
+    and~\ref{thm:peps_regionInsertedCoeff_reindexTensor} both sides equal $C_A(R,f,N;\sigma,\tau)$.
 \end{proof}
 
-\begin{lemma}[Swapping the two blocks in a one-bond insertion]
-    \label{thm:peps_twoBlockInsertedCoeff_swap}
-    \lean{TNLean.PEPS.twoBlockInsertedCoeff_swap}
-    \leanok
-    For any two-block pair $(B_1,B_2)$ and shared bond $f$,
-    \begin{align}
-        C_{B_1,B_2}(f,X;\eta_1,\eta_2,\sigma_1,\sigma_2)
-         & =
-        C_{B_2,B_1}(f,X^T;\eta_2,\eta_1,\sigma_2,\sigma_1).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Swapping the summation variables $(\mu,\nu)\leftrightarrow(\nu,\mu)$
-    preserves $\mu|_{\setminus\{f\}}=\nu|_{\setminus\{f\}}$ and rewrites
-    $X_{\mu_f,\nu_f}=(X^T)_{\nu_f,\mu_f}$.
-\end{proof}
-
-\begin{lemma}[Complement-side reading of a region insertion]
-    \label{thm:peps_regionInsertedCoeff_complement_reading}
-    \lean{TNLean.PEPS.regionInsertedCoeff_eq_complementTwoBlock}
-    \leanok
-    \uses{thm:peps_twoBlockInsertedCoeff_swap,thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff}
-    For $f\in\partial R$, with $C_{A,R^c;R}$ the insertion coefficient of
-    $(B_{A,R^c},B_{A,R})$,
-    $C_A(R,f,X;\sigma,\tau)=C_{A,R^c;R}(f,X^T;\tau,\sigma)$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemma~\ref{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff}
-    with Lemma~\ref{thm:peps_twoBlockInsertedCoeff_swap}.
-\end{proof}
-
-\begin{lemma}[Incident form gives the transferred endpoint form]
-    \label{thm:peps_hform_of_region_incident_form}
-    \lean{TNLean.PEPS.hform_of_isIncidentMatrixForm}
-    \leanok
-    \uses{thm:peps_physical_to_virtual_insertion}
-    Assume $\inj(A_v)$, $\inj(B_v)$ at the in-region endpoint $v$ of $f$, and
-    $\forall e\in E,\ D_B(e)>0$. If the virtual pullback $W$ at $v$ of the
-    physical operator for $X^T$ on $f$ has incident-matrix form
-    $W=\mathcal I_f(P)$, then the transfer matrix extracted from $W$ reinserts
-    to $W$.
-\end{lemma}
-\begin{proof}\leanok
-    Extracting the incident matrix from $\mathcal I_f(P)$ yields $P$, whose
-    reinsertion is $\mathcal I_f(P)=W$.
-\end{proof}
-
-\begin{lemma}[Virtual pullback realizes the endpoint operator]
-    \label{thm:peps_region_insertion_virtual_pullback_realizes}
-    \lean{TNLean.PEPS.localTensorMap_localVirtualOpOfPhysicalOpAt_regionInsertionOp}
-    \leanok
-    \uses{def:peps_same_state,def:IsVertexInjective,def:peps_localTensorMap,thm:peps_physical_to_virtual_insertion}
-    If $A,B$ are vertex-injective with positive bond dimensions and
-    $\Coeff_A=\Coeff_B$, and $W$ is the virtual pullback for $B$ at the
-    in-region endpoint $v$ of $f$ of the physical operator $O_{A,R,f}(X^T)$,
-    then $\mathcal T_{B,v}(Wc)=O_{A,R,f}(X^T)\mathcal T_{B,v}(c)$ for all $c$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_physical_to_virtual_insertion}, $O_{A,R,f}(X^T)$
-    preserves $\operatorname{im}\mathcal T_{B,v}$, so the left-inverse pullback
-    $W$ satisfies $\mathcal T_{B,v}W=O_{A,R,f}(X^T)\mathcal T_{B,v}$.
-\end{proof}
-
-\begin{definition}[Out-of-region endpoint and blocked-region inverse]
+\begin{definition}[Blocked-region map and its left inverse]
     \label{def:peps_region_out_endpoint_block_inverse}
-    \lean{TNLean.PEPS.regionBoundaryEdgeOutVertex,
-        TNLean.PEPS.regionBoundaryEdgeOutVertex_not_mem,
-        TNLean.PEPS.regionBoundaryEdgeOutVertex_mem_compl,
-        TNLean.PEPS.regionBoundaryEdgeInVertex_compl_eq_outVertex,
+    \lean{
         TNLean.PEPS.regionBlockedTensorMap,
         TNLean.PEPS.regionBlockedTensorMap_injective_of_injective,
         TNLean.PEPS.regionBlockedTensorMap_ker_eq_bot_of_injective,
@@ -303,94 +216,9 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
         TNLean.PEPS.regionBlockedLeftInverse_regionBlockedWeight}
     \leanok
     \uses{def:peps_regionInjectivityData}
-    For $f\in\partial R$, its out-of-region endpoint in $V\setminus R$ equals
-    its in-region endpoint as an edge of $\partial(V\setminus R)$. The
-    blocked-region map is $T_{A,R}(c)=\sum_{\mu\in\partial R}c_\mu T_{A,R}^{\mu}$;
+    The blocked-region map is
+    $T_{A,R}(c)=\sum_{\mu\in\partial R}c_\mu T_{A,R}^{\mu}$;
     when $\inj(T_{A,R})$ holds, its chosen left inverse $L_{A,R}$ satisfies
     $L_{A,R}(T_{A,R}^{\mu})=e_\mu$.
 \end{definition}
 
-\begin{lemma}[Complement-side cast and endpoint realization]
-    \label{thm:peps_regionInsertedCoeff_complement_cast}
-    \lean{TNLean.PEPS.mem_compl_compl_iff,
-        TNLean.PEPS.regionDoubleComplVertexEquiv,
-        TNLean.PEPS.regionDoubleComplPhysicalConfig,
-        TNLean.PEPS.isRegionBoundaryEdge_compl_compl_iff,
-        TNLean.PEPS.regionBoundaryEdgeDoubleComplEquiv,
-        TNLean.PEPS.regionDoubleComplBoundaryConfig,
-        TNLean.PEPS.regionBlockedWeight_doubleCompl,
-        TNLean.PEPS.regionComplementBoundaryConfigEquiv,
-        TNLean.PEPS.regionComplementBoundaryConfig_apply_toCompl,
-        TNLean.PEPS.regionComplementBoundaryConfig_compl_compl,
-        TNLean.PEPS.sameAwayFromBond_complementBoundaryConfig,
-        TNLean.PEPS.regionInsertedCoeff_eq_compl,
-        TNLean.PEPS.regionInsertedCoeff_eq_regionRealizationSum_compl,
-        TNLean.PEPS.regionInsertedCoeff_eq_smul_op_regionStateVec_compl}
-    \leanok
-    \uses{def:peps_region_out_endpoint_block_inverse,thm:peps_regionInsertedCoeff_complement_reading}
-    With $f'\in\partial(V\setminus R)$ corresponding to $f\in\partial R$ and
-    $\sigma^{cc}$ the reindexing of $\sigma$ across $V\setminus(V\setminus R)=R$,
-    \begin{align}
-        C_A(R,f,X;\sigma,\tau)
-         & =
-        C_A(V\setminus R,f',X^T;\tau,\sigma^{cc}),
-        \notag
-    \end{align}
-    realizing $C_A(R,f,X;\sigma,\tau)$ at the out-of-region endpoint of $f$.
-\end{lemma}
-\begin{proof}\leanok
-    Reindexing (\ref{eq:peps_regionInsertedCoeff_def}) across
-    $\partial R=\partial(V\setminus R)$ and $V\setminus(V\setminus R)=R$ via
-    Lemma~\ref{thm:peps_regionInsertedCoeff_complement_reading} gives the
-    identity and applies the in-region endpoint realization on $V\setminus R$.
-\end{proof}
-
-\begin{lemma}[Region resonate identity and blocked read-offs]
-    \label{thm:peps_region_resonate_identity_readoffs}
-    \lean{TNLean.PEPS.regionInsertionOp_regionStateVec_pin_compl,
-        TNLean.PEPS.region_resonate_identity,
-        TNLean.PEPS.regionComplementRow,
-        TNLean.PEPS.regionInsertedCoeff_eq_complement_blockedMap,
-        TNLean.PEPS.regionRegionRow,
-        TNLean.PEPS.regionInsertedCoeff_eq_region_blockedMap,
-        TNLean.PEPS.regionBlockedLeftInverse_complement_regionInsertedCoeff,
-        TNLean.PEPS.regionBlockedLeftInverse_region_regionInsertedCoeff}
-    \leanok
-    \uses{def:peps_region_out_endpoint_block_inverse,thm:peps_regionInsertedCoeff_complement_cast}
-    Assume $\inj(A_v)$ at both endpoints of $f\in\partial R$ and
-    $\Coeff_A=\Coeff_B$. With interior bond products $P_R,P_{R^c}$, endpoint
-    physical operators $O^{\mathrm{in}}_f(X),O^{\mathrm{out}}_f(X)$, and row
-    functions $\rho^{R^c}_{X,\sigma},\rho^{R}_{X,\tau}$,
-    \begin{align}
-        P_R\,O^{\mathrm{in}}_f(X) \Psi_B(R;\sigma,\tau)
-         & =
-        P_{R^c}\,O^{\mathrm{out}}_f(X)
-        \Psi_B(R^c;\tau,\sigma^{cc}),
-        \notag \\
-        C_A(R,f,X;\sigma,-)
-         & =
-        T_{A,R^c}\!\left(\rho^{R^c}_{X,\sigma}\right),
-         &
-        C_A(R,f,X;-,\tau)
-         & =
-        T_{A,R}\!\left(\rho^{R}_{X,\tau}\right),
-        \notag \\
-        L_{A,R^c}\!\left(C_A(R,f,X;\sigma,-)\right)
-         & =
-        \rho^{R^c}_{X,\sigma},
-         &
-        L_{A,R}\!\left(C_A(R,f,X;-,\tau)\right)
-         & =
-        \rho^{R}_{X,\tau}.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Both $P_R\,O^{\mathrm{in}}_f(X)\Psi_B(R;\sigma,\tau)$ and
-    $P_{R^c}\,O^{\mathrm{out}}_f(X)\Psi_B(R^c;\tau,\sigma^{cc})$ evaluate to
-    $C_A(R,f,X;\sigma,\tau)$ by Lemma~\ref{thm:peps_regionInsertedCoeff_complement_cast}.
-    Factoring (\ref{eq:peps_regionInsertedCoeff_def}) through $T_{A,R^c}$ and
-    $T_{A,R}$ and applying $L_{A,R^c}$ and $L_{A,R}$ from
-    Definition~\ref{def:peps_region_out_endpoint_block_inverse} gives the
-    remaining identities.
-\end{proof}

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 
 /-!
 # Common blocking of action reductions
@@ -28,6 +29,8 @@ here.  The blocked residual letters need not vanish, and the blocked
 nilpotency length of MGSC18 Definition 8 need not equal one; see
 `docs/paper-gaps/mgsc18_nilpotency_length_one_terminology.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

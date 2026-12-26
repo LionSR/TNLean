@@ -3,16 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block fusion endpoint embeddings, mixed-MPO embeddings, and block reindexing
 
 Supplies the isometric physical endpoint embeddings and block-reindexing transport lemmas needed by
-varying-bond multi-block fixed-`F` phase classification (`MultiBlockMixedCanonicalParentPath` and
-`MultiBlockUnconditionalPhaseClassification`):
+varying-bond multi-block fixed-`F` phase classification
+(`MultiBlockUnconditionalPhaseClassification`):
 
 1. **General multi-block fusion endpoint embeddings:** `MultiBlockFusionEndpointEmbedding`
    formalizes an isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` of a multi-block
@@ -28,7 +37,7 @@ varying-bond multi-block fixed-`F` phase classification (`MultiBlockMixedCanonic
    `satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis`.
 3. **Block-reindexing transport:** `wordTupleSpanTop_reindexBlocks`,
    `isBiorthogonalDecomposition_reindexBlocks`,
-   `parentInteraction_toTensorFromBlocks_reindexBlocks`, `jointScalarGram_reindexBlocks`, and
+   `parentInteraction_toTensorFromBlocks_reindexBlocks`, and
    `multiBlockFusionEndpointEmbedding_reindexBlocks` transport all endpoint hypotheses across any
    block permutation `σ : Equiv.Perm (Fin s)`.
 
@@ -36,9 +45,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1582–1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -46,6 +53,9 @@ open MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 /-! ### Multi-block fusion-compatible isometric endpoint embeddings -/
 
@@ -187,33 +197,13 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_action_lMatrix_eq
 
 section JointMixedEmbeddings
 
-private lemma mb_castAdd_ne_natAdd {m n : ℕ} (a : Fin m) (b : Fin n) :
-    Fin.castAdd n a ≠ Fin.natAdd m b := fun h ↦ by
-  have := congrArg Fin.val h; simp at this; omega
-
-private lemma mb_mul3_apply {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
-    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
-    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
-
-private lemma mb_kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
-    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
-      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private lemma mb_mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
-    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
-      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private def jointMixedLeftPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
+/-- The physical labels of the left endpoint among the joint physical labels. -/
+def jointMixedLeftPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
     Fin d₀ ↪ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) :=
   (Function.Embedding.inl).trans (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).toEmbedding
 
-private def jointMixedRightPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
+/-- The physical labels of the right endpoint among the joint physical labels. -/
+def jointMixedRightPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
     Fin d₁ ↪ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) :=
   ((Function.Embedding.inr).trans ((Function.Embedding.inr).trans Function.Embedding.inr)).trans
     (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).toEmbedding
@@ -278,41 +268,41 @@ theorem rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap {s d₀ d₁ : �
         Matrix.coordinateInclusion, hji.symm]
     · intro hm; exact (hm (Finset.mem_univ _)).elim
 
-private theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
+theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ) (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
     stackedBondMap (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀a) χ₁a))ᴴ
         (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀b) χ₁b))ᴴ *
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀c) χ₁c) = W₀ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mb_mul3_apply]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁c r)
-    (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
+  rw [mul3_apply]
+  rw [Fintype.sum_eq_single (Fin.castAdd χ₁c r)
+    (fun _ hj ↦ by simp [Matrix.coordinateInclusion, hj])]
   simp only [Matrix.coordinateInclusion, Fin.castAddEmb_apply, ↓reduceIte, mul_one,
     ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, stackedBondMap]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁a a)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁b b)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
+  rw [Fintype.sum_eq_single (Fin.castAdd χ₁a a)
+    (fun _ h ↦ by simp [Matrix.coordinateInclusion, h])]
+  rw [Fintype.sum_eq_single (Fin.castAdd χ₁b b)
+    (fun _ h ↦ by simp [Matrix.coordinateInclusion, h])]
   simp [Matrix.coordinateInclusion, mixedEndpointMPOFusionSynthesis,
     mixedEndpointFusionSynthesis, mixedEndpointActedEquiv, ← finSumFinEquiv_apply_left]
 
-private theorem mb_mixedFusionSynthesis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
+theorem mb_mixedFusionSynthesis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ) (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
     stackedBondMap (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁a) χ₀a))ᴴ
         (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁b) χ₀b))ᴴ *
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁c) χ₀c) = W₁ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mb_mul3_apply]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀c r)
-    (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
+  rw [mul3_apply]
+  rw [Fintype.sum_eq_single (Fin.natAdd χ₀c r)
+    (fun _ hj ↦ by simp [Matrix.coordinateInclusion, hj])]
   simp only [Matrix.coordinateInclusion, Fin.natAddEmb_apply, ↓reduceIte, mul_one,
     ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, stackedBondMap]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀a a)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀b b)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
+  rw [Fintype.sum_eq_single (Fin.natAdd χ₀a a)
+    (fun _ h ↦ by simp [Matrix.coordinateInclusion, h])]
+  rw [Fintype.sum_eq_single (Fin.natAdd χ₀b b)
+    (fun _ h ↦ by simp [Matrix.coordinateInclusion, h])]
   simp [Matrix.coordinateInclusion, mixedEndpointMPOFusionSynthesis,
     mixedEndpointFusionSynthesis, mixedEndpointActedEquiv, ← finSumFinEquiv_apply_right]
 
@@ -347,8 +337,8 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_left {r s d₀ d₁ : ℕ} {
     rw [actTensor_apply_finProdFinEquiv,
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingLeft_eq, jointMixedMPO_equivFin,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, mb_mul_kronId_coordIncl_adj,
-      mb_kronId_coordIncl_mul, Fin.castAddEmb_apply]
+      Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
+      MPOTensor.kronId_coordIncl_mul, Fin.castAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, Equiv.symm_apply_apply, Matrix.zero_apply, mul_zero,
       Finset.sum_const_zero, add_zero]
@@ -365,7 +355,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_left {r s d₀ d₁ : ℕ} {
       · intro hm; exact (hm (Finset.mem_univ _)).elim
     all_goals
       simp [jointMixedMPOLetter, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-        (mb_castAdd_ne_natAdd _ _).symm, rotatePhysical_apply, jointMixedPhysicalEmbeddingLeft,
+        (Fin.castAdd_ne_natAdd _ _).symm, rotatePhysical_apply, jointMixedPhysicalEmbeddingLeft,
         jointMixedLeftPhysicalEmb, Matrix.coordinateInclusion]
   fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_left _ _
 
@@ -400,8 +390,8 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_right {r s d₀ d₁ : ℕ} 
     rw [actTensor_apply_finProdFinEquiv,
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap, jointMixedMPO_equivFin,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, mb_mul_kronId_coordIncl_adj,
-      mb_kronId_coordIncl_mul, Fin.natAddEmb_apply]
+      Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
+      MPOTensor.kronId_coordIncl_mul, Fin.natAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, jointMixedEndpointPhysicalSwap,
       jointMixedPhysicalSwap, Equiv.trans_apply, Equiv.symm_apply_apply]
@@ -419,9 +409,69 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_right {r s d₀ d₁ : ℕ} 
       · intro hm; exact (hm (Finset.mem_univ _)).elim
     all_goals
       simp [jointMixedMPOLetter, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-        mb_castAdd_ne_natAdd, rotatePhysical_apply, jointMixedPhysicalEmbeddingRight,
+        Fin.castAdd_ne_natAdd, rotatePhysical_apply, jointMixedPhysicalEmbeddingRight,
         jointMixedRightPhysicalEmb, Matrix.coordinateInclusion]
   fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_right _ _
+
+section FusionContractions
+
+variable {χa₀ χa₁ χb₀ χb₁ χc₀ χc₁ χv₀ χv₁ χe₀ χe₁ : ℕ}
+
+private theorem mixedFusionSynthesis_apply (W₀ : Matrix (Fin (χa₀ * χb₀)) (Fin χc₀) ℂ)
+    (W₁ : Matrix (Fin (χa₁ * χb₁)) (Fin χc₁) ℂ) (u : Fin χa₀ ⊕ Fin χa₁) (v : Fin χb₀ ⊕ Fin χb₁)
+    (w : Fin χc₀ ⊕ Fin χc₁) :
+    mixedEndpointMPOFusionSynthesis W₀ W₁
+        (finProdFinEquiv (finSumFinEquiv u, finSumFinEquiv v)) (finSumFinEquiv w) =
+      match u, v, w with
+      | .inl u, .inl v, .inl w => W₀ (finProdFinEquiv (u, v)) w
+      | .inr u, .inr v, .inr w => W₁ (finProdFinEquiv (u, v)) w
+      | _, _, _ => 0 := by
+  rcases u with u | u <;> rcases v with v | v <;> rcases w with w | w <;>
+    simp [mixedEndpointMPOFusionSynthesis, mixedEndpointFusionSynthesis, mixedEndpointActedEquiv]
+
+/-- The mixed fusion maps composed on the left factor are the direct sum of the compositions. -/
+private theorem sum_mixedFusionSynthesis_left (W₀ : Matrix (Fin (χa₀ * χb₀)) (Fin χv₀) ℂ)
+    (W₁ : Matrix (Fin (χa₁ * χb₁)) (Fin χv₁) ℂ) (W₀' : Matrix (Fin (χv₀ * χc₀)) (Fin χe₀) ℂ)
+    (W₁' : Matrix (Fin (χv₁ * χc₁)) (Fin χe₁) ℂ) (xa : Fin χa₀ ⊕ Fin χa₁)
+    (xb : Fin χb₀ ⊕ Fin χb₁) (xc : Fin χc₀ ⊕ Fin χc₁) (z : Fin χe₀ ⊕ Fin χe₁) :
+    ∑ y, mixedEndpointMPOFusionSynthesis W₀ W₁
+          (finProdFinEquiv (finSumFinEquiv xa, finSumFinEquiv xb)) y *
+        mixedEndpointMPOFusionSynthesis W₀' W₁'
+          (finProdFinEquiv (y, finSumFinEquiv xc)) (finSumFinEquiv z) =
+      match xa, xb, xc, z with
+      | .inl xa, .inl xb, .inl xc, .inl z =>
+        ∑ y, W₀ (finProdFinEquiv (xa, xb)) y * W₀' (finProdFinEquiv (y, xc)) z
+      | .inr xa, .inr xb, .inr xc, .inr z =>
+        ∑ y, W₁ (finProdFinEquiv (xa, xb)) y * W₁' (finProdFinEquiv (y, xc)) z
+      | _, _, _, _ => 0 := by
+  rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
+  simp only [mixedFusionSynthesis_apply]
+  rcases xa with xa | xa <;> rcases xb with xb | xb <;> rcases xc with xc | xc <;>
+    rcases z with z | z <;>
+    simp only [zero_mul, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
+
+/-- The mixed fusion maps composed on the right factor are the direct sum of the compositions. -/
+private theorem sum_mixedFusionSynthesis_right (W₀ : Matrix (Fin (χb₀ * χc₀)) (Fin χv₀) ℂ)
+    (W₁ : Matrix (Fin (χb₁ * χc₁)) (Fin χv₁) ℂ) (W₀' : Matrix (Fin (χa₀ * χv₀)) (Fin χe₀) ℂ)
+    (W₁' : Matrix (Fin (χa₁ * χv₁)) (Fin χe₁) ℂ) (xa : Fin χa₀ ⊕ Fin χa₁)
+    (xb : Fin χb₀ ⊕ Fin χb₁) (xc : Fin χc₀ ⊕ Fin χc₁) (z : Fin χe₀ ⊕ Fin χe₁) :
+    ∑ y, mixedEndpointMPOFusionSynthesis W₀ W₁
+          (finProdFinEquiv (finSumFinEquiv xb, finSumFinEquiv xc)) y *
+        mixedEndpointMPOFusionSynthesis W₀' W₁'
+          (finProdFinEquiv (finSumFinEquiv xa, y)) (finSumFinEquiv z) =
+      match xa, xb, xc, z with
+      | .inl xa, .inl xb, .inl xc, .inl z =>
+        ∑ y, W₀ (finProdFinEquiv (xb, xc)) y * W₀' (finProdFinEquiv (xa, y)) z
+      | .inr xa, .inr xb, .inr xc, .inr z =>
+        ∑ y, W₁ (finProdFinEquiv (xb, xc)) y * W₁' (finProdFinEquiv (xa, y)) z
+      | _, _, _, _ => 0 := by
+  rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
+  simp only [mixedFusionSynthesis_apply]
+  rcases xa with xa | xa <;> rcases xb with xb | xb <;> rcases xc with xc | xc <;>
+    rcases z with z | z <;>
+    simp only [zero_mul, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
+
+end FusionContractions
 
 /-- Direct-sum mixed fusion synthesis preserves `SatisfiesFusionSynthesisFMove` for fixed `F`. -/
 theorem satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis {r : ℕ}
@@ -436,42 +486,12 @@ theorem satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis {r : ℕ}
   obtain ⟨xb, rfl⟩ := finSumFinEquiv.surjective xb
   obtain ⟨xc, rfl⟩ := finSumFinEquiv.surjective xc
   obtain ⟨z, rfl⟩ := finSumFinEquiv.surjective z
-  have hW : ∀ {a' b' c' : Fin r} (μ' : Fin (Nf a' b' c'))
-      (u : Fin (χ₀ a') ⊕ Fin (χ₁ a')) (v : Fin (χ₀ b') ⊕ Fin (χ₁ b'))
-      (w : Fin (χ₀ c') ⊕ Fin (χ₁ c')),
-      mixedEndpointMPOFusionSynthesis (WF₀ a' b' c' μ') (WF₁ a' b' c' μ')
-          (finProdFinEquiv (finSumFinEquiv u, finSumFinEquiv v)) (finSumFinEquiv w) =
-        match u, v, w with
-        | .inl u, .inl v, .inl w => WF₀ a' b' c' μ' (finProdFinEquiv (u, v)) w
-        | .inr u, .inr v, .inr w => WF₁ a' b' c' μ' (finProdFinEquiv (u, v)) w
-        | _, _, _ => 0 := by
-    intro a' b' c' μ' u v w
-    rcases u with u | u <;> rcases v with v | v <;> rcases w with w | w <;>
-      simp [mixedEndpointMPOFusionSynthesis, mixedEndpointFusionSynthesis, mixedEndpointActedEquiv]
-  rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-  have hLstep : ∀ (v : Fin r) (η : Fin (Nf a b v)) (χ' : Fin (Nf v c e)),
-      (∑ y : Fin (χ₀ v + χ₁ v),
-          mixedEndpointMPOFusionSynthesis (WF₀ a b v η) (WF₁ a b v η)
-              (finProdFinEquiv (finSumFinEquiv xa, finSumFinEquiv xb)) y *
-            mixedEndpointMPOFusionSynthesis (WF₀ v c e χ') (WF₁ v c e χ')
-              (finProdFinEquiv (y, finSumFinEquiv xc)) (finSumFinEquiv z)) =
-        (∑ y : Fin (χ₀ v),
-          mixedEndpointMPOFusionSynthesis (WF₀ a b v η) (WF₁ a b v η)
-              (finProdFinEquiv (finSumFinEquiv xa, finSumFinEquiv xb)) (finSumFinEquiv (.inl y)) *
-            mixedEndpointMPOFusionSynthesis (WF₀ v c e χ') (WF₁ v c e χ')
-              (finProdFinEquiv (finSumFinEquiv (.inl y), finSumFinEquiv xc)) (finSumFinEquiv z)) +
-        (∑ y : Fin (χ₁ v),
-          mixedEndpointMPOFusionSynthesis (WF₀ a b v η) (WF₁ a b v η)
-              (finProdFinEquiv (finSumFinEquiv xa, finSumFinEquiv xb)) (finSumFinEquiv (.inr y)) *
-            mixedEndpointMPOFusionSynthesis (WF₀ v c e χ') (WF₁ v c e χ')
-              (finProdFinEquiv (finSumFinEquiv (.inr y), finSumFinEquiv xc)) (finSumFinEquiv z)) :=
-    fun v η χ' ↦ by rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-  simp_rw [hLstep, hW]
+  simp only [sum_mixedFusionSynthesis_left, sum_mixedFusionSynthesis_right]
   rcases xa with xa | xa <;> rcases xb with xb | xb <;> rcases xc with xc | xc <;>
     rcases z with z | z
-  · simpa using hF₀ a b c e f μ ν xa xb xc z
-  case inr.inr.inr.inr => simpa using hF₁ a b c e f μ ν xa xb xc z
-  all_goals simp
+  · exact hF₀ a b c e f μ ν xa xb xc z
+  case inr.inr.inr.inr => exact hF₁ a b c e f μ ν xa xb xc z
+  all_goals simp only [zero_mul, Finset.sum_const_zero]
 
 end JointMixedEmbeddings
 
@@ -541,35 +561,6 @@ theorem parentInteraction_toTensorFromBlocks_reindexBlocks {s d R : ℕ} {D : Fi
     exact Submodule.map_injective_of_injective
       (WithLp.linearEquiv 2 ℂ (Cfg d R → ℂ)).symm.injective hmap
   simp only [parentInteraction, hGS]
-
-/-- Joint scalar physical Gram is invariant under block reindexing `σ : Equiv.Perm (Fin s)`. -/
-theorem jointScalarGram_reindexBlocks {s d : ℕ} {D : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D x)} {lam : ℂ} (σ : Equiv.Perm (Fin s))
-    (hGram : (jointPhysicalMatrix A)ᴴ * jointPhysicalMatrix A = lam • 1) :
-    (jointPhysicalMatrix (fun x ↦ A (σ x)))ᴴ * jointPhysicalMatrix (fun x ↦ A (σ x)) = lam • 1 := by
-  ext p q
-  obtain ⟨⟨x, ab⟩, rfl⟩ := finSigmaFinEquiv.surjective p
-  obtain ⟨⟨y, uv⟩, rfl⟩ := finSigmaFinEquiv.surjective q
-  obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective ab
-  obtain ⟨⟨u, v⟩, rfl⟩ := finProdFinEquiv.surjective uv
-  have h := congrFun (congrFun hGram
-    (finSigmaFinEquiv ⟨σ x, finProdFinEquiv (a, b)⟩))
-    (finSigmaFinEquiv ⟨σ y, finProdFinEquiv (u, v)⟩)
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, jointPhysicalMatrix_apply,
-    Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h ⊢
-  rw [h]
-  have hiff : (⟨σ x, finProdFinEquiv (a, b)⟩ : (z : Fin s) × Fin (D z * D z)) =
-        ⟨σ y, finProdFinEquiv (u, v)⟩ ↔
-      (⟨x, finProdFinEquiv (a, b)⟩ : (z : Fin s) × Fin (D (σ z) * D (σ z))) =
-        ⟨y, finProdFinEquiv (u, v)⟩ := by
-    constructor
-    · intro h0
-      have hxy : x = y := σ.injective (Sigma.mk.inj_iff.mp h0).1; subst hxy
-      exact Sigma.ext rfl (Sigma.mk.inj_iff.mp h0).2
-    · intro h0
-      have hxy : x = y := (Sigma.mk.inj_iff.mp h0).1; subst hxy
-      exact Sigma.ext rfl (Sigma.mk.inj_iff.mp h0).2
-  simp only [EmbeddingLike.apply_eq_iff_eq, hiff]
 
 /-- Pulling back a `MultiBlockFusionEndpointEmbedding` of reindexed blocks `fun x ↦ A (σ x)`
 recovers a `MultiBlockFusionEndpointEmbedding` of the original blocks `A` with the same `E`. -/

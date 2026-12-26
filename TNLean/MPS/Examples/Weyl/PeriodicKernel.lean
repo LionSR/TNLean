@@ -3,18 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
+module
+
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
 import TNLean.MPS.Examples.Weyl.WeylSpans
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
 import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Examples.Weyl.OpenIntersection
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction
 
-The two exceptional overlap identities and the actual long-window
-intersection imply global boundary-space membership from the actual
+The one-step intersections of the open chain imply global boundary-space membership from the actual
 seven-site local constraints. Cyclic closure then identifies the
 periodic kernel with the trace-MPS line. At length seven it is zero;
 at every longer length the actual trace vector is nonzero.
@@ -26,12 +33,14 @@ main.tex lines 850--880; see
 `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 namespace MPSTensor.ShortMomentum
 
 /-- The actual one-step boundary-space intersection holds from the
-seven-site range onward, including both exceptional short overlaps. -/
+seven-site range onward. -/
 theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ 5) (M : ℕ) (hM : 7 ≤ M) :
     ((⨅ b : Fin 3, (groundSpace (threeLetterTensor ζ) M).comap (restrictLastₗ b)) ⊓
@@ -40,14 +49,8 @@ theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
   apply le_antisymm
   · intro ψ hψ
     simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap] at hψ
-    by_cases hseven : M = 7
-    · subst M
-      exact groundSpace_intersection_threeLetterTensor_eight hζ hψ.1 hψ.2
-    by_cases height : M = 8
-    · subst M
-      exact groundSpace_intersection_threeLetterTensor_nine hζ hψ.1 hψ.2
-    obtain ⟨K, rfl⟩ : ∃ K, M = K + 1 := ⟨M - 1, by omega⟩
-    exact groundSpace_intersection_threeLetterTensor_of_eight_le hζ (by omega) hψ.1 hψ.2
+    obtain ⟨n, rfl⟩ : ∃ n, M = n + 1 := ⟨M - 1, by omega⟩
+    exact groundSpace_intersection_threeLetterTensor hζ (by omega) hψ.1 hψ.2
   · intro ψ hψ
     simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap]
     exact ⟨groundSpace_inLeftGround (threeLetterTensor ζ) M hψ,
@@ -57,8 +60,8 @@ theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
 boundary space. The one-step intersection is derived internally. -/
 theorem mem_groundSpace_of_seven_contiguous_constraints {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ 5) {N : ℕ} (hN : 7 ≤ N) {ψ : NSiteSpace (Fin 3) N}
-    (hwindow : ∀ (s : ℕ) (hs : s + 7 ≤ N) (τ : Cfg 3 N),
-      contiguousRestrictₗ s 7 hs τ ψ ∈ groundSpace (threeLetterTensor ζ) 7) :
+    (hwindow : ∀ s : ℕ, s + 7 ≤ N → ∀ τ : Cfg 3 N,
+      contiguousRestrictₗ s 7 τ ψ ∈ groundSpace (threeLetterTensor ζ) 7) :
     ψ ∈ groundSpace (threeLetterTensor ζ) N := by
   exact contiguous_mem_of_restriction_intersection_submodules
     (fun M ↦ groundSpace (threeLetterTensor ζ) M) (by omega) hN
@@ -71,7 +74,7 @@ theorem chainGroundSpace_seven_le_groundSpace_threeLetterTensor {ζ : ℂ}
     chainGroundSpace (threeLetterTensor ζ) 7 N ≤ groundSpace (threeLetterTensor ζ) N := by
   exact chainGroundSpace_le_of_local_le_restriction_intersection_submodules
     (threeLetterTensor ζ) (fun M ↦ groundSpace (threeLetterTensor ζ) M)
-    (by omega) (by omega) hN le_rfl
+    (by omega) hN le_rfl
     (groundSpace_restriction_intersection_threeLetterTensor hζ)
 
 private theorem cyclicTranslateCfg_last_snoc {n : ℕ} (i : Fin 3) (σ : Cfg 3 n) :
@@ -93,7 +96,7 @@ theorem chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule {ζ : ℂ}
     let s : Fin (n + 1) := ⟨n, by omega⟩
     have hlocal := chainGroundSpace_seven_le_groundSpace_threeLetterTensor hζ hN hψ
     have htranslated := cyclicTranslateState_mem_chainGroundSpace
-      (threeLetterTensor ζ) (by omega) hN s hψ
+      (threeLetterTensor ζ) hN s hψ
     have hother := chainGroundSpace_seven_le_groundSpace_threeLetterTensor hζ hN htranslated
     obtain ⟨c, hc⟩ := exists_smul_mpv_of_cyclic_agreement hζ (by omega) ψ
       (cyclicTranslateState s ψ) hlocal hother (fun i σ ↦ by
@@ -105,7 +108,16 @@ theorem chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule {ζ : ℂ}
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨c, rfl⟩ := hψ
     exact Submodule.smul_mem _ c
-      (mpv_mem_chainGroundSpace (threeLetterTensor ζ) 7 N (by omega) hN)
+      (mpv_mem_chainGroundSpace (threeLetterTensor ζ) 7 N hN)
+
+/-- The seven-site periodic main-sector parent space is zero, because every word of seven letters
+has trace zero. -/
+theorem chainGroundSpace_threeLetterTensor_seven_eq_bot {ζ : ℂ}
+    (hζ : IsPrimitiveRoot ζ 5) : chainGroundSpace (threeLetterTensor ζ) 7 7 = ⊥ := by
+  rw [chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule hζ le_rfl, mpvSubmodule,
+    Submodule.span_singleton_eq_bot]
+  funext σ
+  exact trace_evalWord_threeLetterTensor_seven hζ _ List.length_ofFn
 
 /-- The actual periodic trace vector is nonzero at every length at least eight. -/
 theorem mpvState_threeLetterTensor_ne_zero {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)
@@ -139,9 +151,9 @@ theorem ker_hamiltonian_parentRingInteraction_threeLetterTensor_eq_span {ζ : �
     exact (mpvState_apply (threeLetterTensor ζ) N σ).symm
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule hζ (by omega),
-    mpvSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hstate]
+    mpvSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hstate]
 
 /-- The main-sector periodic parent Hamiltonian has zero kernel at length seven. -/
 theorem ker_hamiltonian_parentRingInteraction_threeLetterTensor_seven_eq_bot {ζ : ℂ}
@@ -150,7 +162,7 @@ theorem ker_hamiltonian_parentRingInteraction_threeLetterTensor_seven_eq_bot {ζ
       (parentRingInteraction (threeLetterTensor ζ) 7 7).hamiltonian) = ⊥ := by
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     chainGroundSpace_threeLetterTensor_seven_eq_bot hζ, Submodule.map_bot]
 
 end RingInteraction

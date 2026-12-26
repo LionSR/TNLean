@@ -1,0 +1,68 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{The Number of Fixed Points of the Transfer Operator of a Topological PEPS}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The statement}
+
+The review considers a PEPS in a topological phase whose tensor has $N$ independent
+matrix product operator symmetries $O_a$. If $\rho$ is a fixed point of the transfer
+operator, so is $O_a\rho O_b^\dagger$ for all $a,b$. The review states that there are
+nevertheless ``exactly $N$ fixed points'' and not $N^2$
+\cite[lines~1560--1561]{Cirac2021Matrix}. It repeats the statement for the phase of
+an input category with $N$ labels \cite[line~1695]{Cirac2021Matrix}.
+
+\section{What the statement needs}
+
+The symmetries of the tensor alone do not fix the number of fixed points: the review
+itself allows $N^2$ fixed points when the anyons are confined and one when they are
+condensed. The count is therefore a statement about the phase. A proof for a whole phase
+needs a definition of the phase by a condition on the tensor, and an argument that
+the degeneracy of the largest eigenvalue is constant along it. The review gives
+neither.
+
+\section{What is proved}
+
+Let $G$ be a finite group and $U$ a unitary representation on $\mathbb C^D$ with
+$\operatorname{tr}U_g=0$ for $g\neq1$. These representations are the multiples of the
+regular representation. For the projection of the four virtual legs onto the
+invariants of $U\otimes\bar U\otimes U\otimes\bar U$, normalized by
+$\sqrt{|G|}/D$, the transfer operator on a ring of $n\geq1$ sites is
+\begin{align}
+    \mathbb E(\rho)
+     & =\sum_{g\in G}D^{-n}\operatorname{tr}\bigl(U_g^{\otimes n\,\dagger}\rho\bigr)
+    \,U_g^{\otimes n}.
+    \label{eq:rmp_peps_transfer_fixed_points_operator}
+\end{align}
+By~(\ref{eq:rmp_peps_transfer_fixed_points_operator}) its fixed points form a space of
+dimension exactly $|G|$.\footnote{Formal declaration in
+    \doclink{TNLean/PEPS/Examples/QuantumDouble/QuantumDoubleTransferOperator}:
+    \leanid{TNLean.PEPS.finrank_fixedPoints_rowTransferOperator_groupIsometricTensor}.}
+This is the case of the quantum double of $G$ at its renormalization fixed point, where
+$N=|G|$.
+
+\section{What remains}
+
+Two extensions are open. The first is the same count for the fixed points described by
+operators that do not form a group. The second is stability: for a small
+perturbation of the tensor that keeps the virtual symmetry, $|G|$ eigenvalues should
+stay separated from the rest by a gap that is uniform in $n$, and the splitting between
+them should vanish as $n\to\infty$. Until then the formal statement is not a
+formalization of the count for a phase.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

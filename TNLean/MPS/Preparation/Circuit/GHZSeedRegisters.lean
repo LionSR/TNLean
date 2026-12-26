@@ -3,16 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.WindowGHZ
+module
+
+public import TNLean.MPS.Preparation.Circuit.WindowGHZ
 
 /-!
 # Encoded configurations of a GHZ seed
 
 The register configurations and their superpositions used in the non-normal
 preparation of arXiv:2307.01696, "Long-range MPS using measurements".
-Unused physical sites are fixed to zero. These declarations are re-exported
-by `MeasurementPreparation`.
+Unused physical sites are fixed to zero.
 -/
+
+@[expose] public section
+
 open Matrix MPSTensor
 open scoped BigOperators
 open QuantumCircuit

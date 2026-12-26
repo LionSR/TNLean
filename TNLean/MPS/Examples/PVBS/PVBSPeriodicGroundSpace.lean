@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Periodic vacuum uniqueness for the PVBS parent Hamiltonian
@@ -21,6 +25,8 @@ equations (4), (6)–(8); the periodic closure is an elementary consequence
 of the printed local constraints.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace MPSTensor
@@ -29,28 +35,28 @@ namespace MPSTensor
 theorem chainGroundSpace_pvbs_le_groundSpace (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
     chainGroundSpace (pvbsTensor q) 2 N ≤ groundSpace (pvbsTensor q) N := by
   intro v hv
-  have hN0 : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hN⟩] at hv
+  rw [chainGroundSpace, ite_eq_left hN] at hv
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hv
   apply contiguous_mem_groundSpace_pvbs q hN
   intro s hs τ
   have h := hv ⟨s, by omega⟩ τ
-  rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at h
+  rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ hs] at h
 
 /-- The product vacuum satisfies every periodic nearest-neighbour PVBS constraint. -/
 theorem pvbsVacuum_mem_chainGroundSpace (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
     pvbsVacuum N ∈ chainGroundSpace (pvbsTensor q) 2 N := by
   have hN0 : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hN⟩]
+  rw [chainGroundSpace, ite_eq_left hN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   apply (mem_groundSpace_pvbs_two_iff q _).mpr
   have hz (ω : Cfg 2 2) (hω : ω ≠ 0) :
-      cyclicRestrictₗ hN0 2 i τ (pvbsVacuum N) ω = 0 := by
-    have hcfg : cyclicCfg hN0 2 i ω τ ≠ 0 := by
+      cyclicRestrictₗ 2 i τ (pvbsVacuum N) ω = 0 := by
+    have hcfg : replaceWindow 2 i τ ω ≠ 0 := by
       intro h
       apply hω
-      rw [← cyclicCfg_cyclicForwardSite hN0 hN i ω τ, h]
+      funext r
+      rw [← replaceWindow_cyclicForwardSite hN i τ ω r, h]
       rfl
     simp [cyclicRestrictₗ_apply, pvbsVacuum, hcfg]
   have h11 := hz (Fin.cons 1 (Fin.cons 1 0)) (by
@@ -80,7 +86,7 @@ theorem pvbs_periodic_particle_coefficient (q : ℂ) (N : ℕ) {a b : ℂ}
       chainGroundSpace (pvbsTensor q) 2 (N + 2)) :
     b = b * q ^ (N + 2) := by
   have ht := cyclicTranslateState_mem_chainGroundSpace (pvbsTensor q)
-    (by omega : 0 < N + 2) (by omega : 2 ≤ N + 2) (1 : Fin (N + 2)) hv
+    (by omega : 2 ≤ N + 2) (1 : Fin (N + 2)) hv
   obtain ⟨c, e, he⟩ := (mem_groundSpace_pvbsTensor_iff q (N + 2) _).mp
     (chainGroundSpace_pvbs_le_groundSpace q (by omega) ht)
   have he0 := congrFun he (excitedAt (N + 2) 0)
@@ -123,7 +129,8 @@ theorem ker_parentHamiltonian_pvbs (q : ℂ) {N : ℕ} (hN : 2 ≤ N) (hq : q ^ 
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (pvbsTensor q) 2 N).hamiltonian) =
       Submodule.span ℂ {pvbsVacuum N} := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hN]
+  have : NeZero N := ⟨by omega⟩
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN]
   exact chainGroundSpace_pvbs_eq_vacuum q hN hq
 
 /-- The periodic zero-energy space is one-dimensional away from a finite-ring resonance. -/
@@ -163,12 +170,12 @@ theorem ker_parentHamiltonian_pvbs_of_norm_ne_one (q : ℂ) (hq : ‖q‖ ≠ 1)
 /-- The critical two-site W vector satisfies both periodic local constraints. -/
 theorem pvbsEdge_one_two_mem_chainGroundSpace :
     pvbsEdge 1 2 ∈ chainGroundSpace (pvbsTensor 1) 2 2 := by
-  rw [chainGroundSpace, dite_eq_left ⟨by omega, le_rfl⟩]
+  rw [chainGroundSpace, ite_eq_left le_rfl]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   apply (mem_groundSpace_pvbs_two_iff 1 _).mpr
   fin_cases i <;>
-    simp [cyclicRestrictₗ_apply, cyclicCfg, pvbsEdge, pvbsVacuum, Fin.tail,
+    simp [cyclicRestrictₗ_apply, replaceWindow, pvbsEdge, pvbsVacuum, Fin.tail,
       Pi.single_apply, funext_iff, Fin.forall_fin_succ]
 
 /-- At the critical parameter, a nonvacuum periodic zero-energy state exists
@@ -177,7 +184,7 @@ theorem pvbs_critical_periodic_counterexample :
     ∃ v ∈ LinearMap.ker (Matrix.toLin' (parentRingInteraction (pvbsTensor 1) 2 2).hamiltonian),
       v ∉ Submodule.span ℂ {pvbsVacuum 2} := by
   refine ⟨pvbsEdge 1 2, ?_, ?_⟩
-  · rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) le_rfl]
+  · rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ le_rfl]
     exact pvbsEdge_one_two_mem_chainGroundSpace
   · intro h
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h

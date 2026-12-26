@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Character.Theta
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
-import QICLean.Representation.Character.Theta
 import QICLean.Algebra.MonoidAux
 
 /-!
@@ -29,6 +32,8 @@ so its torus contraction carries |G|⁻ᴺ, where N is the number of vertices.
 The fourth-root normalization is recorded in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

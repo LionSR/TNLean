@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+module
+
+public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Edge bands of a repainted dyadic square
@@ -23,7 +26,7 @@ This file formalizes:
   `a₀ min(n, d_V(y))` of a point `y` of a closed band lies in a slightly larger open band.
 
 The clearance estimates of Lemma 7.2 built on these bands are in
-`TNLean.PEPS.Approximation.DyadicRepaintingClearance`.
+`TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -35,6 +38,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 
@@ -331,7 +336,7 @@ theorem edgeMarkDist_le_of_mem_closedEdgeBand {n : ℝ} {e : SquareEdge} {α β 
   have hd : |e.nor n y| ≤ min (e.par y) (n - e.par y) := by
     have : bandWidth n (e.par y) = min (e.par y) (n - e.par y) / 1000 := rfl
     have hm : 0 ≤ min (e.par y) (n - e.par y) := le_min y1 (by linarith)
-    rw [abs_le]; constructor <;> nlinarith
+    rw [abs_le]; constructor <;> linarith
   unfold edgeMarkDist
   rw [dist_point_zero, dist_point_end]
   rcases min_choice (e.par y) (n - e.par y) with hm | hm <;> rw [hm] at hd ⊢

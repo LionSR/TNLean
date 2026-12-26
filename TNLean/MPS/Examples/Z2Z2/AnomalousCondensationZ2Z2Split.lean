@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the twelve split pair blocks of the condensation defect
@@ -36,7 +39,7 @@ the two pairs `(x, y)` and `(xy, y)` carry the weight `-1` and are conjugate to 
 Each block is a one-slot compression datum with `z = 0`, whose remainder vanishes; its word
 traces reproduce the fusion rule `U_g U_h = λ(g,h)^L U_{gh}` at the level of traces. The
 operator-level fusion rules are derived in
-`TNLean.MPS.Examples.AnomalousCondensation.AnomalousCondensationZ2Z2Defect`.
+`TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect`.
 
 ## Choice of explicit pair data
 
@@ -85,6 +88,8 @@ The block decomposition and the gauges were first recorded in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

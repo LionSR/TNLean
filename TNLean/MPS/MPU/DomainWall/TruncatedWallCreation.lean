@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
-import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
+public import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Effective domain-wall creation and central-window advancement for arbitrary truncations
@@ -35,6 +38,8 @@ No endpoint-calibration, separating-left-inverse, or domain-wall-family hypothes
 * arXiv:1706.07329v2, Lemma `lem:B_expand` and Proposition 21.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Matrix Kronecker BigOperators
 
@@ -47,41 +52,6 @@ namespace MPTensor.IsReduction
 variable {α : Type*} {D_B D_A : ℕ}
   {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
   {V : Matrix (Fin D_A) (Fin D_B) ℂ} {W : Matrix (Fin D_B) (Fin D_A) ℂ}
-
-private theorem eq_reductionResidual_add (i : α) :
-    B i = reductionResidual B A V W i + W * A i * V := by
-  simp [reductionResidual]
-
-private theorem mul_evalWord_mul_res_mul_evalWord_eq_zero
-    (h : IsReduction B A V W) {N : ℕ}
-    (hBound : IsReductionResidualNilpotencyBound B A V W N)
-    (p u q : List α) (hu : u ≠ []) (hlen : N ≤ u.length + q.length) :
-    V * Kraus.evalWord B p * Kraus.evalWord (reductionResidual B A V W) u *
-      Kraus.evalWord B q = 0 := by
-  induction q generalizing u with
-  | nil =>
-      have hzero :=
-        evalWord_reductionResidual_eq_zero_of_bound_le_length hBound u (by simpa using hlen)
-      rw [Kraus.evalWord_nil, Matrix.mul_one, hzero]
-      simp
-  | cons i q ih =>
-      rw [Kraus.evalWord_cons,
-        eq_reductionResidual_add (B := B) (A := A) (V := V) (W := W) i,
-        Matrix.add_mul, Matrix.mul_add]
-      have hres : V * Kraus.evalWord B p * Kraus.evalWord (reductionResidual B A V W) u *
-          (reductionResidual B A V W i * Kraus.evalWord B q) = 0 := by
-        have hz := ih (u ++ [i]) (by simp [hu]) (by simp at hlen ⊢; omega)
-        rw [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one] at hz
-        simpa only [Matrix.mul_assoc] using hz
-      have hsw := h.evalWord_mul_reductionResidual_mul_evalWord_eq_zero p u [] hu
-      have hcorr : V * Kraus.evalWord B p * Kraus.evalWord (reductionResidual B A V W) u *
-          (W * A i * V * Kraus.evalWord B q) = 0 := by
-        have hsw' : V * Kraus.evalWord B p *
-            Kraus.evalWord (reductionResidual B A V W) u * W = 0 := by
-          simpa only [Kraus.evalWord_nil, Matrix.one_mul, Matrix.mul_assoc] using hsw
-        have := congrArg (fun X ↦ X * A i * V * Kraus.evalWord B q) hsw'
-        simpa only [Matrix.mul_assoc, Matrix.zero_mul] using this
-      rw [hres, hcorr, add_zero]
 
 private theorem evalWord_mul_res_mul_evalWord_mul_eq_zero
     (h : IsReduction B A V W) {N : ℕ}
@@ -341,8 +311,8 @@ theorem centralActIter_bufferedWindow_peel
       have hbR' : K ≤ bR := (Nat.le_mul_of_pos_left K (Nat.succ_pos r)).trans hbR
       obtain ⟨bL0, rfl⟩ : ∃ bL0, bL = K + bL0 := ⟨bL - K, by omega⟩
       obtain ⟨bR0, rfl⟩ : ∃ bR0, bR = bR0 + K := ⟨bR - K, by omega⟩
-      have hbL0 : r * K ≤ bL0 := by nlinarith
-      have hbR0 : r * K ≤ bR0 := by nlinarith
+      have hbL0 : r * K ≤ bL0 := by linarith
+      have hbR0 : r * K ≤ bR0 := by linarith
       have hKy' : ∀ k < r, F.bondDim g * D (g ^ k • y) ≤ K :=
         fun k hk ↦ hKy k (Nat.lt_succ_of_lt hk)
       have hKz' : ∀ k < r, F.bondDim g * D (g ^ k • z) ≤ K :=
@@ -611,8 +581,8 @@ theorem stringOperator_mulVec_trace_central
   have hbR' : K ≤ bR := (Nat.le_mul_of_pos_left K (Nat.succ_pos r)).trans hbR
   obtain ⟨bL0, rfl⟩ : ∃ bL0, bL = K + bL0 := ⟨bL - K, by omega⟩
   obtain ⟨bR0, rfl⟩ : ∃ bR0, bR = bR0 + K := ⟨bR - K, by omega⟩
-  have hbL0 : r * K ≤ bL0 := by nlinarith
-  have hbR0 : r * K ≤ bR0 := by nlinarith
+  have hbL0 : r * K ≤ bL0 := by linarith
+  have hbR0 : r * K ≤ bR0 := by linarith
   have hKy' : ∀ t < r, F.bondDim g * D (g ^ t • y) ≤ K :=
     fun t ht ↦ hKy t (Nat.le_of_lt ht)
   have hKz' : ∀ t < r, F.bondDim g * D (g ^ t • z) ≤ K :=

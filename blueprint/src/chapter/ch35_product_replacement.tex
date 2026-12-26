@@ -1,8 +1,17 @@
 \section{Product replacement at a cut}
 
 The product replacement argument of~\cite{Schuch2008EntropyScaling}
-(arXiv:0705.0292v2, lines 436--470) is formulated below in terms of cut
-coefficient matrices $M_k(\psi)$ and their ranks.
+(arXiv:0705.0292v2, lines 436--470), in terms of the coefficient matrices
+$M_k(\psi)$ at the cuts and their ranks.
+
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=6}
+    \tndeclare{u}{state, blue, wide=2}
+    \tndeclare{v}{state, blue, wide=4}
+    \tndeclare{z}{state, orange, down, wide=2}
+    \tndeclare{w}{state, orange, down, wide=4}
+    \tndeclare{\eta_0,\eta_1,\eta_2}{state, gray, wide=3}
+\end{tntensors}
 
 \begin{lemma}[Product replacement does not increase cut ranks]
     \label{thm:chain_product_replacement_ranks}
@@ -24,7 +33,12 @@ coefficient matrices $M_k(\psi)$ and their ranks.
         =C{(vw^{\mathsf T})}^{\mathsf T}
     \end{align}
     realizes $\chi$ as both a left-local ($j>k$) and right-local ($j\le k$)
-    image of $\psi$, which cannot increase $\operatorname{rank}M_j$ by
+    image of $\psi$,
+    \begin{tnmath}
+        \[ \chi = \tn[upward]{ u & & & & & \\ z & & & & & \\ \psi & & & & & \\ k : cut \on (2.5,.4)..(2.5,3.6) }
+            = \tn[upward]{ & & v & & & \\ & & w & & & \\ \psi & & & & & \\ k : cut \on (2.5,.4)..(2.5,3.6) } \]
+    \end{tnmath}
+    which cannot increase $\operatorname{rank}M_j$ by
     Lemma~\ref{thm:hastings_supported_cut_rank}.
 \end{proof}
 
@@ -80,10 +94,14 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_normalized_product_replacement,thm:chain_product_replacement_ranks}
-    Induct on $|S|$, applying
-    Lemma~\ref{thm:chain_normalized_product_replacement} at each cut and
-    preserving prior rank bounds via
-    Lemma~\ref{thm:chain_product_replacement_ranks}.
+    Treat the cuts of $S$ one after another, starting from $\chi=\psi$. At
+    $k\in S$ write $\xi=a\otimes b$ across $k$;
+    Lemma~\ref{thm:chain_normalized_product_replacement} replaces $\chi$ by a
+    unit MPS $\chi'$ with $M_k(\chi')=uv^{\mathsf T}$ and
+    $|\langle\xi,\chi\rangle|\le|\langle a,u\rangle|\,|\langle b,v\rangle|
+        =|\langle\xi,\chi'\rangle|$.
+    No cut rank increases (Lemma~\ref{thm:chain_product_replacement_ranks}), so
+    the cuts already treated keep rank at most one.
 \end{proof}
 
 \begin{definition}[Consecutive block products]
@@ -116,7 +134,11 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \begin{proof}\leanok
     Reindexing $\sigma\mapsto(\tau_0,\dots,\tau_{K-1})$ with
     $\tau_i(j)=\sigma(Li+j)$ in (\ref{eq:chain_copy_product_coefficients})
-    factors $\sum_{\tau_0,\dots,\tau_{K-1}}\prod_{i=0}^{K-1}\overline{\eta_i(\tau_i)}\theta_i(\tau_i)$
+    factors
+    \begin{align*}
+        \sum_{\tau_0,\dots,\tau_{K-1}}
+        \prod_{i=0}^{K-1}\overline{\eta_i(\tau_i)}\theta_i(\tau_i)
+    \end{align*}
     into (\ref{eq:chain_copy_product_inner}).
 \end{proof}
 
@@ -130,7 +152,10 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     Since $Li+j<tL\iff i<t$, (\ref{eq:chain_copy_product_coefficients}) splits
-    into $\prod_{i<t}$ and $\prod_{i\ge t}$.
+    into $\prod_{i<t}$ and $\prod_{i\ge t}$. For $K=L=3$ and $t=1$,
+    \begin{tnmath}
+        \[ \tn{ \eta_0 & & & \eta_1 & & & \eta_2 & & \\ tL : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Replacement at all copy boundaries]
@@ -291,8 +316,12 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_copy_boundary_replacement,thm:chain_unit_copy_factors,thm:chain_copy_product_factor_mps}
-    Combine Lemmas~\ref{thm:chain_copy_boundary_replacement},
-    \ref{thm:chain_unit_copy_factors}, and~\ref{thm:chain_copy_product_factor_mps}.
+    Lemma~\ref{thm:chain_copy_boundary_replacement} replaces $\psi$ by a unit
+    MPS $\chi$ of no smaller overlap whose rank at every block boundary is at
+    most one. By Lemma~\ref{thm:chain_unit_copy_factors},
+    $\chi=\bigotimes_i\theta_i$ with unit $\theta_i$, and each $\theta_i$, being
+    a slice of $\chi$ up to a scalar, has bond dimension at most $D$
+    (Lemma~\ref{thm:chain_copy_product_factor_mps}).
 \end{proof}
 
 \begin{lemma}[Scalar amplification from an arbitrary MPS approximant]
@@ -312,6 +341,10 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_unit_mps_copy_replacement,thm:chain_copy_product_inner,thm:chain_copy_error_amplification}
-    Combine Lemmas~\ref{thm:chain_unit_mps_copy_replacement},
-    \ref{thm:chain_copy_product_inner}, and~\ref{thm:chain_copy_error_amplification}.
+    By Lemma~\ref{thm:chain_unit_mps_copy_replacement} there are unit block MPS
+    $\theta_i$ whose product has squared overlap $F'\ge F$ with
+    $\bigotimes_i\eta$, and $F'=\prod_i|\langle\eta,\theta_i\rangle|^2$ by
+    Lemma~\ref{thm:chain_copy_product_inner}. Since $T$ is nonincreasing,
+    $T(F')\le T(F)<1$, and Lemma~\ref{thm:chain_copy_error_amplification}
+    selects $\theta=\theta_i$.
 \end{proof}

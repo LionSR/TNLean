@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Trimming
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Trimming
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.MinimumGain
 
 /-!
 # Successive Schmidt trimming of a chain vector
@@ -22,6 +25,8 @@ trimming radius. The companion-library note records the correction:
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Lemmas `l:trim1` and
 `l:trim2`, lines 531–553, and Claim `c:trim`, lines 549–559.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace
@@ -145,14 +150,6 @@ noncomputable def columnwiseSchmidtTrim (m : ℕ)
   WithLp.toLp 2 fun p ↦
     successiveSchmidtTrim m (WithLp.toLp 2 fun x ↦ u (x, p.2)) (L - 1) p.1
 
-private theorem sum_sq_norm_columns (u : EuclideanSpace ℂ ((Fin L → Fin q) × β)) :
-    ∑ a, ‖(WithLp.toLp 2 fun x ↦ u (x, a) : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 =
-      ‖u‖ ^ 2 := by
-  simp only [EuclideanSpace.norm_sq_eq]
-  change (∑ a, ∑ x, ‖u (x, a)‖ ^ 2) = ∑ p, ‖u p‖ ^ 2
-  rw [Fintype.sum_prod_type]
-  exact Finset.sum_comm
-
 /-- Independently trimming all columns does not increase their joint norm.
 Source: LVV13, `algo53.tex`, the bond-trimming step, lines 549–559. -/
 theorem norm_columnwiseSchmidtTrim_le (m : ℕ)
@@ -163,14 +160,14 @@ theorem norm_columnwiseSchmidtTrim_le (m : ℕ)
     ‖columnwiseSchmidtTrim m u‖ ^ 2 =
         ∑ a, ‖(WithLp.toLp 2 fun x ↦ columnwiseSchmidtTrim m u (x, a) :
           EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 :=
-      (sum_sq_norm_columns (columnwiseSchmidtTrim m u)).symm
+      Matrix.norm_sq_eq_sum_snd_slices _
     _ ≤ ∑ a, ‖(WithLp.toLp 2 fun x ↦ u (x, a) :
         EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 := by
       apply Finset.sum_le_sum
       intro a _
       exact pow_le_pow_left₀ (norm_nonneg _)
         (norm_successiveSchmidtTrim_le m (WithLp.toLp 2 fun x ↦ u (x, a)) (L - 1)) 2
-    _ = ‖u‖ ^ 2 := sum_sq_norm_columns u
+    _ = ‖u‖ ^ 2 := (Matrix.norm_sq_eq_sum_snd_slices u).symm
 
 /-- The independent column trimmings have the same joint overlap-loss bound as one vector.
 The proof sums the corrected LVV13 single-cut estimate by Cauchy–Schwarz over the orthonormal
@@ -193,7 +190,7 @@ theorem norm_inner_sub_columnwiseSchmidtTrim_le (m : ℕ)
       _ ≤ √(∑ a, ‖u₀ a‖ ^ 2) * √(∑ a, ‖v₀ a‖ ^ 2) :=
         Real.sum_mul_le_sqrt_mul_sqrt _ _ _
       _ = ‖u‖ * ‖v‖ := by
-        rw [sum_sq_norm_columns u, sum_sq_norm_columns v,
+        rw [← Matrix.norm_sq_eq_sum_snd_slices u, ← Matrix.norm_sq_eq_sum_snd_slices v,
           Real.sqrt_sq (norm_nonneg u), Real.sqrt_sq (norm_nonneg v)]
   rw [hinner]
   calc

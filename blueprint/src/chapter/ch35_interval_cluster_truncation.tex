@@ -11,19 +11,17 @@ For a finite set $U$ of required interaction labels, let
      & H_D                            & =\sum_{i\in D}H_i.
     \label{eq:mandatory_cluster_part}
 \end{align}
-This is the cluster part of~\cite[``The truncated expansion as an inclusion--exclusion sum'']{QICLean2026Blueprint} with the forbidden
-set equal to $\varnothing$. The normalization below is an auxiliary
-estimate for the interaction-label expansion related to the argument
-of~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}.
-It is distinct from the printed spatial approximation estimate, whose
-obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
+This is the cluster part of~\cite[``The truncated expansion as an inclusion--exclusion sum'']{QICLean2026Blueprint} with an empty forbidden
+set, for the expansion in interaction labels related
+to~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}. The printed
+spatial approximation estimate is another statement, with the obstructions
+in~\cite{gap:alvv16_cluster_approximation}.
 
 \subsection{A normalized tail for an interaction-label cutoff}
 
-The cutoff in this subsection counts interaction labels. It differs from
-both physical-site support and the unrestricted estimate discussed
-in~\cite{gap:alvv16_cluster_approximation}. No positivity of the individual
-interactions is imposed.
+The cutoff in this subsection counts interaction labels, not sites, and is not the
+unrestricted estimate discussed in~\cite{gap:alvv16_cluster_approximation}. The
+individual interactions need not be positive.
 
 \subsection{Physical factors at a cut of the label path}
 
@@ -38,14 +36,14 @@ For a fixed criterion of large components, write
 Every operator in (\ref{eq:retained_allowed_labels}) is a finite sum of
 the existing exact-label coefficients.
 
-These identities use the corrected interaction-label cutoff. A retained
-component of $s$ labels is designated on $s+1$ physical sites; the cutoff
-is not the source's selector based on the minimal physical support of a
-word product. The normalization and error estimate of
-the normalized interaction-label tail on a path
-\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint} are unchanged. The
-Schmidt-rank count and a matrix product operator representation are
-established next.
+A retained component of $s$ labels occupies $s+1$ physical sites. The cutoff is
+the corrected one, in interaction labels, and not the source's selection by the
+minimal physical support of a word; its normalization and error estimate are
+in~\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint}.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_{L-1}}{mpo, gray}
+\end{tntensors}
 
 \begin{lemma}[All cut ranks of the label truncation]
     \label{thm:physical_cluster_all_cut_rank}
@@ -53,7 +51,7 @@ established next.
         ManyBody.ClusterExpansion.operatorSchmidtRank_truncatedExp_nearestNeighbor_le,
         TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le}
     \leanok
-    Let $r\geq1$, $q\geq1$, and let the interactions have the actual
+    Let $r\geq1$, $q\geq1$, and let the interactions have the
     designated nearest-neighbour supports. For every real $\beta$,
     at an interior cut the selected operator satisfies
     \begin{align}
@@ -74,11 +72,8 @@ established next.
     \cite[``Physical support of retained side sums'']{QICLean2026Blueprint}.
     Subadditivity and
     submultiplicativity of operator Schmidt rank give the first
-    inequality. For $r\geq1$, $1+(r-1)^2\leq r^2$ and $q^r\geq1$.
-    An endpoint cut has a one-dimensional configuration space on
-    one side. If $q=1$ the whole operator space is one-dimensional;
-    if $r=1$ the crossing family is empty. These observations also
-    cover a chain with one site and no interactions.
+    inequality. For $r\geq1$, $1+(r-1)^2\leq r^2$ and $q^r\geq1$, which covers the
+    endpoint cuts, where one side is one-dimensional.
 \end{proof}
 
 \begin{lemma}[Operator tensors from the actual cut ranks]
@@ -90,21 +85,16 @@ established next.
     dimension $q\geq0$. Let $D\geq1$ and suppose every chain cut
     has operator Schmidt rank at most $D$. Then there exist
     site-dependent matrices $A_v^{s,t}\in\mathbb C^{D\times D}$ such that
-    \begin{align}
-        T_{\sigma,\tau}
-        =\operatorname{tr}\bigl(A_0^{\sigma_0,\tau_0}\cdots
-        A_{L-1}^{\sigma_{L-1},\tau_{L-1}}\bigr).\notag
-    \end{align}
+    \begin{tnmath}
+        \[ T = \tn[trace]{ A_0 & \cdots & A_{L-1} } . \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Pair the two physical indices at each site. At every cut, the
-    resulting coefficient matrix is a row and column permutation
-    of the realigned operator matrix, so the two ranks agree.
-    The open-chain MPS construction therefore supplies actual
-    rectangular tensors of internal dimension at most $D$.
-    Pad these tensors to square matrices, retaining the coefficient
-    because $L\geq1$. Their scalar closing factor is multiplied
-    into the first tensor. This constructs the stated tensors.
+    Pair the two physical indices at each site. At every cut the coefficient
+    matrix is then a row and column permutation of the realigned operator matrix,
+    so the ranks agree, and the open-chain MPS construction gives rectangular
+    tensors of internal dimension at most $D$. Pad them to square matrices, and
+    multiply the scalar closing factor into the first one.
 \end{proof}
 
 \begin{lemma}[Open-boundary bond criterion and rank-preserving operations]
@@ -147,7 +137,7 @@ established next.
     \uses{thm:physical_cluster_all_cut_rank,thm:operator_chain_from_all_cut_ranks}
     Let $r,q\geq1$, and let $H=\sum_{i=0}^{N-1}H_i$ on $N+1$ sites,
     with each $H_i$ supported on $\{i,i+1\}$. For every real $\beta$,
-    the actual interaction-label truncation $M_r$ has a site-dependent
+    the interaction-label truncation $M_r$ has a site-dependent
     matrix product operator representation of bond dimension $r^2q^r$.
     If, in addition, the terms are Hermitian, $\|H_i\|\leq1$,
     $H\geq\lambda I$, $\beta\geq0$, and $b=2(e^\beta-1)\leq1$, the
@@ -159,19 +149,24 @@ established next.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_cluster_all_cut_rank,thm:operator_chain_from_all_cut_ranks}
-    The chain has $N+1\geq1$ sites and $r^2q^r\geq1$. Apply the
-    constructed all-cut rank estimate and then the preceding tensor
-    construction. Substitute the resulting exact representation in
-    the already proved normalized error bound.
+    Apply Lemma~\ref{thm:physical_cluster_all_cut_rank},
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} and the normalized error
+    bound.
 \end{proof}
 
 \subsection{Explicit piecewise signaling tensor}
 
-The preceding representation obtains site-dependent tensors from the
-all-cut operator Schmidt ranks. Following the proof of
-\cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG},
-we also construct the explicit piecewise finite-bond signaling tensor
-for the interaction-label truncation $M_r$.
+\begin{tntensors}
+    \tndeclare{\rho_I}{gate, blue, wide=3}
+    \tndeclare{\rho_{I'}}{gate, green, wide=2}
+    \tndeclare{A^{(0)}(I),A^{(1)}(I),A^{(2)}(I)}{mpo, blue}
+    \tndeclare{A^{(0)}(I'),A^{(1)}(I')}{mpo, green}
+\end{tntensors}
+
+The tensors above come from ranks. Following the proof of
+\cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG}, the
+truncation $M_r$ also has an explicit tensor, whose bond index signals the segment
+and the position in it.
 
 \begin{lemma}[Disjoint-segment factorization and local segment tensors]
     \label{lem:cluster_disjoint_segment_expansion}
@@ -238,7 +233,15 @@ for the interaction-label truncation $M_r$.
     bond dimensions at most $q^r$; absorbing the scalar cap into the first
     site and zero-padding into $\mathbb C^{q^r\times q^r}$ yields the
     matrices $A^{(p)}(I)^{i,j}$ with the required endpoint vanishing and
-    $(0,0)$ contraction.
+    $(0,0)$ contraction. On nine sites, the summand of
+    (\ref{eq:ch35_rho_expansion}) for $I=I(3,1)$ and $I'=I(2,6)$ is
+    \begin{tnmath}
+        \[ \rho_I\rho_{I'} = \tn[up={0,1,2,3,4,5,6,7,8}]{ | & \rho_I & & & | & | & \rho_{I'} & & | }, \qquad
+            \begin{aligned}
+                \tn{ \rho_I & & } &= \tn{ A^{(0)}(I) : left=0 & A^{(1)}(I) & A^{(2)}(I) : right=0 } , \\
+                \tn{ \rho_{I'} & } &= \tn{ A^{(0)}(I') : left=0 & A^{(1)}(I') : right=0 } .
+            \end{aligned} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Explicit piecewise signaling tensor for the label truncation]
@@ -266,11 +269,11 @@ for the interaction-label truncation $M_r$.
         \bigl[B^{(a)}\bigr]^{i,j}_{(\ell_1,k_1,\alpha_1),(\ell_2,k_2,\alpha_2)}
         =\begin{cases}
              \bigl[A^{(k_1)}(I(\ell_1,a-k_1))\bigr]^{i,j}_{\alpha_1,\alpha_2}
-              & \text{if } k_1<\ell_1,\; k_1\leq a,\; a-k_1+\ell_1\leq N+1,\;
-             \ell_2=\ell_1,\; k_2=k_1+1,                                      \\
+              & \text{if } k_1<\ell_1,\; k_1\leq a,\; \ell_2=\ell_1,\; k_2=k_1+1, \\
+              & \text{and } a-k_1+\ell_1\leq N+1,                              \\
              \bigl[A^{(0)}(I(\ell_2,a))\bigr]^{i,j}_{\alpha_1,\alpha_2}
-              & \text{if } k_1=\ell_1,\; 2\leq\ell_2\leq r,\;
-             a+\ell_2\leq N+1,\; k_2=1,                                       \\
+              & \text{if } k_1=\ell_1,\; 2\leq\ell_2\leq r,\; k_2=1,          \\
+              & \text{and } a+\ell_2\leq N+1,                                 \\
              \delta_{i,j}
               & \text{if } k_1=\ell_1,\; \ell_2=k_2=0,\; \alpha_1=\alpha_2=0, \\
              0
@@ -324,17 +327,15 @@ for the interaction-label truncation $M_r$.
 \end{proof}
 
 Theorems~\ref{thm:physical_cluster_label_mpo} and
-\ref{thm:explicit_cluster_signaling_mpo} are corrected interaction-label
-theorems related to
+\ref{thm:explicit_cluster_signaling_mpo} replace
 \cite[Theorems on cluster approximation and representation, lines 1270--1303 and 1971--2118]{Arad2016RigorousRG}.
-The printed physical-support approximation remains false, and the minimal
-physical-support selector fails every chain-length-independent bond bound
-(Theorem~\ref{thm:physical_support_cluster_counterexample}); these
-counterexamples, the distinction between label count and minimal physical
-support, and the coordinate correction $a-k_1$ in the first case of
-(\ref{eq:ch35_explicit_atensor}) are recorded in
-\cite{gap:alvv16_cluster_approximation}.
-Neither result asserts the source's computational running-time bound.
+As printed, with the minimal physical support of a word in place of the number of
+labels, the approximation is false
+(Lemma~\ref{lem:printed_cluster_approximation_false}) and no bond bound is
+independent of the chain length
+(Theorem~\ref{thm:physical_support_cluster_counterexample}); see
+\cite{gap:alvv16_cluster_approximation}, also for the coordinate $a-k_1$ in the first
+case of (\ref{eq:ch35_explicit_atensor}).
 
 \begin{definition}[Minimal physical-support cluster truncation and negative-swap chain]
     \label{def:physical_support_cluster_truncation}
@@ -371,6 +372,24 @@ Neither result asserts the source's computational running-time bound.
     $\{2k,\dots,4k-1\}$.
 \end{definition}
 
+\begin{lemma}[Failure of the printed cluster approximation]
+    \label{lem:printed_cluster_approximation_false}
+    \lean{TNLean.MPS.AreaLaw.zeroZeroChain,
+        TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error}
+    \leanok
+    \uses{def:physical_support_cluster_truncation}
+    On two qubits let $H=|00\rangle\langle00|$, and let $\beta=\log(11/10)$ and $r=2$. Then
+    $0<\beta<\log2$ and
+    \begin{align*}
+        \|e^{-\beta H}-M_r^{\mathrm{phys}}(\beta)\|>\exp\bigl(2^2(e^\beta-1)^r\bigr)-1.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Every nonempty word equals $H$, which acts nontrivially on both sites, so only the empty word
+    is kept and $M_r^{\mathrm{phys}}(\beta)=\Id$. The norm is therefore at least
+    $1-e^{-\beta}=1/11$, while the right side is $e^{1/25}-1\le1/24$.
+\end{proof}
+
 \begin{theorem}[Unbounded operator Schmidt rank for the minimal physical-support selector]
     \label{thm:physical_support_cluster_counterexample}
     \lean{TNLean.MPS.AreaLaw.negSwapInteraction_properties,
@@ -403,7 +422,11 @@ Neither result asserts the source's computational running-time bound.
     $\{i,i+1\}$. Every word $w$ of length $m$ evaluates to
     $(-1)^m P_{\pi(w)}$, so the coefficient $(-\beta)^m(-1)^m/m!=\beta^m/m!$
     is strictly positive. For each $s\in\{0,\dots,k\}$, define the even-site
-    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. Because every
+    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. For $k=s=2$,
+    \begin{tnmath}
+        \[ P_{\pi_2} = \tn[up={0,1,2,3,4,5,6,7}]{ : perm={5,2,7,4,1,6,3,8} & & & & & & & \\ : cut \on (4.5,.3)..(4.5,1.7) } \]
+    \end{tnmath}
+    Because every
     site moved by $\pi_s$ is even, $\operatorname{supp}_{\mathrm{phys}}(P_{\pi_s})$
     is a subset of the even sites—an independent set of the path graph—so
     every connected component has size $1<r$, and $\pi_s$ is realized by a

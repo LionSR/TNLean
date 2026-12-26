@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+public import QICLean.Spectral.Gap.ReducingProjectionGap
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
@@ -19,6 +22,8 @@ isometry, without a second independent projector argument.
 
 Source: arXiv:2203.12563, Section 5, lines 1586–1601 and 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace ComplexOrder
 
@@ -63,14 +68,6 @@ theorem mixedEndpointRightTensor_apply
   cases a <;> cases b <;>
     simp [mixedEndpointRightTensor, Kraus.reindexPhysical, mixedEndpointLeftTensor,
       mixedEndpointPhysicalSwap, mixedEndpointBondSwap]
-
-/-- The right physical embedding preserves arbitrary endpoint injectivity.
-Source: arXiv:2203.12563, Section 5, lines 1580–1601. -/
-theorem isInjective_mixedEndpointRightTensor
-    (A₁ : MPSTensor (D₁ * D₁) D₁) (hA₁ : Kraus.IsInjective A₁) (D₀ : ℕ) :
-    Kraus.IsInjective (mixedEndpointRightTensor A₁ D₀) :=
-  (isInjective_reindexPhysical_equiv _ _).mpr
-    (isInjective_mixedEndpointLeftTensor A₁ hA₁ D₀)
 
 /-- Exchanging endpoint labels preserves each mixed letter after virtual
 basis transport. Source: arXiv:2203.12563, `defAgamma`, lines 1586–1601. -/
@@ -165,7 +162,7 @@ theorem mixedEndpoint_extendedSupport_one_eq_map_swap
       rfl
     have h := insertedTwoSiteMap_swap_zero A₀ A₁ (Φ.symm Y)
     simpa only [Φ, AlgEquiv.apply_symm_apply, hv, ContinuousLinearMap.coe_coe,
-      LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv] using h.symm
+      LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_toLinearEquiv] using h.symm
 
 /-- The second endpoint interaction is the conjugate of the first endpoint
 interaction for the reversed pair. Source: arXiv:2203.12563, Section 5,

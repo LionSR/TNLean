@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Tree.IsometryTree
-import TNLean.MPS.Preparation.Tree.PolarMerge
-import TNLean.MPS.Tensor.Physical.SupportedPolar
+module
+
+public import TNLean.MPS.Preparation.Tree.PolarMerge
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
 
 /-!
 # Coherent polar trees on the supported virtual space
@@ -29,6 +30,8 @@ Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors".
 * arXiv:2307.01696, "Tree-RG circuit with measurements" and
   "Long-range MPS using measurements".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder
@@ -168,13 +171,6 @@ theorem isIsometry_supportedMergeIso {A : MPSTensor d D} {n₁ n₂ : ℕ}
       (IsometryTree.joinMatrix _ _)ᴴ, hJ, Matrix.one_mul] at hV
   exact hV
 
-private theorem supportedCfgPolarIso_cast (A : MPSTensor d D)
-    (e : Fin χ ↪ Fin (D * D)) {n n' : ℕ} (hn : n = n') (τ : Cfg d n') (x : Fin χ) :
-    supportedCfgPolarIso A e n (fun i => τ (Fin.cast hn i)) x =
-      supportedCfgPolarIso A e n' τ x := by
-  subst n'
-  rfl
-
 /-- A bounded-leaf binary tree for the polar factor on its supported virtual space.
 The support and its enumeration are fixed before the block length and tree depth.
 
@@ -185,38 +181,10 @@ theorem exists_isometryTree_matrix_eq_supportedCfgPolarIso {s : ℕ} (A : MPSTen
       IsInjectiveOn (Kraus.block A m) (Set.range (virtualPairEquiv D ∘ e)))
     (h n c : ℕ) (hlower : 2 ^ h * s ≤ n) (hupper : n ≤ 2 ^ h * c) :
     ∃ T : IsometryTree d χ c h n, T.matrix = supportedCfgPolarIso A e n := by
-  induction h generalizing n with
-  | zero =>
-    have hsn : s ≤ n := by simpa using hlower
-    exact ⟨.leaf _ (isIsometry_supportedCfgPolarIso (hinj n hsn))
-      (hs.trans_le hsn) (by simpa using hupper), rfl⟩
-  | succ h ih =>
-    have hlo : 2 * (2 ^ h * s) ≤ n := by
-      simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hlower
-    have hhi : n ≤ 2 * (2 ^ h * c) := by
-      simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hupper
-    have hsum : n / 2 + (n - n / 2) = n := by omega
-    obtain ⟨T₁, hT₁⟩ := ih (n / 2) (by omega) (by omega)
-    obtain ⟨T₂, hT₂⟩ := ih (n - n / 2) (by omega) (by omega)
-    have hpow : s ≤ 2 ^ h * s := Nat.le_mul_of_pos_left _ (Nat.two_pow_pos h)
-    have h₁ := hinj (n / 2) (by omega)
-    have h₂ := hinj (n - n / 2) (by omega)
-    have hW := isIsometry_supportedMergeIso h₁ h₂ (hinj _ (by omega))
-    refine ⟨(IsometryTree.fork T₁ T₂ _ hW).cast hsum, ?_⟩
-    ext τ x
-    rw [IsometryTree.matrix_cast, IsometryTree.matrix_fork_apply, hT₁, hT₂]
-    have hτ : Fin.append (fun i : Fin (n / 2) => τ ⟨i.val, by omega⟩)
-        (fun i : Fin (n - n / 2) => τ ⟨n / 2 + i.val, by omega⟩) =
-          fun i => τ (Fin.cast hsum i) := by
-      funext i
-      refine Fin.addCases (fun i => ?_) (fun i => ?_) i
-      · rw [Fin.append_left]; rfl
-      · rw [Fin.append_right]; rfl
-    have heq := supportedCfgPolarIso_append h₁ h₂
-      (fun i : Fin (n / 2) => τ ⟨i.val, by omega⟩)
-      (fun i : Fin (n - n / 2) => τ ⟨n / 2 + i.val, by omega⟩) x
-    rw [hτ] at heq
-    rw [supportedCfgPolarIso_cast] at heq
-    exact heq.symm
+  exact IsometryTree.exists_matrix_eq (supportedCfgPolarIso A e) hs
+    (fun m hm => isIsometry_supportedCfgPolarIso (hinj m hm))
+    (fun {n₁ n₂ _} hn h₁ h₂ => ⟨supportedMergeIso A e n₁ n₂,
+      isIsometry_supportedMergeIso (hinj _ h₁) (hinj _ h₂) (hinj _ (by omega)),
+      supportedCfgPolarIso_split (hinj _ h₁) (hinj _ h₂) hn⟩) h n hlower hupper
 
 end MPSPreparation

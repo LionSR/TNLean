@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Tensor.Chain.TranslationInvariance
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
+module
 
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
+public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Translation-invariant description of an injective closed MPS chain
@@ -56,8 +57,7 @@ the corresponding Fundamental Theorem at lines 688--725.  Thus `3 ≤ n` records
 the intended source context rather than a missing short-chain extension.  The
 literal two-site statement is false for nondegenerate rectangular bond data,
 so omission of this qualifier from the printed corollary is a source-scope
-defect.  The remaining source-facing gap is recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+defect, recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 The uniform-chain theorem
 `exists_constant_injectiveMPS_of_cyclicShiftInvariantState` remains the
@@ -72,6 +72,8 @@ it does not introduce a second varying-bond chain model.
   section, the corollary at line 1804, proof lines 1807--1890 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -225,68 +227,9 @@ theorem fundamentalTheorem_injectiveMPSChain_gauge_unique {n d D : ℕ} [NeZero 
       B k i = (Z' k : Matrix (Fin D) (Fin D) ℂ) * A k i *
         (((Z' (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :
     ∃ c : ℂˣ, ∀ k : Fin n, (Z' k : Matrix (Fin D) (Fin D) ℂ) =
-      (c : ℂ) • (Z k : Matrix (Fin D) (Fin D) ℂ) := by
-  classical
-  let : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
-  let C : Fin n → GL (Fin D) ℂ := fun k => (Z k)⁻¹ * Z' k
-  have hinter : ∀ (k : Fin n) (i : Fin d),
-      (C k : Matrix (Fin D) (Fin D) ℂ) * A k i =
-        A k i * (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := by
-    intro k i
-    have hEq :
-        (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
-            (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-        (Z' k : Matrix (Fin D) (Fin D) ℂ) * A k i *
-            (((Z' (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-      rw [← hZ k i, hZ' k i]
-    have hcong := congrArg
-      (fun M : Matrix (Fin D) (Fin D) ℂ =>
-        (((Z k)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
-          (Z' (k + 1) : Matrix (Fin D) (Fin D) ℂ)) hEq
-    simpa [C, Matrix.mul_assoc] using hcong.symm
-  have hmul_all : ∀ (k : Fin n) (M : Matrix (Fin D) (Fin D) ℂ),
-      M ∈ Submodule.span ℂ (Set.range (A k)) →
-        (C k : Matrix (Fin D) (Fin D) ℂ) * M =
-          M * (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := by
-    intro k M hM
-    induction hM using Submodule.span_induction with
-    | mem M hM => rcases hM with ⟨i, rfl⟩; exact hinter k i
-    | zero => simp
-    | add X Y _ _ hX hY => rw [Matrix.mul_add, Matrix.add_mul, hX, hY]
-    | smul a X _ hX => rw [Matrix.mul_smul, Matrix.smul_mul, hX]
-  have hCstep : ∀ k : Fin n,
-      (C k : Matrix (Fin D) (Fin D) ℂ) = (C (k + 1) : Matrix (Fin D) (Fin D) ℂ) := fun k => by
-    have hmem : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Submodule.span ℂ (Set.range (A k)) := by
-      rw [hA k]; exact Submodule.mem_top
-    simpa using hmul_all k 1 hmem
-  have hC_eq_zero : ∀ k : Fin n,
-      (C k : Matrix (Fin D) (Fin D) ℂ) = (C 0 : Matrix (Fin D) (Fin D) ℂ) :=
-    Fin.cyclic_induction rfl (fun k hk => (hCstep k).symm.trans hk)
-  have hcommA0 : ∀ i : Fin d,
-      (C 0 : Matrix (Fin D) (Fin D) ℂ) * A 0 i =
-        A 0 i * (C 0 : Matrix (Fin D) (Fin D) ℂ) := fun i => by
-    have h := hinter 0 i; rw [hC_eq_zero (0 + 1)] at h; exact h
-  rcases Matrix.isScalar_of_commute_span_eq_top (Z := (C 0 : Matrix (Fin D) (Fin D) ℂ))
-      (Kraus.IsInjective.span_eq_top (hA 0)) (fun M hM => by
-        rcases hM with ⟨i, rfl⟩; exact hcommA0 i) with ⟨c, hc⟩
-  have hc_ne : c ≠ 0 := by
-    intro hc0
-    have hC0 : (C 0 : Matrix (Fin D) (Fin D) ℂ) = 0 := by rw [hc]; ext i j; simp [hc0]
-    have hmul : (C 0 : Matrix (Fin D) (Fin D) ℂ) *
-        (((C 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := by simp
-    rw [hC0, Matrix.zero_mul] at hmul
-    exact (one_ne_zero : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ 0) hmul.symm
-  refine ⟨Units.mk0 c hc_ne, fun k => ?_⟩
-  calc
-    (Z' k : Matrix (Fin D) (Fin D) ℂ)
-        = (Z k : Matrix (Fin D) (Fin D) ℂ) * (C k : Matrix (Fin D) (Fin D) ℂ) := by simp [C]
-    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * (C 0 : Matrix (Fin D) (Fin D) ℂ) := by
-          rw [hC_eq_zero k]
-    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * Matrix.scalar (Fin D) c := by rw [hc]
-    _ = (Z k : Matrix (Fin D) (Fin D) ℂ) * (c • (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-          rw [Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
-    _ = c • (Z k : Matrix (Fin D) (Fin D) ℂ) := by rw [Matrix.mul_smul, Matrix.mul_one]
-    _ = ((Units.mk0 c hc_ne : ℂˣ) : ℂ) • (Z k : Matrix (Fin D) (Fin D) ℂ) := by simp
+      (c : ℂ) • (Z k : Matrix (Fin D) (Fin D) ℂ) :=
+  fundamentalTheorem_normalMPSChain_gauge_unique Nat.zero_lt_one hD A B
+    (isWindowInjective_one_of_isInjective hA) Z Z' hZ hZ'
 
 /-- **Cyclic-shift self-comparison for an injective closed MPS chain**
 (arXiv:1804.04964, Applications section, lines 1807--1824).
@@ -301,30 +244,53 @@ theorem fundamentalTheorem_injectiveMPSChain_cyclicShift {n d D : ℕ} [NeZero n
   fundamentalTheorem_injectiveMPSChain_of_sameState hn hD A (cyclicShift A) hA
     (IsInjective.cyclicShift hA) hTI
 
-/-- **Gauge-to-first-tensor form of an injective closed-chain MPS**
-(arXiv:1804.04964, Applications section, lines 1807--1862), in the uniform
-physical- and bond-dimension setting.
-
-If an injective site-dependent closed-chain MPS generates a state invariant
-under cyclic translation, then every local tensor is obtained from the first
-one by invertible matrices on the left and right virtual legs. -/
-theorem exists_gauge_to_first_of_cyclicShiftInvariantState
-    {n d D : ℕ} [NeZero n]
-    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
-    (hTI : IsCyclicShiftInvariantState A) :
-    ∀ k : Fin n, ∃ L R : GL (Fin D) ℂ, ∀ i : Fin d,
-      A k i = (L : Matrix (Fin D) (Fin D) ℂ) * A 0 i *
-        (((R⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
-  MPSChainTensor.exists_gauge_to_first_of_cyclicShift_gaugeEquiv
-    (fundamentalTheorem_injectiveMPSChain_cyclicShift hn hD A hA hTI)
-
 /-- The running product `Z_{m-1} ⋯ Z_0` of the first `m` cyclic-shift gauges.
 This is the uniform-bond-dimension form of the products denoted `L_i`, `R_i` in
 arXiv:1804.04964, eq:translation A_i (line 1844). -/
-private def gaugePartial {n D : ℕ} [NeZero n] (Z : Fin n → GL (Fin D) ℂ) :
-    ℕ → GL (Fin D) ℂ
+def gaugePartial {n D : ℕ} [NeZero n] (Z : Fin n → GL (Fin D) ℂ) : ℕ → GL (Fin D) ℂ
   | 0 => 1
-  | (m + 1) => Z (m : Fin n) * gaugePartial Z m
+  | m + 1 => Z (m : Fin n) * gaugePartial Z m
+
+section Telescoping
+
+variable {n d D : ℕ} [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n} {Z : Fin n → GL (Fin D) ℂ}
+
+/-- **Every tensor through the first one** (arXiv:1804.04964, Applications section, lines
+1828--1862). If the gauges `Z_k` take a closed chain to its cyclic shift, then
+`A_m^i = P_m (A_0^i Z_0) P_{m+1}⁻¹` for every `m`, where `P_m` is the running product of the gauges
+and the site `m` is read around the chain. -/
+theorem eq_gaugePartial_conj
+    (hZ : ∀ (k : Fin n) (i : Fin d), cyclicShift A k i =
+      (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+        (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
+    (m : ℕ) (i : Fin d) :
+    A (m : Fin n) i = (gaugePartial Z m).val * (A 0 i * (Z 0).val) *
+      (gaugePartial Z (m + 1))⁻¹.val := by
+  induction m with
+  | zero => simp [gaugePartial, Matrix.mul_assoc]
+  | succ m ih =>
+      have h := hZ (m : Fin n) i
+      rw [cyclicShift, cyclicSucc_eq_add_one, ← Nat.cast_succ, ih] at h
+      rw [h]
+      simp [gaugePartial, Matrix.mul_assoc]
+
+/-- The running products of the cyclic-shift gauges survive only at the two ends of an arc
+(arXiv:1804.04964, Applications section, lines 1863--1889). -/
+theorem arcEval_eq_gaugePartial_conj
+    (hZ : ∀ (k : Fin n) (i : Fin d), cyclicShift A k i =
+      (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
+        (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
+    (w : List (Fin d)) (s : ℕ) :
+    arcEval A s w = (gaugePartial Z s).val *
+      Kraus.evalWord (fun i => A 0 i * (Z 0).val) w * (gaugePartial Z (s + w.length))⁻¹.val := by
+  induction w generalizing s with
+  | nil => simp
+  | cons i w ih =>
+      rw [arcEval_cons, Kraus.evalWord_cons, ih (s + 1), eq_gaugePartial_conj hZ s i,
+        List.length_cons, show s + (w.length + 1) = s + 1 + w.length by omega]
+      simp only [Matrix.mul_assoc, Units.inv_mul_cancel_left]
+
+end Telescoping
 
 /-- **Translation-invariant description of an injective closed MPS chain**
 (arXiv:1804.04964, Applications section, the corollary at line 1804, proof lines
@@ -348,204 +314,46 @@ theorem exists_constant_injectiveMPS_of_cyclicShiftInvariantState
     (hA : IsInjective A) (hTI : IsCyclicShiftInvariantState A) :
     ∃ B : MPSTensor d D, Kraus.IsInjective B ∧
       MPSChainTensor.SameState A (fun _ : Fin n => B) := by
-  have hn0 : 0 < n := by omega
-  have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
-  -- The cyclic-shift comparison: one invertible gauge per bond.
-  obtain ⟨Z, hZ0⟩ := fundamentalTheorem_injectiveMPSChain_cyclicShift hn hD A hA hTI
-  have hZ : ∀ (k : Fin n) (i : Fin d), A (cyclicSucc k) i =
-      (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
-        (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) :=
-    fun k i => hZ0 k i
-  -- The running products of the gauges and the tentative repeated tensor.
-  set P : ℕ → GL (Fin D) ℂ := gaugePartial Z with hPdef
-  have hP0 : P 0 = 1 := rfl
-  have hPsucc : ∀ m : ℕ, P (m + 1) = Z (m : Fin n) * P m := fun _ => rfl
-  set B : MPSTensor d D := fun i => A 0 i * (Z 0 : Matrix (Fin D) (Fin D) ℂ) with hBdef
-  -- For `m < n` the cast `(m : Fin n)` is the literal index `⟨m, _⟩`.
-  have hcast : ∀ (m : ℕ) (hm : m < n), (m : Fin n) = ⟨m, hm⟩ := by
-    intro m hm
-    apply Fin.ext
-    rw [Fin.val_natCast, Nat.mod_eq_of_lt hm]
-  -- Each tensor expressed through the first via the running products.
-  have hmain : ∀ m : ℕ, ∀ (hm : m < n) (i : Fin d),
-      A ⟨m, hm⟩ i = (P m : Matrix (Fin D) (Fin D) ℂ) * B i *
-        (((P (m + 1))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-    intro m
-    induction m with
-    | zero =>
-        intro hm i
-        have hidx : (⟨0, hm⟩ : Fin n) = 0 := Fin.ext (by simp)
-        have h0 : ((0 : ℕ) : Fin n) = (0 : Fin n) := Fin.ext (by simp)
-        rw [hidx, hP0, hPsucc 0, hP0, h0, mul_one, hBdef]
-        simp only [Units.val_one, Matrix.one_mul]
-        rw [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-    | succ k IH =>
-        intro hm i
-        have hk : k < n := by omega
-        have hjcast : (k : Fin n) = (⟨k, hk⟩ : Fin n) := hcast k hk
-        have hsucc : cyclicSucc (⟨k, hk⟩ : Fin n) = (⟨k + 1, hm⟩ : Fin n) := by
-          rw [cyclicSucc_eq_add_one]
-          apply Fin.ext
-          have hone : ((1 : Fin n).val) = 1 := by
-            rw [Fin.val_one']; exact Nat.mod_eq_of_lt (by omega)
-          rw [Fin.val_add_eq_ite, hone]
-          change (if n ≤ k + 1 then k + 1 - n else k + 1) = k + 1
-          split_ifs <;> omega
-        have hZk := hZ (⟨k, hk⟩ : Fin n) i
-        rw [hsucc] at hZk
-        rw [hZk, IH hk i]
-        have hZkc : Z (⟨k, hk⟩ : Fin n) = Z (k : Fin n) := by rw [hjcast]
-        have hZk1c : Z (⟨k + 1, hm⟩ : Fin n) = Z ((k + 1 : ℕ) : Fin n) := by
-          rw [hcast (k + 1) hm]
-        rw [hZkc, hZk1c]
-        have hPk1 : (P (k + 1) : Matrix (Fin D) (Fin D) ℂ) =
-            (Z (k : Fin n) : Matrix (Fin D) (Fin D) ℂ) *
-              (P k : Matrix (Fin D) (Fin D) ℂ) := by
-          rw [hPsucc k, Units.val_mul]
-        have hPk2 : (((P (k + 1 + 1))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-            (((P (k + 1))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-              (((Z ((k + 1 : ℕ) : Fin n))⁻¹ : GL (Fin D) ℂ) :
-                Matrix (Fin D) (Fin D) ℂ) := by
-          rw [hPsucc (k + 1), mul_inv_rev, Units.val_mul]
-        rw [hPk1, hPk2]
-        simp only [Matrix.mul_assoc]
-  -- The arc product telescopes: the running products survive only at the ends.
-  have htel : ∀ (w : List (Fin d)) (s : ℕ), s + w.length ≤ n →
-      arcEval A s w = (P s : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord B w *
-        (((P (s + w.length))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-    intro w
-    induction w with
-    | nil =>
-        intro s _
-        simp only [arcEval_nil, List.length_nil, Nat.add_zero, Kraus.evalWord_nil,
-          Matrix.mul_one, Units.mul_inv]
-    | cons i w ih =>
-        intro s hs
-        have hsn : s < n := by simp only [List.length_cons] at hs; omega
-        have hsle : s + 1 + w.length ≤ n := by simp only [List.length_cons] at hs; omega
-        rw [arcEval_cons, Kraus.evalWord_cons, ih (s + 1) hsle, hcast s hsn, hmain s hsn i]
-        have hlen : s + (i :: w).length = s + 1 + w.length := by
-          rw [List.length_cons]; omega
-        rw [hlen]
-        simp only [Matrix.mul_assoc, Units.inv_mul_cancel_left]
+  obtain ⟨Z, hZ⟩ := fundamentalTheorem_injectiveMPSChain_cyclicShift hn hD A hA hTI
+  set B : MPSTensor d D := fun i => A 0 i * (Z 0).val with hB
+  set P : GL (Fin D) ℂ := gaugePartial Z n with hP
   -- The repeated tensor spans the full matrix algebra.
-  have hspanB : Submodule.span ℂ (Set.range B) = ⊤ := by
-    have hsurj : Function.Surjective
-        ⇑(LinearMap.mulRight ℂ (Z 0 : Matrix (Fin D) (Fin D) ℂ)) := by
-      intro y
-      refine ⟨y * (((Z 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ), ?_⟩
-      simp only [LinearMap.mulRight_apply, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
-    have hrange : Set.range B =
-        ⇑(LinearMap.mulRight ℂ (Z 0 : Matrix (Fin D) (Fin D) ℂ)) '' Set.range (A 0) := by
-      ext x
-      simp only [Set.mem_range, Set.mem_image, LinearMap.mulRight_apply, hBdef]
-      constructor
-      · rintro ⟨i, rfl⟩; exact ⟨A 0 i, ⟨i, rfl⟩, rfl⟩
-      · rintro ⟨y, ⟨i, rfl⟩, rfl⟩; exact ⟨i, rfl⟩
-    rw [hrange, ← Submodule.map_span, (hA 0).span_eq_top, Submodule.map_top,
-      LinearMap.range_eq_top.mpr hsurj]
-  -- The loop product commutes with the spanning tensor, hence is a scalar.
-  have hn1 : n - 1 < n := by omega
-  have hseamSucc : cyclicSucc (⟨n - 1, hn1⟩ : Fin n) = (0 : Fin n) := by
-    rw [cyclicSucc_eq_add_one]
-    apply Fin.ext
-    have hone : ((1 : Fin n).val) = 1 := by
-      rw [Fin.val_one']; exact Nat.mod_eq_of_lt (by omega)
-    rw [Fin.val_add_eq_ite, hone, Fin.val_zero]
-    change (if n ≤ n - 1 + 1 then n - 1 + 1 - n else n - 1 + 1) = 0
-    split_ifs <;> omega
-  have hnsub : n - 1 + 1 = n := by omega
-  have hcomm : ∀ M ∈ Set.range B,
-      (P n : Matrix (Fin D) (Fin D) ℂ) * M = M * (P n : Matrix (Fin D) (Fin D) ℂ) := by
-    rintro M ⟨i, rfl⟩
-    -- The seam relation written through the running products.
-    have hZseam := hZ (⟨n - 1, hn1⟩ : Fin n) i
-    rw [hseamSucc] at hZseam
-    have hAnm1 := hmain (n - 1) hn1 i
-    rw [hnsub] at hAnm1
-    have hZc : Z (⟨n - 1, hn1⟩ : Fin n) = Z ((n - 1 : ℕ) : Fin n) := by
-      rw [hcast (n - 1) hn1]
-    have hPn : (P n : Matrix (Fin D) (Fin D) ℂ) =
-        (Z ((n - 1 : ℕ) : Fin n) : Matrix (Fin D) (Fin D) ℂ) *
-          (P (n - 1) : Matrix (Fin D) (Fin D) ℂ) := by
-      conv_lhs => rw [← hnsub]
-      rw [hPsucc (n - 1), Units.val_mul]
-    -- `A 0 i` read two ways: directly, and across the seam.
-    have hA0 : A 0 i = B i * (((Z 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-      rw [hBdef]; simp only [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-    have hseam : B i * (((Z 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-        ((P n : Matrix (Fin D) (Fin D) ℂ) * B i *
-            (((P n)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) *
-          (((Z 0)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-      rw [← hA0, hZseam, hAnm1, hZc, hPn]
-      simp only [Matrix.mul_assoc]
-    -- Cancel the trailing `Z₀⁻¹`, then conjugate back.
-    have hfix : B i =
-        (P n : Matrix (Fin D) (Fin D) ℂ) * B i *
-          (((P n)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
-      have h := congrArg (· * (Z 0 : Matrix (Fin D) (Fin D) ℂ)) hseam
-      simpa only [Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one] using h
-    have h := congrArg (fun X => X * (P n : Matrix (Fin D) (Fin D) ℂ)) hfix
-    simp only [Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one] at h
-    exact h.symm
-  obtain ⟨lam, hlam⟩ :=
-    Matrix.isScalar_of_commute_span_eq_top (P n : Matrix (Fin D) (Fin D) ℂ) hspanB hcomm
-  have hscal1 : (P n : Matrix (Fin D) (Fin D) ℂ) = lam • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    rw [hlam]; ext a b
-    by_cases hab : a = b <;>
-      simp [Matrix.scalar_apply, Matrix.smul_apply, hab]
+  have hBinj : Kraus.IsInjective B := by
+    refine eq_top_iff.2 fun M _ => ?_
+    have hmem : ∀ N ∈ Submodule.span ℂ (Set.range (A 0)),
+        N * (Z 0).val ∈ Submodule.span ℂ (Set.range B) := fun N hN => by
+      induction hN using Submodule.span_induction with
+      | mem N hN => obtain ⟨i, rfl⟩ := hN; exact Submodule.subset_span ⟨i, rfl⟩
+      | zero => simp
+      | add N N' _ _ h h' => rw [Matrix.add_mul]; exact add_mem h h'
+      | smul c N _ h => rw [Matrix.smul_mul]; exact Submodule.smul_mem _ c h
+    simpa [Matrix.mul_assoc] using hmem (M * (Z 0)⁻¹.val) ((hA 0).span_eq_top ▸ Submodule.mem_top)
+  -- Read across the seam, the first tensor shows that the loop product commutes with `B`.
+  have hcomm : ∀ i, P.val * B i = B i * P.val := fun i => by
+    have h := eq_gaugePartial_conj hZ n i
+    rw [Fin.natCast_self, gaugePartial, Fin.natCast_self] at h
+    have h' := congrArg (fun M => M * (Z 0).val * P.val) h
+    simpa [Matrix.mul_assoc, ← hP, hB] using h'.symm
+  obtain ⟨lam, hlam, -⟩ :=
+    VaryingChainTensor.exists_scalar_of_span_intertwine hD hD hBinj.span_eq_top hcomm
+  have hinv : lam • P⁻¹.val = 1 := by
+    have h := P.mul_inv
+    rwa [hlam, Matrix.smul_mul, Matrix.one_mul] at h
   have hlam0 : lam ≠ 0 := by
-    intro h
-    have hunit : (P n : Matrix (Fin D) (Fin D) ℂ) *
-        (((P n)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.mul_inv _
-    rw [hscal1, h, zero_smul, Matrix.zero_mul] at hunit
-    exact one_ne_zero hunit.symm
-  have hPinv : (((P n)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-      lam⁻¹ • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    have hmul : (P n : Matrix (Fin D) (Fin D) ℂ) *
-        (((P n)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.mul_inv _
-    rw [hscal1, Matrix.smul_mul, Matrix.one_mul] at hmul
-    have h := congrArg (fun M => lam⁻¹ • M) hmul
-    simpa only [smul_smul, inv_mul_cancel₀ hlam0, one_smul] using h
-  -- The closed coefficient up to the residual scalar.
-  have hcoeffA : ∀ σ : Fin n → Fin d, coeff A σ =
-      lam⁻¹ * Matrix.trace (Kraus.evalWord B (List.ofFn σ)) := by
-    intro σ
-    have hlenσ : (List.ofFn σ).length = n := List.length_ofFn
-    have h0n : 0 + (List.ofFn σ).length = n := by rw [Nat.zero_add, hlenσ]
-    rw [coeff_eq_trace_arcEval A σ, htel (List.ofFn σ) 0 (by rw [hlenσ]; omega), h0n, hP0]
-    simp only [Units.val_one, Matrix.one_mul]
-    rw [hPinv, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul]
+    rintro rfl
+    have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
+    exact zero_ne_one ((zero_smul ℂ _).symm.trans hinv)
   -- Absorb the residual scalar into the repeated tensor via an `n`-th root.
-  obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (k := ℂ) lam⁻¹ hn0
+  obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (k := ℂ) lam⁻¹ (NeZero.pos n)
   have hc0 : c ≠ 0 := by
-    intro h
-    apply hlam0
-    have hz : (0 : ℂ) = lam⁻¹ := by rw [← hc, h, zero_pow (by omega : n ≠ 0)]
-    exact inv_eq_zero.mp hz.symm
-  refine ⟨fun i => c • B i, ?_, ?_⟩
-  · -- Injectivity is preserved by the nonzero scaling.
-    change Submodule.span ℂ (Set.range (fun i => c • B i)) =
-      (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ))
-    have hsurj : Function.Surjective
-        ⇑(LinearMap.lsmul ℂ (Matrix (Fin D) (Fin D) ℂ) c) := by
-      intro y
-      refine ⟨c⁻¹ • y, ?_⟩
-      simp only [LinearMap.lsmul_apply, smul_smul, mul_inv_cancel₀ hc0, one_smul]
-    have hrange : Set.range (fun i => c • B i) =
-        ⇑(LinearMap.lsmul ℂ (Matrix (Fin D) (Fin D) ℂ) c) '' Set.range B := by
-      ext x
-      simp only [Set.mem_range, Set.mem_image, LinearMap.lsmul_apply]
-      constructor
-      · rintro ⟨i, rfl⟩; exact ⟨B i, ⟨i, rfl⟩, rfl⟩
-      · rintro ⟨y, ⟨i, rfl⟩, rfl⟩; exact ⟨i, rfl⟩
-    rw [hrange, ← Submodule.map_span, hspanB, Submodule.map_top,
-      LinearMap.range_eq_top.mpr hsurj]
-  · -- The constant chain generates the same closed state.
-    intro σ
-    rw [hcoeffA σ, coeff_eq_trace_arcEval (fun _ : Fin n => fun i => c • B i) σ,
-      arcEval_const, Kraus.evalWord_smul, List.length_ofFn, Matrix.trace_smul,
-      smul_eq_mul, hc]
+    rintro rfl
+    exact inv_ne_zero hlam0 (by rw [← hc, zero_pow (NeZero.ne n)])
+  refine ⟨fun i => c • B i, hBinj.smul hc0, fun σ => ?_⟩
+  have hPinv : P⁻¹.val = lam⁻¹ • (1 : Matrix (Fin D) (Fin D) ℂ) := by
+    rw [← hinv, smul_smul, inv_mul_cancel₀ hlam0, one_smul]
+  rw [coeff_eq_trace_arcEval, coeff_eq_trace_arcEval, arcEval_const, Kraus.evalWord_smul,
+    arcEval_eq_gaugePartial_conj hZ, List.length_ofFn, Nat.zero_add, ← hP, hPinv, hc]
+  simp [gaugePartial, hB]
 
 /-- **At-least-three-site translation-invariant description of
 an injective closed MPS chain with one dimension per bond**

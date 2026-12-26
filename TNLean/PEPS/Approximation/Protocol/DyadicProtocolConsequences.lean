@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFrozenFrames
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
 import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFrozenFrames
+import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
 
 /-!
 # The dyadic distribution protocol from Proposition 4.1
@@ -21,8 +25,8 @@ constants.
 `largeSizeDyadicProtocolConsequences_of_adaptivePatchConstraint` proves
 `LargeSizeDyadicProtocolConsequences`, which carries every clause of Proposition 7.1, from the
 adaptive patch constraint of Proposition 4.1; with that constraint proved, it gives
-`largeSizeDyadicProtocolConsequences` without hypotheses. The former scope restriction of this
-interface is resolved in `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
+`largeSizeDyadicProtocolConsequences` without hypotheses. See
+`docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 * `IsAngularScale.mono` : a larger information scale and threshold are again admissible;
 * `DyadicProtocol.IsDistributionProtocol.mono` : larger count, expansion and error constants are
@@ -47,6 +51,8 @@ interface is resolved in `docs/paper-gaps/polypeps_prop71_consequences_interface
   lines 635–658), Proposition 4.1 (`03-patches.tex`, lines 26–49), and Proposition 7.1 with its
   proof (`06-geometry.tex`, lines 12–53 and 559–681; `07-assembly.tex`, line 11).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 
@@ -309,7 +315,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
   set K₀ : ℝ := 20 with hK₀_def
   have H₁ := exists_isDistributionProtocol_of_largeRepaintings_of_le hε hε16
   have H₂ := pointTreatment_hasSourceBoundedChange_of_le hε hε16
-  set ν := protocolMeshRatio with hν_def
+  set ν := protocolMeshRatio
   have hν : 0 < ν := protocolMeshRatio_pos
   have hνν₁ : ν ≤ resizeRatio ε₀ := protocolMeshRatio_le_resizeRatio
   have hνν₂ : ν ≤ pointTreatmentRatio ε₀ := protocolMeshRatio_le_pointTreatmentRatio
@@ -326,13 +332,13 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
       ε₀_pos := hε
       ε₀_small := by rw [hε₀_def, ha₀]; norm_num [protocolHoleRatio]
       ν_pos := hν
-      ν_small := by rw [hε₀_def, protocolHoleRatio]; linarith [hν6]
+      ν_small := by rw [hε₀_def, protocolHoleRatio]; linarith only [hν6]
       a_pos := ha
       a_le := le_rfl
       D_pos := hDpos
       B₀_ge := le_rfl }
   intro L hL hL₁ Ω hΩ
-  set b := protocolPatchBound ε₀ ν with hb_def
+  set b := protocolPatchBound ε₀ ν
   have hb : 18 ≤ b := eighteen_le_protocolPatchBound ε₀ ν
   set C' := ⌈C⌉₊ with hC'_def
   set c' := ⌈c⌉₊ with hc'_def
@@ -398,7 +404,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
     have hsum := List.sum_le_length_nsmul _ 2 h2
     rw [List.length_map, nsmul_eq_mul] at hsum
     have hL3 : (0 : ℝ) ≤ (L : ℝ) ^ 3 := by positivity
-    nlinarith
+    nlinarith only [ha₀, ha_def, ha, hCE10080, hr, P, hlen, hsum]
   obtain ⟨D', hD'⟩ := H₁ ν hν hνν₁ hc H₃ P hL hkL hk2 hΩ1 rank R₀
     (protocolFrozen P rank hr) protocolAuxOwner (C' := C') (c' := c') (kK := kK) (C_N := C_N)
     (C_K := C_K) (C_E := C_E)

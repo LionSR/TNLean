@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenBoundary
+module
+
+public import TNLean.MPS.Tensor.OpenBoundary
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # W state: the open-boundary Matrix Product State
@@ -18,7 +21,7 @@ Review: arXiv:2011.12127, Appendix A, "The W state".
 exactly when `σ` has a single excitation, so it reproduces the unnormalized W state for
 every `N`. The review's remark that this representation is not translationally invariant
 (line 2362) is illustrated by the trace-closure computations in
-`TNLean.MPS.Examples.WStatePeriodic`.
+`TNLean.MPS.Examples.PVBS.WStatePeriodic`.
 
 ## Main definitions
 
@@ -41,6 +44,8 @@ every `N`. The review's remark that this representation is not translationally i
   Verstraete, *Matrix product states and projected entangled pair states: Concepts,
   symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
-import TNLean.MPS.AreaLaw.ViableSet.Endpoints
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
+public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
 import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
-import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -39,12 +41,6 @@ and the sweep are functions of that interaction, chosen before any ground pair. 
 such ground pair has a normalized approximation in the span of the final family of the
 sweep.
 
-**Local fix (trimming radius):** The independent trimmings use the quadratic radius
-recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-The library constant-cut bound and corrected net exponent are documented in
-`docs/paper-gaps/lvv13_constant_bond.tex`; the conservative Gaussian error-reduction
-scope is documented in `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
-
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, final induction, lines 652--678,
 using Huang, arXiv:1406.6355v6, Section 5.4, Lemmas 18--19. The conclusion concerns
 the mathematical construction and its cardinality and bond bounds; no computational
@@ -74,6 +70,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.IsViable.exists_prefix_mps_of_paddedGroundVector`: an MPS in the actual
   retained prefix span.
 -/
+
+@[expose] public section
 
 section PrefixMPS
 
@@ -348,7 +346,7 @@ theorem lvvSuccessiveError_min_lt_one {Delta : ℝ} (hDelta : 0 < Delta) :
   have hpos : 0 ≤ min Delta 1 := le_min hDelta.le zero_le_one
   have hle : min Delta 1 ≤ 1 := min_le_right _ _
   unfold lvvSuccessiveError
-  nlinarith [mul_nonneg hpos (sub_nonneg.mpr hle)]
+  linarith [mul_nonneg hpos (sub_nonneg.mpr hle)]
 
 /-- A single uniform natural polynomial bounds a padded successive run and an
 arbitrarily accurate original-chain MPS in its actual retained prefix span.
@@ -404,7 +402,7 @@ theorem exists_uniform_positive_chain_successive_accuracy {q : ℕ} (hq : 2 ≤ 
     simpa only [one_mul] using Nat.mul_le_mul hP (Nat.one_le_pow' d N)
   have hbudget : P ^ 2 * (N + 1) ^ (2 * d) = B ^ 2 := by
     simp only [B, mul_pow, pow_mul, mul_comm 2 d]
-  have hBB : B ≤ B ^ 2 := by nlinarith
+  have hBB : B ≤ B ^ 2 := by nlinarith only
   have hNreal : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have hδ : lvvSuccessiveError (min Delta 1) / N < 1 := by
     apply (div_lt_one hNreal).mpr
@@ -436,7 +434,7 @@ theorem exists_uniform_positive_chain_successive_accuracy {q : ℕ} (hq : 2 ≤ 
         apply (div_le_div_iff₀ hNreal hRreal).mpr
         have hc := mul_le_mul_of_nonneg_right (lvvSuccessiveError_min_lt_one hDelta).le
           hRreal.le
-        nlinarith
+        linarith
       exact herror.trans hsmall
     · rw [hbudget, max_eq_right hB]
       exact (Nat.mul_le_mul_right B hcard).trans_eq (pow_two B).symm

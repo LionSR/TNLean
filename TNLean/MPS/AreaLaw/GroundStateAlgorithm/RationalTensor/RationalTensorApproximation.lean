@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.TensorParameters
-import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.TensorParameters
+public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 
 /-!
 # Quantitative rational approximation of open-chain tensors
@@ -12,6 +14,8 @@ import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -315,7 +319,7 @@ theorem mul_inv_two_pow_clog_natCeil_le {K ε : ℝ} (hε : 0 < ε) :
     exact_mod_cast Nat.le_pow_clog (by norm_num : 1 < 2) ⌈K / ε⌉₊
   apply (mul_inv_le_iff₀ (by positivity : 0 < (2 : ℝ) ^ Nat.clog 2 ⌈K / ε⌉₊)).mpr
   have h := (div_le_iff₀ hε).mp (hceil.trans hpow)
-  nlinarith
+  linarith
 
 /-- A positive-length left-open MPS in the unit ball can be rounded to any positive
 vector error with an explicit dyadic precision. The precision exponent is the
@@ -380,8 +384,8 @@ theorem exists_rational_leftFamily_approximation_of_norm_le_one
   classical
   dsimp only
   choose w hrep hclose using fun v : S ↦
-    (hMPS v.1 v.2).exists_dyadic_rational_approximation_at_error_of_norm_le_one
-      hk (hnorm v.1 v.2) hε
+    (hMPS v.val v.property).exists_dyadic_rational_approximation_at_error_of_norm_le_one
+      hk (hnorm v.val v.property) hε
   let T := Finset.univ.image w
   refine ⟨T, ?_, ?_, ?_⟩
   · exact Finset.card_image_le.trans (by simp)

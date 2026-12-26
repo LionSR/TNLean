@@ -7,6 +7,11 @@ interior regions requires correction; an eight-qubit example has rank
 seven instead of the stated bound six, as shown in
 \cite{gap:alvv16_ff_rank}.
 
+\begin{tntensors}
+    \tndeclare{e_0,e_1,e_3,e_4}{gate, yellow, wide=2}
+    \tndeclare{e_2}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Regional parity projections and replacement]
     \label{def:alvv_ff_regional_replacement}
     \lean{ContinuousLinearMap.restrictedTerm,
@@ -237,24 +242,34 @@ seven instead of the stated bound six, as shown in
     \label{lem:alvv_ff_matrix_product_rank}
     \lean{TNLean.MPS.AreaLaw.ALVV.regionalProjectionMatrix_supported,
         TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_one,
-        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq}
+        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq,
+        TNLean.MPS.AreaLaw.ALVV.operatorSchmidtRank_cutOperator_sub_le,
+        TNLean.MPS.AreaLaw.ALVV.rank_evenBonds_add_rank_oddBonds_le}
     \leanok
     \uses{def:alvv_ff_matrix_replacement}
     Suppose each $h_i$ is supported on $\lbrack i,i+2)$.
     A parity product is supported on any set containing every selected
     bond support. If no selected bond crosses a cut, its operator Schmidt
     rank at that cut is at most one. If $d\ge1$, its operator Schmidt rank
-    at each cut is at most $d^2$.
-    Projection, positivity and commutation assumptions are unnecessary
-    for these rank statements.
+    at each cut is at most $d^2$, and the ranks of the even and the odd
+    parity product of one region add up to at most $d^2+1$. The rank of a
+    difference is at most the sum of the ranks.
 \end{lemma}
 \begin{proof}\leanok
     Induct on the product length. A factor $I-h_i$ remains supported on
     its bond. Across the cut after the first $k$ sites, only the bond
     $i+1=k$ can cross. Every other factor has a one-term tensor
     decomposition. The crossing factor has a decomposition of length
-    at most $d^2$ by expansion in matrix units on its single left site.
-    Products of these decompositions give the asserted bounds.
+    at most $d^2$ by expansion in matrix units on its single left site. With
+    $e_i=I-h_i$ on six sites and $k=3$, the cut meets $e_2$ in the even product
+    and no factor of the odd product:
+    \begin{tnmath}
+        \[ \tn{ e_0 & & e_2 & & e_4 & \\ k : cut \on (3.5,.4)..(3.5,1.6) } \qquad\qquad
+            \tn{ | & e_1 & & e_3 & & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
+    Products of these decompositions give the asserted bounds. The crossing
+    bond belongs to at most one of the two parities, which gives the bound
+    on the sum.
 \end{proof}
 
 \begin{theorem}[Corrected rank bound for interval replacement]
@@ -424,8 +439,7 @@ seven instead of the stated bound six, as shown in
     In particular, a unique original ground state remains unique.
     This is the chain theorem of
     \cite[Theorem~5.14]{Arad2016RigorousRG} with the rank correction
-    documented in \cite{gap:alvv16_ff_rank}; the unrestricted printed
-    $d^2+2$ assertion is not claimed.
+    of \cite{gap:alvv16_ff_rank}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ff_regional_kernel,thm:physical_ff_regional_corrected_rank,lem:alvv_ff_chain_comparison,thm:alvv_ff_boundary_rank}

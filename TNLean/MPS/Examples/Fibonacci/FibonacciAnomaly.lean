@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.Examples.Fibonacci.FibonacciAction
 import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
@@ -26,9 +29,9 @@ are printed at lines 1241–1243.
 algebra (`MPOTensor.IsMPOFusionAlgebra`) with unit `1`; the source's two-block action is a
 symmetric family (`MPOTensor.IsMPOSymmetricFamily`) whose multiplicities are the regular
 representation `N_τ = [[0, 1], [1, 1]]` on the pair of normal states of
-`Examples/FibonacciAction.lean`; and the one-block statement implicit in lines 1991–1993 holds: a
-length-independent eigenvalue `c` of `O_τ` on the periodic vectors of a normal tensor is zero.
-The last is an instance of the general fusion-character obstruction
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`; and the one-block statement implicit in lines
+1991–1993 holds: a length-independent eigenvalue `c` of `O_τ` on the periodic vectors of a normal
+tensor is zero. The last is an instance of the general fusion-character obstruction
 `MPOTensor.exists_isFusionCharacter_of_isMPOSymmetric`: an eigenvalue `c ≠ 0` forces `O_1 ψ = ψ`
 through the unit law `O_1 O_τ = O_τ`, so `ψ` is symmetric under the whole algebra and its
 eigenvalues form a fusion character in `ℕ`, which the Fibonacci ring does not have, since
@@ -78,6 +81,8 @@ in `Notes/OpenProblemsTN/checks/asym_fibonacci_categorical_data.md`, §0, §5 an
 verification record, not the source.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 noncomputable section
@@ -96,8 +101,8 @@ def fibFusionMatrix : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 1, 1]
 
 /-- The structure constants `N_{ab}^c` of the Fibonacci fusion ring, as the two matrices of its
 regular representation: `N_1 = 1` and `N_τ = fibFusionMatrix` (data file §5). -/
-def fibNim : Fin 2 → Matrix (Fin 2) (Fin 2) ℕ
-  | 0 => 1
+def fibNim : Fin 2 → Fin 2 → Fin 2 → ℕ
+  | 0 => (1 : Matrix (Fin 2) (Fin 2) ℕ)
   | 1 => fibFusionMatrix
 
 /-- The fusion matrix satisfies the Fibonacci relation `N_τ² = N_τ + 1` (data file §5). -/

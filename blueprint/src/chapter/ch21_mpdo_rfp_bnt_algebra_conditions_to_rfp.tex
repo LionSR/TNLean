@@ -1,0 +1,131 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
+\subsection{From the algebra conditions to a renormalization fixed point}
+
+\begin{lemma}[Idempotence in terms of the diagonal matrices]%
+    \label{lem:mpdo_bnt_idempotent_coefficient_form_of_chi}
+    \lean{MPOTensor.BNTAlgebraClause.idempotent_coefficient_form_ofChi}
+    \leanok
+    \uses{def:mpdo_bnt_algebra_clause}
+    Suppose that the BNT algebra conditions hold. The vector $m$ is then an
+    idempotent for the multiplication induced by the length-one
+    coefficients $\tr(\chi_{\alpha,\beta,\gamma})$: for every $\gamma$,
+    \begin{align}
+        m_\gamma
+         & =\sum_{\alpha,\beta}
+        \tr(\chi_{\alpha,\beta,\gamma})
+        m_\alpha m_\beta.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    $c^{(1)}_{\alpha,\beta,\gamma}
+        =\tr(\chi_{\alpha,\beta,\gamma})$ in the idempotent law.
+\end{proof}
+
+\begin{lemma}[Closed operators of two blocked sites]
+    \label{lem:mpdo_blocked_product_spectrum}
+    \lean{MPOTensor.CPSVVerticalDecomposition.mpo_verticalTensor}
+    \lean{MPOTensor.sameMPV_verticalTensor_blockOp_two_mulTensor}
+    \lean{MPOTensor.CPSVVerticalDecomposition.productCoeff}
+    \lean{MPOTensor.CPSVVerticalDecomposition.productCoeff_eq_sum}
+    \lean{MPOTensor.CPSVVerticalDecomposition.mpv_verticalTensor_blockOp_two}
+    \leanok
+    \uses{def:vertical_cf_mpdo,def:mpdo_two_site_blocking,def:mpdo_diagonal_chi_family}
+    Let $(\mu_\alpha\otimes M_\alpha)_\alpha$ be a vertical canonical
+    decomposition of $M$, and let
+    $O_L(M_\alpha)O_L(M_\beta)
+        =\sum_\gamma\tr(\chi_{\alpha,\beta,\gamma}^L)\,O_L(M_\gamma)$ for all
+    $L>0$, with diagonal matrices $\chi_{\alpha,\beta,\gamma}$. Then, for $L>0$,
+    \begin{align}
+        O_L(\widetilde M)
+         & =\sum_\alpha\tr(\mu_\alpha^L)\,O_L(M_\alpha),
+        \notag                                           \\
+        O_L(\widetilde{M^{[2]}})
+         & =O_L(\widetilde M)^2
+        =\sum_\gamma C_L(\gamma)\,O_L(M_\gamma),
+        \notag      \\
+        C_L(\gamma)
+         & =\sum_{\alpha,\beta}\tr(\chi_{\alpha,\beta,\gamma}^L)
+        \tr(\mu_\alpha^L)\tr(\mu_\beta^L).
+        \notag
+    \end{align}
+    So $C_L(\gamma)$ is a sum of $L$-th powers, of all products of one
+    diagonal entry each of $\mu_\alpha$, $\mu_\beta$ and
+    $\chi_{\alpha,\beta,\gamma}$
+    \cite[Appendix~C.4, lines~2011--2018 and 2030--2042]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_decomposition_sectors,thm:mpdo_blocked_vertical_operator_representations,thm:mpdo_operator_product_mpo}
+    The first identity is (\ref{eq:mpdo_vertical_vectors}). By
+    Lemma~\ref{thm:mpdo_blocked_vertical_operator_representations} the vertical
+    tensor of $M^{[2]}$ is the product of two copies of $\widetilde M$, so by the product law
+    \begin{tnmath}
+        \[ O_L(\widetilde M)^2 = \sum_{\alpha,\beta}\tr(\mu_\alpha^L)\tr(\mu_\beta^L)\;
+            \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta }
+            = \sum_\gamma C_L(\gamma)\;\tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma } \]
+    \end{tnmath}
+\end{proof}
+
+\begin{theorem}[The algebra conditions give a matching]
+    \label{thm:mpdo_bnt_algebra_matched}
+    \lean{MPOTensor.CPSVVerticalDecomposition.productCoeff_of_matched}
+    \lean{MPOTensor.sameMPV_of_unitary_intertwiner}
+    \lean{MPOTensor.BNTAlgebraTensorClause.matched}
+    \leanok
+    \uses{def:mpdo_bnt_algebra_tensor_clause,def:matched_vertical_decompositions,def:cpsv_canonical_form,def:mpdo}
+    Let $M$ be in canonical form and generate matrix product density operators,
+    and let a vertical canonical decomposition of $M$ satisfy the algebra
+    conditions of Definition~\ref{def:mpdo_bnt_algebra_tensor_clause}. Then it is
+    matched with every vertical canonical decomposition of $M^{[2]}$
+    \cite[Appendix~C.4, lines~2030--2064]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpdo_blocked_product_spectrum,lem:mpdo_bnt_idempotent_coefficient_form_of_chi,lem:sector_matching_by_coefficients,thm:vertical_normal_compressions_unitary,lem:vertical_decomposition_compressions,thm:cpsv_normal_separated_eventually_li,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
+    Let $(\nu_k\otimes B_k)_k$ be the decomposition of $M^{[2]}$. By
+    Lemma~\ref{lem:mpdo_blocked_product_spectrum},
+    \begin{align}
+        \sum_k\tr(\nu_k^L)\,O_L(B_k)
+         & =\sum_\gamma C_L(\gamma)\,O_L(M_\gamma)\qquad(L>0). \notag
+    \end{align}
+    The $B_k$ are normal, no two of them are related by a gauge and a scalar, and
+    the same holds for the $M_\gamma$. By
+    Lemma~\ref{lem:sector_matching_by_coefficients} every $B_k$ generates the
+    vectors of some $M_{g(k)}$ up to the powers of a scalar, and $g$ is
+    injective. Both tensors are slice positive for $M^{[2]}$, so
+    Lemma~\ref{thm:vertical_normal_compressions_unitary} gives a unitary
+    equivalence of $B_k$ and $M_{g(k)}$. In particular they generate the same
+    vectors, and linear independence at large lengths yields
+    $C_L(g(k))=\tr(\nu_k^L)$ and $C_L(\gamma)=0$ for $\gamma$ outside the range
+    of $g$. These are equalities of power sums of positive numbers for all large
+    $L$, hence for all $L\geq1$. At $L=1$ the idempotent law reads
+    $C_1(\gamma)=m_\gamma=\tr\mu_\gamma>0$. Therefore $g$ is surjective and
+    $\tr\mu_{g(k)}=\tr\nu_k$.
+\end{proof}
+
+\begin{lemma}[The algebra conditions imply a renormalization fixed point]
+    \label{thm:mpdo_bnt_algebra_tensor_to_rfp}
+    \lean{MPOTensor.HasBNTAlgebraTensorClause.isRFPViaTS}
+    \leanok
+    \uses{def:mpdo,def:cpsv_canonical_form,def:mpdo_bnt_algebra_tensor_clause,def:is_rfp_via_ts}
+    Let $M$ be in canonical form and generate matrix product density operators.
+    If some vertical canonical decomposition of $M$ satisfies the algebra
+    conditions of Definition~\ref{def:mpdo_bnt_algebra_tensor_clause}, then $M$
+    is a renormalization fixed point. This is the implication
+    (ii)$\Rightarrow$(i) of
+    \cite[Theorem~4.14, lines~972--993]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:vertical_cf_of_cpsv_canonical_form,thm:mpdo_bnt_algebra_matched,thm:rfp_iff_matched_decompositions,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
+    The tensor $M^{[2]}$ is in canonical form and generates matrix product
+    density operators, so it has a vertical canonical decomposition by
+    Theorem~\ref{thm:vertical_cf_of_cpsv_canonical_form}. It is matched with the
+    given decomposition of $M$ by Theorem~\ref{thm:mpdo_bnt_algebra_matched}, and
+    Theorem~\ref{thm:rfp_iff_matched_decompositions} applies.
+\end{proof}

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
 
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
+public import TNLean.PEPS.Tensor.Network.IsoTransport
 import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
-import TNLean.PEPS.Tensor.Network.IsoTransport
+import TNLean.PEPS.Graph.Region.CycleArcRegion
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 
 /-!
 # Bond dimensions of a cyclically invariant injective MPS
@@ -40,6 +42,8 @@ It does not construct the repeated tensor `B` from lines 1843--1889.
   Applications section, corollary and proof lines 1803--1890 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -92,8 +96,8 @@ theorem _root_.ManyBody.Edge.map_cycleRotate_cycleSuccEdge (hn : 3 ≤ n) (v : F
   rw [cycleSuccEdge]
   apply ManyBody.Edge.ofAdj_eq_of_endpoints
   have hsource :
-      (((cycleSuccEdge hn v).1.1 = v ∧ (cycleSuccEdge hn v).1.2 = v + 1) ∨
-        ((cycleSuccEdge hn v).1.1 = v + 1 ∧ (cycleSuccEdge hn v).1.2 = v)) := by
+      (((cycleSuccEdge hn v).val.1 = v ∧ (cycleSuccEdge hn v).val.2 = v + 1) ∨
+        ((cycleSuccEdge hn v).val.1 = v + 1 ∧ (cycleSuccEdge hn v).val.2 = v)) := by
     rw [cycleSuccEdge]
     exact ManyBody.Edge.ofAdj_endpoints (cycleGraph_adj_succ hn v)
   have hmap := ManyBody.Edge.map_endpoints (cycleRotate hn) (cycleSuccEdge hn v)

@@ -3,16 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseGlobal
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Refinability implies divisibility for a block form with unit weights
@@ -63,7 +77,14 @@ makes `𝔼_B` trace preserving. Documented in
   Theorem 4.1, lines 715--810.
 -/
 
+@[expose] public section
+
 open MPTensor
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 section Normalization
 
@@ -114,14 +135,12 @@ private theorem sum_dim_eq_of_sameMPV₂Pos {α : Type*} [Fintype α]
     (hSame : SameMPV₂Pos (toTensorFromBlocks μ A) Q.toTensor) :
     (∑ k, dim k) = Q.totalDim := by
   let classes := mpvPhaseClassData A
-  obtain ⟨ξ, hξ, hdim, hP, hNonRepP, _, hgroup, _⟩ :=
-    classes.exists_unitary_sectorDecomposition μ hμ period hper
-  let P := classes.toSectorDecomposition μ ξ hμ hξ
-  have hPQ : SameMPV₂Pos P.toTensor Q.toTensor := hgroup.symm.trans hSame
-  obtain ⟨_, _, _, _, _, _, _, _, _, Y, Y', hYY', hY'Y, _⟩ :=
-    fundamentalTheorem_periodic_equalCase_sectorDecomposition P Q
-      (fun j ↦ period (classes.repr j)) periodQ hP hPerQ hNonRepP hNonRepQ hPQ
-  exact hdim.symm.trans (by simpa using Matrix.square_of_invertible Y Y' hYY' hY'Y)
+  obtain ⟨ξ, hξ, hdim, hgroup, -⟩ := classes.exists_sectorDecomposition μ hμ
+    fun k ↦ (hper k).isSpectrallyPeriodic
+  obtain ⟨_, _, _, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
+    (classes.toSectorDecomposition μ ξ hμ hξ) Q (fun j ↦ hper (classes.repr j)) hPerQ
+    classes.not_hetRepeatedBlocks hNonRepQ (hgroup.symm.trans hSame)
+  exact hdim.symm.trans (by simpa using Matrix.square_of_invertible Y Yᴴ hY.mul_inv hY.inv_mul)
 
 /-- A blocked comparison with unit-modulus multiplicities forces every original
 periodic-block weight to have modulus one and recovers the target bond dimension.
@@ -154,8 +173,7 @@ theorem weight_norm_and_dim_eq_of_blocked_sameMPV₂Pos (μ : Fin r → ℂ) (h�
     exact (hflat N σ).symm.trans ((hbase N σ).symm.trans (hSame N hN σ))
   have hw := weight_norm_eq_one_of_block_sum_sameMPV₂Pos
     (fun j ↦ μ (e j).1 ^ p) (fun j ↦ pow_ne_zero _ (hμ _))
-    (fun j ↦ period (e j).1 / n (e j).1) (fun j ↦ hperB (e j).1 (e j).2)
-    Q periodQ hPerQ hNonRepQ hPQ hQweight
+    (fun j ↦ hperB (e j).1 (e j).2) Q hPerQ hNonRepQ hPQ hQweight
   have hdimFlat := sum_dim_eq_of_sameMPV₂Pos (fun j ↦ μ (e j).1 ^ p)
     (fun j ↦ pow_ne_zero _ (hμ _)) (fun j ↦ B (e j).1 (e j).2)
     (fun j ↦ period (e j).1 / n (e j).1) (fun j ↦ hperB (e j).1 (e j).2)
@@ -241,11 +259,10 @@ variable {d D m : ℕ} [NeZero m]
 private theorem blockScalarMatrix_mul_blockInclusion {r : ℕ} {dim : Fin r → ℕ}
     (c : Fin r → ℂ) (a : Fin r) :
     blockScalarMatrix dim c * blockInclusion dim a = c a • blockInclusion dim a := by
-  have h := toTensorFromBlocks_mul_blockInclusion (α := Fin 1) (dim := dim) c
-    (fun _ _ ↦ 1) a 0
-  change blockScalarMatrix dim c * blockInclusion dim a =
-    blockInclusion dim a * (c a • 1) at h
-  simpa only [Matrix.mul_smul, Matrix.mul_one] using h
+  ext x y
+  obtain ⟨⟨b, x⟩, rfl⟩ := finSigmaFinEquiv.surjective x
+  by_cases h : b = a <;>
+    simp [blockScalarMatrix, Matrix.diagonal_mul, h]
 
 private theorem exists_root_of_orbit_phase (A : MPSTensor d D) (hA : IsLeftCanonical A)
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
@@ -339,45 +356,6 @@ section DivisibleOfRefinable
 open scoped Matrix BigOperators
 
 namespace MPSTensor
-
-/-- A unit-weight direct sum of trace-preserving tensors is trace preserving.
-Source: arXiv:1708.00029, irreducible form II, lines 313--332. -/
-theorem isLeftCanonical_toTensorFromBlocks_one {d r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPSTensor d (dim k)) (hA : ∀ k, IsLeftCanonical (A k)) :
-    IsLeftCanonical (toTensorFromBlocks (fun _ ↦ 1) A) := by
-  classical
-  unfold IsLeftCanonical Kraus.IsTP
-  have hres := sum_blockInclusion_mul_conjTranspose dim
-  have hcol (k : Fin r) :
-      (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          blockInclusion dim k = blockInclusion dim k := by
-    rw [Matrix.sum_mul]
-    have h (i : Fin d) :
-        (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i *
-            blockInclusion dim k =
-          blockInclusion dim k * ((A k i)ᴴ * A k i) := by
-      have hl := toTensorFromBlocks_mul_blockInclusion (fun _ ↦ (1 : ℂ)) A k i
-      rw [one_smul] at hl
-      have hc : (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * blockInclusion dim k =
-          blockInclusion dim k * (A k i)ᴴ := by
-        have h := congrArg Matrix.conjTranspose
-          (blockInclusion_conjTranspose_mul_toTensorFromBlocks (fun _ ↦ (1 : ℂ)) A k i)
-        simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, one_smul]
-          using h
-      rw [Matrix.mul_assoc, hl, ← Matrix.mul_assoc, hc, Matrix.mul_assoc]
-    simp only [h, ← Matrix.mul_sum]
-    have hk := hA k
-    unfold IsLeftCanonical Kraus.IsTP at hk
-    rw [hk, Matrix.mul_one]
-  calc
-    ∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i =
-        (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          ∑ k, blockInclusion dim k * (blockInclusion dim k)ᴴ := by rw [hres, Matrix.mul_one]
-    _ = ∑ k, (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          blockInclusion dim k * (blockInclusion dim k)ᴴ := by
-      rw [Matrix.mul_sum]
-      simp only [Matrix.mul_assoc]
-    _ = 1 := by simp only [hcol, hres]
 
 /-- A matrix is determined by its products with the members of a resolution of
 the identity. -/
@@ -522,13 +500,14 @@ theorem exists_isLeftCanonical_block_eq_toTensorFromBlocks
   have hν0 (k : Fin s) : ν k ≠ 0 := Complex.ne_zero_of_norm_eq_one (hν k)
   -- group the target into a basis of periodic tensors with unit-modulus weights
   let classes := mpvPhaseClassData B
-  obtain ⟨ξ, hξ, hdimQ, hPerQ, hNonRepQ, hnormQ, hSameQ, _⟩ :=
-    classes.exists_unitary_sectorDecomposition ν hν0 period hPer
+  obtain ⟨ξ, hξ, hdimQ, hSameQ, -⟩ := classes.exists_sectorDecomposition ν hν0
+    fun k ↦ (hPer k).isSpectrallyPeriodic
   -- normalize the periodic blocks of `A`
   obtain ⟨r, dim, A₁, period₁, hPer₁, _, _, hSameA⟩ :=
     exists_unitWeight_periodic_presentation_of_blocked_sameMPV₂Pos A hp
       (classes.toSectorDecomposition ν ξ hν0 hξ) (fun j ↦ period (classes.repr j))
-      hPerQ hNonRepQ (hSame.trans hSameQ) fun j q ↦ (hnormQ j q).trans (hν _)
+      (fun j ↦ hPer (classes.repr j)) classes.not_hetRepeatedBlocks (hSame.trans hSameQ)
+      fun j q ↦ (classes.norm_weight_toSectorDecomposition ν hν0 hξ j q).trans (hν _)
   -- split the blocked normalized blocks into step orbits
   obtain ⟨fdim, C, Y, hPerC, hYY, hY'Y, hYconj, hlift⟩ :=
     exists_unitary_stepOrbit_decomposition_toTensorFromBlocks A₁ period₁ hPer₁ hp
@@ -543,7 +522,7 @@ theorem exists_isLeftCanonical_block_eq_toTensorFromBlocks
   -- match the orbit blocks with the target up to roots of unity
   obtain ⟨c, W, hc, hWW, hW'W, hMatch⟩ :=
     exists_unitary_matching_of_periodic_block_families C (fun _ ↦ 1) (fun _ ↦ one_ne_zero)
-      B ν hν0 _ period hPerC hPer hSameC
+      B ν hν0 hPerC hPer hSameC
   simp only [mul_one] at hMatch
   obtain ⟨A', hA', hA'block⟩ := hlift c hc
   -- conjugate back to the bond space of the target
@@ -591,7 +570,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
       Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p := by
   classical
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback (toTensorFromBlocks μ B) p hRefine
   let C : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)) :=
     fun k τ ↦ ∑ σ, W τ σ • B k σ
@@ -599,7 +578,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     funext (toTensorFromBlocks_sum_smul μ B W)
   have hTarget : SameMPV₂Pos (Kraus.block A p) (toTensorFromBlocks μ C) := by
     rw [← hLetters]
-    exact fun N _ σ ↦ (hSame N σ).symm
+    exact fun N hN σ ↦ (hSame N hN σ).symm
   obtain ⟨R, hR, hRoot⟩ := exists_isLeftCanonical_block_eq_toTensorFromBlocks A hp C μ hμ
     period (fun k ↦ isPeriodic_kraus_isometry (B k) W hW (hPer k)) hTarget
   refine ⟨R, hR, ?_⟩
@@ -620,6 +599,25 @@ theorem isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks
     exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp hRefine
   exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hR, hRoot⟩
 
+/-- **Refinement by a left-canonical tensor of the same bond dimension.** A direct sum of
+left-canonical periodic blocks with unit-modulus weights is `p`-refinable exactly when its
+transfer map is the `p`-th power of the transfer map of a left-canonical tensor `R` with the
+same bond dimension. Such an `R` is itself a refining tensor, by
+`isPRefinable_of_transferMap_eq_block`. Thus a refinement of any bond dimension can be
+replaced by one of the bond dimension of the target, and the converse direction of
+Theorem 4.1 is unchanged by allowing refinements of other bond dimensions.
+Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
+theorem isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical
+    {d r p : ℕ} {dim : Fin r → ℕ}
+    (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
+    (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hp : 0 < p) :
+    IsPRefinable (toTensorFromBlocks μ B) p ↔
+      ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
+        Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p :=
+  ⟨exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp,
+    fun ⟨R, _, hR⟩ ↦ isPRefinable_of_transferMap_eq_block _ R hp
+      (by rw [Kraus.transferMap_block]; exact hR)⟩
+
 /-- **Single-block forward direction of Theorem 4.1 for periodic tensors.**
 If a left-canonical periodic tensor `B` is `p`-refinable (`p > 0`), then its transfer map is a
 `p`-divisible channel. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
@@ -632,8 +630,9 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
   obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     (fun _ : Fin 1 => B) (fun _ : Fin 1 => (1 : ℂ)) (fun _ => by simp)
     (fun _ : Fin 1 => m) (fun _ => hPer) hp (by
-      obtain ⟨A, W, hW, hcoeff⟩ := hRef
-      refine ⟨A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
+      obtain ⟨D', A, W, hW, hcoeff⟩ := hRef
+      refine ⟨D', A, W, hW, fun N hN τ =>
+        (hcoeff N hN τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
       congr 1; change mpv B σ = mpv B₁ σ
       rw [show mpv B₁ σ = ∑ _ : Fin 1, (1 : ℂ) ^ N * mpv B σ from
         mpv_toTensorFromBlocks_eq_sum _ _ σ]; simp)
@@ -701,17 +700,10 @@ def refinementScalarCounterexample : MPSTensor 1 1 :=
 
 /-- The normalized one-dimensional block has period one. -/
 private theorem unitTensor_periodic : IsPeriodic 1 unitTensor := by
-  have hMap : Kraus.mapLM unitTensor = LinearMap.id := by
-    ext X i j
-    fin_cases i
-    fin_cases j
-    simp [unitTensor]
-  have hNormal := isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-    unitTensor hMap
-  apply (IsPeriodic.one_iff_primitive unitTensor).2
-  refine ⟨hNormal.no_invariant_proj, ?_, hNormal.primitive_transfer⟩
-  unfold IsLeftCanonical Kraus.IsTP
-  simp [unitTensor]
+  have h1 : ∑ i, star (unitTensor i 0 0) * unitTensor i 0 0 = 1 := by simp [unitTensor]
+  have hNormal := isNormalTensor_of_dim_one unitTensor h1
+  exact (IsPeriodic.one_iff_primitive unitTensor).2
+    ⟨hNormal.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hNormal.primitive_transfer⟩
 
 /-- The target is literally one periodic normalized block with positive weight four. -/
 private noncomputable def refinementScalarCounterexample_irreducibleForm :

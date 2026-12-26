@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.InsertSplit
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
+module
+
+public import TNLean.PEPS.Tensor.Region.InsertSplit
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Algebra.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Grouping the inserted-site blocked weight by the local configuration at `v`
@@ -13,7 +18,7 @@ The blocked-region weight of `insert v R` splits, at a fixed local configuration
 `η` of the inserted site `v`, into the inserted-site tensor `A.component v η`
 times the residual sum over the vertices of `R` constrained to `η` at `v` and to
 `μ` on the crossing edges of `insert v R`
-(arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`).
 
 This file lifts the vertex-product split `prod_region_insert_split` and the
@@ -29,10 +34,12 @@ the residual exactly as the route note's per-vertex relation requires.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1544--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -58,8 +65,8 @@ noncomputable def insertResidual (A : Tensor G d) (R : Finset V) {v : V}
   ∑ ζ ∈ Finset.univ.filter
       (fun ζ : VirtualConfig A =>
         regionBoundaryLabel (G := G) A (insert v R) ζ = μ ∧
-          (fun ie : IncidentEdge G v => ζ ie.1) = η),
-    ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+          (fun ie : IncidentEdge G v => ζ ie.val) = η),
+    ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
       (restrictInsertPhysical (V := V) (d := d) R σ w)
 
 open scoped Classical in
@@ -74,7 +81,7 @@ The inserted-site tensor factor is constant on each `η`-fiber of the constraine
 global sum, so factoring it out of `regionBlockedWeight_insert_eq_sum_split` and
 grouping by `η` gives the inserted-site grouping.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_insert_eq_sum_localConfig (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)
@@ -90,10 +97,10 @@ theorem regionBlockedWeight_insert_eq_sum_localConfig (A : Tensor G d) (R : Fins
   rw [← Finset.sum_fiberwise (Finset.univ.filter
       (fun ζ : VirtualConfig A =>
         regionBoundaryLabel (G := G) A (insert v R) ζ = μ))
-    (fun ζ => (fun ie : IncidentEdge G v => ζ ie.1))
+    (fun ζ => (fun ie : IncidentEdge G v => ζ ie.val))
     (fun ζ =>
-      A.component v (fun ie => ζ ie.1) (σ ⟨v, Finset.mem_insert_self v R⟩) *
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+      A.component v (fun ie => ζ ie.val) (σ ⟨v, Finset.mem_insert_self v R⟩) *
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
           (restrictInsertPhysical (V := V) (d := d) R σ w))]
   refine Finset.sum_congr rfl (fun η _ => ?_)
   -- On the `η`-fiber the inserted-site tensor factor is constant `A.component v η (σ_v)`.
@@ -120,8 +127,8 @@ theorem insertResidual_eq_zero_of_inconsistent (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) (insert v R))
     (η : LocalVirtualConfig A v)
     (g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) g})
-    (hgv : g.1.1.1 = v ∨ g.1.1.2 = v)
-    (hne : μ g ≠ η ⟨g.1, hgv⟩) :
+    (hgv : g.val.val.1 = v ∨ g.val.val.2 = v)
+    (hne : μ g ≠ η ⟨g.val, hgv⟩) :
     insertResidual (G := G) A R μ σ η = 0 := by
   classical
   rw [insertResidual]
@@ -131,8 +138,8 @@ theorem insertResidual_eq_zero_of_inconsistent (A : Tensor G d) (R : Finset V)
   obtain ⟨_, hμ, hη⟩ := hζ
   apply hne
   -- `μ g = ζ g.1` from the crossing-edge label, `η ⟨g.1, hgv⟩ = ζ g.1` from the `v`-incident label.
-  have h1 : μ g = ζ g.1 := by rw [← hμ, regionBoundaryLabel_apply]
-  have h2 : η ⟨g.1, hgv⟩ = ζ g.1 := by rw [← hη]
+  have h1 : μ g = ζ g.val := by rw [← hμ, regionBoundaryLabel_apply]
+  have h2 : η ⟨g.val, hgv⟩ = ζ g.val := by rw [← hη]
   rw [h1, h2]
 
 /-! ### The residual is a refinement of the smaller-region blocked weight
@@ -166,8 +173,8 @@ theorem insertResidual_eq_filter_regionBlockedWeight (A : Tensor G d) (R : Finse
           (fun ζ : VirtualConfig A =>
             regionBoundaryLabel (G := G) A R ζ = boundaryLabelOfInsert (G := G) A R hv μ η ∧
               regionBoundaryLabel (G := G) A (insert v R) ζ = μ ∧
-              (fun ie : IncidentEdge G v => ζ ie.1) = η),
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+              (fun ie : IncidentEdge G v => ζ ie.val) = η),
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
           (restrictInsertPhysical (V := V) (d := d) R σ w) := by
   classical
   rw [insertResidual]
@@ -184,7 +191,7 @@ theorem insertResidual_eq_filter_regionBlockedWeight (A : Tensor G d) (R : Finse
 
 The blocked weight of `R` at the bridge label and the residual sum read the same
 product over the vertices of `R`, which depends on a global virtual configuration
-only through the `R`-incident edges (`regionProd_congr`).  They differ only in
+only through the `R`-incident edges.  They differ only in
 their constraints on the `R`-incident edges' complement: the residual additionally
 pins every `insert v R`-boundary edge that is not `R`-incident (to `μ`), whereas
 the bridge-label blocked weight leaves those edges free.  Grouping the
@@ -211,10 +218,10 @@ omit [Fintype V] [DecidableRel G.Adj] in
 /-- A non-`R`-incident `v`-incident edge is an `insert v R`-boundary edge: its `v`
 endpoint lies in `insert v R` and its other endpoint lies outside `insert v R`. -/
 theorem isRegionBoundaryEdge_insert_of_vIncident_not_regionIncident (R : Finset V)
-    {v : V} {e : Edge G} (hev : e.1.1 = v ∨ e.1.2 = v)
+    {v : V} {e : Edge G} (hev : e.val.1 = v ∨ e.val.2 = v)
     (hnr : ¬ ManyBody.IsRegionIncidentEdge (G := G) R e) :
     ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e := by
-  have := G.ne_of_adj e.2.2
+  have := G.ne_of_adj e.property.2
   simp only [ManyBody.IsRegionBoundaryEdge, ManyBody.IsRegionIncidentEdge, Finset.mem_insert] at *
   grind
 
@@ -226,7 +233,7 @@ nonempty, given by the complement of `insertResidual_eq_zero_of_inconsistent`. -
 def InsertConsistent (A : Tensor G d) (R : Finset V) {v : V}
     (μ : RegionBoundaryConfig (G := G) A (insert v R)) (η : LocalVirtualConfig A v) : Prop :=
   ∀ (g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) g})
-      (hgv : g.1.1.1 = v ∨ g.1.1.2 = v), μ g = η ⟨g.1, hgv⟩
+      (hgv : g.val.val.1 = v ∨ g.val.val.2 = v), μ g = η ⟨g.val, hgv⟩
 
 open scoped Classical in
 /-- Overwrite a global virtual configuration on the `insert v R`-boundary edges away
@@ -249,8 +256,8 @@ noncomputable def insertOuterLegs (A : Tensor G d) (R : Finset V) {v : V}
     (e : {e : Edge G //
         ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e ∧
           ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) →
-      Fin (A.bondDim e.1) :=
-  fun e => ζ e.1
+      Fin (A.bondDim e.val) :=
+  fun e => ζ e.val
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- An `insert v R`-boundary edge that is incident to `R` is a boundary edge of `R`
@@ -259,7 +266,7 @@ theorem isRegionBoundaryEdge_of_insert_regionIncident (R : Finset V)
     {v : V} (hv : v ∉ R) {e : Edge G}
     (hb : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e)
     (hinc : ManyBody.IsRegionIncidentEdge (G := G) R e) :
-    ManyBody.IsRegionBoundaryEdge (G := G) R e ∧ ¬ (e.1.1 = v ∨ e.1.2 = v) := by
+    ManyBody.IsRegionBoundaryEdge (G := G) R e ∧ ¬ (e.val.1 = v ∨ e.val.2 = v) := by
   simp only [ManyBody.IsRegionBoundaryEdge, ManyBody.IsRegionIncidentEdge, Finset.mem_insert] at *
   grind
 
@@ -286,49 +293,49 @@ theorem insertOverwrite_mem_residualFilter (A : Tensor G d) (R : Finset V) {v : 
     (ζ : VirtualConfig A)
     (hζbridge : regionBoundaryLabel (G := G) A R ζ = boundaryLabelOfInsert (G := G) A R hv μ η) :
     regionBoundaryLabel (G := G) A (insert v R) (insertOverwrite (G := G) A R μ ζ) = μ ∧
-      (fun ie : IncidentEdge G v => insertOverwrite (G := G) A R μ ζ ie.1) = η := by
+      (fun ie : IncidentEdge G v => insertOverwrite (G := G) A R μ ζ ie.val) = η := by
   classical
   constructor
   · -- `insert v R`-boundary label is `μ`.
     funext g
     rw [regionBoundaryLabel_apply]
-    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R g.1
+    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R g.val
     · -- `R`-incident boundary edge of `insert v R`: it is `R`-boundary, not `v`-incident,
       -- so the bridge label reads `μ`, and the bridge hypothesis fixes `ζ` to it.
       rw [insertOverwrite_eq_of_regionIncident (G := G) A R μ ζ hinc]
       obtain ⟨hRb, hnv⟩ :=
-        isRegionBoundaryEdge_of_insert_regionIncident (G := G) R hv g.2 hinc
-      have := congrFun hζbridge ⟨g.1, hRb⟩
+        isRegionBoundaryEdge_of_insert_regionIncident (G := G) R hv g.property hinc
+      have := congrFun hζbridge ⟨g.val, hRb⟩
       rw [regionBoundaryLabel_apply, boundaryLabelOfInsert, dite_eq_right hnv] at this
       rw [this]
     · -- non-`R`-incident boundary edge of `insert v R`: a mult-edge, overwrite reads `μ`.
-      rw [insertOverwrite, dite_eq_left ⟨g.2, hinc⟩]
+      rw [insertOverwrite, dite_eq_left ⟨g.property, hinc⟩]
   · -- `v`-incident label is `η`.
     funext ie
-    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R ie.1
+    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R ie.val
     · -- `v`-incident and `R`-incident: it is an `R`-boundary edge labeled `η` by the bridge.
       rw [insertOverwrite_eq_of_regionIncident (G := G) A R μ ζ hinc]
       -- `ie` is incident to `v ∈ insert v R` and `R`-incident, hence `R`-boundary.
-      have hb : ManyBody.IsRegionBoundaryEdge (G := G) R ie.1 := by
-        rcases ie.2 with hev | hev
+      have hb : ManyBody.IsRegionBoundaryEdge (G := G) R ie.val := by
+        rcases ie.property with hev | hev
         · -- `ie.1.1 = v ∉ R`; the other endpoint must be in `R` by incidence.
-          have h1 : ie.1.1.1 ∉ R := by rw [hev]; exact hv
+          have h1 : ie.val.val.1 ∉ R := by rw [hev]; exact hv
           rcases hinc with h | h
           · exact absurd h h1
           · exact Or.inr ⟨h1, h⟩
-        · have h2 : ie.1.1.2 ∉ R := by rw [hev]; exact hv
+        · have h2 : ie.val.val.2 ∉ R := by rw [hev]; exact hv
           rcases hinc with h | h
           · exact Or.inl ⟨h, h2⟩
           · exact absurd h h2
-      have hbr := congrFun hζbridge ⟨ie.1, hb⟩
-      rw [regionBoundaryLabel_apply, boundaryLabelOfInsert, dite_eq_left ie.2] at hbr
+      have hbr := congrFun hζbridge ⟨ie.val, hb⟩
+      rw [regionBoundaryLabel_apply, boundaryLabelOfInsert, dite_eq_left ie.property] at hbr
       -- `boundaryLabelOfInsert` reads `η` at the `v`-incident edge.
       rw [hbr]
     · -- `v`-incident, non-`R`-incident: a mult-edge, overwrite reads `μ`; consistency gives `η`.
-      have hb : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) ie.1 :=
-        isRegionBoundaryEdge_insert_of_vIncident_not_regionIncident (G := G) R ie.2 hinc
+      have hb : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) ie.val :=
+        isRegionBoundaryEdge_insert_of_vIncident_not_regionIncident (G := G) R ie.property hinc
       rw [insertOverwrite, dite_eq_left ⟨hb, hinc⟩]
-      exact hcons ⟨ie.1, hb⟩ ie.2
+      exact hcons ⟨ie.val, hb⟩ ie.property
 
 /-- Reconstruct a configuration in the bridge-filter fiber over a residual configuration
 `ζ'` from its free mult-edge values: the mult-edges read the free values, every other edge
@@ -337,7 +344,7 @@ noncomputable def insertFiberConfig (A : Tensor G d) (R : Finset V) {v : V} (ζ'
     (h : (e : {e : Edge G //
         ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e ∧
           ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) →
-      Fin (A.bondDim e.1)) :
+      Fin (A.bondDim e.val)) :
     VirtualConfig A :=
   fun e =>
     if he : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e ∧
@@ -354,7 +361,7 @@ theorem insertFiber_card (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
     (μ : RegionBoundaryConfig (G := G) A (insert v R)) (η : LocalVirtualConfig A v)
     (ζ' : VirtualConfig A)
     (hζ' : regionBoundaryLabel (G := G) A (insert v R) ζ' = μ ∧
-      (fun ie : IncidentEdge G v => ζ' ie.1) = η) :
+      (fun ie : IncidentEdge G v => ζ' ie.val) = η) :
     (Finset.univ.filter (fun ζ : VirtualConfig A =>
         regionBoundaryLabel (G := G) A R ζ = boundaryLabelOfInsert (G := G) A R hv μ η ∧
           insertOverwrite (G := G) A R μ ζ = ζ')).card =
@@ -363,7 +370,7 @@ theorem insertFiber_card (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
   rw [show insertOuterBondProd (G := G) A R (v := v) =
       (Finset.univ : Finset ((e : {e : Edge G //
         ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) e ∧
-          ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (A.bondDim e.1))).card from ?_]
+          ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (A.bondDim e.val))).card from ?_]
   · refine Finset.card_nbij'
       (insertOuterLegs (G := G) A R) (insertFiberConfig (G := G) A R ζ') ?_ ?_ ?_ ?_
     · intro ζ _; exact Finset.mem_univ _
@@ -375,11 +382,11 @@ theorem insertFiber_card (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
         -- where the reconstruction reads `ζ'`, and `ζ'` has `insert v R`-boundary label `μ`.
         funext g
         rw [regionBoundaryLabel_apply, insertFiberConfig]
-        have hginc : ManyBody.IsRegionIncidentEdge (G := G) R g.1 :=
-          ManyBody.isRegionBoundaryEdge_touches (G := G) R g.2
+        have hginc : ManyBody.IsRegionIncidentEdge (G := G) R g.val :=
+          ManyBody.isRegionBoundaryEdge_touches (G := G) R g.property
         rw [dite_eq_right (fun hc => hc.2 hginc)]
         rw [boundaryLabelOfInsert]
-        by_cases hgv : g.1.1.1 = v ∨ g.1.1.2 = v
+        by_cases hgv : g.val.val.1 = v ∨ g.val.val.2 = v
         · rw [dite_eq_left hgv, ← hζ'.2]
         · rw [dite_eq_right hgv, ← hζ'.1, regionBoundaryLabel_apply]
       · -- The reconstruction overwrites to `ζ'`.
@@ -410,7 +417,7 @@ theorem insertFiber_card (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
     · -- Reading the legs of a reconstruction recovers them.
       intro h _
       funext e
-      simp only [insertOuterLegs, insertFiberConfig, dite_eq_left e.2]
+      simp only [insertOuterLegs, insertFiberConfig, dite_eq_left e.property]
   · rw [Finset.card_univ, Fintype.card_pi]
     simp only [Fintype.card_fin]
     rw [insertOuterBondProd,
@@ -426,10 +433,10 @@ non-`R`-incident edges, which the product over `R` does not read. -/
 theorem regionProd_insertOverwrite (A : Tensor G d) (R : Finset V) {v : V}
     (μ : RegionBoundaryConfig (G := G) A (insert v R))
     (σ : RegionPhysicalConfig (V := V) (d := d) (insert v R)) (ζ : VirtualConfig A) :
-    (∏ w : {w : V // w ∈ R}, A.component w.1
-        (fun ie => insertOverwrite (G := G) A R μ ζ ie.1)
+    (∏ w : {w : V // w ∈ R}, A.component w.val
+        (fun ie => insertOverwrite (G := G) A R μ ζ ie.val)
         (restrictInsertPhysical (V := V) (d := d) R σ w)) =
-      ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
         (restrictInsertPhysical (V := V) (d := d) R σ w) := by
   classical
   apply regionProd_subtype_congr
@@ -448,7 +455,7 @@ blocked weight, so the blocked-weight sum, grouped by overwriting those edges wi
 `insertOuterBondProd` copies of the residual sum.  The multiplicity is bond data alone, hence
 identical for `A` and for the reindexed comparison tensor.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_bridge_eq_smul_insertResidual (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)
@@ -468,8 +475,8 @@ theorem regionBlockedWeight_bridge_eq_smul_insertResidual (A : Tensor G d) (R : 
     (t := Finset.univ.filter (fun ζ' : VirtualConfig A =>
       regionBoundaryLabel (G := G) A R ζ' = boundaryLabelOfInsert (G := G) A R hv μ η ∧
         regionBoundaryLabel (G := G) A (insert v R) ζ' = μ ∧
-        (fun ie : IncidentEdge G v => ζ' ie.1) = η))
-    (f := fun ζ => ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+        (fun ie : IncidentEdge G v => ζ' ie.val) = η))
+    (f := fun ζ => ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
       (restrictInsertPhysical (V := V) (d := d) R σ w))
     (s := Finset.univ.filter (fun ζ : VirtualConfig A =>
       regionBoundaryLabel (G := G) A R ζ = boundaryLabelOfInsert (G := G) A R hv μ η)) ?_]
@@ -481,7 +488,7 @@ theorem regionBlockedWeight_bridge_eq_smul_insertResidual (A : Tensor G d) (R : 
     -- inserted-site multiplicity as count.
     rw [Finset.filter_filter]
     rw [Finset.sum_congr rfl (g := fun _ => ∏ w : {w : V // w ∈ R},
-        A.component w.1 (fun ie => ζ' ie.1)
+        A.component w.val (fun ie => ζ' ie.val)
           (restrictInsertPhysical (V := V) (d := d) R σ w))
       (fun ζ hζ => by
         rw [Finset.mem_filter] at hζ
@@ -502,7 +509,7 @@ theorem regionBlockedWeight_bridge_eq_smul_insertResidual (A : Tensor G d) (R : 
     funext g
     rw [regionBoundaryLabel_apply,
       insertOverwrite_eq_of_regionIncident (G := G) A R μ ζ
-        (ManyBody.isRegionBoundaryEdge_touches (G := G) R g.2)]
+        (ManyBody.isRegionBoundaryEdge_touches (G := G) R g.property)]
     exact congrFun hζ.2 g
 
 /-! ### The inserted-site factorization of the blocked weight
@@ -535,7 +542,7 @@ configurations.  The bond-only multiplicity `insertOuterBondProd` is manifestly 
 `A` and the reindexed comparison tensor, so it cancels in the quotient of the two region
 proportionalities.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem insertOuterBondProd_smul_regionBlockedWeight_insert (A : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R)

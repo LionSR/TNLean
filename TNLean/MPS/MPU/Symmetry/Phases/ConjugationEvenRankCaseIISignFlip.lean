@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
 
 /-!
 # Case II even-rank sign-flip path under complex conjugation
@@ -18,7 +25,14 @@ and `r` are even (`caseIISignFlip_strictlyEquivalent`).
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 namespace MPOTensor
 
@@ -26,25 +40,43 @@ section CaseIISignFlip
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
-private def rPhase (x y : Fin 2) : ℂ := if x = y then -Complex.I else 1
+/-- The phase `-i` on the diagonal and `1` off the diagonal. -/
+def rPhase (x y : Fin 2) : ℂ := if x = y then -Complex.I else 1
 
 private def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
 
 private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 
-private noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The unitary matrix whose columns are the normalized eigenvectors of `σ_y`. -/
+noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • !![1, 1; Complex.I, -Complex.I]
 
-private theorem swapMatrix_comm_kronecker_self {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
-    Matrix.swapMatrix n * (A ⊗ₖ A) = (A ⊗ₖ A) * Matrix.swapMatrix n := by
-  ext ⟨a, b⟩ ⟨c, d⟩
-  simp only [Matrix.mul_apply, Matrix.swapMatrix_apply, Matrix.kroneckerMap_apply,
-    Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single b (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single a (fun y _ hy ↦ by simp [Ne.symm hy]) (by simp),
-    Finset.sum_eq_single d (fun x _ hx ↦ by simp [hx]) (by simp),
-    Finset.sum_eq_single c (fun y _ hy ↦ by simp [hy]) (by simp)]
-  simp [mul_comm]
+private theorem inv_sqrt_two_props : starRingEnd ℂ ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ ∧
+    (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
+  refine ⟨by rw [map_inv₀, Complex.conj_ofReal], ?_⟩
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num), Complex.ofReal_ofNat]
+
+private theorem fin_two_congr {a b c d a' b' c' d' : ℂ} (ha : a = a') (hb : b = b')
+    (hc : c = c') (hd : d = d') : !![a, b; c, d] = !![a', b'; c', d'] := by
+  rw [ha, hb, hc, hd]
+
+private theorem sigmaYUnitary_conj (a b c d : ℂ) :
+    sigmaYUnitaryᴴ * !![a, b; c, d] * sigmaYUnitary =
+      !![(a + Complex.I * b - Complex.I * c + d) / 2, (a - Complex.I * b - Complex.I * c - d) / 2;
+        (a + Complex.I * b + Complex.I * c - d) / 2,
+        (a - Complex.I * b + Complex.I * c + d) / 2] := by
+  have hH : (!![1, 1; Complex.I, -Complex.I] : Matrix (Fin 2) (Fin 2) ℂ)ᴴ =
+      !![1, -Complex.I; 1, Complex.I] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  rw [sigmaYUnitary, Matrix.conjTranspose_smul, hH, Matrix.smul_mul, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul, ← starRingEnd_apply, inv_sqrt_two_props.1, inv_sqrt_two_props.2,
+    Matrix.mul_fin_two, Matrix.mul_fin_two]
+  simp only [Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty, smul_eq_mul]
+  refine fin_two_congr ?_ ?_ ?_ ?_
+  · linear_combination (-d / 2) * Complex.I_mul_I
+  · linear_combination (d / 2) * Complex.I_mul_I
+  · linear_combination (d / 2) * Complex.I_mul_I
+  · linear_combination (-d / 2) * Complex.I_mul_I
 
 private theorem sigmaYUnitary_props :
     sigmaYUnitaryᴴ * sigmaYUnitary = 1 ∧
@@ -59,41 +91,36 @@ private theorem sigmaYUnitary_props :
       Matrix.symplecticOrthogonalR * Matrix.swapMatrix 2 ∧
     Matrix.swapMatrix 2 * (Matrix.symplecticY ⊗ₖ Matrix.symplecticY) =
       (Matrix.symplecticY ⊗ₖ Matrix.symplecticY) * Matrix.swapMatrix 2 := by
-  have h2 : ((Real.sqrt 2 : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := by
-    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  have h2r : starRingEnd ℂ ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by
-    rw [map_inv₀, Complex.conj_ofReal]
   have hUU : sigmaYUnitaryᴴ * sigmaYUnitary = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
+    rw [← Matrix.mul_one sigmaYUnitaryᴴ, Matrix.one_fin_two, sigmaYUnitary_conj]
+    exact fin_two_congr (by ring) (by ring) (by ring) (by ring)
   have hUY : sigmaYUnitaryᴴ * Matrix.symplecticY * sigmaYUnitary =
       Matrix.diagonal ![Complex.I, -Complex.I] := by
+    rw [Matrix.symplecticY, sigmaYUnitary_conj, Matrix.diagonal_fin_two]
+    exact fin_two_congr (by simp) (by simp) (by simp) (by simp)
+  have hUZ : sigmaYUnitaryᴴ * pauliZ * sigmaYUnitary = pauliX := by
+    rw [pauliZ, sigmaYUnitary_conj, pauliX]
+    exact fin_two_congr (by ring) (by ring) (by ring) (by ring)
+  have hstar : sigmaYUnitary.map (starRingEnd ℂ) = pauliZ * sigmaYUnitary := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.symplecticY, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2] <;> ring
-  have hswY := swapMatrix_comm_kronecker_self Matrix.symplecticY
-  refine ⟨hUU, ?_, ?_, ?_, ?_, swapMatrix_comm_kronecker_self sigmaYUnitary, ?_, hswY⟩
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, pauliX, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, pauliX, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
+      simp [sigmaYUnitary, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, inv_sqrt_two_props.1]
+  have hswY := Matrix.swapMatrix_mul_kronecker Matrix.symplecticY Matrix.symplecticY
+  refine ⟨hUU, mul_eq_one_comm.mp hUU, by rw [hstar, ← Matrix.mul_assoc, hUZ], hUZ, ?_,
+    Matrix.swapMatrix_mul_kronecker sigmaYUnitary sigmaYUnitary, ?_, hswY⟩
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       hUU, Matrix.one_kronecker_one, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_kronecker_mul,
       ← Matrix.mul_kronecker_mul, hUY]
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [rPhase, Matrix.kroneckerMap_apply] <;>
-      ring_nf <;> simp [Complex.I_sq] <;> ring
+    rw [Matrix.diagonal_kronecker_diagonal, ← Matrix.diagonal_one, ← Matrix.diagonal_smul,
+      Matrix.diagonal_add, ← Matrix.diagonal_smul]
+    congr 1; funext ⟨a, b⟩; fin_cases a <;> fin_cases b <;>
+      simp [rPhase] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, hswY]
 
-private def regroupLift (hℓ : Even ℓ) (hr : Even r)
+/-- A two-bit matrix acting on the pair of parities of the regrouped labels, with the identity on
+the halves. -/
+def regroupLift (hℓ : Even ℓ) (hr : Even r)
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
   Matrix.reindex (Matrix.evenPairRegroupEquiv hℓ hr).symm (Matrix.evenPairRegroupEquiv hℓ hr).symm
     ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ M)
@@ -144,9 +171,7 @@ theorem sympR_props (hℓ : Even ℓ) (hr : Even r) :
     (sympR hℓ hr).map (starRingEnd ℂ) =
       sympR hℓ hr * (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) ∧
     ((sympR hℓ hr).det = 1 ∨ (sympR hℓ hr).det = -1) := by
-  have hR_symm : Matrix.symplecticOrthogonalRᵀ = Matrix.symplecticOrthogonalR := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [Matrix.symplecticOrthogonalR, Matrix.symplecticY, Matrix.kroneckerMap_apply]
+  have hR_symm := Matrix.symplecticOrthogonalR_transpose_and_conjTranspose.1
   have hRstar : Matrix.symplecticOrthogonalR.map (starRingEnd ℂ) =
       Matrix.symplecticOrthogonalRᴴ := by
     ext i j; simp only [Matrix.map_apply, Matrix.conjTranspose_apply, ← RCLike.star_def]
@@ -175,7 +200,8 @@ theorem sympR_props (hℓ : Even ℓ) (hr : Even r) :
     · exact Or.inl (Even.neg_one_pow he)
     · exact Or.inr (Odd.neg_one_pow ho)
 
-private noncomputable def Usite (hℓ : Even ℓ) (hr : Even r) :
+/-- The local unitary with `σ_y`-diagonalizing factors on both parities. -/
+noncomputable def Usite (hℓ : Even ℓ) (hr : Even r) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
   regroupLift hℓ hr (sigmaYUnitary ⊗ₖ sigmaYUnitary)
 
@@ -187,10 +213,12 @@ private def flipPair (hℓ : Even ℓ) (hr : Even r) : Equiv.Perm (Fin ℓ × Fi
     ((Equiv.swap (0 : Fin 2) 1).prodCongr (Equiv.swap (0 : Fin 2) 1)))).trans
     (Matrix.evenPairRegroupEquiv hℓ hr).symm
 
-private def finZero {n : ℕ} [NeZero n] (hn : Even n) : Fin (n / 2) :=
+/-- The first index of the half of a positive even dimension. -/
+def finZero {n : ℕ} [NeZero n] (hn : Even n) : Fin (n / 2) :=
   ⟨0, by obtain ⟨k, rfl⟩ := hn; have := NeZero.pos (k + k); omega⟩
 
-private def swapBit0 [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r) :
+/-- The exchange of the parities `(0, 1)` and `(1, 0)` at the first pair of half labels. -/
+def swapBit0 [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r) :
     Equiv.Perm (Fin ℓ × Fin r) :=
   Equiv.swap ((Matrix.evenPairRegroupEquiv hℓ hr).symm ((finZero hℓ, finZero hr), (0, 1)))
     ((Matrix.evenPairRegroupEquiv hℓ hr).symm ((finZero hℓ, finZero hr), (1, 0)))
@@ -217,8 +245,9 @@ private theorem regroupLift_pauliX (hℓ : Even ℓ) (hr : Even r) :
     Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
     Option.some.injEq, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply,
     Equiv.symm_apply_eq]
-  fin_cases p21 <;> fin_cases p22 <;> fin_cases q21 <;> fin_cases q22 <;>
-    by_cases h1 : p1 = q1 <;> simp [h1, pauliX]
+  have hX : ∀ a b : Fin 2, pauliX a b = if Equiv.swap (0 : Fin 2) 1 a = b then 1 else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;> simp [pauliX]
+  simp only [hX, ← ite_and, ite_mul, one_mul, zero_mul, Prod.mk.injEq]
 
 private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
     (Usite hℓ hr).IsUnitaryBetween ∧
@@ -235,11 +264,13 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
       ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ, Matrix.mul_apply, Fin.sum_univ_two]
     rw [this, Matrix.one_kronecker_one]
   have hZH : (pauliZ ⊗ₖ pauliZ)ᴴ = pauliZ ⊗ₖ pauliZ := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [pauliZ, Matrix.kroneckerMap_apply]
+    rw [Matrix.conjTranspose_kronecker]; have : pauliZᴴ = pauliZ := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+    rw [this]
   have hZr : (pauliZ ⊗ₖ pauliZ).map (starRingEnd ℂ) = pauliZ ⊗ₖ pauliZ := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [pauliZ, Matrix.kroneckerMap_apply]
+    rw [Matrix.map_star_kronecker]; have : pauliZ.map (starRingEnd ℂ) = pauliZ := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+    rw [this]
   refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
   · rw [Matrix.IsIsometry, Usite, regroupLift_conjTranspose, regroupLift_mul,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUU, Matrix.one_kronecker_one,
@@ -248,7 +279,7 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUU', Matrix.one_kronecker_one,
       regroupLift_one]
   · rw [Usite, regroupLift_conjTranspose, regroupLift_map_star, regroupLift_mul,
-      Matrix.conjTranspose_kronecker, map_star_kronecker, ← Matrix.mul_kronecker_mul, hUs,
+      Matrix.conjTranspose_kronecker, Matrix.map_star_kronecker, ← Matrix.mul_kronecker_mul, hUs,
       regroupLift_pauliX]
   · rw [Usite, caseIIM₁, regroupLift_conjTranspose, regroupLift_mul, regroupLift_mul,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, hUZ,
@@ -335,8 +366,8 @@ private theorem caseIISwapU_comm_regroupLift [NeZero ℓ] [NeZero r] (hℓ : Eve
   rw [Matrix.mul_apply, Fintype.sum_prod_type]
   conv_rhs => rw [Matrix.mul_apply, Fintype.sum_prod_type]
   simp only [Matrix.of_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single p (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single q (fun x _ hx ↦ by simp [hx]) (by simp)]
+  rw [Fintype.sum_eq_single p (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single q (fun x hx ↦ by simp [hx])]
   by_cases hpq : p = q
   · subst hpq; simp only [↓reduceIte, one_mul]
     by_cases h0 : p = (finZero hℓ, finZero hr)
@@ -364,9 +395,8 @@ theorem caseIISwapU_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r
       apply_ite star, star_one, star_zero]
     exact if_congr ⟨fun h ↦ by rw [← h, hinv], fun h ↦ by rw [← h, hinv]⟩ rfl rfl
   have hmul : caseIISwapU hℓ hr * caseIISwapU hℓ hr = 1 := by
-    ext p q; rw [Matrix.mul_apply, Finset.sum_eq_single (swapBit0 hℓ hr p)
-      (fun x _ hx ↦ by simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])
-      (by simp)]
+    ext p q; rw [Matrix.mul_apply, Fintype.sum_eq_single (swapBit0 hℓ hr p)
+      (fun x hx ↦ by simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])]
     simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, hinv, Matrix.one_apply]
   refine ⟨⟨by rw [Matrix.IsIsometry, hH, hmul], by rw [Matrix.IsCoisometry, hH, hmul]⟩, ?_, ?_,
     hmul, hH, caseIISwapU_comm_regroupLift hℓ hr _ sigmaYUnitary_props.2.2.2.2.2.2.1, ?_⟩
@@ -390,7 +420,7 @@ noncomputable def caseIIW0Tensor (hℓ : Even ℓ) (hr : Even r) :
       (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 *
       rPhase (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 ap) (Usite hℓ hr)ᴴ) (Usite hℓ hr)
 
-private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+private theorem caseIIW0Tensor_diagForm (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N = (Matrix.piKronecker fun _ : Fin N ↦ Usite hℓ hr) *
       (Matrix.diagonal fun σ : Fin N → Fin ℓ × Fin r ↦
@@ -438,7 +468,7 @@ private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ
 
 /-- At every positive chain length `N`, `caseIIW0Tensor hℓ hr` generates a real unitary MPO equal to
 the shifted `sympR hr hℓ` tensor power times the unshifted `sympR hℓ hr` tensor power. -/
-theorem caseIIW0Tensor_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+theorem caseIIW0Tensor_props (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N ∈ Matrix.unitaryGroup _ ℂ ∧
     (mpo (caseIIW0Tensor hℓ hr) N).map (starRingEnd ℂ) = mpo (caseIIW0Tensor hℓ hr) N ∧
@@ -528,12 +558,22 @@ theorem caseIIW0Tensor_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Eve
       congr 2; congr 1; funext σ; rw [← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun _ _ ↦ mul_comm _ _
 
-private def caseIIWeight (c : Bool) (sa sb ap satp : Fin 2) : ℂ :=
+/-- The exponent `k` of the weight `i ^ k` in `caseIIWeight`. -/
+private def caseIIExponent (c : Bool) (sa sb ap satp : Fin 2) : ℕ :=
   let sat := if c then sb else sa
   let sbt := if c then sa else sb
   let tSym := xor (xor (decide (sb = 1 ∧ ap = 1)) (decide (sbt = 1 ∧ satp = 1)))
     (xor (decide (sa = 1 ∧ sat = 0)) (decide (ap = 1 ∧ satp = 0)))
-  if tSym then (if sa = 0 then Complex.I else -Complex.I) else 1
+  if tSym then (if sa = 0 then 1 else 3) else 0
+
+private def caseIIWeight (c : Bool) (sa sb ap satp : Fin 2) : ℂ :=
+  Complex.I ^ caseIIExponent c sa sb ap satp
+
+private theorem star_I_pow (k : ℕ) : star (Complex.I ^ k) = Complex.I ^ (3 * k) := by
+  rw [star_pow, pow_mul, Complex.I_pow_three]; simp
+
+private theorem I_pow_congr {j k : ℕ} (h : j % 4 = k % 4) : Complex.I ^ j = Complex.I ^ k := by
+  rw [Complex.I_pow_eq_pow_mod, h, ← Complex.I_pow_eq_pow_mod]
 
 private theorem caseIIWeight_props (c : Bool) (sa sb ap satp : Fin 2) :
     let sw := Equiv.swap (0 : Fin 2) 1
@@ -544,8 +584,28 @@ private theorem caseIIWeight_props (c : Bool) (sa sb ap satp : Fin 2) :
     star (caseIIWeight c (sw sa) (sw sb) (sw ap) (sw satp)) = caseIIWeight c sa sb ap satp ∧
     caseIIWeight c sa sb ap satp * star (caseIIWeight c (sw sa) (sw sb) (sw ap) (sw satp)) =
       rPhase sb ap * star (rPhase sbt satp) * (star (phi sa sat) * phi ap satp) := by
-  cases c <;> fin_cases sa <;> fin_cases sb <;> fin_cases ap <;> fin_cases satp <;>
-    simp [caseIIWeight, rPhase]
+  have hr (a b : Fin 2) : rPhase a b = Complex.I ^ (if a = b then 3 else 0) := by
+    unfold rPhase; split_ifs <;> simp
+  have hphi (a s : Fin 2) :
+      (if a = s then 1 else Complex.I) = Complex.I ^ (if a = s then 0 else 1) := by
+    split_ifs <;> simp
+  dsimp only [caseIIWeight]
+  simp only [hr, hphi, star_I_pow, ← pow_add]
+  refine ⟨(I_pow_congr (k := 0) (by omega)).trans (pow_zero _), I_pow_congr ?_, I_pow_congr ?_⟩
+  · revert c sa sb ap satp; decide
+  · revert c sa sb ap satp; decide
+
+private theorem continuous_braRightMul_matrix {T β : Type*} [TopologicalSpace T] [Fintype β] {D : ℕ}
+    (A : MPTensor (β × β) (Fin D)) {M : T → Matrix β β ℂ} (hM : Continuous M) :
+    Continuous fun t ↦ braRightMul A (M t) :=
+  continuous_pi fun p ↦ continuous_finsetSum _ fun k _ ↦
+    (hM.matrix_elem k p.2).smul continuous_const
+
+private theorem continuous_ketLeftMul_matrix {T β : Type*} [TopologicalSpace T] [Fintype β] {D : ℕ}
+    (A : MPTensor (β × β) (Fin D)) {M : T → Matrix β β ℂ} (hM : Continuous M) :
+    Continuous fun t ↦ ketLeftMul A (M t) :=
+  continuous_pi fun p ↦ continuous_finsetSum _ fun k _ ↦
+    (hM.matrix_elem p.1 k).smul continuous_const
 
 /-- **Case II bond-16 real commutator path.** For even `ℓ, r > 0`, there is a continuous path of
 real unitary MPO tensors of bond dimension `16` joining `1` to the commutator
@@ -599,15 +659,15 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       simpa using congrArg star (caseIIWeight_props (cOf (σ x)) (e (σ x)).2.1 (e (σ x)).2.2
         (e (σ (x + 1))).2.1 (e (swapBit0 hℓ hr (σ (x + 1)))).2.1).2.1)
   obtain ⟨γM, hγM⟩ := Matrix.IsUnitaryBetween.joinedIn_real_of_det_eq (Equiv.refl _)
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)) hM₁u
+    Matrix.isUnitaryBetween_one hM₁u
     (Matrix.map_one _ (map_zero _) (map_one _)) hM₁r (by simpa using hM₁det.symm)
   let C : unitInterval → MPTensor ((Fin ℓ × Fin r) × (Fin ℓ × Fin r)) (Fin (4 * 4)) := fun t ↦
     mulTensor (braRightMul Acomp (γM t)) (braRightMul Abar (γM t)ᴴ)
   have hMH : Continuous (fun t ↦ (γM t)ᴴ) := continuous_pi fun i ↦ continuous_pi fun j ↦
     Complex.continuous_conj.comp ((continuous_apply i).comp
       ((continuous_apply j).comp γM.continuous))
-  refine ⟨C, continuous_mulTensor (by unfold braRightMul; fun_prop)
-      (by unfold braRightMul; fun_prop),
+  refine ⟨C, continuous_mulTensor (continuous_braRightMul_matrix Acomp γM.continuous)
+      (continuous_braRightMul_matrix Abar hMH),
     fun t N hN ↦ by
       have : NeZero N := ⟨hN.ne'⟩
       exact commutator_mpo_real_unitary Acomp Abar (γM t) N (hA N).2 (hAb N).2 (hγM t).1 (hγM t).2,
@@ -621,7 +681,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul,
         show Usite hℓ hr * (Usite hℓ hr)ᴴ = 1 from hUu.2, Matrix.piKronecker_one]
     rw [show C 0 = mulTensor (braRightMul Acomp 1) (braRightMul Abar 1) by simp [C, γM.source],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul,
       Matrix.piKronecker_one, Matrix.mul_one, Matrix.mul_one, (hA N).1, (hAb N).1]
     calc _ = PU * ((Matrix.diagonal fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))) * (PUᴴ * PU) *
             (Matrix.diagonal fun σ ↦ ∏ x : Fin N, star (w (σ x) (idx (σ (x + 1)))))) * PUᴴ := by
@@ -662,7 +722,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
         _ = _ := by rw [hPUsD]
     rw [show C 1 = mulTensor (braRightMul Acomp (caseIIM₁ hℓ hr))
         (braRightMul Abar (caseIIM₁ hℓ hr)ᴴ) by simp [C, γM.target],
-      mpo_mulTensor, mpo_braRightMul_piKronecker, mpo_braRightMul_piKronecker, hM₁H, (hA N).1,
+      mpo_mulTensor, mpo_braRightMul, mpo_braRightMul, hM₁H, (hA N).1,
       (hAb N).1, (caseIIW0Tensor_diagForm hℓ hr N).1, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.diagonal_conjTranspose]
     let dA : (Fin N → Fin ℓ × Fin r) → ℂ := fun σ ↦ ∏ x : Fin N, w (σ x) (idx (σ (x + 1)))
@@ -707,10 +767,12 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [hw_fl]
       have hsat : (if cOf (σ x) then (e (σ x)).2.2 else (e (σ x)).2.1) =
           (e (swapBit0 hℓ hr (σ x))).2.1 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have hsbt : (if cOf (σ x) then (e (σ x)).2.1 else (e (σ x)).2.2) =
           (e (swapBit0 hℓ hr (σ x))).2.2 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have h3 := (caseIIWeight_props (cOf (σ x)) (e (σ x)).2.1 (e (σ x)).2.2
         (e (σ (x + 1))).2.1 (e (swapBit0 hℓ hr (σ (x + 1)))).2.1).2.2
       simp only [w, idx, Equiv.symm_apply_apply]; rw [h3, hsat, hsbt]
@@ -845,7 +907,7 @@ theorem caseIISignFlip_strictlyEquivalent [Nonempty α] [NeZero ℓ] [NeZero r]
     strictlyEquivalentUnderSymmetry_of_mpo_path (fun _ hN ↦ hN) hRaCF.isMPUCanonicalForm
       hRbCF.isMPUCanonicalForm L1b
       (continuous_twoSiteSandwich e uT (continuous_const.matrix_mul γV.continuous)
-        (by unfold ketLeftMul; fun_prop))
+        (continuous_ketLeftMul_matrix _ γU.continuous))
       (fun t ↦ (hL1b_ok t).1) (fun t ↦ (hL1b_ok t).2)
       (fun N hN ↦ by
         have : NeZero N := ⟨hN.ne'⟩; rw [hRa_mpo N hN]

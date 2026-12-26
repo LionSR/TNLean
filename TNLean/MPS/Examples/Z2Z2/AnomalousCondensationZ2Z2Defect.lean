@@ -3,13 +3,16 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import TNLean.MPS.Operator.Product.DirectSum
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
 import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Operator.Product.DirectSum
-import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the condensation defect and its stacked compression
@@ -53,8 +56,8 @@ data of the companion files.
 The word-trace identities that turn each pair-block compression datum into a periodic fusion
 rule (`MPOTensor.mpo_mul_eq_of_forall_trace_evalWord`,
 `MPOTensor.mpo_eq_pow_smul_of_forall_trace_evalWord`, and
-`MPSTensor.trace_evalWord_smul`) are general MPO/MPS infrastructure with no reference to this
-example, and live in `TNLean.MPS.Operator.PairAlphabet`.
+`MPSTensor.trace_evalWord_smul`) are general facts about MPOs and MPS that do not refer to this
+example, and are proved in `TNLean.MPS.Operator.PairAlphabet`.
 
 ## Main results
 
@@ -85,6 +88,8 @@ The fusion signs, the defect identity and the stacked compression datum were fir
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

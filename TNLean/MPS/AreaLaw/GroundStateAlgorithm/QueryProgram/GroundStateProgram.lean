@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The ground-state program
@@ -14,9 +19,9 @@ The algorithm of Landau, Vazirani and Vidick, as a program over the linear-algeb
 pad the chain by `2 R²` sites with a penalty on the padding, run the sweep on the padded
 chain, read the final family on the original chain, and return a unit vector of least
 energy in its span, the leading eigenvector of the final convex program. Run with any valid
-oracle (and in particular the honest oracle), the output is a unit matrix product state of
-polynomial bond dimension whose overlap with the ground state is at least `1 - 4 L / (R² Δ)`,
-for every ground pair with gap `Δ`, and every query issued along the run is bond-bounded.
+oracle, the output is a unit matrix product state of polynomial bond dimension whose overlap
+with the ground state is at least `1 - 4 L / (R² Δ)`, for every ground pair with gap `Δ`, and
+every query issued along the run is bond-bounded.
 
 The padding replaces the paper's final error-reduction step at precision `c_ε / (n p(n))`
 (lines 669--671): the sweep on the padded chain at its fixed precision gives a vector of the
@@ -33,6 +38,8 @@ bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, proof of Theorem 1, lines 652--678.
 -/
+
+@[expose] public section
 
 open ManyBody (interval IsGapped groundSpace)
 
@@ -66,31 +73,6 @@ noncomputable def groundStateProgram {L : ℕ} (hq : 2 ≤ q)
       (S.image fun w ↦
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (leftConfigOfFinEquiv (q := q) hi)).symm w))
 
-/-- With the honest oracle, the program returns the chosen energy minimizer over the final
-family of the padded sweep, read on the original chain. -/
-theorem eval_groundStateProgram {L : ℕ} (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
-    (Delta : ℝ) (R : ℕ) :
-    let N := L + 2 * R ^ 2
-    let hi : L ≤ N := Nat.le_add_right _ _
-    let z : Fin q := ⟨0, by omega⟩
-    FreeM.eval honestOracle (groundStateProgram hq Φ h0 h1 Delta R) =
-      open Classical in
-      energyMinimizer Φ.hamiltonian
-        ((lvvSweep hq (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
-          (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
-            fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
-          (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
-            fun _ ↦ ManyBody.siteBasisPenalty_le_one z) (min Delta 1) L).image
-          fun w ↦
-            (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-              (leftConfigOfFinEquiv (q := q) hi)).symm w) := by
-  intro N hi z
-  simp only [groundStateProgram, FreeM.eval_bind, FreeM.eval_lift, eval_sweepProgram,
-    honestOracle_energyMinimizer]
-  rfl
-
 /-- A unit vector within squared distance `2 δ` of a unit vector has overlap at least
 `1 - δ` with it. -/
 theorem one_sub_le_norm_inner_of_norm_sub_sq_le {E : Type*} [NormedAddCommGroup E]
@@ -98,7 +80,7 @@ theorem one_sub_le_norm_inner_of_norm_sub_sq_le {E : Type*} [NormedAddCommGroup 
     (hxy : ‖x - y‖ ^ 2 ≤ 2 * δ) : 1 - δ ≤ ‖⟪y, x⟫_ℂ‖ := by
   have h := norm_sub_sq (𝕜 := ℂ) x y
   rw [hx, hy] at h
-  have hre : 1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := by nlinarith
+  have hre : 1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := by linarith
   calc
     1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := hre
     _ ≤ ‖⟪x, y⟫_ℂ‖ := RCLike.re_le_norm _
@@ -225,12 +207,11 @@ theorem groundStateProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 
   rw [← hψ] at hψnorm hbound hψmps
   refine ⟨hψnorm, le_trans ?_ hbound, hψmps⟩
   -- `8 L δ / Δ ≤ 4 L / (R² Δ)` since `δ ≤ 1 / (2 R²)`.
-  have hR2 : (0 : ℝ) < (R : ℝ) ^ 2 := by positivity
   have hNR : 2 * (R : ℝ) ^ 2 ≤ N := by exact_mod_cast (show 2 * R ^ 2 ≤ N from Nat.le_add_left _ _)
   have hc1 : lvvSuccessiveError (min Delta 1) ≤ 1 := (lvvSuccessiveError_min_lt_one hDelta).le
   have hδle : δ ≤ 1 / (2 * (R : ℝ) ^ 2) := by
     rw [hδdef, div_le_div_iff₀ hNreal (by positivity)]
-    nlinarith [lvvSuccessiveError_pos hg]
+    nlinarith only [hNR, hc1]
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have : 8 * L * δ / Delta ≤ 4 * L / (R ^ 2 * Delta) := by
     rw [div_le_div_iff₀ hDelta (by positivity)]
@@ -238,27 +219,6 @@ theorem groundStateProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 
         ≤ 8 * L * (1 / (2 * (R : ℝ) ^ 2)) * (R ^ 2 * Delta) := by gcongr
       _ = 4 * L * Delta := by field_simp; ring
   linarith
-
-/-- **The ground-state program finds the ground state** (LVV13, Theorem 1, the approximation
-part). For every ground pair with gap `Δ > 0` and every `R ≥ 1`, the output of the program
-with the honest oracle is a unit vector with overlap at least `1 - 4 L / (R² Δ)` with the
-ground state, and an open-boundary matrix product state whose bond dimension is bounded by
-the cardinality budget times the bond budget of the sweep on the padded chain. LVV13,
-`algo53.tex`, lines 213--216 and 652--678. -/
-theorem groundStateProgram_spec {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
-    {Delta : ℝ} (hDelta : 0 < Delta) {R : ℕ} (hR : 1 ≤ R)
-    (E : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q))
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E Delta)
-    (hspan : groundSpace Φ.hamiltonian E = Submodule.span ℂ {Γ}) :
-    let N := L + 2 * R ^ 2
-    let ψ := FreeM.eval honestOracle (groundStateProgram hq Φ h0 h1 Delta R)
-    ‖ψ‖ = 1 ∧ 1 - 4 * L / (R ^ 2 * Delta) ≤ ‖⟪Γ, ψ⟫_ℂ‖ ∧
-      IsOpenMPS L q (lvvSuccessiveCardBound q (min Delta 1) N *
-        max 1 (lvvSuccessiveBondBound q (min Delta 1) N)) (fun x ↦ ψ x) :=
-  groundStateProgram_spec_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hDelta hR E Γ hΩ hgap
-    hspan
 
 /-- Under every valid oracle, every query issued by the ground-state program is
 bond-bounded. -/
@@ -282,13 +242,5 @@ theorem forallQueries_isBondBounded_groundStateProgram_of_valid (hv : IsValidOra
   split_ifs at hmps
   · exact hmps.mono (by simp)
   · exact hmps
-
-/-- With the honest oracle, every query issued by the ground-state program is bond-bounded. -/
-theorem forallQueries_isBondBounded_groundStateProgram {L : ℕ} (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
-    {Delta : ℝ} (hDelta : 0 < Delta) (R : ℕ) :
-    ForallQueries honestOracle IsBondBounded (groundStateProgram hq Φ h0 h1 Delta R) :=
-  forallQueries_isBondBounded_groundStateProgram_of_valid isValidOracle_honestOracle hq Φ h0 h1
-    hDelta R
 
 end TNLean.MPS.AreaLaw

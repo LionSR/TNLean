@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Rat.BigOperators
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # A positive Markov matrix with a nonzero nilpotent remainder
@@ -24,6 +25,8 @@ These matrix identities alone do not assert a counterexample to the source's
 physical ground-space projection estimate. That requires a separate construction
 of the tensor and its physical projections.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.FNWDimensionConstant
 
@@ -56,22 +59,17 @@ def squareMatrix : Matrix (Fin 4) (Fin 4) ℚ := fun i j ↦
 theorem markovMatrix_pow_two :
     markovMatrix ^ 2 = squareMatrix := by
   rw [pow_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [pow_succ, Matrix.mul_apply, Fin.sum_univ_succ, markovMatrix, squareMatrix,
-      hadamardU, hadamardV, hadamardW]
+  decide +kernel
 
 /-- The transition matrix reaches the uniform matrix after three steps. -/
 theorem markovMatrix_pow_three : markovMatrix ^ 3 = uniformMatrix := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, markovMatrix_pow_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [pow_succ, Matrix.mul_apply, Fin.sum_univ_succ, markovMatrix, squareMatrix,
-      uniformMatrix, hadamardU, hadamardV, hadamardW]
+  decide +kernel
 
 /-- Every transition probability is strictly positive. -/
 theorem markovMatrix_pos : ∀ i j, 0 < markovMatrix i j := by
-  norm_num [Fin.forall_fin_succ, markovMatrix, hadamardU, hadamardV, hadamardW]
+  unfold markovMatrix
+  decide +kernel
 
 /-- Row and column sums and the two Hadamard directions annihilated by the matrix. -/
 theorem markovMatrix_sum_identities :
@@ -80,8 +78,7 @@ theorem markovMatrix_sum_identities :
     (∀ i, ∑ j, markovMatrix i j * hadamardU j = 0) ∧
     (∀ j, ∑ i, hadamardW i * markovMatrix i j = 0) ∧
     (∀ i, hadamardU i ^ 2 = 1) ∧ (∀ i, hadamardW i ^ 2 = 1) := by
-  norm_num [Fin.forall_fin_succ, Fin.sum_univ_succ, markovMatrix,
-    hadamardU, hadamardV, hadamardW]
+  decide +kernel
 
 /-- The same transition probabilities, regarded as real numbers. -/
 def realMarkovMatrix : Matrix (Fin 4) (Fin 4) ℝ := fun i j ↦ markovMatrix i j
@@ -144,6 +141,31 @@ theorem realMarkovMatrix_pow_three (i j : Fin 4) :
   rw [← map_pow, markovMatrix_pow_three]
   norm_num [uniformMatrix]
 
+/-- Sixteen times the transition matrix, with integer entries. -/
+private def scaledMatrix : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![6, 2, 4, 4; 4, 4, 6, 2; 4, 4, 2, 6; 2, 6, 4, 4]
+
+/-- The first Hadamard direction with integer entries. -/
+private def intHadamardU : Fin 4 → ℤ := ![1, 1, -1, -1]
+
+/-- The third Hadamard direction with integer entries. -/
+private def intHadamardW : Fin 4 → ℤ := ![1, -1, -1, 1]
+
+private theorem markovMatrix_eq_scaled :
+    (∀ i j, markovMatrix i j = (scaledMatrix i j : ℚ) / 16) ∧
+    (∀ i, hadamardU i = (intHadamardU i : ℚ)) ∧ ∀ i, hadamardW i = (intHadamardW i : ℚ) := by
+  unfold markovMatrix scaledMatrix
+  decide +kernel
+
+private theorem scaledMatrix_path_sums :
+    (∀ a f, ∑ b, ∑ c, ∑ e, scaledMatrix a b * scaledMatrix b c *
+      scaledMatrix c e * scaledMatrix e f = 16384) ∧
+    (∀ a f, ∑ b, ∑ c, ∑ e, intHadamardU b *
+      (scaledMatrix a b * scaledMatrix b c * scaledMatrix c e * scaledMatrix e f) = 0) ∧
+    (∀ a f, ∑ b, ∑ c, ∑ e, intHadamardU b * intHadamardW e *
+      (scaledMatrix a b * scaledMatrix b c * scaledMatrix c e * scaledMatrix e f) = 1024) := by
+  decide +kernel
+
 private theorem markovMatrix_path_sums :
     (∀ a f, ∑ b, ∑ c, ∑ e, markovMatrix a b * markovMatrix b c *
       markovMatrix c e * markovMatrix e f = 1 / 4) ∧
@@ -151,7 +173,21 @@ private theorem markovMatrix_path_sums :
       (markovMatrix a b * markovMatrix b c * markovMatrix c e * markovMatrix e f) = 0) ∧
     (∀ a f, ∑ b, ∑ c, ∑ e, hadamardU b * hadamardW e *
       (markovMatrix a b * markovMatrix b c * markovMatrix c e * markovMatrix e f) = 1 / 64) := by
-  decide +kernel
+  obtain ⟨hP, hU, hW⟩ := markovMatrix_eq_scaled
+  obtain ⟨h1, h2, h3⟩ := scaledMatrix_path_sums
+  have h (a b c e f : Fin 4) : markovMatrix a b * markovMatrix b c * markovMatrix c e *
+      markovMatrix e f = ((scaledMatrix a b * scaledMatrix b c * scaledMatrix c e *
+        scaledMatrix e f : ℤ) : ℚ) / 65536 := by
+    simp only [hP, Int.cast_mul]
+    ring
+  simp only [h, hU, hW, mul_div_assoc', ← Finset.sum_div]
+  refine ⟨fun a f ↦ ?_, fun a f ↦ ?_, fun a f ↦ ?_⟩
+  · rw [div_eq_div_iff (by norm_num) (by norm_num)]
+    exact_mod_cast congrArg (· * 4) (h1 a f)
+  · rw [div_eq_zero_iff]
+    exact Or.inl (by exact_mod_cast h2 a f)
+  · rw [div_eq_div_iff (by norm_num) (by norm_num)]
+    exact_mod_cast congrArg (· * 64) (h3 a f)
 
 /-- The total weight of four-step paths with prescribed endpoints. -/
 theorem realMarkovMatrix_path_sum (a f : Fin 4) :
@@ -195,14 +231,8 @@ def remainderMatrix : Matrix (Fin 4) (Fin 4) ℚ := markovMatrix - uniformMatrix
 
 /-- The nonconstant remainder has nilpotency index exactly three. -/
 theorem remainderMatrix_nilpotent : remainderMatrix ^ 3 = 0 ∧ remainderMatrix ^ 2 ≠ 0 := by
-  constructor
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [pow_succ, Matrix.mul_apply, Fin.sum_univ_succ, remainderMatrix,
-        markovMatrix, uniformMatrix, hadamardU, hadamardV, hadamardW]
-  · intro h
-    have hentry := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℚ ↦ M 0 0) h
-    norm_num [pow_succ, Matrix.mul_apply, Fin.sum_univ_succ, remainderMatrix,
-      markovMatrix, uniformMatrix, hadamardU, hadamardV, hadamardW] at hentry
+  rw [show remainderMatrix ^ 3 = remainderMatrix * (remainderMatrix * remainderMatrix) by
+    rw [pow_succ', pow_two], pow_two]
+  decide +kernel
 
 end MPSTensor.FNWDimensionConstant

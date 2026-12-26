@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
-import TNLean.PEPS.ParentHamiltonian.Filtered.Local
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
 
 /-!
 # The filtered Bell ground space
@@ -13,6 +15,8 @@ Ge, Molnár and Cirac, [arXiv:1508.00570v2](https://arxiv.org/pdf/1508.00570),
 Eqs. (3), (5), (6). The amplitudes on the unpaired sites parametrize the entire
 ground space, including the case of no free sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,29 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 
 /-!
 # Fundamental Theorem for normal PEPS
 
 This file assembles the region-level ingredients for the normal PEPS Fundamental
-Theorem (arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Theorem (arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`).
 
-The injective Fundamental Theorem (`TNLean.PEPS.fundamentalTheorem_PEPS`) compares
-a single vertex against its complement. The normal theorem replaces the single
-vertex by an arbitrary injective region: blocking the lattice into three injective
-regions around every edge, and comparing two one-site-different injective regions
-with injective complements. The region-level insertion machinery
-(`regionInsertedCoeff`, `regionTwoBlock`, `regionComplementTwoBlock`,
-`sameTwoBlockInsertions_of_regionInsertedCoeff_eq`) plays the role that the
-edge-centred insertion chain plays in the injective case.
+Blocking the lattice into three injective regions around every edge gives the edge gauges, and
+two one-site-different injective regions with injective complements give the vertex scalars. An
+injective PEPS is the case in which the regions are single vertices.
 
 This file supplies `regionInsertedCoeff_identity`, the identity-insertion formula
-at a boundary edge of a region, the region analogue of `edgeInsertedCoeff_identity`.
+at a boundary edge of a region.
 The map `assembleRegionσ`, which glues a physical configuration on a region to one
 on its complement, lives in `TNLean.PEPS.Tensor.Region.RegionConfigSplit`.
 
@@ -38,10 +34,12 @@ about the tensor and its regions, in `TNLean/PEPS/Tensor/Region/ConfigurationCal
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, theorem
+  pair states generating the same state*, arXiv:1804.04964, Section 4, theorem
   labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -53,33 +51,13 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
-/-! ### Region/complement decomposition of the closed state coefficient
-
-The closed state coefficient splits at an arbitrary region `R`, as a contraction
-of the blocked-region weight on `R` against the blocked-region weight on the set
-complement `univ \ R`, summed over the boundary configuration on the edges
-crossing the boundary of `R`. This is the region analogue of
-`stateCoeff_eq_vertexComplement`, where the single vertex `v` is replaced by the
-region `R` and its complement `V \ {v}` by `univ \ R`. -/
-
-omit [Fintype V] in
-/-- The vertex product over `R` reads a global virtual configuration only through
-its `R`-incident edges. -/
-theorem regionProd_congr {A : Tensor G d} (R : Finset V) (σ : V → Fin d)
-    {ζ ζ' : VirtualConfig A}
-    (h : ∀ e : Edge G, ManyBody.IsRegionIncidentEdge (G := G) R e → ζ e = ζ' e) :
-    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w.val)) =
-      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ' ie.val) (σ w.val) := by
-  exact regionProd_subtype_congr R (fun w => σ w.val) h
-
 /-! ### Identity insertion on a region boundary edge
 
 Inserting the identity matrix on a boundary edge `f` of `R` collapses the doubled
 boundary-configuration sum of `regionInsertedCoeff` to its diagonal: the identity
 forces the two endpoint values on `f` to agree, and `SameAwayFromBond` forces
 agreement on every other boundary bond, so the two boundary configurations
-coincide. The result is the single-sum region/complement contraction. This is the
-region analogue of `edgeInsertedCoeff_identity`. -/
+coincide. The result is the single-sum region/complement contraction. -/
 
 open scoped Classical in
 /-- **Identity region insertion.** Inserting the identity matrix on a boundary
@@ -122,47 +100,6 @@ theorem regionInsertedCoeff_identity (A : Tensor G d) (R : Finset V)
     · rfl
   · intro hμ; exact absurd (Finset.mem_univ μ) hμ
 
-/-! ### Vertex-injective specialization of the normal Fundamental Theorem
-
-The general normal theorem of arXiv:1804.04964, Section 3 (theorem labelled
-`normal`, lines 1576--1583) replaces single-vertex injectivity by region
-injectivity: blocking into three injective regions around every edge and
-comparing one-site-different injective regions with injective complements. The
-per-edge gauge in that setting comes from applying the source insertion-algebra
-isomorphism (`lem:inj_isomorph`) to the *blocked-region* three-site chain, which
-requires a region-level Skolem--Noether step that is not yet formalized
-(remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
-
-The statement below records the vertex-injective specialization. When the two
-tensors are already vertex injective, the injective Fundamental Theorem
-(`fundamentalTheorem_PEPS`) supplies the gauge directly, so the normal blocking
-hypotheses are not used in the proof; they document the normal framing of the
-hypothesis bundle. -/
-
-/-- **Vertex-injective specialization of the normal-PEPS Fundamental Theorem.**
-
-For injective PEPS tensors `A`, `B` (`Tensor.IsInjective`) on a connected
-graph, if `A` satisfies the normal blocking hypotheses and the two tensors
-generate the same state, then their defining tensors are gauge equivalent.
-
-**Scope restriction (vertex injectivity):** This is the vertex-injective
-specialization of the general normal theorem of arXiv:1804.04964, Section 3
-(theorem labelled `normal`, lines 1576--1583 of
-`Papers/1804.04964/paper_normal.tex`). The general theorem assumes only region
-injectivity (blocking into three injective regions around every edge, and
-one-site-different injective regions with injective complements), not
-single-vertex injectivity. Under vertex injectivity the gauge follows from the
-injective Fundamental Theorem `fundamentalTheorem_PEPS`. The region-injective
-comparison is `TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars`.
-See `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
-theorem fundamentalTheorem_normalPEPS_of_vertexInjective (A B : Tensor G d)
-    (hA : A.IsInjective) (hB : B.IsInjective)
-    (hAB : SameState A B)
-    (hconn : G.Connected)
-    (_h : NormalPEPSBlockingHypotheses (regionInjectivityDataOf (G := G) A) G) :
-    GaugeEquiv A B :=
-  fundamentalTheorem_PEPS A B hA hB hAB hconn
-
 /-! ### The boundary-agreement form of the identity region insertion
 
 Summing the product of the blocked-region weight on `R` against the blocked-region
@@ -188,52 +125,8 @@ theorem regionInsertedCoeff_identity_eq_doubleSum (A : Tensor G d) (R : Finset V
         (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) *
           ∏ w : {w : V // w ∈ Finset.univ \ R},
             A.component w.val (fun ie => p.2 ie.val) (τ w) := by
-  classical
-  rw [regionInsertedCoeff_identity]
-  -- Expand each blocked-region weight as a filtered sum over global configurations.
-  simp only [regionBlockedWeight]
-  -- Distribute the products of filtered sums and identify the combined filter.
-  rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
-        (∑ ζ ∈ Finset.univ.filter
-            (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-          ∑ ξ ∈ Finset.univ.filter
-            (fun ξ : VirtualConfig A =>
-              regionBoundaryLabel (G := G) A (Finset.univ \ R) ξ =
-                regionComplementBoundaryConfig (G := G) A R μ),
-            ∏ w : {w : V // w ∈ Finset.univ \ R},
-              A.component w.val (fun ie => ξ ie.val) (τ w)) =
-      ∑ μ : RegionBoundaryConfig (G := G) A R,
-        ∑ ζ ∈ Finset.univ.filter
-            (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∑ ξ ∈ Finset.univ.filter
-            (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = μ),
-            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-              ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
-  · -- Reindex the triple sum (μ, ζ, ξ) onto the boundary-agreement pair sum.
-    simp only [Finset.sum_filter]
-    rw [Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun ζ _ => ?_)
-    rw [Finset.sum_eq_single (regionBoundaryLabel (G := G) A R ζ)]
-    · rw [ite_eq_left rfl]
-      refine Finset.sum_congr rfl (fun ξ _ => ?_)
-      by_cases heq : regionBoundaryLabel (G := G) A R ζ = regionBoundaryLabel (G := G) A R ξ
-      · rw [ite_eq_left heq.symm, ite_eq_left heq]
-      · rw [ite_eq_right (fun h => heq h.symm), ite_eq_right heq]
-    · intro μ _ hμ
-      rw [ite_eq_right (fun h => hμ h.symm)]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · -- The complement filter matches the region filter after the boundary-edge identification,
-    -- and the product of sums is the doubled sum.
-    refine Finset.sum_congr rfl (fun μ _ => ?_)
-    rw [Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl (fun ζ _ => ?_)
-    refine Finset.sum_congr ?_ (fun ξ _ => rfl)
-    ext ξ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact regionBoundaryLabel_compl_eq_iff (G := G) A R μ ξ
+  rw [regionInsertedCoeff_identity, sum_regionBlockedWeight_mul_complement,
+    stateCoeff_eq_regionComplement]
 
 open scoped Classical in
 /-- **Identity insertion reads the closed state coefficient.** Inserting the

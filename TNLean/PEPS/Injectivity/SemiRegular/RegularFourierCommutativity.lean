@@ -3,7 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularBondDimension
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Strict dimension reduction and noncommutativity
@@ -25,6 +35,8 @@ It also contains the following results.
   `TNLean.PEPS.exists_smallestSemiRegular_dimension_four_of_order_six`: the smallest semi-regular
   dimension at noncommutative order six.
 -/
+
+@[expose] public section
 
 section RegularFourierCommutativity
 
@@ -186,7 +198,7 @@ theorem positive_dimensions_of_sum_sq_eq_six {I : Type*} [Fintype I]
         _ ≤ ∑ k ∈ Finset.univ.erase j, d k ^ 2 :=
           Finset.single_le_sum (f := fun k => d k ^ 2) (fun _ _ => Nat.zero_le _) hi_mem
         _ = 2 := herase
-    nlinarith [hd i]
+    nlinarith only [hi_le, hd i]
   have hsum : ∑ i ∈ Finset.univ.erase j, d i = 2 := by
     calc
       _ = ∑ i ∈ Finset.univ.erase j, d i ^ 2 := by

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionGroundSpace
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 
 /-!
 # Virtual coordinates of regions with injective site tensors
@@ -29,6 +31,8 @@ uniqueness assertion.
   states generating the same state*
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
@@ -40,7 +44,7 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 Each internal edge has one label at either endpoint before contraction.
 Source: CPGSV21, Section IV.C.1, lines 2017–2044. -/
 abbrev RegionVertexVirtualConfig (A : Tensor Γ d) (R : Finset V) :=
-  (w : {w : V // w ∈ R}) → LocalVirtualConfig A w.1
+  (w : {w : V // w ∈ R}) → LocalVirtualConfig A w.val
 
 /-- The product of the ordinary site tensor maps over a region.
 Source: the physical-to-virtual correspondence of CPGSV21,
@@ -84,7 +88,7 @@ theorem regionVertexTensorMap_injective
 Source: the virtual pairs in CPGSV21, Section IV.C.1, lines 2017–2044. -/
 def regionIncidentVertexConfig (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) : RegionVertexVirtualConfig A R :=
-  fun w e => η ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩
+  fun w e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩
 
 /-- The virtual region tensor, with every internal bond paired and the
 crossing bond labels fixed. Source: CPGSV21, Section IV.C.1,
@@ -108,7 +112,7 @@ lines 2017–2044. -/
 theorem regionVertexTensorMap_single (A : Tensor Γ d) (R : Finset V)
     (α : RegionVertexVirtualConfig A R) :
     regionVertexTensorMap A R (Pi.single α 1) =
-      fun σ => ∏ w : {w : V // w ∈ R}, A.component w.1 (α w) (σ w) := by
+      fun σ => ∏ w : {w : V // w ∈ R}, A.component w.val (α w) (σ w) := by
   classical
   funext σ
   simp [regionVertexTensorMap, regionPhysicalMap_apply, Pi.single_apply,

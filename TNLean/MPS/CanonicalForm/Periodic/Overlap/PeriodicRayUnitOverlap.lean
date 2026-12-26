@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Unit asymptotic overlap from periodic lines and transfer contraction
@@ -20,11 +23,10 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. The transfer
 spectral bound is supplied; no bound is deduced from a physical Hamiltonian gap.
 -/
 
+@[expose] public section
+
 open MPTensor
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix Topology
 open Filter
 

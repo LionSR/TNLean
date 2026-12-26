@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Pure-state renormalization fixed point (RFP) — definitions
@@ -16,6 +20,8 @@ and proves its equivalence with the physical blocking-isometry relation
 arXiv:1606.00608, Section 3.1 (Cirac–Pérez-García–Schuch–Verstraete,
 equation `AA=A` and Definition `defRFP`, lines 398–424).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -127,7 +133,7 @@ theorem isTransferIdempotent_iff_kraus_isometry {α : Type*} [Fintype α] [Decid
         ∑ j : α, A j * X * (A j)ᴴ := by
       intro X
       have h := congr_fun (congr_arg DFunLike.coe hRFP) X
-      simp only [Module.End.mul_apply, Kraus.transferMap_apply] at h
+      simp only [mul_apply_eq_comp, Kraus.transferMap_apply] at h
       rw [← h]
       rw [show ∑ p : α × α, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
           ∑ i₁ : α, ∑ i₂ : α,

@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block coupled pentagon locus, gauge invariance, and exact-action realization
@@ -30,9 +37,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`eq:F_symbol
 `coupledpent`, lines 517–605).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 noncomputable section
 
@@ -40,6 +45,21 @@ open MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
+
+/-- Moves the innermost of three finite sums to the front. -/
+theorem sum_pull2 {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (f : α → β → γ → ℂ) :
+    ∑ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ a, ∑ b, f a b c := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ b, f a b c from fun _ ↦ Finset.sum_comm]
+  exact Finset.sum_comm
+
+/-- Moves the innermost of four finite sums to the front. -/
+theorem sum_pull3 {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
+    (f : α → β → γ → δ → ℂ) :
+    ∑ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ a, ∑ b, ∑ c, f a b c d := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ b, ∑ c, f a b c d
+    from fun a ↦ sum_pull2 (f a)]
+  exact Finset.sum_comm
 
 /-! ### Multi-block `L`-symbols, coupled pentagon locus, and gauge equivalence -/
 
@@ -135,90 +155,99 @@ variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
 private def mbSeqGaugeMat (G : ∀ a x y, GL (Fin (M a x y)) ℂ) (a b : Fin r) (x y : Fin s) :
     Matrix (SequentialActionMultiplicity M a b x y)
       (SequentialActionMultiplicity M a b x y) ℂ :=
-  fun p q ↦ if hz : p.1 = q.1 then
-    (G a p.1 y : Matrix _ _ ℂ) p.2.1 (hz ▸ q.2.1) *
-      (G b x p.1 : Matrix _ _ ℂ) p.2.2 (hz ▸ q.2.2)
-  else 0
+  Matrix.blockDiagonal' fun z ↦ (G a z y : Matrix _ _ ℂ) ⊗ₖ (G b x z : Matrix _ _ ℂ)
 
 private def mbFusGaugeMat (G : ∀ a x y, GL (Fin (M a x y)) ℂ) (a b : Fin r) (x y : Fin s) :
     Matrix (FusionActionMultiplicity Nf M a b x y)
       (FusionActionMultiplicity Nf M a b x y) ℂ :=
-  fun p q ↦ if hc : p.1 = q.1 then
-    if p.2.2 = hc ▸ q.2.2 then ((G p.1 x y : Matrix _ _ ℂ) p.2.1 (hc ▸ q.2.1)) else 0
-  else 0
+  Matrix.blockDiagonal' fun c ↦ (G c x y : Matrix _ _ ℂ) ⊗ₖ 1
 
 private theorem mbSeqGaugeMat_mul (G H : ∀ a x y, GL (Fin (M a x y)) ℂ) (a b : Fin r)
     (x y : Fin s) :
     mbSeqGaugeMat G a b x y * mbSeqGaugeMat H a b x y =
       mbSeqGaugeMat (fun c u v ↦ G c u v * H c u v) a b x y := by
-  ext ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-  simp only [Matrix.mul_apply, mbSeqGaugeMat, Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single z₁ (fun _ _ hz ↦ by simp [hz.symm]) (by simp)]
-  simp only [↓reduceDIte]
-  by_cases hz : z₁ = z₂
-  · subst hz; simp only [↓reduceDIte, Units.val_mul, Matrix.mul_apply]
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun _ _ ↦ ?_
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  · simp [hz]
+  rw [mbSeqGaugeMat, mbSeqGaugeMat, ← Matrix.blockDiagonal'_mul]
+  exact congrArg _ (funext fun _ ↦ (Matrix.mul_kronecker_mul _ _ _ _).symm)
 
 private theorem mbSeqGaugeMat_one (a b : Fin r) (x y : Fin s) :
-    mbSeqGaugeMat (M := M) (fun _ _ _ ↦ 1) a b x y = 1 := by
-  ext ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-  simp only [mbSeqGaugeMat, Units.val_one, Matrix.one_apply]
-  by_cases hz : z₁ = z₂
-  · subst hz; simp only [↓reduceDIte, Sigma.mk.inj_iff, heq_eq_eq, true_and, Prod.mk.injEq]
-    by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
-  · simp [hz]
+    mbSeqGaugeMat (M := M) (fun _ _ _ ↦ 1) a b x y = 1 :=
+  (congrArg _ (funext fun _ ↦ Matrix.one_kronecker_one)).trans Matrix.blockDiagonal'_one
 
 private theorem mbFusGaugeMat_mul (G H : ∀ a x y, GL (Fin (M a x y)) ℂ) (a b : Fin r)
     (x y : Fin s) :
     mbFusGaugeMat (Nf := Nf) G a b x y * mbFusGaugeMat (Nf := Nf) H a b x y =
       mbFusGaugeMat (Nf := Nf) (fun c u v ↦ G c u v * H c u v) a b x y := by
-  ext ⟨c₁, k₁, μ₁⟩ ⟨c₂, k₂, μ₂⟩
-  simp only [Matrix.mul_apply, mbFusGaugeMat, Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single c₁ (fun _ _ hc ↦ by simp [hc.symm]) (by simp)]
-  simp only [↓reduceDIte]
-  by_cases hc : c₁ = c₂
-  · subst hc; simp only [↓reduceDIte]
-    have hμ : ∀ k' : Fin (M c₁ x y),
-        (∑ μ : Fin (Nf a b c₁),
-          (if μ₁ = μ then (G c₁ x y : Matrix _ _ ℂ) k₁ k' else 0) *
-            (if μ = μ₂ then (H c₁ x y : Matrix _ _ ℂ) k' k₂ else 0)) =
-          if μ₁ = μ₂ then
-            (G c₁ x y : Matrix _ _ ℂ) k₁ k' * (H c₁ x y : Matrix _ _ ℂ) k' k₂
-          else 0 := fun k' ↦ by
-      rw [Finset.sum_eq_single μ₁ (fun _ _ h ↦ by simp [h.symm]) (by simp)]
-      by_cases h : μ₁ = μ₂ <;> simp [h]
-    simp_rw [hμ]; by_cases h : μ₁ = μ₂
-    · subst h; simp [Units.val_mul, Matrix.mul_apply]
-    · simp [h]
-  · simp [hc]
+  rw [mbFusGaugeMat, mbFusGaugeMat, ← Matrix.blockDiagonal'_mul]
+  exact congrArg _ (funext fun _ ↦ (Matrix.mul_kronecker_mul _ _ _ _).symm.trans
+    (congrArg _ (Matrix.one_mul _)))
 
 private theorem mbFusGaugeMat_one (a b : Fin r) (x y : Fin s) :
-    mbFusGaugeMat (Nf := Nf) (M := M) (fun _ _ _ ↦ 1) a b x y = 1 := by
-  ext ⟨c₁, k₁, μ₁⟩ ⟨c₂, k₂, μ₂⟩
-  simp only [mbFusGaugeMat, Units.val_one, Matrix.one_apply]
-  by_cases hc : c₁ = c₂
-  · subst hc; simp only [↓reduceDIte, Sigma.mk.inj_iff, heq_eq_eq, true_and, Prod.mk.injEq]
-    by_cases hk : k₁ = k₂ <;> by_cases hμ : μ₁ = μ₂ <;> simp [hk, hμ]
-  · simp [hc]
-
-private theorem sum2_comm_mb {α β ι : Type*} [Fintype α] [Fintype β] [Fintype ι]
-    (f : α → β → ι → ℂ) :
-    (∑ a, ∑ b, ∑ x, f a b x) = ∑ x, ∑ a, ∑ b, f a b x :=
-  (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
-
-private theorem sum3_comm_mb {α β γ ι : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    [Fintype ι] (f : α → β → γ → ι → ℂ) :
-    (∑ a, ∑ b, ∑ c, ∑ x, f a b c x) = ∑ x, ∑ a, ∑ b, ∑ c, f a b c x :=
-  (Finset.sum_congr rfl fun _ _ ↦ sum2_comm_mb _).trans Finset.sum_comm
+    mbFusGaugeMat (Nf := Nf) (M := M) (fun _ _ _ ↦ 1) a b x y = 1 :=
+  (congrArg _ (funext fun _ ↦ Matrix.one_kronecker_one)).trans Matrix.blockDiagonal'_one
 
 private theorem sum4_comm_mb {α β γ δ ι : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [Fintype δ] [Fintype ι] (f : α → β → γ → δ → ι → ℂ) :
     (∑ a, ∑ b, ∑ c, ∑ d, ∑ x, f a b c d x) =
       ∑ x, ∑ a, ∑ b, ∑ c, ∑ d, f a b c d x :=
-  (Finset.sum_congr rfl fun _ _ ↦ sum3_comm_mb _).trans Finset.sum_comm
+  (Finset.sum_congr rfl fun _ _ ↦ sum_pull3 _).trans Finset.sum_comm
+
+/-- Multiplying a sum over fusion channels by a scalar and contracting its last index. -/
+private theorem mul_sum_channel_mul {ι ζ : Type*} [Fintype ι] [Fintype ζ] {N₁ N₂ Y : ι → Type*}
+    [∀ i, Fintype (N₁ i)] [∀ i, Fintype (N₂ i)] [∀ i, Fintype (Y i)] (t : ℂ)
+    (f : ∀ v, N₁ v → Y v → ℂ) (g : ∀ v, N₂ v → Y v → ζ → ℂ) (h : ∀ v, N₁ v → N₂ v → ℂ)
+    (q : ζ → ℂ) :
+    (t * ∑ z, (∑ v, ∑ i, ∑ j, (∑ y, f v i y * g v j y z) * h v i j) * q z) =
+      ∑ v, ∑ i, ∑ j, (∑ y, (t * f v i y) * ∑ z, g v j y z * q z) * h v i j := by
+  have hz (v i j) : (∑ y, (t * f v i y) * ∑ z, g v j y z * q z) =
+      ∑ z, t * ((∑ y, f v i y * g v j y z) * q z) := by
+    simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+    exact Finset.sum_comm
+  have hP (P : ∀ v, N₁ v → N₂ v → ζ → ℂ) :
+      (t * ∑ z, (∑ v, ∑ i, ∑ j, P v i j z * h v i j) * q z) =
+        ∑ v, ∑ i, ∑ j, (∑ z, t * (P v i j z * q z)) * h v i j := by
+    simp only [Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
+      Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
+          Finset.sum_congr rfl fun _ _ ↦ by ring)))
+  simp only [hz]
+  exact hP _
+
+private theorem mul_sum_comp_mul {η ζ : Type*} [Fintype η] [Fintype ζ] (t : ℂ) (f : η → ℂ)
+    (g : η → ζ → ℂ) (q : ζ → ℂ) :
+    (t * ∑ z, (∑ y, f y * g y z) * q z) = ∑ y, (t * f y) * ∑ z, g y z * q z := by
+  simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  exact Finset.sum_comm
+
+/-- A threefold contraction whose first factor is expanded in a family with known contractions. -/
+private theorem sum3_mul_of_left_expansion {α β γ τ ν : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    [Fintype τ] [Fintype ν] {l m : ν → ℂ} {g : α → τ → ℂ} {v : ν → α → τ → ℂ}
+    {h : β → γ → τ → ℂ} {q : α → β → γ → ℂ} (hg : ∀ a t, g a t = ∑ n, l n * v n a t)
+    (hm : ∀ n, (∑ a, ∑ b, ∑ c, (∑ t, v n a t * h b c t) * q a b c) = m n) :
+    (∑ a, ∑ b, ∑ c, (∑ t, g a t * h b c t) * q a b c) = ∑ n, l n * m n := by
+  have hfac (a b c) : (∑ t, g a t * h b c t) * q a b c =
+      ∑ n, l n * ((∑ t, v n a t * h b c t) * q a b c) := by
+    simp only [hg, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+    exact Finset.sum_comm
+  simp only [hfac, ← hm]
+  rw [sum_pull3]
+  simp only [Finset.mul_sum]
+
+/-- A threefold contraction whose second factor is expanded in a family with known
+contractions. -/
+private theorem sum3_mul_of_right_expansion {α β γ τ ν : Type*} [Fintype α] [Fintype β]
+    [Fintype γ] [Fintype τ] [Fintype ν] {l m : ν → ℂ} {g : β → γ → τ → ℂ}
+    {v : ν → β → γ → τ → ℂ} {h : α → τ → ℂ} {q : α → β → γ → ℂ}
+    (hg : ∀ b c t, g b c t = ∑ n, l n * v n b c t)
+    (hm : ∀ n, (∑ a, ∑ b, ∑ c, (∑ t, h a t * v n b c t) * q a b c) = m n) :
+    (∑ a, ∑ b, ∑ c, (∑ t, h a t * g b c t) * q a b c) = ∑ n, l n * m n := by
+  have hfac (a b c) : (∑ t, h a t * g b c t) * q a b c =
+      ∑ n, l n * ((∑ t, h a t * v n b c t) * q a b c) := by
+    simp only [hg, Finset.mul_sum, Finset.sum_mul, mul_assoc, mul_left_comm]
+    exact Finset.sum_comm
+  simp only [hfac, ← hm]
+  rw [sum_pull3]
+  simp only [Finset.mul_sum]
 
 private theorem sum_pull4_mul {α β γ δ ι : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [Fintype δ] [Fintype ι] (W : α → β → γ → δ → ℂ)
@@ -237,27 +266,26 @@ private theorem regaugeMultiBlockLSymbols_eq_mul_aux (G : ∀ a x y, GL (Fin (M 
       mbSeqGaugeMat G a b x y * L a b x y *
         mbFusGaugeMat (Nf := Nf) (fun c u v ↦ (G c u v)⁻¹) a b x y := by
   ext ⟨z, i, j⟩ ⟨c, k, μ⟩
-  simp only [regaugeMultiBlockLSymbols, Matrix.mul_apply, mbSeqGaugeMat, mbFusGaugeMat,
-    Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single c (fun _ _ hc ↦ by simp [hc]) (by simp)]
-  simp only [↓reduceDIte]
-  have hμ : ∀ k' : Fin (M c x y),
-      (∑ μ' : Fin (Nf a b c),
-        (∑ z' : Fin s, ∑ i' : Fin (M a z' y), ∑ j' : Fin (M b x z'),
-          (if hz : z = z' then
-            (G a z y : Matrix _ _ ℂ) i (hz ▸ i') * (G b x z : Matrix _ _ ℂ) j (hz ▸ j')
-          else 0) * L a b x y ⟨z', i', j'⟩ ⟨c, k', μ'⟩) *
-          if μ' = μ then (((G c x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) k' k else 0) =
-      ∑ i' : Fin (M a z y), ∑ j' : Fin (M b x z),
-        (G a z y : Matrix _ _ ℂ) i i' * (G b x z : Matrix _ _ ℂ) j j' *
-          (((G c x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) k' k *
-          L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ := fun k' ↦ by
-    rw [Finset.sum_eq_single μ (fun _ _ h ↦ by simp [h]) (by simp)]
-    simp only [↓reduceIte]
-    rw [Finset.sum_eq_single z (fun _ _ hz ↦ by simp [hz.symm]) (by simp)]
-    simp only [↓reduceDIte, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-  exact (sum2_comm_mb _).trans (Finset.sum_congr rfl fun k' _ ↦ (hμ k').symm)
+  have hseq (q) : (mbSeqGaugeMat G a b x y * L a b x y) ⟨z, i, j⟩ q =
+      ∑ i', ∑ j', (G a z y : Matrix _ _ ℂ) i i' * (G b x z : Matrix _ _ ℂ) j j' *
+        L a b x y ⟨z, i', j'⟩ q := by
+    rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single z
+      (fun _ _ hz ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        rw [mbSeqGaugeMat, Matrix.blockDiagonal'_apply_ne _ _ _ hz.symm, zero_mul])
+      (absurd (Finset.mem_univ _)), Fintype.sum_prod_type]
+    simp only [mbSeqGaugeMat, Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply]
+  rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single c
+    (fun _ _ hc ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      rw [mbFusGaugeMat, Matrix.blockDiagonal'_apply_ne _ _ _ hc, mul_zero])
+    (absurd (Finset.mem_univ _)), Fintype.sum_prod_type]
+  refine (sum_pull2 _).trans (Finset.sum_congr rfl fun k' _ ↦ ?_)
+  rw [Finset.sum_eq_single μ (fun _ _ h ↦ by
+    rw [mbFusGaugeMat, Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply,
+      Matrix.one_apply_ne h, mul_zero, mul_zero]) (absurd (Finset.mem_univ _)), hseq,
+    mbFusGaugeMat, Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply,
+    Matrix.one_apply_eq, mul_one]
+  simp only [Finset.sum_mul]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_right_comm _ _ _
 
 /-- Regauging by the identity gauge leaves every multi-block `L`-symbol unchanged. -/
 theorem regaugeMultiBlockLSymbols_one (L : MultiBlockLSymbols Nf M) :
@@ -306,18 +334,6 @@ theorem MultiBlockLSymbolGaugeEquiv.symm {L₀ L₁ : MultiBlockLSymbols Nf M}
   refine ⟨fun a x y ↦ (G a x y)⁻¹, ?_⟩
   rw [regaugeMultiBlockLSymbols_mul]
   simpa only [inv_mul_cancel] using (regaugeMultiBlockLSymbols_one L₁).symm
-
-/-- Setoid of multi-block action-multiplicity gauge equivalence on `MultiBlockLSymbols Nf M`. -/
-def MultiBlockLSymbolGaugeEquiv.setoid (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) : Setoid (MultiBlockLSymbols Nf M) where
-  r := MultiBlockLSymbolGaugeEquiv
-  iseqv := ⟨MultiBlockLSymbolGaugeEquiv.refl, MultiBlockLSymbolGaugeEquiv.symm,
-    MultiBlockLSymbolGaugeEquiv.trans⟩
-
-/-- The quotient orbit space `MultiBlockLSymbols Nf M / ∏_{a,x,y} GL(M a x y, ℂ)`. -/
-abbrev MultiBlockLSymbolOrbit (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) :=
-  Quotient (MultiBlockLSymbolGaugeEquiv.setoid Nf M)
 
 theorem UnitaryMultiBlockLSymbolGaugeEquiv.toMultiBlockLSymbolGaugeEquiv
     {L₀ L₁ : MultiBlockLSymbols Nf M} (h : UnitaryMultiBlockLSymbolGaugeEquiv L₀ L₁) :
@@ -475,7 +491,7 @@ theorem multiBlockCoupledPentagon_regauge (F : FusionFSymbols Nf)
           (G p u₁ u₂ : Matrix _ _ ℂ) ip ip' * (G q u₀ u₁ : Matrix _ _ ℂ) iq iq' *
             L p q u₀ u₂ ⟨u₁, ip', iq'⟩ ⟨t, r₀, α⟩ := fun _ _ _ _ _ _ _ _ _ _ ↦ by
     simp only [regaugeMultiBlockLSymbols, Finset.mul_sum]
-    exact (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
+    exact (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring)
   have hinnerL : ∀ (v : Fin r) (η : Fin (Nf a b v)) (χ' : Fin (Nf v c e)),
       (∑ n : Fin (M v w y),
@@ -531,12 +547,12 @@ theorem multiBlockCoupledPentagon_regauge (F : FusionFSymbols Nf)
               Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
                 rw [mul_assoc, Finset.sum_mul]
         _ = _ := by
-            refine (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
-              (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
-                (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
-                  (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_))))
-            simp_rw [← Finset.mul_sum]; exact congrArg (_ * ·) (sum2_comm_mb _)
-    simp_rw [hpull]; exact sum_pull4_mul W _
+            refine (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦
+              (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦
+                (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦
+                  (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_))))
+            simp_rw [← Finset.mul_sum]; exact congrArg (_ * ·) (sum_pull2 _)
+    exact (Finset.sum_congr rfl fun v _ ↦ hpull v).trans (sum_pull4_mul W _)
   have hRHS :
       (∑ l : Fin (M f x z),
         regaugeMultiBlockLSymbols G L b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
@@ -600,18 +616,18 @@ variable {r s d : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
     (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
   (hNormal : ∀ y, Kraus.IsNormal (A y)) (hD : ∀ y, 0 < D y)
 
-include hF hAct hNormal hD in
+include hF hAct hD in
 /-- Every multi-block `actionLMatrix` realized by exact biorthogonal action maps on positive-bond
-normal MPS blocks with a simultaneous positive word span is invertible.
+MPS blocks with a simultaneous positive word span is invertible.
 Source: GLM23, `arXiv:2203.12563v3`, `eq:F_symbol2` and `1Fsymbol` (lines 517–552). -/
 theorem isInvertibleMultiBlockLSymbol_of_exact_action {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) :
     IsInvertibleMultiBlockLSymbol (actionLMatrix WF VA WA) :=
   fun a b x y ↦
     ⟨inverseActionLMatrix VF VA WA a b x y,
-      actionLMatrix_inverse VF WF VA WA hF hAct hNormal hD a b x y hLpos hSpan⟩
+      actionLMatrix_inverse VF WF VA WA hF hAct hD a b x y hLpos hSpan⟩
 
-include hF hAct hNormal hD in
+include hF hAct hD in
 private theorem mb_seqAnalysis_mul_kronId_WF {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) (a b v : Fin r) (x y z : Fin s)
     (i : Fin (M a z y)) (j : Fin (M b x z)) (η : Fin (Nf a b v))
@@ -624,7 +640,7 @@ private theorem mb_seqAnalysis_mul_kronId_WF {Llen : ℕ} (hLpos : 0 < Llen)
       actionLMatrix WF VA WA a b x y ⟨z, i, j⟩ ⟨v, n, η⟩ *
         VA v x y n u (finProdFinEquiv (yv, xx)) := by
   classical
-  have hAn := actionLMatrix_analysis VF WF VA WA hF hAct hNormal hD a b x hLpos hSpan
+  have hAn := actionLMatrix_analysis VF WF VA WA hF hAct hD a b x hLpos hSpan
   let Fq : FusionActionMultiplicity Nf M a b x y →
       Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ :=
     fun q ↦ fusionThenActionAnalysis VF VA a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩
@@ -676,14 +692,14 @@ private theorem mb_seqAnalysis_mul_kronId_WF {Llen : ℕ} (hLpos : 0 < Llen)
     rw [Matrix.sum_mul]
     simp only [Matrix.smul_mul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
       Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single v
-      (fun c _ hc ↦ Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun μ _ ↦ by
+    rw [Fintype.sum_eq_single v
+      (fun c hc ↦ Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun μ _ ↦ by
         have horth := (hF a b).orthogonal ⟨c, μ⟩ ⟨v, η⟩ (fun h ↦ hc (congrArg (·.1) h))
-        rw [hmul c n μ, horth, hkron0, Matrix.mul_zero, Matrix.zero_apply, mul_zero]) (by simp)]
+        rw [hmul c n μ, horth, hkron0, Matrix.mul_zero, Matrix.zero_apply, mul_zero])]
     refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [Finset.sum_eq_single η (fun η' _ hη' ↦ by
+    rw [Fintype.sum_eq_single η (fun η' hη' ↦ by
       have horth := (hF a b).orthogonal ⟨v, η'⟩ ⟨v, η⟩ fun h ↦ hη' (by simpa using h)
-      rw [hmul v n η', horth, hkron0, Matrix.mul_zero, Matrix.zero_apply, mul_zero]) (by simp)]
+      rw [hmul v n η', horth, hkron0, Matrix.mul_zero, Matrix.zero_apply, mul_zero])]
     rw [hmul v n η, (hF a b).retract ⟨v, η⟩, kronId_one, Matrix.mul_one]
   exact hLHS.symm.trans (hProd.trans hRHS)
 
@@ -746,19 +762,19 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
               WF a b v η (finProdFinEquiv (xa, xb)) yv) *
             ∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) *
           F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ := fun xa xb xc u ↦ by
-      simp_rw [← hFmove a b c e f μ ν xa xb xc, Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
-          Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
-            Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ ?_))))
-      simp_rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      refine Eq.trans (congrArg (T3 xa xb xc u * ·) (Finset.sum_congr rfl fun ze _ ↦
+        congrArg (· * Qe ze u) (hFmove a b c e f μ ν xa xb xc ze).symm)) ?_
+      exact mul_sum_channel_mul (T3 xa xb xc u)
+        (fun v η yv ↦ WF a b v η (finProdFinEquiv (xa, xb)) yv)
+        (fun v χ' yv ze ↦ WF v c e χ' (finProdFinEquiv (yv, xc)) ze) _ (Qe · u)
     have hS1 : S = ∑ v, ∑ η, ∑ χ',
           (∑ yv, ∑ xc, ∑ u, (∑ t₂, (∑ xa, ∑ xb,
               Pab xa xb t₂ * WF a b v η (finProdFinEquiv (xa, xb)) yv) *
             VA c x w k t₂ (finProdFinEquiv (xc, u))) *
           ∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) *
         F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ := by
-      dsimp only [S]; simp_rw [hterm]
+      refine (Finset.sum_congr rfl fun xa _ ↦ Finset.sum_congr rfl fun xb _ ↦
+        Finset.sum_congr rfl fun xc _ ↦ Finset.sum_congr rfl fun u _ ↦ hterm xa xb xc u).trans ?_
       refine (sum4_comm_mb _).trans (Finset.sum_congr rfl fun v _ ↦
         (sum4_comm_mb _).trans (Finset.sum_congr rfl fun η _ ↦
           (sum4_comm_mb _).trans (Finset.sum_congr rfl fun χ' _ ↦ ?_)))
@@ -767,11 +783,11 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
       calc _ = ∑ xc, ∑ u, (∑ xa, ∑ xb,
                 T3 xa xb xc u * WF a b v η (finProdFinEquiv (xa, xb)) yv) *
                 (∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) := by
-            refine (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
-              (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_))
+            refine (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦
+              (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_))
             simp_rw [← Finset.sum_mul]
         _ = _ := Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-            congr 1; simp only [T3, Finset.sum_mul]; rw [sum2_comm_mb]
+            congr 1; simp only [T3, Finset.sum_mul]; rw [sum_pull2]
             exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
               Finset.sum_congr rfl fun _ _ ↦ by ring
     rw [hS1]; refine Finset.sum_congr rfl fun v _ ↦ ?_
@@ -782,34 +798,12 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
         ∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) =
         ∑ n : Fin (M v w y),
           L' a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ * L' v c x y ⟨w, n, k⟩ ⟨e, l', χ'⟩ :=
-      fun η χ' ↦ by
-        simp_rw [Pab, mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hNormal hD hLpos hSpan
-          a b v w y z i j η u₀]
-        have h1 : ∀ yv xc u,
-            (∑ t₂, (∑ n, actionLMatrix WF VA WA a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ *
-                VA v w y n u₀ (finProdFinEquiv (yv, t₂))) *
-              VA c x w k t₂ (finProdFinEquiv (xc, u))) *
-            (∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) =
-            ∑ n, actionLMatrix WF VA WA a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ *
-              ((∑ t₂, VA v w y n u₀ (finProdFinEquiv (yv, t₂)) *
-                VA c x w k t₂ (finProdFinEquiv (xc, u))) *
-              ∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) := fun yv xc u ↦ by
-          have hfac :
-              (∑ t₂, (∑ n, actionLMatrix WF VA WA a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ *
-                  VA v w y n u₀ (finProdFinEquiv (yv, t₂))) *
-                VA c x w k t₂ (finProdFinEquiv (xc, u))) =
-              ∑ n, actionLMatrix WF VA WA a b w y ⟨z, i, j⟩ ⟨v, n, η⟩ * ∑ t₂,
-                VA v w y n u₀ (finProdFinEquiv (yv, t₂)) *
-                  VA c x w k t₂ (finProdFinEquiv (xc, u)) := by
-            simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun _ _ ↦ ?_
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
-          rw [hfac, Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
-        simp_rw [h1]; rw [sum3_comm_mb]; refine Finset.sum_congr rfl fun n _ ↦ ?_
-        simp_rw [← Finset.mul_sum]
-        rw [mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD v c e x y w n k l' χ' u₀]
+      fun η χ' ↦ sum3_mul_of_left_expansion
+        (fun yv t₂ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hD hLpos hSpan
+          a b v w y z i j η u₀ yv t₂)
+        (fun n ↦ mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD v c e x y w n k l' χ' u₀)
     simp_rw [hstep, Finset.sum_mul]
-    exact (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ rfl)
+    exact (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦ rfl)
   have hWay2 : S = ∑ l : Fin (M f x z),
       L' b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ * L' a f x y ⟨z, i, l⟩ ⟨e, l', ν⟩ := by
     have hS2 : S = ∑ xa, ∑ yf, ∑ u,
@@ -820,40 +814,21 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
           T3 xa xb xc u * ∑ ze, (∑ yf, WF b c f μ (finProdFinEquiv (xb, xc)) yf *
               WF a f e ν (finProdFinEquiv (xa, yf)) ze) * Qe ze u =
           ∑ yf, (T3 xa xb xc u * WF b c f μ (finProdFinEquiv (xb, xc)) yf) *
-            ∑ ze, WF a f e ν (finProdFinEquiv (xa, yf)) ze * Qe ze u := fun _ _ _ _ ↦ by
-        simp_rw [Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      dsimp only [S]; simp_rw [hterm2]
-      refine Finset.sum_congr rfl fun _ _ ↦ (sum3_comm_mb _).trans
+            ∑ ze, WF a f e ν (finProdFinEquiv (xa, yf)) ze * Qe ze u := fun _ _ _ _ ↦
+        mul_sum_comp_mul _ _ _ _
+      refine (Finset.sum_congr rfl fun xa _ ↦ Finset.sum_congr rfl fun xb _ ↦
+        Finset.sum_congr rfl fun xc _ ↦ Finset.sum_congr rfl fun u _ ↦ hterm2 xa xb xc u).trans ?_
+      refine Finset.sum_congr rfl fun _ _ ↦ (sum_pull3 _).trans
         (Finset.sum_congr rfl fun _ _ ↦ ?_)
-      refine (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_)
+      refine (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_)
       simp_rw [← Finset.sum_mul]; congr 1; simp_rw [hT3_eq, Finset.sum_mul]
-      refine (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_)
+      refine (sum_pull2 _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_)
       simp_rw [mul_assoc, ← Finset.mul_sum]
     rw [hS2]
-    simp_rw [Pbc, mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hNormal hD hLpos hSpan
-      b c f x z w j k μ]
-    have h1 : ∀ xa yf u,
-        (∑ t₁, VA a z y i u₀ (finProdFinEquiv (xa, t₁)) *
-          ∑ l, actionLMatrix WF VA WA b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
-            VA f x z l t₁ (finProdFinEquiv (yf, u))) *
-          (∑ ze, WF a f e ν (finProdFinEquiv (xa, yf)) ze * Qe ze u) =
-        ∑ l, actionLMatrix WF VA WA b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
-          ((∑ t₁, VA a z y i u₀ (finProdFinEquiv (xa, t₁)) *
-            VA f x z l t₁ (finProdFinEquiv (yf, u))) *
-          ∑ ze, WF a f e ν (finProdFinEquiv (xa, yf)) ze * Qe ze u) := fun xa yf u ↦ by
-      have hfac : (∑ t₁, VA a z y i u₀ (finProdFinEquiv (xa, t₁)) *
-            ∑ l, actionLMatrix WF VA WA b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
-              VA f x z l t₁ (finProdFinEquiv (yf, u))) =
-          ∑ l, actionLMatrix WF VA WA b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
-            ∑ t₁, VA a z y i u₀ (finProdFinEquiv (xa, t₁)) *
-              VA f x z l t₁ (finProdFinEquiv (yf, u)) := by
-        simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [hfac, Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
-    simp_rw [h1]; rw [sum3_comm_mb]; refine Finset.sum_congr rfl fun l _ ↦ ?_
-    simp_rw [← Finset.mul_sum]
-    rw [mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD a f e x y z i l l' ν u₀]
+    exact sum3_mul_of_right_expansion
+      (fun yf u t₁ ↦ mb_seqAnalysis_mul_kronId_WF VF WF hF hAct hD hLpos hSpan
+        b c f x z w j k μ t₁ yf u)
+      (fun l ↦ mb_actionLMatrix_entry_eq_sum VF WF hF hAct hNormal hD a f e x y z i l l' ν u₀)
   exact hWay1.symm.trans hWay2
 
 include hF hAct hNormal hD in
@@ -865,20 +840,8 @@ theorem actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action {F : Fu
     (hFmove : SatisfiesFusionSynthesisFMove WF F) {Llen : ℕ} (hLpos : 0 < Llen)
     (hSpan : MPSTensor.WordTupleSpanTop A Llen) :
     actionLMatrix WF VA WA ∈ MultiBlockCoupledPentagonLocus F :=
-  ⟨isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF hAct hNormal hD hLpos hSpan,
+  ⟨isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF hAct hD hLpos hSpan,
     multiBlockCoupledPentagon_of_exact_action VF WF hF hAct hNormal hD hFmove hLpos hSpan⟩
-
-include hF hAct hD in
-/-- Specialization of `actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action` to
-individually one-site injective, pairwise gauge-phase-inequivalent MPS blocks. -/
-theorem actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isInjective {F : FusionFSymbols Nf}
-    (hFmove : SatisfiesFusionSynthesisFMove WF F) (hInj : ∀ y, Kraus.IsInjective (A y))
-    (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A) :
-    actionLMatrix WF VA WA ∈ MultiBlockCoupledPentagonLocus F := by
-  obtain ⟨Llen, hLpos, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hneA
-  exact actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct
-    (fun y ↦ (hInj y).isNormal) hD hFmove hLpos hSpan
 
 include hF hAct hNormal hD in
 /-- Specialization of `actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action` to normal,

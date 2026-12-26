@@ -3,16 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.BNT.Construction
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Normal canonical forms as period-one irreducible forms
 
-This file records the implication from normal canonical block hypotheses to
-irreducible form in the period-one case.
+Blocks of period one are the normal tensors, so an irreducible form with all
+periods one is a canonical form, and a normal canonical form gives an
+irreducible form with all periods one.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -124,5 +130,26 @@ theorem toIsIrreducibleFormOfPhaseNormalized_period_eq_one
         (α := α) (μ := μ) (blocks := blocks) hIrr hLeft hPrim hμ).period k = 1 := by
   intro k
   rfl
+
+/-- Blocks of period one are exactly the normal tensors.
+
+Source: arXiv:1708.00029, line 258. -/
+theorem isSpectrallyPeriodic_one_iff {D : ℕ} {A : MPTensor α (Fin D)} :
+    IsSpectrallyPeriodic 1 A ↔ IsNormalTensor A := by
+  constructor
+  · intro h
+    refine ⟨h.irreducible, h.spectral_radius_one, ?_⟩
+    simpa [IsPrimitive] using h.peripheral_eq
+  · intro h
+    refine ⟨h.no_invariant_proj, h.spectral_radius_one, one_pos, ?_⟩
+    simpa [IsPrimitive] using h.primitive_transfer
+
+/-- An irreducible form all of whose blocks have period one is a canonical form.
+
+Source: arXiv:1708.00029, line 271. -/
+theorem isCanonicalForm_toTensorFromBlocks_of_period_one (hμ : ∀ k, μ k ≠ 0)
+    (hA : ∀ k, IsSpectrallyPeriodic 1 (blocks k)) : IsCanonicalForm (toTensorFromBlocks μ blocks) :=
+  (CanonicalFormData.ofBlocks (fun k ↦ Nat.pos_of_ne_zero (hA k).bondDim_ne_zero) μ hμ blocks
+    fun k ↦ isSpectrallyPeriodic_one_iff.mp (hA k)).isCanonicalForm
 
 end MPSTensor

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.FinitePropagation
+module
+
+public import TNLean.QCA.Automorphism.FinitePropagation
+public import TNLean.QCA.Automorphism.TranslationCovariance
 import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
-import TNLean.QCA.Automorphism.TranslationCovariance
 
 /-!
 # Inverse propagation of quasi-local automorphisms
@@ -30,6 +32,8 @@ characterization of finite support by commutation with all observables outside t
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2298.
 * Schumacher--Werner, quant-ph/0405174, Lemma 5, Theorem 6, and Corollary 7.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

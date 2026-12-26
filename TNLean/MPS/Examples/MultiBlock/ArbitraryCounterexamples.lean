@@ -3,16 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Worked
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessLongWords
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Worked
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors
 
-Three examples show that hypotheses of the theorem for arbitrary tensors and of its companions
+Two examples show that hypotheses of the theorem for arbitrary tensors and of its companions
 cannot be dropped or weakened.
 
 **Proportional states with a constant not of the form `λ^N`.** Let `C` be the normal tensor with
@@ -22,17 +21,6 @@ length with the nonzero constant `c_N = (1 + 2^N)/(1 + 3^N)`, but `c_2 = 1/2 ≠
 scalar `μ` gives `V_N(A) = μ^N V_N(B)`. The composition factors `{C, 2C}` and `{C, 3C}` differ, so
 for proportional states with an arbitrary length-dependent constant only the classes of the
 factors up to scalars can be compared; the factor-by-factor comparison needs `c_N = λ^N`.
-
-**Equal states and the form `IsIrreducibleForm` do not give a `ℤ_m`-gauge.** For one letter and bond
-dimension two, the Jordan block `X = [[1, 1], [0, 1]]` and the identity `Y = 1` both satisfy
-`IsIrreducibleForm`, which asks only for the same states as a weighted block sum (here two `1 × 1`
-blocks `(1)` of period one and weight one), and they have the same states (trace `2` at every
-length). A `ℤ_m`-gauge equivalence would give `Z X = 1` with `Z` commuting with `X` and `Z^m = 1`,
-hence `X^m = 1`, while `X^m = [[1, m], [0, 1]]`. The same holds for every `d ≥ 1` and `D ≥ 2`, with
-`1 + E₀₁` and `1` on one letter and the other letters zero. The source theorem (arXiv:1708.00029,
-`thm:bdequal`) is not affected: its irreducible form is a block sum, which `X` is not, and block
-sums with the same states are gauge equivalent
-(`MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks`).
 
 **The long-word identity needs the block to be last in both reductions.** In the worked example of
 *The asymmetric fundamental theorem of matrix product states* (Example 6.16,
@@ -50,17 +38,15 @@ other than "last in the second reduction" hold.
 
 * `MPSTensor.not_exists_pow_of_nonzeroProportionalMPV₂_example`: proportional states whose
   constant is not `μ^N`.
-* `MPSTensor.not_forall_exists_zGaugeEquiv_of_isIrreducibleForm_of_sameMPV`: no `ℤ_m`-gauge follows
-  from `IsIrreducibleForm` and equal states, for `d ≥ 1`, `D ≥ 2`.
-* `MultiBlockExamples.Worked.not_exists_left_eq_smul_of_last_in_one_reduction`,
-  `MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`:
+* `MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`:
   for a block that is last in only one reduction.
 
 ## References
 
-*The asymmetric fundamental theorem of matrix product states*, Example 6.16;
-arXiv:1708.00029, `thm:bdequal`.
+*The asymmetric fundamental theorem of matrix product states*, Example 6.16.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -128,137 +114,6 @@ theorem not_exists_pow_of_nonzeroProportionalMPV₂_example :
       linear_combination h2 - (50 / 144 * (12 * μ + 9)) * h1
     norm_num at h
 
-/-! ### Equal states and `IsIrreducibleForm` do not give a `ℤ_m`-gauge -/
-
-namespace ArbitraryExamples
-
-variable {d D : ℕ}
-
-/-- The tensor whose letter `i₀` is `M` and whose other letters vanish. -/
-def letterTensor (i₀ : Fin d) (M : Matrix (Fin D) (Fin D) ℂ) : MPSTensor d D :=
-  fun i => if i = i₀ then M else 0
-
-theorem evalWord_letterTensor (i₀ : Fin d) (M : Matrix (Fin D) (Fin D) ℂ) (w : List (Fin d)) :
-    Kraus.evalWord (letterTensor i₀ M) w = if ∀ i ∈ w, i = i₀ then M ^ w.length else 0 := by
-  induction w with
-  | nil => simp
-  | cons j w ih =>
-    rw [Kraus.evalWord_cons, ih, letterTensor]
-    by_cases hj : j = i₀
-    · subst hj
-      by_cases hw : ∀ i ∈ w, i = j
-      · simp [pow_succ']
-      · simp [hw]
-    · simp [hj]
-
-theorem mpv_letterTensor (i₀ : Fin d) (M : Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
-    (σ : Fin N → Fin d) :
-    mpv (letterTensor i₀ M) σ = if ∀ i ∈ List.ofFn σ, i = i₀ then (M ^ N).trace else 0 := by
-  rw [mpv_eq, coeff_eq, evalWord_letterTensor, List.length_ofFn]
-  split_ifs <;> simp
-
-/-- The `1 × 1` block with letter `i₀` equal to `1` and the other letters zero has period one. -/
-theorem isPeriodic_one_letterTensor_one (i₀ : Fin d) :
-    IsPeriodic 1 (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
-  have hMap : Kraus.mapLM (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) =
-      LinearMap.id := by
-    refine LinearMap.ext fun X => ?_
-    rw [Kraus.transferMap_apply, Finset.sum_eq_single i₀
-      (fun i _ hi => by simp [letterTensor, hi]) (by simp)]
-    simp [letterTensor]
-  have hNormal := isNormalTensor_of_bondDim_one_of_transferMap_eq_id _ hMap
-  apply (IsPeriodic.one_iff_primitive _).2
-  refine ⟨hNormal.no_invariant_proj, ?_, hNormal.primitive_transfer⟩
-  unfold IsLeftCanonical Kraus.IsTP
-  rw [Finset.sum_eq_single i₀ (fun i _ hi => by simp [letterTensor, hi]) (by simp)]
-  simp [letterTensor]
-
-/-- The nilpotent `E₀₁`. -/
-noncomputable def jordanE (hD : 2 ≤ D) : Matrix (Fin D) (Fin D) ℂ :=
-  Matrix.single ⟨0, by omega⟩ ⟨1, hD⟩ 1
-
-theorem jordanE_mul_self (hD : 2 ≤ D) : jordanE hD * jordanE hD = 0 :=
-  Matrix.single_mul_single_of_ne _ _ _ _ (by simp [Fin.ext_iff]) _
-
-theorem one_add_jordanE_pow (hD : 2 ≤ D) (m : ℕ) :
-    (1 + jordanE hD) ^ m = 1 + (m : ℂ) • jordanE hD := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, ih]
-    simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_assoc, jordanE_mul_self, smul_zero,
-      add_zero]
-    push_cast
-    rw [add_smul, one_smul]
-    abel
-
-theorem trace_one_add_jordanE_pow (hD : 2 ≤ D) (m : ℕ) : ((1 + jordanE hD) ^ m).trace = D := by
-  rw [one_add_jordanE_pow, Matrix.trace_add, Matrix.trace_smul, jordanE,
-    Matrix.trace_single_eq_of_ne _ _ _ (by simp [Fin.ext_iff]), Matrix.trace_one]
-  simp
-
-/-- An irreducible form of a tensor with the states of `D` copies of a `1 × 1` block with letter
-`i₀` equal to `1`: `D` such blocks of period one and weight one. -/
-noncomputable def irreducibleFormOfMpvEq {X : MPSTensor d D} (i₀ : Fin d)
-    (hX : ∀ {N : ℕ} (σ : Fin N → Fin d),
-      mpv X σ = if ∀ i ∈ List.ofFn σ, i = i₀ then (D : ℂ) else 0) :
-    IsIrreducibleForm X where
-  r := D
-  dim := fun _ => 1
-  blocks := fun _ => letterTensor i₀ 1
-  μ := fun _ => 1
-  period := fun _ => 1
-  periodic := fun _ => isPeriodic_one_letterTensor_one i₀
-  weight_pos := fun _ => by simp
-  sameMPV := fun N σ => by
-    rw [hX, mpv_toTensorFromBlocks_eq_sum]
-    simp only [one_pow, one_smul, mpv_letterTensor]
-    split_ifs <;> simp
-
-/-- No `ℤ_m`-gauge equivalence relates `1 + E₀₁` to `1` on the letter `i₀`. -/
-theorem not_zGaugeEquiv_letterTensor (i₀ : Fin d) (hD : 2 ≤ D) {m : ℕ} (hm : 0 < m) :
-    ¬ ZGaugeEquiv m (letterTensor i₀ (1 + jordanE hD)) (letterTensor i₀ 1) := by
-  rintro ⟨G, Z, hZm, hcomm, hconj⟩
-  have h1 : Z * (1 + jordanE hD) = 1 := by
-    have h := hconj i₀
-    simp only [letterTensor, ↓reduceIte, Matrix.mul_one, Units.mul_inv] at h
-    exact h
-  have hc : Commute Z (1 + jordanE hD) := by
-    have h := hcomm i₀
-    simp only [letterTensor, ↓reduceIte] at h
-    exact h
-  have h := hc.mul_pow m
-  rw [h1, one_pow, hZm, one_mul, one_add_jordanE_pow] at h
-  have h01 := congrFun (congrFun h ⟨0, by omega⟩) ⟨1, hD⟩
-  have hm' : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
-  simp [jordanE, hm'.symm] at h01
-
-end ArbitraryExamples
-
-open ArbitraryExamples in
-/-- **For every `d ≥ 1` and `D ≥ 2`, equal states and `IsIrreducibleForm` do not give a
-`ℤ_m`-gauge.** `X` with letter `0` equal to `1 + E₀₁` and `Y` with letter `0`
-equal to `1`, all other letters zero, both satisfy `IsIrreducibleForm` (`D` blocks `(1)` on the
-letter `0`, of period one and weight one) and have the same states, but no `ℤ_m`-gauge equivalence
-relates them. For one letter and bond dimension two this is the Jordan block `X = [[1, 1], [0, 1]]`
-and the identity. The source theorem (arXiv:1708.00029, `thm:bdequal`) is not affected: its
-irreducible form is a block sum, which `X` is not, and block sums with the same states are gauge
-equivalent (`MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks`). -/
-theorem not_forall_exists_zGaugeEquiv_of_isIrreducibleForm_of_sameMPV {d D : ℕ} (hd : 0 < d)
-    (hD : 2 ≤ D) :
-    ¬ ∀ {X Y : MPSTensor d D}, IsIrreducibleForm X → IsIrreducibleForm Y → SameMPV X Y →
-      ∃ m : ℕ, 0 < m ∧ ZGaugeEquiv m X Y := by
-  intro h
-  have hX : ∀ {N : ℕ} (σ : Fin N → Fin d), mpv (letterTensor ⟨0, hd⟩ (1 + jordanE hD)) σ =
-      if ∀ i ∈ List.ofFn σ, i = ⟨0, hd⟩ then (D : ℂ) else 0 := fun σ => by
-    rw [mpv_letterTensor, trace_one_add_jordanE_pow]
-  have hY : ∀ {N : ℕ} (σ : Fin N → Fin d), mpv (letterTensor ⟨0, hd⟩ 1) σ =
-      if ∀ i ∈ List.ofFn σ, i = ⟨0, hd⟩ then (D : ℂ) else 0 := fun σ => by
-    rw [mpv_letterTensor, one_pow, Matrix.trace_one, Fintype.card_fin]
-  obtain ⟨m, hm, hZ⟩ := h (irreducibleFormOfMpvEq _ hX) (irreducibleFormOfMpvEq _ hY)
-    fun N σ => by rw [hX, hY]
-  exact not_zGaugeEquiv_letterTensor _ hD hm hZ
-
 end MPSTensor
 
 /-! ### The long-word identity needs the block to be last in both reductions -/
@@ -290,7 +145,8 @@ theorem conjGtOne_eq (i : Fin 2) : gtOneInt * tensorBInt i * gtOneInvInt = conjG
 `(0, C₂, C₁)`, onto the same family `(C₁, C₂)` as `redG`. -/
 noncomputable def redGtOne : MultiBlockCompression tensorB labels blocks :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) ordGt tauGt
-    (gaugeOfRingMatrix _ tauGt gtOneInt gtOneInvInt (by decide +kernel) (by decide +kernel))
+    (gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt gtOneInt gtOneInvInt
+      (by decide +kernel) (by decide +kernel))
     conjGtOne
     (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt (by decide +kernel)
@@ -322,18 +178,14 @@ theorem left_redGtOne_slotC2 : redGtOne.left slotC2 = toC !![-2, -3, -1, 1] :=
 theorem left_redG_slotC2 : redG.left slotC2 = toC !![0, -1, 0, 1] :=
   redG_spec.2.2.2.2.2.2.2.2.1
 
-/-- The hypotheses of the two long-word theorems that hold: the blocks are irreducible with a
-nonzero letter, `C₂`
+/-- The hypotheses of the two long-word theorems that hold: the blocks are admissible, `C₂`
 occurs once up to gauge, and `C₂` is the last slot of `g = g₀`. -/
 theorem hypotheses_slotC2 :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
+    (∀ s ∈ labels, IsAdmissible (blocks s)) ∧
+      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       ∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2) := by
-  refine ⟨fun s hs => isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs),
-    fun s hs => ?_, fun t _ h => ?_, fun b => ?_⟩
-  · have : NeZero (dims s) := ⟨(dims_pos s hs).ne'⟩
-    exact exists_ne_zero_of_isNormal (isNormal_blocks s hs)
+  refine ⟨fun s hs => .of_isNormal (isNormal_blocks s hs) (dims_pos s hs), fun t _ h => ?_,
+    fun b => ?_⟩
   · fin_cases t
     · exact absurd h.dim_eq (by decide)
     · rfl
@@ -393,25 +245,6 @@ theorem left_mul_evalWord_replicate_ne_smul (n : ℕ) (c : ℂ) :
   have h00 := congrFun (congrFun h3 0) 0
   simp at h00
 
-/-- **The reading maps of a block last in only one reduction need not be proportional**
-(*The asymmetric fundamental
-theorem of matrix product states*, Example 6.16): in the worked example all
-hypotheses of `MPSTensor.MultiBlockCompression.exists_left_eq_smul_of_last`
-for `P = g₀`, `Q = ĝ'` and the block `C₂` hold except that `C₂` is not last in `Q`, and
-`Ŵ_{C₂} = (-2, -3, -1, 1)` is not a multiple of `W_{C₂} = (0, -1, 0, 1)`. -/
-theorem not_exists_left_eq_smul_of_last_in_one_reduction :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
-      (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
-      ¬ ∃ c : ℂ, c ≠ 0 ∧ redGtOne.left slotC2 = c • redG.left slotC2 := by
-  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2.1,
-    hypotheses_slotC2.2.2.2, ?_⟩
-  rintro ⟨c, -, hc⟩
-  have h := left_mul_evalWord_replicate_ne_smul 0 c
-  rw [List.replicate_zero, Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_one] at h
-  exact h hc
-
 /-- **Long words do not restore proportionality for a block last in only one reduction**
 (*The asymmetric fundamental
 theorem of matrix product states*, Example 6.16): in the worked example all
@@ -422,15 +255,13 @@ for `P = g₀`, `Q = ĝ'` and the block `C₂` hold (with `C₂` even the last 
 `Ŵ_{C₂} B^w = c W_{C₂} B^w` for all
 words with `|w| ≥ z = 1`. -/
 theorem not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
+    (∀ s ∈ labels, IsAdmissible (blocks s)) ∧
+      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
       ¬ ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin 2), redG.z ≤ w.length →
         redGtOne.left slotC2 * Kraus.evalWord tensorB w =
           c • (redG.left slotC2 * Kraus.evalWord tensorB w) := by
-  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2.1,
-    hypotheses_slotC2.2.2.2, ?_⟩
+  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2, ?_⟩
   rintro ⟨c, -, hc⟩
   exact left_mul_evalWord_replicate_ne_smul redG.z c (hc _ (List.length_replicate ..).ge)
 

@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
 
 /-!
 # Left-block coordinates for gluing
@@ -19,6 +20,8 @@ by the size-trimming program of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
 `References/1307.5143/algo53.tex`, lines 472–478, and Lemma `l:leading`, lines 493–505.
 They hold for all natural cut positions, with each left block intersected with the chain.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker
@@ -39,7 +42,7 @@ theorem card_cutSite_le (hq : 1 ≤ q) : Fintype.card (CutSite L q k) ≤ q := b
     simp only [Finset.mem_sdiff, mem_interval, Fin.ext_iff, Nat.zero_le, true_and] at *
     omega
   simpa only [CutSite, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, pow_one] using
-    pow_le_pow_right' hq hc
+    pow_le_pow_right hq hc
 
 /-- Joining the two left regions of the gluing cut, leaving the bond coordinate unchanged.
 This is the coordinate identification for the vectors in arXiv:1307.5143v1, `algo53.tex`,
@@ -58,9 +61,7 @@ the left regions. This identifies the vector of Lemma `l:leading` with its left-
 theorem gluingLeftCoordinates_rightApply
     (W : Matrix (CutRight L q k) (Fin m) ℂ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
-    WithLp.toLp 2
-        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k) =
+    gluedVector W u =
       WithLp.toLp 2 (fun z ↦ rightApply W (gluingLeftCoordinates L q k m u)
         (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z)) := by
   classical
@@ -71,18 +72,20 @@ theorem gluingLeftCoordinates_rightApply
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z).1
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z).2
   rw [schmidtCoeffMatrix_ofLp_rightApply]
-  simp [gluingCut, ManyBody.threeCutEquiv_eq_trans, gluingLeftCoordinates,
-    mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply, Matrix.mul_apply, mul_comm]
+  simp only [mulVec, dotProduct, gluingCut, ManyBody.threeCutEquiv_eq_trans, Equiv.trans_apply,
+    Equiv.piEquivPiSubtypeProd_apply, Equiv.prodCongr_apply, Equiv.coe_refl, Prod.map_apply, id_eq,
+    kroneckerMap_apply, Matrix.one_apply, mul_comm, mul_ite, one_mul, zero_mul,
+    Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
+    Finset.mem_univ, ↓reduceIte, gluingLeftCoordinates, LinearIsometryEquiv.piLpCongrLeft_apply,
+    Matrix.mul_apply, schmidtCoeffMatrix_apply, Equiv.piCongrLeft'_apply, Equiv.prodCongr_symm,
+    Equiv.symm_symm, Equiv.refl_symm, transpose_apply]
 
 /-- Being fixed by the projection onto a prescribed left span is unchanged by joining the
 two left regions. This is the support condition in the size-trimming program
 (arXiv:1307.5143v1, `algo53.tex`, lines 472–476). -/
 theorem gluingLeftCoordinates_spanProjection_eq_iff (S : Set (LeftBlockVector L q k))
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
-    (reindex (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1))) (spanProjection S) ⊗ₖ
+    (cutSpanProjection S ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ WithLp.ofLp u = WithLp.ofLp u ↔
       (spanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ
           WithLp.ofLp (gluingLeftCoordinates L q k m u) =

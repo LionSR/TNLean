@@ -3,12 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.Algebra.PowerConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Discrete finite-group cohomology, gauge transport, and spectral action reductions
@@ -31,9 +42,11 @@ across varying minimal bond dimensions:
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
 
+@[expose] public section
+
 noncomputable section
 
-open Filter Topology MPTensor MPOTensor MPOTensor.GroupFamily TNLean.Algebra ScalarCohomology
+open Filter Topology MPTensor MPOTensor MPOTensor.GroupFamily ScalarCohomology
 open TNLean.MPS.MixedTransferSpectrum
 open scoped Matrix BigOperators Kronecker ComplexOrder ScalarCohomology
 
@@ -44,40 +57,28 @@ section DiscreteH2
 private theorem abs_arg_lt_pi_div_four_of_norm_sub_one_lt {z : ℂ}
     (hz : ‖z - 1‖ < 1 / 4) : |z.arg| < Real.pi / 4 := by
   have hre : 3 / 4 < z.re := by
-    have h1 : |z.re - 1| ≤ ‖z - 1‖ := by
-      simpa only [Complex.sub_re, Complex.one_re] using Complex.abs_re_le_norm (z - 1)
-    linarith [(abs_lt.mp (lt_of_le_of_lt h1 hz)).1]
+    have h1 : |z.re - 1| < 1 / 4 := (Complex.abs_re_le_norm (z - 1)).trans_lt hz
+    linarith [(abs_lt.mp h1).1]
   have him : |z.im| < 1 / 4 := by
-    have h1 : |z.im| ≤ ‖z - 1‖ := by
-      simpa only [Complex.sub_im, Complex.one_im, sub_zero] using Complex.abs_im_le_norm (z - 1)
-    exact lt_of_le_of_lt h1 hz
-  have hre_pos : 0 < z.re := by linarith
-  have hnorm_gt : 3 / 4 < ‖z‖ :=
-    lt_of_lt_of_le hre ((le_abs_self z.re).trans (Complex.abs_re_le_norm z))
-  have hnorm_pos : 0 < ‖z‖ := by linarith
-  have harg : z.arg = Real.arcsin (z.im / ‖z‖) := by
-    rw [Complex.arg, ite_eq_left hre_pos.le]
-  rw [harg]
-  have hdiv : |z.im / ‖z‖| < 1 / 2 := by
-    rw [abs_div, abs_of_pos hnorm_pos, div_lt_iff₀ hnorm_pos]
+    have h1 : |(z - 1).im| < 1 / 4 := (Complex.abs_im_le_norm (z - 1)).trans_lt hz
+    rwa [Complex.sub_im, Complex.one_im, sub_zero] at h1
+  have hnorm : 3 / 4 < ‖z‖ := hre.trans_le (Complex.re_le_norm z)
+  have hnorm_pos : 0 < ‖z‖ := lt_trans (by norm_num) hnorm
+  have hdiv : |z.im / ‖z‖| < Real.sin (Real.pi / 6) := by
+    rw [Real.sin_pi_div_six, abs_div, abs_of_pos hnorm_pos, div_lt_iff₀ hnorm_pos]
     linarith
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hsin_lt : |z.im / ‖z‖| < Real.sin (Real.pi / 6) := by
-    simpa only [Real.sin_pi_div_six] using hdiv
-  rw [abs_lt] at hsin_lt ⊢
-  have hlt1 : -(Real.pi / 6) < Real.arcsin (z.im / ‖z‖) := by
-    have h1 : Real.arcsin (-(Real.sin (Real.pi / 6))) < Real.arcsin (z.im / ‖z‖) :=
-      Real.arcsin_lt_arcsin (by rw [Real.sin_pi_div_six]; norm_num) hsin_lt.1
-        (by rw [Real.sin_pi_div_six] at hsin_lt; linarith)
-    rw [Real.arcsin_neg, Real.arcsin_sin (by linarith) (by linarith)] at h1
-    exact h1
-  have hlt2 : Real.arcsin (z.im / ‖z‖) < Real.pi / 6 := by
-    have h2 : Real.arcsin (z.im / ‖z‖) < Real.arcsin (Real.sin (Real.pi / 6)) :=
-      Real.arcsin_lt_arcsin (by rw [Real.sin_pi_div_six] at hsin_lt; linarith) hsin_lt.2
-        (by rw [Real.sin_pi_div_six]; norm_num)
-    rw [Real.arcsin_sin (by linarith) (by linarith)] at h2
-    exact h2
-  constructor <;> linarith
+  have h64 : Real.pi / 6 < Real.pi / 4 := div_lt_div_of_pos_left hpi (by norm_num) (by norm_num)
+  have h62 : Real.pi / 6 < Real.pi / 2 := div_lt_div_of_pos_left hpi (by norm_num) (by norm_num)
+  have h60 : 0 < Real.pi / 6 := div_pos hpi (by norm_num)
+  have h20 : 0 < Real.pi / 2 := div_pos hpi (by norm_num)
+  rw [Complex.arg, ite_eq_left ((by norm_num : (0 : ℝ) ≤ 3 / 4).trans hre.le)]
+  refine (abs_lt.mpr ⟨?_, ?_⟩).trans h64
+  · refine (Real.lt_arcsin_iff_sin_lt' ⟨neg_le_neg h62.le, (neg_neg_of_pos h60).trans h20⟩).mpr ?_
+    rw [Real.sin_neg]
+    exact (abs_lt.mp hdiv).1
+  · exact (Real.arcsin_lt_iff_lt_sin' ⟨(neg_neg_of_pos h20).trans h60, h62.le⟩).mpr
+      (abs_lt.mp hdiv).2
 
 /-- Any sequence of finite-group scalar two-cocycles converging pointwise to one is eventually
 a two-coboundary. -/
@@ -135,7 +136,6 @@ theorem eventually_isMulCoboundary₂_of_tendsto_one
       rw [abs_mul, abs_of_pos (by linarith : 0 < 2 * Real.pi)] at hbound
       have habs : |(m : ℝ)| < 1 / 2 := by nlinarith
       have hlt : (|m| : ℝ) < 1 := by
-        have hcast : (|m| : ℝ) = |(m : ℝ)| := by simp
         linarith
       have habs_int : |m| < 1 := by exact_mod_cast hlt
       have hnn : 0 ≤ |m| := abs_nonneg m
@@ -173,33 +173,6 @@ end DiscreteH2
 
 section GaugeAndRightDressed
 
-private theorem gl_mul_inv {D : ℕ} (X : GL (Fin D) ℂ) :
-    (X : Matrix (Fin D) (Fin D) ℂ) * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-  Units.mul_inv X
-
-private theorem gl_inv_mul {D : ℕ} (X : GL (Fin D) ℂ) :
-    ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-  Units.inv_mul X
-
-private theorem evalWord_smul_conj {α : Type*} {D : ℕ}
-    (A C : MPTensor α (Fin D)) (X : GL (Fin D) ℂ) (c : ℂ)
-    (hAC : ∀ i, C i = c • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
-    ∀ w : List α,
-      Kraus.evalWord C w =
-        c ^ w.length • ((X : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord A w *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-  intro w
-  induction w with
-  | nil =>
-    simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one, gl_mul_inv]
-  | cons i w ih =>
-    simp only [Kraus.evalWord_cons, List.length_cons, pow_succ, hAC i, ih,
-      Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-    congr 1
-    rw [← Matrix.mul_assoc ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-      (X : Matrix (Fin D) (Fin D) ℂ), gl_inv_mul, Matrix.one_mul]
-
 private theorem evalWord_actTensor_smul_conj {α : Type*} [Fintype α] {D₁ D : ℕ}
     (T : MPTensor (α × α) (Fin D₁)) (A C : MPTensor α (Fin D))
     (X : GL (Fin D) ℂ) (c : ℂ)
@@ -227,12 +200,12 @@ private theorem evalWord_actTensor_smul_conj {α : Type*} [Fintype α] {D₁ D :
   induction w with
   | nil =>
     simp only [Kraus.evalWord_nil, List.length_nil, pow_zero, one_smul, Matrix.mul_one,
-      idKron_mul, gl_mul_inv, idKron_one]
+      idKron_mul, Units.mul_inv, idKron_one]
   | cons i w ih =>
     simp only [Kraus.evalWord_cons, List.length_cons, pow_succ, h1 i, ih,
       Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (idKron D₁ ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-      (idKron D₁ (X : Matrix (Fin D) (Fin D) ℂ)), idKron_mul, gl_inv_mul, idKron_one,
+      (idKron D₁ (X : Matrix (Fin D) (Fin D) ℂ)), idKron_mul, Units.inv_mul, idKron_one,
       Matrix.one_mul]
 
 /-- Gauge-phase equivalence preserves `FixesMPV`. -/
@@ -245,8 +218,8 @@ theorem fixesMPV_of_gaugePhaseEquiv {α : Type*} [Fintype α] {D₁ D : ℕ}
       c ^ N • (fun τ : Fin N → α ↦ MPTensor.mpv A τ) := by
     funext τ
     simp only [Pi.smul_apply, smul_eq_mul, MPTensor.mpv, MPTensor.coeff]
-    rw [evalWord_smul_conj A C X c hAC (List.ofFn τ), List.length_ofFn, Matrix.trace_smul,
-      smul_eq_mul, Matrix.trace_mul_cycle, gl_inv_mul, Matrix.one_mul]
+    rw [MPTensor.evalWord_gaugePhase X c hAC (List.ofFn τ), List.length_ofFn, Matrix.trace_smul,
+      smul_eq_mul, Matrix.trace_mul_cycle, Units.inv_mul, Matrix.one_mul]
   rw [hmpv, Matrix.mulVec_smul, hinv N hN]
 
 /-- Transporting `ActionData F A` across a `GaugePhaseEquiv A C` yields `ActionData F C` with
@@ -262,8 +235,8 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
   obtain ⟨X, c, hc, hAC⟩ := hG
   let Xm : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
   let Xim : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-  have hXXi : Xm * Xim = 1 := gl_mul_inv X
-  have hXiX : Xim * Xm = 1 := gl_inv_mul X
+  have hXXi : Xm * Xim = 1 := Units.mul_inv X
+  have hXiX : Xim * Xm = 1 := Units.inv_mul X
   have hCnorm : Kraus.IsNormal C := by
     obtain ⟨L, hL, hInj⟩ := hA
     refine ⟨L, hL, ?_⟩
@@ -276,7 +249,8 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
         obtain ⟨σ, rfl⟩ := hy
         have hcw : Kraus.evalWord C (List.ofFn σ) =
             c ^ L • (Xm * Kraus.evalWord A (List.ofFn σ) * Xim) := by
-          simpa only [List.length_ofFn, Xm, Xim] using evalWord_smul_conj A C X c hAC (List.ofFn σ)
+          simpa only [List.length_ofFn, Xm, Xim] using
+            MPTensor.evalWord_gaugePhase X c hAC (List.ofFn σ)
         have heq : Xm * Kraus.evalWord A (List.ofFn σ) * Xim =
             (c ^ L)⁻¹ • Kraus.evalWord C (List.ofFn σ) := by
           rw [hcw, smul_smul, inv_mul_cancel₀ (pow_ne_zero L hc), one_smul]
@@ -307,7 +281,7 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
         rw [MPTensor.IsReduction.iff_forall_evalWord]
         intro w
         rw [evalWord_actTensor_smul_conj (F.tensor g) A C X c hAC w,
-          evalWord_smul_conj A C X c hAC w]
+          MPTensor.evalWord_gaugePhase X c hAC w]
         simp only [Matrix.mul_smul, Matrix.smul_mul]
         congr 1
         have hL : idKron (F.bondDim g) Xim * idKron (F.bondDim g) Xm = 1 := by
@@ -393,7 +367,7 @@ theorem exists_actionData_lSymbol_eq_of_gaugePhaseEquiv
     (ActionData.eq_lSymbol_of_isDressedProportional fd cd hCnorm hD hinvC g h hprop).symm
 
 /-- The right boundary paired with `ActionData.actV g h`. -/
-def actW {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} {F : GroupFamily G α}
+def actW {G : Type} {α : Type*} [Fintype α] {D : ℕ} {F : GroupFamily G α}
     {A : MPTensor α (Fin D)} (ad : ActionData F A) (g h : G) :
     Matrix (Fin (F.bondDim g * F.bondDim h * D)) (Fin D) ℂ :=
   mulTensorAssocMatrix (F.bondDim g) (F.bondDim h) D *
@@ -545,110 +519,16 @@ theorem mixedAdjMapLM_pow_apply {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     simp only [hcons, List.ofFn_cons, Kraus.evalWord_cons, Matrix.conjTranspose_mul,
       Matrix.mul_assoc]
 
-/-- Power iteration of any finite-dimensional complex operator with algebraically simple
-eigenvalue one and all other eigenvalues strictly inside the open unit disk converges to its
-rank-one spectral projection `x ↦ φ x • R`. -/
-theorem tendsto_pow_rankOne_of_simpleEigenvalue_one
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
-    (M : V →ₗ[ℂ] V) (hSimple : M.charpoly.rootMultiplicity 1 = 1)
-    (hSpec : ∀ z : ℂ, Module.End.HasEigenvalue M z → z ≠ 1 → ‖z‖ < 1)
-    {R : V} (hMR : M R = R) {φ : V →ₗ[ℂ] ℂ} (hφM : φ.comp M = φ) (hpair : φ R = 1) (x : V) :
-    Tendsto (fun n : ℕ ↦ (M ^ n) x) atTop (𝓝 (φ x • R)) := by
-  have hRne : R ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hpair
-    exact zero_ne_one hpair
-  have : Nontrivial V := ⟨⟨R, 0, hRne⟩⟩
-  let P : V →ₗ[ℂ] V := φ.smulRight R
-  let Q : V →ₗ[ℂ] V := M - P
-  have hPP : P * P = P := by
-    ext v
-    change φ (φ v • R) • R = φ v • R
-    rw [map_smul, hpair, smul_eq_mul, mul_one]
-  have hMP : M * P = P := by
-    ext v
-    change M (φ v • R) = φ v • R
-    rw [map_smul, hMR]
-  have hPM : P * M = P := by
-    ext v
-    change φ (M v) • R = φ v • R
-    rw [show φ (M v) = φ v from DFunLike.congr_fun hφM v]
-  have hQP : Q * P = 0 := by
-    change (M - P) * P = 0
-    rw [sub_mul, hMP, hPP, sub_self]
-  have hPQ : P * Q = 0 := by
-    change P * (M - P) = 0
-    rw [mul_sub, hPM, hPP, sub_self]
-  have hpow : ∀ n : ℕ, 1 ≤ n → M ^ n = P + Q ^ n := by
-    intro n hn
-    cases n with
-    | zero => omega
-    | succ m =>
-      induction m with
-      | zero =>
-        simp only [Nat.zero_add, pow_one, Q, add_sub_cancel]
-      | succ k ih =>
-        have hk : 1 ≤ k + 1 := by omega
-        calc M ^ (k + 1 + 1)
-            = M ^ (k + 1) * M := pow_succ M (k + 1)
-          _ = (P + Q ^ (k + 1)) * (P + Q) := by rw [ih hk]; simp only [Q, add_sub_cancel]
-          _ = P * P + P * Q + Q ^ (k + 1) * P + Q ^ (k + 1) * Q := by noncomm_ring
-          _ = P + Q ^ (k + 1 + 1) := by
-              have hQkP : Q ^ (k + 1) * P = 0 := by
-                rw [pow_succ, mul_assoc, hQP, mul_zero]
-              rw [hPP, hPQ, hQkP, add_zero, add_zero, ← pow_succ]
-  have hQev : ∀ ν : ℂ, Module.End.HasEigenvalue Q ν → ‖ν‖ < 1 := by
-    intro ν hν
-    obtain ⟨v, hv_mem, hv_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hν
-    have hQv : Q v = ν • v := Module.End.mem_eigenspace_iff.mp hv_mem
-    have hφQ : φ (Q v) = 0 := by
-      change φ (M v - φ v • R) = 0
-      rw [map_sub, map_smul, hpair, smul_eq_mul, mul_one,
-        show φ (M v) = φ v from DFunLike.congr_fun hφM v, sub_self]
-    rw [hQv, map_smul, smul_eq_mul] at hφQ
-    by_cases hν0 : ν = 0
-    · simp [hν0]
-    · have hφv : φ v = 0 := (mul_eq_zero.mp hφQ).resolve_left hν0
-      have hMv : M v = ν • v := by
-        have hPv : P v = 0 := by change φ v • R = 0; rw [hφv, zero_smul]
-        calc M v = Q v + P v := by change M v = (M v - P v) + P v; abel
-          _ = ν • v := by rw [hQv, hPv, add_zero]
-      have hν_ev : Module.End.HasEigenvalue M ν :=
-        Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hMv, hv_ne⟩
-      have hν1 : ν ≠ 1 := by
-        intro h1
-        subst h1
-        rw [one_smul] at hMv
-        have hv_gen : v ∈ Module.End.maxGenEigenspace M 1 :=
-          Module.End.eigenspace_le_maxGenEigenspace
-            (Module.End.mem_eigenspace_iff.mpr (by simpa only [one_smul] using hMv))
-        rw [← LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple M R hRne hMR hSimple]
-          at hv_gen
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv_gen
-        rw [map_smul, hpair, smul_eq_mul, mul_one] at hφv
-        exact hv_ne (by rw [hφv, zero_smul])
-      exact hSpec ν hν_ev hν1
-  have hQrad : spectralRadius ℂ ((Module.End.toContinuousLinearMap V) Q) < 1 :=
-    spectralRadius_lt_one_of_eigenvalues_lt_one Q hQev
-  have hQtend : Tendsto (fun n : ℕ ↦ (((Module.End.toContinuousLinearMap V) Q) ^ n) x)
-      atTop (𝓝 0) := by
-    have h0 := pow_tendsto_zero_of_spectralRadius_lt_one
-      ((Module.End.toContinuousLinearMap V) Q) hQrad
-    have h1 := (ContinuousLinearMap.apply ℂ V x).continuous.continuousAt.tendsto.comp h0
-    simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, map_zero] using h1
-  have hsum : Tendsto (fun n : ℕ ↦ P x + (Q ^ n) x) atTop (𝓝 (P x + 0)) := by
-    refine tendsto_const_nhds.add ?_
-    refine hQtend.congr fun n ↦ ?_
-    have heq : ((Module.End.toContinuousLinearMap V) Q) ^ n =
-        (Module.End.toContinuousLinearMap V) (Q ^ n) :=
-      (map_pow (Module.End.toContinuousLinearMap V) Q n).symm
-    rw [heq]
-    rfl
-  rw [add_zero] at hsum
-  refine hsum.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [hpow n hn]
-  rfl
+/-- Pointwise convergence of linear maps on a finite-dimensional space is norm convergence. -/
+theorem tendsto_toContinuousLinearMap_of_forall {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V] {T : ℕ → V →ₗ[ℂ] V} {T₀ : V →ₗ[ℂ] V}
+    (h : ∀ v, Tendsto (fun k ↦ T k v) atTop (𝓝 (T₀ v))) :
+    Tendsto (fun k ↦ (T k).toContinuousLinearMap) atTop (𝓝 T₀.toContinuousLinearMap) := by
+  let e : (V →L[ℂ] V) ≃L[ℂ] Fin (Module.finrank ℂ V) → V :=
+    ((ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun ℂ).symm).arrowCongr
+      (1 : V ≃L[ℂ] V)).trans (ContinuousLinearEquiv.piRing _)
+  rw [e.toHomeomorph.isInducing.tendsto_nhds_iff]
+  exact tendsto_pi_nhds.mpr fun i ↦ h _
 
 open scoped Matrix.Norms.Frobenius in
 /-- Spectral action reduction: for any normal unital `F`-invariant tensor `A` with simple
@@ -657,7 +537,7 @@ density `ρ`, there exists `ActionData F A` whose right caps `W g` are fixed poi
 `Kraus.mixedMapLM (actTensor (F.tensor g) A) A` and whose weighted left caps `ρ * V g` are fixed
 points of `mixedAdjMapLM (actTensor (F.tensor g) A) A`. -/
 theorem exists_spectral_actionData
-    {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    {G : Type} {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     {F : GroupFamily G α} {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
     (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)

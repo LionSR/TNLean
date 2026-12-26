@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-import QICLean.Algebra.Matrix.TraceFormDuality
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Intersection of the actual uncle boundary spaces
@@ -20,16 +22,13 @@ intersection-closure, lines 1768–1940. The Appendix starts at \(S_2\) and then
 treats \(k>2\); the positive middle-word length remains explicit.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace MPSTensor
 
 variable {α : Type*} {a b : ℕ}
-
-private noncomputable def uncleTraceRight
-    (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
-    Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] ℂ :=
-  (Matrix.traceLinearMap (Fin (a + b)) ℂ ℂ).comp (LinearMap.mulRight ℂ X)
 
 /-- Fixing the final site preserves the source boundary-space constraint. -/
 theorem restrictLast_mem_uncleBoundarySpace [Finite α]
@@ -41,7 +40,7 @@ theorem restrictLast_mem_uncleBoundarySpace [Finite α]
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨X, rfl⟩ := hψ
-  let f := (uncleTraceRight X).comp
+  let f := (uncleTracePair X).comp
     (uncleBoundaryMulRight (uncleBoundaryLetter A B R L i))
   let Y := ((Matrix.traceBilinForm (Fin (a + b))).toDual
     Matrix.traceBilinForm_nondegenerate).symm f
@@ -65,7 +64,7 @@ theorem restrictFirst_mem_uncleBoundarySpace [Finite α]
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨X, rfl⟩ := hψ
-  let f := (uncleTraceRight X).comp
+  let f := (uncleTracePair X).comp
     (uncleBoundaryMulLeft (uncleBoundaryLetter A B R L i))
   let Y := ((Matrix.traceBilinForm (Fin (a + b))).toDual
     Matrix.traceBilinForm_nondegenerate).symm f
@@ -127,8 +126,8 @@ theorem mem_uncleBoundarySpace_of_overlap [Finite α]
   have hExtend (k : α) (M : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
       Matrix.trace (M * X k) =
         Matrix.trace (uncleBoundaryMul M (uncleBoundaryLetter A B R L k) * Z) := by
-    let f := uncleTraceRight (X k)
-    let g := (uncleTraceRight Z).comp
+    let f := uncleTracePair (X k)
+    let g := (uncleTracePair Z).comp
       (uncleBoundaryMulRight (uncleBoundaryLetter A B R L k))
     have hfg : f = g := by
       apply LinearMap.ext_on_range (uncleBoundary_span_eq_top_succ A B R L hPert n)

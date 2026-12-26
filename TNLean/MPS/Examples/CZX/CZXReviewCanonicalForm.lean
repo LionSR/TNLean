@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Kraus.Word
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
+module
+
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.Examples.CZX.CZXSquare
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The CZX matrix product unitary of the review: canonical form of its square
@@ -65,6 +67,8 @@ is the printed canonical form.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 noncomputable section
 

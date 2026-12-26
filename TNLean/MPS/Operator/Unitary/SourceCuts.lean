@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Source matrix cuts and ranks of an MPU tensor
@@ -78,6 +80,8 @@ definition `defnrl` and lines 697–704 of the paper.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1703.09188,
   Section III, definition `defnrl`, lines 450–477 and 697–704.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix
 
@@ -247,10 +251,13 @@ noncomputable def leftRank : ℕ := (sourceCutM₂ U).rank
 @[inherit_doc rightRank] scoped notation "r[" U "]" => MPOTensor.rightRank U
 @[inherit_doc leftRank] scoped notation "ℓ[" U "]" => MPOTensor.leftRank U
 
+omit [Fintype α] in
 lemma rightRank_eq : r[U] = (sourceCutM₁ U).rank := rfl
 
+omit [Fintype α] in
 lemma leftRank_eq : ℓ[U] = (sourceCutM₂ U).rank := rfl
 
+omit [Fintype α] in
 /-- Physical adjunction exchanges the right source rank with the left source rank:
 $$r[U^\sharp]=\ell[U].$$
 
@@ -258,32 +265,35 @@ This is the raw source-rank identity underlying the sign reversal of the MPU ind
 adjunction; it does not choose or compare standard-form factors.
 
 Source: arXiv:1703.09188, definition `defnrl` and lines 1196–1207. -/
-theorem rightRank_physicalAdjointTensor : r[physicalAdjointTensor U] = ℓ[U] := by
+theorem rightRank_physicalAdjointTensor [Finite α] : r[physicalAdjointTensor U] = ℓ[U] := by
   rw [rightRank, sourceCutM₁_physicalAdjointTensor]
   rw [Matrix.rank_conjTranspose]
   rfl
 
+omit [Fintype α] in
 /-- Physical adjunction exchanges the left source rank with the right source rank:
 $$\ell[U^\sharp]=r[U].$$
 
 Source: arXiv:1703.09188, definition `defnrl` and lines 1196–1207. -/
-theorem leftRank_physicalAdjointTensor : ℓ[physicalAdjointTensor U] = r[U] := by
+theorem leftRank_physicalAdjointTensor [Finite α] : ℓ[physicalAdjointTensor U] = r[U] := by
   rw [leftRank, sourceCutM₂_physicalAdjointTensor]
   rw [Matrix.rank_conjTranspose]
   rfl
 
+omit [Fintype α] in
 /-- Bijective physical reindexing preserves the right source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem rightRank_reindexPhysical {α' : Type*} [Fintype α'] (e : α' ≃ α) :
+theorem rightRank_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     r[reindexPhysical e U] = r[U] := by
   rw [rightRank, sourceCutM₁_reindexPhysical, Matrix.rank_reindex]
   rfl
 
+omit [Fintype α] in
 /-- Bijective physical reindexing preserves the left source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem leftRank_reindexPhysical {α' : Type*} [Fintype α'] (e : α' ≃ α) :
+theorem leftRank_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     ℓ[reindexPhysical e U] = ℓ[U] := by
   rw [leftRank, sourceCutM₂_reindexPhysical, Matrix.rank_reindex]
   rfl

@@ -3,19 +3,13 @@
 
 With the exponent $\delta_0=2\cdot10^{-7}$, define for each $p\in\mathbb R$
 and integer $k\ge0$
-\begin{align}
+\begin{align*}
     w_p(k) & =(k+1)^p2^{-\delta_0 k/2}.
-\end{align}
-The estimates below establish convergence of the series $\sum_{k\ge0}w_p(k)$
-used in \cite[Section~11]{OpenAI2026AreaLaw}. Bounding the total number of
-repairs by this series further requires bounding the descendants of each
-initial mark and relating the initial marks to the sparse belts.
+\end{align*}
+The series $\sum_{k\ge0}w_p(k)$ of \cite[Section~11]{OpenAI2026AreaLaw} converges.
 
 % Source: 10-geometry.tex, lines 232--235 and 668--692,
 % geometry:descendant-count and geometry:total-repairs.
-% These are auxiliary numerical statements. The construction and count of
-% the repairs, and the full statement geometry:total-repairs,
-% are treated separately.
 
 \begin{lemma}[Eventual absorption of a polynomial factor]
     \label{thm:area_law_polynomial_absorption}
@@ -24,9 +18,9 @@ initial mark and relating the initial marks to the sparse belts.
     \uses{thm:area_law_exponent_gaps}
     For every $p\in\mathbb R$, there exists an integer $K\ge0$, depending only
     on $p$ and $\delta_0$, such that for all integers $k\ge K$,
-    \begin{align}
+    \begin{align*}
         (k+1)^p2^{-\delta_0 k/2} & \le2^{-\delta_0 k/4}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_exponent_gaps}
@@ -41,28 +35,29 @@ initial mark and relating the initial marks to the sparse belts.
     \leanok
     \uses{thm:area_law_exponent_gaps}
     For every $p\in\mathbb R$, the series
-    \begin{align}
+    \begin{align*}
         \sum_{k=0}^{\infty}(k+1)^p2^{-\delta_0 k/2}
-    \end{align}
+    \end{align*}
     converges.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_polynomial_absorption,thm:area_law_exponent_gaps}
-    Set $q=2^{-\delta_0/4}\in(0,1)$. By the preceding theorem,
+    Set $q=2^{-\delta_0/4}\in(0,1)$. By Lemma~\ref{thm:area_law_polynomial_absorption},
     $w_p(k)\le q^k$ for all sufficiently large $k$, so convergence follows by
     comparison with the geometric series $\sum_{k\ge0}q^k$.
 \end{proof}
 
 \begin{lemma}[Uniform bound on finite scale sums]
     \label{thm:area_law_polynomial_finite_sums}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_polynomial_dyadic_sum_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_polynomial_dyadic_sum_bound,
+        TNLean.PEPS.AreaLaw.Geometry.sum_le_polynomialDyadicBudget}
     \leanok
     \uses{thm:area_law_exponent_gaps}
     For every $p\in\mathbb R$, there exists $B>0$, depending only on $p$ and
     $\delta_0$, such that for every finite set $F$ of nonnegative integers,
-    \begin{align}
+    \begin{align*}
         \sum_{k\in F}(k+1)^p2^{-\delta_0 k/2} & \le B.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_polynomial_summability}

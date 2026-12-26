@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+public import Mathlib.Algebra.Group.Conj
 import QICLean.Algebra.MonoidAux
 
 /-!
@@ -19,6 +22,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, the joint-flux and
 alignment discussion, local source lines 2387–2415. These are auxiliary walk
 identities. They do not identify a particular torus path with the paper's braid.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

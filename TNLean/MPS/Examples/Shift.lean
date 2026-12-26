@@ -3,31 +3,33 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
-import TNLean.MPS.Examples.Shift.Shift
-import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
-import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
-import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-import TNLean.MPS.Examples.Shift.ShiftIndex
-import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-import TNLean.MPS.Examples.Shift.ShiftSourceBlockedFormulas
-import TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification
-import TNLean.MPS.Examples.Shift.ShiftSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
-import TNLean.MPS.Examples.Shift.ShiftSourceRanks
-import TNLean.MPS.Examples.Shift.ShiftStandardForms
-import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
-import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
-import TNLean.MPS.Examples.Shift.ShiftSymmetryPaths
-import TNLean.MPS.Examples.Shift.ShiftTilde
-import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
-import TNLean.MPS.Examples.Shift.ShiftU1U2ConjugationPhases
-import TNLean.MPS.Examples.Shift.SwapAncillaCompatibility
-import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
-import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
-import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+module
+
+public import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
+public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
+public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Examples.Shift.ShiftIndex
+public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+public import TNLean.MPS.Examples.Shift.ShiftSourceBlockedFormulas
+public import TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification
+public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
+public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+public import TNLean.MPS.Examples.Shift.ShiftStandardForms
+public import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
+public import TNLean.MPS.Examples.Shift.ShiftSymmetryPaths
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
+public import TNLean.MPS.Examples.Shift.ShiftU1U2ConjugationPhases
+public import TNLean.MPS.Examples.Shift.SwapAncillaCompatibility
+public import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
+public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 
 /-!
 # Shift matrix product unitaries

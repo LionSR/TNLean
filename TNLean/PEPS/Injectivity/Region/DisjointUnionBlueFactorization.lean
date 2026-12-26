@@ -3,17 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+module
+
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
 # The general union lemma: the blue-side fiber-collapse factorization
 
-This file continues `TNLean.PEPS.RegionBlock.UnionInjectivityGeneral` with the
+This file continues `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` with the
 blue-side fiber-collapse factorization over a bare `ThreeBlockGeometry`: the pointwise
-capstone
+identity
 `regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue`, which the
-two-step inverse application of Lemma `injective_union` (arXiv:1804.04964, Section 3,
+two-step inverse application of Lemma `injective_union` (arXiv:1804.04964, Section 4,
 lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) applies for each host boundary
 configuration, and its function-level form
 `regionInteriorBondProd_smul_geometryBlueWeight_eq`, which the overlapping-descent setup
@@ -30,10 +31,12 @@ blue/complement formulas.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -110,14 +113,14 @@ configuration after interchanging the blue and complement arguments. -/
     g.swapBlueComplement.complPhysical σcompl σblue =
       g.complPhysical σblue σcompl := by
   funext w
-  by_cases hb : w.1 ∈ g.blue
-  · have hc : w.1 ∉ g.complement := fun hw ↦
+  by_cases hb : w.val ∈ g.blue
+  · have hc : w.val ∉ g.complement := fun hw ↦
       (Finset.disjoint_left.mp g.blue_disjoint_complement) hb hw
     simp [ThreeBlockGeometry.complPhysical, swapBlueComplement, hb, hc]
-  · have hc : w.1 ∈ g.complement := by
-      have hbc : w.1 ∈ g.blue ∪ g.complement := by
+  · have hc : w.val ∈ g.complement := by
+      have hbc : w.val ∈ g.blue ∪ g.complement := by
         rw [← g.sdiff_red_eq_blue_union_complement]
-        exact w.2
+        exact w.property
       exact (Finset.mem_union.mp hbc).resolve_left hb
     simp [ThreeBlockGeometry.complPhysical, swapBlueComplement, hb, hc]
 

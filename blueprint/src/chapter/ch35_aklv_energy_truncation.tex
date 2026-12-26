@@ -191,7 +191,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \uses{def:aklv_two_sided_truncation}
     Let $L,N,R$ be pairwise commuting positive operators and $0\le A\le2I$.
     Put $B=L+N+R$, $H=B+A$ and
-    $K=\min(L,tI)+N+A+\min(R,tI)$. Then $K\ge0$, $K\le H$,
+    $K=\min(L,tI)+N+A+\min(R,tI)$. If $t\ge0$, then $0\le K\le H$. For every $t$,
     $K-A$ commutes with $B$, $KP_t=HP_t$, and $P_tKQ_t=P_tAQ_t$.
     For $t>0$ and $\|v\|=1$,
     \begin{align}
@@ -219,12 +219,11 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 
 \begin{lemma}[A ground gap from one orthogonal complement]
     \label{lem:aklv_codimension_one_gap}
-    \lean{ContinuousLinearMap.re_inner_lower_of_unit_orthogonal_lower,ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower}
+    \lean{ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower}
     \leanok
     Let $K\ge0$ act on a finite-dimensional complex Hilbert space.
     Suppose $\|\Omega\|=1$, $e<a$, $\langle\Omega,K\Omega\rangle\le e$,
     and $\langle v,Kv\rangle\ge a\|v\|^2$ whenever $v\perp\Omega$.
-    It suffices to check this homogeneous lower bound on unit vectors.
     There are $e'\in[0,e]$ and a unit ground vector $\phi$ such that
     \begin{align}
         K\phi=e'\phi,\qquad
@@ -248,38 +247,48 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     operator gap.
 \end{proof}
 
-\begin{lemma}[The constant-fraction gap after exterior clipping]
-    \label{lem:aklv_clipped_gap}
-    \lean{Matrix.orthogonal_clipped_energy_ge,
-        Matrix.exists_ground_gap_twoSidedEnergyTruncation}
+\begin{lemma}[Excited-energy comparison retaining the high-energy diagonal]
+    \label{lem:aklv_inverse_gap_comparison}
+    \lean{Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff,
+        Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff}
     \leanok
-    Under the assumptions of Lemma~\ref{lem:aklv_projected_energy}, suppose
-    $H\Omega=e\Omega$, $\|\Omega\|=1$, $0\le e\le6$, $0<g\le1$, and
-    $H-eI\ge g(I-|\Omega\rangle\langle\Omega|)$.
-    If $tg^2\ge1024(e+g)$, then the energy of every vector in
-    $\Omega^\perp$ under $K$ is at least $(e+g/2)$ times its squared norm.
-    The operator $K$ has a unit ground vector $\phi$, energy
-    $e'\in[0,e]$, and
+    Let $L,N,R$ be commuting positive operators, $0\le A\le2I$, and
+    $H=L+N+R+A$. Suppose $\|\Omega\|=1$, $g>0$, and
+    $H-eI\ge g(I-|\Omega\rangle\langle\Omega|)$. Set
+    $K=\min(L,tI)+N+A+\min(R,tI)$. If $t\ge0$ and
+    $t\ge e+3g/2+8/g$, then every $x\perp\Omega$ satisfies
+    $\langle x,Kx\rangle\ge(e+g/2)\|x\|^2$.
+    If also $H\Omega=e\Omega$, then $K$ has a unit ground vector
+    $\phi$ and ground energy $e'\in[0,e]$, with
     \begin{align}
         K-e'I\ge(e+g/2-e')(I-|\phi\rangle\langle\phi|).
     \end{align}
-    In particular its spectral gap is at least $g/2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:aklv_projected_energy,lem:aklv_clipped_high_mass,lem:aklv_codimension_one_gap}
-    Suppose a unit $v\perp\Omega$ has clipped energy $E\le e+g/2$.
-    Write $q=\|Q_tv\|$. The mass estimate and cutoff condition imply
-    $q\le g/32$. Since
-    $\langle\Omega,P_tv\rangle=-\langle\Omega,Q_tv\rangle$, the original
-    gap and the projected-energy comparison give
+    \uses{lem:aklv_truncation_low_agreement,lem:aklv_clipped_high_mass,lem:aklv_projected_energy,lem:aklv_codimension_one_gap}
+    Put $B=L+N+R$, $Q=\mathbf1_{[t,\infty)}(B)$, $P=I-Q$,
+    $u=Px$ and $v=Qx$. The low-energy agreement, high-energy lower bound
+    and boundary cross-block identity give
     \begin{align}
-        g & \le g/2+4q+(e+2g)q^2.
+        \langle u,Ku\rangle
+         & \ge(e+g)\|u\|^2-g\|v\|^2,\notag         \\
+        \langle v,Kv\rangle
+         & \ge t\|v\|^2,\notag                     \\
+        |\langle u,Kv\rangle|
+         & =|\langle u,Av\rangle|\le2\|u\|\,\|v\|.
     \end{align}
-    But $q^2\le g/1024$ and $e+2g\le8$, so the right side is at most
-    $81g/128<g$, a contradiction. Rescaling proves the homogeneous
-    lower bound. Since $K\le H$, the original ground vector has clipped
-    energy at most $e$. Apply Lemma~\ref{lem:aklv_codimension_one_gap} with
-    $a=e+g/2$.
+    The first bound uses
+    $|\langle\Omega,u\rangle|=|\langle\Omega,v\rangle|\le\|v\|$.
+    Completing the square gives
+    $4\|u\|\,\|v\|\le(g/2)\|u\|^2+(8/g)\|v\|^2$, so
+    \begin{align}
+        \langle x,Kx\rangle
+         & \ge(e+g)\|u\|^2+(t-g)\|v\|^2-4\|u\|\,\|v\|\notag \\
+         & \ge(e+g/2)(\|u\|^2+\|v\|^2).
+    \end{align}
+    Finally $K\le H$ gives $e'\le e$, and
+    Lemma~\ref{lem:aklv_codimension_one_gap} transfers the absolute
+    excited-energy threshold to the minimizing eigenvector of $K$.
 \end{proof}
 
 \begin{lemma}[Residual of the projected original ground vector]
@@ -293,7 +302,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         \|(K-eI)P_t\Omega\|
         \le\delta\|\Omega\|+2\|Q_u\Omega\|+2\|Q_t\Omega\|.
     \end{align}
-    For a normalized chain ground vector with $0\le e\le6$, the actual
+    For a normalized chain ground vector with $0\le e\le6$, the
     separate clipping and every $t\ge0$ satisfy
     \begin{align}
         \|(K-eI)P_t\Omega\|\le10e^{-(t-40)/16}.
@@ -355,6 +364,16 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         R=\sum_{i>b}h_i-yI,\notag      \\
         A & =h_a+h_b,\qquad H=L+N+R+A.
     \end{align}
+    Bond $i$ joins the sites $i$ and $i+1$. For $a=2$ and $b=7$ on eleven
+    sites the supports are
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..11 \\
+                L : region, blue, label=below \on (1,1)..(3,1) \\
+                N : region, orange, label=below \on (4,1)..(8,1) \\
+                R : region, blue, label=below \on (9,1)..(11,1) \\
+                h_a : span, label=above \on (3,1)..(4,1) \\
+                h_b : span, label=above \on (8,1)..(9,1) } \]
+    \end{tnmath}
     The three regional operators commute by their disjoint supports, and
     $H=\sum_i h_i-(x+m+y)I$.
     The normalization in \cite[Section~6.1]{Arad2013AreaLaw} makes
@@ -363,8 +382,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 
 \begin{theorem}[Ground-vector and gap robustness under exterior truncation]
     \label{thm:aklv_robustness}
-    \lean{TNLean.MPS.AreaLaw.AKLV.exists_robust_ground_twoSidedEnergyTruncation,
-        TNLean.MPS.AreaLaw.AKLV.normalized_chain_robustness}
+    \lean{TNLean.MPS.AreaLaw.AKLV.normalized_chain_robustness}
     \leanok
     \uses{def:aklv_normalized_cut_blocks}
     Let $0\le h_i\le I$ act on consecutive pairs of sites of a finite
@@ -374,7 +392,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \begin{align}
         H-eI\ge g(I-|\Omega\rangle\langle\Omega|).
     \end{align}
-    For every $t\ge32768(e+g)/g^2$, the actual separately clipped operator
+    For every $t\ge32768(e+g)/g^2$, the separately clipped operator
     $K=\min(L,tI)+N+A+\min(R,tI)$ has a unit ground vector $\phi$ and
     ground energy $e'\in[0,e]$ with
     \begin{align}
@@ -385,24 +403,9 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \cite[Theorem~6.1]{Arad2013AreaLaw}, in its normalized setting.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:aklv_clipped_gap,lem:aklv_projected_residual,lem:aklv_residual_phase}
-    The original supports give the regional commutations and decomposition,
-    so Lemma~\ref{lem:aklv_clipped_gap} supplies $\phi,e'$ and the absolute
-    excited-energy threshold $e+g/2$. Put $\eta=e^{-(t-40)/16}$ and
-    $z=P_t\Omega$. The residual and tail bounds give
-    $\|(K-eI)z\|\le10\eta$ and $\|\Omega-z\|\le2\eta$.
-    Lemma~\ref{lem:aklv_residual_phase} yields
-    \begin{align}
-        \|\Omega-e^{i\theta}\phi\|^2
-         & \le2(20\eta/g+2\eta)^2
-        \le968g^{-2}e^{-(t-40)/8}.
-    \end{align}
-    The cutoff implies $tg\ge32768$. Since
-    $\log968\le967$, $g\log g\ge g-1$ and $g\le1$,
-    \begin{align}
-        g(\log968-2\log g+5)\le972\le tg/16.
-    \end{align}
-    Thus the last squared-distance bound is at most $e^{-t/16}$.
+    \uses{thm:aklv_inverse_gap_robustness}
+    Since $e\ge0$, the cutoff satisfies $32768(e+g)/g^2\ge32768/g$, and
+    Theorem~\ref{thm:aklv_inverse_gap_robustness} applies.
 \end{proof}
 
 
@@ -416,8 +419,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     Let $C_0,C_1,C_2$ be Hermitian operators supported on pairwise
     disjoint sets of sites, with positive on-site dimension. Write
     $z_j=\min\operatorname{spec}(C_j)$ and
-    $P_j=\mathbf{1}_{\{z_j\}}(C_j)$. Each $P_j$ has the same support
-    as $C_j$, has nonzero trace, and satisfies $(C_j-z_jI)P_j=0$.
+    $P_j=\mathbf{1}_{\{z_j\}}(C_j)$. Each $P_j$ is supported where $C_j$ is, has nonzero trace, and satisfies $(C_j-z_jI)P_j=0$.
     For operators on disjoint regions, nonzero individual traces imply
     a nonzero trace of their product. Consequently there is a unit vector
     $w$ such that $(C_j-z_jI)w=0$ for all three $j$.
@@ -458,7 +460,20 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     They are supported on the disjoint site intervals
     $\lbrack 0,a)$, $\lbrack a+2,b)$, and $\lbrack b+2,L)$, respectively. Let $J$ be the
     complement of their union in the set of original bonds and put
-    $C_j=\sum_{i\in I_j}h_i$ and $B=\sum_{i\in J}h_i$.
+    $C_j=\sum_{i\in I_j}h_i$ and $B=\sum_{i\in J}h_i$. For $a=3$, $b=8$
+    and $L=13$ the cores and the six terms of $B$ are
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..13 \\
+                C_0 : region, blue, label=below \on (1,1)..(3,1) \\
+                C_1 : region, orange, label=below \on (6,1)..(8,1) \\
+                C_2 : region, blue, label=below \on (11,1)..(13,1) \\
+                h_{a-1} : span, label=above \on (3,1)..(4,1) \\
+                h_a : span, label=above \on (4,2)..(5,2) \\
+                h_{a+1} : span, label=above \on (5,1)..(6,1) \\
+                h_{b-1} : span, label=above \on (8,1)..(9,1) \\
+                h_b : span, label=above \on (9,2)..(10,2) \\
+                h_{b+1} : span, label=above \on (10,1)..(11,1) } \]
+    \end{tnmath}
     These are the three regional cores of
     \cite[Section~6.1]{Arad2013AreaLaw}, with the boundary terms unchanged.
 \end{definition}
@@ -470,7 +485,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         TNLean.MPS.AreaLaw.AKLV.normalizationCoreBonds_sum}
     \leanok
     \uses{def:aklv_original_normalization_cores,lem:aklv_disjoint_regional_ground}
-    For original positive bonds, the actual regional minima $z_j$ make
+    For original positive bonds, the regional minima $z_j$ make
     $C_j-z_jI\ge0$, and those three matrices have a common unit zero vector.
     Moreover $|J|\le6$ and
     \begin{align}
@@ -493,7 +508,9 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \leanok
     \uses{lem:aklv_constructed_regional_shifts,def:aklv_normalized_cut_blocks}
     Suppose $0\le h_i\le I$ and a unit vector $\Omega$ is a ground vector
-    of $H_0=\sum_i h_i$ at energy $E$. The constructed shifts give
+    of $H_0=\sum_i h_i$ at energy $E$. Let $z_0,z_1,z_2$ be the minima of
+    Lemma~\ref{lem:aklv_constructed_regional_shifts}, attained at one common unit
+    vector. They give
     $L,N,R\ge0$ in Definition~\ref{def:aklv_normalized_cut_blocks} and
     the shifted ground energy
     \begin{align}
@@ -529,9 +546,10 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \begin{align}
         H_0-EI\ge g(I-|\Omega\rangle\langle\Omega|),\qquad 0<g\le1.
     \end{align}
-    For cut bonds $a+2<b$, the regional shifts are constructed from
-    the original interactions. Write $e=E-z_0-z_1-z_2$ and form the
-    actual exterior clipping
+    For cut bonds $a+2<b$, let $z_0,z_1,z_2$ be the minima of the regional core
+    Hamiltonians, as in Lemma~\ref{lem:aklv_constructed_regional_shifts}, attained at
+    one common unit vector. Write $e=E-z_0-z_1-z_2$ and form the
+    exterior clipping
     $K=\min(L,tI)+N+h_a+h_b+\min(R,tI)$.
     If $t\ge32768(6+g)/g^2$, then $0\le e\le6$ and there are a unit
     ground vector $\phi$, an energy $e'\in[0,e]$, and $\theta\in\mathbb R$
@@ -540,8 +558,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         K-e'I                        & \ge\frac g2(I-|\phi\rangle\langle\phi|), &
         \|\Omega-e^{i\theta}\phi\|^2 & \le e^{-t/16}.
     \end{align}
-    The positivity of $L,N,R$ and the bound on $e$ are conclusions of
-    normalization, rather than extra assumptions. The middle-core
+    The middle-core
     subtraction uses the bond-count correction recorded in
     \cite{gap:aklv13_robustness_constants}.
 \end{theorem}
@@ -564,7 +581,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     $H=\sum_i h_i$. Let $\Omega$ be a unit vector satisfying $H\Omega=0$
     and $H\ge g(I-|\Omega\rangle\langle\Omega|)$, where $0<g\le1$.
     With zero scalar shifts in Definition~\ref{def:aklv_normalized_cut_blocks},
-    the actual exterior clipping at every $t\ge1024/g$ satisfies
+    the exterior clipping at every $t\ge1024/g$ satisfies
     \begin{align}
         0\le K & \le H,                                       & K\Omega & =0, &
         K      & \ge\frac g2(I-|\Omega\rangle\langle\Omega|).
@@ -576,7 +593,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:aklv_two_sided_truncation,lem:aklv_projected_energy,lem:aklv_clipped_gap}
+    \uses{def:aklv_two_sided_truncation,lem:aklv_projected_energy,lem:aklv_inverse_gap_comparison}
     Each unshifted regional sum is positive, its two boundary bonds sum
     to an operator at most $2I$, and the original supports give the
     regional commutations and reconstruction of $H$.
@@ -588,8 +605,8 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         \label{eq:aklv_ff_clipping_kernel_sandwich}
     \end{align}
     so $K^{1/2}\Omega=0$ and $K\Omega=0$.
-    Apply Lemma~\ref{lem:aklv_clipped_gap} at $e=0$:
-    the condition $tg^2\ge1024g$ follows from $t\ge1024/g$.
+    Apply Lemma~\ref{lem:aklv_inverse_gap_comparison} at $e=0$:
+    the condition $t\ge3g/2+8/g$ follows from $t\ge1024/g$ and $g\le1$.
     Every $w\perp\Omega$ therefore satisfies
     $\langle w,Kw\rangle\ge(g/2)\|w\|^2$.
     Split an arbitrary vector as
@@ -603,52 +620,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 \section{An inverse-gap cutoff}
 
 The high-energy diagonal in the variational comparison sharpens the cutoff
-in \cite[Theorem~6.1]{Arad2013AreaLaw} without changing the exterior
-truncation or the normalization.
-
-\begin{lemma}[Excited-energy comparison retaining the high-energy diagonal]
-    \label{lem:aklv_inverse_gap_comparison}
-    \lean{Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff,
-        Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff}
-    \leanok
-    Let $L,N,R$ be commuting positive operators, $0\le A\le2I$, and
-    $H=L+N+R+A$. Suppose $\|\Omega\|=1$, $g>0$, and
-    $H-eI\ge g(I-|\Omega\rangle\langle\Omega|)$. Set
-    $K=\min(L,tI)+N+A+\min(R,tI)$. If $t\ge0$ and
-    $t\ge e+3g/2+8/g$, then every $x\perp\Omega$ satisfies
-    $\langle x,Kx\rangle\ge(e+g/2)\|x\|^2$.
-    If also $H\Omega=e\Omega$, then $K$ has a unit ground vector
-    $\phi$ and ground energy $e'\in[0,e]$, with
-    \begin{align}
-        K-e'I\ge(e+g/2-e')(I-|\phi\rangle\langle\phi|).
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:aklv_truncation_low_agreement,lem:aklv_clipped_high_mass,lem:aklv_projected_energy,lem:aklv_codimension_one_gap}
-    Put $B=L+N+R$, $Q=\mathbf1_{[t,\infty)}(B)$, $P=I-Q$,
-    $u=Px$ and $v=Qx$. The low-energy agreement, high-energy lower bound
-    and boundary cross-block identity give
-    \begin{align}
-        \langle u,Ku\rangle
-         & \ge(e+g)\|u\|^2-g\|v\|^2,\notag         \\
-        \langle v,Kv\rangle
-         & \ge t\|v\|^2,\notag                     \\
-        |\langle u,Kv\rangle|
-         & =|\langle u,Av\rangle|\le2\|u\|\,\|v\|.
-    \end{align}
-    The first bound uses
-    $|\langle\Omega,u\rangle|=|\langle\Omega,v\rangle|\le\|v\|$.
-    Completing the square gives
-    $4\|u\|\,\|v\|\le(g/2)\|u\|^2+(8/g)\|v\|^2$, so
-    \begin{align}
-        \langle x,Kx\rangle
-         & \ge(e+g)\|u\|^2+(t-g)\|v\|^2-4\|u\|\,\|v\|\notag \\
-         & \ge(e+g/2)(\|u\|^2+\|v\|^2).
-    \end{align}
-    Finally $K\le H$ gives $e'\le e$, and
-    Lemma~\ref{lem:aklv_codimension_one_gap} transfers the absolute
-    excited-energy threshold to the minimizing eigenvector of $K$.
-\end{proof}
+in \cite[Theorem~6.1]{Arad2013AreaLaw}.
 
 \begin{theorem}[Ground-vector robustness at an inverse-gap cutoff]
     \label{thm:aklv_inverse_gap_robustness}
@@ -671,13 +643,18 @@ truncation or the normalization.
     Since $e\le6$ and $0<g\le1$, the condition $tg\ge16$ implies
     $t\ge e+3g/2+8/g$. Lemma~\ref{lem:aklv_inverse_gap_comparison}
     therefore supplies the absolute excited-energy threshold $e+g/2$.
-    Put $\eta=e^{-(t-40)/16}$ and $z=P_t\Omega$. The existing residual
+    Put $\eta=e^{-(t-40)/16}$ and $z=P_t\Omega$. The residual
     and tail estimates give $\|(K-eI)z\|\le10\eta$ and
     $\|\Omega-z\|\le2\eta$. Lemma~\ref{lem:aklv_residual_phase} yields
     \begin{align}
         \|\Omega-e^{i\theta}\phi\|^2
-        \le968g^{-2}e^{-(t-40)/8}\le e^{-t/16},
+         & \le2(20\eta/g+2\eta)^2
+        \le968g^{-2}e^{-(t-40)/8}.
     \end{align}
-    where the final inequality follows from $tg\ge32768$ by the
-    logarithmic estimate in the proof of Theorem~\ref{thm:aklv_robustness}.
+    The cutoff gives $tg\ge32768$. Since
+    $\log968\le967$, $g\log g\ge g-1$ and $g\le1$,
+    \begin{align}
+        g(\log968-2\log g+5)\le972\le tg/16.
+    \end{align}
+    Thus the last squared-distance bound is at most $e^{-t/16}$.
 \end{proof}

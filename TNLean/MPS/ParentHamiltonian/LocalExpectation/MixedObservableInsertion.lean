@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Kraus.MixedMap.SpectralRadius
 import QICLean.Kraus.MixedMap.Gap
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Observable insertions between distinct MPS sectors
@@ -23,6 +24,8 @@ of Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint and lines 2649--2675.
 They do not assert an infinite-volume spectral gap.
 -/
 
+@[expose] public section
+
 open Filter
 open scoped BigOperators Matrix Topology Matrix.Norms.Operator InnerProductSpace
 
@@ -30,14 +33,9 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
-/- Local shortcuts for the scalar-action continuity of Euclidean spaces and
-rectangular matrices; without them these instances are re-synthesized through
-the normed-space hierarchy at every continuous-linear-map coercion. -/
-private local instance instContinuousSMulEuclidean {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  letI := Fintype.ofFinite ι
-  inferInstance
-
+/- A local shortcut for the scalar-action continuity of rectangular matrices; without it this
+instance is re-synthesized through the normed-space hierarchy at every continuous-linear-map
+coercion. -/
 private local instance instContinuousSMulRectMatrix {m n : ℕ} :
     ContinuousSMul ℂ (Matrix (Fin m) (Fin n) ℂ) := inferInstance
 
@@ -60,7 +58,9 @@ theorem mixedPhysicalObservableTransfer_apply
     mixedPhysicalObservableTransfer B A k X Y =
       ∑ σ : (Fin k → α), ∑ τ : (Fin k → α),
         X τ σ • (Kraus.evalWord B (List.ofFn σ) * Y * (Kraus.evalWord A (List.ofFn τ))ᴴ) := by
-  simp [mixedPhysicalObservableTransfer, Matrix.mul_assoc]
+  simp only [mixedPhysicalObservableTransfer, LinearMap.coe_sum, LinearMap.coe_smul,
+    LinearMap.coe_comp, Finset.sum_apply, Pi.smul_apply, Function.comp_apply,
+    mulRightLinearMap_apply, mulLeftLinearMap_apply, Matrix.mul_assoc]
 
 omit [DecidableEq α] in
 /-- The diagonal mixed insertion is the usual single-tensor insertion.
@@ -92,9 +92,11 @@ theorem inner_single_mixed_observable_groundSpaceMapES_single
       (WithLp.toLp 2 (groundSpaceMap B k (Matrix.single c e 1)))) = _
   rw [Matrix.toEuclideanCLM_toLp, EuclideanSpace.inner_toLp_toLp,
     mixedPhysicalObservableTransfer_apply, Finset.sum_comm]
-  simp [groundSpaceMap_apply, Matrix.trace_mul_single, dotProduct,
-    Matrix.mulVec, Matrix.sum_apply, Matrix.mul_apply,
-    Matrix.single_apply, ite_and, Finset.mul_sum, mul_comm, mul_assoc]
+  simp only [dotProduct, Matrix.mulVec, groundSpaceMap_apply, Matrix.trace_mul_single,
+    MulOpposite.op_one, one_smul, Pi.star_apply, RCLike.star_def, mul_comm, Finset.mul_sum,
+    mul_assoc, Matrix.sum_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.single_apply, ite_and,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
+    Matrix.conjTranspose_apply, ite_mul, zero_mul, smul_eq_mul]
 
 /-- Exact rectangular reshuffling of a mixed observable insertion into its
 physical boundary pullback. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -115,7 +117,10 @@ theorem adjoint_groundSpaceMapES_observable_groundSpaceMapES_eq_mixedTransfer
   change _ = ∑ j : Fin D₂ × Fin D₂,
     mixedPhysicalObservableTransfer B A k X (Matrix.single j.2 a 1) j.1 b *
       (EuclideanSpace.single (e, c) (1 : ℂ)) j
-  simpa [EuclideanSpace.inner_single_left, EuclideanSpace.single, PiLp.single_apply]
+  simpa only [ContinuousLinearMap.toLinearMap_comp, EuclideanSpace.single, LinearMap.coe_comp,
+    ContinuousLinearMap.coe_coe, Function.comp_apply, PiLp.single_apply, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, ContinuousLinearMap.comp_apply,
+    EuclideanSpace.inner_single_left, map_one, one_mul]
     using inner_single_mixed_observable_groundSpaceMapES_single A B X a b c e
 
 /-- Inserting the identity gives the ordinary mixed transfer power. Source:
@@ -126,8 +131,8 @@ theorem mixedPhysicalObservableTransfer_one
       Kraus.mixedMapLM B A ^ k := by
   classical
   apply LinearMap.ext
-  simp [mixedPhysicalObservableTransfer_apply, Kraus.mixedMapLM_pow_apply,
-    Matrix.one_apply, ite_smul]
+  simp only [mixedPhysicalObservableTransfer_apply, Matrix.one_apply, ite_smul, one_smul, zero_smul,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Kraus.mixedMapLM_pow_apply, implies_true]
 
 omit [DecidableEq α] in
 /-- Concatenation of physical observables composes their rectangular insertion
@@ -146,7 +151,7 @@ theorem mixedPhysicalObservableTransfer_appendObservable
       rfl
   refine LinearMap.ext fun Y ↦ ?_
   rw [mul_apply_eq_comp, mixedPhysicalObservableTransfer_apply, hsum]
-  simp_rw [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
+  simp only [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     Finset.smul_sum, smul_smul, Matrix.mul_assoc]
@@ -193,7 +198,10 @@ theorem mixedPhysicalObservableTransfer_sandwich_tendsto_zero
       (nhds 0) := by
   classical
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
-  simpa only [map_mul, zero_mul, mul_zero, Function.comp_def, Φ] using
+  have hΦ (S T) : Φ (S * T) = Φ S * Φ T := map_mul Φ S T
+  change Tendsto (fun n ↦ Φ ((Kraus.mixedMapLM B A) ^ ℓ n *
+    mixedPhysicalObservableTransfer B A k X * (Kraus.mixedMapLM B A) ^ r n)) f (nhds 0)
+  simpa only [hΦ, zero_mul, mul_zero, Function.comp_def] using
     (((mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h).comp hℓ).mul
       (tendsto_const_nhds (x := Φ (mixedPhysicalObservableTransfer B A k X)))).mul
         ((mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h).comp hr)
@@ -247,10 +255,8 @@ theorem adjoint_groundSpaceMapES_bulkObservable_comp_tendsto_zero
     Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap
   have hlim := (S.toLinearMap.continuous_of_finiteDimensional.tendsto 0).comp hM
   rw [map_zero] at hlim
-  change Tendsto (fun n ↦ (Matrix.toEuclideanLin
-    (fun (b, a) (e, c) ↦ F n (Matrix.single c a 1) e b)).toContinuousLinearMap)
-      f (nhds 0) at hlim
-  simpa only [F, ← adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES_eq_mixedTransfer]
-    using hlim
+  exact hlim.congr fun n ↦
+    (adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES_eq_mixedTransfer
+      A B X (ℓ n) (r n)).symm
 
 end MPSTensor

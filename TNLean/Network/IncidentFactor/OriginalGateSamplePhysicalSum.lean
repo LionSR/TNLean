@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Network.IncidentFactor.IncidentSourceWordComparison
+public import TNLean.Network.IncidentFactor.IncidentSampledEndpointWord
+public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+public import TNLean.Network.DistributedContraction.SourceSampleIndices
 import TNLean.Network.DistributedContraction.SourceSampleAssignmentIndices
-import TNLean.Network.DistributedContraction.IncidentGateLabels
 import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
-import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
-import TNLean.Network.IncidentFactor.IncidentSourceWordComparison
-import TNLean.Network.IncidentFactor.IncidentSampledEndpointWord
 
 /-! # The actual physical sum in original distributed indices
 
@@ -35,6 +37,8 @@ It also contains the following results.
   `QuantumCircuit.Party.SourceCircuit.sampledPhysicalFactor_eq_incidentSampledPhysicalFactor`: the
   sampled physical matrix determined by incident labels.
 -/
+
+@[expose] public section
 
 section IncidentSampledPhysicalFactor
 
@@ -99,7 +103,7 @@ especially 574–579. -/
 theorem sampledPhysicalFactor_eq_incidentSampledPhysicalFactor (p : P)
     (ξ ζ : Choices (fun _ ↦ true) w) (ω : SourceGaussianSamples w k)
     (a : Fin (partialSlots (fun _ ↦ true) w).length → Fin k) :
-    let s := fun i ↦ (partialSlotEquiv (fun _ ↦ true) w i).1
+    let s := fun i ↦ (partialSlotEquiv (fun _ ↦ true) w i).val
     let label := fun i ↦
       (partialSlotChoice (fun _ ↦ true) w ξ i, partialSlotChoice (fun _ ↦ true) w ζ i)
     let L := fun i ↦ sampledEndpointLeft w k lam E (s i) (label i) (a i) ω
@@ -115,7 +119,7 @@ theorem sampledPhysicalFactor_eq_incidentSampledPhysicalFactor (p : P)
       incidentSampledPhysicalFactor K w φ k lam E F p (originalGateLabelsAtOfAllChoices w p ξ)
         (originalGateLabelsAtOfAllChoices w p ζ) ω
         (fun i ↦ a ((allSourceSlotEquiv w).symm (partialSlotEquiv
-          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).1)) := by
+          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).val)) := by
   intro s label L M
   rw [partyOp_partialSourceWord_eq_incidentSourceOp, partyOp_partialSourceWord_eq_incidentSourceOp,
     partyOp_sampledEndpointWord_eq_incidentSampledEndpointOp]
@@ -159,7 +163,7 @@ def exteriorConfigEquiv (Phys : Option {_p : P // true = true} → Type) :
   toFun x := (x none, fun p ↦ x (some ⟨p, rfl⟩))
   invFun y q := match q with
     | none => y.1
-    | some p => y.2 p.1
+    | some p => y.2 p.val
   left_inv x := by
     funext q
     rcases q with _ | ⟨p, hp⟩ <;> rfl
@@ -207,7 +211,7 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_incidentPhysic
       incidentSampledPhysicalFactor K w φ k lam E F p (originalGateLabelsAtOfAllChoices w p ξ)
         (originalGateLabelsAtOfAllChoices w p ζ) ω
         (fun i ↦ a ((allSourceSlotEquiv w).symm (partialSlotEquiv
-          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).1))
+          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).val))
     physicalSourceReplacedDensity w (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω)
         ((piKronecker K).submatrix e.symm b.symm) (euclideanOuterProduct ψ ψ) =
       (((k : ℂ)⁻¹ ^ (partialSlots (fun _ ↦ true) w).length) *
@@ -270,20 +274,20 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_originalGateSa
     let e := Equiv.arrowProdEquivProdArrow (Option {_p : P // true = true}) Phys Env
     let b := blockConfigEquiv (affectedOwner fun _ ↦ true) Y
     let ψ : EuclideanSpace ℂ (Config X) := WithLp.toLp 2 (productVector fun p x ↦ φ p x)
-    let M := fun (η θ : (g : w.nonemptyGateLocations) → w.branchLabels g.1)
+    let M := fun (η θ : (g : w.nonemptyGateLocations) → w.branchLabels g.val)
       (j : DistributedOperatorContraction.Sample
-        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) → Fin k)
+        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) → Fin k)
       (p : P) ↦
       incidentSampledPhysicalFactor K w φ k lam E F p
         (DistributedOperatorContraction.restrictGates
           (Finset.univ : Finset w.nonemptyGateLocations)
-          (fun g ↦ w.participants g.1) (fun g ↦ w.branchLabels g.1) (fun g ↦ η g.1) p)
+          (fun g ↦ w.participants g.val) (fun g ↦ w.branchLabels g.val) (fun g ↦ η g.val) p)
         (DistributedOperatorContraction.restrictGates
           (Finset.univ : Finset w.nonemptyGateLocations)
-          (fun g ↦ w.participants g.1) (fun g ↦ w.branchLabels g.1) (fun g ↦ θ g.1) p)
+          (fun g ↦ w.participants g.val) (fun g ↦ w.branchLabels g.val) (fun g ↦ θ g.val) p)
         ω
         ((DistributedOperatorContraction.restrictSamples
-          (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1)
+          (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val)
           k j p) ∘ partialSlotSampleEquiv w p)
     physicalSourceReplacedDensity w (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω)
         ((piKronecker K).submatrix e.symm b.symm) (euclideanOuterProduct ψ ψ) =
@@ -291,13 +295,13 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_originalGateSa
         (w.emptyGateScalar * conj w.emptyGateScalar)) •
         reindex (exteriorConfigEquiv Phys).symm (exteriorConfigEquiv Phys).symm
           (partialTraceRight (K none * (K none)ᴴ) ⊗ₖ
-            ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
-              ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
+            ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
+              ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
                 (∏ g : w.nonemptyGateLocations,
-                  w.branchCoefficient g.1 (η g) * conj (w.branchCoefficient g.1 (θ g))) •
+                  w.branchCoefficient g.val (η g) * conj (w.branchCoefficient g.val (θ g))) •
                   ∑ j : DistributedOperatorContraction.Sample
                       (Finset.univ : Finset w.nonemptyGateLocations)
-                      (fun g ↦ w.participants g.1) → Fin k,
+                      (fun g ↦ w.participants g.val) → Fin k,
                     piKronecker (M η θ j)) := by
   intro e b ψ M
   have h := physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_incidentPhysicalSum

@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!
 # Algebra and norm of observables in the interior of a chain
@@ -19,6 +18,8 @@ relate the transfer insertion limits to the squared norms and expectations in
 the finite-volume commutator estimate of Nachtergaele, arXiv:cond-mat/9410110,
 lines 2649--2675.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

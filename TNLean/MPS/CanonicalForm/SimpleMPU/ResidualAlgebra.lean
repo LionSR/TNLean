@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
 import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # Residual nonunital algebra of a matrix product unitary
@@ -20,6 +23,8 @@ nil-matrix theorem shows that every product of exactly `D²` residual matrices v
 The source claims a strict intermediate bound.  We use the corrected exact
 length `D²`; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -115,19 +120,6 @@ theorem IsMPU.trace_eq_zero_of_mem_residualAlgebra
   | add A B _ _ hA hB => simp [Matrix.trace_add, hA, hB]
   | smul c A _ hA => simp [Matrix.trace_smul, hA]
 
-private theorem pow_mem_nonUnitalSubalgebra_of_pos
-    {R A : Type*} [CommSemiring R] [Semiring A] [Module R A]
-    [IsScalarTower R A A] [SMulCommClass R A A]
-    (S : NonUnitalSubalgebra R A) {x : A} (hx : x ∈ S)
-    {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
-  cases N with
-  | zero => omega
-  | succ N =>
-      clear hN
-      induction N with
-      | zero => simpa using hx
-      | succ N ih => simpa [pow_succ] using S.mul_mem ih hx
-
 /-- Every element of the residual algebra has zero trace in every power whose
 exponent is greater than one.
 
@@ -138,7 +130,7 @@ theorem IsMPU.trace_pow_eq_zero_of_mem_residualAlgebra
     (hA : A ∈ residualAlgebra U) {N : ℕ} (hN : 1 < N) :
     Matrix.trace (A ^ N) = 0 := by
   apply hU.trace_eq_zero_of_mem_residualAlgebra
-  exact pow_mem_nonUnitalSubalgebra_of_pos (residualAlgebra U) hA (by omega)
+  exact NonUnitalSubalgebra.pow_mem_of_pos (residualAlgebra U) hA (by omega)
 
 /-- Every element of the residual algebra is nilpotent.
 

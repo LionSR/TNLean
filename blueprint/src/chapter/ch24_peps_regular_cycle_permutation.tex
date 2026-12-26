@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{block, gray}
+    \tndeclare{M_R(u_\omega),M_R(u_{\phi\omega})}{block, blue}
+    \tndeclare{Q_\phi}{block, red}
+    \tndeclare{W_\phi}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Equivariant permutations of cycle coordinates]%
     \label{def:peps_regular_cycle_permutation}
     \lean{TNLean.PEPS.regularRegionCyclePermutation,
@@ -25,12 +32,12 @@
     on all other bonds. For every coordinate tuple $c$, residual assignment
     $\omega$ and boundary configuration $\theta$, the canonical
     contractions satisfy
-    \begin{align}
+    \begin{align*}
         M_R(u_{\phi\omega})_{E^{-1}C_\phi c,\theta}
          & =M_R(u_\omega)_{E^{-1}c,\theta},     \\
         Q_\phi M_R(u_\omega)_{\cdot,\theta}
          & =M_R(u_{\phi\omega})_{\cdot,\theta}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     In tree coordinates the coefficient is
@@ -70,18 +77,21 @@
     incident-edge action. For every conjugation-equivariant $\phi$, there is
     one unitary $W_\phi$ on the original spins of $R$, chosen before every
     $\omega$ and $\theta$, such that
-    \begin{align}
+    \begin{align*}
         W_\phi\Psi_R(u_\omega,\theta)
         =\Psi_R(u_{\phi\omega},\theta).
-    \end{align}
-    These are open contractions. This is an auxiliary consequence of the
-    accessible-coordinate argument in \cite[Sections 6.2--6.3]{Schuch2010PEPS}; it
-    does not identify $\phi$ with a prescribed string deformation or braid.
+    \end{align*}
+    See \cite[Sections 6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     The product original physical map $A$ has $A^\dagger A=cP$ for a derived
     $c>0$ and the genuine product projector $P$. The permutation matrix is
     unitary and commutes with $P$, so $A$ and $AQ_\phi$ have equal Gram
     matrices. Their physical unitary extension gives $W_\phi A=AQ_\phi$.
-    Apply this identity to each canonical column.
+    On each canonical column, every line standing for all half-edges, or all spins, of $R$,
+    \begin{tnmath}
+        \[ \tn{ W_\phi : up[heavy] \\ A : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ Q_\phi : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ M_R(u_{\phi\omega}) : up[heavy], down[heavy]=\theta }\,. \]
+    \end{tnmath}
 \end{proof}

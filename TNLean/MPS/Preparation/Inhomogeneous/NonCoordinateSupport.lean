@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GHZ
-import TNLean.MPS.Tensor.Physical.SupportedPolar
+module
+
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
 
 /-!
 # A virtual rotation need not preserve coordinate support
@@ -20,6 +22,8 @@ not to preparation by a tree with general, position-dependent virtual subspaces.
 inhomogeneous remark after eq. (19) of arXiv:2307.01696 see
 `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 

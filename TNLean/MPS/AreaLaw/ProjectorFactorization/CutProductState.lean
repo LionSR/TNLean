@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # The product of the two marginals across a cut
@@ -26,6 +28,8 @@ nonnegative combination of pure states whose cut matrices have rank at most one.
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, arXiv:0705.2024v4,
   `law16.tex`, lines 427–440.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace Kronecker

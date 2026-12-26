@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The boundary Gram operator on the invariant support
@@ -30,6 +34,8 @@ Conjecture `gap2Dboundary1dlocal`, lines 980–1024.
 - [arXiv:1903.09439](https://arxiv.org/abs/1903.09439) -- *Mathematical open problems
   in Projected Entangled Pair States*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -63,7 +69,7 @@ theorem regularBoundarySupportEmbedding_mem_invariants (n : ℕ)
     (x : (Fin n → G) → ℂ) :
     regularBoundarySupportEmbedding (G := G) n x ∈
       (regularBoundaryRepresentation (G := G) (n + 1)).invariants := by
-  exact Submodule.smul_mem _ _ ((regularBoundaryInvariantsEquiv n).symm x).2
+  exact Submodule.smul_mem _ _ ((regularBoundaryInvariantsEquiv n).symm x).property
 
 /-- The normalized orbit embedding is isometric for the usual boundary
 inner products. Source: SCP10, normalized orbit sums in Theorem 6.9,
@@ -74,7 +80,7 @@ theorem regularBoundarySupportEmbedding_conjTranspose_mul (n : ℕ) :
   let c : ℂ := (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹
   have hcol (r : Fin n → G) :
       (fun a => LinearMap.toMatrix' (regularBoundarySupportEmbedding (G := G) n) a r) =
-        c • (regularBoundaryOrbitBasis n r).1 := by
+        c • (regularBoundaryOrbitBasis n r).val := by
     funext a
     simp [regularBoundarySupportEmbedding, regularBoundaryOrbitBasis, c,
       LinearMap.toMatrix'_apply, Pi.basisFun_apply]
@@ -106,7 +112,7 @@ theorem regularBoundarySupportEmbedding_mul_conjTranspose (n : ℕ) :
       (regularBoundaryRelativeEquiv n b).2
   · simp [h,
       Complex.ofReal_sqrt_inv_mul_self _ (Nat.cast_nonneg _)]
-  · simp [h,
+  · simp [h, Ne.symm h,
       mul_ite, ite_mul]
 
 variable {Phys : Type*} [Fintype Phys]
@@ -131,7 +137,7 @@ theorem IsGInjective.injective_regularBoundaryRestrictedMap (n : ℕ)
   have hc : (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹ ≠ 0 :=
     inv_ne_zero (Complex.ofReal_ne_zero.mpr
       (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)).ne')
-  have hzero : ((regularBoundaryInvariantsEquiv n).symm x).1 = 0 :=
+  have hzero : ((regularBoundaryInvariantsEquiv n).symm x).val = 0 :=
     (smul_eq_zero.mp hz).resolve_left hc
   apply (regularBoundaryInvariantsEquiv n).symm.injective
   apply Subtype.ext
@@ -169,8 +175,7 @@ theorem IsGInjective.regularBoundaryGram_eq_support_compression (n : ℕ)
         regularBoundarySupportedGram n T *
           (LinearMap.toMatrix' (regularBoundarySupportEmbedding (G := G) n)).conjTranspose := by
   classical
-  let : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   have hTP : LinearMap.toMatrix' T * regularBoundaryProjector (G := G) (n + 1) =
       LinearMap.toMatrix' T := by
     rw [regularBoundaryProjector, ← LinearMap.toMatrix'_comp]
@@ -200,7 +205,7 @@ theorem IsGInjective.regularBoundarySupportedGram_posDef (n : ℕ)
       regularBoundaryRestrictedMap n T := by
     funext x
     change Matrix.toLin' (LinearMap.toMatrix' (regularBoundaryRestrictedMap n T)) x = _
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   rw [hact]
   exact hT.injective_regularBoundaryRestrictedMap n
 

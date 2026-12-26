@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.PreBialgebra
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoproduct
+module
+
+public import QICLean.Algebra.PreBialgebra
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoproduct
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.RingTheory.MatrixAlgebra
 import QICLean.Algebra.Matrix.TraceFormDuality
-import Mathlib.RingTheory.MatrixAlgebra
-import Mathlib.RingTheory.TensorProduct.Pi
+import TNLean.MPS.Operator.Defs
 
 /-!
 # The fusion coproduct as a pre-bialgebra
@@ -92,6 +95,8 @@ is the argument of `mpo.tex`, lines 940--945 and 2001--2003, run backwards.
   1732--1787, and 2003--2006.
 * arXiv:2509.03600, section "MPO representations of bialgebras".
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct
 open Matrix

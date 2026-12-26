@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
@@ -65,6 +68,8 @@ with the singlet attached to its two spin levels does. Documented in
   states: Concepts, symmetries, theorems*
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix BigOperators Kronecker
@@ -97,7 +102,7 @@ consecutive pairs. -/
 theorem pairProduct_eq_prod {α : Type*} (f : α → α → ℂ) :
     ∀ (m : ℕ) (l : List α) (hl : l.length = 2 * m),
       pairProduct f l =
-        ∏ k : Fin m, f (l[2 * k.1]'(by omega)) (l[2 * k.1 + 1]'(by omega))
+        ∏ k : Fin m, f (l[2 * k.val]'(by omega)) (l[2 * k.val + 1]'(by omega))
   | 0, [], _ => by simp
   | 0, _ :: _, h => by simp at h
   | m + 1, [], h => by simp at h
@@ -123,7 +128,7 @@ covering of the chain when `N` is even. -/
 def pairCoveringEven {d : ℕ} (f : Fin d → Fin d → ℂ) {N : ℕ} :
     NSiteSpace (Fin d) N := fun σ =>
   ∏ k : Fin (N / 2),
-    f (σ ⟨2 * k.1, by have := k.isLt; omega⟩) (σ ⟨2 * k.1 + 1, by have := k.isLt; omega⟩)
+    f (σ ⟨2 * k.val, by have := k.isLt; omega⟩) (σ ⟨2 * k.val + 1, by have := k.isLt; omega⟩)
 
 /-- The pair covering \((2,3)(4,5)\cdots(N,1)\) of a periodic chain of `N`
 sites with pair amplitude `f`, written with sites `0, …, N-1`: the coefficient of
@@ -131,8 +136,8 @@ sites with pair amplitude `f`, written with sites `0, …, N-1`: the coefficient
 def pairCoveringOdd {d : ℕ} (f : Fin d → Fin d → ℂ) {N : ℕ} :
     NSiteSpace (Fin d) N := fun σ =>
   ∏ k : Fin (N / 2),
-    f (σ ⟨(2 * k.1 + 1) % N, Nat.mod_lt _ (by have := k.isLt; omega)⟩)
-      (σ ⟨(2 * k.1 + 2) % N, Nat.mod_lt _ (by have := k.isLt; omega)⟩)
+    f (σ ⟨(2 * k.val + 1) % N, Nat.mod_lt _ (by have := k.isLt; omega)⟩)
+      (σ ⟨(2 * k.val + 2) % N, Nat.mod_lt _ (by have := k.isLt; omega)⟩)
 
 /-- The pair product of a configuration is its even pair covering. -/
 theorem pairProduct_ofFn_eq_pairCoveringEven {d : ℕ} (f : Fin d → Fin d → ℂ)

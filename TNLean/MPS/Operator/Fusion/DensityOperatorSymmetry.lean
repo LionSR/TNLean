@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import TNLean.MPS.Operator.Boundary.Boundary
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Hermitian.StateSymmetry
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Strong and weak symmetries of matrix product density operators
@@ -63,6 +65,8 @@ themselves. Density-operator conclusions state positivity where it is used.
 - [arXiv:2603.28349](https://arxiv.org/abs/2603.28349) -- J. Garre Rubio, A. Molnár,
   N. Schuch, F. Verstraete, *The local characterization of global tensor network eigenstates*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

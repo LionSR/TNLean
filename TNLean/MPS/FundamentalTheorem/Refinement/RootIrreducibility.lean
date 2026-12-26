@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 import QICLean.Kraus.IrreducibleAction
-import QICLean.Kraus.Transfer
 
 /-!
 # Irreducibility of a tensor from an irreducible block
@@ -18,6 +19,8 @@ irreducibility of the original tensor. This is the elementary reduction
 needed when selecting a root in the converse of arXiv:1708.00029,
 Theorem 4.1; it does not select such a root.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Operator.Simple.HayashiSectorProjector
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
-import TNLean.MPS.Operator.Simple.HayashiSectorProjector
-import TNLean.MPS.Operator.Simple.SectorEtaOperator
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Normal-sector projectors from quantum-Markov sectors
@@ -66,6 +71,8 @@ the common-weight construction by
 `bntSectorProjection_mul_eq_zero`, `sum_bntSectorProjection`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace MPOTensor
@@ -123,23 +130,6 @@ theorem conjugated_middle_threeSiteFamilyClosure
   classical
   unfold IsThreeSiteFamilyClosure at hρ
   simp_rw [hρ]
-  let rotate : (Fin d × Fin d × Fin g) ≃ (Fin g × Fin d × Fin d) := {
-    toFun := fun ⟨i₂, j₂, s⟩ ↦ (s, i₂, j₂)
-    invFun := fun ⟨s, i₂, j₂⟩ ↦ (i₂, j₂, s)
-    left_inv := by rintro ⟨i₂, j₂, s⟩; rfl
-    right_inv := by rintro ⟨s, i₂, j₂⟩; rfl }
-  have sum_sector_first (f : Fin d → Fin d → Fin g → ℂ) :
-      (∑ i₂, ∑ j₂, ∑ s, f i₂ j₂ s) =
-        ∑ s, ∑ i₂, ∑ j₂, f i₂ j₂ s := by
-    classical
-    let F : Fin d × Fin d × Fin g → ℂ := fun ⟨i₂, j₂, s⟩ ↦ f i₂ j₂ s
-    have hflat : (∑ z, F z) = ∑ i₂, ∑ j₂, ∑ s, f i₂ j₂ s := by
-      simp only [Fintype.sum_prod_type, F]
-    have hflat' : (∑ z, F (rotate.symm z)) =
-        ∑ s, ∑ i₂, ∑ j₂, f i₂ j₂ s := by
-      simp [Fintype.sum_prod_type, F, rotate]
-    rw [← hflat, ← hflat']
-    exact (Equiv.sum_comp rotate.symm F).symm
   have hmiddle (s : Fin g) : conjugatePhysical (K s) U (b, b') =
       ∑ i₂ : Fin d, ∑ j₂ : Fin d,
         (U b i₂ * star (U b' j₂)) • K s (i₂, j₂) := by
@@ -148,11 +138,9 @@ theorem conjugated_middle_threeSiteFamilyClosure
   simp only [Matrix.mul_sum, Matrix.mul_smul, Matrix.sum_mul,
     Matrix.smul_mul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
   simp_rw [Finset.mul_sum, Finset.sum_mul]
-  rw [sum_sector_first]
-  refine Finset.sum_congr rfl fun s _ ↦ ?_
-  refine Finset.sum_congr rfl fun i₂ _ ↦ ?_
-  refine Finset.sum_congr rfl fun j₂ _ ↦ ?_
-  ring
+  refine ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm).trans ?_
+  exact Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun i₂ _ ↦
+    Finset.sum_congr rfl fun j₂ _ ↦ by ring
 
 /-- Every quantum-Markov sector of nonzero weight has a nonzero diagonal
 block in at least one normal sector:

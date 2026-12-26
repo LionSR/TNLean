@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.PEPS.Approximation.Guides.AngularSeparationBridges
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
 import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
@@ -61,6 +64,8 @@ lemma; it is supplied by the separate cell and information-reset estimates.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 section
@@ -94,7 +99,7 @@ The constants `D` and `L₀` are chosen before the marked points, the sets and t
 as in the source. The separation is stated pointwise (`AngularSeparation`), which handles an
 empty `E` with the source's convention that distances to the empty set are infinite;
 `cappedMarkDistance` implements `min(n, d_V)` with `d_∅ = +∞`. The diameter bound is stated
-pairwise. Its proof is given in `TNLean.PEPS.Approximation.AngularInformationFromGap`.
+pairwise. Its proof is given in `TNLean.PEPS.Approximation.Information.AngularInformationFromGap`.
 
 Source: polynomial-PEPS Proposition 3.4 `prop:angular`, `02-information.tex`, lines 635–658,
 with the conventions of lines 4–13, under `eq:model` and `eq:global-gap`
@@ -242,13 +247,9 @@ theorem mutualInformation_le_of_annular_reset {L q : ℕ}
   have hmono (P P' Q Q' : Finset (SquareLatticeVertex L L))
       (hP : P ⊆ P') (hQ : Q ⊆ Q') (hPQ : Disjoint P' Q') :
       ManyBody.regionMutualInformation Ω P Q ≤
-        ManyBody.regionMutualInformation Ω P' Q' := by
-    have hleft := ManyBody.regionMutualInformation_mono_left
-      (fun _ ↦ Fin q) Ω P P' Q hP (hPQ.mono_right hQ)
-    have hright := ManyBody.regionMutualInformation_mono_left
-      (fun _ ↦ Fin q) Ω Q Q' P' hQ hPQ.symm
-    exact hleft.trans (by simpa only [ManyBody.regionMutualInformation,
-      Finset.union_comm, add_comm] using hright)
+        ManyBody.regionMutualInformation Ω P' Q' :=
+    (ManyBody.regionMutualInformation_mono_left _ Ω P P' Q hP (hPQ.mono_right hQ)).trans
+      (ManyBody.regionMutualInformation_mono_right _ Ω hQ hPQ)
   have hsep' (j : ℕ) (hj : j ≤ c.last) (x : ℝ × ℝ) (hx : x ∈ A j)
       (y : ℝ × ℝ) (hy : y ∈ sitePosition L '' E) :
       (a / 2) * s j ≤ dist x y := by

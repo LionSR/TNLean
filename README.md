@@ -39,7 +39,7 @@
   </picture>
 </p>
 
-**TNLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.37.0-rc2`) and the companion quantum-information library [QICLean](https://github.com/LionSR/QICLean). It formalizes the mathematical theory of one- and two-dimensional tensor networks: matrix product states (MPS) and their canonical forms and gauge structure, parent Hamiltonians and spectral gaps, symmetries and topological phases, matrix-product density operators (MPDO) and unitaries (MPU/QCA), quantum circuit state preparation, projected entangled pair states (PEPS), and entanglement area laws with tensor-network approximations in 1D and 2D. Blueprint tensor diagrams are rendered by [tenkz](https://github.com/LionSR/tenkz), pinned in [`tenkz.toml`](tenkz.toml).
+**TNLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.38.0-rc1`) and the companion quantum-information library [QICLean](https://github.com/LionSR/QICLean). It formalizes the mathematical theory of one- and two-dimensional tensor networks: matrix product states (MPS) and their canonical forms and gauge structure, parent Hamiltonians and spectral gaps, symmetries and topological phases, matrix-product density operators (MPDO) and unitaries (MPU/QCA), quantum circuit state preparation, projected entangled pair states (PEPS), and entanglement area laws with tensor-network approximations in 1D and 2D. Blueprint tensor diagrams are rendered by [tenkz](https://github.com/LionSR/tenkz), pinned in [`tenkz.toml`](tenkz.toml).
 
 The mathematics is written up in the [blueprint](https://sirui-lu.com/TNLean/blueprint/) ([full PDF](https://sirui-lu.com/TNLean/blueprint.pdf), [FT-MPS release PDF](https://sirui-lu.com/TNLean/blueprint-ch01-12.pdf)), which states each definition and theorem in mathematical prose and links it to its Lean proof. The generated [API documentation](https://sirui-lu.com/TNLean/docs/) covers every declaration in the source, and discrepancies against cited papers are documented under [`docs/paper-gaps/`](https://sirui-lu.com/TNLean/paper-gaps/). Every result is verified by Lean down to its axioms; the `sorries` and `axioms` badges above track the live counts.
 
@@ -62,7 +62,7 @@ theorem MPSTensor.fundamentalTheorem_singleBlock {A B : MPSTensor d D}
     (hA : Kraus.IsInjective A) (hAB : SameMPV A B) : GaugeEquiv A B
 ```
 
-- **General multi-block and canonical-form case:** decomposition of arbitrary MPS tensors into normal blocks, bases of normal tensors (BNT), uniqueness of canonical form, and the multi-block equal and proportional theorems (`fundamentalTheorem_equal_canonicalForm`, `fundamentalTheorem_proportional_canonicalForm`), together with periodic-sector and fixed-length algebraic theorems.
+- **General multi-block and canonical-form case:** decomposition of arbitrary MPS tensors into normal blocks, bases of normal tensors (BNT), uniqueness of canonical form, and the multi-block equal and proportional theorems (`fundamentalTheorem_equal_of_isBNTSectorPresentation`, `fundamentalTheorem_proportional_of_isBNTSectorPresentation`; for arbitrary tensors after blocking, `fundamentalTheorem_equal_afterBlocking` and `fundamentalTheorem_proportional_afterBlocking`), together with periodic-sector and fixed-length algebraic theorems.
 - **Sharp quantum Wielandt spanning bounds** (`TNLean/MPS/Tensor/Words/WordSpan.lean`, consuming QICLean's channel-generic Wielandt theory):
 
 ```lean
@@ -90,7 +90,7 @@ theorem MPSTensor.cumulativeSpan_eq_top_of_isNormal_sharp [NeZero D]
 
 ### 1D and 2D area laws, tensor-network approximation, and preparation
 
-- **Two-dimensional area law and polynomial PEPS approximation:** a uniform entanglement area law for gapped local Hamiltonians on finite domains of `ℤ × ℤ` (`TNLean.PEPS.AreaLaw.uniformAreaLaw`, via collar scanning, information amplification, and dyadic cell partitions) and polynomial-bond-dimension PEPS approximation of gapped ground states on the `L × L` square grid (`TNLean.PEPS.Approximation.polynomialPEPSApproximation`, via dyadic frames and distributed circuit compression). The manuscripts and the adapted code are listed under [License](#license).0 attribution.
+- **Two-dimensional area law and polynomial PEPS approximation:** a uniform entanglement area law for gapped local Hamiltonians on finite domains of `ℤ × ℤ` (`TNLean.PEPS.AreaLaw.uniformAreaLaw`, via collar scanning, information amplification, and dyadic cell partitions) and polynomial-bond-dimension PEPS approximation of gapped ground states on the `L × L` square grid (`TNLean.PEPS.Approximation.polynomialPEPSApproximation`, via dyadic frames and distributed circuit compression). The manuscripts and the adapted code are listed under [References](#references).
 - **One-dimensional area laws and gapped-chain algorithms:** global-gap 1D area laws (`chainAreaLaw`, `domainAreaLaw`), Hastings' approximate ground-state projector factorization, Hastings' 1D area law and thermal-state cluster expansion, entropy scaling for MPS approximation, and ALVV / AKLV polynomial-filter constructions and frustration-free improving families.
 - **Quantum state preparation:** sequential ancilla generation and log-depth circuit preparation of normal, inhomogeneous, and non-normal MPS (`TNLean/MPS/Preparation`).
 
@@ -104,7 +104,6 @@ TNLean is organized into acyclic layers enforced by `scripts/check_import_layers
 
 | Path | Contents |
 | --- | --- |
-| `TNLean/Network` | Contractions of tensors whose links carry their own virtual alphabets, on directed multigraphs and on finite sets of parties, and the sampled distributed contraction; imported by both MPS and PEPS. |
 | `TNLean/MPS/Tensor`, `.../Transfer`, `.../Operator` | `MPSTensor`, words, `mpv`, gauges, blocking, transfer maps, Wielandt bounds, overlaps, correlations, and `MPOTensor` operators. |
 | `TNLean/MPS/CanonicalForm`, `.../FundamentalTheorem` | Canonical forms, bases of normal tensors (BNT), single/multi-block, periodic, compression, and fixed-length fundamental theorems. |
 | `TNLean/MPS/ParentHamiltonian` | Parent interactions, ground spaces, boundary maps, martingale and long-range spectral gaps, deformations, and uncle Hamiltonians. |
@@ -198,14 +197,6 @@ See the full impact and source catalog at [sirui-lu.com/projects/tnlean/impact/]
 
 ## License
 
-The Lean source, the blueprint, and the other original content of this repository are released under the Apache License 2.0 (see [`LICENSE`](LICENSE)). Code adapted from `openai/math` (Apache-2.0; its license is [`LICENSES/openai-math-Apache-2.0.txt`](LICENSES/openai-math-Apache-2.0.txt), byte for byte, and that revision has no `NOTICE` file) carries a module-header notice naming the upstream file, the pinned revision and the changes (Apache-2.0 §4(b)), and keeps any upstream notice verbatim (§4(c)). The adapted modules are:
+The Lean source, the blueprint, and the other original content of this repository are released under the Apache License 2.0 (see [`LICENSE`](LICENSE)). No current module is listed as adapted from [`openai/math`](https://github.com/openai/math): the square-grid modules that were (#8861) were removed in #11036, and the modules that cite its manuscripts contain original proofs. The Apache-2.0 text that covered the adapted code is kept in [`LICENSES/openai-math-Apache-2.0.txt`](LICENSES/openai-math-Apache-2.0.txt). A module that copies or adapts upstream code carries a module-header notice naming the upstream file, the revision and the changes (Apache-2.0 §4(b)), keeps any upstream notice verbatim (§4(c)), and is listed here.
 
-| TNLean module | Upstream file | Declarations |
-| --- | --- | --- |
-| `TNLean/PEPS/Tensor/SquareLattice/SquareGridSource.lean` | `lean/OAI/MathematicalPhysics/PEPSFilters/Basic.lean` | `Vertex`, `Pinned.IncidentEdge`, `Pinned.State`, `Pinned.LocalTensor`, `Pinned.contractPEPS` |
-| `TNLean/PEPS/Tensor/SquareLattice/SquareGridSource.lean` | `lean/OAI/MathematicalPhysics/TensorNetwork/VectorColumn.lean` | `Vector.IncidentEdge`, `Vector.State`, `Vector.Tensor`, `Vector.Tensor.contract`, `Vector.Tensor.maxBondDim` |
-| `TNLean/PEPS/Approximation/GroundState/PinnedRegionalState.lean` | `lean/OAI/MathematicalPhysics/PEPSFilters/Basic.lean` | `Pinned.RegionConfiguration`, `Pinned.joinConfigurations`, `Pinned.coefficientMatrix`, `Pinned.reducedDensity` |
-| `TNLean/PEPS/Approximation/GroundState/SourceApproximation.lean` | `lean/OAI/MathematicalPhysics/PEPSFilters/Basic.lean` | `Pinned.HasPEPSApproximation` |
-| `TNLean/PEPS/Approximation/GroundState/SourceApproximation.lean` | `lean/OAI/MathematicalPhysics/TensorNetwork/VectorColumn.lean` | `Vector.PhaseErrorAtMost` |
-
-A module that copies or adapts further upstream code is added to this table; modules that only cite the manuscripts contain original proofs and need no notice. The `Papers/` directory contains the arXiv sources of third-party papers that remain under their authors' copyright and are **not** covered by the repository license (see [`Papers/NOTICE.md`](Papers/NOTICE.md)).
+The `Papers/` directory contains the arXiv sources of third-party papers that remain under their authors' copyright and are **not** covered by the repository license (see [`Papers/NOTICE.md`](Papers/NOTICE.md)).

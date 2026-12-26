@@ -3,13 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
+public import TNLean.MPS.Operator.Simple.SectorRecurrence
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
-import TNLean.MPS.Operator.Simple.SectorEtaOperator
-import TNLean.MPS.Operator.Simple.SectorRecurrence
 import TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Recurrence after reparameterizing zero-weight sectors
@@ -42,6 +48,8 @@ tensors in zero-weight sectors are set to zero. This correction is recorded in
 `exists_positive_inverseMapPhysicalSectorFactorization`,
 `exists_positive_physicalSectorFactorization_of_isSAL`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

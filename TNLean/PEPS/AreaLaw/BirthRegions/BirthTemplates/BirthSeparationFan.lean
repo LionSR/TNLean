@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAngular
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAngular
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
 
 /-!
 # The normalized replacement fan and its exterior bound
@@ -30,6 +32,8 @@ lines 573–659.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -64,6 +68,42 @@ Source: area-law Section 11, lines 398–399 and 573–659. -/
 def repairExteriorTrapezoid (s : RepairFanSlot) : Set (ℝ × ℝ) :=
   repairNormTriangle 2 s ∩
     intHalfPlane (-(repairSlotFacets s).1.1) (-(repairSlotFacets s).1.2) (-1)
+
+/-- The three inequalities of a normalized fan triangle, written out slot by slot. -/
+theorem mem_repairNormTriangle_iff {L : ℤ} {s : RepairFanSlot} {x : ℝ × ℝ} :
+    x ∈ repairNormTriangle L s ↔
+      match s.1.val, s.2.val with
+      | 0, 0 => x.1 ≤ L ∧ x.2 ≤ 0 ∧ 0 ≤ x.1 + x.2
+      | 0, _ => x.1 ≤ L ∧ 0 ≤ x.2 ∧ x.2 ≤ x.1
+      | 1, 0 => x.2 ≤ L ∧ 0 ≤ x.1 ∧ x.1 ≤ x.2
+      | 1, _ => x.2 ≤ L ∧ x.1 ≤ 0 ∧ 0 ≤ x.1 + x.2
+      | 2, 0 => -x.1 ≤ L ∧ 0 ≤ x.2 ∧ x.1 + x.2 ≤ 0
+      | 2, _ => -x.1 ≤ L ∧ x.2 ≤ 0 ∧ x.1 ≤ x.2
+      | 3, 0 => -x.2 ≤ L ∧ x.1 ≤ 0 ∧ x.2 ≤ x.1
+      | _, _ => -x.2 ≤ L ∧ 0 ≤ x.1 ∧ x.1 + x.2 ≤ 0 := by
+  rcases s with ⟨k, j⟩
+  simp only [repairNormTriangle, intHalfPlane, Set.mem_inter_iff, Set.mem_ofPred_eq, and_assoc]
+  fin_cases k <;> fin_cases j <;>
+    simp only [repairSlotFacets, Int.cast_one, Int.cast_zero, Int.cast_neg, one_mul, zero_mul,
+      neg_mul, add_zero, zero_add] <;>
+    refine and_congr Iff.rfl (and_congr ?_ ?_) <;> constructor <;> intro h <;>
+    linarith only [h]
+
+/-- The outer inequality of an exterior trapezoid, written out slot by slot. -/
+private theorem one_le_of_mem_repairExteriorTrapezoid {s : RepairFanSlot} {x : ℝ × ℝ}
+    (hx : x ∈ repairExteriorTrapezoid s) :
+    match s.1.val with
+    | 0 => 1 ≤ x.1
+    | 1 => 1 ≤ x.2
+    | 2 => x.1 ≤ -1
+    | _ => x.2 ≤ -1 := by
+  obtain ⟨-, h⟩ := hx
+  rcases s with ⟨k, j⟩
+  simp only [intHalfPlane, Set.mem_ofPred_eq] at h
+  fin_cases k <;> fin_cases j <;>
+    simp only [repairSlotFacets, Int.cast_one, Int.cast_zero, Int.cast_neg, one_mul, zero_mul,
+      neg_mul, add_zero, zero_add, neg_zero] at h ⊢ <;>
+    linarith only [h]
 
 private theorem repairSlotFacets_abs (s : RepairFanSlot) :
     |(repairSlotFacets s).1.1| + |(repairSlotFacets s).1.2| ≤ 2 ∧
@@ -100,12 +140,12 @@ theorem isClosed_repairExteriorTrapezoid (s : RepairFanSlot) :
 half-side `L`. -/
 theorem norm_le_of_mem_repairNormTriangle {L : ℤ} {s : RepairFanSlot} {x : ℝ × ℝ}
     (hx : x ∈ repairNormTriangle L s) : ‖x‖ ≤ L := by
-  obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hx
+  rw [mem_repairNormTriangle_iff] at hx
   rcases s with ⟨k, j⟩
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at h₁ h₂ h₃
   rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, max_le_iff, abs_le, abs_le]
-  fin_cases k <;> fin_cases j <;> simp [repairSlotFacets] at h₁ h₂ h₃ <;>
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> linarith
+  fin_cases k <;> fin_cases j <;> simp only at hx <;> obtain ⟨h₁, h₂, h₃⟩ := hx <;>
+    exact ⟨⟨by linarith only [h₁, h₂, h₃], by linarith only [h₁, h₂, h₃]⟩,
+      by linarith only [h₁, h₂, h₃], by linarith only [h₁, h₂, h₃]⟩
 
 theorem isCompact_repairNormTriangle (L : ℤ) (s : RepairFanSlot) :
     IsCompact (repairNormTriangle L s) :=
@@ -118,9 +158,17 @@ theorem isCompact_repairExteriorTrapezoid (s : RepairFanSlot) :
   (isCompact_repairNormTriangle 2 s).of_isClosed_subset
     (isClosed_repairExteriorTrapezoid s) Set.inter_subset_left
 
-private theorem intPoint_of {x₁ x₂ : ℝ} (i j : ℤ) (h₁ : x₁ = i) (h₂ : x₂ = j) :
-    ∃ i j : ℤ, (x₁, x₂) = ((i : ℝ), (j : ℝ)) :=
-  ⟨i, j, by rw [h₁, h₂]⟩
+private theorem intPoint_of {x : ℝ × ℝ} (h₁ : x.1 = 1 ∨ x.1 = 0 ∨ x.1 = -1)
+    (h₂ : x.2 = 1 ∨ x.2 = 0 ∨ x.2 = -1) :
+    ∃ i j : ℤ, x = ((i : ℝ), (j : ℝ)) := by
+  have hint {y : ℝ} (hy : y = 1 ∨ y = 0 ∨ y = -1) : ∃ i : ℤ, y = (i : ℝ) := by
+    rcases hy with h | h | h
+    · exact ⟨1, by rw [h, Int.cast_one]⟩
+    · exact ⟨0, by rw [h, Int.cast_zero]⟩
+    · exact ⟨-1, by rw [h, Int.cast_neg, Int.cast_one]⟩
+  obtain ⟨i, hi⟩ := hint h₁
+  obtain ⟨j, hj⟩ := hint h₂
+  exact ⟨i, j, Prod.ext hi hj⟩
 
 /-- **Contact with an exterior trapezoid.** A triangle of `[-1, 1]²` meets the
 exterior trapezoid of a different slot only in an integer point: the common
@@ -130,24 +178,23 @@ Source: area-law Section 11, `geometry:repair-induction`, lines 497–504, and
 theorem repairNormTriangle_inter_exteriorTrapezoid {s t : RepairFanSlot} (hst : s ≠ t)
     {x : ℝ × ℝ} (hx : x ∈ repairNormTriangle 1 s) (hy : x ∈ repairExteriorTrapezoid t) :
     ∃ i j : ℤ, x = ((i : ℝ), (j : ℝ)) := by
-  obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hx
-  obtain ⟨⟨⟨g₁, g₂⟩, g₃⟩, g₄⟩ := hy
+  have g₄ := one_le_of_mem_repairExteriorTrapezoid hy
+  have hy := hy.1
+  rw [mem_repairNormTriangle_iff] at hx hy
   rcases s with ⟨k, a⟩
   rcases t with ⟨l, b⟩
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at h₁ h₂ h₃ g₁ g₂ g₃ g₄
-  obtain ⟨x₁, x₂⟩ := x
-  fin_cases k <;> fin_cases a <;> fin_cases l <;> fin_cases b <;>
-    simp [repairSlotFacets] at hst h₁ h₂ h₃ g₁ g₂ g₃ g₄ <;>
+  fin_cases k <;> fin_cases a <;> simp only [Int.cast_one] at hx <;>
+    obtain ⟨h₁, h₂, h₃⟩ := hx <;> fin_cases l <;> fin_cases b <;>
     first
-    | (exfalso; linarith)
-    | exact intPoint_of 1 0 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 1 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 0 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) 0 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) (-1) (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 0 (-1) (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 1 (-1) (by norm_num; linarith) (by norm_num; linarith)
+    | exact absurd rfl hst
+    | (simp only at hy g₄
+       obtain ⟨-, g₂, g₃⟩ := hy
+       first
+       | (exfalso; linarith only [h₁, h₂, h₃, g₂, g₃, g₄])
+       | (apply intPoint_of <;> first
+          | (left; linarith only [h₁, h₂, h₃, g₂, g₃, g₄])
+          | (right; left; linarith only [h₁, h₂, h₃, g₂, g₃, g₄])
+          | (right; right; linarith only [h₁, h₂, h₃, g₂, g₃, g₄])))
 
 /-- Two elementary fan triangles of the normalized replacement fan are
 *consecutive* when an endpoint of one outer segment is the opposite endpoint
@@ -157,25 +204,72 @@ def RepairSlotConsecutive (s t : RepairFanSlot) : Prop :=
   cellFanEnd (-1, -1) 1 (0, 0) repairFanSplit s = cellFanStart (-1, -1) 1 (0, 0) repairFanSplit t ∨
     cellFanEnd (-1, -1) 1 (0, 0) repairFanSplit t = cellFanStart (-1, -1) 1 (0, 0) repairFanSplit s
 
+/-- The start of the outer segment of a normalized fan triangle. -/
+private def repairSlotStart (s : RepairFanSlot) : ℤ × ℤ :=
+  match s.1.val, s.2.val with
+  | 0, 0 => (1, -1)
+  | 0, _ => (1, 0)
+  | 1, 0 => (1, 1)
+  | 1, _ => (0, 1)
+  | 2, 0 => (-1, 1)
+  | 2, _ => (-1, 0)
+  | 3, 0 => (-1, -1)
+  | _, _ => (0, -1)
+
+/-- The end of the outer segment of a normalized fan triangle. -/
+private def repairSlotEnd (s : RepairFanSlot) : ℤ × ℤ :=
+  match s.1.val, s.2.val with
+  | 0, 0 => (1, 0)
+  | 0, _ => (1, 1)
+  | 1, 0 => (0, 1)
+  | 1, _ => (-1, 1)
+  | 2, 0 => (-1, 0)
+  | 2, _ => (-1, -1)
+  | 3, 0 => (0, -1)
+  | _, _ => (1, -1)
+
+private theorem cellFanStart_eq_repairSlotStart (s : RepairFanSlot) :
+    cellFanStart (-1, -1) 1 (0, 0) repairFanSplit s =
+      (((repairSlotStart s).1 : ℝ), ((repairSlotStart s).2 : ℝ)) := by
+  rcases s with ⟨k, a⟩
+  fin_cases k <;> fin_cases a <;>
+    norm_num [cellFanStart_eq, cellFanCenter, cellFanSideVector, repairFanSplit,
+      repairSlotStart]
+
+private theorem cellFanEnd_eq_repairSlotEnd (s : RepairFanSlot) :
+    cellFanEnd (-1, -1) 1 (0, 0) repairFanSplit s =
+      (((repairSlotEnd s).1 : ℝ), ((repairSlotEnd s).2 : ℝ)) := by
+  rcases s with ⟨k, a⟩
+  fin_cases k <;> fin_cases a <;>
+    norm_num [cellFanEnd_eq, cellFanCenter, cellFanSideVector, repairFanSplit, repairSlotEnd]
+
+private theorem repairSlotConsecutive_of {s t : RepairFanSlot}
+    (h : repairSlotEnd s = repairSlotStart t ∨ repairSlotEnd t = repairSlotStart s) :
+    RepairSlotConsecutive s t := by
+  unfold RepairSlotConsecutive
+  rw [cellFanStart_eq_repairSlotStart, cellFanStart_eq_repairSlotStart,
+    cellFanEnd_eq_repairSlotEnd, cellFanEnd_eq_repairSlotEnd]
+  exact h.imp (fun h ↦ by rw [h]) fun h ↦ by rw [h]
+
 /-- **Contact of nonconsecutive triangles.** Two distinct triangles of
 `[-1, 1]²` that are not consecutive meet only at the center.
 Source: area-law Section 11, lines 404–417 and 616–625. -/
 theorem repairNormTriangle_inter_eq_zero {s t : RepairFanSlot} (hst : s ≠ t)
     (hcons : ¬ RepairSlotConsecutive s t) {x : ℝ × ℝ} (hx : x ∈ repairNormTriangle 1 s)
     (hy : x ∈ repairNormTriangle 1 t) : x = 0 := by
-  obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hx
-  obtain ⟨⟨g₁, g₂⟩, g₃⟩ := hy
+  replace hcons := mt repairSlotConsecutive_of hcons
+  rw [mem_repairNormTriangle_iff] at hx hy
   rcases s with ⟨k, a⟩
   rcases t with ⟨l, b⟩
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at h₁ h₂ h₃ g₁ g₂ g₃
-  obtain ⟨x₁, x₂⟩ := x
-  unfold RepairSlotConsecutive at hcons
-  fin_cases k <;> fin_cases a <;> fin_cases l <;> fin_cases b <;>
-    simp [repairSlotFacets] at hst h₁ h₂ h₃ g₁ g₂ g₃ <;>
+  fin_cases k <;> fin_cases a <;> simp only [Int.cast_one] at hx <;>
+    obtain ⟨h₁, h₂, h₃⟩ := hx <;> fin_cases l <;> fin_cases b <;>
     first
-    | exact Prod.ext (by simp; linarith) (by simp; linarith)
-    | (exfalso; apply hcons; norm_num [cellFanStart_eq, cellFanEnd_eq, cellFanCenter,
-        cellFanSideVector, repairFanSplit])
+    | exact absurd rfl hst
+    | exact absurd (by decide) hcons
+    | (simp only at hy
+       obtain ⟨-, g₂, g₃⟩ := hy
+       apply Prod.ext <;> simp only [Prod.fst_zero, Prod.snd_zero] <;>
+         linarith only [h₂, h₃, g₂, g₃])
 
 theorem convex_intHalfPlane (a b n : ℤ) : Convex ℝ (intHalfPlane a b n) := by
   intro x hx y hy p q hp hq hpq
@@ -201,12 +295,13 @@ theorem cellFanPolygon_region_subset_repairNormTriangle (s : RepairFanSlot) :
     cellFanStart (-1, -1) 1 (0, 0) repairFanSplit s,
     cellFanEnd (-1, -1) 1 (0, 0) repairFanSplit s} ⊆ _
   refine convexHull_min ?_ (convex_repairNormTriangle 1 s)
+  have hcenter : cellFanCenter (-1, -1) 1 (0, 0) = 0 := by norm_num [cellFanCenter]
+  rw [hcenter, cellFanStart_eq_repairSlotStart, cellFanEnd_eq_repairSlotEnd]
   rcases s with ⟨k, a⟩
   intro p hp
+  rw [mem_repairNormTriangle_iff]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
-  rcases hp with rfl | rfl | rfl <;>
-    fin_cases k <;> fin_cases a <;>
-    norm_num [repairNormTriangle, intHalfPlane, repairSlotFacets, cellFanStart_eq,
-      cellFanEnd_eq, cellFanCenter, cellFanSideVector, repairFanSplit]
+  fin_cases k <;> fin_cases a <;> rcases hp with rfl | rfl | rfl <;>
+    simp only [repairSlotStart, repairSlotEnd, Prod.fst_zero, Prod.snd_zero] <;> norm_num
 
 end TNLean.PEPS.AreaLaw.Geometry

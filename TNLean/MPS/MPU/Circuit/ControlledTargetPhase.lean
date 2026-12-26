@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanRange
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanRange
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Fixed-width extraction of complex phases
@@ -20,6 +22,8 @@ in chord distance. This implements the argument extraction in
 Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -62,25 +66,6 @@ private theorem cos_sin_componentAngle {x y : ℝ} (hx : 0 ≤ x)
     change (x / y) / (r / y) = x / r ∧ 1 / (r / y) = y / r
     rw [one_div_div, div_div_div_cancel_right₀ hy'.ne']
     exact ⟨rfl, rfl⟩
-
-/-- The selected denominator is at least the complex modulus divided by
-the square root of two. -/
-theorem norm_le_sqrt_two_mul_max_components (z : ℂ) :
-    ‖z‖ ≤ Real.sqrt 2 * max |z.re| |z.im| := by
-  let m := max |z.re| |z.im|
-  have hm : 0 ≤ m := (abs_nonneg z.re).trans (le_max_left _ _)
-  have hr : z.re ^ 2 ≤ m ^ 2 := by
-    rw [← sq_abs z.re]
-    exact pow_le_pow_left₀ (abs_nonneg _) (le_max_left _ _) _
-  have hi : z.im ^ 2 ≤ m ^ 2 := by
-    rw [← sq_abs z.im]
-    exact pow_le_pow_left₀ (abs_nonneg _) (le_max_right _ _) _
-  change ‖z‖ ≤ Real.sqrt 2 * m
-  have hs : (Real.sqrt 2 * m) ^ 2 = 2 * m ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num)]
-  have hn : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
-    rw [z.sq_norm, Complex.normSq_apply, sq, sq]
-  exact le_of_sq_le_sq (by nlinarith) (by positivity)
 
 /-- Quadrant selection recovers the unit complex phase. The statement
 uses the phase itself, so either sign at a zero component is allowed. -/
@@ -340,13 +325,13 @@ theorem norm_componentPhaseAngleWord_sub_le (p : ℕ) (a b : BitVec (2 * p + 15)
   have hpiWidth : 2 * halfPi.toNat < 2 ^ (2 * p + 15) := by
     rw [hhalf]
     have h := (arctanHalfPiNat_bounds S).2
-    nlinarith
+    nlinarith only [hs, hw', h]
   have hden : 2 * (p + 1) + 1 < 2 ^ (2 * p + 15) :=
     (show 2 * (p + 1) + 1 ≤ 2 * p + 15 by omega).trans_lt Nat.lt_two_pow_self
   have hratio : S * min a.toNat b.toNat < 2 ^ (2 * p + 15) := by
     have hmag' : max a.toNat b.toNat ≤ 4 * S := hmag
     have h := Nat.mul_le_mul_left S ((min_le_max (a := a.toNat) (b := b.toNat)).trans hmag')
-    nlinarith
+    linarith
   dsimp only [v]
   rw [toNat_componentPhaseAngleWord negRe hpi hpiWidth hw hden hratio, hhalf]
   refine (norm_componentPhaseAngleNat_sub_le hs hne _ negRe negIm).trans ?_

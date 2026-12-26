@@ -1,6 +1,15 @@
 \section{Coordinate variation and final-state marginals}
 \label{sec:peps_regularized_patch_stationarity}
 
+\begin{tntensors}
+    \tndeclare{P_j^+,P_j^-}{block, tall=2, left}
+    \tndeclare{K,K_j,K_k,K_k^{-1}}{matrix, yellow}
+    \tndeclare{B,U,U^*}{matrix, red}
+    \tndeclare{T}{matrix, blue}
+    \tndeclare{\rho_k}{matrix, gray}
+    \tndeclare{\phi,\xi}{state, gray, wide=2}
+    \tndeclare{\Omega}{block, gray, tall=2, left, right=none}
+\end{tntensors}
 Retain the notation of Definition~\ref{def:peps_regularized_patch_objective}
 and write $K_j=(x_j+bI_{X_j})^{-a_j/2}$, so $L_j=\widehat{K_j}_{X_j}$.
 The coordinate variation below is the unstripped first variation in the
@@ -19,13 +28,15 @@ with marginals taken in the final normalized vector of
     \uses{def:peps_regularized_patch_objective}
     Fix $0\le j<m$ and a unitary $U$ on $\mathcal H_{X_j}$.
     Define $x^{j,U}$ by $(x^{j,U})_j=Ux_jU^*$ and $(x^{j,U})_k=x_k$ for $k\ne j$, and set
-    \begin{align}
+    \begin{align*}
         P_j^+           & =L_{m-1}\cdots L_{j+1},            &
-        P_j^-           & =L_{j-1}\cdots L_0,\notag            \\
-        \mathcal I_j(K) & =P_j^+\widehat K_{X_j}P_j^-\Omega,
-        \label{eq:peps_coordinate_insertion}
-    \end{align}
-    with empty products equal to $I$. Then $\mathcal I_j$ is $\C$-linear,
+        P_j^-              & =L_{j-1}\cdots L_0,
+    \end{align*}
+    with empty products equal to $I$, and
+    \begin{tnmath}
+        \begin{equation} \mathcal I_j(K) = \tn[left={X_j,V\setminus X_j}]{ P_j^+ & K & P_j^- & \Omega \\ & - & & }\,, \label{eq:peps_coordinate_insertion} \end{equation}
+    \end{tnmath}
+    where $P_j^\pm$ need not be supported on $X_j$. Then $\mathcal I_j$ is $\C$-linear,
     $\mathcal I_j(K_j)=\Psi(x)$, and $U(t)=e^{tB}$ is unitary for $B^*=-B$ and $t\in\R$.
 \end{definition}
 
@@ -49,7 +60,10 @@ with marginals taken in the final normalized vector of
     \leanok
     Unitary conjugation preserves $x_j\ge0$, $\tr x_j=1$, and $I$,
     so $Ux_jU^*+bI=U(x_j+bI)U^*>0$. Unitary covariance of $t\mapsto t^{-a_j/2}$ gives
-    (\ref{eq:peps_coordinate_covariance_rpow}), and substituting into (\ref{eq:peps_coordinate_insertion}) gives~(\ref{eq:peps_coordinate_covariance_apply}).
+    (\ref{eq:peps_coordinate_covariance_rpow}), and substituting into (\ref{eq:peps_coordinate_insertion}) gives~(\ref{eq:peps_coordinate_covariance_apply}):
+    \begin{tnmath}
+        \[ \Psi(x^{j,U}) = \tn{ P_j^+ & U & K_j & U^* & P_j^- & \Omega \\ & - & - & - & & } = \mathcal I_j(UK_jU^*)\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Ordered first variation]
@@ -59,22 +73,16 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_patch_coordinate_insertion}
     Let $x\in\mathcal D$, $b>0$, $a_j\in\R$, and $B^*=-B$ on $\mathcal H_{X_j}$. Then
-    \begin{align}
-        \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
-         & =\mathcal I_j(BK_j-K_jB).
-        \label{eq:peps_coordinate_derivative}
-    \end{align}
+    \begin{tnmath}
+        \begin{align} \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
+            &=\mathcal I_j(BK_j-K_jB) \label{eq:peps_coordinate_derivative} \\
+            &= \tn{ P_j^+ & B & K_j & P_j^- & \Omega \\ & - & - & & } - \tn{ P_j^+ & K_j & B & P_j^- & \Omega \\ & - & - & & }\,. \notag \end{align}
+    \end{tnmath}
     If $F(x)\le F(y)$ for all $y\in\mathcal D$, then
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\langle\Psi(x),\mathcal I_j(BK_j-K_jB)\rangle=0.
-        \label{eq:peps_coordinate_first_variation}
-    \end{align}
+    \end{align*}
 
-    With $D_j=\widehat{BK_j-K_jB}_{X_j}$ and
-    $\Delta_j=P_j^+D_jP_j^-\Omega$, every line below carries the full space $\mathcal H_V$:
-    \input{figures/peps_patch_first_variation}
-    Starting at $\Omega$ on the right, $P_j^-$ acts first, $D_j$ second,
-    and $P_j^+$ last ($P_j^\pm$ need not be supported on $X_j$).
 \end{lemma}
 \begin{proof}
     \leanok
@@ -125,12 +133,12 @@ with marginals taken in the final normalized vector of
     \lean{ManyBody.normalizedRegularizedPatchMarginal}
     \leanok
     \uses{def:peps_regularized_patch_minimum}
-    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define
-    \begin{align}
-        \rho_X=\operatorname{Tr}_{V\setminus X}
-        \ketbra{\phi}{\phi}.
-        \label{eq:peps_canonical_marginal}
-    \end{align}
+    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define,
+    with the first leg of $\phi$ in $\mathcal H_X$ and the second in $\mathcal H_{V\setminus X}$,
+    \begin{tnmath}
+        \begin{equation} \rho_X=\operatorname{Tr}_{V\setminus X}
+            \ketbra{\phi}{\phi} = \tn[trace=y_2]{ \phi & \\ \bar\phi : down & }\,. \label{eq:peps_canonical_marginal} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 % Source: polynomial-PEPS Proposition 4.1, 03-patches.tex, lines 68--99.
@@ -171,10 +179,10 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_ordered_patch_factor_list,def:peps_patch_canonical_marginal,def:peps_regularized_patch_objective}
     For $b\in\R$, $\Omega\in\mathcal H_V$, and $K_j=(x_j+bI)^{-a_j/2}$ with identity extensions $\widehat K_j$, write $P_b(\mathcal L)$ for the ordered product of the extended filters of a factor list $\mathcal L$. Then
-    \begin{align}
+    \begin{align*}
         \widehat K_{m-1}\cdots\widehat K_0\Omega
-         & =P_b(\mathcal L(x))\Omega,\notag
-    \end{align}
+         & =P_b(\mathcal L(x))\Omega,
+    \end{align*}
     and the objective is $F(x)=\|P_b(\mathcal L(x))\Omega\|$, identifying the two descriptions of the ordered output in the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized patch problem}.
 \end{lemma}
@@ -237,8 +245,7 @@ with marginals taken in the final normalized vector of
     \label{thm:peps_patch_marginal_expectation}
     \lean{ManyBody.inner_place_eq_trace_reducedPure,
         ManyBody.normalizedRegularizedPatchMarginal_posSemidef,
-        ManyBody.trace_normalizedRegularizedPatchMarginal,
-        ManyBody.inner_normalizedRegularizedPatchOutput_lift_eq_trace}
+        ManyBody.trace_normalizedRegularizedPatchMarginal}
     \leanok
     \uses{def:peps_patch_canonical_marginal}
     For every $\xi\in\mathcal H_V$, $X\subseteq V$, and $K\in\operatorname{End}(\mathcal H_X)$,
@@ -254,27 +261,11 @@ with marginals taken in the final normalized vector of
 \begin{proof}
     \leanok
     \uses{thm:peps_regularized_patch_minimum}
-    In the splitting of configurations into those on $X$ and on $V\setminus X$, $\widehat K_X$ is $K\otimes I_{V\setminus X}$, so $\tr(\operatorname{Tr}_{V\setminus X}(P)K)=\tr(P(K\otimes I))$ for $P=\ketbra{\xi}{\xi}$ gives (\ref{eq:peps_complex_expectation}). Partial trace preserves positivity and trace, and $\|\phi\|=1$ by Lemma~\ref{thm:peps_regularized_patch_minimum}.
-\end{proof}
-
-\begin{lemma}[Relabelling the final-state marginal]
-    \label{thm:peps_patch_basis_relabelling}
-    \lean{ManyBody.reindex_normalizedRegularizedPatchMarginal}
-    \leanok
-    \uses{def:peps_patch_canonical_marginal,thm:peps_regional_basis_relabelling}
-    Under the sitewise relabellings $E_X$ of Lemma~\ref{thm:peps_regional_basis_relabelling}, the marginal $\rho_X$ of the same final vector $\phi=\widehat\Psi(x)$ satisfies
-    \begin{align}
-        E_X\rho_XE_X^*
-         & =\operatorname{Tr}_{V\setminus X}
-        \ketbra{E_V\phi}{E_V\phi}
-        \label{eq:peps_patch_marginal_relabelling}
-    \end{align}
-    for every tuple $x$ and every choice of weights and regulator.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_patch_canonical_marginal,thm:peps_regional_basis_relabelling}
-    Apply~(\ref{eq:peps_marginal_basis_relabelling}) to $\xi=\phi$ via Definition~\ref{def:peps_patch_canonical_marginal}.
+    Both sides of (\ref{eq:peps_complex_expectation}) are the contraction
+    \begin{tnmath}
+        \[ \langle\xi,\widehat K_X\xi\rangle = \tn{ \bar\xi & \\ K : gate & | \\ \xi & } \,. \]
+    \end{tnmath}
+    Partial trace preserves positivity and trace, and $\|\phi\|=1$ by Lemma~\ref{thm:peps_regularized_patch_minimum}.
 \end{proof}
 
 % Source: OpenAI, Polynomial PEPS approximation of gapped square-grid ground states,
@@ -306,22 +297,18 @@ with marginals taken in the final normalized vector of
 
 \begin{proof}
     \leanok
-    \uses{thm:peps_patch_marginal_expectation,thm:peps_patch_basis_relabelling}
+    \uses{thm:peps_patch_marginal_expectation}
     If $F=0$, both sides of (\ref{eq:peps_patch_insertion_trace}) vanish. Assume $F>0$.
     Since $L_k$ is invertible, setting $A=L_{m-1}\cdots L_{j+1}$ and
     $Y=\widehat{H K_j^{-1}}_{X_j}$ gives $\mathcal I_j(H)=A Y A^{-1}\Psi(x)$ and
     $\langle\Psi(x),\mathcal I_j(H)\rangle=F^2\langle\phi,A Y A^{-1}\phi\rangle$.
-    For any $T\in\operatorname{End}(\mathcal H_{X_k})$ with $k>j$, (\ref{eq:peps_complex_expectation}), trace cyclicity, and $[K_k,\rho_k]=0$ give
-    \begin{align}
-        \langle\phi,L_k\widehat T_{X_k}L_k^{-1}\phi\rangle
-         & =\operatorname{Tr}(K_k^{-1}\rho_k K_k T)
-        =\operatorname{Tr}(\rho_k T)
-        =\langle\phi,\widehat T_{X_k}\phi\rangle.\notag
-    \end{align}
+    For any $T\in\operatorname{End}(\mathcal H_{X_k})$ with $k>j$, (\ref{eq:peps_complex_expectation}) and $[K_k,\rho_k]=0$ give
+    \begin{tnmath}
+        \[ \langle\phi,L_k\widehat T_{X_k}L_k^{-1}\phi\rangle = \tn[trace]{ \rho_k & K_k & T & K_k^{-1} } = \tn[trace]{ \rho_k & T } = \langle\phi,\widehat T_{X_k}\phi\rangle. \]
+    \end{tnmath}
     Since $X_j\subseteq\cdots\subseteq X_k$, descending induction on $k=m-1,\ldots,j+1$ gives
     $\langle\phi,A Y A^{-1}\phi\rangle=\langle\phi,Y\phi\rangle=\operatorname{Tr}(\rho_j H K_j^{-1})$.
 \end{proof}
-
 
 \begin{lemma}[Logarithmic radius derivative under outer commutations]
     \label{thm:peps_patch_log_radius_derivative_of_outer_commute}
@@ -360,11 +347,10 @@ with marginals taken in the final normalized vector of
     $\Psi_x(r)=\widehat{(x_{m-1}+e^{-r}I)^{-a_{m-1}/2}}\cdots\widehat{(x_0+e^{-r}I)^{-a_0/2}}\Omega$
     and $F_x(r)=\|\Psi_x(r)\|$.
     Then for every $T\ge0$, $x\in\mathcal D$, and $R\in[0,T]$,
-    \begin{align}
+    \begin{align*}
         \left|\frac{d}{dr}\log F_x(r)\bigg|_{r=R}\right|
          & \leq \frac{\kappa}{2}\,2^{\kappa/2}e^{\kappa T/2}.
-        \label{eq:peps_patch_uniform_log_radius_derivative}
-    \end{align}
+    \end{align*}
     Source: the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L433-L451}{uniform local Lipschitz estimate for regularized patches}.
 \end{lemma}
@@ -375,51 +361,13 @@ with marginals taken in the final normalized vector of
     $\|K_j\|\le b^{-a_j/2}$, $\|D_j\|\le\frac{a_j}{2}b^{-a_j/2}$, and $F_x(R)\ge(1+b)^{-c}$.
     Summing over $j$ in (\ref{eq:peps_patch_radius_derivative}) yields $\|\Psi_x'(R)\|\le c b^{-c}$.
     By Cauchy--Schwarz and $0\le R\le T$,
-    \begin{align}
+    \begin{align*}
         |(\log F_x)'(R)|
          & \leq\frac{\|\Psi_x'(R)\|}{F_x(R)}
         \leq c\frac{b^{-c}}{(1+b)^{-c}}
         =c(1+e^R)^c
-        \le c(2e^T)^c.\notag
-    \end{align}
-\end{proof}
-
-\begin{definition}[Diagonal coordinate objective]
-    \label{def:peps_patch_diagonal_objective}
-    \lean{ManyBody.regularizedPatchDiagonalUpdate,
-        ManyBody.regularizedPatchDiagonalObjective}
-    \leanok
-    \uses{def:peps_regularized_patch_objective}
-    Fix $0\le j<m$ and a unitary $U$ on $\mathcal H_{X_j}$.
-    For a real vector $y=(y_i)$ indexed by an orthonormal basis of $\mathcal H_{X_j}$,
-    define $x[y]$ by $x[y]_k=x_k$ for $k\ne j$ and
-    \begin{align}
-        x[y]_j & =U\operatorname{diag}(y)U^*, &
-        f(y)   & =F(x[y])^2.
-        \label{eq:peps_patch_diagonal_objective}
-    \end{align}
-    This is the diagonal variation in the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L170-L191}{proof of Proposition~4.1}.
-\end{definition}
-
-\begin{lemma}[Restriction of a patch minimum to the diagonal simplex]
-    \label{thm:peps_patch_diagonal_minimum}
-    \lean{ManyBody.isMinOn_regularizedPatchDiagonalObjective}
-    \leanok
-    \uses{def:peps_patch_diagonal_objective}
-    If $b>0$, $x\in\mathcal D$ minimizes $F$ on $\mathcal D$, and
-    $x_j=U\operatorname{diag}(s)U^*$, then for every $y$ with
-    $y_i\ge0$ and $\sum_i y_i=1$,
-    \begin{align}
-        f(s) & \le f(y).
-        \label{eq:peps_patch_diagonal_minimum}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_patch_diagonal_objective}
-    Since $y_i\ge0$ and $\sum_i y_i=1$, $x[y]_j\ge0$ and $\tr x[y]_j=1$, so $x[y]\in\mathcal D$.
-    From $x[s]=x$ and minimality of $x$, $0\le F(x[s])=F(x)\le F(x[y])$, which squares to (\ref{eq:peps_patch_diagonal_minimum}).
+        \le c(2e^T)^c.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Clipped spectra at a regularized patch minimum]
@@ -632,29 +580,9 @@ entries extend the energy bound to range $R\ge1$ using Definition~\ref{def:peps_
     $\operatorname{Re}\langle\phi,H_{\mathrm{int}}\phi\rangle-E_0\le 36q^2J\kappa^2\le\Delta/1024$, so Lemmas~\ref{thm:rectangular_domain_hamiltonian} and~\ref{thm:peps_gap_marginal_one_sixteenth} yield (\ref{eq:peps_nested_patch_marginal_closeness_explicit}).
 \end{proof}
 
-\begin{lemma}[Uniform marginal closeness at a minimizing nested patch]
-    \label{thm:peps_nested_patch_minimizer_marginal_closeness}
-    \lean{TNLean.PEPS.Approximation.exists_uniform_nestedPatch_minimizer_marginal_closeness}
-    \leanok
-    \uses{def:polynomial_peps_model,thm:rectangular_domain_hamiltonian,def:peps_nested_patches,def:peps_regularized_patch_objective,def:peps_patch_canonical_marginal}
-    For every integer $q\ge0$, $J\ge0$, and $\Delta>0$, there exists $0<\kappa\le\tfrac12$ (depending only on $q,J,\Delta$) such that under the hypotheses of Lemma~\ref{thm:peps_nested_patch_minimizer_marginal_closeness_explicit}, every $X\subseteq\Lambda_L$ satisfies
-    \begin{align}
-        \|\rho_X-\rho_X^{U\Omega}\|_1 & \le\frac1{16}.
-        \label{eq:peps_nested_patch_marginal_closeness}
-    \end{align}
-    This is the marginal estimate in the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L335-L365}{proof of Proposition 4.1}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:peps_patch_energy_parameter_choice,thm:peps_nested_patch_minimizer_marginal_closeness_explicit}
-    Take $\kappa=\kappa(q,J,\Delta)$ if $36q^2J>0$ (by Lemma~\ref{lem:peps_patch_energy_parameter_choice}) and $\kappa=\tfrac12$ if $36q^2J=0$, then apply Lemma~\ref{thm:peps_nested_patch_minimizer_marginal_closeness_explicit}.
-\end{proof}
-
 \begin{lemma}[Marginal closeness at range $R$]
     \label{thm:peps_range_nested_patch_minimizer_marginal_closeness}
-    \lean{TNLean.PEPS.Approximation.rangeNestedPatch_minimizer_marginal_closeness,
-        TNLean.PEPS.Approximation.exists_uniform_rangeNestedPatch_minimizer_marginal_closeness}
+    \lean{TNLean.PEPS.Approximation.rangeNestedPatch_minimizer_marginal_closeness}
     \leanok
     \uses{def:area_law_hamiltonian,def:peps_range_nested_patches,def:peps_regularized_patch_objective,def:peps_patch_canonical_marginal,def:peps_range_patch_energy_constant}
     Let $q\ge0$, $R\ge1$, $J\ge0$, $\Delta>0$, and $0<\kappa\le\tfrac12$ satisfy $C_E(q,R,J)\kappa^2\le\Delta/1024$. Under the hypotheses of Lemma~\ref{thm:peps_range_nested_patch_minimizer_energy}, the marginal $\rho_X$ of $\widehat\Psi(x)$ on any $X\subseteq\Lambda$ satisfies
@@ -715,21 +643,3 @@ entries extend the energy bound to range $R\ge1$ using Definition~\ref{def:peps_
     Apply Lemma~\ref{lem:peps_closed_square_cylinder_core} to $U\Omega$ with $\kappa=\kappa(q,J,\Delta)$ (via Lemma~\ref{lem:peps_patch_energy_parameter_choice} and Lemma~\ref{thm:peps_nested_patch_minimizer_marginal_closeness_explicit}) and $C=C_S=\max\{1,16C_A\}$ (from Lemma~\ref{thm:peps_nested_patch_entropy_explicit}).
 \end{proof}
 
-\begin{lemma}[Uniform approximation in the selected nested cylinders]
-    \label{thm:peps_nested_patch_cylinder_approximation}
-    \lean{TNLean.PEPS.Approximation.SquareEntropyAreaLaw.exists_uniform_nestedPatch_cylinders}
-    \leanok
-    \uses{def:square_entropy_area_law,def:polynomial_peps_model,def:area_law_ground_entropy,thm:rectangular_domain_hamiltonian,def:peps_nested_patches,def:peps_regional_cylinder}
-    Assume the square-grid entropy area law (Definition~\ref{def:square_entropy_area_law}). For every $q\ge2$ and $J,\Delta,B_0,p>0$, there exists $R_0>0$ (chosen before $L,H,\Omega,c,u$) such that under the hypotheses of Lemma~\ref{thm:peps_nested_patch_cylinder_approximation_explicit}, there exist subspaces $S_j\subseteq\mathcal H_{K_j}$ with $\dim S_j\le L^{R_0}$ and $v\in\sum_j S_j\otimes\mathcal H_{K_j^c}$ satisfying
-    \begin{align}
-        \|U\Omega-v\| & \le L^{-p}.
-        \label{eq:peps_nested_patch_cylinder_approximation}
-    \end{align}
-    This is the cylinder estimate
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L484-L563}{in the proof of Proposition 4.1}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_nested_patch_cylinder_approximation_explicit}
-    Choose $C_A\ge0$ from Definition~\ref{def:square_entropy_area_law}, set $R_0=R_0(q,J,\Delta,B_0,p,C_A)$, and apply Lemma~\ref{thm:peps_nested_patch_cylinder_approximation_explicit}.
-\end{proof}

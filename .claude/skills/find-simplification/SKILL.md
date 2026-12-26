@@ -28,11 +28,12 @@ what that skill tells you to look up in the project.
   bundled-structure fields, and named proof steps, not results with
   independent mathematical content; those take the six-month deprecation
   window of the lean-conventions skill.
-- `docs/audits/` for the area (filenames carry dates and issue numbers):
-  `*_pass_through*.md`, `*_dead_module_deletion.md`, and the
-  `2026-08-23_nonzero_coefficient_convention.md` cleanup record what was
-  already deleted, retained on purpose, or deferred to a tracked issue (e.g.
-  #7135). Check them for the *module path*, not only the declaration.
+- The history of the area: `git log --stat -- <directory>` and the closed
+  pull requests titled `refactor(<scope>)` say what was already deleted or
+  retained on purpose. `docs/audits/` keeps only the memos that something
+  still cites; `2026-08-23_nonzero_coefficient_convention.md` is the one that
+  records a convention. Search for the *module path*, not only the
+  declaration.
 - `is:issue label:proof-debt` and `label:cleanup`, open *and* closed, plus the
   tracking issue (#4529). A candidate that an open issue already covers is an
   evidence update to that issue, not a find.
@@ -49,7 +50,7 @@ seam is not.
   strong candidate.
 - `TNLean.lean`, which lists every module. "Imported only there" is evidence of
   dead weight, not of use.
-- The tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the lemmas of
+- The tactics and simp sets in `TNLean/MPS/Tensor/Tactic.lean` and the lemmas of
   `docs/shared_lemmas.md`. Repetition below the rule of three is not a reason to
   add another.
 - `Archive/`: excluded from root imports; neither a consumer nor a deletion
@@ -61,18 +62,16 @@ seam is not.
 
 ## Where the shapes live here
 
-Read the newest note in `docs/audits/` for your area **before** using this
-list. The counts are snapshots from past surveys and the tree is swept
-often; a post-cleanup note names both the classes just removed and the ones
-deliberately deferred.
+The counts are snapshots from past surveys and the tree is swept often;
+recount before you rely on one.
 
 - Zero-reference declarations: a survey recorded ~185 across ~103 files
   as of 2026-07-20, since heavily swept. Files imported only by
   `TNLean.lean` are the file-level version.
 - Pass-throughs: deletable without an alias under the §Style exception above.
 - Mathlib and QICLean shadows: `.lake/packages/mathlib/Mathlib/`,
-  `.lake/packages/qiclean/`, and the toolchain-bump audits
-  `docs/audits/*_mathlib_*_replacement_audit.md`. QICLean has no replacement
+  `.lake/packages/qiclean/`, and the replacement audit of the last
+  toolchain bump where there is one (`docs/project_conventions.md`). QICLean has no replacement
   index, so hunt its shadows by statement shape:
   `IsOrthogonalProjection.exists_support_isometry` against QICLean's
   `exists_range_isometry` shares no token with it and was found by grepping
@@ -86,7 +85,7 @@ deliberately deferred.
 - Mirrors: a survey recorded 84 exact vertical↔horizontal rename pairs
   among PEPS top-level declarations; the left/right and blue/complement
   families are separate, uncounted. TNLean-local transport lives in
-  `PEPS/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
+  `TNLean/PEPS/Tensor/Network/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
   and friends) is QICLean's, so a TNLean copy of it is a deletion candidate.
   The left/right families in `MPS/MPU` are *not* mirrors: they are the two
   source cuts of a single tensor, both stated by the source paper.
@@ -107,13 +106,13 @@ deliberately deferred.
 
 ## Survey slices
 
-- `MPS/Core`, `MPS/Chain`, `MPS/Overlap`: definitional API — duplicated
+- `MPS/Tensor`, `MPS/Transfer`, `MPS/Operator`: definitional API — duplicated
   `evalWord`/transfer lemmas, parallel canonical-form predicates.
-- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`, `MPS/BNT`, `MPS/Structure`:
+- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`:
   forked general/special pairs and superseded routes.
 - `PEPS/`: the largest mirror and sequel concentration (RegionBlock,
-  CoarseThreeSite, vertical/horizontal pairs).
-- `Wielandt/`, `Spectral/`, `Algebra/`: Mathlib and QICLean shadows.
+  vertical/horizontal pairs).
+- `MPS/Transfer/Primitivity`, `MPS/Transfer/Spectrum`, `Algebra/`: Mathlib and QICLean shadows.
 - `MPS/MPDO`, `MPS/RFP`, `MPS/ParentHamiltonian`, `QCA/`: staged developments
   where the capstone landed and the staging did not leave.
 - `blueprint/src/chapter/`: `\lean{}` tags pointing at a wrapper rather than

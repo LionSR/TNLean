@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctan
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctan
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Mul
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Udiv
 import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
 import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Fixed-point Horner evaluation for arctangent
@@ -22,6 +28,8 @@ This provides the polynomial-evaluation step in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 
@@ -148,14 +156,14 @@ theorem toNat_arctanHornerWord {w S m k n : ℕ} (hm : m ≤ S)
 
 section BooleanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 open Std.Tactic.BVDecide.BVExpr.bitblast
 
 variable {α : Type} [Hashable α] [DecidableEq α]
 
 omit [Hashable α] [DecidableEq α] in
-private theorem prefix_trans {a b c : Array (AIG.Decl α)}
+theorem prefix_trans {a b c : Array (AIG.Decl α)}
     (hab : AIG.IsPrefix a b) (hbc : AIG.IsPrefix b c) : AIG.IsPrefix a c :=
   ⟨hab.size_le.trans hbc.size_le,
     fun j hj ↦ (hbc.idx_eq j (hj.trans_le hab.size_le)).trans (hab.idx_eq j hj)⟩
@@ -166,7 +174,9 @@ private theorem denote_cast_vec {aig aig' : AIG α} {w : ℕ} (h : AIG.IsPrefix 
   rw [AIG.RefVec.get_cast]
   exact AIG.denote.eq_of_isPrefix ⟨aig, v.get i hi⟩ aig' h
 
-private def blastHornerStep {w : ℕ} (aig : AIG α) (m y : AIG.RefVec aig w)
+/-- One step of the fixed-point Horner scheme on words: multiply by `m`, divide by `S`, and subtract
+from `c`. -/
+def blastHornerStep {w : ℕ} (aig : AIG α) (m y : AIG.RefVec aig w)
     (S c : BitVec w) : {out : AIG.RefVecEntry α w // AIG.IsPrefix aig.decls out.aig.decls} :=
   let xy : AIG.BinaryRefVec aig w := ⟨m, y⟩
   let prod := blastMul aig xy

@@ -1,18 +1,20 @@
 \section{Replacement regions and the recursive repair family}
 \label{sec:area_law_repair_regions}
 
-The replacement construction of \cite[Section~11]{OpenAI2026AreaLaw}
-uses the eight triangles of a square divided at its side midpoints.
-We retain the removal half-side $d(S)$ and square $Q(v,S)$ of
+\begin{tntensors}
+    \tndefine{\old}[3]{ : face, #1 \face #2, #3, 1.7*#3, 1.7*#2 }
+    \tndefine{\new}[3]{ : face, #1 \face (0,0), #2, #3 }
+\end{tntensors}
+
+The replacements of \cite[Section~11]{OpenAI2026AreaLaw} are unions of
+the eight triangles of a square divided at its side midpoints.
+Keep the removal half-side $d(S)$ and square $Q(v,S)$ of
 Definition~\ref{def:area_law_repair_square}. Distances in the plane are
 maximum-norm distances, and colors are represented by $0$ and $1$.
 
 % Source: 10-geometry.tex, lines 393--417; geometry:repair-induction,
 % lines 471--514; open actual regions and closed birth regions, lines 558--561.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% Completion marks below refer to the definitions, iteration and local
-% disjointness lemma. The full repair induction and exceptional remainder
-% are separate assertions.
 
 \begin{definition}[The normalized fan and its colored runs]
     \label{def:area_law_repair_fan}
@@ -31,12 +33,20 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     and let $\mathcal R(\xi,\sigma)$ be the connected components (runs, Definition~\ref{def:area_law_fan_runs})
     of the graph joining consecutive $s\in J$ with equal $\lambda_\sigma(s)$. For each
     $H\in\mathcal R(\xi,\sigma)$ and any $s\in H$ (by Lemma~\ref{thm:area_law_fan_run_color}), define
-    \begin{align}
+    \begin{align*}
         T_H & =\bigcup_{s\in H}T_s,
             & \lambda_\sigma(H)                & =\lambda_\sigma(s),
             & \lambda_\sigma^{\mathrm{new}}(H) & =1-\lambda_\sigma(H).
-        \label{eq:area_law_repair_run}
-    \end{align}
+    \end{align*}
+    For the exterior colors written outside the square, $0$ blue and $1$ orange, there are four runs, drawn in their new
+    colors:
+    \begin{tnmath}
+        \[ \graph[gap=2.4]{ \old{blue}{(1,0)}{(1,1)} \\ \old{blue}{(1,1)}{(0,1)} \\ \old{orange}{(0,1)}{(-1,1)} \\ \old{orange}{(-1,1)}{(-1,0)} \\ \old{orange}{(-1,0)}{(-1,-1)} \\ \old{blue}{(-1,-1)}{(0,-1)} \\ \old{orange}{(0,-1)}{(1,-1)} \\ \old{blue}{(1,-1)}{(1,0)} \\
+            \new{orange}{(1,0)}{(1,1)} \\ \new{orange}{(1,1)}{(0,1)} \\ \new{blue}{(0,1)}{(-1,1)} \\ \new{blue}{(-1,1)}{(-1,0)} \\ \new{blue}{(-1,0)}{(-1,-1)} \\ \new{orange}{(-1,-1)}{(0,-1)} \\ \new{blue}{(0,-1)}{(1,-1)} \\ \new{orange}{(1,-1)}{(1,0)} \\
+            \wire (-1,-1)..(1,1) : heavy \\ \wire (0,0), p : heavy \for p={(0,1),(-1,-1),(0,-1),(1,-1)} \\ : point \at (x,y) \for x=-1..1, y=-1..1 \\
+            H_1 : text \at (.55,.4) \\ H_2 : text \at (-.6,.3) \\ H_3 : text \at (-.33,-.78) \\ H_4 : text \at (.33,-.78) \\
+            0 : text \at (1.35,.6) \\ 0 : text \at (.6,1.35) \\ 1 : text \at (-.6,1.35) \\ 1 : text \at (-1.35,.6) \\ 1 : text \at (-1.35,-.6) \\ 0 : text \at (-.6,-1.35) \\ 1 : text \at (.6,-1.35) \\ 0 : text \at (1.35,-.6) } \]
+    \end{tnmath}
 \end{definition}
 
 % Source: 10-geometry.tex, replacement instructions, lines 404--417;
@@ -49,12 +59,11 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \leanok
     \uses{def:area_law_repair_fan,def:area_law_repair_square}
     For a center $v\in\mathbb R^2$, scale $S\in\mathbb R$, and run $H\in\mathcal R(\xi,\sigma)$, define
-    \begin{align}
+    \begin{align*}
         F_{v,S}(x) & =v+d(S)x,
                    & B(v,S,H)  & =F_{v,S}(T_H),
                    & U(v,S,H)  & =\operatorname{int}B(v,S,H).
-        \label{eq:area_law_repair_birth}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 % Source: 10-geometry.tex, lines 404--417 and 486--514;
@@ -102,8 +111,6 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
 
 % Source: 10-geometry.tex, lines 404--407; geometry:repair-induction,
 % working square and current exterior sectors, lines 486--504.
-% Existence and uniqueness of a containing current region remain to be proved
-% for the actual recursively constructed family.
 \begin{definition}[Assignments from the current working wedges]
     \label{def:area_law_repair_current_assignment}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairCurrentFanTriangle,
@@ -136,13 +143,12 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \uses{def:area_law_repair_birth,def:area_law_simultaneous_remnants}
     At generation $j\ge0$, given $(B_i,R_i,\xi_i)_{i\in I}$, parent marks $K$ with $(v_p,S_p,\sigma_p)$,
     and stopping scale $S_*\in\mathbb R$, set
-    \begin{align}
+    \begin{align*}
         K_+ & =\{p\in K:S_*\le d(S_p)\},
             & I_{\mathrm{new}}           & =\{j+1\}\times\coprod_{p\in K_+}\mathcal R(\xi,\sigma_p), \\
         I'  & =I\sqcup I_{\mathrm{new}},
             & Q_K                        & =\bigcup_{p\in K}Q(v_p,S_p),
-        \label{eq:area_law_repair_indices}
-    \end{align}
+    \end{align*}
     and for $i\in I$ and $q=(j+1,p,H)\in I_{\mathrm{new}}$, define
     \begin{align}
         B'_i & =B_i,
@@ -200,7 +206,15 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
         v'_{(j+1,p,\omega)} & =v_p+d(S_p)\omega,          &
         S'_{(j+1,p,\omega)} & =d(S_p).
         \label{eq:area_law_repair_next_marks}
-    \end{align}
+        \end{align}
+        One generation, for old regions $R_1$ of color $0$ (blue) and $R_2$ of color $1$ (orange), a mark $p\in K_+$ on their common
+        boundary, with fresh identifiers $q_1,q_2$, and a terminal mark $t$; the new marks are red:
+        \begin{tnmath}
+        \[ \graph[gap=.85]{ : face, blue \face (0,0)..(6,8) \\ : face, orange \face (6,0)..(14,8) \\ \wire (6,0), (6,8) \\ \wire (4,2)..(8,6) : dashes \\ \wire (10.4,3.2)..(12,4.8) : dashes \\ : point, red \at p \for p={(6,4),(11.2,4)} \\
+        R_1 : text \at (2,6.8) \\ R_2 : text \at (12,6.8) \\ v_p : text \at (6.7,4) \\ v_t : text \at (11.2,2.5) \\ {2d(S_p)} : span, below, pad=0 \on (4,0)..(8,0) } \quad\longmapsto\quad
+        \graph[gap=.85]{ : face, blue \face (0,0)..(6,8) \\ : face, orange \face (6,0)..(14,8) \\ \wire (6,0), (6,2) \\ \wire (6,6), (6,8) \\ : face, fill=white \face (4,2)..(8,6) \\ : face, orange \face (4,2)..(6,6) \\ : face, blue \face (6,2)..(8,6) \\ : face, fill=white \face (10.4,3.2)..(12,4.8) \\ \wire (4,2)..(8,6) \\ \wire (6,2), (6,6) \\ \wire (10.4,3.2)..(12,4.8) \\ : point, red \at (6+2*x,4+2*y) \for x=-1..1, y=-1..1 \\
+        R'_1 : text \at (2,6.8) \\ R'_2 : text \at (12,6.8) \\ R'_{q_1} : text \at (5,4.9) \\ R'_{q_2} : text \at (7,4.9) \\ E_{\mathrm{term}} : text \at (11.2,2.3) } \]
+        \end{tnmath}
 \end{definition}
 
 % Source: 10-geometry.tex, simultaneous removals, terminal interiors and
@@ -214,11 +228,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     In Definitions~\ref{def:area_law_repair_successor_regions} and
     \ref{def:area_law_repair_terminal_children} with $o=(\sqrt2,\sqrt3)$, if $v_p\in\mathcal M(o,1)$
     and $S_p\ge1$ for all $p\in K$, then
-    \begin{align}
+    \begin{align*}
         \Bigl(\bigcup_{i\in I}R_i\Bigr)\cap\mathbb Z^2
          & \subseteq\Bigl(\bigcup_{x\in I'}R'_x\Bigr)\cup E_{\mathrm{term}}.
-        \label{eq:area_law_repair_next_lattice_cover}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -263,11 +276,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \end{align}
     For $S_*\in\mathbb R$, let $\Phi_{j,S_*}(\mathcal D)$ apply (\ref{eq:area_law_repair_assignment}),
     (\ref{eq:area_law_repair_successor}), and (\ref{eq:area_law_repair_next_marks}), and define
-    \begin{align}
+    \begin{align*}
         \mathcal D_0 & =\mathcal D_{\mathrm{init}},
                      & \mathcal D_{j+1}             & =\Phi_{j,S_*}(\mathcal D_j).
-        \label{eq:area_law_repair_iteration}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 % Source: 10-geometry.tex, geometry:belt-count and geometry:initial-stars,
@@ -303,7 +315,7 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Uniform weighted bound for the initial repair marks]
     \label{thm:area_law_initial_repair_weighted_sum}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_initialRepairStage_weighted_sum_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_weighted_sum_le}
     \leanok
     \uses{def:area_law_repair_stage}
     For every $P\in\mathbb R$, there exists $B>0$ (depending only on $P$ and $\delta_0$) such that
@@ -311,11 +323,10 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     $A\subseteq\Lambda$ with $b=|\partial_\Lambda A|$, $C_0\ge2$, $k_0\ge50{,}000{,}000$, and
     $w:K_0\to\mathbb R$ satisfying $w(p)\le\lambda(k+1)^P$ whenever $p\in K_0$, $k\ge k_0$, and
     $S_p^{(0)}\le2^k$,
-    \begin{align}
+    \begin{align*}
         \sum_{p\in K_0}w(p)
          & \le576\lambda B(2C_0+1)^2b.
-        \label{eq:area_law_initial_repair_weighted_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -327,13 +338,14 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     $S_p^{(0)}=2^{\ell_{\kappa(p)}}\le2^{\kappa(p)}$. Partitioning $K_0$ into
     $K_k=\{p\in K_0:\kappa(p)=k\}$ over the finite set $J$ of chosen layers,
     Lemma~\ref{thm:area_law_belt_mark_count} gives $|K_k|\le9|F_k|$ and hence
-    \begin{align}
+    \begin{align*}
         \sum_{p\in K_0}w(p)
          & =\sum_{k\in J}\sum_{p\in K_k}w(p)
         \le\sum_{k\in J}9\lambda(k+1)^P|F_k|
-        \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
-        \le576\lambda B(2C_0+1)^2b.\notag
-    \end{align}
+ \\
+         & \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
+        \le576\lambda B(2C_0+1)^2b.
+    \end{align*}
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:belt-count, lines 220--233;
@@ -341,18 +353,17 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Uniform count of the initial belt regions]
     \label{thm:area_law_initial_belt_count}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_initial_belt_card_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.initial_belt_card_le}
     \leanok
     \uses{def:area_law_repair_stage,def:area_law_initial_region_indices,def:area_law_hamiltonian,def:area_law_belt_cells,def:area_law_fan_runs,def:area_law_belt_fan_color}
     There exists $B>0$ such that for any $o\in\mathbb R^2$, finite $\Lambda\subseteq\mathbb Z^2$,
     cut $A\subseteq\Lambda$, $C_0\ge2$, and $k_0\ge50{,}000{,}000$, the initial belt summand
     $\mathcal I_{\mathrm{belt}}=\coprod_{k\ge k_0}\coprod_{z\in F_k}\mathcal R_{k,z}$
     (Definition~\ref{def:area_law_initial_region_indices}) is finite and satisfies
-    \begin{align}
+    \begin{align*}
         |\mathcal I_{\mathrm{belt}}|
          & \le B(2C_0+1)^2|\partial_\Lambda A|.
-        \label{eq:area_law_initial_belt_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -362,11 +373,11 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     Since $J=\{k\ge k_0:F_k\ne\varnothing\}$ is finite
     (Lemma~\ref{thm:area_law_initial_repair_mark_facts}) and $|\mathcal R_{k,z}|\le8$
     (Lemma~\ref{thm:area_law_cell_fan_run_count}),
-    \begin{align}
+    \begin{align*}
         |\mathcal I_{\mathrm{belt}}|
          & =\sum_{k\in J}\sum_{z\in F_k}|\mathcal R_{k,z}|
         \le8\sum_{k\in J}|F_k|
         \le512(2C_0+1)^2|\partial_\Lambda A|\sum_{k\in J}2^{-\delta_0 k/2}
-        \le B(2C_0+1)^2|\partial_\Lambda A|.\notag
-    \end{align}
+        \le B(2C_0+1)^2|\partial_\Lambda A|.
+    \end{align*}
 \end{proof}

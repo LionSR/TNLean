@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
 import TNLean.MPS.MPU.Symmetry.Transposition.SuppliedTranspositionCriterion
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 
 /-!
 # Local criteria for time reversal and transposition in standard form
@@ -79,6 +83,8 @@ the two-site block of a canonical tensor, as recorded in
 * arXiv:1703.09188, `UUdaggertrick-2` and the lemma containing
   `eq:sigma-from-trace`, lines 1585--1611.
 -/
+
+@[expose] public section
 
 section
 

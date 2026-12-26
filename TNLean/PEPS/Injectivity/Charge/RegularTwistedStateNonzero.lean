@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
@@ -30,6 +33,8 @@ parent-Hamiltonian ground-state membership is made; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators ComplexOrder Matrix
@@ -44,14 +49,14 @@ theorem regularProjectorTwistedRegionMatrix_one_column_ne_zero (R : Finset V) (u
     (fun α => regularProjectorTwistedRegionMatrix (G := G) R u α (fun _ => 1)) ≠ 0 := by
   classical
   let α : RegionHalfEdgeConfig (Γ := Γ) G R :=
-    fun w => regularTwistedLabels u w.1 (fun _ => 1)
+    fun w => regularTwistedLabels u w.val (fun _ => 1)
   let θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G := fun _ => 1
   let P (η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G)
       (q : {w : V // w ∈ R} → G) : Prop :=
     (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-        η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ ∧
-      ∀ w : {w : V // w ∈ R}, α w = q w • regularTwistedLabels u w.1
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ ∧
+      ∀ w : {w : V // w ∈ R}, α w = q w • regularTwistedLabels u w.val
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)
   have hpos : 0 < ∑ η, ∑ q, if P η q then (1 : ℂ) else 0 := by
     apply Finset.sum_pos'
     · intro η hη
@@ -120,10 +125,8 @@ theorem stateCoeff_regularTwistedSite_ne_zero_of_isGInjective
   rw [openRegionWeight_univ_apply, hz]
   rfl
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 /-- Every actual native regular G-isometric torus state with inserted bond
 operators is nonzero. This includes all four plaquette flux-string attachment sides.
 Source: auxiliary nonvanishing for SCP10, Theorem 6.15, lines 2217–2267. -/

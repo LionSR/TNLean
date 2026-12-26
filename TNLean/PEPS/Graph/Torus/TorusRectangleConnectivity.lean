@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Connectivity and seam separation of torus rectangles
@@ -31,6 +33,8 @@ replace the source's assertion for every topologically trivial block.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -123,7 +127,7 @@ private theorem reachable_fin_line {α : Type*} (Γ : SimpleGraph α) (n : ℕ) 
     induction k with
     | zero => exact .rfl
     | succ k ih => exact (ih (by omega)).trans (hstep k hk).reachable
-  exact (hr a a.2).symm.trans (hr b b.2)
+  exact (hr a a.isLt).symm.trans (hr b b.isLt)
 
 /-- The complement of a coordinate rectangle is connected using only
 nonseam edges when both rectangle side lengths are strictly smaller than the
@@ -159,11 +163,11 @@ theorem torusNonseamGraph_compl_rectangle_connected
   have row (y : ℕ) (hy : y < height)
       (hout : ¬(yStart ≤ y ∧ y < yStart + yLen)) (a b : Fin width) :
       Γ.Reachable
-        ⟨(((a : ℕ) : ZMod width), (y : ZMod height)), hmem a y a.2 hy (by omega)⟩
-        ⟨(((b : ℕ) : ZMod width), (y : ZMod height)), hmem b y b.2 hy (by omega)⟩ := by
+        ⟨(((a : ℕ) : ZMod width), (y : ZMod height)), hmem a y a.isLt hy (by omega)⟩
+        ⟨(((b : ℕ) : ZMod width), (y : ZMod height)), hmem b y b.isLt hy (by omega)⟩ := by
     apply reachable_fin_line Γ width (NeZero.pos width)
       (fun a => ⟨(((a : ℕ) : ZMod width), (y : ZMod height)),
-        hmem a y a.2 hy (by omega)⟩)
+        hmem a y a.isLt hy (by omega)⟩)
     intro k hk
     exact Or.inl ⟨rfl, Or.inl (by
       change (k : ZMod width).val + 1 = ((k + 1 : ℕ) : ZMod width).val
@@ -172,11 +176,11 @@ theorem torusNonseamGraph_compl_rectangle_connected
   have col (x : ℕ) (hx : x < width)
       (hout : ¬(xStart ≤ x ∧ x < xStart + xLen)) (a b : Fin height) :
       Γ.Reachable
-        ⟨((x : ZMod width), ((a : ℕ) : ZMod height)), hmem x a hx a.2 (by omega)⟩
-        ⟨((x : ZMod width), ((b : ℕ) : ZMod height)), hmem x b hx b.2 (by omega)⟩ := by
+        ⟨((x : ZMod width), ((a : ℕ) : ZMod height)), hmem x a hx a.isLt (by omega)⟩
+        ⟨((x : ZMod width), ((b : ℕ) : ZMod height)), hmem x b hx b.isLt (by omega)⟩ := by
     apply reachable_fin_line Γ height (NeZero.pos height)
       (fun a => ⟨((x : ZMod width), ((a : ℕ) : ZMod height)),
-        hmem x a hx a.2 (by omega)⟩)
+        hmem x a hx a.isLt (by omega)⟩)
     intro k hk
     exact Or.inr ⟨rfl, Or.inl (by
       change (k : ZMod height).val + 1 = ((k + 1 : ℕ) : ZMod height).val
@@ -184,19 +188,19 @@ theorem torusNonseamGraph_compl_rectangle_connected
         ZMod.val_natCast_of_lt hk])⟩
   apply (SimpleGraph.connected_iff_exists_forall_reachable Γ).mpr
   refine ⟨anchor, fun v => ?_⟩
-  have hv : ¬(xStart ≤ v.1.1.val ∧ v.1.1.val < xStart + xLen ∧
-      yStart ≤ v.1.2.val ∧ v.1.2.val < yStart + yLen) := by
+  have hv : ¬(xStart ≤ v.val.1.val ∧ v.val.1.val < xStart + xLen ∧
+      yStart ≤ v.val.2.val ∧ v.val.2.val < yStart + yLen) := by
     simpa only [S, R, Finset.mem_coe, Finset.mem_sdiff, Finset.mem_univ, true_and,
-      mem_torusContiguousRectangle] using v.2
-  have hx := ZMod.val_lt v.1.1
-  have hy := ZMod.val_lt v.1.2
-  by_cases hOutX : ¬(xStart ≤ v.1.1.val ∧ v.1.1.val < xStart + xLen)
-  · have hr := row cy hcy.1 hcy.2 ⟨cx, hcx.1⟩ ⟨v.1.1.val, hx⟩
-    have hc := col v.1.1.val hx hOutX ⟨cy, hcy.1⟩ ⟨v.1.2.val, hy⟩
+      mem_torusContiguousRectangle] using v.property
+  have hx := ZMod.val_lt v.val.1
+  have hy := ZMod.val_lt v.val.2
+  by_cases hOutX : ¬(xStart ≤ v.val.1.val ∧ v.val.1.val < xStart + xLen)
+  · have hr := row cy hcy.1 hcy.2 ⟨cx, hcx.1⟩ ⟨v.val.1.val, hx⟩
+    have hc := col v.val.1.val hx hOutX ⟨cy, hcy.1⟩ ⟨v.val.2.val, hy⟩
     simpa only [ZMod.natCast_zmod_val] using hr.trans hc
-  · have hOutY : ¬(yStart ≤ v.1.2.val ∧ v.1.2.val < yStart + yLen) := by omega
-    have hc := col cx hcx.1 hcx.2 ⟨cy, hcy.1⟩ ⟨v.1.2.val, hy⟩
-    have hr := row v.1.2.val hy hOutY ⟨cx, hcx.1⟩ ⟨v.1.1.val, hx⟩
+  · have hOutY : ¬(yStart ≤ v.val.2.val ∧ v.val.2.val < yStart + yLen) := by omega
+    have hc := col cx hcx.1 hcx.2 ⟨cy, hcy.1⟩ ⟨v.val.2.val, hy⟩
+    have hr := row v.val.2.val hy hOutY ⟨cx, hcx.1⟩ ⟨v.val.1.val, hx⟩
     simpa only [ZMod.natCast_zmod_val] using hc.trans hr
 
 /-- The same rectangle complement is connected in the actual torus graph.
@@ -254,11 +258,11 @@ theorem torusNonseamGraph_rectangle_connected (xStart yStart xLen yLen : ℕ)
       omega)⟩
   apply (SimpleGraph.connected_iff_exists_forall_reachable Γ).mpr
   refine ⟨vertex ⟨0, hxPos⟩ ⟨0, hyPos⟩, fun v => ?_⟩
-  have hv : xStart ≤ v.1.1.val ∧ v.1.1.val < xStart + xLen ∧
-      yStart ≤ v.1.2.val ∧ v.1.2.val < yStart + yLen := by
-    simpa only [R, Finset.mem_coe, mem_torusContiguousRectangle] using v.2
-  let x : Fin xLen := ⟨v.1.1.val - xStart, by omega⟩
-  let y : Fin yLen := ⟨v.1.2.val - yStart, by omega⟩
+  have hv : xStart ≤ v.val.1.val ∧ v.val.1.val < xStart + xLen ∧
+      yStart ≤ v.val.2.val ∧ v.val.2.val < yStart + yLen := by
+    simpa only [R, Finset.mem_coe, mem_torusContiguousRectangle] using v.property
+  let x : Fin xLen := ⟨v.val.1.val - xStart, by omega⟩
+  let y : Fin yLen := ⟨v.val.2.val - yStart, by omega⟩
   have heq : vertex x y = v := by
     apply Subtype.ext
     dsimp [vertex, x, y]

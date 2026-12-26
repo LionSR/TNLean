@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+module
+
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # The approximating state fails for weights with a phase
@@ -70,6 +75,8 @@ carries the phase. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overla
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -189,7 +196,7 @@ theorem nonNormalApproxOverlap_phaseBlockTensor {μ : ℂ} (hμ : ‖μ‖ = 1) 
   rw [bntWeight_phaseBlockWeight, ghzAmplitude_one_vec hμN,
     nonNormalApproxOverlap_phaseBlockTensor_of_norm hμ hq hM]
   · simp only [Fin.isValue, cons_val_zero, cons_val_one, star_mul', star_pow]
-    have hs : star invSqrtTwo = invSqrtTwo := star_invSqrtTwo
+    have hs : star invSqrtTwo = invSqrtTwo := star_invSqrt 2
     rw [hs]
     linear_combination (1 + star μ ^ (M * q)) * invSqrtTwo_mul_self
   · simp [hμN, invSqrtTwo, Complex.invSqrt]
@@ -209,7 +216,7 @@ theorem nonNormalApproxOverlap_phaseBlockTensor_norm {μ : ℂ} (hμ : ‖μ‖ 
     funext j
     fin_cases j <;> simp [hμ]
   rw [hβ, ghzAmplitude_one_vec norm_one, nonNormalApproxOverlap_phaseBlockTensor_of_norm hμ hq hM]
-  · simp only [Fin.isValue, cons_val_zero, cons_val_one, mul_one, star_invSqrtTwo]
+  · simp only [Fin.isValue, cons_val_zero, cons_val_one, mul_one, star_invSqrt]
     linear_combination 2 * invSqrtTwo_mul_self
   · simp [invSqrtTwo, Complex.invSqrt]
     norm_num

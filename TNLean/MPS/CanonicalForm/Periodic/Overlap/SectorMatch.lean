@@ -3,16 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Words.OneSidedInverse
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
-import QICLean.Algebra.Kronecker.PiTensorProductPhase
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic sector-match contraction foundations
@@ -25,6 +30,8 @@ It also contains the following results.
 * `MPSTensor.piTensorProduct_eq_smul_of_corner_cyclic_products`: cyclic trace separation for
   periodic sector matches.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -43,12 +50,9 @@ This is the Lean form of the normality input in arXiv:1708.00029, Appendix A,
 lines 1026--1040, equations `eq:Fu` and `eq:Omegauprop`: after choosing one
 common positive word length, every sector block has a right inverse for the
 linear span of its length-`L` word products. -/
-lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
+lemma exists_common_sectorDecompositionMaps_of_isNormal
     {m : ℕ} {dim : Fin m → ℕ}
     (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
-    (hNondeg : ∀ k, dim k ≠ 0)
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∃ Ω : (k : Fin m) →
@@ -56,9 +60,9 @@ lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
         ∀ (k : Fin m) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
           ∑ σ : Fin L → α,
             (Ω k X σ) • Kraus.evalWord (blocks k) (List.ofFn σ) = X := by
-  obtain ⟨L, hL_pos, hL⟩ :=
-    exists_common_isNBlkInjective_of_isNormal_leftCanonical
-      blocks hBlocks_lc hNondeg hNormal
+  obtain ⟨L, hL_pos, hinj⟩ := exists_common_block_isInjective_of_isNormal hNormal
+  have hL (k : Fin m) : Kraus.IsNBlkInjective (blocks k) L :=
+    (Kraus.isNBlkInjective_iff_isInjective_block (blocks k) L).2 (hinj k)
   refine ⟨L, hL_pos, fun k => Kraus.blockDecompositionMap (hL k), ?_⟩
   intro k X
   exact Kraus.blockDecompositionMap_sum (hL k) X
@@ -76,11 +80,11 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     (φQ : MatrixAlg nB ≃ₗ[ℂ] cornerSubmodule Q)
     (hP : IsOrthogonalProjection P) (hQ : IsOrthogonalProjection Q)
     (hφP_mul : ∀ X Y : MatrixAlg nA,
-      (φP (X * Y)).1 = (φP X).1 * (φP Y).1)
+      (φP (X * Y)).val = (φP X).val * (φP Y).val)
     (hφQ_mul : ∀ X Y : MatrixAlg nB,
-      (φQ (X * Y)).1 = (φQ X).1 * (φQ Y).1)
-    (hφP_star : ∀ X : MatrixAlg nA, (φP Xᴴ).1 = (φP X).1ᴴ)
-    (hφQ_star : ∀ X : MatrixAlg nB, (φQ Xᴴ).1 = (φQ X).1ᴴ)
+      (φQ (X * Y)).val = (φQ X).val * (φQ Y).val)
+    (hφP_star : ∀ X : MatrixAlg nA, (φP Xᴴ).val = (φP X).valᴴ)
+    (hφQ_star : ∀ X : MatrixAlg nB, (φQ Xᴴ).val = (φQ X).valᴴ)
     (hCA_lc : IsLeftCanonical CA) (hCB_lc : IsLeftCanonical CB)
     (hCA_normal : Kraus.IsNormal CA)
     (hMatch : GaugePhaseEquiv
@@ -90,8 +94,8 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
       Uᴴ * U = Q ∧
       U * Uᴴ = P ∧
       ‖c‖ = 1 ∧
-      ∀ i : β, (φP (CA i)).1 =
-        c • (U * (φQ (CB i)).1 * Uᴴ) := by
+      ∀ i : β, (φP (CA i)).val =
+        c • (U * (φQ (CB i)).val * Uᴴ) := by
   classical
   subst nB
   simp only [cast_eq] at hMatch
@@ -108,34 +112,32 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   have hCB_normal : Kraus.IsNormal CB := by
     rw [hCB_eq]
     exact (isNormal_smul_iff hz CB').2 hCB'_normal
-  have hCA_irr : Kraus.IsIrreducibleFamily CA :=
-    (isNormalTensor_of_isNormal_leftCanonical CA hCA_normal hCA_lc).no_invariant_proj
   have hCB_irr : Kraus.IsIrreducibleFamily CB :=
     (isNormalTensor_of_isNormal_leftCanonical CB hCB_normal hCB_lc).no_invariant_proj
   obtain ⟨W, c₀, hc₀, hW⟩ :=
     exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible
       (show GaugePhaseEquiv CA CB from ⟨X, z, hz, hCB⟩)
-      hCA_lc hCB_lc hCA_irr hCB_irr
+      hCA_lc hCB_lc hCB_irr
   let g : MatrixAlg nA ≃ₗ[ℂ] MatrixAlg nA :=
     Matrix.unitaryReindexLinearEquiv (Equiv.refl (Fin nA)) W W.prop
   let f : cornerSubmodule Q ≃ₗ[ℂ] cornerSubmodule P :=
     φQ.symm.trans (g.trans φP)
   let mulQ (A B : cornerSubmodule Q) : cornerSubmodule Q :=
-    ⟨A.1 * B.1, by
-      have hQA : Q * A.1 = A.1 := by
+    ⟨A.val * B.val, by
+      have hQA : Q * A.val = A.val := by
         calc
-          Q * A.1 = Q * (Q * A.1 * Q) := by rw [A.2]
-          _ = (Q * Q) * A.1 * Q := by simp only [Matrix.mul_assoc]
-          _ = A.1 := by rw [hQ.2, A.2]
-      have hBQ : B.1 * Q = B.1 := by
+          Q * A.val = Q * (Q * A.val * Q) := by rw [A.property]
+          _ = (Q * Q) * A.val * Q := by simp only [Matrix.mul_assoc]
+          _ = A.val := by rw [hQ.2, A.property]
+      have hBQ : B.val * Q = B.val := by
         calc
-          B.1 * Q = (Q * B.1 * Q) * Q := by rw [B.2]
-          _ = Q * B.1 * (Q * Q) := by simp only [Matrix.mul_assoc]
-          _ = B.1 := by rw [hQ.2, B.2]
+          B.val * Q = (Q * B.val * Q) * Q := by rw [B.property]
+          _ = Q * B.val * (Q * Q) := by simp only [Matrix.mul_assoc]
+          _ = B.val := by rw [hQ.2, B.property]
       calc
-        Q * (A.1 * B.1) * Q = (Q * A.1) * (B.1 * Q) := by
+        Q * (A.val * B.val) * Q = (Q * A.val) * (B.val * Q) := by
           simp only [Matrix.mul_assoc]
-        _ = A.1 * B.1 := by rw [hQA, hBQ]⟩
+        _ = A.val * B.val := by rw [hQA, hBQ]⟩
   have hφQ_symm_mul (A B : cornerSubmodule Q) :
       φQ.symm (mulQ A B) = φQ.symm A * φQ.symm B := by
     apply φQ.injective
@@ -143,7 +145,7 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     rw [LinearEquiv.apply_symm_apply, hφQ_mul,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   have hf_mul (A B : cornerSubmodule Q) :
-      (f (mulQ A B)).1 = (f A).1 * (f B).1 := by
+      (f (mulQ A B)).val = (f A).val * (f B).val := by
     simp only [f, LinearEquiv.trans_apply]
     rw [hφQ_symm_mul, show g (φQ.symm A * φQ.symm B) =
       g (φQ.symm A) * g (φQ.symm B) by
@@ -151,18 +153,18 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
           (Equiv.refl (Fin nA)) W W.prop (φQ.symm A) (φQ.symm B)]
     exact hφP_mul _ _
   let starQ (A : cornerSubmodule Q) : cornerSubmodule Q :=
-    ⟨A.1ᴴ, by
-      change Q * A.1ᴴ * Q = A.1ᴴ
+    ⟨A.valᴴ, by
+      change Q * A.valᴴ * Q = A.valᴴ
       rw [Matrix.mul_assoc]
       simpa only [Matrix.conjTranspose_mul, hQ.1.eq,
-        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose A.2⟩
+        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose A.property⟩
   have hφQ_symm_star (A : cornerSubmodule Q) :
       φQ.symm (starQ A) = (φQ.symm A)ᴴ := by
     apply φQ.injective
     apply Subtype.ext
     rw [LinearEquiv.apply_symm_apply, hφQ_star, LinearEquiv.apply_symm_apply]
   have hf_star (A : cornerSubmodule Q) :
-      (f (starQ A)).1 = (f A).1ᴴ := by
+      (f (starQ A)).val = (f A).valᴴ := by
     simp only [f, LinearEquiv.trans_apply]
     rw [hφQ_symm_star, show g ((φQ.symm A)ᴴ) = (g (φQ.symm A))ᴴ by
       simpa only [Matrix.star_eq_conjTranspose] using
@@ -187,14 +189,14 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     rw [Matrix.star_eq_conjTranspose, ← Matrix.mul_assoc,
       hW_star_W, Matrix.one_mul]
   have htransport (i : β) :
-      c₀ • (φP (CA i)).1 = U * (φQ (CB i)).1 * Uᴴ := by
+      c₀ • (φP (CA i)).val = U * (φQ (CB i)).val * Uᴴ := by
     calc
-      c₀ • (φP (CA i)).1 = (φP (c₀ • CA i)).1 := by
+      c₀ • (φP (CA i)).val = (φP (c₀ • CA i)).val := by
         rw [map_smul]
         rfl
-      _ = (f (φQ (CB i))).1 := by
+      _ = (f (φQ (CB i))).val := by
         simp only [f, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, hgCB]
-      _ = U * (φQ (CB i)).1 * Uᴴ := hU_transport (φQ (CB i))
+      _ = U * (φQ (CB i)).val * Uᴴ := hU_transport (φQ (CB i))
   have hc₀_ne : c₀ ≠ 0 := Complex.ne_zero_of_norm_eq_one hc₀
   refine ⟨U, c₀⁻¹, hU_corner, hU_star_U, hU_U_star, ?_, ?_⟩
   · simp [norm_inv, hc₀]
@@ -250,7 +252,7 @@ lemma cornerProd_blockMatch_partial_isometry_pow [Finite α]
       intro W hW
       set block := W.take m with hblock_def
       set rest := W.drop m with hrest_def
-      have hWlen : m ≤ W.length := by rw [hW]; nlinarith [Nat.zero_le k]
+      have hWlen : m ≤ W.length := by rw [hW]; nlinarith only
       have hblock_len : block.length = m := by
         rw [hblock_def, List.length_take, Nat.min_eq_left hWlen]
       have hrest_len : rest.length = (k + 1) * m := by
@@ -293,7 +295,7 @@ Appendix A, lines 1041--1056. -/
 private lemma cyclicList_eq_ofFn
     {m : ℕ} [NeZero m] {α : Type*} (f : Fin m → α) (u : Fin m) (n : ℕ) :
     cyclicList f u n =
-      List.ofFn (fun j : Fin n => f (u + j.1 • (1 : Fin m))) := by
+      List.ofFn (fun j : Fin n => f (u + j.val • (1 : Fin m))) := by
   induction n generalizing u with
   | zero => simp [cyclicList]
   | succ n ih =>
@@ -303,7 +305,7 @@ private lemma cyclicList_eq_ofFn
       · congr 1
         funext j
         congr 1
-        rw [show (j.succ).1 = j.1 + 1 from rfl, add_nsmul, one_nsmul]
+        rw [show (j.succ).val = j.val + 1 from rfl, add_nsmul, one_nsmul]
         abel
 
 /-- One complete cyclic list starting at zero is the standard finite list. -/
@@ -326,7 +328,7 @@ lemma cyclicList_zero_card_eq_ofFn
         simp only [Fin.val_add, Fin.val_one']
         rw [Nat.mod_eq_of_lt (by omega : 1 < m)]
         exact Nat.mod_eq_of_lt hn
-  exact hnsmul j.1 j.2
+  exact hnsmul j.val j.isLt
 
 end SectorMatch
 
@@ -566,7 +568,7 @@ lemma piTensorProduct_eq_smul_of_corner_cyclic_products
   apply (Basis.piTensorProduct b).repr.injective
   ext p
   simp only [Basis.piTensorProduct_repr_tprod_apply, map_smul,
-    Finsupp.smul_apply, smul_eq_mul]
+    _root_.smul_apply, smul_eq_mul]
   let X : Fin m → MatrixAlg D :=
     fun k => Matrix.single (p k).2 (p (k + 1)).1 1
   let Xc : Fin m → MatrixAlg D :=

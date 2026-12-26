@@ -3,7 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZY.CZYFusion
+module
+
+public import TNLean.MPS.Examples.CZY.CZYFusion
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Associativity of the CZY fusion maps on the physical images
@@ -16,6 +19,8 @@ and complexes and extends to all nonempty physical words; the scalar is `-1` exa
 `(1,1,1)`. The source assertion, counterexample and corrected formulation are recorded in
 `docs/paper-gaps/lmsvkl25_czy_associator.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -69,66 +74,93 @@ def czyRightInt (a b c : Fin 2) :
   (czyFusionInt a (b + c) * ((1 : Matrix (Fin (czyDim a)) _ ℤ) ⊗ₖ czyFusionInt b c)).submatrix
     (Fin.cast (congrArg czyDim (add_assoc a b c))) (fun x => (x.1.1, x.1.2, x.2))
 
-private theorem czyFusion_supported_associativity_int_000 (i k : Fin 2) :
-    czyLeftInt 0 0 0 * czyTripleInt 0 0 0 i k =
-      (1 : ℤ) • (czyRightInt 0 0 0 * czyTripleInt 0 0 0 i k) := by
-  revert_decide_kernel i k
+/-- The fusion maps intertwine the stacked product of two tensors with the fused tensor. -/
+private theorem czyFusionInt_mul (a b i k : Fin 2) :
+    czyFusionInt a b * ∑ j, czyFamilyInt a (i, j) ⊗ₖ czyFamilyInt b (j, k) =
+      czyFamilyInt (a + b) (i, k) * czyFusionInt a b := by
+  revert a b i k
+  decide_sparse [czyFusionInt, Matrix.mul_eq_sum_sparseMulEntry]
 
-private theorem czyFusion_supported_associativity_int_001 (i k : Fin 2) :
-    czyLeftInt 0 0 1 * czyTripleInt 0 0 1 i k =
-      (1 : ℤ) • (czyRightInt 0 0 1 * czyTripleInt 0 0 1 i k) := by
-  revert_decide_kernel i k
+private theorem czyLeftInt_mul (a b c i k : Fin 2) :
+    czyLeftInt a b c * czyTripleInt a b c i k =
+      czyFamilyInt (a + b + c) (i, k) * czyLeftInt a b c := by
+  have hT : czyTripleInt a b c i k = ∑ l,
+      (∑ j, czyFamilyInt a (i, j) ⊗ₖ czyFamilyInt b (j, l)) ⊗ₖ czyFamilyInt c (l, k) := by
+    rw [czyTripleInt, Finset.sum_comm]
+    exact Finset.sum_congr rfl fun l _ => by simp only [Fin.sum_univ_two, Matrix.add_kronecker]
+  have hF : (czyFusionInt a b ⊗ₖ (1 : Matrix (Fin (czyDim c)) _ ℤ)) * czyTripleInt a b c i k =
+      (∑ l, czyFamilyInt (a + b) (i, l) ⊗ₖ czyFamilyInt c (l, k)) *
+        (czyFusionInt a b ⊗ₖ 1) := by
+    rw [hT, Matrix.mul_sum, Matrix.sum_mul]
+    exact Finset.sum_congr rfl fun l _ => by
+      rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, czyFusionInt_mul,
+        Matrix.one_mul, Matrix.mul_one]
+  rw [czyLeftInt, Matrix.mul_assoc, hF, ← Matrix.mul_assoc, czyFusionInt_mul, Matrix.mul_assoc]
 
-private theorem czyFusion_supported_associativity_int_010 (i k : Fin 2) :
-    czyLeftInt 0 1 0 * czyTripleInt 0 1 0 i k =
-      (1 : ℤ) • (czyRightInt 0 1 0 * czyTripleInt 0 1 0 i k) := by
-  revert_decide_kernel i k
+private theorem czyRightInt_mul (a b c i k : Fin 2) :
+    czyRightInt a b c * czyTripleInt a b c i k =
+      czyFamilyInt (a + b + c) (i, k) * czyRightInt a b c := by
+  let σ := Equiv.prodAssoc (Fin (czyDim a)) (Fin (czyDim b)) (Fin (czyDim c))
+  let T := ∑ j, czyFamilyInt a (i, j) ⊗ₖ
+    (∑ l, czyFamilyInt b (j, l) ⊗ₖ czyFamilyInt c (l, k))
+  let G : Matrix (Fin (czyDim a) × Fin (czyDim (b + c)))
+      (Fin (czyDim a) × Fin (czyDim b) × Fin (czyDim c)) ℤ :=
+    (1 : Matrix (Fin (czyDim a)) (Fin (czyDim a)) ℤ) ⊗ₖ czyFusionInt b c
+  have hT : czyTripleInt a b c i k = T.submatrix σ σ := by
+    ext x y
+    simp only [T, czyTripleInt, Matrix.submatrix_apply, Matrix.sum_apply,
+      Matrix.kroneckerMap_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => mul_assoc _ _ _
+  have hF : czyFusionInt a (b + c) * G * T =
+      czyFamilyInt (a + (b + c)) (i, k) * (czyFusionInt a (b + c) * G) := by
+    have h1 : G * T = (∑ j, czyFamilyInt a (i, j) ⊗ₖ czyFamilyInt (b + c) (j, k)) * G := by
+      rw [Matrix.mul_sum, Matrix.sum_mul]
+      exact Finset.sum_congr rfl fun j _ => by
+        rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, czyFusionInt_mul,
+          Matrix.one_mul, Matrix.mul_one]
+    rw [Matrix.mul_assoc, h1, ← Matrix.mul_assoc, czyFusionInt_mul, Matrix.mul_assoc]
+  have hcast : ∀ {p q : Fin 2} (h : p = q) {β β' : Type} (M : Matrix (Fin (czyDim q)) β ℤ)
+      (τ : β' → β), (czyFamilyInt q (i, k) * M).submatrix (Fin.cast (congrArg czyDim h)) τ =
+        czyFamilyInt p (i, k) * M.submatrix (Fin.cast (congrArg czyDim h)) τ := by
+    rintro p _ rfl β β' M τ
+    rfl
+  rw [hT]
+  have hF' := congrArg
+    (fun M => M.submatrix (Fin.cast (congrArg czyDim (add_assoc a b c))) σ) hF
+  exact (Matrix.submatrix_mul_equiv (czyFusionInt a (b + c) * G) T _ σ σ).trans
+    (hF'.trans (hcast (add_assoc a b c) _ σ))
 
-private theorem czyFusion_supported_associativity_int_011 (i k : Fin 2) :
-    czyLeftInt 0 1 1 * czyTripleInt 0 1 1 i k =
-      (1 : ℤ) • (czyRightInt 0 1 1 * czyTripleInt 0 1 1 i k) := by
-  revert_decide_kernel i k
+/-- The first column of every letter of `A₀` vanishes. -/
+private theorem czyFamilyInt_apply_eq_zero (q i k : Fin 2) (r s : Fin (czyDim q)) :
+    czyFamilyInt q (i, k) r s = 0 ∨ q = 1 ∨ (s : ℕ) ≠ 0 := by
+  have h : ∀ (i k : Fin 2) (r : Fin 3), czyReducedIntTensor (i, k) r 0 = 0 := by decide
+  match q, r, s with
+  | 0, r, ⟨0, _⟩ => exact Or.inl (h i k r)
+  | 0, _, ⟨n + 1, _⟩ => exact Or.inr (Or.inr n.succ_ne_zero)
+  | 1, _, _ => exact Or.inr (Or.inl rfl)
 
-private theorem czyFusion_supported_associativity_int_100 (i k : Fin 2) :
-    czyLeftInt 1 0 0 * czyTripleInt 1 0 0 i k =
-      (1 : ℤ) • (czyRightInt 1 0 0 * czyTripleInt 1 0 0 i k) := by
-  revert_decide_kernel i k
-
-private theorem czyFusion_supported_associativity_int_101 (i k : Fin 2) :
-    czyLeftInt 1 0 1 * czyTripleInt 1 0 1 i k =
-      (1 : ℤ) • (czyRightInt 1 0 1 * czyTripleInt 1 0 1 i k) := by
-  revert_decide_kernel i k
-
-private theorem czyFusion_supported_associativity_int_110 (i k : Fin 2) :
-    czyLeftInt 1 1 0 * czyTripleInt 1 1 0 i k =
-      (1 : ℤ) • (czyRightInt 1 1 0 * czyTripleInt 1 1 0 i k) := by
-  revert_decide_kernel i k
-
-private theorem czyFusion_supported_associativity_int_111 (i k : Fin 2) :
-    czyLeftInt 1 1 1 * czyTripleInt 1 1 1 i k =
-      ((-1 : ℤ) : ℤ) • (czyRightInt 1 1 1 * czyTripleInt 1 1 1 i k) := by
-  revert_decide_kernel i k
+/-- The two fusions of three tensors agree up to the phase on the rows which the letters see. -/
+private theorem czyLeftInt_apply : ∀ (a b c : Fin 2) (s : Fin (czyDim (a + b + c)))
+    (x : (Fin (czyDim a) × Fin (czyDim b)) × Fin (czyDim c)), a + b + c = 1 ∨ (s : ℕ) ≠ 0 →
+    czyLeftInt a b c s x =
+      (if a = 1 ∧ b = 1 ∧ c = 1 then (-1 : ℤ) else 1) * czyRightInt a b c s x := by
+  decide_sparse [czyLeftInt, czyRightInt, czyFusionInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 /-- The normalized fusion maps have phase `-1` exactly at the nontrivial triple
 after contraction with a physical letter. This is the restricted correction to
 arXiv:2509.03600, Section II, main.tex lines 283–294, described in
-`docs/paper-gaps/lmsvkl25_czy_associator.tex`.
-
-The finite certificate is split by fusion triple, so that the eight kernel checks are
-independent declarations. -/
+`docs/paper-gaps/lmsvkl25_czy_associator.tex`. -/
 theorem czyFusion_supported_associativity_int (a b c i k : Fin 2) :
     czyLeftInt a b c * czyTripleInt a b c i k =
       (if a = 1 ∧ b = 1 ∧ c = 1 then (-1 : ℤ) else 1) •
         (czyRightInt a b c * czyTripleInt a b c i k) := by
-  match a, b, c with
-  | 0, 0, 0 => exact czyFusion_supported_associativity_int_000 i k
-  | 0, 0, 1 => exact czyFusion_supported_associativity_int_001 i k
-  | 0, 1, 0 => exact czyFusion_supported_associativity_int_010 i k
-  | 0, 1, 1 => exact czyFusion_supported_associativity_int_011 i k
-  | 1, 0, 0 => exact czyFusion_supported_associativity_int_100 i k
-  | 1, 0, 1 => exact czyFusion_supported_associativity_int_101 i k
-  | 1, 1, 0 => exact czyFusion_supported_associativity_int_110 i k
-  | 1, 1, 1 => exact czyFusion_supported_associativity_int_111 i k
+  rw [czyLeftInt_mul, czyRightInt_mul, ← Matrix.mul_smul]
+  ext r x
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rcases czyFamilyInt_apply_eq_zero (a + b + c) i k r s with h | h
+  · rw [h, zero_mul, zero_mul]
+  · rw [czyLeftInt_apply a b c s x h, Matrix.smul_apply, smul_eq_mul]
 
 /-- Complex form of the normalized associator relation on one physical-site image.
 This is the corrected formulation documented in

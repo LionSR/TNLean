@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Probability.Measure.FiniteProductSectionProbability
 
 /-!
@@ -54,6 +58,8 @@ history-to-parent implication are explicit inputs, not a physical sampling
 conclusion. The bound concerns outer measure, so no additional measurability
 premise on the joint failure event is necessary.
 -/
+
+@[expose] public section
 
 section
 
@@ -117,24 +123,6 @@ theorem exists_guardedIntervalFailure_of_root_failure {α : Type*} {L q : ℕ}
           p k rfl hpk (hkr.trans hrL) hleft
         refine ⟨J, ?_, hfailure⟩
         tauto
-
-/-- Root failure is contained in the finite union of guarded local failures
-at the actual internal descendants. This is purely deterministic: the leaf
-property is the only invariant hypothesis, and no probability estimate or
-long-node success assumption is supplied. Auxiliary to ALVV,
-arXiv:1602.08828v2, lines 1777–1817. -/
-theorem root_failure_subset_iUnion_guardedIntervalFailure {α : Type*} {L q : ℕ}
-    (operation : α → IntervalMergeOperation L q) (width : ℕ) (hwidth : 1 ≤ width)
-    (P : ∀ p r : ℕ, Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) → Prop)
-    (hleaf : ∀ (p r : ℕ), p ≤ r → r ≤ L → r - p ≤ width → P p r ⊤)
-    (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
-    {ω | ¬P p r (balancedIntervalSpace (operation ω) width hwidth p r)} ⊆
-      ⋃ J ∈ balancedIntervalMergeList width hwidth p r,
-        guardedIntervalFailure operation width hwidth P J := by
-  intro ω hbad
-  obtain ⟨J, hJ, hfailure⟩ :=
-    exists_guardedIntervalFailure_of_root_failure operation width hwidth P hleaf ω p r hpr hrL hbad
-  exact Set.mem_iUnion₂.mpr ⟨J, hJ, hfailure⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -267,6 +255,31 @@ open scoped ENNReal
 
 namespace TNLean.MPS.AreaLaw
 
+/-- If every listed event is measurable and its sections in one coordinate have measure at
+most `β`, the union over the merge list has measure at most the merge count times `β`.
+Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817. -/
+theorem pi_iUnion_balancedIntervalMergeList_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {Ω : ι → Type*} [∀ I, MeasurableSpace (Ω I)]
+    (μ : ∀ I, Measure (Ω I)) [∀ I, IsProbabilityMeasure (μ I)]
+    (width : ℕ) (hwidth : 1 ≤ width) (p r : ℕ)
+    (coordinate : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r} → ι)
+    (E : ℕ × ℕ → Set (∀ I, Ω I)) (beta : ℝ≥0∞)
+    (hE : ∀ J : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r},
+      MeasurableSet (E J.val))
+    (hsection : ∀ (J : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r})
+      (ω : ∀ I, Ω I),
+      μ (coordinate J) {u | Function.update ω (coordinate J) u ∈ E J.val} ≤ beta) :
+    Measure.pi μ (⋃ J ∈ balancedIntervalMergeList width hwidth p r, E J) ≤
+      ((r - p - 1 : ℕ) : ℝ≥0∞) * beta := by
+  have hlisted : Measure.pi μ (⋃ J ∈ balancedIntervalMergeList width hwidth p r, E J) ≤
+      ((balancedIntervalMergeList width hwidth p r).length : ℝ≥0∞) * beta := by
+    simpa only [List.mem_attach, Set.iUnion_true, Set.iUnion_subtype, List.length_attach] using
+      Measure.pi_biUnion_list_le_of_update_sections μ
+        (balancedIntervalMergeList width hwidth p r).attach coordinate
+        (fun J ↦ E J.val) beta (fun J _ ↦ hE J) (fun J _ ω ↦ hsection J ω)
+  exact hlisted.trans (mul_le_mul_of_nonneg_right
+    (by exact_mod_cast length_balancedIntervalMergeList_le width hwidth p r) zero_le)
+
 /-- True coordinate-section bounds for guarded literal-history failures
 control failure of root viability or any listed retained property or history
 with the same merge count. No second union or all-overlap success is assumed.
@@ -304,18 +317,41 @@ theorem pi_balancedIntervalSpace_joint_history_failure_le
           P J.1 J.2 (S J.1 J.2 ω) ∧ ω ∈ H J)} ≤
       ((r - p - 1 : ℕ) : ℝ≥0∞) * beta := by
   intro S E hnode hE hsection
-  apply (measure_mono (μ := Measure.pi μ)
+  exact (measure_mono (μ := Measure.pi μ)
     (joint_history_failure_subset_iUnion operation width hwidth P H hleaf
       p r hpr hrL hnode)).trans
-  have hbound := Measure.pi_biUnion_list_le_of_update_sections μ
-    (balancedIntervalMergeList width hwidth p r).attach coordinate
-    (fun J ↦ E J.val) beta (fun J _ ↦ hE J) (fun J _ ω ↦ hsection J ω)
-  have hlisted : Measure.pi μ (⋃ J ∈ balancedIntervalMergeList width hwidth p r, E J) ≤
-      ((balancedIntervalMergeList width hwidth p r).length : ℝ≥0∞) * beta := by
-    simpa only [List.mem_attach, Set.iUnion_true, Set.iUnion_subtype,
-      List.length_attach] using hbound
-  exact hlisted.trans (mul_le_mul_of_nonneg_right
-    (by exact_mod_cast length_balancedIntervalMergeList_le width hwidth p r) zero_le)
+    (pi_iUnion_balancedIntervalMergeList_le μ width hwidth p r coordinate E beta hE hsection)
+
+/-- Coordinate-section bounds for the guarded failures bound simultaneous failure at the root
+and its listed internal intervals, in particular root failure. No union over all overlapping
+intervals is used. Conditional auxiliary to ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+lines 1777–1817. -/
+theorem pi_balancedIntervalSpace_joint_failure_le
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {Ω : ι → Type*} [∀ I, MeasurableSpace (Ω I)]
+    (μ : ∀ I, Measure (Ω I)) [∀ I, IsProbabilityMeasure (μ I)]
+    {L q : ℕ} (operation : (∀ I, Ω I) → IntervalMergeOperation L q)
+    (width : ℕ) (hwidth : 1 ≤ width)
+    (P : ∀ p r : ℕ, Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) → Prop)
+    (hleaf : ∀ p r : ℕ, p ≤ r → r ≤ L → r - p ≤ width → P p r ⊤)
+    (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L)
+    (coordinate : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r} → ι)
+    (beta : ℝ≥0∞)
+    (hE : ∀ J : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r},
+      MeasurableSet (guardedIntervalFailure operation width hwidth P J.val))
+    (hsection : ∀ (J : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r})
+      (ω : ∀ I, Ω I),
+      μ (coordinate J) {u | Function.update ω (coordinate J) u ∈
+        guardedIntervalFailure operation width hwidth P J.val} ≤ beta) :
+    Measure.pi μ
+      {ω | ¬(P p r (balancedIntervalSpace (operation ω) width hwidth p r) ∧
+        ∀ J ∈ balancedIntervalMergeList width hwidth p r,
+          P J.1 J.2 (balancedIntervalSpace (operation ω) width hwidth J.1 J.2))} ≤
+        ((r - p - 1 : ℕ) : ℝ≥0∞) * beta := by
+  simpa only [Set.mem_ofPred_eq, and_self] using
+    pi_balancedIntervalSpace_joint_history_failure_le μ operation width hwidth P
+      (fun J ↦ {ω | P J.1 J.2 (balancedIntervalSpace (operation ω) width hwidth J.1 J.2)})
+      hleaf p r hpr hrL coordinate beta (fun _ _ _ _ _ h ↦ h) hE hsection
 
 end TNLean.MPS.AreaLaw
 

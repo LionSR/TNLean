@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.ConjugationCoefficient
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorAlgebra
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The unscaled staircase coefficient transfer
@@ -17,7 +22,7 @@ coefficient correspondence for the canonical staircase assignment. Its algebraic
 reverse assignment give a region-insertion transfer and an invertible conjugating gauge.
 
 The comparison uses a displayed non-wrapping horizontal staircase with positive window
-lengths. Coordinate exchange gives the vertical witness, and translation gives all edges.
+lengths. Coordinate exchange gives the vertical identity, and translation gives all edges.
 The derivation is recorded in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 
 **Local fix (nonzero virtual spaces):** the source treats the virtual bond spaces as nonzero
@@ -33,7 +38,7 @@ Source: arXiv:1804.04964, lines 563--586 and 2368--2444 of
 ## A vertical reference-edge coefficient identity
 
 Exchange the torus coordinates and apply the horizontal staircase construction at placement
-`(1, 0)`, with the window lengths exchanged. Pull the resulting witness back to the original
+`(1, 0)`, with the window lengths exchanged. Pull the resulting identity back to the original
 tensor pair. The distinguished edge does not cross a coordinate seam, so its first stored
 endpoint is preserved by the coordinate exchange.
 
@@ -50,6 +55,8 @@ It also contains the following results.
   normal arc windows.
 -/
 
+@[expose] public section
+
 section CrossTensorDimensions
 
 /-!
@@ -65,12 +72,9 @@ The bond-dimension theorem accepts all positive window lengths at the source's m
 torus sizes. The complete derivation is recorded in
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 
-**Local fix (nonzero virtual spaces):** the source treats the virtual bond spaces as nonzero
-(arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`) without listing
-this among the hypotheses of its corollaries. The bond-dimension theorem takes the tensor
-hypothesis `IsNormalTorusArcWindowPEPS`, whose field `bondDim_pos` carries it; the private
-horizontal step receives the positivity from that theorem. Documented in
-`docs/paper-gaps/peps_injective_ft_section3_route.tex`.
+The tensor hypothesis `IsNormalTorusArcWindowPEPS` contains the positivity of the bond
+dimensions in its field `bondDim_pos`; the private horizontal step receives it from the
+bond-dimension theorem.
 
 Source: arXiv:1804.04964, lines 582--586 and 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`.
@@ -79,7 +83,7 @@ Source: arXiv:1804.04964, lines 582--586 and 2368--2444 of
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 private theorem bondDim_eq_of_orientation_references
@@ -98,7 +102,7 @@ private theorem bondDim_eq_of_orientation_references
 end TNLean.PEPS
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 private theorem horizontalBondDim_eq_at_origin
     (A B : Tensor (torusGraph width height) d)
@@ -122,7 +126,7 @@ private theorem horizontalBondDim_eq_at_origin
 end TNLean.PEPS
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Equality of PEPS states determines every bond dimension of two normal torus tensors at
@@ -170,7 +174,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 open scoped Matrix
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -220,66 +224,6 @@ theorem staircaseCrossTensorVirtualOperation_coeff
       (regionInteriorBondProd B _ : ℂ) ≠ 0) h
 
 include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- The canonical staircase assignment and its reverse give a region-insertion transfer,
-with the coefficient identities and algebraic laws proved from the equal-state hypotheses.
-
-Source: arXiv:1804.04964, the insertion correspondence at lines 563--582 and the
-two-dimensional comparison at lines 2368--2444. -/
-noncomputable def staircaseRegionInsertionTransfer :
-    let W := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
-    let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
-      ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-        (by omega) (by omega) ha0 haw hbh⟩
-    RegionInsertionTransfer A B W f where
-  fwd := staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  bwd := staircaseCrossTensorVirtualOperation B A hB hA hBTI hATI hAB.symm
-    hposB hposA hL hK ha0 haw hbh hxw hyh
-  fwd_coeff := staircaseCrossTensorVirtualOperation_coeff A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  bwd_coeff := staircaseCrossTensorVirtualOperation_coeff B A hB hA hBTI hATI hAB.symm
-    hposB hposA hL hK ha0 haw hbh hxw hyh
-  fwd_mul := staircaseCrossTensorVirtualOperation_mul A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  fwd_one := staircaseCrossTensorVirtualOperation_one A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-
-include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- Any chosen coefficient transfer on the staircase window equals the canonical virtual
-assignment. Injectivity of the second tensor on the window and its complement gives uniqueness.
-
-Source: arXiv:1804.04964, the uniqueness of the insertion correspondence at lines 563--582. -/
-theorem coeffTransferMap_eq_staircaseCrossTensorVirtualOperation :
-    let W := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
-    let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
-      ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-        (by omega) (by omega) ha0 haw hbh⟩
-    ∀ (htransfer : ∀ X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ Y : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-        ∀ (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
-          (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
-          regionInsertedCoeff A W f X σ τ = regionInsertedCoeff B W f Y σ τ)
-      (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      coeffTransferMap A B W f htransfer X =
-        staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-          hposA hposB hL hK ha0 haw hbh hxw hyh X := by
-  dsimp only
-  intro htransfer X
-  have hRB : RegionBlockedTensorInjective B
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) := by
-    simpa only [regionInjectivityDataOf_isInjective] using
-      hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
-  apply regionInsertedCoeff_injective B _ hRB
-    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _) hposB
-  intro σ τ
-  have hChosen := coeffTransferMap_coeff A B
-    (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-    ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-      (by omega) (by omega) ha0 haw hbh⟩ htransfer X σ τ
-  exact hChosen.symm.trans (staircaseCrossTensorVirtualOperation_coeff
-    A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh X σ τ)
-
-include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
 /-- The staircase insertion correspondence is conjugation by an invertible bond matrix,
 with the unscaled coefficient identity at every pair of physical configurations.
 
@@ -290,14 +234,14 @@ theorem exists_staircaseWindowConjCoeffIdentity :
     let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
         (by omega) (by omega) ha0 haw hbh⟩
-    ∃ (hE : A.bondDim f.1 = B.bondDim f.1) (Z : GL (Fin (B.bondDim f.1)) ℂ),
-      ∀ (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
+      ∀ (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
         (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
         (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
         regionInsertedCoeff A W f X σ τ = regionInsertedCoeff B W f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
             Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) X *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   obtain ⟨hE, Z, hZ⟩ := Matrix.matrixAlgEquiv_inner_of_fin
     (staircaseCrossTensorAlgEquiv A B hA hB hATI hBTI hAB
       hposA hposB hL hK ha0 haw hbh hxw hyh)
@@ -312,25 +256,16 @@ theorem exists_staircaseWindowConjCoeffIdentity :
     A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh X σ τ
 
 include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- The displayed horizontal edge has a coefficient-identity witness on its left window.
-The first stored endpoint belongs to that window, as required by the translation-covariant
-gauge construction.
+/-- The conjugation coefficient identity at the displayed horizontal edge. The region is the left
+window, which contains the first stored endpoint of the edge.
 
 Source: arXiv:1804.04964, the two-dimensional gauge construction at lines 2368--2444. -/
-theorem exists_staircaseWindowEdgeCoeffIdentityWitness :
-    let e := horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K
-    ∃ (hE : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ)
-      (T : EdgeCoeffIdentityWitness A B e Z Z hE),
-      T.region = horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K ∧
-        e.1.1 ∈ T.region := by
+theorem hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge :
+    HasConjugateEdgeInsertion A B
+      (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) := by
   obtain ⟨hE, Z, hZ⟩ := exists_staircaseWindowConjCoeffIdentity
     A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh
-  let T := windowEdgeCoeffIdentityWitness_of_hypotheses hB hL hK ha0 haw hbh hxw hyh
-    Z hE hposB hZ
-  refine ⟨hE, Z, T, rfl, ?_⟩
-  change (horizontalStaircaseReferenceEdge
-    ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
-    horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
+  refine ⟨hE, Z, _, _, ?_, hZ⟩
   have hep := torusRightEdge_endpoints_of_lt
     (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width), (b : ZMod height) +
       ((K - 1 : ℕ) : ZMod height)))
@@ -353,16 +288,16 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
-/-- Normal translation-invariant tensors generating the same torus state have a vertical
-reference-edge coefficient identity, with its first stored endpoint in the witnessing region.
+/-- Normal translation-invariant tensors generating the same torus state have a conjugation
+coefficient identity at a vertical edge.
 The torus sizes are the original window bounds; no larger rectangle is assumed injective.
 
 Source: arXiv:1804.04964, the two-dimensional comparison at lines 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`. -/
-theorem exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows
+theorem exists_isVerticalTorusEdge_hasConjugateEdgeInsertion
     (A B : Tensor (torusGraph width height) d)
     (hA : NormalTorusArcWindowInjectivityHypotheses L K (regionInjectivityDataOf A))
     (hB : NormalTorusArcWindowInjectivityHypotheses L K (regionInjectivityDataOf B))
@@ -373,10 +308,9 @@ theorem exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows
     (hL : 0 < L) (hK : 0 < K)
     (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height) :
     ∃ e : Edge (torusGraph width height), IsVerticalTorusEdge e ∧
-      ∃ (hE : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ)
-        (w : EdgeCoeffIdentityWitness A B e Z Z hE), e.1.1 ∈ w.region := by
+      HasConjugateEdgeInsertion A B e := by
   classical
-  obtain ⟨hE, Z, w, hR, hmem⟩ := exists_staircaseWindowEdgeCoeffIdentityWitness
+  have h := hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge
     (a := 1) (b := 0) (A.transport torusCoordinateSwap) (B.transport torusCoordinateSwap)
     (hA.transportCoordinateSwap A) (hB.transportCoordinateSwap B)
     (hATI.transportCoordinateSwap A) (hBTI.transportCoordinateSwap B)
@@ -402,18 +336,13 @@ theorem exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows
   have hUp := torusUpEdge_endpoints_of_lt (p := p) hp
   have hRight := torusRightEdge_endpoints_of_lt (p := (p.2, p.1)) hp
   have hfirst : torusCoordinateSwap
-      (ManyBody.Edge.map torusCoordinateSwap.symm eh).1.1 = eh.1.1 := by
+      (ManyBody.Edge.map torusCoordinateSwap.symm eh).val.1 = eh.val.1 := by
     rw [hmap, hUp.1]
     simpa only [torusCoordinateSwap_apply, eh, horizontalStaircaseReferenceEdge,
       Nat.cast_one, Nat.cast_zero, zero_add, p] using hRight.1.symm
-  have hPull := exists_edgeCoeffIdentityWitness_of_transport
-    (A := A) (B := B) torusCoordinateSwap (ManyBody.Edge.map torusCoordinateSwap.symm eh)
-  generalize hImage : ManyBody.Edge.map torusCoordinateSwap
-    (ManyBody.Edge.map torusCoordinateSwap.symm eh) = ehImage at hPull
-  rw [ManyBody.Edge.map_map_symm] at hImage
-  subst ehImage
-  obtain ⟨hE₀, Z₀, w₀, hm₀, _⟩ := hPull hE Z w hfirst hmem
-  refine ⟨ManyBody.Edge.map torusCoordinateSwap.symm eh, ?_, hE₀, Z₀, w₀, hm₀⟩
+  have hImage := ManyBody.Edge.map_map_symm torusCoordinateSwap eh
+  refine ⟨ManyBody.Edge.map torusCoordinateSwap.symm eh, ?_,
+    .of_transport torusCoordinateSwap (hImage.symm ▸ h) (hImage.symm ▸ hfirst)⟩
   rw [hmap]
   exact isVerticalTorusEdge_torusUpEdge p
 

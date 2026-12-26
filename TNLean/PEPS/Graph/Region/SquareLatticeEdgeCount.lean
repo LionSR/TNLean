@@ -3,10 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Finset.Prod
-import QICLean.ManyBody.Sites.Lattice.Square
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Number of edges in an open square lattice
@@ -25,6 +24,8 @@ The coordinate rectangles of the open square lattice (`squareLatticeRectangle`,
   used in the bound for the doubled Hamiltonian boundary perturbation.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge IsHorizontalSquareLatticeEdge IsVerticalSquareLatticeEdge SquareLatticeVertex
   horizontalSquareLatticeEdge_coords squareLatticeEdge_horizontal_or_vertical squareLatticeGraph
   verticalSquareLatticeEdge_coords)
@@ -41,21 +42,21 @@ theorem card_squareLatticeEdges_le (L : ℕ) :
   classical
   suffices hinj : Function.Injective
       (fun e : Edge (squareLatticeGraph L L) ↦
-        (e.1.1, decide (IsHorizontalSquareLatticeEdge e))) by
+        (e.val.1, decide (IsHorizontalSquareLatticeEdge e))) by
     simpa [SquareLatticeVertex, pow_two, Nat.mul_comm] using
       Fintype.card_le_of_injective _ hinj
   intro e e' h
   simp only [Prod.mk.injEq, decide_eq_decide] at h
   obtain ⟨hvertex, hiff⟩ := h
-  have hfst : e.1.1.1 = e'.1.1.1 := congrArg Prod.fst hvertex
-  have hsnd : e.1.1.2 = e'.1.1.2 := congrArg Prod.snd hvertex
-  have hsnd2 : e.1.2 = e'.1.2 := by
+  have hfst : e.val.1.1 = e'.val.1.1 := congrArg Prod.fst hvertex
+  have hsnd : e.val.1.2 = e'.val.1.2 := congrArg Prod.snd hvertex
+  have hsnd2 : e.val.2 = e'.val.2 := by
     by_cases hH : IsHorizontalSquareLatticeEdge e
     · have hH' : IsHorizontalSquareLatticeEdge e' := hiff.1 hH
       obtain ⟨hcy, hcx⟩ := horizontalSquareLatticeEdge_coords e hH
       obtain ⟨hcy', hcx'⟩ := horizontalSquareLatticeEdge_coords e' hH'
       refine Prod.ext_iff.mpr ⟨Fin.ext ?_, ?_⟩
-      · have hv : e.1.1.1.1 = e'.1.1.1.1 := congrArg Fin.val hfst
+      · have hv : e.val.1.1.val = e'.val.1.1.val := congrArg Fin.val hfst
         omega
       · rw [← hcy, ← hcy']; exact hsnd
     · have hV : IsVerticalSquareLatticeEdge e :=
@@ -67,7 +68,7 @@ theorem card_squareLatticeEdges_le (L : ℕ) :
       obtain ⟨hcx', hcy'⟩ := verticalSquareLatticeEdge_coords e' hV'
       refine Prod.ext_iff.mpr ⟨?_, Fin.ext ?_⟩
       · rw [← hcx, ← hcx']; exact hfst
-      · have hv : e.1.1.2.1 = e'.1.1.2.1 := congrArg Fin.val hsnd
+      · have hv : e.val.1.2.val = e'.val.1.2.val := congrArg Fin.val hsnd
         omega
   exact Subtype.ext (Prod.ext_iff.mpr ⟨hvertex, hsnd2⟩)
 
@@ -80,7 +81,7 @@ open ManyBody (SquareLatticeVertex)
 /-- A coordinate rectangle in a finite square lattice, specified by its
 horizontal and vertical coordinate sets.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the regions \(R\), \(S\), and
 \(T\) are assembled from rectangular \(2\times3\) and \(3\times2\) blocks. -/
 def squareLatticeRectangle {width height : ℕ}
@@ -101,21 +102,21 @@ def squareLatticeRectangle {width height : ℕ}
 
 /-- A contiguous interval of coordinates in one axis of a finite square lattice.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the normal square-lattice theorem
 uses contiguous \(2\times3\) and \(3\times2\) rectangular blocks. -/
 def squareLatticeCoordinateInterval {size : ℕ} (start length : ℕ) : Finset (Fin size) :=
-  Finset.univ.filter fun i ↦ start ≤ i.1 ∧ i.1 < start + length
+  Finset.univ.filter fun i ↦ start ≤ i.val ∧ i.val < start + length
 
 @[simp] theorem mem_squareLatticeCoordinateInterval {size : ℕ}
     (start length : ℕ) (i : Fin size) :
     i ∈ squareLatticeCoordinateInterval start length ↔
-      start ≤ i.1 ∧ i.1 < start + length := by
+      start ≤ i.val ∧ i.val < start + length := by
   simp [squareLatticeCoordinateInterval]
 
 /-- A contiguous coordinate rectangle in a finite square lattice.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the regions \(R\), \(S\), and
 \(T\) are assembled from contiguous \(2\times3\) and \(3\times2\) rectangles. -/
 def squareLatticeContiguousRectangle {width height : ℕ}
@@ -129,8 +130,8 @@ def squareLatticeContiguousRectangle {width height : ℕ}
     (xStart yStart xLength yLength : ℕ)
     (v : SquareLatticeVertex width height) :
     v ∈ squareLatticeContiguousRectangle xStart yStart xLength yLength ↔
-      xStart ≤ v.1.1 ∧ v.1.1 < xStart + xLength ∧
-        yStart ≤ v.2.1 ∧ v.2.1 < yStart + yLength := by
+      xStart ≤ v.1.val ∧ v.1.val < xStart + xLength ∧
+        yStart ≤ v.2.val ∧ v.2.val < yStart + yLength := by
   simp [squareLatticeContiguousRectangle, and_assoc]
 
 end CoordinateRectangles

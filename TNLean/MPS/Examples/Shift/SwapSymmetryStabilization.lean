@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 
@@ -31,6 +35,8 @@ See `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 Source: arXiv:1703.09188, `def:equivalent-symmetry`, lines 1356--1366,
 and `lemma:sym-trafo-swap`, lines 2065--2085.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

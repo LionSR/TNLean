@@ -3,16 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Polar.BondEmbedding
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Direct sums of blocks with orthogonal states
@@ -69,6 +68,8 @@ the source does not assume and without which eq. (S5) fails. Documented in
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -228,27 +229,19 @@ theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {α : Typ
 `(Y)ᴴ X = 0`, then the periodic states on `M ≥ 1` sites are orthogonal:
 `∑_s φ_M(X)(s) conj(φ_M(Y)(s)) = 0`, since the mixed transfer map vanishes
 (`mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero`). -/
-theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
     (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) {M : ℕ}
     (hM : M ≠ 0) : mpvOverlap X Y M = 0 := by
-  rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
+  have := NeZero.mk hM
+  rcases Nat.eq_zero_or_pos D₁ with rfl | h₁
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  rcases Nat.eq_zero_or_pos D₂ with rfl | h₂
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  have := NeZero.of_pos h₁
+  have := NeZero.of_pos h₂
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
-
-/-- The physical matrices of the approximating tensors `V_j P_{j,∞}` of blocks with orthogonal
-blocked tensors have orthogonal columns: `(V_j F_j)ᴴ (V_{j'} F_{j'}) = 0`. -/
-theorem conjTranspose_physicalMatrix_approximatingTensor_mul {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
-    {B₁ : MPTensor α (Fin D₁)} {B₂ : MPTensor α (Fin D₂)}
-    (h : (physicalMatrix B₁)ᴴ * physicalMatrix B₂ = 0) (σ₁ : Matrix (Fin D₁) (Fin D₁) ℂ)
-    (σ₂ : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    (physicalMatrix (approximatingTensor B₁ σ₁))ᴴ * physicalMatrix (approximatingTensor B₂ σ₂) =
-      0 := by
-  simp only [approximatingTensor, physicalMatrix_rotatePhysical, polarIsoMatrix,
-    conjTranspose_mul, conjTranspose_submatrix]
-  rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.submatrix _ _ _) (Matrix.submatrix _ _ _),
-    ← Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id,
-    conjTranspose_polarIso_mul_polarIso_eq_zero h]
-  simp
 
 end MPSTensor
 

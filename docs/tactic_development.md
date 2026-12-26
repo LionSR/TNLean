@@ -24,8 +24,8 @@ Prefer the weakest mechanism that removes the duplication, in this order:
    `.lake/packages/mathlib/Mathlib/`) — the lemma may already exist.
 2. **A simp set** (`register_simp_attr`). When the block is a fixed list of
    rewrites (`simp only [a, b, c, ...]` repeated verbatim), tag the lemmas
-   with a custom attribute and replace the list with the set. Existing set:
-   `mps_transfer`.
+   with a custom attribute and replace the list with the set. Existing sets:
+   `matrix_reciprocal_smul` here and `kraus_transfer` in QICLean.
 3. **`@[grind]` annotations + `grind`.** When the block *closes* a goal
    (rather than normalizing it) by combining hypotheses, case-splitting, and
    arithmetic, try the core `grind` tactic before writing any custom tactic.
@@ -94,9 +94,8 @@ These extend the design notes in `TNLean/MPS/Tensor/Tactic.lean`:
 - **Named per Mathlib conventions** (the skill's MATHLIB_naming reference):
   tactics and
   simp attributes are `snake_case`; MPS-specific sets carry the `mps_` prefix.
-- **One file per topic.** Keep MPS-specific tactics in `TNLean/MPS/Tactic/`,
-  cross-cutting ones in `TNLean/Tactic/`; do not scatter `register_simp_attr`
-  calls through content files.
+- **One file per topic.** Keep tactics and simp sets in `TNLean/Tactic/`; do not scatter
+  `register_simp_attr` calls through content files.
 - **Simp-set hygiene.** A lemma enters a custom simp set via
   `attribute [mps_foo] lemma_name` next to the lemma (or `@[mps_foo]` at the
   declaration), and the set's registration docstring lists its intended

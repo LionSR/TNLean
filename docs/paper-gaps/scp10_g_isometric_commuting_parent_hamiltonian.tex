@@ -78,9 +78,42 @@ together with $(c_2^{-1}P)^2=c_2^{-1}P$, $\operatorname{range}P=\mathcal S_2$
 and $P^\dagger=P$. The last identity holds for every tensor, since the
 matrix entries of $P$ satisfy
 $\overline{\operatorname{tr}[A^kA^l(A^iA^j)^\dagger]}
-    =\operatorname{tr}[A^iA^j(A^kA^l)^\dagger]$. The source's closing remark,
-that with $A^{-1}$ in place of $A^\dagger$ the operator is a projector onto
-$\mathcal S_2$ that is not self-adjoint, is not formalized.
+    =\operatorname{tr}[A^iA^j(A^kA^l)^\dagger]$.
+
+\section{The operator for non-isometric tensors}
+After the lemma the source remarks that the operator defined for
+non-isometric tensors, ``with $A^{-1}$ instead of $A^\dagger$'', is still a
+projector onto $\mathcal S_2$ but is not self-adjoint.\footnote{Source
+    traceability: \path{Papers/1001.3807/paper_v3.tex}, lines 2126--2129.}
+Let $A$ be $G$-injective for the left-regular representation, let $\mathcal L$
+be a left inverse of $\mathcal P(A)$, $\mathcal L\mathcal P(A)=\sigma$, and put
+$C^{ij}=A^iA^j$. The map $C^{-1}\ket{kl}=\mathcal L\ket l\,\mathcal L\ket k$
+satisfies $C^{-1}\mathcal P(C)=\sigma$, so
+\begin{align}
+    P'=\mathcal P(C)\,C^{-1}
+    =\sum_{ijkl}\operatorname{tr}\bigl[A^iA^j\,\mathcal L\ket l\,
+        \mathcal L\ket k\bigr]\,\ket{ij}\bra{kl}
+    \label{eq:scp10_nonisometric_projector}
+\end{align}
+obeys $P'\mathcal P(C)=\mathcal P(C)\sigma=\mathcal P(C)$. Hence $P'$ is
+idempotent with range $\mathcal S_2$.\footnote{%
+    \leanid{TNLean.PEPS.isIdempotentElem_groundProjectorOfLeftInverse},
+    \leanid{TNLean.PEPS.range_groundProjectorOfLeftInverse}.}
+
+The remark that $P'$ is not self-adjoint holds in general, not for every
+non-isometric tensor. For $G=\{1\}$ and physical dimension one, every nonzero
+number $A$ gives $P'=1$. A tensor for which $P'$ is not self-adjoint is
+$G=\{1,s\}$, $A^0=\mathbb 1$, $A^1=\mathbb 1+L_s$. Here $\mathcal P(A)$ is
+surjective, so its left inverse is unique:
+$\mathcal L\ket0=(\mathbb 1-L_s)/2$ and $\mathcal L\ket1=L_s/2$. Then
+\begin{align}
+    \bra{00}P'\ket{01}=\tfrac14\operatorname{tr}[L_s-\mathbb 1]=-\tfrac12,
+    \qquad
+    \bra{01}P'\ket{00}=\tfrac12\operatorname{tr}
+    \bigl[(\mathbb 1+L_s)(\mathbb 1-L_s)\bigr]=0 .
+    \label{eq:scp10_nonisometric_example}
+\end{align}
+\footnote{\leanid{TNLean.PEPS.exists_isGInjective_groundProjector_not_isHermitian}.}
 
 \section{The proof of the commutation}
 Applying $\mathcal P(A^\dagger)\mathcal P(A)=c\,\sigma$ to an operator $N$
@@ -126,173 +159,68 @@ $c$ times the three-site operator of the same form. The two translated terms
 on any three consecutive sites of a ring commute, and terms with disjoint
 supports commute trivially.
 
-\section{Two-dimensional regional projectors}
-For a finite simple graph, assign a group label $\alpha_{v,e}$ to each
-half-edge. The actual canonical regular open-region range consists exactly
-of functions invariant under independent left multiplication at the region
-vertices and simultaneous right multiplication at the ends of each internal
-edge, and vanishing unless there is a vertex assignment $k$ with
-$k_v^{-1}\alpha_{v,e}=k_w^{-1}\alpha_{w,e}$ on every internal edge $e=(v,w)$.
-This equality is proved from the original open-region contraction, including
-all independent dangling boundary labels; neither a rank formula nor
-connectedness is assumed.
-
-Let $A_v$ average the left action at vertex $v$, $B_e$ average the shared
-right action on edge $e$, and $D_R$ be the diagonal indicator of this flat
-locus on a region $R$. The extended actual regional range projector is
+\section{Rings of length two}
+On a ring of two sites the two local terms share both bonds. Evaluating
+$\mathcal P(A^\dagger)\mathcal P(A)=c\,\sigma$ on matrix units in the group
+basis gives
 \begin{align}
-    Q_R=\left(\prod_{v\in R}A_v\right)
-    \left(\prod_{e\subseteq R}B_e\right)D_R.
-    \label{eq:scp10_qr}
+    \sum_a\operatorname{tr}\bigl[(A^a)^\dagger X A^a Y\bigr]
+    =\frac{c}{|G|}\sum_{g\in G}
+    \operatorname{tr}\bigl[XL_g^{-1}\bigr]
+    \operatorname{tr}\bigl[YL_g\bigr].
+    \label{eq:scp10_trace_conj}
 \end{align}
-Left and right multiplication commute. Averages on distinct vertices or
-edges act on distinct half-edge coordinates; coincident averages are
-identical. Flatness is invariant under every left vertex action and shared
-right edge action, and the $D_R$ are diagonal. Thus $Q_RQ_S=Q_SQ_R$ for
-arbitrary overlapping regions.
+Applying \eqref{eq:scp10_trace_pairing} to the inner index and
+\eqref{eq:scp10_trace_conj} to the outer one makes the entries of the product
+symmetric under exchange of the two sites, so the terms commute. Hence the
+nearest-neighbour parent Hamiltonian of a $G$-isometric matrix product tensor
+has commuting terms on a ring of every
+length.\footnote{\leanid{TNLean.PEPS.sum_trace_regularAdjoint_conj},
+    \leanid{TNLean.PEPS.IsGIsometricMPS.isNNCPH_regularMPSTensor_forall}.}
 
-For the original physical site maps, local $G$-isometry gives
-$A^\dagger A=cE$ with $c>0$ and $E$ the regular invariant projector.
-A supported orthogonal projector $Q$ is transported to
-$c^{-1}AQA^\dagger$, whose range is exactly the original physical regional
-range. Its intertwining relation is $PA=AQ$.
-No surjectivity onto the ambient physical space is imposed. The normalized
-local adjoints give nonzero physical site-image projectors $J_v$; nonzero
-follows from the constant vector in the regular invariant subspace.
+\section{Two dimensions}
+The source says only that the same proof applies to PEPS. The formal proof works
+on any finite directed multigraph, with possible parallel edges and self-loops,
+and for arbitrary overlapping regions $R$. Each edge $e$ has two ends $(e,0)$
+and $(e,1)$ at the vertices $s(e)$ and $t(e)$. Let $E_R$ be the set of edges with
+both ends in $R$.
 
-The physical regional projectors commute with every product of site-image
-projectors. For regions $R,S$, their commutator is supported on $R\cup S$
-and absorbs the product of site-image projectors there. Its product with
-the full product of site maps is zero by the virtual commutation. Multiplying
-by the product of normalized adjoints and canceling the nonzero complementary
-site-image factor therefore makes the commutator zero on the entire physical
-space, including unused local physical directions. The parent interactions
-are the complements of these range projectors and consequently commute.\footnote{
-    The finite-directed-multigraph statement is
-    \leanid{TNLean.PEPS.multigraphRegularIsometric_canonicalRegionParentInteractions_commute} in
-    \path{TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean}
-    (subsuming the retired simple-graph specialization).
-    Its hypotheses are local regular $G$-isometry; all support, nonzero-image,
-    and regional intertwining identities are derived.}
-
-\section{Resolution on finite directed multigraphs and small periods}
-The former simple-graph indexing restriction (excluding parallel bonds at
-period $2$ and self-loops at period $1$, as well as the $N\geq 3$ hypothesis on
-periodic matrix product rings) is now resolved on arbitrary finite directed
-multigraphs $(V,E,s,t)$ with endpoint set $\mathcal{I}=E\times\{0,1\}$.\footnote{All
-    multigraph and small-period declarations live in
-    \path{TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean}.}
-
-\subsection{Arbitrary finite directed multigraphs}
-On half-edge configurations $\alpha:\mathcal{I}\to G$, left vertex actions
-$L_{v,g}$ act simultaneously on every endpoint incident to $v$ (including both
-ends of any self-loop at $v$), and shared edge actions $R_{e,g}$ multiply both
-endpoints $(e,0)$ and $(e,1)$ on the right by $g^{-1}$. A configuration
-$\alpha$ is flat on $R\subseteq V$ if there exists $k:R\to G$ such that
+Consider first the canonical tensors, whose local maps are the averaging
+projectors of the regular representation, so that a configuration assigns a
+group element $\alpha(e,i)$ to each end. Contracting the region $R$ with arbitrary
+boundary labels gives exactly the functions of $\alpha$ that are invariant under
+left multiplication at each vertex of $R$, invariant under simultaneous right
+multiplication at the two ends of each $e\in E_R$, and supported on the
+configurations for which some $k:R\to G$ satisfies
 \begin{align}
     k_{s(e)}^{-1}\alpha(e,0)=k_{t(e)}^{-1}\alpha(e,1)
+    \qquad\text{for all }e\in E_R.
     \label{eq:scp10_mg_flat}
 \end{align}
-for every internal edge $e\in E_R=\{e\in E:s(e)\in R,\ t(e)\in R\}$. In
-particular, for a self-loop $s(e)=t(e)\in R$, left cancellation
-in~\eqref{eq:scp10_mg_flat} forces $\alpha(e,0)=\alpha(e,1)$.\footnote{Formal
-    declarations: \leanid{TNLean.PEPS.multigraphVertexLeftHom},
-    \leanid{TNLean.PEPS.multigraphEdgeRightHom},
-    \leanid{TNLean.PEPS.IsMultigraphRegionFlat},
-    \leanid{TNLean.PEPS.IsMultigraphGlobalRegionFlat}, and
-    \leanid{TNLean.PEPS.IsMultigraphGlobalRegionFlat.selfLoop_eq}.}
-
-Letting $A_v$, $B_e$, and $D_R$ denote the vertex left averages, shared edge
-right averages, and diagonal flatness indicator on $R$, the combined constraint
+Let $A_v$ and $B_e$ be the averages of the left action at $v$ and of the shared
+right action on $e$, and let $D_R$ be the diagonal projector onto the
+configurations satisfying \eqref{eq:scp10_mg_flat}. The projector onto the range
+is
 \begin{align}
-    Q_R=\left(\prod_{v\in R}A_v\right)\left(\prod_{e\in E_R}B_e\right)D_R
-    \label{eq:scp10_mg_qr}
+    Q_R=\Bigl(\prod_{v\in R}A_v\Bigr)\Bigl(\prod_{e\in E_R}B_e\Bigr)D_R .
+    \label{eq:scp10_qr}
 \end{align}
-is an orthogonal projector satisfying $Q_RQ_S=Q_SQ_R$ for all overlapping
-regions $R,S\subseteq V$.\footnote{Formal declarations:
-    \leanid{TNLean.PEPS.multigraphVertexAverage},
-    \leanid{TNLean.PEPS.multigraphEdgeAverage},
-    \leanid{TNLean.PEPS.multigraphFlatProjector},
-    \leanid{TNLean.PEPS.multigraphRegionConstraint},
-    \leanid{TNLean.PEPS.multigraphRegionConstraint_isStarProjection}, and
-    \leanid{TNLean.PEPS.multigraphRegionConstraint_commute}.}
-On the canonical regular open-region contraction, the range is precisely the
-joint fixed subspace of $Q_R$, so the placed canonical range projector
-coincides with $Q_R$ under the global endpoint bijection and commutes across
-all regions. Transporting through arbitrary locally regular $G$-isometric site
-maps (with no surjectivity onto the ambient physical spaces) proves that both
-the physical regional range projectors and the complementary canonical parent
-interactions $h_R=1-\Pi_{\mathcal S_R}$ commute pairwise on every finite
-directed multigraph.\footnote{Formal declarations:
-    \leanid{TNLean.PEPS.multigraphCanonicalOpenRegionMatrix},
-    \leanid{TNLean.PEPS.mem_multigraphCanonicalOpenRegionRange_iff},
-    \leanid{TNLean.PEPS.place_multigraphCanonicalRegionRangeProjector},
-    \leanid{TNLean.PEPS.multigraphCanonicalRegionRangeProjector_lifts_commute},
-    \leanid{TNLean.PEPS.commute_place_of_productSiteTransport},
-    \leanid{TNLean.PEPS.multigraphRegularIsometric_regionRangeProjector_lifts_commute},
-    \leanid{TNLean.PEPS.multigraphCanonicalParentInteraction},
-    \leanid{TNLean.PEPS.multigraphCanonicalParentInteraction_isStarProjection},
-    and
+Left and right multiplications commute, averages at distinct vertices or edges
+act on distinct coordinates, and \eqref{eq:scp10_mg_flat} is preserved by both
+actions. Therefore $Q_RQ_S=Q_SQ_R$ for all $R$ and $S$.
+
+For general $G$-isometric site maps $A$ one has $A^\dagger A=c\Pi$ with $c>0$
+and $\Pi$ the averaging projector. A projector $Q$ on the virtual side is carried
+to $c^{-1}AQA^\dagger$, whose range is the physical ground space of the region.
+The site maps need not be surjective. The commutator of two physical regional
+projectors is supported on $R\cup S$ and is absorbed by the product of the
+projectors onto the images of the site maps there; by the virtual commutation it
+vanishes on that image. Hence it is zero on the whole physical space, and the
+parent interactions $1-\Pi_{\mathcal S_R}$
+commute.\footnote{\leanid{TNLean.PEPS.multigraphRegionConstraint_commute},
     \leanid{TNLean.PEPS.multigraphRegularIsometric_canonicalRegionParentInteractions_commute}.}
-
-\subsection{Small-period square tori and periodic MPS rings}
-Instantiating the multigraph theorem removes every remaining period
-restriction:
-\begin{enumerate}
-    \item \textbf{All positive-period square tori ($w,h\geq 1$):} Using the
-          labelled torus multigraph and its four-incidence coordinates
-          (retaining parallel bonds at $w=2$ or $h=2$ and self-loops at $w=1$
-          or $h=1$), native four-leg regular $G$-isometry transports to every
-          site, yielding commuting canonical parent interactions for all
-          overlapping regions $R,S\subseteq\mathbb Z_w\times\mathbb Z_h$.\footnote{Formal
-              declarations: \leanid{TNLean.PEPS.TorusLabelledBond},
-              \leanid{TNLean.PEPS.torusLocalTupleEquiv},
-              \leanid{TNLean.PEPS.torusMultigraphSiteTensor},
-              \leanid{TNLean.PEPS.isGIsometric_torusMultigraphSiteTensor}, and
-              \leanid{TNLean.PEPS.torusLabelledRegularIsometric_parentInteractions_commute}.}
-    \item \textbf{All positive-period cycle multigraphs ($N\geq 1$):} On the
-          $N$-site directed cycle with $s(e)=e$ and $t(e)=e+1$ in
-          $\mathbb Z_N$, including the $N=1$ self-loop and the $N=2$
-          double-bond cycle, every $G$-isometric MPS tensor induces regular
-          $G$-isometric site tensors with commuting multigraph parent
-          interactions for all $R,S\subseteq\mathbb Z_N$.\footnote{Formal
-              declarations: \leanid{TNLean.PEPS.cycleBondTail},
-              \leanid{TNLean.PEPS.cycleBondHead},
-              \leanid{TNLean.PEPS.cycleLocalPairEquiv},
-              \leanid{TNLean.PEPS.cycleMPSSiteTensor},
-              \leanid{TNLean.PEPS.isGIsometric_cycleMPSSiteTensor}, and
-              \leanid{TNLean.PEPS.cycleLabelledMPS_parentInteractions_commute}.}
-    \item \textbf{Nearest-neighbour MPS rings for every $N\in\mathbb N$
-              (including $N=2$):} Evaluating
-          $\mathcal P(A^\dagger)\mathcal P(A)=c\,\sigma$ on matrix units in
-          the group basis yields the double-bond trace-contraction identity
-          \begin{align}
-              \sum_a\operatorname{tr}\bigl[(A^a)^\dagger X A^a Y\bigr]
-              =\frac{c}{|G|}\sum_{g\in G}
-              \operatorname{tr}\bigl[XL_g^{-1}\bigr]
-              \operatorname{tr}\bigl[YL_g\bigr].
-              \label{eq:scp10_trace_conj}
-          \end{align}
-          Combining~\eqref{eq:scp10_trace_pairing} on the inner index and
-          \eqref{eq:scp10_trace_conj} on the outer index makes the two-site
-          ring product entries symmetric under swapping the two sites, proving
-          pairwise commutation for $N=2$ and hence for every
-          $N\in\mathbb N$.\footnote{Formal declarations:
-              \leanid{TNLean.PEPS.sum_trace_regularAdjoint_conj},
-              \leanid{TNLean.PEPS.IsGIsometricMPS.isNNCPH_regularMPSTensor_two},
-              and
-              \leanid{TNLean.PEPS.IsGIsometricMPS.isNNCPH_regularMPSTensor_forall}.}
-\end{enumerate}
-
-\section{Scope and verdict}
-The scope restriction is resolved. Commuting canonical parent interactions for
-locally regular $G$-isometric PEPS are now proved on every finite directed
-multigraph for arbitrary overlapping regions without ambient surjectivity,
-including all positive-period square tori ($w,h\geq 1$) and cycle multigraphs
-($N\geq 1$), and the nearest-neighbour periodic MPS commutation holds for every
-ring length $N\in\mathbb N$ (including $N=1$ and $N=2$). The source's
-projector-complement typo remains recorded and corrected as a local fix in
-\eqref{eq:scp10_local_term}.
+This includes square tori of all periods
+$w,h\geq1$.\footnote{\leanid{TNLean.PEPS.torusLabelledRegularIsometric_parentInteractions_commute}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

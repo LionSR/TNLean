@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion
-import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+module
+
+public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion
+public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Branch networks of a small-patch rewrite
@@ -27,9 +32,10 @@ one, uniformly in the dimensions of the sites (`exists_branch_truncation`), and 
 `norm_rescale_sum_le_of_branches` gives `M_δ` (`exists_contractive_approx`).
 
 Each product term is read as an allowed monomial of Theorem 5.2 on the registers of the frames
-in `TNLean.PEPS.Approximation.PatchRewriteMonomials` (`SmallPatchRewrite.exists_termChain`,
-`SmallPatchRewrite.exists_allowed_monomial_approx`), which also bounds the number of monomials
-polynomially in `L` (`SmallPatchRewrite.exists_allowed_monomial_approx_polynomial`).
+in `TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials`
+(`SmallPatchRewrite.exists_termChain`, `SmallPatchRewrite.exists_allowed_monomial_approx`), which
+also bounds the number of monomials polynomially in `L`
+(`SmallPatchRewrite.exists_allowed_monomial_approx_polynomial`).
 
 ## Main definitions
 
@@ -59,6 +65,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -158,7 +166,7 @@ theorem SquarePatch.exists_mem_sample_of_mem_tagSample (p : SquarePatch pos q) {
     {x : ι} (hx : x ∈ p.tagSample t) : ∃ j, x ∈ p.sample j := by
   rcases t with t | t
   · exact absurd hx (Finset.notMem_empty x)
-  · exact ⟨t.1.1, hx⟩
+  · exact ⟨t.val.1, hx⟩
 
 variable [NeZero q]
 
@@ -176,7 +184,7 @@ variable (p : SquarePatch pos q)
 on the one configuration of the empty square at the identity term of an empty outer sample. -/
 def tagVec : (t : p.Tag) → EuclideanSpace ℂ (p.tagSample t → Fin q)
   | .inl _ => WithLp.toLp 2 (zeroVec ∅)
-  | .inr s => p.vec s.1.1 s.1.2
+  | .inr s => p.vec s.val.1 s.val.2
 
 theorem norm_tagVec (t : p.Tag) : ‖p.tagVec t‖ = 1 := by
   rcases t with t | t
@@ -199,8 +207,8 @@ theorem place_empty_zeroVec :
   have h : vecMulVec (zeroVec (q := q) (∅ : Finset ι))
       (star (zeroVec (q := q) (∅ : Finset ι))) = 1 := by
     ext a b
-    have hab : a = b := funext fun x => absurd x.2 (Finset.notMem_empty _)
-    have ha0 : a = 0 := funext fun x => absurd x.2 (Finset.notMem_empty _)
+    have hab : a = b := funext fun x => absurd x.property (Finset.notMem_empty _)
+    have ha0 : a = 0 := funext fun x => absurd x.property (Finset.notMem_empty _)
     subst hab ha0
     simp [vecMulVec_apply, zeroVec]
   rw [h, ManyBody.place_one]
@@ -573,7 +581,7 @@ theorem exists_branch_truncation (hR : R.Conditions) (β : R.Branch) (k : ℕ) (
       ‖R.branchRaw β - ∑ i, c i • termOp (R.branchChain β) e i‖ ≤
         ((2 * R.patches.length : ℕ) : ℝ) / √k := by
   have hnorm := fun i : Fin (R.branchSteps β).length =>
-    R.norm_vec_le_one_of_mem_branchSteps β (List.getElem_mem (l := R.branchSteps β) i.2)
+    R.norm_vec_le_one_of_mem_branchSteps β (List.getElem_mem (l := R.branchSteps β) i.isLt)
   obtain ⟨r, e, c, hr, he, hc, hcard, herr⟩ := exists_chainOp_truncation (R.branchChain β)
     (fun i => (hnorm i).1) (fun i => (hnorm i).2) (R.patchVertices β)
     (fun v hv x hx => hv (R.mem_patchVertices_of_isOpen hR β hx)) k hk
@@ -586,7 +594,7 @@ theorem exists_branch_truncation (hR : R.Conditions) (β : R.Branch) (k : ℕ) (
 omit [NeZero q] in
 theorem norm_liftBranch_le (β : R.Branch) (Y : Matrix (ι → Fin q) (ι → Fin q) ℂ) :
     ‖R.liftBranch β Y‖ ≤ ‖Y‖ :=
-  (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le _).trans
+  (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_kronecker_one_le _).trans
     (norm_tagLift_le _ _ _))
 
 /-- **Lemma 6.3, approximation of the rewrite by product terms.** Under the four conditions of

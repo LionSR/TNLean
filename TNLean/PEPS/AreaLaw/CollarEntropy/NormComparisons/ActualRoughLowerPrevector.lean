@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Bell.LabelDimensionRemainder
+module
+
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import QICLean.Representation.Bell.ReplicaPrevector
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
-import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 import QICLean.Analysis.Parameter.RoughLowerCoefficient
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The same supplied physical sequence in the actual rough lower estimate
@@ -38,10 +40,11 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualScan_root_compressed_bandProduct`: shared
   terminal-partition geometry, augmented-coordinate prevector properties, and
   compressed-to-actual root-transport engine.
-* `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm_of_weight`,
-  `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm`: the actual rough lower
-  comparison at an arbitrary fixed band weight.
+* `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm_of_weight`: the actual
+  rough lower comparison at an arbitrary fixed band weight.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -82,15 +85,10 @@ theorem terminalPartition_geometry
     exact Finset.disjoint_filter.mpr fun _ _ hx hy => by
       have hfalse : (some false : Option Bool) = none := hx.symm.trans hy
       cases hfalse
-  · exact fun
-      | Sum.inl ⟨_, hist⟩, Sum.inl ⟨_, hist'⟩, g, g', hgg' =>
-        S.state_near_middle_subset_later_near hist hist' g g' hgg'
-      | Sum.inl ⟨_, hist⟩, Sum.inr ⟨_, hist'⟩, g, g', hgg' =>
-        S.state_near_middle_subset_later_old_near hist hist' g g' hgg'
-      | Sum.inr ⟨_, hist⟩, Sum.inl ⟨_, hist'⟩, g, g', hgg' =>
-        S.old_near_middle_subset_later_state_near hist hist' g g' hgg'
-      | Sum.inr ⟨_, hist⟩, Sum.inr ⟨_, hist'⟩, g, g', hgg' =>
-        S.oldChargeState_near_middle_subset_later_near hist hist' g g' hgg'
+  · intro j j' g g' hgg'
+    obtain ⟨_, _, _, hj⟩ := terminalPartition_status S Horizon j
+    obtain ⟨_, _, _, hj'⟩ := terminalPartition_status S Horizon j'
+    exact (hj g).near_middle_subset_later_near (hj' g') hgg'
   · ext x
     cases hx : σ j g x with
     | none => simp [Q, Y, receiving, middle, hx]
@@ -288,26 +286,20 @@ theorem actualScan_root_compressed_bandProduct
     have hP (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).P.image augmentedSiteEquiv.symm =
           insert (some none) ((QP (f j) g).image fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_insert, Finset.image_image]
-      change insert (some none)
-        ((receiving (terminalPartition S Horizon (f j) g) false).image fun x => some (some x)) = _
-      rw [hQP]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_insert, Finset.image_image,
+        ← hQP]
+      rfl
     have hF (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).F.image augmentedSiteEquiv.symm =
           insert none ((QF (f j) g).image fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_insert, Finset.image_image]
-      change insert none
-        ((receiving (terminalPartition S Horizon (f j) g) true).image fun x => some (some x)) = _
-      rw [hQF]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_insert, Finset.image_image,
+        ← hQF]
+      rfl
     have hY (j : Σ hist, Option (Choice hist)) (g : Fin S.K) :
         (D.leafPart j g).Y.image augmentedSiteEquiv.symm =
           (QY (f j) g).image (fun x => some (some x)) := by
-      rw [hparts, augmentedPartition_eq_images]
-      simp only [Finset.image_image]
-      change (middle (terminalPartition S Horizon (f j) g)).image (fun x => some (some x)) = _
-      rw [hQY]
+      simp only [hparts, augmentedPartition_eq_images, Finset.image_image, ← hQY]
+      rfl
     obtain ⟨_, _, _, hrNorm, hrVec⟩ := rootPath_augmented_compressed_bandProduct q d D hD
       (div_pos ha zero_lt_two).le k N hcomm ZS hZS hZSZS pre hsym p
     have hnormEq : Transport.filteredNormSq (D.rootPath n (a / 2) k p) pre = ‖w T‖ ^ 2 := by
@@ -498,70 +490,6 @@ theorem exists_actualScan_rough_lower_norm_of_weight
       rough_lower_rate_of_finite_copy ha haSmall hk hCf hcδ hτ hτhalf (hcrate τ hτ hτhalf)⟩
 
 open Classical in
-/-- The finite-copy rough lower estimate at total band weight four for the
-literal actual fill and charge roots and their actual normalized energies.
-The same supplied physical state, prevector and auxiliary label are retained.
-Source: `07-comparators.tex`, lines 153--169 and 585--651;
-`08-scanner.tex`, lines 371--384, 416--451 and 755--769, adc7f124. -/
-theorem exists_actualScan_rough_lower_norm
-    {Λ : Finset (ℤ × ℤ)} {q d R : ℕ} {J : ℝ} [NeZero q] [NeZero d]
-    [LinearOrder (AdmissibleSupport Λ R)] (Kband : ℕ) (hKband : 8 ≤ Kband) :
-    ∃ c Cf : ℝ, 0 ≤ c ∧ 0 ≤ Cf ∧
-      ∀ (S : CollarScan ↥Λ (AdmissibleSupport Λ R)), S.K = Kband →
-      ∀ (hm : 0 < S.m) (hM : 0 < S.M) (Horizon : ℕ)
-        (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (Δ : ℝ) (L : ℕ)
-        (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (e₀ gap : ℝ),
-      ‖Ωt‖ = 1 →
-      ((∑ i, S.truncatedEnergyTerm h Ω J Δ L i) - (e₀ : ℂ) • 1 -
-        (gap : ℂ) • (1 - vecMulVec Ωt.ofLp (star Ωt.ofLp))).PosSemidef →
-      0 < gap →
-      let a := 4 / (Kband : ℝ)
-      let n := augmentedDimensions (V := ↥Λ) q (fun _ => d)
-      ∀ (pre : (k : ℕ) → Config k (fun v => Fin (n v)) → ℂ)
-        (k : ℕ), 0 < k → pre k ≠ 0 → ‖WithLp.toLp 2 (pre k)‖ ≤ 1 →
-      symProj (copyPerm ((v : ↥Λ ⊕ Bool) → Fin (n v)) k) *ᵥ pre k = pre k →
-      ∀ (ell : IrrepLabel (Equiv.Perm (Fin k))) (Sent ε : ℝ),
-      let β := fun _ : ↥Λ => Fin q
-      let ι₀ := addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d)
-      let e := augmentedReplicaConfigurationEquiv (V := ↥Λ) q d k
-      labelProj (subsystemPerm k ι₀ {some none}) ell *ᵥ (pre k ∘ e) = pre k ∘ e →
-      labelProj (subsystemPerm k ι₀ {none}) ell *ᵥ (pre k ∘ e) = pre k ∘ e →
-      2 * (k : ℝ) * Sent - ε ≤ Real.log ell.dim + Real.log ell.dim →
-      let r := Real.log ((k : ℝ) + 1) + c * Real.log ((k : ℝ) + 2) + a * ε
-      let remainder := ((Kband : ℝ) / 2 * (2 * |r| + Cf * Real.log ((k : ℝ) + 2) +
-        2 * Real.log 2 + Real.log (3 / 2))) / (k : ℝ)
-      let lower := fun (Nsq μ : ℝ) =>
-        0 < Nsq ∧ 0 ≤ (μ - e₀) / gap ∧
-          ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
-            4 * Sent - 6 * (τ * Real.log (d : ℝ) + Real.binEntropy τ / a) -
-              3 * (((μ - e₀) / gap) / τ) * max 0 (2 * Sent) - remainder ≤
-                -Real.log Nsq / (k : ℝ)
-      ∀ (s : Fin Horizon) (p : ℝ),
-        let Dfill := S.actualFillData hm hM s.val
-        let Dcharge := S.actualChargeData hm hM s.val
-        (‖WithLp.toLp 2
-            (Transport.filteredVector (Dfill.rootPath n (a / 2) k p) (pre k))‖ = 1 ∧
-          lower (Transport.filteredNormSq (Dfill.rootPath n (a / 2) k p) (pre k))
-            ((S.actualFillScanRound hm hM s.val n
-              (S.actualEnergyTerms h Ω J Δ L (fun _ => d)) a pre).meanEnergy k p)) ∧
-        (‖WithLp.toLp 2
-            (Transport.filteredVector (Dcharge.rootPath n (a / 2) k p) (pre k))‖ = 1 ∧
-          lower (Transport.filteredNormSq (Dcharge.rootPath n (a / 2) k p) (pre k))
-            ((S.actualChargeScanRound hm hM s.val n
-              (S.actualEnergyTerms h Ω J Δ L (fun _ => d)) a pre).meanEnergy k p)) := by
-  have hKpos : (0 : ℝ) < Kband := by
-    exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 8) hKband)
-  have ha : 0 < (4 : ℝ) / Kband := div_pos (by norm_num) hKpos
-  have haSmall : (4 : ℝ) / Kband ≤ 1 / 2 := (div_le_iff₀ hKpos).mpr (by
-    have hK8 : (8 : ℝ) ≤ Kband := by exact_mod_cast hKband
-    linarith)
-  simpa only [div_mul_cancel₀ (4 : ℝ) (ne_of_gt hKpos),
-    div_self (by norm_num : (4 : ℝ) ≠ 0), _root_.one_mul] using
-    exists_actualScan_rough_lower_norm_of_weight (Λ := Λ) (q := q) (d := d)
-      (R := R) (J := J) Kband (4 / (Kband : ℝ)) ha haSmall
-
-open Classical in
 /-- The same supplied physical prevector and labels satisfy the rough lower
 comparison at every actual fill and charge point, with a common vanishing remainder.
 Source: area-law manuscript, 07-comparators.tex, lines 97--169, 255--281 and
@@ -631,72 +559,6 @@ theorem exists_actualScan_suppliedPrevector_rough_lower_of_weight
       pre k hk hprenonzero hprenorm hsym
       (ell k) Sent (labelDimensionDefect ell Sent k) hC hR
       (labelDimensionDefect_label_bound ell Sent k).right s p
-
-open Classical in
-/-- The coefficient-three rough lower estimate for the same supplied physical
-sequence, with a vanishing replica remainder common to every actual round and
-interpolation. The polynomial constants are chosen before the scanner and state.
-Source: `07-comparators.tex`, lines 130--169, 255--281 and 585--651;
-`08-scanner.tex`, lines 400--474 and 755--769, adc7f124. -/
-theorem exists_actualScan_suppliedPrevector_rough_lower
-    {Λ : Finset (ℤ × ℤ)} {q d R : ℕ} {J : ℝ} [NeZero q] [NeZero d]
-    [LinearOrder (AdmissibleSupport Λ R)] (Kband : ℕ) (hKband : 8 ≤ Kband) :
-    ∃ c Cf : ℝ, 0 ≤ c ∧ 0 ≤ Cf ∧
-      ∀ (S : CollarScan ↥Λ (AdmissibleSupport Λ R)), S.K = Kband →
-      ∀ (hm : 0 < S.m) (hM : 0 < S.M)
-        (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (Δ : ℝ) (L : ℕ)
-        (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (e₀ gap : ℝ),
-      ‖Ωt‖ = 1 →
-      ((∑ i, S.truncatedEnergyTerm h Ω J Δ L i) - (e₀ : ℂ) • 1 -
-        (gap : ℂ) • (1 - vecMulVec Ωt.ofLp (star Ωt.ofLp))).PosSemidef →
-      0 < gap →
-      ∀ (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (Sent : ℝ),
-      (∀ k : ℕ, 0 < k →
-        let β := fun _ : ↥Λ => Fin q
-        let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
-          globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
-        ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) →
-      Asymptotics.IsLittleO atTop
-        (fun k : ℕ => Real.log (ell k).dim - (k : ℝ) * Sent)
-        (fun k : ℕ => (k : ℝ)) →
-      let a := 4 / (Kband : ℝ)
-      let _β := fun _ : ↥Λ => Fin q
-      let n := augmentedDimensions (V := ↥Λ) q (fun _ => d)
-      let pre : (k : ℕ) → Config k (fun v => Fin (n v)) → ℂ := fun k =>
-        replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-      Tendsto (roughLowerRemainder Kband c Cf ell Sent) atTop (𝓝 0) ∧
-      ∀ k : ℕ, 0 < k → ∀ (s : Fin (S.n * S.m)) (p : ℝ),
-        let lower := fun (Nsq μ : ℝ) =>
-          0 < Nsq ∧ 0 ≤ (μ - e₀) / gap ∧
-            ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
-              4 * Sent - 6 * (τ * Real.log (d : ℝ) + Real.binEntropy τ / a) -
-                3 * (((μ - e₀) / gap) / τ) * max 0 (2 * Sent) -
-                  roughLowerRemainder Kband c Cf ell Sent k ≤
-                    -Real.log Nsq / (k : ℝ)
-        let Dfill := S.actualFillData hm hM s.val
-        let Dcharge := S.actualChargeData hm hM s.val
-        (‖WithLp.toLp 2
-            (Transport.filteredVector (Dfill.rootPath n (a / 2) k p) (pre k))‖ = 1 ∧
-          lower (Transport.filteredNormSq (Dfill.rootPath n (a / 2) k p) (pre k))
-            ((S.actualFillScanRound hm hM s.val n
-              (S.actualEnergyTerms h Ω J Δ L (fun _ => d)) a pre).meanEnergy k p)) ∧
-        (‖WithLp.toLp 2
-            (Transport.filteredVector (Dcharge.rootPath n (a / 2) k p) (pre k))‖ = 1 ∧
-          lower (Transport.filteredNormSq (Dcharge.rootPath n (a / 2) k p) (pre k))
-            ((S.actualChargeScanRound hm hM s.val n
-              (S.actualEnergyTerms h Ω J Δ L (fun _ => d)) a pre).meanEnergy k p)) := by
-  have hKpos : (0 : ℝ) < Kband := by
-    exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 8) hKband)
-  simpa only [roughLowerRemainder, roughLowerRemainderAtWeight,
-    div_mul_cancel₀ (4 : ℝ) (ne_of_gt hKpos),
-    div_self (by norm_num : (4 : ℝ) ≠ 0), _root_.one_mul] using!
-    exists_actualScan_suppliedPrevector_rough_lower_of_weight
-      (Λ := Λ) (q := q) (d := d) (R := R) (J := J) Kband (4 / (Kband : ℝ))
-      (div_pos (by norm_num) hKpos)
-      ((div_le_iff₀ hKpos).mpr (by
-        have hK8 : (8 : ℝ) ≤ Kband := by exact_mod_cast hKband
-        linarith))
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 

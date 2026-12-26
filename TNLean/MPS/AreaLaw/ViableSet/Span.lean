@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Bond dimensions in the span of a viable set
@@ -17,6 +19,8 @@ Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim `c:2
 520–527. This is the finite-span estimate used there, with the library's existing bond
 convention; it does not construct the size-trimming set.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 
@@ -81,7 +85,7 @@ theorem exists_orthonormal_isLeftOpenMPS_span_finset
     {L q k b : ℕ} (S : Finset (LeftBlockVector L q k))
     (hS : ∀ w ∈ S, IsLeftOpenMPS b w) :
     ∃ T : Finset (LeftBlockVector L q k),
-      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.1) ∧
+      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       ∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v := by

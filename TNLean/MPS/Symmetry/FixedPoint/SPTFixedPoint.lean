@@ -3,14 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import QICLean.Analysis.Cohomology.TwistedRegularProjective
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # SPT fixed points: the zero-correlation-length MPS of a projective representation
@@ -44,24 +49,22 @@ transfer map is not of rank one for nontrivial `G`.  The construction here is th
 dimer fixed point that the printed claims describe; documented in
 `docs/paper-gaps/rmp_spt_fixed_point_tensor.tex`.
 
-**From a cocycle alone.** The source starts from a 2-cocycle `ω`, while
-`sptFixedPointAction`, `twistedTensor_sptFixedPointTensor`,
-`sptFixedPointTensor_isOnSiteSymmetricUpToCharacter`, `cohomologousTo_of_sptFixedPointTensor` and
-`exists_virtualRep_sptFixedPointTensor` take a projective representation `ρ` as input.
-For finite `G`, `exists_unitary_sptFixedPoint_of_isCocycle` supplies `ρ` from `ω`: the
-twisted regular representation on `ℂ^G` is unitary, with factor system the pointwise
-phase `ω / |ω|`, which is cohomologous to `ω`, and the resulting fixed point realizes that class.
-The earlier restriction to a supplied representation is recorded as resolved in
+**From a cocycle alone.** The source starts from a 2-cocycle `ω`, while `sptFixedPointAction`,
+`twistedTensor_sptFixedPointTensor`, `sptFixedPointTensor_isOnSiteSymmetricUpToCharacter`,
+`cohomologousTo_of_sptFixedPointTensor` and `exists_virtualRep_sptFixedPointTensor` take a
+projective representation `ρ` as input. For finite `G`,
+`exists_unitary_sptFixedPoint_of_isCocycle` supplies `ρ` from `ω`: the twisted regular
+representation on `ℂ^G` is unitary, with factor system the pointwise phase `ω / |ω|`, which is
+cohomologous to `ω`, and the resulting fixed point realizes that class. See
 `docs/paper-gaps/rmp_spt_fixed_point_supplied_representation.tex`.
 
-The character restriction formerly recorded in
-`docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex` is resolved: the physical symmetry
-and the virtual cocycle class are proved for every character. Unitarity of the physical action
+The physical symmetry and the virtual cocycle class are proved for every character; see
+`docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`. Unitarity of the physical action
 for a general group requires a unit-modulus character; for a finite group this follows from
 finite order and is derived inside the realization theorem.
 
 **Mixed symmetries.** This module is the linear on-site specialization. The
-extension in `TNLean.MPS.Symmetry.MixedSPTFixedPoint` treats time reversal and
+extension in `TNLean.MPS.Symmetry.FixedPoint.MixedSPTFixedPoint` treats time reversal and
 reflection, the distinct phase and virtual conjugation parities, and actual
 `U(1)`-valued Mathlib cohomology classes. It reuses this module's corrected
 injective dimer tensor and rank-one transfer map. See
@@ -92,6 +95,8 @@ injective dimer tensor and rank-one transfer map. See
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -168,7 +173,7 @@ theorem sptFixedPointTensor_isTransferIdempotent :
   rcases eq_or_ne D 0 with rfl | hD
   · ext X : 1; exact Subsingleton.elim _ _
   ext X : 1
-  simp only [Module.End.mul_apply, transferMap_sptFixedPointTensor, Matrix.trace_smul,
+  simp only [mul_apply_eq_comp, transferMap_sptFixedPointTensor, Matrix.trace_smul,
     Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
   congr 1
   field_simp
@@ -195,17 +200,9 @@ the matrix units.  Source: arXiv:2011.12127, §III.A
 (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1157), the fixed point whose
 transfer matrix is a rank-one projector. -/
 theorem sptFixedPointTensor_isInjective [NeZero D] :
-    Kraus.IsInjective (sptFixedPointTensor D) := by
-  classical
-  have hc : sptScale D ≠ 0 := sptScale_ne_zero
-  refine Submodule.eq_top_of_forall_single_mem _ fun a b => ?_
-  have hmem : sptFixedPointTensor D (finProdFinEquiv (a, b)) ∈
-      Submodule.span ℂ (Set.range (sptFixedPointTensor D)) := Submodule.subset_span ⟨_, rfl⟩
-  have := Submodule.smul_mem _ (sptScale D)⁻¹ hmem
-  rw [show sptFixedPointTensor D (finProdFinEquiv (a, b)) =
-      sptScale D • Matrix.single a b 1 by simp [sptFixedPointTensor], smul_smul,
-    inv_mul_cancel₀ hc, one_smul] at this
-  exact this
+    Kraus.IsInjective (sptFixedPointTensor D) :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun a b =>
+    ⟨finProdFinEquiv (a, b), sptScale D, sptScale_ne_zero, by simp [sptFixedPointTensor]⟩
 
 /-- **The fixed-point tensor is normal.**  Source: arXiv:2011.12127, §III.A
 (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1157). -/
@@ -363,7 +360,7 @@ theorem cohomologousTo_of_sptFixedPointTensor [NeZero D]
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ' (NeZero.pos D))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ (NeZero.pos D))) := by
-  refine cohomologousTo_of_isInjective _ sptFixedPointTensor_isInjective
+  refine cohomologousTo_of_isNormal _ sptFixedPointTensor_isInjective.isNormal
     (sptFixedPointAction ρ 1) (Nat.pos_of_ne_zero (NeZero.ne D))
     (ρ₁ := ρ) (ρ₂ := ρ')
     (fun g i => by simpa using twistedTensor_sptFixedPointTensor ρ 1 g i) ?_

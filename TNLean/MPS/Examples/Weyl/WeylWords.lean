@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Examples.Weyl.Charges
+public import TNLean.MPS.Tensor
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import QICLean.Channel.Twirl.WeylTwirl
-import QICLean.Kraus.Word
-import TNLean.MPS.Examples.Weyl.Charges
-import TNLean.MPS.Tensor
 
 /-!
 # Fifth-root Weyl words with an exceptional central degree
@@ -20,6 +23,8 @@ all periodic local constraints remains a separate obligation.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880.
 See `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators
@@ -50,16 +55,15 @@ theorem rootCharacter_mul {ζ : ℂ} (hζ : ζ ^ 5 = 1) (a b : ZMod 5) :
 theorem rootCharacter_ne_zero {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5) (a : ZMod 5) :
     rootCharacter ζ a ≠ 0 := pow_ne_zero _ (hζ.ne_zero (by decide))
 
-/-- Primitivity makes the character faithful. -/
+/-- Primitivity makes the character injective. -/
+theorem rootCharacter_injective {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5) :
+    Function.Injective (rootCharacter ζ) := fun a b h ↦
+  ZMod.val_injective 5 (hζ.pow_inj (ZMod.val_lt a) (ZMod.val_lt b) h)
+
+/-- A character value is one only at the zero residue. -/
 theorem rootCharacter_eq_one_iff {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5) (a : ZMod 5) :
     rootCharacter ζ a = 1 ↔ a = 0 := by
-  constructor
-  · intro h
-    apply ZMod.val_injective 5
-    exact hζ.pow_inj (ZMod.val_lt a) (ZMod.val_lt (0 : ZMod 5))
-      (by simpa only [rootCharacter, ZMod.val_zero, pow_zero] using h)
-  · rintro rfl
-    exact rootCharacter_zero ζ
+  rw [← rootCharacter_zero ζ, (rootCharacter_injective hζ).eq_iff]
 
 /-- The charged matrix: its nonzero entry in row i lies in column i-v. -/
 noncomputable def chargedWeyl (ζ : ℂ) (u v : ZMod 5) :
@@ -89,9 +93,6 @@ theorem chargedWeyl_mul {ζ : ℂ} (hζ : ζ ^ 5 = 1) (a b c d : ZMod 5) :
   · intro h
     exact (h (Finset.mem_univ _)).elim
 
-/-- The three physical letters carry the three cyclic Weyl charges. -/
-def letterCharge : Fin 3 → ZMod 5 × ZMod 5 := ![(1, 0), (0, 1), (-1, -1)]
-
 /-- The third generator is the inverse of the product of the first two. -/
 def letterPhase : Fin 3 → ZMod 5 := ![0, 0, -1]
 
@@ -99,12 +100,6 @@ def letterPhase : Fin 3 → ZMod 5 := ![0, 0, -1]
 noncomputable def threeLetterTensor (ζ : ℂ) : MPSTensor 3 5 :=
   fun i ↦ rootCharacter ζ (letterPhase i) •
     chargedWeyl ζ (letterCharge i).1 (letterCharge i).2
-
-/-- Charge addition agrees with the letter counts. -/
-theorem wordCharge_cons (i : Fin 3) (w : List (Fin 3)) :
-    wordCharge (i :: w) = letterCharge i + wordCharge w := by
-  fin_cases i <;> apply Prod.ext <;>
-    simp [wordCharge, countCharge, letterCharge] <;> ring
 
 /-- The exact scalar exponent produced by multiplying a word. -/
 def wordPhase : List (Fin 3) → ZMod 5

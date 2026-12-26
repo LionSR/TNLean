@@ -3,36 +3,38 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBS
-import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-import TNLean.MPS.Examples.PVBS.PVBSCriticalGap
-import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
-import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
-import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
-import TNLean.MPS.Examples.PVBS.PVBSLocalization
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
-import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
-import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
-import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
-import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
-import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
-import TNLean.MPS.Examples.PVBS.WState
-import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
-import TNLean.MPS.Examples.PVBS.WStatePeriodic
-import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.PVBS.PVBSOpenOneParticle
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
+public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
+public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+public import TNLean.MPS.Examples.PVBS.PVBSLocalization
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
+public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+public import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
+public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
+public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
+public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+public import TNLean.MPS.Examples.PVBS.WStatePeriodic
+public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
 
 /-!
 # Product vacua with boundary states and the W state
@@ -55,8 +57,9 @@ open-chain phase-diagram dichotomy via Nachtergaele's martingale method and zero
 reduction, and the general multi-species periodic zero-parameter elimination, exact periodic vacuum
 uniqueness for all `N > n`, uniform multi-particle periodic spectral gap across all `N ≥ 2`, and
 complete periodic phase-diagram dichotomy for every `n`, every admissible exchange phase `η`, and
-every `q : Fin n → ℂ`; only the conjectured exact thermodynamic gap value
-`min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` for `n ≥ 2` remains a recorded scope restriction). For the W
+every `q : Fin n → ℂ`; the conjectured gap value `min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` is exact on
+long rings and false on open chains for `n ≥ 2`, `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`).
+For the W
 state they prove the
 open-boundary representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
 lines 2348–2362), and the bond-dimension bounds of arXiv:quant-ph/0608197, lines 2182–2225, with

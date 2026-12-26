@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Injectivity
+module
+
+public import TNLean.MPS.Tensor.Physical.TensorProduct
+public import Mathlib.RingTheory.MatrixAlgebra
 import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-import TNLean.MPS.Tensor.Physical.TensorProduct
 
 /-!
 # Homogeneous word spans of independent tensor products
@@ -16,10 +18,10 @@ Consequently, simultaneous full homogeneous word spans imply a full word span
 for the product tensor.  Two eventual full-span witnesses meet at the common
 positive length `N_A * N_B`.
 
-This is project infrastructure for the sentence "The case of tensoring is
+This is an auxiliary step for the sentence "The case of tensoring is
 trivial" in arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--845;
 the paper does not state a separate normality theorem here.  The tensors to
-which this infrastructure is applied are the retained normal blocks of
+which it is applied are the retained normal blocks of
 arXiv:1606.00608, equation `II_CF1`, lines 214--245.
 
 ## Main statements
@@ -40,6 +42,8 @@ arXiv:1606.00608, equation `II_CF1`, lines 214--245.
   Renormalization Fixed Points and Boundary Theories*, arXiv:1606.00608.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace MPSTensor
@@ -59,7 +63,7 @@ Writing `S_N(A)` for the span of the length-`N` words of `A`, the statement is
 where `κ` is Mathlib's matrix Kronecker linear equivalence and
 `π_{D,E}` is the standard finite-product coordinate bijection.
 
-This is infrastructure for arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
+This is an auxiliary step for arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
 lines 824--845, rather than a separately stated theorem of that paper.  Its
 homogeneous-word route supplies the project's algebraic-normality input for
 the retained blocks described around arXiv:1606.00608, equation `II_CF1`,
@@ -134,7 +138,7 @@ If `S_{N_A}(A)` and `S_{N_B}(B)` are full at positive lengths `N_A` and
   S_{N_A N_B}(B)=\operatorname{Mat}_E(\mathbb C).
 \]
 The paired-span theorem at this common length gives a full product matrix
-algebra.  This is project infrastructure for arXiv:1703.09188, proof of
+algebra.  This is an auxiliary step for arXiv:1703.09188, proof of
 Theorem `IndexTh` (ii), lines 824--845, not a separate paper theorem. -/
 theorem isNormal_tensorProduct [Finite α] [Finite β]
     (A : MPTensor α (Fin D)) (B : MPTensor β (Fin E))

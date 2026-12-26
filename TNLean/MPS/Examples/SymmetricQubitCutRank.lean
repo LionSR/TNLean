@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.InformationTheory.Hamming
-public import Mathlib.Algebra.BigOperators.Fin
-public import TNLean.Algebra.FiniteHankelRank
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import TNLean.Algebra.FiniteHankelRank
 
 /-!
 # Cut rank of symmetric qubit tensors
@@ -44,7 +44,8 @@ theorem rank_symmetricCutMatrix_le_of_contraction {a b k : ℕ}
     (s : ℕ → K) (p : Fin (k + 1) → K) (hp : ∃ d, p d ≠ 0)
     (h : ∀ t, t + k ≤ a + b → ∑ d, p d * s (t + d.val) = 0) :
     (symmetricCutMatrix a b s).rank ≤ k := by
-  have hr := (weightHankel a b s).rank_submatrix_le (@weightIndex a) (@weightIndex b)
+  have hr := (weightHankel a b s).rank_submatrix_le_of_finite_width (@weightIndex a)
+    (@weightIndex b)
   exact hr.trans (rank_weightHankel_le_of_contraction s p hp h)
 
 /-- Contraction of a two-site bra against the symmetric tensor, with the other

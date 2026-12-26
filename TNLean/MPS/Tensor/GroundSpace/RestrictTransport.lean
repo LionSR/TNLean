@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Arithmetic transport for open-chain restriction maps
@@ -40,6 +41,8 @@ equal cannot be compared directly. The canonical solution is to reindex via
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 2049--2094
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -88,10 +91,10 @@ omit [DecidableEq α] [Fintype α] in
 /-- Transport `contiguousRestrictₗ` across an equality of window lengths
 \(M = M'\). -/
 theorem contiguousRestrictₗ_reindex_window
-    {N : ℕ} {s M M' : ℕ} (hM : M = M') (hsM : s + M ≤ N) (hsM' : s + M' ≤ N)
+    {N : ℕ} {s M M' : ℕ} (hM : M = M') (hsM' : s + M' ≤ N)
     (τ : Fin N → α) (ψ : NSiteSpace α N) :
-    reindexSites hM (contiguousRestrictₗ s M hsM τ ψ) =
-      contiguousRestrictₗ s M' hsM' τ ψ := by
+    reindexSites hM (contiguousRestrictₗ s M τ ψ) =
+      contiguousRestrictₗ s M' τ ψ := by
   subst hM; rfl
 
 omit [DecidableEq α] [Fintype α] in
@@ -99,10 +102,10 @@ omit [DecidableEq α] [Fintype α] in
 contiguous \(L\)-window that starts at \(s + K\), with the fixed prefix inserted into
 the outside configuration. -/
 theorem tailRestrictₗ_contiguousRestrictₗ
-    {N s K L : ℕ} (hsKL : s + (K + L) ≤ N)
+    {N s K L : ℕ}
     (u : Fin K → α) (τ : Fin N → α) (ψ : NSiteSpace α N) :
-    tailRestrictₗ u (contiguousRestrictₗ s (K + L) hsKL τ ψ) =
-      contiguousRestrictₗ (s + K) L (by omega)
+    tailRestrictₗ u (contiguousRestrictₗ s (K + L) τ ψ) =
+      contiguousRestrictₗ (s + K) L
         (fun k => if h : s ≤ k.val ∧ k.val < s + K
           then u ⟨k.val - s, by omega⟩ else τ k) ψ := by
   ext σ

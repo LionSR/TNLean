@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellColouredGeneration
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellColouredGeneration
 
 /-!
 # The recursion of coloured partitions of a cell
@@ -37,6 +39,8 @@ The recursion iterates `Generation.next` (`gen`). This module records:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (integerPoint)
 

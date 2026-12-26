@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+module
+
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Canonical projectors of a Hayashi--Markov decomposition
@@ -30,6 +32,8 @@ lines 1364--1368.  Their resolution of the identity is recalled at lines
 * `MPOTensor.EtaStructure.sectorProjection_mul_eq_zero`
 * `MPOTensor.EtaStructure.sum_sectorProjection`
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -87,7 +91,8 @@ private theorem sum_coordinateSectorProjection (hη : EtaStructure rho) :
   · simp [Matrix.sum_apply, coordinateSectorProjection, Matrix.blockProjection,
       Matrix.blockDiagonal'_apply_ne _ _ _ hij, hij]
 
-private noncomputable def basisSectorProjection (hη : EtaStructure rho)
+/-- The projection onto sector `k` in the original basis. -/
+noncomputable def basisSectorProjection (hη : EtaStructure rho)
     (k : Fin hη.m) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.reindex hη.decompB.symm hη.decompB.symm
     (hη.coordinateSectorProjection k)
@@ -107,32 +112,8 @@ private theorem basisSectorProjection_isStarProjection
   rw [isStarProjection_iff']
   obtain ⟨hidem, hstar⟩ :=
     (isStarProjection_iff'.mp (coordinateSectorProjection_isStarProjection hη k))
-  constructor
-  · change
-      Matrix.reindex hη.decompB.symm hη.decompB.symm
-          (hη.coordinateSectorProjection k) *
-        Matrix.reindex hη.decompB.symm hη.decompB.symm
-          (hη.coordinateSectorProjection k) =
-      Matrix.reindex hη.decompB.symm hη.decompB.symm
-          (hη.coordinateSectorProjection k)
-    calc
-      _ = Matrix.reindex hη.decompB.symm hη.decompB.symm
-          (hη.coordinateSectorProjection k * hη.coordinateSectorProjection k) := by
-        simpa only [Matrix.coe_reindexLinearEquiv] using
-          (Matrix.reindexLinearEquiv_mul (R := ℂ) (A := ℂ)
-            hη.decompB.symm hη.decompB.symm hη.decompB.symm
-            (hη.coordinateSectorProjection k) (hη.coordinateSectorProjection k))
-      _ = _ := congrArg
-        (Matrix.reindex hη.decompB.symm hη.decompB.symm) hidem
-  · simp only [Matrix.star_eq_conjTranspose]
-    change
-      (Matrix.reindex hη.decompB.symm hη.decompB.symm
-        (hη.coordinateSectorProjection k))ᴴ =
-      Matrix.reindex hη.decompB.symm hη.decompB.symm
-        (hη.coordinateSectorProjection k)
-    rw [Matrix.conjTranspose_reindex]
-    simpa only [Matrix.star_eq_conjTranspose] using congrArg
-      (Matrix.reindex hη.decompB.symm hη.decompB.symm) hstar
+  exact ⟨(Matrix.reindex_mul _ _ _).symm.trans (congrArg (Matrix.reindex _ _) hidem),
+    (Matrix.conjTranspose_reindex _ _ _).trans (congrArg (Matrix.reindex _ _) hstar)⟩
 
 /-- The projector $Q_k$ onto the $k$-th Markov summand, transported to the
 original middle-site basis.  If $E_k$ is the coordinate block projection,
@@ -204,12 +185,8 @@ theorem sectorProjection_mul_mul_sectorProjection_eq_zero_of_block
   let U : Matrix (Fin d) (Fin d) ℂ := hη.U_B
   let E (q : Fin hη.m) := basisSectorProjection hη q
   have hcoord : E k * (U * X * Uᴴ) * E l = 0 := by
-    apply (Matrix.reindexLinearEquiv (R := ℂ) (A := ℂ)
-      hη.decompB hη.decompB).injective
-    rw [map_zero, ← Matrix.reindexLinearEquiv_mul ℂ ℂ
-      hη.decompB hη.decompB hη.decompB,
-      ← Matrix.reindexLinearEquiv_mul ℂ ℂ
-        hη.decompB hη.decompB hη.decompB]
+    apply (Matrix.reindex hη.decompB hη.decompB).injective
+    rw [Matrix.reindex_mul, Matrix.reindex_mul]
     simpa [E, basisSectorProjection, coordinateSectorProjection,
       Matrix.reindex_apply] using
       (Matrix.blockProjection_mul_mul_blockProjection_eq_zero

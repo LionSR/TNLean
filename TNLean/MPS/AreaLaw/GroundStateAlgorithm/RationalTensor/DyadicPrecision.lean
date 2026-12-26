@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Nat.Log
 
 /-!
 # Bit bounds for dyadic tensor approximation
@@ -13,6 +16,8 @@ logarithm enters the dyadic precision. Bounding the physical dimension, bond
 dimension and inverse target error by powers of two gives an explicit linear
 bound for the precision exponent.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

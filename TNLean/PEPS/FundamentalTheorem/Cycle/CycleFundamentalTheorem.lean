@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 
 /-!
@@ -24,7 +28,7 @@ graph over `Fin n`: each vertex carries one tensor with two virtual legs (the
 two incident bonds) and the closed-chain state coefficient is the cyclic
 trace of the matrix product.  The corollary's per-bond gauges `Z_i` are the
 per-edge gauges of the graph-level gauge equivalence, and its blocks of `L`
-consecutive sites are the arcs of `TNLean/PEPS/CycleArcRegion.lean`.
+consecutive sites are the arcs of `TNLean/PEPS/Graph/Region/CycleArcRegion.lean`.
 
 The hypotheses beyond the source's wording carry over from the general
 theorem and are documented there and in
@@ -49,21 +53,20 @@ their Fundamental Theorem (from arXiv:1606.00608) produces one global
 similarity.  The present corollary is a different statement, at a *fixed*
 chain length `n` with site-dependent tensors and one gauge per bond, and is
 obtained from the PEPS theorem rather than from the transfer-matrix route of
-the MPS chapters.  A dictionary between site-independent `MPSTensor` families
-and cycle-graph tensors would let the fixed-length statement be compared with
-the all-lengths one; it is not part of this file.  The source's second
-corollary (the translation-invariant form with a single gauge `Z` and a root
-of unity `λ`, lines 1624--1661) is likewise not delivered here: the
-development's translation-invariant setting is the torus
-(`fundamentalTheorem_normalTorusPEPS_unconditional`).
+the MPS chapters.  The same corollary at `n ≥ 2L + 1`, for chains of matrix tensors,
+is `fundamentalTheorem_varyingNormalMPSChain_of_overlap`, and the source's
+translation-invariant corollary (lines 1624--1661) is
+`fundamentalTheorem_normalMPS_translationInvariant`.
 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, first corollary after the theorem labelled `normal`, lines
+  Section 4, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -71,21 +74,6 @@ open scoped Matrix
 
 namespace TNLean
 namespace PEPS
-
-/-! ### Union closure for the shared predicate -/
-
-/-- Union closure for the conjunction of two region-injectivity predicates,
-from union closure of each.
-
-Source: arXiv:1804.04964, Section 3, Lemma labelled `injective_union`, lines
-1322--1404 of `Papers/1804.04964/paper_normal.tex`, applied to each of the
-two tensors over the shared regions. -/
-theorem regionInjectivityUnionClosure_pair {V : Type*} [DecidableEq V]
-    {κ κ' : RegionInjectivityData V}
-    (h : RegionInjectivityUnionClosure κ) (h' : RegionInjectivityUnionClosure κ') :
-    RegionInjectivityUnionClosure (regionInjectivityDataPair κ κ') where
-  union_injective hA hB :=
-    ⟨h.union_injective hA.1 hB.1, h'.union_injective hA.2 hB.2⟩
 
 /-! ### Normal MPS on a closed chain -/
 
@@ -97,7 +85,7 @@ source corollary; the arc field is the region-family hypothesis
 
 The field `bondDim_pos` is the nonzero virtual-space convention of the module docstring.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem labelled `normal`,
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem labelled `normal`,
 lines 1597--1598 of `Papers/1804.04964/paper_normal.tex` ("two normal MPS on `n ≥ 3L` sites
 with the property that blocking any `L` consecutive sites results in an injective tensor"). -/
 structure IsNormalCycleArcMPS {n d : ℕ} (L : ℕ) (A : Tensor (SimpleGraph.cycleGraph n) d) :
@@ -112,7 +100,7 @@ structure IsNormalCycleArcMPS {n d : ℕ} (L : ℕ) (A : Tensor (SimpleGraph.cyc
 of `n ≥ 3L` sites: the arc blocking of the cycle, injective for both tensors, together with
 the nonzero bond spaces of both.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem labelled `normal`,
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem labelled `normal`,
 lines 1597--1622 of `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def IsNormalCycleArcMPS.pairHypotheses {n d L : ℕ}
     {A B : Tensor (SimpleGraph.cycleGraph n) d}
@@ -133,7 +121,7 @@ noncomputable def IsNormalCycleArcMPS.pairHypotheses {n d L : ℕ}
 /-! ### The corollary for normal MPS on a closed chain -/
 
 /-- **Fundamental Theorem for normal MPS on a closed chain**
-(arXiv:1804.04964, Section 3, first corollary after the theorem labelled
+(arXiv:1804.04964, Section 4, first corollary after the theorem labelled
 `normal`).
 
 Two MPS on the closed chain of `n ≥ 3L` sites — tensors on the cycle graph
@@ -159,24 +147,24 @@ spaces are the field `bondDim_pos` of `IsNormalCycleArcMPS`, the convention of t
 module docstring (`docs/paper-gaps/peps_injective_ft_section3_route.tex`); `0 < L` is
 implicit in the source's blocking of `L` consecutive sites.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalMPS_cycle {n L d : ℕ}
     (hL : 0 < L) (hn : 3 * L ≤ n)
     (A B : Tensor (SimpleGraph.cycleGraph n) d)
     (hA : IsNormalCycleArcMPS L A) (hB : IsNormalCycleArcMPS L B)
-    (hAB : SameState A B) (hd : 0 < d) :
+    (hAB : SameState A B) :
     GaugeEquiv A B := by
   have : NeZero n := ⟨by omega⟩
   have hconn : (SimpleGraph.cycleGraph n).Connected := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     exact SimpleGraph.connected_cycleGraph_add_one
   exact fundamentalTheorem_normalPEPS A B (hA.pairHypotheses hB hL hn)
-    (fun e g => isCrossingEdge_cycleEdge_iff A hL hn e g) hAB hd hconn
+    (fun e g => isCrossingEdge_cycleEdge_iff A hL hn e g) hAB hconn
 
 /-- **Uniqueness clause of the Fundamental Theorem for normal MPS on a closed
-chain** (arXiv:1804.04964, Section 3, first corollary after the theorem
+chain** (arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`: the gauges `Z_i` are unique up to a multiplicative
 constant).
 
@@ -184,7 +172,7 @@ Two per-bond gauge families each realizing the scalar-free gauge relation of
 `fundamentalTheorem_normalMPS_cycle` are proportional at every bond.  This is
 the general uniqueness clause instantiated on the cycle blocking.
 
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
+Source: arXiv:1804.04964, Section 4, first corollary after the theorem
 labelled `normal`, lines 1585--1622 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalMPS_cycle_gauge_unique {n L d : ℕ}
@@ -194,14 +182,14 @@ theorem fundamentalTheorem_normalMPS_cycle_gauge_unique {n L d : ℕ}
     (hbond : A.bondDim = B.bondDim)
     (X X' : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin (A.bondDim e)) ℂ)
     (hX : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X v η σ)
     (hX' : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X' v η σ)
     (e : Edge (SimpleGraph.cycleGraph n)) :
     ∃ c : ℂˣ, (X' e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) =

@@ -1,13 +1,15 @@
 \section{Shared boundaries of belt runs with primary regions and other belt runs}
 \label{sec:area_law_belt_run_interfaces}
 
-The local perimeter labels in \cite[Section~11]{OpenAI2026AreaLaw}
-determine the family labels along positive-length shared boundary segments
-between the resulting regions.
+Runs that share a boundary segment of positive length have opposite labels (\cite[Section~11]{OpenAI2026AreaLaw}).
+\begin{tntensors}
+    \tndefine{\triangles}[2]{ : face, orange \face (#1,3), (#1+3,3), (#1+1.5,1.5) \\ : face, orange \face (#1,0), (#1+3,0), (#1+1.5,1.5) \\ : face, blue \face (#1+3,0), (#1+3,3), (#1+1.5,1.5) \\
+        : face, #2 \face (#1,0), (#1,3), (#1+1.5,1.5) }
+    \tndefine{\cell}[1]{ \wire (#1,0), (#1+3,0), (#1+3,3), (#1,3), (#1,0) }
+\end{tntensors}
 
 % Source: 10-geometry.tex, prop:two-families, lines 212--218 and 299--323,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These interface results do not assemble the global two-family partition.
 
 \begin{lemma}[A belt run meets a retained primary with opposite label]
     \label{thm:area_law_belt_run_primary_interface}
@@ -22,20 +24,19 @@ between the resulting regions.
     the run region of $R$ and the primary birth region of index $J$ at
     layer $h$. Then $J$ is a retained primary index at layer $h$, and every
     triangle of $R$ has label $h+1\ne h\pmod2$.
+    For $h$ even, with label $0$ blue, label $1$ orange and the fine cells of the primary region dashed,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, blue, pale \face (-3,3)..(6,6) \\ \triangles{0}{orange} \\ \wire (3*x,3), (3*x,6) : dashes, gray \for x=0..1 \\ \cell{0} \\ \wire (3,0), (1.5,1.5), (3,3) \\ \wire (.6,3), (2.4,3) : red, heavy \\ : point, red, size=.3 \at (1.5+.9*s,3) \for s=-1,1 \\
+            u : text \at (2.4,3.5) \\ v : text \at (.6,3.5) \\ R : text \at (.9,1.5) \\ h+1 : text \at (1.5,.5) \\ h : text \at (1.5,4.6) \\ "primary region $J$" : note, right \on (6,4.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_fine_cell_cover,thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_nonbelt_color,thm:area_law_fan_run_color}
-    By the primary fine-cell cover, the primary birth region is a finite
-    union of closed non-belt fine cells of layer $h$, and the run region
-    is the finite union of the fan triangles in $R$. Since $[u,v]$ is
-    infinite, at least one triangle $P_e$ of $R$ and one closed non-belt
-    fine cell of layer $h$ with pitch index $J$ share two distinct points.
-    Because a belt cell cannot coincide with a non-belt cell, the two cells
-    have distinct layer-cell indices. The triangle-base contact lemma places
-    both common points on the elementary base of $P_e$. The non-belt contact
-    colouring rule then shows that $J$ is retained and assigns label $h+1\pmod2$
-    to $P_e$, and constancy of the label along $R$ extends this label to every
-    triangle of $R$.
+    The primary birth region is a finite union of closed non-belt fine cells of layer $h$, and the run region is the finite
+    union of its fan triangles. Since $[u,v]$ is infinite, a triangle $P_e$ of $R$ and one of these cells share two
+    distinct points. A belt cell is not a non-belt cell, so the two cells are distinct, and the triangle-base contact lemma
+    places both points on the base of $P_e$. The non-belt contact rule then shows that $J$ is retained and gives $P_e$ the
+    label $h+1\pmod2$, which is constant along $R$.
 \end{proof}
 
 \begin{lemma}[Opposite labels across a shared boundary of distinct belt cells]
@@ -43,19 +44,23 @@ between the resulting regions.
     \lean{TNLean.PEPS.AreaLaw.Geometry.beltCellFanRuns_interface_colors_ne}
     \leanok
     \uses{def:area_law_belt_fan_color,def:area_law_fan_runs}
-    Under the same hypotheses, let $R$ and $T$ be runs in belt cells of
+    Fix an origin $o$, a finite endpoint set, a width $C\ge 2$, and an
+    initial layer $k_0\ge 50{,}000{,}000$, with arbitrary residue choices
+    in every layer. Let $R$ and $T$ be runs in belt cells of
     layers $k,h\ge k_0$ with distinct layer-cell pairs $(k,z)\ne(h,w)$.
     If a nondegenerate closed segment $[u,v]$ with $u\ne v$ lies in both
     run regions, then the triangles of $R$ and the triangles of $T$ carry
     opposite labels in $\mathbb Z/2\mathbb Z$.
+    For two belt cells of one size,
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ \triangles{0}{blue} \\ \triangles{3}{orange} \\ \wire (0,0), (3,3) \\ \wire (0,3), (3,0) \\ \wire (6,0), (4.5,1.5), (6,3) \\ \cell{0} \\ \cell{3} \\ \wire (3,.6), (3,2.4) : red, heavy \\ : point, red, size=.3 \at (3,1.5+.9*s) \for s=-1,1 \\
+            u : text \at (3.3,.8) \\ v : text \at (3.3,2.2) \\ R : text \at (2.25,1.5) \\ T : text \at (4,1.5) \\ (k,z) : note, left \on (0,1.5) \\ (h,w) : note, right \on (6,1.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_other_cell_contact,thm:area_law_belt_fan_contact_colors,thm:area_law_fan_run_color,thm:area_law_cell_fan_cover}
     The infinite segment $[u,v]$ is covered by the finitely many intersections
     of a triangle in $R$ with a triangle in $T$, so some pair of triangles
-    shares two distinct points. Applying the triangle-base contact lemma in
-    both directions places those two points on the elementary bases of both
-    triangles. The belt-belt contact colouring rule assigns opposite labels
-    to the two triangles, and constancy along each run extends this to all
-    triangles of $R$ and $T$.
+    shares two distinct points. By the triangle-base contact lemma, used in both directions, these lie on the bases of both
+    triangles. The belt-belt contact rule gives the two triangles opposite labels, which are constant along $R$ and $T$.
 \end{proof}

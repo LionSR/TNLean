@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
 # Direct repaintings and resizes as changes of the protocol
@@ -35,6 +41,8 @@ as the party of a block of the root square next to the junction, which the resiz
   585–596); Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
 
+@[expose] public section
+
 open ManyBody (Config Qudits SquareLatticeVertex)
 
 noncomputable section
@@ -48,16 +56,6 @@ open EncodedFrame
 variable {k : ℕ}
 
 /-! ### Direct repaintings -/
-
-/-- The bound on the number of monomials and on the coefficient sum of the gate of a small-patch
-rewrite with `b` patches, tag counts at most `C' L ^ c'` and test exponent `60`
-(`directRepainting_step`, `resize_step`, `pointTreatment_step`).
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 572–583; Lemma 6.3 `lem:small-rewrite`,
-`05-frames.tex`, lines 188–218. -/
-abbrev rewriteGateBound (C' c' b L : ℕ) : ℕ :=
-  (C' + 1) ^ (3 * b) * (16 * b ^ 2 * (C' + 1) ^ (6 * b) + 1) ^ (2 * b) *
-    L ^ (3 * b * c' + 4 * b * (3 * b * c' + 30))
 
 variable {L q : ℕ} [NeZero q] {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {B₀ C c : ℝ}
@@ -91,22 +89,22 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hm : IsDirectRepaintingRatio K₀ ε₀ ν)
     (hL : 2 ≤ L) (hkL : L ≤ 2 ^ k) (hΩ : ‖Ω‖ = 1)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R₀ R : RepaintedSquare k) (hK : (2 : ℝ) ^ (R.1.1 : ℕ) ≤ K₀ * (D * Real.log L))
+    (R₀ R : RepaintedSquare k) (hK : (2 : ℝ) ^ (R.val.1 : ℕ) ≤ K₀ * (D * Real.log L))
     (done : Set (ℤ × ℤ)) {C' c' : ℕ} (hC : C ≤ C') (hC' : 1 ≤ C') (hcc : c ≤ c')
     (Fs : List (Frame (cellCenterPos L) q (ProtocolParty k))) :
     HasSourceBoundedChange Ω
-      (levelFrame P rank R₀ R.1.1 done
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
+      (levelFrame P rank R₀ R.val.1 done
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
         (hc.holeRadius_bounds hL (by positivity)) :: Fs)
-      (levelFrame P rank R₀ R.1.1 (insert R.1.index done)
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
+      (levelFrame P rank R₀ R.val.1 (insert R.val.index done)
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
         (hc.holeRadius_bounds hL (by positivity)) :: Fs)
-      (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.1) p}
+      (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.val) p}
         (2 * protocolPatchBound ε₀ ν)
       (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
       ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) := by
-  have hρ := hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ) with hn_def
+  have hρ := hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
   set t := D * Real.log L with ht_def
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have hs := hc.protocolSeparations hℓ
@@ -115,24 +113,26 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
     have := holeRadius_le_mul (n := n) (t := t) hc.ε₀_pos.le
     have := hc.ε₀_lt
     nlinarith
-  have hdisj : ∀ d : Set (ℤ × ℤ), ((levelVertices k R.1.1 d : Finset (ℝ × ℝ)) :
+  have hdisj : ∀ d : Set (ℤ × ℤ), ((levelVertices k R.val.1 d : Finset (ℝ × ℝ)) :
       Set (ℝ × ℝ)).Pairwise fun z z' =>
         Disjoint (suppliedPatch P _ hρ z).outer (suppliedPatch P _ hρ z').outer :=
     fun d => pairwise_disjoint_levelHoles P hρ (fun _ => le_rfl) h4
   have hu : ∀ _ : ℝ × ℝ, 0 < patchRadius ν n ∧ patchRadius ν n ≤ B₀ * Real.log L := by
     obtain ⟨-, hu, -⟩ := hs.direct n hn
     have := hs.patch_le n hK
-    exact fun _ => ⟨hu, by linarith⟩
+    exact fun _ => ⟨hu, by linarith only [hu, this]⟩
   obtain ⟨hcH, hεH, -⟩ := suppliedPatch_data hρ P hΩ hL hC hC' hcc
   obtain ⟨hcP, hεP, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
   rw [levelFrame_eq P rank R₀ (hdisj done), levelFrame_eq P rank R₀ (hdisj _),
-    guideFrame_levelLabels_labelParty_eq hkL R.2 (isDisplacedReading_levelGuide _ done) R₀ R
+    guideFrame_levelLabels_labelParty_eq hkL R.property (isDisplacedReading_levelGuide _ done) R₀ R
       rank (fun z hz => mem_levelVertices.1 hz) _ (hdisj done),
-    guideFrame_levelLabels_labelParty_eq hkL R.2 (isDisplacedReading_levelGuide _ _) R₀ R rank
+    guideFrame_levelLabels_labelParty_eq hkL R.property (isDisplacedReading_levelGuide _ _)
+      R₀ R rank
       (fun z hz => mem_levelVertices.1 hz) _ (hdisj _)]
-  obtain ⟨w, hw, hws⟩ := directRepainting_isBoundedChange hc hm hL hn hK
-    isGenericDisplacement_one_one R done (isDisplacedReading_levelGuide _ done)
-    (isDisplacedReading_levelGuide _ (insert R.1.index done)) rank
+  obtain ⟨P', -, hP', w, hw, hws⟩ := directRepainting_step_of_protocolSeparations hm hs hn hK
+    isGenericDisplacement_one_one (S := R.val.index)
+    (fun Q hQ => levelLabels_insert_of_ne _ _ _ _ hQ) (isDisplacedReading_levelGuide _ done)
+    (isDisplacedReading_levelGuide _ (insert R.val.index done)) (labelParty R) guidePlaceholder rank
     (fun z hz => mem_levelVertices.1 hz) (fun z hz => mem_levelVertices.1 hz)
     (fun z _ hz => mem_levelVertices.2 hz) (fun z _ hz => mem_levelVertices.2 hz)
     (fun z hz => by rw [mem_levelVertices, mem_levelVertices,
@@ -140,8 +140,9 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
     (suppliedPatch P _ hρ) (suppliedPatch P _ hu)
     (fun z => ⟨suppliedPatch_center P hρ z, suppliedPatch_scale P hρ z⟩)
     (fun z => ⟨suppliedPatch_center P hu z, suppliedPatch_scale P hu z⟩) (hdisj _) (hdisj _)
-    hcH hcP hΩ.le hεP hεH
-  exact hasSourceBoundedChange_main Fs hw hws hΩ.le (by simp)
+    (by omega) hcH hcP hΩ.le hεP hεH
+  exact hasSourceBoundedChange_main Fs
+    (hw.mono (coe_subset_eventUses_of_window R done _ hP') le_rfl le_rfl le_rfl) hws hΩ.le (by simp)
 
 /-! ### Resizes -/
 
@@ -286,7 +287,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
         (2 * protocolPatchBound ε₀ ν)
         (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
         ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) := by
-  have H := resize_step_supplied_of_le hε hε₀
+  have H := resize_step_reading_of_le hε hε₀
   refine fun ν hν hνν' {k K₀ a D B₀} hc {L q} _ {Ω C c} hL hkL hΩ P rank R₀ J hJ A
     {C' c'} hC hC' hcc Fs => ?_
   have hρ := hc.resizeRadius_bounds hL (n := (2 : ℝ) ^ ((J.1 : ℕ) - 1)) (by positivity) A
@@ -315,7 +316,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
         split_ifs
         · rfl
         · rw [holeRadius, holeRadius, min_eq_right (not_lt.1 hnt),
-            min_eq_right (by linarith [not_lt.1 hnt])]
+            min_eq_right (by linarith only [not_lt.1 hnt, hn, hnt])]
       · simp only [resizeRadius, mem_insert_iff, hz₀, false_or]
     rw [heq]
     exact QuantumCircuit.Party.hasSourceBoundedChange_refl _ _ _ _ _ _ _ hε0
@@ -333,12 +334,12 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
     classical
     unfold resizeRadius
     split_ifs
-    · have := holeRadius_le_mul (n := n) (t := t) hε.le; nlinarith
+    · have := holeRadius_le_mul (n := n) (t := t) hε.le; linarith only [hε, hn, this, mul_pos hε hn]
     · exact holeRadius_le_mul hε.le
   have h4 : 4 * (ε₀ * (2 : ℝ) ^ (J.1 : ℕ)) < (2 : ℝ) ^ (J.1 : ℕ) := by
     have := hc.ε₀_lt
     have : (0 : ℝ) < 2 ^ (J.1 : ℕ) := by positivity
-    nlinarith
+    nlinarith only [hε₀, hn, h2n]
   have hpOld := pairwise_disjoint_levelHoles (k := k) (done := univ) P hρ (hr A) h4
   have hpNew := pairwise_disjoint_levelHoles (k := k) (done := univ) P hρ' (hr _) h4
   -- the frames read through the party map of the resize
@@ -360,10 +361,11 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
     rw [← h2n]; exact hg
   have hc₀ : blockCorner (2 * n) J.index ∈ levelVertices k J.1 univ := by rw [← h2n]; exact hz₀V
   have hu : ∀ _ : ℝ × ℝ, 0 < ν * n ∧ ν * n ≤ B₀ * Real.log L := by
-    have hD : D ≤ B₀ := by nlinarith [hc.B₀_ge, hc.twenty_le_K₀, hc.D_pos]
+    have hD : D ≤ B₀ := by
+        nlinarith only [hc.B₀_ge, hc.twenty_le_K₀, hc.D_pos, hε, hε₀, hc, hn, hnt, hℓ]
     have hν1 := hc.ν_lt_one
     refine fun _ => ⟨by positivity, ?_⟩
-    calc ν * n ≤ n := by nlinarith
+    calc ν * n ≤ n := by nlinarith only [hε, hε₀, hn, hν1]
       _ ≤ t := hnt.le
       _ ≤ B₀ * Real.log L := mul_le_mul_of_nonneg_right hD hℓ.le
   have hscale : ∀ z, (resizeRadius ε₀ t n A z = holeRadius ε₀ n t ∨
@@ -383,40 +385,23 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
   have hb : (2 * (4 * ε₀ + ν) / ν + 1) ^ 2 ≤ (protocolPatchBound ε₀ ν : ℝ) := by
     refine sq_le_protocolPatchBound (by positivity) (add_le_add ?_ le_rfl)
     rw [div_le_div_iff_of_pos_right hν]
-    linarith
-  obtain ⟨P', -, hP', w, h₁, h₂, h₃, h₄, h₅, h₆⟩ := H ν hν hνν' isGenericDisplacement_one_one hn
+    linarith only [hε, hε₀]
+  obtain ⟨hcOld, hεOld, -⟩ := suppliedPatch_data hρ P hΩ hL hC hC' hcc
+  obtain ⟨hcNew, -, -⟩ := suppliedPatch_data hρ' P hΩ hL hC hC' hcc
+  obtain ⟨hcPatch, hεPatch, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
+  obtain ⟨P', -, hP', w, hw, hws⟩ := H ν hν hνν' hn
     hnt hg2 (resizeParty R₀ J) guidePlaceholder rank (fun z hz => mem_levelVertices.1 hz) hc₀
-    (fun z _ hz => mem_levelVertices.2 hz) P hΩ hL hρ hρ' hu hscale hsame hpOld hpNew hC hC' hcc
-    hb (by have := eighteen_le_protocolPatchBound ε₀ ν; omega)
-  refine hasSourceBoundedChange_main Fs ⟨h₁, fun γ x hx => ?_, h₃, h₄, h₅⟩ h₆ hΩ.le (by simp)
-  obtain ⟨R', hR', rfl⟩ := hP' x (h₂ γ hx)
+    (fun z _ hz => mem_levelVertices.2 hz) (suppliedPatch P _ hρ) (suppliedPatch P _ hρ')
+    (suppliedPatch P (fun _ => ν * n) hu)
+    (fun z => ⟨suppliedPatch_center P hρ z, suppliedPatch_center P hρ' z⟩)
+    (fun z => by simpa using hscale z)
+    (fun z hz => suppliedPatch_congr P hρ hρ' (hsame z hz))
+    (fun z => ⟨suppliedPatch_center P hu z, suppliedPatch_scale P hu z⟩) hpOld hpNew
+    (by omega) hcOld hcNew hcPatch hb
+    (by have := eighteen_le_protocolPatchBound ε₀ ν; omega) hΩ.le hεPatch hεOld
+  refine hasSourceBoundedChange_main Fs (hw.mono (fun x hx => ?_) le_rfl le_rfl le_rfl) hws hΩ.le
+    (by simp)
+  obtain ⟨R', hR', rfl⟩ := hP' x hx
   exact eventUses_resizeParty R₀ J hR'
-
-/-- **A resize as a change of the protocol.** Fix `0 < ε₀ ≤ 1/16`. There is a threshold `ν' > 0`
-such that for every mesh ratio `0 < ν ≤ ν'` the conclusion of
-`resize_hasSourceBoundedChange_of_le` holds; the threshold `ν' = resizeRatio ε₀` serves.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 102–133, 529–541, 559–570 and 572–596. -/
-theorem exists_resize_hasSourceBoundedChange {ε₀ : ℝ} (hε : 0 < ε₀) (hε₀ : ε₀ ≤ 1 / 16) :
-    ∃ ν' > 0, ∀ ν : ℝ, 0 < ν → ν ≤ ν' → ∀ {k : ℕ} {K₀ a D B₀ : ℝ},
-      ∀ hc : IsProtocolConstants K₀ ε₀ ν a D B₀, ∀ {L q : ℕ} [NeZero q]
-          {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
-      {C c : ℝ}, ∀ hL : 2 ≤ L, L ≤ 2 ^ k → ‖Ω‖ = 1 →
-      ∀ (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-        (R₀ : RepaintedSquare k) (J : DyadicJunction k), 0 < (J.1 : ℕ) →
-      ∀ (A : Set (ℝ × ℝ))
-        {C' c' : ℕ}, C ≤ C' → 1 ≤ C' → c ≤ c' →
-      ∀ Fs : List (Frame (cellCenterPos L) q (ProtocolParty k)),
-      HasSourceBoundedChange Ω
-        (levelFrame P rank R₀ J.1 univ _
-          (hc.resizeRadius_bounds hL (n := (2 : ℝ) ^ ((J.1 : ℕ) - 1)) (by positivity) A) :: Fs)
-        (levelFrame P rank R₀ J.1 univ _
-          (hc.resizeRadius_bounds hL (n := (2 : ℝ) ^ ((J.1 : ℕ) - 1)) (by positivity)
-            (insert (blockCorner ((2 : ℝ) ^ (J.1 : ℕ)) J.index) A)) :: Fs)
-        (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inr J) p}
-        (2 * protocolPatchBound ε₀ ν)
-        (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
-        ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) :=
-  ⟨resizeRatio ε₀, resizeRatio_pos hε, resize_hasSourceBoundedChange_of_le hε hε₀⟩
 
 end TNLean.PEPS.Approximation

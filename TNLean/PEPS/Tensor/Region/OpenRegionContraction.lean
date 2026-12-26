@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+module
+
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
-import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Open-boundary contraction of a finite PEPS region
@@ -29,6 +29,8 @@ No assertion about the entropy of a particular PEPS is made here.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge squareLatticeGraph)
 
 open scoped BigOperators Matrix
@@ -40,18 +42,18 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
 /-- Virtual labels only on edges touching the region. -/
 abbrev RegionIncidentConfig (A : Tensor Γ d) (R : Finset V) :=
-  (e : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.1)
+  (e : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.val)
 
 /-- Boundary labels read from an incident-edge configuration. -/
 def regionIncidentBoundaryLabel (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) : RegionBoundaryConfig A R :=
-  fun e => η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩
+  fun e => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩
 
 /-- The product of the tensors at the region vertices for a fixed incident-edge assignment. -/
 noncomputable def regionIncidentWeight (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) (σ : RegionPhysicalConfig (d := d) R) : ℂ :=
   ∏ w : {w : V // w ∈ R},
-    A.component w.1 (fun e => η ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
+    A.component w.val (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
 
 /-- Source: arXiv:1001.3807, blocking of the region `D`, lines 1935–1957.
 The open-region tensor coefficient: fix every crossing bond and sum the remaining
@@ -102,7 +104,7 @@ theorem toMatrix_openRegionMap (A : Tensor Γ d) (R : Finset V) :
 
 /-- The number of assignments to edges wholly outside the region. -/
 noncomputable def regionExteriorMultiplicity (A : Tensor Γ d) (R : Finset V) : ℕ :=
-  Fintype.card ((e : {e : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.1))
+  Fintype.card ((e : {e : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.val))
 
 /-- The globally indexed region weight counts each genuine open-region coefficient
 once for every assignment to the exterior edges. -/
@@ -115,16 +117,16 @@ theorem regionBlockedWeight_eq_exterior_mul_openRegionWeight (A : Tensor Γ d) (
   rw [regionBlockedWeight, Finset.sum_filter, ← Equiv.sum_comp e.symm,
     Fintype.sum_prod_type]
   have hlabel (η : RegionIncidentConfig A R)
-      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.1)) :
+      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.val)) :
       regionBoundaryLabel A R (e.symm (η, θ)) = regionIncidentBoundaryLabel A R η := by
     funext f
     simp only [regionBoundaryLabel, regionIncidentBoundaryLabel, e,
       Equiv.piEquivPiSubtypeProd_symm_apply,
-      dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R f.2)]
+      dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R f.property)]
   have hweight (η : RegionIncidentConfig A R)
-      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.1)) :
+      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.val)) :
       (∏ w : {w : V // w ∈ R},
-        A.component w.1 (fun ie => e.symm (η, θ) ie.1) (σ w)) =
+        A.component w.val (fun ie => e.symm (η, θ) ie.val) (σ w)) =
       regionIncidentWeight A R η σ := by
     refine Finset.prod_congr rfl fun w _ => ?_
     congr 1
@@ -153,7 +155,7 @@ theorem regionInteriorBondProd_eq_exterior_mul_exterior (A : Tensor Γ d) (R : F
   rw [regionInteriorBondProd, Finset.prod_filter, regionExteriorMultiplicity_eq_prod,
     regionExteriorMultiplicity_eq_prod, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun e _ => ?_
-  by_cases h₁ : e.1.1 ∈ R <;> by_cases h₂ : e.1.2 ∈ R <;>
+  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
     simp [ManyBody.IsRegionIncidentEdge, ManyBody.IsRegionBoundaryEdge, h₁, h₂]
 
 /-- Nonzero bonds have a nonzero number of exterior assignments. -/
@@ -169,8 +171,9 @@ theorem regionExteriorMultiplicity_ne_zero (A : Tensor Γ d) (R : Finset V)
 lines 1935–1957. Joining the two genuine open-region tensors along their crossing
 bonds recovers the coefficient of the physical PEPS. Nonzero bond dimensions
 allow cancellation of the spectator multiplicities in the older globally indexed
-region formula; regular bonds satisfy this hypothesis automatically. -/
-theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
+region formula. -/
+private theorem stateCoeff_eq_openRegionComplement_of_bondDim_ne_zero
+    (A : Tensor Γ d) (R : Finset V)
     (hA : ∀ e, A.bondDim e ≠ 0)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
@@ -188,42 +191,38 @@ theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
   apply (mul_left_cancel₀ hc ?_).symm
   simpa [Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using h
 
-/-- Source: arXiv:1001.3807, auxiliary finite-region cut identity in
-`eq:iso:L-shape-scenario`, lines 1935–1957. For regular bonds, the actual
-physical PEPS coefficient is the contraction of its two open-region tensors.
-This coefficient identity does not identify the resulting cut with the regular
-boundary state and does not assert Theorem 6.9. -/
-theorem stateCoeff_eq_openRegionComplement_of_regularBonds
-    {H : Type*} [Group H] [Fintype H] (A : Tensor Γ d) (R : Finset V)
-    (hBond : ∀ e, A.bondDim e = Fintype.card H)
+/-- **Contraction across a cut.** The coefficient of the physical PEPS is the contraction of its two
+open-region tensors along the crossing bonds, for arbitrary bond dimensions, zero included. This
+coefficient identity does not identify the resulting cut with the regular boundary state.
+Source: arXiv:1001.3807, finite-region cut in `eq:iso:L-shape-scenario`, lines 1935–1957;
+arXiv:2011.12127, regional contraction at lines 2003–2008. -/
+theorem stateCoeff_eq_openRegionComplement (A : Tensor Γ d) (R : Finset V)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     stateCoeff A (assembleRegionσ R σ τ) =
       ∑ μ : RegionBoundaryConfig A R,
         openRegionWeight A R μ σ *
           openRegionWeight A (Finset.univ \ R) (regionComplementBoundaryConfig A R μ) τ := by
-  apply stateCoeff_eq_openRegionComplement A R
-  intro e
-  rw [hBond e]
-  exact Fintype.card_ne_zero
-
-/-- Source: arXiv:1001.3807, rectangular region cut in `eq:iso:L-shape-scenario`,
-lines 1935–1957. This is the coefficient factorization for an actual contiguous
-rectangle in a finite square lattice with regular bond dimensions. It is an
-auxiliary contraction identity, without an entropy conclusion. -/
-theorem stateCoeff_rectangle_eq_openRegionComplement_of_regularBonds
-    {H : Type*} [Group H] [Fintype H] {width height : ℕ}
-    (A : Tensor (squareLatticeGraph width height) d)
-    (xStart yStart xLength yLength : ℕ)
-    (hBond : ∀ e, A.bondDim e = Fintype.card H) :
-    let R := squareLatticeContiguousRectangle xStart yStart xLength yLength
-    ∀ (σ : RegionPhysicalConfig (d := d) R)
-      (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)),
-      stateCoeff A (assembleRegionσ R σ τ) =
-        ∑ μ : RegionBoundaryConfig A R,
-          openRegionWeight A R μ σ *
-            openRegionWeight A (Finset.univ \ R) (regionComplementBoundaryConfig A R μ) τ := by
-  intro R σ τ
-  exact stateCoeff_eq_openRegionComplement_of_regularBonds A R hBond σ τ
+  classical
+  by_cases h : Nonempty (VirtualConfig A)
+  · obtain ⟨ζ⟩ := h
+    exact stateCoeff_eq_openRegionComplement_of_bondDim_ne_zero A R
+      (fun e => Nat.ne_zero_of_lt
+        (lt_of_le_of_lt (Nat.zero_le (ζ e).val) (ζ e).isLt)) σ τ
+  · let : IsEmpty (VirtualConfig A) := not_nonempty_iff.mp h
+    by_cases hR : Nonempty (RegionIncidentConfig A R)
+    · obtain ⟨η⟩ := hR
+      have hS : ¬ Nonempty (RegionIncidentConfig A (Finset.univ \ R)) := by
+        rintro ⟨θ⟩
+        apply h
+        refine ⟨fun e => if he : ManyBody.IsRegionIncidentEdge R e then η ⟨e, he⟩
+          else θ ⟨e, ?_⟩⟩
+        simp only [ManyBody.IsRegionIncidentEdge, not_or] at he
+        exact Or.inl (by simp [he.1])
+      let : IsEmpty (RegionIncidentConfig A (Finset.univ \ R)) :=
+        not_nonempty_iff.mp hS
+      simp [stateCoeff, openRegionWeight]
+    · let : IsEmpty (RegionIncidentConfig A R) := not_nonempty_iff.mp hR
+      simp [stateCoeff, openRegionWeight]
 
 end TNLean.PEPS

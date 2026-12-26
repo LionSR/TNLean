@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
-import QICLean.ManyBody.Sites.Lattice.NestedPatches
+module
+
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
+public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 
 /-!
 # Original-state entropy on the selected nested squares
@@ -30,6 +33,8 @@ revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open ManyBody (edgeBoundary planeDomainGraph)
@@ -81,7 +86,7 @@ theorem SquareEntropyAreaLawAt.closedSquareSample_entropy_le
     linarith [ManyBody.card_edgeBoundary_closedSquareSample_le
       (ManyBody.rectangularDomain L L) z hr]
   refine (hbound.trans (mul_le_mul_of_nonneg_left hedge hCA)).trans ?_
-  nlinarith [mul_le_mul_of_nonneg_right (le_max_right (1 : ℝ) (16 * C_A))
+  linarith [mul_le_mul_of_nonneg_right (le_max_right (1 : ℝ) (16 * C_A))
     (show 0 ≤ 1 + u by positivity)]
 
 /-- The original-state entropy of every selected nested square is at most
@@ -105,27 +110,5 @@ theorem SquareEntropyAreaLawAt.nestedPatch_entropy_le
   hA.closedSquareSample_entropy_le L Ω hΩ z u _
     (hu.trans (ManyBody.le_nestedPatchRadius u j.val))
     (ManyBody.nestedPatchRadius_le_two_mul hu j.isLt)
-
-/-- The original-state entropy of every selected nested square is at most
-`C_S * (1 + u)`, for one `C_S ≥ 1` independent of the physical instance and the
-center and scale. The choice from an area-law constant `C_A` is
-`C_S = max 1 (16 * C_A)`, as in `SquareEntropyAreaLawAt.nestedPatch_entropy_le`.
-
-Source: polynomial-PEPS manuscript, `03-patches.tex`, lines 362–374; the square
-entropy area law is the explicit premise supplied by Proposition 2.1. -/
-theorem SquareEntropyAreaLaw.exists_nestedPatch_entropy_le
-    (harea : SquareEntropyAreaLaw) {q : ℕ} (hq : 2 ≤ q)
-    {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ) :
-    ∃ C_S : ℝ, 1 ≤ C_S ∧
-      ∀ (L : ℕ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-          IsSquareGroundState q J Δ L Ω →
-        ∀ (z : ℝ × ℝ) (u : ℝ), 0 ≤ u →
-          ∀ j : Fin (ManyBody.nestedPatchCount u),
-            ManyBody.regionEntropy
-              (ManyBody.rectangleAreaLawState Ω)
-              (ManyBody.nestedPatch (ManyBody.rectangularDomain L L) z u j.val) ≤ C_S *
-                  (1 + u) := by
-  obtain ⟨C_A, hA⟩ := harea.exists_squareEntropyAreaLawAt hq hJ hΔ
-  exact ⟨max 1 (16 * C_A), le_max_left _ _, hA.nestedPatch_entropy_le⟩
 
 end TNLean.PEPS.Approximation

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.ColumnSelection
-import TNLean.Network.DependentBond.DependentBondNetwork
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Extracting one ket column from an edge-dependent operator network
@@ -19,8 +24,6 @@ The networks are the edge-dependent contractions of
 `TNLean.Network.DependentBondNetwork`, which allow parallel edges, heterogeneous
 physical spaces, edge-dependent virtual alphabets and arbitrary inserted bond
 matrices. No positivity or Hermiticity of the contracted operator is assumed.
-The same extraction for tensors on a finite simple graph is in
-`TNLean.PEPS.Approximation.VectorColumn`.
 
 ## Main results
 
@@ -37,6 +40,8 @@ Polynomial-PEPS approximation manuscript (September 24, 2026), Lemma 8.1
 sentence of the statement (lines 76–77) and of the proof (lines 91–93);
 openai/math commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

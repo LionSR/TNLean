@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Constructing Beigi sector data from a commuting parent interaction
@@ -22,6 +25,8 @@ commuting parent interaction and packages them as `BeigiSectorGraphData`.
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Lemma 2.1 and Section III, equation (2).
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder Kronecker Matrix MatrixOrder
 
 namespace MPSTensor
@@ -38,17 +43,7 @@ theorem twoSiteParentInteractionMatrix_isStarProjection (A : MPSTensor d D) :
   constructor
   · have h := congrArg LinearMap.toMatrix' (parentInteraction_idempotent A 2)
     simp only [LinearMap.toMatrix'_mul] at h
-    rw [twoSiteParentInteractionMatrix]
-    change (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2)) *
-        (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2)) =
-      (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-        (finTwoArrowEquiv (Fin d))) (LinearMap.toMatrix' (parentInteraction A 2))
-    rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))]
-    exact congrArg (Matrix.reindex (finTwoArrowEquiv (Fin d))
-      (finTwoArrowEquiv (Fin d))) h
+    rw [twoSiteParentInteractionMatrix, ← Matrix.reindex_mul, h]
   · simpa [Matrix.star_eq_conjTranspose] using
       (twoSiteParentInteractionMatrix_isHermitian A).eq
 

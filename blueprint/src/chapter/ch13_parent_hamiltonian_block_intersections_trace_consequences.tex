@@ -1,11 +1,81 @@
 
 \subsection{Trace identities for block intersections}\label{subsec:block_intersection_trace}
 
-Once the simultaneous block-word tuples span the full product algebra at a single
-length, nondegeneracy of the product trace pairing turns blockwise trace equalities
-into blockwise matrix identities $A^j_bC^j_a=A^j_bE^jA^j_a$. Those identities
-place left-boundary trace decompositions in the block sum
-$\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
+If the block-word tuples of one length span the full product algebra, a trace
+equality between families of boundary matrices holds in each block.
 
-\input{chapter/ch13_parent_hamiltonian_block_intersections_trace_identities}
-\input{chapter/ch13_parent_hamiltonian_block_intersections_intersection_consequences}
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+\end{tntensors}
+
+\begin{lemma}[Blockwise matrix equality from trace pairings]
+    \label{lem:block_matrices_equal_from_trace_pairings}
+    \lean{MPSTensor.block_matrices_eq_of_wordTupleSpanTop_trace}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Let $A^1,\ldots,A^g$ be block tensors whose length-$m$ simultaneous word
+    tuples span the product algebra. If, for every word $w$ of length $m$,
+    two blockwise matrix families $X_j$ and $Y_j$ satisfy
+    \begin{tnmath}
+        \[ \sum_j\;\tn[trace]{ X_j & A^j : up[heavy]=w }
+            = \sum_j\;\tn[trace]{ Y_j & A^j : up[heavy]=w } \]
+    \end{tnmath}
+    then $X_j=Y_j$ for every block $j$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Then $\sum_j\tr\bigl((X_j-Y_j)A^j_w\bigr)=0$ for every word $w$ of length
+    $m$. Nondegeneracy of the product trace pairing and the spanning
+    hypothesis give $X_j=Y_j$ for every $j$.
+\end{proof}
+
+\subsection{Simultaneous product spans of normalized blocks}
+\label{subsec:block_intersection_eventual}
+
+In a unital or trace-preserving normalization, a simultaneous word span persists at
+every larger length, and the direct-sum lemma of
+\cite[Theorem~12]{PerezGarcia2007Matrix} supplies such a span at an explicit length.
+A full product span at length $n$ also makes the sum of the local spaces $G_n(A^j)$
+direct.
+
+\begin{lemma}[Product span makes the sum of local spaces direct]
+    \label{lem:product_span_block_image_direct_sum}
+    \lean{MPSTensor.groundSpace_iSupIndep_of_wordTupleSpanTop}
+    \leanok
+    \uses{def:ground_space_parent}
+    Suppose
+    $\spn\{(A^1_w,\ldots,A^r_w):|w|=n\} = \prod_j\MN{D_j}$.
+    Then the sum of the local spaces $G_n(A^j)$ is direct: if
+    $\phi_j\in G_n(A^j)$ and $\sum_j\phi_j=0$, then $\phi_j=0$ for every $j$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Write $\phi_j(\sigma)=\tr(A^j_\sigma X_j)$. Then
+    $\sum_j\tr(X_jA^j_w)=0$ on each word $w$ of length $n$, and by the product
+    span $\sum_j\tr(X_jM_j)=0$ for every $(M_1,\ldots,M_r)\in\prod_j\MN{D_j}$.
+    Taking only the $j$-th component nonzero and using nondegeneracy of the
+    trace pairing yields $X_j=0$ and hence $\phi_j=0$.
+\end{proof}
+
+\begin{lemma}[Normalization for words]
+    \label{lem:sum_evalWord_mul_conjTranspose_evalWord}
+    \lean{MPSTensor.sum_evalWord_mul_conjTranspose_evalWord}
+    \leanok
+    For every length $M$,
+    \begin{tnmath}
+        \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\Longrightarrow\qquad
+            \tn{ A & \cdots & A & ) \\ \bar A & \cdots & \bar A & \\ M : brace, below \on (1,2)..(3,2) } = \tn{ ) } \]
+    \end{tnmath}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The case $M=0$ is the identity matrix. For the induction step, let the
+    thick leg be the last $M$ of $M+1$ sites:
+    \begin{tnmath}
+        \[ \tn{ A : up=none, down & A : down[heavy] & ) \\ \bar A & \bar A : up[heavy] & } = \tn{ A & ) \\ \bar A & } = \tn{ ) } \]
+    \end{tnmath}
+\end{proof}

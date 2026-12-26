@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
 # Concrete region-injectivity union closure
 
-The abstract region-injectivity framework of `TNLean.PEPS.InjectiveRegion`
+The abstract region-injectivity framework of `TNLean.PEPS.Graph.Region.InjectiveRegion`
 records a predicate `RegionInjectivityData` assigning injectivity to finite
 vertex regions, together with the union-closure hypothesis
 `RegionInjectivityUnionClosure` that the union of two injective regions is
@@ -32,6 +33,8 @@ every finite region is injective.)
   Section 3, lines 205--250, 1205--1210, and 1322--1404](https://arxiv.org/abs/1804.04964)
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean
@@ -43,7 +46,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 /-- The concrete region-injectivity predicate of a PEPS tensor: a finite region
 `R` is injective when its blocked-region tensor family is linearly independent.
 
-Source: arXiv:1804.04964, Section 3, lines 1322--1404 of
+Source: arXiv:1804.04964, Section 4, lines 1322--1404 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def regionInjectivityDataOf (A : Tensor G d) : RegionInjectivityData V where
   IsInjective R := RegionBlockedTensorInjective (G := G) A R
@@ -63,7 +66,7 @@ argument regions.  This is the source-faithful provider of
 `RegionInjectivityUnionClosure`: it derives injectivity of the union from
 injectivity of the two regions and needs no vertex injectivity.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines
 1322--1404 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInjectivityUnionClosure_of_overlap (A : Tensor G d)
     (hpos : ∀ e : Edge G, 0 < A.bondDim e) :

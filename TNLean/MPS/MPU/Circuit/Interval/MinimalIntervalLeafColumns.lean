@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalLeafCircuits
 import TNLean.MPS.MPU.Circuit.Interval.MinimalLeafCircuitPlacement
 
 /-!
@@ -24,6 +27,8 @@ operators are unchanged.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -170,11 +175,9 @@ theorem leafIntervalConfigEquiv_leafOutput {d D N : ℕ} [NeZero d] {ρ σ : Typ
   · convert (congrFun (intervalBoundaryConfig_right i.castSucc i.succ eρ eσ
       (singleSiteIntervalConfigEquiv d N i x.1, x.2)) q).symm using 1 <;>
       simp [leafPacketSites, leafLogicalSiteEmbedding]
-    rfl
   · convert (congrFun (intervalBoundaryConfig_left i.castSucc i.succ eρ eσ
       (singleSiteIntervalConfigEquiv d N i x.1, x.2)) q).symm using 1 <;>
       simp [leafPacketSites, leafLogicalSiteEmbedding]
-    rfl
 
 /-- Coordinate equivalences transport an initialized basis inclusion along the
 corresponding basis embedding.

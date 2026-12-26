@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
 import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
 import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
 
@@ -28,6 +31,8 @@ this with a disjoint complement of length $(n+m+2)-(n+2)$ or assert the literal
 `eq:UUU` under an unresolved boundary convention. No new interval hierarchy,
 spatial reflection, or rank-coordinate identification is introduced here.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix Kronecker
 

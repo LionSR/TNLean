@@ -38,9 +38,13 @@ of fewer than $r$ physical sites. The printed assertion is
 The source locations are \path{local_alg_arxiv_v2.tex}, lines 1270--1291
 (definition and statement), and the appendix \emph{Constructing an MPO for the
     cluster expansion}, lines 1924--1968 (proof).
-There are two independent obstructions: the proof counts interaction labels
-where the statement counts physical sites, and it bounds a complementary
-exponential by one without assuming positivity.
+The assertion is false for two independent reasons: the proof counts
+interaction labels where the statement counts physical sites, and it bounds a
+complementary exponential by one without assuming positivity. The first of the
+two counterexamples below is formalized and refutes the printed theorem. The
+second, which concerns only the unrestricted statement with a cutoff counting
+labels, is proved here on paper. The corrected estimate and its consequences
+for the soft truncation are formalized.
 
 \section{Two sites: the support cutoff}
 
@@ -63,7 +67,9 @@ exponential and geometric series gives $e^x<1/(1-x)$. Consequently
     \exp(1/25)-1<\frac1{24}<\frac1{11}.
     \label{eq:alvv_cluster_two_sites_comparison}
 \end{align}
-This contradicts the printed bound even for positive local terms. A connected
+This contradicts the printed bound even for positive local
+terms.\footnote{\leanid{TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error}.}
+A connected
 interval of $r$ sites requires only $r-1$ distinct nearest-neighbour
 interaction labels. The factor $(e^\beta-1)^{|I|}$ in the appendix counts
 labels, not sites.
@@ -135,86 +141,55 @@ Equations (\ref{eq:alvv_cluster_negative_lower_bound}) and
 (\ref{eq:alvv_cluster_negative_comparison}) contradict
 (\ref{eq:alvv_cluster_printed}) under either cutoff convention.
 
-\newpage
-\section{The missing hypotheses and the remaining problem}
-
+\paragraph{The step that fails.}
 The appendix uses $\|e^{-\beta H_{\overline I}}\|\le1$ at line 1948.
-This follows for positive local terms, but not from Hermiticity and
-$\|h_i\|\le1$. If the complementary sum has $m$ terms, these hypotheses
-give only $\|e^{-\beta H_{\overline I}}\|\le e^{\beta m}$. The general
-positive-term convention earlier in the paper (lines 267, 806 and 1175)
-cannot supply the missing assumption here: lines 1271--1272 explicitly
-allow terms that are not nonnegative.
+This holds for positive local terms. For Hermitian terms with $\|h_i\|\le1$ and
+a complementary sum of $m$ terms one only has
+$\|e^{-\beta H_{\overline I}}\|\le e^{\beta m}$. The positive-term convention
+used earlier in the paper (lines 267, 806 and 1175) does not apply, since lines
+1271--1272 explicitly allow terms that are not nonnegative. By the two examples,
+neither positivity alone nor a change of the cutoff alone
+repairs~(\ref{eq:alvv_cluster_printed}).
 
-A corrected theorem must specify its cutoff and its energy dependence.
-For positive terms with an interaction-label cutoff, the occupancy factor
-$(e^\beta-1)^r$ has the intended meaning. For a physical-site cutoff, an
-interval of $r$ sites gives only $r-1$ mandatory labels. For arbitrary
-Hermitian terms an additional bound on the complementary exponential is
-needed. Each alternative requires its own statement and proof. Adding
-positivity alone, or changing the cutoff alone, does not repair
-(\ref{eq:alvv_cluster_printed}). Shifting the Hamiltonian by a scalar also
-requires checking the induced change of the word-defined truncation.
-
-The printed theorem is not formalized in TNLean. The existing Hastings
-cluster estimates retain the partition function and the weight
-$(e^{\beta J}-1)e^{SJ\beta}$; they do not assert
-(\ref{eq:alvv_cluster_printed}). Their formalized statements remain
-unaffected. The efficient soft-truncation approximation in
-Lemma~\texttt{lem:exp-approx-eff}, whose proof invokes this theorem, is
-formalized instead through the corrected interaction-label estimate of
-Section~\ref{sec:alvv_normalized_label_replacement}, on the source's scale
-range as described in Section~\ref{sec:alvv_source_range}.
-Section~\ref{sec:alvv_cluster_status} lists what remains open. The correction is tracked by
-\href{https://github.com/LionSR/TNLean/issues/9854}{issue 9854} and
-\href{https://github.com/LionSR/TNLean/issues/9847}{issue 9847}.
-
-
-\section{A normalized interaction-label replacement}
+\section{The corrected estimate}
 \label{sec:alvv_normalized_label_replacement}
 
-A corrected estimate can retain words according to their interaction labels,
-with the lower energy made explicit. Let the labels be the vertices of the
-path $\{0,\ldots,N-1\}$. Let $M_r^{\mathrm{lab}}$ retain the words whose label
-supports have no connected component of cardinality at least $r$.
-For Hermitian terms $\|h_i\|\leq1$, write $H=\sum_i h_i$ and assume
-$H\geq\lambda I$. For $\beta\geq0$ and $b=2(e^\beta-1)\leq1$, the corrected
-estimate is
+Let the interaction labels be the vertices of the path $\{0,\ldots,N-1\}$, and
+let $M_r^{\mathrm{lab}}$ keep the words whose label sets have no connected
+component of cardinality at least $r$. Let the terms be Hermitian with
+$\|h_i\|\leq1$, put $H=\sum_i h_i$, and assume $H\geq\lambda I$, for any real
+$\lambda$. For $\beta\geq0$ and $b=2(e^\beta-1)\leq1$,
 \begin{align}
     e^{\beta\lambda}\|e^{-\beta H}-M_r^{\mathrm{lab}}\|
      & \leq \exp(N^2b^r)-1.
     \label{eq:alvv_normalized_label_replacement}
 \end{align}
-The lower energy is unrestricted. The factor $2$ comes from bounding the
-finite inclusion--exclusion coefficients by $2^{|U|}$ after grouping them by
-the union $U$ of mandatory windows. The estimate for each mandatory-label
-sum is $e^{\beta\lambda}\|R_U^H(\beta)\|\leq(e^\beta-1)^{|U|}$.
+The factor $2$ in $b$ bounds the inclusion--exclusion coefficients by $2^{|U|}$
+after grouping them by the union $U$ of mandatory windows; the sum $R_U^H$ of
+the words containing every label of $U$ satisfies
+$e^{\beta\lambda}\|R_U^H(\beta)\|\leq(e^\beta-1)^{|U|}$.
 
-For actual nearest-neighbour supports on $N+1$ sites of local dimension
-$q\geq1$, this label truncation has a site-dependent matrix product
-representation of bond dimension at most $r^2q^r$. One proof separates the
-unique retained label component crossing a cut, derives the operator Schmidt
-ranks of the actual terms, and constructs the operator tensors from these
-ranks. A second, explicit proof formalizes the disjoint-segment factorization
-(\path{eq:rho-expansion}, lines 2004--2008) and the piecewise signaling tensor
-(\path{eq:Atensor}, lines 2078--2094) directly on physical segments of width
-$2\leq\ell\leq r$ corresponding to $1\leq\ell-1<r$ consecutive bond labels,
-correcting the printed first-case starting site $a-k_1+1$ to $a-k_1$ (since
-$k_1$ is the position transmitted from site $a-1$).
+For nearest-neighbour terms on $N+1$ sites of local dimension $q\geq1$, this
+truncation has a site-dependent matrix product representation of bond dimension
+at most $r^2q^r$, as in Theorem~\path{thm:cluster} (lines 1298--1302). At a cut,
+a retained word factors into the letters to the left, the unique connected label
+component crossing the cut, and the letters to the right; only components with
+fewer than $r$ labels cross. The explicit tensor of equation~\path{eq:Atensor}
+(lines 2078--2094) gives the same bound, on segments of width $2\leq\ell\leq r$,
+that is, $1\leq\ell-1<r$ consecutive labels. Its first case starts at site
+$a-k_1$, not at the printed $a-k_1+1$, since $k_1$ is the position transmitted
+from site
+$a-1$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_mpo_cluster_approximation} in
+    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/OperatorMPOFromCutRank}
+    contains the error estimate and the bond bound; the explicit tensor is in
+    \leanid{TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq}.}
 
-If $A$ is a regional sum and $\epsilon I\leq A$, multiplying the constructed
-heat approximant by $e^{\beta\epsilon}$ yields the bound in
-(\ref{eq:alvv_normalized_label_replacement}) for
-$e^{-\beta(A-\epsilon I)}$, with the energy normalization cancelled exactly.
-The scalar shift is kept outside the local interactions.
-Expanding the finite soft series as a sum of heat operators and using
-$t\geq3m$ puts all the required times in $[0,1/3]$, where
-$2(e^{1/3}-1)<1$. A logarithmic cluster order then gives a norm approximation
-to one complete soft replacement, including its exterior and scalar term.
-
-This replacement changes both the cutoff and normalization of the printed
-estimate. The two counterexamples above continue to refute the printed
-statement.
+If $A$ is a regional sum with $\epsilon I\leq A$, multiplying the approximant by
+$e^{\beta\epsilon}$ gives the bound of
+(\ref{eq:alvv_normalized_label_replacement}) for $e^{-\beta(A-\epsilon I)}$. The
+scalar shift stays outside the local terms. Expanding the finite soft series as
+a sum of such exponentials then approximates one soft replacement, including its
+exterior and scalar terms.
 
 \section{The efficient approximation on the source's scale range}
 \label{sec:alvv_source_range}
@@ -224,7 +199,7 @@ $m=t'\geq1$ and scale with $m<(\log2/2)\,t$. On this range every heat
 time $a/t$, $0\leq a\leq m$, of the finite soft series satisfies
 $e^{a/t}\leq\sqrt2$. The single base $b=2(\sqrt2-1)<1$ therefore controls
 the corrected estimate (\ref{eq:alvv_normalized_label_replacement}) at all
-required times, and the construction at $t\geq3m$ extends without change.
+required times.
 With $W=t2^{m+1}$, $c=-\log b$ and $E=2\max\{1,N^2\}W/\xi$, the
 logarithmic cluster order $\ell$ satisfies $\ell\leq1+\log E/c$ for
 $0<\xi\leq W$, and the bond of the complete replacement is at most
@@ -235,10 +210,10 @@ $0<\xi\leq W$, and the bond of the complete replacement is at most
 For fixed $q$ this is $1+Nq^2$ plus $m+1$ times a polynomial in $E$ and
 $\log E$, hence polynomial in $m$, $N$ and $t2^mN/\xi$; the factor $m+1$
 cannot be absorbed into $t2^mN/\xi$, which stays bounded at $\xi=W$. The printed bond
-$\operatorname{poly}(t'2^{t'}n/\xi)$ has no dependence on the scale $t$.
-The present proof pays the absolute coefficient sum $t2^{m+1}$ of the heat
-expansion in the cluster precision, so its bond grows polynomially in $t$
-as well. The lemma's printed proof cites
+$\operatorname{poly}(t'2^{t'}n/\xi)$ has no dependence on the scale $t$, whereas
+(\ref{eq:alvv_source_range_bond}) grows polynomially in $t$, because the
+absolute coefficient sum $t2^{m+1}$ of the heat expansion enters the cluster
+precision. The lemma's printed proof cites
 Theorem~\path{thm:cluster-approx}, so it is not a proof as printed.
 
 \section{A bond independent of the scale}
@@ -252,6 +227,7 @@ $2(\sqrt2-1)$. Take
     b   & =\min\Bigl\{2(\sqrt2-1),\frac{2\sqrt2\,m}{t}\Bigr\}, &
     c_0 & =-\log\bigl(2(\sqrt2-1)\bigr),                       &
     E_0 & =\frac{2\max\{1,N^2\}2^{m+1}2\sqrt2\,m}{\xi}.
+    \label{eq:alvv_scale_adapted_base}
 \end{align}
 With $s=t/(2\sqrt2\,m)$, the quantity $E$ of the preceding section equals
 $E_0s$, while $c=-\log b$ satisfies $c\geq c_0$ and $c\geq\log s$. Hence
@@ -262,131 +238,60 @@ complete replacement is at most
     \label{eq:alvv_scale_free_bond}
 \end{align}
 which does not depend on $t$. For fixed $q$ it is polynomial in $m2^mN/\xi$,
-the printed quantity with $t'=m$. This is
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree}.
-It still uses the corrected estimate
-(\ref{eq:alvv_normalized_label_replacement}) in place of the false printed
-one.
-
-The printed lemma, lines 1262--1268, reads: ``Let $t$ and $t'<(\ln(2)/2)t$
-be truncation parameters and $H$ a $n$-qudit local Hamiltonian. For any
-$\xi>0$ there is an MPO representation $\tilde H'$ for the truncated
-Hamiltonian $\tilde H=\tilde H_{t,t'}$ such that $\|\tilde H-\tilde H'\|\le\xi$
-and $\tilde H'$ has bond dimension $\operatorname{poly}(t'2^{t'}n/\xi)$ across
-all bonds. Such an MPO can be constructed in time polynomial in its size.''
-It places no upper bound on $\xi$. For $\xi>2^{m+1}$ the construction at
-$\xi'=\min\{\xi,2^{m+1}\}$ is within $\xi$, so the bound
+the printed quantity with $t'=m$. The lemma places no upper bound on $\xi$. For
+$\xi>2^{m+1}$ the construction at $\xi'=\min\{\xi,2^{m+1}\}$ is within $\xi$, so
 (\ref{eq:alvv_scale_free_bond}) with $\xi'$ in place of $\xi$ holds for every
-$\xi>0$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree_of_pos}.}
+$\xi>0$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree} and
+    \leanid{TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree_of_pos}.}
 
-\section{The selector by physical support: the missing step}
+\section{The selector by physical support}
 \label{sec:alvv_physical_selector_gap}
 
-The bond bound $r^2q^r$ for the interaction-label selector rests on one
-step. At a cut, a retained word factors as the letters to the left, the
-unique connected label component crossing the cut and the letters to the
-right, and the word is retained exactly when each label component is.
-Retention of a component depends only on its set of labels, so only the
-crossing components with fewer than $r$ labels have to be carried across
-the cut, and they give the operator Schmidt rank.
-
-Under the selector by the minimal physical support of the product
-$h_w$, the selector recorded for the source in
-Section~\ref{sec:alvv_cluster_status}, the proof of
-Theorem~\path{thm:cluster} as reconstructed in this note needs the following
-property at the same step:
-\begin{itemize}
-    \item[(P)] whether a word is retained is determined by the label sets
-          of its connected label components.
-\end{itemize}
-Property~(P) fails, as the following example shows. On three qubits take
+Theorem~\path{thm:cluster} is false if a word is kept according to the minimal
+physical support of the product $h_w$. The crossing decomposition of
+Section~\ref{sec:alvv_normalized_label_replacement} already fails, because
+retention is not a function of the label sets. On three qubits take
 \begin{align}
     h_1 & =X\otimes Z\otimes I, & h_2 & =I\otimes X\otimes Z.
+    \label{eq:alvv_selector_example}
 \end{align}
-Both are Hermitian of norm one and supported on $\{1,2\}$ and $\{2,3\}$, and
-they anticommute because $ZX=-XZ$ on the second qubit. Hence
+These anticommute, so
 \begin{align}
     h_1h_2    & =X\otimes ZX\otimes Z, &
     h_1h_2h_1 & =-h_1h_1h_2=-h_2.
+    \label{eq:alvv_selector_words}
 \end{align}
-The words $(1,2)$ and $(1,2,1)$ have the same label set $\{1,2\}$. The
-product of the first acts nontrivially on all three qubits, while the
-product of the second is supported on $\{2,3\}$. With the cutoff $r=3$ on
-physical sites, the first word is omitted and the second is retained. So
-retention is not a function of the label sets, and no reading of the labels
-letter by letter decides it. Under the designated-site reading both words
-are omitted.
+The words $(1,2)$ and $(1,2,1)$ have the same label set, but with $r=3$ the
+first is omitted and the second is retained.
 
-Consequently the crossing decomposition, and with it the bound $r^2q^r$,
-does not transfer to the physical-support selector. In fact, no
-chain-length-independent bond bound holds for the minimal physical-support
-selector at any cutoff $r\ge 2$ and any $\beta>0$. On $4k$ qudits ($q\ge 2$),
-take the negative-swap nearest-neighbour interaction $h_i=-P_{(i,i+1)}$
-($0\le i<4k-1$): each term is Hermitian of norm $1$ and supported on
-$\{i,i+1\}$, and every word of length $m$ contributes
-$(-\beta)^m(-1)^m P_{\pi(w)}/m!=\beta^m P_{\pi(w)}/m!$ with positive weight.
-For every $s\in\{0,\dots,k\}$, the even-site long-range matching
-$\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$ moves only even sites, so its minimal
-physical support is contained in the even sites—an independent set of the
-path graph whose connected components all have size $1<r$—and $\pi_s$ is
-realized as a finite product of adjacent transpositions. Testing the realigned
-middle-cut matrix against the $k+1$ row/column pairs $(\sigma_L(s),0)$ and
-$(0,\sigma_L(t))$ of Hamming weights $s$ and $t$ (placing $1$ on the first $s$
-or $t$ even sites of a half-chain and $0$ elsewhere), Hamming-weight
-conservation forces every off-diagonal entry $s\neq t$ to vanish while $\pi_s$
-contributes a strictly positive diagonal entry. Hence the middle-cut operator
-Schmidt rank of the minimal physical-support truncated exponential
-$M_r^{\mathrm{phys}}(\beta)$ on $4k$ qudits is at least $k+1$, whereas every
-site-dependent matrix product operator of bond dimension $D$ has middle-cut
-operator Schmidt rank at most $D^2$. Taking $k=D^2$ shows that
-$M_r^{\mathrm{phys}}(\beta)$ on $4D^2$ qudits admits no matrix product
-operator representation of bond dimension $D$.\footnote{Formalized in
-    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/PhysicalSupportClusterCounterexample}:
-    \leanid{TNLean.MPS.AreaLaw.negSwapInteraction_properties},
-    \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalSupportTruncatedExp_ge},
-    \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_traceChainOperator_middleCut_le},
-    and \leanid{TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le}.}
-The statement (lines 1298--1302) and its proof (lines 1971--2118)
-were rechecked against the source on 2026-11-19. The proof groups the words
-by the segments $I_j$ that form the support of the word, factors each group
-as a product of the operators $\rho_{I_j}$, and the explicit tensor of
-equation~\path{eq:Atensor} (lines 2078--2094) signals these segments from
-site to site. That construction applies to the interaction-label selector,
-whereas the minimal physical-support reading of Theorem~\path{thm:cluster} is
-false as stated.
+No bond bound independent of the chain length holds for this selector, at any
+cutoff $r\ge 2$ and any $\beta>0$. On $4k$ qudits with $q\ge 2$ take
+$h_i=-P_{(i,i+1)}$, $0\le i<4k-1$, the negative swaps. A word of length $m$
+contributes $\beta^m P_{\pi(w)}/m!$, with positive weight. For
+$s\in\{0,\dots,k\}$ the matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$ is a product
+of adjacent transpositions and moves only even sites, so its support has
+connected components of size $1<r$. Test the realigned middle-cut matrix against
+the $k+1$ row and column pairs $(\sigma_L(s),0)$ and $(0,\sigma_L(t))$, where
+$\sigma_L(s)$ has $1$ on the first $s$ even sites of a half-chain and $0$
+elsewhere. Conservation of the Hamming weight makes the entries with $s\neq t$
+vanish, and $\pi_s$ makes the diagonal entries positive. Hence the operator
+Schmidt rank at the middle cut is at least $k+1$. A matrix product operator of
+bond dimension $D$ has rank at most $D^2$ there, so for $k=D^2$ the truncated
+exponential on $4D^2$ qudits has no representation of bond dimension
+$D$.\footnote{%
+    \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalSupportTruncatedExp_ge}
+    and \leanid{TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le} in
+    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/PhysicalSupportClusterCounterexample}.}
 
-\section{Status of the remaining items}
-\label{sec:alvv_cluster_status}
+A third reading assigns to every label its two sites and joins two labels at
+distance two into one component. It omits both words of the example above. No
+bond bound is proved for it.
 
-\begin{itemize}
-    \item The corrected cutoff and energy-dependent estimate
-          (\ref{eq:alvv_normalized_label_replacement}) is formalized.
-    \item Theorem~\path{thm:cluster} (lines 1298--1302) is formalized for the
-          interaction-label selector both via all-cut operator Schmidt ranks
-          and via the explicit piecewise signaling tensor of
-          equation~\path{eq:Atensor} (lines 2078--2094, with segment widths
-          $2\leq\ell\leq r$ for $1\leq\ell-1<r$ bond labels and the first-case
-          starting coordinate corrected from $a-k_1+1$ to
-          $a-k_1$).\footnote{\leanid{TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq}.}
-          Both yield a site-dependent matrix product representation of bond
-          dimension at most $r^2q^r$. The source's selector by minimal
-          physical support of a word product is refuted for every $r\ge 2$,
-          $q\ge 2$, $\beta>0$, and bond dimension $D$ on $4D^2$ qudits by the
-          negative-swap interaction
-          (\leanid{TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le}).
-          A designated-site reading, in which two labels at distance two
-          already join one physical component, is a third selector that would
-          need its own crossing decomposition. The computational running time
-          in Theorem~\path{thm:cluster} remains out of scope.
-    \item Lemma~\path{lem:exp-approx-eff} is formalized on its whole scale
-          range, with the bond (\ref{eq:alvv_source_range_bond}) and, at the
-          scale-adapted base, with the bond (\ref{eq:alvv_scale_free_bond}),
-          which does not depend on $t$. The computational running time
-          remains open.
-\end{itemize}
+\section{Running times}
 
-% The corrected construction passed fresh strict and imported foundation checks;
-% canonical integration gates remain pending.
+The source also asserts that these operators are constructed in time polynomial
+in their size. This is not formalized. The treatment of running times is
+recorded in \path{docs/paper-gaps/alvv16_cost_model.tex}.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

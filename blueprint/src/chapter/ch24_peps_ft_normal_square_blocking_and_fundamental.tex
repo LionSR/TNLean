@@ -1,3 +1,18 @@
+\begin{tntensors}
+    \tndeclare{A,A_v}{mps, gray}
+    \tndeclare{B,\widetilde B,B_v}{mps, blue}
+    \tndeclare{X,M,T(M)}{matrix, red}
+    \tndeclare{O,O_1,O_3}{gate, green, up[heavy], down[heavy]}
+    % the blocks on the two sides of a bond and on the rest of the network
+    \tndeclare{A_R,A_{R_e}}{mps, gray, left[heavy], up[heavy]}
+    \tndeclare{A_T,A_{B_e}}{mps, gray, right[heavy], up[heavy]}
+    \tndeclare{A_U,A_{C_e}}{mps, gray, left[heavy], right[heavy], up[heavy]}
+    \tndeclare{B_{R_e}}{mps, blue, left[heavy], up[heavy]}
+    \tndeclare{B_{B_e}}{mps, blue, right[heavy], up[heavy]}
+    \tndeclare{B_{C_e}}{mps, blue, left[heavy], right[heavy], up[heavy]}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Normal one-site separation hypotheses]%
     \label{def:peps_normalOneSiteSeparationHypotheses}
     \lean{TNLean.PEPS.NormalOneSiteSeparationHypotheses}
@@ -10,33 +25,11 @@
     $S_v\setminus\{v\}=R_v\setminus\{v\}$ (so $S_v=R_v\cup\{v\}$), and
     $\inj(R_v)$, $\inj(V\setminus R_v)$, $\inj(S_v)$, $\inj(V\setminus S_v)$
     (Definition~\ref{def:peps_regionComplement}).
-    In the square-lattice proof this compares the source regions $R$ and
-    $S=R\cup\{v\}$:
-    \begin{tenkzequation}
-        % Source verdict: paper_normal.tex:1519--1544 compares the injective
-        % regions R and S=R\cup\{v\}; their complements are injective as well.
-        % Type verdict: this is a lattice/set schematic, not a tensor
-        % contraction. The marked site v remains present with all its bonds.
-        % Cell-set audit: R=(2-4,2-4)-(4,4) has eight selected cells, while
-        % S=(2-4,2-4) has nine; v=(4,4) is marked in both pictures.
-        % Contraction/boundary audit: there are no tensor contractions and no
-        % tensor boundary signature; the boundary legs are cut lattice edges.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[at=(4,4), species=marked, name=vSite, label pos=sw]{v}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[at=(4,4), species=marked, name=vSite, label pos=sw]{v}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-        $\qquad R\subset S=R\cup\{v\}$
-    \end{tenkzequation}
+    On the square lattice, for one site $v$,
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }
+            \;\subset\; \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Membership in a one-site separated region]%
@@ -65,110 +58,12 @@
     \uses{def:peps_normalEdgeBlockingHypotheses,def:peps_normalOneSiteSeparationHypotheses}
     The \emph{normal PEPS blocking hypotheses} for a region-injectivity
     assignment $\inj$ combine the edge-blocking hypotheses of
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses} (an injective
+    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}, an injective
     partition $(R_e,B_e,C_e)$ around each edge $e=\{u_e,v_e\}$ with
-    $u_e\in R_e$ and $v_e\in B_e$) and the one-site separation hypotheses of
-    Definition~\ref{def:peps_normalOneSiteSeparationHypotheses} (for each
-    $v\in V$, regions $R_v$ and $S_v=R_v\cup\{v\}$ with $v\notin R_v$ and
-    $\inj(R_v)$, $\inj(V\setminus R_v)$, $\inj(S_v)$, $\inj(V\setminus S_v)$).
-    Thus $w\in S_v\Longleftrightarrow w=v\lor w\in R_v$. The following two
-    panels show their square-lattice source realization; they do not restrict
-    the abstract definition to this lattice.
-    \begin{tenkzequation}
-        % Formula verdict: A1=(4-6,2-3), A2=(3-4,4-6), and A3 is their
-        % complement in the 7-by-7 source frame; the marked edge
-        % (4,3)-(4,4) has one endpoint in A1 and the other in A2.
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, and the three fills encode the
-        % edge-centred disjoint cover used by the blocking hypothesis.
-        % Contraction/boundary verdict: the panel has 84 internal virtual
-        % contractions and 28 cut virtual bonds, with no exposed physical
-        % indices, hence boundary type (V,P)=(28,0).
-        % Source verdict: exact square-lattice specialization of the first
-        % hypothesis in arXiv:1804.04964, paper_normal.tex:1475--1499.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire,wire,wire}, cols=7,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{blocked-edge}{hue=source:red!65!black}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{}
-            \tnwire[species=blocked-edge]{(4,3)}{(4,4)}
-            \tnmark[form=enclosure, species=selected, tint]
-            {(4,2) .. (6,3)}{$A_1$}
-            \tnmark[form=enclosure, species=secondary, tint]
-            {(3,4) .. (4,6)}{$A_2$}
-            \tnmark[form=enclosure, species=complement, label pos=n]
-            {(1,1) .. (7,7) - (4,2) .. (6,3) - (3,4) .. (4,6)}{$A_3$}
-        \end{tenkz}
-        $\qquad\text{edge blocking}$
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % Formula verdict: R=(2-4,2-4)-(4,4), S=(2-4,2-4), and
-        % S=R union {v} for v=(4,4); the marked site is present in both panels.
-        % Ink-to-index verdict: every dot is an ordinary tensor and every
-        % lattice edge is a virtual contraction; region fills encode only the
-        % one-site set comparison, while the marked site identifies v.
-        % Contraction/boundary verdict: each 5-by-5 panel has 40 internal
-        % virtual contractions and 20 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(20,0).
-        % Source verdict: exact discrete form of the one-site comparison in
-        % arXiv:1804.04964, paper_normal.tex:1405--1429 and 1519--1544.
-        $\text{and}\qquad$
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{marked-site}{hue=source:blue}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot, species=marked-site]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\subset\qquad$
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{marked-site}{hue=source:blue}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot, species=marked-site]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-        $\qquad S=R\cup\{v\}$
-    \end{tenkzequation}
+    $u_e\in R_e$ and $v_e\in B_e$, and the one-site separation hypotheses of
+    Definition~\ref{def:peps_normalOneSiteSeparationHypotheses}, regions $R_v$ and $S_v=R_v\cup\{v\}$ around each
+    $v\in V$ with $v\notin R_v$ and
+    $\inj(R_v)$, $\inj(V\setminus R_v)$, $\inj(S_v)$, $\inj(V\setminus S_v)$.
 \end{definition}
 
 \begin{definition}[Doubly injective regions]%
@@ -192,11 +87,77 @@
     doubly injective assignment $\inj_{A,B}$
     (Definition~\ref{def:peps_regionInjectivityDataPair}) and have positive
     bond dimensions $D_A(e)>0$ and $D_B(e)>0$ for every edge $e$, following
-    \cite[Section~3]{Molnar2018NormalPEPS}. Because a zero-dimensional boundary
-    bond leaves a region with no boundary configurations so that injectivity
-    holds vacuously, positivity is recorded explicitly
+    \cite[Section~3]{Molnar2018NormalPEPS}. Without positivity a zero-dimensional boundary
+    bond would make injectivity vacuous
     \cite{gap:peps_injective_ft_section3_route}.
 \end{definition}
+
+\begin{definition}[Operation realizing an insertion]
+    \label{def:peps_operation_realizing_insertion}
+    \lean{TNLean.PEPS.applyOnRegion}
+    \lean{TNLean.PEPS.Realizes}
+    \leanok
+    \uses{def:peps_end_operations_realizing_virtual_matrix,def:peps_boundary_split}
+    Let $R$ be a region and $f\in\partial R$. A linear operation $O$ on the
+    physical space of $R$ \emph{realizes} the matrix $M$ on $f$ for the tensor
+    $A$ when, for every value $k$ on $f$
+    and all values $\eta$ on the other boundary edges,
+    \begin{tnmath}
+        \[ \tn{ O \\ A_R : left=\eta, right=k } = \tn{ A_R : left=\eta & M : right=k }\,. \]
+    \end{tnmath}
+    It also acts on a state
+    of the whole network, through the physical indices of $R$.
+\end{definition}
+
+\begin{lemma}[The two sides of a bond]
+    \label{thm:peps_two_sides_of_a_bond}
+    \lean{TNLean.PEPS.RegionBlockedTensorInjective.exists_realizes}
+    \lean{TNLean.PEPS.Realizes.regionInsertedCoeff_eq}
+    \lean{TNLean.PEPS.IsSingleBondPair.exists_realizes_iff}
+    \lean{TNLean.PEPS.IsSingleBondPair.exists_common_operation}
+    \leanok
+    \uses{def:peps_operation_realizing_insertion,def:peps_single_bond_pair}
+    Let $R$ and $T$ be joined by the single bond $e$
+    (Definition~\ref{def:peps_single_bond_pair}), and let $R$, $T$ and
+    $U=V\setminus(R\cup T)$ be injective for $A$, with all $D_A(f)>0$. Write
+    $\psi_A$ for the state of $A$.
+    \begin{enumerate}
+        \item Every matrix $M$ on $e$ is realized by an operation $O$ on $R$, and then, up to the factor
+              $\prod_{f\notin\partial R}D_A(f)$,
+              \begin{tnmath}
+                  \[ O\psi_A = \tn[trace]{ O & & \\ A_R & A_T & A_U } \;\propto\; \tn[trace]{ A_R & M & A_T & A_U }\,. \]
+              \end{tnmath}
+        \item Operations $O_1$ on $R$ and $O_3$ on $T$ realize one common matrix
+              on $e$, transposed for $O_3$, if and only if
+              $O_1\psi_A=O_3\psi_A$:
+              \begin{tnmath}
+                  \begin{gather*}
+                      \tn[trace]{ O_1 & & \\ A_R & A_T & A_U } = \tn[trace]{ & O_3 & \\ A_R & A_T & A_U } \\
+                      \Longleftrightarrow\quad \tn{ O_1 \\ A_R } = \tn{ A_R & M }\,,\quad \tn{ O_3 \\ A_T } = \tn{ M & A_T }\quad\text{for some } M .
+                  \end{gather*}
+              \end{tnmath}
+        \item If $B$ satisfies the same assumptions and $\psi_A=\psi_B$, then
+              every matrix on $e$ is realized for $A$ by an operation that also
+              realizes a matrix for $B$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_horizontal_staircase_end_pair_single_bond_contraction,thm:peps_single_bond_virtual_operation}
+    The tensors $A_R(\mu)$ are linearly independent, so their images under $O$
+    can be prescribed. For the
+    second part, injectivity of $U$ removes $A_U$: $O_1\psi_A=O_3\psi_A$ holds exactly when
+    \begin{tnmath}
+        \[ \tn{ O_1 & \\ A_R : left=\eta_R & A_T : right=\eta_T } = \tn{ & O_3 \\ A_R : left=\eta_R & A_T : right=\eta_T }\,. \]
+    \end{tnmath}
+    If both operations realize $M$, both sides are
+    \begin{tnmath}
+        \[ \tn{ A_R : left=\eta_R & M & A_T : right=\eta_T }\,. \]
+    \end{tnmath}
+    Conversely, Theorem~\ref{thm:peps_single_bond_virtual_operation} gives the
+    common matrix. For the third part, realize $M$ on both sides of $e$ for $A$.
+    Then $O_1\psi_A=O_3\psi_A$, which is a condition on the state alone, so it
+    holds for $B$.
+\end{proof}
 
 \begin{lemma}[Equal bond dimensions from the normal blocking hypotheses]%
     \label{thm:peps_bondDim_eq_of_normalBlocking}
@@ -206,7 +167,7 @@
     \uses{def:peps_normalPEPSPairHypotheses,def:peps_normalPEPSBlockingHypotheses,def:peps_regionInjectivityDataPair}
     Let $A$ and $B$ be a pair of normal PEPS tensors
     (Definition~\ref{def:peps_normalPEPSPairHypotheses}) on a finite simple
-    graph with physical dimension $d>0$, generating the same state, such that
+    graph, generating the same state, such that
     at every edge $e$ the single-crossing condition
     $\{g\in E:g\text{ joins }R_e\text{ and }B_e\}=\{e\}$ holds. Then
     $D_A(e)=D_B(e)$ for every edge $e$. The one-edge form assumes only the
@@ -214,303 +175,21 @@
     In \cite[Section~3]{Molnar2018NormalPEPS}, this follows because the
     insertion correspondence $X\mapsto Y$ on the blocked three-site chain is an
     algebra isomorphism $\MN{D_A(e)}\cong\MN{D_B(e)}$.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
-        Fix $e\in E$. Blocking $A$ and $B$ into $(R_e,B_e,C_e)$ yields two
-        three-site chains on $K_3$ with injective super-sites
-        (Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}). The coarse state
-        coefficients satisfy
-        $\Coeff_{\mathrm{coarse}}(A)=c_A\Coeff_A$ and
-        $\Coeff_{\mathrm{coarse}}(B)=c_B\Coeff_B$ with positive merge-collapse
-        constants $c_A,c_B>0$ (products of bond dimensions on edges non-incident
-        to the blocks). Rescaling one super-site of $A$ by $c_B$ and of $B$ by
-        $c_A$ equates the coarse states while preserving bond dimensions and
-        super-site injectivity. By
-        Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}, matched
-        insertions on the coarse bond between $R_e$ and $B_e$ define an algebra
-        isomorphism between the full coarse bond matrix algebras, forcing equal
-        coarse bond dimensions. Under $\{g\in E:g\text{ joins }R_e\text{ and }B_e\}=\{e\}$, the coarse bond dimension is $D_A(e)$ (respectively
-        $D_B(e)$), so $D_A(e)=D_B(e)$.
-    \end{proof}
 \end{lemma}
 
-\begin{definition}[Normal square-lattice blocking regions]%
-    \label{def:peps_normalSquareBlockingRegions}
-    \lean{TNLean.PEPS.NormalSquareBlockingRegions}
-    \lean{TNLean.PEPS.normalSquareBlockingRegions_of_TCover}
+\begin{proof}
     \leanok
-    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,lem:peps_normalSquareRegionRS_injective_of_unionClosure,lem:peps_normalSquareRegionT_injective_of_cover}
-    The abstract square-lattice blocking-region datum combines the rectangular
-    injectivity hypotheses of
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} for
-    $\inj$ (Definition~\ref{def:peps_regionInjectivityData}), the lattice-size
-    bounds $n,m\ge 7$ with $|V|=nm$, and three regions $R,S,T\subseteq V$
-    satisfying $\inj(R)$, $\inj(S)$, and $\inj(T)$ (without asserting that
-    $R,S,T$ are the coordinate regions below or that their translates block
-    every edge). Conversely, on the $n\times m$ coordinate square lattice with
-    $n,m\ge 7$, rectangular injectivity, union closure, and a rectangular cover
-    of the local region $T$ produce this datum via
-    Lemmas~\ref{lem:peps_normalSquareRegionRS_injective_of_unionClosure}
-    and~\ref{lem:peps_normalSquareRegionT_injective_of_cover}.
-    % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-    The source regions are:
-    \begin{tenkzequation}
-        % Source/formula verdict: Molnar et al., arXiv:1804.04964,
-        % paper_normal.tex:1405--1429 and source PDF p. 15 depict
-        % R=(2-4,2-4)\{(4,4)} and S=(2-4,2-4).
-        % Ink-to-index verdict: every dot is an ordinary tensor; every lattice
-        % edge is a virtual index, and the selected fill records membership only.
-        % Structural count verdict (not mechanically emitted as a lattice
-        % signature): each 5-by-5 panel has 25 sites, 40 internal virtual
-        % contractions, and 20 cut virtual bonds; (4,4) remains ordinary.
-        % Structurally derived boundary/type verdict: no physical index is
-        % exposed, so each panel has (V,P)=(20,0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\text{and}\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % Formula verdict: in row-column coordinates the exact local formal
-        % region is T=(1-6,1-5) minus the vertical block (3-5,1-2) and
-        % the shifted horizontal block (2-3,3-5).
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, and the selected fill records only
-        % membership in T; it adds no contraction or tensor operation.
-        % Contraction/boundary verdict: the 6-by-5 panel has 49 internal
-        % virtual contractions and 22 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(22,0).
-        % Source verdict: arXiv:1804.04964, paper_normal.tex:1430--1445
-        % depicts the same 5-by-6 window complement; this panel uses the exact
-        % cell set of normalSquareRegionT rather than the source's rounded ink.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=n]
-            {(1,1) .. (6,5) - (3,1) .. (5,2) - (2,3) .. (3,5)}{$T$}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{definition}
-
-\begin{lemma}[Normal edge blocking to a three-site injective chain]%
-    \label{thm:peps_normalEdgeBlockingToInjectiveChain}
-    \lean{TNLean.PEPS.physicalDim_pos_of_isNormalTorusRectanglePEPS}
-    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses}
-    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses_regions_eq}
-    \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses_singleCrossing}
-    \lean{TNLean.PEPS.normalTorusEdgeBlockingToInjectiveChain}
-    \leanok
-    \uses{lem:peps_injectiveRegion_union_pos,
-        def:peps_normalSquareBlockingRegions,
-        def:peps_normalEdgeBlockingHypotheses,
-        thm:peps_normalEdgeBlockingHypotheses_injectiveChain,
-        thm:peps_edgeBlockedInsertionAlgebraIsomorphism,
-        def:peps_torus_translation_invariant,
-        def:peps_normalTorusRectanglePEPS,
-        lem:peps_torusRectangleReferenceBlockingData,
-        thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity}
-    Let $A$ and $B$ be translationally invariant normal PEPS tensors on the
-    periodic $n\times m$ square lattice with $n,m\ge 7$ whose $2\times 3$ and
-    $3\times 2$ rectangles are injective with positive virtual bond dimensions
-    (Definitions~\ref{def:peps_torus_translation_invariant}
-    and~\ref{def:peps_normalTorusRectanglePEPS}), generating the same state
-    \cite[Theorem~3]{Molnar2018NormalPEPS}. Then periodic translates of the
-    seam-anchored reference blocking frames
-    (Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData}, built from the
-    regions $R,S,T$ of Definition~\ref{def:peps_normalSquareBlockingRegions})
-    yield at every edge $e$ a shared edge-centred partition $(A_1,A_2,A_3)$
-    into injective regions
-    (Definition~\ref{def:peps_normalEdgeBlockingHypotheses} and
-    Lemma~\ref{thm:peps_normalEdgeBlockingHypotheses_injectiveChain}) whose
-    unique $A_1$--$A_2$ crossing is $e$, whose coarse three-site chains are
-    both injective and generate the same coarse state, and to which the
-    three-site insertion isomorphism
-    (Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism}) applies on the
-    distinguished coarse bond (the cited proof uses periodic translations and
-    gives no separate open-boundary blockings):
-    \begin{tenkzequation}
-        % Formula verdict: A1=(4-6,2-3), A2=(3-4,4-6), and A3 is their
-        % complement in the 7-by-7 frame; blocking contracts each region to
-        % one injective chain site and carries the marked A1--A2 edge across.
-        % Ink-to-index verdict: left-hand dots are ordinary tensors and lattice
-        % edges are virtual contractions; right-hand boxes are the three
-        % blocked tensors, joined by virtual bonds with physical legs exposed.
-        % Contraction/boundary verdict: the lattice has 84 internal virtual
-        % contractions and boundary type (V,P)=(28,0); the cyclic blocked
-        % network has no open virtual bonds and three physical legs, so
-        % (V,P)=(0,3).
-        % Source verdict: exact discrete translation and contraction summary of
-        % arXiv:1804.04964, paper_normal.tex:1475--1499.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket,ket,ket}, cols=7,
-                west=open, east=open, north=open, south=open]
-            % The authored marked wire restates the (4,3)--(4,4) grid bond.
-            \tnwire[species=marked]{(4,3)}{(4,4)}
-            \tnmark[form=enclosure, species=selected, tint]
-            {(4,2) .. (6,3)}{$A_1$}
-            \tnmark[form=enclosure, species=secondary, tint]
-            {(3,4) .. (4,6)}{$A_2$}
-            \tnmark[form=enclosure, species=complement, label pos=n]
-            {(1,1) .. (7,7) - (4,2) .. (6,3) - (3,4) .. (4,6)}{$A_3$}
-        \end{tenkz}
-        $\quad\Rightarrow\quad$
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn[skin=box]{A_1} & \tn[skin=box]{A_2} & \tn[skin=box]{A_3}
-            \tnwire[species=marked]{(1,1)}{(1,2)}
-            \tnmark[form=enclosure, species=selected]{(1,1)}{}
-            \tnmark[form=enclosure, species=secondary]{(1,2)}{}
-            \tnmark[form=enclosure, species=complement]{(1,3)}{}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{lemma}
-\begin{proof}\leanok
-    Injectivity of a $2\times 3$ rectangle together with positive bond
-    dimensions forces the local physical space to be nonempty ($d>0$), and
-    Lemma~\ref{thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity} gives
-    $D_A=D_B$. At $(x_0,y_0)=(n-5,m-5)$,
-    Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData} provides
-    single-crossing reference blocking frames at the horizontal and vertical
-    reference edges. Transporting those frames by the unique torus translation
-    carrying the reference edge to an arbitrary edge $e$ preserves region
-    injectivity by translation invariance, gives the same partition
-    $(A_1,A_2,A_3)$ for $A$ and $B$, and preserves the single-crossing
-    property. Blocking each partition into its coherent three-site chain yields
-    two injective coarse chains generating the same state, so
-    Lemma~\ref{thm:peps_edgeBlockedInsertionAlgebraIsomorphism} applies on the
-    distinguished coarse bond.
-\end{proof}
-
-\begin{lemma}[Translationally invariant normal gauge absorption]%
-    \label{thm:peps_tiNormalGaugeAbsorption}
-    \lean{TNLean.PEPS.torusEdgeGaugeOfHV, TNLean.PEPS.torusEdgeGaugeOfHV_inv}
-    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_top}
-    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_right}
-    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_down}
-    \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_left}
-    \lean{TNLean.PEPS.eq_torusEdgeGaugeOfHV_of_isTranslationCovariant}
-    \lean{TNLean.PEPS.tiNormalGaugeAbsorption}
-    \lean{TNLean.PEPS.tiNormalGaugeAbsorption_unique}
-    \lean{TNLean.PEPS.gaugeVertex_torusEdgeGaugeOfHV_fourLeg}
-    \leanok
-    \uses{thm:peps_normalEdgeBlockingToInjectiveChain,thm:peps_edge_gauge_absorption,def:peps_postAbsorptionEdgeInsertionEquality,def:peps_common_four_leg_coordinates,thm:torusAbsorbedGauge_unique_scalar}
-    In the periodic translationally invariant normal square-lattice setting of
-    Lemma~\ref{thm:peps_normalEdgeBlockingToInjectiveChain} ($n,m\ge 7$,
-    Definitions~\ref{def:peps_torus_translation_invariant}
-    and~\ref{def:peps_normalTorusRectanglePEPS}, generating the same state)
-    \cite[Theorem~3]{Molnar2018NormalPEPS}, the bond dimensions agree
-    ($D_A=D_B$), and the edge gauges from
-    Lemma~\ref{thm:peps_normalEdgeBlockingToInjectiveChain} are represented by
-    one horizontal matrix $X$ and one vertical matrix $Y$, unique up to
-    multiplicative scalars. Absorbing the inverse per-edge family generated by
-    $(X^{-1},Y^{-1})$ into $B$ via Lemma~\ref{thm:peps_edge_gauge_absorption}
-    yields $\widetilde B$ satisfying the post-absorption inserted-edge equality
-    against $A$ (Definition~\ref{def:peps_postAbsorptionEdgeInsertionEquality}),
-    and there exists $\lambda\in\C$ with $\lambda^{nm}=1$ such that at every
-    site (interior or seam) in canonical four-leg coordinates
-    (Definition~\ref{def:peps_common_four_leg_coordinates}), $B$ and $A$
-    satisfy the local gauge relation:
-    % Formula (paper_normal.tex:1451--1471):
-    % B = lambda (Y on north)(Y^{-1} on south)(X on west)(X^{-1} on east) A.
-    % Ink-to-index: the four gauge capsules act on the four virtual indices of A;
-    % the diagonal north-east stub is the unchanged physical index.
-    % Boundary signature: both sides have (V,P)=(4,1).  Source verdict: exact
-    % translation-invariant square-lattice gauge absorption in house style.
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Each unbonded typed port renders its own stub, so the four virtual
-        % faces and the diagonal physical index need no boundary atoms.
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[label pos=sw,
-                ports={180:virtual, 0:virtual, 90:virtual, 270:virtual,
-                        45:physical}]{B}
-        \end{tenkz}
-        $ = \lambda $
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[name=tiAbsA, label pos=sw,
-                ports={180:virtual, 0:virtual, 90:virtual, 270:virtual,
-                        45:physical}]{A}
-            \tn[at=1 w of tiAbsA, name=tiAbsX, skin=ring, species=operator,
-                ports={0:virtual, 180:virtual}]{X}
-            \tn[at=1 e of tiAbsA, name=tiAbsXinv, skin=ring,
-                species=operator,
-                ports={180:virtual, 0:virtual}]{X^{-1}}
-            \tn[at=1 n of tiAbsA, name=tiAbsY, skin=ring, species=operator,
-                ports={270:virtual, 90:virtual}]{Y}
-            \tn[at=1 s of tiAbsA, name=tiAbsYinv, skin=ring,
-                species=operator,
-                ports={90:virtual, 270:virtual}]{Y^{-1}}
-            \tnwire{tiAbsA.180}{tiAbsX.0}
-            \tnwire{tiAbsA.0}{tiAbsXinv.180}
-            \tnwire{tiAbsA.90}{tiAbsY.270}
-            \tnwire{tiAbsA.270}{tiAbsYinv.90}
-        \end{tenkz}
-    \end{tenkzequation}
-    The translation-covariant torus statement is
-    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}; an
-    open rectangle would require additional boundary data.
-\end{lemma}
-\begin{proof}\leanok
-    The translation-covariant absorbing gauge family $Z$ of
-    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional} is
-    determined by its values at the origin right and up edges, yielding single
-    matrices $X=(Z_{e_R(0)})^\top$ and $Y=Z_{e_U(0)}^{-1}$ whose generated
-    family recovers $Z$ for $(X^{-1},Y^{-1})$. Inverting the per-vertex
-    relation $A_v=\mu (B^Z)_v$ with $\mu^{nm}=1$ gives $B_v=\lambda (A^{Z^{-1}})_v$
-    with $\lambda=\mu^{-1}$ and $\lambda^{nm}=1$. Evaluating the incident-edge
-    action at every site cancels the wraparound endpoint reversal on seam edges,
-    producing the uniform action $(Y, (X^{-1})^\top, (Y^{-1})^\top, X)$ on the
-    north, east, south, and west legs. Uniqueness of $(X,Y)$ up to scalars
-    follows from Lemma~\ref{thm:torusAbsorbedGauge_unique_scalar} at the origin
-    right and up edges.
-\end{proof}
-
-\begin{theorem}[Fundamental Theorem for normal square-lattice PEPS]%
-    \label{thm:fundamentalTheorem_normalSquarePEPS}
-    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS}
-    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_fourLeg}
-    \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unique}
-    \leanok
-    \uses{thm:peps_tiNormalGaugeAbsorption,thm:peps_oneVertexComplementComparison,def:GaugeEquivPEPS,def:peps_common_four_leg_coordinates,thm:torusGauge_unique_scalar_of_perVertex}
-    Let $A$ and $B$ be translationally invariant normal PEPS tensors on the
-    periodic $n\times m$ square lattice with $n,m\ge 7$ whose $2\times 3$ and
-    $3\times 2$ regions are injective with positive virtual bond dimensions
-    (Definitions~\ref{def:peps_torus_translation_invariant}
-    and~\ref{def:peps_normalTorusRectanglePEPS}). If $A$ and $B$ generate the
-    same state, then their bond dimensions coincide ($D_A=D_B$) and there exist
-    an invertible horizontal matrix $X$, an invertible vertical matrix $Y$
-    (each unique up to a nonzero multiplicative constant), and a scalar
-    $\lambda\in\C$ with $\lambda^{nm}=1$ such that at every site $p$ in
-    canonical four-leg coordinates
-    (Definition~\ref{def:peps_common_four_leg_coordinates}), $B_p$ is obtained
-    from $A_p$ by $\lambda$ and
-    $(Y\text{ on north})(Y^{-1}\text{ on south})(X\text{ on west})(X^{-1}\text{ on east})$
-    \cite[Theorem~3]{Molnar2018NormalPEPS}.
-    The translation-covariant torus theorem is
-    Corollary~\ref{thm:fundamentalTheorem_normalTorusPEPS_unconditional}, the
-    open-rectangle interior-window theorem (without translation invariance and
-    with per-vertex scalars $\lambda_v$) is
-    Corollary~\ref{thm:fundamentalTheorem_normalSquarePEPS_unconditional}, and the
-    connected-graph theorem is
-    Corollary~\ref{thm:fundamentalTheorem_normalPEPS_connected}.
-\end{theorem}
-\begin{proof}\leanok
-    Lemma~\ref{thm:peps_tiNormalGaugeAbsorption} supplies $D_A=D_B$, the
-    horizontal and vertical matrices $(X,Y)$ reindexed to the bond spaces of
-    $A$, and the scalar $\lambda$ with $\lambda^{nm}=1$ realizing the local
-    gauge relation at every vertex, whose canonical four-leg evaluation yields
-    the explicit component formula at interior and seam sites alike.
-    Uniqueness of $(X,Y)$ up to multiplicative scalars follows from
-    Lemma~\ref{thm:torusGauge_unique_scalar_of_perVertex} evaluated at the
-    origin right and up edges.
+    \uses{thm:peps_two_sides_of_a_bond}
+    By Lemma~\ref{thm:peps_two_sides_of_a_bond}, every matrix $M$ on $e$ for
+    $A$ has a matrix $T(M)$ on $e$ for $B$ realized by the same operation on
+    $R_e$. Up to nonzero factors that do not depend on $M$, the two inserted
+    coefficients are equal,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{R_e} & M & A_{B_e} & A_{C_e} } \;\propto\; \tn[trace]{ B_{R_e} & T(M) & B_{B_e} & B_{C_e} }\,, \]
+    \end{tnmath}
+    and by injectivity of $R_e$ and its complement
+    they determine $M$ and $T(M)$. So $T$ is linear and injective, and
+    $D_A(e)^2\le D_B(e)^2$. Exchange $A$ and $B$.
 \end{proof}
 
 \begin{corollary}[Fundamental Theorem for normal square-lattice PEPS,
@@ -518,9 +197,9 @@
     \label{thm:fundamentalTheorem_normalSquarePEPS_unconditional}
     \lean{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unconditional}
     \leanok
-    \uses{thm:fundamentalTheorem_normalSquarePEPS,def:peps_normalSquareLatticeRectanglePEPS,def:applyGauge,def:peps_edgeInsertedCoeff}
+    \uses{def:peps_normalSquareLatticeRectanglePEPS,def:applyGauge,def:peps_edgeInsertedCoeff}
     Let $A$ and $B$ be PEPS tensors on the open $n\times m$ square lattice
-    with physical dimension $d>0$ and $D_A=D_B$, generating the same state, and
+    with $D_A=D_B$, generating the same state, and
     both normal with injective rectangles
     (Definition~\ref{def:peps_normalSquareLatticeRectanglePEPS}). Then there
     exists a family of invertible edge matrices $X=(X_e)_{e\in E}$ such that,
@@ -530,28 +209,39 @@
               $4\le y\le m-6$ for horizontal $e$ at $(x,y)$, and $4\le x\le n-6$,
               $3\le y\le m-7$ for vertical $e$ at $(x,y)$), every matrix $M$,
               and every physical configuration $\sigma$,
-              $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$
-              (Definition~\ref{def:peps_edgeInsertedCoeff}); and
+              the inserted coefficients (Definition~\ref{def:peps_edgeInsertedCoeff}) agree,
+              \begin{tnmath}
+                  \[ C_A(e,M;\sigma) = \tn[peps, closed]{ A : peps, dot, label=none \for x=1..5, y=1..3 \\ M : dot, label=above \at (3.5,2) }
+                      = \tn[peps, closed]{ \widetilde B : peps, dot, label=none \for x=1..5, y=1..3 \\ M : dot, label=above \at (3.5,2) } = C_{\widetilde B}(e,M;\sigma)\,; \]
+              \end{tnmath}
+              and
         \item for every vertex $v=(x,y)$ in the interior window
               $4\le x\le n-9$, $4\le y\le m-9$, there exists
               $\lambda_v\in\C^\times$ such that $A_v=\lambda_v\widetilde B_v$.
+              With the matrices $X_1,\ldots,X_4$ of the four edges at $v$ (or their transposed inverses,
+              Definition~\ref{def:applyGauge}),
+              \begin{tnmath}
+                  \[ \tn[lattice]{ A_v : peps } = \lambda_v\;
+                      \tn[lattice]{ & X_3 & \\ X_1 & B_v : peps, blue & X_2 \\ & X_4 & } \]
+              \end{tnmath}
     \end{enumerate}
     This open-lattice counterpart of \cite[Theorem~3]{Molnar2018NormalPEPS} is
     restricted to interior margins and uses site-dependent scalars $\lambda_v$
     (since without translation invariance, rescaling $A$ at two interior sites
     by $\mu$ and $\mu^{-1}$ preserves the state and rectangular injectivity
     while separating the scalars).
-    \begin{proof}
-        \leanok
-        \uses{lem:peps_injectiveRegion_union_pos}
-        By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
-        union closure of injective regions. The translated blocking frames at
-        interior-margin edges yield per-edge gauges $X_e$ whose absorption
-        $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
-        Since gauge absorption preserves region injectivity, comparing the
-        punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
-        $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
-        yields proportionality scalars $c_R,c_S\in\C^\times$ and
-        $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
-    \end{proof}
 \end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_injectiveRegion_union_pos}
+    By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
+    union closure of injective regions. The translated blocking frames at
+    interior-margin edges yield per-edge gauges $X_e$ whose absorption
+    $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
+    Since gauge absorption preserves region injectivity, comparing the
+    punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
+    $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
+    yields proportionality scalars $c_R,c_S\in\C^\times$ and
+    $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
+\end{proof}

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-import TNLean.MPS.Tensor.Overlap
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
 import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
@@ -39,6 +41,8 @@ estimates remain explicit inputs here.
 
 Source: arXiv:1210.6613, proof of Theorem thm:gapless, lines 1302–1314.
 -/
+
+@[expose] public section
 
 section
 
@@ -76,7 +80,7 @@ private theorem norm_span_pair_projection_sq_le
     have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖ω‖)
     have hβ := mul_le_mul_of_nonneg_left hv (sq_nonneg ‖β‖)
     have hlow := (abs_le.mp hcross).1
-    nlinarith [sq_nonneg (‖ω‖ - ‖β‖)]
+    linarith only [hexpand, hα, hβ, hlow, sq_nonneg (‖ω‖ - ‖β‖)]
   have hinner : ‖w‖ ^ 2 ≤
       ‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
     calc
@@ -88,7 +92,7 @@ private theorem norm_span_pair_projection_sq_le
           norm_add_le (star ω * inner ℂ u φ) (star β * inner ℂ v φ)
   have hCS : (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
       (‖ω‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
-    nlinarith [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
+    linarith only [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
   have hsquare : (‖w‖ ^ 2) ^ 2 ≤
       4 * ‖w‖ ^ 2 * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
     calc
@@ -101,7 +105,7 @@ private theorem norm_span_pair_projection_sq_le
     positivity
   have hwpos : 0 < ‖w‖ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm hwzero)
   apply (mul_le_mul_iff_left₀ hwpos).mp
-  nlinarith only [hsquare]
+  linarith only [hsquare]
 
 /-- The two periodic MPS sectors give a controlled ground-space
 projection once their Gram matrix is close to the identity. The hypotheses
@@ -147,14 +151,14 @@ theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
       Tendsto (fun M ↦ ‖mpvState A M‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
         Tendsto (fun M ↦ ‖mpvState B M‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
         Tendsto (fun M ↦ inner ℂ (mpvState A M) (mpvState B M)) atTop (nhds (0 : ℂ)))
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun N : ℕ ↦
       ‖(Submodule.span ℂ ({mpvState A (6 * N + 1), mpvState B (6 * N + 1)} :
           Set (EuclideanSpace ℂ (Fin (6 * N + 1) → α)))).starProjection
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N))‖ ^ 2) atTop (nhds (0 : ℝ)) := by
   classical
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   have hlen : Tendsto (fun N : ℕ ↦ 6 * N + 1) atTop atTop := by
     apply tendsto_atTop.mpr
     intro M
@@ -242,7 +246,7 @@ theorem eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_tria
         (v N)‖ ^ 2 := by
     have hlinear : 0 ≤ c * (N : ℝ) := mul_nonneg hc.le hNpos.le
     have hquadratic : 0 ≤ c * (N : ℝ) ^ 2 := mul_nonneg hc.le (sq_nonneg _)
-    nlinarith only [hNormN', hProjN.le, hc, hlinear, hquadratic]
+    linarith only [hNormN', hProjN.le, hc, hlinear, hquadratic]
   have hLarge : C < k * (N : ℝ) := by
     have hdiv : C / k < (N : ℝ) := hM.trans_le (Nat.cast_le.mpr hMN)
     simpa only [mul_comm] using (div_lt_iff₀ hk).mp hdiv

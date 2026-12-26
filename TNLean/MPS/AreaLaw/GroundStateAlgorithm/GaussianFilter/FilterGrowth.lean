@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
 
 /-!
 # Uniform logarithmic bounds for the Gaussian-filter parameters
@@ -14,6 +15,8 @@ linearly, while the spectral scale, time cutoff and propagation exponent grow at
 logarithmically. These conservative estimates support Huang, arXiv:1406.6355v6,
 Section 5.4, Lemmas 18--19, without claiming the printed sharper gap dependence.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 
@@ -49,7 +52,7 @@ theorem exists_huangFilter_log_bounds {c Delta : ℝ} (hc : 0 < c) (hDelta : 0 <
     calc
       _ ≤ 64 * ((c + 1) * ((L : ℝ) + 1)) / c := by
         apply div_le_div_of_nonneg_right _ hc.le
-        nlinarith [mul_nonneg hc.le hL]
+        linarith [mul_nonneg hc.le hL]
       _ = _ := by ring
   have hlog : Real.log (1 / huangFilterEta c L) ≤
       Real.log K + Real.log ((L : ℝ) + 1) := by
@@ -58,7 +61,7 @@ theorem exists_huangFilter_log_bounds {c Delta : ℝ} (hc : 0 < c) (hDelta : 0 <
       _ = _ := Real.log_mul hKpos.ne' hL1.ne'
   have hscale : huangFilterScale c L + 1 ≤ A * (Real.log ((L : ℝ) + 1) + 1) := by
     dsimp only [huangFilterScale, A]
-    nlinarith [mul_nonneg hlogK hlogL]
+    linarith [mul_nonneg hlogK hlogL]
   have hlogtime : Real.log (2 / huangFilterEta c L) ≤
       Real.log 2 + Real.log K + Real.log ((L : ℝ) + 1) := by
     calc
@@ -77,7 +80,7 @@ theorem exists_huangFilter_log_bounds {c Delta : ℝ} (hc : 0 < c) (hDelta : 0 <
           (Real.log 2 + Real.log K + Real.log ((L : ℝ) + 1)) + 1 := by ring
       _ ≤ _ := by
         dsimp only [B]
-        nlinarith [mul_nonneg (by linarith : 0 ≤ Real.log 2 + Real.log K + 1) hlogL]
+        linarith [mul_nonneg (by linarith : 0 ≤ Real.log 2 + Real.log K + 1) hlogL]
   exact ⟨hinv, hlog, hscale, htime⟩
 
 /-- The exponent of the simultaneous cut-rank bound is logarithmic in length with a
@@ -106,13 +109,13 @@ theorem exists_huangFilter_radius_log_bound {c Delta : ℝ}
   have hscaled := mul_le_mul_of_nonneg_left htime hv
   have hlogscaled : Real.log (1 / huangFilterEta c L) ≤
       (Real.log K + 1) * (Real.log ((L : ℝ) + 1) + 1) := by
-    nlinarith [mul_nonneg hlogK hlogL]
+    linarith [mul_nonneg hlogK hlogL]
   have hCscaled : |Real.log chainGridLRPrefactor| ≤
       |Real.log chainGridLRPrefactor| * (Real.log ((L : ℝ) + 1) + 1) := by
-    nlinarith [mul_nonneg (abs_nonneg (Real.log chainGridLRPrefactor)) hlogL]
+    linarith [mul_nonneg (abs_nonneg (Real.log chainGridLRPrefactor)) hlogL]
   dsimp only [D]
   push_cast at hwidth ⊢
-  nlinarith only [hwidth, hscaled, hlogscaled, hCscaled, hlogL]
+  linarith only [hwidth, hscaled, hlogscaled, hCscaled, hlogL]
 
 /-- A natural-degree polynomial bounds the exponential of the logarithmic radius.
 The degree and coefficient depend only on fixed `q`, `Delta` and `c`, before length.
@@ -139,14 +142,14 @@ theorem exists_huangFilter_bond_polynomial {q : ℕ} (hq : 1 ≤ q) {c Delta : �
     have h1 := mul_le_mul_of_nonneg_right (hbound L) hlogq
     have h2 := mul_le_mul_of_nonneg_right hd (by positivity :
       0 ≤ Real.log ((L : ℝ) + 1) + 1)
-    nlinarith only [h1, h2]
+    linarith only [h1, h2]
   calc
     _ = Real.exp ((n : ℝ) * Real.log q) := by
-      rw [Real.exp_nat_mul, Real.exp_log hqpos, Nat.cast_pow]
+      rw [Real.exp_natCast_mul, Real.exp_log hqpos, Nat.cast_pow]
     _ ≤ Real.exp ((d : ℝ) * (Real.log ((L : ℝ) + 1) + 1)) :=
       Real.exp_le_exp.mpr hexponent
     _ = Real.exp d * ((L : ℝ) + 1) ^ d := by
-      rw [mul_add, mul_one, Real.exp_add, Real.exp_nat_mul,
+      rw [mul_add, mul_one, Real.exp_add, Real.exp_natCast_mul,
         Real.exp_log (by positivity : 0 < (L : ℝ) + 1)]
       ring
 

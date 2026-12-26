@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
-import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
 # Corner comparison regions at the minimal torus sizes
@@ -34,6 +39,8 @@ it does not assume these data as part of the normal-tensor hypotheses.
 The argument is the final comparison in arXiv:1804.04964, proof of Theorem 3,
 lines 1544–1571, and applies to all positive window lengths.
 -/
+
+@[expose] public section
 
 section
 
@@ -237,6 +244,10 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
+
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 open scoped Matrix
 variable {width height d L K : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]
@@ -263,10 +274,10 @@ theorem exists_scalar_of_normalArcWindows_absorbedGauge
         (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) :
     ∃ lam : ℂ,
       (∀ (v : TorusVertex width height)
-        (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+        (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
         (σ : Fin d),
         A.component v η σ =
-          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ) ∧
+          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ) ∧
       lam ^ (width * height) = 1 := by
   let R : Finset (TorusVertex width height) := windowCornerRegion L K
   let S : Finset (TorusVertex width height) := windowCornerRectangle L K

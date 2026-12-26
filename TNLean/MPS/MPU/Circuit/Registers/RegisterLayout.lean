@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Fintype.EquivFin
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Registers for the recursive MPU circuit
@@ -27,6 +27,8 @@ This is the register allocation in Section 5 of
 has only one site; a two-qudit synthesis on that chain is handled separately
 by adding one initialized padding site.
 -/
+
+@[expose] public section
 
 open MPSTensor
 
@@ -149,7 +151,7 @@ theorem globalSiteCount_le (d D N : ℕ) :
       4 * N * (bondRegisterWidth d D + 1) := by
     gcongr
     exact Nat.sub_le _ _
-  nlinarith
+  linarith
 
 /-- Consecutive indexing of the logical auxiliary sites. Source: Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/

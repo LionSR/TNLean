@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Channel.Schmidt.Trimming
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.Channel.Schmidt.Trimming
 import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Trimming a chain vector across one cut
@@ -53,6 +57,8 @@ every vector vanishes, and the statements hold trivially.
   decomposition across a cut, lines 322–323; trimming, lines 330–333; Lemma `l:trim1`,
   lines 531–542; Lemma `l:trim2` and its proof, lines 544–553.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker
@@ -119,7 +125,7 @@ theorem rank_cutMatrix_chainTrim_le {ψ : EuclideanSpace ℂ (Fin L → Fin q)} 
   · exact rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
       ((ManyBody.place_mem_supportedOperators P).isOneSided_of_subset
           (interval_mono (le_refl 0) hij)
-        fun v ↦ σ v.1)
+        fun v ↦ σ v.val)
   · obtain ⟨Q, -, -, -, hPQ⟩ := hP.exists_mul_eq_mul_transpose
     set Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
       reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 i)).symm
@@ -141,7 +147,7 @@ theorem rank_cutMatrix_chainTrim_le {ψ : EuclideanSpace ℂ (Fin L → Fin q)} 
     rw [htrim]
     exact rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
       (hsupp.isOneSided_of_disjoint (disjoint_compl_left_iff.mpr (interval_mono (le_refl 0) hji))
-        fun v ↦ σ v.1)
+        fun v ↦ σ v.val)
 
 /-- The trimmed chain vector is no longer than `ψ` (arXiv:1307.5143v1, algo53.tex,
 lines 330–333). -/

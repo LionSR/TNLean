@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.RingBlocks
+module
+
+public import QICLean.ManyBody.Sites.Lattice.RingBlocks
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
 
 /-!
 # Sharp periodic pair estimates at arbitrary physical length
@@ -20,6 +25,8 @@ replacement is made.
 
 Source: Hastings, arXiv:cond-mat/0508554v3, lines 609–639 and 676–695.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -40,7 +47,7 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
     have hNw : N * (2 * ℓ) = A + 2 * ℓ := by
       have : N - 1 + 1 = N := by omega
       dsimp [A]
-      nlinarith
+      nlinarith only [this]
     have hM : M < A + 4 * ℓ := by nlinarith
     have hband (i : Fin M) (he : roundedPeriodicEdge (ℓ := ℓ) hN i = j) :
         (i : ℕ) < ℓ ∨ A + ℓ ≤ (i : ℕ) := by
@@ -50,7 +57,7 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
         have hlt := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * ℓ)).mp
           (show ((i : ℕ) + ℓ) / (2 * ℓ) < 1 by omega)
         left
-        nlinarith
+        linarith
       · have hlow := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mp
           (show N ≤ ((i : ℕ) + ℓ) / (2 * ℓ) by omega)
         right
@@ -60,7 +67,6 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
         (↑(Finset.univ.filter (fun i : Fin M ↦ roundedPeriodicEdge (ℓ := ℓ) hN i = j)))
         (↑(Finset.range (4 * ℓ))) := by
       intro i hi
-      have hb := hband i (Finset.mem_filter.mp hi).2
       have hiM := i.isLt
       simp only [Finset.mem_coe, Finset.mem_range]
       dsimp [f]
@@ -171,6 +177,6 @@ theorem centeredNorm_roundedPeriodicOperator_le {M ℓ d : ℕ} (hℓ : 0 < ℓ)
       (roundedPeriodicBlockCount_upper hℓ) j)
   change ‖roundedPeriodicOperator ℓ a j‖ ≤ _ at hn
   push_cast at hn
-  nlinarith
+  linarith
 
 end TNLean.MPS.AreaLaw.LocalSolution

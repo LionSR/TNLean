@@ -3,8 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb brick-wall cluster state on a labelled multigraph
@@ -50,6 +59,8 @@ $-\sum_i X_i Z_j Z_k Z_l$ rather than $+\sum_i X_i Z_j Z_k Z_l$. Documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (Edge)
@@ -103,7 +114,7 @@ theorem multigraphGraphStateCoeff_eq_circuitSign (tail head : EdgeT → Vertex)
           (σ v)) = 1 := by
       refine Finset.prod_eq_one fun v _ => ?_
       unfold multigraphCopyTensor
-      exact ite_eq_left fun p => by simpa [β₀] using congrArg σ p.2
+      exact ite_eq_left fun p => by simpa [β₀] using congrArg σ p.property
     rw [hsite, mul_one, bondWeight]
     simp only [β₀, endpointVertex, Bool.false_eq_true, ↓reduceIte, hadamardMatrix, Matrix.of_apply,
       hadamardEntry, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
@@ -161,14 +172,14 @@ def honeycombLabelledBondTail (e : HoneycombLabelledBond width height) :
     TorusVertex width height :=
   match e with
   | Sum.inl v => v
-  | Sum.inr v => v.1
+  | Sum.inr v => v.val
 
 /-- The head vertex of a labelled honeycomb brick-wall bond. -/
 def honeycombLabelledBondHead (e : HoneycombLabelledBond width height) :
     TorusVertex width height :=
   match e with
   | Sum.inl v => (v.1 + 1, v.2)
-  | Sum.inr v => (v.1.1, v.1.2 + 1)
+  | Sum.inr v => (v.val.1, v.val.2 + 1)
 
 private theorem one_lt_of_neZero_even {n : ℕ} [NeZero n] (h : Even n) : 1 < n := by
   obtain ⟨k, hk⟩ := h
@@ -229,7 +240,7 @@ def honeycombIncidentEndpointEquiv [Fact (Even height)] (v : TorusVertex width h
     IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
       honeycombLabelledBondHead v ≃ Fin 3 where
   toFun p :=
-    match p.1 with
+    match p.val with
     | (Sum.inl _, false) => 0
     | (Sum.inl _, true) => 1
     | (Sum.inr _, _) => 2
@@ -283,7 +294,7 @@ For every `width ≥ 2` and even `height ≥ 2`, the three incident labelled bon
 theorem honeycombIncidentEndpoint_bond_injective [Fact (1 < width)] [Fact (Even height)]
     (v : TorusVertex width height) :
     Function.Injective (fun k : Fin 3 =>
-      (honeycombIncidentEndpoint (width := width) (height := height) v k).1.1) := by
+      (honeycombIncidentEndpoint (width := width) (height := height) v k).val.1) := by
   intro i j h
   fin_cases i <;> fin_cases j <;> dsimp only [honeycombIncidentEndpoint] at h
   · rfl
@@ -310,9 +321,9 @@ theorem card_honeycombIncidentBond [Fact (1 < width)] [Fact (Even height)]
   classical
   let f : Fin 3 → {e : HoneycombLabelledBond width height //
       honeycombLabelledBondTail e = v ∨ honeycombLabelledBondHead e = v} := fun k =>
-    ⟨(honeycombIncidentEndpoint (width := width) (height := height) v k).1.1, by
-      have hp := (honeycombIncidentEndpoint (width := width) (height := height) v k).2
-      cases hb : (honeycombIncidentEndpoint (width := width) (height := height) v k).1.2
+    ⟨(honeycombIncidentEndpoint (width := width) (height := height) v k).val.1, by
+      have hp := (honeycombIncidentEndpoint (width := width) (height := height) v k).property
+      cases hb : (honeycombIncidentEndpoint (width := width) (height := height) v k).val.2
       · left
         simpa [endpointVertex, hb] using hp
       · right
@@ -324,12 +335,14 @@ theorem card_honeycombIncidentBond [Fact (1 < width)] [Fact (Even height)]
     · let p : IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
           honeycombLabelledBondHead v := ⟨(e, false), ht⟩
       refine ⟨honeycombIncidentEndpointEquiv v p, Subtype.ext ?_⟩
-      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).1.1 = e
+      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).val.1 =
+        e
       rw [Equiv.symm_apply_apply]
     · let p : IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
           honeycombLabelledBondHead v := ⟨(e, true), hh⟩
       refine ⟨honeycombIncidentEndpointEquiv v p, Subtype.ext ?_⟩
-      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).1.1 = e
+      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).val.1 =
+        e
       rw [Equiv.symm_apply_apply]
   rw [← Fintype.card_congr (Equiv.ofBijective f hbij), Fintype.card_fin]
 
@@ -341,12 +354,14 @@ theorem two_mul_card_honeycombLabelledBond [Fact (Even height)] :
       Fintype.card {v : TorusVertex width height // honeycombUp width height v} =
         Fintype.card {v : TorusVertex width height // ¬ honeycombUp width height v} := by
     refine Fintype.card_congr
-      { toFun := fun v => ⟨(v.1.1, v.1.2 + 1), fun h => (honeycombUp_add_snd v.1).mp h v.2⟩
-        invFun := fun v => ⟨(v.1.1, v.1.2 - 1), by
+      { toFun := fun v => ⟨(v.val.1, v.val.2 + 1),
+        fun h => (honeycombUp_add_snd v.val).mp h v.property⟩
+        invFun := fun v => ⟨(v.val.1, v.val.2 - 1), by
           by_contra h
-          have := (honeycombUp_add_snd (width := width) (height := height) (v.1.1, v.1.2 - 1)).mpr h
+          have := (honeycombUp_add_snd (width := width) (height :=
+              height) (v.val.1, v.val.2 - 1)).mpr h
           simp only [sub_add_cancel] at this
-          exact v.2 this⟩
+          exact v.property this⟩
         left_inv := fun v => Subtype.ext (Prod.ext rfl (add_sub_cancel_right _ _))
         right_inv := fun v => Subtype.ext (Prod.ext rfl (sub_add_cancel _ _)) }
   have hsum := Fintype.card_subtype_compl (fun v : TorusVertex width height =>
@@ -481,8 +496,8 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
     simp only [hsplit, Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ, ↓reduceIte]
   have hvert :
       (∏ u : {u : TorusVertex width height // honeycombUp width height u},
-        if u.1 = v then (-1 : ℂ) ^ (s (u.1.1, u.1.2 + 1)).val
-        else if (u.1.1, u.1.2 + 1) = v then (-1 : ℂ) ^ (s u.1).val else 1) =
+        if u.val = v then (-1 : ℂ) ^ (s (u.val.1, u.val.2 + 1)).val
+        else if (u.val.1, u.val.2 + 1) = v then (-1 : ℂ) ^ (s u.val).val else 1) =
       (-1 : ℂ) ^ (s (honeycombBrickVertical v)).val := by
     by_cases hv : honeycombUp width height v
     · rw [Finset.prod_eq_single ⟨v, hv⟩]
@@ -512,13 +527,8 @@ theorem honeycombMultigraphStabilizer_apply (v : TorusVertex width height)
           exact hne (Subtype.ext (Prod.ext hx (eq_sub_of_add_eq hy)))
         simp [h1, h2]
       · simp
-  change (∏ u : TorusVertex width height,
-      if u = v then (-1 : ℂ) ^ (s (u.1 + 1, u.2)).val
-      else if (u.1 + 1, u.2) = v then (-1 : ℂ) ^ (s u).val else 1) *
-    (∏ u : {u : TorusVertex width height // honeycombUp width height u},
-      if u.1 = v then (-1 : ℂ) ^ (s (u.1.1, u.1.2 + 1)).val
-      else if (u.1.1, u.1.2 + 1) = v then (-1 : ℂ) ^ (s u.1).val else 1) = _
-  rw [hhoriz, hvert, pow_add, pow_add]
+  rw [pow_add, pow_add]
+  exact congrArg₂ (· * ·) hhoriz hvert
 
 /-- The brick-wall honeycomb multigraph stabilizers commute pairwise for all `width ≥ 2` and
 even `height ≥ 2`. Source: arXiv:2011.12127, Section IV, line 1445. -/
@@ -611,13 +621,13 @@ noncomputable def honeycombLabelledBondEquivEdge :
     | Sum.inr ⟨v, hv⟩ => ManyBody.Edge.ofAdj (G := honeycombGraph width height)
         (u := v) (v := (v.1, v.2 + 1)) (Or.inr ⟨rfl, Or.inl ⟨rfl, hv⟩⟩)
   invFun e :=
-    if h1 : e.1.1.2 = e.1.2.2 then
-      if e.1.2.1 = e.1.1.1 + 1 then Sum.inl e.1.1 else Sum.inl e.1.2
-    else if h2 : honeycombUp width height e.1.1 then
-      Sum.inr ⟨e.1.1, h2⟩
+    if h1 : e.val.1.2 = e.val.2.2 then
+      if e.val.2.1 = e.val.1.1 + 1 then Sum.inl e.val.1 else Sum.inl e.val.2
+    else if h2 : honeycombUp width height e.val.1 then
+      Sum.inr ⟨e.val.1, h2⟩
     else
-      Sum.inr ⟨e.1.2, by
-        have hadj := e.2.2
+      Sum.inr ⟨e.val.2, by
+        have hadj := e.property.2
         rcases hadj with ⟨hy, _⟩ | ⟨_, ⟨_, hu⟩ | ⟨_, hu⟩⟩
         · exact absurd hy h1
         · exact absurd hu h2
@@ -648,44 +658,45 @@ noncomputable def honeycombLabelledBondEquivEdge :
           fun h => (honeycombUp_add_snd v).mp h hv
         simp [ha, hb, hy, hnot]
   right_inv e := by
-    have hadj := e.2.2
+    have hadj := e.property.2
     dsimp only
     rcases hadj with ⟨hy, h1 | h1⟩ | ⟨hx, ⟨h1, hu⟩ | ⟨h1, hu⟩⟩
     · simp only [hy, h1, ↓reduceIte]
       exact ManyBody.Edge.ofAdj_eq_of_endpoints _ e
         (Or.inl ⟨rfl, Prod.ext h1.symm hy⟩)
-    · have hne : e.1.2.1 ≠ e.1.1.1 + 1 := by
+    · have hne : e.val.2.1 ≠ e.val.1.1 + 1 := by
         intro h
         apply two_ne_zero_zmod_width width
-        have : (2 : ZMod width) = (e.1.1.1 + 1) - e.1.2.1 + (e.1.2.1 + 1 - e.1.1.1) := by ring
+        have : (2 : ZMod width) = (e.val.1.1 + 1) - e.val.2.1 + (e.val.2.1 + 1 - e.val.1.1) :=
+            by ring
         rw [this, ← h, sub_self, zero_add, ← h1, sub_self]
       simp only [hy, hne, ↓reduceIte]
       exact ManyBody.Edge.ofAdj_eq_of_endpoints _ e
         (Or.inr ⟨rfl, Prod.ext h1.symm hy.symm⟩)
-    · have hne : e.1.1.2 ≠ e.1.2.2 := by
+    · have hne : e.val.1.2 ≠ e.val.2.2 := by
         rw [h1]
         intro h
         exact (one_ne_zero : (1 : ZMod height) ≠ 0) (by linear_combination -h)
       simp only [hne, hu, ↓reduceDIte]
       exact ManyBody.Edge.ofAdj_eq_of_endpoints _ e
         (Or.inl ⟨rfl, Prod.ext hx h1.symm⟩)
-    · have hne : e.1.1.2 ≠ e.1.2.2 := by
+    · have hne : e.val.1.2 ≠ e.val.2.2 := by
         rw [h1]
         intro h
         exact (one_ne_zero : (1 : ZMod height) ≠ 0) (by linear_combination h)
-      have hnot : ¬ honeycombUp width height e.1.1 := by
-        have hab : e.1.1 = (e.1.2.1, e.1.2.2 + 1) := Prod.ext hx h1
+      have hnot : ¬ honeycombUp width height e.val.1 := by
+        have hab : e.val.1 = (e.val.2.1, e.val.2.2 + 1) := Prod.ext hx h1
         rw [hab]
-        exact fun h => (honeycombUp_add_snd e.1.2).mp h hu
+        exact fun h => (honeycombUp_add_snd e.val.2).mp h hu
       simp only [hne, hnot, ↓reduceDIte]
       exact ManyBody.Edge.ofAdj_eq_of_endpoints _ e
         (Or.inr ⟨rfl, Prod.ext hx.symm h1.symm⟩)
 
 private theorem honeycombLabelledBondEquivEdge_endpoints (e : HoneycombLabelledBond width height) :
-    ((honeycombLabelledBondEquivEdge width height e).1.1 = honeycombLabelledBondTail e ∧
-      (honeycombLabelledBondEquivEdge width height e).1.2 = honeycombLabelledBondHead e) ∨
-    ((honeycombLabelledBondEquivEdge width height e).1.1 = honeycombLabelledBondHead e ∧
-      (honeycombLabelledBondEquivEdge width height e).1.2 = honeycombLabelledBondTail e) := by
+    ((honeycombLabelledBondEquivEdge width height e).val.1 = honeycombLabelledBondTail e ∧
+      (honeycombLabelledBondEquivEdge width height e).val.2 = honeycombLabelledBondHead e) ∨
+    ((honeycombLabelledBondEquivEdge width height e).val.1 = honeycombLabelledBondHead e ∧
+      (honeycombLabelledBondEquivEdge width height e).val.2 = honeycombLabelledBondTail e) := by
   rcases e with v | ⟨v, hv⟩
   · exact ManyBody.Edge.ofAdj_endpoints (G := honeycombGraph width height)
       (u := v) (v := (v.1 + 1, v.2)) (Or.inl ⟨rfl, Or.inl rfl⟩)

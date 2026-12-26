@@ -3,11 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic.SplitIfs
-import Mathlib.Tactic.Tauto
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Physical partitions and the deterministic collar schedule
@@ -33,6 +31,8 @@ dilations, so a bound on the layers bounds every physical row.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 43–48 and 83–137, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation ambientDepth ambientDepth_eq_iff_mem_ambientDilation_sdiff)
 

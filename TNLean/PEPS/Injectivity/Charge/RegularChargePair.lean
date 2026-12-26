@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import QICLean.Representation.Character.TensorProduct
 import QICLean.Representation.Character.TranslatedOrthogonality
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 import QICLean.Algebra.Unitary.UnitaryVectorSwap
-import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Charge-pair coefficients and the interferometric return measurement
@@ -33,6 +37,8 @@ It also contains the following results.
   `TNLean.PEPS.regularChargePairReturnProjection_commute`: symmetric preparation on the two internal
   reference labels.
 -/
+
+@[expose] public section
 
 section RegularChargePair
 
@@ -210,7 +216,6 @@ theorem normalizedRegularBraidedChargePairCoefficient_normSq
   rw [hn]
   simp [pow_two]
 
-
 omit [DecidableEq G] in
 /-- The normalized actual charge-pair vector has unit squared norm.
 Source: SCP10, lines 2505–2535; auxiliary accessible-coordinate normalization. -/
@@ -227,7 +232,6 @@ theorem normalizedRegularChargePairCoefficient_normSq
     regularChargePairCoefficient σ.character p = (Nat.card G : ℂ)^2 from
       regularChargePairCoefficient_normSq σ hσ p]
   simp [pow_two]
-
 
 omit [DecidableEq G] in
 /-- A nontrivial irreducible charge-pair vector is orthogonal to the normalized
@@ -363,10 +367,10 @@ section RegularChargeReferencePreparation
 /-!
 ## Symmetric preparation on the two internal reference labels
 
-The normalized uniform vector and normalized correlated charge-pair coefficient
-are invariant under simultaneous left translation. Their exchange is therefore
-unitary and commutes with that translation. This is the reference-coordinate
-operation needed by the actual six-site block, not yet its physical realization.
+The normalized uniform vector and normalized correlated charge-pair coefficient are invariant
+under simultaneous left translation. Their exchange is therefore unitary and commutes with that
+translation. This is the reference-coordinate operation needed by the six-site block, not its
+physical realization.
 Source: SCP10, arXiv:1001.3807, charge-pair creation, lines 2505–2558.
 -/
 

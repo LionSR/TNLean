@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
 import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Rounding an orthonormal retained family
@@ -36,6 +40,8 @@ uses the correction documented in
 `docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`. The rational-output
 statement is an auxiliary finite-precision consequence at positive cuts.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -182,8 +188,8 @@ theorem exists_rational_leftFamily_approximation_of_orthonormalization
     dsimp only [θ]
     rw [← mul_div_assoc]
     apply (div_le_iff₀ (by positivity : 0 < 2 * ((V.card : ℝ) + 1))).mpr
-    nlinarith
-  have hsmall : (r : ℝ) * θ < 1 := by nlinarith
+    linarith
+  have hsmall : (r : ℝ) * θ < 1 := by linarith
   refine ⟨T, Finset.card_image_le.trans (by simpa using hr), ?_, ?_⟩
   · intro v hv
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hv
@@ -199,7 +205,7 @@ theorem exists_rational_leftFamily_approximation_of_orthonormalization
     have hT : (T : Set (LeftBlockVector L q (n + 1))) = Set.range w := by
       simp only [T, Finset.coe_image, Finset.coe_univ, Set.image_univ]
     rw [hT]
-    exact hwviable.mono_error (by linarith)
+    exact hwviable.mono (by linarith)
 
 end TNLean.MPS.AreaLaw
 

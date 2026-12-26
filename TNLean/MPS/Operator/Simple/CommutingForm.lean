@@ -3,13 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Operator.Defs
 import TNLean.MPS.Tensor.CyclicWindowIndex
-import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Commuting form and GSNNCH data for simple MPDOs
@@ -50,6 +48,8 @@ lines 1569--1594.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.4 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix Finset ManyBody
@@ -152,11 +152,11 @@ theorem reindex_piKronecker_windowComplement
     intro r _
     rw [congrFun hu r, congrFun hv r]
 
-@[simp] private theorem windowComplementEquiv_replaceWindow
+@[simp] theorem windowComplementEquiv_replaceWindow
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N)
     (σ : Fin N → Fin d) (τ : Fin L → Fin d) :
     windowComplementEquiv (d := d) L N hLN i
-        (MPSTensor.replaceWindow L hLN i σ τ) =
+        (MPSTensor.replaceWindow L i σ τ) =
       (τ, (windowComplementEquiv (d := d) L N hLN i σ).2) := by
   apply Prod.ext
   · exact MPSTensor.extractWindow_replaceWindow L hLN i σ τ
@@ -281,6 +281,25 @@ noncomputable def twoSiteSectorProjection
     Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
     (finTwoArrowEquiv (Fin d)).symm (P ⊗ₖ P)
+
+/-- A product identity between one-site matrices is preserved on the
+corresponding two-site spaces.
+
+This is an elementary support consequence used between equation `PjKiPj` and
+the construction `generateMPDO` in arXiv:1606.00608, Appendix C.2, lines
+1688--1750. -/
+theorem twoSiteSectorProjection_mul_eq_of_mul_eq
+    (P Q R : Matrix (Fin d) (Fin d) ℂ) (hPQR : P * Q = R) :
+    twoSiteSectorProjection P * twoSiteSectorProjection Q =
+      twoSiteSectorProjection R := by
+  change
+    (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
+          (Matrix.kroneckerMap (· * ·) P P) *
+        (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
+          (Matrix.kroneckerMap (· * ·) Q Q) =
+      (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
+        (Matrix.kroneckerMap (· * ·) R R)
+  rw [← map_mul, ← Matrix.mul_kronecker_mul, hPQR]
 
 @[simp] theorem twoSiteSectorProjection_one :
     twoSiteSectorProjection (d := d) 1 = 1 := by

@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import TNLean.PEPS.Approximation.Local.SparseBranches
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Approximation.Local.SparseAveraging
-import TNLean.PEPS.Approximation.Local.SparseBranches
+import TNLean.PEPS.Approximation.Local.WindowPEPS
+import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
 # A single open-square PEPS for arbitrary sparse marginals
@@ -13,6 +19,8 @@ Fix the interaction range, strength bound, gap and physical dimension before cho
 the approximation constant. The test sites may occupy any positions in the square.
 Small squares use the exact whole-square snake.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 open scoped Matrix.Norms.L2Operator
@@ -109,7 +117,7 @@ theorem exists_open_square_sparse_peps (r q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
     refine ⟨D, A, hD, hlog, fun e ↦ ⟨(hb e).1, (hb e).2.trans ?_⟩, he ▸ hΩ, ?_⟩
     · have hsize : L ^ 2 ≤ 9 * m ^ 2 := by
         have := Nat.mul_self_le_mul_self (by omega : L ≤ 3 * m)
-        nlinarith
+        linarith
       exact (Nat.pow_le_pow_right (by omega) (Nat.div_le_div_right hsize)).trans
         (Nat.le_mul_of_pos_left _ (by omega))
     · intro R _

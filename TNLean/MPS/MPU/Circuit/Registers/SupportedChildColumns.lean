@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
 
 /-!
 # Joint columns from individually supported logical operators
@@ -16,6 +17,8 @@ formula. All configurations on the remaining registers are retained.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped Kronecker
@@ -29,6 +32,10 @@ noncomputable def placedBasisEmbedding {d a n : ℕ} {α τ : Type*}
     (e : Fin a ↪ Fin n) (g : α ↪ Cfg d a) (t : τ ↪ OutsidePlacedConfig d e) :
     (α × τ) ↪ Cfg d n :=
   (g.prodMap t).trans (placedConfigEquiv d e).symm.toEmbedding
+
+theorem placedBasisEmbedding_apply {d a n : ℕ} {α τ : Type*}
+    (e : Fin a ↪ Fin n) (g : α ↪ Cfg d a) (t : τ ↪ OutsidePlacedConfig d e) (p : α × τ) :
+    placedBasisEmbedding e g t p = (placedConfigEquiv d e).symm (g p.1, t p.2) := rfl
 
 open scoped Classical in
 /-- The placed initialized inclusion is the tensor product of its two component inclusions.
@@ -66,7 +73,7 @@ theorem reindex_placeAlong_placedConfigEquiv {d a n : ℕ}
     constructor
     · intro h
       funext s
-      exact h s.val (fun i hi ↦ s.2 ⟨i, hi⟩)
+      exact h s.val (fun i hi ↦ s.property ⟨i, hi⟩)
     · intro h s hs
       exact congrFun h ⟨s, by rintro ⟨i, hi⟩; exact hs i hi⟩
   simp only [hAg]
