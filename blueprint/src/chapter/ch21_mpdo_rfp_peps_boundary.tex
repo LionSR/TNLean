@@ -544,12 +544,17 @@
     (2)~For the slices $(M_{u,b}^s)_{l,r}=A^s_{l,r,u,b}$ and $(N_{l,r}^s)_{u,b}=A^s_{l,r,u,b}$,
     (\ref{eq:peps_unitary_axis_swap}) reads
     $M_{u,b}^s=\sum_{u',b'}(Q^\dagger)_{u,u'}Q_{b',b}\,Q N_{u',b'}^s Q^\dagger$. As $QQ^\dagger=\Id$,
-    $\sum_mM_{u,m}^{s_1}\otimes M_{m,b}^{s_2}
-    =(Q\otimes Q)\bigl(\sum_{u',b'}(Q^\dagger)_{u,u'}Q_{b',b}
-    \sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2}\bigr)(Q^\dagger\otimes Q^\dagger)$. Conjugation by $W$ and
-    (\ref{eq:peps_horizontal_blocking}) in the form
-    $U(\sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2})U^\dagger
-    =(\sum_s V_{(s_1,s_2),s}N_{u',b'}^s)\otimes B$ give
+    \[
+        \sum_mM_{u,m}^{s_1}\otimes M_{m,b}^{s_2}
+        =(Q\otimes Q)\Bigl(\sum_{u',b'}(Q^\dagger)_{u,u'}Q_{b',b}
+        \sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2}\Bigr)(Q^\dagger\otimes Q^\dagger).
+    \]
+    Conjugation by $W$ and (\ref{eq:peps_horizontal_blocking}) in the form
+    \[
+        U\Bigl(\sum_{m'}N_{u',m'}^{s_1}\otimes N_{m',b'}^{s_2}\Bigr)U^\dagger
+        =\Bigl(\sum_s V_{(s_1,s_2),s}N_{u',b'}^s\Bigr)\otimes B
+    \]
+    give
     $(\sum_s V_{(s_1,s_2),s}M_{u,b}^s)\otimes(QBQ^\dagger)$, which is~(\ref{eq:peps_radial_blocking}).
 
     (3)~Apply Lemma~\ref{lem:peps_row_transfer_local_boundary_fixed_point} and
