@@ -31,9 +31,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_detectability}
-    Distinct bonds of the same parity are disjoint. Operators supported on
-    disjoint sites commute, so each product is a product of commuting
-    orthogonal projections.
+    Bonds of the same parity are disjoint, so their projections commute.
 \end{proof}
 
 \begin{lemma}[The physical detectability energy estimate]
@@ -48,11 +46,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_detectability}
-    Enumerate the odd terms and then the even terms.
-    A term can fail to commute only with its two neighbours, so
-    the detectability lemma of \cite{Arad2016RigorousRG}, in the general
-    form of \cite{QICLean2026Blueprint},
-    applies with noncommutation count two.
+    Enumerate the odd terms, then the even ones. A term commutes with all but its two neighbours, so the
+    detectability lemma of \cite{Arad2016RigorousRG}, in the form of \cite{QICLean2026Blueprint}, applies with
+    noncommutation count two.
 \end{proof}
 
 \begin{lemma}[The physical converse estimate]
@@ -64,9 +60,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_parity_projection}
-    This is the converse estimate for two commuting projection families
-    of \cite{QICLean2026Blueprint}, for the even and the odd terms. The converse in
-    \cite{Arad2016RigorousRG} is stated for eigenvectors, with the constant four.
+    This is the converse estimate of \cite{QICLean2026Blueprint} for the even and odd projections;
+    \cite{Arad2016RigorousRG} has it for eigenvectors, with constant four.
 \end{proof}
 
 \begin{lemma}[The full ground kernel and its orthogonal complement]
@@ -98,13 +93,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_detectability_energy,thm:physical_detectability_kernel}
-    Set $\phi=\operatorname{DL}(H)\psi$. The kernel identity gives
-    $\phi\perp\Gamma$. Combining the gap inequality with the
-    energy estimate yields
-    $\gamma\|\phi\|^2\le\langle\phi,H\phi\rangle
-        \le4(1-\|\phi\|^2)$.
-    Rearranging gives the claimed squared-norm bound, without any upper
-    bound on $\gamma$.
+    The kernel identity gives $\phi=\operatorname{DL}(H)\psi\perp\Gamma$. By the gap and the energy estimate,
+    $\gamma\|\phi\|^2\le\langle\phi,H\phi\rangle\le4(1-\|\phi\|^2)$.
 \end{proof}
 
 \begin{lemma}[Contraction above the full zero-energy kernel]
@@ -146,11 +136,9 @@ $P_A$ acts on $K$ as well.
     $\gamma$.
 \end{lemma}
 \begin{proof}\leanok
-    A vector is annihilated by a sum of positive operators exactly when it is annihilated
-    by each of them, and $h_i$ and $P_{h_i}$ have the same kernel. On the orthogonal
-    complement of the common kernel, $\langle x,H'x\rangle\ge\langle x,Hx\rangle
-        \ge\gamma\|x\|^2$, because $0\le h_i\le P_{h_i}$. This is the reduction to
-    projections at the start of \cite[Section 6.1]{Arad2016RigorousRG}.
+    As $\ker h_i=\ker P_{h_i}$, both sums have the same kernel, and on its complement
+    $\langle x,H'x\rangle\ge\langle x,Hx\rangle\ge\gamma\|x\|^2$, since $h_i\le P_{h_i}$. This is the reduction
+    of \cite[Section 6.1]{Arad2016RigorousRG}.
 \end{proof}
 
 \begin{lemma}[Detectability for positive contraction chains]
@@ -168,16 +156,14 @@ $P_A$ acts on $K$ as well.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_detectability_kernel, thm:physical_detectability_energy}
-    The range projections have the original bond supports. Their sum dominates
-    $H$ and has exactly the same kernel. The even/odd product preserves the
-    orthogonal complement of this kernel. For $y=\operatorname{DL}(P)x$,
+    The sum of the range projections dominates $H$ and has the same kernel, so
+    $y=\operatorname{DL}(P)x\perp\ker H$ and
     \[
         \gamma\|y\|^2\le\langle y,Hy\rangle
         \le\Big\langle y,\sum_iP_i y\Big\rangle
         \le4\bigl(\|x\|^2-\|y\|^2\bigr).
     \]
-    Rearranging gives the claim. This is the range-projection step
-    of \cite[Section 6.1]{Arad2016RigorousRG}.
+    This is the range-projection step of \cite[Section 6.1]{Arad2016RigorousRG}.
 \end{proof}
 
 The regional truncation in \cite{Arad2016RigorousRG} needs the rank bound $d^2+3$:
@@ -243,14 +229,9 @@ one~\cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_ff_regional_truncation,thm:physical_parity_product_fixed_space}
-    The bonds in each parity are disjoint, so $Q_0$ and $Q_1$ are
-    orthogonal projections. Hence all displayed summands are positive,
-    and each regional complement has norm at most one.
-    A sum of orthogonal projections annihilates a vector precisely when
-    every summand does. For the two regional complements, this is
-    equivalent to $Q_0x=Q_1x=x$, which in turn is equivalent to
-    $h_i^Jx=0$ for every internal bond. Together with the outside bonds,
-    these are exactly the common-kernel conditions for the original sum.
+    Bonds of one parity are disjoint, so $Q_0$ and $Q_1$ are projections. A sum of projections annihilates $x$
+    exactly when each does. For $I-Q_0$ and $I-Q_1$ this means $Q_0x=Q_1x=x$, that is, $h_i^Jx=0$ for every
+    internal bond.
 \end{proof}
 
 \begin{lemma}[Partition and removed mass of the physical parity products]
@@ -268,11 +249,8 @@ one~\cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_detectability}
-    Bonds of the same parity have disjoint support and commute. Thus
-    their complementary projections may be regrouped. The commuting
-    projection union bound controls each removed mass by the sum of
-    the corresponding bond energies. Adding the two parities gives
-    the stated inequality.
+    Bonds of one parity commute, so their projections may be regrouped, and the commuting projection union
+    bound estimates the removed mass by the sum of the bond energies.
 \end{proof}
 
 \begin{lemma}[The original detectability product and truncated energy]
@@ -294,13 +272,9 @@ one~\cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:physical_ff_regional_truncation,lem:physical_parity_partition_mass}
-    Write each full parity product as the internal product followed by
-    the outside product. For an orthogonal projection $Q$,
-    $\|x-Qy\|^2\le\|x-Qx\|^2+\|x-y\|^2$.
-    Apply this inequality to the internal parity products and bound
-    the outside removed masses by the outside bond energies.
-    The converse estimate for two orthogonal projections then gives
-    the second inequality.
+    Each parity product is the internal product $Q$ followed by the outside one. Use
+    $\|x-Qy\|^2\le\|x-Qx\|^2+\|x-y\|^2$, bound the outside masses by the bond energies, and apply the converse
+    estimate for two projections.
 \end{proof}
 
 \begin{lemma}[The nonzero gap of the regional frustration-free truncation]
@@ -324,13 +298,8 @@ one~\cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_ff_regional_kernel,lem:physical_ff_truncated_converse}
-    The kernels of $H$ and $\widetilde H_J$ agree. On their common
-    orthogonal complement, detectability gives
-    $\|P_1P_0x\|^2\le4/(4+\gamma)$ for unit $x$.
-    Combining this with the preceding converse estimate and rearranging
-    yields the energy bound. Apply that bound to every nonzero
-    eigenvector of the positive operator $\widetilde H_J$ to obtain
-    the spectral conclusion.
+    For unit $x\perp\ker\widetilde H_J=\ker H$, detectability gives $\|P_1P_0x\|^2\le4/(4+\gamma)$, and the
+    preceding converse estimate the energy bound, which applies to every nonzero eigenvector.
 \end{proof}
 
 \begin{lemma}[A gap with linearly growing degeneracy]
@@ -342,9 +311,8 @@ one~\cite{gap:alvv16_frustration_free_truncation_rank}.
     eigenvalue is at least $1$, and $\dim\ker H=n+1$.
 \end{lemma}
 \begin{proof}\leanok
-    The operator $H$ is diagonal, and its value at a word is the number of places at which
-    the word reads $10$. This number is zero exactly for the $n+1$ words
-    $0\cdots01\cdots1$, and it is one for $10\cdots0$.
+    The diagonal entry of $H$ at a word is the number of places where it reads $10$: zero exactly for the
+    $n+1$ words $0\cdots01\cdots1$, and one for $10\cdots0$.
 \end{proof}
 
 Gapped frustration-free chains with a ground space of dimension linear in the number of

@@ -44,10 +44,8 @@
     The two exterior intervals join under the trace. For the source trial their
     joint length is $2N$ in $A$, while the separating $B$ interval has length $2N-1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The operator trace closes both rows: it is the upper word trace times the
-    conjugated word trace of $C$, summed over the five physical configurations.
+\begin{proof}\leanok
+    This is the word trace of the upper row times the conjugated one of $C$, summed over configurations.
 \end{proof}
 
 \begin{lemma}[Wall mixed-map bounds]
@@ -61,11 +59,9 @@
     spectral radius is below one. The analogous statement holds against
     its right pure sector with the reversed mixed transfer.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $W_n$ for the mixed map of the right wall on $n$ sites and
-    $E_{XC}$, $\mathcal R_C$ for the one-site maps of $X$ and $R$ against $C$.
-    Splitting off the first site, respectively the last site, gives
+\begin{proof}\leanok
+    Splitting off the first or the last site gives, for the mixed map $W_n$ of the right wall and the
+    one-site maps $E_{XC}$, $\mathcal R_C$ of $X$ and $R$ against $C$,
     \begin{tnmath}
         \begin{align*}
             W_{n+1} & = E_{AC}\circ W_n+\mathcal R_C\circ E_{BC}^n
@@ -74,10 +70,8 @@
                 = \tn{ W_R : down[heavy] & B \\ \bar C : up[heavy] & \bar C } + \tn{ A : down[heavy] & R \\ \bar C : up[heavy] & \bar C }.
         \end{align*}
     \end{tnmath}
-    Each has a self-transfer on one side and a mixed-transfer power on
-    the other. Unital complete positivity contracts the self-transfer;
-    the strict mixed spectral gap bounds every mixed power uniformly.
-    Induction therefore gives linear growth in the interval length.
+    In one recurrence the self-transfer is contractive and the mixed powers are bounded, which gives
+    linear growth.
 \end{proof}
 
 \begin{lemma}[Geometric ground-sector overlap decay]
@@ -100,15 +94,9 @@
     \end{align}
     In particular, both overlaps tend to zero as $N\to\infty$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For the $A$ comparison, the pure $B$ interval supplies a mixed power
-    of length $2N-1\ge N$. By cyclicity of the trace, the $B$ comparison
-    is the same estimate with the sectors and the walls exchanged; the
-    joined exterior $A$ intervals supply a mixed power of length $2N\ge N$. The two
-    wall mixed maps each have a linear bound in $N+1$.
-    The exact trace identity therefore gives $CN^2r^N$ for some $0<r<1$.
-    Choose $r<z<1$. The sequence $n^2(r/z)^n$ tends to zero, hence is bounded,
-    and this absorbs the polynomial factor.
+\begin{proof}\leanok
+    In Lemma~\ref{lem:uncle_trial_overlap_trace} the $B$ interval gives a mixed power of length $2N-1\ge N$ against
+    $A$, and the joined $A$ intervals one of length $2N$ against $B$. The wall maps grow linearly, so the
+    overlaps are at most $CN^2r^N\leq C'z^N$ with $0<r<z<1$.
 \end{proof}
 

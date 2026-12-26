@@ -31,17 +31,11 @@
     These are the ground-state, shrinking and rank estimates from
     \cite[Section~4, Lemmas~4.1 and 4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_polynomial_rank}
-    The global gap identifies the spectral projection at $E_0$ with
-    $P_\Gamma$. Construct the normalized real Chebyshev
-    polynomial for the isolated interval $\{E_0\}\cup[E_0+\gamma,u]$.
-    Functional calculus gives $KP_\Gamma=P_\Gamma K=P_\Gamma$ and
-    $\|K-P_\Gamma\|\le A_\ell$, hence the stated ground action,
-    orthogonal-complement invariance and squared shrinking estimate.
-    Regard the same real polynomial as a complex polynomial. Its degree is
-    at most $\ell$ and its evaluation at $G$ is unchanged.
-    Theorem~\ref{thm:aklv_polynomial_rank} gives the rank estimate for this same $K$.
+    By the gap $P_\Gamma$ is the spectral projection at $E_0$, and the normalized real Chebyshev polynomial of
+    $\{E_0\}\cup[E_0+\gamma,u]$ gives $KP_\Gamma=P_\Gamma K=P_\Gamma$ and $\|K-P_\Gamma\|\le A_\ell$, which covers
+    $\Gamma$ and
+    $\Gamma^\perp$. For the rank use Theorem~\ref{thm:aklv_polynomial_rank}.
 \end{proof}
 

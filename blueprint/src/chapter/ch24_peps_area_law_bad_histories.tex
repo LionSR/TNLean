@@ -30,7 +30,8 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     Initial assignments persist, a scheduled fill cannot create a bad lead, and every bad endpoint was initially in $Y$ and lies in $A\cap T_L$.
 \end{lemma}
 \begin{proof}\leanok
-    By induction on the fill--charge steps: if a charge assigns $x$, choose a same-side predecessor in that ball (which lies in $A$ by $\operatorname{dist}_\infty(T,Z)>2L+10r$). Iterating back to an initial assignment or scheduled fill yields the path.
+    If a charge assigns $x$, take a same-side predecessor in its ball, which lies in $A$ by
+    $\operatorname{dist}_\infty(T,Z)>2L+10r$, and iterate back to an initial assignment or scheduled fill.
 \end{proof}
 
 \begin{lemma}[Length and time window of a bad ancestry]
@@ -68,7 +69,8 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     For $M>0$ and fixed initial offsets, prescribing a side and label in one band at $s$ distinct times has probability at most $(2M)^{-s}$, and a union of such prescriptions is bounded by the sum of $(2M)^{-s}$.
 \end{lemma}
 \begin{proof}\leanok
-    Each sorted candidate list contains a label at most once, so each hit fixes at most one of $2M$ choices; independence across distinct times and the union bound give the result.
+    Each hit fixes at most one of $2M$ choices, as a sorted list contains a label at most once, and distinct
+    times are independent.
 \end{proof}
 
 \begin{lemma}[Counting spatial label paths]

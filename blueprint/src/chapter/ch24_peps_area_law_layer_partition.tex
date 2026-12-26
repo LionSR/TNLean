@@ -68,9 +68,6 @@ upper sides (dashed), so each point $x$ of a side is in exactly one of them:
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_exhaustion,thm:area_law_dyadic_nesting,thm:area_law_layer_pairwise_disjoint}
-    Exhaustion of $\mathbb R^2$ by the neighborhoods $N_j$ yields a least
-    $K\ge0$ with $x\in N_K$. Since $x\notin N_{k_0}$ and the neighborhoods
-    $N_j$ are nested, $K>k_0$. Minimality of $K$ gives $x\notin N_{K-1}$,
-    so $x\in D_{K-1}$. Uniqueness follows from pairwise disjointness of the
-    layers.
+    The nested $N_j$ exhaust $\mathbb R^2$. For the least $K$ with $x\in N_K$, $K>k_0$ and $x\in D_{K-1}$. The layers are
+    disjoint.
 \end{proof}

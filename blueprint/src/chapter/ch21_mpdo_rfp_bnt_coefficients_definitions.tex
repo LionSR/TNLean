@@ -259,11 +259,8 @@
     non-negative.
 \end{lemma}
 \begin{proof}\leanok
-    If some entry exceeded one, its powers would grow without bound while
-    all other summands stay non-negative, contradicting constancy of the
-    power sums; hence every entry lies in $[0,1]$. Comparing the exponents
-    one and two gives $\sum_k x_k(1-x_k) = 0$ with non-negative summands, so
-    each summand vanishes.
+    An entry above one would make the power sums unbounded, so every $x_k\in[0,1]$. The exponents one and
+    two give $\sum_k x_k(1-x_k) = 0$.
 \end{proof}
 
 \begin{definition}[Length-independent coefficients]%
@@ -369,9 +366,7 @@
     $c^{(3)}_{\alpha,\beta,\gamma}=c^{(1)}_{\alpha,\beta,\gamma}$.
 \end{lemma}
 \begin{proof}\leanok
-    Length independence implies both equalities. Conversely, applying
-    Lemma~\ref{thm:positive_power_second_difference} with $n=1$ to
-    each diagonal matrix shows that all its entries equal one, so
-    Lemma~\ref{thm:mpdo_bnt_label_length_independent_of_unit_entries}
-    gives length independence.
+    For the converse, Lemma~\ref{thm:positive_power_second_difference} with $n=1$ shows that all entries of
+    the diagonal matrices equal one. Apply
+    Lemma~\ref{thm:mpdo_bnt_label_length_independent_of_unit_entries}.
 \end{proof}

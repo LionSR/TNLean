@@ -45,11 +45,8 @@
     translation, hence with the product of the local regular invariant projectors.
 \end{lemma}
 \begin{proof}\leanok
-    Tensoring $U_g$ with the identity and reindexing preserves unitarity.
-    Vertex translation conjugates the selected cycle coordinate by the root
-    translation, while the remaining coordinates undergo a bijection.
-    Conjugation invariance of the matrix entries therefore preserves its kernel.
-    The commutation criterion gives the projector assertion.
+    A vertex translation conjugates the selected cycle coordinate by the root translation and permutes the
+    others, and the matrix entries of $U_g$ are conjugation invariant.
 \end{proof}
 
 \begin{lemma}[Normalized creation in canonical boundary columns]%
@@ -66,12 +63,9 @@
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Isolate the selected cycle coordinate using the tree bijection.
-    The identity assignment gives its identity basis vector, multiplied by one
-    common boundary and ancillary coefficient. The creation operator replaces
-    this basis vector by the normalized conjugacy sum. In the inserted columns,
-    replacing the conjugating variable by $x^{-1}z$ removes the common gauge $x$.
-    Summing gives precisely the class vector with its centralizer multiplicity.
+    In tree coordinates the identity assignment gives the identity basis vector of the cycle coordinate,
+    which creation replaces by the normalized conjugacy sum. In the inserted columns $z\mapsto x^{-1}z$
+    removes the gauge $x$.
 \end{proof}
 
 \begin{lemma}[Coherent creation on the original physical spins]%
@@ -94,10 +88,7 @@
     \cite[Theorem 6.17]{Schuch2010PEPS}, for the chosen tree and cycle bond.
 \end{lemma}
 \begin{proof}\leanok
-    The product physical map has a positive scalar-projector Gram matrix,
-    derived from the local $G$-isometry. The canonical unitary commutes with
-    this projector, so equal Gram matrices give a physical unitary intertwining
-    the two operators. Apply it to the canonical column identity. The
-    original and canonical contractions are related by the product physical
-    map, which distributes over the coherent finite sum.
+    By local $G$-isometry the Gram matrix of the product physical map is a multiple of a projector that
+    commutes with $Q_{g,e}$, so a physical unitary intertwines. Apply it to
+    Lemma~\ref{thm:peps_regular_canonical_flux_creation}.
 \end{proof}

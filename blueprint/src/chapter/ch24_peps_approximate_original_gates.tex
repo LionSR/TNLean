@@ -31,11 +31,9 @@ rescaled, so the estimates do not involve private dimensions.
     Under the hypotheses of Definition~\ref{def:peps_approximate_original_operators},
     $\|W_G\|\le1$. The same bound holds for every original contraction circuit.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Induct on the chronology: the operator norm is submultiplicative,
-    tensoring with a spectator identity preserves it, and the
-    owner and register identifications are isometries.
+\begin{proof}\leanok
+    Composition and tensoring with an identity keep the bound, and the owner and register identifications are
+    isometries.
 \end{proof}
 
 \begin{definition}[Rescaling an approximate expansion]
@@ -238,12 +236,9 @@ rescaled, so the estimates do not involve private dimensions.
     the termwise bounds are $(r,C_CL^v)$ with $L,C_C\ge0$, the uniform
     coefficient-sum bound is $C_KC_CL^{u+v}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:peps_original_termwise_bounds,thm:peps_gate_coefficient_sum}
-    Use Lemma~\ref{thm:peps_gate_coefficient_sum} at each nonprivate gate occurrence, with
-    (\ref{eq:peps_termwise_polynomial_sum})
-    under the power bounds. Composition, spectator
-    registers, private operations, and register permutations preserve these
-    local bounds.
+    Use Lemma~\ref{thm:peps_gate_coefficient_sum} at each nonprivate gate, with
+    (\ref{eq:peps_termwise_polynomial_sum}) under the power bounds; the other operations preserve these local
+    bounds.
 \end{proof}

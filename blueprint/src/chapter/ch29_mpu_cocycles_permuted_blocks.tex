@@ -87,12 +87,8 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_l_gauge}
-    Pointwise multiplication of scalar cochains and of label-indexed
-    $1$-cochains corresponds to addition of $\operatorname{const}(\beta)$ and
-    of permutation $1$-cochains, and $d^1$ is additive. Adding two shifts
-    $F+\operatorname{const}(\beta)-d^1c$ yields
-    (\ref{eq:mpug_l_gauge_composition}), and taking $\beta=1$ and $\gamma=1$
-    yields the identity action.
+    Products of gauges are sums of the $\operatorname{const}(\beta)$ and of the permutation $1$-cochains, and $d^1$ is additive; add
+    two shifts $F+\operatorname{const}(\beta)-d^1c$.
 \end{proof}
 
 \begin{definition}[Normalized L-symbols and action-tensor gauges]
@@ -159,16 +155,10 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_gauge,def:mpug_l_symbols,def:mpug_l_gauge,def:mpug_l_normalized}
-    This is~\cite[``Joint scalar gauges preserve compatibility and
-        identity-axis formulas'']{QICLean2026Blueprint}.
-    By linearity of $d^2$ and $d^2\circ d^1=0$,
-    $d^2(F+\operatorname{const}(\beta)-d^1c)
-        =d^2F+d^2(\operatorname{const}(\beta))
-        =\operatorname{const}((d\beta)\omega)$, and setting $\beta=1$ gives
-    $d^2(F-d^1c)=\operatorname{const}(\omega)$. Setting either group argument
-    equal to $e$ in (\ref{eq:mpug_l_gauge}) gives
-    (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}), from which
-    the normalization statements follow.
+    This is~\cite[``Joint scalar gauges preserve compatibility and identity-axis formulas'']{QICLean2026Blueprint}. As
+    $d^2\circ d^1=0$,
+    $d^2(F+\operatorname{const}(\beta)-d^1c)=d^2F+d^2(\operatorname{const}(\beta))=\operatorname{const}((d\beta)\omega)$. For
+    (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}) put $e$ into (\ref{eq:mpug_l_gauge}).
 \end{proof}
 
 \subsection{An anomaly obstructs invariant normal states}
@@ -224,12 +214,9 @@ parentheses in $D_g\otimes D_h\otimes D$, is not drawn.
 
 \begin{proof}\leanok
     \uses{cor:asym_action_tensors,thm:mpug_action_tensor_reductions,thm:mpug_reduction_composition,thm:mpug_dressed_proportionality}
-    Existence is Corollary~\ref{cor:asym_action_tensors}. By
-    Lemmas~\ref{thm:mpug_action_tensor_reductions}
-    and~\ref{thm:mpug_reduction_composition}, both $\alpha_{g,h}$ and
-    $\varphi_{g,h}$ are left boundaries of reductions of $B$ onto $A$, and
-    $B$ generates the same vectors as $A$, so
-    Lemma~\ref{thm:mpug_dressed_proportionality} gives the scalar.
+    Existence is Corollary~\ref{cor:asym_action_tensors}. By Lemmas~\ref{thm:mpug_action_tensor_reductions}
+    and~\ref{thm:mpug_reduction_composition} $\alpha_{g,h}$ and $\varphi_{g,h}$ are left boundaries of reductions of $B$ onto $A$,
+    which generates the same vectors; apply Lemma~\ref{thm:mpug_dressed_proportionality}.
 \end{proof}
 
 \begin{lemma}[Compatibility of the L-symbol with the anomaly]
@@ -248,12 +235,9 @@ parentheses in $D_g\otimes D_h\otimes D$, is not drawn.
 
 \begin{proof}\leanok
     \uses{thm:mpug_single_block_l_symbol_spec,thm:mpug_action_tensor_reductions,thm:mpug_reduction_composition,thm:mpug_anomaly_three_cochain_spec,thm:mpug_dressed_proportionality}
-    The naturality and pentagon identities of $\mathsf a$ make each of the
-    following fusion trees of the three operators and $A$, up to the associators, a
-    left boundary of a reduction of $B=((O_gO_h)O_k)\cdot A$ onto $A$. An arrow with
-    the scalar $z$ from a tree with left
-    boundary $V$ to one with left boundary $V'$ says that
-    $VB^{\mathbf w}=z\,V'B^{\mathbf w}$ for all long words:
+    By the naturality and pentagon identities of $\mathsf a$ each tree below is, up to associators, a left boundary of a reduction of
+    $B=((O_gO_h)O_k)\cdot A$ onto $A$. An arrow from $V$ to $V'$ with the scalar $z$ means $VB^{\mathbf w}=z\,V'B^{\mathbf w}$ on long
+    words:
     \begin{tnmath}
         \[ \diagram{ \tree{ (g (h (k A))) } & \tree{ ((g h) (k A)) } & \tree{ (((g h) k) A) } \\
                 \tree{ (g ((h k) A)) } & & \tree{ ((g (h k)) A) } \\
@@ -263,13 +247,9 @@ parentheses in $D_g\otimes D_h\otimes D$, is not drawn.
                 L_{h,k} \wire (1,2), (1,1) : left \\
                 L_{g,hk} \wire (1,1), (3,1) : below } \]
     \end{tnmath}
-    The arrows are Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, lifted through the
-    action tensors by Lemma~\ref{thm:mpug_action_tensor_reductions} and
-    pulled back along the reductions by
-    Lemma~\ref{thm:mpug_dressed_proportionality}, and the comparison of the two
-    trees of Definition~\ref{def:mpug_anomaly_three_cochain}. The last tree
-    belongs to a reduction onto the normal tensor $A$, so its boundary is nonzero
-    against arbitrarily long words, and the scalars of the two paths agree.
+    The arrows are Lemma~\ref{thm:mpug_single_block_l_symbol_spec} and Definition~\ref{def:mpug_anomaly_three_cochain}, carried to $B$ by
+    Lemmas~\ref{thm:mpug_action_tensor_reductions} and~\ref{thm:mpug_dressed_proportionality}. The last boundary is nonzero on
+    arbitrarily long words, as $A$ is normal, so the two paths have equal scalars.
 \end{proof}
 
 \begin{theorem}[An anomaly obstructs invariant normal states]
@@ -348,17 +328,10 @@ $N\geq1$.
 
 \begin{proof}\leanok
     \uses{cor:asym_action_tensors,thm:mpug_action_tensor_reductions,thm:mpug_reduction_composition,thm:mpug_dressed_proportionality}
-    As in Lemma~\ref{thm:mpug_single_block_l_symbol_spec}: existence is
-    Corollary~\ref{cor:asym_action_tensors} applied to $O_g\cdot A_x$ and
-    $A_{gx}$, which generate the same vectors. By
-    Lemmas~\ref{thm:mpug_action_tensor_reductions}
-    and~\ref{thm:mpug_reduction_composition} both boundaries are left
-    boundaries of reductions of $(O_gO_h)\cdot A_x$ onto the normal tensor
-    $A_{(gh)x}$, so Lemma~\ref{thm:mpug_dressed_proportionality} gives a
-    nonzero scalar relating them against long words. The boundary of two
-    successive actions is nonzero against arbitrarily long words, since it is
-    the left boundary of a reduction onto a normal tensor, so the scalar is
-    unique.
+    Existence is Corollary~\ref{cor:asym_action_tensors}, as $O_g\cdot A_x$ and $A_{gx}$ generate the same vectors. By
+    Lemmas~\ref{thm:mpug_action_tensor_reductions} and~\ref{thm:mpug_reduction_composition} both boundaries belong to reductions of
+    $(O_gO_h)\cdot A_x$ onto the normal tensor $A_{(gh)x}$. So Lemma~\ref{thm:mpug_dressed_proportionality} gives a nonzero scalar,
+    unique because such a boundary is nonzero on arbitrarily long words.
 \end{proof}
 
 \input{chapter/ch29_mpu_action_common_blocking}
@@ -382,9 +355,8 @@ $N\geq1$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_permuted_block_l_symbol_spec, thm:mpug_anomaly_three_cochain_spec}
-    As in the proof of Lemma~\ref{thm:mpug_single_block_l_compatibility}, now with
-    Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}, for all long words of
-    $B=((O_gO_h)O_k)\cdot A_x$
+    As for Lemma~\ref{thm:mpug_single_block_l_compatibility}, now with Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}, for long words
+    of $B=((O_gO_h)O_k)\cdot A_x$
     \begin{tnmath}
         \[ \diagram{ \tree{ (g (h (k A_x))) } & \tree{ ((g h) (k A_x)) } & \tree{ (((g h) k) A_x) } \\
                 \tree{ (g ((h k) A_x)) } & & \tree{ ((g (h k)) A_x) } \\
@@ -394,13 +366,8 @@ $N\geq1$.
                 L^x_{h,k} \wire (1,2), (1,1) : left \\
                 L^x_{g,hk} \wire (1,1), (3,1) : below } \]
     \end{tnmath}
-    The first arrow acts on the block $kx$ reached by $O_k$, so its scalar is
-    $L^{kx}_{g,h}$; the bond spaces of the blocks with equal labels
-    $h(kx)=(hk)x$ and $g(h(kx))=(ghk)x$ are identified. The last tree belongs to a
-    reduction onto the normal tensor $A_{(ghk)x}$, so its boundary is nonzero against
-    arbitrarily long
-    words, and the two scalars agree. The second statement is
-    Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint}.
+    The first arrow acts on the block $kx$, so its scalar is $L^{kx}_{g,h}$; equal labels such as $h(kx)=(hk)x$ are identified. The second
+    statement is Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Gauge law for the L-symbols of permuted blocks]
@@ -450,29 +417,18 @@ $N\geq1$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_dressed_proportionality}
-    Write $\alpha^x_{g,h}$ and $\varphi^x_{g,h}$ for the two left boundaries
-    of Definition~\ref{def:mpug_permuted_block_l_symbol}, and
-    $\alpha'^x_{g,h}$, $\varphi'^x_{g,h}$ for those of the primed choice.
-    Comparing the action tensors of $h$ on the block $x$ and lifting through
-    the operator $O_g$, then pulling the comparison for $g$ on the block $hx$
-    back along the reduction by the primed action of $h$, and comparing the
-    fusion tensors in the same way, gives for all long words of
-    $C=(O_gO_h)\cdot A_x$
+    Let $\alpha^x_{g,h}$, $\varphi^x_{g,h}$ be the two left boundaries of Definition~\ref{def:mpug_permuted_block_l_symbol}, so
+    $\alpha=L\varphi$ on long words, and $\alpha'^x_{g,h}$, $\varphi'^x_{g,h}$ the primed ones. Exchanging the action of $h$ on $x$, then
+    that of $g$ on $hx$, and similarly the fusion tensors, gives on long words of $C=(O_gO_h)\cdot A_x$
     \begin{align*}
         \alpha^x_{g,h}C^{\mathbf w}
          & =\gamma^{hx}_g\gamma^x_h\,\alpha'^x_{g,h}C^{\mathbf w},   &
         \varphi^x_{g,h}C^{\mathbf w}
          & =\beta_{g,h}\gamma^x_{gh}\,\varphi'^x_{g,h}C^{\mathbf w}.
     \end{align*}
-    Since $\alpha=L\varphi$ and $\alpha'=L'\varphi'$ against long words, the
-    first boundary of the original choice equals both
-    $\gamma^{hx}_g\gamma^x_hL'^x_{g,h}\varphi'^x_{g,h}$ and
-    $L^x_{g,h}\beta_{g,h}\gamma^x_{gh}\varphi'^x_{g,h}$ against long words,
-    and $\varphi'^x_{g,h}$ is nonzero against arbitrarily long words because
-    it belongs to a reduction onto a normal tensor. For rescaled tensors the left boundaries
-    differ by the rescaling factor exactly, so the comparison scalars are the
-    rescaling factors, and the statement about the anomaly is
-    Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}.
+    As $\varphi'^x_{g,h}$ is nonzero on arbitrarily long words,
+    $\gamma^{hx}_g\gamma^x_hL'^x_{g,h}=L^x_{g,h}\beta_{g,h}\gamma^x_{gh}$. For rescaled tensors the comparison scalars are the
+    rescaling factors; for the anomaly use Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}.
 \end{proof}
 
 \begin{lemma}[A single block is trivial in some gauge]
@@ -489,11 +445,8 @@ $N\geq1$.
 
 \begin{proof}\leanok
     \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility}
-    Rescale the fusion tensors by $\beta_{g,h}=L_{g,h}^{-1}$ and leave the
-    action tensors unchanged. By Lemma~\ref{lem:mpug_permuted_block_l_gauge}
-    the new $L$-symbols are $\beta_{g,h}L_{g,h}=1$, and compatibility,
-    Lemma~\ref{thm:mpug_permuted_block_l_compatibility}, for the new tensors
-    then reads $1=\omega'(g,h,k)$.
+    Rescale the fusion tensors by $\beta_{g,h}=L_{g,h}^{-1}$. The new $L$-symbols are $\beta_{g,h}L_{g,h}=1$
+    (Lemma~\ref{lem:mpug_permuted_block_l_gauge}), so Lemma~\ref{thm:mpug_permuted_block_l_compatibility} reads $1=\omega'(g,h,k)$.
 \end{proof}
 
 \subsection{Domain walls between permuted blocks}
@@ -576,8 +529,7 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_dressed_proportionality}
-    On a chain $A_x^{\mathbf u}e_1^iA_y^{\mathbf v}$ with long words
-    $\mathbf u$ and $\mathbf v$, the local relations of $h$ and then of $g$ give
+    On a chain $A_x^{\mathbf u}e_1^iA_y^{\mathbf v}$ with long words the local relations of $h$ and then of $g$ give
     \begin{tnmath}
         \begin{gather*}
             \tn{ V_{g,hx} : tall=3 & - & O_g : physical[heavy] & O_g & O_g : physical[heavy] & - & W_{g,hy} : tall=3 \\
@@ -590,12 +542,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
             \tn{ A_{ghx} : physical[heavy] & e_3 & A_{ghy} : physical[heavy] }.
         \end{gather*}
     \end{tnmath}
-    Against long words the left boundary equals
-    $L^x_{g,h}$ times the left boundary through the fusion tensor
-    $F^<_{g,h}$; by the two-sided comparison of reductions onto a normal
-    tensor, the right boundary equals $(L^y_{g,h})^{-1}$ times the right
-    boundary through $F^>_{g,h}$. The fusion tensors reduce
-    $O_gO_h\cdot\mathsf C$ to $O_{gh}\cdot\mathsf C$, so the first picture is also
+    The left boundary is $L^x_{g,h}$ times the one through $F^<_{g,h}$ and, by the two-sided comparison of reductions, the right one is
+    $(L^y_{g,h})^{-1}$ times that through $F^>_{g,h}$. So the first picture is also
     \begin{tnmath}
         \begin{gather*}
             \frac{L^x_{g,h}}{L^y_{g,h}}\,
@@ -607,10 +555,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
                 & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & }.
         \end{gather*}
     \end{tnmath}
-    This is the local action of $gh$ with the stated phase. Since $A_{ghx}$ and $A_{ghy}$ are
-    normal and $e_3\neq0$, some chain $\mathsf C_3$ with long regions is
-    nonzero, so the phase of a local action is unique, and the two phases of
-    $gh$ agree.
+    This is the local action of $gh$ with the stated phase, which is unique: as $A_{ghx}$ and $A_{ghy}$ are normal and $e_3\neq0$, some
+    chain with long regions is nonzero.
 \end{proof}
 
 \begin{lemma}[The symmetry on states with two domain walls]
@@ -638,9 +584,7 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mps_reduction_residual_dimension_bound,thm:mps_reduction_exterior_buffer}
-    Inserting the reduced block $W_{g,z}A_{gz}^{\mathbf c}V_{g,z}$ into each
-    of the first two regions leaves long words unchanged by the residual
-    nilpotency of a reduction \cite{Molnar2018SemiInjective},
+    By the residual nilpotency of a reduction \cite{Molnar2018SemiInjective} the first two regions, if long, admit the insertion
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ O_g : up=\mathbf p & O_g : up=\mathbf c & O_g : up=\mathbf q \\ A_z & A_z & A_z }
             = \tn[physical[heavy]]{ O_g : up=\mathbf p & W_{g,z} & A_{gz} : mid, up=\mathbf c & V_{g,z} & O_g : up=\mathbf q \\ A_z & & & & A_z }, \]
@@ -672,11 +616,9 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mps_reduction_residual_dimension_bound,thm:mps_reduction_exterior_buffer}
-    Splitting the middle word as $\mathbf p\mathbf c\mathbf q$ with long
-    outer parts and inserting the reduced block
-    $W_{g,y}A_{gy}^{\mathbf c}V_{g,y}$ leaves the word unchanged by the
-    residual nilpotency of a reduction \cite{Molnar2018SemiInjective}. The
-    two resulting factors are the local relations of $e$ and $f$.
+    Split the middle word as $\mathbf p\mathbf c\mathbf q$ with $\mathbf p,\mathbf q$ long. By residual
+    nilpotency \cite{Molnar2018SemiInjective}, inserting
+    $W_{g,y}A_{gy}^{\mathbf c}V_{g,y}$ changes nothing; the factors are the local relations of $e$ and $f$.
 \end{proof}
 
 \begin{definition}[Domain-wall string operators]
@@ -754,12 +696,12 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    On $A$ the terms of the endpoints with $\hat B$ vanish, and $\hat A$ gives
+    On $A$ the terms with $\hat B$ vanish, so
     \begin{tnmath}
         \[ \tn{ E \\ A } = \tn{ e_{AB} : mid & V_B \\ & }, \qquad
-            \tn{ E' \\ A } = \tn{ W_B & e_{BA} : mid \\ & }. \]
+            \tn{ E' \\ A } = \tn{ W_B & e_{BA} : mid \\ & } \]
     \end{tnmath}
-    The action tensors reduce the string of $O_g\cdot A$ between them to $B$:
+    and the action tensors reduce the string of $O_g\cdot A$ to $B$:
     \begin{tnmath}
         \begin{gather*}
             \tn[trace]{ | & E & O_g & \cdots & O_g & E' & | \\ A & A & A & \cdots & A & A & A } \\
@@ -767,7 +709,7 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
             = \tn[trace]{ A & e_{AB} & B & \cdots & B & e_{BA} & A }.
         \end{gather*}
     \end{tnmath}
-    On $B$ the terms with $\hat B$ act in the same way.
+    On $B$ exchange $\hat A$ and $\hat B$.
 \end{proof}
 
 \begin{lemma}[Exchange of two domain-wall strings]
@@ -797,10 +739,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both sides are multiples of the state with the domain walls $e_{AB}$,
-    $e_{BA}$, $e_{AB}$, $e_{BA}$ at $i_2,i_1,j_1,j_2$. If the inner string
-    acts first, the outer string passes over its two domain walls, and
-    Lemma~\ref{thm:mpug_domain_wall_pair} gives the phase $c_{AB}c_{BA}$:
+    If the inner string acts first, the outer one crosses its two walls
+    (Lemma~\ref{thm:mpug_domain_wall_pair}):
     \begin{tnmath}
         \begin{gather*}
             \tn[trace]{ | : physical[heavy] & E & O_g : physical[heavy] & O_g & O_g : physical[heavy] & O_g & O_g : physical[heavy] & E' & | : physical[heavy] \\
@@ -809,9 +749,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
             \tn[trace]{ A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] }.
         \end{gather*}
     \end{tnmath}
-    If the outer string acts first, the inner string acts on the $B$ region
-    it created, and Lemma~\ref{thm:mpug_domain_wall_string_creation} gives
-    no phase:
+    Otherwise the inner string acts on the $B$ region without phase
+    (Lemma~\ref{thm:mpug_domain_wall_string_creation}):
     \begin{tnmath}
         \begin{gather*}
             \tn[trace]{ | : physical[heavy] & | & | : physical[heavy] & E & O_g : physical[heavy] & E' & | : physical[heavy] & | & | : physical[heavy] \\
@@ -835,16 +774,10 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:mpug_domain_wall_state},
-    $U\ket{\psi(A\text{-}B\text{-}A)}=c_{AB}c_{BA}\ket{\psi(B\text{-}A\text{-}B)}$
-    and $U\ket{\psi(B\text{-}A\text{-}B)}=c_{BA}c_{AB}\ket{\psi(A\text{-}B\text{-}A)}$
-    whenever the regions are long, so $U^2=\mathbf 1$ gives
+    By Lemma~\ref{thm:mpug_domain_wall_state}, for long regions $U^2=\mathbf 1$ gives
     $\ket{\psi(A\text{-}B\text{-}A)}=(c_{AB}c_{BA})^2\ket{\psi(A\text{-}B\text{-}A)}$.
-    The state is nonzero for suitable long regions: the words of a fixed
-    long length span the full matrix algebras of $A$ and $B$, so if every
-    coefficient vanished, then $\operatorname{tr}(Xe_{AB}^iYe_{BA}^j)=0$ for
-    all matrices $X$ and $Y$, and choosing matrix units for $X$ and $Y$
-    gives $e_{AB}^i=0$ or $e_{BA}^j=0$ for every pair of letters.
+    If this state always vanished, then $\operatorname{tr}(Xe_{AB}^iYe_{BA}^j)=0$ for all $X$, $Y$,
+    as long words of $A$ and $B$ span the matrix algebras, so $e_{AB}^i=0$ or $e_{BA}^j=0$ for all $i,j$.
 \end{proof}
 
 \begin{corollary}[Exchange of two domain-wall strings, printed orientation]
@@ -864,11 +797,9 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{corollary}
 
 \begin{proof}\leanok
-    The tensors $A$ and $B$ have left inverses, so their matrices span the
-    full matrix algebras and they are normal. Lemma~\ref{lem:mpug_domain_wall_exchange_phase_square}
-    gives $(c_{AB}c_{BA})^2=1$. Multiplying the identity of
-    Lemma~\ref{thm:mpug_domain_wall_string_exchange} by $c_{AB}c_{BA}$
-    gives the result.
+    As $A$ and $B$ have left inverses, they are normal. Multiply
+    Lemma~\ref{thm:mpug_domain_wall_string_exchange} by $c_{AB}c_{BA}$, whose square is $1$ by
+    Lemma~\ref{lem:mpug_domain_wall_exchange_phase_square}.
 \end{proof}
 
 \begin{lemma}[Exchange of two left endpoints of domain-wall strings]
@@ -897,16 +828,11 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every side is a multiple of the state with the domain walls $e_{AB}$,
-    $e_{BA}$, $e_{AB}$, $e_{BA}$ at the four sites in increasing order. For
-    $r_2<r_1$ the left side is a nested pair whose outer string acts second,
-    with phase $c_{AB}c_{BA}$ by
-    Lemma~\ref{thm:mpug_domain_wall_string_exchange}; on the right side the
-    string on $[i,r_1]$ starts in the $B$ region, passes over the domain wall
-    $e_{BA}$ at $r_2$ and ends in the $A$ region, so the local action gives
-    $c_{BA}$. For $r_1<r_2$ the string on $[j,r_1]$ on the left side passes
-    over the domain wall $e_{AB}$ at $i$, with phase $c_{AB}$, and the right
-    side is a nested pair whose inner string acts second, with no phase.
+    Both sides are multiples of the state with the walls $e_{AB}$, $e_{BA}$, $e_{AB}$, $e_{BA}$ at the four sites in
+    increasing order. For $r_2<r_1$ the phases are $c_{AB}c_{BA}$ on the left, a nested pair
+    (Lemma~\ref{thm:mpug_domain_wall_string_exchange}), and $c_{BA}$ on the right, where
+    $[i,r_1]$ crosses $e_{BA}$ at $r_2$. For $r_1<r_2$ they are $c_{AB}$ on the left, where
+    $[j,r_1]$ crosses $e_{AB}$ at $i$, and $1$ on the right, a nested pair whose outer string acts first.
 \end{proof}
 
 \begin{definition}[Open-leg half-chain operators and gluing]
@@ -1002,25 +928,19 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mps_reduction_residual_dimension_bound,lem:mpug_detector_truncated_wall_creation}
-    Because $O_g$ carries $A_x$ to $A_y$, Lemma~\ref{thm:mps_reduction_residual_dimension_bound}
-    gives the residual nilpotency bound $N=D_g D_x$ for the reduction
-    $(V_{g,x},W_{g,x})$ of $O_g\cdot A_x$ onto $A_y$. Applying right-buffer
-    absorption (Lemma~\ref{lem:mpug_detector_truncated_wall_creation}) proves
-    (\ref{eq:mpug_right_buffer_absorption}), the buffered form of the
-    action-tensor equation of \cite[Section~III.A]{GarreRubioSchuch2024DomainWall}.
-    Substituting $E\cdot A_x=e_1 V_{g,x}$ and
-    (\ref{eq:mpug_right_buffer_absorption}) gives
-    (\ref{eq:mpug_single_half_chain_action}).
-    Contracting the open bond joins the two strings of $T$ across the cut,
+    By Lemma~\ref{thm:mps_reduction_residual_dimension_bound} the reduction $(V_{g,x},W_{g,x})$ of
+    $O_g\cdot A_x$ onto $A_y$ has the nilpotency bound $D_g D_x$, so
+    Lemma~\ref{lem:mpug_detector_truncated_wall_creation} gives
+    (\ref{eq:mpug_right_buffer_absorption}), the buffered form of
+    \cite[Section~III.A]{GarreRubioSchuch2024DomainWall}, and with $E\cdot A_x=e_1 V_{g,x}$ also
+    (\ref{eq:mpug_single_half_chain_action}). Contracting joins the strings,
     \begin{tnmath}
         \[ \sum_x \tn{ E : up=a, down=a' & T : physical[heavy], up=\mu_L, down=\mu'_L, right=x }\,
             \tn{ T : physical[heavy], up=\mu_R, down=\mu'_R, left=x & F : mpo, orange, up=b, down=b', right=none }
             = \tn{ E : up=a, down=a' & T : physical[heavy], up=\mu_L\mu_R, down=\mu'_L\mu'_R & F : mpo, orange, up=b, down=b', right=none }. \]
     \end{tnmath}
-    Finally, $\ket{V^{(L_{\mathrm{tot}})}(B)}
-        =\sum_{\alpha,\beta}\ket{\psi_B}_{\alpha,\beta}\otimes\ket{\psi_B}_{\beta,\alpha}$
-    on the two halves, so in the glued product, a sum over $x,y,\alpha,\beta$, the
-    exchange on the left half pulls out the scalar $c$ term by term.
+    As $\ket{V^{(L_{\mathrm{tot}})}(B)}=\sum_{\alpha,\beta}\ket{\psi_B}_{\alpha,\beta}\otimes\ket{\psi_B}_{\beta,\alpha}$,
+    the left exchange pulls out $c$ term by term.
 \end{proof}
 
 \begin{definition}[Absorbing right factors]
@@ -1076,16 +996,13 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{lem:mpug_domain_wall_half_chain_gluing}
-    If $R$ absorbs $A_x$, then
-    $(O_g\cdot R)(\mu\nu)=(O_g\cdot A_x)^{\mu}(O_g\cdot R)(\nu)$ for
-    $|\nu|\ge N$. Write $\nu=\nu_1\nu_2$ with $|\nu_2|=N$ and
-    $|\nu_1|\ge D_gD_x$. By (\ref{eq:mpug_right_buffer_absorption}),
-    $V_{g,x}(O_g\cdot A_x)^{\mu\nu_1}=A_y^{\mu}V_{g,x}(O_g\cdot A_x)^{\nu_1}$,
-    which is the first claim. The second is the definition of $O^{[k]}_b$ and
-    $E\cdot A_x=e_1V_{g,x}$. For the third, the state
-    $O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}$ has the right factor $R_1$
-    after site $j$. It absorbs $A_y$, so the state also has components
-    $A_x^pe_1^aA_y^{\mu}A_y^bR_1(\nu)$, and the second claim applies at $i$.
+    Let $\nu=\nu_1\nu_2$ with $|\nu_2|=N$, $|\nu_1|\ge D_gD_x$. If $R$ absorbs $A_x$, then
+    $(O_g\cdot R)(\mu\nu)=(O_g\cdot A_x)^{\mu\nu_1}(O_g\cdot R)(\nu_2)$, and
+    (\ref{eq:mpug_right_buffer_absorption}) gives
+    $V_{g,x}(O_g\cdot A_x)^{\mu\nu_1}=A_y^{\mu}V_{g,x}(O_g\cdot A_x)^{\nu_1}$, the first claim. The
+    second is $E\cdot A_x=e_1V_{g,x}$. For the third, $R_1$ absorbs $A_y$, so
+    $O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}$ has the components
+    $A_x^pe_1^aA_y^{\mu}A_y^bR_1(\nu)$; apply the second claim at $i$.
 \end{proof}
 
 \begin{lemma}[The local action with an open right end]
@@ -1104,13 +1021,12 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{lem:mpug_domain_wall_half_chain_gluing,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound}
-    Split $\mathbf v=\mathbf p\mathbf w\mathbf q$ with $\mathbf p,\mathbf q$
-    long and $\mathbf w\neq\emptyset$. By
-    Lemma~\ref{thm:mps_reduction_residual_dimension_bound} and
-    Lemma~\ref{thm:mps_reduction_exterior_buffer},
+    Let $\mathbf v=\mathbf p\mathbf w\mathbf q$ with $\mathbf p,\mathbf q$ long and
+    $\mathbf w\neq\emptyset$. By Lemmas~\ref{thm:mps_reduction_residual_dimension_bound}
+    and~\ref{thm:mps_reduction_exterior_buffer},
     $(O_g\cdot A_y)^{\mathbf v}=(O_g\cdot A_y)^{\mathbf p}W_{g,y}
-        A_{gy}^{\mathbf w}V_{g,y}(O_g\cdot A_y)^{\mathbf q}$. The local action
-    across $(\mathbf u,i,\mathbf p)$ turns the left-hand side into
+    A_{gy}^{\mathbf w}V_{g,y}(O_g\cdot A_y)^{\mathbf q}$. The local action across
+    $(\mathbf u,i,\mathbf p)$ gives
     \begin{tnmath}
         \begin{align*}
             & \tn{ V_{g,x} & O_g : physical[heavy], up=\mathbf u & O_g : up=i & O_g : physical[heavy], up=\mathbf p & W_{g,y} & A_{gy} : mid, physical[heavy], up=\mathbf w & V_{g,y} & O_g : physical[heavy], up=\mathbf q \\ & A_x : physical[heavy] & e & A_y : physical[heavy] & & & & A_y : physical[heavy] } \\
@@ -1157,11 +1073,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{lem:mpug_domain_wall_half_chain_gluing,lem:mpug_half_chain_right_factor,lem:mpug_domain_wall_action_open_end,thm:mpug_domain_wall_string_creation}
-    Take $N$ larger than $D_gD_x$ plus the buffer of
-    Lemma~\ref{lem:mpug_domain_wall_action_open_end} for $e_1$, and write the
-    region after $i$ as $\nu=\nu_1\nu_2$ with $|\nu_2|=D_gD_x$. Applying
-    $O^{[i]}_{b_2}$ and then $O^{[j]}_{b_1}$ gives,
-    at $(p,a,\mu,b,\nu)$,
+    Let $N$ exceed $D_gD_x$ plus the buffer of Lemma~\ref{lem:mpug_domain_wall_action_open_end} for $e_1$,
+    and let $\nu=\nu_1\nu_2$, $|\nu_2|=D_gD_x$, be the word after $i$. At $(p,a,\mu,b,\nu)$,
     \begin{tnmath}
         \[ O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
             = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
@@ -1174,13 +1087,9 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
                 & & & & & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
                 & & & & & & & A_x : physical[heavy], right=\beta }, \]
     \end{tnmath}
-    the component (\ref{eq:mpug_ordered_half_chain_action}) of
-    $O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}$.
-    Specializing $E$ via Lemma~\ref{thm:mpug_domain_wall_string_creation}
-    gives the two-block relations on $\ket{\psi_A}_{\alpha,\beta}$ and
-    $\ket{\psi_B}_{\alpha,\beta}$, and
-    Lemma~\ref{lem:mpug_domain_wall_half_chain_gluing} yields the glued
-    periodic string exchange.
+    the component (\ref{eq:mpug_ordered_half_chain_action}). For two blocks use
+    Lemma~\ref{thm:mpug_domain_wall_string_creation}; glue by
+    Lemma~\ref{lem:mpug_domain_wall_half_chain_gluing}.
 \end{proof}
 
 \begin{lemma}[Double exchange of three half-chain domain-wall operators]
@@ -1214,29 +1123,18 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_half_chain_right_factor,lem:mpug_domain_wall_action_open_end}
-    The first equality applies Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange}
-    to the inner pair $O^{[j]}_{b_2}O^{[i]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
-    For the second equality, let $R_2=\mathcal V_{g,y}R_1$, which absorbs
-    $A_z$. By (\ref{eq:mpug_ordered_half_chain_action}) the state
-    $O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$ has walls $e_1$
-    at $j$ and $e_2$ at $i$ and right factor $R_2$. Applying $O^{[k]}_{b_3}$
-    and then (\ref{eq:mpug_domain_wall_action_open_end}) first to $e_1$ and
-    then to $e_2$ gives
+    The first equality is Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} for the inner pair. By
+    (\ref{eq:mpug_ordered_half_chain_action}),
+    $O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$ has walls $e_1$ at $j$, $e_2$ at $i$ and
+    the right factor $\mathcal V_{g,y}R_1$, which absorbs $A_z$. Applying $O^{[k]}_{b_3}$ and
+    (\ref{eq:mpug_domain_wall_action_open_end}) to $e_1$, then $e_2$, gives with
+    Lemma~\ref{lem:mpug_half_chain_right_factor}
     \begin{align*}
         O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
-         & =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta},
+         & =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}.
     \end{align*}
-    where the right-hand side is evaluated by
-    Lemma~\ref{lem:mpug_half_chain_right_factor}, each operator acting to the
-    right of the walls created before it. By
-    Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} on the inner pair
-    $(k,j)$, $O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
-        =c_1\,O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$, so
-    $c_2\,O^{[i]}_{b_3}O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
-        =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
-        =O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
-    Specializing to the two-block endpoint combines the two equalities into
-    the factor $c_{AB}c_{BA}$.
+    By the theorem for $(k,j)$ the right side is
+    $c_2\,O^{[i]}_{b_3}O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
 \end{proof}
 
 \begin{lemma}[Rescaling domain walls]
@@ -1423,18 +1321,10 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every side is a multiple of the state with the domain walls $e_{x,gx}$,
-    $e_{gx,g^2x}$, $e_{g^2x,gx}$, $e_{gx,x}$ at the four sites in increasing
-    order, between the regions $A_x$, $A_{gx}$, $A_{g^2x}$, $A_{gx}$, $A_x$.
-    In a nested pair whose outer string acts second, the outer string passes
-    over the domain walls $e_{x,gx}$ and $e_{gx,x}$ created by the inner one,
-    with phase $B^g_{x,gx}B^g_{gx,x}$ by
-    Lemma~\ref{thm:mpug_domain_wall_pair}. If the outer string acts first,
-    the inner string acts on the region $A_{gx}$ and creates the walls
-    $e_{gx,g^2x}$ and $e_{g^2x,gx}$ with no phase. In the crossed pair, the
-    string on $[i,r_1]$ acting second starts in the region $A_{gx}$, passes
-    over the domain wall $e_{gx,x}$ at $r_2$ and ends in the region $A_x$,
-    with phase $B^g_{gx,x}$; dividing the two phases gives $B^g_{x,gx}$.
+    If the inner of two nested strings acts first, the outer one crosses $e_{x,gx}$ and $e_{gx,x}$,
+    with phase $B^g_{x,gx}B^g_{gx,x}$ (Lemma~\ref{thm:mpug_domain_wall_pair}); otherwise there
+    is no phase. In the crossed pair the string on $[i,r_1]$ crosses $e_{gx,x}$ at $r_2$, with phase
+    $B^g_{gx,x}$; divide.
 \end{proof}
 
 \begin{lemma}[Open-leg exchange of half-chain operators of a group element]
@@ -1477,15 +1367,10 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_domain_wall_half_chain_gluing,lem:mpug_domain_wall_half_chain_triple_exchange,lem:mpug_group_domain_wall_string_creation}
-    By Lemma~\ref{lem:mpug_group_domain_wall_string_creation}, the group left
-    endpoint acts on every block $A_z$ by $e_{z,gz}V_{g,z}$. Substituting this
-    into Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} with the local
-    action on $e_{x,gx}$ gives the two-operator open-leg exchange and, via
-    Lemma~\ref{lem:mpug_domain_wall_half_chain_gluing}, its glued periodic
-    string consequence. Substituting into
-    Lemma~\ref{lem:mpug_domain_wall_half_chain_triple_exchange} with the local
-    actions on $e_{x,gx}$ and $e_{gx,g^2x}$ gives the double-exchange
-    relation.
+    By Lemma~\ref{lem:mpug_group_domain_wall_string_creation} the left endpoint acts on every block $A_z$
+    by $e_{z,gz}V_{g,z}$. Apply Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} and
+    Lemmas~\ref{lem:mpug_domain_wall_half_chain_gluing}
+    and~\ref{lem:mpug_domain_wall_half_chain_triple_exchange} to $e_{x,gx}$ and $e_{gx,g^2x}$.
 \end{proof}
 
 \begin{lemma}[Domain walls of an involution detect the anomaly]
@@ -1517,16 +1402,12 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \begin{proof}\leanok
     \uses{thm:mpug_domain_wall_pentagon, thm:mpug_domain_wall_state,
         thm:mpug_permuted_block_l_compatibility}
-    Applying $g$ twice, Lemma~\ref{thm:mpug_domain_wall_pentagon} shows that
-    $g^2=e$ carries $e_{AB}$ to itself with phase
-    $b=(L^y_{g,g}/L^x_{g,g})\,c_{BA}c_{AB}\neq0$. The same lemma for $(e,e)$
-    gives $b^2=(L^x_{e,e}/L^y_{e,e})\,b$, so $b=L^x_{e,e}/L^y_{e,e}$, which is
-    the first equality. The second equality is
-    Lemma~\cite[``The involution ratio from the self-pair and identity L-symbols'']{QICLean2026Blueprint} for the compatible
-    L-symbols of Lemma~\ref{thm:mpug_permuted_block_l_compatibility}. Its
-    right-hand side involves only the fusion tensors, and it is invariant
-    under their gauge action, so the product is independent of all choices.
-    The state is Lemma~\ref{thm:mpug_domain_wall_state}.
+    By Lemma~\ref{thm:mpug_domain_wall_pentagon}, $g^2=e$ carries $e_{AB}$ to itself with phase
+    $b=(L^y_{g,g}/L^x_{g,g})\,c_{BA}c_{AB}\neq0$, and
+    $b^2=(L^x_{e,e}/L^y_{e,e})\,b$, so $b=L^x_{e,e}/L^y_{e,e}$. The second equality is
+    Lemma~\cite[``The involution ratio from the self-pair and identity L-symbols'']{QICLean2026Blueprint}
+    with Lemma~\ref{thm:mpug_permuted_block_l_compatibility}; its right side is a
+    gauge-invariant function of the fusion tensors. The state is Lemma~\ref{thm:mpug_domain_wall_state}.
 \end{proof}
 
 \subsection{Detecting the anomaly with truncated symmetries}
@@ -1578,11 +1459,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The four operators are tensor products over the sites. On a site in both
-    sets the product of the four factors is
-    $u^\dagger u^\dagger uu=\mathbf 1$, on a site in one set it is
-    $u^\dagger u=\mathbf 1$, and elsewhere all four factors are the
-    identity.
+    Site by site, the product is $u^\dagger u^\dagger uu=\mathbf 1$ in both sets,
+    $u^\dagger u=\mathbf 1$ in one set, and $\mathbf 1$ elsewhere.
 \end{proof}
 
 \begin{lemma}[The detector depends on the endpoints of the truncations]
@@ -1605,11 +1483,8 @@ $T$ write $T\cdot e$ for $T$ above $e$, with letters $\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The four operators are tensor products over the sites. At $j_1$ the
-    product of the four factors is $X(XZ)X(ZX)=ZXZX=-\mathbf 1$ if $j_1\in S_1$,
-    and $XZXZ=-\mathbf 1$ otherwise. At $j_2$ only $U_2$ acts, and the product is
-    $(ZX)^\dagger(ZX)=\mathbf 1$ or $Z^\dagger Z=\mathbf 1$. At every other site
-    the factors are $X$ or the identity, and they cancel.
+    At $j_1$ the product of the four factors is $X(XZ)X(ZX)=ZXZX=-\mathbf 1$ if $j_1\in S_1$,
+    and $XZXZ=-\mathbf 1$ otherwise. At $j_2$, where only $U_2$ acts, and elsewhere they cancel.
 \end{proof}
 
 \begin{remark}[Circuit truncations with a nontrivial detector]

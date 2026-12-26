@@ -114,29 +114,16 @@ For anomalous symmetries see also~\cite{Sun2025Anomalous}.
     Both operators are unitary, and $V_N=U_N^\dagger=U_N^{-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The defining entries give
+\begin{proof}\leanok
+    In
     \begin{tnmath}
         \[ \tn{ M : up=o, down=i } = \tn{ & X : up=o & \\ \Phi & \bullet : left, right, up, down=i & \chi }\,,\qquad
             \tn{ M^\dagger : up=o, down=i } = \tn{ \bar\Phi & \bullet : left, right, up=o, down & \chi \\ & X^{-1} : down=i & }\,, \]
     \end{tnmath}
-    where the dot copies a label $a\in\{0,1,2\}$, $\Phi_{\alpha,a}=\omega^{\alpha a}$ with
-    $\alpha\in\{0,1\}$, and the
-    matrix $\chi$ has the entries $\delta_{\beta,\chi(a)}$.
-    A nonzero entry of $U_N$ requires $s=Xt$, and the bond labels are then
-    $g_{j+1}=\chi(t_j)$. The weight is
-    $\omega^{\sum_j\chi(t_{j-1})t_j}=\omega^{F(t)}$, by cyclic
-    reindexing.
-
-    For $M^\dagger$, the physical constraint forces $s=q=X^{-1}t$,
-    and the bonds are $g_{j+1}=\chi(q_j)$. The surviving weight is
-    $\omega^{-\sum_j\chi(q_{j-1})q_j}=\omega^{-F(q)}$, proving
-    (\ref{eq:asymex_z3_inverse_kernel}).
-
-    Since $X$ permutes configurations and $|\omega|=1$, $U_N$ maps an
-    orthonormal basis to an orthonormal basis. The same argument applies
-    to $V_N$. Conjugate transposition of the physical kernel yields
+    the dot copies a label $a\in\{0,1,2\}$, $\Phi_{\alpha,a}=\omega^{\alpha a}$ with $\alpha\in\{0,1\}$, and $\chi$
+    has the entries $\delta_{\beta,\chi(a)}$. A nonzero entry of $U_N$ needs $s=Xt$ and $g_{j+1}=\chi(t_j)$, with
+    weight $\omega^{\sum_j\chi(t_{j-1})t_j}=\omega^{F(t)}$; one of $V_N$ needs $s=q=X^{-1}t$ and
+    $g_{j+1}=\chi(q_j)$, with weight $\omega^{-F(q)}$. These are permutations with phases, hence unitary, and
     \[
         U_N^\dagger(s,t)
         =\overline{U_N(t,s)}
@@ -144,7 +131,6 @@ For anomalous symmetries see also~\cite{Sun2025Anomalous}.
         =\delta_{s,X^{-1}t}\omega^{-F(X^{-1}t)}
         =V_N(s,t).
     \]
-    Thus $V_N$ is also the inverse of $U_N$.
 \end{proof}
 
 \begin{lemma}[The cube of the phase-decorated shift]
@@ -203,20 +189,10 @@ For anomalous symmetries see also~\cite{Sun2025Anomalous}.
     injective without blocking.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $M$, four length-two words in the two letters $(0,2)$ and $(1,0)$
-    combine, with coefficients in the Eisenstein integers $\Z[\omega]$,
-    to $(\omega-1)$ times each matrix unit of $\MN{2}$.
-    Since $\omega-1\neq0$, these words span $\MN{2}$ over $\C$.
-    The same calculation holds for $M^\dagger$ with the letters
-    $(0,1)$ and $(1,2)$. For the identity tensor, a diagonal physical
-    index pair gives the nonzero scalar $1$. These spanning identities
-    establish injectivity after blocking, independently of any
-    normalization of the transfer spectral radius.
-    Every nonzero matrix of $M$ has equal entries in its first column, so
-    the functional $Q\mapsto Q_{00}-Q_{10}$ vanishes on the span of the
-    single-site matrices and takes the value $1$ on $E_{00}$.
+\begin{proof}\leanok
+    Four length-two words of $M$ in the letters $(0,2)$ and $(1,0)$ combine over $\Z[\omega]$ to $(\omega-1)\neq0$ times
+    each matrix unit. For $M^\dagger$ take the letters $(0,1)$ and $(1,2)$, for $\delta$ a
+    diagonal pair. Every single-site matrix of $M$ has equal entries in its first column, unlike $E_{00}$.
 \end{proof}
 
 \begin{remark}[Notation for the group inverse]
@@ -287,22 +263,12 @@ denotes the ring length.
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    In bond coordinates adapted to the common kernel, the common image
-    modulo that kernel, and a completion, conjugation makes every letter
-    block upper triangular with $M^\dagger$ on the matched diagonal block.
-    The entries and the inverse change of coordinates are checked over
-    $\Z[\omega]$, as in Lemma~\ref{thm:asymex_explicit_gauge}.
-    The rows and columns belonging to the matched block give $W$ and $V$.
-    Multiplication of upper triangular block matrices gives
-    $WB^wV=(M^\dagger)^w$, including $WV=\Id$ for the empty word.
-    The remainder identities are
-    $R^aR^bR^c=0$ for all letters $a,b,c$ and $R^1R^5\neq0$,
-    using the pair-alphabet encoding $a=3o+i$.
-    For $M^\dagger\cdot M^\dagger$, the corresponding calculation has
-    target $M$ and gives $(R^2)^2\neq0$, with all triple products zero.
+    In bond coordinates adapted to the common kernel, the common image modulo that kernel, and a completion, every
+    letter is block upper triangular with $M^\dagger$ on the matched block, by a computation over $\Z[\omega]$.
+    The rows and columns of this block are $W$ and $V$ (Lemma~\ref{thm:asymex_explicit_gauge}). With $a=3o+i$,
+    $R^aR^bR^c=0$ for all letters and $R^1R^5\neq0$; for $M^\dagger\cdot M^\dagger$, $(R^2)^2\neq0$.
 \end{proof}
 
 \begin{lemma}[Periodic fusion \texorpdfstring{$U\cdot U=U^\dagger$ and $U^\dagger\cdot U^\dagger=U$}{of the nonidentity group elements}]
@@ -354,17 +320,11 @@ denotes the ring length.
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    The conjugation argument of
-    Lemma~\ref{thm:asymex_z3anomalous_uu_compression}, over $\Z[\omega]$,
-    places two one-dimensional zero diagonal blocks before the target and
-    one after. The target rows and columns give $WV=\Id$ and
-    $WB^wV=\delta^w$. Direct multiplication gives zero for every triple
-    product of remainder letters. The products $R^0R^4$ for
-    $M\cdot M^\dagger$ and $R^0R^0$ for $M^\dagger\cdot M$ are nonzero,
-    proving that the order is exactly three in both cases.
+    Proceed as in Lemma~\ref{thm:asymex_z3anomalous_uu_compression}, with two one-dimensional zero blocks before
+    the target and one after. All triple products of remainder letters vanish, while $R^0R^4$ for
+    $M\cdot M^\dagger$ and $R^0R^0$ for $M^\dagger\cdot M$ do not.
 \end{proof}
 
 \begin{lemma}[The exact \texorpdfstring{$\Z_3$}{Z3} representation]
@@ -384,17 +344,11 @@ denotes the ring length.
     the symmetry gives a representation of $\Z_3$ without any length-dependent phase.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The word evaluation of $\delta$ is the scalar $1$ when the input and
-    output configurations agree, and $0$ otherwise. Hence $O_L(\delta)=\Id$,
-    including at length zero. Lemma~\ref{prop:asym_compression_trace}
-    applied to Lemma~\ref{thm:asymex_z3anomalous_ud_compression} gives the
-    nonempty-word trace identities. By Theorem~\ref{thm:asym_mpo_product},
-    they imply $O_L(M)O_L(M^\dagger)=\Id$ and
-    $O_L(M^\dagger)O_L(M)=\Id$. Finally,
-    Lemma~\ref{thm:asymex_z3anomalous_uu_trace} gives
-    $O_L(M)^3=O_L(M)^2O_L(M)=O_L(M^\dagger)O_L(M)=\Id$.
+\begin{proof}\leanok
+    A word of $\delta$ is $1$ when input and output agree and $0$ otherwise. Apply
+    Lemma~\ref{prop:asym_compression_trace} to Lemma~\ref{thm:asymex_z3anomalous_ud_compression}, and
+    Theorem~\ref{thm:asym_mpo_product}. By Lemma~\ref{thm:asymex_z3anomalous_uu_trace}
+    $O_L(M)^3=O_L(M^\dagger)O_L(M)=\Id$.
 \end{proof}
 
 \begin{lemma}[Both sitewise intertwiner spaces vanish on every nontrivial block]
@@ -414,15 +368,9 @@ denotes the ring length.
     sitewise intertwiners.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Selecting eight scalar equations for the equal-factor products and
-    four for the inverse-factor products writes the chosen sitewise
-    intertwining equations as $Kx=0$, where $x$ lists
-    the entries of $X$ or $Y$. The coefficient matrix $K$ has entries in
-    $\Z[\omega]$ and admits a matrix $H$ with $HK=c\Id$ for a nonzero
-    scalar $c$. These identities are verified over $\Z[\omega]$.
-    Consequently $cx=HKx=0$, and all entries of the intertwiner vanish.
+\begin{proof}\leanok
+    Eight of the scalar equations for the equal-factor products, and four for the inverse-factor products, read
+    $Kx=0$ for the entries $x$ of $X$ or $Y$. Over $\Z[\omega]$ there is $H$ with $HK=c\Id$, $c\neq0$, so $x=0$.
 \end{proof}
 
 \begin{remark}[Failure of closure under conjugate transposition]
@@ -465,19 +413,12 @@ operator laws; injectivity holds after blocking two sites.
     $M$ is not injective. After common blocking of two sites it is one.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The unitarity and the adjoint law are
-    Lemma~\ref{thm:asymex_z3_physical_kernels}, and the unit and product
-    laws are Lemmas~\ref{thm:asymex_z3anomalous_group_law}
-    and~\ref{thm:asymex_z3anomalous_uu_trace}, checked on the nine pairs
-    $(g,h)$. Lemma~\ref{thm:asymex_z3anomalous_normal} gives the failure
-    of one-site injectivity for $M$ and injectivity after blocking two sites
-    for all three tensors; for $\delta$, injectivity at one site persists
-    at two. Blocking $L$ sites replaces the operator at length $N$ by the
-    operator at length $NL$, which is positive, so the operator laws
-    persist, and a tensor injective after blocking $L$ sites has an
-    injective blocked tensor.
+\begin{proof}\leanok
+    Unitarity and the adjoint law are Lemma~\ref{thm:asymex_z3_physical_kernels}, the unit and product
+    laws Lemmas~\ref{thm:asymex_z3anomalous_group_law} and~\ref{thm:asymex_z3anomalous_uu_trace}. By
+    Lemma~\ref{thm:asymex_z3anomalous_normal} $M$ is not injective, while all three tensors are after
+    blocking two sites. Blocking $L$ sites replaces the length $N$ by $NL>0$, so the operator laws
+    persist.
 \end{proof}
 
 The periodic construction of Section~\ref{sec:asymex_group_cocycle_mpo},
@@ -531,22 +472,14 @@ conjugate by one diagonal unitary built from on-site and two-site gates
     \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_z3_physical_kernels,thm:asymex_group_cocycle_cyclic}
-    For $g=1$ both sides vanish at $(s,t)$ unless $s=Xt$. On that support
-    the left side is $\omega^{F(t)+E(t)}$, by
-    Lemma~\ref{thm:asymex_z3_physical_kernels}, and the right side is
-    $\omega^{E(Xt)+c(t)}$, where $c(t)$ counts the bonds with
-    $t_k<t_{k+1}$, by Lemma~\ref{thm:asymex_group_cocycle_cyclic}; for
-    $n=3$ the carry $\lfloor(t_{k+1}+[t_k-t_{k+1}])/3\rfloor$ is
-    $[t_k<t_{k+1}]$. Both exponents are sums over the bonds $(t_k,t_{k+1})$,
-    and the two bond terms agree modulo three for each of the nine pairs.
-    For $g=0$ both operators are the identity, and for $g=2$ both
-    operators are the squares of those at $g=1$, by the product laws of
-    Lemmas~\ref{thm:asymex_z3anomalous_family}
-    and~\ref{thm:asymex_z3anomalous_cocycle_family}. The matrix $V_N$ is
-    diagonal with entries of modulus one, hence unitary.
+    For $g=1$ both sides are supported on $s=Xt$, with the phases $\omega^{F(t)+E(t)}$
+    (Lemma~\ref{thm:asymex_z3_physical_kernels}) and $\omega^{E(Xt)+c(t)}$
+    (Lemma~\ref{thm:asymex_group_cocycle_cyclic}), where $c(t)$ counts the bonds with $t_k<t_{k+1}$, as
+    $\lfloor(t_{k+1}+[t_k-t_{k+1}])/3\rfloor=[t_k<t_{k+1}]$. The exponents are sums over the bonds, and
+    their terms agree modulo three for all nine pairs $(t_k,t_{k+1})$. For $g=2$ take squares, by
+    Lemmas~\ref{thm:asymex_z3anomalous_family} and~\ref{thm:asymex_z3anomalous_cocycle_family}.
 \end{proof}
 
 Reading off the two terms of~(\ref{eq:asymex_z3anomalous_bridge_exponent}),
@@ -603,25 +536,17 @@ and~\ref{thm:asymex_z3anomalous_cocycle_family_class}).
     the anomaly class in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ is nonzero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpug_anomaly_class}
-    Each of the two fusion trees $X$ of $(g,g,g)$ and of $(g,g^2,g)$
-    satisfies $XR^aR^b=T^aXR^b$ for all letters $a,b$, with $R$ the triple
-    product and $T$ the target tensor, and on single letters the trees
-    differ by $\omega^2$, respectively agree. With $W_{h,k}$ the fusion
-    tensor on the left of $T_h\cdot T_k$, the first of these identities is
+    Both fusion trees $X$ of $(g,g,g)$ and of $(g,g^2,g)$ satisfy $XR^aR^b=T^aXR^b$, with $R$ the triple
+    product and $T$ the target. By computation over $\Z[\omega]$ they differ by $\omega^2$, respectively agree,
+    on single letters, and so on words; for $(g,g,g)$, with $W_{h,k}$ the left fusion tensor of $T_h\cdot T_k$,
     \begin{tnmath}
         \[ \tn{ W_{g^2,g} : tall=3 & W_{g,g} & M \\ & & M \\ & - & M } = \omega^2\;
             \tn{ W_{g,g^2} : tall=3 & - & M \\ & W_{g,g} & M \\ & & M }. \]
     \end{tnmath}
-    These are identities over
-    $\Z[\omega]$ checked letter by letter, and induction on the word gives
-    the dressed identities. For $(g,e,g)$ both trees are the fusion tensor
-    of $M\otimes M$. The product is invariant under multiplication by a
-    three-coboundary because $g^3=e$, and $\omega^2\neq1$. Since the anomaly
-    three-cocycle is not a three-coboundary,
-    Corollary~\ref{cor:mpug_anomaly_class} shows that its class is nonzero.
+    For $(g,e,g)$ both trees are the fusion tensor of $M\otimes M$. As $g^3=e$, the
+    product is invariant under three-coboundaries; apply Corollary~\ref{cor:mpug_anomaly_class}.
 \end{proof}
 
 \begin{lemma}[Orientation of the class]
@@ -679,16 +604,11 @@ not a discrepancy between the two definitions of the anomaly.
     representation with normal tensors.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle} gives the first
-    claim, and $\omega_j^{-1}=\omega_{(n-1)j}$ because $\omega_j$ is a power
-    of the primitive root $e^{2\pi i/n}$. By
-    Lemma~\ref{thm:asymex_z3anomalous_class_orientation}, the cyclic
-    product of $\omega_1^{-1}$ is the inverse of that of $\omega_1$, namely
-    $\omega^2$, and the domain-wall phase is the table entry for $\omega_2$.
-    Lemma~\ref{thm:asymex_group_cocycle_identity_not_normal} proves that
-    the construction is not a representation with normal tensors.
+\begin{proof}\leanok
+    Apply Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle}; $\omega_j^{-1}=\omega_{(n-1)j}$, as
+    $\omega_j$ is a power of $e^{2\pi i/n}$. By Lemma~\ref{thm:asymex_z3anomalous_class_orientation} the
+    cyclic product is $\omega^2$ and the domain-wall phase the entry for $\omega_2$. Normality fails by
+    Lemma~\ref{thm:asymex_group_cocycle_identity_not_normal}.
 \end{proof}
 
 \begin{corollary}[The domain-wall phase of the family]
@@ -716,18 +636,12 @@ not a discrepancy between the two definitions of the anomaly.
     is $[\omega_2]$.
 \end{corollary}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_z3anomalous_anomaly_class, def:asymex_group_cocycle_domain_wall_phase}
-    The primitive cube root $\omega$ equals $e^{2\pi\mathrm{i}/3}=\zeta$, so
-    the invariant $\omega^2$ of
-    Lemma~\ref{thm:asymex_z3anomalous_anomaly_class} is $\zeta^2$, the
-    cyclic invariant of $\omega_2$ at $g$. The classes $[\omega_j]$ are
-    separated by this invariant, and $P_g=I_{g,3}^{-1}=\zeta^{-2}=\zeta$
-    because $g$ has order three. The cyclic invariant at the generator
-    determines the class in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ by
-    Lemma~\cite[``The classes of the cyclic cocycles'']{QICLean2026Blueprint}, so
-    $[\omega_{\mathrm{an}}]=[\omega_2]$.
+    As $\omega=e^{2\pi\mathrm{i}/3}=\zeta$, the invariant $\omega^2$ of
+    Lemma~\ref{thm:asymex_z3anomalous_anomaly_class} is $\zeta^2$, that of $\omega_2$ at $g$. It
+    separates the $[\omega_j]$ and determines the class (Lemma~\cite[``The classes of the cyclic
+    cocycles'']{QICLean2026Blueprint}). As $g$ has order three, $P_g=I_{g,3}^{-1}=\zeta^{-2}=\zeta$.
 \end{proof}
 
 \subsection{The condensation defect}%
@@ -795,33 +709,17 @@ of the three tensors.
     In particular, $O_L(A)^2=3O_L(A)$ and $\rank P_L=3^{L-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_z3anomalous_defect_sum, thm:asymex_z3_physical_kernels,
         lem:asymex_z3_physical_cube, thm:asymex_z3anomalous_group_law,
         thm:asymex_z3anomalous_defect_square, thm:asymex_z3anomalous_family,
         def:mpug_operator_representation}
-    Lemma~\ref{thm:asymex_z3anomalous_defect_sum} and
-    Lemma~\ref{lem:asymex_z3_physical_cube} give
-    $P_L=(\Id+U_L+U_L^2)/3$, and
-    Lemma~\ref{thm:asymex_z3_physical_kernels} gives its basis action.
-    By the operator laws of Lemma~\ref{thm:asymex_z3anomalous_family}, the
-    operators $\Id,U_L,U_L^\dagger$ form a unitary representation of $\Z_3$
-    (Definition~\ref{def:mpug_operator_representation}), and
-    $P_L$ is its normalized group average. By
-    Lemma~\cite[``Finite-group unitary average is an orthogonal projection'']{QICLean2026Blueprint},
-    $P_L$ is an orthogonal projector.
-    Since $U_L^3=\Id$, $U_LP_L=P_L$, and
-    $P_L\psi=\psi$ whenever $U_L\psi=\psi$; these identify its range.
-    The identity $O_L(A)^2=3O_L(A)$ is $P_L^2=P_L$ multiplied by nine,
-    and is also Lemma~\ref{thm:asymex_z3anomalous_defect_square}.
-    The diagonal entries of the kernels in
-    Lemma~\ref{thm:asymex_z3_physical_kernels} are
-    $U_L(t,t)=\delta_{t,Xt}\,\omega^{F(t)}$ and
-    $U_L^\dagger(t,t)=\delta_{t,X^{-1}t}\,\omega^{-F(X^{-1}t)}$.
-    When $L>0$, $Xt\neq t$ and $X^{-1}t\neq t$ for every configuration $t$, so
-    $\tr U_L=\sum_tU_L(t,t)=0$ and likewise $\tr U_L^\dagger=0$. Hence
-    $\rank P_L=\tr P_L=3^L/3$.
+    Lemmas~\ref{thm:asymex_z3anomalous_defect_sum} and~\ref{lem:asymex_z3_physical_cube} give
+    $P_L=(\Id+U_L+U_L^2)/3$, and Lemma~\ref{thm:asymex_z3_physical_kernels} its basis action. By
+    Lemma~\ref{thm:asymex_z3anomalous_family} this is the group average of a unitary representation of
+    $\Z_3$ (Definition~\ref{def:mpug_operator_representation}), so Lemma~\cite[``Finite-group unitary
+    average is an orthogonal projection'']{QICLean2026Blueprint} applies. As $Xt\neq t$ and $X^{-1}t\neq
+    t$ for $L>0$, $\tr U_L=\tr U_L^\dagger=0$ and $\rank P_L=\tr P_L=3^L/3$.
 \end{proof}
 
 
@@ -842,15 +740,9 @@ of the three tensors.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each letter of $A$ preserves its three summands. The tensor product
-    of two such letters therefore preserves each of the nine summand
-    pairs. In the pair coordinates, its restriction is
-    $M_g^{o,k}\otimes M_h^{k,i}$. Summing over $k$ gives
-    $(M_g\cdot M_h)^{o,i}$, as in
-    (\ref{eq:asymex_z3_stacked_product}). The specified reindexing and
-    the resulting entry identities are verified over $\Z[\omega]$.
+\begin{proof}\leanok
+    The letters of $A$ preserve its three summands, so those of $A\cdot A$ preserve the nine pairs, with
+    $\sum_kM_g^{o,k}\otimes M_h^{k,i}=(M_g\cdot M_h)^{o,i}$ by~(\ref{eq:asymex_z3_stacked_product}).
 \end{proof}
 
 \begin{lemma}[The defect squares to three times itself]
@@ -864,23 +756,17 @@ of the three tensors.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:asymex_z3anomalous_defect_square_blocks},
-    the trace of $(A\cdot A)^w$ is the sum of the nine pair-block
-    traces. Lemmas~\ref{thm:asymex_z3anomalous_uu_trace}
-    and~\ref{thm:asymex_z3anomalous_group_law} give
-    $\tr((M_g\cdot M_h)^w)=\tr(M_{g+h}^w)$ on the four nontrivial
-    pairs. For $g=0$ or $h=0$, the pair block equals the target under
-    the natural bond identification.
-    Each group element occurs as $g+h$ exactly three times, so
+\begin{proof}\leanok
+    By Lemma~\ref{thm:asymex_z3anomalous_defect_square_blocks} the trace of $(A\cdot A)^w$ is the sum of
+    the pair traces $\tr((M_g\cdot M_h)^w)=\tr(M_{g+h}^w)$, from
+    Lemmas~\ref{thm:asymex_z3anomalous_uu_trace} and~\ref{thm:asymex_z3anomalous_group_law} for
+    $g,h\neq0$; otherwise the block is the target. So
     \[
         \tr((A\cdot A)^w)
         =\sum_{g,h=0}^{2}\tr(M_{g+h}^w)
         =3\sum_{k=0}^{2}\tr(M_k^w).
     \]
-    Theorem~\ref{thm:asym_mpo_product} converts this trace identity into
-    the periodic operator identity.
+    Apply Theorem~\ref{thm:asym_mpo_product}.
 \end{proof}
 
 \begin{lemma}[Compression of the stacked square]
@@ -910,32 +796,12 @@ of the three tensors.
     and $R^w=0$ whenever $|w|\geq3$, while $R^1R^5\neq0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge,thm:asymex_direct_sum_compression,thm:asymex_z3anomalous_defect_square_blocks,thm:asymex_z3anomalous_uu_compression,thm:asymex_z3anomalous_ud_compression}
-    On the five pairs with $g=0$ or $h=0$, the pair block equals its
-    target under the natural bond identification and requires no zero
-    diagonal block, whereas on the other four pairs the gauges of
-    Lemma~\ref{thm:asymex_z3anomalous_uu_compression} and
-    Lemma~\ref{thm:asymex_z3anomalous_ud_compression} place each block in
-    triangular form. By Lemma~\ref{thm:asymex_direct_sum_compression},
-    their direct sum, conjugated by the bond reindexing of
-    Lemma~\ref{thm:asymex_z3anomalous_defect_square_blocks}, places
-    $A\cdot A$ in the required triangular form. Distinct pair blocks have
-    disjoint coordinates, which gives $W_sV_t=0$ for $s\neq t$.
-
-    The original block dimensions sum to
-    $1+2+2+2+4+4+2+4+4=25$.
-    The target dimensions sum to $1+2+2+2+2+1+2+1+2=15$,
-    and the zero diagonal blocks number $0+0+0+0+2+3+0+3+2=10$.
-    Clause~(vi) of Theorem~\ref{thm:asym_multiblock} bounds the
-    nilpotency order only by $|S|+z=9+10=19$, where $S$ is the set of
-    nine target slots. By
-    Lemma~\ref{thm:asymex_direct_sum_compression}, the remainder is the
-    direct sum of the nine pair remainders. These vanish on the five pairs
-    with $g=0$ or $h=0$, and on the four other pairs every word of length
-    three vanishes while $R^1R^5\neq0$ on the pair $(1,1)$, by
-    Lemmas~\ref{thm:asymex_z3anomalous_uu_compression}
-    and~\ref{thm:asymex_z3anomalous_ud_compression}. Hence the order is
-    exactly three.
+    In the coordinates of Lemma~\ref{thm:asymex_z3anomalous_defect_square_blocks} take the direct sum of
+    the pair compressions (Lemma~\ref{thm:asymex_direct_sum_compression}): the target itself for the
+    five pairs with $g=0$ or $h=0$, and the gauges of Lemmas~\ref{thm:asymex_z3anomalous_uu_compression}
+    and~\ref{thm:asymex_z3anomalous_ud_compression} for the other four. Distinct pairs have disjoint
+    coordinates, so $W_sV_t=0$ for $s\neq t$. The zero blocks number $0+0+0+0+2+3+0+3+2=10$. The remainder is the
+    direct sum of the pair remainders: words of length three vanish, and $R^1R^5\neq0$ on $(1,1)$.
 \end{proof}

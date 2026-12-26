@@ -209,17 +209,14 @@ conjugate-transposed tensor.
     the spectral radius of $\E_A-P_{\Lambda}$ and one.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:half_chain_gram_transfer,thm:geometric_bound_of_spectral_radius_lt_one}
-    For $L\geq1$, the power decomposition gives
-    $\E_A^{L}=P_{\Lambda}+(\E_A-P_{\Lambda})^{L}$, where
+    For $L\geq1$, $\E_A^{L}=P_{\Lambda}+(\E_A-P_{\Lambda})^{L}$, where
     \begin{tnmath}
         \[ \E_A^L = \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \qquad\text{and}\qquad
             P_\Lambda = \frac{1}{\tr\Lambda}\;\tn{ \Lambda) & ( } \]
     \end{tnmath}
-    By (\ref{eq:half_chain_gram_transfer}), the deviation of a Gram entry from its limit is a matrix element of
-    $(\E_A-P_{\Lambda})^{L}$, whose norm decays geometrically because the spectral radius is below one.
+    By (\ref{eq:half_chain_gram_transfer}) the error is a matrix element of $(\E_A-P_{\Lambda})^{L}$, whose norm decays geometrically.
 \end{proof}
 
 \begin{lemma}[Diagonal limit of the half-chain overlaps]%
@@ -274,16 +271,11 @@ conjugate-transposed tensor.
     gives the convergence of the normalized physical eigenvalues.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:half_chain_gram_geometric,lem:half_chain_gram_limit_diagonal}
-    By Lemma~\ref{thm:half_chain_gram_geometric} and
-    Lemma~\ref{lem:half_chain_gram_limit_diagonal}, both factors of
-    $(SG^{\mathsf T}S)G$ lie entrywise within $Cr^{L}$ of their diagonal
-    limits, since swapping and transposing $G$ permute its entries and exchange
-    the two diagonal weights. Because the limiting entries are bounded by some
-    $B$, the matrix product deviates from the product of the limits by at most
-    $\bigl(D^2(C(B+C)+BC)+1\bigr)r^{L}$.
+    By Lemmas~\ref{thm:half_chain_gram_geometric} and~\ref{lem:half_chain_gram_limit_diagonal} both factors of $(SG^{\mathsf T}S)G$ lie
+    entrywise within $Cr^{L}$ of their diagonal limits; the swap exchanges the two weights. If $B$ bounds the limits, the product
+    deviates by at most $\bigl(D^2(C(B+C)+BC)+1\bigr)r^{L}$.
 \end{proof}
 
 \subsection{Ordered eigenvalues and finite-size normalization}
@@ -320,15 +312,9 @@ conjugate-transposed tensor.
     convergence of every zero-extended ordered eigenvalue.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Applying the increasing scalar function to the spectral decomposition and
-    sorting the characteristic roots in decreasing order gives the
-    functional-calculus identities. The operator inequality
-    $-\lVert M-N\rVert I\leq M-N\leq\lVert M-N\rVert I$, combined with Weyl
-    monotonicity and scalar translation, then yields the eigenvalue
-    perturbation bound, from which convergence of the zero-extended ordered
-    eigenvalues follows.
+\begin{proof}\leanok
+    In an eigenbasis the function acts on the sorted characteristic roots. As
+    $-\lVert M-N\rVert I\leq M-N\leq\lVert M-N\rVert I$, Weyl monotonicity and scalar translation give the perturbation bound.
 \end{proof}
 
 \begin{lemma}[Characteristic roots with zero padding]%
@@ -341,10 +327,8 @@ conjugate-transposed tensor.
     $k\geq0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The two characteristic polynomials have the same roots after $m$ and $n$ further zeros. The matrices are
-    nonnegative, so these zeros stand at the ends of the ordered lists.
+\begin{proof}\leanok
+    With $m$ and $n$ further zeros the two polynomials have the same roots, and as $M,N\geq0$ these zeros end the ordered lists.
 \end{proof}
 
 \begin{definition}[Positive boundary density and ring normalization]%
@@ -404,17 +388,11 @@ conjugate-transposed tensor.
     $\operatorname{tr}\widehat\rho_L=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:half_chain_charpoly,thm:half_chain_padded_charpoly}
-    Because $H_L$ is a positive congruence of $W_L$, it is positive
-    semidefinite, and cyclicity of trace together with $\sqrt{G_L}\sqrt{G_L}=G_L$
-    yields (\ref{eq:half_chain_actual_norm}). Applying the rectangular-product
-    characteristic-polynomial identity to $\rho_L=\Psi_L W_L\Psi_L^\dagger$ and
-    the square-product identity to $H_L$, then scaling both products by
-    $Z_L^{-1}$, gives (\ref{eq:half_chain_normalized_charpoly}), from which
-    Lemma~\ref{thm:half_chain_padded_charpoly} equates the ordered
-    eigenvalues.
+    $H_L$ is a positive congruence of $W_L$, and $\sqrt{G_L}\sqrt{G_L}=G_L$ gives (\ref{eq:half_chain_actual_norm}). The
+    characteristic-polynomial identities for the products $\rho_L=\Psi_L W_L\Psi_L^\dagger$ and $H_L$, scaled by $Z_L^{-1}$, give
+    (\ref{eq:half_chain_normalized_charpoly}). Apply Lemma~\ref{thm:half_chain_padded_charpoly}.
 \end{proof}
 
 \begin{definition}[Two-boundary limiting density]%
@@ -458,15 +436,11 @@ conjugate-transposed tensor.
     the zero-extension convention of Definition~\ref{def:half_chain_ordered_spectrum}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:half_chain_gram_geometric,thm:half_chain_positive_comparison,thm:half_chain_weyl}
-    The geometric transfer estimate gives $G_L\to G_\infty=\operatorname{diag}(g_{\alpha\beta})$ with
-    $g_{\alpha\beta}=\lambda_\alpha$. By continuity of the positive square root,
-    $H_L\to\operatorname{diag}(g_{\alpha\beta}g_{\beta\alpha})=\Lambda\otimes\Lambda$.
-    Taking traces gives $Z_L\to1$ and hence
-    $\widehat H_L\to\Lambda\otimes\Lambda$. Weyl's bound and
-    Lemma~\ref{thm:half_chain_positive_comparison} yield (\ref{eq:half_chain_ordered_limit}).
+    The geometric transfer estimate gives $G_L\to\operatorname{diag}(g_{\alpha\beta})$ with $g_{\alpha\beta}=\lambda_\alpha$, so
+    $H_L\to\operatorname{diag}(g_{\alpha\beta}g_{\beta\alpha})=\Lambda\otimes\Lambda$ and $Z_L\to1$. Use Weyl's bound and
+    Lemma~\ref{thm:half_chain_positive_comparison}.
 \end{proof}
 
 \subsection{The unital canonical convention}
@@ -480,11 +454,9 @@ conjugate-transposed tensor.
         =G_L(A)_{(\alpha,\beta),(\alpha',\beta')}$ at every length.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The transfer map of $B$ is the trace-pairing adjoint of that of
-    $A$, and so are their $L$-th powers. On matrix units, (\ref{eq:half_chain_gram_transfer}) exchanges the
-    boundary pairs.
+\begin{proof}\leanok
+    The powers of the transfer map of $B$ are the trace-pairing adjoints of those of $A$, so (\ref{eq:half_chain_gram_transfer})
+    exchanges the boundary pairs.
 \end{proof}
 
 \begin{lemma}[Half-chain limit for normal unital tensors]%
@@ -506,20 +478,12 @@ conjugate-transposed tensor.
     limit is $\operatorname{diag}_{\alpha\beta}(\lambda_\beta)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:half_chain_adjoint_gram,thm:half_chain_ordered_limit}
-    Normality gives irreducibility and a unique peripheral eigenvalue, both of
-    which pass to the adjoint family $B_i=A_i^\dagger$ because the dual channel
-    has the same eigenvalues under the trace pairing. Its complementary
-    fixed-point map therefore has spectral radius strictly below one, so the
-    geometric Gram estimate applied to $B_i=A_i^\dagger$ and
-    Lemma~\ref{thm:half_chain_adjoint_gram} give the Gram limit for the
-    original tensor $A$. With $g_{\alpha\beta}=\lambda_\beta$, the positive
-    boundary limit has entries $g_{\alpha\beta}g_{\beta\alpha}
-        =\lambda_\alpha\lambda_\beta$, and the norm and ordered-eigenvalue
-    arguments of Lemma~\ref{thm:half_chain_ordered_limit} then yield the
-    eigenvalue convergence of the physical reduced matrices.
+    Irreducibility and the unique peripheral eigenvalue pass to $B_i=A_i^\dagger$, as the dual channel has the same eigenvalues. So the
+    geometric Gram estimate holds for $B$, and by Lemma~\ref{thm:half_chain_adjoint_gram} the Gram limit of $A$ has
+    $g_{\alpha\beta}=\lambda_\beta$ and $g_{\alpha\beta}g_{\beta\alpha}=\lambda_\alpha\lambda_\beta$. Conclude as in
+    Lemma~\ref{thm:half_chain_ordered_limit}.
 \end{proof}
 
 \begin{theorem}[Half-chain interpretation from canonical form and Condition C2]%
@@ -540,17 +504,11 @@ conjugate-transposed tensor.
     canonical block; Theorem~\ref{thm:half_chain_general_c2_source} treats weighted sums of blocks.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_block_irreducible,thm:half_chain_unital_limit}
-    The faithful dual fixed point and scalar fixed-point condition imply
-    irreducibility: an invariant projection has a positive defect with
-    zero pairing against $\Lambda$, hence is fixed, scalar, and trivial.
-    Together with the identity eigenvector from unitality, the exclusion of
-    other peripheral eigenvalues by Condition C2, and the spectral radius
-    one of a unital positive map, this irreducibility establishes that $A$ is
-    normal, so Lemma~\ref{thm:half_chain_unital_limit} yields the half-chain
-    eigenvalue limit.
+    An invariant projection has a positive defect with zero pairing against $\Lambda>0$, so it is fixed, hence scalar. So the unital
+    positive map is irreducible, with spectral radius one, and C2 excludes other peripheral eigenvalues. So $A$ is normal; apply
+    Lemma~\ref{thm:half_chain_unital_limit}.
 \end{proof}
 
 \begin{lemma}[Uniform periodic norm of a unital tensor]
@@ -591,11 +549,8 @@ conjugate-transposed tensor.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:half_chain_unital_periodic_norm}
-    The exact canonical decomposition is
-    $\psi_N(A)=\sum_j\lambda_j^N\psi_N(A^j)$.
-    Subtract the unit-weight terms and apply the triangle inequality
-    and Lemma~\ref{lem:half_chain_unital_periodic_norm}. Each remaining
-    geometric sequence tends to zero, and there are finitely many blocks.
+    In $\psi_N(A)=\sum_j\lambda_j^N\psi_N(A^j)$ subtract the terms with $\lambda_j=1$ and use
+    Lemma~\ref{lem:half_chain_unital_periodic_norm}. The remaining sum is finite.
 \end{proof}
 
 \begin{lemma}[Normalized diagonal dual fixed point of a canonical block]
@@ -607,9 +562,7 @@ conjugate-transposed tensor.
     $\operatorname{diag}(\nu_a)$ with $\sum_a\nu_a=1$.
 \end{lemma}
 \begin{proof}\leanok
-    The canonical dual fixed point $\Lambda$ is diagonal and positive
-    definite, so its diagonal entries are real and strictly positive.
-    Divide them by their positive sum $s$. With $c=s^{-1}$,
+    Divide the canonical dual fixed point $\Lambda$, which is diagonal and positive definite, by its trace $s$. With $c=s^{-1}$,
     \begin{align}
         \sum_iA_i^\dagger(c\Lambda)A_i
          & =c\sum_iA_i^\dagger\Lambda A_i=c\Lambda.
@@ -635,18 +588,14 @@ conjugate-transposed tensor.
     with the $j$th block acted on by $\lambda_j^2\mathcal E_{A^j}$.
 \end{lemma}
 \begin{proof}\leanok
-    For a block-diagonal observable $X=\bigoplus_kX_k$, the canonical
-    block form of $A_i$ gives
+    For a block-diagonal observable $X=\bigoplus_kX_k$
     \begin{align}
         A_iXA_i^\dagger
          & =\bigoplus_k\lambda_k^2A_i^kX_k\left(A_i^k\right)^\dagger,
         \label{eq:half_chain_canonical_blockwise_transfer}
     \end{align}
-    so $\mathcal E_A(X)=\bigoplus_k\lambda_k^2\mathcal E_{A^k}(X_k)$. Taking
-    $X=P_j$ and using unitality of $A^j$ gives
-    $\mathcal E_A(P_j)=\lambda_j^2\mathcal E_{A^j}(\Id_{D_j})=\lambda_j^2P_j$.
-    Embedding an arbitrary block eigenvector in the $j$th sector gives
-    the remaining assertion.
+    so $\mathcal E_A(X)=\bigoplus_k\lambda_k^2\mathcal E_{A^k}(X_k)$. Take $X=P_j$, with $A^j$ unital, or a block eigenvector in the
+    $j$th sector.
 \end{proof}
 
 \begin{lemma}[Unique dominant sector from normalized generic C2]
@@ -667,7 +616,6 @@ conjugate-transposed tensor.
 \begin{proof}\leanok
     \uses{lem:half_chain_canonical_sector_eigenvalues,lem:pgvwc07_ti_canonical_representation_single_block}
     By (\ref{eq:half_chain_canonical_blockwise_transfer}) and unitality
-    of the blocks,
     \begin{align}
         \mathcal E_A(\Id)
          & =\bigoplus_j\lambda_j^2\Id_{D_j},
@@ -675,12 +623,8 @@ conjugate-transposed tensor.
          & =\max_j\lambda_j^2.
         \label{eq:half_chain_canonical_identity_transfer}
     \end{align}
-    If every weight were less than one, this would give
-    $\|\mathcal E_A(\Id)\|<1$. Positivity implies
-    $r(\mathcal E_A)\leq\|\mathcal E_A(\Id)\|$, contradicting the
-    radius normalization. Two distinct unit-weight sector projections
-    would be independent fixed vectors, contradicting algebraic
-    simplicity of the root $1$.
+    As $1=r(\mathcal E_A)\leq\|\mathcal E_A(\Id)\|$ by positivity, some weight is one. Two such sectors would give independent fixed
+    vectors, against simplicity of the root $1$.
 \end{proof}
 
 \begin{lemma}[Actual physical approximation by the dominant normal block]
@@ -696,11 +640,8 @@ conjugate-transposed tensor.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:half_chain_c2_dominant_sector,lem:half_chain_weighted_remainder,lem:half_chain_canonical_sector_eigenvalues,lem:pgvwc07_block_irreducible}
-    Canonical unitality, the faithful dual fixed point, and scalar fixed
-    points give irreducibility of the block. Its peripheral eigenvalues
-    lift to those of the actual tensor, so C2 excludes every peripheral
-    value other than one. Thus the block is normal. The unit-weight sum
-    in (\ref{eq:half_chain_weighted_remainder}) is precisely this block.
+    Unitality, the faithful dual fixed point and scalar fixed points make the block irreducible. Its peripheral eigenvalues lift to $A$, so
+    by C2 it is normal. It is the only unit-weight term in (\ref{eq:half_chain_weighted_remainder}).
 \end{proof}
 
 \begin{lemma}[Dimension-independent physical reduced-matrix comparison]
@@ -720,13 +661,9 @@ conjugate-transposed tensor.
         \le(\|\psi\|+\|\phi\|)\|\psi-\phi\|.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The squared operator norm is at most the sum of squared matrix
-    entries, which is the squared vector norm under concatenation.
-    Factor the reduced-matrix difference as
-    $(K_\psi-K_\phi)K_\psi^\dagger+
-        K_\phi(K_\psi-K_\phi)^\dagger$ and apply the norm bounds.
+\begin{proof}\leanok
+    The operator norm is at most the Hilbert--Schmidt norm, and
+    $R_\psi-R_\phi=(K_\psi-K_\phi)K_\psi^\dagger+K_\phi(K_\psi-K_\phi)^\dagger$.
 \end{proof}
 
 \begin{lemma}[Actual finite normalization of the physical reduced matrix]
@@ -740,11 +677,8 @@ conjugate-transposed tensor.
     where $\widehat\psi=\psi/\|\psi\|$ and the quotient is zero when
     $\psi=0$. This identity includes zero-norm finite lengths.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Concatenation identifies the sum of squared ring coefficients with
-    the vector norm. The coefficient matrix of the normalized vector is
-    rescaled by the inverse norm, so
+\begin{proof}\leanok
+    The squared ring coefficients sum to $\|\psi\|^2$, and
     \begin{align}
         K_{\widehat\psi}=\|\psi\|^{-1}K_\psi,\qquad
         R_{\widehat\psi}=\|\psi\|^{-2}R_\psi.
@@ -766,17 +700,13 @@ conjugate-transposed tensor.
     second vector give a vanishing normalized difference, also along
     any subsequence of lengths.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For every vector, including the zero vector,
+\begin{proof}\leanok
+    For every vector, also zero,
     \begin{align}
         \|\widehat\psi-\psi\|\le\bigl|1-\|\psi\|\bigr|.
         \label{eq:half_chain_normalization_distance}
     \end{align}
-    Insert the two unnormalized vectors, apply
-    (\ref{eq:half_chain_normalization_distance}) to $\psi$ and $\phi$,
-    and use the reverse triangle inequality
-    $\bigl|\|\psi\|-\|\phi\|\bigr|\le\|\psi-\phi\|$ to compare their norms.
+    Apply this to $\psi$ and $\phi$, with $\bigl|\|\psi\|-\|\phi\|\bigr|\le\|\psi-\phi\|$.
 \end{proof}
 
 \begin{lemma}[Stability of every ordered physical half-chain eigenvalue]
@@ -794,22 +724,17 @@ conjugate-transposed tensor.
     \end{align}
     Hence a vanishing normalized difference of the vectors transfers every ordered eigenvalue limit.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Write $\widehat\psi=\widehat\psi_{2L}(A)$ and
-    $\widehat\phi=\widehat\psi_{2L}(B)$. Weyl's inequality at each finite
-    length, Lemma~\ref{lem:half_chain_actual_vector_normalization} and
-    Lemma~\ref{lem:half_chain_physical_reduced_stability} give
+\begin{proof}\leanok
+    For $\widehat\psi=\widehat\psi_{2L}(A)$ and $\widehat\phi=\widehat\psi_{2L}(B)$, of norm at most one, Weyl's inequality and
+    Lemmas~\ref{lem:half_chain_actual_vector_normalization} and~\ref{lem:half_chain_physical_reduced_stability} give
     \begin{align}
         |\lambda_i(A,L)-\lambda_i(B,L)|
          & \le\|R_{\widehat\psi}-R_{\widehat\phi}\|
         \le(\|\widehat\psi\|+\|\widehat\phi\|)\|\widehat\psi-\widehat\phi\|
-        \le2\|\widehat\psi-\widehat\phi\|,
+        \le2\|\widehat\psi-\widehat\phi\|.
         \label{eq:half_chain_weyl_chain}
     \end{align}
-    since each normalized vector has norm at most one.
     Beyond the physical dimension both padded eigenvalues are zero.
-    Squeeze the eigenvalue difference and add the known limit.
 \end{proof}
 
 \begin{theorem}[General canonical C2 half-chain limit]%
@@ -829,16 +754,9 @@ conjugate-transposed tensor.
     \cite{gap:pgvwc07_half_chain_spectrum_conventions}; this is the generic
     weighted-canonical interpretation of \cite[Theorem~6]{PerezGarcia2007Matrix}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Lemma~\ref{lem:half_chain_c2_dominant_physical_limit} derives the
-    dominant normal block and its vanishing physical remainder, and
-    Lemma~\ref{lem:half_chain_canonical_normalized_dual} its normalized
-    diagonal dual fixed point. Lemma~\ref{thm:half_chain_unital_limit}
-    gives both its norm-one limit and its half-chain spectrum.
-    Lemma~\ref{lem:half_chain_normalized_physical_remainder} makes the two
-    normalized vectors close, and
-    Lemma~\ref{lem:half_chain_physical_eigenvalue_stability} transfers every
-    ordered limit. The physical remainder and the dominant norm-one
-    limit also make the original finite norm eventually positive.
+\begin{proof}\leanok
+    Lemma~\ref{lem:half_chain_c2_dominant_physical_limit} gives the dominant normal block and its vanishing remainder,
+    Lemma~\ref{lem:half_chain_canonical_normalized_dual} $\Lambda_j$, and Lemma~\ref{thm:half_chain_unital_limit} the norm limit one and
+    the spectrum of the block. So the norm of $A$ is eventually positive; the limits pass to $A$ by
+    Lemmas~\ref{lem:half_chain_normalized_physical_remainder} and~\ref{lem:half_chain_physical_eigenvalue_stability}.
 \end{proof}

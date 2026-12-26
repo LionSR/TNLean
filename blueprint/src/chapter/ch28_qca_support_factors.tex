@@ -25,11 +25,8 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     $Z(\mathcal R_y)=\mathbb C I$.
 \end{lemma}
 \begin{proof}\leanok
-    If $X\in Z(\mathcal R_y)$, then $X$ commutes with $\mathcal R_y$ and, by pairwise
-    commutation, with every $\mathcal R_z$, $z\ne y$. These algebras generate the
-    quasi-local algebra in norm, so $X=cI$. The finite-region
-    inclusion is faithful, so the center is scalar in the finite matrix
-    coordinates too.
+    An $X\in Z(\mathcal R_y)$ commutes with $\mathcal R_y$ and with every $\mathcal R_z$, $z\ne y$. These generate the
+    quasi-local algebra in norm, so $X=cI$, also in the matrix coordinates, by faithful inclusion.
 \end{proof}
 
 \begin{lemma}[Positive matrix presentations]
@@ -63,11 +60,9 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     \cite[lines~1276--1287]{Gross2012IndexTheory}.
 \end{lemma}
 \begin{proof}\leanok
-    Put $C=\{w\in\mathcal A:[Z,w]=[Z^*,w]=0\}$, a closed star-subalgebra.
-    The hypothesis gives $\omega(\mathcal A_{E_x})\subseteq C$ for every
-    $x$. The even-pair algebras generate the algebraic local algebra, so
-    $\mathcal A_{\mathrm{loc}}\subseteq\omega^{-1}(C)$. This is closed and $\mathcal A_{\mathrm{loc}}$ is
-    dense, hence $\omega^{-1}(C)=\mathcal A$, and $C=\mathcal A$ because $\omega$ is surjective.
+    The closed star-subalgebra $C=\{w\in\mathcal A:[Z,w]=[Z^*,w]=0\}$ contains every $\omega(\mathcal A_{E_x})$. The
+    even-pair algebras generate $\mathcal A_{\mathrm{loc}}$, so $\omega^{-1}(C)$ contains this dense algebra and is
+    $\mathcal A$. As $\omega$ is surjective, $C=\mathcal A$.
 \end{proof}
 
 \begin{lemma}[Relative commutant inside an adjacent support pair]
@@ -89,10 +84,9 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     generation identity in \cite[lines~1276--1287]{Gross2012IndexTheory}.
 \end{lemma}
 \begin{proof}\leanok
-    The two-sided support containment gives the inclusion. The four
-    support labels of distinct pairs are distinct, so the two joins commute. If $Z\in\mathcal J_x$ commutes
-    with $\omega(\mathcal A_{E_x})$, it therefore commutes with $\omega(\mathcal A_{E_y})$ for every $y$, and is
-    scalar by Lemma~\ref{lem:qca_even_pair_image_commutant} and the scalar global center.
+    The inclusion is the two-sided support containment, and the joins commute, as distinct pairs have distinct support
+    labels. If $Z\in\mathcal J_x$ commutes with $\omega(\mathcal A_{E_x})$, it commutes with every
+    $\omega(\mathcal A_{E_y})$ and is scalar by Lemma~\ref{lem:qca_even_pair_image_commutant}.
 \end{proof}
 
 \begin{lemma}[Generation of each image pair by its support factors]
@@ -116,11 +110,11 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     \cite[lines~1276--1287]{Gross2012IndexTheory} for site-dependent dimensions.
 \end{lemma}
 \begin{proof}\leanok
-    Both support factors are full matrix algebras of positive size, acting on one line each:
+    Both support factors are full matrix algebras, acting on one line each:
     \begin{tnmath}
         \[ \tn{ X : gate, wide=1, orange, physical[orange,heavy] & \liner \\ \linel & Y : gate, wide=1, blue, physical[blue,heavy] } = \tn{ X : gate, wide=1, orange, physical[orange,heavy] & Y : gate, wide=1, blue, physical[blue,heavy] } = \tn{ \linel & Y : gate, wide=1, blue, physical[blue,heavy] \\ X : gate, wide=1, orange, physical[orange,heavy] & \liner } \qquad (X\in\mathcal R_{2x},\ Y\in\mathcal R_{2x+1}). \]
     \end{tnmath}
-    So their join is a full matrix algebra, and the image pair, another one, embeds unitally into it:
+    So the image pair embeds unitally into another full matrix algebra:
     \[
         \omega(\mathcal A_{E_x})
         \cong M_{d(2x)d(2x+1)}(\mathbb C)
@@ -128,9 +122,7 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
         \cong M_{r(2x)}(\mathbb C)\otimes_{\mathbb C}M_{r(2x+1)}(\mathbb C)
         \cong M_{r(2x)r(2x+1)}(\mathbb C).
     \]
-    By (\ref{eq:qca_adjacent_support_relative_commutant}) its relative
-    commutant is scalar. A unital homomorphism between full complex matrix
-    algebras with scalar relative commutant is onto.
+    By (\ref{eq:qca_adjacent_support_relative_commutant}) the relative commutant is scalar, so the embedding is onto.
 \end{proof}
 
 \begin{lemma}[Matrix sizes of the image-pair factors]
@@ -179,13 +171,9 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     \cite[lines~1276--1318]{Gross2012IndexTheory} for site-dependent dimensions.
 \end{lemma}
 \begin{proof}\leanok
-    Both support factors lie on $P_x$. An observable on $P_x$ that commutes
-    with both commutes with every other support factor by disjoint
-    locality, so it is scalar by global support generation. The support join
-    is a full matrix algebra, so its inclusion into the physical-pair
-    algebra has scalar relative commutant and is onto. The $L_x$ form follows since $P_{x-1}=L_x$. Comparing the
-    full-matrix presentations gives the physical-pair sizes;
-    the image-pair identity is Lemma~\ref{lem:qca_image_pair_matrix_sizes} for the same family.
+    By locality and global support generation, an observable on $P_x$ that commutes with both support factors is scalar.
+    So their join, a full matrix algebra, is $\mathcal A_{P_x}$; for $L_x$ use $P_{x-1}=L_x$. Compare the matrix sizes,
+    with Lemma~\ref{lem:qca_image_pair_matrix_sizes}.
 \end{proof}
 
 \begin{lemma}[Even pairs determine a continuous global homomorphism]
@@ -197,8 +185,6 @@ the support algebras on $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$:
     quasi-local algebra to itself. If they agree on every observable
     supported in $E_x=\{2x,2x+1\}$, for every integer $x$, then $F=G$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    In the algebraic local algebra, the elements on which $F$ and $G$ agree form a star-subalgebra
-    that contains every even-pair algebra, hence everything. The local algebra is dense in the completion, and $F,G$ are continuous.
+\begin{proof}\leanok
+    $F$ and $G$ agree on a closed star-subalgebra that contains every even-pair algebra, hence the dense local algebra.
 \end{proof}

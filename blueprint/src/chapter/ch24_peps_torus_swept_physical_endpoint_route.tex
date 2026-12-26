@@ -40,10 +40,8 @@
  periodic seam.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the first and last coordinates and count the twelve successive
-    unit steps. The final adjacency is the native rightward bond. Distinct
-    offsets in the coordinate envelope remain distinct modulo the periods,
-    and the finite route list contains none of the three fixed partner bases.
+    Read the list of the route; distinct offsets in the coordinate envelope stay distinct modulo the
+    periods. The final adjacency is a rightward bond.
 \end{proof}
 
 \begin{definition}[The thirty-site movement footprint]
@@ -82,9 +80,6 @@
     Thus the elementary movement footprints fit into one fixed finite region.
 \end{lemma}
 \begin{proof}\leanok
-    Count the union of the finite corner lists. Each offset range is shorter
-    than its period, so equality of residue classes implies equality of
-    coordinates, including after translation across either seam.
-    Each route corner belongs to the defining corner union; the route vertices
-    are its lower-left corners. The explicit walk support is the route list.
+    Count the union of the corner lists; the route vertices are lower-left corners. Each offset range is
+    shorter than its period, which gives injectivity.
 \end{proof}

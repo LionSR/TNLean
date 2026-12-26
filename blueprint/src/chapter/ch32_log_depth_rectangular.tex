@@ -107,15 +107,9 @@ convergence condition of that paragraph does not imply it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_rectangular_blocking,thm:ldp_sqrt_holder}
-    Extending the matrix-unit coefficient matrix by zero and permuting its
-    indices into the transfer convention gives a linear map between
-    endpoint spaces of dimension at most $D$; since there are only finitely
-    many such dimension pairs, these linear maps have a common
-    operator-norm bound. Reshuffling the corner reset gives $G_{a:b}$,
-    whose displayed square root is positive and squares to it, and the
-    global square-root H\"older estimate then bounds the positive-polar
-    error. Since conjugation by a coordinate isometry preserves positivity
-    and squares, the square-root and pair identities follow.
+    Padding is linear, with a common norm bound for the finitely many dimension pairs. Reshuffling the corner reset gives
+    $G_{a:b}$, the square of the displayed root; apply the H\"older estimate for square roots.
+    Conjugation by $J_i$ preserves positivity and squares.
 \end{proof}
 
 \begin{lemma}[Ordered corner references and normalized error]
@@ -148,12 +142,8 @@ convergence condition of that paragraph does not imply it.
         \[ Q_{a:b}Q_{b:c} = \tn{ \widehat\sigma_a) & (P_b & \widehat\sigma_b) & (P_c \\ & & & }
             = \tn{ \widehat\sigma_a) & (P_c \\ & } = Q_{a:c} \]
     \end{tnmath}
-    The
-    ordered-product perturbation estimate applied to the mixed transfers,
-    followed by the trace, bounds the pair overlap, while the trace of the
-    whole-ring transfer error controls normalization. The inverse-norm
-    estimate then gives the stated normalized error, including the regime
-    where the trivial error bound one is sharper.
+    The ordered-product perturbation estimate bounds the pair overlap, the trace of the whole-ring error the normalization.
+    Use the inverse-norm estimate, or the error bound one.
 \end{proof}
 
 \begin{lemma}[Logarithmic depth from corner references]
@@ -173,13 +163,9 @@ convergence condition of that paragraph does not imply it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_rectangular_error,thm:ldp_inhomogeneous_uniform_rate_from,lem:ldp_log_threshold_error}
-    The whole ring as one block gives
-    $|\|\phi_N\|^2-1|\le C_DKe^{-rN}$, which is at most $1/2$ beyond a fixed
-    cutoff, so the state does not vanish there. Partitioning into at most $N$
-    blocks with $q\le\ell_j\le2q$ bounds the pair error by
-    $C'_D\sqrt K\,N e^{-rq/2}$ by Lemma~\ref{thm:ldp_rectangular_error}, and
-    Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate_from} applies with the rate
-    $r/2$.
+    For one block $|\|\phi_N\|^2-1|\le C_DKe^{-rN}\le1/2$ beyond a fixed cutoff. For at most $N$ blocks with
+    $q\le\ell_j\le2q$ the pair error is at most $C'_D\sqrt K\,N e^{-rq/2}$ by Lemma~\ref{thm:ldp_rectangular_error}; apply
+    Lemma~\ref{thm:ldp_inhomogeneous_uniform_rate_from} with the rate $r/2$.
 \end{proof}
 
 \begin{lemma}[Physical logarithmic depth from rectangular mixing]
@@ -202,10 +188,8 @@ convergence condition of that paragraph does not imply it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_corner_reference_preparation,thm:ldp_rectangular_gram_pairs}
-    Padding with zeros is a bounded linear map whose norm depends only on $D$, so
-    the padded transfer matrices differ from the corner references by at most
-    $C_DKe^{-r(b-a)}$, and Lemma~\ref{thm:ldp_corner_reference_preparation}
-    applies.
+    Padding with zeros is linear with norm bounded in terms of $D$, so the padded transfer matrices are within
+    $C_DKe^{-r(b-a)}$ of the corner references; use Lemma~\ref{thm:ldp_corner_reference_preparation}.
 \end{proof}
 
 Bonds of dimension one, as in the open-boundary states of

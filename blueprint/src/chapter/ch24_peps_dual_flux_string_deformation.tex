@@ -161,16 +161,10 @@
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_displacement,thm:peps_dual_rectangle_comb,
         lem:peps_dual_homotopy_mono}
-    The forward implication of (\ref{eq:peps_full_support_classification}) is
-    Lemma~\ref{thm:peps_dual_flux_displacement}. For the converse, set
-    $N=|p|+|q|$ and translate the lifted origin by $(-N,-N)$ from $a$.
-    Lift each path from $(N,N)$ into $[0,2N]^2$, preserving its four step
-    labels. A prefix of length $k$ changes either coordinate by at most $k$,
-    so each nonfinal lifted vertex has the margin needed for its next step.
-    The lifted final vertices are $(N,N)+d(p)$ and $(N,N)+d(q)$, hence agree.
-    Lemma~\ref{thm:peps_dual_rectangle_comb} normalizes both projected paths by
-    squares and backtracks. Allowing their swept vertices in $X$ gives
-    $p\sim_Xq$.
+    Necessity is Lemma~\ref{thm:peps_dual_flux_displacement}. Conversely, lift both paths from $(N,N)$,
+    $N=|p|+|q|$, into $[0,2N]^2$, which has room for every step. The lifts end at the same vertex
+    $(N,N)+d(p)$, and Lemma~\ref{thm:peps_dual_rectangle_comb} normalizes them by squares and backtracks,
+    allowed in $X$.
 \end{proof}
 
 \begin{definition}[Native flux matrices and unchanged exterior data]%
@@ -337,9 +331,7 @@
     plaquette $z$.
 \end{definition}
 \begin{proof}\leanok
-    Reindexing the native bond sum by ordered graph edges makes $L_g$ enforce
-    the translated edge-label equality of the regular twisted graph network,
-    giving entrywise agreement across $(S,S^c)$.
+    In ordered graph edges, $L_g$ enforces the edge-label equality of the regular twisted graph network.
 \end{proof}
 
 \begin{lemma}[Four-spin detection of native flux labels]%
@@ -420,16 +412,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_based_dual_seam_word,def:peps_dual_flux_homotopy}
-    Concatenation multiplies seam words, reversal inverts them, and backtracks
-    cancel by~(\ref{eq:peps_dual_seam_step_word}). Put $\epsilon=[x+1=c_x]$
-    and $\delta=[y+1=c_y]$. On an allowed square with support
-    $(x+1,y+1)\in R$, we have $(x+1,y+1)\ne c$, so at least one indicator
+    By~(\ref{eq:peps_dual_seam_step_word}) seam words are multiplicative and backtracks cancel. Put
+    $\epsilon=[x+1=c_x]$ and $\delta=[y+1=c_y]$. On an allowed square $(x+1,y+1)\ne c$, so one of them
     vanishes and
     \begin{align*}
         W_c(\mathrm{EN}_{x,y})=u^\epsilon v^\delta
         =v^\delta u^\epsilon=W_c(\mathrm{NE}_{x,y}).
     \end{align*}
-    The origin statement is the case $c=(0,0)$.
 \end{proof}
 
 \begin{lemma}[A missing support vertex obstructs displacement completeness]%
@@ -449,12 +438,9 @@
 \begin{proof}\leanok
     \uses{lem:peps_dual_restricted_seam_word,def:peps_based_dual_seam_word,
         def:peps_dual_flux_displacement,def:peps_dual_flux_homotopy}
-    The four step displacements of a dual square sum to $(0,0)$. Around
-    $c\notin R$, the based seam word of the surrounding square loop is the
-    commutator $uvu^{-1}v^{-1}$, whereas the constant path has word $1$.
-    Whenever $uv\ne vu$ (for instance $u=(01)$ and $v=(12)$ on three
-    elements), Lemma~\ref{lem:peps_dual_restricted_seam_word} rules out
-    contraction under $\sim_R$.
+    The steps of a square sum to $(0,0)$. The loop around $c$ has seam word $uvu^{-1}v^{-1}$, which is not
+    $1$ if $uv\ne vu$ (as for $u=(01)$, $v=(12)$); use
+    Lemma~\ref{lem:peps_dual_restricted_seam_word}.
 \end{proof}
 
 \begin{lemma}[Uniform displacement completeness requires full support]%
@@ -502,14 +488,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dual_flat_transport,def:peps_dual_flux_homotopy}
-    Induct on $p\sim_R q$. Backtracks cancel by reversibility and allowed
-    squares preserve transport by local flatness. Composition respects
-    equality, and for reversal each $F_p$ is bijective with inverse
-    $F_{p^{-1}}$, giving
+    Backtracks cancel by reversibility, and allowed squares preserve transport by local flatness. For
+    reversal,
     \begin{align*}
         F_q(F_{p^{-1}}z)=F_p(F_{p^{-1}}z)=z=F_q(F_{q^{-1}}z),
     \end{align*}
-    from which injectivity of $F_q$ yields $F_{p^{-1}}z=F_{q^{-1}}z$.
+    and $F_q$ is injective.
 \end{proof}
 
 \begin{lemma}[Completeness of locally flat transports]%
@@ -524,15 +508,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_dual_flat_transport_invariance}
-    Necessity is Lemma~\ref{lem:peps_dual_flat_transport_invariance}. For
-    sufficiency, define the path-class fibres and step actions based at $a$ by
+    Necessity is Lemma~\ref{lem:peps_dual_flat_transport_invariance}. For sufficiency, the transport
     \begin{align*}
         Y_b=\{\text{paths }a\to b\}/{\sim_R},\qquad
         F_e([r])=[re],\qquad
-        F_p([1_a])=[p].
+        F_p([1_a])=[p]
     \end{align*}
-    Backtracks verify reversibility and allowed squares verify local flatness.
-    Evaluating the hypothesis at $[1_a]$ gives $[p]=[q]$, hence $p\sim_R q$.
+    is reversible by backtracks and flat by allowed squares, and gives $[p]=[q]$ at $[1_a]$.
 \end{proof}
 
 \begin{definition}[Native dual-path words]%
@@ -595,18 +577,11 @@
         def:peps_dual_finite_presentation,
         lem:peps_dual_flat_transport_invariance,
         lem:peps_dual_flat_transport_completeness}
-    Backtracks cancel in the free group and every allowed square relator
-    belongs to $\mathcal R_R$, so $p\sim_R q$ implies
-    $\pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q))$. Conversely, for any locally
-    flat transport $F$ on fibres $Y_v$, the root routes induce bijections
-    $T_v:Y_o\to Y_v$ with $T_o=\mathrm{id}$. Normalizing each step by
-    $e\mapsto T_b^{-1}F_eT_a\in\operatorname{Sym}(Y_o)$ sends every path $p$
-    to $T_b^{-1}F_pT_a$, sends every $W^{\rm FG}(r_v)$ to the identity, and
-    kills every allowed face relator by
-    Lemma~\ref{lem:peps_dual_flat_transport_invariance}. The resulting
-    homomorphism out of $P_R$ equates $T_b^{-1}F_pT_a$ and $T_b^{-1}F_qT_a$,
-    hence $F_p=F_q$. Lemma~\ref{lem:peps_dual_flat_transport_completeness}
-    concludes $p\sim_R q$.
+    Backtracks cancel, and allowed squares lie in $\mathcal R_R$. Conversely, a locally flat transport $F$
+    gives bijections $T_v:Y_o\to Y_v$ along the root routes, and
+    $e\mapsto T_b^{-1}F_eT_a\in\operatorname{Sym}(Y_o)$ kills every $W^{\rm FG}(r_v)$ and, by
+    Lemma~\ref{lem:peps_dual_flat_transport_invariance}, every allowed face relator. So it factors through
+    $P_R$, and $F_p=F_q$. Use Lemma~\ref{lem:peps_dual_flat_transport_completeness}.
 \end{proof}
 
 \begin{definition}[Reduced native edge words]%
@@ -661,12 +636,9 @@
 \begin{proof}\leanok
     \uses{def:peps_dual_path_word,lem:peps_dual_flat_transport_invariance,
         lem:peps_dual_reduced_word_sufficient}
-    For the forward implication, left multiplication $F_e(z)=W^{\rm FG}(e)z$ on
-    the constant fibre $\mathrm{FG}(X\sqcup X)$ is reversible and vacuously
-    flat on $\varnothing$, with $F_p(1)=W^{\rm FG}(p)$.
-    Lemma~\ref{lem:peps_dual_flat_transport_invariance} gives
-    $W^{\rm FG}(p)=W^{\rm FG}(q)$ and hence equal reduced words.
-    Lemma~\ref{lem:peps_dual_reduced_word_sufficient} gives the converse.
+    Left multiplication by $W^{\rm FG}(e)$ on $\mathrm{FG}(X\sqcup X)$ is a reversible transport, flat
+    on $\varnothing$, so Lemma~\ref{lem:peps_dual_flat_transport_invariance} gives necessity. The
+    converse is Lemma~\ref{lem:peps_dual_reduced_word_sufficient}.
 \end{proof}
 
 \begin{definition}[Elementary native face substitutions]%
@@ -705,14 +677,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_dual_face_generator_elimination}
-    The transverse period bound makes the opposite parallel side generators
-    distinct, giving
+    By the period bound, opposite sides have distinct generators, so
     \begin{align*}
         BA(D^{-1}BA)^{-1}D^{-1}=1,\qquad
         B(B^{-1}DC)C^{-1}D^{-1}=1.
     \end{align*}
-    Only the two faces sharing the eliminated generator contain it, so the
-    stated base inequalities leave all four letters of $r_u^{\rm face}$ fixed.
+    Only two faces contain the eliminated generator.
 \end{proof}
 
 \begin{lemma}[Flat representations are preserved by native face elimination]%
@@ -770,21 +740,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_dual_face_elimination_locality}
-    Pick $c\notin R$, put $o=c-(1,1)$, and rank face bases by the sum of their
-    least nonnegative shifted representatives,
+    With $c\notin R$, $o=c-(1,1)$ and least nonnegative representatives, put
     \begin{align}
         \kappa(v)=\overline{v_1-o_1}+\overline{v_2-o_2}.
         \label{eq:peps_dual_face_elimination_rank}
     \end{align}
-    Every allowed face base $v\ne o$ has $\kappa(v)>0$. By strong induction on
-    the remaining allowed face set $S$, choose $v\in S$ minimizing $\kappa$.
-    If $\overline{v_1-o_1}>0$, then $w>1$ and west elimination kills
-    $r_v^{\rm face}$; otherwise $\overline{v_2-o_2}>0$, so $h>1$ and south
-    elimination kills $r_v^{\rm face}$. In either case the only other face
-    sharing the removed edge has strictly smaller rank and hence lies outside
-    $S$, so Lemma~\ref{lem:peps_dual_face_elimination_locality} fixes every
-    remaining relator $r_u^{\rm face}$ ($u\in S\setminus\{v\}$) before the
-    recursive sequence $\Sigma_{\rm tail}$ kills it.
+    Kill the allowed relators in the order of $\kappa>0$, smallest first: by west elimination if
+    $\overline{v_1-o_1}>0$, so $w>1$, else by south elimination, with $h>1$. The other face on the removed
+    edge has smaller $\kappa$, and Lemma~\ref{lem:peps_dual_face_elimination_locality} fixes the relators
+    that remain.
 \end{proof}
 
 \begin{lemma}[A finite face certificate classifies parallel paths]%
@@ -806,15 +770,10 @@
         lem:peps_dual_face_elimination_sequence,
         lem:peps_dual_finite_presentation_classification,
         def:peps_dual_finite_presentation}
-    Left multiplication $F_e(z)=\Sigma_l(W^{\rm FG}(e))z$ defines a reversible
-    transport flat on all allowed squares, so
-    Lemma~\ref{lem:peps_dual_flat_transport_invariance} proves the forward
-    implication. For the converse, $\pi_R$ kills every face relator in $R$, so
-    Lemma~\ref{lem:peps_dual_face_elimination_sequence} gives
-    $\pi_R\circ\Sigma_l=\pi_R$; equal images under $\Sigma_l$ therefore yield
-    equal images under $\pi_R$, and
-    Lemma~\ref{lem:peps_dual_finite_presentation_classification} concludes
-    $p\sim_R q$.
+    Left multiplication by $\Sigma_l(W^{\rm FG}(e))$ is a reversible transport flat on allowed squares, so
+    necessity is Lemma~\ref{lem:peps_dual_flat_transport_invariance}. Conversely,
+    $\pi_R\circ\Sigma_l=\pi_R$ by Lemma~\ref{lem:peps_dual_face_elimination_sequence}; use
+    Lemma~\ref{lem:peps_dual_finite_presentation_classification}.
 \end{proof}
 
 \begin{lemma}[A reduced-word normal form for every proper square support]%
@@ -879,13 +838,9 @@
 \begin{proof}\leanok
     \uses{lem:peps_dual_finite_face_elimination,
         def:peps_dual_computed_face_plan}
-    If the greedy candidate passes $C_R$, the certificate equivalence yields
-    all three properties. Otherwise, induction on search depth shows that any
-    returned list passes $C_R$, while failure from prefix $u$ at depth $n$
-    implies $C_R(us)\ne\mathrm{true}$ for every suffix $s$ with $|s|\le n$.
-    Since every tagged native face is enumerated and
-    Lemma~\ref{lem:peps_dual_finite_face_elimination} provides a valid list of
-    length at most $|X|$, the search from the empty prefix cannot fail.
+    By the certificate equivalence it suffices that $l_R$ passes $C_R$. The search misses no list, by
+    induction on its depth, and Lemma~\ref{lem:peps_dual_finite_face_elimination} provides one of length at
+    most $|X|$.
 \end{proof}
 
 \begin{definition}[An executable homotopy decision]%
@@ -1029,12 +984,9 @@ primal corners.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_square_dual_homotopy}
-    Telescoping single-step curls proves~(1), and structural induction on
-    $\sim_R$ derives the vertex potential in~(3). For~(2), fix the bottom-row
-    and vertical-column comb path from $(0,0)$ to every plaquette; sweeping
-    eastward steps down to row $0$ uses only dual squares whose enclosed primal
-    vertices lie in $V_{\rm int}$, normalizing both $p$ and $q$ to the same
-    comb and cancelling the common prefix by backtracks.
+    Single-step curls telescope, and~(3) is an induction on $\sim_R$. For~(2), let $c_x$ be the path from
+    $(0,0)$ along the bottom row and up to $x$. Eastward steps sweep down to row $0$ through squares in
+    $V_{\rm int}$, so $c_ap\sim c_b\sim c_aq$; cancel $c_a$.
 \end{proof}
 
 \begin{definition}[Open-boundary square-lattice flux labels and contractions]%
@@ -1101,11 +1053,9 @@ primal corners.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_square_dual_homotopy_complete,thm:peps_labelled_open_delta}
-    By Lemma~\ref{lem:peps_square_dual_homotopy_complete}, $p$ and $q$
-    differ by the vertex gauge $k(v)=g^{f(v)}$ with $k(v)=1$ on every outer
-    boundary vertex. With the exterior closed as in Theorem~\ref{thm:peps_labelled_open_delta}, each $A_v$,
-    $v\in V_{\rm int}$, absorbs the four matrices $U_{k(v)}^{\pm1}$ around it, and nothing changes at the
-    perimeter. Sum against $B(\theta)$.
+    By Lemma~\ref{lem:peps_square_dual_homotopy_complete}, $p$ and $q$ differ by the gauge
+    $k(v)=g^{f(v)}$, trivial on the outer boundary. With the exterior closed as in
+    Theorem~\ref{thm:peps_labelled_open_delta}, each $A_v$, $v\in V_{\rm int}$, absorbs its $U_{k(v)}^{\pm1}$.
 \end{proof}
 
 \begin{definition}[Open-square graph edge bridge, plaquette walk, and annular probe]%
@@ -1185,15 +1135,10 @@ primal corners.
     \uses{thm:peps_square_open_deformation,thm:peps_regular_twisted_state_nonzero,
         lem:peps_central_twist_reduced_matrix,lem:peps_anchored_twist_density,
         thm:peps_closed_walk_class_physical_measurement}
-    Converting native open-square labels to ordered graph edges intertwines
-    native gauges with graph vertex gauges, yielding~(1) from
-    Theorem~\ref{thm:peps_square_open_deformation}. The four-step
-    counterclockwise plaquette walk has holonomy $H_u(q)^{-1}$; relabelling the
-    complete closed-walk physical measurement by class inversion gives the
-    clockwise four-spin detector and endpoint immobility in~(2). Applying the
-    general-graph central and anchored-complement density theorems yields~(3),
-    and evaluating the closed-walk holonomy $g^{-1}\ne1$ around the twelve-site
-    open-$7\times7$ perimeter yields~(4).
+    In ordered graph edges,~(1) is Theorem~\ref{thm:peps_square_open_deformation}. The plaquette walk has
+    holonomy $H_u(q)^{-1}$, and class inversion of its measurement gives~(2). The graph density theorems
+    for central strings and anchored complements give~(3), and the holonomy $g^{-1}\ne1$ around the
+    twelve-site perimeter gives~(4).
 \end{proof}
 
 \begin{definition}[Open-square avoiding geometry, uncrossed subgraph, and extended perimeter graph]%
@@ -1295,28 +1240,12 @@ primal corners.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:peps_square_dual_avoidance,thm:peps_integer_boundary_contour_connected}
-    Horizontal then vertical coordinate steps connect any two vertices of an
-    $m\times n$ grid. When $F$ has an interior margin and $P_F$ is simply
-    connected (hence nonempty), every exterior collar center of $F$ lies inside
-    $F^c$. Picking a base vertex $r_0\in F$ and grid walks $p_u:u\to r_0$ and
-    $p_v:v\to r_0$ for $u,v\notin F$, truncating each walk at its first entry
-    into $F$ yields exterior-collar vertices $w_1,w_2\in F^c$ reached inside
-    $F^c$, and joining $w_1$ to $w_2$ in the connected exterior collar graph
-    (Lemma~\ref{thm:peps_integer_boundary_contour_connected}) proves~(1),
-    yielding~(3) on the dual grid after loop erasure. Checking the coordinate
-    bounds on the four corners of each plaquette gives~(2), and induction on
-    steps gives~(4).
+    Grid walks from $u,v\notin F$ into $F$ first meet $F$ from its exterior collar, which lies in $F^c$ and is connected
+    (Lemma~\ref{thm:peps_integer_boundary_contour_connected}). This is~(1) and, on the dual grid after loop erasure,~(3). The
+    corners of each plaquette give~(2), an induction on steps~(4).
 
-    For~(5), induct on the simple dual path $q$. Extending a subpath $q':a\to b$
-    by a step $e:b\to c$ deletes a single crossed primal edge $f_e$ belonging
-    to the boundary of the new target plaquette $c$. Simplicity guarantees that
-    $c$ is not visited by $q'$, so none of the four boundary edges of $c$
-    belongs to $E(q')$; avoidance of $B(R)$ places all four corners of $c$ in
-    $R^c$. The remaining three primal boundary edges of $c$ therefore form a
-    three-step walk in $\Delta_{q'}\!\mid_{R^c}$ joining the endpoints of
-    $f_e$, so $f_e$ is not a bridge and deleting it preserves connectivity. The
-    extended-graph partition identities follow from the degree-one perimeter
-    attachment and the interior-margin separation of $R$ from the perimeter.
+    For~(5), each step $e:b\to c$ of $q$ deletes one edge $f_e$ of the plaquette $c$. The other three join its endpoints: they are
+    still present, as $q$ is simple, and lie in $R^c$, as $q$ avoids $B(R)$. The perimeter is attached in degree one, away from $R$.
 \end{proof}
 
 \begin{definition}[Open-boundary square-lattice PEPS states and perimeter group average]%
@@ -1404,57 +1333,33 @@ primal corners.
         thm:peps_square_open_detection_density,thm:peps_connected_regular_region_gram,
         thm:peps_graph_open_region_gluing,thm:peps_regular_twisted_region_cross_gram,
         lem:peps_cut_density_subregion}
-    The string can be deformed away from $R$ without changing the state. The
-    contraction over the complement of $R$ then contributes only a nonzero scalar
-    to the reduced density on $R$, so this density depends neither on the string
-    nor on the boundary tensor.
+    Once the string is deformed away from $R$, the complement of $R$ contributes only a nonzero scalar.
 
-    Fibering open-boundary site leg assignments over the edge assignments
-    induced by the bond bijection turns the product of left-regular bond
-    factors into the indicator that each physical site configuration matches
-    the twisted edge assignment with perimeter restriction $\theta$, yielding
-    item~(1). Writing $\Psi_1(B)=M_{P_{\rm phys}}B$ and applying the connected
-    open-region Gram identity (Lemma~\ref{thm:peps_connected_regular_region_gram})
-    on the connected region $P_{\rm phys}$ gives
-    $\|\Psi_1(B)\|^2=\gamma_{P_{\rm phys}}\|\Pi_G B\|^2$ with
-    $\gamma_{P_{\rm phys}}\ne0$, proving~(2).
+    The bond factors say that the site legs match the twisted edge labels: this is~(1). As $\gamma_{P_{\rm phys}}\ne0$, (2)
+    follows from $\|\Psi_1(B)\|^2=\gamma_{P_{\rm phys}}\|\Pi_G B\|^2$ (Lemma~\ref{thm:peps_connected_regular_region_gram}).
 
-    For~(3), replace $p$ by a simple avoiding dual path $q:a\to b$
-    (Theorem~\ref{thm:peps_square_dual_avoidance}) without changing
-    $\Psi_{u^p}(B)$ (Theorem~\ref{thm:peps_square_open_deformation}).
-    Splitting $P_{\rm phys}=R\sqcup S$ via
-    Lemma~\ref{thm:peps_graph_open_region_gluing} factors the cut matrix,
+    For~(3), replace $p$ by a simple avoiding path $q$ with the same state
+    (Theorems~\ref{thm:peps_square_dual_avoidance} and~\ref{thm:peps_square_open_deformation}). By
+    Lemma~\ref{thm:peps_graph_open_region_gluing} with $P_{\rm phys}=R\sqcup S$,
     \begin{tnmath}
         \[ M_q(B) = \tn{ M_R : up=\sigma_R, right=\mu & \Psi^{\tilde u_q}_S : up=\tau, right=\theta & B }\,, \]
     \end{tnmath}
-    where $M_R$ is the untwisted open-region matrix on $R$, $\mu$ runs over the labels of $\partial R$ and $\theta$ over those
-    of the perimeter.
-    Since $\widetilde\Delta_q$ is connected on $S$
-    (Theorem~\ref{thm:peps_square_dual_avoidance}) and every edge of
-    $\widetilde\Delta_q$ and $\partial S$ carries label $1$,
-    Lemma~\ref{thm:peps_regular_twisted_region_cross_gram} evaluates the Gram
-    matrix of $\Psi^{\tilde u_q}_S$ as $\gamma_S T_{H_q}$, where $H_q\le G$ is
-    the centralizer of all edge labels inside $S$. Contracting with $B$ and
-    using the left $G$-invariance of $M_R$ yields
+    where $M_R$ is untwisted, $\mu$ labels $\partial R$ and $\theta$ the perimeter. As $\widetilde\Delta_q$ is connected on $S$ and
+    carries, like $\partial S$, the label $1$, the Gram matrix of $\Psi^{\tilde u_q}_S$ is $\gamma_S T_{H_q}$, $H_q\le G$ the
+    centralizer of the edge labels in $S$ (Lemma~\ref{thm:peps_regular_twisted_region_cross_gram}). By the left invariance of $M_R$
     \begin{tnmath}
         \begin{align*}
         M_q(B)M_q(B)^\dagger & = \tn{ M_R : up, down=none & \Psi^{\tilde u_q}_S : down, up=none & B \\ \bar M_R : down, up=none & \bar\Psi^{\tilde u_q}_S : up, down=none & \bar B } = \gamma_S\,c_{H_q}(B)\; \tn{ M_R : up, down=none & ) \\ \bar M_R : down, up=none & }\,, \\
         c_{H_q}(B) & = \sum_{x\in H_q}\sum_\theta\overline{B(x\cdot\theta)}\,B(\theta).
         \end{align*}
     \end{tnmath}
-    Because $|H_q|\,c_{H_q}(B)=\sum_\theta\bigl|\sum_{x\in H_q}B(x\cdot\theta)\bigr|^2$
-    and $|H_q|\sum_{g\in G}B(g\cdot\theta)=\sum_{g\in G}\sum_{x\in H_q}B(x\cdot(g\cdot\theta))$,
-    the hypothesis $\Pi_G B\ne0$ forces $c_{H_q}(B)\ne0$ and hence
-    $\gamma_S c_{H_q}(B)\ne0$. Thus both $M_q(B)M_q(B)^\dagger$ and
-    $M_1(B)M_1(B)^\dagger$ normalize to the boundary-independent operator
-    $(M_R M_R^\dagger)/\operatorname{tr}(M_R M_R^\dagger)$, proving~(3) and
-    the boundary-independence part of~(4). Combining~(3) with avoiding-detour
-    existence (Theorem~\ref{thm:peps_square_dual_avoidance}) and subregion
-    marginal preservation (Lemma~\ref{lem:peps_cut_density_subregion}) proves
-    the rest of~(4). Finally, supplying the simple avoiding detour $q$ and
-    connected uncrossed complement subgraph $\Delta_q$ from
-    Theorem~\ref{thm:peps_square_dual_avoidance} to
-    Theorem~\ref{thm:peps_square_open_detection_density} proves~(5).
+    Because $|H_q|\,c_{H_q}(B)=\sum_\theta\bigl|\sum_{x\in H_q}B(x\cdot\theta)\bigr|^2$ and
+    $|H_q|\sum_{g\in G}B(g\cdot\theta)=\sum_{g\in G}\sum_{x\in H_q}B(x\cdot(g\cdot\theta))$, $\Pi_G B\ne0$ forces
+    $c_{H_q}(B)\ne0$. So the normalized density is $(M_R M_R^\dagger)/\operatorname{tr}(M_R M_R^\dagger)$ for every such $q$ and $B$.
+
+    In~(4) $R^c$ is connected and every $p$ has an avoiding $q$ by Theorem~\ref{thm:peps_square_dual_avoidance}; for $R'$ use
+    Lemma~\ref{lem:peps_cut_density_subregion}. For~(5) use Theorem~\ref{thm:peps_square_open_detection_density} with $q$ and
+    $\Delta_q$.
 \end{proof}
 
 \section{Labelled-bond small tori}%
@@ -1538,17 +1443,9 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_torus_labelled_network_plaquette}
-    Since $w,h\ge2$, adding $1$ modulo $w$ or $h$ has no fixed point, so the
-    four corners $(x,y),(x+1,y),(x+1,y+1),(x,y+1)$ are pairwise distinct and
-    their four connecting labelled bonds $((x,y),\mathrm{E})$,
-    $((x+1,y),\mathrm{N})$, $((x,y+1),\mathrm{E})$, $((x,y),\mathrm{N})$ are
-    pairwise distinct. Standard properties of the orthogonal projector onto
-    $(\mathcal G_q^{\rm lab})^\perp$ give positive semidefiniteness,
-    $\ker\Pi_q^{\rm lab}=\mathcal G_q^{\rm lab}$, and pointwise fixation on
-    $(\mathcal G_q^{\rm lab})^\perp$. Finally, $P_q\otimes I_{(S_q^{\rm lab})^c}$
-    acts independently on each exterior slice $\tau\in(\mathrm{Fin}\,d)^{(S_q^{\rm lab})^c}$,
-    so it annihilates $\Psi$ if and only if every slice lies in
-    $\ker P_q=\mathcal G_q^{\rm lab}$.
+    As $w,h\ge2$, the corners and so the bonds are distinct. Item~(2) holds for every orthogonal projector
+    onto $(\mathcal G_q^{\rm lab})^\perp$. In~(3), $P_q\otimes I$ acts on each exterior slice separately, with
+    kernel $\mathcal G_q^{\rm lab}$.
 \end{proof}
 
 \begin{lemma}[Equivalence with native contractions, simple-graph agreement, and deformation invariance]%
@@ -1578,15 +1475,10 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_deformation,lem:peps_dual_full_support_classification}
-    Reindexing endpoint configurations by the four-leg incidence bijection
-    identifies $\Psi^{\rm lab}_u$ entrywise with the native bond contraction;
-    Theorem~\ref{thm:peps_dual_flux_deformation} and
-    Lemma~\ref{lem:peps_dual_full_support_classification} then give homotopy,
-    displacement, and contractible-loop invariance for all $w,h\ge1$. When
-    $w,h\ge3$, matching the four internal labelled bonds and eight perimeter
-    legs to internal and boundary simple-graph edges of $S_q$ identifies the
-    spanning sets of $\mathcal G_q^{\rm lab}$ and $\mathcal G_{S_q}$, hence
-    their orthogonal projectors.
+    The four-leg incidence bijection gives the native contraction; use
+    Theorem~\ref{thm:peps_dual_flux_deformation} and Lemma~\ref{lem:peps_dual_full_support_classification}.
+    If $w,h\ge3$, it takes internal bonds and perimeter legs to simple-graph edges, which matches the spanning
+    sets of $\mathcal G_q^{\rm lab}$ and $\mathcal G_{S_q}$.
 \end{proof}
 
 \begin{theorem}[Local plaquette parent constraints on all labelled-bond tori ($w,h\ge2$)]%
@@ -1631,19 +1523,12 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
 \begin{proof}\leanok
     \uses{lem:peps_torus_labelled_bridge_deformation,
         thm:peps_dual_flux_gauge_absorption,thm:peps_dual_flux_endpoints}
-    Because $w,h\ge2$, the four corners of $q=(x,y)$ are distinct, so setting
+    The corners are distinct, so if $H_u(q)=1$ the gauge
     $k(x,y)=1$, $k(x+1,y)=u_h(x,y)^{-1}$, $k(x,y+1)=u_v(x,y)$,
-    $k(x+1,y+1)=u_v(x,y)u_h(x,y+1)^{-1}$, and $k=1$ elsewhere trivializes all
-    four internal labelled bonds whenever $H_u(q)=1$. Absorbing $k$ via
-    Lemma~\ref{thm:peps_dual_flux_gauge_absorption} and
-    Lemma~\ref{lem:peps_torus_labelled_bridge_deformation} and factoring the
-    contraction over the four internal bonds expresses every
-    $(S_q^{\rm lab})^c$-slice as a linear combination of open plaquette
-    generators in $\mathcal G_q^{\rm lab}$, yielding~(1). Combining~(1) with
-    Lemma~\ref{thm:peps_dual_flux_endpoints} and positive semidefiniteness of
-    each placed term $P_q\otimes I$ gives~(2). Direct evaluation of
-    (\ref{eq:peps_dual_native_holonomy}) on the seam closure labels $u_{g,h}$
-    gives $H_{u_{g,h}}(q)=1$ for all $q$ when $gh=hg$, yielding~(3).
+    $k(x+1,y+1)=u_v(x,y)u_h(x,y+1)^{-1}$, $k=1$ elsewhere, trivializes the internal bonds. By
+    Lemmas~\ref{thm:peps_dual_flux_gauge_absorption} and~\ref{lem:peps_torus_labelled_bridge_deformation}
+    every slice combines open plaquette generators, which is~(1). Lemma~\ref{thm:peps_dual_flux_endpoints}
+    gives~(2). For~(3), (\ref{eq:peps_dual_native_holonomy}) is $1$ for all $q$ when $gh=hg$.
 \end{proof}
 
 \begin{lemma}[Nonvanishing of regular labelled-bond torus contractions ($w,h\ge1$)]%
@@ -1666,16 +1551,10 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_torus_labelled_bridge_deformation}
-    At each site $v\in X$, the four-leg incidence bijection intertwines the
-    dependent-bond incident representation with the four-leg regular action,
-    transferring $G$-injectivity. Applying the local physical inverse maps
-    $\Psi^{\rm lab}_u$ to the canonical averaging-projector contraction on the
-    labelled-bond multigraph. Evaluating at the endpoint assignment fixing each
-    bond tail to $1$ and each bond head to the bond label yields
-    $|G|^{-|X|}\sum_{r:X\to G}c(r)$ with $c(r)\in\{0,1\}$ and $c(1)=1$, whose
-    real part is strictly positive, proving $\Psi^{\rm lab}_u\ne0$.
-    Lemma~\ref{lem:peps_torus_labelled_bridge_deformation} transfers
-    nonvanishing to $\Psi_p$, $\Psi_{g,h}$, and $M^{\rm lab}_{u,R}$.
+    The incidence bijection transfers $G$-injectivity. The local inverses map $\Psi^{\rm lab}_u$ to the
+    averaging-projector contraction, which at tails $1$ and heads equal to the bond labels is
+    $|G|^{-|X|}\sum_{r:X\to G}c(r)>0$, as $c(r)\in\{0,1\}$ and $c(1)=1$.
+    Lemma~\ref{lem:peps_torus_labelled_bridge_deformation} gives the other cases.
 \end{proof}
 
 \begin{lemma}[Direct four-spin clockwise projective measurement on all tori ($w,h\ge2$)]%
@@ -1720,23 +1599,12 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_endpoints}
-    Cancellation of $(k_i x)^{-1}(k_i y)=x^{-1}y$ at each corner proves
-    left-translation invariance of~(\ref{eq:peps_torus_labelled_virtual_holonomy}),
-    and matching opposite internal leg variables gives $\mathcal H=1$ on open
-    plaquette tuples. Let $T$ be the four-corner site tensor matrix on
-    $S_q^{\rm lab}$, $P$ the four-corner $G$-averaging matrix, and $D_C$ the
-    diagonal projector onto $\{\alpha:[\mathcal H(\alpha)]=C\}$. Regular
-    $G$-isometry yields $T^\dagger T=c^4 P$ ($c>0$) and $TP=T$, while corner
-    invariance of $\mathcal H$ yields $PD_C=D_CP$. Setting
-    $Q_C=c^{-4}TD_CT^\dagger$ and $Q_\perp=I-\sum_C Q_C$ produces a complete
-    orthogonal family of positive Hermitian projections with $Q_CT=TD_C$ and
-    $Q_\perp T=0$. Every open plaquette generator of $\mathcal G_q^{\rm lab}$
-    equals $Tw$ with $D_{[1]}w=w$, giving $Q_{[1]}v=v$. Factoring
-    $M^{\rm lab}_{u,S_q^{\rm lab}}=TW$ over external legs, any nonvanishing
-    left-regular bond term satisfies the four internal bond equalities, which
-    force $\mathcal H(\alpha)=r_0^{-1}H_u(q)r_0$ and hence
-    $D_CW=\mathbf1_{\{C=[H_u(q)]\}}W$. Substituting~(\ref{eq:peps_dual_endpoint_flux})
-    gives the dual-path measurement formula.
+    Let $T$ be the four-corner site matrix, $P$ the $G$-averaging and $D_C$ the projector onto
+    $\{\alpha:[\mathcal H(\alpha)]=C\}$. Then $PD_C=D_CP$, as $(k_i x)^{-1}(k_i y)=x^{-1}y$ at each corner. Since $T^\dagger T=c^4 P$,
+    $c>0$, and $TP=T$, the operators $Q_C=c^{-4}TD_CT^\dagger$ and $Q_\perp=I-\sum_C Q_C$ are orthogonal projections with
+    $Q_CT=TD_C$ and $Q_\perp T=0$. The generators of $\mathcal G_q^{\rm lab}$ are $Tw$ with $D_{[1]}w=w$. In
+    $M^{\rm lab}_{u,S_q^{\rm lab}}=TW$ the bond equalities force $\mathcal H(\alpha)=r_0^{-1}H_u(q)r_0$, so
+    $D_CW=\mathbf1_{\{C=[H_u(q)]\}}W$; for dual paths insert~(\ref{eq:peps_dual_endpoint_flux}).
 \end{proof}
 
 \begin{theorem}[Plaquette flux detection, endpoint immobility, and commuting-closure ground-state membership ($w,h\ge2$)]%
@@ -1785,20 +1653,11 @@ Theorem~6.15]{Schuch2010PEPS} extend to all $w,h\ge2$.
         thm:peps_torus_labelled_local_parent,
         thm:peps_dual_flux_endpoints,
         lem:peps_torus_labelled_bridge_deformation}
-    When $H_u(q)\ne1$, Lemma~\ref{lem:peps_torus_labelled_four_spin_measurement}
-    yields $Q_{[1]}v=v$ for $v\in\mathcal G_q^{\rm lab}$ and
-    $Q_{[1]}M^{\rm lab}_{u,S_q^{\rm lab}}=0$, so every $(S_q^{\rm lab})^c$-slice
-    of $\Psi^{\rm lab}_u$ is orthogonal to $\mathcal G_q^{\rm lab}$; hence
-    $(\Pi_q^{\rm lab}\otimes I)\Psi^{\rm lab}_u=\Psi^{\rm lab}_u$. If
-    $(P_q\otimes I)\Psi^{\rm lab}_u=0$, every slice would lie in
-    $\mathcal G_q^{\rm lab}\cap(\mathcal G_q^{\rm lab})^\perp=\{0\}$,
-    contradicting Lemma~\ref{lem:peps_torus_labelled_regular_nonzero}; positive
-    semidefiniteness of $P_q\otimes I$ then forces strictly positive real
-    energy, proving~(1). Combining~(1) with
-    Lemma~\ref{thm:peps_dual_flux_endpoints} and left-multiplying cuts by
-    $Q_{[H_{u^p}(q)]}$ yields~(2). For~(3), positivity of each placed term
-    equates $H_{\rm tot}\Psi_{g,h}=0$ with $(P_q\otimes I)\Psi_{g,h}=0$ for
-    all $q\in X$; if $gh\ne hg$, then $H_{u_{g,h}}(-1,-1)=h^{-1}ghg^{-1}\ne1$,
-    so~(1) refutes $(P_{(-1,-1)}\otimes I)\Psi_{g,h}=0$, while the converse is
+    If $H_u(q)\ne1$, Lemma~\ref{lem:peps_torus_labelled_four_spin_measurement} gives $Q_{[1]}v=v$ for
+    $v\in\mathcal G_q^{\rm lab}$ and $Q_{[1]}M^{\rm lab}_{u,S_q^{\rm lab}}=0$, so the slices of
+    $\Psi^{\rm lab}_u$ are orthogonal to $\mathcal G_q^{\rm lab}=\ker P_q$, and one is nonzero by
+    Lemma~\ref{lem:peps_torus_labelled_regular_nonzero}. This is~(1), and with
+    Lemma~\ref{thm:peps_dual_flux_endpoints} and the $Q_{[H_{u^p}(q)]}$ it gives~(2). For~(3), if $gh\ne hg$,
+    then $H_{u_{g,h}}(-1,-1)=h^{-1}ghg^{-1}\ne1$ and~(1) applies; the converse is
     Theorem~\ref{thm:peps_torus_labelled_local_parent}.
 \end{proof}

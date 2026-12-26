@@ -52,19 +52,14 @@ marks gets its smallest incident cell side (\cite[Section~11]{OpenAI2026AreaLaw}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_finite_sparse_belt_family,thm:area_law_belt_mark_count,thm:area_law_polynomial_finite_sums}
-    Let $B_0>0$ be the uniform finite-sum constant for the zero polynomial
-    exponent, and set $B=576B_0$. The union of the marks
-    over the finite support restricted to $k\ge k_0$ has the stated
-    membership condition. Since a finite union has at most the sum of
-    the individual cardinalities and each cell contributes at most
-    nine marks, its count is at most
+    Let $B_0>0$ be the uniform finite-sum constant for the zero polynomial exponent, $B=576B_0$, and
+    $H=\{k\ge k_0:F_k\ne\varnothing\}$. The finite union of the marks over $H$ has at most nine for each cell:
     \begin{align*}
         9\sum_{k\ge k_0}|F_k|
          & \le576(2C_0+1)^2|\partial_\Lambda A|
         \sum_{k\in H}2^{-\delta_0 k/2}
-        \le B(2C_0+1)^2|\partial_\Lambda A|,
+        \le B(2C_0+1)^2|\partial_\Lambda A|.
     \end{align*}
-    where $H=\{k\ge k_0:F_k\ne\varnothing\}$.
 \end{proof}
 
 \begin{lemma}[Separation of fine-layer marks]
@@ -88,13 +83,9 @@ marks gets its smallest incident cell side (\cite[Section~11]{OpenAI2026AreaLaw}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_indices,thm:area_law_adjacent_fine_meshes,thm:area_law_belt_marks_quarter_mesh,thm:area_law_affine_mesh_point_separation,thm:area_law_fine_cell_containment}
-    Suppose that the distance is less than $t_k/4$. Each mark is in the
-    closure of its layer. Layer locality forces $k\le h+1$.
-    Monotonicity and the adjacent-scale estimate give
-    $\ell_k\le\ell_h+1$, so both marks lie on the translated mesh of
-    spacing $t_k/4$. Distinct mesh points cannot be closer than this
-    spacing. Reversing $k$ and $h$ proves both lower bounds and hence
-    their maximum.
+    Suppose the distance is less than $t_k/4$. The marks lie in closed layers, so $k\le h+1$ by layer locality, and
+    $\ell_k\le\ell_h+1$ by the adjacent-scale estimate. So both lie on the translated mesh of spacing $t_k/4$, a
+    contradiction. Exchange $k$ and $h$.
 \end{proof}
 
 \begin{lemma}[Smallest incident sides]
@@ -117,10 +108,8 @@ marks gets its smallest incident cell side (\cite[Section~11]{OpenAI2026AreaLaw}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_adjacent_fine_meshes}
-    For each $v\in M$, the least layer index $k(v)\ge k_0$
-    with an incident cell defines $s(v)=2^{\ell_{k(v)}}>0$.
-    Because the exponent $\ell_k$ is nondecreasing in $k$, $s(v)$ is a
-    smallest incident side realized at layer $k(v)$.
+    Let $k(v)\ge k_0$ be the least layer with an incident cell and $s(v)=2^{\ell_{k(v)}}$; the exponent $\ell_k$ is
+    nondecreasing.
 \end{proof}
 
 \begin{lemma}[Counted and separated initial marks]
@@ -144,11 +133,6 @@ marks gets its smallest incident cell side (\cite[Section~11]{OpenAI2026AreaLaw}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_uniform_initial_mark_count,thm:area_law_least_incident_mark_scales,thm:area_law_fine_layer_mark_separation}
-    For the counted finite union and residues from the uniform initial-mark
-    bound, taking the least
-    layer index admitting an incident selected cell at each point of $M$
-    gives a positive smallest incident side because the fine-cell exponent is
-    nondecreasing.
-    Applying fine-layer mark separation to the two cells realizing $s(v)$ and $s(w)$
-    then gives the pairwise distance bound (which is vacuous when $M$ is empty).
+    Take the residues and $M$ of the uniform initial-mark bound, and let $s(v)$ be the side in the least layer with an incident
+    selected cell. Apply fine-layer mark separation to the cells that realize $s(v)$ and $s(w)$.
 \end{proof}

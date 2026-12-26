@@ -170,11 +170,8 @@
     $(B_{\mathrm{physical}})_{12}=B_{12}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    An entry of the first translate vanishes unless the third indices agree, and is
-    otherwise that of $B_{\mathrm{physical}}$; for the second translate this holds
-    with the first indices.
+\begin{proof}\leanok
+    The entries are those of $B_{\mathrm{physical}}$ where the third, or the first, indices agree, else zero.
 \end{proof}
 
 \begin{lemma}[Commutativity on a fixed sector triple]
@@ -223,13 +220,9 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    In the sector coordinates the two bonds are block diagonal over the triples
-    $(k,l,h)$, with blocks $C_{01}^{k,l,h}$ and $C_{12}^{k,l,h}$, which commute by
-    Lemma~\ref{thm:mpdo_fixed_sector_adjacent_bonds_comm}. Conjugate by the
-    three-fold physical coordinate unitary and use the three-site translation
-    identities.
+\begin{proof}\leanok
+    In sector coordinates the bonds have the blocks $C_{01}^{k,l,h}$, $C_{12}^{k,l,h}$; use
+    Lemma~\ref{thm:mpdo_fixed_sector_adjacent_bonds_comm} and the three-site translation identities.
 \end{proof}
 
 \begin{lemma}[Agreement outside a cyclic window]
@@ -242,9 +235,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Replacing the entries in $W_i^L$ does not affect the other sites. Conversely, if
-    the configurations agree there, replacing the window of the first by that of the
-    second gives the second.
+    Replacing the entries in $W_i^L$ keeps the others, and turns one of two such configurations into the
+    other.
 \end{proof}
 
 \begin{lemma}[Multiplicativity of cyclic local embeddings]
@@ -274,9 +266,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The two images are the cyclic supports of the two windows by
-    Lemma~\ref{lem:cyclic_window_support_offsets}, hence disjoint.
-    Operators placed along injections with disjoint images commute by
+    By Lemma~\ref{lem:cyclic_window_support_offsets} the images are the two disjoint windows. Apply
     Definition~\cite[``Placement along an injection'']{QICLean2026Blueprint}.
 \end{proof}
 
@@ -299,11 +289,8 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Embedding into the cyclic three-site window beginning at $i$ preserves
-    products, and the two bonds are the images of those beginning at sites $0$ and
-    $1$, which commute by Lemma~\ref{thm:mpdo_physical_adjacent_bonds_comm}.
+\begin{proof}\leanok
+    Embed Lemma~\ref{thm:mpdo_physical_adjacent_bonds_comm} into the cyclic three-site window at $i$.
 \end{proof}
 
 \begin{lemma}[Commutativity of the crossed two-site translates]
@@ -318,20 +305,14 @@
     $B_{01}B_{10}=B_{10}B_{01}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_physical_two_site_translation_identities}
-    For fixed sectors $(k,h)$, regroup the two physical sites as
-    $(L_k\otimes R_h)\otimes(R_k\otimes L_h)$. The translate in the order $(0,1)$ is
-    $\Id_{L_k\otimes R_h}\otimes\eta_{k,h}$, and that in the order $(1,0)$ is
-    $\eta_{h,k}^{\mathrm{op}}\otimes\Id_{R_k\otimes L_h}$, where
-    $\eta_{h,k}^{\mathrm{op}}$ is the same matrix after exchanging the factors $R_h$
-    and $L_k$. They act on complementary factors, the two bonds of the ring
+    For sectors $(k,h)$ regroup the sites as $(L_k\otimes R_h)\otimes(R_k\otimes L_h)$. The translates are
+    $\Id_{L_k\otimes R_h}\otimes\eta_{k,h}$ and $\eta_{h,k}^{\mathrm{op}}\otimes\Id_{R_k\otimes L_h}$, with $R_h$ and
+    $L_k$ exchanged in $\eta_{h,k}^{\mathrm{op}}$: the two bonds of
     \begin{tnmath}
         \[ \tn[trace]{ l_k & r_k & l_h & r_h }. \]
     \end{tnmath}
-    Take the direct sum over $(k,h)$ and conjugate by the two-fold physical
-    coordinate unitary.
 \end{proof}
 
 \begin{lemma}[Disjoint physical bonds on periodic chains]
@@ -374,15 +355,11 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $N=2$ the two distinct translates commute by
-    Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. For $N\geq3$,
-    disjoint supports are
-    Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}. Otherwise the two
-    starting sites coincide or are cyclic neighbors by
-    Lemma~\ref{lem:two_site_cyclic_window_overlap_cases}, and neighbors are
-    Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}.
+\begin{proof}\leanok
+    For $N=2$ use Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. For $N\geq3$ two bonds are equal,
+    adjacent or disjoint (Lemma~\ref{lem:two_site_cyclic_window_overlap_cases}); use
+    Lemmas~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}
+    and~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}.
 \end{proof}
 
 \begin{lemma}[Exact product of physical-sector bonds]
@@ -398,18 +375,15 @@
     \[ \rho_N =B_0B_1\cdots B_{N-1}. \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For a fixed cyclic sector sequence, the virtual indices join the right tensor at
-    site $i$ to the left tensor at site $i+1$:
+\begin{proof}\leanok
+    For a fixed cyclic sector sequence
     \begin{tnmath}
         \[ \tn[trace, gap=1.3]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
             = \bigotimes_{i=0}^{N-1}\;\tn{ r_{k_i} & l_{k_{i+1}} }
             = \bigotimes_{i=0}^{N-1}\eta_{k_i,k_{i+1}}. \]
     \end{tnmath}
-    The translated sector bonds give the same ordered product. Conjugate by the
-    tensor power of the one-site coordinate unitary. For $N=2$, the two factors are
-    the ordinary and the crossed bond.
+    This is the ordered product of the sector bonds, for $N=2$ the ordinary and the crossed one. Conjugate
+    by the coordinate unitaries.
 \end{proof}
 
 \begin{lemma}[Unit scalar in the physical-sector product]

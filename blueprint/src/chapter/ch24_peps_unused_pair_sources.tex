@@ -35,14 +35,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At each endpoint, apply the unit-multiplication isometry
-    $\lambda_{\mathcal K}:\mathbb C\otimes\mathcal K\to\mathcal K$,
-    $\lambda_{\mathcal K}(1\otimes x)=x$, as a local map at that endpoint;
-    here $\mathcal K$ is the memory of the registers following it. The two removals give
-    $\lambda_{\mathcal K}\lambda_{\mathbb C\otimes\mathcal K}
-        \bigl(1\otimes(1\otimes x)\bigr)=x$
-    for every $x\in\mathcal K$, in particular for
-    $x=P_{S,\mathcal H}(y)$ with $y\in\mathcal H$.
+    Apply at each endpoint the local isometry $\lambda_{\mathcal K}(1\otimes x)=x$, with $\mathcal K$ the
+    memory of the following registers. Then
+    $\lambda_{\mathcal K}\lambda_{\mathbb C\otimes\mathcal K}\bigl(1\otimes(1\otimes x)\bigr)=x$ for
+    $x=P_{S,\mathcal H}(y)$.
 \end{proof}
 
 \begin{lemma}[A source on every pair]
@@ -69,8 +65,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_remove_unit_pair_source}
-    Let $U$ consist of the trivial sources, with either endpoint order, on the unordered pairs of distinct parties that are absent from
-    $S$. Lemma~\ref{thm:peps_remove_unit_pair_source} removes them one after the other.
+    Let $U$ consist of trivial sources on the unordered pairs absent from $S$, and remove them one by one
+    with Lemma~\ref{thm:peps_remove_unit_pair_source}.
 \end{proof}
 
 \begin{lemma}[Local factorization with every pair present]
@@ -105,10 +101,7 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_grouped_sources,thm:peps_complete_pair_sources,thm:peps_party_factorization}
-    Prepare the sources of $F$ first:
-    $F=V\circ P_{S,\mathcal H_{\rm in}}$, with $V$ allowed and containing
-    no sources. Complete $S$ to $T$ by
-    Lemma~\ref{thm:peps_complete_pair_sources}. The removal of
-    the added sources, followed by $V$, contains no sources. Collect its local maps by party using
-    Lemma~\ref{thm:peps_party_factorization}.
+    Write $F=V\circ P_{S,\mathcal H_{\rm in}}$ with $V$ allowed and without sources, and complete $S$ to
+    $T$ by Lemma~\ref{thm:peps_complete_pair_sources}. Removing the added sources and applying $V$ uses
+    local maps only; collect them by party with Lemma~\ref{thm:peps_party_factorization}.
 \end{proof}

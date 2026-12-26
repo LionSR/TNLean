@@ -121,10 +121,8 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
 \end{lemma}
 
 \begin{proof}\leanok
-    Each of the $N$ middle sites contributes one factor of $\mu$. For
-    $u=\mu\Id$, unitality makes the ordinary transfer map fix $\Id$, and $\tr\Lambda=1$. If a unit-modulus
-    scalar twist fixes a nonzero matrix, that matrix is an untwisted
-    eigenmatrix of eigenvalue $\mu^{-1}$, and purity gives $\mu^{-1}=1$.
+    Each middle site gives a factor $\mu$, and $\E_A(\Id)=\Id$, $\tr\Lambda=1$. A matrix fixed under a scalar twist is an eigenmatrix of
+    $\E_A$ for $\mu^{-1}$, so $\mu=1$ by purity.
 \end{proof}
 
 \begin{lemma}[Twisted spectral-radius bound and peripheral rigidity]
@@ -150,16 +148,10 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:canonical_fixed_space_irreducible} the faithful stationary density and the one-dimensional fixed space
-    give irreducibility.
-    Lemma~\ref{thm:irreducible_twisted_spectral_radius} bounds the spectral
-    radius by one and characterizes equality by the virtual covariance
-    equation, which in the physical eigenbasis is
-    (\ref{eq:pgwsvc08_lemma1_condition}) by
-    Lemma~\ref{lem:physical_eigenbasis_intertwining}. Since the untwisted
-    map has only the peripheral eigenvalue $1$, the peripheral eigenvalue
-    and eigendirection of the twisted map are unique if they exist,
-    by Lemma~\ref{thm:twisted_peripheral_eigendirection_unique}.
+    As $\E_A$ is irreducible (Lemma~\ref{lem:canonical_fixed_space_irreducible}),
+    Lemma~\ref{thm:irreducible_twisted_spectral_radius} gives the bound, with equality exactly for covariance, which is
+    (\ref{eq:pgwsvc08_lemma1_condition}) by Lemma~\ref{lem:physical_eigenbasis_intertwining}. As $1$ is the only peripheral eigenvalue of
+    $\E_A$, Lemma~\ref{thm:twisted_peripheral_eigendirection_unique} gives the last claim.
 \end{proof}
 
 \begin{remark}[The failure of phase removal]
@@ -214,13 +206,8 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_string_peripheral_letter_criterion,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
-    At a fixed unitary $u$, physical endpoints have positive limiting
-    string magnitude exactly when there are $V$, $|\mu|=1$, and $n,m$
-    with $\E_u(V)=\mu V$ and a nonzero displayed trace coefficient:
-    peripheral rigidity excludes spectral radius below one, and the physical endpoint selection rule gives the rest. The
-    rescaled unitary $u_0=\mu^{-1}u$ is nonscalar, and it fixes $V\neq0$.
-    Conversely a fixed eigenmatrix is a peripheral eigenmatrix with
-    $\mu=1$.
+    By peripheral rigidity and the endpoint selection rule, $u$ has string order exactly when $\E_u(V)=\mu V$, $|\mu|=1$, with a nonzero
+    trace coefficient, for some $V,n,m$. Then the nonscalar $u_0=\mu^{-1}u$ fixes $V\neq0$. Conversely take $\mu=1$.
 \end{proof}
 
 \input{chapter/ch12_symmetry_stationary_physical_density}
@@ -244,31 +231,19 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     Scalar unitaries are included in this fixed-$u$ statement.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:canonical_fixed_space_irreducible,thm:irreducible_twisted_spectral_radius,thm:boundary_state_invariant_of_virtual_unitary,thm:stationary_density_purity,thm:stationary_density_overlap,thm:stationary_density_covariance}
-    By Lemma~\ref{lem:canonical_fixed_space_irreducible}, $\E_A$ is irreducible.
-    If $\rho(\E_u)=1$, Lemma~\ref{thm:irreducible_twisted_spectral_radius}
-    gives a unitary $V$ and a phase $\mu$ with
-    $B_i=\sum_j u_{ij}A_j=\mu VA_iV^\dagger$, and
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives
-    $V^\dagger\Lambda V=\Lambda$.
-    Lemma~\ref{thm:stationary_density_covariance} now proves the
-    invariance.
+    $\E_A$ is irreducible by Lemma~\ref{lem:canonical_fixed_space_irreducible}. If $\rho(\E_u)=1$,
+    Lemma~\ref{thm:irreducible_twisted_spectral_radius} gives a unitary $V$ and $|\mu|=1$ with $B_i=\sum_j u_{ij}A_j=\mu VA_iV^\dagger$, and $V^\dagger\Lambda V=\Lambda$
+    by Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary}; apply Lemma~\ref{thm:stationary_density_covariance}.
 
-    Conversely, invariance gives $\varrho_N(B,\Lambda)=\varrho_N(A,\Lambda)$.
-    The mixed map is the twisted transfer map,
+    Conversely, let $\varrho_N(B,\Lambda)=\varrho_N(A,\Lambda)$. With
     \begin{tnmath}
         \[ \E_{BA}(X) = \tn{ B & X) \\ \bar A & } = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } = \E_u(X) \]
     \end{tnmath}
-    Hence (\ref{eq:stationary_density_purity}) and
-    (\ref{eq:stationary_density_overlap}) give
-    $D^{-2}\leq\tr(\varrho_N^2)=\tr(KG_NKG_N^\dagger)$.
-    If $\rho(\E_u)<1$, its powers tend to zero, hence
-    $G_N\to0$ by (\ref{eq:stationary_density_mixed_gram}), against
-    this bound. By
-    Lemma~\ref{thm:irreducible_twisted_spectral_radius},
-    $\rho(\E_u)=1$.
+    (\ref{eq:stationary_density_purity}) and (\ref{eq:stationary_density_overlap}) give
+    $D^{-2}\leq\tr(\varrho_N^2)=\tr(KG_NKG_N^\dagger)$. If $\rho(\E_u)<1$, then $G_N\to0$ by (\ref{eq:stationary_density_mixed_gram}), a
+    contradiction.
 \end{proof}
 
 \begin{definition}[Virtual local covariance with boundary invariance]\label{def:local_symmetry}
@@ -400,17 +375,11 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     $|\lambda| \le 1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer}
-    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer} and
-    (\ref{eq:symmetry_twisted_mixed_transfer}), $\E_u=F_{A,B_u}$, where $B_u$ is a unitary mixing of the Kraus operators
-    of $A$, so both are unital.
-    Hence the completely positive map with Kraus operators $A^i\oplus B_u^i$
-    is unital, and by the Russo--Dye theorem it is a contraction for the
-    operator norm. It sends the block matrix with the single block $X$ in the
-    upper right corner to the one with the block $\E_u(X)=\lambda X$ there.
-    Since $X\neq0$, $|\lambda|\le1$.
+    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer} and (\ref{eq:symmetry_twisted_mixed_transfer}) $\E_u=F_{A,B_u}$ with $A$ and
+    $B_u$ unital. So the completely positive map with Kraus operators $A^i\oplus B_u^i$ is unital, hence a contraction (Russo--Dye), and
+    takes the upper right block $X$ to $\lambda X$.
 \end{proof}
 
 \begin{lemma}[Modulus-one twisted eigenvalue implies gauge-phase equivalence]%
@@ -429,21 +398,16 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     gauge-phase equivalent to the companion tensor $B_u$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer,
         thm:modulus_one_gauge_irr_tp}
-    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, $\E_u=F_{A,B_u}$.
-    The transfer maps of $A$ and $B_u$ coincide by unitary mixing, so the adjoint families
-    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and trace-preserving. Read from the
-    left, the network
+    As $\E_u=F_{A,B_u}$ (Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}) and $\E_A=\E_{B_u}$, the adjoint families are irreducible and
+    trace-preserving. By
     \begin{tnmath}
         \[ \operatorname{tr}\bigl(Y\,\E_u(X)\bigr) = \tn{ (Y & A & X) \\ & \bar B_u & } \]
     \end{tnmath}
-    applies their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$, the transpose
-    of $\E_u$, so $\lambda$ is also an eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} gives
-    gauge-phase equivalence of the adjoint families, and taking adjoints gives
-    the claim for $A$ and $B_u$.
+    $\lambda$ is an eigenvalue of their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$. Apply
+    Lemma~\ref{thm:modulus_one_gauge_irr_tp} and take adjoints.
 \end{proof}
 
 \begin{lemma}[Gauge-phase equivalence with the companion tensor yields a virtual unitary]%
@@ -462,16 +426,11 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:unital_irreducible_unitary_gauge}
-    Since $u$ is unitary, $\E_{B_u}=\E_A$, which is unital and irreducible.
-    Lemma~\ref{lem:unital_irreducible_unitary_gauge}
-    therefore gives a unitary $U$ and a scalar $\zeta$ of modulus one with
-    $B_u^i=\zeta UA^iU^\dagger$ for every $i$. As $A^i=\sum_ju_{ij}B_u^j$, this
-    reads $A^i=\zeta U\bigl(\sum_ju_{ij}A^j\bigr)U^\dagger$, which is
-    (\ref{eq:symmetry_phased_covariance}) with $V=U^\dagger$ and
-    $\mu=\zeta^{-1}$.
+    As $\E_{B_u}=\E_A$ is unital and irreducible, Lemma~\ref{lem:unital_irreducible_unitary_gauge} gives
+    $B_u^i=\zeta UA^iU^\dagger$ with $U$ unitary and $|\zeta|=1$. So
+    $A^i=\sum_ju_{ij}B_u^j=\zeta U\bigl(\sum_ju_{ij}A^j\bigr)U^\dagger$; take $V=U^\dagger$ and $\mu=\zeta^{-1}$.
 \end{proof}
 
 \begin{lemma}[Virtual unitary gives a twisted-transfer eigenmatrix]%
@@ -516,11 +475,8 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By unitarity of $u$ and relation (\ref{eq:symmetry_boundary_covariance}),
-    $Q:=V\Lambda V^\dagger$ is another positive fixed point of the adjoint
-    transfer map:
+\begin{proof}\leanok
+    By unitarity of $u$ and (\ref{eq:symmetry_boundary_covariance}) $Q:=V\Lambda V^\dagger$ is a fixed point:
     \begin{tnmath}
         \begin{align*}
             \tn{ (Q & A \\ & \bar A } & = \tn{ (Q : tall=4 & A \\ & u \\ & u^\dagger \\ & \bar A }
@@ -529,9 +485,7 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
                 = \tn{ (Q \\ }
         \end{align*}
     \end{tnmath}
-    It has the same trace as $\Lambda$, so $Q=\Lambda$ by uniqueness of the
-    positive fixed point up to scaling, which is
-    (\ref{eq:symmetry_boundary_invariance}).
+    It is positive with the trace of $\Lambda$, so $Q=\Lambda$ by uniqueness.
 \end{proof}
 
 \begin{lemma}[Virtual local covariance implies virtual-boundary nondecay]%
@@ -578,16 +532,11 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
 
 \begin{proof}\leanok
     \uses{thm:twisted_transfer_spectral_radius_le_one,thm:twisted_transfer_modulus_one_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary,thm:twisted_transfer_eigen_of_virtual_unitary}
-    In finite dimensions the spectral radius is attained at an eigenvalue,
-    and Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} bounds it.
-    If its modulus is one,
-    Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} gives a
-    gauge-phase equivalence with the companion tensor, from which
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} extracts $V$ and
-    $\mu$, and Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary}
-    gives boundary invariance. Conversely, covariance gives
-    $\E_u(V)=\mu V$ by
-    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary}.
+    Eigenvalues have modulus at most one (Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one}). Modulus one gives a gauge-phase
+    equivalence with the companion tensor (Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase}), hence $V$ and $\mu$
+    (Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase}) and boundary invariance
+    (Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary}). Conversely $\E_u(V)=\mu V$
+    (Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary}).
 \end{proof}
 
 \begin{lemma}[Virtual-boundary nondecay forces twisted spectral radius one]%
@@ -711,19 +660,12 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     $\E_A^*(\Lambda)=\Lambda$. Then $(A,\Lambda)$ is pure canonical if and
     only if $A$ is normal in the sense of Definition~\ref{def:normal}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_block_order_pure_canonical,thm:block_injectivity_adjoint_reverse,thm:normalized_normal_strongly_irreducible}
-    Lemma~\ref{thm:physical_block_order_pure_canonical} proves the forward
-    implication. Conversely, if $A$ is normal, then the adjoint family
-    $B^i=(A^i)^\dagger$ is normal by
-    Lemma~\ref{thm:block_injectivity_adjoint_reverse} and satisfies
-    $\sum_i(B^i)^\dagger B^i=\Id$ by unitality of $\E_A$.
-    Lemma~\ref{thm:normalized_normal_strongly_irreducible} yields
-    irreducibility and peripheral spectrum $\{1\}$ for $\E_B$, which transfer
-    under conjugate transposition to $\E_A$. A nonzero peripheral
-    eigenmatrix $X$ of $\E_A$ is therefore fixed by
-    an irreducible unital channel, hence $X\in\C\Id$.
+    Lemma~\ref{thm:physical_block_order_pure_canonical} is one direction. If $A$ is normal, so is $B^i=(A^i)^\dagger$
+    (Lemma~\ref{thm:block_injectivity_adjoint_reverse}), and $\sum_i(B^i)^\dagger B^i=\Id$. By
+    Lemma~\ref{thm:normalized_normal_strongly_irreducible} $\E_B$, hence $\E_A$, is irreducible with peripheral spectrum $\{1\}$, so
+    peripheral eigenmatrices are fixed and scalar.
 \end{proof}
 
 \begin{definition}[Finite-support and $D^2$-site Hermitian-product string order]
@@ -787,24 +729,16 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
               $S_N^{[p,q]}(x,y,u)\to 0$ as $N\to\infty$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_block_endpoints_exact,lem:pure_canonical_iff_normal,lem:boundary_string_order_tendsto_zero}
-    By duality,
-    $\tr[\Lambda\E_x^{[p]}(Z)]=\tr[(\E_x^{[p]})^\dagger(\Lambda)Z]$ for every
-    $Z\in\MN{D}$, where
+    By duality the left end of the correlator is
     \begin{tnmath}
         \[ (\E_x^{[p]})^\dagger(\Lambda) = \tn{ (\Lambda : tall=3 & A^{[p]} \\ & x \\ & \bar A^{[p]} } \]
     \end{tnmath}
-    is the left end of the correlator. With $\Lambda\Lambda^{-1}=\Id$ this is
-    (\ref{eq:symmetry_left_boundary_bridge}). Without invertibility, $S_N^{[p,q]}(x,y,u)$ is the functional
-    $R_N(u;(\E_x^{[p]})^\dagger(\Lambda),\E_y^{[q]}(\Id))$
-    for the boundary matrix $\Id$ in place of $\Lambda$, and
-    Lemma~\ref{lem:boundary_string_order_tendsto_zero} gives decay to zero
-    if $\rho(\E_u)<1$. For the second claim, Lemma~\ref{lem:pure_canonical_iff_normal} supplies
-    normality, Lemma~\ref{thm:physical_block_endpoints_exact} supplies $x$ on
-    $D^2$ sites with $\tr[\Lambda\E_x^{[D^2]}(Z)]=\tr(\Lambda XZ)$ for all
-    $Z$, and nondegeneracy of the trace pairing gives
+    and $\Lambda\Lambda^{-1}=\Id$ gives (\ref{eq:symmetry_left_boundary_bridge}). In general
+    $S_N^{[p,q]}(x,y,u)=R_N(u;(\E_x^{[p]})^\dagger(\Lambda),\E_y^{[q]}(\Id))$ with $\Id$ in place of $\Lambda$, which gives~(3)
+    (Lemma~\ref{lem:boundary_string_order_tendsto_zero}). For~(2) $A$ is normal (Lemma~\ref{lem:pure_canonical_iff_normal}), so
+    $\tr[\Lambda\E_x^{[D^2]}(Z)]=\tr(\Lambda XZ)$ for some $x$ and all $Z$ (Lemma~\ref{thm:physical_block_endpoints_exact}), that is,
     $(\E_x^{[D^2]})^\dagger(\Lambda)=\Lambda X$.
 \end{proof}
 
@@ -839,17 +773,12 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
         \item there exist $X,Y\in\MN{D}$ with $R_N(u;X,Y)\not\to 0$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:twisted_transfer_vector_phase_limit,lem:pgwsvc08_twisted_spectral_radius,lem:boundary_string_order_tendsto_zero,lem:has_string_order_of_local_symmetry}
-    Apply $Z\mapsto\tr(\Lambda XZ)$ to the limit of
-    Lemma~\ref{lem:twisted_transfer_vector_phase_limit} and take norms
-    for (\ref{eq:symmetry_virtual_boundary_limit}). If
-    $c\le|R_N(u;X,Y)|$ with $c>0$, then $\rho(\E_u)=1$ by
-    Lemmas~\ref{lem:boundary_string_order_tendsto_zero} and~\ref{lem:pgwsvc08_twisted_spectral_radius}, which also
-    give $(V,\mu)$, and the limit of
-    (\ref{eq:symmetry_virtual_boundary_limit}) is at least $c$. This gives $(1)\Rightarrow(2)$, and $(2)\Rightarrow(3)$
-    is uniqueness of limits. If $(3)$ holds, then again $\rho(\E_u)=1$ and
+    For (\ref{eq:symmetry_virtual_boundary_limit}) apply $Z\mapsto\tr(\Lambda XZ)$ to
+    Lemma~\ref{lem:twisted_transfer_vector_phase_limit}. If $0<c\le|R_N(u;X,Y)|$, then
+    Lemmas~\ref{lem:boundary_string_order_tendsto_zero} and~\ref{lem:pgwsvc08_twisted_spectral_radius} give $\rho(\E_u)=1$ and
+    $(V,\mu)$, and the limit is at least $c$. If $(3)$ holds, again $\rho(\E_u)=1$, and
     Lemma~\ref{lem:has_string_order_of_local_symmetry} gives $(1)$.
 \end{proof}
 
@@ -892,32 +821,21 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
               \end{tnmath}
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgwsvc08_twisted_spectral_radius,thm:physical_block_order_pure_canonical,lem:physical_block_left_boundary_bridge,lem:has_string_order_of_local_symmetry,lem:boundary_string_order_tendsto_zero,thm:pgwsvc08_physical_symmetry,thm:twisted_transfer_eigen_of_virtual_unitary}
-    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} gives $\rho(\E_u)\le 1$
-    and $(5)\Leftrightarrow(4)$, while
-    Lemma~\ref{thm:pgwsvc08_physical_symmetry} gives $(6)\Leftrightarrow(5)$.
-    If $\rho(\E_u)=1$, then
-    Lemma~\ref{thm:physical_block_order_pure_canonical} produces $D^2$-site
-    Hermitian product endpoints $x=\bigotimes_j x_j$, $y=\bigotimes_j y_j$
-    with, for $q=D^2$,
+    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} gives $\rho(\E_u)\le 1$ and $(5)\Leftrightarrow(4)$, and
+    Lemma~\ref{thm:pgwsvc08_physical_symmetry} $(6)\Leftrightarrow(5)$. If $\rho(\E_u)=1$, the endpoints of
+    Lemma~\ref{thm:physical_block_order_pure_canonical} have, with $q=D^2$,
     \begin{tnmath}
         \[ \bigl|S_N^{[q,q]}(x,y,u)\bigr| \longrightarrow
             \Biggl|\,\tn{ (\Lambda : tall=3 & V^\dagger & A^{[q]} & ) : tall=3 \\ & & y & \\ & - & \bar A^{[q]} & }\,\Biggr|\;
             \Biggl|\,\tn{ (\Lambda : tall=3 & A^{[q]} & V) : tall=3 \\ & x & \\ & \bar A^{[q]} & }\,\Biggr| > 0, \]
     \end{tnmath}
-    which gives $(5)\Rightarrow(2)\Rightarrow(3)$. Conversely, if
-    $\rho(\E_u)<1$, every $S_N^{[p,q]}(x,y,u)$ and every
-    $R_N(u;X,Y)$ tends to $0$ by Lemmas~\ref{lem:physical_block_left_boundary_bridge}
-    and~\ref{lem:boundary_string_order_tendsto_zero}, so $(3)\Rightarrow(5)$
-    and $(1)\Rightarrow(5)$. Finally,
-    Lemma~\ref{lem:has_string_order_of_local_symmetry} gives
-    $(4)\Rightarrow(1)$, and
-    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} with
-    $\rho(\E_u)\le 1$ identifies $\rho(\E_u)=1$ with
-    (\ref{eq:symmetry_fixed_twist_peripheral_eigen}) for a nonzero or
-    unitary $V$.
+    so $(5)\Rightarrow(2)\Rightarrow(3)$. If $\rho(\E_u)<1$, all $S_N^{[p,q]}(x,y,u)$ and $R_N(u;X,Y)$ tend to $0$
+    (Lemmas~\ref{lem:physical_block_left_boundary_bridge}, \ref{lem:boundary_string_order_tendsto_zero}), so $(3)\Rightarrow(5)$ and
+    $(1)\Rightarrow(5)$. Lemma~\ref{lem:has_string_order_of_local_symmetry} gives $(4)\Rightarrow(1)$. By
+    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} and $\rho(\E_u)\le1$, $\rho(\E_u)=1$ is equivalent to
+    (\ref{eq:symmetry_fixed_twist_peripheral_eigen}).
 \end{proof}
 
 \begin{theorem}[Projective $D^2$-site string order and local symmetry equivalence]
@@ -954,17 +872,11 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
                   =\varrho_N(A,\Lambda)$ for all $N\in\N$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pure_canonical_string_order_tfae,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
-    For each fixed unitary $u\notin\C\Id$,
-    Theorem~\ref{thm:pure_canonical_string_order_tfae} gives the pointwise
-    equivalence of clauses~(1), (2), (3), (5), and~(6). Clearly
-    $(4)\Rightarrow(5)$ with $\mu=1$. Conversely, for $(u,V,\mu)$ in
-    clause~(5), the unitary (Lemma~\ref{lem:physical_string_endpoint_pairing})
-    $u_0=\mu^{-1}u$ is not scalar, and by Lemma~\ref{lem:physical_string_scalar_phases}
-    $\E_{u_0}(V)=\mu^{-1}\E_u(V)=V$, which is
-    (\ref{eq:symmetry_projective_block_fixed}).
+    For fixed $u$ Theorem~\ref{thm:pure_canonical_string_order_tfae} gives the equivalence of (1), (2), (3), (5), (6), and
+    $(4)\Rightarrow(5)$ with $\mu=1$. For $(u,V,\mu)$ as in~(5) the unitary (Lemma~\ref{lem:physical_string_endpoint_pairing})
+    $u_0=\mu^{-1}u$ is not scalar, and $\E_{u_0}(V)=\mu^{-1}\E_u(V)=V$ by Lemma~\ref{lem:physical_string_scalar_phases}.
 \end{proof}
 
 \begin{lemma}[String-order universality for pure canonical and normal symmetric tensors]
@@ -985,19 +897,12 @@ canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     $\E_A(\Id)=\Id$ and a positive definite $\Lambda$ satisfying $\tr\Lambda=1$
     and $\E_A^\dagger(\Lambda)=\Lambda$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_string_spectral_alternatives,thm:periodic_string_normalization,thm:pure_canonical_string_order_tfae,lem:pure_canonical_iff_normal}
-    For each sufficiently large $L$ the vector $\Phi_L(A)$ is not zero
-    (Lemma~\ref{thm:periodic_string_normalization}), and the
-    normalized full-ring expectation satisfies
-    $|\langle u^{\otimes L}\rangle_L|=|c_L|=1$. This excludes the
-    case $\rho(\E_u)<1$ of
-    Lemma~\ref{thm:periodic_string_spectral_alternatives}, so
-    $\rho(\E_u)=1$. With $c_L=1$ for $u=U(g)$,
-    Theorem~\ref{thm:pure_canonical_string_order_tfae} gives virtual-boundary
-    nondecay at every $g\in G$, and Lemma~\ref{lem:pure_canonical_iff_normal}
-    specializes this to normal canonical tensors.
+    For large $L$, $\Phi_L(A)\neq0$ (Lemma~\ref{thm:periodic_string_normalization}) and
+    $|\langle u^{\otimes L}\rangle_L|=|c_L|=1$, which excludes $\rho(\E_u)<1$ in
+    Lemma~\ref{thm:periodic_string_spectral_alternatives}. With $c_L=1$, Theorem~\ref{thm:pure_canonical_string_order_tfae} applies at
+    every $g$; for normal tensors use Lemma~\ref{lem:pure_canonical_iff_normal}.
 \end{proof}
 
 \input{chapter/ch12_symmetry_string_order_continuous}

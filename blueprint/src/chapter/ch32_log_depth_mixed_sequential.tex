@@ -73,13 +73,10 @@
     $D^2$, and each site map $Q_p$ is an isometry from its inward bond
     to its outward bond and physical site. In particular, $E^\dagger E=\Id$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:seqanc_sweep_matrix_remainder,thm:seqanc_support_propagation,thm:ldp_sequential_factorization_general}
-    Decompose successively the initial row
-    $\sum_\alpha\bra{\alpha,\alpha}$ and the matrices $\Id_D\otimes A_p^i$,
-    and restrict the remainder to its nonzero rows. A product of isometric
-    sites is an isometry.
+    Decompose successively the row $\sum_\alpha\bra{\alpha,\alpha}$ and the matrices $\Id_D\otimes A_p^i$, and
+    restrict the remainder to its nonzero rows.
 \end{proof}
 
 \begin{definition}[Mixed sequential factorization]
@@ -143,13 +140,10 @@
     factorization then holds on the support
     (Lemma~\ref{thm:ldp_mixed_polar_support}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_mixed_sequential_general,thm:ldp_central_coefficients,thm:ldpolar_tensor_injective,lem:ldp_sequential_factorization_first_inputs}
-    By Lemma~\ref{thm:ldpolar_tensor_injective}, $V^\dagger V=\Id$.
-    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} expresses
-    $V=BP^{-1}$ in the matrix-product coefficients of the given chain.
-    Split at the chosen site, these are the coefficients
-    (\ref{eq:ldp_central_coefficients}) with $G=P^{-1}$. Apply
+    By Lemma~\ref{thm:ldpolar_tensor_injective}, $V^\dagger V=\Id$. By
+    Lemma~\ref{lem:ldp_sequential_factorization_first_inputs} the entries of $V=BP^{-1}$, split at the chosen
+    site, are (\ref{eq:ldp_central_coefficients}) with $G=P^{-1}$. Apply
     Lemma~\ref{thm:ldp_mixed_sequential_general}.
 \end{proof}

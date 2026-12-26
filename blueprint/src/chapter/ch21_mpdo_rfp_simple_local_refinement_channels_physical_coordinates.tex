@@ -332,12 +332,8 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_squared_map_cptp,thm:mpdo_physical_t_squared_closure_identity,thm:mpdo_physical_s_squared_map_cptp,thm:mpdo_physical_s_squared_closure_identity,thm:mpdo_one_site_closure_two_site_blocking,thm:mpdo_two_site_closure_two_site_blocking}
-    In these identifications the one-site and two-site closures of
-    $\widehat{\mathcal K}^{[2]}$ are
-    $\widehat{\mathcal K}_2(X)$ and $\widehat{\mathcal K}_4(X)$, and conjugation by a
-    permutation preserves complete positivity and trace. The equations of
-    Definition~\ref{def:is_rfp_via_ts} are
-    Lemmas~\ref{thm:mpdo_physical_t_squared_closure_identity}
+    The one-site and two-site closures of $\widehat{\mathcal K}^{[2]}$ are $\widehat{\mathcal K}_2(X)$ and
+    $\widehat{\mathcal K}_4(X)$. Apply Lemmas~\ref{thm:mpdo_physical_t_squared_closure_identity}
     and~\ref{thm:mpdo_physical_s_squared_closure_identity}.
 \end{proof}
 
@@ -381,10 +377,8 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{thm:mpdo_blocked_sector_coordinate_tensor_is_rfp_via_ts}
-    Conjugate the two channels for $\widehat{\mathcal K}^{[2]}$ by the two-site and
-    four-site tensor powers of the physical isometry, as in
-    (\ref{eq:mpdo_physical_isometry_transport}). This preserves complete positivity
-    and trace and carries the two fixed-point equations back to $\mathcal K^{[2]}$.
+    Conjugate the channels for $\widehat{\mathcal K}^{[2]}$ by the two-site and four-site powers of the physical
+    isometry, as in (\ref{eq:mpdo_physical_isometry_transport}).
 \end{proof}
 
 % **False source result; proof-path drift:** Positivity, SAL, and literal ZCL
@@ -463,11 +457,8 @@ $\widehat{\mathcal K}^{[2]}$
 \end{lemma}
 
 \begin{proof}\leanok
-    Apply Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to
-    the block sum indexed by the individual copies $(j,q)$. For fixed $j$ all copy
-    weights are equal, and their $N$-th power is absorbed into the word of
-    $\mathcal K_j$. The closure is linear in the boundary, so the sum over $q$ acts
-    on the diagonal blocks.
+    Apply Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to the copies $(j,q)$; the common weight
+    is absorbed into $\mathcal K_j$, and by linearity the sum over $q$ goes into the boundary.
 \end{proof}
 
 \begin{lemma}[Channels on orthogonal sectors]
@@ -487,11 +478,9 @@ $\widehat{\mathcal K}^{[2]}$
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $p_0=\Id-\sum_sp_s$, let $\rho$ be a density matrix on $H'$, and put
+    For $p_0=\Id-\sum_sp_s$ and a density matrix $\rho$ on $H'$ let
     \[ E(Z)=\tr(p_0Zp_0)\,\rho+\sum_sF_s(p_sZp_s). \]
-    The projections $p_0$ and $p_s$ resolve the identity, so $E$ is
-    trace-preserving and completely positive. For $Z=\sum_tc_t$ orthogonality
-    gives $p_sZ=p_sc_s=c_s$, hence $p_0Z=0$ and $p_sZp_s=c_s$.
+    For $Z=\sum_tc_t$ orthogonality gives $p_sZp_s=c_s$ and $p_0Z=0$.
 \end{proof}
 
 \begin{lemma}[Fixed points on orthogonal sectors]
@@ -516,14 +505,8 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{thm:channels_on_orthogonal_sectors}
-    A closure of $K_s$ on one site is a linear combination of the matrices
-    $K_s[\beta,\alpha]$, and a closure on two sites is a linear combination of
-    $K_s[\beta,\gamma]\otimes K_s[\gamma,\alpha]$. They are therefore supported on
-    $P_s$ and on $P_s\otimes\Id$. Applying
-    Lemma~\ref{thm:channels_on_orthogonal_sectors} to the two families of
-    projections and to the refinement and coarse-graining channels of the $K_s$ gives
-    the two channels for $M$. If the physical space is zero, there is nothing to
-    prove.
+    The closures of $K_s$ on one and two sites are supported on $P_s$ and $P_s\otimes\Id$. Apply
+    Lemma~\ref{thm:channels_on_orthogonal_sectors} to these projections and the channels of the $K_s$.
 \end{proof}
 
 \begin{lemma}[Conditional composition of absorbed BNT channels]
@@ -555,14 +538,9 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{thm:mpdo_absorbed_representative_boundary_decomposition,thm:rfp_via_ts_orthogonal_sectors}
-    The closures of $K^{[2]}$ on one and two blocked sites are the closures of $K$
-    on two and four sites. By
-    Lemma~\ref{thm:mpdo_absorbed_representative_boundary_decomposition} they are
-    sums over $s$ of the closures of $\mathcal K_s^{[2]}$, with the same boundaries
-    at both lengths. The matrices $\mathcal K_s^{[2]}[\beta,\alpha]
-        =\sum_\gamma\mathcal K_s[\beta,\gamma]\otimes\mathcal K_s[\gamma,\alpha]$
-    are supported on the pairwise orthogonal projections $P_s\otimes\Id$, so
-    Lemma~\ref{thm:rfp_via_ts_orthogonal_sectors} applies.
+    By Lemma~\ref{thm:mpdo_absorbed_representative_boundary_decomposition} the closures of $K^{[2]}$ are the sums
+    of those of the $\mathcal K_s^{[2]}$, with the same boundaries at both lengths. As these are supported on
+    the orthogonal $P_s\otimes\Id$, Lemma~\ref{thm:rfp_via_ts_orthogonal_sectors} applies.
 \end{proof}
 
 % This conditional theorem assumes the per-representative trace
@@ -601,15 +579,10 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{cor:mpdo_common_weight_bnt_layer_supports,thm:mpdo_blocked_original_tensor_is_rfp_via_ts,thm:mpdo_absorbed_bnt_channel_support_completion}
-    Positivity of the neighboring operators makes every absorbed
-    representative generate positive semidefinite periodic operators, and
-    one-site spanning makes it injective. With the unstarred layer
-    identities, Corollary~\ref{cor:mpdo_common_weight_bnt_layer_supports}
-    gives pairwise orthogonal two-sided physical supports.
-    Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts} gives a channel pair
-    for each blocked representative, and
-    Lemma~\ref{thm:mpdo_absorbed_bnt_channel_support_completion} combines them. In
-    the single-sector case take $a^s=b^s=1$.
+    The $\mathcal K_s$ generate positive periodic operators and are injective by one-site spanning, so
+    Corollary~\ref{cor:mpdo_common_weight_bnt_layer_supports} gives orthogonal two-sided supports. Combine the
+    channels of Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts} by
+    Lemma~\ref{thm:mpdo_absorbed_bnt_channel_support_completion}. For a single sector $a^s=b^s=1$.
 \end{proof}
 
 \begin{definition}[Sitewise support completion of an adjoint map]
@@ -650,11 +623,9 @@ $\widehat{\mathcal K}^{[2]}$
 \end{lemma}
 
 \begin{proof}\leanok
-    The first term of (\ref{eq:mpdo_sitewise_physical_recovery}) has trace
-    $\tr(P_NY)$, and the second is completely positive with trace
-    $\tr((I-P_N)Y)$. For $Y=W_NZW_N^\dagger$ the second term vanishes, and
-    $W_N^\dagger W_N=I$ gives (\ref{eq:mpdo_sitewise_physical_recovery_inverse}).
-    A sitewise physical change sends every $N$-site closure to
+    In (\ref{eq:mpdo_sitewise_physical_recovery}) the first term has trace $\tr(P_NY)$, the second is completely
+    positive with trace $\tr((I-P_N)Y)$ and vanishes for $Y=W_NZW_N^\dagger$, so $W_N^\dagger W_N=I$ gives
+    (\ref{eq:mpdo_sitewise_physical_recovery_inverse}). Finally
     \begin{tnmath}
         \[ \tn[trace]{ \widetilde A & \cdots & \widetilde A & X }
             = \tn[trace]{ V & \cdots & V & \\ A & \cdots & A & X \\ V^\dagger & \cdots & V^\dagger & }
@@ -693,25 +664,19 @@ $\widehat{\mathcal K}^{[2]}$
 
 \begin{proof}\leanok
     \uses{lem:mpdo_sitewise_physical_recovery,thm:mpdo_neighboring_trace_obstruction_ambient_properties}
-    Let $A$ be the four-letter rank-one tensor underlying the ambient
-    construction, and choose the virtual boundary $X$ displayed in the
-    paper-gap note \cite{gap:cpsv16_prop_c15_blocking_channel_false}. The
-    physical closures are real diagonal matrices, and direct finite summation gives
+    For the tensor $A$ and the boundary $X$ of \cite{gap:cpsv16_prop_c15_blocking_channel_false}, whose
+    closures are real diagonal,
     \[
         \lVert\mathcal K_2^A(X)\rVert_1=\frac{337}{250},
         \qquad
         \lVert\mathcal K_3^A(X)\rVert_1
         =\lVert\mathcal K_4^A(X)\rVert_1=\frac{27}{20}.
     \]
-    A trace-preserving positive map contracts the trace norm on Hermitian
-    matrices, but the latter value exceeds the former by $1/500$. Hence the
-    two-to-three and two-to-four refinement maps do not exist for $A$.
+    Trace-preserving positive maps contract the trace norm of Hermitian matrices, so $A$ has no two-to-three
+    or two-to-four refinement map.
 
-    Let $V$ embed its four physical letters into the first four letters of the
-    ambient tensor, let $\widetilde A$ be the resulting embedded tensor, and let
-    $Y_X$ be the ambient virtual boundary supported on its obstruction block.
-    Moving the virtual gauge to the boundary, discarding the zero terminal
-    block, and applying the physical embedding give, for every $N$,
+    The tensor $K$ contains $A$, embedded by an isometry $V$ as $\widetilde A$: for the boundary $Y_X$ on its
+    block,
     \begin{align}
         \mathcal K_N^K(Y_X)
          & =\mathcal K_N^{\widetilde A}(X),
@@ -720,12 +685,9 @@ $\widehat{\mathcal K}^{[2]}$
          & =V^{\otimes N}\mathcal K_N^A(X)(V^{\otimes N})^\dagger.
         \label{eq:mpdo_counterexample_embedded_physical}
     \end{align}
-    By Lemma~\ref{lem:mpdo_sitewise_physical_recovery},
-    (\ref{eq:mpdo_counterexample_embedded_physical}) has a trace-preserving
-    completely positive left inverse, so a refinement map for the ambient tensor
-    would descend to one of the two forbidden maps. The refinement map of a
-    renormalization fixed point $K^{[2]}$ would be the forbidden two-to-four map
-    for $K$.
+    By Lemma~\ref{lem:mpdo_sitewise_physical_recovery} this embedding has a trace-preserving completely
+    positive left inverse, so a refinement map for $K$ would give one for $A$. If $K^{[2]}$ were a fixed
+    point, $K$ would have a two-to-four map.
 \end{proof}
 
 % Correct equation, not a figure: the cited source draws the two-to-three

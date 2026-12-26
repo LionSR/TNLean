@@ -100,11 +100,9 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     inverse of $\Lambda^{\otimes L}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On the blocked physical index of $L$ consecutive sites, $\Lambda^{\otimes L}$ is the Kronecker
-    lift of $\Lambda$, for which these identities are known. The inverse statements follow
-    from $\Lambda^{-1}\Lambda=\Lambda\Lambda^{-1}=\Id$.
+\begin{proof}\leanok
+    On the blocked index of $L$ sites, $\Lambda^{\otimes L}$ is the Kronecker lift of $\Lambda$, for which
+    these identities are known.
 \end{proof}
 
 \begin{lemma}[Word evaluation under a physical map]\label{thm:physical_rotation_word}
@@ -152,10 +150,8 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 
 \begin{proof}\leanok
     \uses{thm:physical_rotation_word,def:ground_space_map}
-    The boundary-map identity is (\ref{eq:physical_rotation_word}) with the boundary matrix $X$, and its range is
-    the boundary space, also in the Hilbert-space realization.
-    Multiplication and adjoints commute with tensor powers, so
-    $T_L^\dagger T_L=(E^\dagger E)^{\otimes L}=I$.
+    The first identity is (\ref{eq:physical_rotation_word}) with boundary matrix $X$. Products and adjoints
+    commute with tensor powers, so $T_L^\dagger T_L=(E^\dagger E)^{\otimes L}=I$.
 \end{proof}
 
 \begin{lemma}[State and boundary map of the rotated tensor]\label{lem:physical_rotation_state}
@@ -320,21 +316,12 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     still holds.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:cyclic_restrict_tensor_pow,thm:ground_space_physical_rotation,lem:on_site_tensor_pow_mul,lem:physical_rotation_one,lem:physical_rotation_mul,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
-    Let $\phi\in\mathcal G_{N,L}(A)$, so that every window restriction of $\phi$
-    lies in $G_L(A)$. By (\ref{eq:cyclic_restrict_tensor_pow}), every window
-    restriction of $\Lambda^{\otimes N}\phi$ is $\Lambda^{\otimes L}$ applied to a
-    linear combination of window restrictions of $\phi$, hence lies in
-    $\Lambda^{\otimes L}G_L(A)=G_L(\Lambda A)$ by
-    (\ref{eq:ground_space_physical_rotation}). This proves the inclusion
-    $\Lambda^{\otimes N}\mathcal G_{N,L}(A)\subseteq\mathcal G_{N,L}(\Lambda A)$
-    for every $\Lambda$. Applying it to $\Lambda^{-1}$ and $\Lambda A$ gives
-    $(\Lambda^{-1})^{\otimes N}\mathcal G_{N,L}(\Lambda A)\subseteq\mathcal G_{N,L}(A)$,
-    and composing with $\Lambda^{\otimes N}$ gives the reverse inclusion;
-    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} then
-    yields the kernel equality.
+    For $\phi\in\mathcal G_{N,L}(A)$ the window restrictions of $\Lambda^{\otimes N}\phi$ lie in
+    $\Lambda^{\otimes L}G_L(A)=G_L(\Lambda A)$ by (\ref{eq:cyclic_restrict_tensor_pow}) and
+    (\ref{eq:ground_space_physical_rotation}). This is the inclusion; for $\Lambda^{-1}$ and $\Lambda A$ it is
+    the reverse one. Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} identifies the kernels.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the ground state is preserved]\label{thm:unique_ground_state_physical_rotation}
@@ -347,11 +334,8 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
     is the line through the nonzero vector $\Lambda^{\otimes N}\psi$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_ground_space_physical_rotation,lem:on_site_tensor_pow_mul}
-    By (\ref{eq:chain_ground_space_physical_rotation}), $\mathcal G_{N,L}(\Lambda A)$
-    is the image of $\mathcal G_{N,L}(A)$ under the linear automorphism
-    $\Lambda^{\otimes N}$, which maps the line through $\psi$ onto the line
-    through $\Lambda^{\otimes N}\psi$ and nonzero vectors to nonzero vectors.
+    By (\ref{eq:chain_ground_space_physical_rotation}), $\mathcal G_{N,L}(\Lambda A)$ is the image of
+    $\mathcal G_{N,L}(A)$ under the automorphism $\Lambda^{\otimes N}$.
 \end{proof}

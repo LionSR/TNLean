@@ -65,31 +65,21 @@ configurations of the $n$ sites.
     sites is injective, so is the tensor $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$, and
     $W$ is an isometry.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_tensor_rotate,thm:ldpolar_tensor_injective}
-    By the polar decompositions of $\mathcal B_{n_1}$ and $\mathcal B_{n_2}$,
+    The polar decompositions give
     \begin{tnmath}
         \[ \tn{ \mathcal B_{n_1+n_2} } = \tn{ \mathcal B_{n_1} & \mathcal B_{n_2} }
             = \tn{ V_{n_1} & V_{n_2} \\ P_{n_1} & P_{n_2} }, \]
     \end{tnmath}
-    so $\mathcal B_{n_1+n_2}$ is the tensor $C$ of the positive parts rotated by
-    $K=V_{n_1}\otimes V_{n_2}$. Here
-    $K^\dagger K=\Pi_{n_1}\otimes\Pi_{n_2}$, and $\Pi_{n_i}$ fixes the tensor of
-    $P_{n_i}$, so $K^\dagger K$ fixes $C$. By
-    Lemma~\ref{thm:ldpolar_tensor_rotate}, $V_{n_1+n_2}=KW$ and $C$ has the
-    positive part of $\mathcal B_{n_1+n_2}$,
+    so $\mathcal B_{n_1+n_2}$ is the tensor $C$ of the positive parts, rotated by $K=V_{n_1}\otimes V_{n_2}$. As
+    $K^\dagger K=\Pi_{n_1}\otimes\Pi_{n_2}$ fixes $C$, Lemma~\ref{thm:ldpolar_tensor_rotate} gives $V_{n_1+n_2}=KW$ and
     \begin{tnmath}
         \[ \tn{ P_{n_1} & P_{n_2} } = \tn{ W & \\ \coarse{2} P_{n_1+n_2} }, \qquad\qquad
             \tn{ \mathcal B_{n_1+n_2} } = \tn{ V_{n_1} & V_{n_2} \\ W & \\ \coarse{2} P_{n_1+n_2} }. \]
     \end{tnmath}
-    The matrices
-    $\mathcal B_{n_1+n_2}^{\tau}$ are combinations of the products
-    $P_{n_1}^aP_{n_2}^b$, so these span the full matrix algebra when the former
-    do. For $n=2^j$, the equal-halves case of the identity of positive parts
-    gives $P_{2^{j+1}}$ as the positive part of the two-site blocked tensor of
-    $P_{2^j}$, which is the recursion defining $T_{j+1}$ from $T_j$; induction
-    on $j$ from $P_2=T_1$ gives $P_{2^j}=T_j$.
+    The $\mathcal B_{n_1+n_2}^{\tau}$ are combinations of the products $P_{n_1}^aP_{n_2}^b$, so these span if the former
+    do. For $n_1=n_2=2^j$ the identity of positive parts is the recursion from $T_j$ to $T_{j+1}$, and $P_2=T_1$.
 \end{proof}
 
 \begin{lemma}[Layers of register gates one after the other]
@@ -105,14 +95,10 @@ configurations of the $n$ sites.
     gates of $G_{m-1},\dots,G_0$, the list $G_0$ applied first, on the vectors
     with $\ket0$ at the interiors of all the gates.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} each list is applied in depth at most
-    $4s+K$ on the vectors with $\ket0$ at the interiors of its gates. The
-    gates of $G_{j'}$ act on their registers only, which lie outside the
-    interiors of the later lists, so they keep $\ket0$ there. Induction on the
-    number of lists and Lemma~\cite[``Implementations compose'']{QICLean2026Blueprint} then
-    complete the proof.
+\begin{proof}\leanok
+    By Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} each list has
+    depth at most $4s+K$ on vectors with $\ket0$ inside its gates. The registers of $G_{j'}$ lie outside the interiors of the
+    later lists, so $\ket0$ stays there. Use Lemma~\cite[``Implementations compose'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[Tree layout of a block]
@@ -187,15 +173,11 @@ configurations of the $n$ sites.
     unitaries on neighbouring sites of the leaf, the leaves of all the blocks
     form a local circuit of depth $K'$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The unitary of a node is a register gate whose stretch is the node, without
-    the sites after the leaves; the nodes of one depth are pairwise disjoint.
-    By Definition~\ref{def:ldp_tree_layout} a register of a coarser depth is
-    never strictly between the two registers of a finer node, so
-    Lemma~\ref{thm:ldp_register_layers} applies the depths one after the
-    other. The leaves are pairwise disjoint windows of consecutive sites, so
-    their unitaries act in parallel.
+\begin{proof}\leanok
+    A node unitary is a register gate; its stretch is the node without the sites after the leaves. Nodes of one depth are
+    disjoint, and no coarser register lies strictly between those of a finer node
+    (Definition~\ref{def:ldp_tree_layout}); apply
+    Lemma~\ref{thm:ldp_register_layers}. The leaves are disjoint.
 \end{proof}
 
 \begin{lemma}[The tree of a block of any length implements its isometry]
@@ -244,20 +226,13 @@ configurations of the $n$ sites.
     It suffices that the hypotheses on $V_m$ and $W_{l,r}$ hold for a set of
     lengths containing every $\ell_{j,p}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_unitary_implementing_isometry}
-    By induction from the leaves: after the leaves and the depths $h,\dots,j$,
-    the amplitude of $\tau$ on the inputs $x_p$ of the nodes of depth $j$ is
-    $\prod_p\bra{\tau_{j,p}}V_{\ell_{j,p}}\ket{x_p}$, with $\tau_{j,p}$ the part
-    of $\tau$ on the node. At the leaves this is the definition of their
-    unitaries, since the leaves cover the block. A unitary of depth $j$ maps its
-    input to its two registers with the amplitudes of $W$, and the registers it
-    writes are the inputs of the two nodes below it, by
-    Definition~\ref{def:ldp_tree_layout}; summing over these inputs and
-    applying $V_{l+r}=(V_l\otimes V_r)W_{l,r}$ at every node gives the claim for
-    depth $j$. The root covers the block. For $h=1$ and leaves of
-    $\ell_1,\dots,\ell_4$ sites, with $n=\ell_1+\cdots+\ell_4$, this is
+    Induct from the leaves: after the leaves and the depths $h,\dots,j$, the amplitude of $\tau$ on inputs $x_p$ at depth
+    $j$ is $\prod_p\bra{\tau_{j,p}}V_{\ell_{j,p}}\ket{x_p}$, with $\tau_{j,p}$ the part of $\tau$ on the node. A node writes the
+    amplitudes of $W$ on its registers, the inputs of the nodes below (Definition~\ref{def:ldp_tree_layout}), and
+    $V_{l+r}=(V_l\otimes V_r)W_{l,r}$. For $h=1$ and leaves of $\ell_1,\dots,\ell_4$ sites,
+    $n=\ell_1+\cdots+\ell_4$,
     \begin{tnmath}
         \[ \tn{ V_n } = \tn{ V_{\ell_1} & V_{\ell_2} & V_{\ell_3} & V_{\ell_4} \\
                 W_{\ell_1,\ell_2} & & W_{\ell_3,\ell_4} & \\
@@ -295,23 +270,13 @@ configurations of the $n$ sites.
     measurements, classical communication and on-site corrections are free.
     The number of rounds is allowed to grow with $h$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_unequal_tree_rounds}
-    Each node unitary acts on $2s$ sites, so a fixed number $K$ of
-    nearest-neighbour gates suffices. Register teleportation applies every
-    coarse depth in depth at most $4s+K$, independently of register separation.
-    The finitely many leaf widths between $2$ and $c$ have a common exact
-    synthesis bound, and the leaf windows are disjoint.
-    Concatenating the coarse rounds and the leaf circuit gives $C(h+1)$.
-    The gates extend the same isometries on every supported input.
+    A node unitary, on $2s$ sites, is a product of a fixed number $K$ of nearest-neighbour gates, so register teleportation
+    applies a coarse depth in depth at most $4s+K$. The disjoint leaves, of widths up to $c$, have bounded depth.
 
-    To verify the independence in (\ref{eq:ldp_tree_branch_scalar}), fix a
-    history and its linear Kraus map $K$. The all-input implementation says
-    $Kv\in\C Tv$ for every $v\in E$. Since $T$ is unitary,
-    $T^\dagger K$ restricts to an endomorphism of $E$ preserving every
-    one-dimensional subspace. Such an endomorphism is $aI$, including when
-    $\dim E$ is zero or one. Thus $Kv=aTv$ with one scalar throughout $E$.
+    For a fixed history $K_{\mathbf m}v\in\C Tv$ for every $v\in E$, so $T^\dagger K_{\mathbf m}$
+    preserves every line in $E$ and is a scalar on $E$.
 \end{proof}
 
 \begin{lemma}[Leaves of a block of any length]
@@ -357,25 +322,13 @@ configurations of the $n$ sites.
     of these blocks with the pair $\omega$ is prepared with measurement rounds in
     depth at most $C(h+1)$. No outcome is post-selected.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Injectivity over $s$ sites gives $D^2\le d^s$, hence $D\le d^{s-1}$ since
-    $s\ge2$, so a leg of a pair is written on the first $s-1$ sites of a
-    register, the last site in $\ket0$, and a register carries $\C^{D^2}$. When
-    every block is cut into leaves as in Lemma~\ref{lem:ldp_balanced_widths}, the input
-    $\ket{l,0,\dots,0,r}$ of a block, with $l$ on its first and $r$ on its last
-    $s$ sites, lies on the two registers of its root: when the length is odd,
-    the last site of the block lies after the leaves, and it carries the last
-    site of the leg $r$, which is $\ket0$. A local circuit of bounded depth,
-    applied in one round, prepares the pairs from the all-$\ket0$ product
-    state; Lemma~\ref{thm:ldp_unequal_tree_rounds} applies the depths
-    $0,\dots,h$ of the trees with the unitaries of
-    Lemma~\ref{thm:ldp_unequal_tree_isometry}; and a local circuit of
-    bounded depth, by Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint} for
-    the boundedly many lengths of the leaves, applies the leaves in one round.
-    The output is the state of the blocks as in
-    Lemma~\ref{thm:ldp_approximating_state_depth}. The same construction for
-    superpositions of several pairs is Lemma~\ref{thm:ldp_coherent_supported_blocks}.
+\begin{proof}\leanok
+    As $D^2\le d^s$ and $s\ge2$, $D\le d^{s-1}$; write a leg on the first $s-1$ sites of a register, with $\ket0$ on the
+    last. With the leaves of Lemma~\ref{lem:ldp_balanced_widths} the input $\ket{l,0,\dots,0,r}$ then lies on the root
+    registers, also for odd length. One round prepares the pairs
+    and one the leaves, of boundedly many lengths, in bounded depth
+    (Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}); between them
+    Lemma~\ref{thm:ldp_unequal_tree_rounds} applies the trees of Lemma~\ref{thm:ldp_unequal_tree_isometry}.
 \end{proof}
 
 \begin{lemma}[Preparation with measurements in depth $O(\log\log(N/\varepsilon))$, every chain length]
@@ -396,14 +349,10 @@ configurations of the $n$ sites.
     normalizing $\ket{\phi_N}$ presupposes $\ket{\phi_N(A)}\neq0$ as noted in
     \cite{gap:mswc24_depth_upper_bound_nonzero_state}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_normal_tensor_accuracy, lem:ldp_normal_sectors_preparation,
         thm:ldp_short_chain_preparation, lem:ldp_periodic_state_nonzero}
-    For $d\geq2$ this is Lemma~\ref{lem:ldp_normal_tensor_accuracy} for
-    measurement rounds and $f(x)=\log(x+1)$, whose hypotheses are supplied by
-    Lemmas~\ref{lem:ldp_normal_sectors_preparation}
-    and~\ref{thm:ldp_short_chain_preparation}. For $d\leq1$ the state
-    $\ket{\phi_N}$ is prepared in depth $0$. The last statement is
-    Lemma~\ref{lem:ldp_periodic_state_nonzero}.
+    For $d\geq2$ use Lemma~\ref{lem:ldp_normal_tensor_accuracy} for measurement rounds and $f(x)=\log(x+1)$, with
+    Lemmas~\ref{lem:ldp_normal_sectors_preparation} and~\ref{thm:ldp_short_chain_preparation}; for $d\leq1$ the depth is
+    $0$. The last statement is Lemma~\ref{lem:ldp_periodic_state_nonzero}.
 \end{proof}

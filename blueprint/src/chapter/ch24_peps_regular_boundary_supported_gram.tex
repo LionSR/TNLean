@@ -45,11 +45,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Distinct relative configurations give disjoint translation
-    orbits, each of cardinality $|G|$. Their normalized orbit sums
-    are therefore orthonormal. The matrix entries of $UU^\dagger$
-    are $|G|^{-1}$ for configurations in the same orbit and zero
-    otherwise, which are precisely the entries of $P_G$.
+    Relative configurations label disjoint translation orbits of size $|G|$, whose normalized sums are
+    orthonormal. $UU^\dagger$ and $P_G$ both have entries $|G|^{-1}$ within an orbit and zero otherwise.
 \end{proof}
 
 \begin{lemma}[A finite supported Gibbs representation]%
@@ -72,10 +69,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The embedding takes values in the invariant subspace, where
-    $T$ is injective. Hence $C$ is injective, and
-    $\langle x,Qx\rangle=\|Cx\|^2>0$ for $x\ne0$.
-    The spectral logarithm of a positive definite Hermitian
-    operator is Hermitian, and its exponential equals the
-    original operator.
+    $U$ maps into the invariant subspace, where $T$ is injective, so $\langle x,Qx\rangle=\|Cx\|^2>0$ for
+    $x\ne0$. Take the spectral logarithm.
 \end{proof}

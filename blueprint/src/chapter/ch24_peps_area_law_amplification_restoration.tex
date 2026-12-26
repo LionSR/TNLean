@@ -85,12 +85,9 @@ a good clock realization gives a local unitary that nearly restores the referenc
     Proposition~10.2 of \cite{OpenAI2026AreaLaw} without assuming invertibility of
     $R'$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The real part of $\langle\eta,(R'\otimes I)\phi\rangle$ equals that of
-    $\langle(R'\otimes I)^\dagger\eta,\phi\rangle$, which is at least $1-a$,
-    so expanding the square gives the first bound. For a unitary polar
-    factor $U$ of $R'$ with $R'=UH_+$ and $H_+\ge0$, $I+H_+\otimes I$
-    does not decrease norms, so the distance from $(U\otimes I)\phi$ to $\eta$ is at
-    most the sum of the direct and adjoint errors.
+\begin{proof}\leanok
+    Expand the square with $\operatorname{Re}\langle\eta,(R'\otimes I)\phi\rangle
+    =\operatorname{Re}\langle(R'\otimes I)^\dagger\eta,\phi\rangle\ge1-a$. Let $R'=UH_+$ with $U$ unitary and
+    $H_+\ge0$. As $I+H_+\otimes I$ does not decrease norms, $\|(U\otimes I)\phi-\eta\|$ is at most the sum of the
+    direct and adjoint errors.
 \end{proof}

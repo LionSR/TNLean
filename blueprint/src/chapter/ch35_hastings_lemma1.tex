@@ -60,11 +60,9 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     convention of~\cite{gap:hastings07_lemma1_decay_length}.
 \end{lemma}
 \begin{proof}\leanok
-    Each interaction support contains at most $R+1$ sites, has diameter at
-    most $R$, and the sum of the interaction norms meeting a site is at most
-    $2^{2R+1}J$. Substitute these bounds and $\mu=1$ into
-    Theorem~\cite[``Lieb--Robinson bound in graph distance'']{QICLean2026Blueprint}. If $|t|\le d/v$, then
-    $2c_RJ|t|\le d/4$, while $d/\xi_C\le d/8$; hence
+    Each interaction support has at most $R+1$ sites and diameter at most $R$, and the norms at a site add up to at
+    most $2^{2R+1}J$. Insert this and $\mu=1$ in~\cite[``Lieb--Robinson bound in graph
+    distance'']{QICLean2026Blueprint}. If $|t|\le d/v$, then $2c_RJ|t|\le d/4$ and $d/\xi_C\le d/8$, so
     $2c_RJ|t|-d\le-d/\xi_C$.
 \end{proof}
 
@@ -97,14 +95,9 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_chain_lieb_robinson}
-    The identity $\Delta E(u_0-1)=c_RJ$ gives
-    $\kappa\Delta E\,u_0\ge8c_RJ$. Apply
-    Lemma~\ref{thm:hastings_chain_lieb_robinson}; cancellation of
-    $\Delta E$ gives (\ref{eq:hastings_source_length_normalized}) and
-    (\ref{eq:hastings_source_length_enlarged}). The maximum in
-    (\ref{eq:hastings_source_length_comparison}) is at least each of
-    $80c_RJ/\Delta E$ and $80$, and hence at least their average
-    $40(1+c_RJ/\Delta E)=2\tilde\xi$.
+    As $\Delta E(u_0-1)=c_RJ$, $\kappa\Delta E\,u_0\ge8c_RJ$; apply
+    Lemma~\ref{thm:hastings_chain_lieb_robinson}. The maximum in (\ref{eq:hastings_source_length_comparison}) is at
+    least the average $40(1+c_RJ/\Delta E)=2\tilde\xi$ of $80c_RJ/\Delta E$ and $80$.
 \end{proof}
 
 \subsection*{The localized parts and the cut-offs}
@@ -152,15 +145,9 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \cite{gap:hastings07_commutator_constant}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Expand the commutators as sums of pairs of interaction terms.
-    Pairs on disjoint supports commute. Each remaining pair at a cut
-    contains a crossing term and its support lies in the displayed
-    window. Count the crossing terms and their possible partners and
-    use $\|[A,B]\|\leq2\|A\|\|B\|$ for each pair. The buffer identity
-    follows from $H_L+H_B+H_R=H$, and the buffer norm bound follows by
-    the triangle inequality.
+\begin{proof}\leanok
+    Interaction terms on disjoint supports commute. Each other pair at a cut contains a crossing term and lies in
+    the window; count these pairs and use $\|[A,B]\|\leq2\|A\|\|B\|$. For the buffer use $H_L+H_B+H_R=H$.
 \end{proof}
 
 \begin{lemma}[Localized filtered parts]
@@ -206,15 +193,10 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \cite[lines 766--767, 849--850]{Hastings2007AreaLaw}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Express the change under Heisenberg evolution by integrating the
-    evolved commutator. For times of absolute value at most $T$, use the
-    Lieb--Robinson bound outside the chosen neighborhoods. In the Gaussian
-    tail use the norm bound for the unevolved commutator, with the two
-    windows contributing separately for the buffer. The regional
-    expectation preserves Hermiticity. Linearity of the filter and the
-    triangle inequality give the estimate for the sum.
+\begin{proof}\leanok
+    The change under Heisenberg evolution is the integral of the evolved commutator. For $|t|\le T$ use the
+    Lieb--Robinson bound outside $K_\bullet$, in the Gaussian tail the norm of the commutator; for the buffer the two
+    windows add.
 \end{proof}
 
 \begin{lemma}[The cut-offs $O_L$ and $O_R$]
@@ -343,18 +325,13 @@ $\|P_BX-P_0\|$ \cite[lines 877--905]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qc_projected_relative_evolution}
-    The relative evolution $V(t)=e^{iHt}e^{-iH_0t}$ has generator
-    $e^{iHs}(H-H_0)e^{-iHs}$, which Lemma~\ref{thm:chain_lieb_robinson}
-    approximates within distance $\ell$ of $Z$ up to
-    $C'|Z|^2\|H-H_0\|e^{v|s|-\ell/2}$. By
-    Definition~\ref{def:qc_projected_relative_evolution}, the projected
-    generator integrates to a unitary $\widetilde V(t)$ supported there with
-    $\|V(t)-\widetilde V(t)\|\le|t|C'|Z|^2\|H-H_0\|e^{vT-\ell/2}$ for
-    $|t|\le T$, while $\|U(t)-V(t)\|\le|t|(\|A+B-H\|+\|A-H_0\|)$. Setting
-    $O_B=\int\widetilde V(t)\,d\gamma_h(t)$ and using
-    $\int|t|\,d\gamma_h\le\sqrt h$ on $[-T,T]$ and $\|U(t)-\widetilde V(t)\|\le2$
-    with tail mass $2e^{-T^2/(2h)}$ on $\mathbb R\setminus[-T,T]$ gives
-    (\ref{eq:hastings_boundary_localization}).
+    The generator $e^{iHs}(H-H_0)e^{-iHs}$ of $V(t)=e^{iHt}e^{-iH_0t}$ is approximated within distance $\ell$ of $Z$
+    up to $C'|Z|^2\|H-H_0\|e^{v|s|-\ell/2}$ (Lemma~\ref{thm:chain_lieb_robinson}). By
+    Definition~\ref{def:qc_projected_relative_evolution} the projected generator integrates to a unitary
+    $\widetilde V(t)$ supported there with $\|V(t)-\widetilde V(t)\|\le|t|C'|Z|^2\|H-H_0\|e^{vT-\ell/2}$ for
+    $|t|\le T$, while $\|U(t)-V(t)\|\le|t|(\|A+B-H\|+\|A-H_0\|)$. Take
+    $O_B=\int\widetilde V(t)\,d\gamma_h(t)$, with $\int|t|\,d\gamma_h\le\sqrt h$ on $[-T,T]$ and
+    $\|U(t)-\widetilde V(t)\|\le2$ on the tail, of mass $2e^{-T^2/(2h)}$.
 \end{proof}
 
 With $A=H_0+E_0$ and $B=H-E_0-H_0$ (which leaves $P_B$ unchanged since
@@ -423,15 +400,12 @@ $X_{j-l+1,j+l}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_cutoff_pair,thm:hastings_moved_estimate,thm:hastings_boundary_factorization,thm:hastings_decay_slack,thm:hastings_positive_factorization,thm:hastings_factorization_rate,thm:hastings_positive_factorization_rate}
-    Shift $H$ so that $E_0=0$. For $l\ge12R+8$, set $s=2l/(3\xi)$,
-    $\theta=e^{-s/4}$, $T=s/\Delta E$, $k=\lceil l/4\rceil$, $m=R+k$, and
-    $\ell'=l-3R-2k$. Combining Lemmas~\ref{thm:hastings_cutoff_pair},
-    \ref{thm:hastings_moved_estimate}, and
-    \ref{thm:hastings_boundary_factorization} produces $O_L,O_R,O_B$ with $O_B$
-    supported within $m+2R+k+\ell'=l$ of $j$ and total error bounded by
-    $(a+b\sqrt l)e^{-l/(6\xi)}$ for $a,b$ depending only on $(R,J,\Delta E)$.
-    For $l<12R+8$, take $O_B=0$ and $O_L=O_R=1$. Lemma~\ref{thm:hastings_decay_slack}
-    absorbs $\sqrt l$ into $C_1e^{-l/\xi'}$ for $\xi'>6\xi$.
+    Shift $H$ so that $E_0=0$. For $l\ge12R+8$ take $s=2l/(3\xi)$, $\theta=e^{-s/4}$, $T=s/\Delta E$,
+    $k=\lceil l/4\rceil$, $m=R+k$ and $\ell'=l-3R-2k$. Lemmas~\ref{thm:hastings_cutoff_pair},
+    \ref{thm:hastings_moved_estimate} and~\ref{thm:hastings_boundary_factorization} give $O_L,O_R$ and $O_B$,
+    supported within $m+2R+k+\ell'=l$ of $j$, with error at most $(a+b\sqrt l)e^{-l/(6\xi)}$ for $a,b$ depending only
+    on $(R,J,\Delta E)$. For $l<12R+8$ take $O_B=0$ and $O_L=O_R=1$. Lemma~\ref{thm:hastings_decay_slack} absorbs
+    $\sqrt l$.
 \end{proof}
 
 \begin{lemma}[Approximate factorization in units of the gap]
@@ -593,14 +567,9 @@ rate $e^{-l/(2\xi')}$ by Lemma~\ref{thm:hastings_positive_repair}
     where $K$ depends only on $R$.
 \end{theorem}
 \begin{proof}\leanok
-    At this choice of length, Theorem~\ref{thm:hastings_source_factorization}
-    gives positive semidefinite contractions with the stated supports and
-    error at most $K_0\xi^3e^{-l/\xi'}$. Put $t=e^{-l/\xi'}$. Replace each
-    factor $A$ by $(1-t)A+tI$. The new factor is positive definite, has
-    norm at most $1$, and has the same support bound. Its distance from
-    $A$ is at most $2t$. Telescoping the product changes it by at most
-    $6t$. Since $\xi\ge80$, the new error is bounded by
-    $(K_0+6)\xi^3e^{-l/\xi'}$.
+    Theorem~\ref{thm:hastings_source_factorization} gives positive semidefinite contractions with these supports and
+    error at most $K_0\xi^3t$, $t=e^{-l/\xi'}$. Replace each factor $A$ by $(1-t)A+tI$, a positive definite contraction
+    within $2t$ of it. The product changes by at most $6t\le6\xi^3t$.
 \end{proof}
 
 \begin{lemma}[An interaction-proportional Lieb--Robinson velocity]

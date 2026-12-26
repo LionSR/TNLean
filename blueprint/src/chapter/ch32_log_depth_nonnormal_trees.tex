@@ -23,12 +23,9 @@ double-logarithmic depth for the non-normal states below, which extends the sour
     If their dimensions agree, assume they are not gauge-phase equivalent.
     Every eigenvalue of their mixed transfer map has modulus less than one.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Normality implies irreducibility. The mixed-transfer spectral-radius
-    theorem gives a strict gap, both for inequivalent square blocks and for
-    different bond dimensions. An eigenvalue belongs to the spectrum of
-    the mixed map and hence its modulus is bounded by that spectral radius.
+\begin{proof}\leanok
+    Normal blocks are irreducible, so the mixed-transfer spectral-radius theorem gives the gap, for inequivalent square blocks
+    and for different bond dimensions.
 \end{proof}
 
 \begin{lemma}[Coherent supported block trees from sparse labels]
@@ -56,18 +53,11 @@ double-logarithmic depth for the non-normal states below, which extends the sour
     \end{tnmath}
     is prepared in quantum depth at most $C(h+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The sparse GHZ construction has depth independent of the block lengths.
-    A single bounded-window unitary maps every encoded label $j$ to
-    $\omega_j$, preserving all coherent amplitudes. The bond encodings have
-    a final zero site. Thus their full physical configurations agree exactly
-    with the tree-root windows even when an odd block leaves one terminal
-    site outside the even leaf cutoff. The pair layer leaves all tree
-    interior scratch sites zero, so the supported trees of
-    Lemma~\ref{thm:ldp_supported_tree_rounds} apply, and the depths add. For a
-    fixed outcome history, the scalar is common to all inputs in the zero-scratch
-    subspace, so the superposition over $j$ is preserved.
+\begin{proof}\leanok
+    The sparse GHZ construction prepares the labels in constant depth, and one window
+    unitary maps every encoded $j$ to $\omega_j$. The bond encodings end in a zero site, so they fit the tree
+    roots even when an odd block leaves one site over. As all scratch sites stay zero, the
+    scalar of Lemma~\ref{thm:ldp_supported_tree_rounds} is common to all inputs, and the superposition survives.
 \end{proof}
 
 \begin{lemma}[All-length compilation of exponential block approximations]
@@ -91,27 +81,17 @@ double-logarithmic depth for the non-normal states below, which extends the sour
     \end{align*}
     The one-block support assumption is required only for $M=1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    With $q=\lceil a\log(N/\varepsilon)+b\rceil$, where $a=1/r$ and
-    $b\ge\max(\log K,0)/r+4s+1$, when $q\le N$, partitioning into $M=\lfloor N/q\rfloor$
-    blocks, the last of length $q+N\bmod q$ and all others of length $q$, and
-    selecting $h$ with $2^{h+2}s\le q<2^{h+1}(4s)$ ensures that all block lengths satisfy
-    the previous theorem, and $KM e^{-rq}\le KN e^{-rq}\le\varepsilon$.
-
-    If $4s\le N<q$, a whole-ring supported tree with $h$ chosen from
-    $N$ rather than from $q$ has a root pair that gives the target exactly.
-    In both branches $2^h\le q\le a\log(N/\varepsilon)+b+1$, so the
-    depth $C(h+1)$ has the required bound. For $N<4s$, exact synthesis
-    on finitely many possible lengths is absorbed into the constant,
-    since $\log(1+\log(N/\varepsilon))\ge\log(1+\log2)>0$.
-    The normalized target of the one-block case is
+\begin{proof}\leanok
+    Let $q=\lceil a\log(N/\varepsilon)+b\rceil$ with $a=1/r$ and $b\ge\max(\log K,0)/r+4s+1$. If $q\le N$, take
+    $M=\lfloor N/q\rfloor$ blocks, the last of length $q+N\bmod q$, the others of length $q$. The approximation has error at most
+    $KM e^{-rq}\le KN e^{-rq}\le\varepsilon$ and, for $2^{h+2}s\le q<2^{h+1}(4s)$, depth at most $C(h+1)$ by
+    Lemma~\ref{thm:ldp_coherent_supported_blocks}. If $4s\le N<q$, one tree $\widehat V_N$ on the whole ring, with $h$ chosen from
+    $N$ and the normalized supported input $\eta_N$, gives $\widehat\phi_N=\phi_N/\|\phi_N\|$ exactly:
     \begin{tnmath}
         \[ \tn{ \widehat\phi_N : up=\mathcal H_N } = \tn{ \widehat V_N : up=\mathcal H_N \\ \eta_N } \]
     \end{tnmath}
-    Here $\widehat\phi_N=\phi_N/\|\phi_N\|$, $\eta_N\in\C^\chi$ is the
-    normalized supported one-block input, with the two virtual legs in cyclic
-    order, and $\widehat V_N$ is the entire bounded-leaf tree.
+    Both times $2^h\le q\le a\log(N/\varepsilon)+b+1$ bounds the depth
+    $C(h+1)$. For $N<4s$ enlarge the constant, as $\log(1+\log(N/\varepsilon))\ge\log(1+\log2)>0$.
 \end{proof}
 
 \begin{lemma}[Non-normal canonical preparation in double-logarithmic depth]

@@ -46,12 +46,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the bond values along each walk in reverse order; a bond traversed against its arrow is inverted, and a bond without a
-    name has value $1$:
+    Multiply the bond values along each walk in reverse order, inverting a bond traversed against its
+    arrow; a bond without a name has value $1$:
     \begin{tnmath}
         \[ \graph[gap=2.6]{ \wire (0,0), (3,0), (3,1), (0,1) \\ t_0 : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ t_1 : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ t_2 : left, blue \wire (2,0), (2,1) : blue, heavy, > \\ \eightsites \\ "$a$" \at (.4,.5) \\ "$b$" \at (1.4,.5) \\ "$c$" \at (2.5,.5) }
             \qquad\qquad
             \graph[gap=2.6]{ \wire (0,0), (1,0) \\ \wire (0,1), (1,1) \\ t_0 : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ t_2 : left, blue \wire (2,0), (2,1) : blue, heavy, > \\ t_1^{-1} : left, red \wire (1,1), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (3,0) : red, heavy, > \\ \wire (3,0), (3,1) : red, heavy, > \\ \wire (3,1), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \eightsites } \]
     \end{tnmath}
-    The vertices of the outer walk are sites $1$ through $6$ of the strip.
+    The outer walk visits sites $1$ through $6$.
 \end{proof}

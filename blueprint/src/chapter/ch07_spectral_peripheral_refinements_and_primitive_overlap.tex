@@ -33,19 +33,17 @@ Section~\ref{sec:app_spectral_periodicity}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Compressing $\sum_vK_vP_{k+1}K_v^\dagger=P_k$ by $P_k^\perp=\Id-P_k$ exhibits a vanishing sum of positive semidefinite
-    matrices, so each summand vanishes:
+\begin{proof}\leanok
+    Compress $\sum_vK_vP_{k+1}K_v^\dagger=P_k$ by $P_k^\perp=\Id-P_k$, and $\sum_jP_j=\Id$ by $P_k$. The
+    positive semidefinite terms that remain add to zero, so the projections are mutually orthogonal and
     \begin{tnmath}
         \[ \tn{ P_k^\perp & K & P_{k+1} } = 0 \]
     \end{tnmath}
-    Compressing the resolution of the identity by a fixed $P_k$ gives another vanishing sum of
-    positive semidefinite matrices, so the projections are mutually orthogonal. With $\sum_jP_j=\Id$ on both sides of $K$
+    hence
     \begin{tnmath}
         \[ \tn{ K & P_{k+1} } = \tn{ P_k & K & P_{k+1} } = \tn{ P_k & K } \]
     \end{tnmath}
-    If one projection vanished, all of them would, by the cyclic action, against the resolution of the identity.
+    If one projection vanished, all would by the cyclic action.
 \end{proof}
 
 \begin{lemma}[Cyclic shift along a Kraus word]
@@ -86,17 +84,15 @@ Section~\ref{sec:app_spectral_periodicity}.
     required.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peripheral_multiplicities}
-    The overlap is a trace of a power,
+    The overlap is
     \begin{tnmath}
         \[ O_{AA}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } = \tr(\E_A^N) = \sum_{\lambda}\lambda^N, \]
     \end{tnmath}
-    summed over the eigenvalues of $\E_A$ with multiplicity. Let $N=mn$. The $m$
-    peripheral eigenvalues are
-    simple\ifftmpsvolume\else\ (Lemma~\ref{thm:peripheral_multiplicities})\fi, and each contributes $1$. The remaining eigenvalues have
-    modulus less than one, so their finitely many terms tend to zero.
+    summed with multiplicity. For $N=mn$ the $m$ peripheral eigenvalues,
+    simple\ifftmpsvolume\else\ by Lemma~\ref{thm:peripheral_multiplicities}\fi, contribute $1$ each, the others
+    $0$ in the limit.
 \end{proof}
 
 \begin{lemma}[Primitivity and normality from normalized self-overlap]

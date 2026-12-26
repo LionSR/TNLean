@@ -134,10 +134,9 @@ Lemma~\ref{prop:peps_dyadic_protocol}.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_from_angular_and_patch_bounds,thm:peps_adaptive_patch_constraint}
-    The bounds of Definition~\ref{def:peps_dyadic_protocol} are the four items
-    of the proposition. Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds}
-    gives a protocol with these bounds from the adaptive patch constraint of
-    Proposition~4.1, which holds by Theorem~\ref{thm:peps_adaptive_patch_constraint}.
+    The bounds of Definition~\ref{def:peps_dyadic_protocol} are the four items.
+    Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds} derives them from
+    Theorem~\ref{thm:peps_adaptive_patch_constraint}, the patch constraint of Proposition~4.1.
 \end{proof}
 
 \begin{lemma}[The mesh ratio of the distribution protocol]
@@ -210,15 +209,10 @@ Lemma~\ref{prop:peps_dyadic_protocol}.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_from_angular_and_patch_bounds,thm:peps_adaptive_patch_constraint}
-    This is the explicit form of
-    Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds}, whose
-    hypothesis holds by Theorem~\ref{thm:peps_adaptive_patch_constraint}. The
-    schedule has at most $5040L^3$ changes, so with the initial and final
-    changes the protocol has at most $5042L^3$ changes, and it has fewer than
-    $11L^2$ parties. Each frozen auxiliary frame has at most two holes, hence at
-    most $10080L^3$ holes in all, and each change has reference error at most
-    $(2b+1)L^{-20}$. Each gate is a small-patch rewrite with at most $GL^{k_K}$
-    monomials and coefficient sum at most $GL^{k_K}$.
+    Insert the constants into Theorem~\ref{thm:peps_protocol_from_angular_and_patch_bounds}, whose hypothesis is
+    Theorem~\ref{thm:peps_adaptive_patch_constraint}: at most $5042L^3$ changes, $5040L^3$ of them from the schedule, each with
+    reference error $\le(2b+1)L^{-20}$; fewer than $11L^2$ parties; at most $10080L^3$ holes, two per frozen auxiliary frame; and
+    $\le GL^{k_K}$ monomials and coefficient sum per small-patch rewrite.
 \end{proof}
 
 \begin{lemma}[Consequences of the Section 8 protocol bounds]
@@ -243,10 +237,8 @@ Lemma~\ref{prop:peps_dyadic_protocol}.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_density,thm:peps_dyadic_lifetime_parties}
-    The changes are contractions, $\lVert r_0\rVert=1$, and the circuit and
-    reference vectors agree at the first stage, so the first item is
-    Lemma~\ref{thm:peps_protocol_density} with
-    $C_{\rm ch}=C_N$ and $C_{\rm step}=C_{\rm hole}=C_E$. The second is the address bound of
-    item~3 applied to the two endpoints of a link.
+    Lemma~\ref{thm:peps_protocol_density} applies with $C_{\rm ch}=C_N$ and $C_{\rm step}=C_{\rm hole}=C_E$, as
+    the changes are contractions, $\lVert r_0\rVert=1$, and the circuit and reference vectors agree at first. The
+    address bound gives the second item.
 \end{proof}
 

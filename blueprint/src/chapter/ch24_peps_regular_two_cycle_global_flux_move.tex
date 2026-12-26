@@ -26,12 +26,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    An edge incident to an exterior vertex cannot be wholly internal to $R$,
-    so its operator is the common exterior one. A crossing edge is likewise
-    not internal. The identity vertex gauge therefore retains each prescribed
-    internal operator and transfers the common crossing operators into
-    the same boundary action for every internal assignment. The
-    gauge-contraction identity gives the displayed open-region equality.
+    An edge at an exterior vertex is not internal to $R$, so its operator is the common one. The identity
+    vertex gauge keeps the internal operators and transfers the crossing ones into one boundary action; apply
+    Lemma~\ref{thm:peps_regular_region_gauge_contraction}.
 \end{proof}
 
 \begin{lemma}[Global contraction of the two-cycle flux operation]%
@@ -74,18 +71,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Cut $\Psi$ into $\Psi_R$ and $\Psi_{R^c}$. For the unitary $W$ of
-    Lemma~\ref{thm:peps_regular_two_cycle_physical_flux_move}, which acts on every
-    boundary column,
+    Cut $\Psi$ into $\Psi_R$ and $\Psi_{R^c}$. The unitary of
+    Lemma~\ref{thm:peps_regular_two_cycle_physical_flux_move} acts on every boundary column, so
     \begin{tnmath}
         \[ \tn{ W : up[heavy] & & | : heavy \\ \Psi_R(u_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }
             = \tn{ \Psi_R(u'_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }\,. \]
     \end{tnmath}
-    For the bond-operator formulation, the identity vertex gauge moves
-    each crossing operator into its label at the region endpoint. This
-    boundary action is the same for the one- and two-insertion families;
-    their internal operators are the prescribed tree and cycle
-    assignments. Their complementary sites also agree, because the changed
-    bonds are wholly inside $R$. The same cut argument proves the equality
-    for every common exterior and crossing assignment.
+    For bond operators, Lemma~\ref{lem:peps_regular_bond_extension_transport} gives both families the same
+    boundary action and the same exterior sites.
 \end{proof}

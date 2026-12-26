@@ -143,22 +143,18 @@ only through the choice of the matrices $R_j$ in the second one.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ground_space_restriction_overlap,thm:ground_space_grow_back}
-    By injectivity of $\Gamma_L$, the two ground conditions give unique matrices $Y_i$ and $Z_j$ with
+    As $\Gamma_L$ is injective, there are $Y_i$ and $Z_j$ with
     \begin{tnmath}
         \[ \psi(i,\sigma) = \tn[trace]{ A : up[heavy]=\sigma & Y : up=i } \qquad\text{and}\qquad
             \psi(\sigma,j) = \tn[trace]{ A : up[heavy]=\sigma & Z : up=j }. \]
     \end{tnmath}
-    On the common $L-1$ sites, Lemma~\ref{thm:ground_space_restriction_overlap} and
-    injectivity of $\Gamma_{L-1}$ give
+    On the common $L-1$ sites Lemma~\ref{thm:ground_space_restriction_overlap} and injectivity of $\Gamma_{L-1}$ give
     \begin{tnmath}
         \[ \tn{ A : up=j & Y : up=i } = \tn{ Z : up=j & A : up=i }. \]
     \end{tnmath}
-    Since $A$ is injective, $\Id = \sum_j c_jA^j$ for some $c_j \in \C$
-    (Definition~\ref{def:injective}), and Lemma~\ref{thm:ground_space_grow_back} with
-    $R_j=c_j\Id$ gives $\psi\in G_{L+1}(A)$.
+    With $\Id=\sum_jc_jA^j$ (Definition~\ref{def:injective}) apply Lemma~\ref{thm:ground_space_grow_back} to $R_j=c_j\Id$.
 \end{proof}
 
 \begin{theorem}[Intersection property]\label{thm:ground_space_iff}
@@ -285,11 +281,9 @@ only through the choice of the matrices $R_j$ in the second one.
     matrix.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $\psi(\rho) = \tr(A^\rho X)$. Fixing the final site gives the boundary matrix
-    $A^jX$, and fixing the first site gives $XA^i$ by cyclicity of the trace.
-    Fixing a prefix $u$ gives $XA^u$:
+\begin{proof}\leanok
+    For $\psi(\rho)=\tr(A^\rho X)$ fixing the last site gives the boundary matrix $A^jX$ and fixing the first gives $XA^i$. Fixing a prefix $u$
+    gives $XA^u$:
     \begin{tnmath}
         \[ \psi(u,\sigma) = \tn[trace]{ A : up[heavy]=u & A : up[heavy]=\sigma & X }
             = \tn[trace]{ A : up[heavy]=\sigma & X & A : up[heavy]=u \\ "$XA^u$" : brace, below \on (2,1)..(3,1) }. \]
@@ -355,17 +349,10 @@ only through the choice of the matrices $R_j$ in the second one.
     then there exists a matrix $X$ that satisfies the second one for every $j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $K = 1$, the hypothesis gives $Z_jA^i=A^jY_i$ for every letter $i$.
-    Every blocked word of length $L_0$ is nonempty, so this identity extends to
-    the coefficients of the blocked tensor $A^{[L_0]}$. Since $A^{[L_0]}$ is
-    injective, the identity matrix is a linear combination of those blocked
-    coefficients, and substituting this decomposition yields $Z_j=A^jX$ for a
-    common matrix $X$. For larger $K$, stripping the first letter $i$ produces
-    matrices $Z_jA^i$ that satisfy the same compatibility hypothesis on words of
-    length $K-1$, so the induction hypothesis reduces the claim to the case
-    $K=1$.
+\begin{proof}\leanok
+    For $K=1$ the equation $Z_jA^i=A^jY_i$ extends to the coefficients of the blocked tensor $A^{[L_0]}$, as its words are nonempty. The
+    identity is a combination of these by injectivity, so $Z_j=A^jX$. For larger $K$ the matrices $Z_jA^i$ satisfy the hypothesis at
+    length $K-1$, so by induction the claim reduces to $K=1$.
 \end{proof}
 
 \begin{lemma}[Growing-back step at the injectivity length]%
@@ -379,12 +366,10 @@ only through the choice of the matrices $R_j$ in the second one.
     $K$, then $\psi \in G_{K+L_0+1}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:left_tail_compatibility,thm:right_factor_word_compatibility}
-    Lemma~\ref{lem:left_tail_compatibility} gives the matrices $Z_j$ and $Y_u$, and
-    Lemma~\ref{thm:right_factor_word_compatibility} a matrix $X$ with $Z_j=A^jX$ for all $j$. Hence, for every word
-    $\sigma$ on the first $K+L_0$ sites and every final letter $j$,
+    Lemma~\ref{lem:left_tail_compatibility} gives $Z_j$ and $Y_u$, and Lemma~\ref{thm:right_factor_word_compatibility} $X$ with
+    $Z_j=A^jX$, so
     \begin{tnmath}
         \[ \psi(\sigma,j) = \tn[trace]{ A : up[heavy]=\sigma & Z : up=j }
             = \tn[trace]{ A : up[heavy]=\sigma & A : up=j & X }. \]
@@ -449,16 +434,11 @@ only through the choice of the matrices $R_j$ in the second one.
     of the complementary sites, with $N \ge L_0+1$, then it lies in $G_N(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ground_space_extend_right_block_injective,def:tail_restrict_parent,rem:contiguous_window_operators}
-    By induction on the number of sites beyond $L_0+1$, the induction
-    hypothesis gives the long left-window ground condition after deleting the
-    last site, while Definition~\ref{def:tail_restrict_parent} and
-    Remark~\ref{rem:contiguous_window_operators} identify every fixed-prefix
-    suffix with one of the assumed length-$(L_0+1)$ intervals.
-    Lemma~\ref{thm:ground_space_extend_right_block_injective} then grows back
-    the rightmost site.
+    Induct on the number of sites. Without the last site the left ground condition holds, and the fixed-prefix suffixes are intervals of
+    length $L_0+1$ (Definition~\ref{def:tail_restrict_parent}, Remark~\ref{rem:contiguous_window_operators}). Apply
+    Lemma~\ref{thm:ground_space_extend_right_block_injective}.
 \end{proof}
 
 \begin{lemma}[Open-chain iteration for a sequence of subspaces]%
@@ -474,17 +454,10 @@ only through the choice of the matrices $R_j$ in the second one.
     Then $\psi\in S_N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{rem:contiguous_window_operators}
-    We proceed by induction on the length $m$ of a non-wrapping interval,
-    starting from the assumed local condition at $m=L$. If all length-$m$
-    intervals lie in $S_m$, then the two one-site restrictions of a
-    length-$(m+1)$ interval are adjacent length-$m$ intervals. Hence the
-    length-$(m+1)$ interval lies in
-    $(\C^d\otimes S_m)\cap(S_m\otimes\C^d)$, and the displayed identity places
-    it in $S_{m+1}$. Taking $m=N$ and the interval starting at the first site
-    gives $\psi\in S_N$.
+    Induct on the length $m\ge L$ of the interval. The two one-site restrictions of an interval of length $m+1$ are intervals of length
+    $m$, so it lies in $(\C^d\otimes S_m)\cap(S_m\otimes\C^d)=S_{m+1}$. Take $m=N$.
 \end{proof}
 
 \begin{lemma}[Periodic constraints and propagated subspaces]%
@@ -499,15 +472,10 @@ only through the choice of the matrices $R_j$ in the second one.
     $\mathcal G_{N,L}(A)\subseteq S_N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:open_chain_iteration_subspace_sequence,rem:cyclic_window_operators}
-    If $\psi\in\mathcal G_{N,L}(A)$, then every length-$L$ cyclic interval of
-    $\psi$ lies in $G_L(A)$, and hence in $S_L$. A non-wrapping interval is the
-    cyclic interval starting at the same site. Therefore, all non-wrapping
-    length-$L$ intervals lie in $S_L$, and
-    Lemma~\ref{lem:open_chain_iteration_subspace_sequence} gives
-    $\psi\in S_N$.
+    A non-wrapping interval is a cyclic one, so its restrictions lie in $G_L(A)\subseteq S_L$. Apply
+    Lemma~\ref{lem:open_chain_iteration_subspace_sequence}.
 \end{proof}
 
 \begin{lemma}[Cyclic-window range antitonicity]%
@@ -541,12 +509,8 @@ only through the choice of the matrices $R_j$ in the second one.
     open-chain ground space $G_N(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:cyclic_window_range_antitonicity,thm:normal_open_chain_range_reduction}
-    Lemma~\ref{lem:cyclic_window_range_antitonicity} reduces the cyclic
-    hypotheses to range $L_0+1$. On every non-wrapping interval, the cyclic and
-    contiguous restriction maps agree, so
-    Lemma~\ref{thm:normal_open_chain_range_reduction} places the state in
-    $G_N(A)$.
+    Lemma~\ref{lem:cyclic_window_range_antitonicity} reduces the range to $L_0+1$. Non-wrapping cyclic intervals are contiguous; apply
+    Lemma~\ref{thm:normal_open_chain_range_reduction}.
 \end{proof}

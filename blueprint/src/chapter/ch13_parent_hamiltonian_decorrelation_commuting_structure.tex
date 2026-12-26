@@ -46,21 +46,12 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A vector lies in the range of
-    $\widehat P_{AX}\widehat P_{XB}$ precisely when it is fixed by both
-    commuting idempotents. Hence
-    $\ran(\widehat P_{AX}\widehat P_{XB})
-        =\ran\widehat P_{AX}\cap\ran\widehat P_{XB}$.
-    As the factors commute,
+\begin{proof}\leanok
+    For commuting projectors
     \begin{tnmath}
         \[ \tn{ P_{AX} & & | \\ | & P_{XB} & } = \tn{ | & P_{XB} & \\ P_{AX} & & | } \]
     \end{tnmath}
-    is an orthogonal projector. Orthogonal projectors with
-    equal ranges are equal, giving the forward implication in
-    (\ref{eq:parent_tripartite_projector_product}); the reverse implication
-    follows by substituting the product identity.
+    is the orthogonal projector onto the intersection of the ranges, and an orthogonal projector is determined by its range.
 \end{proof}
 
 \begin{lemma}[Parent commuting Hamiltonian--complex-linear decorrelation equivalence]
@@ -74,17 +65,10 @@
     $A$ and $B$ satisfy complex-linear decorrelation.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    From decorrelation, the preceding product theorem applied to the support
-    projectors of $\rho_{AX}$ and $\rho_{XB}$ proves their commutation and
-    identifies their product with $P$.
-
-    Conversely, from commuting parent projectors, the ground-space intersection
-    theorem gives
-    $P=\widehat P_{AX}\widehat P_{XB}
-        =\widehat P_{XB}\widehat P_{AX}$. The operator $O_A$ commutes with $\widehat P_{XB}$ and $O_B$ with
-    $\widehat P_{AX}$, and $\widehat P_{XB}(\Id-P)\widehat P_{AX}=0$:
+\begin{proof}\leanok
+    Under decorrelation the support projectors of $\rho_{AX}$ and $\rho_{XB}$ commute and have product $P$ by the preceding product
+    theorem. Conversely $P=\widehat P_{AX}\widehat P_{XB}=\widehat P_{XB}\widehat P_{AX}$ by the intersection theorem, $O_A$ commutes with
+    $\widehat P_{XB}$, $O_B$ with $\widehat P_{AX}$, and $\widehat P_{XB}(\Id-P)\widehat P_{AX}=0$:
     \begin{tnmath}
         \[ \tn{ P & & \\ O_A & | & | \\ \Id-P & & \\ | & | & O_B \\ P & & }
             = \tn{ P_{AX} & & | \\ | & P_{XB} & \\ O_A & | & | \\ \Id-P & & \\ | & | & O_B \\ P_{AX} & & | \\ | & P_{XB} & }

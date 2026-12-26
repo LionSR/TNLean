@@ -127,23 +127,17 @@ $\eta=\Omega\otimes\theta$ with $\theta=\sum_x\sqrt{p_x}|x\rangle_{e'}|x\rangle_
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_amp_restoring_purity,thm:al_amp_restoring_spectral,thm:al_amp_restoring_failure}
-    Selected eigenvalues satisfy $p_x^{-1}\le\mathrm e^{S_\Omega(X)+w}$. By
-    Lemma~\ref{thm:al_amp_restoring_spectral}, the Gram
-    operators of $R_0$ and $B_0$ are bounded above by
-    $\mathrm e^{S_\Omega(X)+S_\Omega(S_0)-S_\Omega(Y)+3w}=M_0^2$, where the
-    equality uses Lemma~\ref{thm:al_amp_restoring_purity}. To bound
-    $\|P_\Omega R_0\phi\|$, set
-    $M_X=\operatorname{tr}_Y[(I_X\otimes T_Y)\rho_{S_0}Q]$; since $Q$ commutes
-    with $\rho_{S_0}$, we have $0\le M_X\le\rho_X$, and $\rho_X$ is diagonal in
-    the basis $\{|x\rangle\}$. For the adjoint error bound, the contraction of $\bar\kappa$ with
-    $\theta$ over $s'$ is $P_X$ read from $X$ to $e'$, so for every vector $\omega$ on $\Lambda$
+    As $p_x^{-1}\le\mathrm e^{S_\Omega(X)+w}$ for selected eigenvalues, the Gram operators of $R_0$ and $B_0$ are at
+    most $\mathrm e^{S_\Omega(X)+S_\Omega(S_0)-S_\Omega(Y)+3w}=M_0^2$
+    (Lemmas~\ref{thm:al_amp_restoring_spectral}, \ref{thm:al_amp_restoring_purity}). As $Q$ commutes with
+    $\rho_{S_0}$, $M_X=\operatorname{tr}_Y[(I_X\otimes T_Y)\rho_{S_0}Q]$ satisfies $0\le M_X\le\rho_X$, and
+    $\rho_X$ is diagonal in the basis $\{|x\rangle\}$; this bounds $\|P_\Omega R_0\phi\|$. Contracting
+    $\bar\kappa$ with $\theta$ over $s'$ gives $P_X$ from $X$ to $e'$, so for $\omega$ on $\Lambda$
     \begin{tnmath}
         \[ R_0^\dagger(\omega\otimes\theta) = \tn[up={e',s',X,Y,Z'}]{ | & \ketup & \ketup & | & | \\ | & \bar\kappa & & T_Y & | \\ | & | & Q & & | \\ \theta & & \omega & & }
             = |0\rangle_{s'}|0\rangle_X\otimes\tn[up={e',Y,Z'}]{ P_X & T_Y & | \\ Q & & | \\ \omega & & }\,. \]
     \end{tnmath}
-    Put $\omega=(L')^\dagger\Omega$. The right-hand side is a contraction applied to $\omega$, and
-    without the three projections it is $\phi$ for $\omega=\Omega$. Insert
-    $P_X$, $T_Y$, and $Q$ in turn on $\Omega$ and apply
-    Lemma~\ref{thm:al_amp_restoring_failure}.
+    This is an operator of norm at most one applied to $\omega=(L')^\dagger\Omega$; without the three projections it is $\phi$ for
+    $\omega=\Omega$. Insert $P_X$, $T_Y$, $Q$ in turn and apply Lemma~\ref{thm:al_amp_restoring_failure}.
 \end{proof}
 

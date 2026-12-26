@@ -37,20 +37,13 @@ the eighth root of a normalized entropy defect, so a density bound at rate $8\nu
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:arealaw-final-selected-energy-cap}
-    The density bound gives $x^{1/8}\leq n^{-\nu}$, and
-    $P\geq\nu$ gives $n^{-P}\leq n^{-\nu}$. Since $p\geq0$,
-    multiplication by $1-p$ cannot increase either nonnegative term.
-    Hence
+    As $x^{1/8}\leq n^{-\nu}$, $n^{-P}\leq n^{-\nu}$, and $p\ge0$,
     \begin{align*}
     (1-p)x^{1/8}+(1-p)n^{-P}+p & \leq4n^{-\nu}.
     \end{align*}
-    Also $D\leq n^\kappa+1\leq2n^\kappa$ and
-    $W^2\leq n^{2\omega}$. Substituting these inequalities into
-    (\ref{eq:selected_energy_cap}) and adding the exponents gives
-    (\ref{eq:selected_energy_pointwise}).
+    Moreover $D\leq n^\kappa+1\leq2n^\kappa$ and $W^2\leq n^{2\omega}$; insert these in (\ref{eq:selected_energy_cap}).
 \end{proof}
 
 \begin{lemma}[Uniform normalized energy decay]

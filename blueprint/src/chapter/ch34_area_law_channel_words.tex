@@ -218,25 +218,20 @@ so $H_{\varnothing}=0$.
     \end{align}
     and $d_y(B_w)=0$ for all $w$ whenever $d_G(y,S)=\infty$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_channel_word_append, thm:al_graph_extended_components,
         thm:al_graph_extended_real_value}
-    Following \cite[\texttt{09-amplification.tex}, lines 161--188]{OpenAI2026AreaLaw},
-    set $f(w,y)=d_y(B_w)\ge0$. Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean2026Blueprint}
-    gives $f(\varnothing,y)\le2\|B\|\mathbf1_S(y)$, and
-    $B_{wi}=\mathcal E_i(B_w)$ turns~(\ref{eq:al_poisson_physical_increment})
-    into
+    Follow \cite[\texttt{09-amplification.tex}, lines 161--188]{OpenAI2026AreaLaw} with $f(w,y)=d_y(B_w)\ge0$.
+    Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean2026Blueprint} gives
+    $f(\varnothing,y)\le2\|B\|\mathbf1_S(y)$, and by~(\ref{eq:al_poisson_physical_increment}) with
+    $B_{wi}=\mathcal E_i(B_w)$
     \begin{align}
         \label{eq:al_poisson_append_increment}
         \sum_{i\in F}\bigl(f(wi,y)-f(w,y)\bigr)
          & \le\sum_{z\in I}A_{yz}f(w,z).
     \end{align}
-    Subadditivity of $r\mapsto r^\alpha$ and the triangle inequality give
-    $(AH_S)(y)\le vH_S(y)$ from~(\ref{eq:al_poisson_weighted_rows}), so the
-    Poisson-word growth bound yields integrability,
-    (\ref{eq:al_poisson_physical_decay}), and $f(w,y)=0$ when
-    $d_G(y,S)=\infty$.
+    As $r\mapsto r^\alpha$ is subadditive, (\ref{eq:al_poisson_weighted_rows}) gives $(AH_S)(y)\le vH_S(y)$; apply the
+    Poisson-word growth bound.
 \end{proof}
 
 \begin{lemma}[Localization tails give expected spatial decay]
@@ -260,18 +255,13 @@ so $H_{\varnothing}=0$.
     $\beta=c/(4\cdot2^\alpha)$ and this $v$, and $d_y(B_w)=0$ for all $w$
     whenever $d_G(y,S)=\infty$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_component_support_of_tail,thm:al_actual_channel_kernel_domination,thm:al_actual_channel_uniform_bounds,thm:al_graph_event_kernel_nonneg,thm:al_graph_kernel_disconnected,thm:al_channel_poisson_kernel_growth}
-    By Lemma~\ref{thm:al_component_support_of_tail} each $k_i$ is supported on
-    $C(a_i)$. For $N\ge\max_{i\in F}R_{a_i}$, the kernel $\mathsf A^{(N)}$ of
-    (\ref{eq:al_propagation_event_kernel}) with $D=2(2+8\sqrt C\exp(c/2))$ and
-    $b=c/2$ satisfies~(\ref{eq:al_poisson_physical_increment}) by
-    Lemma~\ref{thm:al_actual_channel_kernel_domination}
-    and~(\ref{eq:al_poisson_weighted_rows}) by
-    Lemma~\ref{thm:al_actual_channel_uniform_bounds}. Apply
-    Lemma~\ref{thm:al_channel_poisson_kernel_growth}, using
-    Lemmas~\ref{thm:al_graph_event_kernel_nonneg}
+    By Lemma~\ref{thm:al_component_support_of_tail} each $k_i$ is supported on $C(a_i)$. For $N\ge\max_{i\in F}R_{a_i}$ the
+    kernel (\ref{eq:al_propagation_event_kernel}) with $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$
+    satisfies~(\ref{eq:al_poisson_physical_increment}) and~(\ref{eq:al_poisson_weighted_rows}) by
+    Lemmas~\ref{thm:al_actual_channel_kernel_domination} and~\ref{thm:al_actual_channel_uniform_bounds}. Apply
+    Lemma~\ref{thm:al_channel_poisson_kernel_growth} with Lemmas~\ref{thm:al_graph_event_kernel_nonneg}
     and~\ref{thm:al_graph_kernel_disconnected}.
 \end{proof}
 

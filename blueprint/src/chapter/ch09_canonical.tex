@@ -58,18 +58,16 @@ for $p\mid N$ as a sum of $p$ cyclic component chains, and gives zero when $p\nm
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:pgvwc07_projector_component_chain}
-    Insert $\sum_uQ_u=\Id$ on one bond. Each $Q_u$ is a projection, and a copy of it moves through the chain:
+    Insert $\sum_uQ_u=\Id$ on one bond and move the projection $Q_u$ through the chain:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ A & A & \cdots & A } & = \sum_u \tn[trace]{ Q_u & A & A & \cdots & A } \\
              & = \sum_u \tn[trace]{ Q_u & A & Q_{u+1} & A & \cdots & A & Q_{u+N} } = \sum_u\tr F_u
         \end{align*}
     \end{tnmath}
-    For $N>0$ the ring of $Q_u,A,\ldots,A,Q_{u+N}$ is that of the matrices $B_{u,j}$, since $Q_{u+j}^2=Q_{u+j}$. For $N=0$
-    this is~(\ref{eq:pgvwc07_empty_boundary_decomposition}).
+    which for $N>0$ is the ring of the $B_{u,j}$, as $Q_{u+j}^2=Q_{u+j}$.
 \end{proof}
 
 \begin{lemma}[Component-chain sum and non-closing sectors]
@@ -86,10 +84,9 @@ for $p\mid N$ as a sum of $p$ cyclic component chains, and gives zero when $p\nm
     and if $p\nmid N$, every term vanishes.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The sum is the one of Lemma~\ref{thm:pgvwc07_boundary_trace_coefficients}. Around the ring the projections on the
-    first and the last sector of a component are neighbours, and \tninline{ \tn{ Q_{u+N} & Q_u } = 0 } if $p\nmid N$.
+\begin{proof}\leanok
+    In the ring of Lemma~\ref{thm:pgvwc07_boundary_trace_coefficients} the first and last projections meet, and
+    \tninline{ \tn{ Q_{u+N} & Q_u } = 0 } if $p\nmid N$.
 \end{proof}
 
 % The normalized companion is retained for the periodic-form consumers below.
@@ -128,13 +125,10 @@ for $p\mid N$ as a sum of $p$ cyclic component chains, and gives zero when $p\nm
     $p\nmid N$, then $\ket{V^{(N)}(A)}=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:pgvwc07_projector_component_chain,thm:pgvwc07_boundary_trace_coefficients}
-    Periodicity provides the cyclic projections $(Q_u)$, and $Q_{u+N}=Q_u$ if $p\mid N$.
-    Lemma~\ref{thm:pgvwc07_boundary_trace_coefficients} gives (\ref{eq:pgvwc07_periodic_boundary_decomposition}) at every
-    length and, for $N>0$, identifies its terms with the coefficients of the component chains, which is
-    (\ref{eq:pgvwc07_periodic_state_vector_decomposition}). If $p\nmid N$, then $Q_{u+N}\ne Q_u$, and all terms vanish by
+    Periodicity provides the $(Q_u)$, with $Q_{u+N}=Q_u$ if $p\mid N$. Both decompositions are
+    Lemma~\ref{thm:pgvwc07_boundary_trace_coefficients}. If $p\nmid N$, all terms vanish by
     Lemma~\ref{thm:pgvwc07_component_sum_and_vanishing}.
 \end{proof}
 

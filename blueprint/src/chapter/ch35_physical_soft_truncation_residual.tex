@@ -49,42 +49,26 @@
     estimate is discussed in \cite{gap:alvv16_soft_truncation_energy_estimate}.
 \end{lemma}
 \begin{proof}\leanok
-    Write $U=A_J-\varepsilon'_J\Id\ge0$ and $d(x)=x-h_{t,m}(x)$. The scalar
-    weighted remainder bound of \cite{QICLean2026Blueprint} gives
-    $0\le d(x)e^{-x/8}\le16e^{-t/16}$ for $x\ge0$, so that the functional
-    calculus of this same positive regional matrix gives
+    Put $U=A_J-\varepsilon'_J\Id\ge0$ and $d(x)=x-h_{t,m}(x)$. The weighted remainder bound of
+    \cite{QICLean2026Blueprint}, $0\le d(x)e^{-x/8}\le16e^{-t/16}$ for $x\ge0$, gives
     \begin{align*}
         d(U) & =Be^{U/8},     &
         B    & =d(U)e^{-U/8}, & \|B\| & \le16e^{-t/16}.
     \end{align*}
-    Since $H-\widetilde H=d(U)$, a bound $\|e^{U/8}|_G\|\le5e^{c/8}$ on a
-    subspace $G$ gives $\|(H-\widetilde H)|_G\|\le80e^{c/8-t/16}$. The
-    scalar order $h_{t,m}(x)\le x$ also gives $\widetilde H\le H$ and
-    Hermiticity.
+    As $H-\widetilde H=d(U)\ge0$, $\|e^{U/8}|_G\|\le5e^{c/8}$ gives
+    $\|(H-\widetilde H)|_G\|\le80e^{c/8-t/16}$. On $G_\eta$,
+    Lemma~\ref{thm:interval_regional_exponential_moment} has $c=17+\eta$.
 
-    On $G_\eta$ the regional moment theorem supplies the bound with
-    $c=17+\eta$, which is~(\ref{eq:physical_soft_original_residual}).
-
-    For the soft window write $\widetilde H-S\Id=X_s+Y$, where $Y$ contains
-    the crossing bonds. There are at most two such bonds. The
+    For the soft window write $\widetilde H-S\Id=X_s+Y$, with the at most two crossing bonds in $Y\ge0$. The
     shifted soft/hard comparison of \cite{QICLean2026Blueprint} gives
     \begin{align*}
         X_s+\alpha\Id                     & \ge0,             &
         u\,\mathbf1_{[e_J+u,\infty)}(A_J) & \le X_s+\alpha\Id
         \qquad(0\le u\le t/2-10).
     \end{align*}
-    Positivity of $Y$ gives $E_s\ge-\alpha$. The variational principle
-    and $\widetilde H\le H$ give $E_s\le E_0$.
-    Put $C=2|\partial J|\le4$ and
-    $u=E_s+\alpha+\eta+C+1$. Then
-    $0\le u\le7+\eta+\alpha\le t/2-10$ and
-    $u-(E_s+\alpha+\eta)-C=1$. The disconnected regional terms
-    commute with $A_J$, including the soft function of $A_J$. Shifting the
-    eigenvalues of $\widetilde H-S\Id$ by $\alpha$ does not change
-    $\widetilde G_\eta$. Lemma~\ref{lem:regional_exp_low_of_barrier} with
-    $X=X_s+\alpha\Id$, $r=e_J$ and $e=E_s+\alpha+\eta$, together with
-    $e_J-\varepsilon'_J\le10$ gives the exponential bound with
-    $c=17+\eta+\alpha$, which is~(\ref{eq:physical_soft_reverse_residual}).
+    So $-\alpha\le E_s\le E_0$. Lemma~\ref{lem:regional_exp_low_of_barrier} with $X=X_s+\alpha\Id$, $r=e_J$,
+    $e=E_s+\alpha+\eta$, $C=2|\partial J|\le4$ and $u=e+C+1\le7+\eta+\alpha\le t/2-10$ gives $c=17+\eta+\alpha$, as
+    $e_J-\varepsilon'_J\le10$.
 \end{proof}
 
 \begin{lemma}[Directed soft spectral comparisons at prescribed accuracy]
@@ -109,8 +93,6 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_physical_scaled_soft_residuals}
-    At this order both residuals are at most $\rho$. They bound the
-    displacement of the ground energies, and the residual on each spectral
-    window, together with the separation $w$, gives each directed
-    closeness.
+    Both residuals are at most $\rho$. They bound the shift of the ground energy and, with the separation $w$,
+    each directed closeness.
 \end{proof}

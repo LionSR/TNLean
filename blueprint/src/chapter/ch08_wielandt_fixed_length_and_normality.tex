@@ -56,12 +56,10 @@ Section~\ref{sec:app_wielandt_exact_word_support}.
     one-site injective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By (\ref{eq:mps_blocked_tensor}), a word of length $n$ in the letters of $A^{[L]}$ is a word of length $nL$ in
-    those of $A$, so $S_n(A^{[L]})\subseteq S_{nL}(A)$. For $n=1$ all words of length $L$ occur, and
-    $S_1(A^{[L]})=S_L(A)$.
+    By (\ref{eq:mps_blocked_tensor}), words of length $n$ in $A^{[L]}$ are words of length $nL$ in $A$, so
+    $S_n(A^{[L]})\subseteq S_{nL}(A)$, with equality for $n=1$.
 \end{proof}
 
 \begin{lemma}[Bounded injective blocking for left-canonical normal tensors]%
@@ -172,20 +170,13 @@ Section~\ref{sec:app_wielandt_exact_word_support}.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:gauge_invariance_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    For (1)$\Rightarrow$(3), $A$ is irreducible by
-    Lemma~\ref{thm:normal_irreducible_tensor} and has a nonzero matrix by
-    Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
-    Lemma~\ref{thm:tp_data_irreducible} makes a nonzero multiple of $A$ gauge
-    equivalent to a left-canonical tensor $B$. Rescaling and gauging preserve
-    normality, so $B$ is normal, hence $D^4$-block injective by
-    Theorem~\ref{thm:exact_pow_four_block_injectivity_normal_left_canonical};
-    block injectivity is invariant under the gauge and the rescaling.
-    Positive-length propagation gives (3)$\Rightarrow$(2), and (2)$\Rightarrow$(1)
-    holds at any large positive length. Finally (1)$\Leftrightarrow$(4) is
-    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} at each length.
+    If $A$ is normal, by Lemmas~\ref{thm:normal_irreducible_tensor}, \ref{thm:normal_tensor_nonzero_matrix}
+    and~\ref{thm:tp_data_irreducible} a nonzero multiple is gauge equivalent to a left-canonical normal tensor,
+    $D^4$-block injective by Theorem~\ref{thm:exact_pow_four_block_injectivity_normal_left_canonical}, and so
+    is $A$. Full span propagates to larger lengths. (1)$\Leftrightarrow$(4) is
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
 \end{proof}
 
 \begin{lemma}[Exact block injectivity at positive multiples]
@@ -216,10 +207,8 @@ Section~\ref{sec:app_wielandt_exact_word_support}.
     holds simultaneously for two finite families of normal tensors.
 \end{corollary}
 
-\begin{proof}
-    \leanok
-    Each normal tensor is block injective at some positive length, and then at every positive multiple. Take the product
-    of these finitely many lengths.
+\begin{proof}\leanok
+    Block injectivity persists at multiples of a positive length. Take the product of such lengths.
 \end{proof}
 
 \subsection{Shitov's quadratic quantum Wielandt bound}%
@@ -417,12 +406,9 @@ $D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least 
     primitive with fixed point $\sigma$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:primitive_mps}
-    Both projections send $X$ to $\tr(X)\rho/\tr(\rho)$, so the complementary spectral radius is the same. Positivity and
-    the fixed-point equation are preserved by the positive factor
-    $\tr(\rho)^{-1}$.
+    Both projections are $X\mapsto\tr(X)\rho/\tr(\rho)$. The factor $\tr(\rho)^{-1}$ is positive.
 \end{proof}
 
 \section{Primitivity and normality}
@@ -450,18 +436,15 @@ $D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least 
     tensor.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:has_inv_proj,lem:complement_pow_zero}
-    Suppose that $A$ has a nontrivial invariant projection $P$, and let $P^\perp=\Id-P\neq0$. As $P^\perp A^iP=0$, the
-    projection $P$ passes through every tensor, and for all $n$
+    Let $P$ be a nontrivial invariant projection and $P^\perp=\Id-P$. As $P^\perp A^iP=0$, for all $n$
     \begin{tnmath}
         \[ \tn{ P^\perp & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar A & \cdots & \bar A & \bar P & }
             = \tn{ P^\perp & P & A & \cdots & A & P & \rho) \\ \bar P^\perp & \bar P & \bar A & \cdots & \bar A & \bar P & } = 0. \]
     \end{tnmath}
     By Lemma~\ref{lem:complement_pow_zero}, $\E_A^n(P\rho P)\to\frac{\tr(P\rho P)}{\tr(\rho)}\,\rho$, so
-    $\tr(P\rho P)\,P^\perp\rho P^\perp=0$. But $\rho$ is positive definite and $P\neq0$, so $\tr(P\rho P)>0$ and
-    $P^\perp\rho P^\perp\neq0$, a contradiction.
+    $\tr(P\rho P)\,P^\perp\rho P^\perp=0$, against $\rho>0$.
 \end{proof}
 
 \subsection{From irreducibility to full spanning via Burnside's theorem}
@@ -510,12 +493,7 @@ $D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least 
 \end{lemma}
 
 \begin{proof}\leanok
-    The space $\C^D$ is a simple module for
-    $\algspn(A)$.
-    Over the algebraically closed field $\C$, Schur's lemma identifies the
-    endomorphisms commuting with the action with scalars, and Jacobson density
-    then makes the action map surjective onto
-    $\End_{\C}(\C^D)\cong\MN{D}$.
+    By Schur's lemma over $\C$ only scalars commute with $\algspn(A)$, so it is $\MN{D}$ by Jacobson density.
 \end{proof}
 
 \begin{remark}\leanok
@@ -538,13 +516,9 @@ element in $S_1(A)$.
     $\rho>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $P$ be the support projection of $\rho$.  Since $\E_A$ is completely
-    positive and fixes $\rho$, the support of $\E_A(X)$ lies in the support
-    of $\rho$ for every $X\ge0$ supported in $P$, so $\E_A$ maps the corner
-    $P\MN{D}P$ into itself.  Irreducibility forces $P=0$ or $P=\Id$, and
-    $P\neq0$ because $\rho\neq0$; hence $P=\Id$ and $\rho>0$.
+\begin{proof}\leanok
+    As the positive map $\E_A$ fixes $\rho$, it preserves the corner of the support projection $P\neq0$ of $\rho$,
+    so $P=\Id$ by irreducibility.
 \end{proof}
 
 \begin{lemma}[An irreducible transfer map with peripheral spectrum $\{1\}$ gives a primitive tensor]%
@@ -558,14 +532,11 @@ element in $S_1(A)$.
     Definition~\ref{def:primitive_mps}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:irreducible_tensor,lem:blocked_irreducibility_direct_support,thm:primitive_fixed_point_posdef_of_irreducible_map}
-    By the last clause of Lemma~\ref{lem:blocked_irreducibility_direct_support}, the tensor $A$ is irreducible, since a
-    nontrivial invariant projection $P$ of $A$ would give an invariant corner $P\MN{D}P$ of $\E_A$. The
-    first clause of the same lemma then
-    gives primitive fixed-point data $(A,\rho)$ with $\rho\ge0$ nonzero, and
-    Lemma~\ref{thm:primitive_fixed_point_posdef_of_irreducible_map} gives $\rho>0$.
+    By Lemma~\ref{lem:blocked_irreducibility_direct_support} $A$ is irreducible and has primitive fixed-point
+    data $(A,\rho)$ with $0\neq\rho\ge0$; $\rho>0$ by
+    Lemma~\ref{thm:primitive_fixed_point_posdef_of_irreducible_map}.
 \end{proof}
 
 \begin{lemma}[Primitive tensors with positive-definite fixed point are strongly irreducible]%

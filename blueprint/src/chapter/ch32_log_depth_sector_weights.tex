@@ -23,13 +23,9 @@ not imply a shallow unitary conversion between the selected vectors.
     $\langle\sigma|AB|\sigma\rangle=
         \langle\sigma|A|\sigma\rangle\langle\sigma|B|\sigma\rangle$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    A product operator with identity factors outside $S$ has an entry
-    containing $\delta_{\sigma_k,\tau_k}=0$ at the differing site $k$,
-    and linearity extends this equality to all operators supported on $S$.
-    Since a computational-basis vector is the product of its one-site
-    basis vectors, disjoint expectations factor.
+\begin{proof}\leanok
+    An entry of a product operator with identity factors outside $S$ contains $\delta_{\sigma_k,\tau_k}=0$ at the
+    differing site $k$; use linearity. Disjoint expectations factor on basis vectors.
 \end{proof}
 
 \begin{lemma}[Separated correlations in a weighted GHZ vector]
@@ -60,21 +56,16 @@ not imply a shallow unitary conversion between the selected vectors.
     The same bound holds after a depth-$T$ circuit for observables whose
     backward light cones are disjoint and leave a site unobserved.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_offsupport_matrix_elements}
-    Let $R$ be the complement of $I\cup J$, which is not empty. Then
+    Let $R\neq\emptyset$ be the complement of $I\cup J$. Then
     \begin{tnmath}
         \[ \langle s^N|XY|t^N\rangle = \tn{ X : up=s_I, down=t_I & Y : up=s_J, down=t_J & | : up=s_R, down=t_R }
             = \delta_{st}\,x_sy_s, \]
     \end{tnmath}
-    where $s_I$ is $s$ on every site of $I$, and likewise for $J$ and $R$,
-    so the unobserved site kills both cross terms. Within each product branch,
-    $\langle XY\rangle_s=x_sy_s$; subtracting the product of the two weighted
-    expectations and using $|a|^2+|b|^2=1$ gives the covariance formula, while
-    each diagonal expectation has modulus at most one. After a depth-$T$
-    circuit, pulling both observables back through the unitary retains their
-    support inside the backward light cones.
+    where $s_I$ is $s$ on every site of $I$, and likewise $s_J$, $s_R$. So
+    $\langle XY\rangle=|a|^2x_0y_0+|b|^2x_1y_1$; subtract the product of expectations, with $|a|^2+|b|^2=1$ and
+    $|x_s|,|y_s|\le1$. A circuit pulls observables back into their light cones.
 \end{proof}
 
 
@@ -107,15 +98,10 @@ not imply a shallow unitary conversion between the selected vectors.
     constraint spaces and canonical parent Hamiltonians agree for every
     chain length.
 \end{lemma}
-\begin{proof}
-    \leanok
-    A boundary matrix $X$ for $A$ contributes amplitudes
-    $(X_{00}+X_{11},X_{22})$; one for $B$ contributes $(X_{00},X_{11})$.
-    Both pairs range over $\mathbb C^2$. For the identity boundary they
-    become $(2,1)$ and $(1,1)$, whose norms on a positive chain are
-    $\sqrt5$ and $\sqrt2$. The local orthogonal projectors are determined
-    by these boundary-generated spaces. The same local terms define the
-    chain constraints and Hamiltonians.
+\begin{proof}\leanok
+    A boundary matrix $X$ gives the amplitudes $(X_{00}+X_{11},X_{22})$ for $A$ and $(X_{00},X_{11})$ for $B$, both
+    arbitrary in $\mathbb C^2$, so the local spaces, projectors, constraints and Hamiltonians agree. The identity gives
+    $(2,1)$ and $(1,1)$.
 \end{proof}
 
 \begin{lemma}[A lower bound for changing sector probabilities]
@@ -140,16 +126,10 @@ not imply a shallow unitary conversion between the selected vectors.
     \end{align}
     Conversely, overlap error strictly below $9/5000$ forces $N\le4T+4$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
-    For the sites $i=0$, $j=2T+2$ and $k=T+1$, the radius-$T$ backward
-    cones of $i,j$ are disjoint, and neither contains $k$, including around
-    the periodic boundary. The Pauli observables $Z_i,Z_j$ therefore have
-    covariance at most $16/25$ in modulus in $U\psi_N$, while their covariance
-    in $\phi_N$ is one. For $|c|=1$ chosen so that
-    $\eta^2=\|U\psi_N-c\phi_N\|^2
-        =2(1-|\langle U\psi_N|\phi_N\rangle|)$,
-    correlation stability gives $1\le16/25+6\eta$, hence
-    $\eta\ge3/50$ and the stated bound.
+    The radius-$T$ backward cones of $i=0$ and $j=2T+2$ are disjoint and avoid $k=T+1$, also around the ring. So $Z_i,Z_j$
+    have covariance at most $16/25$ in modulus in $U\psi_N$ (Lemma~\ref{thm:ldp_weighted_ghz_covariance}), and one in
+    $\phi_N$. For $|c|=1$ with $\eta^2=\|U\psi_N-c\phi_N\|^2=2(1-|\langle U\psi_N|\phi_N\rangle|)$, correlation stability
+    gives $1\le16/25+6\eta$, so $\eta\ge3/50$.
 \end{proof}

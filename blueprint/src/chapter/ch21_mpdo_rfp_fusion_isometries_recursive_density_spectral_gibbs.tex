@@ -72,14 +72,10 @@ This is the terminal spectral decomposition of
     \cite[lines~1003--1012]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
-    Positivity of the physical density operator makes each terminal bond
-    matrix positive semidefinite. Its spectral theorem gives the
-    non-negative eigenvalues and orthogonal rank-one projections. Length
-    independence makes every retained diagonal entry of
-    $\chi_{\alpha,\beta,\gamma}$ equal to one, so recursive coisometric
-    conjugation preserves orthogonality and the spectral sum.
-    Lemma~\ref{cor:mpdo_fusion_clause_topological_density_factor_commutator}
-    gives the final two identities.
+    The terminal bond matrices are positive, as the density operator is. By length independence
+    $\chi_{\alpha,\beta,\gamma}$ is the identity, so recursive coisometric conjugation preserves their spectral
+    decompositions. The rest is
+    Lemma~\ref{cor:mpdo_fusion_clause_topological_density_factor_commutator}.
 \end{proof}
 
 \begin{definition}[Commuting Gibbs form on the retained vertical space for
@@ -175,20 +171,9 @@ length-one convention; see \cite{gap:cpsv16_topological_gibbs_length_one}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_fusion_clause_topological_density_decomposition,cor:mpdo_fusion_clause_topological_density_factor_commutator,thm:mpdo_fusion_clause_terminal_spectral_projector_refinement}
-    Each diagonal entry of $\mu$ is strictly positive, so its negative
-    logarithm is real. The translated terms are diagonal, and each site
-    contributes once to their sum; exponentiating gives
-    (\ref{eq:rfp_gibbs_factor}).
-
-    Positivity of the multiplicities embeds one terminal mode for every
-    terminal spectral index into the retained coordinates. Because the rank of
-    the coisometry restricted to the retained rows is at most $d$, the
-    terminal family has at most $d$ members. Extending the eigenvalues and
-    spectral projectors by zero along an injection into $\{0,\ldots,d-1\}$,
-    the added zero projectors preserve self-adjointness, idempotence,
-    commutation, and the spectral sum, which combines with
-    (\ref{eq:rfp_gibbs_factor}) and the exact adjoint reconstruction of the
-    retained density operator.
+    As $\mu$ has positive entries, $h$ is real. Its translates are diagonal and contain every site once
+    in their sum, which gives (\ref{eq:rfp_gibbs_factor}). The terminal spectral indices, of positive multiplicity, embed into the
+    retained coordinates, at most $d$ by the rank of the coisometry. Extend by zero and use exact reconstruction.
 \end{proof}
 
 \begin{lemma}[Fusion decomposition gives a physical commuting Gibbs
@@ -227,26 +212,16 @@ The local interaction of \cite{Cirac2016MPDO_arXiv} uses two spins; for length
 one see \cite{gap:cpsv16_topological_gibbs_length_one}.
 \end{lemma}
 \begin{proof}\leanok
-    Let $V$ be the coisometry restricted to the retained rows and let $k$ be
-    the retained logarithmic multiplicity energy. The physical energy
-    $K=V^\dagger kV$ is Hermitian and
+    For the coisometry $V$ restricted to the retained rows, the retained logarithmic multiplicity
+    energy $k$ and $K=V^\dagger kV$,
     \begin{equation}
-e^{-K}
-=V^\dagger e^{-k}V+(\Id-V^\dagger V).
-\label{eq:rfp_physical_weight}
-\end{equation}
-    Taking the fixed two-site term $K\otimes\Id$, its periodic translates act
-    on separate one-site factors, hence commute, and their exponential is the
-    tensor power of (\ref{eq:rfp_physical_weight}).
-
-    For the sitewise coisometry $W=V^{\otimes L}$, set
-    $\widehat P_i^{(L)}=W^\dagger P_i^{(L)}W$. The identity
-    $WW^\dagger=\Id$ preserves self-adjointness, idempotence, and pairwise
-    orthogonality. The one-site intertwining identities carry the
-    retained commutator to the physical Gibbs factor. Applying the same
-    identities term by term to (\ref{eq:rfp_retained_gibbs_sum}), and then
-    using exact adjoint reconstruction, gives
-    (\ref{eq:rfp_physical_gibbs_sum}), which is the picture
+    e^{-K}
+    =V^\dagger e^{-k}V+(\Id-V^\dagger V).
+    \label{eq:rfp_physical_weight}
+    \end{equation}
+    The translates of $K\otimes\Id$ act on separate sites, hence commute and exponentiate to the tensor power
+    of (\ref{eq:rfp_physical_weight}). By the one-site intertwining identities and exact reconstruction the
+    $\widehat P_i^{(L)}=W^\dagger P_i^{(L)}W$, $W=V^{\otimes L}$, commute with it, and (\ref{eq:rfp_retained_gibbs_sum}) becomes
     \begin{tnmath}
         \[ \tn[trace]{ M & M & \cdots & M }
             = \sum_{i=0}^{d-1}\lambda_i\;

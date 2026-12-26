@@ -17,11 +17,8 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Equip the matrix space with the Hilbert--Schmidt inner product after
-    the invertible change of variables $X\mapsto X\rho^{1/2}$.
-    Cyclicity of the trace gives the displayed formula.
+\begin{proof}\leanok
+    This is the Hilbert--Schmidt inner product of $X\rho^{1/2}$ and $Y\rho^{1/2}$.
 \end{proof}
 
 \subsection{Nested ground projections and martingale differences}%
@@ -121,21 +118,13 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:orthogonal-martingale-difference-resolution}
-    For an outside index, commutation and orthogonality give
+    Either inequality gives $m\ne n$, so
     \begin{align}
         E_mQ_nE_n & =Q_nE_mE_n=0,
     \end{align}
-    since either inequality implies $m\ne n$.  Hence only
-    $n-l\leq m\leq n$ remains in the finite sum.  Finally, symmetry of each
-    $E_m$ gives
-    \begin{align}
-        \langle v,E_mQ_nE_nv\rangle
-         & =\langle E_mv,Q_nE_nv\rangle,
-    \end{align}
-    and summing over the active interval proves the displayed identity.
+    which leaves $n-l\leq m\leq n$; the $E_m$ are symmetric.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex:1060--1073, equation En.
@@ -207,19 +196,14 @@
     Hence $(G_m^{(N)})_{m\geq0}$ is a nested ground-projection family.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive}
-    If $H_n^{(N)}v=0$, then orthogonality of the local projections gives
+    If $H_n^{(N)}v=0$, then
     \begin{align}
         0=\langle v,H_n^{(N)}v\rangle
          & =\sum_{i+L\leq n}\lVert h_iv\rVert^2.
     \end{align}
-    Every summand is nonnegative, so $h_iv=0$ whenever $i+L\leq n$.
-    When $m\leq n$, every summand of $H_m^{(N)}$ occurs in $H_n^{(N)}$,
-    and hence $H_m^{(N)}v=0$.  This proves the kernel inclusion, and the
-    range inclusion follows from
-    $\operatorname{ran}G_m^{(N)}=\ker H_m^{(N)}$.
+    So $h_iv=0$ whenever $i+L\leq n$, which includes the terms of $H_m^{(N)}$. The ranges are the kernels.
 \end{proof}
 
 \begin{lemma}[Commutation outside the window]%
@@ -240,25 +224,15 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested}
-    If $m<n-l$, the supports of every summand of $H_m^{(N)}$ and every
-    summand of $H_{[n-l,n+1)}$ are disjoint.  Their local interactions commute,
-    hence the two symmetric Hamiltonians commute.  If an operator $S$ commutes with a symmetric $T$, then $\ker S$ and $(\ker S)^\perp$ are invariant under $T$, so $P_{\ker S}$ commutes with $T$. Applying this again to $\ker T$ gives
-    \begin{align}
-        P_{\ker S}P_{\ker T} & =P_{\ker T}P_{\ker S}.
-    \end{align}
-    This proves the first range of indices for both $G_m^{(N)}$ and
-    $G_{m+1}^{(N)}$.
-
-    If $n<m$, every local interaction in $H_{[n-l,n+1)}$ also occurs in
-    $H_m^{(N)}$.  Therefore
+    If $m<n-l$, the terms of $H_m^{(N)}$ and $H_{[n-l,n+1)}$ have disjoint supports, so these symmetric
+    Hamiltonians commute, and with them their kernel projections, for $m+1$ as well. If $n<m$, the terms of
+    $H_{[n-l,n+1)}$ occur in $H_m^{(N)}$, so
     \begin{align}
         \ker H_m^{(N)} & \subseteq\ker H_{[n-l,n+1)},
     \end{align}
-    and the corresponding nested orthogonal projections commute.  Subtracting
-    the two prefix identities gives $E_mQ_n=Q_nE_m$ in both index ranges.
+    and nested projections commute.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, condition C3, lines 1083--1094;
@@ -293,17 +267,14 @@
     with equality in (\ref{eq:spectator_fiberwise_norm_le}) whenever $S$ is nonempty.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The squared norm splits as a sum over spectator fibers:
+\begin{proof}\leanok
+    The squared norm splits over the fibers:
     \begin{align}
         \lVert T^{\oplus S}v\rVert^2
          & =\sum_{s\in S}\lVert Tv_s\rVert^2
         \leq\lVert T\rVert^2\sum_{s\in S}\lVert v_s\rVert^2.
     \end{align}
-    For nonempty $S$, a vector supported on one spectator fiber gives the
-    reverse inequality between the two operator norms.  Addition, subtraction,
-    and composition are checked independently on each fiber.
+    If $S\neq\emptyset$, vectors on one fiber give equality.
 \end{proof}
 
 \begin{lemma}[Right-spectator coordinates and kernel projections]
@@ -329,13 +300,9 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The configuration equivalence is the inverse of concatenation.  The kernel
-    characterization follows by evaluating each coordinate.  Fiberwise
-    extension preserves symmetry and idempotence, and its range consists
-    exactly of the vectors whose fibers lie in $\ker T$.  Equality of the two
-    symmetric projections follows from equality of their ranges.
+\begin{proof}\leanok
+    Kernels are read fiber by fiber, so $(P_{\ker T})^{\oplus S}$ is the symmetric projection with range
+    $\ker(T^{\oplus S})$.
 \end{proof}
 
 \begin{lemma}[Nonwrapping interactions with right spectators]
@@ -354,13 +321,9 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The nonwrapping hypothesis identifies cyclic restriction with contiguous
-    restriction on both chain lengths.  Concatenation leaves the first $n$
-    coordinates unchanged and fixes the final $r$ spectator coordinates.
-    Hence window extraction and restriction agree on every spectator fiber,
-    and applying the same local parent interaction gives the identity.
+\begin{proof}\leanok
+    As $i+L\leq n$, cyclic restriction is contiguous restriction in both volumes, and the interaction acts
+    only on the first $n$ coordinates, on every spectator fiber alike.
 \end{proof}
 
 \begin{lemma}[Open Hamiltonian sums with right spectators]
@@ -379,12 +342,9 @@
     configurations of their operators in the $n$-site volume.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Concatenation gives a bijection between the start sets of the interactions
-    contained in $[0,p)$ in the two volumes, so applying
-    Lemma~\ref{thm:local-term-right-spectator-conjugacy} to each summand and
-    summing over this bijection yields the direct-sum decompositions.
+\begin{proof}\leanok
+    Both volumes have the same interactions inside $[0,p)$; sum
+    Lemma~\ref{thm:local-term-right-spectator-conjugacy} over them.
 \end{proof}
 
 \begin{lemma}[Kernels of the fixed-volume C3 Hamiltonians]
@@ -406,19 +366,12 @@
     is the tail open-chain ground space.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ph_prefix_kernel_free_right_sites,thm:open_parent_hamiltonian_kernel_ground_space}
-    A prefix that fills its own volume carries the whole open Hamiltonian, and
-    block injectivity identifies the kernel of the latter with the $n$-site
-    MPS ground space.  By
-    Lemma~\ref{thm:ph_prefix_kernel_free_right_sites} with one free right
-    site, the kernel in the $(n+1)$-site volume then consists of the vectors
-    whose restrictions to a fixed last physical index lie in the $n$-site
-    ground space, which is the left-window membership condition.  The full
-    suffix interval contains one interaction; its cyclic restriction
-    is the ordinary restriction obtained by fixing the $K$-site prefix, giving
-    the tail-window membership condition.
+    By block injectivity the kernel on $n$ sites is the $n$-site ground space, and
+    Lemma~\ref{thm:ph_prefix_kernel_free_right_sites} with one free right site turns it into the left-window
+    condition. The suffix window is one interaction, restricted at a fixed $K$-site prefix, which is the
+    tail-window condition.
 \end{proof}
 
 \begin{lemma}[C3 boundary indices in the fixed final volume]
@@ -456,14 +409,11 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:fixed-volume-prefix-ground-projections}
-    If $n<l$, neither the $n$-site prefix nor the $(n+1)$-site prefix contains a full
-    length-$(l+1)$ interaction, so both ground projections are the identity, proving (\ref{eq:martingale_diff_below_l}).
-    At $n=l$, the next prefix and the interval $[0,l+1)$ contain exactly the
-    same single interaction.  Idempotence of its kernel projection gives
-    (\ref{eq:martingale_diff_at_l_orthog}) via (\ref{eq:martingale_diff_at_l_eval}).
+    Prefixes of at most $l$ sites contain no interaction, which is (\ref{eq:martingale_diff_below_l}). The
+    prefix of $l+1$ sites and the interval $[0,l+1)$ contain the same one, which gives
+    (\ref{eq:martingale_diff_at_l_eval}) and (\ref{eq:martingale_diff_at_l_orthog}).
 \end{proof}
 
 \subsection{Spectator-indexed boundary maps}\label{subsec:spectator_boundary_maps}
@@ -798,13 +748,10 @@ linear maps on the same ambient space to compare their orthogonal projectors.
         \Gamma^{\mathrm{left}}_{K,L}J^{\mathrm{left}}_L & =\Gamma_{K+L}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:spectator_boundary_maps_es,thm:tail_boundary_map_range_es_transport,thm:left_boundary_map_range_es_transport,thm:tail_boundary_map_factorization,thm:left_boundary_map_factorization}
-    Mapping the algebraic range descriptions through the Euclidean
-    identification gives the two ranges, and evaluating a virtual matrix \(X\)
-    fiberwise with the corresponding algebraic tail or left factorization
-    gives the two factorization identities.
+    These are the algebraic ranges and factorizations, read fiber by fiber in the Euclidean
+    identification.
 \end{proof}
 
 \subsection{Martingale gap consequences}\label{subsec:spectral_gap_martingale}
@@ -831,22 +778,11 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    With $k=n-m$, each pair in the double sum has $0\leq k\leq l$.
-    For fixed $k$, the map $n\mapsto n-k$ is injective and has image in
-    $\{0,\ldots,N-1\}$. Nonnegativity bounds its contribution by
-    $\sum_{m=0}^{N-1}a_m$. Summing over the $l+1$ values of $k$ proves
-    (\ref{eq:moving_window_sum_le}), which is the counting step in the proof
-    of Nachtergaele's Theorem~2.1(i)
-    \cite[Proof of Theorem~2.1(i)]{Nachtergaele1996Spectral} between
-    Equation~(2.10) and the following summed estimate: for
-    $a_m=\lVert E_m\psi\rVert^2$, each term occurs in at most $l+1$
-    consecutive windows. For
-    (\ref{eq:moving_window_sum_Ico_le}), replacing $a_m$ by the sequence that
-    vanishes below $\max\{0,n_0-l\}$ and agrees with $a_m$ above it leaves every
-    window with $n\geq n_0$ unchanged, and the previous bound applied to
-    the replacement sequence gives the claim.
+\begin{proof}\leanok
+    Put $k=n-m\in[0,l]$. As $n\mapsto n-k$ is injective into $\{0,\ldots,N-1\}$, each of the $l+1$ values of $k$
+    contributes at most $\sum_{m=0}^{N-1}a_m$; this is the counting step in
+    \cite[Proof of Theorem~2.1(i)]{Nachtergaele1996Spectral}. For (\ref{eq:moving_window_sum_Ico_le}) set
+    $a_m=0$ below $\max\{0,n_0-l\}$, which changes no window with $n\geq n_0$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, conditions C1--C3 at
@@ -909,40 +845,22 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     below the threshold (an empty sum at $n_0=0$).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:outside-window-martingale-cancellation, thm:moving_window_sum_le}
-    With $P=\sum_{n=n_0}^{N-1}\lVert E_nv\rVert^2$ and
-    $S=\sum_{m=\max\{0,n_0-l\}}^{n_0-1}\lVert E_mv\rVert^2$, the martingale
-    resolution $v=\sum_{n=0}^{N-1}E_nv$ and outside-window cancellation
-    reduce the identity of \cite[Equation~(2.9)]{Nachtergaele1996Spectral} at
-    index $n$ to the active
-    window $m\in[n-l,n]$; this uses only $n<N$, so it is available for every
-    $n\geq n_0$. Applying the weighted inner-product estimate with positive
-    parameters $c_1,c_2$, followed by C2 and C3, and summing over
-    $n_0\leq n<N$, the mutual orthogonality of the
-    martingale differences splits each window norm
-    square into its summands, and
-    (\ref{eq:moving_window_sum_Ico_le}) bounds the resulting double sum by
-    $(l+1)(S+P)$. With C1 this gives
+    Let $P=\sum_{n=n_0}^{N-1}\lVert E_nv\rVert^2$ and
+    $S=\sum_{m=\max\{0,n_0-l\}}^{n_0-1}\lVert E_mv\rVert^2$. By outside-window cancellation only $m\in[n-l,n]$
+    remains in \cite[Equation~(2.9)]{Nachtergaele1996Spectral}. The weighted inner-product estimate with
+    $c_1,c_2>0$, C1--C3 and (\ref{eq:moving_window_sum_Ico_le}) give
     \begin{align}
         \left(2-c_1-\frac{\epsilon_l^2}{c_2}-(l+1)c_2\right)P
          & \leq
         \frac{d_{l+1}}{c_1\gamma_{l+1}}\re\langle Hv,v\rangle
         +(l+1)c_2S.
     \end{align}
-    For $\epsilon_l>0$, choosing $c_1=1-\epsilon_l\sqrt{l+1}$ and
-    $c_2=\epsilon_l/\sqrt{l+1}$ gives
-    $\epsilon_l^2/c_2=(l+1)c_2=\epsilon_l\sqrt{l+1}$ and makes the left factor
-    $1-\epsilon_l\sqrt{l+1}$. Multiplying by
-    $c_1\gamma_{l+1}/d_{l+1}$ gives
-    (\ref{eq:nachtergaele_c1_c3_threshold_energy_estimate}). If
-    $\epsilon_l=0$, then $c_2=0$ is not an admissible weighted parameter; as
-    documented in \cite{gap:cpgsv21_martingale_overlap},
-    C3 instead gives $Q_nE_n=0$ so that the second inner product in
-    that identity vanishes, and applying only the first weighted estimate with
-    $c_1=1$ yields $P\leq(d_{l+1}/\gamma_{l+1})\re\langle Hv,v\rangle$,
-    which matches the general formula because the correction term vanishes.
+    For $\epsilon_l>0$ take $c_1=1-\epsilon_l\sqrt{l+1}$ and $c_2=\epsilon_l/\sqrt{l+1}$, and multiply by
+    $c_1\gamma_{l+1}/d_{l+1}$. For $\epsilon_l=0$ \cite{gap:cpgsv21_martingale_overlap}, $Q_nE_n=0$ removes the
+    second inner product, and $c_1=1$ gives
+    $P\leq(d_{l+1}/\gamma_{l+1})\re\langle Hv,v\rangle$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, the definition of E_n at
@@ -1039,24 +957,18 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:nachtergaele_c1_c3_full_range_energy_estimate, lem:quadratic_form_to_norm_bound}
-    Let $\kappa$ denote the coefficient in
-    (\ref{eq:nachtergaele_c1_c3_full_range_norm_gap}), and for an
-    arbitrary $x$ let $w$ be the remainder after subtracting its orthogonal
-    projection onto $\ker H$. Then $Hx=Hw$ and
-    $\re\langle Hx,x\rangle=\re\langle Hw,w\rangle$. The energy estimate and
+    Let $\kappa$ be the coefficient in (\ref{eq:nachtergaele_c1_c3_full_range_norm_gap}) and
+    $w=x-P_{\ker H}x$, so that $Hx=Hw$. The energy estimate and
     Lemma~\cite[``An energy bound gives a norm bound'']{QICLean2026Blueprint} give
-    $\kappa\lVert w\rVert\leq\lVert Hx\rVert$, so Cauchy--Schwarz yields
+    $\kappa\lVert w\rVert\leq\lVert Hx\rVert$, so
     \begin{align}
         \kappa\,\re\langle Hx,x\rangle
          & \leq \kappa\lVert Hx\rVert\lVert w\rVert
         \leq \lVert Hx\rVert^2.
     \end{align}
-    This global quadratic-form bound satisfies the hypothesis of
-    Lemma~\ref{lem:quadratic_form_to_norm_bound}, whose finite-dimensional
-    criterion bounds every nonzero eigenvalue of $H$ below by $\kappa$.
+    Apply Lemma~\ref{lem:quadratic_form_to_norm_bound}.
 \end{proof}
 
 % Source: arXiv:2011.12127, Section IV.C, the martingale condition.
@@ -1090,17 +1002,11 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     \cite[Section~IV.C]{Cirac2021Matrix}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:quadratic_form_to_norm_bound,rem:projection_geometry_rowsum_identities}
-    Expanding $\re\langle Hv,Hv\rangle$ as an ordered double sum, the
-    hypothesis controls the sum of each ordered term with its reversed term.
-    The row and column estimates bound the coefficient-weighted diagonal
-    contribution by twice $\sum_i\re\langle P_i v,v\rangle$; dividing by two
-    yields the quadratic-form inequality.  The sum of symmetric projections is
-    positive, so Lemma~\ref{lem:quadratic_form_to_norm_bound} converts that
-    inequality into the lower bound $\gamma$ on the nonzero eigenvalues of
-    $H$.
+    In the double sum $\re\langle Hv,Hv\rangle$ pair each term with its reverse. By the row and column sums
+    the off-diagonal part is at least $-(1-\gamma)\re\langle Hv,v\rangle$. As $H\geq0$,
+    Lemma~\ref{lem:quadratic_form_to_norm_bound} applies.
 \end{proof}
 
 \begin{definition}[Friedrichs overlap bound]
@@ -1146,17 +1052,10 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Removing the component of $v$ in the common intersection $W$ leaves both
-    excitation projections unchanged. For $\eta\le1$, applying
-    (\ref{eq:ph_reduced_friedrichs_overlap}) to the reduced ground-space
-    components $q_Uv$ and $q_Vv$ and combining the resulting principal-angle
-    estimate with the orthogonal decompositions
-    $v=q_Uv+h_Uv=q_Vv+h_Vv$ yields the stated anticommutator bound. For
-    $\eta>1$, the same conclusion follows from
-    the universal overlap bound with coefficient $1$ and the non-negativity
-    of the two diagonal excitation forms.
+\begin{proof}\leanok
+    The component of $v$ in $W$ does not change the excitations. For $\eta\le1$ apply
+    (\ref{eq:ph_reduced_friedrichs_overlap}) to the reduced components of $q_Uv$ and $q_Vv$, and combine this
+    principal-angle estimate with $v=q_Uv+h_Uv=q_Vv+h_Vv$. For $\eta>1$ the coefficient $1$ suffices.
 \end{proof}
 
 \subsection{The compatible open-chain Hamiltonian}%
@@ -1329,22 +1228,17 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     interaction range $r=L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:transported_es_positive}
-    For a fixed starting site $i\in I_{L,N}$, the suffix Hamiltonian indexed by $n$
-    contains its local term exactly when
+    The suffix Hamiltonian at $n$ contains the term of $i\in I_{L,N}$ exactly when
     \begin{align}
         i+L\leq n\leq i+l.
     \end{align}
-    This interval contains at most $l-L+1$ integers. Reversing the two finite
-    sums therefore writes the left-hand side as
+    These are at most $l-L+1$ values of $n$, so the sum is
     \begin{align}
         \sum_{i\in I_{L,N}}c_i h_{i,\mathrm{ES}}(A,L),
     \end{align}
-    where $0\leq c_i\leq l-L+1$. Positivity of each local term turns the
-    coefficient bound into the upper operator inequality, and positivity of their
-    sum gives the lower inequality.
+    where $0\leq c_i\leq l-L+1$ and the terms are positive.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, condition C1,
@@ -1366,14 +1260,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     Thus the full martingale range satisfies C1 with $d_{l+1}=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:open_parent_hamiltonian_es_c1,thm:open_suffix_parent_hamiltonian_range_shift,lem:fixed-volume-hamiltonians-positive}
-    The shift identity (\ref{eq:open_suffix_parent_hamiltonian_range_shift}) rewrites the
-    sum over the interval $L\leq n\leq N$, and applying
-    Lemma~\ref{thm:open_parent_hamiltonian_es_c1} with suffix length $L$
-    counts each interaction once because $L-L+1=1$.  Positivity of the
-    suffix Hamiltonians gives the lower bound.
+    By (\ref{eq:open_suffix_parent_hamiltonian_range_shift}) this is
+    Lemma~\ref{thm:open_parent_hamiltonian_es_c1} with suffix length $L$, where $L-L+1=1$.
 \end{proof}
 
 % Source anchors: References/cond-mat_9410110/main.tex, condition C2,
@@ -1434,17 +1324,11 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     $\Lambda_{n+1}\setminus\Lambda_{n-l}=[n-l,n+1)$, and $d_{l+1}=\gamma_{l+1}=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:open_parent_hamiltonian_es_c1,lem:transported_es_local_projections}
-    % The interval calculation specializes the compatible open-chain sum to
-    % L=l+1. Source lines 1240--1248 then use C2 with gamma_{l+1}.
-    An admissible start $i$ satisfies $m-L\leq i$ and $i+L\leq m$, so $i=m-L$, which proves
-    (\ref{eq:open_suffix_parent_hamiltonian_unique_term}). The only
-    local term $H$ is an orthogonal projection, so $\operatorname{ran}H=(\ker H)^\perp$. This gives
-    (\ref{eq:open_suffix_parent_hamiltonian_id_sub_kernel}), and with it the
-    Loewner and quadratic-form inequalities as equalities. On $(\ker H)^\perp=\operatorname{ran}H$ one has $Hv=v$.
-    Condition C1 at suffix length $L$ gives $d_L=L-L+1=1$.
+    A start satisfies $m-L\leq i$ and $i+L\leq m$, so $i=m-L$, which is
+    (\ref{eq:open_suffix_parent_hamiltonian_unique_term}). This one term is an orthogonal projection, which
+    gives (\ref{eq:open_suffix_parent_hamiltonian_id_sub_kernel}) and, as equalities, the rest.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, condition C2,
@@ -1466,14 +1350,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     Hence C2 holds on the full martingale range with $\gamma_{l+1}=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:open_suffix_parent_hamiltonian_zero_before_window,thm:open_suffix_parent_hamiltonian_es_c2}
-    If $n<l$, the suffix Hamiltonian is zero and $Q_n=I$, so both sides of
-    (\ref{eq:open_suffix_parent_hamiltonian_c2_full_range}) vanish.  If
-    $n\geq l$, the suffix contains the single length-$(l+1)$ interaction and
-    equals $I-Q_n$ by Lemma~\ref{thm:open_suffix_parent_hamiltonian_es_c2}.
-    Since $I-Q_n$ is an orthogonal projection,
+    If $n<l$, the suffix Hamiltonian is zero and $Q_n=I$. If $n\geq l$, it is the projection $I-Q_n$ by
+    Lemma~\ref{thm:open_suffix_parent_hamiltonian_es_c2}, and
     \begin{align}
         \lVert(I-Q_n)v\rVert^2
          & =\re\langle (I-Q_n)v,v\rangle.
@@ -1493,18 +1373,16 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{rem:projection_geometry_rowsum_identities,lem:transported_es_local_projections}
-    Taking the inner product of the sum with $v$ gives
+    Here
     \begin{align}
         \sum_{i\in I_{L,N}}\re
         \langle h_{i,\mathrm{ES}}(A,L)v,v\rangle
          & =\re\langle H^{\mathrm{open}}_{N,L}(A)v,v\rangle=0.
     \end{align}
-    Each summand is nonnegative, so each vanishes, and a positive
-    semidefinite matrix annihilates every vector on which its quadratic form
-    vanishes. Hence every local term annihilates $v$.
+    The nonnegative terms vanish, and a positive semidefinite matrix annihilates the zeros of its
+    quadratic form.
 \end{proof}
 
 \begin{lemma}[Restriction of an open-boundary MPS vector]
@@ -1570,12 +1448,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
-    A kernel vector of a sum of orthogonal projections is a kernel vector of
-    each summand. The local kernel criterion then places every window
-    restriction in the local ground space.
+    Every summand annihilates $v$ by Lemma~\ref{thm:open_parent_hamiltonian_zero_local_terms}; apply the
+    local kernel criterion.
 \end{proof}
 
 \begin{lemma}[Compatible zero energy has open-boundary form]
@@ -1636,12 +1512,9 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     The rank-one boundary matrix $|r)(l|$ opens the ring,
-    $\Gamma_{L}(|r)(l|)(\sigma)=\tr(A^{\sigma}|r)(l|)
-        =(l|A^{\sigma}|r)$. Every boundary matrix is a linear
-    combination of matrix units, and each matrix unit is rank one.
+    $\Gamma_{L}(|r)(l|)(\sigma)=\tr(A^{\sigma}|r)(l|)=(l|A^{\sigma}|r)$, and such matrices span $\MN{D}$.
 \end{proof}
 
 \begin{lemma}[Dimension of the open-chain ground space]
@@ -1666,15 +1539,11 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     representation carried by the boundary, which is at most $D^2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:open_parent_hamiltonian_kernel_ground_space,lem:direct_sum_two_block_dimension_step,thm:wordspan_blk_inj_succ}
-    By Lemma~\ref{lem:direct_sum_two_block_dimension_step},
-    $\dim G_{L}(A)=D^{2}$, and the canonical $\ell^{2}$
-    identification is a linear isomorphism. Block injectivity at length
-    $L_{0}$ persists to every length $N\geq L_{0}$, and
-    Lemma~\ref{thm:open_parent_hamiltonian_kernel_ground_space} identifies
-    the kernel with $G_{N}^{\mathrm{ES}}(A)$.
+    By Lemma~\ref{lem:direct_sum_two_block_dimension_step}, $\dim G_{L}(A)=D^{2}$. Block injectivity persists
+    to lengths $N\geq L_{0}$, and Lemma~\ref{thm:open_parent_hamiltonian_kernel_ground_space} identifies the
+    kernel with $G_{N}^{\mathrm{ES}}(A)$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, equation En, lines 1060--1073.
@@ -1796,12 +1665,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:whole_increment_physical_reassociation,def:ground_space_map_es}
-    Evaluating both sides at a physical word shows that reassociation changes
-    only the parenthesization of its coordinate set, so both coefficients are
-    the trace pairing with the same word product.
+    Reassociation changes only the parentheses of the coordinate set, so at every word both sides are the
+    same trace.
 \end{proof}
 
 \begin{definition}[Reassociated tail boundary map]
@@ -1829,12 +1696,9 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:reassociated_tail_boundary_map,def:whole_increment_physical_reassociation}
-    Reassociating a window whose last block carries a single site is the
-    identity, so the reassociated tail map is the ordinary tail map with $L+1$
-    spectator sites.
+    Reassociating a window whose last block is one site is the identity.
 \end{proof}
 
 \begin{lemma}[Reassociated tail boundary map on three intervals]
@@ -1971,21 +1835,12 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     requiring $\epsilon<1/\sqrt{l+1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:grouped_spectator_norm,thm:fixed-volume-c3-projector-conjugacy,thm:fixed-volume-c3-boundary-indices,thm:literal_open_chain_martingale_c3}
-    If $n<l$, then $E_n^{(N)}=0$.  If $n=l$, the endpoint identity gives
-    $G_{\Lambda_{l+1}}^{(N)}E_l^{(N)}=0$.  These cases use only
-    $\epsilon_l\geq0$.
-
-    Suppose that $n>l$, and set $K=n-l>0$ and $r=N-(n+1)$.  By
-    Lemma~\ref{thm:grouped_spectator_norm} with interaction range and suffix
-    length $l+1$, active volume $n+1$, and prefix length $n$, the norm of the
-    product in (\ref{eq:literal_fixed_volume_martingale_c3}) is at most that
-    of the same product in the $(n+1)$-site volume.  There
-    Lemma~\ref{thm:fixed-volume-c3-projector-conjugacy} identifies the three
-    kernel projections with the open-chain projections, so the bound follows
-    from Lemma~\ref{thm:literal_open_chain_martingale_c3}.
+    If $n\leq l$, the product vanishes by Lemma~\ref{thm:fixed-volume-c3-boundary-indices}. If $n>l$, its norm is
+    at most that in the $(n+1)$-site volume by Lemma~\ref{thm:grouped_spectator_norm}, where
+    Lemma~\ref{thm:fixed-volume-c3-projector-conjugacy} identifies the projections with the open-chain ones
+    of Lemma~\ref{thm:literal_open_chain_martingale_c3}.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, conditions C1--C3,
@@ -2015,25 +1870,15 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     Lemma~\ref{thm:primitive_open_parent_hamiltonian_gap} derives it from the physical open-chain estimates.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:nachtergaele_c1_c3_full_range_norm_gap,thm:physical-outside-window-martingale-cancellation,thm:fixed-volume-c3-boundary-indices,thm:fixed-volume-c3-projector-conjugacy,thm:open_parent_hamiltonian_c1_full_range,thm:open_suffix_parent_hamiltonian_c2_full_range,lem:open_parent_hamiltonian_es_positive,thm:open_parent_hamiltonian_kernel_ground_space}
-    For the fixed-volume prefix ground-space projections and their differences
-    $E_n^{(N)}$, Lemma~\ref{thm:fixed-volume-c3-boundary-indices} gives
-    $G_0^{(N)}=I$, while
-    Lemma~\ref{thm:fixed-volume-c3-projector-conjugacy} identifies
-    $\operatorname{ran}G_N^{(N)}$ with the kernel of the open Hamiltonian.
-    The outside-window commutation theorem gives the locality hypothesis in
-    the martingale estimate. Lemmas
+    Apply Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}. Lemmas
     \ref{thm:open_parent_hamiltonian_c1_full_range} and
-    \ref{thm:open_suffix_parent_hamiltonian_c2_full_range} give C1 and C2 with
-    $d_{l+1}=\gamma_{l+1}=1$, while
-    (\ref{eq:open_parent_hamiltonian_fixed_c3}) is C3.  Positivity of the open
-    Hamiltonian and
-    $\ker H^{\mathrm{open}}_{N,l+1}(A)=G_N^{\mathrm{ES}}(A)$ identify the
-    final orthogonal complement, so substitution into
-    (\ref{eq:nachtergaele_c1_c3_full_range_norm_gap}) yields
-    (\ref{eq:open_parent_hamiltonian_fixed_c3_gap}).
+    \ref{thm:open_suffix_parent_hamiltonian_c2_full_range} are C1 and C2 with $d_{l+1}=\gamma_{l+1}=1$,
+    (\ref{eq:open_parent_hamiltonian_fixed_c3}) is C3, and
+    Lemma~\ref{thm:physical-outside-window-martingale-cancellation} is the commutation. By
+    Lemmas~\ref{thm:fixed-volume-c3-boundary-indices} and~\ref{thm:fixed-volume-c3-projector-conjugacy},
+    $G_0^{(N)}=I$ and $\operatorname{ran}G_N^{(N)}=\ker H^{\mathrm{open}}_{N,l+1}(A)$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, condition C3,
@@ -2134,20 +1979,15 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For fixed offsets $a,b\in\{0,\ldots,m-1\}$, translation by $a$ gives
+\begin{proof}\leanok
+    For $a,b\in\{0,\ldots,m-1\}$
     \begin{align}
         \sum_s h_{s+a}h_{s+b}
          & =\sum_i h_i h_{i+b-a}.\label{eq:cyclic_knabe_reindex}
     \end{align}
-    The case $a=b$ contributes $mH$, while each of the differences
-    $b-a=q$ and $b-a=-q$ contributes $(m-q)Q_q$. Summing
-    (\ref{eq:cyclic_knabe_reindex}) over $a$ and $b$ gives
-    (\ref{eq:cyclic_knabe_window_square}). Taking the quadratic form of
-    that operator identity at $v$ turns each product $h_ih_{i\pm q}$ into
-    the pair $\operatorname{Re}\langle h_iv,h_{i\pm q}v\rangle$, giving
-    (\ref{eq:cyclic_knabe_window_square_form}). Translation invariance also gives
+    Here $a=b$ contributes $mH$, and $b-a=\pm q$ contribute $(m-q)Q_q$, which gives
+    (\ref{eq:cyclic_knabe_window_square}) and its quadratic form (\ref{eq:cyclic_knabe_window_square_form}).
+    Translation also gives
     \begin{align}
         \sum_s \operatorname{Re}\langle A_s v,v\rangle
          & =m\operatorname{Re}\langle Hv,v\rangle.
@@ -2178,24 +2018,21 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:projection_anticommutator_upper_bound,thm:cyclic_knabe_double_counting,rem:projection_geometry_rowsum_identities}
-    Translation of the reversed leg gives
+    Translation gives
     \begin{align}
         \sum_i\operatorname{Re}\langle h_{i+q}v,h_i v\rangle
          & =\sum_i\operatorname{Re}\langle h_i v,h_{i-q}v\rangle.
         \label{eq:cyclic_knabe_reversed_leg}
     \end{align}
-    Summing Lemma~\ref{thm:projection_anticommutator_upper_bound} over $i$
-    and using (\ref{eq:cyclic_knabe_reversed_leg}) proves the upper bound.
-    If $h_i$ and $h_{i+d}$ commute, their symmetry and idempotence give
+    With Lemma~\ref{thm:projection_anticommutator_upper_bound}, summed over $i$, this is the upper bound. For
+    commuting $h_i$ and $h_{i+d}$
     \begin{align}
         0 & \leq\operatorname{Re}\langle h_i v,h_{i+d}v\rangle.
         \label{eq:cyclic_knabe_commuting_nonnegative}
     \end{align}
-    Partitioning the nonzero cyclic offsets into $1\leq q<m$, their
-    reflections $N-q$, and $m\leq k\leq N-m$ gives
+    The offsets $1\leq q<m$, their reflections $N-q$, and $m\leq k\leq N-m$ give
     \begin{align}
         \operatorname{Re}\langle Hv,Hv\rangle
          & =\operatorname{Re}\langle Hv,v\rangle
@@ -2204,9 +2041,7 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
         \operatorname{Re}\langle h_i v,h_{i+k}v\rangle.
         \label{eq:cyclic_knabe_offset_partition}
     \end{align}
-    By (\ref{eq:cyclic_knabe_commuting_nonnegative}), the last sum in
-    (\ref{eq:cyclic_knabe_offset_partition}) is nonnegative, which proves the
-    lower bound.
+    The last sum is nonnegative.
 \end{proof}
 
 \begin{lemma}[Finite-range cyclic Knabe inequality]
@@ -2235,36 +2070,17 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     % docs/paper-gaps/knabe88_finite_range_coefficient.tex.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cyclic_knabe_double_counting,thm:cyclic_knabe_cross_estimates}
-    Average the gap inequality over all windows of the ring. Each product
-    $h_ih_{i+q}$ appears in $m-q$ windows; the pairs at distance less than $R$ may
-    contribute negatively, and their excess weight is paid for by a multiple of
-    $\langle Hv,v\rangle$.
-
-    With $c=m-R+1$, summing the window gaps and applying
-    Lemma~\ref{thm:cyclic_knabe_double_counting} gives
+    Sum the window gaps by Lemma~\ref{thm:cyclic_knabe_double_counting}:
     \begin{align}
         m\gamma\operatorname{Re}\langle Hv,v\rangle
          & \leq\sum_s\operatorname{Re}\langle A_sv,A_sv\rangle.
     \end{align}
-    Decomposing $m-q=c+(R-1-q)$ and expanding
-    (\ref{eq:cyclic_knabe_window_square_form}) shows that the weights $q\leq R-2$
-    carry the coefficient $c$ plus the positive part $R-1-q$, while for
-    $q\geq R$ the coefficient $R-1-q$ is nonpositive and the cross term is
-    nonnegative, so those summands are bounded by $c\,C_q(v)$. For the
-    positive parts, the anticommutator bound and the triangular identity
-    \begin{align}
-        2\sum_{q=1}^{R-1}(R-1-q) & =(R-1)(R-2)
-    \end{align}
-    combine with the decomposition
-    \begin{align}
-        m-c+(R-1)(R-2) & =(R-1)^2,
-        \qquad c=m-R+1,
-        \label{eq:cyclic_knabe_coefficient}
-    \end{align}
-    so that
+    In (\ref{eq:cyclic_knabe_window_square_form}) write $m-q=c+(R-1-q)$ with $c=m-R+1$. For $q\geq R$ the
+    second part is nonpositive and $C_q(v)\geq0$. For $q\leq R-2$,
+    $C_q(v)\leq2\operatorname{Re}\langle Hv,v\rangle$ by Lemma~\ref{thm:cyclic_knabe_cross_estimates}, and
+    $2\sum_{q=1}^{R-1}(R-1-q)=(R-1)(R-2)$. Hence, again by that lemma,
     \begin{align}
         \sum_s\operatorname{Re}\langle A_sv,A_sv\rangle
          & \leq\bigl(m+(R-1)(R-2)\bigr)\operatorname{Re}\langle Hv,v\rangle
@@ -2275,13 +2091,7 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
         -\operatorname{Re}\langle Hv,v\rangle\bigr).
         \notag
     \end{align}
-    The cyclic cross-term estimate therefore gives
-    \begin{align}
-        \sum_s\operatorname{Re}\langle A_sv,A_sv\rangle
-         & \leq c\operatorname{Re}\langle Hv,Hv\rangle
-        +(R-1)^2\operatorname{Re}\langle Hv,v\rangle.
-    \end{align}
-    Rearranging and dividing by $c>0$ proves the claim.
+    As $m-c+(R-1)(R-2)=(R-1)^2$, division by $c>0$ gives $\delta$.
 \end{proof}
 
 \begin{lemma}[Nearest-neighbor cyclic Knabe inequality]
@@ -2367,15 +2177,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:cyclic_parent_local_coordinates,rem:cyclic_window_operators}
-    Measuring every site from the first window's initial site in the forward
-    cyclic order, membership in both windows would give an offset smaller
-    than $R$ and also an offset of the form $e+b$ with $b<R$.  The inequalities
-    $R\leq e$ and $e+R\leq N$ exclude this possibility.  Local interactions on
-    disjoint cyclic windows commute, which gives
-    (\ref{eq:cyclic_parent_oriented_commutation}).
+    A site in both windows would be $a=e+b$ sites after $s$ with $a,b<R$, which $R\leq e$ and $e+R\leq N$
+    exclude. Interactions on disjoint cyclic windows commute.
 \end{proof}
 
 \begin{definition}[Cyclic active-block coordinates]
@@ -2423,16 +2228,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:cyclic_active_block_coordinates,lem:right-spectator-extension}
-    The condition $q+R\leq W$ places the whole window inside the active
-    block.  Joining an active configuration to a complementary one
-    therefore preserves both the extracted length-$R$ word and every
-    configuration obtained by replacing that word.  The operator $h$ acts
-    only on the active coordinates, which proves
-    (\ref{eq:cyclic_active_block_local_conjugacy}) on each complementary
-    configuration.
+    As $q+R\leq W$, the window lies inside the active block, so complementary configurations affect neither
+    the extracted word of length $R$ nor its replacements.
 \end{proof}
 
 \begin{lemma}[A cyclic Knabe block is an open parent Hamiltonian]
@@ -2456,15 +2255,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cyclic_active_block_local_conjugacy,def:open_parent_hamiltonian_es}
-    The starts $q=0,\ldots,m-1$ are precisely the nonwrapping range-$R$
-    starts in an interval of length $W=m+R-1$.  Applying
-    Lemma~\ref{thm:cyclic_active_block_local_conjugacy} to every summand and
-    reindexing the sum by these nonwrapping starts, together with the fact that
-    fiberwise extension commutes with finite sums, gives
-    (\ref{eq:cyclic_knabe_block_open_hamiltonian}).
+    The starts $q=0,\ldots,m-1$ are the nonwrapping range-$R$ starts in an interval of $W=m+R-1$ sites. Sum
+    Lemma~\ref{thm:cyclic_active_block_local_conjugacy} over them.
 \end{proof}
 
 \begin{theorem}[The Knabe bound for translation-invariant projections]
@@ -2501,29 +2295,20 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     frustration freeness assumed there; the first two statements do not use it.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_range_cyclic_knabe, thm:cyclic_active_block_local_conjugacy,
         lem:quadratic_form_to_norm_bound, thm:parent_hamiltonian_eventual_gap}
-    For the first statement, let $h_s$ be the translate of $P$ whose window starts
-    at $s\in\mathbb Z/N\mathbb Z$, and let $A_s=\sum_{q=0}^{m-1}h_{s+q}$; for $R=3$ and $m=4$,
+    Let $h_s$ be the translate of $P$ that starts at $s\in\mathbb Z/N\mathbb Z$, and
+    $A_s=\sum_{q=0}^{m-1}h_{s+q}$; for $R=3$ and $m=4$,
     \begin{tnmath}
         \[ \tn[gap=.8]{ h_s : region, green, label=left \on (1,2)..(3,2) \\ h_{s+1} : region, green, label=left \on (2,3)..(4,3) \\
                 h_{s+2} : region, green, label=left \on (3,4)..(5,4) \\ h_{s+3} : region, green, label=left \on (4,5)..(6,5) \\
                 : dot, gray, label=none \on (x,1) \for x=1..9 \\ "$m+R-1$" : brace, below \on (1,1)..(6,1) } \]
     \end{tnmath}
-    The windows occupy $m+R-1\leq N$ consecutive sites, so $A_s$ is
-    $H^{\mathrm{open}}_{m+R-1}$ tensored with the identity on the other sites.
-    This operator is positive and its nonzero eigenvalues are at least $\gamma$,
-    hence $A_s^2\geq\gamma A_s$. Terms whose starts are at cyclic distance at least
-    $R$ have disjoint supports and commute.
-    Lemma~\ref{thm:finite_range_cyclic_knabe} gives $H_N^2\geq\delta H_N$, so every
-    nonzero eigenvalue of the positive operator $H_N$ is at least $\delta$.
-
-    The second statement follows by
-    Lemma~\ref{thm:parent_hamiltonian_eventual_gap}. For $R=2$ put $m=n-1\geq2$: the open chain has
-    $m+R-1=n$ sites, and $(R-1)^2<m\gamma$ is $\gamma>1/(n-1)$. As $H_N$ is
-    positive with a nonzero kernel, its ground energy is zero.
+    The windows occupy $m+R-1\leq N$ consecutive sites, so $A_s=H^{\mathrm{open}}_{m+R-1}\otimes\Id$ and
+    $A_s^2\geq\gamma A_s$. Terms at cyclic distance at least $R$ commute, so $H_N^2\geq\delta H_N$
+    (Lemma~\ref{thm:finite_range_cyclic_knabe}). For (2) use Lemma~\ref{thm:parent_hamiltonian_eventual_gap}, and for~(3)
+    take $m=n-1$: then $(R-1)^2<m\gamma$ is $\gamma>1/(n-1)$.
 \end{proof}
 
 \begin{lemma}[Improved cyclic Knabe inequality]
@@ -2542,43 +2327,35 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $c_j=(j+1)(M-j)$ for $0\leq j<M$, let $B_s=\sum_jc_jh_{s+j}$, and let
-    $q(x)=\sum_{j=0}^{M-1-x}c_jc_{j+x}$. Put $c=(M+1)(M+2)/6$. Then
+\begin{proof}\leanok
+    Let $c_j=(j+1)(M-j)$ for $0\leq j<M$, $B_s=\sum_jc_jh_{s+j}$, $q(x)=\sum_{j=0}^{M-1-x}c_jc_{j+x}$ and
+    $c=(M+1)(M+2)/6$. Then
     \begin{align}
         \sum_jc_j & =Mc,
         \qquad q(0)-q(1)=Mc,
         \qquad q(1)=\frac{(M-1)(M+3)}{5}\,Mc,
         \notag
     \end{align}
-    and $q(x+1)\leq q(x)$: with $L=M-1-x$, the difference $q(x)-q(x+1)$ equals
-    $(L+1)(L+2)\bigl(L+3+3x^2+x(2L+6)\bigr)/6$.
+    and $q(x)-q(x+1)=(L+1)(L+2)\bigl(L+3+3x^2+x(2L+6)\bigr)/6\geq0$ with $L=M-1-x$.
 
-    Let $v$ be a vector and $u$ its component orthogonal to $\ker A_s$. The
-    operator $B_s$ vanishes on $\ker A_s$, because a vector annihilated by a sum of
-    projections is annihilated by each of them. Hence
-    $\langle B_sv,u\rangle=\langle B_sv,v\rangle$, while
-    $\gamma\|u\|^2\leq\langle A_sv,v\rangle$. For $t=\gamma c$ the inequality
-    $\|B_sv-tu\|^2\geq0$ gives
+    As $B_s$ vanishes on $\ker A_s$, the component $u$ of $v$ orthogonal to $\ker A_s$ satisfies
+    $\langle B_sv,u\rangle=\langle B_sv,v\rangle$ and $\gamma\|u\|^2\leq\langle A_sv,v\rangle$. So
+    $\|B_sv-\gamma cu\|^2\geq0$ gives
     \begin{align}
         \|B_sv\|^2 & \geq2\gamma c\langle B_sv,v\rangle
         -\gamma c^2\langle A_sv,v\rangle.
         \notag
     \end{align}
-    Since $\sum_sB_s=McH$ and $\sum_sA_s=MH$, summation over $s$ yields
-    $\sum_sB_s^2\geq\gamma Mc^2H$.
+    With $\sum_sB_s=McH$ and $\sum_sA_s=MH$ this sums to $\sum_sB_s^2\geq\gamma Mc^2H$.
 
-    On the other hand, let $Q_e=\sum_i(h_ih_{i+e}+h_ih_{i-e})$. Then
-    $\sum_sB_s^2=q(0)H+\sum_{e=1}^{M-1}q(e)Q_e$, and $Q_e\geq0$ for
-    $2\leq e\leq M-1$, because the factors commute. As $q(e)\leq q(1)$ for $e\geq1$
-    and $H+\sum_{e=1}^{M-1}Q_e\leq H^2$ for $N\geq2M$,
+    For $Q_e=\sum_i(h_ih_{i+e}+h_ih_{i-e})$, $\sum_sB_s^2=q(0)H+\sum_{e=1}^{M-1}q(e)Q_e$. Here $Q_e\geq0$ for
+    $2\leq e\leq M-1$, $q(e)\leq q(1)$, and $H+\sum_{e=1}^{M-1}Q_e\leq H^2$ as $N\geq2M$, so
     \begin{align}
         \gamma Mc^2H\leq\sum_sB_s^2
          & \leq\bigl(q(0)-q(1)\bigr)H+q(1)H^2.
         \notag
     \end{align}
-    Division by $Mc$ gives~(\ref{eq:improved_cyclic_knabe}).
+    Divide by $Mc$.
 \end{proof}
 
 \begin{theorem}[The improved Knabe bound]
@@ -2608,17 +2385,12 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \cite[lines~2194--2197]{Cirac2021Matrix}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:improved_cyclic_knabe, thm:translation_invariant_knabe_gap,
         thm:parent_hamiltonian_eventual_gap}
-    If (\ref{eq:improved_knabe_gap}) is not positive, the first statement holds
-    because $H_N\geq0$. Otherwise $\gamma>0$. With $M=n-1$, the sum of $M$
-    consecutive translates is $H^{\mathrm{open}}_n$ tensored with the identity, as
-    in Theorem~\ref{thm:translation_invariant_knabe_gap}, and
-    Lemma~\ref{lem:improved_cyclic_knabe} applies. Its coefficient
-    is~(\ref{eq:improved_knabe_gap}), since $(M-1)(M+3)=n^2-4$ and
-    $(M+1)(M+2)=n^2+n$. The second statement follows by
+    Only a positive (\ref{eq:improved_knabe_gap}) matters, and then $\gamma>0$. Apply
+    Lemma~\ref{lem:improved_cyclic_knabe} with $M=n-1$: the sum of $M$ consecutive translates is
+    $H^{\mathrm{open}}_n\otimes\Id$, $(M-1)(M+3)=n^2-4$ and $(M+1)(M+2)=n^2+n$. The second statement follows by
     Lemma~\ref{thm:parent_hamiltonian_eventual_gap}.
 \end{proof}
 
@@ -2700,16 +2472,12 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     dimensions agree, are not gauge-phase equivalent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mixed_boundary_gram_identity,lem:transfer_operator_gap_inequivalent_irr_tp,lem:irreducible_map_from_primitive}
-    Lemma~\ref{thm:mixed_boundary_gram_identity} gives convergence of every entry of the mixed
-    Gram operator. Its domain and codomain have fixed finite dimensions,
-    so entrywise convergence implies convergence in operator norm.
-    As in \cite[Equation~(4.12)]{Nachtergaele1996Spectral}, a spectral radius less than one gives
-    decay of the powers of $F_{BA}^{\mathrm{rect}}$. In the last case the tensors
-    are irreducible by Lemma~\ref{lem:irreducible_map_from_primitive}, and Lemma~\ref{lem:transfer_operator_gap_inequivalent_irr_tp}
-    gives this bound.
+    By Lemma~\ref{thm:mixed_boundary_gram_identity} the entries of the mixed Gram operator, whose size is fixed,
+    tend to zero. A spectral radius below one suffices, as in
+    \cite[Equation~(4.12)]{Nachtergaele1996Spectral}, and holds in the last case by
+    Lemmas~\ref{lem:irreducible_map_from_primitive} and~\ref{lem:transfer_operator_gap_inequivalent_irr_tp}.
 \end{proof}
 
 \begin{lemma}[Ground-space overlap from mixed Gram bounds]
@@ -2731,16 +2499,12 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $x=\Gamma_n^{\mathrm{ES}}(A)u$ and $y=\Gamma_n^{\mathrm{ES}}(B)v$, the left inverse
-    $\mathcal K_n(A)^{-1}\Gamma_n^{\mathrm{ES}}(A)^*$ has norm
-    $\sqrt{\lVert \mathcal K_n(A)^{-1}\rVert}$, so
-    $\lVert u\rVert\leq\sqrt{\lVert \mathcal K_n(A)^{-1}\rVert}\lVert x\rVert$,
-    and the analogous estimate holds for $v$. As in the normalization step using
-    \cite[Equation~(4.11)]{Nachtergaele1996Spectral}, applying these
-    bounds to $|\langle u,\Gamma_n^{\mathrm{ES}}(A)^*\Gamma_n^{\mathrm{ES}}(B)v\rangle|$
-    yields the inequality.
+\begin{proof}\leanok
+    Write $x=\Gamma_n^{\mathrm{ES}}(A)u$ and $y=\Gamma_n^{\mathrm{ES}}(B)v$. The left inverse
+    $\mathcal K_n(A)^{-1}\Gamma_n^{\mathrm{ES}}(A)^*$ has norm $\sqrt{\lVert \mathcal K_n(A)^{-1}\rVert}$, which
+    bounds $\lVert u\rVert$, and likewise $\lVert v\rVert$, in
+    $\langle x,y\rangle=\langle u,\Gamma_n^{\mathrm{ES}}(A)^*\Gamma_n^{\mathrm{ES}}(B)v\rangle$, as in
+    \cite[Equation~(4.11)]{Nachtergaele1996Spectral}.
 \end{proof}
 
 \begin{lemma}[Nearly orthogonal ground spaces are not nested]
@@ -2779,13 +2543,10 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_inverse_tendsto}
-    The mixed boundary Gram operators tend to zero by
-    Lemma~\ref{thm:mixed_boundary_gram_decay}. The inverses of the two ordinary
-    Gram operators converge, and
-    Lemma~\ref{thm:ground_space_overlap_mixed_gram} yields the overlap decay.
+    The inverses of the ordinary Gram operators converge; apply
+    Lemmas~\ref{thm:mixed_boundary_gram_decay} and~\ref{thm:ground_space_overlap_mixed_gram}.
 \end{proof}
 
 \section{Almost orthogonal families of subspaces}
@@ -2864,24 +2625,15 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
         \lVert X\rVert   & \leq\frac{1}{1-\delta}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ph_off_diagonal_pairing}
-    For $u=\sum_j v_j$ with $v_j\in V_j$, self-adjointness gives
+    For $u=\sum_jv_j$ with $v_j\in V_j$
     \begin{align}
         \langle z,Xu-u\rangle & =\sum_{i\ne j}\langle P_i z,v_j\rangle.
     \end{align}
-    The pairing estimate bounds its modulus by
-    $\delta\lVert Xz\rVert\lVert u\rVert$.
-    Since $XP=X$, it follows that $\lVert X-P\rVert\leq\delta\lVert X\rVert$,
-    which combines with $\lVert X\rVert\leq\lVert X-P\rVert+1$ and $\delta<1$ to
-    yield the first bound.
-    Together with $\lVert P\rVert\leq1$, this first bound gives the second:
-    \begin{align}
-        \lVert X\rVert & \leq\lVert X-P\rVert+\lVert P\rVert
-        \leq\frac{\delta}{1-\delta}+1 \notag                 \\
-                       & =\frac{1}{1-\delta}. \notag
-    \end{align}
+    The pairing estimate bounds its modulus by $\delta\lVert Xz\rVert\lVert u\rVert$. As $XP=X$,
+    $\lVert X-P\rVert\leq\delta\lVert X\rVert\leq\delta(\lVert X-P\rVert+1)$, which is the first bound; the
+    second is $\lVert X\rVert\leq\lVert X-P\rVert+1$.
 \end{proof}
 
 \section{The projection defect of overlapping intervals}
@@ -2941,35 +2693,21 @@ lengths that are not multiples of the period.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:reassociated_tail_boundary_three_block,thm:left_boundary_map_append,thm:spectator_boundary_hilbert_factorization}
-    Let $x$ and $y$ lie in the first and in the last ground space, both
-    orthogonal to the ground space of the whole chain, with boundary families
-    $C=(Y_wA^u)$ and $C'=(A^wX_u)$. The ground space of the whole chain
-    consists of the vectors with boundary families $(A^wZA^u)$. Let $\Pi$ be
-    the orthogonal projection of $C$ onto these families for
-    $\sum_{w,u}\langle\cdot,\cdot\rangle_\rho$, and replace $Y_w$ by
-    $Y_w-A^wZ_0$, where $\Pi=(A^wZ_0A^u)$. Subtracting an element of the ground
-    space of the whole chain does not change $\langle x,y\rangle$, and it does
-    not increase the $\rho$-norm of the family. The new family is orthogonal to
-    every $(A^wZA^u)$. Put
+    Let $x$ and $y$ in the first and the last ground space be orthogonal to that of the whole chain, with
+    boundary families $C=(Y_wA^u)$ and $C'=(A^wX_u)$. The component of $C$ orthogonal to the families $(A^wZA^u)$
+    gives the same $\langle x,y\rangle$, with no larger norm, so let $C$ be orthogonal to them. Put
     \begin{align}
         N_j & =\sum_wA^{w\dagger}V_jV_j^\dagger Y_wV_j.
     \end{align}
-    Orthogonality for $Z=\sum_jN_jV_j^\dagger$ reads
-    $\sum_{u,j}\tr\bigl((N_jB_j^u)\rho_j(N_jB_j^u)^\dagger\bigr)=0$, so
-    $N_jB_j^u=0$ for all $j,u$. Since
+    Orthogonality for $Z=\sum_jN_jV_j^\dagger$ gives $N_jB_j^u=0$, so
     \begin{align}
         \sum_{w,u}\langle A^wX_u,Y_wA^u\rangle_\rho
          & =\sum_{u,j}\tr\bigl(N_jB_j^u\rho_j(X_uV_j)^\dagger\bigr)=0,
     \end{align}
-    the families of $x$ and $y$ are exactly orthogonal for the
-    $\rho$-inner product. By (\ref{eq:middle_boundary_near_isometry}) and the
-    Cauchy--Schwarz inequality,
-    $|\langle x,y\rangle|\leq a\lVert C\rVert_\rho\lVert C'\rVert_\rho
-        \leq(a/c)\lVert x\rVert\lVert y\rVert$. A bound of this form on the two
-    relative complements is the asserted bound on the projections.
+    and by (\ref{eq:middle_boundary_near_isometry})
+    $|\langle x,y\rangle|\leq a\lVert C\rVert_\rho\lVert C'\rVert_\rho\leq(a/c)\lVert x\rVert\lVert y\rVert$.
 \end{proof}
 
 \begin{lemma}[The boundary map of primitive sectors]
@@ -2996,18 +2734,11 @@ lengths that are not multiples of the period.
     of length $NL$ when $A^wV_j=V_jB_j^w$ for every word $w$ of length $L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:primitive_ground_space_gram_tendsto_fixed_point,thm:fixed_point_gram_metric_exact,thm:mixed_boundary_gram_decay}
-    The Gram operator of the sum is the matrix of the mixed Gram operators
-    $(\Gamma_N^{B_i})^*\Gamma_N^{B_j}$. The diagonal ones converge to the
-    limiting Gram metric $X\mapsto X\rho_j/\tr\rho_j$. The others tend to zero,
-    because the mixed transfer maps of inequivalent primitive tensors have
-    spectral radius less than one. The form is positive definite on a
-    finite-dimensional space, so convergence in operator norm is convergence
-    with a relative error. The last assertion inserts
-    $\sum_jV_jV_j^\dagger=\Id$ into the trace; moving $V_j$ through the $N$
-    consecutive factors of length $L$ gives the case of blocked words.
+    In the Gram operator of the sum the diagonal blocks converge to $X\mapsto X\rho_j/\tr\rho_j$ and the mixed
+    ones to zero by Lemma~\ref{thm:mixed_boundary_gram_decay}. The limiting form is positive definite, so the
+    error is relative. For the last assertion insert $\sum_jV_jV_j^\dagger=\Id$ into the trace.
 \end{proof}
 
 \begin{lemma}[Decay of the projection defect for primitive sectors]
@@ -3029,14 +2760,11 @@ lengths that are not multiples of the period.
     the bound in \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:overlapping_interval_projection_defect,thm:primitive_sector_form}
-    By Lemma~\ref{thm:primitive_sector_form}, the middle boundary map satisfies
-    (\ref{eq:middle_boundary_near_isometry}) with
-    $a=\min(\tfrac12,\varepsilon/2)$ and $c=\tfrac12$ once $N$ is large.
-    Lemma~\ref{thm:overlapping_interval_projection_defect} bounds the defect by
-    $2a\leq\varepsilon$. Taking adjoints exchanges the two factors.
+    For large $N$ Lemma~\ref{thm:primitive_sector_form} gives (\ref{eq:middle_boundary_near_isometry}) with
+    $a=\min(\tfrac12,\varepsilon/2)$ and $c=\tfrac12$. The adjoint defect is at most $2a\leq\varepsilon$ by
+    Lemma~\ref{thm:overlapping_interval_projection_defect}.
 \end{proof}
 
 \begin{lemma}[Boundary matrices of comparable norm]
@@ -3051,19 +2779,15 @@ lengths that are not multiples of the period.
     boundary matrix $u$ with $\lVert u\rVert\leq C\lVert x\rVert$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:primitive_sector_form}
-    Let $x=\Gamma_{M+r}(X)$. Fixing the word $w$ on the last $r$ sites leaves
-    the boundary vector of $A^wX$ on the first $M$ sites, so
+    Let $x=\Gamma_{M+r}(X)$. A word $w$ on the last $r$ sites leaves $\Gamma_M(A^wX)$, so
     Lemma~\ref{thm:primitive_sector_form} with $a=\tfrac12$ gives
     \begin{align}
         \sum_w\lVert(V_j^\dagger A^wXV_j)_j\rVert_\rho^2 & \leq2\lVert x\rVert^2.
     \end{align}
-    The linear map $T\colon X\mapsto(V_j^\dagger A^wXV_j)_{w,j}$ does not
-    depend on $M$, and $x$ depends only on $T(X)$. A linear right inverse of
-    $T$ on its range therefore gives the boundary matrix, with a constant that
-    does not depend on $M$.
+    The map $T\colon X\mapsto(V_j^\dagger A^wXV_j)_{w,j}$ does not depend on $M$ and determines $x$. A linear
+    right inverse of $T$ on its range gives $u$.
 \end{proof}
 
 \begin{lemma}[Interval spaces of a block-diagonal tensor]
@@ -3090,21 +2814,16 @@ lengths that are not multiples of the period.
         \mathscr A_{K,L,Q}\bigl(\mathcal H_K\otimes G_{L+Q}(A_j)\bigr).
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:block_sum_local_ground_space,def:whole_increment_physical_reassociation}
-    Let $\Omega_L$ be the set of physical words of length $L$. Fixing the last $L$ letters identifies
-    $G_K(C)\otimes\mathcal H_L$ with $\prod_{\tau\in\Omega_L}G_K(C)$ for every tensor $C$. The local identity
+    With $\Omega_L$ the words of length $L$, $G_K(C)\otimes\mathcal H_L$ is $\prod_{\tau\in\Omega_L}G_K(C)$, so
     $G_K(B)=\sum_jG_K(A_j)$ and
     \begin{align}
         \prod_{\tau\in\Omega_L}\Bigl(\sum_{j=1}^rS_j\Bigr)
          & =\sum_{j=1}^r\prod_{\tau\in\Omega_L}S_j
     \end{align}
-    give the first identity. Here the right side is contained in the left, and a family
-    $(\psi_\tau)_\tau$ with $\psi_\tau=\sum_j\psi_{\tau,j}$ and
-    $\psi_{\tau,j}\in S_j$ is the sum over $j$ of the families
-    $(\psi_{\tau,j})_\tau$. With the free sites on the left the same argument gives
-    the second identity, and the linear map $\mathscr A_{K,L,Q}$ carries it, at lengths $K$ and $L+Q$, to the third.
+    give the first identity. The second is symmetric, and $\mathscr A_{K,L,Q}$ carries it, at lengths $K$ and
+    $L+Q$, to the third.
 \end{proof}
 
 \begin{lemma}[Projector error decay for a block-diagonal tensor]
@@ -3125,15 +2844,10 @@ lengths that are not multiples of the period.
          & \leq\eta.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:primitive_sector_projection_defect,thm:block_inclusion_coordinate_resolution,thm:block_sum_local_ground_space,thm:ph_block_sum_interval_spaces}
-    The nonzero weights do not change any of the three spaces, by the local
-    identity $G_L(B)=\sum_jG_L(A_j)$ and
-    Lemma~\ref{thm:ph_block_sum_interval_spaces}, so take $\mu_j=1$. The
-    coordinate inclusions $V_j$ of the summands are isometries with
-    $\sum_jV_jV_j^\dagger=\Id$, and every word $w$ satisfies
-    $B^wV_j=V_jA_j^w$. Lemma~\ref{thm:primitive_sector_projection_defect}
-    applies with $N=M=L$ and all $K,Q$.
+    By $G_L(B)=\sum_jG_L(A_j)$ and Lemma~\ref{thm:ph_block_sum_interval_spaces} we may take $\mu_j=1$. The
+    coordinate inclusions $V_j$ satisfy $\sum_jV_jV_j^\dagger=\Id$ and $B^wV_j=V_jA_j^w$; apply
+    Lemma~\ref{thm:primitive_sector_projection_defect} with $N=M=L$.
 \end{proof}
 

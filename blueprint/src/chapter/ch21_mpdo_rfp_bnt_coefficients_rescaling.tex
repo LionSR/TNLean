@@ -34,22 +34,15 @@
     pullback of the $N$-fold Kronecker power of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    The entrywise factorization follows from the rank-one contraction
-    identity
+    The bond matrices have rank one, so
     \begin{align}
         \tr((u_1v_1^{\mathsf T})\cdots(u_Nv_N^{\mathsf T}))
          & =(v_N^{\mathsf T}u_1)\prod_{n=1}^{N-1}(v_n^{\mathsf T}u_{n+1}),
         \notag
     \end{align}
-    where $u_n,v_n$ are the column vectors in the rank-one factorization
-    of the $n$-th bond matrix. Each pairing
-    $v_n^{\mathsf T}u_{n+1}$, with $u_{N+1}=u_1$, is a bond weight when the
-    neighboring letters match and zero otherwise, which gives the cyclic
-    bond-matching condition. The bond-matching indicator is positive
-    semidefinite because it is an outer product. The pullback of the
-    Kronecker power of $W$ is positive semidefinite by congruence.
-    The Schur product theorem and the positive scalar $(25/32)^N$
-    therefore give positivity.
+    where a pairing $v_n^{\mathsf T}u_{n+1}$, $u_{N+1}=u_1$, is a bond weight if the neighboring letters match, else
+    zero. The matching indicator is an outer product, and the pullback of $W^{\otimes N}$ is positive. Apply
+    the Schur product theorem.
 \end{proof}
 
 \begin{lemma}[Unitality of the transfer map]%
@@ -157,20 +150,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_bnt_label_rescaling_stable_injective}
-    By Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_injective}, the $16$
-    letters span the full bond matrix algebra. Thus
-    $R^{\bullet\bullet}$ is injective, and no nontrivial invariant orthogonal
-    projection exists.
-
-    The transfer map
-    $\E_{R^{\bullet\bullet}}(X)=\sum_{p,q}R^{pq}X(R^{pq})^\dagger$
-    has rank one: every image is a scalar multiple of a fixed diagonal
-    matrix, and the scalar evaluated at that matrix is $337/512$.
-    Rescaling the tensor by $\mu^{-1}=\sqrt{512/337}$ makes its transfer map
-    idempotent. Together with injectivity, this gives a primitive transfer
-    map with spectral radius one; all its other eigenvalues are zero.
-    Thus $\mu^{-1}R^{\bullet\bullet}$ is a normal tensor with the required
-    normalization.
+    By Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_injective} $R^{\bullet\bullet}$ is injective, so it has
+    no nontrivial invariant projection. The transfer map
+    $\E_{R^{\bullet\bullet}}(X)=\sum_{p,q}R^{pq}X(R^{pq})^\dagger$ has rank one and the eigenvalue $337/512$, so
+    that of $\mu^{-1}R^{\bullet\bullet}$ is idempotent and, by injectivity, primitive with spectral radius one.
 \end{proof}
 
 \begin{lemma}[Non-nilpotency of the retained horizontal block]%
@@ -225,12 +208,9 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_representative_sector_decomposition,thm:mpdo_bnt_label_rescaling_stable_ismpdo,thm:mpdo_bnt_label_rescaling_stable_cf,thm:mpdo_bnt_label_rescaling_stable_non_nilpotent}
-    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} gives the MPDO
-    condition. For the one-site blocking, the doubled-index tensor is the
-    canonical physical relabeling of $R^{\bullet\bullet}$, and refining the
-    canonical form from Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_cf}
-    to its basis-of-normal-tensors sector presentation leaves $\widehat R$ as
-    the sole representative, whose physical-trace transfer is non-nilpotent by
+    The MPDO condition is Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo}. The canonical form of
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_cf} has the sole representative $\widehat R$, whose
+    physical-trace transfer is non-nilpotent by
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_non_nilpotent}.
 \end{proof}
 
@@ -256,18 +236,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_bond_insertion}
-    Up to the factor $25/32$, the operator $\omega$ is the entrywise product of
-    the positive rank-one matrix $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']$ and the
-    positive matrix $W(u,u')$, so it is positive by the Schur product theorem. Its trace is
-    $\frac{25}{32}(W(0,0)+W(1,1))=1$. For $M=R$ the letters are rank-one
-    matrices whose inner pairings are $W(u,u')$ when $u=v$ and $u'=v'$, and
-    zero otherwise. Hence
+    Up to $25/32$, $\omega$ is the entrywise product of the positive $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']$ and
+    $W(u,u')$, hence positive by the Schur product theorem, with trace $\frac{25}{32}(W(0,0)+W(1,1))=1$. The
+    letters of $R$ have rank one, with inner pairings $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']\,W(u,u')$, so
     \begin{tnmath}
         \[ \tn[trace]{ X & R : up*2={l,u}, down*2={l',u'} & R : up*2={v,r}, down*2={v',r'} }
             = \tn[trace]{ X & R : up*2={l,r}, down*2={l',r'} }\;
-            \tn{ \omega : up*2={u,v}, down*2={u',v'} } \]
+            \tn{ \omega : up*2={u,v}, down*2={u',v'} }. \]
     \end{tnmath}
-    and Lemma~\ref{thm:mpdo_rfp_bond_insertion} applies.
+    Apply Lemma~\ref{thm:mpdo_rfp_bond_insertion}.
 \end{proof}
 
 % Source: arXiv:1606.00608, Theorem 4.14(ii), lines 972--985,
@@ -315,18 +292,8 @@
 
 \begin{proof}\leanok
     \uses{thm:is_normal_tensor_of_is_normal_left_canonical,lem:mpo_doubled,thm:mpdo_bnt_label_rescaling_stable_length_dependence,thm:mpdo_bnt_label_rescaling_stable_chi_uniform}
-    Each letter of $M_0$ is a nonzero multiple of a matrix unit, so the letters
-    span $\MN{4}$. The tensor $A$ is left-canonical; hence $M_0$ is
-    left-canonical and algebraically normal, and therefore is a normal tensor.
-    The identity coisometry gives both the vertical decomposition and
-    its exact reconstruction.
-
-    The vertical operator of $M_0=A\otimes\overline A$ is
-    $\ketbra{V^{(L)}(A)}{V^{(L)}(A)}$. Its square is its self-overlap times
-    itself. A direct transfer-map computation gives
-    $\braket{V^{(L)}(A)}{V^{(L)}(A)}=\tr(W^L)$, while
-    Walsh--Hadamard diagonalization gives
-    $\tr(W^L)=\tr(\chi_{0,0,0}^L)=1+(7/25)^L$. Hence
+    The letters of $M_0$ are nonzero multiples of the matrix units, and $M_0$ is left-canonical, as $A$ is; so
+    it is normal. Its vertical operator is $\ketbra{V^{(L)}(A)}{V^{(L)}(A)}$, so
     \begin{tnmath}
         \[ O_L(M_0)^2 = \tn[trace]{ A : up=a_1 & A : up=a_2 & \cdots & A : up=a_L \\
                 \bar A & \bar A & \cdots & \bar A \\ A & A & \cdots & A \\
@@ -335,7 +302,9 @@
             \tn[trace]{ A : up=a_1 & A : up=a_2 & \cdots & A : up=a_L \\
                 \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }, \]
     \end{tnmath}
-    where the two middle rings are the self-overlap.
+    where the middle rings are
+    $\braket{V^{(L)}(A)}{V^{(L)}(A)}=\tr(W^L)=\tr(\chi_{0,0,0}^L)=1+(7/25)^L$, by Walsh--Hadamard
+    diagonalization.
 \end{proof}
 
 
@@ -381,15 +350,10 @@
     $\chi_{0,0,0}$ of a vertical basis of normal tensors with one element.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\phi$ read the first bits of a cyclic-bond-matching string.
-    Given a bit string $a$, each adjacent pair of entries of $a$ determines
-    one physical index around the ring. This gives the unique matching
-    string whose image under $\phi$ is $a$, and defines $B$.
-    Injectivity gives $B^{\mathsf T}B=\Id$. Rewriting the entrywise formula
-    of Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} through this
-    embedding gives
+    The adjacent pairs of entries of a bit string $a$ determine the physical indices of the unique matching
+    string with first bits $a$. This defines $B$, with $B^{\mathsf T}B=\Id$, and
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_ismpdo} reads
     $\rho^{(N)}(R)=(25/32)^N B W_N B^{\mathsf T}$.
-    The identity $H\chi H=2W$ follows by direct $2\times2$ computation.
 \end{proof}
 
 \begin{lemma}[Trace-power formula for the structure coefficients]%

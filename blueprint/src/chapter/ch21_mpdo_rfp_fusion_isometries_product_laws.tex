@@ -52,33 +52,22 @@ O_L(M_\alpha)O_L(M_\beta)
     \cite[Appendix~C.4, lines~2020--2029]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
-    Let $G_{\alpha,\beta}
-=\bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes M_\gamma$. For a
-coisometry onto the active sectors, insert exact reconstruction at every
-site. The inner factors $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=1$ cancel,
-    and so do the outer ones by cyclicity of the trace:
+    Let $G_{\alpha,\beta}=\bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes M_\gamma$. For a coisometry, insert
+    exact reconstruction at every site and cancel $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=1$:
     \begin{tnmath}
         \[ \tn[trace]{ M_\alpha & \cdots & M_\alpha \\ M_\beta & \cdots & M_\beta }
             = \tn[trace]{ U_{\alpha,\beta}^\dagger & G_{\alpha,\beta} : mid & \cdots : mid & G_{\alpha,\beta} : mid & U_{\alpha,\beta} \\ & & & & }
             = \tn[trace]{ G_{\alpha,\beta} & \cdots & G_{\alpha,\beta} } \]
     \end{tnmath}
-    For an isometry on the full product bond space, write $P^w$ for a nonempty
-    word in the product tensor and $G^w$ for the word in the direct sum. Then
-    $G^w=U_{\alpha,\beta}P^wU_{\alpha,\beta}^\dagger$ and
-    $\tr(G^w)=\tr(P^wU_{\alpha,\beta}^\dagger U_{\alpha,\beta})=\tr(P^w)$, so
-    the first and the last ring agree again. The letters of $G_{\alpha,\beta}$ multiply block by
-    block and factor by
-factor,
+    For an isometry the outer rings agree as well, since
+    $\tr(U_{\alpha,\beta}P^wU_{\alpha,\beta}^\dagger)=\tr(P^w)$ for every word $P^w$ of the product tensor.
+    Finally
     \begin{tnmath}
         \[ \tn[trace]{ G_{\alpha,\beta} & \cdots & G_{\alpha,\beta} }
             = \sum_\gamma\; \tn[trace]{ \chi_{\alpha,\beta,\gamma} & \cdots & \chi_{\alpha,\beta,\gamma} }\;
             \tn[trace]{ M_\gamma & \cdots & M_\gamma } \]
     \end{tnmath}
-    and the multiplicity ring is the coefficient
-$\tr(\chi_{\alpha,\beta,\gamma}^{L})$ in
-(\ref{eq:rfp_same_length_product}). This is the trace-power product law of
-    \cite[Theorem~4.14(ii)--(iii), equations~(87) and~(89),
-        lines~962--991]{Cirac2016MPDO_arXiv}.
+    and the multiplicity ring is $\tr(\chi_{\alpha,\beta,\gamma}^{L})$.
 \end{proof}
 
 \begin{definition}[Algebra relations from fusion isometries]%
@@ -189,18 +178,13 @@ $m_\alpha=\tr(\mu_\alpha)$ is assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:vertical_cf_of_cpsv_canonical_form,thm:rfp_iff_matched_decompositions,thm:mpdo_vertical_product_positive_fusion_decomposition,thm:mpdo_fusion_same_length_product,lem:mpdo_blocked_product_spectrum,thm:cpsv_normal_separated_eventually_li}
-    Theorem~\ref{thm:mpdo_vertical_product_positive_fusion_decomposition} gives
-    the diagonal matrices and the coisometries, and therefore the product law of
-    the operators $O_L(M_\alpha)$ by
-    Lemma~\ref{thm:mpdo_fusion_same_length_product}. Compare the two expansions of
-    the closed operators of $M^{[2]}$, by
-    Lemma~\ref{lem:mpdo_blocked_product_spectrum} and by its own decomposition:
-    linear independence and the comparison of power sums give
+    Theorem~\ref{thm:mpdo_vertical_product_positive_fusion_decomposition} gives the diagonal matrices and
+    coisometries, hence the product law by Lemma~\ref{thm:mpdo_fusion_same_length_product}. Compare the
+    closed operators of $M^{[2]}$ in Lemma~\ref{lem:mpdo_blocked_product_spectrum} and in its own decomposition:
+    linear independence and power sums give
     $\sum_{\alpha,\beta}\tr(\chi_{\alpha,\beta,\gamma})\,m_\alpha m_\beta
-        =\tr\nu_{\sigma(\gamma)}=m_\gamma$. A renormalization fixed point has
-    vertical canonical decompositions for one and for two sites by
-    Theorem~\ref{thm:vertical_cf_of_cpsv_canonical_form}, which are matched by
-    Theorem~\ref{thm:rfp_iff_matched_decompositions}.
+    =\tr\nu_{\sigma(\gamma)}=m_\gamma$. For a renormalization fixed point use
+    Theorems~\ref{thm:vertical_cf_of_cpsv_canonical_form} and~\ref{thm:rfp_iff_matched_decompositions}.
 \end{proof}
 
 \begin{theorem}[BNT characterizations of MPDO renormalization fixed points]
@@ -298,14 +282,8 @@ $F$-move, unitarity, and pentagon identities
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cpsv_bnt_blocked_simultaneous_span}
-    By Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span} the tuples
-    $(M_\gamma^w)_\gamma$ of the words $w$ of some length $S>0$ span the product
-    of the full matrix algebras. Length independence makes all
-    $\chi_{\alpha,\beta,\gamma}$ identities. With $U=U_{\alpha,\beta}$ and
-    $U^\dagger U=\Id$, the fusion identity gives
-    $\bigoplus_\gamma\Id\otimes M_\gamma^w=U(M_\alpha M_\beta)^wU^\dagger$ for
-    every such word, and the left side is unchanged by multiplication with
-    $UU^\dagger$ from the left. By linearity this holds for
-    $\bigoplus_\gamma\Id\otimes Y_\gamma$ with arbitrary matrices $Y_\gamma$, in
-    particular for the identity.
+    By Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span} the tuples $(M_\gamma^w)_\gamma$ of some length span
+    the product of the matrix algebras. The $\chi_{\alpha,\beta,\gamma}$ are identities, so with
+    $U=U_{\alpha,\beta}$ every $\bigoplus_\gamma\Id\otimes M_\gamma^w=U(M_\alpha M_\beta)^wU^\dagger$ is fixed by
+    $UU^\dagger$ from the left. By linearity so is $\Id$.
 \end{proof}

@@ -95,9 +95,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $-d(x)\ge j_F$ in~(\ref{eq:al_scan_nominal_fronts}).
 \end{lemma}
 \begin{proof}\leanok
-    By Definition~\ref{def:al_scan_physical_partition}, each completed row has
-    at most $n$ sites, so all its sites occupy consumed slots (near slot $t$ at
-    fill $2t$, far slot $t$ at fill $2t+1$) and leave $Y$.
+    A completed row has $\le n$ sites (Definition~\ref{def:al_scan_physical_partition}), all in consumed slots (near slot
+    $t$ at fill $2t$, far slot $t$ at fill $2t+1$), so outside $Y$.
 \end{proof}
 
 \begin{definition}[Finite histories and their physical partitions]
@@ -205,10 +204,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \end{tnmath}
     \end{lemma}
 \begin{proof}\leanok
-    Each lattice step changes $d(\cdot)$ by at most $1$, giving
-    $|d(x)-d(y)|\le d_\Lambda(x,y)$. A radius-$r_0$ ball meeting $A\cap T_L$
-    and leaving $A$ crosses an edge with an endpoint in $Z$ at depth at most
-    $L+2r_0$, contradicting $\operatorname{dist}_\infty(T,Z)>2L+10r_0$.
+    A lattice step changes $d(\cdot)$ by at most $1$. A radius-$r_0$ ball that meets $A\cap T_L$ and leaves $A$ crosses an
+    edge with an endpoint in $Z$ at depth $\le L+2r_0$, although $\operatorname{dist}_\infty(T,Z)>2L+10r_0$.
 \end{proof}
 
 \begin{lemma}[Uniform labelled charge capacity]
@@ -242,11 +239,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $C_1>0$, then $M\le(C_1+1)nD$ and $1/(2M)\ge[2(C_1+1)nD]^{-1}$.
 \end{lemma}
 \begin{proof}\leanok
-    Either front in~(\ref{eq:al_scan_nominal_fronts}) advances at most $m$
-    rows, so $4D\le m$ and $8Km\le L$ keep $[j-r_0,j+D]$ inside $[1,L]$.
-    Summing row sizes via Lemma~\ref{thm:al_scan_ambient_rows} and anchor
-    fibers gives at most $(D+r_0+1)n\mu\le3\mu nD\le M$ labels, and
-    $\lceil C_1nD\rceil\le C_1nD+1\le(C_1+1)nD$.
+    Each front~(\ref{eq:al_scan_nominal_fronts}) advances at most $m$ rows, so $4D\le m$ and $8Km\le L$ give
+    $[j-r_0,j+D]\subseteq[1,L]$. By Lemma~\ref{thm:al_scan_ambient_rows} there are at most
+    $(D+r_0+1)n\mu\le3\mu nD\le M$ labels, and $\lceil C_1nD\rceil\le C_1nD+1\le(C_1+1)nD$.
 \end{proof}
 
 \begin{lemma}[Ball sampling on a good history]
@@ -393,11 +388,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Fills assign at depth $\le j$, selected charge anchors have depth $\le j+D$,
-    their $r_0$-balls add at most $r_0$, and $j$ is nondecreasing. Combining
-    this with Lemmas~\ref{thm:al_scan_consumed_slots}
-    and~\ref{thm:al_scan_ambient_rows} yields
-    (\ref{eq:al_scan_unconditional_split_interval}).
+    Fills assign at depth $\le j$, charge anchors have depth $\le j+D$, their balls add $\le r_0$, and $j$ is nondecreasing.
+    Apply Lemmas~\ref{thm:al_scan_consumed_slots} and~\ref{thm:al_scan_ambient_rows}.
 \end{proof}
 
 \begin{lemma}[Finite uniform-offset counting]
@@ -511,12 +503,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     pre-charge ($k+1\le nm$) status is a terminal split with a unique $(g,s)$.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemmas~\ref{thm:al_scan_designated_sampling}
-    and~\ref{thm:al_scan_unconditional_split_interval}, an incident $D_i$ is an
-    $r_0$-ball in $A$ with anchor in $[j-r_0,j+D+2r_0]$, so
-    Lemma~\ref{thm:al_scan_front_separation} makes $(g,s)$ unique and
-    Lemma~\ref{thm:al_scan_band_nesting} places $D_i$ in a single initial
-    part of every $g'\ne g$.
+    An incident $D_i$ is an $r_0$-ball in $A$ with anchor in $[j-r_0,j+D+2r_0]$
+    (Lemmas~\ref{thm:al_scan_designated_sampling}, \ref{thm:al_scan_unconditional_split_interval}), so $(g,s)$ is unique
+    (Lemma~\ref{thm:al_scan_front_separation}) and $D_i$ lies in one initial part of every $g'\ne g$
+    (Lemma~\ref{thm:al_scan_band_nesting}).
 \end{proof}
 
 \begin{lemma}[Number of labelled terminal split occurrences]
@@ -1066,10 +1056,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_receiving_separation,thm:al_scan_terminal_split}
-    If $D_i$ is not contained in one part of band $g$,
-    Lemma~\ref{thm:al_scan_receiving_separation} forces $D_i$ to meet $Y_g$
-    and one receiving side, and Lemma~\ref{thm:al_scan_terminal_split} gives
-    a unique terminal split.
+    A $D_i$ in no single part of band $g$ meets $Y_g$ and one receiving side
+    (Lemma~\ref{thm:al_scan_receiving_separation}); apply Lemma~\ref{thm:al_scan_terminal_split}.
 \end{proof}
 
 \begin{lemma}[Compatibility of augmented physical supports]
@@ -1713,14 +1701,10 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary,thm:al_exact_cut_budget,thm:al_scan_compact_collar_card,thm:al_lattice_crossing_budget,lem:al_scan_fixed_ancestry_cutoff}
-    Summing layers gives $|S_0|\le|T|+nL\le(C_T+1)n^2$, and
-    (\ref{eq:al_scan_prefix_boundary}) at $j=0$ gives $|\partial_\Lambda X|\le4n$.
-    Apply Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$, whose
-    $C_{\mathrm{tr}}$ does not depend on $q$ (strengthening
-    \cite[Proposition~4.5]{OpenAI2026AreaLaw}), and
-    Lemma~\ref{thm:al_lattice_crossing_budget} to bound
-    $1\le\mathcal B_X\le C_Bn(\log n)^{12}$; then~(\ref{eq:al_scan_actual_marginal_tail})
-    at $w=n^{3/5}$ gives~(\ref{eq:al_scan_target_typical_mass}) for $n\ge N$.
+    First, $|S_0|\le|T|+nL\le(C_T+1)n^2$, and $|\partial_\Lambda X|\le4n$ by (\ref{eq:al_scan_prefix_boundary}) at $j=0$.
+    Use Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$, where $C_{\mathrm{tr}}$ does not depend on $q$
+    (strengthening \cite[Proposition~4.5]{OpenAI2026AreaLaw}), then $1\le\mathcal B_X\le C_Bn(\log n)^{12}$
+    (Lemma~\ref{thm:al_lattice_crossing_budget}) and~(\ref{eq:al_scan_actual_marginal_tail}) at $w=n^{3/5}$, $n\ge N$.
 \end{proof}
 
 % Revision 7224037.
@@ -1867,11 +1851,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    On each leaf of mass $1/2$, H\"older's inequality gives
-    $\int\eta^{1/8}\le 2^{-7/8}(\int\eta)^{1/8}\le(\int\eta)^{1/8}$; weighted
-    H\"older across the $\le N$ splitting good-old pairs bounds their sum by
-    $N^{7/8}\mathcal Q^{1/8}$, while bad-old and new leaves are bounded by
-    $NB^{1/8}b/2$ and $NB^{1/8}/2$.
+    By H\"older on a leaf of mass $1/2$,
+    $\int\eta^{1/8}\le 2^{-7/8}(\int\eta)^{1/8}\le(\int\eta)^{1/8}$, and by weighted H\"older, with $\le N$ splitting labels in
+    each leaf, good-old leaves give at most $N^{7/8}\mathcal Q^{1/8}$. Bad-old leaves give at most $NB^{1/8}b/2$ and new ones
+    $NB^{1/8}/2$.
 \end{proof}
 
 \begin{lemma}[Charge energy and bad-history weight]
@@ -2268,9 +2251,9 @@ The finite-leaf estimates below follow the charge-energy argument in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_actual_round_transport,thm:al_scan_actual_round_telescope,thm:al_scan_nested_band_metrics}
-    The entropy part~(\ref{eq:al_scan_transport_int_bound}) of the transport bound holds for the empty family of energy terms,
-    with admissibility and the move dimension bound as in Lemma~\ref{thm:al_scan_actual_round_transport}. Sum it on $[0,1]$
-    over $0\le j<2nm$ and telescope the right-hand side via (\ref{eq:al_scan_actual_telescope}).
+    Sum (\ref{eq:al_scan_transport_int_bound}), with no energy terms, on $[0,1]$ over $0\le j<2nm$, and telescope by
+    (\ref{eq:al_scan_actual_telescope}). Admissibility and the move dimensions are as in
+    Lemma~\ref{thm:al_scan_actual_round_transport}.
 \end{proof}
 
 % Source: 08-scanner.tex, lines 309--329, 492--511 and final parameters.
@@ -2457,13 +2440,10 @@ The finite-leaf estimates below follow the charge-energy argument in
 \end{lemma}
 \begin{proof}\leanok
     \uses{cor:al_scan_front_prefix_family,thm:al_scan_physical_prefix_approximation,lem:al_scan_status_differences,thm:al_augmented_prevector_symmetry,thm:al_augmented_root_compression,thm:al_scan_receiving_regions,def:al_scan_augmented_partitions}
-    By Corollary~\ref{cor:al_scan_front_prefix_family} and
-    Lemma~\ref{thm:al_scan_physical_prefix_approximation}, $U$ and $UY$ at
-    every terminal status differ from $Q_0,\ldots,Q_L$ by at most $3nD$ sites;
-    applying Lemmas~\ref{thm:al_augmented_prevector_symmetry}
-    and~\ref{thm:al_augmented_root_compression} together with the rough upper
-    comparator bound across the finite family of terminal partitions yields
-    (\ref{eq:al_scan_actual_rough_upper}).
+    At every terminal status $U$ and $UY$ differ from $Q_0,\ldots,Q_L$ by at most $3nD$ sites
+    (Corollary~\ref{cor:al_scan_front_prefix_family}, Lemma~\ref{thm:al_scan_physical_prefix_approximation}). Apply the
+    rough upper comparator bound over the finitely many terminal partitions, with
+    Lemmas~\ref{thm:al_augmented_prevector_symmetry} and~\ref{thm:al_augmented_root_compression}.
 \end{proof}
 
 \begin{lemma}[Selection from the integrated charge bound]

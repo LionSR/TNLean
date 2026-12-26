@@ -37,17 +37,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For a cyclic coordinate interval $[s,s+\ell)$ shorter than its
-    period $N$, membership changes between $a$ and $a+1$ at precisely
-    two origins. Their coordinate values are $s+\ell-1$ and $s-1$,
-    where the latter is read as $N-1$ if $s=0$.
-    The two origins are distinct because $0<\ell<N$.
-    A horizontal bond crosses the rectangle exactly when its first
-    coordinate is one of these two origins and its second coordinate
-    lies in the vertical interval. This gives $2h$ bonds. The vertical
-    argument gives $2w$ bonds. On a torus with both periods at least
-    three, right and up bonds enumerate the graph edges bijectively,
-    so these two counts add without multiplicity.
+    A cyclic interval shorter than its period has two distinct ends. So crossing horizontal bonds start in one of two columns, at
+    one of $h$ heights, and likewise the $2w$ vertical ones. They are distinct edges, as both periods are at least three.
 \end{proof}
 
 \begin{lemma}[A perimeter bound including full bands and empty rectangles]%
@@ -63,9 +54,6 @@
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_rectangle_boundary_card}
-    A zero side length gives the empty rectangle. A side length equal
-    to its torus period produces no crossing bond in that coordinate
-    direction. In every other case, the horizontal crossing count is
-    $2h$ and the vertical crossing count is $2w$. The two directional
-    bounds add to the stated perimeter bound.
+    A zero side gives the empty rectangle. A side equal to its period gives no crossing bond in its direction; otherwise
+    there are $2h$ horizontal and $2w$ vertical ones.
 \end{proof}

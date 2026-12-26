@@ -24,16 +24,12 @@
     \end{align}
     The $e_j$ need not be attained.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:consecutive_internal_sums_commute,thm:chain_local_imaginary_time}
-    Consecutive regional sums commute. Original-bond imaginary-time bounds,
-    Theorem~\ref{thm:chain_local_imaginary_time}, give the conjugation bound
-    with $C=2|J|$. Apply the restricted clipping error from a conjugation
-    bound~\cite[``Restricted clipping error from a conjugation bound'']{QICLean2026Blueprint}.
-    These are the estimates used in
-    \cite[lines 909--960]{Arad2016RigorousRG}, with the absolute clipping thresholds
-    $e_j+u$ and $e_j+t$.
+    Consecutive regional sums commute, and Theorem~\ref{thm:chain_local_imaginary_time} gives the conjugation
+    bound with $C=2|J|$. Apply
+    \cite[``Restricted clipping error from a conjugation bound'']{QICLean2026Blueprint}, as in
+    \cite[lines 909--960]{Arad2016RigorousRG}, with clipping thresholds $e_j+u$ and $e_j+t$.
 \end{proof}
 
 \begin{lemma}[Truncating the sums on several consecutive regions]
@@ -65,14 +61,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:consecutive_regional_truncation_low}
-    The $A_j$ are supported on disjoint intervals, so the product of their
-    ground vectors attains all the minima. It is annihilated by $B_K-Y\ge0$, and
-    $0\le Y\le C\Id$. This gives the bounds on the least eigenvalue and the norm.
+    The $A_j$ live on disjoint intervals, so the product of their ground vectors attains all minima. It is
+    annihilated by $B_K-Y\ge0$, and $0\le Y\le C\Id$.
 
-    For the residual, $B_\varnothing-B_K=\sum_{j\in K}(A_j-\min(A_j,e_j+t))$.
-    Apply Lemma~\ref{thm:consecutive_regional_truncation_low} to each term with
-    $s=1/8$, $u=\eta+3C+1$ and $\varepsilon=E+\eta$. The denominator satisfies
-    $u-\varepsilon-2|J|=3C+1-E-2|J|\ge1$, so each term has norm at most
+    To each term of $B_\varnothing-B_K=\sum_{j\in K}(A_j-\min(A_j,e_j+t))$ apply
+    Lemma~\ref{thm:consecutive_regional_truncation_low} with $s=1/8$, $u=\eta+3C+1$ and $\varepsilon=E+\eta$. As
+    $u-\varepsilon-2|J|=3C+1-E-2|J|\ge1$, the bound is
     \begin{align*}
         8e^{-(t-u)/8-1}\cdot2C
          & =16\,C\,e^{(3C-7)/8}e^{-(t-\eta)/8}

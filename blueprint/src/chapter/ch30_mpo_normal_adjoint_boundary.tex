@@ -100,14 +100,9 @@ additional hypothesis, in the spirit of \cite[Section~5]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_equality_reduction_exists}
-    The equality case of \cite[Proposition~20]{Molnar2018SemiInjective},
-    applied to the equal periodic families $T_a^\sharp$ and $T_{a^\vee}$ with
-    normal target $T_{a^\vee}$, gives $V_aW_a=I_{\chi_{a^\vee}}$ and hence
-    $\chi_{a^\vee}\leq\chi_a$. Applying the same reduction at $a^\vee$ with
-    normal target $T_{(a^\vee)^\vee}$ gives
-    $\chi_{(a^\vee)^\vee}\leq\chi_{a^\vee}$, and involutivity
-    $(a^\vee)^\vee=a$ establishes the reverse inequality
-    $\chi_a\leq\chi_{a^\vee}$.
+    The equality case of \cite[Proposition~20]{Molnar2018SemiInjective} for the periodic families $T_a^\sharp$ and
+    $T_{a^\vee}$, with normal target $T_{a^\vee}$, gives $V_aW_a=I_{\chi_{a^\vee}}$, so $\chi_{a^\vee}\leq\chi_a$. At
+    $a^\vee$, as $(a^\vee)^\vee=a$, it gives $\chi_a\leq\chi_{a^\vee}$.
 \end{proof}
 
 \begin{lemma}[Exact dual gauges and arbitrary-boundary adjoints]
@@ -135,14 +130,9 @@ additional hypothesis, in the spirit of \cite[Section~5]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mps_equality_reduction_exists,thm:glm_dual_bond_dimension,thm:glm_boundary_physical_adjoint,thm:glm_boundary_similarity}
-    A normal-target reduction gives $V_aW_a=I$ and
-    $V_a(T_a^\sharp)^{ij}W_a=T_{a^\vee}^{ij}$.
-    As the two bond dimensions are equal, also $W_aV_a=I$, and multiplication
-    of the letter identity by $W_a$ and $V_a$
-    proves (\ref{eq:glm_dual_letters}). Now
-    (\ref{eq:glm_boundary_physical_adjoint}) and
-    Lemma~\ref{thm:glm_boundary_similarity} give
-    (\ref{eq:glm_dual_boundary}) for every $N\geq0$.
+    A normal-target reduction gives $V_aW_a=I$ and $V_a(T_a^\sharp)^{ij}W_a=T_{a^\vee}^{ij}$. The bond dimensions are equal,
+    so $W_aV_a=I$, which gives (\ref{eq:glm_dual_letters}). For (\ref{eq:glm_dual_boundary}) use
+    (\ref{eq:glm_boundary_physical_adjoint}) and Lemma~\ref{thm:glm_boundary_similarity}.
 \end{proof}
 
 \subsection{Direct-sum blocks and canonical parents}
@@ -166,9 +156,7 @@ diagonal blocks of an arbitrary $X\in\MN{\chi}$.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Each word in $T$, the empty one included, is block diagonal with the
-    corresponding words in $T_a$ as blocks, so only the diagonal blocks of $X$
-    contribute to the trace.
+    Each word in $T$, also the empty one, is block diagonal, so only the diagonal blocks of $X$ contribute.
 \end{proof}
 
 \begin{definition}[An arbitrary boundary in one summand]
@@ -248,17 +236,9 @@ diagonal blocks of an arbitrary $X\in\MN{\chi}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:glm_normal_block_adjoint,thm:glm_boundary_parent_blocks}
-    By Lemma~\ref{thm:glm_normal_block_adjoint} the operators $O^L_{T,X}$ are
-    closed under adjoints. By compatibility they leave the state space
-    $\mathcal S_A^L$ invariant, and hence its orthogonal
-    complement, since
-    $\langle u,Bv\rangle=\langle B^\dagger u,v\rangle=0$ for
-    $u\in\mathcal S_A^L$ and $v\in(\mathcal S_A^L)^\perp$.
-    Thus $I-P_{A,L}$ commutes with each local boundary operator.
-    The summand selector $J_aJ_a^\dagger$ commutes with every letter of
-    $T$ and extracts $O^N_{T_a}$. Cutting the ring at each window of $L$ sites
-    gives commutation with every translate of $I-P_{A,L}$; this is
-    Lemma~\ref{thm:glm_boundary_parent_blocks}.
+    By compatibility the $O^L_{T,X}$ preserve $\mathcal S_A^L$. They are closed under adjoints
+    (Lemma~\ref{thm:glm_normal_block_adjoint}), so they commute with $I-P_{A,L}$. As $J_aJ_a^\dagger$ commutes with
+    the letters of $T$ and extracts $O^N_{T_a}$, apply Lemma~\ref{thm:glm_boundary_parent_blocks}.
 \end{proof}
 
 The canonical interaction need not be a weak-Hopf average: a normalized average

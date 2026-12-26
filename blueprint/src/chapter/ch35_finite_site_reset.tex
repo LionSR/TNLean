@@ -58,13 +58,9 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By linearity, it suffices to check product operators $\bigotimes_xm_x$ with
-    $m_x=\id$ off the support. When $\operatorname{supp}(A)\cap T=\emptyset$,
-    splitting off $T$ gives $\id_T\otimes B$ on
-    $\mathcal H_T\otimes\mathcal H_{\Lambda\setminus T}$; expressing $B$ on
-    $\mathcal H_E\otimes\mathcal H_U$ as $V$ yields
-    $A_{((t,e),u),((t',e'),u')}=\delta_{t,t'}V_{(e,u),(e',u')}$, i.e.\
-    $\id_T\otimes V$ after reassociation.
+    By linearity take $A=\bigotimes_xm_x$ with $m_x=\id$ off the support. If
+    $\operatorname{supp}(A)\cap T=\emptyset$, $V$ is the factor on $E$ and $U$:
+    $A_{((t,e),u),((t',e'),u')}=\delta_{t,t'}V_{(e,u),(e',u')}$.
 \end{proof}
 
 \begin{definition}[Swapping two sheets]
@@ -183,19 +179,14 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
     \end{align}
     (\cite{OpenAI2026PolynomialPEPS}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_sheet_swap_supported_exchange,lem:peps_frame_sheet_swap_compose,thm:permutation_matrix_unitary}
-    If $S\subseteq R$, Lemma~\ref{thm:peps_sheet_swap_supported_exchange}
-    gives $F_R(A\otimes I)=(I\otimes A)F_R$ and $F_R(I\otimes A)=(A\otimes I)F_R$;
-    if $S\cap R=\varnothing$, Lemma~\ref{lem:peps_frame_sheet_swap_compose}
-    gives $[F_R,A\otimes I]=[F_R,I\otimes A]=0$. Multiplying on the right by
-    $F_R^\dagger=F_R^{-1}$ (Lemma~\ref{thm:permutation_matrix_unitary})
-    yields~(\ref{eq:peps_sheet_swap_doubled_cancellation}). For $S\subseteq R$ the
-    two terms are exchanged, on the two copies of $\mathcal H_R$:
+    If $S\cap R=\varnothing$, $F_R$ commutes with both terms by Lemma~\ref{lem:peps_frame_sheet_swap_compose}. If
+    $S\subseteq R$, it exchanges them by Lemma~\ref{thm:peps_sheet_swap_supported_exchange},
     \begin{tnmath}
         \[ \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A }, \qquad \tn{ \times & \\ | & A \\ \times & } = \tn{ A & | } \]
     \end{tnmath}
+    and $F_R^\dagger=F_R^{-1}$ (Lemma~\ref{thm:permutation_matrix_unitary}).
 \end{proof}
 
 \begin{lemma}[Restricting a swap to an interaction support]
@@ -259,17 +250,11 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
     argument of \cite{OpenAI2026PolynomialPEPS}. Zero local dimension
     and empty site sets are included.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_frame_sheet_swap_compose, thm:peps_sheet_swap_paired_site_support}
-    Put $K=R\cap S$ and $O=R\setminus S$. Then $F_R=F_KF_O$, and $F_O$
-    commutes with $A\otimes B$ because $O$ is disjoint from $S$, so
-    $F_R(A\otimes B)F_R^\dagger=F_K(A\otimes B)F_K^\dagger$.
-    In paired-site coordinates, $F_K$ is supported on $K\subseteq S$,
-    and $A\otimes B$ is supported on $S$. The operators supported on
-    $S$ are closed under adjoints and products, which proves the first
-    assertion. Apply it to $(A,I)$ and $(I,A)$ and use closure under
-    sums to obtain the assertion for $T(A)$.
+    For $K=R\cap S$ and $O=R\setminus S$, $F_R=F_KF_O$, and $F_O$ commutes with $A\otimes B$, so
+    $F_R(A\otimes B)F_R^\dagger=F_K(A\otimes B)F_K^\dagger$. In paired-site coordinates this is a product of
+    operators supported on $S$. For $T(A)$ add the cases $(A,I)$ and $(I,A)$.
 \end{proof}
 
 \section{The information reset on a finite site set}
@@ -333,21 +318,27 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
         \|M\Psi-z\Phi\|,\ \|M^*\Phi-z\Psi\| & \le3e^{-10b}L^{-r}. \label{eq:peps_reset_regional_filter_err}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_reset_regional_coordinates,def:lattice_reset_constants}
-    By Lemma~\ref{thm:peps_reset_regional_coordinates}, $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$, so the purified relative-entropy overlap bound gives a Hermitian contraction $W$ on the buffer with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$:
-    an isometry $V:\mathcal H_Q\to\mathcal B_R\otimes\mathcal B_C$ brings $\Omega$ close to a product of purifications of $\rho_R$ and $\rho_C$,
+    As $D(\rho_{RC}\,\|\,\rho_R\otimes\rho_C)=I_\Omega(R:C)\le b$
+    (Lemma~\ref{thm:peps_reset_regional_coordinates}), the purified relative-entropy overlap bound gives an isometry
+    $V:\mathcal H_Q\to\mathcal B_R\otimes\mathcal B_C$, which brings $\Omega$ close to a product of
+    purifications $s,s'$ of $\rho_R$ and $\rho_C$, and the contraction $W$ that swaps the copies of
+    $\mathcal B_R$,
     \begin{tnmath}
         \[ \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ | & V & & | \\ \Omega : wide=4 & & & } \approx \tn[up={R,\mathcal B_R,\mathcal B_C,C}]{ s & & s' & },
             \qquad\qquad W = \tn[up={Q,Q}, down={Q,Q}]{ V^\dagger & & V^\dagger & \\ \times : perm={3,2,1,4} & & & \\ V & & V & }\;, \]
     \end{tnmath}
-    where $W$ swaps the two copies of $\mathcal B_R$. The overlap $z$ is then the purity of $(\id\otimes V)\Omega$ on $R$ and $\mathcal B_R$,
+    with $z=\langle\Phi,(\id\otimes W)\Psi\rangle\ge e^{-2b}$, the purity of $(\id\otimes V)\Omega$ on $R$ and
+    $\mathcal B_R$,
     \begin{tnmath}
         \[ z = \tn[closed]{ \bar\Omega : wide=4 & & & & \bar\Omega : wide=4 & & & \\ | & V^\dagger & & | & | & V^\dagger & & | \\
                 \times : perm={5,6,3,4,1,2,7,8} & & & & & & & \\ | & V & & | & | & V & & | \\ \Omega : wide=4 & & & & \Omega : wide=4 & & & } \]
     \end{tnmath}
-    Since $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$ and $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter residual is at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$ and truncation at $T$ adds at most $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$, giving (\ref{eq:peps_reset_regional_filter_err}).
+    As $\mathbb H,\mathbb H'$ have ground vectors $\Psi,\Phi$ at $2E_0$ with gap $\Delta$, and
+    $A\Delta^2/2=T_0^2/(2A)=30+r$ (Definition~\ref{def:lattice_reset_constants}), the full Gaussian filter leaves
+    at most $e^{-h\Delta^2/2}\le e^{-10b}L^{-r}$, and truncation at $T$ adds at most
+    $2e^{-T^2/(2h)}\le 2e^{-10b}L^{-r}$.
 \end{proof}
 
 \begin{corollary}[The two-sided Gaussian filter of the physical buffer]
@@ -411,13 +402,12 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
     \leanok
     For any unit vector $\Omega$, $R_0\subseteq R$, and $C_0\subseteq R^c$, the first-replica cores $R_0$ and $C_0$ in $\Phi=F_R(\Omega\otimes\Omega)$ satisfy $I_\Phi(R_0:C_0)=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state. On the legs $R^c,R$ of the first replica and $R^c,R$ of the second,
+\begin{proof}\leanok
+    On the legs $R^c,R$ of the first replica and $R^c,R$ of the second,
     \begin{tnmath}
-        \[ \Phi = F_R(\Omega\otimes\Omega) = \tn[up={R^c,R,R^c,R}]{ \times : perm={1,4,3,2} & & & \\ \Omega : wide=2 & & \Omega : wide=2 & } \]
+        \[ \Phi = F_R(\Omega\otimes\Omega) = \tn[up={R^c,R,R^c,R}]{ \times : perm={1,4,3,2} & & & \\ \Omega : wide=2 & & \Omega : wide=2 & }. \]
     \end{tnmath}
-    and the first two legs come from different copies of $\Omega$.
+    The first two legs come from different copies of $\Omega$.
 \end{proof}
 
 \section{Product ground states}
@@ -446,32 +436,19 @@ region $D$ and $F_R$ for the swap of the two sheets on $R$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $a,b$ be the least eigenvalues of $H_A,H_B$ with unit eigenvectors
-    $u,v$. Then $H\ge a+b$, so $E_0=\langle\omega,H\omega\rangle\ge a+b$, while
-    $H(u\otimes v)=(H_Au)\otimes v+u\otimes(H_Bv)=(a+b)(u\otimes v)$. The gap inequality on $u\otimes v$ gives
-    $\Delta(1-|\langle\omega,u\otimes v\rangle|^2)\le a+b-E_0\le0$, hence
-    $|\langle\omega,u\otimes v\rangle|=1$ and $\omega$ is a multiple of
-    $u\otimes v$. The reduced state is then a rank-one projection.
-
-    The equality $|\langle\omega,u\otimes v\rangle|=1$, together with
-    the two energy comparisons, also gives $E_0=a+b$.
-    Write $z=\langle\omega,u\otimes v\rangle$.
-    The exact relation is $\omega=\overline z\,u\otimes v$ with $|z|=1$.
-    Replacing $u$ by $\overline z\,u$ preserves its norm, eigenvalue
-    equation and rank-one projection and makes $\omega=u\otimes v$.
-    For the isometric inclusion $B_v\xi=\xi\otimes v$,
+    Let $a,b$ be the least eigenvalues of $H_A,H_B$ with unit eigenvectors $u,v$, so $E_0\ge a+b$. The gap inequality at
+    $u\otimes v$, $\Delta(1-|\langle\omega,u\otimes v\rangle|^2)\le a+b-E_0\le0$, gives $E_0=a+b$ and, after a change of the
+    phase of $u$, $\omega=u\otimes v$. For the isometry $B_v\xi=\xi\otimes v$,
     \begin{tnmath}
         \[ B_v^*HB_v = \tn{ | & \bar v \\ H & \\ | & v } = H_A+bI, \]
     \end{tnmath}
-    so that direct compression of the gap defect gives
+    so the gap inequality makes the following positive:
     \begin{align}
          & B_v^*\bigl(H-E_0I-\Delta(I-|\omega\rangle\langle\omega|)\bigr)B_v
         \notag                                                               \\
          & \qquad=H_A-(E_0-b)I-\Delta(I-|u\rangle\langle u|)
         =H_A-aI-\Delta(I-|u\rangle\langle u|).\notag
     \end{align}
-    Positivity is preserved under rectangular compression, so the last
-    operator is positive semidefinite. Compressing instead along
-    $B_u\eta=u\otimes\eta$ gives the second factor inequality.
+    The isometry $B_u\eta=u\otimes\eta$ gives the second factor.
 \end{proof}
 

@@ -62,18 +62,12 @@ in~\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint}.
     endpoint cuts. No Hermiticity or positivity is required.
 \end{lemma}
 \begin{proof}\leanok
-    In the exact crossing decomposition
+    The exact crossing decomposition
     \cite[``Physical nearest-neighbour crossing decomposition'' and ``Counting crossing label
-        intervals'']{QICLean2026Blueprint}, the product with no
-    crossing component has rank at most one. Each crossing term
-    has rank at most $q^r$: its central factor has this rank
-    \cite[``Two-sided rank of a crossing interval'']{QICLean2026Blueprint},
-    and both exterior factors act on only one side
-    \cite[``Physical support of retained side sums'']{QICLean2026Blueprint}.
-    Subadditivity and
-    submultiplicativity of operator Schmidt rank give the first
-    inequality. For $r\geq1$, $1+(r-1)^2\leq r^2$ and $q^r\geq1$, which covers the
-    endpoint cuts, where one side is one-dimensional.
+    intervals'']{QICLean2026Blueprint} consists of a product without crossing component, of rank at most one, and at most
+    $(r-1)^2$ terms whose central factor has rank at most $q^r$
+    \cite[``Two-sided rank of a crossing interval'']{QICLean2026Blueprint} and whose exterior factors act on one side
+    \cite[``Physical support of retained side sums'']{QICLean2026Blueprint}. Endpoint cuts have rank at most one.
 \end{proof}
 
 \begin{lemma}[Operator tensors from the actual cut ranks]
@@ -90,11 +84,9 @@ in~\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint}.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Pair the two physical indices at each site. At every cut the coefficient
-    matrix is then a row and column permutation of the realigned operator matrix,
-    so the ranks agree, and the open-chain MPS construction gives rectangular
-    tensors of internal dimension at most $D$. Pad them to square matrices, and
-    multiply the scalar closing factor into the first one.
+    Pair the two indices at each site. The coefficient matrix at a cut is the realigned operator matrix up to
+    permutations, so the open-chain MPS construction gives rectangular tensors of internal dimension at most $D$. Pad
+    them, and absorb the closing scalar.
 \end{proof}
 
 \begin{lemma}[Open-boundary bond criterion and rank-preserving operations]
@@ -119,14 +111,9 @@ in~\cite[``Normalized interaction-label tail on a path'']{QICLean2026Blueprint}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:operator_chain_from_all_cut_ranks}
-    The paired cut-matrix rank equals the operator Schmidt rank at every
-    internal cut, giving the equivalence with the open-boundary bond criterion.
-    For $L\geq1$ and $D\geq1$, endpoint cuts have operator Schmidt rank at most
-    $1\leq D$, so Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies
-    the trace tensors. Taking adjoints of both factors in a minimal Schmidt
-    decomposition preserves the number of summands. Likewise, placing the left
-    and right Schmidt factors along the restricted left and right site maps
-    gives a decomposition of the placed operator with the same number of terms.
+    The operator Schmidt ranks are the ranks of the paired cut matrices, which gives the equivalence; at the endpoints they are at most $1$, so
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} gives the trace tensors. Taking adjoints of the factors of a minimal Schmidt decomposition,
+    or placing them, keeps the number of terms.
 \end{proof}
 
 \begin{theorem}[Actual matrix product operator for the corrected truncation]
@@ -211,30 +198,13 @@ and the position in it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:operator_chain_from_all_cut_ranks}
-    Every connected cluster $C$ of the label path with $1\leq|C|<r$ is a
-    nonempty order interval $\{b,\ldots,b+m-1\}$, whose bond union is the
-    physical segment $I(m+1,b)$ of width $\ell=m+1\in\{2,\ldots,r\}$. Two
-    clusters of a retained label set are disjoint and non-adjacent in the
-    label path if and only if their physical segments are disjoint, giving a
-    bijection between retained label sets and pairwise disjoint segment
-    families. Factoring each exact-label operator across its clusters yields
-    (\ref{eq:ch35_rho_expansion}), and induction over a disjoint family
-    evaluates the commuting product entrywise and gives the prefix
-    recurrence splitting configurations on $\{0,\ldots,m\}$ according to
-    whether site $m$ is uncovered or ends a segment of width
-    $2\leq\ell\leq\min(r,m+1)$.
+    A connected cluster $\{b,\ldots,b+m-1\}$ of the label path, $1\leq m<r$, has the bond union $I(m+1,b)$, and clusters
+    are disjoint and non-adjacent exactly when their segments are disjoint. So the retained label sets are the families of
+    disjoint segments, over which the product factors.
 
-    Across any cut of $\ell\leq r$ sites into $c$ left sites and $\ell-c$
-    right sites, the smaller side satisfies $2\min(c,\ell-c)\leq\ell\leq r$,
-    so the realigned matrix has height or width at most $q^r$ and operator
-    Schmidt rank at most $q^r$. Pairing physical indices at each site as in
-    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies an
-    open-boundary chain with one-dimensional endpoint bonds and internal
-    bond dimensions at most $q^r$; absorbing the scalar cap into the first
-    site and zero-padding into $\mathbb C^{q^r\times q^r}$ yields the
-    matrices $A^{(p)}(I)^{i,j}$ with the required endpoint vanishing and
-    $(0,0)$ contraction. On nine sites, the summand of
-    (\ref{eq:ch35_rho_expansion}) for $I=I(3,1)$ and $I'=I(2,6)$ is
+    A cut of $\ell\leq r$ sites into $c$ and $\ell-c$ has rank at most $q^{2\min(c,\ell-c)}\leq q^r$. As in
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} this gives an open chain; absorb the scalar cap and pad with zeros. On
+    nine sites, for $I=I(3,1)$ and $I'=I(2,6)$,
     \begin{tnmath}
         \[ \rho_I\rho_{I'} = \tn[up={0,1,2,3,4,5,6,7,8}]{ | & \rho_I & & & | & | & \rho_{I'} & & | }, \qquad
             \begin{aligned}
@@ -291,39 +261,18 @@ and the position in it.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:cluster_disjoint_segment_expansion}
-    Sending $(0,0,\alpha)$ to $(0,0,\alpha)$ and $(\ell,k,\alpha)$
-    ($2\leq\ell\leq r$) to $(\ell-1,k-1,\alpha)$ injects $\Sigma_{r,q}$ into
-    $\{0,\ldots,r-1\}^2\times\{0,\ldots,q^r-1\}$, establishing
-    $|\Sigma_{r,q}|\leq r^2q^r$.
+    One counts $|\Sigma_{r,q}|=\frac{r(r+1)}2q^r\leq r^2q^r$.
 
-    For fixed physical configurations $\sigma,\tau$, pulling the left
-    projector at $a=0$ and right collapse at $a=N$ outside the ordered
-    product reduces the trace contraction to
-    $\sum_{t\in\Sigma_{r,q}}P^{(N+1)}_{(0,0,0),t}$, where
-    $P^{(m)}=\prod_{a=0}^{m-1}B^{(a)}(\sigma_a,\tau_a)$. Let $Z_m$ be the
-    prefix disjoint-segment sum on $\{0,\ldots,m-1\}$ from
-    Lemma~\ref{lem:cluster_disjoint_segment_expansion}. By induction on
-    $0\leq m\leq N+1$, the idle row $P^{(m)}_{(0,0,0),(\ell,k,\alpha)}$
-    equals $\delta_{\alpha,0}$ for $m=0$ and
-    $\delta_{\alpha,0}\delta_{\sigma_{m-1},\tau_{m-1}}Z_{m-1}$ for $m\geq1$
-    when $\ell=k=0$; when $2\leq\ell\leq r$, it equals $Z_{m-k}$ times the
-    $(0,\alpha)$ entry of
-    $\prod_{p=0}^{k-1}A^{(p)}(I(\ell,m-k))^{\sigma_{m-k+p},\tau_{m-k+p}}$ if
-    $k\leq m$ and $m-k+\ell\leq N+1$, and $0$ otherwise. At each step, the
-    sum over finished states ($k_1=\ell_1$, $\alpha_1=0$) equals $Z_m$ by
-    the prefix recurrence of Lemma~\ref{lem:cluster_disjoint_segment_expansion},
-    while the three nonzero cases of (\ref{eq:ch35_explicit_atensor})
-    advance empty sites, start new segments using the left-boundary
-    vanishing of $A^{(0)}(I)$, and extend active segments by matrix
-    multiplication in $\alpha$.
+    Let $P^{(m)}=\prod_{a=0}^{m-1}B^{(a)}(\sigma_a,\tau_a)$, and let $Z_m$ be the $(\sigma,\tau)$ entry of the sum
+    (\ref{eq:ch35_rho_expansion}) over the segments in $\{0,\ldots,m-1\}$. By induction on $m$,
+    $P^{(m)}_{(0,0,0),(0,0,\alpha)}$ is $\delta_{\alpha,0}$ for $m=0$ and
+    $\delta_{\alpha,0}\delta_{\sigma_{m-1},\tau_{m-1}}Z_{m-1}$ for $m\geq1$, and for $2\leq\ell\leq r$ the entry $P^{(m)}_{(0,0,0),(\ell,k,\alpha)}$ is $Z_{m-k}$ times the $(0,\alpha)$ entry of
+    $\prod_{p=0}^{k-1}A^{(p)}(I(\ell,m-k))^{\sigma_{m-k+p},\tau_{m-k+p}}$ if $k\leq m$ and $m-k+\ell\leq N+1$, and $0$
+    otherwise: (\ref{eq:ch35_explicit_atensor}) extends a segment, starts one or passes an empty site, and the finished states
+    ($k=\ell$) add up to $Z_m$, as site $m-1$ is uncovered or ends a segment.
 
-    At $m=N+1$, every unfinished active state ($k<\ell$) fails
-    $N+1-k+\ell\leq N+1$, and every finished state with $\alpha\neq0$
-    vanishes by the right-boundary condition of $A^{(\ell-1)}(I)$. Hence
-    $\sum_t P^{(N+1)}_{(0,0,0),t}=Z_{N+1}=(M_r)_{\sigma,\tau}$ by
-    (\ref{eq:ch35_rho_expansion}). Finally, reindexing $\Sigma_{r,q}$ onto
-    $\{0,\ldots,|\Sigma_{r,q}|-1\}$ and zero-padding to dimension $r^2q^r$
-    preserves nonempty matrix products and traces.
+    At $m=N+1$ no unfinished state satisfies $N+1-k+\ell\leq N+1$, so the trace contraction is
+    $\sum_{t\in\Sigma_{r,q}}P^{(N+1)}_{(0,0,0),t}=Z_{N+1}=(M_r)_{\sigma,\tau}$.
 \end{proof}
 
 Theorems~\ref{thm:physical_cluster_label_mpo} and
@@ -385,8 +334,7 @@ case of (\ref{eq:ch35_explicit_atensor}).
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Every nonempty word equals $H$, which acts nontrivially on both sites, so only the empty word
-    is kept and $M_r^{\mathrm{phys}}(\beta)=\Id$. The norm is therefore at least
+    Every nonempty word equals $H$, which acts on both sites, so $M_r^{\mathrm{phys}}(\beta)=\Id$. The norm is at least
     $1-e^{-\beta}=1/11$, while the right side is $e^{1/25}-1\le1/24$.
 \end{proof}
 
@@ -417,31 +365,15 @@ case of (\ref{eq:ch35_explicit_atensor}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:physical_support_cluster_truncation}
-    Adjacent transpositions $(i,i+1)$ are involutive, so $h_i=-P_{(i,i+1)}$ is
-    Hermitian, unitary (hence of norm at most $1$), and supported on
-    $\{i,i+1\}$. Every word $w$ of length $m$ evaluates to
-    $(-1)^m P_{\pi(w)}$, so the coefficient $(-\beta)^m(-1)^m/m!=\beta^m/m!$
-    is strictly positive. For each $s\in\{0,\dots,k\}$, define the even-site
-    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. For $k=s=2$,
+    A word $w$ of length $m$ contributes $\frac{\beta^m}{m!}P_{\pi(w)}$, so nothing cancels. Let
+    $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$, $0\le s\le k$; for $k=s=2$,
     \begin{tnmath}
         \[ P_{\pi_2} = \tn[up={0,1,2,3,4,5,6,7}]{ : perm={5,2,7,4,1,6,3,8} & & & & & & & \\ : cut \on (4.5,.3)..(4.5,1.7) } \]
     \end{tnmath}
-    Because every
-    site moved by $\pi_s$ is even, $\operatorname{supp}_{\mathrm{phys}}(P_{\pi_s})$
-    is a subset of the even sites—an independent set of the path graph—so
-    every connected component has size $1<r$, and $\pi_s$ is realized by a
-    finite word of adjacent transpositions. Test the realigned middle-cut
-    matrix on the $k+1$ row pairs $(\sigma_L(s),0)$ and column pairs
-    $(0,\sigma_L(t))$ ($0\le s,t\le k$), where $\sigma_L(s)$ places $1$ on the
-    first $s$ even sites $\{0,2,\dots,2(s-1)\}$ of a half-chain and $0$
-    elsewhere. Every permutation matrix preserves the Hamming weight (number
-    of nonzero sites) of a configuration, so the $(s,t)$ entry vanishes
-    whenever $s\neq t$; on the diagonal $s=t$, the matching $\pi_s$ maps
-    $(\sigma_L(s),0)$ to $(0,\sigma_L(s))$ and contributes a strictly positive
-    term with nonnegative contributions from all other words. This yields a
-    $(k+1)\times(k+1)$ strictly positive diagonal submatrix of the realigned
-    middle-cut matrix, proving (\ref{eq:ch35_phys_support_osr_lb}). Realigning
-    a periodic trace contraction of bond dimension $D$ factors through $D^2$
-    pairs of boundary indices across the cut, bounding its operator Schmidt
-    rank by $D^2$, and setting $k=D^2$ gives $D^2+1\le D^2$, a contradiction.
+    As $\pi_s$ moves only even sites, the components of its support have size $1<r$, and its words are kept.
+
+    Let $\sigma_L(s)$ be $1$ on the first $s$ even sites of a half-chain and $0$ elsewhere. In the realigned middle-cut matrix the
+    entry in row $(\sigma_L(s),0)$ and column $(0,\sigma_L(t))$ is positive for $s=t$, as $\pi_s$ maps one to the other, and zero
+    for $s\neq t$, as permutations preserve the number of nonzero sites. So the rank is at least $k+1$, while bond dimension $D$
+    allows at most $D^2$; take $k=D^2$.
 \end{proof}

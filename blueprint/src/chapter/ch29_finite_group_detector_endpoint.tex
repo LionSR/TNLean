@@ -65,10 +65,8 @@
 
 \begin{proof}\leanok
     \uses{lem:mpug_detector_endpoint_circuit,lem:mpug_detector_clock_tensor}
-    Every indicated interval has a single entry boundary, also those starting at cell zero, since an exterior cell remains before
-    the periodic wraparound. By Lemma~\ref{lem:mpug_detector_endpoint_circuit} the retained circuit is the
-    dressed tensor interval, so the
-    word is (\ref{eq:mpug_detector_clock_tensor}), with expectation $-1$ in every normalized state.
+    An exterior cell remains before the wraparound, so every interval has a single entry boundary, and
+    Lemma~\ref{lem:mpug_detector_endpoint_circuit} turns the word into (\ref{eq:mpug_detector_clock_tensor}).
 \end{proof}
 
 \begin{lemma}[The even cyclic clock and shift obstruction]
@@ -103,13 +101,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At each odd site the dressing is the identity, so
-    the local interval word cancels. At an even site $1\leq r\leq m$,
-    (\ref{eq:mpug_detector_spatial_factors}) gives the scalar
-    $\zeta^{r-1}$; every other factor is the identity. Hence
-    $D_m=\zeta^{\binom m2}\mathbf 1$, and
-    since $\zeta^m=1$ and $\zeta^j=-1$, this is
-    (\ref{eq:mpug_detector_clock_tensor}).
+    At odd sites the local word cancels. At an even site $1\leq r\leq m$, (\ref{eq:mpug_detector_spatial_factors}) gives
+    $\zeta^{r-1}$, elsewhere the identity. So $D_m=\zeta^{\binom m2}\mathbf 1=-\mathbf 1$, as $\zeta^m=1$ and $\zeta^j=-1$.
 \end{proof}
 
 \begin{lemma}[The circuit realizing the dressed interval family]
@@ -151,10 +144,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The two matchings partition the sites, and the one-site factors multiply to
-    $w^{\dagger}wu=u$ on every even site and $u$ on every odd site.
-    After deletion, this cancellation remains on the even sites whose
-    predecessors are in $S$; the only factor left over is $w$ at $a$.
+    The factors multiply to $w^{\dagger}wu=u$ on even and to $u$ on odd sites. After deletion only the factor $w$ at $a$, whose
+    predecessor is not in $S$, is left over.
 \end{proof}
 
 \begin{lemma}[Spatial factors of the chronological detector]
@@ -184,14 +175,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At $1\leq k\leq m$, the forward interval factors multiply to
-    $u^{k-1}wu$, and the corresponding inverse factors multiply to
-    $u^{-(k-1)}(wu)^{-1}$. Including the two exterior intervals gives
-    $u^{-k-1}w^{-1}u^{k-1}wu^2=c^{k-1}$.
-    At $k=0$ the two copies of $wu$ cancel. At $k>m$ there is no dressing,
-    and the forward and inverse interval multiplicities coincide.
-    Multiplying the remaining phases gives the triangular exponent;
-    its even-order reduction follows from $\binom{2j}2+j=2j^2$.
+    At $1\leq k\leq m$ the forward factors multiply to $u^{k-1}wu$ and the inverse ones to $u^{-(k-1)}(wu)^{-1}$, so with
+    the exterior intervals $D_m(k)=u^{-k-1}w^{-1}u^{k-1}wu^2=c^{k-1}$. At $k=0$ the two copies of $wu$ cancel, and at $k>m$
+    the multiplicities agree. For $m=2j$ use $\binom{2j}2+j=2j^2$.
 \end{proof}
 
 \begin{lemma}[Conjugation phases of local endpoint words]
@@ -264,12 +250,9 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_onsite_truncation_commutator,thm:mpug_truncation_detector_endpoint_dependence}
-    Multiply site by site. At $a_1$ the
-    product is $XX(ZX)^{\dagger}X(ZX)X=-\mathbf 1$,
-    at $a_0$ it is $(ZX)^{\dagger}(ZX)=\mathbf 1$, and at $a_2$ it is
-    $X(ZX)^{\dagger}(ZX)X=\mathbf 1$. Elsewhere the factors are powers of
-    $X$, with as many forward as backward intervals. This proves
-    (\ref{eq:mpug_finite_detector_sign}).
+    The product is $XX(ZX)^{\dagger}X(ZX)X=-\mathbf 1$ at $a_1$, $(ZX)^{\dagger}(ZX)=\mathbf 1$ at $a_0$ and
+    $X(ZX)^{\dagger}(ZX)X=\mathbf 1$ at $a_2$. Elsewhere there are as many factors $X$ from forward as from backward
+    intervals.
 \end{proof}
 
 \subsection{Unconditional finite-group anomaly detection under the line-2108 ordering}
@@ -315,21 +298,11 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_domain_wall_pentagon}
-    By the reduction property the fusion tensors pass
-    sufficiently long pure buffers of $A_{gx}$ and $A_x$, which replaces each
-    composition $\mathcal A_{g_1}\circ\mathcal A_{g_2}$ on a buffered window
-    separating $A_y$ and $A_z$ by $(L(y;g_1,g_2)/L(z;g_1,g_2))\,\mathcal A_{g_1g_2}$.
-    Since $U_1=\mathbf 1$ and $F$ is normal, $F_1$ has bond dimension one and
-    acts by the physical identity, so two-sided reduction uniqueness implies
-    that $\mathcal A_1$ acts on any sufficiently buffered window by a nonzero
-    scalar $c_1$ independent of $P$. Evaluating
-    $\mathcal A_g^m(\mathcal A_1(\mathcal B_{b_L,b_R}(P)))$ in two ways—first
-    pulling out $c_1$ by linearity, and second fusing $\mathcal A_g$ step by
-    step onto $\mathcal A_{g^k}$ ($0\le k<m$) until $g^m=1$ restores
-    $\mathcal A_1(\mathcal B_{b_L,b_R}(P))=c_1\mathcal B_{b_L,b_R}(P)$—and
-    canceling $c_1\neq 0$ leaves the product
-    $\prod_{k=0}^{m-1}L(gx;g,g^k)/L(x;g,g^k)$, which equals the inverse cyclic
-    invariant of $\omega$, proving (\ref{eq:mpug_detector_central_cyclic}).
+    Long pure buffers absorb the fusion tensors, so on a window between $A_y$ and $A_z$
+    $\mathcal A_{g_1}\circ\mathcal A_{g_2}=(L(y;g_1,g_2)/L(z;g_1,g_2))\,\mathcal A_{g_1g_2}$. As $U_1=\mathbf 1$ and $F$ is
+    normal, $F_1$ has bond dimension one, and by uniqueness of reductions $\mathcal A_1$ is a scalar $c_1\ne0$ independent of
+    $P$. So $\mathcal A_g^m\circ\mathcal A_1$, fused to $\mathcal A_{g^m}=\mathcal A_1$, gives
+    $\mathcal A_g^m=\prod_{k=0}^{m-1}L(gx;g,g^k)/L(x;g,g^k)$, the inverse cyclic invariant of $\omega$.
 \end{proof}
 
 \begin{lemma}[Effective walls and central-window advancement for arbitrary string endpoints]
@@ -372,22 +345,16 @@
 
 \begin{proof}\leanok
     \uses{lem:mpug_detector_central_window_cyclic}
-    For any reduction of length $K$, a pure buffer of length at least $K$
-    eliminates the off-block reduction residual on the adjacent boundary,
-    so the endpoint tensor together with $K$ interior bulk tensors contracts
-    directly onto the effective wall $W_L^{g,y,K}$ or $W_R^{g,z,K}$ and inserts
-    the virtual action isometries facing the interior. In the homogeneous case
-    these isometries map the interior chain of $A_y$ to $A_{gy}$:
+    A pure buffer of length at least $K$ removes the off-block residual of a reduction, so an endpoint tensor and its next
+    $K$ bulk tensors contract to an effective wall and leave an action isometry facing the interior, where $A_y$ becomes
+    $A_{gy}$:
     \begin{tnmath}
         \begin{align*}
             & \tn{ & & E_L & F_g & \cdots & F_g & E_R & & \\ \cdots & A_y & A_y & A_y & \cdots & A_y & A_y & A_y & \cdots } \\
             & \quad = \tn{ \cdots & A_y & W_L^{g,y,K}(E_L) : mps, red, up[heavy] & A_{gy} & \cdots & A_{gy} & W_R^{g,y,K}(E_R) : mps, red, up[heavy] & A_y & \cdots }.
         \end{align*}
     \end{tnmath}
-    In the
-    central-window case, peeling $K$ sites off each side of the buffer $b$
-    moves the action tensor onto the central window and advances its iterate
-    from $r$ to $r+1$ whenever $(r+1)K\le b$.
+    Each advance of a central window takes $K$ sites off both sides of its buffer, which $(r+1)K\le b$ allows.
 \end{proof}
 
 \begin{theorem}[Unconditional line-2108 finite-group anomaly detector]
@@ -429,29 +396,18 @@
 
 \begin{proof}\leanok
     \uses{lem:mpug_detector_conditional_transport,lem:mpug_detector_central_window_cyclic,lem:mpug_detector_truncated_wall_creation}
-    By Lemma~\ref{lem:mpug_detector_truncated_wall_creation}, the initial
-    forward operator $F_0$ on $[i_0,j_0]$ creates the effective walls
-    $W_L^{g,x,K}$ at $i_0$ and $W_R^{g,x,K}$ at $j_0$, and each subsequent
-    forward operator $F_{r+1}$ on $[i_{r+1},j_{r+1}]$ creates new effective
-    walls at $i_{r+1}$ and $j_{r+1}$ strictly inside the existing pure regions
-    while advancing the central window around $j_0$ from $\mathcal A_g^r$ to
-    $\mathcal A_g^{r+1}$. For $m=2$ the forward part is, up to the pure
-    regions between the walls,
+    By Lemma~\ref{lem:mpug_detector_truncated_wall_creation}, $F_0$ creates walls at $i_0$ and $j_0$, and each $F_{r+1}$
+    creates walls at $i_{r+1}$ and $j_{r+1}$ and advances the central window around $j_0$ from $\mathcal A_g^r$ to
+    $\mathcal A_g^{r+1}$. For $m=2$, up to the pure regions between the walls,
     \begin{tnmath}
         \begin{align*}
             & \tn[physical[heavy]]{ | : up=i_0 & | : up=i_1 & F_2 : wide=3, up={i_2,j_0,j_2} & & & | : up=j_1 \\ | & F_1 : wide=5 & & & & \\ F_0 : wide=4 & & & & | & | \\ \psi_{A_x} : state, orange, wide=6 & & & & & } \\
             & \quad = \tn[physical[heavy], trace]{ W_L^{g,x} & W_L^{g,gx} & W_L^{g,g^2x} & \mathcal A_g^2(\mathcal B_{b,b}(W_R^{g,x})) : mps, yellow & W_R^{g,g^2x} & W_R^{g,gx} }.
         \end{align*}
     \end{tnmath}
-    After $m$ steps, Lemma~\ref{lem:mpug_detector_central_window_cyclic}
-    replaces $\mathcal A_g^m(\mathcal B_{b,b}(W_R^{g,x,K}))$ by
-    $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\mathcal B_{b,b}(W_R^{g,x,K})$.
-    In the reverse direction, applying the undo operators
-    $D_m,\ldots,D_1,D_0$ to $\psi_{A_x}$ builds the exact same nested outer
-    effective walls on pure regions without crossing any wall, matching the
-    final forward state up to that scalar. Unitarity of $D_0,\ldots,D_m$ and
-    Lemma~\ref{lem:mpug_detector_conditional_transport} then give
-    (\ref{eq:mpug_detector_line2108_unconditional}).
+    By Lemma~\ref{lem:mpug_detector_central_window_cyclic}, $\mathcal A_g^m(\mathcal B_{b,b}(W_R^{g,x,K}))
+    =(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\mathcal B_{b,b}(W_R^{g,x,K})$. The unitary undo operators $D_m,\ldots,D_0$ build
+    the same nested walls on $\psi_{A_x}$; apply Lemma~\ref{lem:mpug_detector_conditional_transport}.
 \end{proof}
 
 \begin{corollary}[Unconditional anomaly detection by canonical-form-II truncated symmetries]
@@ -481,11 +437,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_finite_group_source_ranks,thm:mpug_truncated_symmetry_unitary,thm:mpug_detector_line2108_unconditional}
-    Lemma~\ref{thm:mpug_finite_group_source_ranks} identifies both source-leg
-    dimensions of $F_g$ with the physical dimension $d$, so the source
-    triangles $Y_2,Y_1$ define one-site string endpoints whose string operator
-    coincides entrywise with the placed truncated-symmetry interval.
-    By Lemma~\ref{thm:mpug_truncated_symmetry_unitary} every placed
-    truncated-symmetry interval is unitary on the periodic chain. Apply
-    Theorem~\ref{thm:mpug_detector_line2108_unconditional}.
+    By Lemma~\ref{thm:mpug_finite_group_source_ranks} both source dimensions of $F_g$ are $d$, so the source triangles
+    $Y_2,Y_1$ are one-site endpoints of the truncated-symmetry intervals, which are unitary by
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}. Apply Theorem~\ref{thm:mpug_detector_line2108_unconditional}.
 \end{proof}

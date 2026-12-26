@@ -137,19 +137,14 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
     The joint kernel of the pin and the bond constraints is the line
     spanned by $v$, including when some $r_i$ vanish.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:affine_qubit_pinned_tail}
-    The first-spin-zero slice inherits the remaining bond constraints and
-    its input is pinned to $z_1$. Induction, followed by restoring the
-    first spin using its pin, gives $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$.
-    Conversely, the first factor of $v$ gives the input pin. For bond $i$
-    and spectator word $w$, its three tested coefficients obey
+    The slice with first spin zero is a chain pinned to $z_1$, so induction and the pin of the first
+    spin give $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$. Conversely, for bond $i$ and spectator word $w$,
     \begin{align}
         v(01,w)-s_i v(00,w)-r_i v(10,w)
-         & = (z_{i+1}-s_i-r_i z_i)v(00,w)=0, \notag
+         & = (z_{i+1}-s_i-r_i z_i)v(00,w)=0. \notag
     \end{align}
-    where the two displayed bits occupy sites $i,i+1$.
 \end{proof}
 
 \begin{corollary}[Comparing two output spins]\label{cor:affine_qubit_output_comparison}
@@ -160,19 +155,14 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
     A nonzero joint vector obeying two pinned chains passes the output
     comparison if and only if their final parameters agree.
 \end{corollary}
-\begin{proof}
-    \leanok
-    Holding the configuration of either chain fixed shows by
-    Theorem~\ref{thm:affine_qubit_ground_line} that the joint amplitudes
-    factor into the two product vectors times a scalar $c\ne 0$.
-    Let $z,w$ be their final parameters, and let $f(\sigma,\tau)$ be the
-    product of the amplitudes on the spectator spins. The tested difference is
+\begin{proof}\leanok
+    By Theorem~\ref{thm:affine_qubit_ground_line} for either chain, $\psi$ is $c\ne0$ times the two product
+    vectors. With final parameters $z,w$ and spectator amplitude $f(\sigma,\tau)$,
     \begin{align}
         \psi(01;\sigma,\tau)-\psi(10;\sigma,\tau)
-         & = c(w-z)f(\sigma,\tau). \notag
+         & = c(w-z)f(\sigma,\tau) \notag
     \end{align}
-    Taking both spectator words all zero gives $f=1$, so passing the
-    comparison forces $z=w$. The same identity proves the converse.
+    and $f=1$ at zero spectator words, so the comparison holds if and only if $z=w$.
 \end{proof}
 
 \begin{lemma}[Energy of the output comparison]\label{lem:affine_qubit_comparison_energy}

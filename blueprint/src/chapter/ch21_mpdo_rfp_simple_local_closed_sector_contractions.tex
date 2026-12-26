@@ -377,14 +377,10 @@
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_fixed_sector_cyclic_eta}
-    If the row and column configurations coincide, the block is
-    Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}. If they differ at a site $n$,
-    the block-diagonal matrix $U_B\kappa_{\beta,\alpha}U_B^\dagger$ gives a factor
-    zero there in every summand of the closed trace. Hence, in the coordinates
-    $\Phi_N$,
+    Diagonal blocks are Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}. Where the sectors differ, the block-diagonal
+    $U_B\kappa_{\beta,\alpha}U_B^\dagger$ gives zero. In the coordinates $\Phi_N$
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ \widetilde{\mathcal K} & \widetilde{\mathcal K} & \cdots & \widetilde{\mathcal K} }

@@ -79,10 +79,8 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     when $t(g)=1$ and reversal of the physical site order when $r(g)=1$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugation commutes with transposition, which exchanges the two outer
-    factors of $X^\dagger M X$ and so conjugates them once more.
-    The physical sums are finite, which gives the composition law. For the chain, take
-    the trace of the reversed product.
+    Transposition exchanges the outer factors of $X^\dagger M X$ and so conjugates them once more. For the chain, take the trace of
+    the reversed product.
 \end{proof}
 
 \begin{definition}[Balanced tensor]
@@ -113,16 +111,12 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:posDef_eigenvectors_gauge}
-    For~(1), let $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho$ with $\rho>0$. Then
-    $\rho^{-1/4}B^i\rho^{1/4}$ is balanced with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to
-    $B$. The matrices $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are positive eigenvectors of
-    the transfer map of $A$ and of its adjoint, with eigenvalue $|c|^{-2}$. By
-    Lemma~\ref{lem:posDef_eigenvectors_gauge}, $|c|=1$ and both are positive multiples of $\sigma$.
-    Therefore $P=XX^\dagger$ satisfies $P\sigma P=s^2\sigma$ with $s>0$. The positive matrices
-    $\sigma^{1/2}P\sigma^{1/2}$ and $s\sigma$ have the same square $s^2\sigma^2$, so they are equal
-    and $P=s\Id$. For~(3), transposition exchanges the two equations and replaces $\sigma$ by
-    $\sigma^{\mathsf T}$, complex conjugation replaces $\sigma$ by $\overline\sigma$, and a unitary on
-    the physical index changes neither sum.
+    For~(1), if $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho>0$, then $\rho^{-1/4}B^i\rho^{1/4}$ is balanced
+    with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to $B$. As positive eigenvectors for $|c|^{-2}$ of the transfer map of $A$
+    and its adjoint, $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are multiples of $\sigma$ and $|c|=1$
+    (Lemma~\ref{lem:posDef_eigenvectors_gauge}). So $P=XX^\dagger$ has $P\sigma P=s^2\sigma$, $s>0$,
+    $(\sigma^{1/2}P\sigma^{1/2})^2=(s\sigma)^2$ and $P=s\Id$. For~(3), transposition exchanges the equations, with
+    $\sigma^{\mathsf T}$; conjugation gives $\overline\sigma$.
 \end{proof}
 
 \begin{theorem}[Cocycles of a state with time reversal and reflection]
@@ -155,17 +149,15 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \cite{gap:rmp_reflection_unitary_gauge}.
 \end{theorem}
 \begin{proof}\leanok
-    The fundamental theorem gives $S_g(B)^i=c\,X^{-1}B^iX$, and Theorem~\ref{thm:balanced_gauge} makes
-    $c$ a phase and $X$ unitary. Lemma~\ref{lem:spt_mixed_parity_composition} gives
+    By the fundamental theorem and Theorem~\ref{thm:balanced_gauge} $S_g(B)^i=c\,X^{-1}B^iX$ with a phase $c$ and $X$ unitary. By
+    Lemma~\ref{lem:spt_mixed_parity_composition}
     \begin{tnmath}
         \[ \tn{ S_{gh}(B) : mps, blue } = \phi(g)\,C_{t(g)}(\phi(h))\,\tn{ Y^\dagger & B & Y }, \qquad\qquad Y = X_gC_{t(g)+r(g)}(X_h). \]
     \end{tnmath}
-    A normal tensor determines the phase, and it determines the gauge up to a scalar. This gives the
-    equation for $\phi$ and the scalar $\omega(g,h)$. Associativity gives the equation for $\omega$.
+    $B$ determines the phase, and the gauge up to a scalar $\omega(g,h)$, whose equation is associativity.
 
-    If $B'^i=c\,W^\dagger B^iW$ is another such tensor, with $W$ unitary, then
-    $\phi'(g)=\phi(g)\,C_{t(g)}(c)/c$, and $WX'_gC_{t(g)+r(g)}(W)^\dagger$ is a multiple of $X_g$ and
-    has the factor system $\omega'$. Both classes therefore agree.
+    For another such tensor $B'^i=c\,W^\dagger B^iW$ one has $\phi'(g)=\phi(g)\,C_{t(g)}(c)/c$, and
+    $WX'_gC_{t(g)+r(g)}(W)^\dagger$, a multiple of $X_g$, has factor system $\omega'$.
 \end{proof}
 
 \begin{theorem}[Blocking of the classes]
@@ -184,18 +176,15 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \cite[Section~III.A]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
-    Transposition reverses the order of a product, so the action on the product of $L$ letters is the
-    product of the actions on the letters, and the gauges cancel between neighbours,
+    Transposition reverses products, so the actions on the letters multiply:
     \begin{tnmath}
         \begin{align*}
             \tn{ S_g(A) & \cdots & S_g(A) } & = \phi(g)^L\,\tn{ X_g^\dagger & A & X_g & \cdots & X_g^\dagger & A & X_g } \\
              & = \phi(g)^L\,\tn{ X_g^\dagger & A & \cdots & A & X_g }.
         \end{align*}
     \end{tnmath}
-    The equation
-    $\phi(gh)=\phi(g)\,C_{t(g)}(\phi(h))$, multiplied over all $h$, shows that
-    $\phi^{|G|}$ is a coboundary, $\phi(g)^{|G|}=C_{t(g)}(z)/z$. With $L=|G|m$ the factor $z^{-m}$
-    removes the phases of the block.
+    The product of $\phi(gh)=\phi(g)\,C_{t(g)}(\phi(h))$ over all $h$ gives $\phi(g)^{|G|}=C_{t(g)}(z)/z$. With $L=|G|m$ the
+    factor $z^{-m}$ removes the phases.
 \end{proof}
 
 \begin{definition}[Time reversal and reflection on invertible gauges]
@@ -231,14 +220,11 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Let $\beta_s(g)$ be a continuous $D$th root of $\det V_s(g)$. Then
+    With a continuous $D$th root $\beta_s(g)$ of $\det V_s(g)$,
     \[ \omega_s(g,h)\,\beta_s(gh)\,\bigl[\beta_s(g)\,\theta_g(\beta_s(h))\bigr]^{-1} \]
-    is a $D$th root of unity which
-    is continuous in $s$, hence constant, and $\xi=\beta_1/\beta_0$. For the second part let
-    $P_s=\prod_k\varphi_s(k)$. The product of the equation over $h$ gives
-    $\theta_g(P_s)\varphi_s(g)^{|G|}=P_s$. With a continuous root $\gamma_s$ of $P_s$ of order $|G|$,
-    the quantity $\theta_g(\gamma_s)\varphi_s(g)\gamma_s^{-1}$ is a root of unity, hence constant, and
-    $c=\gamma_1/\gamma_0$.
+    is a $D$th root of unity, hence constant, and $\xi=\beta_1/\beta_0$. For~(2), with a continuous root $\gamma_s$ of order
+    $|G|$ of $P_s=\prod_k\varphi_s(k)=\theta_g(P_s)\varphi_s(g)^{|G|}$, also $\theta_g(\gamma_s)\varphi_s(g)\gamma_s^{-1}$ is
+    constant, and $c=\gamma_1/\gamma_0$.
 \end{proof}
 
 \begin{theorem}[The classes with time reversal and reflection along a path]
@@ -254,19 +240,13 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     $A_0$ are equal to those of the state of $A_1$.
 \end{theorem}
 \begin{proof}\leanok
-    The fundamental theorem gives
+    By the fundamental theorem and Lemma~\ref{thm:continuous_gauge_path}, with $\varphi_s$ and $V_s$ continuous,
     \begin{tnmath}
         \[ \tn{ S_g(A_s) : mps, gray } = \varphi_s(g)\,\tn{ V_s(g)^{-1} : matrix, orange & A_s : mps, gray & V_s(g) : matrix, orange }. \]
     \end{tnmath}
-    By
-    Lemma~\ref{thm:continuous_gauge_path} both $\varphi_s(g)$ and $V_s(g)$ can be chosen continuous
-    in $s$. A gauge $Z$ is transported by $S_g$ into $\theta_g(Z)$, and the gauge of a normal tensor
-    is unique up to a scalar. So $\varphi_s$ and $V_s$ satisfy the equations of
-    Lemma~\ref{thm:twisted_path_classes}. If $B^i=c\,Z^{-1}A_0^iZ$ has the phases $\phi$ and the
-    unitary gauges $X_g$ with factor system $\omega$, then
-    $\phi(g)\,c=C_{t(g)}(c)\varphi_0(g)$, and $ZX_g$ is a multiple of $V_0(g)\theta_g(Z)$. Hence the
-    classes differ by coboundaries with values in $\C^\times$, and $z\mapsto z/|z|$ maps these to
-    coboundaries with values in $\mathrm U(1)$.
+    As $S_g$ takes a gauge $Z$ to $\theta_g(Z)$ and gauges are unique up to scalars, Lemma~\ref{thm:twisted_path_classes}
+    applies. For $B^i=c\,Z^{-1}A_0^iZ$ with phases $\phi$ and gauges $X_g$, $\phi(g)\,c=C_{t(g)}(c)\varphi_0(g)$ and
+    $ZX_g\in\C^\times V_0(g)\theta_g(Z)$. Divide the coboundaries by their moduli.
 \end{proof}
 
 \begin{theorem}[The signs of reflection and time reversal along a path]
@@ -296,11 +276,9 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:continuous_gauge_path,thm:aklt_time_reversal_reflection}
-    By Lemma~\ref{thm:continuous_gauge_path} the gauge $V_s$ can be chosen continuous. Applying time
-    reversal twice shows that $V_s\bar V_s$ is a multiple $c_s$ of the identity, and $c_s$ is real
-    because $V_s$ and $\bar V_s$ commute. Applying reflection twice gives
-    $V_s^{\mathsf T}=c_sV_s$ with $c_s=\pm1$. In both cases $c_s$ is continuous and nowhere zero, so
-    its sign is constant. A unitary gauge is a multiple of $V_s$, and $X\bar X$ has the sign of $c_s$.
+    Take $V_s$ continuous (Lemma~\ref{thm:continuous_gauge_path}). Time reversal applied twice gives $V_s\bar V_s=c_s\Id$ with
+    $c_s$ real, as $V_s$ and $\bar V_s$ commute; reflection applied twice gives $V_s^{\mathsf T}=c_sV_s$ with $c_s=\pm1$. The sign
+    of $c_s$, which is that of $X\bar X$, is constant.
 \end{proof}
 
 Theorem~\ref{thm:mixed_symmetry_path} is the invariance half of the classification in
@@ -344,21 +322,15 @@ symmetries containing time reversal or reflection \cite{gap:rmp_mixed_symmetry_p
     character has the same class $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$.
 \end{lemma}
 \begin{proof}\leanok
-    For $r(g)=1$ the lower
-    crossing is the transposed letter, the upper one is $P$, and
+    For $r(g)=1$
     \begin{tnmath}
         \[ S_g(A) = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \times & \\ \times & \\ \lrcorner & \llcorner }
             = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \lrcorner & \llcorner }
             = \frac{\phi(g)}{\sqrt D}\,\tn{ X_g^\dagger & \lrcorner & \llcorner & X_g } \]
     \end{tnmath}
-    For $r(g)=0$ both crossings are absent; the letters are real, so $C_{t(g)}$ does not change them.
-    The matrix-unit letters are linearly
-    independent, so the composition of the local symmetries gives the physical group law:
-    the virtual factor $\omega(g,h)$ cancels with its conjugate.
-    The factors of $U(g)$ are unitary, and
-    the gauges cancel around a periodic chain, leaving $\phi(g)^N$.
-    By injectivity two unitary implementing gauges differ by phases, whose twisted
-    coboundary relates their factor systems.
+    where the upper crossing is $P$ and the lower one transposes the letter. The $U(g)$ compose to the group law, as
+    $\omega(g,h)$ cancels with its conjugate. By injectivity unitary gauges differ by phases, whose twisted coboundary
+    relates their factor systems.
 \end{proof}
 
 \begin{theorem}[Cohomology of elementary abelian 2-groups with a parity]
@@ -382,23 +354,14 @@ symmetries containing time reversal or reflection \cite{gap:rmp_mixed_symmetry_p
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $\omega$ be a two-cocycle and $\varepsilon(g)=1$. The cocycle equation at $(g,g,g)$ shows that
-    $q(g)=\omega(g,g)\,\omega(1,1)$ equals its complex conjugate, so $q(g)=\pm1$. Multiplication of
-    $\omega$ by a coboundary does not change $q(g)$. In the extension of $G$ by $\mathrm U(1)$ with
-    factor system $\omega$, every element above $g$ has square $q(g)$.
+    If $\varepsilon(g)=1$, every element above $g$ in the extension of $G$ by $\mathrm U(1)$ has the square
+    $q(g)=\omega(g,g)\,\omega(1,1)$, which is real, hence $\pm1$, by the cocycle equation at $(g,g,g)$.
 
-    Choose $t$ with $\varepsilon(t)=1$ and a basis $e_1,\dots,e_{n-1}$ of $\ker\varepsilon$, and
-    suppose that $q=1$ at $t$, at $te_i$ and at $te_ie_j$ for $i<j$. Let $T$ lie above $t$, and choose
-    $V_i$ above $e_i$ with $V_i^2=1$, which is possible because $\mathrm U(1)$ has square roots. From
-    $T^2=V_i^2=(TV_i)^2=1$ it follows that $T$ commutes with $V_i$. Then
-    $1=(TV_iV_j)^2=(V_iV_j)^2$, so $V_i$ commutes with $V_j$. The commuting involutions
-    $T,V_1,\dots,V_{n-1}$ split the extension, and $\omega$ is a coboundary.
+    Let $\varepsilon(t)=1$, let $e_1,\dots,e_{n-1}$ be a basis of $\ker\varepsilon$, and let $q=1$ at the $1+\binom n2$ elements
+    $t$, $te_i$, $te_ie_j$, $i<j$. For $T$ above $t$ and $V_i$ above $e_i$ with $V_i^2=1$,
+    $T^2=(TV_i)^2=(TV_iV_j)^2=1$, so all commute and split the extension. Conversely, $(-1)^{b(g,h)}$ with $b$ bilinear and
+    triangular has $q(g)=(-1)^{b(g,g)}$, with any values at these elements.
 
-    There are $1+(n-1)+\binom{n-1}2=1+\binom n2$ such elements. For a bilinear form $b$ on
-    $G\cong\Z_2^n$, the function $(-1)^{b(g,h)}$ is a cocycle with $q(g)=(-1)^{b(g,g)}$, and a suitable
-    triangular $b$ takes prescribed values at these elements. This proves the first isomorphism.
-
-    A one-cocycle $\varphi$ has $\varphi(e_i)=\pm1$, and these signs do not change under coboundaries.
-    Every choice of signs occurs, for a character of $G$. If all of them are $1$, let $y^2=\overline{\varphi(t)}$; then
-    $\varphi$ and the coboundary of $y$ agree at $t$ and at every $e_i$, hence on $G$.
+    A one-cocycle $\varphi$ has signs $\varphi(e_i)=\pm1$, all realized by characters; if they are $1$, it is the coboundary of
+    $y$ with $y^2=\overline{\varphi(t)}$.
 \end{proof}

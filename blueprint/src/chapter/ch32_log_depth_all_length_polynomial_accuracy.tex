@@ -67,24 +67,17 @@
     Lemma~1 of \cite{Malz2024Preparation}, without a divisibility
     restriction \cite{gap:mswc24_polynomial_accuracy_uniform_blocks}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:ldp_all_length_polynomial_state,lem:ldp_remainder_blocks_partition,thm:ldp_block_approximation_error,thm:ldp_approximating_state_depth,thm:ldp_short_chain_preparation,lem:ldp_periodic_state_nonzero,lem:ldp_block_isometry_state_overlap,thm:prep_pair_norm,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    Normality gives a length $L$ beyond which all blocks are injective.
-    With $R=L+3D$ and $N_0$ chosen beyond the nonvanishing threshold and
-    at least $R$, $2$, and $\lceil e^{R/(2\xi)}\rceil$,
-    we have $2\xi\log N\geq R$, so $q\geq R$ uniformly for $\eta>0$.
-
-    If $q\leq N$, every block has length between $q$ and $2q$.
-    The second-order unequal-block estimate at rate $\gamma=1/4$ gives
+    Let blocks beyond length $L$ be injective, $R=L+3D$, and $N_0$ above the nonvanishing threshold, $R$, $2$
+    and $\lceil e^{R/(2\xi)}\rceil$, so that $q\geq R$ for all $\eta>0$. If $q\leq N$, blocks of $q$ to $2q$ sites need
+    depth at most $2C_bq$, and the unequal-block estimate at rate $1/4$
+    gives
     \begin{align*}
         1-|\langle\psi_{N,\eta}\mid\phi_N\rangle|
          & \leq C M e^{-q/(2\xi)}
         \leq C N e^{-(1+\eta)\log N}=C N^{-\eta}.
     \end{align*}
-    The state has unit norm, and its preparation depth is at most
-    $2C_bq$. If $q>N$, exact preparation gives zero error and depth at most
-    $C_eN\leq C_eq$. Since $q\leq2\xi(1+\eta)\log N+1$ and
-    $(1+\eta)\log N\geq\log2$, the constant
-    $c=(2C_b+C_e+1)(2\xi+1/\log2)$ works in both cases.
+    If $q>N$, prepare exactly in depth $C_eN$. As $q\leq2\xi(1+\eta)\log N+1$ and
+    $(1+\eta)\log N\geq\log2$, take $c=(2C_b+C_e+1)(2\xi+1/\log2)$.
 \end{proof}

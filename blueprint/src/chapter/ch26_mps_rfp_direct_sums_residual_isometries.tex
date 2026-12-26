@@ -110,10 +110,8 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, the $(j,j')$
-    block of $\E_B(X)$ is $\E_{j,j'}(X_{j,j'})$, and every rectangular matrix occurs as $X_{j,j'}$. Hence
-    $\E_B^2=\E_B$ if and only if $\E_{j,j'}^2=\E_{j,j'}$ for all $j,j'$; one direction is
-    Lemma~\ref{lem:block_transfer_sum_idempotent_of_pairwise_mixed}.
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block} the $(j,j')$ block of $\E_B(X)$ is
+    $\E_{j,j'}(X_{j,j'})$, and $X_{j,j'}$ is arbitrary.
 \end{proof}
 
 \begin{lemma}[Scaling of a rectangular mixed transfer operator]%
@@ -172,13 +170,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:block_diagonal_transfer_sum_to_block,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:idempotent_spectral_radius_zero}
-    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, $\E_{j,j'}^2=\E_{j,j'}$.
-    For distinct irreducible left-canonical blocks,
-    Lemma~\ref{thm:transfer_operator_gap_irr_tp} gives
-    $\rho_{\spec}(\E_{j,j'})<1$ when the bond dimensions agree, because the
-    blocks are not gauge-phase equivalent;
-    Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} gives the same
-    inequality when the bond dimensions differ. An idempotent of spectral radius less than one is zero
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, $\E_{j,j'}^2=\E_{j,j'}$, and
+    $\rho_{\spec}(\E_{j,j'})<1$ by Lemma~\ref{thm:transfer_operator_gap_irr_tp} if $D_j=D_{j'}$, as the blocks are
+    inequivalent, and by Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} otherwise. Such an idempotent is zero
     (Lemma~\ref{lem:idempotent_spectral_radius_zero}).
 \end{proof}
 
@@ -279,11 +273,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:isometry_canonical_form_of_rfp_nt,lem:mixed_transfer_conj_apply,lem:isrfp_block_of_rfp_direct_sum,lem:mixed_transfer_eq_zero_of_conj,lem:residual_isometry_entry}
-    Each block is a renormalization fixed point (Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum}), and its square-root
-    form (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}) gives the decomposition and the case $j=j'$. For $j\ne j'$,
-    Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum} gives
-    $\E_{A_j,A_{j'}}=0$, and the outer factors are invertible
-    (Lemmas~\ref{lem:mixed_transfer_eq_zero_of_conj} and~\ref{lem:residual_isometry_entry}):
+    Lemmas~\ref{lem:isrfp_block_of_rfp_direct_sum} and~\ref{thm:isometry_canonical_form_of_rfp_nt} give the
+    decomposition and the case $j=j'$. For $j\ne j'$, by
+    Lemmas~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}, \ref{lem:mixed_transfer_eq_zero_of_conj}
+    and~\ref{lem:residual_isometry_entry},
     \begin{tnmath}
         \[ \tn{ A_j \\ \bar A_{j'} }
             = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} \\ \bar X_{j'} & \sqrt{\rho_{j'}} & \bar U_{j'} & \bar X_{j'}^{-1} } = 0
@@ -332,9 +325,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:isometry_canonical_form_of_rfp_nt,lem:isrfp_block_of_rfp_direct_sum,thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:is_rfp_of_isometry_canonical_form_direct_sum}
-    If the direct sum is a fixed point, so is each block (Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum}), which
-    therefore has the square-root form (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}), and $\E_{j,j'}=0$ for
-    $j\ne j'$ by Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}. The converse is
+    For a fixed point, Lemmas~\ref{lem:isrfp_block_of_rfp_direct_sum}
+    and~\ref{thm:isometry_canonical_form_of_rfp_nt} give the square-root forms and
+    Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum} $\E_{j,j'}=0$. The converse is
     Lemma~\ref{thm:is_rfp_of_isometry_canonical_form_direct_sum}.
 \end{proof}
 
@@ -358,10 +351,8 @@
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:rfp_directSumTensor_iff,thm:residual_isometry_of_rfp_direct_sum,cor:sector_bnt_cf_basis_normal}
-    By Lemma~\ref{cor:sector_bnt_cf_basis_normal} the basis tensors are normal
-    and left-canonical, and no two of them are related by a gauge and a scalar.
-    Lemmas~\ref{thm:rfp_directSumTensor_iff}
-    and~\ref{thm:residual_isometry_of_rfp_direct_sum} give the two assertions.
+    By Lemma~\ref{cor:sector_bnt_cf_basis_normal}, Lemmas~\ref{thm:rfp_directSumTensor_iff}
+    and~\ref{thm:residual_isometry_of_rfp_direct_sum} apply to the basis tensors.
 \end{proof}
 
 \begin{tntensors}
@@ -436,11 +427,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:rfp_coisometry_reconstruction_iff,lem:isrfp_block_of_rfp_direct_sum,thm:normal_scaled_rfp}
-    By Lemma~\ref{thm:rfp_coisometry_reconstruction_iff}, the direct sum
-    $\bigoplus_k\mu_kA_k$ is a renormalization fixed point.
-    Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum} implies that each block
-    $\mu_kA_k$ is also a renormalization fixed point. Since $\mu_k\ne0$,
-    Lemma~\ref{thm:normal_scaled_rfp} gives both conclusions.
+    By Lemmas~\ref{thm:rfp_coisometry_reconstruction_iff} and~\ref{lem:isrfp_block_of_rfp_direct_sum} every
+    $\mu_kA_k$ is a fixed point, and $\mu_k\ne0$, so Lemma~\ref{thm:normal_scaled_rfp} applies.
 \end{proof}
 
 % CPSV16 Corollary 3.12 (`III_cor3`), lines 583--590.
@@ -475,19 +463,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement,thm:rfp_coisometry_reconstruction_iff,thm:cpsv_weight_norm_one_and_block_rfp,thm:normal_rfp_iff_isometry_canonical_form,thm:bnt_locally_orthogonal_of_rfp_direct_sum,lem:mixed_transfer_eq_zero_of_conj,lem:residual_isometry_entry}
-    The retained weighted direct sum is a renormalization fixed point. For each
-    representative, Lemma~\ref{thm:cpsv_weight_norm_one_and_block_rfp}
-    gives $|\mu_j|=1$ and $\E_{C_j}^2=\E_{C_j}$. By
-    Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, each normal fixed
-    point $C_j$ has the square-root form, which is the case $j=j'$. Distinct
-    representatives, each in left-canonical gauge, are not gauge-phase equivalent, and their direct sum is a
-    fixed point, so Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}
-    gives
+    By Lemmas~\ref{thm:cpsv_weight_norm_one_and_block_rfp} and~\ref{thm:normal_rfp_iff_isometry_canonical_form},
+    $|\mu_j|=1$ and $C_j$ has the square-root form, which is the case $j=j'$. The inequivalent representatives have a
+    fixed point as direct sum, so by Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}, up to gauge
+    transformations,
     \begin{tnmath}
-        \[ \E_{\mu_jC_j,\mu_{j'}C_{j'}} = \mu_j\overline{\mu_{j'}}\;\tn{ C_j \\ \bar C_{j'} } = 0 \qquad (j\ne j') \]
+        \[ \E_{\mu_jC_j,\mu_{j'}C_{j'}} = \mu_j\overline{\mu_{j'}}\;\tn{ C_j \\ \bar C_{j'} } = 0 \qquad (j\ne j'). \]
     \end{tnmath}
-    up to gauge transformations, hence $\E_{C_j,C_{j'}}=0$. The invertible factors go by
-    Lemmas~\ref{lem:mixed_transfer_eq_zero_of_conj} and~\ref{lem:residual_isometry_entry}, which is the case $j\ne j'$.
+    The invertible factors go by Lemmas~\ref{lem:mixed_transfer_eq_zero_of_conj} and~\ref{lem:residual_isometry_entry}.
 \end{proof}
 
 % CPSV16 Theorem 3.11 (`thm:charact-MPS`), lines 543--562.
@@ -502,10 +485,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At any fixed pair of virtual coordinates, the diagonal Gram entry
-    of $cU$ and the mixed Gram entry of $cU$ and $c'U$ are nonzero scalar
-    multiples of the same squared norm. The isometry equation would make
-    the first entry one and the second zero.
+    At a pair of virtual coordinates, the Gram entries of $cU$ with $cU$ and with $c'U$ should be $1$ and $0$, but are
+    nonzero multiples of the same squared norm.
 \end{proof}
 
 \begin{lemma}[Independent phases on copies of one representative]
@@ -523,10 +504,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Each scalar block has identity transfer, and $U^0=1$ gives the isometry
-    on the one representative class. On the mixed virtual block of the
-    two copies the transfer is multiplication by $-1$, whose square is
-    multiplication by $1$.
+    Take $U^0=1$ for the representative. On the mixed block of the copies the transfer is multiplication by $-1$,
+    which is not idempotent.
 \end{proof}
 
 \begin{theorem}[Square-root characterization of fixed points]
@@ -572,21 +551,13 @@
     \cite{gap:cpsv16_rfp_isometry_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    Coisometric reconstruction and the block gauges preserve transfer
-    idempotence, and a direct sum is idempotent if and only if the mixed map of every pair of blocks is. The diagonal maps
-    force unit-modulus weights and idempotent representatives. For two copies
-    of the same representative, their mixed map, in the coordinates of that
-    representative, is
+    Up to block gauges and coisometric reconstruction, $\E_A$ is idempotent exactly when all mixed maps of the blocks
+    are. For the diagonal ones this is $|w_{j,q}|=1$ and $\E_{B_j}^2=\E_{B_j}$. Two copies of $B_j$ have the mixed map
     \begin{tnmath}
         \[ w_{j,q}\zeta_{j,q}\,\overline{w_{j,q'}\zeta_{j,q'}}\;\tn{ B_j \\ \bar B_j }\,, \]
     \end{tnmath}
-    a multiple of its nonzero idempotent transfer map. The scalar equals
-    one precisely when the two effective phases agree. Distinct representatives
-    have vanishing mixed maps. Their square-root decompositions yield the joint
-    residual-isometry equation. Conversely, the residual-isometry equation
-    gives the idempotent diagonal maps and the zero mixed maps between distinct
-    representatives. The phase equality then makes the mixed maps within each
-    class idempotent as well.
+    idempotent exactly when the phases agree. For distinct representatives it vanishes, which with $\E_{B_j}^2=\E_{B_j}$ is
+    the joint isometry equation.
 \end{proof}
 
 \begin{theorem}[A physical summand for every block]
@@ -616,18 +587,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rfp_coisometry_reconstruction_iff,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed,thm:cpsv_weight_norm_one_and_block_rfp,thm:normal_rfp_iff_isometry_canonical_form,lem:residual_isometry_entry,lem:mixed_transfer_eq_zero_of_conj}
-    The tensor $A$ is a fixed point if and only if
-    $\mu_k\overline{\mu_l}\,\E_{A_k,A_l}$ is idempotent for all $k,l$.
+    $A$ is a fixed point exactly when every $\mu_k\overline{\mu_l}\,\E_{A_k,A_l}$ is idempotent.
 
-    Assume the second condition. Then $|\mu_k|=1$ and each $A_k$ is a normal
-    fixed point, hence has the square-root form. For $k\neq l$ the trace of the
-    $N$-th power of $\mu_k\overline{\mu_l}\,\E_{A_k,A_l}$ has the modulus of the
-    overlap of the vectors of $A_k$ and $A_l$, which tends to zero. The trace of
-    an idempotent is its rank, so $\E_{A_k,A_l}=0$, and this is the joint
-    isometry condition for $U_k$ and $U_l$.
+    Given~(2), $|\mu_k|=1$ and $A_k$ has the square-root form. For $k\neq l$ the rank
+    $\Tr\bigl((\mu_k\overline{\mu_l}\,\E_{A_k,A_l})^N\bigr)$ is, up to a phase, an overlap and tends to zero, so
+    $\E_{A_k,A_l}=0$, the joint isometry condition.
 
-    Assume the first condition. The joint isometry gives $\E_{A_k,A_l}=0$ for
-    $k\neq l$ and $\E_{A_k}^2=\E_{A_k}$, so $A$ is a fixed point. If $A_k$ and
-    $A_l$ were gauge-phase equivalent for some $k\neq l$, then $\E_{A_k,A_l}=0$
-    would give $\E_{A_l}=0$, which is impossible for a normal tensor.
+    Given~(1), $\E_{A_k}^2=\E_{A_k}$ and $\E_{A_k,A_l}=0$ for $k\neq l$, which for gauge-phase equivalent blocks
+    would give $\E_{A_l}=0$.
 \end{proof}

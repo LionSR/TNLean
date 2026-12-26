@@ -53,13 +53,10 @@
         \[ \tn{ A } = \xi\;\tn{ U & B & U^\dagger }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Condition C1 leaves $A$ with one block, of positive weight $\lambda$ and row sum
-    $\lambda^2I$, and the row sum of $B$ is $I$. Uniqueness for a single block
-    (Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block}) gives $\lambda=1$, $U$ and $\xi$.
-    It uses all $D^4+1$ intertwiners, those at the two endpoint cuts coming from the
-    equality of the two states, which also forces $\xi^N=1$.
+\begin{proof}\leanok
+    By C1 $A$ has one block, of weight $\lambda>0$ and row sum $\lambda^2I$; that of $B$ is $I$. Use
+    Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block}, where the equality of the states gives the intertwiners at
+    the two endpoint cuts and $\xi^N=1$.
 \end{proof}
 
 \begin{lemma}[An actual rephased solution with exact unitary gauge]
@@ -104,20 +101,15 @@
     vectors are a basis of its prefix column space. In particular all $D^4+1$ cuts of
     the quadratic reconstruction window have rank $D^2$ when $N>2L_0+D^4$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:pgvwc07_c1_longer_lengths}
-    The coefficient matrix factors as $FG$, with columns of $F$ the
-    left virtual vectors and rows of $G$ the right virtual vectors:
+    The coefficient matrix is $FG$, with the left and right virtual vectors in $F$ and $G$:
     \begin{tnmath}
         \[ \tn[trace]{ [ A & \cdots & A ]_{F} & [ A & A & \cdots & A ]_{G} \\
                 k : brace, below \on (1,1)..(3,1) \\ N-k : brace, below \on (4,1)..(7,1) } \]
     \end{tnmath}
-    The two bonds between them have $D^2$ values.
-    Injectivity of the suffix gives a right inverse of $G$, so $FG$ and $F$ have the
-    same column space, and injectivity of the prefix makes the
-    $D^2$ columns of $F$ independent. Condition C1 holds at the lengths $k$ and $N-k$ by
-    Lemma~\ref{lem:pgvwc07_c1_longer_lengths}.
+    The two bonds have $D^2$ values. C1 holds at the lengths $k$ and $N-k$
+    (Lemma~\ref{lem:pgvwc07_c1_longer_lengths}), so $G$ has a right inverse and the columns of $F$ are independent.
 \end{proof}
 
 \begin{lemma}[Physical slicing in the virtual cut bases]
@@ -156,10 +148,8 @@
     $P_0,\ldots,P_m$, one at each cut of the window. Hence $Y_j=P_j$ and
     $Z_j=P_{j+1}^{-1}$ carry them to $A_i\otimes I_D$, with $Y_{j+1}Z_j=I$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $P_j$ be the matrix of the change of basis at cut $j$ between the chosen
-    basis and the left cut vectors of Lemma~\ref{lem:quadratic_injective_physical_cut}.
-    By Lemma~\ref{lem:quadratic_virtual_cut_slicing} the slicing matrix is
-    $A_i\otimes I_D$ in the latter.
+\begin{proof}\leanok
+    Let $P_j$ be the change of basis at cut $j$ to the left cut vectors of
+    Lemma~\ref{lem:quadratic_injective_physical_cut}, where the slicing matrix is $A_i\otimes I_D$
+    (Lemma~\ref{lem:quadratic_virtual_cut_slicing}).
 \end{proof}

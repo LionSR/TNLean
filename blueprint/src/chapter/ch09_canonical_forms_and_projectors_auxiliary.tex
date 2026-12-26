@@ -41,10 +41,8 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:normal,def:left_canonical_tensor,def:nt_cpsv,thm:normalized_normal_strongly_irreducible}
-    By Lemma~\ref{thm:normalized_normal_strongly_irreducible} the transfer map has a positive-definite
-    fixed point, no nontrivial invariant projection, and peripheral spectrum
-    $\{1\}$, so $r(\E_A)=1$, and no
-    scalar rescaling is needed in Definition~\ref{def:nt_cpsv}.
+    By Lemma~\ref{thm:normalized_normal_strongly_irreducible} $\E_A$ is irreducible with peripheral spectrum
+    $\{1\}$, so $r(\E_A)=1$ and Definition~\ref{def:nt_cpsv} holds without rescaling.
 \end{proof}
 
 \begin{lemma}[Normality and left-canonical normalization under entrywise conjugation]
@@ -66,18 +64,13 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:left_canonical_tensor,def:gauge_equiv,def:normal,def:nt_cpsv,thm:cpsv_map_star_transfer_fixed_point,thm:cpsv_map_star_irreducible}
-    Conjugate the gauge equation and the left-canonical identity entrywise:
+    Conjugate the gauge equation and the left-canonical identity:
     \begin{tnmath}
         \[ \tn{ \bar B } = \tn{ \bar X & \bar A & \bar X^{-1} }, \qquad\qquad
             \sum_i(\overline{A^i})^\dagger\overline{A^i} =\overline{\sum_i(A^i)^\dagger A^i} =\Id. \]
     \end{tnmath}
-    Entrywise conjugation maps the span of the length-$N$ products of $A$
-    onto the span of those of $\overline A$, so it preserves algebraic normality.
-    For the normal-tensor assertion, (\ref{eq:cpsv_map_star_transfer_operator}) replaces
-    every eigenvalue of the transfer map by its complex conjugate, so it
-    preserves the spectral radius and primitivity, and
-    $\overline A$ is irreducible by
-    Lemma~\ref{thm:cpsv_map_star_irreducible}.
+    The word spans are conjugated too, and by (\ref{eq:cpsv_map_star_transfer_operator}) the eigenvalues of the
+    transfer map. Irreducibility is Lemma~\ref{thm:cpsv_map_star_irreducible}.
 \end{proof}
 
 \begin{lemma}[Transfer maps and positive diagonal matrices under
@@ -110,9 +103,7 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:transfer_map}
-    Entrywise conjugation is an involution that commutes with finite sums, matrix products, and
-    conjugate transposition. The diagonal entries of a
-    positive-definite matrix are real.
+    Conjugation is an involution that respects sums, products and adjoints, and the diagonal of $\Lambda$ is real.
 \end{proof}
 
 \begin{lemma}[Irreducibility under entrywise conjugation]%
@@ -206,12 +197,11 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:nt_cpsv,def:cpsv_canonical_form}
-    A bijection of the physical alphabet permutes the terms of a sum over the physical index,
+    A bijection permutes the sum over the physical index,
     \begin{tnmath}
         \[ \tn{ A \\ e : matrix \\ e^\dagger : matrix \\ \bar A } = \tn{ A \\ \bar A } \]
     \end{tnmath}
-    so $\E_A$, its spectral radius, its peripheral spectrum, and its invariant orthogonal projections are unchanged.
-    Relabel the leg of~(\ref{eq:cpsv_canonical_form}).
+    so $\E_A$ is unchanged. Relabel the leg of~(\ref{eq:cpsv_canonical_form}).
 \end{proof}
 
 \begin{lemma}[Transfer maps under a bond-space gauge]
@@ -283,16 +273,14 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:nt_cpsv,thm:cpsv_gauge_transfer_similarity,thm:cpsv_spectral_radius_similarity,thm:cpsv_primitivity_similarity}
-    With $S_X(Y)=XYX^\dagger$, the transfer maps satisfy
+    With $S_X(Y)=XYX^\dagger$ the spectra agree, by
     \begin{align}
         \E_B
          & = S_X\circ\E_A\circ S_X^{-1}.
         \label{eq:cpsv_transfer_similarity}
     \end{align}
-    Similarity preserves the spectral radius and the peripheral spectrum.
-    If $Q$ is an invariant orthogonal projection for $A$, the support projection of $XQX^\dagger$ is one for $B$ by
-    (\ref{eq:cpsv_transfer_similarity}), hence zero or full, and $Q=0$ or
-    $Q=\Id$ since $X$ is invertible.
+    If $Q$ is an invariant orthogonal projection for $A$, the support projection of $XQX^\dagger$ is one for $B$,
+    hence zero or full, and so is $Q$.
 \end{proof}
 
 \begin{lemma}[CPSV normal tensors are the normal tensors of spectral radius one]
@@ -306,14 +294,11 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:normal,thm:normal_irreducible_tensor,thm:pure_perron_tp_gauge,thm:is_normal_tensor_of_is_normal_left_canonical,thm:cpsv_normal_tensor_gauge_transport}
-    A CPSV normal tensor is normal and has $r(\E_A)=1$ by definition of the
-    second condition. Conversely, a normal tensor is irreducible
-    (Lemma~\ref{thm:normal_irreducible_tensor}); with $r(\E_A)=1$ it has
-    $D>0$ and is gauge equivalent to a left-canonical tensor $B$
-    (Lemma~\ref{thm:pure_perron_tp_gauge}). Normality passes to $B$, so $B$ is a
-    CPSV normal tensor by
-    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}, and so is $A$
-    by Lemma~\ref{thm:cpsv_normal_tensor_gauge_transport}.
+    A CPSV normal tensor is normal, with $r(\E_A)=1$ by definition. Conversely, if $A$ is normal with
+    $r(\E_A)=1$, it is irreducible (Lemma~\ref{thm:normal_irreducible_tensor}) and gauge equivalent to a
+    left-canonical normal $B$ (Lemma~\ref{thm:pure_perron_tp_gauge}). By
+    Lemmas~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}
+    and~\ref{thm:cpsv_normal_tensor_gauge_transport} $B$ and $A$ are CPSV normal.
 \end{proof}
 
 \begin{lemma}[Positive blocking preserves CPSV normal tensors]
@@ -333,9 +318,9 @@ coefficients.
     \begin{tnmath}
         \[ \tn{ B & B & \cdots & B } = \tn{ X & A & A & \cdots & A & X^{-1} } \]
     \end{tnmath}
-    Blocking preserves the trace-preserving, primitive and irreducible structure of $B$, so
-    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} makes $B^{[L]}$ CPSV normal, and gauge invariance
-    (Lemma~\ref{thm:cpsv_normal_tensor_gauge_transport}) gives CPSV normality of $A^{[L]}$.
+    Blocking keeps $B$ trace-preserving, primitive and irreducible, so $B^{[L]}$ is CPSV normal by
+    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}, and $A^{[L]}$ by
+    Lemma~\ref{thm:cpsv_normal_tensor_gauge_transport}.
 \end{proof}
 
 \begin{lemma}[CPSV canonical form is preserved by positive blocking]
@@ -389,12 +374,9 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{thm:unconditional_common_primitive_irreducible_blocks,thm:normal_tp_primitive_irred,thm:is_normal_tensor_of_is_normal_left_canonical,def:cpsv_canonical_form}
-    Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}, for $A$ and itself, gives
-    $p\ge1$, weights $\mu_k$, and left-canonical, primitive,
-    tensor-irreducible blocks $C_k$ such that $B:=\bigoplus_k\mu_kC_k$ satisfies
-    (\ref{eq:cpsv_canonical_form_representative_after_blocking}) for every $N\ge1$. Each $C_k$ is
-    algebraically normal by Lemma~\ref{thm:normal_tp_primitive_irred}, hence a CPSV
-    normal tensor by Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}, so $B\in\mathrm{CF}$.
+    Lemma~\ref{thm:unconditional_common_primitive_irreducible_blocks}, for $A$ and itself, gives $p$ and
+    $B:=\bigoplus_k\mu_kC_k$ with left-canonical, primitive, irreducible blocks $C_k$, CPSV normal by
+    Lemmas~\ref{thm:normal_tp_primitive_irred} and~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}.
 \end{proof}
 
 \begin{lemma}[Closed-chain expansion of CPSV canonical form]
@@ -511,17 +493,13 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     $A$ has invariant-projector closure.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    With $E$ denoting the transfer map and $E^*$ its trace adjoint,
-    invariance and normalization give $PE^*(P)=P=E^*(P)P$, whence
+\begin{proof}\leanok
+    With $E$ the transfer map and $E^*$ its trace adjoint, invariance and normalization give $PE^*(P)=P=E^*(P)P$, and
     \[
         E^*(P)-P=(\Id-P)E^*(P)(\Id-P)\geq0.
     \]
-    Stationarity gives
-    $\tr(\rho(E^*(P)-P))=\tr((E(\rho)-\rho)P)=0$, and $E^*(P)=P$ since $\rho>0$.
-    As $P^\dagger P=P$, the fixed-point commutant criterion gives
-    $PA^i=A^iP$. For $\Id-P$ in place of $P$ this is the projector closure.
+    By stationarity $\tr(\rho(E^*(P)-P))=\tr((E(\rho)-\rho)P)=0$, so $E^*(P)=P$ as $\rho>0$, and the fixed-point
+    commutant criterion gives $PA^i=A^iP$.
 \end{proof}
 
 
@@ -540,23 +518,17 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     so that $A_k^i=V_k^\dagger A^iV_k$, and $\mc{V}(A)=\mc{V}(\bigoplus_{k=1}^rA_k)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:has_inv_proj,thm:invariant_projector_closure_commutes,lem:projection_support_isometry,lem:projector_closure_corner,lem:mpv_partition_isometries}
-    By strong induction on the bond dimension. If $A$ is irreducible, take $V=\Id$. Otherwise $A$ has a nontrivial
-    invariant projection $P$, which commutes with every $A^i$ by
-    Lemma~\ref{thm:invariant_projector_closure_commutes}. With support isometries
-    $P=V_1V_1^\dagger$ and $\Id-P=V_2V_2^\dagger$ of Lemma~\ref{lem:projection_support_isometry},
+    Induct on the bond dimension. A reducible $A$ has a nontrivial invariant projection $P$, which commutes
+    with every $A^i$ by Lemma~\ref{thm:invariant_projector_closure_commutes}. With $P=V_1V_1^\dagger$ and
+    $\Id-P=V_2V_2^\dagger$ (Lemma~\ref{lem:projection_support_isometry}),
     \begin{tnmath}
-        \[ \tn{ A & V_j } = \tn{ V_j & V_j^\dagger & A & V_j }, \qquad j=1,2, \]
+        \[ \tn{ A & V_j } = \tn{ V_j & V_j^\dagger & A & V_j }, \qquad j=1,2. \]
     \end{tnmath}
-    and by
-    Lemma~\ref{lem:projector_closure_corner} both corners inherit
-    invariant-projector closure. Their bond dimensions are smaller. If $W$ is an irreducible corner of the
-    corner along $V_j$, then $V_jW$ is one of $A$, and the range projections of all of them sum to
-    $V_1V_1^\dagger+V_2V_2^\dagger=\Id$. Such isometries have pairwise orthogonal ranges, and
-    Lemma~\ref{lem:mpv_partition_isometries} gives equality of the
-    matrix product vectors.
+    The corners inherit projector closure by Lemma~\ref{lem:projector_closure_corner}. Compose their
+    irreducible corners with $V_j$: the range projections sum to $\Id$, and
+    Lemma~\ref{lem:mpv_partition_isometries} gives the vectors.
 \end{proof}
 
 \begin{definition}[No nontrivial periodic vectors]
@@ -609,19 +581,15 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:projector_closure_irreducible_corners,lem:irreducible_transfer_perron_pair,lem:irreducible_block_spectral_normalization}
-    Lemma~\ref{thm:projector_closure_irreducible_corners} decomposes $A$ into irreducible corners $B_k$ along isometries
-    $V_k$. A corner whose matrices all vanish contributes nothing at positive length and is dropped. By
-    Lemma~\ref{lem:irreducible_transfer_perron_pair}, every other corner has a Perron eigenpair,
+    Take the nonzero irreducible corners $B_k$ of Lemma~\ref{thm:projector_closure_irreducible_corners}, along
+    isometries $V_k$. By Lemma~\ref{lem:irreducible_transfer_perron_pair}
     \begin{tnmath}
-        \[ \tn{ B_k & \rho_k) \\ \bar B_k & } = r_k\,\tn[bond[blue]]{ \rho_k) \\ } \qquad \rho_k>0, \]
+        \[ \tn{ B_k & \rho_k) \\ \bar B_k & } = r_k\,\tn[bond[blue]]{ \rho_k) \\ } \qquad \rho_k>0. \]
     \end{tnmath}
-    and since $A$ has no $p$-periodic vectors, every eigenvalue of $\E_{B_k}$ of modulus~$r_k$ equals~$r_k$. By
-    Lemma~\ref{lem:irreducible_block_spectral_normalization}, $A_k:=r_k^{-1/2}B_k$ is normal. With $\mu_k:=r_k^{1/2}$ this
-    is (\ref{eq:canonical_projector_isometries}). On a ring it gives (\ref{eq:canonical_projector_decomp}). The
-    dimensions satisfy $\sum_kD_k\le\sum_k\tr(V_kV_k^\dagger)\le D$.
+    As $A$ has no $p$-periodic vectors, $r_k$ is the only eigenvalue of modulus $r_k$, so $A_k:=r_k^{-1/2}B_k$ is
+    normal by Lemma~\ref{lem:irreducible_block_spectral_normalization}; $\mu_k:=r_k^{1/2}$.
 \end{proof}
 
 \begin{lemma}[Non-scalar fixed point gives a further split]%

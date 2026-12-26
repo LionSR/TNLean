@@ -15,19 +15,12 @@
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_grouped_unitary,thm:periodic_ft_equal_case_trace_preserving}
-    Lemma~\ref{thm:periodic_grouped_unitary} groups both sums into
-    multiplicity forms $P$ and $Q$ over bases of periodic tensors without
-    repetition, with unitaries $Y_A$ and $Y_B$. The two forms generate the
-    same vectors at every positive length, so
-    Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} gives
-    multiplicity scalars $z_{j,q}$ with $z_{j,q}^{m_{\rho_j}}=1$ and a unitary
-    $Y$ with $Z_zP^i=YQ^iY^\dagger$. Conjugating $Z_z$ back by $Y_A$ as in
-    Lemma~\ref{thm:periodic_grouped_unitary} gives the scalars
-    $c_{e(j,q)}=z_{j,q}$ and $W=Y_AYY_B^\dagger$. Each original block has
-    the period of its representative, so $c_k^{m_k}=1$.
+    Lemma~\ref{thm:periodic_grouped_unitary} groups the two sums into $P$ and $Q$, with unitaries $Y_A$ and
+    $Y_B$. Theorem~\ref{thm:periodic_ft_equal_case_trace_preserving} gives $z_{j,q}$ with
+    $z_{j,q}^{m_{\rho_j}}=1$ and a unitary $Y$ with $Z_zP^i=YQ^iY^\dagger$. Take $c_{e(j,q)}=z_{j,q}$ and
+    $W=Y_AYY_B^\dagger$; a block has the period of its representative.
 \end{proof}
 
 \begin{theorem}[Physical symmetries of a tensor in irreducible form~II]%
@@ -58,22 +51,13 @@
     fixed points in irreducible form~II to be diagonal.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:spectral_periodic_period_existence,thm:periodic_block_families_unitary_matching,thm:pgvwc07_normalized_periodic_state_vector_decomposition}
-    Lemma~\ref{thm:spectral_periodic_period_existence} gives the periods
-    $m_j$. Mixing the physical index commutes with the direct sum:
-    $\sum_iu^{i',i}A^i=\bigoplus_j\mu_jC_j^{i'}$ with
-    $C_j^{i'}=\sum_iu^{i',i}A_j^i$, which is periodic with the same period as $A_j$
-    because $\E_{C_j}=\E_{A_j}$. By hypothesis
-    $\bigoplus_j\mu_jC_j$ and $A$ generate the same vectors at every positive
-    length, so Lemma~\ref{thm:periodic_block_families_unitary_matching} gives
-    $c_j$ with $c_j^{m_j}=1$ and a unitary $U$ with
-    $\bigoplus_jc_j\mu_jC_j^{i'}=UA^{i'}U^\dagger$. Take $z_j=c_j^{-1}$ and
-    $Z=\bigoplus_jz_j\Id$, which is a diagonal unitary and commutes with
-    every $A^i$. Finally,
-    $V_N(ZA)=\sum_jz_j^N\mu_j^NV_N(A_j)$: if $m_j\mid N$ then $z_j^N=1$, and
-    otherwise $V_N(A_j)=0$
+    Lemma~\ref{thm:spectral_periodic_period_existence} gives the periods $m_j$. The tensor
+    $C_j^{i'}=\sum_iu^{i',i}A_j^i$ has period $m_j$ because $\E_{C_j}=\E_{A_j}$, and by hypothesis
+    $\bigoplus_j\mu_jC_j$ generates the vectors of $A$. So
+    Lemma~\ref{thm:periodic_block_families_unitary_matching} gives $c_j$ with $c_j^{m_j}=1$ and a unitary $U$
+    with $\bigoplus_jc_j\mu_jC_j^{i'}=UA^{i'}U^\dagger$. Take $z_j=c_j^{-1}$. In
+    $V_N(ZA)=\sum_jz_j^N\mu_j^NV_N(A_j)$ either $m_j\mid N$ and $z_j^N=1$, or $V_N(A_j)=0$
     (Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}).
-    Hence $\mc V(A)=\mc V(ZA)$.
 \end{proof}

@@ -66,15 +66,12 @@ from the virtual to the physical system
 \end{lemma}
 
 \begin{proof}\leanok
-    An invariant map satisfies $\mathcal{P}(A)\Pi_U=\mathcal{P}(A)$, since
-    $\Pi_U$ is the average of the $U_g$. If $\mathcal{P}(A)$ is injective on
-    the invariant subspace, choose a linear map $L$ into the invariant
-    subspace with $L\,\mathcal{P}(A)x=x$ for invariant $x$; then
+    An invariant map has $\mathcal{P}(A)\Pi_U=\mathcal{P}(A)$. If it is injective on invariant vectors, take an invariant
+    $L$ with $L\,\mathcal{P}(A)x=x$ for them; then
     \begin{tnmath}
         \[ \tn[gap=.4]{ L \\ \mathcal P(A) } = \tn[gap=.4]{ L \\ \mathcal P(A) \\ \Pi_U } = \tn[gap=.4]{ \Pi_U }\,. \]
     \end{tnmath}
-    Conversely, if
-    $L\,\mathcal{P}(A)=\Pi_U$ and $\mathcal{P}(A)x=0$ for an invariant $x$, then
+    Conversely, if $L\,\mathcal{P}(A)=\Pi_U$ and $\mathcal{P}(A)x=0$ for an invariant $x$,
     \begin{tnmath}
         \[ \tn[gap=.4]{ x } = \tn[gap=.4]{ \Pi_U \\ x } = \tn[gap=.4]{ L \\ \mathcal P(A) \\ x } = 0. \]
     \end{tnmath}

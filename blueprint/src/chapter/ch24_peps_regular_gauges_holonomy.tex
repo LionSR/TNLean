@@ -36,25 +36,12 @@ closed walks.
     coordinate changes in \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the original contraction into its internal bond labels
-    $\eta$ and local translations $q$, and setting
-    $q'_v=q_vk_v$ and $\eta'_e=k_s^{-1}\eta_e$ on the tree,
-    rewrites the endpoint equations as
-    $r_sa_e=q'_s\eta'_e$ and $r_ta_e=q'_t\eta'_e$.
-    Rooted tree-gradient uniqueness yields $q'_v=r_vx$, with $x=q_o$.
-    Thus $q_v=r_vxk_v^{-1}$, and internal references are uniquely fixed
-    as $\eta_e=k_sx^{-1}a_e$. On each remaining internal edge the
-    head equation is equivalent to $z_e=x\omega_ex^{-1}$.
-
-    At a crossing edge, the unique reference equals
-    $k_sx^{-1}y_e$ when $s\in R$, and
-    $u_e^{-1}k_tx^{-1}y_e$ when $t\in R$.
-    Fixing these references to $\theta$ is exactly $y=x\theta'$.
-    Conversely, these boundary and cycle equations reconstruct a
-    compatible pair $(\eta,q)$. Hence the compatible pairs are in
-    bijection with the surviving $x\in G$, and the original local
-    averages contribute the factor $|G|^{-|R|}$ in
-    (\ref{eq:peps_twisted_projector_coordinates}).
+    Expand over the bond labels $\eta$ and local translations $q$. With $q'_v=q_vk_v$ and
+    $\eta'_e=k_s^{-1}\eta_e$, compatibility on the tree reads $r_sa_e=q'_s\eta'_e$ and
+    $r_ta_e=q'_t\eta'_e$. This forces $q'_v=r_vx$ with $x=q_o$, so
+    $q_v=r_vxk_v^{-1}$ and $\eta_e=k_sx^{-1}a_e$. On the other internal edges the head equation is
+    $z_e=x\omega_ex^{-1}$. On a crossing edge the reference $k_sx^{-1}y_e$ or $u_e^{-1}k_tx^{-1}y_e$ equals
+    $\theta$ when $y=x\theta'$. So each surviving $x$ comes from one pair $(\eta,q)$, of weight $|G|^{-|R|}$.
 \end{proof}
 
 \begin{lemma}[Mixed Gram matrices of twisted canonical blocks]%
@@ -83,16 +70,9 @@ closed walks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_twisted_projector_coordinates}
-    Reindexing the physical row sum by the reversible spanning-tree
-    coordinates and substituting
-    (\ref{eq:peps_twisted_projector_coordinates}) for each coefficient
-    leaves the factors indexed by $(a,r)$ constant, contributing $N$.
-    Summing over the shared boundary and cycle coordinates pairs the
-    two indicators, leaving precisely the equalities in
-    (\ref{eq:peps_twisted_projector_cross_gram}).
-    Any surviving cycle equality implies
+    Substitute (\ref{eq:peps_twisted_projector_coordinates}) in the spanning-tree coordinates. The labels
+    $(a,r)$ contribute $N$, and summing over $y,z$ pairs the indicators. A surviving cycle equality gives
     $\omega^u=(x^{-1}t)\omega^w(x^{-1}t)^{-1}$.
-    If simultaneous conjugacy fails, every summand vanishes.
 \end{proof}
 
 \begin{lemma}[Vertex gauges in a regular-region contraction]%
@@ -123,13 +103,9 @@ closed walks.
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_tree_gauge}
-    Reindexing the sum over incident edge references multiplies the reference
-    by $k_s^{-1}$ on an internal edge and applies
-    the map in (\ref{eq:peps_tree_boundary_transport}) on a crossing edge. Each change
-    is a bijection. Its boundary restriction is exactly $\theta\mapsto\theta'$.
-    At every region vertex, the resulting twisted half-edge labels are
-    $k_v^{-1}$ times the original twisted labels, so local simultaneous
-    invariance leaves each site coefficient unchanged.
+    Reindex the references by $k_s^{-1}$ on internal edges and by (\ref{eq:peps_tree_boundary_transport}) on
+    crossing ones. This multiplies the twisted labels at $v$ by $k_v^{-1}$ and leaves the site coefficients
+    unchanged.
 \end{proof}
 
 \begin{lemma}[The transformed boundary projector]%
@@ -190,14 +166,9 @@ closed walks.
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_gauge_contraction,thm:peps_regular_region_gauge_boundary,thm:peps_connected_regular_region_isometry}
-    The ordered coefficient identities follow from the contraction
-    identity in Lemma~\ref{thm:peps_regular_region_gauge_contraction}.
-    With identity internal residuals, the matrix is the untwisted block
-    with its columns permuted by $F$. Local regular isometry and
-    connectedness give $M_R^\dagger M_R=c_R\Pi_{\partial R}$ with $c_R>0$.
-    Pulling both boundary indices back along $F$ gives the
-    claimed Gram matrix, and
-    $\operatorname{rank}(M^\dagger M)=\operatorname{rank}(M)$.
+    By Lemma~\ref{thm:peps_regular_region_gauge_contraction}, $M_R^u$ with identity residuals is $M_R$ with
+    columns permuted by $F$. Local isometry and connectedness give
+    $M_R^\dagger M_R=c_R\Pi_{\partial R}$ with $c_R>0$; pull both indices back along $F$.
 \end{proof}
 
 \begin{lemma}[Vertex gauges of a closed regular PEPS]%
@@ -217,7 +188,8 @@ closed walks.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reindexing each bond label $\eta_e\mapsto k_s^{-1}\eta_e$ on $e=(s,t)$ sends the tail half-edge label to $k_s^{-1}\eta_e$ and the head half-edge label to $u_e'k_s^{-1}\eta_e=k_t^{-1}u_e\eta_e$, left-translating all incident labels at each vertex $v$ by $k_v^{-1}$.
+    Under $\eta_e\mapsto k_s^{-1}\eta_e$ the head label becomes $u_e'k_s^{-1}\eta_e=k_t^{-1}u_e\eta_e$, so all
+    labels at $v$ are translated by $k_v^{-1}$.
 \end{proof}
 
 \begin{lemma}[Nonabelian holonomy along native walks]%
@@ -256,12 +228,8 @@ closed walks.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reversing a directed edge takes its inverse. The concatenation and
-    reversal formulas follow by induction on the walk. The directed
-    gauged operator from $v$ to $w$ is $k_w^{-1}u_{v\to w}k_v$.
-    In the reverse-ordered product, adjacent endpoint gauges cancel,
-    leaving (\ref{eq:peps_walk_gauge}). For a gradient, the factors
-    telescope directly to $k_wk_v^{-1}$.
+    Concatenation and reversal hold by induction on the walk. The gauged step from $v$ to $w$ is
+    $k_w^{-1}u_{v\to w}k_v$, and adjacent gauges cancel. For a gradient the factors telescope.
 \end{proof}
 
 \begin{lemma}[Closure holonomy from oriented seam crossing numbers]%
@@ -297,15 +265,9 @@ closed walks.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both native seam orientations are opposite to their ordered-edge
-    orientations. Thus the rightward seam operator is $h$ and the
-    upward seam operator is $g^{-1}$. Reversing a directed step
-    negates its crossing numbers and inverts its operator. Every step
-    therefore satisfies~(\ref{eq:peps_winding_holonomy}). Induction on
-    the walk adds the integer exponents; commutativity of $g$ and $h$
-    permits the two powers to be grouped. The addition and reversal
-    rules for $N$ follow by induction from the corresponding rules for
-    directed steps.
+    Both seam orientations are opposite to the ordered-edge orientations, so the rightward seam operator is
+    $h$ and the upward one $g^{-1}$. Reversing a step negates its crossing numbers and inverts its operator.
+    Induct on the walk; $g$ and $h$ commute.
 \end{proof}
 
 \begin{lemma}[Walk words in the region cycle labels]%
@@ -354,11 +316,7 @@ closed walks.
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_walk_holonomy,thm:peps_regular_region_tree_gauge}
-    Applying the native walk product to the free generators and using the fact that evaluation
-    commutes with each product and inverse yields the residual holonomy.
-    The tree gauge removes each tree operator and retains exactly the
-    prescribed cycle residual on every other edge. Endpoint gauge
-    covariance gives the first two identities. Conjugating every
-    residual operator conjugates the whole ordered product. At the
-    normalized root the endpoint gauges are both the identity.
+    Evaluation takes the walk product in the free generators to the residual holonomy. The tree gauge leaves
+    $\omega_e$ off the tree and the identity on it, so~(\ref{eq:peps_walk_gauge}) gives the first two
+    identities. Conjugating every residual conjugates the product.
 \end{proof}
