@@ -9,7 +9,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeProgr
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import TNLean.Algebra.QueryProgram.ForallQueries
 public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Subspace.FamilyImage

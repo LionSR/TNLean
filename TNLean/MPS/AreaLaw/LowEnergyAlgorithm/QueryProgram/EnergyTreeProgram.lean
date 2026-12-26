@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import TNLean.Algebra.QueryProgram.ForallQueries
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Subspace.FamilyImage
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.EnergyIntervalTree

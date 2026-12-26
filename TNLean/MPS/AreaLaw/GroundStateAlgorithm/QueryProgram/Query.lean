@@ -7,6 +7,7 @@ module
 
 public import Cslib.Algorithms.Lean.Query.Bounds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
+public import TNLean.Algebra.QueryProgram.ForallQueries
 public import QICLean.Channel.Choi.TraceNormNet
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter

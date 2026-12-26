@@ -1,0 +1,162 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Resource bounds for the preparation of injective PEPS and Gibbs states}
+\author{}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{The source}
+
+Ge, Moln\'ar and Cirac~\cite{Ge2016Rapid} prepare
+$Q\Omega/\|Q\Omega\|$, $Q=\prod_\lambda Q_\lambda$, from a product $\Omega$ of
+Bell pairs. Under a uniform gap assumption they state a circuit with
+\begin{align}
+    T&=O(N\,\mathrm{polylog}(N/\varepsilon))\text{ gates},
+    \label{eq:gmcp_gates}\\
+    D&=O(\mathrm{polylog}(N/\varepsilon))\text{ depth},
+    \label{eq:gmcp_depth}
+\end{align}
+see \cite[Eqs.~(1), (2)]{Ge2016Rapid}. This note lists how the formal statements read the
+points on which the text is not explicit.
+
+\section{Choices}
+
+\begin{enumerate}
+\item \emph{Logarithm.} For $N=\varepsilon=1$ the printed bounds are zero. They
+    are read with $1+\log(N/\varepsilon)$ in place of $\log(N/\varepsilon)$.
+\item \emph{Lattice.} The proof uses only that the filters and constraints have
+    bounded range and overlap and that balls grow polynomially. The constants
+    depend on the lattice through these bounds. For PEPS the bounds follow from
+    the growth of the balls.
+\item \emph{Gap.} For~(\ref{eq:gmcp_gates}) the gap is assumed for the parent
+    Hamiltonians of the first $n$ filters, $n<N$. For~(\ref{eq:gmcp_depth}) the
+    order of the filters depends on $N/\varepsilon$, and the gap is assumed for
+    all sets of filters, which is the uniform gap defined in the source. The gap
+    at the beginning of each stage suffices, by the relaxation in the
+    Supplemental Material.
+\item \emph{Normalization of the filters.} The source assumes
+    $q_0\le Q_\lambda\le1$. For a PEPS this is the hypothesis
+    $Q_v/(1+\|Q_v\|)\ge q_0$ on the polar factors. For Gibbs states with
+    $\|h_\lambda\|\le1$ the shift $h_\lambda\mapsto h_\lambda+\|h_\lambda\|$
+    gives $e^{-\beta}\le Q_\lambda\le1$ and leaves the state unchanged.
+\item \emph{Gates.} A gate is an arbitrary unitary on two sites. One-site
+    unitaries are free. The initial Bell pairs, one gate on each pair, are not
+    counted. The ancilla qubits of the simulation are counted and are returned to
+    $|0\cdots0\rangle$ up to the stated error.
+\item \emph{Local isometries.} For a PEPS the circuit prepares the filtered Bell
+    pairs. The product of the local polar isometries, which maps them to the PEPS
+    vector, is not part of the circuit, as in the source, where it is a choice of
+    local bases.
+\item \emph{Error.} The error is the norm distance up to a global phase. It
+    bounds the trace distance of the pure states.
+\end{enumerate}
+
+\section{High temperature without commutation}
+
+\begin{enumerate}
+\item \emph{Existence of the temperature.} The gap holds for
+    $\beta\le\beta_0$, where $\beta_0>0$ depends only on the bounds of the
+    geometry. No numerical value of $\beta_0$ is claimed.
+\item \emph{Algorithm.} For terms that do not commute the source gives a
+    polynomial-time algorithm without explicit powers. The formal statement is a
+    circuit with at most $C(N/\varepsilon)^k$ gates and no ancillas; $C$ and $k$
+    depend only on the bounds of the geometry and on the local dimension. The
+    evolution is discretized by a first-order product formula.
+\item \emph{Cost model.} The source says that each truncated parent term can be
+    computed in time $O(\mathrm{poly}(N))$
+    \cite[Supplemental Material, Theorem~10]{Ge2016Rapid} and names no model of computation. The
+    formal statement counts additions and multiplications of two complex numbers,
+    readings of an entry of an input matrix, and readings of the neighbours of a
+    vertex of the overlap graph. Arithmetic is exact, and operations on index
+    sets are not counted. The bound $C(N/\varepsilon)^k$ covers all terms
+    together, and $\varepsilon$ is the error of their sum. A bound on the number
+    of bits is not stated.
+\end{enumerate}
+
+\section{Comparison with Markov chains}
+
+The source~\cite{Ge2016Rapid} compares the runtime with the mixing times
+$O(N/\Delta)$ in continuous time and $O(N^2/\Delta)$ in discrete time.
+\begin{enumerate}
+\item The bounds are proved for reversible chains on $d^N$ configurations with
+    $|H|\le bN$, for a fixed error in total variation distance and a fixed inverse
+    temperature.
+\item In discrete time the generator is $S=N(P-1)$. The spectral gap of $S$ does
+    not control the eigenvalues of $P$ near $-1$: the chain that swaps two states
+    has $P^k\ne P^{k+1}$ for all $k$. The formal statement assumes that the
+    eigenvalues of $P$ are at least $-(1-\Delta/N)$. This holds for a chain that
+    stays in place with probability at least $1/2$ in every state, since then
+    $P\ge0$ after symmetrization and $\Delta\le N$.
+\item The gap of the parent Hamiltonian equals the gap of the generator, and the
+    adiabatic theorem gives a runtime polynomial in $1/\Delta$. The source
+    compares these upper bounds; that the adiabatic algorithm is faster than the
+    chain itself is not claimed.
+\end{enumerate}
+
+\section{Stronger bounds}
+
+The following statements are not in the source~\cite{Ge2016Rapid}. They use its reduction to filtered
+Bell pairs, with a gap $\delta\le1$, but replace the adiabatic evolution of a stage
+by pairs of reflections about ground states. A reflection is carried out by sweeps
+of projections, with the rate $r=\delta$, or by a quantum walk, with the rate
+$r=\sqrt\delta$. The lattice has the dimension $D_0$. The constants do not depend on
+$\delta$. For the walk every depth has the additional factor $1+\log\Lambda$, where
+$\Lambda$ is the quantity in the respective bound.
+\begin{enumerate}
+\item With $\Lambda=(1+\log(N/\varepsilon))/r$ and the gap hypotheses of the source,
+    the bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) hold in the
+    form $T=O(N\Lambda^{D_0+1})$ and $D=O(\Lambda^{D_0+1})$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_gateCount} and
+    \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_depth}.
+\item For observables on at most $m$ sites the depth is independent of $N$: the
+    error is $\varepsilon\|O\|$ for a circuit of depth $O(\Lambda_m^{D_0+1})$,
+    $\Lambda_m=(1+\log(m/(\delta\varepsilon)))/r$. The filters are assumed to
+    have bounded diameter. The declaration is
+    \path{TNLean.PEPS.CommutingFilters.exists_local_preparation}. This does not
+    give the state itself within $\varepsilon$ in norm.
+\item If whole blocks of filters are switched on together, the depth is
+    $O(\sqrt{\Lambda^{D_0}/\delta}\,\Lambda)$ with $\Lambda=\Lambda_N$ for the state and
+    $\Lambda=\Lambda_m$ for observables, with $O(N\Lambda)$ ancilla qubits. Two
+    hypotheses are stronger than in the source. The gap is assumed for all values
+    $(1-u_i)+u_iQ_i$, $u_i\in[0,1]$, of the filters and not only for $u_i\in\{0,1\}$,
+    and balls of radius $2r$ have at most a constant times as many sites as those of
+    radius $r$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_block_preparation} and
+    \path{TNLean.PEPS.CommutingFilters.exists_local_block_preparation}. For
+    $D_0=1$ and a small gap the first bound can be better, since
+    $\sqrt{\Lambda/\delta}$ then exceeds $\Lambda$ for the walk.
+\item For filters $q_1\le Q_\lambda\le1$ with $q_1<1$ close to $1$, and thus for
+    commuting Gibbs states at high temperature, the gap $1/2$ holds for all these
+    values without a hypothesis. The depth is $O(\Lambda^{D_0/2+1})$ with $\Lambda=1+\log(N/\varepsilon)$ or
+    $\Lambda=1+\log(m/\varepsilon)$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_isGapped_of_isBounded} and
+    \path{TNLean.PEPS.Gibbs.exists_block_preparation_highTemperature}.
+\item It is not claimed that these exponents are optimal. The bound for terms that
+    do not commute is not improved.
+\end{enumerate}
+
+\section{Formal statements}
+
+The bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) are
+\path{TNLean.PEPS.CommutingFilters.exists_preparation_gateCount} and
+\path{TNLean.PEPS.CommutingFilters.exists_preparation_depth}. The two
+applications are the declarations of the same names in
+\path{TNLean.PEPS.VertexBell} and \path{TNLean.PEPS.Gibbs}, and
+\path{TNLean.PEPS.Gibbs.exists_preparation_highTemperature} has no gap
+hypothesis. The non-commuting case is
+\path{TNLean.PEPS.Gibbs.exists_preparation_nonCommuting}, and the computation of
+the terms is
+\path{TNLean.PEPS.HighTemperature.exists_polynomial_computation}. The mixing
+times are \path{TNLean.PEPS.MarkovGenerator.distance_exp_le_of_le_time} and
+\path{TNLean.PEPS.MarkovGenerator.distance_pow_le_of_le_time}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}
