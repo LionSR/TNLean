@@ -9,6 +9,7 @@ public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
