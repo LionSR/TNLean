@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Word modules and word traces for the fundamental theorem for arbitrary tensors
@@ -28,20 +26,6 @@ word traces.
   equal traces on nonempty words.
 * `MPSTensor.IsGaugeRelated.trace_evalWord_eq`, `MPSTensor.IsGaugeRelated.sameMPV₂Pos`: gauge
   equivalent tensors have equal word traces and the same states.
-
-## Proportional states with one scalar
-
-For tensors `A`, `B` of any bond dimensions and a scalar `c`, the states satisfy
-`V_N(A) = c ^ N • V_N(B)` at every positive length exactly when `A` and `c • B` have the same
-states. The fundamental theorem for arbitrary tensors and its uniqueness half therefore apply
-verbatim to the pair `(A, c • B)`.
-
-An `N`-dependent constant `c_N` in place of `c ^ N` is not covered: there is a pair
-with `V_N(A) = c_N • V_N(B)` for which no rescaling of `B` has the states of `A`.
-
-### Main results
-
-* `MPSTensor.sameMPV₂Pos_smul_iff`.
 -/
 
 @[expose] public section
@@ -79,27 +63,6 @@ theorem IsGaugeRelated.trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPTensor α (Fin
 theorem IsGaugeRelated.sameMPV₂Pos {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {A' : MPTensor α (Fin D₂)}
     (h : IsGaugeRelated A A') : SameMPV₂Pos A A' :=
   sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w _ => h.trace_evalWord_eq w
-
-end MPSTensor
-
-end
-
-section
-
-namespace MPSTensor
-
-variable {α : Type*}
-
-/-- **Proportional states with one scalar.** `A` and `c • B` have the same states at every positive
-length exactly when every coefficient of `A` of length `N` is `c ^ N` times the corresponding
-coefficient of `B`. -/
-theorem sameMPV₂Pos_smul_iff {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {c : ℂ}
-    :
-    SameMPV₂Pos A (c • B) ↔
-      ∀ N, 0 < N → ∀ σ : Fin N → α, mpv A σ = c ^ N * mpv B σ := by
-  refine forall_congr' fun N => forall_congr' fun _ => forall_congr' fun σ => ?_
-  rw [← mpv_smul c B σ]
-  rfl
 
 end MPSTensor
 

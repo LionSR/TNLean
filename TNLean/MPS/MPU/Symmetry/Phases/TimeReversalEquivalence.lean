@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalStrictEquivalence
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 
 /-!
 # The second time-reversal sign is an invariant of equivalence
@@ -20,11 +23,8 @@ Time reversal is the family `timeReversalSymmetryFamily`: the adjoint, on rings 
 positive multiple of four, at every physical dimension. These are the rings of an even number of
 standard-form sites, as in `PropChiral` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). The
 adjoint is defined on the whole operator algebra at every physical dimension, and it commutes with
-adjoining an identity ancilla, `(X ⊗ I)† = X† ⊗ I`. So the coherence law that
-`EquivalentUnderSymmetry` requires of a symmetry family is a theorem here, not a hypothesis, and
-the scope restriction of `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex` is discharged for this
-family: equivalence under it is Definition `def:equivalent-symmetry` (lines 1356--1366) for time
-reversal.
+adjoining an identity ancilla, `(X ⊗ I)† = X† ⊗ I`. Equivalence under this family is Definition
+`def:equivalent-symmetry` (lines 1356--1366) for time reversal.
 
 The proof compares intrinsic traces. Strict equivalence of the blocked ancilla tensors fixes the
 second sign of the `k`-site blocking. An identity ancilla does not change any sign
@@ -189,7 +189,7 @@ Source: arXiv:1703.09188, corollary after Proposition `prop:sigma1-and-sigma2-eq
 theorem EquivalentUnderSymmetry.timeReversalSign_eq
     {da db Da Db ℓ₁ r₁ ℓ₂ r₂ : ℕ}
     {V₁ : MPOTensor da Da} {V₂ : MPOTensor db Db}
-    (h : EquivalentUnderSymmetry timeReversalSymmetryFamily V₁ V₂)
+    (h : EquivalentUnderSymmetry timeReversalSymmetryFamily.at V₁ V₂)
     (hTR₁ : ∀ N : ℕ, 1 < N → Even N →
       mpo (V₁.blockOp 2) N = (mpo (V₁.blockOp 2) N)ᴴ)
     (hTR₂ : ∀ N : ℕ, 1 < N → Even N →

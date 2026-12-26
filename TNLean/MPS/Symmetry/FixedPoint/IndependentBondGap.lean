@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
 
 /-!
 # The uniform gap in independent-bond coordinates
@@ -34,7 +37,7 @@ namespace MPSTensor
 Source: arXiv:1010.3732, Section II.C.1, the bound on interaction strengths. -/
 theorem bondPenalty_norm_le_one {q : ℕ} (η : Fin q → ℂ)
     (hη : ∑ x, Complex.normSq (η x) = 1) : ‖bondPenalty η‖ ≤ 1 :=
-  (bondPenalty_isStarProjection η hη).norm_le _
+  (bondPenalty_isStarProjection η hη).norm_le
 
 /-- The independent-bond parent Hamiltonian of a unit bond vector is positive
 semidefinite. Source: arXiv:1010.3732, Section II.F.2, source lines 904–906. -/

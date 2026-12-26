@@ -13,13 +13,10 @@ real and momentum-space Gaussian Schur-complement contractions
 (Theorem~\ref{thm:gfp_schur_purity}) and analyses the one-parameter chiral
 Gaussian fermionic PEPS of bond multiplicity $\chi = 1$ introduced by
 Wahl, Tu, Schuch, and Cirac~\cite{Wahl2013Projected} and Wahl, Ha\ss{}ler,
-Tu, Cirac, and Schuch~\cite{Wahl2014Symmetries}. For every parameter $\lambda \in (0, 1)$, we compute the exact
-determinant and invertibility locus of the virtual contraction matrix, derive
-the closed-form Bloch-sphere physical covariance and verify its purity away
-from $(2\pi\Z)^2$ (Theorem~\ref{thm:gfp_bloch_closed_form}), establish the
-topological sign flip across the four time-reversal-invariant momenta
-(Corollary~\ref{cor:gfp_trim_sign_flip}), and prove that the Bloch vector
-extends continuously to $(0, 0)$ yet fails to be Fr\'echet differentiable
+Tu, Cirac, and Schuch~\cite{Wahl2014Symmetries}. For every parameter $\lambda \in (0, 1)$ its physical covariance is
+a pure one, given by a Bloch vector away from $(2\pi\Z)^2$ (Theorem~\ref{thm:gfp_bloch_closed_form}). This vector
+flips at one of the four time-reversal-invariant momenta (Corollary~\ref{cor:gfp_trim_sign_flip}), extends
+continuously to $(0, 0)$, and is not Fr\'echet differentiable
 there (Theorem~\ref{thm:gfp_non_differentiability}).
 
 \section{Fermionic covariance matrices and Schur-complement contraction}%
@@ -62,6 +59,13 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
     identically from $G^\dagger = -G$ and $G^2 = -\Id$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A}{matrix, gray}
+    \tndeclare{B}{matrix, blue, right[red]}
+    \tndeclare{B^T,B^\dagger}{matrix, blue, left[red]}
+    \tndeclare{(D+\omega)^{-1}}{matrix, yellow, bond[red]}
+\end{tntensors}
+
 \begin{definition}[Gaussian PEPS Schur-complement contraction]%
     \label{def:gfp_schur_contraction}
     \lean{TNLean.PEPS.gaussianSchurReal,
@@ -71,19 +75,22 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
     modes, respectively. Given blocks $A \in M_m(\R)$, $B \in M_{m \times v}(\R)$,
     and $D, \omega \in M_v(\R)$, the \emph{real Gaussian Schur-complement
         contraction} is
-    \begin{align}
-        \gamma_{\mathrm{out}}(A, B, D, \omega)
-        = A + B(D + \omega)^{-1} B^T.
-        \label{eq:gfp_schur_real}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \gamma_{\mathrm{out}}(A, B, D, \omega) = \tn{ A } + \tn{ B & (D+\omega)^{-1} & B^T }\,.
+            \label{eq:gfp_schur_real}
+        \end{equation}
+    \end{tnmath}
     For complex momentum-space blocks $A \in M_m(\C)$, $B \in M_{m \times v}(\C)$,
     and $D, \omega \in M_v(\C)$, the \emph{momentum-space Gaussian
         Schur-complement contraction} is
-    \begin{align}
-        G_{\mathrm{out}}(A, B, D, \omega)
-        = A + B(D + \omega)^{-1} B^\dagger.
-        \label{eq:gfp_schur_complex}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            G_{\mathrm{out}}(A, B, D, \omega) = \tn{ A : left=m, right=m }
+            + \tn{ B : left=m & (D+\omega)^{-1} & B^\dagger : right=m \\ v : red \wire (1,1), (2,1) \\ v : red \wire (2,1), (3,1) }\,.
+            \label{eq:gfp_schur_complex}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Purity preservation under Gaussian Schur-complement contraction]%
@@ -103,17 +110,14 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
               If in addition the block matrix
               $\Gamma = \begin{pmatrix} A & B \\ -B^T & D \end{pmatrix}$
               and $\omega$ satisfy $\Gamma^2 = -\Id$ and $\omega^2 = -\Id$, then
-              $\gamma_{\mathrm{out}}^2 = -\Id$. In particular, contracting two
-              pure real covariance matrices produces a pure real covariance
-              matrix.
+              $\gamma_{\mathrm{out}}^2 = -\Id$: contracting two
+              pure real covariance matrices gives a pure one.
         \item In the momentum-space setting, if $A^\dagger = -A$,
               $D^\dagger = -D$, and $\omega^\dagger = -\omega$, then
               $G_{\mathrm{out}}^\dagger = -G_{\mathrm{out}}$. If in addition
               $\Gamma = \begin{pmatrix} A & B \\ -B^\dagger & D \end{pmatrix}$
               and $\omega$ satisfy $\Gamma^2 = -\Id$ and $\omega^2 = -\Id$, then
-              $G_{\mathrm{out}}^2 = -\Id$. In particular, contracting two pure
-              momentum-space covariance matrices produces a pure momentum-space
-              covariance matrix.
+              $G_{\mathrm{out}}^2 = -\Id$, and purity is again preserved.
     \end{enumerate}
 \end{theorem}
 
@@ -122,13 +126,12 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
     For skew-symmetry of (\ref{eq:gfp_schur_real}), $(D + \omega)^T = -(D + \omega)$
     implies $((D + \omega)^{-1})^T = (-(D + \omega))^{-1} = -(D + \omega)^{-1}$,
     whence
-    \begin{align}
+    \begin{align*}
         \gamma_{\mathrm{out}}^T
         = A^T + B((D + \omega)^{-1})^T B^T
         = -A - B(D + \omega)^{-1} B^T
         = -\gamma_{\mathrm{out}}.
-        \notag
-    \end{align}
+    \end{align*}
     The anti-Hermiticity of (\ref{eq:gfp_schur_complex}) follows in the same way
     using conjugate transpose.
 
@@ -151,16 +154,14 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
         \label{eq:gfp_mid_zero}
     \end{align}
     Using (\ref{eq:gfp_block_identities}) and (\ref{eq:gfp_mid_zero}),
-    \begin{align}
+    \begin{align*}
         (A + BM^{-1}C)^2
-         & = A^2 + ABM^{-1}C + BM^{-1}CA + BM^{-1}CBM^{-1}C \notag           \\
+         & = A^2 + ABM^{-1}C + BM^{-1}CA + BM^{-1}CBM^{-1}C \\
          & = -\Id + B\bigl(-DM^{-1} - M^{-1}D + M^{-1}(D^2 - \omega^2)M^{-1}
         + \Id\bigr)C
         = -\Id.
-        \notag
-    \end{align}
-    Combining the symmetry and squaring identities establishes purity
-    preservation in both settings.
+    \end{align*}
+
 \end{proof}
 
 \section{Fiducial and bond covariance matrices of the chiral Gaussian PEPS}%
@@ -169,6 +170,13 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
 We specialize to the two-dimensional chiral Gaussian fermionic PEPS with two
 physical Majorana modes and four virtual Majorana modes per site ($\chi = 1$),
 parametrized by a real constant $\lambda$ \cite[Appendix~A]{Cirac2021Matrix}.
+The six modes of a site have the fiducial covariance $\Gamma(\lambda)$, and the two modes of a bond the bond covariance $\omega$:
+\begin{tnmath}
+    \[ \code[gap=.8]{ : region, blue, pad=.3 \on (3*x-.7,3*y-.7)..(3*x+.7,3*y+.7) \for x=0..3, y=0..1 \\
+            \wire (3*x-2.3,3*y), (3*x-.7,3*y) : red \for x=0..4, y=0..1 \\ "$\Gamma(\lambda)$" : blue \at (7.5,4.7) \\ "$\omega$" : red \at (4.5,3.5) \\ \wire (3*x,3*y-2.3), (3*x,3*y-.7) : red \for x=0..3, y=0..2 \\
+            : point, red, size=.35 \at (3*x+.7,3*y), (3*x-.7,3*y), (3*x,3*y+.7), (3*x,3*y-.7) \for x=0..3, y=0..1 \\
+            : dot, gray, size=.3 \at (3*x-.13,3*y), (3*x+.13,3*y) \for x=0..3, y=0..1 } \]
+\end{tnmath}
 
 \begin{definition}[Fiducial covariance matrix of the chiral Gaussian PEPS]%
     \label{def:gfp_chiral_fiducial}
@@ -203,14 +211,13 @@ parametrized by a real constant $\lambda$ \cite[Appendix~A]{Cirac2021Matrix}.
         \label{eq:gfp_chiral_blocks}
     \end{align}
     and assemble the $6 \times 6$ real fiducial covariance matrix
-    \begin{align}
+    \begin{align*}
         \Gamma(\lambda)
         = \begin{pmatrix}
               X(\lambda)    & Y(\lambda) \\
               -Y(\lambda)^T & Z(\lambda)
           \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Skew-symmetry and purity of the fiducial covariance matrix]%
@@ -328,11 +335,10 @@ vector of \cite{Wahl2014Symmetries}
     $b = (1 - \lambda) - e^{i k_y}$, $b' = (-1 + \lambda) + e^{-i k_y}$, and
     $c = \lambda / \sqrt{2}$. Cofactor expansion along the first row of
     $M(\lambda, k)$ gives the symbolic determinant identity
-    \begin{align}
+    \begin{align*}
         \det M(\lambda, k)
         = a a' b b' - c^2(a - a')(b - b') + 4c^4.
-        \notag
-    \end{align}
+    \end{align*}
     Using $\cos \theta = (e^{i\theta} + e^{-i\theta})/2$ yields
     $a a' = -((1 - \lambda)^2 - 2(1 - \lambda)\cos k_x + 1)$ and
     $a - a' = 2(1 - \lambda - \cos k_x)$, with the analogous expressions in
@@ -363,22 +369,20 @@ vector of \cite{Wahl2014Symmetries}
     \uses{def:gfp_schur_contraction,def:gfp_chiral_fiducial,def:gfp_chiral_bond,def:gfp_virtual_matrix}
     For $\lambda, k_x, k_y \in \R$, the momentum-space physical covariance
     matrix of the chiral Gaussian PEPS is
-    \begin{align}
+    \begin{align*}
         G(\lambda, k)
         = G_{\mathrm{out}}\bigl(X(\lambda), Y(\lambda), Z(\lambda), \omega(k)\bigr)
         = X(\lambda) + Y(\lambda)\bigl(Z(\lambda) + \omega(k)\bigr)^{-1} Y(\lambda)^\dagger.
-        \notag
-    \end{align}
+    \end{align*}
     For any real vector $(d_x, d_y, d_z) \in \R^3$, its Bloch-parametrized
     $2 \times 2$ covariance matrix is
-    \begin{align}
+    \begin{align*}
         G_{\mathrm{Bloch}}(d_x, d_y, d_z)
         = \begin{pmatrix}
               i d_x        & d_z + i d_y \\
               -d_z + i d_y & -i d_x
           \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     Define the three real Bloch-vector components $d_x(\lambda, k)$,
     $d_y(\lambda, k)$, and $d_z(\lambda, k)$ by setting
     $(d_x, d_y, d_z)(\lambda, k) = (0, 0, -1)$ when $\Delta(\lambda, k) = 0$,
@@ -419,10 +423,9 @@ vector of \cite{Wahl2014Symmetries}
               and is a pure momentum-space fermionic covariance matrix.
         \item For every $\lambda \in \R$, the Bloch vector lies on the
               unit sphere $S^2$:
-              \begin{align}
+              \begin{align*}
                   d_x(\lambda, k)^2 + d_y(\lambda, k)^2 + d_z(\lambda, k)^2 = 1.
-                  \notag
-              \end{align}
+              \end{align*}
         \item At $\lambda = \frac{1}{2}$ and whenever
               $\neg(\cos k_x = 1 \wedge \cos k_y = 1)$, setting
               $D(k) = 3 - 2\cos k_x - 2\cos k_y + \cos k_x \cos k_y$,
@@ -445,18 +448,16 @@ vector of \cite{Wahl2014Symmetries}
     and $z_\alpha = e^{i k_\alpha}$. Direct Laurent-polynomial matrix
     multiplication exhibits an explicit $2 \times 4$ matrix
     $U(\lambda, \sqrt{2}, z_x, z_y)$ satisfying
-    \begin{align}
+    \begin{align*}
         U M(\lambda, k) = \Delta(\lambda, k) Y_0
-        \notag
-    \end{align}
+    \end{align*}
     and
-    \begin{align}
+    \begin{align*}
         \Delta(\lambda, k) X(\lambda) + (\lambda - \lambda^2) U Y_0^T
         = \Delta(\lambda, k)\,
         G_{\mathrm{Bloch}}\bigl(d_x(\lambda, k), d_y(\lambda, k),
         d_z(\lambda, k)\bigr),
-        \notag
-    \end{align}
+    \end{align*}
     verified entrywise using $(\sqrt{2})^2 = 2$,
     $\cos k_\alpha = (z_\alpha + z_\alpha^{-1})/2$, and
     $i\sin k_\alpha = (z_\alpha - z_\alpha^{-1})/2$. When
@@ -467,7 +468,7 @@ vector of \cite{Wahl2014Symmetries}
     numerator identity by $\Delta(\lambda, k)$ yields
     (\ref{eq:gfp_physical_bloch}).
 
-    Purity of $G(\lambda, k)$ follows directly from
+    $G(\lambda, k)$ is pure by
     Theorem~\ref{thm:gfp_schur_purity} applied to the complexification of
     $\Gamma(\lambda)$ (pure by Lemma~\ref{lem:gfp_chiral_fiducial_pure}), the
     pure bond covariance $\omega(k)$ (Lemma~\ref{lem:gfp_chiral_bond_pure}),
@@ -493,19 +494,21 @@ vector of \cite{Wahl2014Symmetries}
     For every $\lambda \in (0, 1)$, the Bloch vector
     $\hat{d}(\lambda, k) = (d_x(\lambda, k), d_y(\lambda, k), d_z(\lambda, k))$
     takes the values
-    \begin{align}
+    \begin{align*}
         \hat{d}(\lambda, 0, 0) = \hat{d}(\lambda, \pi, 0)
-        = \hat{d}(\lambda, 0, \pi) & = (0, 0, -1), \notag \\
+        = \hat{d}(\lambda, 0, \pi) & = (0, 0, -1), \\
         \hat{d}(\lambda, \pi, \pi) & = (0, 0, +1).
-        \notag
-    \end{align}
+    \end{align*}
     Consequently, the product of the four $d_z$-signs at the four
     time-reversal-invariant momenta equals $-1$:
-    \begin{align}
+    \begin{align*}
         d_z(\lambda, 0, 0)\, d_z(\lambda, \pi, 0)\,
         d_z(\lambda, 0, \pi)\, d_z(\lambda, \pi, \pi) = -1.
-        \notag
-    \end{align}
+    \end{align*}
+    \begin{tnmath}
+        \[ \operatorname{sign} d_z:\quad \graph[gap=2]{ \wire (0,0), (1,0), (1,1), (0,1), (0,0) : gray \\ - : node, blue \at (0,0), (1,0), (0,1) \\ + : node, red \at (1,1) \\
+                "$(0,0)$" : text \at (-.7,0) \\ "$(\pi,0)$" : text \at (1.7,0) \\ "$(0,\pi)$" : text \at (-.7,1) \\ "$(\pi,\pi)$" : text \at (1.7,1) } \]
+    \end{tnmath}
 \end{corollary}
 
 \begin{proof}\leanok
@@ -528,12 +531,11 @@ vector of \cite{Wahl2014Symmetries}
     \uses{def:gfp_physical_bloch}
     For every $\lambda \in (0, 1)$, the Bloch vector extends continuously across
     the singular point $(0, 0)$:
-    \begin{align}
-        \lim_{k \to (0, 0)} d_x(\lambda, k) & = 0, \notag \\
-        \lim_{k \to (0, 0)} d_y(\lambda, k) & = 0, \notag \\
+    \begin{align*}
+        \lim_{k \to (0, 0)} d_x(\lambda, k) & = 0, \\
+        \lim_{k \to (0, 0)} d_y(\lambda, k) & = 0, \\
         \lim_{k \to (0, 0)} d_z(\lambda, k) & = -1.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -547,14 +549,13 @@ vector of \cite{Wahl2014Symmetries}
     Combining (\ref{eq:gfp_det_lower}) with (\ref{eq:gfp_bloch_components})
     and Lemma~\ref{lem:gfp_virtual_det} yields, for every $k$ in that
     neighborhood,
-    \begin{align}
+    \begin{align*}
         \lvert d_x(\lambda, k) \rvert
-         & \le \frac{2(1 - \lambda)}{\lambda} \lvert \sin k_x \rvert, \notag          \\
+         & \le \frac{2(1 - \lambda)}{\lambda} \lvert \sin k_x \rvert, \\
         \lvert d_z(\lambda, k) + 1 \rvert
          & = \frac{8(1 - \lambda)^2 (1 - \cos k_x)(1 - \cos k_y)}{\Delta(\lambda, k)}
         \le \frac{4(1 - \lambda)^2}{\lambda^2} (1 - \cos k_x)
-        \notag
-    \end{align}
+    \end{align*}
     (the equality for $d_z + 1$ holds when $\Delta(\lambda, k) > 0$, and both
     sides vanish when $\Delta(\lambda, k) = 0$). Both dominating functions tend
     to $0$ as $k \to (0, 0)$, so the squeeze theorem gives
@@ -585,12 +586,11 @@ vector of \cite{Wahl2014Symmetries}
     On the other hand, cancelling the common factor $1 - \cos t$ in
     (\ref{eq:gfp_bloch_components}) (and noting $\sin t = 0$ whenever
     $\cos t = 1$) gives, for every $t \in \R$,
-    \begin{align}
+    \begin{align*}
         d_x(\lambda, t, t)
         = \frac{-4\lambda(1 - \lambda)\sin t}
         {4(1 - \lambda)^2 (1 - \cos t) + 2\lambda^2 (1 + \cos t)}.
-        \notag
-    \end{align}
+    \end{align*}
     At $t = 0$, the denominator equals $4\lambda^2 > 0$ with vanishing
     derivative, while the numerator vanishes with derivative
     $-4\lambda(1 - \lambda)$. By the quotient rule, the derivative of
@@ -661,11 +661,10 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
     are strictly positive. Applying the half-angle identities
     $1 - \cos\theta = 2\sin^2(\theta/2)$,
     $\sin\theta = 2\sin(\theta/2)\cos(\theta/2)$, and
-    \begin{align}
+    \begin{align*}
         1 - \cos k_x \cos k_y
         = 2\sin^2(k_x/2)\cos^2(k_y/2) + 2\sin^2(k_y/2)\cos^2(k_x/2)
-        \notag
-    \end{align}
+    \end{align*}
     to (\ref{eq:gfp_det_real}) and substituting (\ref{eq:gfp_stereo_scale}) and
     (\ref{eq:gfp_stereo_coord}) gives (\ref{eq:gfp_det_stereo}), which is
     strictly positive because $1 - \lambda > 0$ and $1 + u^2 + v^2 > 0$.
@@ -815,12 +814,11 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
     $u_\lambda'(k_x)$ and $u_\lambda'(k_y)$ are strictly negative and
     (\ref{eq:gfp_berry_stereo}) is strictly negative. Substituting
     (\ref{eq:gfp_stereo_deriv_quad}) rewrites
-    \begin{align}
+    \begin{align*}
         \lvert \Omega_\lambda(k_x, k_y) \rvert
         = \frac{\bigl(c(\lambda)^2 + u^2\bigr)\bigl(c(\lambda)^2 + v^2\bigr)}
         {2c(\lambda)^2 \bigl(1 + u^2 + v^2\bigr)^2},
-        \notag
-    \end{align}
+    \end{align*}
     and the inequalities
     $c(\lambda)^2 + u^2 \le (c(\lambda)^2 + 1)(1 + u^2 + v^2)$ and
     $c(\lambda)^2 + v^2 \le (c(\lambda)^2 + 1)(1 + u^2 + v^2)$ establish
@@ -849,12 +847,11 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
     Fix $k_x \in (0, 2\pi)$ and set $u = u_\lambda(k_x)$,
     $a = \sqrt{1 + u^2} > 0$, and $K = -u_\lambda'(k_x) > 0$. Consider the
     primitive on $(0, 2\pi)$ given by
-    \begin{align}
+    \begin{align*}
         F(k_y)
         = K\left(\frac{v}{a^2(a^2 + v^2)} + \frac{1}{a^3}\arctan\frac{v}{a}\right),
         \qquad v = u_\lambda(k_y).
-        \notag
-    \end{align}
+    \end{align*}
     Direct differentiation in $v$ gives
     $\frac{d}{dv}\bigl(\frac{v}{a^2(a^2 + v^2)} + \frac{1}{a^3}\arctan\frac{v}{a}\bigr) = \frac{2}{(a^2 + v^2)^2}$.
     By the chain rule (Lemma~\ref{lem:gfp_bloch_partial_derivs}) and
@@ -884,11 +881,12 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
     independently of $\lambda$~\cite{Wahl2014Symmetries}:
     \begin{align}
         C(\lambda)
-        = \frac{1}{2\pi}\int_0^{2\pi}\!\int_0^{2\pi}
+         & = \frac{1}{2\pi}\int_0^{2\pi}\!\int_0^{2\pi}
         \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
         = \frac{1}{2\pi}\int_{-\pi}^{\pi}\!\int_{-\pi}^{\pi}
         \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
-        = \frac{1}{2\pi}\int_{(0, 2\pi)^2}
+        \notag \\
+         & = \frac{1}{2\pi}\int_{(0, 2\pi)^2}
         \Omega_\lambda(k_x, k_y)\,d(k_x, k_y)
         = -1.
         \label{eq:gfp_chern_neg_one}
@@ -910,11 +908,10 @@ $\lambda \in (0, 1)$~\cite{Wahl2014Symmetries}.
     $\lim_{k_x \to 0^+} G(k_x) = \pi$ and
     $\lim_{k_x \to (2\pi)^-} G(k_x) = -\pi$. Applying the fundamental theorem
     of calculus gives
-    \begin{align}
+    \begin{align*}
         \int_0^{2\pi}\!\int_0^{2\pi} \Omega_\lambda(k_x, k_y)\,dk_y\,dk_x
         = (-\pi) - \pi = -2\pi,
-        \notag
-    \end{align}
+    \end{align*}
     and dividing by $2\pi$ yields $C(\lambda) = -1$. By the $2\pi$-periodicity
     of $\Omega_\lambda$ in both coordinates
     (Lemma~\ref{lem:gfp_berry_properties}), shifting both intervals from
@@ -1028,13 +1025,12 @@ the chiral Gaussian fermionic PEPS~\cite{Wahl2014Symmetries}.
     $\varepsilon(0, 0) \ne 0$, and that $k \mapsto \varepsilon(k) g(k)$ has
     Fr\'echet derivative $L$ at $(0, 0)$ for a function $g$ with $g(0, 0) = 0$.
     On a neighborhood of $(0, 0)$ where $\varepsilon(k) \ne 0$,
-    \begin{align}
+    \begin{align*}
         g(k) - \varepsilon(0, 0)^{-1} L(k)
         = \varepsilon(k)^{-1}\bigl(\varepsilon(k) g(k) - L(k)\bigr)
         + \bigl(\varepsilon(k)^{-1} - \varepsilon(0, 0)^{-1}\bigr) L(k)
         = o(\lVert k \rVert),
-        \notag
-    \end{align}
+    \end{align*}
     so $g$ is Fr\'echet differentiable at $(0, 0)$. Applying this to
     $g(k) = d_x(\lambda, k)$, which vanishes at $(0, 0)$ by
     Corollary~\ref{cor:gfp_trim_sign_flip}, contradicts

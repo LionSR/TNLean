@@ -6,12 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
-public import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
 public import TNLean.Network.DependentBond.WholeGroupContraction
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Original-site cuts of the actual terminal physical coordinates

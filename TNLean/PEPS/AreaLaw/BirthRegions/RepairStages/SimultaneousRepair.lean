@@ -8,8 +8,6 @@ module
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Removal squares and repair children
@@ -119,24 +117,6 @@ theorem repairHalfSide_le_of_repairMarginThreshold_le {a₀ S : ℝ} (ha₀ : 0 
   rw [one_mul, Real.rpow_one] at h
   exact (repairHalfSide_le_rpow hS0).trans h
 
-/-- For every positive constant `a₀`, the removal half-side is eventually at
-most `(a₀ / 1000) S`; the threshold is `repairMarginThreshold a₀`.
-Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
-theorem eventually_repairHalfSide_le {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, repairHalfSide S ≤ a₀ / 1000 * S :=
-  Filter.eventually_atTop.2 ⟨repairMarginThreshold a₀,
-    fun _ hS ↦ repairHalfSide_le_of_repairMarginThreshold_le ha₀ hS⟩
-
-/-- For every positive constant `a₀`, all sufficiently large scales satisfy the
-three removal margins `S ^ ρ₀ / 2 ≤ d(S) ≤ S ^ ρ₀` and `d(S) ≤ (a₀ / 1000) S`;
-a stopping scale `S_*` may be taken as large as required.
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–391. -/
-theorem eventually_repairHalfSide_margins {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, 1 / 2 * S ^ (Exponents.rho : ℝ) ≤ repairHalfSide S ∧
-      repairHalfSide S ≤ S ^ (Exponents.rho : ℝ) ∧ repairHalfSide S ≤ a₀ / 1000 * S := by
-  filter_upwards [eventually_repairHalfSide_le ha₀, Filter.eventually_gt_atTop 0] with S h hS
-  exact ⟨half_rpow_le_repairHalfSide hS, repairHalfSide_le_rpow hS, h⟩
-
 /-- The closed removal square about a mark at its assigned parent scale.
 The product metric is the maximum of the two coordinate distances.
 Source: area-law Section 11, `geometry:trim-radius`, lines 398–399. -/
@@ -214,23 +194,24 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-/-- A repair half-side computed from a parent scale at least one is a
-natural power of two. Source: area-law Section 11, `geometry:trim-radius`,
-lines 380–385, and the integral recursion, lines 545–551. -/
-theorem exists_natPow_repairHalfSide {S : ℝ} (hS : 1 ≤ S) :
+/-- A repair half-side of a scale at least one is at least one. -/
+theorem one_le_repairHalfSide {S : ℝ} (hS : 1 ≤ S) : 1 ≤ repairHalfSide S :=
+  one_le_zpow₀ (by norm_num)
+    (Int.floor_nonneg.mpr (mul_nonneg rho_pos_lt_one.1.le (Real.logb_nonneg one_lt_two hS)))
+
+/-- A repair half-side at least one is a natural power of two. Source: area-law Section 11,
+`geometry:trim-radius`, lines 380–385, and the integral recursion, lines 545–551. -/
+theorem exists_natPow_repairHalfSide {S : ℝ} (h : 1 ≤ repairHalfSide S) :
     ∃ e : ℕ, repairHalfSide S = (2 : ℝ) ^ e := by
-  have hf : 0 ≤ (⌊(Exponents.rho : ℝ) * Real.logb 2 S⌋ : ℤ) :=
-    Int.floor_nonneg.mpr
-      (mul_nonneg rho_pos_lt_one.1.le (Real.logb_nonneg one_lt_two hS))
-  refine ⟨(⌊(Exponents.rho : ℝ) * Real.logb 2 S⌋ : ℤ).toNat, ?_⟩
-  simp only [repairHalfSide, ← zpow_natCast, Int.toNat_of_nonneg hf]
+  obtain ⟨e, he⟩ := Int.eq_ofNat_of_zero_le ((one_le_zpow_iff_right₀ one_lt_two).mp h)
+  exact ⟨e, by rw [repairHalfSide, he, zpow_natCast]⟩
 
 /-- A repair half-side computed from a parent scale at least one is a
 natural number. Source: area-law Section 11, `geometry:trim-radius`,
 lines 380–385, and the integral recursion, lines 545–551. -/
 theorem exists_natCast_repairHalfSide {S : ℝ} (hS : 1 ≤ S) :
     ∃ n : ℕ, repairHalfSide S = (n : ℝ) := by
-  obtain ⟨e, he⟩ := exists_natPow_repairHalfSide hS
+  obtain ⟨e, he⟩ := exists_natPow_repairHalfSide (one_le_repairHalfSide hS)
   refine ⟨2 ^ e, ?_⟩
   simpa only [Nat.cast_pow, Nat.cast_ofNat] using he
 

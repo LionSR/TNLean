@@ -5,18 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.Norm.ContractionChain
-public import QICLean.Analysis.Norm.ApproximateProjector
-public import QICLean.Channel.Schmidt.Decomposition
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.ManyBody.Entropy.Filter.Stationarity
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import Mathlib.Analysis.Complex.ExponentialBounds
+import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
+import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.ManyBody.Entropy.Filter.Stationarity
 
 /-!
 # Hastings' entropy bound with an interaction-proportional velocity
@@ -82,25 +84,25 @@ private theorem bootstrapRemainder_le_log_product {ξ : ℝ} {q : ℕ}
     Entropy.tailEntropyRemainder ξ q ≤ 8 * ξ * log ξ * log q := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlogq : (1 / 2 : ℝ) ≤ log q :=
-    (by linarith [log_two_gt_d9] : (1 / 2 : ℝ) ≤ log 2).trans
+    (by linarith only [log_two_gt_d9] : (1 / 2 : ℝ) ≤ log 2).trans
       (log_le_log (by norm_num) hq')
   have hlogξ : 1 ≤ log ξ := by
     have h4 : log (4 : ℝ) = 2 * log 2 := by
       simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num, Nat.cast_ofNat] using log_pow (2 : ℝ) 2
     have := log_le_log (by norm_num : (0 : ℝ) < 4) hξ
-    linarith [log_two_gt_d9]
+    linarith only [this, h4, log_two_gt_d9]
   have hsq : log ((q : ℝ) ^ 2 - 1) ≤ 2 * log q :=
     (log_le_log (by nlinarith only [hq'] : (0 : ℝ) < (q : ℝ) ^ 2 - 1)
-      (by linarith)).trans_eq
+      (sub_le_self _ zero_le_one)).trans_eq
       (log_pow _ _)
   have hshort : log (ξ / 2 + 1) ≤ ξ :=
-    (log_le_self (by linarith)).trans (by linarith)
+    (log_le_self (by linarith only [hξ])).trans (by linarith only [hξ])
   have hprod : ξ ≤ 2 * ξ * log q := by
-    have := mul_le_mul_of_nonneg_left hlogq (by linarith : 0 ≤ ξ)
+    have := mul_le_mul_of_nonneg_left hlogq (by linarith only [hξ] : 0 ≤ ξ)
     linarith only [this]
   have hlogprod : ξ * log q ≤ ξ * log ξ * log q := by
     have := mul_le_mul_of_nonneg_right hlogξ
-      (mul_nonneg (by linarith : 0 ≤ ξ) (by linarith : 0 ≤ log q))
+      (mul_nonneg (by linarith only [hξ] : 0 ≤ ξ) (by linarith only [hlogq] : 0 ≤ log q))
     linarith only [this]
   have h6 : 6 * log q ≤ 3 / 2 * ξ * log q := by
     have := mul_le_mul_of_nonneg_right hξ (by linarith only [hlogq] : 0 ≤ log q)
@@ -167,6 +169,21 @@ private theorem areaLawBound_le_log_product {ξ C a : ℝ} {q : ℕ}
         (show 0 ≤ (2 * a + 20) * ξ * log ξ * log q by positivity))
   linarith only [areaLawBound_le (by linarith only [hξ]) hC hq, hmax', hsmall']
 
+/-- The product bound with the exponent `2 x l` is increasing up to any `y ≥ 2 x`, where
+the exponent is `y l`. -/
+private theorem log_product_mul_rpow_le {c x y l : ℝ} (hc : 0 ≤ c) (hx : 1 ≤ x)
+    (hxy : 2 * x ≤ y) (hl : 0 ≤ l) :
+    c * x * log x * l * (2 : ℝ) ^ (2 * (x * l)) ≤ c * y * log y * l * (2 : ℝ) ^ (y * l) := by
+  have hle : x ≤ y := by linarith only [hx, hxy]
+  have hx0 : 0 ≤ x := zero_le_one.trans hx
+  have hy0 : 0 ≤ y := hx0.trans hle
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  have hlogy : 0 ≤ log y := log_nonneg (hx.trans hle)
+  have hexponent : 2 * (x * l) ≤ y * l := by
+    linarith only [mul_le_mul_of_nonneg_right hxy hl]
+  have hpow := rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hexponent
+  gcongr
+
 /-- The logarithm of a cubic factorization constant grows at most logarithmically
 in the decay length. Hastings, arXiv:0705.2024v4, Lemma 1, lines 258–262. -/
 private theorem log_max_cubic_le {K ζ ξ : ℝ} (hK : 0 ≤ K) (hζ : 0 ≤ ζ)
@@ -178,7 +195,8 @@ private theorem log_max_cubic_le {K ζ ξ : ℝ} (hK : 0 ≤ K) (hζ : 0 ≤ ζ)
     calc
       K * ζ ^ 3 ≤ K * ξ ^ 3 := mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ hζ hζξ 3) hK
-      _ ≤ (K + 1) * ξ ^ 3 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      _ ≤ (K + 1) * ξ ^ 3 := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+          (zero_le_one.trans hξ3)
   have hlog := log_le_log (lt_of_lt_of_le (by norm_num) (le_max_right _ _)) hC
   rw [log_mul (by linarith only [hK]) (ne_of_gt (lt_of_lt_of_le zero_lt_one hξ3)),
     log_pow] at hlog
@@ -230,19 +248,7 @@ theorem exists_regionEntropy_prefix_le_printed (R : ℕ) :
     have hlogq : 0 ≤ log q := log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
     refine (hbound hJ hΔ h hh hhJ hΩ hgap hspan i).trans (hscalar.trans ?_)
     change c₀ * (6 * ζ) * log (6 * ζ) * log q * (2 : ℝ) ^ (2 * (6 * ζ * log q)) ≤ _
-    have hzs : 6 * ζ ≤ 6 * s := by linarith only [hs, hζ]
-    have hs0 : 0 ≤ s := by linarith only [hs, hζ]
-    have hlogζ : 0 ≤ log (6 * ζ) := log_nonneg (by linarith only [hξ])
-    have hlogs : 0 ≤ log (6 * s) := log_nonneg (by linarith only [hξ, hzs])
-    have hpref : c₀ * (6 * ζ) * log (6 * ζ) * log q ≤
-        c₀ * (6 * s) * log (6 * s) * log q := by
-      gcongr
-    have hexponent : 2 * (6 * ζ * log q) ≤ 6 * s * log q := by
-      have := mul_le_mul_of_nonneg_right
-        (show 2 * (6 * ζ) ≤ 6 * s by linarith only [hs]) hlogq
-      linarith only [this]
-    have hpow := rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hexponent
-    exact mul_le_mul hpref hpow (rpow_nonneg (by norm_num) _) (by positivity)
+    exact log_product_mul_rpow_le hc₀.le (by linarith only [hξ]) (by linarith only [hs]) hlogq
   · have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
     subst q
     simpa only [Nat.cast_one, log_one, mul_zero, zero_mul] using
@@ -522,12 +528,12 @@ theorem norm_inner_mul_sub_le_of_factorization {j l : ℕ}
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   have hBL1 : ‖ManyBody.place (X := fun _ ↦ Fin q) (interval L 0 j)
       (schmidtDiagonal O ψL)‖ ≤ 1 :=
-    (l2_opNorm_reindex_le _ _ _).trans
+    (l2_opNorm_reindex _ _ _).le.trans
       ((l2_opNorm_kronecker_one_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψL))
   have hBR1 : ‖reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
       ((1 : Matrix _ _ ℂ) ⊗ₖ schmidtDiagonal O ψR)‖ ≤ 1 :=
-    (l2_opNorm_reindex_le _ _ _).trans
+    (l2_opNorm_reindex _ _ _).le.trans
       ((l2_opNorm_one_kronecker_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψR))
   have hBA : Commute OB A :=
     ManyBody.commute_of_mem_supportedOperators_of_disjoint hsB hA

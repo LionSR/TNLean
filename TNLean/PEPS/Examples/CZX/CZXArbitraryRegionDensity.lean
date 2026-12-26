@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Arbitrary-region reduced density, flat spectrum, and entanglement entropy of the CZX PEPS
@@ -184,16 +187,10 @@ unification of open-region weights must not unfold their defining sums. -/
 attribute [local irreducible] czxInteriorPlaquettes czxExteriorPlaquettes czxBoundaryPlaquettes
   czxTouchedPlaquettes openRegionWeight
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-! ### Boundary-edge incidence with boundary plaquettes -/
-
-theorem isRegionBoundaryEdge_sdiff_iff (R : Finset (TorusVertex width height))
-    (e : Edge (torusGraph width height)) :
-    ManyBody.IsRegionBoundaryEdge (Finset.univ \ R) e ↔ ManyBody.IsRegionBoundaryEdge R e := by
-  simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
-  tauto
 
 theorem czxBoundaryHeadPlaquette_eq_tail_sdiff (R : Finset (TorusVertex width height))
     (e : Edge (torusGraph width height)) :
@@ -233,7 +230,7 @@ theorem czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes (R : Finset (TorusVer
     czxBoundaryHeadPlaquette R e ∈ czxBoundaryPlaquettes R := by
   rw [czxBoundaryHeadPlaquette_eq_tail_sdiff, ← czxBoundaryPlaquettes_sdiff]
   exact czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes _
-    ((isRegionBoundaryEdge_sdiff_iff R e).mpr he)
+    ((isRegionBoundaryEdge_compl_iff R e).mpr he)
 
 /-- Every boundary plaquette of `R` is the clockwise tail plaquette of some crossing edge. -/
 theorem exists_boundaryEdge_tail_eq (R : Finset (TorusVertex width height))
@@ -481,10 +478,10 @@ theorem stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul
       (funext fun v ↦ by
         simpa [assembleRegionσ, (Finset.mem_sdiff.mp v.property).2] using congrFun hq v.val).trans
         (czxRegionPlaquettePhysical_eq_of_eq _ q _ _ (fun _ ↦ rfl) (fun _ ↦ rfl))
-    rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by
+    rw [Fintype.sum_eq_single c₀ (fun c hc ↦ by
         rw [czxRegionBoundaryMatrix_apply_eq_ite]; split_ifs with h1
         · exact absurd (czxRegionPlaquettePhysical_injective R (h1.choose_spec.symm.trans hσ)).2 hc
-        · simp) (by simp),
+        · simp),
       czxRegionBoundaryMatrix_apply_eq_ite, czxRegionBoundaryMatrix_apply_eq_ite,
       ite_eq_left ⟨fun p ↦ q p.val, hσ⟩, ite_eq_left ⟨fun p ↦ q p.val, hτ⟩]; simp
   · rw [ite_eq_right hex]; symm; refine Finset.sum_eq_zero fun c _ ↦ ?_
@@ -727,9 +724,9 @@ theorem czxRegionEffectiveSymmetry_mul_conjTranspose (R : Finset (TorusVertex wi
   ext c₁ c₂
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, czxRegionEffectiveSymmetry,
     Matrix.monomial_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
-    (fun c _ hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
-      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm]) (by simp)]
+  rw [Fintype.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
+    (fun c hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
+      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm])]
   by_cases hc : c₁ = c₂
   · subst hc; simp only [Equiv.apply_symm_apply, ↓reduceIte, czxRegionEffectiveSymmetryPhase,
       czxRegionBoundaryPhase]
@@ -835,10 +832,10 @@ theorem range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard
         have hnc_t := not_or.mp (hnc (czxBoundaryTailPlaquette R e.val))
         have hexT := exists_boundaryEdge_tail_eq R ht
         have hq1 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
-          eIn e.val ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) e.property
+          eIn e.val ((isRegionBoundaryEdge_compl_iff R eIn).mp heIn) e.property
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) rfl
         have hq2 := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp _ hnc_t.1 hnc_t.2
-          eIn hexT.choose ((isRegionBoundaryEdge_sdiff_iff R eIn).mp heIn) hexT.choose_spec.1
+          eIn hexT.choose ((isRegionBoundaryEdge_compl_iff R eIn).mp heIn) hexT.choose_spec.1
           ((czxBoundaryHeadPlaquette_eq_tail_sdiff R eIn).trans htIn) hexT.choose_spec.2
         rw [hζμ e] at hq1; rw [hζμ ⟨hexT.choose, hexT.choose_spec.1⟩] at hq2
         exact hq1.symm.trans hq2

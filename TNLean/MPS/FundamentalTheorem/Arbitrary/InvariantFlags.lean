@@ -8,6 +8,9 @@ module
 public import Mathlib.RingTheory.FiniteLength
 public import QICLean.Algebra.Module.Subquotient
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Invariant flags of an arbitrary tensor
@@ -65,12 +68,6 @@ theorem nonempty_linearEquiv_wordModule_moduleTensor :
   simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, Kraus.evalWord,
     Matrix.mul_one, moduleTensor, LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply,
     LinearEquiv.symm_apply_apply, Algebra.lsmul_coe]
-
-/-- The word traces of a module are those of its tensor. -/
-theorem trace_evalWord_moduleTensor (w : List α) :
-    (Kraus.evalWord (moduleTensor (α := α) M) w).trace = traceWord M w := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_wordModule_moduleTensor (α := α) M
-  rw [traceWord_congr e, traceWord_wordModule]
 
 /-- The tensor of a simple module on which some letter acts as a nonzero map is admissible. -/
 theorem isAdmissible_moduleTensor [IsSimpleModule (WordAlgebra α) M]

@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Schur's lemma for irreducible families of matrices

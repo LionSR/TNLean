@@ -5,17 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SourceDensityScale
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 
 /-!
-# The stronger density power on the unchanged source interval
+# The stronger density power on the interval of width `n^(-ν)`
 
-The interval width remains `n^(-nu)`, while the selected density is bounded
-by `n^(-8*nu)`. This uses the existing large strict margins; no physical
-hypothesis or scale changes. The eighth root then has exponent `-nu`, matching
-the source interval for the selected-energy estimate. All coefficients precede
-the size threshold. Replica remainders are absorbed only afterward for each
-fixed physical instance, without changing its selected point.
+The interval of charge parameters has width `n^(-ν)`, while the selected density is bounded
+by `n^(-8ν)`, whose eighth root is `n^(-ν)`, as the selected-energy estimate requires. All
+coefficients precede the size threshold; the replica remainder is absorbed afterwards.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 457–490 and 839–911, revision
@@ -44,27 +42,6 @@ theorem final_eightNuDensity_margins :
   norm_num [Exponents.scannerNu, Exponents.boxError, Exponents.scannerMu,
     Exponents.scannerOmega, Exponents.scannerEll]
 
-/-- At the final scanner exponents the principal density is at most
-`n^(-8*nu)`, uniformly over the full weight interval. Both floors and the
-natural-number division are literal, and the fixed constants precede `n`
-and `W`. The charge-separation ceiling does not enter this numerical density.
-Source: `scanner:scales`, `scanner:density-output`, `scanner:final-parameters`. -/
-theorem exists_final_principalDensity_le_eightNu {C Cl : ℝ} (hC : 0 ≤ C) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      1 ≤ K ∧ ∀ W : ℝ, 1 ≤ W → W ≤ (n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-        C * ((n : ℝ) ^ (Exponents.boxError : ℝ) / (m : ℝ) +
-          (W / (K : ℝ)) ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl) /
-            (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) ≤
-              (n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ))) :=
-  ⟨_, two_le_finalPrincipalDensityThreshold C Cl _, fun _ =>
-    final_principalDensity_le_rpow_of_finalPrincipalDensityThreshold_le hC
-      (by norm_num [Exponents.boxError, Exponents.scannerMu, Exponents.scannerNu])
-      (by norm_num [Exponents.scannerOmega, Exponents.scannerEll, Exponents.scannerMu,
-        Exponents.scannerNu])⟩
-
 /-- The explicit threshold of the final selected-density bound `n^(-8ν)`: the final
 principal-density threshold at rate `8ν` for the coefficient
 `2 · 2 (C₁ + 1) (6 C_e + 13 + 6 log q + 2 C_t)` (`08-scanner.tex`, lines 457–490 and
@@ -73,11 +50,9 @@ noncomputable def finalSelectedDensityThreshold (q : ℕ) (Ce C₁ Ct Cl : ℝ) 
   finalPrincipalDensityThreshold (2 * (2 * (C₁ + 1) * (6 * Ce + 13 + 6 * Real.log q + 2 * Ct)))
     Cl (8 * Exponents.scannerNu)
 
-/-- The raw actual-selector density budget has the final source power at every `n` from the
-explicit threshold `finalSelectedDensityThreshold q Ce C₁ Ct Cl` on, while preserving all
-propositions attached to its original selected point. The replica threshold is chosen
-afterward for each fixed physical instance. Source: `08-scanner.tex`, lines 457–490 and
-839–865. -/
+/-- The budget of the selected density is at most `n^(-8ν)` at every `n` from the explicit
+threshold `finalSelectedDensityThreshold q Ce C₁ Ct Cl` on, for all replica counts beyond one
+that may depend on the physical data. Source: `08-scanner.tex`, lines 457–490 and 839–865. -/
 theorem final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le
     {q : ℕ} (hq : 1 ≤ q) (Ce C₁ Ct Cl : ℝ)
     (hCe : 0 ≤ Ce) (hC : 0 < C₁) (hCt : 0 ≤ Ct) {n : ℕ}
@@ -98,15 +73,9 @@ theorem final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le
       let Brough := 2 * logd - Real.log z + W *
         (Bsh / z + (1 + 3 * (n : ℝ) * D * Real.log q))
       ∀ R : ℕ → ℝ, Tendsto R atTop (𝓝 0) →
-      ∀ {α : Type*} (density : ℕ → α → ℝ → ℝ) (keep : ℕ → α → ℝ → Prop)
-        (p₀ p₁ : ℝ),
-        (∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-          density k x p ≤ (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)) *
-            (Brough + ((2 * n * m : ℕ) : ℝ) * G * W * a ^ (1 / 4 : ℝ) + R k) ∧
-              keep k x p) →
-        ∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-          density k x p ≤ (n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ))) ∧
-            keep k x p := by
+        ∀ᶠ k : ℕ in atTop, (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)) *
+          (Brough + ((2 * n * m : ℕ) : ℝ) * G * W * a ^ (1 / 4 : ℝ) + R k) ≤
+            (n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ))) := by
   let Cr := 6 * Ce + 13 + 6 * Real.log q
   let C := 2 * (C₁ + 1) * (Cr + 2 * Ct)
   have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
@@ -118,7 +87,7 @@ theorem final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le
       (by linarith [final_eightNuDensity_margins.2]) hthr
   have hn2 : 2 ≤ n := (two_le_finalPrincipalDensityThreshold _ _ _).trans hthr
   intro L m K D e W hW hWupper a ε St logd z Bsh G hz hmass
-    hSt hlogd hBsh hG Brough R hR α density keep p₀ p₁ hselected
+    hSt hlogd hBsh hG Brough R hR
   have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hm : 0 < m := by
@@ -159,59 +128,7 @@ theorem final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le
         a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl) / ε) ≤ η := by
       convert hdouble using 1; ring
     linarith only [hdouble']
-  let coeff := 2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)
-  have hrem : Tendsto (fun k ↦ coeff * R k) atTop (𝓝 0) := by
-    simpa only [mul_zero] using hR.const_mul coeff
-  have hremSmall : ∀ᶠ k : ℕ in atTop, coeff * R k ≤ η / 2 :=
-    ((tendsto_order.mp hrem).2 (η / 2) (by positivity)).mono fun _ h ↦ h.le
-  filter_upwards [hselected, hremSmall] with k hselectedK hremK
-  obtain ⟨x, p, hp, hQ, hx⟩ := hselectedK
-  refine ⟨x, p, hp, ?_, hx⟩
-  have hbudget := selectedDensity_budget_le_principal
-    (show 0 < n by omega) hm hWpos ha hε hC hCr hCt hrough hG
-    (R := R k)
-  have hbound : density k x p ≤
-      C * ((n : ℝ) ^ e / (m : ℝ) +
-        a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl) / ε + coeff * R k :=
-    hQ.trans hbudget
-  linarith
-
-/-- The raw actual-selector density budget has the final source power while
-preserving all propositions attached to its original selected point. The size
-threshold precedes every physical scalar and replica remainder; the replica
-threshold is chosen afterward for that fixed physical instance.
-Source: `08-scanner.tex`, lines 457–490 and 839–865. -/
-theorem exists_final_selectedDensity_le_eightNu
-    {q : ℕ} (hq : 1 ≤ q) (Ce C₁ Ct Cl : ℝ)
-    (hCe : 0 ≤ Ce) (hC : 0 < C₁) (hCt : 0 ≤ Ct) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-      let m := ⌊(n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊
-      let K := L / (8 * m)
-      let D := ⌈(n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊
-      let e := (Exponents.boxError : ℝ)
-      ∀ W : ℝ, 1 ≤ W → W ≤ (n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-      let a := W / (K : ℝ)
-      let ε := (n : ℝ) ^ (-(Exponents.scannerNu : ℝ))
-      ∀ St logd z Bsh G : ℝ, 0 < z → 1 - (n : ℝ) ^ (-100 : ℝ) ≤ z →
-        St ≤ Ce * (n : ℝ) ^ (1 + e) + (n : ℝ) ^ (-247 : ℝ) →
-        |logd - St| ≤ (n : ℝ) ^ (3 / 5 : ℝ) - Real.log z →
-        Bsh ≤ Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ) →
-        G ≤ Ct * Real.log (n : ℝ) ^ Cl →
-        let Brough := 2 * logd - Real.log z + W *
-          (Bsh / z + (1 + 3 * (n : ℝ) * D * Real.log q))
-        ∀ R : ℕ → ℝ, Tendsto R atTop (𝓝 0) →
-        ∀ {α : Type*} (density : ℕ → α → ℝ → ℝ) (keep : ℕ → α → ℝ → Prop)
-          (p₀ p₁ : ℝ),
-          (∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-            density k x p ≤ (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)) *
-              (Brough + ((2 * n * m : ℕ) : ℝ) * G * W * a ^ (1 / 4 : ℝ) + R k) ∧
-                keep k x p) →
-          ∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-            density k x p ≤ (n : ℝ) ^ (-(8 * (Exponents.scannerNu : ℝ))) ∧
-              keep k x p :=
-  ⟨_, two_le_finalPrincipalDensityThreshold _ _ _, fun _ =>
-    final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le hq Ce C₁ Ct Cl
-      hCe hC hCt⟩
+  exact eventually_selectedDensity_budget_le (by omega) hm hWpos ha hε hC hCr hCt hrough hG
+    hη hhalf hR
 
 end TNLean.PEPS.AreaLaw.Scan

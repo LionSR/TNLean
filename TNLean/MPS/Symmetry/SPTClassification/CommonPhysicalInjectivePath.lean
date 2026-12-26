@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # A common physical path between injective parent Hamiltonians
@@ -96,46 +94,5 @@ theorem rotatePhysical_covariance_of_circle_rephase
   simp only [hCov, sptGauge, hMatrix, Matrix.conjTranspose_smul,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.star_def,
     Complex.conj_mul', Circle.norm_coe, Complex.ofReal_one, one_pow, one_smul, forall_const]
-
-/-- Cohomologous unitary virtual factors give a symmetric uniformly gapped
-path between the actual common physical images of the original injective
-parent Hamiltonians. Unit-circle rephasing preserves their original
-adjoint covariances.
-Source: arXiv:1010.3732, Section II.F.2, lines 886--929. -/
-theorem exists_commonPhysicalInjectiveGappedPath_of_cohomologous
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-    {ω₀ ω₁ : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
-    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
-    (hCov₀ : ∀ g, rotatePhysical (U₀ g) A₀ =
-      fun i => (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
-        (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ)ᴴ)
-    (hCov₁ : ∀ g, rotatePhysical (U₁ g) A₁ =
-      fun i => (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
-        (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ)
-    (hCoh : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
-      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀)))) :
-    ∃ V : G →* Matrix.unitaryGroup
-        (Fin (((D₀ + D₁) * (D₀ + D₁) + d₀) + d₁)) ℂ,
-      Nonempty (SymmetricGappedInteractionPath V
-        (LinearMap.toMatrix' (parentInteraction
-          (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀) 2))
-        (LinearMap.toMatrix' (parentInteraction
-          (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁) 2))) := by
-  obtain ⟨σ, φ, hσ, hX⟩ :=
-    TNLean.MPS.Symmetry.exists_unitary_rephase_of_unitary_cohomologous ρ₀ ρ₁ h₀ h₁ hCoh
-  have hCovσ := rotatePhysical_covariance_of_circle_rephase
-    ρ₁ σ φ hX U₁ A₁ hCov₁
-  exact ⟨commonSptPhysicalAction ρ₀ σ h₀ hσ U₀ U₁,
-    ⟨commonPhysicalInjectiveGappedPath ρ₀ σ h₀ hσ U₀ U₁
-      A₀ hA₀ A₁ hA₁ hCov₀ hCovσ⟩⟩
 
 end MPSTensor

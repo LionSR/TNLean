@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 
 /-!
@@ -25,7 +24,7 @@ Source: SCP10, arXiv:1001.3807, Observations 6.5–6.6, lines 1818–1915.
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "TV" => TorusVertex width height
 local notation "FV" => TorusVertex (width * 2) (height * 2)

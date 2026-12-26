@@ -61,8 +61,8 @@ conclusion of the source argument, not a hypothesis of the source theorem.
 
 \section{The formal phase condition, clause by clause}
 
-The relation \leanid{MPSTensor.IsSameExactMPSGappedPhase} consists of the
-following clauses.
+A phase condition with a continuous matrix product realization of the ground
+states consists of the following clauses.
 \begin{enumerate}
     \item A common blocking length $k>0$ for both endpoints. Source: ``there
           exists a finite $k$ such that after blocking $k$ sites''
@@ -117,10 +117,9 @@ following clauses.
 
 \section{The endpoint domain}
 
-The classification theorems take one-site injective endpoints of positive
-bond dimension.\footnote{Formal declarations:
-    \leanid{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous} and
-    \leanid{MPSTensor.isSameExactMPSGappedPhase_iff_cohomologous_of_character}.}
+The classification theorem takes one-site injective endpoints of positive
+bond dimension.\footnote{Formal declaration:
+    \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}.}
 This is the source's standing convention, not a restriction. The source
 assumes without loss of generality that every MPS is in standard form, ``this
 might involve the blocking of sites of the original model''
@@ -132,10 +131,10 @@ physical action, exactly as in the source. Positive bond dimension excludes
 only the zero tensor. The endpoint character is the phase gauge of
 lines~444--447 and Appendix~B, lines~2596--2632; this was resolved in
 \path{spc11_spt_interpolation_upper_range.tex}. The source labels phases by
-the virtual action determined by lines~836--842; the theorems quantify over
+the virtual action determined by lines~836--842; the theorem quantifies over
 any such prescribed action, whose existence for symmetric injective tensors
 is proved separately.\footnote{Formal declaration:
-    \leanid{MPSTensor.virtual_rep_of_symmetric_injective}.}
+    \leanid{MPSTensor.exists_projectiveRepresentation_of_isOnSiteSymmetric}.}
 The common blocking of the phase condition is the source's ``after an
 appropriate blocking''. No further statement for unblocked originals is
 needed.
@@ -151,44 +150,25 @@ most $M$ whose periodic vectors span the unique least-energy eigenspace of
 every ring Hamiltonian ($N\ge 2$), with no ambient tensor family and no
 continuity in $\gamma$.
 
-The proof has three steps:
-\begin{enumerate}
-    \item \emph{Variational closedness and eigenvalue constancy of continuous
-              Hermitian ground lines.}
-          In \doclink{TNLean/MPS/Symmetry/GroundPath/HermitianGroundLineLimit},
-          \leanid{TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian}
-          and
-          \leanid{TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace}
-          show that limits of ground vectors of converging Hermitian matrices
-          stay in the limiting ground space, and
-          \leanid{TNLean.MPS.HermitianGroundLineLimit.exists_constant_character_of_continuous_unique_groundLine}
-          proves that any commuting unitary representation acts on the unique
-          ground lines of a continuous Hermitian path by a single constant
-          unit-modulus character without assuming continuous ground vectors.
-    \item \emph{Uniform transfer bound and pointwise constant virtual class.}
-          Zero-padding the pointwise unital injective representatives into
-          dimension $M$ (\leanid{MPSTensor.padZeroTensor},
-          \leanid{MPSTensor.mpv_padZeroTensor}) feeds Hastings--Koma window
-          clustering directly to obtain a single nonunit transfer bound $q<1$.
-          Combining constant chain characters with compact subsequence limits
-          and variational ground-line closedness proves
-          \leanid{MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class}
-          in \doclink{TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase}.
-    \item \emph{Source-faithful SPT classification.}
-          Because the canonical two-site parent interaction uniquely fixes the
-          endpoint ground lines at all $N\ge 2$, two- and three-site trace
-          comparison identifies the endpoint rays without an extra endpoint-ray
-          clause, yielding the converse obstruction
-          \leanid{MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo}
-          and the full iff classifications
-          \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}
-          and
-          \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character}.
-          The forward direction follows immediately from the continuous
-          construction via
-          \leanid{MPSTensor.IsSameExactMPSGappedPhase.toPointwise}.
-          This is blueprint Theorem~\path{thm:spt_classification}.
-\end{enumerate}
+The classification
+\leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}
+(blueprint Theorem~\path{thm:spt_classification}) holds for this condition,
+with endpoint characters of modulus one.
+\begin{itemize}
+    \item If the classes agree, the direct-sum interpolation of the source has a
+          continuous matrix product realization of its ground states, whose
+          injective representatives satisfy clauses~6 and~7
+          (\leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_of_cohomologous},
+          \leanid{MPSTensor.ExactMPSGroundPath.toPointwise}).
+    \item The converse does not use clauses~6--8 at all. The class is constant
+          along every continuous symmetric path with a uniform gap whose endpoint
+          ground states are the periodic states of the two tensors
+          (blueprint Theorem~\path{thm:spt_gapped_path_class}), so injective
+          tensors whose parents are joined by such a path have the same class
+          (\leanid{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous}). This
+          covers the extension beyond matrix product states that the source
+          conjectures at lines~949--952, for paths with tensor endpoints.
+\end{itemize}
 
 \bibliographystyle{alpha}
 \bibliography{references}

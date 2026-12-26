@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Nonvanishing of actual regular-bond states with inserted operators
@@ -124,7 +125,7 @@ theorem stateCoeff_regularTwistedSite_ne_zero_of_isGInjective
   rw [openRegionWeight_univ_apply, hz]
   rfl
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (2 < width)] [Fact (2 < height)]
 /-- Every actual native regular G-isometric torus state with inserted bond
 operators is nonzero. This includes all four plaquette flux-string attachment sides.

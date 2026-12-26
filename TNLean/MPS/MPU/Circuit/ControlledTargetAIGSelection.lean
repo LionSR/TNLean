@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.Circuit.ControlledTargetGuardedAngles
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
 public import TNLean.MPS.MPU.Circuit.ControlledTargetBooleanEvaluation
+import Std.Tactic.BVDecide.Normalize.Bool
 
 /-!
 # Physical target gates from computed angle words
@@ -26,8 +27,8 @@ This realizes individual selected rotations in Proposition
 
 @[expose] public section
 
-open Matrix ManyBody QuantumCircuit Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Matrix ManyBody QuantumCircuit Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 

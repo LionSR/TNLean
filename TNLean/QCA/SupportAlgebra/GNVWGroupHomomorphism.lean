@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
+public import TNLean.QCA.Automorphism.InversePropagation
+public import Mathlib.Algebra.Order.Positive.Field
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Group homomorphism laws of the GNVW index
@@ -150,7 +153,7 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
         ((complEquivMap ω₂ R0).symm.trans
           ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₁ 0)).symm.trans
             eR0))
-        ((complEquivMap Φ₁ _).symm.trans
+        ((complEquivMap Φ₁ (embeddedEvenSupportAlgebra hω₂' 0)).symm.trans
           ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω₂' 0)).symm.trans
             eS0)))
   apply Subtype.ext; change (gnvwIndex h12 : ℚ) = (gnvwIndex hω₁ : ℚ) * (gnvwIndex hω₂ : ℚ)
@@ -246,28 +249,25 @@ theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω�
   let Φ := regroupQuasiLocalEquiv (fun _ ↦ Fintype.card (Fin B → α)) strictMono_doubleSite
   have hexp Λ : expandedRegion B (SiteDependentChain.regroupExpand doubleSite Λ) =
       expandedRegion (2 * B) Λ := by
-    have hB : (0 : ℤ) < B := by exact_mod_cast NeZero.pos B
-    have h2B' : (0 : ℤ) < 2 * B := by omega
     ext z; simp only [mem_expandedRegion, Int.divModEquiv_apply, SiteDependentChain.regroupExpand,
       Finset.mem_biUnion, SiteDependentChain.regroupCell, doubleSite, Finset.mem_Ico]
-    have := Int.emod_add_mul_ediv z (B : ℤ); have := Int.emod_nonneg z hB.ne'
-    have := Int.emod_lt_of_pos z hB; have := Int.emod_add_mul_ediv z (2 * (B : ℤ))
-    have := Int.emod_nonneg z h2B'.ne'; have := Int.emod_lt_of_pos z h2B'; push_cast
-    exact ⟨fun ⟨n, hn, _, _⟩ ↦ by rwa [show z / (2 * (B : ℤ)) = n by nlinarith],
-      fun hz ↦ ⟨z / (2 * (B : ℤ)), hz, by nlinarith, by nlinarith⟩⟩
+    have hdiv : z / (2 * (B : ℤ)) = z / B / 2 := by
+      rw [mul_comm, Int.ediv_ediv_of_nonneg (Int.natCast_nonneg B)]
+    push_cast; rw [hdiv]
+    exact ⟨fun ⟨n, hn, _, _⟩ ↦ by rwa [show z / (B : ℤ) / 2 = n by omega],
+      fun hz ↦ ⟨z / B / 2, hz, by omega, by omega⟩⟩
   have hEq := gnvwIndex_eq_of_regionPreservingEquiv (hS₁.trans_regroupDouble hS₂)
     (propagatesWithin_homogConjugate hb₁₂) ((((Φ.trans HB.symm).trans KB).trans K2B.symm).trans H2B)
     (by rw [SiteDependentChain.regroupDim,
           show SiteDependentChain.regroupCell doubleSite 0 = {0, 1} by
             ext y; simp [SiteDependentChain.regroupCell, doubleSite]; omega,
           Finset.prod_pair (by omega)]; simp [← pow_add, two_mul])
-    (fun Λ ↦ by rw [starRange_trans _ H2B, starRange_trans _ K2B.symm, starRange_trans _ KB,
-      starRange_trans Φ HB.symm, starRange_comp (complHom Φ),
-      regroupQuasiLocalEquiv_map _ strictMono_doubleSite Λ,
-      homogQuasiLocalEquiv_symm_map (Fin B → α) _, complHom_eq KB,
-      quasiLocalBlocking_range α B _, hexp Λ, ← quasiLocalBlocking_range α (2 * B) Λ,
-      ← complHom_eq K2B, map_complHom_symm_map K2B, complHom_eq H2B,
-      homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ])
+    (fun Λ ↦ by
+      rw [starRange_trans _ H2B, starRange_trans _ K2B.symm, starRange_trans _ KB,
+        starRange_trans _ HB.symm, starRange_comp, regroupQuasiLocalEquiv_map,
+        homogQuasiLocalEquiv_symm_map, complHom_eq KB, quasiLocalBlocking_range, hexp,
+        ← quasiLocalBlocking_range α (2 * B), ← complHom_eq K2B, map_complHom_symm_map K2B,
+        complHom_eq H2B, homogQuasiLocalEquiv_range])
     fun x ↦ by simp only [Φ, HB, H2B, KB, K2B, regroupAut, blockedAutomorphism, trans_apply,
       apply_symm_apply, symm_apply_apply]
   rw [HasFinitePropagation.gnvwIndex_eq_blocked (hω₁.trans hω₂) (2 * B) hb₁₂,

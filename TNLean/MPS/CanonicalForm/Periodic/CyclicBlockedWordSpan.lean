@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 
@@ -114,7 +113,7 @@ word spanning of the degree-zero cyclic corners at a multiple of the period.
 The supports may be assigned arbitrary cyclic labels.
 Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele,
 arXiv:cond-mat/9410110, Section 6. -/
-theorem wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span [Finite α] [NeZero r]
+theorem wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span [Finite α]
     (A : MPTensor α (Fin D)) (P : ZMod r → Matrix (Fin D) (Fin D) ℂ)
     (B : (j : Fin r) → MPTensor (Fin r → α) (Fin (dim j)))
     (V : (j : Fin r) → Matrix (Fin D) (Fin (dim j)) ℂ)

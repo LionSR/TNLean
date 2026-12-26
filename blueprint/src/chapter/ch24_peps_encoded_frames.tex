@@ -1,14 +1,11 @@
 \section{Encoded frames and small-patch rewrites}
 \label{sec:peps_encoded_frames}
-The statements below formalize Definition~6.1 and the first assertion of
+This section treats Definition~6.1 and the first assertion of
 Lemma~6.3 of \cite{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{05-frames.tex}, lines 11--97 and 182--252, the registers of a frame
-with one register per site and per tag, together with the steps of the proof
-of the second assertion listed below. The expansion of the branches into
-allowed monomials on these registers is in
-Section~\ref{sec:peps_small_rewrite_monomials}, and the second assertion with
-its polynomial count is
-Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
+with one register per site and per tag, and the second assertion with its polynomial count
+(Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}), whose expansion into allowed monomials is in
+Section~\ref{sec:peps_small_rewrite_monomials}.
 
 Throughout, $\Lambda$ is a finite set of sites with positions in the plane,
 each site carries a site register $\C^q$ with $q\ge1$, and
@@ -19,6 +16,19 @@ supported on disjoint sets of sites commute. A vector $\Omega$ is fixed, and
 $\lVert\cdot\rVert$ denotes the Euclidean norm of vectors and the operator
 norm of matrices, rectangular ones included.
 
+\begin{tntensors}
+    \tndeclare{K_{\rm new}}{block, yellow, tall=2, left*2, right_1}
+    \tndeclare{K_{\rm old}}{block, orange, tall=2, left*2, right_1}
+    \tndeclare{K_{\rm old}^\dagger}{block, orange, tall=2, right*2, left_1}
+    \tndeclare{U}{block, green, tall=2, left*2, right_2}
+    \tndeclare{P_m\cdots P_1,Q_1\cdots Q_{r_{\rm old}}}{matrix, blue}
+    \tndeclare{k_0,k_1,k_2}{block, blue, tall=2, left*2, right=none}
+    \tndeclare{\bar b_0,\bar b_1,\bar b_2}{block, orange, tall=2, right*2, left=none}
+    \tndeclare{w}{block, blue, tall=3, left*3, right=none}
+    \tndeclare{\bar w}{block, blue, tall=3, right*3, left=none}
+    \tndeclare{\bar u'}{block, gray, right, left=none}
+    \tndeclare{u}{block, gray, left, right=none}
+\end{tntensors}
 \begin{definition}[Square cylinder data]
     \label{def:peps_frame_square_patch}
     \lean{TNLean.PEPS.EncodedFrame.squareSample,
@@ -45,11 +55,8 @@ norm of matrices, rectangular ones included.
         \label{eq:peps_frame_patch_proj}
     \end{align}
     Every $D_j$ satisfies $Q^-(c,h)\cap\Lambda\subseteq D_j\subseteq Q^+(c,h)\cap\Lambda$. If $Q^+(c,h)\cap\Lambda=\emptyset$, then $P_{c,h}=\id$, whatever the
-    cylinder data. In \texttt{05-frames.tex}, lines 26--48,
-    with the cylinder data of \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS},
-    the accuracy $\lVert(\id-P_{c,h})\Omega\rVert\le\varepsilon$ enters as
-    a hypothesis where it is used, while the count of branches below takes a uniform bound on the number
-    of cylinder terms of each patch rather than recording a polynomial bound on $\sum_jd_j$.
+    cylinder data (\texttt{05-frames.tex}, lines 26--48,
+    with the cylinder data of \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS}).
 \end{definition}
 
 \begin{definition}[Hole encoder]
@@ -63,23 +70,22 @@ norm of matrices, rectangular ones included.
     \uses{def:peps_frame_square_patch}
     Let $\mathcal J_{c,h}$ be a tag register with orthonormal basis
     $\{\ket{j,\ell}\}$ and let $\ket0$ be a fixed one-site unit vector. The
-    hole encoder is
-    \begin{align}
-        K_{c,h}=\sum_{j,\ell}\ket{j,\ell}\otimes
-        \bigl[\bigl(\ket0^{\otimes D_j}\bra{v_{j\ell}}\bigr)_{D_j}
-            \otimes\id\bigr]
-        \colon\mathcal H_\Lambda\to\mathcal J_{c,h}\otimes\mathcal H_\Lambda .
-        \label{eq:peps_frame_hole_encoder}
-    \end{align}
+    hole encoder $K_{c,h}\colon\mathcal H_\Lambda\to\mathcal J_{c,h}\otimes\mathcal H_\Lambda$ is
+    \begin{tnmath}
+        \begin{equation}
+            K_{c,h}=\sum_{j,\ell}\; \tn{ |j,\ell\rangle : left=\mathcal J_{c,h} & \\ |0\rangle^{\otimes D_j} : left=D_j, right=none & \langle v_{j\ell}| : left=none, right=D_j \\ - : left=\Lambda\setminus D_j & - : right=\Lambda\setminus D_j }\,.
+            \label{eq:peps_frame_hole_encoder}
+        \end{equation}
+    \end{tnmath}
     It keeps a site register at every site, inside the hole as well. If the
     outer sample is empty, $\dim\mathcal J_{c,h}=1$ and $K_{c,h}$
     is the identity encoding, as in \texttt{05-frames.tex}, lines 67--69.
-    On a square grid of unit spacing with $c$ a site and $h=3/2$, the inner
-    sample, one sample $D_j$ of radius $r_j=2$, and the outer sample are
-    nested squares of sites, and $K_{c,h}$ maps the site registers to a tag
-    together with the site registers.
-    \input{figures/peps_frame_hole_encoder_a}
-    \input{figures/peps_frame_hole_encoder_b}
+    On a square grid of unit spacing with $c$ a site, $h=3/2$ and $r_j=2$,
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : point, size=.4 \at (x,y) \for x=-3..3, y=-3..3 \\ : face, red \face (-1.5,-1.5)..(1.5,1.5) \\ \wire (-2,-2)..(2,2) : blue, heavy \\ \wire (-3,-3)..(3,3) : dashes \\
+            c : point, red, size=.7, label=left \at (0,0) \\ Q^- : text \at (.55,-.5) \\ D_j : text, blue \at (2.5,.5) \\ Q^+ : text \at (3.6,.5) \\
+            h : arrow, <->, above \on (0,3.4)..(1.5,3.4) \\ r_j : arrow, <->, below \on (0,-3.4)..(2,-3.4) \\ 2h : arrow, <->, below \on (0,-4.2)..(3,-4.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Encoders are contractions]
@@ -127,9 +133,7 @@ norm of matrices, rectangular ones included.
     encoding $K_{\mathcal F}$ is the product of the hole encoders $K_{c_a,h_a}$, with the
     tags appended in that order, and the reference vector is
     $\Omega_{\mathcal F}=K_{\mathcal F}\Omega$; a frame with $r=0$ is an unencoded
-    sheet. While the source requires the outer
-    squares $Q^+(c_a,h_a)$ to be disjoint in $\R^2$, only the resulting disjointness of their
-    physical samples is used.
+    sheet. The source requires the outer squares $Q^+(c_a,h_a)$ themselves to be disjoint in $\R^2$.
 \end{definition}
 
 \begin{lemma}[Disjoint encodings commute]
@@ -205,10 +209,9 @@ norm of matrices, rectangular ones included.
     As in \texttt{05-frames.tex}, equation (frame-norm), lines 86--94, a frame $\mathcal F$ with $r$ holes satisfies $\lVert\Omega_{\mathcal F}\rVert
         =\lVert P_1\cdots P_r\Omega\rVert$. If $\lVert\Omega\rVert=1$ and
     $\lVert(\id-P_a)\Omega\rVert\le\varepsilon$ for $1\le a\le r$, then
-    \begin{align}
+    \begin{align*}
         1-r\varepsilon\le\lVert\Omega_{\mathcal F}\rVert\le1 .
-        \label{eq:peps_frame_norm}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -238,10 +241,9 @@ norm of matrices, rectangular ones included.
     The registers of a frame $\mathcal F$ are one tag register $\C^{\mathcal
             J_a}$ for each hole $a$, held by its tag owner and listed in
     the hole order, followed by one site register $\C^q$ for each
-    $x\in\Lambda$, held by the site owner of $x$ and listed in a fixed site order. Since each $x\in\Lambda$ appears once, the site map is a bijection from site-register positions to $\Lambda$; if all sites in a list $\ell$ have site owner $p$, every site
-    register of $\ell$ has owner $p$. Matching the
-    sheet of \texttt{05-frames.tex}, lines 13--20, and Definition~6.1, lines 71--82, the tensor product of the registers of $\mathcal F$
-    is its memory in the sense of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    $x\in\Lambda$, held by the site owner of $x$ and listed in a fixed site order
+    (\texttt{05-frames.tex}, lines 13--20, and Definition~6.1, lines 71--82). Their tensor product
+    is the memory of $\mathcal F$ in the sense of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
 \begin{lemma}[Canonical coordinates of site registers]
@@ -280,12 +282,10 @@ norm of matrices, rectangular ones included.
     hole read at its tag owner, together with a configuration
     $c\in[q]^\Lambda$, the configuration at a site $x$ read at its owner.
     This identifies the tensor product of the registers, by a unitary, with
-    $\C^{\mathcal J\times[q]^\Lambda}$, the space of the tags and the sheet on
+    $\C^{\mathcal J\times[q]^\Lambda}$, the space on
     which the encoding $K_{\mathcal F}$ and its operators act: the product
-    basis vector of a configuration is sent to $\ket{\tau,c}$. These are the
-    canonical site and sheet coordinates of \texttt{05-frames.tex}, lines
-    94--96, in which vectors are compared while the owners of their
-    registers are specified separately.
+    basis vector of a configuration is sent to $\ket{\tau,c}$ (the
+    canonical site and sheet coordinates of \texttt{05-frames.tex}, lines 94--96).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -313,7 +313,14 @@ norm of matrices, rectangular ones included.
     $(c_i,u_i)$ with cylinder data, and a specified finite list of parties (entering the polynomial count of
     Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}).
     Write $H^\mp(\mathcal F)$ for the unions of the physical samples of the
-    inner and outer hole squares of $\mathcal F$. The four conditions of
+    inner and outer hole squares of $\mathcal F$. For two patches, one affected and one untouched hole, with inner squares filled and outer squares dashed,
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, blue \face (1,1)..(5,5) \\ : face, blue \face (5,1)..(9,5) \\ \wire (-1,-1)..(7,7) : dashes, blue \\ \wire (3,-1.25)..(11,7.25) : dashes, blue \\
+            : face, red \face (4.25,2.25)..(5.75,3.75) \\ \wire (3.5,1.5)..(6.5,4.5) : dashes, red \\ : face, gray \face (13,2)..(15,4) \\ \wire (12,1)..(16,5) : dashes \\
+            {Q^-(c_1,u_1)} : text, scale=.75 \at (2.1,3) \\ {Q^-(c_2,u_2)} : text, scale=.75 \at (7.9,3) \\ {Q^+(c_1,u_1)} : text, scale=.8 \at (1,6) \\ {Q^+(c_2,u_2)} : text, scale=.8 \at (9,6) \\
+            "affected hole" : note, below \on (5,1.5) \\ "untouched hole" : note, below \on (14,1) } \]
+    \end{tnmath}
+    The four conditions of
     \cite[Lemma~6.3]{OpenAI2026PolynomialPEPS}
     (\texttt{05-frames.tex}, lines 193--207) are:
     \begin{enumerate}
@@ -344,10 +351,12 @@ norm of matrices, rectangular ones included.
     With $K_{\rm old}$ and $K_{\rm new}$ the encodings of the affected old
     and new holes alone and $P_1,\dots,P_m$ the patch projectors in a fixed
     order, define
-    \begin{align}
-        M=K_{\rm new}P_m\cdots P_1K_{\rm old}^\dagger ,
-        \label{eq:peps_frame_rewrite_map}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            M = \tn[left={\Lambda,\mathcal J_{\rm new}}, right={\Lambda,\mathcal J_{\rm old}}]{ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger \\ & & }\,,
+            \label{eq:peps_frame_rewrite_map}
+        \end{equation}
+    \end{tnmath}
     extended by the identity on the tags of the untouched holes, from the register layout of $\mathcal F_{\rm old}$ to that of
     $\mathcal F_{\rm new}$ (\texttt{05-frames.tex}, lines 222--232).
 \end{definition}
@@ -371,8 +380,7 @@ norm of matrices, rectangular ones included.
 
 \begin{lemma}[The rewrite is a contraction]
     \label{lem:peps_frame_rewrite_contraction}
-    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.norm_rewrite_le_one,
-        Matrix.l2_opNorm_reindex_le}
+    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.norm_rewrite_le_one}
     \leanok
     \uses{def:peps_frame_rewrite,lem:peps_frame_gram,thm:peps_frame_identity_tensor_norm}
     The canonical rewrite $M$ in~(\ref{eq:peps_frame_rewrite_map}) satisfies $\lVert M\rVert\le1$.
@@ -395,12 +403,18 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    On untouched tags $u$, affected old tags $b$ and affected new tags $a$,
-    let $U_u$, $A_b$ and $B_a$ be the site parts of the encodings. By
-    condition~(1) and Lemma~\ref{lem:peps_frame_commute}, $U_u$ commutes with
-    $A_b^\dagger$, $P_i$, $B_a$ and $Q_t$. By Lemma~\ref{lem:peps_frame_gram},
-    $\sum_bA_b^\dagger U_uA_b=U_u\sum_bA_b^\dagger A_b
-        =U_uQ_1\cdots Q_{r_{\rm old}}$, and commuting $U_u$ past $B_aP_m\cdots P_1$ yields the identity.
+    Let $U$ be the encoding of the untouched holes, with tags in $\mathcal J$. By
+    condition~(1) and Lemma~\ref{lem:peps_frame_commute}, the site parts of $U$ commute with
+    those of $K_{\rm old}^\dagger$ and $K_{\rm new}$, with $P_i$ and with $Q_t$, so $U$ moves to the left, and
+    $K_{\rm old}^\dagger K_{\rm old}=Q_1\cdots Q_{r_{\rm old}}$ by Lemma~\ref{lem:peps_frame_gram}:
+    \begin{tnmath}
+        \begin{align*}
+            MK_{\mathcal F_{\rm old}} & = \tn[left={\mathcal J,\Lambda,\mathcal J_{\rm new}}, right=\Lambda]{ - & - & - & U & \\ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & & K_{\rm old} \\ & & & - & } \\
+             & = \tn{ U & & & & \\ & K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & K_{\rm old} \\ - & & & & } \\
+             & = \tn{ U & & & \\ & K_{\rm new} & P_m\cdots P_1 & Q_1\cdots Q_{r_{\rm old}} \\ - & & & }
+            = K_{\mathcal F_{\rm new}}P_m\cdots P_1Q_1\cdots Q_{r_{\rm old}}\,.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Small-patch rewrite: canonical contraction]
@@ -543,7 +557,11 @@ norm of matrices, rectangular ones included.
     $\sigma$ and $\tau$ agree outside $\bigcup_j S_j$ and equal
     $0$ at the fixed legs, in which case $\braket{\sigma}{L_0\cdots L_{n-1}|\tau}$ equals the network contraction $Z$
     evaluated at the open legs of $(\sigma,\tau)$. No edge
-    joins a vertex to itself (\texttt{05-frames.tex}, lines 274--281).
+    joins a vertex to itself (\texttt{05-frames.tex}, lines 274--281). For three sites, one line
+    for each, and $S_0=S_2=\{1,2\}$, $S_1=\{2,3\}$, the network is
+    \begin{tnmath}
+        \[ L_0L_1L_2 = \tn{ k_0 & \bar b_0 & - & - & k_2 & \bar b_2 \\ & & k_1 & \bar b_1 & & \\ - & - & & & - & - }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -599,7 +617,13 @@ norm of matrices, rectangular ones included.
     In its network (Lemma~\ref{lem:peps_frame_chain_network}), only the $2m$ patch vertices $\bra{w_i}$ and $\ket{w_i}$ can have open legs; the open input legs of $\bra{w_i}$ have at most
     two old owners, the open output legs of $\ket{w_i}$ have at most two new
     owners, and all these owners belong to the specified list
-    (\texttt{05-frames.tex}, lines 257--305).
+    (\texttt{05-frames.tex}, lines 257--305). For one patch $E$ and disjoint
+    $D^{\rm new},D^{\rm old}\subseteq E$, with lines for the sites of $D^{\rm new}$, of $D^{\rm old}$, of
+    the rest of $E$ and of $\Lambda\setminus E$, the network is
+    \begin{tnmath}
+        \[ \langle\sigma|B_aC_sA_b^\dagger|\tau\rangle = \tn[left={0,\sigma_2,\sigma_3,\sigma_4},right={\tau_1,0,\tau_3,\tau_4}]{ |0\rangle : left, right=none & \bar u' & w & \bar w & - & - \\
+            - & - & & & u & \langle0| : right, left=none \\ - & - & & & - & - \\ - & - & - & - & - & - }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -626,7 +650,7 @@ norm of matrices, rectangular ones included.
     normalized vectors on the open output groups of $\ket{w_i}$, normalized
     covectors on the open input groups of $\bra{w_i}$, product zero
     vectors on $D^{\rm old}_t$ and $D^{\rm new}_r$, and identities, with each open group supported on at most
-    two specified parties by Lemma~\ref{lem:peps_frame_branch_network}. This formalizes the branch-network,
+    two specified parties by Lemma~\ref{lem:peps_frame_branch_network}. These are the branch-network,
     truncation and rescaling steps of the second assertion of
     \cite[Lemma~6.3]{OpenAI2026PolynomialPEPS}; see
     Lemma~\ref{thm:peps_frame_small_rewrite_monomials} and
@@ -666,36 +690,12 @@ norm of matrices, rectangular ones included.
     By Lemma~\ref{lem:peps_frame_branches}, $M=\sum_\beta M_\beta$ has $N\le((C+1)L^c)^{3b}$ branches $\beta=(a,s,b)$, each of the form $M_\beta=\ket a\bra b\otimes B_aC_sA_b^\dagger$ with $B_aC_sA_b^\dagger$ factored as in~(\ref{eq:peps_frame_branch_factors}) of Lemma~\ref{lem:peps_frame_branch_network}. By Lemma~\ref{thm:peps_frame_small_rewrite_product_terms} (which applies Lemma~\ref{thm:peps_group_tensor} and Lemma~\ref{lem:peps_frame_rescale} to the residual network $Z$ of Lemma~\ref{lem:peps_frame_branch_network}) and Lemma~\ref{thm:peps_frame_small_rewrite_monomials}, for $\delta=L^{-a}$ the rescaled contraction $M_a$ satisfies $\lVert M_a-M\rVert\le L^{-a}$ and expands into at most $Nk^{2m}$ allowed monomials, bounded by~(\ref{eq:peps_frame_poly_monomial_count}), each with at most $2m\le 2b$ pair sources and $2m\le 2b$ pair effects and using only the specified parties (where condition~(4) bounds the owners on the hole squares $D^{\rm old}_t$ and $D^{\rm new}_r$ that condition~(3) leaves unrestricted inside inner holes~\cite{gap:polypeps_small_rewrite_monomials}). Finally, Lemma~\ref{lem:peps_frame_approx_reference} with $a=30$ and $\varepsilon=L^{-60}$ gives $\lVert M_{30}\Omega_{\mathcal F_{\rm old}}-\Omega_{\mathcal F_{\rm new}}\rVert\le L^{-30}+2bL^{-60}\le(2b+1)L^{-20}$.
 \end{proof}
 
-\begin{lemma}[Small-patch rewrite as one gate]
-    \label{thm:peps_frame_small_rewrite_gate}
-    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec}
-    \leanok
-    \uses{thm:peps_frame_small_rewrite_polynomial}
-    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}
-    with $a=30$, suppose that the specified list $S$ of at most $b$ parties is nonempty and
-    that the memory of $\mathcal F_{\rm old}$ is nonzero.
-    Then $M_{30}$ is the operator of a circuit from the
-    registers of $\mathcal F_{\rm old}$ to those of $\mathcal F_{\rm new}$
-    with at most one nonprivate gate, participants in $S$, and an
-    expansion into monomials allowed by
-    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex}, lines 574--583) having at most
-    $K L^e$ terms, each with at most $2b$ normalized pair effects, and
-    coefficients of total modulus at most $K L^e$, where $K L^e$ is the bound~(\ref{eq:peps_frame_poly_monomial_count}) of
-    Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
-\end{lemma}
-
-\begin{proof}\leanok
-    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, the registers held by parties outside $S$ are identical in $\mathcal F_{\rm old}$ and $\mathcal F_{\rm new}$, and each monomial of $M_{30}$ from Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} acts as $\id$ on them and moves only registers of $S$; restricting the sum to the registers of $S$ therefore forms a single gate on $S$.
-\end{proof}
-
 \subsection{Pair sources of the rewrite gates}
 
 The third assumption of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}
 bounds, by one constant $r$, the numbers of pair sources, pair effects and
 messages in every monomial of every gate expansion
-(\texttt{04-compression.tex}, lines 143--147). The rewrite gates above
-already carry the bound on pair effects; this subsection adds the bound on
-pair sources with the same constant.
+(\texttt{04-compression.tex}, lines 143--147).
 
 \begin{definition}[Pair-source bound of an original circuit]
     \label{def:peps_circuit_source_bound}
@@ -740,8 +740,7 @@ pair sources with the same constant.
     Let $\sum_\xi c_\xi M_\xi$ be a contraction expanded into allowed
     monomials that use only the parties of a nonempty finite set $S$ and act
     as $\id$ on all other registers. Then $\sum_\xi c_\xi M_\xi$ is the operator of a
-    circuit with at most one gate, whose parties lie in $S$ as in
-    Lemma~\ref{thm:peps_frame_small_rewrite_gate}, and which satisfies the pair-source bound with constant $r$ whenever every
+    circuit with at most one gate, whose parties lie in $S$, and which satisfies the pair-source bound with constant $r$ whenever every
     $M_\xi$ has at most $r$ pair sources.
 \end{lemma}
 
@@ -749,30 +748,25 @@ pair sources with the same constant.
     Restricting each $M_\xi$ to the registers of $S$ and relabelling owners into $S$ preserves or reduces the number of pair sources (turning a pair source with coincided relabelled owners into a local preparation), while the factor exchanges bringing the registers of $S$ to the front and back contain no nonprivate gates.
 \end{proof}
 
-\begin{lemma}[Pair sources of the small-patch rewrite gates]
+\begin{lemma}[The small-patch rewrite as one gate]
     \label{thm:peps_frame_small_rewrite_gate_sources}
-    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded,
-        TNLean.PEPS.Approximation.directRepainting_step_isSourceBounded,
-        TNLean.PEPS.Approximation.resize_step_isSourceBounded,
-        TNLean.PEPS.Approximation.pointTreatment_step_isSourceBounded,
-        TNLean.PEPS.Approximation.resize_step_reading_isSourceBounded_of_le,
-        TNLean.PEPS.Approximation.pointTreatment_step_reading_isSourceBounded_of_le}
+    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded}
     \leanok
-    \uses{thm:peps_frame_small_rewrite_gate,lem:peps_party_gate_source_bound,thm:peps_guide_frame_rewrite_events,thm:peps_guide_frame_resize_treatment_gates,thm:peps_guide_frame_reading_gates}
-    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_gate}, the
-    circuit can be chosen to satisfy the pair-source bound with constant $2b$. The same holds for the
-    guide-frame rewrites of Lemma~\ref{thm:peps_guide_frame_rewrite} and, in the dyadic protocol of
-    \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}, for the direct
-    repainting, hole resize, and point treatment gates of
-    Lemmas~\ref{thm:peps_guide_frame_rewrite_events}, \ref{thm:peps_guide_frame_resize_treatment_gates},
-    and~\ref{thm:peps_guide_frame_reading_gates}; hence every monomial of
-    these gates has at most $2b$ pair sources and at most $2b$ pair effects.
+    \uses{thm:peps_frame_small_rewrite_polynomial,def:peps_circuit_source_bound,lem:peps_party_gate_source_bound}
+    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}
+    with $a=30$, suppose that the specified list $S$ of at most $b$ parties is nonempty and
+    that the memory of $\mathcal F_{\rm old}$ is nonzero.
+    Then $M_{30}$ is the operator of a circuit from the
+    registers of $\mathcal F_{\rm old}$ to those of $\mathcal F_{\rm new}$
+    with at most one nonprivate gate, participants in $S$, and an
+    expansion into monomials allowed by
+    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex}, lines 574--583) having at most
+    $K L^e$ terms, each with at most $2b$ normalized pair sources and at most $2b$
+    normalized pair effects, and
+    coefficients of total modulus at most $K L^e$, where $K L^e$ is the bound~(\ref{eq:peps_frame_poly_monomial_count}) of
+    Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
 \end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_guide_frame_patch_congruence,thm:peps_frame_small_rewrite_polynomial,lem:peps_party_gate_source_bound,thm:peps_original_finite_expansion_bound,def:peps_party_monomial,thm:peps_guide_frame_rewrite,lem:peps_register_reorderings,lem:peps_circuit_source_bound_monomials,def:peps_original_circuit,thm:peps_guide_frame_rewrite_events,lem:peps_treated_true_vertices,thm:peps_guide_frame_resize_treatment_gates,thm:peps_dyadic_sampled_ratio,lem:peps_dyadic_floor,thm:peps_guide_frame_reading_gates,def:peps_dyadic_block_guide}
-    Each monomial in Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} has at most
-    $2m\le 2b$ normalized pair sources, and Lemma~\ref{lem:peps_party_gate_source_bound} preserves this bound on
-    the gate, while the tag-register exchanges in Lemma~\ref{thm:peps_guide_frame_rewrite} add no nonprivate gates.
+\begin{proof}
+    \leanok
+    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, the registers held by parties outside $S$ are identical in $\mathcal F_{\rm old}$ and $\mathcal F_{\rm new}$, and each monomial of $M_{30}$ from Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} acts as $\id$ on them, moves only registers of $S$, and has at most $2b$ pair sources and at most $2b$ pair effects. Lemma~\ref{lem:peps_party_gate_source_bound} therefore forms a single gate on $S$ with these bounds.
 \end{proof}

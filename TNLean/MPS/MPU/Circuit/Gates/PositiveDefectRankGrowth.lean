@@ -5,14 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Circuit.Core.Qudit
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.ProductFormula
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
-public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import QICLean.Circuit.Core.Qudit
+import QICLean.ManyBody.Sites.Product.ProductVector
+import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
+import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled rotations and positive-defect rank growth

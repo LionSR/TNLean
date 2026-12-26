@@ -5,7 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Sequence stability of relative MPO L-symbols across varying bond dimensions
@@ -121,17 +138,6 @@ private theorem tendsto_mixedAdjMapLM_entry {α : Type*} [Fintype α] {D₁ D₂
   exact tendsto_matrix_entry h1 i j
 
 open scoped Matrix.Norms.Frobenius in
-private theorem entrywise_tendsto_of_frobenius {m n : Type*} [Finite m] [Finite n]
-    {X : ℕ → Matrix m n ℂ} {X₀ : Matrix m n ℂ}
-    (h : Tendsto X atTop (𝓝 X₀)) (i : m) (j : n) :
-    Tendsto (fun k ↦ X k i j) atTop (𝓝 (X₀ i j)) := by
-  let _ : Fintype m := Fintype.ofFinite m
-  let _ : Fintype n := Fintype.ofFinite n
-  let ev : Matrix m n ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  exact (ev.continuous_of_finiteDimensional.tendsto X₀).comp h
-
-open scoped Matrix.Norms.Frobenius in
 /-- Entrywise convergence of normalized simple fixed points of a converging sequence of linear
 maps on finite-dimensional matrices. -/
 theorem tendsto_normalized_fixedPoint_matrix_entrywise
@@ -155,7 +161,7 @@ theorem tendsto_normalized_fixedPoint_matrix_entrywise
     tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_normalized_fixedPoint_of_simpleEigenvalue_one
     Mc M₀c hMc hSimple hM₀w₀ (φ₀ := φ₀c) hφ₀M₀ hpair w hw_ne hw_fix
-  exact ⟨hres.1, fun i j ↦ entrywise_tendsto_of_frobenius hres.2 i j⟩
+  exact ⟨hres.1, fun i j ↦ tendsto_matrix_entry hres.2 i j⟩
 
 private theorem idKron_mul_evalWord_actTensor_of_intertwine
     {α : Type*} [Fintype α] {D₁ k E : ℕ}
@@ -421,7 +427,7 @@ end MatrixLimits
 section SequenceStability
 
 private theorem exists_limit_fixed_and_conv
-    {G : Type} [Group G] {d D k : ℕ} [NeZero k]
+    {G : Type} {d D k : ℕ} [NeZero k]
     {F : GroupFamily G (Fin d)} (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hinvb : ∀ g, FixesMPV (F.tensor g) b)
     (hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1)

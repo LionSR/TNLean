@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.AreaLawTheorem
-public import TNLean.PEPS.Approximation.PolynomialPEPSClosedConstant
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolConsequences
+import TNLean.PEPS.AreaLaw.AreaLawTheorem
+import TNLean.PEPS.Approximation.PolynomialPEPSClosedConstant
 
 /-!
 # Polynomial PEPS approximation of gapped square-grid ground states

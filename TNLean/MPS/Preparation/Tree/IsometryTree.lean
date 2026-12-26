@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor
 
 /-!
 # Binary trees of isometries with unequal physical leaves
@@ -25,7 +25,7 @@ to the coarse depth; a top disentangler contributes one further layer.
 
 @[expose] public section
 
-open Matrix MPSTensor
+open Matrix
 open scoped BigOperators Kronecker
 
 namespace MPSPreparation
@@ -100,6 +100,36 @@ def cast {n' : ℕ} (hn : n = n') (T : IsometryTree d χ R h n) :
     (T.cast hn).matrix τ x = T.matrix (fun i => τ (Fin.cast hn i)) x := by
   subst n'
   rfl
+
+/-- **Halving a chain down to bounded leaves.** Let `V n` be isometries for `n ≥ s > 0` such
+that joining two chains of at least `s` sites multiplies the tensor product of their isometries
+by an isometry. If `2^h s ≤ n ≤ 2^h c`, then `V n` is the contraction of a tree with `h` coarse
+layers whose leaves have at most `c` sites.
+
+Source: arXiv:2307.01696, eq. (16), for halves of unequal lengths. -/
+theorem exists_matrix_eq {s c : ℕ} (V : ∀ n, Matrix (Fin n → Fin d) (Fin χ) ℂ) (hs : 0 < s)
+    (hV : ∀ m, s ≤ m → (V m).IsIsometry)
+    (hsplit : ∀ {n₁ n₂ n : ℕ} (hn : n₁ + n₂ = n), s ≤ n₁ → s ≤ n₂ →
+      ∃ W : Matrix (Fin 2 → Fin χ) (Fin χ) ℂ, W.IsIsometry ∧ ∀ τ x, V n τ x =
+        ∑ t, V n₁ (fun i => τ ⟨i.val, by omega⟩) (t 0) *
+          V n₂ (fun i => τ ⟨n₁ + i.val, by omega⟩) (t 1) * W t x)
+    (h n : ℕ) (hlower : 2 ^ h * s ≤ n) (hupper : n ≤ 2 ^ h * c) :
+    ∃ T : IsometryTree d χ c h n, T.matrix = V n := by
+  induction h generalizing n with
+  | zero =>
+    have hsn : s ≤ n := by simpa using hlower
+    exact ⟨.leaf _ (hV n hsn) (hs.trans_le hsn) (by simpa using hupper), rfl⟩
+  | succ h ih =>
+    rw [pow_succ', Nat.mul_assoc] at hlower hupper
+    have hpow : s ≤ 2 ^ h * s := Nat.le_mul_of_pos_left _ (Nat.two_pow_pos h)
+    have hsum : n / 2 + (n - n / 2) = n := by omega
+    obtain ⟨T₁, hT₁⟩ := ih (n / 2) (by omega) (by omega)
+    obtain ⟨T₂, hT₂⟩ := ih (n - n / 2) (by omega) (by omega)
+    obtain ⟨W, hW, hVW⟩ := hsplit hsum (by omega) (by omega)
+    refine ⟨(fork T₁ T₂ W hW).cast hsum, ?_⟩
+    ext τ x
+    rw [matrix_cast, matrix_fork_apply, hT₁, hT₂]
+    exact (hVW τ x).symm
 
 end IsometryTree
 end MPSPreparation

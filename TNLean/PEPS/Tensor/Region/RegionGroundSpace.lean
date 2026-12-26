@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # Ground spaces of finite PEPS regions
@@ -103,23 +102,11 @@ theorem stateCoeff_slice_mem_regionGroundSpace (A : Tensor Γ d) (R : Finset V)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (fun σ => stateCoeff A (assembleRegionσ R σ τ)) ∈ regionGroundSpace A R := by
   classical
-  by_cases h : Nonempty (VirtualConfig A)
-  · obtain ⟨ζ⟩ := h
-    have hA (e : Edge Γ) : A.bondDim e ≠ 0 :=
-      Nat.ne_zero_of_lt (lt_of_le_of_lt (Nat.zero_le (ζ e).val) (ζ e).isLt)
-    refine ⟨fun μ => openRegionWeight A (Finset.univ \ R)
-      (regionComplementBoundaryConfig A R μ) τ, ?_⟩
-    funext σ
-    rw [openRegionMap_apply, stateCoeff_eq_openRegionComplement A R hA σ τ]
-    apply Finset.sum_congr rfl
-    intro μ _
-    exact mul_comm _ _
-  · let : IsEmpty (VirtualConfig A) := not_nonempty_iff.mp h
-    have hzero : (fun σ => stateCoeff A (assembleRegionσ R σ τ)) = 0 := by
-      funext σ
-      simp [stateCoeff]
-    rw [hzero]
-    exact Submodule.zero_mem _
+  refine ⟨fun μ => openRegionWeight A (Finset.univ \ R)
+    (regionComplementBoundaryConfig A R μ) τ, ?_⟩
+  funext σ
+  rw [openRegionMap_apply, stateCoeff_eq_openRegionComplement A R σ τ]
+  exact Finset.sum_congr rfl fun μ _ => mul_comm _ _
 
 /-- Every linear operator vanishing on the local ground space annihilates
 all slices of the closed PEPS vector. Source: arXiv:2011.12127,
@@ -130,23 +117,5 @@ theorem localOperator_stateCoeff_slice_eq_zero (A : Tensor Γ d) (R : Finset V)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     h (fun σ => stateCoeff A (assembleRegionσ R σ τ)) = 0 :=
   hh (stateCoeff_slice_mem_regionGroundSpace A R τ)
-
-omit [Fintype V] [DecidableRel Γ.Adj] in
-/-- An edge at a vertex outside a region is not internal to the region. -/
-theorem outside_not_internal (R : Finset V) (v : {v : V // v ∉ R})
-    (e : IncidentEdge Γ v.val) : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rintro ⟨ht, hh⟩
-  rcases e.property with h | h
-  · exact v.property (h ▸ ht)
-  · exact v.property (h ▸ hh)
-
-omit [Fintype V] [DecidableRel Γ.Adj] in
-/-- A boundary edge of a region is not internal to the region. -/
-theorem boundary_not_internal (R : Finset V)
-    (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) :
-    ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rcases e.property with h | h
-  · exact fun hh => h.2 hh.2
-  · exact fun hh => h.1 hh.1
 
 end TNLean.PEPS

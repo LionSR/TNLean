@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The flag of a reduction read in coordinates
@@ -169,18 +171,36 @@ theorem rightCol_gaugeOfMatrix (P : MultiBlockCompression B S C)
   · intro h
     exact absurd (Finset.mem_univ (⟨b, j⟩ : BlockSpace D S P.z)) h
 
-/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v` at
-the slots of positions `≥ k` vanish. -/
+/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v`
+that `τ` assigns to the slots of positions `≥ k` vanish. -/
 theorem mem_flagVec_gaugeOfMatrix (P : MultiBlockCompression B S C)
     {τ : BlockSpace D S P.z ≃ Fin DB} {G Ginv : Matrix (Fin DB) (Fin DB) ℂ}
     {hG : G * Ginv = 1} {hG' : Ginv * G = 1}
-    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (k : Fin (S.card + P.z + 1))
+    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (pos : Fin DB → ℕ)
+    (hpos : ∀ n, (P.ord (τ.symm n).1).val = pos n) (k : Fin (S.card + P.z + 1))
     (v : Fin DB → ℂ) :
-    v ∈ flagVec P k ↔ ∀ y : BlockSpace D S P.z, k ≤ (P.ord y.1).castSucc → (G *ᵥ v) (τ y) = 0 := by
-  rw [mem_flagVec_iff, hgauge]
-  rfl
+    v ∈ flagVec P k ↔ ∀ n, k.val ≤ pos n → (G *ᵥ v) n = 0 := by
+  rw [mem_flagVec_iff, hgauge, ← τ.symm.forall_congr_right]
+  refine forall_congr' fun n => ?_
+  rw [Fin.le_def, Fin.val_castSucc, hpos]
+  change _ → (G *ᵥ v) (τ (τ.symm n)) = 0 ↔ _
+  rw [τ.apply_symm_apply]
 
 variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ} {C' : ∀ t, MPSTensor d (D' t)}
+
+/-- A complement of an intersection of flag members in another one is read in `ℂ^{D_B}`. -/
+theorem disjoint_and_sup_eq_of_flagVec {P : MultiBlockCompression B S C}
+    {Q : MultiBlockCompression B S' C'} {k k' : Fin (S.card + P.z + 1)}
+    {l : Fin (S'.card + Q.z + 1)} {L : Submodule ℂ B.WordModule}
+    (h : Disjoint (flagVec P k ⊓ flagVec Q l) (L.map (WordModule.toVec B).toLinearMap))
+    (h' : flagVec P k ⊓ flagVec Q l ⊔ L.map (WordModule.toVec B).toLinearMap =
+      flagVec P k' ⊓ flagVec Q l) :
+    Disjoint ((P.flag k ⊓ Q.flag l).restrictScalars ℂ) L ∧
+      (P.flag k ⊓ Q.flag l).restrictScalars ℂ ⊔ L = (P.flag k' ⊓ Q.flag l).restrictScalars ℂ := by
+  refine ⟨disjoint_iff.2 (eq_of_map_toVec_eq ?_), eq_of_map_toVec_eq ?_⟩
+  · rw [Submodule.map_inf _ (WordModule.toVec B).injective, map_toVec_inf, Submodule.map_bot]
+    exact disjoint_iff.1 h
+  · rwa [Submodule.map_sup, map_toVec_inf, map_toVec_inf]
 
 /-- **A criterion for the matching** (*The asymmetric fundamental theorem of matrix product states*,
 Section 5): the position `k` of `P` is matched with `j` when `M_k ∩ M'_j ⊄ M_{k-1}` and

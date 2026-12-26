@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
+import Mathlib.Tactic.Group
 
 /-!
 # Directed tree transport and actual cycle vacancy

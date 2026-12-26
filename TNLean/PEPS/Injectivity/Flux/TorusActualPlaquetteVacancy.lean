@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
-public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.Data.Fin.VecNotation
+import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!
 # Actual vacancy of the neighbouring native plaquette
@@ -33,7 +33,7 @@ open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

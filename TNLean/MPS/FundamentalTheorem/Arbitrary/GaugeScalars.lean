@@ -5,8 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks
@@ -20,14 +33,13 @@ periodic equal case.
 
 The period is the one of `MPSTensor.IsSpectrallyPeriodic`, which records exactly the
 three conditions: irreducible transfer map, spectral radius one, peripheral
-spectrum the `m`-th roots of unity. The left-canonical version `MPSTensor.IsPeriodic` follows.
+spectrum the `m`-th roots of unity.
 
 ## Main results
 
 * `MPSTensor.exists_pos_pow_eq_one_of_mem_gaugeScalars`.
 * `MPSTensor.gaugeScalars_eq_singleton_one_of_isNormal`.
 * `MPSTensor.IsSpectrallyPeriodic.pow_eq_one_of_mem_gaugeScalars`.
-* `MPSTensor.IsPeriodic.pow_eq_one_of_mem_gaugeScalars`: the version for left-canonical blocks.
 * `MPSTensor.gaugeScalarsSubgroup`, `MPSTensor.gaugeScalars_eq_image_gaugeScalarsSubgroup`,
   `MPSTensor.finite_gaugeScalars`, `MPSTensor.finite_gaugeScalarsSubgroup`: the gauge scalars of
   an admissible tensor form a finite subgroup of `ℂˣ`.
@@ -138,21 +150,14 @@ namespace MPSTensor
 
 variable {d D : ℕ} {R : MPSTensor d D} {c : ℂ}
 
-/-- A gauge scalar `c` of `R` fixes every word trace up to the factor `c ^ |w|`:
-`c ^ |w| tr R^w = tr R^w`. -/
-theorem pow_length_mul_trace_evalWord_eq_of_mem_gaugeScalars (hc : c ∈ gaugeScalars R)
-    (w : List (Fin d)) :
-    c ^ w.length * Matrix.trace (Kraus.evalWord R w) = Matrix.trace (Kraus.evalWord R w) := by
-  have hc' : IsGaugeRelated (c • R) R := hc
-  have h := hc'.trace_evalWord_eq w
-  rwa [show c • R = fun i => c • R i from rfl, Kraus.evalWord_smul, Matrix.trace_smul,
-    smul_eq_mul] at h
-
-/-- If a word with nonzero trace has length `n`, every gauge scalar satisfies `c ^ n = 1`. -/
+/-- If a word with nonzero trace has length `n`, every gauge scalar satisfies `c ^ n = 1`: the trace
+of a word `w` on `c • R` is `c ^ |w| tr R^w`, and equals `tr R^w`. -/
 private theorem pow_length_eq_one_of_mem_gaugeScalars (hc : c ∈ gaugeScalars R)
-    {w : List (Fin d)} (hw : Matrix.trace (Kraus.evalWord R w) ≠ 0) : c ^ w.length = 1 :=
-  mul_right_cancel₀ hw ((pow_length_mul_trace_evalWord_eq_of_mem_gaugeScalars hc w).trans
-    (one_mul _).symm)
+    {w : List (Fin d)} (hw : Matrix.trace (Kraus.evalWord R w) ≠ 0) : c ^ w.length = 1 := by
+  have h := IsGaugeRelated.trace_evalWord_eq hc w
+  rw [show c • R = fun i => c • R i from rfl, Kraus.evalWord_smul, Matrix.trace_smul,
+    smul_eq_mul] at h
+  exact mul_right_cancel₀ hw (h.trans (one_mul _).symm)
 
 /-- **Gauge scalars are roots of unity.** Every gauge scalar of an admissible tensor is a root of
 unity. -/
@@ -170,143 +175,49 @@ theorem gaugeScalars_eq_singleton_one_of_isNormal (hR : Kraus.IsNormal R) (hD : 
   rw [Set.mem_singleton_iff]
   constructor
   · intro hc
-    obtain ⟨i, hi⟩ := exists_apply_ne_zero_of_isNormal hR
-    obtain ⟨L, -, hspan⟩ := hR
-    have hspan' := hspan.span_eq_top
-    -- a word of length `L` with nonzero trace, since the identity is in the span
-    have h1 : ∃ σ : Fin L → Fin d, Matrix.trace (Kraus.evalWord R (List.ofFn σ)) ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      have hle : Submodule.span ℂ
-          (Set.range fun σ : Fin L → Fin d => Kraus.evalWord R (List.ofFn σ)) ≤
-            LinearMap.ker (Matrix.traceLinearMap (Fin D) ℂ ℂ) :=
-        Submodule.span_le.2 (Set.range_subset_iff.2 fun σ => by simpa using hcon σ)
-      rw [hspan'] at hle
-      have h1 := hle (Submodule.mem_top (x := (1 : Matrix (Fin D) (Fin D) ℂ)))
-      simp only [LinearMap.mem_ker, Matrix.traceLinearMap_apply, Matrix.trace_one,
-        Fintype.card_fin, Nat.cast_eq_zero] at h1
-      omega
-    -- a word of length `L + 1` with nonzero trace, since `(R i)ᴴ` is in the span
-    have h2 : ∃ σ : Fin L → Fin d,
-        Matrix.trace (Kraus.evalWord R (i :: List.ofFn σ)) ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      have hle : Submodule.span ℂ
-          (Set.range fun σ : Fin L → Fin d => Kraus.evalWord R (List.ofFn σ)) ≤
-            LinearMap.ker ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
-              (LinearMap.mulLeft ℂ (R i))) :=
-        Submodule.span_le.2 (Set.range_subset_iff.2 fun σ => by
-          simpa [Kraus.evalWord] using hcon σ)
-      rw [hspan'] at hle
-      have h2 := hle (Submodule.mem_top (x := (R i)ᴴ))
-      simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.mulLeft_apply,
-        Matrix.traceLinearMap_apply] at h2
-      open scoped ComplexOrder in
-      exact hi (Matrix.trace_mul_conjTranspose_self_eq_zero_iff.1 h2)
-    obtain ⟨σ, hσ⟩ := h1
-    obtain ⟨τ, hτ⟩ := h2
-    have p1 := pow_length_eq_one_of_mem_gaugeScalars hc hσ
-    have p2 := pow_length_eq_one_of_mem_gaugeScalars hc hτ
-    rw [List.length_ofFn] at p1
-    rw [List.length_cons, List.length_ofFn, pow_succ, p1, one_mul] at p2
-    exact p2
+    obtain ⟨X, hX⟩ := isGaugeRelated_iff_gaugeEquiv.1 hc
+    exact (gauge_phase_unique_of_isNormal hR (X := 1) (Y := X⁻¹) fun i => by simpa using hX i).1
   · rintro rfl
     change IsGaugeRelated ((1 : ℂ) • R) R
     rw [one_smul]
     exact IsGaugeRelated.refl R
-
-open scoped Matrix.Norms.Operator in
-/-- An eigenvalue of an endomorphism of square matrices is bounded in modulus by its spectral
-radius; here the spectral radius is one. -/
-private theorem norm_le_one_of_hasEigenvalue
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hE : spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E) = 1)
-    {μ : ℂ} (hμ : Module.End.HasEigenvalue E μ) : ‖μ‖ ≤ 1 := by
-  have hmem : μ ∈ spectrum ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E) :=
-    by rw [AlgEquiv.spectrum_eq]; exact Module.End.hasEigenvalue_iff_mem_spectrum.mp hμ
-  have h := le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ
-    ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E)) =>
-      ‖k‖ₑ) μ hmem
-  rw [← spectralRadius_eq_of_unital, hE, eNorm_eq_nnNorm] at h
-  have h' : ‖μ‖₊ ≤ 1 := by exact_mod_cast h
-  exact_mod_cast h'
 
 /-- **Gauge scalars of a periodic block.** For a block with irreducible transfer map of spectral
 radius one and peripheral spectrum the `m`-th roots of unity, every gauge scalar is an `m`-th root
 of unity. -/
 theorem IsSpectrallyPeriodic.pow_eq_one_of_mem_gaugeScalars {m : ℕ}
     (hR : IsSpectrallyPeriodic m R) (hc : c ∈ gaugeScalars R) : c ^ m = 1 := by
+  have hc' : IsGaugeRelated (c • R) R := hc
+  have hnorm := norm_eq_one_of_isGaugeRelated_smul hR.spectral_radius_one hR.spectral_radius_one
+    hc'.symm
   -- `1` is a peripheral eigenvalue; let `v` be an eigenvector
   have h1 : (1 : ℂ) ∈ peripheralEigenvalues (Kraus.mapLM (ι := Fin d) (n := Fin D) R) := by
     rw [hR.peripheral_eq]
     exact one_pow m
   obtain ⟨v, hv⟩ := h1.1.exists_hasEigenvector
-  have hEv : Kraus.mapLM (ι := Fin d) (n := Fin D) R v = v := by
-    rw [Module.End.mem_eigenspace_iff.mp hv.1, one_smul]
-  have hv0 : v ≠ 0 := hv.2
-  have hc' : IsGaugeRelated (c • R) R := hc
   obtain ⟨X, Y, hXY, hYX, hint⟩ := hc'
-  have hint' : ∀ i, c • (R i * X) = X * R i := fun i => by
-    rw [← hint i, Pi.smul_apply, Matrix.smul_mul]
   have hY : ∀ i, R i * Y = c • (Y * R i) := fun i => by
     calc R i * Y = Y * (X * R i) * Y := by
           rw [← Matrix.mul_assoc, hYX, Matrix.one_mul]
-      _ = Y * (c • (R i * X)) * Y := by rw [hint']
+      _ = Y * ((c • R) i * X) * Y := by rw [hint]
       _ = c • (Y * R i * (X * Y)) := by
-          simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
+          simp only [Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
       _ = c • (Y * R i) := by rw [hXY, Matrix.mul_one]
   -- `c` is an eigenvalue, with eigenvector `Y v`
   have hEY : Kraus.mapLM (ι := Fin d) (n := Fin D) R (Y * v) = c • (Y * v) := by
+    have hEv := Module.End.mem_eigenspace_iff.mp hv.1
+    rw [one_smul, Kraus.transferMap_apply] at hEv
+    conv_rhs => rw [← hEv, Matrix.mul_sum, Finset.smul_sum]
     rw [Kraus.transferMap_apply]
-    calc ∑ i, R i * (Y * v) * (R i)ᴴ = ∑ i, c • (Y * (R i * v * (R i)ᴴ)) :=
-          Finset.sum_congr rfl fun i _ => by
-            rw [← Matrix.mul_assoc, hY i]
-            simp only [Matrix.smul_mul, Matrix.mul_assoc]
-      _ = c • (Y * ∑ i, R i * v * (R i)ᴴ) := by rw [Matrix.mul_sum, Finset.smul_sum]
-      _ = c • (Y * v) := by rw [← Kraus.transferMap_apply, hEv]
-  -- `c • E (X v) = X v`
-  have hEX : c • Kraus.mapLM (ι := Fin d) (n := Fin D) R (X * v) = X * v := by
-    rw [Kraus.transferMap_apply]
-    calc c • ∑ i, R i * (X * v) * (R i)ᴴ = ∑ i, X * (R i * v * (R i)ᴴ) := by
-          rw [Finset.smul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [← Matrix.mul_assoc, ← Matrix.smul_mul, ← Matrix.smul_mul, hint']
-          simp only [Matrix.mul_assoc]
-      _ = X * ∑ i, R i * v * (R i)ᴴ := by rw [Matrix.mul_sum]
-      _ = X * v := by rw [← Kraus.transferMap_apply, hEv]
-  have hYv : Y * v ≠ 0 := fun h0 => hv0 (by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Matrix.mul_assoc, hY i]
+    simp only [Matrix.smul_mul, Matrix.mul_assoc]
+  have hYv : Y * v ≠ 0 := fun h0 => hv.2 (by
     rw [← Matrix.one_mul v, ← hXY, Matrix.mul_assoc, h0, Matrix.mul_zero])
-  have hXv : X * v ≠ 0 := fun h0 => hv0 (by
-    rw [← Matrix.one_mul v, ← hYX, Matrix.mul_assoc, h0, Matrix.mul_zero])
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [zero_smul] at hEX
-    exact hXv hEX.symm
-  have hle : ‖c‖ ≤ 1 := norm_le_one_of_hasEigenvalue hR.spectral_radius_one
-    (hasEigenvalue_of_eigenvector_eq _ c _ hEY hYv)
-  have hEX' : Kraus.mapLM (ι := Fin d) (n := Fin D) R (X * v) = c⁻¹ • (X * v) := by
-    calc Kraus.mapLM (ι := Fin d) (n := Fin D) R (X * v)
-        = c⁻¹ • (c • Kraus.mapLM (ι := Fin d) (n := Fin D) R (X * v)) := by
-          rw [smul_smul, inv_mul_cancel₀ hc0, one_smul]
-      _ = c⁻¹ • (X * v) := by rw [hEX]
-  have hle' : ‖c⁻¹‖ ≤ 1 := norm_le_one_of_hasEigenvalue hR.spectral_radius_one
-    (hasEigenvalue_of_eigenvector_eq _ c⁻¹ _ hEX' hXv)
-  have hnorm : ‖c‖ = 1 := by
-    rw [norm_inv] at hle'
-    have hpos : 0 < ‖c‖ := norm_pos_iff.mpr hc0
-    have : 1 ≤ ‖c‖ := by
-      rwa [inv_le_one₀ hpos] at hle'
-    linarith
   have hmem : c ∈ peripheralEigenvalues (Kraus.mapLM (ι := Fin d) (n := Fin D) R) :=
     ⟨hasEigenvalue_of_eigenvector_eq _ c _ hEY hYv, hnorm⟩
   rw [hR.peripheral_eq] at hmem
   exact hmem
-
-/-- **Gauge scalars of a left-canonical periodic block.** Every gauge scalar of a block of period
-`m` is an `m`-th root of unity. -/
-theorem IsPeriodic.pow_eq_one_of_mem_gaugeScalars {m : ℕ} (hR : IsPeriodic m R)
-    (hc : c ∈ gaugeScalars R) : c ^ m = 1 :=
-  hR.isSpectrallyPeriodic.pow_eq_one_of_mem_gaugeScalars hc
 
 /-! ### The group of gauge scalars -/
 

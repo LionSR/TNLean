@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Expected nonnegative cost of actual charge moves
@@ -177,18 +176,11 @@ choice. Ambient geometry supplies all selected slots; no sampling certificate
 is assumed (`08-scanner.tex`, lines 331–337). -/
 theorem good_splitIncidenceCost_le_expected_chargeMoveCost_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (h : History S.K S.m S.M k) (cost : Fin S.K → Bool → Finset ↥Λ → ℝ)
     (hcost : ∀ g side B, 0 ≤ cost g side B)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     (hgood : S.IsGoodOldHistory h) :
     0 < 1 / (2 * (S.C₁ + 1)) ∧
       ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D)) * S.splitIncidenceCost h cost ≤
@@ -196,22 +188,21 @@ theorem good_splitIncidenceCost_le_expected_chargeMoveCost_planeDomainGraph
   classical
   have hslots (g : Fin S.K) (p : Bool × I) (hp : p ∈ S.splitIncidences h g) :
       ∃ slot : Fin S.M, S.selected g (h.1 g) (k + 1) (p.1, slot) = some p.2 := by
-    obtain ⟨slot, hs, _⟩ := good_split_sampling_planeDomainGraph hT S hgraph hdepth h g p.1 p.2
-      hn hm hk hr hD hDpos hL hC hrows hmult hclear hgood
+    obtain ⟨slot, hs, _⟩ := good_split_sampling_planeDomainGraph hT S hS h g p.1 p.2 hk hgood
       ((S.mem_splitIncidences h g p).mp hp)
     exact ⟨slot, hs.1⟩
   have hexact := S.splitIncidenceCost_le_expected_chargeMoveCost h cost hcost hslots
   have hCnonneg : 0 ≤ S.C₁ :=
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (Nat.cast_nonneg μ)).trans hC
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (Nat.cast_nonneg μ)).trans hS.padding
   refine ⟨by positivity, ?_⟩
   by_cases hI : Nonempty I
   · obtain ⟨i⟩ := hI
     have hμ : 1 ≤ μ :=
-      (Finset.one_le_card.mpr ⟨i, by simp⟩).trans (hmult (S.anchor i))
+      (Finset.one_le_card.mpr ⟨i, by simp⟩).trans (hS.multiplicity (S.anchor i))
     have hCpos : 0 < S.C₁ := by
       have hμreal : (1 : ℝ) ≤ μ := by exact_mod_cast hμ
-      linarith
-    have hbound := (chargeSlotWeight_lower_bound hCpos (by omega : 1 ≤ S.n) hDpos).2
+      linarith [hS.padding]
+    have hbound := (chargeSlotWeight_lower_bound hCpos (one_le_two.trans hS.two_le_n) hS.one_le_D).2
     have hsum : 0 ≤ S.splitIncidenceCost h cost :=
       Finset.sum_nonneg fun g _ ↦ Finset.sum_nonneg fun p _ ↦ hcost g p.1 _
     exact (mul_le_mul_of_nonneg_right hbound hsum).trans hexact

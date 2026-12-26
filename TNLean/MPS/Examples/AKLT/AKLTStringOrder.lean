@@ -5,13 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 public import TNLean.MPS.Examples.AKLT.AKLT
-public import TNLean.MPS.Symmetry.StringOrder.StringOrder
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Kraus.Transfer
 
 /-!
 # String order of the AKLT state under its `Z₂ × Z₂` symmetry
@@ -125,33 +129,6 @@ private theorem aklt_sum_mul_conjTranspose :
   rw [Kraus.transferMap_apply] at h
   simpa only [Matrix.mul_one] using h
 
-/-- The single-site AKLT tensor is left-canonical: `∑ Aᵢ† Aᵢ = 1`.  Together with
-right-canonicity this makes the channel both trace preserving and unital. -/
-private theorem aklt_sum_conjTranspose_mul :
-    ∑ i : Fin 3, (akltTensor i)ᴴ * akltTensor i = 1 := by
-  rw [Fin.sum_univ_three]
-  simp only [akltTensor_conjTranspose]
-  ext a b
-  simp only [akltTensor, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two,
-    Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-    mul_neg, neg_mul, neg_neg, Matrix.one_apply]
-  have hdiag : (↑(1 / Real.sqrt 3) : ℂ) * ↑(1 / Real.sqrt 3) +
-      (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) = 1 := by
-    have hr : (1 / Real.sqrt 3) * (1 / Real.sqrt 3) +
-        (Real.sqrt 2 / Real.sqrt 3) * (Real.sqrt 2 / Real.sqrt 3) = 1 := by
-      rw [div_mul_div_comm, div_mul_div_comm, one_mul,
-        Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 3),
-        Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-      norm_num
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, hr,
-      Complex.ofReal_one]
-  fin_cases a <;> fin_cases b <;>
-    simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero,
-      Matrix.cons_val_one, one_ne_zero, zero_ne_one, ite_true, ite_false, mul_zero,
-      zero_mul, mul_one, add_zero, zero_add, neg_zero, mul_neg, neg_mul, neg_neg] <;>
-    exact hdiag
-
 /-- The blocked AKLT transfer map is unital: `∑ Bᵢ Bᵢ† = 1`.  Right-canonicity of
 the single-site letters propagates to length-`2` words. -/
 theorem akltBlocked_transferMap_one : Kraus.mapLM akltBlocked 1 = 1 := by
@@ -198,7 +175,7 @@ arXiv:0802.0447 is treated separately; see
 theorem aklt_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder akltBlocked (akltBlockedZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective akltBlocked akltBlocked_isInjective
+  hasStringOrder_of_symmetric_normal akltBlocked akltBlocked_isInjective.isNormal
     akltBlockedZ2Z2Action aklt_blocked_isOnSiteSymmetric_Z2Z2 akltBlockedZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1)
     (Matrix.PosDef.smul_one (by norm_num))
@@ -272,7 +249,8 @@ theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     exact congrFun (twistedTensor_akltBlocked g) I |>.trans <| twistedTensor_block_eq_gauge
         (fun i =>
       by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 _
-  exact even_finrank_eigenspace_of_anticommuting_gauges akltBlocked_isInjective
+  exact even_finrank_eigenspace_of_anticommuting_gauges
+    (Kraus.injective_implies_irreducibleCP _ akltBlocked_isInjective)
     akltBlocked_transferMap_one hΛpos hΛfix (akltBlockedZ2Z2Action_unitary _)
     (akltBlockedZ2Z2Action_unitary _) one_ne_zero one_ne_zero
     (hgauge (Multiplicative.ofAdd (1, 0))) (hgauge (Multiplicative.ofAdd (0, 1)))
@@ -290,7 +268,8 @@ theorem clusterBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
         (1 : ℂ) • ((clusterProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked I *
           (((clusterProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) :=
     eq_one_smul_conj_of_intertwine _ (clusterBlocked_twist_intertwine g I)
-  exact even_finrank_eigenspace_of_anticommuting_gauges clusterBlocked_isInjective
+  exact even_finrank_eigenspace_of_anticommuting_gauges
+    (Kraus.injective_implies_irreducibleCP _ clusterBlocked_isInjective)
     clusterBlocked_transferMap_one hΛpos hΛfix (clusterZ2Z2Action_unitary _)
     (clusterZ2Z2Action_unitary _) one_ne_zero one_ne_zero
     (hgauge (Multiplicative.ofAdd (1, 0))) (hgauge (Multiplicative.ofAdd (0, 1)))

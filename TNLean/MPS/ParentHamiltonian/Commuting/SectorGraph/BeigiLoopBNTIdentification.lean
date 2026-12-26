@@ -5,12 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Identification of Beigi loop sectors with normal tensors
@@ -266,12 +276,11 @@ private theorem
     (hLI : ∃ N₀ : ℕ, ∀ N > N₀,
       LinearIndependent ℂ (fun j : Fin r => mpvState (α := Fin d) (A j) N))
     (hNNCPH : HasNNCPHGroundSpaces B A) :
-    ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c := by
   obtain ⟨N₀, hLI⟩ := hLI
   refine ⟨r, max N₀ 2, ?_⟩
-  intro N hN
-  have : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩
+  intro N _ hN
   have hN₀ : N₀ < N := lt_of_le_of_lt (Nat.le_max_left N₀ 2) hN
   have hTwo : 2 < N := lt_of_le_of_lt (Nat.le_max_right N₀ 2) hN
   have hImage : LinearIndependent ℂ
@@ -330,16 +339,14 @@ private theorem BeigiSectorGraphData.normalizedMinimalLoopTensor_overlap_tendsto
 normalized minimal-loop MPV states. -/
 private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTensor
     {D' : ℕ} {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c)
-    {C : MPSTensor d D'} {N : ℕ} (hN : 2 < N)
-    (hGround : haveI : NeZero N := ⟨by omega⟩;
-      mpvState (α := Fin d) C N ∈
+    {C : MPSTensor d D'} {N : ℕ} [NeZero N] (hN : 2 < N)
+    (hGround : mpvState (α := Fin d) C N ∈
         ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) :
     mpvState (α := Fin d) C N ∈
       Submodule.span ℂ (Set.range fun l : Loop F.edgeWeight =>
         mpvState (α := Fin d) (F.normalizedMinimalLoopTensor l) N) := by
-  let : NeZero N := ⟨by omega⟩
   have hLoopSpan :=
     F.span_toLp_loopProductState_eq_groundSpace hparent hN
   have hInLoopSpan : mpvState (α := Fin d) C N ∈
@@ -372,7 +379,7 @@ private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTens
 minimal loop MPV states. -/
 private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMinimalLoopTensor
     {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c) :
     ∀ᶠ N in Filter.atTop,
       mpvState (α := Fin d) B N ∈
@@ -387,7 +394,7 @@ private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMini
     rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker, Submodule.mem_map]
     refine ⟨(mpv B : NSiteSpace (Fin d) N), ?_, rfl⟩
     rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
-      ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+      ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     apply Finset.sum_eq_zero
     intro i _hi
     exact parentRingInteraction_term_mulVec_mpv B 2 N i
@@ -399,7 +406,7 @@ private theorem
     BeigiSectorGraphData.eventually_component_mpvState_mem_span_normalizedMinimalLoopTensor
     {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPSTensor d (dim j)}
     {B : MPSTensor d D} (F : BeigiSectorGraphData B)
-    (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
+    (hparent : ∃ c N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ < N →
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c)
     (hNNCPH : HasNNCPHGroundSpaces B A) (j : Fin r) :
     ∀ᶠ N in Filter.atTop,
@@ -466,9 +473,9 @@ one-sector case \(g=1\), for which a source-level proof need not use Beigi's
 finite-degeneracy classification. The present formal proof nevertheless uses the finite
 sector graph and its loop-span theorem as an intermediate route to the gauge-phase match.
 The familywise theorem below proves the multi-sector case for the
-multiplicity-one, unit-weight basis direct sum. The unrestricted repeated-copy
-and raw-weight canonical-form case remains unproved.
-This restriction is documented in `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+multiplicity-one, unit-weight basis direct sum, and
+`IsBNTSectorPresentation.hasNNCPHGroundSpaces_iff_isTransferIdempotent` the case of repeated
+copies and arbitrary weights; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 -/
 theorem nncph_implies_rfp
     (B : MPSTensor d D) [NeZero D]
@@ -522,8 +529,9 @@ at line 1307; Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV.
 
 **Scope restriction (multiplicity-one unit-weight representative):** This
 proves the reverse implication for `directSumTensor P.basis`, containing one
-unit-weight copy of each distinct BNT basis sector. It does not prove the
-printed theorem for arbitrary raw weights or repeated copies. Documented in
+unit-weight copy of each distinct BNT basis sector. Arbitrary weights and
+repeated copies reduce to this case, since they do not change the parent
+ground spaces; see
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces
     (hCF : IsLeftCanonicalBNTPresentation P)

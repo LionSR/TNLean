@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # CZX PEPS: cylinders, disjoint factorization, checkerboard separation, and parent completeness
@@ -38,7 +39,7 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 
 namespace TNLean.PEPS
 
-private theorem zmod_two_ne_zero {n : ℕ} [NeZero n] [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
+private theorem zmod_two_ne_zero {n : ℕ} [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
   have hn := Fact.out (p := 2 < n)
   have := (small_natCast_eq_iff hn (by omega : 0 < n)).mp (by simpa using h); omega
 private theorem fin_add_one_natCast_zmod {n : ℕ} [NeZero n] (i : Fin n) :
@@ -111,11 +112,11 @@ theorem mpo_reviewCZXTensor_kronecker_self_mulVec_pairedState (N : ℕ) [NeZero 
   ext ⟨s₁, s₂⟩
   simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply,
     CZXCompression.mpo_reviewCZXTensor_apply, czxCylinderPairedBoundaryState]
-  rw [Fintype.sum_prod_type, Finset.sum_eq_single (CZXCompression.spinFlip N s₁)
-      (fun t₁ _ ht₁ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [show s₁ ≠ CZXCompression.spinFlip N t₁ from fun h ↦ ht₁ (by rw [h, hinv])]) (by simp),
-    Finset.sum_eq_single (CZXCompression.spinFlip N s₂) (fun t₂ _ ht₂ ↦ by
-      simp [show s₂ ≠ CZXCompression.spinFlip N t₂ from fun h ↦ ht₂ (by rw [h, hinv])]) (by simp)]
+  rw [Fintype.sum_prod_type, Fintype.sum_eq_single (CZXCompression.spinFlip N s₁)
+      (fun t₁ ht₁ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [show s₁ ≠ CZXCompression.spinFlip N t₁ from fun h ↦ ht₁ (by rw [h, hinv])]),
+    Fintype.sum_eq_single (CZXCompression.spinFlip N s₂) (fun t₂ ht₂ ↦ by
+      simp [show s₂ ≠ CZXCompression.spinFlip N t₂ from fun h ↦ ht₂ (by rw [h, hinv])])]
   simp only [hinv, ↓reduceIte, (CZXCompression.spinFlip N).injective.eq_iff]
   by_cases hs : s₁ = s₂
   · subst hs; simp only [↓reduceIte, mul_one, ← pow_add, ← two_mul, pow_mul]; norm_num
@@ -731,6 +732,17 @@ theorem card_czxBoundaryPlaquettes_czxCheckerboardCorner :
       · exact hmk _ _ hp₀₁ hp₀₀ (Or.inr (by simp [hs])) (by simp [h21H])
       · exact hmk _ _ hp₁₁ hp₀₀ (Or.inr (by simp [hs])) (by simp [h2W, h21W])]
   simp [Finset.card_insert_of_notMem, h21W, Ne.symm h2W, Ne.symm h2H, Ne.symm h21W, Ne.symm h21H]
+/-- A configuration at which some combination of the columns of the boundary matrix does not vanish
+is given by plaquette labels. -/
+private theorem exists_eq_plaquettePhysical_of_mulVec_ne_zero
+    (R : Finset (TorusVertex width height))
+    {y : ({r // r ∈ czxBoundaryPlaquettes R} → Fin 2) → ℂ} {σ : RegionPhysicalConfig (d := 16) R}
+    (h : (czxRegionBoundaryMatrix R *ᵥ y) σ ≠ 0) :
+    ∃ qI c, σ = czxRegionPlaquettePhysical R qI c := by
+  obtain ⟨c, -, hc⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  by_contra hne; push Not at hne
+  refine hc (mul_eq_zero_of_left ?_ _)
+  exact (czxRegionBoundaryMatrix_apply_eq_ite ..).trans (ite_eq_right fun ⟨qI, hq⟩ ↦ hne qI c hq)
 /-- **Strict checkerboard separation:** on `czxCheckerboardCorner = {(0, 0), (1, 1)}`, the
 reduced-state support `ran ρ^norm = im F_R` (dimension `2 ^ 7`) is strictly smaller than
 `(openRegionMap (czxPEPS width height) R).range`. -/
@@ -795,11 +807,8 @@ theorem rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheck
   obtain ⟨y, hy⟩ : openRegionWeight (czxPEPS width height) R μ ∈
       (Matrix.mulVecLin (czxRegionBoundaryMatrix R)).range :=
     range_czxNormalizedRegionReducedDensity R ▸ heq ▸ openRegionWeight_mem_regionGroundSpace _ _ μ
-  obtain ⟨c, hc⟩ : ∃ c, czxRegionBoundaryMatrix R σ₀ c ≠ 0 := by
-    by_contra hc; push Not at hc
-    exact hWne (by rw [← congrFun hy σ₀]; exact Finset.sum_eq_zero fun c _ ↦ by simp [hc c])
-  rw [czxRegionBoundaryMatrix_apply_eq_ite] at hc
-  obtain ⟨qI, hσeq⟩ : ∃ qI, σ₀ = czxRegionPlaquettePhysical R qI c := by by_contra h; simp [h] at hc
+  rw [← hy] at hWne
+  obtain ⟨qI, c, hσeq⟩ := exists_eq_plaquettePhysical_of_mulVec_ne_zero R hWne
   have h0 := congrArg czxTopRight (congrFun hσeq ⟨v₀, hv₀⟩)
   have h1 := congrArg czxBottomLeft (congrFun hσeq ⟨v₁, hv₁⟩)
   simp only [σ₀, v₀, v₁, ↓reduceIte, s₀, s₁, czxRegionPlaquettePhysical, czxPlaquettePhysical,
@@ -848,16 +857,10 @@ theorem regionParentGroundSpace_czxPEPS_plaquettes :
         czxTopRight (η (p.1 - 1, p.2 - 1)) = czxBottomLeft (η p) := by
       let R := czxPlaquetteCorners p; let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ η v.val
       obtain ⟨y, hy⟩ := hslice p (fun v ↦ η v.val)
-      obtain ⟨c, hc⟩ : ∃ c, czxRegionBoundaryMatrix R σ c ≠ 0 := by
-        by_contra hc; push Not at hc; refine hne ?_
-        rw [show η = assembleRegionσ R σ (fun v ↦ η v.val) from funext fun v ↦ by
-          by_cases hv : v ∈ R <;> simp [assembleRegionσ, hv, σ], congrFun hy σ]
-        exact Finset.sum_eq_zero fun c _ ↦ by
-          dsimp only
-          rw [show czxRegionBoundaryMatrix (czxPlaquetteCorners p) σ c = 0 from hc c, zero_mul]
-      rw [czxRegionBoundaryMatrix_apply_eq_ite] at hc
-      obtain ⟨qI, hσeq⟩ : ∃ qI, σ = czxRegionPlaquettePhysical R qI c := by
-        by_contra h; simp [h] at hc
+      obtain ⟨qI, c, hσeq⟩ := exists_eq_plaquettePhysical_of_mulVec_ne_zero R (y := y) (σ := σ) (by
+        rw [← congrFun hy σ]
+        rwa [show η = assembleRegionσ R σ (fun v ↦ η v.val) from funext fun v ↦ by
+          by_cases hv : v ∈ R <;> simp [assembleRegionσ, hv, σ]] at hne)
       have hget (v) (hv : v ∈ R) : η v = czxPlaquettePhysical (czxRegionPlaquetteAssign R qI c) v :=
         congrFun hσeq ⟨v, hv⟩
       rw [hget _ (by simp [R, czxPlaquetteCorners]), hget _ (by simp [R, czxPlaquetteCorners]),

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 
 /-!
 # Group Hopf algebra and higher-bond counterexamples for dual fusion Haar invariance
@@ -114,11 +115,6 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   fusionAnalysis _ _ := Matrix.of fun _ _ ↦ 1
   analysis_mul_synthesis := by exact zmodTwo_analysis_mul_synthesis
   pairLetter_eq_synthesis_mul_directSum_mul_analysis := by exact zmodTwo_pairLetter_eq
-  pairLetter_mul_synthesis a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, zmodTwo_analysis_mul_synthesis, Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, ← Matrix.mul_assoc,
-      zmodTwo_analysis_mul_synthesis, Matrix.one_mul]
   blockLeftInverse s ik := if ik = (0, s.1) then 1 else 0
   blockLeftInverse_apply c d x y x' y' := by
     fin_cases x; fin_cases y; fin_cases x'; fin_cases y'; fin_cases c <;> fin_cases d <;> simp
@@ -211,47 +207,23 @@ theorem zmodTwo_fullHopf_yet_not_haar :
         simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply,
           Fintype.sum_eq_single z0 (fun a ha ↦ absurd (h0 a) ha)]
       exact htr _ _
-  let z1 : Fin (Fus.bondDim 1) := ⟨0, Fus.bondDim_pos 1⟩
+  -- The Haar criteria fail on the block `c = 1`, at the letter `(0, 1)`.
   have hNotHopfL : ∃ f, f * Ω ≠ Coalgebra.counit (R := ℂ) f • Ω := by
-    refine ⟨Fus.blockEntryFunctional σ 1 z1 z1, fun h ↦ ?_⟩
-    have h01 := congrArg
-      (fun g : PreBialgebraDual σ ↦ g.toConv (BoundaryPreBialgebra.letter 0 1)) h
-    rw [Fus.mul_unitBlockIntegral_letter, PreBialgebraDual.toConv_smul, WithConv.ofConv_smul,
-      LinearMap.smul_apply, smul_eq_mul, PreBialgebraDual.counit_apply, unitBlockIntegral_apply,
-      blockEntryFunctional_apply, blockEntryFunctional_apply, map_sum, Finset.sum_apply,
-      Matrix.sum_apply] at h01
-    simp only [map_smul, Pi.smul_apply, Matrix.smul_apply,
-      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, map_one, Pi.one_apply,
-      Matrix.one_apply_eq, Fin.sum_univ_two, smul_eq_mul] at h01
-    change (Matrix.of fun _ _ : Fin 1 ↦ if (0 : Fin 2) + 0 = 1 then (1 : ℂ) else 0).trace *
-        (if (0 : Fin 2) + 1 = 0 then (1 : ℂ) else 0) +
-      (Matrix.of fun _ _ : Fin 1 ↦ if (1 : Fin 2) + 0 = 1 then (1 : ℂ) else 0).trace *
-        (if (0 : Fin 2) + 1 = 1 then (1 : ℂ) else 0) =
-      1 * (Matrix.of fun _ _ : Fin 1 ↦ if (0 : Fin 2) + 0 = 1 then (1 : ℂ) else 0).trace at h01
-    simp [Matrix.trace, Matrix.diag] at h01
+    by_contra! h
+    have h01 : ∑ j : Fin 2, (zmodTwoLetter 0 (j, 1)).trace • zmodTwoLetter 1 (0, j) =
+        (zmodTwoLetter 0 (0, 1)).trace • (1 : Matrix (Fin 1) (Fin 1) ℂ) :=
+      (Fus.hopfLeftHaar_unitBlockIntegral_iff σ 0).1 h 1 0 1
+    simpa [Matrix.trace] using congrFun (congrFun h01 0) 0
   have hNotWhaL : ∃ f, f * Ω ≠ PreBialgebraDual.targetCounitMap _ f * Ω := by
-    obtain ⟨f, hf⟩ := hNotHopfL
-    exact ⟨f, fun h ↦ hf <| by
-      rwa [PreBialgebraDual.targetCounitMap_eq_counit_smul_one hComul1, smul_mul_assoc,
-        one_mul] at h⟩
+    simpa only [PreBialgebraDual.targetCounitMap_eq_counit_smul_one hComul1, smul_mul_assoc,
+      one_mul] using hNotHopfL
   have hNotWhaR : ∃ f, Ω * f ≠ Ω * PreBialgebraDual.sourceCounitMap _ f := by
-    refine ⟨Fus.blockEntryFunctional σ 1 z1 z1, fun h ↦ ?_⟩
-    rw [PreBialgebraDual.sourceCounitMap_eq_counit_smul_one hComul1, mul_smul_comm, mul_one] at h
-    have h01 := congrArg
-      (fun g : PreBialgebraDual σ ↦ g.toConv (BoundaryPreBialgebra.letter 0 1)) h
-    rw [Fus.unitBlockIntegral_mul_letter, PreBialgebraDual.toConv_smul, WithConv.ofConv_smul,
-      LinearMap.smul_apply, smul_eq_mul, PreBialgebraDual.counit_apply, unitBlockIntegral_apply,
-      blockEntryFunctional_apply, blockEntryFunctional_apply, map_sum, Finset.sum_apply,
-      Matrix.sum_apply] at h01
-    simp only [map_smul, Pi.smul_apply, Matrix.smul_apply,
-      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, map_one, Pi.one_apply,
-      Matrix.one_apply_eq, Fin.sum_univ_two, smul_eq_mul] at h01
-    change (Matrix.of fun _ _ : Fin 1 ↦ if (0 : Fin 2) + 0 = 0 then (1 : ℂ) else 0).trace *
-        (if (0 : Fin 2) + 1 = 1 then (1 : ℂ) else 0) +
-      (Matrix.of fun _ _ : Fin 1 ↦ if (0 : Fin 2) + 0 = 1 then (1 : ℂ) else 0).trace *
-        (if (1 : Fin 2) + 1 = 1 then (1 : ℂ) else 0) =
-      1 * (Matrix.of fun _ _ : Fin 1 ↦ if (0 : Fin 2) + 0 = 1 then (1 : ℂ) else 0).trace at h01
-    simp [Matrix.trace, Matrix.diag] at h01
+    simp only [PreBialgebraDual.sourceCounitMap_eq_counit_smul_one hComul1, mul_smul_comm, mul_one]
+    by_contra! h
+    have h01 : ∑ j : Fin 2, (zmodTwoLetter 0 (0, j)).trace • zmodTwoLetter 1 (j, 1) =
+        (zmodTwoLetter 0 (0, 1)).trace • (1 : Matrix (Fin 1) (Fin 1) ℂ) :=
+      (Fus.hopfRightHaar_unitBlockIntegral_iff σ 0).1 h 1 0 1
+    simpa [Matrix.trace] using congrFun (congrFun h01 0) 0
   exact ⟨Fus.dualAntipode_mul_of_isometricFusion σ hσ hIso,
     Fus.dualAntipode_one_of_hermitianCounit σ hσ (fun c ↦ if c = 0 then 1 else 0)
       (fun c ↦ by split_ifs <;> simp)
@@ -273,6 +245,32 @@ def rowNotColTensor : MPTensor (Fin 2 × Fin 2) (Fin 2)
   | (1, 0) => !![0, 0; (16 / 65 : ℂ), 0]
   | (1, 1) =>
     !![(63 / 65 : ℂ) * ((1 - Complex.I) / 2), 0; 0, (63 / 65 : ℂ) * ((1 + Complex.I) / 2)]
+
+private theorem trace_mul_conjTranspose_fin_two (a b c d a' b' c' d' : ℂ) :
+    (!![a, b; c, d] * (!![a', b'; c', d'])ᴴ).trace =
+      a * star a' + b * star b' + (c * star c' + d * star d') := by
+  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  rfl
+
+private theorem trace_conjTranspose_mul_fin_two (a b c d a' b' c' d' : ℂ) :
+    ((!![a, b; c, d])ᴴ * !![a', b'; c', d']).trace =
+      star a * a' + star c * c' + (star b * b' + star d * d') := by
+  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  rfl
+
+private theorem star_one_add_I : star (1 + Complex.I) = 1 - Complex.I := by
+  simp [sub_eq_add_neg]
+
+private theorem star_one_sub_I : star (1 - Complex.I) = 1 + Complex.I := by
+  simp
+
+private theorem antidiagonal_mul_mul_antidiagonal (g h a b c d : ℂ) :
+    !![0, g; h, 0] * !![a, b; c, d] * !![0, g; h, 0] =
+      !![g * h * d, g * g * c; h * h * b, g * h * a] := by
+  rw [Matrix.mul_fin_two, Matrix.mul_fin_two]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 theorem rowNotColTensor_counterexample :
     let G : Matrix (Fin 2) (Fin 2) ℂ := !![0, (5 / 4 : ℂ); (4 / 5 : ℂ), 0]
@@ -300,23 +298,29 @@ theorem rowNotColTensor_counterexample :
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(0, 1), rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 0), rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 1), rfl⟩)),
-    by ext a b; fin_cases a <;> fin_cases b <;> norm_num [G, Matrix.mul_apply, Fin.sum_univ_two],
+    by simp [G, Matrix.one_fin_two],
     fun i k ↦ by
-      ext a b; fin_cases i <;> fin_cases k <;> fin_cases a <;> fin_cases b <;>
-        simp [physicalAdjointTensor_apply, rowNotColTensor, G, Matrix.mul_apply,
-          Fin.sum_univ_two] <;> ring,
-    fun i k ↦ by
+      have h : rowNotColTensor (i, k) = !![rowNotColTensor (i, k) 0 0, rowNotColTensor (i, k) 0 1;
+          rowNotColTensor (i, k) 1 0, rowNotColTensor (i, k) 1 1] := Matrix.eta_fin_two _
+      rw [h, antidiagonal_mul_mul_antidiagonal, Matrix.eta_fin_two (physicalAdjointTensor _ _)]
       fin_cases i <;> fin_cases k <;>
-        (simp only [rowNotColTensor, Matrix.trace, Matrix.diag, Matrix.sum_apply,
-          Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-         norm_num [Complex.ext_iff]),
+        simp [physicalAdjointTensor_apply, rowNotColTensor, sub_eq_add_neg] <;> norm_num,
+    fun i k ↦ by
+      rw [Fin.sum_univ_two, Matrix.trace_add]
+      fin_cases i <;> fin_cases k <;>
+        refine (congrArg₂ (· + ·) (trace_mul_conjTranspose_fin_two ..)
+          (trace_mul_conjTranspose_fin_two ..)).trans ?_ <;>
+        simp only [star_mul', star_one_add_I, star_one_sub_I, star_zero, mul_zero, zero_mul,
+          add_zero, star_div₀, star_ofNat, ↓reduceIte]
+      · linear_combination -(72 / 169 : ℂ) * Complex.I_mul_I
+      · rfl
+      · rfl
+      · linear_combination -(3969 / 8450 : ℂ) * Complex.I_mul_I,
     fun h ↦ by
       have h00 := h 0 0
-      simp only [↓reduceIte, rowNotColTensor, Matrix.trace, Matrix.diag, Matrix.sum_apply,
-        Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00
-      have hre := congrArg Complex.re h00
+      rw [Fin.sum_univ_two, Matrix.trace_add] at h00
+      have hre := congrArg Complex.re ((congrArg₂ (· + ·) (trace_conjTranspose_mul_fin_two ..)
+        (trace_conjTranspose_mul_fin_two ..)).symm.trans h00)
       norm_num at hre⟩
 
 end HaarModels

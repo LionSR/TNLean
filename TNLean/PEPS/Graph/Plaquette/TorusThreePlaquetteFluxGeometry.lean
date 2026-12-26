@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
 public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Literal transports and holonomies in a three-plaquette strip
@@ -35,7 +36,7 @@ open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -90,13 +91,16 @@ theorem torusThreePlaquetteFluxAssignment_eq_treeCycleAssignment (v : X) (t : Fi
             simp [regularTreeCycleAssignment, (c 2).val.property.1, (c 2).val.property.2,
               (c 2).property,
               Subtype.ext_iff, h₀, h₁]
-          · simp only [regularTreeCycleAssignment]
-            split_ifs <;> simp_all [Subtype.ext_iff]
+          · rw [ite_eq_right h₀, ite_eq_right h₁, ite_eq_right h₂, regularTreeCycleAssignment]
+            split_ifs with hS hT ht h h' h''
+            exacts [rfl, absurd (congrArg (fun x ↦ x.val.val) h) h₀,
+              absurd (congrArg (fun x ↦ x.val.val) h') h₁,
+              absurd (congrArg (fun x ↦ x.val.val) h'') h₂, rfl, rfl, rfl]
     _ = torusThreePlaquetteFluxAssignment v t := by
       funext e
       simp [c, k, translatedThreePlaquetteCycleBond_eq_up, torusThreePlaquetteFluxAssignment]
 
-omit [NeZero width] [NeZero height] [Fact (2 < height)] in
+omit [Fact (2 < height)] in
 private theorem offset_injective (v : X) :
     Function.Injective (fun i : Fin 4 => v.1 + (i.val : ZMod width)) := by
   intro i j h
@@ -135,7 +139,7 @@ theorem torusThreePlaquetteFluxAssignment_up_transport (v : X) (t : Fin 3 → G)
     change toLex (x.val, v.2.val) < toLex (x.val, (v.2 + 1).val) ↔ _
     simp [Prod.Lex.toLex_lt_toLex]
   simp only [regularDirectedTransport, torusThreePlaquetteFluxAssignment, hup, h₀, h₁, h₂, hdir]
-  fin_cases i <;> split_ifs <;> simp_all
+  by_cases hs : v.2.val < (v.2 + 1).val <;> fin_cases i <;> simp [hs]
 
 private theorem horizontal_transport (v : X) (t : Fin 3 → G)
     (x : ZMod width) (y : ZMod height) :

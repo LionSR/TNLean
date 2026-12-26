@@ -2,6 +2,11 @@
 % pairwise commutation, common kernel, topological degeneracy, and PEPS
 % parent-Hamiltonian equality.
 \paragraph{Full-lattice quantum-double Hamiltonian and topological sectors.}
+
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 Let $G$ be a finite group and let $W,H\geq3$ be the periods of the native
 torus $V=(\mathbb Z/W\mathbb Z)\times(\mathbb Z/H\mathbb Z)$ with edge set $E$
 \cite{gap:rmp_peps_examples_small_torus}. Placing all three blocked interaction
@@ -41,8 +46,12 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \end{align}
     where $\widehat V_e(s)\ket x=\ket{V_e(s)x}$ is the permutation matrix of
     $V_e(s)$. Index the finite family by $V\sqcup V\sqcup E$, with supports
-    $\{v\}$, the four-site plaquette $\{v,v+(1,0),v+(0,1),v+(1,1)\}$, and
-    the two-site bond endpoints of $e$, and set
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.5]{ : region, orange, label=none \on (1,2) \\ : region, blue, label=none \on (3,1)..(4,2) \\ : region, green, label=none \on (6,2)..(7,2) \\ : site, dot, gray, label=none \for x=1..7, y=1..2 \\
+            "$h_v^{\rm loc}$" : orange \at (1,2.75) \\ "$h_v^{\rm hole}$" : blue \at (3.5,2.75) \\ "$h_e^{\rm bond}$" : green \at (6.5,2.75) \\
+            "$v$" \at (1.3,1.65) \\ "$v$" \at (3.3,1.35) } \]
+    \end{tnmath}
+    and set
     \begin{align}
         H_{\rm QD} & =\sum_{v\in V}h_v^{\rm loc}+\sum_{v\in V}h_v^{\rm hole}
         +\sum_{e\in E}h_e^{\rm bond}.
@@ -112,7 +121,11 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \lean{TNLean.PEPS.IsQuantumDoubleKFlat,
         TNLean.PEPS.isQuantumDoubleKFlat_latticeGauge_iff,
         TNLean.PEPS.quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff,
+        TNLean.PEPS.latticeGauge_eq_of_forall_bondPermutation,
         TNLean.PEPS.forall_latticeGauge_eq_iff_forall_bondPermutation,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_mulVec_eq_zero_iff,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_mulVec_eq_zero_iff,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_mulVec_eq_zero_iff,
         TNLean.PEPS.mem_ker_quantumDoubleKHamiltonian_iff}
     \leanok
     \uses{def:peps_qd_lattice_hamiltonian,lem:peps_qd_lattice_hamiltonian_commute}
@@ -158,13 +171,17 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
                          & H_{\rm vert}(x)                              & =\beta_{(0,H-1)}(x)\cdots\beta_{(0,0)}(x).
         \label{eq:qd_torus_holonomies}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{6}{5} \\ \wire (.4,1), (6.8,1) : red, heavy, >, end=H_{\rm horiz} \\ \wire (1,.4), (1,6.1) : blue, heavy, >, end=H_{\rm vert} } \]
+    \end{tnmath}
     For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
-    conjugacy class of $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
+    conjugacy class of the pair $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
     commuting pair $(g,h)\in G^2$, set $h_v=h$ if $v_x+1=0$ (modulo $W$) and
     $h_v=1$ otherwise, and $g_v=g$ if $v_y+1=0$ (modulo $H$) and $g_v=1$
     otherwise; define the explicit twisted sector witness $x^{(g,h)}$ by
     applying the per-site corner-difference map
-    $(p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$ to the sitewise
+    \[ (p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1}) \]
+    to the sitewise
     twisted tuple $(1,h_v,g_{v-(0,1)},1)$ at each $v\in V$ (whose seam entries
     differ across the two ends of a seam bond rather than coming from a
     globally shared edge coloring).
@@ -201,9 +218,12 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 
 \begin{proof}\leanok
     \uses{def:peps_qd_torus_holonomy,lem:peps_torus_parallel_section}
-    When $A_v(x)=1$ everywhere, the identity
-    $\beta_{v+(1,0)}(x)\alpha_v(x)=\alpha_{v+(0,1)}(x)\beta_v(x)$ is
-    algebraically equivalent to $B_v(x)=1$. Shifting the column transport
+    When $A_v(x)=1$ everywhere, the square
+    \begin{tnmath}
+        \[ \diagram{ W_{v+(0,1)} & W_{v+(1,1)} \\ W_v & W_{v+(1,0)} \\ \alpha_v : below \wire W_v, W_{v+(1,0)} \\ \beta_v : left \wire W_v, W_{v+(0,1)} \\
+            \alpha_{v+(0,1)} : above \wire W_{v+(0,1)}, W_{v+(1,1)} \\ \beta_{v+(1,0)} : right \wire W_{v+(1,0)}, W_{v+(1,1)} } \]
+    \end{tnmath}
+    commutes if and only if $B_v(x)=1$. Shifting the column transport
     across all $W$ columns by Lemma~\ref{lem:peps_torus_parallel_section}
     conjugates $H_{\rm vert}(x)$ by $H_{\rm horiz}(x)$, giving commutation of
     $H_{\rm vert}(x)^{-1}$ and $H_{\rm horiz}(x)$. Under $\Gamma_u$, both
@@ -227,6 +247,7 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 \begin{lemma}[Closure-sector amplitude identity]%
     \label{lem:peps_qd_closure_sector_formula}
     \lean{TNLean.PEPS.torusBondNetwork_rightRegularMatrix,
+        TNLean.PEPS.torusBondNetwork_rightRegularMatrix_closure,
         TNLean.PEPS.quantumDoubleKSectorVector,
         TNLean.PEPS.torusGClosure_quantumDoubleKTensor_eq}
     \leanok
@@ -266,6 +287,7 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
         TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_sectorVector,
         TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_commutingClosure,
         TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian,
+        TNLean.PEPS.zeroSpace_quantumDoubleKInteraction_ne_bot,
         TNLean.PEPS.isFrustrationFree_quantumDoubleKInteraction,
         TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian_of_commGroup}
     \leanok
@@ -376,7 +398,7 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \lean{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence,
         TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}
     \leanok
-    \uses{thm:peps_qd_parent_comparison,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, for
     every two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$, their
     unit-norm normalizations $\psi/\|\psi\|$ and $\phi/\|\phi\|$ (equivalently,
@@ -391,10 +413,160 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     By Theorem~\ref{thm:peps_qd_parent_comparison},
-    $\ker H_{\rm QD}^{\rm fin}$ equals the canonical left-regular parent
-    Hamiltonian kernel of the $G$-isometric tensor $K^{\rm L}$. Applying
-    Lemmas~\ref{thm:peps_parent_ground_state_local_equivalence} and
-    \ref{thm:peps_parent_ground_state_density} yields both conclusions directly.
+    $\ker H_{\rm QD}^{\rm fin}$ is the ground space of the plaquette parent
+    Hamiltonian of the $G$-isometric tensor $K^{\rm L}$. Applying
+    Theorems~\ref{thm:peps_torus_ground_state_local_equivalence} and
+    \ref{thm:peps_torus_topological_entropy} yields both conclusions directly.
+\end{proof}
+
+\paragraph{Stability under local perturbations.}
+For $x\in V$ and $r\in\N$ let $\Lambda_x(r)$ be the box of radius $r$ about $x$, the set of the
+sites $y\in V$ both of whose coordinates differ from those of $x$ by the residue of an integer of
+absolute value at most $r$. For a region $B\subseteq V$ let $P_B$ be the orthogonal projection onto
+the vectors annihilated by all terms of (\ref{eq:qd_lattice_hamiltonian}) with support in $B$. The
+quantum double models are error-correcting codes for every finite group
+\cite{CuiEtAl2020}, and this makes the ground state degeneracy and the gap stable under local
+perturbations by the theorem of Bravyi, Hastings and Michalakis
+\cite{BravyiHastingsMichalakis2010}.
+
+\begin{theorem}[Local topological quantum order]%
+    \label{thm:peps_qd_local_order}
+    \lean{TNLean.PEPS.exists_compression_quantumDoubleKInteraction,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteHolonomy_eq_one_iff}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian,def:peps_qd_torus_holonomy}
+    Let $G$ be a finite group, let $2r+6\le\min(W,H)$, and let $B\subseteq V$ contain
+    $\Lambda_x(r+2)$. For every operator $O$ supported on $\Lambda_x(r)$ there is $z\in\C$ with
+    $P_BOP_B=zP_B$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_lattice_kernel_iff,lem:peps_qd_lattice_holonomy_covariance}
+    Let $F$ be the set of the configurations $\sigma$ with $A_v(\sigma)=1$ for $v\in B$ and
+    $B_v(\sigma)=1$ for the plaquettes in $B$, and let $\Gamma_B\subseteq G^E$ be the group of the
+    $u$ that are trivial outside the bonds in $B$. As in
+    Lemma~\ref{lem:peps_qd_lattice_kernel_iff}, the vectors in the range of $P_B$ vanish off $F$ and
+    are invariant under $\Gamma_B$, and $F$ is invariant under $\Gamma_B$. Put $A=\Lambda_x(r)$. It
+    suffices to prove the following two facts for $\sigma,\tau\in F$.
+    \begin{enumerate}
+        \item If $\sigma=\tau$ outside $A$, then $\tau=\Gamma_u\sigma$ for some $u\in\Gamma_B$
+              such that $\Gamma_u$ changes no configuration outside $A$.
+        \item There is $u\in\Gamma_B$ with $\Gamma_u\sigma=\tau$ on $A$.
+    \end{enumerate}
+    Indeed, for $\psi,\phi$ in the range of $P_B$ the matrix element
+    $\langle\psi,O\phi\rangle$ is a sum over pairs $\sigma,\tau\in F$ that agree outside $A$. By~(1)
+    and the invariance of $\phi$ one may replace $\phi(\tau)$ by $\phi(\sigma)$, and the remaining sum
+    of the matrix elements of $O$ over $\tau$ depends only on the restriction of $\sigma$ to $A$.
+    Since $\overline{\psi}\phi$ is invariant, this sum may be averaged over $\Gamma_B$, and by~(2)
+    the average does not depend on $\sigma$.
+
+    The transports (\ref{eq:qd_torus_transports}) of a configuration in $F$ form a flat connection
+    on the box $\Lambda_x(r+2)$, because at a site $v$ with $A_{v+(0,1)}=1$ the condition $B_v=1$
+    says that the two paths around the plaquette have the same transport. On a box that does not
+    wrap around the torus, two flat connections differ by a gauge transformation
+    $g:V\to G$. If the two connections agree outside a smaller box, choose $g$ trivial at one site
+    outside it; the sites outside the smaller box are connected by paths along which the two
+    transports agree, so $g$ is trivial there, and it extends by one to the whole torus. Such a
+    $g$ gives the colors of the bonds: the west bond of $v$ gets the color $g_v$, and the north bond
+    the color $d_v(\tau)^{-1}g_vd_v(\sigma)$. By flatness at $v$ this change of colors carries the
+    four spins of $\sigma$ at $v$ to those of $\tau$.
+
+    For (2), restrict the colors to the bonds that meet $A$. For (1), the transports of $\sigma$ and
+    $\tau$ agree at the edges that do not meet $A$, so $g$ is trivial outside
+    $\Lambda_x(r+1)$. A site outside $A$ has a neighbour outside $\Lambda_x(r+1)$, and the
+    transports of $\sigma$ and $\tau$ along the edge between them agree or are determined by equal
+    spins, so $g$ is trivial at all sites outside $A$, and with it the colors of all bonds that meet
+    the complement of $A$.
+\end{proof}
+
+\begin{corollary}[Zero correlation length]%
+    \label{cor:peps_qd_zero_correlation_length}
+    \lean{TNLean.PEPS.quantumDoubleK_correlation_eq_mul}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian}
+    Let $2r+6\le\min(W,H)$ and let $\psi$ be a normalized vector annihilated by
+    (\ref{eq:qd_lattice_hamiltonian}). If $O$ is supported on $\Lambda_x(r)$ and $Y$ on a set that
+    does not meet $B=\Lambda_x(r+2)$, then
+    \begin{tnmath}
+        \begin{equation*} \tn[lattice, gap=1.2]{ : region, orange, label=none \on (4,3)..(5,4) \\ : region, gray, label=none \on (2,1)..(7,6) \\ : region, blue, label=none \on (9,2)..(10,5) \\ : site, dot, gray, label=none \for x=1..11, y=1..6 \\
+                "$O$" : orange \at (4.5,3.5) \\ "$B$" \at (2.5,5.5) \\ "$Y$" : blue \at (9.5,3.5) }
+            \qquad \langle\psi,OY\psi\rangle=\langle\psi,O\psi\rangle\langle\psi,Y\psi\rangle . \end{equation*}
+    \end{tnmath}
+    So these models have zero correlation length
+    \cite[Section~II.E]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_local_order}
+    One has $P_B\psi=\psi$, and $P_B$ commutes with $Y$. By
+    Theorem~\ref{thm:peps_qd_local_order} there is $z$ with $P_BOP_B=zP_B$, so
+    $\langle\psi,OY\psi\rangle=\langle\psi,P_BOP_BY\psi\rangle=z\langle\psi,Y\psi\rangle$. For $Y=1$
+    this gives $z=\langle\psi,O\psi\rangle$.
+\end{proof}
+
+\begin{lemma}[Uniform locality]%
+    \label{lem:peps_qd_uniformly_local}
+    \lean{TNLean.PEPS.isUniformlyLocal_quantumDoubleKInteraction,
+        TNLean.PEPS.torusBox_id_subset_graphBall}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian}
+    Join two sites of $V$ if they lie in a common box of radius one about one of them, so that the
+    boxes are the balls of this graph. Every term of
+    (\ref{eq:qd_lattice_hamiltonian}) is supported on at most $9$ sites at mutual distance at most
+    one, the norms of the terms at a site add up to at most $36$, and at most $4(d+1)^2$ sites are at
+    distance $d$ from a given site. These constants depend neither on $W$ and $H$ nor on $G$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_lattice_hamiltonian_commute}
+    The support of a term lies in the box of radius one about each of its sites, and this box has at
+    most $9$ sites. A term is determined by its base point and by one of four types, so at most
+    $4\cdot9$ terms contain a given site, and each is a projection. The box of radius $d$ has
+    at most $(2d+1)^2$ sites.
+\end{proof}
+
+\begin{theorem}[Stability of the quantum double models]%
+    \label{thm:peps_qd_stability}
+    \lean{TNLean.PEPS.exists_quantumDoubleK_stability,
+        TNLean.PEPS.exists_quantumDoubleK_stability_eigenvalues,
+        TNLean.PEPS.isHermitian_quantumDoubleKHamiltonian}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian,def:peps_pair_conjugacy}
+    \cite{BravyiHastingsMichalakis2010}. Let $\kappa\in\N$, let $f:\N\to[0,\infty)$ decay faster
+    than every power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$, and let
+    $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, $L_0\in\N$ and a function $\varepsilon$ that
+    decays faster than every power, with $\lvert\varepsilon(L)\rvert\le Ce^{-cL^\beta}$ for some
+    $C,c>0$ if $f(r)\le C_fe^{-c_fr^\alpha}$ for some $C_f,c_f>0$, such that the following holds for
+    every finite group $G$, every $L\ge L_0$ and all periods $L\le W,H\le\kappa L$. Let
+    $Y=\sum_{x\in V}\sum_{r<N}Y_{x,r}$, where $Y_{x,r}$ is a Hermitian operator supported on
+    $\Lambda_x(r)$ with $\lVert Y_{x,r}\rVert\le Jf(r)$ and $0\le J\le J_0$. Then there is $e\in\R$
+    such that $H_{\rm QD}+Y$ has exactly $\lvert\mathcal K_G\rvert$ eigenvalues in
+    $[e-\varepsilon(L),e+\varepsilon(L)]$, counted with multiplicity, all its other eigenvalues are at
+    least $e+\frac12$, and the eigenvalues in decreasing order satisfy, for all $i$,
+    \begin{align*}
+        \lvert\lambda_i(H_{\rm QD}+Y)-e-\lambda_i(H_{\rm QD})\rvert
+        \le c_1J\lambda_i(H_{\rm QD})+\varepsilon(L).
+    \end{align*}
+    For the projection $P$ onto the span of the eigenvectors of the $\lvert\mathcal K_G\rvert$ lowest
+    eigenvalues,
+    \begin{align*}
+        \operatorname{tr}P                & =\lvert\mathcal K_G\rvert,\qquad
+        \lVert(H_{\rm QD}+Y-e)P\rVert\le\varepsilon(L), \\
+        \bigl(e+\tfrac12\bigr)(1-P) & \le(H_{\rm QD}+Y)(1-P).
+    \end{align*}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_local_order,lem:peps_qd_uniformly_local,thm:peps_qd_torus_kernel,lem:peps_qd_lattice_hamiltonian_commute}
+    The terms of $H_{\rm QD}$ are commuting projections with a common kernel vector. Let
+    $M=\lfloor L/4\rfloor$ and $L\ge12$. Then $2M+6\le L$ and
+    $\lvert V\rvert=WH\le16\kappa^2(M+1)^2$, and by
+    Theorem~\ref{thm:peps_qd_local_order} the ground states of a ball of radius $r+l$ cannot be
+    distinguished on the ball of radius $r$ for $r\le M$ and $l\ge2$. With the constants of
+    Lemma~\ref{lem:peps_qd_uniformly_local}, the stability theorem for commuting projections with
+    local topological quantum order applies up to the scale $M$. The trace of $P$ is the dimension of
+    $\ker H_{\rm QD}$, which is $\lvert\mathcal K_G\rvert$ by
+    Theorem~\ref{thm:peps_qd_torus_kernel}.
 \end{proof}

@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
+import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Time reversal makes the anomaly of a group of matrix product operators real
@@ -84,15 +87,6 @@ private theorem evalWord_append_singleton (K : MPTensor α (Fin D)) (u : List α
     Kraus.evalWord K (u ++ [a]) = Kraus.evalWord K u * K a := by
   rw [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
 
-/-- Word evaluation commutes with entrywise complex conjugation of the letters. -/
-private theorem evalWord_map_starRingEnd (K : MPTensor α (Fin D)) (w : List α) :
-    Kraus.evalWord (fun i ↦ (K i).map (starRingEnd ℂ)) w =
-      (Kraus.evalWord K w).map (starRingEnd ℂ) := by
-  induction w with
-  | nil => simp
-  | cons i w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, Matrix.map_mul]
-
 section IsReduction
 
 open MPTensor.IsReduction
@@ -128,8 +122,8 @@ theorem _root_.MPTensor.IsReduction.map_starRingEnd (h : IsReduction B A V W) :
       (V.map (starRingEnd ℂ)) (W.map (starRingEnd ℂ)) := by
   refine ⟨by rw [← Matrix.map_mul, h.mul_eq_one, Matrix.map_one _ (map_zero _) (map_one _)],
     fun w ↦ ?_⟩
-  rw [evalWord_map_starRingEnd, evalWord_map_starRingEnd, ← Matrix.map_mul, ← Matrix.map_mul,
-    h.evalWord]
+  change _ * Kraus.evalWord (mapStar B) w * _ = Kraus.evalWord (mapStar A) w
+  rw [evalWord_mapStar, evalWord_mapStar, ← Matrix.map_mul, ← Matrix.map_mul, h.evalWord]
 
 /-- A reduction with target letters `A' = Q A Q⁻¹` gives a reduction onto `A`. -/
 theorem _root_.MPTensor.IsReduction.target_gauge {A' : MPTensor α (Fin D')} {V : Matrix (Fin D')
@@ -186,7 +180,9 @@ theorem _root_.MPTensor.IsDressedProportional.map_starRingEnd (h : IsDressedProp
       (Y.map (starRingEnd ℂ)) (starRingEnd ℂ z) := by
   obtain ⟨N, h⟩ := h
   refine ⟨N, fun w hw ↦ ?_⟩
-  rw [evalWord_map_starRingEnd, ← Matrix.map_mul, ← Matrix.map_mul, h w hw]
+  change X.map _ * Kraus.evalWord (mapStar B) w =
+    starRingEnd ℂ z • (Y.map _ * Kraus.evalWord (mapStar B) w)
+  rw [evalWord_mapStar, ← Matrix.map_mul, ← Matrix.map_mul, h w hw]
   ext p q
   simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
 
@@ -228,35 +224,41 @@ theorem mpo_timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (T : MPOTensor d D) (N
     Matrix.conjTranspose_piKronecker]
   rfl
 
+/-- The letters of a physical twist are linear combinations of the letters of the original
+tensor, with the coefficients `u_{ik} v_{jl}` of `u ⊗ v` on the pair alphabet. -/
+theorem pairTwist_eq_sum_smul (u v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) :
+    pairTwist u v M = fun p ↦ ∑ q : Fin d × Fin d, (u p.1 q.1 * v p.2 q.2) • M q := by
+  funext ⟨i, j⟩
+  rw [Fintype.sum_prod_type]
+  simp only [pairTwist, Finset.smul_sum, smul_smul]
+
 /-- The letters of the time-reversed tensor are linear combinations of the conjugated letters,
 with the coefficients `v_{ik} (v_{jl})^*` of `v ⊗ v^*` on the pair alphabet. -/
 theorem timeReversal_eq_sum_smul (v : Matrix (Fin d) (Fin d) ℂ) (T : MPOTensor d D) :
     timeReversal v T = fun p ↦ ∑ q : Fin d × Fin d,
       (v p.1 q.1 * starRingEnd ℂ (v p.2 q.2)) • (T q).map (starRingEnd ℂ) := by
-  funext ⟨i, j⟩
-  rw [Fintype.sum_prod_type]
-  simp only [timeReversal, pairTwist, Matrix.map_apply, Finset.smul_sum, smul_smul]
+  exact pairTwist_eq_sum_smul _ _ _
 
-/-- **Time reversal commutes with stacking.** For a unitary `v`, the time-reversed tensor of
-the stacked product of two tensors is the stacked product of their time-reversed tensors:
-`𝒯(O_1 O_2)𝒯⁻¹ = (𝒯 O_1 𝒯⁻¹)(𝒯 O_2 𝒯⁻¹)` at the level of tensors. -/
-theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v = 1)
+/-- **A unitary change of physical basis commutes with stacking**: for a unitary `u`, the
+stacked product of `u M u^†` and `u N u^†` is `u (M N) u^†`, at the level of tensors. -/
+theorem mulTensor_pairTwist_map_star {u : Matrix (Fin d) (Fin d) ℂ} (hu : star u * u = 1)
     (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    mulTensor (timeReversal v M) (timeReversal v N) = timeReversal v (mulTensor M N) := by
-  have hδ : ∀ b c, ∑ k, starRingEnd ℂ (v k b) * v k c = if b = c then 1 else 0 := by
+    mulTensor (pairTwist u (u.map (starRingEnd ℂ)) M) (pairTwist u (u.map (starRingEnd ℂ)) N) =
+      pairTwist u (u.map (starRingEnd ℂ)) (mulTensor M N) := by
+  have hδ : ∀ b c, ∑ k, starRingEnd ℂ (u k b) * u k c = if b = c then 1 else 0 := by
     intro b c
-    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hv b) c
+    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hu b) c
   funext ⟨i, j⟩
   ext r s
-  simp only [timeReversal, pairTwist, mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
+  simp only [pairTwist, mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
     Matrix.smul_apply, Matrix.map_apply, Matrix.kroneckerMap_apply, smul_eq_mul,
-    Finset.mul_sum, Finset.sum_mul, map_sum, map_mul]
+    Finset.mul_sum, Finset.sum_mul]
   have key : ∀ (a b c e : Fin d) (X Y : ℂ),
-      ∑ k, v i a * (starRingEnd ℂ (v k b) * X) * (v k c * (starRingEnd ℂ (v j e) * Y)) =
-        if c = b then v i a * (starRingEnd ℂ (v j e) * (X * Y)) else 0 := by
+      ∑ k, u i a * (starRingEnd ℂ (u k b) * X) * (u k c * (starRingEnd ℂ (u j e) * Y)) =
+        if c = b then u i a * (starRingEnd ℂ (u j e) * (X * Y)) else 0 := by
     intro a b c e X Y
-    calc _ = (∑ k, starRingEnd ℂ (v k b) * v k c) *
-          (v i a * (starRingEnd ℂ (v j e) * (X * Y))) := by
+    calc _ = (∑ k, starRingEnd ℂ (u k b) * u k c) *
+          (u i a * (starRingEnd ℂ (u j e) * (X * Y))) := by
           rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ ↦ by ring
       _ = _ := by rw [hδ]; split_ifs with h₁ h₂ h₂ <;> simp_all
   conv_lhs =>
@@ -269,6 +271,17 @@ theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v
     rw [Finset.sum_comm]
   simp only [key, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   exact Fintype.sum_reverse_three _
+
+/-- **Time reversal commutes with stacking.** For a unitary `v`, the time-reversed tensor of
+the stacked product of two tensors is the stacked product of their time-reversed tensors:
+`𝒯(O_1 O_2)𝒯⁻¹ = (𝒯 O_1 𝒯⁻¹)(𝒯 O_2 𝒯⁻¹)` at the level of tensors. -/
+theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v = 1)
+    (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
+    mulTensor (timeReversal v M) (timeReversal v N) = timeReversal v (mulTensor M N) := by
+  refine (mulTensor_pairTwist_map_star hv _ _).trans (congrArg (pairTwist v _) ?_)
+  funext ⟨i, j⟩
+  ext r s
+  simp [mulTensor_apply, Matrix.sum_apply]
 
 end MPOTensor
 
@@ -365,16 +378,10 @@ theorem mulTensor_mul_bondKron_of_intertwine {A A' : MPOTensor d m} {B B' : MPOT
   rw [bondKron, ← Matrix.mul_assoc, mulTensor_mul_kronId_of_intertwine B' hA, Matrix.mul_assoc,
     mulTensor_mul_idKron_of_intertwine A hB, ← Matrix.mul_assoc]
 
-private theorem pequiv_toMatrix_map_starRingEnd {α β : Type*} [DecidableEq β]
-    (f : α ≃ β) : f.toPEquiv.toMatrix.map (starRingEnd ℂ) = f.toPEquiv.toMatrix := by
-  ext p q
-  simp only [Matrix.map_apply, PEquiv.toMatrix_apply]
-  split_ifs <;> simp
-
 /-- The inverse bond associator is a real permutation matrix. -/
 theorem mulTensorAssocInvMatrix_map_starRingEnd (a b c : ℕ) :
     (mulTensorAssocInvMatrix a b c).map (starRingEnd ℂ) = mulTensorAssocInvMatrix a b c :=
-  pequiv_toMatrix_map_starRingEnd _
+  PEquiv.map_toMatrix _ _
 
 /-! ### Fusion tensors along exact bond gauges -/
 
@@ -393,7 +400,7 @@ omit [Group G] in
 /-- Bond identifications are real permutation matrices. -/
 theorem castMat_map_starRingEnd {a b : G} (e : a = b) :
     (F.castMat e).map (starRingEnd ℂ) = F.castMat e :=
-  pequiv_toMatrix_map_starRingEnd _
+  PEquiv.map_toMatrix _ _
 
 omit [Group G] in
 /-- A family of square bond matrices commutes with bond identifications. -/

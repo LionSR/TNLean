@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Flux.TorusGaugedRouteStep
-public import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
 public import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
-public import TNLean.PEPS.Injectivity.Flux.TorusActualPlaquetteVacancy
+public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
+import TNLean.PEPS.Injectivity.Flux.TorusActualPlaquetteVacancy
 
 /-!
 # Actual four-direction elementary flux operations
@@ -34,7 +35,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (3 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

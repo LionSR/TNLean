@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.GroupTheory.Perm.Basic
-public import TNLean.Algebra.GInjective
-public import TNLean.MPS.Tensor.Defs
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.Tactic.Continuity
+public import TNLean.MPS.Tensor
 
 /-!
 # G-injectivity of matrix product state tensors

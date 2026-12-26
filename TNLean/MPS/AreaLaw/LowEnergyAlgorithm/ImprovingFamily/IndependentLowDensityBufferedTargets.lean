@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.Parameter.SpectralWindowPrecision
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import Mathlib.Algebra.Order.Floor.Semiring
-public import Mathlib.Tactic.GCongr
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+import QICLean.Analysis.Parameter.SpectralWindowPrecision
+import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Buffered original low-energy targets at an independent clipping threshold
@@ -58,6 +58,47 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- Low-energy spaces of a five-region chain cut at `a + 1`, `a + 2 * ell`, `b + 1`, `b + 2 * ell`
+and of its clipping at `t` above the regional minima. The regional sums have attained minima `e` at
+a common unit vector, `E0 ∈ [0, 4]` is the attained minimum of the centred Hamiltonian, the clipped
+Hamiltonian has norm at most `M`, and for `3 w ≤ eta ≤ etaLD` its spaces below `E0 + eta - 2 w` and
+`E0 + eta - w` bracket those of the original below `E0 + eta - 3 w` and `E0 + eta` up to `delta`.
+ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041. -/
+abbrev HasBufferedLowEnergyTargets {L q : ℕ} (a b ell : ℕ) (t etaLD w delta M : ℝ)
+    (Φ : ManyBody.BondInteraction L q) : Prop :=
+  let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
+  let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
+    ∑ i ∈ Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
+  let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
+    (fun i ↦ i.val + 1 ∈
+      ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
+  let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ Cross, Φ.term i
+  let K : Finset (Fin 5) := {0, 2, 4}
+  let B : ℝ → (Fin 5 → ℝ) → Finset (Fin 5) →
+      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun t e T ↦
+    (∑ j, ((if j ∈ T then
+      cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
+        (e j : ℂ) • 1)) + Y
+  ∃ (e : Fin 5 → ℝ) (E0 : ℝ) (x z : (Fin L → Fin q) → ℂ)
+    (hO : (B t e ∅).IsHermitian) (hC : (B t e K).IsHermitian),
+    star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
+    (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
+    B t e ∅ = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 ∧
+    star z ⬝ᵥ z = 1 ∧ B t e ∅ *ᵥ z = (E0 : ℂ) • z ∧
+    (B t e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
+    ‖B t e K‖ ≤ M ∧
+    ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
+    let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
+      (E0 + eta - 2 * w)
+    let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
+      (E0 + eta - w)
+    lower ≤ higher ∧
+    Submodule.IsCloseTo delta
+      (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) higher ∧
+    Submodule.IsCloseTo delta lower
+      (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w))
+
 /-- Actual buffered targets at an arbitrary nonnegative error under a common
 explicit scalar residual budget. All spectral and ground data are derived
 from the physical terms. The scalar hypotheses are discharged in the
@@ -75,62 +116,21 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
     (hab : a + 2 * ell ≤ b) (hbL : b + 2 * ell ≤ L - 1)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ Cross, Φ.term i
-    let K : Finset (Fin 5) := {0, 2, 4}
-    let B : ℝ → (Fin 5 → ℝ) → Finset (Fin 5) →
-        Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun t e T ↦
-      (∑ j, ((if j ∈ T then
-        cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-          (e j : ℂ) • 1)) + Y
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ) (x z : (Fin L → Fin q) → ℂ)
-      (hO : (B t e ∅).IsHermitian) (hC : (B t e K).IsHermitian),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      B t e ∅ = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 ∧
-      star z ⬝ᵥ z = 1 ∧ B t e ∅ *ᵥ z = (E0 : ℂ) • z ∧
-      (B t e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
-      ‖B t e K‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
-      let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - 2 * w)
-      let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - w)
-      lower ≤ higher ∧
-      Submodule.IsCloseTo delta
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) higher ∧
-      Submodule.IsCloseTo delta lower
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) := by
+    HasBufferedLowEnergyTargets a b ell t etaLD w delta (3 * t + 4 * (ell : ℝ)) Φ := by
   classical
+  unfold HasBufferedLowEnergyTargets
   intro k A Cross Y K B
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hres⟩ :=
-    exists_five_region_independent_truncation_residual L q a b ell t
-      (by omega) hell ht (hab.trans (Nat.le_succ b))
-      (hbL.trans (Nat.sub_le L 1)) Φ h0 h1
-  have hpos (T : Finset (Fin 5)) : (B t e T).PosSemidef :=
-    (Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
-      A e t T
-      (fun j ↦ (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian)
-      (fun j ↦ Matrix.le_iff.mpr (hlo j)) x hx ht).1.add
-      (show Y.PosSemidef from Matrix.nonneg_iff_posSemidef.mp
-        (Finset.sum_nonneg fun i _ ↦ h0 i))
+    hE0, hE04, hnorm, hpos, -, hres⟩ :=
+    exists_five_region_independent_truncation_residual L q (a + 1) (a + 2 * ell) (b + 1)
+      (b + 2 * ell) ell t (by omega) hell ht (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega) Φ h0 h1
   refine ⟨e, E0, x, z, (hpos ∅).isHermitian, (hpos K).isHermitian,
     hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, ?_⟩
   intro eta hbuffer hetaLD lower higher
-  have heigen (T : Finset (Fin 5)) (j : Fin L → Fin q) :
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (B t e T)
-          ((hpos T).isHermitian.eigenvectorBasis j) =
-        ((hpos T).isHermitian.eigenvalues j : ℂ) •
-          (hpos T).isHermitian.eigenvectorBasis j :=
-    (hpos T).isHermitian.toEuclideanCLM_eigenvectorBasis j
+  have heigen (T : Finset (Fin 5)) :=
+    Matrix.IsHermitian.toEuclideanCLM_eigenvectorBasis (hpos T).isHermitian
   have hresBound (T : Finset (Fin 5)) (c : ℝ) (hc : 0 ≤ c) (hce : c ≤ etaLD) :
       ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
           (B t e ∅ - B t e K)).domRestrict
@@ -219,20 +219,6 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
     (by linarith only [hw])
   exact ⟨hnest, hupperClose, hlowerClose⟩
 
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-open Matrix
-
 /-- Actual buffered targets at an arbitrary nonnegative error under a common
 explicit scalar residual budget. All spectral and ground data are derived
 from the physical terms. The scalar hypotheses are discharged in the
@@ -250,99 +236,11 @@ theorem exists_five_region_low_energy_targets_of_residual_budget_at_error
     (hab : a + 2 * ell ≤ b) (hbL : b + 2 * ell ≤ L - 1)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ Cross, Φ.term i
-    let K : Finset (Fin 5) := {0, 2, 4}
-    let B : ℝ → (Fin 5 → ℝ) → Finset (Fin 5) →
-        Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun t e T ↦
-      (∑ j, ((if j ∈ T then
-        cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-          (e j : ℂ) • 1)) + Y
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ) (x z : (Fin L → Fin q) → ℂ)
-      (hO : (B (ell : ℝ) e ∅).IsHermitian) (hC : (B (ell : ℝ) e K).IsHermitian),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      B (ell : ℝ) e ∅ = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 ∧
-      star z ⬝ᵥ z = 1 ∧ B (ell : ℝ) e ∅ *ᵥ z = (E0 : ℂ) • z ∧
-      (B (ell : ℝ) e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
-      ‖B (ell : ℝ) e K‖ ≤ 7 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
-      let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - 2 * w)
-      let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - w)
-      lower ≤ higher ∧
-      Submodule.IsCloseTo delta
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) higher ∧
-      Submodule.IsCloseTo delta lower
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) := by
-  intro k A Cross Y K B
-  obtain ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz,
-    hE0low, hE0, hE04, hnorm, htargets⟩ :=
-    exists_five_region_independent_low_energy_targets_of_residual_budget_at_error
-      L q a b ell (ell : ℝ) etaLD w delta (Nat.cast_nonneg ell) hw hdelta
-      hcut hxi1 hsmall hq hell hab hbL Φ h0 h1
-  exact ⟨e, E0, x, z, hO, hC, hxunit, hx, hlo, hcenter, hzunit, hz,
-    hE0low, hE0, hE04, by linarith only [hnorm], by convert htargets using 0⟩
-
-/-- Actual buffered targets for a five-region Hamiltonian under a common
-explicit scalar residual budget. All spectral and ground data are derived
-from the physical terms. The scalar hypotheses are discharged in the
-fixed-bandwidth family theorem. This supports ALVV, arXiv:1602.08828v2,
-Theorem `t:aisgapless`, lines 1027–1041. -/
-theorem exists_five_region_low_energy_targets_of_residual_budget
-    (L q a b ell : ℕ) (etaLD w : ℝ)
-    (hw : 0 < w)
-    (hcut : 19 + etaLD ≤ (ell : ℝ))
-    (hxi1 : (288 * Real.exp (11 / 8)) *
-      Real.exp (-((ell : ℝ) - etaLD) / 8) ≤ 1)
-    (hsmall : 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
-      Real.exp (-((ell : ℝ) - etaLD) / 8)) ≤ (1 / 200) * w ^ 2)
-    (hq : 2 ≤ q) (hell : 1 ≤ ell)
-    (hab : a + 2 * ell ≤ b) (hbL : b + 2 * ell ≤ L - 1)
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ Cross, Φ.term i
-    let K : Finset (Fin 5) := {0, 2, 4}
-    let B : ℝ → (Fin 5 → ℝ) → Finset (Fin 5) →
-        Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun t e T ↦
-      (∑ j, ((if j ∈ T then
-        cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-          (e j : ℂ) • 1)) + Y
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ) (x z : (Fin L → Fin q) → ℂ)
-      (hO : (B (ell : ℝ) e ∅).IsHermitian) (hC : (B (ell : ℝ) e K).IsHermitian),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      B (ell : ℝ) e ∅ = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 ∧
-      star z ⬝ᵥ z = 1 ∧ B (ell : ℝ) e ∅ *ᵥ z = (E0 : ℂ) • z ∧
-      (B (ell : ℝ) e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
-      ‖B (ell : ℝ) e K‖ ≤ 7 * (ell : ℝ) ∧
-      ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
-      let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - 2 * w)
-      let higher := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
-        (E0 + eta - w)
-      lower ≤ higher ∧
-      Submodule.IsCloseTo (1 / 200)
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) higher ∧
-      Submodule.IsCloseTo (1 / 200) lower
-        (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) := by
-  exact exists_five_region_low_energy_targets_of_residual_budget_at_error
-    L q a b ell etaLD w (1 / 200) hw (by norm_num) hcut hxi1 hsmall
-    hq hell hab hbL Φ h0 h1
+    HasBufferedLowEnergyTargets a b ell (ell : ℝ) etaLD w delta (7 * (ell : ℝ)) Φ := by
+  have h := exists_five_region_independent_low_energy_targets_of_residual_budget_at_error
+    L q a b ell (ell : ℝ) etaLD w delta (Nat.cast_nonneg ell) hw hdelta
+    hcut hxi1 hsmall hq hell hab hbL Φ h0 h1
+  rwa [show 3 * (ell : ℝ) + 4 * ell = 7 * ell by ring] at h
 
 end TNLean.MPS.AreaLaw
 

@@ -6,7 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Ising anyon chain: the sigma operator on the constant closed path
@@ -56,7 +59,7 @@ theorem isingSigma_eq_smul_single (h h' : Fin 10) :
     isingSigma (h, h') = zsqrt2ToComplex (isingSigmaCoefZ h h') •
       Matrix.single (isingSigmaRow h h') (isingSigmaCol h h') 1 := by
   ext a b
-  simp only [isingSigma, isingSigmaZ_eq_smul_single h h', complexOfZsqrt2_apply,
+  simp only [isingSigma, isingSigmaZ_eq_smul_single h h', Matrix.complexOfRing_apply,
     Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
   split_ifs <;> simp
 

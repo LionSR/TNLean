@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TorusSweptPatchEndpointGeometry
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # An actual endpoint route surrounding the other flux endpoint
@@ -21,7 +22,7 @@ arXiv:1001.3807, lines 2340–2423; no braid or movement identity is asserted.
 @[expose] public section
 
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

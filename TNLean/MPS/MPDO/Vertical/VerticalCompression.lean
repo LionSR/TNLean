@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.NormalCommutant
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
 public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Compressions of the vertically viewed tensor of a density operator
@@ -75,8 +79,9 @@ theorem compress [Fintype β] (h : IsVerticalCompression M T) {R : MPTensor (Fin
 operator is invariant on the other side as well.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1874--1887. -/
-theorem hasInvariantProjectorClosure [Fintype β] [DecidableEq β] (h : IsVerticalCompression M T)
+theorem hasInvariantProjectorClosure [Fintype β] (h : IsVerticalCompression M T)
     (hC : M.IsCanonicalForm) (hM : IsMPDO M) : HasInvariantProjectorClosure T := by
+  classical
   obtain ⟨V, a, ha, hV⟩ := h
   intro P hP hLeft v
   have hslice : ∀ {N : ℕ} (σ τ : Fin N → α), P * (Vᴴ * firstSiteSlice M σ τ * V) =
@@ -87,8 +92,9 @@ theorem hasInvariantProjectorClosure [Fintype β] [DecidableEq β] (h : IsVertic
     (Λ₂ := compressLM P P ∘ₗ compressLM Vᴴ V) (fun N _ σ τ ↦ by
       simpa [Matrix.conjTranspose_mul, hP.1.eq, hM.conjTranspose_firstSiteSlice, Matrix.mul_assoc]
         using congrArg Matrix.conjTranspose (hslice τ σ)) v
-  refine smul_right_injective _ ha.ne' ?_
-  simpa [hV] using h
+  simp only [LinearMap.comp_apply, compressLM_apply, hV, Matrix.one_mul, Matrix.smul_mul,
+    Matrix.mul_smul] at h
+  exact smul_right_injective _ ha.ne' h
 
 /-- A vertical compression of a density operator has no nontrivial periodic vectors.
 
@@ -192,7 +198,7 @@ private theorem exists_unitary_aux (hC : M.IsCanonicalForm) {n : ℕ}
   have hXX : (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) * (X : Matrix (Fin n) (Fin n) ℂ) = 1 := X.inv_mul
   have hXne : (X : Matrix (Fin n) (Fin n) ℂ) ≠ 0 := fun h0 ↦ by simp [h0] at hXX
   have htrace : ∀ T, ((X : Matrix (Fin n) (Fin n) ℂ) * T * (↑X⁻¹ : Matrix _ _ ℂ)).trace =
-    T.trace := Kraus.trace_conj_eq X
+    T.trace := Matrix.trace_units_conj X
   generalize (X : Matrix (Fin n) (Fin n) ℂ) = Y at hX hXX hXne htrace
   generalize (↑X⁻¹ : Matrix (Fin n) (Fin n) ℂ) = Z at hX hXX htrace
   have hsliceA : ∀ {N : ℕ} (σ τ : Fin N → α), Λ (firstSiteSlice M σ τ) = letterSlice M A σ τ :=
@@ -285,8 +291,8 @@ theorem CPSVVerticalDecomposition.isVerticalCompression_tensor [DecidableEq α]
   obtain ⟨W, hiso, horth, hrec⟩ := dec.exists_sectors
   let p : (k : Fin dec.labelCount) × Fin (dec.multiplicity k) := ⟨k, 0, dec.multiplicity_pos k⟩
   refine ⟨W p, _, dec.weight_pos p.1 p.2, fun v ↦ ?_⟩
-  rw [hrec, Matrix.mul_sum, Matrix.sum_mul, Finset.sum_eq_single p (fun q _ hq ↦ by
-    simp only [← Matrix.mul_assoc, horth p q hq.symm, Matrix.zero_mul]) (by simp)]
+  rw [hrec, Matrix.mul_sum, Matrix.sum_mul, Fintype.sum_eq_single p (fun q hq ↦ by
+    simp only [← Matrix.mul_assoc, horth p q hq.symm, Matrix.zero_mul])]
   simp only [← Matrix.mul_assoc, hiso, Matrix.one_mul]
   rw [Matrix.mul_assoc, hiso, Matrix.mul_one]
 

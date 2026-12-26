@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 
 /-!
 # Right multiplication on shared internal regular bonds

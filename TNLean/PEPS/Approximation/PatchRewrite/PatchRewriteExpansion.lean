@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.PatchRewrite
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Branches of a small-patch rewrite
@@ -441,7 +442,6 @@ for all large `L`.
 Polynomial-PEPS manuscript, `05-frames.tex`, lines 217–218 and 343–344. -/
 theorem rewrite_error_le_inv_pow_twenty {L : ℝ} (hL : 1 ≤ L) {c : ℕ}
     (hc : (c + 1 : ℝ) ≤ L ^ 10) : (L ^ 30)⁻¹ + c * (L ^ 60)⁻¹ ≤ (L ^ 20)⁻¹ := by
-  have hL0 : 0 < L := by linarith
   have h60 : (L ^ 60)⁻¹ ≤ (L ^ 30)⁻¹ :=
     inv_anti₀ (by positivity) (pow_le_pow_right₀ hL (by norm_num))
   calc (L ^ 30)⁻¹ + c * (L ^ 60)⁻¹ ≤ (L ^ 30)⁻¹ + c * (L ^ 30)⁻¹ := by gcongr

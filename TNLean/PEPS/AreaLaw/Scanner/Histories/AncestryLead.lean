@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Lead and deterministic time windows of charge ancestries
@@ -137,7 +138,6 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
     intro he
     subst events
     simp only [ancestryFront, List.length_nil, Nat.cast_zero, mul_zero, add_zero] at hd
-    have hD : (0 : ℤ) ≤ S.D := by positivity
     omega
   obtain ⟨e₀, es, he⟩ := List.exists_cons_of_ne_nil hne
   subst events
@@ -152,7 +152,6 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
     · subst e; exact le_rfl
     · exact (List.pairwise_cons.mp (h.ordered S)).1 e he |>.le
   have hs := S.front_speed g r (e₀.1 + 1) k side hn (Nat.succ_le_of_lt ht₀)
-  have hD : (0 : ℤ) ≤ S.D := by positivity
   have hnZ : (0 : ℤ) < S.n := by exact_mod_cast hn
   have hoZ : (e₀.1 : ℤ) ≤ e.1 := by exact_mod_cast horder
   have hdelta : S.front g r k side - S.front g r (e₀.1 + 1) side ≤

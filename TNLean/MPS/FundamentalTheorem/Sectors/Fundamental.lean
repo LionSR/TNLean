@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The Fundamental Theorem with unitary similarities
@@ -59,11 +65,10 @@ private lemma exists_unitary_conj_of_conj
         (cast (congr_arg (fun n => MPTensor α (Fin n)) h) (P.basis j)) i *
         (U : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ) := by
   have : NeZero (Q.basisDim k) := ⟨(hQ.basis_dim_pos k).ne'⟩
-  obtain ⟨U, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
+  obtain ⟨U, -, -, -, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
     X ζ (Complex.ne_zero_of_norm_eq_one hζ) hX
     ((leftCanonical_cast_dim h (P.basis j)).2 (hP.basis_left_canonical j))
     (hQ.basis_left_canonical k)
-    ((isIrreducibleFamily_cast_dim h (P.basis j)).2 (hP.basis_irreducible j))
     (hQ.basis_irreducible k)
   exact ⟨U, hU⟩
 
@@ -73,7 +78,10 @@ private lemma exists_unitary_conj_of_conj
 If `P` and `Q` generate eventually proportional nonzero matrix product vectors, their basis tensors
 are matched by a bijection, unit phases and unitary similarities. The vectors of matched basis
 tensors differ by the powers of the phase, and the coefficients of matched sectors agree up to
-these powers and one scalar `c N` common to all sectors. -/
+these powers and one scalar `c N` common to all sectors.
+
+arXiv:2011.12127, line 1905, normalizes `∑ i, A i * (A i)ᴴ = 1` instead of `∑ i, (A i)ᴴ * A i = 1`.
+Transposing all matrices exchanges the two and reverses the chain, so the statements agree. -/
 theorem fundamentalTheorem_proportional_canonicalForm_unitary
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
     (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :

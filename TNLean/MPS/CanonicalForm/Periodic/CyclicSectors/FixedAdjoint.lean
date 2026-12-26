@@ -5,21 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.Peripheral.Irreducible.LetterShift
-public import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
-public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.Semigroup.CPClosure
-public import QICLean.Algebra.Hermitian.CornerCompression
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Cyclic-sector decompositions from fixed adjoint projections
@@ -34,7 +24,6 @@ the adjoint transfer map.
 * `orbitSumProjection`
 * `exists_compressedTensor_of_supported_projection_with_letter_and_isometry`
 * `commutes_letters_of_adjoint_fixed_projection`
-* `exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry`
 * `offDiag_shift_of_adjoint_cyclic_shift`
 * `eq_sum_offDiag_of_adjoint_cyclic_shift`
 * `offDiag_shift_evalWord_of_adjoint_cyclic_shift`
@@ -42,10 +31,6 @@ the adjoint transfer map.
   projection word lemmas for cyclic-sector decompositions.
 * `MPSTensor.exists_blockDecomp_of_commuting_projections_with_letter_and_isometry`: cyclic-sector
   decompositions from commuting projections.
-* `pairwise_mul_zero_of_orthogonalProjection_sum_one`,
-  `TNLean.MPS.CanonicalForm.preservesCorner_of_adjoint_fixed_projection`: sector irreducibility:
-  projection orthogonality and
-  corner preservation.
 
 ## References
 
@@ -375,46 +360,6 @@ theorem commutes_letters_of_adjoint_fixed_projection
   rw [hKFix] at hComm
   simpa [K] using hComm
 
-/-- Adjoint-fixed projections give compressed blocks, corner-letter identities, and support
-isometries realizing the compression maps. -/
-theorem exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
-    {m : ℕ}
-    (A : MPTensor α (Fin D))
-    (P : Fin m → MatrixAlg D)
-    (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hFix : ∀ k : Fin m,
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P k) :
-    ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
-      (φ : (k : Fin m) →
-        Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
-      (V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ),
-      (∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV A (toTensorFromBlocks (α := α) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
-      (∀ k (N : ℕ) (σ : Fin N → α),
-        mpv (blocks k) σ = (P k * Kraus.evalWord A (List.ofFn σ)).trace) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := α) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := α) (n := Fin D)
-            (fun i => (P k * A i)ᴴ) ((φ k X).val)) ∧
-      (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
-      (∀ k (i : α), (φ k (blocks k i)).val = P k * A i * P k) ∧
-      (∀ k, (V k)ᴴ * V k = 1) ∧
-      (∀ k, V k * (V k)ᴴ = P k) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k X).val = V k * X * (V k)ᴴ) := by
-  have hComm : ∀ k : Fin m, ∀ i : α, P k * A i = A i * P k := by
-    intro k i
-    exact commutes_letters_of_adjoint_fixed_projection
-        (A := A) hLeft (hP := hPproj k) (hFix := hFix k) i
-  exact exists_blockDecomp_of_commuting_projections_with_letter_and_isometry
-    A P hPproj hPsum hLeft hComm
-
 end FixedAdjointProjection
 
 section CyclicShiftOffDiagonal
@@ -533,82 +478,3 @@ end CyclicShiftOffDiagonal
 end MPSTensor
 
 end FixedAdjoint
-
-section ProjectionOrtho
-
-/-!
-## Sector irreducibility: projection orthogonality and corner preservation
-
-This file contains the general linear-algebra input for the
-sector-irreducibility development. It proves pairwise orthogonality for
-orthogonal projections summing to `1`, and it shows that an adjoint-fixed
-orthogonal projection for a trace-preserving tensor yields an invariant corner
-algebra.
-
-### Main statements
-
-* `pairwise_mul_zero_of_orthogonalProjection_sum_one` — orthogonal projections
-  summing to `1` are pairwise orthogonal.
-* `TNLean.MPS.CanonicalForm.preservesCorner_of_adjoint_fixed_projection` — an adjoint-fixed
-  orthogonal
-  projection yields a preserved corner algebra.
-
-### Tags
-
-matrix product states, orthogonal projections, invariant corners
--/
-
-open Matrix Finset Complex
-
-/-! ### Orthogonal-projection pairwise orthogonality -/
-
-variable {D m : ℕ}
-
-/-! ### Corner preservation from adjoint fixed projections -/
-
-variable {α : Type*} [Fintype α]
-
-/-- If an orthogonal projection `P` is fixed by the adjoint transfer map
-`T†(·) = ∑ᵢ Aᵢ† · Aᵢ` of a TP tensor, then `T†` preserves the corner
-algebra `P · M_D(ℂ) · P`.
-
-The proof derives `[P, Aᵢ] = 0` from
-`MPSTensor.commutes_letters_of_adjoint_fixed_projection`, then threads the
-idempotent relation `P² = P` through the corner sandwich. -/
-theorem TNLean.MPS.CanonicalForm.preservesCorner_of_adjoint_fixed_projection
-    (A : MPTensor α (Fin D))
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    {P : MatrixAlg D}
-    (hP : IsOrthogonalProjection P)
-    (hFix : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) P = P) :
-    PreservesCorner P (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
-  have hComm : ∀ i : α, P * A i = A i * P :=
-    MPSTensor.commutes_letters_of_adjoint_fixed_projection (A := A) hTP (hP := hP) hFix
-  have hCommAdj : ∀ i : α, P * (A i)ᴴ = (A i)ᴴ * P := by
-    intro i
-    have h := congrArg Matrix.conjTranspose (hComm i)
-    simpa [Matrix.conjTranspose_mul, hP.1.eq] using h.symm
-  intro X
-  simp only [Kraus.transferMap_apply, Finset.mul_sum, Finset.sum_mul,
-    Matrix.conjTranspose_conjTranspose]
-  refine Finset.sum_congr rfl ?_
-  intro i _
-  calc
-    P * ((A i)ᴴ * (P * X * P) * A i) * P
-        = (P * (A i)ᴴ) * (P * X * P) * (A i * P) := by
-            simp only [Matrix.mul_assoc]
-    _ = ((A i)ᴴ * P) * (P * X * P) * (P * A i) := by
-          rw [hCommAdj i, ← hComm i]
-    _ = (A i)ᴴ * ((P * P) * X * P) * (P * A i) := by
-          simp only [Matrix.mul_assoc]
-    _ = (A i)ᴴ * (P * X * P) * (P * A i) := by
-          simp only [Matrix.mul_assoc, hP.2]
-    _ = (A i)ᴴ * (P * X * P) * A i := by
-          calc
-            (A i)ᴴ * (P * X * P) * (P * A i)
-                = (A i)ᴴ * ((P * X * P) * P) * A i := by
-                    simp only [Matrix.mul_assoc]
-            _ = (A i)ᴴ * (P * X * P) * A i := by
-                    simp only [Matrix.mul_assoc, hP.2]
-
-end ProjectionOrtho

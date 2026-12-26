@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicGap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
-public import QICLean.Spectral.Gap.IsometricConjugationGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodicGap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The actual joint periodic parent at the second endpoint
@@ -49,7 +52,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_physicalReindex_conj
     Matrix.toEuclideanLin (translationInvariant N h').hamiltonian =
       (physicalReindexLinearIsometryEquiv e N).toLinearEquiv.conj
         (Matrix.toEuclideanLin (translationInvariant N h).hamiltonian) := by
-  simp only [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum]
   exact Fintype.sum_congr _ _ fun i ↦
     toEuclideanLin_translationInvariant_term_physicalReindex_conj e hh i
 

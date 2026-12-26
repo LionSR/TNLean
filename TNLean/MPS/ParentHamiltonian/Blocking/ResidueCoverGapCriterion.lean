@@ -5,20 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import Mathlib.Combinatorics.Matroid.Init
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Extending an aligned open gap to all residues
@@ -65,9 +63,8 @@ eigenvalue is `0` or at least the gap. Source: Nachtergaele, arXiv:cond-mat/9410
 Lemma commutation (ii), and equations (3.12)--(3.16). -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_over_residues
     (A : MPTensor α (Fin D)) (R W m : ℕ) (hm : 0 < m) :
-    ∃ η : ℝ, 0 < η ∧ ∀ r < m, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (W + r)).hamiltonian) μ →
-        μ = 0 ∨ (η : ℂ) ≤ μ := by
+    ∃ η : ℝ, 0 < η ∧ ∀ r < m, HasGapAboveKernel
+      (parentChainInteraction A R (W + r)).hamiltonian η := by
   classical
   let : NeZero m := ⟨Nat.ne_of_gt hm⟩
   choose δ hδ hGap using fun r : Fin m =>
@@ -86,11 +83,9 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii),
 (3.12)--(3.16). -/
 theorem hamiltonian_parentChainInteraction_gap_all_large_of_residue_gaps
     (A : MPTensor α (Fin D)) {R m M K₀ : ℕ} (hm : 0 < m) {δ : ℝ}
-    (hGap : ∀ K ≥ K₀, ∀ r < m, ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction A R (K * m + M * m + r)).hamiltonian) μ → μ = 0 ∨ (δ : ℂ) ≤ μ) :
-    ∀ N, (K₀ + M) * m ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+    (hGap : ∀ K ≥ K₀, ∀ r < m, HasGapAboveKernel
+      (parentChainInteraction A R (K * m + M * m + r)).hamiltonian δ) :
+    ∀ N, (K₀ + M) * m ≤ N → HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ := by
   intro N hN
   have hquot : K₀ + M ≤ N / m := (Nat.le_div_iff_mul_le hm).mpr hN
   have hEq : (N / m - M) * m + M * m + N % m = N := by
@@ -125,17 +120,15 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_cover_defec
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
           ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     {γ : ℝ} (hγ : 0 < γ)
-    (hLeft : ∀ K ≥ K₀, ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      (parentChainInteraction A R (K * m + M * m)).hamiltonian) μ → μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (hLeft : ∀ K ≥ K₀, HasGapAboveKernel (parentChainInteraction A R (K * m + M * m)).hamiltonian γ)
     (hDefect : ∀ K ≥ K₀, ∀ r < m,
       ‖((groundSpace A (K * m + M * m + r)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES A (K * m + M * m) r).range.starProjection.comp
           (reassocTailBoundaryMapES A (K * m) (M * m) r).range.starProjection‖ ≤
         (1 / 2 : ℝ)) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ K ≥ K₀, ∀ r < m, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (K * m + M * m + r)).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ K ≥ K₀, ∀ r < m, HasGapAboveKernel
+      (parentChainInteraction A R (K * m + M * m + r)).hamiltonian δ := by
   obtain ⟨η, hη, hRight⟩ :=
     exists_pos_hamiltonian_parentChainInteraction_gap_over_residues A R (M * m) m hm
   refine ⟨min γ η / 16, div_pos (lt_min hγ hη) (by norm_num),
@@ -145,7 +138,8 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_cover_defec
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_left γ η)
       (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A (hLeft K hK))
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right γ η)
-      (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A hR (by omega)
+      (hamiltonian_restrict_chainTranslates_gap_of_local_gap
+        (posSemidef_toMatrix'_parentInteraction A R) hR (by omega)
         (by omega) le_rfl (hRight r hr))
   · rw [hKernel _ (by omega),
       ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A
@@ -215,9 +209,7 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_resi
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
           ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     {γ : ℝ} (hγ : 0 < γ)
-    (hAligned : ∀ n ≥ N₀, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (n * L)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (hAligned : ∀ n ≥ N₀, HasGapAboveKernel (parentChainInteraction A R (n * L)).hamiltonian γ)
     (hDefect : ∀ K r : ℕ → ℕ, Tendsto (fun M =>
       ‖((groundSpace A (K M * L + M * L + r M)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection -
@@ -225,9 +217,7 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_resi
           (reassocTailBoundaryMapES A (K M * L) (M * L) (r M)).range.starProjection‖)
       atTop (nhds 0)) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N,
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ := by
   let e (M : ℕ) (z : ℕ × ℕ) : ℝ :=
     ‖((groundSpace A (z.1 * L + M * L + z.2)).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection -
@@ -239,9 +229,8 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_resi
   obtain ⟨M, hM, hRM⟩ := (hUniform.and (eventually_ge_atTop (max R N₀))).exists
   have hRW : R ≤ M * L :=
     (le_max_left R N₀).trans (hRM.trans (Nat.le_mul_of_pos_right M hL))
-  have hLeft : ∀ K ≥ 0, ∀ μ : ℂ, Module.End.HasEigenvalue
-    (Matrix.toEuclideanLin (parentChainInteraction A R (K * L + M * L)).hamiltonian) μ →
-      μ = 0 ∨ (γ : ℂ) ≤ μ := by
+  have hLeft : ∀ K ≥ 0, HasGapAboveKernel
+    (parentChainInteraction A R (K * L + M * L)).hamiltonian γ := by
     intro K _
     rw [← Nat.add_mul]
     exact hAligned (K + M) (by omega)
@@ -250,9 +239,7 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_resi
       A hR hL hRW hKernel hγ hLeft (fun K _ r _ => hM (K, r))
   have hTail := hamiltonian_parentChainInteraction_gap_all_large_of_residue_gaps A hL hResidue
   exact Nat.exists_pos_forall_of_eventually
-    (P := fun N δ => ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ)
+    (P := fun N δ => HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ)
     (fun N δ η hle hgap => ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N => ManyBody.exists_pos_forall_hasEigenvalue
       (posSemidef_hamiltonian_parentChainInteraction A R N)) hδ hTail

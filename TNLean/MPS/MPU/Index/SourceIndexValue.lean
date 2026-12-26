@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.BlockingRanks
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+import TNLean.MPS.MPU.Index.BlockingRanks
 
 /-!
 # Source-index value of a specified MPU tensor
@@ -131,8 +133,6 @@ theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)
         =
       sourceIndexValue (U.blockOp k₀)
         := by
-  have hr : 0 < r[U.blockOp k] :=
-    Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd)
   have hℓ : 0 < ℓ[U.blockOp k] :=
     Nat.pos_of_mul_pos_left (hprod.symm ▸ Nat.pow_pos hd)
   have hr₀ : 0 < r[U.blockOp k₀] :=
@@ -231,7 +231,7 @@ $$
 This is the final arithmetic implication in arXiv:2502.20257, line 1547. The
 rank-product identity and vanishing of the source-index value are explicit
 hypotheses; no finite-order or blocking-independent index statement is asserted. -/
-theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero [Finite α]
+theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero
     (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U = 0) :
     r[U] = d ∧ ℓ[U] = d := by

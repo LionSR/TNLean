@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
-public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondRegionConstraint
-public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondState
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
+import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondRegionConstraint
+import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondState
 
 /-!
 # Uniqueness for covering parent regions of injective PEPS

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.TwoProjectionCompression
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Open-chain ground-projector geometry
@@ -86,7 +86,7 @@ ground spaces below with the corresponding open-parent Hamiltonian kernels,
 and \(0<K\) excludes the undersized volume with no nonwrapping window. See
 arXiv:cond-mat/9410110, equation `(En)` and the identity following condition C3
 in equation (2.4). -/
-noncomputable def openChainMartingaleDifferenceES [NeZero D]
+noncomputable def openChainMartingaleDifferenceES
     (A : MPTensor α (Fin D)) (K l : ℕ) :
     EuclideanSpace ℂ (Fin (K + l + 1) → α) →L[ℂ]
       EuclideanSpace ℂ (Fin (K + l + 1) → α) :=
@@ -157,12 +157,11 @@ G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n
  =G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}G_{\Lambda_n}
   -G_{\Lambda_{n+1}}.
 \]
-Here \(n=K+l\), \(n_l=l+1\), and \(0<K\), so every operator acts on the
-physical open chain in the Hilbert space of \(\Lambda_{n+1}\). The projector
-composition used in the proof is independent of block injectivity; the latter
-is needed only to identify the MPS spaces in `openChainMartingaleDifferenceES`
+Here \(n=K+l\) and \(n_l=l+1\), and every operator acts on the Hilbert space of
+\(\Lambda_{n+1}\). The identity needs no block injectivity; that condition and
+\(0<K\) serve only to identify the MPS spaces in `openChainMartingaleDifferenceES`
 with the physical open-parent ground spaces. -/
-theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
+theorem openChainTailGroundProjection_comp_martingaleDifference
     {A : MPTensor α (Fin D)} {K l : ℕ} :
     openChainTailGroundProjectionES A K (l + 1) ∘L
         openChainMartingaleDifferenceES A K l =

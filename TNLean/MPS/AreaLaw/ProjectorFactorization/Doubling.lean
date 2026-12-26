@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Algebra.Order.Field.GeomSum
-public import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # The doubling iteration of Hastings' area-law proof
@@ -173,7 +172,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
       have hcast : ((2 ^ (N + 1) * l₁ : ℕ) : ℝ) = 2 * ((2 ^ N * l₁ : ℕ) : ℝ) := by
         push_cast; ring
       have hle : ((2 ^ N * l₁ : ℕ) : ℝ) ≤ l₀ := by
-        have : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
         linarith
       have h2 : 2 ^ (N + 1) * l₁ = 2 * (2 ^ N * l₁) := by ring
       have hc := hclaim _ (hcast ▸ h)
@@ -194,7 +192,6 @@ theorem le_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
         push_cast; field_simp; ring
       rw [expand]; linarith
   refine (key N hN).trans ?_
-  have hm : (0 : ℝ) ≤ ((2 ^ N * l₁ : ℕ) : ℝ) := Nat.cast_nonneg _
   gcongr
   rw [Finset.sum_add_distrib]
   have h1 := sum_exp_le hξ' hC₁ hl₁ N

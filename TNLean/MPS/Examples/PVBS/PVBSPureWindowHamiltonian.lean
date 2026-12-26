@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
-public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Examples.PVBS.PVBS
+import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The pure one-particle projector on adjacent windows
@@ -144,7 +148,7 @@ theorem eq_zero_of_pvbsPureWindowHamiltonian_eq_zero
         (translationInvariant M (pvbsPureWindowInteraction q (N + 2))).hamiltonian ψ = 0) :
     ψ = 0 := by
   have : NeZero M := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum] at hzero
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum] at hzero
   have hterms := (WeightedPositiveKernel.apply_sum_eq_zero_iff
     (fun i : Fin M ↦ Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr

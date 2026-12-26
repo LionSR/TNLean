@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.SwapRouting
-public import TNLean.MPS.Tensor.VaryingBond.Staircase
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.Circuit.Compile.SwapRouting
+import TNLean.MPS.Tensor.VaryingBond.Staircase
 
 /-!
 # The unitary of one block as a circuit of depth `O(q)`
@@ -134,7 +139,7 @@ theorem inputCfg_comp_routePerm (hd : 0 < d) {r₁ q : ℕ} (hq : 3 * r₁ ≤ q
   funext p
   have hτ := routePerm_apply (n := q) (a := q - (r₁ + r₁)) r₁ (by omega) (by omega) p
   simp only [Function.comp_apply, inputCfg, blockInputCfg, twoCfg]
-  set t := routePerm q (q - (r₁ + r₁)) r₁ p with ht
+  set t := routePerm q (q - (r₁ + r₁)) r₁ p
   by_cases h1 : p.val < r₁
   · rw [ite_eq_left h1] at hτ
     rw [dite_eq_left (by omega), dite_eq_left (by omega), dite_eq_left h1]

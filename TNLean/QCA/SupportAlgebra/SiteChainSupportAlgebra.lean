@@ -5,11 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
 public import QICLean.Algebra.StarSubalgebra.CommutingProduct
 public import QICLean.Algebra.StarSubalgebra.Equiv
-public import QICLean.Algebra.StarSubalgebra.Factor
 public import TNLean.QCA.SupportAlgebra.ChainPairGeometry
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import TNLean.QCA.Automorphism.FiniteLocalRestriction
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
+import QICLean.Algebra.StarSubalgebra.Factor
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import Mathlib.Analysis.CStarAlgebra.Hom
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Site-dependent QCA support algebras, factor classification, and adjacent generation
@@ -552,7 +559,7 @@ theorem exists_supportAlgebra_matrixSizes
 /-! ### Both adjacent-generation equalities and matrix-size identities -/
 
 private noncomputable def localAlgebraMatrixEquiv (X : ℤ → Type*) [∀ y, Fintype (X y)]
-    [∀ y, DecidableEq (X y)] (Λ : Finset ℤ) :
+   (Λ : Finset ℤ) :
     LocalAlgebra X Λ ≃⋆ₐ[ℂ]
       Matrix (Fin (Fintype.card (ManyBody.RegionConfig X Λ)))
         (Fin (Fintype.card (ManyBody.RegionConfig X Λ))) ℂ :=

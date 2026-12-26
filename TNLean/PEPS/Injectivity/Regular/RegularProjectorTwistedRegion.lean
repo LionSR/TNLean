@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.DependentProducts
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import QICLean.Algebra.Combinatorics.DependentProducts
 
 /-!
 # Canonical projector coordinates for actual twisted regular regions
@@ -218,7 +217,7 @@ theorem regularProjectorTwistedRegionMatrix_apply (R : Finset V) (u : Edge Γ �
 
 variable {d : ℕ}
 
-omit [Fintype V] [DecidableEq G] in
+omit [Fintype V] [DecidableEq G] [Group G] in
 /-- Encoding the group labels does not alter the prescribed boundary condition. -/
 theorem regionIncidentBoundaryLabel_regularGroup_iff
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)

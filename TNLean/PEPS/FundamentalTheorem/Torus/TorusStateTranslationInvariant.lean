@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import Mathlib.Basic.Complex.Basic
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 
 /-!
 # Translation-invariant torus states have orientation-uniform bond dimensions
@@ -45,7 +46,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A torus PEPS represents a translation-invariant state when every state

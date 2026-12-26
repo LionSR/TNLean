@@ -5,16 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 public import TNLean.QCA.State.BlockingStateTransport
-public import TNLean.QCA.QuasiLocal.BlockingTranslation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import QICLean.Kraus.BlockedConfiguration
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.QCA.QuasiLocal.BlockingTranslation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 
 /-!
 # Local expectations of periodic ground-state components
@@ -118,10 +121,8 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
           (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-            ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-                _).symm.toLinearMap)) ∧
+          (∀ N, groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N =
+            groundSpace (toTensorFromBlocks (fun _ => 1) B) N) ∧
           let ω := fun j => quasiLocalBlockingFunctional α L
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)

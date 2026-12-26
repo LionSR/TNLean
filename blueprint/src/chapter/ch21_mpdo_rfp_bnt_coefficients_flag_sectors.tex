@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{\widehat M_f,\widehat M_{f'},\widehat M_g,\widehat M_{\bar g}}{mpo, red, bond[red]} % elements of the algebra
+    \tndeclare{\widehat M_0,\widehat M_1}{mpo, red, physical[red]}   % the same tensors in the vertical direction
+    \tndeclare{\widetilde M}{mpo, gray}
+    \tndeclare{U}{gate, violet, down[red]}
+    \tndeclare{U^\dagger}{gate, violet, up[red]}
+\end{tntensors}
+
 \begin{lemma}[Two-label structure coefficients whose length dependence survives positive rescaling]%
     \label{thm:mpdo_twisted_dimer_two_label_rescaling_stable}
     \lean{MPOTensor.TwistedDimer.IsSameChannel}
@@ -27,17 +36,10 @@
     $g=f+f'$ and $\beta^L$ otherwise. These coefficients are not length
     independent. For every pair of positive rescalings $(s_0,s_1)$,
     replacing $\chi_{ff'g}$ by $(s_fs_{f'}/s_g)\chi_{ff'g}$ still gives
-    coefficients that are not length independent. Unlike the
-    one-label families of
-    Lemmas~\ref{thm:mpdo_length_dependent_rfp_example} and
-    \ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence}, the
-    obstruction here is not a diagonal matrix with two distinct entries but
-    the inconsistency of the equations
-    $s_fs_{f'}\chi_{ff'g}=s_g$ over the eight triples of labels.
-    This statement concerns the coefficients alone.
-    Lemma~\ref{thm:mpdo_twisted_dimer_flag_sector_product_law} identifies
-    them as the structure coefficients for the closed operators of the flag
-    sectors of the twisted quantum dimer.
+    coefficients that are not length independent: the equations
+    $s_fs_{f'}\chi_{ff'g}=s_g$ for the eight triples of labels are
+    inconsistent. These are the structure coefficients of the twisted quantum dimer
+    (Lemma~\ref{thm:mpdo_twisted_dimer_flag_sector_product_law}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_bnt_label_coefficient_family,def:mpdo_bnt_label_length_independent}
@@ -81,14 +83,9 @@
     The entry of this matrix between the qubit configurations $(l,r)$ and
     $(l',r')$ is $\mu^{-1}$ times the bond-matrix entry of the twisted
     dimer at the physical indices $((l,r,f),(l',r',f))$ carrying the common
-    flag value $f$. The horizontal blocks of
-    Definition~\ref{def:mpdo_twisted_dimer_tensor} and the two vertical flag
-    sectors are all matrix-unit tensors of this form, differing only in their
-    one-site coefficients. The closed operators $O_L(\widehat M_f)$ on a ring
-    of $L$ sites give the operators indexed by these two labels in
-    Definition~\ref{def:mpdo_bnt_label_operator_family}. Their
-    basis-of-normal-tensors properties are proved below, rather than assumed in
-    this definition. This tensor is motivated by the question of
+    flag value $f$. The closed operators $O_L(\widehat M_f)$ on a ring
+    of $L$ sites are the operators indexed by these two labels in
+    Definition~\ref{def:mpdo_bnt_label_operator_family}; see
     \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
@@ -124,21 +121,15 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_flag_sectors}
-    A matrix unit multiplied on the left by a tensor matrix is a matrix unit
-    or zero according to whether the right bits of that matrix match the row
-    of the unit. The open-chain formula follows by induction on the length
-    of the words, as for the twisted dimer itself in
-    Lemma~\ref{thm:mpdo_twisted_dimer_ismpdo}. Taking the trace imposes the
-    cyclic bond match. For a flag sector, the coefficient at a bond pair is
-    the one-site weight of the first index when the block labels agree and
-    zero otherwise. Thus the product of coefficients along the ring is the
-    product of the weights of the first word if the two label strings agree,
-    and zero otherwise.
+    A product of matrix units is a matrix unit
+    or zero according to whether the inner indices match, and the trace imposes the
+    cyclic match. In a flag sector the coefficient at a bond pair is
+    the one-site weight of the first index if the block labels agree and
+    zero otherwise.
 \end{proof}
 
 \begin{lemma}[Product law for the closed operators of the flag sectors]%
     \label{thm:mpdo_twisted_dimer_flag_sector_product_law}
-    \lean{MPOTensor.TwistedDimer.tau_mul_self}
     \lean{MPOTensor.TwistedDimer.tau_add}
     \lean{MPOTensor.TwistedDimer.Cmat_eq_signs}
     \lean{MPOTensor.TwistedDimer.Cc}
@@ -155,85 +146,26 @@
     \leanok
     \uses{def:mpdo_twisted_dimer_flag_sectors,def:mpdo_bnt_label_same_length_product_form,thm:mpdo_twisted_dimer_two_label_rescaling_stable}
     For every positive length $L$ and all flag values $f,f'\in\{0,1\}$, the
-    closed operators of the two rescaled flag sectors satisfy
-    \begin{align}
-        O_L(\widehat M_f)\,O_L(\widehat M_{f'})
-         & =\alpha^L\,O_L(\widehat M_{f+f'})
-        +\beta^L\,O_L(\widehat M_{f+f'+1}),
-        \notag
-    \end{align}
-    Drawing each sector with its matrix index horizontal, as in the diagram
-    for Definition~\ref{def:mpdo_bnt_label_same_length_product_form}, the
-    product law reads, with $g=f+f'$ and $\bar g=f+f'+1$,
-    \begin{center}
-        % Formula: O_L(\widehat M_f)O_L(\widehat M_{f'})
-        % =alpha^L O_L(\widehat M_{f+f'})+beta^L O_L(\widehat M_{f+f'+1}),
-        % the display above; the product law of arXiv:1606.00608,
-        % Theorem 4.14(ii), lines 972--985, for the flag sectors.
-        % Ink-to-index map: every box is a rescaled flag sector read
-        % vertically, with its matrix index (the two-qubit space of L and R)
-        % running horizontally; the north legs a_r and south legs b_r are
-        % horizontal bond indices of the twisted dimer.  Upper ring f, lower
-        % ring f', right rings g=f+f' and \bar g=f+f'+1, labels added modulo two.
-        % Contraction set: each ring closes its own matrix indices; on the
-        % left, the vertical wire at each site is the operator product.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=3 | physical-down=3) for every term.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-            \tn[skin=mpo, size=l, name=a1, ports={90:physical:$a_1$,
-                        270:physical, 180:virtual, 0:virtual}]{\widehat M_f} &
-            \tn[skin=mpo, size=l, name=a2, ports={90:physical:$a_2$,
-                        270:physical, 180:virtual, 0:virtual}]{\widehat M_f} &
-            \tn[skin=dots, name=ad, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, size=l, name=aL, ports={90:physical:$a_L$,
-                        270:physical, 180:virtual, 0:virtual}]{\widehat M_f} \\
-            \tn[skin=mpo, size=l, name=b1, ports={90:physical,
-                        270:physical:$b_1$, 180:virtual, 0:virtual}]{\widehat M_{f'}} &
-            \tn[skin=mpo, size=l, name=b2, ports={90:physical,
-                        270:physical:$b_2$, 180:virtual, 0:virtual}]{\widehat M_{f'}} &
-            \tn[skin=dots, name=bd, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, size=l, name=bL, ports={90:physical,
-                        270:physical:$b_L$, 180:virtual, 0:virtual}]{\widehat M_{f'}}
-            \tnwire{a1.0}{a2.180} \tnwire{a2.0}{ad.180} \tnwire{ad.0}{aL.180}
-            \tnwire{b1.0}{b2.180} \tnwire{b2.0}{bd.180} \tnwire{bd.0}{bL.180}
-            \tnwire{a1.270}{b1.90} \tnwire{a2.270}{b2.90}
-            \tnwire{aL.270}{bL.90}
-        \end{tenkz}
-        \\[2ex]
-        $=\alpha^L$\quad
-        \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_1$, 270:physical:$b_1$}]{\widehat M_g} &
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_2$, 270:physical:$b_2$}]{\widehat M_g} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_L$, 270:physical:$b_L$}]{\widehat M_g}
-        \end{tenkz}
-        \quad$+\,\beta^L$\quad
-        \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_1$, 270:physical:$b_1$}]{\widehat M_{\bar g}} &
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_2$, 270:physical:$b_2$}]{\widehat M_{\bar g}} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, size=l,
-                ports={90:physical:$a_L$, 270:physical:$b_L$}]{\widehat M_{\bar g}}
-        \end{tenkz}
-    \end{center}
+    closed operators of the two rescaled flag sectors satisfy, with $g=f+f'$ and $\bar g=f+f'+1$,
+    \begin{tnmath}
+        \begin{align*}
+             & \tn[trace]{ \widehat M_f : up=a_1 & \widehat M_f : up=a_2 & \cdots & \widehat M_f : up=a_L \\
+                \widehat M_{f'} : down=b_1 & \widehat M_{f'} : down=b_2 & \cdots & \widehat M_{f'} : down=b_L } \\
+             & \quad = \alpha^L\;\tn[trace]{ \widehat M_g : up=a_1, down=b_1 & \widehat M_g : up=a_2, down=b_2 & \cdots
+                & \widehat M_g : up=a_L, down=b_L }
+            + \beta^L\;\tn[trace]{ \widehat M_{\bar g} : up=a_1, down=b_1 & \widehat M_{\bar g} : up=a_2, down=b_2 & \cdots
+                & \widehat M_{\bar g} : up=a_L, down=b_L }
+        \end{align*}
+    \end{tnmath}
     where $\alpha=\frac{7}{10}$, $\beta=\frac1{10}$, and the flag values are
-    added modulo two. Thus the operators of
-    Definition~\ref{def:mpdo_twisted_dimer_flag_sectors} satisfy the
+    added modulo two. This is the
     product law of
-    Definition~\ref{def:mpdo_bnt_label_same_length_product_form}, in the form
-    of \cite[Theorem~4.14(ii), lines~972--985]{Cirac2016MPDO_arXiv}, with the
+    Definition~\ref{def:mpdo_bnt_label_same_length_product_form}
+    \cite[Theorem~4.14(ii), lines~972--985]{Cirac2016MPDO_arXiv} with the
     structure coefficients of
     Lemma~\ref{thm:mpdo_twisted_dimer_two_label_rescaling_stable}.
-    These coefficients depend on $L$, and no positive rescaling of the two
-    sectors makes them length independent. This product law alone does not
-    identify the sectors as a basis of normal tensors; that property is
-    established below.
+    They depend on $L$, and no positive rescaling of the two
+    sectors makes them length independent.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_twisted_dimer_flag_sector_operators,
@@ -257,8 +189,6 @@
     shifts the label to $g+1$. With $x/(2\mu)=\frac{7}{10}$ and
     $y/(2\mu)=\frac1{10}$, the two summands are $\alpha^L$ and $\beta^L$ times
     the entries of $O_L(\widehat M_{f+f'})$ and $O_L(\widehat M_{f+f'+1})$.
-    These are precisely the coefficients for $g=f+f'$ and $g=f+f'+1$ in
-    Lemma~\ref{thm:mpdo_twisted_dimer_two_label_rescaling_stable}.
 \end{proof}
 
 \begin{lemma}[Horizontal canonical form of the twisted quantum dimer]%
@@ -341,10 +271,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_trace_loop_chain}
-    The physical-trace transfer of the blocking is the sum over all
-    length-$L$ configurations of the diagonal word evaluations, which is the
-    $L$-th power of the one-site loop by
-    Lemma~\ref{lem:mpdo_trace_loop_chain}.
+    This is Lemma~\ref{lem:mpdo_trace_loop_chain}.
 \end{proof}
 
 \begin{lemma}[The twisted quantum dimer is not simple]%
@@ -431,61 +358,19 @@
     of the two flag subspaces, each isomorphic to $\C^4$.
     Writing $\widetilde M_{ab}$ for the matrices in the vertical direction,
     we have $UU^\dagger=U^\dagger U=\Id$ and, for every horizontal bond pair
-    $(a,b)$,
-    \begin{align}
-        U\,\widetilde M_{ab}\,U^\dagger
-         & =\mu\,\widehat M_0^{ab}\oplus\mu\,\widehat M_1^{ab},
-        \notag                                                              \\
-        \widetilde M_{ab}
-         & =U^\dagger(\mu\,\widehat M_0^{ab}\oplus\mu\,\widehat M_1^{ab})U.
-        \notag
-    \end{align}
-    The first identity is the vertical decomposition drawn in
-    \cite[Proposition~4.13, lines~945--959]{Cirac2016MPDO_arXiv}:
-    \begin{tenkzequation}
-        % Formula: U \widetilde M_{ab} U^dagger
-        % = mu \widehat M_0^{ab} (+) mu \widehat M_1^{ab}, the first display
-        % above; source arXiv:1606.00608, Proposition 4.13, eq. (UMU),
-        % lines 945--959 (figure MPDO_UMU), with the one-site
-        % multiplicities equal to one.
-        % Ink-to-index map: the middle box on the left is the twisted dimer
-        % with west leg a and east leg b, the horizontal bond pair; its
-        % vertical legs are the eight-dimensional physical space, which U and
-        % U^dagger map onto the direct sum of the two flag subspaces.  On the
-        % right each box is a rescaled flag sector on its four-dimensional
-        % space, with the same open legs a and b.
-        % Contraction set: on the left, the two vertical wires are the
-        % products U \widetilde M_{ab} and \widetilde M_{ab} U^dagger; no
-        % index is contracted on the right.
-        % Boundary signature: (virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=1) for every term.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op,op}, cols=1, bonds=none]
-            \tn[skin=box, size=l, name=U,
-                ports={90:physical, 270:physical}]{U} \\
-            \tn[skin=mpo, size=l, name=M, ports={90:physical, 270:physical,
-                        180:virtual:$a$, 0:virtual:$b$}]{\widetilde M} \\
-            \tn[skin=box, size=l, name=Ud,
-                ports={90:physical, 270:physical}]{U^\dagger}
-            \tnwire{U.270}{M.90} \tnwire{M.270}{Ud.90}
-        \end{tenkz}
-        $ = \mu$
-        \begin{tenkz}[cols=1]
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical,
-                        180:virtual:$a$, 0:virtual:$b$}]{\widehat M_0}
-        \end{tenkz}
-        $ \oplus\,\mu$
-        \begin{tenkz}[cols=1]
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical,
-                        180:virtual:$a$, 0:virtual:$b$}]{\widehat M_1}
-        \end{tenkz}
-    \end{tenkzequation}
+    $(a,b)$~\cite[Proposition~4.13, lines~945--959]{Cirac2016MPDO_arXiv},
+    \begin{tnmath}
+        \[ \tn{ U \\ \widetilde M : left=a, right=b \\ U^\dagger } = \mu\;\tn{ \widehat M_0 : left=a, right=b }
+            \;\oplus\;\mu\;\tn{ \widehat M_1 : left=a, right=b },
+            \qquad\qquad
+            \tn{ \widetilde M : left=a, right=b } = \tn{ U^\dagger \\
+                \mu\widehat M_0\oplus\mu\widehat M_1 : mpo, red, physical[red], left=a, right=b \\ U }\,. \]
+    \end{tnmath}
     Each flag sector is injective at one site and left-canonical,
-    \begin{align}
-        \sum_{a,b}(\widehat M_f^{ab})^\dagger\widehat M_f^{ab}
-         & =\Id,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & \widehat M_f^\dagger : bond[ink], physical[red] & ) \\ & \widehat M_f : bond[ink], physical[red] & }
+            = \Id, \]
+    \end{tnmath}
     so it is a normal tensor in the sense of
     \cite[lines~231--235]{Cirac2016MPDO_arXiv}. At every positive length $N$,
     the matrix product vector of the vertically viewed tensor is
@@ -557,9 +442,6 @@
     decomposition of Lemma~\ref{thm:mpdo_twisted_dimer_vertical_cf} and
     the structure coefficients of
     Lemma~\ref{thm:mpdo_twisted_dimer_two_label_rescaling_stable}.
-    The two flag sectors form a basis of normal tensors of the vertically
-    viewed tensor by Lemma~\ref{thm:mpdo_twisted_dimer_vertical_cf}, as in
-    \cite[Proposition~4.13, lines~945--959]{Cirac2016MPDO_arXiv}.
     The positive diagonal matrices
     $\chi_{ff',f+f'}=\alpha$, $\chi_{ff',f+f'+1}=\beta$ give
     $c^{(L)}_{ff'g}=\tr(\chi_{ff'g}^L)$, and the closed operators satisfy
@@ -578,8 +460,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_twisted_dimer_vertical_cf,thm:mpdo_twisted_dimer_flag_sector_product_law}
-    The basis of normal tensors is that of
-    Lemma~\ref{thm:mpdo_twisted_dimer_vertical_cf}. The product law is
+    The product law is
     Lemma~\ref{thm:mpdo_twisted_dimer_flag_sector_product_law}.
     For each output label $g$, two pairs $(f,f')$ contribute $\alpha$ and
     two contribute $\beta$, so
@@ -605,10 +486,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The doubled-index reading gives $R^{pq}$ by definition. Expanding the
-    Kronecker-product definition of $R$ and using that the entries of the
-    four matrices $A^a$ are real gives
-    $R^{pq}=\frac{25}{32}u_{pq}v_{pq}^{\mathsf T}$.
+    Expand the Kronecker product; the entries of the $A^a$ are real.
 \end{proof}
 
 \begin{lemma}[Rank-one form of the dimer transfer map]
@@ -636,14 +514,9 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_bnt_label_rescaling_stable_doubled_letter_factorization}
-    By
-    Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_doubled_letter_factorization},
-    the doubled-index matrices are
-    $R^{pq}=\frac{25}{32}u_{pq}v_{pq}^{\mathsf T}$.
-    Substituting these factors into the transfer-map sum and summing over
-    the physical indices gives $\E_R(X)=\lambda(X)F$.
-    Substituting $X=F$ and evaluating the four diagonal entries gives
-    $\lambda(F)=337/512$.
+    Insert the factorization of
+    Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_doubled_letter_factorization} into the
+    transfer map and sum over the physical indices. Then set $X=F$.
 \end{proof}
 
 \begin{lemma}[One-site transfer quasi-idempotence of the dimer tensor]
@@ -659,10 +532,5 @@
 \begin{proof}\leanok
     \uses{lem:mpdo_bnt_label_rescaling_stable_transfer_rank_one}
     By Lemma~\ref{lem:mpdo_bnt_label_rescaling_stable_transfer_rank_one},
-    \begin{align}
-        \E_R(\E_R(X))
-         & =\lambda(X)\lambda(F)F
-        =\frac{337}{512}\E_R(X).
-        \notag
-    \end{align}
+    $\E_R(\E_R(X))=\lambda(X)\lambda(F)F=\frac{337}{512}\E_R(X)$.
 \end{proof}

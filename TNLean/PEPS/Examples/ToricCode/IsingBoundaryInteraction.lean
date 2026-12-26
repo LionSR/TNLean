@@ -5,15 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 public import QICLean.ManyBody.Sites.BinarySpinParity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The four-spin term from an eliminated Ising spin

@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
-public import Mathlib.Data.Fin.VecNotation
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coordinates on the four native torus bonds
@@ -28,7 +27,7 @@ so the four native bonds are distinct; see
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 

@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Ambient square cells and their uniform local count
@@ -187,20 +184,6 @@ theorem exists_selectedIndices_of_cover {o : ℝ × ℝ} {q R r : ℝ}
     exact ⟨fun hi ↦ hi.2, fun hi ↦
       ⟨touches_mem_candidateIndices hq hcover hbound hi, hi⟩⟩
   · exact (Finset.card_filter_le _ _).trans (card_candidateIndices_le o q F N)
-
-/-- Scaling both the cover and mesh leaves the finite candidate bound unchanged. -/
-theorem touches_mem_candidateIndices_scaled {o : ℝ × ℝ} {d s R r : ℝ}
-    {A : Set (ℝ × ℝ)} {F : Finset (ℝ × ℝ)} {i : ℤ × ℤ}
-    (hd : 0 < d) (hs : 0 < s)
-    (hcover : ∀ x ∈ A, ∃ c ∈ F, dist x c ≤ R * s)
-    (hi : touches o (d * s) (r * s) A i) :
-    i ∈ candidateIndices o (d * s) F ⌈(R + r) / d⌉₊ := by
-  apply touches_mem_candidateIndices (mul_pos hd hs) hcover ?_ hi
-  have h := (div_le_iff₀ hd).mp (Nat.le_ceil ((R + r) / d))
-  calc
-    R * s + r * s = (R + r) * s := by ring
-    _ ≤ ((⌈(R + r) / d⌉₊ : ℝ) * d) * s := mul_le_mul_of_nonneg_right h hs.le
-    _ = (⌈(R + r) / d⌉₊ : ℝ) * (d * s) := by ring
 
 /-- A shape-independent cell count for a finitely covered scaled layer.
 The displayed bound depends on `F.card`, `R`, `r`, and `d`, and not on `s`. -/

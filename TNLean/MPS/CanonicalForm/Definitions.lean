@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # CPSV canonical forms and normal tensors
@@ -120,8 +116,7 @@ structure IsNormalTensor {α : Type u} {β : Type v} [Fintype α] [Fintype β] [
   /-- (ii-a) the associated CPM has spectral radius one, as required after the
   rescaling of arXiv:1606.00608, lines 224--225 and 233--235. -/
   spectral_radius_one :
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.mapLM A)) = 1
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1
   /-- (ii-b) the associated CPM has no unit-modulus eigenvalue other than one. -/
   primitive_transfer : _root_.IsPrimitive (Kraus.mapLM A)
 
@@ -428,7 +423,7 @@ noncomputable def CanonicalFormIIData.ofNormalLeftCanonical {α : Type*} [Fintyp
     MPSTensor.CanonicalFormIIData A := by
   have : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   classical
-  refine {
+  exact {
     r := 1
     dim := fun _ => D
     dim_pos := fun _ => NeZero.pos D
@@ -438,36 +433,10 @@ noncomputable def CanonicalFormIIData.ofNormalLeftCanonical {α : Type*} [Fintyp
     blocks_normal := fun _ => hNormal
     total_dim_le := by simp
     ambient_coisometry := MPSTensor.blockInclusion (fun _ : Fin 1 => D) 0
-    coisometric := ?_
-    reconstruct := ?_
+    coisometric := MPSTensor.blockInclusion_one_mul_conjTranspose D
+    reconstruct := MPSTensor.eq_blockInclusion_one_compression A
     blocks_left_canonical := fun _ => hLeft
     blocks_fixed_point := fun _ => ⟨ρ, hρpd, hρdiag, hρfix⟩ }
-  · let V : Matrix (Fin (∑ _ : Fin 1, D)) (Fin D) ℂ :=
-      MPSTensor.blockInclusion (fun _ : Fin 1 => D) 0
-    have hV : (Vᴴ * V : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-      MPSTensor.blockInclusion_conjTranspose_mul_self _ _
-    have hcard : Fintype.card (Fin D) = Fintype.card (Fin (∑ _ : Fin 1, D)) := by simp
-    exact (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ
-      (A := (Vᴴ : Matrix (Fin D) (Fin (∑ _ : Fin 1, D)) ℂ))
-      (B := V) hcard).mp hV
-  · intro i
-    let V : Matrix (Fin (∑ _ : Fin 1, D)) (Fin D) ℂ :=
-      MPSTensor.blockInclusion (fun _ : Fin 1 => D) 0
-    have hV : (Vᴴ * V : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-      MPSTensor.blockInclusion_conjTranspose_mul_self _ _
-    have hmul := MPSTensor.toTensorFromBlocks_mul_blockInclusion
-      (fun _ : Fin 1 => (1 : ℂ)) (fun _ : Fin 1 => A) 0 i
-    have hmul' : MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
-        (fun _ : Fin 1 => A) i * V = V * A i := by
-      simpa only [one_smul] using hmul
-    calc
-      A i = (Vᴴ * V) * A i := by rw [hV, Matrix.one_mul]
-      _ = Vᴴ * (MPTensor.toTensorFromBlocks
-            (fun _ : Fin 1 => (1 : ℂ)) (fun _ : Fin 1 => A) i * V) := by
-              rw [hmul', Matrix.mul_assoc]
-      _ = (Vᴴ * MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
-            (fun _ : Fin 1 => A) i) * V :=
-              (Matrix.mul_assoc Vᴴ _ V).symm
 
 end MPSTensor
 

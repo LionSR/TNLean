@@ -7,10 +7,11 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 public import TNLean.PEPS.AreaLaw.Collar.Defs
 public import QICLean.ManyBody.Replica.BandMetric.Transport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 
 /-!
 # Common transport errors for the actual finite sequence of rounds
@@ -146,88 +147,11 @@ theorem actualRoundData_isAdmissible (hm : 0 < S.m) (hM : 0 < S.M)
 
 end Family
 
-/-- The conclusion of the finite-family transport theorem
-`TensorPower.ReplicaTransport.transport_finite_family` at the constants `c₀, C_ent, e_ent, C_en,
-e_en`, with every type in the lowest universe: transport errors `C_ent k a K a^{1/4} ℓ^{e_ent}`
-and `C_en a² ℓ^{e_en}` whenever `a ℓ ≤ c₀`. `exists_finiteFamilyTransportBound` supplies such
-constants with `0 < c₀`, chosen before any physical data. Source: Proposition 7.4,
-`06-transport.tex`, lines 377–434, applied in `08-scanner.tex`, lines 83–154. -/
-def FiniteFamilyTransportBound (c₀ Cent eent Cen een : ℝ) : Prop :=
-  ∀ {V : Type} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-    {K : ℕ} {J : Type} [Fintype J] {H : J → Type}
-    [∀ j, Fintype (H j)] [∀ j, DecidableEq (H j)] {C : (j : J) → H j → Type}
-    [∀ j h, Fintype (C j h)] [∀ j h, DecidableEq (C j h)]
-    (D : ∀ j, TransportData V K (H j) (C j))
-    {ι : Type} [Fintype ι] (E : EnergyTerms V n ι),
-    (∀ j, (D j).IsAdmissible) → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-    (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) →
-    (∀ j, (D j).SupportCompatible E) →
-    ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ →
-    (∀ j k, (D j).CrossBandCommute n (a / 2) k) →
-    (∀ j h c g, logDim n ((D j).move h c g).subsystem ≤ ℓ) →
-    (∀ j i, ((D j).splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-    ∃ (β r : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-      (∀ k, 0 ≤ β k) ∧ (∀ k, 0 ≤ r k) ∧
-      (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧ Tendsto r atTop (𝓝 0) ∧
-      ∀ (j : J) (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-        pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 →
-        (∀ p ∈ Ioo (0 : ℝ) 1,
-          HasDerivAt
-            (fun q => -Real.log
-              (Transport.filteredNormSq ((D j).rootPath n (a / 2) k q) pre))
-            ((D j).exactDerivative n (a / 2) k pre p) p ∧
-          (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-              Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-            (D j).exactDerivative n (a / 2) k pre p ∧
-          ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-            let v := Transport.filteredVector ((D j).rootPath n (a / 2) k p) pre
-            (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-              2 * E₀ + Cen * a ^ 2 * ℓ ^ een *
-                (D j).energyError E (a / 2) k pre p + r k) ∧
-        ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ ≤ p₁ → p₁ ≤ 1 →
-          ∫ p in p₀..p₁, ((k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-              Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k) ≤
-            Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₀) pre) -
-              Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₁) pre)
-
-/-- The finite-family transport bound holds at the explicit transport constants: threshold
-`1/8`, entropy constant `200000` with exponent `2`, and energy constant
-`3 (18 π² + 6144 e^{π² + 1})` with exponent `4`.
-Source: Proposition 7.4, `06-transport.tex`, lines 377–434, applied in `08-scanner.tex`,
-lines 83–154. -/
-theorem finiteFamilyTransportBound_explicit :
-    FiniteFamilyTransportBound TensorPower.ReplicaTransport.transportThreshold
-      TensorPower.ReplicaTransport.transportEntropyConst
-      TensorPower.ReplicaTransport.transportEntropyExponent
-      TensorPower.ReplicaTransport.transportEnergyConst
-      TensorPower.ReplicaTransport.transportEnergyExponent :=
-  @TensorPower.ReplicaTransport.transport_finite_family_explicit
-
-/-- There are constants with `0 < c₀` satisfying `FiniteFamilyTransportBound`, namely the
-explicit ones of `finiteFamilyTransportBound_explicit`. Source: Proposition 7.4,
-`06-transport.tex`, lines 377–434, applied in `08-scanner.tex`, lines 83–154. -/
-theorem exists_finiteFamilyTransportBound :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧ FiniteFamilyTransportBound c₀ Cent eent Cen een :=
-  ⟨_, _, _, _, _, TensorPower.ReplicaTransport.transportThreshold_pos,
-    finiteFamilyTransportBound_explicit⟩
-
-/-- Recover an existential statement over the truncation constant `Ctr` and the transport
-constants from its form at every choice of transport constants satisfying
-`FiniteFamilyTransportBound`, which leaves only `Ctr` existential. Source: `08-scanner.tex`,
-lines 83–154. -/
-theorem exists_of_finiteFamilyTransportBound {P : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop}
-    (h : ∀ ct Cent eent Cen een : ℝ, 0 < ct → FiniteFamilyTransportBound ct Cent eent Cen een →
-      ∃ Ctr : ℝ, 0 < Ctr ∧ P Ctr ct Cent eent Cen een) :
-    ∃ Ctr ct Cent eent Cen een : ℝ, 0 < Ctr ∧ 0 < ct ∧ P Ctr ct Cent eent Cen een := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  obtain ⟨Ctr, hCtr, hP⟩ := h ct Cent eent Cen een hct htransport
-  exact ⟨Ctr, ct, Cent, eent, Cen, een, hCtr, hct, hP⟩
-
 /-- Every move of an actual fill or charge round acts on a subsystem of logarithmic dimension
 at most `transportLogDimBound q r₀`, when interaction supports use the graph metric of the
 domain. Source: `08-scanner.tex`, lines 83–154. -/
 theorem actualRoundData_logDim_move_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
-    [LinearOrder (AdmissibleSupport Λ R)] (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
+    [LinearOrder (AdmissibleSupport Λ R)] (aux : Bool → ℕ)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hgraph : S.graph = planeDomainGraph Λ)
     (hm : 0 < S.m) (hM : 0 < S.M) (j : Fin (2 * S.n * S.m)) :
     ∀ hist c g, logDim (augmentedDimensions (V := ↥Λ) q aux)
@@ -244,12 +168,10 @@ theorem actualRoundData_logDim_move_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} [N
     exact S.fillTransportData_logDim_move_le
         (historyMeanTree S.K S.m S.M hm hM (j.val / 2)) _ hq (fun _ => rfl)
 
-/-- A single nonnegative error pair works for every actual fill and charge round, at any
-constants `c₀, C_ent, e_ent, C_en, e_en` satisfying the finite-family transport bound, such as
-QICLean's universal transport constants, which depend on none of `q, R, J, Δ`. Source:
+/-- A single nonnegative error pair works for every actual fill and charge round, at the
+universal transport constants, which depend on none of `q, R, J, Δ`. Source:
 `08-scanner.tex`, lines 83–154. -/
-theorem actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound
-    {c₀ Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+theorem actualRounds_transport_planeDomainGraph :
     ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
       [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
       (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
@@ -266,7 +188,7 @@ theorem actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound
         (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
       (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
         ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
+      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ transportThreshold →
       let hm : 0 < S.m := by omega
       let hM : 0 < S.M := chargeSlotCount_pos hC (Nat.succ_le_iff.mpr hn) hDpos
       let n := augmentedDimensions (V := ↥Λ) q aux
@@ -285,16 +207,18 @@ theorem actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound
               (fun p' => -Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p') pre))
               ((D j).exactDerivative n (a / 2) k pre p) p ∧
             (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
+                transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^
+                    transportEntropyExponent - β k ≤
               (D j).exactDerivative n (a / 2) k pre p ∧
             ∀ E₀ : ℝ, Hbar k *ᵥ pre = (E₀ : ℂ) • pre →
               let v := Transport.filteredVector ((D j).rootPath n (a / 2) k p) pre
               (star v ⬝ᵥ (Hbar k *ᵥ v)).re ≤
-                2 * E₀ + Cen * a ^ 2 * ℓ ^ een *
+                2 * E₀ + transportEnergyConst * a ^ 2 * ℓ ^ transportEnergyExponent *
                   (D j).energyError E (a / 2) k pre p + rem k) ∧
           ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ ≤ p₁ → p₁ ≤ 1 →
             ∫ p in p₀..p₁, ((k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k) ≤
+                transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^
+                    transportEntropyExponent - β k) ≤
               Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₀) pre) -
                 Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₁) pre) := by
   classical
@@ -315,14 +239,14 @@ theorem actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound
     refine S.actualRoundData_induction hm hM j
       (fun _ _ _ D => D.SupportCompatible E) ?_ ?_
     · intro _
-      exact S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+      exact S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+          ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
           (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
-          (fun _ => chargeChoiceTree S.K S.M hM)
-          hn hs hr hDpos hD hL hrows hclear n E (fun _ => rfl)
+          (fun _ => chargeChoiceTree S.K S.M hM) hs hclear n E (fun _ => rfl)
     · intro _
-      exact S.fillTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
-          (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
-          hn hs hr hDpos hD hL hrows hclear n E (fun _ => rfl)
+      exact S.fillTransportData_supportCompatible_planeDomainGraph (hT := hT)
+          ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
+          (historyMeanTree S.K S.m S.M hm hM (j.val / 2)) hs hclear n E (fun _ => rfl)
   have ht : 0 ≤ a / 2 := (half_pos ha).le
   have hcomm : ∀ j k, (D j).CrossBandCommute n (a / 2) k := by
     intro j k
@@ -351,69 +275,12 @@ theorem actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound
       exact S.fillTransportData_logDim_support_le_planeDomainGraph hgraph
           (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
           n hq (fun _ => rfl) hL E (fun _ => rfl)
-  obtain ⟨β, rem, Cβ, hCβ, hβ0, hrem0, hβ, hrem, hresult⟩ := htransport n D E
+  obtain ⟨β, rem, Cβ, hCβ, hβ0, hrem0, hβ, hrem, hresult⟩ := transport_finite_family_explicit n D E
     (S.actualRoundData_isAdmissible hm hM) hE.1 hE.2.1 hE.2.2 hcompat
     ha (one_le_transportLogDimBound hq S.r₀) haℓ hcomm hmove hsplit
   have henergy (k : ℕ) : E.replicaEnergy k = Hbar k :=
     S.replicaEnergy_actualEnergyTerms h Ω Δ L aux k
   refine ⟨β, rem, Cβ, hCβ, hβ0, hrem0, hβ, hrem, ?_⟩
   simpa only [henergy] using hresult
-
-/-- A single nonnegative error pair works for every actual fill and charge round.
-The logarithmic bound holds at every replica count, including zero. The energy
-hypothesis occurs only within its own clause; the integrated entropy estimate includes
-both endpoints. All physical support, commutation and dimension premises are derived. -/
-theorem actualRounds_transport_planeDomainGraph :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
-        [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
-        (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-        (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hT : T.Nonempty),
-        S.graph = planeDomainGraph Λ →
-        S.depth = (fun x => ambientDepth T hT x.val) →
-        (∀ i, S.anchor i ∈ i.val) → 0 < Δ → ‖Ω‖ = 1 →
-        ∀ {L : ℕ} (hn : 0 < S.n), S.r₀ ≤ S.D →
-        ∀ (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m),
-        8 * S.K * S.m ≤ L → ∀ (hC : 0 < S.C₁),
-        (∀ d : ℕ, 1 ≤ d → d ≤ L →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
-        let hm : 0 < S.m := by omega
-        let hM : 0 < S.M := chargeSlotCount_pos hC (Nat.succ_le_iff.mpr hn) hDpos
-        let n := augmentedDimensions (V := ↥Λ) q aux
-        let D := S.actualRoundData hm hM
-        let E := S.actualEnergyTerms h Ω J Δ L aux
-        let ℓ := transportLogDimBound q S.r₀
-        let Hbar := fun k => copyMean n k
-          (augmentOperator q aux (∑ i, S.truncatedEnergyTerm h Ω J Δ L i))
-        ∃ (β rem : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-          (∀ k, 0 ≤ β k) ∧ (∀ k, 0 ≤ rem k) ∧
-          (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧ Tendsto rem atTop (𝓝 0) ∧
-          ∀ (j : Fin (2 * S.n * S.m)) (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 →
-            (∀ p ∈ Ioo (0 : ℝ) 1,
-              HasDerivAt
-                (fun p' => -Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p') pre))
-                ((D j).exactDerivative n (a / 2) k pre p) p ∧
-              (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                  Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-                (D j).exactDerivative n (a / 2) k pre p ∧
-              ∀ E₀ : ℝ, Hbar k *ᵥ pre = (E₀ : ℂ) • pre →
-                let v := Transport.filteredVector ((D j).rootPath n (a / 2) k p) pre
-                (star v ⬝ᵥ (Hbar k *ᵥ v)).re ≤
-                  2 * E₀ + Cen * a ^ 2 * ℓ ^ een *
-                    (D j).energyError E (a / 2) k pre p + rem k) ∧
-            ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ ≤ p₁ → p₁ ≤ 1 →
-              ∫ p in p₀..p₁, ((k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                  Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k) ≤
-                Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₀) pre) -
-                  Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₁) pre) := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htransport⟩ := exists_finiteFamilyTransportBound
-  exact ⟨c₀, Cent, eent, Cen, een, hc₀,
-    actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound htransport⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

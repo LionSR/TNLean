@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Nat.Basic
-public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Tactic.ToDual
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Binary exponents for weighted transfer prefixes

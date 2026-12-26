@@ -5,9 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Examples.Rings.EisensteinRing
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 
 /-!
 # The anomalous `ℤ/3` matrix product operator symmetry
@@ -178,19 +177,22 @@ private theorem identityUnit_single (i j : Fin 1) :
 /-- **The symmetry `U` is injective after blocking two sites.** Its length-two words span the
 full two-by-two matrix algebra (data file §2.0). -/
 theorem uMPS_isNBlkInjective_two : Kraus.IsNBlkInjective uTensor 2 :=
-  isNBlkInjective_of_scaled_single uEis (fun _ => rfl) (fun _ _ => uUnitWord) uUnitCoeff
-    omega_sub_one_ne_zero uUnit_single
+  isNBlkInjective_of_complexOfRing_smul_single eisensteinToComplex uEis (fun _ => rfl)
+    (fun _ _ => uUnitWord) uUnitCoeff (eisensteinToComplex_ne_zero omega_sub_one_ne_zero)
+    uUnit_single
 
 /-- **The inverse symmetry `U†` is injective after blocking two sites.** Its length-two words
 span the full two-by-two matrix algebra (data file §2.0). -/
 theorem uDagMPS_isNBlkInjective_two : Kraus.IsNBlkInjective uDagTensor 2 :=
-  isNBlkInjective_of_scaled_single uDagEis (fun _ => rfl) (fun _ _ => uDagUnitWord)
-    uDagUnitCoeff omega_sub_one_ne_zero uDagUnit_single
+  isNBlkInjective_of_complexOfRing_smul_single eisensteinToComplex uDagEis (fun _ => rfl)
+    (fun _ _ => uDagUnitWord) uDagUnitCoeff (eisensteinToComplex_ne_zero omega_sub_one_ne_zero)
+    uDagUnit_single
 
 /-- **The identity tensor is injective** at word length one. -/
 theorem identityMPS_isNBlkInjective_one : Kraus.IsNBlkInjective identityTensor 1 :=
-  isNBlkInjective_of_scaled_single identityEis (fun _ => rfl) (fun _ _ => ![![(0, 0)]])
-    (fun _ _ _ => 1) (by decide) identityUnit_single
+  isNBlkInjective_of_complexOfRing_smul_single eisensteinToComplex identityEis (fun _ => rfl)
+    (fun _ _ => ![![(0, 0)]]) (fun _ _ _ => 1) (eisensteinToComplex_ne_zero (by decide))
+    identityUnit_single
 
 /-- **The symmetry `U` is normal**, at word length two. -/
 theorem uMPS_isNormal : Kraus.IsNormal uTensor := ⟨2, two_pos, uMPS_isNBlkInjective_two⟩
@@ -251,7 +253,7 @@ theorem ddStack_eq (a : Fin 3 × Fin 3) : ddStack a = complexOfEisenstein (ddSta
 theorem identityTensor_eq_idTensor : identityTensor = MPOTensor.idTensor 3 := by
   funext ⟨i, j⟩
   simp only [identityTensor, identityEis, MPOTensor.idTensor]
-  split_ifs <;> simp [complexOfEisenstein_one, complexOfEisenstein_zero]
+  split_ifs <;> simp [Matrix.complexOfRing_one, Matrix.complexOfRing_zero]
 
 /-- **The periodic operator of the identity tensor is the identity** at every length. -/
 theorem mpo_identityTensor (L : ℕ) : MPOTensor.mpo identityTensor L = 1 := by

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import TNLean.MPS.Tensor.Overlap
 
 /-!
@@ -95,13 +94,15 @@ theorem blockOffset_const (q : ℕ) {n : ℕ} (h : n ≤ M) :
 
 variable {ℓ : Fin M → ℕ}
 
+/-- The block `k` ends inside the chain. -/
+theorem blockOffset_add_le (hN : ∑ k, ℓ k = N) (k : Fin M) :
+    blockOffset ℓ k.val + ℓ k ≤ N := by
+  have h := blockOffset_mono ℓ k.isLt
+  rwa [blockOffset_of_le ℓ le_rfl, hN, blockOffset_succ ℓ k] at h
+
 theorem blockOffset_add_lt (hN : ∑ k, ℓ k = N) (k : Fin M) (j : Fin (ℓ k)) :
-    blockOffset ℓ k.val + j.val < N := by
-  have h1 := blockOffset_succ ℓ k
-  have h2 := blockOffset_mono ℓ (show k.val + 1 ≤ M from k.isLt)
-  rw [blockOffset_of_le ℓ le_rfl, hN] at h2
-  have := j.isLt
-  omega
+    blockOffset ℓ k.val + j.val < N :=
+  (Nat.add_lt_add_left j.isLt _).trans_le (blockOffset_add_le hN k)
 
 /-- The site `j` of the block `k`, that is `∑_{i < k} ℓ i + j`. -/
 def blockSite (hN : ∑ k, ℓ k = N) (k : Fin M) (j : Fin (ℓ k)) : Fin N :=

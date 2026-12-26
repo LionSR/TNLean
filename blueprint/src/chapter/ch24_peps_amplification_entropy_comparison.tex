@@ -5,12 +5,10 @@
 \section{The final entropy comparison of the amplification}
 
 The proof of \cite[Proposition~10.2]{OpenAI2026AreaLaw} ends with a unitary
-$U'$ that acts on neither the target system nor a distant region $J$ and that
+$U'$ that acts on neither the target system nor a distant region $J$ and
 moves the state close to a vector whose joint reduction on these two systems
-is a product. The results of this section turn that unitary estimate into the
-bound $C n^{-M}$ on mutual information. They form the last step of the proof
-and do not by themselves establish the proposition: the construction of the
-unitary is a separate argument.
+is a product. This section turns that estimate into the
+bound $C n^{-M}$ on mutual information.
 
 Throughout, $V$ is a finite set of sites with finite local spaces
 $\mathcal H_v$, and $\mathcal H=\bigotimes_{v\in V}\mathcal H_v$. For a region
@@ -19,6 +17,12 @@ vector $\psi\in\mathcal H$ let $\rho_{\psi,R}$ be the reduced state of
 $|\psi\rangle\langle\psi|$ on $R$. For disjoint regions $X,J$ write
 $I_\psi(X:J)=S(\rho_{\psi,X})+S(\rho_{\psi,J})-S(\rho_{\psi,X\cup J})$.
 Ancillary systems are included by enlarging $V$.
+
+\begin{tntensors}
+    \tndeclare{\varphi}{mps, gray, right=none}
+    \tndeclare{\bar\varphi}{mps, gray, right=none, down}
+    \tndeclare{U}{matrix, red}
+\end{tntensors}
 
 \begin{lemma}[Trace distance of pure states]
     \label{lem:al_amp_pure_trace_distance}
@@ -55,10 +59,11 @@ Ancillary systems are included by enlarging $V$.
     information $I(X:J)$.
 \end{lemma}
 \begin{proof}\leanok
-    The reduced state of $(I_R\otimes U)\varphi$ is the partial trace over
-    $V\setminus R$ of $(I_R\otimes U)|\varphi\rangle\langle\varphi|(I_R\otimes
-        U)^\dagger$. Cyclicity of the partial trace on $\mathcal H_{V\setminus R}$
-    and $U^\dagger U=I$ eliminate $U$. The mutual information of $X$ and $J$
+    With $R$ on the vertical legs, $U^\dagger U=I$ gives
+    \begin{tnmath}
+        \[ \tn{ ( & U & \varphi \\ & \bar U & \bar\varphi } = \tn{ ( & \varphi \\ & \bar\varphi }. \]
+    \end{tnmath}
+    The mutual information of $X$ and $J$
     depends only on the reduced state on $X\cup J$.
 \end{proof}
 
@@ -74,12 +79,11 @@ Ancillary systems are included by enlarging $V$.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Applying \cite[Lemma~2.1]{OpenAI2026AreaLaw} to $S(X)$ and $S(X|J)$ for the
-    joint reduced states on $X\cup J$ and using $I(X:J)=S(X)-S(X|J)$ bounds
-    $I_\psi(X:J)$ by the sum of the two continuity bounds, namely
+    Apply \cite[Lemma~2.1]{OpenAI2026AreaLaw} to both entropies in $I(X:J)=S(X)-S(X|J)$ for the
+    joint reduced states on $X\cup J$. The two continuity bounds add to
     $8\sqrt\delta\log(e\dim\mathcal H_X)$, where
-    $\delta$ is the trace distance between the joint reductions on $X\cup J$.
-    Lemma~\ref{lem:al_amp_pure_trace_distance} then gives $\delta\le\|\psi-\eta\|$.
+    $\delta$ is the trace distance of these states, and $\delta\le\|\psi-\eta\|$ by
+    Lemma~\ref{lem:al_amp_pure_trace_distance}.
 \end{proof}
 
 \begin{lemma}[Entropy comparison after the local unitary]
@@ -97,10 +101,9 @@ Ancillary systems are included by enlarging $V$.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:al_amp_unitary_complement}, the unit vector
-    $(I_{X\cup J}\otimes U)\varphi$ has the same mutual information $I(X:J)$ as
-    $\varphi$, so applying Lemma~\ref{lem:al_amp_continuity_product} to
-    $(I_{X\cup J}\otimes U)\varphi$ and $\eta$ yields the bound.
+    By Lemma~\ref{lem:al_amp_unitary_complement},
+    $(I_{X\cup J}\otimes U)\varphi$ has the same mutual information as
+    $\varphi$; apply Lemma~\ref{lem:al_amp_continuity_product} to it and $\eta$.
 \end{proof}
 
 \begin{lemma}[Polynomial decay of the amplified information]
@@ -124,9 +127,7 @@ Ancillary systems are included by enlarging $V$.
     \begin{align*}
         I_\varphi(X:J) & \le 8\sqrt{C_1}\,(1+C_2)\,n^{2-K/4}.
     \end{align*}
-    When
-    $K\ge4(M+2)$, we have $2-K/4\le-M$ and hence $n^{2-K/4}\le n^{-M}$.
-    Restricting from $X$ to $X'\subseteq X$ does not increase mutual
+    Here $2-K/4\le-M$. Restricting from $X$ to $X'\subseteq X$ does not increase mutual
     information.
 \end{proof}
 

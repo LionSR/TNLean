@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.Transfer
 
 /-!
 # Full-support CPSV canonical forms
@@ -69,50 +70,6 @@ section CanonicalFormData
 
 open MPTensor.CanonicalFormData
 
-omit [Fintype α] in
-/-- Tensor irreducibility is invariant under simultaneous bond-index reindexing. -/
-private theorem _root_.MPTensor.CanonicalFormData.isIrreducibleFamily_reindexBond
-    {n m : ℕ} (e : Fin n ≃ Fin m) (B : MPTensor α (Fin n))
-    (hB : Kraus.IsIrreducibleFamily B) :
-    Kraus.IsIrreducibleFamily (fun i => Matrix.reindex e e (B i)) := by
-  classical
-  intro hHas
-  apply hB
-  rcases hHas with ⟨P, hP, hP0, hP1, hInv⟩
-  let Q := Matrix.reindex e.symm e.symm P
-  refine ⟨Q, ?_, ?_, ?_, ?_⟩
-  · constructor
-    · change (Matrix.reindex e.symm e.symm P)ᴴ = Matrix.reindex e.symm e.symm P
-      rw [Matrix.conjTranspose_reindex]
-      exact congrArg (Matrix.reindex e.symm e.symm) hP.1
-    · change Matrix.reindex e.symm e.symm P * Matrix.reindex e.symm e.symm P =
-        Matrix.reindex e.symm e.symm P
-      change Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm P *
-        Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm P =
-        Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm P
-      rw [Matrix.reindexLinearEquiv_mul]
-      exact congrArg (Matrix.reindex e.symm e.symm) hP.2
-  · intro hQ
-    apply hP0
-    simpa [Q] using congrArg (Matrix.reindex e e) hQ
-  · intro hQ
-    apply hP1
-    simpa [Q] using congrArg (Matrix.reindex e e) hQ
-  · intro i
-    have h := congrArg (Matrix.reindex e.symm e.symm) (hInv i)
-    change Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm
-      ((1 - P) * Matrix.reindexLinearEquiv ℂ ℂ e e (B i) * P) = 0 at h
-    change (Matrix.reindexRingEquiv ℂ e.symm)
-      ((1 - P) * (Matrix.reindexRingEquiv ℂ e) (B i) * P) = 0 at h
-    rw [map_mul, map_mul] at h
-    have hone : (1 - P).submatrix e e = 1 - P.submatrix e e := by
-      ext x y
-      simp [Matrix.one_apply]
-    have hone' : (Matrix.reindexRingEquiv ℂ e.symm) (1 - P) =
-        1 - (Matrix.reindexRingEquiv ℂ e.symm) P := hone
-    rw [hone'] at h
-    simpa [Q] using h
-
 /-- A canonical-form block of ambient bond dimension makes the ambient tensor
 irreducible.
 
@@ -124,114 +81,18 @@ block directly. See
 theorem _root_.MPTensor.CanonicalFormData.isIrreducibleFamily_of_dim_eq
     (data : CanonicalFormData A) (k : Fin data.r) (hDim : data.dim k = D) :
     Kraus.IsIrreducibleFamily A := by
-  classical
-  have hsum : ∑ j : Fin data.r, data.dim j = D := by
-    apply Nat.le_antisymm data.total_dim_le
-    calc
-      D = data.dim k := hDim.symm
-      _ ≤ ∑ j : Fin data.r, data.dim j :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
-  have huniq : ∀ j : Fin data.r, j = k := by
-    intro j
-    by_contra hj
-    have hle : data.dim k + data.dim j ≤ ∑ q : Fin data.r, data.dim q := by
-      exact Finset.add_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
-        (Finset.mem_univ j) (Ne.symm hj)
-    have hjpos := data.dim_pos j
-    omega
-  have hkval : k.val = 0 := by
-    let z : Fin data.r := ⟨0, Nat.zero_lt_of_lt k.isLt⟩
-    exact congrArg Fin.val (huniq z).symm
-  let : IsEmpty (Fin k) := Fin.isEmpty_iff.mpr hkval
-  let eTotal : Fin (∑ j : Fin data.r, data.dim j) ≃ Fin D := finCongr hsum
-  let eBlock : Fin (data.dim k) ≃ Fin D := finCongr hDim
-  let U : Matrix (Fin D) (Fin D) ℂ :=
-    data.ambient_coisometry.submatrix eTotal.symm (Equiv.refl _)
-  let B : MPTensor α (Fin D) := fun i => Matrix.reindex eBlock eBlock (data.blocks k i)
-  have hUcois : U * Uᴴ = 1 := by
-    unfold U
-    rw [Matrix.conjTranspose_submatrix]
-    rw [Matrix.submatrix_mul_equiv data.ambient_coisometry
-      data.ambient_coisometryᴴ eTotal.symm (Equiv.refl _) eTotal.symm]
-    rw [data.coisometric]
-    ext x y
-    simp [Matrix.one_apply]
-  have hUunit : IsUnit U := by
-    have hUiso : Uᴴ * U = 1 := mul_eq_one_comm.mpr hUcois
-    exact ⟨⟨U, Uᴴ, hUcois, hUiso⟩, rfl⟩
-  have hB : Kraus.IsIrreducibleFamily B := by
-    exact isIrreducibleFamily_reindexBond eBlock (data.blocks k)
-      (data.blocks_normal k).no_invariant_proj
-  have hassembled : ∀ i,
-      Matrix.reindex eTotal eTotal
-          (toTensorFromBlocks (α := α) data.weights data.blocks i) =
-        data.weights k • B i := by
-    intro i
-    ext x y
-    change Matrix.blockDiagonal' (fun q => data.weights q • data.blocks q i)
-      (finSigmaFinEquiv.symm (eTotal.symm x))
-      (finSigmaFinEquiv.symm (eTotal.symm y)) = _
-    generalize hsxdef : finSigmaFinEquiv.symm (eTotal.symm x) = sx
-    generalize hsydef : finSigmaFinEquiv.symm (eTotal.symm y) = sy
-    rcases sx with ⟨sxj, sxi⟩
-    rcases sy with ⟨syj, syi⟩
-    have hsxj : sxj = k := huniq sxj
-    have hsyj : syj = k := huniq syj
-    subst sxj
-    subst syj
-    change Matrix.blockDiagonal' (fun q => data.weights q • data.blocks q i)
-      ⟨k, sxi⟩ ⟨k, syi⟩ = _
-    rw [Matrix.blockDiagonal'_apply_eq]
-    simp only [Matrix.smul_apply, B, Matrix.reindex_apply]
-    congr 2
-    · apply Fin.ext
-      have hxpair := finSigmaFinEquiv_apply (⟨k, sxi⟩ :
-        (q : Fin data.r) × Fin (data.dim q))
-      have hxinv := congrArg Fin.val (finSigmaFinEquiv.apply_symm_apply (eTotal.symm x))
-      have hxcoord : sxi.val = (eTotal.symm x).val := by
-        have hpair : (finSigmaFinEquiv (⟨k, sxi⟩ :
-            (q : Fin data.r) × Fin (data.dim q))).val = (eTotal.symm x).val := by
-          rw [← hsxdef]
-          exact hxinv
-        simpa [hkval] using hxpair.symm.trans hpair
-      have hxTotal := congrArg Fin.val (eTotal.apply_symm_apply x)
-      have hxBlock := congrArg Fin.val (eBlock.apply_symm_apply x)
-      exact hxcoord.trans (hxTotal.trans hxBlock.symm)
-    · apply Fin.ext
-      have hypair := finSigmaFinEquiv_apply (⟨k, syi⟩ :
-        (q : Fin data.r) × Fin (data.dim q))
-      have hyinv := congrArg Fin.val (finSigmaFinEquiv.apply_symm_apply (eTotal.symm y))
-      have hycoord : syi.val = (eTotal.symm y).val := by
-        have hpair : (finSigmaFinEquiv (⟨k, syi⟩ :
-            (q : Fin data.r) × Fin (data.dim q))).val = (eTotal.symm y).val := by
-          rw [← hsydef]
-          exact hyinv
-        simpa [hkval] using hypair.symm.trans hpair
-      have hyTotal := congrArg Fin.val (eTotal.apply_symm_apply y)
-      have hyBlock := congrArg Fin.val (eBlock.apply_symm_apply y)
-      exact hycoord.trans (hyTotal.trans hyBlock.symm)
-  have hrec : ∀ i, A i = Uᴴ * (data.weights k • B i) * U := by
-    intro i
-    rw [data.reconstruct i, ← hassembled i]
-    symm
-    unfold U eTotal
-    rw [Matrix.conjTranspose_submatrix]
-    change data.ambient_coisometryᴴ.submatrix (Equiv.refl _) (finCongr hsum).symm *
-      (toTensorFromBlocks data.weights data.blocks i).submatrix
-        (finCongr hsum).symm (finCongr hsum).symm *
-      data.ambient_coisometry.submatrix (finCongr hsum).symm (Equiv.refl _) = _
-    rw [Matrix.submatrix_mul_equiv data.ambient_coisometryᴴ
-      (toTensorFromBlocks data.weights data.blocks i) (Equiv.refl _) (finCongr hsum).symm
-      (finCongr hsum).symm]
-    rw [Matrix.submatrix_mul_equiv
-      (data.ambient_coisometryᴴ * toTensorFromBlocks data.weights data.blocks i)
-      data.ambient_coisometry (Equiv.refl _) (finCongr hsum).symm (Equiv.refl _)]
-    simp
-  have hirr := isIrreducibleFamily_smul_conj B hB hUunit (data.weights_ne_zero k)
-  have hinv : U⁻¹ = Uᴴ := Matrix.inv_eq_left_inv (mul_eq_one_comm.mpr hUcois)
-  convert hirr using 1
-  funext i
-  rw [hrec i, hinv, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
+  let V := data.ambientBlockInclusion k
+  have hV : Vᴴ * V = 1 := data.ambientBlockInclusion_conjTranspose_mul_self k
+  have hV' : V * Vᴴ = 1 :=
+    (Matrix.mul_eq_one_comm_of_card_eq (Fin D) (Fin (data.dim k)) ℂ (by simp [hDim])).mpr hV
+  refine isIrreducibleFamily_of_linearEquiv (data.blocks_normal k).no_invariant_proj
+    (Matrix.toLin'OfInv hV' hV) (data.weights_ne_zero k) fun i v ↦ ?_
+  have h : Vᴴ * A i = data.weights k • (data.blocks k i * Vᴴ) := by
+    rw [← Matrix.mul_one (A i), ← hV', ← Matrix.mul_assoc (A i),
+      data.mul_ambientBlockInclusion k i, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hV,
+      Matrix.one_mul, Matrix.smul_mul]
+  change Vᴴ *ᵥ A i *ᵥ v = data.weights k • data.blocks k i *ᵥ Vᴴ *ᵥ v
+  rw [Matrix.mulVec_mulVec, h, Matrix.smul_mulVec, Matrix.mulVec_mulVec]
 
 /-- With a single block, every index equals the given one. -/
 private theorem _root_.MPTensor.CanonicalFormData.eq_of_r_eq_one
@@ -299,9 +160,7 @@ not make the original nonminimal tensor normal. See
 theorem _root_.MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport
     (data : CanonicalFormData A) (hr : data.r = 1)
     (hfull : ∑ k, data.dim k = D)
-    (hrad : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A)) = 1)
+    (hrad : spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1)
     (hprim : IsPrimitive (Kraus.mapLM A)) : IsNormalTensor A where
   no_invariant_proj :=
     data.isIrreducibleFamily_of_r_eq_one_of_fullSupport hr hfull

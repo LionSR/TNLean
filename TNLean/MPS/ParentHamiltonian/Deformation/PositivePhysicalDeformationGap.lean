@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
-public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Uniform gaps along a positive affine physical deformation
@@ -90,17 +93,14 @@ have a gap uniform in the parameter and every periodic length at least two.
 The initial simultaneous one-site span is supplied after the source's initial
 blocking. Source: arXiv:1010.3732, lines 589--594 and Appendix A. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_positivePhysicalDeformation
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1)
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction (toTensorFromBlocks μ
-            (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks μ (fun j => rotatePhysical
+          (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian δ := by
   obtain ⟨δ, hδ, hgap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physicalAction
     A (S := 1) (R := 2) zero_lt_one hSpan le_rfl
@@ -172,16 +172,14 @@ parameter and every periodic length at least two. The positive factor is on
 the retained physical space, and the initial joint one-site span is supplied
 following blocking. Source: arXiv:1010.3732, Appendix A, lines 2475--2580. -/
 theorem exists_uniform_positiveDeformedParentInteraction_gap
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1)
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
+      HasGapAboveKernel
         (ManyBody.Interaction.translationInvariant N
-          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian δ := by
   have hParent (γ : unitInterval) : IsParentInteraction
       (toTensorFromBlocks μ (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j)))
       2 (Matrix.toEuclideanLin

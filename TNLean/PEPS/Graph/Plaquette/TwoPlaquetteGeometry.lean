@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The six-site geometry of two adjacent plaquettes
@@ -123,21 +121,18 @@ def twoPlaquetteY : Fin 6 → ℕ := ![0, 0, 0, 1, 1, 1]
 def twoPlaquetteTorusVertex {width height : ℕ} (i : Fin 6) : TorusVertex width height :=
   (twoPlaquetteX i, twoPlaquetteY i)
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
 
-omit [NeZero width] in
 private theorem twoPlaquetteX_lt (i : Fin 6) : twoPlaquetteX i + 1 < width := by
   have hw := Fact.out (p := 3 < width)
   have hx : twoPlaquetteX i ≤ 2 := (by decide : ∀ j, twoPlaquetteX j ≤ 2) i
   omega
-omit [NeZero height] in
 private theorem twoPlaquetteY_lt (i : Fin 6) : twoPlaquetteY i + 1 < height := by
   have hh := Fact.out (p := 2 < height)
   have hy : twoPlaquetteY i ≤ 1 := (by decide : ∀ j, twoPlaquetteY j ≤ 1) i
   omega
 
-omit [NeZero width] [NeZero height] in
 /-- The six native torus sites are distinct at the stated periods. Source: SCP10, lines
 2271–2305. -/
 theorem twoPlaquetteTorusVertex_injective :
@@ -221,7 +216,6 @@ noncomputable instance : DecidableRel (twoPlaquetteTorusTree (width := width)
   unfold twoPlaquetteTorusTree
   infer_instance
 
-omit [NeZero width] [NeZero height] in
 /-- The transported path is an actual spanning tree of the native six-site region. Source:
 SCP10, lines 2271–2305. -/
 theorem twoPlaquetteTorusTree_isTree :
@@ -243,7 +237,6 @@ theorem twoPlaquetteTorusTree_le :
   change (torusGraph width height).Adj u.val v.val
   simpa only [Equiv.apply_symm_apply] using ha
 
-omit [NeZero width] [NeZero height] in
 /-- The native two-plaquette block has exactly six physical sites. Source: SCP10, lines
 2271–2305. -/
 theorem twoPlaquetteTorusRegion_card :
@@ -361,7 +354,7 @@ theorem twoPlaquetteTorusCycleBond_endpoints (i : Fin 2) :
 
 section NativePlaquette
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

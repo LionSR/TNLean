@@ -3,7 +3,16 @@
 
 Throughout this section, $V^{(N)}(A)$ denotes the length-$N$ matrix product
 vector of a tensor $A$, and $O_{AB}(N)$ denotes the corresponding mixed
-overlap. Asymptotic Gram-matrix criteria govern the linear independence of
+overlap:
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+\end{tntensors}
+\begin{tnmath}
+    \[ \ket{V^{(N)}(A)} = \tn[trace]{ A & A & \cdots & A } \qquad\qquad
+        O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } \]
+\end{tnmath}
+Asymptotic Gram-matrix criteria govern the linear independence of
 matrix product vector families in the BNT characterization and matching
 arguments.
 
@@ -60,8 +69,13 @@ arguments.
 \end{lemma}
 
 \begin{proof}\leanok
-    The two transfer maps are similar through the invertible congruence
-    $X\mapsto\sigma^{-1/2}X\sigma^{-1/2}$. Similar linear maps have the same
+    Let $B$ be the Perron gauge of $A$. The two transfer maps are similar through the invertible congruence
+    $X\mapsto\sigma^{-1/2}X\sigma^{-1/2}$:
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \qquad\qquad
+            \tn{ B & X) \\ \bar B & } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} & X) \\ \bar\sigma^{1/2} & \bar A & \bar\sigma^{-1/2} & } \]
+    \end{tnmath}
+    Similar linear maps have the same
     spectrum, so the condition that $1$ is the only eigenvalue on the unit
     circle is unchanged.
 \end{proof}
@@ -73,7 +87,11 @@ arguments.
     \uses{def:mpv_overlap}
     Let $I$ be a finite index set and let $(A_i)_{i \in I}$ be a finite
     family of tensors such that $O_{A_iA_i}(N) \to 1$ for each $i$, and
-    $O_{A_iA_j}(N) \to 0$ whenever $i \neq j$. Then the MPV states
+    $O_{A_iA_j}(N) \to 0$ whenever $i \neq j$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_i & A_i & \cdots & A_i \\ \bar A_j & \bar A_j & \cdots & \bar A_j } \longrightarrow \delta_{ij} \qquad (N\to\infty) \]
+    \end{tnmath}
+    Then the MPV states
     $\{\ket{V^{(N)}(A_i)}\}_{i \in I}$ are linearly independent for all
     sufficiently large~$N$.
 \end{lemma}
@@ -94,13 +112,16 @@ Stating the threshold explicitly yields an existential formulation.
     Let $(A_j)_{j=1}^{g_A}$ and $(B_k)_{k=1}^{g_B}$ be finite families of
     tensors. Suppose the overlaps inside each family are asymptotically
     orthonormal, and suppose every mixed overlap
-    $O_{A_jB_k}(N)$ tends to~$0$. Then the combined MPV family
-    \begin{align}
-        \{\ket{V^{(N)}(A_j)}\}_{j=1}^{g_A}
-        \cup
-        \{\ket{V^{(N)}(B_k)}\}_{k=1}^{g_B}
-        \notag
-    \end{align}
+    $O_{A_jB_k}(N)$ tends to~$0$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_j & \cdots & A_j \\ \bar A_{j'} & \cdots & \bar A_{j'} } \longrightarrow \delta_{jj'} \qquad
+            \tn[trace]{ B_k & \cdots & B_k \\ \bar B_{k'} & \cdots & \bar B_{k'} } \longrightarrow \delta_{kk'} \qquad
+            \tn[trace]{ A_j & \cdots & A_j \\ \bar B_k & \cdots & \bar B_k } \longrightarrow 0 \]
+    \end{tnmath}
+    Then the combined MPV family
+    \begin{tnmath}
+        \[ \Bigl\{\,\tn[trace]{ A_j & \cdots & A_j }\,\Bigr\}_{j=1}^{g_A} \cup \Bigl\{\,\tn[trace]{ B_k & \cdots & B_k }\,\Bigr\}_{k=1}^{g_B} \]
+    \end{tnmath}
     is linearly independent for all sufficiently large~$N$.
 \end{lemma}
 

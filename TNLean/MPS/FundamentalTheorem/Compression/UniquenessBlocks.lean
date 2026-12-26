@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Isomorphisms
-public import Mathlib.RingTheory.SimpleModule.Rank
-public import QICLean.Algebra.Module.CoveringMatching
-public import QICLean.Algebra.Module.Subquotient
-public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # The blocks of a multi-block reduction are unique
@@ -55,7 +53,7 @@ block slots to block slots; this is the uniqueness of the blocks (blueprint `thm
   matching*).
 * `MPSTensor.isGaugeRelated_of_linearEquiv`: isomorphic word modules come from gauge related
   tensors.
-* `MPSTensor.MultiBlockCompression.matching_inl_iff`, `MPSTensor.MultiBlockCompression.z_eq`,
+* `MPSTensor.MultiBlockCompression.z_eq`,
   `MPSTensor.MultiBlockCompression.z_eq_and_exists_equiv_isGaugeRelated`: the uniqueness of the
   blocks (blueprint `thm:asym_uniq_blocks`, *The blocks are unique*).
 
@@ -299,16 +297,6 @@ theorem isRight_slotMatching_iff (b : BlockIndex S P.z) :
 theorem isLeft_slotMatching_iff (b : BlockIndex S P.z) :
     (P.slotMatching Q hadm hadm' b).isLeft ↔ b.isLeft := by
   rw [← Sum.not_isRight, ← Sum.not_isRight, P.isRight_slotMatching_iff Q hadm hadm']
-
-/-- **The matching sends block positions to block positions** (proof of blueprint
-`thm:asym_uniq_blocks`, *The blocks are unique*): the position `k` of `P` carries a block of `C`
-exactly when the matched position of `Q` carries a block of `C'`. -/
-theorem matching_inl_iff (k : Fin (S.card + P.z)) :
-    (∃ t, Q.ord.symm (P.matching Q hadm hadm' k) = Sum.inl t) ↔
-      ∃ s, P.ord.symm k = Sum.inl s := by
-  have h := P.isLeft_slotMatching_iff Q hadm hadm' (P.ord.symm k)
-  rw [slotMatching_apply, P.ord.apply_symm_apply] at h
-  rw [← Sum.isLeft_iff, ← Sum.isLeft_iff, h]
 
 include hadm hadm' in
 /-- **The numbers of zero slots agree** (blueprint `thm:asym_uniq_blocks`, *The blocks are unique*).

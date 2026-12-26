@@ -1,10 +1,14 @@
 \section{Independence of torus closures}%
 \label{sec:peps_torus_closure_independence}
 
-On the torus a $G$-injective tensor is closed by group elements inserted along
-the two seams (Definition~\ref{def:peps_torus_g_closure}). The closure vector
-depends only on the pair-conjugacy class of the two elements, and this section
-computes the overlaps of closure vectors for regular $G$-isometric tensors.
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{A_v}{block, gray}
+    \tndeclare{\bar A_v}{block, gray}
+    \tndeclare{U_x,U_{x^{-1}},U_g,U_{xgx^{-1}}}{matrix, red}
+\end{tntensors}
+
+The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 
 \begin{definition}[Pair-conjugacy classes of closures]%
     \label{def:peps_pair_conjugacy}
@@ -42,8 +46,10 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     $Q_v=U_{x^{-1}}$ at every site. The absorbed site tensor is unchanged
     by invariance. Each closure matrix $U_g$ or $U_h$ becomes
     $U_{xgx^{-1}}$ or $U_{xhx^{-1}}$, and each identity bond remains the
-    identity. This proves the assertion for every coefficient in
-    (\ref{eq:peps_torus_closure_coeff}).
+    identity in (\ref{eq:peps_torus_closure_coeff}):
+    \begin{tnmath}
+        \[ \tn{ U_x & U_g & U_{x^{-1}} } = \tn{ U_{xgx^{-1}} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Displacement of commuting closure seams]%
@@ -61,18 +67,22 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     \uses{def:peps_torus_g_closure}
     Let $A$ be invariant under the virtual group action and let $gh=hg$.
     For any column $c$ and row $r$, put
-    \begin{align}
+    \begin{align*}
         H^c_v=\begin{cases}U_h,&v_x+1=c,\\\mathbb 1,&\text{otherwise},\end{cases}
         \qquad
         V^r_v=\begin{cases}U_g,&v_y+1=r,\\\mathbb 1,&\text{otherwise}.\end{cases}
-    \end{align}
+    \end{align*}
     Contracting $A$ with these bond operators gives
-    $\ket{\mathcal M(A\mid g,h)}$, independently of $c$ and $r$.
+    $\ket{\mathcal M(A\mid g,h)}$, independently of $c$ and $r$, on every nonempty
+    rectangular torus:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ A \for x=1..5, y=1..4 \\ U_h : blue, left \along (.45,.4), (.45,4.6) \\ U_g : red, below \along (.4,.45), (5.6,.45) }
+            =
+            \tn[lattice, periodic=xy]{ A \for x=1..5, y=1..4 \\ U_h : blue \along (3.5,.4), (3.5,4.6) \\ U_g : red \along (.4,2.5), (5.6,2.5) } \]
+    \end{tnmath}
     This is the displacement of commuting loops described after
     the string-deformation display of \cite{Schuch2010PEPS}, local source
-    lines 1638--1644; neither isometry
-    nor semi-regularity is needed. The identity holds on every nonempty
-    rectangular torus, including dimensions equal to one.
+    lines 1638--1644.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -113,10 +123,10 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     The oriented four-leg
     action sends $(t,r,b,l)$ to $(xt,xr,xb,xl)$; its invariant projector
     has entries
-    \begin{align}
+    \begin{align*}
         \Pi_{\eta,\theta}
         =\frac{1}{|G|}\sum_{x\in G}\mathbf{1}_{\eta=x\theta}.
-    \end{align}
+    \end{align*}
     Thus the four regular coordinates agree with the oriented virtual
     action in Definition~6.1 of \cite{Schuch2010PEPS}.
 \end{definition}
@@ -129,33 +139,14 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     \uses{def:peps_torus_regular_coordinates,def:peps_g_injective}
     A regular $G$-isometric site tensor $A$ is invariant under common
     translation of its four virtual labels. There is $c>0$ such that
-    \begin{align}
-        \sum_s\overline{A_s(\eta)}A_s(\theta)
-        =\frac{c}{|G|}\sum_{x\in G}\mathbf{1}_{\eta=x\theta}.
-    \end{align}
-    The factor $c$ records the normalization of the site tensor.
+    \begin{tnmath}
+        \[ \sum_s\overline{A_s(\eta)}A_s(\theta)=\tn{ \bar A_v : up[heavy]=\eta, down \\ A_v : up, down[heavy]=\theta } = \frac{c}{|G|}\sum_{x\in G}\ \tn{ L_x : matrix, red, up[heavy]=\eta, down[heavy]=\theta }=\frac{c}{|G|}\sum_{x\in G}\mathbf{1}_{\eta=x\theta}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     Expressing $A^\dagger A=c\Pi$ in the orthonormal group basis and substituting
     the matrix entries of the invariant projector yields the formula.
-\end{proof}
-
-\begin{lemma}[Access to the virtual invariant space]%
-    \label{thm:peps_torus_accessible_virtual_site}
-    \lean{TNLean.PEPS.IsGIsometric.exists_accessibleVirtualSite}
-    \leanok
-    If $A^\dagger A=c\Pi$ with $c>0$, then $J=c^{-1/2}A^\dagger$
-    satisfies $JA=\sqrt{c}\Pi$ and preserves inner products on
-    $\operatorname{ran}A$. It identifies the physical support with
-    the invariant virtual space, as in Observation~6.4 of
-    \cite{Schuch2010PEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_torus_regular_site_gram}
-    For $u,v$ in the virtual space, $JA u=\sqrt{c}\Pi u$ and
-    $\langle Au,Av\rangle=c\langle\Pi u,\Pi v\rangle$.
 \end{proof}
 
 \begin{lemma}[Expansion of a torus overlap]%
@@ -173,12 +164,12 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     Let $W(\beta)$ denote the product of the bond matrix entries and
     let $\eta_v(\beta)$ be the four labels read by site $v$.
     The overlap of two networks with site tensors $A_v,B_v$ is
-    \begin{align}
+    \begin{align*}
         \sum_{\beta,\gamma}\overline{W_A(\beta)}W_B(\gamma)
         \prod_v\left(\sum_s
         \overline{A_{v,s}(\eta_v(\beta))}
         B_{v,s}(\eta_v(\gamma))\right).
-    \end{align}
+    \end{align*}
     For permutation bonds, the head label is the permutation of the
     tail label. Hence one free label per bond suffices in each network.
 \end{lemma}
@@ -203,9 +194,9 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     On a bond $e$ oriented from $s(e)$ to $t(e)$, let $u_e,w_e$ be
     the group elements in the two networks. Vertex translations $q_v$
     are compatible with this bond precisely when
-    \begin{align}
+    \begin{align*}
         u_e q_{s(e)}=q_{t(e)}w_e.
-    \end{align}
+    \end{align*}
     If the equations hold, each bond has one independent group label;
     otherwise there are no compatible labels. For the two bond families
     on a torus with $N$ sites, the count is $|G|^{2N}$.
@@ -257,13 +248,12 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     \uses{thm:peps_torus_overlap_expansion,thm:peps_torus_closure_compatibility}
     Let $A_v^\dagger A_v=c_v\Pi_v$ be the local regular isometry identities
     on a torus with $N$ sites, with $c_v>0$. For the closure vectors,
-    \begin{align}
+    \begin{align*}
         \langle\psi_{g,h},\psi_{g',h'}\rangle
         =\left(\prod_v c_v\right)|G|^N
         \#\{x\in G:hx=xh',\ gx=xg'\}.
-    \end{align}
-    For a uniform tensor the prefactor is $c^N|G|^N$. Neither closure
-    pair is required to commute.
+    \end{align*}
+    For a uniform tensor the prefactor is $c^N|G|^N$.
 \end{lemma}
 
 \begin{proof}\leanok

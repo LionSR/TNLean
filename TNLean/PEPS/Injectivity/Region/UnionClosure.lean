@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
-public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
-public import TNLean.PEPS.Injectivity.Region.OverlapUnion
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
 # Concrete region-injectivity union closure
@@ -47,7 +46,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 /-- The concrete region-injectivity predicate of a PEPS tensor: a finite region
 `R` is injective when its blocked-region tensor family is linearly independent.
 
-Source: arXiv:1804.04964, Section 3, lines 1322--1404 of
+Source: arXiv:1804.04964, Section 4, lines 1322--1404 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def regionInjectivityDataOf (A : Tensor G d) : RegionInjectivityData V where
   IsInjective R := RegionBlockedTensorInjective (G := G) A R
@@ -67,7 +66,7 @@ argument regions.  This is the source-faithful provider of
 `RegionInjectivityUnionClosure`: it derives injectivity of the union from
 injectivity of the two regions and needs no vertex injectivity.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines
 1322--1404 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInjectivityUnionClosure_of_overlap (A : Tensor G d)
     (hpos : ∀ e : Edge G, 0 < A.bondDim e) :

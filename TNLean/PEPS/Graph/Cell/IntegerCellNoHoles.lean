@@ -6,12 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Topology.Connected.LocallyPathConnected
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Topology.Covering.AddCircle
+import Mathlib.Topology.Homotopy.Lifting
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # No finite holes in simply connected integer cell domains
@@ -339,7 +342,6 @@ private theorem angularPotential_vertical (P : Set (ℝ × ℝ)) (F : C(P, ℝ))
         linarith
       have h1 : 0 < (asComplex (corner (a + north))).im := by
         rw [hy1]
-        have : (0 : ℝ) < (a.2 : ℝ) := by exact_mod_cast hy
         linarith
       rw [Complex.arg_neg_eq_arg_sub_pi_of_im_pos h0,
         Complex.arg_neg_eq_arg_sub_pi_of_im_pos h1]

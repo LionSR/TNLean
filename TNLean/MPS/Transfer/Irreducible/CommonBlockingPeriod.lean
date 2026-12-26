@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
-public import TNLean.MPS.Tensor.Tactic
-
-public import Mathlib.Algebra.GCDMonoid.Finset
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 
 /-!
 # Common blocking periods: SameMPV compatibility and primitivity under multiples
@@ -202,7 +203,6 @@ If `block A p` has a primitive transfer map and `p ∣ q` with `q > 0`, then
 `block A q` also has a primitive transfer map. The proof uses `Kraus.transferMap_block`
 to convert between blocking levels. -/
 theorem isPrimitive_transferMap_block_of_dvd
-    [NeZero D]
     (A : MPTensor α (Fin D)) (p q : ℕ) (hpq : p ∣ q) (hq : 0 < q)
     (hPrim : _root_.IsPrimitive (Kraus.mapLM (Kraus.block A p))) :
     _root_.IsPrimitive (Kraus.mapLM (Kraus.block A q)) := by
@@ -295,7 +295,7 @@ theorem exists_common_blocking_all_primitive_of_TP_irr
     intro k
     have : NeZero (dim k) := ⟨Nat.ne_of_gt (hDim k)⟩
     exact exists_block_isPrimitive_of_TP_of_isIrreducibleFamily
-      (blocks k) (hTP k) (hIrr k) (hDim k)
+      (blocks k) (hTP k) (hIrr k)
   exact exists_common_blocking_all_primitive blocks hDim hPer
 
 end CommonPeriod

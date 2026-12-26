@@ -5,8 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Sparse grouped open-chain energy bounds
@@ -59,7 +67,7 @@ theorem sum_range_hamiltonian_restrict_parentChainInteraction_grouped (A : MPTen
         fun i ↦ p * (n + 1) - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ p * (n + 1)).hamiltonian =
       ((parentChainInteraction A (2 * p) N).restrict
         fun i ↦ p ∣ i.val ∧ i.val + 2 * p ≤ p * M).hamiltonian :=
-  ManyBody.Interaction.sum_hamiltonian_restrict_eq_hamiltonian_restrict _ _ _
+  ManyBody.LocalInteraction.sum_hamiltonian_restrict_eq_hamiltonian_restrict _ _ _
     (fun i ↦ i.val / p + 1)
     (fun i hi ↦ by
       obtain ⟨⟨k, hk⟩, h⟩ := hi
@@ -70,52 +78,6 @@ theorem sum_range_hamiltonian_restrict_parentChainInteraction_grouped (A : MPTen
       rw [Finset.mem_range, hk, Nat.mul_div_cancel_left k hp]
       omega)
     fun _ _ hn ↦ grouped_window_iff hp (Finset.mem_range.mp hn)
-
-/-- Adding right spectator sites preserves the grouped C3 estimate uniformly
-in the number of sampled windows. Source: Nachtergaele,
-arXiv:cond-mat/9410110, condition C3-prime, lines 1095--1107. -/
-theorem grouped_martingaleDifference_norm_le_of_projector_defect_of_le
-    (A : MPTensor α (Fin D)) {p N M : ℕ} (hp : 0 < p) (hMN : p * M ≤ N)
-    (hKernel : ∀ n, 2 * p ≤ n →
-      LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) n).hamiltonian) =
-          ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    {ε : ℝ} (hε : 0 ≤ ε)
-    (hDefect : ∀ K : ℕ,
-      ‖((groundSpace A (K + p + p)).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection -
-        (leftBoundaryMapES A (K + p) p).range.starProjection.comp
-          (reassocTailBoundaryMapES A K p p).range.starProjection‖ ≤ ε) :
-    ∀ n ∈ Finset.range M,
-      ‖LinearMap.toContinuousLinearMap
-        ((groupedIntervalGroundProjectionES A p N n).comp
-          ((groupedNestedGroundProjectionsES A p N).martingaleDifference n))‖ ≤ ε := by
-  apply grouped_martingaleDifference_norm_le_of_two_le A hp hε
-  intro n hn2 hnM
-  have hlocal := grouped_martingaleDifference_norm_le_of_projector_defect A hp
-    (M := n + 1) hKernel hε hDefect n (by simp)
-  have hend : p * (n + 1) ≤ N :=
-    (Nat.mul_le_mul_left p (by omega : n + 1 ≤ M)).trans hMN
-  have hspec := norm_suffixGroundProjection_comp_prefixDifference_le_active A
-    (R := 2 * p) (l := 2 * p) (n := p * (n + 1))
-    (r := N - p * (n + 1)) (p := p * n) (by linarith only [])
-  simp only [groupedIntervalGroundProjectionES,
-    FrustrationFree.NestedGroundProjections.martingaleDifference,
-    groupedNestedGroundProjectionsES] at hlocal ⊢
-  let F (N a b : ℕ) : ℝ :=
-    ‖LinearMap.toContinuousLinearMap
-      ((LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A (2 * p) N).restrict fun i ↦ b - 2 * p ≤ i.val ∧ i.val + 2 *
-                p ≤ b).hamiltonian)).starProjection.toLinearMap.comp
-          (openPrefixGroundProjectionES A (2 * p) N a -
-            openPrefixGroundProjectionES A (2 * p) N b))‖
-  change F (p * (n + 1) + (N - p * (n + 1))) (p * n) (p * (n + 1)) ≤
-    F (p * (n + 1)) (p * n) (p * (n + 1)) at hspec
-  change F N (p * n) (p * (n + 1)) ≤ ε
-  have hbound := hspec.trans hlocal
-  change F (p * (n + 1) + (N - p * (n + 1))) (p * n) (p * (n + 1)) ≤ ε
-    at hbound
-  rwa [Nat.add_sub_of_le hend] at hbound
 
 /-- The range-\(2p\) parent interaction restricted to the starts \(0,p,\ldots,p(M-2)\) has the
 full grouped energy lower bound on the orthogonal complement of the prefix ground space. The C1
@@ -187,6 +149,27 @@ theorem sparseGrouped_projection_bound_of_grouped_c3
     exact fun i hi ↦ hv i hi.2
   · exact sparseGrouped_energy_bound_of_grouped_c3 A hp hMN hε hεlt hC3
 
+/-- The grouped martingale estimate for the range-\(2p\) open parent
+Hamiltonian on \(pM\) sites: every eigenvalue is `0` or at least \((1-\epsilon\sqrt2)^2\). The
+Hamiltonian dominates its sampled part, whose grouped energy bound has this coefficient.
+This is the chosen-range specialization of Nachtergaele's Theorem 2.1(ii),
+arXiv:cond-mat/9410110, lines 1131--1136. -/
+theorem hamiltonian_parentChainInteraction_gap_of_grouped_c3
+    (A : MPTensor α (Fin D)) {p M : ℕ} (hp : 0 < p)
+    {ε : ℝ} (hε : 0 ≤ ε) (hεlt : ε < 1 / Real.sqrt 2)
+    (hC3 : ∀ n ∈ Finset.range M,
+      ‖LinearMap.toContinuousLinearMap
+        ((groupedIntervalGroundProjectionES A p (p * M) n).comp
+          ((groupedNestedGroundProjectionsES A p (p * M)).martingaleDifference n))‖ ≤ ε) :
+    HasGapAboveKernel
+      (parentChainInteraction A (2 * p) (p * M)).hamiltonian ((1 - ε * Real.sqrt 2) ^ 2) := by
+  apply LinearMap.forall_hasEigenvalue_of_smul_orthogonal_ker_projection_le
+  have h := sparseGrouped_projection_bound_of_grouped_c3 A hp le_rfl hε hεlt hC3
+  rw [hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction] at h
+  exact h.trans (Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le (fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
+      (posSemidef_parentChainInteraction_term A (2 * p) (p * M) i)) _))
+
 /-- A positive residual interval permits one additional terminal interaction without repeating
 any sampled local term: the Hamiltonians of the restriction to the starts \(0,p,\ldots,p(M-2)\)
 and of the terminal window add up to at most the open-chain Hamiltonian. -/
@@ -196,7 +179,7 @@ theorem sparseGrouped_add_terminal_le (A : MPTensor α (Fin D)) (p M : ℕ) {q :
       ((parentChainInteraction A (2 * p) (p * M + q)).restrict
         fun i ↦ p * M + q - 2 * p ≤ i.val ∧ i.val + 2 * p ≤ p * M + q).hamiltonian ≤
       (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian :=
-  ManyBody.Interaction.hamiltonian_restrict_add_hamiltonian_restrict_le
+  ManyBody.LocalInteraction.hamiltonian_restrict_add_hamiltonian_restrict_le
     (fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
       (posSemidef_parentChainInteraction_term A (2 * p) (p * M + q) i)) _ _
     fun i hi hi' ↦ by omega

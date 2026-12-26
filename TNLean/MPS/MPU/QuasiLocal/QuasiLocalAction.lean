@@ -5,15 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-public import TNLean.QCA.Automorphism.IsQCA
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
 
 /-!
 # The actual quasi-local QCA of a matrix product unitary
@@ -260,7 +257,7 @@ theorem exists_isQCA_of_isMPU {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     omega
   refine ⟨ω, hQCA, hprop.mono hneighbourhood, ?_⟩
   intro Λ b N hN hΛ hbuffer A
-  have hbufferRed := (regionSumset_mono_right Λ hneighbourhood).trans hbuffer
+  have hbufferRed := (Finset.add_subset_add_left hneighbourhood).trans hbuffer
   have h := heval Λ b N hN hΛ hbufferRed A
   have hmatrix : finiteChainMPOMatrix Ured N b = finiteChainMPOMatrix U N b := by
     unfold finiteChainMPOMatrix
@@ -274,10 +271,6 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2292--2306. -/
 noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   Classical.choose (exists_isQCA_of_isMPU hU)
-
-private theorem isometry_mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : MPOTensor.IsMPU U) : Isometry (mpuQuasiLocalEquiv hU) :=
-  StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)
 
 /-- The constructed quasi-local MPU action is a QCA, with covariance
 and finite propagation derived from the actual tensor.
@@ -340,7 +333,7 @@ theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
       exact hbuffer x (Finset.mem_union_left Γ hx)
     exact (mpuQuasiLocalEquiv_finiteChainConjugation hU Λ b N hN hΛ hfull A).trans
       (bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S Λ b N hN hΛ hb A).symm
-  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
+  exact eq_of_isometry_of_eq_on_local (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU))
     (bufferedMPUQuasiLocalAction_isometry hU k hk S) hlocal X
 
 end SpinChain
@@ -387,8 +380,8 @@ theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     simp only [finiteChainConjugation_apply, hmatrix]
   apply DFunLike.ext
   intro X
-  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
-    (isometry_mpuQuasiLocalEquiv hV) hlocal X
+  exact eq_of_isometry_of_eq_on_local (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU))
+    (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hV)) hlocal X
 
 /-- Any supplied standard form of a positive block gives the actual named
 MPU automorphism, as an equality of star-algebra equivalences.

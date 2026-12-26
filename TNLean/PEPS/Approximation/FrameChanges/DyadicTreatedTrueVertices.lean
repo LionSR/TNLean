@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import Mathlib.Topology.MetricSpace.Thickening
+import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
+import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
 # The true vertices of a temporary guide as a finite set

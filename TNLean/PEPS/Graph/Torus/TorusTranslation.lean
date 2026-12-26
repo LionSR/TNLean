@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
@@ -35,7 +33,7 @@ them the two edge directions.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -47,7 +45,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-! ### The translation bijection -/
@@ -56,7 +54,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 `(x, y) ↦ (x + a, y + b)`, with cyclic addition in each coordinate ring.  Its
 inverse subtracts the offset.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem
 repeats one tensor at every site. -/
 def translateEquiv (a : ZMod width) (b : ZMod height) :
@@ -66,13 +64,13 @@ def translateEquiv (a : ZMod width) (b : ZMod height) :
   left_inv v := by simp
   right_inv v := by simp
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 @[simp] theorem translateEquiv_apply (a : ZMod width) (b : ZMod height)
     (v : TorusVertex width height) :
     translateEquiv a b v = (v.1 + a, v.2 + b) :=
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the horizontal cyclic-neighbour relation:
 adding the same offset to both endpoints preserves a horizontal step. -/
 theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
@@ -88,7 +86,7 @@ theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
     · exact ⟨by rw [hy], Or.inl (by rw [add_right_comm, hx])⟩
     · exact ⟨by rw [hy], Or.inr (by rw [add_right_comm, hx])⟩
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the vertical cyclic-neighbour relation. -/
 theorem torusVerticalNeighbor_translate (a : ZMod width) (b : ZMod height)
     {v w : TorusVertex width height} :
@@ -110,7 +108,7 @@ bijection `translateEquiv a b` together with adjacency preservation in both
 directions.  Translation carries horizontal edges to horizontal edges and
 vertical edges to vertical edges, so it preserves the union adjacency.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translate (a : ZMod width) (b : ZMod height) :
     torusGraph width height ≃g torusGraph width height :=
@@ -147,7 +145,7 @@ bookkeeping is explicit — the unordered endpoint pair is the translate of the
 original, and `Edge.ofAdj` puts the smaller endpoint first, which a wraparound
 translate may have flipped.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateEdge (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) : Edge (torusGraph width height) :=
@@ -196,7 +194,7 @@ incident to `translate a b v`.  The underlying edge is `translateEdge a b`; the
 incidence is preserved because translation sends the endpoint equal to `v` to one
 equal to `translate a b v`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex width height)
     (ie : IncidentEdge (torusGraph width height) v) :
@@ -214,7 +212,7 @@ def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex wi
 
 section CoordinateSwap
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Exchange the horizontal and vertical coordinates of the torus. -/

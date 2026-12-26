@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetDotCircuit
-public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Fixed-width rescaling of Choi coefficients
@@ -22,7 +23,7 @@ This is the rescaling step in Proposition `prop:controlled-approx` of
 
 @[expose] public section
 
-open Matrix Std.Sat
+open Matrix Std.Internal.Sat
 open scoped Matrix.Norms.L2Operator
 
 namespace MPUCircuit

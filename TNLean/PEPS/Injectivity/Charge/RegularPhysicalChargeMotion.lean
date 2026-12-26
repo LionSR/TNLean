@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
+import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Moving a literal electric charge by an original-spin unitary

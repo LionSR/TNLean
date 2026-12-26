@@ -5,15 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Circuit.Model.UnitaryRing
-public import QICLean.Analysis.Isometry.UnitaryExpectation
-public import QICLean.Circuit.Protocol.WeightedGHZ
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
 public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Isometry.UnitaryExpectation
+import QICLean.Circuit.Protocol.WeightedGHZ
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Different periodic sector weights with identical parent constraints
@@ -81,7 +80,7 @@ theorem ghz_sector_weight_infidelity_lower_bound {T : ℕ}
   have hab : star a * a + star b * b = 1 := by rw [hstar, hstar, ha, hb]; norm_num
   have hbal : star Complex.invSqrtTwo * Complex.invSqrtTwo +
       star Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
-    simp only [Complex.star_invSqrtTwo, Complex.invSqrtTwo_mul_self]
+    simp only [Complex.star_invSqrt, Complex.invSqrtTwo_mul_self]
     norm_num
   have hψ : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Fin N → Fin 2))‖ = 1 :=
     (Matrix.norm_eq_of_mulVec_eq hU.mem_unitaryGroup rfl).trans (norm_ghzState_two hab)

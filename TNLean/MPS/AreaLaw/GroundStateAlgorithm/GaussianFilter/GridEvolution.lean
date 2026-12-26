@@ -6,14 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
-public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import Mathlib.Data.List.OfFn
 
 /-!
 # Exact evolution inside the explicit grid blocks
@@ -61,7 +53,7 @@ theorem hermitianUnitaryPath_chainGridRetained_eq_prod (hw : 0 < w)
 
 /-- Every factor of the exact block evolution is supported on its own grid block.
 Osborne, arXiv:quant-ph/0508031v2, Figure 2. -/
-theorem chainGridBlockEvolution_mem_supported [NeZero q] (hw : 0 < w)
+theorem chainGridBlockEvolution_mem_supported (hw : 0 < w)
     (Φ : ManyBody.BondInteraction L q) (j : Fin (L / w + 1)) (t : ℝ) :
     hermitianUnitaryPath (chainGridBlockHamiltonian hw Φ j) t ∈
       ManyBody.supportedOperators (fun _ ↦ Fin q)

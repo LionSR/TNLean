@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
+public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
 
 /-!
 # Fusion coisometries onto the active product sectors
@@ -35,6 +36,8 @@ It permits an empty retained sum when the product tensor is zero.
   identity.
 * `BNTFusionCoisometryFamily.mulTensor_mul_fusionCoisometry_conjTranspose`:
   the right zipper identity.
+* `BNTFusionCoisometryFamily.toFusionIsometries`: the adjoints of the rows of
+  the coisometries are fusion isometries weighted by the entries of `χ`.
 * `BNTFusionCoisometryFamily.mpo_mul_mpo_eq_sum`: the positive-length
   closed-word product law.
 * `BNTFusionCoisometryFamily.toBNTFusionIsometryFamily_of_fullSupport`: passage
@@ -128,49 +131,63 @@ theorem fusion (α β : Λ) (i j : Fin p) :
       Matrix.blockDiagonal' fun γ => Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (i, j) := by
   rw [Fam.fusionCoisometry_mul_mulTensor, Matrix.mul_assoc, Fam.coisometry, Matrix.mul_one]
 
+private theorem coe_re_entry {α β γ : Λ} (x : Fin (Fam.chi.dim α β γ)) :
+    ((Fam.chi.entry α β γ x).re : ℂ) = Fam.chi.entry α β γ x :=
+  Complex.ext rfl (Complex.pos_iff.1 (Fam.posEntries α β γ x)).2
+
+/-- The adjoints of the rows of a fusion coisometry, one for each retained copy `x` of a label
+`γ`, are isometries with pairwise orthogonal ranges, and with the diagonal entries of `χ_{α,β,γ}`
+as weights they decompose the products of the labelled tensors.
+
+Source: arXiv:1606.00608, Theorem 4.14(iii), lines 986--993. -/
+noncomputable def toFusionIsometries :
+    FusionIsometries Fam.tensor fun α β γ ↦ Fin (Fam.chi.dim α β γ) where
+  weight {α β γ} x := (Fam.chi.entry α β γ x).re
+  weight_pos x := (Complex.pos_iff.1 (Fam.posEntries _ _ _ x)).1
+  iso {α β γ} x := (Fam.fusionCoisometry α β)ᴴ.submatrix finProdFinEquiv fun q ↦ ⟨γ, x, q⟩
+  iso_conjTranspose_mul_self {α β γ} x := by
+    rw [Matrix.conjTranspose_submatrix, Matrix.conjTranspose_conjTranspose,
+      Matrix.submatrix_mul_equiv, Fam.coisometry]
+    exact Matrix.submatrix_one _ fun _ _ h ↦ by simpa using h
+  iso_conjTranspose_mul_of_ne {α β} p q hpq := by
+    rw [Matrix.conjTranspose_submatrix, Matrix.conjTranspose_conjTranspose,
+      Matrix.submatrix_mul_equiv, Fam.coisometry]
+    ext a b
+    refine Matrix.one_apply_ne fun h ↦ hpq ?_
+    obtain ⟨γ, x⟩ := p
+    obtain ⟨δ, y⟩ := q
+    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
+    exact congrArg _ (Prod.ext_iff.1 (eq_of_heq h)).1
+  sum_kronecker α β h k := by
+    have hrec := congrArg (Matrix.submatrix · finProdFinEquiv finProdFinEquiv)
+      (Fam.reconstruction α β h k)
+    simp only [mulTensor_apply, Matrix.submatrix_submatrix, Equiv.symm_comp_self,
+      Matrix.submatrix_id_id] at hrec
+    rw [hrec]
+    ext a b
+    simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.submatrix_apply, Matrix.mul_apply,
+      Matrix.conjTranspose_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Fam.coe_re_entry]
+    refine Finset.sum_congr rfl fun γ _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun q _ ↦ ?_
+    rw [Fintype.sum_eq_single γ fun δ hδ ↦ by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hδ],
+      Fintype.sum_eq_single x fun y hy ↦ by
+        simp [Matrix.blockDiagonal'_apply_eq, DiagonalChiFamily.matrix, hy]]
+    simp only [Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply, DiagonalChiFamily.matrix,
+      Matrix.diagonal_apply_eq, Finset.sum_mul, Finset.mul_sum, smul_eq_mul, star_star]
+    exact Finset.sum_congr rfl fun r _ ↦ by ring
+
 /-- For every positive chain length, the product of two labelled closed-chain
 operators is the sum over retained labels with coefficients
 $\operatorname{tr}(\chi_{\alpha,\beta,\gamma}^L)$.
-
-Exact reconstruction telescopes along a nonempty word because the fusion map
-is a coisometry.  Cyclicity of trace then removes the outer fusion maps, while
-the retained block diagonal contributes the stated trace-power coefficients.
 
 Source: CPSV16, Appendix C.4, lines 2020--2029. -/
 theorem mpo_mul_mpo_eq_sum (L : ℕ) (hL : 0 < L) (α β : Λ) :
     mpo (Fam.tensor α) L * mpo (Fam.tensor β) L =
       ∑ γ : Λ, Fam.chi.tracePowerCoeff α β γ L • mpo (Fam.tensor γ) L := by
-  obtain ⟨n, rfl⟩ : ∃ n, L = n + 1 :=
-    ⟨L - 1, (Nat.succ_pred_eq_of_pos hL).symm⟩
-  rw [← mpo_mulTensor]
-  ext σ τ
-  rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
-  set U := Fam.fusionCoisometry α β
-  have hU : U * Uᴴ = 1 := Fam.coisometry α β
-  let G : Fin (n + 1) → Matrix
-      ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
-      ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ))) ℂ :=
-    fun l => Matrix.blockDiagonal' fun γ =>
-      Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (σ l, τ l)
-  set W := Uᴴ
-  have hW : Wᴴ * W = 1 := by
-    simpa [W] using hU
-  have hletters : (fun l : Fin (n + 1) => W * G l * Wᴴ) =
-      fun l => mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l) := by
-    funext l
-    simpa [W, U, G] using (Fam.reconstruction α β (σ l) (τ l)).symm
-  have hconj := listProd_conj_of_conjTranspose_mul_self W hW G
-  have htraceP : Matrix.trace (List.ofFn fun l =>
-      mulTensor (Fam.tensor α) (Fam.tensor β) (σ l, τ l)).prod =
-      Matrix.trace (List.ofFn G).prod := by
-    rw [← hletters, hconj, Matrix.trace_mul_comm,
-      ← Matrix.mul_assoc, hW, Matrix.one_mul]
-  rw [htraceP]
-  simp only [G]
-  rw [listProd_blockDiagonal'_kronecker, Matrix.trace_blockDiagonal']
-  simp_rw [Matrix.trace_kronecker, Fam.chi.trace_matrix_pow]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, mpo_apply, mpoMatrixEntry,
-    evalWord_ofFn, smul_eq_mul]
+  rw [Fam.toFusionIsometries.mpo_mul_mpo hL]
+  refine Finset.sum_congr rfl fun γ _ ↦ congrArg (· • _) (Finset.sum_congr rfl fun x _ ↦ ?_)
+  exact congrArg (· ^ L) (Fam.coe_re_entry x)
 
 /-- The concrete closed-chain operator family carried by a fusion
 coisometry family.

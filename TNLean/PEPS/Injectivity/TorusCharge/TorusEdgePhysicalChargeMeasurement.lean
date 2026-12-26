@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
-public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeNonzero
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeNonzero
 
 /-!
 # Native two-spin charge detection
@@ -29,7 +29,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 

@@ -2,6 +2,11 @@
 % The available tc-lattice and tc-blocked-lattice artwork was inspected.
 % The unavailable renorm-as-diff-doubles artwork is not reconstructed here.
 % Declaration links are added only after the corresponding statements pass.
+\begin{tntensors}
+    \tndeclare{K,K_L,K_R}{site, gray}
+    \tndeclare{R_u,L_u}{matrix, red}
+\end{tntensors}
+
 \paragraph{The clockwise color-difference tensor.}
 Let $G$ be a finite group. At one blocked site, place virtual colors $(p,q,r,s)$ on the N, E, S, W legs and physical spins $(a,b,c,d)$ on the NE, SE, SW, NW corners, following the clockwise convention of \cite[Equation~(7.10) and footnote]{Schuch2010PEPS}.
 
@@ -10,25 +15,11 @@ Let $G$ be a finite group. At one blocked site, place virtual colors $(p,q,r,s)$
     \lean{TNLean.PEPS.quantumDoubleKSpins,TNLean.PEPS.quantumDoubleKTensor,
         TNLean.PEPS.siteMap_quantumDoubleKTensor_apply}
     \leanok
-    Define the color-difference map $F:G^4\to G^4$, the unnormalized tensor $K$, and its linear map $\mathsf K\ket{p,q,r,s}=\ket{F(p,q,r,s)}$ by
-    \begin{align}
-        F(p,q,r,s)         & =(pq^{-1},qr^{-1},rs^{-1},sp^{-1}), \\
-        K(p,q,r,s;a,b,c,d) & =\delta_{(a,b,c,d),F(p,q,r,s)}.
-        \label{eq:peps_qd_k_tensor}
-    \end{align}
+    Define the color-difference map $F(p,q,r,s)=(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$ on $G^4$, the unnormalized tensor $K$, and its linear map $\mathsf K\ket{p,q,r,s}=\ket{F(p,q,r,s)}$ by
+    \begin{tnmath}
+        \begin{equation*} K(p,q,r,s;a,b,c,d) = \tn[lattice]{ K : back=p, right=q, front=r, left=s, (1,1)=a, (1,-1)=b, (-1,-1)=c, (-1,1)=d } = \delta_{(a,b,c,d),F(p,q,r,s)}. \end{equation*}
+    \end{tnmath}
 \end{definition}
-% Formula: K(p,q,r,s;a,b,c,d)=delta_((a,b,c,d),F(p,q,r,s)).
-% Ink: virtual N,E,S,W = p,q,r,s; physical NE,SE,SW,NW = a,b,c,d.
-% All eight legs are open; no repeated label is summed in this picture.
-% External boundary signature: (virtual,physical)=(4,4), alphabet G per leg.
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire},cols=1,bonds=none]
-        \tn[at=(1,1),name=qdK,skin=box,
-            ports={90:virtual:$p$,0:virtual:$q$,270:virtual:$r$,180:virtual:$s$,
-                    45:physical:$a$,315:physical:$b$,225:physical:$c$,135:physical:$d$}]{K}
-    \end{tenkz}
-\end{tenkzequation}
 
 \begin{lemma}[Comparison of physical orientation conventions]
     \label{thm:peps_quantum_double_k_orientation}
@@ -53,11 +44,10 @@ Let $G$ be a finite group. At one blocked site, place virtual colors $(p,q,r,s)$
     \leanok
     \uses{def:peps_quantum_double_k_tensor}
     On $\C[G^4]$ (for $G$ not necessarily abelian), set
-    \begin{align}
+    \begin{align*}
         P_0 & =\sum_{abcd=1}\ketbra{a,b,c,d}{a,b,c,d},
             & h_0                                      & =I-P_0.
-        \label{eq:peps_qd_local_projector}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Local tensor image]
@@ -86,30 +76,10 @@ Let $G$ be a finite group. At one blocked site, place virtual colors $(p,q,r,s)$
 \end{proof}
 
 \paragraph{One shared bond.}
-Contracting the east leg of a left tensor with the west leg of a right tensor over $x\in G$ at fixed exterior colors $(p,r,s;t,v,w)$ gives
-\begin{align}
-    \Psi_{p,r,s;t,v,w}
-     & =\sum_{x\in G}\ket{F(p,x,r,s)}\otimes\ket{F(t,v,w,x)}.
-    \label{eq:peps_qd_bond_contraction}
-\end{align}
-% Formula: Psi=sum_x |F(p,x,r,s)> tensor |F(t,v,w,x)>.
-% Ink: the sole internal virtual wire is q(left)=s(right)=x, summed once.
-% The six other virtual colors p,r,s,t,v,w are open boundary arguments.
-% Each physical leg is a complete G^4 tuple, not one selected corner spin.
-% External boundary signature: (virtual,physical)=(6,2).
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire},cols=2,bonds=none]
-        \tn[at=(1,1),name=qdLeft,skin=box,
-            ports={90:virtual:$p$,0:virtual,270:virtual:$r$,180:virtual:$s$,
-                    135:physical:$\sigma_L$}]{K_L}
-        \tn[at=3 e of qdLeft,name=qdRight,skin=box,
-            ports={90:virtual:$t$,0:virtual:$v$,270:virtual:$w$,180:virtual,
-                    45:physical:$\sigma_R$}]{K_R}
-        \tnwire[name=qdShared]{qdLeft.0}{qdRight.180}
-        \tnmark[form=label,label pos=n]{on qdShared 0.5}{$x$}
-    \end{tenkz}
-\end{tenkzequation}
+At fixed exterior colors $(p,r,s;t,v,w)$ let
+\begin{tnmath}
+    \begin{equation} \Psi_{p,r,s;t,v,w} = \tn[lattice]{ K_L : back=p, front=r, left=s, (1,1), (1,-1), (-1,-1), (-1,1) \at (0,0) \\ K_R : back=t, right=v, front=w, (1,1), (1,-1), (-1,-1), (-1,1) \at (2.4,0) \\ x \wire K_L, K_R } \label{eq:peps_qd_bond_contraction} \end{equation}
+\end{tnmath}
 
 \begin{definition}[Coherent action at an east--west bond]
     \label{def:peps_quantum_double_bond_average}
@@ -125,11 +95,12 @@ Contracting the east leg of a left tensor with the west leg of a right tensor ov
     For $u\in G$, define $V_u,A_e,h_e$ on $\C[G^4]\otimes\C[G^4]$ (\cite[Section~7, ``The double models'']{Schuch2010PEPS}) by
     \begin{align}
         V_u\bigl(\ket{a,b,c,d}\otimes\ket{e,f,g,h}\bigr)
-            & =\ket{au^{-1},ub,c,d}\otimes\ket{e,f,gu^{-1},uh},           \\
+            & =\ket{au^{-1},ub,c,d}\otimes\ket{e,f,gu^{-1},uh}, \notag           \\
         A_e & =\frac1{|G|}\sum_{u\in G}V_u,
             & h_e                                               & =I-A_e.
         \label{eq:peps_qd_bond_average}
     \end{align}
+    Thus $V_u$ is $R_u\ket g=\ket{gu^{-1}}$ on the spins $a,g$ beside the bond and $L_u\ket g=\ket{ug}$ on $b,h$.
 \end{definition}
 
 \begin{lemma}[The normalized bond projector fixes the contraction]
@@ -147,14 +118,20 @@ Contracting the east leg of a left tensor with the west leg of a right tensor ov
     \uses{def:peps_quantum_double_bond_average}
     The operators satisfy $V_uV_v=V_{uv}$ and $V_u^\dagger=V_{u^{-1}}$, so $A_e$ and $h_e$ are orthogonal projectors, $A_ev=v\iff\forall u\in G,\,V_uv=v$, and for all $(p,r,s;t,v,w)$,
     \begin{align}
-        V_u\Psi_{p,r,s;t,v,w} & =\Psi_{p,r,s;t,v,w},        \\
+        V_u\Psi_{p,r,s;t,v,w} & =\Psi_{p,r,s;t,v,w}, \notag        \\
         A_e\Psi_{p,r,s;t,v,w} & =\Psi_{p,r,s;t,v,w},
                               & h_e\Psi_{p,r,s;t,v,w} & =0.
         \label{eq:peps_qd_bond_fixed}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Since $V_u$ is a unitary representation of $G$, $A_e=|G|^{-1}\sum_{u\in G}V_u$ is the orthogonal projector onto the $G$-invariant subspace. In (\ref{eq:peps_qd_bond_contraction}), $V_u$ sends the summand at $x$ to the summand at $ux$, so reindexing $x\mapsto ux$ gives (\ref{eq:peps_qd_bond_fixed}).
+    Since $V_u$ is a unitary representation of $G$, $A_e=|G|^{-1}\sum_{u\in G}V_u$ is the orthogonal projector onto the $G$-invariant subspace. In (\ref{eq:peps_qd_bond_contraction}), $V_u$ sends the summand at $x$ to the summand at $ux$, so reindexing $x\mapsto ux$ gives (\ref{eq:peps_qd_bond_fixed}):
+    \begin{tnmath}
+        \begin{align*}
+            V_u\Psi_{p,r,s;t,v,w} &= \tn[lattice]{ K_L : back=p, front=r, left=s, (1.4,1.4), (1.4,-1.4), (-1,-1), (-1,1) \at (0,0) \\ K_R : back=t, right=v, front=w, (1,1), (1,-1), (-1.4,-1.4), (-1.4,1.4) \at (3.2,0) \\ x \wire K_L, K_R  \\ R_u : pad=0 \at K_L.(1.4,1.4) \\ L_u : pad=0 \at K_L.(1.4,-1.4) \\ R_u : pad=0 \at K_R.(-1.4,-1.4) \\ L_u : pad=0 \at K_R.(-1.4,1.4) } \\
+            &= \tn[lattice]{ K_L : back=p, front=r, left=s, (1,1), (1,-1), (-1,-1), (-1,1) & L_u & L_u^\dagger & K_R : back=t, right=v, front=w, (1,1), (1,-1), (-1,-1), (-1,1) } = \Psi_{p,r,s;t,v,w}.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 The factor $|G|^{-1}$ in (\ref{eq:peps_qd_bond_average}) is necessary: for $S_e=\sum_uV_u$, $S_e^2=|G|S_e$ and $(I-S_e)\psi=(1-|G|)\psi$ on invariant vectors, so the unnormalized sum in \cite[Section~7]{Schuch2010PEPS} must be divided by $|G|$.
@@ -180,61 +157,24 @@ The factor $|G|^{-1}$ in (\ref{eq:peps_qd_bond_average}) is necessary: for $S_e=
     \leanok
     \uses{def:peps_quantum_double_local_projector,thm:peps_quantum_double_bond_fixed}
     Let $\mathsf C\ket\beta=\Psi_\beta$ be the contraction map of (\ref{eq:peps_qd_bond_contraction}) and set $P_{00}=P_0\otimes P_0$. Then $P_{00}A_e=A_eP_{00}$, $Q_e=A_eP_{00}$ is an orthogonal projector, and
-    \begin{align}
+    \begin{align*}
         \operatorname{ran}\mathsf C & =\operatorname{ran}Q_e
         =\{v:P_{00}v=v\text{ and }\forall u\in G,\,V_uv=v\}.
-        \label{eq:peps_qd_bond_image}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Each $V_u$ preserves $abcd$ and $efgh$, so $V_u$ and $A_e$ commute with $P_{00}$, making $Q_e=A_eP_{00}$ an orthogonal projector with $\operatorname{ran}\mathsf C\subseteq\operatorname{ran}Q_e$. Conversely, for $\xi=(a,b,c,d;e,f,g,h)$ with $abcd=efgh=1$, setting $\beta(\xi)=(a,b^{-1},(bc)^{-1};efg,fg,g)$ gives
-    \begin{align}
+    \begin{align*}
         A_e\ket\xi & =|G|^{-1}\Psi_{\beta(\xi)}\in\operatorname{ran}\mathsf C,
-    \end{align}
+    \end{align*}
     while $P_{00}\ket\xi=0$ otherwise, so $\operatorname{ran}Q_e\subseteq\operatorname{ran}\mathsf C$.
 \end{proof}
 
 \paragraph{The hole between four blocked tensors.}
-Contracting four copies of $K$ at NW, NE, SE, SW over the shared N, W, S, E bond colors $(x,y,z,w)\in G^4$ at fixed exterior colors $\beta=(p,s,t,v,k,l,m,n)$ gives
-\begin{align}
-    \Phi_\beta
-     & =\sum_{x,y,z,w\in G}
-    \ket{F(p,x,y,s)}\otimes\ket{F(t,v,w,x)}\nonumber                 \\
-     & \hspace{2.5em}\otimes\ket{F(w,k,l,z)}\otimes\ket{F(y,z,m,n)}.
-    \label{eq:peps_qd_hole_contraction}
-\end{align}
-% Formula: Phi_beta is the literal four-K sum in eq:peps_qd_hole_contraction.
-% Ink: NW.E=NE.W=x; NW.S=SW.N=y; SW.E=SE.W=z; NE.S=SE.N=w.
-% The four internal virtual colors are each summed once; exterior colors
-% p,s,t,v,k,l,m,n are independent, unsummed boundary arguments.
-% Physical sigma_NW,sigma_NE,sigma_SE,sigma_SW are complete G^4 tuples.
-% The selected hole spins are NW.b,SW.a,SE.d,NE.c, in that product order.
-% External boundary signature: (virtual,physical)=(8,4).
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire},cols=2,bonds=none]
-        \tn[at=(1,1),name=qdNW,skin=box,
-            ports={90:virtual:$p$,0:virtual,270:virtual,180:virtual:$s$,
-                    135:physical:$\sigma_{NW}$}]{K}
-        \tn[at=3 e of qdNW,name=qdNE,skin=box,
-            ports={90:virtual:$t$,0:virtual:$v$,270:virtual,180:virtual,
-                    45:physical:$\sigma_{NE}$}]{K}
-        \tn[at=3 s of qdNE,name=qdSE,skin=box,
-            ports={90:virtual,0:virtual:$k$,270:virtual:$l$,180:virtual,
-                    315:physical:$\sigma_{SE}$}]{K}
-        \tn[at=3 s of qdNW,name=qdSW,skin=box,
-            ports={90:virtual,0:virtual,270:virtual:$m$,180:virtual:$n$,
-                    225:physical:$\sigma_{SW}$}]{K}
-        \tnwire[name=qdNorth]{qdNW.0}{qdNE.180}
-        \tnwire[name=qdWest]{qdNW.270}{qdSW.90}
-        \tnwire[name=qdSouth]{qdSW.0}{qdSE.180}
-        \tnwire[name=qdEast]{qdNE.270}{qdSE.90}
-        \tnmark[form=label,label pos=n]{on qdNorth 0.5}{$x$}
-        \tnmark[form=label,label pos=w]{on qdWest 0.5}{$y$}
-        \tnmark[form=label,label pos=s]{on qdSouth 0.5}{$z$}
-        \tnmark[form=label,label pos=e]{on qdEast 0.5}{$w$}
-    \end{tenkz}
-\end{tenkzequation}
+At fixed exterior colors $\beta=(p,s,t,v,k,l,m,n)$ let, with the physical spins $\sigma_{NW},\sigma_{NE},\sigma_{SE},\sigma_{SW}\in G^4$ of the blocks,
+\begin{tnmath}
+    \begin{equation} \Phi_\beta = \tn[lattice, gap=1.6]{ K : up=\sigma_{NW}, back=p, left=s, right=x, front=y & K : up=\sigma_{NE}, back=t, right=v, front=w \\ K : up=\sigma_{SW}, left=n, front=m, right=z & K : up=\sigma_{SE}, right=k, front=l }. \label{eq:peps_qd_hole_contraction} \end{equation}
+\end{tnmath}
 
 \begin{definition}[The four-block plaquette projector]
     \label{def:peps_quantum_double_hole_projector}
@@ -246,14 +186,10 @@ Contracting four copies of $K$ at NW, NE, SE, SW over the shared N, W, S, E bond
         TNLean.PEPS.quantumDoubleKPlaquetteTerm}
     \leanok
     \uses{def:peps_quantum_double_k_tensor}
-    For $\sigma=(\sigma_{NW},\sigma_{NE},\sigma_{SE},\sigma_{SW})\in(G^4)^4$, define on $\C[(G^4)^4]$
-    \begin{align}
-        H_\square(\sigma)   & =\sigma_{NW,b}\sigma_{SW,a}
-        \sigma_{SE,d}\sigma_{NE,c},                                                    \\
-        P_\square\ket\sigma & =\delta_{H_\square(\sigma),1}\ket\sigma,
-                            & h_\square                                & =I-P_\square.
-        \label{eq:peps_qd_hole_projector}
-    \end{align}
+    For $\sigma=(\sigma_{NW},\sigma_{NE},\sigma_{SE},\sigma_{SW})\in(G^4)^4$, define on $\C[(G^4)^4]$ the projector $P_\square\ket\sigma=\delta_{H_\square(\sigma),1}\ket\sigma$ and $h_\square=I-P_\square$, where
+    \begin{tnmath}
+        \[ H_\square(\sigma) =\sigma_{NW,b}\sigma_{SW,a}\sigma_{SE,d}\sigma_{NE,c}, \qquad \tn[lattice, gap=2.6]{ : region, orange, label=none \face (1.3,1.3)..(1.7,1.7) \\ K : (.8,.8), (.8,-.8)=b, (-.8,-.8), (-.8,.8) \at (1,2) \\ K : (.8,.8), (.8,-.8), (-.8,-.8)=c, (-.8,.8) \at (2,2) \\ K : (.8,.8), (.8,-.8), (-.8,-.8), (-.8,.8)=d \at (2,1) \\ K : (.8,.8)=a, (.8,-.8), (-.8,-.8), (-.8,.8) \at (1,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Plaquette flatness of the four-block contraction]
@@ -268,7 +204,11 @@ Contracting four copies of $K$ at NW, NE, SE, SW over the shared N, W, S, E bond
     The operators $P_\square$ and $h_\square$ are orthogonal projectors, and $P_\square\Phi_\beta=\Phi_\beta$, $h_\square\Phi_\beta=0$ for every $\beta$.
 \end{lemma}
 \begin{proof}\leanok
-    Each summand of (\ref{eq:peps_qd_hole_contraction}) has hole spins $(xy^{-1},yz^{-1},zw^{-1},wx^{-1})$ with product $(xy^{-1})(yz^{-1})(zw^{-1})(wx^{-1})=1$, so the $\{0,1\}$-diagonal projector $P_\square$ fixes $\Phi_\beta$.
+    Each summand of (\ref{eq:peps_qd_hole_contraction}) has hole spins $(xy^{-1},yz^{-1},zw^{-1},wx^{-1})$, each the quotient of the two colors beside it,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2.6]{ : region, orange, label=none \face (1.3,1.3)..(1.7,1.7) \\ K : right=x, front=y, (.8,-.8) \at (1,2) \\ K : front=w, (-.8,-.8) \at (2,2) \\ K : (-.8,.8) \at (2,1) \\ K : right=z,  (.8,.8) \at (1,1) } \qquad (xy^{-1})(yz^{-1})(zw^{-1})(wx^{-1})=1, \]
+    \end{tnmath}
+    so the $\{0,1\}$-diagonal projector $P_\square$ fixes $\Phi_\beta$.
 \end{proof}
 
 \begin{lemma}[Commutation at the northern bond]

@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Real.Sqrt
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sharp AKLV matrix product approximation by sequential truncation
@@ -101,7 +104,6 @@ theorem exists_aklv_sharp_physical_sequential_mps_approximation :
   have hrho1 : rho ≤ 1 := by
     dsimp only [rho]
     apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
-    have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
     nlinarith only [hepsilon, hepsilon1]
   obtain ⟨_hq, _hg1, hlog, hlogLVV, hcut⟩ :=
     hphysical L q Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited rho hrho hrho1
@@ -125,7 +127,7 @@ Source: AKLV, arXiv:1301.1162v1, lines 1503--1517, restricted to a fixed
 positive lower bound for the gap. -/
 theorem exists_aklv_fixed_gap_physical_sequential_mps_approximation :
     ∃ A C : ℝ, 1 ≤ A ∧ 0 < C ∧
-      ∀ (g₀ : ℝ), 0 < g₀ → g₀ ≤ 1 →
+      ∀ (g₀ : ℝ), 0 < g₀ →
       ∀ (L q : ℕ)
         (Φ : ManyBody.BondInteraction L q)
         (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)),
@@ -133,7 +135,7 @@ theorem exists_aklv_fixed_gap_physical_sequential_mps_approximation :
       Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω →
       (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
         (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-      0 < g → g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
+      g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
       ∀ epsilon : ℝ, 0 < epsilon → epsilon ≤ 1 →
       let rho := epsilon ^ 2 / (16 * ((L : ℝ) + 1))
       let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
@@ -149,21 +151,21 @@ theorem exists_aklv_fixed_gap_physical_sequential_mps_approximation :
   obtain ⟨A, C, hA, hC, hsequential⟩ :=
     exists_aklv_sharp_physical_sequential_mps_approximation
   refine ⟨A, C, hA, hC, ?_⟩
-  intro g₀ hg₀ hg₀one L q Φ mu g Ω h0 h1 hΩ hground hgap hg hg₀g hexcited
+  intro g₀ hg₀ L q Φ mu g Ω h0 h1 hΩ hground hgap hg₀g hexcited
     epsilon hepsilon hepsilon1 rho u z s0 D C₀
+  have hg : 0 < g := hg₀.trans_le hg₀g
   obtain ⟨_hfourth, hlog, _hexplicit, _htail, hnonzero, hnorm, hmps, herror⟩ :=
     hsequential L q Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited
       epsilon hepsilon hepsilon1
   obtain ⟨_hL, hq, hg1⟩ :=
     aklv_chain_dimension_and_gap_bounds Φ h0 h1 mu g Ω hΩ hground hgap hg hexcited
-  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀one hg₀g hg hg1 q hq
+  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀g hg1 q hq
   change u ^ 3 / g ≤ C₀ * Real.log (q : ℝ) ^ 3 / g at hcubic
   have hz : 0 ≤ z := by
     dsimp only [z]
     exact (aklvAccuracyLog_bounds (by dsimp only [rho]; positivity) (by
       dsimp only [rho]
       apply (div_le_iff₀ (by positivity : 0 < 16 * ((L : ℝ) + 1))).2
-      have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
       nlinarith only [hepsilon, hepsilon1])).1.trans' (by norm_num)
   have hcoef : 0 ≤ 11 * C := by positivity
   with_reducible_and_instances refine ⟨hlog.trans ?_, hnonzero, hnorm, hmps, herror⟩
@@ -222,7 +224,6 @@ private lemma aklv_certificate_core {c N Lg ell s g X : ℝ}
     (hdiv : ell < s * N) (hsq : ell < N ^ 2) (hM : c * N * Lg < X)
     (hX2 : X ^ 2 ≤ 16 * ell ^ 2 * (g / s)) :
     c ^ 3 * Lg ^ 3 / (16 * g) < c * N * Lg ∧ 1 / g ^ 2 ≤ ell + 1 := by
-  have hc0 : 0 < c := by linarith only [hc]
   have hL0 : 0 < Lg := by linarith only [hL]
   have hM0 : 0 < c * N * Lg := by positivity
   have hell0 : 0 < ell := by linarith only [hell]
@@ -313,7 +314,6 @@ theorem aklv_certificate_log_rank_gt {q ell s c : ℕ} {g γ w : ℝ}
     have hq0 : 0 ≤ γ / w := div_nonneg hγ (hsR.le.trans hsw)
     have hratio : γ / w ≤ g / s := div_le_div₀ hg.le hγg hsR hsw
     rw [hX, mul_pow, mul_pow, sq_sqrt hq0]
-    have : (0 : ℝ) ≤ 4 ^ 2 * (ell : ℝ) ^ 2 := by positivity
     nlinarith only [hratio]
   -- The degree is positive, so the rank base is at least four.
   have hell : 1 ≤ ell := by
@@ -393,7 +393,6 @@ theorem aklv_certificate_not_uniform_log_cube {q : ℕ} (hq : 2 ≤ q) (C : ℝ)
   have hg : 0 < exp (-x) := exp_pos _
   rw [div_le_div_iff₀ hg (by positivity)]
   have hstep : C * log q ^ 3 * 16 ≤ (c : ℝ) ^ 3 * (log q + 2 * x) ^ 3 := by
-    have h0 : 0 ≤ (log q + 2 * x) ^ 3 := by positivity
     nlinarith only [hx1, hcube, hcR, hCx, hx3]
   linarith only [mul_le_mul_of_nonneg_right hstep hg.le, hg, hstep]
 

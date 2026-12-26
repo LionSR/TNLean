@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{R}{gate, red}
+    \tndeclare{K,K_3}{block, gray}
+    \tndeclare{T_0}{peps, gray}
+    \tndeclare{T_1}{peps, blue}
+    \tndeclare{U_g,U_h}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Physical parity and color support coordinates]
     \label{def:peps_kitaev_physical_support}
     \lean{TNLean.PEPS.KitaevReducedSpins,
@@ -32,14 +40,17 @@
     The permutation $R$ is a full physical unitary. Its action on the
     four-color tensor is $RK=E_PK_3$, and
     $K_3K_3^\dagger=2I$, and hence $J^\dagger J=I$.
-    Both $E_P$ and $J$ are isometries. These formulas give explicit support
-    coordinates for the physical implementation in the footnote to the blocking
+    Both $E_P$ and $J$ are isometries. This is
+    the physical implementation in the footnote to the blocking
     construction of \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}
     \leanok
     The parity permutation is involutive over the binary field, and
     $R(p_0+p_1,p_1+p_2,p_2+p_3,p_3+p_0)=(F(p),0)$.
+    \begin{tnmath}
+        \[ \tn{ R : wide=4 \\ K : wide=4, up*4, down*4 } = \tn{ K_3 : wide=4, up_{1..3}, up_4=none, down*4 }\ \tn{ |0\rangle : up } \]
+    \end{tnmath}
     The color-coordinate bijection shows that every retained physical word has
     exactly two color preimages. Summing the coefficients therefore gives
     $K_3K_3^\dagger=2I$ and the stated normalization.
@@ -85,10 +96,8 @@
     $T_vJ_v=E_{P,v}$,
     $T_v^\dagger T_v=J_vJ_v^\dagger$,
     $T_vT_v^\dagger=E_{P,v}E_{P,v}^\dagger$.
-    This local statement treats a single plaquette, including seam-crossing
-    plaquettes; the global depth-$1$ tiling on every even-period torus is
-    established immediately below, while odd fine periods and non-binary groups
-    remain in \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    Odd fine periods admit no proper two-colouring of
+    the squares \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -187,9 +196,14 @@
     checkerboard contraction, and the regrouping unitary $B$ maps every twisted
     fine state onto the corresponding coarse color-difference torus closure:
     \begin{align}
-        B\ket{\Psi_{\mathrm{fine}}(g,h)} & =\ket{\mathcal{M}(K\mid g,h)}.
+        B\ket{\Psi_{\mathrm{fine}}(g,h)} & =\ket{\mathcal{M}(K\mid g,h)},
         \label{eq:peps_kitaev_twisted_blocking}
     \end{align}
+    for $w=\ell=2$
+    \begin{tnmath}
+        \[ B\;\tn[lattice, periodic=xy, gap=1]{ : region, orange, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..2, y=1..2 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ U_h : pad=0 \at (4.9,y) \for y=1..4 \\ U_g : pad=0 \at (x,4.9) \for x=1..4 }
+            = \tn[lattice, periodic=xy, gap=1.5]{ K : peps & K : peps \\ K : peps & K : peps \\ U_h : pad=0 \at (2.75,y) \for y=1..2 \\ U_g : pad=0 \at (x,2.75) \for x=1..2 }\,. \]
+    \end{tnmath}
     Under the cyclic physical spin reordering $(3,0,1,2)$ within each
     $2\times 2$ block, $\ket{\Psi_{\mathrm{fine}}(g,h)}$ coincides identically
     with the dual toric-code quantum-double torus closure at the same twists
@@ -205,8 +219,7 @@
     $2\times 2$ block avoids both fine seams, while the two fine bonds crossing
     any coarse horizontal (respectively vertical) seam edge both lie on the
     fine horizontal (respectively vertical) seam and receive the same shift $h$
-    (respectively $g$). Reindexing fine bonds into external crossing pairs and
-    internal block loops and summing the internal variables gives
+    (respectively $g$). Summing the internal variables gives
     \begin{align}
         \Psi_{\mathrm{fine}}(g,h)_\sigma=\mathcal{B}(g,h)_{B\sigma}.
         \label{eq:peps_kitaev_twisted_block}

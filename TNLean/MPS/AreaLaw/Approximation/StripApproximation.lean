@@ -7,14 +7,10 @@ module
 
 public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.ManyBody.Sites.Relabel
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.Channel.Schmidt.SurprisalMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Physical-site snake prefixes of a bounded-width strip
@@ -56,13 +52,13 @@ theorem regionEntropy_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
   let P := stripInterval L w 0 (k / w)
   let D := snakePrefix L w k \ P
   have hPD : P ∪ D = snakePrefix L w k :=
-    Finset.union_sdiff_of_subset (stripInterval_subset_snakePrefix hw)
+    Finset.union_sdiff_of_subset stripInterval_subset_snakePrefix
   have hu := ManyBody.regionEntropy_union_le _ Ω hΩ _ _
     (show Disjoint P D from Finset.disjoint_sdiff)
   rw [hPD] at hu
   have hP := regionEntropy_stripInterval_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan 0 (k / w)
   have hD := ManyBody.regionEntropy_le_card_mul_log hΩ D
-  have hcard : (D.card : ℝ) ≤ w := by exact_mod_cast card_snakePrefix_sdiff_le hw
+  have hcard : (D.card : ℝ) ≤ w := by exact_mod_cast card_snakePrefix_sdiff_le
   have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hb := hD.trans (mul_le_mul_of_nonneg_right hcard hlog)
   linarith only [hu, hP, hb]
@@ -83,7 +79,7 @@ theorem cutLogBudget_stripSnakePrefix_le {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤ 
       (snakePrefix L w k)).card : ℝ) ≤
       (((R + 1) * 2 ^ (2 * R * (R + 1))) * w : ℕ) := by
     exact_mod_cast card_crossingTerms_stripPrefix_le (snakePrefix L w k)
-      (stripInterval_subset_snakePrefix hw) (snakePrefix_subset_stripInterval hw)
+      stripInterval_subset_snakePrefix snakePrefix_subset_stripInterval
   have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
   refine (ManyBody.cutLogBudget_le_card hq _).trans ?_
   unfold stripPrefixBudgetConst
@@ -296,7 +292,6 @@ theorem exists_stripMPS_norm_sub_le {L w q R : ℕ} {J Δ : ℝ}
     positivity
   have hs : 0 < s := by
     apply Real.sqrt_pos.mpr
-    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
     have : 0 < 1 + J / Δ := by linarith only [hθ]
     positivity
   have hN : 1 ≤ L * w := (Nat.mul_le_mul hL hw)

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Fin.Basic
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
 # CZX: the CZX ground state as a PEPS and as a product of plaquette GHZ states
@@ -62,6 +64,7 @@ the boundary symmetry is the subject of the matrix product unitary modules
 
 ## Main results
 
+* `TNLean.PEPS.sum_prod_czxSiteTensor`: the contraction at every positive lattice size.
 * `TNLean.PEPS.stateCoeff_czxPEPS`: the PEPS is the product of plaquette GHZ states.
 
 ## References
@@ -158,6 +161,33 @@ theorem czx_bond_iff_plaquette {α : Type*} (i j k l : TorusVertex width height 
     simp only [sub_add_cancel] at a b c
     exact ⟨⟨a.2.1, c.1.symm.trans c.2.2⟩, ⟨c.2.1.symm.trans c.2.2, b.1⟩⟩
 
+omit [Fact (1 < width)] [Fact (1 < height)] in
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2502–2514.
+The four-leg contraction of the CZX tensor, with the down and left labels read in reverse, on every
+nonempty periodic lattice. Horizontal and vertical bonds are indexed separately, so the formula
+includes parallel bonds and self-loops at widths and heights one and two. -/
+theorem sum_prod_czxSiteTensor (σ : TorusVertex width height → Fin 16) :
+    (∑ hb : TorusVertex width height → Fin 4, ∑ vb : TorusVertex width height → Fin 4,
+      ∏ v, czxSiteTensor (vb v) (hb v) (czxBondSwap (vb (v.1, v.2 - 1)))
+        (czxBondSwap (hb (v.1 - 1, v.2))) (σ v)) =
+      ∏ v, if czxTopRight (σ v) = czxTopLeft (σ (v.1 + 1, v.2)) ∧
+          czxTopRight (σ v) = czxBottomRight (σ (v.1, v.2 + 1)) ∧
+          czxTopRight (σ v) = czxBottomLeft (σ (v.1 + 1, v.2 + 1)) then 1 else 0 := by
+  rw [Fintype.sum_eq_single (fun v => czxBond (czxTopRight (σ v), czxBottomRight (σ v))),
+    Fintype.sum_eq_single (fun v => czxBond (czxTopLeft (σ v), czxTopRight (σ v)))]
+  · simp only [czxSiteTensor, czxBondSwap_czxBond, EmbeddingLike.apply_eq_iff_eq,
+      Prod.mk.injEq, true_and, Finset.prod_boole, Finset.mem_univ, forall_const]
+    have key := czx_bond_iff_plaquette (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
+      (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
+    exact if_congr key rfl rfl
+  · intro vb hvb
+    obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
+    exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)
+  · intro hb hhb
+    obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
+    exact Finset.sum_eq_zero fun vb _ =>
+      Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2.1)
+
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2502–2514;
@@ -172,21 +202,7 @@ theorem stateCoeff_czxPEPS (σ : TorusVertex width height → Fin 16) :
       ∏ v, if czxTopRight (σ v) = czxTopLeft (σ (v.1 + 1, v.2)) ∧
           czxTopRight (σ v) = czxBottomRight (σ (v.1, v.2 + 1)) ∧
           czxTopRight (σ v) = czxBottomLeft (σ (v.1 + 1, v.2 + 1)) then 1 else 0 := by
-  rw [czxPEPS, stateCoeff_torusSiteTensor,
-    Fintype.sum_eq_single (fun v => czxBond (czxTopRight (σ v), czxBottomRight (σ v))),
-    Fintype.sum_eq_single (fun v => czxBond (czxTopLeft (σ v), czxTopRight (σ v)))]
-  · simp only [czxSiteTensor, czxBondSwap_czxBond, EmbeddingLike.apply_eq_iff_eq,
-      Prod.mk.injEq, true_and, Finset.prod_boole, Finset.mem_univ, forall_const]
-    have key := czx_bond_iff_plaquette (fun v => czxTopLeft (σ v)) (fun v => czxTopRight (σ v))
-      (fun v => czxBottomRight (σ v)) (fun v => czxBottomLeft (σ v))
-    exact if_congr key rfl rfl
-  · intro vb hvb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hvb
-    exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.1)
-  · intro hb hhb
-    obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
-    exact Finset.sum_eq_zero fun vb _ =>
-      Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right fun h => hv h.2.1)
+  rw [czxPEPS, stateCoeff_torusSiteTensor, sum_prod_czxSiteTensor]
 
 end PEPS
 end TNLean

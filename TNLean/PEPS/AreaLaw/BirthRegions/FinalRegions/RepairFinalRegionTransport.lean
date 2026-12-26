@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Set.Lattice.Order
-public import Mathlib.Order.Monotone.Basic
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
 
 /-!
 # Final regions under retention
@@ -84,19 +82,6 @@ theorem repairFinalRegion_eq_final_oldInclusion (j n : ℕ) (i : (𝔇 j).region
               (repairRegionLift_eq_oldInclusion o Λ A C k₀ hC h₀ Sstar
                 (j + n) m
                 (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i))).symm)
-
-/-- At a later empty generation, the final region of an earlier identifier
-is its current region under the canonical old-identifier inclusion. The case
-n = 0 is included. Source: area-law Section 11, lines 398–409, 558–561 and
-584–591. -/
-theorem repairFinalRegion_eq_current_oldInclusion_of_isEmpty (j n : ℕ)
-    [IsEmpty (𝔇 (j + n)).markIndex] (i : (𝔇 j).regionIndex) :
-    repairFinalRegion o Λ A C k₀ hC h₀ Sstar j i =
-      (𝔇 (j + n)).current
-        (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i) :=
-  (repairFinalRegion_eq_final_oldInclusion o Λ A C k₀ hC h₀ Sstar j n i).trans
-    (repairFinalRegion_eq_current_of_isEmpty o Λ A C k₀ hC h₀ Sstar (j + n)
-      (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i))
 
 end TNLean.PEPS.AreaLaw.Geometry
 end

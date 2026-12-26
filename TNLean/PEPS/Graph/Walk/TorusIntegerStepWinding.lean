@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
-public import Mathlib.Tactic.Abel
+import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+import Mathlib.Tactic.Abel
 
 /-!
 # Crossing numbers of projected integer unit steps
@@ -38,7 +38,7 @@ Source: SCP10, native torus seam deformation, lines 1622–1647. -/
 def torusIntegerDeckCoordinate (width height : ℕ) (a : ℤ × ℤ) : ℤ × ℤ :=
   (a.1 / (width : ℤ), a.2 / (height : ℤ))
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 private theorem winding_right_integer (a : ℤ × ℤ) :

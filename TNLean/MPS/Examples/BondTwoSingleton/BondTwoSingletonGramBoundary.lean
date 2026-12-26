@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Tensor.Tactic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import TNLean.MPS.Tensor.Tactic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Bond-two singleton and companion Gram boundary
@@ -63,11 +65,9 @@ lemma singletonTensor_diagonal (a b : I) :
   simp [singletonTensor]
 
 /-- The four diagonal letters span the full bond-two matrix algebra. -/
-lemma singletonTensor_isInjective : Kraus.IsInjective singletonTensor := by
-  rw [Kraus.IsInjective]
-  refine Submodule.eq_top_of_forall_single_mem _ fun a b ↦ ?_
-  rw [← singletonTensor_diagonal a b]
-  exact Submodule.subset_span ⟨_, rfl⟩
+lemma singletonTensor_isInjective : Kraus.IsInjective singletonTensor :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun a b ↦
+    ⟨_, 1, one_ne_zero, (singletonTensor_diagonal a b).trans (one_smul _ _).symm⟩
 
 /-- The singleton retained tensor is normal at word length one. -/
 lemma singletonTensor_isNormal : Kraus.IsNormal singletonTensor :=

@@ -6,12 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Symmetry.StringOrder.PureCanonicalStringOrder
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state: the review tensor and the controlled-`Z` construction
@@ -477,7 +478,7 @@ boundary state. Physical endpoint order is proved separately in
 theorem clusterBlockedRMP_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2)) :
     HasStringOrder clusterBlockedRMP (clusterZ2Z2Action g)
       ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) :=
-  hasStringOrder_of_symmetric_injective clusterBlockedRMP clusterBlockedRMP_isInjective
+  hasStringOrder_of_symmetric_normal clusterBlockedRMP clusterBlockedRMP_isInjective.isNormal
     clusterZ2Z2Action clusterBlockedRMP_isOnSiteSymmetric_Z2Z2 clusterZ2Z2Action_unitary g
     ((1 / 2 : ℂ) • 1) (Matrix.PosDef.smul_one (by norm_num))
     (by rw [Matrix.trace_smul_one]; norm_num)

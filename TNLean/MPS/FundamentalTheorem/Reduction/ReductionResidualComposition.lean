@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.ReductionComposition
-public import TNLean.MPS.Operator.ActionTensorReduction
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Algebra.KroneckerDifference
 
 /-!
 # Nilpotent remainders of composite reductions
@@ -265,16 +269,6 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
-private theorem sub_kronecker' {l m n p : Type*} (X Y : Matrix l m ℂ) (Z : Matrix n p ℂ) :
-    (X - Y) ⊗ₖ Z = X ⊗ₖ Z - Y ⊗ₖ Z := by
-  ext
-  simp [sub_mul]
-
-private theorem kronecker_sub' {l m n p : Type*} (Z : Matrix n p ℂ) (X Y : Matrix l m ℂ) :
-    Z ⊗ₖ (X - Y) = Z ⊗ₖ X - Z ⊗ₖ Y := by
-  ext
-  simp [mul_sub]
-
 /-- **An identity strand on the right preserves the residual bound.** If the residual words of
 `(V, W)` from `X` to `A` vanish at length `N`, so do those of `(V ⊗ 1, W ⊗ 1)` from `X · P`
 to `A · P`: the latter are sums of Kronecker products of the former with words of `P`.
@@ -292,7 +286,7 @@ theorem isReductionResidualNilpotencyBound_mulTensor_kronId {X : MPTensor (α ×
       (kronId V D₃) (kronId W D₃) = mulTensor (MPTensor.reductionResidual X A V W) P := by
     funext ⟨i, k⟩
     simp only [MPTensor.reductionResidual, mulTensor_apply, kronId_mul_submatrix_sum,
-      submatrix_sum_mul_kronId, sub_kronecker', Finset.sum_sub_distrib]
+      submatrix_sum_mul_kronId, Matrix.sub_kronecker, Finset.sum_sub_distrib]
     rfl
   intro w hw
   obtain ⟨L, u, rfl⟩ := List.exists_eq_ofFn w
@@ -318,7 +312,7 @@ theorem isReductionResidualNilpotencyBound_mulTensor_idKron {X : MPTensor (α ×
       (idKron D₃ V) (idKron D₃ W) = mulTensor P (MPTensor.reductionResidual X A V W) := by
     funext ⟨i, k⟩
     simp only [MPTensor.reductionResidual, mulTensor_apply, idKron_mul_submatrix_sum,
-      submatrix_sum_mul_idKron, kronecker_sub', Finset.sum_sub_distrib]
+      submatrix_sum_mul_idKron, Matrix.kronecker_sub, Finset.sum_sub_distrib]
     rfl
   intro w hw
   obtain ⟨L, u, rfl⟩ := List.exists_eq_ofFn w
@@ -383,7 +377,7 @@ theorem isReductionResidualNilpotencyBound_actTensor_idKron (T : MPTensor (α ×
       (idKron D₃ W) = actTensor T (MPTensor.reductionResidual B A V W) := by
     funext i
     simp only [MPTensor.reductionResidual, actTensor_apply, idKron_mul_submatrix_sum,
-      submatrix_sum_mul_idKron, kronecker_sub', Finset.sum_sub_distrib]
+      submatrix_sum_mul_idKron, Matrix.kronecker_sub, Finset.sum_sub_distrib]
     rfl
   intro w hw
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
@@ -409,7 +403,7 @@ theorem isReductionResidualNilpotencyBound_actTensor_kronId {X : MPTensor (α ×
       (kronId W D₃) = actTensor (MPTensor.reductionResidual X Y V W) B := by
     funext i
     simp only [MPTensor.reductionResidual, actTensor_apply, kronId_mul_submatrix_sum,
-      submatrix_sum_mul_kronId, sub_kronecker', Finset.sum_sub_distrib]
+      submatrix_sum_mul_kronId, Matrix.sub_kronecker, Finset.sum_sub_distrib]
     rfl
   intro w hw
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w

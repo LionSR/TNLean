@@ -5,13 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import QICLean.Channel.Peripheral.Projection.JordanBlocks
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Kraus.Transfer
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Peripheral spectrum of a one-block unital canonical tensor
@@ -88,6 +92,28 @@ theorem exists_peripheral_generator_of_unital_canonical
   subst m
   exact ⟨hm, γ, hγ, hper'⟩
 
+/-- Every peripheral eigenvalue of an irreducible unital Kraus map has algebraic multiplicity one:
+its maximal generalized eigenspace is a line.
+
+Source: arXiv:1708.00029, line 257; M. Wolf, *Quantum Channels & Operations*, Proposition 6.2 and
+Theorem 6.6. -/
+theorem finrank_maxGenEigenspace_eq_one_of_isUnital
+    {A : MPTensor α (Fin D)} (hU : Kraus.IsUnital A) (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues (Kraus.mapLM A)) :
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) μ) = 1 := by
+  have hOne : Kraus.mapLM A 1 = 1 := by
+    simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hU
+  have hSpace : Module.End.maxGenEigenspace (Kraus.mapLM A) μ =
+      Module.End.eigenspace (Kraus.mapLM A) μ := by
+    refine le_antisymm (fun X hX ↦ ?_) Module.End.eigenspace_le_maxGenEigenspace
+    obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace _ _ _).mp hX
+    exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp
+      (IsPositiveMap.peripheral_Jordan_trivial_of_unital
+        (Kraus.isPositiveMap_mapLM A) hOne μ hμ.2 k X hk))
+  rw [hSpace]
+  exact SchwarzMap.peripheral_eigenspace_finrank_eq_one
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hOne (Kraus.mapLM_isSchwarzMap A hU) hIrr hμ
+
 /-- Every peripheral eigenvalue of a one-block unital canonical tensor has
 algebraic multiplicity one: its maximal generalized eigenspace is a line.
 
@@ -99,21 +125,8 @@ theorem peripheral_genEigenspace_finrank_eq_one_of_unital_canonical
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hUnique : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
     {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues (Kraus.mapLM A)) :
-    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) μ) = 1 := by
-  have hOne : Kraus.mapLM A 1 = 1 := by
-    simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hU
-  have hSpace : Module.End.maxGenEigenspace (Kraus.mapLM A) μ =
-      Module.End.eigenspace (Kraus.mapLM A) μ := by
-    apply le_antisymm
-    · intro X hX
-      obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace _ _ _).mp hX
-      have h := IsPositiveMap.peripheral_Jordan_trivial_of_unital
-        (Kraus.isPositiveMap_mapLM A) hOne μ hμ.2 k X hk
-      exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp (by simpa using h))
-    · exact Module.End.eigenspace_le_maxGenEigenspace
-  rw [hSpace]
-  exact SchwarzMap.peripheral_eigenspace_finrank_eq_one
-    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hOne (Kraus.mapLM_isSchwarzMap A hU)
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) μ) = 1 :=
+  finrank_maxGenEigenspace_eq_one_of_isUnital hU
     (isIrreducible_transferMap_of_unital_canonical A hU Λ hΛ hΛfix hUnique) hμ
 
 end MPSTensor

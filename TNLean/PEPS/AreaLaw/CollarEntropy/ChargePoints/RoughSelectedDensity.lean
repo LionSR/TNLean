@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 
 /-!
-# Principal density at the unchanged rough-selected point
+# The principal density at the bootstrap scales
 
-The literal rough endpoint budget and source entropy estimates reduce the
-selected density to the principal expression used by the bootstrap energy
-estimate. Its coefficient and scale threshold precede the current entropy
-exponent and every physical scalar. Only the replica threshold depends on
-that fixed instance. All conclusions attached to the selected point survive.
+The rough endpoint budget and the entropy estimates of the source bound the budget of the
+selected density by the principal expression that the bootstrap energy estimate uses. Its
+coefficient and the scale threshold precede the entropy exponent and every physical scalar;
+only the threshold in the replica count depends on them.
 The coefficient is given explicitly by `roughSelectedDensityCoefficient`, and the threshold
 is `ScannerExponents.scaleFactsThreshold`.
 
@@ -36,7 +35,7 @@ principal density (`08-scanner.tex`, lines 480--490 and 731--755). -/
 noncomputable def roughSelectedDensityCoefficient (q : ℕ) (Ce C₁ Ct : ℝ) : ℝ :=
   4 * (2 * (C₁ + 1) * (6 * Ce + 13 + 6 * Real.log q + 2 * Ct))
 
-/-- The actual rough selection numerator gives the bootstrap principal density with the
+/-- The budget of the rough selected density is at most the bootstrap principal density with the
 explicit coefficient `roughSelectedDensityCoefficient q Ce C₁ Ct`, at every `n` from the
 explicit threshold `F.scaleFactsThreshold` on. Source: `08-scanner.tex`,
 lines 480--490 and 731--755. -/
@@ -61,14 +60,8 @@ theorem ScannerExponents.rough_selectedDensity_principal_of_threshold_le
       let Brough := 2 * logd - Real.log z + 4 *
         (Bsh / z + (1 + 3 * (n : ℝ) * D * Real.log q))
       ∀ R : ℕ → ℝ, Tendsto R atTop (𝓝 0) →
-      ∀ {α : Type*} (density : ℕ → α → ℝ → ℝ) (keep : ℕ → α → ℝ → Prop)
-        (p₀ p₁ : ℝ),
-        (∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-          density k x p ≤ (2 * (C₁ + 1) / (4 * ((n * m : ℕ) : ℝ) * ε)) *
-            (Brough + ((2 * n * m : ℕ) : ℝ) * G * 4 * a ^ (1 / 4 : ℝ) + R k) ∧
-              keep k x p) →
-        ∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-          density k x p ≤ δ ∧ keep k x p := by
+        ∀ᶠ k : ℕ in atTop, (2 * (C₁ + 1) / (4 * ((n * m : ℕ) : ℝ) * ε)) *
+          (Brough + ((2 * n * m : ℕ) : ℝ) * G * 4 * a ^ (1 / 4 : ℝ) + R k) ≤ δ := by
   let Cr := 6 * Ce + 13 + 6 * Real.log q
   let C := 2 * (C₁ + 1) * (Cr + 2 * Ct)
   have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
@@ -79,8 +72,7 @@ theorem ScannerExponents.rough_selectedDensity_principal_of_threshold_le
   have hmu := Real.le_natCast_rpow_of_natRpowThreshold_le
     (F.kappa_pos.trans F.kappa_lt_mu) hthr.2.1
   rw [show roughSelectedDensityCoefficient q Ce C₁ Ct = 4 * C from rfl]
-  intro L m K D a ε e he δ St logd z Bsh G hz hmass hSt hlogd hBsh hG
-    Brough R hR α density keep p₀ p₁ hselected
+  intro L m K D a ε e he δ St logd z Bsh G hz hmass hSt hlogd hBsh hG Brough R hR
   have hn2 := hf.two_le_n
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hnpos : (0 : ℝ) < n := zero_lt_one.trans_le hn1
@@ -118,57 +110,7 @@ theorem ScannerExponents.rough_selectedDensity_principal_of_threshold_le
           a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl)) / ε :=
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hC0.le) hε.le
       _ = δ / 2 := by dsimp only [δ]; rw [div_eq_mul_inv]; ring
-  let coeff := 2 * (C₁ + 1) / (4 * ((n * m : ℕ) : ℝ) * ε)
-  have hrem : Tendsto (fun k ↦ coeff * R k) atTop (𝓝 0) := by
-    simpa only [mul_zero] using hR.const_mul coeff
-  have hremSmall : ∀ᶠ k : ℕ in atTop, coeff * R k ≤ δ / 2 :=
-    ((tendsto_order.mp hrem).2 (δ / 2) (by positivity)).mono fun _ h ↦ h.le
-  filter_upwards [hselected, hremSmall] with k hk hremK
-  obtain ⟨x, p, hp, hQ, hx⟩ := hk
-  refine ⟨x, p, hp, ?_, hx⟩
-  have hbudget := selectedDensity_budget_le_principal
-    (show 0 < n by omega) hm (by norm_num : (0 : ℝ) < 4) ha hε hC hCr.le hCt
-      hrough hG (R := R k)
-  have hbound := hQ.trans hbudget
-  change density k x p ≤ C * ((n : ℝ) ^ e / (m : ℝ) +
-    a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl) / ε + coeff * R k at hbound
-  linarith
-
-/-- The actual rough selection numerator gives the bootstrap principal density,
-with no sharp-margin condition. The current exponent is only required to
-control the fixed separation exponent. Source: `08-scanner.tex`, lines 480--490
-and 731--755. -/
-theorem ScannerExponents.exists_rough_selectedDensity_principal
-    (F : ScannerExponents) {q : ℕ} (hq : 1 ≤ q) (Ce C₁ Ct Cl : ℝ)
-    (hCe : 0 ≤ Ce) (hC : 0 < C₁) (hCt : 0 ≤ Ct) :
-    ∃ Cδ : ℝ, 0 < Cδ ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := F.L n
-      let m := F.m n
-      let K := F.K n
-      let D := F.D n
-      let a := 4 / (K : ℝ)
-      let ε := (n : ℝ) ^ (-F.nu)
-      ∀ e : ℝ, F.kappa ≤ e →
-      let δ := Cδ * ε⁻¹ *
-        ((n : ℝ) ^ (e - F.mu) + a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl)
-      ∀ St logd z Bsh G : ℝ, 0 < z → 1 - (n : ℝ) ^ (-100 : ℝ) ≤ z →
-        St ≤ Ce * (n : ℝ) ^ (1 + e) + (n : ℝ) ^ (-247 : ℝ) →
-        |logd - St| ≤ (n : ℝ) ^ (3 / 5 : ℝ) - Real.log z →
-        Bsh ≤ Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ) →
-        G ≤ Ct * Real.log (n : ℝ) ^ Cl →
-        let Brough := 2 * logd - Real.log z + 4 *
-          (Bsh / z + (1 + 3 * (n : ℝ) * D * Real.log q))
-        ∀ R : ℕ → ℝ, Tendsto R atTop (𝓝 0) →
-        ∀ {α : Type*} (density : ℕ → α → ℝ → ℝ) (keep : ℕ → α → ℝ → Prop)
-          (p₀ p₁ : ℝ),
-          (∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-            density k x p ≤ (2 * (C₁ + 1) / (4 * ((n * m : ℕ) : ℝ) * ε)) *
-              (Brough + ((2 * n * m : ℕ) : ℝ) * G * 4 * a ^ (1 / 4 : ℝ) + R k) ∧
-                keep k x p) →
-          ∀ᶠ k : ℕ in atTop, ∃ x : α, ∃ p ∈ Set.Icc p₀ p₁,
-            density k x p ≤ δ ∧ keep k x p :=
-  ⟨_, by unfold roughSelectedDensityCoefficient; positivity, _,
-    (scaleFacts_of_scaleFactsThreshold_le F le_rfl).two_le_n,
-    fun _ => F.rough_selectedDensity_principal_of_threshold_le hq Ce C₁ Ct Cl hCe hC hCt⟩
+  exact eventually_selectedDensity_budget_le (by omega) hm (by norm_num) ha hε hC hCr.le hCt
+    hrough hG hδ hhalf hR
 
 end TNLean.PEPS.AreaLaw.Scan

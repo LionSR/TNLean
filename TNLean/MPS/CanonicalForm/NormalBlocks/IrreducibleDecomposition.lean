@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import Mathlib.Analysis.Matrix.Order
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 
 /-!
 # Canonical form existence reductions from the source proofs
@@ -162,20 +164,9 @@ theorem exists_CFII_data_of_TP_of_isIrreducibleFamily {α : Type*} [Fintype α]
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, (B i)ᴴ * (B i) = 1) ∧
         Kraus.mapLM (ι := α) (n := Fin D) B Λ = Λ := by
-  classical
-  obtain ⟨U, Λ, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩ :=
-    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
-      (D := D) A hTP hIrr hD
-  refine ⟨U, Λ, ?_⟩
-  -- MPV is invariant under unitary conjugation.
-  have hSame :
-      SameMPV A
-        (fun i =>
-          (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (↑U : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro N σ
-    exact sameMPV_conj_unitary (D := D) A U N σ
-  -- Collect the statements under the `let B := ...` binder.
-  exact ⟨hSame, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩
+  obtain ⟨U, Λ, h⟩ :=
+    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily A hTP hIrr hD
+  exact ⟨U, Λ, fun N σ => sameMPV_conj_unitary A U N σ, h⟩
 
 
 /-!
@@ -271,70 +262,21 @@ theorem exists_irreducible_blockDecomp_nonzeroBlocks [Finite α] (A : MPTensor �
   classical
   obtain ⟨r₀, dim₀, blocks₀, hIrr₀, hSame₀, hDim₀⟩ :=
     exists_irreducible_blockDecomp (α := α) (D := D) A
-  set isNonzero : Fin r₀ → Prop := fun k => ∃ i, blocks₀ k i ≠ 0 with isNonzero_def
-  set nonzeroSet : Finset (Fin r₀) := Finset.univ.filter (fun k => isNonzero k)
-    with nonzeroSet_def
-  set nonzeroEquiv : nonzeroSet ≃ Fin nonzeroSet.card := nonzeroSet.equivFin
-    with nonzeroEquiv_def
-  set r := nonzeroSet.card with r_def
-  set dim : Fin r → ℕ := fun j => dim₀ (nonzeroEquiv.symm j).val with dim_def
-  set newBlocks : (k : Fin r) → MPTensor α (Fin (dim k)) :=
-    fun j => blocks₀ (nonzeroEquiv.symm j).val with newBlocks_def
-  refine ⟨r, dim, newBlocks, ?_, ?_, ?_, ?_, ?_⟩
-  · intro k
-    exact hIrr₀ (nonzeroEquiv.symm k).val
-  · intro k
-    exact (Finset.mem_filter.mp (nonzeroEquiv.symm k).property).2
-  · intro k
-    obtain ⟨i, hi⟩ := (Finset.mem_filter.mp (nonzeroEquiv.symm k).property).2
-    by_contra h
-    push Not at h
-    have hd0 : dim k = 0 := Nat.le_zero.mp h
-    have hEmpty : IsEmpty (Fin (dim k)) := by rw [hd0]; infer_instance
-    have hzero : newBlocks k i = 0 := by ext a b; exact (hEmpty.false a).elim
-    exact hi hzero
-  · intro N hN σ
-    have hA : mpv A σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ := by
-      have h := hSame₀ N σ
-      rw [h, mpv_toTensorFromBlocks_eq_sum]
-      simp only [one_pow, one_smul]
-    have hNonzero :
-        mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) newBlocks) σ =
-          ∑ j : Fin r, mpv (newBlocks j) σ := by
-      rw [mpv_toTensorFromBlocks_eq_sum]
-      simp only [one_pow, one_smul]
-    have hNonzeroSum : nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) =
-        ∑ j : Fin r, mpv (newBlocks j) σ := by
-      rw [← nonzeroSet.sum_coe_sort (fun k => mpv (blocks₀ k) σ)]
-      exact (nonzeroEquiv.symm.sum_comp
-        (fun x : nonzeroSet => mpv (blocks₀ x.val) σ)).symm
-    have hAllEqNonzero : (∑ k : Fin r₀, mpv (blocks₀ k) σ) =
-        nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) := by
-      rw [nonzeroSet_def, Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro k _
-      by_cases hk : isNonzero k
-      · simp [hk]
-      · have hkz : ∀ i, blocks₀ k i = 0 := by
-          intro i
-          by_contra hi
-          exact hk ⟨i, hi⟩
-        have hzero := mpv_eq_zero_of_all_zero (blocks₀ k) hkz σ hN
-        rw [ite_eq_right hk]
-        exact hzero
-    calc
-      mpv A σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ := hA
-      _ = nonzeroSet.sum (fun k => mpv (blocks₀ k) σ) := hAllEqNonzero
-      _ = ∑ j : Fin r, mpv (newBlocks j) σ := hNonzeroSum
-      _ = mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) newBlocks) σ :=
-        hNonzero.symm
-  · have hSelectedDim : nonzeroSet.sum dim₀ = ∑ j : Fin r, dim j := by
-      rw [← nonzeroSet.sum_coe_sort dim₀]
-      exact (nonzeroEquiv.symm.sum_comp (fun x : nonzeroSet => dim₀ x.val)).symm
-    calc
-      ∑ j : Fin r, dim j = nonzeroSet.sum dim₀ := hSelectedDim.symm
-      _ ≤ ∑ k : Fin r₀, dim₀ k :=
-        Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
-      _ = D := hDim₀
+  let s : Finset (Fin r₀) := Finset.univ.filter fun k => ∃ i, blocks₀ k i ≠ 0
+  let e := s.equivFin.symm
+  have hne (j : Fin s.card) : ∃ i, blocks₀ (e j) i ≠ 0 := (Finset.mem_filter.mp (e j).property).2
+  refine ⟨s.card, fun j => dim₀ (e j), fun j => blocks₀ (e j), fun j => hIrr₀ _, hne,
+    fun j => ?_, fun N hN σ => ?_, ?_⟩
+  · obtain ⟨i, hi⟩ := hne j
+    by_contra! h
+    have : IsEmpty (Fin (dim₀ (e j))) := by rw [Nat.le_zero.mp h]; infer_instance
+    exact hi (Subsingleton.elim _ _)
+  · simp only [hSame₀ N σ, mpv_toTensorFromBlocks_eq_sum, one_pow, one_smul]
+    rw [e.sum_comp (fun k : s => mpv (blocks₀ k) σ), s.sum_coe_sort (fun k => mpv (blocks₀ k) σ)]
+    refine (Finset.sum_filter_of_ne fun k _ hk => ?_).symm
+    by_contra! h
+    exact hk (mpv_eq_zero_of_all_zero _ h σ hN)
+  · rw [e.sum_comp (fun k : s => dim₀ k), s.sum_coe_sort dim₀, ← hDim₀]
+    exact Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
 
 end MPSTensor

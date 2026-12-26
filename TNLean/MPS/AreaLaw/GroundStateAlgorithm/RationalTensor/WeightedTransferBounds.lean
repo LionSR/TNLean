@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Intermediate bounds for weighted transfer contraction
@@ -94,7 +96,7 @@ theorem weightedTransfer_bounds {q Da Db M C : ℕ}
         · exact hWnorm _ _
         · exact hBnorm _ _ _
       _ = (C : ℝ) ^ 3 := by ring
-  simp only [weightedTransfer, decodeRationalComplex_fintype_sum,
+  simp only [weightedTransfer, decodeRationalComplex_finset_sum,
     RationalComplexCode.decode_mul, RationalComplexCode.decode_conj]
   change HasGaussianIntegerDenominator (M ^ 3) (∑ i, f i) ∧
     ‖∑ i, f i‖ ≤ (q ^ 2 * C ^ 3 : ℕ)

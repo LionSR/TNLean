@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # A dimension obstruction for complete open-boundary images
@@ -78,7 +82,7 @@ theorem not_range_le_regularOpenRegionMatrix_of_small_boundary
     M.rank_le_card_width))
 
 section Torus
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The native two-site rectangle has six actual crossing bonds. For a group

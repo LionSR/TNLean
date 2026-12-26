@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Rounded scanner weights in the marginal-moment interval
@@ -88,14 +87,6 @@ theorem ScannerExponents.rpow_le_mul_K_of_scaleFactsThreshold_le (X : ScannerExp
             Real.rpow_one]
     _ ≤ (C * (X.K n : ℝ)) * (n : ℝ) ^ (X.ell + X.mu) := hpower
 
-/-- The rounded band count retains its positive power growth with a fixed
-coefficient. Source: `scanner:scales`, `08-scanner.tex`, lines 32–41. -/
-theorem ScannerExponents.exists_eventually_rpow_le_mul_K (X : ScannerExponents) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n : ℕ in atTop,
-      2 ≤ n ∧ 1 ≤ X.K n ∧
-        (n : ℝ) ^ (1 - X.ell - X.mu) ≤ C * (X.K n : ℝ) :=
-  ⟨32, by norm_num, eventually_atTop.2 ⟨_, fun _ => X.rpow_le_mul_K_of_scaleFactsThreshold_le⟩⟩
-
 /-- A ceiling budget of order `n D (log n)^12` has the expected square-root
 power bound, with the ceiling factor retained. Auxiliary to the smallness
 estimate in `08-scanner.tex`, lines 859–865. -/
@@ -140,11 +131,6 @@ noncomputable def ScannerExponents.momentRadiusThreshold (X : ScannerExponents)
     (ω CB A c : ℝ) : ℕ :=
   max X.scaleFactsThreshold ⌈Real.logPowThreshold (A * 32 * Real.sqrt (2 * CB)) c
     (1 - X.ell - X.mu - (ω + (1 + X.kappa) / 2)) 6⌉₊
-
-/-- The moment-radius threshold is at least `2`. -/
-theorem ScannerExponents.two_le_momentRadiusThreshold (X : ScannerExponents) (ω CB A c : ℝ) :
-    2 ≤ X.momentRadiusThreshold ω CB A c :=
-  (le_max_left _ _).trans (le_max_left _ _)
 
 /-- Under the explicit positive exponent margin, all admissible growing weights and marginal
 budgets obey the sharp-comparison smallness bound at every `n` from the explicit threshold
@@ -210,64 +196,6 @@ theorem ScannerExponents.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le
         (A * W * Real.sqrt B) / (X.K n : ℝ) := by ring
     _ ≤ c := (div_le_iff₀ hKpos).2 hweight
 
-/-- Under the explicit positive exponent margin, all admissible growing
-weights and marginal budgets obey one eventual sharp-comparison smallness
-bound. The threshold precedes the scale, weight and budget.
-Source: the numerical implication in `08-scanner.tex`, lines 859–865.
-The ordinary scanner exponent hypotheses alone do not imply the margin. -/
-theorem ScannerExponents.eventually_mul_a_sqrt_budget_le (X : ScannerExponents)
-    {ω CB A c : ℝ} (hmargin : ω + (1 + X.kappa) / 2 < 1 - X.ell - X.mu)
-    (hCB : 0 ≤ CB) (hA : 0 ≤ A) (hc : 0 < c) :
-    ∀ᶠ n : ℕ in atTop, 2 ≤ n ∧ 1 ≤ X.K n ∧
-      ∀ W B : ℝ, 0 ≤ W → W ≤ (n : ℝ) ^ ω →
-        B ≤ CB * (n : ℝ) * (X.D n : ℝ) * Real.log (n : ℝ) ^ 12 →
-        A * X.a W n * Real.sqrt B ≤ c :=
-  eventually_atTop.2
-    ⟨_, fun _ => X.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le hmargin hCB hA hc⟩
-
-/-- Every fixed multiple of the per-band weight lies in the moment interval at every `n` from
-the explicit threshold `X.momentRadiusThreshold ω CB A c` on, uniformly in positive admissible
-budgets. Source: `07-comparators.tex`, lines 70–85 and 171–173, and `08-scanner.tex`,
-lines 859–865. -/
-theorem ScannerExponents.a_le_moment_radius_of_momentRadiusThreshold_le (X : ScannerExponents)
-    {ω CB A c : ℝ} (hmargin : ω + (1 + X.kappa) / 2 < 1 - X.ell - X.mu)
-    (hCB : 0 ≤ CB) (hA : 0 ≤ A) (hc : 0 < c) {n : ℕ}
-    (hthr : X.momentRadiusThreshold ω CB A c ≤ n) :
-    1 ≤ X.K n ∧
-      ∀ W B : ℝ, 0 ≤ W → W ≤ (n : ℝ) ^ ω → 1 ≤ B →
-        B ≤ CB * (n : ℝ) * (X.D n : ℝ) * Real.log (n : ℝ) ^ 12 →
-        A * X.a W n ≤ c / Real.sqrt B := by
-  obtain ⟨_, hK, hsmall⟩ :=
-    X.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le hmargin hCB hA hc hthr
-  refine ⟨hK, ?_⟩
-  intro W B hW hWle hB hBupper
-  exact (le_div_iff₀ (Real.sqrt_pos.2 (zero_lt_one.trans_le hB))).2
-    (hsmall W B hW hWle hBupper)
-
-/-- Every fixed multiple of the per-band weight is eventually in the moment
-interval, uniformly in positive admissible budgets. Source:
-`07-comparators.tex`, lines 70–85 and 171–173, and
-`08-scanner.tex`, lines 859–865. -/
-theorem ScannerExponents.exists_a_le_moment_radius (X : ScannerExponents)
-    {ω CB A c : ℝ} (hmargin : ω + (1 + X.kappa) / 2 < 1 - X.ell - X.mu)
-    (hCB : 0 ≤ CB) (hA : 0 ≤ A) (hc : 0 < c) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n → 1 ≤ X.K n ∧
-      ∀ W B : ℝ, 0 ≤ W → W ≤ (n : ℝ) ^ ω → 1 ≤ B →
-        B ≤ CB * (n : ℝ) * (X.D n : ℝ) * Real.log (n : ℝ) ^ 12 →
-        A * X.a W n ≤ c / Real.sqrt B :=
-  ⟨_, X.two_le_momentRadiusThreshold ω CB A c,
-    fun _ => X.a_le_moment_radius_of_momentRadiusThreshold_le hmargin hCB hA hc⟩
-
-/-- The exact final scanner parameters have the positive margin used in the
-sharp marginal-moment estimate. Source: `scanner:final-parameters` and
-`08-scanner.tex`, lines 839–865. -/
-theorem final_scanner_moment_margin :
-    (1 - (Exponents.scannerEll : ℝ) - (Exponents.scannerMu : ℝ)) -
-        ((Exponents.scannerOmega : ℝ) + (1 + (Exponents.scannerKappa : ℝ)) / 2) =
-      (499879 / 2000000 : ℝ) := by
-  norm_num [Exponents.scannerEll, Exponents.scannerMu,
-    Exponents.scannerOmega, Exponents.scannerKappa]
-
 /-- The final scanner exponents `ℓ = 1/100000`, `κ = 1/1000000`, `μ = 1/4`, `ν = 1/1000`
 and `e = 2/1000000`, as a `ScannerExponents` structure. Source: `scanner:final-parameters`,
 `08-scanner.tex`, lines 839--849. -/
@@ -286,65 +214,5 @@ def finalSharpScannerExponents : ScannerExponents where
   e_pos := by norm_num [Exponents.boxError]
   e_lt_one := by norm_num [Exponents.boxError]
   kappa_le_e := by norm_num [Exponents.scannerKappa, Exponents.boxError]
-
-/-- The explicit threshold of the final moment-radius bound `|t a| ≤ c / √B`: the
-moment-radius threshold of the final exponents at weight exponent `ω = 1/20000` and
-multiple `|t|` (`08-scanner.tex`, lines 839--865). -/
-noncomputable def finalMomentRadiusThreshold (CB c t : ℝ) : ℕ :=
-  finalSharpScannerExponents.momentRadiusThreshold (Exponents.scannerOmega : ℝ) CB |t| c
-
-/-- At the final collar parameters, every fixed real multiple of the actual per-band weight
-lies in the common marginal-moment interval at every `n` from the explicit threshold
-`finalMomentRadiusThreshold CB c t` on. Both floors, the natural-number division and the
-separation ceiling are retained. Source: `scanner:final-parameters` and `08-scanner.tex`,
-lines 839–865. -/
-theorem final_a_le_moment_radius_of_finalMomentRadiusThreshold_le {CB c : ℝ} (hCB : 0 ≤ CB)
-    (hc : 0 < c) (t : ℝ) {n : ℕ} (hthr : finalMomentRadiusThreshold CB c t ≤ n) :
-    let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-    let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-    let K := L / (8 * m)
-    let D := Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ))
-    let a := (n : ℝ) ^ (Exponents.scannerOmega : ℝ) / (K : ℝ)
-    1 ≤ K ∧ ∀ B : ℝ, 1 ≤ B →
-      B ≤ CB * (n : ℝ) * (D : ℝ) * Real.log (n : ℝ) ^ 12 →
-      |t * a| ≤ c / Real.sqrt B := by
-  let X := finalSharpScannerExponents
-  have hmargin : (Exponents.scannerOmega : ℝ) + (1 + X.kappa) / 2 <
-      1 - X.ell - X.mu := by
-    have hgap := final_scanner_moment_margin
-    change (Exponents.scannerOmega : ℝ) +
-      (1 + (Exponents.scannerKappa : ℝ)) / 2 <
-        1 - (Exponents.scannerEll : ℝ) - (Exponents.scannerMu : ℝ)
-    linarith
-  change 1 ≤ X.K n ∧ ∀ B : ℝ, 1 ≤ B →
-    B ≤ CB * (n : ℝ) * (X.D n : ℝ) * Real.log (n : ℝ) ^ 12 →
-    |t * X.a ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) n| ≤ c / Real.sqrt B
-  obtain ⟨hK, hsmall⟩ :=
-    X.a_le_moment_radius_of_momentRadiusThreshold_le hmargin hCB (abs_nonneg t) hc hthr
-  refine ⟨hK, ?_⟩
-  intro B hB hBupper
-  have ha : 0 ≤ X.a ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) n := by
-    unfold ScannerExponents.a
-    positivity
-  simpa only [abs_mul, abs_of_nonneg ha] using
-    hsmall ((n : ℝ) ^ (Exponents.scannerOmega : ℝ)) B (by positivity) le_rfl hB hBupper
-
-/-- At the final collar parameters, every fixed real multiple of the actual
-per-band weight lies in the common marginal-moment interval. Both floors,
-the natural-number division and the separation ceiling are retained.
-Source: `scanner:final-parameters` and `08-scanner.tex`, lines 839–865. -/
-theorem exists_final_a_le_moment_radius {CB c : ℝ} (hCB : 0 ≤ CB)
-    (hc : 0 < c) (t : ℝ) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      let D := Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ))
-      let a := (n : ℝ) ^ (Exponents.scannerOmega : ℝ) / (K : ℝ)
-      1 ≤ K ∧ ∀ B : ℝ, 1 ≤ B →
-        B ≤ CB * (n : ℝ) * (D : ℝ) * Real.log (n : ℝ) ^ 12 →
-        |t * a| ≤ c / Real.sqrt B :=
-  ⟨_, finalSharpScannerExponents.two_le_momentRadiusThreshold _ _ _ _,
-    fun _ => final_a_le_moment_radius_of_finalMomentRadiusThreshold_le hCB hc t⟩
 
 end TNLean.PEPS.AreaLaw.Scan

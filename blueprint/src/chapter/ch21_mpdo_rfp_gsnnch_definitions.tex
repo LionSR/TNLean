@@ -1,4 +1,15 @@
 \section{Gibbs states of nearest-neighbor commuting Hamiltonians}
+\begin{tntensors}
+    \tndeclare{B}{gate, wide=2, yellow}
+    \tndeclare{K,\mathcal K,M}{mpo, gray}
+    \tndeclare{X}{gate, wide=2, gray}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{L}{mps, blue, right=none}                          % the two halves of a letter of rank one
+    \tndeclare{R}{mps, green, left=none}
+    \tndeclare{P}{gate, red}
+    \tndeclare{V}{gate, violet, taper-down}                       % from the smaller physical space into the larger one
+    \tndeclare{V^*,V^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 
 \begin{definition}[GSNNCH]\label{def:mpdo_source_gsnnch}
     \lean{MPOTensor.GSNNCHData}
@@ -33,14 +44,16 @@
         B^{(x)} & \geq0,
         \notag
     \end{align}
-    with commuting neighboring translates. The orthogonal direct sum decomposes the
-    global Hilbert space into mutually orthogonal uniform product sectors
-    \cite[Definition~4.8, lines~829--850]{Cirac2016MPDO_arXiv}.
+    with commuting neighboring translates,
+    \begin{tnmath}
+        \[ \tn{ B^{(x)} & & | \\ | & B^{(x)} & } = \tn{ | & B^{(x)} & \\ B^{(x)} & & | }. \]
+\end{tnmath}
+The direct sum is over mutually orthogonal uniform product sectors of the
+global Hilbert space.
+    
 \end{definition}
 
-When restricted to a single sector with trivial multiplicity, the two-site bond
-in Definition~\ref{def:mpdo_source_gsnnch} acts on the full two-site space
-without sector projections.
+
 
 \begin{lemma}[One GSNNCH sector is a single positive commuting bond]
     \label{thm:mpdo_commuting_form_data_has_gsnnch_form}
@@ -69,91 +82,53 @@ without sector projections.
     and the zero bond with constant one presents it.
 \end{proof}
 
-\begin{definition}[Restriction to an orthogonal physical sector]
-    \label{def:mpdo_physical_support_restriction}
-    \lean{MPOTensor.PhysicalSupportRestrictionData}
+\begin{lemma}[Absorbed BNT representatives on their projectors]
+    \label{thm:mpdo_bnt_representatives_on_projectors}
+    \lean{MPOTensor.commonWeightAbsorbedBasis_isInjective,
+        MPOTensor.bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis}
     \leanok
-    \uses{def:mpdo_source_gsnnch}
-    Let $P$ be an orthogonal one-site projection and let $K$ be an MPO tensor
-    fixed by compression with $P$ on its two physical indices. A physical
-    support restriction consists of a dimension $e$ and an isometry
-    $V:\C^e\longrightarrow\C^d$ such that
-    \begin{align}
-        V^*V & =\Id,
-        \notag       \\
-        VV^* & =P,
-        \notag
-    \end{align}
-    for which the restricted tensor $K_P=V^*KV$ is injective and its
-    inclusion into the ambient physical space recovers $K$ exactly.
-\end{definition}
-
-\begin{lemma}[Injective restriction to a BNT projector range]
-    \label{thm:mpdo_bnt_physical_support_restriction}
-    \lean{MPOTensor.exists_physicalSupportRestrictionData}
-    \lean{MPOTensor.commonWeightAbsorbedBasis_isInjective}
-    \lean{MPOTensor.nonempty_physicalSupportRestrictionData_commonWeightAbsorbedBasis}
-    \leanok
-    \uses{def:mpdo_physical_support_restriction}
+    \uses{thm:mpdo_bnt_projector_local_selection}
     Suppose that the source BNT projectors have been constructed after the
     common physical blocking, and let $\mathcal K_s$ be the normal
-    representative with its common copy weight absorbed. Then
-    $\mathcal K_s$ admits a physical support restriction to the range of
-    $P_s$. In particular, for some isometry $V_s$,
-    \begin{align}
-        V_sV_s^* & =P_s,
-        \notag                                      \\
-        \mathcal K_s
-                 & =V_s(V_s^*\mathcal K_sV_s)V_s^*,
-        \notag
-    \end{align}
-    and the restricted tensor $V_s^*\mathcal K_sV_s$ is injective.
+    representative with its common copy weight absorbed. Then $\mathcal K_s$
+    is injective, and for all virtual indices $\beta,\alpha$,
+    \begin{tnmath}
+\[ \tn{ P_s \\ \mathcal K_s : left=\beta, right=\alpha } = \tn{ \mathcal K_s : left=\beta, right=\alpha } = \tn{ \mathcal K_s : left=\beta, right=\alpha \\ P_s }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The projector identity $P_s\mathcal K_sP_s=\mathcal K_s$ gives an
-    isometric inclusion of its range. The simultaneous one-site spanning
-    condition makes each normal representative injective, and multiplication
-    by its nonzero common weight preserves injectivity. Write
-    $K_{P_s}=V_s^*\mathcal K_sV_s$. Each ambient matrix slice satisfies
-    \begin{align}
-        (\mathcal K_s)_{ij}
-         & =\sum_{p,q}(V_s)_{ip}
-        \overline{(V_s)_{jq}}\,(K_{P_s})_{pq}.
-        \notag
-    \end{align}
-    Hence
-    \begin{align}
-        \spn_{\C}\{(\mathcal K_s)_{ij}\}_{i,j}
-         & \subseteq
-        \spn_{\C}\{(K_{P_s})_{pq}\}_{p,q}.
-        \notag
-    \end{align}
-    The left-hand side is the full virtual matrix algebra, so $K_{P_s}$ is
-    injective. The two isometry identities give the exact reconstruction.
+    \uses{thm:mpdo_bnt_projector_local_selection}
+    The simultaneous one-site spanning condition makes each normal
+    representative injective, and multiplication by its nonzero common weight
+    preserves injectivity. By
+    Lemma~\ref{thm:mpdo_bnt_projector_local_selection},
+    $P_s\mathcal K_s[\beta,\alpha]P_s=\mathcal K_s[\beta,\alpha]$, and
+    $P_s^2=P_s$ gives both identities.
 \end{proof}
 
 \begin{lemma}[Sitewise change of physical coordinates]%
     \label{lem:mpdo_sitewise_physical_coordinate_congruence}
     \lean{MPOTensor.singleKrausMap_piKronecker_mpo}
     \leanok
-    \uses{def:mpo_family,def:mpdo_sitewise_physical_matrix}
-    Let $V$ be a one-site matrix, not necessarily square. The operator
-    $V^{\otimes N}\rho^{(N)}(M)(V^{\otimes N})^\dagger$ is generated by
-    the tensor obtained by applying $X\mapsto VXV^\dagger$ to the
-    one-site physical matrices of $M$.
+    \uses{def:mpo_family,def:finite_kronecker_product}
+    Let $V$ be a one-site matrix, not necessarily square. Applying
+$X\mapsto VXV^\dagger$ to the one-site physical matrices of $M$ gives a tensor
+that generates
+    \begin{tnmath}
+        \[ V^{\otimes N}\rho^{(N)}(M)(V^{\otimes N})^\dagger
+            = \tn[trace]{ V & V & \cdots & V \\ M & M & \cdots & M \\ V^\dagger & V^\dagger & \cdots & V^\dagger } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Expanding a matrix entry as a sum over the original ket and bra
-    configurations, the coefficient factors site by site, and the remaining
-    virtual product is the word evaluation of the original tensor.
+    Read the picture by columns and by rows.
 \end{proof}
 
 \begin{lemma}[Normalized operators under an isometric physical inclusion]
     \label{thm:mpdo_normalized_state_physical_isometry_transport}
     \lean{MPOTensor.normalizedMPO_changePhysicalBasis_of_isometry}
     \leanok
-    \uses{def:block_entropy,def:mpdo_sitewise_physical_matrix}
+    \uses{def:block_entropy,def:finite_kronecker_product}
     Let $V:\C^d\to\C^e$ satisfy $V^*V=I$, and let $K^V$ be obtained from an MPO
     tensor $K$ by conjugating each physical matrix by $V$.  The normalized
     periodic operators satisfy
@@ -167,27 +142,19 @@ without sector projections.
 \begin{proof}\leanok
     \uses{lem:mpdo_sitewise_physical_coordinate_congruence}
     Since $(V^{\otimes N})^*V^{\otimes N}=I$, cyclicity of the trace gives
-    \begin{align}
-        \tr\!\left[
-            V^{\otimes N}\rho^{(N)}(K)(V^{\otimes N})^*\right]
-         & =\tr\!\left[\rho^{(N)}(K)\right].
-        \notag
-    \end{align}
-    Therefore the scalar normalization commutes with the congruence:
-    \begin{align}
-        \sigma^{(N)}(K^V)
-         & =\frac{V^{\otimes N}\rho^{(N)}(K)(V^{\otimes N})^*}
-        {\tr[\rho^{(N)}(K)]}
-        =V^{\otimes N}\sigma^{(N)}(K)(V^{\otimes N})^*.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left[ V^{\otimes N}\rho^{(N)}(K)(V^{\otimes N})^*\right]
+            = \tn[trace=xy]{ V & \cdots & V \\ K & \cdots & K \\ V^* & \cdots & V^* }
+            = \tn[trace=xy]{ K & \cdots & K } = \tr\!\left[\rho^{(N)}(K)\right]. \]
+    \end{tnmath}
+    Both operators are therefore divided by the same number.
 \end{proof}
 
 \begin{lemma}[Prefix marginal of a sitewise isometric image]
     \label{thm:mpdo_block_reduced_state_single_kraus_sitewise}
     \lean{MPOTensor.blockReducedState_singleKraus_sitewise}
     \leanok
-    \uses{def:block_entropy,def:mpdo_sitewise_physical_matrix}
+    \uses{def:block_entropy,def:finite_kronecker_product}
     Let $V:\C^d\to\C^e$ satisfy $V^*V=I$.  If an operator on $L+K$ sites is
     conjugated by $V^{\otimes(L+K)}$, then its first-$L$-site marginal is
     conjugated by $V^{\otimes L}$.
@@ -195,18 +162,12 @@ without sector projections.
 
 \begin{proof}\leanok
     \lean{Matrix.partialTraceRight_kronecker_conj_of_right_isometry}
-    Let $X$ denote the operator before conjugation. Reindexing the chain into
-    its first $L$ and final $K$ sites factors the sitewise matrix as
-    $V^{\otimes L}\otimes V^{\otimes K}$. Since
-    $(V^{\otimes K})^*V^{\otimes K}=I$, the partial trace satisfies
-    \begin{align}
-         & \tr_K\!\left[
-            \bigl(V^{\otimes L}\otimes V^{\otimes K}\bigr)X
-            \bigl(V^{\otimes L}\otimes V^{\otimes K}\bigr)^*\right]
-        \notag                                            \\
-         & \qquad=V^{\otimes L}\tr_K[X](V^{\otimes L})^*.
-        \notag
-    \end{align}
+    For an operator $X$ on the first $L$ and the final $K$ sites, put
+$V_L=V^{\otimes L}$ and $V_K=V^{\otimes K}$. Since $V_K^*V_K=I$,
+\begin{tnmath}
+\[ \tr_K\!\left[(V_L\otimes V_K)X(V_L\otimes V_K)^*\right]
+= \tn{ V_L & V_K : up=@k \\ X & \\ V_L^* & V_K^* : down=@k } = \tn{ V_L & \\ X : up_2=@k, down_2=@k & \\ V_L^* & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Rectangular characteristic-polynomial cyclicity]
@@ -238,31 +199,22 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $VAV^*=V(AV^*)$. Characteristic-polynomial cyclicity for rectangular
-    factors gives
-    \begin{align}
-        \chi_{V(AV^*)}(X)
-         & =X^{e-d}\chi_{(AV^*)V}(X)
-        =X^{e-d}\chi_A(X),
-        \notag
-    \end{align}
-    where the last equality uses $V^*V=I_d$. Taking roots of the product gives
-    \begin{align}
-        \operatorname{roots}(\chi_{VAV^*})
-         & =\operatorname{roots}(X^{e-d}\chi_A)                        \\
-         & =\operatorname{roots}(X^{e-d})+\operatorname{roots}(\chi_A) \\
-         & =(e-d)\cdot\{0\}+\operatorname{roots}(\chi_A).
-        \notag
-    \end{align}
-    The middle equality applies because $X^{e-d}$ is nonzero and the monic
-    polynomial $\chi_A$ is nonzero.
+    Characteristic-polynomial cyclicity for rectangular factors and $V^*V=I_d$
+give
+\[
+\chi_{V(AV^*)}(X)
+=X^{e-d}\chi_{(AV^*)V}(X)
+=X^{e-d}\chi_A(X).
+\]
+The roots of a product of nonzero polynomials are the union of the roots with
+multiplicity.
 \end{proof}
 
 \begin{lemma}[Reduced states under an isometric physical inclusion]
     \label{thm:mpdo_reduced_state_physical_isometry_transport}
     \lean{MPOTensor.reducedBlockState_changePhysicalBasis_of_isometry}
     \leanok
-    \uses{def:block_entropy,def:mpdo_sitewise_physical_matrix}
+    \uses{def:block_entropy,def:finite_kronecker_product}
     Let $V:\C^d\to\C^e$ be an isometry, and let $K^V$ be obtained from an MPO
     tensor $K$ by conjugating each physical matrix by $V$.  For every
     $0\leq L\leq N$, the contiguous reduced states satisfy
@@ -274,19 +226,15 @@ without sector projections.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_normalized_state_physical_isometry_transport,thm:mpdo_block_reduced_state_single_kraus_sitewise}
-    The normalized periodic operators are related by the sitewise isometric
-    congruence.  Splitting the chain into the retained interval and its
-    complement gives
-    \begin{align}
-         & \tr_{N\setminus L}\!\left[
-            \bigl(V^{\otimes L}\otimes V^{\otimes(N-L)}\bigr)
-            \sigma^{(N)}(K)
-        \bigl(V^{\otimes L}\otimes V^{\otimes(N-L)}\bigr)^*\right] \\
-         & \qquad=V^{\otimes L}\rho_L^{(N)}(K)(V^{\otimes L})^*.
-        \notag
-    \end{align}
-    Here $(V^{\otimes(N-L)})^*V^{\otimes(N-L)}=I$, so the isometry on the
-    traced factor disappears under the partial trace.
+    The isometry on the traced sites cancels, $V^*V=I$:
+\begin{tnmath}
+\begin{align*}
+& \tr_{N\setminus L}\!\left[
+V^{\otimes N}\sigma^{(N)}(K)(V^{\otimes N})^*\right] \\
+& \qquad = \frac1{\tr[\rho^{(N)}(K)]}\;\tn[trace]{ V & \cdots & V & & & \\ K & \cdots & K & K : trace & \cdots & K : trace \\ V^* & \cdots & V^* & & & }
+            = V^{\otimes L}\rho_L^{(N)}(K)(V^{\otimes L})^*.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[SAL descends through an isometric physical inclusion]
@@ -312,94 +260,14 @@ without sector projections.
 
 \begin{proof}\leanok
     \uses{lem:mpdo_sitewise_physical_coordinate_congruence}
-    At length $N$, Lemma~\ref{lem:mpdo_sitewise_physical_coordinate_congruence}
-    identifies the changed periodic operator with conjugation by
-    $V^{\otimes N}$. Since $(V^{\otimes N})^*V^{\otimes N}=\Id$, cyclicity
-    of the trace gives the displayed equality, and compression by
-    $(V^{\otimes N})^*$ preserves positivity.
-
-    The same trace equality shows that normalized periodic operators obey the
-    same conjugation identity. After a chain is divided into a retained
-    interval and its complement, the isometry on the traced-out factor
-    disappears under the partial trace. The retained marginal is therefore
-    conjugated by the corresponding tensor power of $V$, so its nonzero
-    spectrum and entropy are unchanged. Thus the mutual informations, and
-    hence the consecutive equalities defining SAL, agree.
-\end{proof}
-
-\begin{lemma}[SAL passes to the physical support restriction]
-    \label{thm:mpdo_physical_support_restriction_sal}
-    \lean{MPOTensor.PhysicalSupportRestrictionData.restricted_isSAL}
-    \leanok
-    \uses{def:mpdo_physical_support_restriction}
-    If $K$ satisfies saturation of the area law and
-    $K=V K_P V^*$ is a physical support restriction, then the injective
-    restricted tensor $K_P$ also satisfies saturation of the area law.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_sal_physical_isometry_transport}
-    On a chain of every positive length, the sitewise inclusion
-    $V^{\otimes N}$ is an isometry and
-    \begin{align}
-        \rho^{(N)}(K)
-         & =V^{\otimes N}\rho^{(N)}(K_P)(V^{\otimes N})^*.
-        \notag
-    \end{align}
-    The trace is therefore unchanged. After a contiguous marginal is
-    taken, the isometry on the traced-out sites disappears, while the
-    isometry on the retained sites remains. Thus every block marginal of
-    $K$ is an isometric conjugate of the corresponding marginal of $K_P$.
-    Their nonzero spectra, and hence their entropies and mutual
-    informations, coincide. The consecutive equalities defining SAL for
-    $K$ consequently give those for $K_P$.
-\end{proof}
-
-\begin{lemma}[The restricted commuting product has a supported ambient realization]
-    \label{thm:mpdo_physical_support_restriction_bond}
-    \lean{MPOTensor.PhysicalSupportRestrictionData.exists_commutingForm_lifted_supported}
-    \leanok
-    \uses{thm:mpdo_physical_support_restriction_sal}
-    Let $K=V K_P V^*$ be a physical support restriction of an MPO tensor
-    satisfying SAL. Applying \cite[Proposition~C.8]{Cirac2016MPDO_arXiv} to the
-    injective tensor $K_P$ gives a positive two-site bond $B_P$ whose cyclic
-    translates commute pairwise on every periodic chain of length $N\geq 2$. Its
-    lift $B=V^{\otimes 2}B_P(V^{\otimes 2})^*$ is positive, its cyclic translates
-    commute pairwise on every such ambient chain, and
-    $(P\otimes P)B(P\otimes P)=B$.
-    For every $N\geq2$, one also has the exact identity
-    \begin{align}
-        \rho^{(N)}(K)
-         & =\prod_{i=0}^{N-1}B_{i,i+1}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Lemma~\ref{thm:mpdo_physical_support_restriction_sal} gives SAL for the
-    injective restricted tensor, so
-    \cite[Proposition~C.8]{Cirac2016MPDO_arXiv} gives its positive bond. Since
-    $V^*V=\Id$, positivity is preserved under conjugation by $V^{\otimes 2}$. Also,
-    $V^{\otimes 2}(V^{\otimes 2})^*=P\otimes P$; multiplying the lifted bond
-    by this projection on either side therefore leaves it unchanged.
-
-    It remains to prove commutativity after the lift. On a three-site chain,
-    isometric conjugation carries the product of two adjacent restricted bonds
-    to the product of their lifted bonds. The restricted product is Hermitian
-    because its positive factors commute. Its conjugate is therefore
-    Hermitian; since the lifted factors are Hermitian, their product equals
-    the product in the reverse order. The two-site periodic chain is handled
-    by the same argument with the two oppositely oriented bonds. Locality and
-    cyclic translation then give pairwise commutativity for every $N\geq 2$.
-
-    Finally, isometric conjugation preserves every nonempty product of
-    restricted bonds. The image of each restricted bond is the corresponding
-    lifted bond multiplied by the projection onto the range of
-    $V^{\otimes N}$. The support projections contributed by the first
-    $N-1$ bonds cover all sites and leave the full commuting product fixed.
-    Hence the range projection disappears, and the restricted finite-chain
-    product identity becomes the asserted ambient identity, still with
-    normalization scalar one.
+    By Lemma~\ref{lem:mpdo_sitewise_physical_coordinate_congruence}, the periodic
+operator of $K^V$ is that of $K$ conjugated by $V^{\otimes N}$, where
+$(V^{\otimes N})^*V^{\otimes N}=\Id$. This gives the trace equality, and
+compression by $(V^{\otimes N})^*$ preserves positivity.
+The normalized operators and their marginals on an interval are likewise
+conjugated by tensor powers of $V$, since the isometry on the traced sites
+cancels. Their nonzero spectra and entropies are unchanged, and so are the
+mutual informations.
 \end{proof}
 
 \begin{definition}[Orthogonally supported commuting sector products]
@@ -412,14 +280,10 @@ without sector projections.
     An orthogonally supported family of commuting sector products consists of
     pairwise orthogonal one-site projections $P_x$ and positive two-site
     operators $B^{(x)}$ such that
-    \begin{align}
-        (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
-         & =B^{(x)},
-        \notag       \\
-        [\tau_i(B^{(x)}),\tau_j(B^{(x)})]
-         & =0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ P_x & P_x \\ B^{(x)} & \\ P_x & P_x } = \tn{ B^{(x)} & },
+            \qquad\quad [\tau_i(B^{(x)}),\tau_j(B^{(x)})] = 0. \]
+    \end{tnmath}
     For every sector $x$ and every $N\geq2$, there is a number
     $a_{x,N}>0$ such that
     \begin{align}
@@ -432,103 +296,49 @@ without sector projections.
     decomposition in Definition~\ref{def:mpdo_source_gsnnch}.
 \end{definition}
 
-\begin{lemma}[One-site positivity completes commuting sector positivity]
-    \label{thm:mpdo_proportional_commuting_sector_positivity}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        mpo_posSemidef_of_two_le}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        isMPDO_of_mpo_one_pos}
+\begin{lemma}[SAL on orthogonal supports gives commuting sector products]
+    \label{thm:mpdo_sal_orthogonal_supports_commuting_family}
+    \lean{MPOTensor.nonempty_orthogonalCommutingSectorFamily_of_isSAL}
     \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo}
-    Every sector operator of length $N\geq2$ in an orthogonally supported
-    commuting sector family is positive semidefinite. Consequently, if the
-    one-site operator $\rho^{(1)}(K_x)$ is positive semidefinite for every
-    sector $x$, then every $K_x$ generates matrix product density operators
-    at all positive lengths.
+    \uses{def:is_sal,def:mpdo_orthogonal_commuting_sector_family}
+    Let $\{K_x\}_{x=0}^{g-1}$ be injective MPO tensors satisfying SAL and
+    let $\{P_x\}_{x=0}^{g-1}$ be pairwise orthogonal projections with
+    \begin{tnmath}
+\[ \tn{ P_x \\ K_x } = \tn{ K_x } = \tn{ K_x \\ P_x } \]
+\end{tnmath}
+for all $x$. Then $\{K_x\}_x$ has an orthogonally supported
+    family of commuting sector products with the projections $P_x$.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $N\geq2$, the sector operator is a positive scalar multiple of a
-    product of commuting positive bonds, hence is positive semidefinite. The
-    one-site hypothesis covers the only remaining positive chain length.
-\end{proof}
-
-\begin{lemma}[Positive factorizations on orthogonal physical restrictions]
-    \label{thm:mpdo_restricted_positive_factorizations_commuting_family}
-    \lean{MPOTensor.nonempty_physicalSupportRestrictionData_of_twoSided_physicalSlice,
-        MPOTensor.PhysicalSupportRestrictionData.exists_commutingForm_lifted_supported_of_physicalSectorFactorization,
-        MPOTensor.nonempty_orthogonalCommutingSectorFamily_of_twoSidedPhysicalSlice}
-    \leanok
-    \uses{def:mpdo_physical_support_restriction,def:mpdo_physical_sector_factorization,def:mpdo_orthogonal_commuting_sector_family}
-    Let $\{\mathcal K_x\}_{x=0}^{g-1}$ be injective MPO tensors and let
-    $\{P_x\}_{x=0}^{g-1}$ be pairwise orthogonal projections. Suppose that
-    every physical slice is absorbed on both sides:
-    \begin{align}
-        P_x\mathcal K_x[\beta,\alpha]
-         & =\mathcal K_x[\beta,\alpha]
-        =\mathcal K_x[\beta,\alpha]P_x.
-        \notag
-    \end{align}
-    Write $\mathcal K_x=V_x\mathcal K_{x,P_x}V_x^*$ for the restriction to
-    the range of $P_x$. If every $\mathcal K_{x,P_x}$ admits a physical-sector
-    factorization whose neighboring operators are positive semidefinite, then
-    there are positive bonds $B^{(x)}$ forming an orthogonally supported
-    family of commuting sector products such that
-    \begin{align}
-        (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
-         & =B^{(x)},
-        \notag
-    \end{align}
-    all translates of each $B^{(x)}$ commute pairwise, and for every
-    $N\geq2$,
-    \begin{align}
-        \rho^{(N)}(\mathcal K_x)
-         & =\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    The two-sided equations identify each tensor with its compression to
-    $\operatorname{ran}(P_x)$ and give an injective restricted tensor.
-    The positive neighboring operators determine the positive commuting bond
-    on this restricted space. Conjugating by $V_x^{\otimes2}$ preserves
-    positivity and commutativity, gives the displayed support equation, and
-    carries every nonempty periodic product to the ambient space.
+    \uses{thm:mpdo_eta_coherent_positive_choice,thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}
+    By Lemma~\ref{thm:mpdo_eta_coherent_positive_choice}, every $K_x$ has a physical-sector factorization with
+    positive semidefinite neighboring operators. Its bond, cut down to the
+    supports of the left and right factors, is positive, commutes with its
+    translates, generates $K_x$, and is supported on $P_x\otimes P_x$
+    (Theorem~\ref{thm:mpdo_bnt_physical_sector_gsnnch_uncompressed}).
 \end{proof}
 
 \begin{lemma}[SAL gives orthogonally supported BNT sector products]
     \label{thm:mpdo_bnt_sector_sal_commuting_family}
     \lean{MPOTensor.nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL}
     \leanok
-    \uses{thm:mpdo_bnt_physical_support_restriction,thm:mpdo_physical_support_restriction_bond,thm:mpdo_bnt_sector_projection_resolution,def:mpdo_orthogonal_commuting_sector_family}
+    \uses{thm:mpdo_bnt_sector_projection_resolution,def:mpdo_orthogonal_commuting_sector_family}
     Suppose that the BNT physical projectors $P_x$ have been selected and
     that every common-weight-absorbed representative $\mathcal K_x$
-    satisfies SAL. Then there are positive two-site bonds $B^{(x)}$ forming an
-    orthogonally supported family of commuting sector products such that the
-    projections $P_x$ are pairwise orthogonal,
-    \begin{align}
-        (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
-         & =B^{(x)},
-        \notag
-    \end{align}
-    all cyclic translates of each $B^{(x)}$ commute pairwise, and, for every
-    $N\geq2$, there is $a_{x,N}>0$ with
-    \begin{align}
-        \rho^{(N)}(\mathcal K_x)
-         & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \notag
-    \end{align}
+    satisfies SAL. Then the $P_x$ are pairwise orthogonal, and there are positive
+two-site bonds $B^{(x)}$ that form with them an orthogonally supported family
+of commuting sector products for $\{\mathcal K_x\}_x$
+(Definition~\ref{def:mpdo_orthogonal_commuting_sector_family}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Restricting $\mathcal K_x$ isometrically to the range of $P_x$ yields an
-    injective restricted tensor satisfying SAL, so
-    \cite[Proposition~C.8]{Cirac2016MPDO_arXiv} gives its positive commuting
-    bond product. By Lemma~\ref{thm:mpdo_physical_support_restriction_bond}
-    in every sector, the lifted bond is supported on $P_x\otimes P_x$ and
-    realizes $\mathcal K_x$ with scalar $a_{x,N}=1$, while the BNT projector
-    construction gives $P_xP_y=0$ for $x\ne y$ to complete the sector family.
+    \uses{thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_sal_orthogonal_supports_commuting_family,thm:mpdo_bnt_sector_projection_resolution}
+    The representatives are injective and absorbed by their projectors
+    (Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}), and
+    $P_xP_y=0$ for $x\ne y$ by the construction of the projectors. Apply
+    Lemma~\ref{thm:mpdo_sal_orthogonal_supports_commuting_family}; its bonds
+    realize $\mathcal K_x$ with $a_{x,N}=1$.
 \end{proof}
 
 \begin{lemma}[Orthogonal commuting sector products give the GSNNCH form]
@@ -561,9 +371,8 @@ without sector projections.
         =\rho^{(N)}(K_x).
         \notag
     \end{align}
-    The represented unnormalized sector sum is therefore
-    $\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x)=\rho^{(N)}(M)$, so the positive
-    proportionality constant in Definition~\ref{def:mpdo_source_gsnnch} is one.
+    The sector sum is therefore $\rho^{(N)}(M)$, with
+proportionality constant one in Definition~\ref{def:mpdo_source_gsnnch}.
 \end{proof}
 
 \begin{lemma}[Nonnegative sector coefficients give the GSNNCH form]
@@ -593,286 +402,121 @@ without sector projections.
          & =\left(\frac{c_x(N)\,a_{x,N}}{n_x}\right)^{1/N}B^{(x)}
         \notag
     \end{align}
-    produces a positive bond with the same support and commuting translates,
-    whose periodic product satisfies
+    gives a positive bond with the same support and commuting translates,
     \begin{align}
         n_x\prod_{i=0}^{N-1}\tau_i(\widetilde B^{(x)}_N)
          & =c_x(N)\,a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)})
         =c_x(N)\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    Taking $n_x$ as the sector multiplicity gives the required decomposition,
-    with positive proportionality constant one.
+\notag
+\end{align}
+This is the required decomposition with sector multiplicities $n_x$.
 \end{proof}
 
-\begin{lemma}[Proportional local orthogonal sums preserve SAL]
-    \label{thm:mpdo_proportional_local_orthogonal_sum_sal}
-    \lean{MPOTensor.isSAL_of_proportionalLocalOrthogonalSum}
+\begin{lemma}[Saturated area law of a local orthogonal sum]
+    \label{thm:mpdo_local_orthogonal_sum_sal}
+    \lean{MPOTensor.isSAL_iff_of_localOrthogonalSum}
+    \lean{MPOTensor.mutualInfoChain_eq_of_localOrthogonalSum}
+    \lean{MPOTensor.blockEntropy_eq_sum_localOrthogonalSectorProbability}
+    \lean{MPOTensor.reducedBlockState_eq_sum_localOrthogonalSectorProbability_smul}
+    \lean{MPOTensor.localOrthogonalSectorProbability}
+    \lean{MPOTensor.localOrthogonalSectorProbability_pos}
     \leanok
     \uses{def:is_sal,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ be a nonempty finite family of MPO tensors,
-    let $n_x$ be positive natural numbers, and let $P_x$ be pairwise
-    orthogonal one-site projections. Suppose that, for every $N>0$, there is
-    a number $c_N>0$ such that
+    Let $(K_x)_x$ be a nonempty finite family of MPO tensors that generate
+    positive semidefinite operators with nonzero trace at every positive length, and let $P_x$ be
+    pairwise orthogonal one-site projections with
+    \begin{align}
+        (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
+         & =\rho^{(N)}(K_x),
+         & N\geq2.
+        \notag
+    \end{align}
+    Suppose that, for every $N>0$, there are numbers $w_{x,N}>0$ such that
     \begin{align}
         \rho^{(N)}(M)
-         & =c_N\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x).
+         & =\sum_xw_{x,N}\rho^{(N)}(K_x).
         \notag
     \end{align}
-    For $N\geq2$ and $1\leq L\leq N$, write
-    $\widehat\rho_{x,N,L}$ for the normalized marginal of
-    $\rho^{(N)}(K_x)$ on the first $L$ sites. Assume that
+    Then $M$ satisfies SAL if and only if every $K_x$ satisfies SAL. More
+    precisely, for $1\leq L<N$ the mutual informations satisfy
     \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})
-        \widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
+        I_L(M)
+         & =-\sum_x p_x\log p_x+\sum_x p_xI_L(K_x),
+         & p_x & =\frac{w_{x,N}\tr(\rho^{(N)}(K_x))}{\tr(\rho^{(N)}(M))}.
+        \label{eq:mpdo_local_orthogonal_sum_mutual_information}
     \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-
-    % **Local fix (global proportionality):** Equation ApprhoNComm at source
-    % lines 1641--1665 is proportional rather than exact. The positive
-    % length-dependent scalar cancels upon normalization. This does not supply
-    % the sectorwise ZCL hypothesis omitted by the printed proposition.
-    % Documented in docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
+    The implication from the $K_x$ to $M$ is the final inference of
+    \cite[Appendix~C.2, lines~1801--1808]{Cirac2016MPDO_arXiv}, with sectorwise
+    SAL assumed explicitly (see \cite{gap:cpsv16_commuting_form_to_sal}); the
+    converse is the argument of
+    \cite[Appendix~C.2, lines~1748--1781]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For fixed $N$, defining
-    \begin{align}
-        S_N & =\sum_x n_x\rho^{(N)}(K_x),
-        \notag                                    \\
-        p_x & =\frac{c_N n_x\tr(\rho^{(N)}(K_x))}
-        {\tr(\rho^{(N)}(M))}
-        \notag
-    \end{align}
-    combines with trace linearity and $\rho^{(N)}(M)=c_NS_N$ to give
-    \begin{align}
-        \tr(\rho^{(N)}(M))^{-1}\rho^{(N)}(M)
-         & =\tr(S_N)^{-1}S_N
-        =\sum_x p_x\widehat\rho_{x,N,N}.
-        \notag
-    \end{align}
-    Thus the common positive scalar cancels from the normalized chain and from
-    every marginal.
-
-    With $Q_x=P_x\otimes\Id^{\otimes(L-1)}$, the support identity gives
-    $Q_x\widehat\rho_{x,N,L}=\widehat\rho_{x,N,L}$, while $P_xP_y=0$ for
-    $x\ne y$ gives $Q_xQ_y=0$. The entropy of a nonempty marginal is therefore
+    \uses{prop:mutual_info_monotone}
+    Write $\widehat\rho_{x,L}$ for the normalized marginal of
+    $\rho^{(N)}(K_x)$ on the first $L$ sites, and $\widehat\rho_L$ for that of
+    $\rho^{(N)}(M)$. By linearity of the trace and of the partial trace
+    $\widehat\rho_L=\sum_xp_x\widehat\rho_{x,L}$, with the same probabilities
+    $p_x>0$ for every $L$. The partial trace over the last sites commutes with the action
+    of $P_x$ on the first site,
+    \begin{tnmath}
+        \[ \tn[trace]{ P_x & \cdots & | & & & \\ K_x & \cdots & K_x & K_x : trace & \cdots & K_x : trace }
+            = \tn[trace]{ K_x & \cdots & K_x & K_x : trace & \cdots & K_x : trace }, \]
+    \end{tnmath}
+    so $\widehat\rho_{x,L}$ is supported on
+    $P_x\otimes\Id^{\otimes(L-1)}$ for $L\geq1$. These supports are pairwise
+    orthogonal, hence
     \begin{align}
         S_L(M)
-         & =\sum_x\bigl(-p_x\log p_x+p_xS_L(K_x)\bigr).
+         & =\sum_x\bigl(-p_x\log p_x+p_xS_L(K_x)\bigr),
+         & 1\leq L\leq N.
         \notag
     \end{align}
     Substitution in $I_L=S_L+S_{N-L}-S_N$ gives
-    \begin{align}
-        I_L(M)
-         & =-\sum_x p_x\log p_x+\sum_x p_xI_L(K_x).
-        \notag
-    \end{align}
-    The probabilities depend on $N$ but not on $L$. Sectorwise SAL therefore
-    gives $I_L(M)=I_{L+1}(M)$ throughout the required range.
+    (\ref{eq:mpdo_local_orthogonal_sum_mutual_information}).
+
+    The probabilities do not depend on $L$, so $I_L(M)=I_{L+1}(M)$ is equivalent
+    to $\sum_xp_xI_L(K_x)=\sum_xp_xI_{L+1}(K_x)$. This holds if every $K_x$
+    satisfies SAL. Conversely, strong subadditivity gives
+    $I_L(K_x)\leq I_{L+1}(K_x)$ for $L<\lfloor N/2\rfloor$, and since every $p_x$ is
+    strictly positive, equality of the sums forces equality for every $x$.
 \end{proof}
 
-\begin{lemma}[Exact local orthogonal sums preserve SAL]
-    \label{thm:mpdo_local_orthogonal_sum_sal}
-    \lean{MPOTensor.isSAL_of_localOrthogonalSum}
-    \leanok
-    \uses{def:is_sal,def:mpdo_vertical_one_site_actions}
-    Formalizing the conditional final inference in
-    \cite[Appendix~C.2, lines~1801--1808]{Cirac2016MPDO_arXiv} where
-    sectorwise SAL is assumed explicitly (see
-    \cite{gap:cpsv16_commuting_form_to_sal}), let $\{K_x\}_{x=0}^{g-1}$ be a
-    nonempty finite family of MPO tensors, let $n_x$ be positive natural
-    numbers, and let $P_x$ be pairwise orthogonal one-site projections.
-    Suppose that, for every $N>0$,
-    \begin{align}
-        \rho^{(N)}(M)
-         & =\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    For $N\geq2$ and $1\leq L\leq N$, write
-    $\widehat\rho_{x,N,L}$ for the normalized marginal of
-    $\rho^{(N)}(K_x)$ on the first $L$ sites. Assume that the sector label is
-    visible on the first retained site:
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})
-        \widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal}
-    Specializing
-    Lemma~\ref{thm:mpdo_proportional_local_orthogonal_sum_sal} to $c_N=1$
-    yields the result.
-\end{proof}
-
-\begin{lemma}[Commuting sector products have normalized-chain support]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        firstSiteMatrix_mul_normalizedMPO}
+\begin{lemma}[Commuting sector products are supported on their sectors]
+    \label{thm:mpdo_orthogonal_commuting_sector_support}
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo}
     \leanok
     \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
+    Let $(K_x)_x$ have an orthogonally supported commuting sector
     family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
     for every sector $x$ and every $N\geq2$,
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\widehat\rho_{x,N,N}
-         & =\widehat\rho_{x,N,N}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+\[ (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
+= \tn[trace]{ P_x & \cdots & | \\ K_x & \cdots & K_x } = \tn[trace]{ K_x & \cdots & K_x }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     Since $P_x$ is a projection and $B^{(x)}$ is supported on
     $P_x\otimes P_x$,
-    \begin{align}
-        (P_x\otimes\Id)B^{(x)}
-         & =B^{(x)}.
-        \notag
-    \end{align}
-    Thus the first translated bond, and hence the full product, satisfy
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\tau_0(B^{(x)})
-         & =\tau_0(B^{(x)}),
-        \notag                                \\
-        (P_x\otimes\Id^{\otimes(N-1)})
-        \prod_{i=0}^{N-1}\tau_i(B^{(x)})
-         & =\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \label{eq:gsnnch_prod_p_inv}
-    \end{align}
-    Multiplying~(\ref{eq:gsnnch_prod_p_inv}) by $a_{x,N}$ gives
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
-         & =\rho^{(N)}(K_x).
-        \label{eq:gsnnch_rho_p_inv}
-    \end{align}
-    Multiplying~(\ref{eq:gsnnch_rho_p_inv}) by the scalar
-    $\bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}$ gives
-    \begin{align}
-         & (P_x\otimes\Id^{\otimes(N-1)})
-        \left[
-            \bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}
-            \rho^{(N)}(K_x)
-            \right]
-        \notag                            \\
-         & \quad=
-        \bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}
-        \rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    The scalar multiples on both sides are the normalized chain states. This
-    remains valid when the trace is zero, with the convention $0^{-1}=0$.
-\end{proof}
-
-\begin{lemma}[Commuting sector products have prefix-marginal support]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        firstSiteMatrix_mul_reducedBlockState}
-    \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
-    family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
-    for every sector $x$, every $N\geq2$, and every $1\leq L\leq N$,
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})\widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    With $\operatorname{Tr}_{L+1,\ldots,N}$ denoting the partial trace over
-    the final $N-L$ sites, by definition
-    \begin{align}
-        \widehat\rho_{x,N,L}
-         & =\operatorname{Tr}_{L+1,\ldots,N}
-        \bigl(\widehat\rho_{x,N,N}\bigr).
-        \notag
-    \end{align}
-    The first-site action commutes with this partial trace. Therefore
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    yields
-    \begin{align}
-         & (P_x\otimes\Id^{\otimes(L-1)})\widehat\rho_{x,N,L}
-        \notag                                                \\
-         & \quad=
-        \operatorname{Tr}_{L+1,\ldots,N}
-        \left(
-        (P_x\otimes\Id^{\otimes(N-1)})
-        \widehat\rho_{x,N,N}
-        \right)
-        \notag                                                \\
-         & \quad=
-        \operatorname{Tr}_{L+1,\ldots,N}
-        \bigl(\widehat\rho_{x,N,N}\bigr)
-        =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Proportional orthogonal commuting sector sums preserve SAL]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily}
-    \leanok
-    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal,thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support,def:mpdo_orthogonal_commuting_sector_family}
-    Let $K_x$ be a nonempty finite family with an orthogonally supported
-    commuting sector family, and let $n_x$ be positive natural numbers.
-    Suppose that, for every $N>0$, there is a number $c_N>0$ such that
-    \begin{align}
-        \rho^{(N)}(M)
-         & =c_N\sum_x n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    establishes the support of every nonempty marginal. Applying
-    Lemma~\ref{thm:mpdo_proportional_local_orthogonal_sum_sal}, its
-    sector weights contain the outer scalar $c_N$, while the inner scalars
-    $a_{x,N}$ have already disappeared under sector normalization.
-\end{proof}
-
-\begin{lemma}[Orthogonal commuting sector sums preserve SAL]
-    \label{cor:mpdo_orthogonal_commuting_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_orthogonalCommutingSectorFamily}
-    \leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal,def:mpdo_orthogonal_commuting_sector_family}
-    Let $K_x$ be a nonempty finite family, let an orthogonally supported
-    commuting sector family realize the tensors $K_x$, and let $n_x$ be
-    positive natural numbers.
-    Suppose that, for every $N>0$,
-    \begin{align}
-        \rho^{(N)}(M)
-         & =\sum_x n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    Specializing
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    to $c_N=1$ yields the result.
+    \begin{tnmath}
+        \[ \tn{ P_x & | \\ B^{(x)} & } = \tn{ P_x & | \\ P_x & P_x \\ B^{(x)} & \\ P_x & P_x }
+            = \tn{ P_x & P_x \\ B^{(x)} & \\ P_x & P_x } = \tn{ B^{(x)} & }. \]
+    \end{tnmath}
+    Hence
+    $P_x\otimes\Id^{\otimes(N-1)}$ fixes the first factor of the product
+    $\prod_i\tau_i(B^{(x)})$, to which $\rho^{(N)}(K_x)$ is proportional.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 % 1597--1619, and Proposition `prop4to2`, lines 1801--1808.
 \begin{lemma}[Proportional orthogonal commuting-bond sectors with ZCL satisfy SAL]
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
-    \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL}
+    \lean{MPOTensor.isSAL_of_orthogonalCommutingSectorFamily_of_isSourceZCL}
     \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo,def:injective,def:mpo_source_zcl,def:is_sal}
-    Let $K_x$ be a nonempty finite family of injective tensors generating
-    MPDOs. Suppose that there are pairwise orthogonal one-site
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:injective,def:mpo_source_zcl,def:is_sal}
+    Let $K_x$ be a nonempty finite family of injective tensors. Suppose that there are pairwise orthogonal one-site
     projections $P_x$ and fixed translation-invariant positive commuting
     bonds $B^{(x)}$, supported on $P_x\otimes P_x$. For every sector $x$ and
     every $N\geq2$, suppose that there is a number $a_{x,N}>0$ such that
@@ -881,94 +525,220 @@ without sector projections.
          & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
         \notag
     \end{align}
-    Suppose also that every $K_x$ has source zero correlation length. Let
-    $n_x$ be positive natural numbers and suppose that, for every $N>0$,
-    there is a number $c_N>0$ such that
+    Suppose also that every $K_x$ has source zero correlation length, and that,
+    for every $N>0$, there are numbers $w_{x,N}>0$ such that
     \begin{align}
         \rho^{(N)}(M)
-         & =c_N\sum_x n_x\rho^{(N)}(K_x).
+         & =\sum_x w_{x,N}\rho^{(N)}(K_x).
         \notag
     \end{align}
     Then $M$ satisfies SAL.
 
-    % **Scope restriction (sectorwise source ZCL and positivity):** The
+    % **Scope restriction (sectorwise source ZCL):** The
     % printed GSNNCH-only proposition omits the source-ZCL hypothesis used by
-    % its proof. This general theorem assumes sector MPDO positivity, one-site
-    % injectivity, and sectorwise source ZCL, but no normality.
+    % its proof. This general theorem assumes one-site injectivity and source
+    % ZCL of every sector, but no normality.
     % See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_translation_invariant_commuting_form_zcl_sal,thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    For each $x$, the fixed bond $B^{(x)}$ and the positive proportional
-    product identities form the single-sector commuting-bond hypothesis.
-    Lemma~\ref{thm:mpdo_translation_invariant_commuting_form_zcl_sal}
-    gives SAL for every $K_x$.
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    then gives SAL for $M$.
+    \uses{thm:mpdo_translation_invariant_commuting_form_zcl_sal,thm:mpdo_local_orthogonal_sum_sal,thm:mpdo_orthogonal_commuting_sector_support}
+    Lemma~\ref{thm:mpdo_translation_invariant_commuting_form_zcl_sal}, applied to
+each bond $B^{(x)}$, gives SAL for every $K_x$.
+    Lemmas~\ref{thm:mpdo_orthogonal_commuting_sector_support} and~\ref{thm:mpdo_local_orthogonal_sum_sal}
+    then give SAL for $M$.
 \end{proof}
 
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `prop4to2`, lines
-% 1801--1808. The standing Case II biCF and source-ZCL hypotheses supply the
-% sector-decomposition data below, but are not assumptions of this theorem.
-\begin{theorem}[A compatible sector decomposition with ambient ZCL satisfies SAL]
-    \label{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
-    \lean{MPOTensor.%
-        isSAL_of_commonWeightAbsorbedBasis_of_proportionalSectors_of_isSourceZCL}
+% Source: arXiv:1606.00608, Definition 4.8, lines 838--850.
+\begin{lemma}[One bond for the GSNNCH form at length four]
+    \label{lem:mpdo_gsnnch_four_site_single_bond}
+    \lean{MPOTensor.GSNNCHData.exists_singleBond}
     \leanok
-    \uses{def:mpo_tensor,def:sector_weight_data,def:global_gauge_of_blocks,def:same_mpv2_pos,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_common_sector_weight_absorption,def:mpdo_orthogonal_commuting_sector_family,def:mpo_source_zcl,def:is_sal}
-    Establishing \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} with the
-    ambient zero-correlation-length and one-site positivity hypotheses made
-    explicit (see \cite{gap:cpsv16_commuting_form_to_sal}), let $S$ be a
-    nonempty sector decomposition with representatives $A_x$, positive copy
-    numbers $n_x$, and nonzero copy weights. Suppose its total bond dimension
-    equals that of an MPO tensor $M$, and a block-diagonal gauge reconstructs
-    $M$ from the tensor associated with $S$. Suppose also that this tensor has
-    the same matrix product vectors as $M$ at every positive length, that all
-    copy weights over $A_x$ have a common value $\mu_x$, and that the
-    physical-trace transfer of every $A_x$ is nonnilpotent. Assume that the
-    one-letter tuples $(A_x^i)_x$ span the full product of the representative
-    matrix algebras, and define $K_x=\mu_xA_x$.
+    \uses{def:mpdo_source_gsnnch}
+    Let an operator $\rho$ on a ring of four sites have the form of
+    Definition~\ref{def:mpdo_source_gsnnch}. Then there is a positive
+    semidefinite two-site operator $B$ whose four translates $\tau_j(B)$ commute,
+    such that
+    \begin{tnmath}
+        \[ \tn{ B & & | \\ | & B & } = \tn{ | & B & \\ B & & | }, \qquad\qquad \rho = \prod_{j=1}^4\tau_j(B). \]
+    \end{tnmath}
+\end{lemma}
 
-    Suppose that the tensors $K_x$ form a proportionally realized orthogonal
-    commuting sector family and that each one-site operator
-    $\rho^{(1)}(K_x)$ is positive semidefinite. If $M$ has source zero
-    correlation length, then $M$ satisfies SAL.
+\begin{proof}\leanok
+    Let $\rho=c\sum_xn_x\prod_j\tau_j(B^{(x)})$ with $c>0$, where $B^{(x)}$ is
+    supported on $P_x\otimes P_x$ and $P_xP_y=0$ for $x\neq y$. Put
+    $B=\sum_x(cn_x)^{1/4}B^{(x)}$. If $x\neq y$, then $P_x$ and $P_y$ meet at the
+    common site of two neighboring translates:
+    \begin{tnmath}
+        \[ \tau_j(B^{(x)})\tau_{j+1}(B^{(y)}) = \tn{ B^{(x)} & & | \\ | & B^{(y)} & }
+            = \tn{ B^{(x)} & & | \\ P_x & P_x & | \\ | & P_y & P_y \\ | & B^{(y)} & } = 0. \]
+    \end{tnmath}
+    Hence the mixed terms vanish both in the product around the
+    ring and in $\tau_1(B)\tau_2(B)$ and $\tau_2(B)\tau_1(B)$. Thus neighboring
+    translates commute, and translates on disjoint pairs of sites always do.
+\end{proof}
+
+\begin{lemma}[Letters whose four-site closures factor over the ring]
+    \label{lem:mpdo_four_site_edge_factorization}
+    \lean{MPOTensor.FourCycle.exists_edge_factorization,
+        MPOTensor.FourCycle.not_active_of_ne}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Let $(A_s^a)_a$ be finitely many tensors over a finite alphabet of letters
+    $a$, whose one-letter tuples $(A_s^a)_s$ span the product of the
+    matrix algebras, and let $n_s\neq0$. Let $W$ be a complex weight on ordered
+    pairs of letters. Suppose that some letters carry a label $k(a)$, that
+    $W(a,b)=0$ if $a$ or $b$ has no label, and that for any two letters $a,a'$
+    with the same label there is a letter $a\ast a'$, again with this label,
+    satisfying
+    \begin{align}
+        W(a\ast a',b)
+         & =W(a,b),
+         &
+        W(b,a\ast a')
+         & =W(b,a')
+        \notag
+    \end{align}
+    for all $b$. If, for all letters,
+    \begin{tnmath}
+        \[ \sum_sn_s\;\tn[trace]{ A_s : up=a & A_s : up=b & A_s : up=c & A_s : up=d }
+            = W(a,b)\,W(b,c)\,W(c,d)\,W(d,a), \]
+    \end{tnmath}
+    then no label occurs among the nonzero letters of two different
+    tensors, and there are vectors $L_s^a,R_s^a$ and constants $t_s(k,h)$ with
+\begin{tnmath}
+        \[ \tn{ A_s : up=a } = \tn{ L_s : up=a & R_s : up=a }, \qquad\qquad
+            \tn{ R_s : up=a & L_s : up=b } = t_s(k(a),k(b))\,W(a,b) \]
+    \end{tnmath}
+    for all letters $a$ and all labelled letters $a,b$, respectively.
+\end{lemma}
+
+\begin{proof}\leanok
+    By the span hypothesis the second and the fourth letter may be replaced by
+    matrix units of a single block. With
+    $\beta_x(a,b)=\sum_cx_cW(a,c)W(c,b)$, the identity becomes
+    \begin{align}
+        n_s(A_s^a)_{pq}(A_s^b)_{p'q'}
+         & =\beta_u(a,b)\,\beta_v(b,a)
+        \notag
+    \end{align}
+    for coefficients $u,v$ that depend on the matrix indices only, and
+    $0=\beta_u(a,b)\beta_v(b,a)$ if the two matrix units belong to different
+    blocks. The number $\beta_x(a,b)$ is unchanged if $a$ is replaced by
+    $a\ast a'$ and $b$ by $b'\ast b$.
+
+    Setting $a=b$ shows that unlabelled letters vanish. Suppose that
+    $A_s^a\neq0$ and $A_t^b\neq0$ have the same label and $s\neq t$. Then
+    $\beta(a,a)\neq0$ and $\beta'(b,b)\neq0$ for suitable coefficients, and the
+    vanishing product for the letters $a\ast b$ and $b\ast a$ is
+    $\beta(a,a)\beta'(b,b)$, a contradiction.
+
+    Fix a nonzero entry of a letter $b$ with label $k$. The displayed identity
+    exhibits $(A_s^a)_{pq}$, for every $a$ with label $k$, as a function of $p$
+    times a function of $q$, and these functions depend only on the left and the
+    right half of $a$, respectively. This gives $L_s^a$ and $R_s^a$. Replacing
+    the first and the fourth letter by matrix units instead shows that every
+    entry of $A_s^aA_s^b$ equals $W(a,b)$ times a function of the left half of
+    $a$ and the right half of $b$. Since
+    $A_s^aA_s^b=L_s^a\bigl((R_s^a)^{\mathsf T}L_s^b\bigr)(R_s^b)^{\mathsf T}$,
+    exchanging these halves for those of fixed nonzero letters shows that
+    $(R_s^a)^{\mathsf T}L_s^b/W(a,b)$ depends only on the two labels.
+\end{proof}
+
+% Source: arXiv:1606.00608, Definition 4.8, lines 838--850, and Appendix C.2,
+% Proposition `prop4to2`, lines 1801--1808.
+\begin{theorem}[The GSNNCH form gives commuting bonds matched to the blocks]
+    \label{thm:mpdo_gsnnch_matched_commuting_sectors}
+    \lean{MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily}
+    \leanok
+    \uses{def:mpdo,def:mpdo_source_gsnnch,def:blockwise_product_word_span,def:mpdo_orthogonal_commuting_sector_family}
+    Let $M$ generate matrix product density operators, and suppose that
+    \begin{align}
+        \rho^{(N)}(M)
+         & =\sum_sn_s\rho^{(N)}(K_s),
+        \qquad N\geq1,
+        \notag
+    \end{align}
+    with positive integers $n_s$ and tensors $K_s$ whose one-letter tuples span
+    the product of the block matrix algebras. If $\rho^{(4)}(M)$ has the form of
+    Definition~\ref{def:mpdo_source_gsnnch}, then every $K_s$ generates matrix
+    product density operators, and the tensors $K_s$ admit an orthogonally
+    supported commuting sector family.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_proportional_commuting_sector_positivity,thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal,thm:mpdo_bnt_physical_support_restriction,thm:mpdo_absorbed_bnt_sector_zcl}
-    The one-site hypothesis and
-    Lemma~\ref{thm:mpdo_proportional_commuting_sector_positivity} show that
-    every $K_x$ generates matrix product density operators. The simultaneous
-    one-letter span and the nonzero absorbed weights give one-site injectivity
-    by Lemma~\ref{thm:mpdo_bnt_physical_support_restriction}. Ambient source
-    zero correlation length descends to every $K_x$ by
-    Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}. Finally, the assumed
-    positive-length sector-decomposition identity gives
-    $\rho^{(N)}(M)=\sum_x n_x\rho^{(N)}(K_x)$ for every $N>0$, so
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
-    applies.
+    \uses{lem:mpdo_gsnnch_four_site_single_bond,lem:mpdo_four_site_edge_factorization,thm:commuting_positive_interaction_symmetric_spatial_form}
+    Take the bond $B$ of
+    Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond}. By
+    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} there
+    is an orthonormal basis of the one-site space, adapted to a decomposition
+    $\bigoplus_kH_{k,l}\otimes H_{k,r}$, in which $B$ is given by positive
+    matrices $\eta_{k,h}$ on $H_{k,r}\otimes H_{h,l}$. In this basis
+    $\rho^{(4)}(M)$ is the product over the ring of the edge weights
+    \begin{align}
+        W\bigl((i,j),(i',j')\bigr)
+         & =\delta_{k(i)k(j)}\,\delta_{k(i')k(j')}\,
+        (\eta_{k(i),k(i')})_{(i_r,i'_l),(j_r,j'_l)} .
+        \notag
+    \end{align}
+    A letter $(i,j)$ is labelled by $k$ if $k(i)=k(j)=k$, and letters with the
+    same label can exchange their halves. Therefore
+    Lemma~\ref{lem:mpdo_four_site_edge_factorization} applies to the $K_s$.
+
+    Let $P_s$ project onto the sectors $k$ that occur in $K_s$. These
+    projections are orthogonal, and conjugation by $P_s^{\otimes N}$ maps
+    $\rho^{(N)}(M)$ to $n_s\rho^{(N)}(K_s)$, which is therefore positive for
+    every $N\geq1$. The factorization of the letters gives
+    \begin{align}
+        \rho^{(N)}(K_s)_{\sigma\tau}
+         & =\prod_jt_s(k_j,k_{j+1})\,
+        W\bigl((\sigma_j,\tau_j),(\sigma_{j+1},\tau_{j+1})\bigr),
+        \qquad k_j=k(\sigma_j).
+        \notag
+    \end{align}
+    If all $\eta_{k_j,k_{j+1}}$ are nonzero, a positive diagonal entry of
+    $\bigotimes_j\eta_{k_j,k_{j+1}}$ and the positivity of $\rho^{(N)}(K_s)$ give
+    $\prod_jt_s(k_j,k_{j+1})\geq0$. So $t_s$ may be replaced by $|t_s|$, for all
+    $N$ at once. The positive matrices $|t_s(k,h)|\,\eta_{k,h}$ then define a
+    commuting bond supported on $P_s\otimes P_s$, whose products are
+    $\rho^{(N)}(K_s)$ for all $N\geq2$.
 \end{proof}
 
-\begin{corollary}[Orthogonal BNT sector sums preserve SAL]
-    \label{cor:mpdo_bnt_orthogonal_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_commonWeightAbsorbedBasis_of_orthogonalCommutingSectorFamily}
+% Source: arXiv:1606.00608, Theorem 4.9, (iii) => (ii), lines 851--893, and
+% Appendix C.2, Proposition `prop4to2`, lines 1801--1808.
+\begin{theorem}[The GSNNCH form with zero correlation length gives SAL]
+    \label{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
+    \lean{MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL}
     \leanok
-    \uses{cor:mpdo_orthogonal_commuting_sector_sum_sal,def:same_mpv2_pos}
-    Let $M$ have a nonempty basis-of-normal-tensors decomposition with
-    positive copy numbers $n_x$ and copy-independent weights $\mu_x$. With
-    $K_x=\mu_xA_x$, suppose that the decomposition generates the same
-    positive-length matrix product vectors as $M$. If an
-    orthogonally supported commuting sector family realizes the
-    tensors $K_x$, and every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{corollary}
+    \uses{def:mpdo,def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal}
+    Let $M$ generate matrix product density operators and be in canonical form,
+    up to a block-diagonal gauge, with basis of normal tensors $A_s$, positive
+    copy numbers $n_s$ and nonzero weights. Suppose that $M$ is simple, that is,
+    the physical-trace transfer of every $A_s$ is not nilpotent, and that the
+    one-letter tuples $(A_s^i)_s$ span the product of the block matrix algebras,
+    as they do after blocking. If $M$ has the form of
+    Definition~\ref{def:mpdo_source_gsnnch} at every length and has zero
+    correlation length, then $M$ satisfies SAL.
+
+    This is the implication from (iii) to (ii) in
+    \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}. Proposition~C.14 there states it
+    without zero correlation length, which its proof uses; see
+    \cite{gap:cpsv16_commuting_form_to_sal}.
+\end{theorem}
 
 \begin{proof}\leanok
-    Since the positive-length canonical-form identity gives
-    $\rho^{(N)}(M)=\sum_x n_x\rho^{(N)}(K_x)$,
-    Lemma~\ref{cor:mpdo_orthogonal_commuting_sector_sum_sal} applies
-    directly.
+    \uses{thm:mpdo_gsnnch_matched_commuting_sectors,thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal,thm:mpdo_bnt_representatives_on_projectors,thm:mpdo_absorbed_bnt_sector_zcl,cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    By
+    Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    all copies of $A_s$ have one weight $\mu_s$. With $K_s=\mu_sA_s$, the
+    canonical form gives $\rho^{(N)}(M)=\sum_sn_s\rho^{(N)}(K_s)$ for $N\geq1$.
+    Theorem~\ref{thm:mpdo_gsnnch_matched_commuting_sectors} shows that the $K_s$
+    generate matrix product density operators and have orthogonally supported
+    commuting-bond products. They are injective by
+    Lemma~\ref{thm:mpdo_bnt_representatives_on_projectors}, and they have zero
+    correlation length by Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}.
+    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
+    gives SAL for $M$.
 \end{proof}
 
 \begin{lemma}[Orthogonal BNT sector products give the GSNNCH form]
@@ -992,10 +762,9 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying
-    Lemma~\ref{thm:mpdo_orthogonal_commuting_sectors_gsnnch} to the
-    positive-length BNT decomposition identifies its coefficients with the
-    copy numbers $n_x$ after the common weights have been absorbed.
+    The common weights are absorbed in the $\mathcal K_x$, so the coefficients of
+the BNT decomposition are the copy numbers; apply
+Lemma~\ref{thm:mpdo_orthogonal_commuting_sectors_gsnnch}.
 \end{proof}
 
 \begin{corollary}[Sectorwise SAL gives the BNT GSNNCH form]
@@ -1020,9 +789,8 @@ without sector projections.
 
 \begin{proof}\leanok
     Lemma~\ref{thm:mpdo_bnt_sector_sal_commuting_family} gives the
-    orthogonally supported commuting sector products, and
-    Lemma~\ref{cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch} then
-    concludes.
+    orthogonally supported commuting sector products; apply
+Lemma~\ref{cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}.
 \end{proof}
 
 \begin{lemma}[Cyclic-shift action on an embedded local operator]
@@ -1032,19 +800,13 @@ without sector projections.
     \uses{def:mpdo_translation_invariant_bond_data}
     Let $B$ act on $L$ consecutive spins of the periodic $N$-site chain,
     embedded at base site $i$, and let $r$ denote the cyclic shift of
-    sites. Reindexing both chain configurations by $r$ carries the embedded
-    operator to its translate at the shifted base site:
-    \begin{align}
-        \tau_i(B)[\sigma\circ r, \eta\circ r]
-         & =\tau_{r(i)}(B)[\sigma,\eta].
-        \notag
-    \end{align}
+    sites. Then $\tau_i(B)[\sigma\circ r, \eta\circ r]
+=\tau_{r(i)}(B)[\sigma,\eta]$ for all configurations $\sigma,\eta$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Entrywise from the definitions: the shift carries the window at $i$ to
-    the window at $r(i)$, preserves agreement of two configurations outside
-    the window, and preserves the extracted window values.
+    The shift carries the window at $i$ to the window at $r(i)$, with its values,
+and preserves agreement of two configurations outside the window.
 \end{proof}
 
 \begin{lemma}[Translates of a sector bond commute pairwise]
@@ -1058,15 +820,12 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    Translates with disjoint windows commute because they act on disjoint
-    sites, and two length-two windows overlap only when their starting sites
-    coincide or are cyclic neighbors. For the neighboring pairs, applying the
-    cyclic-shift identity of Lemma~\ref{lem:mpdo_gsnnch_shift_transport} $p$
-    times to the neighboring commutation
-    $[\tau_0(B^{(x)}),\tau_1(B^{(x)})]=0$ of
-    Definition~\ref{def:mpdo_source_gsnnch} gives
-    $[\tau_p(B^{(x)}),\tau_{p+1}(B^{(x)})]=0$ for every $p$, which covers all
-    overlapping pairs.
+    Translates with disjoint windows commute, and two different windows overlap
+only when they are cyclic neighbors. Shifting
+$[\tau_0(B^{(x)}),\tau_1(B^{(x)})]=0$ of
+Definition~\ref{def:mpdo_source_gsnnch} $p$ times by
+Lemma~\ref{lem:mpdo_gsnnch_shift_transport} gives
+$[\tau_p(B^{(x)}),\tau_{p+1}(B^{(x)})]=0$ for every $p$.
 \end{proof}
 
 \begin{lemma}[Positivity of the sector-bond translates]
@@ -1080,16 +839,11 @@ without sector projections.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_local_embedding_reindex}
-    In the coordinates given by the window-plus-complement splitting of the
-    chain, the embedded operator decomposes as
-    \begin{align}
-        \tau_i(B)
-         & \cong B\otimes\Id_{\mathrm{comp}},
-        \notag
-    \end{align}
-    where the identity acts on the cyclic complement of the window. A tensor
-    product of positive semidefinite operators is positive semidefinite, and
-    $B^{(x)}\geq0$ by Definition~\ref{def:mpdo_source_gsnnch}.
+    With the window first and its cyclic complement after it,
+\begin{tnmath}
+\[ \tau_i(B^{(x)}) \cong \tn{ B^{(x)} & & | & \cdots & | }, \]
+\end{tnmath}
+a tensor product of positive semidefinite operators.
 \end{proof}
 
 \begin{lemma}[Positivity of the sector sum]
@@ -1113,11 +867,9 @@ without sector projections.
     A product of pairwise commuting positive semidefinite matrices is
     positive semidefinite: for two commuting factors $A$ and $B$, the square
     root of $A$ commutes with $B$, so
-    $AB=\sqrt A\,B\,\sqrt A\geq 0$, as congruence by $\sqrt A$ preserves
-    positive semidefiniteness; iterate along the product. Each sector product
-    is such a product by Lemmas~\ref{lem:mpdo_gsnnch_translate_pos}
-    and~\ref{lem:mpdo_gsnnch_bond_translates_comm}, and the sum with natural
-    coefficients preserves positivity.
+$AB=\sqrt A\,B\,\sqrt A\geq 0$; iterate along the product. Each sector product
+is such a product by Lemmas~\ref{lem:mpdo_gsnnch_translate_pos}
+and~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
 \end{proof}
 
 \begin{lemma}[Translation invariance of the sector sum]
@@ -1138,9 +890,8 @@ without sector projections.
     By Lemma~\ref{lem:mpdo_gsnnch_shift_transport},
     the cyclic shift carries each translate $\tau_j(B^{(x)})$ to
     $\tau_{j+1}(B^{(x)})$, so it permutes the factors of each sector product
-    cyclically. All factors commute by
-    Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}, so the product is
-    unchanged, and so is the sum over sectors.
+    cyclically, and the factors commute by
+Lemma~\ref{lem:mpdo_gsnnch_bond_translates_comm}.
 \end{proof}
 
 \begin{lemma}[The sector form passes to the trace normalization]

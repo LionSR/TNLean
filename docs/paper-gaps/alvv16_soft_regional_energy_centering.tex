@@ -10,7 +10,7 @@
 \date{2026-11-03}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source interfaces}
 
@@ -43,13 +43,15 @@ collar has at most $2\ell$ sites, its internal operator has exactly that
 short support. No running-time statement about obtaining its minimum
 is a conclusion of this auxiliary result. The width-eight one-sided
 parent estimate is derived for the corrected recursive hard-clipped
-construction below; it is not inferred from the broader absolute-error input.
+construction below. The broader absolute-error input is handled in
+Section~\ref{sec:corrected-estimation}, by centring ten below the estimate.
 
 The raw soft replacement retains $p_JI$. Its norm can therefore contain
 an extensive scalar energy. The uniform norm conclusion in
 \texttt{t:aisefficient} and the norm assertion following
 \texttt{eq:defjgapped} require an explicit scalar-centering convention;
-they are not established here for the literal uncentered operator.
+they are false for the literal uncentered operator
+(\leanid{TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain_norm_gt}).
 The correction to the harmonic cap, from $t\log m$ to $t(1+\log m)$,
 is documented in the
 \href{https://sirui-lu.com/QICLean/paper-gaps/alvv16_soft_truncation_log_bound.pdf}{QICLean soft-truncation note}.
@@ -96,18 +98,50 @@ the scalar offset is then bounded by the corresponding energy errors.
 An unknown scalar normalization is not by itself an obstruction to a
 normalized viable-space construction.
 
-\section{The remaining energy-estimation argument}
+\section{The source's energy estimation, corrected}
+\label{sec:corrected-estimation}
 
-At source line 1631, Figure \texttt{fig:algo1} uses the separate
-untrimmed powered family image of the two child spaces as the energy
-candidate, rather than the retained, trimmed output of the tree.
-Lines 1793--1807 combine its viability for a generated soft target with
-a norm estimate for the same generated operator. The original-ground estimate above alone does not bound this candidate.
-A further conditional theorem now performs the quantitative energy
-transfer for a specified calibrated target and its own actual word
-family. The same-family node update is substituted into the actual
-interleaved tree, and a simultaneous recursive one-sided assignment is
-proved in the last section. The source running-time bound remains separate.
+At source line 1631, Figure \texttt{fig:algo1} takes as candidate space the
+image $V$ of the two child spaces under the operators $A_i$, and as the new
+estimate the least eigenvalue of $\tilde H_M$ compressed to $V$. Lines
+1793--1807 argue that this is within $3/2$ of $\varepsilon_M$. The operator there is not centred, and its asserted
+energy comparison is refuted in
+\path{alvv16_efficient_low_density_agsp.tex}. The following replaces it.
+
+Let $|\varepsilon_M-\varepsilon'|\le10$, the symmetric input of the source, and
+let $Z$ be a Hermitian operator within $1/8$ of the soft truncation of order
+four and height $60$ of $H_M-(\varepsilon'-10)$. It can be taken to be a matrix
+product operator
+(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_isRegionalEnergyOperator_mpo}). Let
+$V\subseteq\mathcal H_M$ be $\delta$-viable for the ground space of $H$ with
+$\delta\le10^{-3}$. The least eigenvalue $\lambda$ of the compression of $Z$ to
+$V$ satisfies
+\begin{align}
+    \varepsilon_M-\tfrac12<\varepsilon'-10+\lambda<\varepsilon_M+\tfrac92
+\end{align}
+(\leanid{TNLean.MPS.AreaLaw.ALVV.IsRegionalEnergyOperator.exists_compressed_energy}).
+The reason is that a ground state of $H$ has energy at most $\varepsilon_M+2$ in
+$M$, that $Z\le H_M-(\varepsilon'-10)+1/8$, and that $Z$ has norm at most $144$,
+so projecting the ground state into $V$ costs little.
+
+One application of the improving operators, rather than the source's
+$4\lceil\log\gamma^{-1}\rceil$, already gives a $10^{-3}$-viable space, because
+the norm of $Z$ does not depend on $\gamma$
+(\leanid{TNLean.MPS.AreaLaw.ALVV.IsViabilityImproving.isViable_iSup_map}).
+
+The recursion then closes. Start from the estimate $0$ at single sites. If the
+estimates of two adjacent intervals lie in
+$(\varepsilon-\frac12,\varepsilon+\frac92)$, their sum is within $10$ of the
+energy of the union, because the energies add up to that of the union with an
+error in $[0,1]$. So the estimates at all nodes of every merge tree lie in the
+stated interval
+(\leanid{TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds}). This uses the
+operator $\tilde H_M$ of \textsc{Generate}, the symmetric estimate, no collar
+minima and no downward bias.
+
+The sections below record the earlier construction for the hard-clipped tree,
+which keeps one-sided estimates. The running time is the subject of
+\path{alvv16_cost_model.tex}.
 
 \section{Raw compression on the specified family's child image}
 
@@ -157,7 +191,7 @@ requires a center below the true minimum.
 The given target and family bounds here belong to the existing
 hard-truncation construction. This theorem does not identify it with the
 literal soft Generate family or its printed word count. The node theorem
-applies it to the returned actual tree family, and the last section
+applies it to the returned actual tree family, and a later section
 constructs a simultaneous recursive energy assignment. Two errors of size $3+\rho\le49/16$ and one
 connecting positive contraction give a parent error at most $57/8<8$;
 the collar conversion above then fits the one-sided width ten. The
@@ -266,8 +300,8 @@ The same shared scalar recursion proves both the earlier all-interval
 existence result and this root-restricted result. There is no second tree
 or operator-family construction, and no additional union over all possible
 subintervals is required. The theorem is conditional on the stated actual
-joint event; its probability is a separate assertion. Identification with
-literal soft Generate, the printed energy-power count and the source
-running-time statement remain unproved by this scalar construction.
+joint event; its probability is a separate assertion. The estimates for the
+operators of soft \textsc{Generate} are those of
+Section~\ref{sec:corrected-estimation}.
 
 \end{document}

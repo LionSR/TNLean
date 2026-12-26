@@ -6,9 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # Repeated periodic blocks
@@ -81,7 +84,7 @@ also in the heterogeneous-dimension formulation.
 Source: arXiv:1708.00029, definition `def:repeated` and equation `eq:rep`,
 lines 276--284; the pure normalization similarities used here occur at
 lines 313--332. -/
-theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks [Finite α] {D : ℕ} {A B : MPTensor α (Fin D)}
+theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks {D : ℕ} {A B : MPTensor α (Fin D)}
     (h : GaugeEquiv A B) : HetRepeatedBlocks A B :=
   ⟨rfl, h.toUnitGaugePhaseEquiv⟩
 
@@ -210,21 +213,16 @@ abbrev PeriodicBasisMatchingWitness
 lengths `N`, the matrix product vectors of the blocks whose period divides `N` are linearly
 independent.
 
-Source: arXiv:1708.00029, proposition `equal-or-orthogonal-generalized`, lines 604--608; the
-blocks are brought to trace-preserving form by a similarity as at lines 313--332. -/
+Source: arXiv:1708.00029, proposition `equal-or-orthogonal-generalized`, lines 604--608. -/
 theorem eventually_linearIndependent_of_isSpectrallyPeriodic
     {ι : Type*} [Finite ι] {dim : ι → ℕ} (A : (i : ι) → MPTensor α (Fin (dim i))) {period : ι → ℕ}
     (hPer : ∀ i, IsSpectrallyPeriodic (period i) (A i))
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (A i) (A j)) :
     ∀ᶠ N in Filter.atTop,
       LinearIndependent ℂ (fun i : {i // period i ∣ N} => mpvState (A i) N) := by
-  choose σ _ _ hG hB using fun i => (hPer i).exists_isPeriodic_tpGauge
-  obtain ⟨N₀, h⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent _ period hB
-    fun i j hij hd hr => hNonRep i j hij <| (hG i).toHetRepeatedBlocks.trans <|
-      HetRepeatedBlocks.trans ⟨hd, hr⟩ (hG j).toHetRepeatedBlocks.symm
-  refine Filter.eventually_atTop.2 ⟨N₀, fun N hN => ?_⟩
-  convert h N hN using 2 with i
-  exact PiLp.ext fun τ => by simpa using GaugeEquiv.sameMPV (hG i) N τ
+  obtain ⟨N₀, h⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent A period hPer
+    fun i j hij hd hr => hNonRep i j hij ⟨hd, hr⟩
+  exact Filter.eventually_atTop.2 ⟨N₀, h⟩
 
 /-- **Comparison of coefficients.** For pairwise non-repeated periodic blocks and all large lengths
 `N`, a vanishing combination of the matrix product vectors has zero coefficient at every block

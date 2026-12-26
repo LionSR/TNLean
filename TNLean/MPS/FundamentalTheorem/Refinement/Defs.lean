@@ -5,15 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Basic
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Channel.KrausMap.KrausUnitaryFreedom
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 
 /-!
 # Theorem 4.1 definitions
@@ -48,21 +42,25 @@ def IsPDivisibleChannel
 
 /-- **\(p\)-refinement of an MPS family.**
 
-The matrix product vector family of \(B\) can be \(p\)-refined, in this same-bond
-version, if there exists another tensor \(A\) with the same bond dimension as \(B\)
-and an isometry \(W : \mathbb C^d \to (\mathbb C^d)^{\otimes p}\) (encoded as a
+The matrix product vector family of \(B\) can be \(p\)-refined if there exist
+another tensor \(A\), of any bond dimension, and an isometry
+\(W : \mathbb C^d \to (\mathbb C^d)^{\otimes p}\) (encoded as a
 matrix with \(W^\dagger W = 1\)) such that the \(p\)-blocked tensor \(A^{[p]}\)
 matches the \(W^{\otimes N}\)-image of \(B\) at the level of MPV coefficients:
 `coeff (Kraus.block A p) (List.ofFn τ) = ∑_σ (∏_k W (τ k) (σ k)) · coeff B (List.ofFn σ)`
-for every length `N` and every `τ : Fin N → Fin p → Fin d`.
+for every positive length `N` and every `τ : Fin N → Fin p → Fin d`.
 
 In the paper notation of arXiv:1708.00029, lines 719--724, this encodes
-\(|V_{pN}(A)\rangle = W^{\otimes N}|V_N(B)\rangle\) for every \(N\). -/
+\(|V_{pN}(A)\rangle = W^{\otimes N}|V_N(B)\rangle\) for every \(N\), where \(N\) is
+the length of a chain. The length zero is excluded: there both sides are traces of identity
+matrices, so including it would force \(A\) to have the bond dimension of \(B\). For example,
+adjoining to \(A\) a block whose letters are strictly upper triangular changes no coefficient
+of positive length, so the enlarged tensor refines \(B\) whenever \(A\) does. -/
 def IsPRefinable (B : MPSTensor d D) (p : ℕ) : Prop :=
-  ∃ (A : MPSTensor d D)
+  ∃ (D' : ℕ) (A : MPSTensor d D')
     (W : Matrix (Fin p → Fin d) (Fin d) ℂ),
     Wᴴ * W = 1 ∧
-    ∀ (N : ℕ) (τ : Fin N → Fin p → Fin d),
+    ∀ (N : ℕ), 0 < N → ∀ (τ : Fin N → Fin p → Fin d),
       coeff (Kraus.block A p) (List.ofFn τ) =
         ∑ σ : Fin N → Fin d,
           (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ)
@@ -76,7 +74,7 @@ physical labels. Source: arXiv:1708.00029, lines 719--724. -/
 theorem isPRefinable_one {d D : ℕ} (B : MPSTensor d D) : IsPRefinable B 1 := by
   have hE : Function.Bijective fun v : Fin 1 → Fin d => v 0 :=
     (Equiv.funUnique (Fin 1) (Fin d)).bijective
-  refine ⟨B, (1 : Matrix (Fin d) (Fin d) ℂ).submatrix (fun v => v 0) id, ?_, fun N τ => ?_⟩
+  refine ⟨D, B, (1 : Matrix (Fin d) (Fin d) ℂ).submatrix (fun v => v 0) id, ?_, fun N _ τ => ?_⟩
   · rw [Matrix.conjTranspose_submatrix, Matrix.conjTranspose_one,
       ← Matrix.submatrix_mul _ _ _ _ _ hE, Matrix.one_mul, Matrix.submatrix_id_id]
   · have hτ : Kraus.evalWord (Kraus.block B 1) (List.ofFn τ) =

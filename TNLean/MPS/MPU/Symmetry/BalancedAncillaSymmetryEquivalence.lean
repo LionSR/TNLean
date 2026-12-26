@@ -5,10 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
 public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalEquivalence
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 
 /-!
 # Unrestricted balanced-ancilla stabilized equivalence under symmetry
@@ -24,10 +34,10 @@ families for all three canonical actions (lines 965--973) — conjugation, adjun
 (`transposeSymmetryFamily`) — matching `EquivalentUnderPhysicalMatrixSymmetry` at `Q = I`, and
 proves balanced-ancilla invariance of the MPU index, `σ⁽²⁾`, and conjugation phase invariants.
 
-**Scope restriction (abstract symmetry transport):** For an arbitrary unspecified symmetry beyond
-the three canonical global actions, `BalancedAncillaEquivalentUnderSymmetry` takes a coherent
-`FiniteChainOperatorSymmetryFamily` as data (the ancilla embedding is non-surjective for `x > 1`).
-See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
+The definition takes an action at every physical dimension and nothing more. Reflexivity,
+transitivity and ancilla invariance use that the action commutes with adjoining an identity
+ancilla (`FiniteChainOperatorSymmetryFamily`); the three canonical actions do. See
+`docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 -/
 
 @[expose] public section
@@ -39,11 +49,6 @@ namespace MPOTensor
 variable {α β : Type*} {d da db dc D Da Db Dc : ℕ}
 
 /-! ### Private symmetry, ancilla, blocking, and strict-path helpers -/
-
-private theorem matrix_reindex_comp {a b c : Type*} (e₁ : a ≃ b) (e₂ : b ≃ c)
-    (X : Matrix a a ℂ) : Matrix.reindex e₂ e₂ (Matrix.reindex e₁ e₁ X) =
-      Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X :=
-  congrArg (· X) (Matrix.reindex_trans e₁ e₁ e₂ e₂)
 
 private theorem symmetry_reindex_refl {γ : Type*} (S : FiniteChainOperatorSymmetry γ) :
     S.reindex (Equiv.refl γ) = S :=
@@ -58,49 +63,11 @@ private theorem symmetry_at_block_reindex_finCongr (S : FiniteChainOperatorSymme
   rw [show Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr (rfl : m₁ = m₁)) = Equiv.refl _ from
     Equiv.ext fun _ ↦ funext fun _ ↦ rfl, symmetry_reindex_refl]
 
-private theorem action_conj_eq_of_equiv {M₁ M₂ : ℕ} {γ : Type*}
-    (S : FiniteChainOperatorSymmetry α) (hlen : M₁ = M₂) (e₁ : γ ≃ (Fin M₁ → α))
-    (e₂ : γ ≃ (Fin M₂ → α))
-    (hcomp : e₂ = e₁.trans (Equiv.arrowCongr (finCongr hlen) (Equiv.refl α)))
-    (X : Matrix γ γ ℂ) :
-    Matrix.reindex e₂.symm e₂.symm (S.action (Matrix.reindex e₂ e₂ X)) =
-      Matrix.reindex e₁.symm e₁.symm (S.action (Matrix.reindex e₁ e₁ X)) := by
-  subst hlen; have : e₂ = e₁ := hcomp.trans (Equiv.ext fun _ ↦ funext fun _ ↦ rfl)
-  subst this; rfl
-
-private theorem symmetry_block_block_reindex_nestedBlockEquiv
-    (S : FiniteChainOperatorSymmetry α) {p k₁ k₂ : ℕ} (h : p = k₁ * k₂) :
-    ((S.block k₁).block k₂).reindex (MPSTensor.nestedBlockEquiv α h) = S.block p := by
-  refine symmetry_eq _ _ (Set.ext fun N ↦ ?_) fun N X ↦ ?_
-  · change (N * k₂) * k₁ ∈ S.applicable ↔ N * p ∈ S.applicable
-    rw [h, mul_assoc, mul_comm k₂ k₁]
-  have hlen : N * p = (N * k₂) * k₁ := by rw [h, mul_assoc, mul_comm k₂ k₁]
-  let e₁ := Kraus.blockConfigEquiv α (N * k₂) k₁
-  let e₂ := Kraus.blockConfigEquiv (Fin k₁ → α) N k₂
-  let e₃ := reindexPhysicalConfigEquiv N (MPSTensor.nestedBlockEquiv α h)
-  have hcomp : (e₃.trans e₂).trans e₁ = (Kraus.blockConfigEquiv α N p).trans
-      (Equiv.arrowCongr (finCongr hlen) (Equiv.refl α)) := by
-    ext σ idx; obtain ⟨⟨a, r⟩, rfl⟩ := finProdFinEquiv.surjective idx
-    obtain ⟨⟨n, j⟩, rfl⟩ := finProdFinEquiv.surjective a
-    have hbc (f : Fin (k₂ * k₁) → α) j r : (Kraus.blockConfigEquiv α k₂ k₁).symm f j r =
-        f (finProdFinEquiv (j, r)) := by
-      simpa using (Kraus.blockConfigEquiv_apply (ι := α) k₂ k₁
-        ((Kraus.blockConfigEquiv α k₂ k₁).symm f) (finProdFinEquiv (j, r))).symm
-    have hc : Fin.cast hlen.symm (finProdFinEquiv (finProdFinEquiv (n, j), r)) =
-        finProdFinEquiv (n, Fin.cast (h.trans (Nat.mul_comm k₁ k₂)).symm
-          (finProdFinEquiv (j, r))) := Fin.ext (by simp [finProdFinEquiv, h]; ring)
-    simp [e₁, e₂, e₃, Kraus.blockConfigEquiv_apply, reindexPhysicalConfigEquiv,
-      MPSTensor.nestedBlockEquiv, hbc, hc]
-  dsimp only [FiniteChainOperatorSymmetry.reindex, FiniteChainOperatorSymmetry.block]
-  rw [matrix_reindex_comp e₃ e₂, matrix_reindex_comp (e₃.trans e₂) e₁,
-    matrix_reindex_comp e₂.symm e₃.symm, matrix_reindex_comp e₁.symm]
-  exact action_conj_eq_of_equiv S hlen _ _ hcomp X
-
 private theorem symmetry_block_one_eq_reindex (S : FiniteChainOperatorSymmetry α) :
     S.block 1 = S.reindex (Equiv.funUnique (Fin 1) α) :=
   symmetry_eq _ _ (by ext N; simp [FiniteChainOperatorSymmetry.block,
       FiniteChainOperatorSymmetry.reindex]) fun N X ↦
-    action_conj_eq_of_equiv S (Nat.mul_one N).symm _ _ (by
+    FiniteChainOperatorSymmetry.action_conj_eq_of_equiv S (Nat.mul_one N).symm _ _ (by
       ext σ idx; obtain ⟨⟨n, j⟩, rfl⟩ := finProdFinEquiv.surjective idx
       obtain rfl : j = 0 := Subsingleton.elim _ _
       simp [Kraus.blockConfigEquiv_apply, reindexPhysicalConfigEquiv,
@@ -322,7 +289,7 @@ private theorem strictlyEquivalentUnderSymmetry_lift_ancilla_block
     (MPSTensor.nestedBlockEquiv (Fin (db * pb * q)) hk)
   rw [reindexPhysical_nestedBlockEquiv_blockOp_blockOp,
     reindexPhysical_nestedBlockEquiv_blockOp_blockOp,
-    symmetry_block_block_reindex_nestedBlockEquiv] at h3
+    FiniteChainOperatorSymmetry.block_block_reindex_nestedBlockEquiv] at h3
   let eL := Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr (hM.trans (congrArg (· * q) hm.symm)))
   let eR := Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr hM)
   refine strictlyEquivalentUnderSymmetry_eq_congr
@@ -337,22 +304,22 @@ private theorem strictlyEquivalentUnderSymmetry_lift_ancilla_block
 
 /-! ### Unrestricted balanced-ancilla stabilized equivalence -/
 
-/-- Two MPU tensors are **balanced-ancilla equivalent** under a coherent symmetry family `S` when
+/-- Two MPU tensors are **balanced-ancilla equivalent** under a symmetry `S` when
 arbitrary positive balanced identity ancillas `pa, pb > 0` with `pa * da = pb * db` and a common
 blocking length `k > 0` make their blocked stabilized tensors strictly equivalent under `S`.
 Source: arXiv:1703.09188, Definition `def:equivalent-symmetry` (lines 1356--1366) and
 Proposition `prop:U1-U2-equiv-ancillatrick` (lines 2210--2215). -/
-def BalancedAncillaEquivalentUnderSymmetry (S : FiniteChainOperatorSymmetryFamily)
+def BalancedAncillaEquivalentUnderSymmetry (S : ∀ d : ℕ, FiniteChainOperatorSymmetry (Fin d))
     (U : MPOTensor da Da) (V : MPOTensor db Db) : Prop :=
   IsMPU U ∧ IsMPU V ∧
     ∃ k pa pb : ℕ, 0 < k ∧ 0 < pa ∧ 0 < pb ∧ ∃ hphys : pa * da = pb * db,
-      StrictlyEquivalentUnderSymmetry ((S.at (db * pb)).block k)
+      StrictlyEquivalentUnderSymmetry ((S (db * pb)).block k)
         ((tensorPhysicalId U pa).blockOp k) ((tensorPhysicalId V pb).blockOp k)
         (blockedAncillaEquiv k hphys)
 
 /-- Minimal coprime-pair equivalence implies unrestricted balanced-ancilla equivalence.
 Source: arXiv:1703.09188, lines 706--724 and 1356--1366. -/
-lemma EquivalentUnderSymmetry.toBalancedAncilla {S : FiniteChainOperatorSymmetryFamily}
+lemma EquivalentUnderSymmetry.toBalancedAncilla {S : ∀ d : ℕ, FiniteChainOperatorSymmetry (Fin d)}
     {U : MPOTensor da Da} {V : MPOTensor db Db} (h : EquivalentUnderSymmetry S U V) :
     BalancedAncillaEquivalentUnderSymmetry S U V := by
   obtain ⟨hU, hV, k, pa, pb, hk, hpa, hpb, -, hphys, hstrict⟩ := h
@@ -364,8 +331,8 @@ lemma BalancedAncillaEquivalentUnderSymmetry.mono_applicable
     {S₁ S₂ : FiniteChainOperatorSymmetryFamily} (hsub : S₂.applicable ⊆ S₁.applicable)
     (hact : ∀ {m N : ℕ} (X : Matrix (Fin N → Fin m) (Fin N → Fin m) ℂ),
       S₁.action X = S₂.action X) {U : MPOTensor da Da} {V : MPOTensor db Db}
-    (h : BalancedAncillaEquivalentUnderSymmetry S₁ U V) :
-    BalancedAncillaEquivalentUnderSymmetry S₂ U V := by
+    (h : BalancedAncillaEquivalentUnderSymmetry S₁.at U V) :
+    BalancedAncillaEquivalentUnderSymmetry S₂.at U V := by
   obtain ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hphys, hUcf, hVcf, D', ha, hb, hpath⟩ := h
   refine ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hphys, hUcf, hVcf, D', ha, hb,
     hpath.mono fun W hW ↦ ⟨hW.1, fun N hN ↦ ?_⟩⟩
@@ -377,7 +344,7 @@ Source: arXiv:1703.09188, Definition `def:equivalent-symmetry`, lines 1356--1366
 theorem BalancedAncillaEquivalentUnderSymmetry.refl (S : FiniteChainOperatorSymmetryFamily)
     {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
     (hinv : IsInvariantUnderSymmetry (S.at d) U) :
-    BalancedAncillaEquivalentUnderSymmetry S U U := by
+    BalancedAncillaEquivalentUnderSymmetry S.at U U := by
   have hcf1 := IsMPU.isMPUCanonicalForm_blockOp (hU.tensorPhysicalId 1 Nat.one_pos)
     (IsMPU.isMPUCanonicalForm_tensorPhysicalId hU hcf Nat.one_pos) Nat.one_pos
   refine ⟨hU, hU, 1, 1, 1, Nat.one_pos, Nat.one_pos, Nat.one_pos, rfl,
@@ -390,8 +357,8 @@ theorem BalancedAncillaEquivalentUnderSymmetry.refl (S : FiniteChainOperatorSymm
 Source: arXiv:1703.09188, Definition `def:equivalent-symmetry`, lines 1356--1366. -/
 theorem BalancedAncillaEquivalentUnderSymmetry.symm {S : FiniteChainOperatorSymmetryFamily}
     {U : MPOTensor da Da} {V : MPOTensor db Db}
-    (h : BalancedAncillaEquivalentUnderSymmetry S U V) :
-    BalancedAncillaEquivalentUnderSymmetry S V U := by
+    (h : BalancedAncillaEquivalentUnderSymmetry S.at U V) :
+    BalancedAncillaEquivalentUnderSymmetry S.at V U := by
   obtain ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hphys, hUcf, hVcf, D', ha, hb, ⟨γ, hγ⟩⟩ := h
   refine ⟨hV, hU, k, pb, pa, hk, hpb, hpa, hphys.symm,
     strictlyEquivalentUnderSymmetry_eq_congr
@@ -408,9 +375,9 @@ composing `(k₁, pa, pb₁)` and `(k₂, pb₂, pc)` into `(k₁ * k₂, pa * p
 Source: arXiv:1703.09188, Definition `def:equivalent-symmetry`, lines 1356--1366. -/
 theorem BalancedAncillaEquivalentUnderSymmetry.trans {S : FiniteChainOperatorSymmetryFamily}
     (hpos : ∀ N ∈ S.applicable, 0 < N) {U : MPOTensor da Da} {V : MPOTensor db Db}
-    {W : MPOTensor dc Dc} (hUV : BalancedAncillaEquivalentUnderSymmetry S U V)
-    (hVW : BalancedAncillaEquivalentUnderSymmetry S V W) :
-    BalancedAncillaEquivalentUnderSymmetry S U W := by
+    {W : MPOTensor dc Dc} (hUV : BalancedAncillaEquivalentUnderSymmetry S.at U V)
+    (hVW : BalancedAncillaEquivalentUnderSymmetry S.at V W) :
+    BalancedAncillaEquivalentUnderSymmetry S.at U W := by
   obtain ⟨hU, hV, k₁, pa, pb₁, hk₁, hpa, hpb₁, hphys₁, hstrict₁⟩ := hUV
   obtain ⟨-, hW, k₂, pb₂, pc, hk₂, hpb₂, hpc, hphys₂, hstrict₂⟩ := hVW
   have hk : 0 < k₁ * k₂ := Nat.mul_pos hk₁ hk₂
@@ -443,8 +410,8 @@ theorem BalancedAncillaEquivalentUnderSymmetry.trans {S : FiniteChainOperatorSym
 
 private theorem balancedAncilla_tensorPhysicalId_left_iff
     {S : FiniteChainOperatorSymmetryFamily} {U : MPOTensor da Da} {V : MPOTensor db Db}
-    {m : ℕ} (hm : 0 < m) : BalancedAncillaEquivalentUnderSymmetry S (tensorPhysicalId U m) V ↔
-      BalancedAncillaEquivalentUnderSymmetry S U V := by
+    {m : ℕ} (hm : 0 < m) : BalancedAncillaEquivalentUnderSymmetry S.at (tensorPhysicalId U m) V ↔
+      BalancedAncillaEquivalentUnderSymmetry S.at U V := by
   constructor
   · rintro ⟨hUm, hV, k, pa, pb, hk, hpa, hpb, hphys, hstrict⟩
     let eL := Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr (Nat.mul_assoc da m pa).symm)
@@ -474,7 +441,7 @@ Source: arXiv:1703.09188, lines 1356--1366 and 2210--2215. -/
 theorem balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_self
     (S : FiniteChainOperatorSymmetryFamily) {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) (hinv : IsInvariantUnderSymmetry (S.at d) U)
-    {m : ℕ} (hm : 0 < m) : BalancedAncillaEquivalentUnderSymmetry S (tensorPhysicalId U m) U :=
+    {m : ℕ} (hm : 0 < m) : BalancedAncillaEquivalentUnderSymmetry S.at (tensorPhysicalId U m) U :=
   (balancedAncilla_tensorPhysicalId_left_iff hm).mpr
     (BalancedAncillaEquivalentUnderSymmetry.refl S hU hcf hinv)
 
@@ -484,8 +451,8 @@ Proposition `prop:U1-U2-equiv-ancillatrick`, lines 2210--2215). -/
 theorem balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_iff
     {S : FiniteChainOperatorSymmetryFamily} {U : MPOTensor da Da} {V : MPOTensor db Db}
     {m₁ m₂ : ℕ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
-    BalancedAncillaEquivalentUnderSymmetry S (tensorPhysicalId U m₁) (tensorPhysicalId V m₂) ↔
-      BalancedAncillaEquivalentUnderSymmetry S U V :=
+    BalancedAncillaEquivalentUnderSymmetry S.at (tensorPhysicalId U m₁) (tensorPhysicalId V m₂) ↔
+      BalancedAncillaEquivalentUnderSymmetry S.at U V :=
   (balancedAncilla_tensorPhysicalId_left_iff hm₁).trans
     ⟨fun h ↦ ((balancedAncilla_tensorPhysicalId_left_iff hm₂).mp h.symm).symm,
      fun h ↦ ((balancedAncilla_tensorPhysicalId_left_iff hm₂).mpr h.symm).symm⟩
@@ -496,7 +463,7 @@ theorem balancedAncillaEquivalentUnderSymmetry_of_commonAncilla_strictlyEquivale
     {S : FiniteChainOperatorSymmetryFamily} {U : MPOTensor d Da} {V : MPOTensor d Db}
     (hU : IsMPU U) (hV : IsMPU V) {m : ℕ} (hm : 0 < m)
     (hstrict : StrictlyEquivalentUnderSymmetry (S.at (d * m)) (tensorPhysicalId U m)
-      (tensorPhysicalId V m) (Equiv.refl _)) : BalancedAncillaEquivalentUnderSymmetry S U V :=
+      (tensorPhysicalId V m) (Equiv.refl _)) : BalancedAncillaEquivalentUnderSymmetry S.at U V :=
   ⟨hU, hV, 1, m, m, Nat.one_pos, hm, hm, rfl,
     strictlyEquivalentUnderSymmetry_eq_congr (symmetry_block_one_eq_reindex _).symm
       (blockOp_one_eq_reindexPhysical _).symm (blockOp_one_eq_reindexPhysical _).symm
@@ -532,7 +499,7 @@ private theorem balancedAncilla_iff_physicalMatrix_of_at_eq [NeZero d]
     (hat : ∀ x : ℕ, S.at (d * x) =
       kind.withMatrix (physicalIdMatrix (1 : Matrix (Fin d) (Fin d) ℂ) x))
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
-    BalancedAncillaEquivalentUnderSymmetry S U V ↔
+    BalancedAncillaEquivalentUnderSymmetry S.at U V ↔
       EquivalentUnderPhysicalMatrixSymmetry kind 1 U V := by
   unfold BalancedAncillaEquivalentUnderSymmetry EquivalentUnderPhysicalMatrixSymmetry
   have hba (k x : ℕ) (h : x * d = x * d) : blockedAncillaEquiv k h = Equiv.refl _ :=
@@ -548,7 +515,7 @@ private theorem balancedAncilla_iff_physicalMatrix_of_at_eq [NeZero d]
 `EquivalentUnderPhysicalMatrixSymmetry .dagger 1`. Source: arXiv:1703.09188, lines 965--973. -/
 theorem balancedAncillaEquivalentUnderSymmetry_dagger_iff_physicalMatrix [NeZero d]
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
-    BalancedAncillaEquivalentUnderSymmetry daggerSymmetryFamily U V ↔
+    BalancedAncillaEquivalentUnderSymmetry daggerSymmetryFamily.at U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .dagger 1 U V :=
   balancedAncilla_iff_physicalMatrix_of_at_eq _ .dagger (fun _ ↦ by
     simp [PhysicalSymmetryKind.withMatrix, physicalIdMatrix_one, daggerSymmetryFamily,
@@ -558,7 +525,7 @@ theorem balancedAncillaEquivalentUnderSymmetry_dagger_iff_physicalMatrix [NeZero
 `EquivalentUnderPhysicalMatrixSymmetry .transpose 1`. Source: arXiv:1703.09188, lines 965--973. -/
 theorem balancedAncillaEquivalentUnderSymmetry_transpose_iff_physicalMatrix [NeZero d]
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
-    BalancedAncillaEquivalentUnderSymmetry transposeSymmetryFamily U V ↔
+    BalancedAncillaEquivalentUnderSymmetry transposeSymmetryFamily.at U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .transpose 1 U V :=
   balancedAncilla_iff_physicalMatrix_of_at_eq _ .transpose (fun _ ↦ by
     simp [PhysicalSymmetryKind.withMatrix, physicalIdMatrix_one, transposeSymmetryFamily,
@@ -568,7 +535,7 @@ theorem balancedAncillaEquivalentUnderSymmetry_transpose_iff_physicalMatrix [NeZ
 `EquivalentUnderPhysicalMatrixSymmetry .conjugation 1`. Source: arXiv:1703.09188, lines 965--973. -/
 theorem balancedAncillaEquivalentUnderSymmetry_conjugation_iff_physicalMatrix [NeZero d]
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
-    BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily U V ↔
+    BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily.at U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .conjugation 1 U V :=
   balancedAncilla_iff_physicalMatrix_of_at_eq _ .conjugation (fun _ ↦ rfl) U V
 
@@ -579,7 +546,7 @@ Source: arXiv:1703.09188, Theorem `IndexTh` (iv), lines 852--857, and lines 1356
 theorem BalancedAncillaEquivalentUnderSymmetry.index_eq
     [NeZero da] [NeZero db] [NeZero Da] [NeZero Db] {S : FiniteChainOperatorSymmetryFamily}
     {U : MPOTensor da Da} {V : MPOTensor db Db} (hU : IsMPU U) (hV : IsMPU V)
-    (h : BalancedAncillaEquivalentUnderSymmetry S U V) : hU.index = hV.index := by
+    (h : BalancedAncillaEquivalentUnderSymmetry S.at U V) : hU.index = hV.index := by
   obtain ⟨-, -, k, pa, pb, hk, hpa, hpb, _, hstrict⟩ := h
   have : NeZero pa := ⟨hpa.ne'⟩; have : NeZero pb := ⟨hpb.ne'⟩
   rw [← hU.index_tensorPhysicalId pa, ← (hU.tensorPhysicalId pa hpa).index_blockOp k hk,
@@ -599,7 +566,7 @@ include hTR₁ hTR₂ T₁ T₂
 /-- **Second time-reversal sign invariance** under `timeReversalSymmetryFamily` with arbitrary
 balanced ancillas. Source: arXiv:1703.09188, lines 1356--1366 and 1740--1743. -/
 theorem BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq
-    (h : BalancedAncillaEquivalentUnderSymmetry timeReversalSymmetryFamily V₁ V₂) :
+    (h : BalancedAncillaEquivalentUnderSymmetry timeReversalSymmetryFamily.at V₁ V₂) :
     timeReversalSign a₁ b₁ = timeReversalSign a₂ b₂ :=
   let ⟨hV₁, hV₂, _, _, _, hk, hpa, hpb, _, hstrict⟩ := h
   timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent hV₁ hV₂ hk hpa hpb hstrict
@@ -608,7 +575,7 @@ theorem BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq
 /-- **Second time-reversal sign invariance** under `daggerSymmetryFamily` with arbitrary balanced
 ancillas. Source: arXiv:1703.09188, lines 965--973 and 1740--1743. -/
 theorem BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq_of_dagger
-    (h : BalancedAncillaEquivalentUnderSymmetry daggerSymmetryFamily V₁ V₂) :
+    (h : BalancedAncillaEquivalentUnderSymmetry daggerSymmetryFamily.at V₁ V₂) :
     timeReversalSign a₁ b₁ = timeReversalSign a₂ b₂ :=
   timeReversalSign_eq hTR₁ hTR₂ T₁ T₂
     (BalancedAncillaEquivalentUnderSymmetry.mono_applicable (S₁ := daggerSymmetryFamily)
@@ -660,7 +627,7 @@ include h₁ h₂ hs₁ hs₂ hc₁ hc₂ S₁ S₂
 across arbitrary `da, db` and positive balanced ancillas. Source: arXiv:1703.09188,
 Corollary `cor:equiv-under-conjugation` (lines 1548--1554) and lines 1791--1805. -/
 theorem same_case_of_balancedAncillaEquivalentUnderSymmetry_conjugation
-    (hE : BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂) :
+    (hE : BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂) :
     (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂) := by
   obtain ⟨-, -, k, pa, pb, hk, hpa, hpb, hphys, H⟩ := hE
@@ -709,7 +676,7 @@ theorem mps_conjugation_sign_iff_of_balancedAncillaEquivalentUnderSymmetry
     (G₂ : Matrix.unitaryGroup (Fin Db) ℂ) (ζ₂ : ℂ)
     (hg₂ : ∀ i j, (𝒰₂ (i, j)).map (starRingEnd ℂ) =
       ζ₂ • ((G₂ : Matrix (Fin Db) (Fin Db) ℂ)ᴴ * 𝒰₂ (i, j) * G₂))
-    (hE : BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂) :
+    (hE : BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂) :
     ((G₁ : Matrix (Fin Da) (Fin Da) ℂ) * (G₁ : Matrix (Fin Da) (Fin Da) ℂ).map
         (starRingEnd ℂ) = 1 ↔
       (G₂ : Matrix (Fin Db) (Fin Db) ℂ) * (G₂ : Matrix (Fin Db) (Fin Db) ℂ).map
@@ -751,8 +718,8 @@ theorem balancedAncillaEquivalentUnderSymmetry_conjugation_iff_equivalentUnderSy
     (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂) {u₁ u₂ v₁ v₂}
     (S₁ : TwoSiteStandardFormData (ℓ := ℓ) (r := r) (𝒰₁.blockOp 2) u₁ v₁)
     (S₂ : TwoSiteStandardFormData (ℓ := ℓ) (r := r) (𝒰₂.blockOp 2) u₂ v₂) :
-    BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ ↔
-      EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    BalancedAncillaEquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ ↔
+      EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
   refine ⟨fun hE ↦ ?_, EquivalentUnderSymmetry.toBalancedAncilla⟩
   by_cases hpar : Even ℓ ∧ Even r
   · exact equivalentUnderSymmetry_conjugation_of_same_case h₁ h₂ S₁ S₂ hpar.1 hpar.2

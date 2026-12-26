@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Trees of register gates on blocks of any length
@@ -346,7 +347,6 @@ theorem nodeWindow_injective₂ (hT : IsTreeLayout h s n w) {j : ℕ} (hj : j �
   subst hpp
   refine Prod.ext rfl (Fin.ext ?_)
   change t.val = t'.val
-  have := t.isLt; have := t'.isLt
   unfold nodeOffset at he'
   split_ifs at he' <;> omega
 
@@ -547,7 +547,6 @@ theorem treeRegGate_sites {j : ℕ} (b : Fin M) {p : ℕ} (hj : j ≤ h) (hp : p
   have hle := nodeStart_le_nodeOffset (hT b) (by omega : j ≤ h + 1) hp t
   have hoff : (treeRegGate hN hT X j b p hj hp).offset t =
       nodeOffset s h (w b) j p t - nodeStart h (w b) j p := by
-    have := t.isLt
     simp only [RegisterGate.offset, nodeOffset]
     split_ifs <;> omega
   rw [RegisterGate.sites, hoff, treeRegGate_a_add b hj hp (by omega), Function.comp_apply]

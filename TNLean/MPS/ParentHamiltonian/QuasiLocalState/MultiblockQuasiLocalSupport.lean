@@ -5,17 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.SupportedParentProjection
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.QCA.State.StateSpace
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-public import QICLean.Analysis.Projection.ProjectorSumConvergence
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Spectral.Gap.SupportedParentProjection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # States supported in a finite sum of primitive MPS spaces
@@ -395,23 +396,9 @@ theorem quasiLocalExpectation_toTensorFromBlocks_groundSpaceProjection_eq_one
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation (A j) hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 := by
-  have hX : ((groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
-      (Matrix.toEuclideanLin
-        (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) := by
-    intro v hv
-    change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-      (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) v = 0
-    simp only [map_sub, map_one, groundSpaceProjectionMatrix,
-      StarAlgEquiv.apply_symm_apply, sub_apply, one_apply_eq_self,
-      Submodule.starProjection_eq_self_iff.mpr
-        (map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N hv), sub_self]
-  have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-    (A j) hTP hρ hfix htr a
-    (1 - groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N) hX
-  rw [map_sub, map_one, map_sub,
-    (quasiLocalExpectation_isState (A j) hTP hρ hfix htr).2.1] at hzero
-  exact (sub_eq_zero.mp hzero).symm
+        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 :=
+  quasiLocalExpectation_groundSpaceProjection_eq_one_of_le (A j) _ hTP hρ hfix htr a N
+    (groundSpace_block_le_toTensorFromBlocks μ A (hμ j) N)
 
 /-- A normalized positive state is supported in all nonempty joint MPS
 intervals exactly when it is a convex combination of the primitive sector

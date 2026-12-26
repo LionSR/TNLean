@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
 
 /-!
 # Sharp Finite-Ring Zero-Vacuum Obstruction for Multi-Species Periodic PVBS at `N = n + 1`
@@ -60,73 +63,51 @@ variable {n : ℕ}
 def pvbsRingPairSin (N : ℕ) (u v : Fin N) : ℝ :=
   Real.sin (Real.pi * (((v.val + N - u.val) % N : ℕ) : ℝ) / (N : ℝ))
 
+/-- The profile is `|sin(π m / N)|` for every integer `m` congruent to `v - u` modulo `N`. -/
+private theorem pvbsRingPairSin_eq_abs {N : ℕ} {u v : Fin N} {m k : ℤ}
+    (h : m = v.val - u.val + N * k) : pvbsRingPairSin N u v = |Real.sin (Real.pi * m / N)| := by
+  have hN : 0 < N := Fin.pos u
+  have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  set d := (v.val + N - u.val) % N with hd
+  have hdN : (d : ℝ) ≤ N := by exact_mod_cast (Nat.mod_lt _ hN).le
+  have hmod : (N * ((v.val + N - u.val) / N) + d : ℤ) = v.val + N - u.val := by
+    rw [hd, Int.natCast_emod, Nat.cast_sub (by omega), Nat.cast_add]
+    exact Int.mul_ediv_add_emod _ _
+  obtain ⟨j, hj⟩ : ∃ j : ℤ, m = d + j * N :=
+    ⟨k - 1 + ((v.val + N - u.val) / N : ℤ), by linear_combination h - hmod⟩
+  have hnn : 0 ≤ Real.sin (Real.pi * d / N) := Real.sin_nonneg_of_nonneg_of_le_pi (by positivity)
+    (div_le_of_le_mul₀ (by positivity) Real.pi_pos.le (by gcongr))
+  rw [hj, show Real.pi * ((d + j * N : ℤ) : ℝ) / N = Real.pi * d / N + j * Real.pi by
+    push_cast; field_simp, Real.sin_add_int_mul_pi, abs_mul, abs_neg_one_zpow, one_mul,
+    abs_of_nonneg hnn]
+  rfl
+
 private theorem pvbsRingPairSin_self (N : ℕ) (u : Fin N) : pvbsRingPairSin N u u = 0 := by
   simp [pvbsRingPairSin]
 
-private theorem cyclicDist_bounds {N : ℕ} {u v : Fin N} (huv : u ≠ v) :
-    1 ≤ (v.val + N - u.val) % N ∧ (v.val + N - u.val) % N < N := by
-  have hu := u.isLt; have hv := v.isLt
-  have hne : u.val ≠ v.val := fun h => huv (Fin.ext h)
-  have hN : 0 < N := by omega
-  refine ⟨?_, Nat.mod_lt _ hN⟩
-  by_cases hlt : u.val < v.val
-  · rw [show v.val + N - u.val = N + (v.val - u.val) by omega, Nat.add_mod_left,
-      Nat.mod_eq_of_lt (by omega)]
-    omega
-  · rw [Nat.mod_eq_of_lt (by omega)]; omega
-
 private theorem pvbsRingPairSin_symm {N : ℕ} (u v : Fin N) :
     pvbsRingPairSin N v u = pvbsRingPairSin N u v := by
-  by_cases huv : u = v
-  · subst huv; rfl
-  · have hu := u.isLt; have hv := v.isLt; have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-    have hne : u.val ≠ v.val := fun h => huv (Fin.ext h)
-    have hsum : (u.val + N - v.val) % N + (v.val + N - u.val) % N = N := by
-      by_cases hlt : u.val < v.val
-      · rw [Nat.mod_eq_of_lt (by omega),
-          show v.val + N - u.val = N + (v.val - u.val) by omega, Nat.add_mod_left,
-          Nat.mod_eq_of_lt (by omega)]
-        omega
-      · rw [show u.val + N - v.val = N + (u.val - v.val) by omega, Nat.add_mod_left,
-          Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-        omega
-    have hcast : (((u.val + N - v.val) % N : ℕ) : ℝ) =
-        (N : ℝ) - (((v.val + N - u.val) % N : ℕ) : ℝ) := by
-      have : (((u.val + N - v.val) % N + (v.val + N - u.val) % N : ℕ) : ℝ) = (N : ℝ) := by
-        exact_mod_cast hsum
-      push_cast at this; linarith
-    simp only [pvbsRingPairSin, hcast]
-    rw [show Real.pi * ((N : ℝ) - (((v.val + N - u.val) % N : ℕ) : ℝ)) / (N : ℝ) =
-        Real.pi - Real.pi * (((v.val + N - u.val) % N : ℕ) : ℝ) / (N : ℝ) by
-      field_simp [hN.ne'], Real.sin_pi_sub]
+  rw [pvbsRingPairSin_eq_abs (u := v) (m := -(v.val - u.val)) (k := 0) (by ring),
+    pvbsRingPairSin_eq_abs (u := u) (m := v.val - u.val) (k := 0) (by ring), Int.cast_neg,
+    mul_neg, neg_div, Real.sin_neg, abs_neg]
+
+/-- Two distinct sites are at a cyclic distance `d` with `1 ≤ d ≤ N - 1`. -/
+private theorem exists_cyclicDist {N : ℕ} {u v : Fin N} (huv : u ≠ v) :
+    ∃ d k : ℤ, d = v.val - u.val + N * k ∧ 1 ≤ d ∧ d + 1 ≤ N := by
+  have hne : u.val ≠ v.val := fun h => huv (Fin.ext h)
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact ⟨v.val - u.val, 0, by ring, by omega, by omega⟩
+  · exact ⟨v.val - u.val + N, 1, by ring, by omega, by omega⟩
 
 private theorem pvbsRingPairSin_pos {N : ℕ} {u v : Fin N} (huv : u ≠ v) :
     0 < pvbsRingPairSin N u v := by
-  obtain ⟨h1, hlt⟩ := cyclicDist_bounds huv
-  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-  have hd_pos : (0 : ℝ) < (((v.val + N - u.val) % N : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hd_lt : (((v.val + N - u.val) % N : ℕ) : ℝ) < (N : ℝ) := Nat.cast_lt.mpr hlt
-  refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_
+  obtain ⟨d, k, hd, h1, h2⟩ := exists_cyclicDist huv
+  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (Fin.pos u)
+  have h1' : (1 : ℝ) ≤ d := by exact_mod_cast h1
+  have h2' : (d : ℝ) + 1 ≤ N := by exact_mod_cast h2
+  rw [pvbsRingPairSin_eq_abs hd]
+  refine abs_pos.mpr (Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_).ne'
   rw [div_lt_iff₀ hN]; nlinarith [Real.pi_pos]
-
-private theorem cyclicPred_val {N : ℕ} [NeZero N] (u : Fin N) :
-    ((cyclicSuccessorEquiv N).symm u).val = if u.val = 0 then N - 1 else u.val - 1 := by
-  let u' := (cyclicSuccessorEquiv N).symm u
-  have hstep : (u'.val + 1) % N = u.val := by
-    have h := congrArg Fin.val ((cyclicSuccessorEquiv_apply u').symm.trans
-      ((cyclicSuccessorEquiv N).apply_symm_apply u))
-    simpa [cyclicForwardSite] using h
-  have hu' := u'.isLt; have hu := u.isLt
-  by_cases h0 : u.val = 0
-  · rw [ite_eq_left h0]
-    by_contra hne
-    have hlt : u'.val + 1 < N := by omega
-    rw [Nat.mod_eq_of_lt hlt, h0] at hstep; omega
-  · rw [ite_eq_right h0]
-    by_cases htop : u'.val + 1 = N
-    · rw [htop, Nat.mod_self] at hstep; exact absurd hstep.symm h0
-    · have hlt : u'.val + 1 < N := by omega
-      rw [Nat.mod_eq_of_lt hlt] at hstep; omega
 
 private theorem pvbsRingPairSin_fwd_add_bwd {N : ℕ} (hN : 3 ≤ N) {u v : Fin N} (huv : u ≠ v) :
     haveI : NeZero N := ⟨by omega⟩;
@@ -134,65 +115,58 @@ private theorem pvbsRingPairSin_fwd_add_bwd {N : ℕ} (hN : 3 ≤ N) {u v : Fin 
         pvbsRingPairSin N ((cyclicSuccessorEquiv N).symm u) v =
       2 * Real.cos (Real.pi / (N : ℝ)) * pvbsRingPairSin N u v := by
   let : NeZero N := ⟨by omega⟩
-  set d : ℕ := (v.val + N - u.val) % N
-  obtain ⟨hd1, hdN⟩ := cyclicDist_bounds huv
-  have hu := u.isLt; have hv := v.isLt; have hne : u.val ≠ v.val := fun h => huv (Fin.ext h)
+  obtain ⟨d, k, hd, h1, h2⟩ := exists_cyclicDist huv
+  have hsucc (x : Fin N) :
+      ((cyclicForwardSite x 1).val : ℤ) = x.val + 1 - N * ((x.val + 1) / N) := by
+    have := Nat.div_add_mod (x.val + 1) N
+    zify at this
+    change (((x.val + 1) % N : ℕ) : ℤ) = _
+    push_cast; linear_combination this
+  have hpred := hsucc ((cyclicSuccessorEquiv N).symm u)
+  rw [← cyclicSuccessorEquiv_apply, Equiv.apply_symm_apply] at hpred
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-  have hfwd_dist : (v.val + N - (cyclicForwardSite u 1).val) % N = d - 1 := by
-    change (v.val + N - (u.val + 1) % N) % N = (v.val + N - u.val) % N - 1
-    by_cases htop : u.val + 1 = N
-    · rw [htop, Nat.mod_self, Nat.sub_zero, Nat.add_mod_right, Nat.mod_eq_of_lt hv,
-        show v.val + N - u.val = v.val + 1 by omega, Nat.mod_eq_of_lt (by omega)]
-      omega
-    · rw [Nat.mod_eq_of_lt (show u.val + 1 < N by omega)]
-      by_cases hlt : u.val < v.val
-      · have h1 : (v.val + N - u.val) % N = v.val - u.val := by
-          rw [show v.val + N - u.val = N + (v.val - u.val) by omega, Nat.add_mod_left,
-            Nat.mod_eq_of_lt (by omega)]
-        have h2 : (v.val + N - (u.val + 1)) % N = v.val - (u.val + 1) := by
-          rw [show v.val + N - (u.val + 1) = N + (v.val - (u.val + 1)) by omega, Nat.add_mod_left,
-            Nat.mod_eq_of_lt (by omega)]
-        rw [h1, h2]; omega
-      · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-  have hfwd : pvbsRingPairSin N (cyclicForwardSite u 1) v =
-      Real.sin (Real.pi * ((d : ℝ) - 1) / (N : ℝ)) := by
-    rw [pvbsRingPairSin, hfwd_dist, Nat.cast_sub hd1, Nat.cast_one]
-  have hbwd : pvbsRingPairSin N ((cyclicSuccessorEquiv N).symm u) v =
-      Real.sin (Real.pi * ((d : ℝ) + 1) / (N : ℝ)) := by
-    have hbwd_mod : (v.val + N - ((cyclicSuccessorEquiv N).symm u).val) % N = (d + 1) % N := by
-      rw [cyclicPred_val u]
-      by_cases h0 : u.val = 0
-      · rw [ite_eq_left h0]
-        have hd_eq : d = v.val := by
-          dsimp only [d]; rw [h0, Nat.sub_zero, Nat.add_mod_right, Nat.mod_eq_of_lt hv]
-        rw [hd_eq, show v.val + N - (N - 1) = v.val + 1 by omega]
-      · rw [ite_eq_right h0]
-        by_cases hlt : u.val < v.val
-        · have hd_eq : d = v.val - u.val := by
-            dsimp only [d]
-            rw [show v.val + N - u.val = N + (v.val - u.val) by omega, Nat.add_mod_left,
-              Nat.mod_eq_of_lt (by omega)]
-          rw [hd_eq, show v.val + N - (u.val - 1) = N + (v.val - u.val + 1) by omega,
-            Nat.add_mod_left]
-        · have hd_eq : d = v.val + N - u.val := by
-            dsimp only [d]; exact Nat.mod_eq_of_lt (by omega)
-          rw [hd_eq, show v.val + N - (u.val - 1) = v.val + N - u.val + 1 by omega]
-    simp only [pvbsRingPairSin, hbwd_mod]
-    by_cases htop : d + 1 = N
-    · rw [htop, Nat.mod_self, Nat.cast_zero, mul_zero, zero_div, Real.sin_zero,
-        show (d : ℝ) + 1 = (N : ℝ) by exact_mod_cast htop,
-        mul_div_cancel_right₀ Real.pi hNpos.ne', Real.sin_pi]
-    · rw [Nat.mod_eq_of_lt (by omega)]; push_cast; rfl
-  rw [hfwd, hbwd]
-  change Real.sin (Real.pi * ((d : ℝ) - 1) / (N : ℝ)) +
-      Real.sin (Real.pi * ((d : ℝ) + 1) / (N : ℝ)) =
-    2 * Real.cos (Real.pi / (N : ℝ)) * Real.sin (Real.pi * (d : ℝ) / (N : ℝ))
-  set θ : ℝ := Real.pi * (d : ℝ) / (N : ℝ)
-  set δ : ℝ := Real.pi / (N : ℝ)
-  rw [show Real.pi * ((d : ℝ) - 1) / (N : ℝ) = θ - δ by dsimp [θ, δ]; ring,
-    show Real.pi * ((d : ℝ) + 1) / (N : ℝ) = θ + δ by dsimp [θ, δ]; ring,
+  have h1' : (1 : ℝ) ≤ d := by exact_mod_cast h1
+  have h2' : (d : ℝ) + 1 ≤ N := by exact_mod_cast h2
+  have habs {x : ℝ} (h0 : 0 ≤ x) (hx : x ≤ N) :
+      |Real.sin (Real.pi * x / N)| = Real.sin (Real.pi * x / N) :=
+    abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi (by positivity)
+      (div_le_of_le_mul₀ hNpos.le Real.pi_pos.le (by gcongr)))
+  rw [pvbsRingPairSin_eq_abs hd,
+    pvbsRingPairSin_eq_abs (u := cyclicForwardSite u 1) (m := d - 1) (k := k - (u.val + 1) / N)
+      (by rw [hsucc]; linear_combination hd),
+    pvbsRingPairSin_eq_abs (u := (cyclicSuccessorEquiv N).symm u) (m := d + 1)
+      (k := k + (((cyclicSuccessorEquiv N).symm u).val + 1) / N)
+      (by linear_combination hd - hpred)]
+  push_cast
+  rw [habs (by linarith) (by linarith), habs (by linarith) (by linarith),
+    habs (by linarith) (by linarith),
+    show Real.pi * ((d : ℝ) - 1) / N = Real.pi * d / N - Real.pi / N by ring,
+    show Real.pi * ((d : ℝ) + 1) / N = Real.pi * d / N + Real.pi / N by ring,
     Real.sin_sub, Real.sin_add]
   ring
+
+/-- For a function `f` of two sites that vanishes on the diagonal, the change of `f u v` under the
+exchange of `s` and `t` splits into the four hops `u ↔ s`, `u ↔ t`, `v ↔ s`, `v ↔ t`. -/
+private theorem pair_sub_swap_eq {X : Type*} [DecidableEq X] {f : X → X → ℝ} (hf : ∀ x, f x x = 0)
+    {s t u v : X} (hst : s ≠ t) (huv : u ≠ v) :
+    (if (s = u ∧ t = v) ∨ (s = v ∧ t = u) then f u v
+      else (f u v - f (swap s t u) (swap s t v)) / 2) =
+      (if s = u then (f u v - f t v) / 2 else 0) + (if t = u then (f u v - f s v) / 2 else 0) +
+      (if s = v then (f u v - f u t) / 2 else 0) + (if t = v then (f u v - f u s) / 2 else 0) := by
+  rcases eq_or_ne s u with rfl | hsu
+  · rcases eq_or_ne t v with rfl | htv
+    · simp [hst, hst.symm, hf]
+    · simp [hst.symm, huv, huv.symm, htv, htv.symm, Equiv.swap_apply_of_ne_of_ne]
+  · rcases eq_or_ne t u with rfl | htu
+    · rcases eq_or_ne s v with rfl | hsv
+      · simp [hst, hst.symm, hf]
+      · simp [hsu, hsv, hsv.symm, huv, huv.symm, Equiv.swap_apply_of_ne_of_ne]
+    · rcases eq_or_ne s v with rfl | hsv
+      · simp [hst.symm, hsu, htu, hsu.symm, htu.symm, Equiv.swap_apply_of_ne_of_ne]
+      · rcases eq_or_ne t v with rfl | htv
+        · simp [hst, hsu, htu, hsu.symm, htu.symm, Equiv.swap_apply_of_ne_of_ne]
+        · simp [hsu, htu, hsv, htv, hsu.symm, htu.symm, hsv.symm, htv.symm,
+            Equiv.swap_apply_of_ne_of_ne]
 
 private theorem sum_ring_pairSin {N : ℕ} (hN : 3 ≤ N) {u v : Fin N} (huv : u ≠ v) :
     haveI : NeZero N := ⟨by omega⟩;
@@ -202,104 +176,19 @@ private theorem sum_ring_pairSin {N : ℕ} (hN : 3 ≤ N) {u v : Fin N} (huv : u
         else (pvbsRingPairSin N u v - pvbsRingPairSin N (swap s t u) (swap s t v)) / 2) =
       2 * (1 - Real.cos (Real.pi / (N : ℝ))) * pvbsRingPairSin N u v := by
   let : NeZero N := ⟨by omega⟩
-  let uF := cyclicForwardSite u 1
-  let uB := (cyclicSuccessorEquiv N).symm u
-  let vF := cyclicForwardSite v 1
-  let vB := (cyclicSuccessorEquiv N).symm v
-  have hpt (s : Fin N) :
-      (let t := cyclicForwardSite s 1
-        if (s = u ∧ t = v) ∨ (s = v ∧ t = u) then pvbsRingPairSin N u v
-        else (pvbsRingPairSin N u v - pvbsRingPairSin N (swap s t u) (swap s t v)) / 2) =
-      (if s = u then (pvbsRingPairSin N u v - pvbsRingPairSin N uF v) / 2 else 0) +
-      (if cyclicForwardSite s 1 = u then (pvbsRingPairSin N u v - pvbsRingPairSin N uB v) / 2
-        else 0) +
-      (if s = v then (pvbsRingPairSin N u v - pvbsRingPairSin N u vF) / 2 else 0) +
-      (if cyclicForwardSite s 1 = v then (pvbsRingPairSin N u v - pvbsRingPairSin N u vB) / 2
-        else 0) := by
-    dsimp only
-    set t := cyclicForwardSite s 1
-    have hst : s ≠ t := fun h =>
-      cyclicSuccessorEquiv_ne (by omega) s ((cyclicSuccessorEquiv_apply s).trans h.symm)
-    have hs_eq_uB (ht : t = u) : s = uB :=
-      (Equiv.eq_symm_apply _).mpr ((cyclicSuccessorEquiv_apply s).trans ht)
-    have hs_eq_vB (ht : t = v) : s = vB :=
-      (Equiv.eq_symm_apply _).mpr ((cyclicSuccessorEquiv_apply s).trans ht)
-    by_cases hsu : s = u
-    · subst hsu
-      have htu : t ≠ s := hst.symm
-      by_cases htv : t = v
-      · subst htv
-        have hsvB : s = vB := hs_eq_vB rfl
-        have huF : uF = t := rfl
-        simp only [true_and, true_or, ↓reduceIte, huv, htu, huF, ← hsvB,
-          pvbsRingPairSin_self]; ring
-      · have huF : uF = t := rfl
-        rw [ite_eq_right (by rintro (⟨_, h⟩ | ⟨h, _⟩); exacts [htv h, huv h]),
-          ite_eq_left rfl, ite_eq_right htu, ite_eq_right huv, ite_eq_right htv,
-          Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne huv.symm (Ne.symm htv), huF]
-        ring
-    · by_cases htu : t = u
-      · have hsB : s = uB := hs_eq_uB htu
-        by_cases hsv : s = v
-        · subst hsv
-          have hvF : vF = u := htu
-          simp only [hsu, htu, huv, true_and, or_true, ↓reduceIte, hvF, ← hsB,
-            pvbsRingPairSin_self]; ring
-        · have htv : t ≠ v := fun h => huv (htu.symm.trans h)
-          rw [ite_eq_right (by rintro (⟨h, _⟩ | ⟨h, _⟩); exacts [hsu h, hsv h]),
-            ite_eq_right hsu, ite_eq_left htu, ite_eq_right hsv, ite_eq_right htv,
-            ← htu, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne (Ne.symm hsv) (Ne.symm htv),
-            hsB]
-          ring
-      · by_cases hsv : s = v
-        · subst hsv
-          have hvF : vF = t := rfl
-          have htv : t ≠ s := hst.symm
-          rw [ite_eq_right (by rintro (⟨h, _⟩ | ⟨_, h⟩); exacts [hsu h, htu h]),
-            ite_eq_right hsu, ite_eq_right htu, ite_eq_left rfl, ite_eq_right htv,
-            Equiv.swap_apply_of_ne_of_ne (Ne.symm hsu) (Ne.symm htu), Equiv.swap_apply_left, hvF]
-          ring
-        · by_cases htv : t = v
-          · have hsB : s = vB := hs_eq_vB htv
-            rw [ite_eq_right (by rintro (⟨h, _⟩ | ⟨h, _⟩); exacts [hsu h, hsv h]),
-              ite_eq_right hsu, ite_eq_right htu, ite_eq_right hsv, ite_eq_left htv,
-              ← htv, Equiv.swap_apply_of_ne_of_ne (Ne.symm hsu) (Ne.symm htu),
-              Equiv.swap_apply_right, hsB]
-            ring
-          · rw [ite_eq_right (by rintro (⟨h, _⟩ | ⟨h, _⟩); exacts [hsu h, hsv h]),
-              ite_eq_right hsu, ite_eq_right htu, ite_eq_right hsv, ite_eq_right htv,
-              Equiv.swap_apply_of_ne_of_ne (Ne.symm hsu) (Ne.symm htu),
-              Equiv.swap_apply_of_ne_of_ne (Ne.symm hsv) (Ne.symm htv)]
-            ring
-  simp_rw [hpt]
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib]
-  have hs_u : (∑ s : Fin N, if s = u then (pvbsRingPairSin N u v - pvbsRingPairSin N uF v) / 2
-      else 0) = (pvbsRingPairSin N u v - pvbsRingPairSin N uF v) / 2 := by simp
-  have hs_v : (∑ s : Fin N, if s = v then (pvbsRingPairSin N u v - pvbsRingPairSin N u vF) / 2
-      else 0) = (pvbsRingPairSin N u v - pvbsRingPairSin N u vF) / 2 := by simp
-  have ht_u : (∑ s : Fin N, if cyclicForwardSite s 1 = u then
-      (pvbsRingPairSin N u v - pvbsRingPairSin N uB v) / 2 else 0) =
-      (pvbsRingPairSin N u v - pvbsRingPairSin N uB v) / 2 := by
-    rw [Finset.sum_eq_single uB
-      (fun s _ hne => ite_eq_right fun h => hne <|
-        (Equiv.eq_symm_apply _).mpr ((cyclicSuccessorEquiv_apply s).trans h))
-      (fun h => absurd (Finset.mem_univ _) h),
-      ite_eq_left ((cyclicSuccessorEquiv_apply uB).symm.trans
-        ((cyclicSuccessorEquiv N).apply_symm_apply u))]
-  have ht_v : (∑ s : Fin N, if cyclicForwardSite s 1 = v then
-      (pvbsRingPairSin N u v - pvbsRingPairSin N u vB) / 2 else 0) =
-      (pvbsRingPairSin N u v - pvbsRingPairSin N u vB) / 2 := by
-    rw [Finset.sum_eq_single vB
-      (fun s _ hne => ite_eq_right fun h => hne <|
-        (Equiv.eq_symm_apply _).mpr ((cyclicSuccessorEquiv_apply s).trans h))
-      (fun h => absurd (Finset.mem_univ _) h),
-      ite_eq_left ((cyclicSuccessorEquiv_apply vB).symm.trans
-        ((cyclicSuccessorEquiv N).apply_symm_apply v))]
-  rw [hs_u, ht_u, hs_v, ht_v]
+  let e := cyclicSuccessorEquiv N
+  have hst (s : Fin N) : s ≠ e s := (cyclicSuccessorEquiv_ne (by omega) s).symm
+  have hsum (g : Fin N → ℝ) (x : Fin N) : ∑ s, (if e s = x then g s else 0) = g (e.symm x) := by
+    simp [← Equiv.eq_symm_apply]
+  simp only [← cyclicSuccessorEquiv_apply]
+  rw [Finset.sum_congr rfl fun s _ => pair_sub_swap_eq (f := pvbsRingPairSin N)
+    (pvbsRingPairSin_self N) (hst s) huv]
+  simp only [Finset.sum_add_distrib, e, hsum, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   have hlap_u := pvbsRingPairSin_fwd_add_bwd hN huv
   have hlap_v := pvbsRingPairSin_fwd_add_bwd hN huv.symm
-  rw [pvbsRingPairSin_symm u vF, pvbsRingPairSin_symm u vB, pvbsRingPairSin_symm u v] at hlap_v
-  dsimp only [uF, uB, vF, vB] at *; linarith
+  simp only [← cyclicSuccessorEquiv_apply] at hlap_u hlap_v
+  rw [pvbsRingPairSin_symm u, pvbsRingPairSin_symm u, pvbsRingPairSin_symm u v] at hlap_v
+  linarith
 
 /-! ### Section 2: Zero-vacuum periodic ring spin wave and exact eigenvector theorem -/
 
@@ -310,37 +199,15 @@ def IsRingSpinWaveCfg (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : Prop :=
     (∀ k : Fin n, k.val ≠ 0 →
       (univ.filter fun s : Fin (n + 1) => σ s = k.succ).card = 1)
 
-private theorem isRingSpinWaveCfg_ne_zero (hn : 2 ≤ n) {σ : Cfg (n + 1) (n + 1)}
-    (hσ : IsRingSpinWaveCfg hn σ) (s : Fin (n + 1)) : σ s ≠ 0 := by
-  let F (i : Fin n) : Finset (Fin (n + 1)) := univ.filter fun x : Fin (n + 1) => σ x = i.succ
-  have hdisj : Set.PairwiseDisjoint (Set.univ : Set (Fin n)) F := fun i _ j _ hij =>
-    Finset.disjoint_left.mpr fun x hxi hxj =>
-      hij (Fin.succ_injective n ((Finset.mem_filter.mp hxi).2.symm.trans
-        (Finset.mem_filter.mp hxj).2))
-  have hUcard : (univ.biUnion F).card = n + 1 := by
-    rw [Finset.card_biUnion (fun i _ j _ hij => hdisj trivial trivial hij)]
-    let sp0 : Fin n := ⟨0, by omega⟩
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ sp0),
-      show (F sp0).card = 2 from hσ.1,
-      Finset.sum_congr rfl fun k hk => hσ.2 k (fun h => (Finset.mem_erase.mp hk).1 (Fin.ext h)),
-      Finset.sum_const, smul_eq_mul, mul_one, Finset.card_erase_of_mem (Finset.mem_univ sp0),
-      Finset.card_univ, Fintype.card_fin]
-    omega
-  have heq : univ.biUnion F = univ :=
-    Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [hUcard])
-  have hs_mem : s ∈ univ.biUnion F := heq ▸ Finset.mem_univ s
-  obtain ⟨i, _, hsi⟩ := Finset.mem_biUnion.mp hs_mem
-  rw [(Finset.mem_filter.mp hsi).2]; exact Fin.succ_ne_zero i
+/-- On the ring of `n + 1` sites no site is left over, and the configurations are those of the edge
+spin wave. -/
+private theorem isRingSpinWaveCfg_iff (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) :
+    IsRingSpinWaveCfg hn σ ↔ IsSpinWaveCfg hn σ :=
+  ⟨fun h => ⟨fun s hs => absurd s.isLt (by omega), h⟩, fun h => h.2⟩
 
 private theorem isRingSpinWaveCfg_swap_iff (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1))
     (a b : Fin (n + 1)) : IsRingSpinWaveCfg hn (σ ∘ swap a b) ↔ IsRingSpinWaveCfg hn σ := by
-  have hcard (c : Fin (n + 1)) :
-      (univ.filter fun x : Fin (n + 1) => (σ ∘ swap a b) x = c).card =
-        (univ.filter fun x : Fin (n + 1) => σ x = c).card :=
-    Finset.card_bij (fun x _ => swap a b x) (fun _ hx => by simpa using hx)
-      (fun _ _ _ _ h => (swap a b).injective h)
-      (fun y hy => ⟨swap a b y, by simpa using hy, by simp⟩)
-  simp only [IsRingSpinWaveCfg, hcard]
+  simpa only [isRingSpinWaveCfg_iff] using isSpinWaveCfg_swap_iff hn σ a.isLt b.isLt
 
 open Classical in
 /-- The amplitude of a ring spin-wave configuration, given by the pair sine at the two positions of
@@ -405,38 +272,18 @@ private theorem pvbsLocalStep_uniform_one {c : ℂ} (hc : c ≠ 0) {a b : Fin (n
 
 /-- `pvbsMultiRingSpinWave n hn` is nonzero for every `n ≥ 2`. -/
 theorem pvbsMultiRingSpinWave_ne_zero (hn : 2 ≤ n) : pvbsMultiRingSpinWave n hn ≠ 0 := by
-  let sp0 : Fin n := ⟨0, by omega⟩
-  let σ₀ : Cfg (n + 1) (n + 1) := fun j =>
-    if j.val = 0 then sp0.succ
-    else if hj : j.val < n then (⟨j.val, hj⟩ : Fin n).succ else sp0.succ
-  have hF0 : (univ.filter fun s : Fin (n + 1) => σ₀ s = sp0.succ) =
-      {⟨0, by omega⟩, ⟨n, by omega⟩} := by
-    ext s; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton, σ₀]
-    split_ifs with h0 hlt
-    · simp [Fin.ext_iff, h0]
-    · constructor
-      · intro h; exfalso; have := congrArg Fin.val h; simp only [Fin.val_succ, sp0] at this; omega
-      · rintro (h | h) <;> (have := congrArg Fin.val h; dsimp at this; omega)
-    · have hs := s.isLt; simp only [Fin.ext_iff, true_iff]; right; omega
-  have hσ₀ : IsRingSpinWaveCfg hn σ₀ := by
-    refine ⟨by rw [hF0, Finset.card_pair (Fin.ne_of_val_ne (by dsimp; omega))], fun k hk => ?_⟩
-    rw [show (univ.filter fun s : Fin (n + 1) => σ₀ s = k.succ) = {⟨k.val, by omega⟩} by
-      ext s; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, σ₀]
-      split_ifs with h0 hlt
-      · exact ⟨fun h => absurd (congrArg Fin.val (Fin.succ_injective n h)).symm hk,
-          fun h => absurd (congrArg Fin.val h ▸ h0) hk⟩
-      · simp only [Fin.ext_iff, Fin.val_succ]; omega
-      · have hs := s.isLt; have hk' := k.isLt
-        exact ⟨fun h => absurd (congrArg Fin.val (Fin.succ_injective n h)).symm hk,
-          fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩]
-    exact Finset.card_singleton _
+  obtain ⟨σ₀, h, hF0⟩ := exists_isSpinWaveCfg hn (le_refl (n + 1))
+  have hσ₀ := (isRingSpinWaveCfg_iff hn σ₀).mpr h
+  have hmem (s : Fin (n + 1)) (hs : s ∈ ({⟨0, by omega⟩, ⟨n, by omega⟩} : Finset (Fin (n + 1)))) :
+      σ₀ s = (⟨0, by omega⟩ : Fin n).succ := by
+    rw [← hF0] at hs
+    exact (Finset.mem_filter.mp hs).2
   intro h0
   have hval := congrArg (fun v : MSpace n (n + 1) => v σ₀) h0
   simp only [pvbsMultiRingSpinWave, WithLp.ofLp_toLp, hσ₀, ↓reduceIte, PiLp.zero_apply] at hval
   have hne0n : (⟨0, by omega⟩ : Fin (n + 1)) ≠ ⟨n, by omega⟩ := Fin.ne_of_val_ne (by dsimp; omega)
   rw [pvbsRingSpinWaveAmp_eq_pairSin hn hσ₀ hne0n
-    (by simp [σ₀, sp0]) (by simp [σ₀, sp0, show n ≠ 0 by omega])] at hval
+    (hmem _ (by simp)) (hmem _ (by simp))] at hval
   exact (pvbsRingPairSin_pos hne0n).ne' (Complex.ofReal_eq_zero.mp hval)
 
 /-- **Exact zero-vacuum periodic ring spin-wave eigenvector at `N = n + 1` (`n ≥ 2`).**
@@ -452,7 +299,7 @@ theorem toEuclideanLin_pvbsMultiRing_spinWave_exact_eigenvector (hn : 2 ≤ n) {
   have hη : IsPVBSExchangePhase η := isPVBSExchangePhase_one n
   let Ψ := pvbsMultiRingSpinWave n hn
   ext σ
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   by_cases hσ : IsRingSpinWaveCfg hn σ
   · obtain ⟨u, v, huv, hF⟩ := Finset.card_eq_two.mp hσ.1
@@ -488,35 +335,17 @@ theorem toEuclideanLin_pvbsMultiRing_spinWave_exact_eigenvector (hn : 2 ≤ n) {
           else (pvbsRingPairSin (n + 1) u v -
             pvbsRingPairSin (n + 1) (swap s t u) (swap s t v)) / 2 : ℝ) : ℂ)
       rw [hΨσ, hΨsw]
-      have hs0 : σ s ≠ 0 := isRingSpinWaveCfg_ne_zero hn hσ s
-      have ht0 : σ t ≠ 0 := isRingSpinWaveCfg_ne_zero hn hσ t
+      have hσ' := (isRingSpinWaveCfg_iff hn σ).mp hσ
+      have hs0 : σ s ≠ 0 := isSpinWaveCfg_ne_zero_of_lt hn le_rfl hσ' s.isLt
+      have ht0 : σ t ≠ 0 := isSpinWaveCfg_ne_zero_of_lt hn le_rfl hσ' t.isLt
       by_cases hst_eq : σ s = σ t
-      · have hsp0 : σ s = (⟨0, by omega⟩ : Fin n).succ := by
-          obtain ⟨k, hk⟩ := Fin.exists_succ_eq.mpr hs0
-          by_cases hk0 : k.val = 0
-          · rw [← hk, show k = ⟨0, by omega⟩ from Fin.ext hk0]
-          · exfalso
-            have hc1 := hσ.2 k hk0
-            have h1 : s ∈ univ.filter fun z : Fin (n + 1) => σ z = k.succ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk.symm⟩
-            have h2 : t ∈ univ.filter fun z : Fin (n + 1) => σ z = k.succ :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, hst_eq.symm.trans hk.symm⟩
-            have hge2 : 2 ≤ (univ.filter fun z : Fin (n + 1) => σ z = k.succ).card := by
-              rw [← Finset.card_pair hst]
-              exact Finset.card_le_card
-                (Finset.insert_subset h1 (Finset.singleton_subset_iff.mpr h2))
-            omega
+      · have hsp0 := hσ'.eq_first_of_eq hst hs0 hst_eq
         have hsF : s ∈ ({u, v} : Finset _) :=
           hF ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsp0⟩
         have htF : t ∈ ({u, v} : Finset _) :=
           hF ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hst_eq.symm.trans hsp0⟩
         rw [Finset.mem_insert, Finset.mem_singleton] at hsF htF
-        have hpair : (s = u ∧ t = v) ∨ (s = v ∧ t = u) := by
-          rcases hsF with rfl | rfl <;> rcases htF with h2 | h2
-          · exact absurd h2.symm hst
-          · exact Or.inl ⟨rfl, h2⟩
-          · exact Or.inr ⟨rfl, h2⟩
-          · exact absurd h2.symm hst
+        have hpair : (s = u ∧ t = v) ∨ (s = v ∧ t = u) := by grind
         simp only [pvbsLocalStep, hst_eq, ↓reduceIte, ht0, hpair]
       · have hnot : ¬ ((s = u ∧ t = v) ∨ (s = v ∧ t = u)) := by
           rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)

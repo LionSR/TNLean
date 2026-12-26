@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
 
 /-!
 # Equivalence under conjugation is the case of `corconj`
@@ -109,7 +114,7 @@ theorem same_case_of_equivalentUnderSymmetry_conjugation
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData (𝒰₁.blockOp 2) u₁ v₁)
     (S₂ : TwoSiteStandardFormData (𝒰₂.blockOp 2) u₂ v₂)
-    (hE : EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂) :
+    (hE : EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂) :
     (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂) := by
   have : NeZero d := h₁.neZero_phys
@@ -185,7 +190,7 @@ theorem same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation
     (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂) := by
   have : NeZero d := h₁.neZero_phys
-  have hE : EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+  have hE : EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
     have hphys : 1 * d = 1 * d := rfl
     refine ⟨h₁.isMPU, h₂.isMPU, 2, 1, 1, by decide, by decide, by decide, by simp, hphys, ?_⟩
     have hba : blockedAncillaEquiv 2 hphys = Equiv.refl _ :=
@@ -241,7 +246,7 @@ theorem equivalentUnderSymmetry_conjugation_iff_same_case
     (S₁ : TwoSiteStandardFormData (𝒰₁.blockOp 2) u₁ v₁)
     (S₂ : TwoSiteStandardFormData (𝒰₂.blockOp 2) u₂ v₂)
     (hℓ : Even ℓ) (hr : Even r) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ ↔
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ ↔
       (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
         (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂) :=
   ⟨same_case_of_equivalentUnderSymmetry_conjugation h₁ h₂ hs₁ hs₂ hc₁ hc₂ S₁ S₂,
@@ -312,7 +317,7 @@ theorem equivalentUnderSymmetry_conjugation_iff_mps_sign
     (G₂ : Matrix.unitaryGroup (Fin D₂) ℂ) (ζ₂ : ℂ)
     (hg₂ : ∀ i j, (𝒰₂ (i, j)).map (starRingEnd ℂ) =
       ζ₂ • ((G₂ : Matrix (Fin D₂) (Fin D₂) ℂ)ᴴ * 𝒰₂ (i, j) * G₂)) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ ↔
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ ↔
       ((G₁ : Matrix (Fin D₁) (Fin D₁) ℂ) * (G₁ : Matrix (Fin D₁) (Fin D₁) ℂ).map
           (starRingEnd ℂ) = 1 ↔
         (G₂ : Matrix (Fin D₂) (Fin D₂) ℂ) * (G₂ : Matrix (Fin D₂) (Fin D₂) ℂ).map

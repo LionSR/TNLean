@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Crossing-bond count for native torus rectangles
@@ -122,7 +123,7 @@ private theorem mem_torusContiguousRectangle_iff_and
       (yStart ≤ p.2.val ∧ p.2.val < yStart + yLen) := by
   simp only [mem_torusContiguousRectangle, and_assoc]
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 private theorem boundary_torusRightEdge_rectangle_iff

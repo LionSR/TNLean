@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 
 /-!
 # One virtual operation on the staircase window family
@@ -104,19 +105,19 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem edgeLeftVertices_subset_of_mem (e : Edge G) {R : Finset V}
-    (hleft : e.val.1 ∈ R) : edgeLeftVertices e ⊆ R := by
+    (hleft : e.val.1 ∈ R) : {e.val.1} ⊆ R := by
   intro v hv
-  rw [mem_edgeLeftVertices] at hv
+  rw [Finset.mem_singleton] at hv
   simpa [hv] using hleft
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem isRegionBoundaryEdge_edgeLeftVertices (e : Edge G) :
-    ManyBody.IsRegionBoundaryEdge (G := G) (edgeLeftVertices e) e := by
+    ManyBody.IsRegionBoundaryEdge (G := G) {e.val.1} e := by
   rw [ManyBody.IsRegionBoundaryEdge]
   left
   constructor
-  · simp [edgeLeftVertices]
-  · simpa [edgeLeftVertices] using (edgeLeft_ne_edgeRight e).symm
+  · simp
+  · simpa using (edgeLeft_ne_edgeRight e).symm
 
 /-- The insert on a region `R` representing a virtual operation `X` on an interior bond `e`.
 
@@ -135,14 +136,14 @@ noncomputable def interiorBondInsertedRegionInsert (A : Tensor G d) (R : Finset 
     (e : Edge G) (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     RegionInsert (G := G) (d := d) A R :=
-  let hsub : edgeLeftVertices e ⊆ R := by exact edgeLeftVertices_subset_of_mem e hends.1
-  let hbd : ManyBody.IsRegionBoundaryEdge (G := G) (edgeLeftVertices e) e :=
+  let hsub : {e.val.1} ⊆ R := by exact edgeLeftVertices_subset_of_mem e hends.1
+  let hbd : ManyBody.IsRegionBoundaryEdge (G := G) {e.val.1} e :=
     by exact isRegionBoundaryEdge_edgeLeftVertices e
   fun ν σ ↦
     (regionInteriorBondProd (G := G) A R : ℂ) *
-      (regionInteriorBondProd (G := G) A (edgeLeftVertices e) : ℂ)⁻¹ *
+      (regionInteriorBondProd (G := G) A {e.val.1} : ℂ)⁻¹ *
         extendInsert (G := G) hsub
-          (bondInsertedRegionInsert (G := G) A (edgeLeftVertices e) ⟨e, hbd⟩ X) ν σ
+          (bondInsertedRegionInsert (G := G) A {e.val.1} ⟨e, hbd⟩ X) ν σ
 
 /-- The assembled state of an interior-bond insert is the non-boundary bond product of the
 region times the closed-network coefficient with the same virtual operation on that bond:
@@ -175,11 +176,10 @@ theorem deformedRegionStateAssembled_interiorBondInserted_eq_smul_edgeInsertedCo
   rw [deformedRegionStateAssembled_const_smul]
   rw [← deformedRegionState_extend (edgeLeftVertices_subset_of_mem e hends.1) hpos]
   rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
-  simp only [regionEdgeOrient, edgeLeftVertices, Finset.mem_singleton, ite_true]
+  simp only [regionEdgeOrient, Finset.mem_singleton, ite_true]
   rw [nsmul_eq_mul, nsmul_eq_mul]
-  have hne : (regionInteriorBondProd (G := G) A (edgeLeftVertices e) : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (regionInteriorBondProd_pos (G := G) A (edgeLeftVertices e) hpos).ne'
-  rw [edgeLeftVertices] at hne
+  have hne : (regionInteriorBondProd (G := G) A {e.val.1} : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (regionInteriorBondProd_pos (G := G) A {e.val.1} hpos).ne'
   field_simp [hne]
 
 end PEPS
@@ -192,7 +192,7 @@ namespace PEPS
 
 section Torus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d : ℕ} {L K : ℕ} {B : Tensor (torusGraph width height) d}
 

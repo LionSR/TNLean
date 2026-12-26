@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Circuit.Compile.WindowUniversality
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # The staircase circuit of an isometric chain
@@ -108,20 +110,99 @@ theorem exists_step_unitary (hd : 0 < d) {r D' : ℕ} {enc : Fin D' → Cfg d r}
 
 /-! ### The staircase -/
 
-/-- The first `n` sites of a chain of `N` sites lie in the interval `[0, n)`. -/
-private theorem map_castLEEmb_subset {n N : ℕ} (h : n ≤ N) :
-    Finset.univ.map (Fin.castLEEmb h) ⊆ ManyBody.interval N 0 n := by
-  intro p hp
+/-- Placing the configurations of the last `n'` sites of a chain of `n` sites, with the others
+taken from `inputCfg`, gives `inputCfg`. -/
+theorem extend_inputCfg (hd : 0 < d) {n' n : ℕ} (hn : n' ≤ n) (w u : Cfg d n') :
+    Function.extend (fun i : Fin n' => (⟨n - n' + i.val, by omega⟩ : Fin n)) u
+        (inputCfg hd n w) = inputCfg hd n u := by
+  have hinj : Function.Injective (fun i : Fin n' => (⟨n - n' + i.val, by omega⟩ : Fin n)) :=
+    fun i j h => Fin.ext (by simpa using congrArg Fin.val h)
+  funext p
+  by_cases hp : n - n' ≤ p.val
+  · have hp' : (⟨n - n' + (p.val - (n - n')), by omega⟩ : Fin n) = p := Fin.ext (by simp; omega)
+    conv_lhs => rw [← hp']
+    rw [hinj.extend_apply u (inputCfg hd n w) ⟨p.val - (n - n'), by omega⟩, inputCfg,
+      dite_eq_left hp]
+  · rw [Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => hp (by rw [← hi]; simp), inputCfg,
+      inputCfg, dite_eq_right hp, dite_eq_right hp]
+
+/-- The last `n'` sites of `inputCfg` carry the input. -/
+private theorem inputCfg_comp_last (hd : 0 < d) {n' n : ℕ} (hn : n' ≤ n) (w : Cfg d n') :
+    inputCfg hd n w ∘ (fun i : Fin n' => (⟨n - n' + i.val, by omega⟩ : Fin n)) = w := by
+  funext i
+  rw [Function.comp_apply, inputCfg, dite_eq_left (Nat.le_add_right _ _)]
+  exact congrArg w (Fin.ext (Nat.add_sub_cancel_left _ _))
+
+/-- One of the sites carrying `0` may be counted as the first input site. -/
+private theorem inputCfg_cons_zero (hd : 0 < d) {r n : ℕ} (hrn : r ≤ n) (w : Cfg d r) :
+    inputCfg hd (n + 1) (Fin.cons ⟨0, hd⟩ w : Cfg d (r + 1)) = inputCfg hd (n + 1) w := by
+  funext p
+  unfold inputCfg
+  split_ifs with h h' h'
+  · have hp : (⟨p.val - (n + 1 - (r + 1)), by omega⟩ : Fin (r + 1)) =
+        Fin.succ ⟨p.val - (n + 1 - r), by omega⟩ := Fin.ext (by simp; omega)
+    rw [hp, Fin.cons_succ]
+  · have hp : (⟨p.val - (n + 1 - (r + 1)), by omega⟩ : Fin (r + 1)) = 0 :=
+      Fin.ext (by simp; omega)
+    rw [hp, Fin.cons_zero]
+  · omega
+  · rfl
+
+/-- Appending a site to the input appends it to `inputCfg`. -/
+private theorem inputCfg_snoc_castSucc (hd : 0 < d) {r n : ℕ} (w : Cfg d r) (i : Fin d)
+    (p : Fin n) :
+    inputCfg hd (n + 1) (Fin.snoc w i : Cfg d (r + 1)) p.castSucc = inputCfg hd n w p := by
+  simp only [inputCfg, Fin.val_castSucc, Nat.add_sub_add_right]
+  split_ifs with h
+  · have hp := p.isLt
+    exact Fin.snoc_castSucc (α := fun _ => Fin d) i w ⟨p.val - (n - r), by omega⟩
+  · rfl
+
+/-- An operator on the first `n` of `n + 1` sites acts as the identity on the last site. -/
+private theorem placeAlong_castSucc_apply {n : ℕ} (U : Matrix (Cfg d n) (Cfg d n) ℂ)
+    (σ τ : Cfg d (n + 1)) :
+    ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) (Fin.castLEEmb n.le_succ) U σ τ =
+      if σ (Fin.last n) = τ (Fin.last n) then
+        U (fun u ↦ σ u.castSucc) (fun u ↦ τ u.castSucc) else 0 := by
+  rw [ManyBody.placeAlong_apply]
+  have h : (∀ v, (∀ u, Fin.castLEEmb n.le_succ u ≠ v) → σ v = τ v) ↔
+      σ (Fin.last n) = τ (Fin.last n) :=
+    ⟨fun h => h _ fun u => (Fin.castSucc_lt_last u).ne,
+      fun h v => Fin.lastCases (fun _ => h) (fun k hk => (hk k rfl).elim) v⟩
+  simp only [h]
+  rfl
+
+/-- An operator placed on the first `n` sites is supported on every longer initial interval. -/
+private theorem placeAlong_castLEEmb_mem {n N b : ℕ} (h : n ≤ N) (hb : n ≤ b)
+    (U : Matrix (Cfg d n) (Cfg d n) ℂ) :
+    ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) (Fin.castLEEmb h) U ∈
+      ManyBody.supportedOperators (fun _ : Fin N ↦ Fin d) (ManyBody.interval N 0 b) := by
+  refine ManyBody.supportedOperators_mono (fun p hp => ?_)
+    (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d) _ U)
   obtain ⟨u, -, rfl⟩ := Finset.mem_map.mp hp
   rw [ManyBody.mem_interval, Fin.castLEEmb_apply, Fin.val_castLE]
-  exact ⟨Nat.zero_le _, u.isLt⟩
+  exact ⟨Nat.zero_le _, u.isLt.trans_le hb⟩
 
-/-- An interval of a chain inside a larger interval. -/
-private theorem interval_subset_interval {N a b a' b' : ℕ} (ha : a' ≤ a) (hb : b ≤ b') :
-    ManyBody.interval N a b ⊆ ManyBody.interval N a' b' := by
-  intro p hp
-  rw [ManyBody.mem_interval] at hp ⊢
-  omega
+/-- The columns `x < b_n` of the first row of an isometric chain with `b₀ = 1` are orthonormal. -/
+private theorem isIsometry_eval_zero {D' n : ℕ} (hD' : 0 < D') (b : Fin (n + 1) → ℕ)
+    (Q : MPSChainTensor (Fin d) (Fin D') n) (hb0 : b 0 = 1)
+    (hrow : ∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i))
+    (hiso : ∀ p, IsIsometryOn (b p.succ) (Q p)) :
+    (Matrix.of fun (σ : Cfg d n) (x : {x : Fin D' // x.val < b (Fin.last n)}) =>
+      eval Q σ ⟨0, hD'⟩ x.val).IsIsometry := by
+  ext x x'
+  have hsx : ∀ y : {x : Fin D' // x.val < b (Fin.last n)},
+      IsSupportedBelow (b (Fin.last n)) (Pi.single y.val (1 : ℂ)) := fun y β hβ => by
+    rw [Pi.single_apply, ite_eq_right]; rintro rfl; exact absurd y.property (by omega)
+  have h := sum_star_eval_mulVec_dotProduct b Q hrow hiso _ _ (hsx x) (hsx x')
+  rw [dotProduct_single_one, Pi.star_apply, Pi.single_apply] at h
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  refine (Finset.sum_congr rfl fun σ _ => ?_).trans (h.trans ?_)
+  · rw [dotProduct, Finset.sum_eq_single ⟨0, hD'⟩ (fun β _ hβ => ?_) (by simp)]
+    · simp
+    · rw [isSupportedBelow_eval_mulVec b Q hrow _ (hsx x') σ β (by
+        rw [hb0]; exact Nat.one_le_iff_ne_zero.mpr fun h => hβ (Fin.ext h)), mul_zero]
+  · simp [Subtype.ext_iff, eq_comm, apply_ite]
 
 /-- The staircase on a chain of `n` sites placed on the first `n` sites of every longer chain:
 for every `N ≥ n` with `N > 0` and every unitary `Z` on the `N` sites supported on the last `r`
@@ -141,55 +222,26 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
         ∀ x : Fin D', x.val < b (Fin.last n) → ∀ σ,
           U σ (inputCfg hd n (enc x)) = eval Q σ ⟨0, hD'⟩ x := by
   classical
+  have hsup {N a b a' b' : ℕ} (ha : a ≤ a') (hb : b' ≤ b) {M : Matrix (Cfg d N) (Cfg d N) ℂ}
+      (hM : M ∈ ManyBody.supportedOperators (fun _ : Fin N ↦ Fin d) (ManyBody.interval N a' b')) :
+      M ∈ ManyBody.supportedOperators (fun _ : Fin N ↦ Fin d) (ManyBody.interval N a b) :=
+    ManyBody.supportedOperators_mono (ManyBody.interval_mono ha hb) hM
   intro n hn
   induction n, hn using Nat.le_induction with
   | base =>
     intro b Q hb0 hrow hiso
-    let κ := {x : Fin D' // x.val < b (Fin.last r)}
-    let V : Matrix (Cfg d r) κ ℂ := Matrix.of fun σ x => eval Q σ ⟨0, hD'⟩ x.val
-    have hV : V.IsIsometry := by
-      ext x x'
-      have hsx : ∀ y : κ, IsSupportedBelow (b (Fin.last r)) (Pi.single y.val (1 : ℂ)) :=
-        fun y β hβ => by
-          rw [Pi.single_apply, ite_eq_right]; rintro rfl; exact absurd y.property (by omega)
-      have h := sum_star_eval_mulVec_dotProduct b Q hrow hiso (Pi.single x.val 1)
-        (Pi.single x'.val 1) (hsx x) (hsx x')
-      have hs : ∀ σ, star (eval Q σ *ᵥ Pi.single x.val 1) ⬝ᵥ (eval Q σ *ᵥ Pi.single x'.val 1) =
-          star (V σ x) * V σ x' := fun σ => by
-        rw [dotProduct, Finset.sum_eq_single ⟨0, hD'⟩]
-        · simp [V]
-        · intro β _ hβ
-          rw [isSupportedBelow_eval_mulVec b Q hrow _ (hsx x') σ β (by
-            rw [hb0]; exact Nat.one_le_iff_ne_zero.mpr fun h => hβ (Fin.ext h)), mul_zero]
-        · simp
-      simp only [hs] at h
-      have hr : star (Pi.single x.val (1 : ℂ)) ⬝ᵥ Pi.single x'.val 1 = if x = x' then 1 else 0 := by
-        rw [dotProduct, Finset.sum_eq_single x.val]
-        · by_cases hxx : x = x'
-          · subst hxx; simp
-          · have : x.val ≠ x'.val := fun h => hxx (Subtype.ext h)
-            simp [this, hxx]
-        · intro β _ hβ; simp [Pi.single_apply, hβ]
-        · simp
-      rw [Matrix.mul_apply, Matrix.one_apply]
-      simp only [conjTranspose_apply]
-      rw [h, hr]
-    let emb : κ ↪ Cfg d r := ⟨fun x => inputCfg hd r (enc x.val), fun x x' h => Subtype.ext
-      (henc (by simpa [inputCfg_self] using h))⟩
-    obtain ⟨U, hU, hUV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV emb
+    let emb : {x : Fin D' // x.val < b (Fin.last r)} ↪ Cfg d r :=
+      ⟨fun x => inputCfg hd r (enc x.val), fun x x' h => Subtype.ext
+        (henc (by simpa [inputCfg_self] using h))⟩
+    obtain ⟨U, hU, hUV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq
+      (isIsometry_eval_zero hD' b Q hb0 hrow hiso) emb
     refine ⟨U, fun N hrN hN0 Z hZu hZS => ?_,
       fun x hx σ => (hUV σ ⟨x, hx⟩).trans (of_apply _ _ _)⟩
     -- the placed unitary and `Z` form one gate on the window of the first `r + 1` sites
-    refine (IsGateProduct.window_of_mem_supportedOperators (m := r + 1) (⟨0, hN0⟩ : Fin N)
-      (mul_mem (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin N ↦ Fin d)
-        (Fin.castLEEmb hrN) hU) hZu) (mul_mem ?_ ?_)).mono (le_max_left _ _)
-    · exact ManyBody.supportedOperators_mono ((map_castLEEmb_subset hrN).trans
-        (interval_subset_interval (show 0 ≤ 0 from le_rfl) (show r ≤ 0 + (r + 1) by omega)))
-        (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d)
-          (Fin.castLEEmb hrN) U)
-    · exact ManyBody.supportedOperators_mono
-        (interval_subset_interval (show 0 ≤ r - r by omega) (show r ≤ 0 + (r + 1) by omega))
-        hZS
+    exact (IsGateProduct.window_of_mem_supportedOperators (m := r + 1) (⟨0, hN0⟩ : Fin N)
+      (mul_mem (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin N ↦ Fin d) _ hU) hZu)
+      (mul_mem (placeAlong_castLEEmb_mem hrN (by dsimp only; omega) U)
+        (hsup (Nat.zero_le _) (by dsimp only; omega) hZS))).mono (le_max_left _ _)
   | succ n hn ih =>
     intro b Q hb0 hrow hiso
     -- the chain without its last site
@@ -200,139 +252,78 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
         exact h)
     -- the unitary of the last step
     obtain ⟨W, hWu, hW⟩ := exists_step_unitary hd henc (hiso (Fin.last n))
-    set win : Fin (r + 1) → Fin (n + 1) := fun j => ⟨n - r + j.val, by omega⟩ with hwin
-    have hwini : Function.Injective win := fun j j' h => by
-      simp only [hwin, Fin.mk.injEq] at h; exact Fin.ext (by omega)
-    set c : Fin n ↪ Fin (n + 1) := Fin.castLEEmb (Nat.le_succ n) with hc
-    set w : Fin (r + 1) ↪ Fin (n + 1) := ⟨win, hwini⟩ with hw
-    have hwcoe : ⇑w = win := rfl
+    let c : Fin n ↪ Fin (n + 1) := Fin.castLEEmb n.le_succ
+    let w : Fin (r + 1) ↪ Fin (n + 1) := ⟨fun j => ⟨n + 1 - (r + 1) + j.val, by omega⟩,
+      fun j j' h => Fin.ext (by simpa using congrArg Fin.val h)⟩
     refine ⟨ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) c U' *
       ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) w W, ?_, ?_⟩
     · intro N hnN hN0 Z hZu hZS
       have hnN' : n ≤ N := by omega
-      set c' : Fin (n + 1) ↪ Fin N := Fin.castLEEmb hnN with hc'
-      -- the placed chain without its last site
-      have hU'1 := hU' N hnN' hN0 1 (one_mem _) (one_mem _)
-      rw [mul_one] at hU'1
-      have hcomp : ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) c'
-          (ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) c U') =
-          ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) (Fin.castLEEmb hnN') U' :=
-        (ManyBody.placeAlong_placeAlong (X := fun _ : Fin N ↦ Fin d) c' c U').trans rfl
-      -- the placed last step
-      obtain ⟨Wp, hWp⟩ : ∃ Wp, Wp = ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) c'
-          (ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) w W) := ⟨_, rfl⟩
-      have hWpu : Wp ∈ unitaryGroup (Cfg d N) ℂ := by
-        rw [hWp]
-        exact ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin N ↦ Fin d) c'
-          (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin (n + 1) ↦ Fin d) w hWu)
-      have hWpS : Wp ∈ ManyBody.supportedOperators (fun _ : Fin N ↦ Fin d)
+      let c' : Fin (n + 1) ↪ Fin N := Fin.castLEEmb hnN
+      let Up := ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) (Fin.castLEEmb hnN') U'
+      let Wp := ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) (w.trans c') W
+      have hUp : IsGateProduct (Geometry.window N (r + 1)) (max 1 (n - r)) Up := by
+        simpa using hU' N hnN' hN0 1 (one_mem _) (one_mem _)
+      have hWpZ : Wp * Z ∈ unitaryGroup (Cfg d N) ℂ :=
+        mul_mem (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin N ↦ Fin d) _ hWu) hZu
+      have hWpZS : Wp * Z ∈ ManyBody.supportedOperators (fun _ : Fin N ↦ Fin d)
           (ManyBody.interval N (n - r) (n + 1)) := by
-        rw [hWp]
-        refine ManyBody.supportedOperators_mono ?_
-          (ManyBody.placeAlong_mem_supportedOperators_map (X := fun _ : Fin N ↦ Fin d) c'
-            (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin (n + 1) ↦ Fin d) w W))
-        intro p hp
-        obtain ⟨q, hq, rfl⟩ := Finset.mem_map.mp hp
-        obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hq
-        rw [ManyBody.mem_interval, hc', Fin.castLEEmb_apply, Fin.val_castLE, hwcoe]
-        simp only [hwin]
+        refine mul_mem (ManyBody.supportedOperators_mono (fun p hp => ?_)
+          (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d) _ W))
+          (hsup (by omega) le_rfl hZS)
+        obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hp
+        rw [ManyBody.mem_interval]
+        change n - r ≤ n + 1 - (r + 1) + j.val ∧ n + 1 - (r + 1) + j.val < n + 1
         omega
       have hsplit : ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) c'
           (ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) c U' *
-            ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) w W) * Z =
-          ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d) (Fin.castLEEmb hnN') U' * (Wp * Z) := by
-        rw [ManyBody.placeAlong_mul, hcomp, ← hWp, mul_assoc]
+            ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) w W) * Z = Up * (Wp * Z) := by
+        rw [ManyBody.placeAlong_mul, mul_assoc]
+        exact congrArg₂ (· * ·)
+          (ManyBody.placeAlong_placeAlong (X := fun _ : Fin N ↦ Fin d) c' c U')
+          (congrArg (· * Z)
+            (ManyBody.placeAlong_placeAlong (X := fun _ : Fin N ↦ Fin d) c' w W))
       rw [hsplit]
       by_cases hnr : n = r
       · -- the whole product is one gate on the window of the first `r + 1` sites
-        refine (IsGateProduct.window_of_mem_supportedOperators (m := r + 1) (⟨0, hN0⟩ : Fin N)
-          (mul_mem hU'1.mem_unitaryGroup (mul_mem hWpu hZu))
-          (mul_mem ?_ (mul_mem ?_ ?_))).mono (le_max_left _ _)
-        · exact ManyBody.supportedOperators_mono ((map_castLEEmb_subset hnN').trans
-            (interval_subset_interval (show 0 ≤ 0 from le_rfl) (show n ≤ 0 + (r + 1) by omega)))
-            (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d)
-              (Fin.castLEEmb hnN') U')
-        · exact ManyBody.supportedOperators_mono
-            (interval_subset_interval (show 0 ≤ n - r by omega)
-              (show n + 1 ≤ 0 + (r + 1) by omega)) hWpS
-        · exact ManyBody.supportedOperators_mono
-            (interval_subset_interval (show 0 ≤ n + 1 - r by omega)
-              (show n + 1 ≤ 0 + (r + 1) by omega)) hZS
-      -- the last step and `Z` form one gate on the window at `n - r`
-      have hWZ := IsGateProduct.window_of_mem_supportedOperators (m := r + 1)
-        (⟨n - r, by omega⟩ : Fin N) (mul_mem hWpu hZu)
-        (mul_mem (ManyBody.supportedOperators_mono
-          (interval_subset_interval (show n - r ≤ n - r from le_rfl)
-            (show n + 1 ≤ n - r + (r + 1) by omega)) hWpS)
-          (ManyBody.supportedOperators_mono
-            (interval_subset_interval (show n - r ≤ n + 1 - r by omega)
-              (show n + 1 ≤ n - r + (r + 1) by omega)) hZS))
-      exact (hU'1.mul hWZ).mono (by omega)
+        exact (IsGateProduct.window_of_mem_supportedOperators (m := r + 1) (⟨0, hN0⟩ : Fin N)
+          (mul_mem hUp.mem_unitaryGroup hWpZ)
+          (mul_mem (placeAlong_castLEEmb_mem hnN' (by dsimp only; omega) U')
+            (hsup (Nat.zero_le _) (by dsimp only; omega) hWpZS))).mono (le_max_left _ _)
+      · -- the last step and `Z` form one gate on the window at `n - r`
+        exact (hUp.mul (IsGateProduct.window_of_mem_supportedOperators (m := r + 1)
+          (⟨n - r, by omega⟩ : Fin N) hWpZ (hsup le_rfl (by dsimp only; omega) hWpZS))).mono
+          (by omega)
     · intro x hx σ
-      set y := inputCfg hd (n + 1) (enc x) with hy
-      have hyw : y ∘ win = Fin.cons ⟨0, hd⟩ (enc x) := by
-        funext j
-        refine Fin.cases ?_ (fun k => ?_) j
-        · rw [Fin.cons_zero, Function.comp_apply, hy]
-          unfold inputCfg
-          split_ifs with h
-          · exfalso; simp [hwin] at h; omega
-          · rfl
-        · rw [Fin.cons_succ, Function.comp_apply, hy]
-          unfold inputCfg
-          split_ifs with h
-          · congr 1; ext; simp [hwin]; omega
-          · exfalso; simp [hwin] at h; omega
-      rw [ManyBody.mul_placeAlong_apply, hwcoe, hyw]
+      have hrn : r + 1 ≤ n + 1 := by omega
+      rw [← inputCfg_cons_zero hd hn, ManyBody.mul_placeAlong_apply,
+        show _ ∘ ⇑w = _ from inputCfg_comp_last hd hrn _]
       simp_rw [hW x hx]
       rw [sum_extend_zero (snoc_enc_injective henc) _ _ (fun u => mul_zero _)]
       -- evaluate the first factor on the extended configurations
-      have hlast : Fin.last n = win (Fin.last r) := by ext; simp [hwin]; omega
-      have hcne : ∀ u : Fin n, c u ≠ Fin.last n := fun u hu => by
-        have h := congrArg Fin.val hu
-        rw [hc, Fin.castLEEmb_apply, Fin.val_castLE, Fin.val_last] at h
-        exact absurd h (Nat.ne_of_lt u.isLt)
       have hext : ∀ (α : Fin D') (i : Fin d),
           ManyBody.placeAlong (X := fun _ : Fin (n + 1) ↦ Fin d) c U' σ
-            (Function.extend win (Fin.snoc (enc α) i : Cfg d (r + 1)) y) =
-          if σ (Fin.last n) = i then U' (fun u ↦ σ (c u)) (inputCfg hd n (enc α)) else 0 := by
+            (Function.extend w (Fin.snoc (enc α) i : Cfg d (r + 1))
+              (inputCfg hd (n + 1) (Fin.cons ⟨0, hd⟩ (enc x) : Cfg d (r + 1)))) =
+          if σ (Fin.last n) = i then
+            U' (fun u ↦ σ u.castSucc) (inputCfg hd n (enc α)) else 0 := by
         intro α i
-        set z := Function.extend win (Fin.snoc (enc α) i : Cfg d (r + 1)) y with hz
-        have hzl : z (Fin.last n) = i := by
-          rw [hz, hlast, hwini.extend_apply, Fin.snoc_last]
-        have hzc : (fun u ↦ z (c u)) = inputCfg hd n (enc α) := by
-          funext k
-          change z k.castSucc = _
-          simp only [hz]
-          by_cases hk : n - r ≤ k.val
-          · have hkw : k.castSucc = win (⟨k.val - (n - r), by omega⟩ : Fin r).castSucc := by
-              ext; simp [hwin]; omega
-            rw [hkw, hwini.extend_apply, Fin.snoc_castSucc, inputCfg, dite_eq_left hk]
-          · rw [Function.extend_apply' _ _ _ (by
-              rintro ⟨j, hj⟩
-              have := congrArg Fin.val hj
-              simp [hwin] at this; omega), hy, inputCfg, inputCfg, dite_eq_right (by simp; omega),
-              dite_eq_right hk]
-        have hag : (∀ v, (∀ u, c u ≠ v) → σ v = z v) ↔ σ (Fin.last n) = i := by
-          rw [← hzl]
-          constructor
-          · intro h; exact h _ hcne
-          · intro h k hk
-            have : k = Fin.last n := by
-              by_contra hne
-              exact hk (k.castPred hne) (Fin.castSucc_castPred k hne)
-            rw [this]; exact h
-        rw [ManyBody.placeAlong_apply, hzc]
-        by_cases h : σ (Fin.last n) = i
-        · rw [ite_eq_left (hag.mpr h), ite_eq_left h]
-        · rw [ite_eq_right (fun h' => h (hag.mp h')), ite_eq_right h]
+        have hlast : inputCfg hd (n + 1) (Fin.snoc (enc α) i : Cfg d (r + 1)) (Fin.last n) = i := by
+          have h := congrFun (inputCfg_comp_last hd hrn (Fin.snoc (enc α) i : Cfg d (r + 1)))
+            (Fin.last r)
+          rw [Fin.snoc_last, Function.comp_apply] at h
+          exact (congrArg (inputCfg hd (n + 1) _)
+            (Fin.ext (show n = n + 1 - (r + 1) + r by omega))).trans h
+        rw [show Function.extend w _ _ = _ from extend_inputCfg hd hrn _ _,
+          placeAlong_castSucc_apply, hlast]
+        simp only [inputCfg_snoc_castSucc]
       simp only [hext, ite_mul, zero_mul]
       rw [Fintype.sum_prod_type]
       simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       rw [eval_succ', Matrix.mul_apply]
       refine Finset.sum_congr rfl fun α _ => ?_
       by_cases hα : α.val < b (Fin.last n).castSucc
-      · rw [hU'Q α (by simpa using hα)]; rfl
+      · rw [hU'Q α (by simpa using hα)]
       · rw [hrow (Fin.last n) (σ (Fin.last n)) α x (by omega), mul_zero, mul_zero]
 
 /-- **The staircase circuit of an isometric chain, with gates on `r + 1` consecutive sites.**

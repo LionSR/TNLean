@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ChargeEntropyCost
 public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ChargeEntropyCost
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Actual split entropy sampled in the old transported state
@@ -62,22 +63,15 @@ def actualChargeEntropyDefect (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M)
 then dominates the actual old-leaf split entropy, pointwise in one vector. -/
 theorem good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x => ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (hm0 : 0 < S.m) (hM : 0 < S.M) (h : History S.K S.m S.M k)
-    (n : ↥Λ ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
+    (n : ↥Λ ⊕ Bool → ℕ)
     (E : EnergyTerms (↥Λ ⊕ Bool) n I)
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i => S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     (hgood : S.IsGoodOldHistory h) (θ : (∀ v, Fin (n v)) → ℂ) :
     ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D)) *
         (∑ i, (S.actualChargeData hm0 hM k).splitEta E i ⟨h, none⟩
@@ -86,13 +80,14 @@ theorem good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph
   classical
   let histTree := historyMeanTree S.K S.m S.M hm0 hM k
   let choiceTree := fun _ : History S.K S.m S.M k => chargeChoiceTree S.K S.M hM
-  have hcompat := chargeTransportData_supportCompatible_planeDomainGraph hT S hgraph hdepth
-    histTree choiceTree (by omega) hk (by omega) hDpos hD hL hrows hclear n E hsupport
+  have hcompat := S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+    ⟨hS.graph, hS.depth, by have := hS.two_le_n; omega, by have := hS.radius_le; omega,
+      hS.one_le_D, hS.width_le, hS.bands_le, hS.rows⟩ histTree choiceTree hk hS.clearance n E
+    hsupport
   have heta := S.designatedSplitIncidenceCost_eq_sum_splitEta n histTree choiceTree E
     hsupport hcompat h ((EuclideanSpace.equiv _ ℂ).symm θ)
   have hbound := (good_designatedEntropyCost_le_expected_chargeEta_planeDomainGraph hT S
-    hgraph hdepth h n ((EuclideanSpace.equiv _ ℂ).symm θ)
-    hn hm hk hr hD hDpos hL hC hrows hmult hclear hgood).2
+    hS h n ((EuclideanSpace.equiv _ ℂ).symm θ) hk hgood).2
   have hchoice : (S.actualChargeData hm0 hM k).choiceEntropySymbol n h θ =
       ∑ c : ChargeChoices S.K S.M, chargeWeight c *
         ∑ g, moveEta n (augmentedPartition (S.oldChargeState h g))
@@ -111,22 +106,15 @@ for each history and Fourier parameter; no sampling or compatibility field
 is assumed. -/
 theorem actualChargeEntropyDefect_le_entropyGain_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x => ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (hm0 : 0 < S.m) (hM : 0 < S.M)
     (n : ↥Λ ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
     (E : EnergyTerms (↥Λ ⊕ Bool) n I)
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map
         ⟨Sum.inl, Sum.inl_injective⟩)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i => S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     {t : ℝ} (ht : 0 ≤ t) (r : ℕ)
     (pre : Config r (fun v => Fin (n v)) → ℂ) (p : ℝ) :
     ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D)) *
@@ -158,8 +146,8 @@ theorem actualChargeEntropyDefect_le_entropyGain_planeDomainGraph
     apply D.oldFourierCoherentIntegral_mono n hAdm ht hcomm pre p h
       (continuous_const.mul (hF h)) (D.continuous_choiceEntropySymbol n h)
     intro θ
-    exact good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph hT S hgraph hdepth hm0 hM h
-      n E hsupport hn hm hk hr hD hDpos hL hC hrows hmult hclear hg θ
+    exact good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph hT S hS hm0 hM h
+      n E hsupport hk hg θ
   · simp only [hg, ↓reduceIte, mul_zero]
     exact mul_nonneg (historyWeight_nonneg h)
       (D.oldFourierCoherentIntegral_nonneg n hAdm ht hcomm pre p h

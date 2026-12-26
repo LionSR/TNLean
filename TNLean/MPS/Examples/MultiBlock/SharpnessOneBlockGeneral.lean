@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+import TNLean.MPS.Examples.MultiBlock.FlagVectors
 
 /-!
 # Sharpness of the one-block bound for every number of zero slots
@@ -153,12 +155,6 @@ theorem exists_rowOnes_mul_pow_eq_smul_iff (n : ℕ) :
     have : j.val ≤ n := by have := j.isLt; omega
     simp [rowOnes, this]
 
-theorem evalWord_replicate (n : ℕ) :
-    Kraus.evalWord (tensorBGen z) (List.replicate n 0) = tensorBGen z 0 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.replicate_succ, Kraus.evalWord_cons, ih, pow_succ']
-
 /-! #### The two reductions for every `z` -/
 
 theorem slotSize_unit (b : BlockIndex oneSlot z) : slotSize (fun _ : Unit => 1) b = 1 := by
@@ -216,7 +212,6 @@ theorem tensorBGen_apply (a b : Fin (1 + z)) :
 
 theorem tensorBGen_tri (a b : Fin (1 + z)) (h : b < a) : tensorBGen z 0 a b = 0 := by
   rw [tensorBGen_apply, ite_eq_right]
-  have := Fin.lt_def.mp h
   omega
 
 /-- The order with the block first: the block at position `0`, the zero slot `t` at `t + 1`. -/
@@ -465,7 +460,7 @@ theorem exists_length_eq_sub_one_not_exists_smul : ∃ w : List (Fin 1), w.lengt
     ¬ ∃ c : ℂ, rowOnes z * Kraus.evalWord (tensorBGen z) w =
       c • (rowE0 z * Kraus.evalWord (tensorBGen z) w) := by
   refine ⟨List.replicate (z - 1) 0, List.length_replicate, ?_⟩
-  rw [evalWord_replicate, exists_rowOnes_mul_pow_eq_smul_iff]
+  rw [Kraus.evalWord_replicate, exists_rowOnes_mul_pow_eq_smul_iff]
   omega
 
 /-- **The injections after words** (*The asymmetric fundamental theorem of matrix product states*,

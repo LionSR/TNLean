@@ -5,14 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Analysis.Cohomology.TwistedRegularProjective
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Cohomology.TwistedRegularProjective
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # SPT fixed points: the zero-correlation-length MPS of a projective representation
@@ -197,17 +200,9 @@ the matrix units.  Source: arXiv:2011.12127, §III.A
 (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1157), the fixed point whose
 transfer matrix is a rank-one projector. -/
 theorem sptFixedPointTensor_isInjective [NeZero D] :
-    Kraus.IsInjective (sptFixedPointTensor D) := by
-  classical
-  have hc : sptScale D ≠ 0 := sptScale_ne_zero
-  refine Submodule.eq_top_of_forall_single_mem _ fun a b => ?_
-  have hmem : sptFixedPointTensor D (finProdFinEquiv (a, b)) ∈
-      Submodule.span ℂ (Set.range (sptFixedPointTensor D)) := Submodule.subset_span ⟨_, rfl⟩
-  have := Submodule.smul_mem _ (sptScale D)⁻¹ hmem
-  rw [show sptFixedPointTensor D (finProdFinEquiv (a, b)) =
-      sptScale D • Matrix.single a b 1 by simp [sptFixedPointTensor], smul_smul,
-    inv_mul_cancel₀ hc, one_smul] at this
-  exact this
+    Kraus.IsInjective (sptFixedPointTensor D) :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun a b =>
+    ⟨finProdFinEquiv (a, b), sptScale D, sptScale_ne_zero, by simp [sptFixedPointTensor]⟩
 
 /-- **The fixed-point tensor is normal.**  Source: arXiv:2011.12127, §III.A
 (`Papers/2011.12127/TN-Review-main.tex` lines 1149–1157). -/
@@ -365,7 +360,7 @@ theorem cohomologousTo_of_sptFixedPointTensor [NeZero D]
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ' (NeZero.pos D))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ (NeZero.pos D))) := by
-  refine cohomologousTo_of_isInjective _ sptFixedPointTensor_isInjective
+  refine cohomologousTo_of_isNormal _ sptFixedPointTensor_isInjective.isNormal
     (sptFixedPointAction ρ 1) (Nat.pos_of_ne_zero (NeZero.ne D))
     (ρ₁ := ρ) (ρ₂ := ρ')
     (fun g i => by simpa using twistedTensor_sptFixedPointTensor ρ 1 g i) ?_

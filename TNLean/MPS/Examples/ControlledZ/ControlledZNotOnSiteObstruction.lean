@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Non-onsite and no-closed-fusion-embedding obstructions for the controlled-`Z` symmetry
@@ -330,7 +334,7 @@ theorem isClosed_fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
     fd.W g h * Kraus.reindexPhysical
       (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
       ((F.tensor (g * h)).blockOp L) ij * fd.V g h
-  rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp]
+  rw [mulTensor_reindexPhysical_prodCongr, ← MPOTensor.blockOp_mulTensor]
   simp only [Kraus.reindexPhysical, Equiv.prodCongr_apply]
   have hne : (List.ofFn fun k : Fin L ↦
       ((blockFinEquiv d L).symm ij.1 k, (blockFinEquiv d L).symm ij.2 k)) ≠ [] := by

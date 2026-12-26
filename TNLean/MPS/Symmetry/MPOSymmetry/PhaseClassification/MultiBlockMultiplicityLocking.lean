@@ -5,11 +5,26 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.TracePowers
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Vandermonde
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Multi-block multiplicity locking, phase locking, and mixed-transfer root multiplicity
@@ -98,8 +113,8 @@ theorem forall_norm_lt_one_of_trace_pow_tendsto_zero {n : Type*} [Fintype n] [De
         ∑ z ∈ Slt, (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N) atTop (𝓝 0) := by
       simpa only [sub_zero] using hTrDiv.sub hLtZero
     refine hsub.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ ?_)
-    rw [TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots M (by omega),
-      TNLean.MPS.MixedTransferSpectrum.multiset_map_sum_eq_sum_toFinset_count]
+    rw [Matrix.trace_pow_eq_sum_roots_charpoly, Finset.sum_multiset_map_count]
+    simp only [nsmul_eq_mul]
     have hcnt : ∀ z ∈ S₀, (M.charpoly.roots.count z : ℂ) * z ^ N / (R : ℂ) ^ N =
         (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N := fun z _ ↦ by
       rw [Polynomial.count_roots, div_pow, mul_div_assoc]
@@ -249,12 +264,12 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     have hpow : A ^ N = LinearMap.toMatrix bA bA (Kraus.mixedMapLM (actTensor O (b x)) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv bA) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ bA]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
   have hTrBw : ∀ w (N : ℕ), Matrix.trace ((Bw w) ^ N) = mpvOverlap (b w) (b y) N := fun w N ↦ by
     have hpow : (Bw w) ^ N = LinearMap.toMatrix (bW w) (bW w) (Kraus.mixedMapLM (b w) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv (bW w)) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ (bW w)]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (b w) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (b w) (b y) N
   have hTrEq : ∀ N : ℕ, 2 ≤ N → Matrix.trace (A ^ N) = Matrix.trace (B ^ N) := fun N hN ↦ by
     dsimp only [B]
     rw [hTrA N, ← Matrix.blockDiagonal'_pow, Matrix.trace_blockDiagonal', Fintype.sum_sigma]
@@ -267,8 +282,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     rw [hσ, Finset.sum_mul]
     exact Finset.sum_congr rfl fun w _ ↦ by ring
   have hMult :=
-    TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two
-      A B hTrEq 1 one_ne_zero
+    Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq A B 2 hTrEq one_ne_zero
   have hcharA : (Kraus.mixedMapLM (actTensor O (b x)) (b y)).charpoly = A.charpoly :=
     (LinearMap.charpoly_toMatrix _ bA).symm
   rw [hcharA, hMult, charpoly_blockDiagonal',

@@ -6,6 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # Kramers–Wannier duality: the circuit of Seiberg–Shao
@@ -66,7 +69,7 @@ open scoped Matrix BigOperators Fin.NatCast
 
 namespace KWExample
 
-open Complex (I invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrtTwo)
+open Complex (I invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrt)
 
 variable {N : ℕ}
 
@@ -569,9 +572,6 @@ theorem hadamard_conj_intertwine {A B C : Matrix (Fin N → Fin 2) (Fin N → Fi
 theorem ssEta_eq : ssEta N = hadamard N * spinFlip N * hadamard N :=
   eq_hadamard_conj_iff.mpr hadamard_mul_ssEta_mul_hadamard
 
-theorem siteZ_eq_hadamard_conj (j : Fin N) : siteZ j = hadamard N * siteX j * hadamard N :=
-  eq_hadamard_conj_iff.mpr (hadamard_mul_siteZ_mul_hadamard j)
-
 theorem siteXX_eq_hadamard_conj [NeZero N] (j : Fin N) :
     siteX j * siteX (j + 1) = hadamard N * siteZZ j * hadamard N := by
   rw [siteZZ, hadamard_mul_mul_mul_hadamard, hadamard_mul_siteZ_mul_hadamard,
@@ -583,7 +583,7 @@ closing bond `X_N X_1` that does not occur among the factors of the circuit.
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
     ssCircuit n * siteZ j = (siteX j * siteX (j + 1)) * ssCircuit n := by
-  rw [ssCircuit_eq, siteZ_eq_hadamard_conj, siteXX_eq_hadamard_conj]
+  rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteX j)
 
 /-- **`𝖣 X_j X_{j+1} = Z_{j+1} 𝖣`** for the circuit, at every site of the ring.
@@ -591,7 +591,7 @@ theorem ssCircuit_mul_siteZ (n : ℕ) (j : Fin (n + 1)) :
 Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines 2442–2447. -/
 theorem ssCircuit_mul_siteXX (n : ℕ) (j : Fin (n + 1)) :
     ssCircuit n * (siteX j * siteX (j + 1)) = siteZ (j + 1) * ssCircuit n := by
-  rw [ssCircuit_eq, siteZ_eq_hadamard_conj, siteXX_eq_hadamard_conj]
+  rw [ssCircuit_eq, ← hadamard_mul_siteX_mul_hadamard, siteXX_eq_hadamard_conj]
   exact hadamard_conj_intertwine (kwTranslation_mul_siteZZ j)
 
 /-- **`𝖣 η = 𝖣`** for the circuit.
@@ -608,7 +608,7 @@ theorem ssEta_mul_ssCircuit (n : ℕ) : ssEta (n + 1) * ssCircuit n = ssCircuit 
 
 theorem hadamard_conjTranspose : (hadamard N)ᴴ = hadamard N := by
   ext c b
-  simp only [Matrix.conjTranspose_apply, hadamard, star_mul', star_pow, star_invSqrtTwo,
+  simp only [Matrix.conjTranspose_apply, hadamard, star_mul', star_pow, star_invSqrt,
     star_prod, star_bitSign, bitSign_comm (b _)]
 
 theorem conjTranspose_hadamard_conj (A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) :

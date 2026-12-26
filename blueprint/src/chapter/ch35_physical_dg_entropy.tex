@@ -32,61 +32,19 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:physical_interval_all_accuracy_family,thm:dg_logarithmic_rank_tail_entropy,thm:dg_entropy_coefficient_bound}
-    The spectral assumptions imply $q\ge2$ and $r\ge1$.
-    Choose the universal constant $A>0$ in the simultaneous accuracy and
-    bootstrap construction, and set
-    \begin{align*}
-        u & =1+\log q+\log(1/g),
-          & c_A                  & =6+2\log(A+1),
-          & K                    & =\frac{22(A+1)c_A}{g}.
-    \end{align*}
-    For $i\ge0$, put $m_i=q2^i$,
-    $u_i=1+\log m_i+\log(1/g)$,
-    $\ell_i=\lceil A u_i^2/g\rceil$, and
-    $D_i=(m_i\ell_i^2)^{22\ell_i}$.
-    The same construction gives $D_i\ge m_i$ and $\log D_i\le K u_i^3$.
-
-    Fix $J$. There is a subspace $W_0\subseteq\mathcal H_J$ which is
-    $0.015$-viable for $G$ and has dimension less than $rD_0^{24}$.
-    At scale $m_i$, the construction supplies a target $T_i$ mutually
-    $1/(200m_i)$-close to $G$, and a family of $D_i^2$ operators on
-    $\mathcal H_J$ whose improving parameter $\Delta_i$ satisfies
-    $D_i^{12}\Delta_i\le10^{-5}$.
-    These choices do not depend on the vector $p$.
-    Applying this family to $W_0$ and taking the span gives a subspace $V_i$.
-    The two closeness transfers and the improving estimate give, by
-    \cite[``Enlargement at a prescribed accuracy'']{QICLean2026Blueprint},
-    \begin{align*}
-        \dim_{\C}V_i & \le rD_0^{24}D_i^2,
-                     & V_i                 & \text{ is }\frac{1}{2m_i}\text{-viable for }G.
-    \end{align*}
-    Indeed, $W_0$ is $0.04$-viable for $T_i$,
-    $\Delta_i/(1-0.04)^2\le1/(8m_i)$, and the transfer back to $G$ has error
-    at most $2(1/(8m_i)+1/(200m_i))\le1/(2m_i)$.
-
-    By (\ref{eq:physical_dg_viable_tails}), the viability of $V_i$ gives
-    \begin{align}
-        \sum_{a\ge rD_0^{24}D_i^2}p_a
-         & \le\frac{1}{2m_i}\le2^{-(i+1)}.
-        \label{eq:physical_dg_entropy_tails}
-    \end{align}
-    There is an integer $B\ge1$ such that
-    \begin{align*}
-        rD_0^{24}D_i^2 & \le r2^{B(i+1)^3},
-                       & B                  & \le\frac{26Ku^3}{\log2}+2.
-    \end{align*}
-    Nonnegativity of the $p_a$ transfers
-    (\ref{eq:physical_dg_entropy_tails}) to these larger thresholds.
-    The cubic dyadic tail estimate therefore yields
-    \begin{align*}
-        -\sum_{a=0}^{M-1}p_a\log p_a
-         & \le\log r+26B\log2+2\log2 \\
-         & \le\log r+676Ku^3+54\log2.
-    \end{align*}
-    Since $u\ge1$ and $0<g\le1$, the choice
-    $C=14872(A+1)c_A+54$ absorbs the last term and proves
-    (\ref{eq:physical_dg_probability_entropy}).
+    \uses{lem:ld_unif_probability_entropy,lem:spectral_gap_window}
+    The spectral assumptions imply $q\ge2$. Put $\eta=v=g/2$. Since $\mu$ is an
+    eigenvalue and every eigenvalue is $\mu$ or at least $\mu+\gamma$, $\mu$ is the
+    least eigenvalue, and by Lemma~\ref{lem:spectral_gap_window} the low-energy
+    spans $G(0)$ and $G(\eta)$ both equal $G$. In particular $G(0)\ne0$, and the
+    tail hypothesis for $G$ is the tail hypothesis for $G(0)$. The entropy bound of
+    Lemma~\ref{lem:ld_unif_probability_entropy} at window $\eta$ and deficit $v$ gives
+    $H(p)\le\log r+K\bigl((1+1/v)V^3+\eta V\bigr)$ with
+    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$. Here $1+1/v\le3/g$,
+    $\log(1+2/g)\le2+\log(1/g)$ and $\log(1+\eta)\le1$, so $V\le4u$ with
+    $u=1+\log q+\log(1/g)$, and $(1+1/v)V^3+\eta V\le196u^3/g$. The source proves
+    the entropy bound of Theorem~4.9 directly; this proof derives it from the
+    low-density theorem instead.
 \end{proof}
 
 \begin{theorem}[Interval entropy bound for a degenerate ground space]
@@ -116,9 +74,9 @@
     Here $S(\rho)=-\tr(\rho\log\rho)$, with $0\log0=0$, and logarithms are natural.
     This is an interval version of the entropy conclusion in
     \cite[Theorem~4.9]{Arad2016RigorousRG}.
-    The full ground space is retained at the closed spectral cutoff, as in
-    \cite{gap:alvv16_spectral_projector_boundary}; the bootstrap constants are
-    taken as in \cite{gap:alvv16_bootstrap_constants}.
+    The full ground space is retained at the closed spectral cutoff, see
+    \cite{gap:alvv16_spectral_projector_boundary}, with the bootstrap constants
+    of \cite{gap:alvv16_bootstrap_constants}.
 \end{theorem}
 
 \begin{proof}
@@ -126,7 +84,7 @@
     \uses{lem:physical_dg_probability_entropy}
     Let $C$ be the constant of Lemma~\ref{lem:physical_dg_probability_entropy}.
     Fix $J$ and a unit vector $\psi\in G$, and let $p_0,\ldots,p_{M-1}$ be the
-    eigenvalues of its actual reduced state $\rho_J$, in decreasing order.
+    eigenvalues of its reduced state $\rho_J$, in decreasing order.
     By \cite[``The actual regional marginal in tensor coordinates'']{QICLean2026Blueprint},
     these are the eigenvalues of $XX^\dagger$ for the coefficient matrix $X$
     of $\psi$ in the fixed regional tensor coordinates.

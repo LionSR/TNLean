@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.QuasiLocal.AlgebraicBlocking
-public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Blocking quasi-local observables
@@ -113,13 +112,6 @@ lemma quasiLocalBlocking_symm_quasiLocalObservable_expandedRegion
   simp only [SpinSystem.quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalBlocking_symm_algebraicToQuasiLocal,
     algebraicLocalBlocking_symm_localObservable_expandedRegion]
-
-/-- Quasi-local blocking preserves the operator norm. -/
-@[simp]
-lemma norm_quasiLocalBlocking (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (L : ℕ) [NeZero L] (A : QuasiLocalAlgebra (Fin L → α)) :
-    ‖quasiLocalBlocking α L A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (quasiLocalBlocking α L) A
 
 /-- Quasi-local blocking is an operator-norm isometry. -/
 lemma quasiLocalBlocking_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]

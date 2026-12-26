@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
-public import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 
 /-!
 # The conjugation gauge of a conjugation-invariant MPU and its sign
@@ -153,7 +156,6 @@ theorem TwoSiteStandardFormData.isConjugationCase_iff_sign [NeZero D]
       (IsConjugationCaseII u v ↔
         (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
           -1) := by
-  have : NeZero ℓ := ⟨T.left_pos.ne'⟩
   have : NeZero r := ⟨T.right_pos.ne'⟩
   have hne : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ -1 := by
     intro h

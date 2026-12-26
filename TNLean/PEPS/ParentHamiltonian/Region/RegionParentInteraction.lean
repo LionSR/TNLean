@@ -5,15 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 public import QICLean.Analysis.Projection.MatrixStarProjection
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.Matrix.Hermitian
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Regional parent interactions of finite PEPS

@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.Periodic.FirstSite
+import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 
 /-!
 # First-site slices of a matrix product operator
@@ -126,6 +124,7 @@ theorem _root_.MPTensor.IsCanonicalForm.map_verticalTensor_congr
   rw [hentry]
   simpa [Matrix.sum_apply] using congrFun₂ hzero v.1 v.2
 
+omit [Fintype α] in
 /-- The slices of a density operator satisfy `H_{στ}ᴴ = H_{τσ}`. -/
 theorem IsMPDO.conjTranspose_firstSiteSlice {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
     {N : ℕ} (σ τ : Fin N → α) : (firstSiteSlice M σ τ)ᴴ = firstSiteSlice M τ σ := by

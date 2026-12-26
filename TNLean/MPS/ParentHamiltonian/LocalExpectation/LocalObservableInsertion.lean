@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Local observable insertions in the MPS transfer map
@@ -66,7 +68,7 @@ omit [DecidableEq α] in
 converges to its scalar local expectation times the limiting transfer projection.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem _root_.TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_tendsto
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
+   {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :

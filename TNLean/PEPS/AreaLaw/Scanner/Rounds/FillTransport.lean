@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryMeanTree
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
 
 /-!
 # Actual deterministic fill transport
@@ -125,6 +126,19 @@ theorem fillTransportData_leafPart {k : ℕ}
   cases c with
   | none => rfl
   | some c => exact S.fillTransportData_new histTree h c g
+
+/-- The leaves of a fill round are augmented statuses with at most `k + 1` consumed
+fills. -/
+theorem fillTransportData_leaf_status {k : ℕ}
+    (histTree : Matrix.MeanTree (History S.K S.m S.M k))
+    (j : Σ _h : History S.K S.m S.M k, Option Unit) :
+    ∃ t ≤ k + 1, ∃ (offset : Fin S.K → Fin S.m) (σ : Fin S.K → PhysicalPartition V),
+      (∀ g, S.IsBandStatus g (offset g) t (σ g)) ∧
+      (S.fillTransportData histTree).leafPart j = fun g ↦ augmentedPartition (σ g) :=
+  match j with
+  | ⟨h, none⟩ => ⟨k, k.le_succ, h.1, S.state h, S.isBandStatus_state h, rfl⟩
+  | ⟨h, some c⟩ => ⟨k + 1, le_rfl, h.1, S.oldChargeState h, S.isBandStatus_oldChargeState h,
+      funext fun g ↦ S.fillTransportData_new histTree h c g⟩
 
 /-- All bands commute across independent fill histories and old/new statuses,
 as operators on the symmetric replica subspace. -/

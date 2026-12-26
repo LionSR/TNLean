@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-public import Mathlib.Analysis.Convex.Topology
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
+import Mathlib.Analysis.Convex.Between
 
 /-!
 # Contacts between triangles and runs of one cell fan
@@ -62,7 +60,6 @@ private theorem whole_common_point (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   have hY : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + 2 ^ ℓ * (z.2 + 1) := by
-    have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     linarith
   fin_cases s <;> fin_cases t <;> norm_num at hst
   all_goals norm_num at hsa hsb hta htb

@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Multi-Block Global Dimension Positivity (ENO 2005, Theorem 2.3)
@@ -23,8 +26,7 @@ normalization, or pentagon assumption), and every `L ∈ MultiBlockCoupledPentag
   `d_a ‖d‖² = d_{a*}* ‖d‖²` to force `d_a ∈ ℝ` and `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`.
 * `canonicalMultiBlockGlobalDim_eq_of_isFusionRing`: block-independence `λ_{t₁}(L) = λ_{t₂}(L)`.
 * `canonicalMultiBlockGlobalDim_real_ge_one`: `λ_t(L) ∈ ℝ` and `1 ≤ λ_t(L)` for every `t : Fin s`.
-* `hasNonzeroMultiBlockGlobalDim_of_isFusionRing`: unconditional elimination of
-  `HasNonzeroMultiBlockGlobalDim` on the entire `MultiBlockCoupledPentagonLocus F`.
+* `canonicalMultiBlockGlobalDim_ne_zero`: `λ_t(L) ≠ 0` for every `t : Fin s`.
 
 Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Garre-Rubio–Lootens–Molnár,
 `arXiv:2203.12563v3`, §3.
@@ -320,14 +322,13 @@ theorem canonicalMultiBlockGlobalDim_real_ge_one (hN : IsFusionRing Nf e dual)
   rw [hde, one_pow] at hge
   exact hge
 
-/-- **Unconditional nonvanishing of canonical multi-block global dimension:** every fusion-ring
-coupled-pentagon solution automatically satisfies `HasNonzeroMultiBlockGlobalDim` (without
-unitarity, unitarizability, Haar cointegral, or pentagon assumptions on `F`). -/
-theorem hasNonzeroMultiBlockGlobalDim_of_isFusionRing (hN : IsFusionRing Nf e dual)
+/-- The canonical block global dimensions `λ_t(L)` of a coupled-pentagon solution over a fusion
+ring are nonzero (Etingof–Nikshych–Ostrik 2005, Thm. 2.3). -/
+theorem canonicalMultiBlockGlobalDim_ne_zero (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) :
-    HasNonzeroMultiBlockGlobalDim hN hMe L := fun t ↦ by
+    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (t : Fin s) :
+    canonicalMultiBlockGlobalDim hN hMe L t ≠ 0 := by
   obtain ⟨D, hDge, hDeq⟩ := canonicalMultiBlockGlobalDim_real_ge_one hN hMe hL t
   rw [hDeq]
   exact Complex.ofReal_ne_zero.mpr (by linarith)

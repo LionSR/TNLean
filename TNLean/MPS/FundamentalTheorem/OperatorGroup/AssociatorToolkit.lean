@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ComplexOfInt
-public import QICLean.Algebra.Matrix.ComplexOfRing
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Tools for computing anomaly three-cochains of explicit representations
@@ -159,7 +156,7 @@ theorem assocInv_two_one_two :
 /-- The bond identification of `GroupFamily.castMat` is the permutation matrix of
 `finCongr`; for explicit bond dimensions it is the identity by
 `finCongr_toMatrix_eq_one`. -/
-theorem GroupFamily.castMat_eq_finCongr {G : Type*} [Group G] {α : Type*} (F : GroupFamily G α)
+theorem GroupFamily.castMat_eq_finCongr {G : Type*} {α : Type*} (F : GroupFamily G α)
     {a b : G} (e : a = b) :
     F.castMat e = (finCongr (congrArg F.bondDim e.symm)).toPEquiv.toMatrix := rfl
 
@@ -221,14 +218,8 @@ theorem kraus_evalWord_idTensor (w : List (Fin d × Fin d)) :
 
 /-- The bond-one identity tensor on a nonempty physical alphabet is normal: its
 letter `(0, 0)` is the identity, which spans the one-by-one matrices. -/
-theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ ((0 : Fin d), (0 : Fin d)), ?_⟩
-  simp [idTensor_apply_eq_smul]
+theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) :=
+  MPSTensor.isNormal_of_bondOne ((0 : Fin d), (0 : Fin d)) (by simp [idTensor_apply_eq_smul])
 
 /-- Stacking the identity tensor on the left of `M` gives `M`, up to the canonical
 identification of `Fin (1 * D)` with `Fin D`. -/

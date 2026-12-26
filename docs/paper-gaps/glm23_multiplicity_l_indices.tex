@@ -80,14 +80,14 @@ The index correction follows from the displayed domains. The multiplicity
 L matrices, their inverse identities, and their defining analysis-tree
 equation are formalized.\footnote{Formal declarations:
     \leanid{MPOTensor.actionLMatrix_cross},
-    \leanid{MPOTensor.actionLMatrix_inverse_of_isInjective}, and
+    \leanid{MPOTensor.actionLMatrix_inverse_of_isNormal}, and
     \leanid{MPOTensor.actionLMatrix_analysis}, in
     \doclink{TNLean/MPS/FundamentalTheorem/Zipper/BoundaryActionLMatrix}.}
-A proof implementation of the corrected coupled pentagon
-(\ref{eq:glm_l_typed_pentagon}) now derives it from the exact fusion and
+The corrected coupled pentagon
+(\ref{eq:glm_l_typed_pentagon}) is derived from the exact fusion and
 action maps by triangular physical padding and a common positive blocking.
 Its coefficients are those of the original unblocked maps, and no
-coherence equation is a premise.\footnote{New proof implementations:
+coherence equation is a premise.\footnote{Formal declarations:
     \leanid{MPOTensor.actionLMatrix_mixed_pentagon} and
     \leanid{MPOTensor.IsBoundaryCompatible.exists_exact_mixed_pentagon}, in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/MixedPentagon}.}
@@ -95,13 +95,13 @@ The general multiplicity-gauge laws (\ref{eq:glm_l_gauge_matrices}) and
 (\ref{eq:glm_l_typed_f_gauge}) are likewise formalized in full generality:
 both forward regauging formulas for the action $L$ and fusion $F$ matrices
 and their converse derivation from any two exact biorthogonal decompositions
-onto individually injective, positive-dimensional, scalar-gauge-separated
+onto individually normal, positive-dimensional, scalar-gauge-separated
 blocks.\footnote{Formalized gauge-law declarations:
     \leanid{MPOTensor.actionLMatrix_regauge},
     \leanid{MPOTensor.fusionFMatrix_regauge},
-    \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isInjective},
+    \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isNormal},
     and
-    \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective}, in
+    \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isNormal}, in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixGauge}.}
 
 \bibliographystyle{alpha}

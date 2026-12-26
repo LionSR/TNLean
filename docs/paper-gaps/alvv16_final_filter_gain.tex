@@ -8,7 +8,7 @@
 \date{December 2, 2026}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \paragraph{Source.}
 Let $H$ be a positive semidefinite chain Hamiltonian on $L$ sites with identity
@@ -188,10 +188,8 @@ the root is $3/200$-close to $G$ in chain coordinates, so the literal
 refinement of that root and its Ritz extraction give a subspace of dimension
 $r=\dim G$, mutually $\eta/2$-close to $G$, consisting of matrix product
 states of bond dimension polynomial in $L$, $\dim G$, $1/\eta$, and
-$1/\sqrt{\beta}$. The formal statements are
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
-and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}.
+$1/\sqrt{\beta}$. The formal statement is
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}.
 
 \paragraph{Printed iteration count and sharp Ritz-closeness obstruction.}
 For any target closeness $\delta\in(0,1/2]$, ground energy $E_0\ge 0$, and
@@ -249,8 +247,13 @@ $\rho=\eta\gamma/(2A+\eta\gamma)$ (with $A=\|H\|-E_0$, giving
 $A\rho/(1-\rho)=\eta\gamma/2$) rather than $\delta=\eta$, which is why the
 Ritz-output theorems use $n=\lceil(4/c)\log(1/\rho)\rceil+1$
 while~(\ref{eq:alvv16_ffg_printed_steps}) gives $\delta$-closeness for every
-$\delta\in(0,1/2]$. Identification with literal soft Generate and any
-running-time claim remain open.
+$\delta\in(0,1/2]$.
+
+The corrected recurrence is used in the algorithm whose node families are the
+soft-truncated matrix product operators of the source's \textsc{Generate}, with
+the affine filter and trimming of Figure~\texttt{fig:algo1}
+(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec}). Its cost
+is the subject of \path{alvv16_cost_model.tex}.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

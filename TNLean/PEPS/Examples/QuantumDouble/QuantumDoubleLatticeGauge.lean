@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Pi.Lemmas
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coherent color changes on the full periodic quantum-double lattice
@@ -28,7 +28,7 @@ open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "E" => Edge (torusGraph width height)
@@ -157,7 +157,7 @@ def quantumDoubleKLatticePlaquetteHolonomy
   (x (v.1, v.2 + 1)).2.1 * (x v).1 *
     (x (v.1 + 1, v.2)).2.2.2 * (x (v.1 + 1, v.2 + 1)).2.2.1
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
+omit [Fact (2 < width)] [Fact (2 < height)] in
 /-- The lattice hole has exactly the previously fixed four-block orientation,
 including when its four blocks cross a periodic seam. -/
 theorem quantumDoubleKLatticePlaquetteHolonomy_eq

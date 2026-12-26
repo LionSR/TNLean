@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Schwarz.RussoDye
-public import QICLean.Kraus.MixedMap.SpectralRadius
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Exact overlaps of the finite uncle trial with pure ground sectors
@@ -404,27 +404,46 @@ theorem uncleWallMixedMap_right_norm_le_mul
           (by positivity)) (mul_le_mul_of_nonneg_left (hS X) hK.le)
       _ = _ := by push_cast; ring
 
-private theorem exists_trace_norm_bound (u v : ℕ) :
-    ∃ K : ℝ, 0 < K ∧ ∀ (T : Module.End ℂ (Matrix (Fin u) (Fin v) ℂ))
-      (D : ℝ), 0 ≤ D → (∀ X, ‖T X‖ ≤ D * ‖X‖) →
-        ‖LinearMap.trace ℂ (Matrix (Fin u) (Fin v) ℂ) T‖ ≤ K * D := by
-  let e : Module.End ℂ (Matrix (Fin u) (Fin v) ℂ) ≃ₐ[ℂ]
-      (Matrix (Fin u) (Fin v) ℂ →L[ℂ] Matrix (Fin u) (Fin v) ℂ) :=
-    Module.End.toContinuousLinearMap (Matrix (Fin u) (Fin v) ℂ)
-  let tr : (Matrix (Fin u) (Fin v) ℂ →L[ℂ] Matrix (Fin u) (Fin v) ℂ) →L[ℂ] ℂ :=
-    LinearMap.toContinuousLinearMap
-    ((LinearMap.trace ℂ (Matrix (Fin u) (Fin v) ℂ)).comp e.symm.toLinearMap)
-  refine ⟨‖tr‖ + 1, by positivity, fun T D hD hT ↦ ?_⟩
-  have hnorm : ‖e T‖ ≤ D := ContinuousLinearMap.opNorm_le_bound _ hD hT
+omit [DecidableEq α] in
+/-- The trace of the ordered contraction against the sector of `A`, with walls moving over `m`
+sites, decays geometrically in the length `q` of the interval carrying the other sector.
+Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
+private theorem norm_trace_uncleWallMixedMap_le
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
+    (hA : Kraus.mapLM A 1 = 1) (hSpect : Kraus.mixedMapSpectralRadius B A < 1) :
+    ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ p q m : ℕ,
+      ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
+        ((Kraus.mixedMapLM A A ^ p).comp ((uncleWallMixedMap A B R A m).comp
+          ((Kraus.mixedMapLM B A ^ q).comp (uncleWallMixedMap B A L A m))))‖ ≤
+        C * (m : ℝ) ^ 2 * r ^ q := by
+  obtain ⟨CR, hCR, hR⟩ := uncleWallMixedMap_left_norm_le_mul A B R hA hSpect
+  obtain ⟨CL, hCL, hL⟩ := uncleWallMixedMap_right_norm_le_mul B A L hA hSpect
+  obtain ⟨K, r, hK, hr, hr1, hpow⟩ := mixed_pow_norm_le_geometric B A hSpect
+  refine ⟨(a : ℝ) ^ 2 * (CR * K * CL) + 1, r, by positivity, hr, hr1, fun p q m ↦ ?_⟩
+  refine (norm_linearMap_trace_le _ (CR * K * CL * (m : ℝ) ^ 2 * r ^ q) fun X ↦ ?_).trans ?_
+  · rw [Kraus.mixedMapLM_self]
+    calc
+      _ ≤ CR * m * ‖(Kraus.mixedMapLM B A ^ q) (uncleWallMixedMap B A L A m X)‖ :=
+        (norm_mapLM_pow_apply_le_of_mapLM_one A hA p _).trans (hR _ _)
+      _ ≤ CR * m * (K * r ^ q * (CL * m * ‖X‖)) := by
+        gcongr
+        exact (hpow _ _).trans (by gcongr; exact hL _ _)
+      _ = _ := by ring
+  · have h : 0 ≤ (m : ℝ) ^ 2 * r ^ q := by positivity
+    linarith
+
+private theorem mul_succ_sq_mul_pow_le {C r : ℝ} (hC : 0 < C) (hr : 0 < r) (hr1 : r < 1)
+    {N q : ℕ} (hN : 0 < N) (hq : N ≤ q) :
+    C * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ q ≤ 4 * C * (N : ℝ) ^ 2 * r ^ N := by
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have h : ((N + 1 : ℕ) : ℝ) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by push_cast; nlinarith only [hN']
   calc
-    _ = ‖tr (e T)‖ := by
-      change ‖LinearMap.trace ℂ (Matrix (Fin u) (Fin v) ℂ) T‖ =
-        ‖LinearMap.trace ℂ (Matrix (Fin u) (Fin v) ℂ) (e.symm (e T))‖
-      rw [e.symm_apply_apply]
-    _ ≤ ‖tr‖ * ‖e T‖ := tr.le_opNorm _
-    _ ≤ (‖tr‖ + 1) * D :=
-      (mul_le_mul_of_nonneg_left hnorm (norm_nonneg tr)).trans
-        (mul_le_mul_of_nonneg_right (by linarith) hD)
+    _ ≤ C * (4 * (N : ℝ) ^ 2) * r ^ N := by
+      exact mul_le_mul (mul_le_mul_of_nonneg_left h hC.le)
+        (pow_le_pow_of_le_one hr.le hr1.le hq) (pow_pos hr q).le (by positivity)
+    _ = _ := by ring
 
 omit [DecidableEq α] in
 /-- Against the A ground sector the source overlap has a polynomial
@@ -440,53 +459,15 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul
       ‖⟪mpvState A (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * (N : ℝ) ^ 2 * r ^ N := by
-  classical
-  obtain ⟨CR, hCR, hR⟩ := uncleWallMixedMap_left_norm_le_mul A B R hA hSpect
-  obtain ⟨CL, hCL, hL⟩ := uncleWallMixedMap_right_norm_le_mul B A L hA hSpect
-  obtain ⟨K, r, hK, hr, hr1, hpow⟩ := mixed_pow_norm_le_geometric B A hSpect
-  obtain ⟨T, hT, htrace⟩ := exists_trace_norm_bound a a
-  refine ⟨4 * T * CR * K * CL, r, by positivity, hr, hr1, ?_⟩
-  intro N hN
+  obtain ⟨C, r, hC, hr, hr1, h⟩ := norm_trace_uncleWallMixedMap_le A B R L hA hSpect
+  refine ⟨4 * C, r, by positivity, hr, hr1, fun N hN ↦ ?_⟩
   rw [inner_mpvState_uncleTwoWallTrialSource_eq_trace A B R L A N hN]
-  have hsep : r ^ (2 * N - 1) ≤ r ^ N :=
-    pow_le_pow_of_le_one hr.le hr1.le (by omega)
-  have hTotal (X : Matrix (Fin a) (Fin a) ℂ) :
-      ‖uncleTwoWallMixedTransfer A B R L A (2 * N) (N + 1) (2 * N - 1)
-        (N + 1) 0 X‖ ≤ (CR * K * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) * ‖X‖ := by
-    change ‖((Kraus.mixedMapLM A A) ^ (2 * N))
-      (uncleWallMixedMap A B R A (N + 1)
-        (((Kraus.mixedMapLM B A) ^ (2 * N - 1))
-          (uncleWallMixedMap B A L A (N + 1)
-            (((Kraus.mixedMapLM A A) ^ 0) X))))‖ ≤ _
-    simp only [Kraus.mixedMapLM_self, pow_zero, one_apply_eq_self]
-    calc
-      _ ≤ ‖uncleWallMixedMap A B R A (N + 1)
-          (((Kraus.mixedMapLM B A) ^ (2 * N - 1))
-            (uncleWallMixedMap B A L A (N + 1) X))‖ :=
-        norm_mapLM_pow_apply_le_of_mapLM_one A hA (2 * N) _
-      _ ≤ CR * ((N + 1 : ℕ) : ℝ) * ‖((Kraus.mixedMapLM B A) ^ (2 * N - 1))
-          (uncleWallMixedMap B A L A (N + 1) X)‖ := hR _ _
-      _ ≤ CR * ((N + 1 : ℕ) : ℝ) * (K * r ^ (2 * N - 1) *
-          ‖uncleWallMixedMap B A L A (N + 1) X‖) :=
-        mul_le_mul_of_nonneg_left (hpow _ _) (by positivity)
-      _ ≤ CR * ((N + 1 : ℕ) : ℝ) * (K * r ^ N * (CL * ((N + 1 : ℕ) : ℝ) * ‖X‖)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul
-          (mul_le_mul_of_nonneg_left hsep hK.le) (hL _ _)
-          (norm_nonneg _) (by positivity)) (by positivity)
-      _ = _ := by push_cast; ring
-  have hmain := htrace _ _ (by positivity) hTotal
-  have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast (Nat.succ_le_iff.mpr hN)
-  calc
-    _ ≤ T * (CR * K * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) := hmain
-    _ ≤ (4 * T * CR * K * CL) * (N : ℝ) ^ 2 * r ^ N := by
-      push_cast
-      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith only [hNreal]
-      linarith only [mul_le_mul_of_nonneg_left hsquare
-        (show 0 ≤ T * CR * K * CL * r ^ N by positivity)]
+  exact (h (2 * N) (2 * N - 1) (N + 1)).trans (mul_succ_sq_mul_pow_le hC hr hr1 hN (by omega))
 
 omit [DecidableEq α] in
 /-- Against the B ground sector it is the joined exterior A interval,
-of exact length 2N, that supplies geometric damping. Source:
+of exact length 2N, that supplies geometric damping. By cyclicity of the trace this is the
+preceding estimate with the two sectors and the two walls exchanged. Source:
 arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
 theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -497,76 +478,28 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul
       ‖⟪mpvState B (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * (N : ℝ) ^ 2 * r ^ N := by
-  classical
-  obtain ⟨CR, hCR, hR⟩ := uncleWallMixedMap_right_norm_le_mul A B R hB hSpect
-  obtain ⟨CL, hCL, hL⟩ := uncleWallMixedMap_left_norm_le_mul B A L hB hSpect
-  obtain ⟨K, r, hK, hr, hr1, hpow⟩ := mixed_pow_norm_le_geometric A B hSpect
-  obtain ⟨T, hT, htrace⟩ := exists_trace_norm_bound a b
-  refine ⟨4 * T * K * CR * CL, r, by positivity, hr, hr1, ?_⟩
-  intro N hN
+  obtain ⟨C, r, hC, hr, hr1, h⟩ := norm_trace_uncleWallMixedMap_le B A L R hB hSpect
+  refine ⟨4 * C, r, by positivity, hr, hr1, fun N hN ↦ ?_⟩
   rw [inner_mpvState_uncleTwoWallTrialSource_eq_trace A B R L B N hN]
-  have hsep : r ^ (2 * N) ≤ r ^ N :=
-    pow_le_pow_of_le_one hr.le hr1.le (by omega)
-  have hTotal (X : Matrix (Fin a) (Fin b) ℂ) :
-      ‖uncleTwoWallMixedTransfer A B R L B (2 * N) (N + 1) (2 * N - 1)
-        (N + 1) 0 X‖ ≤ (K * CR * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) * ‖X‖ := by
-    change ‖((Kraus.mixedMapLM A B) ^ (2 * N))
-      (uncleWallMixedMap A B R B (N + 1)
-        (((Kraus.mixedMapLM B B) ^ (2 * N - 1))
-          (uncleWallMixedMap B A L B (N + 1)
-            (((Kraus.mixedMapLM A B) ^ 0) X))))‖ ≤ _
-    simp only [Kraus.mixedMapLM_self, pow_zero, one_apply_eq_self]
-    calc
-      _ ≤ K * r ^ (2 * N) * ‖uncleWallMixedMap A B R B (N + 1)
-          (((Kraus.mapLM B) ^ (2 * N - 1))
-            (uncleWallMixedMap B A L B (N + 1) X))‖ := hpow _ _
-      _ ≤ K * r ^ N * (CR * ((N + 1 : ℕ) : ℝ) * ‖((Kraus.mapLM B) ^ (2 * N - 1))
-          (uncleWallMixedMap B A L B (N + 1) X)‖) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hsep hK.le) (hR _ _)
-          (norm_nonneg _) (by positivity)
-      _ ≤ K * r ^ N * (CR * ((N + 1 : ℕ) : ℝ) * ‖uncleWallMixedMap B A L B (N + 1) X‖) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-          (norm_mapLM_pow_apply_le_of_mapLM_one B hB (2 * N - 1) _) (by positivity)) (by positivity)
-      _ ≤ K * r ^ N * (CR * ((N + 1 : ℕ) : ℝ) * (CL * ((N + 1 : ℕ) : ℝ) * ‖X‖)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hL _ _) (by positivity))
-          (by positivity)
-      _ = _ := by push_cast; ring
-  have hmain := htrace _ _ (by positivity) hTotal
-  have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast (Nat.succ_le_iff.mpr hN)
-  calc
-    _ ≤ T * (K * CR * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) := hmain
-    _ ≤ (4 * T * K * CR * CL) * (N : ℝ) ^ 2 * r ^ N := by
-      push_cast
-      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith only [hNreal]
-      linarith only [mul_le_mul_of_nonneg_left hsquare
-        (show 0 ≤ T * K * CR * CL * r ^ N by positivity)]
+  have hcyc := LinearMap.trace_comp_comm' (R := ℂ)
+    ((Kraus.mixedMapLM A B ^ (2 * N)).comp (uncleWallMixedMap A B R B (N + 1)))
+    ((Kraus.mixedMapLM B B ^ (2 * N - 1)).comp (uncleWallMixedMap B A L B (N + 1)))
+  exact (congrArg norm hcyc.symm).trans_le ((h (2 * N - 1) (2 * N) (N + 1)).trans
+    (mul_succ_sq_mul_pow_le hC hr hr1 hN (by omega)))
 
 private theorem absorb_quadratic_geometric {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
     ∃ D z : ℝ, 0 < D ∧ 0 < z ∧ z < 1 ∧ ∀ n : ℕ,
       (n : ℝ) ^ 2 * r ^ n ≤ D * z ^ n := by
-  let z := (r + 1) / 2
-  have hz : 0 < z := by dsimp [z]; linarith
-  have hrz : r < z := by dsimp [z]; linarith
-  have hz1 : z < 1 := by dsimp [z]; linarith
-  have hratio : ‖r / z‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_pos (div_pos hr hz)]
-    exact (div_lt_one hz).mpr hrz
-  have hsum := summable_norm_pow_mul_geometric_of_norm_lt_one 2 hratio
-  let D := (∑' n : ℕ, ‖(n : ℝ) ^ 2 * (r / z) ^ n‖) + 1
-  have hD : 0 < D := by
-    dsimp [D]
-    exact add_pos_of_nonneg_of_pos (tsum_nonneg fun _ ↦ abs_nonneg _) zero_lt_one
-  refine ⟨D, z, hD, hz, hz1, fun n ↦ ?_⟩
-  have hterm : (n : ℝ) ^ 2 * (r / z) ^ n ≤ D := by
-    have hle := hsum.le_tsum n (fun _ _ ↦ abs_nonneg _)
-    have hn : 0 ≤ (n : ℝ) ^ 2 * (r / z) ^ n := by positivity
-    rw [Real.norm_eq_abs, abs_of_nonneg hn] at hle
-    exact hle.trans (by dsimp [D]; linarith)
-  calc
-    (n : ℝ) ^ 2 * r ^ n = ((n : ℝ) ^ 2 * (r / z) ^ n) * z ^ n := by
-      symm
-      rw [mul_assoc, ← mul_pow, div_mul_cancel₀ _ hz.ne']
-    _ ≤ D * z ^ n := mul_le_mul_of_nonneg_right hterm (pow_nonneg hz.le n)
+  obtain ⟨z, hrz, hz1⟩ := exists_between hr1
+  have hz : 0 < z := hr.trans hrz
+  obtain ⟨D, hD⟩ := (Metric.isBounded_range_of_tendsto _
+    (tendsto_pow_const_mul_const_pow_of_lt_one 2 (div_nonneg hr.le hz.le)
+      ((div_lt_one hz).mpr hrz))).exists_norm_le
+  refine ⟨max D 1, z, by positivity, hz, hz1, fun n ↦ ?_⟩
+  have h : (n : ℝ) ^ 2 * (r / z) ^ n ≤ max D 1 :=
+    (Real.le_norm_self _).trans ((hD _ ⟨n, rfl⟩).trans (le_max_left D 1))
+  rw [div_pow, ← mul_div_assoc, div_le_iff₀ (pow_pos hz n)] at h
+  exact h
 
 omit [DecidableEq α] in
 /-- The overlap with the A periodic ground sector decays at a strict

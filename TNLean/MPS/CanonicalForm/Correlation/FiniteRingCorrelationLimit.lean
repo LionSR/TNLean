@@ -5,16 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 
 /-!
 # Passing actual finite-ring correlations to limiting contractions
 
-Block injectivity and trace preservation give pointwise primitivity. Thus
-the complementary transfer powers tend to zero, and the existing exact
-finite-ring contraction formula tends to the actual limiting connected
-correlator. No common transfer rate is used for this passage.
+Block injectivity and trace preservation give pointwise primitivity, so the
+transfer eigenvalues other than one have modulus at most some `s < 1`. For
+`s < r < 1` the connected correlator with return interval `n` differs from its
+limiting contraction by at most `C r^n`. The rate depends on the tensor.
 
 An eventual finite-ring correlation bound therefore bounds the limiting
 contraction. The existing eigenvalue observables then transfer any common
@@ -49,80 +51,18 @@ theorem tendsto_mpvConnectedCorrelator_limitCorrelator [NeZero D]
     (X Y : Matrix (Cfg d L) (Cfg d L) ℂ) {t : ℕ} (ht : 1 ≤ t) :
     Tendsto (fun n : ℕ ↦ mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y)
       atTop (nhds (limitCorrelator A ρ (by rw [hρtr]; exact one_ne_zero) L X Y t)) := by
-  classical
-  have htr : Matrix.trace ρ ≠ 0 := by rw [hρtr]; exact one_ne_zero
-  let E := Kraus.mapLM A
-  let T := E - fixedPointProj ρ htr
-  let V := Matrix (Fin D) (Fin D) ℂ
-  let Φ : Module.End ℂ V ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  have hNormal : Kraus.IsNormal A := ⟨L, hL0, hL⟩
-  have hPer : IsPrimitive (Kraus.mapLM A) :=
-    isPrimitive_transferMap_of_isNormal A hA hNormal
-  have hIrr : IsIrreducibleMap (Kraus.mapLM A) :=
-    isIrreducibleMap_transferMap_of_isNormal A hNormal
-  have hChannel : IsChannel E := Kraus.isChannel_mapLM A hA
-  obtain ⟨_, hgap⟩ := spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-    E hChannel hIrr hPer ρ hρ.posSemidef
-      (fun h ↦ htr (by rw [h, Matrix.trace_zero])) hρfix
-  have hpow : Tendsto (fun n : ℕ ↦ (Φ T) ^ n) atTop (nhds 0) :=
-    pow_tendsto_zero_of_spectralRadius_lt_one _ hgap
-  let tr : (V →L[ℂ] V) →L[ℂ] ℂ := LinearMap.toContinuousLinearMap
-    ((LinearMap.trace ℂ V).comp Φ.symm.toLinearMap)
-  have hTraceEq (F : Module.End ℂ V) (n : ℕ) :
-      tr (Φ F * (Φ T) ^ n) = LinearMap.trace ℂ V (F * T ^ n) := by
-    change LinearMap.trace ℂ V (Φ.symm (Φ F * (Φ T) ^ n)) = _
-    rw [← map_pow, ← map_mul, Φ.symm_apply_apply]
-  have hTrace (F : Module.End ℂ V) :
-      Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (F * T ^ n)) atTop (nhds 0) := by
-    have hprod := (tendsto_const_nhds (x := Φ F)).mul hpow
-    have h := (tr.continuous.tendsto (Φ F * 0)).comp hprod
-    simpa only [Function.comp_def, hTraceEq, mul_zero, map_zero] using h
-  have hTraceAdd (F : Module.End ℂ V) (k : ℕ) :
-      Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (F * T ^ (k + n))) atTop (nhds 0) := by
-    simpa only [pow_add, mul_assoc] using hTrace (F * T ^ k)
-  let EX := physicalObservableTransfer A L X
-  let EY := physicalObservableTransfer A L Y
-  let α := Matrix.trace (EX ρ)
-  let β := Matrix.trace (EY ρ)
-  let g := limitCorrelator A ρ htr L X Y t
-  have hZerr : Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (T ^ (L + t + L + n)))
-      atTop (nhds 0) := by
-    simpa only [one_mul] using hTraceAdd 1 (L + t + L)
-  have hXYerr := hTrace (EX * E ^ t * EY)
-  have hXerr : Tendsto
-      (fun n : ℕ ↦ LinearMap.trace ℂ V (EX * T ^ (t + (L + n)))) atTop (nhds 0) := by
-    simpa only [Nat.add_assoc] using hTraceAdd EX (t + L)
-  have hYerr : Tendsto
-      (fun n : ℕ ↦ LinearMap.trace ℂ V (EY * T ^ (n + (L + t)))) atTop (nhds 0) := by
-    simpa only [Nat.add_comm] using hTraceAdd EY (L + t)
-  have hZlim : Tendsto (fun n : ℕ ↦ 1 + LinearMap.trace ℂ V (T ^ (L + t + L + n)))
-      atTop (nhds (1 : ℂ)) := by
-    simpa only [add_zero] using (tendsto_const_nhds (x := (1 : ℂ))).add hZerr
-  have hXYlim : Tendsto
-      (fun n : ℕ ↦ α * β + g + LinearMap.trace ℂ V ((EX * E ^ t * EY) * T ^ n))
-      atTop (nhds (α * β + g)) := by
-    simpa only [add_zero] using (tendsto_const_nhds (x := α * β + g)).add hXYerr
-  have hXlim : Tendsto
-      (fun n : ℕ ↦ α + LinearMap.trace ℂ V (EX * T ^ (t + (L + n))))
-      atTop (nhds α) := by
-    simpa only [add_zero] using (tendsto_const_nhds (x := α)).add hXerr
-  have hYlim : Tendsto
-      (fun n : ℕ ↦ β + LinearMap.trace ℂ V (EY * T ^ (n + (L + t))))
-      atTop (nhds β) := by
-    simpa only [add_zero] using (tendsto_const_nhds (x := β)).add hYerr
-  have hlim := (hXYlim.div hZlim one_ne_zero).sub
-    ((hXlim.div hZlim one_ne_zero).mul (hYlim.div hZlim one_ne_zero))
-  have hlim' : Tendsto (fun n : ℕ ↦
-      (α * β + g + LinearMap.trace ℂ V ((EX * E ^ t * EY) * T ^ n)) /
-          (1 + LinearMap.trace ℂ V (T ^ (L + t + L + n))) -
-        (α + LinearMap.trace ℂ V (EX * T ^ (t + (L + n)))) /
-          (1 + LinearMap.trace ℂ V (T ^ (L + t + L + n))) *
-        ((β + LinearMap.trace ℂ V (EY * T ^ (n + (L + t)))) /
-          (1 + LinearMap.trace ℂ V (T ^ (L + t + L + n))))) atTop (nhds g) := by
-    simpa only [Pi.div_apply, div_one, add_sub_cancel_left] using hlim
-  apply hlim'.congr'
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  exact (mpvConnectedCorrelator_eq_of_compl hA hρfix hρtr htr X Y ht hn).symm
+  obtain ⟨s, hs0, hs1, hs⟩ := exists_eigenvalue_norm_le_of_isNormal A ⟨L, hL0, hL⟩ hA
+  have hs' : ‖(s : ℂ)‖ = s := by rw [Complex.norm_real, Real.norm_of_nonneg hs0.le]
+  obtain ⟨r, hsr, hr1⟩ := exists_between hs1
+  obtain ⟨C, -, hC⟩ := exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le hL0 hL hA hρ
+    hρfix hρtr (by rw [hρtr]; exact one_ne_zero) (lam₂ := s)
+    (fun μ hμ hne ↦ (hs μ hμ hne).trans_eq hs'.symm) (hs'.trans_lt hsr) hr1.le
+    (M := max ‖Matrix.toEuclideanCLM (n := Cfg d L) (𝕜 := ℂ) X‖
+      ‖Matrix.toEuclideanCLM (n := Cfg d L) (𝕜 := ℂ) Y‖) (by positivity)
+  refine tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _)
+    ((eventually_ge_atTop 1).mono fun n hn ↦
+      (hC L X Y (le_max_left _ _) (le_max_right _ _) t n ht hn).2) ?_)
+  simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (hs0.trans hsr).le hr1).const_mul C
 
 /-- An eventual bound on the actual finite-ring correlators survives the
 thermodynamic limit. The convergence is derived from block injectivity,

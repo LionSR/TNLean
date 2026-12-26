@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ordered factors in adaptive QR
@@ -46,7 +47,6 @@ theorem norm_upperTriangular_sub_one_le {q : ℕ} (R : Matrix (Fin q) (Fin q) �
     ‖R - 1‖ ≤ (q : ℝ) * (2 + 4 * (q : ℝ)) ^ q * γ := by
   let C := (2 : ℝ) + 4 * (q : ℝ)
   have hC : 1 ≤ C := by
-    have := Nat.cast_nonneg (α := ℝ) q
     dsimp [C]
     linarith
   have hentries (m : ℕ) (i j : Fin q) (hi : i.val = m) : ‖(R - 1) i j‖ ≤ C ^ (m + 1) * γ := by

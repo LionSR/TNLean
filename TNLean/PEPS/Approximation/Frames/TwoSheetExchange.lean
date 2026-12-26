@@ -6,7 +6,15 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.Approximation.EncodedFrame
+public import QICLean.ManyBody.Sites.PairSwapPermutation
+import TNLean.PEPS.Approximation.PatchRewrite
+import TNLean.PEPS.Approximation.SheetSplitting
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exchanging assignments between two sheets
@@ -428,7 +436,7 @@ theorem norm_exchangeOp_le_one
     (σ : SplittingData (fun _ : ι ↦ Fin q) (X.tSet P) (X.tSet P ∪ X.eSet P)) :
     ‖X.exchangeOp P σ‖ ≤ 1 :=
   l2_opNorm_mul_le_one _ _ ((norm_liftTags_le _).trans (l2_opNorm_mul_le_one _ _
-    (norm_configBufferCorrection_le_one _ σ) ((l2_opNorm_reindex_equiv _ _).trans_le
+    (norm_configBufferCorrection_le_one _ σ) ((l2_opNorm_reindex _ _ _).trans_le
       (ManyBody.norm_pairSwapOp_le_one _)))) X.norm_rename_le_one
 
 /-- The corrections `D_U` and `F_A` commute with the raw parts of the encoders after the
@@ -493,7 +501,7 @@ theorem configBufferCorrection_mul_pairSwapOp
     submatrix_mul_equiv, bufferCorrection_mul_tSwap]
 
 /-- **The exact map (`eq:exchange-exact-map`).** `C K_in = K_out D_U F_T`, and
-`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}` (`configBufferCorrection_mul_pairSwapOp`).
+`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}`.
 
 Polynomial-PEPS manuscript, proof of Lemma 6.6, `05-frames.tex`, lines 512–532. -/
 theorem exchangeOp_mul_encoder [NeZero q]

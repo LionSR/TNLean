@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Dual
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RepresentationTheory.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.LinearAlgebra.Matrix.Dual
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-!
 # Representations in orthonormal coordinates
@@ -167,7 +167,6 @@ theorem toMatrix_leftRegular (g : G) :
   change (MonoidAlgebra.single (g * j) (1 : ℂ)).coeff i =
     if g⁻¹ * i = j then 1 else 0
   simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, inv_mul_eq_iff_eq_mul]
-  simp only [eq_comm]
 
 omit [DecidableEq G] in
 /-- The left regular representation is unitary in its group basis. -/

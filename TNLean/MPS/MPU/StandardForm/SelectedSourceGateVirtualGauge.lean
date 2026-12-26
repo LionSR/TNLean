@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Selected source gates under a virtual unitary gauge
@@ -387,7 +389,9 @@ theorem IsMPUCanonicalFormII.exists_selected_source_gate_unitary_gauges
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   let T := sourceFactors V hV.ρ hV.ρ_posDef
   obtain ⟨W₁, W₂, hX₁, hY₁, hX₂, hY₂⟩ :=
-    hU.exists_selected_source_factor_unitary_gauges hSimpleU z hV hSimpleV
+    exists_source_factor_unitary_gauges_of_virtualSandwich U z S T
+      (hU.sourceFactors_sourceU_isUnitaryBetween hSimpleU _)
+      (hV.sourceFactors_sourceU_isUnitaryBetween hSimpleV _)
   simpa only [sourceFactors_sourceU, sourceFactors_sourceV, S, T, V, er, el] using
     supplied_source_factor_gate_relations S T z er el W₁ W₂
       hX₁ hY₁ hX₂ hY₂

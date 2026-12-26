@@ -5,13 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
 public import TNLean.MPS.Examples.Ising.IsingSectorAction
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Operator.Product.DirectSum
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Examples.Ising.IsingFusionRules
 
 /-!
 # The full three-object Ising bond object
@@ -27,16 +26,15 @@ bond object is not a theorem of that paper.
 
 The periodic operator identity follows from the three existing fusion rules.
 Every nonempty pair-alphabet word is a pair of physical configurations, so
-that identity gives the word-trace identity. The multi-block asymmetric
-compression theorem then provides the four-block compression, with
+that identity gives the word-trace identity. The fusion tensors of the three
+rules give the four-block compression explicitly, with zero remainder and
 `40 = 4 + 4 + 3 + 3 + 26`.
 
-**Scope restriction (sitewise bond-object calculation):** these results concern
-`Θ₃ ⋆ (√2 Aσ)` of bond dimension forty, not the full round-45B boundary
-tensors of bond dimensions forty-eight and sixty-four. The distinction and
-the remaining full-tensor proof are recorded in
-`docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`. No vanishing-remainder
-claim is made for the compression chosen here.
+These results concern the local product `Θ₃ ⋆ (√2 Aσ)` of bond dimension forty.
+The full boundary tensors, of bond dimensions forty-eight and sixty-four, are
+the subject of `TNLean/MPS/Examples/Ising/IsingBoundaryTensor.lean`; the
+distinction is explained in
+`docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`.
 
 ## References
 
@@ -56,13 +54,13 @@ open scoped Matrix Kronecker
 
 namespace IsingTwist
 
-open MPSTensor
+open MPSTensor Zsqrtd
 
 /-- The three weighted summands in the bond ordering of data file §1.4. -/
 theorem thetaThree_eq_directSum : thetaThree = MPOTensor.directSum ((5 : ℂ) • isingOne)
     (MPOTensor.directSum ((3 : ℂ) • isingPsi) ((Real.sqrt 2 : ℂ) • isingSigma)) := by
   ext ⟨h, h'⟩ i j
-  simp only [thetaThree, thetaThreeZ, complexOfZsqrt2_apply, MPOTensor.directSum,
+  simp only [thetaThree, thetaThreeZ, Matrix.complexOfRing_apply, MPOTensor.directSum,
     Matrix.submatrix_apply, Equiv.trans_apply, Equiv.sumCongr_apply,
     Pi.smul_apply]
   rcases (finSumFinEquiv (m := 3) (n := 7)).symm i with a | a <;>
@@ -119,54 +117,94 @@ noncomputable def isingThreeTargets : (s : Fin 4) → MPOTensor 10 (isingThreeBl
   | 2 => (2 * (Real.sqrt 2 : ℂ)) • isingOne
   | 3 => (2 * (Real.sqrt 2 : ℂ)) • isingPsi
 
-/-- Four-block asymmetric compression of the full bond-object product.
-This applies the P5 note, Theorem 7.7, to the word identity of data file §1.4. -/
-theorem isingBondObjectThree_compression_exists :
-    Nonempty (MultiBlockCompression isingBondObjectThree Finset.univ isingThreeTargets) := by
-  have hsmul : ∀ {D : ℕ} {c : ℂ} (A : MPOTensor 10 D), c ≠ 0 → Kraus.IsNormal A →
-      Kraus.IsNormal (c • A) := fun A hc hA => (isNormal_smul_iff hc A).2 hA
-  have hsqrt : (2 * (Real.sqrt 2 : ℂ)) ≠ 0 :=
-    mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.2 (Real.sqrt_ne_zero'.2 (by norm_num)))
-  have hnormal : ∀ s, Kraus.IsNormal (isingThreeTargets s) := by
-    intro s
-    fin_cases s <;> dsimp [isingThreeTargets]
-    · exact hsmul _ (by norm_num) isingSigma_isNormal
-    · exact hsmul _ (by norm_num) isingSigma_isNormal
-    · exact hsmul _ hsqrt isingOne_isNormal
-    · exact hsmul _ hsqrt isingPsi_isNormal
-  have htr : ∀ w : List (Fin 10 × Fin 10), w ≠ [] →
-      Matrix.trace (Kraus.evalWord isingBondObjectThree w) =
-        ∑ s ∈ Finset.univ, Matrix.trace (Kraus.evalWord (isingThreeTargets s) w) := by
-    intro w hw
-    have hscale {D : ℕ} (c : ℂ) (A : MPOTensor 10 D) :
-        Matrix.trace (Kraus.evalWord (c • A) w) =
-          c ^ w.length * Matrix.trace (Kraus.evalWord A w) := by
-      rw [show c • A = (fun i => c • A i) from rfl,
-        Kraus.evalWord_smul, Matrix.trace_smul, smul_eq_mul]
-    rw [isingBondObjectThree_trace_evalWord w hw]
-    simp only [isingThreeTargets, Fin.sum_univ_succ, Fin.isValue,
-      Fin.succ, Nat.reduceAdd, Fin.coe_ofNat_eq_mod, Nat.zero_mod, Fin.mk_one,
-      Fin.reduceFinMk, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-    dsimp +instances [isingThreeBlockDim]
-    rw [hscale 5 isingSigma, hscale 3 isingSigma,
-      hscale (2 * (Real.sqrt 2 : ℂ)) isingOne,
-      hscale (2 * (Real.sqrt 2 : ℂ)) isingPsi]
-    ring
-  exact exists_multiBlockCompression_of_isNormal Finset.univ isingThreeTargets
-    (fun s _ => hnormal s) (fun s _ => by fin_cases s <;> decide) isingBondObjectThree htr
+/-- The letters of the four targets as lists of scaled matrix units over `ℤ[√2]`. -/
+def isingThreeTargetUnits : (s : Fin 4) → Fin 10 × Fin 10 →
+    List (ℤ√2 × Fin (isingThreeBlockDim s) × Fin (isingThreeBlockDim s))
+  | 0, a => Matrix.smulUnits 5 (isingSigmaUnits a)
+  | 1, a => Matrix.smulUnits 3 (isingSigmaUnits a)
+  | 2, a => Matrix.smulUnits (2 * sqrtd) (isingOneUnits a)
+  | 3, a => Matrix.smulUnits (2 * sqrtd) (isingPsiUnits a)
 
-/-- A four-block compression supplied by the asymmetric compression theorem. -/
-noncomputable def isingThreeCompression :
+theorem isingThreeTargets_eq_ofUnits (s : Fin 4) (a : Fin 10 × Fin 10) :
+    isingThreeTargets s a = complexOfZsqrt2 (Matrix.ofUnits (isingThreeTargetUnits s a)) := by
+  have h : ∀ {D : ℕ} (c : ℤ√2) {c' : ℂ} (A : MPOTensor 10 D) (Au : List (ℤ√2 × Fin D × Fin D)),
+      zsqrt2ToComplex c = c' → A a = complexOfZsqrt2 (Matrix.ofUnits Au) →
+        (c' • A) a = complexOfZsqrt2 (Matrix.ofUnits (Matrix.smulUnits c Au)) :=
+    fun c _ A Au hc hA => by
+      rw [← Matrix.smul_ofUnits]
+      refine .trans ?_ (Matrix.complexOfRing_smul _ _ _).symm
+      rw [show Matrix.complexOfRing _ _ = A a from hA.symm, hc]
+      rfl
+  have h2 : zsqrt2ToComplex (2 * sqrtd) = 2 * (Real.sqrt 2 : ℂ) := by
+    rw [map_mul, zsqrt2ToComplex_sqrtd, map_ofNat]
+  match s with
+  | 0 => exact h 5 _ _ (map_ofNat _ 5) (isingSigma_eq_ofUnits a)
+  | 1 => exact h 3 _ _ (map_ofNat _ 3) (isingSigma_eq_ofUnits a)
+  | 2 => exact h _ _ _ h2 (isingOne_eq_ofUnits a)
+  | 3 => exact h _ _ _ h2 (isingPsi_eq_ofUnits a)
+
+/-- The letters of `Θ₃` as lists of scaled matrix units. -/
+def thetaThreeUnits (a : Fin 10 × Fin 10) : List (ℤ√2 × Fin 10 × Fin 10) :=
+  ((isingOneUnits a).map fun p => (5 * p.1, Fin.castAdd 7 p.2.1, Fin.castAdd 7 p.2.2)) ++
+    ((isingPsiUnits a).map fun p =>
+      (3 * p.1, Fin.natAdd 3 (Fin.castAdd 4 p.2.1), Fin.natAdd 3 (Fin.castAdd 4 p.2.2))) ++
+    (isingSigmaUnits a).map fun p =>
+      (sqrtd * p.1, Fin.natAdd 3 (Fin.natAdd 3 p.2.1), Fin.natAdd 3 (Fin.natAdd 3 p.2.2))
+
+theorem thetaThree_eq_ofUnits (a : Fin 10 × Fin 10) :
+    thetaThree a = complexOfZsqrt2 (Matrix.ofUnits (thetaThreeUnits a)) :=
+  congrArg complexOfZsqrt2 (by revert a; decide +kernel)
+
+/-- The fusion tensors `V_s` into the four channels, in the bond order
+`4 (Θ₃ index) + (P_σ index)`:
+those of `1 ⊗ σ = σ` and `ψ ⊗ σ = σ`, and `√2` times those of `σ ⊗ σ = 1 ⊕ ψ` on the last sixteen
+coordinates (data file §1.4). -/
+def isingThreeFusionUnits : (s : Fin 4) → List (ℤ√2 × Fin 40 × Fin (isingThreeBlockDim s))
+  | 0 => [(1, 8, (0 : Fin 4)), (1, 9, (1 : Fin 4)), (1, 2, (2 : Fin 4)), (1, 7, (3 : Fin 4))]
+  | 1 => [(1, 20, (0 : Fin 4)), (-1, 21, (1 : Fin 4)), (1, 19, (2 : Fin 4)), (1, 14, (3 : Fin 4))]
+  | 2 => [(sqrtd, 32, (0 : Fin 3)), (sqrtd, 37, (1 : Fin 3)), (1, 26, (2 : Fin 3)),
+      (1, 31, (2 : Fin 3))]
+  | 3 => [(sqrtd, 36, (0 : Fin 3)), (sqrtd, 33, (1 : Fin 3)), (1, 26, (2 : Fin 3)),
+      (-1, 31, (2 : Fin 3))]
+
+/-- The explicit four-channel compression of data file §1.4, from the fusion tensors of the three
+fusion rules (arXiv:1511.08090, Appendix D.2): `2 B^a = ∑_s V_s C_s^a W_s` with
+`W_s V_t = 2 δ_{st}`, where `W_s = 2 V_sᵀ` on the two `σ` channels and `W_s = V_sᵀ` on the channels
+`1` and `ψ`. -/
+noncomputable def isingThreeSplitCompression :
     MultiBlockCompression isingBondObjectThree Finset.univ isingThreeTargets :=
-  Classical.choice isingBondObjectThree_compression_exists
+  .ofUnits zsqrt2ToComplex 26 (by decide) (mulTensorUnits thetaThreeUnits isingSigmaUnits)
+    (mulTensor_eq_ofUnits _ thetaThree_eq_ofUnits isingSigma_eq_ofUnits)
+    isingThreeTargetUnits isingThreeTargets_eq_ofUnits isingThreeFusionUnits
+    (fun s =>
+      Matrix.smulUnits (![2, 2, 1, 1] s) (Matrix.transposeUnits (isingThreeFusionUnits s)))
+    2 (by simp [map_ofNat]) (by decide +kernel) (by decide +kernel)
 
-/-- The active targets occupy fourteen of the forty auxiliary dimensions. -/
-theorem isingBondObjectThree_dim_eq : (40 : ℕ) = 14 + isingThreeCompression.z := by
-  simpa [isingThreeBlockDim, Fin.sum_univ_succ, Fin.succ] using isingThreeCompression.dim_eq
+/-- The explicit four-channel compression has zero remainder (data file §1.4;
+arXiv:1511.08090, Appendix D.2). -/
+theorem isingBondObjectThree_split_remainder : isingThreeSplitCompression.remainder = 0 :=
+  funext fun i => MultiBlockCompression.remainder_ofFusionTensors i
 
 /-- The compression has twenty-six one-dimensional zero diagonal slots. -/
-theorem isingBondObjectThree_z_eq : isingThreeCompression.z = 26 := by
-  have h := isingBondObjectThree_dim_eq
-  omega
+theorem isingBondObjectThree_z_eq : isingThreeSplitCompression.z = 26 := rfl
+
+/-- The active targets occupy fourteen of the forty auxiliary dimensions. -/
+theorem isingBondObjectThree_dim_eq : (40 : ℕ) = 14 + isingThreeSplitCompression.z := rfl
+
+/-- The right inclusion intertwines every letter with its weighted target
+(data file §1.4; arXiv:1511.08090, Appendix D.2). -/
+theorem isingBondObjectThree_mul_right_eq_right_mul (a : Fin 10 × Fin 10)
+    (s : {s : Fin 4 // s ∈ (Finset.univ : Finset (Fin 4))}) :
+    isingBondObjectThree a * isingThreeSplitCompression.right s =
+      isingThreeSplitCompression.right s * isingThreeTargets s.val a :=
+  isingThreeSplitCompression.mul_right_eq_right_mul isingBondObjectThree_split_remainder a s
+
+/-- The left projection intertwines every letter with its weighted target
+(data file §1.4; arXiv:1511.08090, Appendix D.2). -/
+theorem isingBondObjectThree_left_mul_eq_mul_left (a : Fin 10 × Fin 10)
+    (s : {s : Fin 4 // s ∈ (Finset.univ : Finset (Fin 4))}) :
+    isingThreeSplitCompression.left s * isingBondObjectThree a =
+      isingThreeTargets s.val a * isingThreeSplitCompression.left s :=
+  isingThreeSplitCompression.left_mul_eq_mul_left isingBondObjectThree_split_remainder a s
 
 end IsingTwist

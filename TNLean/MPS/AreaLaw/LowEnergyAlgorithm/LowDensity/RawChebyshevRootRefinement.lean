@@ -6,13 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.Spectral.LowEnergy.WindowExtraction
-public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.LowEnergy.WindowExtraction
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup
@@ -305,17 +308,8 @@ theorem rawChebyshev_single_operator_root_closeness
   have hua : u - a = max c₁ (L : ℝ) - c₀ := by dsimp only [a, u]; ring
   rw [hba, hua] at hclose_raw
   have hmap : nativeFullIntervalSpace L q (S0.map Kfull.toLinearMap) =
-      (nativeFullIntervalSpace L q S0).map K.toLinearMap := by
-    ext y
-    simp only [nativeFullIntervalSpace, Submodule.mem_map, LinearEquiv.coe_toLinearMap,
-      LinearIsometryEquiv.coe_toLinearEquiv]
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨fullIntervalEquiv L q x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨Kfull x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
+      (nativeFullIntervalSpace L q S0).map K.toLinearMap :=
+    nativeFullIntervalSpace_filter_image K S0
   refine ⟨p, hdeg, hpa, Submodule.finrank_map_le _ _, ?_⟩
   rw [hmap]
   exact hclose_raw.of_le (rawChebyshev_suppression_le hsep hdelta)
@@ -339,10 +333,26 @@ private theorem raw_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelta : 0 <
         mul_le_mul_of_nonneg_left hroot (by positivity)
     _ = delta / 4 := by dsimp only [xi]; field_simp; ring
 
+private theorem le_ceil_of_scaled_mul_le {r n D L : ℕ} {δ : ℝ} (hδ : δ ≠ 0) (hD : 1 ≤ D)
+    (h : δ ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) * (r : ℝ) ≤ n) :
+    r ≤ ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2⌉₊ := by
+  have hc : (0 : ℝ) < 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
+  have hreal : (r : ℝ) ≤ 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    rw [div_mul_eq_mul_div, div_le_iff₀ hc] at h
+    linarith only [h]
+  exact_mod_cast hreal.trans (Nat.le_ceil _)
+
+private theorem mul_ceil_refined_mono {count D D' L : ℕ} {δ : ℝ} (h : D ≤ D') :
+    count * ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / δ ^ 2⌉₊ ≤
+      count * ⌈256 * (D' : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / δ ^ 2⌉₊ := by
+  have hD : (D : ℝ) ≤ D' := Nat.cast_le.mpr h
+  exact Nat.mul_le_mul_left count (Nat.ceil_mono (by gcongr))
+
 /-- **Bandwidth-uniform raw Chebyshev root refinement and orthonormal Ritz extraction.** One
 universal constant `K > 0`, quantified before `etaLD > 0`, supplies for every `K' ≥ K`, every
 `etaLD > 0`, every positive local dimension `q ≥ 1`, every `0 ≤ c₀ < c₁ ≤ etaLD`, every `count ≥ 1`,
-and every `0 < δ < 1`:
+and every `0 < δ`:
 1. deterministic polynomial and logarithmic bounds on `rawChebyshevRefinedOutputBond` with
    generator count `count` (no `Dδ^(2 aδ)` quasi-polynomial blowup);
 2. for every whole-chain subspace `S0` of dimension at most `count` that is `3/200`-close to
@@ -363,7 +373,7 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       ∀ (c₀ c₁ : ℝ), 0 ≤ c₀ → c₀ < c₁ → c₁ ≤ etaLD →
-      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 →
+      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ →
       let rG := Module.finrank ℂ (G etaLD)
       let rInner := Module.finrank ℂ (G c₀)
       let delta' := ldOutputAccuracy c₀ ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
@@ -385,7 +395,7 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
   classical
   obtain ⟨K, hK, hbasis⟩ := exists_uniform_bandwidth_low_density_orthonormal_mps_basis
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ _hδ1
+  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ
     rG rInner delta' Eref Bref DrefR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hv : 0 < etaLD - c₀ := by linarith only [hsep, hc₁]
@@ -394,8 +404,9 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1))) hδ
   change 0 < delta' at hd0; change delta' < 1 at hd1
   have hrInner : 1 ≤ rInner :=
-    Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hc₀)
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hc₀)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBref, hlogBref⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Eref from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv hq
       (by positivity) (by linarith only [hd1]))
@@ -461,23 +472,10 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
           (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
           ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2⌉₊ := by
       have hbound := hranks j hj k; rw [hxi2] at hbound
-      have hc : (0 : ℝ) < 256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
-      have hreal : (Matrix.schmidtRank (WithLp.ofLp
-          (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-          256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2 := by
-        rw [le_div_iff₀ (by positivity)]
-        have hmul := mul_le_mul_of_nonneg_left hbound hc.le
-        calc _ = (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-              (delta' ^ 2 / (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-                (Matrix.schmidtRank (WithLp.ofLp
-                  (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ)) := by
-              field_simp
-          _ ≤ _ := hmul
-      exact_mod_cast hreal.trans (Nat.le_ceil _)
-    have hDle : (Dref : ℝ) ≤ (DrefR : ℝ) := by
-      exact_mod_cast Nat.mul_le_mul_left (rInner * rG) hB_le
+      exact le_ceil_of_scaled_mul_le hd0.ne' hDref hbound
     have hbond : count * ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2⌉₊ ≤
-        Bout := Nat.mul_le_mul_left count (Nat.ceil_mono (by gcongr))
+        Bout :=
+      mul_ceil_refined_mono (Nat.mul_le_mul_left (rInner * rG) hB_le)
     exact ((isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
       (Nat.mul_le_mul_right _ hn)).mono hbond
   obtain ⟨ψ, hψ, hψmem, hψE⟩ :=

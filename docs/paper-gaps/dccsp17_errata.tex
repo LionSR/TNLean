@@ -1,0 +1,86 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{Errata for ``Irreducible Forms of Matrix Product States''
+  (de las Cuevas--Cirac--Schuch--P\'erez-Garc\'ia)}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+This note lists the small corrections to
+Ref.~\cite{DeLasCuevas2017Irreducible} that have no note of their own, one entry
+for each place. None of them changes a conclusion of the source. Line numbers refer
+to \path{Papers/1708.00029/main.tex}. Four further corrections are recorded
+separately: the peripheral roots of line 451 in
+\path{docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex}, the weights of
+line 729 in \path{docs/paper-gaps/dccsp17_thm41_forward_trace_preservation.tex},
+the phases of line 801 in
+\path{docs/paper-gaps/dccsp17_orbit_phase_wraparound.tex}, and the number of
+right inverses at line 1048 in
+\path{docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex}.
+
+\paragraph{Line 248.}
+The source recalls that the spectral radius $\varrho_j$ of an irreducible block
+is positive. This fails for the block $\tilde A_j^i=0$ of bond dimension one,
+which is irreducible. Such a block contributes nothing at any length $N\geq1$ and
+is dropped, which lowers the bond dimension.
+
+\paragraph{Lines 332 and 625.}
+The matrix $Y$ relating two repeated trace-preserving blocks is said to be
+necessarily unitary. It is a nonzero multiple of a unitary, since $Y$ and $cY$
+define the same similarity. It can be chosen unitary.\footnote{Formal
+declaration: \leanid{MPSTensor.HetRepeatedBlocks.exists_unitaryScalarGaugeEquiv}.}
+
+\paragraph{Line 343.}
+With $U=\sum_u\omega^uP_u$ and $\mathcal E_A^*(P_u)=P_{u+1}$, line 341, one
+obtains
+\begin{align}
+    \mathcal E_A^*(U^l)
+    &=\sum_u\omega^{lu}P_{u+1}
+     =\omega^{-l}U^l,
+    \label{eq:dccsp17_errata_peripheral_sign}
+\end{align}
+not $\omega^lU^l$ as in equation \emph{peripheral}. The set of eigenvalues
+$\{\omega^l\}$ is the same.
+
+\paragraph{Line 406.}
+The fixed points of $\mathcal E_A^m$ are the linear combinations of the matrices
+$P_u\Lambda_AP_u$, and those of its adjoint are the combinations of the $P_u$.
+The source writes the sets $\{P_u\Lambda_AP_u\}_u$ and $\{P_u\}_u$.
+
+\paragraph{Line 421.}
+The source uses $\mathcal E_{C_v}(P_v)=P_v$ to obtain
+$\mathcal E_A^m(U)=e^{i\xi}U$. The map $\mathcal E_{C_v}$ preserves the trace and
+need not be unital, so this identity fails in general; it is the adjoint that
+fixes $P_v$. Its fixed point is $\Lambda_v=P_v\Lambda_AP_v$, line 407. If
+$C_u^{\mathbf i}=e^{i\xi}UC_v^{\mathbf i}U^\dagger$ with $U^\dagger U=P_v$, then
+\begin{align}
+    \mathcal E_A^m(U\Lambda_v)
+    &=\sum_{\mathbf i}C_u^{\mathbf i}U\Lambda_vC_v^{\mathbf i\,\dagger}
+     =e^{i\xi}U\mathcal E_{C_v}(\Lambda_v)
+     =e^{i\xi}U\Lambda_v .
+    \label{eq:dccsp17_errata_offdiagonal_eigenvector}
+\end{align}
+Since $U\Lambda_v=P_uU\Lambda_vP_v\neq0$, the contradiction of the source follows
+with $U\Lambda_v$ in place of $U$.
+
+\paragraph{Line 909.}
+The matrix $E_A=\sum_iA^i\otimes\bar A^i$ is called the Choi matrix of
+$\mathcal E_A$. It is the matrix of the linear map $\mathcal E_A$ in the basis of
+matrix units, and therefore has the spectrum of $\mathcal E_A$, which is what the
+argument uses. The Choi matrix is a reshuffling of $E_A$ with a different
+spectrum in general.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

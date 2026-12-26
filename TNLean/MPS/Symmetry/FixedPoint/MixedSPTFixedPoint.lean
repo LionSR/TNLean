@@ -7,7 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
-public import QICLean.Algebra.Cohomology.ConjugateRegularRepresentation
+public import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
+import QICLean.Algebra.Cohomology.ConjugateRegularRepresentation
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Dimer SPT fixed points with time reversal and reflection
@@ -265,7 +268,7 @@ theorem exists_rephase_of_mixedSptSymmetry [NeZero D]
       (ρ.X g) (ρ.unitary g)
     have hY := Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup
       (ρ'.X g) (ρ'.unitary g)
-    obtain ⟨u, hu⟩ := gauge_unique_up_to_scalar sptFixedPointTensor_isInjective
+    obtain ⟨u, hu⟩ := gauge_unique_up_to_scalar sptFixedPointTensor_isInjective.isNormal
       (X := (ρ.X g)⁻¹) (Y := (ρ'.X g)⁻¹)
       (B := fun i => (ρ.X g : Matrix (Fin D) (Fin D) ℂ)ᴴ *
         sptFixedPointTensor D i * (ρ.X g : Matrix (Fin D) (Fin D) ℂ))

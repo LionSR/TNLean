@@ -5,7 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 
 /-!
 # Admissible blocks

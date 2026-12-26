@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
@@ -66,21 +65,9 @@ theorem flatBlockInclusion_mul_conjTranspose
         (Matrix.blockProjection
           (n := fun t : Fin P.totalCopies ↦ Fin (P.flatDim t))
           (R := ℂ) s) := by
-  let dim := fun t : Fin P.totalCopies ↦ Fin (P.flatDim t)
-  let e : ((t : Fin P.totalCopies) × dim t) ≃ Fin P.totalDim :=
-    finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion dim s
-  change Matrix.reindex e (Equiv.refl _) E *
-      (Matrix.reindex e (Equiv.refl _) E)ᴴ =
-        Matrix.reindex e e (Matrix.blockProjection (n := dim) (R := ℂ) s)
-  rw [Matrix.conjTranspose_reindex]
-  change Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) E *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ =
-        Matrix.reindexLinearEquiv ℂ ℂ e e
-          (Matrix.blockProjection (n := dim) (R := ℂ) s)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) e]
-  rw [Matrix.sigmaBlockInclusion_mul_conjTranspose_eq_blockProjection
-    (n := dim) s]
+  rw [← Matrix.sigmaBlockInclusion_mul_conjTranspose_eq_blockProjection]
+  simp only [flatBlockInclusion, blockInclusion, Matrix.reindex_apply,
+    Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
 
 /-- The flattened block inclusion intertwines the ambient tensor with the
 weighted selected block on the right.
@@ -100,23 +87,8 @@ theorem flatBlockInclusion_conjTranspose_mul_toTensor
     (P : SectorDecomposition α) (s : Fin P.totalCopies) (i : α) :
     (P.flatBlockInclusion s)ᴴ * P.toTensor i =
       (P.flatWeight s • P.flatBasis s i) *
-        (P.flatBlockInclusion s)ᴴ := by
-  let dim := fun t : Fin P.totalCopies ↦ Fin (P.flatDim t)
-  let e : ((t : Fin P.totalCopies) × dim t) ≃ Fin P.totalDim :=
-    finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion dim s
-  let B := fun t : Fin P.totalCopies ↦ P.flatWeight t • P.flatBasis t i
-  change (Matrix.reindex e (Equiv.refl _) E)ᴴ *
-      Matrix.reindex e e (Matrix.blockDiagonal' B) =
-        B s * (Matrix.reindex e (Equiv.refl _) E)ᴴ
-  rw [Matrix.conjTranspose_reindex]
-  change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B) =
-        Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _) (B s) *
-          Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) e e,
-    Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) (Equiv.refl _) e,
-    Matrix.sigmaBlockInclusion_conjTranspose_mul_blockDiagonal']
+        (P.flatBlockInclusion s)ᴴ :=
+  blockInclusion_conjTranspose_mul_toTensorFromBlocks (α := α) P.flatWeight P.flatBasis s i
 
 /-- Compressing the ambient tensor to a flattened sector recovers its exact
 weighted block.

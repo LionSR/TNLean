@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.RegionEntropy
-public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # Information under angular separation
@@ -246,13 +247,9 @@ theorem mutualInformation_le_of_annular_reset {L q : ℕ}
   have hmono (P P' Q Q' : Finset (SquareLatticeVertex L L))
       (hP : P ⊆ P') (hQ : Q ⊆ Q') (hPQ : Disjoint P' Q') :
       ManyBody.regionMutualInformation Ω P Q ≤
-        ManyBody.regionMutualInformation Ω P' Q' := by
-    have hleft := ManyBody.regionMutualInformation_mono_left
-      (fun _ ↦ Fin q) Ω P P' Q hP (hPQ.mono_right hQ)
-    have hright := ManyBody.regionMutualInformation_mono_left
-      (fun _ ↦ Fin q) Ω Q Q' P' hQ hPQ.symm
-    exact hleft.trans (by simpa only [ManyBody.regionMutualInformation,
-      Finset.union_comm, add_comm] using hright)
+        ManyBody.regionMutualInformation Ω P' Q' :=
+    (ManyBody.regionMutualInformation_mono_left _ Ω P P' Q hP (hPQ.mono_right hQ)).trans
+      (ManyBody.regionMutualInformation_mono_right _ Ω hQ hPQ)
   have hsep' (j : ℕ) (hj : j ≤ c.last) (x : ℝ × ℝ) (hx : x ∈ A j)
       (y : ℝ × ℝ) (hy : y ∈ sitePosition L '' E) :
       (a / 2) * s j ≤ dist x y := by

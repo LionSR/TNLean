@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Tensor.Region.RegionTransport
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Covariance of the region-inserted coefficient under a graph isomorphism
@@ -31,7 +32,7 @@ under translation on the torus.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines
   1407--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -196,7 +197,7 @@ The double boundary-configuration sum reindexes by the edge action
 (`regionBlockedWeight_transport`, `regionComplementWeight_transport`).  No endpoint orientation
 enters: the matrix is inserted between the two single boundary values on the edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})

@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Exact Multi-Species Periodic PVBS Thermodynamic Spectral Gap
@@ -101,8 +107,6 @@ private theorem gapFn_min_self_inv {r : ℝ} (hr : 0 ≤ r) :
 private theorem gapFn_anti {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (hs : s ≤ 1) :
     (1 - s) ^ 2 / (1 + s ^ 2) ≤ (1 - r) ^ 2 / (1 + r ^ 2) := by
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have hdiff : (1 - r) ^ 2 * (1 + s ^ 2) - (1 - s) ^ 2 * (1 + r ^ 2) =
-      2 * (s - r) * (1 - r * s) := by ring
   have hprod : r * s ≤ 1 := by nlinarith only [hr, hrs, hs]
   nlinarith only [hrs, hprod]
 
@@ -160,56 +164,35 @@ theorem exists_species_eq_pvbsMultiConjecturedGap (q : Fin n → ℂ) (hn : 0 < 
 
 /-! ### Section 2: Exact pair-projector Cauchy--Schwarz bound and cyclic transitions -/
 
-private theorem norm_sub_sq_complex (u v : ℂ) :
-    ‖u - v‖ ^ 2 = ‖u‖ ^ 2 - 2 * (star u * v).re + ‖v‖ ^ 2 := by
-  have h := norm_sub_sq_real u v
-  have hin : @inner ℝ ℂ _ u v = (star u * v).re := by rw [Complex.inner, mul_comm]; rfl
-  linarith only [h, hin]
-
 /-- Exact pair-projector Cauchy--Schwarz lower bound: for `0 ≤ l < 1`, `‖z‖ ≤ l`, and `x, y : ℂ`,
 `((1 - l) / (1 + l²)) ‖x‖² - (l(1 - l) / (1 + l²)) ‖y‖² ≤ ‖x - z y‖² / (1 + ‖z‖²)`. -/
 theorem pvbsPair_cauchySchwarz_le {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1) {z : ℂ} (hz : ‖z‖ ≤ l)
     (x y : ℂ) :
     ((1 - l) / (1 + l ^ 2)) * ‖x‖ ^ 2 - (l * (1 - l) / (1 + l ^ 2)) * ‖y‖ ^ 2 ≤
       ‖x - z * y‖ ^ 2 / (1 + ‖z‖ ^ 2) := by
-  set r : ℝ := ‖z‖; have hr0 : 0 ≤ r := norm_nonneg z
-  have h1r : 0 < 1 + r ^ 2 := by positivity
-  have h1l : 0 < 1 + l ^ 2 := by positivity
-  by_cases hlz : l = 0
-  · subst hlz; have hz0 : z = 0 := norm_eq_zero.mp (le_antisymm hz hr0); simp [hz0, r]
-  · have hlp : 0 < l := lt_of_le_of_ne hl0 (Ne.symm hlz)
-    set A : ℝ := (1 - l) / (1 + l ^ 2); set B : ℝ := l * (1 - l) / (1 + l ^ 2)
-    set c₁ : ℝ := 1 - (1 + r ^ 2) * A; set c₂ : ℝ := r ^ 2 + (1 + r ^ 2) * B
-    have hc₁_eq : (1 + l ^ 2) * c₁ = l * (1 + r ^ 2) + (l ^ 2 - r ^ 2) := by
-      dsimp only [c₁, A]; field_simp [h1l.ne']; ring
-    have hc₁_pos : 0 < c₁ := by
-      have : 0 < (1 + l ^ 2) * c₁ := by rw [hc₁_eq]; nlinarith only [hl0, hz, hr0, hlp]
-      nlinarith only [this]
-    have hdisc_eq : (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) =
-        (1 - l ^ 2) * (l ^ 2 - r ^ 2) * (1 + r ^ 2) := by
-      dsimp only [c₁, c₂, A, B]; field_simp [h1l.ne']; ring
-    have hdisc : 0 ≤ c₁ * c₂ - r ^ 2 := by
-      have : 0 ≤ (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) := by
-        rw [hdisc_eq]; exact mul_nonneg (mul_nonneg (by nlinarith only [hl0,
-          hl1]) (by nlinarith only [hl0, hz, hr0])) h1r.le
-      nlinarith only [sq_pos_of_pos h1l, h1l, this]
-    have hsq : 0 ≤ ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 :=
-      add_nonneg (sq_nonneg _) (mul_nonneg hdisc (sq_nonneg _))
-    have hexp : ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 =
-        c₁ * (c₁ * ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + c₂ * ‖y‖ ^ 2) := by
-      have hre : (star ((c₁ : ℂ) * x) * (z * y)).re = c₁ * (star x * (z * y)).re := by
-        rw [star_mul, RCLike.star_def, Complex.conj_ofReal, mul_comm (starRingEnd ℂ x),
-          mul_assoc, Complex.re_ofReal_mul]
-      rw [norm_sub_sq_complex, norm_mul, Complex.norm_real, Real.norm_of_nonneg hc₁_pos.le,
-        norm_mul, hre]
-      change (c₁ * ‖x‖) ^ 2 - 2 * (c₁ * (star x * (z * y)).re) + (r * ‖y‖) ^ 2 +
-        (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 = _; ring
-    have hquad : 0 ≤ c₁ * ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + c₂ * ‖y‖ ^ 2 := by
-      rw [hexp] at hsq; nlinarith only [hc₁_pos, hsq]
-    rw [le_div_iff₀ h1r, norm_sub_sq_complex, norm_mul]
-    change (A * ‖x‖ ^ 2 - B * ‖y‖ ^ 2) * (1 + r ^ 2) ≤
-      ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + (r * ‖y‖) ^ 2
-    dsimp only [c₁, c₂] at hquad; nlinarith only [hquad]
+  have hr0 := norm_nonneg z
+  have htri : (‖x‖ - ‖z‖ * ‖y‖) ^ 2 ≤ ‖x - z * y‖ ^ 2 := by
+    rw [← norm_mul]
+    exact sq_le_sq.mpr ((abs_norm_sub_norm_le x _).trans_eq (abs_norm _).symm)
+  refine le_trans ?_ (div_le_div_of_nonneg_right htri (by positivity))
+  rw [show ((1 - l) / (1 + l ^ 2)) * ‖x‖ ^ 2 - (l * (1 - l) / (1 + l ^ 2)) * ‖y‖ ^ 2 =
+    (1 - l) * (‖x‖ ^ 2 - l * ‖y‖ ^ 2) / (1 + l ^ 2) by ring,
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  generalize ‖z‖ = r at *
+  generalize ‖x‖ = X at *
+  generalize ‖y‖ = Y at *
+  obtain rfl | hlp := hl0.eq_or_lt
+  · obtain rfl := le_antisymm hz hr0; simp
+  -- The difference of the two sides, times its coefficient `a` of `X²`, is a sum of squares.
+  set a : ℝ := l * (1 + r ^ 2) + (l ^ 2 - r ^ 2) with ha
+  have hrl : 0 ≤ l ^ 2 - r ^ 2 := by nlinarith only [hz, hr0]
+  have hapos : 0 < a := by positivity
+  have hl2 : 0 ≤ 1 - l ^ 2 := by nlinarith only [hl0, hl1]
+  have hsum : a * ((X - r * Y) ^ 2 * (1 + l ^ 2) - (1 - l) * (X ^ 2 - l * Y ^ 2) * (1 + r ^ 2)) =
+      (a * X - (1 + l ^ 2) * r * Y) ^ 2 +
+        (1 - l ^ 2) * (l ^ 2 - r ^ 2) * (1 + r ^ 2) * Y ^ 2 := by
+    rw [ha]; ring
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right (hsum ▸ by positivity) hapos)
 
 /-- On any cyclic Boolean word `f : Fin N → Bool` (`N ≥ 1`), the number of `false → true` cyclic
 transitions equals the number of `true → false` cyclic transitions. -/
@@ -233,7 +216,7 @@ theorem card_cyclic_false_true_eq_true_false {N : ℕ} [NeZero N] (f : Fin N →
 
 /-- Any cyclic Boolean word taking both values `true` and `false` has at least one `false → true`
 cyclic transition. -/
-theorem one_le_card_cyclic_false_true {N : ℕ} [NeZero N] (f : Fin N → Bool)
+theorem one_le_card_cyclic_false_true {N : ℕ} (f : Fin N → Bool)
     (ht : ∃ x : Fin N, f x = true) (hf : ∃ y : Fin N, f y = false) :
     1 ≤ (univ.filter fun k : Fin N => f k = false ∧ f (cyclicForwardSite k 1) = true).card := by
   obtain ⟨x, hx⟩ := ht; obtain ⟨y, hy⟩ := hf; by_contra hlt
@@ -311,7 +294,7 @@ private theorem re_inner_ring_term_eq_norm_sq {q : Fin n → ℂ} {η : Fin n �
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin ((Hring q η N).term k) (toEuclideanLin ((Hring q η N).term k) v) =
       toEuclideanLin ((Hring q η N).term k) v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
       ⟪toEuclideanLin ((Hring q η N).term k) v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
@@ -384,7 +367,7 @@ private theorem re_inner_ring_ge_binary_partition {q : Fin n → ℂ} {η : Fin 
             if p (σ k) = true ∧ p (σ (cyclicForwardSite k 1)) = false then
               B * ‖v σ‖ ^ 2 else 0))) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
     exact Finset.sum_le_sum fun k _ => hterm k
   calc ((1 - l) ^ 2 / (1 + l ^ 2)) * ‖v‖ ^ 2
       ≤ ((1 - l) ^ 2 / (1 + l ^ 2)) * ∑ σ : Cfg (n + 1) N,
@@ -431,7 +414,8 @@ private theorem re_inner_ring_split_of_swap_inv {q : Fin n → ℂ} {η : Fin n 
     exact Finset.sum_congr rfl fun σ _ => by dsimp only [v₁, v₂]; split_ifs <;> simp
   have hHv₂_zero (σ : Cfg (n + 1) N) (hσ : P σ) :
       toEuclideanLin (Hring q η N).hamiltonian v₂ σ = 0 := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+      Finset.sum_apply]
     refine Finset.sum_eq_zero fun k _ => ?_
     rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN k]
     simp [v₂, hσ, (hP σ k _).mpr hσ, pvbsLocalStep]
@@ -630,7 +614,7 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
       _ = ∑ ρ : Out → Fin (n + 1),
             ⟪slice ρ, toEuclideanLin (Hopen q η B).hamiltonian (slice ρ)⟫_ℂ :=
           Finset.sum_congr rfl fun ρ _ => by
-            rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+            rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
             exact Fintype.sum_equiv (finCongr (by dsimp [B]; omega)) _ _ fun _ => rfl
   have hHopen_psd := Interaction.posSemidef_hamiltonian_chainTranslates
     (posSemidef_pvbsMultiLocalMatrix q η) B
@@ -675,7 +659,7 @@ theorem re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac {q : Fin n → ℂ} {η : 
   have hdrop : (∑ b : Fin m, ∑ j : Fin n,
         (⟪v, toEuclideanLin ((Hring q η N).term (bondMap (b, j))) v⟫_ℂ).re) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum,
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum,
       ← Fintype.sum_prod_type', ← Finset.sum_image (f := fun k : Fin N =>
         (⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ).re) (fun _ _ _ _ h => hbond_inj h)]
     exact Finset.sum_le_univ_sum_of_nonneg fun k =>
@@ -741,7 +725,6 @@ theorem pvbsMultiRing_gap_le_periodicMinDispersion (q : Fin n → ℂ) {η : Fin
     (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 2 ≤ N) (i : Fin n) (hqi : ‖q i‖ ≠ 1) {γ : ℝ}
     (hgap : haveI : NeZero N := ⟨by omega⟩; ManyBody.IsGapped (Hring q η N).hamiltonian 0 γ) :
     γ ≤ pvbsPeriodicMinDispersion ‖q i‖ (q i).arg N := by
-  let : NeZero N := ⟨by omega⟩
   rw [pvbsPeriodicMinDispersion, dite_eq_left (by omega : 0 < N), Finset.le_inf'_iff]; intro m _
   obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiRingInteraction_fourierMode q hη hN i m
   have hpos : 0 < pvbsPeriodicDispersion ‖q i‖ (q i).arg N m := by
@@ -799,7 +782,6 @@ theorem pvbsMultiRing_thermodynamic_gap_exact {q : Fin n → ℂ} {η : Fin n �
     (gt_mem_nhds (by linarith only [hn,
       hε] : pvbsMultiConjecturedGap q hn < pvbsMultiConjecturedGap q hn + ε)))
   refine ⟨max N₀ N₂, hN₀ge.trans (le_max_left _ _), fun N hN hNN₁ => ?_⟩
-  let : NeZero N := ⟨by omega⟩
   refine ⟨hN₀ N hN ((le_max_left _ _).trans hNN₁), fun hgap => ?_⟩
   linarith only [pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i₀ (hq i₀) hgap,
     hN₂ N ((le_max_right _ _).trans hNN₁), hn, hq, hη, hN₂, hN, hNN₁, hgap]
@@ -811,7 +793,6 @@ theorem pvbsMultiRing_gap_le_of_resonance (q : Fin n → ℂ) {η : Fin n → Fi
     (hres : q i = 0 ∨ (q i / (‖q i‖ : ℂ)) ^ N = 1) {γ : ℝ}
     (hgap : haveI : NeZero N := ⟨by omega⟩; ManyBody.IsGapped (Hring q η N).hamiltonian 0 γ) :
     γ ≤ (1 - ‖q i‖) ^ 2 / (1 + ‖q i‖ ^ 2) := by
-  let : NeZero N := ⟨by omega⟩
   have hmin := pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i hqi hgap
   rw [pvbsPeriodicMinDispersion, dite_eq_left (by omega : 0 < N)] at hmin
   rcases hres with h0 | hpow

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import QICLean.Algebra.Combinatorics.DependentProducts
 
 /-!
 # Supported orbit expansions of regular half-edge functions

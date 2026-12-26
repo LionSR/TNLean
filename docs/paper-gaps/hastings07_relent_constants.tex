@@ -24,11 +24,11 @@
 Hastings' proof of the one-dimensional area law~\cite{Hastings2007AreaLaw}
 (arXiv:0705.2024v4) reduces the strengthened doubling inequality
 (lines~201--204) to the bound
-\begin{equation}\label{eq:relent}
+\begin{align}\label{eq:hastings07_relent}
   S(\rho_{j-l+1,j})+S(\rho_{j+1,j+l})-S(\rho_{j-l+1,j+l})
   \ge\bigl(1-2\epsilon\bigr)\frac{l}{\xi'}-\ln C_1-C_2,
   \qquad\epsilon=C_1e^{-l/\xi'},
-\end{equation}
+\end{align}
 for adjacent intervals of $l$ sites (lines~238--242). Lines~413--503 prove it.
 Here $\Psi_0$ is the unique ground state of the chain, $P_0=|\Psi_0\rangle
 \langle\Psi_0|$ its projector, and $\rho_{a,b}$ the marginal of $P_0$ on the
@@ -39,9 +39,9 @@ $x=\operatorname{tr}(O_B\sigma)$ and $y=\operatorname{tr}(O_LO_R\sigma)$.
 The proof shows $\operatorname{tr}(O_B\rho)\ge1-2\epsilon$, bounds $x$
 (eq.~\texttt{xbd}), and bounds the mutual information below by the binary
 relative entropy
-\begin{equation}\label{eq:LU}
+\begin{align}\label{eq:hastings07_lindblad_uhlmann}
   (1-2\epsilon)\ln\frac{1-2\epsilon}{x}+2\epsilon\ln\frac{2\epsilon}{1-x}
-\end{equation}
+\end{align}
 (eq.~\texttt{LU}). It ends with ``$C_2$ is a numeric constant of order unity''
 (line~500).
 
@@ -65,10 +65,11 @@ $\lVert O_BZ-P_0\rVert\le\epsilon$ gives:
 Route~1 also gives $\lVert ZEZ-P_0\rVert\le2\epsilon+\epsilon^2$. Writing
 $E=ZEZ+(1-Z)E+ZE(1-Z)$ and bounding the cross terms by the Cauchy--Schwarz
 inequality for the expectation in $\sigma$ gives
-\[
+\begin{align}
+  \label{eq:hastings07_relent_x_bound}
   x\le p+\delta+\sqrt{1-y}\,\bigl(\sqrt x+\sqrt{p+\delta}\bigr),
   \qquad\delta=2\epsilon+\epsilon^2,\quad p=\operatorname{tr}(\sigma P_0).
-\]
+\end{align}
 With $p\le2\epsilon$ (lines~484--490) and $1-y\le2\epsilon^2$, this gives
 $x\le20\,\epsilon$ for $\epsilon\le1/136$. The case analysis below is
 therefore run with $\epsilon'=2\epsilon=2C_1e^{-l/\xi'}$ in place of
@@ -79,21 +80,22 @@ inequality.
 
 \section{The value of $C_2$}
 
-The formalization proves~\eqref{eq:relent} with $C_2=7$, using only $2C_1>1$
+The formalization proves~\eqref{eq:hastings07_relent} with $C_2=7$, using only $2C_1>1$
 and the nonnegativity of the mutual information. It splits on $\epsilon$.
 \begin{itemize}
   \item For $\epsilon\le1/68$, $x\le36\epsilon$ and $1-2\epsilon\ge1/2$ give
-    \[
+    \begin{align}
+      \label{eq:hastings07_relent_small_epsilon}
       (1-2\epsilon)\ln\frac{1-2\epsilon}{x}
       \ge(1-2\epsilon)\ln\frac1\epsilon-\ln 72
       \ge(1-2\epsilon)\ln\frac1\epsilon-5 .
-    \]
+    \end{align}
     The inequality $\ln u\ge1-1/u$ gives
     $2\epsilon\ln(2\epsilon/(1-x))\ge-1$. Since
     $\ln(1/\epsilon)=l/\xi'-\ln C_1$ and $\ln C_1>-\ln2>-1$,
-    the bound~\eqref{eq:LU} is at least
+    the bound~\eqref{eq:hastings07_lindblad_uhlmann} is at least
     $(1-2\epsilon)l/\xi'-\ln C_1-7$.
-  \item For $1/68<\epsilon<1/2$, the right side of~\eqref{eq:relent} equals
+  \item For $1/68<\epsilon<1/2$, the right side of~\eqref{eq:hastings07_relent} equals
     $(1-2\epsilon)\ln(1/\epsilon)-2\epsilon\ln C_1-C_2$. This is at most
     $\ln68+\ln2-7<0$.
   \item For $\epsilon\ge1/2$, the right side is at most $-\ln C_1-7<0$.
@@ -106,7 +108,7 @@ $\ln C_1>-1$.
 
 \leanid{TNLean.MPS.AreaLaw.Hastings.le_of_lindbladUhlmann} proves the case
 analysis above for real numbers. Its hypotheses are $\Delta\ge0$ and, for
-$\epsilon\le1/68$, a point $x\in(0,36\epsilon]$ at which~\eqref{eq:LU} is at
+$\epsilon\le1/68$, a point $x\in(0,36\epsilon]$ at which~\eqref{eq:hastings07_lindblad_uhlmann} is at
 most $\Delta$. \leanid{TNLean.MPS.AreaLaw.Hastings.relentConst} is $C_2=7$.
 To reach that form from the effect bound, note that the binary relative
 entropy of $a$ with respect to $b$ is increasing in $a$ and decreasing in $b$
@@ -114,6 +116,13 @@ for $b\le a$. So $a=\operatorname{tr}(\rho E)\ge1-2\epsilon'$ may be lowered
 to $1-2\epsilon'$, and $\operatorname{tr}(\sigma E)$ may be raised to
 $x=36\,\epsilon'\le1-2\epsilon'$. That choice of $x$ also avoids proving
 $x>0$.
+
+For a gapped chain with a unique ground state,
+\leanid{TNLean.MPS.AreaLaw.Hastings.exists_relent_of_isGapped_source} gives the
+bound with $2C_1$ in place of $C_1$ and $C_2=7$, at the length $\xi'$ of
+\path{hastings07_lemma1_decay_length.tex}. As in the source, the entropy of the
+first $j$ sites is assumed to exceed a threshold linear in $l$, which gives
+$p\le2\epsilon$.
 
 \bibliographystyle{plain}
 \bibliography{references}

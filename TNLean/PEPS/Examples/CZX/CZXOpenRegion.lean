@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.Examples.CZX.CZX
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
 /-!
 # Actual open-region coefficients of the CZX tensor
@@ -38,7 +38,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 private theorem czx_component_eq_one_of_ne_zero (v : TorusVertex width height)
@@ -247,7 +247,7 @@ theorem stateCoeff_czxPlaquetteComplement
   classical
   let ν : RegionBoundaryConfig (czxPEPS width height) R :=
     fun e ↦ czxPlaquetteBondConfig q e.val
-  rw [stateCoeff_eq_openRegionComplement_unconditional, Finset.sum_eq_single ν]
+  rw [stateCoeff_eq_openRegionComplement, Finset.sum_eq_single ν]
   · have h := openRegionWeight_czxPlaquetteComplement R q ν
     have he : ν = (fun e ↦ czxPlaquetteBondConfig q e.val) := rfl
     rw [ite_eq_left he] at h

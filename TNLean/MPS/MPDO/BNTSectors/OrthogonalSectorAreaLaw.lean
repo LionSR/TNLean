@@ -5,18 +5,29 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
-public import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
+import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+import TNLean.MPS.MPDO.BNTSectors.GSNNCHSectorFamily
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # Saturated area law for orthogonal commuting sectors
 
 This file supplies the local-support implication from orthogonally supported
-commuting bond products to the entropy decomposition for a finite direct sum.
+commuting bond products to the entropy decomposition for a finite direct sum, and
+concludes that a simple tensor in GSNNCH form with zero correlation length
+saturates the area law
+(`MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL`).
 
 ## References
 
@@ -27,327 +38,102 @@ commuting bond products to the entropy decomposition for a finite direct sum.
 
 @[expose] public section
 
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix BigOperators ComplexOrder Kronecker
 open ManyBody
 
 namespace MPOTensor
 
 variable {d D g : ℕ} {dim : Fin g → ℕ}
 
-private theorem firstSiteMatrix_mul_placeAlong_twoSiteSectorProjection_zero
-    (P : Matrix (Fin d) (Fin d) ℂ) (hP : P * P = P)
-    (n : ℕ) (hn : 0 < n) :
-    firstSiteMatrix P n *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ n + 1) (0 : Fin (n + 1)))
-          (twoSiteSectorProjection P) =
+/-- The first-site action is the two-site operator `P ⊗ 1` placed on the first two sites. -/
+private theorem firstSiteMatrix_eq_placeAlong (P : Matrix (Fin d) (Fin d) ℂ) (n : ℕ) (hn : 0 < n) :
+    firstSiteMatrix P n =
       placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega : 2 ≤ n + 1) (0 : Fin (n + 1)))
-        (twoSiteSectorProjection P) := by
-  classical
+        (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
+          (P ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
   ext σ τ
-  rw [firstSiteMatrix_mul_apply]
-  simp only [placeAlong_apply]
-  have hcons (x : Fin d) (k : Fin (n + 1))
-      (hk : ¬ ((k.val + (n + 1) - (0 : Fin (n + 1)).val) % (n + 1) < 2)) :
-      (Fin.cons x (fun j : Fin n ↦ σ j.succ) : Fin (n + 1) → Fin d) k = σ k := by
-    have hk0 : k ≠ 0 := by
-      intro hkzero
-      subst k
-      simp at hk
-    exact Fin.cases (motive := fun k ↦ k ≠ 0 →
-        (Fin.cons x (fun j : Fin n ↦ σ j.succ) : Fin (n + 1) → Fin d) k = σ k)
-      (fun hkzero ↦ (hkzero rfl).elim) (fun j _ ↦ by simp) k hk0
-  have hagree (x : Fin d) :
-      (∀ v, (∀ u, ringWindow (by omega : 2 ≤ n + 1) (0 : Fin (n + 1)) u ≠ v) →
-          (Fin.cons x (σ ∘ Fin.succ) : Fin (n + 1) → Fin d) v = τ v) ↔
-        ∀ v, (∀ u, ringWindow (by omega : 2 ≤ n + 1) (0 : Fin (n + 1)) u ≠ v) →
-          σ v = τ v := by
-    rw [MPSTensor.forall_ringWindow_ne_imp_iff, MPSTensor.forall_ringWindow_ne_imp_iff]
-    constructor
-    · intro h k hk
-      rw [← hcons x k hk]
-      exact h k hk
-    · intro h k hk
-      rw [h k hk]
-      exact (hcons x k hk).symm
-  by_cases hAgree :
-      ∀ v, (∀ u, ringWindow (by omega : 2 ≤ n + 1) (0 : Fin (n + 1)) u ≠ v) → σ v = τ v
-  · simp_rw [ite_eq_left ((hagree _).mpr hAgree)]
-    rw [ite_eq_left hAgree]
-    simp only [twoSiteSectorProjection, finTwoArrowEquiv, Matrix.reindex_apply]
-    let i₁ : Fin (n + 1) :=
-      ⟨1 % (n + 1), Nat.mod_lt _ (by omega)⟩
-    change (∑ x : Fin d, P (σ 0) x *
-        (P x (τ 0) *
-          P ((Fin.cons x (σ ∘ Fin.succ) : Fin (n + 1) → Fin d) i₁) (τ i₁))) =
-      P (σ 0) (τ 0) * P (σ i₁) (τ i₁)
-    have hsecond (x : Fin d) :
-        (Fin.cons x (σ ∘ Fin.succ) : Fin (n + 1) → Fin d) i₁ = σ i₁ := by
-      let zero : Fin n := ⟨0, hn⟩
-      have hi : i₁ = Fin.succ zero := by
-        apply Fin.ext
-        simp [i₁, zero, hn]
-      rw [hi]
-      simp
-    simp_rw [hsecond]
-    calc
-      ∑ x : Fin d, P (σ 0) x *
-          (P x (τ 0) * P (σ i₁) (τ i₁)) =
-          (∑ x : Fin d, P (σ 0) x * P x (τ 0)) *
-            P (σ i₁) (τ i₁) := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro x _
-        ring
-      _ = P (σ 0) (τ 0) * P (σ i₁) (τ i₁) := by
-        rw [← Matrix.mul_apply, hP]
-  · simp_rw [ite_eq_right ((hagree _).not.mpr hAgree)]
-    rw [ite_eq_right hAgree]
-    simp
+  have h0 : ringWindow (by omega : 2 ≤ m + 1 + 1) (0 : Fin (m + 1 + 1)) 0 = 0 := by
+    ext; simp [ringWindow]
+  have h1 : ringWindow (by omega : 2 ≤ m + 1 + 1) (0 : Fin (m + 1 + 1)) 1 = Fin.succ 0 := by
+    ext; simp [ringWindow]
+  have htail : σ ∘ Fin.succ = τ ∘ Fin.succ ↔ σ (Fin.succ 0) = τ (Fin.succ 0) ∧
+      ∀ v, (∀ u, ringWindow (by omega : 2 ≤ m + 1 + 1) (0 : Fin (m + 1 + 1)) u ≠ v) →
+        σ v = τ v := by
+    simp only [Fin.forall_fin_two, h0, h1, funext_iff, Function.comp_apply]
+    refine ⟨fun h ↦ ⟨h 0, fun v hv ↦ ?_⟩, fun h j ↦ ?_⟩
+    · obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr hv.1.symm
+      exact h j
+    · rcases eq_or_ne j 0 with rfl | hj
+      · exact h.1
+      · exact h.2 _ ⟨(Fin.succ_ne_zero j).symm, fun hj' ↦ hj (Fin.succ_injective _ hj').symm⟩
+  rw [placeAlong_apply]
+  simp only [firstSiteMatrix, htail, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
+    finTwoArrowEquiv_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
+  split_ifs <;> simp_all
 
-private theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo
-    {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
+/-- The operators of a commuting sector family are supported on the sector projections of the first
+site.
+
+Source: arXiv:1606.00608, Definition 4.8, lines 838--850, and equation `ApprhoNComm`,
+lines 1641--1665. -/
+theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo
+    {K : (s : Fin g) → MPOTensor d (dim s)} (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
     (n : ℕ) (hn : 0 < n) :
-    firstSiteMatrix (F.projection s) n * mpo (K s) (n + 1) =
-      mpo (K s) (n + 1) := by
-  classical
-  let hN : 2 ≤ n + 1 := by omega
-  let Q := twoSiteSectorProjection (F.projection s)
-  let B := (F.bondData s).bond
-  let Q₀ := placeAlong (X := fun _ ↦ Fin d) (ringWindow hN (0 : Fin (n + 1))) Q
-  let B₀ := placeAlong (X := fun _ ↦ Fin d) (ringWindow hN (0 : Fin (n + 1))) B
-  have hP₀Q₀ : firstSiteMatrix (F.projection s) n * Q₀ = Q₀ := by
-    exact firstSiteMatrix_mul_placeAlong_twoSiteSectorProjection_zero
-      (F.projection s) (F.projection_isOrthogonal s).2 n hn
-  have hQ₀B₀Q₀ : Q₀ * B₀ * Q₀ = B₀ := by
-    rw [← placeAlong_mul, ← placeAlong_mul,
-      F.bond_supported s]
-  have hP₀B₀ : firstSiteMatrix (F.projection s) n * B₀ = B₀ := by
-    calc
-      firstSiteMatrix (F.projection s) n * B₀ =
-          firstSiteMatrix (F.projection s) n * (Q₀ * B₀ * Q₀) := by
-        rw [hQ₀B₀Q₀]
-      _ = (firstSiteMatrix (F.projection s) n * Q₀) * B₀ * Q₀ := by
-        simp only [Matrix.mul_assoc]
-      _ = Q₀ * B₀ * Q₀ := by rw [hP₀Q₀]
-      _ = B₀ := hQ₀B₀Q₀
-  obtain ⟨c, _, hreal⟩ := F.realizes_mpo s (n + 1) hN
-  have hproduct :
-      firstSiteMatrix (F.projection s) n *
-          (F.bondData s).product hN =
-        (F.bondData s).product hN := by
-    simp only [CommutingBond.product, CommutingBond.bondAt]
-    change firstSiteMatrix (F.projection s) n *
-        (List.ofFn fun i : Fin (n + 1) ↦
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) B).prod = _
-    rw [List.ofFn_succ, List.prod_cons, ← Matrix.mul_assoc]
-    change firstSiteMatrix (F.projection s) n * B₀ *
-        (List.ofFn fun i : Fin n ↦
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i.succ) B).prod =
-      B₀ * (List.ofFn fun i : Fin n ↦
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i.succ) B).prod
-    exact congrArg (fun X ↦ X *
-      (List.ofFn fun i : Fin n ↦
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i.succ) B).prod) hP₀B₀
-  rw [hreal, Matrix.mul_smul, hproduct]
+    firstSiteMatrix (F.projection s) n * mpo (K s) (n + 1) = mpo (K s) (n + 1) := by
+  have hB : Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
+      (F.projection s ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * (F.bondData s).bond =
+        (F.bondData s).bond := by
+    rw [← F.bond_supported s, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
+    congr 2
+    simp only [twoSiteSectorProjection, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
+      ← Matrix.mul_kronecker_mul, Matrix.one_mul, (F.projection_isOrthogonal s).2]
+  obtain ⟨c, _, hreal⟩ := F.realizes_mpo s (n + 1) (by omega)
+  rw [hreal, Matrix.mul_smul, CommutingBond.product, List.ofFn_succ, List.prod_cons,
+    ← Matrix.mul_assoc, CommutingBond.bondAt, firstSiteMatrix_eq_placeAlong _ n hn,
+    ← placeAlong_mul, hB]
 
-/-- A proportionally realized commuting bond product supported on a one-site
-sector remains supported on that sector after normalization.
+/-- **Orthogonal commuting sectors with zero correlation length saturate the area law.** The
+operators of `M` are sums, with positive weights that may depend on the length, of the operators of
+injective tensors with zero correlation length, each of which is proportional to a product of
+commuting bonds supported on its own one-site sector.
 
-The positive scalar in the sector realization cancels from the normalized
-operator.
-
-Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
-theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_normalizedMPO
-    {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
-    (n : ℕ) (hn : 0 < n) :
-    firstSiteMatrix (F.projection s) n * normalizedMPO (K s) (n + 1) =
-      normalizedMPO (K s) (n + 1) := by
-  simp only [normalizedMPO, Matrix.mul_smul,
-    F.firstSiteMatrix_mul_mpo s n hn]
-
-/-- A commuting bond product supported on a one-site sector remains supported
-on that sector after taking any nonempty prefix marginal of a chain of length
-at least two.
-
-The proof uses only projection idempotence, bond support, and positive
-proportional realization. It does not use the saturated area law or zero
-correlation length.
-
-Local consequence of the sector support in CPSV16, Definition 4.8,
-lines 838--850, and equation `ApprhoNComm`, lines 1641--1665, used in the final
-direct-sum inference at lines 1801--1808. The paper does not state this
-marginal-support identity separately; see
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_reducedBlockState
-    {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
-    {N L : ℕ} (hN : 2 ≤ N) (hL : L + 1 ≤ N) :
-    firstSiteMatrix (F.projection s) L *
-        reducedBlockState (K s) N (L + 1) hL =
-      reducedBlockState (K s) N (L + 1) hL := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-  apply firstSiteMatrix_mul_reducedBlockState_of_mul_normalizedMPO
-  exact F.firstSiteMatrix_mul_normalizedMPO s n (by omega)
-
-/-- A positive proportional finite sum of proportionally realized orthogonal
-commuting sectors satisfies the saturated area law when every sector does.
-
-This is the final local direct-sum argument in CPSV16, Appendix C.2. Sectorwise
-SAL is an explicit hypothesis: this theorem neither derives it from the
-commuting-bond form nor invokes zero correlation length.
-
-Source: CPSV16, equation `ApprhoNComm`, lines 1641--1665, and Appendix C.2,
-Proposition `prop4to2`, lines 1801--1808.
-
-**Local fix (proportional sector products):** The positive scalar in each
-sector-product realization cancels from the normalized chain and its
-marginals. This is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem isSAL_of_proportionalOrthogonalCommutingSectorFamily
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) [Nonempty (Fin g)]
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (F : OrthogonalCommutingSectorFamily K)
-    (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
-      mpo M N =
-        (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hSectorSAL : ∀ s, IsSAL (K s)) :
-    IsSAL M := by
-  exact isSAL_of_proportionalLocalOrthogonalSum M K multiplicity F.projection
-    hmultiplicity F.projection_isOrthogonal
-    (fun hst ↦ F.projection_orthogonal hst) hM
-    (fun s _ _ hN hL ↦
-      F.firstSiteMatrix_mul_reducedBlockState s hN hL)
-    hSectorSAL
-
-/-- The exact finite sum of orthogonally supported commuting sectors satisfies
-the saturated area law when every sector does.
-
-This is the final local direct-sum argument in CPSV16, Appendix C.2.
-Sectorwise SAL is an explicit hypothesis: this theorem neither derives it from
-the commuting-bond form nor invokes zero correlation length.  In particular,
-the construction of the sector family must be independent of any SAL-derived
-projectors.
-
-**Scope restriction (exact local sum):** The full MPO is assumed to be the
-exact all-positive-length sum of its sectors with positive multiplicities.
-This is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
-Source: CPSV16, Definition 4.8, lines 838--850, and Appendix C.2,
-Proposition `prop4to2`, lines 1801--1808. -/
-theorem isSAL_of_orthogonalCommutingSectorFamily
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) [Nonempty (Fin g)]
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (F : OrthogonalCommutingSectorFamily K)
-    (hM : ∀ (N : ℕ), 0 < N →
-      mpo M N = ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hSectorSAL : ∀ s, IsSAL (K s)) :
-    IsSAL M := by
-  apply isSAL_of_proportionalOrthogonalCommutingSectorFamily M K multiplicity
-    hmultiplicity F
-  · intro N hN
-    exact ⟨1, zero_lt_one, by simpa using hM N hN⟩
-  · exact hSectorSAL
-
-/-- A positive proportional sum of proportionally realized orthogonal
-fixed-bond sectors satisfies the saturated area law when every sector is an
-injective MPDO tensor with source zero correlation length.
-
-Source: CPSV16, equation `ApprhoNComm`, lines 1641--1665, and Appendix C.2,
-Proposition `prop4to2`, lines 1801--1808.
-
-**Scope restriction (sectorwise hypotheses):** The printed proposition omits
-the sectorwise source-ZCL hypothesis used by its proof. This theorem assumes
-separately that every sector generates MPDOs, is one-site injective, and has
-source ZCL. In the canonical Case II application, the standing biCF one-letter
-span and nonzero absorbed weight supply injectivity directly, while ambient
-source ZCL descends to the absorbed sectors. Sector MPDO positivity remains an
-explicit input. The global outer sum and every sector product may carry the
-positive length-dependent scalars present in the source. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem
-    isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) [Nonempty (Fin g)]
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (F : OrthogonalCommutingSectorFamily K)
-    (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
-      mpo M N =
-        (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMPDO : ∀ s, IsMPDO (K s))
-    (hK : ∀ s, Kraus.IsInjective (K s))
-    (hZCL : ∀ s, IsSourceZCL (K s)) :
-    IsSAL M := by
-  apply isSAL_of_proportionalOrthogonalCommutingSectorFamily M K multiplicity
-    hmultiplicity F hM
-  intro s
-  let data : CommutingForm (K s) := by
-    exact ⟨F.bondData s, F.realizes_mpo s⟩
-  exact CommutingForm.isSAL_of_isSourceZCL
-    (hMPDO s) (hK s) data (hZCL s)
-
-/-- The BNT all-positive-length decomposition satisfies the saturated area law
-when its absorbed representatives do and an independently constructed
-orthogonal commuting sector family realizes those representatives.
-
-The exact sum is the established BNT identity, and positivity of its
-multiplicities is `S.copies_pos`.  Sectorwise SAL remains an explicit
-hypothesis.  In particular, this result does not derive single-sector SAL from
-the commuting-bond form and does not construct the sector projections from
-SAL; either step would make the outer argument circular.
-
-**Scope restriction (conditional sector SAL):** This theorem proves only the
-outer BNT implication.  It does not complete the single-sector implication in
-Proposition `prop4to2`.  This is documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
-Source: CPSV16, Appendix C.2, lines 1660--1665 and Proposition `prop4to2`,
-lines 1801--1808. -/
-theorem isSAL_of_commonWeightAbsorbedBasis_of_orthogonalCommutingSectorFamily
-    (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
-    [Nonempty (Fin S.basisCount)]
-    (F : OrthogonalCommutingSectorFamily
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
-    (hSectorSAL : ∀ s,
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s)) :
-    IsSAL M := by
-  exact isSAL_of_orthogonalCommutingSectorFamily M
-    (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)
-    S.copies S.copies_pos F
-    (fun _ hN ↦
-      mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
-        M S hM hWeight hN)
-    hSectorSAL
-
-/-- The common-weight-absorbed BNT decomposition satisfies the saturated area
-law when its canonical sectors have proportional orthogonal commuting-bond
-realizations and the ambient tensor has source zero correlation length.
-
-The one-letter simultaneous BNT span gives injectivity of every absorbed
-sector. The canonical block coordinates restrict the ambient source-ZCL
-equation to each sector. The positive commuting bonds give sector positivity
-for every chain of length at least two; only one-site sector positivity remains
-explicit. The positive-length BNT identity supplies the outer sum with scalar
-one and multiplicities `S.copies`.
-
-Source: CPSV16, Case II, lines 1626--1665, and Appendix C.2, Proposition
+Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665, and Appendix C.2, Proposition
 `prop4to2`, lines 1801--1808.
 
-**Scope restriction (ambient source ZCL and one-site positivity):** The printed
-proposition omits the ambient source-ZCL hypothesis needed to derive sectorwise
-source ZCL. The commuting-bond form starts at length two, so this corrected
-statement also retains positivity of each one-site absorbed sector. It assumes
-no spectral normality of those sectors. See
+**Scope restriction (sectorwise hypotheses):** The printed proposition omits the sectorwise zero
+correlation length used by its proof; here it is assumed, together with one-site injectivity. For
+the blocks of a simple tensor in GSNNCH form with zero correlation length it is derived in
+`MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL`. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem
-    isSAL_of_commonWeightAbsorbedBasis_of_proportionalSectors_of_isSourceZCL
+theorem isSAL_of_orthogonalCommutingSectorFamily_of_isSourceZCL [Nonempty (Fin g)]
+    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
+    (F : OrthogonalCommutingSectorFamily K)
+    (hM : ∀ N, 0 < N → ∃ w : Fin g → ℝ, (∀ s, 0 < w s) ∧
+      mpo M N = ∑ s, (w s : ℂ) • mpo (K s) N)
+    (hK : ∀ s, Kraus.IsInjective (K s)) (hZCL : ∀ s, IsSourceZCL (K s)) :
+    IsSAL M := by
+  have hSAL (s : Fin g) : IsSAL (K s) :=
+    CommutingForm.isSAL_of_isSourceZCL (hK s) ⟨F.bondData s, F.realizes_mpo s⟩ (hZCL s)
+  exact (isSAL_iff_of_localOrthogonalSum M K F.projection F.projection_isOrthogonal
+    F.projection_orthogonal hM F.firstSiteMatrix_mul_mpo (fun s ↦ (hSAL s).choose)
+    fun s ↦ (hSAL s).choose_spec.1).mpr hSAL
+
+/-- **A simple matrix product density operator tensor in GSNNCH form with zero correlation length
+saturates the area law.** The tensor `M` is given by its canonical form: the basis of normal
+tensors `S.basis` with its weights and the block-diagonal gauge `X`. Simplicity is the
+non-nilpotence of the physical-trace transfer of each basis tensor, and `hSpan` is the joint
+one-letter span reached by blocking. The GSNNCH form of Definition 4.8 may use sectors unrelated to
+the blocks and depending on the length; the form at length four provides, for every block, a
+commuting bond that realizes it at all lengths.
+
+Source: arXiv:1606.00608, Theorem 4.9, (iii) ⇒ (ii), lines 851--893, and Appendix C.2, Proposition
+`prop4to2`, lines 1801--1808.
+
+**Local fix (zero correlation length):** Proposition `prop4to2` does not repeat the ZCL hypothesis
+of Theorem 4.9(iii), which its proof uses through Proposition `4to2`. See
+`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
     (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
     (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
@@ -362,35 +148,41 @@ theorem
             (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
                 GL (Fin S.totalDim) ℂ) :
               Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
-    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
-    (hnonNil : ∀ j,
-      ¬ IsNilpotent (physTraceTransfer (S.basis j)))
+    (hnonNil : ∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
-    [Nonempty (Fin S.basisCount)]
-    (F : OrthogonalCommutingSectorFamily
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
-    (hOne : ∀ s,
-      (mpo (S.commonWeightAbsorbedBasis hWeight s) 1).PosSemidef)
-    (hZCL : IsSourceZCL M) :
+    (hMPDO : IsMPDO M) (hZCL : IsSourceZCL M) (hform : HasGSNNCHForm M) :
     IsSAL M := by
-  have hMPDO : ∀ s,
-      IsMPDO (S.commonWeightAbsorbedBasis hWeight s) :=
-    F.isMPDO_of_mpo_one_pos hOne
-  apply
-    isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL
-      M (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)
-      S.copies S.copies_pos F
-  · intro N hN
-    exact ⟨1, zero_lt_one, by
-      simpa using
-        mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
-          M S hM hWeight hN⟩
-  · exact hMPDO
-  · exact fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s
-  · exact fun s ↦
-      commonWeightAbsorbedBasis_isSourceZCL
-        M S hTotal X hEq hZCL hWeight s (hnonNil s)
+  subst D
+  have hWeight := weight_copy_independent_of_isSourceZCL S rfl X hEq hZCL hnonNil
+  have hM : MPTensor.SameMPV₂Pos M S.toTensor := by
+    have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
+      ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
+    exact fun N _ σ ↦ (hGauge.sameMPV N σ).symm
+  have : Nonempty (Fin S.basisCount) := by
+    by_contra hempty
+    rw [not_nonempty_iff] at hempty
+    exact hZCL.bondDim_ne_zero
+      (Finset.sum_eq_zero fun i _ ↦ isEmptyElim (finSigmaFinEquiv.symm i).1)
+  have hKspan : MPSTensor.WordTupleSpanTop (fun s ↦ S.commonWeightAbsorbedBasis s) 1 := by
+    have h := MPSTensor.wordTupleSpanTop_one_of_mul_mul hSpan
+      (L := fun s ↦ S.commonWeight s • 1) (L' := fun s ↦ (S.commonWeight s)⁻¹ • 1)
+      (R := fun _ ↦ 1) (R' := fun _ ↦ 1)
+      (fun s ↦ by
+        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+          mul_inv_cancel₀ (S.commonWeight_ne_zero s), one_smul, Matrix.one_mul])
+      (fun s ↦ Matrix.one_mul _)
+    convert h using 1
+    funext s i
+    simp [MPSTensor.SectorDecomposition.commonWeightAbsorbedBasis]
+  have hsum (N : ℕ) (hN : 0 < N) := mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
+    M S hM hWeight hN
+  obtain ⟨-, ⟨F⟩⟩ := isMPDO_and_nonempty_orthogonalCommutingSectorFamily M
+    (fun s ↦ S.commonWeightAbsorbedBasis s) S.copies S.copies_pos hsum hKspan hMPDO
+    (hform 4 (by decide))
+  exact isSAL_of_orthogonalCommutingSectorFamily_of_isSourceZCL M _ F
+    (fun N hN ↦ ⟨fun s ↦ S.copies s, fun s ↦ Nat.cast_pos.mpr (S.copies_pos s),
+      by simpa using hsum N hN⟩)
+    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s)
+    (fun s ↦ commonWeightAbsorbedBasis_isSourceZCL M S rfl X hEq hZCL hWeight s (hnonNil s))
 
 end MPOTensor

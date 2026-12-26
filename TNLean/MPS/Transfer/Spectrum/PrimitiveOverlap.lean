@@ -5,16 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import Mathlib.Analysis.Matrix.PosDef
-public import QICLean.Kraus.PrimitiveFixedPoint
-public import TNLean.MPS.Tensor
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive overlap limit (complementary transfer-map gap formulation)

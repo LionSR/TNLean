@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Basic
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Data.Fin.Basic
-public import Std.Sat.AIG.Lemmas
+public import Std.Internal.Sat.AIG.Lemmas
 public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
-public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-public import QICLean.ManyBody.Sites.ConfigurationMap
+public import Std.Internal.Sat.AIG.Basic
+public import QICLean.Circuit.Core.LocalGate
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # Reversible evaluation of a Boolean controller
@@ -30,8 +29,8 @@ Source: the computation and uncomputation in Proposition
 
 @[expose] public section
 
-open Std.Sat Matrix QuantumCircuit
-open scoped Std.Sat.AIG
+open Std.Internal.Sat Matrix QuantumCircuit
+open scoped Std.Internal.Sat.AIG
 
 namespace MPUCircuit
 
@@ -66,8 +65,6 @@ private theorem nodeValue_update_self {α : Type} [Hashable α] [DecidableEq α]
       fun he ↦ (Nat.ne_of_lt hg.2) (congrArg Fin.val he)
     simp only [Function.update_of_ne hp, Function.update_of_ne hq]
 
-private theorem xor_xor_cancel (x y : Bool) : ((x ^^ y) ^^ y) = x := by cases x <;> cases y <;> rfl
-
 /-- A reversible update of the scratch bit associated with one Boolean
 node. Its controls are the inputs or predecessor bits. -/
 def aigNodeToggle {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α)
@@ -78,7 +75,7 @@ def aigNodeToggle {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α)
     by_cases hj : j = i
     · subst j
       simp only [Function.update_self, nodeValue_update_self]
-      exact xor_xor_cancel _ _
+      exact Bool.bne_self_right _ _
     · simp only [Function.update_of_ne hj])
 
 /-- Apply the node toggles in increasing order up to the indicated prefix. -/

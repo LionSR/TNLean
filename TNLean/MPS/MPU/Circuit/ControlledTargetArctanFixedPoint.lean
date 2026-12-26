@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctan
-public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
-public import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Mul
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Udiv
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
+import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Fixed-point Horner evaluation for arctangent
@@ -152,8 +156,8 @@ theorem toNat_arctanHornerWord {w S m k n : ℕ} (hm : m ≤ S)
 
 section BooleanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 open Std.Tactic.BVDecide.BVExpr.bitblast
 
 variable {α : Type} [Hashable α] [DecidableEq α]

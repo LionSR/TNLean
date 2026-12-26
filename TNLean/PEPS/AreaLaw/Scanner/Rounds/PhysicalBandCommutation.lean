@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.AugmentedPartition
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 
 /-!
 # Actual cross-band quantum commutation
@@ -48,12 +49,14 @@ theorem commute_quantumHistoryPartition {k k' : ℕ}
   apply commute_symBandMetric_of_nested ht replicas
     (augmentedPartition_isPartition _) (augmentedPartition_isPartition _)
   apply augmentedPartition_nested
-  cases preCharge <;> cases preCharge' <;>
-    simp only [Bool.false_eq_true, ↓reduceIte]
-  · exact S.state_near_middle_subset_later_near h h' g g' hg
-  · exact S.state_near_middle_subset_later_old_near h h' g g' hg
-  · exact S.old_near_middle_subset_later_state_near h h' g g' hg
-  · exact S.oldChargeState_near_middle_subset_later_near h h' g g' hg
+  have hstatus {k : ℕ} (h : History S.K S.m S.M k) (g : Fin S.K) (preCharge : Bool) :
+      ∃ t, S.IsBandStatus g (h.1 g) t (if preCharge then S.oldChargeState h g else S.state h g) :=
+    match preCharge with
+    | false => ⟨k, S.isBandStatus_state h g⟩
+    | true => ⟨k + 1, S.isBandStatus_oldChargeState h g⟩
+  obtain ⟨_, hσ⟩ := hstatus h g preCharge
+  obtain ⟨_, hσ'⟩ := hstatus h' g' preCharge'
+  exact hσ.near_middle_subset_later_near hσ' hg
 
 /-- The actual enabled charge transfers the graph ball's old middle part.
 An absent slot or a non-split ball does nothing. -/
@@ -112,49 +115,19 @@ theorem chargeTransportData_new {k : ℕ}
   rw [state_extendHistory]
   exact S.quantumChargeMove_apply g (h.1 g) (k + 1) (c g) (S.oldChargeState h g)
 
-private theorem chargeTransportData_leaf_nested {k : ℕ}
+/-- The leaves of a charge round, old and new, are augmented statuses with `k + 1`
+consumed fills. -/
+theorem chargeTransportData_leaf_status {k : ℕ}
     (histTree : Matrix.MeanTree (History S.K S.m S.M k))
     (choiceTree : History S.K S.m S.M k → Matrix.MeanTree (ChargeChoices S.K S.M))
-    (j j' : Σ _h : History S.K S.m S.M k, Option (ChargeChoices S.K S.M))
-    (g g' : Fin S.K) (hg : g < g') :
-    ((S.chargeTransportData histTree choiceTree).leafPart j g).P ∪
-        ((S.chargeTransportData histTree choiceTree).leafPart j g).Y ⊆
-      ((S.chargeTransportData histTree choiceTree).leafPart j' g').P := by
-  obtain ⟨h, c⟩ := j
-  obtain ⟨h', c'⟩ := j'
-  cases c with
-  | none =>
-    cases c' with
-    | none =>
-      exact augmentedPartition_nested
-        (S.oldChargeState_near_middle_subset_later_near h h' g g' hg)
-    | some c' =>
-      simp only [TransportData.leafPart, chargeTransportData_new]
-      exact augmentedPartition_nested
-        (S.old_near_middle_subset_later_state_near h (extendHistory h' c') g g' hg)
-  | some c =>
-    cases c' with
-    | none =>
-      simp only [TransportData.leafPart, chargeTransportData_new]
-      exact augmentedPartition_nested
-        (S.state_near_middle_subset_later_old_near (extendHistory h c) h' g g' hg)
-    | some c' =>
-      simp only [TransportData.leafPart, chargeTransportData_new]
-      exact augmentedPartition_nested
-        (S.state_near_middle_subset_later_near
-          (extendHistory h c) (extendHistory h' c') g g' hg)
-
-private theorem chargeTransportData_leaf_isPartition {k : ℕ}
-    (histTree : Matrix.MeanTree (History S.K S.m S.M k))
-    (choiceTree : History S.K S.m S.M k → Matrix.MeanTree (ChargeChoices S.K S.M))
-    (j : Σ _h : History S.K S.m S.M k, Option (ChargeChoices S.K S.M)) (g : Fin S.K) :
-    ((S.chargeTransportData histTree choiceTree).leafPart j g).IsPartition := by
-  obtain ⟨h, c⟩ := j
-  cases c with
-  | none => exact augmentedPartition_isPartition _
-  | some c =>
-    simp only [TransportData.leafPart, chargeTransportData_new]
-    exact augmentedPartition_isPartition _
+    (j : Σ _h : History S.K S.m S.M k, Option (ChargeChoices S.K S.M)) :
+    ∃ (offset : Fin S.K → Fin S.m) (σ : Fin S.K → PhysicalPartition V),
+      (∀ g, S.IsBandStatus g (offset g) (k + 1) (σ g)) ∧
+      (S.chargeTransportData histTree choiceTree).leafPart j = fun g ↦ augmentedPartition (σ g) :=
+  match j with
+  | ⟨h, none⟩ => ⟨h.1, S.oldChargeState h, S.isBandStatus_oldChargeState h, rfl⟩
+  | ⟨h, some c⟩ => ⟨h.1, S.state (extendHistory h c), S.isBandStatus_state (extendHistory h c),
+      funext fun g ↦ S.chargeTransportData_new histTree choiceTree h c g⟩
 
 /-- Actual augmented charge histories satisfy cross-band commutation on the symmetric
 replica subspace, across arbitrary histories and every old/new status pair. -/
@@ -164,16 +137,17 @@ theorem chargeTransportData_crossBandCommute {k : ℕ}
     (n : V ⊕ Bool → ℕ) [∀ v, NeZero (n v)] {t : ℝ} (ht : 0 ≤ t) (replicas : ℕ) :
     (S.chargeTransportData histTree choiceTree).CrossBandCommute n t replicas := by
   intro j j' g g' hgg
+  obtain ⟨_, σ, hσ, hj⟩ := S.chargeTransportData_leaf_status histTree choiceTree j
+  obtain ⟨_, σ', hσ', hj'⟩ := S.chargeTransportData_leaf_status histTree choiceTree j'
+  rw [hj, hj']
   rcases lt_or_gt_of_ne hgg with hlt | hgt
   · exact bandMetric_commute_on_symmetric_of_nested ht replicas
-      (S.chargeTransportData_leaf_isPartition histTree choiceTree j g)
-      (S.chargeTransportData_leaf_isPartition histTree choiceTree j' g')
-      (S.chargeTransportData_leaf_nested histTree choiceTree j j' g g' hlt)
+      (augmentedPartition_isPartition _) (augmentedPartition_isPartition _)
+      (augmentedPartition_nested ((hσ g).near_middle_subset_later_near (hσ' g') hlt))
   · intro w hw
     exact (bandMetric_commute_on_symmetric_of_nested ht replicas
-      (S.chargeTransportData_leaf_isPartition histTree choiceTree j' g')
-      (S.chargeTransportData_leaf_isPartition histTree choiceTree j g)
-      (S.chargeTransportData_leaf_nested histTree choiceTree j' j g' g hgt) w hw).symm
+      (augmentedPartition_isPartition _) (augmentedPartition_isPartition _)
+      (augmentedPartition_nested ((hσ' g').near_middle_subset_later_near (hσ g) hgt)) w hw).symm
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

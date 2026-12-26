@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.ErrorBudgets
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 
 /-!
 # Density repair and the LVV numerical error budget
@@ -17,7 +17,7 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 
 @[expose] public section
 
-open Matrix BoundarySDP
+open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -56,7 +56,7 @@ theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin
   simpa only [add_assoc] using
     fullyApproxSDP_errors_fit_lvv_margin hL hκ hε hεb hδω
 
-/-- Splitting the former boundary-equation precision target equally between solver
+/-- Splitting the boundary-equation precision target equally between solver
 residual and coordinate-map approximation gives explicit independent targets for all
 five losses. -/
 theorem fullyApproxSDP_errors_with_coordinate_fit_lvv_margin_of_split

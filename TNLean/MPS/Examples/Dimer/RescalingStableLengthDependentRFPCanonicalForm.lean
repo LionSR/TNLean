@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The literal CPSV canonical form of `R`
@@ -154,16 +153,10 @@ lemma R_eq_single (a0 b0 : Fin 4) :
 /-- **`R` is algebraically injective.** Its `16` letters span the full bond
 matrix algebra `Matrix (Fin 4) (Fin 4) ℂ`: they are, up to nonzero scalars by
 `R_eq_single`, exactly the standard matrix-unit basis of the bond space. -/
-lemma R_isInjective : Kraus.IsInjective R := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun a0 b0 => ?_
-  have hc : (25/32 : ℂ) * sVal a0 * sVal b0 ≠ 0 := by
-    have h25 : (25/32 : ℂ) ≠ 0 := by norm_num
-    exact mul_ne_zero (mul_ne_zero h25 (sVal_ne_zero a0)) (sVal_ne_zero b0)
-  have hmem : R (bondEquiv (aRow a0, aRow b0), bondEquiv (aCol a0, aCol b0)) ∈
-      Submodule.span ℂ (Set.range R) :=
-    Submodule.subset_span ⟨_, rfl⟩
-  rw [R_eq_single] at hmem
-  exact (Submodule.smul_mem_iff _ hc).mp hmem
+lemma R_isInjective : Kraus.IsInjective R :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun a0 b0 => ⟨_, _,
+    mul_ne_zero (mul_ne_zero (by norm_num) (sVal_ne_zero a0)) (sVal_ne_zero b0),
+    R_eq_single a0 b0⟩
 
 /-! ### The rank-one closed form of `transferMap R` -/
 

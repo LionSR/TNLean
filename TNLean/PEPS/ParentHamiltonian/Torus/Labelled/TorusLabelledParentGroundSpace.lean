@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledNonuniformParent
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 
 /-!
 # Full labelled-bond torus plaquette parent ground space and dimension (`width, height ≥ 2`)
@@ -21,7 +23,9 @@ site tensor `a`, and every labelled-bond torus `TorusLabelledBond width height` 
 * A torus closure `torusGClosure U a g h` lies in the total plaquette parent kernel if and only if
   `Commute g h` (without any `G`-isometry hypothesis).
 
-No `width, height ≥ 3` restriction, no `G`-isometry, and no unitarity assumption on `U` is used.
+These are the case of one tensor and one representation of the site-dependent classification in
+`TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledNonuniformParent`. No
+`width, height ≥ 3` restriction, no `G`-isometry, and no unitarity assumption on `U` is used.
 Specializations to the regular representation `leftRegularMatrix G` and to the canonical plaquette
 projector Hamiltonian `torusLabelledPlaquetteProjector` are provided directly.
 
@@ -47,40 +51,127 @@ local notation "TB" => TorusLabelledBond width height
 local notation "tTail" => torusLabelledBondTail (width := width) (height := height)
 local notation "tHead" => torusLabelledBondHead (width := width) (height := height)
 local notation "PR" => torusLabelledPlaquetteRegion (width := width) (height := height)
+local notation "PB" => torusLabelledPlaquetteBonds (width := width) (height := height)
 local notation "RP" => RegionPhysicalConfig (d := d)
 
-private theorem posSemidef_labelledPlaquetteTerm
-    {a : V → V → V → V → Fin d → ℂ}
-    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
-    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) (q : TV) :
-    ((ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
-      torusLabelledPlaquetteRegion P).term q).PosSemidef := by
-  change (ManyBody.place (X := fun _ ↦ Fin d) (PR q) (P q)).PosSemidef
-  exact ManyBody.posSemidef_place (hP q).1
+/-! ### One tensor on every site as a site-dependent family -/
+
+/-- The outer half-edge at corner `p.1` of a plaquette: its two outer legs in the order top,
+right, down, left. -/
+private def plaquetteOuterEndpoint (q : TV) : Fin 4 × Fin 2 → Endpoint TB
+  | (0, 0) => (((q.1, q.2 - 1), true), false)
+  | (0, 1) => (((q.1 - 1, q.2), false), true)
+  | (1, 0) => (((q.1 + 1, q.2), false), false)
+  | (1, 1) => (((q.1 + 1, q.2 - 1), true), false)
+  | (2, 0) => (((q.1 + 1, q.2 + 1), true), true)
+  | (2, 1) => (((q.1 + 1, q.2 + 1), false), false)
+  | (3, 0) => (((q.1, q.2 + 1), true), true)
+  | (3, 1) => (((q.1 - 1, q.2 + 1), false), true)
+
+omit [NeZero width] [NeZero height] in
+private theorem plaquetteOuterEndpoint_mem (q : TV) (p : Fin 4 × Fin 2) :
+    endpointVertex tTail tHead (plaquetteOuterEndpoint q p) ∈ PR q ∧
+      (plaquetteOuterEndpoint q p).1 ∉ PB q := by
+  rcases q with ⟨x, y⟩; rcases p with ⟨i, j⟩
+  fin_cases i <;> fin_cases j <;>
+    simp [plaquetteOuterEndpoint, endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
+      torusLabelledPlaquetteRegion, torusLabelledPlaquetteBonds, sub_eq_add_neg]
+
+omit [NeZero width] [NeZero height] in
+private theorem plaquetteOuterEndpoint_injective (q : TV) :
+    Function.Injective (plaquetteOuterEndpoint q) := by
+  rintro ⟨i, j⟩ ⟨k, l⟩ h
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
+    first | rfl | simp [plaquetteOuterEndpoint] at h
+
+omit [NeZero width] [NeZero height] in
+/-- For one tensor on every site, the open plaquette contraction of the site-dependent
+construction is the open plaquette contraction with the eight outer legs listed by corner. -/
+private theorem dependentPlaquetteOpenWeight_const (a : V → V → V → V → Fin d → ℂ) (q : TV)
+    (θ : TorusLabelledPlaquetteBoundaryConfig (width := width) (height := height)
+      (fun _ ↦ V) q) :
+    torusLabelledDependentPlaquetteOpenWeight (fun _ ↦ V) (torusLabelledSiteTensor a) q θ =
+      torusLabelledPlaquetteOpenWeight a q
+        (fun p ↦ θ ⟨plaquetteOuterEndpoint q p, plaquetteOuterEndpoint_mem q p⟩) := by
+  funext σ
+  refine (Fintype.sum_equiv ((torusLabelledPlaquetteBondEquiv q).arrowCongr (Equiv.refl V))
+    _ _ fun x ↦ Fintype.prod_equiv (torusLabelledPlaquetteCorner q) _ _ fun i ↦ ?_).symm
+  have hI (j : Fin 4) {v : {v : TV // v ∈ PR q}} (p : IncidentEndpoint tTail tHead v.val)
+      (hp : p.val.1 = (torusLabelledPlaquetteBondEquiv q j).val) :
+      torusLabelledDependentPlaquetteLocalConfig (fun _ ↦ V) q θ
+        ((torusLabelledPlaquetteBondEquiv q).arrowCongr (Equiv.refl V) x) v p = x j := by
+    have h : p.val.1 ∈ PB q := hp ▸ (torusLabelledPlaquetteBondEquiv q j).property
+    rw [torusLabelledDependentPlaquetteLocalConfig, dite_eq_left h]
+    simp [show (⟨p.val.1, h⟩ : {e : TB // e ∈ PB q}) = torusLabelledPlaquetteBondEquiv q j from
+      Subtype.ext hp]
+  have hB (r : Fin 4 × Fin 2) {v : {v : TV // v ∈ PR q}} (p : IncidentEndpoint tTail tHead v.val)
+      (hp : p.val = plaquetteOuterEndpoint q r) :
+      torusLabelledDependentPlaquetteLocalConfig (fun _ ↦ V) q θ
+        ((torusLabelledPlaquetteBondEquiv q).arrowCongr (Equiv.refl V) x) v p =
+          θ ⟨plaquetteOuterEndpoint q r, plaquetteOuterEndpoint_mem q r⟩ := by
+    have h : p.val.1 ∉ PB q := hp ▸ (plaquetteOuterEndpoint_mem q r).2
+    rw [torusLabelledDependentPlaquetteLocalConfig, dite_eq_right h]
+    exact congrArg θ (Subtype.ext hp)
+  have hc : torusLocalTupleEquiv _ (torusLabelledDependentPlaquetteLocalConfig (fun _ ↦ V) q θ
+      ((torusLabelledPlaquetteBondEquiv q).arrowCongr (Equiv.refl V) x)
+        (torusLabelledPlaquetteCorner q i)) = plaquetteCornerTuple
+      (fun p ↦ θ ⟨plaquetteOuterEndpoint q p, plaquetteOuterEndpoint_mem q p⟩) x i := by
+    fin_cases i
+    · exact congr (congrArg _ (hI 3 _ rfl)) (congr (congrArg _ (hI 0 _ rfl))
+        (congr (congrArg _ (hB (0, 0) _ rfl)) (hB (0, 1) _ rfl)))
+    · exact congr (congrArg _ (hI 1 _ rfl)) (congr (congrArg _ (hB (1, 0) _ rfl))
+        (congr (congrArg _ (hB (1, 1) _ rfl)) (hI 0 _ (by
+          simp [torusIncidentEndpoint, torusLabelledPlaquetteCorner,
+            torusLabelledPlaquetteBondEquiv]))))
+    · exact congr (congrArg _ (hB (2, 0) _ rfl)) (congr (congrArg _ (hB (2, 1) _ rfl))
+        (congr (congrArg _ (hI 1 _ (by
+          simp [torusIncidentEndpoint, torusLabelledPlaquetteCorner,
+            torusLabelledPlaquetteBondEquiv]))) (hI 2 _ (by
+          simp [torusIncidentEndpoint, torusLabelledPlaquetteCorner,
+            torusLabelledPlaquetteBondEquiv]))))
+    · exact congr (congrArg _ (hB (3, 0) _ rfl)) (congr (congrArg _ (hI 2 _ rfl))
+        (congr (congrArg _ (hI 3 _ (by
+          simp [torusIncidentEndpoint, torusLabelledPlaquetteCorner,
+            torusLabelledPlaquetteBondEquiv]))) (hB (3, 1) _ rfl)))
+  dsimp only [torusLabelledSiteTensor]
+  rw [hc]
+
+omit [NeZero width] [NeZero height] in
+/-- For one tensor on every site, the site-dependent plaquette ground space is the plaquette
+ground space. -/
+private theorem torusLabelledDependentPlaquetteGroundSpace_const
+    (a : V → V → V → V → Fin d → ℂ) (q : TV) :
+    torusLabelledDependentPlaquetteGroundSpace (fun _ ↦ V) (torusLabelledSiteTensor a) q =
+      torusLabelledPlaquetteGroundSpace a q := by
+  refine congrArg (Submodule.span ℂ) (Set.Subset.antisymm ?_ ?_)
+  · rintro _ ⟨θ, rfl⟩; exact ⟨_, (dependentPlaquetteOpenWeight_const a q θ).symm⟩
+  · rintro _ ⟨θ, rfl⟩
+    have hinj : Function.Injective fun p ↦ (⟨plaquetteOuterEndpoint q p,
+        plaquetteOuterEndpoint_mem q p⟩ :
+        TorusLabelledPlaquetteBoundaryEndpoint (width := width) (height := height) q) :=
+      fun _ _ h ↦ plaquetteOuterEndpoint_injective q (congrArg Subtype.val h)
+    refine ⟨Function.extend (fun p ↦ ⟨plaquetteOuterEndpoint q p, plaquetteOuterEndpoint_mem q p⟩) θ
+      fun _ ↦ θ 0, (dependentPlaquetteOpenWeight_const a q _).trans ?_⟩
+    exact congrArg _ (funext fun p ↦ hinj.extend_apply _ _ p)
+
+omit [NeZero width] [NeZero height] in
+private theorem isTorusLabelledDependentPlaquetteParent_const {a : V → V → V → V → Fin d → ℂ}
+    {q : TV} {P : Matrix (RP (PR q)) (RP (PR q)) ℂ} (hP : IsTorusLabelledPlaquetteParent a q P) :
+    IsTorusLabelledDependentPlaquetteParent (fun _ ↦ V) (torusLabelledSiteTensor a) q P :=
+  ⟨hP.1, hP.2.trans (torusLabelledDependentPlaquetteGroundSpace_const a q).symm⟩
 
 variable [DecidableEq V]
 
-/-! ### Commuting closures lie in the labelled plaquette parent kernel -/
-
-/-- Every commuting torus closure is annihilated by every complete positive labelled plaquette
-parent Hamiltonian for all `width, height ≥ 2`. Only virtual `G`-invariance is required.
-Source: SCP10, Theorem 5.5, `Papers/1001.3807/paper_v3.tex`, lines 1421–1460. -/
-theorem commutingClosureSpan_le_torusLabelledPlaquetteParentKernel
-    (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)
-    (ha : ∀ g, siteMap a ∘ₗ torusLegRep U g = siteMap a)
-    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
-    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
-    Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) ≤
-      (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
-        torusLabelledPlaquetteRegion P).hamiltonian).ker := by
-  refine Submodule.span_le.mpr ?_
-  rintro _ ⟨⟨⟨g, h⟩, hgh⟩, rfl⟩
-  change (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
-      torusLabelledPlaquetteRegion P).hamiltonian *ᵥ
-    torusGClosure (width := width) (height := height) U a g h = 0
-  rw [ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff (posSemidef_labelledPlaquetteTerm P hP)]
-  exact fun q ↦ torusLabelledPlaquetteParent_annihilates_commutingClosure U a ha hgh q (P q) (hP q)
+omit [Fact (1 < width)] [Fact (1 < height)] in
+/-- The torus closure of one tensor is the site-dependent labelled-bond closure of that tensor. -/
+private theorem torusLabelledDependentClosure_const (U : G →* Matrix V V ℂ)
+    (a : V → V → V → V → Fin d → ℂ) (g h : G) :
+    torusLabelledDependentClosure (fun _ : TB ↦ V) (fun _ ↦ U) (torusLabelledSiteTensor a) g h =
+      torusGClosure (width := width) (height := height) U a g h := by
+  rw [torusGClosure_eq_torusLabelledNetworkState]
+  refine congrArg (network tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a)) ?_
+  funext ⟨v, b⟩
+  cases b <;> simp [torusLabelledBondMatrix, torusBondClosureLabels, torusLabelledClosure]
 
 /-! ### Full kernel characterization and ground-space dimension (`width, height ≥ 2`) -/
 
@@ -98,10 +189,12 @@ theorem IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_
     (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
         torusLabelledPlaquetteRegion P).hamiltonian).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) :=
-  le_antisymm
-    (ha.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isSemiRegular hU P hP)
-    (commutingClosureSpan_le_torusLabelledPlaquetteParentKernel U a ha.invariant P hP)
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) := by
+  simp_rw [← torusLabelledDependentClosure_const]
+  exact ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan (fun _ ↦ V)
+    (fun _ ↦ U) (torusLabelledSiteTensor a) P (fun _ ↦ hU)
+    (isGInjective_torusLabelledSiteTensor U a ha)
+    fun q ↦ isTorusLabelledDependentPlaquetteParent_const (hP q)
 
 /-- **SCP10 Theorem 5.7 on all labelled-bond tori `width, height ≥ 2` (regular representation):**
 the kernel of any complete positive four-spin labelled plaquette parent Hamiltonian equals the
@@ -134,9 +227,10 @@ theorem IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular
     Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
         torusLabelledPlaquetteRegion P).hamiltonian).ker =
       Nat.card (CommutingPairConjugacyClass G) := by
-  rw [ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular hU P hP,
-    range_torusGClosure_commuting_eq_range_torusGClosureClass U a ha.invariant]
-  exact ha.finrank_span_torusGClosureClass_commuting_of_isSemiRegular hU
+  exact finrank_ker_torusLabelledDependentPlaquetteParent (fun _ ↦ V)
+    (fun _ ↦ U) (torusLabelledSiteTensor a) P (fun _ ↦ hU)
+    (isGInjective_torusLabelledSiteTensor U a ha)
+    fun q ↦ isTorusLabelledDependentPlaquetteParent_const (hP q)
 
 /-- Centralizer-sum form of the labelled-bond plaquette parent ground-space dimension for all
 `width, height ≥ 2` and every semi-regular representation `U`.
@@ -259,102 +353,11 @@ theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_i
     (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) PR P).hamiltonian *ᵥ
       torusGClosure (width := width) (height := height) U a g h = 0 ↔
       Commute g h := by
-  let := Fintype.ofFinite G
-  constructor
-  · intro hzero
-    have hlocal : ∀ q : TV, ManyBody.place (X := fun _ ↦ Fin d) (PR q) (P q) *ᵥ
-        torusGClosure (width := width) (height := height) U a g h = 0 :=
-      (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
-        (posSemidef_labelledPlaquetteTerm P hP)).mp hzero
-    have hslice : ∀ q : TV, ∀ τ : RP (Finset.univ \ PR q),
-        (fun σ ↦ torusGClosure (width := width) (height := height) U a g h
-          (assembleRegionσ (PR q) σ τ)) ∈ torusLabelledPlaquetteGroundSpace a q :=
-      fun q ↦ (place_torusLabelledPlaquetteParent_mulVec_eq_zero_iff a q (hP q) _).mp (hlocal q)
-    obtain ⟨χ, hrec, hfixed, hcuts⟩ :=
-      ha.exists_torusLabelledParent_exposed_cutSpace _ hslice
-    have hA : ∀ v : TV, IsGInjective
-        (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v)
-        (localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v) :=
-      isGInjective_torusLabelledSiteTensor U a ha
-    obtain ⟨F, hF⟩ := exists_physicalMap_to_representationAveragingSite tTail tHead (fun _ ↦ V)
-      (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U)) (torusLabelledSiteTensor a) hA
-    have hχ_eq : χ = network tTail tHead (fun _ ↦ V)
-        (DependentBondNetwork.averagingSite tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-        (fun e ↦ U (torusLabelledClosure g h e)) := by
-      have hFA (v : TV) :
-          F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-              (torusLabelledSiteTensor a) v) =
-            LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-              (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-                (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v) := by
-        have hcomp := localSiteMap_physicalMapSite tTail tHead (fun _ ↦ V) F
-          (torusLabelledSiteTensor a) v
-        rw [hF] at hcomp
-        have hlin : Matrix.mulVecLin (F v * LinearMap.toMatrix' (localSiteMap tTail tHead
-              (fun _ ↦ V) (torusLabelledSiteTensor a) v)) =
-            localSiteMap tTail tHead (fun _ ↦ V)
-              (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-                (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v := by
-          rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']; exact hcomp.symm
-        rw [← hlin, Matrix.toMatrix'_mulVecLin]
-      have h1 : (Matrix.piKronecker F).mulVecLin
-          (torusGClosure (width := width) (height := height) U a g h) = χ := by
-        rw [← hrec]
-        change Matrix.piKronecker F *ᵥ (Matrix.piKronecker _ *ᵥ χ) = χ
-        rw [Matrix.mulVec_mulVec, Matrix.piKronecker_mul]
-        change Matrix.piKronecker _ *ᵥ χ = χ at hfixed
-        simpa only [hFA] using hfixed
-      rw [← h1, torusGClosure_eq_torusLabelledNetworkState]
-      unfold torusLabelledNetworkState
-      rw [physicalMap_network, hF]
-      refine congrArg (fun B ↦ network tTail tHead (fun _ ↦ V)
-        (DependentBondNetwork.averagingSite tTail tHead (fun _ ↦ V) (fun _ ↦ U)) B) ?_
-      funext ⟨v, b⟩
-      cases b <;> simp [torusLabelledBondMatrix, torusBondClosureLabels, torusLabelledClosure]
-    let p : TB → G := torusLabelledClosure g h
-    have hpair : torusLabelledBondPair p = torusBondClosureLabels g h := by
-      apply Prod.ext <;> funext v <;> rfl
-    rw [← isTorusFlat_closure_iff (width := width) (height := height) g h, ← hpair]
-    by_contra hnf
-    have hcoeff0 :=
-      bondCoefficientExtraction_eq_zero_of_mem_plaquetteCutSpaces_not_flat U hU p hnf hcuts
-    rw [hχ_eq, bondCoefficientExtraction_network_averagingSite] at hcoeff0
-    have hfac : ((Fintype.card G : ℂ)⁻¹ ^ Fintype.card TV) ≠ 0 :=
-      pow_ne_zero _ (inv_ne_zero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
-    have hsum0 : (∑ r : TV → G, ∏ e : TB,
-        torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)) = 0 :=
-      (mul_eq_zero.mp hcoeff0).resolve_left hfac
-    have hterm (r : TV → G) :
-        (∏ e : TB, torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)) =
-        open Classical in
-        if ∀ e : TB, p e = r (tHead e) * p e * (r (tTail e))⁻¹ then (1 : ℂ) else 0 := by
-      classical
-      have he (e : TB) :
-          torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹) =
-          if p e = r (tHead e) * p e * (r (tTail e))⁻¹ then (1 : ℂ) else 0 := by
-        rw [← map_mul, ← map_mul, torusDeltaPairing_apply_rep U hU]
-      simp_rw [he, Fintype.prod_boole]
-    have hre : (0 : ℝ) < (∑ r : TV → G, ∏ e : TB,
-        torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)).re := by
-      classical
-      rw [Complex.re_sum]
-      have hnn : ∀ r ∈ (Finset.univ : Finset (TV → G)),
-          0 ≤ (∏ e : TB, torusDeltaPairing U (p e)
-            (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)).re := fun r _ ↦ by
-        rw [hterm r]; split_ifs <;> norm_num
-      have hone : (∏ e : TB, torusDeltaPairing U (p e)
-          (U ((1 : TV → G) (tHead e)) * U (p e) * U ((1 : TV → G) (tTail e))⁻¹)).re = 1 := by
-        rw [hterm 1]; simp
-      calc (0 : ℝ) < 1 := by norm_num
-        _ = _ := hone.symm
-        _ ≤ _ := Finset.single_le_sum hnn (Finset.mem_univ (1 : TV → G))
-    rw [hsum0, Complex.zero_re] at hre
-    exact lt_irrefl 0 hre
-  · intro hgh
-    rw [ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
-      (posSemidef_labelledPlaquetteTerm P hP)]
-    exact fun q ↦ torusLabelledPlaquetteParent_annihilates_commutingClosure U a ha.invariant hgh q
-      (P q) (hP q)
+  rw [← torusLabelledDependentClosure_const]
+  exact torusLabelledDependentPlaquetteHamiltonian_commutingClosure_iff (fun _ ↦ V)
+    (fun _ ↦ U) (torusLabelledSiteTensor a) P (fun _ ↦ hU)
+    (isGInjective_torusLabelledSiteTensor U a ha)
+    (fun q ↦ isTorusLabelledDependentPlaquetteParent_const (hP q)) g h
 
 /-- Regular-representation specialization of
 `IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular`
@@ -471,7 +474,7 @@ private theorem exists_labelledPlaquetteParent_hamiltonian_eq {V : Type*} [Finty
       (mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace a q)
       (P q) (hP q).1 (hP q).2
   refine ⟨fun q ↦ (hterm q).choose, fun q ↦ (hterm q).choose_spec.1, ?_⟩
-  simp only [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.ofPlace]
+  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.ofPlace]
   exact Finset.sum_congr rfl fun q _ ↦ (hterm q).choose_spec.2
 
 /-- **Simple-graph torus parent kernel (`width, height ≥ 3`, arbitrary semi-regular `U`):**

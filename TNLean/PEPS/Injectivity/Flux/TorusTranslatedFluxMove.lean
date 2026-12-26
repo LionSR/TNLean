@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
 
 /-!
 # A six-spin flux movement at every torus position
@@ -32,8 +34,8 @@ Source: SCP10, arXiv:1001.3807, Theorem 6.16, local source lines 2271–2305.
 **Scope restriction (finite-torus regular flux movement):** The horizontal
 period is at least four and the vertical period at least three, and the virtual
 action is regular. All starting positions, including both periodic seams, are
-allowed. No parent-Hamiltonian ground-space assertion is made. The remaining
-unrestricted lattice scope is recorded in
+allowed. No parent-Hamiltonian ground-space assertion is made. The operation
+on arbitrary finite graphs is `exists_unitary_regularTwoCyclePhysicalFluxMove`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
@@ -44,7 +46,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

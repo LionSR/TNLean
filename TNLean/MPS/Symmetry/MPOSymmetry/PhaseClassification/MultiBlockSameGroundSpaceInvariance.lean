@@ -5,9 +5,27 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`
@@ -100,13 +118,6 @@ private theorem mb_norm_tendsto_one_of_gram {d s : ℕ} {D : Fin s → ℕ}
       (Real.continuous_sqrt.comp Complex.continuous_re).continuousAt.tendsto.comp hself
   exact hsqrt.congr fun N ↦ by
     rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow, Real.sqrt_sq (norm_nonneg _)]
-
-private theorem mb_evalWord_conj_smul {d D : ℕ} {A B : MPSTensor d D}
-    (X : GL (Fin D) ℂ) (c : ℂ) (hRel : ∀ i, B i = c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)))
-    (w : List (Fin d)) :
-    Kraus.evalWord B w = c ^ w.length • (X.val * Kraus.evalWord A w * ((X⁻¹ : GL _ ℂ).val)) := by
-  rw [show B = fun i ↦ c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)) from funext hRel,
-    Kraus.evalWord_smul, evalWord_gauge X (fun _ ↦ rfl)]
 
 end NormalizationAndWordSpan
 
@@ -578,7 +589,6 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
     hASep.of_gaugePhaseEquiv fun x ↦ ⟨Xu x, cu x, hcu x, hAuEq x⟩
   have hRangeEq : ∀ (N : ℕ), 2 ≤ N →
       (blockPeriodicMpvMapES B N).range = (blockPeriodicMpvMapES Au N).range := fun N hN ↦ by
-    have : NeZero N := ⟨by omega⟩
     obtain ⟨E₀, hE₀Spec, hE₀Min, hE₀R⟩ := hAuGS N hN
     obtain ⟨E₁, hE₁Spec, hE₁Min, hE₁R⟩ := hBGS N hN
     have hEeq : E₀ = E₁ := le_antisymm
@@ -653,7 +663,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
     have htrCast : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (T : MPSTensor d n₁),
         mpv (cast (congrArg (MPSTensor d) h') T) s₀ = mpv T s₀ := by rintro _ _ rfl _; rfl
     rw [← htrCast (hdim' x) (B x), mpv, coeff, mpv, coeff]
-    have heval := mb_evalWord_conj_smul (X x) (γ x) (hRel x) (List.ofFn s₀)
+    have heval := MPTensor.evalWord_gaugePhase (X x) (γ x) (hRel x) (List.ofFn s₀)
     have hXinv : ((X x)⁻¹ : GL _ ℂ).val * (X x).val = 1 := Units.inv_mul (X x)
     exact (congrArg Matrix.trace heval).trans (by
       rw [List.length_ofFn, Matrix.trace_smul, smul_eq_mul, Matrix.trace_mul_cycle, hXinv,

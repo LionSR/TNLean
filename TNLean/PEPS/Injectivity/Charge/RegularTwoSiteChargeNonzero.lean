@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeCoordinates
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
 # Nonzero literal two-site charged columns

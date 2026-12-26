@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.KrausGauge
-public import QICLean.Channel.Irreducible.SpectralRadius
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Trace-preserving Perron gauges of normal tensors
@@ -67,51 +72,15 @@ theorem _root_.MPTensor.GaugeEquiv.transferMap_eq_similarityMap {A B : MPTensor 
       Kraus.mapLM (ι := α) (n := Fin D) B =
         similarityMap (D := D) C (Kraus.mapLM (ι := α) (n := Fin D) A) := by
   obtain ⟨X, hX⟩ := h
-  refine ⟨((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ), ?_, ?_⟩
-  · exact Matrix.GeneralLinearGroup.det_ne_zero (X⁻¹ : GL (Fin D) ℂ)
-  · apply LinearMap.ext
-    intro Y
-    have hXdet : IsUnit ((X : Matrix (Fin D) (Fin D) ℂ).det) :=
-      Ne.isUnit (Matrix.GeneralLinearGroup.det_ne_zero X)
-    have hX_inv_inv :
-        ((X : Matrix (Fin D) (Fin D) ℂ)⁻¹)⁻¹ =
-          (X : Matrix (Fin D) (Fin D) ℂ) :=
-      Matrix.nonsing_inv_nonsing_inv (X : Matrix (Fin D) (Fin D) ℂ) hXdet
-    have hXstar_det : IsUnit (((X : Matrix (Fin D) (Fin D) ℂ)ᴴ).det) := by
-      simpa [Matrix.det_conjTranspose] using IsUnit.star hXdet
-    have hXstar_inv_inv :
-        (((X : Matrix (Fin D) (Fin D) ℂ)ᴴ)⁻¹)⁻¹ =
-          (X : Matrix (Fin D) (Fin D) ℂ)ᴴ :=
-      Matrix.nonsing_inv_nonsing_inv
-        ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ) hXstar_det
-    calc
-      Kraus.mapLM (ι := α) (n := Fin D) B Y =
-          ∑ x : α,
-            ((X : Matrix (Fin D) (Fin D) ℂ) * A x *
-              (X : Matrix (Fin D) (Fin D) ℂ)⁻¹) * Y *
-              (((X : Matrix (Fin D) (Fin D) ℂ) * A x *
-                (X : Matrix (Fin D) (Fin D) ℂ)⁻¹)ᴴ) := by
-            simp [hX]
-      _ = ∑ x : α,
-            (X : Matrix (Fin D) (Fin D) ℂ) *
-              (A x * ((X : Matrix (Fin D) (Fin D) ℂ)⁻¹ * Y *
-                ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ)⁻¹) * (A x)ᴴ) *
-              (X : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
-            refine Finset.sum_congr rfl ?_
-            intro x _
-            simp [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
-              Matrix.mul_assoc]
-      _ = (X : Matrix (Fin D) (Fin D) ℂ) *
-            (∑ x : α,
-              A x * ((X : Matrix (Fin D) (Fin D) ℂ)⁻¹ * Y *
-                ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ)⁻¹) * (A x)ᴴ) *
-            (X : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
-            simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
-      _ = similarityMap (D := D)
-            ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-            (Kraus.mapLM (ι := α) (n := Fin D) A) Y := by
-            simp [similarityMap, Matrix.conjTranspose_nonsing_inv,
-              hX_inv_inv, hXstar_inv_inv, Matrix.mul_assoc]
+  refine ⟨((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ),
+    Matrix.GeneralLinearGroup.det_ne_zero _, LinearMap.ext fun Y => ?_⟩
+  have hdet : IsUnit (X : Matrix (Fin D) (Fin D) ℂ).det :=
+    (Matrix.GeneralLinearGroup.det_ne_zero X).isUnit
+  have hinv := Matrix.nonsing_inv_nonsing_inv _ hdet
+  have hstar := Matrix.nonsing_inv_nonsing_inv (X : Matrix (Fin D) (Fin D) ℂ)ᴴ
+    (by simpa [Matrix.det_conjTranspose] using hdet.star)
+  simp [similarityMap, hX, hinv, hstar, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_nonsing_inv, Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 
 /-- Gauge equivalence transports quasi-idempotence of the transfer map. -/
 theorem _root_.MPTensor.GaugeEquiv.transferMap_comp_self_eq_smul_iff {A B : MPTensor α (Fin D)}
@@ -156,24 +125,14 @@ theorem _root_.MPTensor.IsNormalTensor.of_gaugeEquiv {A B : MPTensor α (Fin D)}
     (hB : IsNormalTensor B) (hGauge : GaugeEquiv A B) :
     IsNormalTensor A := by
   obtain ⟨C, hC, hMap⟩ := hGauge.transferMap_eq_similarityMap
-  refine ⟨?_, ?_, ?_⟩
-  · have hIrrB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
-      Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.no_invariant_proj
-    have hIrrA : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-      have hIrrSim : IsIrreducibleMap
-          (similarityMap (D := D) C (Kraus.mapLM (ι := α) (n := Fin D) A)) := by
-        simpa [hMap] using hIrrB
-      exact (isIrreducibleMap_similarity_iff (D := D) hC).1 hIrrSim
-    exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
-  · have hsr := hB.spectral_radius_one
-    rw [hMap] at hsr
-    rw [spectralRadius_similarityMap_eq (D := D) C hC
-      (Kraus.mapLM (ι := α) (n := Fin D) A)] at hsr
-    exact hsr
-  · have hPrim := hB.primitive_transfer
-    rw [hMap] at hPrim
-    exact (IsPrimitive.similarityMap_iff (D := D) C hC
-      (Kraus.mapLM (ι := α) (n := Fin D) A)).1 hPrim
+  have hIrr := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.no_invariant_proj
+  have hsr := hB.spectral_radius_one
+  have hPrim := hB.primitive_transfer
+  rw [hMap] at hIrr hsr hPrim
+  exact ⟨Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
+      ((isIrreducibleMap_similarity_iff hC).1 hIrr),
+    (spectralRadius_similarityMap_eq C hC _).symm.trans hsr,
+    (IsPrimitive.similarityMap_iff C hC _).1 hPrim⟩
 
 end IsNormalTensor
 
@@ -190,9 +149,7 @@ theorem exists_tpGauge_of_irreducible_spectralRadius_one
     {A : MPTensor α (Fin D)}
     (hIrr : Kraus.IsIrreducibleFamily A)
     (hRadius :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1) :
     ∃ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosDef ∧
       Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) σ = σ ∧
@@ -206,66 +163,30 @@ theorem exists_tpGauge_of_irreducible_spectralRadius_one
       hRadius
   let : NeZero D := ⟨hD⟩
   have hA : ∃ i, A i ≠ 0 := by
-    by_contra hzero
-    push Not at hzero
+    by_contra! hzero
     have hmap : Kraus.mapLM (ι := α) (n := Fin D) A = 0 := by
       ext X a b
       simp [hzero]
-    have hspectral := hRadius
-    rw [hmap] at hspectral
-    simp at hspectral
-  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
+    simp [hmap] at hRadius
   obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
     exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hA
-  have hradius :
-      (spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = r := by
-    rw [spectralRadius_eq_of_posDef_eigenvector_of_positive
-      (Kraus.mapLM (ι := α) (n := Fin D) A) (Kraus.isPositiveMap_mapLM A)
-      ρ r hρ hr hρeig, ENNReal.toReal_ofReal hr.le]
-  have hradius_one :
-      (spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = 1 := by
-    rw [hRadius]
-    simp
-  have hr_one : r = 1 := hradius.symm.trans hradius_one
-  obtain ⟨σ, t, hσ, ht, hσeig⟩ :=
-    exists_posDef_adjoint_eigenvector A hIrr hA
-  have htrace : Matrix.trace (σ * Kraus.mapLM (ι := α) (n := Fin D) A ρ) =
-      Matrix.trace
-        (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) σ * ρ) :=
-    Kraus.trace_mul_mapLM_adjoint A rfl σ ρ
-  have htr_ne : Matrix.trace (σ * ρ) ≠ 0 := by
-    exact ne_of_gt (hσ.trace_mul_pos_of_posSemidef_of_ne_zero
-      hρ.posSemidef (Matrix.PosDef.isUnit hρ).ne_zero)
-  have hscalar : (r : ℂ) * Matrix.trace (σ * ρ) =
-      (t : ℂ) * Matrix.trace (σ * ρ) := by
-    calc
-      (r : ℂ) * Matrix.trace (σ * ρ) =
-          Matrix.trace (σ * ((r : ℂ) • ρ)) := by
-            rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-      _ = Matrix.trace (σ * Kraus.mapLM (ι := α) (n := Fin D) A ρ) := by rw [hρeig]
-      _ = Matrix.trace
-          (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) σ * ρ) := htrace
-      _ = Matrix.trace (((t : ℂ) • σ) * ρ) := by rw [hσeig]
-      _ = (t : ℂ) * Matrix.trace (σ * ρ) := by
-            rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-  have hrt : r = t := by
-    have hc : (r : ℂ) = (t : ℂ) := mul_right_cancel₀ htr_ne hscalar
-    exact_mod_cast hc
-  have ht_one : t = 1 := hrt ▸ hr_one
+  have hr1 : r = 1 := by
+    have h := congrArg ENNReal.toReal ((spectralRadius_eq_of_posDef_eigenvector_of_positive _
+      (Kraus.isPositiveMap_mapLM A) ρ r hρ hr hρeig).symm.trans hRadius)
+    simpa [ENNReal.toReal_ofReal hr.le] using h
+  obtain ⟨σ, t, hσ, ht, hσeig⟩ := exists_posDef_adjoint_eigenvector A hIrr hA
+  -- Pairing the two eigenvectors identifies their eigenvalues.
+  have ht1 : (t : ℂ) = 1 := by
+    have htrace := Kraus.trace_mul_mapLM_adjoint A rfl σ ρ
+    rw [hρeig, hσeig, Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_smul,
+      hr1, Complex.ofReal_one] at htrace
+    exact (smul_left_injective ℂ (hσ.trace_mul_pos_of_posSemidef_of_ne_zero hρ.posSemidef
+      (Matrix.PosDef.isUnit hρ).ne_zero).ne' htrace).symm
   have hσfix : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) σ = σ := by
-    simpa [ht_one] using hσeig
-  have hTP : IsLeftCanonical (Kraus.tpGauge (ι := α) (D := D) A σ) :=
-    Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A σ hσ hσfix
-  have hGauge : GaugeEquiv A (Kraus.tpGauge (ι := α) (D := D) A σ) :=
-    gaugeEquiv_tpGauge A σ hσ
-  have hGaugeIrr : Kraus.IsIrreducibleFamily (Kraus.tpGauge (ι := α) (D := D) A σ) :=
-    Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap A σ hσ hIrrMap
-  exact ⟨σ, hσ, hσfix, hTP, hGauge, hGaugeIrr⟩
+    rw [hσeig, ht1, one_smul]
+  exact ⟨σ, hσ, hσfix, Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A σ hσ hσfix,
+    gaugeEquiv_tpGauge A σ hσ, Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap A σ hσ
+      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)⟩
 
 /-- A normal tensor admits a trace-preserving gauge with no scalar rescaling.
 
@@ -300,7 +221,6 @@ radius would vanish, contradicting the spectral-radius-one normalization of
 arXiv:1606.00608, lines 231--235. -/
 theorem _root_.MPTensor.IsNormalTensor.exists_apply_ne_zero
     {A : MPTensor α (Fin D)} (h : IsNormalTensor A) : ∃ i, A i ≠ 0 := by
-  have : NeZero D := ⟨h.bondDim_ne_zero⟩
   by_contra hzero
   push Not at hzero
   have hmap : Kraus.mapLM (ι := α) (n := Fin D) A = 0 := by

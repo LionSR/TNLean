@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
-public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Two-injective-tensor comparison for PEPS
@@ -416,42 +416,6 @@ theorem two_injective_tensor_insertion_comparison
       (not_nonempty_iff.mp hcfg)
 
 /-! ### One vertex against its complement -/
-
-/-- **One-vertex versus complement comparison.**
-
-Source: arXiv:1804.04964, Section 3, immediately after Lemma
-inj_equal_tensors_2, lines 1205--1210 of
-Papers/1804.04964/paper_normal.tex.
-
-After the edge gauges have been absorbed into the second PEPS tensor family,
-the source blocks one vertex against its complement. The post-absorption
-insertion equality arXiv:1804.04964, eq:inj_equal_edge, supplies equality of
-all one-bond insertions for this two-block pair. Applying Lemma
-inj_equal_tensors_2 then gives scalar proportionality of the selected vertex
-tensor with its modified counterpart.
-
-This theorem records precisely that final local use of the generalized
-two-injective comparison in an abstract form with nonempty spectator external
-boundary spaces: the selected vertex is the first block and its complement is
-the second block. -/
-theorem one_vertex_complement_comparison
-    {ExternalVertex ExternalComplement PhysicalVertex PhysicalComplement : Type*}
-    [Nonempty Bond] [Nonempty ExternalVertex] [Nonempty ExternalComplement]
-    (Avertex Bvertex : TwoBlockTensor bondDim ExternalVertex PhysicalVertex)
-    (Acomplement Bcomplement :
-      TwoBlockTensor bondDim ExternalComplement PhysicalComplement)
-    (hAvertex : IsTwoBlockInjective Avertex)
-    (hAcomplement : IsTwoBlockInjective Acomplement)
-    (hBvertex : IsTwoBlockInjective Bvertex)
-    (hBcomplement : IsTwoBlockInjective Bcomplement)
-    (hinsert :
-      SameTwoBlockInsertions Avertex Bvertex Acomplement Bcomplement) :
-    ∃ c : ℂ, c ≠ 0 ∧ TwoBlockScalarProportional Avertex Bvertex c := by
-  rcases two_injective_tensor_insertion_comparison
-      Avertex Bvertex Acomplement Bcomplement
-      hAvertex hAcomplement hBvertex hBcomplement hinsert with
-    ⟨c, hc_ne, hvertex, _hcomplement⟩
-  exact ⟨c, hc_ne, hvertex⟩
 
 end PEPS
 end TNLean

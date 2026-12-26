@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import QICLean.ManyBody.Replica.BandMetric.Transport
 
 /-!
 # Uniform physical transport coefficients and radius smallness
@@ -29,7 +30,7 @@ at `openai/math@adc7f124`.
 
 @[expose] public section
 
-open Filter
+open TensorPower.ReplicaTransport
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -56,28 +57,6 @@ theorem transportLogDimBound_roundedLogRadius_le {q n : ℕ} {Cr : ℝ}
   push_cast
   linarith [mul_le_mul_of_nonneg_right hsquare hqlog]
 
-/-- The eventual cap is selected before any finite physical system. Its
-coefficient depends only on `q` and `Cr`; no eventual estimate is an input. -/
-theorem eventually_transportLogDimBound_roundedLogRadius_le {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∀ᶠ n : ℕ in atTop, transportLogDimBound q (roundedLogRadius Cr n) ≤
-      (1 + (2 * Cr + 3) ^ 2 * Real.log q) * (Real.log n) ^ 4 := by
-  have hlog : ∀ᶠ n : ℕ in atTop, (1 : ℝ) ≤ Real.log n :=
-    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1
-  filter_upwards [hlog] with n hn
-  exact transportLogDimBound_roundedLogRadius_le hq hCr hn
-
-/-- There is a positive fixed coefficient for the source-scale physical cap.
-The quantifiers choose it and its threshold before every actual scanner. -/
-theorem exists_transportLogDimBound_log_four {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-      transportLogDimBound q (roundedLogRadius Cr n) ≤ C * (Real.log n) ^ 4 := by
-  refine ⟨1 + (2 * Cr + 3) ^ 2 * Real.log q, ?_,
-    eventually_transportLogDimBound_roundedLogRadius_le hq hCr⟩
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  positivity
-
 /-- The explicit coefficient `1 + (|C_ent| + |C_en|) A ^ E` of the common logarithmic-power
 bound of two transport coefficients, where `A = 1 + (2 C_r + 3)² log q` bounds the physical
 transport cap by `A log⁴ n` and `E = max 0 (max e_ent e_en)` (`08-scanner.tex`, lines 49 and
@@ -90,6 +69,16 @@ logarithmic-power bound of two transport coefficients (`08-scanner.tex`, lines 4
 358–359). -/
 noncomputable def transportLogExponent (eent een : ℝ) : ℝ :=
   4 * max 0 (max eent een)
+
+/-- The logarithmic coefficient of the entropy and energy errors of the finite-family transport
+theorem, at its universal constants (`08-scanner.tex`, lines 49 and 358–359). -/
+noncomputable abbrev transportCapCoefficient (q : ℕ) (Cr : ℝ) : ℝ :=
+  transportLogCoefficient q Cr transportEntropyConst transportEntropyExponent
+    transportEnergyConst transportEnergyExponent
+
+/-- The logarithmic exponent that goes with `transportCapCoefficient`. -/
+noncomputable abbrev transportCapExponent : ℝ :=
+  transportLogExponent transportEntropyExponent transportEnergyExponent
 
 /-- Two fixed transport coefficients admit the logarithmic-power bound with the explicit
 coefficient `transportLogCoefficient q Cr Cent eent Cen een` and exponent
@@ -145,18 +134,6 @@ theorem transport_coefficients_log_bound {q : ℕ} {Cr : ℝ}
     hbound Cen een (le_add_of_nonneg_left (abs_nonneg _))
       ((le_max_right _ _).trans (le_max_right _ _))⟩
 
-/-- Two fixed transport coefficients admit one logarithmic-power bound,
-chosen before the system size and every physical subsystem. The coefficients
-and exponents may have either sign. The physical dimension and radius
-coefficient remain fixed, as in `08-scanner.tex`, lines 49 and 358–359. -/
-theorem exists_transport_coefficients_log_bound {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) (Cent eent Cen een : ℝ) :
-    ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∀ n : ℕ, 1 ≤ Real.log n →
-      ∀ ℓ : ℝ, 1 ≤ ℓ → ℓ ≤ transportLogDimBound q (roundedLogRadius Cr n) →
-        Cent * ℓ ^ eent ≤ C * (Real.log n) ^ Cl ∧
-          Cen * ℓ ^ een ≤ C * (Real.log n) ^ Cl :=
-  ⟨_, _, transport_coefficients_log_bound hq hCr Cent eent Cen een⟩
-
 /-- The physical logarithmic dimension is at most a fixed multiple of the
 squared radius, provided the radius is positive. This is the conversion used
 between `08-scanner.tex`, lines 358–359, and `06-transport.tex`, lines 331–350. -/
@@ -181,23 +158,11 @@ theorem mul_transportLogDimBound_le_of_radius_small {q r : ℕ} {a c₀ : ℝ}
     (hq : 1 ≤ q) (hr : 1 ≤ r) (ha : 0 ≤ a)
     (hsmall : a * (r : ℝ) ^ 2 ≤ c₀ / (1 + 9 * Real.log q)) :
     a * transportLogDimBound q r ≤ c₀ := by
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hfactor : 0 < 1 + 9 * Real.log q := by positivity
   calc
     _ ≤ a * ((1 + 9 * Real.log q) * (r : ℝ) ^ 2) :=
       mul_le_mul_of_nonneg_left (transportLogDimBound_le_radius_sq hq hr) ha
     _ = (a * (r : ℝ) ^ 2) * (1 + 9 * Real.log q) := by ring
     _ ≤ c₀ := (le_div_iff₀ hfactor).mp hsmall
-
-/-- A positive transport threshold gives a positive radius-smallness threshold
-chosen before the radius, rate, system size, or scanner. -/
-theorem exists_pos_radius_smallness_threshold {q : ℕ} {c₀ : ℝ}
-    (hq : 1 ≤ q) (hc₀ : 0 < c₀) :
-    ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ, 1 ≤ r → ∀ a : ℝ, 0 ≤ a →
-      a * (r : ℝ) ^ 2 ≤ c → a * transportLogDimBound q r ≤ c₀ := by
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  refine ⟨c₀ / (1 + 9 * Real.log q), div_pos hc₀ (by positivity), ?_⟩
-  intro r hr a ha hsmall
-  exact mul_transportLogDimBound_le_of_radius_small hq hr ha hsmall
 
 end TNLean.PEPS.AreaLaw.Scan

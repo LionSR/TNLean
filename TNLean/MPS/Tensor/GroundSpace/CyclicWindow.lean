@@ -18,8 +18,8 @@ L consecutive sites, with the cyclic-window support and overlap relation.
 
 * `MPSTensor.contiguousRestrictₗ_groundSpaceMap_mem_groundSpace` — contiguous
   restrictions preserve open-boundary MPS vectors.
-* `MPSTensor.contiguous_mem_groundSpace` — iterated intersection:
-  non-wrapping window conditions imply membership in the open-chain ground space.
+* `MPSTensor.contiguous_mem_of_restriction_intersection_submodules` — iterated intersection:
+  non-wrapping window conditions propagate to the whole open chain.
 * `MPSTensor.cyclicWindowSupport` and `MPSTensor.cyclicWindowsOverlap` — the
   support and overlap predicate for translated cyclic windows.
 * `MPSTensor.cyclicWindowsOverlap_twoSite_cases` — two length-two windows
@@ -174,56 +174,6 @@ theorem contiguousRestrictₗ_restrictFirst {N : ℕ} (s M : ℕ) (hsM1 : s + (M
 /-! ### Iterated intersection: non-wrapping windows → open-chain membership -/
 
 omit [DecidableEq α] [Fintype α] in
-/-- If an \(N\)-site state \(ψ\) satisfies the \(L\)-site ground condition at all
-non-wrapping contiguous positions \(s\) (meaning \(s + L ≤ N\)), then
-\(ψ \in G_N(A)\) (the open-chain ground space).
-
-The proof works by induction on \(k\) from \(0\) to \(N - L\): at each step, two
-adjacent windows of size \(L + k\) at positions \(s\) and \(s + 1\) are combined
-via the intersection property to form a window of size \(L + k + 1\).
-
-**Hypotheses:** \(L ≥ 2\) (from the intersection property) and \(L ≤ N\). -/
-theorem contiguous_mem_groundSpace [Finite α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
-    {L N : ℕ} (hL : 1 < L) (hLN : L ≤ N) [Nonempty α]
-    {ψ : NSiteSpace α N}
-    (hwindow : ∀ s : ℕ, s + L ≤ N → ∀ τ : Fin N → α,
-        contiguousRestrictₗ s L τ ψ ∈ groundSpace A L) :
-    ψ ∈ groundSpace A N := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  -- Prove the stronger claim parametrized by M: for L ≤ M ≤ N, every
-  -- contiguous restriction of size M lies in groundSpace A M.
-  suffices claim : ∀ (M : ℕ) (hLM : L ≤ M) (hMN : M ≤ N)
-      (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
-        contiguousRestrictₗ s M τ ψ ∈ groundSpace A M by
-    -- Apply at M = N, s = 0 to get ψ ∈ G_N
-    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => Classical.arbitrary α)
-    rwa [show (contiguousRestrictₗ 0 N (fun _ => Classical.arbitrary α) ψ) = ψ from by
-      ext σ; simp [contiguousRestrictₗ_apply, contiguousCfg_zero_full]] at h0
-  -- By strong induction on M
-  intro M
-  induction M with
-  | zero => intro hLM; omega
-  | succ M ih =>
-    intro hLM hMN s hs τ
-    by_cases hbase : M + 1 ≤ L
-    · -- M + 1 = L (base case)
-      have : M + 1 = L := by omega
-      subst this
-      exact hwindow s hs τ
-    · -- M ≥ L, so intersection property applies
-      push Not at hbase
-      apply groundSpace_intersection hA (show 1 < M from by omega)
-      · -- InLeftGround: restrict the last site
-        intro j
-        rw [contiguousRestrictₗ_restrictLast _ _ hs]
-        exact ih (by omega) (by omega) s (by omega) _
-      · -- InRightGround: restrict the first site
-        intro i
-        rw [contiguousRestrictₗ_restrictFirst _ _ hs]
-        exact ih (by omega) (by omega) (s + 1) (by omega) _
-
-omit [DecidableEq α] [Fintype α] in
 /-- Open-chain iteration for a family of subspaces.
 
 If every length-\(L\) contiguous interval of an \(N\)-site state lies in \(S_L\), and
@@ -236,7 +186,7 @@ open-segment iteration used in PGVWC07, Theorem 12, before the periodic-chain
 conclusion. -/
 theorem contiguous_mem_of_restriction_intersection_submodules [Finite α]
     (S : (M : ℕ) → Submodule ℂ (NSiteSpace α M))
-    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N) [Nonempty α]
+    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N)
     (hstep : ∀ M : ℕ, L ≤ M →
       ((⨅ b : α, (S M).comap (restrictLastₗ b)) ⊓
         (⨅ a : α, (S M).comap (restrictFirstₗ a))) = S (M + 1))
@@ -246,6 +196,9 @@ theorem contiguous_mem_of_restriction_intersection_submodules [Finite α]
     ψ ∈ S N := by
   classical
   have : Fintype α := Fintype.ofFinite α
+  rcases isEmpty_or_nonempty α with _ | _
+  · have : IsEmpty (Fin N → α) := ⟨fun σ ↦ isEmptyElim (σ ⟨0, by omega⟩)⟩
+    simp [Subsingleton.elim ψ 0]
   suffices claim : ∀ (M : ℕ) (hLM : L ≤ M) (hMN : M ≤ N)
       (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
         contiguousRestrictₗ s M τ ψ ∈ S M by
@@ -691,5 +644,49 @@ theorem cyclicRestrictₗ_eq_contiguousRestrictₗ [Finite α] {N L : ℕ} {i : 
   have : Fintype α := Fintype.ofFinite α
   ext σ
   simp [replaceWindow_eq_contiguousCfg hi]
+
+/-! ### The window beginning at the last site -/
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the last-site boundary-crossing position \(N-1\), the cyclic config's last site is
+\(\sigma_w(0)\). -/
+theorem replaceWindow_last_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨N - 1, by omega⟩ =
+      σ_w ⟨0, by omega⟩ := by
+  simp only [replaceWindow]
+  have hval : (N - 1 : ℕ) + N - (N - 1 : ℕ) = N := by omega
+  have hoffset : ((N - 1) + N - (N - 1)) % N = 0 := by
+    rw [hval]; exact Nat.mod_self N
+  rw [dite_eq_left (show ((N - 1) + N - (N - 1)) % N < L by rw [hoffset]; omega)]
+  congr 1; ext; simp
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the wrapping position \(N-1\), sites \(0,\ldots,L-2\) get
+\(\sigma_w(1),\ldots,\sigma_w(L-1)\). -/
+theorem replaceWindow_window_site {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α)
+    {k : ℕ} (hk : k < L - 1) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨k, by omega⟩ =
+      σ_w ⟨k + 1, by omega⟩ := by
+  simp only [replaceWindow]
+  have hoffset : (k + N - (N - 1)) % N = k + 1 := by
+    have : k + N - (N - 1) = k + 1 := by omega
+    rw [this, Nat.mod_eq_of_lt (by omega)]
+  rw [dite_eq_left (show (k + N - (N - 1)) % N < L by rw [hoffset]; omega)]
+  congr 1; ext; simp [hoffset]
+
+omit [DecidableEq α] [Fintype α] in
+/-- At the wrapping position \(N-1\), complement sites get \(\tau\) values. -/
+theorem replaceWindow_complement_site {N L : ℕ} (hN : 2 ≤ N) (hL : 1 < L)
+    (σ_w : Fin L → α) (τ : Fin N → α)
+    {k : ℕ} (hk1 : L - 1 ≤ k) (hk2 : k < N - 1) :
+    replaceWindow L ⟨N - 1, by omega⟩ τ σ_w ⟨k, by omega⟩ =
+      τ ⟨k, by omega⟩ := by
+  simp only [replaceWindow]
+  have hoffset : (k + N - (N - 1)) % N = k + 1 := by
+    have : k + N - (N - 1) = k + 1 := by omega
+    rw [this, Nat.mod_eq_of_lt (by omega)]
+  rw [dite_eq_right (show ¬((k + N - (N - 1)) % N < L) by rw [hoffset]; omega)]
 
 end MPSTensor

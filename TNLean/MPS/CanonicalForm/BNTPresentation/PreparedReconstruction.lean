@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
 
 /-!
 # Exact reconstruction from a basis of normal tensors
@@ -127,7 +130,6 @@ theorem _root_.MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_
           ∀ i, A i = Uᴴ *
             ((X : Matrix _ _ ℂ) * P.toTensor i *
               (↑(X⁻¹) : Matrix _ _ ℂ)) * U := by
-  have : ∀ k, NeZero (data.dim k) := fun k => ⟨(data.dim_pos k).ne'⟩
   choose σ _ _ hTP hGauge _ _ using fun k => (data.blocks_normal k).exists_tpGauge
   obtain ⟨P, hBNT, hTotal, Y, hY⟩ :=
     exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks data.weights

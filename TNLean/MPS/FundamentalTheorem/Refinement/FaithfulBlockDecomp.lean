@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Faithful complete reducibility and small-block invertibility
@@ -209,87 +208,26 @@ theorem exists_isUnit_mem_of_irreducible_le_two {n : ℕ} (hn1 : 0 < n) (hn2 : n
     have hDet (M : Matrix (Fin 2) (Fin 2) ℂ) (hM : M ∈ S) : M.det = 0 := by
       have h := hNoUnit M hM
       rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at h
-    have hDep {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M.det = 0) {u : Fin 2 → ℂ} (v : Fin 2 → ℂ)
-        (hu : M *ᵥ u ≠ 0) : ∃ d : ℂ, M *ᵥ v = d • (M *ᵥ u) := by
-      have hcross : (M *ᵥ u) 0 * (M *ᵥ v) 1 - (M *ᵥ u) 1 * (M *ᵥ v) 0 = 0 := by
-        rw [Matrix.det_fin_two] at hM
-        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-        linear_combination (u 0 * v 1 - u 1 * v 0) * hM
-      by_cases h0 : (M *ᵥ u) 0 ≠ 0
-      · refine ⟨(M *ᵥ v) 0 / (M *ᵥ u) 0, ?_⟩; ext i; fin_cases i
-        · change (M *ᵥ v) 0 = (M *ᵥ v) 0 / (M *ᵥ u) 0 * (M *ᵥ u) 0
-          rw [div_mul_cancel₀ _ h0]
-        · change (M *ᵥ v) 1 = (M *ᵥ v) 0 / (M *ᵥ u) 0 * (M *ᵥ u) 1
-          exact mul_left_cancel₀ h0 (by
-            rw [← mul_assoc, mul_div_cancel₀ _ h0]; linear_combination hcross)
-      · push Not at h0
-        have h1 : (M *ᵥ u) 1 ≠ 0 := fun h1 => hu (by ext i; fin_cases i <;> assumption)
-        refine ⟨(M *ᵥ v) 1 / (M *ᵥ u) 1, ?_⟩; ext i; fin_cases i
-        · change (M *ᵥ v) 0 = (M *ᵥ v) 1 / (M *ᵥ u) 1 * (M *ᵥ u) 0
-          rw [h0, mul_zero]; rw [h0, zero_mul, zero_sub, neg_eq_zero] at hcross
-          exact (mul_eq_zero.mp hcross).resolve_left h1
-        · change (M *ᵥ v) 1 = (M *ᵥ v) 1 / (M *ᵥ u) 1 * (M *ᵥ u) 1
-          rw [div_mul_cancel₀ _ h1]
-    obtain ⟨A, hAS, hAne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNeBot
-    obtain ⟨w, haw⟩ : ∃ w : Fin 2 → ℂ, A *ᵥ w ≠ 0 := by_contra fun h => hAne <| by
-      push Not at h; ext i j
-      simpa [Matrix.mulVec_single_one] using congrFun (h (Pi.single j 1)) i
-    obtain ⟨x, hx0, hAx⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr (hDet A hAS)
-    set a : Fin 2 → ℂ := A *ᵥ w
-    have hEither (B : Matrix (Fin 2) (Fin 2) ℂ) (hBS : B ∈ S) :
-        B *ᵥ x = 0 ∨ (B *ᵥ x ∈ ℂ ∙ a ∧ B *ᵥ w ∈ ℂ ∙ a) := by
-      by_cases hBx : B *ᵥ x = 0
-      · exact Or.inl hBx
-      · right
-        obtain ⟨d, hd⟩ := hDep (hDet B hBS) w hBx
-        have hABx : (A + B) *ᵥ x = B *ᵥ x := by rw [Matrix.add_mulVec, hAx, zero_add]
-        obtain ⟨t, ht⟩ := hDep (hDet (A + B) (S.add_mem hAS hBS)) w (hABx ▸ hBx)
-        rw [hABx, Matrix.add_mulVec, hd] at ht
-        have ha : a = (t - d) • (B *ᵥ x) := by rw [sub_smul]; exact eq_sub_of_add_eq ht
-        have htd : t - d ≠ 0 := fun h0 => haw (by rw [ha, h0, zero_smul])
-        have hBxa : B *ᵥ x = (t - d)⁻¹ • a := by rw [ha, smul_smul, inv_mul_cancel₀ htd, one_smul]
-        exact ⟨Submodule.mem_span_singleton.mpr ⟨(t - d)⁻¹, hBxa.symm⟩,
-          Submodule.mem_span_singleton.mpr ⟨d * (t - d)⁻¹, by rw [hd, hBxa, smul_smul]⟩⟩
-    by_cases hAllK : ∀ B ∈ S, B *ᵥ x = 0
-    · have h1 : Module.finrank ℂ (ℂ ∙ x) = 1 := finrank_span_singleton hx0
-      rcases hIrr (ℂ ∙ x) (fun B hBS v hv => by
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv
-        rw [Matrix.mulVec_smul, hAllK B hBS, smul_zero]; exact Submodule.zero_mem _) with h | h <;>
-        (rw [h] at h1; simp [finrank_bot, finrank_top] at h1)
-    · push Not at hAllK; obtain ⟨B₀, hB₀S, hB₀x⟩ := hAllK
-      have hB₀R := (hEither B₀ hB₀S).resolve_left hB₀x
-      have hAllR (C : Matrix (Fin 2) (Fin 2) ℂ) (hCS : C ∈ S) :
-          C *ᵥ x ∈ ℂ ∙ a ∧ C *ᵥ w ∈ ℂ ∙ a := by
-        rcases hEither C hCS with hCx | hCR
-        · have hSum := (hEither (B₀ + C) (S.add_mem hB₀S hCS)).resolve_left
-            (by rw [Matrix.add_mulVec, hCx, add_zero]; exact hB₀x)
-          exact ⟨hCx ▸ Submodule.zero_mem _, by
-            rw [show C *ᵥ w = (B₀ + C) *ᵥ w - B₀ *ᵥ w by simp [Matrix.add_mulVec]]
-            exact Submodule.sub_mem _ hSum.2 hB₀R.2⟩
-        · exact hCR
-      have hxwLi : LinearIndependent ℂ ![x, w] := Fintype.linearIndependent_iff.mpr fun c hc => by
-        have hsum : c 0 • x + c 1 • w = 0 := by simpa [Fin.sum_univ_two] using hc
-        have hca : c 1 • a = 0 := by
-          have := congrArg (A *ᵥ ·) hsum
-          rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hAx, smul_zero, zero_add,
-            Matrix.mulVec_zero] at this
-          exact this
-        have h1 : c 1 = 0 := (smul_eq_zero.mp hca).resolve_right haw
-        have h0 : c 0 = 0 := (smul_eq_zero.mp (by simpa [h1] using hsum)).resolve_right hx0
-        intro i; fin_cases i <;> assumption
-      have hSpanTop : Submodule.span ℂ {x, w} = ⊤ := Submodule.eq_top_of_finrank_eq (by
-        rw [show ({x, w} : Set (Fin 2 → ℂ)) = Set.range ![x, w] by
-          ext v; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range,
-            Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one, eq_comm],
-          finrank_span_eq_card hxwLi, Fintype.card_fin, Module.finrank_fin_fun])
-      have h1 : Module.finrank ℂ (ℂ ∙ a) = 1 := finrank_span_singleton haw
-      rcases hIrr (ℂ ∙ a) (fun C hCS v _ => by
-        have hv : v ∈ Submodule.span ℂ {x, w} := hSpanTop ▸ Submodule.mem_top
-        refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ h₁ h₂ => by
-          rw [Matrix.mulVec_add]; exact Submodule.add_mem _ h₁ h₂) (fun c _ _ h₁ => by
-          rw [Matrix.mulVec_smul]; exact Submodule.smul_mem _ c h₁) hv
-        rintro u (rfl | rfl); exacts [(hAllR C hCS).1, (hAllR C hCS).2]) with h | h <;>
-        (rw [h] at h1; simp [finrank_bot, finrank_top] at h1)
+    have hLine {W : Submodule ℂ (Fin 2 → ℂ)} (hW : Module.finrank ℂ W = 1)
+        (hInv : ∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) : False := by
+      rcases hIrr W hInv with h | h <;> (rw [h] at hW; simp at hW)
+    -- Singular `2 × 2` matrices have rank at most one: they share a range or a kernel, and
+    -- either is an invariant line.
+    rcases Matrix.rank_le_one_dichotomy_linearMap (S.map (Matrix.toLin' (R := ℂ)).toLinearMap) (by
+      rintro _ ⟨M, hM, rfl⟩
+      obtain ⟨v, hv, hMv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr (hDet M hM)
+      have hr := (Matrix.toLin' M).finrank_range_add_finrank_ker
+      have h1 := Submodule.finrank_mono ((Submodule.span_singleton_le_iff_mem v
+        (LinearMap.ker (Matrix.toLin' M))).mpr hMv)
+      rw [finrank_span_singleton hv] at h1
+      rw [Module.finrank_fin_fun] at hr
+      change Module.finrank ℂ (LinearMap.range (Matrix.toLin' M)) ≤ 1
+      omega) with ⟨a, ha, h⟩ | ⟨V, hV, h⟩
+    · exact hLine (finrank_span_singleton ha) fun M hM v _ =>
+        h _ (Submodule.mem_map_of_mem hM) ⟨v, rfl⟩
+    · refine hLine (by simpa using hV) fun M hM v hv => ?_
+      rw [show M *ᵥ v = 0 from h _ (Submodule.mem_map_of_mem hM) v hv]
+      exact V.zero_mem
 
 /-- **Simultaneous block invertibility by univariate polynomial nonvanishing over `ℂ`.**
 If `S ⊆ ∏_j M_{d_j}(ℂ)` contains, for each `j ∈ I`, an element invertible in block `j`, then `S`

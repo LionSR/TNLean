@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.Kraus.RectangularChain
-public import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
+public import TNLean.MPS.Tensor.Chain.Interval
+import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
 
 /-!
 # Actual rectangular intervals of a varying-bond ring
@@ -85,6 +83,24 @@ theorem exists_compatible_actual_densities (A : VaryingBondChain d D N)
         Matrix.channelInterval (siteTransferAt A) a b hab (σ b hb) = σ a (hab.trans hb) :=
   Matrix.exists_compatible_channelInterval_densities (siteTransferAt A) N
     (hD 0) (bondDimAt_length A) (fun i _ => siteTransferAt_isChannel A hA i)
+
+/-- On a chain with a constant bond space, the actual interval channel is the transfer map of
+the corresponding interval of the chain. -/
+theorem channelInterval_siteTransferAt_ofChain (A : MPSChainTensor (Fin d) (Fin D) N)
+    (a n : ℕ) (h : a + n ≤ N) :
+    Matrix.channelInterval (siteTransferAt (ofChain A)) a (a + n) (Nat.le_add_right a n) =
+      Kraus.mapLM (MPSChainTensor.eval (A.interval a n h)) := by
+  rw [MPSChainTensor.transferMap_interval_eq_channelInterval]
+  refine Matrix.channelInterval_congr _ fun i _ hi => ?_
+  have hcast : ((i : ℕ) : Fin N) = ⟨i, by omega⟩ := Fin.ext (Nat.mod_eq_of_lt (by omega))
+  rw [dite_eq_left (by omega : i < N)]
+  unfold siteTransferAt
+  congr 1
+  funext s
+  ext x y
+  change A (i : Fin N) s x (Fin.cast rfl y) = _
+  rw [hcast]
+  rfl
 
 end VaryingBondChain
 

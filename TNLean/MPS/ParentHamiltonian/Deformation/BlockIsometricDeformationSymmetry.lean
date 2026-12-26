@@ -5,13 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.FunctionalWordComparison
-public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.CanonicalForm.BlockPermutation
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import QICLean.Algebra.Word.FunctionalWordComparison
+import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.CanonicalForm.BlockPermutation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
+import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks
@@ -235,14 +243,6 @@ private theorem list_prod_map_letter (A : (k : Fin r) → MPSTensor d (dim k))
   | nil => funext k; simp
   | cons i w ih => rw [List.map_cons, List.prod_cons, ih]; funext k; simp
 
-private theorem span_range_letter_eq_top {A : (k : Fin r) → MPSTensor d (dim k)}
-    (hA : WordTupleSpanTop A 1) :
-    Submodule.span ℂ (Set.range fun i : Fin d => fun k => A k i) = ⊤ := by
-  rw [eq_top_iff, ← hA]
-  apply Submodule.span_mono
-  rintro _ ⟨w, rfl⟩
-  exact ⟨w 0, by funext k; simp [wordTuple, List.ofFn_succ]⟩
-
 private theorem isUnit_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
     {u : Matrix n n ℂ} (hu : u ∈ Matrix.unitaryGroup n ℂ) : IsUnit u :=
   (Unitary.toUnits ⟨u, hu⟩).isUnit
@@ -279,9 +279,9 @@ theorem exists_norm_eq_one_sum_trace_evalWord_rotatePhysical_eq_pow_mul
     with hxdef
   set y : Fin d → ((k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ) :=
     fun i k => rotatePhysical (U g) (A k) i with hydef
-  have hx : Submodule.span ℂ (Set.range x) = ⊤ := span_range_letter_eq_top hA
+  have hx : Submodule.span ℂ (Set.range x) = ⊤ := (wordTupleSpanTop_one_iff A).1 hA
   have hy : Submodule.span ℂ (Set.range y) = ⊤ :=
-    span_range_letter_eq_top (A := fun k => rotatePhysical (U g) (A k))
+    (wordTupleSpanTop_one_iff fun k => rotatePhysical (U g) (A k)).1
       ((wordTupleSpanTop_rotatePhysical_iff (U g) (isUnit_of_mem_unitaryGroup (hU g)) A 1).mpr
         hA)
   have hwx : ∀ w : List (Fin d), (w.map x).prod = fun k => Kraus.evalWord (A k) w :=
@@ -434,9 +434,9 @@ private theorem exists_perm_unitary_rotatePhysical_of_sum_trace_eq
       (isLeftCanonical_rotatePhysical (A (σ k)) u hu (hTP (σ k)))
     have hCirr := reindex_finCongr_transport (hdim k) (fun _ C => Kraus.IsIrreducibleFamily C)
       (isIrreducibleFamily_rotatePhysical (A (σ k)) u hu (hIrr (σ k)))
-    obtain ⟨V, -, hV⟩ :=
+    obtain ⟨V, -, -, -, -, hV⟩ :=
       exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible (X k) 1 one_ne_zero
-        (fun i => by simpa only [one_smul] using hX k i) (hTP k) hCleft (hIrr k) hCirr
+        (fun i => by simpa only [one_smul] using hX k i) (hTP k) hCleft hCirr
     exact ⟨V, fun i => by simpa only [one_smul] using hV i⟩
   choose V hV using hV
   exact ⟨σ, hdim, fun k => V k, fun k => (V k).property, hV⟩
@@ -650,21 +650,18 @@ theorem map_groundSpace_toTensorFromBlocks_invariant_of_isOnSiteSymmetricUpToPha
   have hUg : U g = c • (star c • U g) := (smul_star_smul_of_norm_eq_one hc _).symm
   have hc0 : c ^ L ≠ 0 := pow_ne_zero _ (by rintro rfl; simp at hc)
   rw [hUg, Matrix.piKronecker_smul, Fintype.card_fin, map_smul, Submodule.map_smul _ _ _ hc0]
-  have hblock : ∀ k, ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map
-      (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-      ((groundSpace (A k) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  have hblock : ∀ k, groundSpace (rotatePhysical (star c • U g) (A (σ k))) L =
+      groundSpace (A k) L := by
     intro k
     have hre := reindex_finCongr_transport (hdim k)
-      (fun _ C => ((groundSpace C L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) rfl
+      (fun _ C => groundSpace C L = groundSpace (rotatePhysical (star c • U g) (A (σ k))) L) rfl
     rw [← hre]
     rw [GaugeEquiv.groundSpace_eq (A := A k) ⟨X k, hX k⟩ L]
   rw [← map_groundSpace_rotatePhysical, rotatePhysical_toTensorFromBlocks,
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     ← σ.iSup_comp]
-  exact iSup_congr hblock
+  simp only [hblock]
 
 end JointVirtualAction
 
@@ -723,12 +720,10 @@ theorem
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
     placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
@@ -764,12 +759,10 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) (N : ℕ) [NeZero N] :
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
-  haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)

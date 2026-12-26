@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.List.GetD
 public import TNLean.MPS.MPU.Circuit.ControlledTargetMixingAngle
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+public import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Eq
+import Std.Tactic.BVDecide.Normalize.Canonicalize
 
 /-!
 # Boolean circuits for arctangent and Givens angles
@@ -26,8 +29,8 @@ of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 
 @[expose] public section
 
-open Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 open Std.Tactic.BVDecide (BVPred)
 open Std.Tactic.BVDecide.BVExpr.bitblast
 

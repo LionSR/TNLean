@@ -6,10 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
-public import QICLean.Algebra.Combinatorics.FiniteCycleCoboundary
-public import QICLean.Algebra.Kronecker.PiTensorProductPhase
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.GlobalGauge
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import QICLean.Algebra.Combinatorics.FiniteCycleCoboundary
+import QICLean.Algebra.Kronecker.PiTensorProductPhase
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.GlobalGauge
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Kraus.Transfer
 
 /-!
 # Cyclic corner-product transport
@@ -642,10 +649,8 @@ private lemma sum_transportedCornerLetter_star_mul
 
 /-- Full-cycle contraction step for periodic-overlap Case 3.
 
-At this point the sector transport has already been abstracted into
-`hBlockMatch`, so this contraction step is no longer the per-step
-eq:blockedABprop staircase identification (lines 985--1002). What is still
-needed is the contraction argument around the whole cycle, arXiv:1708.00029,
+The identification of the blocked sectors, eq:blockedABprop (lines 985--1002), is the hypothesis
+`hBlockMatch`. The step is the contraction argument around the whole cycle, arXiv:1708.00029,
 Appendix A lines 1023--1117:
 
 * For each sector `u`, Lemma bdcf normality gives a repetition length `N₀` after
@@ -654,7 +659,7 @@ Appendix A lines 1023--1117:
 * Concatenating and applying the Ω_u inverses contracts the repeated products to
   per-site proportionality A_u^i = κ_v · e^{iη/m} · B_v^i (eq:resultprop/
   eq:thetaACprop, lines 1063--1076).
-* The phase bookkeeping is load-bearing: ∏_v κ_v = 1 (eq:prodkappaprop, line
+* The phases: ∏_v κ_v = 1 (eq:prodkappaprop, line
   1079) and |κ_v| = 1 from ‖Σ_i A_u^{i†} A_u^i‖ = 1 (lines 1082--1084), so
   κ_v = e^{iθ_v} with Σ_v θ_v = 0; choosing φ_v with θ_v = φ_v − φ_{v+1}
   (lines 1093--1102) telescopes the per-sector phases into a single global phase
@@ -662,9 +667,9 @@ Appendix A lines 1023--1117:
   (eq:result and lines 1110--1117), giving A^i = e^{iξ} U B^i U†.
 
 The cyclic offset `q` records the fixed displacement between matched sector orbits:
-`hBlockMatch` pairs sector `u` of `A` with sector `u + q` of `B`. The hypothesis
-`hNondeg` rules out zero-dimensional sectors, for which the sector match and its
-contraction data would be vacuous. Finally, `hA_lc` and `hB_lc` normalize the original
+`hBlockMatch` pairs sector `u` of `A` with sector `u + q` of `B`. Every sector
+is nonempty and left-canonical, by `IsCyclicSectorDecomp.dim_ne_zero` and
+`IsCyclicSectorDecomp.isLeftCanonical_blocks`. Finally, `hA_lc` and `hB_lc` normalize the original
 tensors; comparing the resulting norm identities is what forces the gauge phases
 produced by the contraction to have unit modulus.
 
@@ -672,11 +677,11 @@ The available chain inputs are `blockDecompositionMap` /
 `Kraus.IsNBlkInjective.exists_rightInverse` in `QICLean/Kraus/Injectivity.lean`
 (realizing Ω_u for a chosen injective word length) and the two-site
 proportionality theorem `tensor_proportional` in `TNLean/MPS/Tensor/Words/OneSidedInverse.lean`.
-The finite-cycle phase choice in lines 1093--1102 is now isolated as
+The finite-cycle phase choice in lines 1093--1102 is
 `Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one`; the
 offset-indexed form needed for the sector match `(u, u + q)` is
 `Fin.exists_complex_unit_cyclic_coboundary_shift_of_prod_eq_one`.
-The product-one scalar extraction in lines 1072--1080 is isolated as
+The product-one scalar extraction in lines 1072--1080 is
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`.
 The `m`-factor cyclic contraction below produces the uniform product-tensor
 identity and the unit-modulus
@@ -692,12 +697,6 @@ lemma sectorTensor_proportional_of_blockedMatch
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}
@@ -717,16 +716,23 @@ lemma sectorTensor_proportional_of_blockedMatch
             (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
             (blocksA u))
           (blocksB (u + q)))
-    (hNondeg : ∀ u, dimA u ≠ 0)
     (hNormal : ∀ u, Kraus.IsNormal (blocksA u)) :
     ∃ (ξ : ℂ) (Uglob : MatrixAlg D),
       ‖ξ‖ = 1 ∧
       Uglob * Uglobᴴ = 1 ∧
       Uglobᴴ * Uglob = 1 ∧
       ∀ i, A i = ξ • (Uglob * B i * Uglobᴴ) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact ⟨1, 1, by simp, Subsingleton.elim _ _, Subsingleton.elim _ _,
+      fun _ ↦ Subsingleton.elim _ _⟩
+  have : NeZero D := ⟨hD.ne'⟩
+  have hA_blocks_lc :=
+    IsCyclicSectorDecomp.isLeftCanonical_blocks hA_lc ⟨PA, φA, hA_cyclic⟩
+  have hB_blocks_lc :=
+    IsCyclicSectorDecomp.isLeftCanonical_blocks hB_lc ⟨PB, φB, hB_cyclic⟩
+  have hNondeg := IsCyclicSectorDecomp.dim_ne_zero ⟨PA, φA, hA_cyclic⟩
   obtain ⟨L, hL_pos, Ω, hΩ⟩ :=
-    exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
-      blocksA hA_blocks_lc hNondeg hNormal
+    exists_common_sectorDecompositionMaps_of_isNormal blocksA hNormal
   rcases hA_cyclic with
     ⟨hPA_proj, hPA_sum, hPA_shift, _, _, _, hφA_mul, hφA_star⟩
   rcases hB_cyclic with

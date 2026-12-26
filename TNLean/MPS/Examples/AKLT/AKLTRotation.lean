@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import QICLean.Analysis.Real.EulerAngles
+public import QICLean.Algebra.SpinCover.Basic
+import QICLean.Analysis.Real.EulerAngles
 
 /-!
 # On-site rotational symmetry of the AKLT state
@@ -38,8 +39,8 @@ adds the AKLT-specific results.
 
 ## Main results
 
-* `MPSTensor.aklt_isOnSiteSymmetric_spinHalfCover` : the AKLT tensor is on-site
-  symmetric under the `SU(2)`-parametrized rotations
+* `MPSTensor.aklt_gaugeEquiv_spinHalfCover` : the AKLT tensor twisted by a rotation is
+  gauge equivalent to the original, with gauge `U⁻¹`
 * `MPSTensor.aklt_isOnSiteSymmetric_SO3` : the AKLT tensor is on-site symmetric
   under the spin-`1` representation of `SO(3)`
 
@@ -79,18 +80,6 @@ theorem aklt_gaugeEquiv_spinHalfCover (U : GL (Fin 2) ℂ) :
   rw [SpinCover.pauli_conj_eq U⁻¹ i]
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [SpinCover.pauliConjAd_swap U i j]
-
-/-- The AKLT tensor is on-site symmetric under the `SU(2)`-cover-parametrized
-rotations `R(U)`.  The physical site carries the spin-`1` representation `R(U)`
-while the virtual bond index transforms in the projective spin-`½`
-representation, with the gauge for `U` given by `U⁻¹`.  This cover form is
-strictly stronger bookkeeping than the `SO(3)` statement
-`aklt_isOnSiteSymmetric_SO3`, which follows from it by the surjectivity of the
-cover `SpinCover.spinHalfCover_surjective_onto_SO3` (arXiv:2011.12127,
-around line 1159). -/
-theorem aklt_isOnSiteSymmetric_spinHalfCover :
-    IsOnSiteSymmetric akltCartesian SpinCover.spinHalfCover :=
-  fun U => (aklt_gaugeEquiv_spinHalfCover U).sameMPV
 
 /-! ### On-site `SO(3)` symmetry of the AKLT tensor -/
 

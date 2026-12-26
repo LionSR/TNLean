@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
+import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 
 /-!
 # The rectangular PEPS area law on a native torus
@@ -36,7 +38,7 @@ Source: CPGSV21, arXiv:2011.12127, Section II.A.3, PEPS area law,
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The rectangular boundary-count entropy bound for arbitrary tensors.

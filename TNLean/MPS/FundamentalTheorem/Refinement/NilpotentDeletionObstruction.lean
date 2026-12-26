@@ -5,11 +5,23 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
-public import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
-public import QICLean.Kraus.Wielandt.Stochastic
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Analysis.Norm.RootChannel
+import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
+import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
+import QICLean.Kraus.Wielandt.Stochastic
+import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1
@@ -134,7 +146,7 @@ theorem diagChannelMap_not_isPositiveMap_of_neg (R : Matrix (Fin D) (Fin D) ℝ)
   exact not_lt_of_ge (Complex.nonneg_iff.mp hDiag).1 hneg
 
 /-- A strictly positive real matrix sends every density matrix to a positive definite diagonal. -/
-theorem diagChannelMap_posDef_of_entry_pos [NeZero D] (R : Matrix (Fin D) (Fin D) ℝ)
+theorem diagChannelMap_posDef_of_entry_pos (R : Matrix (Fin D) (Fin D) ℝ)
     (hRpos : ∀ i j, 0 < R i j) : ∀ ρ ∈ densityMatrices D, (diagChannelMap R ρ).PosDef := by
   intro ρ hρ; rw [diagChannelMap_apply, Matrix.posDef_diagonal_iff]; intro i
   have hre : ∀ j, 0 ≤ (ρ j j).re := fun j => (Complex.nonneg_iff.mp hρ.1.diag_nonneg).1
@@ -214,12 +226,10 @@ def identityTarget : MPSTensor 1 2 := ![1]
 private def unitOneBlock : MPSTensor 1 1 := ![1]
 
 private theorem unitOneBlock_periodic : IsPeriodic 1 unitOneBlock := by
-  have hMap : Kraus.mapLM unitOneBlock = LinearMap.id := by
-    ext X i j; fin_cases i; fin_cases j; simp [unitOneBlock]
-  have hN := isNormalTensor_of_bondDim_one_of_transferMap_eq_id unitOneBlock hMap
+  have h1 : ∑ i, star (unitOneBlock i 0 0) * unitOneBlock i 0 0 = 1 := by simp [unitOneBlock]
+  have hN := isNormalTensor_of_dim_one unitOneBlock h1
   exact (IsPeriodic.one_iff_primitive unitOneBlock).2
-    ⟨hN.no_invariant_proj, by unfold IsLeftCanonical Kraus.IsTP; simp [unitOneBlock],
-     hN.primitive_transfer⟩
+    ⟨hN.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hN.primitive_transfer⟩
 
 /-- The involutive Kraus matrix satisfies `K ^ 2 = I_2`. -/
 theorem rootKraus_sq : rootKraus ^ 2 = 1 := by
@@ -396,7 +406,7 @@ theorem matrix_identities :
       matP ^ 2 = (matQ + matN) * (matQ + matN) := by rw [hPQ, pow_two]
       _ = matQ * matQ + matQ * matN + matN * matQ + matN * matN := by noncomm_ring
       _ = matQ ^ 2 := by
-        rw [hQN, hNQ, show matN * matN = 0 by simpa [pow_two] using hN2, pow_two]; simp
+        rw [hQN, hNQ, ← pow_two, ← pow_two, hN2, add_zero, add_zero, add_zero]
   exact ⟨hPQ, hNuv, hN2, hQN, hNQ, hPoly, hP2⟩
 
 private theorem deletedMap_eq_zero_of_sq_eq_zero (X : Matrix (Fin 4) (Fin 4) ℂ)
@@ -585,9 +595,12 @@ theorem coupledRootMatrix_sq {a b : Fin 3 → ℝ} {p : ℝ} {M : Matrix (Fin 3)
     show subIdx 1 = 0 from rfl, show subIdx 2 = 1 from rfl, show subIdx 3 = 2 from rfl,
     show subIdx 4 = 0 from rfl, show subIdx 5 = 1 from rfl, show subIdx 6 = 2 from rfl]
   generalize sector9 i = si; generalize sector9 j = sj
-  fin_cases si <;> fin_cases sj <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mul_zero, zero_mul, add_zero, zero_add,
-      one_mul, mul_one, hM', hMa'] <;> ring
+  fin_cases si <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, zero_mul, add_zero, zero_add, one_mul]
+  all_goals
+    fin_cases sj <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mul_zero, add_zero,
+      zero_add, mul_one, hM', hMa']
+  all_goals ring
 
 private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hB : ∀ i j, 0 ≤ B i j) (i k j : Fin 9) :
@@ -596,19 +609,12 @@ private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
   exact Finset.single_le_sum (f := fun m => A i m * B m j)
     (fun m _ => mul_nonneg (hA i m) (hB m j)) (Finset.mem_univ k)
 
-private theorem matPow_nonneg (R : Matrix (Fin 9) (Fin 9) ℝ) (hR : ∀ i j, 0 ≤ R i j) :
-    ∀ n i j, 0 ≤ (R ^ n) i j
-  | 0, i, j => by by_cases h : i = j <;> simp [h]
-  | n + 1, i, j => by
-    rw [pow_succ, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun k _ => mul_nonneg (matPow_nonneg R hR n i k) (hR k j)
-
 private theorem pow_four_pos_of_chain {R : Matrix (Fin 9) (Fin 9) ℝ} (hR : ∀ i j, 0 ≤ R i j)
     {x₀ x₁ x₂ x₃ x₄ : Fin 9} (h1 : 0 < R x₀ x₁) (h2 : 0 < R x₁ x₂) (h3 : 0 < R x₂ x₃)
     (h4 : 0 < R x₃ x₄) : 0 < (R ^ 4) x₀ x₄ := by
   have h12 := lt_of_lt_of_le (mul_pos h1 h2) (entry_mul_ge_single R R hR hR x₀ x₁ x₂)
   have h34 := lt_of_lt_of_le (mul_pos h3 h4) (entry_mul_ge_single R R hR hR x₂ x₃ x₄)
-  have hR2 : ∀ i j, 0 ≤ (R * R) i j := by simpa [pow_two] using matPow_nonneg R hR 2
+  have hR2 : ∀ i j, 0 ≤ (R * R) i j := by simpa [pow_two] using Matrix.pow_apply_nonneg hR 2
   rw [show R ^ 4 = (R * R) * (R * R) by simp [pow_succ, mul_assoc]]
   exact lt_of_lt_of_le (mul_pos h12 h34) (entry_mul_ge_single _ _ hR2 hR2 x₀ x₂ x₄)
 
@@ -622,11 +628,17 @@ theorem rootMatrix_pow_eight_pos {a b : Fin 3 → ℝ} {p : ℝ} (ha : ∀ u, 0 
   set R := rootMatrix a b p
   have hR : ∀ x y, 0 ≤ R x y :=
     coupledRootMatrix_nonneg (fun u => (ha u).le) hp0.le hp1.le (fun u _ => (hb u).le)
-  have hN (k : Fin 9) : 0 < R (nextStep k) k := by
-    fin_cases k <;> simp [R, rootMatrix, coupledRootMatrix, nextStep, sector9, subIdx, ha, hb, hp0]
-  have hP (k : Fin 9) : 0 < R k (prevStep k) := by
-    fin_cases k <;> simp [R, rootMatrix, coupledRootMatrix, prevStep, sector9, subIdx, ha, hb, hp0,
-      sub_pos.mpr hp1]
+  have hN (k : Fin 9) : 0 < R (nextStep k) k := match k with
+    | 0 => ha 0
+    | 1 | 2 | 3 => hb 0
+    | 4 | 5 | 6 | 7 => zero_lt_one' ℝ
+    | 8 => hp0
+  have hP (k : Fin 9) : 0 < R k (prevStep k) := match k with
+    | 0 => sub_pos.mpr hp1
+    | 1 | 2 | 3 => ha _
+    | 4 | 5 | 6 => hb _
+    | 7 => zero_lt_one' ℝ
+    | 8 => hp0
   clear_value R
   have hN4 : ∀ k : Fin 9, nextStep (nextStep (nextStep (nextStep k))) = 8 := by decide
   have hP4 : ∀ k : Fin 9, prevStep (prevStep (prevStep (prevStep k))) = 8 := by decide
@@ -640,7 +652,7 @@ theorem rootMatrix_pow_eight_pos {a b : Fin 3 → ℝ} {p : ℝ} (ha : ∀ u, 0 
     have h := pow_four_pos_of_chain hR (hP i) (hP (f i)) (hP (f (f i))) (hP (f (f (f i))))
     rwa [hP4 i] at h
   rw [show R ^ 8 = R ^ 4 * R ^ 4 by rw [← pow_add]]
-  have hS := matPow_nonneg R hR 4
+  have hS := Matrix.pow_apply_nonneg hR 4
   generalize R ^ 4 = S at hS hFrom8 hTo8 ⊢
   exact (mul_pos hFrom8 hTo8).trans_le (entry_mul_ge_single S S hS hS i 8 j)
 
@@ -668,7 +680,7 @@ theorem choiRank_squareMatrix {a b : Fin 3 → ℝ} {p : ℝ}
   have hSq : rootMatrix a b p ^ 2 = squareMatrix a b p :=
     coupledRootMatrix_sq (fun _ => hbSum) (fun u => by simp [← Finset.mul_sum, haSum])
   have hSqNN : ∀ i j, 0 ≤ squareMatrix a b p i j := fun i j =>
-    hSq ▸ matPow_nonneg _ (coupledRootMatrix_nonneg (fun u => (ha u).le)
+    hSq ▸ Matrix.pow_apply_nonneg (coupledRootMatrix_nonneg (fun u => (ha u).le)
       hp0.le hp1.le (fun u _ => (hb u).le)) 2 i j
   rw [← diagChannelMap_pow _ (by norm_num), hSq, choiRank_diagChannelMap _ hSqNN,
     ← card_squareSupport]
@@ -706,7 +718,7 @@ private theorem exists_sparse_stochastic_coupling {a b : Fin 3 → ℝ}
       rw [Finset.sum_comm]
       have hIn (k : Fin r) : (∑ u : Fin 3, if col k = u ∧ row k = v then w k else 0) =
           if row k = v then w k else 0 := by
-        rw [Finset.sum_eq_single (col k)] <;> simp_all [Ne.symm]
+        simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
       simp_rw [hIn]; exact hrow v]
     exact inv_mul_cancel₀ (ne_of_gt (ha v))
   · intro u
@@ -714,7 +726,8 @@ private theorem exists_sparse_stochastic_coupling {a b : Fin 3 → ℝ}
     simp_rw [mul_right_comm _ (S u _), inv_mul_cancel₀ (ne_of_gt (ha _)), one_mul]
     rw [Finset.sum_comm]
     have hIn (k : Fin r) : (∑ v : Fin 3, if col k = u ∧ row k = v then w k else 0) =
-        if col k = u then w k else 0 := by rw [Finset.sum_eq_single (row k)] <;> simp_all [Ne.symm]
+        if col k = u then w k else 0 := by
+      simp only [and_comm (a := col k = u), ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     simp_rw [hIn]; exact hcol u
   · refine (Finset.card_le_card (t := Finset.univ.image fun k : Fin r => (col k, row k)) ?_).trans
       (Finset.card_image_le.trans (by simpa using hr5))
@@ -794,7 +807,7 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
   have hSqPrimIrr : IsPrimitive (F ^ 2) ∧ IsIrreducibleMap (F ^ 2) := by
     rw [hSqEq]
     refine diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos (R ^ 2)
-      (matPow_nonneg R hRnn 2) (fun j => ?_) (n := 4) (by norm_num)
+      (Matrix.pow_apply_nonneg hRnn 2) (fun j => ?_) (n := 4) (by norm_num)
       (fun i j => by rw [← pow_mul, show 2 * 4 = 8 from rfl]; with_reducible exact h8 i j)
     rw [pow_two]; simp_rw [Matrix.mul_apply]; rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, hRcol, one_mul]; exact hRcol j

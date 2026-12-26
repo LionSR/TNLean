@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Positivity and normalization of local MPS expectations
@@ -147,7 +147,7 @@ theorem observableInsertionExpectation_one_appendObservable (A : MPTensor α (Fi
 
 /-- A normalized primitive tensor has normalized local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_one [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_one
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (k : ℕ) :
     observableInsertionExpectation A ρ (1 : Matrix (Fin k → α) (Fin k → α) ℂ) = 1 :=
@@ -156,7 +156,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectatio
 omit [DecidableEq α] in
 /-- A normalized primitive tensor has positive local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} {X : Matrix (Fin k → α) (Fin k → α) ℂ}
     (hX : X.PosSemidef) : 0 ≤ observableInsertionExpectation A ρ X := by

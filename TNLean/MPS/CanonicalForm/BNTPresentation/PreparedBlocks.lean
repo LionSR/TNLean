@@ -6,12 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.Tensor.DirectSum.BlockGauge
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Bases of normal tensors from prepared blocks
@@ -72,9 +76,9 @@ lemma norm_choose_MPVBlockPhaseEquiv_eq_one
     {DX DY : ℕ} {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hX : IsNormalTensor X) (hY : IsNormalTensor Y) (h : MPVBlockPhaseEquiv X Y) :
     ‖h.choose‖ = 1 :=
-  norm_eq_one_of_selfOverlap_scale_pos (by simpa using hX.selfOverlap_tendsto_one.norm)
+  norm_eq_one_of_mpv_eq_pow_mul one_ne_zero (by simpa using hX.selfOverlap_tendsto_one.norm)
     (by simpa using hY.selfOverlap_tendsto_one.norm)
-    (mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos h.choose_spec.2)
+    h.choose_spec.2
 
 /-! ### Constructor from left-canonical normal blocks -/
 

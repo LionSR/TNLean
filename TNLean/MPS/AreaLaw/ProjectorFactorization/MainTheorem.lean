@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Sites.Lattice.ChainCut
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Doubling
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Hastings' area law on the chain: the contradiction argument
@@ -191,7 +192,6 @@ weakens eq. `claim`. Let `l₀` be a window length with
 `l₀ ≥ ⌈ξ₀⌉ 2^M = doublingWindowLength ξ' C₁ C₂ q`, put `S_max = 3 l₀ ln q`, and let `W i l`
 stand for the largest entropy of an interval of `l` sites in the window `[i, i + l₀]`. Assume
 
-* `hdrop`: `S([0, i)) - (k - i) ln q ≤ S([0, k))` for `i ≤ k ≤ L` (lines 150–152);
 * `hpos`, `hinit`: `0 ≤ W i l ≤ l ln q` for `l ≤ l₀` and windows inside the chain
   (lines 163–165 and 214);
 * `hclaim`: eq. `claim` (lines 201–204) for `W i`, for every window inside the chain on
@@ -201,17 +201,13 @@ Then `S([0, i)) ≤ S_max` for every `i`, which is eq. `entbd` of arXiv:0705.202
 (lines 130–137), proved as in lines 148–232. A window longer than `⌈ξ₀⌉ 2^M` is how the
 source meets the window condition of eq. `relent` (lines 480–484).
 
-This is a stage theorem: it is the formalization of the source theorem only once `hdrop`,
+This is a stage theorem: it is the formalization of the source theorem only once
 `hpos`, `hinit` and `hclaim` are discharged for the window entropy of the ground vector.
 The lower bound on `l₀` carries the local fix of the module docstring. -/
 theorem regionEntropy_prefix_le_of_windowClaim_of_le (hq : 1 ≤ q)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     {ξ' C₁ C₂ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) (hC : 0 ≤ Real.log C₁ + C₂)
     (l₀ : ℕ) (hl₀ : doublingWindowLength ξ' C₁ C₂ q ≤ l₀) (W : ℕ → ℕ → ℝ)
-    (hdrop : ∀ i k : ℕ, i ≤ k → k ≤ L →
-      ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 i) -
-          ((k - i : ℕ) : ℝ) * Real.log q ≤
-        ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k))
     (hpos : ∀ i l : ℕ, i + l₀ ≤ L → l ≤ l₀ → 0 ≤ W i l)
     (hinit : ∀ i l : ℕ, i + l₀ ≤ L → l ≤ l₀ → W i l ≤ l * Real.log q)
     (hclaim : ∀ i : ℕ, i + l₀ ≤ L →
@@ -239,9 +235,9 @@ theorem regionEntropy_prefix_le_of_windowClaim_of_le (hq : 1 ≤ q)
     have hcut : ∀ k : ℕ, i ≤ k → k ≤ i + l₀ →
         2 * Smax / 3 ≤ ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k) := by
       intro k hik hk
-      have hd := hdrop i k hik (hk.trans hfit)
-      have hki : ((k - i : ℕ) : ℝ) ≤ l₀ := by exact_mod_cast (by omega : k - i ≤ l₀)
-      have : ((k - i : ℕ) : ℝ) * Real.log q ≤ l₀ * Real.log q :=
+      have hd := cutEntropy_sub_le hΩ hik
+      have hki : (k : ℝ) - i ≤ l₀ := by linarith only [(by exact_mod_cast hk : (k : ℝ) ≤ i + l₀)]
+      have : ((k : ℝ) - i) * Real.log q ≤ l₀ * Real.log q :=
         mul_le_mul_of_nonneg_right hki hlog
       rw [hSmax] at hcon ⊢
       linarith
@@ -255,22 +251,18 @@ theorem regionEntropy_prefix_le_of_windowClaim_of_le (hq : 1 ≤ q)
 
 /-- **Hastings' area law on the chain, stage theorem.** The case `l₀ = ⌈ξ₀⌉ 2^M` of
 `regionEntropy_prefix_le_of_windowClaim_of_le`: with `l₀ = doublingWindowLength ξ' C₁ C₂ q`
-and `S_max = maxEntropyBound ξ' C₁ C₂ q = 3 l₀ ln q`, the hypotheses `hdrop`, `hpos`,
+and `S_max = maxEntropyBound ξ' C₁ C₂ q = 3 l₀ ln q`, the hypotheses `hpos`,
 `hinit` and `hclaim` give `S([0, i)) ≤ S_max` for every `i`, which is eq. `entbd` of
 arXiv:0705.2024v4 (lines 130–137), proved as in lines 148–232. The conditions `2 C₁ > 1` and
 `ln C₁ + C₂ ≥ 0` lose nothing, since enlarging `C₁` or `C₂` only weakens eq. `claim`.
 
-This is a stage theorem: it is the formalization of the source theorem only once `hdrop`,
+This is a stage theorem: it is the formalization of the source theorem only once
 `hpos`, `hinit` and `hclaim` are discharged for the window entropy of the ground vector.
 The value of `S_max` carries the local fix of the module docstring. -/
 theorem regionEntropy_prefix_le_of_windowClaim (hq : 1 ≤ q)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     {ξ' C₁ C₂ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) (hC : 0 ≤ Real.log C₁ + C₂)
     (W : ℕ → ℕ → ℝ)
-    (hdrop : ∀ i k : ℕ, i ≤ k → k ≤ L →
-      ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 i) -
-          ((k - i : ℕ) : ℝ) * Real.log q ≤
-        ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k))
     (hpos : ∀ i l : ℕ, i + doublingWindowLength ξ' C₁ C₂ q ≤ L →
       l ≤ doublingWindowLength ξ' C₁ C₂ q → 0 ≤ W i l)
     (hinit : ∀ i l : ℕ, i + doublingWindowLength ξ' C₁ C₂ q ≤ L →
@@ -285,7 +277,6 @@ theorem regionEntropy_prefix_le_of_windowClaim (hq : 1 ≤ q)
     (i : ℕ) :
     ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 i) ≤
       maxEntropyBound ξ' C₁ C₂ q :=
-  regionEntropy_prefix_le_of_windowClaim_of_le hq hΩ hξ' hC₁ hC _ le_rfl W hdrop hpos hinit
-    hclaim i
+  regionEntropy_prefix_le_of_windowClaim_of_le hq hΩ hξ' hC₁ hC _ le_rfl W hpos hinit hclaim i
 
 end TNLean.MPS.AreaLaw.Hastings

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExchange
+import QICLean.Circuit.Gate.Givens
 
 /-!
 # Pivoted column sweeps for rounded QR
@@ -415,8 +416,8 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α : Type} [Hashable α] [DecidableEq α] {w : ℕ}
 variable {ρ : Type} [Fintype ρ] [DecidableEq ρ]

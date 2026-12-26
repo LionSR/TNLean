@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Virtual strings on a torus PEPS and pulling them through a rectangle
@@ -115,7 +118,7 @@ end Grid
 
 /-! ### Strings on the torus -/
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 variable {D : ℕ} {M : Type*}
 

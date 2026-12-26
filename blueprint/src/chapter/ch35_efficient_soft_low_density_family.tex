@@ -3,13 +3,41 @@
 
 The low-density improving family of~\cite[lines 1027--1041]{Arad2016RigorousRG}
 uses hard truncation, which has no matrix product description. The efficient
-version, \cite[lines 1424--1437]{Arad2016RigorousRG}, replaces it by soft
-truncation. This section builds that version on the five-region chain of
-Section~\ref{sec:uniform_physical_soft_improving_family}, with no spectral gap.
-It uses the corrected cluster estimate and residuals
-of~\cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals},
-and the losses and contraction are stated for explicit parameters rather
-than for the source's parameter choice.
+versions, \cite[lines 1373--1437]{Arad2016RigorousRG}, replace it by soft
+truncation. One construction serves both spectral assumptions. On an interval
+$J$ longer than four collars, soft truncation of the three bulk regions gives a
+Hamiltonian of norm $O(\ell)$ whose spectral windows bracket those of $H$, and
+the coefficients on $J$ of a Chebyshev polynomial of it improve viability from
+the upper window to the lower one. On a shorter interval the matrix units on $J$ are
+few enough. Low density and a
+spectral gap enter only through the choice of the buffer between the two
+windows. A soft truncation of fixed height, centred at a given estimate, determines the
+energy of $H$ on $J$, and along the merge tree the estimates never drift by more than
+the next step allows.
+
+The section uses the corrected cluster estimate and residuals
+of~\cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
+The operator bounding the regional energy in the source is false as printed, in
+two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_agsp}.
+
+\begin{tntensors}
+    \tndeclare{h_0,h_2}{gate, blue, wide=2}
+    \tndeclare{h_1}{gate, orange, wide=2}
+\end{tntensors}
+
+The cuts are those of Theorem~\ref{thm:uniform_physical_soft_improving_family}.
+The regions $0$, $2$ and $4$ between them are the bulks and the regions $1$ and
+$3$ the collars, and the middle operators act on $J_0=[a+\ell,b+\ell+1)$, whose
+two ends lie inside the collars. For $\ell=2$, $a=1$ and $b=9$ on fifteen sites,
+\begin{tnmath}
+    \[ \tn[gap=.8]{ : point, gray \at (x,1) \for x=1..15 \\
+            0 : region, blue, label=below \on (1,1)..(2,1) \\
+            1 : region, orange, label=below \on (3,1)..(5,1) \\
+            2 : region, blue, label=below \on (6,1)..(10,1) \\
+            3 : region, orange, label=below \on (11,1)..(13,1) \\
+            4 : region, blue, label=below \on (14,1)..(15,1) \\
+            J_0 : span, label=above \on (4,2)..(12,2) } \]
+\end{tnmath}
 
 \begin{lemma}[A polynomial family with windowed comparisons]
     \label{lem:soft_low_density_polynomial_core}
@@ -85,205 +113,16 @@ than for the source's parameter choice.
     closeness doubles the sum of the losses.
 \end{proof}
 
-\begin{lemma}[Nested Chebyshev improvement for a decomposed approximant]
-    \label{lem:soft_low_density_chebyshev_viability}
-    \lean{Matrix.soft_low_density_chebyshev_viability}
-    \leanok
-
-    Let $\widehat G$ be Hermitian with $\|\widehat G\|\leq M$, and suppose
-    every polynomial of degree at most $k$ in $\widehat G$ is a sum
-    $\sum_iM_i\otimes W_i$ over a fixed family of $n$ middle matrices $W_i$.
-    For $c_0<c_1\leq M$ and
-    $\Delta=(2e^{-2k\sqrt{(c_1-c_0)/(M-c_0)}})^2$, the family $W$ maps every
-    $\delta$-viable subspace $S$ for the window of $\widehat G$ at $c_1$,
-    with $\delta<1$, to a subspace of dimension at most $n\dim S$ that is
-    $\Delta/(1-\delta)^2$-viable for the window at $c_0$.
-\end{lemma}
-\begin{proof}\leanok
-    Pass to the middle-first tensor coordinates, where the decomposition
-    becomes a sum of tensor products, and apply the nested Chebyshev
-    viability theorem to the windows $c_0<c_1$.
-\end{proof}
-
-\begin{lemma}[An efficient soft improving family for low-density spectra]
-    \label{thm:efficient_soft_low_density_family}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_efficient_soft_low_density_family}
-    \leanok
-
-    \uses{lem:soft_low_density_polynomial_core,lem:soft_low_density_window_closeness,lem:soft_low_density_chebyshev_viability}
-    Keep the data of Lemma~\ref{lem:soft_low_density_polynomial_core}, and
-    write $M=3t(1+\log m)+4\ell+34+\xi$. The middle operators are chosen
-    before every estimate $p$ and every band width. For each estimate, let
-    $\eta,T,h,w$ satisfy $h,w>0$, $3w\leq\eta$, $U=2(\eta+3C+32)\leq t$,
-    $U\leq T$ and $T\geq\eta+3C+12$. Let $\rho_1$ and $\rho_H^{(1)}$ be the
-    residual scales $\rho_G$ and $\rho_H$ of
-    Lemma~\ref{lem:soft_low_density_polynomial_core} at the band width
-    $\eta-3w$, and $\rho_2$ the scale $\rho_G$ at $\eta-w/2$, and suppose
-    $\rho_1<w$. Put
-    \begin{align}
-        L_1 & =\Bigl\lceil\frac{\eta-3w+h}{2h}\Bigr\rceil\frac{(\rho_H^{(1)}+h)^2}{(w/2+h)^2}, \\
-        L_2 & =\Bigl\lceil\frac{\eta-w/2+h}{2h}\Bigr\rceil\frac{(\rho_2+h)^2}{(w/2+h)^2},      \\
-        c_1 & =\mu+\eta-w,\qquad c_0=\mu+\eta-2w+\rho_1,
-    \end{align}
-    and let $T_{\mathrm{hi}},T_{\mathrm{lo}}$ be the windows of $\widehat G$
-    at $c_1$ and $c_0$. Then $T_{\mathrm{lo}}\subseteq T_{\mathrm{hi}}$, the
-    window of $H$ at $E+\eta$ is $2(L_2+\delta_{\|G\|}(c_1))$-close to
-    $T_{\mathrm{hi}}$, $T_{\mathrm{lo}}$ is
-    $2(\delta_{\|G\|}(c_0-w/2)+L_1)$-close to the window of $H$ at
-    $E+\eta-3w$, and the family improves every $\delta$-viable subspace for
-    $T_{\mathrm{hi}}$, $\delta<1$, into a subspace of dimension at most
-    $n\dim S$ that is $\Delta/(1-\delta)^2$-viable for $T_{\mathrm{lo}}$, with
-    $\Delta=(2e^{-2k\sqrt{(c_1-c_0)/(M-c_0)}})^2$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:soft_low_density_polynomial_core,lem:soft_low_density_window_closeness,lem:soft_low_density_chebyshev_viability}
-    Apply the windowed comparisons of
-    Lemma~\ref{lem:soft_low_density_polynomial_core} with buffer $w/2$ at
-    the band widths $\eta-3w\geq0$ and $\eta-w/2$; their conditions follow
-    from those at $\eta$. Lemma~\ref{lem:soft_low_density_window_closeness}
-    gives the two closeness statements. As $\mu\leq E\leq4$ and
-    $M\geq3t\geq3U$, we have $c_1\leq M$, and $c_0<c_1$ since $\rho_1<w$.
-    Lemma~\ref{lem:soft_low_density_chebyshev_viability} gives the
-    improvement.
-\end{proof}
-
-For fixed $m$, $k$, $\ell$ and $t$, the bond $(D_0+2)^k$ is polynomial
-in $N$ and $1/\xi$, since the cluster order $r$ is logarithmic in
-$N^2t2^{m+1}/\xi$; it also grows polynomially with $t$, since the base of the
-cluster order here is the constant $2(e^{1/3}-1)$ rather than the scale-adapted
-base of Lemma~\ref{thm:soft_hamiltonian_mpo_scale_free_bond}.
-The next two statements choose the parameters.
-
-\begin{lemma}[Scalar budgets for the low-density calibration]
-    \label{lem:soft_low_density_calibration_budgets}
-    \lean{TNLean.MPS.AreaLaw.ALVV.soft_residual_le_of_floor_le,
-        TNLean.MPS.AreaLaw.ALVV.soft_window_loss_le,
-        TNLean.MPS.AreaLaw.ALVV.softWindowPerturbationLoss_le,
-        TNLean.MPS.AreaLaw.ALVV.soft_low_density_contraction_le,
-        TNLean.MPS.AreaLaw.ALVV.exists_soft_low_density_calibration_data,
-        TNLean.MPS.AreaLaw.ALVV.soft_low_density_calibrated_losses}
-    \leanok
-
-    \uses{lem:soft_low_density_window_closeness}
-    Let $q\geq2$ and $0<w\leq1$, and put $g=w^2/2$. There is an integer $u\geq2$
-    such that $\ell=u^8$, $m=u^{10}$, $t=3m$, $k=u^{16}$ and $T=u^9$, with the
-    count $D$, the ceiling $M=3t(1+\log m)+4\ell+34$, $\tau=(D^{24}M^{10})^{-1}$ and
-    $\xi=\min\{1,\tau g^2/(20000(M+g+8))\}$, satisfy the following for every
-    $3w\leq\eta\leq34$, every $-30\leq\mu\leq E\leq4$, every crossing count
-    $C\leq4$ and every $R\leq M+2$. With the window resolution
-    $h=w^2/(1000(8\eta+24))$, every residual scale is at most $w^2/(2\cdot10^6)$,
-    the conditions of Lemma~\ref{thm:efficient_soft_low_density_family} hold,
-    $2(L_2+\delta_R(c_1))\leq1/200$, $2(\delta_R(c_0-w/2)+L_1)\leq1/200$ and
-    $D^{12}\Delta\leq10^{-5}$. The member bond is at most $C_{\mathrm{pol}}(N+1)^{p}$
-    for natural constants chosen before $N$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:soft_low_density_window_closeness}
-    The calibration of the gapped family at the gap $g$ gives the residual bound
-    $\tau g/10^6\leq w^2/(2\cdot10^6)$ at the floor $156+2g\geq2(\eta+44)$, and
-    every residual scale with a smaller floor and at most four crossing terms is
-    smaller. With $\rho\leq h$ and $\lceil x\rceil\leq x+1$, each windowed loss is
-    at most $(8h\eta+24h^2)/w^2\leq1/1000$. The precision satisfies
-    $\xi\leq w^4/(80000(M+8))$, which bounds each perturbation loss by
-    $(M+74)w^2/(10^4(M+8))\leq1/1000$. The two windows are separated by at least
-    $w/2$, and $c_0\geq-30$, so the exponent of $\Delta$ is at least that of the
-    calibrated contraction at the gap $g$, which is at most $(D^{12}M^{10})^{-1}$.
-\end{proof}
-
-The band-width ceiling $34$ and the fixed-buffer requirement are lifted by the
-fourth-order sharp calibration below, which uses the arbitrary-band perturbation
-bound, the shrinking buffer $w(N)=\min\{1,\mu/(3\log(N+2))\}$, and the global
-ground-energy perturbation estimate for the five-region soft approximant. The
-fourth-order calibration attains the sharp bounds
-$\|\widehat G\|=\tilde O(\log(N+2)/\mu)$,
-$D=e^{\tilde O((\log(N+2)/\mu)\log^3 q)}$, and
-$(D_0+2)^k=e^{\tilde O(\log^3(N+2))}$ directly at $t'=m=4$, lifts the lower band
-edge $\eta<3w(N)$, proves the unrestricted fourth-order regional energy bound
-$|\widehat e_{\mathrm{soft}}-e_P|<1/2$, refutes the literal
-restricted-to-$\tilde T_-$ regional energy clause on a four-qubit frustrated
-chain, and supplies the sharp ground-space bound
-$\varepsilon_M-\rho\le\operatorname{Re}\langle g,\tilde H_M g\rangle\le\varepsilon_M+2+\rho$;
-see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_agsp}.
-
-\begin{lemma}[Perturbation loss bound for an arbitrary declared band width]
-    \label{lem:soft_low_density_unbounded_band_budgets}
-    \lean{TNLean.MPS.AreaLaw.ALVV.softWindowPerturbationLoss_le_of_band}
-    \leanok
-    \uses{lem:soft_low_density_window_closeness}
-    Let $0<w\leq1$, $\eta_{\max}\geq0$, $M\geq\eta_{\max}+34$, $R\leq M+2$,
-    $|c|\leq\eta_{\max}+34$, and $0<\xi\leq1$. If
-    $\xi\leq w^4/(80000(M+8))$, then the perturbation loss satisfies
-    $\delta_R(c)\leq1/1000$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:soft_low_density_window_closeness}
-    Write $X=c-\min\{c-1,-(R+\xi)\}$; then $0\leq X\leq M+\eta_{\max}+37$.
-    Bounding $\lceil X/(2\xi)\rceil\leq X/(2\xi)+1$ and
-    $(w/2+\xi)^2\geq w^2/4$ yields
-    $\delta_R(c)\leq(M+\eta_{\max}+39)w^2/(10^4(M+8))\leq1/1000$.
-\end{proof}
-
-\begin{lemma}[Shrinking buffer and inverse-width bounds]
-    \label{lem:shrinking_buffer_quasipolynomial_bounds}
-    \lean{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer,
-        TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer_bounds}
-    \leanok
-    Let $\mu>0$, and for $N\in\N$ define
-    \begin{align}
-        w(N) & =\min\Bigl\{1,\frac{\mu}{3\log(N+2)}\Bigr\}.
-        \label{eq:ch35_shrinking_buffer}
-    \end{align}
-    Then $0<w(N)\leq1$, $3w(N)\leq\mu/\log(N+2)$ with equality whenever
-    $\mu\leq3\log(N+2)$, and $1+w(N)^{-1}\leq(4+3/\mu)\log(N+2)$.
-\end{lemma}
-\begin{proof}\leanok
-    Since $\log(N+2)\geq\log2>1/2$ for every $N\in\N$, all five estimates
-    follow directly from the two branches of~(\ref{eq:ch35_shrinking_buffer}).
-\end{proof}
-
-\begin{lemma}[Global ground-energy approximation for the five-region soft approximant]
-    \label{lem:sharp_calibrated_efficient_soft_low_density_family}
-    \lean{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant}
-    \leanok
-    \uses{lem:alvv_same_soft_representation,lem:soft_low_density_calibration_budgets}
-    Let $q\geq2$, $\ell\geq1$, $m\geq2$, $88\leq t$, $88\leq T$,
-    $a+2\ell\leq b$, and $b+2\ell\leq N$. Consider a nearest-neighbour
-    interaction $\Phi$ on $N+1$ qudits with $0\leq\Phi_i\leq1$, attained
-    five-region minima $e_j$ ($j\in\{0,\dots,4\}$), attained centered global
-    ground energy $E$ of $H=\Phi-\sum_j e_j\Id$, and admissible bulk shifts
-    $e_j-10\leq p_j\leq e_j$ for $j\in\{0,2,4\}$. Let $G$ be the exact
-    three-bulk soft-truncated Hamiltonian at parameters $(t,m)$ and suppose
-    $3(32e^{-(T-88)/8}+(t/m)(T/t)^m)\leq\rho$. Then every Hermitian operator
-    $\widehat G$ with $\|G-\widehat G\|\leq\xi$ has an attained least
-    eigenvalue $\widehat\mu$ satisfying $|E-\widehat\mu|\leq\rho+\xi$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:alvv_same_soft_representation,lem:soft_low_density_calibration_budgets}
-    By uniqueness of attained ground energies, $e_j$ and $E$ coincide with
-    those of Lemma~\ref{lem:alvv_same_soft_representation}, whose $\eta=0$
-    reverse residual bound gives $0\leq E-\lambda_{\min}(G)\leq\rho$. Since
-    $\|G-\widehat G\|\leq\xi$, variational perturbation of the least
-    eigenvalue gives $|\lambda_{\min}(G)-\widehat\mu|\leq\xi$, whence
-    $|E-\widehat\mu|\leq\rho+\xi$.
-\end{proof}
-
-\begin{definition}[Fourth-order sharp soft-truncation scale]
+\begin{definition}[Logarithmic scale of the fourth-order calibration]
     \label{def:fourth_order_sharp_soft_scale}
-    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale,
-        TNLean.MPS.AreaLaw.ALVV.fourthOrderEll}
+    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale}
     \leanok
-    For local dimension $q\ge 2$, buffer width $w\in(0,1]$, and declared band
-    ceiling $\eta_{\max}\ge 0$, define the logarithmic scale factor
+    For local dimension $q\ge 1$, buffer width $w\in(0,1]$, and declared band
+    ceiling $\eta_{\max}\ge 0$, put
     \begin{align}
         S(q,w,\eta_{\max})
-         & =\log\Bigl(\frac{q}{w}\Bigr)+\log(\eta_{\max}+3)+20,
+         & =\log\Bigl(\frac{q}{w}\Bigr)+\log(\eta_{\max}+3)+20.
         \label{eq:ch35_fourth_order_log_scale}
-    \end{align}
-    and the fourth-order window scale
-    \begin{align}
-        \ell(q,w,\eta_{\max})
-         & =\Bigl\lceil\frac{10^{10}(\eta_{\max}+3)^2S(q,w,\eta_{\max})^2}{w}\Bigr\rceil.
-        \label{eq:ch35_fourth_order_ell}
     \end{align}
 \end{definition}
 
@@ -348,123 +187,6 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     $o\le 10\log(N+2)+101S$ and the claimed bond inequality.
 \end{proof}
 
-\begin{lemma}[Fourth-order calibration, cluster bond, and unrestricted regional energy]
-    \label{lem:fourth_order_soft_calibration}
-    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration,
-        TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond,
-        TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
-    \leanok
-    \uses{def:fourth_order_sharp_soft_scale,lem:fourth_order_soft_calibration_of_scale,thm:efficient_soft_low_density_family}
-    Let $q\ge 2$, $w\in(0,1]$, and $\eta_{\max}\ge 0$, and put
-    $S=S(q,w,\eta_{\max})$, $\ell=\ell(q,w,\eta_{\max})$, $m=4$, $t=3\ell$,
-    $k=\ell^2$, $D=(mk+1)(qk)^{36\ell+4\lfloor k/\ell\rfloor}$,
-    $M_{\mathrm{soft}}=3t(1+\log 4)+4\ell+34$, and
-    $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$.
-    \begin{enumerate}
-        \item Every scale, norm, and residual budget of the fourth-order
-              construction holds with decoupled precision $\xi$, explicit
-              residual ceiling $B_{\mathrm{res}}=w^2/(2\cdot 10^6(8\eta_{\max}+24))$
-              at cutoff $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
-              strict contraction bound $D^{12}\Delta<10^{-5}$.
-        \item For every chain length $N\in\N$, the logarithmic cluster order
-              $o$ and open member bond $(D_0+2)^k$ with $D_0=2(m+1)o^2q^o$
-              satisfy
-              \begin{align}
-                  (D_0+2)^k
-                   & \le\exp\bigl(11\ell^2(10\log(N+2)+101S)\log q\bigr).
-                  \label{eq:ch35_fourth_order_bond}
-              \end{align}
-        \item For every nearest-neighbour interaction $0\le h_i\le 1$ on $L$
-              qudits and every nested interval pair $[u,v)\subseteq[l,r)\subseteq[0,L)$
-              with collar widths $u-l,r-v\le 2\ell$, the fourth-order soft
-              regional Hamiltonian $R=P-M+pI+h_{4,t}(M-pI)$ (for any
-              $p\in[e_M-10,e_M]$) has unrestricted least eigenvalue $e_{\mathrm{soft}}$
-              obeying $e_{\mathrm{soft}}\le e_P$ and $e_P-e_{\mathrm{soft}}<1/4$,
-              and every Hermitian operator $\widehat R$ with $\|R-\widehat R\|\le\xi$
-              has unrestricted least eigenvalue $\widehat e_{\mathrm{soft}}$
-              satisfying $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:fourth_order_sharp_soft_scale,thm:efficient_soft_low_density_family}
-    With $m=4$ and $t=3\ell$, the fourth-order term $(t/4)(T/t)^4=T^4/(108\ell^3)$
-    decays as $\ell^{-3}$ while $B_{\mathrm{res}}=\Omega(w^2/(\eta_{\max}+3))$
-    and $T=O(\eta_{\max}+S)$, so $\ell=\Theta((\eta_{\max}+3)^2S^2/w)$ makes
-    the residual sum at most $B_{\mathrm{res}}$ without requiring $\xi$ to
-    cancel $D^{24}$. Meanwhile $\log D\le 581\ell S$ and
-    $M_{\mathrm{soft}}+\xi-c_0\le 32\ell$, so the Chebyshev exponent
-    $4k\sqrt{(w/2)/(M_{\mathrm{soft}}+\xi-c_0)}\ge 4\ell^2\sqrt{w/(64\ell)}$
-    dominates $12\log D+\log(4\cdot 10^5)$, proving $D^{12}\Delta<10^{-5}$.
-    Bounding $o\le 10\log(N+2)+101S$ yields (\ref{eq:ch35_fourth_order_bond}).
-    Applying the native soft parent energy bound at $m=4$ gives
-    $e_P-e_{\mathrm{soft}}\le B_{\mathrm{res}}<1/4$, and $\xi<1/4$ together
-    with Weyl's eigenvalue perturbation inequality gives
-    $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
-\end{proof}
-
-\begin{theorem}[Sharp fourth-order soft improving families for low-density and gapped chains]
-    \label{thm:fourth_order_sharp_soft_families}
-    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core,
-        TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family,
-        TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_gapped_family}
-    \leanok
-    \uses{lem:fourth_order_soft_calibration,lem:shrinking_buffer_quasipolynomial_bounds}
-    Let $q\ge 2$ and $\eta_{\max}\ge 0$.
-    \begin{enumerate}
-        \item \emph{Fourth-order core improving family.} For every $w\in(0,1]$,
-              setting $m=4$, $\ell=\ell(q,w,\eta_{\max})$, $t=3\ell$, and
-              $k=\ell^2$ yields, for every chain of $N+1$ qudits, every
-              interval pair with $2\ell$-collars, and every admissible lower
-              bulk estimate, a single family of at most
-              $D\le\exp(581\ell S)$ middle matrix product operators of open
-              bond $(D_0+2)^k$ and a Hermitian soft approximant $\widehat G$
-              with $\|\widehat G\|\le 31\ell$, such that for \emph{every}
-              $0\le\eta\le\eta_{\max}$ (with no lower band bound $3w\le\eta$)
-              there exist subspaces $\widetilde T_-\subseteq\widetilde T$ and
-              $\Delta\ge 0$ with $H_{\le E+\eta}$ being $1/200$-close to
-              $\widetilde T$, $\widetilde T_-$ being $1/200$-close to
-              $H_{\le E+\eta-3w}$, strict contraction $D^{12}\Delta<10^{-5}$,
-              and viability improvement from $\widetilde T$ to $\widetilde T_-$
-              with factor $\Delta$.
-        \item \emph{Low-density shrinking-buffer scaling.} For every $\mu>0$,
-              there exist $C_D,C_B,C_M>0$ independent of $N$ such that at
-              $w(N)=\min\{1,\mu/(3\log(N+2))\}$, writing $L=\log(N+2)$ and
-              $S(N)=S(q,w(N),\eta_{\max})$,
-              \begin{align}
-                  D         & \le\exp\Bigl(C_D\frac{L}{\mu}S(N)^3\Bigr),
-                  \qquad M_{\mathrm{soft}}+\xi\le C_M\frac{L}{\mu}S(N)^2,                \\
-                  (D_0+2)^k & \le\exp\Bigl(C_B\frac{L^3}{\mu^2}\log q\cdot S(N)^5\Bigr).
-                  \label{eq:ch35_fourth_order_ld_bounds}
-              \end{align}
-        \item \emph{Gapped polynomial-bond scaling.} For every $\gamma>0$, at
-              $w=\min\{1,\gamma/4\}$ there exist $C_D,C_M,C_B,P_B>0$
-              independent of $N$ such that
-              \begin{align}
-                  D         & \le\exp\bigl(C_D(1+4/\gamma)S^3\bigr),
-                  \qquad M_{\mathrm{soft}}+\xi\le C_M(1+4/\gamma)S^2,          \\
-                  (D_0+2)^k & \le C_B(N+2)^{P_B(1+4/\gamma)^2\log q\cdot S^4}.
-                  \label{eq:ch35_fourth_order_gapped_bounds}
-              \end{align}
-    \end{enumerate}
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:fourth_order_soft_calibration,lem:shrinking_buffer_quasipolynomial_bounds}
-    For $3w\le\eta\le\eta_{\max}$, instantiating
-    Lemma~\ref{thm:efficient_soft_low_density_family} at $m=4$, $t=3\ell$,
-    $k=\ell^2$, $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
-    resolution $h=w^2/(1000(8\eta+24))$ and discharging all loss and
-    contraction bounds by Lemma~\ref{lem:fourth_order_soft_calibration}(1)
-    yields the required windows, strict contraction $D^{12}\Delta<10^{-5}$, and
-    viability improvement. For $0\le\eta<3w$, the lower cutoff $E+\eta-3w$ lies
-    strictly below the least eigenvalue $E$, so $H_{\le E+\eta-3w}=\{0\}$ and
-    taking $\widetilde T_-=\{0\}$, $\widetilde T=H_{\le E+\eta}$, and
-    $\Delta=0$ satisfies every clause trivially. Substituting
-    $\ell\le K(L/\mu)S(N)^2$ (respectively $\ell\le K(1+4/\gamma)S^2$) into
-    Lemma~\ref{lem:fourth_order_soft_calibration}(2) establishes
-    (\ref{eq:ch35_fourth_order_ld_bounds}) and
-    (\ref{eq:ch35_fourth_order_gapped_bounds}).
-\end{proof}
-
 \begin{definition}[Four-qubit counterexample for restricted regional energy]
     \label{def:restricted_regional_energy_counterexample}
     \lean{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyGroundConfig,
@@ -480,6 +202,10 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
         (h_2)_{\sigma,\sigma} & =1-\delta_{(\sigma_2,\sigma_3),(0,1)}.
         \label{eq:ch35_restricted_energy_ce}
     \end{align}
+    The terms $h_0$ and $h_2$ join $M$ to its two neighbours:
+    \begin{tnmath}
+        \[ H = \tn[up={L,M,M,R}]{ h_0 & & | & | } + \tn[up={L,M,M,R}]{ | & h_1 & & | } + \tn[up={L,M,M,R}]{ | & | & h_2 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Refutation of the literal restricted regional energy clause and sharp bound]
@@ -764,60 +490,274 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     (\ref{eq:ch35_soft_ld_tree_asymptotics}).
 \end{proof}
 
-\begin{lemma}[Efficient approximate ground-space projector, low density]
+\begin{definition}[Viability-improving operators on an interval]
+    \label{def:alvv_viability_improving}
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsViabilityImproving}
+    \leanok
+    Let $J$ be a set of sites, and let $\mathcal T_{\mathrm{hi}}$ and
+    $\mathcal T_{\mathrm{lo}}$ be subspaces of the space of the whole chain.
+    Operators $W_1,\dots,W_K$ on $\mathcal H_J$ improve viability from
+    $\mathcal T_{\mathrm{hi}}$ to $\mathcal T_{\mathrm{lo}}$ with parameter
+    $\Delta$ if, for every $\delta<1$ and every subspace
+    $V\subseteq\mathcal H_J$ that is $\delta$-viable for
+    $\mathcal T_{\mathrm{hi}}$, the subspace $\sum_iW_iV$ is
+    $\Delta/(1-\delta)^2$-viable for $\mathcal T_{\mathrm{lo}}$.
+\end{definition}
+
+\begin{theorem}[Improving matrix product operators on every interval]
+    \label{thm:alvv_regional_improving_family}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_improving_family,
+        TNLean.MPS.AreaLaw.ALVV.exists_regional_improving_mpo_family}
+    \leanok
+    \uses{def:alvv_viability_improving,def:soft_ld_tree_scale}
+    Let $H=\sum_ih_i$ with $0\le h_i\le\Id$ be a nearest-neighbour Hamiltonian on
+    $L$ qudits of dimension $q\ge1$, with least eigenvalue $\varepsilon_0$, and
+    let $G(u)$ be its spectral subspace at energies at most $\varepsilon_0+u$.
+    Let $J$ be any interval of sites, let $w>0$ and $\eta_{\max}\ge0$, and put
+    $S=S(q,\min\{w,1\},\eta_{\max})$ and
+    $\ell=\ell_{\mathrm{tree}}(q,w,\eta_{\max})$. There are integers $D,B\ge1$
+    with
+    \begin{align}
+        \log D & \le581\,\ell S, &
+        \log B & \le11\,\ell^2\bigl(10\log(L+2)+101S\bigr)\log q,
+        \label{eq:ch35_regional_family_bounds}
+    \end{align}
+    and $D^2$ operators on $\mathcal H_J$, each a matrix product operator of bond
+    dimension at most $B$, such that for every $\eta\le\eta_{\max}$ there are
+    subspaces $\mathcal T_{\mathrm{lo}}\subseteq\mathcal T_{\mathrm{hi}}$ and
+    $\Delta>0$ with $D^{12}\Delta<10^{-5}$ for which $G(\eta)$ is
+    $10^{-4}$-close to $\mathcal T_{\mathrm{hi}}$, $\mathcal T_{\mathrm{lo}}$ is
+    $10^{-4}$-close to $G(\eta-3w)$, and the operators improve viability from
+    $\mathcal T_{\mathrm{hi}}$ to $\mathcal T_{\mathrm{lo}}$ with parameter
+    $\Delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_calibration}
+    If $q\ge2$ and $J$ has more than $4\ell$ sites, take the family of
+    Theorem~\ref{thm:soft_ld_tree_word_family} at the exact regional minima and
+    use words of length one. Otherwise $q^{2|J|}\le D^2$, and the matrix units on
+    $J$, padded by zeros, are matrix product operators of bond dimension one.
+    They carry every nonzero subspace onto $\mathcal H_J$, which is viable for
+    every space without error; and if the zero subspace is $\delta$-viable for
+    $G(\eta)$ with $\delta<1$, then $G(\eta)=0$. So
+    $\mathcal T_{\mathrm{hi}}=G(\eta)$ and $\mathcal T_{\mathrm{lo}}=G(\eta-3w)$
+    serve. When $\eta<0$ all the spaces vanish.
+\end{proof}
+
+\begin{theorem}[The energy of an interval from an estimate accurate to ten]
+    \label{thm:alvv_centered_regional_energy}
+    \lean{Matrix.IsHermitian.softTruncation_minEigenvalue,
+        TNLean.MPS.AreaLaw.ALVV.regionalHamiltonian,
+        TNLean.MPS.AreaLaw.ALVV.IsRegionalEnergyOperator,
+        TNLean.MPS.AreaLaw.ALVV.exists_isRegionalEnergyOperator_mpo,
+        TNLean.MPS.AreaLaw.ALVV.exists_centered_regional_energy_mpo}
+    \leanok
+    Let $H$ be as in Theorem~\ref{thm:alvv_regional_improving_family} with
+    $L\ge1$, let $J$ be any interval, and let $\varepsilon_J$ be the least
+    eigenvalue on $\mathcal H_J$ of the sum $H_J$ of the terms acting inside $J$.
+    There is an integer $B$ with $\log B\le(30\log(L+2)+160)\log q$ such that for
+    every real $\varepsilon'$ with $|\varepsilon_J-\varepsilon'|\le10$ there is a
+    Hermitian matrix product operator $Z$ on $\mathcal H_J$, of bond dimension at
+    most $B$ and within $\frac18$ of the soft truncation of order $4$ and height
+    $60$ of $H_J-(\varepsilon'-10)$, with
+    \begin{align}
+        \|Z\| & \le144, &
+        \bigl|\varepsilon_J-(\varepsilon'-10+\lambda_{\min}(Z))\bigr| & <\tfrac12.
+        \label{eq:ch35_centered_regional_energy}
+    \end{align}
+    Both bounds hold for every Hermitian $Z$ within $\frac18$ of that soft
+    truncation. Such a $Z$ is said to read off the energy of $J$ from
+    $\varepsilon'$. The closeness to the soft truncation cannot be omitted: the
+    multiple $(\varepsilon_J-\varepsilon'+10)\Id$ of the identity also satisfies
+    (\ref{eq:ch35_centered_regional_energy}).
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:soft_hamiltonian_mpo_scale_free_bond}
+    Put $p=\varepsilon'-10$, so that $0\le\varepsilon_J-p\le20$, and let $h$ be
+    the soft truncation of order $4$ and height $60$. It is monotone, so
+    $h(H_J-p)$ has least eigenvalue $h(\varepsilon_J-p)$, and
+    $|h(x)-x|\le\frac14$ on $[0,20]$. Its norm is bounded independently of $H$
+    and $J$. The cluster expansion approximates it by a matrix product operator
+    of the stated bond dimension to within $\frac18$, and the least eigenvalue moves by no more than the error in norm.
+\end{proof}
+
+\begin{theorem}[The energy estimates along the merge tree]
+    \label{thm:alvv_merge_tree_energy_estimates}
+    \lean{TNLean.MPS.AreaLaw.ALVV.regionalEnergy,
+        TNLean.MPS.AreaLaw.ALVV.IsRegionalEnergyOperator.exists_compressed_energy,
+        TNLean.MPS.AreaLaw.ALVV.IsViabilityImproving.isViable_iSup_map,
+        TNLean.MPS.AreaLaw.ALVV.regionalEnergy_add_le,
+        TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate,
+        TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds}
+    \leanok
+    \uses{thm:alvv_centered_regional_energy,def:alvv_viability_improving,
+        lem:placed_energy_compressed_minimum}
+    Let $H$ be as in Theorem~\ref{thm:alvv_regional_improving_family}.
+    \begin{enumerate}
+        \item Let $|\varepsilon_J-\varepsilon'|\le10$, let $Z$ read off the
+              energy of $J$ from $\varepsilon'$, and let $V\subseteq\mathcal H_J$
+              be $\delta$-viable for the ground space of $H$, with
+              $0\le\delta\le10^{-3}$. The least eigenvalue $\lambda$ of the
+              compression of $Z$ to $V$ satisfies
+              \begin{align}
+                  \varepsilon_J-\tfrac12 & <\varepsilon'-10+\lambda
+                  <\varepsilon_J+\tfrac92.
+                  \label{eq:ch35_compressed_energy}
+              \end{align}
+        \item In the situation of
+              Theorem~\ref{thm:alvv_regional_improving_family}, one application of
+              the operators carries every subspace that is $\frac15$-viable for
+              $G(\eta)$ to one that is $10^{-3}$-viable for $G(\eta-3w)$.
+        \item Assign the estimate $0$ to single sites. If the adjacent intervals
+              $J_1$ and $J_2$ have the estimates $\varepsilon'_1$ and
+              $\varepsilon'_2$, choose $Z$ reading off the energy of
+              $J_1\cup J_2$ from $\varepsilon'_1+\varepsilon'_2$, choose a
+              subspace $V$ of $\mathcal H_{J_1\cup J_2}$ that is
+              $10^{-3}$-viable for the ground space of $H$, and assign to
+              $J_1\cup J_2$ the estimate
+              $\varepsilon'_1+\varepsilon'_2-10+\lambda$. Every estimate obtained
+              by repeating this step lies in
+              $(\varepsilon_J-\frac12,\varepsilon_J+\frac92)$ for its interval $J$.
+    \end{enumerate}
+    This is the energy estimation
+    of~\cite[lines 1627--1632 and 1793--1807]{Arad2016RigorousRG},
+    with the operator centred and with the accuracy that holds;
+    see~\cite{gap:alvv16_soft_regional_energy_centering}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:alvv_centered_regional_energy,thm:alvv_regional_improving_family}
+    Let $z$ be the least eigenvalue of $Z$ and $x=\varepsilon_J-(\varepsilon'-10)-z$,
+    so $|x|<\frac12$. In a ground state $g$ of $H$ the energy of $J$ is at most
+    $\varepsilon_J+2$, since only two bonds leave $J$, and
+    $Z\le H_J-(\varepsilon'-10)+\frac18$. So $Z-z\ge0$ has expectation at most
+    $x+\frac{17}8$ in $g$ and norm at most $288$. Projecting $g$ to the vectors
+    whose component in $J$ lies in $V$ removes at most the fraction $\delta$ of
+    its norm squared, and the projected vector has expectation at most
+    $\frac{1}{1-\delta}\bigl(\frac43(x+\frac{17}8)+1152\,\delta\bigr)<x+\frac92$.
+    This bounds $\lambda-z$ and gives the upper bound; the lower one follows
+    from $\lambda\ge z$.
+
+    Item~2 composes the two comparisons with the improvement:
+    $2(\frac15+10^{-4})<1$ is the viability for $\mathcal T_{\mathrm{hi}}$, and
+    $\Delta<10^{-5}$. For item~3, the energies satisfy
+    $\varepsilon_{J_1}+\varepsilon_{J_2}\le\varepsilon_{J_1\cup J_2}
+    \le\varepsilon_{J_1}+\varepsilon_{J_2}+1$. If both estimates lie in their
+    intervals, then
+    $-9<\varepsilon_{J_1\cup J_2}-(\varepsilon'_1+\varepsilon'_2)<2$,
+    so item~1 applies to the union.
+\end{proof}
+
+\begin{theorem}[An operator of small norm cannot have the energy of an interval]
+    \label{thm:alvv_regional_energy_norm_counterexample}
+    \lean{TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain,
+        TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain_spectral_properties,
+        TNLean.MPS.AreaLaw.ALVV.regionalEnergyChain_norm_gt}
+    \leanok
+    For every $n\ge3$ there is a diagonal nearest-neighbour Hamiltonian on $n$
+    qubits, with terms $0\le h_i\le\Id$, whose unique ground state is
+    $\ket{0\cdots0}$, whose spectral gap is at least $\frac12$, and for which the
+    interval $\{1,\dots,n-2\}$ has least energy $\varepsilon_J=(n-3)/2$. For all
+    $C$ and $a$ and all large $n$, every operator $X$ having a unit vector $\psi$
+    with $|\varepsilon_J-\operatorname{Re}\langle\psi,X\psi\rangle|<\frac12$
+    satisfies $\|X\|>C(\log n)^a$.
+\end{theorem}
+\begin{proof}\leanok
+    Let each term have eigenvalue $\frac12$ when its right site (for the first
+    term, both sites) is in state $0$, and eigenvalue $1$ otherwise. Every site
+    not in state $0$ costs at least $\frac12$, and the $n-3$ terms inside the
+    interval each contribute $\frac12$ to $\varepsilon_J$. Finally
+    $\|X\|\ge|\langle\psi,X\psi\rangle|>(n-4)/2$, which exceeds every power of
+    $\log n$.
+\end{proof}
+
+\begin{theorem}[Efficient approximate ground-space projectors, low density]
     \label{thm:alvv_efficient_low_density_agsp}
-    \notready
-    \uses{lem:sharp_calibrated_efficient_soft_low_density_family,thm:fourth_order_sharp_soft_families,thm:restricted_regional_energy_counterexample}
-    Let $H$ be a nearest-neighbour Hamiltonian on $n$ qudits satisfying
-    Assumption (LD) with energy parameter $\eta$, and let $\varepsilon_0$ be
-    the least eigenvalue of $H$. Let $\eta_1\leq\eta$ and $\mu>0$, let
-    $\{0,\ldots,n-1\}=L\cup M\cup R$ with $L=\{0,\ldots,i_1-1\}$,
-    $M=\{i_1,\ldots,i_2-1\}$ and $R=\{i_2,\ldots,n-1\}$, and let
-    $\varepsilon'_M$ satisfy
-    $|\varepsilon_M-\varepsilon'_M|\leq10$, where $\varepsilon_M$ is the least
-    energy of the restriction of $H$ to $M$. Then there are $D^2$ operators
-    $A_i$ on the space of $M$, each a matrix product operator of bond dimension
-    at most $e^{\tilde O(\log^3n)}$, and subspaces $\tilde T_-\subseteq\tilde T$,
-    such that the spectral subspace of $H$ below $\varepsilon_0+\eta_1$ is
-    $.005$-close to $\tilde T$, the space $\tilde T_-$ is $.005$-close to the
-    spectral subspace of $H$ below $\varepsilon_0+\eta_1-\mu/\log n$,
-    $D=e^{\tilde O(\frac{\log n}{\mu}\log^3d)}$, and for some $\Delta>0$ with
-    $D^{12}\Delta<10^{-5}$ every $\delta$-viable subspace for $\tilde T$ is
-    carried by the $A_i$ to a $\Delta/(1-\delta)^2$-viable subspace for
-    $\tilde T_-$. Moreover there is a matrix product operator $\tilde H_M$ with
-    $\|\tilde H_M\|=\tilde O(\log(n)/\mu)$ whose least energy on $\tilde T_-$
-    is within $1/2$ of $\varepsilon_M$.
-    This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG} without its
-    running time; see~\cite{gap:alvv16_efficient_low_density_agsp}.
-    The stated norm bound is incompatible with comparison to an unshifted
-    regional ground energy of order $n$. The gap note gives a gapped product-state
-    chain with this regional energy. Centering the energy removes this
-    obstruction. On a separate frustrated four-qubit chain, the estimate
-    on the lower global window already fails for the actual regional
-    operator and its soft truncation, even with $\varepsilon_M=0$.
-    % Coverage: Lemma~\ref{lem:sharp_calibrated_efficient_soft_low_density_family}
-    % establishes the global ground-energy perturbation bound
-    % $|E-\widehat\mu|\le\rho+\xi$, while
-    % Theorem~\ref{thm:fourth_order_sharp_soft_families} and
-    % Lemma~\ref{lem:fourth_order_soft_calibration} establish the fourth-order
-    % choice $t'=4$, the sharp $e^{\tilde O(\log^3 n)}$,
-    % $e^{\tilde O(\frac{\log n}{\mu}\log^3 q)}$, and $\tilde O(\log(n)/\mu)$
-    % bounds, the removal of the lower band bound $3w(N)\leq\eta$, the strict
-    % contraction $D^{12}\Delta<10^{-5}$, and the unrestricted regional energy
-    % bound $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
-    % Theorem~\ref{thm:restricted_regional_energy_counterexample} refutes the
-    % restricted-to-$\tilde T_-$ estimate for the actual regional operator
-    % and its soft truncation on a four-qubit gapped frustrated chain. It
-    % proves the sharp general bound
-    % $\varepsilon_M-\rho\le\operatorname{Re}\langle g,\tilde H_M g\rangle\le\varepsilon_M+2+\rho$.
-    % The computational running time remains out of scope.
-\end{lemma}
-\begin{proof}\notready
-    \uses{lem:sharp_calibrated_efficient_soft_low_density_family,thm:fourth_order_sharp_soft_families,thm:restricted_regional_energy_counterexample}
-    The source chooses window length
-    $\ell=\Theta(\frac{\log n}{\mu}\log\frac{\log n}{\mu})$, filter degree
-    $k=\ell^2$, soft-truncation scale $\Theta(\ell)$ and order four, applies
-    the soft truncation to the three bulk regions and the Chebyshev filter
-    between $\varepsilon_0+\eta_1-\mu/(2\log n)$ and $\varepsilon_0+\eta_1$, and
-    compares the windows of the truncated Hamiltonian with those of $H$.
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_efficient_low_density_agsp}
+    \leanok
+    \uses{def:alvv_viability_improving,def:fourth_order_sharp_soft_scale}
+    Let $H$ be a nearest-neighbour Hamiltonian on $L\geq2$ qudits of dimension
+    $q$, with terms $0\le h_i\le\Id$, and let $\eta_{\max}\ge0$ and $\mu>0$. Let
+    $J$ be any interval, and put $S=S(q,\min\{\mu/(3\log L),1\},\eta_{\max})$. There is a
+    constant $K$ depending only on $\eta_{\max}$ and $\mu$, bounded for bounded
+    $\mu$, and there are integers
+    $D,B\ge1$ with
+    \begin{align}
+        \log D & \le581K\,\frac{\log(L+2)}{\mu}\,S^3, &
+        \log B & \le1221K^2\,\frac{\log^3(L+2)}{\mu^2}\,S^5\log q,
+        \label{eq:ch35_efficient_ld_bounds}
+    \end{align}
+    and $D^2$ operators on $\mathcal H_J$, each a matrix product operator of bond
+    dimension at most $B$, such that for every $\eta_1\le\eta_{\max}$ there are
+    subspaces $\mathcal T_-\subseteq\mathcal T$ and $\Delta>0$ with
+    $D^{12}\Delta<10^{-5}$ for which
+    \begin{enumerate}
+        \item the spectral subspace of $H$ below $\varepsilon_0+\eta_1$ is
+              $.005$-close to $\mathcal T$, and $\mathcal T_-$ is $.005$-close to
+              the spectral subspace below $\varepsilon_0+\eta_1-\mu/\log L$;
+        \item the operators improve viability from $\mathcal T$ to
+              $\mathcal T_-$ with parameter $\Delta$.
+    \end{enumerate}
+    Moreover the energy of $J$ is determined by a matrix product operator as in
+    Theorem~\ref{thm:alvv_centered_regional_energy}.
+
+    This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG}, without
+    its running time and assumption (LD), and with its energy statement corrected. In the
+    source the operator determining the energy is not
+    centred, which Theorem~\ref{thm:alvv_regional_energy_norm_counterexample}
+    excludes, and its least energy is taken over $\mathcal T_-$, which
+    Theorem~\ref{thm:restricted_regional_energy_counterexample} excludes for
+    approximations of $H_J$ and for its soft truncations;
+    see~\cite{gap:alvv16_efficient_low_density_agsp}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:alvv_regional_improving_family,thm:alvv_centered_regional_energy,thm:soft_ld_tree_word_family}
+    Apply Theorem~\ref{thm:alvv_regional_improving_family} with
+    $3w=\mu/\log L$. Then
+    $\min\{w,1\}^{-1}\le(\mu+12)\log(L+2)/\mu$, so
+    $\ell\le K(\log(L+2)/\mu)S^2$ with
+    $K=2\cdot10^{12}(\eta_{\max}+3)^2(\mu+12)$, and
+    (\ref{eq:ch35_regional_family_bounds}) becomes
+    (\ref{eq:ch35_efficient_ld_bounds}).
+\end{proof}
+
+\begin{theorem}[Efficient approximate ground-space projectors above a gap]
+    \label{thm:alvv_efficient_gapped_agsp}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_efficient_gapped_agsp}
+    \leanok
+    \uses{def:alvv_viability_improving}
+    Let $H$ be a nearest-neighbour Hamiltonian on $L\ge1$ qudits of dimension
+    $q$, with terms $0\le h_i\le\Id$, whose eigenvalues other than
+    $\varepsilon_0$ are at least $\varepsilon_0+\gamma$, where $\gamma>0$. Let
+    $J$ be any interval, and put $g=\min\{\gamma,1\}$ and
+    $S=\log(6q/g)+\log4+20$. There are an absolute constant $K$, integers
+    $D,B\ge1$ with
+    \begin{align}
+        \log D & \le\frac{581K S^3}{g}, &
+        \log B & \le11\Bigl(\frac{KS^2}{g}\Bigr)^2
+        \bigl(10\log(L+2)+101S\bigr)\log q,
+        \label{eq:ch35_efficient_gapped_bounds}
+    \end{align}
+    $D^2$ operators on $\mathcal H_J$, each a matrix product operator of bond
+    dimension at most $B$, one subspace $\mathcal T$, and $\Delta>0$ with
+    $D^{12}\Delta<10^{-5}$, such that the ground space of $H$ and $\mathcal T$
+    are $.005$-close to each other and the operators improve viability from
+    $\mathcal T$ to $\mathcal T$ with parameter $\Delta$. Moreover the energy of
+    $J$ is determined by a matrix product operator as in
+    Theorem~\ref{thm:alvv_centered_regional_energy}.
+
+    This is~\cite[Theorem~5.8, lines 1373--1420]{Arad2016RigorousRG}, without
+    its running time and with its energy statement corrected as in
+    Theorem~\ref{thm:alvv_efficient_low_density_agsp}. For fixed $q$ and $\gamma$
+    the bond dimension is polynomial in $L$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:alvv_regional_improving_family,thm:alvv_centered_regional_energy}
+    Apply Theorem~\ref{thm:alvv_regional_improving_family} with $\eta_{\max}=1$,
+    buffer $w=g/6$ and cutoff $\eta=g/2$. Since $g/2<\gamma$, both $G(\eta)$ and
+    $G(\eta-3w)=G(0)$ are the ground space. It is close to
+    $\mathcal T_{\mathrm{hi}}$ with loss less than one, so
+    $\dim\mathcal T_{\mathrm{hi}}\le\dim G(0)$, and likewise
+    $\dim G(0)\le\dim\mathcal T_{\mathrm{lo}}$. As
+    $\mathcal T_{\mathrm{lo}}\subseteq\mathcal T_{\mathrm{hi}}$, the two windows
+    coincide, and $\mathcal T$ is their common value.
 \end{proof}

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutGramMetrics
-public import TNLean.MPS.MPU.Circuit.CutMetrics.PrefixGramReindex
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationIntervals
+import TNLean.MPS.MPU.Circuit.CutMetrics.PrefixGramReindex
+import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
 
 /-!
 # Simultaneous coherent interval isometries of a finite unitary

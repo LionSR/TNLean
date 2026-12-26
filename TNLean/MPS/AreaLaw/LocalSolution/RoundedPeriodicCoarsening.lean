@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.RingBlocks
-public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
 
 /-!
 # Sharp periodic pair estimates at arbitrary physical length
@@ -64,7 +67,6 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
         (↑(Finset.univ.filter (fun i : Fin M ↦ roundedPeriodicEdge (ℓ := ℓ) hN i = j)))
         (↑(Finset.range (4 * ℓ))) := by
       intro i hi
-      have hb := hband i (Finset.mem_filter.mp hi).2
       have hiM := i.isLt
       simp only [Finset.mem_coe, Finset.mem_range]
       dsimp [f]

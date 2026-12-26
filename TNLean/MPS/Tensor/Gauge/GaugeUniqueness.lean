@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Kraus.Blocking
 
 /-!
 # Gauge uniqueness for injective MPS tensors
@@ -30,78 +30,6 @@ open scoped Matrix
 namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
-
-/-- If two gauges send the same injective tensor `A` to the same tensor `B`,
-then they differ by a nonzero scalar. -/
-theorem gauge_unique_up_to_scalar {A B : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
-    {X Y : GL (Fin D) ℂ}
-    (hX : ∀ i, B i = X * A i * X⁻¹)
-    (hY : ∀ i, B i = Y * A i * Y⁻¹) :
-    ∃ u : Units ℂ,
-      (Y : Matrix (Fin D) (Fin D) ℂ) = (u : ℂ) • (X : Matrix (Fin D) (Fin D) ℂ) := by
-  classical
-  cases D with
-  | zero =>
-      refine ⟨1, ?_⟩
-      exact Subsingleton.elim _ _
-  | succ D' =>
-      let Z : GL (Fin (Nat.succ D')) ℂ := X⁻¹ * Y
-      have hcommA : ∀ i : α,
-          (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) * A i
-            = A i * (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) := by
-        intro i
-        have hXY :
-            (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) * A i *
-              ((X⁻¹ : GL (Fin (Nat.succ D')) ℂ) :
-                Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ)
-              =
-            (Y : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) * A i *
-              ((Y⁻¹ : GL (Fin (Nat.succ D')) ℂ) :
-                Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) := by
-          rw [← hX i, hY i]
-        have hXY' := congrArg
-          (fun M : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ =>
-            ((X⁻¹ : GL (Fin (Nat.succ D')) ℂ) :
-                Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) * M *
-              (Y : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ)) hXY
-        simpa [Z, Matrix.mul_assoc] using hXY'.symm
-      have hscalar := Matrix.isScalar_of_commute_span_eq_top
-        (Z := (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ))
-        hA.span_eq_top (fun M hM => by
-          rcases hM with ⟨i, rfl⟩
-          exact hcommA i)
-      rcases hscalar with ⟨c, hc⟩
-      have hc_ne : c ≠ 0 := by
-        intro hc0
-        have hZ0 : (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) = 0 := by
-          rw [hc]; ext i j; simp [hc0]
-        have hmul :
-            (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) *
-                (((Z⁻¹ : GL (Fin (Nat.succ D')) ℂ) :
-                  Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ)) = 1 := by
-          simp
-        rw [hZ0, zero_mul] at hmul
-        exact
-          (one_ne_zero :
-            (1 : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) ≠ 0) hmul.symm
-      refine ⟨Units.mk0 c hc_ne, ?_⟩
-      calc
-        (Y : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ)
-            = (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) *
-                (Z : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) := by
-              simp [Z]
-        _ = (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) *
-              Matrix.scalar (Fin (Nat.succ D')) c := by
-              simp [hc]
-        _ = (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) *
-              (c • (1 : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ)) := by
-              rw [Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
-        _ = c • (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) := by
-              ext i j
-              simp [Matrix.mul_apply, Matrix.one_apply, mul_comm]
-        _ = ((Units.mk0 c hc_ne : Units ℂ) : ℂ) •
-              (X : Matrix (Fin (Nat.succ D')) (Fin (Nat.succ D')) ℂ) := by
-              simp
 
 /-- **Gauge-phase uniqueness for injective tensors.**
 Source: arXiv:2011.12127, §III.A, eq. `eq:XAX=B`
@@ -263,5 +191,29 @@ theorem gauge_phase_unique_of_isNormal [NeZero D] {A : MPTensor α (Fin D)}
   have h3 := congrArg (fun M => (Y : Matrix (Fin D) (Fin D) ℂ) * M *
     ((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) h2
   exact hi0 (by simpa [Matrix.mul_assoc] using h3)
+
+/-- If two gauges send the same normal tensor `A` to the same tensor `B`,
+then they differ by a nonzero scalar. Source: arXiv:2011.12127, §III.A, eq. `eq:XAX=B`
+(`Papers/2011.12127/TN-Review-main.tex` lines 1085–1086), with trivial phase. -/
+theorem gauge_unique_up_to_scalar {A B : MPTensor α (Fin D)} (hA : Kraus.IsNormal A)
+    {X Y : GL (Fin D) ℂ}
+    (hX : ∀ i, B i = X * A i * X⁻¹)
+    (hY : ∀ i, B i = Y * A i * Y⁻¹) :
+    ∃ u : Units ℂ,
+      (Y : Matrix (Fin D) (Fin D) ℂ) = (u : ℂ) • (X : Matrix (Fin D) (Fin D) ℂ) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact ⟨1, Subsingleton.elim _ _⟩
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨-, u, hu⟩ := gauge_phase_unique_of_isNormal hA (X := X⁻¹) (Y := Y⁻¹) (c := 1)
+    fun i ↦ by rw [one_smul, inv_inv, inv_inv, ← hX, hY]
+  have hu' : X⁻¹ = (Units.map (algebraMap ℂ (Matrix (Fin D) (Fin D) ℂ)).toMonoidHom u) * Y⁻¹ :=
+    Units.ext (by simpa [Algebra.smul_def] using hu)
+  refine ⟨u, ?_⟩
+  have h := congrArg (fun Z ↦ (Z * Y : GL (Fin D) ℂ)) hu'
+  simp only [inv_mul_cancel_right] at h
+  have h' : Y = X * Units.map (algebraMap ℂ (Matrix (Fin D) (Fin D) ℂ)).toMonoidHom u := by
+    rw [← h, mul_inv_cancel_left]
+  rw [h', Units.val_mul, Algebra.smul_def, Algebra.commutes]
+  rfl
 
 end MPSTensor

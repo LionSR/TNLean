@@ -5,19 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.TransferMatrix.Basic
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Kraus.Transfer
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Radius.PowerDecay
-public import Mathlib.Analysis.Normed.Group.Continuity
+import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.TracePowers
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # MPV overlaps as traces of mixed transfer operators
@@ -32,13 +25,9 @@ as the trace of the $N$-th power of the mixed transfer operator.
 The operator trace is expanded in the standard matrix-unit basis, using
 $(M E_{pq} N)_{pq}=M_{pp}N_{qq}$ to evaluate each summand.
 
-## Rectangular overlaps for different bond dimensions
-
-`trace_mixedMapLM_rect_pow_eq_mpvOverlap` is the rectangular analogue, where
-`A : MPTensor α (Fin D₁)` and `B : MPTensor α (Fin D₂)` may have different bond dimensions and the
-mixed transfer map acts on `Matrix (Fin D₁) (Fin D₂) ℂ`.
-
-The same matrix-unit expansion applies to this rectangular matrix space.
+In `trace_mixedMapLM_pow_eq_mpvOverlap` the tensors `A : MPTensor α (Fin D₁)` and
+`B : MPTensor α (Fin D₂)` may have different bond dimensions; the mixed transfer map acts on
+`Matrix (Fin D₁) (Fin D₂) ℂ`.
 
 ## Rectangular MPV overlap decay from a spectral-radius gap
 
@@ -63,13 +52,11 @@ namespace MPSTensor
 
 open scoped Matrix BigOperators
 
-/-! ## Rectangular overlaps for different bond dimensions -/
-
-section MainRect
-
-/-- The operator trace of the rectangular mixed transfer operator power encodes the MPV overlap. -/
-theorem trace_mixedMapLM_rect_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+/-- The operator trace of a power of the mixed transfer operator is the MPV overlap:
+$$\mathrm{Tr}(F_{AB}^N) = \sum_{\sigma} \mathrm{mpv}(A,\sigma)\,\overline{\mathrm{mpv}(B,\sigma)}.$$
+The two tensors may have different bond dimensions. -/
+theorem trace_mixedMapLM_pow_eq_mpvOverlap
+    {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) :
     (LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ)) ((Kraus.mixedMapLM A B) ^ N)
       = mpvOverlap (α := α) A B N := by
@@ -121,28 +108,9 @@ theorem trace_mixedMapLM_rect_pow_eq_mpvOverlap
           star (Matrix.trace (Kraus.evalWord B (List.ofFn σ))) := by
             simp [Matrix.trace]
 
-end MainRect
-
-section Main
-
-/-- The operator trace of the mixed transfer operator power encodes the MPV overlap.
-
-This is the identity
-$$\mathrm{Tr}(F_{AB}^N) = \sum_{\sigma} \mathrm{mpv}(A,\sigma)\,\overline{\mathrm{mpv}(B,\sigma)}.$$
-
-This is the square case \(D_1 = D_2 = D\) of `trace_mixedMapLM_rect_pow_eq_mpvOverlap`.
--/
-theorem trace_mixedMapLM_pow_eq_mpvOverlap {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
-    (A B : MPTensor α (Fin D)) (N : ℕ) :
-    (LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)) ((Kraus.mixedMapLM A B) ^ N)
-      = mpvOverlap (α := α) A B N :=
-  trace_mixedMapLM_rect_pow_eq_mpvOverlap A B N
-
-end Main
-
 /-- The matrix trace of a power of the mixed transfer matrix is the MPV overlap. -/
 theorem trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A B : MPTensor α (Fin D)) (N : ℕ) :
+    {α : Type*} [Fintype α] {D : ℕ} (A B : MPTensor α (Fin D)) (N : ℕ) :
     Matrix.trace (transferMatrix (Kraus.mixedMapLM A B) ^ N) =
       mpvOverlap (α := α) A B N := by
   rw [← transferMatrix_pow, trace_transferMatrix_eq_linearMap_trace]
@@ -150,7 +118,7 @@ theorem trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap
 
 /-- The matrix trace of a power of an MPS transfer matrix is its self-overlap. -/
 theorem trace_transferMatrix_transferMap_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (N : ℕ) :
+    {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (N : ℕ) :
     Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) =
       mpvOverlap (α := α) A A N := by
   rw [← Kraus.mixedMapLM_self]
@@ -181,9 +149,23 @@ variable {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
 
 local notation "V" => Matrix (Fin D₁) (Fin D₂) ℂ
 
+/-- **Overlaps decay at the rate of the mixed transfer spectrum.** If every eigenvalue of the
+mixed transfer map `E_{XY} = ∑ᵢ Xⁱ ⊗ conj Yⁱ` has modulus at most `q`, then
+`|⟨φ_N(X)|φ_N(Y)⟩| ≤ D₁ D₂ qᴺ` for every `N`. The overlap is the trace of `E_{XY}ᴺ`, a power sum of
+eigenvalues, so Jordan blocks contribute no polynomial factor.
+
+arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii), eq. (S14):
+`|⟨v_j|v_{j'}⟩| = O(e^{-N/ξ_{jj'}})` with `ξ_{jj'} = -1/ln τ_max`; take `q = τ_max`. -/
+theorem norm_mpvOverlap_le_pow (X : MPTensor α (Fin D₁)) (Y : MPTensor α (Fin D₂))
+    {q : ℝ} (hq : ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM X Y) μ → ‖μ‖ ≤ q) (N : ℕ) :
+    ‖mpvOverlap X Y N‖ ≤ (D₁ * D₂ : ℕ) * q ^ N := by
+  have h := LinearMap.norm_trace_pow_le_of_spectrum_norm_le (Kraus.mixedMapLM X Y)
+    (fun z hz => hq z (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)) N
+  rwa [trace_mixedMapLM_pow_eq_mpvOverlap, Module.finrank_matrix, Module.finrank_self,
+    mul_one, Fintype.card_fin, Fintype.card_fin] at h
+
 /-- If the rectangular mixed transfer map has spectral radius `< 1`, then `mpvOverlap → 0`. -/
 theorem mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one
-    [NeZero D₁] [NeZero D₂]
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSpect :
       spectralRadius ℂ
@@ -231,8 +213,8 @@ theorem mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one
           (Kraus.mixedMapLM (ι := α) (D₁ := D₁) (D₂ := D₂) A B) ^ n :=
       (congrArg (fun F : V →L[ℂ] V => (F : V →ₗ[ℂ] V)) hpow).trans rfl
     exact congrArg (fun F : V →ₗ[ℂ] V => LinearMap.trace ℂ V F) hlin
-  -- Convert trace to overlap using `trace_mixedMapLM_rect_pow_eq_mpvOverlap`.
-  simpa [trace_mixedMapLM_rect_pow_eq_mpvOverlap (A := A) (B := B)] using htr0'
+  -- Convert trace to overlap using `trace_mixedMapLM_pow_eq_mpvOverlap`.
+  simpa [trace_mixedMapLM_pow_eq_mpvOverlap (A := A) (B := B)] using htr0'
 
 end TraceDecay
 
@@ -248,9 +230,9 @@ open Filter
 namespace MPSTensor
 
 private theorem norm_mpvOverlap_sub_le_of_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (N : ℕ)
-    (hdecomp : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ + mpv R σ) :
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (N : ℕ)
+    (hdecomp : ∀ σ : Fin N → α, mpv B σ = mpv C σ + mpv R σ) :
     ‖mpvOverlap A B N - mpvOverlap A C N‖ ≤
       ‖mpvState A N‖ * ‖mpvState R N‖ := by
   rw [mpvOverlap_eq_star_mpvInner, mpvOverlap_eq_star_mpvInner]
@@ -265,10 +247,10 @@ limiting overlap with an eventually bounded periodic state. This is an
 auxiliary asymptotic statement for arXiv:1010.3732, Appendix C, lines 2653–2717;
 no exact equality of the supported periodic rays is assumed. -/
 theorem mpvOverlap_sub_tendsto_zero_of_eventual_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (M : ℝ)
     (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
-    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → α,
       mpv B σ = mpv C σ + mpv R σ)
     (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ))) :
     Tendsto (fun N => mpvOverlap A B N - mpvOverlap A C N)
@@ -284,10 +266,10 @@ that tends to one. This is an auxiliary asymptotic statement for
 arXiv:1010.3732, Appendix C, lines 2653–2717. It asserts asymptotic overlap
 preservation after compression. -/
 theorem mpvOverlap_norm_tendsto_one_of_eventual_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (M : ℝ)
     (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
-    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → α,
       mpv B σ = mpv C σ + mpv R σ)
     (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ)))
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :

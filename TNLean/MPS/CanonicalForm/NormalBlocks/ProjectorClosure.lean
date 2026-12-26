@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 public import TNLean.MPS.Tensor.Defs
-public import QICLean.Channel.FixedPoint.Algebra.Algebra
-public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Channel.FixedPoint.Algebra.Algebra
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Invariant-projector closure
@@ -40,7 +40,7 @@ variable {α : Type*} {D : ℕ}
 
 /-- The invariant-projector closure condition of arXiv:1606.00608, lines
 253--254: every left-invariant orthogonal projection is also right-invariant. -/
-def HasInvariantProjectorClosure {β : Type*} [Fintype β] [DecidableEq β]
+def HasInvariantProjectorClosure {β : Type*} [Fintype β]
     (A : MPTensor α β) : Prop :=
   ∀ P : Matrix β β ℂ,
     IsOrthogonalProjection P →

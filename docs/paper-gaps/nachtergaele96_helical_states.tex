@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{./command}
+
+\title{Correlations and String Order of the Helical AKLT States}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statement}
+
+The source twists the AKLT state by an angle $\alpha$ per site about the $z$-axis and lists the
+order parameters of the resulting state $\omega_\alpha$
+\cite[Example~3; \path{main.tex}, lines~2939--3098]{Nachtergaele1996Spectral}. For $r\ge1$ it prints
+\begin{align*}
+    \omega_\alpha(S^x_0S^x_r) & =\tfrac43(-\tfrac13)^r\cos r\alpha,\qquad
+    \omega_\alpha(S^x_0S^y_r)=(-\tfrac13)^r\sin r\alpha,\\
+    \chi(r) & =\omega_\alpha(S^x_0S^y_r-S^y_0S^x_r)=-\tfrac49\sin r\alpha .
+\end{align*}
+With the string order parameter
+$O^\gamma=\lim_{r\to\infty}\omega_\alpha(S^\gamma_0\prod_{x=1}^{r-1}e^{i\pi S^\gamma_x}S^\gamma_r)$ it
+prints $O^z=O^x=O^y=\frac19$ for $\alpha\in\pi\mathbb Z$, and $O^z=\frac19$, $O^x=O^y=0$ otherwise. The
+isometry of the AKLT state is printed with the coefficient $\sqrt{1/2}$ in its first line, where
+$V^\dagger V=1$ and the second line require $\sqrt{1/3}$.
+
+\section{The corrected values}
+
+Let $A^i$ be the AKLT matrices and $U=\operatorname{diag}(1,e^{i\alpha})$. The matrices of
+$\omega_\alpha$ are $A^iU$. The transfer maps of the spin operators on $2\times2$ matrices give the
+following values.
+
+\emph{The mixed correlation} has the same amplitude as the diagonal one:
+\begin{align*}
+    \omega_\alpha(S^x_0S^y_r)=-\omega_\alpha(S^y_0S^x_r)=\tfrac43(-\tfrac13)^r\sin r\alpha,\qquad
+    \chi(r)=\tfrac83(-\tfrac13)^r\sin r\alpha .
+\end{align*}
+This is also what a rotation of the isotropic correlation $\frac43(-\frac13)^r$ by the angle
+$r\alpha$ gives. The printed $\chi(r)$ does not decay with $r$, although the source states
+$\lim_{r\to\infty}\chi(r)=0$.
+
+\emph{The string order parameters.} For every $\alpha$ and every $r\ge1$ the correlation in $O^z$ is
+$-\frac49$. If $\alpha\in\pi\mathbb Z$, the correlations in $O^x$ and $O^y$ are
+$-\frac49(\cos\alpha)^r$. So for even multiples of $\pi$ all three order parameters are $-\frac49$, and
+for odd multiples the correlations in $O^x$ and $O^y$ alternate between $\frac49$ and $-\frac49$ and
+have no limit. If $\alpha\notin\pi\mathbb Z$, then $O^x=O^y=0$, as printed. The value $\frac19$ does
+not occur.
+
+The other assertions of the example hold: the magnetization vanishes, the reflection of
+$\omega_\alpha$ is $\omega_{-\alpha}$, and for $\alpha\notin\pi\mathbb Z$ an interaction of finite
+range has exactly the ground states $\omega_\alpha$ and $\omega_{-\alpha}$ and a spectral
+gap.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/Examples/AKLT/AKLTHelical}:
+    \leanid{MPSTensor.helicalAklt_correlation},
+    \leanid{MPSTensor.helicalAklt_helicity},
+    \leanid{MPSTensor.helicalAklt_stringOrder_z} and
+    \leanid{MPSTensor.helicalAklt_stringOrder_of_sin_eq_zero}; and in
+    \doclink{TNLean/MPS/Examples/AKLT/AKLTHelicalGroundStates}:
+    \leanid{MPSTensor.helicalAklt_stringOrder_tendsto_zero} and
+    \leanid{MPSTensor.exists_interaction_helicalAkltState}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

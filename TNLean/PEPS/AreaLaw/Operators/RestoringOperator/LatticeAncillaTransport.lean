@@ -7,11 +7,9 @@ module
 
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
-public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.Isometry.RestoringVectors
-public import QICLean.Entropy.Typical.Density
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The restoring operator with the two ancillary copies as spectators
@@ -294,7 +292,7 @@ theorem restoringTransport_estimates (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
   intro 𝒲 p E T Q ψ I R B φ η
   obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
   obtain ⟨-, h𝒲⟩ := restoringTransport_unitary Ω X Y hXY
-  set U := restoringEigenbasis Ω X with hUdef
+  set U := restoringEigenbasis Ω X
   set rs := restoringSplit q X Y hXY with hrs
   obtain ⟨hψ, hRn, hBn, hground, hadj⟩ := restoringOperator_estimates Ω hΩ X Y hXY w δ hδX hδY
     hδS sBlank xBlank eBlank hs hx he

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Order
+public import QICLean.Algebra.Matrix.MatrixReindex
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Cone-separated matrices, word isolators, and overlap Gram matrices
@@ -25,9 +29,8 @@ the printed `B ^ k` middle-bond bound of ALVV, arXiv:1602.08828v2, Proposition 5
 3. **Subset-overlap Gram matrix:** `overlapGramMatrix n r` has entries `2 ^ |A ∩ B|` on
    `r`-element subsets of `Fin n` and satisfies `M - I ≥ 0`, hence is positive definite and
    invertible.
-4. **Endpoint projections and parity words:** `pinWindowOp hq` is the rank-one orthogonal
-   projection `|+⟩⟨+|` on `{0, 1} ⊆ Fin q`, and `parityWord A` forces a pin bounce at every
-   transition gap `u ∈ A`.
+4. **Endpoint projections:** `pinProj hq a` is the projection `|a⟩⟨a|` and `pinWindowOp q` the
+   projection `|+⟩⟨+|` on `{0, 1} ⊆ Fin q`.
 -/
 
 @[expose] public section
@@ -70,8 +73,6 @@ private theorem coneWordVec_pos (w : List ℕ) :
     simp [coneWordVec]
   | cons b w ih =>
     obtain ⟨h0, h1⟩ := ih
-    have ht : (2 : ℝ) ≤ ((4 * b + 2 : ℕ) : ℝ) := by
-      exact_mod_cast (show 2 ≤ 4 * b + 2 by omega)
     simp only [coneWordVec, Matrix.mulVec, dotProduct, Fin.sum_univ_two, coneMatrixReal,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     constructor <;> nlinarith
@@ -166,49 +167,23 @@ private theorem sum_fin_ge_two {q : ℕ} (hq : 2 ≤ q) (f : Fin q → ℂ)
   have h1 : k.val ≠ 1 := fun h ↦ hk1 (Fin.ext h)
   omega
 
-/-- A `2 × 2` matrix placed in the upper left corner of a `q × q` matrix. -/
-def padMat2 {q : ℕ} (_hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix (Fin q) (Fin q) ℂ :=
-  fun i j ↦
-    if hi : i.val < 2 then if hj : j.val < 2 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0 else 0
-
 /-- A vector of length two extended by zero to length `q`. -/
-def padVec2 {q : ℕ} (_hq : 2 ≤ q) (v : Fin 2 → ℂ) : Fin q → ℂ :=
+def padVec2 (q : ℕ) (v : Fin 2 → ℂ) : Fin q → ℂ :=
   fun i ↦ if hi : i.val < 2 then v ⟨i.val, hi⟩ else 0
 
-private theorem padMat2_mul {q : ℕ} (hq : 2 ≤ q) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
-    padMat2 hq A * padMat2 hq B = padMat2 hq (A * B) := by
+private theorem conjTranspose_zeroPad {q : ℕ} (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    (Matrix.zeroPad q A)ᴴ = Matrix.zeroPad q Aᴴ := by
   ext i j
-  simp only [Matrix.mul_apply, padMat2]
-  by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2
-  · simp only [dite_eq_left hi, dite_eq_left hj, Fin.sum_univ_two]
-    rw [sum_fin_ge_two hq]
-    · simp
-    · intro k hk; simp [hk]
-  · simp [hi, hj]
-  · simp [hi, hj]
-  · simp [hi, hj]
-
-private theorem padMat2_conjTranspose {q : ℕ} (hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    (padMat2 hq A)ᴴ = padMat2 hq Aᴴ := by
-  ext i j
-  simp only [Matrix.conjTranspose_apply, padMat2]
+  simp only [Matrix.conjTranspose_apply, Matrix.zeroPad]
   by_cases hi : i.val < 2 <;> by_cases hj : j.val < 2 <;> simp [hi, hj]
 
-private theorem padMat2_mulVec_padVec2 {q : ℕ} (hq : 2 ≤ q)
+private theorem zeroPad_mulVec_padVec2 {q : ℕ} (hq : 2 ≤ q)
     (A : Matrix (Fin 2) (Fin 2) ℂ) (v : Fin 2 → ℂ) :
-    padMat2 hq A *ᵥ padVec2 hq v = padVec2 hq (A *ᵥ v) := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, padMat2, padVec2]
-  by_cases hi : i.val < 2
-  · simp only [dite_eq_left hi, Fin.sum_univ_two]
-    rw [sum_fin_ge_two hq]
-    · simp
-    · intro k hk; simp [hk]
-  · simp [hi]
+    Matrix.zeroPad q A *ᵥ padVec2 q v = padVec2 q (A *ᵥ v) :=
+  Matrix.zeroPad_mulVec A v hq
 
 private theorem dotProduct_padVec2 {q : ℕ} (hq : 2 ≤ q) (u v : Fin 2 → ℂ) :
-    padVec2 hq u ⬝ᵥ padVec2 hq v = u ⬝ᵥ v := by
+    padVec2 q u ⬝ᵥ padVec2 q v = u ⬝ᵥ v := by
   simp only [dotProduct, padVec2, Fin.sum_univ_two]
   rw [sum_fin_ge_two hq]
   · simp
@@ -216,17 +191,17 @@ private theorem dotProduct_padVec2 {q : ℕ} (hq : 2 ≤ q) (u v : Fin 2 → ℂ
 
 /-- The `q × q` positive semidefinite embedding of `coneMatrixReal b` in the top-left `2 × 2`
 block. -/
-def coneMat {q : ℕ} (hq : 2 ≤ q) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq ((coneMatrixReal b).map Complex.ofReal)
+def coneMat (q : ℕ) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q ((coneMatrixReal b).map Complex.ofReal)
 
-/-- The `q × q` Cholesky-like factor `C_b` with `coneMat hq b = C_b * C_bᴴ`. -/
-def coneFactorC {q : ℕ} (hq : 2 ≤ q) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq ((coneFactorReal b).map Complex.ofReal)
+/-- The `q × q` Cholesky-like factor `C_b` with `coneMat q b = C_b * C_bᴴ`. -/
+def coneFactorC (q : ℕ) (b : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q ((coneFactorReal b).map Complex.ofReal)
 
-/-- Factorization `coneMat hq b = coneFactorC hq b * (coneFactorC hq b)ᴴ`. -/
+/-- Factorization `coneMat q b = coneFactorC q b * (coneFactorC q b)ᴴ`. -/
 theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    coneMat hq b = coneFactorC hq b * (coneFactorC hq b)ᴴ := by
-  rw [coneFactorC, padMat2_conjTranspose, padMat2_mul, coneMat]
+    coneMat q b = coneFactorC q b * (coneFactorC q b)ᴴ := by
+  rw [coneFactorC, conjTranspose_zeroPad, ← Matrix.zeroPad_mul _ _ hq, coneMat]
   congr 1
   ext i j
   have h := congrFun (congrFun (coneMatrixReal_eq_mul_transpose b) i) j
@@ -234,21 +209,16 @@ theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
     Matrix.transpose_apply, Fin.sum_univ_two, Complex.star_def, Complex.conj_ofReal] at h ⊢
   exact_mod_cast h
 
-/-- The `(0, 0)` entry of `coneMat hq b` is `(4 * b + 2) ^ 2 + 1`. -/
-theorem coneMat_apply_zero_zero {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    coneMat hq b ⟨0, by omega⟩ ⟨0, by omega⟩ = ((4 * b + 2 : ℂ) ^ 2 + 1) := by
-  simp [coneMat, padMat2, coneMatrixReal]
-
 /-- Initial positive vector `|0⟩ + |1⟩` in `ℂ ^ q`. -/
-def coneInitVec {q : ℕ} (hq : 2 ≤ q) : Fin q → ℂ :=
-  padVec2 hq ![1, 1]
+def coneInitVec (q : ℕ) : Fin q → ℂ :=
+  padVec2 q ![1, 1]
 
 /-- Ordered matrix product of embedded cone matrices along a word `w : List ℕ`. -/
-def wordProdMat {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  (w.map (coneMat hq)).prod
+def wordProdMat (q : ℕ) (w : List ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  (w.map (coneMat q)).prod
 
 private theorem wordProdMat_mulVec_init {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) :
-    wordProdMat hq w *ᵥ coneInitVec hq = padVec2 hq (fun i ↦ (coneWordVec w i : ℂ)) := by
+    wordProdMat q w *ᵥ coneInitVec q = padVec2 q (fun i ↦ (coneWordVec w i : ℂ)) := by
   induction w with
   | nil =>
     simp only [wordProdMat, List.map_nil, List.prod_nil, Matrix.one_mulVec, coneInitVec]
@@ -256,8 +226,8 @@ private theorem wordProdMat_mulVec_init {q : ℕ} (hq : 2 ≤ q) (w : List ℕ) 
     ext i; fin_cases i <;> simp [coneWordVec]
   | cons b r ih =>
     rw [wordProdMat, List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec]
-    change coneMat hq b *ᵥ (wordProdMat hq r *ᵥ coneInitVec hq) = _
-    rw [ih, coneMat, padMat2_mulVec_padVec2]
+    change coneMat q b *ᵥ (wordProdMat q r *ᵥ coneInitVec q) = _
+    rw [ih, coneMat, zeroPad_mulVec_padVec2 hq]
     congr 1
     ext i
     simp only [coneWordVec, Matrix.mulVec, dotProduct, Matrix.map_apply, Fin.sum_univ_two]
@@ -301,25 +271,25 @@ def wordSiteEquiv (B k : ℕ) : Fin (wordSiteCount B k) ≃ BoundedWord B k :=
   (Fintype.equivFin (BoundedWord B k)).symm
 
 /-- Lagrange dual bra vector at bulk site `site` isolating the word `target`. -/
-def wordIsolatorBra {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (target : BoundedWord B k)
+def wordIsolatorBra (q : ℕ) (B k : ℕ) (target : BoundedWord B k)
     (site : Fin (wordSiteCount B k)) : Fin q → ℂ :=
   let other := wordSiteEquiv B k site
-  if other = target then coneInitVec hq
+  if other = target then coneInitVec q
   else
     let v := coneWordVec (boundedWordList other)
-    padVec2 hq ![(v 1 : ℂ), -(v 0 : ℂ)]
+    padVec2 q ![(v 1 : ℂ), -(v 0 : ℂ)]
 
 /-- The Lagrange dual product functional annihilates every word `w ≠ target` of length `≤ k`. -/
 theorem wordIsolator_prod_eq_zero_of_ne {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
     {target w : BoundedWord B k} (hne : w ≠ target) :
     ∏ site : Fin (wordSiteCount B k),
-      (wordIsolatorBra hq B k target site ⬝ᵥ
-        (wordProdMat hq (boundedWordList w) *ᵥ coneInitVec hq)) = 0 := by
+      (wordIsolatorBra q B k target site ⬝ᵥ
+        (wordProdMat q (boundedWordList w) *ᵥ coneInitVec q)) = 0 := by
   let site₀ : Fin (wordSiteCount B k) := (wordSiteEquiv B k).symm w
   refine Finset.prod_eq_zero (Finset.mem_univ site₀) ?_
   have hother : wordSiteEquiv B k site₀ = w := (wordSiteEquiv B k).apply_symm_apply w
-  simp only [wordIsolatorBra, hother, ite_eq_right hne, wordProdMat_mulVec_init]
-  rw [dotProduct_padVec2]
+  simp only [wordIsolatorBra, hother, ite_eq_right hne, wordProdMat_mulVec_init hq]
+  rw [dotProduct_padVec2 hq]
   simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
@@ -327,21 +297,21 @@ theorem wordIsolator_prod_eq_zero_of_ne {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
 theorem wordIsolator_prod_ne_zero_self {q : ℕ} (hq : 2 ≤ q) {B k : ℕ}
     (target : BoundedWord B k) :
     ∏ site : Fin (wordSiteCount B k),
-      (wordIsolatorBra hq B k target site ⬝ᵥ
-        (wordProdMat hq (boundedWordList target) *ᵥ coneInitVec hq)) ≠ 0 := by
+      (wordIsolatorBra q B k target site ⬝ᵥ
+        (wordProdMat q (boundedWordList target) *ᵥ coneInitVec q)) ≠ 0 := by
   rw [Finset.prod_ne_zero_iff]
   intro site _
-  rw [wordProdMat_mulVec_init]
+  rw [wordProdMat_mulVec_init hq]
   by_cases heq : wordSiteEquiv B k site = target
   · simp only [wordIsolatorBra, ite_eq_left heq, coneInitVec]
-    rw [dotProduct_padVec2]
+    rw [dotProduct_padVec2 hq]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
     have hpos := coneWordVec_pos (boundedWordList target)
     have hsum : (0 : ℝ) < coneWordVec (boundedWordList target) 0 +
         coneWordVec (boundedWordList target) 1 := by linarith
     exact_mod_cast hsum.ne'
   · simp only [wordIsolatorBra, ite_eq_right heq]
-    rw [dotProduct_padVec2]
+    rw [dotProduct_padVec2 hq]
     simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     intro hz
     have hreal : coneWordVec (boundedWordList (wordSiteEquiv B k site)) 1 *
@@ -367,84 +337,43 @@ def overlapGramMatrix (n r : ℕ) :
     Matrix {A : Finset (Fin n) // A.card = r} {A : Finset (Fin n) // A.card = r} ℂ :=
   fun A B ↦ (2 : ℂ) ^ (A.val ∩ B.val).card
 
-private theorem two_pow_card_inter_eq_sum (n : ℕ) (A B : Finset (Fin n)) :
-    ((2 : ℂ) ^ (A ∩ B).card) =
-      ∑ S : Finset (Fin n),
-        (if S ⊆ A then (1 : ℂ) else 0) * (if S ⊆ B then (1 : ℂ) else 0) := by
-  have hterm (S : Finset (Fin n)) :
-      (if S ⊆ A then (1 : ℂ) else 0) * (if S ⊆ B then (1 : ℂ) else 0) =
-        if S ∈ (A ∩ B).powerset then 1 else 0 := by
-    by_cases hA : S ⊆ A <;> by_cases hB : S ⊆ B <;>
-      simp [hA, hB, Finset.mem_powerset]
-  simp_rw [hterm, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter,
-    Finset.card_powerset]
-  push_cast
-  rfl
-
 /-- The subset-overlap Gram matrix satisfies `M - I ≥ 0` (positive semidefinite),
-hence `M ≥ I`. -/
+hence `M ≥ I`: `2 ^ |A ∩ B|` counts the common subsets of `A` and `B`, and a common subset with
+`r` elements exists only for `A = B`. -/
 theorem overlapGramMatrix_sub_one_posSemidef (n r : ℕ) :
     (overlapGramMatrix n r - 1).PosSemidef := by
   let inc : Matrix {A : Finset (Fin n) // A.card = r} (Finset (Fin n)) ℂ :=
-    fun A S ↦ if S ⊆ A.val ∧ S.card < r then 1 else 0
+    fun A S ↦ if S ⊂ A.val then 1 else 0
   have hfac : overlapGramMatrix n r - 1 = inc * incᴴ := by
     ext A B
-    rw [Matrix.sub_apply, Matrix.mul_apply]
-    simp_rw [Matrix.conjTranspose_apply]
-    simp only [overlapGramMatrix, Matrix.one_apply, inc]
-    rw [two_pow_card_inter_eq_sum]
-    have hsplit :
-        ∑ S : Finset (Fin n),
-            (if S ⊆ A.val then (1 : ℂ) else 0) * (if S ⊆ B.val then (1 : ℂ) else 0) =
-          (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) ↦ S.card < r),
-            (if S ⊆ A.val then (1 : ℂ) else 0) * (if S ⊆ B.val then (1 : ℂ) else 0)) +
-          (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) ↦ ¬S.card < r),
-            (if S ⊆ A.val then (1 : ℂ) else 0) * (if S ⊆ B.val then (1 : ℂ) else 0)) :=
-      (Finset.sum_filter_add_sum_filter_not _ _ _).symm
-    have hge :
-        (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) ↦ ¬S.card < r),
-            (if S ⊆ A.val then (1 : ℂ) else 0) * (if S ⊆ B.val then (1 : ℂ) else 0)) =
-          if A = B then 1 else 0 := by
-      by_cases hAB : A = B
-      · subst hAB
-        rw [ite_eq_left rfl, Finset.sum_eq_single A.val]
-        · simp
-        · intro S hS hSA
-          have hcard : r ≤ S.card := Nat.le_of_not_lt (Finset.mem_filter.mp hS).2
-          have hnot : ¬S ⊆ A.val := fun hsub ↦
-            hSA (Finset.eq_of_subset_of_card_le hsub (A.property.symm ▸ hcard))
-          simp [hnot]
-        · intro hmem
-          exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩) hmem
-      · rw [ite_eq_right hAB]
-        refine Finset.sum_eq_zero fun S hS ↦ ?_
-        have hcard : r ≤ S.card := Nat.le_of_not_lt (Finset.mem_filter.mp hS).2
-        by_cases hSA : S ⊆ A.val
-        · have heqA : S = A.val := Finset.eq_of_subset_of_card_le hSA (A.property.symm ▸ hcard)
-          have hnotB : ¬S ⊆ B.val := fun hSB ↦ by
-            have heqB : S = B.val := Finset.eq_of_subset_of_card_le hSB (B.property.symm ▸ hcard)
-            exact hAB (Subtype.ext (heqA.symm.trans heqB))
-          simp [hnotB]
-        · simp [hSA]
-    have hlt :
-        (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) ↦ S.card < r),
-            (if S ⊆ A.val then (1 : ℂ) else 0) * (if S ⊆ B.val then (1 : ℂ) else 0)) =
-          ∑ S : Finset (Fin n),
-            (if S ⊆ A.val ∧ S.card < r then (1 : ℂ) else 0) *
-              star (if S ⊆ B.val ∧ S.card < r then (1 : ℂ) else 0) := by
-      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
-        (fun S : Finset (Fin n) ↦ S.card < r)]
-      have h0 : ∑ S ∈ Finset.univ.filter (fun S : Finset (Fin n) ↦ ¬S.card < r),
-          (if S ⊆ A.val ∧ S.card < r then (1 : ℂ) else 0) *
-            star (if S ⊆ B.val ∧ S.card < r then (1 : ℂ) else 0) = 0 := by
-        refine Finset.sum_eq_zero fun S hS ↦ ?_
-        have hn : ¬S.card < r := (Finset.mem_filter.mp hS).2
-        simp [hn]
-      rw [h0, add_zero]
-      refine Finset.sum_congr rfl fun S hS ↦ ?_
-      have hc : S.card < r := (Finset.mem_filter.mp hS).2
-      by_cases hA : S ⊆ A.val <;> by_cases hB : S ⊆ B.val <;> simp [hc, hA, hB]
-    rw [hsplit, hge, hlt, add_sub_cancel_right]
+    have hsum : (inc * incᴴ) A B =
+        ((Finset.univ.filter fun S ↦ S ⊂ A.val ∧ S ⊂ B.val).card : ℂ) := by
+      rw [Matrix.mul_apply, Finset.card_filter, Nat.cast_sum]
+      refine Finset.sum_congr rfl fun S _ ↦ ?_
+      rw [Matrix.conjTranspose_apply]
+      by_cases hA : S ⊂ A.val <;> by_cases hB : S ⊂ B.val <;> simp [inc, hA, hB]
+    rw [hsum, Matrix.sub_apply, overlapGramMatrix, sub_eq_iff_eq_add]
+    by_cases hAB : A = B
+    · subst hAB
+      have h : (Finset.univ.filter fun S ↦ S ⊂ A.val ∧ S ⊂ A.val) = A.val.ssubsets := by
+        ext S; simp
+      rw [h, Finset.ssubsets, Finset.card_erase_of_mem (Finset.mem_powerset_self _),
+        Finset.card_powerset, Finset.inter_self, Matrix.one_apply_eq,
+        Nat.cast_sub Nat.one_le_two_pow]
+      push_cast; ring
+    · have hne : A.val ≠ B.val := fun h ↦ hAB (Subtype.ext h)
+      have hcard := A.property.trans B.property.symm
+      have h : (Finset.univ.filter fun S ↦ S ⊂ A.val ∧ S ⊂ B.val) =
+          (A.val ∩ B.val).powerset := by
+        ext S
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_powerset,
+          Finset.subset_inter_iff]
+        refine ⟨fun h ↦ ⟨h.1.subset, h.2.subset⟩, fun h ↦ ⟨h.1.ssubset_of_ne ?_,
+          h.2.ssubset_of_ne ?_⟩⟩ <;> rintro rfl
+        · exact hne (Finset.eq_of_subset_of_card_le h.2 hcard.ge)
+        · exact hne (Finset.eq_of_subset_of_card_le h.1 hcard.le).symm
+      rw [h, Finset.card_powerset, Matrix.one_apply_ne hAB]
+      push_cast; ring
   rw [hfac]
   exact Matrix.posSemidef_self_mul_conjTranspose inc
 
@@ -473,7 +402,7 @@ theorem overlapGramMatrix_mulVec_injective (n r : ℕ) :
     (Finset.sum_eq_zero_iff_of_nonneg fun a _ ↦ sq_nonneg _).mp hsum0 i (Finset.mem_univ i)
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp hi)
 
-/-! ## Ping-Pong endpoint projections, parity words, and gap products -/
+/-! ## Endpoint projections -/
 
 /-- Single-site diagonal rank-one projection `|a⟩⟨a|` (`a ∈ {0, 1}`) on `Fin q`. -/
 def pinProj {q : ℕ} (hq : 2 ≤ q) (a : Fin 2) : Matrix (Fin q) (Fin q) ℂ :=
@@ -491,35 +420,35 @@ theorem pinProj_eq_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (a : Fin 2) :
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- The rank-one orthogonal projection `|+⟩⟨+|` on the top-left `2 × 2` block of `Fin q`. -/
-def pinWindowOp {q : ℕ} (hq : 2 ≤ q) : Matrix (Fin q) (Fin q) ℂ :=
-  padMat2 hq (Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]])
+def pinWindowOp (q : ℕ) : Matrix (Fin q) (Fin q) ℂ :=
+  Matrix.zeroPad q (Matrix.of ![![(1 / 2 : ℂ), 1 / 2], ![1 / 2, 1 / 2]])
 
-/-- `pinWindowOp hq` is a Hermitian orthogonal projection satisfying
-`0 ≤ pinWindowOp hq ≤ 1`. -/
+/-- `pinWindowOp q` is a Hermitian orthogonal projection satisfying
+`0 ≤ pinWindowOp q ≤ 1`. -/
 theorem pinWindowOp_properties {q : ℕ} (hq : 2 ≤ q) :
-    (pinWindowOp hq).IsHermitian ∧
-      pinWindowOp hq * pinWindowOp hq = pinWindowOp hq ∧
-      (pinWindowOp hq).PosSemidef ∧
-      (1 - pinWindowOp hq).PosSemidef := by
-  have hherm : (pinWindowOp hq).IsHermitian := by
-    change (pinWindowOp hq)ᴴ = pinWindowOp hq
-    rw [pinWindowOp, padMat2_conjTranspose]
+    (pinWindowOp q).IsHermitian ∧
+      pinWindowOp q * pinWindowOp q = pinWindowOp q ∧
+      (pinWindowOp q).PosSemidef ∧
+      (1 - pinWindowOp q).PosSemidef := by
+  have hherm : (pinWindowOp q).IsHermitian := by
+    change (pinWindowOp q)ᴴ = pinWindowOp q
+    rw [pinWindowOp, conjTranspose_zeroPad]
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-  have hidem : pinWindowOp hq * pinWindowOp hq = pinWindowOp hq := by
-    rw [pinWindowOp, padMat2_mul]
+  have hidem : pinWindowOp q * pinWindowOp q = pinWindowOp q := by
+    rw [pinWindowOp, ← Matrix.zeroPad_mul _ _ hq]
     congr 1
     ext i j
     rw [Matrix.mul_apply]
     fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two] <;> ring
-  have hpsd : (pinWindowOp hq).PosSemidef := by
-    have h : pinWindowOp hq = pinWindowOp hq * (pinWindowOp hq)ᴴ := by
+  have hpsd : (pinWindowOp q).PosSemidef := by
+    have h : pinWindowOp q = pinWindowOp q * (pinWindowOp q)ᴴ := by
       rw [hherm.eq, hidem]
     rw [h]
     exact Matrix.posSemidef_self_mul_conjTranspose _
-  have hle1 : (1 - pinWindowOp hq).PosSemidef := by
-    have h : 1 - pinWindowOp hq = (1 - pinWindowOp hq) * (1 - pinWindowOp hq)ᴴ := by
+  have hle1 : (1 - pinWindowOp q).PosSemidef := by
+    have h : 1 - pinWindowOp q = (1 - pinWindowOp q) * (1 - pinWindowOp q)ᴴ := by
       rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hherm.eq,
         Matrix.mul_sub, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_one,
         Matrix.sub_mul, Matrix.one_mul, hidem]
@@ -527,243 +456,6 @@ theorem pinWindowOp_properties {q : ℕ} (hq : 2 ≤ q) :
     rw [h]
     exact Matrix.posSemidef_self_mul_conjTranspose _
   exact ⟨hherm, hidem, hpsd, hle1⟩
-
-private theorem pinWindowOp_pow_entry {q : ℕ} (hq : 2 ≤ q) (m : ℕ) (a b : Fin 2) :
-    (pinWindowOp hq ^ m) ⟨a.val, by omega⟩ ⟨b.val, by omega⟩ =
-      if m = 0 then (if a = b then 1 else 0) else (1 / 2 : ℂ) := by
-  cases m with
-  | zero =>
-    simp only [pow_zero, ↓reduceIte, Matrix.one_apply, Fin.mk.injEq]
-    by_cases h : a = b
-    · subst h; simp
-    · have hv : a.val ≠ b.val := fun hv ↦ h (Fin.ext hv)
-      simp [h, hv]
-  | succ m =>
-    have hpow : pinWindowOp hq ^ (m + 1) = pinWindowOp hq := by
-      induction m with
-      | zero => simp
-      | succ m ih => rw [pow_succ, ih, (pinWindowOp_properties hq).2.1]
-    rw [hpow]
-    simp only [Nat.succ_ne_zero, ↓reduceIte, pinWindowOp, padMat2, a.isLt, b.isLt, ↓reduceDIte]
-    fin_cases a <;> fin_cases b <;> simp
-
-/-- Interleaved endpoint product
-`h ^ (μ 0) * P_{α 0} * h ^ (μ 1) * ⋯ * P_{α (j-1)} * h ^ (μ j)`. -/
-def pinGapProduct {q j : ℕ} (hq : 2 ≤ q)
-    (α : Fin j → Fin 2) (μ : Fin (j + 1) → ℕ) : Matrix (Fin q) (Fin q) ℂ :=
-  pinWindowOp hq ^ (μ 0) *
-    (List.ofFn fun t : Fin j ↦ pinProj hq (α t) * pinWindowOp hq ^ (μ t.succ)).prod
-
-private def extWord {j : ℕ} (a₀ a₁ : Fin 2) (α : Fin j → Fin 2)
-    (u : Fin (j + 2)) : Fin 2 :=
-  if h0 : u.val = 0 then a₀
-  else if hj : u.val ≤ j then α ⟨u.val - 1, by omega⟩
-  else a₁
-
-private theorem pinGapProduct_entry {q j : ℕ} (hq : 2 ≤ q) (a₀ a₁ : Fin 2)
-    (α : Fin j → Fin 2) (μ : Fin (j + 1) → ℕ) :
-    pinGapProduct hq α μ ⟨a₀.val, by omega⟩ ⟨a₁.val, by omega⟩ =
-      ∏ u : Fin (j + 1),
-        if μ u = 0 then
-          (if extWord a₀ a₁ α u.castSucc = extWord a₀ a₁ α u.succ then (1 : ℂ) else 0)
-        else (1 / 2 : ℂ) := by
-  induction j generalizing a₀ with
-  | zero =>
-    simp only [pinGapProduct, List.ofFn_zero, List.prod_nil, Matrix.mul_one]
-    rw [Fin.prod_univ_one, pinWindowOp_pow_entry hq (μ 0) a₀ a₁]
-    simp [extWord]
-  | succ j ih =>
-    have hsplit :
-        pinGapProduct hq α μ =
-          (pinWindowOp hq ^ (μ 0) * pinProj hq (α 0)) *
-            pinGapProduct hq (fun t ↦ α t.succ) (fun u ↦ μ u.succ) := by
-      simp only [pinGapProduct, List.ofFn_succ, List.prod_cons, Matrix.mul_assoc]
-    rw [hsplit, Matrix.mul_apply]
-    have hmul (k : Fin q) :
-        (pinWindowOp hq ^ (μ 0) * pinProj hq (α 0)) ⟨a₀.val, by omega⟩ k =
-          if k = ⟨(α 0).val, by omega⟩ then
-            (pinWindowOp hq ^ (μ 0)) ⟨a₀.val, by omega⟩ ⟨(α 0).val, by omega⟩
-          else 0 := by
-      rw [Matrix.mul_apply, Finset.sum_eq_single ⟨(α 0).val, by omega⟩]
-      · by_cases hk : k = ⟨(α 0).val, by omega⟩
-        · subst hk; simp [pinProj]
-        · simp [pinProj, hk, Ne.symm hk]
-      · intro r _ hr; simp [pinProj, Ne.symm hr]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    rw [Finset.sum_eq_single ⟨(α 0).val, by omega⟩]
-    · rw [hmul, ite_eq_left rfl, ih (α 0) (fun t ↦ α t.succ) (fun u ↦ μ u.succ),
-        pinWindowOp_pow_entry hq (μ 0) a₀ (α 0)]
-      conv_rhs => rw [Fin.prod_univ_succ]
-      refine congrArg₂ (· * ·) ?_ ?_
-      · simp [extWord]
-      · refine Finset.prod_congr rfl fun u _ ↦ ?_
-        have h1 : extWord (α 0) a₁ (fun t ↦ α t.succ) u.castSucc =
-            extWord a₀ a₁ α u.succ.castSucc := by
-          unfold extWord
-          by_cases hu : u.val = 0
-          · simp [hu]
-          · have hle : u.val ≤ j := Nat.le_of_lt_succ u.isLt
-            have h1' : u.val + 1 ≠ 0 := by omega
-            have h2' : u.val + 1 ≤ j + 1 := by omega
-            simp only [Fin.val_castSucc, Fin.val_succ, dite_eq_right hu, dite_eq_left hle,
-              dite_eq_right h1', dite_eq_left h2']
-            congr 1; apply Fin.ext; dsimp; omega
-        have h2 : extWord (α 0) a₁ (fun t ↦ α t.succ) u.succ =
-            extWord a₀ a₁ α u.succ.succ := by
-          unfold extWord
-          by_cases hu : u.val + 1 ≤ j
-          · have h1' : u.val + 1 ≠ 0 := by omega
-            have h2' : u.val + 2 ≠ 0 := by omega
-            have h3' : u.val + 2 ≤ j + 1 := by omega
-            simp only [Fin.val_succ, dite_eq_right h1', dite_eq_left hu,
-              dite_eq_right h2', dite_eq_left h3']
-            congr 1
-          · have h3' : ¬u.val + 2 ≤ j + 1 := by omega
-            simp [hu, h3']
-        rw [h1, h2]
-    · intro k _ hk; simp [hmul, hk]
-    · intro h; exact absurd (Finset.mem_univ _) h
-
-/-- Prefix-parity binary word whose transitions occur precisely at the elements of `A`. -/
-def parityWord {j : ℕ} (A : Finset (Fin (j + 1))) : Fin j → Fin 2 :=
-  fun t ↦ ⟨(A.filter fun u ↦ u.val ≤ t.val).card % 2, Nat.mod_lt _ (by omega)⟩
-
-private theorem extWord_parityWord_ne_iff {j s : ℕ} (A : Finset (Fin (j + 1)))
-    (hA : A.card = 2 * s) (u : Fin (j + 1)) :
-    extWord 0 0 (parityWord A) u.castSucc ≠ extWord 0 0 (parityWord A) u.succ ↔ u ∈ A := by
-  by_cases hu0 : u.val = 0
-  · have hu : u = 0 := Fin.ext hu0
-    subst hu
-    by_cases hj : j = 0
-    · subst hj
-      have hAe : A = ∅ := by
-        have hle : A.card ≤ 1 := (Finset.card_le_univ A).trans_eq (by simp)
-        exact Finset.card_eq_zero.mp (by omega)
-      subst hAe
-      simp [extWord]
-    · have hfilt : (A.filter fun v : Fin (j + 1) ↦ v.val ≤ 0) =
-          if (0 : Fin (j + 1)) ∈ A then {0} else ∅ := by
-        ext v
-        by_cases h0 : (0 : Fin (j + 1)) ∈ A
-        · rw [ite_eq_left h0]
-          simp only [Finset.mem_filter, Nat.le_zero, Finset.mem_singleton, Fin.ext_iff,
-            Fin.val_zero]
-          exact ⟨fun h ↦ h.2, fun hv ↦ ⟨(Fin.ext hv : v = 0) ▸ h0, hv⟩⟩
-        · rw [ite_eq_right h0]
-          simp only [Finset.mem_filter, Nat.le_zero, Finset.notMem_empty, iff_false, not_and]
-          intro hv hv0
-          exact h0 ((Fin.ext hv0 : v = 0) ▸ hv)
-      simp only [extWord, Fin.val_castSucc, Fin.val_succ, Fin.val_zero, ↓reduceDIte,
-        Nat.add_eq_zero_iff, one_ne_zero, and_false, show 1 ≤ j by omega, parityWord,
-        Nat.sub_self, hfilt]
-      by_cases h0 : (0 : Fin (j + 1)) ∈ A <;> simp [h0]
-  · by_cases huj : u.val < j
-    · have hfilt :
-          (A.filter fun v : Fin (j + 1) ↦ v.val ≤ u.val) =
-            (if u ∈ A then insert u (A.filter fun v ↦ v.val ≤ u.val - 1)
-             else A.filter fun v ↦ v.val ≤ u.val - 1) := by
-        ext v
-        by_cases huA : u ∈ A
-        · simp only [Finset.mem_filter, ite_eq_left huA, Finset.mem_insert]
-          constructor
-          · intro ⟨hvA, hle⟩
-            by_cases hvu : v = u
-            · exact Or.inl hvu
-            · have hne : v.val ≠ u.val := fun h ↦ hvu (Fin.ext h)
-              exact Or.inr ⟨hvA, by omega⟩
-          · rintro (rfl | ⟨hvA, hle⟩)
-            · exact ⟨huA, le_rfl⟩
-            · exact ⟨hvA, by omega⟩
-        · simp only [Finset.mem_filter, ite_eq_right huA]
-          refine and_congr_right fun hvA ↦ ⟨fun hle ↦ ?_, fun hle ↦ by omega⟩
-          have hne : v.val ≠ u.val := fun h ↦ huA (Fin.ext h ▸ hvA)
-          omega
-      have hnotmem : u ∉ A.filter (fun v : Fin (j + 1) ↦ v.val ≤ u.val - 1) := by
-        simp only [Finset.mem_filter, not_and]; intro _; omega
-      have hcard :
-          (A.filter fun v : Fin (j + 1) ↦ v.val ≤ u.val).card =
-            (A.filter fun v : Fin (j + 1) ↦ v.val ≤ u.val - 1).card +
-              if u ∈ A then 1 else 0 := by
-        rw [hfilt]
-        by_cases huA : u ∈ A
-        · rw [ite_eq_left huA, ite_eq_left huA, Finset.card_insert_of_notMem hnotmem]
-        · rw [ite_eq_right huA, ite_eq_right huA, add_zero]
-      have h1 : u.val ≤ j := by omega
-      have h2 : u.val + 1 ≠ 0 := by omega
-      have h3 : u.val + 1 ≤ j := by omega
-      simp only [extWord, Fin.val_castSucc, Fin.val_succ, dite_eq_right hu0, dite_eq_left h1,
-        dite_eq_right h2, dite_eq_left h3, parityWord, Nat.add_sub_cancel, ne_eq, Fin.ext_iff]
-      rw [hcard]
-      by_cases huA : u ∈ A
-      · simp only [huA, ↓reduceIte, iff_true]; omega
-      · simp [huA]
-    · have huj_eq : u.val = j := by omega
-      have hu : u = Fin.last j := Fin.ext huj_eq
-      subst hu
-      have hj0 : j ≠ 0 := by simpa using hu0
-      have hfilt :
-          (A.filter fun v : Fin (j + 1) ↦ v.val ≤ j - 1) = A.erase (Fin.last j) := by
-        ext v
-        simp only [Finset.mem_filter, Finset.mem_erase, ne_eq, Fin.ext_iff, Fin.val_last]
-        have hv := v.isLt
-        constructor
-        · rintro ⟨hvA, hle⟩; exact ⟨by omega, hvA⟩
-        · rintro ⟨hne, hvA⟩; exact ⟨hvA, by omega⟩
-      have hL : extWord 0 0 (parityWord A) (Fin.last j).castSucc =
-          ⟨(A.erase (Fin.last j)).card % 2, Nat.mod_lt _ (by omega)⟩ := by
-        simp only [extWord, Fin.val_castSucc, Fin.val_last, dite_eq_right hj0,
-          dite_eq_left (le_refl j), parityWord]
-        apply Fin.ext
-        simp only [hfilt]
-      have hR : extWord 0 0 (parityWord A) (Fin.last j).succ = 0 := by
-        have h4 : ¬j + 1 ≤ j := by omega
-        simp [extWord, h4]
-      rw [hL, hR, ne_eq, Fin.ext_iff]
-      simp only [Fin.val_zero]
-      by_cases hlast : Fin.last j ∈ A
-      · rw [Finset.card_erase_of_mem hlast, hA]
-        have hs : 1 ≤ 2 * s := by
-          have := Finset.card_pos.mpr ⟨Fin.last j, hlast⟩; omega
-        simp [hlast]; omega
-      · rw [Finset.erase_eq_of_notMem hlast, hA]
-        simp [hlast]
-
-/-- Missing a pin bounce at any transition gap `u ∈ A` annihilates the `(0, 0)` entry of
-`pinGapProduct`. -/
-theorem pinGapProduct_parityWord_eq_zero {q j s : ℕ} (hq : 2 ≤ q)
-    {A : Finset (Fin (j + 1))} (hA : A.card = 2 * s) {μ : Fin (j + 1) → ℕ}
-    (hmiss : ∃ u ∈ A, μ u = 0) :
-    pinGapProduct hq (parityWord A) μ ⟨0, by omega⟩ ⟨0, by omega⟩ = 0 := by
-  have h := pinGapProduct_entry hq 0 0 (parityWord A) μ
-  change pinGapProduct hq (parityWord A) μ ⟨0, by omega⟩ ⟨0, by omega⟩ = _ at h
-  rw [h]
-  obtain ⟨u, huA, hμ⟩ := hmiss
-  refine Finset.prod_eq_zero (Finset.mem_univ u) ?_
-  have hne := (extWord_parityWord_ne_iff A hA u).mpr huA
-  simp [hμ, hne]
-
-/-- Inserting a single pin bounce at each transition gap `u ∈ A` evaluates to
-`(1 / 2) ^ (2 * s)`. -/
-theorem pinGapProduct_parityWord_indicator {q j s : ℕ} (hq : 2 ≤ q)
-    {A : Finset (Fin (j + 1))} (hA : A.card = 2 * s) :
-    pinGapProduct hq (parityWord A) (fun u ↦ if u ∈ A then 1 else 0)
-        ⟨0, by omega⟩ ⟨0, by omega⟩ =
-      (1 / 2 : ℂ) ^ (2 * s) := by
-  have h := pinGapProduct_entry hq 0 0 (parityWord A) (fun u ↦ if u ∈ A then 1 else 0)
-  change pinGapProduct hq (parityWord A) _ ⟨0, by omega⟩ ⟨0, by omega⟩ = _ at h
-  rw [h]
-  have hterm (u : Fin (j + 1)) :
-      (if (if u ∈ A then 1 else 0) = 0 then
-        if extWord 0 0 (parityWord A) u.castSucc = extWord 0 0 (parityWord A) u.succ
-        then (1 : ℂ) else 0
-      else (1 / 2 : ℂ)) = if u ∈ A then (1 / 2 : ℂ) else 1 := by
-    by_cases hu : u ∈ A
-    · simp [hu]
-    · have heq : extWord 0 0 (parityWord A) u.castSucc = extWord 0 0 (parityWord A) u.succ :=
-        not_ne_iff.mp (mt (extWord_parityWord_ne_iff A hA u).mp hu)
-      simp [hu, heq]
-  simp_rw [hterm, Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const,
-    Finset.filter_mem_eq_inter, Finset.univ_inter, hA]
 
 end TNLean.MPS.AreaLaw
 

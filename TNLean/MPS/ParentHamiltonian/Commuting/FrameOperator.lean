@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The frame operator of the local ground space
@@ -305,6 +309,7 @@ theorem isNNCPH_of_pairLift_groundSpaceFrame {A : MPTensor α (Fin D)} {c : ℝ}
     set k := ((c : ℂ)⁻¹)
     exact ((Commute.one_left _).sub_left (((Commute.one_right _)).sub_right
       ((hC.smul_left k).smul_right k))).eq
+  have : NeZero N := ⟨by omega⟩
   exact isNNCPH_of_adjacent_twoSite_commute (by omega) fun i =>
     parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute h₃ hN i
 

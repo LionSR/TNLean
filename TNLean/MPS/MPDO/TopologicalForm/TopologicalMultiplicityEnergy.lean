@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # The retained one-site multiplicity energy

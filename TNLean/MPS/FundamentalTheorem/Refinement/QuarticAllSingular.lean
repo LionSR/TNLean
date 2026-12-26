@@ -5,15 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Complete classification of kernel-free all-singular subspaces of `M_4(ℂ)`
 
 Assembles the elementary algebraic classification of all-singular complex matrix subspaces
-`S ⊆ M_4(ℂ)` feeding the unconditional `D = 4` root-rank bound of
-de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
+`S ⊆ M_4(ℂ)`, met in the study of the `D = 4` root ranks of
+de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818. The
+root-rank bound itself does not use it: see `Matrix.hasWordExpansion_of_irreducible_le_four`.
 
 1. `Matrix.allSingular_rank_three_dim_v_eq_three_fin_four`: transpose branch (`dim range(v) = 3`).
 2. `Matrix.allSingular_rank_le_two_of_no_rank_three_fin_four`: rank-`≤ 2` reduction when an
@@ -24,8 +30,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    `IsKoszulSubspace` (or its transpose does).
 
 **Scope restriction (algebraic `M_4(ℂ)` classification):** Supplies the complete all-singular
-classification on `M_4(ℂ)` feeding the `HasWordExpansion` analysis for `D = 4` and multi-4-block
-roots; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+classification on `M_4(ℂ)` only; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 @[expose] public section

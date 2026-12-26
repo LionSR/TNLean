@@ -5,18 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.BinaryCycle.Spectrum
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.Examples.BinaryCycle.Ambient
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Examples.BinaryCycle.Spectrum
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Finite-ring entropy obstruction for CPSV16 Example 4.11
 
 This module derives the natural-logarithm block entropies of the effective binary model on a
 four-site ring from its previously established characteristic-polynomial roots. Their mutual
-information difference is the logarithm of the exact positive ratio certified separately in the
-arithmetic module. Hence the effective tensor does not satisfy saturation of the area law, and the
-same conclusion holds after its isometric inclusion into the two-qubit one-site space.
+information difference is the logarithm of an explicit rational number greater than one. Hence the
+effective tensor does not satisfy saturation of the area law, and the same conclusion holds after
+its isometric inclusion into the two-qubit one-site space.
 
 These are project-derived finite-periodic consequences of the neighboring operators printed in
 CPSV16 Example 4.11. They do not assert zero correlation length or a thermodynamic-limit claim.
@@ -27,8 +30,10 @@ See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 * `M_isMPDO`: the effective binary tensor generates positive semidefinite operators.
 * `blockEntropy_one` through `blockEntropy_four`: the four exact natural-logarithm entropies.
 * `mutualInfo_two_sub_one`: the exact logarithmic mutual-information difference.
-* `mutualInfo_two_sub_one_pos`: strict positivity from the certified integer comparison.
+* `mutualInfo_two_sub_one_pos`: strict positivity of that difference.
 * `M_not_isSAL`: the effective binary tensor does not satisfy saturation of the area law.
+* `hasGSNNCHForm_M`: the effective binary tensor has the GSNNCH form at every length.
+* `not_hasGSNNCHForm_imp_isSAL`: the GSNNCH form alone does not give saturation of the area law.
 * `ambientM_not_isSAL`: neither does its isometric inclusion into the two-qubit site space.
 -/
 
@@ -162,12 +167,18 @@ theorem mutualInfo_two_sub_one :
   rw [h14, h82, h10, h4]
   ring
 
+/-- `41 ^ 82 * 5 ^ 50 > 2 ^ 48 * 13 ^ 52 * 7 ^ 112`, in logarithmic form. -/
+theorem log_ratio_pos :
+    0 < Real.log (((41 : ℝ) ^ 82 * 5 ^ 50) / (2 ^ 48 * 13 ^ 52 * 7 ^ 112)) := by
+  apply Real.log_pos
+  norm_num
+
 /-- The exact mutual-information difference on the four-site ring is strictly positive. -/
 theorem mutualInfo_two_sub_one_pos :
     0 < mutualInfoChain M 4 2 (by omega) (M_isMPDO 4 (by omega)) -
       mutualInfoChain M 4 1 (by omega) (M_isMPDO 4 (by omega)) := by
   rw [mutualInfo_two_sub_one]
-  positivity [CPSVExamples410411Arithmetic.example411_log_ratio_pos]
+  positivity [log_ratio_pos]
 
 /-- The effective binary finite-ring tensor does not satisfy saturation of the area law. -/
 theorem M_not_isSAL : ¬ IsSAL M := by
@@ -177,6 +188,57 @@ theorem M_not_isSAL : ¬ IsSAL M := by
   have hPos := mutualInfo_two_sub_one_pos
   rw [hEq] at hPos
   linarith
+
+/-- The two-site bond of the effective binary model, diagonal with the entries of the weight
+matrix. -/
+def diagonalBond : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℂ :=
+  Matrix.diagonal fun σ ↦ weightMatrix (σ 0) (σ 1)
+
+private theorem placeAlong_diagonalBond {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i : Fin N) :
+    ManyBody.placeAlong (X := fun _ ↦ Fin 2) (ManyBody.ringWindow hN i) diagonalBond =
+      Matrix.diagonal fun σ ↦ weightMatrix (σ i) (σ (i + 1)) := by
+  have h0 : ManyBody.ringWindow hN i 0 = i := by
+    rw [ManyBody.ringWindow_apply, show Fin.castLE hN 0 = 0 from Fin.ext (by simp), add_zero]
+  have h1 : ManyBody.ringWindow hN i 1 = i + 1 := by
+    rw [ManyBody.ringWindow_apply]
+    congr 1
+    exact Fin.ext (Nat.mod_eq_of_lt (show 1 < N by omega)).symm
+  rw [diagonalBond, ManyBody.placeAlong_diagonal]
+  congr 1
+  funext σ
+  exact congrArg₂ weightMatrix (congrArg σ h0) (congrArg σ h1)
+
+/-- **The effective binary tensor is a Gibbs state of a commuting nearest-neighbour Hamiltonian.**
+Its operators are the products of the translates of one positive diagonal bond.
+
+Source: arXiv:1606.00608, Example 4.11, lines 907--924, and Definition 4.8, lines 838--850. -/
+theorem hasGSNNCHForm_M : HasGSNNCHForm M := by
+  intro N hN
+  have : NeZero N := ⟨by omega⟩
+  refine hasGSNNCHFormAt_of_eq_smul_prod hN (B := diagonalBond) (c := 1) ?_ ?_ one_pos ?_
+  · exact Matrix.PosSemidef.diagonal fun σ ↦ weightMatrix_nonneg _ _
+  · rw [placeAlong_diagonalBond, placeAlong_diagonalBond, Matrix.diagonal_mul_diagonal,
+      Matrix.diagonal_mul_diagonal]
+    simp only [mul_comm]
+  · simp only [placeAlong_diagonalBond]
+    have h (l : List (Fin N)) : (l.map fun i ↦ Matrix.diagonal fun σ : Fin N → Fin 2 ↦
+        weightMatrix (σ i) (σ (i + 1))).prod =
+        Matrix.diagonal fun σ ↦ (l.map fun i ↦ weightMatrix (σ i) (σ (i + 1))).prod := by
+      induction l with
+      | nil => simp
+      | cons i l ih => simp [ih, Matrix.diagonal_mul_diagonal]
+    rw [mpo_M_eq_diagonal, Complex.ofReal_one, one_smul, List.ofFn_eq_map, h]
+    refine congrArg Matrix.diagonal (funext fun σ ↦ ?_)
+    rw [← List.ofFn_eq_map, List.prod_ofFn, cycleWeight]
+
+/-- **The GSNNCH form without zero correlation length does not give the area law.** This is the
+hypothesis that Proposition `prop4to2` leaves to Theorem 4.9(iii).
+
+Source: arXiv:1606.00608, Example 4.11, lines 907--924, against Proposition `prop4to2`,
+lines 1801--1808. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
+theorem not_hasGSNNCHForm_imp_isSAL :
+    ¬ ∀ {d D : ℕ} (M : MPOTensor d D), IsMPDO M → HasGSNNCHForm M → IsSAL M :=
+  fun h ↦ M_not_isSAL (h M M_isMPDO hasGSNNCHForm_M)
 
 /-- The isometrically included two-qubit-site tensor also does not satisfy saturation of the area
 law. -/

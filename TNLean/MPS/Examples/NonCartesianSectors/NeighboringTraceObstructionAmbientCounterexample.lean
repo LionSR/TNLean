@@ -5,15 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # An ambient neighboring-trace obstruction in simple biCF form
@@ -189,14 +193,11 @@ private theorem ketLeftMul_physicalSupportProj {d D : ℕ} (K : MPOTensor d D) :
   simpa [ketLeftMul, physicalSlice, Matrix.mul_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul] using h
 
-/-- Every nonempty prefix marginal of a physical sector remains in its
-chosen one-site support. -/
-theorem physicalSector_reducedBlockState_supported
-    (s : Fin 2) (N L : ℕ) (hL : L + 1 ≤ N) :
-    firstSiteMatrix (sectorProjection s) L *
-        reducedBlockState (physicalSector s) N (L + 1) hL =
-      reducedBlockState (physicalSector s) N (L + 1) hL := by
-  apply firstSiteMatrix_mul_reducedBlockState_of_ketLeftMul_eq
+/-- The periodic operators of a physical sector are supported on its one-site projection. -/
+private theorem firstSiteMatrix_mul_mpo_physicalSector (s : Fin 2) (n : ℕ) :
+    firstSiteMatrix (sectorProjection s) n * mpo (physicalSector s) (n + 1) =
+      mpo (physicalSector s) (n + 1) := by
+  apply firstSiteMatrix_mul_mpo_of_ketLeftMul_eq
   rw [← physicalSector_physicalSupportProj s]
   exact ketLeftMul_physicalSupportProj (physicalSector s)
 
@@ -212,15 +213,13 @@ private theorem mpo_eq_of_gaugeEquiv {d D : ℕ} {K L : MPOTensor d D}
 tensor. -/
 private theorem firstAbsorbedSector_eq
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0) :
-    (sectors mu B hmu).commonWeightAbsorbedBasis
-      (sectors_weight_copy_independent mu B hmu) 0 = mu • B :=
+    (sectors mu B hmu).commonWeightAbsorbedBasis 0 = mu • B :=
   rfl
 
 /-- The second common-weight-absorbed BNT sector is the terminal block. -/
 private theorem secondAbsorbedSector_eq
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0) :
-    (sectors mu B hmu).commonWeightAbsorbedBasis
-      (sectors_weight_copy_independent mu B hmu) (Fin.succ 0) = terminalBlock := by
+    (sectors mu B hmu).commonWeightAbsorbedBasis (Fin.succ 0) = terminalBlock := by
   change (fun i ↦ (1 : ℂ) • terminalBlock i) = terminalBlock
   simp
 
@@ -393,13 +392,11 @@ theorem mpo_ambient_eq_sum_physicalSector
     (ambient_sameMPV₂Pos_sectors_toTensor mu B hmu)
     (sectors_weight_copy_independent mu B hmu) hN]
   have hFirst :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) 0) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis 0) N =
         mpo embeddedObstruction N :=
     (mpo_eq_of_gaugeEquiv (by rw [firstAbsorbedSector_eq]; exact hGauge) N).symm
   have hSecond :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) (Fin.succ 0)) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis (Fin.succ 0)) N =
         mpo terminalBlock N := by
     apply mpo_eq_of_gaugeEquiv (N := N)
     rw [secondAbsorbedSector_eq]
@@ -407,8 +404,7 @@ theorem mpo_ambient_eq_sum_physicalSector
   rw [Fin.sum_univ_two, Fin.sum_univ_two]
   have hCopiesZero : (sectors mu B hmu).copies 0 = 1 := rfl
   have hSecond' :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) (1 : Fin 2)) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis (1 : Fin 2)) N =
         mpo terminalBlock N := by
     simpa using hSecond
   rw [hCopiesZero]
@@ -432,21 +428,16 @@ theorem ambient_isSAL
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     IsSAL (ambient mu B hmu) := by
-  apply isSAL_of_localOrthogonalSum
-    (ambient mu B hmu) physicalSector (fun _ : Fin 2 ↦ 1) sectorProjection
-  · intro s
-    exact Nat.one_pos
-  · exact sectorProjection_isOrthogonal
-  · intro s t hst
-    exact sectorProjection_mul_eq_zero hst
-  · intro N hN
-    simpa using mpo_ambient_eq_sum_physicalSector mu B hmu hGauge N hN
-  · intro s N L _ hL
-    exact physicalSector_reducedBlockState_supported s N L hL
-  · intro s
+  have hSAL (s : Fin 2) : IsSAL (physicalSector s) := by
     fin_cases s
     · exact embeddedObstruction_isSAL
     · exact terminalBlock_isSAL
+  exact (isSAL_iff_of_localOrthogonalSum (ambient mu B hmu) physicalSector sectorProjection
+    sectorProjection_isOrthogonal sectorProjection_mul_eq_zero
+    (fun N hN ↦ ⟨fun _ ↦ 1, fun _ ↦ one_pos, by
+      simpa using mpo_ambient_eq_sum_physicalSector mu B hmu hGauge N hN⟩)
+    (fun s n _ ↦ firstSiteMatrix_mul_mpo_physicalSector s n)
+    (fun s ↦ (hSAL s).choose) fun s ↦ (hSAL s).choose_spec.1).mpr hSAL
 
 /-- Scalar multiplication of a doubled-index tensor scales its physical-trace
 transfer by the same scalar. -/
@@ -680,41 +671,23 @@ theorem trace_mpo_ambient_pos
 /-- The first common-weight-absorbed representative admits no normalized
 rank-one neighboring-trace factorization.
 
-The contradiction transports a hypothetical factorization through the
-virtual gauge to the embedded obstruction and then descends it through the
-isometric physical inclusion to the four-letter obstruction.  The gauge and
-isometric descent arguments are proved in TNLean; CPSV16 uses the asserted
-factorization at Appendix C.2, lines 1740--1782, but does not supply these
-results. -/
+A factorization passes through the virtual gauge to the embedded obstruction, whose two-site
+blocking would then be a renormalization fixed point.  CPSV16 uses the asserted factorization at
+Appendix C.2, lines 1740--1782. -/
 theorem firstCommonWeightAbsorbed_not_exists_neighboringTraceFactorization
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     ¬ ∃ F : PhysicalSectorFactorization
-        ((sectors mu B hmu).commonWeightAbsorbedBasis
-          (sectors_weight_copy_independent mu B hmu) 0),
+        ((sectors mu B hmu).commonWeightAbsorbedBasis 0),
       Nonempty F.NeighboringTraceFactorization := by
   intro hAbsorbed
   have hGaugeAbsorbed : MPTensor.GaugeEquiv embeddedObstruction
-      ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) 0) := by
+      ((sectors mu B hmu).commonWeightAbsorbedBasis 0) := by
     rw [firstAbsorbedSector_eq]
     exact hGauge
-  have hEmbedded :
-      ∃ F : PhysicalSectorFactorization embeddedObstruction,
-        Nonempty F.NeighboringTraceFactorization :=
-    (PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv
-        hGaugeAbsorbed).mpr hAbsorbed
-  have hSource :
-      ∃ F : PhysicalSectorFactorization
-          MPOTensor.NonCartesianActiveSectorCandidate.tensor,
-        Nonempty F.NeighboringTraceFactorization := by
-    exact
-      exists_neighboringTraceFactorization_of_changePhysicalBasis_of_isometry
-        physicalInclusion physicalInclusion_isometry
-        MPOTensor.NonCartesianActiveSectorCandidate.tensor_isInjective
-        tensor_physicalSupportProj_eq_one hEmbedded
-  exact MPOTensor.NonCartesianActiveSectorCandidate.not_exists_neighboringTraceFactorization
-    hSource
+  exact CPSVBlockingChannelCounterexample.embedded_not_exists_neighboringTraceFactorization
+    ((PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv
+      hGaugeAbsorbed).mpr hAbsorbed)
 
 /-- There is a five-letter ambient tensor satisfying the complete standing
 simple-biCF, MPDO, SAL, and literal physical-trace ZCL conditions used in
@@ -843,7 +816,7 @@ theorem printed_theorem49_ii_to_iv_is_false :
         obstructionPhysicalSupport + terminalPhysicalSupport = 1 ∧
         physTraceTransfer K * physTraceTransfer K = physTraceTransfer K) ∧
       ¬ ∃ F : PhysicalSectorFactorization
-          (S.commonWeightAbsorbedBasis (sectors_weight_copy_independent mu B hmu) 0),
+          (S.commonWeightAbsorbedBasis 0),
         Nonempty F.NeighboringTraceFactorization := by
   obtain ⟨mu, B, hmu, hmuNormPos, hmuNorm, hBInj, hBLeft, hBNormal,
     hGauge, hStanding⟩ := exists_ambient_simpleBiCF_neighboringTraceObstruction

@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.InjectiveRangeProjector
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Continuity of finite-window MPS ground-space maps
@@ -148,13 +149,11 @@ theorem continuous_toMatrix'_parentInteraction_family_of_groundProjection
 its fixed-range ground-space projection is continuous. -/
 theorem continuous_parentRingInteraction_term_family_of_groundProjection
     {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N)
+    (A : X → MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N)
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection)
     (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Continuous fun x => (parentRingInteraction (A x) L N).term i := by
-  have : NeZero N := NeZero.of_pos i.pos
   simp only [ManyBody.Interaction.translationInvariant_term_of_le _ hLN]
   exact (continuous_placeAlong _).comp
     (continuous_toMatrix'_parentInteraction_family_of_groundProjection A L hProj)
@@ -167,7 +166,7 @@ theorem continuous_hamiltonian_parentChainInteraction_family_of_groundProjection
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) :
     Continuous fun x => (parentChainInteraction (A x) L N).hamiltonian := by
-  simp only [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.ofPlaceAlong_term]
+  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.ofPlaceAlong_term]
   exact continuous_finsetSum _ fun i _ ↦ (continuous_placeAlong _).comp
     (continuous_toMatrix'_parentInteraction_family_of_groundProjection A L hProj)
 
@@ -179,7 +178,7 @@ theorem continuous_hamiltonian_parentRingInteraction_family_of_groundProjection
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) :
     Continuous fun x => (parentRingInteraction (A x) L N).hamiltonian := by
-  simp only [ManyBody.Interaction.hamiltonian]
+  simp only [ManyBody.LocalInteraction.hamiltonian]
   exact continuous_finsetSum _ fun i _ ↦
     continuous_parentRingInteraction_term_family_of_groundProjection A hLN hProj i
 

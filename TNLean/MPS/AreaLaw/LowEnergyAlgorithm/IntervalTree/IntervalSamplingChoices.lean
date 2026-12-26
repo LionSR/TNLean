@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.CanonicalSampledIntervalInterleaved
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
 
 /-!
 # Independent Haar choices for interval endpoints
@@ -99,9 +97,7 @@ internal nodes of a valid balanced root. Supporting ALVV,
 arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817. -/
 noncomputable def canonicalIntervalSamplingOperation {L q width : ℕ}
     (D s : ℕ) (N : LongIntervalIndex L width → ℕ)
-    (F : ∀ J : LongIntervalIndex L width,
-      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (F : IntervalOperatorFamily L q width N)
     (xi : ℝ) (U : IntervalSamplingChoices L q) : IntervalMergeOperation L q :=
   independentIntervalOperation
     (fun J W v ↦ canonicalSampledIntervalInterleavedTrim L q J.val.1 J.val.2 D s
@@ -123,9 +119,7 @@ where viability fails. The existing balanced recursion is unchanged. -/
 theorem canonicalIntervalSamplingTree_profile {L q width D s : ℕ}
     (hwidth : 1 ≤ width) (hq : 1 ≤ q) (hD : 2 ≤ D) (hs : 1 ≤ s)
     (N : LongIntervalIndex L width → ℕ)
-    (F : ∀ J : LongIntervalIndex L width,
-      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (F : IntervalOperatorFamily L q width N)
     (hN : ∀ J, N J ≤ D ^ 2) {xi : ℝ} (hxi : 0 < xi) (hxi1 : xi ≤ 1)
     (hleaf : q ^ width ≤ D ^ 6 * s ^ 3)
     (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :

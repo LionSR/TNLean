@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Norm.CStarCompletion
-public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Norm.CStarCompletion
+import QICLean.Analysis.Norm.FrobeniusHilbert
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors
@@ -56,10 +55,6 @@ namespace Matrix
 private theorem unitary_mul_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
     (U : unitaryGroup n ℂ) : (U : Matrix n n ℂ) * (U : Matrix n n ℂ)ᴴ = 1 := by
   simpa only [Unitary.coe_star, star_eq_conjTranspose] using Unitary.coe_mul_star_self U
-
-private theorem unitary_conjTranspose_mul {n : Type*} [Fintype n] [DecidableEq n]
-    (U : unitaryGroup n ℂ) : (U : Matrix n n ℂ)ᴴ * (U : Matrix n n ℂ) = 1 := by
-  simpa only [Unitary.coe_star, star_eq_conjTranspose] using Unitary.coe_star_mul_self U
 
 private theorem fin2_eq_zero_or_one (x : Fin 2) : x = 0 ∨ x = 1 := by fin_cases x <;> simp
 
@@ -163,7 +158,7 @@ theorem exists_unitary_diagonal_of_isHermitian_commute_unitary
     change H * Qᴴ = Qᴴ * H
     simpa only [conjTranspose_mul, hH.eq] using (congrArg conjTranspose hHQ.eq).symm
   have hQQh : Commute Q Qᴴ :=
-    (unitary_mul_conjTranspose ⟨Q, hQ⟩).trans (unitary_conjTranspose_mul ⟨Q, hQ⟩).symm
+    (unitary_mul_conjTranspose ⟨Q, hQ⟩).trans (conjTranspose_mul_unitary ⟨Q, hQ⟩).symm
   have hH_Qre : Commute H Qre := (hHQ.add_right hHQh).smul_right _
   have hH_Qim : Commute H Qim := (hHQh.sub_right hHQ).smul_right _
   have hQre_Qim : Commute Qre Qim :=
@@ -194,8 +189,8 @@ private theorem cfc_sqrt_of_posSemidef_unitary_conj_diagonal
       (S : Matrix n n ℂ)ᴴ := by
   have ha : ∀ j, 0 ≤ a j := by
     have hconj := hA.conjTranspose_mul_mul_same (S : Matrix n n ℂ)
-    rw [hdiag, ← Matrix.mul_assoc, ← Matrix.mul_assoc, unitary_conjTranspose_mul S,
-      Matrix.one_mul, Matrix.mul_assoc, unitary_conjTranspose_mul S, Matrix.mul_one] at hconj
+    rw [hdiag, ← Matrix.mul_assoc, ← Matrix.mul_assoc, conjTranspose_mul_unitary S,
+      Matrix.one_mul, Matrix.mul_assoc, conjTranspose_mul_unitary S, Matrix.mul_one] at hconj
     intro j; exact_mod_cast (posSemidef_diagonal_iff.mp hconj) j
   have hB : ((S : Matrix n n ℂ) * diagonal (fun j ↦ (Real.sqrt (a j) : ℂ)) *
       (S : Matrix n n ℂ)ᴴ).PosSemidef :=
@@ -209,7 +204,7 @@ private theorem cfc_sqrt_of_posSemidef_unitary_conj_diagonal
   calc (Sm * Ds * Smᴴ) * (Sm * Ds * Smᴴ)
       = Sm * Ds * (Smᴴ * Sm) * Ds * Smᴴ := by simp only [Matrix.mul_assoc]
     _ = Sm * (Ds * Ds) * Smᴴ := by
-        rw [unitary_conjTranspose_mul S, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        rw [conjTranspose_mul_unitary S, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     _ = A := by rw [hsq, hdiag]
 
 /-- **Two-operator simultaneous singular-value decomposition.**
@@ -255,7 +250,7 @@ theorem exists_simultaneous_svd_of_two_kraus
     calc Vm * (Sm * diagonal q * Smᴴ) * (Sm * Df * Smᴴ)
         = Vm * Sm * diagonal q * (Smᴴ * Sm) * Df * Smᴴ := by simp only [Matrix.mul_assoc]
       _ = Vm * Sm * (diagonal q * Df) * Smᴴ := by
-          rw [unitary_conjTranspose_mul S, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          rw [conjTranspose_mul_unitary S, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = _ := by rw [diagonal_mul_diagonal]
 
 end TwoKrausSVD
@@ -280,14 +275,6 @@ private theorem diagonal_mem_unitaryGroup_of_star_mul_self
   ext i j; by_cases hij : i = j
   · subst hij; simpa [one_apply_eq] using hd i
   · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
-
-private theorem kronecker_mem_unitaryGroup
-    {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-    {A : Matrix m m ℂ} {B : Matrix n n ℂ}
-    (hA : A ∈ unitaryGroup m ℂ) (hB : B ∈ unitaryGroup n ℂ) :
-    A ⊗ₖ B ∈ unitaryGroup (m × n) ℂ := by
-  rw [mem_unitaryGroup_iff', star_eq_conjTranspose, conjTranspose_kronecker, ← mul_kronecker_mul,
-    unitary_conjTranspose_mul ⟨A, hA⟩, unitary_conjTranspose_mul ⟨B, hB⟩, one_kronecker_one]
 
 private theorem partialTraceRight_two_sum_eq_one
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
@@ -366,7 +353,7 @@ private theorem exists_left_simultaneous_svd_of_operatorSchmidtRank_two
     rw [hU_sum, conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker]
   have htrace_A : (A 0)ᴴ * A 0 + (A 1)ᴴ * A 1 = 1 :=
     partialTraceRight_two_sum_eq_one _ _ _ _ _ _ _ _
-      (by rw [← hUh_sum, ← hU_sum]; exact unitary_conjTranspose_mul ⟨U, hU⟩)
+      (by rw [← hUh_sum, ← hU_sum]; exact conjTranspose_mul_unitary ⟨U, hU⟩)
       (by simpa using hB_ortho 0 0) (by simpa using hB_ortho 0 1)
       (by simpa using hB_ortho 1 0) (by simpa using hB_ortho 1 1)
   have hunital_A : A 0 * (A 0)ᴴ + A 1 * (A 1)ᴴ = 1 :=
@@ -457,20 +444,18 @@ theorem exists_local_unitary_diagonal_of_operatorSchmidtRank_two
       ((RA : Matrix m m ℂ) ⊗ₖ (RB : Matrix n n ℂ)) := by
     have hdiag_eq :
         D = diagonal (dA 0) ⊗ₖ diagonal dB0 + diagonal (dA 1) ⊗ₖ diagonal dB1 := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp only [D, M, Matrix.add_apply, kroneckerMap_apply, diagonal_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
+      rw [diagonal_kronecker_diagonal, diagonal_kronecker_diagonal, diagonal_add]
     rw [hdiag_eq, Matrix.mul_add, Matrix.add_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
       ← mul_kronecker_mul, ← mul_kronecker_mul, ← hA_diag 0, ← hA_diag 1, ← hB0, ← hB1,
       hU_sum]
-  let LU : unitaryGroup (m × n) ℂ := ⟨_, kronecker_mem_unitaryGroup LA.property LB.property⟩
-  let RU : unitaryGroup (m × n) ℂ := ⟨_, kronecker_mem_unitaryGroup RA.property RB.property⟩
+  let LU : unitaryGroup (m × n) ℂ := ⟨_, kronecker_mem_unitary LA.property LB.property⟩
+  let RU : unitaryGroup (m × n) ℂ := ⟨_, kronecker_mem_unitary RA.property RB.property⟩
   have hD_eq : D = (LU : Matrix (m × n) (m × n) ℂ)ᴴ * U *
       (RU : Matrix (m × n) (m × n) ℂ)ᴴ := by
     rw [hU_fac]
     calc D = ((LU : Matrix (m × n) (m × n) ℂ)ᴴ * (LU : Matrix (m × n) (m × n) ℂ)) * D *
             ((RU : Matrix (m × n) (m × n) ℂ) * (RU : Matrix (m × n) (m × n) ℂ)ᴴ) := by
-          rw [unitary_conjTranspose_mul LU, unitary_mul_conjTranspose RU,
+          rw [conjTranspose_mul_unitary LU, unitary_mul_conjTranspose RU,
             Matrix.one_mul, Matrix.mul_one]
       _ = _ := by dsimp only [LU, RU]; simp only [Matrix.mul_assoc]
   have hD_u : D ∈ unitaryGroup (m × n) ℂ :=
@@ -581,10 +566,8 @@ theorem exists_two_projective_row_or_col_types_of_rank_le_two
       have hdim2 : Module.finrank ℂ
           (Submodule.span ℂ ({M.row i₀, M.row i₁} : Set (n → ℂ))) = 2 := by
         have hrange :
-            ({M.row i₀, M.row i₁} : Set (n → ℂ)) = Set.range ![M.row i₀, M.row i₁] := by
-          ext x; simp only [Set.mem_range, Fin.exists_fin_two, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_fin_one, Set.mem_insert_iff,
-            Set.mem_singleton_iff]; tauto
+            ({M.row i₀, M.row i₁} : Set (n → ℂ)) = Set.range ![M.row i₀, M.row i₁] :=
+          (Matrix.range_cons_cons_empty _ _ _).symm
         rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
       exact (Submodule.eq_of_le_of_finrank_le hle
         (by rw [Matrix.finrank_span_range_row, hdim2]; exact hrank)).symm
@@ -737,8 +720,8 @@ private theorem hasTwoControlledSectors_of_diagonal_col_types
         = RBmᴴ * ((diagonal h)ᴴ * ((LBmᴴ * LBm) * diagonal h)) * S * RBm := by
           simp only [conjTranspose_mul, Matrix.mul_assoc]
       _ = RBmᴴ * S * RBm := by
-          rw [unitary_conjTranspose_mul LB, Matrix.one_mul,
-            unitary_conjTranspose_mul ⟨diagonal h, hdh_u⟩, Matrix.mul_one]
+          rw [conjTranspose_mul_unitary LB, Matrix.one_mul,
+            conjTranspose_mul_unitary ⟨diagonal h, hdh_u⟩, Matrix.mul_one]
   have hR_herm : ((B 0 + B 1)ᴴ * (B 0 - B 1)).IsHermitian := by
     rw [hR_eq]; change (RBmᴴ * S * RBm)ᴴ = _
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, hS_herm.eq, Matrix.mul_assoc]
@@ -748,7 +731,7 @@ private theorem hasTwoControlledSectors_of_diagonal_col_types
         = RBmᴴ * (S * ((RBm * RBmᴴ) * S)) * RBm := by simp only [Matrix.mul_assoc]
       _ = 1 := by
           rw [unitary_mul_conjTranspose RB, Matrix.one_mul, hS_sq, Matrix.mul_one,
-            unitary_conjTranspose_mul RB]
+            conjTranspose_mul_unitary RB]
   have hB_span_eq := operatorBlockSpan_eq_span_fin2_of_rank_two hrank A B hU_eq
   have hA_span_eq := operatorBlockSpan_eq_span_fin2_of_rank_two
     (by rw [operatorSchmidtRank_reindex_prodComm, hrank]) B A

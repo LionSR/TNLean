@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
-public import TNLean.MPS.Transfer.Scaling
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Normalized bases of normal tensors after blocking
@@ -17,17 +23,13 @@ $A^i = \oplus_{k=1}^r \mu_k A_k^i$ with each $A_k$ a normal tensor, and line 246
 weight normalization: since the states are not normalized, one can always choose
 $|\mu_k| \le 1$ with at least one weight of unit modulus, "something which we will assume from
 now on."  The theorem `exists_prepared_BNT_blocks_afterBlocking_pos` produces
-nonzero weights without that normalization.  This file realizes the choice:
-dividing every weight by the largest modulus $m = \max_k |\mu_k|$ realizes the line-246
-choice, and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$
-matrix product coefficients.
+nonzero weights without that normalization.  Dividing every weight by the largest modulus
+$m = \max_k |\mu_k|$ (`MPSTensor.exists_weight_normalization`) realizes the line-246 choice,
+and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$ matrix product
+coefficients.
 
 ## Main declarations
 
-* `MPSTensor.exists_weight_normalization` — for a nonempty family of nonzero weights
-  $\mu_1, \dots, \mu_r$ there is $m > 0$ with $|\mu_k / m| \le 1$ for every $k$, equality for
-  some $k$, and $\mu_k / m \ne 0$ for every $k$ (the choice at line 246 of the source, with
-  $m = \max_k |\mu_k|$).
 * `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` — for a tensor
   whose matrix product family has a nonzero positive-length coefficient, some blocking length $p$
   admits a basis-of-normal-tensors canonical form $P$ and a scale $m > 0$ with
@@ -120,40 +122,6 @@ lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
   refine ⟨N₀ * q, Nat.mul_pos hN₀ hq, σ, ?_⟩
   rw [mpv_block_eq_mpv_blockConfig, Equiv.apply_symm_apply]
   simpa [mpv, coeff, hofFn, flatWord, heval] using htrace
-
-/-- **The weight normalization at line 246 of the source.**
-
-Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, line 246: since the states
-are not normalized, one can always choose $|\mu_k| \le 1$ with at least one weight of unit
-modulus.  For a nonempty family of nonzero weights $\mu_1, \dots, \mu_r$, dividing by the
-largest modulus $m = \max_k |\mu_k| > 0$ produces weights $\mu_k / m$ that are still nonzero,
-have modulus at most one, and include one of modulus exactly one. -/
-theorem exists_weight_normalization {r : ℕ} (hr : 0 < r)
-    (μ : Fin r → ℂ) (hμ : ∀ k, μ k ≠ 0) :
-    ∃ m : ℝ, 0 < m ∧
-      (∀ k, ‖μ k / (m : ℂ)‖ ≤ 1) ∧ (∃ k, ‖μ k / (m : ℂ)‖ = 1) ∧
-      ∀ k, μ k / (m : ℂ) ≠ 0 := by
-  classical
-  have hne : (Finset.univ : Finset (Fin r)).Nonempty := ⟨⟨0, hr⟩, Finset.mem_univ _⟩
-  obtain ⟨k₀, -, hk₀⟩ := Finset.exists_mem_eq_sup' hne fun k => ‖μ k‖
-  have hle : ∀ k, ‖μ k‖ ≤ Finset.univ.sup' hne fun k => ‖μ k‖ := fun k =>
-    Finset.le_sup' (fun k => ‖μ k‖) (Finset.mem_univ k)
-  have hm_pos : 0 < Finset.univ.sup' hne fun k => ‖μ k‖ := by
-    rw [hk₀]
-    exact norm_pos_iff.mpr (hμ k₀)
-  have hm_norm : ‖((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ)‖ =
-      Finset.univ.sup' hne fun k => ‖μ k‖ := by
-    rw [Complex.norm_real]
-    exact Real.norm_of_nonneg hm_pos.le
-  have hm_ne : ((Finset.univ.sup' hne fun k => ‖μ k‖ : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr hm_pos.ne'
-  refine ⟨Finset.univ.sup' hne fun k => ‖μ k‖, hm_pos, ?_, ⟨k₀, ?_⟩,
-    fun k => div_ne_zero (hμ k) hm_ne⟩
-  · intro k
-    rw [norm_div, hm_norm]
-    exact (div_le_one hm_pos).mpr (hle k)
-  · rw [norm_div, hm_norm, ← hk₀]
-    exact div_self hm_pos.ne'
 
 /-- The copy weights of the phase-class-collapsed decomposition of normal tensors have
 the moduli of the original weights, since the phase-class scalar between two

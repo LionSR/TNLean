@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceFactors
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Source-factor and physical-adjoint contraction identities
@@ -26,7 +26,6 @@ no Gram formula for the paper gate $u$.
 
 ## Main results
 
-* `physicalAdjointTensor_physicalAdjointTensor` -- physical adjoint is involutive.
 * `IsMPU.physicalAdjointTensor` -- physical adjoint preserves the MPU property.
 * `doubleLayerTensor_physicalAdjointTensor_apply` -- output-first double-layer entry formula.
 * `sourceY₁_eq_sourceX₁_conjTranspose_mul_weight_mul_sourceCutM₁` -- weighted recovery

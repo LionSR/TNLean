@@ -6,6 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+import QICLean.Representation.Character.TensorProduct
+import TNLean.MPS.Tensor.Overlap
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
 
 /-!
 # Commuting parent Hamiltonians of G-isometric PEPS on square tori and rings

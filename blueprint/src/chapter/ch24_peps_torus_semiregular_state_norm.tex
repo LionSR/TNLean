@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{L(q_h),L(q_t^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Isometry of the normalized averaging site]%
     \label{thm:peps_averaging_site_isometry}
     \lean{TNLean.PEPS.isGIsometric_averagingSite}
@@ -7,8 +11,7 @@
     be the normalized average of its four-leg action. The corresponding
     site map is $G$-isometric, with factor one on the invariant virtual
     subspace: $\langle Px,Py\rangle=\langle x,y\rangle$ for invariant
-    $x,y$. This is an auxiliary projector consequence of the isometry
-    condition in \cite[Definition~6.1]{Schuch2010PEPS}.
+    $x,y$ \cite[Definition~6.1]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     The site map is the averaging map. It is invariant, injective on
@@ -25,19 +28,22 @@
     be its number of sites. For the torus contraction
     $\Psi_{\mathrm{reg}}$ of normalized regular averaging sites with
     identity bond operators,
-    \begin{align}
+    \begin{align*}
         \langle\Psi_{\mathrm{reg}},\Psi_{\mathrm{reg}}\rangle
                             & =|G|^{N+1}, \\
         \Psi_{\mathrm{reg}} & \ne0.
-    \end{align}
-    This is an auxiliary normalization consequence for the regular state
-    in \cite[Section~7]{Schuch2010PEPS}, with unnormalized virtual bonds.
+    \end{align*}
+    The state is that of \cite[Section~7]{Schuch2010PEPS}, with unnormalized virtual bonds.
 \end{lemma}
 \begin{proof}\leanok
     The regular averaging projector is self-adjoint and idempotent,
     so its site Gram kernel has factor one.
     In the regular torus Gram contraction with trivial closures, every
-    group element is a simultaneous closure intertwiner. The overlap is
+    group element is a simultaneous closure intertwiner: on a bond with head $h$ and tail $t$, the labels $q_v$ of the site Gram kernels give
+    \begin{tnmath}
+        \[ \tn[trace]{ L(q_h) & L(q_t^{-1}) } = |G|\,\delta_{q_h,q_t}\,, \]
+    \end{tnmath}
+    and with $2N$ bonds the overlap $|G|^{-N}|G|^{2N}|G|$ is
     therefore $|G|^N|G|$. The group order is positive, proving nonvanishing.
 \end{proof}
 
@@ -53,17 +59,15 @@
     In particular, choose positive-dimensional blocks $D_i$ and an
     isometric Fourier intertwiner with the regular representation.
     The fourth-root-weighted block state $\Psi_{U,W}$ then satisfies
-    \begin{align}
+    \begin{align*}
         \langle\Psi_{U,W},\Psi_{U,W}\rangle
                    & =|G|^{N+1}, \\
         \Psi_{U,W} & \ne0.
-    \end{align}
+    \end{align*}
     Both conclusions concern finite tori with positive periods.
 \end{lemma}
 \begin{proof}\leanok
-    Move the norm-preserving map across the overlap and substitute the
-    regular-state equality. Physical coordinate regrouping preserves
-    overlaps, giving the exact regular norm. Its positivity implies that
-    the original vector is nonzero. For the weighted block construction,
-    use the already derived ambient physical state isometry.
+    The map and the regrouping of physical coordinates preserve
+ overlaps, so the norm is that of the regular state, which is positive. For the weighted block construction,
+ use the ambient physical state isometry.
 \end{proof}

@@ -7,8 +7,11 @@ module
 
 public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
 public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Choi.RectangularChoi
+import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
+import QICLean.Channel.KrausMap.ChoiResidual
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Actual block channels as rectangular intervals
@@ -149,10 +152,7 @@ theorem exists_rectangular_block_mixing_of_window_domination (A : VaryingBondCha
       ((Fin.heq_ext_iff (congrArg A.bondDim hi)).2 rfl)
       ((Fin.heq_ext_iff (congrArg A.bondDim hi)).2 rfl)
   refine ⟨σ, hσ, fun {M} ℓ hN j hj => ?_⟩
-  have hbound : blockOffset ℓ j.val + ℓ j ≤ N := by
-    have h := blockOffset_mono ℓ j.isLt
-    rw [blockOffset_of_le ℓ le_rfl, hN, blockOffset_succ ℓ j] at h
-    exact h
+  have hbound := blockOffset_add_le hN j
   have hstart : blockOffset ℓ j.val < N := by omega
   have hm := Matrix.norm_linearMapMatrix_channelInterval_sub_transport_le_of_window_domination
     (siteTransferAt A) N s hs η hη (fun i _ => hD (i : Fin N))

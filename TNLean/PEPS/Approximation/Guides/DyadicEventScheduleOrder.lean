@@ -21,7 +21,7 @@ this order used to follow the main guide along the schedule, for `k ≥ 1`:
   ranks of the events lie in that range (`two_le_rank`, `rank_le`);
 * consecutive events have equal or consecutive ranks (`rank_getElem_succ_le`);
 * the events before the event number `i` are those of smaller rank and some of its own rank
-  (`mem_take_of_rank_lt`, `rank_le_of_mem_take`).
+  (`mem_take_of_rank_lt`).
 
 The first- and last-rank results are proved in `DyadicProtocolStateTransitions`.
 
@@ -46,7 +46,6 @@ theorem two_le_rank {e : ProtocolEvent k} (he : e.IsScheduled) : 2 ≤ e.rank :=
     simp only [rank, level, Sum.elim_inl]
     omega
   · change 0 < (J.1 : ℕ) at he
-    have := J.1.isLt
     simp only [rank, level, Sum.elim_inr]
     omega
 
@@ -102,12 +101,6 @@ theorem mem_take_of_rank_lt {i : ℕ} (hi : i < (eventSchedule k).length) {e : P
   rcases Nat.lt_or_ge m i with h | h
   · exact List.mem_take_iff_getElem.2 ⟨m, by omega, rfl⟩
   · exact absurd (rank_getElem_le_of_le h hm) (not_le.2 hr)
-
-/-- **Earlier events have no larger rank.** -/
-theorem rank_le_of_mem_take {i : ℕ} (hi : i < (eventSchedule k).length) {e : ProtocolEvent k}
-    (he : e ∈ (eventSchedule k).take i) : e.rank ≤ ((eventSchedule k)[i]).rank := by
-  obtain ⟨m, hm, rfl⟩ := List.mem_take_iff_getElem.1 he
-  exact rank_getElem_le_of_le (by omega) hi
 
 /-- **Consecutive events have equal or consecutive ranks.** -/
 theorem rank_getElem_succ_le {i : ℕ} (hi : i + 1 < (eventSchedule k).length) :

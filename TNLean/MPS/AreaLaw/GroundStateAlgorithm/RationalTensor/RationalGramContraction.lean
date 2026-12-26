@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
 public import TNLean.MPS.Tensor.Chain.WeightedOverlap
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Rational contraction of weighted overlaps
@@ -57,7 +56,7 @@ theorem decode_weightedTransfer {q Da Db : ℕ}
         (MPSChainTensor.weightedTransferMatrix (fun s ↦ decode (A s))
           (fun t ↦ decode (B t)) (decode W)) := by
   ext a c
-  simp only [decode, weightedTransfer, decodeRationalComplex_fintype_sum,
+  simp only [decode, weightedTransfer, decodeRationalComplex_finset_sum,
     RationalComplexCode.decode_mul, RationalComplexCode.decode_conj,
     Matrix.coe_reindexRingEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
     MPSChainTensor.weightedTransferMatrix, Matrix.sum_apply,

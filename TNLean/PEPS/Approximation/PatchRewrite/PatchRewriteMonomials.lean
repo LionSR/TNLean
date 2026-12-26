@@ -7,7 +7,10 @@ module
 
 public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteTruncation
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
-public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainMonomials
+public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
+import TNLean.PEPS.Approximation.PatchRewrite.SiteChainMonomials
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The small-patch rewrite as a sum of allowed monomials
@@ -272,7 +275,7 @@ theorem tagStep_apply (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected) 
 omit [Fintype Party] in
 theorem norm_tagStep_le (a : TagSpace R.newAffected) (b : TagSpace R.oldAffected) (p : Party) :
     ‖R.tagStep a b p‖ ≤ 1 := by
-  refine (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans ?_)
+  refine (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_one_kronecker_le _).trans ?_)
   refine l2_opNorm_mul_le_one _ _ ((norm_prepMatrix_le _ _).trans (by simp)) ?_
   rw [l2_opNorm_conjTranspose]
   exact (norm_prepMatrix_le _ _).trans (by simp)
@@ -297,7 +300,7 @@ theorem tagChange_apply (hR : R.Conditions) (a : TagSpace R.newAffected)
 theorem norm_tagChange_le (hR : R.Conditions) (a : TagSpace R.newAffected)
     (b : TagSpace R.oldAffected) (s : ↥(Finset.univ : Finset Party)) :
     ‖R.tagChange hR a b s‖ ≤ 1 :=
-  (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le _).trans
+  (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_kronecker_one_le _).trans
     (R.norm_tagStep_le a b s.val))
 
 omit [Fintype ι] [DecidableEq ι] [Fintype Party] [DecidableEq Party] in
@@ -614,7 +617,7 @@ only the specified parties, with at most `2m` normalized pair sources and at mos
 normalized pair effects, and with coefficients `|c_t| ≤ 1`, whose operator is `M_δ` in canonical
 coordinates.
 
-With `norm_toEuclideanLin_refVec_sub_le_of_approx` and `rewrite_error_le_inv_pow_twenty`, the
+With `norm_toEuclideanLin_refVec_sub_le_of_approx`, the
 choice `δ = L^{-30}` gives the reference-vector error `O(L^{-20})` of the final assertion of
 Lemma 6.3. For `δ = L^{-a}`, the count `N k^{2m}` is polynomial in `L` once `N` is and `m` is
 bounded; see `exists_allowed_monomial_approx_polynomial`.
@@ -837,7 +840,6 @@ theorem exists_allowed_monomial_approx_refVec (hR : R.Conditions) {C c b L : ℕ
       ≤ ((L : ℝ) ^ 20)⁻¹ + 2 * b * ((L : ℝ) ^ 20)⁻¹ := by
         gcongr
     _ = (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ := by ring
-
 
 end SmallPatchRewrite
 

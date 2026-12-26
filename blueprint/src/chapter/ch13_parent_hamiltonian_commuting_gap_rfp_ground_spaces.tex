@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{X,X^{-1}}{matrix, red}
+    \tndeclare{U}{gate, orange, up*2}                       % one site as two
+\end{tntensors}
+
 \begin{lemma}[Zero-energy BNT vectors lie in the parent-Hamiltonian kernel]
     \label{lem:bnt_span_le_parent_hamiltonian_kernel}
     \lean{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates}
@@ -24,13 +30,8 @@
 
 \begin{proof}
     \leanok
-    Because the kernel is a linear subspace, it suffices to check the
-    generators $V^{(N)}(A_j)$, which follows directly from the first hypothesis
-    or, under the local frustration-free equations, from
-    \begin{align}
-        H_L^{(N)}(B)V^{(N)}(A_j)
-         & =\sum_i h_iV^{(N)}(A_j) =0. \notag
-    \end{align}
+    The kernel is a linear subspace, so it suffices to check the generators. Under the local equations
+    $H_L^{(N)}(B)V^{(N)}(A_j)=\sum_i h_iV^{(N)}(A_j) =0$.
     For a block-diagonal tensor, the cyclic length-$L$ restriction $R_{i,\tau}$
     at site $i$ with the outside configuration fixed by $\tau$ satisfies
     $R_{i,\tau}V^{(N)}(A_j) \in G_L(A_j)\subseteq G_L(B)$, so the preceding
@@ -45,9 +46,8 @@
     \lean{MPTensor.GaugeEquiv.isNNCPH}
     \leanok
     \uses{def:gauge_equiv,def:mps_transfer_idempotence,def:parent_interaction}
-    A virtual similarity preserves transfer idempotence. It also preserves
-    every local MPS space, so the canonical parent interaction and all its
-    translated local terms are unchanged.
+    A gauge transformation preserves transfer idempotence, every local MPS space, the canonical parent
+    interaction and all its translated local terms.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -55,11 +55,14 @@
     Suppose $B^i=XA^iX^{-1}$ for every physical letter. If the blocking
     relation for $A$ is
     $A^{i_1}A^{i_2} =\sum_j U^{j}_{i_1,i_2}A^j$,
-    then conjugation by $X$ gives the same relation for $B$. Hence transfer
-    idempotence is invariant under the similarity. At every length $L$, the
+    then $X^{-1}X=\Id$ gives the same relation for $B$:
+    \begin{tnmath}
+        \[ \tn{ B : up=i_1 & B : up=i_2 } = \tn{ X & A : up=i_1 & A : up=i_2 & X^{-1} }
+            = \tn{ & U : up={i_1,i_2} & \\ X & A & X^{-1} } = \tn{ U : up={i_1,i_2} \\ B } \]
+    \end{tnmath}
+    Hence transfer idempotence is preserved. At every length $L$ the
     two tensors have the same local MPS space, so $G_L(A)=G_L(B)$ and
-    $h_i^{(N)}(A)=h_i^{(N)}(B)$. The parent-interaction identities and the
-    commutation equations follow.
+    $h_i^{(N)}(A)=h_i^{(N)}(B)$.
 \end{proof}
 
 \begin{lemma}[Renormalization fixed points have commuting nearest-neighbor local terms]\label{thm:rfp_implies_nncph}
@@ -68,25 +71,17 @@
     \uses{def:mps_transfer_idempotence,def:is_nncph,def:nt_cpsv}
     If $A$ has nonzero virtual dimension, is a normal tensor in the sense of
     \cite{Cirac2016MPDO_arXiv}, and is a renormalization fixed point, then for
-    every chain length $N>2$ the two-site local terms commute. This theorem
-    records the commutation part of the nearest-neighbor source condition, not
-    the ground-space spanning part.
+    every chain length $N>2$ the two-site local terms commute.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,lem:rfp_parent_gauge_invariance,thm:left_canonical_rfp_chain_commutation,thm:gauge_invariance_normal}
     Because the normal-tensor normalization fixes the transfer spectral radius
-    at one, passing to the trace-preserving gauge of $A$ is a pure similarity.
-    Similarity preserves the physical blocking relation and the local MPS
-    spaces, hence also the canonical parent interactions. In the
-    trace-preserving gauge, the Appendix~B virtual-bond projectors give
-    $h_0^{(3)}h_1^{(3)} =h_1^{(3)}h_0^{(3)}$.
-    Cyclic translation gives, for every $N>2$ and every site $i$,
-    $h_i^{(N)}h_{i+1}^{(N)} =h_{i+1}^{(N)}h_i^{(N)}$.
-    For every pair $i,j$ whose two-site supports are disjoint, locality gives
-    $h_i^{(N)}h_j^{(N)} =h_j^{(N)}h_i^{(N)}$.
-    These cases exhaust all pairs of two-site terms on the periodic chain.
-    Conjugating the parent interactions back proves the claim.
+    at one, passing to the trace-preserving gauge of $A$ is a pure similarity, which preserves the blocking
+    relation, the local MPS spaces and hence the parent interactions. In this gauge, the virtual-bond
+    projectors of Appendix~B give $h_0^{(3)}h_1^{(3)} =h_1^{(3)}h_0^{(3)}$.
+    Cyclic translation gives $h_i^{(N)}h_{i+1}^{(N)} =h_{i+1}^{(N)}h_i^{(N)}$ for every $N>2$ and every site $i$,
+    and terms with disjoint supports commute by locality.
 \end{proof}
 
 \begin{lemma}[Nearest-neighbor parent ground spaces for a single normal RFP tensor]%
@@ -107,24 +102,19 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_eventually_injective,thm:rfp_nt_injective,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:chain_ground_space_eq_mpv_blk,lem:bnt_span_eq_sum_mpv_submodules,thm:rfp_implies_nncph}
-    Spectral normality gives eventual block injectivity. The fixed-point
-    equation then implies that the one-site matrices already span the full
-    matrix algebra. Thus $A$ is injective. For $N>2$, the finite-volume kernel
-    identity and injective periodic-chain theorem give
-    \begin{align}
-        \ker H_2^{(N)}(A)
-         & =\mathcal G_{N,2}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}. \notag
-    \end{align}
-    The span of the matrix product vectors of the singleton family is the last
-    space in this equality. Lemma~\ref{thm:rfp_implies_nncph}
-    gives commutation on every chain of length greater than two.
+    Spectral normality gives eventual block injectivity. By the fixed-point
+    equation the one-site matrices then already span the full
+    matrix algebra, so $A$ is injective. For $N>2$, the finite-volume kernel
+    identity and the injective periodic-chain theorem give
+    $\ker H_2^{(N)}(A) =\mathcal G_{N,2}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}$. Lemma~\ref{thm:rfp_implies_nncph}
+    gives commutation.
 \end{proof}
 
 \begin{lemma}[Commuting nearest-neighbor terms for distinct multiplicity-one RFP sectors]%
     \label{thm:rfp_multiplicity_one_bnt_nncph}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}
     \leanok
-    \uses{def:sector_bnt_cf,def:mps_transfer_idempotence,def:is_nncph,lem:nncph_from_adjacent_two_site_commutation}
+    \uses{def:sector_bnt_cf,def:mps_transfer_idempotence,def:is_nncph}
     Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
     form, and let $B=\bigoplus_{j=1}^g A_j$ contain one copy of every basis
     tensor. If $B$ is a renormalization fixed point, then for every $N>2$
@@ -133,30 +123,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The fixed-point equation gives residual tensors $U_j$ whose matrix-entry
-    columns form one orthonormal family on the disjoint union of the sector
-    matrix spaces. On the tensor square of this disjoint union, let $Q$ be the
-    sum of the sector bond projectors, extended by zero between unequal
-    sectors. For the left and right overlapping lifts $L_j$ and $R_j$
-    of the sector-$j$ bond projector, the single-sector relation and the
-    mixed-sector orthogonality give
-    \begin{align}
-        L_jR_j & =R_jL_j, \notag \\
-        L_jR_k & =0=R_jL_k
-        \label{eq:ph_rfp_projector_orthog_diff}
-    \end{align}
-    for $j\ne k$, where (\ref{eq:ph_rfp_projector_orthog_diff}) follows from the shared one-site factor
-    $E_j^*E_k=0$ for the canonical summand inclusions $E_j$. Summing over the
-    sectors shows that the two adjacent placements of $Q$ commute.
-
-    If $U$ is the common isometry, then conjugation by $U\otimes U$ gives the identity
-    $(U\otimes U)Q(U^*\otimes U^*) =P_{G_2(B)}$,
-    since the range on either side is
-    $\bigvee_j G_2(A_j)=G_2(B)$. Hence it is the complement of the canonical
-    two-site parent interaction of $B$. The two adjacent three-site parent
-    terms therefore commute. Cyclic translation gives adjacent commutation on
-    every chain with $N>2$; disjoint local terms commute by locality, which
-    proves the claim.
+    \uses{thm:appendixB_physical_isometry_left_inverse,thm:appendixB_overlapping_two_site_commutation,thm:appendixB_adjacent_chain_commutation}
+    By Lemma~\ref{thm:appendixB_physical_isometry_left_inverse}, the $A_j$ have
+    structural forms whose residual tensors form one isometry. The two-site
+    ground space of a direct sum is the sum of those of its summands, so
+    $G_2(B)=\sum_jG_2(A_j)$. By
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}, the two placements
+    of $q_2(B)$ on three sites commute, and
+    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} gives pairwise
+    commutation on every chain with $N>2$.
 \end{proof}
 
 \begin{lemma}[Nearest-neighbor parent ground spaces for distinct multiplicity-one RFP sectors]%
@@ -214,10 +189,7 @@
 
 \begin{proof}\leanok
     \uses{thm:rfp_multiplicity_one_bnt_nncph,thm:rfp_multiplicity_one_bnt_parent_ground_spaces,rem:nncph_ground_spaces_decomposition}
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_nncph} gives pairwise
-    commutation of the translated two-site interactions for every $N>2$.
-    The parent-Hamiltonian construction gives the zero-energy equation.
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_parent_ground_spaces} identifies
-    its kernel with the span of the periodic matrix product vectors of the
-    distinct sectors. These are the three clauses of the all-chain condition.
+    Lemma~\ref{thm:rfp_multiplicity_one_bnt_nncph} gives commutation, the construction of the parent
+    Hamiltonian the zero-energy equation, and
+    Lemma~\ref{thm:rfp_multiplicity_one_bnt_parent_ground_spaces} the kernel.
 \end{proof}

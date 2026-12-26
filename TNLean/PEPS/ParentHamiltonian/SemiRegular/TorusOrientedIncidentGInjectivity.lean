@@ -7,8 +7,9 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusNativeOrientation
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
-public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Native four-leg symmetry and oriented graph G-injectivity
@@ -24,7 +25,7 @@ Source: SCP10, Definition 5.1 and Theorem 5.7.
 noncomputable section
 open scoped Matrix BigOperators
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
 

@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The entropy window of Hastings' area-law proof
@@ -194,7 +194,6 @@ theorem windowEntropy_nonneg (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) : 0 ≤ windo
 arXiv:0705.2024v4, line 172 for `l = 1` and line 214. -/
 theorem windowEntropy_le (hΩ : ‖Ω‖ = 1) (i l₀ l : ℕ) :
     windowEntropy Ω i l₀ l ≤ l * Real.log q := by
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   by_cases hl : l ≤ l₀
   · obtain ⟨a, -, -, heq⟩ := exists_windowEntropy_eq (Ω := Ω) (i := i) hl
     rw [heq]

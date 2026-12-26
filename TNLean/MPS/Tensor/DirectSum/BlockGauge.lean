@@ -5,12 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Group.Pi.Units
-public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Block-diagonal gauges

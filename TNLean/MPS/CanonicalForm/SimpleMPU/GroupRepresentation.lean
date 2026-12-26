@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Matrix product unitary group representations
@@ -186,7 +187,7 @@ theorem IsRepresentation.operator_pow [Group G] [Fintype α] [DecidableEq α]
 any nonempty chain.
 
 Source: arXiv:2502.20257, line 1547. -/
-theorem IsRepresentation.operator_pow_orderOf_eq_one [Group G] [Finite G]
+theorem IsRepresentation.operator_pow_orderOf_eq_one [Group G]
     [Fintype α] [DecidableEq α]
     (F : GroupFamily G α) (hF : F.IsRepresentation) (g : G)
     (N : ℕ) (hN : 0 < N) :

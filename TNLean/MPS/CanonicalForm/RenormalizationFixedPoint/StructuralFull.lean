@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.Analysis.Real.Sqrt
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Kraus.MixedMap.GaugeConstruction
+import QICLean.Kraus.Transfer
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Full structural form for RFP tensors (Lemma B.1)
@@ -29,7 +36,7 @@ The proof assembles the following ingredients:
 * `transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective` — for an injective
   left-canonical RFP tensor, the transfer map equals `fixedPointProj ρ`, i.e.
   `X ↦ (tr X / tr ρ) • ρ`
-* an explicit normalized matrix-unit Kraus family for `fixedPointProj ρ`,
+* an explicit Kraus family of weighted matrix units for `fixedPointProj ρ`,
   followed by `kraus_rectangular_freedom'` to extract the physical-index
   isometry family
 
@@ -59,465 +66,17 @@ private lemma matrixUnits_map (X : Mat) :
     ∑ p : Fin D × Fin D,
       Matrix.single p.1 p.2 (1 : ℂ) * X * (Matrix.single p.1 p.2 (1 : ℂ))ᴴ =
       Matrix.trace X • (1 : Mat) := by
-  calc
-    ∑ p : Fin D × Fin D,
-        Matrix.single p.1 p.2 (1 : ℂ) * X * (Matrix.single p.1 p.2 (1 : ℂ))ᴴ
-      = ∑ p : Fin D × Fin D, Matrix.single p.1 p.1 (X p.2 p.2) := by
-          refine Finset.sum_congr rfl ?_
-          rintro ⟨j, i⟩ _
-          rw [Matrix.conjTranspose_single, star_one, Matrix.single_mul_mul_single]
-          simp only [one_mul, mul_one]
-    _ = ∑ j : Fin D, ∑ i : Fin D, Matrix.single j j (X i i) := by
-          rw [Fintype.sum_prod_type]
-    _ = ∑ j : Fin D, Matrix.single j j (∑ i : Fin D, X i i) := by
-          refine Finset.sum_congr rfl ?_
-          intro j _
-          exact
-            (map_sum (Matrix.singleAddMonoidHom (α := ℂ) j j)
-              (fun i => X i i) Finset.univ).symm
-    _ = ∑ j : Fin D, Matrix.single j j (Matrix.trace X) := by
-          simp [Matrix.trace, Matrix.diag]
-    _ = Matrix.trace X • (1 : Mat) := by
-          rw [Matrix.sum_single_eq_diagonal, Matrix.smul_one_eq_diagonal]
-
-/-- The scalar `1 / √D` times its conjugate is `1 / D`. -/
-private lemma invSqrt_mul_star [NeZero D] :
-    ((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ) * star ((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ) =
-      (1 : ℂ) / (D : ℂ) := by
-  set c : ℂ := ((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ)
-  have hDpos : 0 < (D : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
-  have hD_neC : (D : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne D
-  have hsqrt_ne : Real.sqrt (D : ℝ) ≠ 0 := Real.sqrt_ne_zero'.2 hDpos
-  have hreal :
-      (1 / Real.sqrt (D : ℝ)) * (1 / Real.sqrt (D : ℝ)) = 1 / (D : ℝ) := by
-    field_simp [hsqrt_ne]
-    have hsq : Real.sqrt (D : ℝ) * Real.sqrt (D : ℝ) = (D : ℝ) := by
-      have hnn : 0 ≤ (D : ℝ) := by positivity
-      linarith [Real.sq_sqrt hnn]
-    linarith
-  have hrealC := congrArg (fun r : ℝ => (r : ℂ)) hreal
-  simpa [c, Complex.ofReal_mul, Complex.ofReal_div, hD_neC] using hrealC
-
-/-- The matrix units scaled by `1 / √D` realize the completely depolarizing map. -/
-private lemma scaled_matrixUnits_map [NeZero D] (Y : Mat) :
-    ∑ p : Fin D × Fin D, (((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ) • Matrix.single p.1 p.2 (1 : ℂ)) *
-        Y * (((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ) • Matrix.single p.1 p.2 (1 : ℂ))ᴴ =
-      (Matrix.trace Y / (D : ℂ)) • (1 : Mat) := by
-  have hc_norm := invSqrt_mul_star (D := D)
-  set c : ℂ := ((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ)
-  simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    ← Finset.smul_sum]
-  rw [matrixUnits_map, smul_smul]
-  congr 1
-  calc _ = (c * star c) * Matrix.trace Y := by ring
-       _ = Matrix.trace Y / (D : ℂ) := by rw [hc_norm]; ring
-
-/-- The diagonal weights `√(D ρₖₖ / tr ρ)` of a positive definite diagonal `ρ` square to
-`(D / tr ρ) ρ`. -/
-private lemma rfp_weight_diagonal_mul_self [NeZero D] {ρ : Mat} (hρ_pd : ρ.PosDef)
-    (hρ_diag : ρ.IsDiag)
-    (hρdiag_pos : ∀ k : Fin D, 0 < ρ k k) (Λ : Fin D → ℝ)
-    (hΛ : ∀ k, Λ k = Real.sqrt (((D : ℝ) * (ρ k k).re) / (Matrix.trace ρ).re)) :
-    Matrix.diagonal (fun k => (Λ k : ℂ)) * Matrix.diagonal (fun k => (Λ k : ℂ)) =
-      ((D : ℂ) / Matrix.trace ρ) • ρ := by
-  have htr_re_eq : (((Matrix.trace ρ).re : ℝ) : ℂ) = Matrix.trace ρ :=
-    (RCLike.ofReal_eq_re_of_isSelfAdjoint
-      (IsSelfAdjoint.of_nonneg (le_of_lt hρ_pd.trace_pos))).mp rfl
-  have hρii_re_eq : ∀ k : Fin D, (((ρ k k).re : ℝ) : ℂ) = ρ k k :=
-    fun k =>
-      (RCLike.ofReal_eq_re_of_isSelfAdjoint
-        (IsSelfAdjoint.of_nonneg (le_of_lt (hρdiag_pos k)))).mp rfl
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    have hρii_re_pos : 0 < (ρ i i).re := by
-      exact (RCLike.pos_iff.mp (hρdiag_pos i)).1
-    have htr_re_pos : 0 < (Matrix.trace ρ).re := by
-      exact (RCLike.pos_iff.mp hρ_pd.trace_pos).1
-    have harg_nonneg : 0 ≤ ((D : ℝ) * (ρ i i).re) / (Matrix.trace ρ).re := by
-      exact div_nonneg (by positivity) (le_of_lt htr_re_pos)
-    have hDdiv : ((((D : ℝ) / (Matrix.trace ρ).re : ℝ)) : ℂ) =
-        (D : ℂ) / Matrix.trace ρ := by
-      calc
-        ((((D : ℝ) / (Matrix.trace ρ).re : ℝ)) : ℂ)
-            = (D : ℂ) / ((((Matrix.trace ρ).re : ℝ)) : ℂ) := by
-                simp [Complex.ofReal_div]
-        _ = (D : ℂ) / Matrix.trace ρ := by rw [htr_re_eq]
-    have hentry : ((Λ i : ℂ) * (Λ i : ℂ)) = ((D : ℂ) / Matrix.trace ρ) * ρ i i := by
-      calc
-        ((Λ i : ℂ) * (Λ i : ℂ))
-            = ((((D : ℝ) * (ρ i i).re / (Matrix.trace ρ).re : ℝ)) : ℂ) := by
-                have hsqrt := congrArg (fun r : ℝ => (r : ℂ)) (Real.sq_sqrt harg_nonneg)
-                simpa [hΛ, sq] using hsqrt
-        _ = ((((D : ℝ) / (Matrix.trace ρ).re : ℝ)) : ℂ) * (((ρ i i).re : ℝ) : ℂ) := by
-              have hreal :
-                  (D : ℝ) * (ρ i i).re / (Matrix.trace ρ).re =
-                    ((D : ℝ) / (Matrix.trace ρ).re) * (ρ i i).re := by
-                ring
-              simpa [Complex.ofReal_mul, Complex.ofReal_div] using
-                congrArg (fun r : ℝ => (r : ℂ)) hreal
-        _ = ((D : ℂ) / Matrix.trace ρ) * ρ i i := by
-              rw [hDdiv, hρii_re_eq i]
-    simpa [Matrix.diagonal_mul_diagonal] using hentry
-  · have hρij : ρ i j = 0 := hρ_diag hij
-    simp [hij, hρij]
+  simp only [Matrix.conjTranspose_single, star_one, Matrix.single_mul_mul_single, one_mul, mul_one,
+    Fintype.sum_prod_type]
+  rw [Matrix.smul_one_eq_diagonal, ← Matrix.sum_single_eq_diagonal]
+  exact Finset.sum_congr rfl fun j _ ↦ (map_sum (Matrix.singleAddMonoidHom (α := ℂ) j j) _ _).symm
 
 /-- An injective tensor has at least `D²` physical indices. -/
 private lemma card_prod_le_card_of_isInjective {B : MPSTensor d D} (hB_inj : Kraus.IsInjective B) :
     Fintype.card (Fin D × Fin D) ≤ Fintype.card (Fin d) := by
-  classical
-  have hRangeCard : D * D ≤ (Set.range B).toFinset.card := by
-    have hspan_finrank : Module.finrank ℂ ↥(Submodule.span ℂ (Set.range B)) = D * D := by
-      rw [hB_inj, finrank_top, Module.finrank_matrix]
-      simp [Fintype.card_fin]
-    have hspan_le :
-        Module.finrank ℂ ↥(Submodule.span ℂ (Set.range B)) ≤
-          (Set.range B).toFinset.card :=
-      finrank_span_le_card (R := ℂ) (M := Mat) (s := Set.range B)
-    exact hspan_finrank.symm.le.trans hspan_le
-  have hrange_card_le : (Set.range B).toFinset.card ≤ d := by
-    have hs : Finset.univ.image B = (Set.range B).toFinset :=
-      (Set.toFinset_range (f := B)).symm
-    rw [← hs]
-    simpa using (Finset.card_image_le (s := Finset.univ) (f := B))
-  have hDD_le_d : D * D ≤ d := hRangeCard.trans hrange_card_le
-  simpa [Fintype.card_prod, Fintype.card_fin] using hDD_le_d
-
-/-- Scaled pair-index orthonormality of a tensor implies its left-canonical equation. -/
-private lemma sum_conjTranspose_mul_eq_one_of_pair [NeZero D] {U : MPSTensor d D}
-    (hU_pair : ∀ p q : Fin D × Fin D,
-      ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 = if p = q then (D : ℂ)⁻¹ else 0) :
-    ∑ i : Fin d, (U i)ᴴ * U i = 1 := by
-  have hD_neC : (D : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne D
-  ext a b
-  rw [Matrix.sum_apply, Matrix.one_apply]
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_comm]
-  calc
-    ∑ x : Fin D, ∑ i : Fin d, star (U i x a) * U i x b =
-        ∑ x : Fin D, if (x, a) = (x, b) then (D : ℂ)⁻¹ else 0 := by
-          refine Finset.sum_congr rfl ?_
-          intro x _
-          exact hU_pair (x, a) (x, b)
-    _ = if a = b then 1 else 0 := by
-          by_cases hab : a = b
-          · subst b
-            simp [hD_neC]
-          · simp [Prod.ext_iff, hab]
-
-/-- The squared diagonal weights `√(D ρₖₖ / tr ρ)` sum to `D`. -/
-private lemma rfp_weight_sq_sum [NeZero D] {ρ : Mat} (hρ_pd : ρ.PosDef)
-    (hρdiag_pos : ∀ k : Fin D, 0 < ρ k k)
-    (Λ : Fin D → ℝ)
-    (hΛ : ∀ k, Λ k = Real.sqrt (((D : ℝ) * (ρ k k).re) / (Matrix.trace ρ).re)) :
-    ∑ k : Fin D, (Λ k) ^ 2 = (D : ℝ) := by
-  have htr_re_pos : 0 < (Matrix.trace ρ).re := by
-    exact (RCLike.pos_iff.mp hρ_pd.trace_pos).1
-  have htr_re_ne : (Matrix.trace ρ).re ≠ 0 := ne_of_gt htr_re_pos
-  -- The squared weights sum to D: each square is D times the k-th diagonal
-  -- entry of ρ over its trace, and those diagonal entries sum to the trace.
-  have hΛsq : ∀ k : Fin D, (Λ k) ^ 2 = (D : ℝ) * (ρ k k).re / (Matrix.trace ρ).re := by
-    intro k
-    have hk_nonneg : 0 ≤ (ρ k k).re := le_of_lt (RCLike.pos_iff.mp (hρdiag_pos k)).1
-    have harg_nonneg : 0 ≤ ((D : ℝ) * (ρ k k).re) / (Matrix.trace ρ).re :=
-      div_nonneg (by positivity) (le_of_lt htr_re_pos)
-    simpa [hΛ, sq] using Real.sq_sqrt harg_nonneg
-  have htrace_re_sum : (Matrix.trace ρ).re = ∑ k : Fin D, (ρ k k).re := by
-    simp only [Matrix.trace, Matrix.diag_apply, Complex.re_sum]
-  calc
-    ∑ k : Fin D, (Λ k) ^ 2
-        = ∑ k : Fin D, (D : ℝ) * (ρ k k).re / (Matrix.trace ρ).re := by
-          exact Finset.sum_congr rfl (fun k _ => hΛsq k)
-    _ = (D : ℝ) * (∑ k : Fin D, (ρ k k).re) / (Matrix.trace ρ).re := by
-          rw [← Finset.sum_div, ← Finset.mul_sum]
-    _ = (D : ℝ) * (Matrix.trace ρ).re / (Matrix.trace ρ).re := by
-          rw [htrace_re_sum]
-    _ = (D : ℝ) := by
-          field_simp [htr_re_ne]
-
-/-- Full Appendix B extraction with the diagonal-weight square-sum identity.
-
-This is the structural decomposition \(A^i = X\Lambda U^i X^{-1}\) of Lemma B.1
-with one extra recorded fact: the diagonal weights satisfy
-\(\sum_k \Lambda_k^2 = D\) in the matrix-unit normalization used here. That
-identity comes from \(\Lambda_k^2 = D\,\rho_{k,k}/\operatorname{tr}\rho\)
-together with the trace identity \(\sum_k \rho_{k,k} = \operatorname{tr}\rho\)
-for the diagonal fixed point \(\rho\). It is the seed for the source
-trace-normalization \(\operatorname{tr}\Lambda = 1\) after rescaling to the unit
-pair-index convention (arXiv:1606.00608, Lemma charact-NT-pure-RFP,
-lines 1271--1301).
-
-The plain structural form `rfp_nt_structural_full` is the equivalent formulation
-that drops the square-sum conjunct; the trace-normalized form
-`isIsometryCanonicalForm_of_rfp_nt` is the one that consumes it. -/
-theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
-    ∃ (X : Matrix (Fin D) (Fin D) ℂ) (Λ : Fin D → ℝ)
-      (U : MPSTensor d D),
-      X.det ≠ 0 ∧
-      (∀ k, 0 < Λ k) ∧
-      (∑ i : Fin d, (U i)ᴴ * U i = 1) ∧
-      (∀ p q : Fin D × Fin D,
-        ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 =
-          if p = q then (D : ℂ)⁻¹ else 0) ∧
-      (∑ k : Fin D, (Λ k) ^ 2 = (D : ℝ)) ∧
-      (∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹) := by
-  classical
-  have hInjA : Kraus.IsInjective A :=
-    rfp_nt_structural A hNT hRFP
-  obtain ⟨U₀, ρ, hρ_pd, hρ_diag, hB_left, hB_fix⟩ :=
-    rfp_nt_cfii_diagonal_fixedPoint A hNT hRFP hLeft
-  let X : Mat := ↑U₀
-  let B : MPSTensor d D := fun i => Xᴴ * A i * X
-  have hX_det : X.det ≠ 0 := (Matrix.UnitaryGroup.det_isUnit U₀).ne_zero
-  have hXhX : Xᴴ * X = 1 := by
-    simpa [X, Matrix.star_eq_conjTranspose] using Matrix.UnitaryGroup.star_mul_self U₀
-  have hXXh : X * Xᴴ = 1 := by
-    simpa [X, Matrix.star_eq_conjTranspose] using Unitary.mul_star_self_of_mem U₀.prop
-  have hX_inv : X⁻¹ = Xᴴ :=
-    Matrix.right_inv_eq_left_inv
-      (Matrix.mul_nonsing_inv X (Ne.isUnit hX_det)) hXhX
-  have hB_eq_gauge : B = Kraus.gaugeFamily X A := by
-    ext i
-    simp [B, Kraus.gaugeFamily, hX_inv]
-  have hB_inj : Kraus.IsInjective B := by
-    rw [hB_eq_gauge]
-    exact Kraus.isInjective_conjugate (ι := Fin d) A hInjA X hX_det
-  have hGauge : GaugeEquiv A B :=
-    ⟨⟨Xᴴ, X, hXhX, hXXh⟩, fun _ => rfl⟩
-  have hB_rfp : IsTransferIdempotent B := hGauge.isTransferIdempotent_iff.mp hRFP
-  have htr : Matrix.trace ρ ≠ 0 := ne_of_gt hρ_pd.trace_pos
-  have hB_proj : Kraus.mapLM B = fixedPointProj ρ htr := by
-    simpa [htr] using
-      transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective
-        B hB_inj hB_rfp hB_left ρ hρ_pd hB_fix
-  have hρ_eq_diag : ρ = Matrix.diagonal (fun k => ρ k k) := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      rw [Matrix.diagonal_apply, ite_eq_left rfl]
-    · simpa [hij] using hρ_diag hij
-  have hρdiag_pos : ∀ k : Fin D, 0 < ρ k k := by
-    have hdiag_pd : (Matrix.diagonal (fun k => ρ k k) : Mat).PosDef := by
-      rwa [← hρ_eq_diag]
-    rw [Matrix.posDef_diagonal_iff] at hdiag_pd
-    exact hdiag_pd
-  have hD_neC : (D : ℂ) ≠ 0 := by
-    exact_mod_cast NeZero.ne D
-  let Λ : Fin D → ℝ := fun k =>
-    Real.sqrt (((D : ℝ) * (ρ k k).re) / (Matrix.trace ρ).re)
-  let L : Mat := Matrix.diagonal (fun k => (Λ k : ℂ))
-  let c : ℂ := ((1 / Real.sqrt (D : ℝ) : ℝ) : ℂ)
-  let E : Fin D × Fin D → Mat := fun p => c • Matrix.single p.1 p.2 (1 : ℂ)
-  let K : Fin D × Fin D → Mat := fun p => L * E p
-  have hc_norm : c * star c = (1 : ℂ) / (D : ℂ) := invSqrt_mul_star
-  have hE_map : ∀ Y : Mat,
-      ∑ p : Fin D × Fin D, E p * Y * (E p)ᴴ =
-        (Matrix.trace Y / (D : ℂ)) • (1 : Mat) := scaled_matrixUnits_map
-  have hL_herm : Lᴴ = L := by
-    simp [L, Matrix.diagonal_conjTranspose]
-  have hL_sq : L * L = ((D : ℂ) / Matrix.trace ρ) • ρ :=
-    rfp_weight_diagonal_mul_self hρ_pd hρ_diag hρdiag_pos Λ fun _ => rfl
-  have hK_map : ∀ Y : Mat,
-      ∑ p : Fin D × Fin D, K p * Y * (K p)ᴴ = fixedPointProj ρ htr Y := by
-    intro Y
-    calc
-      ∑ p : Fin D × Fin D, K p * Y * (K p)ᴴ
-        = ∑ p : Fin D × Fin D, L * (E p * Y * (E p)ᴴ) * L := by
-            refine Finset.sum_congr rfl ?_
-            intro p _
-            simp [K, Matrix.mul_assoc, hL_herm]
-      _ = L * (∑ p : Fin D × Fin D, E p * Y * (E p)ᴴ) * L := by
-            simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
-      _ = L * (((Matrix.trace Y) / (D : ℂ)) • (1 : Mat)) * L := by
-            rw [hE_map Y]
-      _ = (Matrix.trace Y / (D : ℂ)) • (L * L) := by
-            rw [Matrix.mul_smul, Matrix.mul_one, smul_mul_assoc]
-      _ = (Matrix.trace Y / (D : ℂ)) • ((((D : ℂ) / Matrix.trace ρ)) • ρ) := by
-            rw [hL_sq]
-      _ = (Matrix.trace Y / Matrix.trace ρ) • ρ := by
-            have hs :
-                (Matrix.trace Y / (D : ℂ)) * ((D : ℂ) / Matrix.trace ρ) =
-                  Matrix.trace Y / Matrix.trace ρ := by
-              field_simp [hD_neC, htr]
-            rw [smul_smul, hs]
-      _ = fixedPointProj ρ htr Y := by
-            rfl
-  have hCard : Fintype.card (Fin D × Fin D) ≤ Fintype.card (Fin d) :=
-    card_prod_le_card_of_isInjective hB_inj
-  have hmapBK : ∀ Y : Mat,
-      ∑ i : Fin d, B i * Y * (B i)ᴴ = ∑ p : Fin D × Fin D, K p * Y * (K p)ᴴ := by
-    intro Y
-    calc
-      ∑ i : Fin d, B i * Y * (B i)ᴴ = Kraus.mapLM B Y := by
-        simp
-      _ = fixedPointProj ρ htr Y := by
-        rw [hB_proj]
-      _ = ∑ p : Fin D × Fin D, K p * Y * (K p)ᴴ := by
-        symm
-        exact hK_map Y
-  obtain ⟨V, hV_iso, hB_decomp⟩ :=
-    kraus_rectangular_freedom' B K hmapBK hCard
-  let U : MPSTensor d D := fun i => ∑ p : Fin D × Fin D, V i p • E p
-  have hV_entry : ∀ p q : Fin D × Fin D,
-      ∑ i : Fin d, star (V i p) * V i q = if p = q then 1 else 0 := by
-    intro p q
-    exact Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-      V hV_iso p q
-  have hU_entry : ∀ (i : Fin d) (p : Fin D × Fin D), U i p.1 p.2 = c * V i p := by
-    intro i p
-    simp only [U, E, Matrix.smul_single, smul_eq_mul, mul_one]
-    rw [Matrix.sum_apply]
-    rw [Finset.sum_eq_single p]
-    · simp [mul_comm]
-    · intro q _ hq
-      have hcoord : q.1 ≠ p.1 ∨ q.2 ≠ p.2 := by
-        by_cases h1 : q.1 = p.1
-        · right
-          intro h2
-          apply hq
-          exact Prod.ext h1 h2
-        · exact Or.inl h1
-      rcases hcoord with h1 | h2
-      · simp [h1]
-      · simp [h2]
-    · simp
-  have hc_norm' : star c * c = (D : ℂ)⁻¹ := by
-    rw [mul_comm, hc_norm]
-    simp [div_eq_mul_inv]
-  have hU_pair : ∀ p q : Fin D × Fin D,
-      ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 =
-        if p = q then (D : ℂ)⁻¹ else 0 := by
-    intro p q
-    calc
-      ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2
-          = ∑ i : Fin d, (star c * c) * (star (V i p) * V i q) := by
-              refine Finset.sum_congr rfl ?_
-              intro i _
-              rw [hU_entry i p, hU_entry i q]
-              simp [mul_assoc, mul_left_comm, mul_comm]
-      _ = (star c * c) * ∑ i : Fin d, star (V i p) * V i q := by
-              rw [Finset.mul_sum]
-      _ = (star c * c) * (if p = q then 1 else 0) := by
-              rw [hV_entry p q]
-      _ = if p = q then (D : ℂ)⁻¹ else 0 := by
-              by_cases hpq : p = q
-              · simpa [hpq] using hc_norm'
-              · simp [hpq]
-  have hU_left : ∑ i : Fin d, (U i)ᴴ * U i = 1 :=
-    sum_conjTranspose_mul_eq_one_of_pair hU_pair
-  have hB_fact : ∀ i : Fin d, B i = L * U i := by
-    intro i
-    calc
-      B i = ∑ p : Fin D × Fin D, V i p • K p := hB_decomp i
-      _ = ∑ p : Fin D × Fin D, V i p • (L * E p) := by
-            simp [K]
-      _ = L * (∑ p : Fin D × Fin D, V i p • E p) := by
-            simp [Finset.mul_sum]
-      _ = L * U i := by
-            simp [U]
-  have hΛ_sq_sum : ∑ k : Fin D, (Λ k) ^ 2 = (D : ℝ) :=
-    rfp_weight_sq_sum hρ_pd hρdiag_pos Λ fun _ => rfl
-  refine ⟨X, Λ, U, hX_det, ?_, hU_left, hU_pair, hΛ_sq_sum, ?_⟩
-  · intro k
-    apply Real.sqrt_pos.2
-    have hk_pos : 0 < (ρ k k).re := by
-      exact (RCLike.pos_iff.mp (hρdiag_pos k)).1
-    have htr_pos : 0 < (Matrix.trace ρ).re := by
-      exact (RCLike.pos_iff.mp hρ_pd.trace_pos).1
-    have hDpos : 0 < (D : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
-    positivity
-  · intro i
-    calc
-      A i = X * B i * X⁻¹ := by
-        rw [hX_inv]
-        calc
-          A i = (X * Xᴴ) * A i * (X * Xᴴ) := by simp [hXXh]
-          _ = X * (Xᴴ * A i * X) * Xᴴ := by simp [Matrix.mul_assoc]
-          _ = X * B i * Xᴴ := by simp [B]
-      _ = X * (L * U i) * X⁻¹ := by
-        rw [hB_fact i]
-      _ = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹ := by
-        simp [L, Matrix.mul_assoc]
-
-/-- **Lemma B.1** (arXiv:1606.00608, Appendix B): a normal tensor in canonical
-form II that is an RFP admits the decomposition \(A^i = X\Lambda U^i X^{-1}\)
-with diagonal positive \(\Lambda\) and a residual tensor \(U\) satisfying the
-left-canonical equation and the scaled pair-index orthonormality
-\[
-  \sum_i \overline{(U^i)_{\alpha,\beta}}\,(U^i)_{\alpha',\beta'}
-  =
-  D^{-1}\delta_{(\alpha,\beta),(\alpha',\beta')}.
-\]
-
-The proof combines the diagonal fixed-point reduction
-`rfp_nt_cfii_diagonal_fixedPoint`, the rank-one classification
-`transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective`, and an explicit Kraus
-realization of `fixedPointProj`. Applying `kraus_rectangular_freedom'`
-identifies the physical-index coefficients with an isometry. The matrix units
-are normalized by \(D^{-1/2}\), so the resulting matrix entries carry the
-displayed factor \(D^{-1}\). -/
-theorem rfp_nt_structural_full (A : MPSTensor d D) [NeZero D]
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
-    ∃ (X : Matrix (Fin D) (Fin D) ℂ) (Λ : Fin D → ℝ)
-      (U : MPSTensor d D),
-      X.det ≠ 0 ∧
-      (∀ k, 0 < Λ k) ∧
-      (∑ i : Fin d, (U i)ᴴ * U i = 1) ∧
-      (∀ p q : Fin D × Fin D,
-        ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 =
-          if p = q then (D : ℂ)⁻¹ else 0) ∧
-      (∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹) := by
-  obtain ⟨X, Λ, U, hX_det, hΛ_pos, hU_left, hU_pair, _, hA_eq⟩ :=
-    rfp_nt_structural_full_sqSum A hNT hRFP hLeft
-  exact ⟨X, Λ, U, hX_det, hΛ_pos, hU_left, hU_pair, hA_eq⟩
-
-/-- The complex number \(\sqrt D\) times its conjugate is \(D\). Used to rescale
-the \(D^{-1}\) pair-index orthonormality to the unit convention. -/
-private theorem sqrtCard_star_mul [NeZero D] :
-    star ((Real.sqrt (D : ℝ) : ℂ)) * (Real.sqrt (D : ℝ) : ℂ) = (D : ℂ) := by
-  have hDpos : 0 < (D : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
-  have hs_sq : Real.sqrt (D : ℝ) * Real.sqrt (D : ℝ) = (D : ℝ) := by
-    rw [← pow_two]; exact Real.sq_sqrt (le_of_lt hDpos)
-  rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, hs_sq,
-    Complex.ofReal_natCast]
-
-/-- Rescaling a residual tensor `U₀` with \(D^{-1}\) pair-index orthonormality by
-the scalar \(\sqrt D\) upgrades it to the unit pair-index convention
-\[
-  \sum_i \overline{(U^i)_{\alpha,\beta}}\,(U^i)_{\alpha',\beta'}
-  = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'},
-  \qquad U^i = \sqrt D\,U_0^i.
-\]
-Shared between `rfp_nt_structural_full_unit_pair` and
-`isIsometryCanonicalForm_of_rfp_nt`. -/
-private theorem unit_pair_of_scaled_sqrtCard [NeZero D] (U₀ : MPSTensor d D)
-    (hU₀_pair : ∀ p q : Fin D × Fin D,
-      ∑ i : Fin d, star (U₀ i p.1 p.2) * U₀ i q.1 q.2 =
-        if p = q then (D : ℂ)⁻¹ else 0)
-    (p q : Fin D × Fin D) :
-    ∑ i : Fin d,
-        star (((Real.sqrt (D : ℝ) : ℂ) • U₀ i) p.1 p.2) *
-          ((Real.sqrt (D : ℝ) : ℂ) • U₀ i) q.1 q.2 =
-      if p = q then 1 else 0 := by
-  have hD_ne : (D : ℂ) ≠ 0 := by exact_mod_cast (NeZero.ne D)
-  set s : ℂ := (Real.sqrt (D : ℝ) : ℂ) with hs
-  calc
-    ∑ i : Fin d, star ((s • U₀ i) p.1 p.2) * (s • U₀ i) q.1 q.2
-        = ∑ i : Fin d, (star s * s) * (star (U₀ i p.1 p.2) * U₀ i q.1 q.2) := by
-            refine Finset.sum_congr rfl ?_
-            intro i _
-            simp [mul_assoc, mul_left_comm, mul_comm]
-    _ = (star s * s) * ∑ i : Fin d, star (U₀ i p.1 p.2) * U₀ i q.1 q.2 := by
-          rw [Finset.mul_sum]
-    _ = (D : ℂ) * (if p = q then (D : ℂ)⁻¹ else 0) := by
-          rw [hs, sqrtCard_star_mul, hU₀_pair p q]
-    _ = if p = q then 1 else 0 := by
-          by_cases hpq : p = q
-          · simp [hpq, hD_ne]
-          · simp [hpq]
+  have h := finrank_range_le_card (R := ℂ) B
+  rwa [Set.finrank, hB_inj, finrank_top, Module.finrank_matrix, Module.finrank_self, mul_one,
+    ← Fintype.card_prod] at h
 
 /-- **Isometry canonical form for a single normal-tensor block**
 (arXiv:1606.00608, Lemma charact-NT-pure-RFP, lines 1271--1301, and the
@@ -597,82 +156,144 @@ normalized diagonal fixed point of the transfer map; trace-normalization is then
 the trace identity \(\sum_k \rho_{k,k} = \operatorname{tr}\rho\). The square-root
 dressing \(\sqrt\Lambda\) matches the source reference tensor
 \(\widehat A = \sqrt\Lambda\cdot(\text{matrix unit})\) (arXiv:1606.00608,
-line 1300) and keeps \(U\) a genuine unit isometry. -/
+line 1300) and keeps \(U\) a genuine unit isometry.
+
+After a unitary gauge the transfer map is
+\(Y \mapsto (\operatorname{tr}Y/\operatorname{tr}\rho)\rho\) with \(\rho\) diagonal.
+The matrix units multiplied by \(\sqrt\Lambda\) form a Kraus family of the same map, so
+`kraus_rectangular_freedom'` expresses the gauged tensor through them with an isometry, whose
+entries are those of \(U\). -/
 theorem isIsometryCanonicalForm_of_rfp_nt (A : MPSTensor d D) [NeZero D]
     (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
     (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
     IsIsometryCanonicalForm A := by
   classical
-  obtain ⟨X, Λ₀, U₀, hX_det, hΛ₀_pos, _, hU₀_pair, hΛ₀_sq, hA_eq⟩ :=
+  obtain ⟨X, ρ, hρ, hρ_diag, hB_left, hB_fix⟩ := rfp_nt_cfii_diagonal_fixedPoint A hNT hRFP hLeft
+  have hGauge : GaugeEquiv A fun i ↦ (X : Mat)ᴴ * A i * X :=
+    ⟨⟨(X : Mat)ᴴ, X, Unitary.star_mul_self_of_mem X.property,
+      Unitary.mul_star_self_of_mem X.property⟩, fun _ ↦ rfl⟩
+  rw [hGauge.isIsometryCanonicalForm_iff]
+  set B : MPSTensor d D := fun i ↦ (X : Mat)ᴴ * A i * X
+  have hB_inj : Kraus.IsInjective B :=
+    isInjective_of_gaugeEquiv (rfp_nt_structural A hNT hRFP) hGauge
+  have htr : Matrix.trace ρ ≠ 0 := hρ.trace_pos.ne'
+  have hΛ (k) : ∃ r : ℝ, 0 < r ∧ (r : ℂ) = ρ k k / Matrix.trace ρ :=
+    RCLike.pos_iff_exists_ofReal.mp (div_pos hρ.diag_pos hρ.trace_pos)
+  choose Λ hΛ_pos hΛ using hΛ
+  let L : Mat := Matrix.diagonal fun k ↦ (Real.sqrt (Λ k) : ℂ)
+  have hL : L * L = (Matrix.trace ρ)⁻¹ • ρ := by
+    ext i j
+    rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.smul_apply, smul_eq_mul]
+    split_ifs with hij
+    · rw [← hij, ← Complex.ofReal_mul, Real.mul_self_sqrt (hΛ_pos i).le, hΛ, div_eq_inv_mul]
+    · rw [hρ_diag hij, mul_zero]
+  -- `B` and the weighted matrix units `L * |a⟩⟨b|` are Kraus families of the same map.
+  have hmap (Y : Mat) : ∑ i, B i * Y * (B i)ᴴ = ∑ p : Fin D × Fin D,
+      L * Matrix.single p.1 p.2 1 * Y * (L * Matrix.single p.1 p.2 1)ᴴ := by
+    have hproj := congrArg (· Y) (transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective
+      B hB_inj (hGauge.isTransferIdempotent_iff.mp hRFP) hB_left ρ hρ hB_fix)
+    have hLH : Lᴴ = L := by simp [L, Matrix.diagonal_conjTranspose]
+    calc ∑ i, B i * Y * (B i)ᴴ = (Matrix.trace Y / Matrix.trace ρ) • ρ :=
+          Eq.trans (by simp) hproj
+      _ = L * (∑ p : Fin D × Fin D, Matrix.single p.1 p.2 (1 : ℂ) * Y *
+            (Matrix.single p.1 p.2 (1 : ℂ))ᴴ) * L := by
+          rw [matrixUnits_map, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hL, smul_smul,
+            div_eq_mul_inv]
+      _ = _ := by simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul, hLH,
+            Matrix.mul_assoc]
+  obtain ⟨V, hV, hBV⟩ := kraus_rectangular_freedom' B
+    (fun p : Fin D × Fin D ↦ L * Matrix.single p.1 p.2 1) hmap
+    (card_prod_le_card_of_isInjective hB_inj)
+  refine ⟨1, Λ, fun i ↦ Matrix.of fun a b ↦ V i (a, b), by simp, hΛ_pos, ?_, fun p q ↦
+    Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one V hV p q, fun i ↦ ?_⟩
+  · have h : ∑ k, (Λ k : ℂ) = 1 := by
+      simp_rw [hΛ, ← Finset.sum_div]
+      exact div_self htr
+    exact_mod_cast h
+  · rw [inv_one, Matrix.one_mul, Matrix.mul_one]
+    change B i = L * Matrix.of fun a b ↦ V i (a, b)
+    rw [hBV i, Matrix.matrix_eq_sum_single (Matrix.of fun a b ↦ V i (a, b)), Matrix.mul_sum,
+      Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    simp [Matrix.mul_sum, ← Matrix.mul_smul]
+
+/-- Full Appendix B extraction with the diagonal-weight square-sum identity.
+
+This is the structural decomposition \(A^i = X\Lambda U^i X^{-1}\) of Lemma B.1
+with one extra recorded fact: the diagonal weights satisfy
+\(\sum_k \Lambda_k^2 = D\) in the matrix-unit normalization used here. That
+identity comes from \(\Lambda_k^2 = D\,\rho_{k,k}/\operatorname{tr}\rho\)
+together with the trace identity \(\sum_k \rho_{k,k} = \operatorname{tr}\rho\)
+for the diagonal fixed point \(\rho\) (arXiv:1606.00608, Lemma charact-NT-pure-RFP,
+lines 1271--1301).
+
+It is the trace-normalized form `isIsometryCanonicalForm_of_rfp_nt` with the weights
+multiplied, and the residual tensor divided, by \(\sqrt D\). -/
+theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
+    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
+    (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
+    ∃ (X : Matrix (Fin D) (Fin D) ℂ) (Λ : Fin D → ℝ)
+      (U : MPSTensor d D),
+      X.det ≠ 0 ∧
+      (∀ k, 0 < Λ k) ∧
+      (∑ i : Fin d, (U i)ᴴ * U i = 1) ∧
+      (∀ p q : Fin D × Fin D,
+        ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 =
+          if p = q then (D : ℂ)⁻¹ else 0) ∧
+      (∑ k : Fin D, (Λ k) ^ 2 = (D : ℝ)) ∧
+      (∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹) := by
+  obtain ⟨X, Λ, U, hX, hΛ_pos, hΛ_sum, hU, hA⟩ := isIsometryCanonicalForm_of_rfp_nt A hNT hRFP hLeft
+  have hD : 0 < (D : ℝ) := Nat.cast_pos.mpr (NeZero.pos D)
+  have hs : (Real.sqrt D : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hD).ne'
+  have hss : (Real.sqrt D : ℂ)⁻¹ * (Real.sqrt D : ℂ)⁻¹ = (D : ℂ)⁻¹ := by
+    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hD.le, Complex.ofReal_natCast]
+  have hU' (p q : Fin D × Fin D) : ∑ i, star (((Real.sqrt D : ℂ)⁻¹ • U i) p.1 p.2) *
+      ((Real.sqrt D : ℂ)⁻¹ • U i) q.1 q.2 = if p = q then (D : ℂ)⁻¹ else 0 := by
+    rw [← mul_boole, ← hU p q, ← hss, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp [mul_mul_mul_comm]
+  refine ⟨X, fun k ↦ Real.sqrt D * Real.sqrt (Λ k), fun i ↦ (Real.sqrt D : ℂ)⁻¹ • U i, hX,
+    fun k ↦ mul_pos (Real.sqrt_pos.mpr hD) (Real.sqrt_pos.mpr (hΛ_pos k)), ?_, hU', ?_,
+    fun i ↦ ?_⟩
+  · ext a b
+    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+    rw [Finset.sum_comm]
+    simp only [hU' (_, a) (_, b), Matrix.one_apply, Prod.mk.injEq, true_and]
+    split_ifs <;> simp
+  · simp_rw [mul_pow, Real.sq_sqrt hD.le, Real.sq_sqrt (hΛ_pos _).le, ← Finset.mul_sum, hΛ_sum,
+      mul_one]
+  · have h : Matrix.diagonal (fun k ↦ ((Real.sqrt D * Real.sqrt (Λ k) : ℝ) : ℂ)) =
+        (Real.sqrt D : ℂ) • Matrix.diagonal fun k ↦ (Real.sqrt (Λ k) : ℂ) := by
+      rw [← Matrix.diagonal_smul]
+      simp [Pi.smul_def]
+    simp only [hA i, h, Matrix.mul_smul, Matrix.smul_mul, inv_smul_smul₀ hs]
+
+/-- **Lemma B.1** (arXiv:1606.00608, Appendix B): a normal tensor in canonical
+form II that is an RFP admits the decomposition \(A^i = X\Lambda U^i X^{-1}\)
+with diagonal positive \(\Lambda\) and a residual tensor \(U\) satisfying the
+left-canonical equation and the scaled pair-index orthonormality
+\[
+  \sum_i \overline{(U^i)_{\alpha,\beta}}\,(U^i)_{\alpha',\beta'}
+  =
+  D^{-1}\delta_{(\alpha,\beta),(\alpha',\beta')}.
+\]
+
+This is `rfp_nt_structural_full_sqSum` without the square sum of the weights. -/
+theorem rfp_nt_structural_full (A : MPSTensor d D) [NeZero D]
+    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
+    (hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
+    ∃ (X : Matrix (Fin D) (Fin D) ℂ) (Λ : Fin D → ℝ)
+      (U : MPSTensor d D),
+      X.det ≠ 0 ∧
+      (∀ k, 0 < Λ k) ∧
+      (∑ i : Fin d, (U i)ᴴ * U i = 1) ∧
+      (∀ p q : Fin D × Fin D,
+        ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 =
+          if p = q then (D : ℂ)⁻¹ else 0) ∧
+      (∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹) := by
+  obtain ⟨X, Λ, U, hX_det, hΛ_pos, hU_left, hU_pair, _, hA_eq⟩ :=
     rfp_nt_structural_full_sqSum A hNT hRFP hLeft
-  let sR : ℝ := Real.sqrt (D : ℝ)
-  let s : ℂ := (sR : ℂ)
-  -- Rescale to the unit pair-index convention by the scalar square root of D.
-  let Λtil : Fin D → ℝ := fun k => Λ₀ k / sR
-  -- The trace-normalized diagonal is the entrywise square of the rescaled one.
-  let Λ : Fin D → ℝ := fun k => (Λtil k) ^ 2
-  let U : MPSTensor d D := fun i => s • U₀ i
-  have hDpos_nat : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
-  have hDpos : 0 < (D : ℝ) := by exact_mod_cast hDpos_nat
-  have hsR_ne : sR ≠ 0 := Real.sqrt_ne_zero'.2 hDpos
-  have hsR_pos : 0 < sR := Real.sqrt_pos.2 hDpos
-  have hs_ne : s ≠ 0 := by simpa [s] using Complex.ofReal_ne_zero.mpr hsR_ne
-  have hΛtil_pos : ∀ k, 0 < Λtil k := fun k => div_pos (hΛ₀_pos k) hsR_pos
-  -- The square root of the trace-normalized diagonal is the rescaled diagonal,
-  -- so the decomposition matches the source square-root dressing.
-  have hsqrtΛ : ∀ k, Real.sqrt (Λ k) = Λtil k := by
-    intro k
-    exact Real.sqrt_sq (le_of_lt (hΛtil_pos k))
-  refine ⟨X, Λ, U, hX_det, ?_, ?_, ?_, ?_⟩
-  · -- Positivity: each weight is a square of a positive number.
-    intro k
-    exact pow_pos (hΛtil_pos k) 2
-  · -- Trace normalization: the weights sum to the squares of Λ₀ over D, hence 1.
-    have hsR_sq : sR ^ 2 = (D : ℝ) := Real.sq_sqrt (le_of_lt hDpos)
-    have hstep : ∀ k, Λ k = (Λ₀ k) ^ 2 / (D : ℝ) := by
-      intro k
-      simp only [Λ, Λtil, div_pow]
-      rw [hsR_sq]
-    calc
-      ∑ k : Fin D, Λ k = ∑ k : Fin D, (Λ₀ k) ^ 2 / (D : ℝ) :=
-            Finset.sum_congr rfl (fun k _ => hstep k)
-      _ = (∑ k : Fin D, (Λ₀ k) ^ 2) / (D : ℝ) := by rw [Finset.sum_div]
-      _ = (D : ℝ) / (D : ℝ) := by rw [hΛ₀_sq]
-      _ = 1 := by field_simp [hDpos.ne']
-  · -- Unit pair-index isometry: scaling U₀ by the square root of D upgrades the
-    -- inverse-D form to the unit one.
-    intro p q
-    exact unit_pair_of_scaled_sqrtCard U₀ hU₀_pair p q
-  · -- Decomposition: the square-root form reduces to the original Λ₀, U₀ form.
-    intro i
-    rw [hA_eq i]
-    let L : Matrix (Fin D) (Fin D) ℂ :=
-      Matrix.diagonal (fun k => (Real.sqrt (Λ k) : ℂ))
-    have hL_eq : L = Matrix.diagonal (fun k => (Λtil k : ℂ)) := by
-      simp only [L, hsqrtΛ]
-    have hdiagΛ₀ :
-        Matrix.diagonal (fun k => (Λ₀ k : ℂ)) = s • L := by
-      rw [hL_eq]
-      have hsRC_ne : (sR : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hsR_ne
-      ext a b
-      by_cases hab : a = b
-      · subst hab
-        simp only [Matrix.diagonal_apply_eq, Matrix.smul_apply, smul_eq_mul]
-        rw [show (Λtil a : ℂ) = (Λ₀ a / sR : ℝ) from by simp [Λtil],
-          Complex.ofReal_div]
-        rw [show s = (sR : ℂ) from rfl]
-        field_simp [hsRC_ne]
-      · simp [Matrix.diagonal, hab]
-    have hmove : (s • L) * U₀ i = L * (s • U₀ i) := by
-      rw [Matrix.smul_mul, Matrix.mul_smul]
-    calc
-      X * Matrix.diagonal (fun k => (Λ₀ k : ℂ)) * U₀ i * X⁻¹
-          = X * (s • L) * U₀ i * X⁻¹ := by rw [hdiagΛ₀]
-      _ = X * L * (s • U₀ i) * X⁻¹ := by
-            rw [Matrix.mul_assoc X (s • L) (U₀ i), hmove,
-              ← Matrix.mul_assoc X L (s • U₀ i)]
-      _ = X * Matrix.diagonal (fun k => (Real.sqrt (Λ k) : ℂ)) * U i * X⁻¹ := by
-            simp [L, U]
+  exact ⟨X, Λ, U, hX_det, hΛ_pos, hU_left, hU_pair, hA_eq⟩
 
 /-- **Unit pair-index form of Lemma B.1.**  This is the same structural
 decomposition as the isometry theorem above
@@ -732,45 +353,15 @@ theorem unitPairIsometry_transfer (U : MPSTensor d D)
       ∑ i : Fin d, star (U i p.1 p.2) * U i q.1 q.2 = if p = q then 1 else 0)
     (Z : Mat) :
     ∑ i : Fin d, U i * Z * (U i)ᴴ = Matrix.trace Z • (1 : Mat) := by
-  classical
-  have inner : ∀ x y a b : Fin D,
-      (∑ i : Fin d, U i x a * star (U i y b)) = if x = y ∧ a = b then 1 else 0 := by
-    intro x y a b
-    have h : (∑ i : Fin d, star (U i y b) * U i x a) = if (y, b) = (x, a) then (1 : ℂ) else 0 :=
-      hU (y, b) (x, a)
-    rw [show (∑ i : Fin d, U i x a * star (U i y b))
-          = ∑ i : Fin d, star (U i y b) * U i x a from
-        Finset.sum_congr rfl fun i _ => mul_comm _ _, h]
-    by_cases hxy : x = y <;> by_cases hab : a = b <;> simp [Prod.ext_iff, hxy, hab, eq_comm]
   ext x y
-  rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Matrix.sum_apply]
-  calc ∑ i : Fin d, (U i * Z * (U i)ᴴ) x y
-      = ∑ i : Fin d, ∑ j : Fin D, ∑ k : Fin D, U i x k * Z k j * star (U i y j) := by
-        simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
-    _ = ∑ j : Fin D, ∑ k : Fin D, Z k j * ∑ i : Fin d, U i x k * star (U i y j) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        simpa only [mul_comm, mul_left_comm, mul_assoc] using
-          Fintype.sum_mul_mul_eq_mul_sum_mul (Z k j)
-            (fun i => U i x k) (fun i => star (U i y j))
-    _ = ∑ j : Fin D, ∑ k : Fin D, Z k j * (if x = y ∧ k = j then 1 else 0) := by
-        simp_rw [inner]
-    _ = Matrix.trace Z * (if x = y then 1 else 0) := by
-        by_cases hxy : x = y
-        · rw [ite_eq_left hxy, mul_one]
-          have hcond : ∀ k j : Fin D,
-              (if x = y ∧ k = j then (1 : ℂ) else 0) = if k = j then 1 else 0 :=
-            fun k j => by by_cases hkj : k = j <;> simp [hxy, hkj]
-          simp_rw [hcond, mul_ite, mul_one, mul_zero]
-          rw [Matrix.trace]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Matrix.diag_apply]
-          exact Fintype.sum_ite_eq' j (fun k => Z k j)
-        · rw [ite_eq_right hxy, mul_zero]
-          refine Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun k _ => ?_
-          rw [ite_eq_right (fun h => hxy h.1), mul_zero]
+  have h (j k : Fin D) : ∑ i, U i x k * Z k j * star (U i y j) =
+      if (y, j) = (x, k) then Z k j else 0 := by
+    rw [← mul_boole, ← hU (y, j) (x, k), Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin d))), h]
+  simp [Prod.ext_iff, ite_and, Matrix.trace, Matrix.one_apply, eq_comm]
 
 /-- **Backward direction of the structural characterization of pure-state
 renormalization fixed points** (arXiv:1606.00608, Theorem charact-MPS,

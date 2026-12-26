@@ -7,6 +7,13 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSampleOnceTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.BalancedRegionalEnergy
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Sample-once interleaved `D s²` output: polynomial bond, energy, and printed refinement steps
@@ -22,9 +29,7 @@ Closes three quantitative output items on top of the physical sample-once interl
    leaves, and literal raw soft-compression updates from the same families on every listed long
    node.
 2. **Uniform polynomial `C * Z ^ k` output bond with universal `C_deg * U₀ ^ 10 / g ^ 2` scaling**
-   (`exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`,
-   `exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants`,
-   `exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob`): at fixed `q`
+   (`exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`): at fixed `q`
    and `gamma > 0`, one pair `(C, k_poly)` with `log (max C 1)` and `k_poly` bounded by
    `C_deg * (1 + log (max q 50) + log (1 / g)) ^ 10 / g ^ 2` controls `D`, `s`, `M`, and `Bout`
    polynomially in `Z_beta = (L + 1) * (r + 1) * (1 + 1 / eta) * (2 + sqrt (1 / beta))` for all
@@ -33,7 +38,8 @@ Closes three quantitative output items on top of the physical sample-once interl
 3. **Literal printed final-refinement iteration count**
    (`exists_physical_dg_sampleOnce_printed_step_closeness`): for every `0 < delta ≤ 1 / 2`,
    `⌊10 * ‖H‖ / gamma * log (1 / delta)⌋₊` steps of `I - ‖H‖⁻¹ • H` and collective trimming on the
-   root of every successful sample-once tree reach `delta`-closeness (and `delta`-viability) to `G`
+   root of every successful sample-once tree, begun at single sites or at blocks of at most
+   `4 * ell` sites, reach `delta`-closeness (and `delta`-viability) to `G`
    with `finrank ≤ M ≤ D * s ^ 2` and uniform polynomial open-MPS bond.
 
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1628–1640, Figure `fig:merge-prime`,
@@ -49,8 +55,9 @@ raw-filter gain for final refinement; Ritz extraction at error `eta / 2` uses
 `docs/paper-gaps/alvv16_soft_regional_energy_centering.tex`, and
 `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 
-**Scope restriction (block leaves, hard-clipped families, capped gap, and running time):** Leaves
-are full blocks of length at most `4 * ell`, families act through the hard-clipped Hamiltonian
+**Scope restriction (block leaves for the energies, hard-clipped families, capped gap, and running
+time):** Items 1 and 2 keep the full space on leaves of at most `4 * ell` sites, while item 3
+allows every leaf width from `1` to `4 * ell`; families act through the hard-clipped Hamiltonian
 rather than soft-truncated Generate, quantitative bounds use `g = min gamma 1` and depend on `beta`
 through `w = 1 + log r + log (1 / beta)`, and no algorithmic running time or measurable Ritz-basis
 selection is asserted. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
@@ -109,6 +116,38 @@ theorem sampleOnce_soft_regional_filter_precision_bounds (Dinner s : ℕ)
     (div_le_div_of_nonneg_right (pow_le_pow_left₀ ha0.le ha 2) (by norm_num)).trans htauSmall,
     by dsimp only [Delta]; rw [hDcast]; norm_num; positivity, hloss⟩
 
+/-- The sample-once tree of the families `F` with random choices `seed` carries one recursive
+assignment `estimate` of regional energies: a one-sided lower estimate of width `49 / 16` on
+`[0, L)` and on every interval of the merge list, exact attained minima on leaves of at most
+`4 * ell` sites, and at every node the raw soft-compression update of its children by the same
+family on collars of width `ell`. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1631
+and 1807. -/
+abbrev HasSampleOnceEnergyEstimate {L q ell : ℕ} (hq : 0 < q) (hwidth : 1 ≤ 4 * ell)
+    (Φ : ManyBody.BondInteraction L q) (N : LongIntervalIndex L (4 * ell) → ℕ)
+    (F : ∀ J : LongIntervalIndex L (4 * ell),
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (k s : ℕ) (xi : ℝ) (seed : IntervalSamplingChoices L q) : Prop :=
+  ∃ estimate : ℕ → ℕ → ℝ,
+    ALVV.IsRegionalLowerEnergyEstimate Φ 0 L (49 / 16) (estimate 0 L) ∧
+    (L - 0 ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ 0 L 0 (estimate 0 L)) ∧
+    ∀ J : LongIntervalIndex L (4 * ell),
+      J.val ∈ balancedIntervalMergeList (4 * ell) hwidth 0 L →
+      let l := J.val.1; let r := J.val.2; let mid := l + (r - l) / 2
+      let hpk : l ≤ mid := Nat.le_add_right l ((r - l) / 2)
+      let hkr : mid ≤ r :=
+        (Nat.add_le_add_left (Nat.div_le_self (r - l) 2) l).trans_eq
+          (Nat.add_sub_of_le J.property.1)
+      ALVV.IsRegionalLowerEnergyEstimate Φ l r (49 / 16) (estimate l r) ∧
+      (mid - l ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ l mid 0 (estimate l mid)) ∧
+      (r - mid ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ mid r 0 (estimate mid r)) ∧
+      ALVV.IsSoftWordNodeEnergyRealization (u := l + ell) (v := r - ell) hq hpk hkr Φ (F J)
+        (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
+          (4 * ell) hwidth l mid)
+        (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
+          (4 * ell) hwidth mid r)
+        (estimate l mid) (estimate mid r) (estimate l r)
+
 /-- On every successful seed in `canonicalSampleOnceTreeGood`, the same calibrated physical
 families and clipped targets construct one simultaneous recursive energy function
 `estimate : ℕ → ℕ → ℝ` with one-sided error at most `49 / 16` at `[0, L)`, exact attained minima
@@ -146,25 +185,7 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
               (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)) →
     ∀ (xi : ℝ) (seed : IntervalSamplingChoices L q),
       seed ∈ canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200 : ℝ) →
-    ∃ estimate : ℕ → ℕ → ℝ,
-      ALVV.IsRegionalLowerEnergyEstimate Φ 0 L (49 / 16) (estimate 0 L) ∧
-      (L - 0 ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ 0 L 0 (estimate 0 L)) ∧
-      ∀ J : LongIntervalIndex L (4 * ell),
-        J.val ∈ balancedIntervalMergeList (4 * ell) hwidth 0 L →
-        let l := J.val.1; let r := J.val.2; let mid := l + (r - l) / 2
-        let hpk : l ≤ mid := Nat.le_add_right l ((r - l) / 2)
-        let hkr : mid ≤ r :=
-          (Nat.add_le_add_left (Nat.div_le_self (r - l) 2) l).trans_eq
-            (Nat.add_sub_of_le J.property.1)
-        ALVV.IsRegionalLowerEnergyEstimate Φ l r (49 / 16) (estimate l r) ∧
-        (mid - l ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ l mid 0 (estimate l mid)) ∧
-        (r - mid ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ mid r 0 (estimate mid r)) ∧
-        ALVV.IsSoftWordNodeEnergyRealization (u := l + ell) (v := r - ell) hq hpk hkr Φ (F J)
-          (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-            (4 * ell) hwidth l mid)
-          (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-            (4 * ell) hwidth mid r)
-          (estimate l mid) (estimate mid r) (estimate l r) := by
+    HasSampleOnceEnergyEstimate hq hwidth Φ N F k s xi seed := by
   classical
   intro H hH hmu hgap G D tau Delta htargets xi seed hgood
   let : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
@@ -230,7 +251,7 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
   exact ALVV.exists_soft_word_node_energy_update_of_precision hq (by omega : l ≤ l + ell)
     (by omega : l + ell ≤ r - ell) (Nat.sub_le _ _) J.property.2.1
     (by omega : l + ell - l ≤ 2 * ell) (by omega : r - (r - ell) ≤ 2 * ell)
-    hell hDinner hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J)
+    hell hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J)
     (by with_reducible exact hdimMin) (by with_reducible exact hGTMin)
     (by with_reducible exact hone) mid hpk hkr
     (balancedIntervalSpace operation (4 * ell) hwidth l mid)
@@ -240,20 +261,6 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
 end SampleOnceEnergy
 
 section SampleOnceUnifiedOutput
-
-private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    {mu : ℝ} (hmu : mu ∈ spectrum ℝ Φ.hamiltonian) :
-    0 ≤ mu ∧ ‖Φ.hamiltonian‖ - mu ≤ (L : ℝ) + 1 := by
-  have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
-    (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
-  have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-    simpa only [ManyBody.Interaction.hamiltonian, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, mul_one] using
-      norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
-        (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
-  have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
-  exact ⟨hmu0, by linarith only [hnorm, hmu0, hlen]⟩
 
 /-- **Unified sample-once interleaved `D s²` theorem with energy estimation, Ritz extraction, and
 uniform polynomial MPS bond.** For any nearest-neighbour chain satisfying Assumption (DG) and any
@@ -266,7 +273,8 @@ one pair `(C, k_poly)` with both `log (max C 1)` and `k_poly` bounded by
 `Z = (L + 1) * (r + 1) * (1 + 1 / eta)` whenever `(L + 1)⁻¹ ^ 2 ≤ beta`. On the Borel event `Good`
 (failure `≤ (L - 1) * beta`), every seed simultaneously carries a recursive same-family regional
 energy function, a `3 / 200`-close native root with bond `Bout`, and an `r`-dimensional Ritz space
-from literal final refinement that is mutually `eta / 2`-close to `G` with bond `Bout`.
+from literal final refinement that is mutually `eta / 2`-close to `G` with bond `Bout`. For
+`L ≥ 2` and `beta = 1 / L ^ 2` the success probability is strictly greater than `1 - 1 / L`.
 Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1628–1640, Figure `fig:merge-prime`,
 lines 1664–1673, and Theorem `t:alg1`, lines 1777–1817. -/
 theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
@@ -338,26 +346,12 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
         1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ≤ intervalSamplingMeasure L q Good ∧
         (Bout : ℝ) ≤ C * Zbeta ^ kPoly ∧
         (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta → (Bout : ℝ) ≤ C * Z ^ kPoly) ∧
+        (2 ≤ L → beta = 1 / (L : ℝ) ^ 2 →
+          intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+          1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
+          1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good) ∧
       ∀ seed ∈ Good,
-        (∃ estimate : ℕ → ℕ → ℝ,
-          ALVV.IsRegionalLowerEnergyEstimate Φ 0 L (49 / 16) (estimate 0 L) ∧
-          (L - 0 ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ 0 L 0 (estimate 0 L)) ∧
-          ∀ J : LongIntervalIndex L (4 * ell),
-            J.val ∈ balancedIntervalMergeList (4 * ell) hwidth 0 L →
-            let l := J.val.1; let r := J.val.2; let mid := l + (r - l) / 2
-            let hpk : l ≤ mid := Nat.le_add_right l ((r - l) / 2)
-            let hkr : mid ≤ r :=
-              (Nat.add_le_add_left (Nat.div_le_self (r - l) 2) l).trans_eq
-                (Nat.add_sub_of_le J.property.1)
-            ALVV.IsRegionalLowerEnergyEstimate Φ l r (49 / 16) (estimate l r) ∧
-            (mid - l ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ l mid 0 (estimate l mid)) ∧
-            (r - mid ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ mid r 0 (estimate mid r)) ∧
-            ALVV.IsSoftWordNodeEnergyRealization (u := l + ell) (v := r - ell) hq hpk hkr Φ (F J)
-              (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-                (4 * ell) hwidth l mid)
-              (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-                (4 * ell) hwidth mid r)
-              (estimate l mid) (estimate mid r) (estimate l r)) ∧
+        HasSampleOnceEnergyEstimate hq hwidth Φ N F k s xi seed ∧
         let S0 := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
           (4 * ell) hwidth 0 L
         let W0 := nativeFullIntervalSpace L q S0
@@ -383,7 +377,7 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
   intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta hbeta hbeta1
     G rG g m w v ell D s k M a tau Z0 Z0beta
-  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, T, N, F, hN, htargets, hxiAll⟩ :=
+  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidths⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
   replace hell : 21 ≤ ell := by with_reducible exact hell
@@ -399,7 +393,7 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   obtain ⟨_, hA, hc, hc1, _⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
-  obtain ⟨_, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
+  obtain ⟨_, hAL⟩ := nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu
   obtain ⟨⟨hDpoly, hSpoly, hMpoly⟩, hRegA0, hBoutPoly⟩ :=
     hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
       (by with_reducible exact hlogD) (by with_reducible exact hsUpper)
@@ -407,13 +401,13 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   intro u bref
   with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
+  have hwidth : 1 ≤ 4 * ell := Nat.mul_pos (by decide) hell1
+  obtain ⟨T, N, F, hN, htargets, hxiAll⟩ := by with_reducible exact hwidths _ hwidth le_rfl
+  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
   have hDinner2 : 2 ≤ (m * ell ^ 2) ^ (22 * ell) := by
-    have hbase : 1 < m * ell ^ 2 := by
-      have hm50 : 50 ≤ m := Nat.le_max_right q 50
-      have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell hell1
-      nlinarith only [hm50, hsq]
+    have hbase : 1 < m * ell ^ 2 := ((by decide : 1 < 50).trans_le (Nat.le_max_right q 50)).trans_le
+      (Nat.le_mul_of_pos_right m (pow_pos hell1 2))
     exact Nat.one_lt_pow (Nat.mul_ne_zero (by decide) (Nat.ne_of_gt hell1)) hbase
   have henergy := exists_sampleOnce_root_energy_of_calibrated_words
     (L := L) (q := q) (ell := ell) (Dinner := (m * ell ^ 2) ^ (22 * ell)) (s := s) (k := k)
@@ -446,7 +440,10 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   have hBP := hBoutPoly Btree hBtree (by with_reducible exact hlogBtree) eta rho heta
     (by with_reducible exact le_rfl) hrhoParam.2.2.2.1.le Bfinal hB.1
     (by with_reducible exact hlogBfinal)
-  with_reducible refine ⟨hx.2.1, hx.2.2.1, hx.2.2.2, hBP.1, hBP.2, ?_⟩
+  with_reducible refine ⟨hx.2.1, hx.2.2.1, hx.2.2.2, hBP.1, hBP.2, fun hL hbetaL ↦ ?_, ?_⟩
+  · have hP := ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q)
+      hL hx.2.1 (hbetaL ▸ hx.2.2.1)
+    with_reducible exact ⟨hP.1, hP.2.2.1, hP.2.2.2⟩
   intro seed hseed
   have hrootProfile := hprofile seed 0 L (Nat.zero_le L) le_rfl
   have hseed1 := hseed.1
@@ -454,7 +451,8 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   have hDN : 1 ≤ Dcommon * Nfinal := by
     have hrho0 : 0 < rho := hrhoParam.2.2.1
     have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
-    have hNf : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr (by positivity)
+    have hNf : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr
+      (div_pos (mul_pos (by norm_num) (pow_pos hD0 12)) (mul_pos hrhoParam.1 hrho0))
     simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
   have hE := henergy xi seed (by with_reducible exact hseed)
   have hrootSpan : IsIntervalSpanWithRankBound L q 0 L M xi
@@ -468,217 +466,6 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   have hterm := hterminal M _ (by with_reducible exact hrootDim)
     (by with_reducible exact hcloseRoot)
   with_reducible exact ⟨hE, hcloseRoot, hMPS0, hterm⟩
-
-/-- **Compact uniform polynomial bound for the sample-once interleaved `D s²` Ritz output.**
-Packages the uniform polynomial parameter bounds (`D, s, M`) and all-span open-MPS bond `Bout`
-with universal `C_deg * (1 + log (max q 50) + log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2`
-control on both `log (max C 1)` and `k_poly`, and existentially quantifies a Borel event `Good`
-with failure probability at most `(L - 1) * beta` together with a per-sample `r`-dimensional
-open-MPS subspace `R` mutually `eta / 2`-close to `G` (extracted from the canonical sample-once
-tree and its per-sample Ritz subspace in
-`exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`).
-Supporting ALVV, arXiv:1602.08828v2, Figure `fig:merge-prime`, lines 1664–1673, and Theorem
-`t:alg1`, lines 1777–1817. -/
-theorem exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants :
-    ∃ Cdeg : ℝ, 0 < Cdeg ∧ ∀ (q : ℕ) (gamma : ℝ), 0 < gamma →
-    ∃ C : ℝ, 0 < C ∧
-      Real.log (max C 1) ≤ Cdeg *
-        (1 + Real.log (max q 50 : ℕ) + Real.log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
-    ∃ kPoly : ℕ, (kPoly : ℝ) ≤ Cdeg *
-        (1 + Real.log (max q 50 : ℕ) + Real.log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
-    ∀ (L : ℕ) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
-      (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu : ℝ),
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
-    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) → ∀ beta : ℝ, 0 < beta → beta < 1 →
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    let rG := Module.finrank ℂ G
-    let Z0 := ((L : ℝ) + 1) * ((rG : ℝ) + 1)
-    let Z0beta := Z0 * (2 + Real.sqrt (1 / beta))
-    ∃ (D s M : ℕ), 4 ≤ D ∧ 2 ≤ s ∧ M ≤ D * s ^ 2 ∧
-      (D : ℝ) ≤ C * Z0beta ^ kPoly ∧ (s : ℝ) ≤ C * Z0beta ^ kPoly ∧
-      (M : ℝ) ≤ C * Z0beta ^ kPoly ∧
-      (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta →
-        (D : ℝ) ≤ C * Z0 ^ kPoly ∧ (s : ℝ) ≤ C * Z0 ^ kPoly ∧ (M : ℝ) ≤ C * Z0 ^ kPoly) ∧
-    ∀ eta : ℝ, 0 < eta →
-      let Z := Z0 * (1 + 1 / eta)
-      let Zbeta := Z * (2 + Real.sqrt (1 / beta))
-      ∃ (Bout : ℕ) (Good : Set (IntervalSamplingChoices L q)),
-        (Bout : ℝ) ≤ C * Zbeta ^ kPoly ∧
-        (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta → (Bout : ℝ) ≤ C * Z ^ kPoly) ∧
-        MeasurableSet Good ∧
-        intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
-        1 - ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ≤ intervalSamplingMeasure L q Good ∧
-        ∀ _seed ∈ Good, ∃ R : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)),
-          Module.finrank ℂ R = rG ∧ Submodule.IsCloseTo (eta / 2) G R ∧
-          Submodule.IsCloseTo (eta / 2) R G ∧ ∀ z ∈ R, IsOpenMPS L q Bout (fun x ↦ z x) := by
-  obtain ⟨_, _, _, _, Cdeg, _, _, _, _, hCdeg, hmain⟩ :=
-    exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy
-  refine ⟨Cdeg, hCdeg, ?_⟩
-  intro q gamma hgamma
-  obtain ⟨C, hC, hlogC, kPoly, hkPoly, hmain⟩ := hmain q gamma hgamma
-  refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
-  intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta hbeta hbeta1 G rG Z0 Z0beta
-  obtain ⟨⟨_, hD4, hs2, _, hMle, hDpoly, hSpoly, hMpoly, hRegA0⟩, hrest1⟩ :=
-    hmain L Φ h0 h1 mu nu hmu hnu hmunu hgap beta hbeta hbeta1
-  obtain ⟨_, _, _, hrest2⟩ := hrest1
-  obtain ⟨_, _, _, _, _, _, hacc⟩ := hrest2
-  with_reducible refine ⟨_, _, _, hD4, hs2, hMle, hDpoly, hSpoly, hMpoly, hRegA0, ?_⟩
-  intro eta heta Z Zbeta
-  obtain ⟨_, _, _, hacc2⟩ := hacc eta heta
-  obtain ⟨_, _, _, hacc3⟩ := hacc2
-  obtain ⟨hGood, hCompl, hSucc, hBoutBeta, hBoutRegA, hSeeds⟩ := hacc3
-  with_reducible refine ⟨_, _, hBoutBeta, hBoutRegA, hGood, hCompl, hSucc, ?_⟩
-  intro seed hseed
-  obtain ⟨_, _, _, _, _, _, _, hdimR, hGR, hRG, hMPS⟩ := hSeeds seed hseed
-  with_reducible exact ⟨_, hdimR, hGR, hRG, hMPS⟩
-
-/-- **Flagship high-probability sample-once interleaved `D s²` theorem at `beta = 1 / L ^ 2`
-(`L ≥ 2`).** Specializes `exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`
-to `beta = 1 / L ^ 2`, giving strict overall success probability `> 1 - 1 / L`, unconditional
-`M = D ^ k * s ≤ D * s ^ 2` node profiles, same-family recursive regional energy estimation on
-every successful seed, literal final refinement and mutual `eta / 2`-close `r`-dimensional Ritz
-extraction, and exact uniform polynomial MPS bond
-`Bout ≤ C * ((L + 1) * (r + 1) * (1 + 1 / eta)) ^ k_poly` with universal `C_deg * U₀ ^ 10 / g ^ 2`
-control on both `log (max C 1)` and `k_poly`. Supporting ALVV, arXiv:1602.08828v2, Figure
-`fig:algo1`, lines 1628–1640, Figure `fig:merge-prime`, lines 1664–1673, and Theorem `t:alg1`,
-lines 1777–1817. -/
-theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob :
-    ∃ Ctail Cscale Ktree Kfinal Cdeg : ℝ,
-    21 ≤ Ctail ∧ 21 ≤ Cscale ∧ 0 < Ktree ∧ 0 < Kfinal ∧ 0 < Cdeg ∧
-    ∀ (q : ℕ) (gamma : ℝ), 0 < gamma →
-    ∃ C : ℝ, 0 < C ∧
-      Real.log (max C 1) ≤ Cdeg *
-        (1 + Real.log (max q 50 : ℕ) + Real.log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
-    ∃ kPoly : ℕ, (kPoly : ℝ) ≤ Cdeg *
-        (1 + Real.log (max q 50 : ℕ) + Real.log (1 / min gamma 1)) ^ 10 / (min gamma 1) ^ 2 ∧
-    ∀ (L : ℕ), 2 ≤ L →
-    ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
-      (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu : ℝ),
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
-    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
-    let beta : ℝ := 1 / (L : ℝ) ^ 2
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    let rG := Module.finrank ℂ G; let g := min gamma 1; let m := max q 50
-    let w := 1 + Real.log (rG : ℝ) + Real.log (1 / beta)
-    let v := 1 + Real.log (m : ℝ) + Real.log (1 / g) + Real.log (1 + w)
-    let ell := Nat.ceil (Cscale * (v ^ 6 / g + Real.sqrt w * v ^ 3 / Real.sqrt g))
-    let D := ((m * ell ^ 2) ^ (22 * ell)) ^ 2; let s := Entropy.uniformMergeSampleSize D rG beta
-    let k := Nat.clog D s; let M := D ^ k * s
-    let a := 3 / (32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3); let tau := a ^ 2 / 1048576
-    let Z0 := ((L : ℝ) + 1) * ((rG : ℝ) + 1)
-    (21 ≤ ell ∧ 4 ≤ D ∧ 2 ≤ s ∧ 1 ≤ k ∧ M ≤ D * s ^ 2 ∧
-      (D : ℝ) ≤ C * Z0 ^ kPoly ∧ (s : ℝ) ≤ C * Z0 ^ kPoly ∧ (M : ℝ) ≤ C * Z0 ^ kPoly) ∧
-    let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-    let bref := 16 + Real.log (1 / g) + Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / tau)
-    ∃ Btree : ℕ, 1 ≤ Btree ∧ Real.log (Btree : ℝ) ≤
-      Ktree * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
-        (1 + Real.log bref) ∧
-    let Dref := rG ^ 2 * Btree; let xiMax := a / (256 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-    0 < xiMax ∧ ∃ hwidth : 1 ≤ 4 * ell, ∃ hq : 0 < q,
-      ∃ (N : LongIntervalIndex L (4 * ell) → ℕ)
-        (F : ∀ J : LongIntervalIndex L (4 * ell),
-          Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-            EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
-      (∀ J, N J ≤ D) ∧
-      let Dtree := Dref * Nat.ceil (1 / a); let A := ‖H‖ - mu; let c := gamma / A
-      let Kraw := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (1 - ‖H‖⁻¹ • H)
-      ∀ eta : ℝ, 0 < eta → let rho := eta * gamma / (2 * A + eta * gamma)
-      let n := Nat.ceil (4 / c * Real.log (1 / rho)) + 1; let epsilonFinal := c ^ 2 * rho / 32768
-      let bfinal := 16 + Real.log (1 / g) +
-        Real.log (32 * (rG : ℝ) * ((L : ℝ) + 1) / epsilonFinal)
-      ∃ Bfinal : ℕ, 1 ≤ Bfinal ∧ Real.log (Bfinal : ℝ) ≤
-        Kfinal * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bfinal ^ (3 / 4 : ℝ) * u) *
-          (1 + Real.log bfinal) ∧
-      let b := rG ^ 2 * Bfinal; let Dcommon := max Dtree b
-      let Nfinal := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rho))
-      let xi := 1 / (1000 * ((Dcommon * Nfinal : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
-      0 < xi ∧ xi ≤ xiMax ∧
-      (∀ (seed : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
-        let S := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth p r
-        Module.finrank ℂ S ≤ M ∧ IsIntervalSpanWithRankBound L q p r M xi S) ∧
-      let Good := canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
-      let Bout : ℕ := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2
-      MeasurableSet Good ∧
-        intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-        1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-        1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-        (Bout : ℝ) ≤ C * (Z0 * (1 + 1 / eta)) ^ kPoly ∧
-      ∀ seed ∈ Good,
-        (∃ estimate : ℕ → ℕ → ℝ,
-          ALVV.IsRegionalLowerEnergyEstimate Φ 0 L (49 / 16) (estimate 0 L) ∧
-          (L - 0 ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ 0 L 0 (estimate 0 L)) ∧
-          ∀ J : LongIntervalIndex L (4 * ell),
-            J.val ∈ balancedIntervalMergeList (4 * ell) hwidth 0 L →
-            let l := J.val.1; let r := J.val.2; let mid := l + (r - l) / 2
-            let hpk : l ≤ mid := Nat.le_add_right l ((r - l) / 2)
-            let hkr : mid ≤ r :=
-              (Nat.add_le_add_left (Nat.div_le_self (r - l) 2) l).trans_eq
-                (Nat.add_sub_of_le J.property.1)
-            ALVV.IsRegionalLowerEnergyEstimate Φ l r (49 / 16) (estimate l r) ∧
-            (mid - l ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ l mid 0 (estimate l mid)) ∧
-            (r - mid ≤ 4 * ell → ALVV.IsRegionalLowerEnergyEstimate Φ mid r 0 (estimate mid r)) ∧
-            ALVV.IsSoftWordNodeEnergyRealization (u := l + ell) (v := r - ell) hq hpk hkr Φ (F J)
-              (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-                (4 * ell) hwidth l mid)
-              (balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-                (4 * ell) hwidth mid r)
-              (estimate l mid) (estimate mid r) (estimate l r)) ∧
-        let S0 := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth 0 L
-        let W0 := nativeFullIntervalSpace L q S0
-        Submodule.IsCloseTo (3 / 200 : ℝ) W0 G ∧
-          (∀ z ∈ W0, IsOpenMPS L q Bout (fun x ↦ z x)) ∧
-          let S := fullIntervalFilterTrimIterate L q Kraw xi S0 n
-          let W := nativeFullIntervalSpace L q S
-          let R := W.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) rG
-          0 < n ∧ Submodule.IsCloseTo rho W G ∧ Module.finrank ℂ S ≤ M ∧
-          R ≤ W ∧ Module.finrank ℂ R = rG ∧
-          Submodule.IsCloseTo (eta / 2) G R ∧ Submodule.IsCloseTo (eta / 2) R G ∧
-          ∀ z ∈ R, IsOpenMPS L q Bout (fun x ↦ z x) := by
-  obtain ⟨Ctail, Cscale, Ktree, Kfinal, Cdeg, hCtail, hCscale, hKtree, hKfinal, hCdeg, hmain⟩ :=
-    exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy
-  refine ⟨Ctail, Cscale, Ktree, Kfinal, Cdeg, hCtail, hCscale, hKtree, hKfinal, hCdeg, ?_⟩
-  intro q gamma hgamma
-  obtain ⟨C, hC, hlogC, kPoly, hkPoly, hmain⟩ := hmain q gamma hgamma
-  refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
-  intro L hL Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta G rG g m w v ell D s k M a tau Z0
-  have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
-  have hbeta0 : 0 < beta := by dsimp only [beta]; positivity
-  have hbeta1 : beta < 1 := by
-    dsimp only [beta]; exact (div_lt_one (by positivity)).mpr (by nlinarith only [hLR])
-  have hreg : ((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta := by
-    dsimp only [beta]; rw [one_div, inv_pow]
-    exact inv_anti₀ (by positivity) (by nlinarith only [hLR])
-  obtain ⟨⟨hell, hD4, hs2, hk1, hMle, _, _, _, hRegA0⟩, hrest1⟩ :=
-    hmain L Φ h0 h1 mu nu hmu hnu hmunu hgap beta hbeta0 hbeta1
-  obtain ⟨hDpoly, hSpoly, hMpoly⟩ := hRegA0 hreg
-  with_reducible refine ⟨⟨hell, hD4, hs2, hk1, hMle, hDpoly, hSpoly, hMpoly⟩, ?_⟩
-  intro u bref
-  obtain ⟨Btree, hBtree, hlogBtree, hrest2⟩ := hrest1
-  with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
-  intro Dref xiMax
-  obtain ⟨hxiMax, hwidth, hq, N, F, hN, hacc⟩ := hrest2
-  with_reducible refine ⟨hxiMax, hwidth, hq, N, F, hN, ?_⟩
-  intro Dtree A c Kraw eta heta rho n epsilonFinal bfinal
-  refine (hacc eta heta).elim fun Bfinal hB ↦ ?_
-  with_reducible refine ⟨Bfinal, hB.1, hB.2.1, ?_⟩
-  intro b Dcommon Nfinal xi
-  have hacc2 := hB.2.2
-  with_reducible refine ⟨hacc2.1, hacc2.2.1, hacc2.2.2.1, ?_⟩
-  intro Good Bout
-  have hacc3 := hacc2.2.2.2
-  have hGood := hacc3.1
-  have hP := ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL
-    hGood hacc3.2.1
-  with_reducible exact
-    ⟨hGood, hP.1, hP.2.2.1, hP.2.2.2, hacc3.2.2.2.2.1 hreg, hacc3.2.2.2.2.2⟩
 
 end SampleOnceUnifiedOutput
 
@@ -725,9 +512,9 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
       Ktree * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
         (1 + Real.log bref) ∧
     let Dref := rG ^ 2 * Btree; let xiMax := a / (256 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-    0 < xiMax ∧ ∃ hwidth : 1 ≤ 4 * ell,
-      ∃ (N : LongIntervalIndex L (4 * ell) → ℕ)
-        (F : ∀ J : LongIntervalIndex L (4 * ell),
+    0 < xiMax ∧ ∀ (width : ℕ) (hwidth : 1 ≤ width), width ≤ 4 * ell →
+      ∃ (N : LongIntervalIndex L width → ℕ)
+        (F : ∀ J : LongIntervalIndex L width,
           Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
             EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
       (∀ J, N J ≤ D) ∧
@@ -747,7 +534,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
       0 < xi ∧ xi ≤ xiMax ∧
       (∀ (seed : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
         let S := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth p r
+          width hwidth p r
         Module.finrank ℂ S ≤ M ∧ IsIntervalSpanWithRankBound L q p r M xi S) ∧
       let Good := canonicalSampleOnceTreeGood hwidth N F k s xi G (3 / 200)
       let Bout : ℕ := 1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2
@@ -760,7 +547,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
         (((L : ℝ) + 1)⁻¹ ^ 2 ≤ beta → (Bout : ℝ) ≤ C * Z ^ kPoly) ∧
       ∀ seed ∈ Good,
         let S0 := balancedIntervalSpace (canonicalSampleOnceOperation N F k s xi seed)
-          (4 * ell) hwidth 0 L
+          width hwidth 0 L
         let S := fullIntervalFilterTrimIterate L q Kraw xi S0 nPrinted
         let W := nativeFullIntervalSpace L q S
         0 < nPrinted ∧ Submodule.IsCloseTo delta W G ∧
@@ -781,7 +568,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   refine ⟨C, hC, hlogC, kPoly, hkPoly, ?_⟩
   intro L Φ h0 h1 mu nu H hH hmu hnu hmunu hgap beta hbeta hbeta1
     G rG g m w v ell D s k M a tau
-  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
+  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidths⟩ :=
     htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   rcases hSc with ⟨hell, hD4, hs2, hsUpper, hk1, hMle, ha, _, hlogD⟩
   replace hell : 21 ≤ ell := by with_reducible exact hell
@@ -795,7 +582,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   obtain ⟨_, hA, hc, hc1, _⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
-  obtain ⟨hmu0, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
+  obtain ⟨hmu0, hAL⟩ := nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu
   obtain ⟨_, _, hBoutPoly⟩ :=
     hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
       (by with_reducible exact hlogD) (by with_reducible exact hsUpper)
@@ -803,7 +590,9 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   intro u bref
   with_reducible refine ⟨Btree, hBtree, hlogBtree, ?_⟩
   intro Dref xiMax
-  with_reducible refine ⟨hxiMax, hwidth, N, F, hN, ?_⟩
+  with_reducible refine ⟨hxiMax, fun width hwidth hwidth4 ↦ ?_⟩
+  obtain ⟨N, F, hN, hxiAll⟩ := by with_reducible exact hwidths width hwidth hwidth4
+  with_reducible refine ⟨N, F, hN, ?_⟩
   intro Dtree A c Kraw delta hdelta0 hdeltaHalf nPrinted epsilonFinal bfinal
   have hDref : 1 ≤ Dref := Nat.mul_pos (pow_pos hrG 2) hBtree
   have hDtree : 1 ≤ Dtree := Nat.mul_pos hDref (Nat.one_le_ceil_iff.mpr (one_div_pos.mpr ha))

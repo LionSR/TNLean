@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Coordinate values of the endpoints of a torus edge
@@ -20,7 +21,7 @@ and of an up edge that do not wrap, and the criterion for the storage order of e
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -98,7 +99,7 @@ satisfy one of eight arithmetic alternatives: the two endpoints share a row and 
 differ by one in either orientation, or one of the two wraps the seam, that is steps from the last
 column to the zero column; and the transposed statement for a vertical step.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusEdge_val_cases (g : Edge (torusGraph width height)) :
     (g.val.1.2.val = g.val.2.2.val ∧
@@ -178,7 +179,7 @@ seam, where its endpoints are swapped. -/
 second endpoint is the cyclic right successor of the first.  For `2 < width` the two readings
 agree on both storage branches.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex` (the edge convention of the torus seam). -/
 theorem torusRightEdge_fst_eq_iff (hw : 2 < width) (q : TorusVertex width height) :
     (torusRightEdge q).val.1 = q ↔
@@ -214,7 +215,7 @@ theorem torusRightEdge_fst_eq_iff (hw : 2 < width) (q : TorusVertex width height
 endpoint is the cyclic upper successor of the first.  The vertical counterpart of
 `torusRightEdge_fst_eq_iff`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusUpEdge_fst_eq_iff (hh : 2 < height) (q : TorusVertex width height) :
     (torusUpEdge q).val.1 = q ↔

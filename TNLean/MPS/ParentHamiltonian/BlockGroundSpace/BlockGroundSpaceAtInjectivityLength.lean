@@ -5,26 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
-public import Mathlib.GroupTheory.OrderOfElement
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
-# Cyclic propagation of boundary intertwiners
-
-A boundary matrix which intertwines adjacent cyclic cuts commutes with every
-word extending once around the cycle. This is the algebraic propagation step
-of the periodic closure argument in the proof of Theorem 10 ("Uniqueness
-with TI and PBC") of PGVWC07, arXiv:quant-ph/0608197, lines 1272--1289. The
-proof of Theorem 12 invokes the same argument for several blocks (lines 1454--1455).
+# Periodic ground spaces of block-diagonal tensors
 
 ## Periodic closure from simultaneous block injectivity
 
@@ -53,33 +51,6 @@ simultaneous injectivity length need not equal an individual block's C1 length.
 @[expose] public section
 
 open MPTensor
-
-section
-
-namespace MPSTensor
-
-variable {α : Type*}
-
-/-- Propagating adjacent boundary intertwiners around one full cycle gives
-commutation with every matrix word of that length. -/
-theorem boundary_commutes_evalWord_of_cyclic_intertwining
-    {D N : ℕ} [NeZero N] (A : MPTensor α (Fin D))
-    (Y : Fin N → Matrix (Fin D) (Fin D) ℂ) (s : Fin N)
-    (hStep : ∀ i a, Y i * A a = A a * Y (s + i))
-    (ω : Fin N → α) (i : Fin N) :
-    Y i * Kraus.evalWord A (List.ofFn ω) =
-      Kraus.evalWord A (List.ofFn ω) * Y i := by
-  have hcycle : N • s = 0 := by simpa using (card_nsmul_eq_zero (x := s))
-  have hpath := boundary_witness_product_of_adjacent_overlaps
-    (A := A) (fun r : Fin (N + 1) ↦ Y (r.val • s + i)) ω ω
-    (fun r : Fin N ↦ by
-      simpa [succ_nsmul, add_assoc, add_comm, add_left_comm] using
-        hStep (r.val • s + i) (ω r))
-  simpa [hcycle] using hpath
-
-end MPSTensor
-
-end
 
 section
 
@@ -245,7 +216,7 @@ Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. The interacti
 \(S+1\) sites is that of the normal-tensor theorem at lines 2087--2094; the closure argument
 at lines 2078--2079 allows larger interactions. -/
 theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
-    [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
@@ -273,8 +244,8 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
     refine ⟨fun j ↦ (μ j) ^ N • Matrix.finSigmaDiagonalBlock X j, ?_⟩
     rw [← hX]
     exact BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock μ A N X
-  · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
-    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ (by omega) hLN
+  · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN]
+    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ hLN
 
 end MPSTensor
 
@@ -286,22 +257,21 @@ open scoped BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
 /-- The canonical periodic parent Hamiltonian has precisely the component
 MPS span as its kernel, including at the minimal ring length \(S+1\).
 Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
       bntMPSVectorSpan A N := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN]
   exact chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ hS hSpan hSL hLN
 
 /-- The ground-space spanning clause of arXiv:1606.00608, Definition 3.9, for a
@@ -312,8 +282,8 @@ theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleS
     (hμ : ∀ j, μ j ≠ 0) {S L : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hSL : S + 1 ≤ L) :
     HasParentHamiltonianGroundSpaceSpanning (toTensorFromBlocks (μ := μ) A) L A :=
-  fun _ hN ↦ ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
-    μ A hμ hS hSpan hSL hN.le
+  fun _ _ hN ↦
+    ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ hS hSpan hSL hN.le
 
 open scoped Matrix ComplexOrder in
 /-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks, each injective at
@@ -328,10 +298,9 @@ Source: arXiv:quant-ph/0608197, lines 1424--1456. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0)
-    {L₀ L N : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
+    {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     (hRange : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
@@ -346,19 +315,18 @@ Source: CPGSV21, arXiv:2011.12127, the parent-Hamiltonian definition at
 lines 1995--2007 and the block-injective conclusion at lines 2126--2129. -/
 theorem ker_sum_eq_bntMPSVectorSpan_of_wordTupleSpanTop
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N)
     (H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α))
     (hH : ∀ i, (H i).IsPositive)
-    (hker : haveI : NeZero N := ⟨by omega⟩; ∀ i, LinearMap.ker (H i) = LinearMap.ker
+    (hker : ∀ i, LinearMap.ker (H i) = LinearMap.ker
       (Matrix.toEuclideanLin ((parentRingInteraction (toTensorFromBlocks μ A) L N).term i))) :
     LinearMap.ker (∑ i, H i) = (bntMPSVectorSpan A N).map
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   have hEq : LinearMap.ker (∑ i, H i) = LinearMap.ker
       (Matrix.toEuclideanLin (parentRingInteraction (toTensorFromBlocks μ A) L N).hamiltonian) := by
-    rw [ManyBody.Interaction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
       WeightedPositiveKernel.ker_sum_eq_iInf (fun i ↦ Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_parentRingInteraction_term _ _ i))]
     simp only [hker]

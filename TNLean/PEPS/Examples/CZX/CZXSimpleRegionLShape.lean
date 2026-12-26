@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 
 /-!
 # Nonrectangular L-shape witness for the CZX PEPS simple-dual-boundary theorem
@@ -41,14 +43,11 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)]
+variable {width height : ℕ} [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The three-site L-shape `{(0, 0), (1, 0), (0, 1)}` on the discrete torus. -/
 def czxLShape : Finset (TorusVertex width height) :=
   {(0, 0), (1, 0), (0, 1)}
-
-private theorem zmod_zero_ne_one {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 1 := by
-  exact zero_ne_one
 
 private theorem zmod_zero_ne_two {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 2 := by
   intro h
@@ -80,9 +79,9 @@ theorem czxLShape_ne_torusArcRectangle (s : TorusVertex width height) (xLen yLen
   rw [← h] at h11
   simp only [czxLShape, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h11
   rcases h11 with ⟨hx, _⟩ | ⟨_, hy⟩ | ⟨hx, _⟩
-  · exact zmod_zero_ne_one hx.symm
-  · exact zmod_zero_ne_one hy.symm
-  · exact zmod_zero_ne_one hx.symm
+  · exact zero_ne_one hx.symm
+  · exact zero_ne_one hy.symm
+  · exact zero_ne_one hx.symm
 
 /-- The eight bonds that cross the boundary of the L-shaped region. -/
 def czxLShapeEdge : Fin 8 → Edge (torusGraph width height)
@@ -123,11 +122,11 @@ private theorem czxLShapeEdge_isBoundary (i : Fin 8) :
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (0, 1))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
-      by simp [czxLShape, zmod_zero_ne_one.symm]⟩
+      by simp [czxLShape, zero_ne_one.symm]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusUpEdge (1, 0))
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
-      by simp [czxLShape, zmod_zero_ne_one.symm]⟩
+      by simp [czxLShape, zero_ne_one.symm]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (1, 0))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
@@ -198,7 +197,6 @@ private theorem czxLShapeEdge_surjective
 private def czxLShapeCoord : Fin 8 → ℕ × ℕ :=
   ![(0, 0), (0, 1), (0, 2), (1, 2), (1, 1), (2, 1), (2, 0), (1, 0)]
 
-omit [NeZero width] [NeZero height] in
 private theorem czxLShapePlaquette_injective :
     Function.Injective (czxLShapePlaquette (width := width) (height := height)) := by
   have hcoord (i : Fin 8) : czxLShapePlaquette (width := width) (height := height) i =

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
 
 /-!
 # Uniform old-history tails and the split-counting margin
@@ -29,7 +29,6 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 @[expose] public section
 
-open Filter
 open scoped BigOperators
 
 namespace TNLean.PEPS.AreaLaw.Scan
@@ -97,19 +96,5 @@ theorem split_counting_scale_separation_of_threshold_le {Cr ell kappa mu : ℝ}
   have hmargin : 12 * ⌈(n : ℝ) ^ kappa⌉₊ ≤ ⌊(n : ℝ) ^ mu⌋₊ :=
     mul_ceil_rpow_le_floor_rpow (by omega) hkappa.le (by push_cast; linarith)
   exact ⟨hn, hr, hD, by omega, hL⟩
-
-/-- At fixed positive exponent gap, the literal rounded scales satisfy the
-stronger split-counting margin, as well as the existing status inequalities.
-Source: `08-scanner.tex`, lines 32–58 and 492–511. -/
-theorem eventually_split_counting_scale_separation {Cr ell kappa mu : ℝ}
-    (hCr : 0 ≤ Cr) (hkappa : 0 < kappa) (hkm : kappa < mu) :
-    ∀ᶠ n : ℕ in atTop,
-      let L := ⌊(n : ℝ) ^ (1 - ell)⌋₊
-      let m := ⌊(n : ℝ) ^ mu⌋₊
-      let D := ⌈(n : ℝ) ^ kappa⌉₊
-      let K := L / (8 * m)
-      2 ≤ n ∧ roundedLogRadius Cr n ≤ D ∧ 1 ≤ D ∧
-        4 * (D + 2 * roundedLogRadius Cr n) ≤ m ∧ 8 * K * m ≤ L :=
-  eventually_atTop.2 ⟨_, fun _ => split_counting_scale_separation_of_threshold_le hCr hkappa hkm⟩
 
 end TNLean.PEPS.AreaLaw.Scan

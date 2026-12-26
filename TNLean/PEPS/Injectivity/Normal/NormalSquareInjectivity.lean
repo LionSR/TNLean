@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.OverlapUnion
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import QICLean.ManyBody.Sites.Lattice.Square
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
 # Square-lattice region injectivity from the overlapping union lemma
@@ -25,7 +24,7 @@ family and applies it to the displayed regions `R` and `S`.
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, Lemma `injective_union` and Theorem 3, lines 1322--1443 of
+  Section 4, Lemma `injective_union` and Theorem 3, lines 1322--1443 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 
 ## Normal PEPS tensors on the torus with injective rectangles
@@ -44,7 +43,7 @@ can make every relevant local domain empty, so injectivity holds vacuously.  The
 ### References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, Lemma `injective_union` and
+  generating the same state*, arXiv:1804.04964, Section 4, Lemma `injective_union` and
   Theorem 3, lines 1322--1471 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -75,7 +74,7 @@ This is the finite iteration of the overlapping union lemma
 "repeatedly applying the union lemma" step used in the source proof, where the
 displayed regions are presented as unions of overlapping injective rectangles.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and the examples
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union` and the examples
 following it, lines 1322--1430 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_biUnion_overlap {ι : Type*}
     {s : Finset ι} (hs : s.Nonempty) (R : ι → Finset V)
@@ -111,7 +110,7 @@ This is the faithful square-lattice instance of the source claim that `R` is a
 union of smaller injective rectangles, with the union closure discharged by the
 overlapping union lemma rather than by single-vertex injectivity.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1430 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_normalSquareRegionR
     (h : NormalSquareLatticeRectangleInjectivityHypotheses
@@ -131,7 +130,7 @@ This is the faithful square-lattice instance of the source claim that `S` is a
 union of smaller injective rectangles, with the union closure discharged by the
 overlapping union lemma rather than by single-vertex injectivity.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1430 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_normalSquareRegionS
     (h : NormalSquareLatticeRectangleInjectivityHypotheses
@@ -154,7 +153,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- A normal PEPS tensor on the torus in the setting of Theorem 3: every contiguous `2 × 3`
@@ -164,7 +163,7 @@ the injective regions of the tensor.
 
 The field `bondDim_pos` is the nonzero virtual-space convention of the module docstring.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1453--1454 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1453--1454 of
 `Papers/1804.04964/paper_normal.tex` ("two normal 2D PEPS tensors such that every `2 × 3`
 and `3 × 2` region is injective"), with normality as defined at line 1318. -/
 structure IsNormalTorusRectanglePEPS (A : Tensor (torusGraph width height) d) : Prop

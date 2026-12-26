@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Examples.Cluster.ClusterReview
 public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.Transfer
 
 /-!
 # Physical string order in the cluster state
@@ -45,6 +48,20 @@ private lemma clusterTensorRMP_one_smul :
     clusterTensorRMP 1 = Complex.invSqrtTwo • !![0, 0; 1, -1] := by
   simp [clusterTensorRMP, Complex.invSqrtTwo, Complex.invSqrt, one_div]
 
+private lemma clusterLetterZero_conjTranspose :
+    (!![1, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = !![1, 0; 1, 0] := by
+  rw [Matrix.eta_fin_two (_ᴴ)]
+  simp
+
+private lemma clusterLetterOne_conjTranspose :
+    (!![0, 0; 1, -1] : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = !![0, 1; 0, -1] := by
+  rw [Matrix.eta_fin_two (_ᴴ)]
+  simp
+
+private lemma mul_invSqrtTwo_mul_invSqrtTwo (c : ℂ) :
+    c * Complex.invSqrtTwo * Complex.invSqrtTwo = c / 2 := by
+  rw [mul_assoc, Complex.invSqrtTwo_mul_self, div_eq_mul_inv]
+
 /-- The physical transfer map for the printed cluster tensor, in coordinates.
 Source: arXiv:0802.0447, Example 2 and display `EU`. -/
 lemma clusterTensorRMP_twistedTransferMap (p X : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -56,11 +73,11 @@ lemma clusterTensorRMP_twistedTransferMap (p X : Matrix (Fin 2) (Fin 2) ℂ) :
   simp only [twistedTransferMap_apply, Fin.sum_univ_two,
     clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    Complex.star_invSqrtTwo]
+    Complex.star_invSqrt, clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose,
+    mul_invSqrtTwo_mul_invSqrtTwo]
+  rw [Matrix.eta_fin_two X]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply,
-      Fin.sum_univ_two] <;> ring_nf <;> simp [Complex.invSqrtTwo_sq] <;> ring
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 /-- The printed cluster tensor is unital.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
@@ -77,11 +94,10 @@ theorem clusterTensorRMP_adjoint_fixes_maximallyMixed :
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two,
     clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,
     Matrix.conjTranspose_smul, Matrix.conjTranspose_conjTranspose,
-    Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.star_invSqrtTwo]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    ring_nf <;> simp [Complex.invSqrtTwo_sq]
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.star_invSqrt, Matrix.mul_one,
+    clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose]
+  rw [Complex.invSqrtTwo_mul_self, Matrix.one_fin_two]
+  norm_num
 
 /-- The stationary matrix `Λ = I/2` is strictly positive and has trace one,
 as required in arXiv:0802.0447, display `fixed` and the following paragraph. -/
@@ -96,26 +112,30 @@ theorem clusterTensorRMP_maximallyMixed_posDef_trace :
 Source: arXiv:0802.0447, Example 2. -/
 theorem clusterTensorRMP_twistedTransferMap_pauliY :
     twistedTransferMap clusterTensorRMP (-pauliX) (SpinCover.pauli 1) = SpinCover.pauli 1 := by
-  rw [clusterTensorRMP_twistedTransferMap]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [pauliX, SpinCover.pauli]
+  rw [clusterTensorRMP_twistedTransferMap, pauliX_literal, SpinCover.pauli_one]
+  norm_num
 
 /-- The physical twist `-σx` is implemented on the printed cluster tensor
 by the virtual Pauli matrix `σy`. Source: arXiv:0802.0447, Example 2. -/
 theorem clusterTensorRMP_pauliY_intertwine (i : Fin 2) :
     (∑ j : Fin 2, (-pauliX) i j • clusterTensorRMP j) * SpinCover.pauli 1 =
       SpinCover.pauli 1 * clusterTensorRMP i := by
-  fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    simp [clusterTensorRMP, pauliX, SpinCover.pauli, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  rw [pauliX_literal, SpinCover.pauli_one, Fin.sum_univ_two, clusterTensorRMP_zero_smul,
+    clusterTensorRMP_one_smul]
+  fin_cases i <;>
+    simp [clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul, funext_iff, mul_comm]
 
 /-- The one-site endpoint trace in Example 2 of arXiv:0802.0447 vanishes
 for every pair of physical indices, with normalized `Λ = 1/2`. -/
 theorem clusterTensorRMP_trace_pauliY_mul_letter_mul_conjTranspose (n j : Fin 2) :
     Matrix.trace (SpinCover.pauli 1 * ((1 / 2 : ℂ) • 1) *
       clusterTensorRMP n * (clusterTensorRMP j)ᴴ) = 0 := by
-  fin_cases n <;> fin_cases j <;>
-    simp [clusterTensorRMP, SpinCover.pauli, Matrix.trace, Fin.sum_univ_two,
-      Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply]
+  rw [SpinCover.pauli_one, Matrix.mul_smul, Matrix.mul_one]
+  revert n j
+  simp only [Fin.forall_fin_two, clusterTensorRMP_zero_smul, clusterTensorRMP_one_smul,
+    Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul,
+    clusterLetterZero_conjTranspose, clusterLetterOne_conjTranspose]
+  simp [Matrix.trace_fin_two]
 
 /-- Every one-site physical endpoint is killed by two applications of the twist.
 Source: arXiv:0802.0447, Example 2. -/
@@ -248,19 +268,20 @@ Source: arXiv:0802.0447, Example 2. -/
 lemma clusterBlockedRMP_twistedTransferMap_right :
     twistedTransferMap clusterBlockedRMP clusterStringRight 1 = -(SpinCover.pauli 1) := by
   refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
-  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli, pauliZ]
-  ring_nf
+  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap,
+    SpinCover.pauli_one, pauliZ, Matrix.one_fin_two]
+  norm_num
+  ring
 
 /-- The left two-site physical endpoint sends `σy` to `-1`.
 Source: arXiv:0802.0447, Example 2. -/
 lemma clusterBlockedRMP_twistedTransferMap_left :
     twistedTransferMap clusterBlockedRMP clusterStringLeft (SpinCover.pauli 1) = -1 := by
   refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
-  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli, pauliZ] <;> ring_nf <;> norm_num
+  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap,
+    SpinCover.pauli_one, pauliZ, Matrix.one_fin_two]
+  norm_num
+  constructor <;> linear_combination Complex.I_mul_I
 
 /-- The printed two-site endpoints give string correlator one for every middle
 length `N`. The endpoints each cover two sites, while `N` counts individual
@@ -319,10 +340,14 @@ theorem clusterBlockedRMP_hasPhysicalStringOrder :
     HasPhysicalStringOrder clusterBlockedRMP ((1 / 2 : ℂ) • 1) := by
   refine ⟨clusterStringTwist, clusterStringLeft, clusterStringRight, ?_, ?_,
     clusterBlockedRMP_hasPhysicalStringOrderWith⟩
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [clusterStringTwist, pauliX, Matrix.mul_apply,
-        Fin.sum_univ_four, Fin.divNat, Fin.modNat]
+  · have hX : -pauliX * (-pauliX)ᴴ = 1 := by
+      have h : pauliXᴴ = pauliX := by
+        rw [Matrix.eta_fin_two (_ᴴ), pauliX_literal]
+        simp
+      rw [Matrix.conjTranspose_neg, h, neg_mul_neg, pauliX_sq]
+    rw [clusterStringTwist_eq_blockKron, Matrix.conjTranspose_submatrix,
+      Matrix.conjTranspose_piKronecker, Matrix.submatrix_mul_equiv, Matrix.piKronecker_mul, hX,
+      Matrix.piKronecker_one, Matrix.submatrix_one_equiv]
   · intro c h
     have h03 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ => M 0 3) h
     norm_num [clusterStringTwist, pauliX, Fin.divNat, Fin.modNat] at h03

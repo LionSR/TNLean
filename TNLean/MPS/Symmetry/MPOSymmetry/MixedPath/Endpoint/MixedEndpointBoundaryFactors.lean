@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
-public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Rectangular boundary factors of the actual zero-parameter chain
@@ -82,18 +82,6 @@ def mixedEndpointFirstPhysicalIndex (D₁ : ℕ) (p : Fin (D₀ * D₀)) :
     Fin ((D₀ + D₁) * (D₀ + D₁)) :=
   mixedEndpointPhysicalIndex (.inl (finProdFinEquiv.symm p).1)
     (.inl (finProdFinEquiv.symm p).2)
-
-/-- The common physical encoding of two registers is injective. -/
-theorem mixedEndpointPhysicalIndex_eq_iff (a b a' b' : Fin D₀ ⊕ Fin D₁) :
-    mixedEndpointPhysicalIndex a b = mixedEndpointPhysicalIndex a' b' ↔ a = a' ∧ b = b' := by
-  simp only [mixedEndpointPhysicalIndex, Equiv.apply_eq_iff_eq, Prod.mk.injEq]
-
-/-- The inclusion of endpoint physical letters into the first diagonal sector is injective. -/
-theorem mixedEndpointFirstPhysicalIndex_injective :
-    Function.Injective (mixedEndpointFirstPhysicalIndex (D₀ := D₀) D₁) := by
-  intro p q hpq
-  have h := (mixedEndpointPhysicalIndex_eq_iff _ _ _ _).mp hpq
-  exact finProdFinEquiv.symm.injective (Prod.ext (Sum.inl.inj h.1) (Sum.inl.inj h.2))
 
 /-- The first rectangular letter: diagonal physical letters retain `A₀`,
 second-to-first letters are raw matrix units, and the second inner sector
@@ -265,72 +253,6 @@ theorem mixedEndpoint_insertedGroundSpaceMap_outerSpectators
       id_eq, Equiv.eq_symm_apply]
   rw [hfirst, hlast, Matrix.single_mul_mul_single, Matrix.trace_single_mul]
   simp
-
-end MPOSymmetry
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix BigOperators
-
-namespace MPSTensor
-namespace MPOSymmetry
-
-variable {D₀ D₁ : ℕ}
-
-/-- The invertible square physical coordinate change turns the diagonal
-first rectangular boundary letters into raw units. The other outer sector
-already consists of raw units and requires no change.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem inv_squarePhysicalCoordinates_firstBoundaryLetter
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (hA₀ : Kraus.IsInjective A₀)
-    (p : Fin (D₀ * D₀)) :
-    (∑ q : Fin (D₀ * D₀), (squarePhysicalCoordinates A₀)⁻¹ p q •
-      mixedEndpointFirstBoundaryLetter A₀
-        (.inl (finProdFinEquiv.symm q).1) (.inl (finProdFinEquiv.symm q).2)) =
-      (Matrix.single (.inl (finProdFinEquiv.symm p).1)
-        (finProdFinEquiv.symm p).2 1 : Matrix (Fin D₀ ⊕ Fin D₁) (Fin D₀) ℂ) := by
-  have h := congrArg (fun A : MPSTensor (D₀ * D₀) D₀ => A p)
-    (rotatePhysical_inv_squarePhysicalCoordinates A₀ hA₀)
-  ext i j
-  cases i with
-  | inl i =>
-      simpa only [rotatePhysical, mixedEndpointFirstBoundaryLetter, matrixUnitPhysicalTensor,
-        Matrix.sum_apply, Matrix.smul_apply, Matrix.fromRows_apply_inl, Prod.mk.eta,
-        Equiv.apply_symm_apply, Matrix.single_apply, Sum.inl.injEq] using
-        congrArg (fun M : Matrix (Fin D₀) (Fin D₀) ℂ => M i j) h
-  | inr i =>
-      simp only [mixedEndpointFirstBoundaryLetter, Matrix.sum_apply, Matrix.smul_apply,
-        Matrix.fromRows_apply_inr, Matrix.zero_apply, smul_zero, Finset.sum_const_zero,
-        Matrix.single_apply, Sum.inl_ne_inr, false_and, ite_false]
-
-/-- The same invertible physical coordinate change turns the diagonal
-last rectangular boundary letters into raw units. The exterior column
-remains a spectator throughout the change.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem inv_squarePhysicalCoordinates_lastBoundaryLetter
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (hA₀ : Kraus.IsInjective A₀)
-    (p : Fin (D₀ * D₀)) :
-    (∑ q : Fin (D₀ * D₀), (squarePhysicalCoordinates A₀)⁻¹ p q •
-      mixedEndpointLastBoundaryLetter A₀
-        (.inl (finProdFinEquiv.symm q).1) (.inl (finProdFinEquiv.symm q).2)) =
-      (Matrix.single (finProdFinEquiv.symm p).1
-        (.inl (finProdFinEquiv.symm p).2) 1 : Matrix (Fin D₀) (Fin D₀ ⊕ Fin D₁) ℂ) := by
-  have h := congrArg (fun A : MPSTensor (D₀ * D₀) D₀ => A p)
-    (rotatePhysical_inv_squarePhysicalCoordinates A₀ hA₀)
-  ext i j
-  cases j with
-  | inl j =>
-      simpa only [rotatePhysical, mixedEndpointLastBoundaryLetter, matrixUnitPhysicalTensor,
-        Matrix.sum_apply, Matrix.smul_apply, Matrix.fromCols_apply_inl, Prod.mk.eta,
-        Equiv.apply_symm_apply, Matrix.single_apply, Sum.inl.injEq] using
-        congrArg (fun M : Matrix (Fin D₀) (Fin D₀) ℂ => M i j) h
-  | inr j =>
-      simp only [mixedEndpointLastBoundaryLetter, Matrix.sum_apply, Matrix.smul_apply,
-        Matrix.fromCols_apply_inr, Matrix.zero_apply, smul_zero, Finset.sum_const_zero,
-        Matrix.single_apply, Sum.inl_ne_inr, and_false, ite_false]
 
 end MPOSymmetry
 end MPSTensor

@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
 public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
-public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 
 /-!
 # The three-block G-injective intersection with open exterior legs

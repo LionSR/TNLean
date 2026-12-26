@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Hamiltonian conjugation by bond-2 commuting-gate matrix product unitaries
@@ -79,7 +83,7 @@ theorem norm_edgeConj3_le {d : ℕ} (ed : EdgeMPUData d) (h : MPOTensor.ChainOpe
     show ∀ A : MPOTensor.ChainOperator d 6,
       A.submatrix (chain3Equiv d 2) (chain3Equiv d 2) =
         Matrix.reindex (chain3Equiv d 2).symm (chain3Equiv d 2).symm A from fun _ ↦ rfl,
-    Matrix.l2_opNorm_reindex_equiv]
+    Matrix.l2_opNorm_reindex]
   have hsum : ‖∑ s : Fin 3, placeAlong (X := fun _ : Fin 6 ↦ Fin d) (win4in6 s)
       (edge4Op ed.Q₀ ed.Q₁ ed.Φ * placeAlong (X := fun _ : Fin 4 ↦ Fin d) (edgeWin4Emb 1) h *
         (edge4Op ed.Q₀ ed.Q₁ ed.Φ)ᴴ)‖ ≤ ∑ _s : Fin 3, ‖h‖ := by

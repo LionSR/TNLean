@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.Interaction.IntersectionParentGap
 
 /-!
 # AKLT chain: fourfold open-boundary degeneracy
@@ -88,44 +92,6 @@ namespace MPSTensor
 
 section ChainInteraction
 
-/-- Every kernel vector of the open-chain two-site AKLT parent Hamiltonian lies
-in the open-boundary MPS space.
-
-For \(N = 2\) the Hamiltonian is the local projector itself. For \(N \ge 3\)
-every three-site window restricts on both sides to nonwrapping two-site
-windows, and the hand check of arXiv:2011.12127, line 2095, grows these
-constraints to the three-site window; the open-chain growth theorem for the
-block-injective AKLT tensor (\(L_0 = 2\)) then covers the whole chain. -/
-theorem aklt_ker_hamiltonian_parentChainInteraction_two_le_map_groundSpace {N : ℕ}
-    (hN : 2 ≤ N) :
-    LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction akltTensor 2 N).hamiltonian) ≤
-      ((groundSpace akltTensor N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  rcases hN.eq_or_lt with rfl | hN3
-  · rw [hamiltonian_parentChainInteraction_self]
-    intro v hv
-    exact (toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff akltTensor 2 v).1
-      (LinearMap.mem_ker.1 hv)
-  · intro v hv
-    have hNpos : 0 < N := by omega
-    rw [mem_map_groundSpace_iff]
-    apply contiguous_mem_groundSpace_of_isNBlkInjective aklt_isNBlkInjective_two
-      (by norm_num) (by omega : 2 + 1 ≤ N)
-    intro s hs τ
-    let i : Fin N := ⟨s, by omega⟩
-    rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ (i := i) hs]
-    apply aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
-    · intro j
-      rw [cyclicRestrictₗ_restrictLast]
-      exact cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-        akltTensor hv i (by change s + 2 ≤ N; omega) _
-    · intro j
-      rw [cyclicRestrictₗ_restrictFirst hNpos (by omega)]
-      refine cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-        akltTensor hv _ ?_ _
-      change (s + 1) % N + 2 ≤ N
-      rw [Nat.mod_eq_of_lt (by omega)]
-      omega
-
 /-- Project result: for \(N \ge 2\), the kernel of the open-chain two-site AKLT
 parent Hamiltonian is the open-boundary MPS space
 \(\{σ ↦ \operatorname{tr}(A^σ X)\}\).
@@ -139,8 +105,8 @@ theorem aklt_ker_hamiltonian_parentChainInteraction_two_eq_map_groundSpace {N : 
     (hN : 2 ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction akltTensor 2 N).hamiltonian) =
       ((groundSpace akltTensor N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-  le_antisymm (aklt_ker_hamiltonian_parentChainInteraction_two_le_map_groundSpace hN)
-    (map_groundSpace_le_ker_hamiltonian_parentChainInteraction akltTensor 2 N)
+  ker_hamiltonian_parentChainInteraction_eq_of_intersection two_pos aklt_isNBlkInjective_two
+    (fun _ ↦ aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround) hN
 
 /-- For \(N \ge 2\), the open-chain two-site projector parent Hamiltonian of
 the AKLT tensor has a four-dimensional kernel. The fourfold count in

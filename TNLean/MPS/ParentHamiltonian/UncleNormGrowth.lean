@@ -5,14 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramGeneric
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleVariationalEigenvalue
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleEndpointEnergyBound
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.MeasureTheory.Group.Measure
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramGeneric
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleVariationalEigenvalue
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleEndpointEnergyBound
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 
 /-!
 # Generic quadratic norm growth of the two-wall trial
@@ -123,7 +130,7 @@ omit [DecidableEq α] in
 quadratic upper and lower bounds on the squared norm of the source
 trial. The following generic theorem derives this positivity without
 assuming it. Source: arXiv:1210.6613, Lemma lowenergystates, first assertion. -/
-theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
+theorem uncleTwoWallTrialSource_eventual_norm_bounds
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -133,7 +140,6 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
     (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1)
     (hκ : 0 < (uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ N : ℕ in atTop,
       c * ((N + 1 : ℕ) : ℝ) ^ 2 ≤
@@ -144,7 +150,7 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
   classical
   let κ := (uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re
   have hlim := uncleTwoWallTrialSource_normalized_norm_sq_tendsto
-    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
+    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB
   refine ⟨κ / 2, κ + 1, by dsimp [κ]; linarith, by dsimp [κ]; linarith, ?_⟩
   have hlow := hlim.eventually (eventually_gt_nhds (show κ / 2 < κ by dsimp [κ]; linarith))
   have hupp := hlim.eventually (eventually_lt_nhds (show κ < κ + 1 by linarith))
@@ -181,17 +187,15 @@ theorem uncleTwoWallTrialSource_ae_quadratic_norm_growth
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R₀ L₀ hPert
   have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
     A B R₀ L₀ hPert hUA hUB ρA hρA ρB hρB hFA hFB
-  have hBA := uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
-    A B R₀ L₀ hPert hUA hUB ρA hρA ρB hρB hFA hFB
   have hae := uncleWallNormSlope_pair_ae_pos A B R₀ L₀ hPert
-    ρA hρA ρB hρB hFA hFB hUA hUB hAB hBA μ
+    ρA hρA ρB hρB hFA hFB hUA hUB μ
   filter_upwards [hae] with P hP
   have hκ : 0 < (uncleWallNormSlope A B P.1 ρA * uncleWallNormSlope B A P.2 ρB).re := by
     rw [Complex.mul_re, ← (Complex.pos_iff.mp hP.1).2, ← (Complex.pos_iff.mp hP.2).2,
       mul_zero, sub_zero]
     exact mul_pos (Complex.pos_iff.mp hP.1).1 (Complex.pos_iff.mp hP.2).1
   exact uncleTwoWallTrialSource_eventual_norm_bounds A B P.1 P.2 hIA hIB hUA hUB
-    ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA hκ
+    ρA hρA htrA ρB hρB htrB hFA hFB hAB hκ
 
 end MPSTensor
 
@@ -218,47 +222,29 @@ theorem uncleMPV_norm_sq_tendsto_one
     (hF : Kraus.adjointMap A ρ = ρ) :
     Tendsto (fun N ↦ ‖mpvState A N‖ ^ 2) atTop (nhds (1 : ℝ)) := by
   classical
-  have : NeZero a := Matrix.neZero_of_trace_eq_one htr
-  let V := Matrix (Fin a) (Fin a) ℂ
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  let : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  let P : V →ₗ[ℂ] V := uncleDensityProjection ρ
-  let E := Kraus.mapLM A
-  let tr : (V →L[ℂ] V) →L[ℂ] ℂ :=
-    ((LinearMap.trace ℂ V).comp (ContinuousLinearMap.coeLM ℂ)).toContinuousLinearMap
-  obtain ⟨C, r, hC, hr, hr1, hdec⟩ :=
+  obtain ⟨C, r, -, hr, hr1, hdec⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρ htr hF
-  have hsmall : Tendsto (fun N ↦ Φ (E ^ N - P)) atTop (nhds 0) := by
-    apply squeeze_zero_norm' (a := fun N : ℕ ↦ C * r ^ N)
-    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-      apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-      intro X
-      change ‖((Kraus.mapLM A) ^ N) X - Matrix.trace (ρ * X) • 1‖ ≤ C * r ^ N * ‖X‖
-      exact hdec N hN X
-    · simpa only [mul_zero] using
-        (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).const_mul C
-  have htrace0 : Tendsto (fun N ↦ tr (Φ (E ^ N - P))) atTop (nhds (0 : ℂ)) := by
-    simpa only [Function.comp_def, map_zero] using (tr.continuous.tendsto 0).comp hsmall
-  have htrace_eq (N : ℕ) : tr (Φ (E ^ N - P)) = LinearMap.trace ℂ V (E ^ N) - 1 := by
-    change LinearMap.trace ℂ V (E ^ N - P) = _
-    rw [map_sub]
-    change LinearMap.trace ℂ V (E ^ N) -
-      LinearMap.trace ℂ V ((uncleDensityFunctional ρ).smulRight (1 : V)) = _
+  have hP : LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) (uncleDensityProjection ρ) = 1 := by
+    change LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
+      ((uncleDensityFunctional ρ).smulRight 1) = 1
     rw [LinearMap.trace_smulRight]
-    change LinearMap.trace ℂ V (E ^ N) - Matrix.trace (ρ * (1 : V)) = _
+    change Matrix.trace (ρ * 1) = 1
     rw [Matrix.mul_one, htr]
-  have htrace : Tendsto (fun N ↦ LinearMap.trace ℂ V (E ^ N)) atTop (nhds (1 : ℂ)) :=
-    tendsto_sub_nhds_zero_iff.mp (htrace0.congr htrace_eq)
-  have hnorm (N : ℕ) : (LinearMap.trace ℂ V (E ^ N)).re = ‖mpvState A N‖ ^ 2 := by
-    have htraceN : LinearMap.trace ℂ V (E ^ N) = mpvOverlap A A N := by
-      change LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) ((Kraus.mapLM A) ^ N) = _
-      simpa only [Kraus.mixedMapLM_self] using
-        trace_mixedMapLM_rect_pow_eq_mpvOverlap A A N
-    rw [htraceN]
-    rw [mpvOverlap_eq_star_mpvInner, mpvInner, Complex.star_def, Complex.conj_re]
-    exact inner_self_eq_norm_sq (𝕜 := ℂ) _
-  have hre := (Complex.continuous_re.tendsto (1 : ℂ)).comp htrace
-  simpa only [Complex.one_re] using hre.congr hnorm
+  have htrace : Tendsto (fun N ↦ LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
+      (Kraus.mapLM A ^ N)) atTop (nhds 1) := by
+    refine tendsto_sub_nhds_zero_iff.mp (squeeze_zero_norm'
+      (a := fun N : ℕ ↦ (a : ℝ) ^ 2 * (C * r ^ N)) ?_ ?_)
+    · filter_upwards [eventually_gt_atTop 0] with N hN
+      rw [← hP, ← map_sub]
+      exact norm_linearMap_trace_le _ _ (hdec N hN)
+    · simpa only [mul_zero] using
+        ((tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).const_mul C).const_mul ((a : ℝ) ^ 2)
+  refine ((Complex.continuous_re.tendsto (1 : ℂ)).comp htrace).congr fun N ↦ ?_
+  have h := trace_mixedMapLM_pow_eq_mpvOverlap A A N
+  rw [Kraus.mixedMapLM_self] at h
+  rw [Function.comp_apply, h, mpvOverlap_eq_star_mpvInner, mpvInner,
+    Complex.star_def, Complex.conj_re]
+  exact inner_self_eq_norm_sq (𝕜 := ℂ) _
 
 omit [DecidableEq α] in
 /-- The two periodic source ground vectors become orthogonal,
@@ -279,7 +265,6 @@ theorem uncleGroundGram_tendsto
       Tendsto (fun N ↦ ‖mpvState B N‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
       Tendsto (fun N ↦ ⟪mpvState A N, mpvState B N⟫_ℂ) atTop (nhds (0 : ℂ)) := by
   classical
-  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R L hPert
   refine ⟨uncleMPV_norm_sq_tendsto_one A hIA hUA ρA htrA hFA,
@@ -331,8 +316,7 @@ private theorem ker_hamiltonian_uncleInteraction_eq_span_mpvState
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R L))
-    (M : ℕ) (hM : 2 ≤ M) :
-    haveI : NeZero M := ⟨by omega⟩;
+    (M : ℕ) [NeZero M] (hM : 2 ≤ M) :
     LinearMap.ker (Matrix.toEuclideanLin
         (translationInvariant M (uncleInteraction A B R L)).hamiltonian) =
       Submodule.span ℂ ({mpvState A M, mpvState B M} :
@@ -370,11 +354,8 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
       (L₀ : α → Matrix (Fin b) (Fin a) ℂ),
       Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀)
   · obtain ⟨R₀, L₀, hPert₀⟩ := hExists
-    have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
     have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
     have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
-      A B R₀ L₀ hPert₀ hUA hUB ρA hρA ρB hρB hFA hFB
-    have hBA := uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
       A B R₀ L₀ hPert₀ hUA hUB ρA hρA ρB hρB hFA hFB
     have hGram := uncleGroundGram_tendsto
       A B R₀ L₀ hPert₀ hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB
@@ -390,7 +371,7 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
         c * ((N + 1 : ℕ) : ℝ) ^ 2 ≤ ‖v N‖ ^ 2 :=
       hBounds.mono fun _ hN ↦ hN.1
     have hSpan := uncleTwoWallTrialSource_span_projection_tendsto_zero
-      A B P.1 P.2 hUA hUB hGram hAB hBA
+      A B P.1 P.2 hUA hUB hGram hAB
     have hProjection : Tendsto (fun N : ℕ ↦
         ‖(LinearMap.ker (Matrix.toEuclideanLin (translationInvariant (6 * N + 1)
             (uncleInteraction A B P.1 P.2)).hamiltonian)).starProjection (v N)‖ ^ 2) atTop
@@ -406,7 +387,7 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
         rfl
       rw [key _ _ hK]
     obtain ⟨CE, hCE, hEnergy⟩ := re_inner_hamiltonian_uncleInteraction_trial_le_mul
-      A B P.1 P.2 hUA hUB ρA hρA ρB hρB hFA hFB hAB hBA
+      A B P.1 P.2 hUA hUB ρA hρA ρB hρB hFA hFB hAB
     apply eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_trial_bounds
       A B P.1 P.2 v c hc hNormLower hProjection
     exact ⟨CE, hCE, (eventually_gt_atTop 0).mono fun N hN ↦ hEnergy N hN⟩

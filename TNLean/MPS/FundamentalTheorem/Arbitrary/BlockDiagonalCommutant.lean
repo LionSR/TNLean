@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # All gauges between completely reducible tensors
@@ -65,12 +64,6 @@ private theorem classIntertwiner_mul_classIntertwinerInv_intertwines (s₀ : {s 
   rw [Matrix.mul_assoc, ← mul_classIntertwinerInv, ← Matrix.mul_assoc, ← mul_classIntertwiner,
     Matrix.mul_assoc]
 
-/-- The rows of `N` at the coordinates of a slot. -/
-private theorem blockProj_mul_apply {κ : Type*} (N : Matrix (BlockSpace D S z) κ ℂ)
-    (b : BlockIndex S z) (p : Fin (slotSize D b)) (k : κ) :
-    (Matrix.blockProj (slotSize D) b * N) p k = N ⟨b, p⟩ k := by
-  simp [Matrix.mul_apply, Matrix.blockProj, Matrix.blockEmbed]
-
 /-- **Block entries that intertwine give an intertwiner** (converse direction; no hypothesis
 on the blocks): if every block entry intertwines the diagonal blocks of its two slots, the matrix
 intertwines the block diagonal forms. -/
@@ -82,34 +75,14 @@ theorem mul_blockDiagonal'_eq_of_forall_blockEntry
       X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
         Matrix.blockDiagonal' (blockOf (z := z') D C i) * X := by
   intro i
-  have key : ∀ b' : BlockIndex S z',
-      Matrix.blockProj (slotSize D) b' * (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) =
-        Matrix.blockProj (slotSize D) b' *
-          (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) := by
-    intro b'
-    have hL : Matrix.blockProj (slotSize D) b' *
-        (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) =
-          ∑ b, blockEntry X b' b * blockOf D C i b * Matrix.blockProj (slotSize D) b := by
-      rw [← Matrix.mul_assoc, blockProj_mul_eq_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Matrix.mul_assoc, Matrix.blockProj_mul_blockDiagonal', Matrix.mul_assoc]
-    have hR : Matrix.blockProj (slotSize D) b' *
-        (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) =
-          ∑ b, blockOf D C i b' * blockEntry X b' b * Matrix.blockProj (slotSize D) b := by
-      rw [← Matrix.mul_assoc, Matrix.blockProj_mul_blockDiagonal',
-        Matrix.mul_assoc (blockOf D C i b'), blockProj_mul_eq_sum, Matrix.mul_sum]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Matrix.mul_assoc]
-    rw [hL, hR]
-    exact Finset.sum_congr rfl fun b _ => by rw [h i b' b]
-  calc X * Matrix.blockDiagonal' (blockOf (z := z) D C i)
-      = (∑ b', Matrix.blockEmbed (slotSize D) b' * Matrix.blockProj (slotSize D) b') *
-          (X * Matrix.blockDiagonal' (blockOf (z := z) D C i)) := by
-        rw [Matrix.sum_blockEmbed_mul_blockProj, Matrix.one_mul]
-    _ = (∑ b', Matrix.blockEmbed (slotSize D) b' * Matrix.blockProj (slotSize D) b') *
-          (Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) := by
-        simp only [Matrix.sum_mul, Matrix.mul_assoc, key]
-    _ = _ := by rw [Matrix.sum_blockEmbed_mul_blockProj, Matrix.one_mul]
+  ext ⟨b', p⟩ ⟨b, q⟩
+  have := congrFun (congrFun (h i b' b) p) q
+  simp only [Matrix.mul_apply, blockEntry_apply] at this
+  simp only [Matrix.mul_apply, Fintype.sum_sigma]
+  rw [Finset.sum_eq_single b (fun c _ hc => by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hc])
+    (by simp), Finset.sum_eq_single b' (fun c _ hc => by
+      simp [Matrix.blockDiagonal'_apply_ne _ _ _ hc.symm]) (by simp)]
+  simpa only [Matrix.blockDiagonal'_apply_eq] using this
 
 /-- **The intertwiners of the block diagonal form**: for admissible
 blocks, a matrix intertwines the two block diagonal forms exactly when its block entries vanish
@@ -182,7 +155,7 @@ private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
       Matrix.blockProj (slotSize D) (Sum.inr u : BlockIndex S z) * N = 0 := by
     intro u
     ext p k
-    rw [blockProj_mul_apply]
+    rw [Matrix.blockProj_mul_apply]
     have hp : p = 0 := Fin.ext (by
       have := p.isLt; change (p : ℕ) < 1 at this; change (p : ℕ) = 0; omega)
     subst hp

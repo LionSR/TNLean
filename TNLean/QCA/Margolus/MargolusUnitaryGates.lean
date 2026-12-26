@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-public import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Unitary gates from the actual adjacent support factors
@@ -44,7 +44,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- An injective homomorphism is an isomorphism onto its range `J`. -/
 noncomputable def equivOfRangeEq
-    {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra α) (hf : Function.Injective f)
     (J : StarSubalgebra ℂ (QuasiLocalAlgebra α)) (h : f.range = J) :
     A ≃⋆ₐ[ℂ] J :=
@@ -265,16 +265,6 @@ theorem exists_margolus_unitary_gates
     rw [← hOutput]
     exact margolusOutputRule_kronecker hω x a b
 
-private theorem unitary_kronecker
-    {p q : Type*} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
-    (P : Matrix p p ℂ) (Q : Matrix q q ℂ)
-    (hP : P.IsUnitaryBetween) (hQ : Q.IsUnitaryBetween) :
-    (P ⊗ₖ Q).IsUnitaryBetween := by
-  refine ⟨hP.1.kronecker P Q hQ.1, ?_⟩
-  change (P ⊗ₖ Q) * (P ⊗ₖ Q)ᴴ = 1
-  rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hP.2, hQ.2]
-  exact Matrix.one_kronecker_one
-
 private theorem kronecker_conjugation
     {p q : Type*} [Fintype p] [Fintype q]
     (P A : Matrix p p ℂ) (Q B : Matrix q q ℂ) :
@@ -293,7 +283,7 @@ theorem margolus_basisChange_unitary
     (U : Matrix (p × q) i ℂ) (V : Matrix j (p × q) ℂ)
     (hU : U.IsUnitaryBetween) (hV : V.IsUnitaryBetween) :
     ((P ⊗ₖ Q) * U).IsUnitaryBetween ∧ (V * (P ⊗ₖ Q)ᴴ).IsUnitaryBetween := by
-  have hK := unitary_kronecker P Q hP hQ
+  have hK := hP.kronecker P Q hQ
   exact ⟨hK.mul _ U hU, hV.mul V _ (hK.conjTranspose _)⟩
 
 /-- An independent unitary basis change in each intermediate factor,
@@ -308,7 +298,7 @@ theorem margolus_basisChange_input
     ((P ⊗ₖ Q) * U)ᴴ * ((P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ)) * ((P ⊗ₖ Q) * U) =
       Uᴴ * (A ⊗ₖ B) * U := by
   let K := P ⊗ₖ Q
-  have hK : Kᴴ * K = 1 := (unitary_kronecker P Q hP hQ).1
+  have hK : Kᴴ * K = 1 := (hP.kronecker P Q hQ).1
   have htensor : (P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ) = K * (A ⊗ₖ B) * Kᴴ :=
     kronecker_conjugation P A Q B
   rw [htensor, Matrix.conjTranspose_mul]
@@ -332,7 +322,7 @@ theorem margolus_basisChange_output
     (V * (P ⊗ₖ Q)ᴴ) * ((P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ)) *
         (V * (P ⊗ₖ Q)ᴴ)ᴴ = V * (A ⊗ₖ B) * Vᴴ := by
   let K := P ⊗ₖ Q
-  have hK : Kᴴ * K = 1 := (unitary_kronecker P Q hP hQ).1
+  have hK : Kᴴ * K = 1 := (hP.kronecker P Q hQ).1
   have htensor : (P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ) = K * (A ⊗ₖ B) * Kᴴ :=
     kronecker_conjugation P A Q B
   rw [htensor, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]

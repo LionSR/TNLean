@@ -5,18 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-public import TNLean.MPS.Preparation.Normal.BlockApproximationError
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Preparation in depth `O(log(N/ε))` with blocks of equal length
@@ -245,7 +245,7 @@ takes `q = O(ξ log(Γ L/ε))` in its notation. Here the rate `2γ/ξ` with `γ 
 `exists_approximationError_le_mul` gives every slope `a > ξ/2`. The vector
 `|ψ⟩` is the approximating state `|φ'_N⟩` of eq. (10) for `B`, prepared in depth `C q` as in
 the paragraph "The sequential-RG circuit" of the source. -/
-theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZero D] :
+theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) :
     ∃ C : ℕ, ∀ (A B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ),
       ζ ≠ 0 → (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) →
       Kraus.IsNormal B → IsLeftCanonical B → σ.PosDef → σ.trace = 1 →
@@ -287,7 +287,6 @@ theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZ
   refine ⟨approximatingMPVState B σ q M, norm_approximatingMPVState B hB hσ.posSemidef htr M,
     hC B σ hσ.posSemidef htr q h3D hB M, herr ε hε q M hq1 ?_⟩
   push_cast at hq
-  have : (0 : ℝ) ≤ L + 3 * D + 1 := by positivity
   linarith
 
 /-- **Error `ε` in depth `O(q)` with `q ∝ log(N/ε)`.** There is `C`, depending only on `d` and

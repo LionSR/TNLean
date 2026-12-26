@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Transporting the two-cycle flux operation to original physical tensors

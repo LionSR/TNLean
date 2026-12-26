@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Polynomial bounds for the finite bad-history tail

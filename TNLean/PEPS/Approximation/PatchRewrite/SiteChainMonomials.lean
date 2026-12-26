@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
 public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+import TNLean.Network.DependentBond.GroupTruncation
 
 /-!
 # Product terms of a chain of site operators as products of rank-one blocks
@@ -40,7 +41,6 @@ most two owners uses only these owners (`EncodedFrame.exists_groupBlock`,
 
 ## Main results
 
-* `EncodedFrame.prod_map_one_kronecker`: a product of operators beside an identity factor.
 * `EncodedFrame.exists_monomial_listProd`, `EncodedFrame.exists_zeroChain`,
   `EncodedFrame.exists_groupBlock`, `EncodedFrame.exists_braVertexBlock`,
   `EncodedFrame.exists_ketVertexBlock`: the blocks as monomials on the sheets.
@@ -116,22 +116,6 @@ theorem pairwise_zeroBlock {W : List ι} (hW : W.Nodup) :
 
 end Blocks
 
-/-! ### Products beside an identity factor -/
-
-section ListProd
-
-/-- A product of operators `1 ⊗ B k` is `1 ⊗ ∏ B k`. -/
-theorem prod_map_one_kronecker {κ τ : Type} [Fintype κ] [DecidableEq κ] [Fintype τ]
-    [DecidableEq τ] {γ : Type} (B : γ → Matrix τ τ ℂ) :
-    (ks : List γ) → (ks.map fun k => (1 : Matrix κ κ ℂ) ⊗ₖ B k).prod =
-      (1 : Matrix κ κ ℂ) ⊗ₖ (ks.map B).prod
-  | [] => by simp
-  | k :: ks => by
-      rw [List.map_cons, List.prod_cons, prod_map_one_kronecker B ks, List.map_cons,
-        List.prod_cons, ← mul_kronecker_mul, one_mul]
-
-end ListProd
-
 /-! ### Zero vectors of groups of sites -/
 
 section GroupBlock
@@ -155,7 +139,6 @@ theorem zeroGroupVec_apply (O : ι → Prop) [DecidablePred O] (c : ι → Fin q
   exact propext ⟨fun h x hx => congrFun h ⟨x, hx⟩, fun h => funext fun x => h x.val x.property⟩
 
 end GroupBlock
-
 
 /-! ### Products of monomials on one sheet -/
 
@@ -642,16 +625,8 @@ theorem termOp_eq_smul_prod {r : Fin n ⊕ Fin n → ℕ}
           rw [hK x h₂]
           simp [ha₀, (hW x).mpr h₁]
     simp only [Fintype.prod_sum_type, groupsOf, hBB, hKK, Finset.prod_mul_distrib, smul_eq_mul]
-    by_cases hg : Good st c' c
-    · rw [ite_eq_left hg, ite_eq_left (hgood.mp hg).1, ite_eq_left (hgood.mp hg).2]
-      ring
-    · rw [ite_eq_right hg]
-      by_cases h₁ : (∀ x, (¬∃ j, IsOpen st (.inr j) x) → c' x = a₀ x) ∧
-          (∀ x, (∃ j, IsOpen st (.inr j) x) → a₀ x = 0)
-      · rw [ite_eq_left h₁, ite_eq_right fun h₂ => hg (hgood.mpr ⟨h₁, h₂⟩)]
-        ring
-      · rw [ite_eq_right h₁]
-        ring
+    rw [ite_congr (propext hgood) (fun _ => rfl) fun _ => rfl, ite_and]
+    split_ifs <;> ring
   · rw [prod_zeroBlocks_apply hWn]
     split_ifs with h
     · refine absurd (funext fun x => ?_) ha

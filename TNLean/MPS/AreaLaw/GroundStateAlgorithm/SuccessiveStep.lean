@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveBudgets
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # One complete step of the successive viable-set construction
@@ -83,6 +84,41 @@ theorem isLeftOpenMPS_of_mem_successiveStep (hi : i ≤ L) {m D : ℕ} {J : Fins
   isLeftOpenMPS_of_mem_errorReductionSet hi hA
     (fun _ hu ↦ isLeftOpenMPS_of_mem_bondTrimSet hi m T₀ hu) hv
 
+/-- **Extension, size trimming and bond trimming.** For a nearest-neighbour chain, the
+independent bond trimming of the size-trimming selection of `S ⊗ {|1⟩, …, |q⟩}` is
+half-viable whenever `S` is `c_Δ / L`-viable at the preceding cut, and its size and bond
+bounds do not depend on `S`. LVV13, `algo53.tex`, Claims `c:ext`, `c:2` and `c:trim`,
+lines 379--559. -/
+theorem isViableMPS_bondTrimSet_sizeTrimmingSelection (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    {Delta : ℝ} (hDelta : 0 < Delta) (hi0 : 0 < i) (hi : i ≤ L)
+    (S : Finset (LeftBlockVector L q (i - 1)))
+    (E₀ : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q))
+    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ Delta)
+    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
+    (hviable : IsViable Γ (lvvSuccessiveError Delta / L)
+      (S : Set (LeftBlockVector L q (i - 1)))) :
+    IsViableMPS Γ (lvvSizeTrimmingCoefficient q Delta * L ^ lvvSizeTrimmingDegree q Delta)
+      (bondTrimmingRadius L (lvvReferenceBond q Delta L)) (1 / 2)
+      (bondTrimSet hi (bondTrimmingRadius L (lvvReferenceBond q Delta L))
+        ((ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelection hq Delta
+          (AreaLaw.extend i S))) := by
+  let chain := ManyBody.BondInteraction.toChainInteraction Φ
+  have hH : chain.hamiltonian = Φ.hamiltonian := ManyBody.Interaction.hamiltonian_extend
+  exact ⟨(card_bondTrimSet_le hi _ _).trans
+      (chain.card_sizeTrimmingSelection_le_polynomial (by omega) hq hDelta _),
+    fun v hv ↦ isLeftOpenMPS_of_mem_bondTrimSet hi _ _ hv,
+    chain.isViable_bondTrimSet_sizeTrimmingSelection
+      (ManyBody.Interaction.isHermitian_extend_term fun j ↦
+        (IsSelfAdjoint.of_nonneg (h0 j)).isHermitian)
+      (ManyBody.Interaction.norm_extend_term_le zero_le_one fun j ↦
+        (CStarAlgebra.norm_le_one_iff_of_nonneg _ (h0 j)).mpr (h1 j))
+      (ManyBody.Interaction.forall_extend_term (P := Matrix.PosSemidef) Matrix.PosSemidef.zero
+        fun j ↦ (h0 j).posSemidef)
+      (by omega) hq hi hDelta (AreaLaw.extend i S) E₀ Γ hΩ (by rwa [hH]) (by rwa [hH])
+      (hviable.extend hi0 hi)⟩
+
 /-- **One step of the sweep as a function of the previous family.** Extend the family at
 the cut after `i` sites by one site, take the size-trimming selection of the extension,
 trim each selected vector independently at the corrected radius, and apply every Gaussian
@@ -151,27 +187,13 @@ theorem isViable_lvvSweepStep (hq : 2 ≤ q)
     IsViable Γ (lvvSuccessiveError Delta / L)
       (lvvSweepStep hq Φ h0 Delta hi S : Set (LeftBlockVector L q (i + 1))) := by
   classical
-  let chain := ManyBody.BondInteraction.toChainInteraction Φ
-  have hpos : ∀ X, (chain.term X).PosSemidef :=
-    ManyBody.Interaction.forall_extend_term (P := Matrix.PosSemidef) Matrix.PosSemidef.zero
-      fun j ↦ (h0 j).posSemidef
-  have hgapC : IsGapped chain.hamiltonian E₀ Delta := by
-    rwa [show chain.hamiltonian = Φ.hamiltonian from ManyBody.Interaction.hamiltonian_extend]
-  have hspanC : groundSpace chain.hamiltonian E₀ = Submodule.span ℂ {Γ} := by
-    rwa [show chain.hamiltonian = Φ.hamiltonian from ManyBody.Interaction.hamiltonian_extend]
-  have hΓ := hΩ
-  have hEig := ManyBody.mulVec_eq_of_groundSpace_eq_span hspan
-  have hgap := hgap.posSemidef_sub_smul_one
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian hΩ hspan
   exact isViable_errorReductionSet_gaussianFilterFactors (Nat.le_of_lt hq) Φ h0 h1
-    (lvvSuccessiveError_pos hDelta) hDelta (by omega) E₀ Γ hΓ hEig hgap _
-    (chain.isViable_bondTrimSet_sizeTrimmingSelection
-        (ManyBody.Interaction.isHermitian_extend_term fun j ↦
-          (IsSelfAdjoint.of_nonneg (h0 j)).isHermitian)
-        (ManyBody.Interaction.norm_extend_term_le zero_le_one fun j ↦
-          (CStarAlgebra.norm_le_one_iff_of_nonneg _ (h0 j)).mpr (h1 j)) hpos
-        (by omega) hq hi hDelta
-      (AreaLaw.extend (i + 1) S) E₀ Γ hΩ hgapC hspanC (hviable.extend (by omega) hi))
+    (lvvSuccessiveError_pos hDelta) hDelta (by omega) E₀ Γ hΩ
+    (ManyBody.mulVec_eq_of_groundSpace_eq_span hspan)
+    (hgap.posSemidef_sub_smul_one
+      (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian hΩ hspan)
+    _ (isViableMPS_bondTrimSet_sizeTrimmingSelection hq Φ h0 h1 hDelta i.succ_pos hi S E₀ Γ hΩ
+      hgap hspan hviable).2.2
 
 /-- The actual extension, size trimming, independent bond trimming and Gaussian error
 reduction at one cut: the existence form of the step `lvvSweepStep`, with the output

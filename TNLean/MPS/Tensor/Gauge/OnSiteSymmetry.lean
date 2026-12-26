@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # MPS Symmetry Primitives
@@ -16,9 +17,9 @@ public import TNLean.MPS.Tensor.Physical.Blocking
 This module defines the symmetry-twisted tensor construction and proves its
 functoriality, establishing the algebraic foundations for on-site symmetric MPS.
 
-For an injective MPS tensor, on-site symmetry under a group representation
+For a normal MPS tensor, on-site symmetry under a group representation
 implies that each twisted tensor has the same matrix-product-vector family as
-the original.  The single-block Fundamental Theorem then converts equality of
+the original.  The Fundamental Theorem then converts equality of
 MPV families into a virtual gauge.
 
 ## Main definitions
@@ -29,6 +30,8 @@ MPV families into a virtual gauge.
   a scalar depending on the group element and the chain length
 * `MPSTensor.blockKronAction` : the on-site representation lifted to the blocked
   physical space by the Kronecker power of each group element's physical action
+* `MPSTensor.blockUnitaryPhysicalAction`, `MPSTensor.unitaryRepReindex` : the tensor power of a
+  unitary on-site representation, and a unitary representation in a relabelled basis
 
 ## Main results
 
@@ -36,8 +39,6 @@ MPV families into a virtual gauge.
 * `MPSTensor.twistedTensor_mul` : twisting is functorial (composition law)
 * `MPSTensor.twistedTensor_gaugeEquiv` : physical twisting commutes with virtual conjugation
 * `MPSTensor.gauge_product_intertwines` : the chosen product `X(h) * X(g)` implements `g*h`
-* `MPSTensor.gaugeEquiv_twistedTensor_of_injective` :
-  injective symmetric tensors have gauge-equivalent twists
 * `MPSTensor.twistedTensor_block_comm` : twisting by `blockKronAction`
   commutes with physical blocking
 * `MPSTensor.isOnSiteSymmetric_block` : on-site symmetry transfers to the
@@ -153,20 +154,6 @@ lemma gauge_product_intertwines
   rw [hX g i]
   simp only [Matrix.GeneralLinearGroup.coe_mul, mul_inv_rev, Matrix.mul_assoc]
 
-/-- If `A` is injective and on-site symmetric under `U`, then each twisted tensor is
-gauge equivalent to `A`.
-
-On-site symmetry supplies `SameMPV A (twistedTensor A U g)`, and
-`sameMPV_iff_gaugeEquiv_of_injective` converts equal MPV families into
-gauge equivalence for injective tensors. -/
-theorem gaugeEquiv_twistedTensor_of_injective
-    (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (U : G →* Matrix α α ℂ)
-    (hSymm : IsOnSiteSymmetric A U) :
-    ∀ g : G, GaugeEquiv A (twistedTensor A U g) := by
-  intro g
-  exact (sameMPV_iff_gaugeEquiv_of_injective hA).1 (hSymm g)
-
 /-! ### The Kronecker-power physical action through blocking
 
 For a physical-index operator, `Matrix.piKronecker` acts on the blocked physical index by
@@ -205,5 +192,40 @@ theorem isOnSiteSymmetric_block
   intro g
   rw [twistedTensor_block_comm]
   exact (hSymm g).block L
+
+/-! ### Unitary representations on blocked and relabelled physical spaces -/
+
+/-- The tensor-power on-site unitary representation in the blocked physical
+coordinates. Source context: arXiv:1606.00608, lines 318–344. -/
+noncomputable def blockUnitaryPhysicalAction
+    {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
+    (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
+    G →* Matrix.unitaryGroup (Fin L → α) ℂ where
+  toFun g := ⟨Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ),
+    Matrix.piKronecker_mem_unitaryGroup fun _ ↦ (U g).property⟩
+  map_one' := by
+    apply Subtype.ext
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U 1 : Matrix α α ℂ)) = 1
+    rw [map_one]
+    exact Matrix.piKronecker_one
+  map_mul' g h := by
+    apply Subtype.ext
+    change (Matrix.piKronecker fun _ : Fin L ↦ (U (g * h) : Matrix α α ℂ)) =
+      (Matrix.piKronecker fun _ : Fin L ↦ (U g : Matrix α α ℂ)) *
+        (Matrix.piKronecker fun _ : Fin L ↦ (U h : Matrix α α ℂ))
+    rw [map_mul]
+    exact (Matrix.piKronecker_mul _ _).symm
+
+/-- A unitary physical representation transported along an equivalence of
+alphabets, by simultaneous reindexing of rows and columns. -/
+def unitaryRepReindex {G α β : Type*} [Group G] [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] (e : α ≃ β) (U : G →* Matrix.unitaryGroup α ℂ) :
+    G →* Matrix.unitaryGroup β ℂ where
+  toFun g := ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
+    Matrix.reindex_mem_unitaryGroup e _ (U g).property⟩
+  map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
+  map_mul' g h := by
+    ext1
+    simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
 
 end MPSTensor

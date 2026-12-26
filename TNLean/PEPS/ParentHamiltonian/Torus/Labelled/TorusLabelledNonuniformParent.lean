@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-public import TNLean.Network.DependentBond.DependentDiagonalContraction
-public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
-public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
-public import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteCut
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.Network.DependentBond.DependentDiagonalContraction
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
 
 /-!
 # Nonuniform labelled-bond torus parent classification (`width, height ≥ 2`) and odd-period no-go
@@ -310,7 +310,7 @@ def IsTorusLabelledDependentPlaquetteParent [∀ v, Fintype (Phys v)]
 
 /-- The ground space of a plaquette for site-dependent physical spaces, in the Euclidean space of
 configurations. -/
-def depPlaquetteGroundSpaceES [∀ v, Fintype (Phys v)]
+def depPlaquetteGroundSpaceES
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig Phys (PR q))) :=
   (torusLabelledDependentPlaquetteGroundSpace D A q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
@@ -901,7 +901,7 @@ theorem isTorusLabelledCheckerboardColoring_parity {width height : ℕ}
   · have hx := zmod_val_add_one_mod_two hw x; omega
   · have hy := zmod_val_add_one_mod_two hh y; omega
 
-private theorem even_of_zmod_alternating {n : ℕ} [NeZero n] (f : ZMod n → Bool)
+private theorem even_of_zmod_alternating {n : ℕ} (f : ZMod n → Bool)
     (hf : ∀ x, f (x + 1) ≠ f x) : Even n := by
   have hiter : ∀ k : ℕ, f (k : ZMod n) = if Even k then f 0 else !f 0 := fun k ↦ by
     induction k with

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # GHZ: the two-dimensional GHZ state as a PEPS
@@ -122,7 +124,7 @@ theorem ghzSiteTensor_not_linearIndependent {d : ℕ} (hd : 2 ≤ d) :
   have := congrArg Fin.val (h0.symm.trans h1)
   contradiction
 
-variable (width height d : ℕ) [NeZero width] [NeZero height]
+variable (width height d : ℕ)
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2417–2421.

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyWeightPhysicalTransport
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCoordinateParentTransport
-public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
-public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyParentTransport
+import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyWeightPhysicalTransport
+import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
+import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 
 /-!
 # Arbitrary unitary semi-regular canonical parent spaces

@@ -5,16 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
 
 /-!
-# Regional blocks of edge-dependent graph bond transformations
+# Composition of edge-dependent graph bond transformations
 
-The product of edge-dependent bond maps, in the numbered physical coordinates
-of the graph, has regional blocks that factor into exterior scalars, one-ended
-crossing maps, and full internal maps. These statements follow from the
-coefficients of the global operator.
+Products of edge-dependent bond maps, in the numbered physical coordinates of
+the graph, compose independently on each bond.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019.
 -/
@@ -30,99 +27,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X Y : Type*} {p q : ℕ}
-
-/-- The global product of actual head-tail bond maps, in numbered physical
-coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
-def graphNumberedBondFamilyMatrix
-    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) : Matrix (V → Fin q) (V → Fin p) ℂ :=
-  fun τ σ => ∏ f : Edge Γ,
-    F f ((eY f.val.2).symm (τ f.val.2) (edgeRightIncident f),
-        (eY f.val.1).symm (τ f.val.1) (edgeLeftIncident f))
-      ((eX f.val.2).symm (σ f.val.2) (edgeRightIncident f),
-        (eX f.val.1).symm (σ f.val.1) (edgeLeftIncident f))
-
-/-- Fixing the exterior endpoints of a bond leaves a matrix on its inside
-endpoint, with the original head-tail orientation retained. -/
-def graphBoundaryBondFamilyMatrix (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
-    (γY : RegionBoundaryEdge Γ R → Y) (γX : RegionBoundaryEdge Γ R → X)
-    (f : RegionBoundaryEdge Γ R) : Matrix Y X ℂ :=
-  fun y x => if f.val.val.1 ∈ R then F f.val (γY f, y) (γX f, x)
-    else F f.val (y, γY f) (x, γX f)
-
-/-- Bonds wholly outside a region contribute this scalar to its operator block. -/
-def graphExteriorBondFamilyCoefficient
-    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
-    (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
-    (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R)) : ℂ :=
-  ∏ f : RegionOutsideEdge Γ R,
-    F f.val ((eY f.val.val.2).symm (τ ⟨f.val.val.2, by simp [f.property.2]⟩)
-      (edgeRightIncident f.val),
-        (eY f.val.val.1).symm (τ ⟨f.val.val.1, by simp [f.property.1]⟩) (edgeLeftIncident f.val))
-      ((eX f.val.val.2).symm (σ ⟨f.val.val.2, by simp [f.property.2]⟩) (edgeRightIncident f.val),
-        (eX f.val.val.1).symm (σ ⟨f.val.val.1, by simp [f.property.1]⟩) (edgeLeftIncident f.val))
-
-/-- Every block of the actual global bond product is the exterior scalar
- times the mixed product of its crossing and internal factors.
-Source: SCP10, Section 7, lines 2977–3019. -/
-theorem regionOperatorBlock_graphNumberedBondFamilyMatrix
-    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
-    (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
-    (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R))
-    (y : RegionPhysicalConfig (d := q) R) (x : RegionPhysicalConfig (d := p) R) :
-    regionOperatorBlock R (graphNumberedBondFamilyMatrix eX eY F) τ σ y x =
-      graphExteriorBondFamilyCoefficient eX eY F R τ σ *
-        mixedPhysicalProductMatrix
-          (graphBoundaryBondFamilyMatrix F R (regionOutsideBoundaryEndpoint eY R τ)
-            (regionOutsideBoundaryEndpoint eX R σ)) (fun f : RegionInternalEdge Γ R => F f.val)
-          (regionBondConfigEquiv eY R y) (regionBondConfigEquiv eX R x) := by
-  classical
-  unfold regionOperatorBlock graphNumberedBondFamilyMatrix
-  rw [prod_edge_eq_exterior_boundary_internal R]
-  unfold graphExteriorBondFamilyCoefficient mixedPhysicalProductMatrix
-  congr 1
-  · apply Finset.prod_congr rfl
-    intro f _
-    simp only [assembleRegionσ, f.property.1, f.property.2, dite_false]
-  · congr 1
-    · apply Finset.prod_congr rfl
-      intro f _
-      by_cases ht : f.val.val.1 ∈ R
-      · have hh : f.val.val.2 ∉ R := (f.property.resolve_right (fun h => h.1 ht)).2
-        simp only [graphBoundaryBondFamilyMatrix, ht, ite_true, regionOutsideBoundaryEndpoint,
-          dite_true, regionBondConfigEquiv, Equiv.trans_apply,
-          Equiv.piCongrRight_apply, Pi.map_apply,
-          Equiv.coe_fn_mk, regionHalfEdgeLabelEquiv_apply_boundary_tail R _ f ht,
-          assembleRegionσ, hh, dite_false]
-      · have hh : f.val.val.2 ∈ R := (f.property.resolve_left (fun h => ht h.1)).2
-        simp only [graphBoundaryBondFamilyMatrix, ht, ite_false, regionOutsideBoundaryEndpoint,
-          dite_false, regionBondConfigEquiv, Equiv.trans_apply,
-          Equiv.piCongrRight_apply, Pi.map_apply,
-          Equiv.coe_fn_mk, regionHalfEdgeLabelEquiv_apply_boundary_head R _ f hh,
-          assembleRegionσ, hh, dite_true]
-    · apply Finset.prod_congr rfl
-      intro f _
-      simp only [regionBondConfigEquiv, Equiv.trans_apply,
-          Equiv.piCongrRight_apply, Pi.map_apply,
-        Equiv.coe_fn_mk, regionHalfEdgeLabelEquiv_apply_internal_head,
-        regionHalfEdgeLabelEquiv_apply_internal_tail, assembleRegionσ, f.property.1, f.property.2,
-        dite_true]
-
-/-- The adjoint reverses each actual bond map. -/
-@[simp]
-theorem graphNumberedBondFamilyMatrix_conjTranspose
-    (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q)
-    (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) :
-    (graphNumberedBondFamilyMatrix eX eY F).conjTranspose =
-      graphNumberedBondFamilyMatrix eY eX (fun f => (F f).conjTranspose) := by
-  ext σ τ
-  simp only [graphNumberedBondFamilyMatrix, Matrix.conjTranspose_apply, star_prod]
 
 /-- The numbered edge-family matrix is the product matrix in the actual
 head-tail bond coordinates. -/

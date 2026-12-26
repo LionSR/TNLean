@@ -6,24 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
-public import QICLean.Analysis.Order.PosSemidefCommute
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Local zero energy implies finite-interval ground-space support
@@ -99,7 +91,7 @@ in the joint MPS space of each interval of length at least the interaction range
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and equation (3.12);
 CPGSV21, arXiv:2011.12127, lines 2114--2129. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_wordTupleSpanTop
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
@@ -125,7 +117,7 @@ theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_word
 intervals with endpoints tending to both infinities. No invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and Section 3. -/
 theorem eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)

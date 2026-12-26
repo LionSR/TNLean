@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Closed fusion forces an on-site group representation

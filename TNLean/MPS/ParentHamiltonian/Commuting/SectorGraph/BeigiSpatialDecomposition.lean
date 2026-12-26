@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Spatial decomposition of the two-site parent interaction
@@ -135,21 +135,9 @@ theorem IsNNCPH.twoSiteParentInteractionMatrix_overlappingLifts_commute
     term_two_three_one_eq_rightPairLift_parentInteraction] at hComm
   have hMatrix := congrArg LinearMap.toMatrix' hComm
   simp only [LinearMap.toMatrix'_mul] at hMatrix
-  let e := threeSiteParentInteractionEquiv α
-  rw [twoSiteParentInteractionMatrix,
-    ← leftPairLift_toMatrix_reindex_leftAssociated,
-    ← rightPairLift_toMatrix_reindex_leftAssociated]
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (leftPairLift (parentInteraction A 2))) *
-      (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (rightPairLift (parentInteraction A 2))) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (rightPairLift (parentInteraction A 2))) *
-      (Matrix.reindexLinearEquiv ℂ ℂ e e)
-        (LinearMap.toMatrix' (leftPairLift (parentInteraction A 2)))
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  exact congrArg (Matrix.reindex e e) hMatrix
+  rw [twoSiteParentInteractionMatrix, ← leftPairLift_toMatrix_reindex_leftAssociated,
+    ← rightPairLift_toMatrix_reindex_leftAssociated, ← Matrix.reindex_mul,
+    ← Matrix.reindex_mul, hMatrix]
 
 /-- The canonical two-site interaction is Hermitian, and its two overlapping
 lifts commute on three sites.

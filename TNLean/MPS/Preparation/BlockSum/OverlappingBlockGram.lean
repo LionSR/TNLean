@@ -5,11 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.Tensor.DirectSum.BlockSum
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
-public import QICLean.Analysis.Isometry.FramePerturbation
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.Tensor.Physical.BlockingTransfer
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states
@@ -85,8 +94,8 @@ maps. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 
 open MPTensor
 
-open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal
-open Matrix
+open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal Topology
+open Matrix Filter
 
 namespace MPSTensor
 
@@ -152,27 +161,18 @@ theorem exists_norm_gram_block_mixed_le {D₁ D₂ : ℕ} [NeZero D₁] [NeZero 
         K * Real.exp (-γ / correlationLength lam₂) ^ q := by
   classical
   obtain ⟨C, hC, hpow⟩ := exists_norm_mixedMapLM_pow_apply_le Y X hl hlam hγ0 hγ
-  obtain ⟨K₂, hK₂, hent⟩ := Matrix.exists_norm_entry_le_mul_l2_opNorm (m := Fin D₂) (n := Fin D₁)
   set x := Real.exp (-γ / correlationLength lam₂)
-  refine ⟨∑ a : Fin D₁ × Fin D₁, ∑ c : Fin D₂ × Fin D₂,
-    K₂ * C * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ *
-      ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖,
-    by positivity, fun q => ?_⟩
+  refine ⟨∑ _a : Fin D₁ × Fin D₁, ∑ _c : Fin D₂ × Fin D₂, C, by positivity, fun q => ?_⟩
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun a _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun c _ => ?_
   rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply, mixedMapLM_block_apply]
-  calc ‖(Kraus.mixedMapLM Y X ^ q) (Matrix.single c.2 a.2 1) c.1 a.1‖ *
-        ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖
-      ≤ (K₂ * (C * x ^ q * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖)) *
-          ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖ := by
-        gcongr
-        exact (hent _ _ _).trans (by gcongr; exact hpow q _)
-    _ = K₂ * C * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ *
-          ‖(Matrix.single a c 1 : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ)‖ * x ^ q := by
-        ring
+  calc ‖(Kraus.mixedMapLM Y X ^ q) (Matrix.single c.2 a.2 1) c.1 a.1‖
+      ≤ C * x ^ q * ‖(Matrix.single c.2 a.2 1 : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
+        (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hpow q _)
+    _ = C * x ^ q := by rw [Matrix.l2_opNorm_single_one, mul_one]
 
 /-! ### The limits of the Gram matrix and of the positive part -/
 
@@ -546,45 +546,32 @@ private theorem sum_pairEmbedding_mul_conjTranspose_add_offBlockProj :
     ∑ j, pairEmbedding (ι j) * (pairEmbedding (ι j))ᴴ + offBlockProj ι = 1 := by
   rw [offBlockProj, add_sub_cancel]
 
+omit hι hdisj in
+/-- Finitely many positive definite matrices have a common lower bound `0 < c < 1`. -/
+theorem _root_.Matrix.PosDef.exists_pos_forall_sub_smul_one_posSemidef {κ : Type*} [Finite κ]
+    {n : κ → Type*} [∀ j, Finite (n j)] [∀ j, DecidableEq (n j)]
+    {M : (j : κ) → Matrix (n j) (n j) ℂ} (hM : ∀ j, (M j).PosDef) :
+    ∃ c : ℝ, 0 < c ∧ c < 1 ∧ ∀ j, (M j - c • 1).PosSemidef := by
+  have := fun j => Fintype.ofFinite (n j)
+  have h : ∀ j, ∀ᶠ c : ℝ in 𝓝[>] 0, (M j - c • 1).PosSemidef := fun j => by
+    obtain ⟨c, hc, hcM⟩ := (hM j).exists_pos_smul_one_le
+    filter_upwards [Ioo_mem_nhdsGT hc] with a ha
+    have h1 := (Matrix.PosSemidef.one (n := n j) (R := ℂ)).smul (sub_nonneg.2 ha.2.le)
+    simpa [sub_smul] using (Matrix.le_iff.1 hcM).add h1
+  obtain ⟨c, hc, hc0, hc1⟩ :=
+    ((eventually_all.2 h).and (Ioo_mem_nhdsGT (zero_lt_one' ℝ))).exists
+  exact ⟨c, hc0, hc1, hc⟩
+
 /-- **Strict positivity of the limit.** If every `ι_j` is injective, distinct `ι_j` have
-disjoint ranges, and every `σ_j` is positive definite with trace one, then
+disjoint ranges, and every `σ_j` is positive definite, then
 `∑ⱼ K_j (σ_jᵀ ⊗ 1) K_jᴴ + Q ≥ c` for some `c > 0`. -/
-theorem exists_pos_algebraMap_le_blockSumGramLimit_add (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) :
+theorem exists_pos_algebraMap_le_blockSumGramLimit_add (hσ : ∀ j, (σ j).PosDef) :
     ∃ c : ℝ, 0 < c ∧
       algebraMap ℝ (Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) c ≤
         blockSumGramLimit ι σ + offBlockProj ι := by
-  have hc : ∀ j, ∃ c : ℝ, 0 < c ∧
-      algebraMap ℝ (Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) c ≤ σ j := fun j => by
-    have := Matrix.neZero_of_trace_eq_one (htr j)
-    have hsp : IsStrictlyPositive (σ j) := (hσ j).isStrictlyPositive
-    obtain ⟨c, hc, hcb⟩ := (CFC.exists_pos_algebraMap_le_iff (σ j)
-      hsp.nonneg.isSelfAdjoint).2 fun x hx => hsp.spectrum_pos hx
-    exact ⟨c, hc, hcb⟩
-  choose c hc0 hcσ using hc
-  set c₀ : ℝ := 1 / (1 + ∑ j, 1 / c j)
-  have hS : 0 ≤ ∑ j, 1 / c j := Finset.sum_nonneg fun j _ => (one_div_pos.2 (hc0 j)).le
-  have hc₀ : 0 < c₀ := by positivity
-  have hc₀1 : c₀ ≤ 1 := by
-    rw [div_le_one (by positivity)]; linarith
-  have hc₀j : ∀ j, c₀ ≤ c j := fun j => by
-    rw [div_le_iff₀ (by positivity)]
-    have : 1 / c j ≤ ∑ j, 1 / c j :=
-      Finset.single_le_sum (f := fun j => 1 / c j) (fun j _ => (one_div_pos.2 (hc0 j)).le)
-        (Finset.mem_univ j)
-    have h1 : c j * (1 / c j) = 1 := mul_one_div_cancel (hc0 j).ne'
-    nlinarith [hc0 j]
+  obtain ⟨c₀, hc₀, hc₀1, hblock⟩ := Matrix.PosDef.exists_pos_forall_sub_smul_one_posSemidef
+    fun j => (hσ j).transpose.kronecker (Matrix.PosDef.one (n := Fin (Dj j)) (R := ℂ))
   refine ⟨c₀, hc₀, ?_⟩
-  -- Each block: `σ_j - c₀ ≥ 0`.
-  have hblock : ∀ j, (σ j - c₀ • (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)).PosSemidef :=
-    fun j => by
-      have h := (algebraMap_mono (Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (hc₀j j)).trans (hcσ j)
-      rwa [Matrix.le_iff, Algebra.algebraMap_eq_smul_one] at h
-  have hkron : ∀ j, (σ j)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) - c₀ • 1 =
-      (σ j - c₀ • 1)ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) := fun j => by
-    rw [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_one, sub_eq_add_neg,
-      sub_eq_add_neg, Matrix.add_kronecker, ← neg_smul, ← neg_smul, Matrix.smul_kronecker,
-      Matrix.one_kronecker_one]
   rw [Matrix.le_iff, Algebra.algebraMap_eq_smul_one]
   have hone := sum_pairEmbedding_mul_conjTranspose_add_offBlockProj (ι := ι)
   have hexp : blockSumGramLimit ι σ + offBlockProj ι -
@@ -596,11 +583,8 @@ theorem exists_pos_algebraMap_le_blockSumGramLimit_add (hσ : ∀ j, (σ j).PosD
       Finset.sum_sub_distrib]
     abel
   rw [hexp]
-  refine Matrix.PosSemidef.add (Matrix.posSemidef_sum _ fun j _ => ?_) ?_
-  · rw [hkron]
-    exact Matrix.PosSemidef.mul_mul_conjTranspose_same
-      ((Matrix.posSemidef_transpose_iff.2 (hblock j)).kronecker Matrix.PosSemidef.one) _
-  · exact (posSemidef_offBlockProj hι hdisj).smul (sub_nonneg.2 hc₀1)
+  exact (Matrix.posSemidef_sum _ fun j _ => (hblock j).mul_mul_conjTranspose_same _).add
+    ((posSemidef_offBlockProj hι hdisj).smul (sub_nonneg.2 hc₀1.le))
 
 end Limits
 
@@ -636,8 +620,7 @@ theorem exists_norm_polarPos_block_blockSum_sub_le (hι : ∀ j, Function.Inject
           physicalMatrix (Kraus.block (blockSum Aj ι fun _ => 1) q) - blockSumGramLimit ι σ‖ ≤
         K * Real.exp (-γ / correlationLength lam₂) ^ q := fun q hq => by
     simpa using hG₀ (fun _ => 1) (fun _ => norm_one.le) q hq
-  obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ htr
-  have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
+  obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ
   refine ⟨K / Real.sqrt c, by positivity, fun q hq => ?_⟩
   set B := physicalMatrix (Kraus.block (blockSum Aj ι fun _ => 1) q)
   set P := Matrix.polarPos B
@@ -811,7 +794,7 @@ theorem exists_isInjectiveOn_block_blockSum {Aj : (j : Fin b) → MPSTensor d (D
     (lam₂ := (t : ℂ)) (by rwa [hnt]) (fun j μ' h h1 => (hlam j μ' h h1).trans (by
       rw [hnt]; exact le_max_left _ _)) (fun j j' h μ' hμ => (hmix j j' h μ' hμ).trans (by
       rw [hnt]; exact le_max_left _ _)) (γ := 1 / 2) (by norm_num) (by norm_num)
-  obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ htr
+  obtain ⟨c, hc, hcb⟩ := exists_pos_algebraMap_le_blockSumGramLimit_add hι hdisj hσ
   set x₀ := Real.exp (-(1 / 2) / correlationLength (t : ℂ))
   have hx₀ : 0 ≤ x₀ := (Real.exp_pos _).le
   have hx₁ : x₀ < 1 := by
@@ -835,35 +818,24 @@ theorem exists_isInjectiveOn_block_blockSum {Aj : (j : Fin b) → MPSTensor d (D
     (fun i p hp => block_blockSum_apply_eq_zero hι hdisj _ hq0 i hp) fun x hx hBx => ?_
   -- `Bᴴ B + Q ≥ c - ‖Bᴴ B - G‖`.
   have hQx : Q.mulVec x = 0 := offBlockProj_mulVec_eq_zero hι hdisj hx
-  have hH₀ : IsSelfAdjoint (G + Q) := by
-    have h := (Matrix.le_iff.1 hcb).isHermitian
-    have h1 : IsSelfAdjoint (algebraMap ℝ (Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) c) :=
-      IsSelfAdjoint.algebraMap _ (IsSelfAdjoint.all c)
-    simpa using h.isSelfAdjoint.add h1
-  have hQsa : IsSelfAdjoint Q :=
-    (IsSelfAdjoint.one _).sub (isSelfAdjoint_sum _ fun j _ =>
-      (Matrix.isHermitian_mul_conjTranspose_self (pairEmbedding (ι j))).isSelfAdjoint)
-  have hsa : IsSelfAdjoint (Bᴴ * B - G) := by
-    have hG' : IsSelfAdjoint G := by simpa using hH₀.sub hQsa
-    exact (Matrix.isHermitian_conjTranspose_mul_self B).isSelfAdjoint.sub hG'
+  have hG' : G.IsHermitian := by
+    have h := Matrix.isHermitian_conjTranspose_mul_self (blockSumPosLimit ι σ)
+    rwa [posSemidef_blockSumPosLimit.isHermitian.eq,
+      blockSumPosLimit_mul_self hι hdisj fun j => (hσ j).posSemidef] at h
+  have hsa : IsSelfAdjoint (Bᴴ * B - G) :=
+    ((Matrix.isHermitian_conjTranspose_mul_self B).sub hG').isSelfAdjoint
   have hle : algebraMap ℝ (Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (c - ‖Bᴴ * B - G‖) ≤
       Bᴴ * B + Q := by
     have h := add_le_add hcb (IsSelfAdjoint.neg_algebraMap_norm_le_self _ hsa)
     rw [map_sub, sub_eq_add_neg]
     convert h using 1
     abel
-  have hpsd := (Matrix.le_iff.1 hle).dotProduct_mulVec_nonneg x
-  rw [Algebra.algebraMap_eq_smul_one, sub_mulVec, Matrix.add_mulVec, hQx, add_zero,
-    ← mulVec_mulVec, hBx, mulVec_zero, zero_sub, smul_mulVec, one_mulVec, dotProduct_neg,
-    dotProduct_smul] at hpsd
-  set r := c - ‖Bᴴ * B - G‖
-  have hr : 0 < r := sub_pos.2 hΔ
-  have hs0 : 0 ≤ star x ⬝ᵥ x := dotProduct_star_self_nonneg x
+  have hpd : (Bᴴ * B + Q).PosDef := by
+    have h := (Matrix.PosDef.one.smul (sub_pos.2 hΔ)).add_posSemidef (Matrix.le_iff.1 hle)
+    rwa [Algebra.algebraMap_eq_smul_one, add_sub_cancel] at h
   by_contra hx0
-  have hs : star x ⬝ᵥ x ≠ 0 := fun h => hx0 (dotProduct_star_self_eq_zero.1 h)
-  have hpos : 0 < r • (star x ⬝ᵥ x) := by
-    rw [Complex.real_smul]
-    exact mul_pos (by exact_mod_cast hr) (lt_of_le_of_ne hs0 (Ne.symm hs))
-  exact hpos.not_ge (neg_nonneg.1 hpsd)
+  have h := hpd.dotProduct_mulVec_pos hx0
+  rw [Matrix.add_mulVec, hQx, add_zero, ← mulVec_mulVec, hBx, mulVec_zero, dotProduct_zero] at h
+  exact lt_irrefl _ h
 
 end MPSTensor

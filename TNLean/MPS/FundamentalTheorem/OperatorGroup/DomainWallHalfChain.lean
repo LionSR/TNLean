@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Open-leg half-chain domain-wall operators and their exchange relation
@@ -22,9 +25,11 @@ endpoint tensor turns site `i` into `e_{AB} V_B`, and buffered right-absorption 
 tensors (`MPOTensor.GroupFamily.BlockActionData.V_mul_evalWord_append_of_right_buffer`, the
 buffered form of `eq:Wdef`, lines 581--639, derived from the residual nilpotency bound of
 `ReductionResidual.lean`) pulls `B` tensors out to the left of `V_B`, leaving a fixed-width
-boundary tail at the right cut. Together with the exterior-buffer identity
-(`MPTensor.IsReduction.evalWord_mul_reduced_exterior_eq_evalWord_append`), this proves the
-open-leg exchange relation for `j < i` (`eq:z2int`, lines 1493--1656):
+boundary tail at the right cut. In general a half-chain operator replaces the right factor `R` of
+a state by `V_{g,x} (O_g · R)`, and this right factor again lets words of the next block out on
+its left (`MPOTensor.GroupFamily.BlockActionData.Absorbs`). Together with the local action with
+an open right end (`IsDomainWallAction.exists_mul_evalWord_eq`), this proves the open-leg
+exchange relation for `j < i` (`eq:z2int`, lines 1493--1656):
 
 `O^{[j]}_x O^{[i]}_y |ψ_A⟩_{α,β} = c_{AB} O^{[i]}_x O^{[j]}_y |ψ_A⟩_{α,β}`,
 
@@ -60,6 +65,8 @@ nilpotency bound rather than one fixed-point site; documented in
 
 * `MPOTensor.GroupFamily.BlockActionData.V_mul_evalWord_append_of_right_buffer`: buffered
   right-absorption `V_{g,x} (O_g · A_x)^{c q} = A_y^c V_{g,x} (O_g · A_x)^q` (`eq:Wdef`).
+* `MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mulVec_actTail`: a half-chain operator
+  creates a domain wall and replaces the right factor `R` by `V_{g,x} (O_g · R)`.
 * `MPOTensor.glueHalfOperators_leftHalfOperator_rightHalfOperator`,
   `MPOTensor.glueHalfOperators_exchange`: gluing left and right half-chain operators recovers
   `MPOTensor.stringOperator` and transports open-leg exchanges to arbitrary right halves.
@@ -137,6 +144,16 @@ theorem halfConfig_eq_halfConfig {k r k' r' L : ℕ} (h : k + 1 + r = L) (h' : k
     halfConfig h s = halfConfig h' s' := by
   apply List.ofFn_injective
   rw [ofFn_halfConfig, ofFn_halfConfig, hs]
+
+/-- A chain with two marked sites can be split at either of them. -/
+theorem halfConfig_halfSplit {u v r L : ℕ} (h₁ : (u + 1 + v) + 1 + r = L)
+    (h₂ : u + 1 + (v + 1 + r) = L) (p : Fin u → Fin d) (a : Fin d) (μ : Fin v → Fin d)
+    (b : Fin d) (ν : Fin r → Fin d) :
+    halfConfig h₂ (p, a, halfSplit v r (μ, b, ν)) =
+      halfConfig h₁ (halfSplit u v (p, a, μ), b, ν) := by
+  refine halfConfig_eq_halfConfig h₂ h₁ _ _ ?_
+  simp only [halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+  simp [List.append_assoc]
 
 /-- The open-boundary state on a configuration split at one site. -/
 theorem openMPV_halfConfig {D k r L : ℕ} (B : MPSTensor d D) (α β : Fin D) (h : k + 1 + r = L)
@@ -246,6 +263,22 @@ theorem leftHalfOperator_mulVec_entry {m₀ m₁ m₂ m₃ k r L : ℕ} (T : MPO
   exact Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun μ' _ ↦
     Finset.sum_congr rfl fun γ _ ↦ by ring
 
+/-- The physical action on a product split at one site acts factor by factor. -/
+theorem physAct_halfSplit {m₀ m₁ m₂ m₃ k r : ℕ} (T : MPOTensor d D₁)
+    (X : (Fin k → Fin d) → Matrix (Fin m₀) (Fin m₁) ℂ) (C : Fin d → Matrix (Fin m₁) (Fin m₂) ℂ)
+    (Y : (Fin r → Fin d) → Matrix (Fin m₂) (Fin m₃) ℂ)
+    (p : Fin k → Fin d) (a : Fin d) (μ : Fin r → Fin d) :
+    physAct T (fun ρ ↦ X ((halfSplit k r).symm ρ).1 * C ((halfSplit k r).symm ρ).2.1 *
+        Y ((halfSplit k r).symm ρ).2.2) (halfSplit k r (p, a, μ)) =
+      physAct T X p * actRect T C a * physAct T Y μ := by
+  have h := physAct_append T
+    (fun ρ : Fin (k + 1) → Fin d ↦ X (fun j ↦ ρ (Fin.castAdd 1 j)) * C (ρ (Fin.natAdd k 0))) Y
+    (Fin.append p ![a]) μ
+  have h' := physAct_append T X (fun ρ : Fin 1 → Fin d ↦ C (ρ 0)) p ![a]
+  rw [physAct_single] at h'
+  rw [h'] at h
+  exact h
+
 /-! ### Gluing left and right half-chain operators across a cut -/
 
 /-- Splitting a chain of `Ltot = L + R` sites at the cut between site `L - 1` and site `L`. -/
@@ -261,17 +294,6 @@ theorem ofFn_cutConfig {L R Ltot : ℕ} (hLR : L + R = Ltot) (σL : Fin L → Fi
     funext t
     simp [cutConfig, Equiv.arrowCongr_apply, Fin.appendEquiv]
   rw [this, Function.comp_def, ← List.ofFn_congr hLR, List.ofFn_fin_append]
-
-/-- The physical action on a product of complementary segments split along `cutConfig h`. -/
-theorem physAct_cutConfig {m n p L₁ L₂ L₃ : ℕ} (T : MPOTensor d D₁) (h : L₁ + L₂ = L₃)
-    (P : (Fin L₁ → Fin d) → Matrix (Fin m) (Fin n) ℂ)
-    (Q : (Fin L₂ → Fin d) → Matrix (Fin n) (Fin p) ℂ)
-    (σ₁ : Fin L₁ → Fin d) (σ₂ : Fin L₂ → Fin d) :
-    physAct T (fun τ : Fin L₃ → Fin d ↦
-      P ((cutConfig h).symm τ).1 * Q ((cutConfig h).symm τ).2) (cutConfig h (σ₁, σ₂)) =
-      physAct T P σ₁ * physAct T Q σ₂ := by
-  subst h
-  simpa [cutConfig, Fin.appendEquiv] using physAct_append T P Q σ₁ σ₂
 
 /-- **Gluing left and right half-chain operator families** along a cut `L + R = Ltot`:
 `∑_x O_L(x) ⊗ O_R(x)`, contracting the open virtual bond `x : Fin D₁` at the cut.
@@ -448,6 +470,148 @@ theorem V_mul_evalWord_append_of_right_buffer
       ((hperm g x).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))) hxy
   exact hred.mul_evalWord_append_of_right_buffer hbnd c q hq
 
+/-- A family `R` of right factors, one for each length, **absorbs** the tensor `B` from length `N`
+on: the word of `B` on the leading sites can be pulled out of `R` on the left as soon as `N`
+sites remain. -/
+def Absorbs {D₀ m : ℕ} (B : MPSTensor d D₀)
+    (R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin D₀) (Fin m) ℂ) (N : ℕ) : Prop :=
+  ∀ (k r : ℕ) (μ : Fin k → Fin d) (ν : Fin r → Fin d), N ≤ r →
+    R (k + r) (Fin.append μ ν) = Kraus.evalWord B (List.ofFn μ) * R r ν
+
+omit [Group G] in
+/-- The physical action on an absorbing family pulls out the word of the action tensor. -/
+theorem Absorbs.physAct {D₀ m : ℕ} {B : MPSTensor d D₀}
+    {R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin D₀) (Fin m) ℂ} {N : ℕ} (hR : Absorbs B R N)
+    (T : MPOTensor d D₁) {k r : ℕ} (μ : Fin k → Fin d) (ν : Fin r → Fin d) (hr : N ≤ r) :
+    physAct T (R (k + r)) (Fin.append μ ν) =
+      Kraus.evalWord (actTensor T B) (List.ofFn μ) * physAct T (R r) ν := by
+  rw [← physAct_evalWord, ← physAct_append]
+  congr 1
+  funext τ
+  rw [← hR _ _ _ _ hr, Fin.append_castAdd_natAdd]
+
+/-- The right factor `V_{g,x} (O_g · R)` produced when a half-chain operator of `g` acts on a
+state with right factor `R` in the region of the block `x`. -/
+noncomputable def actTail {g : G} {x y : X} (hxy : g • x = y) {m : ℕ}
+    (R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin (D x)) (Fin m) ℂ) (r : ℕ)
+    (ν : Fin r → Fin d) : Matrix (Fin (D y)) (Fin (F.bondDim g * m)) ℂ :=
+  castIndex D hxy * ad.V g x * physAct (F.tensor g) (R r) ν
+
+/-- If `R` absorbs `A x`, then `V_{g,x} (O_g · R)` absorbs `A (g • x)`, after a longer buffer. -/
+theorem Absorbs.actTail (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G}
+    {x y : X} (hxy : g • x = y) {m N : ℕ}
+    {R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin (D x)) (Fin m) ℂ} (hR : Absorbs (A x) R N) :
+    Absorbs (A y) (ad.actTail hxy R) (F.bondDim g * D x + N) := by
+  intro k r μ ν hr
+  obtain ⟨r₁, rfl⟩ : ∃ r₁, r = r₁ + N := ⟨r - N, by omega⟩
+  obtain ⟨⟨ν₁, ν₂⟩, rfl⟩ := (Fin.appendEquiv r₁ N).surjective ν
+  change castIndex D hxy * ad.V g x * MPOTensor.physAct _ _ (Fin.append μ (Fin.append ν₁ ν₂)) =
+    _ * (castIndex D hxy * ad.V g x * MPOTensor.physAct _ _ (Fin.append ν₁ ν₂))
+  have h := ad.V_mul_evalWord_append_of_right_buffer hperm hxy (List.ofFn μ) (List.ofFn ν₁)
+    (by simp only [List.length_ofFn]; omega)
+  rw [hR.physAct _ _ _ (by omega), hR.physAct _ _ _ le_rfl]
+  simp only [Kraus.evalWord_append, ← Matrix.mul_assoc] at h ⊢
+  rw [h]
+
+/-- **Action of a half-chain operator on a state with a right factor** (arXiv:2405.00439,
+`Papers/2405.00439/MPU-DW.tex` lines 1451--1489): on the state `X p * A_x a * R μ`, the operator
+at site `k` creates the domain wall `e₁` and replaces `R` by `V_{g,x} (O_g · R)`. -/
+theorem leftHalfOperator_mulVec_actTail {g : G} {x y : X} {hxy : g • x = y}
+    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
+    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
+    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
+    {k r L m₀ m : ℕ} (h : k + 1 + r = L) (Y : (Fin k → Fin d) → Matrix (Fin m₀) (Fin (D x)) ℂ)
+    (R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin (D x)) (Fin m) ℂ) {ψ : (Fin L → Fin d) → ℂ}
+    {α : Fin m₀} {β : Fin m}
+    (hψ : ∀ p a μ, ψ (halfConfig h (p, a, μ)) = (Y p * A x a * R r μ) α β)
+    (b : Fin (F.bondDim g)) (p : Fin k → Fin d) (a : Fin d) (μ : Fin r → Fin d) :
+    (leftHalfOperator (F.tensor g) E b k r h *ᵥ ψ) (halfConfig h (p, a, μ)) =
+      (Y p * e₁ a * ad.actTail hxy R r μ) α (finProdFinEquiv (b, β)) := by
+  rw [leftHalfOperator_mulVec_entry _ _ _ h Y (A x) (R r) α β ψ hψ, hEx, actTail]
+  simp only [Matrix.mul_assoc]
+
+/-- **The local action on a domain wall, with an open right end**: against long words,
+`V_{g,x} (O_g · A_x)^u (O_g · e) (O_g · A_y)^v = c A_{x'}^u e' V_{g,y} (O_g · A_y)^v`. -/
+theorem IsDomainWallAction.exists_mul_evalWord_eq
+    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y x' y' : X}
+    {hx : g • x = x'} {hy : g • y = y'} {e : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
+    {e' : Fin d → Matrix (Fin (D x')) (Fin (D y')) ℂ} {c : ℂ}
+    (he : ad.IsDomainWallAction g hx hy e e' c) :
+    ∃ N : ℕ, ∀ (u v : List (Fin d)) (i : Fin d), N ≤ u.length → N ≤ v.length →
+      castIndex D hx * ad.V g x * Kraus.evalWord (actTensor (F.tensor g) (A x)) u *
+          actRect (F.tensor g) e i * Kraus.evalWord (actTensor (F.tensor g) (A y)) v =
+        c • (Kraus.evalWord (A x') u * e' i * (castIndex D hy * ad.V g y) *
+          Kraus.evalWord (actTensor (F.tensor g) (A y)) v) := by
+  obtain ⟨N₁, H⟩ := he.eq
+  have hred := isReduction_castIndex (ad.isReduction g y) hy
+  have hbnd := isReductionResidualNilpotencyBound_castIndex
+    ((ad.isReduction g y).bondDim_isReductionResidualNilpotencyBound
+      ((hperm g y).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))) hy
+  set M := N₁ + F.bondDim g * D y
+  refine ⟨2 * M + 1, fun u v i hu hv ↦ ?_⟩
+  obtain ⟨p, w, q, rfl, hp, hq, hw⟩ := v.exists_append_append_of_two_mul_lt (M := M) (by omega)
+  have hext := hred.evalWord_mul_reduced_exterior_eq_evalWord_append hbnd p w q hw
+    (by omega) (by omega)
+  have habs := ad.V_mul_evalWord_append_of_right_buffer hperm hy (p ++ w) q (by omega)
+  have key := congrArg (· * (Kraus.evalWord (A y') w * (castIndex D hy * ad.V g y) *
+    Kraus.evalWord (actTensor (F.tensor g) (A y)) q)) (H u p i (by omega) (by omega))
+  rw [Matrix.mul_assoc (Kraus.evalWord (A x') u * e' i), habs, ← hext]
+  simp only [Kraus.evalWord_append, Matrix.smul_mul, Matrix.mul_assoc] at key ⊢
+  exact key
+
+omit [Group G] in
+/-- A state `Y p * e a * R ρ`, split at one site, whose right factor `R` absorbs `B`, can be
+split at any later site `b` that is followed by a long enough region. -/
+theorem Absorbs.apply_halfConfig {D₀ D₂ m₀ m N u v r L : ℕ} {B : MPSTensor d D₀}
+    {R : (r : ℕ) → (Fin r → Fin d) → Matrix (Fin D₀) (Fin m) ℂ} (hR : Absorbs B R N)
+    (h₁ : (u + 1 + v) + 1 + r = L) (h₂ : u + 1 + (v + 1 + r) = L) (hr : N ≤ r)
+    {Y : (Fin u → Fin d) → Matrix (Fin m₀) (Fin D₂) ℂ} {e : Fin d → Matrix (Fin D₂) (Fin D₀) ℂ}
+    {ψ : (Fin L → Fin d) → ℂ} {α : Fin m₀} {β : Fin m}
+    (hψ : ∀ p a ρ, ψ (halfConfig h₂ (p, a, ρ)) = (Y p * e a * R _ ρ) α β)
+    (P : Fin (u + 1 + v) → Fin d) (b : Fin d) (ν : Fin r → Fin d) :
+    ψ (halfConfig h₁ (P, b, ν)) =
+      (Y ((halfSplit u v).symm P).1 * e ((halfSplit u v).symm P).2.1 *
+        Kraus.evalWord B (List.ofFn ((halfSplit u v).symm P).2.2) * B b * R r ν) α β := by
+  obtain ⟨⟨p, a, μ⟩, rfl⟩ := (halfSplit u v).surjective P
+  have hν : halfSplit v r (μ, b, ν) = Fin.append (Fin.append μ ![b]) ν := rfl
+  rw [← halfConfig_halfSplit h₁ h₂, hψ, hν, hR _ _ _ _ hr, List.ofFn_fin_append,
+    Kraus.evalWord_append, Equiv.symm_apply_apply]
+  simp [Matrix.mul_assoc]
+
+section Exchange
+
+variable (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
+  {hxy : g • x = y} {hyz : g • y = z}
+  {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
+  {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ} {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
+  (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
+  (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+
+/-- The right factor of the open-boundary state after one half-chain operator:
+`V_{g,x} (O_g · A_x)^ν`. -/
+noncomputable def wallTail (hxy : g • x = y) :
+    (r : ℕ) → (Fin r → Fin d) → Matrix (Fin (D y)) (Fin (F.bondDim g * D x)) ℂ :=
+  ad.actTail hxy fun _ ν ↦ Kraus.evalWord (A x) (List.ofFn ν)
+
+include hperm in
+/-- The right factor after one half-chain operator absorbs the next block tensor. -/
+theorem absorbs_wallTail (hxy : g • x = y) :
+    Absorbs (A y) (ad.wallTail hxy) (F.bondDim g * D x) :=
+  Absorbs.actTail ad hperm hxy (N := 0) fun _ _ μ ν _ ↦ by
+    rw [List.ofFn_fin_append, Kraus.evalWord_append]
+
+include hEx in
+/-- One half-chain operator on the open-boundary state. -/
+theorem leftHalfOperator_mulVec_openMPV {k r L : ℕ} (h : k + 1 + r = L)
+    (b : Fin (F.bondDim g)) (α β : Fin (D x)) (p : Fin k → Fin d) (a : Fin d)
+    (μ : Fin r → Fin d) :
+    (leftHalfOperator (F.tensor g) E b k r h *ᵥ openMPV (A x) α β) (halfConfig h (p, a, μ)) =
+      (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * ad.wallTail hxy r μ) α
+        (finProdFinEquiv (b, β)) := by
+  rw [wallTail, ad.leftHalfOperator_mulVec_actTail hEx h
+    (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (fun _ ν ↦ Kraus.evalWord (A x) (List.ofFn ν))
+    (openMPV_halfConfig (A x) α β h)]
+
 /-- **Action of one open-leg half-chain operator on `openMPV (A x) α β`** (arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` lines 1451--1489): whenever the right tail `ν₂` of length `r₂`
 reaches the residual nilpotency bound `F.bondDim g * D x ≤ r₂ + 1`, the half-chain operator
@@ -467,14 +631,29 @@ theorem leftHalfOperator_mulVec_openMPV_apply
         (castIndex D hxy * ad.V g x *
           Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn ν₂)))
         α (finProdFinEquiv (b, β)) := by
-  rw [leftHalfOperator_mulVec_entry _ _ _ h (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (A x)
-    (fun μ ↦ Kraus.evalWord (A x) (List.ofFn μ)) α β _ (openMPV_halfConfig (A x) α β h),
-    hEx, physAct_evalWord, List.ofFn_fin_append]
   have habs := ad.V_mul_evalWord_append_of_right_buffer hperm hxy (List.ofFn ν₁) (List.ofFn ν₂)
     (by simpa using hr₂)
-  simp only [Matrix.mul_assoc] at habs ⊢
-  rw [habs]
+  rw [ad.leftHalfOperator_mulVec_openMPV hEx, wallTail, actTail, physAct_evalWord,
+    List.ofFn_fin_append, habs]
+  simp only [Matrix.mul_assoc]
 
+include hperm hEx hEy in
+/-- **Two half-chain operators applied in the order of their sites**, the left one first: the
+second operator acts in the region of `A_y`, and the state has the two domain walls `e₁`, `e₂`. -/
+theorem leftHalfOperator_mul_mulVec_openMPV {u v r L : ℕ} (h₁ : (u + 1 + v) + 1 + r = L)
+    (h₂ : u + 1 + (v + 1 + r) = L) (hr : F.bondDim g * D x ≤ r) (b₁ b₂ : Fin (F.bondDim g))
+    (α β : Fin (D x)) (P : Fin (u + 1 + v) → Fin d) (b : Fin d) (ν : Fin r → Fin d) :
+    ((leftHalfOperator (F.tensor g) E b₁ (u + 1 + v) r h₁ *
+        leftHalfOperator (F.tensor g) E b₂ u (v + 1 + r) h₂) *ᵥ openMPV (A x) α β)
+        (halfConfig h₁ (P, b, ν)) =
+      (wallChain (A x) e₁ (A y) P * e₂ b * ad.actTail hyz (ad.wallTail hxy) r ν) α
+        (finProdFinEquiv (b₁, finProdFinEquiv (b₂, β))) := by
+  rw [← Matrix.mulVec_mulVec]
+  have hφ := (ad.absorbs_wallTail hperm hxy).apply_halfConfig h₁ h₂ hr
+    (ad.leftHalfOperator_mulVec_openMPV hEx h₂ b₂ α β)
+  rw [ad.leftHalfOperator_mulVec_actTail hEy h₁ (wallChain (A x) e₁ (A y)) (ad.wallTail hxy) hφ]
+
+include hperm hEx hEy in
 /-- **Generic open-leg exchange of two half-chain operators** (arXiv:2405.00439, `eq:z2int`,
 `Papers/2405.00439/MPU-DW.tex` lines 1493--1656, and Section IV.B, lines 1984--2006): for
 any left endpoint tensor `E` acting on `A x` by `e₁ V_{g,x}` and on `A y` by `e₂ V_{g,y}`,
@@ -482,14 +661,7 @@ where `g` carries `e₁` to `e₂` with phase `c`, and for sites `j < i` separat
 and from the right cut by a fixed buffer,
 `O^{[j]}_{b₁} O^{[i]}_{b₂} |ψ_{A_x}⟩_{α,β} = c • O^{[i]}_{b₁} O^{[j]}_{b₂} |ψ_{A_x}⟩_{α,β}`
 for all open operator legs `b₁`, `b₂` and all open state boundaries `α`, `β`. -/
-theorem leftHalfOperator_mul_leftHalfOperator_mulVec_openMPV
-    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
-    {hxy : g • x = y} {hyz : g • y = z}
-    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
-    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
-    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ} {c : ℂ}
-    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
-    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+theorem leftHalfOperator_mul_leftHalfOperator_mulVec_openMPV {c : ℂ}
     (he₁ : ad.IsDomainWallAction g hxy hyz e₁ e₂ c) :
     ∃ N : ℕ, ∀ (u v r L : ℕ) (h₁ : (u + 1 + v) + 1 + r = L) (h₂ : u + 1 + (v + 1 + r) = L),
       N ≤ v → N ≤ r → ∀ (b₁ b₂ : Fin (F.bondDim g)) (α β : Fin (D x)),
@@ -497,136 +669,37 @@ theorem leftHalfOperator_mul_leftHalfOperator_mulVec_openMPV
           leftHalfOperator (F.tensor g) E b₂ (u + 1 + v) r h₁) *ᵥ openMPV (A x) α β =
         c • ((leftHalfOperator (F.tensor g) E b₁ (u + 1 + v) r h₁ *
           leftHalfOperator (F.tensor g) E b₂ u (v + 1 + r) h₂) *ᵥ openMPV (A x) α β) := by
-  obtain ⟨N₁, H₁⟩ := he₁.eq
-  set Nx := F.bondDim g * D x
-  set Ny := F.bondDim g * D y
-  set M := N₁ + Ny
-  have hredY := isReduction_castIndex (ad.isReduction g y) hyz
-  have hbndY := isReductionResidualNilpotencyBound_castIndex
-    ((ad.isReduction g y).bondDim_isReductionResidualNilpotencyBound
-      ((hperm g y).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))) hyz
-  refine ⟨2 * M + 1 + Nx, fun u v r L h₁ h₂ hv hr b₁ b₂ α β ↦ ?_⟩
-  obtain ⟨r₁, rfl⟩ : ∃ r₁, r = r₁ + Nx := ⟨r - Nx, by omega⟩
-  set R₁ : (Fin Nx → Fin d) → Matrix (Fin (D y)) (Fin (F.bondDim g * D x)) ℂ := fun ν₂ ↦
-    castIndex D hxy * ad.V g x *
-      Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn ν₂)
-  have hassoc : (v + 1 + r₁) + Nx = v + 1 + (r₁ + Nx) := by omega
-  have hLsplit : ∀ (p : Fin u → Fin d) (a : Fin d) (μ : Fin v → Fin d) (b : Fin d)
-      (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Nx → Fin d),
-      halfConfig h₂ (p, a, cutConfig hassoc (halfSplit v r₁ (μ, b, ν₁), ν₂)) =
-        halfConfig h₁ (halfSplit u v (p, a, μ), b, Fin.append ν₁ ν₂) := fun p a μ b ν₁ ν₂ ↦ by
-    refine halfConfig_eq_halfConfig h₂ h₁ _ _ ?_
-    rw [ofFn_cutConfig, List.ofFn_fin_append]
-    simp only [halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-    simp [List.append_assoc]
-  funext τ
-  obtain ⟨⟨p, a, μr⟩, rfl⟩ := (halfConfig h₂).surjective τ
-  obtain ⟨⟨μbν₁, ν₂⟩, rfl⟩ := (cutConfig hassoc).surjective μr
-  obtain ⟨⟨μ, b, ν₁⟩, rfl⟩ := (halfSplit v r₁).surjective μbν₁
-  rw [Pi.smul_apply, smul_eq_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  -- Left-hand side: `O^{[i]}_{b₂}` acts first, then `O^{[j]}_{b₁}` crosses `e₁`
-  have hψL : ∀ p' a' ρ,
-      (leftHalfOperator (F.tensor g) E b₂ (u + 1 + v) (r₁ + Nx) h₁ *ᵥ openMPV (A x) α β)
-        (halfConfig h₂ (p', a', ρ)) =
-      (Kraus.evalWord (A x) (List.ofFn p') * A x a' *
-        (wallChain (A x) e₁ (A y) ((cutConfig hassoc).symm ρ).1 *
-          R₁ ((cutConfig hassoc).symm ρ).2))
-        α (finProdFinEquiv (b₂, β)) := by
-    intro p' a' ρ
-    obtain ⟨⟨ρ₁, ρ₂⟩, rfl⟩ := (cutConfig hassoc).surjective ρ
-    obtain ⟨⟨μ', b', ν₁'⟩, rfl⟩ := (halfSplit v r₁).surjective ρ₁
-    rw [hLsplit, ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx h₁ (by omega),
-      Equiv.symm_apply_apply]
-    simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, R₁]
-  have hLHS :
-      (leftHalfOperator (F.tensor g) E b₁ u (v + 1 + (r₁ + Nx)) h₂ *ᵥ
-        (leftHalfOperator (F.tensor g) E b₂ (u + 1 + v) (r₁ + Nx) h₁ *ᵥ openMPV (A x) α β))
-        (halfConfig h₂ (p, a, cutConfig hassoc (halfSplit v r₁ (μ, b, ν₁), ν₂))) =
-      (Kraus.evalWord (A x) (List.ofFn p) * e₁ a *
-        (castIndex D hxy * ad.V g x *
-          (Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn μ) *
-            actRect (F.tensor g) e₁ b *
-            Kraus.evalWord (actTensor (F.tensor g) (A y)) (List.ofFn ν₁)) *
-          physAct (F.tensor g) R₁ ν₂))
-        α (finProdFinEquiv (b₁, finProdFinEquiv (b₂, β))) := by
-    rw [leftHalfOperator_mulVec_entry _ _ _ h₂ _ _ _ _ _ _ hψL, hEx,
-      physAct_cutConfig _ hassoc (wallChain (A x) e₁ (A y)) R₁,
-      show halfSplit (d := d) v r₁ (μ, b, ν₁) = Fin.append (Fin.append μ ![b]) ν₁ from rfl,
-      physAct_wallChain]
-    simp only [Matrix.mul_assoc]
-  -- Right-hand side: `O^{[j]}_{b₂}` acts first, then `O^{[i]}_{b₁}` acts in the `A y` region
-  have hψR : ∀ P' b' ρ,
-      (leftHalfOperator (F.tensor g) E b₂ u (v + 1 + (r₁ + Nx)) h₂ *ᵥ openMPV (A x) α β)
-        (halfConfig h₁ (P', b', ρ)) =
-      (wallChain (A x) e₁ (A y) P' * A y b' *
-        (Kraus.evalWord (A y) (List.ofFn (fun j : Fin r₁ ↦ ρ (Fin.castAdd Nx j))) *
-          R₁ (fun j : Fin Nx ↦ ρ (Fin.natAdd r₁ j))))
-        α (finProdFinEquiv (b₂, β)) := by
-    intro P' b' ρ
-    obtain ⟨⟨p', a', μ'⟩, rfl⟩ := (halfSplit u v).surjective P'
-    obtain ⟨⟨ν₁', ν₂'⟩, rfl⟩ := (Fin.appendEquiv r₁ Nx).surjective ρ
-    change (leftHalfOperator (F.tensor g) E b₂ u (v + 1 + (r₁ + Nx)) h₂ *ᵥ openMPV (A x) α β)
-      (halfConfig h₁ (halfSplit u v (p', a', μ'), b', Fin.append ν₁' ν₂')) = _
-    have h₂' : u + 1 + ((v + 1 + r₁) + Nx) = L := by omega
-    rw [leftHalfOperator_congr_right b₂ hassoc.symm h₂ h₂']
-    have hcfg' : halfConfig h₁ (halfSplit u v (p', a', μ'), b', Fin.append ν₁' ν₂') =
-        halfConfig h₂' (p', a', Fin.append (halfSplit v r₁ (μ', b', ν₁')) ν₂') := by
-      refine halfConfig_eq_halfConfig h₁ h₂' _ _ ?_
-      simp only [halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-      simp [List.append_assoc]
-    rw [hcfg', ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx h₂' (by omega)]
-    simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, R₁]
-  have hRHS :
-      (leftHalfOperator (F.tensor g) E b₁ (u + 1 + v) (r₁ + Nx) h₁ *ᵥ
-        (leftHalfOperator (F.tensor g) E b₂ u (v + 1 + (r₁ + Nx)) h₂ *ᵥ openMPV (A x) α β))
-        (halfConfig h₂ (p, a, cutConfig hassoc (halfSplit v r₁ (μ, b, ν₁), ν₂))) =
-      (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * Kraus.evalWord (A y) (List.ofFn μ) * e₂ b *
-        (castIndex D hyz * ad.V g y *
-          Kraus.evalWord (actTensor (F.tensor g) (A y)) (List.ofFn ν₁) *
-          physAct (F.tensor g) R₁ ν₂))
-        α (finProdFinEquiv (b₁, finProdFinEquiv (b₂, β))) := by
-    rw [hLsplit, leftHalfOperator_mulVec_entry _ _ _ h₁ _ _ _ _ _ _ hψR, hEy,
-      physAct_append _ (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν)) R₁, physAct_evalWord,
-      show halfSplit (d := d) u v (p, a, μ) = Fin.append (Fin.append p ![a]) μ from rfl,
-      wallChain_append]
-    simp only [Matrix.mul_assoc]
-  -- Match LHS and RHS by splitting `List.ofFn ν₁` into exterior and central buffers
-  obtain ⟨p_r, c_r, q_r, hν₁, hp_r, hq_r, hc_r⟩ :=
-    (List.ofFn ν₁).exists_append_append_of_two_mul_lt (M := M) (by simp; omega)
-  have hext := hredY.evalWord_mul_reduced_exterior_eq_evalWord_append hbndY p_r c_r q_r hc_r
-    (by omega) (by omega)
-  have habs := ad.V_mul_evalWord_append_of_right_buffer hperm hyz (p_r ++ c_r) q_r (by omega)
-  have hwall := H₁ (List.ofFn μ) p_r b (by simp; omega) (by omega)
-  rw [hLHS, hRHS, hν₁]
-  conv_lhs => rw [← hext]
-  conv_rhs => rw [habs]
-  have hcore :
-      castIndex D hxy * ad.V g x *
-        (Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn μ) *
-          actRect (F.tensor g) e₁ b *
-          (Kraus.evalWord (actTensor (F.tensor g) (A y)) p_r *
-            (ad.W g y * castIndex D hyz.symm) * Kraus.evalWord (A z) c_r *
-            (castIndex D hyz * ad.V g y) * Kraus.evalWord (actTensor (F.tensor g) (A y)) q_r)) =
-      c • (Kraus.evalWord (A y) (List.ofFn μ) * e₂ b *
-        Kraus.evalWord (A z) (p_r ++ c_r) * (castIndex D hyz * ad.V g y) *
-          Kraus.evalWord (actTensor (F.tensor g) (A y)) q_r) := by
-    calc _ = (castIndex D hxy * (ad.V g x *
-          (Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn μ) *
-            actRect (F.tensor g) e₁ b *
-            Kraus.evalWord (actTensor (F.tensor g) (A y)) p_r) *
-          ad.W g y) * castIndex D hyz.symm) *
-        (Kraus.evalWord (A z) c_r * (castIndex D hyz * ad.V g y) *
-          Kraus.evalWord (actTensor (F.tensor g) (A y)) q_r) := by simp only [Matrix.mul_assoc]
-      _ = _ := by
-        rw [hwall, Kraus.evalWord_append]
-        simp only [Matrix.smul_mul, Matrix.mul_assoc]
-  have key := congrArg (fun X ↦ (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * X *
-    physAct (F.tensor g) R₁ ν₂) α (finProdFinEquiv (b₁, finProdFinEquiv (b₂, β)))) hcore
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul,
-    Matrix.mul_assoc] at key ⊢
-  exact key
+  obtain ⟨N, H⟩ := he₁.exists_mul_evalWord_eq ad hperm
+  refine ⟨N + F.bondDim g * D x, fun u v r L h₁ h₂ hv hr b₁ b₂ α β ↦ funext fun τ ↦ ?_⟩
+  obtain ⟨⟨p, a, ρ⟩, rfl⟩ := (halfConfig h₂).surjective τ
+  obtain ⟨⟨μ, b, ν⟩, rfl⟩ := (halfSplit v r).surjective ρ
+  -- `O^{[i]}` acts first, and `O^{[j]}` then passes over the wall `e₁`
+  rw [Pi.smul_apply, ← Matrix.mulVec_mulVec, leftHalfOperator_mulVec_entry _ _ _ h₂
+    (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (A x)
+    (fun ρ ↦ Kraus.evalWord (A x) (List.ofFn ((halfSplit v r).symm ρ).1) *
+      e₁ ((halfSplit v r).symm ρ).2.1 * ad.wallTail hxy r ((halfSplit v r).symm ρ).2.2)
+    α (finProdFinEquiv (b₂, β)) _ (fun p a ρ ↦ ?_), hEx,
+    physAct_halfSplit _ (fun μ ↦ Kraus.evalWord (A x) (List.ofFn μ)) e₁ (ad.wallTail hxy r),
+    physAct_evalWord]
+  · obtain ⟨r₁, rfl⟩ : ∃ r₁, r = r₁ + F.bondDim g * D x := ⟨r - F.bondDim g * D x, by omega⟩
+    obtain ⟨ν₁, ν₂, rfl⟩ : ∃ ν₁ ν₂, ν = Fin.append ν₁ ν₂ :=
+      ⟨_, _, (Fin.append_castAdd_natAdd (f := ν)).symm⟩
+    have key := H (List.ofFn μ) (List.ofFn ν₁) b (by simp; omega) (by simp; omega)
+    rw [halfConfig_halfSplit h₁ h₂, ad.leftHalfOperator_mul_mulVec_openMPV hperm hEx hEy h₁ h₂
+      (by omega), actTail]
+    have hP : halfSplit u v (p, a, μ) = Fin.append (Fin.append p ![a]) μ := rfl
+    rw [hP, (ad.absorbs_wallTail hperm hxy).physAct _ _ _ le_rfl, wallChain_append]
+    simpa only [Matrix.mul_assoc, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_apply] using
+      congrArg (fun Z ↦ (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * Z *
+        physAct (F.tensor g) (ad.wallTail hxy _) ν₂) α
+          (finProdFinEquiv (b₁, finProdFinEquiv (b₂, β)))) key
+  · obtain ⟨⟨μ, b, ν⟩, rfl⟩ := (halfSplit v r).surjective ρ
+    have hP : halfSplit u v (p, a, μ) = Fin.append (Fin.append p ![a]) μ := rfl
+    rw [halfConfig_halfSplit h₁ h₂, ad.leftHalfOperator_mulVec_openMPV hEx,
+      Equiv.symm_apply_apply, hP, List.ofFn_fin_append, List.ofFn_fin_append]
+    simp [Kraus.evalWord_append, Matrix.mul_assoc]
+
+end Exchange
 
 /-! ### The `ℤ₂` / two-block half-chain operators (`eq:z2int`) -/
 

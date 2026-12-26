@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalBondRegrouping
 
 /-!

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
-public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
 # Separation of the genuine planar region from its period translates
@@ -121,7 +122,7 @@ theorem torusRegionPlanarRealization_periodTranslate_disjoint
 of the period translates of its lifted planar cell realization.
 Source: SCP10, exterior block geometry, §6.3, lines 1935–1990. -/
 theorem preimage_torusRegionRealization_eq_iUnion_periodTranslate
-    [NeZero width] [NeZero height] (R : Finset (TorusVertex width height))
+    (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
     (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)

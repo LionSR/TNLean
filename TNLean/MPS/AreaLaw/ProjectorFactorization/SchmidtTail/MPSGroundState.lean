@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 
 /-!
 # Matrix product state approximation of a gapped ground state
@@ -219,7 +216,7 @@ namespace TNLean.MPS.AreaLaw.Hastings
 variable {L q R : ℕ} {J : ℝ}
 
 /-- **Matrix product state approximation of the gapped ground state, from Lemma 1 (stage
-theorem).** Let `Ω` be a gapped ground vector of a finite-range Hamiltonian `h` on the chain
+theorem).** Let `Ω` be a unit vector on the chain
 of `L` sites with local dimension `q ≥ 1`, around which Lemma 1 holds with constants `ξ' > 0`
 and `C₁ ≥ 1`. With `k₀ = ⌈exp(2 S_max)/2⌉` for the area-law bound
 `S_max = areaLawBound ξ' C₁ q`, for every `k' ≥ k₀` the truncation `Φ` onto the `k'` leading
@@ -227,10 +224,8 @@ eigenvectors at every cut is an open-boundary matrix product state of bond dimen
 `k'` with
 `‖Φ - Ω‖² ≤ (L - 1) 4 C₁² e^{2/ξ'} (k'/k₀)^{-1/(ξ' log q)}`.
 Hastings, arXiv:0705.2024v4, lines 505–557, with the constants of the module docstring. -/
-theorem isOpenMPS_norm_sub_sq_le_of_gappedGroundState [NeZero q] (h : ChainInteraction L q R)
-    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+theorem isOpenMPS_norm_sub_sq_le_of_isFactorizationAt [NeZero q]
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁)
     (hfact : ∀ c l : ℕ, c + l ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω c l (C₁ * Real.exp (-(l / ξ'))) OB OL OR)
@@ -247,7 +242,7 @@ theorem isOpenMPS_norm_sub_sq_le_of_gappedGroundState [NeZero q] (h : ChainInter
   refine isOpenMPS_norm_sub_sq_le_of_isFactorizationAt_of_entropy hΩ hξ'
     (fun j _ m hm ↦ hfact j m hm) (fun j _ ↦ ?_) hk'
   -- The area law bounds the entropy of every initial segment by `S_max`.
-  have hS := regionEntropy_prefix_le_of_factorization h hΩ hgap hspan hξ' hC₁ hfact j
+  have hS := regionEntropy_prefix_le_of_factorization hΩ hξ' hC₁ hfact j
   calc Real.exp (2 * ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 j)) / 2
       ≤ Real.exp (2 * areaLawBound ξ' C₁ q) / 2 := by gcongr
     _ ≤ k₀ := Nat.le_ceil _
@@ -286,7 +281,7 @@ theorem exists_isOpenMPS_norm_sub_sq_le_of_isGapped (R : ℕ) {κ : ℝ} (hκ : 
   refine ⟨K, hK0, fun {J ΔE} hJ hΔ {L q} _ h hh hhJ {E₀} {Ω} hΩ hgap hspan {k'} hk' ↦ ?_⟩
   have hξ'0 : 0 < κ * lemmaOneLength R (J / ΔE) 1 :=
     mul_pos (by linarith) (lemmaOneLength_pos R _ 1)
-  refine isOpenMPS_norm_sub_sq_le_of_gappedGroundState h hΩ hgap hspan hξ'0
+  refine isOpenMPS_norm_sub_sq_le_of_isFactorizationAt hΩ hξ'0
       (le_max_right _ _)
     (fun c l _ ↦ ?_) hk'
   obtain ⟨OB, OL, OR, hf⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c l
@@ -323,7 +318,7 @@ theorem exists_isOpenMPS_norm_sub_sq_le_of_isGapped_endpoint (R : ℕ) :
   refine ⟨K, hK0, fun {J ΔE} hJ hΔ {L q} _ h hh hhJ {E₀} {Ω} hΩ hgap hspan {k'} hk' ↦ ?_⟩
   have hζ0 : 0 < 6 * lemmaOneEndpointLength R J ΔE := by
     rw [lemmaOneEndpointLength_eq]; linarith [lemmaOneLength_pos R (J / ΔE) 1]
-  refine isOpenMPS_norm_sub_sq_le_of_gappedGroundState h hΩ hgap hspan hζ0 (le_max_right _ _)
+  refine isOpenMPS_norm_sub_sq_le_of_isFactorizationAt hΩ hζ0 (le_max_right _ _)
     (fun c l _ ↦ ?_) hk'
   obtain ⟨OB, OL, OR, hf⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c l
   exact ⟨OB, OL, OR, hf.mono

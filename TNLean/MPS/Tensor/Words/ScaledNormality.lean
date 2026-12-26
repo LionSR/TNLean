@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Rescaling invariance of block injectivity and normality
@@ -22,6 +23,8 @@ rescaling.
 * `MPSTensor.isNormal_smul_iff`: normality is invariant.
 * `MPSTensor.mpv_smul`: scaling a tensor by `c` multiplies the coefficients of length `N` by
   `c ^ N`.
+* `MPSTensor.isNormal_of_forall_mem_span`: a tensor whose letters span the letters of a normal
+  tensor is normal.
 
 ## References
 
@@ -37,7 +40,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} {D : ℕ}
+variable {α α' : Type*} {D : ℕ}
 
 /-- Scaling a tensor by `c` scales MPVs by `c^N`. -/
 theorem mpv_smul (c : ℂ) (A : MPTensor α (Fin D)) {N : ℕ} (σ : Fin N → α) :
@@ -81,5 +84,27 @@ theorem isNormal_smul_iff {ζ : ℂ} (hζ : ζ ≠ 0) (A : MPTensor α (Fin D)) 
     exact ⟨N, hN, (isNBlkInjective_smul_iff hζ A N).1 hInj⟩
   · rintro ⟨N, hN, hInj⟩
     exact ⟨N, hN, (isNBlkInjective_smul_iff hζ A N).2 hInj⟩
+
+/-- If every letter of `A` is a linear combination of the letters of `B`, then the words of `A`
+of each length lie in the span of the words of `B` of the same length. -/
+theorem wordSpan_le_of_forall_mem_span {A : MPTensor α (Fin D)} {B : MPTensor α' (Fin D)}
+    (h : ∀ a, A a ∈ Submodule.span ℂ (Set.range B)) (N : ℕ) :
+    Kraus.wordSpan A N ≤ Kraus.wordSpan B N := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+      rw [Kraus.wordSpan_succ A, Kraus.wordSpan_succ B]
+      refine mul_le_mul' ih ?_
+      rw [Kraus.wordSpan_one, Kraus.wordSpan_one]
+      exact Submodule.span_le.2 (Set.range_subset_iff.2 h)
+
+/-- A tensor whose letters span the letters of a normal tensor is normal. -/
+theorem isNormal_of_forall_mem_span {A : MPTensor α (Fin D)} {B : MPTensor α' (Fin D)}
+    (h : ∀ a, A a ∈ Submodule.span ℂ (Set.range B)) (hA : Kraus.IsNormal A) :
+    Kraus.IsNormal B := by
+  obtain ⟨N, hN, hA⟩ := hA
+  refine ⟨N, hN, ?_⟩
+  unfold Kraus.IsNBlkInjective at hA ⊢
+  exact eq_top_iff.2 (hA.symm.le.trans (wordSpan_le_of_forall_mem_span h N))
 
 end MPSTensor

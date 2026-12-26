@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.Shift
-public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Source cuts and ranks of the cyclic shifts
@@ -79,7 +76,7 @@ theorem leftRank_rightShiftTensor (d : ℕ) [NeZero d] :
           (fun _ : Fin 1 ↦ (i, i)) = 1 := by
     ext a b
     simp [v, Matrix.vecMulVec_apply, Matrix.one_apply, Subsingleton.elim a b]
-  have hlower := Matrix.rank_submatrix_le (Matrix.vecMulVec v v)
+  have hlower := Matrix.rank_submatrix_le_of_finite_width (Matrix.vecMulVec v v)
     (fun _ : Fin 1 ↦ (i, i)) (fun _ : Fin 1 ↦ (i, i))
   rw [hminor, Matrix.rank_one] at hlower
   simpa using Nat.le_antisymm hle hlower

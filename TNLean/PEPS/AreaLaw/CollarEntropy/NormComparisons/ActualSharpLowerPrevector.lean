@@ -6,12 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-public import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
+public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
 
 /-!
 # The same supplied physical sequence in the sharp lower estimate
@@ -28,7 +29,7 @@ Source: OpenAI area-law manuscript, `07-comparators.tex`, lines 130--153,
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_statusMarginalMoments`: shared
+* `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal.terminalPartition`: shared
   completed and pre-charge status marginal moment transfer across the terminal family.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_sharp_lower_norm`: sharp lower bounds for
   the actual fill and charge roots.
@@ -49,39 +50,17 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 open ActualTerminals
 
 open Classical in
-/-- Completed and pre-charge status marginal moment inputs supply the same
-finite-product moment inequality on every region of `statusMarginalRegions`
-across the terminal family.
+/-- A property of all status marginal regions holds on those of every actual terminal partition.
 Source: OpenAI area-law manuscript, `07-comparators.tex`, lines 70--85;
 `08-scanner.tex`, lines 400--414, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem terminalPartition_statusMarginalMoments
-    {Λ : Finset (ℤ × ℤ)} {q : ℕ} {I : Type} [Fintype I] [LinearOrder I]
-    (S : CollarScan ↥Λ I) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (Kmom rMom : ℝ)
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ rMom →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ rMom →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
-    let σ := terminalPartition S (S.n * S.m)
-    ∀ j g (U : Finset ↥Λ),
-      U ∈ statusMarginalRegions S.depth (σ j g) →
-      ∀ u : ℝ, |u| ≤ rMom →
-        Real.log (Entropy.surprisalMoment
-          (ManyBody.regionState_posSemidef U Ωt).isHermitian.eigenvalues u) ≤
-          u * ManyBody.regionEntropy Ωt U + Kmom * u ^ 2 := by
-  classical
-  intro σ j g U hU u hu
+theorem ForallStatusMarginal.terminalPartition {Λ : Finset (ℤ × ℤ)} {I : Type} [Fintype I]
+    [LinearOrder I] {S : CollarScan ↥Λ I} {P : Finset ↥Λ → Prop} (hP : S.ForallStatusMarginal P)
+    (j : terminalFamily S.K S.m S.M (S.n * S.m)) (g : Fin S.K) (U : Finset ↥Λ)
+    (hU : U ∈ statusMarginalRegions S.depth (terminalPartition S (S.n * S.m) j g)) : P U := by
   cases j with
-  | inl s => exact (hmom s.fst.val s.snd g).left (Nat.le_of_lt_succ s.fst.isLt) U hU u hu
-  | inr s => exact (hmom s.fst.val s.snd g).right (Nat.succ_le_of_lt s.fst.isLt) U hU u hu
+  | inl s => exact (hP s.fst.val s.snd g).left (Nat.le_of_lt_succ s.fst.isLt) U hU
+  | inr s => exact (hP s.fst.val s.snd g).right (Nat.succ_le_of_lt s.fst.isLt) U hU
 
 open Classical in
 /-- The sharp finite-copy lower estimate for the actual fill and charge
@@ -255,18 +234,7 @@ theorem exists_actualScan_suppliedPrevector_sharp_lower
     (hdim : Asymptotics.IsLittleO atTop
       (fun k : ℕ => Real.log (ell k).dim - (k : ℝ) * Sent)
       (fun k : ℕ => (k : ℝ)))
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ rMom →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ rMom →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
+    (hmom : S.HasStatusMoments Ωt Kmom rMom) :
     let n := augmentedDimensions (V := ↥Λ) q (fun _ => d)
     let pre : (k : ℕ) → Config k (fun v => Fin (n v)) → ℂ := fun k =>
       replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
@@ -319,7 +287,7 @@ theorem exists_actualScan_suppliedPrevector_sharp_lower
   refine ⟨c, Cf, hc, hCf,
     tendsto_sharpLowerRemainder_of_label_dimension ell Sent hdim a c Cf, ?_⟩
   obtain ⟨_, _, hfar⟩ := terminalPartition_geometry S (S.n * S.m)
-  have hmomStatus := terminalPartition_statusMarginalMoments S Ωt Kmom rMom hmom
+  have hmomStatus := ForallStatusMarginal.terminalPartition hmom
   have hmomQ : ∀ j g (b : Fin 3) (u : ℝ), |u| ≤ rMom →
       let U := ManyBody.regionalPhysicalRegion (Q j g) (Y j g) b
       Real.log (Entropy.surprisalMoment

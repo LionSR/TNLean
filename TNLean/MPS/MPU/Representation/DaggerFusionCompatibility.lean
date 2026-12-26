@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 public import TNLean.MPS.MPU.Representation.DaggerInverseGauge
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Daggered fusion tensors and the scalars of `prop:zetas`
@@ -42,7 +42,7 @@ This file proves exactly these two steps.
   $\mathcal U_g\mathcal U_h$ and the target into $\mathcal U_{gh}$.  The
   resulting reduction
   (`MPOTensor.GroupFamily.FusionData.isReduction_daggerFusion`) is the
-  load-bearing tensor statement of the proof.
+  main tensor statement of the proof.
 * $\zeta_{g,h}$ (`MPOTensor.GroupFamily.FusionData.daggerZeta`) is the scalar
   comparing the daggered fusion tensors with $F^{<}_{g,h}$ against long words;
   both equations of `eq:defzeta` hold
@@ -367,7 +367,7 @@ noncomputable def daggerFusionW (g h : G) :
 the pair $(h^{-1},g^{-1})$, dressed by the dagger-inverse gauges, reduce
 $\mathcal U_g\mathcal U_h$ onto $\mathcal U_{gh}$.
 
-This is the load-bearing tensor step of the proof of `prop:zetas`: "From taking
+This is the main tensor step of the proof of `prop:zetas`: "From taking
 the dagger of `eq:fusion_1`--`eq:fusion_2`, and using `eq:defT` it follows that
 $(F^{<,>}_{h^{-1},g^{-1}})^\dagger$, up to multiplication by the corresponding
 $T_g$, is a valid fusion tensor for $\mathcal U_g,\mathcal U_h$"

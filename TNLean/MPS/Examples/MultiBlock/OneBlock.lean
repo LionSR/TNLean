@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.Running
 public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Two flags with one block
@@ -52,18 +56,8 @@ open MPTensor MPSTensor MultiBlockExamples.SharpnessOneBlock
 
 /-- The block `C = (1)` is normal (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.15): its letter spans `M₁(ℂ)`. -/
-theorem isNormal_blockC : ∀ s ∈ oneSlot, Kraus.IsNormal (blockC s) := by
-  intro s _
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  obtain rfl : x = 0 := Subsingleton.elim x 0
-  obtain rfl : y = 0 := Subsingleton.elim y 0
-  have h1 : Matrix.single (0 : Fin 1) (0 : Fin 1) (1 : ℂ) = blockC s 0 := by
-    ext i j
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    obtain rfl : j = 0 := Subsingleton.elim j 0
-    simp [blockC]
-  rw [h1]
-  exact Submodule.subset_span ⟨0, rfl⟩
+theorem isNormal_blockC : ∀ s ∈ oneSlot, Kraus.IsNormal (blockC s) :=
+  fun _ _ => isNormal_of_bondOne 0 (by simp [blockC])
 
 theorem blockC_pos : ∀ s ∈ oneSlot, 0 < (fun _ : Unit => 1) s := fun _ _ => Nat.one_pos
 
@@ -93,34 +87,11 @@ theorem isInvariantSubmodule_span_tensorB_iff (v : Fin 2 → ℂ) (hv : v ≠ 0)
     Matrix.IsInvariantSubmodule (tensorBGen 1) (Submodule.span ℂ {v}) ↔
       Submodule.span ℂ {v} = Submodule.span ℂ {e 0} ∨
         Submodule.span ℂ {v} = Submodule.span ℂ {e 0 - e 1} := by
-  rw [isInvariantSubmodule_span_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := h 0
-    have a0 : v 0 + v 1 = c * v 0 := by
-      simpa [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hc 0
-    have a1 : 0 = c * v 1 := by
-      simpa [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hc 1
-    by_cases hv1 : v 1 = 0
-    · have hv0 : v 0 ≠ 0 := fun h0 => hv (by ext i; fin_cases i <;> simp [h0, hv1])
-      refine Or.inl (span_singleton_eq_of_eq_smul hv0 ?_)
-      ext i; fin_cases i <;> simp [hv1]
-    · have hc : c = 0 := (mul_eq_zero.mp a1.symm).resolve_right hv1
-      rw [hc, zero_mul] at a0
-      have hv0 : v 0 ≠ 0 := fun h0 => hv1 (by rw [h0, zero_add] at a0; exact a0)
-      refine Or.inr (span_singleton_eq_of_eq_smul hv0 ?_)
-      ext i; fin_cases i <;> simp
-      linear_combination a0
-  · rintro (h | h) i
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv1 : v 1 = 0 := by simpa using congrFun hc 1
-      refine ⟨1, ?_⟩
-      ext j; fin_cases j <;> simp [tensorB_apply, Matrix.mulVec, dotProduct, hv1]
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv0 : v 0 = c := by simpa using congrFun hc 0
-      have hv1 : v 1 = -c := by simpa using congrFun hc 1
-      refine ⟨0, ?_⟩
-      ext j; fin_cases j <;> simp [tensorB_apply, Matrix.mulVec, dotProduct, hv0, hv1]
+  rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv,
+    span_singleton_eq_iff_of_two hv (by simp),
+    span_singleton_eq_iff_of_two hv (fun h => by simpa using congrFun h 0)]
+  simp [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  grind
 
 /-- **The two reductions** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.15): both reductions have `z = 1`, and `g_tilde B g_tilde⁻¹ = diag(0, 1)`. -/
@@ -134,46 +105,16 @@ theorem z_eq_one_and_gInt_conj :
 
 theorem mem_flagVec_first_one (k : Fin (oneSlot.card + (firstCompressionGen (z := 1)).z + 1))
     (hk : k.val = 1) (v : Fin 2 → ℂ) : v ∈ flagVec (firstCompressionGen (z := 1)) k ↔ v 1 = 0 := by
-  rw [mem_flagVec_gaugeOfMatrix (firstCompressionGen (z := 1)) gauge_firstCompressionGen]
-  constructor
-  · intro h
-    have h1 := h ((coordOfOrd (firstOrdGen (z := 1))).symm 1) (by
-      rw [Fin.le_def, hk]
-      change 1 ≤ (firstOrdGen (z := 1) ((firstOrdGen (z := 1)).symm 1)).val
-      rw [Equiv.apply_symm_apply]; rfl)
-    erw [Equiv.apply_symm_apply] at h1
-    simpa using h1
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := (coordOfOrd (firstOrdGen (z := 1))).symm.surjective y
-    fin_cases n
-    · rw [Fin.le_def, hk] at hy
-      change 1 ≤ (firstOrdGen (z := 1) ((firstOrdGen (z := 1)).symm 0)).val at hy
-      rw [Equiv.apply_symm_apply] at hy
-      exact absurd hy (by decide)
-    · erw [Equiv.apply_symm_apply]
-      simpa using h
+  rw [mem_flagVec_gaugeOfMatrix (firstCompressionGen (z := 1)) gauge_firstCompressionGen ![0, 1]
+    (by decide), hk]
+  simp [Fin.forall_fin_two]
 
 theorem mem_flagVec_last_one (k : Fin (oneSlot.card + (lastCompressionGen (z := 1)).z + 1))
     (hk : k.val = 1) (v : Fin 2 → ℂ) :
     v ∈ flagVec (lastCompressionGen (z := 1)) k ↔ v 0 + v 1 = 0 := by
-  rw [mem_flagVec_gaugeOfMatrix (lastCompressionGen (z := 1)) gauge_lastCompressionGen]
-  constructor
-  · intro h
-    have h1 := h ((coordOfOrd (lastOrdGen (z := 1))).symm 1) (by
-      rw [Fin.le_def, hk]
-      change 1 ≤ (lastOrdGen (z := 1) ((lastOrdGen (z := 1)).symm 1)).val
-      rw [Equiv.apply_symm_apply]; rfl)
-    erw [Equiv.apply_symm_apply] at h1
-    simpa [gGen_one, Matrix.mulVec, dotProduct] using h1
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := (coordOfOrd (lastOrdGen (z := 1))).symm.surjective y
-    fin_cases n
-    · rw [Fin.le_def, hk] at hy
-      change 1 ≤ (lastOrdGen (z := 1) ((lastOrdGen (z := 1)).symm 0)).val at hy
-      rw [Equiv.apply_symm_apply] at hy
-      exact absurd hy (by decide)
-    · erw [Equiv.apply_symm_apply]
-      simpa [gGen_one, Matrix.mulVec, dotProduct] using h
+  rw [mem_flagVec_gaugeOfMatrix (lastCompressionGen (z := 1)) gauge_lastCompressionGen ![0, 1]
+    (by decide), hk]
+  simp [gGen_one, Fin.forall_fin_two, Matrix.mulVec, dotProduct]
 
 theorem mem_span_e0 (v : Fin 2 → ℂ) : v ∈ Submodule.span ℂ {e 0} ↔ v 1 = 0 := by
   rw [Submodule.mem_span_singleton]
@@ -309,6 +250,43 @@ theorem flag_eq_of_flagVec_eq {d DB : ℕ} {ι κ : Type*} [DecidableEq ι] [Dec
   Submodule.restrictScalars_injective ℂ _ _
     (Submodule.map_injective_of_injective (WordModule.toVec B).injective h)
 
+/-- The labelled flag of a reduction of `B` onto `C = (1)` is determined by the position of the
+block and by the member `M₁`. -/
+private theorem toFlagData_eq_of_two {P Q : MultiBlockCompression (tensorBGen 1) oneSlot blockC}
+    (hP : P.z = 1) (hQ : Q.z = 1)
+    (hord : (P.ord (Sum.inl oneSlotMem)).val = (Q.ord (Sum.inl oneSlotMem)).val)
+    (hflag : ∀ k k', k.val = 1 → k'.val = 1 → flagVec P k = flagVec Q k') :
+    P.toFlagData = Q.toFlagData := by
+  have h (k : Fin (oneSlot.card + P.z + 1)) (k' : Fin (oneSlot.card + Q.z + 1))
+      (hk : k.val = k'.val) : P.flag k = Q.flag k' := by
+    have hlt : k.val < 1 + P.z + 1 := k.isLt
+    obtain h0 | h1 | h2 : k.val = 0 ∨ k.val = 1 ∨ k.val = 2 := by omega
+    · rw [show k = 0 from Fin.ext h0, show k' = 0 from Fin.ext (hk ▸ h0), P.flag_zero, Q.flag_zero]
+    · exact flag_eq_of_flagVec_eq _ _ _ _ (hflag k k' h1 (hk ▸ h1))
+    · rw [show k = Fin.last _ from Fin.ext (h2.trans (congrArg (1 + ·) hP).symm),
+        show k' = Fin.last _ from Fin.ext ((hk ▸ h2).trans (congrArg (1 + ·) hQ).symm),
+        P.flag_last, Q.flag_last]
+  have ho (t : Fin P.z) (t' : Fin Q.z) :
+      (P.ord (Sum.inr t)).val = (Q.ord (Sum.inr t')).val := by
+    have h1 : (P.ord (Sum.inr t)).val < 1 + P.z := (P.ord _).isLt
+    have h2 : (Q.ord (Sum.inr t')).val < 1 + Q.z := (Q.ord _).isLt
+    have h3 : (P.ord (Sum.inl oneSlotMem)).val < 1 + P.z := (P.ord _).isLt
+    have h4 := Fin.val_ne_of_ne (P.ord.injective.ne (Sum.inl_ne_inr (a := oneSlotMem) (b := t)))
+    have h5 := Fin.val_ne_of_ne (Q.ord.injective.ne (Sum.inl_ne_inr (a := oneSlotMem) (b := t')))
+    omega
+  obtain ⟨z, o, g, h1, h2, h3⟩ := P
+  obtain ⟨z', o', g', h1', h2', h3'⟩ := Q
+  dsimp only at hP hQ
+  subst hP hQ
+  obtain rfl : o = o' := Equiv.ext fun b => Fin.ext <| by
+    rcases b with s | t
+    · rw [eq_oneSlotMem s]
+      exact hord
+    · exact ho t t
+  unfold MultiBlockCompression.toFlagData
+  congr 1
+  exact funext fun k => h k k rfl
+
 /-- **The labelled flags** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.15): the labelled invariant flags of `B` for `C = (1)` are exactly the flags of the two reductions
 `g = 1` and `g_tilde`. -/
@@ -321,71 +299,23 @@ theorem eq_toFlagData_firstCompression_or_lastCompression
     simp only [Finset.sum_const, Finset.card_singleton, smul_eq_mul, mul_one] at this
     change 2 = 1 + F.z at this
     omega
-  have hr : F.r = 2 := by rw [F.r_eq, hz]; rfl
-  obtain ⟨r, z, H, H0, Hl, Hm, label, hlb, hmat, hunf, hus⟩ := F
-  dsimp only at hz hr
-  subst hz hr
-  set F : FlagData (tensorBGen 1).WordModule oneSlot blockC :=
-    ⟨2, 1, H, H0, Hl, Hm, label, hlb, hmat, hunf, hus⟩ with hF
-  set P := F.toMultiBlockCompression with hP
-  have hH : ∀ k, H k = P.flag (Fin.cast (congrArg (· + 1) F.r_eq) k) :=
-    fun k => (F.toMultiBlockCompression_flag k).symm
-  have hlab : ∀ k, label k = P.ord.symm (Fin.cast F.r_eq k) :=
-    fun k => (F.toMultiBlockCompression_ord_symm k).symm
-  have hb₀ : (P.ord (P.ord.symm (Fin.cast F.r_eq 0))).val = 0 := by
-    rw [Equiv.apply_symm_apply]; rfl
-  have hb₁ : (P.ord (P.ord.symm (Fin.cast F.r_eq 1))).val = 1 := by
-    rw [Equiv.apply_symm_apply]; rfl
-  have hne : label 0 ≠ label 1 := fun h => absurd (hlb.injective h) (by decide)
-  have hH0 : H 0 = ⊥ := H0
-  have hH2 : H 2 = ⊤ := Hl
-  rcases flagVec_one_cases P _ _ hb₀ hb₁ (Fin.cast (congrArg (· + 1) F.r_eq) 1) rfl with
-    ⟨hl0, hflag⟩ | ⟨⟨t, hl0⟩, hflag⟩
-  · left
-    have hl0' : label 0 = Sum.inl oneSlotMem := (hlab 0).trans hl0
-    have hl1 : label 1 = Sum.inr 0 := by
-      rcases h1 : label 1 with s | t
-      · exact absurd (hl0'.trans ((eq_oneSlotMem s) ▸ h1).symm) hne
-      · rw [Subsingleton.elim t 0]
-    have hH1 : H 1 = (firstCompressionGen (z := 1)).flag 1 := by
-      rw [hH 1]
-      exact flag_eq_of_flagVec_eq _ _ _ _ (hflag.trans (flagVec_first_one _ rfl).symm)
-    have hHeq : H = (firstCompressionGen (z := 1)).flag := by
-      funext k
-      fin_cases k
-      · exact hH0.trans (firstCompressionGen (z := 1)).flag_zero.symm
-      · exact hH1
-      · exact hH2.trans (firstCompressionGen (z := 1)).flag_last.symm
-    have hleq : label = (firstOrdGen (z := 1)).symm := by
-      funext k
-      fin_cases k
-      · exact hl0'
-      · exact hl1
-    subst hHeq hleq
-    rfl
-  · right
-    have hl0' : label 0 = Sum.inr 0 := (hlab 0).trans (hl0.trans (congrArg Sum.inr
-      (Fin.ext (by have := t.isLt; change t.val < 1 at this; change t.val = 0; omega))))
-    have hl1 : label 1 = Sum.inl oneSlotMem := by
-      rcases h1 : label 1 with s | t
-      · rw [eq_oneSlotMem s]
-      · exact absurd (hl0'.trans ((Subsingleton.elim t 0) ▸ h1).symm) hne
-    have hH1 : H 1 = (lastCompressionGen (z := 1)).flag 1 := by
-      rw [hH 1]
-      exact flag_eq_of_flagVec_eq _ _ _ _ (hflag.trans (flagVec_last_one _ rfl).symm)
-    have hHeq : H = (lastCompressionGen (z := 1)).flag := by
-      funext k
-      fin_cases k
-      · exact hH0.trans (lastCompressionGen (z := 1)).flag_zero.symm
-      · exact hH1
-      · exact hH2.trans (lastCompressionGen (z := 1)).flag_last.symm
-    have hleq : label = (lastOrdGen (z := 1)).symm := by
-      funext k
-      fin_cases k
-      · exact hl0'
-      · exact hl1
-    subst hHeq hleq
-    rfl
+  rw [← F.toMultiBlockCompression_toFlagData]
+  set P := F.toMultiBlockCompression
+  have hPz : P.z = 1 := hz
+  have hcard : 1 < oneSlot.card + P.z := by rw [hPz]; decide
+  rcases flagVec_one_cases P (P.ord.symm ⟨0, by omega⟩) (P.ord.symm ⟨1, hcard⟩)
+    (by rw [Equiv.apply_symm_apply]) (by rw [Equiv.apply_symm_apply]) ⟨1, by omega⟩ rfl with
+    ⟨h0, hflag⟩ | ⟨⟨t, h0⟩, hflag⟩ <;> rw [Equiv.symm_apply_eq] at h0
+  · refine Or.inl (toFlagData_eq_of_two hPz rfl (congrArg Fin.val h0).symm fun k k' hk hk' => ?_)
+    rw [show k = ⟨1, by omega⟩ from Fin.ext hk, hflag, flagVec_first_one k' hk']
+  · refine Or.inr (toFlagData_eq_of_two hPz rfl ?_ fun k k' hk hk' => ?_)
+    · have h1 := Fin.val_ne_of_ne (P.ord.injective.ne (Sum.inl_ne_inr (a := oneSlotMem) (b := t)))
+      have h2 : (P.ord (Sum.inl oneSlotMem)).val < 1 + P.z := (P.ord _).isLt
+      rw [← h0] at h1
+      change _ = 1
+      dsimp only at h1
+      omega
+    · rw [show k = ⟨1, by omega⟩ from Fin.ext hk, hflag, flagVec_last_one k' hk']
 
 /-- **The matching and the maps** (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.15): `W = (1, 0)`, `V = e₁`, `W_tilde = (1, 1)`, `V_tilde = e₁`; the matching sends the

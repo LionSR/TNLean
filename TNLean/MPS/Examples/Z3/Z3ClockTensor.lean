@@ -6,6 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the tensors `U` and `V` and their operator laws
@@ -119,9 +122,6 @@ theorem phaseChar_sum {ι : Type*} (s : Finset ι) (x : ι → Fin 3) :
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, AddChar.map_add_eq_mul, ih]
 
-theorem norm_phaseChar (a : Fin 3) : ‖phaseChar a‖ = 1 := by
-  rw [phaseChar_apply, norm_pow, isPrimitiveRoot_omega.norm'_eq_one (by norm_num), one_pow]
-
 /-! ### Clock tensors -/
 
 /-- The monomial bond-three tensor with shift `g` and bond weight `ω^{f(l, j)}`: the output is
@@ -205,7 +205,7 @@ theorem clockTensor_isMPUPos (g : Fin 3) (f : Fin 3 → Fin 3 → Fin 3) :
   have : NeZero N := ⟨by omega⟩
   rw [mpo_clockTensor]
   refine Matrix.monomial_mem_unitaryGroup _ _ fun t ↦ ?_
-  rw [Complex.star_def, Complex.conj_mul', clockPhase, norm_phaseChar]
+  rw [Complex.star_def, Complex.conj_mul', clockPhase, AddChar.norm_apply]
   norm_num
 
 /-! ### The bridge to the trivial-cocycle construction -/

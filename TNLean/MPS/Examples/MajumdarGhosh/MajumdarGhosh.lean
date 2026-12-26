@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import QICLean.Kraus.Transfer
 
 /-!
 # Majumdar-Ghosh state as a Matrix Product State
@@ -69,8 +70,8 @@ together with the closed inter-dimer link.
 * `majumdarGhosh_transferMap_one` : the transfer map sends the identity to
   `diag(2, 1/2, 1/2)`
 * `majumdarGhosh_not_isInjective` : the tensor is not injective
-* `majumdarGhosh_not_isNBlkInjective_one` / `_two` : the tensor is not 1- or
-  2-block injective
+* `majumdarGhosh_not_isNBlkInjective_of_odd`, `majumdarGhosh_not_isNBlkInjective_of_even` :
+  the tensor is not `N`-block injective for any `N`
 * `majumdarGhosh_not_isNormal` : the tensor is not normal, as no blocking length
   makes it block injective, matching the two-periodic dimer-covering structure
   of the physical example
@@ -273,11 +274,6 @@ theorem majumdarGhosh_not_isNBlkInjective_of_even {N : ℕ} (hN : Even N) :
   Kraus.not_isNBlkInjective_of_linearMap (Matrix.entryLinearMap ℂ ℂ 1 0)
     (fun _ => majumdarGhosh_evalWord_10_of_even (by simpa [List.length_ofFn] using hN))
     (Matrix.single (1 : Fin 3) (0 : Fin 3) (1 : ℂ)) (by simp [Matrix.single])
-
-/-- The Majumdar-Ghosh tensor is not `1`-block injective. -/
-theorem majumdarGhosh_not_isNBlkInjective_one :
-    ¬ Kraus.IsNBlkInjective majumdarGhoshTensor 1 :=
-  majumdarGhosh_not_isNBlkInjective_of_odd (by decide)
 
 /-- The Majumdar-Ghosh tensor is **not** normal: no blocking length `N` makes it
 `N`-block injective.  This algebraic obstruction matches the expected

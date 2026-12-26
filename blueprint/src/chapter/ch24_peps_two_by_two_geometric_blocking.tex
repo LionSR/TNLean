@@ -1,6 +1,11 @@
 % SCP10, source lines 1818--1915, figs4/renorm-fixedpoint.pdf.
 % Exact untwisted geometric blocking, including coarse periods one and two.
 
+\begin{tntensors}
+    \tndeclare{a_0,a_1,a_2,a_3}{peps, gray}
+    \tndefine{\blocks}[2]{: region, blue, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Four-site contraction with paired boundary legs]%
     \label{def:peps_two_by_two_tensor}
     \lean{TNLean.PEPS.twoByTwoBoundaryEquiv,
@@ -11,21 +16,12 @@
     Let $X$ and $P$ be finite virtual and physical alphabets. Number the four
     corners clockwise from the upper right by $0,1,2,3$. Write
     $\alpha=(t,r,b,l)\in(X^2)^4$, with top and bottom pairs ordered left to
-    right and right and left pairs ordered top to bottom. For
-    $x=(x_0,x_1,x_2,x_3)\in X^4$, define the four fine leg configurations by
-    \begin{align}
-        \lambda_0(\alpha,x) & =(t_1,r_0,x_1,x_0),       &
-        \lambda_1(\alpha,x) & =(x_1,r_1,b_1,x_2),\notag   \\
-        \lambda_2(\alpha,x) & =(x_3,x_2,b_0,l_1),       &
-        \lambda_3(\alpha,x) & =(t_0,x_0,x_3,l_0).
-    \end{align}
-    The eight separate boundary labels are indexed by
-    $\{0,1,2,3\}\times\{0,1\}$. For tensors
-    $a_i:X^4\times P\to\mathbb C$, their blocked tensor is
-    \begin{align}
-        B(\alpha,\sigma)=\sum_{x\in X^4}\prod_{i=0}^3
-        a_i(\lambda_i(\alpha,x),\sigma_i).
-    \end{align}
+    right and right and left pairs ordered top to bottom. The blocked tensor of
+    $a_i:X^4\times P\to\mathbb C$ is
+    \begin{tnmath}
+        \[ B(\alpha,\sigma) = \sum_{x\in X^4}\; \tn[lattice, gap=2.3]{ a_3 : up=\sigma_3, back=t_0, left=l_0 & a_0 : up=\sigma_0, back=t_1, right=r_0 \\ a_2 : up=\sigma_2, front=b_0, left=l_1 & a_1 : up=\sigma_1, front=b_1, right=r_1 \\ "$x_0$" \at (1.5,1.82) \\ "$x_2$" \at (1.5,.82) \\ "$x_3$" \at (.8,1.5) \\ "$x_1$" \at (1.8,1.5) } \]
+    \end{tnmath}
+    Let $\lambda_i(\alpha,x)$ be the labels at the top, right, bottom and left legs of $a_i$, in this order.
     On a periodic coarse lattice, with horizontal and vertical paired bond
     assignments $h,v$, the four-site grouping of
     \cite[Observation~6.6]{Schuch2010PEPS} has boundary
@@ -40,14 +36,15 @@
     \uses{def:peps_two_by_two_tensor}
     Let $C=\mathbb Z_w\times\mathbb Z_h$ with $w,h>0$, and identify the fine
     torus $\mathbb Z_{2w}\times\mathbb Z_{2h}$ with $C\times\{0,1,2,3\}$
-    by its disjoint four-site tiling. The paired crossing bonds $h_z,v_z$
-    and the four internal bonds $x_{z,i}$ give the fine outgoing bonds by
-    \begin{align}
-        H_z & =((h_z)_0,(h_z)_1,x_{z,2},x_{z,0}), \\
-        V_z & =((v_z)_1,x_{z,1},x_{z,3},(v_z)_0).
-    \end{align}
-    This is a bijection. Reading the top, right, bottom, and left fine
-    bonds gives exactly $\lambda_i(\alpha_z,x_z)$, including periodic seams.
+    by its disjoint four-site tiling. The bonds to the right of the four sites of $z$ and above them are labelled by
+    the paired crossing bonds $h_z,v_z$ and the internal bonds $x_{z,i}$:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \blocks{3}{2} \\ : site, dot, gray, label=none \for x=1..6, y=1..4 }
+            \qquad\qquad
+            \tn[lattice, gap=2.6]{ 3 : site, left=none, back=(v_z)_0 & 0 : site, back=(v_z)_1, right=(h_z)_0 \\ 2 : site, left=none, front=none & 1 : site, front=none, right=(h_z)_1 \\ "$x_{z,0}$" \at (1.5,1.8) \\ "$x_{z,2}$" \at (1.5,.8) \\ "$x_{z,3}$" \at (.72,1.5) \\ "$x_{z,1}$" \at (1.72,1.5) } \]
+    \end{tnmath}
+    This is a bijection onto the fine bonds. The top, right, bottom, and left fine
+    bonds of site $i$ have the labels $\lambda_i(\alpha_z,x_z)$, including periodic seams.
     There is one horizontal and one vertical bond per site even when a
     coarse period is one or two.
 \end{definition}
@@ -62,16 +59,14 @@
     and let $B_v$ be their four-site contractions. With identity
     operators on every bond, the original fine state satisfies
     $\Psi_a(\sigma)=\Psi_B(\tau)$, where
-    $\tau_{v,i}=\sigma_{(v,i)}$. Both sides sum over all their bonds.
-    The equality has scalar factor one and holds for every $w,h>0$.
+    $\tau_{v,i}=\sigma_{(v,i)}$, for every $w,h>0$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_two_by_two_bond_bijection}
-    Reindexing the fine horizontal and vertical sums by the displayed
-    bijection separates the remaining internal sum as
+    Reindex the fine sums by the bijection. The sum over internal bonds factorizes,
     $\sum_{x:C\to X^4}\prod_v f_v(x_v)=\prod_v\sum_{x_v\in X^4}f_v(x_v)$,
-    whose factor at $v$ is precisely $B_v(\alpha_v,\tau_v)$.
+    and its factor at $v$ is $B_v(\alpha_v,\tau_v)$.
 \end{proof}
 
 \begin{definition}[Physical four-site regrouping]%
@@ -92,14 +87,11 @@
     \leanok
     \uses{def:peps_two_by_two_physical_grouping,thm:peps_two_by_two_geometric_blocking}
     Both $W$ and $W^*$ are isometries, and $W\Psi_a=\Psi_B$.
-    All four physical registers per block, including unused directions,
-    belong to this unitary identification.
 \end{lemma}
 
 \begin{proof}\leanok
-    The physical label map is bijective, so its matrix and the inverse
-    permutation matrix preserve inner products. Evaluating its action on
-    each coefficient gives the exact reblocking equality.
+    The physical label map is bijective, so $W$ is a permutation matrix; its action on
+    coefficients is Lemma~\ref{thm:peps_two_by_two_geometric_blocking}.
 \end{proof}
 
 \begin{definition}[Incident coordinates of the coarse block]%
@@ -128,7 +120,5 @@
 
 \begin{proof}\leanok
     Every coarse graph edge is uniquely a horizontal or vertical outgoing
-    edge, so reindexing its label sum yields the bond-indexed contraction,
-    and the exact fine-to-coarse reblocking equality completes the
-    identification.
+    edge, so the two label sums agree. Then use Lemma~\ref{thm:peps_two_by_two_geometric_blocking}.
 \end{proof}

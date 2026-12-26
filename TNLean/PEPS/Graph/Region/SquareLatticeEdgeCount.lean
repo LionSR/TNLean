@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Finset.Prod
 public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
@@ -84,7 +81,7 @@ open ManyBody (SquareLatticeVertex)
 /-- A coordinate rectangle in a finite square lattice, specified by its
 horizontal and vertical coordinate sets.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the regions \(R\), \(S\), and
 \(T\) are assembled from rectangular \(2\times3\) and \(3\times2\) blocks. -/
 def squareLatticeRectangle {width height : ℕ}
@@ -105,7 +102,7 @@ def squareLatticeRectangle {width height : ℕ}
 
 /-- A contiguous interval of coordinates in one axis of a finite square lattice.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the normal square-lattice theorem
 uses contiguous \(2\times3\) and \(3\times2\) rectangular blocks. -/
 def squareLatticeCoordinateInterval {size : ℕ} (start length : ℕ) : Finset (Fin size) :=
@@ -119,7 +116,7 @@ def squareLatticeCoordinateInterval {size : ℕ} (start length : ℕ) : Finset (
 
 /-- A contiguous coordinate rectangle in a finite square lattice.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the regions \(R\), \(S\), and
 \(T\) are assembled from contiguous \(2\times3\) and \(3\times2\) rectangles. -/
 def squareLatticeContiguousRectangle {width height : ℕ}

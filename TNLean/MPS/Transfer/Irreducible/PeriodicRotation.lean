@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 Copyright (c) 2026 TNLean contributors. All rights reserved.

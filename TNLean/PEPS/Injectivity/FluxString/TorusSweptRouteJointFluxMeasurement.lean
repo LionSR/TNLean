@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
-public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 
 /-!
 # Actual commutator-class measurement after the literal endpoint route
@@ -32,7 +35,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

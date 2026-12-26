@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
 
 /-!
 # Exact fusion of the mixed endpoint MPO
@@ -141,10 +144,10 @@ theorem mixedEndpointMPOLetter_fusion (a b : Fin r)
         (finProdFinEquiv (k, l)) α γ β δ
   · exact MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
       VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
-      hInj₀ hInj₁ hD₀ hD₁ a b hL _ _ _ _ _ _ _ _
+      hInj₀.isNormal hInj₁.isNormal hD₀ hD₁ a b hL _ _ _ _ _ _ _ _
   · exact MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
       VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀ hF₁ hA₁ hF₀ hA₀
-      hInj₁ hInj₀ hD₁ hD₀ a b hL.symm _ _ _ _ _ _ _ _
+      hInj₁.isNormal hInj₀.isNormal hD₁ hD₀ a b hL.symm _ _ _ _ _ _ _ _
   · simpa only [← Matrix.mul_assoc, mul_mul_apply_eq_sum_sum, ← finProdFinEquiv.sum_comp,
       Fintype.sum_prod_type] using
       endpoint_fusion_entry O₁ VF₁ WF₁ a b (hF₁ a b) (finProdFinEquiv (r, s))

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-public import TNLean.MPS.Operator.Simple.CommutingForm
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 
 /-!
 # Commutativity of adjacent physical-sector bonds
@@ -42,7 +42,7 @@ three-site tensor product.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-noncomputable def leftPairMatrix {n : Type*} [Fintype n] [DecidableEq n]
+noncomputable def leftPairMatrix {n : Type*} [DecidableEq n]
     (B : Matrix (n × n) (n × n) ℂ) :
     Matrix (n × (n × n)) (n × (n × n)) ℂ :=
   Matrix.reindex (Equiv.prodAssoc n n n) (Equiv.prodAssoc n n n)
@@ -53,7 +53,7 @@ three-site tensor product.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-noncomputable def rightPairMatrix {n : Type*} [Fintype n] [DecidableEq n]
+noncomputable def rightPairMatrix {n : Type*} [DecidableEq n]
     (B : Matrix (n × n) (n × n) ℂ) :
     Matrix (n × (n × n)) (n × (n × n)) ℂ :=
   (1 : Matrix n n ℂ) ⊗ₖ B

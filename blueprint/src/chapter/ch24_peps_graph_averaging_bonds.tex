@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{W,W^2,W^{\mathsf T}}{matrix, orange}
+    \tndeclare{U(q_h),U(q_t^{-1}),U(q_hq_t^{-1}),U(q_{h(e)}q_{t(e)}^{-1}),U(g),U(g^{-1})^{\mathsf T}}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Incidence contraction]%
     \label{def:peps_graph_bond_contraction}
     \lean{TNLean.PEPS.graphBondNetwork}
@@ -6,12 +11,11 @@
     let $X$ be a finite virtual alphabet, and let $P_v$ be the physical alphabet
     at vertex $v$. For local coefficients $a_v:X^{E(v)}\times P_v\to\mathbb C$,
     define the contracted coefficient
-    \begin{align}
+    \begin{align*}
         \Psi_a(\sigma)=\sum_{\eta:E(\Gamma)\to X}
         \prod_{v\in\mathcal V}a_v(\eta|_{E(v)},\sigma_v).
-    \end{align}
-    Physical alphabets may depend on the vertex; no auxiliary tensor structure
-    or assumed coefficient identity is needed.
+    \end{align*}
+
 \end{definition}
 
 \begin{lemma}[Uniformly numbered tensor coefficients]%
@@ -68,12 +72,12 @@
     Let $G$ be finite and $U$ a matrix representation on $\mathbb C^X$.
     The local averaging site is $|G|^{-1}\sum_g$ of the product of
     $U(g)$ at head legs and $U(g^{-1})^{\mathsf T}$ at tail legs.
-    Inserting a matrix $W$ on every virtual leg sums the original
-    site coefficient against the product of its oriented endpoint entries.
-    On the averaging site, this insertion yields the dressed tensor
-    (with $W=\Theta$ giving the fourth-root-weighted tensor) and forms
-    the finite-graph local contractions with normalized site averages
-    underlying \cite[Section~7]{Schuch2010PEPS}.
+    Dressing a site by a matrix $W$ inserts $W$ on every virtual head leg and $W^{\mathsf T}$ on every tail leg.
+    The dressed averaging site, with $W=\Theta$ in \cite[Section~7]{Schuch2010PEPS}, is thus
+    \begin{tnmath}
+        \[ \frac1{|G|}\sum_{g\in G}\;\bigotimes_{\text{heads }e}\tn{ U(g) : up=\sigma_e, down \\ W : down=\eta_e, up }\;\otimes
+            \bigotimes_{\text{tails }e}\tn{ U(g^{-1})^{\mathsf T} : up=\sigma_e, down \\ W^{\mathsf T} : down=\eta_e, up }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Weighted graph coefficients]%
@@ -87,20 +91,19 @@
     \uses{def:peps_graph_weighted_averaging_site,thm:peps_graph_physical_bond_coordinates}
     Identity virtual weights leave every site unchanged. If $W$ commutes with
     every $U(g)$, the dressed graph state, regrouped by physical bonds, is
-    \begin{align}
-        \Psi_{U,W}(\beta)=|G|^{-|\mathcal V|}
-        \sum_{q:\mathcal V\to G}\prod_{e\in E(\Gamma)}
-        [W^2U(q_{h(e)}q_{t(e)}^{-1})]_{\beta_e^1,\beta_e^2}.
-    \end{align}
-    This includes $W=I$ and the fourth-root operator $W=\Theta$.
-    No connectedness, valence, or topological assumption is required.
+    \begin{tnmath}
+        \[ \Psi_{U,W}(\beta)=|G|^{-|\mathcal V|}
+            \sum_{q:\mathcal V\to G}\ \prod_{e\in E(\Gamma)}
+            \tn{ W^2 : left=\beta_e^1 & U(q_{h(e)}q_{t(e)}^{-1}) : right=\beta_e^2 }\,, \]
+    \end{tnmath}
+    in particular for $W=I$ and the fourth-root operator $W=\Theta$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the local convolution gives $WU(g^{-1})$ on tail legs and
-    $U(g)W$ on head legs; expanding the site averages into one group label per
-    vertex then regroups the half-edge product into its endpoint factors.
-    The remaining virtual summation factors by edges. Each edge contraction
-    gives $U(q_h)W^2U(q_t^{-1})=W^2U(q_hq_t^{-1})$.
+    Expand the site averages into one group label $q_v$ per vertex. The virtual summation factors by edges, and with
+    $h=h(e)$, $t=t(e)$ each edge gives
+    \begin{tnmath}
+        \[ \tn{ U(q_h) & W & W & U(q_t^{-1}) } = \tn{ W^2 & U(q_hq_t^{-1}) }\,. \]
+    \end{tnmath}
     For $W=\Theta$, commutation follows from the character-projector definition.
 \end{proof}
 
@@ -113,16 +116,13 @@
     $U=\bigoplus_iD_i$ and $W=\bigoplus_i d_i^{1/4}I$.
     The dressed graph state has matching-sector support on every
     physical bond. The product of the multiplicity-restoring maps
-    \begin{align}
+    \begin{align*}
         |i;k,l\rangle\longmapsto d_i^{-1/2}
         \sum_{m=1}^{d_i}|i;k,m\rangle\langle i;l,m|
-    \end{align}
+    \end{align*}
     sends this state to the averaging-site graph state for
     $\bigoplus_i(D_i\otimes I_{d_i})$.
-    This finite-simple-graph bond calculation of
-    \cite[Section~7]{Schuch2010PEPS} establishes both the support and the
-    state equality as conclusions rather than hypotheses, while group-derived
-    Fourier choices and full-domain physical isometries are separate consequences.
+    This is the bond calculation of \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     The two endpoint weights give

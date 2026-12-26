@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.VertexComplement
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!
 # Blocked-region tensor for an arbitrary PEPS region
@@ -16,12 +17,7 @@ For an arbitrary finite vertex region `R`, this file gives the blocked tensor of
 `R`: the contraction of all tensors at vertices `w ∈ R`, with the edges crossing
 the boundary of `R` left open, and the physical legs on `R`.
 
-This generalizes the vertex-complement block `V\{v}` of
-`TNLean.PEPS.Tensor.Region.VertexComplement`. There the open boundary is the star of the
-erased vertex `v`, which for the region `R = V\{v}` is exactly the family of
-edges crossing the boundary of `R`: an edge crosses the boundary of `V\{v}`
-precisely when it is incident to `v`. The open boundary of a general region is
-the family of edges with exactly one endpoint in `R`.
+The open boundary of a region is the family of edges with exactly one endpoint in `R`.
 
 The blocked-region tensor is the second injective block of the
 one-region-versus-complement comparison of arXiv:1804.04964, Section 3: a
@@ -47,7 +43,7 @@ dimensions (`regionBlockedWeight_reindexTensor`), and the blocked-region tensor 
 
 open ManyBody (Edge)
 
-open scoped BigOperators Matrix
+open scoped BigOperators
 
 namespace TNLean
 namespace PEPS
@@ -108,7 +104,7 @@ restricting to `bdry` on the crossing edges, of the product of all tensors at
 vertices `w ∈ R`.
 
 This is the contraction of `A` over `R` with the boundary-crossing edges left
-open. It is the general-region analogue of `vertexComplementWeight`. -/
+open. -/
 noncomputable def regionBlockedWeight (A : Tensor G d) (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) A R)
     (τ : RegionPhysicalConfig (V := V) (d := d) R) : ℂ :=
@@ -157,12 +153,6 @@ the vertex index along the equality of regions. -/
 def regionPhysicalConfigCongr {S R : Finset V} (h : S = R) :
     RegionPhysicalConfig (V := V) (d := d) S ≃ RegionPhysicalConfig (V := V) (d := d) R :=
   Equiv.piCongrLeft' _ (Equiv.subtypeEquivRight (fun _ => by rw [h]))
-
-omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] in
-/-- The transported physical configuration reads the same value as the original on a vertex. -/
-theorem regionPhysicalConfigCongr_apply {S R : Finset V} (h : S = R)
-    (τ : RegionPhysicalConfig (V := V) (d := d) S) (w : {w : V // w ∈ R}) :
-    regionPhysicalConfigCongr (d := d) h τ w = τ ⟨w.val, by rw [h]; exact w.property⟩ := rfl
 
 /-- The blocked-region weight transports along a region-set equality: for equal regions the
 weight of a configuration agrees with the weight of its transported boundary and physical
@@ -275,7 +265,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 weight family of `R`, sending a boundary-configuration coefficient to the region
 physical function it produces.
 
-This is the region analogue of `edgeMiddleTensorMap`. Its injectivity is exactly
+Its injectivity is exactly
 the blocked-tensor injectivity of `R`. -/
 noncomputable def regionBlockedTensorMap (A : Tensor G d) (R : Finset V) :
     (RegionBoundaryConfig (G := G) A R → ℂ) →ₗ[ℂ]
@@ -283,8 +273,7 @@ noncomputable def regionBlockedTensorMap (A : Tensor G d) (R : Finset V) :
   Fintype.linearCombination ℂ (regionBlockedTensorFamily (G := G) A R)
 
 /-- The blocked-region tensor map is injective when the region is blocked-tensor
-injective. This is the region analogue of
-`edgeMiddleTensorMap_injective_of_injective`. -/
+injective. -/
 theorem regionBlockedTensorMap_injective_of_injective (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R) :
     Function.Injective (regionBlockedTensorMap (G := G) A R) :=
@@ -313,7 +302,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 /-- The blocked weight of the full vertex set is the closed state coefficient:
 there are no boundary edges, and the vertex product runs over all vertices.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex` (the degenerate end of the one-site
 comparison pair). -/
 theorem regionBlockedWeight_univ (A : Tensor G d)

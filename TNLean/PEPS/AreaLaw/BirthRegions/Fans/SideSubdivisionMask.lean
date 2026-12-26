@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import Mathlib.Analysis.Convex.Between
-public import Mathlib.Analysis.Normed.Affine.Convex
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Side subdivisions determined by actual opposing corners
@@ -346,11 +349,26 @@ private theorem nontrivial_side_inter_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ �
   have hy₁ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨s, 0⟩ hy.1
   have hy₂ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨t, 0⟩ hy.2
   have hq : 0 < (2 : ℝ) ^ ℓ / 2 := by positivity
-  fin_cases s <;> fin_cases t <;> first
-    | exact hne rfl
-    | (norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
-       exact hxy (Prod.ext (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])
-         (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])))
+  dsimp only at hx₁ hx₂ hy₁ hy₂
+  have hst : s.val ≠ t.val := fun h ↦ hne (Fin.ext h)
+  by_cases hp : s.val % 2 = t.val % 2
+  · -- Opposite sides: the same normal coordinate with opposite signs.
+    have hn : normal s = normal t := by simp only [normal, hp]
+    have hsgn : normalSign s = -normalSign t ∧ normalSign t ≠ 0 := by
+      unfold normalSign; split_ifs <;> first | omega | norm_num
+    rw [hn, hx₂, hsgn.1] at hx₁
+    exact mul_ne_zero hq.ne' hsgn.2 (by linarith only [hx₁])
+  · -- Adjacent sides: both coordinates of `x` and `y` agree.
+    have h₁ := hx₁.trans hy₁.symm; have h₂ := hx₂.trans hy₂.symm
+    rcases Nat.mod_two_eq_zero_or_one s.val with hs | hs
+    · have ht : t.val % 2 = 1 := by omega
+      simp only [normal, hs, ht, ↓reduceIte, one_ne_zero, AffineMap.coe_fst,
+        AffineMap.coe_snd] at h₁ h₂
+      exact hxy (Prod.ext h₁ h₂)
+    · have ht : t.val % 2 = 0 := by omega
+      simp only [normal, hs, ht, ↓reduceIte, one_ne_zero, AffineMap.coe_fst,
+        AffineMap.coe_snd] at h₁ h₂
+      exact hxy (Prod.ext h₂ h₁)
 
 theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :

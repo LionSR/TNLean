@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import TNLean.PEPS.Graph.Torus.TorusTranslation
+import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 
 /-!
 # Simple dual boundaries on the discrete torus for the CZX PEPS
@@ -63,30 +65,10 @@ open scoped BigOperators
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-! ### Evenness of the boundary perimeter on the four-regular torus -/
-
-private theorem card_incVertex_mem_eq (R : Finset (TorusVertex width height))
-    (e : Edge (torusGraph width height)) :
-    (∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
-      if ManyBody.IsRegionBoundaryEdge R e then 1
-      else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2
-      else 0 := by
-  classical
-  let v₁ : incVertex e := ⟨e.val.1, Or.inl rfl⟩
-  let v₂ : incVertex e := ⟨e.val.2, Or.inr rfl⟩
-  have hv : v₁ ≠ v₂ := fun h ↦ (ne_of_lt e.property.1) (congrArg Subtype.val h)
-  have hu : (Finset.univ : Finset (incVertex e)) = {v₁, v₂} := by
-    ext v
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    rcases v.property with h | h
-    · exact Or.inl (Subtype.ext h.symm)
-    · exact Or.inr (Subtype.ext h.symm)
-  rw [hu, Finset.sum_pair hv]
-  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
-    simp [v₁, v₂, ManyBody.IsRegionBoundaryEdge, h₁, h₂]
 
 /-- **Handshaking on the four-regular torus:** every finite region `R` has an even number of
 crossing edges (`4 |R| = 2 |E_int| + |∂R|`). -/
@@ -102,11 +84,8 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
       (∑ v : TorusVertex width height, ∑ _e : IncidentEdge (torusGraph width height) v,
         if v ∈ R then (1 : ℕ) else 0) =
       ∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0 := by
-    rw [← Fintype.sum_sigma (fun p : (Σ v, IncidentEdge (torusGraph width height) v) ↦
-        if p.1 ∈ R then (1 : ℕ) else 0),
-      ← Equiv.sum_comp (sigmaSwap (G := torusGraph width height)).symm, Fintype.sum_sigma]
-    rfl
+        ((if e.val.1 ∈ R then 1 else 0) + if e.val.2 ∈ R then 1 else 0) :=
+    sum_incident_eq_sum_edge fun v _ ↦ if v ∈ R then 1 else 0
   have hlhs :
       (∑ v : TorusVertex width height, ∑ _e : IncidentEdge (torusGraph width height) v,
         if v ∈ R then (1 : ℕ) else 0) = 4 * R.card := by
@@ -114,14 +93,12 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
     rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, smul_eq_mul, mul_comm]
   have hrhs :
       (∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
+        ((if e.val.1 ∈ R then 1 else 0) + if e.val.2 ∈ R then 1 else 0)) =
       Fintype.card {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} +
         2 * (Finset.univ.filter fun e : Edge (torusGraph width height) ↦
           e.val.1 ∈ R ∧ e.val.2 ∈ R).card := by
-    simp_rw [card_incVertex_mem_eq]
     have hsplit : ∀ e : Edge (torusGraph width height),
-        (if ManyBody.IsRegionBoundaryEdge R e then (1 : ℕ)
-          else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) =
+        ((if e.val.1 ∈ R then (1 : ℕ) else 0) + if e.val.2 ∈ R then 1 else 0) =
         (if ManyBody.IsRegionBoundaryEdge R e then 1 else 0) +
           (if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) := fun e ↦ by
       by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
@@ -243,58 +220,18 @@ theorem isRegionBoundaryEdge_torusRightEdge_iff (R : Finset (TorusVertex width h
     (v : TorusVertex width height) :
     ManyBody.IsRegionBoundaryEdge R (torusRightEdge v) ↔
       (v ∈ R ∧ (v.1 + 1, v.2) ∉ R) ∨ (v ∉ R ∧ (v.1 + 1, v.2) ∈ R) := by
-  have hv_in : (torusRightEdge v).val.1 = v ∨ (torusRightEdge v).val.2 = v :=
-    torusRightEdge_incident v
-  have hw_in : (torusRightEdge v).val.1 = (v.1 + 1, v.2) ∨
-      (torusRightEdge v).val.2 = (v.1 + 1, v.2) := by
-    have h := torusLeftEdge_incident (v.1 + 1, v.2)
-    rwa [torusLeftEdge_add_one] at h
-  have hne : v ≠ (v.1 + 1, v.2) := fun h ↦ by
-    have h1 : v.1 = v.1 + 1 := congrArg Prod.fst h
-    have h0 : (0 : ZMod width) = 1 := by
-      have := congrArg (fun x ↦ x - v.1) h1
-      simp at this
-    exact zero_ne_one h0
-  have hpair :
-      ((torusRightEdge v).val.1 = v ∧ (torusRightEdge v).val.2 = (v.1 + 1, v.2)) ∨
-      ((torusRightEdge v).val.1 = (v.1 + 1, v.2) ∧ (torusRightEdge v).val.2 = v) := by
-    rcases hv_in with h1 | h1 <;> rcases hw_in with h2 | h2
-    · exact absurd (h1.symm.trans h2) hne
-    · exact Or.inl ⟨h1, h2⟩
-    · exact Or.inr ⟨h2, h1⟩
-    · exact absurd (h1.symm.trans h2) hne
-  rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · simp only [ManyBody.IsRegionBoundaryEdge, ha, hb]
-  · simp only [ManyBody.IsRegionBoundaryEdge, ha, hb]; tauto
+  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · simp only [ManyBody.IsRegionBoundaryEdge, torusRightEdge, ha, hb]
+  · simp only [ManyBody.IsRegionBoundaryEdge, torusRightEdge, ha, hb]; tauto
 
 /-- Boundary-edge membership on a vertical torus edge `torusUpEdge v`. -/
 theorem isRegionBoundaryEdge_torusUpEdge_iff (R : Finset (TorusVertex width height))
     (v : TorusVertex width height) :
     ManyBody.IsRegionBoundaryEdge R (torusUpEdge v) ↔
       (v ∈ R ∧ (v.1, v.2 + 1) ∉ R) ∨ (v ∉ R ∧ (v.1, v.2 + 1) ∈ R) := by
-  have hv_in : (torusUpEdge v).val.1 = v ∨ (torusUpEdge v).val.2 = v :=
-    torusUpEdge_incident v
-  have hw_in : (torusUpEdge v).val.1 = (v.1, v.2 + 1) ∨
-      (torusUpEdge v).val.2 = (v.1, v.2 + 1) := by
-    have h := torusDownEdge_incident (v.1, v.2 + 1)
-    rwa [torusDownEdge_add_one] at h
-  have hne : v ≠ (v.1, v.2 + 1) := fun h ↦ by
-    have h2 : v.2 = v.2 + 1 := congrArg Prod.snd h
-    have h0 : (0 : ZMod height) = 1 := by
-      have := congrArg (fun x ↦ x - v.2) h2
-      simp at this
-    exact zero_ne_one h0
-  have hpair :
-      ((torusUpEdge v).val.1 = v ∧ (torusUpEdge v).val.2 = (v.1, v.2 + 1)) ∨
-      ((torusUpEdge v).val.1 = (v.1, v.2 + 1) ∧ (torusUpEdge v).val.2 = v) := by
-    rcases hv_in with h1 | h1 <;> rcases hw_in with h2 | h2
-    · exact absurd (h1.symm.trans h2) hne
-    · exact Or.inl ⟨h1, h2⟩
-    · exact Or.inr ⟨h2, h1⟩
-    · exact absurd (h1.symm.trans h2) hne
-  rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · simp only [ManyBody.IsRegionBoundaryEdge, ha, hb]
-  · simp only [ManyBody.IsRegionBoundaryEdge, ha, hb]; tauto
+  rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · simp only [ManyBody.IsRegionBoundaryEdge, torusUpEdge, ha, hb]
+  · simp only [ManyBody.IsRegionBoundaryEdge, torusUpEdge, ha, hb]; tauto
 
 /-! ### Simple closed dual-lattice boundary structure -/
 

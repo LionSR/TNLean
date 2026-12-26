@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.BinaryCycle.Ambient
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Source zero-correlation-length obstruction for CPSV16 Example 4.11

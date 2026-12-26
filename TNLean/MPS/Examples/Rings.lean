@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
 public import TNLean.MPS.Examples.Rings.EisensteinRing
 public import TNLean.MPS.Examples.Rings.GoldenRing
 public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
@@ -25,8 +24,6 @@ are constructions of this development, stated in no paper.
 The directory specializes ring-generic transport statements to each embedding; it instantiates
 no tensor-network theorem beyond these.
 
-* `MPSTensor.MultiBlockCompression.ofRing` (multi-block compression data, P5 note,
-  Theorem 7.7(i)–(iii)): the data attached to Eisenstein-integral and golden-integer gauges.
 * `MPSTensor.isNBlkInjective_of_complexOfRing_smul_single` (block injectivity from scaled matrix
   units): the injectivity certificate over `ℤ[ω]`.
 * `MPSTensor.right_intertwiner_eq_zero_of_certificate` and

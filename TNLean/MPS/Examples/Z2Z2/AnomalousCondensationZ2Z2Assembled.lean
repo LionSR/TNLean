@@ -6,9 +6,11 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
 public import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the explicit assembled compression of the stacked defect

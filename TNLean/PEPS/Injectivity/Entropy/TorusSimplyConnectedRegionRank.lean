@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 
 /-!
 # Actual closure-region rank from geometric simple connectedness
@@ -40,7 +41,7 @@ open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 

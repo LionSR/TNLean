@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
-public import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
-public import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
-public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
+import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The Fundamental Theorem on presentations by bases of normal tensors

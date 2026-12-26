@@ -6,15 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import QICLean.Analysis.Norm.NormedRingTelescoping
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
 /-!
 # Normalized pair approximation from ordered transfer mixing
@@ -39,17 +42,15 @@ qualitative finite-correlation definition; see
 `exists_one_sub_norm_inner_chainPosState_le`,
 `exists_isPairApproximable_of_ordered_mixing`,
 `exists_isPreparedInDepth_inhomogeneous_le_min_of_ordered_mixing`,
-`exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing`,
-`exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing`.
+`exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing`.
 
 It also contains the following results.
 
 * `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_min_of_rate`,
   `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_min_of_ordered_mixing`: explicit
   blocking scale and physical preparation depth.
-* `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing`,
-  `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing`:
-  physical logarithmic-depth preparation from ordered mixing.
+* `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing`: physical
+  logarithmic-depth preparation from ordered mixing.
 * `MPSPreparation.exists_norm_polarPos_sub_le_transferMatrix`,
   `MPSPreparation.exists_norm_trace_prod_polarPos_sub_one_le`: ordered mixing and the overlap of
   inhomogeneous positive parts.
@@ -147,71 +148,40 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le
           (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ))).prod - 1‖ ≤
         C * (M * δ) * Real.exp (C * (M * δ)) := by
   classical
-  have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_transferMatrix hσ
   let Ψ := LinearMap.toContinuousLinearMap
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ) ∘ₗ ofPhysicalMatrixLM)
-  let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let T := transferMatrix (Kraus.mixedMapLM (fixedPointTensor σ) (fixedPointTensor σ))
-  let c := ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)‖ + ‖T‖
-  let K := c * (‖Ψ‖ * Kp)
-  have hc : 0 ≤ c := by positivity
-  have hK : 0 ≤ K := by positivity
-  let C := ‖trL‖ * c * K + K + 1
-  have hC : 0 < C := by dsimp [C]; positivity
+  have hT : IsIdempotentElem T := isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr
+  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D
+    (1 + ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)‖ + ‖T‖) (‖Ψ‖ * Kp)
+    (by linarith [norm_nonneg (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ), norm_nonneg T])
+    (by positivity)
   refine ⟨C, hC, fun {M} _ d _ A δ hδ hA => ?_⟩
-  let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    if h : j < M then transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A ⟨j, h⟩)) (fixedPointTensor σ)) else T
-  have hX : ∀ j, ‖X j - T‖ ≤ ‖Ψ‖ * Kp * δ := by
-    intro j
-    dsimp only [X]
-    split_ifs with hj
-    · have heq : transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (A ⟨j, hj⟩)) (fixedPointTensor σ)) - T =
-          Ψ (Matrix.polarPos (physicalMatrix (A ⟨j, hj⟩)) -
-            (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-        rw [map_sub]
-        congr 1
-        change T = transferMatrix (Kraus.mixedMapLM (ofPhysicalMatrix
-          (((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).submatrix
-            (virtualPairEquiv D) id)) (fixedPointTensor σ))
-        rw [ofPhysicalMatrix_sqrt_transpose_kronecker_one]
-      rw [heq, mul_assoc]
-      exact (Ψ.le_opNorm _).trans (mul_le_mul_of_nonneg_left
-        ((hp _).trans (mul_le_mul_of_nonneg_left (hA _) hKp)) (norm_nonneg _))
-    · rw [sub_self, norm_zero]; positivity
-  have htel := norm_prod_range_sub_pow_le_of_isIdempotentElem
-    (isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr)
-    (c := c) (le_add_of_nonneg_left (norm_nonneg _))
-    (le_add_of_nonneg_right (norm_nonneg _)) hX M
-  have htrace : Matrix.trace ((List.range M).map X).prod - 1 =
-      trL (((List.range M).map X).prod - T ^ M) := by
-    change _ = Matrix.trace _
-    rw [Matrix.trace_sub, trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap,
-      mpvOverlap_fixedPointTensor_self hσ.posSemidef htr]
-  have hgeom := one_add_pow_sub_one_le_mul_exp
-    (show 0 ≤ c * (‖Ψ‖ * Kp * δ) by positivity) M
-  have hprod : (List.ofFn fun j => transferMatrix
-        (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ))) =
-      (List.range M).map X := by
-    refine List.ext_getElem (by simp) fun j hj _ => ?_
-    have hjM : j < M := by simpa using hj
-    simp only [List.getElem_ofFn, List.getElem_map]
-    rw [List.getElem_range]
-    dsimp only [X]
-    rw [dite_eq_left hjM]
-  rw [hprod, htrace]
-  calc ‖trL (((List.range M).map X).prod - T ^ M)‖
-      ≤ ‖trL‖ * ‖((List.range M).map X).prod - T ^ M‖ := trL.le_opNorm _
-    _ ≤ ‖trL‖ * (c * ((1 + c * (‖Ψ‖ * Kp * δ)) ^ M - 1)) := by gcongr
-    _ ≤ ‖trL‖ * (c * (M * (c * (‖Ψ‖ * Kp * δ)) *
-        Real.exp (M * (c * (‖Ψ‖ * Kp * δ))))) := by gcongr
-    _ = ‖trL‖ * c * K * (M * δ) * Real.exp (K * (M * δ)) := by dsimp [K]; ring_nf
-    _ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
-      have hKC : K ≤ C := by dsimp [C]; linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc) hK]
-      have hKC' : ‖trL‖ * c * K ≤ C := by dsimp [C]; linarith
-      gcongr
+  have h := hbound
+    (fun j => transferMatrix (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ)))
+    (fun _ => T) hδ (fun _ n => ?_) (fun j => ?_)
+  · rwa [List.map_const', List.prod_replicate, List.length_range,
+      trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap,
+      mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h
+  · rw [List.map_const', List.prod_replicate, List.length_range]
+    cases n with
+    | zero =>
+      rw [pow_zero]
+      linarith [norm_nonneg T]
+    | succ n =>
+      rw [hT.pow_succ_eq]
+      linarith [norm_nonneg (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)]
+  · have hTΨ : T = Ψ ((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
+      change T = transferMatrix (Kraus.mixedMapLM (ofPhysicalMatrix
+        (((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).submatrix
+          (virtualPairEquiv D) id)) (fixedPointTensor σ))
+      rw [ofPhysicalMatrix_sqrt_transpose_kronecker_one]
+    rw [hTΨ, mul_assoc]
+    change ‖Ψ (Matrix.polarPos (physicalMatrix (A j))) - Ψ _‖ ≤ _
+    rw [← map_sub]
+    exact (Ψ.le_opNorm _).trans (mul_le_mul_of_nonneg_left
+      ((hp _).trans (mul_le_mul_of_nonneg_left (hA _) hKp)) (norm_nonneg _))
 
 end MPSPreparation
 
@@ -229,7 +199,7 @@ namespace MPSPreparation
 
 /-- The norm squared of the actual periodic chain is the trace of the transfer matrix of its
 whole blocked tensor. This identifies the normalization with an ordered transfer product. -/
-theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor (Fin d) (Fin D) N) :
+theorem ofReal_norm_chainState_sq {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) :
     ((‖chainState A‖ ^ 2 : ℝ) : ℂ) =
       Matrix.trace (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A))) := by
   classical
@@ -498,6 +468,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_rate (d D : ℕ) (hd : 
             ‖ψ‖ = 1 ∧ T ≤ C * min N q ∧ IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
               1 - ‖⟪ψ, (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ ≤ ε := by
   classical
+  have hclog : Nat.clog d D ≤ D := by
+    rcases hd.nat_succ_le.eq_or_lt with rfl | hd2
+    · simp
+    · exact Nat.clog_le_of_le_pow (Nat.lt_pow_self hd2).le
   obtain ⟨Cb, hCb⟩ := exists_isPreparedInDepth_of_isPairApproximable d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D hd
   refine ⟨max (2 * Cb) Ce, fun N _ A hA K r k L a b ε hK hr ha hb hε hε1 => ?_⟩
@@ -521,7 +495,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_rate (d D : ℕ) (hd : 
     let : NeZero M := ⟨hM.ne'⟩
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum A (2 * q)
       (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
-      (fun j => (by omega : 3 * D ≤ q).trans (hℓq j)) hℓ2q happ
+      (fun j => (by omega : 2 * Nat.clog d D ≤ q).trans (hℓq j)) hℓ2q happ
     refine ⟨ψ, Cb * (2 * q), hψ, ?_, hprep, herr.trans ?_⟩
     · rw [min_eq_right hqN, ← Nat.mul_assoc, Nat.mul_comm Cb 2]
       exact Nat.mul_le_mul_right q (le_max_left _ _)
@@ -606,11 +580,11 @@ preparation in depth `O(log(N/ε))`. The constants are independent of the ring a
 The assumption concerns nonwrapping contiguous intervals in the chosen linear ordering,
 not separate eigenvalue bounds on sites.
 
-The all-positive-length theorem requires nonzero targets because the source compares
-normalized quantum states. This retains finite short rings for which decay alone may not
-exclude a zero periodic vector. The eventual theorem instead derives nonvanishing beyond
-a uniform cutoff, without changing the family. Existing exact short-ring preparation
-handles scales longer than the ring.
+The theorem requires nonzero targets because the source compares normalized quantum states:
+decay alone may not exclude a zero periodic vector on short rings. The version for all large
+lengths, which derives nonvanishing beyond a uniform cutoff, is
+`MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing`.
+Exact preparation of short rings handles scales longer than the ring.
 
 This is a quantitative sufficient condition for arXiv:2307.01696, paragraph "Inhomogeneous
 short-range correlated MPS". The paper's qualitative finite-correlation definition alone
@@ -626,37 +600,6 @@ open Matrix MPSTensor QuantumCircuit VaryingBondChain
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace MPSPreparation
-
-private theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing_from
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
-    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (K r : ℝ) (hK : 0 < K) (hr : 0 < r) (N₀ : ℕ)
-    (hne : ∀ (N : ℕ) [NeZero N], N₀ ≤ N → chainState (A N) ≠ 0)
-    (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
-      (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
-      ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.mapLM (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
-          K * Real.exp (-(r * ℓ j))) :
-    ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
-        IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
-        1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
-  classical
-  obtain ⟨Cp, hCp, hp⟩ := exists_isPairApproximable_of_ordered_mixing hσ htr
-  let B (N : ℕ) := ofChain (A N)
-  have hstate (N : ℕ) [NeZero N] : state (B N) = chainState (A N) := by
-    rw [state_eq_chainState, zeroPad_ofChain]
-  have hrate : ∀ (N : ℕ) [NeZero N] (q : ℕ), 0 < q → q ≤ N → N₀ ≤ N →
-      ∃ (M : ℕ) (_ : 0 < M) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N),
-        (∀ j, q ≤ ℓ j) ∧ (∀ j, ℓ j ≤ 2 * q) ∧
-        IsPairApproximable (B N) hN (Cp * K * ((N : ℝ) ^ 1 * Real.exp (-(r * q)))) := by
-    intro N _ q hq hqN hN₀
-    exact hp d N (A N) K r hK hr (hne N hN₀) (hmix N) q hq hqN
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
-    d D hd B (Cp * K) r 1 (mul_pos hCp hK) hr N₀ hrate
-  refine ⟨C, fun ε hε hε1 N _ hN₀ => ?_⟩
-  simpa only [hstate] using hC ε hε hε1 N hN₀
 
 /-- Actual ordered transfer mixing gives normalized physical preparation in logarithmic
 accuracy-dependent depth. Fix `K,r > 0` and one faithful normalized reference state before
@@ -682,61 +625,12 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
         IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing_from
-    d D hd A hσ htr K r hK hr 0 (fun N _ _ => hne N) hmix
-  exact ⟨C, fun ε hε hε1 N _ => hC ε hε hε1 N (Nat.zero_le N)⟩
-
-/-- Uniform ordered mixing alone gives physical logarithmic-depth preparation of the
-original family at every sufficiently large ring length. The cutoff is chosen before
-`N` and `ε`: the whole-ring norm estimate makes the squared norm at least `1/2` beyond
-that cutoff. No nonzero condition is imposed on finitely many short rings, and no tensor
-in the physical family is replaced.
-
-This quantitative sufficient condition includes normal families with vanishing short
-periodic vectors; it does not derive ordered mixing from qualitative finite correlation.
-See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. -/
-theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
-    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (K r : ℝ) (hK : 0 < K) (hr : 0 < r)
-    (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
-      (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
-      ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.mapLM (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
-          K * Real.exp (-(r * ℓ j))) :
-    ∃ N₀ : ℕ, ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
-        IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
-        1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
-  obtain ⟨Kn, hKn, hnorm⟩ := exists_abs_norm_chainState_sq_sub_one_le hσ.posSemidef htr
-  let L := Kn * K + 1
-  have hL : 0 < L := by dsimp [L]; positivity
-  obtain ⟨N₀, hN₀⟩ := exists_nat_ge ((Real.log L - Real.log (1 / 2 : ℝ)) / r)
-  have hne (N : ℕ) [NeZero N] (hcut : N₀ ≤ N) : chainState (A N) ≠ 0 := by
-    have hsmall : L * Real.exp (-(r * N)) ≤ 1 / 2 :=
-      mul_exp_neg_mul_le_of_div_log_le hL hr (by norm_num)
-        (hN₀.trans (Nat.cast_le.mpr hcut))
-    have hsingle : ∑ _ : Fin 1, N = N := by simp
-    have hi := blockSite_singleton hsingle
-    have ht := hmix N (fun _ : Fin 1 => N) hsingle 0
-      (Nat.pos_of_ne_zero (NeZero.ne N))
-    simp only [hi] at ht
-    rw [← MPSChainTensor.transferMap_eval] at ht
-    have hb : |‖chainState (A N)‖ ^ 2 - 1| ≤ 1 / 2 := by
-      calc |‖chainState (A N)‖ ^ 2 - 1|
-          ≤ Kn * ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A N))) -
-            transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := hnorm _
-        _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
-        _ ≤ L * Real.exp (-(r * N)) := by
-            dsimp only [L]
-            linarith [Real.exp_pos (-(r * N))]
-        _ ≤ 1 / 2 := hsmall
-    intro hz
-    norm_num [hz] at hb
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing_from
-    d D hd A hσ htr K r hK hr N₀ hne hmix
-  exact ⟨N₀, C, hC⟩
+  obtain ⟨Cp, hCp, hp⟩ := exists_isPairApproximable_of_ordered_mixing hσ htr
+  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate d D hd
+    (fun N => ofChain (A N)) (Cp * K) r 1 (mul_pos hCp hK) hr
+    fun N _ q hq hqN => hp d N (A N) K r hK hr (hne N) (hmix N) q hq hqN
+  refine ⟨C, fun ε hε hε1 N _ => ?_⟩
+  simpa only [state_eq_chainState, zeroPad_ofChain] using hC ε hε hε1 N
 
 end MPSPreparation
 

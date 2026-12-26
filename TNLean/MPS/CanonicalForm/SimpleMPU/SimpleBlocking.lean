@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Bounded blocking to a simple matrix product unitary
@@ -221,7 +227,7 @@ theorem IsMPU.blockOp_isMPUSimple_of_le [Fintype α] [DecidableEq α]
       exact hU.blockOp_succ_isMPUSimple (by omega) ih
 
 private theorem IsMPU.normalized_fixed_points_simple1_of_stabilization
-    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    [Fintype α] [DecidableEq α] [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {bound : ℕ}
     (data : Matrix.StabilizedRankOneData
@@ -354,7 +360,7 @@ theorem IsMPU.simple1 [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
 section TraceCharacter
 
 private theorem pow_succ_mem_nonUnitalSubalgebra
-    {A : Type*} [Semiring A] [Module ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A]
+    {A : Type*} [Semiring A] [Module ℂ A]
     (S : NonUnitalSubalgebra ℂ A) {x : A} (hx : x ∈ S) (m : ℕ) : x ^ (m + 1) ∈ S := by
   induction m with
   | zero => simpa using hx
@@ -377,15 +383,8 @@ private theorem trace_eq_one_of_pow_eq_vecMulVec {n : Type*} [Fintype n] [Decida
     simpa using hEp 1
   have hpp : p * p = p := by
     rw [hp, Matrix.vecMulVec_mul_vecMulVec, hpair, one_smul]
-  have hsub : ∀ m : ℕ, (E - p) ^ (m + 1) = E ^ (m + 1) - p := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-        rw [pow_succ (E - p), ih, sub_mul, mul_sub, mul_sub, ← pow_succ E (m + 1), hEp, hpE,
-          hpp, sub_self, sub_zero]
-  obtain ⟨m, rfl⟩ : ∃ m, J = m + 1 := ⟨J - 1, by omega⟩
-  have hnil : IsNilpotent (E - p) := ⟨m + 1, by rw [hsub, hpow, sub_self]⟩
+  have hnil : IsNilpotent (E - p) := ⟨J, by
+    rw [sub_pow_eq_pow_sub_of_ne_zero (by simpa using hEp 1) hpE hpp hJ.ne', hpow, sub_self]⟩
   have htr := (Matrix.isNilpotent_trace_of_isNilpotent hnil).eq_zero
   rw [Matrix.trace_sub, hp, Matrix.trace_vecMulVec, dotProduct_comm, hpair,
     sub_eq_zero] at htr

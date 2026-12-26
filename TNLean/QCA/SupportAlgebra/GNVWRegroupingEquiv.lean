@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.QCA.Automorphism.NearestNeighborBlocking
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index
@@ -140,9 +142,6 @@ lemma mem_regroupExpand_iff {f : ℤ → ℤ} (hf : StrictMono f)
   exact ⟨fun ⟨_, hn, hy⟩ ↦ (regroupCellOf_eq_iff hf).mpr hy ▸ hn,
     fun h ↦ ⟨regroupCellOf hf y, h, (regroupCellOf_eq_iff hf).mp rfl⟩⟩
 
-private lemma regroupExpand_mono {f : ℤ → ℤ} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    regroupExpand f Λ ⊆ regroupExpand f Γ := Finset.biUnion_subset_biUnion_of_subset_left _ h
-
 lemma regroupExpand_Ico {f : ℤ → ℤ} (hf : StrictMono f) (a b : ℤ) :
     regroupExpand f (Finset.Ico a b) = Finset.Ico (f a) (f b) := by
   ext y; rw [mem_regroupExpand_iff hf, Finset.mem_Ico, Finset.mem_Ico]
@@ -178,78 +177,14 @@ noncomputable def cellConfigEquiv (d : ℤ → ℕ) (f : ℤ → ℤ) (n : ℤ) 
     Fin (regroupDim d f n) ≃ Config d (regroupCell f n) :=
   ((Fintype.equivFin _).trans (finCongr (card_config d (regroupCell f n)))).symm
 
-/-- The configurations of regrouped cells are the configurations of all their sites. -/
-noncomputable def regroupConfigEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
-    (Λ : Finset ℤ) : Config (regroupDim d f) Λ ≃ Config d (regroupExpand f Λ) where
-  toFun cfg y := cellConfigEquiv d f (regroupCellOf hf y.val)
-    (cfg ⟨regroupCellOf hf y.val, (mem_regroupExpand_iff hf).mp y.property⟩)
-    ⟨y.val, (regroupCellOf_eq_iff hf).mp rfl⟩
-  invFun cfg n := (cellConfigEquiv d f n.val).symm fun y ↦
-    cfg ⟨y.val, Finset.mem_biUnion.mpr ⟨n.val, n.property, y.property⟩⟩
-  left_inv cfg := by
-    funext n; apply (cellConfigEquiv d f n.val).injective; rw [Equiv.apply_symm_apply]; funext y
-    exact (show ∀ (m : ℤ) (hm : m ∈ Λ) (hy : y.val ∈ regroupCell f m), m = n.val →
-      cellConfigEquiv d f m (cfg ⟨m, hm⟩) ⟨y.val, hy⟩ = cellConfigEquiv d f n.val (cfg n) y
-      from by rintro m _ _ rfl; rfl) _ _ _ ((regroupCellOf_eq_iff hf).mpr y.property)
-  right_inv cfg := by funext y; simp only [Equiv.apply_symm_apply]
-
-/-- The observables of a region of regrouped cells are the observables of all their sites. -/
-noncomputable def regroupLocalEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
-    (Λ : Finset ℤ) :
-    LocalAlgebra (regroupDim d f) Λ ≃⋆ₐ[ℂ] LocalAlgebra d (regroupExpand f Λ) :=
-  CStarMatrix.reindexₐ ℂ ℂ (regroupConfigEquiv d hf Λ)
-
-private lemma regroupLocalEquiv_localInclusion (d : ℤ → ℕ) {f : ℤ → ℤ}
-    (hf : StrictMono f) {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ)
-    (A : LocalAlgebra (regroupDim d f) Λ) :
-    regroupLocalEquiv d hf Γ (localInclusion hΛΓ A) =
-      localInclusion (regroupExpand_mono hΛΓ) (regroupLocalEquiv d hf Λ A) := by
-  apply CStarMatrix.ext; intro x y
-  let e Δ := regroupConfigEquiv d hf Δ
-  change ManyBody.subregionPlace hΛΓ (CStarMatrix.ofMatrix.symm A) ((e Γ).symm x)
-      ((e Γ).symm y) = ManyBody.subregionPlace (regroupExpand_mono hΛΓ)
-      (CStarMatrix.ofMatrix.symm (regroupLocalEquiv d hf Λ A)) x y
-  rw [ManyBody.subregionPlace_apply, ManyBody.subregionPlace_apply]
-  refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy n hn ↦ ?_⟩
-    (congrArg₂ (CStarMatrix.ofMatrix.symm A) (funext fun _ ↦ rfl) (funext fun _ ↦ rfl)) rfl
-  · have hEq := hxy ⟨regroupCellOf hf w.val, (mem_regroupExpand_iff hf).mp w.property⟩
-      fun hm ↦ hw ((mem_regroupExpand_iff hf).mpr hm)
-    simpa only [e, regroupConfigEquiv, Equiv.coe_fn_symm_mk, Equiv.apply_symm_apply] using
-      congrFun (congrArg (cellConfigEquiv d f (regroupCellOf hf w.val)) hEq)
-        ⟨w.val, (regroupCellOf_eq_iff hf).mp rfl⟩
-  · apply (cellConfigEquiv d f n.val).injective
-    simp only [e, regroupConfigEquiv, Equiv.coe_fn_symm_mk, Equiv.apply_symm_apply]; funext w
-    exact hxy ⟨w.val, Finset.mem_biUnion.mpr ⟨n.val, n.property, w.property⟩⟩ fun hm ↦
-      hn (((regroupCellOf_eq_iff hf).mpr w.property) ▸ (mem_regroupExpand_iff hf).mp hm)
-
-/-- Regrouping sites into cells gives an isomorphism of the algebras of local observables. -/
-noncomputable def regroupAlgebraicEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)]
-    {f : ℤ → ℤ} (hf : StrictMono f) :
-    AlgebraicLocalAlgebra (regroupDim d f) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
-  let fwd := algebraicLocalAlgebraLift (X := fun y : ℤ ↦ Fin (regroupDim d f y))
-    (fun Λ ↦ (localObservable d (regroupExpand f Λ)).comp
-      (regroupLocalEquiv d hf Λ).toStarAlgHom)
-    fun _ _ hΛΓ A ↦ by
-      simp only [StarAlgHom.comp_apply, StarAlgEquiv.toStarAlgHom_apply]
-      rw [regroupLocalEquiv_localInclusion d hf hΛΓ A, localObservable_localInclusion]
-  StarAlgEquiv.ofBijective fwd ⟨(AddMonoidHomClass.isometry_of_norm fwd fun x ↦
-      x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (regroupLocalEquiv d hf Λ) A).injective,
-    fun x ↦ by
-      induction x using DirectLimit.induction with | _ Δ B =>
-      have hsub : Δ ⊆ regroupExpand f (Δ.image (regroupCellOf hf)) :=
-        fun _ hy ↦ (mem_regroupExpand_iff hf).mpr (Finset.mem_image_of_mem _ hy)
-      refine ⟨localObservable _ _ ((regroupLocalEquiv d hf _).symm (localInclusion hsub B)), ?_⟩
-      simp only [fwd, algebraicLocalAlgebraLift_localObservable, StarAlgHom.comp_apply,
-        StarAlgEquiv.toStarAlgHom_apply, StarAlgEquiv.apply_symm_apply,
-        localObservable_localInclusion]; rfl⟩
-
 /-- Canonical regrouping star-algebra isomorphism
 \(\Phi_f \colon \mathcal A(D_f) \xrightarrow{\sim} \mathcal A(d)\)
 (GNVW, arXiv:0910.3675v2, Section 7.2). -/
 noncomputable def regroupQuasiLocalEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f : ℤ → ℤ}
     (hf : StrictMono f) : QuasiLocalAlgebra (regroupDim d f) ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-  completionEquivOfNormPreserving (regroupAlgebraicEquiv d hf) fun x ↦
-    x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (regroupLocalEquiv d hf Λ) A
+  quasiLocalEquivOfFibers (fun n ↦ (cellConfigEquiv d f n).trans <|
+      Equiv.piCongrLeft' _ (Equiv.subtypeEquivRight fun _ ↦ (regroupCellOf_eq_iff hf).symm))
+    fun _ _ ↦ mem_regroupExpand_iff hf
 
 /-- `regroupQuasiLocalEquiv` maps the finite-region algebra on \(\Lambda\) onto the algebra on
 `regroupExpand f Λ`. -/
@@ -258,14 +193,7 @@ theorem regroupQuasiLocalEquiv_range (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f 
     ((regroupQuasiLocalEquiv d hf).toStarAlgHom.comp
         (quasiLocalObservable (regroupDim d f) Λ)).range =
       (quasiLocalObservable d (regroupExpand f Λ)).range := by
-  have hobs A : regroupQuasiLocalEquiv d hf (quasiLocalObservable (regroupDim d f) Λ A) =
-      quasiLocalObservable d (regroupExpand f Λ) (regroupLocalEquiv d hf Λ A) := by
-    unfold regroupQuasiLocalEquiv
-    exact UniformSpace.Completion.mapStarAlgEquiv_coe (regroupAlgebraicEquiv d hf) _ _ _
-  ext x
-  exact ⟨fun ⟨A, h⟩ ↦ ⟨regroupLocalEquiv d hf Λ A, (hobs A).symm.trans h⟩,
-    fun ⟨B, h⟩ ↦ ⟨(regroupLocalEquiv d hf Λ).symm B,
-      (hobs _).trans (by rw [StarAlgEquiv.apply_symm_apply]; exact h)⟩⟩
+  rw [starRange_comp]; exact quasiLocalEquivOfFibers_range _ _ Λ
 
 lemma regroupQuasiLocalEquiv_map (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f : ℤ → ℤ}
     (hf : StrictMono f) (Λ : Finset ℤ) :

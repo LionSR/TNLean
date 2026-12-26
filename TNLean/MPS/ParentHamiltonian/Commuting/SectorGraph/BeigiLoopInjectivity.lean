@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopSchmidtSupport
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Injectivity of the minimal Beigi loop tensor
@@ -90,34 +91,6 @@ end Matrix
 namespace MPSTensor
 
 variable {d D : ℕ}
-
-/-- A unitary change of physical coordinates preserves one-site
-injectivity. -/
-private theorem isInjective_rotatePhysical (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
-    (hA : Kraus.IsInjective A) :
-    Kraus.IsInjective (rotatePhysical u A) := by
-  classical
-  have hstar : uᴴ * u = 1 := mul_eq_one_comm.mp hu
-  have hletter (j : Fin d) :
-      A j = ∑ i : Fin d, (uᴴ) j i • rotatePhysical u A i := by
-    have hentry (k : Fin d) :
-        ∑ i : Fin d, (uᴴ) j i * u i k = if j = k then 1 else 0 := by
-      exact Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-        u hstar j k
-    simp only [rotatePhysical_apply]
-    simp_rw [Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm]
-    simp_rw [← Finset.sum_smul, hentry]
-    simp
-  rw [Kraus.IsInjective, eq_top_iff]
-  intro M _
-  have hM : M ∈ Submodule.span ℂ (Set.range A) := hA ▸ Submodule.mem_top
-  apply (Submodule.span_le.mpr ?_) hM
-  rintro _ ⟨j, rfl⟩
-  rw [hletter]
-  exact Submodule.sum_mem _ fun i _ ↦
-    Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 namespace BeigiSectorGraphData
 
@@ -206,10 +179,8 @@ theorem minimalLoopTensor_isInjective
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight) :
     Kraus.IsInjective (F.minimalLoopTensor l) := by
   rw [minimalLoopTensor]
-  apply isInjective_rotatePhysical _ F.unitary
-  · simpa only [Matrix.star_eq_conjTranspose] using
-      Unitary.mul_star_self_of_mem F.unitary_mem
-  · exact F.minimalLoopCoordinateTensor_isInjective l
+  exact isInjective_kraus_isometry _ F.unitary (Unitary.star_mul_self_of_mem F.unitary_mem)
+    (F.minimalLoopCoordinateTensor_isInjective l)
 
 /-- The physical loop tensor is normal on its Schmidt support.
 

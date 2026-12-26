@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeFactors
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Joint polar compression and boundary-only edge normalization
@@ -37,17 +39,6 @@ namespace MPSTensor.MPOSymmetry
 noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
-
-private theorem polar_adjoint_mul_self {ι κ : Type*} [Fintype ι] [Fintype κ]
-    [DecidableEq κ] (M : Matrix ι κ ℂ) (hM : Function.Injective M.mulVec) :
-    (Matrix.polarIso M)ᴴ * M = Matrix.polarPos M := by
-  calc
-    (Matrix.polarIso M)ᴴ * M =
-        (Matrix.polarIso M)ᴴ * (Matrix.polarIso M * Matrix.polarPos M) := by
-      rw [Matrix.polarIso_mul_polarPos]
-    _ = Matrix.polarPos M := by
-      rw [← Matrix.mul_assoc, Matrix.isIsometry_polarIso_of_injective M hM,
-        Matrix.one_mul]
 
 private theorem inverse_polarPos_mul {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq κ] (M : Matrix ι κ ℂ) (hM : Function.Injective M.mulVec) :
@@ -84,7 +75,6 @@ Source: arXiv:2203.12563, Section 5, lines 1695–1777. -/
 theorem jointMixedFirstEdgeCompressedMap_eq_polarPos_core
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
-    (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
     (X : (x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ) :
     jointMixedFirstEdgeCompressedMap A₀ A₁ X =
       (Matrix.polarPos (jointMixedFirstBoundaryColumns A₀ A₁) ⊗ₖ
@@ -94,7 +84,7 @@ theorem jointMixedFirstEdgeCompressedMap_eq_polarPos_core
   change (_ ⊗ₖ _) *ᵥ jointMixedFirstEdgeBoundaryMap A₀ A₁ X = _
   rw [jointMixedFirstEdgeBoundaryMap_eq_columns_core, Matrix.mulVec_mulVec,
     ← Matrix.mul_kronecker_mul, Matrix.one_mul,
-    polar_adjoint_mul_self _ (jointMixedFirstBoundaryColumns_injective A₀ A₁ h₀ h₁)]
+    Matrix.conjTranspose_polarIso_mul_self]
 
 /-- The compressed last-edge coefficients have one joint positive
 weight on the last boundary coordinate, leaving the bulk site unchanged.
@@ -102,7 +92,6 @@ Source: arXiv:2203.12563, Section 5, lines 1695–1777. -/
 theorem jointMixedLastEdgeCompressedMap_eq_polarPos_core
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
-    (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
     (X : (x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ) :
     jointMixedLastEdgeCompressedMap A₀ A₁ X =
       ((1 : Matrix (Fin d₀) (Fin d₀) ℂ) ⊗ₖ
@@ -112,7 +101,7 @@ theorem jointMixedLastEdgeCompressedMap_eq_polarPos_core
   change (_ ⊗ₖ _) *ᵥ jointMixedLastEdgeBoundaryMap A₀ A₁ X = _
   rw [jointMixedLastEdgeBoundaryMap_eq_columns_core, Matrix.mulVec_mulVec,
     ← Matrix.mul_kronecker_mul, Matrix.one_mul,
-    polar_adjoint_mul_self _ (jointMixedLastBoundaryColumns_injective A₀ A₁ h₀ h₁)]
+    Matrix.conjTranspose_polarIso_mul_self]
 
 /-- Inverting only the joint first-boundary weight recovers the actual
 one-sided core coefficient for every virtual boundary.
@@ -126,7 +115,7 @@ theorem jointMixedFirstEdge_normalize_compressed
         (1 : Matrix (Fin d₀) (Fin d₀) ℂ)) *ᵥ jointMixedFirstEdgeCompressedMap A₀ A₁ X =
       jointEndpointFirstEdgeCoreMap A₀ (fun x => D₀ x + D₁ x)
         (fun x => (X x).submatrix (Fin.castAdd (D₁ x)) id) := by
-  rw [jointMixedFirstEdgeCompressedMap_eq_polarPos_core A₀ A₁ h₀ h₁,
+  rw [jointMixedFirstEdgeCompressedMap_eq_polarPos_core A₀ A₁,
     Matrix.mulVec_mulVec, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
     inverse_polarPos_mul _ (jointMixedFirstBoundaryColumns_injective A₀ A₁ h₀ h₁),
     Matrix.one_kronecker_one, Matrix.one_mulVec]
@@ -144,7 +133,7 @@ theorem jointMixedLastEdge_normalize_compressed
           jointMixedLastEdgeCompressedMap A₀ A₁ X =
       jointEndpointLastEdgeCoreMap A₀ (fun x => D₀ x + D₁ x)
         (fun x => (X x).submatrix id (Fin.castAdd (D₁ x))) := by
-  rw [jointMixedLastEdgeCompressedMap_eq_polarPos_core A₀ A₁ h₀ h₁,
+  rw [jointMixedLastEdgeCompressedMap_eq_polarPos_core A₀ A₁,
     Matrix.mulVec_mulVec, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
     inverse_polarPos_mul _ (jointMixedLastBoundaryColumns_injective A₀ A₁ h₀ h₁),
     Matrix.one_kronecker_one, Matrix.one_mulVec]

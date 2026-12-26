@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 public import QICLean.Algebra.Matrix.ComplexOfRing
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.Tactic.MatrixReciprocalSmul
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Tactic.Attr
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Rectangular reductions of matrix product state tensors
@@ -26,7 +28,6 @@ universe u v₁ v₂
 /-- A positive power of an element of a nonunital subalgebra lies in it. -/
 theorem NonUnitalSubalgebra.pow_mem_of_pos
     {R A : Type*} [CommSemiring R] [Semiring A] [Module R A]
-    [IsScalarTower R A A] [SMulCommClass R A A]
     (S : NonUnitalSubalgebra R A) {x : A} (hx : x ∈ S)
     {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
   cases N with

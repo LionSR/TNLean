@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 
 /-!
 # Retired auxiliary sheets at their original copy labels
@@ -114,7 +115,7 @@ theorem leftRetiredAuxiliary_eq_raw (hw : 1 ≤ w) (j : Fin (stageCount L w - 1)
       (afterBlockBirth L w k).owner x =
         Sum.inr (⟨j.val, by omega⟩ : Fin (stageCount L w)) := by
     simpa only [k, Nat.add_sub_cancel] using
-      (left_band_owners hw k hk).1
+      (left_band_owners k hk).1
   change OneBand.aux₄ (afterBlockBirth L w k).owner
       (.inl k.castSucc) (.inr k) (.inr ⟨j.val, by omega⟩) (k.val * (20 * w)) w =
     Sheet.mk (fun x ↦

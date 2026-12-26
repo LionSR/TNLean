@@ -5,17 +5,28 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.Spectral.Filter.SoftTruncationHighProjection
-public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.LowEnergy.Cluster
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-public import QICLean.Spectral.Perturbation.GroundEnergyResidual
-public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftTruncationReverseResidual
+import TNLean.Algebra.MinEigenvalueOrder
+import QICLean.Spectral.Filter.SoftTruncationHighProjection
+import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+import QICLean.Spectral.LowEnergy.Cluster
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 
 /-!
 # Simultaneous residuals for actual regional soft replacements
@@ -95,6 +106,27 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open Classical in
+/-- The Hamiltonian centred at the sum of the regional energies is the sum of the centred regional
+Hamiltonians and the crossing terms. -/
+private theorem centered_hamiltonian_eq {L q k1 k2 k3 k4 : ℕ} (h12 : k1 ≤ k2) (h23 : k2 ≤ k3)
+    (h34 : k3 ≤ k4) (h4L : k4 ≤ L) (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) (e : Fin 5 → ℝ) :
+    let k : Fin 6 → ℕ := ![0, k1, k2, k3, k4, L]
+    Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 =
+      (∑ j : Fin 5, (Φ.partialHamiltonian (Finset.univ.filter
+        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)) - (e j : ℂ) • 1)) +
+      Φ.partialHamiltonian (Finset.univ.filter
+        (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({k1, k2, k3, k4} : Finset ℕ))) := by
+  intro k
+  obtain ⟨-, -, -, -, -, -, -, hsum⟩ :=
+    ManyBody.BondInteraction.five_region_original_bond_data L q k1 k2 k3 k4 h12 h23 h34 h4L Φ h0 h1
+  dsimp only [ManyBody.LocalInteraction.partialHamiltonian]
+  rw [hsum, Finset.sum_sub_distrib]
+  push_cast
+  rw [Finset.sum_smul]
+  abel
+
+open Classical in
 /-- Actual five-region geometry supplies the ground-energy caps, common commuting
 interior and high-projection floor for every simultaneous estimated-center replacement.
 The regional minima precede every choice of replaced regions, estimates, scale and order.
@@ -136,7 +168,7 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
               B + (D : ℂ) • 1 := by
   intro k I A J Y
   let R := fun j : Fin 5 ↦ interval L (k j.castSucc) (k j.succ)
-  obtain ⟨hk, hR, hsA, hA, hY, hYC, hJ, hsum⟩ :=
+  obtain ⟨hk, hR, hsA, hA, hY, hYC, hJ, -⟩ :=
     ManyBody.BondInteraction.five_region_original_bond_data L q k1 k2 k3 k4 h12 h23 h34 h4L Φ h0 h1
   have : NeZero q := ⟨hq.ne'⟩
   obtain ⟨e, x, hx, hxe, he, hclip⟩ :=
@@ -147,24 +179,15 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
       E, z, hz, hHz, hE, hE0, hEC⟩ := hclip 0 le_rfl ∅
   let Braw := ∑ j, (A j - (e j : ℂ) • 1)
   let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-  have hHY : H = Braw + Y := by
-    dsimp only [H, Braw, A, Y, ManyBody.Interaction.partialHamiltonian]
-    rw [hsum, Finset.sum_sub_distrib]
-    push_cast
-    rw [Finset.sum_smul]
-    abel
-  have hBraw' : Braw.PosSemidef := by simpa only [Finset.notMem_empty, ite_false] using hBraw
-  have hHz' : H *ᵥ z = (E : ℂ) • z := by
-    rw [hHY]
-    simpa only [Finset.notMem_empty, ite_false] using hHz
-  have hE' : (H - (E : ℂ) • 1).PosSemidef := by
-    rw [hHY]
-    simpa only [Finset.notMem_empty, ite_false] using hE
+  have hHY : H = Braw + Y := centered_hamiltonian_eq h12 h23 h34 h4L Φ h0 h1 e
+  simp only [Finset.notMem_empty, ite_false] at hBraw hHz hE
+  have hHz' : H *ᵥ z = (E : ℂ) • z := hHY ▸ hHz
+  have hE' : (H - (E : ℂ) • 1).PosSemidef := hHY ▸ hE
   have hHpos : H.PosSemidef := by
     rw [hHY]
-    exact hBraw'.add hY
+    exact hBraw.add hY
   let hH := hHpos.isHermitian
-  refine ⟨hJ, e, x, z, E, hx, hxe, he, hHY, hBraw', hz, hHz', hE', hE0, hEC, hH, ?_⟩
+  refine ⟨hJ, e, x, z, E, hx, hxe, he, hHY, hBraw, hz, hHz', hE', hE0, hEC, hH, ?_⟩
   intro S p t m hpl hpu ht hm B D G
   have hcomm : Pairwise fun i j : Fin 5 ↦ Commute (A i) (A j) :=
     ManyBody.BondInteraction.pairwise_commute_sum_internal_consecutive_regions k hk Φ
@@ -173,7 +196,7 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
   change (B + (D : ℂ) • 1).PosSemidef at hBpos
   have hGshift : (G + (D : ℂ) • 1).PosSemidef := by
     convert hBpos.add hY using 1
-    dsimp only [G, Y, ManyBody.Interaction.partialHamiltonian]
+    dsimp only [G, Y, ManyBody.LocalInteraction.partialHamiltonian]
     abel
   have hGH : G ≤ H := by
     rw [hHY]
@@ -185,18 +208,10 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
     abel
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
-  have hmuD : -D ≤ mu := by
-    have hv : (G + (D : ℂ) • 1) *ᵥ w = ((mu + D : ℝ) : ℂ) • w := by
-      rw [add_mulVec, smul_mulVec, one_mulVec, hGw, Complex.ofReal_add, add_smul]
-    have hp := hGshift.nonneg_of_normalized_eigenvector (mu + D) w hv hw
-    linarith only [hp]
-  have hmuE : mu ≤ E := by
-    have hp : (H - (mu : ℂ) • 1).PosSemidef := by
-      convert hGlow.add (le_iff.mp hGH) using 1
-      abel
-    have hv : (H - (mu : ℂ) • 1) *ᵥ z = ((E - mu : ℝ) : ℂ) • z := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, hHz', Complex.ofReal_sub, sub_smul]
-    exact sub_nonneg.mp (hp.nonneg_of_normalized_eigenvector (E - mu) z hv hz)
+  have hmuD : -D ≤ mu := le_eigenvalue_of_posSemidef_shift G _ _ w (by
+    simpa only [Complex.ofReal_neg, neg_smul, sub_neg_eq_add] using hGshift) hGw hw
+  have hmuE : mu ≤ E := le_eigenvalue_of_posSemidef_shift _ _ _ z
+    (le_iff.mp ((le_iff.mpr hGlow).trans hGH)) hHz' hz
   exact ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuE.trans hEC, hBA, hproj⟩
 
 end TNLean.MPS.AreaLaw.ALVV
@@ -216,24 +231,34 @@ open ManyBody.BondInteraction (five_region_original_bond_data
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
-/-- A denominator of at least two gives a coefficient proportional to the actual
-boundary cardinality. Auxiliary to ALVV, arXiv:1602.08828v2, `lem:exp-approx`,
-lines 1195–1255. -/
-private theorem tail_coefficient_le {c d T U : ℝ} (hc : 0 ≤ c) (hd : 2 ≤ d) :
-    (Real.exp (-(1 / 8) * (T - U) - 1) / (1 / 8)) * ((2 * c) / d) ≤
-      (8 * c) * Real.exp (-(T - U) / 8) := by
-  have hratio : (2 * c) / d ≤ c := by
-    apply (div_le_iff₀ (by linarith only [hd] : 0 < d)).mpr
-    linarith only [hc, hd, mul_nonneg hc (sub_nonneg.2 hd)]
-  calc
-    _ ≤ (Real.exp (-(1 / 8) * (T - U) - 1) / (1 / 8)) * c :=
-      mul_le_mul_of_nonneg_left hratio (by positivity)
-    _ = (8 * c) * Real.exp (-(T - U) / 8) * Real.exp (-1) := by
-      rw [show -(1 / 8 : ℝ) * (T - U) - 1 = -(T - U) / 8 + -1 by ring, Real.exp_add]
-      ring
-    _ ≤ (8 * c) * Real.exp (-(T - U) / 8) * 1 :=
-      mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr (by norm_num)) (by positivity)
-    _ = _ := mul_one _
+private theorem smul_one_le_of_le_of_posSemidef_sub {σ : Type*} [Finite σ] [DecidableEq σ]
+    {A : Matrix σ σ ℂ} {p e : ℝ} (hpe : p ≤ e) (he : (A - (e : ℂ) • 1).PosSemidef) :
+    (p : ℂ) • 1 ≤ A := by
+  have := Fintype.ofFinite σ
+  refine le_trans ?_ (le_iff.mpr he)
+  simpa only [Complex.coe_smul] using smul_le_smul_of_nonneg_right hpe
+    (zero_le_one : (0 : Matrix σ σ ℂ) ≤ 1)
+
+open Classical in
+/-- A bound for each soft remainder on a subspace bounds the difference between the centred sum
+and its simultaneous soft replacement, and the estimated centres lie below the regional sums.
+Auxiliary to ALVV, arXiv:1602.08828v2, `lem:exp-approx`, lines 1195–1255. -/
+private theorem norm_soft_replacement_le {σ : Type*} [Fintype σ] [DecidableEq σ] {v : ℕ}
+    (A : Fin v → Matrix σ σ ℂ) (Y : Matrix σ σ ℂ) (e p : Fin v → ℝ) (S : Finset (Fin v))
+    (t : ℝ) (m : ℕ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) (c : ℝ)
+    (hpu : ∀ j ∈ S, p j ≤ e j) (he : ∀ j, (A j - (e j : ℂ) • 1).PosSemidef)
+    (h : ∀ j ∈ S, (p j : ℂ) • 1 ≤ A j → ‖(toEuclideanCLM (n := σ) (𝕜 := ℂ)
+      (A j - (p j : ℂ) • 1 -
+        cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1))).domRestrict W‖ ≤ c) :
+    ‖(toEuclideanCLM (n := σ) (𝕜 := ℂ) (((∑ j, (A j - (e j : ℂ) • 1)) + Y) -
+      ((∑ j, ((if j ∈ S then (p j : ℂ) • 1 +
+        cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)) +
+          Y))).domRestrict W‖ ≤ (S.card : ℝ) * c := by
+  rw [add_sub_add_right_eq_sub, ← nsmul_eq_mul]
+  refine (norm_centered_clipping_discrepancy_domRestrict_le_sum A _ (fun j ↦ (e j : ℂ)) S W).trans
+    (Finset.sum_le_card_nsmul _ _ _ fun j hj ↦ ?_)
+  rw [← sub_sub]
+  exact h j hj (smul_one_le_of_le_of_posSemidef_sub (hpu j hj) (he j))
 
 open Classical in
 /-- The reverse residual for simultaneous estimated-center soft replacements of
@@ -302,67 +327,36 @@ theorem norm_simultaneous_soft_reverse_residual
       (fun v ↦ a v + D) (mu + eta + D) = W := by
     simpa only [sub_neg_eq_add] using Submodule.spectralSpanLE_sub
       basis a (-D) (mu + eta)
-  have hsingle (j : Fin v) (hj : j ∈ S) :
-      ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (A j - (p j : ℂ) • 1 -
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1))).domRestrict W‖ ≤
-        (8 * C) * Real.exp (-(T - U) / 8) + (t / (m : ℝ)) * (T / t) ^ m := by
-    have hScard : 1 ≤ S.card := Finset.card_pos.mpr ⟨j, hj⟩
-    have hD10 : 10 ≤ D := by dsimp only [D]; exact_mod_cast Nat.mul_le_mul_left 10 hScard
-    have haux : 0 ≤ eta + D + 3 * C - 6 := by linarith only [heta, hD10, hC0]
-    have hscale' : 2 * ((eta + D + 3 * C - 6) + 8) ≤ t := by
-      change 2 * (eta + D + 3 * C + 2) ≤ t at hscale
-      linarith only [hscale]
-    have hfloor := (Real.softTruncation_reverse_barrier_margin t m
-      (eta + D + 3 * C - 6) 0 0 hm haux (by norm_num) (by norm_num) hscale').2.1
-    have hfloor' : eta + D + 3 * C + 2 ≤ b0 := by
-      dsimp only [b0, U]
-      convert hfloor using 1 <;> ring
-    have hdenom : 2 ≤ b0 - (mu + eta + D) - 2 * C := by
-      change mu ≤ C at hmu
-      linarith only [hfloor', hmu]
-    have hgap : 2 * (J.card : ℝ) < b0 - (mu + eta + D) := by
-      change 2 ≤ b0 - (mu + eta + D) - 2 * (J.card : ℝ) at hdenom
-      linarith only [hdenom]
-    have hp : (p j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j := by
-      have hpe : (p j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤
-          (e j : ℂ) • 1 := by
-        simpa only [Complex.coe_smul] using smul_le_smul_of_nonneg_right (hpu j hj)
-          (zero_le_one : (0 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ 1)
-      exact hpe.trans (le_iff.mpr (he j))
-    have hcomm' : Commute (B + (D : ℂ) • 1) (A j) :=
-      (hBA j).add_left ((Commute.one_left (A j)).smul_left (D : ℂ))
-    have htail := norm_soft_residual_low_of_barrier (I j) J Φ
-      (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) (B + (D : ℂ) • 1)
-      (p j) (p j + U) b0 (mu + eta + D) (1 / 8) t T m hp
-      (by norm_num) (by norm_num) ht hm' hT0
-      (_root_.add_le_add (le_refl (p j)) hT) hcomm' (hproj j hj U hU0)
-      basis (fun v ↦ a v + D) hshift hgap
-    rw [hW] at htail
-    have hdiff : (p j + T) - (p j + U) = T - U := by ring
-    rw [hdiff] at htail
-    exact htail.trans (_root_.add_le_add (tail_coefficient_le hC0 hdenom) (le_refl _))
-  let F := fun j ↦ (p j : ℂ) • 1 +
-    cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
-  have hsum := norm_centered_clipping_discrepancy_domRestrict_le_sum
-    A F (fun j ↦ (e j : ℂ)) S W
-  have hdiff : H - G = (∑ j, (A j - (e j : ℂ) • 1)) - B := by
-    dsimp only [H, G]
-    abel
-  rw [hdiff]
-  refine hsum.trans ?_
-  calc
-    _ ≤ ∑ _j ∈ S, ((8 * C) * Real.exp (-(T - U) / 8) +
-        (t / (m : ℝ)) * (T / t) ^ m) := by
-      apply Finset.sum_le_sum
-      intro j hj
-      have hid : A j - F j = A j - (p j : ℂ) • 1 -
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) := by
-        dsimp only [F]
-        abel
-      rw [hid]
-      exact hsingle j hj
-    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+  refine norm_soft_replacement_le A Y e p S t m W _ hpu he fun j hj hp ↦ ?_
+  have hScard : 1 ≤ S.card := Finset.card_pos.mpr ⟨j, hj⟩
+  have hD10 : 10 ≤ D := by dsimp only [D]; exact_mod_cast Nat.mul_le_mul_left 10 hScard
+  have haux : 0 ≤ eta + D + 3 * C - 6 := by linarith only [heta, hD10, hC0]
+  have hscale' : 2 * ((eta + D + 3 * C - 6) + 8) ≤ t := by
+    change 2 * (eta + D + 3 * C + 2) ≤ t at hscale
+    linarith only [hscale]
+  have hfloor := (Real.softTruncation_reverse_barrier_margin t m
+    (eta + D + 3 * C - 6) 0 0 hm haux (by norm_num) (by norm_num) hscale').2.1
+  have hfloor' : eta + D + 3 * C + 2 ≤ b0 := by
+    dsimp only [b0, U]
+    convert hfloor using 1 <;> ring
+  have hdenom : 2 ≤ b0 - (mu + eta + D) - 2 * C := by
+    change mu ≤ C at hmu
+    linarith only [hfloor', hmu]
+  have hgap : 2 * (J.card : ℝ) < b0 - (mu + eta + D) := by
+    change 2 ≤ b0 - (mu + eta + D) - 2 * (J.card : ℝ) at hdenom
+    linarith only [hdenom]
+  have hcomm' : Commute (B + (D : ℂ) • 1) (A j) :=
+    (hBA j).add_left ((Commute.one_left (A j)).smul_left (D : ℂ))
+  have htail := norm_soft_residual_low_of_barrier (I j) J Φ
+    (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) (B + (D : ℂ) • 1)
+    (p j) (p j + U) b0 (mu + eta + D) (1 / 8) t T m hp
+    (by norm_num) (by norm_num) ht hm' hT0
+    (_root_.add_le_add (le_refl (p j)) hT) hcomm' (hproj j hj U hU0)
+    basis (fun v ↦ a v + D) hshift hgap
+  rw [hW] at htail
+  have hdiff : (p j + T) - (p j + U) = T - U := by ring
+  rw [hdiff] at htail
+  exact htail.trans (_root_.add_le_add (soft_tail_coefficient_le hC0 hdenom) (le_refl _))
 
 
 open Classical in
@@ -419,65 +413,33 @@ theorem norm_simultaneous_soft_original_residual
   have hgap : 2 * (J.card : ℝ) < u - (E + eta) := by
     change 2 ≤ u - (E + eta) - 2 * (J.card : ℝ) at hdenom
     linarith only [hdenom]
-  have hsingle (j : Fin v) (hj : j ∈ S) :
-      ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (A j - (p j : ℂ) • 1 -
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1))).domRestrict W‖ ≤
-        (8 * C) * Real.exp (-(T - eta - 3 * C - 12) / 8) +
-          (t / (m : ℝ)) * (T / t) ^ m := by
-    have hp : (p j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j := by
-      have hpe : (p j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤
-          (e j : ℂ) • 1 := by
-        simpa only [Complex.coe_smul] using smul_le_smul_of_nonneg_right (hpu j hj)
-          (zero_le_one : (0 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ 1)
-      exact hpe.trans (le_iff.mpr (he j))
-    have hBA : Commute Braw (A j) := by
-      simpa only [Finset.notMem_empty, ite_false] using
-        commute_centered_partially_clipped_sum A e 0 ∅ hcomm j
-    have hproj : u • spectralProjectionGE (A j) (e j + u) ≤ Braw := by
-      simpa only [Finset.notMem_empty, ite_false] using
-        spectralProjectionGE_le_centered_partially_clipped_sum A e u u ∅ hA
-          (fun j ↦ le_iff.mpr (he j)) hu0 le_rfl j
-    have hcut : e j + u ≤ p j + T := by
-      have hpj := hpl j hj
-      change eta + 3 * C + 12 ≤ T at hT
-      dsimp only [u]
-      linarith only [hpj, hT]
-    have htail := norm_soft_residual_low_of_barrier (I j) J Φ
-      (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) Braw
-      (p j) (e j + u) u (E + eta) (1 / 8) t T m hp
-      (by norm_num) (by norm_num) ht hm hT0 hcut hBA hproj
-      basis a hEigen hgap
-    have hcoeff := tail_coefficient_le (T := p j + T) (U := e j + u) hC0 hdenom
-    have hexp : Real.exp (-((p j + T) - (e j + u)) / 8) ≤
-        Real.exp (-(T - eta - 3 * C - 12) / 8) := by
-      apply Real.exp_le_exp.mpr
-      have hpj := hpl j hj
-      dsimp only [u]
-      linarith only [hpj]
-    exact htail.trans (_root_.add_le_add
-      (hcoeff.trans (mul_le_mul_of_nonneg_left hexp (by positivity))) (le_refl _))
-  let F := fun j ↦ (p j : ℂ) • 1 +
-    cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
-  have hsum := norm_centered_clipping_discrepancy_domRestrict_le_sum
-    A F (fun j ↦ (e j : ℂ)) S W
-  have hdiff : H - G = (∑ j, (A j - (e j : ℂ) • 1)) - B := by
-    dsimp only [H, G, Braw]
-    abel
-  rw [hdiff]
-  refine hsum.trans ?_
-  calc
-    _ ≤ ∑ _j ∈ S, ((8 * C) * Real.exp (-(T - eta - 3 * C - 12) / 8) +
-        (t / (m : ℝ)) * (T / t) ^ m) := by
-      apply Finset.sum_le_sum
-      intro j hj
-      have hid : A j - F j = A j - (p j : ℂ) • 1 -
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) := by
-        dsimp only [F]
-        abel
-      rw [hid]
-      exact hsingle j hj
-    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+  refine norm_soft_replacement_le A Y e p S t m W _ hpu he fun j hj hp ↦ ?_
+  have hBA : Commute Braw (A j) := by
+    simpa only [Finset.notMem_empty, ite_false] using
+      commute_centered_partially_clipped_sum A e 0 ∅ hcomm j
+  have hproj : u • spectralProjectionGE (A j) (e j + u) ≤ Braw := by
+    simpa only [Finset.notMem_empty, ite_false] using
+      spectralProjectionGE_le_centered_partially_clipped_sum A e u u ∅ hA
+        (fun j ↦ le_iff.mpr (he j)) hu0 le_rfl j
+  have hcut : e j + u ≤ p j + T := by
+    have hpj := hpl j hj
+    change eta + 3 * C + 12 ≤ T at hT
+    dsimp only [u]
+    linarith only [hpj, hT]
+  have htail := norm_soft_residual_low_of_barrier (I j) J Φ
+    (fun i _ ↦ h0 i) (fun i _ ↦ h1 i) Braw
+    (p j) (e j + u) u (E + eta) (1 / 8) t T m hp
+    (by norm_num) (by norm_num) ht hm hT0 hcut hBA hproj
+    basis a hEigen hgap
+  have hcoeff := soft_tail_coefficient_le (T := p j + T) (U := e j + u) hC0 hdenom
+  have hexp : Real.exp (-((p j + T) - (e j + u)) / 8) ≤
+      Real.exp (-(T - eta - 3 * C - 12) / 8) := by
+    apply Real.exp_le_exp.mpr
+    have hpj := hpl j hj
+    dsimp only [u]
+    linarith only [hpj]
+  exact htail.trans (_root_.add_le_add
+    (hcoeff.trans (mul_le_mul_of_nonneg_left hexp (by positivity))) (le_refl _))
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -493,6 +455,69 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open Classical in
+/-- The simultaneous soft replacement of regions of a chain cut at `k1 ≤ k2 ≤ k3 ≤ k4`, with its
+spectral data. The five regional sums `A j` have attained minima `e j` at a common unit vector `x`,
+and the Hamiltonian `H` centred at `∑ j, e j` has ground energy `E` and eigenbasis `bH`. For all
+replaced regions `S`, estimated centres `p` within ten units below the minima, scales `t` and
+orders `m ≥ 2`, the soft Hamiltonian `G` has ground energy `mu` and eigenbasis `bG`; the difference
+`H - G` is exponentially small on the low-energy spaces of `H` and of `G`; and
+`P e E bH aH S t m G mu bG aG` holds.
+ALVV, arXiv:1602.08828v2, `def:soft-trunc`, `lem:exp-approx` and `t:aisefficient`,
+lines 1178–1255 and 1373–1392. -/
+abbrev HasSoftReplacements {L q : ℕ} (k1 k2 k3 k4 : ℕ) (Φ : ManyBody.BondInteraction L q)
+    (P : (Fin 5 → ℝ) → ℝ →
+      OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)) →
+      ((Fin L → Fin q) → ℝ) → Finset (Fin 5) → ℝ → ℕ →
+      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ → ℝ →
+      OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)) →
+      ((Fin L → Fin q) → ℝ) → Prop) : Prop :=
+  let k : Fin 6 → ℕ := ![0, k1, k2, k3, k4, L]
+  let I := fun j : Fin 5 ↦ Finset.univ.filter
+    (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
+  let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (I j)
+  let J := Finset.univ.filter
+    (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({k1, k2, k3, k4} : Finset ℕ))
+  let Y := Φ.partialHamiltonian J
+  J.card ≤ 4 ∧ ∃ (e : Fin 5 → ℝ) (x z : (Fin L → Fin q) → ℂ) (E : ℝ),
+    star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
+    (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
+    let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
+    star z ⬝ᵥ z = 1 ∧ H *ᵥ z = (E : ℂ) • z ∧
+    (H - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧ E ≤ (J.card : ℝ) ∧
+    H.IsHermitian ∧
+    ∃ (bH : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+      (aH : (Fin L → Fin q) → ℝ),
+      (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H (bH v) =
+        (aH v : ℂ) • bH v) ∧ ∀ (S : Finset (Fin 5)) (p : Fin 5 → ℝ) (t : ℝ) (m : ℕ),
+      (∀ j ∈ S, e j - 10 ≤ p j) → (∀ j ∈ S, p j ≤ e j) → 0 < t → 2 ≤ m →
+      let B := ∑ j, ((if j ∈ S then (p j : ℂ) • 1 +
+        cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)
+      let D := 10 * (S.card : ℝ)
+      let G := B + Y
+      ∃ (mu : ℝ) (w : (Fin L → Fin q) → ℂ), G.IsHermitian ∧
+        (B + (D : ℂ) • 1).PosSemidef ∧ G ≤ H ∧ star w ⬝ᵥ w = 1 ∧
+        G *ᵥ w = (mu : ℂ) • w ∧ (G - (mu : ℂ) • 1).PosSemidef ∧
+        -D ≤ mu ∧ mu ≤ E ∧ mu ≤ (J.card : ℝ) ∧
+        ∃ (bG : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+          (aG : (Fin L → Fin q) → ℝ),
+          (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G (bG v) =
+            (aG v : ℂ) • bG v) ∧
+        (∀ eta T : ℝ, 0 ≤ eta → eta + 3 * (J.card : ℝ) + 12 ≤ T →
+          ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
+            (Submodule.spectralSpanLE bH aH (E + eta))‖ ≤
+            (S.card : ℝ) * ((8 * (J.card : ℝ)) *
+              Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
+              (t / (m : ℝ)) * (T / t) ^ m)) ∧
+        (∀ eta T : ℝ, 0 ≤ eta →
+          let U := 2 * (eta + D + 3 * (J.card : ℝ) + 2)
+          U ≤ t → U ≤ T →
+          ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
+            (Submodule.spectralSpanLE bG aG (mu + eta))‖ ≤
+            (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
+              (t / (m : ℝ)) * (T / t) ^ m)) ∧
+        P e E bH aH S t m G mu bG aG
+
+open Classical in
 /-- The same actual simultaneous soft Hamiltonian has original-side and reverse residual
 bounds, uniformly over estimated regional centers in their full ten-unit lower intervals.
 Regional minima and original ground data precede every soft choice; the constructed soft
@@ -504,50 +529,8 @@ theorem exists_five_region_soft_residuals {L q k1 k2 k3 k4 : ℕ}
     (h34 : k3 ≤ k4) (h4L : k4 ≤ L)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, k1, k2, k3, k4, L]
-    let I := fun j : Fin 5 ↦ Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
-    let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (I j)
-    let J := Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({k1, k2, k3, k4} : Finset ℕ))
-    let Y := Φ.partialHamiltonian J
-    J.card ≤ 4 ∧ ∃ (e : Fin 5 → ℝ) (x z : (Fin L → Fin q) → ℂ) (E : ℝ),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-      star z ⬝ᵥ z = 1 ∧ H *ᵥ z = (E : ℂ) • z ∧
-      (H - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧ E ≤ (J.card : ℝ) ∧
-      H.IsHermitian ∧
-      ∃ (bH : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-        (aH : (Fin L → Fin q) → ℝ),
-        (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H (bH v) =
-          (aH v : ℂ) • bH v) ∧ ∀ (S : Finset (Fin 5)) (p : Fin 5 → ℝ) (t : ℝ) (m : ℕ),
-        (∀ j ∈ S, e j - 10 ≤ p j) → (∀ j ∈ S, p j ≤ e j) → 0 < t → 2 ≤ m →
-        let B := ∑ j, ((if j ∈ S then (p j : ℂ) • 1 +
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)
-        let D := 10 * (S.card : ℝ)
-        let G := B + Y
-        ∃ (mu : ℝ) (w : (Fin L → Fin q) → ℂ), G.IsHermitian ∧
-          (B + (D : ℂ) • 1).PosSemidef ∧ G ≤ H ∧ star w ⬝ᵥ w = 1 ∧
-          G *ᵥ w = (mu : ℂ) • w ∧ (G - (mu : ℂ) • 1).PosSemidef ∧
-          -D ≤ mu ∧ mu ≤ E ∧ mu ≤ (J.card : ℝ) ∧
-          ∃ (bG : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-            (aG : (Fin L → Fin q) → ℝ),
-            (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G (bG v) =
-              (aG v : ℂ) • bG v) ∧
-          (∀ eta T : ℝ, 0 ≤ eta → eta + 3 * (J.card : ℝ) + 12 ≤ T →
-            ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bH aH (E + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-                Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) ∧
-          (∀ eta T : ℝ, 0 ≤ eta →
-            let U := 2 * (eta + D + 3 * (J.card : ℝ) + 2)
-            U ≤ t → U ≤ T →
-            ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bG aG (mu + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) := by
+    HasSoftReplacements k1 k2 k3 k4 Φ fun _ _ _ _ _ _ _ _ _ _ _ ↦ True := by
+  unfold HasSoftReplacements
   intro k I A J Y
   obtain ⟨hJ, e, x, z, E, hx, hxe, he, hHY, _hBraw, hz, hHz,
       hE, hE0, hEC, hH, hfamily⟩ :=
@@ -563,31 +546,20 @@ theorem exists_five_region_soft_residuals {L q k1 k2 k3 k4 : ℕ}
     intro i
     fin_cases i <;> simp [k] <;> omega
   refine ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuC,
-    hG.eigenvectorBasis, hG.eigenvalues, hG.toEuclideanCLM_eigenvectorBasis, ?_, ?_⟩
+    hG.eigenvectorBasis, hG.eigenvalues, hG.toEuclideanCLM_eigenvectorBasis, ?_, ?_, trivial⟩
   · intro eta T heta hT
-    have hEigenH (v : Fin L → Fin q) :
-        toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-          ((∑ j, (A j - (e j : ℂ) • 1)) + Y) (hH.eigenvectorBasis v) =
-          (hH.eigenvalues v : ℂ) • hH.eigenvectorBasis v := by
-      rw [← hHY]
-      exact hH.toEuclideanCLM_eigenvectorBasis v
     have hres := norm_simultaneous_soft_original_residual k hk J Φ h0 h1
-      e p S t m ht hm' hpl hpu he hH.eigenvectorBasis hH.eigenvalues hEigenH
-        E eta T hEC heta hT
-    have hdiff : ((∑ j, (A j - (e j : ℂ) • 1)) + Y) - G =
-        (Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1) - G := by
-      rw [← hHY]
-    rw [← hdiff]
-    exact hres
+      e p S t m ht hm' hpl hpu he hH.eigenvectorBasis hH.eigenvalues
+      (fun v ↦ (congrArg (fun K ↦ toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) K
+        (hH.eigenvectorBasis v)) hHY.symm).trans (hH.toEuclideanCLM_eigenvectorBasis v))
+      E eta T hEC heta hT
+    exact (congrArg (fun K ↦ ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+      (K - G)).domRestrict _‖) hHY).trans_le hres
   · intro eta T heta U hscale hT
-    have hres := norm_simultaneous_soft_reverse_residual k hk J Φ h0 h1
+    rw [hHY]
+    exact norm_simultaneous_soft_reverse_residual k hk J Φ h0 h1
       e p S t m ht hm hpl hpu he hG.eigenvectorBasis hG.eigenvalues
         hG.toEuclideanCLM_eigenvectorBasis mu eta T hmuC heta hscale hT
-    have hdiff : ((∑ j, (A j - (e j : ℂ) • 1)) + Y) - G =
-        (Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1) - G := by
-      rw [← hHY]
-    rw [← hdiff]
-    exact hres
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -615,88 +587,49 @@ theorem exists_five_region_soft_clusters {L q k1 k2 k3 k4 : ℕ}
     (h34 : k3 ≤ k4) (h4L : k4 ≤ L)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, k1, k2, k3, k4, L]
-    let I := fun j : Fin 5 ↦ Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
-    let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (I j)
     let J := Finset.univ.filter
       (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({k1, k2, k3, k4} : Finset ℕ))
-    let Y := Φ.partialHamiltonian J
-    J.card ≤ 4 ∧ ∃ (e : Fin 5 → ℝ) (x z : (Fin L → Fin q) → ℂ) (E : ℝ),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-      star z ⬝ᵥ z = 1 ∧ H *ᵥ z = (E : ℂ) • z ∧
-      (H - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧ E ≤ (J.card : ℝ) ∧
-      H.IsHermitian ∧
-      ∃ (bH : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-        (aH : (Fin L → Fin q) → ℝ),
-        (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) H (bH v) =
-          (aH v : ℂ) • bH v) ∧ ∀ (S : Finset (Fin 5)) (p : Fin 5 → ℝ) (t : ℝ) (m : ℕ),
-        (∀ j ∈ S, e j - 10 ≤ p j) → (∀ j ∈ S, p j ≤ e j) → 0 < t → 2 ≤ m →
-        let B := ∑ j, ((if j ∈ S then (p j : ℂ) • 1 +
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)
-        let D := 10 * (S.card : ℝ)
-        let G := B + Y
-        ∃ (mu : ℝ) (w : (Fin L → Fin q) → ℂ), G.IsHermitian ∧
-          (B + (D : ℂ) • 1).PosSemidef ∧ G ≤ H ∧ star w ⬝ᵥ w = 1 ∧
-          G *ᵥ w = (mu : ℂ) • w ∧ (G - (mu : ℂ) • 1).PosSemidef ∧
-          -D ≤ mu ∧ mu ≤ E ∧ mu ≤ (J.card : ℝ) ∧
-          ∃ (bG : OrthonormalBasis (Fin L → Fin q) ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-            (aG : (Fin L → Fin q) → ℝ),
-            (∀ v, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) G (bG v) =
-              (aG v : ℂ) • bG v) ∧
-          (∀ eta T : ℝ, 0 ≤ eta → eta + 3 * (J.card : ℝ) + 12 ≤ T →
-            ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bH aH (E + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-                Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) ∧
-          (∀ eta T : ℝ, 0 ≤ eta →
-            let U := 2 * (eta + D + 3 * (J.card : ℝ) + 2)
-            U ≤ t → U ≤ T →
-            ‖(toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bG aG (mu + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) ∧
-          (let Hraw := Φ.hamiltonian
-          let hRaw : Hraw.IsHermitian :=
-            (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-          ∀ mu0 g tau T0 T1 : ℝ, mu0 ∈ spectrum ℝ Hraw → 0 < g →
-            0 < tau → tau ≤ 1 →
-            (∀ z ∈ spectrum ℝ Hraw, z = mu0 ∨ mu0 + g ≤ z) →
-            let etaR := E - mu + 19 * g / 20
-            let U := 2 * (etaR + D + 3 * (J.card : ℝ) + 2)
-            g / 40 + 3 * (J.card : ℝ) + 12 ≤ T0 → U ≤ t → U ≤ T1 →
-            let rhoO := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-              Real.exp (-(T0 - g / 40 - 3 * (J.card : ℝ) - 12) / 8) +
-              (t / (m : ℝ)) * (T0 / t) ^ m)
-            let rhoR := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-              Real.exp (-(T1 - U) / 8) + (t / (m : ℝ)) * (T1 / t) ^ m)
-            rhoO ≤ tau * g / 1000000 → rhoR ≤ tau * g / 1000000 →
-            let original := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues mu0
-            let soft := Submodule.spectralSpanLE bG aG (E + g / 20)
-            E + ∑ j, e j = mu0 ∧
-              soft = Submodule.spectralSpanLE bG aG (E + 19 * g / 20) ∧
-              Module.finrank ℂ soft = Module.finrank ℂ original ∧
-              Submodule.IsCloseTo (tau / 200 : ℝ) soft original ∧
-              Submodule.IsCloseTo (tau / 200 : ℝ) original soft ∧
-            ∀ (Bhat : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-              (hBhat : Bhat.IsHermitian) (xi : ℝ), 0 < xi → ‖G - Bhat‖ ≤ xi →
-              let V := ‖G‖ + xi
-              let nLo := ⌈((E + g / 20) - min (E + g / 20 - 1) (-V)) / (2 * xi)⌉₊
-              let nHi := ⌈((E + 3 * g / 4) - min (E + 3 * g / 4 - 1) (-V)) / (2 * xi)⌉₊
-              let deltaLo := (nLo : ℝ) * (2 * xi) ^ 2 / (g / 5 + xi) ^ 2
-              let deltaHi := (nHi : ℝ) * (2 * xi) ^ 2 / (g / 5 + xi) ^ 2
-              deltaLo < 1 → deltaHi < 1 →
-              let target := Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues
-                (E + g / 4)
-              target = Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues
-                  (E + 3 * g / 4) ∧
-                Module.finrank ℂ target = Module.finrank ℂ original ∧
-                Submodule.IsCloseTo (2 * (deltaLo + tau / 200)) target original ∧
-                Submodule.IsCloseTo (2 * (deltaHi + tau / 200)) original target) := by
-  intro k I A J Y
+    HasSoftReplacements k1 k2 k3 k4 Φ fun e E _bH _aH S t m G mu bG aG ↦
+      let Hraw := Φ.hamiltonian
+      let hRaw : Hraw.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      ∀ mu0 g tau T0 T1 : ℝ, mu0 ∈ spectrum ℝ Hraw → 0 < g →
+        0 < tau → tau ≤ 1 →
+        (∀ z ∈ spectrum ℝ Hraw, z = mu0 ∨ mu0 + g ≤ z) →
+        let etaR := E - mu + 19 * g / 20
+        let U := 2 * (etaR + 10 * (S.card : ℝ) + 3 * (J.card : ℝ) + 2)
+        g / 40 + 3 * (J.card : ℝ) + 12 ≤ T0 → U ≤ t → U ≤ T1 →
+        let rhoO := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
+          Real.exp (-(T0 - g / 40 - 3 * (J.card : ℝ) - 12) / 8) +
+          (t / (m : ℝ)) * (T0 / t) ^ m)
+        let rhoR := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
+          Real.exp (-(T1 - U) / 8) + (t / (m : ℝ)) * (T1 / t) ^ m)
+        rhoO ≤ tau * g / 1000000 → rhoR ≤ tau * g / 1000000 →
+        let original := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues mu0
+        let soft := Submodule.spectralSpanLE bG aG (E + g / 20)
+        E + ∑ j, e j = mu0 ∧
+          soft = Submodule.spectralSpanLE bG aG (E + 19 * g / 20) ∧
+          Module.finrank ℂ soft = Module.finrank ℂ original ∧
+          Submodule.IsCloseTo (tau / 200 : ℝ) soft original ∧
+          Submodule.IsCloseTo (tau / 200 : ℝ) original soft ∧
+        ∀ (Bhat : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+          (hBhat : Bhat.IsHermitian) (xi : ℝ), 0 < xi → ‖G - Bhat‖ ≤ xi →
+          let V := ‖G‖ + xi
+          let nLo := ⌈((E + g / 20) - min (E + g / 20 - 1) (-V)) / (2 * xi)⌉₊
+          let nHi := ⌈((E + 3 * g / 4) - min (E + 3 * g / 4 - 1) (-V)) / (2 * xi)⌉₊
+          let deltaLo := (nLo : ℝ) * (2 * xi) ^ 2 / (g / 5 + xi) ^ 2
+          let deltaHi := (nHi : ℝ) * (2 * xi) ^ 2 / (g / 5 + xi) ^ 2
+          deltaLo < 1 → deltaHi < 1 →
+          let target := Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues
+            (E + g / 4)
+          target = Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues
+              (E + 3 * g / 4) ∧
+            Module.finrank ℂ target = Module.finrank ℂ original ∧
+            Submodule.IsCloseTo (2 * (deltaLo + tau / 200)) target original ∧
+            Submodule.IsCloseTo (2 * (deltaHi + tau / 200)) original target := by
+  intro J
+  unfold HasSoftReplacements
+  intro k I A J' Y
   obtain ⟨hJ, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
     hH, bH, aH, hEigH, hfamily⟩ :=
     exists_five_region_soft_residuals hq h12 h23 h34 h4L Φ h0 h1
@@ -704,11 +637,12 @@ theorem exists_five_region_soft_clusters {L q k1 k2 k3 k4 : ℕ}
     hH, bH, aH, hEigH, ?_⟩
   intro S p t m hpl hpu ht hm B D G
   obtain ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuC,
-    bG, aG, hEigG, hforward, hreverse⟩ := hfamily S p t m hpl hpu ht hm
+    bG, aG, hEigG, hforward, hreverse, -⟩ := hfamily S p t m hpl hpu ht hm
   change G.IsHermitian at hG
   refine ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuC,
     bG, aG, hEigG, hforward, hreverse, ?_⟩
   clear hfamily
+  beta_reduce
   intro Hraw hRaw mu0 g tau T0 T1 hmu0 hg htau htau1 hgap
     etaR U hT0 hUt hUT1 rhoO rhoR hsmallO hsmallR original soft
   let : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
@@ -796,78 +730,39 @@ theorem exists_five_region_soft_representation {N q k1 k2 k3 k4 : ℕ}
     (h34 : k3 ≤ k4) (h4L : k4 ≤ N + 1)
     (Φ : ManyBody.BondInteraction (N + 1) q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let k : Fin 6 → ℕ := ![0, k1, k2, k3, k4, N + 1]
-    let I := fun j : Fin 5 ↦ Finset.univ.filter
-      (fun i : Fin N ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
-    let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (I j)
     let J := Finset.univ.filter
       (fun i : Fin N ↦ i.val + 1 ∈ ({k1, k2, k3, k4} : Finset ℕ))
-    let Y := Φ.partialHamiltonian J
-    J.card ≤ 4 ∧ ∃ (e : Fin 5 → ℝ) (x z : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-      star z ⬝ᵥ z = 1 ∧ H *ᵥ z = (E : ℂ) • z ∧
-      (H - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧ E ≤ (J.card : ℝ) ∧
-      H.IsHermitian ∧
-      ∃ (bH : OrthonormalBasis (Fin (N + 1) → Fin q) ℂ (EuclideanSpace ℂ (Fin (N + 1) → Fin q)))
-        (aH : (Fin (N + 1) → Fin q) → ℝ),
-        (∀ v, toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) H (bH v) =
-          (aH v : ℂ) • bH v) ∧ ∀ (S : Finset (Fin 5)) (p : Fin 5 → ℝ) (t : ℝ) (m : ℕ),
-        (∀ j ∈ S, e j - 10 ≤ p j) → (∀ j ∈ S, p j ≤ e j) → 0 < t → 2 ≤ m →
-        let B := ∑ j, ((if j ∈ S then (p j : ℂ) • 1 +
-          cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)
-        let D := 10 * (S.card : ℝ)
-        let G := B + Y
-        ∃ (mu : ℝ) (w : (Fin (N + 1) → Fin q) → ℂ), G.IsHermitian ∧
-          (B + (D : ℂ) • 1).PosSemidef ∧ G ≤ H ∧ star w ⬝ᵥ w = 1 ∧
-          G *ᵥ w = (mu : ℂ) • w ∧ (G - (mu : ℂ) • 1).PosSemidef ∧
-          -D ≤ mu ∧ mu ≤ E ∧ mu ≤ (J.card : ℝ) ∧
-          ∃ (bG : OrthonormalBasis (Fin (N + 1) → Fin q) ℂ (EuclideanSpace ℂ (Fin (N + 1) → Fin q)))
-            (aG : (Fin (N + 1) → Fin q) → ℝ),
-            (∀ v, toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) G (bG v) =
-              (aG v : ℂ) • bG v) ∧
-          (∀ eta T : ℝ, 0 ≤ eta → eta + 3 * (J.card : ℝ) + 12 ≤ T →
-            ‖(toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bH aH (E + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-                Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) ∧
-          (∀ eta T : ℝ, 0 ≤ eta →
-            let U := 2 * (eta + D + 3 * (J.card : ℝ) + 2)
-            U ≤ t → U ≤ T →
-            ‖(toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) (H - G)).domRestrict
-              (Submodule.spectralSpanLE bG aG (mu + eta))‖ ≤
-              (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
-                (t / (m : ℝ)) * (T / t) ^ m)) ∧
-          (∀ eta T hwin wbuf : ℝ, 0 ≤ eta → 0 < hwin → 0 < wbuf →
-            let U := 2 * (eta + D + 3 * (J.card : ℝ) + 2)
-            U ≤ t → U ≤ T → eta + 3 * (J.card : ℝ) + 12 ≤ T →
-            let rhoH := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
-              Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
-              (t / (m : ℝ)) * (T / t) ^ m)
-            let rhoG := (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
-              (t / (m : ℝ)) * (T / t) ^ m)
-            let count := ⌈(eta + hwin) / (2 * hwin)⌉₊
-            0 ≤ E - mu ∧ E - mu ≤ rhoG ∧
-              Submodule.IsCloseTo ((count : ℝ) * (rhoH + hwin) ^ 2 / (wbuf + hwin) ^ 2)
-                (Submodule.spectralSpanLE bG aG (mu + eta + rhoG + wbuf))
-                (Submodule.spectralSpanLE bH aH (E + eta)) ∧
-              Submodule.IsCloseTo ((count : ℝ) * (rhoG + hwin) ^ 2 / (wbuf + hwin) ^ 2)
-                (Submodule.spectralSpanLE bH aH (E + eta + wbuf))
-                (Submodule.spectralSpanLE bG aG (mu + eta))) ∧
-          (∀ xi : ℝ, 0 < xi → 3 * (m : ℝ) ≤ t →
-            let delta := xi / (max 1 S.card : ℕ)
-            let W := t * (2 : ℝ) ^ (m + 1)
-            let b := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-            let r := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-              Real.log (Real.log (1 + delta / W))) / (-Real.log b)⌉₊
-            let D0 := 1 + N * q ^ 2
-            let bond := D0 + ((D0 + (r ^ 2 * q ^ r) * (m + 1)) * 2) * S.card
-            ∃ tensors : Fin (N + 1) → MPOTensor q bond,
-              (MPOTensor.traceChainOperator tensors 1).IsHermitian ∧
-              ‖G - MPOTensor.traceChainOperator tensors 1‖ ≤ xi) := by
-  intro k I A J Y
+    HasSoftReplacements k1 k2 k3 k4 Φ fun _e E bH aH S t m G mu bG aG ↦
+      (∀ eta T hwin wbuf : ℝ, 0 ≤ eta → 0 < hwin → 0 < wbuf →
+        let U := 2 * (eta + 10 * (S.card : ℝ) + 3 * (J.card : ℝ) + 2)
+        U ≤ t → U ≤ T → eta + 3 * (J.card : ℝ) + 12 ≤ T →
+        let rhoH := (S.card : ℝ) * ((8 * (J.card : ℝ)) *
+          Real.exp (-(T - eta - 3 * (J.card : ℝ) - 12) / 8) +
+          (t / (m : ℝ)) * (T / t) ^ m)
+        let rhoG := (S.card : ℝ) * ((8 * (J.card : ℝ)) * Real.exp (-(T - U) / 8) +
+          (t / (m : ℝ)) * (T / t) ^ m)
+        let count := ⌈(eta + hwin) / (2 * hwin)⌉₊
+        0 ≤ E - mu ∧ E - mu ≤ rhoG ∧
+          Submodule.IsCloseTo ((count : ℝ) * (rhoH + hwin) ^ 2 / (wbuf + hwin) ^ 2)
+            (Submodule.spectralSpanLE bG aG (mu + eta + rhoG + wbuf))
+            (Submodule.spectralSpanLE bH aH (E + eta)) ∧
+          Submodule.IsCloseTo ((count : ℝ) * (rhoG + hwin) ^ 2 / (wbuf + hwin) ^ 2)
+            (Submodule.spectralSpanLE bH aH (E + eta + wbuf))
+            (Submodule.spectralSpanLE bG aG (mu + eta))) ∧
+      (∀ xi : ℝ, 0 < xi → 3 * (m : ℝ) ≤ t →
+        let delta := xi / (max 1 S.card : ℕ)
+        let W := t * (2 : ℝ) ^ (m + 1)
+        let b := 2 * (Real.exp (1 / 3 : ℝ) - 1)
+        let r := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
+          Real.log (Real.log (1 + delta / W))) / (-Real.log b)⌉₊
+        let D0 := 1 + N * q ^ 2
+        let bond := D0 + ((D0 + (r ^ 2 * q ^ r) * (m + 1)) * 2) * S.card
+        ∃ tensors : Fin (N + 1) → MPOTensor q bond,
+          (MPOTensor.traceChainOperator tensors 1).IsHermitian ∧
+          ‖G - MPOTensor.traceChainOperator tensors 1‖ ≤ xi) := by
+  intro J
+  unfold HasSoftReplacements
+  intro k I A J' Y
   obtain ⟨hJ, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
       hH, bH, aH, hEigH, hfamily⟩ :=
     exists_five_region_soft_residuals hq h12 h23 h34 h4L Φ h0 h1
@@ -875,22 +770,14 @@ theorem exists_five_region_soft_representation {N q k1 k2 k3 k4 : ℕ}
   refine ⟨hJ, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC, hH, bH, aH, hEigH, ?_⟩
   intro S p t m hpl hpu ht hm B D G
   obtain ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuC,
-      bG, aG, hEigG, hforward, hreverse⟩ := hfamily S p t m hpl hpu ht hm
+      bG, aG, hEigG, hforward, hreverse, -⟩ := hfamily S p t m hpl hpu ht hm
   refine ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuC,
     bG, aG, hEigG, hforward, hreverse, ?_, ?_⟩
   · intro eta T hwin wbuf heta hhwin hwbuf U hscale hT hTorig rhoH rhoG count
-    let v : EuclideanSpace ℂ (Fin (N + 1) → Fin q) :=
-      (EuclideanSpace.equiv (Fin (N + 1) → Fin q) ℂ).symm w
-    have hvnorm : ‖v‖ = 1 := by
-      have hsquare := re_star_dotProduct_self_eq_norm_sq w
-      rw [hw] at hsquare
-      change (1 : ℝ) = ‖v‖ ^ 2 at hsquare
-      nlinarith only [hsquare, norm_nonneg v]
-    have hvEigen : toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) G v =
-        (mu : ℂ) • v := by
-      change (EuclideanSpace.equiv (Fin (N + 1) → Fin q) ℂ).symm (G *ᵥ w) = _
-      have hGw' : G *ᵥ w = (mu : ℂ) • w := hGw
-      rw [hGw', map_smul]
+    let v : EuclideanSpace ℂ (Fin (N + 1) → Fin q) := WithLp.toLp 2 w
+    have hvnorm : ‖v‖ = 1 := EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hw
+    have hvEigen : toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) G v = (mu : ℂ) • v :=
+      congrArg (WithLp.toLp 2) hGw
     exact ground_shift_and_isCloseTo_pair_of_restricted_residuals H G
       E mu eta rhoH rhoG hwin wbuf hE hGlow bH bG aH aG hEigH hEigG
       v hvnorm hvEigen hmuE heta hhwin hwbuf
@@ -899,16 +786,7 @@ theorem exists_five_region_soft_representation {N q k1 k2 k3 k4 : ℕ}
     let F := fun j : Fin 5 ↦ (p j : ℂ) • 1 +
       cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
     let Braw := ∑ j, (A j - (e j : ℂ) • 1)
-    obtain ⟨_hk, _hR, _hsA, _hA, _hY, _hYC, _hJ, hsumraw⟩ :=
-      ManyBody.BondInteraction.five_region_original_bond_data (N + 1) q k1 k2 k3 k4
-        h12 h23 h34 h4L Φ h0 h1
-    change Φ.hamiltonian = (∑ j, A j) + Y at hsumraw
-    have hcenter : H = Braw + Y := by
-      dsimp only [H, Braw]
-      rw [hsumraw, Finset.sum_sub_distrib]
-      push_cast
-      rw [Finset.sum_smul]
-      abel
+    have hcenter : H = Braw + Y := centered_hamiltonian_eq h12 h23 h34 h4L Φ h0 h1 e
     have hdiff : Braw - B = ∑ j ∈ S, (A j - F j) :=
       sum_centered_sub_partially_replaced_eq A F (fun j ↦ (e j : ℂ) • 1) S
     have hGsum : G = H + ∑ j ∈ S, (F j - A j) := by
@@ -921,17 +799,8 @@ theorem exists_five_region_soft_representation {N q k1 k2 k3 k4 : ℕ}
     have hherm (i : Fin N) : (Φ.term i).IsHermitian := (h0 i).posSemidef.isHermitian
     have hnorm (i : Fin N) : ‖Φ.term i‖ ≤ 1 :=
       (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-    have hlo (j : Fin 5) (hj : j ∈ S) : (p j : ℂ) • 1 ≤ A j := by
-      have hpe : (p j : ℝ) • (1 : Matrix (Fin (N + 1) → Fin q)
-          (Fin (N + 1) → Fin q) ℂ) ≤ (e j : ℝ) • 1 :=
-        smul_le_smul_of_nonneg_right (hpu j hj) zero_le_one
-      have heA : (e j : ℝ) • (1 : Matrix (Fin (N + 1) → Fin q)
-          (Fin (N + 1) → Fin q) ℂ) ≤ A j := by
-        have heAj : (A j - (e j : ℂ) • 1).PosSemidef := he j
-        have heA' : (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
-            (Fin (N + 1) → Fin q) ℂ) ≤ A j := Matrix.le_iff.mpr heAj
-        simpa only [Complex.coe_smul] using heA'
-      simpa only [Complex.coe_smul] using hpe.trans heA
+    have hlo (j : Fin 5) (hj : j ∈ S) : (p j : ℂ) • 1 ≤ A j :=
+      smul_one_le_of_le_of_posSemidef_sub (hpu j hj) (he j)
     obtain ⟨tensors, _hM, hMT, herr⟩ :=
       exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy
         (by omega : 1 ≤ q) (by omega : 0 < m) Φ.term hs' hherm hnorm I p S

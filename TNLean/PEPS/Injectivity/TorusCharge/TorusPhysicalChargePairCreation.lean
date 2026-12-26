@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
 public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge-pair preparation on the actual six original torus spins
@@ -32,7 +33,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (3 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height

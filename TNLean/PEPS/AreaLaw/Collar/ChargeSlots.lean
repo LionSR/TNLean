@@ -7,14 +7,9 @@ module
 
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.List.Nodup
-public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Labelled charge candidates and uniform padded slots
@@ -172,7 +167,6 @@ theorem existsUnique_orderedChargeSlot [Fintype I] [LinearOrder I]
 theorem chargeSlotCount_pos {C₁ : ℝ} (hC : 0 < C₁) {n D : ℕ} (hn : 1 ≤ n) (hD : 1 ≤ D) :
     0 < chargeSlotCount C₁ n D := by
   apply Nat.one_le_ceil_iff.mpr
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hD' : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   positivity
 

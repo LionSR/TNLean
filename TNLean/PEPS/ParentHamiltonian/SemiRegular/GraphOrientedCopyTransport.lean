@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
-public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 
 /-!

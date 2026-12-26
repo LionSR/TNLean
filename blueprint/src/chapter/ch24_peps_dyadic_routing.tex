@@ -3,22 +3,13 @@
 This section treats the routing step of~\cite[Lemma~8.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{07-assembly.tex}, lines 102--177: the links of a finite tensor network
 whose parties sit at anchors of dyadic blocks are routed on the square grid with
-constant edge congestion, folded into the genuine $L\times L$ square, and the
-routed network is contracted into a PEPS on that square. In~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS},
-three properties of the party network (boundedly many parties per block,
-bounded degree, and link separation bounded by a fixed multiple of the endpoint
-scales) are derived from the distribution protocol, and a fourth (all anchors lying
-in the padded square) from attaching each party to the anchor of its dyadic
-block. Here these four properties are stated as hypotheses
-on an arbitrary party network, and the lemma is proved in that generality. The
-four properties are verified for the network produced by the protocol and its
-density compression in
-Lemma~\ref{thm:peps_large_size_network_from_protocol}, with constants
-independent of the side length and the
-Hamiltonian~\cite{gap:polypeps_routing_network_bounds}.
-Although the two endpoint scales of every link in the protocol network
-are equal or adjacent, the congestion bound below does not use this property, so it is
-not assumed.
+constant edge congestion, folded into the $L\times L$ square, and the
+routed network is contracted into a PEPS on that square.
+The network is an arbitrary one with four properties: boundedly many parties per block, bounded degree, link separation
+bounded by a fixed multiple of the endpoint scales, and all anchors in the padded square. For the network of the
+protocol of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS} they hold, with constants
+independent of the side length and the Hamiltonian, by
+Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing_network_bounds}.
 
 \begin{definition}[Padded side and dyadic anchors]
     \label{def:peps_dyadic_anchor}
@@ -96,6 +87,22 @@ not assumed.
     $\ell\in\mathcal L$ a walk in $G$ between the sites of its two endpoints.
 \end{definition}
 
+\begin{lemma}[Party networks as contractions on a multigraph]
+    \label{lem:peps_party_network_dependent_network}
+    \lean{TNLean.Network.PartyNetwork.coeff_eq_network}
+    \leanok
+    \uses{def:peps_party_network_routing,def:peps_dependent_network}
+    The coefficient of a party network at $\sigma$ is the contraction
+    $\mathcal N_T(B)$ of Definition~\ref{def:peps_dependent_network} on the
+    multigraph with vertices $P$ and edges $\mathcal L$, with every bond matrix the identity, evaluated at the
+    physical configuration $p\mapsto\sigma(\iota(p))$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The identity matrices restrict the sum to the endpoint labellings that
+    agree at the two ends of every link, which are the link labellings.
+\end{proof}
+
 \begin{lemma}[Routed contraction]
     \label{thm:peps_routed_contraction}
     \lean{TNLean.PEPS.Approximation.Routing.toTensor_stateCoeff, TNLean.PEPS.Approximation.Routing.toTensor_bondDim_le, TNLean.PEPS.Approximation.Routing.exists_tensor_of_congestion_le}
@@ -108,7 +115,13 @@ not assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    Assigning an identity wire on $\{1,\dots,D_\ell\}$ to each step of the walk of $\ell$ and contracting the tensors $T_p$ with $\iota(p)=v$ at each vertex $v\in V(G)$ groups the $m\le\chi$ traversals of an edge $e\in E(G)$ into a bond of dimension $\prod_{i=1}^m D_{\ell_i}\le {\max(D,1)}^\chi$, while the identity wires put consistent bond configurations in bijection with link labellings $\alpha$.
+    A link $\ell$ is an identity wire on $\{1,\dots,D_\ell\}$ along its walk. At each vertex contract the tensors placed there
+    and the wires that pass; for two links on three vertices, without the physical legs,
+    \begin{tnmath}
+        \[ \tn[gap=1.4, closed]{ T_1 : gray & - & T_2 : gray \\ T_3 : gray & T_4 : gray & \\ : region, orange, label=none \on (x,1)..(x,2) \for x=1..3 } = \tn[gap=1.4]{ A_1 : node, orange & & A_2 : node, orange & & A_3 : node, orange \\ D_{\ell_1}D_{\ell_2} : heavy, above \wire A_1, A_2 \\ D_{\ell_1} : above \wire A_2, A_3 }\,. \]
+    \end{tnmath}
+    The $m\le\chi$ traversals of an edge form one bond of dimension $\prod_{i=1}^m D_{\ell_i}\le {\max(D,1)}^\chi$, and the
+    identity wires put consistent bond configurations in bijection with link labellings.
 \end{proof}
 
 \begin{definition}[Horizontal-then-vertical routing on anchors]
@@ -121,12 +134,15 @@ not assumed.
     horizontally to $(x_2,y_1)$ and then vertically
     to $(x_2,y_2)$. The load of a unit edge of the padded square is the total number of
     walk steps traversing it, counted with multiplicity.
-    On the padded square of side $N=8$ with $L=5$, the square, rounded
-    marks and large dots below are the anchors of scales $3$, $2$ and $1$,
-    the solid path is one routed link from $P$ to $Q$, and the shaded square is
-    the genuine $L\times L$ square onto which the fold $f$ of
-    Definition~\ref{def:peps_dyadic_fold} maps $Q$.
-    \input{figures/peps_dyadic_hv_routing}
+    For $N=8$ and $L=5$, a link from $P=(2,2)$ to $Q=(7,5)$, and dashed the fold $f$ of
+    Definition~\ref{def:peps_dyadic_fold}; every point is an anchor of scale $0$, and those of scales $1$, $2$ and $3$ are
+    the large dots, the rings and the small square:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, gray \face (-.4,-.4)..(4.4,4.4) \\ : point, size=.25 \at (x,y) \for x=0..7, y=0..7 \\ : point, size=.55 \at (x,y) \for x=1..7..2, y=1..7..2 \\
+            : ring, size=.8 \at (x,y) \for x=2..6..4, y=2..6..4 \\ : node, sharp, size=.9 \at (4,4) \\ \wire (2,2), (7,2), (7,5) : green, heavy \\
+            \wire (7,5), (1,5), (1,3) : green, dashes, -> \\ : point, green, size=.7 \at (1,3) \\
+            P : text \at (1.5,1.5) \\ Q : text \at (7.6,5) \\ f(Q) : text \at (.2,2.5) \\ L\times L : note, below \on (2,-.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Constant congestion on the padded square]
@@ -157,7 +173,7 @@ not assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_padded_side}, $N<2L$, so every padded coordinate is at most $N\le 2L-2$. By Lemma~\ref{lem:peps_dyadic_fold}, $(f,f)$ maps adjacent padded vertices to adjacent vertices of $\{0,\ldots,L-1\}^2$, and each horizontal or vertical edge of $\{0,\ldots,L-1\}^2$ has at most $2\times 2=4$ padded unit-edge preimages; summing the bound $2(2c+1)B\Delta$ of Lemma~\ref{thm:peps_dyadic_padded_congestion} over these $4$ preimages gives $8(2c+1)B\Delta$.
+    By Lemma~\ref{lem:peps_dyadic_padded_side}, $N<2L$, so every padded coordinate is at most $N-1\le 2L-2$. By Lemma~\ref{lem:peps_dyadic_fold}, $(f,f)$ maps adjacent padded vertices to adjacent vertices of $\{0,\ldots,L-1\}^2$, and each horizontal or vertical edge of $\{0,\ldots,L-1\}^2$ has at most $2\times 2=4$ padded unit-edge preimages; summing the bound $2(2c+1)B\Delta$ of Lemma~\ref{thm:peps_dyadic_padded_congestion} over these $4$ preimages gives $8(2c+1)B\Delta$.
 \end{proof}
 
 \begin{lemma}[Dyadic routing yields a square-lattice PEPS]
@@ -178,15 +194,12 @@ not assumed.
 
 \subsection{Fixing a column before routing}
 
-Following~\cite[Section~8.2--8.3]{OpenAI2026PolynomialPEPS}
+As in~\cite[Section~8.2--8.3]{OpenAI2026PolynomialPEPS}
 (\texttt{07-assembly.tex}, lines 96--177), one fixes an input column of the
 compressed operator network on the party graph and routes the resulting ket network
-afterwards. The statements below follow this
-order. The operator network, its placement, the four routing properties, and
-the trace-norm estimate are hypotheses of the statements below; they are
+afterwards. The hypotheses on the network, its placement and the trace norm are
 verified for the compressed protocol network in
-Lemma~\ref{thm:peps_large_size_network_from_protocol}, as recorded
-in~\cite{gap:polypeps_product_reference_column}.
+Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_product_reference_column}.
 
 \begin{definition}[Operator party network and a fixed input]
     \label{def:peps_party_operator_fix_input}
@@ -199,8 +212,11 @@ in~\cite{gap:polypeps_product_reference_column}.
     $p$ is read at $\iota(p)$, the operator $\sigma$ of the network has
     matrix entries $\langle\tau|\sigma|\rho\rangle$ equal to the network coefficient at $v\mapsto(\tau(v),\rho(v))$. For a product-basis
     input $z$, fixing the input of every party $p$ to $z(\iota(p))$ produces a party
-    network with physical dimension $q$ and the same links and link
-    dimensions.
+    network with physical dimension $q$ and the same links; on four parties, with $z_i=z(\iota(p_i))$,
+    \begin{tnmath}
+        \[ \sigma = \tn[closed]{ T_1 : mpo, gray & T_2 : mpo, gray & T_3 : mpo, gray & T_4 : mpo, gray }\,, \qquad
+        \sigma|z\rangle = \tn[closed]{ T_1 : mpo, gray & T_2 : mpo, gray & T_3 : mpo, gray & T_4 : mpo, gray \\ |z_1\rangle & |z_2\rangle & |z_3\rangle & |z_4\rangle }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A column of the party network]
@@ -225,7 +241,8 @@ in~\cite{gap:polypeps_product_reference_column}.
 
 \begin{lemma}[A column, routed onto the square]
     \label{thm:peps_party_column_routing}
-    \lean{TNLean.PEPS.Tensor.bondDim_pos_of_pepsVector_ne_zero, TNLean.PEPS.Approximation.exists_squarePEPS_of_fixInput_dyadicRouting, TNLean.PEPS.Approximation.exists_squarePEPS_of_product_reference_dyadicRouting}
+    \lean{TNLean.PEPS.Tensor.bondDim_pos_of_pepsVector_ne_zero,
+        TNLean.PEPS.Approximation.exists_squarePEPS_of_fixInput_dyadicRouting}
     \leanok
     \uses{thm:peps_dyadic_routing_peps,thm:peps_party_column}
     Let $L\ge1$ and let an operator party network on dyadic anchors of $[0,N]^2$
@@ -234,17 +251,14 @@ in~\cite{gap:polypeps_product_reference_column}.
     $\lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1\le\eta<1$ for a unit vector
     $\Omega$. Then there exist a nonzero PEPS $\Phi$ on $\{0,\ldots,L-1\}^2$
     with bond dimensions in $\{1,\ldots,{\max(D,1)}^\chi\}$ and $\theta\in\R$ such that $\lVert\Phi/\lVert\Phi\rVert-e^{i\theta}\Omega\rVert\le2\eta$.
-    The same holds with $\eta=\kappa+2\varepsilon+2\delta$ under the
-    hypotheses of Lemma~\ref{thm:peps_product_reference_column}.
+
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_product_reference_column}
+    \uses{thm:peps_party_column,thm:peps_dyadic_routing_peps}
     Selecting $z$ by Lemma~\ref{thm:peps_party_column}
     and routing the input-fixed network by
-    Lemma~\ref{thm:peps_dyadic_routing_peps} gives a PEPS $\Phi=\sigma|z\rangle\ne0$; since $\Phi\ne0$, every bond dimension is at least $1$. Under the hypotheses of
-    Lemma~\ref{thm:peps_product_reference_column},
-    $\lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1\le\kappa+2\varepsilon+2\delta$.
+    Lemma~\ref{thm:peps_dyadic_routing_peps} gives a PEPS $\Phi=\sigma|z\rangle\ne0$; since $\Phi\ne0$, every bond dimension is at least $1$.
 \end{proof}
 
 \begin{lemma}[A column with polynomial links, routed onto the square]
@@ -257,9 +271,9 @@ in~\cite{gap:polypeps_product_reference_column}.
     setting of Lemma~\ref{thm:peps_party_column_routing}, if
     every link dimension is at most $C_1L^k$ ($C_1\ge1$, $k\ge0$) and
     $2\eta\le L^{-1}$, then the nonzero PEPS $\Phi$ has bond dimensions at most
-    \begin{align}
+    \begin{align*}
         {(C_1L^k)}^\chi & =C_1^\chi L^{k\chi},
-    \end{align}
+    \end{align*}
     and satisfies $\lVert\Phi/\lVert\Phi\rVert-e^{i\theta}\Omega\rVert\le L^{-1}$.
 \end{lemma}
 

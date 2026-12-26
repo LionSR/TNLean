@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.QuasiLocal.CyclicConjugation
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteInverse
-public import TNLean.QCA.LocalAlgebra.IntervalSupport
 public import TNLean.QCA.LocalAlgebra.RegionSumset
+public import QICLean.ManyBody.Sites.GraphBall
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.MPU.QuasiLocal.CyclicConjugation
+import TNLean.QCA.LocalAlgebra.IntervalSupport
+import QICLean.ManyBody.Sites.Lattice.Ring
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Boundary-free inverse support on the actual finite periodic chain
@@ -40,7 +44,7 @@ open SpinSystem
 /-- The ring neighbourhood of an integer-labelled finite target, obtained
 by numbering its actual ambient periodic chain. Source context:
 arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
-noncomputable def finiteRingNeighbourhood (a : ℤ) (N : ℕ) [NeZero N]
+noncomputable def finiteRingNeighbourhood (a : ℤ) (N : ℕ)
     (J : Finset ℤ) (R : ℕ) : Finset ℤ := by
   classical
   exact (ManyBody.graphNeighborhood (SimpleGraph.cycleGraph N)

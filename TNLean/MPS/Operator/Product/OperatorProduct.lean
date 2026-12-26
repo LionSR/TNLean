@@ -6,12 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Matrix.PEquiv
-public import QICLean.Algebra.PartialTrace
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Word.OrderedProduct
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # The operator product of MPO tensors
@@ -404,8 +401,8 @@ Source: `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, section 0,
 and `Model.half` and `twisted_fusion_lhs` in
 `Notes/OpenProblemsTN/checks/round45_p6_ising_twist.py`. The identities are stated
 here independently of the construction record. They provide the register
-contraction needed before the fusion of the reduced Ising letters; the full
-boundary-fusion scope is recorded in
+contraction used in the fusion of boundary tensors with registers
+(`TNLean/MPS/MPDO/Fusion/RegisterBoundaryTensor.lean`), described in
 `docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`.
 -/
 

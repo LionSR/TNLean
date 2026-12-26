@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Kraus.Transfer
 
 /-!
 # Fixed-point tensors and cyclic pair states
@@ -81,8 +81,7 @@ before eq. `eq:B_TM`, is the positive semidefinite matrix `√σᵀ ⊗ 1`
 * `MPSTensor.pairFamilyState`, `MPSTensor.pairFamilyState_inner` — the product
   `⊗ₖ |ω^k⟩_{R_k L_{k+1}}` of site-dependent pairs and `⟨Ω|Ω'⟩ = ∏ₖ ⟨ω^k|ω'^k⟩`.
 * `MPSTensor.pairProductState_inner` — `⟨Ω|Ω'⟩ = ⟨ω|ω'⟩^N`, the case of equal pairs.
-* `MPSTensor.pairProductState_norm_sq`,
-  `MPSTensor.pairProductState_fixedPointPair_norm_sq` — `⟨Ω|Ω⟩ = ⟨ω|ω⟩^N = 1`.
+* `MPSTensor.pairProductState_fixedPointPair_norm_sq` — `⟨Ω|Ω⟩ = ⟨ω|ω⟩^N = 1`.
 
 ## References
 
@@ -323,13 +322,6 @@ theorem pairFamilyState_inner {N : ℕ} (ω ω' : Fin N → Fin D × Fin D → �
   rw [pairFamilyState, pairFamilyState, star_prod, ← Finset.prod_mul_distrib]
   rfl
 
-/-- The norm of a product of pairs is the product of the norms of the pairs:
-`⟨Ω|Ω⟩ = ∏ₖ ⟨ω^k|ω^k⟩`. -/
-theorem pairFamilyState_norm_sq {N : ℕ} (ω : Fin N → Fin D × Fin D → ℂ) :
-    ∑ c : Fin N → Fin D × Fin D, star (pairFamilyState ω c) * pairFamilyState ω c =
-      ∏ k, ∑ p, star (ω k p) * ω k p :=
-  pairFamilyState_inner ω ω
-
 /-- Overlaps of pair-product states factorize over the bonds:
 `⟨Ω|Ω'⟩ = ⟨ω|ω'⟩^N` for `|Ω⟩ = ⊗ᵢ |ω⟩_{R_i L_{i+1}}` and `|Ω'⟩ = ⊗ᵢ |ω'⟩_{R_i L_{i+1}}`
 on a ring of `N` sites (arXiv:2307.01696, eq. `eq:phi_tilde` and the states `|Ω_j⟩`
@@ -339,15 +331,6 @@ theorem pairProductState_inner {N : ℕ} (ω ω' : Fin D × Fin D → ℂ) :
       (∑ p, star (ω p) * ω' p) ^ N := by
   rw [← pairFamilyState_const, ← pairFamilyState_const, pairFamilyState_inner, Fin.prod_const]
 
-/-- The product of pairs is normalized whenever each pair is: `⟨Ω|Ω⟩ = ⟨ω|ω⟩^N`
-for `|Ω⟩ = ⊗ᵢ |ω⟩_{R_i L_{i+1}}` on a ring of `N` sites (arXiv:2307.01696,
-eq. `eq:phi_tilde` and the normalized states `|Ω_j⟩` after
-eq. `eq:app_tidle_phi_1`). -/
-theorem pairProductState_norm_sq {N : ℕ} (ω : Fin D × Fin D → ℂ) :
-    ∑ c : Fin N → Fin D × Fin D, star (pairProductState ω c) * pairProductState ω c =
-      (∑ p, star (ω p) * ω p) ^ N :=
-  pairProductState_inner ω ω
-
 /-- The fixed-point state `|Ω⟩ = ⊗ᵢ |ω⟩_{R_i L_{i+1}}` is normalized:
 `⟨Ω|Ω⟩ = (Tr ρ)^N = 1` (arXiv:2307.01696, eq. `eq:normal_fp_local` and
 eq. `eq:phi_tilde`). -/
@@ -356,6 +339,6 @@ theorem pairProductState_fixedPointPair_norm_sq {N : ℕ} {σ : Matrix (Fin D) (
     ∑ c : Fin N → Fin D × Fin D,
       star (pairProductState (fixedPointPair σ) c) * pairProductState (fixedPointPair σ) c =
         1 := by
-  rw [pairProductState_norm_sq, fixedPointPair_norm_sq hσ, htr, one_pow]
+  rw [pairProductState_inner, fixedPointPair_norm_sq hσ, htr, one_pow]
 
 end MPSTensor

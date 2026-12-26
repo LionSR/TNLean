@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
-public import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
+import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Zero correlation length on an active-sector trace matrix
@@ -19,8 +22,10 @@ This file gives the source-zero-correlation-length relations for an arbitrary
 active restriction of a positive physical-sector trace matrix.  It has no
 area-law or inverse-map hypothesis.
 
-## Main result
+## Main results
 
+* `PhysicalSectorFactorization.activeSectorTraceMatrix_smul_relations`: the square--cube and
+  positive-power trace relations for any scalar making the physical-trace transfer idempotent.
 * `PhysicalSectorFactorization.activeSectorTraceMatrix_normalized_relations_of_isSourceZCL`:
   one positive normalization of the active trace matrix satisfies the
   square--cube and positive-power trace relations.
@@ -59,14 +64,12 @@ neighboring operators are positive semidefinite.
 the trace matrix is restricted to the nonzero-weight subtype. See
 `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
 `exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations`,
-`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`,
-`exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL`.
+`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`.
 
 **Local fix (periodicity):** The inherited primitivity proof uses closed walks of lengths two
 and three in place of blocking periodic components. See the same paper-gap note. Applies to
 `exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations`,
-`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`,
-`exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL`.
+`exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`.
 -/
 
 @[expose] public section
@@ -79,10 +82,70 @@ namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-/-- Suppose that the left tensor vanishes in every sector of zero weight and
-that all neighboring operators are positive semidefinite.  If the original
-tensor has source zero correlation length, then one positive normalization of
-the active trace matrix satisfies
+/-- For positive semidefinite neighboring operators, the products of the traces of the right and
+the left sector tensors, summed over the virtual index, give the active trace matrix.
+
+Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1480--1482. -/
+theorem rightTrace_mul_leftTrace_eq_map_activeSectorTraceMatrix
+    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
+    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
+    (Matrix.of fun (k : F.ActiveSector p) alpha ↦ (F.rightTensor k alpha).trace) *
+        (Matrix.of fun beta (h : F.ActiveSector p) ↦ (F.leftTensor h beta).trace) =
+      (F.activeSectorTraceMatrix p).map Complex.ofRealHom := by
+  ext k h
+  change _ = ((F.neighboringOperator k h).trace.re : ℂ)
+  rw [← (hpos k h).isHermitian.trace_eq_ofReal_re]
+  change ∑ j, (F.rightTensor (k : Fin F.sectorCount) j).trace *
+    (F.leftTensor (h : Fin F.sectorCount) j).trace = _
+  simp only [neighboringOperator, Matrix.trace, Matrix.diag, Matrix.of_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Finset.sum_mul_sum, Fintype.sum_prod_type]
+
+/-- Suppose that the sectors of zero weight do not contribute to the physical trace, that all
+neighboring operators are positive semidefinite, and that `c • physTraceTransfer K` is idempotent.
+Then the active trace matrix `T` satisfies `(c T)² = (c T)³` and `tr ((c T)^N) = tr (c T)` for
+`N ≥ 1`.
+
+The physical-trace transfer restricted to the nonzero-weight sectors is a rectangular product
+`L * Q`, and positivity identifies `Q * L` with the complexification of `T`.
+
+Source: arXiv:1606.00608, Appendix C.2, equations `Tkn` and `SALZCL`, lines 1473--1497. -/
+theorem activeSectorTraceMatrix_smul_relations
+    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
+    (hinactive : ∀ k, p k = 0 → ∀ beta alpha,
+      (F.leftTensor k beta).trace * (F.rightTensor k alpha).trace = 0)
+    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) (c : ℝ)
+    (hidem : IsIdempotentElem ((c : ℂ) • MPOTensor.physTraceTransfer K)) :
+    (c • F.activeSectorTraceMatrix p) ^ 2 = (c • F.activeSectorTraceMatrix p) ^ 3 ∧
+      ∀ N : ℕ, 0 < N → Matrix.trace ((c • F.activeSectorTraceMatrix p) ^ N) =
+        Matrix.trace (c • F.activeSectorTraceMatrix p) := by
+  classical
+  let L := Matrix.of fun beta (h : F.ActiveSector p) ↦ (F.leftTensor h beta).trace
+  let Q := Matrix.of fun (k : F.ActiveSector p) alpha ↦ (F.rightTensor k alpha).trace
+  have hphys : MPOTensor.physTraceTransfer K = L * Q := by
+    rw [F.physTraceTransfer_eq_leftTraceMatrix_mul_rightTraceMatrix]
+    ext beta alpha
+    exact Finset.sum_eq_sum_subtype_ne_zero p _ fun k hk ↦ hinactive k hk beta alpha
+  have hrect : IsIdempotentElem (((c : ℂ) • L) * Q) := by
+    rwa [Matrix.smul_mul, ← hphys]
+  have hmap : (c • F.activeSectorTraceMatrix p).map (⇑Complex.ofRealHom) =
+      Q * ((c : ℂ) • L) := by
+    rw [Matrix.mul_smul, F.rightTrace_mul_leftTrace_eq_map_activeSectorTraceMatrix p hpos]
+    ext k h
+    simp
+  refine ⟨Matrix.map_injective Complex.ofReal_injective ?_, fun N hN ↦
+    Complex.ofReal_injective ?_⟩
+  · change Matrix.map _ (⇑Complex.ofRealHom) = Matrix.map _ (⇑Complex.ofRealHom)
+    rw [Matrix.map_pow, Matrix.map_pow, hmap]
+    exact Matrix.pow_two_eq_pow_three_of_rectangular_idempotent _ Q hrect
+  · change Complex.ofRealHom _ = Complex.ofRealHom _
+    rw [AddMonoidHom.map_trace Complex.ofRealHom, AddMonoidHom.map_trace Complex.ofRealHom,
+      Matrix.map_pow, hmap]
+    exact Matrix.trace_pow_eq_trace_of_rectangular_idempotent _ Q hrect N hN
+
+/-- If the tensor of `activeSectorTraceMatrix_smul_relations` has source zero correlation length,
+one positive normalization of the active trace matrix satisfies
 \[
   \widehat T^2=\widehat T^3,
   \qquad
@@ -90,16 +153,13 @@ the active trace matrix satisfies
   \quad (N\geq1).
 \]
 
-The proof restricts the rectangular decomposition of the physical-trace
-transfer to the nonzero-weight sectors.  Positivity identifies the opposite
-rectangular product with the complexification of the real active trace matrix.
-
 Source: arXiv:1606.00608, Appendix C.2, equations `Tkn` and `SALZCL`, lines
 1473--1497.  The conclusion does not assert idempotence, rank one, or
 semisimplicity of the trace matrix. -/
 theorem activeSectorTraceMatrix_normalized_relations_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
+    (hinactive : ∀ k, p k = 0 → ∀ beta alpha,
+      (F.leftTensor k beta).trace * (F.rightTensor k alpha).trace = 0)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
     (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
@@ -107,67 +167,9 @@ theorem activeSectorTraceMatrix_normalized_relations_of_isSourceZCL
       ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧
         ∀ N : ℕ, 0 < N →
           Matrix.trace ((lam⁻¹ • T) ^ N) = Matrix.trace (lam⁻¹ • T) := by
-  classical
   obtain ⟨lam, hlam, hidem⟩ := hZCL.normalized_idempotent
-  let L : Matrix (Fin D) (F.ActiveSector p) ℂ :=
-    fun beta h ↦ (F.leftTensor h beta).trace
-  let Q : Matrix (F.ActiveSector p) (Fin D) ℂ :=
-    fun k alpha ↦ (F.rightTensor k alpha).trace
-  have hphys : MPOTensor.physTraceTransfer K = L * Q := by
-    rw [F.physTraceTransfer_eq_leftTraceMatrix_mul_rightTraceMatrix]
-    ext beta alpha
-    change (∑ c : Fin F.sectorCount,
-      (F.leftTensor c beta).trace * (F.rightTensor c alpha).trace) =
-        ∑ a : F.ActiveSector p,
-          (F.leftTensor a beta).trace * (F.rightTensor a alpha).trace
-    apply Finset.sum_eq_sum_subtype_ne_zero p
-    intro k hk
-    rw [hinactive k hk beta, Matrix.trace_zero, zero_mul]
-  have hrect : IsIdempotentElem (((lam : ℂ)⁻¹ • L) * Q) := by
-    simpa only [Matrix.smul_mul, ← hphys] using hidem
-  let TC : Matrix (F.ActiveSector p) (F.ActiveSector p) ℂ := Q * L
-  have hTC : TC = Matrix.map (F.activeSectorTraceMatrix p) Complex.ofReal := by
-    ext k h
-    simp only [TC, Q, L, Matrix.map_apply]
-    change (∑ j, (F.rightTensor (k : Fin F.sectorCount) j).trace *
-      (F.leftTensor (h : Fin F.sectorCount) j).trace) =
-        ((F.neighboringOperator k h).trace.re : ℂ)
-    rw [← (hpos k h).isHermitian.trace_eq_ofReal_re]
-    simp only [neighboringOperator, Matrix.trace, Matrix.diag, Matrix.of_apply]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.mul_sum]
-    rw [Fintype.sum_prod_type]
-    simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-  refine ⟨lam, hlam, ?_⟩
-  dsimp only
-  have hmap : Matrix.map (lam⁻¹ • F.activeSectorTraceMatrix p) Complex.ofReal =
-      (lam : ℂ)⁻¹ • TC := by
-    rw [hTC]
-    ext k h
-    simp [Matrix.smul_apply, Matrix.map_apply]
-  have hmapHom :
-      Matrix.map (lam⁻¹ • F.activeSectorTraceMatrix p) (⇑Complex.ofRealHom) =
-        (lam : ℂ)⁻¹ • TC := hmap
-  constructor
-  · apply Matrix.map_injective Complex.ofReal_injective
-    change Matrix.map ((lam⁻¹ • F.activeSectorTraceMatrix p) ^ 2) (⇑Complex.ofRealHom) =
-      Matrix.map ((lam⁻¹ • F.activeSectorTraceMatrix p) ^ 3) (⇑Complex.ofRealHom)
-    rw [Matrix.map_pow, Matrix.map_pow, hmapHom]
-    simpa only [Matrix.mul_smul, TC] using
-      (Matrix.pow_two_eq_pow_three_of_rectangular_idempotent
-        ((lam : ℂ)⁻¹ • L) Q hrect)
-  · intro N hN
-    apply Complex.ofReal_injective
-    change Complex.ofRealHom (Matrix.trace ((lam⁻¹ • F.activeSectorTraceMatrix p) ^ N)) =
-      Complex.ofRealHom (Matrix.trace (lam⁻¹ • F.activeSectorTraceMatrix p))
-    rw [AddMonoidHom.map_trace Complex.ofRealHom,
-      AddMonoidHom.map_trace Complex.ofRealHom, Matrix.map_pow, hmapHom]
-    simpa only [Matrix.mul_smul, TC] using
-      (Matrix.trace_pow_eq_trace_of_rectangular_idempotent
-        ((lam : ℂ)⁻¹ • L) Q hrect N hN)
+  exact ⟨lam, hlam, F.activeSectorTraceMatrix_smul_relations p hinactive hpos lam⁻¹
+    (by simpa only [Complex.ofReal_inv] using hidem)⟩
 
 end MPOTensor.PhysicalSectorFactorization
 
@@ -223,7 +225,7 @@ theorem exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations
       hη.p hpos hspan hnonzero htriangle
   obtain ⟨lam, hlam, hrel⟩ :=
     (F.rephase z).activeSectorTraceMatrix_normalized_relations_of_isSourceZCL
-      hη.p hinactive hpos hZCL
+      hη.p (fun k hk beta _ ↦ by rw [hinactive k hk beta, Matrix.trace_zero, zero_mul]) hpos hZCL
   exact ⟨z, lam, hlam, hpos, hprim, hrel⟩
 
 /-- Every injective MPO tensor satisfying saturation of the area law and source zero
@@ -266,35 +268,6 @@ theorem exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL
           (Classical.choose hSAL) hZCL
   exact ⟨F₀.rephase z, hη.p, lam, hlam, hη.hp_nonneg, hη.hp_sum,
     hpos, hprim, hrel⟩
-
-/-- Every injective MPO tensor satisfying saturation of the area law and literal
-idempotence of the physical-trace transfer admits the same positive
-physical-sector factorization and primitive normalized active trace matrix as
-in the source-ZCL theorem.
-
-This specialization retains the square--cube relation; it does not assert
-idempotence or rank one for the active trace matrix, and hence does not by
-itself construct the two-to-four-site channels.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemmas C.4--C.5 (`propSN` and
-`SALZCL`), lines 1406--1497. The conclusion stops before the invalid rank-one
-inference at lines 1498--1499. -/
-theorem exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL
-    (K : MPOTensor d D) (hK : Kraus.IsInjective K) (hSAL : IsSAL K)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K) :
-    ∃ (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ) (lam : ℝ),
-      0 < lam ∧
-        (∀ k, 0 ≤ p k) ∧
-          (∑ k, p k) = 1 ∧
-            (∀ k h, (F.neighboringOperator k h).PosSemidef) ∧
-              Matrix.IsPrimitive (F.activeSectorTraceMatrix p) ∧
-                let T := F.activeSectorTraceMatrix p
-                ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧
-                  ∀ N : ℕ, 0 < N →
-                    Matrix.trace ((lam⁻¹ • T) ^ N) =
-                      Matrix.trace (lam⁻¹ • T) :=
-  exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL K hK hSAL
-    (hSAL.isSourceZCL_of_physTraceTransfer_sq hZCL_sq)
 
 end MPOTensor
 

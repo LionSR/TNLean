@@ -5,9 +5,26 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Kraus.MixedMap.Gap
 
 /-!
 # Multi-block action fixed-point basis convergence
@@ -17,10 +34,12 @@ basis `w₀` for a convergent sequence of unital normal multi-block MPS ground-s
 
 1. `fixedPoint_of_exact_multiBlock_action`: right/left fixed-point and trace-biorthogonality
    equations for exact multi-block biorthogonal action maps `(VA, WA)` on unital tensors.
-2. `tendsto_norm_mpvState_sub_compression_zero`: the transient-corner residual
+2. `finrank_eigenspace_mixedMapLM_actTensor`: for normal, pairwise inequivalent unital blocks the
+   right fixed space of `Kraus.mixedMapLM (actTensor (O a) (A x)) (A y)` has dimension `M a x y`.
+3. `tendsto_norm_mpvState_sub_compression_zero`: the transient-corner residual
    `‖mpvState b N - mpvState C N‖` vanishes as `N → ∞` for any unital limit tensor `b` with simple
    unit eigenvalue and non-unit transfer spectrum strictly inside the open unit disk.
-3. `exists_regauged_multiBlockActionBasis_tendsto`: given convergent unital normal blocks
+4. `exists_regauged_multiBlockActionBasis_tendsto`: given convergent unital normal blocks
    `B n x → b x` with stationary densities `σs n x → τ x`, exact action decompositions
    `(VA n, WA n)` of multiplicity `permuteMultiplicity σ M₀`, and support compressions `C x`
    `A₀ (σ x)` along a phase-locked bijection `σ : Equiv.Perm (Fin s)`, constructs invertible
@@ -37,7 +56,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
-open TNLean.MPS.MixedTransferSpectrum TNLean.MPS.LSymbolSpectralReduction
+open TNLean.MPS.LSymbolSpectralReduction
 open TNLean.MPS.LSymbolSequenceStability
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace Kronecker
 open scoped Matrix.Norms.Operator
@@ -90,6 +109,84 @@ theorem fixedPoint_of_exact_multiBlock_action {d r s : ℕ} {χ : Fin r → ℕ}
     · have hne : (⟨y, μ⟩ : (z : Fin s) × Fin (M a x z)) ≠ ⟨y, ν⟩ :=
         fun h0 ↦ h (by simpa using h0)
       simp [(hAct a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ hne, h]
+
+/-- For unital normal pairwise gauge-phase-inequivalent blocks, the fixed space of the mixed
+transfer map of `O a · A x` with `A y` is spanned by the synthesis maps `WA a x y μ`, so its
+dimension is the multiplicity `M a x y`. A fixed point `X` is the sum of `W * (V * X)` over the
+summands of the exact action, and each `V * X` is a fixed point of the mixed transfer map of two
+blocks: it vanishes for different blocks and is scalar for equal ones. -/
+theorem finrank_eigenspace_mixedMapLM_actTensor {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+    (hD : ∀ y, 0 < D y) {M : Fin r → Fin s → Fin s → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
+    {A : ∀ x : Fin s, MPSTensor d (D x)} (hAN : ∀ y, Kraus.IsNormal (A y))
+    (hAU : ∀ y, Kraus.IsUnital (A y)) (hSep : BlocksNotGaugePhaseEquiv A)
+    {VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ}
+    {WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ}
+    (hAct : ∀ a x, IsBiorthogonalDecomposition (actTensor (O a) (A x))
+      (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
+      (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
+    (a : Fin r) (x y : Fin s) :
+    Module.finrank ℂ (Module.End.eigenspace
+      (Kraus.mixedMapLM (actTensor (O a) (A x)) (A y)) 1) = M a x y := by
+  have : ∀ z, NeZero (D z) := fun z ↦ ⟨(hD z).ne'⟩
+  have hWfix : ∀ μ, Kraus.mixedMapLM (actTensor (O a) (A x)) (A y) (WA a x y μ) = WA a x y μ :=
+    fun μ ↦ by
+      rw [Kraus.mixedMapLM_apply]
+      simp_rw [(hAct a x).letter_mul_synthesis ⟨y, μ⟩, Matrix.mul_assoc]
+      rw [← Matrix.mul_sum, show ∑ i, A y i * (A y i)ᴴ = 1 from hAU y, Matrix.mul_one]
+  have hVW : ∀ μ ν, VA a x y μ * WA a x y ν = if μ = ν then 1 else 0 := fun μ ν ↦ by
+    split_ifs with hμν
+    · subst hμν; exact (hAct a x).retract ⟨y, μ⟩
+    · exact (hAct a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ fun h0 ↦ hμν (by simpa using h0)
+  have hli : LinearIndependent ℂ (WA a x y) := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg μ
+    have h1 := congrArg (VA a x y μ * ·) hg
+    simp only [Matrix.mul_sum, Matrix.mul_smul, hVW, smul_ite, smul_zero, Finset.sum_ite_eq,
+      Finset.mem_univ, ite_true, Matrix.mul_zero] at h1
+    simpa using congrFun (congrFun h1 ⟨0, hD y⟩) ⟨0, hD y⟩
+  have hspan : Module.End.eigenspace (Kraus.mixedMapLM (actTensor (O a) (A x)) (A y)) 1 =
+      Submodule.span ℂ (Set.range (WA a x y)) := by
+    refine le_antisymm (fun X hX ↦ ?_) (Submodule.span_le.mpr ?_)
+    · rw [Module.End.mem_eigenspace_iff, one_smul] at hX
+      have hVfix : ∀ q : (z : Fin s) × Fin (M a x z),
+          Kraus.mixedMapLM (A q.1) (A y) (VA a x q.1 q.2 * X) = VA a x q.1 q.2 * X := fun q ↦ by
+        conv_rhs => rw [← hX]
+        simp only [Kraus.mixedMapLM_apply, Matrix.mul_sum]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [← Matrix.mul_assoc (A q.1 i), ← (hAct a x).analysis_mul_letter q i]
+        simp only [Matrix.mul_assoc]
+      have hXsum : X = ∑ q : (z : Fin s) × Fin (M a x z),
+          WA a x q.1 q.2 * (VA a x q.1 q.2 * X) := by
+        conv_lhs => rw [← hX]
+        conv_rhs => enter [2, q]; rw [← hVfix q]
+        simp only [Kraus.mixedMapLM_apply, Matrix.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [(hAct a x).letter i]
+        simp only [Matrix.sum_mul, Matrix.mul_assoc]
+      rw [hXsum]
+      refine Submodule.sum_mem _ fun ⟨z, μ⟩ _ ↦ ?_
+      by_cases hzy : z = y
+      · subst hzy
+        obtain ⟨c, hc⟩ := fixed_eq_scalar_of_isIrreducibleFamily_unital (A z)
+          (isIrreducibleFamily_of_isNormal _ (hAN z))
+          (by simpa using Kraus.map_one_of_isUnital _ (hAU z)) (VA a x z μ * X)
+          (by simpa only [Kraus.mapLM_apply, Kraus.map_apply, Kraus.mixedMapLM_apply]
+            using hVfix ⟨z, μ⟩)
+        rw [hc, Matrix.mul_smul, Matrix.mul_one]
+        exact Submodule.smul_mem _ c (Submodule.subset_span ⟨μ, rfl⟩)
+      · have hrad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital (hAN y) (hAU y)
+          (hAN z) (hAU z) fun hd hGP ↦ hSep y z (Ne.symm hzy) hd hGP
+        have hpow : ∀ n : ℕ, (Kraus.mixedMapLM (A z) (A y) ^ n) (VA a x z μ * X) =
+            VA a x z μ * X := fun n ↦ by
+          rw [pow_apply_eq_iterate]; exact Function.IsFixedPt.iterate (hVfix ⟨z, μ⟩) n
+        have h0 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (A z) (A y) hrad
+          (VA a x z μ * X)
+        simp only [hpow] at h0
+        rw [tendsto_const_nhds_iff.mp h0, Matrix.mul_zero]; exact Submodule.zero_mem _
+    · rintro _ ⟨μ, rfl⟩
+      exact Module.End.mem_eigenspace_iff.mpr (by rw [hWfix μ, one_smul])
+  rw [hspan, finrank_span_eq_card hli, Fintype.card_fin]
 
 /-- Vanishing of the periodic-MPV transient corner `‖mpvState b N - mpvState C N‖ → 0` for a
 unital tensor `b` with simple unit transfer eigenvalue, non-unit spectrum bounded by `q < 1`, and

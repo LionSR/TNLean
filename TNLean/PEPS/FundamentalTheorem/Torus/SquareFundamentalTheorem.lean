@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The Fundamental Theorem for normal square-lattice PEPS with injective `2 × 3` rectangles
@@ -38,7 +43,7 @@ carried by `IsNormalTorusRectanglePEPS.bondDim_pos`. Documented in
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair
-  states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3, lines
+  states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3, lines
   1449--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -53,7 +58,7 @@ namespace PEPS
 
 section WindowInjectivity
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- If a translation-invariant tensor has injective `2 × 3` rectangles, then every cyclic
@@ -77,7 +82,7 @@ end WindowInjectivity
 
 section SingleHVMatrices
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 private theorem torusRightEdge_zero_fst :
@@ -117,7 +122,7 @@ open scoped Classical in
 and one vertical matrix `Y`. At every torus vertex `p` (interior or seam), `edgeGaugeAt`
 acts by `Y` on north, `(X⁻¹)ᵀ` on east, `(Y⁻¹)ᵀ` on south, and `X` on west.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def torusEdgeGaugeOfHV
     (A : Tensor (torusGraph width height) d)
@@ -300,7 +305,7 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_left (A : Tensor (torusGraph width height
 /-- Every translation-covariant gauge family on a torus with `width, height > 2` equals
 `torusEdgeGaugeOfHV` for a single horizontal matrix `X` and a single vertical matrix `Y`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem eq_torusEdgeGaugeOfHV_of_isTranslationCovariant
     {A : Tensor (torusGraph width height) d}
@@ -445,7 +450,7 @@ dimensions coincide and there exist a horizontal gauge `X`, a vertical gauge `Y`
 scalar `λ` with `λ^{width·height} = 1` such that `B` is obtained from `A` by acting with
 `λ` and `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)` at every site.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1472 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1472 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS
     {A B : Tensor (torusGraph width height) d}
@@ -490,13 +495,42 @@ theorem fundamentalTheorem_normalSquarePEPS
   have hinv := perVertex_gauge_invert hbond Z hμ hPV v η σ
   rwa [hZinv] at hinv
 
+/-- The gauge families of two pairs `(X, Y)` and `(X', Y')` that are proportional on the reference
+edges come from proportional matrices.
+
+Source: arXiv:1804.04964, Section 4, Theorem 3, line 1471 of
+`Papers/1804.04964/paper_normal.tex`. -/
+theorem exists_smul_of_torusEdgeGaugeOfHV_smul (A : Tensor (torusGraph width height) d)
+    (hU : TorusUniformBondDim A.bondDim
+      (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
+    (hw : 2 < width) (hh : 2 < height)
+    {X X' : GL (Fin (A.bondDim (torusRightEdge 0))) ℂ}
+    {Y Y' : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ}
+    (hX : ∃ c : ℂˣ, (torusEdgeGaugeOfHV A hU X' Y' (torusRightEdge 0)).val =
+      (c : ℂ) • (torusEdgeGaugeOfHV A hU X Y (torusRightEdge 0)).val)
+    (hY : ∃ c : ℂˣ, (torusEdgeGaugeOfHV A hU X' Y' (torusUpEdge 0)).val =
+      (c : ℂ) • (torusEdgeGaugeOfHV A hU X Y (torusUpEdge 0)).val) :
+    ∃ cx cy : ℂˣ, X'.val = (cx : ℂ) • X.val ∧ Y'.val = (cy : ℂ) • Y.val := by
+  obtain ⟨cx, hcx⟩ := hX
+  obtain ⟨cy, hcy⟩ := hY
+  rw [torusEdgeGaugeOfHV_rightEdge_zero A hU hw,
+    torusEdgeGaugeOfHV_rightEdge_zero A hU hw] at hcx
+  rw [torusEdgeGaugeOfHV_upEdge_zero A hU hh,
+    torusEdgeGaugeOfHV_upEdge_zero A hU hh] at hcy
+  have hXinv := gl_inv_coe_smul (W := (glTranspose X)⁻¹) (W' := (glTranspose X')⁻¹) hcx
+  rw [inv_inv, inv_inv, glTranspose_coe, glTranspose_coe] at hXinv
+  have hXeq : X'.val = ((cx⁻¹ : ℂˣ) : ℂ) • X.val := by
+    have htr := congrArg Matrix.transpose hXinv
+    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
+  exact ⟨cx⁻¹, cy, hXeq, hcy⟩
+
 /-- **Uniqueness clause of Theorem 3.**
 
 Two pairs `(X, Y)` and `(X', Y')` realizing the Theorem 3 local gauge relation with
 `λ^{width·height} = λ'^{width·height} = 1` differ by multiplicative constants.
 Only the hypotheses on `A` are needed.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, line 1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, line 1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_unique
     {A B : Tensor (torusGraph width height) d}
@@ -534,18 +568,8 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
     (hAn.isNormalTorusArcWindowPEPS hA (by omega) (by omega)) hA (by omega) (by omega)
     (by omega) (by omega) hbond.symm (torusEdgeGaugeOfHV A hUA X Y)
     (torusEdgeGaugeOfHV A hUA X' Y') hPV_B hlam hPV'_B hlam'
-  obtain ⟨cx, hcx⟩ := hunique (torusRightEdge 0)
-  obtain ⟨cy, hcy⟩ := hunique (torusUpEdge 0)
-  rw [torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega),
-    torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega)] at hcx
-  rw [torusEdgeGaugeOfHV_upEdge_zero A hUA (by omega),
-    torusEdgeGaugeOfHV_upEdge_zero A hUA (by omega)] at hcy
-  have hXinv := gl_inv_coe_smul (W := (glTranspose X)⁻¹) (W' := (glTranspose X')⁻¹) hcx
-  rw [inv_inv, inv_inv, glTranspose_coe, glTranspose_coe] at hXinv
-  have hXeq : X'.val = ((cx⁻¹ : ℂˣ) : ℂ) • X.val := by
-    have htr := congrArg Matrix.transpose hXinv
-    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
-  exact ⟨cx⁻¹, cy, hXeq, hcy⟩
+  exact exists_smul_of_torusEdgeGaugeOfHV_smul A hUA (by omega) (by omega)
+    (hunique (torusRightEdge 0)) (hunique (torusUpEdge 0))
 
 end SingleHVMatrices
 
@@ -553,14 +577,14 @@ end SingleHVMatrices
 
 section FourLegForm
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- At every torus site `p` (interior or seam), `gaugeVertex A (torusEdgeGaugeOfHV A hU X Y)`
 in canonical four-leg coordinates `(north, east, south, west)` is the local four-leg action
 `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1453--1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1453--1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem gaugeVertex_torusEdgeGaugeOfHV_fourLeg
     (A : Tensor (torusGraph width height) d)
@@ -622,7 +646,7 @@ at every site `p` in canonical four-leg coordinates `(north, east, south, west)`
 `B_p(η; σ) = λ ∑_ξ Y(η₀, ξ₀) X⁻¹(ξ₁, η₁) Y⁻¹(ξ₂, η₂) X(η₃, ξ₃) *`
 `A_p(ξ; σ)`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1472 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1472 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_fourLeg
     {A B : Tensor (torusGraph width height) d}

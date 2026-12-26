@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
 public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
+import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` against the cocycle construction
@@ -150,7 +151,7 @@ theorem mpo_uTensor_mul_cocycleGauge :
   · rw [ite_eq_left h, ite_eq_left (hs.1 h)]
     subst h
     rw [hg, rootOfUnity_three, Finset.prod_pow_eq_pow_sum, ← pow_add, ← pow_add]
-    apply pow_eq_pow_of_modEq eisensteinOmega_pow_three
+    refine pow_eq_pow_of_modEq ?_ eisensteinOmega_pow_three
     unfold Nat.ModEq
     rw [phaseExponent, gaugeExponent, gaugeExponent, ← Finset.sum_add_distrib,
       ← Finset.sum_add_distrib, Finset.sum_nat_mod]

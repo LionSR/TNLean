@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The frustration-free replacement on three regions at once
@@ -86,26 +85,13 @@ private theorem interval_edge_subset {x y i : ℕ} (hx : x ≤ i) (hy : i + 2 �
     interval L i (i + 2) ⊆ interval L x y := by
   intro v hv
   simp only [mem_interval] at hv ⊢
-  have := v.isLt
   omega
 
 /-- The supports of the three-region family, in the form required by the two-window rank
 bounds. ALVV, arXiv:1602.08828v2, `eq:H-mid-cut`, lines 813–821. -/
 theorem threeRegionFamily_supported {h : Fin m → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hh : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) (interval L i (i + 2)))
-    (a b ℓ : ℕ) :
-    (∀ r, threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L))) ∧
-    (∀ r, threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L))) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)) := by
+    (a b ℓ : ℕ) : IsTwoWindowFamily a b (threeRegionFamily h a b ℓ) := by
   have hext := bondTermExtension_supported hh
   refine ⟨fun r ↦ (hext _),
     fun r ↦ (hext _), ?_, ?_, ?_⟩ <;>
@@ -182,7 +168,9 @@ private theorem mem_regionBonds_iff (a b ℓ m i : ℕ) :
       i < a ∨ (a + 2 * ℓ ≤ i ∧ i < b) ∨ (b + 2 * ℓ ≤ i ∧ i < m) := by
   simp only [evenRegionBonds, oddRegionBonds, evenBonds, oddBonds, Finset.mem_union,
     Finset.mem_filter, Finset.mem_Ico]
-  omega
+  by_cases hi : i % 2 = 0 <;>
+    simp only [hi, not_true_eq_false, not_false_eq_true, and_true, and_false, or_false, false_or,
+      zero_le, true_and, or_assoc, ne_eq]
 
 /-- The bonds outside the three regions are exactly the two windows. -/
 private theorem sum_restrictedTerm_windows {E : Type*} [NormedAddCommGroup E]
@@ -313,7 +301,7 @@ theorem threeRegion_gap
   simp only [evenRegionBonds, oddRegionBonds] at hE hO ⊢
   simp only [_root_.add_apply, inner_add_right, Complex.add_re,
     RCLike.re_to_complex] at hE hO ⊢
-  linarith
+  linarith only [hE, hO]
 
 /-- Every member of the three-region family is a positive operator. -/
 theorem isPositive_toEuclideanCLM_threeRegionFamily
@@ -349,6 +337,20 @@ theorem isPositive_toEuclideanCLM_threeRegion
   rw [map_sum]
   exact isPositive_sum _ fun α _ ↦
     isPositive_toEuclideanCLM_threeRegionFamily hh hsupp a b ℓ α
+
+private theorem add_apply_eq_zero_iff_of_isStarProjection {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {A B : E →L[ℂ] E} (hA : IsStarProjection A)
+    (hB : IsStarProjection B) (v : E) : (A + B) v = 0 ↔ A v = 0 ∧ B v = 0 := by
+  constructor
+  · intro hv
+    have hre := congrArg (fun w ↦ RCLike.re ⟪v, w⟫_ℂ) hv
+    simp only [_root_.add_apply, inner_add_right, map_add, inner_zero_right, map_zero,
+      hA.re_inner_apply_self, hB.re_inner_apply_self] at hre
+    obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp hre
+    exact ⟨norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1),
+      norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)⟩
+  · rintro ⟨h1, h2⟩
+    rw [_root_.add_apply, h1, h2, add_zero]
 
 /-- **Kernel of the three-region replacement.** A vector is annihilated by the replacement
 exactly when it is annihilated by every original term. ALVV, arXiv:1602.08828v2, proof of
@@ -386,29 +388,14 @@ theorem threeRegion_apply_eq_zero_iff
   simp only [LinearMap.sum_apply, ContinuousLinearMap.coe_coe] at hsum
   have hsumx : C (∑ α, threeRegionFamily h a b ℓ α) x =
       ∑ α, C (threeRegionFamily h a b ℓ α) x := by
-    rw [map_sum, _root_.sum_apply]
+    rw [map_sum C]
+    exact _root_.sum_apply _ _ _
   rw [hsumx, hsum]
   have hpair (x' y' : ℕ) (v : EuclideanSpace ℂ (Fin L → Fin q)) :
       C (regionTermMatrix (bondTermExtension h) x' y' m) v = 0 ↔
         ∀ i < m, i ∈ Finset.Ico x' y' → chainTerm h i v = 0 := by
-    rw [hregion]
-    have hA := hlayer _ (heven x' y')
-    have hB := hlayer _ (hodd x' y')
-    have hsplit : ((1 - regionalProjection (chainTerm h) (evenBonds x' y') m) +
-        (1 - regionalProjection (chainTerm h) (oddBonds x' y') m)) v = 0 ↔
-        (1 - regionalProjection (chainTerm h) (evenBonds x' y') m) v = 0 ∧
-          (1 - regionalProjection (chainTerm h) (oddBonds x' y') m) v = 0 := by
-      constructor
-      · intro hv
-        have hre := congrArg (fun w ↦ RCLike.re ⟪v, w⟫_ℂ) hv
-        simp only [_root_.add_apply, inner_add_right, map_add, inner_zero_right, map_zero,
-          hA.re_inner_apply_self, hB.re_inner_apply_self] at hre
-        obtain ⟨h1, h2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp hre
-        exact ⟨norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1),
-          norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)⟩
-      · rintro ⟨h1, h2⟩
-        rw [_root_.add_apply, h1, h2, add_zero]
-    rw [hsplit, sub_regionalProjection_apply_eq_zero_iff hproj _,
+    rw [hregion, add_apply_eq_zero_iff_of_isStarProjection (hlayer _ (heven x' y'))
+      (hlayer _ (hodd x' y')), sub_regionalProjection_apply_eq_zero_iff hproj _,
       sub_regionalProjection_apply_eq_zero_iff hproj _]
     constructor
     · rintro ⟨he, ho⟩ i hi hI
@@ -507,18 +494,6 @@ theorem norm_threeRegion_le
       (add_le_add (hreg _ _) (hreg _ _))) (hreg _ _)))).trans ?_
   linarith
 
-private theorem operatorSchmidtRank_cutOperator_sub_le (B : Finset (Fin L))
-    (X Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) :
-    operatorSchmidtRank (ManyBody.cutOperator B (X - Y)) ≤
-      operatorSchmidtRank (ManyBody.cutOperator B X) +
-        operatorSchmidtRank (ManyBody.cutOperator B Y) := by
-  have hneg : operatorSchmidtRank (ManyBody.cutOperator B (-Y)) ≤
-      operatorSchmidtRank (ManyBody.cutOperator B Y) := by
-    simpa only [ManyBody.cutOperator, reindex_apply, Matrix.submatrix_neg, Pi.neg_apply,
-      neg_one_smul] using operatorSchmidtRank_smul_le (-1 : ℂ) (ManyBody.cutOperator B Y)
-  rw [sub_eq_add_neg]
-  exact (operatorSchmidtRank_add_le _ _).trans (Nat.add_le_add_left hneg _)
-
 /-- **Rank of a regional term at a cut.** At every cut of the chain, a regional term has operator
 Schmidt rank at most `q² + 2`: the parity layer containing the crossing bond contributes `q²`,
 the other layer `1`, and the identity `1`. Supporting ALVV, arXiv:1602.08828v2, Theorem
@@ -545,20 +520,10 @@ theorem rank_regionTermMatrix_le {h : ℕ → Matrix (Fin L → Fin q) (Fin L �
         (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) (∅ : Finset (Fin L))))
             (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _)))
         (Or.inl (Finset.empty_subset _))
-  have hsq (s : Finset ℕ) := rank_regionalProjectionMatrix_le_sq hq hh s m c
-  refine (operatorSchmidtRank_cutOperator_sub_le _ _ _).trans ?_
-  refine (Nat.add_le_add_right (operatorSchmidtRank_cutOperator_sub_le _ _ _) _).trans ?_
-  by_cases hc : c % 2 = 0
-  · have hE := rank_regionalProjectionMatrix_le_one hh (evenBonds x y) m c fun i _ hi ↦ by
-      have := (Finset.mem_filter.mp hi).2
-      omega
-    have := hsq (oddBonds x y)
-    omega
-  · have hO := rank_regionalProjectionMatrix_le_one hh (oddBonds x y) m c fun i _ hi ↦ by
-      have := (Finset.mem_filter.mp hi).2
-      omega
-    have := hsq (evenBonds x y)
-    omega
+  refine (operatorSchmidtRank_cutOperator_sub_le _ _ _).trans
+    ((Nat.add_le_add_right (operatorSchmidtRank_cutOperator_sub_le _ _ _) _).trans ?_)
+  have := rank_evenBonds_add_rank_oddBonds_le hq hh x y m c
+  omega
 
 end Chain
 

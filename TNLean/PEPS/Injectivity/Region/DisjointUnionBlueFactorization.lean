@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 /-!
 # The general union lemma: the blue-side fiber-collapse factorization
@@ -15,7 +14,7 @@ This file continues `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` with the
 blue-side fiber-collapse factorization over a bare `ThreeBlockGeometry`: the pointwise
 identity
 `regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue`, which the
-two-step inverse application of Lemma `injective_union` (arXiv:1804.04964, Section 3,
+two-step inverse application of Lemma `injective_union` (arXiv:1804.04964, Section 4,
 lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) applies for each host boundary
 configuration, and its function-level form
 `regionInteriorBondProd_smul_geometryBlueWeight_eq`, which the overlapping-descent setup
@@ -32,7 +31,7 @@ blue/complement formulas.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/

@@ -6,7 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.RectangularPrintedBlocking
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.Symmetry.TimeReversal.BlockingUnwinding
+import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
 
 /-!
 # Unconditional time-reversal criteria, unwinding, and bare simple-MPU printed blocking

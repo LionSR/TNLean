@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 
 /-!
 # A basis adapted to two flags

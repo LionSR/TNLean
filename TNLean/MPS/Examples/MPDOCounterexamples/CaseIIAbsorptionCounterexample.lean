@@ -5,11 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.SupportCompletion
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
 public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # Coefficient absorption need not preserve CPSV normality
@@ -32,25 +42,16 @@ open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 
 namespace MPOTensor.CaseIIAbsorptionCounterexample
 
-open Complex (invSqrtTwo invSqrtTwo_ne_zero invSqrtTwo_mul_self star_invSqrtTwo)
+open Complex (invSqrtTwo invSqrtTwo_ne_zero invSqrtTwo_mul_self star_invSqrt)
 
 private lemma norm_invSqrtTwo : ‖invSqrtTwo‖ = (Real.sqrt 2)⁻¹ := by
   rw [invSqrtTwo, Complex.invSqrt, norm_inv, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (Real.sqrt_pos.2 (by norm_num))]
 
-/-- The first normal representative, supported on doubled symbols `(0,0)` and `(1,1)`,
-which are indices `0` and `4` under `finProdFinEquiv`. -/
-noncomputable def firstBasisTensor : MPSTensor (3 * 3) 1 :=
-  fun i ↦ if i = 0 ∨ i = 4 then Matrix.of fun _ _ ↦ invSqrtTwo else 0
-
-/-- The second normal representative, supported only on doubled symbol `(2,2)`,
-which is index `8` under `finProdFinEquiv`. -/
-noncomputable def secondBasisTensor : MPSTensor (3 * 3) 1 :=
-  fun i ↦ if i = 8 then 1 else 0
-
-/-- The two bond-one representatives on disjoint doubled physical supports. -/
-noncomputable def basisFin (s : Fin 2) : MPSTensor (3 * 3) 1 :=
-  if s = 0 then firstBasisTensor else secondBasisTensor
+/-- The two bond-one representatives on disjoint physical supports: the first is supported on
+`(0,0)` and `(1,1)`, the second on `(2,2)`. -/
+noncomputable def basis (s : Fin 2) : MPOTensor 3 1 := fun (i, j) ↦
+  if i = j ∧ (i = 2 ↔ s = 1) then Matrix.of fun _ _ ↦ if s = 0 then invSqrtTwo else 1 else 0
 
 /-- The global CPSV weights $(1/\sqrt2,1)$. -/
 noncomputable def weight (s : Fin 2) : ℂ := if s = 0 then invSqrtTwo else 1
@@ -69,10 +70,10 @@ private lemma weight_globally_normalized :
   · exact ⟨1, by simp [weight]⟩
 
 /-- The source-faithful two-sector decomposition, with one copy per representative. -/
-noncomputable def sectorsFin : MPSTensor.SectorDecomposition (Fin (3 * 3)) where
+noncomputable def sectors : MPSTensor.SectorDecomposition (Fin 3 × Fin 3) where
   basisCount := 2
   basisDim := fun _ ↦ 1
-  basis := basisFin
+  basis := basis
   sectors :=
     { copies := fun _ ↦ 1
       copies_pos := fun _ ↦ by omega
@@ -80,173 +81,6 @@ noncomputable def sectorsFin : MPSTensor.SectorDecomposition (Fin (3 * 3)) where
       weight_ne_zero := by
         intro s q
         fin_cases s <;> simp [weight, invSqrtTwo_ne_zero] }
-
-/-- The two normal representatives have disjoint doubled-physical support. -/
-private lemma basisFin_disjoint_support :
-    ∀ i, basisFin 0 i ≠ 0 → basisFin 1 i = 0 := by
-  intro i hi
-  refine ite_eq_right ?_
-  rintro rfl
-  change firstBasisTensor 8 ≠ 0 at hi
-  exact hi (ite_eq_right (by decide))
-
-private lemma firstBasis_transferMap :
-    Kraus.mapLM firstBasisTensor = LinearMap.id := by
-  apply LinearMap.ext
-  intro X
-  ext a b
-  fin_cases a
-  fin_cases b
-  have hterm :
-      invSqrtTwo * X 0 0 * star invSqrtTwo +
-          invSqrtTwo * X 0 0 * star invSqrtTwo = X 0 0 := by
-    rw [star_invSqrtTwo]
-    calc
-      invSqrtTwo * X 0 0 * invSqrtTwo + invSqrtTwo * X 0 0 * invSqrtTwo =
-          (invSqrtTwo * invSqrtTwo + invSqrtTwo * invSqrtTwo) * X 0 0 := by ring
-      _ = X 0 0 := by rw [invSqrtTwo_mul_self]; ring
-  simpa [Kraus.transferMap_apply, firstBasisTensor, Fin.sum_univ_succ,
-    Matrix.mul_apply] using hterm
-
-private lemma secondBasis_transferMap :
-    Kraus.mapLM secondBasisTensor = LinearMap.id := by
-  apply LinearMap.ext
-  intro X
-  ext a b
-  fin_cases a
-  fin_cases b
-  simp [secondBasisTensor, apply_ite (fun M : Matrix (Fin 1) (Fin 1) ℂ ↦ M 0 0)]
-
-/-- Each of the two displayed bond-one representatives is a normal tensor.
-
-Source: arXiv:1606.00608, the normal representatives in the BNT decomposition
-`eq:II_ABasicTensors`, lines 271--301. -/
-private lemma basisFin_isNormalTensor (s : Fin 2) : MPTensor.IsNormalTensor (basisFin s) := by
-  fin_cases s
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      _ firstBasis_transferMap
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      _ secondBasis_transferMap
-
-/-- The two representatives are not related by a virtual gauge and a phase.
-Their disjoint physical supports distinguish them already at the letters `0`
-and `8`.
-
-Source: arXiv:1606.00608, the distinct normal representatives in the BNT
-decomposition `eq:II_ABasicTensors`, lines 271--301. -/
-private theorem basisFin_not_gaugePhaseEquiv :
-    MPSTensor.BlocksNotGaugePhaseEquiv (α := Fin (3 * 3)) basisFin := by
-  intro j k hjk hdim
-  fin_cases j <;> fin_cases k
-  · exact absurd rfl hjk
-  · change ¬ MPTensor.GaugePhaseEquiv (basisFin 0) (basisFin 1)
-    rintro ⟨X, ζ, hζ, hX⟩
-    have h := congrFun (congrFun (hX 8) 0) 0
-    simp only [basisFin, Fin.isValue, one_ne_zero, ↓reduceIte, secondBasisTensor,
-      Nat.reduceMul, Matrix.one_apply_eq, firstBasisTensor, Fin.reduceEq,
-      or_self, mul_zero, Matrix.coe_units_inv, Matrix.inv_subsingleton,
-      Ring.inverse_eq_inv', zero_mul, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at h
-  · change ¬ MPTensor.GaugePhaseEquiv (basisFin 1) (basisFin 0)
-    rintro ⟨X, ζ, hζ, hX⟩
-    have h := congrFun (congrFun (hX 0) 0) 0
-    simp only [basisFin, Fin.isValue, ↓reduceIte, firstBasisTensor, Nat.reduceMul,
-      Fin.reduceEq, or_false, Matrix.of_apply, one_ne_zero, secondBasisTensor,
-      mul_zero, Matrix.coe_units_inv, Matrix.inv_subsingleton,
-      Ring.inverse_eq_inv', zero_mul, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at h
-    exact invSqrtTwo_ne_zero h
-  · exact absurd rfl hjk
-
-/-- The two representatives with weights $(1/\sqrt 2,1)$ form a
-basisFin-of-normal-tensors decomposition in left-canonical gauge; the weights
-satisfy the normalization of line 246 (`weight_globally_normalized`). Each
-representative occurs once, so equality of weights within a fixed representative
-is vacuous and does not equate these two displayed weights.
-
-Source: arXiv:1606.00608, canonical-form normalization at lines 224--246 and
-the BNT decomposition `eq:II_ABasicTensors`, lines 271--301. -/
-private theorem sectorsFin_isLeftCanonicalBNTPresentation :
-    MPSTensor.IsLeftCanonicalBNTPresentation sectorsFin := by
-  refine ⟨⟨by simp [sectorsFin], fun _ _ _ => rfl, basisFin_isNormalTensor, ?_⟩, ?_⟩
-  · rw [MPSTensor.HasBNTSectorData]
-    exact
-      (MPSTensor.exists_eventually_linearIndependent_of_isNormal
-        basisFin (fun s => (basisFin_isNormalTensor s).isNormal) basisFin_not_gaugePhaseEquiv)
-  · intro s
-    fin_cases s
-    · change MPTensor.IsLeftCanonical firstBasisTensor
-      rw [MPTensor.IsLeftCanonical]
-      ext a b
-      fin_cases a
-      fin_cases b
-      simp only [Matrix.sum_apply, Matrix.mul_apply, Fin.sum_univ_one,
-        Matrix.conjTranspose_apply]
-      simp only [Nat.reduceMul, Fin.isValue, Fin.zero_eta, RCLike.star_def,
-        Matrix.one_apply_eq]
-      have hsum :
-          (∑ x : Fin (3 * 3),
-            starRingEnd ℂ (firstBasisTensor x 0 0) *
-              firstBasisTensor x 0 0) =
-            invSqrtTwo * invSqrtTwo + invSqrtTwo * invSqrtTwo := by
-        simp [firstBasisTensor, Fin.sum_univ_succ]
-      rw [hsum, invSqrtTwo_mul_self]
-      ring
-    · change MPTensor.IsLeftCanonical secondBasisTensor
-      rw [MPTensor.IsLeftCanonical]
-      ext a b
-      fin_cases a
-      fin_cases b
-      simp only [Matrix.sum_apply, Matrix.mul_apply, Fin.sum_univ_one,
-        Matrix.conjTranspose_apply]
-      simp [secondBasisTensor, Fin.sum_univ_succ]
-
-/-- The letters `0` and `8` independently span the two bond-one
-representatives, so their simultaneous one-letter tuple span is the entire
-direct sum.
-
-Source: arXiv:1606.00608, Definition `defnbi` of biCF, lines 317--326; the
-condition is used in the Case-II argument in Appendix C.2, lines 1628--1633. -/
-private theorem sectorsFin_wordTupleSpanTop_one :
-    MPSTensor.WordTupleSpanTop sectorsFin.basis 1 := by
-  change MPSTensor.WordTupleSpanTop basisFin 1
-  unfold MPSTensor.WordTupleSpanTop
-  apply top_unique
-  intro Y hY
-  let w₀ : Fin 1 → Fin (3 * 3) := fun _ ↦ 0
-  let w₁ : Fin 1 → Fin (3 * 3) := fun _ ↦ 8
-  have hw₀ : MPSTensor.wordTuple basisFin 1 w₀ ∈
-      Submodule.span ℂ (Set.range (MPSTensor.wordTuple basisFin 1)) :=
-    Submodule.subset_span (Set.mem_range_self w₀)
-  have hw₁ : MPSTensor.wordTuple basisFin 1 w₁ ∈
-      Submodule.span ℂ (Set.range (MPSTensor.wordTuple basisFin 1)) :=
-    Submodule.subset_span (Set.mem_range_self w₁)
-  have hEq : Y =
-      (Y 0 0 0 * invSqrtTwo⁻¹) • MPSTensor.wordTuple basisFin 1 w₀ +
-        Y 1 0 0 • MPSTensor.wordTuple basisFin 1 w₁ := by
-    funext s
-    fin_cases s <;> ext a b <;> fin_cases a <;> fin_cases b
-    · simp [MPSTensor.wordTuple, w₀, w₁, basisFin, firstBasisTensor,
-        invSqrtTwo_ne_zero]
-    · simp [MPSTensor.wordTuple, w₀, w₁, basisFin, secondBasisTensor]
-  rw [hEq]
-  exact Submodule.add_mem _
-    (Submodule.smul_mem _ _ hw₀) (Submodule.smul_mem _ _ hw₁)
-
-/-! ### The decomposition on the pair alphabet
-
-The representatives above are written on the alphabet `Fin (3 * 3)`, where their entries are
-decided letter by letter.  The public data are their relabellings to the pair alphabet
-`Fin 3 × Fin 3` along `finProdFinEquiv`. -/
-
-/-- The two bond-one representatives on disjoint physical supports, on the pair alphabet:
-the first is supported on `(0,0)` and `(1,1)`, the second on `(2,2)`. -/
-noncomputable def basis (s : Fin 2) : MPOTensor 3 1 :=
-  Kraus.reindexPhysical finProdFinEquiv (basisFin s)
-
-/-- The source-faithful two-sector decomposition, with one copy per representative. -/
-noncomputable def sectors : MPSTensor.SectorDecomposition (Fin 3 × Fin 3) :=
-  sectorsFin.reindexPhysical finProdFinEquiv
 
 /-- Copy independence is automatic because every representative has one copy. -/
 lemma weights_copy_independent :
@@ -259,26 +93,54 @@ lemma weights_copy_independent :
 
 /-- The two normal representatives have disjoint physical support. -/
 lemma basis_disjoint_support :
-    ∀ i, basis 0 i ≠ 0 → basis 1 i = 0 :=
-  fun i ↦ basisFin_disjoint_support (finProdFinEquiv i)
+    ∀ i, basis 0 i ≠ 0 → basis 1 i = 0 := by
+  rintro ⟨i, j⟩ hi
+  by_contra h
+  simp_all [basis]
+
+private lemma basis_sum_star_mul_self (s : Fin 2) :
+    ∑ p, star (basis s p 0 0) * basis s p 0 0 = 1 := by
+  rw [Fintype.sum_prod_type]
+  fin_cases s <;> simp [basis, Fin.sum_univ_three]
+  linear_combination 2 * invSqrtTwo_mul_self
 
 /-- Each of the two displayed bond-one representatives is a normal tensor.
 
 Source: arXiv:1606.00608, the normal representatives in the BNT decomposition
 `eq:II_ABasicTensors`, lines 271--301. -/
 lemma basis_isNormalTensor (s : Fin 2) : MPTensor.IsNormalTensor (basis s) :=
-  (basisFin_isNormalTensor s).reindexPhysical finProdFinEquiv
+  MPSTensor.isNormalTensor_of_dim_one _ (basis_sum_star_mul_self s)
 
-/-- The two representatives with weights $(1/\sqrt 2,1)$ form a basis-of-normal-tensors
-decomposition in left-canonical gauge; the weights satisfy the normalization of line 246
-(`weight_globally_normalized`).
+/-- The two representatives are not related by a virtual gauge and a phase.
+Their disjoint physical supports distinguish them already at the letters `(0,0)`
+and `(2,2)`.
+
+Source: arXiv:1606.00608, the distinct normal representatives in the BNT
+decomposition `eq:II_ABasicTensors`, lines 271--301. -/
+private theorem basis_not_gaugePhaseEquiv : MPSTensor.BlocksNotGaugePhaseEquiv basis := by
+  intro j k hjk _
+  fin_cases j <;> fin_cases k
+  · exact absurd rfl hjk
+  · rintro ⟨X, ζ, hζ, hX⟩
+    simpa [basis] using congrFun (congrFun (hX (2, 2)) 0) 0
+  · rintro ⟨X, ζ, hζ, hX⟩
+    simpa [basis, invSqrtTwo_ne_zero] using congrFun (congrFun (hX (0, 0)) 0) 0
+  · exact absurd rfl hjk
+
+/-- The two representatives with weights $(1/\sqrt 2,1)$ form a
+basis-of-normal-tensors decomposition in left-canonical gauge; the weights
+satisfy the normalization of line 246 (`weight_globally_normalized`). Each
+representative occurs once, so equality of weights within a fixed representative
+is vacuous and does not equate these two displayed weights.
 
 Source: arXiv:1606.00608, canonical-form normalization at lines 224--246 and
 the BNT decomposition `eq:II_ABasicTensors`, lines 271--301. -/
 theorem sectors_isLeftCanonicalBNTPresentation :
     MPSTensor.IsLeftCanonicalBNTPresentation sectors :=
-  MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical
-    sectorsFin_isLeftCanonicalBNTPresentation finProdFinEquiv
+  ⟨⟨by simp [sectors], fun _ _ _ => rfl, basis_isNormalTensor,
+    MPSTensor.exists_eventually_linearIndependent_of_isNormal
+      basis (fun s => (basis_isNormalTensor s).isNormal) basis_not_gaugePhaseEquiv⟩,
+    fun s => MPSTensor.isLeftCanonical_of_dim_one _ (basis_sum_star_mul_self s)⟩
 
 /-- The letters `(0,0)` and `(2,2)` independently span the two bond-one
 representatives, so their simultaneous one-letter tuple span is the entire
@@ -287,19 +149,21 @@ direct sum.
 Source: arXiv:1606.00608, Definition `defnbi` of biCF, lines 317--326; the
 condition is used in the Case-II argument in Appendix C.2, lines 1628--1633. -/
 theorem sectors_wordTupleSpanTop_one :
-    MPSTensor.WordTupleSpanTop sectors.basis 1 :=
-  (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv finProdFinEquiv basisFin 1).2
-    sectorsFin_wordTupleSpanTop_one
+    MPSTensor.WordTupleSpanTop sectors.basis 1 := by
+  refine (MPSTensor.wordTupleSpanTop_one_iff basis).2 (top_unique fun Y _ => ?_)
+  have hEq : Y = (Y 0 0 0 * invSqrtTwo⁻¹) • (fun s => basis s (0, 0)) +
+      Y 1 0 0 • fun s => basis s (2, 2) := by
+    funext s
+    ext a b
+    fin_cases s <;> fin_cases a <;> fin_cases b <;> simp [basis, invSqrtTwo_ne_zero]
+  rw [hEq]
+  exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
+    (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
 
 /-- The first representative after common-weight absorption.
 Source: arXiv:1606.00608, lines 1646--1665. -/
 noncomputable def firstAbsorbed : MPOTensor 3 1 :=
   fun i ↦ invSqrtTwo • basis 0 i
-
-private lemma firstAbsorbed_eq :
-    firstAbsorbed =
-      Kraus.reindexPhysical finProdFinEquiv fun i ↦ invSqrtTwo • firstBasisTensor i := by
-  rfl
 
 /-- The first absorbed representative has transfer spectral radius exactly $1/2$.
 Source: arXiv:1606.00608, the absorption step at lines 1646--1665. -/
@@ -307,10 +171,9 @@ theorem spectralRadius_transferMap_firstAbsorbed :
     spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin 1) (Fin 1) ℂ))
           (Kraus.mapLM firstAbsorbed)) = (2 : ENNReal)⁻¹ := by
-  rw [firstAbsorbed_eq, Kraus.transferMap_reindexPhysical_equiv,
-    MPSTensor.spectralRadius_transferMap_smul invSqrtTwo firstBasisTensor]
-  rw [(MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-    firstBasisTensor firstBasis_transferMap).spectral_radius_one]
+  unfold firstAbsorbed
+  rw [MPSTensor.spectralRadius_transferMap_smul invSqrtTwo (basis 0),
+    (basis_isNormalTensor 0).spectral_radius_one]
   rw [mul_one]
   have hn : ‖invSqrtTwo‖₊ ^ 2 = (2 : NNReal)⁻¹ := by
     apply NNReal.eq
@@ -425,39 +288,29 @@ lemma ambient_eq_weighted_basis_blocks (i j : Fin 3) :
   rw [ambient_eq_diagonal]
   congr 1
   funext s
-  have h₀ : ∀ i j : Fin 3, (finProdFinEquiv (i, j) = 0 ∨ finProdFinEquiv (i, j) = 4) ↔
-      i = j ∧ i ≠ 2 := by decide
-  have h₁ : ∀ i j : Fin 3, finProdFinEquiv (i, j) = 8 ↔ i = j ∧ i = 2 := by decide
-  fin_cases s
-  · change ambientVirtualWeight 0 i j =
-      (invSqrtTwo • firstBasisTensor (finProdFinEquiv (i, j))) 0 0
-    rcases eq_or_ne i j with rfl | hij
-    · by_cases hi : i = 2 <;>
-        simp [ambientVirtualWeight, firstBasisTensor, h₀, invSqrtTwo_mul_self, hi]
-    · simp [ambientVirtualWeight, firstBasisTensor, h₀, hij]
-  · change ambientVirtualWeight 1 i j = secondBasisTensor (finProdFinEquiv (i, j)) 0 0
-    rcases eq_or_ne i j with rfl | hij
-    · by_cases hi : i = 2 <;> simp [ambientVirtualWeight, secondBasisTensor, h₁, hi]
-    · simp [ambientVirtualWeight, secondBasisTensor, h₁, hij]
+  rcases eq_or_ne i j with rfl | hij
+  · fin_cases s <;> by_cases hi : i = 2 <;>
+      simp [ambientVirtualWeight, basis, invSqrtTwo_mul_self, hi]
+  · fin_cases s <;> simp [ambientVirtualWeight, basis, hij]
 
 /-- Evaluation of the assembled decomposition in its two flattened bond
 coordinates.
 Source: arXiv:1606.00608, canonical-form assembly in equation `Eq19`, lines
 304--308. -/
-private theorem sectorsFin_toTensor_apply
-    (p : Fin (3 * 3)) (a b : Fin 2) :
-    sectorsFin.toTensor p a b =
+private theorem sectors_toTensor_apply
+    (p : Fin 3 × Fin 3) (a b : Fin 2) :
+    sectors.toTensor p a b =
       (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-        (Matrix.blockDiagonal' fun k : Fin 2 => weight k • basisFin k p)) a b := by
-  have hflat (k : Fin 2) : sectorsFin.flatIndexEquiv.symm k =
-      ⟨k, ⟨0, sectorsFin.copies_pos k⟩⟩ := by
+        (Matrix.blockDiagonal' fun k : Fin 2 => weight k • basis k p)) a b := by
+  have hflat (k : Fin 2) : sectors.flatIndexEquiv.symm k =
+      ⟨k, ⟨0, sectors.copies_pos k⟩⟩ := by
     change (finSigmaFinEquiv : (Σ _s : Fin 2, Fin 1) ≃ Fin 2).symm k = ⟨k, 0⟩
     fin_cases k <;> rfl
   simp only [MPSTensor.SectorDecomposition.toTensor,
     MPTensor.toTensorFromBlocks]
   have hBlocks :
-      (fun k => sectorsFin.flatWeight k • sectorsFin.flatBasis k p) =
-        fun k : Fin 2 => weight k • basisFin k p := by
+      (fun k => sectors.flatWeight k • sectors.flatBasis k p) =
+        fun k : Fin 2 => weight k • basis k p := by
     funext k
     unfold MPSTensor.SectorDecomposition.flatWeight
       MPSTensor.SectorDecomposition.flatBasis
@@ -470,17 +323,17 @@ private theorem sectorsFin_toTensor_apply
 bond-one representatives.
 Source: arXiv:1606.00608, the BNT display `eq:II_ABasicTensors` and its
 canonical-form assembly `Eq19`, lines 271--308. -/
-private theorem sectorsFin_toTensor_eq_diagonal (p : Fin (3 * 3)) :
-    sectorsFin.toTensor p = Matrix.diagonal fun s : Fin 2 =>
-      if s = 0 then (invSqrtTwo • basisFin 0 p) 0 0 else (basisFin 1 p) 0 0 := by
+private theorem sectors_toTensor_eq_diagonal (p : Fin 3 × Fin 3) :
+    sectors.toTensor p = Matrix.diagonal fun s : Fin 2 =>
+      if s = 0 then (invSqrtTwo • basis 0 p) 0 0 else (basis 1 p) 0 0 := by
   let e : (Σ _s : Fin 2, Fin 1) ≃ Fin 2 := finSigmaFinEquiv
   have hsymm (s : Fin 2) : e.symm s = ⟨s, 0⟩ := by
     fin_cases s <;> rfl
-  change (fun a : Fin 2 => fun b : Fin 2 => sectorsFin.toTensor p a b) = _
+  change (fun a : Fin 2 => fun b : Fin 2 => sectors.toTensor p a b) = _
   funext a b
-  rw [sectorsFin_toTensor_apply]
+  rw [sectors_toTensor_apply]
   change (Matrix.reindex e e (Matrix.blockDiagonal' fun k : Fin 2 =>
-      weight k • basisFin k p)) a b = _
+      weight k • basis k p)) a b = _
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hsymm]
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.blockDiagonal'_apply, weight]
@@ -491,8 +344,7 @@ Source: arXiv:1606.00608, canonical form at lines 237--246 and equations
 `eq:II_ABasicTensors` and `Eq19`, lines 271--308. -/
 theorem ambient_eq_sectors_toTensor : ambient = sectors.toTensor := by
   funext ⟨i, j⟩
-  change ambient (i, j) = sectorsFin.toTensor (finProdFinEquiv (i, j))
-  rw [sectorsFin_toTensor_eq_diagonal]
+  rw [sectors_toTensor_eq_diagonal]
   exact ambient_eq_weighted_basis_blocks i j
 
 /-- The physical-trace transfer of the first normal representative is
@@ -505,8 +357,7 @@ private theorem physTraceTransfer_basis_zero :
   ext a b
   fin_cases a
   fin_cases b
-  simp [physTraceTransfer, basis, basisFin, Kraus.reindexPhysical, firstBasisTensor,
-    Fin.sum_univ_succ, Matrix.smul_apply, finProdFinEquiv]
+  simp [physTraceTransfer, basis, Fin.sum_univ_three, Matrix.smul_apply]
   ring
 
 /-- The physical-trace transfer of the second normal representative
@@ -518,8 +369,7 @@ private theorem physTraceTransfer_basis_one :
   ext a b
   fin_cases a
   fin_cases b
-  simp [physTraceTransfer, basis, basisFin, Kraus.reindexPhysical, secondBasisTensor,
-    Fin.sum_univ_succ, finProdFinEquiv]
+  simp [physTraceTransfer, basis, Fin.sum_univ_three]
 
 /-- Neither displayed BNT representative has nilpotent physical-trace
 transfer. This proves only the representative-level nonnilpotency clause and

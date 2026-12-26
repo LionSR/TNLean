@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-public import TNLean.MPS.MPU.Simple.SourceVIsometry
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceFactors
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceVIsometry
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Physical closures of the source Y factors
@@ -42,7 +45,6 @@ theorem IsMPUCanonicalFormII.oneLetter_physical_contraction
     (∑ x : Fin D, ∑ a : Fin D, ∑ b : Fin D, ∑ z : α,
       star (U (z, p) x a) * U (z, q) x b * hU.ρ b a) =
         if p = q then 1 else 0 := by
-  have := hU.nonempty_phys
   let Φ : Fin (D * D) → ℂ := fun x ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
   let ρ : Fin (D * D) → ℂ := fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x)

@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-public import TNLean.MPS.Examples.Shift.ShiftStandardForms
-public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 public import TNLean.MPS.MPU.Index.IdentityIndex
 public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
-public import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.Examples.Shift.ShiftStandardForms
+import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 
 /-!
 # Conjugation phases of the counterpropagating shifts
@@ -75,7 +78,7 @@ private theorem mapStar_identityMPUTensor :
 private theorem mpo_blockOp_two_map_star_of_mapStar {q D : ℕ} {U : MPOTensor q D}
     (h : mapStar U = U) (N : ℕ) :
     mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N).map (starRingEnd ℂ) := by
-  rw [← mpo_map_star, ← blockOp_two_mapStar, h]
+  rw [← mpo_map_star, mapStar_blockOp, h]
 
 /-- `U₁` is real. -/
 theorem shiftExampleU₁_mapStar : mapStar (shiftExampleU₁ d) = shiftExampleU₁ d := by

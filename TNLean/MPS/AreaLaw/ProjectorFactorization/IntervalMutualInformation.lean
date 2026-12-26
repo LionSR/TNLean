@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.Entropy.MutualInformation.EffectMutualInformation
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
+import QICLean.Entropy.MutualInformation.EffectMutualInformation
+import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 
 /-!
 # The mutual information of two adjacent intervals and one effect
@@ -138,6 +138,14 @@ private theorem exists_bipartite_effect {c : ℕ} {A B : Finset (Fin L)} (hAB : 
   · rw [ManyBody.trace_regionState_submatrix_mul, huu]
   · rw [← trace_cutProductState_mul_localLift_union hAB hA hB Ω M, huu]
 
+/-- The intervals of length at most `l` on the two sides of the cut after `c` sites. -/
+private theorem adjacent_intervals (c l : ℕ) :
+    Disjoint (interval L (c - l) c) (interval L c (c + l)) ∧
+      interval L (c - l) c ⊆ interval L 0 c ∧
+      Disjoint (interval L c (c + l)) (interval L 0 c) := by
+  simp only [Finset.disjoint_left, Finset.subset_iff, mem_interval]
+  exact ⟨by omega, by omega, by omega⟩
+
 /-- **Binary relative entropy across the cut and the mutual information of two intervals.**
 Let `Ω` be a unit vector on a chain of `L` sites, let `A = [c - l, c)` and `B = [c, c + l)` be
 the intervals of length at most `l` on the two sides of the cut after `c` sites, and let `E`
@@ -159,12 +167,8 @@ theorem binaryRelativeEntropy_le_intervalMutualInformation
         ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L (c - l) (c + l)) := by
   set A := interval L (c - l) c
   set B := interval L c (c + l)
-  have hAB : Disjoint A B := Finset.disjoint_left.mpr fun i hi hj ↦ by
-    simp only [A, B, mem_interval] at hi hj; omega
-  have hA : A ⊆ interval L 0 c := fun i hi ↦ by
-    simp only [A, mem_interval] at hi; simp only [mem_interval, Nat.zero_le, true_and]; omega
-  have hB : Disjoint B (interval L 0 c) := Finset.disjoint_left.mpr fun i hi hj ↦ by
-    simp only [B, mem_interval] at hi; simp only [mem_interval, Nat.zero_le, true_and] at hj; omega
+  obtain ⟨hAB, hA, hB⟩ : Disjoint A B ∧ A ⊆ interval L 0 c ∧ Disjoint B (interval L 0 c) :=
+    adjacent_intervals c l
   have hU : A ∪ B = interval L (c - l) (c + l) := by
     ext i; simp only [A, B, Finset.mem_union, mem_interval]; omega
   rw [← hU]
@@ -202,12 +206,8 @@ theorem re_trace_cutProductState_mul_pos {c l : ℕ} {Ω : EuclideanSpace ℂ (F
     0 < (cutProductState L q c Ω * E).trace.re := by
   set A := interval L (c - l) c
   set B := interval L c (c + l)
-  have hAB : Disjoint A B := Finset.disjoint_left.mpr fun i hi hj ↦ by
-    simp only [A, B, mem_interval] at hi hj; omega
-  have hA : A ⊆ interval L 0 c := fun i hi ↦ by
-    simp only [A, mem_interval] at hi; simp only [mem_interval, Nat.zero_le, true_and]; omega
-  have hB : Disjoint B (interval L 0 c) := Finset.disjoint_left.mpr fun i hi hj ↦ by
-    simp only [B, mem_interval] at hi; simp only [mem_interval, Nat.zero_le, true_and] at hj; omega
+  obtain ⟨hAB, hA, hB⟩ : Disjoint A B ∧ A ⊆ interval L 0 c ∧ Disjoint B (interval L 0 c) :=
+    adjacent_intervals c l
   obtain ⟨M, hM0, -, h1, h2⟩ := exists_bipartite_effect hAB hA hB hΩ hE hsupp
   set ρ := (ManyBody.regionState Ω (A ∪ B)).submatrix (ManyBody.regionUnionEquiv hAB).symm
     (ManyBody.regionUnionEquiv hAB).symm

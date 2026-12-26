@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
-public import QICLean.Channel.TransferMatrix.Basic
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
-public import TNLean.MPS.Transfer.Scaling
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.TracePowerCharPoly
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Canonical Blocks and Transfer Multiplicity
@@ -332,47 +332,22 @@ theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
     rw [htransferZero] at htwo
     simp at htwo
   let M := transferMatrix (Kraus.mapLM A)
-  let f : Module.End ℂ (Fin D × Fin D → ℂ) := (M ^ 2).toLin'
-  let v : Fin data.r → f.eigenspace (1 : ℂ) := fun k =>
-    ⟨(data.ambientFixedVector k).vec, by
-      rw [Module.End.mem_eigenspace_iff]
-      change (M ^ 2).toLin' (data.ambientFixedVector k).vec =
-        (1 : ℂ) • (data.ambientFixedVector k).vec
-      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-      change transferMatrix (Kraus.mapLM A) ^ 2 *ᵥ (data.ambientFixedVector k).vec = _
-      rw [← transferMatrix_pow, transferMatrix_mulVec_eq]
-      have hfix := data.transferMap_ambientFixedVector_eq_self htrace k
-      have hpow : ((Kraus.mapLM A) ^ 2) (data.ambientFixedVector k) =
-          data.ambientFixedVector k := by
-        change Kraus.mapLM A (Kraus.mapLM A (data.ambientFixedVector k)) =
-          data.ambientFixedVector k
-        rw [hfix, hfix]
-      rw [hpow, one_smul]⟩
-  have hLIvec : LinearIndependent ℂ
-      (fun k : Fin data.r => (data.ambientFixedVector k).vec) := by
-    rw [Fintype.linearIndependent_iff]
-    intro c hsum k
-    apply Fintype.linearIndependent_iff.mp
-      data.linearIndependent_ambientFixedVector c _ k
-    exact Matrix.vec_inj.mp (by
-      funext x
-      have hx := congrFun hsum x
-      simpa only [Matrix.vec, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply,
-        Matrix.zero_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-        Pi.zero_apply] using hx)
-  have hLIv : LinearIndependent ℂ v := by
-    rw [Fintype.linearIndependent_iff]
-    intro c hsum k
-    apply Fintype.linearIndependent_iff.mp hLIvec c _ k
-    have hcoe := congrArg
-      (fun z : f.eigenspace (1 : ℂ) => (z : Fin D × Fin D → ℂ)) hsum
-    simpa [v] using hcoe
-  have hcard_le_finrank : Fintype.card (Fin data.r) ≤ Module.finrank ℂ (f.eigenspace 1) :=
-    hLIv.fintype_card_le_finrank
-  have hfinrank_le : Module.finrank ℂ (f.eigenspace 1) ≤ 1 := by
-    simpa [f, M] using finrank_eigenspace_one_transferMatrix_sq_le_one
-      (A := A) htrace
-  rw [Fintype.card_fin] at hcard_le_finrank
+  let vecL : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Fin D × Fin D → ℂ :=
+    { toFun := Matrix.vec, map_add' := Matrix.vec_add, map_smul' := Matrix.vec_smul }
+  have hv (k : Fin data.r) : (data.ambientFixedVector k).vec ∈
+      Module.End.eigenspace (M ^ 2).toLin' (1 : ℂ) := by
+    have hfix := data.transferMap_ambientFixedVector_eq_self htrace k
+    have h : M *ᵥ (data.ambientFixedVector k).vec = (data.ambientFixedVector k).vec := by
+      rw [transferMatrix_mulVec_eq, hfix]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply, pow_two,
+      ← Matrix.mulVec_mulVec, h, h, one_smul]
+  have hLI : LinearIndependent ℂ fun k : Fin data.r =>
+      (⟨_, hv k⟩ : Module.End.eigenspace (M ^ 2).toLin' (1 : ℂ)) :=
+    LinearIndependent.of_comp (Submodule.subtype _) (data.linearIndependent_ambientFixedVector.map'
+      vecL (LinearMap.ker_eq_bot.2 fun _ _ h => Matrix.vec_inj.1 h))
+  have hcard := hLI.fintype_card_le_finrank.trans
+    (finrank_eigenspace_one_transferMatrix_sq_le_one (A := A) htrace)
+  rw [Fintype.card_fin] at hcard
   omega
 
 end CanonicalFormData

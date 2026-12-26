@@ -7,36 +7,21 @@
     $\xi^m=z$. For each sector $v=0,\ldots,m-1$, let $\{A_v^i\}_i$ and
     $\{B_v^i\}_i$ be families of complex matrices with the same rectangular
     size. Suppose that for every choice of letters $\sigma=(\sigma_v)_v$,
-    \begin{align}
-        \bigotimes_{v=0}^{m-1} A_v^{\sigma_v}
-         & =
-        z\,\bigotimes_{v=0}^{m-1} B_v^{\sigma_v}.
-        \notag
-    \end{align}
+    \[ \bigotimes_{v=0}^{m-1} A_v^{\sigma_v}=z\,\bigotimes_{v=0}^{m-1} B_v^{\sigma_v}. \]
     Suppose also that each sector has a reference letter $i_v$ and a matrix
     entry $(r_v,c_v)$ with $(B_v^{i_v})_{r_v,c_v}\ne0$. Then there are scalars
     $\kappa_v\in\C$ such that
-    \begin{align}
-        \prod_{v=0}^{m-1}\kappa_v & =1,
-        \notag                                          \\
-        A_v^i                     & =\kappa_v\xi\,B_v^i
-        \notag
-    \end{align}
+    \[ \prod_{v=0}^{m-1}\kappa_v=1, \qquad A_v^i=\kappa_v\xi\,B_v^i \]
     for every sector $v$ and every letter $i$.
 
-    As in \cite[Appendix~A, lines~1072--1080]{DeLasCuevas2017Irreducible}, after
-    Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} extracts
-    scalars independent of the sector coordinates, choosing a common $m$-th
-    root of their product leaves a product-one family of sector scalars.
+    This is \cite[Appendix~A, lines~1072--1080]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}\leanok
     Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} yields
     scalars $\mu_v$ with $\prod_v\mu_v=z$ and $A_v^i=\mu_vB_v^i$. Since
-    $m>0$, the identities $\xi^m=z$ and $z\ne0$ imply $\xi\ne0$, so the
-    ratios $\kappa_v=\mu_v/\xi$ satisfy
-    $\prod_v\kappa_v=(\prod_v\mu_v)/\xi^m=z/z=1$ and
-    $A_v^i=(\kappa_v\xi)B_v^i$.
+    $\xi^m=z\ne0$, the ratios $\kappa_v=\mu_v/\xi$ satisfy
+    $\prod_v\kappa_v=z/\xi^m=1$.
 \end{proof}
 
 \begin{lemma}[Left-canonical scalar normalization]
@@ -48,13 +33,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Left-canonicity of $cA$ gives
-    \begin{align}
-        \Id & = \sum_i (cA^i)^\dagger(cA^i) = |c|^2 \sum_i (A^i)^\dagger A^i = |c|^2\Id,
-    \end{align}
-    where the last equality uses left-canonicity of $A$. Since the bond
-    dimension is positive, comparison of any diagonal entry gives $|c|^2=1$,
-    hence $|c|=1$.
+    Left-canonicity of $cA$ and of $A$ gives
+    \[ \Id=\sum_i (cA^i)^\dagger(cA^i)=|c|^2 \sum_i (A^i)^\dagger A^i=|c|^2\Id, \]
+    and $\Id\ne0$ because the bond dimension is positive.
 \end{proof}
 
 \begin{lemma}[Left-canonical sector scalar normalization]
@@ -66,15 +47,13 @@
     dimension. Suppose that $|\xi|=1$ and that
     $A^i=(\kappa\xi)B^i$ for every physical index~$i$. Then $|\kappa|=1$.
 
-    In \cite[Appendix~A, lines~1082--1084]{DeLasCuevas2017Irreducible}, once
-    the sectorwise proportionality relation is established, left-canonicity
-    forces each sector scalar to have unit modulus.
+    This is the normalization in
+    \cite[Appendix~A, lines~1082--1084]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:left_canonical_scalar_normalization}, applied to $B$
-    and the scalar $\kappa\xi$, one has $|\kappa\xi|=1$. Since $|\xi|=1$, the
-    multiplicativity of the complex norm gives $|\kappa|=1$.
+    Lemma~\ref{thm:left_canonical_scalar_normalization} for $B$
+    and the scalar $\kappa\xi$ gives $|\kappa|=|\kappa\xi|=1$.
 \end{proof}
 
 \begin{definition}[Off-diagonal sector decomposition]%
@@ -97,14 +76,44 @@
     (multiplicative and adjoint-preserving) intertwining the compressed adjoint
     transfer map with the sector adjoint transfer map on the corner of~$P_k$.
     The projections and corner isomorphisms may be retained as explicit data.
-    This is the inverse cyclic indexing of the off-diagonal convention in
-    \cite[Appendix~A]{DeLasCuevas2017Irreducible}. There the same adjoint
-    transfer map is written $E^*$, and the source projectors satisfy
-    $E^*(P_u)=P_{u+1}$ together with
-    $A^i=\sum_u P_u A^i P_{u+1}$. Here $P_k$ corresponds to the source
-    sector $u=-k \pmod m$, which turns the source shift into the displayed
-    adjoint-transfer relation.
+    In \cite[Appendix~A]{DeLasCuevas2017Irreducible} the adjoint transfer map is
+    written $E^*$, and the projectors satisfy $E^*(P_u)=P_{u+1}$ and
+    $A^i=\sum_u P_u A^i P_{u+1}$. Here $P_k$ is the projector of the source
+    sector $u=-k \pmod m$.
 \end{definition}
+
+\begin{lemma}[Sectors of an off-diagonal decomposition]
+    \label{lem:cyclic_sector_decomp_sectors}
+    \lean{MPSTensor.IsCyclicSectorDecompWith.corner_one,
+        MPSTensor.IsCyclicSectorDecomp.isLeftCanonical_blocks,
+        MPSTensor.IsCyclicSectorDecomp.dim_ne_zero,
+        MPSTensor.IsCyclicSectorDecomp.sameMPV}
+    \leanok
+    \uses{def:cyclic_sector_decomp}
+    Let $(C_k)_{k=0}^{m-1}$ be an off-diagonal decomposition of $A^{(m)}$ with
+    projections $P_k$ and corner isomorphisms $\varphi_k$. Then
+    $\varphi_k(\Id)=P_k$, and $A^{(m)}$ and $\bigoplus_kC_k$, with unit weights,
+    generate the same vectors at every length. If $D\ne0$, every $C_k$ has
+    nonzero bond dimension. If $A$ is left-canonical, so is every $C_k$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since $\varphi_k$ is multiplicative and onto the corner of $P_k$, the element
+    $\varphi_k(\Id)$ is a left identity of that corner, which contains $P_k$; hence
+    $\varphi_k(\Id)=\varphi_k(\Id)P_k=P_k$. Summing
+    $V^{(N)}(C_k)_\sigma=\tr(P_k(A^{(m)})^\sigma)$ over $k$ and using $\sum_kP_k=\Id$
+    gives $V^{(N)}(A^{(m)})_\sigma$. The cyclic relation and $\sum_kP_k=\Id\ne0$
+    make every $P_k$ nonzero, while a sector of dimension zero would have
+    $P_k=\varphi_k(\Id)=0$. Finally, applying the intertwining identity to $\Id$
+    gives
+    $\varphi_k(\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha)
+        =\sum_\alpha(P_kA^{(m)}_\alpha)^\dagger P_k(P_kA^{(m)}_\alpha)
+        =\sum_\alpha(A^{(m)}_\alpha)^\dagger A^{(m)}_\alpha P_k=P_k$,
+    because the blocked letters commute with $P_k$ and $A^{(m)}$ is
+    left-canonical; injectivity of $\varphi_k$ gives
+    $\sum_\alpha(C_k^\alpha)^\dagger C_k^\alpha=\Id$.
+\end{proof}
 
 \begin{lemma}[Single-site cyclic grading]
     \label{thm:offdiag_shift_adjoint_cyclic_shift}
@@ -114,28 +123,22 @@
     Let $A$ be left-canonical, and let $P_0,\ldots,P_{m-1}$ be orthogonal
     projections on the bond space. If the adjoint transfer map satisfies
     $\E_A^\dagger(P_{k+1})=P_k$ for all $k$, with indices taken modulo $m$,
-    then $P_{k+1}A^i=A^iP_k$ for every physical letter $i$.
-    Whereas the compressed blocks of \cite[eq.~Auprop]{DeLasCuevas2017Irreducible}
-    use the source's forward indexing, the inverse cyclic indexing convention
-    of Definition~\ref{def:cyclic_sector_decomp} expresses the single-site
-    grading behind \cite[eq.~Aoffdiag]{DeLasCuevas2017Irreducible} as
-    $P_{k+1}A^i=A^iP_k$.
+    then for every $k$
+    \begin{tnmath}
+        \[ \tn{ P_{k+1} & A } = \tn{ A & P_k }. \]
+    \end{tnmath}
+    This is the single-site grading behind
+    \cite[eq.~Aoffdiag]{DeLasCuevas2017Irreducible}, where the compressed blocks of
+    \cite[eq.~Auprop]{DeLasCuevas2017Irreducible} have the forward indexing, in the
+    inverse indexing of Definition~\ref{def:cyclic_sector_decomp}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Put $K_i=(A^i)^\dagger$ and let $\Phi_K$ be the Kraus map of the family
-    $K$. Since $A$ is left-canonical, $\Phi_K$ is unital. The projection
-    identities and the shift relation give
-    \begin{align}
-        \Phi_K(P_{k+1}^\dagger P_{k+1})
-         & =
-        \Phi_K(P_{k+1})^\dagger\Phi_K(P_{k+1}),
-        \notag
-    \end{align}
+    Put $K_i=(A^i)^\dagger$. The Kraus map $\Phi_K=\E_A^\dagger$ is unital, and
+    \[ \Phi_K(P_{k+1}^\dagger P_{k+1})=\Phi_K(P_{k+1})^\dagger\Phi_K(P_{k+1}), \]
     because both sides are equal to $P_k$. The equality case in the
-    Kadison--Schwarz inequality therefore gives
-    $P_{k+1}K_i^\dagger=K_i^\dagger\Phi_K(P_{k+1})$. Substituting
-    $K_i^\dagger=A^i$ and $\Phi_K(P_{k+1})=P_k$ gives
+    Kadison--Schwarz inequality gives
+    $P_{k+1}K_i^\dagger=K_i^\dagger\Phi_K(P_{k+1})$, which is
     $P_{k+1}A^i=A^iP_k$.
 \end{proof}
 
@@ -145,16 +148,19 @@
     \leanok
     \uses{thm:offdiag_shift_adjoint_cyclic_shift}
     Under the hypotheses of Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift},
-    assume in addition that $\sum_{u=0}^{m-1} P_u=\Id$. In the inverse
-    cyclic indexing convention above (reparametrizing
-    \cite[eq.~Aoffdiag]{DeLasCuevas2017Irreducible}), every physical letter
-    then decomposes as $A^i=\sum_{u=0}^{m-1}P_{u+1}A^iP_u$.
+    assume in addition that $\sum_{u=0}^{m-1} P_u=\Id$. Then, as in
+    \cite[eq.~Aoffdiag]{DeLasCuevas2017Irreducible} with the inverse indexing,
+    \begin{tnmath}
+        \[ \tn{ A } = \sum_{u=0}^{m-1}\tn{ P_{u+1} & A & P_u }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Inserting $\sum_u P_u=\Id$ on the right of $A^i$ and applying
-    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift} together with
-    $P_u^2=P_u$ term by term yields $A^i=\sum_{u=0}^{m-1}P_{u+1}A^iP_u$.
+    Insert $\sum_uP_u=\Id$, write $P_u=P_uP_u$, and move one factor through the tensor by
+    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift}:
+    \begin{tnmath}
+        \[ \tn{ A } = \sum_u\tn{ A & P_u } = \sum_u\tn{ A & P_u & P_u } = \sum_u\tn{ P_{u+1} & A & P_u } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Word cyclic grading]
@@ -164,15 +170,13 @@
     \uses{thm:offdiag_shift_adjoint_cyclic_shift}
     Under the hypotheses of Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift},
     a word $w=i_1\cdots i_\ell$ satisfies $P_{k+\ell} A^w=A^w P_k$.
-    Thus the single-site grading accumulates one cyclic step for each letter of
-    the word.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the length of $w$,
-    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift} shifts the projector
-    past the first letter and the induction hypothesis shifts it past the
-    remaining word.
+    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift} moves the projection through one letter after the other:
+    \begin{tnmath}
+        \[ \tn{ P_{k+\ell} & A & \cdots & A } = \tn{ A & P_{k+\ell-1} & \cdots & A } = \cdots = \tn{ A & \cdots & A & P_k } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Corner-transition letters]
@@ -182,9 +186,10 @@
     \uses{def:periodic_tensor}
     Let $P_0,\ldots,P_{m-1}$ be cyclic sector projections for a tensor $A$.
     The one-site corner-transition letters of
-    \cite[Appendix~A]{DeLasCuevas2017Irreducible} are
-    $A_u^i=P_u A^i P_{u+1}$, with the index $u+1$ taken cyclically
-    modulo~$m$.
+    \cite[Appendix~A]{DeLasCuevas2017Irreducible} are, with indices modulo~$m$,
+    \begin{tnmath}
+        \[ \tn{ A_u } = \tn{ P_u & A & P_{u+1} }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Repeated corner products]
@@ -192,17 +197,13 @@
     \lean{MPSTensor.cornerProd}
     \leanok
     \uses{def:periodic_corner_letter}
-    For a word $\mathbf i=(i_1,\ldots,i_\ell)$, define
-    \begin{align}
-        F_u^{\mathbf i}
-         & =
-        A_u^{i_1}A_{u+1}^{i_2}\cdots A_{u+\ell-1}^{i_\ell}.
-        \notag
-    \end{align}
-    The empty word gives $F_u^\varnothing=P_u$, and a one-letter word gives
-    $F_u^{(i)}=A_u^i$. This is the notation of
-    \cite[Appendix~A]{DeLasCuevas2017Irreducible}; in the Case~3 contraction
-    the length is $\ell=mN_0$.
+    For a word $\mathbf i=(i_1,\ldots,i_\ell)$, let
+    \begin{tnmath}
+        \[ \tn{ F_u : up=\mathbf i } = \tn{ A_u : up=i_1 & A_{u+1} : up=i_2 & \cdots & A_{u+\ell-1} : up=i_\ell }, \]
+    \end{tnmath}
+    and $F_u^\varnothing=P_u$ for the empty word, as in
+    \cite[Appendix~A]{DeLasCuevas2017Irreducible}; the Case~3 contraction there has
+    length $\ell=mN_0$.
 \end{definition}
 
 \begin{lemma}[Concatenation of corner products]
@@ -211,19 +212,17 @@
     \leanok
     \uses{def:periodic_corner_product}
     If the sector maps $P_u$ are orthogonal projections, then for any two
-    words $\mathbf i$ and $\mathbf j$,
-    $F_u^{\mathbf i\mathbf j}
-        =F_u^{\mathbf i}F_{u+|\mathbf i|}^{\mathbf j}$, where indices are taken
-    cyclically modulo~$m$.
+    words $\mathbf i$ and $\mathbf j$, with indices modulo~$m$,
+    \begin{tnmath}
+        \[ \tn{ F_u : up=\mathbf i\mathbf j } = \tn{ F_u : up=\mathbf i & F_{u+|\mathbf i|} : up=\mathbf j }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:periodic_corner_product}
-    Induct on the word $\mathbf i$. For the empty word the identity is
-    $P_uF_u^{\mathbf j}=F_u^{\mathbf j}$, which follows from the idempotent
-    part of the orthogonal-projection hypothesis. For a nonempty word, remove
-    the first letter and apply the induction hypothesis at the next cyclic
-    sector.
+    This is the definition if both words are nonempty, and
+    $P_uF_u^{\mathbf j}=F_u^{\mathbf j}$ or $F_u^{\mathbf i}P_{u+|\mathbf i|}=F_u^{\mathbf i}$
+    if one is empty.
 \end{proof}
 
 \begin{lemma}[Repeated-block matrix identity]
@@ -233,28 +232,23 @@
     \uses{def:periodic_corner_product,lem:periodic_corner_product_append}
     Let $P_0,\ldots,P_{m-1}$ and $Q_0,\ldots,Q_{m-1}$ be orthogonal projections,
     and suppose the $m$-block product identity
-    \begin{align}
-        A_u^{i_1}\cdots A_{u+m-1}^{i_m}
-         & =
-        c_u\, B_{u+q}^{i_1}\cdots B_{u+q+m-1}^{i_m}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_u & A_{u+1} & \cdots & A_{u+m-1} } = c_u\,\tn{ B_{u+q} & B_{u+q+1} & \cdots & B_{u+q+m-1} } \]
+    \end{tnmath}
     holds for every base sector $u$ and every length-$m$ word. Then for every
     word $W$ of length $km$ with $k\ge1$,
     $F_u^{W}=c_u^{\,k} \widehat F_{u+q}^{W}$, where $\widehat F$ is the
-    repeated corner product built from $B$. Each of the $k$ successive
-    length-$m$ blocks is anchored at the same base sector $u$, because a full
-    cycle of unit shifts is trivial, $m\cdot 1=0$ in $\mathbb Z_m$; hence every
-    block contributes the same scalar $c_u$.
+    repeated corner product built from $B$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_corner_product_append}
-    Induct on $k$. The base case $k=1$ is the hypothesis. For the inductive
-    step split $W$ into its first length-$m$ block and the remaining length-$km$
-    word, apply the concatenation law, and use that the junction shift
-    $m\cdot 1=0$ returns to the base sector before applying the block identity
-    and the induction hypothesis.
+    The product $F_u^W$ consists of $k$ blocks of $m$ letters. As $m\cdot1=0$ in $\mathbb Z_m$, each begins at the same
+    sector~$u$, and the hypothesis replaces one after the other:
+    \begin{tnmath}
+        \[ \tn{ F_u & \cdots & F_u } = c_u\,\tn{ \widehat F_{u+q} & F_u & \cdots & F_u } = \cdots
+        = c_u^k\,\tn{ \widehat F_{u+q} & \cdots & \widehat F_{u+q} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Right-inverse contraction]
@@ -263,39 +257,23 @@
     \leanok
     \uses{def:periodic_corner_letter,def:periodic_corner_product}
     Suppose the coefficients $\Omega_{k+1}$ recover each inserted matrix $X_k$
-    from the repeated corner product $F_{k+1}$ over length-$L$ words:
-    $\sum_{\mathbf j}(\Omega_{k+1}(X_k))_{\mathbf j}\,F_{k+1}^{\mathbf j}=X_k$
-    (\cite[eq.~Omegauprop]{DeLasCuevas2017Irreducible} at $X_k$). Then for any
-    sector indices $\sigma$,
-    \begin{align}
-        \sum_{\boldsymbol\rho}
-        \left(\prod_k (\Omega_{k+1}(X_k))_{\rho_k}\right)
-        \prod_k A_k^{\sigma_k}\,F_{k+1}^{\rho_k}
-         & =
-        \prod_k A_k^{\sigma_k}\,X_k.
-        \notag
-    \end{align}
-    Summing the concatenated chain against these coefficients collapses each
-    repeated product $F_{k+1}$ to its inserted matrix $X_k$. The recovery is
-    needed only at the inserted matrices $X_k$, which in the Case-3 contraction
-    are the corner-supported tensors that $\Omega_{k+1}$ inverts.
+    from the repeated corner product $F_{k+1}$ over length-$L$ words
+    (\cite[eq.~Omegauprop]{DeLasCuevas2017Irreducible} at $X_k$),
+    \begin{tnmath}
+        \[ \tn{ \Omega_{k+1}(X_k) : state, yellow, down[heavy] \\ F_{k+1} } = \tn{ X_k }. \]
+    \end{tnmath}
+    Then for any sector indices $\sigma$,
+    \begin{tnmath}
+        \[ \tn{ & \Omega_1(X_0) : state, yellow, down[heavy] & & \Omega_2(X_1) : state, yellow, down[heavy] & \\
+            A_0 : up=\sigma_0 & F_1 & A_1 : up=\sigma_1 & F_2 & \cdots } = \tn{ A_0 : up=\sigma_0 & X_0 & A_1 : up=\sigma_1 & X_1 & \cdots }. \]
+    \end{tnmath}
+    In the Case-3 contraction the $X_k$ are the corner-supported matrices that
+    $\Omega_{k+1}$ inverts.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:periodic_corner_product}
-    Expand each
-    $A_k^{\sigma_k}X_k
-        =\sum_{\mathbf j}(\Omega_{k+1}(X_k))_{\mathbf j}
-        A_k^{\sigma_k}F_{k+1}^{\mathbf j}$ using the right inverse, apply the
-    noncommutative distributivity identity
-    \begin{align}
-        \prod_k\left(\sum_{\mathbf j} f_{k,\mathbf j}\right)
-         & =
-        \sum_{\boldsymbol\rho}\prod_k f_{k,\rho_k},
-        \notag
-    \end{align}
-    and pull the scalar coefficients
-    $\prod_k(\Omega_{k+1}(X_k))_{\rho_k}$ out of each ordered product.
+    Replace each pair of a coefficient tensor and a repeated product by its matrix.
 \end{proof}
 
 \begin{lemma}[Inverse cyclic reindexing to the off-diagonal convention]
@@ -304,17 +282,15 @@
     \leanok
     \uses{thm:offdiag_shift_adjoint_cyclic_shift}
     Let $A$ be left-canonical, $\sum_i A_i^\dagger A_i=1$, with orthogonal sector
-    projectors $P_k$ satisfying the adjoint shift $\mathcal E^*(P_{k+1})=P_k$,
-    which gives the inverse-indexed grading $P_{k+1}A^i=A^iP_k$. After the
-    inverse reindexing $P_k\mapsto P_{-k}$ the projectors satisfy the
+    projectors $P_k$ satisfying the adjoint shift $\mathcal E^*(P_{k+1})=P_k$.
+    After the inverse reindexing $P_k\mapsto P_{-k}$ the projectors satisfy the
     off-diagonal convention $P_{-k}A^i=A^iP_{-(k+1)}$ of
-    \cite[eq.~Auprop]{DeLasCuevas2017Irreducible}, under which the
-    corner-transition products are nonzero.
+    \cite[eq.~Auprop]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating the grading $P_{u+1}A^i=A^iP_u$ at the sector $u=-(k+1)$ and
-    simplifying the cyclic index yields $P_{-k}A^i=A^iP_{-(k+1)}$.
+    Take $u=-(k+1)$ in the grading $P_{u+1}A^i=A^iP_u$ of
+    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift}.
 \end{proof}
 
 \begin{lemma}[Telescoping of a corner product]
@@ -323,23 +299,20 @@
     \leanok
     \uses{def:periodic_corner_product}
     Under the off-diagonal convention $P_kA^i=A^iP_{k+1}$, with the $P_k$
-    orthogonal projections, the repeated corner-transition product collapses
-    through its intermediate projectors:
-    \begin{align}
-        F_u^{\mathbf i}
-         & =
-        P_u\,A^{\mathbf i}\,P_{u+|\mathbf i|},
-        \notag
-    \end{align}
-    where $A^{\mathbf i}$ is the ordinary word product and the right projector
-    records the accumulated sector offset.
+    orthogonal projections, the repeated corner product is the ordinary word product
+    between two projectors:
+    \begin{tnmath}
+        \[ \tn{ F_u : up=\mathbf i } = \tn{ P_u & A : up[heavy]=\mathbf i & P_{u+|\mathbf i|} }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:periodic_corner_product}
-    Induct on the word. The head junction $P_uA^iP_{u+1}=P_uA^i$ collapses by
-    the shift and idempotency; the induction hypothesis handles the tail, and
-    the accumulated offset realigns.
+    By the shift and idempotency, $P_uA^iP_{u+1}=P_uA^i$, and the projections between the letters go to the right one after
+    the other:
+    \begin{tnmath}
+        \[ \tn{ P_u & A & P_{u+1} & A & P_{u+2} & \cdots & A & P_{u+\ell} } = \tn{ P_u & A & A & \cdots & A & P_{u+\ell} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Blocked letter as a diagonal corner]
@@ -351,15 +324,15 @@
     orthogonal projections, the corner-transition product of a single blocked
     letter is the diagonal blocked corner of
     \cite[eq.~Cu]{DeLasCuevas2017Irreducible}:
-    $F_u^{(I)}=P_u\,(A^{[m]})^I\,P_u$.
-    Combined with the corner-isomorphism letter identity, this exhibits the
-    compressed sector letter as a corner-transition product.
+    \begin{tnmath}
+        \[ \tn{ A_u & A_{u+1} & \cdots & A_{u+m-1} } = \tn{ P_u & A^{[m]} : up[heavy] & P_u }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_cornerprod_telescope}
-    A blocked letter is a word of length exactly $m$; the accumulated offset
-    $m\cdot1=0$ vanishes, so the telescoping gives the diagonal corner.
+    A blocked letter is a word of length $m$; in
+    Lemma~\ref{lem:periodic_cornerprod_telescope} the offset is $m\cdot1=0$.
 \end{proof}
 
 \begin{definition}[Flattening bijection on word indices]
@@ -384,9 +357,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The decoding bijection identifies a word-indexing function with its ordered
-    list of letters, and the iterated blocking bijection concatenates the
-    decoded length-$m$ blocks in order.
+    Both concatenate the decoded length-$m$ blocks in order.
 \end{proof}
 
 \begin{lemma}[Corner product of a flattened word]
@@ -400,30 +371,19 @@
     nonempty blocked word $W$ with flattening $\widehat W$, reading
     \cite[eq.~Fu]{DeLasCuevas2017Irreducible} through $\varphi_k$ identifies
     the corner-transition product with the corner image of the word evaluation:
-    \begin{align}
-        F_k^{\widehat W}
-         & =
-        \varphi_k(\bar A_k^{\,W}).
-        \notag
-    \end{align}
+    $F_k^{\widehat W}=\varphi_k(\bar A_k^{\,W})$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_cornerprod_blockdiag}
-    Induct on $W$. The head blocked letter collapses by the blocked-letter
-    diagonal corner to $\varphi_k(\bar A_k^I)$, and multiplicativity of
-    $\varphi$ combines the letters:
-    \begin{align}
+    By Lemma~\ref{lem:periodic_cornerprod_blockdiag} each blocked letter gives
+    $\varphi_k(\bar A_k^I)$, and $\varphi_k$ is multiplicative:
+    \[
         F_k^{\widehat W}
-         & =
-        \prod_{I\in W}\varphi_k(\bar A_k^I)
-        =
-        \varphi_k\left(\prod_{I\in W}\bar A_k^I\right)
-        =
-        \varphi_k(\bar A_k^{\,W}).
-        \notag
-    \end{align}
-    The empty word is excluded so the induction stays inside the corner.
+        =\prod_{I\in W}\varphi_k(\bar A_k^I)
+        =\varphi_k\left(\prod_{I\in W}\bar A_k^I\right)
+        =\varphi_k(\bar A_k^{\,W}).
+    \]
 \end{proof}
 
 \begin{lemma}[Ambient corner right inverse from the sector right inverse]
@@ -431,37 +391,29 @@
     \lean{MPSTensor.exists_ambientCornerRightInverse_of_sectorRightInverse}
     \leanok
     \uses{lem:periodic_cornerprod_flatten,lem:periodic_block_flatten_word_compat}
-    From a sector right inverse $\Omega$ recovering every sector word product
+    Keep the projections $P_k$ and the corner isomorphisms $\varphi_k$ of
+    Lemma~\ref{lem:periodic_cornerprod_flatten}. From a linear sector right
+    inverse $\Omega$ recovering every sector word product
     $\bar A_k^{\,W}$ over blocked words $W\in[d^m]^L$ with $L>0$
     (\cite[eq.~Omegauprop]{DeLasCuevas2017Irreducible}) one obtains an ambient
     corner right inverse $\hat\Omega$ over single-site words of length $mL$.
     For every corner-supported $Y$, that is, $P_kYP_k=Y$,
-    \begin{align}
-        \sum_{\mathbf j\in[d]^{mL}}
-        (\hat\Omega_k(Y))_{\mathbf j}\,F_k^{\mathbf j}
-         & =
-        Y.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \hat\Omega_k(Y) : state, yellow, down[heavy] \\ F_k } = \tn{ Y } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_cornerprod_flatten,lem:periodic_block_flatten_word_compat}
     Set $\hat\Omega_k(Y)=\Omega_k(\varphi_k^{-1}(Y))$ for corner-supported $Y$.
-    Applying $\varphi_k$ to the sector recovery and using the corner product of a
-    flattened word,
-    \begin{align}
+    Applying $\varphi_k$ to the sector recovery and using
+    Lemma~\ref{lem:periodic_cornerprod_flatten},
+    \[
         \sum_{W}(\hat\Omega_k(Y))_{\widehat W}\,F_k^{\widehat W}
-         & =
-        \varphi_k\Bigl(        \sum_{W}(\Omega_k(\varphi_k^{-1}(Y)))_{W}
-        \bar A_k^{\,W}
-        \Bigr)
-        =
-        \varphi_k(\varphi_k^{-1}(Y))
-        =
-        Y.
-        \notag
-    \end{align}
+        =\varphi_k\Bigl(\sum_{W}(\Omega_k(\varphi_k^{-1}(Y)))_{W}\,\bar A_k^{\,W}\Bigr)
+        =\varphi_k(\varphi_k^{-1}(Y))
+        =Y.
+    \]
 \end{proof}
 
 \begin{lemma}[Sector contraction]
@@ -469,23 +421,22 @@
     \lean{MPSTensor.exists_cornerProd_contraction_of_sectorRightInverse}
     \leanok
     \uses{lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction}
-    Feeding the ambient corner right inverse into the right-inverse contraction
-    yields the contracted product-tensor identity
-    \cite[eq.~resultprop]{DeLasCuevas2017Irreducible}. For corner-supported
-    inserted matrices $X_k$,
-    \begin{align}
-        \sum_{\boldsymbol\rho}
-        \left(\prod_k(\hat\Omega_{k+1}(X_k))_{\rho_k}\right)
-        \prod_k A_k^{\sigma_k}F_{k+1}^{\rho_k}
-         & =
-        \prod_k A_k^{\sigma_k}X_k.
-        \notag
-    \end{align}
+    Take the projections
+    $P_k$, the corner isomorphisms $\varphi_k$ of
+    Lemma~\ref{lem:periodic_cornerprod_flatten} and a linear sector right
+    inverse. The maps
+    $\hat\Omega_k$ do not depend on the letters $\sigma_k$ or on the inserted
+    matrices. For all $\sigma_k$ and all $X_k$ with
+    $P_{k+1}X_kP_{k+1}=X_k$, the contracted product-tensor identity
+    \cite[eq.~resultprop]{DeLasCuevas2017Irreducible} holds:
+    \begin{tnmath}
+        \[ \tn{ & \hat\Omega_1(X_0) : state, yellow, down[heavy] & & \hat\Omega_2(X_1) : state, yellow, down[heavy] & \\
+            A_0 : up=\sigma_0 & F_1 & A_1 : up=\sigma_1 & F_2 & \cdots } = \tn{ A_0 : up=\sigma_0 & X_0 & A_1 : up=\sigma_1 & X_1 & \cdots }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction}
-    Substituting the ambient corner right inverse $\hat\Omega_{k+1}$ for the
-    abstract right inverse in the right-inverse contraction yields the
-    displayed identity.
+    Use the inverse of Lemma~\ref{lem:periodic_ambient_corner_inverse} in
+    Lemma~\ref{lem:periodic_corner_contraction}.
 \end{proof}

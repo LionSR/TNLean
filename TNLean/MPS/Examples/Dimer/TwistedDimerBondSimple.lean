@@ -6,16 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
-public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Simplicity of the exact mixed-Bell bond factor
@@ -64,24 +61,11 @@ namespace MPOTensor.TwistedDimer
 
 /-- The letters span every matrix unit of the auxiliary algebra. -/
 theorem sigmaDimer_isInjective : Kraus.IsInjective sigmaDimer := by
-  unfold Kraus.IsInjective
-  apply Submodule.eq_top_of_forall_single_mem
-  intro p q
+  refine MPSTensor.isInjective_of_letter_eq_smul_single fun p q => ?_
   obtain ⟨⟨p₁, p₂⟩, rfl⟩ := bondSiteEquiv.surjective p
   obtain ⟨⟨q₁, q₂⟩, rfl⟩ := bondSiteEquiv.surjective q
-  let v : Fin 4 × Fin 4 := (bondSiteEquiv (p₁, q₁), bondSiteEquiv (p₂, q₂))
-  have hv : sigmaDimer v =
-      (Cmat 0 p₁ p₂ : ℂ) •
-        Matrix.single (bondSiteEquiv (p₁, p₂)) (bondSiteEquiv (q₁, q₂)) 1 := by
-    simp [v, sigmaDimer, Matrix.smul_single]
-  have hc : (Cmat 0 p₁ p₂ : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.2 (Cmat_ne_zero 0 p₁ p₂)
-  have hmem : sigmaDimer v ∈ Submodule.span ℂ (Set.range sigmaDimer) :=
-    Submodule.subset_span ⟨v, rfl⟩
-  rw [hv] at hmem
-  have hscaled := (Submodule.span ℂ (Set.range sigmaDimer)).smul_mem
-    (Cmat 0 p₁ p₂ : ℂ)⁻¹ hmem
-  simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using hscaled
+  exact ⟨(bondSiteEquiv (p₁, q₁), bondSiteEquiv (p₂, q₂)), Cmat 0 p₁ p₂,
+    Complex.ofReal_ne_zero.2 (Cmat_ne_zero 0 p₁ p₂), by simp [sigmaDimer, Matrix.smul_single]⟩
 
 /-- The adjoint-square sum fixes the one-block normalization. -/
 theorem sigmaDimer_sum_conjTranspose_mul :
@@ -130,7 +114,7 @@ lemma sigmaDimerBasis_isLeftCanonical : MPTensor.IsLeftCanonical sigmaDimerBasis
   have hc : star sigmaDimerNormalizingScalar * sigmaDimerNormalizingScalar *
       (25 / 32 : ℂ) = 1 := by
     simp only [sigmaDimerNormalizingScalar, star_mul, star_div₀, star_ofNat,
-      Complex.star_invSqrtTwo]
+      Complex.star_invSqrt]
     calc
       Complex.invSqrtTwo * (8 / 5) * (8 / 5 * Complex.invSqrtTwo) * (25 / 32 : ℂ) =
           (8 / 5 * (8 / 5) * (25 / 32 : ℂ)) *

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Transitivity of the corner extension across nested regions
@@ -265,7 +264,7 @@ omit [Fintype V] in
 over `B₁` against the product over `B₂`, each sub-block reading the physical leg `σ` restricted to
 it.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex` (the vertex product over a region splits along a partition);
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3. -/
 theorem regionProd_split {B B₁ B₂ : Finset V} (hdisj : Disjoint B₁ B₂)

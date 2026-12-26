@@ -9,7 +9,8 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTempla
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
 
 /-!
 # Templates for remembered birth regions
@@ -133,10 +134,7 @@ theorem repairStage_birth_templates_of_le (Ctpl : ℝ) (hCtpl : 1 ≤ Ctpl) (D�
         have hpos : (0 : ℝ) < 2 ^ k.val := by positivity
         have hmargin : 2 * (primaryScannerScale CP k.val : ℝ) ^
             (Exponents.beta : ℝ) < (C : ℝ) * 2 ^ k.val := by nlinarith only [hbeta, hC', hpos]
-        have hdist : dist (integerPoint y) (integerPoint v) =
-            ((ManyBody.supDist y v : ℤ) : ℝ) := by
-          simp [integerPoint, Prod.dist_eq, Real.dist_eq, ManyBody.natCast_supDist]
-        rw [hdist] at hd
+        rw [dist_integerPoint_eq] at hd
         exact hmargin.trans_le hd
     · have hrank : repairStageBirthRank o Λ A C k₀ hC h₀ Sstar 0
           (Sum.inr (Sum.inr B)) = 1 := rfl
@@ -174,44 +172,5 @@ theorem repairStage_birth_templates_of_le (Ctpl : ℝ) (hCtpl : 1 ≤ Ctpl) (D�
         hKD o Λ A k₀ hC h₀ hKD₀ N (Sum.inr q) q.2.1.val hparent
       exact ⟨s₀, T, hs₀, hpoints,
         hcut T (fun t ht ↦ (hpoints t).mp ht) hs₀.le le_rfl⟩
-
-/-- Uniform templates for the full ambient lattice samples of actual remembered
-birth regions. The primary and belt coefficients are chosen before the endpoint
-constant and all geometric data. At every generation the primitive size is the
-remembered characteristic length for primaries and initial belts, and twice
-that length for replacements. Both endpoint clearances hold after uniform
-stopping-scale and lower-layer choices. The primary part of the lower-layer
-choice is the explicit layer `primaryScaleLimitThreshold C_P (1 / 4)`; all
-constants are explicit in `repairStage_birth_templates_of_le`.
-
-Auxiliary to area-law Section 11, `10-geometry.tex`, lines 709–750, with the
-replacement instructions of lines 393–417 and retention of lines 565–568.
-Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
--/
-theorem exists_uniform_repairStage_birth_templates (Ctpl : ℝ) (hCtpl : 1 ≤ Ctpl) :
-    ∃ CP CB : ℝ, 1 ≤ CP ∧ 0 < CB ∧
-      ∀ D₀ : ℝ, ∃ T₀ : ℝ, 1 ≤ T₀ ∧
-        ∀ Sstar : ℝ, T₀ ≤ Sstar →
-          ∀ C : ℕ, 4 * D₀ < (C : ℝ) → ∃ K : ℕ,
-            ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-              (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-                ∀ N : ℕ,
-                  let D := repairStage o Λ A C k₀ hC h₀ Sstar N
-                  ∀ x : D.regionIndex, x ≠ D.dummy →
-                    ∀ w : ℤ × ℤ, integerPoint w ∈ D.birth x →
-                      let rank := repairStageBirthRank o Λ A C k₀ hC h₀ Sstar N x
-                      let u := repairStageCharacteristicLength o Λ A C k₀ hC h₀ Sstar N x
-                      let n : ℕ := if rank = 0 then
-                        ⌈CP * u ^ (1 + 2 * (Exponents.geometryDelta : ℝ))⌉₊ else ⌈CB * u⌉₊
-                      ∃ s₀ : ℕ, ∃ T : Template Ctpl n s₀,
-                        (s₀ : ℝ) = (if rank ≤ 1 then u else 2 * u) ∧
-                          (∀ y : ℤ × ℤ, y ∈ T.points ↔ integerPoint y ∈ D.birth x) ∧
-                          T.IsSeparated D₀ (boundaryEndpoints Λ A) ∧
-                          ∀ y ∈ T.points, ∀ z ∈ boundaryEndpoints Λ A,
-                            2 * (n : ℝ) ^ (Exponents.beta : ℝ) <
-                              ((ManyBody.supDist y z : ℤ) : ℝ) :=
-  ⟨_, _, one_le_primaryScannerConstant Ctpl, beltScannerConstant_pos hCtpl, fun D₀ ↦
-    ⟨_, one_le_repairMarginThreshold _, fun _ hS C hWidth ↦
-      ⟨_, repairStage_birth_templates_of_le Ctpl hCtpl D₀ hS C hWidth⟩⟩⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

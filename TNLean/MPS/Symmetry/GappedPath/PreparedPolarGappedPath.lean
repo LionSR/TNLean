@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Kraus.Transfer
 
 /-!
 # Preparing the symmetric polar path from an injective tensor
@@ -42,30 +47,41 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-/-- Every injective tensor has a unital representative with the same
+/-- Every normal tensor has a unital representative with the same
 canonical parent interactions, obtained by nonzero rescaling and virtual
-gauge. Source: arXiv:1010.3732, Section II.C, standard form before the
-symmetry-preserving polar decomposition; arXiv:quant-ph/0608197,
-Theorem `Th:TIcanonical`, proof lines 765--770. -/
-theorem exists_unital_parent_representative_of_isInjective
-    {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsInjective A) :
+gauge. Source: arXiv:quant-ph/0608197, Theorem `Th:TIcanonical`, proof lines
+765--770. -/
+theorem exists_unital_parent_representative_of_isNormal
+    {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
     ∃ (B : MPSTensor d D) (c : ℂ), c ≠ 0 ∧ GaugeEquiv (c • A) B ∧
-      Kraus.IsInjective B ∧ Kraus.mapLM B 1 = 1 ∧
+      Kraus.IsNormal B ∧ Kraus.mapLM B 1 = 1 ∧
       ∀ L, parentInteraction A L = parentInteraction B L := by
-  have hIrr := Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
-    (Kraus.injective_implies_irreducibleCP A hA)
   obtain ⟨B, r, _, _, hr, _, hSum, hGauge⟩ := exists_unital_data_of_irreducible
-    A hIrr (exists_apply_ne_zero_of_isNormal hA.isNormal)
+    A (isIrreducibleFamily_of_isNormal A hA) (exists_apply_ne_zero_of_isNormal hA)
   let c : ℂ := (↑((Real.sqrt r)⁻¹) : ℂ)
   have hc : c ≠ 0 := by
     dsimp only [c]
     exact_mod_cast inv_ne_zero (Real.sqrt_ne_zero'.mpr hr)
-  refine ⟨B, c, hc, hGauge, isInjective_of_gaugeEquiv (hA.smul hc) hGauge, ?_, ?_⟩
+  refine ⟨B, c, hc, hGauge, isNormal_of_gaugeEquiv ((isNormal_smul_iff hc A).mpr hA) hGauge,
+    ?_, ?_⟩
   · simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hSum
   · intro L
     apply parentInteraction_eq_of_groundSpace_eq
     rw [← groundSpace_smul_eq A c hc L]
     exact hGauge.groundSpace_eq L
+
+/-- Every injective tensor has an injective unital representative with the same
+canonical parent interactions, obtained by nonzero rescaling and virtual
+gauge. Source: arXiv:1010.3732, Section II.C, standard form before the
+symmetry-preserving polar decomposition. -/
+theorem exists_unital_parent_representative_of_isInjective
+    {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsInjective A) :
+    ∃ (B : MPSTensor d D) (c : ℂ), c ≠ 0 ∧ GaugeEquiv (c • A) B ∧
+      Kraus.IsInjective B ∧ Kraus.mapLM B 1 = 1 ∧
+      ∀ L, parentInteraction A L = parentInteraction B L := by
+  obtain ⟨B, c, hc, hGauge, -, hB, hpar⟩ :=
+    exists_unital_parent_representative_of_isNormal A hA.isNormal
+  exact ⟨B, c, hc, hGauge, isInjective_of_gaugeEquiv (hA.smul hc) hGauge, hB, hpar⟩
 
 /-- An unital injective tensor with on-site symmetry has a unitary virtual
 covariance for every symmetry element. No virtual matrices are assumed.
@@ -79,9 +95,9 @@ theorem exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
     ∃ X : G → Matrix.unitaryGroup (Fin D) ℂ, ∀ g,
       rotatePhysical (U g) A = fun i => (X g : Matrix (Fin D) (Fin D) ℂ) * A i *
         (X g : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
-  have hGauge := gaugeEquiv_twistedTensor_of_injective A hA _ hSym
-  choose X hX using fun g => exists_unitary_covariance_of_isInjective_unital
-    hA hNorm (U g) (SetLike.coe_mem _) (hGauge g)
+  have hGauge := gaugeEquiv_twistedTensor_of_isNormal hA.isNormal hSym
+  choose X hX using fun g => exists_unitary_covariance_of_isIrreducibleMap_unital
+    (Kraus.injective_implies_irreducibleCP A hA) hNorm (U g) (SetLike.coe_mem _) (hGauge g)
   exact ⟨X, hX⟩
 
 /-- The canonical parent of any on-site symmetric injective tensor is joined

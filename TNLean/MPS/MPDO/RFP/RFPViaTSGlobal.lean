@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Algebra.Kronecker.TensorMap
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
 
 /-!
 # Global action of the MPDO renormalization maps
@@ -24,7 +23,7 @@ Appendix C, lines 1333--1341.
 
 The argument uses the data-processing inequality for local channels of
 `QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing` and is completed by
-`MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero`. See
+`MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero`. See
 `docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`.
 
 ## Main definitions
@@ -260,6 +259,17 @@ theorem exists_global_renormalization_maps (M : MPOTensor d D)
   exact ⟨S, T, hS, hT, coarsenFirstTwoSites_physCloseN M S hSclose,
     refineFirstSite_physCloseN M T hTclose⟩
 
+/-- The trace of the periodic operator of a renormalization fixed point is the same at every
+positive length: the refinement channel preserves the trace.
+
+Source: arXiv:1606.00608, Definition 4.1, lines 657--660, and Proposition `propsimple`,
+lines 1333--1340. -/
+theorem IsRFPViaTS.trace_mpo_eq {M : MPOTensor d D} (hRFP : IsRFPViaTS M) {N : ℕ} (hN : 0 < N) :
+    Matrix.trace (mpo M N) = Matrix.trace (mpo M 1) := by
+  rw [trace_mpo_eq_trace_physTraceTransfer_pow, trace_mpo_eq_trace_physTraceTransfer_pow, pow_one,
+    IsIdempotentElem.pow_eq (isIdempotentElem_iff.mpr (physTraceTransfer_sq_of_isRFPViaTS M hRFP))
+      hN.ne']
+
 /-- A nonzero MPDO tensor in canonical form satisfying Definition 4.1 has nonzero trace at every
 positive chain length.
 
@@ -286,12 +296,8 @@ theorem IsRFPViaTS.trace_mpo_ne_zero {M : MPOTensor d D} (hRFP : IsRFPViaTS M)
     rw [Finset.sum_comm, ← (Fin.consEquiv fun _ : Fin (L + 1) ↦ Fin d).sum_comp,
       Fintype.sum_prod_type]
     rfl
-  have hLoopIdempotent : IsIdempotentElem (physTraceTransfer M) :=
-    isIdempotentElem_iff.mpr (physTraceTransfer_sq_of_isRFPViaTS M hRFP)
   intro N hN
-  rw [trace_mpo_eq_trace_physTraceTransfer_pow, hLoopIdempotent.pow_eq hN.ne']
-  rwa [trace_mpo_eq_trace_physTraceTransfer_pow,
-    hLoopIdempotent.pow_eq (Nat.succ_ne_zero L)] at hSeedTrace
+  rwa [hRFP.trace_mpo_eq hN, ← hRFP.trace_mpo_eq L.succ_pos]
 
 end MPOTensor
 

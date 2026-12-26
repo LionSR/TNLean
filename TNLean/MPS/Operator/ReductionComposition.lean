@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Composition of rectangular reductions
@@ -487,6 +492,27 @@ theorem of_intertwine {B' : MPTensor α (Fin D')} {P : Matrix (Fin D') (Fin D) �
   refine ⟨N, fun w hw ↦ ?_⟩
   rw [Matrix.mul_assoc, hQ, ← Matrix.mul_assoc, h w hw, Matrix.smul_mul, Matrix.mul_assoc,
     ← hQ, Matrix.mul_assoc]
+
+/-- Dressed proportionality becomes an identity of matrices after composition with an exact
+intertwiner from a normal tensor: the long words of the normal tensor span all matrices. -/
+theorem mul_eq_smul_mul {n : ℕ} {A : MPTensor α (Fin n)} {W : Matrix (Fin D) (Fin n) ℂ}
+    (h : IsDressedProportional B X Y z) (hA : Kraus.IsNormal A)
+    (hW : ∀ w, Kraus.evalWord B w * W = W * Kraus.evalWord A w) : X * W = z • (Y * W) := by
+  obtain ⟨N, h⟩ := h
+  obtain ⟨L, hL, hInj⟩ := hA
+  have hSpan : Kraus.wordSpan A (max N L) = ⊤ :=
+    Kraus.isNBlkInjective_of_le hL hInj (le_max_right N L)
+  have hall : ∀ M ∈ Kraus.wordSpan A (max N L), X * W * M = z • (Y * W) * M := by
+    intro M hM
+    induction hM using Submodule.span_induction with
+    | mem _ hM =>
+      obtain ⟨σ, rfl⟩ := hM
+      rw [Matrix.mul_assoc, ← hW, ← Matrix.mul_assoc, h _ (by simp), Matrix.smul_mul,
+        Matrix.mul_assoc, hW, ← Matrix.mul_assoc, Matrix.smul_mul]
+    | zero => simp
+    | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add, h₁, h₂, Matrix.mul_add]
+    | smul _ _ _ h₁ => rw [Matrix.mul_smul, h₁, Matrix.mul_smul]
+  simpa only [Matrix.mul_one] using hall 1 (hSpan ▸ Submodule.mem_top)
 
 /-- **Pulling a dressed proportionality back along a reduction.** If `(V, W)`
 reduces `B` onto `A` with equal positive-length matrix product vectors, and

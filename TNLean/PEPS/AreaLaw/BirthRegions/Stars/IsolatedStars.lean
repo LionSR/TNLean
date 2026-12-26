@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-public import Mathlib.Analysis.Convex.Combination
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated radial stars
@@ -207,54 +207,5 @@ theorem repairCurrentFanTriangle_inter_closedBall (v : ℝ × ℝ) {ρ ρ' : ℝ
     · rw [dist_eq_norm, add_sub_cancel_left, smul_smul, norm_smul, hny, mul_one,
         Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hρ'.le hu.1)]
       nlinarith [hu.1, hu.2]
-
-/-- An isolated star remains an isolated star after shrinking its half-side.
-Auxiliary to area-law Section 11, `geometry:initial-stars`, lines 332–349, and
-`geometry:repair-induction`, lines 471–494. -/
-theorem IsIsolatedStar.mono {ι : Type*} {R : ι → Set (ℝ × ℝ)} {ξ : ι → Fin 2}
-    {v : ℝ × ℝ} {ρ ρ' : ℝ} (h : IsIsolatedStar R ξ v ρ) (hρ' : 0 < ρ')
-    (hρ : ρ' ≤ ρ) : IsIsolatedStar R ξ v ρ' := by
-  obtain ⟨σ, hsub, hdecomp, hfront, hcolor, hnone⟩ := h
-  have hball : Metric.closedBall v ρ' ⊆ Metric.closedBall v ρ :=
-    Metric.closedBall_subset_closedBall hρ
-  have htri (s : RepairFanSlot) :
-      repairCurrentFanTriangle v ρ' s ⊆ repairCurrentFanTriangle v ρ s := by
-    rw [← repairCurrentFanTriangle_inter_closedBall v hρ' hρ s]
-    exact Set.inter_subset_left
-  refine ⟨σ, fun s ↦ (interior_mono (htri s)).trans (hsub s), fun i ↦ ?_,
-    fun x hx ↦ hfront x (hball hx), hcolor, fun hn ↦ ?_⟩
-  · rw [← Set.inter_eq_right.mpr hball, ← Set.inter_assoc, hdecomp i,
-      Set.iUnion_inter]
-    exact Set.iUnion_congr fun s ↦
-      repairCurrentFanTriangle_inter_closedBall v hρ' hρ s.val
-  · obtain ⟨i, hi⟩ := hnone hn
-    exact ⟨i, hball.trans hi⟩
-
-/-- Isolated stars persist for a smaller positive constant, provided that every
-mark scale is positive.
-Auxiliary to area-law Section 11, `geometry:initial-stars`, lines 332–349, and
-`geometry:repair-induction`, lines 471–494. -/
-theorem RepairStage.HasIsolatedStars.mono {D : RepairStage} {a₀ a₀' : ℝ}
-    (h : D.HasIsolatedStars a₀) (hpos : ∀ p, 0 < D.scale p) (ha₀' : 0 < a₀')
-    (ha₀ : a₀' ≤ a₀) : D.HasIsolatedStars a₀' := by
-  refine ⟨fun p q hpq ↦ ?_, fun p ↦ (h.2 p).mono (mul_pos ha₀' (hpos p))
-    (mul_le_mul_of_nonneg_right ha₀ (hpos p).le)⟩
-  have hmax : 0 ≤ max (D.scale p) (D.scale q) := (hpos p).le.trans (le_max_left _ _)
-  exact (mul_le_mul_of_nonneg_right ha₀ hmax).trans (h.1 p q hpq)
-
-/-- The conclusion of the initial-star lemma for the actual initial stage: one
-positive constant `a₀`, independent of the domain, cut, origin and layer, such
-that for each width factor `C` the initial stage has isolated stars with
-constant `a₀` for every sufficiently large lower scale `k₀`.
-
-This is the specialization of the source lemma to the belt residues chosen
-jointly in `initialRepairStage`, in the form used by the repair induction. The
-source lemma quantifies over all admissible residues; its statement for
-arbitrary residues is proved separately for the initial mark family.
-Source: area-law Section 11, `geometry:initial-stars`, lines 332–349. -/
-def InitialIsolatedStarsStatement : Prop :=
-  ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ C : ℕ, ∃ K : ℕ, ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ))
-    (A : Finset ↥Λ) (k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-      (initialRepairStage o Λ A C k₀ hC h₀).HasIsolatedStars a₀
 
 end TNLean.PEPS.AreaLaw.Geometry

@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
 
 /-!
 # Extracted labels obey the constraints on every uncut edge

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Overlaps after the partial isometry, and the final estimate of Lemma 1'(ii)
@@ -28,7 +29,11 @@ with the norm of the target. The error bound itself is
   `V^{⊗M}`.
 * `MPSTensor.inv_mul_norm_le_norm_of_sum_norm_sq_le_one` — normalizing a vector of norm at most
   one does not decrease an overlap.
-* `MPSTensor.one_sub_norm_div_le_of_norm_sub_le` — the error from the overlap and the norm.
+* `MPSTensor.one_sub_norm_div_le_of_norm_sub_le`, `MPSTensor.one_sub_norm_inner_normalized_le` —
+  the error from the overlap and the norm.
+* `MPSTensor.norm_sum_star_mul_sum_div_sub_one_le` — the overlap of superposed blocks from the
+  overlaps of the blocks.
+* `MPSTensor.exists_le_mul_exp_of_long_blocks` — a bound for long blocks extends to all lengths.
 
 ## References
 
@@ -146,5 +151,73 @@ theorem one_sub_norm_div_le_of_norm_sub_le {S : ℂ} {t δ η : ℝ} (ht : 0 ≤
     nlinarith only [hδ, ht2, hS',
       mul_le_mul_of_nonneg_right hwle (by linarith : (0 : ℝ) ≤ 1 - δ - η)]
   linarith
+
+open scoped InnerProductSpace in
+/-- If the overlap of `Ω` with `v` and the norm of `v`, both divided by `s > 0`, satisfy
+`|⟨Ω|v⟩/s - 1| ≤ δ` and `|(‖v‖/s)² - 1| ≤ η`, then `1 - |⟨Ω| v/‖v‖⟩| ≤ δ + η`. -/
+theorem one_sub_norm_inner_normalized_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (Ω v : E) {s δ η : ℝ} (hs : 0 < s) (hS : ‖⟪Ω, v⟫_ℂ / (s : ℂ) - 1‖ ≤ δ)
+    (hT : |(‖v‖ / s) ^ 2 - 1| ≤ η) : 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ δ + η := by
+  have h := one_sub_norm_div_le_of_norm_sub_le (by positivity) hS hT
+  rwa [norm_div, Complex.norm_real, Real.norm_of_nonneg hs.le, div_div_div_cancel_right₀ hs.ne',
+    div_eq_inv_mul, ← norm_norm v, ← Complex.norm_real, ← norm_inv, ← norm_mul,
+    ← inner_smul_right] at h
+
+/-- A coordinate is bounded by the Euclidean norm. -/
+theorem norm_le_sqrt_sum_norm_sq {b : ℕ} (β : Fin b → ℂ) (j : Fin b) :
+    ‖β j‖ ≤ Real.sqrt (∑ l, ‖β l‖ ^ 2) :=
+  Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun j => ‖β j‖ ^ 2)
+    (fun _ _ => by positivity) (Finset.mem_univ j))
+
+/-- The quadratic form `∑_{j,j'} conj(βⱼ) β_{j'} w_{jj'}` of a matrix `w`, divided by `∑ⱼ |βⱼ|²`,
+differs from one by at most `∑_{j,j'} |w_{jj'} - δ_{jj'}|`. -/
+theorem norm_sum_star_mul_sum_div_sub_one_le {b : ℕ} {β : Fin b → ℂ} {w : Fin b → Fin b → ℂ}
+    {bb : ℝ} (hbb : 0 < bb) (hbb_eq : bb = ∑ l, ‖β l‖ ^ 2) :
+    ‖(∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1‖ ≤
+      ∑ p : Fin b × Fin b, ‖w p.fst p.snd - (if p.fst = p.snd then 1 else 0)‖ := by
+  have hbbC : (bb : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hbb.ne'
+  have hrw : (∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1 =
+      (∑ p : Fin b × Fin b, star (β p.fst) * β p.snd *
+        (w p.fst p.snd - (if p.fst = p.snd then 1 else 0))) / (bb : ℂ) := by
+    rw [eq_div_iff hbbC, sub_mul, div_mul_cancel₀ _ hbbC, one_mul]
+    simp only [hbb_eq, Complex.ofReal_sum, Fintype.sum_prod_type, mul_sub,
+      Finset.sum_sub_distrib, Finset.mul_sum, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    congr 1
+    · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => by ring
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Complex.star_def, Complex.conj_mul']; push_cast; ring
+  rw [hrw, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hbb, div_le_iff₀ hbb]
+  refine (norm_sum_le _ _).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun p _ => ?_
+  rw [norm_mul, norm_mul, norm_star, mul_comm _ bb]
+  gcongr
+  calc ‖β p.fst‖ * ‖β p.snd‖ ≤ Real.sqrt bb * Real.sqrt bb := by
+        gcongr
+        · exact hbb_eq ▸ norm_le_sqrt_sum_norm_sq β p.fst
+        · exact hbb_eq ▸ norm_le_sqrt_sum_norm_sq β p.snd
+    _ = bb := Real.mul_self_sqrt hbb.le
+
+/-- A bound `e ≤ C₀ u exp(C₀ u)` valid for blocks of length `q ≥ Q` in the range `C₀ u < 1` extends
+to all lengths with a larger constant: when `C u < 1` fails, `e ≤ 1` suffices. -/
+theorem exists_le_mul_exp_of_long_blocks {r C₀ : ℝ} (hr : 0 < r) (hC₀ : 0 ≤ C₀) (Q : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {e u : ℝ} {q : ℕ}, e ≤ 1 → r ^ q ≤ u →
+      (r < 1 → Q ≤ q → q ≠ 0 → C₀ * u < 1 → e ≤ C₀ * u * Real.exp (C₀ * u)) →
+      e ≤ C * u * Real.exp (C * u) := by
+  have hinv : 0 < (r ^ (Q + 1))⁻¹ := by positivity
+  refine ⟨C₀ + 1 + (r ^ (Q + 1))⁻¹, by positivity, fun {e u q} he hu h => ?_⟩
+  have hu0 : 0 < u := (pow_pos hr q).trans_le hu
+  rcases le_or_gt 1 ((C₀ + 1 + (r ^ (Q + 1))⁻¹) * u) with hbig | hsmall
+  · exact he.trans (one_le_mul_of_one_le_of_one_le hbig (Real.one_le_exp (by positivity)))
+  have hr1 : r < 1 := lt_of_not_ge fun hr1 => by
+    nlinarith [hu.trans' (one_le_pow₀ hr1), mul_nonneg hC₀ hu0.le, mul_pos hinv hu0]
+  have hq : Q + 1 < q := by
+    refine (pow_lt_pow_iff_right_of_lt_one₀ hr hr1).1 (hu.trans_lt ?_)
+    have h1 : (r ^ (Q + 1))⁻¹ * u < 1 := by nlinarith
+    rwa [inv_mul_lt_iff₀ (by positivity), mul_one] at h1
+  refine (h hr1 (by omega) (by omega) (by nlinarith [mul_pos hinv hu0])).trans ?_
+  have hle : C₀ ≤ C₀ + 1 + (r ^ (Q + 1))⁻¹ := by linarith
+  gcongr
 
 end MPSTensor

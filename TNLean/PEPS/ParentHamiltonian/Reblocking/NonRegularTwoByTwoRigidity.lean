@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import QICLean.Representation.Character.Twirl
+import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Channel.Entanglement.ChoiCertificate
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Character rigidity for two-by-two PEPS virtual fixed points
@@ -48,53 +55,37 @@ noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder DirectSum
 namespace TNLean.PEPS
 
-/-! ### Character-determined equivalence, matrix square roots, and trace rigidity -/
+/-! ### Character-determined equivalence and trace rigidity -/
 
 section CharacterRigidityFoundations
 
 variable {G : Type*} [Group G]
 
-private def directSumMapOfEquiv {ι κ V W : Type*} [DecidableEq ι] [DecidableEq κ]
-    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+/-- Isomorphisms between the summands of two internal direct sums of equal dimension are the
+restrictions of an isomorphism of the sums: the induced map is surjective. -/
+private theorem exists_linearEquiv_of_isInternal {ι κ V W : Type*} [DecidableEq ι] [DecidableEq κ]
+    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+    [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
     {M : ι → Submodule ℂ V} {N : κ → Submodule ℂ W}
     (hM : DirectSum.IsInternal M) (hN : DirectSum.IsInternal N)
+    (hdim : Module.finrank ℂ V = Module.finrank ℂ W)
     (e : ι ≃ κ) (φ : ∀ i, M i ≃ₗ[ℂ] N (e i)) :
-    { F : V ≃ₗ[ℂ] W // ∀ i (x : M i), F x.val = (φ i x).val } := by
-  let cV : (⨁ i, M i) ≃ₗ[ℂ] V := LinearEquiv.ofBijective (DirectSum.coeLinearMap M) hM
-  let cW : (⨁ j, N j) ≃ₗ[ℂ] W := LinearEquiv.ofBijective (DirectSum.coeLinearMap N) hN
-  let fDir : (⨁ i, M i) →ₗ[ℂ] W :=
-    DirectSum.toModule ℂ ι W fun i ↦ (N (e i)).subtype.comp (φ i).toLinearMap
-  let gDir : (⨁ j, N j) →ₗ[ℂ] V :=
-    DirectSum.toModule ℂ κ V fun j ↦ (M (e.symm j)).subtype.comp
-      ((φ (e.symm j)).symm.toLinearMap.comp
-        (LinearEquiv.ofEq _ _ (congrArg N (e.apply_symm_apply j).symm)).toLinearMap)
-  let fLin : V →ₗ[ℂ] W := fDir.comp cV.symm.toLinearMap
-  let gLin : W →ₗ[ℂ] V := gDir.comp cW.symm.toLinearMap
-  have hf_apply (i : ι) (x : M i) : fLin x.val = (φ i x).val := by
-    have hcoe : cV (DirectSum.lof ℂ ι (fun i ↦ M i) i x) = x.val :=
-      DirectSum.coeLinearMap_of M i x
-    change fDir (cV.symm x.val) = _
-    rw [← hcoe, cV.symm_apply_apply]
+    ∃ F : V ≃ₗ[ℂ] W, ∀ i (x : M i), F x.val = (φ i x).val := by
+  let c : (⨁ i, M i) ≃ₗ[ℂ] V := LinearEquiv.ofBijective (DirectSum.coeLinearMap M) hM
+  let f : V →ₗ[ℂ] W := (DirectSum.toModule ℂ ι W fun i ↦
+    (N (e i)).subtype.comp (φ i).toLinearMap).comp c.symm.toLinearMap
+  have hf (i : ι) (x : M i) : f x.val = (φ i x).val := by
+    have hc : c.symm x.val = DirectSum.lof ℂ ι (fun i ↦ M i) i x :=
+      c.symm_apply_eq.mpr (DirectSum.coeLinearMap_of M i x).symm
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hc]
     exact DirectSum.toModule_lof (M := fun i ↦ M i) ℂ i x
-  have hg_apply (i : ι) (y : N (e i)) : gLin y.val = ((φ i).symm y).val := by
-    have hcoe : cW (DirectSum.lof ℂ κ (fun j ↦ N j) (e i) y) = y.val :=
-      DirectSum.coeLinearMap_of N (e i) y
-    change gDir (cW.symm y.val) = _
-    rw [← hcoe, cW.symm_apply_apply]
-    dsimp only [gDir]
-    rw [DirectSum.toModule_lof (M := fun j ↦ N j) ℂ (e i) y]
-    have heq : ∀ (i' : ι) (hi' : i' = i) (z : N (e i')),
-        (z : W) = y.val → ((φ i').symm z : V) = ((φ i).symm y : V) := by
-      rintro _ rfl z hz; rw [Subtype.ext hz]
-    exact heq (e.symm (e i)) (e.symm_apply_apply i) _ rfl
-  have hgf : gLin.comp fLin = LinearMap.id := hM.linearMap_ext fun i v hv ↦ by
-    simp only [LinearMap.comp_apply, LinearMap.id_apply, hf_apply i ⟨v, hv⟩,
-      hg_apply i (φ i ⟨v, hv⟩), LinearEquiv.symm_apply_apply]
-  have hfg : fLin.comp gLin = LinearMap.id := hN.linearMap_ext fun j w hw ↦ by
+  have hsurj : Function.Surjective f := by
+    rw [← LinearMap.range_eq_top, eq_top_iff, ← hN.submodule_iSup_eq_top, iSup_le_iff]
+    intro j y hy
     obtain ⟨i, rfl⟩ := e.surjective j
-    simp only [LinearMap.comp_apply, LinearMap.id_apply, hg_apply i ⟨w, hw⟩,
-      hf_apply i ((φ i).symm ⟨w, hw⟩), LinearEquiv.apply_symm_apply]
-  exact ⟨LinearEquiv.ofLinearMap fLin gLin hfg hgf, hf_apply⟩
+    exact ⟨(φ i).symm ⟨y, hy⟩, by rw [hf, LinearEquiv.apply_symm_apply]⟩
+  exact ⟨LinearEquiv.ofBijective f
+    ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mpr hsurj, hsurj⟩, hf⟩
 
 /-- Two finite-dimensional complex representations of a finite group are equivalent if and only if
 their characters coincide. Source: SCP10, Observation 6.5, lines 1834–1835. -/
@@ -146,7 +137,9 @@ theorem nonempty_equiv_iff_character_eq_general [Finite G]
       Subrepresentation.isIrreducible_toRepresentation_of_isAtom (htA (e S).val (e S).property)
     exact (Representation.nonempty_equiv_iff_character_eq _ _).mpr (he_char S).symm
   let φ (S : s) := Classical.choice (hsub S)
-  obtain ⟨F, hF⟩ := directSumMapOfEquiv hs ht e fun S ↦ (φ S).toLinearEquiv
+  have hdim : Module.finrank ℂ V = Module.finrank ℂ W := by
+    simpa using congrFun hchar 1
+  obtain ⟨F, hF⟩ := exists_linearEquiv_of_isInternal hs ht hdim e fun S ↦ (φ S).toLinearEquiv
   refine ⟨Representation.Equiv.mk F fun g ↦ ?_⟩
   have hlin : (F.symm.toLinearMap.comp (σ g)).comp F.toLinearMap = ρ g := by
     apply hs.linearMap_ext; intro S v hv
@@ -157,92 +150,6 @@ theorem nonempty_equiv_iff_character_eq_general [Finite G]
   ext v; have h := LinearMap.congr_fun hlin v
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h
   exact (F.symm_apply_eq.mp h).symm
-
-private theorem posDef_sqrt_and_invSqrt {X : Type*} [Fintype X] [DecidableEq X]
-    {H : Matrix X X ℂ} (hH : H.PosDef) :
-    ∃ P Pinv : Matrix X X ℂ, Pᴴ = P ∧ Pinvᴴ = Pinv ∧ P * P = H ∧ P * Pinv = 1 ∧ Pinv * P = 1 ∧
-      ∀ A : Matrix X X ℂ, A * H = H * A → A * P = P * A ∧ A * Pinv = Pinv * A := by
-  let U : Matrix X X ℂ := (hH.1.eigenvectorUnitary : Matrix X X ℂ)
-  let μ : X → ℝ := hH.1.eigenvalues
-  have hμ (i : X) : 0 < μ i := hH.eigenvalues_pos i
-  have hUU : Uᴴ * U = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using
-      Unitary.coe_star_mul_self hH.1.eigenvectorUnitary
-  have hUU' : U * Uᴴ = 1 := by
-    simpa only [U, Matrix.star_eq_conjTranspose, Unitary.coe_star] using
-      Unitary.coe_mul_star_self hH.1.eigenvectorUnitary
-  have hspec : H = U * Matrix.diagonal (fun i ↦ (μ i : ℂ)) * Uᴴ := by
-    simpa [U, μ, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def]
-      using hH.1.spectral_theorem
-  let D : Matrix X X ℂ := Matrix.diagonal fun i ↦ (Real.sqrt (μ i) : ℂ)
-  let Di : Matrix X X ℂ := Matrix.diagonal fun i ↦ ((Real.sqrt (μ i))⁻¹ : ℂ)
-  let P := U * D * Uᴴ; let Pinv := U * Di * Uᴴ
-  have hcomm (f : ℝ → ℂ) (A : Matrix X X ℂ) (hA : A * H = H * A) :
-      A * (U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ) =
-        (U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ) * A := by
-    let B := Uᴴ * A * U
-    have hBD : B * Matrix.diagonal (fun i ↦ (μ i : ℂ)) =
-        Matrix.diagonal (fun i ↦ (μ i : ℂ)) * B := by
-      calc B * Matrix.diagonal (fun i ↦ (μ i : ℂ))
-          = Uᴴ * (A * (U * Matrix.diagonal (fun i ↦ (μ i : ℂ)) * Uᴴ)) * U := by
-              simp only [B, Matrix.mul_assoc]; rw [hUU, Matrix.mul_one]
-        _ = Uᴴ * ((U * Matrix.diagonal (fun i ↦ (μ i : ℂ)) * Uᴴ) * A) * U := by
-              rw [← hspec, hA, hspec]
-        _ = Matrix.diagonal (fun i ↦ (μ i : ℂ)) * B := by
-              simp only [B, ← Matrix.mul_assoc]; rw [hUU, Matrix.one_mul]
-    have hBf : B * Matrix.diagonal (fun i ↦ f (μ i)) =
-        Matrix.diagonal (fun i ↦ f (μ i)) * B := by
-      ext i j; simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
-      by_cases hμij : μ i = μ j
-      · rw [hμij]; ring
-      · have hij := congrFun (congrFun hBD i) j
-        simp only [Matrix.mul_diagonal, Matrix.diagonal_mul] at hij
-        have hzero : B i j = 0 := by
-          have hsub : ((μ j : ℂ) - (μ i : ℂ)) * B i j = 0 := by linear_combination hij
-          exact (mul_eq_zero.mp hsub).resolve_left
-            (sub_ne_zero.mpr (Complex.ofReal_injective.ne (Ne.symm hμij)))
-        simp [hzero]
-    calc A * (U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ)
-        = (U * Uᴴ) * A * U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ := by
-            rw [hUU', Matrix.one_mul]; simp only [Matrix.mul_assoc]
-      _ = U * (B * Matrix.diagonal (fun i ↦ f (μ i))) * Uᴴ := by
-            simp only [B, Matrix.mul_assoc]
-      _ = U * (Matrix.diagonal (fun i ↦ f (μ i)) * B) * Uᴴ := by rw [hBf]
-      _ = U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ * A * (U * Uᴴ) := by
-            simp only [B, Matrix.mul_assoc]
-      _ = (U * Matrix.diagonal (fun i ↦ f (μ i)) * Uᴴ) * A := by rw [hUU', Matrix.mul_one]
-  refine ⟨P, Pinv, ?_, ?_, ?_, ?_, ?_, fun A hA ↦ ⟨hcomm (fun t ↦ (Real.sqrt t : ℂ)) A hA,
-      hcomm (fun t ↦ ((Real.sqrt t)⁻¹ : ℂ)) A hA⟩⟩
-  · simp only [P, D, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2; congr 1; funext i; simp
-  · simp only [Pinv, Di, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2; congr 1; funext i; simp
-  · calc P * P = U * D * (Uᴴ * U) * D * Uᴴ := by simp [P, Matrix.mul_assoc]
-      _ = U * (D * D) * Uᴴ := by rw [hUU, Matrix.mul_one]; simp [Matrix.mul_assoc]
-      _ = H := by
-          rw [hspec]; congr 2; ext i j
-          simp only [D, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply]
-          split_ifs <;> simp [← Complex.ofReal_mul, Real.mul_self_sqrt (hμ _).le]
-  · calc P * Pinv = U * D * (Uᴴ * U) * Di * Uᴴ := by simp [P, Pinv, Matrix.mul_assoc]
-      _ = U * (D * Di) * Uᴴ := by rw [hUU, Matrix.mul_one]; simp [Matrix.mul_assoc]
-      _ = U * 1 * Uᴴ := by
-          congr 2; ext i j; simp only [D, Di, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply,
-            Matrix.one_apply]
-          split_ifs
-          · exact mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (hμ _)).ne')
-          · rfl
-      _ = 1 := by rw [Matrix.mul_one, hUU']
-  · calc Pinv * P = U * Di * (Uᴴ * U) * D * Uᴴ := by simp [P, Pinv, Matrix.mul_assoc]
-      _ = U * (Di * D) * Uᴴ := by rw [hUU, Matrix.mul_one]; simp [Matrix.mul_assoc]
-      _ = U * 1 * Uᴴ := by
-          congr 2; ext i j; simp only [D, Di, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply,
-            Matrix.one_apply]
-          split_ifs
-          · exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (hμ _)).ne')
-          · rfl
-      _ = 1 := by rw [Matrix.mul_one, hUU']
 
 /-- Two unitary matrix representations of a finite group are unitarily equivalent if and only if
 their traces coincide for all group elements. Source: SCP10, Observation 6.5, lines 1834–1835. -/
@@ -277,56 +184,29 @@ theorem exists_unitary_intertwiner_iff_trace_eq [Finite G]
       change LinearMap.toMatrix' (e.toLinearEquiv.toLinearMap.comp (Matrix.mulVecLin (U₁ g))) =
         LinearMap.toMatrix' ((Matrix.mulVecLin (U₂ g)).comp e.toLinearEquiv.toLinearMap) at h
       simpa only [A, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin] using h
-    have hH : (Aᴴ * A).PosDef := by
-      refine Matrix.PosDef.of_dotProduct_mulVec_pos (Matrix.isHermitian_conjTranspose_mul_self A)
-        fun x hx ↦ ?_
-      have hAx : A *ᵥ x ≠ 0 := fun h0 ↦ hx <| by
-        rw [← Matrix.one_mulVec x, ← hBA, ← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero]
-      have hre : (star x ⬝ᵥ (Aᴴ * A) *ᵥ x) = star (A *ᵥ x) ⬝ᵥ (A *ᵥ x) := by
-        rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec,
-          Matrix.conjTranspose_conjTranspose]
-      rw [hre]
-      have hpos : (0 : ℝ) < ∑ y : Y, ‖(A *ᵥ x) y‖ ^ 2 := by
-        obtain ⟨y₀, hy₀⟩ := Function.ne_iff.mp hAx
-        have hy₀' : (A *ᵥ x) y₀ ≠ 0 := hy₀
-        exact Finset.sum_pos' (fun y _ ↦ sq_nonneg _) ⟨y₀, Finset.mem_univ _, by positivity⟩
-      have hsum : star (A *ᵥ x) ⬝ᵥ (A *ᵥ x) = ((∑ y : Y, ‖(A *ᵥ x) y‖ ^ 2 : ℝ) : ℂ) := by
-        simp only [dotProduct, Pi.star_apply, RCLike.star_def, Complex.conj_mul',
-          Complex.ofReal_sum, Complex.ofReal_pow]
-      rw [hsum]; exact_mod_cast hpos
-    obtain ⟨P, Pinv, _, hPinvH, hPP, hPPi, hPiP, hcomm⟩ := posDef_sqrt_and_invSqrt hH
-    have hUcomm (g : G) : U₁ g * (Aᴴ * A) = (Aᴴ * A) * U₁ g := by
-      have h1 : (U₁ g)ᴴ * (Aᴴ * A) * U₁ g = Aᴴ * A := by
-        calc (U₁ g)ᴴ * (Aᴴ * A) * U₁ g = (A * U₁ g)ᴴ * (A * U₁ g) := by
-              simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-          _ = (U₂ g * A)ᴴ * (U₂ g * A) := by rw [hA_int g]
-          _ = Aᴴ * ((U₂ g)ᴴ * U₂ g) * A := by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-          _ = Aᴴ * A := by
-              rw [show (U₂ g)ᴴ * U₂ g = 1 from by
-                simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp (hU₂ g),
-                Matrix.mul_one]
-      have hU₁R : U₁ g * (U₁ g)ᴴ = 1 := by
-        simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp (hU₁ g)
-      calc U₁ g * (Aᴴ * A) = U₁ g * ((U₁ g)ᴴ * (Aᴴ * A) * U₁ g) := by rw [h1]
-        _ = (U₁ g * (U₁ g)ᴴ) * (Aᴴ * A) * U₁ g := by simp [Matrix.mul_assoc]
-        _ = (Aᴴ * A) * U₁ g := by rw [hU₁R, Matrix.one_mul]
-    let W : Matrix Y X ℂ := A * Pinv
-    have hWL : Wᴴ * W = 1 := by
-      calc Wᴴ * W = Pinv * (Aᴴ * A) * Pinv := by
-            simp [W, Matrix.conjTranspose_mul, hPinvH, Matrix.mul_assoc]
-        _ = Pinv * (P * P) * Pinv := by rw [hPP]
-        _ = (Pinv * P) * (P * Pinv) := by simp [Matrix.mul_assoc]
-        _ = 1 := by rw [hPiP, hPPi, Matrix.mul_one]
-    have hWR : W * Wᴴ = 1 :=
+    have hinj : Function.Injective A.mulVec := Function.LeftInverse.injective (g := B.mulVec)
+      fun x ↦ by rw [Matrix.mulVec_mulVec, hBA, Matrix.one_mulVec]
+    -- The isometric factor of the polar decomposition of `A` is again an intertwiner.
+    have hWL : A.polarIsoᴴ * A.polarIso = 1 := Matrix.isIsometry_polarIso_of_injective A hinj
+    have hWR : A.polarIso * A.polarIsoᴴ = 1 :=
       (Matrix.mul_eq_one_comm_of_card_eq X Y ℂ hcard).mp hWL
-    refine ⟨W, ⟨hWL, hWR⟩, fun g ↦ ?_⟩
-    have hWint : W * U₁ g = U₂ g * W := by
-      calc W * U₁ g = A * (Pinv * U₁ g) := by simp [W, Matrix.mul_assoc]
-        _ = A * (U₁ g * Pinv) := by rw [(hcomm (U₁ g) (hUcomm g)).2]
-        _ = (A * U₁ g) * Pinv := by rw [Matrix.mul_assoc]
-        _ = (U₂ g * A) * Pinv := by rw [hA_int g]
-        _ = U₂ g * W := by rw [Matrix.mul_assoc]
-    rw [hWint, Matrix.mul_assoc, hWR, Matrix.mul_one]
+    refine ⟨A.polarIso, ⟨hWL, hWR⟩, fun g ↦ ?_⟩
+    have hU₁ : U₁ g * (U₁ g)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp (hU₁ g)
+    have hU₂ : (U₂ g)ᴴ * U₂ g = 1 := Matrix.mem_unitaryGroup_iff'.mp (hU₂ g)
+    have hgram : (U₁ g)ᴴ * (Aᴴ * A) * U₁ g = Aᴴ * A := by
+      calc (U₁ g)ᴴ * (Aᴴ * A) * U₁ g = (A * U₁ g)ᴴ * (A * U₁ g) := by
+            simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+        _ = Aᴴ * A := by
+            rw [hA_int g]
+            exact Matrix.gram_mul_eq_of_conjTranspose_mul_self_mul_eq (by rw [hU₂, Matrix.one_mul])
+    have hcomm : Commute (Aᴴ * A) (U₁ g) := by
+      change Aᴴ * A * U₁ g = U₁ g * (Aᴴ * A)
+      conv_rhs => rw [← hgram]
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU₁, Matrix.one_mul]
+    have hint : A.polarIso * U₁ g = U₂ g * A.polarIso := by
+      rw [Matrix.polarIso, Matrix.mul_assoc, Matrix.polarPosInv, (Commute.cfc_real hcomm _).eq,
+        ← Matrix.mul_assoc, hA_int g, Matrix.mul_assoc]
+    rw [hint, Matrix.mul_assoc, hWR, Matrix.mul_one]
 
 /-- **Trace-equals-dimension rigidity:** for any finite-dimensional complex representation `ρ` of a
 finite group `G`, `ρ.character g = dim V ↔ ρ g = 1`. Source: SCP10, Observation 6.6 footnote,
@@ -343,23 +223,10 @@ theorem character_eq_finrank_iff [Finite G]
   let M : G →* Matrix (Fin n) (Fin n) ℂ := (LinearMap.toMatrixAlgEquiv b).toMonoidHom.comp ρ
   let S : Matrix (Fin n) (Fin n) ℂ := ∑ h : G, (M h)ᴴ * M h
   have hS : S.PosDef := by
-    refine Matrix.PosDef.of_dotProduct_mulVec_pos
-      (by simp only [S, Matrix.IsHermitian, Matrix.conjTranspose_sum,
-          Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]) fun x hx ↦ ?_
-    have hterm (h : G) : star x ⬝ᵥ ((M h)ᴴ * M h) *ᵥ x =
-        ((∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec, Matrix.conjTranspose_conjTranspose]
-      simp [dotProduct, Pi.star_apply, RCLike.star_def, Complex.conj_mul']
-    have hsum : star x ⬝ᵥ S *ᵥ x = ((∑ h : G, ∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [S, Matrix.sum_mulVec, dotProduct_sum, hterm, Complex.ofReal_sum]
-    rw [hsum]
-    have hpos : (0 : ℝ) < ∑ h : G, ∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 := by
-      obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
-      have hi₀' : x i₀ ≠ 0 := hi₀
-      exact Finset.sum_pos' (fun h _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        ⟨1, Finset.mem_univ _, Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
-          ⟨i₀, Finset.mem_univ _, by simp only [map_one, Matrix.one_mulVec]; positivity⟩⟩
-    exact_mod_cast hpos
+    rw [show S = _ from (Finset.add_sum_erase _ _ (Finset.mem_univ 1)).symm]
+    refine Matrix.PosDef.add_posSemidef ?_ (Matrix.posSemidef_sum _ fun h _ ↦
+      Matrix.posSemidef_conjTranspose_mul_self (M h))
+    simpa only [map_one, Matrix.conjTranspose_one, Matrix.mul_one] using Matrix.PosDef.one
   have hS_inv : (M g)ᴴ * S * M g = S := by
     simp only [S, Matrix.mul_sum, Matrix.sum_mul]
     refine Fintype.sum_equiv (Equiv.mulRight g) _ _ fun h ↦ ?_
@@ -367,48 +234,23 @@ theorem character_eq_finrank_iff [Finite G]
           simp only [Matrix.mul_assoc]
       _ = (M h * M g)ᴴ * (M h * M g) := by rw [Matrix.conjTranspose_mul]
       _ = (M (h * g))ᴴ * M (h * g) := by rw [map_mul]
-  obtain ⟨P, Pinv, hPH, _, hPP, hPPi, hPiP, _⟩ := posDef_sqrt_and_invSqrt hS
-  let U : Matrix (Fin n) (Fin n) ℂ := P * M g * Pinv
-  have hU_unit : Uᴴ * U = 1 := by
-    calc Uᴴ * U = Pinvᴴ * (M g)ᴴ * (Pᴴ * P) * M g * Pinv := by
-          simp [U, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = Pinvᴴ * ((M g)ᴴ * S * M g) * Pinv := by rw [hPH, hPP]; simp [Matrix.mul_assoc]
-      _ = Pinvᴴ * (Pᴴ * P) * Pinv := by rw [hS_inv, hPH, hPP]
-      _ = (P * Pinv)ᴴ * (P * Pinv) := by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hPPi, Matrix.conjTranspose_one, Matrix.one_mul]
-  have hU_tr : U.trace = (n : ℂ) := by
-    calc U.trace = (M g * (Pinv * P)).trace := by
-          rw [show U = P * (M g * Pinv) by simp [U, Matrix.mul_assoc], Matrix.trace_mul_comm]
-          simp [Matrix.mul_assoc]
-      _ = (M g).trace := by rw [hPiP, Matrix.mul_one]
-      _ = ρ.character g := (LinearMap.trace_eq_matrix_trace ℂ b (ρ g)).symm
-      _ = (n : ℂ) := htr
-  have hfrob : ((1 - U)ᴴ * (1 - U)).trace = 0 := by
-    calc ((1 - U)ᴴ * (1 - U)).trace = (1 - Uᴴ - U + Uᴴ * U).trace := by
-          congr 1; simp [Matrix.conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub]; abel
-      _ = (1 : Matrix (Fin n) (Fin n) ℂ).trace - Uᴴ.trace - U.trace + (1 : Matrix _ _ ℂ).trace := by
-          rw [hU_unit, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub]
-      _ = (n : ℂ) - star U.trace - U.trace + (n : ℂ) := by
-          simp [Matrix.trace_one, Matrix.trace_conjTranspose]
-      _ = 0 := by rw [hU_tr]; simp
-  have hsum0 : ∑ i : Fin n, ∑ j : Fin n, ‖(1 - U) i j‖ ^ 2 = 0 := by
-    have hre := congrArg Complex.re hfrob
-    have hlhs : (((1 - U)ᴴ * (1 - U)).trace).re = ∑ i : Fin n, ∑ j : Fin n, ‖(1 - U) i j‖ ^ 2 := by
-      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Complex.re_sum, RCLike.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-      rw [Finset.sum_comm]
-    simpa only [hlhs, Complex.zero_re] using hre
-  have hU1 : U = 1 := (sub_eq_zero.mp <| Matrix.ext fun i j ↦ by
-    have h1 : ∑ j' : Fin n, ‖(1 - U) i j'‖ ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp
-        hsum0 i (Finset.mem_univ i)
-    have h2 : ‖(1 - U) i j‖ ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp h1 j (Finset.mem_univ j)
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp h2)).symm
-  have hM1 : M g = 1 := by
-    calc M g = (Pinv * P) * M g * (Pinv * P) := by rw [hPiP, Matrix.one_mul, Matrix.mul_one]
-      _ = Pinv * U * P := by simp only [U, Matrix.mul_assoc]
-      _ = 1 := by rw [hU1, Matrix.mul_one, hPiP]
+  have htrM : (M g).trace = (n : ℂ) := (LinearMap.trace_eq_matrix_trace ℂ b (ρ g)).symm.trans htr
+  -- `(1 - M g)ᴴ S (1 - M g) = 2 S - (M g)ᴴ S - S M g` pairs to zero with `S⁻¹`.
+  have hzero : (1 - M g)ᴴ * S * (1 - M g) = 0 := by
+    refine Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
+      (hS.posSemidef.conjTranspose_mul_mul_same _) hS.inv ?_
+    have hdet : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp hS.isUnit
+    have hexp : (1 - M g)ᴴ * S * (1 - M g) = S - (M g)ᴴ * S - S * M g + S := by
+      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul, Matrix.one_mul,
+        Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, hS_inv]
+      abel
+    rw [hexp, Matrix.mul_add, Matrix.mul_sub, Matrix.mul_sub, Matrix.nonsing_inv_mul _ hdet,
+      ← Matrix.mul_assoc S⁻¹ S, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mul, Matrix.trace_add,
+      Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_mul_comm S⁻¹, Matrix.mul_assoc,
+      Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one, Matrix.trace_conjTranspose, htrM]
+    simp
+  have hM1 : M g = 1 := (sub_eq_zero.mp (hS.isUnit.mul_right_eq_zero.mp
+    ((hS.posSemidef.mul_eq_zero_iff_conjTranspose_mul_mul_eq_zero _).mpr hzero))).symm
   exact (LinearMap.toMatrixAlgEquiv b).injective (by simpa [M] using hM1)
 
 end CharacterRigidityFoundations

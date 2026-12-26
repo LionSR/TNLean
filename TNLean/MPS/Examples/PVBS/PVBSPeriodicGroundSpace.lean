@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Examples.PVBS.PVBS
+import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Periodic vacuum uniqueness for the PVBS parent Hamiltonian
@@ -127,7 +129,8 @@ theorem ker_parentHamiltonian_pvbs (q : ℂ) {N : ℕ} (hN : 2 ≤ N) (hq : q ^ 
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (pvbsTensor q) 2 N).hamiltonian) =
       Submodule.span ℂ {pvbsVacuum N} := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hN]
+  have : NeZero N := ⟨by omega⟩
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN]
   exact chainGroundSpace_pvbs_eq_vacuum q hN hq
 
 /-- The periodic zero-energy space is one-dimensional away from a finite-ring resonance. -/
@@ -181,7 +184,7 @@ theorem pvbs_critical_periodic_counterexample :
     ∃ v ∈ LinearMap.ker (Matrix.toLin' (parentRingInteraction (pvbsTensor 1) 2 2).hamiltonian),
       v ∉ Submodule.span ℂ {pvbsVacuum 2} := by
   refine ⟨pvbsEdge 1 2, ?_, ?_⟩
-  · rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) le_rfl]
+  · rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ le_rfl]
     exact pvbsEdge_one_two_mem_chainGroundSpace
   · intro h
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h

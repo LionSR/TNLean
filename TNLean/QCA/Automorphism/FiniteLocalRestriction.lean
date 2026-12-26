@@ -7,7 +7,6 @@ module
 
 public import TNLean.QCA.Automorphism.FinitePropagation
 public import TNLean.QCA.Automorphism.TranslationCovariance
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Finite-region restrictions of finite-propagation automorphisms
@@ -104,7 +103,7 @@ region. -/
 theorem localRestriction_localInclusion (hω : PropagatesWithin ω 𝓝)
     {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra X Λ) :
     hω.localRestriction Γ (localInclusion hΛΓ A) =
-      localInclusion (SpinChain.regionSumset_mono_left 𝓝 hΛΓ) (hω.localRestriction Λ A) := by
+      localInclusion (Finset.add_subset_add_right hΛΓ) (hω.localRestriction Λ A) := by
   apply quasiLocalObservable_injective X (SpinChain.regionSumset Γ 𝓝)
   rw [hω.quasiLocalObservable_localRestriction,
     quasiLocalObservable_localInclusion,

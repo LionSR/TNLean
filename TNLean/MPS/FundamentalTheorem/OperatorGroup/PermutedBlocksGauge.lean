@@ -6,9 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
-public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Cohomology.LSymbol
+import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 
 /-!
 # Gauge law of the L-symbols of permuted blocks and the stabilizer form

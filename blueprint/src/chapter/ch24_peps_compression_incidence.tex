@@ -1,26 +1,8 @@
 \section{Finite incidence in distributed PEPS compression}
 \label{sec:peps_compression_incidence}
-The finite counting statements below are those used in the proof of
+These counts are used in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{04-compression.tex}, lines 342--381 and 565--588.
-% These entries formalize finite prerequisites only. Full circuit expansion,
-% tensor evaluation, virtual dimensions and quantum/sampling composition remain open.
-
-\begin{definition}[Source-position endpoints]
-    \label{def:compression_source_endpoints}
-    \lean{GateIncidence.sourceEndpoints}
-    \lean{GateIncidence.mem_sourceEndpoints}
-    \leanok
-    For source positions $e$ with ordered party pairs $(a_e,b_e)$, set $E_e=\{a_e,b_e\}$.
-\end{definition}
-
-\begin{definition}[Corrected parties]
-    \label{def:compression_corrected_parties}
-    \lean{GateIncidence.correctedParties}
-    \lean{GateIncidence.mem_correctedParties}
-    \leanok
-    For a finite set $S$ of source positions, set $A_S=\bigcup_{e\in S}E_e$.
-\end{definition}
 
 \begin{definition}[Lifetime gate incidence]
     \label{def:compression_lifetime_gates}
@@ -29,50 +11,6 @@ The finite counting statements below are those used in the proof of
     \leanok
     For a finite set $G$ of nonprivate gate occurrences $g$ with finite participant sets $P_g$, set $G(p)=\{g\in G:p\in P_g\}$.
 \end{definition}
-
-\begin{definition}[Gates touching a party set]
-    \label{def:compression_touching_gates}
-    \lean{GateIncidence.gatesTouching}
-    \lean{GateIncidence.mem_gatesTouching}
-    \leanok
-    For a finite party set $A$, set $\Gamma(A)=\bigcup_{p\in A}G(p)=\{g\in G:P_g\cap A\ne\varnothing\}$.
-\end{definition}
-
-\begin{lemma}[Endpoint count at one source position]
-    \label{thm:compression_endpoint_count}
-    \lean{GateIncidence.card_sourceEndpoints_le}
-    \leanok
-    Every source position $e$ satisfies $|E_e|\le2$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:compression_source_endpoints}
-    By Definition~\ref{def:compression_source_endpoints}, $E_e=\{a_e,b_e\}$ has at most two elements.
-\end{proof}
-
-\begin{lemma}[Corrected-party count]
-    \label{thm:compression_corrected_party_count}
-    \lean{GateIncidence.card_correctedParties_le}
-    \leanok
-    For every finite correction set $S$, $|A_S|\le2|S|$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:compression_corrected_parties,thm:compression_endpoint_count}
-    By Definition~\ref{def:compression_corrected_parties} and Lemma~\ref{thm:compression_endpoint_count}, $|A_S|\le\sum_{e\in S}|E_e|\le2|S|$.
-\end{proof}
-
-\begin{lemma}[Lifetime bound for touching gates]
-    \label{thm:compression_touching_gate_count}
-    \lean{GateIncidence.card_gatesTouching_le}
-    \leanok
-    If $|G(p)|\le b$ for every $p\in A$, then $|\Gamma(A)|\le b|A|$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:compression_touching_gates}
-    By Definition~\ref{def:compression_touching_gates}, $|\Gamma(A)|\le\sum_{p\in A}|G(p)|\le b|A|$.
-\end{proof}
 
 \begin{definition}[Pair-sample labels]
     \label{def:compression_pair_labels}
@@ -111,6 +49,16 @@ The finite counting statements below are those used in the proof of
     \lean{TNLean.Network.mem_distributedLinks}
     \leanok
     Set $\mathcal L=\bigcup_{g\in G}\mathcal L_g=\{(g,t):g\in G,\ t\in T(P_g,r_g)\}$.
+    For two gates with $P_g=\{p_1,\ldots,p_4\}$, $r_g=p_1$ and $P_h=\{p_4,p_5,p_6\}$, $r_h=p_4$, with heavy star links and thin sample links,
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ p_1 : node, gray \at (0,2) \\ p_2 : node, gray \at (0,0) \\ p_3 : node, gray \at (2,0) \\ p_4 : node, gray \at (2,2) \\
+                p_5 : node, gray \at (4,2) \\ p_6 : node, gray \at (3,.4) \\ \mathcal L_g : text \at (-.7,1) \\ \mathcal L_h : text \at (4.5,1.1) \\
+                \wire p_1, p_2 : red, heavy, bend=15 \\ \wire p_1, p_3 : red, heavy, bend=12 \\ \wire p_1, p_4 : red, heavy, bend=15 \\
+                \wire p_1, p_2 : red, bend=-15 \\ \wire p_1, p_3 : red, bend=-12 \\ \wire p_1, p_4 : red, bend=-15 \\
+                \wire p_2, p_3 : red \\ \wire p_2, p_4 : red \\ \wire p_3, p_4 : red \\
+                \wire p_4, p_5 : blue, heavy, bend=15 \\ \wire p_4, p_6 : blue, heavy, bend=15 \\
+                \wire p_4, p_5 : blue, bend=-15 \\ \wire p_4, p_6 : blue, bend=-15 \\ \wire p_5, p_6 : blue } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Tagged link endpoints]
@@ -200,7 +148,7 @@ The finite counting statements below are those used in the proof of
 
 \begin{proof}\leanok
     \uses{def:compression_gate_labels,def:compression_gate_link_parties}
-    Immediate from Definitions~\ref{def:compression_gate_labels} and \ref{def:compression_gate_link_parties}.
+    A star label $q\in P\setminus\{r\}$ has endpoints $r,q\in P$, and a sample label is a pair of elements of $P$.
 \end{proof}
 
 \begin{lemma}[Distinct link endpoints]
@@ -238,19 +186,7 @@ The finite counting statements below are those used in the proof of
 
 \begin{proof}\leanok
     \uses{thm:compression_gate_locality,def:compression_distributed_links}
-    Combine Definition~\ref{def:compression_distributed_links} with Lemma~\ref{thm:compression_gate_locality}.
-\end{proof}
-
-\begin{lemma}[Two endpoints of each distributed link]
-    \label{thm:compression_distributed_two_endpoints}
-    \lean{TNLean.Network.card_distributedLinkParties}
-    \leanok
-    Every $\ell\in\mathcal L$ satisfies $|V(\ell)|=2$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:compression_gate_two_endpoints,def:compression_distributed_links}
-    Combine Definition~\ref{def:compression_distributed_links} with Lemma~\ref{thm:compression_gate_two_endpoints}.
+    Here $t\in T(P_g,r_g)$ and $V(\ell)=F(r_g,t)$, which lies in $P_g$ by Lemma~\ref{thm:compression_gate_locality} since $r_g\in P_g$.
 \end{proof}
 
 \begin{lemma}[Lifetime containment of incident links]

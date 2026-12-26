@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 
 /-!
 # Two-site interaction of an independent virtual bond
@@ -89,13 +85,6 @@ theorem twoSiteBondInteraction_isStarProjection {D : ℕ}
   simp only [IsSelfAdjoint, Matrix.star_eq_conjTranspose,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     hK.isSelfAdjoint.isHermitian.eq]
-
-/-- A projection-valued bond interaction has operator norm at most one,
-as required in arXiv:1010.3732, `sec:phases-definition-no-sym`, line 422. -/
-theorem twoSiteBondInteraction_norm_le_one {D : ℕ}
-    (K : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (hK : IsStarProjection K) :
-    ‖twoSiteBondInteraction K‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (twoSiteBondInteraction_isStarProjection K hK)
 
 private def singleSectorRegisterEquiv (D : ℕ) :
     Matrix.EtaSiteIndex 1 (fun _ => D) (fun _ => D) ≃ Fin (D * D) where

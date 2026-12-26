@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.HermitianFactorRepair
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Sites.Support
+import QICLean.Analysis.Projection.HermitianFactorRepair
+import QICLean.Analysis.Projection.MatrixStarProjection
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The positive version of Hastings' approximate factorization
@@ -136,13 +133,15 @@ with a positive semidefinite `O_B` and error `(√2 + 4) √C₁ e^{-l/(2ξ')}`.
 Hastings, arXiv:0705.2024v4, note added, lines 912–943. The rate is half that printed in
 Lemma 1, as recorded in the module docstring. -/
 theorem exists_posSemidef_factorization {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {C₁ ξ' : ℝ} (hC₁ : 0 ≤ C₁)
+    {C₁ ξ' : ℝ}
     {c l : ℕ} (hfact : ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω c l (C₁ * exp (-(l / ξ'))) OB OL OR) :
     ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ, OB.PosSemidef ∧
       IsFactorizationAt Ω c l ((√2 + 4) * √C₁ * exp (-(l / (2 * ξ')))) OB OL OR := by
   obtain ⟨OB, OL, OR, hF⟩ := hfact
   obtain ⟨hpos, hF'⟩ := hF.conjTranspose_mul_self hΩ
+  have hC₁ : 0 ≤ C₁ :=
+    nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hF.2.2.2.2.2.2.2) (exp_pos _)
   refine ⟨OBᴴ * OB, OL, OR, hpos, ?_⟩
   have he : √(C₁ * exp (-(l / ξ'))) = √C₁ * exp (-(l / (2 * ξ'))) := by
     rw [sqrt_mul hC₁, ← exp_half]; congr 2; ring

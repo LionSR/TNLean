@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Positivity and zero correlation length of the BNT sectors
@@ -66,10 +69,9 @@ variable {d : ℕ}
 Source: arXiv:1606.00608, Appendix C.2, lines 1660--1665 and 1753--1759. -/
 theorem physTraceTransfer_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (s : Fin S.basisCount) :
-    physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) =
-      S.commonWeight hWeight s • physTraceTransfer (S.basis s) := by
+    (s : Fin S.basisCount) :
+    physTraceTransfer (S.commonWeightAbsorbedBasis s) =
+      S.commonWeight s • physTraceTransfer (S.basis s) := by
   simp only [physTraceTransfer, MPSTensor.SectorDecomposition.commonWeightAbsorbedBasis,
     Finset.smul_sum]
 
@@ -105,9 +107,9 @@ theorem commonWeightAbsorbedBasis_physTraceTransfer_sq_of_literal_ZCL
     (hZCL_sq : physTraceTransfer M * physTraceTransfer M = physTraceTransfer M)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q') (s : Fin S.basisCount) :
-    physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) *
-        physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) =
-      physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) := by
+    physTraceTransfer (S.commonWeightAbsorbedBasis s) *
+        physTraceTransfer (S.commonWeightAbsorbedBasis s) =
+      physTraceTransfer (S.commonWeightAbsorbedBasis s) := by
   rw [physTraceTransfer_commonWeightAbsorbedBasis]
   have hsquare := weighted_basis_physTraceTransfer_sq_of_literal_ZCL
     S hTotal X hEq hZCL_sq s ⟨0, S.copies_pos s⟩
@@ -141,18 +143,18 @@ theorem commonWeightAbsorbedBasis_isSourceZCL
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q') (s : Fin S.basisCount)
     (hnonNil : ¬ IsNilpotent (physTraceTransfer (S.basis s))) :
-    IsSourceZCL (S.commonWeightAbsorbedBasis hWeight s) := by
+    IsSourceZCL (S.commonWeightAbsorbedBasis s) := by
   obtain ⟨lam, hlam, hSq⟩ :=
     exists_weighted_basis_physTraceTransfer_sq_of_isSourceZCL
       S hTotal X hEq hZCL
   have htransfer :=
-    physTraceTransfer_commonWeightAbsorbedBasis S hWeight s
+    physTraceTransfer_commonWeightAbsorbedBasis S s
   have hbasis : physTraceTransfer (S.basis s) ≠ 0 := by
     intro hzero
     exact hnonNil (by rw [hzero]; exact IsNilpotent.zero)
   have hweighted :
-      S.commonWeight hWeight s • physTraceTransfer (S.basis s) ≠ 0 := by
-    exact smul_ne_zero (S.commonWeight_ne_zero hWeight s) hbasis
+      S.commonWeight s • physTraceTransfer (S.basis s) ≠ 0 := by
+    exact smul_ne_zero (S.commonWeight_ne_zero s) hbasis
   have hsquare := hSq s ⟨0, S.copies_pos s⟩
   rw [S.weight_eq_commonWeight hWeight] at hsquare
   rw [IsSourceZCL, htransfer]
@@ -186,10 +188,10 @@ theorem IsSimpleCanonicalForm.exists_commonWeightAbsorbedBasis_isSourceZCL
                       GL (Fin S.totalDim) ℂ) :
                     Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))) ∧
         (∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j))) ∧
-        ∃ hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-          S.weight j q = S.weight j q',
+        (∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
+          S.weight j q = S.weight j q') ∧
           ∀ s : Fin S.basisCount,
-            IsSourceZCL (S.commonWeightAbsorbedBasis hWeight s) := by
+            IsSourceZCL (S.commonWeightAbsorbedBasis s) := by
   obtain ⟨S, hCF, ⟨hTotal, X, hEq⟩, hnonNil, hWeight⟩ :=
     hM.exists_weight_copy_independent_of_isSourceZCL hZCL
   refine ⟨S, hCF, ⟨hTotal, X, hEq⟩, hnonNil, hWeight, fun s ↦ ?_⟩
@@ -216,11 +218,11 @@ theorem commonWeightAbsorbedBasis_isMPDO_of_projectorSelection
     (hρ : IsThreeSiteFamilyClosure (fun j ↦ S.basis j) R ρ)
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (hMpdo : IsMPDO M) (s : Fin S.basisCount) :
-    IsMPDO (S.commonWeightAbsorbedBasis hWeight s) := by
+    IsMPDO (S.commonWeightAbsorbedBasis s) := by
   intro N hN
   let P := (Matrix.piKronecker fun _ : Fin N ↦ (bntSectorProjection hC hρ hη hR s))
   have heq : P * mpo M N * P =
-      (S.copies s : ℂ) • mpo (S.commonWeightAbsorbedBasis hWeight s) N :=
+      (S.copies s : ℂ) • mpo (S.commonWeightAbsorbedBasis s) N :=
     sitewise_bntSectorProjection_mul_mpo_mul_self
       M S hM hWeight hC hρ hη hR hN s
   have hP : P.IsHermitian := Matrix.IsHermitian.piKronecker fun _ : Fin N ↦
@@ -260,7 +262,7 @@ theorem commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL
       ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSAL : IsSAL M) (s : Fin S.basisCount) :
-    IsMPDO (S.commonWeightAbsorbedBasis hWeight s) := by
+    IsMPDO (S.commonWeightAbsorbedBasis s) := by
   obtain ⟨W, _hlocal, _hcompression⟩ :=
     exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL
@@ -307,7 +309,7 @@ theorem trace_mpo_commonWeightAbsorbedBasis_pos
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSAL : IsSAL M) (s : Fin S.basisCount)
     {N : ℕ} (hN : 0 < N) :
-    0 < Matrix.trace (mpo (S.commonWeightAbsorbedBasis hWeight s) N) := by
+    0 < Matrix.trace (mpo (S.commonWeightAbsorbedBasis s) N) := by
   exact trace_mpo_pos_of_isMPDO_isSourceZCL _
     (commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL s)

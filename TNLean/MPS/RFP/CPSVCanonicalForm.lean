@@ -5,11 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Radius.SpectralRadius
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 
 /-!
 # Isometry characterization of normal renormalization fixed points
@@ -181,7 +189,7 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
       _ = spectralRadius ℂ (q • Eclm) := hscale.symm
       _ = 1 := hradScaled
   have hqNormNN : ‖q‖₊ = 1 := ENNReal.coe_injective hqNormENN
-  have hqNorm : ‖q‖ = 1 := congrArg Subtype.val hqNormNN
+  have hqNorm : ‖q‖ = 1 := congrArg NNReal.toReal hqNormNN
   have hcSq : ‖c‖ * ‖c‖ = 1 := by
     simpa only [q, norm_mul, RCLike.star_def, RCLike.norm_conj] using hqNorm
   have hcNorm : ‖c‖ = 1 := by
@@ -192,6 +200,50 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
       Complex.mul_conj c
   rw [IsTransferIdempotent, hMap, hqOne, one_smul] at hRFP
   exact hRFP
+
+private theorem transferMap_ne_zero_of_isNormalTensor {d D : ℕ}
+    (A : MPSTensor d D) (hA : IsNormalTensor A) : Kraus.mapLM A ≠ 0 := by
+  let : NeZero D := ⟨hA.bondDim_ne_zero⟩
+  intro hzero
+  have hr := hA.spectral_radius_one
+  change spectralRadius ℂ
+    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A)) = 1 at hr
+  rw [hzero, map_zero, spectralRadius_zero] at hr
+  exact zero_ne_one hr
+
+/-- Blocks with jointly isometric residual tensors have zero mixed transfer maps. -/
+private theorem mixedMapLM_eq_zero_of_residualIsometryFamily {r : ℕ} {dim : Fin r → ℕ}
+    {B U : (k : Fin r) → MPSTensor d (dim k)} (hU : IsResidualIsometryFamily U)
+    {X : (k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ} {Λ : (k : Fin r) → Fin (dim k) → ℝ}
+    (hrec : ∀ k i, B k i =
+      X k * Matrix.diagonal (fun a ↦ (Real.sqrt (Λ k a) : ℂ)) * U k i * (X k)⁻¹)
+    {k l : Fin r} (hkl : k ≠ l) : Kraus.mixedMapLM (B k) (B l) = 0 := by
+  refine LinearMap.ext fun Y ↦ ?_
+  rw [mixedMapLM_conj_apply _ (U k) _ (U l) (X k) _ (X l) _ (hrec k) (hrec l),
+    mixedMapLM_eq_zero_of_residual_entries (U k) (U l) (hU.2 k l hkl)]
+  simp
+
+/-- A block with a normalized square-root form over an isometric residual family is
+transfer-idempotent. -/
+private theorem isTransferIdempotent_of_residualIsometryFamily {r : ℕ} {dim : Fin r → ℕ}
+    {B U : (k : Fin r) → MPSTensor d (dim k)} (hU : IsResidualIsometryFamily U)
+    {X : (k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ} {Λ : (k : Fin r) → Fin (dim k) → ℝ}
+    (hX : ∀ k, (X k).det ≠ 0) (hpos : ∀ k a, 0 < Λ k a) (htr : ∀ k, ∑ a, Λ k a = 1)
+    (hrec : ∀ k i, B k i =
+      X k * Matrix.diagonal (fun a ↦ (Real.sqrt (Λ k a) : ℂ)) * U k i * (X k)⁻¹)
+    (k : Fin r) : IsTransferIdempotent (B k) := by
+  refine isTransferIdempotent_of_isIsometryCanonicalForm _
+    ⟨X k, Λ k, U k, hX k, hpos k, htr k, ?_, hrec k⟩
+  rintro ⟨a, b⟩ ⟨a', b'⟩
+  simpa only [mul_comm, Prod.mk.injEq, eq_comm] using hU.1 k a' b' a b
+
+private theorem mixedMapLM_eq_zero_of_gaugePhaseEquiv_cast {D₁ D₂ : ℕ}
+    {B : MPSTensor d D₁} {C : MPSTensor d D₂} (h : D₁ = D₂)
+    (hBC : GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) B) C)
+    (hzero : Kraus.mixedMapLM B C = 0) : Kraus.mapLM C = 0 := by
+  subst h
+  rw [← Kraus.mixedMapLM_self]
+  exact mixedMapLM_eq_zero_of_gaugePhaseEquiv hBC.symm (GaugeEquiv.refl C).toGaugePhaseEquiv hzero
 
 section CanonicalFormData
 
@@ -223,6 +275,76 @@ theorem _root_.MPTensor.CanonicalFormData.weight_norm_one_and_block_rfp
     (data.blocks k) (data.blocks_normal k) (data.weights k) (data.weights_ne_zero k)
     hScaledBlock
 
+/-- A tensor in canonical form is transfer-idempotent exactly when the mixed transfer maps of all
+pairs of weighted blocks are idempotent (arXiv:1606.00608, lines 214--246 and 546--554). -/
+theorem _root_.MPTensor.CanonicalFormData.isTransferIdempotent_iff_pairwise
+    (data : CanonicalFormData A) :
+    IsTransferIdempotent A ↔ ∀ k l, IsIdempotentElem
+      ((data.weights k * starRingEnd ℂ (data.weights l)) •
+        Kraus.mixedMapLM (data.blocks k) (data.blocks l)) := by
+  have : ∀ k, NeZero (data.dim k) := fun k ↦ ⟨(data.dim_pos k).ne'⟩
+  simp only [← Kraus.mixedMapLM_smul]
+  exact (isTransferIdempotent_coisometry_reconstruction_iff A
+    (toTensorFromBlocks data.weights data.blocks)
+    data.ambient_coisometry data.coisometric data.reconstruct).trans
+    (isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempotentElem
+      fun k i ↦ data.weights k • data.blocks k i)
+
+/-- Two blocks of a canonical-form fixed point which are not equal up to a gauge and a scalar have
+zero mixed transfer map. This is the cross-block equation of arXiv:1606.00608, Theorem
+`charact-MPS`, lines 546--554, in transfer-map form. -/
+theorem _root_.MPTensor.CanonicalFormData.mixedMapLM_eq_zero_of_not_gaugePhaseEquiv
+    (data : CanonicalFormData A) (hRFP : IsTransferIdempotent A) {k l : Fin data.r}
+    (hNot : ∀ hdim : data.dim k = data.dim l,
+      ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) hdim) (data.blocks k)) (data.blocks l)) :
+    Kraus.mixedMapLM (data.blocks k) (data.blocks l) = 0 :=
+  (data.blocks_normal k).mixedMapLM_eq_zero_of_isIdempotentElem_smul (data.blocks_normal l) hNot
+    (by rw [norm_mul, RCLike.norm_conj, (data.weight_norm_one_and_block_rfp hRFP k).1,
+      (data.weight_norm_one_and_block_rfp hRFP l).1, one_mul])
+    (data.isTransferIdempotent_iff_pairwise.mp hRFP k l)
+
+/-- **The isometry characterization with physical sectors for all blocks.** The blocks of a
+canonical form have unit weights and simultaneous square-root forms whose residual tensors are
+jointly isometric over *all* blocks exactly when the tensor is transfer-idempotent and no two
+blocks are equal up to a gauge and a scalar.
+
+This is the reading of arXiv:1606.00608, Theorem `charact-MPS`, lines 543--563, in which every
+block `(j, q)` occupies its own physical and virtual summand. Such blocks are never copies of each
+other, so the printed form then describes the fixed points without repeated copies. See
+`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. -/
+theorem _root_.MPTensor.CanonicalFormData.isTransferIdempotent_and_inequivalent_iff_block_isometry
+    (data : CanonicalFormData A) :
+    (IsTransferIdempotent A ∧ BlocksNotGaugePhaseEquiv (α := Fin d) data.blocks) ↔
+      (∀ k, ‖data.weights k‖ = 1) ∧
+      ∃ (X : (k : Fin data.r) → Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ)
+        (Λ : (k : Fin data.r) → Fin (data.dim k) → ℝ)
+        (U : (k : Fin data.r) → MPSTensor d (data.dim k)),
+        (∀ k, (X k).det ≠ 0) ∧ (∀ k a, 0 < Λ k a) ∧ (∀ k, ∑ a, Λ k a = 1) ∧
+        (∀ k i, data.blocks k i =
+          X k * Matrix.diagonal (fun a ↦ (Real.sqrt (Λ k a) : ℂ)) * U k i * (X k)⁻¹) ∧
+        IsResidualIsometryFamily U := by
+  constructor
+  · rintro ⟨hRFP, hNot⟩
+    exact ⟨fun k ↦ (data.weight_norm_one_and_block_rfp hRFP k).1,
+      exists_residualIsometryFamily_of_isIsometryCanonicalForm _
+        (fun k ↦ (data.blocks_normal k).isTransferIdempotent_iff_isIsometryCanonicalForm.mp
+          (data.weight_norm_one_and_block_rfp hRFP k).2)
+        fun k l hkl ↦ data.mixedMapLM_eq_zero_of_not_gaugePhaseEquiv hRFP (hNot k l hkl)⟩
+  · rintro ⟨hw, X, Λ, U, hX, hpos, htr, hrec, hU⟩
+    have hzero (k l : Fin data.r) (hkl : k ≠ l) :
+        Kraus.mixedMapLM (data.blocks k) (data.blocks l) = 0 :=
+      mixedMapLM_eq_zero_of_residualIsometryFamily hU hrec hkl
+    refine ⟨data.isTransferIdempotent_iff_pairwise.mpr fun k l ↦ ?_, fun k l hkl hdim hEq ↦ ?_⟩
+    · obtain rfl | hkl := eq_or_ne k l
+      · rw [Kraus.mixedMapLM_self, Complex.mul_conj, Complex.normSq_eq_norm_sq, hw k, one_pow,
+          Complex.ofReal_one, one_smul]
+        exact isTransferIdempotent_of_residualIsometryFamily hU hX hpos htr hrec k
+      · rw [hzero k l hkl, smul_zero]
+        exact IsIdempotentElem.zero
+    · have : NeZero (data.dim l) := ⟨(data.dim_pos l).ne'⟩
+      have hself := mixedMapLM_eq_zero_of_gaugePhaseEquiv_cast hdim hEq (hzero k l hkl)
+      exact transferMap_ne_zero_of_isNormalTensor _ (data.blocks_normal l) hself
+
 section BNTRefinement
 
 open MPTensor.CanonicalFormData.BNTRefinement
@@ -234,72 +356,8 @@ theorem _root_.MPTensor.CanonicalFormData.representative_mixedMapLM_eq_zero
     (data : CanonicalFormData A)
     (hRFP : IsTransferIdempotent A) (j k : Fin data.phaseClasses.g) (hjk : j ≠ k) :
     Kraus.mixedMapLM (data.blocks (data.representativeIndex j))
-      (data.blocks (data.representativeIndex k)) = 0 := by
-  classical
-  let repDim : Fin data.phaseClasses.g → ℕ :=
-    fun j => data.dim (data.representativeIndex j)
-  let B : (j : Fin data.phaseClasses.g) → MPSTensor d (repDim j) :=
-    fun j => data.blocks (data.representativeIndex j)
-  let μ : Fin data.phaseClasses.g → ℂ :=
-    fun j => data.weights (data.representativeIndex j)
-  let C : (j : Fin data.phaseClasses.g) → MPSTensor d (repDim j) :=
-    fun j i => μ j • B j i
-  let : ∀ k : Fin data.r, NeZero (data.dim k) :=
-    fun k => ⟨Nat.ne_of_gt (data.dim_pos k)⟩
-  let : ∀ j : Fin data.phaseClasses.g, NeZero (repDim j) :=
-    fun j => ⟨Nat.ne_of_gt (data.dim_pos (data.representativeIndex j))⟩
-  have hBlock : ∀ j, ‖μ j‖ = 1 ∧ IsTransferIdempotent (B j) := fun j =>
-    data.weight_norm_one_and_block_rfp hRFP (data.representativeIndex j)
-  have hμ : ∀ j, ‖μ j‖ = 1 := fun j => (hBlock j).1
-  have hμne : ∀ j, μ j ≠ 0 := fun j => Complex.ne_zero_of_norm_eq_one (hμ j)
-  let allScaled : (k : Fin data.r) → MPSTensor d (data.dim k) :=
-    fun k i => data.weights k • data.blocks k i
-  have hRetained : IsTransferIdempotent (directSumTensor allScaled) :=
-    (isTransferIdempotent_coisometry_reconstruction_iff A
-      (toTensorFromBlocks data.weights data.blocks)
-      data.ambient_coisometry data.coisometric data.reconstruct).mp hRFP
-  have hCRFP : IsTransferIdempotent (directSumTensor C) :=
-    (isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempotentElem
-      C).2 fun j k =>
-        mixedMapLM_isIdempotentElem_of_isTransferIdempotent_directSum
-          allScaled hRetained (data.representativeIndex j)
-            (data.representativeIndex k)
-  choose σ _hσ _hσfix hTP hGauge _hPrim hIrr using
-    fun j => (data.blocks_normal (data.representativeIndex j)).exists_tpGauge
-  let P : (j : Fin data.phaseClasses.g) → MPSTensor d (repDim j) :=
-    fun j i => μ j • Kraus.tpGauge (B j) (σ j) i
-  have hGaugeC : ∀ j, GaugeEquiv (C j) (P j) := by
-    intro j
-    obtain ⟨G, hG⟩ := hGauge j
-    refine ⟨G, fun i => ?_⟩
-    simp only [C, P, B]
-    rw [hG i]
-    simp only [Matrix.smul_mul, Matrix.mul_smul]
-  have hGaugeDirect : GaugeEquiv (directSumTensor C) (directSumTensor P) := by
-    rw [← toTensorFromBlocks_one_eq_directSumTensor C,
-      ← toTensorFromBlocks_one_eq_directSumTensor P]
-    exact gaugeEquiv_toTensorFromBlocks_of_blockGauge (fun _ => 1) C P hGaugeC
-  have hPRFP : IsTransferIdempotent (directSumTensor P) :=
-    hGaugeDirect.isTransferIdempotent_iff.mp hCRFP
-  have hPIrr : ∀ j, Kraus.IsIrreducibleFamily (P j) := fun j =>
-    isIrreducibleFamily_smul (hμne j) _ (hIrr j)
-  have hPLeft : ∀ j, IsLeftCanonical (P j) := fun j =>
-    leftCanonical_smul_of_norm_one (μ j) (hμ j) _ (hTP j)
-  have hPDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) P :=
-    BlocksNotGaugePhaseEquiv.of_gaugePhaseEquiv data.phaseClasses.blocks_not_equiv fun j ↦
-      GaugeEquiv.gaugePhaseEquiv_of_smul (hμne j) (hGaugeC j)
-  have hPZero : IsBNTLocallyOrthogonal P :=
-    isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum
-      P hPIrr hPLeft hPDistinct hPRFP
-  have hBZero : ∀ j k, j ≠ k → Kraus.mixedMapLM (B j) (B k) = 0 := by
-    intro j k hne
-    have hCZero : Kraus.mixedMapLM (C j) (C k) = 0 :=
-      mixedMapLM_eq_zero_of_gaugePhaseEquiv
-        (hGaugeC j).toGaugePhaseEquiv (hGaugeC k).toGaugePhaseEquiv (hPZero j k hne)
-    rw [Kraus.mixedMapLM_smul] at hCZero
-    exact (smul_eq_zero.mp hCZero).resolve_left
-      (mul_ne_zero (hμne j) ((map_ne_zero (starRingEnd ℂ)).2 (hμne k)))
-  exact hBZero j k hjk
+      (data.blocks (data.representativeIndex k)) = 0 :=
+  data.mixedMapLM_eq_zero_of_not_gaugePhaseEquiv hRFP (data.phaseClasses.blocks_not_equiv j k hjk)
 
 /-- The chosen phase-class representatives of a literal CPSV canonical-form
 renormalization fixed point have simultaneous square-root isometry canonical forms, and their
@@ -366,16 +424,6 @@ private theorem mixedMapLM_copy_idempotent_of_eq_zero {d D₁ D₂ E₁ E₂ : �
   subst E₂
   simp only [cast_eq, Kraus.mixedMapLM_smul, hAB, smul_zero]
   exact IsIdempotentElem.zero
-
-private theorem transferMap_ne_zero_of_isNormalTensor {d D : ℕ}
-    (A : MPSTensor d D) (hA : IsNormalTensor A) : Kraus.mapLM A ≠ 0 := by
-  let : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  intro hzero
-  have hr := hA.spectral_radius_one
-  change spectralRadius ℂ
-    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A)) = 1 at hr
-  rw [hzero, map_zero, spectralRadius_zero] at hr
-  exact zero_ne_one hr
 
 private theorem isTransferIdempotent_iff_representative_copies (data : CanonicalFormData A)
     (ref : data.BNTRefinement) :
@@ -512,17 +560,8 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff
     exact ⟨hw, hphase, data.exists_residualIsometryFamily_of_isTransferIdempotent h⟩
   · rintro ⟨hw, hphase, X, Λ, U, hX, hpos, htr, hrec, hU⟩
     refine ref.isTransferIdempotent_iff_copy_phases.mpr ⟨hw, hphase, ?_, ?_⟩
-    · intro j
-      refine isTransferIdempotent_of_isIsometryCanonicalForm _
-        ⟨X j, Λ j, U j, hX j, hpos j, htr j, ?_, hrec j⟩
-      rintro ⟨a, b⟩ ⟨a', b'⟩
-      simpa only [mul_comm, Prod.mk.injEq, eq_comm] using hU.1 j a' b' a b
-    · intro j k hjk
-      have hzero := mixedMapLM_eq_zero_of_residual_entries (U j) (U k) (hU.2 j k hjk)
-      apply LinearMap.ext
-      intro Y
-      rw [mixedMapLM_conj_apply _ (U j) _ (U k) (X j) _ (X k) _ (hrec j) (hrec k), hzero]
-      simp
+    · exact isTransferIdempotent_of_residualIsometryFamily hU hX hpos htr hrec
+    · exact fun j k hjk ↦ mixedMapLM_eq_zero_of_residualIsometryFamily hU hrec hjk
 
 end BNTRefinement
 

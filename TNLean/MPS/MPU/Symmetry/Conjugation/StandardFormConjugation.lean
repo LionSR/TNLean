@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Conjugation symmetry of a matrix product unitary in standard form
@@ -87,13 +89,6 @@ theorem mpo_even_eq_of_blockOp_two_mpo_eq {U V : MPTensor (α × α) (Fin D)}
   exact h'
 
 omit [Fintype α] [DecidableEq α] in
-/-- Two-site blocking commutes with entrywise conjugation. -/
-theorem blockOp_two_mapStar (U : MPTensor (α × α) (Fin D)) :
-    (MPOTensor.mapStar U).blockOp 2 = MPOTensor.mapStar (U.blockOp 2) := by
-  funext ⟨i, j⟩
-  simp [MPOTensor.mapStar, Matrix.map_mul]
-
-omit [Fintype α] [DecidableEq α] in
 /-- Conjugation invariance of the standard-form chain at every positive length
 is conjugation invariance of the original chain at every even length `N > 1`.
 Source: arXiv:1703.09188, `prop1conj`, lines 1008--1009, with the length
@@ -103,7 +98,7 @@ theorem mpo_even_eq_map_star_of_blockOp_two {V : MPTensor (α × α) (Fin D)}
       mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N).map (starRingEnd ℂ)) :
     ∀ N : ℕ, 1 < N → Even N → mpo V N = (mpo V N).map (starRingEnd ℂ) := by
   have h := mpo_even_eq_of_blockOp_two_mpo_eq (U := V) (V := MPOTensor.mapStar V)
-    (fun N hN ↦ by rw [blockOp_two_mapStar, mpo_map_star]; exact hconj N hN)
+    (fun N hN ↦ by rw [← mapStar_blockOp, mpo_map_star]; exact hconj N hN)
   intro N hN he
   conv_lhs => rw [h N hN he]
   rw [mpo_map_star]

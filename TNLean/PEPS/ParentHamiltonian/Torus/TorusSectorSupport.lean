@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
-public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
-public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
-public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces
@@ -45,7 +50,7 @@ open scoped BigOperators Matrix ComplexOrder
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
@@ -97,7 +102,8 @@ theorem IsGInjective.range_torusClosureSuperpositionCut_eq_regionGroundSpace_int
   have hSC := isSimplyConnected_torusRegionRealization_rectangle
     xStart yStart xLen yLen hxPos hyPos hxLen hyLen hxEnd.le hyEnd.le
   obtain ⟨hpos, -, -, hrank, -, -⟩ :=
-    ha.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected R hR hSC pairs hcomm μ hne
+    ha.torusRegion_rank_zeroEntropy R hR hSC pairs hcomm μ hne
+  rw [card_torusCrossingBond] at hrank
   let Ψ := ∑ i, μ i • torusGClosure (width := width) (height := height)
     (leftRegularMatrix G) a (pairs i).1 (pairs i).2
   let K := ManyBody.cutMatrix R Ψ

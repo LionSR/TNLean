@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # An anomalous group of matrix product operators has no invariant normal state
@@ -125,12 +126,6 @@ theorem exists_isReduction_actV (g h : G) : ∃ W, MPTensor.IsReduction
     (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.actV g h) W :=
   ⟨_, (((ad.isReduction h).actTensor_idKron (F.tensor g)).trans
     (ad.isReduction g)).actTensor_assoc_left⟩
-
-/-- Fusing `g` with `h` and then acting with `gh` gives a reduction of `(O_g O_h) · A` onto `A`
-with left boundary `fuseV g h`. -/
-theorem exists_isReduction_fuseV (g h : G) : ∃ W, MPTensor.IsReduction
-    (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.fuseV fd g h) W := by
-  simpa only [toBlockActionData_fuseV] using ad.toBlockActionData.exists_isReduction_fuseV fd g h ()
 
 end ActionData
 

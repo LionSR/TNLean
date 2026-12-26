@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
-public import TNLean.MPS.Preparation.Sequential.SequentialResources
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
 
 /-!
 # Canonical form of open-boundary matrix product states
@@ -409,6 +409,30 @@ theorem spectrum_multiset_eq_of_coeff_eq
   rw [← hA.nonzero_eigenvalues_regionState_eq k, ← hB.nonzero_eigenvalues_regionState_eq k,
     hcoeff]
 
+/-- If `B` is canonical and `A` represents the same state, the overlap of the two suffix matrices
+carries the prefix matrix of `A` to that of `B`. -/
+private theorem physicalPrefixMatrix_mul_suffix_overlap
+    {A : OBCChainTensor d D₁ N} {B : OBCChainTensor d D₂ N}
+    {lamB : ∀ k : Fin (N + 1), Fin (B.bondDim k) → ℝ}
+    (hB : B.IsCanonicalForm lamB) (hcoeff : A.coeff = B.coeff) (k : Fin (N + 1)) :
+    A.physicalPrefixMatrix k * (A.physicalSuffixMatrix k * (B.physicalSuffixMatrix k)ᴴ) =
+      B.physicalPrefixMatrix k := by
+  rw [← Matrix.mul_assoc, ← A.cutMatrix_eq_physicalPrefix_mul_suffix k, hcoeff,
+    B.cutMatrix_eq_physicalPrefix_mul_suffix k, Matrix.mul_assoc,
+    hB.physicalSuffixMatrix_coisometry k, Matrix.mul_one]
+
+/-- The prefix matrix of a canonical form is left cancellable. -/
+private theorem physicalPrefixMatrix_mul_left_cancel {A : OBCChainTensor d D₁ N}
+    {lamA : ∀ k : Fin (N + 1), Fin (A.bondDim k) → ℝ} (hA : A.IsCanonicalForm lamA)
+    (k : Fin (N + 1)) {m : ℕ} {X Y : Matrix (Fin (A.bondDim k)) (Fin m) ℂ}
+    (h : A.physicalPrefixMatrix k * X = A.physicalPrefixMatrix k * Y) : X = Y := by
+  have hΛ := congrArg ((A.physicalPrefixMatrix k)ᴴ * ·) h
+  simp only [← Matrix.mul_assoc, hA.physicalPrefixMatrix_gram k] at hΛ
+  ext α β
+  have hent := congrFun (congrFun hΛ α) β
+  simp only [Matrix.diagonal_mul] at hent
+  exact mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (hA.pos k α).ne') hent
+
 /-- **Uniqueness of the open-boundary canonical form up to permutations and degeneracies in the
 Schmidt decomposition** (arXiv:quant-ph/0608197, lines 453--454): any two canonical forms
 `(A, lamA)` and `(B, lamB)` representing the same state have equal bond dimensions at every cut
@@ -433,84 +457,28 @@ theorem exists_unitary_gauge_of_coeff_eq
     fun k => A.physicalSuffixMatrix k * (B.physicalSuffixMatrix k)ᴴ
   have hdim : ∀ k, A.bondDim k = B.bondDim k := fun k => by
     rw [hA.bondDim_eq_cutRank k, hB.bondDim_eq_cutRank k, hcoeff]
-  have hFA_U : ∀ k, A.physicalPrefixMatrix k * U k = B.physicalPrefixMatrix k := fun k => by
-    calc
-      A.physicalPrefixMatrix k * (A.physicalSuffixMatrix k * (B.physicalSuffixMatrix k)ᴴ)
-          = (A.physicalPrefixMatrix k * A.physicalSuffixMatrix k) *
-              (B.physicalSuffixMatrix k)ᴴ := (Matrix.mul_assoc _ _ _).symm
-      _ = cutMatrix (interval N 0 k.val) A.coeff * (B.physicalSuffixMatrix k)ᴴ := by
-            rw [A.cutMatrix_eq_physicalPrefix_mul_suffix k]
-      _ = cutMatrix (interval N 0 k.val) B.coeff * (B.physicalSuffixMatrix k)ᴴ := by
-            rw [hcoeff]
-      _ = B.physicalPrefixMatrix k *
-            (B.physicalSuffixMatrix k * (B.physicalSuffixMatrix k)ᴴ) := by
-            rw [B.cutMatrix_eq_physicalPrefix_mul_suffix k, Matrix.mul_assoc]
-      _ = B.physicalPrefixMatrix k := by
-            rw [hB.physicalSuffixMatrix_coisometry k, Matrix.mul_one]
+  have hFA_U : ∀ k, A.physicalPrefixMatrix k * U k = B.physicalPrefixMatrix k :=
+    physicalPrefixMatrix_mul_suffix_overlap hB hcoeff
   have hFB_Uh : ∀ k, B.physicalPrefixMatrix k * (U k)ᴴ = A.physicalPrefixMatrix k := fun k => by
-    have hUh : (U k)ᴴ = B.physicalSuffixMatrix k * (A.physicalSuffixMatrix k)ᴴ := by
-      simp [U, Matrix.conjTranspose_mul]
-    calc
-      B.physicalPrefixMatrix k * (U k)ᴴ
-          = (B.physicalPrefixMatrix k * B.physicalSuffixMatrix k) *
-              (A.physicalSuffixMatrix k)ᴴ := by rw [hUh, Matrix.mul_assoc]
-      _ = cutMatrix (interval N 0 k.val) A.coeff * (A.physicalSuffixMatrix k)ᴴ := by
-            rw [← B.cutMatrix_eq_physicalPrefix_mul_suffix k, hcoeff]
-      _ = A.physicalPrefixMatrix k *
-            (A.physicalSuffixMatrix k * (A.physicalSuffixMatrix k)ᴴ) := by
-            rw [A.cutMatrix_eq_physicalPrefix_mul_suffix k, Matrix.mul_assoc]
-      _ = A.physicalPrefixMatrix k := by
-            rw [hA.physicalSuffixMatrix_coisometry k, Matrix.mul_one]
-  have hunit : ∀ k, U k * (U k)ᴴ = 1 ∧ (U k)ᴴ * U k = 1 := fun k => by
-    constructor
-    · apply (hA.posDef k).isUnit.mul_left_cancel
-      calc
-        Matrix.diagonal (fun α => (lamA k α : ℂ)) * (U k * (U k)ᴴ)
-            = (A.physicalPrefixMatrix k)ᴴ * ((A.physicalPrefixMatrix k * U k) * (U k)ᴴ) := by
-              rw [← hA.physicalPrefixMatrix_gram k]
-              simp only [Matrix.mul_assoc]
-        _ = (A.physicalPrefixMatrix k)ᴴ * A.physicalPrefixMatrix k := by
-              rw [hFA_U k, hFB_Uh k]
-        _ = Matrix.diagonal (fun α => (lamA k α : ℂ)) * 1 := by
-              rw [hA.physicalPrefixMatrix_gram k, Matrix.mul_one]
-    · apply (hB.posDef k).isUnit.mul_left_cancel
-      calc
-        Matrix.diagonal (fun β => (lamB k β : ℂ)) * ((U k)ᴴ * U k)
-            = (B.physicalPrefixMatrix k)ᴴ * ((B.physicalPrefixMatrix k * (U k)ᴴ) * U k) := by
-              rw [← hB.physicalPrefixMatrix_gram k]
-              simp only [Matrix.mul_assoc]
-        _ = (B.physicalPrefixMatrix k)ᴴ * B.physicalPrefixMatrix k := by
-              rw [hFB_Uh k, hFA_U k]
-        _ = Matrix.diagonal (fun β => (lamB k β : ℂ)) * 1 := by
-              rw [hB.physicalPrefixMatrix_gram k, Matrix.mul_one]
+    simpa only [U, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+      physicalPrefixMatrix_mul_suffix_overlap hA hcoeff.symm k
+  have hunit : ∀ k, U k * (U k)ᴴ = 1 ∧ (U k)ᴴ * U k = 1 := fun k =>
+    ⟨physicalPrefixMatrix_mul_left_cancel hA k (by
+        rw [← Matrix.mul_assoc, hFA_U, hFB_Uh, Matrix.mul_one]),
+      physicalPrefixMatrix_mul_left_cancel hB k (by
+        rw [← Matrix.mul_assoc, hFB_Uh, hFA_U, Matrix.mul_one])⟩
+  have hinter : ∀ k, Matrix.diagonal (fun a => (lamA k a : ℂ)) * U k =
+      U k * Matrix.diagonal (fun b => (lamB k b : ℂ)) := fun k => by
+    rw [← hA.physicalPrefixMatrix_gram k, ← hB.physicalPrefixMatrix_gram k, Matrix.mul_assoc,
+      hFA_U, ← Matrix.mul_assoc, ← hFB_Uh k, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose]
   have hdiag : ∀ k, (U k)ᴴ * Matrix.diagonal (fun α => (lamA k α : ℂ)) * U k =
       Matrix.diagonal (fun β => (lamB k β : ℂ)) := fun k => by
-    calc
-      (U k)ᴴ * Matrix.diagonal (fun α => (lamA k α : ℂ)) * U k
-          = (U k)ᴴ * ((A.physicalPrefixMatrix k)ᴴ * A.physicalPrefixMatrix k) * U k := by
-            rw [hA.physicalPrefixMatrix_gram k]
-      _ = (A.physicalPrefixMatrix k * U k)ᴴ * (A.physicalPrefixMatrix k * U k) := by
-            conv_rhs => rw [Matrix.conjTranspose_mul]
-            simp only [Matrix.mul_assoc]
-      _ = Matrix.diagonal (fun β => (lamB k β : ℂ)) := by
-            rw [hFA_U k, hB.physicalPrefixMatrix_gram k]
+    rw [Matrix.mul_assoc, hinter, ← Matrix.mul_assoc, (hunit k).2, Matrix.one_mul]
   have hblock : ∀ k α β, U k α β ≠ 0 → lamA k α = lamB k β := fun k α β hne => by
-    have hinter : Matrix.diagonal (fun a => (lamA k a : ℂ)) * U k =
-        U k * Matrix.diagonal (fun b => (lamB k b : ℂ)) := by
-      calc
-        Matrix.diagonal (fun a => (lamA k a : ℂ)) * U k
-            = (U k * (U k)ᴴ) * Matrix.diagonal (fun a => (lamA k a : ℂ)) * U k := by
-              rw [(hunit k).1, Matrix.one_mul]
-        _ = U k * ((U k)ᴴ * Matrix.diagonal (fun a => (lamA k a : ℂ)) * U k) := by
-              simp only [Matrix.mul_assoc]
-        _ = U k * Matrix.diagonal (fun b => (lamB k b : ℂ)) := by rw [hdiag k]
-    have hent := congrFun (congrFun hinter α) β
+    have hent := congrFun (congrFun (hinter k) α) β
     simp only [Matrix.diagonal_mul, Matrix.mul_diagonal] at hent
-    have hsub : ((lamA k α : ℂ) - (lamB k β : ℂ)) * U k α β = 0 := by
-      linear_combination hent
-    have heq : (lamA k α : ℂ) = (lamB k β : ℂ) :=
-      sub_eq_zero.mp ((mul_eq_zero.mp hsub).resolve_right hne)
-    exact Complex.ofReal_injective heq
+    exact Complex.ofReal_injective (mul_right_cancel₀ hne (hent.trans (mul_comm _ _)))
   have hU0 : ∀ a b, U 0 a b = 1 := fun a b => by
     let u₀ : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 (0 : Fin (N + 1)).val) :=
       fun s => False.elim (Nat.not_lt_zero _ (ManyBody.mem_interval_zero_iff.mp s.property))
@@ -529,41 +497,13 @@ theorem exists_unitary_gauge_of_coeff_eq
       OBCChainTensor.physicalSuffixMatrix_last, star_one, mul_one]
   have hsite : ∀ (p : Fin N) (i : Fin d),
       B.tensor p i = (U p.castSucc)ᴴ * A.tensor p i * U p.succ := fun p i => by
-    have hF : A.physicalPrefixMatrix p.castSucc * (A.tensor p i * U p.succ) =
-        A.physicalPrefixMatrix p.castSucc * (U p.castSucc * B.tensor p i) := by
-      ext u q
-      calc
-        (A.physicalPrefixMatrix p.castSucc * (A.tensor p i * U p.succ)) u q
-            = ∑ c, (A.physicalPrefixMatrix p.castSucc * A.tensor p i) u c * U p.succ c q := by
-              rw [← Matrix.mul_assoc, Matrix.mul_apply]
-        _ = ∑ c, A.physicalPrefixMatrix p.succ (MPSPreparation.extendCutPrefix p.val u i) c *
-              U p.succ c q := by
-              refine Finset.sum_congr rfl fun c _ => ?_
-              rw [A.physicalPrefixMatrix_step p u i c]
-        _ = (A.physicalPrefixMatrix p.succ * U p.succ)
-              (MPSPreparation.extendCutPrefix p.val u i) q := rfl
-        _ = B.physicalPrefixMatrix p.succ (MPSPreparation.extendCutPrefix p.val u i) q := by
-              rw [hFA_U p.succ]
-        _ = (B.physicalPrefixMatrix p.castSucc * B.tensor p i) u q :=
-              B.physicalPrefixMatrix_step p u i q
-        _ = (A.physicalPrefixMatrix p.castSucc * (U p.castSucc * B.tensor p i)) u q := by
-              rw [← hFA_U p.castSucc, Matrix.mul_assoc]
     have hAU : A.tensor p i * U p.succ = U p.castSucc * B.tensor p i := by
-      have hΛeq : Matrix.diagonal (fun α => (lamA p.castSucc α : ℂ)) *
-            (A.tensor p i * U p.succ) =
-          Matrix.diagonal (fun α => (lamA p.castSucc α : ℂ)) *
-            (U p.castSucc * B.tensor p i) := by
-        rw [← hA.physicalPrefixMatrix_gram p.castSucc, Matrix.mul_assoc, Matrix.mul_assoc, hF]
-      ext α β
-      have hent := congrFun (congrFun hΛeq α) β
-      simp only [Matrix.diagonal_mul] at hent
-      exact mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (hA.pos p.castSucc α).ne') hent
-    calc
-      B.tensor p i = ((U p.castSucc)ᴴ * U p.castSucc) * B.tensor p i := by
-            rw [(hunit p.castSucc).2, Matrix.one_mul]
-      _ = (U p.castSucc)ᴴ * (U p.castSucc * B.tensor p i) := Matrix.mul_assoc _ _ _
-      _ = (U p.castSucc)ᴴ * (A.tensor p i * U p.succ) := by rw [← hAU]
-      _ = (U p.castSucc)ᴴ * A.tensor p i * U p.succ := (Matrix.mul_assoc _ _ _).symm
+      refine physicalPrefixMatrix_mul_left_cancel hA p.castSucc ?_
+      ext u q
+      rw [← Matrix.mul_assoc _ _ (U p.succ), ← Matrix.mul_assoc _ (U p.castSucc), hFA_U,
+        ← B.physicalPrefixMatrix_step p u i q, ← hFA_U p.succ, Matrix.mul_apply, Matrix.mul_apply]
+      simp only [← A.physicalPrefixMatrix_step p u i]
+    rw [Matrix.mul_assoc, hAU, ← Matrix.mul_assoc, (hunit p.castSucc).2, Matrix.one_mul]
   exact ⟨U, hdim, hunit, hU0, hUN, hdiag, hblock, hsite⟩
 
 end IsCanonicalForm

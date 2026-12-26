@@ -5,8 +5,6 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Fin.Tuple.Basic
-public import QICLean.Algebra.Module.Subquotient
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 
 /-!

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Examples.Weyl.LocalSpace
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.Weyl.LocalSpace
 
 /-!
 # Cyclic phase comparison for charged local spaces
@@ -52,10 +54,6 @@ theorem wordPhase_append (u v : List (Fin 3)) :
       simp only [List.cons_append, wordPhase, wordCharge_append, wordCharge_cons,
         Prod.fst_add, Prod.snd_add, ih]
       ring
-
-@[simp] theorem wordCharge_singleton (i : Fin 3) : wordCharge [i] = letterCharge i := by
-  rw [wordCharge_cons]
-  simp [wordCharge, countCharge]
 
 @[simp] theorem wordPhase_singleton (i : Fin 3) : wordPhase [i] = letterPhase i := by
   simp [wordPhase, wordCharge, countCharge]

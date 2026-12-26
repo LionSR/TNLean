@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
-public import Mathlib.Data.Nat.Dist
+import Mathlib.Data.Nat.Dist
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Exact PEPS representation of a product over disjoint paths
@@ -161,9 +162,14 @@ private theorem card_traversals (f : (k : K) → (Fin (P.size k) → Fin q) → 
     dsimp only [routing] at hai hbj
     dsimp only [code, step, distance, middle, Nat.dist, Fin.val_succ, Fin.val_castSucc]
       at hc h₁ h₂ hai hbj
+    have low {c m : ℕ} (h : c ≤ m) : c - m + (m - c) = m - c := by omega
+    have high {c m : ℕ} (h : ¬c ≤ m) : c - m + (m - c) = c - m := by omega
     have hab : a.val = b.val ∧ i.val = j.val := by
       by_cases ha : a.val ≤ P.size (P.edgeTile e) / 2 <;>
-        by_cases hb : b.val ≤ P.size (P.edgeTile e) / 2 <;> simp [ha, hb] at h₁ h₂ <;> omega
+        by_cases hb : b.val ≤ P.size (P.edgeTile e) / 2 <;>
+          simp only [ha, hb, low, high, not_false_eq_true, ite_true, ite_false]
+            at h₁ h₂ hc hai hbj <;>
+          omega
     obtain rfl := Fin.ext hab.1
     obtain rfl := Fin.ext hab.2
     rfl

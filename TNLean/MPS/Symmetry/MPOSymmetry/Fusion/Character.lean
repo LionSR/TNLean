@@ -5,8 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # Matrix product operator symmetries: single blocks, fusion characters and invertible labels
@@ -29,7 +34,7 @@ The single-block obstruction proved here is the fusion-ring one, and it is not t
 The source's obstruction of lines 610–636 is cohomological: for a single injective block without
 multiplicity it shows that the `F`-symbols are trivial, which also excludes group-like algebras
 with a nontrivial three-cocycle (line 738). For exact fusion and action maps it is proved as
-`MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock`; group-like rings have trivial characters.
+`MPOTensor.fusionFMatrix_rescale_eq_one_of_singleBlock`; group-like rings have trivial characters.
 
 **Scope restriction (periodic boundary):** the symmetry hypotheses are the periodic-boundary
 forms `MPOTensor.IsMPOSymmetric` and `MPOTensor.IsMPOSymmetricFamily` of the source's invariance
@@ -46,6 +51,8 @@ of the arbitrary-boundary subspace (lines 431–434); documented in
   tensor.
 * `MPOTensor.IsNIMRep.exists_eq_one_of_isInvertibleLabel`: each row of the matrix of an
   invertible label is a standard basis vector.
+* `MPOTensor.exists_isNIMRep_unit_of_isMPOSymmetricFamily`: a symmetric family on which the unit
+  acts trivially carries a unital representation of the fusion ring.
 * `MPOTensor.IsNIMRep.exists_equiv_of_isInvertibleLabel`,
   `MPOTensor.exists_equiv_mpo_mulVec_eq_of_isInvertibleLabel`: invertible labels permute the
   blocks.
@@ -262,18 +269,40 @@ theorem IsNIMRep.exists_equiv_of_isInvertibleLabel [DecidableEq ι] [DecidableEq
   exact ⟨⟨f, g, hinv (fun c => (hb c).2) hgb hfa, hinv (fun c => (hb c).1) hfa hgb⟩,
     hfa⟩
 
+/-- **The unital representation carried by a symmetric family.**
+
+Source: arXiv:2203.12563, lines 460, 564–565 and 683. If the operator of the label `e` fixes the
+periodic vectors of every block, the action coefficients are nonnegative integers representing the
+fusion ring, and `e` is represented by the identity. The blocks are those of
+`MPOTensor.exists_isNIMRep_of_isMPOSymmetricFamily`. -/
+theorem exists_isNIMRep_unit_of_isMPOSymmetricFamily [DecidableEq κ] {D : κ → ℕ}
+    {O : ∀ a, MPOTensor d (χ a)} {N : ι → ι → ι → ℕ} (hfus : IsMPOFusionAlgebra O N)
+    {A : ∀ x, MPSTensor d (D x)} {M : ι → κ → κ → ℂ} (hsym : IsMPOSymmetricFamily O A M)
+    (hA : ∀ x, IsAdmissible (A x)) (hne : Pairwise fun x y => ¬ IsGaugeRelated (A x) (A y)) {e : ι}
+    (hunit : ∀ x, ∀ L : ℕ, 0 < L →
+      mpo (O e) L *ᵥ (fun τ : Fin L → Fin d => mpv (A x) τ) =
+        fun σ : Fin L → Fin d => mpv (A x) σ) :
+    ∃ M' : ι → κ → κ → ℕ, (∀ a x y, M a x y = M' a x y) ∧ IsNIMRep N M' ∧
+      ∀ x y, M' e x y = if y = x then 1 else 0 := by
+  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hne
+  refine ⟨M', hMM', hM', fun x y => ?_⟩
+  have h := sub_eq_zero.1 (congrFun (eq_zero_of_forall_mpv_sum_eq_zero hA hne
+    (c := fun y => M e x y - if y = x then 1 else 0) fun L hL => by
+      simp only [sub_smul, Finset.sum_sub_distrib, sub_eq_zero]
+      rw [← hsym.mulVec_eq_sum e x hL, hunit x L hL]
+      simp) y)
+  rw [hMM'] at h
+  split_ifs at h ⊢ <;> exact_mod_cast h
+
 /-- **Invertible labels permute the blocks of a symmetric family.**
 
 Source: arXiv:2203.12563, line 683 and lines 1062–1064: if the unit acts trivially on every block
 (line 683), then an invertible label `g` permutes the blocks, `O_g ψ_x = ψ_{g · x}` at every
-positive length for a bijection `x ↦ g · x` of the blocks. The blocks are normal with linearly
-independent periodic vectors at one positive length, a consequence of the standing assumption of
-line 317 (compare `MPSTensor.IsBasisOfNormalTensors.eventually_li`). -/
+positive length for a bijection `x ↦ g · x` of the blocks. -/
 theorem exists_equiv_mpo_mulVec_eq_of_isInvertibleLabel [DecidableEq ι] {D : κ → ℕ}
     {O : ∀ a, MPOTensor d (χ a)} {N : ι → ι → ι → ℕ} (hfus : IsMPOFusionAlgebra O N)
     {A : ∀ x, MPSTensor d (D x)} {M : ι → κ → κ → ℂ} (hsym : IsMPOSymmetricFamily O A M)
-    (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x) {L₀ : ℕ} (hL₀ : 0 < L₀)
-    (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => mpv (A x) σ) {e : ι}
+    (hA : ∀ x, IsAdmissible (A x)) (hne : Pairwise fun x y => ¬ IsGaugeRelated (A x) (A y)) {e : ι}
     (hunit : ∀ x, ∀ L : ℕ, 0 < L →
       mpo (O e) L *ᵥ (fun τ : Fin L → Fin d => mpv (A x) τ) = fun σ : Fin L → Fin d => mpv (A x) σ)
     {a : ι} (ha : IsInvertibleLabel N e a) :
@@ -281,19 +310,7 @@ theorem exists_equiv_mpo_mulVec_eq_of_isInvertibleLabel [DecidableEq ι] {D : κ
       mpo (O a) L *ᵥ (fun τ : Fin L → Fin d => mpv (A x) τ) =
         fun σ : Fin L → Fin d => mpv (A (π x)) σ := by
   classical
-  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
-    (fun x => .of_isNormal (hA x) (hD x))
-    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
-  have he : ∀ x y, M' e x y = if y = x then 1 else 0 := by
-    intro x y
-    have h1 := hsym.mulVec_eq_sum e x hL₀
-    rw [hunit x L₀ hL₀] at h1
-    have h2 : (fun σ : Fin L₀ → Fin d => mpv (A x) σ) =
-        ∑ y, (if y = x then (1 : ℂ) else 0) • fun σ : Fin L₀ → Fin d => mpv (A y) σ := by
-      simp
-    have := Fintype.linearIndependent_iffₛ.1 hli _ _ (h2.symm.trans h1) y
-    rw [hMM'] at this
-    split_ifs at this ⊢ <;> exact_mod_cast this.symm
+  obtain ⟨M', hMM', hM', he⟩ := exists_isNIMRep_unit_of_isMPOSymmetricFamily hfus hsym hA hne hunit
   obtain ⟨π, hπ⟩ := hM'.exists_equiv_of_isInvertibleLabel he ha
   refine ⟨π, fun x L hL => ?_⟩
   rw [hsym a x L hL]

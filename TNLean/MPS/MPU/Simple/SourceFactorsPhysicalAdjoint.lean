@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.SourceYOneNormalization
-public import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 
 /-!
 # Physical-adjoint factors for the actual supplied source decompositions

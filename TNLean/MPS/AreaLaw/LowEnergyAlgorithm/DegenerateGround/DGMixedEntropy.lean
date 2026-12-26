@@ -5,16 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-public import QICLean.ManyBody.Entropy.MixedRegionEntropy
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.Parameter.LowDensityCountParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Entropy.MixedRegionEntropy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws
@@ -282,19 +283,13 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ρ hρ hρ1 hsupp
-  let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
-  · by_cases hveta : v ≤ etaLD
-    · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
-        (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
-      exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
-        (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
-        fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
-    · exact False.elim (ne_bot_of_trace_one_range_le hρ1 hsupp
-        (Submodule.span_eq_bot.mpr fun _ ⟨i, hi, _⟩ ↦ False.elim (by
-          change hRaw.eigenvalues i ≤ minEigenvalue hRaw + (etaLD - v) at hi
-          linarith only [hi, minEigenvalue_le hRaw i, lt_of_not_ge hveta])))
+  · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+      (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+      (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
+    exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
+      (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
+      fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
   · obtain rfl : q = 1 := by omega
     rw [vonNeumannEntropy_eq_zero_of_rank_le_one
       (ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin 1) hρ J)
@@ -339,10 +334,8 @@ theorem exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation :
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q v hq hv hveta Φ h0 h1 config H hRaw G rInner rOuter V ρIn
   let : Nonempty (Fin L → Fin q) := config
-  have hGinne : G (etaLD - v) ≠ ⊥ := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hRaw
-    exact hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
-      (by simpa only [hi] using hRaw.eigenvalues_mem_spectrum_real i) (by linarith only [hveta])
+  have hGinne : G (etaLD - v) ≠ ⊥ :=
+    hRaw.spectralSpanLE_minEigenvalue_add_ne_bot (by linarith only [hveta])
   with_reducible_and_instances
     obtain ⟨hρIn, hρIn1, hentIn, hpref, hinter⟩ :=
       maximallyMixed_mutualInformation_of_interval_bound (G (etaLD - v)) hGinne

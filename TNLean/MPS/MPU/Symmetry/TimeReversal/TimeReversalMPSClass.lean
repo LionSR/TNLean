@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Isometry.ConjugationCovariantGauge
 
 /-!
 # The MPS sign of a time-reversal-invariant matrix product unitary
@@ -239,7 +244,7 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
     have h := congrArg (·.map (starRingEnd ℂ)) (hgauge a b)
     have hmap : ((W₂ (b, a)).map (starRingEnd ℂ)).map (starRingEnd ℂ) = W₂ (b, a) := by
       ext i j; simp
-    simp only [hmap, map_star_smul, Matrix.map_mul, conjTranspose_map_star] at h
+    simp only [hmap, map_star_smul, Matrix.map_mul, Matrix.map_star_conjTranspose_eq_transpose] at h
     exact h
   -- Applying the symmetry twice: `G conj(G) = ±1`.
   have hconjT : (Gm.map (starRingEnd ℂ))ᴴ = Gmᵀ := by ext i j; simp

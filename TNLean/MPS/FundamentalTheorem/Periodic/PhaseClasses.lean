@@ -7,8 +7,9 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic blocks in matrix-product-vector phase classes
@@ -69,10 +70,10 @@ theorem HetRepeatedBlocks.exists_unitaryScalarGaugeEquiv {α : Type*} [Fintype �
   obtain ⟨rfl, hrep⟩ := h
   obtain ⟨X, ξ, hξ, hrel⟩ := hrep.symm.exists_norm_eq_one
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  obtain ⟨U, _, hU⟩ :=
+  obtain ⟨U, -, -, -, -, hU⟩ :=
     exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X ξ
       (Complex.ne_zero_of_norm_eq_one hξ) hrel hB.leftCanonical hA.leftCanonical
-      hB.irreducible hA.irreducible
+      hA.irreducible
   exact ⟨ξ, hξ, U, Matrix.mem_unitaryGroup_iff.1 U.property,
     Matrix.mem_unitaryGroup_iff'.1 U.property, hU⟩
 

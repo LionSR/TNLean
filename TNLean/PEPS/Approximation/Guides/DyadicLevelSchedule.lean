@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Real
-public import Mathlib.Analysis.Normed.Group.Uniform
 public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Group.Uniform
 
 /-!
 # Repainting the squares of one level of the dyadic hierarchy
@@ -154,6 +154,33 @@ theorem blockIndex_of_mem_openSquare {n : ℝ} (hn : 0 < n) {p : ℝ × ℝ} (S 
     floor_add_div hn (k := 0) (by simpa using h3.le) (by simpa using h4)]
   simp
 
+/-- The floor of `y / n` for `n a - n < y < n b + n` lies in `[a - 1, b]`. -/
+theorem floor_div_mem_Icc {n y : ℝ} (hn : 0 < n) {a b : ℤ} (h1 : n * a - n < y)
+    (h2 : y < n * b + n) : a - 1 ≤ ⌊y / n⌋ ∧ ⌊y / n⌋ ≤ b := by
+  constructor
+  · rw [Int.le_floor, le_div_iff₀ hn]
+    push_cast
+    linarith
+  · rw [← Int.lt_add_one_iff, Int.floor_lt, div_lt_iff₀ hn]
+    push_cast
+    linarith
+
+/-- Within sup distance `n` of the closed block `S`, the block index differs from `S` by at most
+one in each index. -/
+theorem abs_blockIndex_sub_le {n : ℝ} (hn : 0 < n) {S : ℤ × ℤ} {p y : ℝ × ℝ}
+    (hy : y - blockCorner n S ∈ closedSquare n) (hp : dist p y < n) :
+    |(blockIndex n p).1 - S.1| ≤ 1 ∧ |(blockIndex n p).2 - S.2| ≤ 1 := by
+  obtain ⟨h1, h2, h3, h4⟩ := mem_closedSquare.1 hy
+  simp only [blockCorner, Prod.fst_sub, Prod.snd_sub] at h1 h2 h3 h4
+  rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq, abs_lt, abs_lt] at hp
+  obtain ⟨⟨k1, k2⟩, k3, k4⟩ := hp
+  obtain ⟨a1, a2⟩ := floor_div_mem_Icc hn (y := p.1) (a := S.1) (b := S.1 + 1) (by linarith)
+    (by push_cast; linarith)
+  obtain ⟨a3, a4⟩ := floor_div_mem_Icc hn (y := p.2) (a := S.2) (b := S.2 + 1) (by linarith)
+    (by push_cast; linarith)
+  simp only [blockIndex]
+  exact ⟨abs_le.2 ⟨by omega, by omega⟩, abs_le.2 ⟨by omega, by omega⟩⟩
+
 /-- On the open exterior neighboring square across an edge, the block index is the neighboring
 block. -/
 theorem blockIndex_of_mem_edgeNeighbor {n : ℝ} (hn : 0 < n) {p : ℝ × ℝ} (S : ℤ × ℤ)
@@ -245,8 +272,7 @@ other than the surrounding label in the surrounding guide; `V` is the two endpoi
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 283–286`. -/
-theorem blockRepainting_auxStep (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ auxSteps (lab S) B (lab (e.nbrBlock S))) :
+theorem blockRepainting_auxStep (e : SquareEdge) (op : BandOperation ι) :
     (∀ y ∈ closure {p | shiftGuide o ((R).auxGuide e op.before) p ≠
           shiftGuide o ((R).auxGuide e op.after) p},
       ∀ z ∈ closure {p | shiftGuide o ((R).auxGuide e op.before) p ≠
@@ -257,7 +283,7 @@ theorem blockRepainting_auxStep (e : SquareEdge) {op : BandOperation ι}
         angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
   ⟨fun _ hy _ hz => dist_le_shift o (fun _ hy _ hz => op.dist_le_bandUpdate e _ hy hz) hy hz,
     fun _ hy _ hz => le_dist_of_mem_closure (fun _ hz =>
-      clearance_shift o (fun _ hy _ hz => (R).clearance_auxStep e hop hy hz) hy hz) hz⟩
+      clearance_shift o (fun _ hy _ hz => (R).clearance_auxStep e op hy hz) hy hz) hz⟩
 
 /-- **Lemma 7.2, main births and deaths.** For every elementary birth or death on the main sheet
 along the edge `e`, after the edges of `E` have been completed, the closure of the changed region
@@ -268,8 +294,7 @@ in the surrounding guide; `V` is the two endpoints of `e`. The schedule reaches 
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 286–293`. -/
-theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ mainSteps (lab S) B (lab (e.nbrBlock S))) :
+theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) (op : BandOperation ι) :
     (∀ y ∈ closure {p | shiftGuide o ((R).mainGuide E e op.before) p ≠
           shiftGuide o ((R).mainGuide E e op.after) p},
       ∀ z ∈ closure {p | shiftGuide o ((R).mainGuide E e op.before) p ≠
@@ -280,7 +305,7 @@ theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) {op : Ba
         angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
   ⟨fun _ hy _ hz => dist_le_shift o (fun _ hy _ hz => op.dist_le_bandUpdate e _ hy hz) hy hz,
     fun _ hy _ hz => le_dist_of_mem_closure (fun _ hz =>
-      clearance_shift o (fun _ hy _ hz => (R).clearance_mainStep E e hop hy hz) hy hz) hz⟩
+      clearance_shift o (fun _ hy _ hz => (R).clearance_mainStep E e op hy hz) hy hz) hz⟩
 
 /-- **Lemma 7.2, lens exchange.** Every point `y` in the closure of the positions that are not
 common `C_e` on the two guides before the exchange along `e` lies at sup distance at least

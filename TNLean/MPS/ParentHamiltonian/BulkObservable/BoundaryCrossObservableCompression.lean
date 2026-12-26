@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-public import QICLean.Analysis.Projection.TwoProjectionCompression
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import QICLean.Analysis.Projection.TwoProjectionCompression
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Decay of cross-sector compression by prefix locality
@@ -37,6 +40,48 @@ open ManyBody (placeAlong chainWindow)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+/-- The ground projection placed on a contained window of the open chain fixes the full-chain
+ground projection. No injectivity is required. Source: Nachtergaele, arXiv:cond-mat/9410110,
+equation (3.12), its frustration-free restriction direction. -/
+theorem toEuclideanCLM_placeAlong_chainWindow_comp_groundSpaceProjection
+    (A : MPTensor α (Fin D₁)) {L N b : ℕ} (hb : b + L ≤ N) :
+    (Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
+      (placeAlong (X := fun _ ↦ α) (chainWindow b hb)
+        ((Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+          ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
+              (NSiteSpace α L)).symm.toLinearMap).starProjection))).comp
+        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+          (NSiteSpace α N)).symm.toLinearMap).starProjection =
+      ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+          (NSiteSpace α N)).symm.toLinearMap).starProjection := by
+  let p := (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
+        (NSiteSpace α L)).symm.toLinearMap).starProjection
+  have hc : 1 - p = LinearMap.toMatrix' (parentInteraction A L) := by
+    apply Matrix.toEuclideanLin.injective
+    rw [toEuclideanLin_toMatrix'_parentInteraction]
+    change (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ) (1 - p)).toLinearMap = _
+    rw [map_sub, map_one, StarAlgEquiv.apply_symm_apply, Submodule.starProjection_orthogonal]
+    rfl
+  apply ContinuousLinearMap.ext
+  intro v
+  have hv := map_groundSpace_le_ker_hamiltonian_parentChainInteraction A L N
+    (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+        (NSiteSpace α N)).symm.toLinearMap).starProjection_apply_mem v)
+  rw [ContinuousLinearMap.comp_apply]
+  generalize ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+    (NSiteSpace α N)).symm.toLinearMap).starProjection v = w at hv ⊢
+  have hkill : Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
+      ((parentChainInteraction A L N).term ⟨b, by omega⟩) w = 0 := by
+    change Matrix.toEuclideanLin _ w = 0
+    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
+    exact (parentChainInteraction_term_mulVec_eq_zero_iff A _ _).mpr fun τ ↦
+      contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
+        b hb τ
+  rw [ManyBody.Interaction.ofPlaceAlong_term, ← hc, ManyBody.placeAlong_sub,
+    ManyBody.placeAlong_one, map_sub, map_one, sub_apply, one_apply_eq_self, sub_eq_zero] at hkill
+  exact hkill.symm
+
 /-- The ground projection of the first `L` sites of a chain of `N` sites, extended by the
 identity on the remaining sites. -/
 private noncomputable def prefixGroundProjection (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
@@ -47,79 +92,39 @@ private noncomputable def prefixGroundProjection (A : MPTensor α (Fin D₁)) {L
         ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
             (NSiteSpace α L)).symm.toLinearMap).starProjection))
 
-private theorem prefixGroundProjection_eq_id_sub_term
-    (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
-    prefixGroundProjection A hLN = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin N → α)) -
-      Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-        ((parentChainInteraction A L N).term ⟨0, by omega⟩) := by
-  let p := (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
-    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
-        (NSiteSpace α L)).symm.toLinearMap).starProjection
-  have hc : 1 - p = LinearMap.toMatrix' (parentInteraction A L) := by
-    apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_toMatrix'_parentInteraction]
-    change (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ) (1 - p)).toLinearMap = _
-    rw [map_sub, map_one, StarAlgEquiv.apply_symm_apply, Submodule.starProjection_orthogonal]
-    rfl
-  rw [ManyBody.Interaction.ofPlaceAlong_term, ← hc]
-  change Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-      (placeAlong (X := fun _ ↦ α) (chainWindow 0 (by omega)) p) =
-    1 - Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-      (placeAlong (X := fun _ ↦ α) (chainWindow 0 (by omega)) (1 - p))
-  rw [ManyBody.placeAlong_sub, ManyBody.placeAlong_one, map_sub, map_one, sub_sub_cancel]
-
 private theorem prefixGroundProjection_comp_groundSpaceProjection
     (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
     (prefixGroundProjection A hLN).comp ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
         (NSiteSpace α N)).symm.toLinearMap).starProjection =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection := by
-  rw [prefixGroundProjection_eq_id_sub_term A hLN]
-  apply ContinuousLinearMap.ext
-  intro v
-  have hv := map_groundSpace_le_ker_hamiltonian_parentChainInteraction A L N
-    (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-        (NSiteSpace α N)).symm.toLinearMap).starProjection_apply_mem v)
-  have hkill : Matrix.toEuclideanLin ((parentChainInteraction A L N).term ⟨0, by omega⟩)
-      (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection
-          v) = 0 := by
-    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
-    exact (parentChainInteraction_term_mulVec_eq_zero_iff A _ _).mpr fun τ ↦
-      contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
-        0 (by omega) τ
-  change ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-      (NSiteSpace α N)).symm.toLinearMap).starProjection v -
-    Matrix.toEuclideanLin ((parentChainInteraction A L N).term ⟨0, by omega⟩)
-      (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection v) = _
-  rw [hkill, sub_zero]
+          (NSiteSpace α N)).symm.toLinearMap).starProjection :=
+  toEuclideanCLM_placeAlong_chainWindow_comp_groundSpaceProjection A (by omega)
+
+private theorem isSelfAdjoint_prefixGroundProjection
+    (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
+    IsSelfAdjoint (prefixGroundProjection A hLN) := by
+  have hp : ((Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+      ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
+          (NSiteSpace α L)).symm.toLinearMap).starProjection).IsHermitian := by
+    generalize (groundSpace A L).map (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.toLinearMap = K
+    exact (isSelfAdjoint_starProjection K).map
+      (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+  exact (ManyBody.isHermitian_placeAlong _ hp).isSelfAdjoint.map
+    (Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ))
+
+private theorem mul_eq_left_of_isSelfAdjoint {𝔄 : Type*} [Monoid 𝔄] [StarMul 𝔄] {P Q : 𝔄}
+    (hP : IsSelfAdjoint P) (hQ : IsSelfAdjoint Q) (h : Q * P = P) : P * Q = P := by
+  simpa only [star_mul, hP.star_eq, hQ.star_eq] using congrArg star h
 
 private theorem groundSpaceProjection_comp_prefixGroundProjection
     (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
     ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
         (NSiteSpace α N)).symm.toLinearMap).starProjection.comp (prefixGroundProjection A hLN) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection := by
-  have hp : ((Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
-      ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α L)).symm.toLinearMap).starProjection).IsHermitian := by
-    generalize (groundSpace A L).map (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.toLinearMap = K
-    exact IsSelfAdjoint.map (R := EuclideanSpace ℂ (Fin L → α) →L[ℂ] EuclideanSpace ℂ (Fin L → α))
-      (S := Matrix (Fin L → α) (Fin L → α) ℂ)
-          (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
-      (isSelfAdjoint_starProjection K)
-  have hQ : (prefixGroundProjection A hLN).adjoint = prefixGroundProjection A hLN := by
-    rw [prefixGroundProjection, ← ContinuousLinearMap.star_eq_adjoint, ← map_star,
-      Matrix.star_eq_conjTranspose, (ManyBody.isHermitian_placeAlong _ hp).eq]
-  have h := congrArg ContinuousLinearMap.adjoint
+          (NSiteSpace α N)).symm.toLinearMap).starProjection :=
+  mul_eq_left_of_isSelfAdjoint (isSelfAdjoint_starProjection _)
+    (isSelfAdjoint_prefixGroundProjection A hLN)
     (prefixGroundProjection_comp_groundSpaceProjection A hLN)
-  simpa only [ContinuousLinearMap.adjoint_comp, hQ,
-    LinearMap.IsSymmetric.clm_adjoint_eq
-      (A := ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection)
-      (Submodule.isSymmetricProjection_starProjection ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap)).isSymmetric] using h
 
 /-- The prefix ground projection, extended by the identity, fixes the full-chain
 ground projection on both sides. No injectivity hypothesis is needed. -/
@@ -188,6 +193,20 @@ private theorem prefixGroundProjection_commute_bulkObservable
   simpa only [map_mul, ContinuousLinearMap.mul_def, prefixGroundProjection,
     bulkObservable_eq_placeAlong_chainWindow] using hmap
 
+/-- If `P = P Q`, `Q' P' = P'` and `Q'` commutes with `Y`, then `P Y P' = P (Q Q') Y P'`; for
+contractions `P` and `P'` this is bounded by `‖Q Q'‖ ‖Y‖`. -/
+private theorem norm_mul_mul_le_of_absorb {𝔄 : Type*} [NormedRing 𝔄] {P P' Q Q' Y : 𝔄}
+    (hP : ‖P‖ ≤ 1) (hP' : ‖P'‖ ≤ 1) (h : P * Q = P) (h' : Q' * P' = P') (hY : Q' * Y = Y * Q') :
+    ‖P * (Y * P')‖ ≤ ‖Q * Q'‖ * ‖Y‖ := by
+  have heq : P * (Y * P') = P * (Q * Q' * Y) * P' := by
+    calc
+      P * (Y * P') = P * Q * (Y * (Q' * P')) := by rw [h, h']
+      _ = P * (Q * (Y * Q')) * P' := by simp only [mul_assoc]
+      _ = P * (Q * Q' * Y) * P' := by rw [← hY, mul_assoc Q]
+  rw [heq]
+  refine (norm_mul_le_of_le (norm_mul_le_of_le hP (norm_mul_le _ _)) hP').trans_eq ?_
+  rw [one_mul, mul_one]
+
 /-- A local observable beyond a prefix has cross compression bounded
 by the overlap of the prefix ground projections times its operator norm.
 This finite-volume locality estimate requires no normalization or primitivity. -/
@@ -203,43 +222,14 @@ theorem norm_map_groundSpace_bulkObservable_cross_compression_le
           (NSiteSpace α ℓ)).symm.toLinearMap).starProjection.comp ((groundSpace B ℓ).map
               (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection‖ *
         ‖Matrix.toEuclideanCLM (n := (Fin k → α)) (𝕜 := ℂ) X‖ := by
-  let PA := ((groundSpace A ((ℓ + k) + r)).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection
-  let PB := ((groundSpace B ((ℓ + k) + r)).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection
   have hℓN : ℓ ≤ (ℓ + k) + r := by omega
-  let QA := prefixGroundProjection A hℓN
-  let QB := prefixGroundProjection B hℓN
-  let Y := Matrix.toEuclideanCLM (n := (Fin ((ℓ + k) + r) → α)) (𝕜 := ℂ)
-    (bulkObservable X ℓ r)
-  have hA : PA * QA = PA := groundSpaceProjection_comp_prefixGroundProjection A hℓN
-  have hB : QB * PB = PB := prefixGroundProjection_comp_groundSpaceProjection B hℓN
-  have hcomm : QB * Y = Y * QB := prefixGroundProjection_commute_bulkObservable B X
-  have heq : PA * Y * PB = PA * (QA * QB) * Y * PB := by
-    rw [← mul_assoc PA QA QB, mul_assoc (PA * QA) QB Y, hA, hcomm,
-      ← mul_assoc PA Y QB, mul_assoc (PA * Y) QB PB, hB]
-  have hn : ‖PA * (QA * QB) * Y * PB‖ ≤ ‖PA‖ * ‖QA * QB‖ * ‖Y‖ * ‖PB‖ := by
-    exact norm_mul_le_of_le norm_mul₃_le le_rfl
-  have hPA : ‖PA‖ ≤ 1 := ((groundSpace A ((ℓ + k) + r)).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection_norm_le
-  have hPB : ‖PB‖ ≤ 1 := ((groundSpace B ((ℓ + k) + r)).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection_norm_le
-  have hPair : ‖QA * QB‖ ≤
-      ‖((groundSpace A ℓ).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α ℓ)).symm.toLinearMap).starProjection.comp ((groundSpace B ℓ).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection‖ :=
-    norm_prefixGroundProjection_comp_le A B hℓN
-  have hY : ‖Y‖ ≤ ‖Matrix.toEuclideanCLM (n := (Fin k → α)) (𝕜 := ℂ) X‖ :=
-    norm_toEuclideanCLM_bulkObservable_le X ℓ r
-  change ‖PA * (Y * PB)‖ ≤ _
-  rw [← mul_assoc, heq]
-  refine hn.trans ?_
-  calc
-    _ ≤ 1 * ‖((groundSpace A ℓ).map (WithLp.linearEquiv 2 ℂ
-        (NSiteSpace α ℓ)).symm.toLinearMap).starProjection.comp ((groundSpace B ℓ).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection‖ *
-        ‖Matrix.toEuclideanCLM (n := (Fin k → α)) (𝕜 := ℂ) X‖ * 1 := by gcongr
-    _ = _ := by simp only [one_mul, mul_one]
+  exact (norm_mul_mul_le_of_absorb (Submodule.starProjection_norm_le _)
+    (Submodule.starProjection_norm_le _)
+    (groundSpaceProjection_comp_prefixGroundProjection A hℓN)
+    (prefixGroundProjection_comp_groundSpaceProjection B hℓN)
+    (prefixGroundProjection_commute_bulkObservable B X)).trans
+    (mul_le_mul (norm_prefixGroundProjection_comp_le A B hℓN)
+      (norm_toEuclideanCLM_bulkObservable_le X ℓ r) (norm_nonneg _) (norm_nonneg _))
 
 end MPSTensor
 

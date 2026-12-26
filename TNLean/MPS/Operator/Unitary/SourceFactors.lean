@@ -6,12 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Eigenvalue.CompactSVD
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Source factorizations of a matrix product unitary tensor
@@ -127,7 +126,7 @@ structure SourceCutSVD {α β : Type*} [Fintype α] [Fintype β]
 /-- A singular value decomposition of a matrix with product indices, from one of its enumerated
 form. -/
 noncomputable def productCompactSVD
-    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     {m n r : ℕ} (M : Matrix α β ℂ) (MFin : Matrix (Fin m) (Fin n) ℂ)
     (rowEquiv : Fin m ≃ α) (colEquiv : Fin n ≃ β)
     (hM : Matrix.reindex rowEquiv colEquiv MFin = M) (hrank : MFin.rank = r) :

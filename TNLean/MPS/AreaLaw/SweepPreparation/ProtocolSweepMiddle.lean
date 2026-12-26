@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-public import QICLean.Channel.PartialTrace.ProtocolDensityError
-public import Mathlib.Algebra.Group.Indicator
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
+import QICLean.Channel.PartialTrace.ProtocolDensityError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The conditional chronological middle sweep
@@ -270,7 +269,6 @@ theorem sweepMiddleStep_first_padding_isLocal (k : Fin (stageCount L w)) (j : Fi
     (hk : k.val = 0) (hj : 3 ≤ j.val ∧ j.val < 10) :
     (sweepMiddleStep c (18 * k.val + j.val)).toPartyCircuit.IsLocal := by
   have hn : 18 * k.val + j.val < sweepOperationCount L w := by
-    have hki := k.isLt
     have hji := j.isLt
     unfold sweepOperationCount
     omega

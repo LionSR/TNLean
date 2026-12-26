@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-public import Mathlib.Algebra.Order.Round
-public import Mathlib.Combinatorics.SimpleGraph.Cayley
-public import Mathlib.Analysis.Normed.Order.Lattice
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+import Mathlib.Combinatorics.SimpleGraph.Cayley
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Exterior lattice walks from supplied continuous paths
@@ -235,6 +236,7 @@ private def integerExteriorProjection (R : Finset (TorusVertex width height)) :
     · rw [h]
       simp [integerVertex, torusHorizontalNeighbor, torusVerticalNeighbor]
 
+omit [NeZero width] [NeZero height] in
 private theorem projected_step_winding (a b : ℤ × ℤ)
     (hab : integerLatticeGraph.Adj a b)
     (h : (torusGraph width height).Adj (integerVertex a) (integerVertex b)) :
@@ -266,6 +268,7 @@ private theorem projected_walk_winding (R : Finset (TorusVertex width height))
           torusIntegerDeckCoordinate width height v.val + ·) hs
       _ = _ := by abel
 
+omit [NeZero width] [NeZero height] in
 private theorem winding_copy {u v u' v' : TorusVertex width height}
     (p : (torusGraph width height).Walk u v) (hu : u = u') (hv : v = v') :
     torusWalkWinding (p.copy hu hv) = torusWalkWinding p := by

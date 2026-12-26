@@ -6,13 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ViableSet.Trimming
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.Channel.Schmidt.TrimmingEnergy
-public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Analysis.Projection.PhaseError
-public import QICLean.ManyBody.Entropy.Filter.Prefix
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Constant rank across one cut
@@ -256,6 +257,41 @@ theorem cutOperator_sub_smul_one (k : ℕ) (X : Matrix (Fin L → Fin q) (Fin L 
   ext a b
   simp [Matrix.one_apply]
 
+/-- In cut coordinates, a Hamiltonian that splits at the cut into a left part, a right part and a
+term `0 ≤ K ≤ 1`, and is bounded below by `E₀`, has the form `A ⊗ 1 + 1 ⊗ A' + K` with the same
+bounds. -/
+theorem exists_cutOperator_eq_kronecker_add_kronecker [Nonempty (Fin L → Fin q)]
+    {H HL HR K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} {k : ℕ} (hsplit : H = HL + HR + K)
+    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
+    (hHR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HR (interval L 0 k)ᶜ)
+    (hK1 : (1 - K).PosSemidef) {E₀ : ℝ} (hH0 : (H - (E₀ : ℂ) • 1).PosSemidef) :
+    (∃ (A : LeftBlockMatrix L q k)
+      (A' : Matrix ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q)
+        ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q) ℂ),
+      ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H =
+        A ⊗ₖ (1 : Matrix ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q) _ ℂ) +
+          (1 : LeftBlockMatrix L q k) ⊗ₖ A' +
+          ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K) ∧
+    (1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K).PosSemidef ∧
+    (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H -
+      (E₀ : ℂ) • 1).PosSemidef := by
+  let σ : Fin L → Fin q := Classical.arbitrary _
+  set e := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)
+  have hL := hHL.cutOperator_eq_kronecker_one (B := interval L 0 k) subset_rfl (e σ).2
+  have hR := hHR.cutOperator_eq_one_kronecker (B := interval L 0 k) disjoint_compl_left (e σ).1
+  refine ⟨⟨fun x x' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HL
+      (x, (e σ).2) (x', (e σ).2),
+    fun y y' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HR
+      ((e σ).1, y) ((e σ).1, y'),
+    by rw [hsplit, cutOperator_add, cutOperator_add, ← hL, ← hR]⟩, ?_, ?_⟩
+  · have h1 : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (1 - K) =
+        1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K := by
+      ext a b
+      simp [Matrix.one_apply]
+    exact h1 ▸ hK1.submatrix _
+  · rw [← cutOperator_sub_smul_one]
+    exact hH0.submatrix _
+
 /-- **Lemma `l:2`**, chain form, corrected (arXiv:1307.5143v1, algo53.tex, lines 347–359).
 Let `H = H_L + H_R + K`, with `H_L` supported on the first `k` sites, `H_R` on the others and
 `0 ≤ K ≤ 1`, have gapped ground state `Ω` with gap `Δ`. Let `B` be a bond dimension at which
@@ -285,7 +321,7 @@ theorem re_inner_normalized_chainTrim_le
         toEuclideanLin H (‖chainTrim w k P‖⁻¹ • chainTrim w k P)⟫_ℂ).re ≤
       E₀ + (δ + 2 * √(2 * η)) / (1 - 2 * η) := by
   classical
-  rcases isEmpty_or_nonempty (Fin L → Fin q) with hσ | ⟨⟨σ⟩⟩
+  rcases isEmpty_or_nonempty (Fin L → Fin q) with hσ | hσ
   · exfalso
     have h0 : w = 0 := Subsingleton.elim _ _
     simp [h0] at hw
@@ -311,36 +347,10 @@ theorem re_inner_normalized_chainTrim_le
   have hwΩ : 1 - δ / Δ ≤ ‖⟪Ω, w⟫_ℂ‖ :=
     Entropy.norm_inner_ge_of_gap hΔ hgap hΩ hw (by linarith)
   have huw : 1 - 2 * (δB + δ / Δ) ≤ ‖⟪u, w⟫_ℂ‖ :=
-    one_sub_two_mul_add_le_norm_inner hunorm hw hΩ hδB (by linarith) hδΔ (by linarith)
-      ((Complex.re_le_norm _).trans' hB) (by rwa [norm_inner_symm])
-  -- Cut coordinates.
-  set e := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)
-  have hL := hHL.cutOperator_eq_kronecker_one (B := interval L 0 k) subset_rfl (e σ).2
-  have hR := hHR.cutOperator_eq_one_kronecker (B := interval L 0 k) disjoint_compl_left (e σ).1
-  obtain ⟨A, A', hHc⟩ : ∃ (A : LeftBlockMatrix L q k)
-      (A' : Matrix ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q)
-        ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q) ℂ),
-      ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H =
-        A ⊗ₖ (1 : Matrix ((v : {v : Fin L // v ∉ interval L 0 k}) → Fin q) _ ℂ) +
-          (1 : LeftBlockMatrix L q k) ⊗ₖ A' +
-          ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K :=
-    ⟨fun x x' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HL
-        (x, (e σ).2) (x', (e σ).2),
-      fun y y' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HR
-        ((e σ).1, y) ((e σ).1, y'),
-      by rw [hsplit, cutOperator_add, cutOperator_add, ← hL, ← hR]⟩
-  have hK1c : (1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K).PosSemidef := by
-    have : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k)
-        (1 - K)).PosSemidef := hK1.submatrix _
-    have h1 : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (1 - K) =
-        1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K := by
-      ext a b
-      simp [Matrix.one_apply]
-    rwa [h1] at this
-  have hHc0 : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H -
-      (E₀ : ℂ) • 1).PosSemidef := by
-    rw [← cutOperator_sub_smul_one]
-    exact hH0.submatrix _
+    one_sub_two_mul_add_le_norm_inner hunorm hw hΩ ((Complex.re_le_norm _).trans' hB)
+      (by rwa [norm_inner_symm])
+  obtain ⟨⟨A, A', hHc⟩, hK1c, hHc0⟩ :=
+    exists_cutOperator_eq_kronecker_add_kronecker hsplit hHL hHR hK1 hH0
   have hEc := hE
   rw [← Entropy.inner_cutOperator (interval L 0 k)] at hEc
   have hwc : ‖ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 k) w‖ = 1 := by

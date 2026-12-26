@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 public import TNLean.MPS.Operator.Unitary.Basic
+import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 
 /-!
 # Unused bond directions
@@ -29,26 +29,17 @@ namespace MPOTensor
 variable {α : Type*} {D D' : ℕ}
 
 /-- The inclusion of the first `D` coordinates of `ℂ^{D'}`, as a `D' × D` matrix. -/
-def bondInclusion (D D' : ℕ) (_h : D ≤ D') : Matrix (Fin D') (Fin D) ℂ :=
-  Matrix.of fun a b => if (a : ℕ) = (b : ℕ) then 1 else 0
+def bondInclusion (D D' : ℕ) (h : D ≤ D') : Matrix (Fin D') (Fin D) ℂ :=
+  Matrix.of fun a b ↦ if a = Fin.castLE h b then 1 else 0
+
+theorem bondInclusion_apply (h : D ≤ D') (a : Fin D') (b : Fin D) :
+    bondInclusion D D' h a b = if (a : ℕ) = b then 1 else 0 := by
+  simp [bondInclusion, Fin.ext_iff]
 
 theorem bondInclusion_conjTranspose_mul (h : D ≤ D') :
     (bondInclusion D D' h)ᴴ * bondInclusion D D' h = 1 := by
   ext b c
-  simp only [bondInclusion, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-    Matrix.one_apply]
-  have hb : ((Fin.castLE h b : Fin D') : ℕ) = (b : ℕ) := rfl
-  rw [Finset.sum_eq_single (Fin.castLE h b)]
-  · simp only [hb, ite_true, star_one, one_mul]
-    by_cases hbc : b = c
-    · subst hbc; simp
-    · have : (b : ℕ) ≠ (c : ℕ) := fun hh => hbc (Fin.ext hh)
-      simp [this, hbc]
-  · intro a _ ha
-    have : (a : ℕ) ≠ (b : ℕ) := fun hh => ha (Fin.ext (by simpa [hb] using hh))
-    simp [this]
-  · intro hmem
-    exact absurd (Finset.mem_univ _) hmem
+  simp [bondInclusion, Matrix.mul_apply, Matrix.one_apply, eq_comm]
 
 theorem bondInclusion_self (h : D ≤ D) : bondInclusion D D h = 1 := by
   ext a b

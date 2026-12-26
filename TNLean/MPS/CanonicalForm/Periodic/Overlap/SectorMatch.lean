@@ -5,16 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
-public import QICLean.Algebra.Kronecker.PiTensorProductPhase
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic sector-match contraction foundations
@@ -47,12 +50,9 @@ This is the Lean form of the normality input in arXiv:1708.00029, Appendix A,
 lines 1026--1040, equations `eq:Fu` and `eq:Omegauprop`: after choosing one
 common positive word length, every sector block has a right inverse for the
 linear span of its length-`L` word products. -/
-lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
+lemma exists_common_sectorDecompositionMaps_of_isNormal
     {m : ℕ} {dim : Fin m → ℕ}
     (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
-    (hNondeg : ∀ k, dim k ≠ 0)
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∃ Ω : (k : Fin m) →
@@ -60,9 +60,9 @@ lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
         ∀ (k : Fin m) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
           ∑ σ : Fin L → α,
             (Ω k X σ) • Kraus.evalWord (blocks k) (List.ofFn σ) = X := by
-  obtain ⟨L, hL_pos, hL⟩ :=
-    exists_common_isNBlkInjective_of_isNormal_leftCanonical
-      blocks hBlocks_lc hNondeg hNormal
+  obtain ⟨L, hL_pos, hinj⟩ := exists_common_block_isInjective_of_isNormal hNormal
+  have hL (k : Fin m) : Kraus.IsNBlkInjective (blocks k) L :=
+    (Kraus.isNBlkInjective_iff_isInjective_block (blocks k) L).2 (hinj k)
   refine ⟨L, hL_pos, fun k => Kraus.blockDecompositionMap (hL k), ?_⟩
   intro k X
   exact Kraus.blockDecompositionMap_sum (hL k) X
@@ -112,14 +112,12 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   have hCB_normal : Kraus.IsNormal CB := by
     rw [hCB_eq]
     exact (isNormal_smul_iff hz CB').2 hCB'_normal
-  have hCA_irr : Kraus.IsIrreducibleFamily CA :=
-    (isNormalTensor_of_isNormal_leftCanonical CA hCA_normal hCA_lc).no_invariant_proj
   have hCB_irr : Kraus.IsIrreducibleFamily CB :=
     (isNormalTensor_of_isNormal_leftCanonical CB hCB_normal hCB_lc).no_invariant_proj
   obtain ⟨W, c₀, hc₀, hW⟩ :=
     exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible
       (show GaugePhaseEquiv CA CB from ⟨X, z, hz, hCB⟩)
-      hCA_lc hCB_lc hCA_irr hCB_irr
+      hCA_lc hCB_lc hCB_irr
   let g : MatrixAlg nA ≃ₗ[ℂ] MatrixAlg nA :=
     Matrix.unitaryReindexLinearEquiv (Equiv.refl (Fin nA)) W W.prop
   let f : cornerSubmodule Q ≃ₗ[ℂ] cornerSubmodule P :=
@@ -570,7 +568,7 @@ lemma piTensorProduct_eq_smul_of_corner_cyclic_products
   apply (Basis.piTensorProduct b).repr.injective
   ext p
   simp only [Basis.piTensorProduct_repr_tprod_apply, map_smul,
-    Finsupp.smul_apply, smul_eq_mul]
+    _root_.smul_apply, smul_eq_mul]
   let X : Fin m → MatrixAlg D :=
     fun k => Matrix.single (p k).2 (p (k + 1)).1 1
   let Xc : Fin m → MatrixAlg D :=

@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 
 /-!
 # Simultaneous word spanning under physical transformations
@@ -87,18 +91,16 @@ fixed simultaneously injective block tensor has a common periodic gap.
 For a jointly one-site injective tensor, this applies directly at range two.
 Source: arXiv:1010.3732, Appendix A, and the isometric path at lines 589--594. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physicalAction
-    {X : Type*} [TopologicalSpace X] [Nonempty α] [∀ j, NeZero (dim j)]
+    {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {S R : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (M : X → Matrix α α ℂ) (hM : Continuous M)
     (hUnit : ∀ x, IsUnit (M x)) (μ : X → Fin r → ℂ) (hμ : ∀ x j, μ x j ≠ 0)
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction (toTensorFromBlocks (μ := μ x)
-            (fun j => rotatePhysical (M x) (A j))) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (fun j => rotatePhysical (M x) (A j)))
+          R N).hamiltonian δ := by
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ (fun x j => rotatePhysical (M x) (A j)) hμ
     (fun j => continuous_rotatePhysical_family M (fun _ => A j) hM continuous_const)

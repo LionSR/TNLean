@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Order.Basic
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # The sampled guides of the source are the readings of the formal guides
@@ -709,14 +713,14 @@ elementary birth on the auxiliary sheet of the edge `e`, the estimates of
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:69–80, 254–264, 283–286`. -/
 theorem blockRepainting_auxStep_of_chamberSampling (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ auxSteps (lab S) B (lab (e.nbrBlock S))) {gb ga gs : ℝ × ℝ → ι}
+    {gb ga gs : ℝ × ℝ → ι}
     (hb : IsChamberSampling gb (shiftGuide o ((R).auxGuide e op.before)) v)
     (ha : IsChamberSampling ga (shiftGuide o ((R).auxGuide e op.after)) v)
     (hs : IsChamberSampling gs (shiftGuide o ((R).auxGuide e op.surrounding)) v) :
     (∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gb p ≠ ga p}, dist y z ≤ n) ∧
     ∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gs p ≠ op.label},
       angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
-  blockRepainting_auxStep_of_reading hn lab S B e hop hb.isDisplacedReading ha.isDisplacedReading
+  blockRepainting_auxStep_of_reading hn lab S B e hb.isDisplacedReading ha.isDisplacedReading
     hs.isDisplacedReading
 
 /-- **Lemma 7.2 for the source's sampled guides, main births and deaths.** For the guides sampled
@@ -727,15 +731,14 @@ estimates of `blockRepainting_mainStep` hold.
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:69–80, 254–264, 286–293`. -/
 theorem blockRepainting_mainStep_of_chamberSampling (E : List SquareEdge) (e : SquareEdge)
-    {op : BandOperation ι} (hop : op ∈ mainSteps (lab S) B (lab (e.nbrBlock S)))
-    {gb ga gs : ℝ × ℝ → ι}
+    {op : BandOperation ι} {gb ga gs : ℝ × ℝ → ι}
     (hb : IsChamberSampling gb (shiftGuide o ((R).mainGuide E e op.before)) v)
     (ha : IsChamberSampling ga (shiftGuide o ((R).mainGuide E e op.after)) v)
     (hs : IsChamberSampling gs (shiftGuide o ((R).mainGuide E e op.surrounding)) v) :
     (∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gb p ≠ ga p}, dist y z ≤ n) ∧
     ∀ y ∈ closure {p | gb p ≠ ga p}, ∀ z ∈ closure {p | gs p ≠ op.label},
       angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
-  blockRepainting_mainStep_of_reading hn lab S B E e hop hb.isDisplacedReading
+  blockRepainting_mainStep_of_reading hn lab S B E e hb.isDisplacedReading
     ha.isDisplacedReading hs.isDisplacedReading
 
 /-- **Lemma 7.2 for the source's sampled guides, lens exchange.** For the guides `gm`, `gx`

@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.List.OfFn
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import QICLean.Algebra.Matrix.MatrixKernelRigidity
-public import QICLean.Kraus.Word
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Basic definitions for matrix product state tensors
@@ -320,7 +316,7 @@ lemma evalWord_gaugePhase (X : GL β ℂ) (ζ : ℂ)
 /-- Gauge equivalent tensors generate the same MPV family. -/
 theorem GaugeEquiv.sameMPV {A B : MPTensor α β} : GaugeEquiv A B → SameMPV A B := by
   rintro ⟨X, hX⟩ N σ
-  simp only [mpv, coeff, evalWord_gauge X hX, Kraus.trace_conj_eq]
+  simp only [mpv, coeff, evalWord_gauge X hX, Matrix.trace_units_conj]
 
 end GaugeInvariance
 

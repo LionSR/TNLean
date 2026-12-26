@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Periodic sector-match propagation
@@ -121,8 +126,9 @@ The cross overlap built from projector-weighted traces is invariant under the
 simultaneous one-step shift `(u, v) → (u+1, v+1)`, for any positive length
 (arXiv:1708.00029 lines 985--1002, translation operator `T`). -/
 private lemma sum_trace_proj_overlap_shift {L' m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
-    (P Q : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
+    (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (Q : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hShiftA : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
     (hShiftB : ∀ (k : Fin m) (i : α), Q (k + 1) * B i = B i * Q k)
     (u v : Fin m) :
@@ -142,12 +148,13 @@ private lemma sum_trace_proj_overlap_shift {L' m : ℕ} [NeZero m]
 /-- The cross overlap of two compressed cyclic sectors, expanded via the
 `IsCyclicSectorDecomp` trace formula and reindexed to physical configurations
 of length `N * m`. -/
-private lemma sectorOverlap_eq_physical_sum {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+private lemma sectorOverlap_eq_physical_sum {m : ℕ}
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (PA PB : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PA : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PB : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hTraceA : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
       mpv (blocksA k) σ = (PA k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
     (hTraceB : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
@@ -172,18 +179,19 @@ arXiv:1708.00029 lines 985--1002).  For `N ≥ 1`, the cross overlap of compress
 cyclic sectors is invariant under the simultaneous index shift
 `(u, v) → (u+1, v+1)`. -/
 private lemma sectorOverlap_succ_eq {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     (hA_lc : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_lc : ∑ i : α, (B i)ᴴ * B i = 1)
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (PA PB : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PA : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PB : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hPAproj : ∀ k, IsOrthogonalProjection (PA k))
     (hPBproj : ∀ k, IsOrthogonalProjection (PB k))
     (hShiftA : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (PA (k + 1)) =
       PA k)
-    (hShiftB : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) (PB (k + 1)) =
+    (hShiftB : ∀ k, Kraus.mapLM (ι := α) (n := Fin D') (fun i => (B i)ᴴ) (PB (k + 1)) =
       PB k)
     (hTraceA : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
       mpv (blocksA k) σ = (PA k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
@@ -208,7 +216,7 @@ invariant under the simultaneous index shift (u, v) ↦ (u + 1, v + 1).
 This is the formal overlap version of the translation-operator step in
 arXiv:1708.00029, lines 985--1002. -/
 lemma sectorOverlap_succ_eq_of_cyclicSectorDecomp {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     (hA_lc : IsLeftCanonical A) (hB_lc : IsLeftCanonical B)
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
@@ -243,7 +251,7 @@ trace-preserving sectors of the same bond dimension, the cross overlap has norm
 tending to `1`.  The unit modulus of the gauge phase follows from the matching
 self-overlap limits (arXiv:1606.00608, Lemma equalMPS). -/
 private lemma overlap_norm_tendsto_one_of_gaugePhase_cast
-    {DA DB : ℕ} [NeZero DA] [NeZero DB]
+    {DA DB : ℕ} [NeZero DB]
     (CA : MPTensor α (Fin DA)) (CB : MPTensor α (Fin DB))
     (hdim : DA = DB)
     (hCA_irr : Kraus.IsIrreducibleFamily CA) (hCB_irr : Kraus.IsIrreducibleFamily CB)
@@ -264,66 +272,17 @@ private lemma overlap_norm_tendsto_one_of_gaugePhase_cast
   have hmpv : ∀ (N : ℕ) (σ : Fin N → α), mpv CB σ = ζ ^ N * mpv CA σ :=
     mpv_eq_pow_mul_of_gaugePhase CA CB X ζ hX
   have hζnorm : ‖ζ‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale (A := CA) (B := CB) (ζ := ζ)
+    norm_eq_one_of_mpv_eq_pow_mul (A := CA) (B := CB) one_ne_zero
       (by simpa using hCA_self.norm) (by simpa using hCB_self.norm)
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul (A := CA) (B := CB) (ζ := ζ) hmpv)
+      fun N _ => hmpv N
   have hCrossNormEq : ∀ N,
       ‖mpvOverlap (α := α) CA CB N‖ = ‖mpvOverlap (α := α) CA CA N‖ := by
     intro N
-    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (A := CA) (B := CB) (ζ := ζ) hmpv N]
+    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (hmpv N)]
     simp [norm_pow, hζnorm]
   have hCA_self_norm : Tendsto (fun N => ‖mpvOverlap CA CA N‖) atTop (nhds (1 : ℝ)) := by
     simpa using hCA_self.norm
   exact hCA_self_norm.congr fun N => (hCrossNormEq N).symm
-
-/-- Nonzero sector dimensions propagate one step around a cyclic sector decomposition.
-
-The corner equivalences identify a positive-dimensional matrix algebra with the corner of
-`P u`, so `P u` is nonzero. If `dim (u + 1) = 0`, the corner of `P (u + 1)` is trivial and
-therefore `P (u + 1) = 0`; the cyclic relation `E†(P (u + 1)) = P u` then gives a
-contradiction. -/
-private lemma sectorDim_ne_zero_succ_of_cyclicSectorDecomp
-    (A : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    {dim : Fin m → ℕ}
-    (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hCyclic : IsCyclicSectorDecomp A blocks)
-    {u : Fin m} (hNondeg : dim u ≠ 0) :
-    dim (u + 1) ≠ 0 := by
-  classical
-  obtain ⟨P, φ, hPproj, _hPsum, hShift, _hComm, _hTrace, _hIntertwine, _hMul, _hStar⟩ :=
-    hCyclic
-  have hPu_ne : P u ≠ 0 := by
-    intro hPu
-    have hφ_one_zero :
-        φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ) = 0 := by
-      apply Subtype.ext
-      have hmem := (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).property
-      calc
-        (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).val =
-            P u * (φ u (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ)).val * P u := hmem.symm
-        _ = 0 := by simp only [hPu, zero_mul, mul_zero]
-    have hone_zero : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ) = 0 := by
-      apply (φ u).injective
-      simpa only [map_zero] using hφ_one_zero
-    have : NeZero (dim u) := ⟨hNondeg⟩
-    exact one_ne_zero hone_zero
-  intro hzero
-  have hPsucc_zero : P (u + 1) = 0 := by
-    let Q : cornerSubmodule (P (u + 1)) :=
-      ⟨P (u + 1), by
-        change P (u + 1) * P (u + 1) * P (u + 1) = P (u + 1)
-        rw [(hPproj (u + 1)).2, (hPproj (u + 1)).2]⟩
-    obtain ⟨X, hX⟩ := (φ (u + 1)).surjective Q
-    have hXzero : X = 0 := by
-      ext i j
-      exact Fin.elim0 (Fin.cast hzero i)
-    have hQzero : Q = 0 := by
-      rw [← hX, hXzero, map_zero]
-    exact congrArg Subtype.val hQzero
-  have hPu_zero : P u = 0 := by
-    rw [← hShift u, hPsucc_zero, map_zero]
-  exact hPu_ne hPu_zero
 
 /-- One-step cyclic gauge-transport of a sector match.
 
@@ -357,17 +316,10 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     {u : Fin m} {v : Fin m}
     (hdim : dimA u = dimB v)
-    (hNondeg : dimA u ≠ 0)
     (hMatch : GaugePhaseEquiv
       (cast (congr_arg
         (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
@@ -387,16 +339,13 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
   -- bdcf) the unit-modulus cross overlap reappears at `(u+1, v+1)`, giving the
   -- transported gauge-phase equivalence.
   classical
-  -- Nondegeneracy of the four sectors in play.
-  have hNondegB_v : dimB v ≠ 0 := hdim ▸ hNondeg
-  have hNondegA_succ : dimA (u + 1) ≠ 0 :=
-    sectorDim_ne_zero_succ_of_cyclicSectorDecomp A blocksA hA_cyclic hNondeg
-  have hNondegB_succ : dimB (v + 1) ≠ 0 :=
-    sectorDim_ne_zero_succ_of_cyclicSectorDecomp B blocksB hB_cyclic hNondegB_v
-  have : NeZero (dimA u) := ⟨hNondeg⟩
-  have : NeZero (dimB v) := ⟨hNondegB_v⟩
-  have : NeZero (dimA (u + 1)) := ⟨hNondegA_succ⟩
-  have : NeZero (dimB (v + 1)) := ⟨hNondegB_succ⟩
+  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
+  have hA_blocks_lc := hA_cyclic.isLeftCanonical_blocks hA.leftCanonical
+  have hB_blocks_lc := hB_cyclic.isLeftCanonical_blocks hB.leftCanonical
+  have : NeZero (dimA u) := ⟨hA_cyclic.dim_ne_zero u⟩
+  have : NeZero (dimB v) := ⟨hB_cyclic.dim_ne_zero v⟩
+  have : NeZero (dimA (u + 1)) := ⟨hA_cyclic.dim_ne_zero (u + 1)⟩
+  have : NeZero (dimB (v + 1)) := ⟨hB_cyclic.dim_ne_zero (v + 1)⟩
   -- Primitivity + irreducibility of each sector (Lemma bdcf, via periodicity).
   obtain ⟨hPrimA_u, hIrrA_u⟩ :=
     primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_cyclic u
@@ -457,54 +406,6 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
         (blocksB (v + 1))
     hAcast_irr hIrrB_sv hAcast_norm (hB_blocks_lc (v + 1)) hNorm_succ_cast
 
-/-- One-step cyclic transport statement for sector matches.
-
-This is the formal one-step version of the propagation step in arXiv:1708.00029,
-Appendix A (lines 985--1002). The cyclic projection relation 𝓔_A^{*}(P_{k+1}) = P_k,
-together with the compressed-sector realization, transports a gauge-phase
-equivalence between sector pair (u, v) to one between (u + 1, v + 1). The
-conclusion also propagates nondegeneracy so the step can be iterated around the
-cycle. -/
-private lemma sectorMatch_succ_of_cyclicSectorDecomp
-    (A B : MPTensor α (Fin D))
-    {m : ℕ} [NeZero m]
-    (hA : IsPeriodic m A) (hB : IsPeriodic m B)
-    {dimA dimB : Fin m → ℕ}
-    (blocksA :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
-    (blocksB :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_cyclic : IsCyclicSectorDecomp A blocksA)
-    (hB_cyclic : IsCyclicSectorDecomp B blocksB)
-    {u : Fin m} {v : Fin m}
-    (hdim : dimA u = dimB v)
-    (hNondeg : dimA u ≠ 0)
-    (hMatch : GaugePhaseEquiv
-      (cast (congr_arg
-        (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
-        (blocksA u))
-      (blocksB v)) :
-    ∃ (hdim' : dimA (u + 1) = dimB (v + 1)),
-      dimA (u + 1) ≠ 0 ∧
-      GaugePhaseEquiv
-        (cast (congr_arg
-          (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim')
-          (blocksA (u + 1)))
-        (blocksB (v + 1)) := by
-  obtain ⟨hdim', hMatch'⟩ :=
-    sectorGaugePhaseEquiv_succ_of_cyclicTransport A B hA hB
-      blocksA blocksB hA_blocks_lc hB_blocks_lc
-      hA_cyclic hB_cyclic hdim hNondeg hMatch
-  exact ⟨hdim',
-    sectorDim_ne_zero_succ_of_cyclicSectorDecomp A blocksA hA_cyclic hNondeg,
-    hMatch'⟩
-
 omit [Fintype α] in
 /-- Transport a sector `GaugePhaseEquiv` across equalities of both sector indices. -/
 private lemma gaugePhaseEquiv_cast_indices {gA gB : ℕ}
@@ -538,9 +439,8 @@ transfer map, which is essential: without them, `SameMPV` alone is
 permutation-invariant over blocks and would not justify the shifted
 conclusion `(u₀ + l, v₀ + l)`.
 
-The nondegeneracy hypothesis `dimA u₀ ≠ 0` ensures the initial match
-is substantive: for `MPSTensor _ 0`, `GaugePhaseEquiv` holds vacuously
-and propagation would produce only vacuous matches.
+Every sector of a cyclic sector decomposition is nonempty
+(`IsCyclicSectorDecomp.dim_ne_zero`), so the initial match is substantive.
 
 The periodicity hypotheses (`hA`, `hB`) are the formalization of the paper's
 Lemma bdcf normality input at this step (arXiv:1708.00029 lines 985--1002): they
@@ -557,17 +457,10 @@ lemma sectorMatch_propagation
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     {u₀ : Fin m} {v₀ : Fin m}
     (hdim₀ : dimA u₀ = dimB v₀)
-    (hNondeg : dimA u₀ ≠ 0)
     (hMatch : GaugePhaseEquiv
       (cast (congr_arg
         (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim₀)
@@ -580,39 +473,25 @@ lemma sectorMatch_propagation
             (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
             (blocksA (u₀ + l)))
           (blocksB (v₀ + l)) := by
-  -- Iterate the one-step transport `sectorMatch_succ_of_cyclicSectorDecomp` (which
-  -- carries nondegeneracy forward) around the cycle by cyclic induction over
-  -- `Fin m`, with `(u₀ + l, v₀ + l)` as the running pair (the translation-operator
-  -- family of arXiv:1708.00029 lines 985--1002). The one-step input is
-  -- `sectorGaugePhaseEquiv_succ_of_cyclicTransport`.
-  have key : ∀ l : Fin m, ∃ (hdim : dimA (u₀ + l) = dimB (v₀ + l)),
-      dimA (u₀ + l) ≠ 0 ∧
+  -- Iterate the one-step transport `sectorGaugePhaseEquiv_succ_of_cyclicTransport` around
+  -- the cycle by cyclic induction over `Fin m`, with `(u₀ + l, v₀ + l)` as the running pair
+  -- (the translation-operator family of arXiv:1708.00029 lines 985--1002).
+  intro l
+  refine Fin.cyclic_induction
+    (P := fun l => ∃ (hdim : dimA (u₀ + l) = dimB (v₀ + l)),
       GaugePhaseEquiv
         (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocksA (u₀ + l)))
-        (blocksB (v₀ + l)) := by
-    intro l
-    refine Fin.cyclic_induction
-      (P := fun l => ∃ (hdim : dimA (u₀ + l) = dimB (v₀ + l)),
-        dimA (u₀ + l) ≠ 0 ∧
-        GaugePhaseEquiv
-          (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocksA (u₀ + l)))
-          (blocksB (v₀ + l))) ?_ ?_ l
-    · exact ⟨(add_zero u₀).symm ▸ (add_zero v₀).symm ▸ hdim₀,
-        (add_zero u₀).symm ▸ hNondeg,
-        gaugePhaseEquiv_cast_indices blocksA blocksB
-          (add_zero u₀).symm (add_zero v₀).symm hdim₀ hMatch⟩
-    · intro j hj
-      obtain ⟨hdimj, hnzj, hgj⟩ := hj
-      obtain ⟨hdim', hnz', hg'⟩ :=
-        sectorMatch_succ_of_cyclicSectorDecomp A B hA hB blocksA blocksB
-          hA_blocks_lc hB_blocks_lc hA_cyclic hB_cyclic hdimj hnzj hgj
-      have eA : (u₀ + j) + 1 = u₀ + (j + 1) := by abel
-      have eB : (v₀ + j) + 1 = v₀ + (j + 1) := by abel
-      exact ⟨eA ▸ eB ▸ hdim', eA ▸ hnz',
-        gaugePhaseEquiv_cast_indices blocksA blocksB eA eB hdim' hg'⟩
-  intro l
-  obtain ⟨hdim, _, hg⟩ := key l
-  exact ⟨hdim, hg⟩
+        (blocksB (v₀ + l))) ?_ ?_ l
+  · exact ⟨(add_zero u₀).symm ▸ (add_zero v₀).symm ▸ hdim₀,
+      gaugePhaseEquiv_cast_indices blocksA blocksB
+        (add_zero u₀).symm (add_zero v₀).symm hdim₀ hMatch⟩
+  · intro j ⟨hdimj, hgj⟩
+    obtain ⟨hdim', hg'⟩ :=
+      sectorGaugePhaseEquiv_succ_of_cyclicTransport A B hA hB blocksA blocksB
+        hA_cyclic hB_cyclic hdimj hgj
+    have eA : (u₀ + j) + 1 = u₀ + (j + 1) := by abel
+    have eB : (v₀ + j) + 1 = v₀ + (j + 1) := by abel
+    exact ⟨eA ▸ eB ▸ hdim', gaugePhaseEquiv_cast_indices blocksA blocksB eA eB hdim' hg'⟩
 
 end MPSTensor
 
@@ -640,14 +519,12 @@ relation: A^i = ξ Y B^i Y⁻¹ for a unit-modulus scalar ξ and an invertible g
 
 The hypotheses describe compressed sector decompositions: `blocksA`/`blocksB` are
 the cyclic-sector tensors on corner bond spaces, tied back to the
-original blocked tensors via `SameMPV` and to the cyclic orbit
-structure via `IsCyclicSectorDecomp`. Global nondegeneracy
-(`hNondegA : ∀ u, dimA u ≠ 0`) ensures every sector of `A` has
-positive bond dimension, which is needed for normality of each sector
-tensor. The `hSomeMatch` witness provides a single matching sector pair
-`(u₀, v₀)` with compatible dimensions (the nondegeneracy of `dimA u₀`
-follows from `hNondegA`), from which translation propagation extends the
-match to all sectors.
+original blocked tensors and to the cyclic orbit structure via
+`IsCyclicSectorDecomp`. Every sector is then nonempty and left-canonical
+(`IsCyclicSectorDecomp.dim_ne_zero`, `IsCyclicSectorDecomp.isLeftCanonical_blocks`),
+which is needed for normality of each sector tensor. The `hSomeMatch` witness provides
+a single matching sector pair `(u₀, v₀)` with compatible dimensions, from which
+translation propagation extends the match to all sectors.
 
 The specified projectors and corner identifications realize the blocked sector
 tensors as the corners \(C_u^\alpha = P_u (A^{[m]})^\alpha P_u\) and
@@ -665,12 +542,6 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}
@@ -682,7 +553,6 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
       (φA k (blocksA k i)).val = PA k * (Kraus.block A m) i * PA k)
     (hB_letter : ∀ k (i : Fin m → α),
       (φB k (blocksB k i)).val = PB k * (Kraus.block B m) i * PB k)
-    (hNondegA : ∀ u, dimA u ≠ 0)
     (hSomeMatch : ∃ (u₀ v₀ : Fin m) (hdim : dimA u₀ = dimB v₀),
       GaugePhaseEquiv
         (cast (congr_arg
@@ -710,16 +580,14 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
     ⟨PB, φB, hB_cyclic⟩
   -- Stage 1: propagate the single match to every offset `l` around the cycle.
   have hprop := sectorMatch_propagation A B hA hB blocksA blocksB
-    hA_blocks_lc hB_blocks_lc hA_cyclic_exists hB_cyclic_exists
-    hdim₀ (hNondegA u₀) hMatch
+    hA_cyclic_exists hB_cyclic_exists hdim₀ hMatch
   -- Stage 2: each sector of `A` is a normal tensor.
   have hNormal : ∀ u, Kraus.IsNormal (blocksA u) := fun u =>
-    sectorBlocked_isNormal_of_isPeriodic A hA blocksA hA_blocks_lc
-      hA_cyclic_exists u (hNondegA u)
+    sectorBlocked_isNormal_of_isPeriodic A hA blocksA hA_cyclic_exists u
   -- Stage 3: contract the (reindexed) per-sector matches into a unitary global gauge.
   obtain ⟨ξ, Uglob, hξ, hUUstar, hUstarU, hconj⟩ :=
     sectorTensor_proportional_of_blockedMatch A B hA_lc hB_lc blocksA blocksB
-      hA_blocks_lc hB_blocks_lc hA_cyclic hB_cyclic hA_letter
+      hA_cyclic hB_cyclic hA_letter
       hB_letter (v₀ - u₀) (by
         -- Reindex `hprop` from `(u₀ + l, v₀ + l)` to
         -- `(u, u + (v₀ - u₀))` by taking `l = u - u₀`.
@@ -728,7 +596,7 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
         have eA : u₀ + (u - u₀) = u := by abel
         have eB : v₀ + (u - u₀) = u + (v₀ - u₀) := by abel
         rw [eA, eB] at key
-        exact key) hNondegA hNormal
+        exact key) hNormal
   exact (UnitGaugePhaseEquiv.of_norm_eq_one
     ⟨Uglob, Uglobᴴ, hUUstar, hUstarU⟩ hξ hconj).symm
 

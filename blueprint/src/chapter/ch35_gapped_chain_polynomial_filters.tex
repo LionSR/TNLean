@@ -3,11 +3,8 @@
 
 The renormalization algorithm of Arad, Landau, Vazirani and
 Vidick~\cite{Arad2016RigorousRG} applies polynomials of the Hamiltonian
-whose operator Schmidt rank across two windows stays small. This chapter
-bounds that rank, builds one common family of middle factors for the
-coefficients of every such polynomial, and uses it for Chebyshev
-improvement of viability. The last section treats the regional replacement
-of a frustration-free chain.
+whose operator Schmidt rank across two windows stays small, and one family of middle
+factors serves all of them. With a Chebyshev polynomial this family improves viability.
 
 \section{Operator Schmidt rank of polynomials of a two-window family}
 
@@ -18,8 +15,10 @@ of a frustration-free chain.
     \uses{def:chain_model}
     Let $L,q,\ell,a,b,k$ be natural numbers with $\ell\ge1$, $k\ge1$,
     $a+2\ell\le b$ and $b+2\ell\le L-1$.
-    Use the $4\ell+3$ labels $\mathcal I$ in
-    (\ref{eq:chain_two_window_alphabet}).
+    Consider the $4\ell+3$ distinct labels
+    $\mathcal I=\{x_r:0\le r<2\ell\}\sqcup\{y_r:0\le r<2\ell\}
+        \sqcup\{\lambda,\mu,\rho\}$, which remain distinct when operators
+    coincide or vanish.
     Let $F_\alpha$ be complex operators on the chain, with $F_{x_r}$
     supported on $[a+r,a+r+2)$ and
     $F_{y_r}$ on $[b+r,b+r+2)$ for
@@ -34,6 +33,15 @@ of a frustration-free chain.
         J_\delta & =[a+\ell+\delta,b+\ell+1).
         \label{eq:chain_two_window_polynomial_target}
     \end{align}
+    For $\ell=1$, $a=2$, $b=7$ and $L=12$,
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..12 \\
+                F_\lambda : region, blue, label=below \on (1,1)..(3,1) \\ F_\mu : region, blue, label=below \on (5,1)..(8,1) \\
+                F_\rho : region, blue, label=below \on (10,1)..(12,1) \\
+                F_{x_0} : span, label=above \on (3,1)..(4,1) \\ F_{x_1} : span, label=above \on (4,2)..(5,2) \\
+                F_{y_0} : span, label=above \on (8,1)..(9,1) \\ F_{y_1} : span, label=above \on (9,2)..(10,2) \\
+                J_1 : span, orange, label=above \on (5,3)..(9,3) \\ J_0 : span, orange, label=above \on (4,4)..(9,4) }. \]
+    \end{tnmath}
     Then the operator Schmidt rank across $J_\delta$ and its complement
     satisfies
     \begin{align}
@@ -46,12 +54,15 @@ of a frustration-free chain.
     block $\{i_1,\ldots,i_2\}$ of
     \cite[Proposition~5.7]{Arad2016RigorousRG}; $\delta=1$ gives
     $\{i_1+1,\ldots,i_2\}$, the region between its two named cuts.
-    This is an explicit rank bound for that proposition.
-    Matrix product operator representations and its algorithmic conclusions
-    are separate assertions.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_two_window_factors}
+    \uses{thm:three_region_two_window_collars}
+    Expand $P(H)$ into ordered products and group them by how often each label
+    occurs. A product of at most $k$ factors uses some label of each window at most
+    $k/(2\ell)$ times. Cutting the chain at that label, the product crosses the cut
+    only a few times, which bounds the rank of each group; it remains to count the
+    groups and to move the cut to the boundary of $J_\delta$.
+
     If $q=0$, the fit conditions imply $L>0$, so the chain space is
     zero-dimensional and every operator is zero. The rank is therefore zero.
     If $q=1$, every cut configuration space is a singleton, so the operator
@@ -64,7 +75,18 @@ of a frustration-free chain.
     the family whose multiplicity vector is $\alpha$.
     At $r=0$, the empty product is the identity.
     Fix $p,s\in\{0,\ldots,2\ell-1\}$ and put
-    $E_{p,s}=[a+p+1,b+s+1)$.
+    $E_{p,s}=[a+p+1,b+s+1)$. Only $F_{x_p}$ and $F_{y_s}$ cross the ends of $E_{p,s}$,
+    for $\ell=2$, $a=1$, $b=7$ and $L=13$ with $p=1$ and $s=2$
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..13 \\
+                E_{1,2} : region, orange, label=below \on (4,1)..(10,1) \\
+                F_\lambda : span, label=above \on (1,2)..(2,2) \\ F_{x_0} : span, label=above \on (2,1)..(3,1) \\
+                F_{x_1} : span, red, label=above \on (3,2)..(4,2) \\ F_{x_2} : span, label=above \on (4,1)..(5,1) \\
+                F_{x_3} : span, label=above \on (5,2)..(6,2) \\ F_\mu : span, label=above \on (6,1)..(8,1) \\
+                F_{y_0} : span, label=above \on (8,2)..(9,2) \\ F_{y_1} : span, label=above \on (9,1)..(10,1) \\
+                F_{y_2} : span, red, label=above \on (10,2)..(11,2) \\ F_{y_3} : span, label=above \on (11,1)..(12,1) \\
+                F_\rho : span, label=above \on (12,2)..(13,2) }. \]
+    \end{tnmath}
     Let $\mathcal F^{p,s}_{r,i,j}$ denote the frequency slice in
     (\ref{eq:chain_fixed_frequency_set}), with $u=x_p$ and $v=y_s$.
     Define
@@ -82,7 +104,7 @@ of a frustration-free chain.
          & \le R_{r,i,j}.
         \label{eq:chain_two_window_weighted_slice_rank}
     \end{align}
-    Indeed, Lemma~\ref{thm:chain_two_window_factors} gives the same two
+    Indeed, Lemma~\ref{thm:three_region_two_window_collars} gives the same two
     crossing factors for their tensor identities and their bounds $q^2$.
     Apply the weighted frequency-sum bound across the middle cut in
     \cite{QICLean2026Blueprint}, followed by
@@ -146,8 +168,7 @@ of a frustration-free chain.
     \begin{align}
         N & \le (2\ell)^2(r+1)^2 Z(qk)^{24\ell+4m}.\label{eq:chain_middle_family_count}
     \end{align}
-    Then $N\le D^2$, where $D=(qk)^{18\ell+2m}$.
-    This is a numerical estimate for the counting argument supporting
+    Then $N\le D^2$, where $D=(qk)^{18\ell+2m}$, as needed in
     \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok

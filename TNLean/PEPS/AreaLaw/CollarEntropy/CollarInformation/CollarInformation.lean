@@ -5,17 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.ManyBody.Sites.Template.CutBoundary
-public import QICLean.ManyBody.Sites.Template.Layers
+public import TNLean.PEPS.AreaLaw.PlaneGroundState
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.ManyBody.Sites.Template.CutBoundary
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # The deterministic steps of the sublinear collar bound
@@ -41,6 +39,9 @@ Consequently `SublinearCollarBound` reduces to its mutual-information inequality
 
 ## Main definitions
 
+* `IsPlaneGroundState`: the unit gapped ground vectors of the model.
+* `CollarEstimate`: the information, cut and size bounds of one collar, the conclusion of
+  Proposition 9.6 and the hypothesis of Proposition 10.2.
 * `SublinearCollarBound`: Proposition 9.6 (`prop:collar`), and `SublinearCollarBoundAt`, the
   same at a given constant and threshold.
 * `ManyBody.collarPreQuantity`, `ManyBody.collarPostQuantity`: the leaf
@@ -52,12 +53,7 @@ Consequently `SublinearCollarBound` reduces to its mutual-information inequality
   `2 S(X) + g_pre - g_post = I(X : V) + I(X : YV)`.
 * `ManyBody.two_regionMutualInformation_le_collarLeaf_average`: the lower bound by
   `2 I(X : W)` after an average over leaves.
-* `ManyBody.regionMutualInformation_le_add_of_traceDistance_le_rpow`: the transfer
-  from the truncated to the original ground state, by the continuity of mutual
-  information with only the dimension of the first region.
 * `Geometry.Template.collar_cut_card_le`: the cut and size assertions.
-* `sublinearCollarBound_of_mutualInformation_le`: Proposition 9.6 follows from its
-  mutual-information inequality alone.
 
 ## References
 
@@ -177,131 +173,70 @@ theorem two_regionMutualInformation_le_collarLeaf_average (ψ : EuclideanSpace �
   simp only [← Finset.sum_mul, hsum, one_mul, mul_add, Finset.sum_add_distrib] at h
   linarith only [h]
 
-/-- **The transfer to the original ground state.** Let `Ω, Ω'` be normalized vectors
-at trace distance at most `C₁ n^(-500)`, and let `log dim X ≤ C₂ n²` for an integer
-`n ≥ 1`. Then for every region `J` disjoint from `X`,
-`I_Ω(X : J) ≤ I_Ω'(X : J) + 8 √C₁ (1 + C₂) n^(-248)`. The constant depends only on
-`C₁, C₂`, not on the size of `J`.
-Source: `08-scanner.tex`, lines 936–942. -/
-theorem regionMutualInformation_le_add_of_traceDistance_le_rpow
-    {Ω Ω' : EuclideanSpace ℂ ((v : ι) → β v)} (hΩ : ‖Ω‖ = 1) (hΩ' : ‖Ω'‖ = 1)
-    {X J : Finset ι} (hXJ : Disjoint X J) {C₁ C₂ : ℝ} {n : ℕ} (hn : 1 ≤ n)
-    (hδ : traceDistance (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
-        (vecMulVec (WithLp.ofLp Ω') (star (WithLp.ofLp Ω'))) ≤ C₁ * (n : ℝ) ^ (-500 : ℝ))
-    (hdim : Real.log (Fintype.card (ManyBody.RegionConfig β X)) ≤ C₂ * (n : ℝ) ^ 2) :
-    ManyBody.regionMutualInformation Ω X J ≤
-      ManyBody.regionMutualInformation Ω' X J + 8 * √C₁ * (1 + C₂) * (n : ℝ) ^ (-248 : ℝ) := by
-  have h := abs_regionMutualInformation_sub_le_of_traceDistance β hΩ hΩ' hXJ
-  set δ := traceDistance (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
-    (vecMulVec (WithLp.ofLp Ω') (star (WithLp.ofLp Ω')))
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hcard : (1 : ℝ) ≤ Fintype.card (ManyBody.RegionConfig β X) :=
-    Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-      (Matrix.nonempty_of_trace_eq_one _
-          (ManyBody.trace_regionState_eq_one hΩ (D := X))))
-  have hlog : Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) =
-      1 + Real.log (Fintype.card (ManyBody.RegionConfig β X)) := by
-    rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp]
-  have hlog0 : 0 ≤ Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) := by
-    rw [hlog]
-    linarith only [Real.log_nonneg hcard, hcard]
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hL : Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) ≤
-      (1 + C₂) * (n : ℝ) ^ (2 : ℝ) := by
-    rw [hlog, Real.rpow_two]
-    nlinarith only [hdim, hn1]
-  have hsqrt : √δ ≤ √C₁ * (n : ℝ) ^ (-250 : ℝ) := by
-    calc √δ ≤ √(C₁ * (n : ℝ) ^ (-500 : ℝ)) := Real.sqrt_le_sqrt hδ
-      _ = √C₁ * (n : ℝ) ^ (-250 : ℝ) := by
-        rw [Real.sqrt_mul' _ (by positivity), Real.sqrt_eq_rpow ((n : ℝ) ^ (-500 : ℝ)),
-          ← Real.rpow_mul hn0.le]
-        norm_num
-  have hbound : 8 * √δ * Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) ≤
-      8 * √C₁ * (1 + C₂) * (n : ℝ) ^ (-248 : ℝ) := by
-    calc 8 * √δ * Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X))
-        ≤ 8 * (√C₁ * (n : ℝ) ^ (-250 : ℝ)) * ((1 + C₂) * (n : ℝ) ^ (2 : ℝ)) := by
-          gcongr
-      _ = 8 * √C₁ * (1 + C₂) * (n : ℝ) ^ (-248 : ℝ) := by
-        rw [show (-248 : ℝ) = -250 + 2 by norm_num, Real.rpow_add hn0]
-        ring
-  have := (abs_le.mp h).2
-  linarith only [hbound, this]
-
 end ManyBody
 
 namespace TNLean.PEPS.AreaLaw
 
-/-- **Proposition 9.6** (`prop:collar`, `08-scanner.tex` lines 808–827), for the
-Hamiltonian parameters `q, R, J, Δ` and the template constants `D₀, Ctpl` of
-Definition 9.3. For every template `T` with parameters `(n, s₀)` separated from
-the cut, put `L = ⌊n^(1-ε)⌋` with `ε = 10⁻⁵`, `X = A ∩ T` and `S₀ = A ∩ T_L`. If
-`L ≤ s₀` and `n` exceeds a threshold, then `I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)`, the cuts
-of `X`, `S₀` and `S₀ ∖ X` have at most `C n` edges, and `|S₀| ≤ C n²`. The constant
-and threshold are chosen before `T, s₀, n, Λ` and `A`. -/
-def SublinearCollarBound (q R : ℕ) (J Δ D₀ Ctpl : ℝ) : Prop :=
-  ∃ C : ℝ, ∃ N : ℕ, ∀ n s₀ : ℕ, N ≤ n →
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-        (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-      ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-          T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-          ManyBody.regionMutualInformation Ω
-              (A.filter fun x ↦ x.val ∈ T.points)
-              (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-            C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-              A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-            C * (n : ℝ) ^ 2
+/-- The collar width `L = ⌊n^(1-ε)⌋`, `ε = 10⁻⁵`, at the scale `n`.
+Source: `08-scanner.tex`, lines 808–827. -/
+noncomputable abbrev Exponents.collarWidth (n : ℕ) : ℕ :=
+  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊
+
+/-- The part `S₀ = A ∩ T_L` of the cut `A` in the collar of width `L = ⌊n^(1-ε)⌋` around the
+ambient set `T`. Source: `08-scanner.tex`, lines 808–827. -/
+noncomputable abbrev collarPart {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (T : Finset (ℤ × ℤ))
+    (n : ℕ) : Finset ↥Λ :=
+  A.filter fun x ↦ x.val ∈ ambientDilation T (Exponents.collarWidth n)
+
+/-- **The collar estimate at the scale `n` with constant `C`.** With `X = A ∩ T` and
+`S₀ = A ∩ T_L`, `L = ⌊n^(1-ε)⌋`: the information across the collar satisfies
+`I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)`, the cuts of `X`, `S₀` and `S₀ ∖ X` have at most `C n` edges,
+and `|S₀| ≤ C n²`. This is the conclusion of Proposition 9.6 (`08-scanner.tex`,
+lines 808–827) and the hypothesis of Proposition 10.2 (`09-amplification.tex`,
+lines 261–280). -/
+structure CollarEstimate {Λ : Finset (ℤ × ℤ)} {q : ℕ} (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
+    (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)) (n : ℕ) (C : ℝ) : Prop where
+  /-- The information between `A ∩ T` and the sites outside the collar is sublinear. -/
+  information : ManyBody.regionMutualInformation Ω (A.filter fun x ↦ x.val ∈ T)
+    (collarPart A T n)ᶜ ≤ C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))
+  /-- The cut of `A ∩ T`. -/
+  card_core_cut : ((edgeBoundary (planeDomainGraph Λ)
+    (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C * n
+  /-- The cut of `A ∩ T_L`. -/
+  card_collar_cut : ((edgeBoundary (planeDomainGraph Λ) (collarPart A T n)).card : ℝ) ≤ C * n
+  /-- The cut of the shell `(A ∩ T_L) ∖ (A ∩ T)`. -/
+  card_shell_cut : ((edgeBoundary (planeDomainGraph Λ)
+    (collarPart A T n \ A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C * n
+  /-- The number of sites of `A ∩ T_L`. -/
+  card_collar : ((collarPart A T n).card : ℝ) ≤ C * (n : ℝ) ^ 2
+
+/-- The collar estimate is monotone in its constant. -/
+theorem CollarEstimate.mono {Λ : Finset (ℤ × ℤ)} {q : ℕ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
+    {A : Finset ↥Λ} {T : Finset (ℤ × ℤ)} {n : ℕ} {C C' : ℝ} (h : CollarEstimate Ω A T n C)
+    (hC : C ≤ C') : CollarEstimate Ω A T n C' where
+  information := h.information.trans (by gcongr)
+  card_core_cut := h.card_core_cut.trans (by gcongr)
+  card_collar_cut := h.card_collar_cut.trans (by gcongr)
+  card_shell_cut := h.card_shell_cut.trans (by gcongr)
+  card_collar := h.card_collar.trans (by gcongr)
 
 /-- **Proposition 9.6 at a given constant and threshold** (`prop:collar`, `08-scanner.tex`
-lines 808–827). The assertion of `SublinearCollarBound` with its constant `C` and threshold
-`N` fixed: for every template `T` with parameters `(n, s₀)`, `n ≥ N`, separated from the cut,
-with `L = ⌊n^(1-ε)⌋ ≤ s₀`, `X = A ∩ T` and `S₀ = A ∩ T_L`, one has
-`I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)`, the cuts of `X`, `S₀` and `S₀ ∖ X` have at most `C n` edges,
-and `|S₀| ≤ C n²`. -/
+lines 808–827), for the Hamiltonian parameters `q, R, J, Δ` and the template constants
+`D₀, Ctpl` of Definition 9.3: from the scale `N` on, every template `T` with parameters
+`(n, s₀)` that is separated from the cut and has `⌊n^(1-ε)⌋ ≤ s₀` satisfies the collar
+estimate with constant `C`. -/
 def SublinearCollarBoundAt (q R : ℕ) (J Δ D₀ Ctpl C : ℝ) (N : ℕ) : Prop :=
-  ∀ n s₀ : ℕ, N ≤ n →
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-        (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-      ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-          T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-          ManyBody.regionMutualInformation Ω
-              (A.filter fun x ↦ x.val ∈ T.points)
-              (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-            C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-              A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-            C * (n : ℝ) ^ 2
+  ∀ n s₀ : ℕ, N ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
+    IsPlaneGroundState R J Δ Ω → ∀ (A : Finset ↥Λ) (T : ManyBody.Template Ctpl n s₀),
+      T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) → Exponents.collarWidth n ≤ s₀ →
+        CollarEstimate Ω A T.points n C
 
-/-- The sublinear collar bound is the existence of a constant and a threshold at which it
-holds. Source: `08-scanner.tex`, lines 808–827. -/
-theorem sublinearCollarBound_iff_exists_sublinearCollarBoundAt {q R : ℕ} {J Δ D₀ Ctpl : ℝ} :
-    SublinearCollarBound q R J Δ D₀ Ctpl ↔
-      ∃ C : ℝ, ∃ N : ℕ, SublinearCollarBoundAt q R J Δ D₀ Ctpl C N :=
-  Iff.rfl
+/-- **Proposition 9.6** (`prop:collar`, `08-scanner.tex` lines 808–827), for the
+Hamiltonian parameters `q, R, J, Δ` and the template constants `D₀, Ctpl` of
+Definition 9.3: the bound of `SublinearCollarBoundAt` holds with some constant and some
+threshold, chosen before `T, s₀, n, Λ`, the ground vector and `A`. -/
+def SublinearCollarBound (q R : ℕ) (J Δ D₀ Ctpl : ℝ) : Prop :=
+  ∃ C : ℝ, ∃ N : ℕ, SublinearCollarBoundAt q R J Δ D₀ Ctpl C N
 
 namespace Geometry
 
@@ -367,94 +302,27 @@ This is a reduction, not a proof of Proposition 9.6: the information inequality 
 assumed. Source: `08-scanner.tex`, lines 808–827 and 942–943. -/
 theorem sublinearCollarBound_of_mutualInformation_le_at {q R : ℕ} {J Δ D₀ Ctpl : ℝ}
     (hC : 24 ≤ Ctpl) (hD : 1 ≤ D₀) (C : ℝ) (N : ℕ)
-    (hI : ∀ n s₀ : ℕ, N ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-            ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T.points)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))) :
-    ∀ n s₀ : ℕ, N ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-            ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T.points)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              max C 10 * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-              max C 10 * n ∧
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-              max C 10 * n ∧
-            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ max C 10 * n ∧
-            ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-              max C 10 * (n : ℝ) ^ 2 := by
-  intro n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hsep hL
+    (hI : ∀ n s₀ : ℕ, N ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
+      IsPlaneGroundState R J Δ Ω → ∀ (A : Finset ↥Λ) (T : ManyBody.Template Ctpl n s₀),
+        T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) → Exponents.collarWidth n ≤ s₀ →
+          ManyBody.regionMutualInformation Ω (A.filter fun x ↦ x.val ∈ T.points)
+              (collarPart A T.points n)ᶜ ≤
+            C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))) :
+    SublinearCollarBoundAt q R J Δ D₀ Ctpl (max C 10) N := by
+  intro n s₀ hn Λ Ω hΩ A T hsep hL
   obtain ⟨hX, hS, hY, hcard⟩ := T.collar_cut_card_le hC Λ A hsep hD hL
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hC10 : (10 : ℝ) ≤ max C 10 := le_max_right _ _
-  refine ⟨(hI n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hsep hL).trans
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)), ?_, ?_, ?_, ?_⟩
-  · have : ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-        4 * n := by
-      exact_mod_cast hX
-    nlinarith only [hC10, this]
-  · have : ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-        ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤ 4 * n := by
-      exact_mod_cast hS
-    nlinarith only [hC10, this]
-  · have : ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-        ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-        A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ 8 * n := by
-      exact_mod_cast hY
-    nlinarith only [hC10, this]
-  · have : ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-        ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-        10 * (n : ℝ) ^ 2 := by
-      exact_mod_cast hcard
-    nlinarith only [sq_nonneg (n : ℝ), hC10, this]
-
-/-- **Proposition 9.6 from its mutual-information inequality.** The cut and size
-assertions of the sublinear collar bound hold for every separated template, so the
-proposition follows from the inequality `I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)` alone, with the
-constant and threshold chosen before the template, the domain and the cut. The
-hypotheses `24 ≤ Ctpl` and `1 ≤ D₀` are the standing sufficient choices of the
-template constant and of the clearance constant `D₀ > 2R + 10`.
-
-This is a reduction, not a proof of Proposition 9.6: the information inequality is
-assumed. Source: `08-scanner.tex`, lines 808–827 and 942–943. -/
-theorem sublinearCollarBound_of_mutualInformation_le {q R : ℕ} {J Δ D₀ Ctpl : ℝ}
-    (hC : 24 ≤ Ctpl) (hD : 1 ≤ D₀)
-    (hinfo : ∃ C : ℝ, ∃ N : ℕ, ∀ n s₀ : ℕ, N ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-            ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T.points)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))) :
-    SublinearCollarBound q R J Δ D₀ Ctpl := by
-  obtain ⟨C, N, hI⟩ := hinfo
-  exact ⟨max C 10, N, sublinearCollarBound_of_mutualInformation_le_at hC hD C N hI⟩
+  have hcut {c k : ℕ} (hc : c ≤ k * n) (hk : k ≤ 10) : (c : ℝ) ≤ max C 10 * n :=
+    (by exact_mod_cast hc : (c : ℝ) ≤ k * n).trans
+      (mul_le_mul_of_nonneg_right ((by exact_mod_cast hk : (k : ℝ) ≤ 10).trans hC10)
+        (Nat.cast_nonneg n))
+  exact {
+    information := (hI n s₀ hn Λ Ω hΩ A T hsep hL).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+    card_core_cut := hcut hX (by norm_num)
+    card_collar_cut := hcut hS (by norm_num)
+    card_shell_cut := hcut hY (by norm_num)
+    card_collar := (by exact_mod_cast hcard : ((collarPart A T.points n).card : ℝ) ≤
+      10 * (n : ℝ) ^ 2).trans (mul_le_mul_of_nonneg_right hC10 (by positivity)) }
 
 end TNLean.PEPS.AreaLaw

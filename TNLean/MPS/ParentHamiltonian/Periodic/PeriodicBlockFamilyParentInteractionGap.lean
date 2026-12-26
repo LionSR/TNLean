@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Canonical interactions for periodic families
@@ -41,7 +44,7 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b : ℕ} {D : Fin b → ℕ}
 
 /-- A finite weighted family of normalized periodic tensors has, for every sufficiently large
 interaction range and every volume at least that range, the joint boundary space as the kernel
@@ -56,8 +59,8 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
         (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
-  obtain ⟨g, sel, hsel, hD, hP, hDistinct, hCover, hJoint⟩ :=
-    exists_periodic_sector_representatives μ A hμ hPeriodic
+  obtain ⟨g, sel, _, hDistinct, _, hJoint⟩ := exists_gaugePhase_representatives μ A hμ
+  have hP := fun j => hPeriodic (sel j)
   let B := fun j => A (sel j)
   have hIndep := eventually_map_groundSpace_iSupIndep_of_isPeriodic B
     (fun j => m (sel j)) hP hDistinct
@@ -66,7 +69,7 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
       (fun _ => 1) B (fun _ => one_ne_zero) (fun j => m (sel j)) hP
       (hIndep.mono fun n hn => (groundSpace_iSupIndep_iff_map_groundSpace_iSupIndep B n).mpr hn)
   refine ⟨R₀, hR₀, fun R N hR hRN => ?_⟩
-  rw [hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hJoint R) N, hJoint N]
+  rw [hamiltonian_parentChainInteraction_eq_of_groundSpace_eq (hJoint R) N, hJoint N]
   exact hKernel R N hR hRN
 
 end MPSTensor

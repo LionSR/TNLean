@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 
 /-!
 # Classification of actual terminal supports
@@ -75,58 +75,27 @@ theorem contained_or_middle_side (σ : PhysicalPartition V) (B : Finset V)
 
 namespace CollarScan
 
-/-- Every actual completed status satisfies the physical terminal-support
-classification of the transport estimate, derived from scanner geometry. -/
-theorem state_designatedSupport_classification_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (hn : 0 < S.n) (hk : k ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+omit [Fintype I] [LinearOrder I] in
+/-- Every completed or pre-charge status satisfies the physical terminal-support
+classification of the transport estimate, derived from scanner geometry without a
+good-history or a support-classification assumption. -/
+theorem designatedSupport_classification_planeDomainGraph
+    {Λ T : Finset (ℤ × ℤ)} {hT : T.Nonempty}
+    {S : CollarScan ↥Λ I} {t L : ℕ} (hS : S.PrefixGeometry hT L) (ht : t ≤ S.n * S.m)
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    {offset : Fin S.K → Fin S.m} {σ : Fin S.K → PhysicalPartition ↥Λ}
+    (hσ : ∀ g, S.IsBandStatus g (offset g) t (σ g))
     (g : Fin S.K) (i : I) :
     (∃ part : Option Bool, ∀ x ∈
-      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), S.state h g x = part) ∨
-      ∃ side, IsTerminalSplit (S.state h)
+      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), σ g x = part) ∨
+      ∃ side, IsTerminalSplit σ
         (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) g side := by
-  rcases contained_or_middle_side (S.state h g) _
-    (state_designatedSupport_not_near_far_planeDomainGraph hT S hgraph hdepth h
-      hn hk hr hDpos hD hL hclear g i) with hc | ⟨side, hs⟩
+  rcases contained_or_middle_side (σ g) _
+    ((hσ g).designatedSupport_not_near_far hS ht hclear i) with hc | ⟨side, hs⟩
   · exact Or.inl hc
   · exact Or.inr ⟨side,
-      state_designatedSplitIncidence_isTerminalSplit_planeDomainGraph hT S hgraph hdepth h
-        hn hk hr hDpos hD hL hrows hclear g side i hs⟩
-
-/-- Every actual pre-charge status satisfies the physical terminal-support
-classification, without a good-history or a support-classification assumption. -/
-theorem old_designatedSupport_classification_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
-    (h : History S.K S.m S.M k) (hn : 0 < S.n) (hk : k + 1 ≤ S.n * S.m)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (g : Fin S.K) (i : I) :
-    (∃ part : Option Bool, ∀ x ∈
-      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i),
-        S.oldChargeState h g x = part) ∨
-      ∃ side, IsTerminalSplit (S.oldChargeState h)
-        (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) g side := by
-  rcases contained_or_middle_side (S.oldChargeState h g) _
-    (old_designatedSupport_not_near_far_planeDomainGraph hT S hgraph hdepth h
-      hn hk hr hDpos hD hL hclear g i) with hc | ⟨side, hs⟩
-  · exact Or.inl hc
-  · exact Or.inr ⟨side,
-      old_designatedSplitIncidence_isTerminalSplit_planeDomainGraph hT S hgraph hdepth h
-        hn hk hr hDpos hD hL hrows hclear g side i hs⟩
+      designatedSplitIncidence_isTerminalSplit_planeDomainGraph hS ht hclear hσ hs⟩
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

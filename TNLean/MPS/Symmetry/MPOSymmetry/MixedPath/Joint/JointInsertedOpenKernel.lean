@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 
 /-!
 # Exact open kernels for joint inserted boundaries
@@ -60,7 +61,6 @@ theorem ker_hamiltonian_chainTranslates_blockInserted_eq
     ext v
     have hv : v = 0 := Subsingleton.elim _ _
     simp only [hv, Submodule.zero_mem]
-  let : NeZero d := ⟨hd⟩
   have hpos :
       (1 - (blockInsertedBoundaryMap A W 2).range.starProjection).toLinearMap.IsPositive := by
     simpa only [Submodule.starProjection_orthogonal'] using

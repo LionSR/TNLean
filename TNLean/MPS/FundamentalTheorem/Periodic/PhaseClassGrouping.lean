@@ -6,18 +6,22 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
-# Unitary grouping of periodic phase classes
+# Grouping of periodic phase classes
 
-Group a weighted family of left-canonical periodic blocks into a non-repeated
-basis, retaining the original copy indices. The phases in the blockwise
-unitary identifications are absorbed into the corresponding weights, so every
+Group a weighted family of irreducible blocks of spectral radius one into a
+non-repeated basis, retaining the original copy indices. The phases in the
+blockwise identifications are absorbed into the corresponding weights, so every
 weight modulus and the total bond dimension are preserved.
 
 The resulting sector decomposition is related to the original block sum by a
-single unitary similarity. This is the grouping of repeated blocks in the
-trace-preserving gauge.
+single similarity, which is unitary when the blocks are trace-preserving.
 
 ## References
 
@@ -39,7 +43,7 @@ variable {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
 /-- Group the original weights by phase class, absorbing a chosen unit phase
 into each copy. This is the multiplicity formula of arXiv:1708.00029,
 `eq:bdnr`, lines 286–305. The matching phases are supplied by
-`MPVPhaseClassData.exists_unitary_sectorDecomposition`. -/
+`MPVPhaseClassData.exists_sectorDecomposition`. -/
 def MPVPhaseClassData.toSectorDecomposition (classes : MPVPhaseClassData blocks)
     (μ : Fin r → ℂ) (ξ : (j : Fin classes.g) → Fin (classes.copies j) → ℂ)
     (hμ : ∀ k, μ k ≠ 0) (hξ : ∀ j q, ‖ξ j q‖ = 1) : SectorDecomposition α where
@@ -61,47 +65,65 @@ theorem MPVPhaseClassData.norm_weight_toSectorDecomposition (classes : MPVPhaseC
     ‖(classes.toSectorDecomposition μ ξ hμ hξ).weight j q‖ = ‖μ (classes.enum j q)‖ :=
   (norm_mul _ _).trans (by rw [hξ, mul_one])
 
-/-- A weighted periodic block family admits a non-repeated sector decomposition
-with the same weight moduli and total dimension, related by a unitary similarity.
-Each grouped copy remains identified with `classes.enum j q` in the original
-family. This realizes arXiv:1708.00029, `eq:bdnr`, lines 286–305, with the
-unitary gauge specified after `thm:bd`, line 625.
+/-- **Grouping of repeated blocks.** A weighted direct sum of irreducible blocks of spectral radius
+one is similar to a direct sum of multiplicity matrices times pairwise non-repeated representatives.
+The weight moduli and the total bond dimension are preserved, and each grouped copy remains
+identified with `classes.enum j q` in the original family. If all blocks are trace-preserving, the
+similarity is unitary.
 
-The same unitary carries a multiplicity gauge on the grouped copies back to
+The same similarity carries a multiplicity gauge on the grouped copies back to
 the original family: a scalar `c j q` on the grouped copy `(j, q)` becomes a
 factor `c j q` on the weight of the original block `classes.enum j q`. This
-transports the multiplicity gauge `Z` of `thm:bdequal`, lines 653--655. -/
-theorem MPVPhaseClassData.exists_unitary_sectorDecomposition
+transports the multiplicity gauge `Z` of `thm:bdequal`, lines 653--655.
+
+Source: arXiv:1708.00029, `eq:bdnr`, lines 286–305, and for the unitary similarity lines 332 and
+625. -/
+theorem MPVPhaseClassData.exists_sectorDecomposition
     (classes : MPVPhaseClassData blocks) (μ : Fin r → ℂ) (hμ : ∀ k, μ k ≠ 0)
-    {period : Fin r → ℕ} (hper : ∀ k, IsPeriodic (period k) (blocks k)) :
+    {period : Fin r → ℕ} (hper : ∀ k, IsSpectrallyPeriodic (period k) (blocks k)) :
     ∃ (ξ : (j : Fin classes.g) → Fin (classes.copies j) → ℂ) (hξ : ∀ j q, ‖ξ j q‖ = 1),
       let P := classes.toSectorDecomposition μ ξ hμ hξ
       P.totalDim = ∑ k, dim k ∧ SameMPV₂Pos (toTensorFromBlocks μ blocks) P.toTensor ∧
-      ∃ Y : Matrix (Fin (∑ k, dim k)) (Fin P.totalDim) ℂ,
-        Y * Yᴴ = 1 ∧ Yᴴ * Y = 1 ∧
-        (∀ i, toTensorFromBlocks μ blocks i = Y * P.toTensor i * Yᴴ) ∧
+      ∃ (Y : Matrix (Fin (∑ k, dim k)) (Fin P.totalDim) ℂ)
+        (Y' : Matrix (Fin P.totalDim) (Fin (∑ k, dim k)) ℂ),
+        Y * Y' = 1 ∧ Y' * Y = 1 ∧ ((∀ k, IsLeftCanonical (blocks k)) → Y' = Yᴴ) ∧
+        (∀ i, toTensorFromBlocks μ blocks i = Y * P.toTensor i * Y') ∧
         ∀ (c : (j : Fin classes.g) → Fin (classes.copies j) → ℂ) (i : α),
           toTensorFromBlocks (fun k ↦ c (classes.enumEquiv.symm k).1
               (classes.enumEquiv.symm k).2 * μ k) blocks i =
-            Y * (P.multiplicityGauge c * P.toTensor i) * Yᴴ := by
-  choose ξ hξ U hU₁ hU₂ hU using fun j q ↦ (classes.periodic_unitary_match hper j q).2
+            Y * (P.multiplicityGauge c * P.toTensor i) * Y' := by
+  have hmatch (j : Fin classes.g) (q : Fin (classes.copies j)) :
+      ∃ (ξ : ℂ) (U : Matrix (Fin (dim (classes.enum j q))) (Fin (dim (classes.repr j))) ℂ)
+        (U' : Matrix (Fin (dim (classes.repr j))) (Fin (dim (classes.enum j q))) ℂ),
+        ‖ξ‖ = 1 ∧ U * U' = 1 ∧ U' * U = 1 ∧ ((∀ k, IsLeftCanonical (blocks k)) → U' = Uᴴ) ∧
+        ∀ i, blocks (classes.enum j q) i = ξ • (U * blocks (classes.repr j) i * U') := by
+    by_cases hLC : ∀ k, IsLeftCanonical (blocks k)
+    · obtain ⟨-, ξ, hξ, U, hU₁, hU₂, hU⟩ := classes.periodic_unitary_match (period := period)
+        (fun k ↦ ⟨(hper k).irreducible, hLC k, (hper k).period_pos, (hper k).peripheral_eq⟩) j q
+      exact ⟨ξ, U, Uᴴ, hξ, hU₁, hU₂, fun _ ↦ rfl, hU⟩
+    · have hrep := MPVBlockPhaseEquiv.hetRepeatedBlocks_of_isSpectrallyPeriodic
+        (hper _) (hper _) (classes.enum_phase j q)
+      generalize blocks (classes.enum j q) = B at hrep
+      generalize blocks (classes.repr j) = R at hrep
+      generalize dim (classes.enum j q) = a at B hrep
+      obtain ⟨rfl, hrep⟩ := hrep
+      obtain ⟨X, ξ, hξ, hX⟩ := hrep.exists_norm_eq_one
+      exact ⟨ξ, X.val, X⁻¹.val, hξ, X.mul_inv, X.inv_mul, fun h ↦ absurd h hLC, hX⟩
+  choose ξ U U' hξ hU₁ hU₂ hUu hU using hmatch
   let P := classes.toSectorDecomposition μ ξ hμ hξ
   obtain ⟨Y, Y', hYY', hY'Y, hYu, hY⟩ :=
     SectorDecomposition.exists_conj_toTensorFromBlocks_of_matched (P := P) classes.enumEquiv μ
-      blocks (fun y ↦ U y.1 y.2) (fun y ↦ (U y.1 y.2)ᴴ) (fun y ↦ hU₁ y.1 y.2)
+      blocks (fun y ↦ U y.1 y.2) (fun y ↦ U' y.1 y.2) (fun y ↦ hU₁ y.1 y.2)
       (fun y ↦ hU₂ y.1 y.2) fun y i ↦ (congrArg (μ (classes.enum y.1 y.2) • ·) (hU y.1 y.2 i)).trans
         (smul_smul _ _ _)
-  obtain rfl := hYu fun _ ↦ rfl
-  have h (i) : toTensorFromBlocks μ blocks i = Y * P.toTensor i * Yᴴ := by
+  have h (i) : toTensorFromBlocks μ blocks i = Y * P.toTensor i * Y' := by
     have h := hY (fun _ _ ↦ 1) i
     simp only [one_mul] at h
     exact h
-  refine ⟨ξ, hξ, by simpa using (Matrix.square_of_invertible Y Yᴴ hYY' hY'Y).symm, ?_,
-    Y, hYY', hY'Y, h, fun c i ↦ (hY c i).trans
-      (congrArg (Y * · * Yᴴ) (P.multiplicityGauge_mul_toTensor c i).symm)⟩
-  exact sameMPV₂Pos_of_coisometry_reconstruction _ _ Yᴴ
-    (by rwa [Matrix.conjTranspose_conjTranspose])
-    (by simpa only [Matrix.conjTranspose_conjTranspose] using h)
+  refine ⟨ξ, hξ, by simpa using (Matrix.square_of_invertible Y Y' hYY' hY'Y).symm, ?_,
+    Y, Y', hYY', hY'Y, fun hLC ↦ hYu fun y ↦ hUu y.1 y.2 hLC, h, fun c i ↦ (hY c i).trans
+      (congrArg (Y * · * Y') (P.multiplicityGauge_mul_toTensor c i).symm)⟩
+  exact sameMPV₂Pos_of_reconstruction _ _ Y' Y hY'Y h
 
 open scoped ComplexOrder in
 /-- Every tensor has the same vectors, at every positive length, as a sum of left-canonical periodic
@@ -118,7 +140,8 @@ theorem exists_periodic_sectorDecomposition {D : ℕ} (A : MPTensor α (Fin D)) 
     exists_periodic_blockDecomposition A
   let classes := mpvPhaseClassData blocks
   obtain ⟨ξ, hξ, hTotal, hGroup, -⟩ :=
-    classes.exists_unitary_sectorDecomposition μ (fun k ↦ (hμ k).ne') hPer
+    classes.exists_sectorDecomposition μ (fun k ↦ (hμ k).ne')
+      fun k ↦ (hPer k).isSpectrallyPeriodic
   exact ⟨classes.toSectorDecomposition μ ξ (fun k ↦ (hμ k).ne') hξ, _,
     fun j ↦ hPer (classes.repr j), classes.not_hetRepeatedBlocks, hTotal.trans_le hDim,
     hSame.trans hGroup⟩
@@ -143,7 +166,8 @@ theorem weight_norm_eq_one_of_block_sum_sameMPV₂Pos (μ : Fin r → ℂ) (hμ 
     (hSame : SameMPV₂Pos (toTensorFromBlocks μ blocks) Q.toTensor)
     (hQweight : ∀ j q, ‖Q.weight j q‖ = 1) (k : Fin r) : ‖μ k‖ = 1 := by
   let classes := mpvPhaseClassData blocks
-  obtain ⟨ξ, hξ, -, hgroup, -⟩ := classes.exists_unitary_sectorDecomposition μ hμ hper
+  obtain ⟨ξ, hξ, -, hgroup, -⟩ := classes.exists_sectorDecomposition μ hμ
+    fun k ↦ (hper k).isSpectrallyPeriodic
   obtain ⟨j, q, rfl⟩ := classes.exists_enum_eq k
   exact (classes.norm_weight_toSectorDecomposition μ hμ hξ j q).symm.trans <|
     weight_norm_eq_one_of_sameMPV₂Pos (classes.toSectorDecomposition μ ξ hμ hξ) Q

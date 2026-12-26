@@ -5,11 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.Tensor.Chain.Defs
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
-public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Fixed-length open-boundary chains with varying bond dimensions
@@ -325,8 +321,6 @@ theorem coeff_snoc (A : OBCChainTensor d D N) (f : Fin d → ℂ)
   congr 1
   rw [chain_eval_submatrix_eq hb _ A.siteTensor hsite (fun k => σ k.castSucc),
     Matrix.submatrix_apply]
-  let : Subsingleton (Fin (A.bondDimNat 0)) :=
-    Fin.subsingleton_iff_le_one.mpr (by rw [A.bondDimNat_zero, A.left_dim])
   let : Subsingleton (Fin (A.bondDimNat N)) :=
     Fin.subsingleton_iff_le_one.mpr (by rw [A.bondDimNat_last, A.right_dim])
   rw [coeff, eval, Matrix.submatrix_apply]

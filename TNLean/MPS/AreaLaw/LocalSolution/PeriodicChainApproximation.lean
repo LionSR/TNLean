@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
-public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The quadratic logarithmic hierarchy on a periodic chain
@@ -58,44 +62,6 @@ theorem hierarchyTruncationError_mul_length_le_eighth_gap {h : ℕ} (hh : 2 ≤ 
   calc
     _ ≤ (2 : ℝ) ^ h * J * r * Real.exp (-r / (4 * (h : ℝ))) := by gcongr
     _ ≤ Δ / 8 := by linarith
-
-/-- The physical-gap count accepts any approximation error below one eighth of the gap.
-For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–730. -/
-theorem card_le_two_mul_re_trace_of_periodicHierarchyProjection_of_error
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ} (blk : ι → ℕ)
-    (a : ℕ → Matrix (ι → Fin d) (ι → Fin d) ℂ)
-    (hsupp : ∀ j, 0 < j → a j ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
-        (Finset.univ.filter fun i ↦ blk i + 1 = j ∨ blk i = j))
-    (ha : ∀ j, (a j).IsHermitian)
-    {ψ : EuclideanSpace ℂ (ι → Fin d)} (hψ : ‖ψ‖ = 1) {K r J Δ δ : ℝ} (hK : 0 < K)
-    {h : ℕ} (hh : 2 ≤ h) (hJ : 0 < J) (hΔ : 0 < Δ)
-    (hr : hierarchyProjectionLength h J Δ ≤ r) (hbound : K ≤ J * r)
-    {H P₀ : Matrix (ι → Fin d) (ι → Fin d) ℂ} (hP₀ : IsStarProjection P₀) {E₀ : ℝ}
-    (hgap : ∀ v : EuclideanSpace ℂ (ι → Fin d),
-      Δ * (‖v‖ ^ 2 - (⟪v, toEuclideanLin P₀ v⟫_ℂ).re) ≤
-        (⟪v, toEuclideanLin H v⟫_ℂ).re - E₀ * ‖v‖ ^ 2)
-    (hE₀ : (⟪ψ, toEuclideanLin H ψ⟫_ℂ).re = E₀)
-    (happrox : ‖H - ∑ j ∈ Finset.range (2 ^ h), a j‖ ≤ δ) (hδ : δ ≤ Δ / 8)
-    {κ : Type*} {φ : κ → EuclideanSpace ℂ (ι → Fin d)} (hφ : Orthonormal ℂ φ)
-    (s : Finset κ)
-    (hkeep : ∀ j ∈ s, toEuclideanLin (periodicHierarchyProjection a ψ K r h) (φ j) = φ j) :
-    (s.card : ℝ) ≤ 2 * (trace P₀).re := by
-  have hbudget : 2 * δ +
-      (hierarchySum (fun m _ => hierarchyWindowRadius K r h m) h 0 +
-        hierarchyWindowRadius K r h h) ≤ Δ / 2 := by
-    linarith [hierarchySum_windowRadius_add_le_quarter_gap hh hJ hΔ hK.le hr hbound 0]
-  refine card_le_two_mul_re_trace_of_approximation hP₀ hΔ hgap hψ hE₀ happrox hbudget hφ s ?_
-  intro j hj
-  rw [← hierarchySum_hierarchyEdge_add_zero]
-  exact re_inner_supersiteHierarchySum_add_le_add blk
-    (hierarchyProjection (hierarchyEdge a)
-      (fun m k => (⟪ψ, toEuclideanLin (hierarchyEdge a m k) ψ⟫_ℂ).re)
-      (hierarchyWindowRadius K r h))
-    (hierarchyEdge a) (hierarchyWindowRadius K r h)
-    (hierarchyProjection_zero _ _ _) (hierarchyProjection_succ _ _ _)
-    (hierarchyEdge_mem_supportedOperators blk a hsupp) (fun m k => ha _)
-    (fun m => (hierarchyWindowRadius_pos hK r h m).le) h (ha 0)
-    (hierarchyWindowRadius_pos hK r h h).le (hφ.1 j) (hkeep j hj)
 
 /-- The actual periodic local terms determine the sharp one-dimensional hierarchy.
 For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–730. -/

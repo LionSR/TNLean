@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ExpectedMoveCost
 
 /-!
 # Expected move cost for truncated designated supports
@@ -67,7 +68,7 @@ theorem designatedSplitIncidences_subset_splitIncidences (L : ℕ) {k : ℕ}
     S.designatedSplitIncidences L h g ⊆ S.splitIncidences h g := by
   intro p hp
   have hsplit := (S.mem_designatedSplitIncidences L h g p).mp hp
-  have heq := S.designatedSupport_eq_ball_of_split h g p.1 p.2 hL hsplit
+  have heq := (S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball hL hsplit
   exact (S.mem_splitIncidences h g p).mpr (by simpa only [heq] using hsplit)
 
 /-- The sum of costs over all splitting band-side-label incidences of the
@@ -94,7 +95,7 @@ theorem designatedSplitIncidenceCost_le_splitIncidenceCost (L : ℕ) {k : ℕ}
         cost g p.1 (S.ball p.2 ∩ middle (S.oldChargeState h g)) := by
       apply Finset.sum_congr rfl
       intro p hp
-      rw [S.designatedSupport_eq_ball_of_split h g p.1 p.2 hL
+      rw [(S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball hL
         ((S.mem_designatedSplitIncidences L h g p).mp hp)]
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg
       (S.designatedSplitIncidences_subset_splitIncidences L h g hL)
@@ -106,28 +107,21 @@ cost, for `c = 1 / (2(C₁ + 1)) > 0`. The physical geometry and multiplicity
 bounds supply the sampling estimate (`08-scanner.tex`, lines 331–337). -/
 theorem good_designatedSplitIncidenceCost_le_expected_chargeMoveCost_planeDomainGraph
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L μ : ℕ}
+    (S : CollarScan ↥Λ I) {k L μ : ℕ}
+    (hS : S.SamplingGeometry hT L μ)
     (h : History S.K S.m S.M k) (cost : Fin S.K → Bool → Finset ↥Λ → ℝ)
     (hcost : ∀ g side B, 0 ≤ cost g side B)
-    (hn : 2 ≤ S.n) (hm : 2 ≤ S.m) (hk : k + 1 ≤ S.n * S.m)
-    (hr : 2 * S.r₀ ≤ S.D) (hD : 4 * S.D ≤ S.m) (hDpos : 1 ≤ S.D)
-    (hL : 8 * S.K * S.m ≤ L) (hC : 3 * (μ : ℝ) ≤ S.C₁)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
-    (hmult : ∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
+    (hk : k + 1 ≤ S.n * S.m)
     (hgood : S.IsGoodOldHistory h) :
     0 < 1 / (2 * (S.C₁ + 1)) ∧
       ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D)) *
           S.designatedSplitIncidenceCost L h cost ≤
         ∑ c : ChargeChoices S.K S.M, chargeWeight c * S.chargeMoveCost h cost c := by
   have hbound := good_splitIncidenceCost_le_expected_chargeMoveCost_planeDomainGraph
-    hT S hgraph hdepth h cost hcost hn hm hk hr hD hDpos hL hC hrows hmult hclear hgood
+    hT S hS h cost hcost hk hgood
   refine ⟨hbound.1, ?_⟩
   exact (mul_le_mul_of_nonneg_left
-    (S.designatedSplitIncidenceCost_le_splitIncidenceCost L h cost hL hcost)
+    (S.designatedSplitIncidenceCost_le_splitIncidenceCost L h cost hS.bands_le hcost)
     (div_nonneg hbound.1.le (by positivity))).trans hbound.2
 
 end CollarScan

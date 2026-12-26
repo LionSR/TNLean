@@ -5,15 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The actual endpoint log-norm budget for one physical sequence
@@ -106,13 +113,10 @@ theorem actualTerminal_positiveDepth_geometry
     simpa only [hdepth, Nat.cast_zero] using
       (ambientDepth_le_iff_mem_ambientDilation T hT x.val 0).mpr
         ((ambientDilation_zero T).symm ▸ (Finset.mem_filter.mp hx).right)
-  have hmiddle : ∀ j g x, σ j g x = none → 0 < S.depth x := fun
-    | Sum.inl ⟨_, h⟩, g, x, hx =>
-      lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.state_depth_bounds h g hL x hx)).left
-    | Sum.inr ⟨_, h⟩, g, x, hx =>
-      lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hx)).left
+  have hmiddle : ∀ j g x, σ j g x = none → 0 < S.depth x := fun j g x hx ↦ by
+    obtain ⟨_, _, _, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    have := (Finset.mem_Icc.mp ((hσ g).depth_bounds hL hx)).left
+    omega
   have hUYeq : ∀ j g, U j g ∪ Y j g = positiveNearMiddle S.depth (σ j g) :=
     fun j g ↦ by
       simp only [U, Y, positiveNear, positiveNearMiddle, Finset.filter_union,
@@ -138,9 +142,9 @@ theorem actualTerminal_positiveDepth_geometry
       receiving (σ j g) false = X ∪ positiveNear S.depth (σ j g) ∧
       receiving (σ j g) false ∪ middle (σ j g) =
         X ∪ positiveNearMiddle S.depth (σ j g) ∧
-      receiving (σ j g) true = (X ∪ positiveNearMiddle S.depth (σ j g))ᶜ := fun
-    | Sum.inl ⟨_, h⟩, g => state_receiving_regions hT S hdepth h g
-    | Sum.inr ⟨_, h⟩, g => oldChargeState_receiving_regions hT S hdepth h g
+      receiving (σ j g) true = (X ∪ positiveNearMiddle S.depth (σ j g))ᶜ := fun j g ↦ by
+    obtain ⟨_, _, _, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    exact (hσ g).receiving_regions hT hdepth
   exact ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩
 
 open Classical in
@@ -156,15 +160,7 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
     {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
     (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hm : 0 < S.m) (hM : 0 < S.M)
-    (a : ℝ) (ha : 0 < a)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D)
-    (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ j : ℕ, 1 ≤ j → j ≤ L →
-      (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n)
+    (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (ha : 0 < a) (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1)
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
       (S.A.filter fun x ↦ x.val ∈ T)))
@@ -173,26 +169,13 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
       ManyBody.regionEntropy Ωt
         (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh) :
     let X := S.A.filter fun x ↦ x.val ∈ T
-    let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
     let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
     let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
       replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.snd, x.fst)
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin E.card) ↦ ∏ i, ψ (x.fst i, x.snd i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     ∃ c : ℝ, 0 ≤ c ∧
       Tendsto (Real.bellOverlapRemainder d c S.K) atTop (𝓝 0) ∧
       ∀ᶠ k : ℕ in atTop, ∀ s : ℕ, s + 1 ≤ S.n * S.m → ∀ p : ℝ,
@@ -206,7 +189,9 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
         (0 < Nfill ∧ -Real.log Nfill / (k : ℝ) ≤ B) ∧
         (0 < Ncharge ∧ -Real.log Ncharge / (k : ℝ) ≤ B) := by
   classical
-  intro X β ΩX z hz d n pre ψ hmass
+  have ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
+  intro X z hz d n pre hmass
+  let β := fun _ : ↥Λ ↦ Fin q
   obtain ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩ :=
     actualTerminal_positiveDepth_geometry hT S hdepth L hL
   let regions := List.ofFn fun j : Fin (L + 1) ↦
@@ -249,23 +234,12 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
       Dnear ⊆ positiveNear S.depth (σ j g) ∧
       positiveNearMiddle S.depth (σ j g) ⊆ Dfar ∧
       (positiveNear S.depth (σ j g) ∆ Dnear).card ≤ 3 * S.n * S.D ∧
-      (positiveNearMiddle S.depth (σ j g) ∆ Dfar).card ≤ 3 * S.n * S.D := fun
-    | Sum.inl ⟨r, h⟩, g => by
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.le_of_lt_succ r.isLt) hr hDpos hD hL hrows
-      have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) r.val
-        (Nat.le_of_lt_succ r.isLt)
-      exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
-        hnear, hfar, hnearCard, hfarCard⟩
-    | Sum.inr ⟨r, h⟩, g => by
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.succ_le_of_lt r.isLt) hr hDpos hD hL hrows
-      have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) (r.val + 1)
-        (Nat.succ_le_of_lt r.isLt)
-      exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
-        hnear, hfar, hnearCard, hfarCard⟩
+      (positiveNearMiddle S.depth (σ j g) ∆ Dfar).card ≤ 3 * S.n * S.D := fun j g ↦ by
+    obtain ⟨t, ht, offset, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ := (hσ g).prefix_approximation hS ht
+    have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (offset g) t ht
+    exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
+      hnear, hfar, hnearCard, hfarCard⟩
   have hmatch : ∀ j g (Q : Finset ↥Λ),
       Q = U j g ∨ Q = U j g ∪ Y j g →
       ∃ D ∈ regions, (D ⊆ Q ∨ Q ⊆ D) ∧
@@ -311,6 +285,35 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
   exact ⟨⟨hfpos, hfle.trans_eq hB⟩, ⟨hcpos, hcle.trans_eq hB⟩⟩
 
 open Classical in
+/-- The normalized logarithmic loss from the initial to the final fill, for the supplied labelled
+prevectors of `Ωt` with typical set `E`, is at most the rough comparison budget with prefix entropy
+`Bsh`, up to a remainder which tends to zero in the replica count
+(`08-scanner.tex`, lines 457–490). -/
+def HasRoughEndpointBudget {q : ℕ} {I : Type} [Fintype I] [LinearOrder I]
+    {Λ T : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I) (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ)
+    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
+    (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
+      (S.A.filter fun x ↦ x.val ∈ T)))
+    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (Bsh : ℝ) : Prop :=
+  let z := (ManyBody.regionState_isHermitian (S.A.filter fun x ↦ x.val ∈ T)
+    Ωt).spectralRestrictionMass E
+  let d := E.card
+  let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+  let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
+    replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
+  ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
+    Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
+    ∀ᶠ k : ℕ in atTop,
+      let Ninitial := Transport.filteredNormSq
+        ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) (pre k)
+      let Nfinal := Transport.filteredNormSq
+        ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) (pre k)
+      0 < Nfinal ∧ (Real.log Ninitial - Real.log Nfinal) / (k : ℝ) ≤
+        2 * Real.log (d : ℝ) - Real.log z + a * (S.K : ℝ) *
+          (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
+            roughEndpointRemainder d c S.K Ci k
+
+open Classical in
 /-- The normalized initial-to-final log-norm loss is bounded by the physical
 rough-comparison budget for the same supplied sequence. The endpoint at the
 final fill is identified with the last charge at parameter one, rather than
@@ -321,15 +324,7 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
     {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
     (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hm : 0 < S.m) (hM : 0 < S.M)
-    (a : ℝ) (ha : 0 < a)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D)
-    (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ j : ℕ, 1 ≤ j → j ≤ L →
-      (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n)
+    (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (ha : 0 < a) (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1)
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
       (S.A.filter fun x ↦ x.val ∈ T)))
@@ -339,41 +334,19 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
         (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
-    let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-    let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
-      replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.snd, x.fst)
     (∀ k : ℕ, 0 < k →
       ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
         globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin E.card) ↦ ∏ i, ψ (x.fst i, x.snd i)))‖ ^ 2) →
-    ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
-      Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
-      ∀ᶠ k : ℕ in atTop,
-        let Ninitial := Transport.filteredNormSq
-          ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) (pre k)
-        let Nfinal := Transport.filteredNormSq
-          ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) (pre k)
-        0 < Nfinal ∧ (Real.log Ninitial - Real.log Nfinal) / (k : ℝ) ≤
-          2 * Real.log (d : ℝ) - Real.log z + a * (S.K : ℝ) *
-            (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
-              roughEndpointRemainder d c S.K Ci k := by
+    HasTypicalLabelMass Ωt X E ell →
+    S.HasRoughEndpointBudget hm hM a Ωt E ell Bsh := by
   classical
-  intro X β ΩX z hz d n pre ψ hpre hmass
+  intro X β z hz d hpre hmass
+  let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+  let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
+    replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
   have hzQ :
       0 < (ManyBody.regionState_posSemidef X Ωt).isHermitian.spectralRestrictionMass E :=
     hz
@@ -382,15 +355,15 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
       simp [hE, Matrix.IsHermitian.spectralRestrictionMass] at hzQ)
   let : NeZero d := ⟨Nat.ne_of_gt hd⟩
   obtain ⟨c, hc, _, hupper⟩ :=
-    eventually_actualScan_suppliedPrevector_rough_upper hT S hgraph hdepth hm hM a ha
-      hn hr hDpos hD L hL hrows Ωt hΩt E ell Bsh hsh hz hmass
+    eventually_actualScan_suppliedPrevector_rough_upper hT S hm hM a ha L hS Ωt hΩt E ell Bsh hsh
+        hz hmass
   obtain ⟨Ci, hCi, hinitial⟩ :=
     S.exists_actualFillData_initial_log_filteredNormSq_bound hm hM n ha
   refine ⟨c, Ci, hc, hCi, tendsto_roughEndpointRemainder d c S.K Ci, ?_⟩
   filter_upwards [hupper, eventually_gt_atTop 0] with k hupperK hk
   intro Ninitial Nfinal
   have hlast : S.n * S.m - 1 + 1 = S.n * S.m := by
-    have hnm := Nat.mul_pos hn hm
+    have hnm := Nat.mul_pos hS.n_pos hm
     omega
   have hendpoint :
       (S.actualChargeData hm hM (S.n * S.m - 1)).rootPath n (a / 2) k 1 =

@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.Order.JordanHolder
-public import Mathlib.RingTheory.FiniteLength
 public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.Tensor.Words.TracePairing
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # The positive-word character lemma
@@ -39,7 +40,7 @@ the simple modules on which some letter acts as a nonzero map (`SimpleSeparation
 
 ## Main results
 
-* `WordAlgebra.nonempty_linearEquiv_zeroModule_iff`: a finite-dimensional simple module is
+* `WordAlgebra.nonempty_linearEquiv_zeroModule_iff`: a simple module is
   isomorphic to `ZeroModule ι` if and only if every generator acts as zero.
 * `WordAlgebra.nonempty_linearEquiv_semisimplification`,
   `WordAlgebra.traceChar_semisimplification`,
@@ -104,10 +105,10 @@ private lemma ofWord_smul_zeroModule (i : ι) (x : ZeroModule ι) :
   change aug (ofWord [i]) * x' = 0
   simp [aug_ofWord]
 
-/-- A finite-dimensional simple `WordAlgebra ι`-module is isomorphic to `ZeroModule ι` if and only
+/-- A simple `WordAlgebra ι`-module is isomorphic to `ZeroModule ι` if and only
 if every generator acts on it as zero (blueprint `lem:asym_zero_module`). -/
 theorem nonempty_linearEquiv_zeroModule_iff {Q : Type*} [AddCommGroup Q] [Module ℂ Q]
-    [Module (WordAlgebra ι) Q] [IsScalarTower ℂ (WordAlgebra ι) Q] [FiniteDimensional ℂ Q]
+    [Module (WordAlgebra ι) Q] [IsScalarTower ℂ (WordAlgebra ι) Q]
     [IsSimpleModule (WordAlgebra ι) Q] :
     Nonempty (Q ≃ₗ[WordAlgebra ι] ZeroModule ι) ↔
       ∀ (i : ι) (q : Q), (ofWord [i] : WordAlgebra ι) • q = 0 := by
@@ -116,17 +117,18 @@ theorem nonempty_linearEquiv_zeroModule_iff {Q : Type*} [AddCommGroup Q] [Module
     apply e.injective
     rw [map_smul, map_zero, ofWord_smul_zeroModule]
   · intro h0
-    have hfin : Module.finrank ℂ Q = Module.finrank ℂ (ZeroModule ι) := by
-      rw [finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero h0]
-      exact (Module.finrank_self ℂ).symm
+    have h1 : Module.finrank ℂ Q = 1 := finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero h0
+    have : FiniteDimensional ℂ Q := Module.finite_of_finrank_pos (by omega)
+    have hfin : Module.finrank ℂ Q = Module.finrank ℂ (ZeroModule ι) :=
+      h1.trans (Module.finrank_self ℂ).symm
     let eℂ : Q ≃ₗ[ℂ] ZeroModule ι := LinearEquiv.ofFinrankEq Q (ZeroModule ι) hfin
     refine ⟨linearEquivOfLetter eℂ fun i q => ?_⟩
     rw [h0 i q, map_zero, ofWord_smul_zeroModule]
 
-/-- A finite-dimensional simple `WordAlgebra ι`-module is non-isomorphic to `ZeroModule ι` if and
+/-- A simple `WordAlgebra ι`-module is non-isomorphic to `ZeroModule ι` if and
 only if some generator acts on it nontrivially. -/
 private lemma isEmpty_linearEquiv_zeroModule_iff {Q : Type*} [AddCommGroup Q] [Module ℂ Q]
-    [Module (WordAlgebra ι) Q] [IsScalarTower ℂ (WordAlgebra ι) Q] [FiniteDimensional ℂ Q]
+    [Module (WordAlgebra ι) Q] [IsScalarTower ℂ (WordAlgebra ι) Q]
     [IsSimpleModule (WordAlgebra ι) Q] :
     IsEmpty (Q ≃ₗ[WordAlgebra ι] ZeroModule ι) ↔
       ∃ (i : ι) (q : Q), (ofWord [i] : WordAlgebra ι) • q ≠ 0 := by

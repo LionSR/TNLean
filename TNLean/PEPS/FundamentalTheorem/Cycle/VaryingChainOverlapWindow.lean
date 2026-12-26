@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
-public import TNLean.MPS.Tensor.Chain.Defs
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 
 /-!
@@ -835,7 +833,6 @@ private theorem tail_snoc_shiftWindow {d : Fin n → ℕ} {r : Fin n} {L' k : �
       Fin.val_cast]
     exact arcWord_val_congr b (by change k = (Fin.last L').val + (k + 1) - (L' + 1); simp; omega)
   · simp only [Fin.succ_castSucc, arcWordSnoc, Fin.lastCases_castSucc]; unfold shiftWindow
-    have hp := p.isLt
     by_cases h2 : p.val + 1 + k < L' + 1
     · rw [dite_eq_left (by simp; omega : (p.succ : Fin (L' + 1)).val + k < L' + 1),
         dite_eq_left (by simp; omega : (p.castSucc : Fin (L' + 1)).val + (k + 1) < L' + 1),

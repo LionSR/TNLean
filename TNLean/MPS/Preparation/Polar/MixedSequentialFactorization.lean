@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Polar.SequentialFactorization
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Two-sided sequential factorization with a central input
@@ -65,13 +67,8 @@ theorem sequentialEvaluation_isIsometry (hD : 0 < D) (b : Fin (n + 1) → ℕ)
     (sequentialEvaluation hD b Q hb).IsIsometry := by
   classical
   let e (x : Fin (b (Fin.last n))) : Fin D → ℂ := Pi.single (Fin.castLE hb x) 1
-  have hs (x : Fin (b (Fin.last n))) : IsSupportedBelow (b (Fin.last n)) (e x) := by
-    intro β hβ
-    have hne : β ≠ Fin.castLE hb x := by
-      intro heq
-      subst β
-      exact (not_le.mpr x.isLt) hβ
-    simp [e, hne]
+  have hs (x : Fin (b (Fin.last n))) : IsSupportedBelow (b (Fin.last n)) (e x) := fun β hβ => by
+    have := x.isLt; simp [e, Fin.ext_iff]; omega
   change (sequentialEvaluation hD b Q hb)ᴴ * sequentialEvaluation hD b Q hb = 1
   ext x y
   have h := sum_star_eval_mulVec_dotProduct b Q hrow hiso (e x) (e y) (hs x) (hs y)
@@ -122,8 +119,7 @@ theorem exists_chainPairMatrix_factorization (hD : 0 < D) (A : MPSChainTensor (F
     simpa [J, Matrix.vecMulVec_apply, chainPairMatrix] using
       sum_pairJoin_mul_pairEmbed (eval A σ) x
   rw [hj] at h
-  rw [h, Matrix.mul_apply, Matrix.mul_apply]
-  rw [Fin.sum_castLE_extend_zero _ (hb (Fin.last n))]
+  rw [h, Matrix.mul_apply, Matrix.mul_apply, Fin.sum_castLE_extend_zero _ (hb (Fin.last n))]
   refine Finset.sum_congr rfl fun β _ => ?_
   split_ifs with hβ
   · rfl
@@ -227,12 +223,10 @@ theorem exists_mixed_isometric_factorization {l r s : ℕ} (hD : 0 < D)
     simp only [mixedProductMap, E, C, EL, ER, hL, hR, ← Matrix.mul_assoc,
       ← Matrix.mul_kronecker_mul, Matrix.one_mul]
   have hC : C.IsIsometry := by
+    clear_value C
     change Cᴴ * C = 1
-    calc
-      Cᴴ * C = Cᴴ * (Eᴴ * E) * C := by rw [hE]; simp
-      _ = (E * C)ᴴ * (E * C) := by
-        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [← hfac]; exact hV
+    rw [← hV, hfac, Matrix.conjTranspose_mul, Matrix.mul_assoc Cᴴ, ← Matrix.mul_assoc Eᴴ, hE,
+      Matrix.one_mul]
   exact ⟨bL, QL, hbL, bR, QR, hbR, C, hL0, hR0, hLrow, hLcol, hLiso,
     hRrow, hRcol, hRiso, hC, hfac⟩
 

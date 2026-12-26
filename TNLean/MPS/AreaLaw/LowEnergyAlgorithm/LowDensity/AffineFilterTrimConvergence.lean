@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Nested-window convergence of iterated 2-local affine filter-and-trim
@@ -24,7 +28,7 @@ per-step leakage budget `ξ_R √((L - 1) Dref²) + √ε ≤ 2 * ldAffinePerSte
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -131,6 +135,7 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
           Real.log (4 / delta') := by
         field_simp [hApos.ne', (sub_pos.mpr hsep).ne']
       linarith only [hmul, hcancel]
+    clear_value τ ρ A
     calc ρ ^ (2 * τ) ≤ (Real.exp (-((c₁ - c₀) / A))) ^ (2 * τ) := pow_le_pow_left₀ hρ0 hexp_le _
       _ = Real.exp (-((2 * (τ : ℝ)) * ((c₁ - c₀) / A))) := by
           rw [← Real.exp_natCast_mul]; push_cast; congr 1; ring
@@ -144,7 +149,8 @@ private theorem affine_budget_bounds {η delta' τ Mτ amp : ℝ} (hτpos : 0 < 
     (hMτ1 : 1 ≤ Mτ) (hMamp : Mτ ≤ amp) (hd0 : 0 < delta')
     (hη : η ≤ delta' / (128 * τ * amp)) :
     4 * η * τ * Mτ ≤ delta' / 32 ∧ 32 * η * τ ≤ delta' / 4 := by
-  have hden : 0 < 128 * τ * Mτ := mul_pos (mul_pos (by norm_num) hτpos) (by linarith)
+  have hden : 0 < 128 * τ * Mτ := mul_pos (mul_pos (by norm_num) hτpos)
+    (by linarith only [hMτ1])
   have hη_le : η ≤ delta' / (128 * τ * Mτ) := hη.trans (div_le_div_of_nonneg_left hd0.le hden
     (mul_le_mul_of_nonneg_left hMamp (mul_nonneg (by norm_num) hτpos.le)))
   have hMτ_ne : Mτ ≠ 0 := (by linarith only [hMτ1] : 0 < Mτ).ne'
@@ -164,6 +170,59 @@ private theorem affine_budget_bounds {η delta' τ Mτ amp : ℝ} (hτpos : 0 < 
     linarith only [h1, h2, h3]
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- One filter step `v = c⁻¹ K u` with `λ₀ ≤ c` (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+lines 1634–1640): the in-band error grows by at most `λ_max / λ₀`, the out-of-band part shrinks by
+`λ₁ / λ₀`, and `‖v‖ ≤ 4`. -/
+private theorem filter_step_bounds (G1 : Submodule ℂ E) [G1.HasOrthogonalProjection]
+    {K : E →L[ℂ] E} {u w w' : E} {lam0 lam1 lamMax c : ℝ} (hlam0 : 0 < lam0) (hlam1 : 0 ≤ lam1)
+    (hlamMax : 0 ≤ lamMax) (hM2 : lamMax / lam0 ≤ 2) (hρ1 : lam1 / lam0 ≤ 1)
+    (hc : lam0 ≤ c)
+    (hcomm1 : G1.starProjection (K u) = K (G1.starProjection u))
+    (hcomm2 : G1ᗮ.starProjection (K u) = K (G1ᗮ.starProjection u))
+    (hnorm1 : ‖K (G1.starProjection u - w)‖ ≤ lamMax * ‖G1.starProjection u - w‖)
+    (hnorm2 : ‖K (G1ᗮ.starProjection u)‖ ≤ lam1 * ‖G1ᗮ.starProjection u‖)
+    (hw : (c⁻¹ : ℝ) • K w = w') (hw' : ‖w'‖ = 1) (he : ‖G1.starProjection u - w‖ ≤ 1 / 2)
+    (hγ : ‖G1ᗮ.starProjection u‖ ^ 2 ≤ 2) :
+    ‖G1.starProjection (((c⁻¹ : ℝ) : ℂ) • K u) - w'‖ ≤
+        lamMax / lam0 * ‖G1.starProjection u - w‖ ∧
+      ‖G1ᗮ.starProjection (((c⁻¹ : ℝ) : ℂ) • K u)‖ ≤ lam1 / lam0 * ‖G1ᗮ.starProjection u‖ ∧
+      ‖((c⁻¹ : ℝ) : ℂ) • K u‖ ≤ 4 := by
+  have hcinv : 0 ≤ c⁻¹ := inv_nonneg.mpr (hlam0.le.trans hc)
+  have hG1v_err : ‖G1.starProjection (((c⁻¹ : ℝ) : ℂ) • K u) - w'‖ ≤
+      lamMax / lam0 * ‖G1.starProjection u - w‖ := by
+    have heq : G1.starProjection (((c⁻¹ : ℝ) : ℂ) • K u) - w' =
+        ((c⁻¹ : ℝ) : ℂ) • K (G1.starProjection u - w) := by
+      rw [map_smul, hcomm1, ← hw, map_sub, smul_sub, Complex.coe_smul, Complex.coe_smul]
+    rw [heq, norm_smul, Complex.norm_real, Real.norm_of_nonneg hcinv]
+    calc c⁻¹ * ‖K (G1.starProjection u - w)‖
+        ≤ c⁻¹ * (lamMax * ‖G1.starProjection u - w‖) := mul_le_mul_of_nonneg_left hnorm1 hcinv
+      _ = (lamMax / c) * ‖G1.starProjection u - w‖ := by ring
+      _ ≤ lamMax / lam0 * ‖G1.starProjection u - w‖ :=
+          mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hlamMax hlam0 hc) (norm_nonneg _)
+  have hG1ov : ‖G1ᗮ.starProjection (((c⁻¹ : ℝ) : ℂ) • K u)‖ ≤
+      lam1 / lam0 * ‖G1ᗮ.starProjection u‖ := by
+    rw [map_smul, hcomm2, norm_smul, Complex.norm_real, Real.norm_of_nonneg hcinv]
+    calc c⁻¹ * ‖K (G1ᗮ.starProjection u)‖
+        ≤ c⁻¹ * (lam1 * ‖G1ᗮ.starProjection u‖) := mul_le_mul_of_nonneg_left hnorm2 hcinv
+      _ = (lam1 / c) * ‖G1ᗮ.starProjection u‖ := by ring
+      _ ≤ lam1 / lam0 * ‖G1ᗮ.starProjection u‖ :=
+          mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hlam1 hlam0 hc) (norm_nonneg _)
+  refine ⟨hG1v_err, hG1ov, ?_⟩
+  generalize ((c⁻¹ : ℝ) : ℂ) • K u = v at hG1v_err hG1ov ⊢
+  have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection v G1
+  have h1 : ‖G1.starProjection v‖ ≤ 2 := by
+    have htri := norm_sub_norm_le (G1.starProjection v) w'
+    rw [hw'] at htri
+    have h2 := mul_le_mul hM2 he (norm_nonneg _) zero_le_two
+    linarith only [htri, hG1v_err, h2]
+  have h2 : ‖G1ᗮ.starProjection v‖ ^ 2 ≤ 2 := by
+    refine (pow_le_pow_left₀ (norm_nonneg _) (hG1ov.trans ?_) 2).trans hγ
+    exact mul_le_of_le_one_left (norm_nonneg _) hρ1
+  have h1sq : ‖G1.starProjection v‖ ^ 2 ≤ 4 := by
+    have := pow_le_pow_left₀ (norm_nonneg _) h1 2; linarith only [this]
+  have hvsq : ‖v‖ ^ 2 ≤ 4 ^ 2 := by linarith only [hpy, h1sq, h2]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num) two_ne_zero).mp hvsq
 
 /-- In-band step of the filter-and-trim induction (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
 lines 1634–1640): one filter step multiplies the in-band error by at most `M`, and one trim adds
@@ -388,7 +447,6 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
       intro hntau
       obtain ⟨u, hu, he_n, hγ_n⟩ := ih (by omega)
       obtain ⟨hct_lo, hT_htraj⟩ := hct_step n (by omega)
-      have hct_pos : 0 < ct n := lt_of_lt_of_le hlam0 hct_lo
       let v : EuclideanSpace ℂ (Fin L → Fin q) := (((ct n)⁻¹ : ℝ) : ℂ) • K u
       have hv_mem : v ∈ nativeFullIntervalSpace L q
           ((fullIntervalFilterTrimIterate L q K xiR S₀ n).map
@@ -409,53 +467,10 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
           (mul_le_mul_of_nonneg_left hnR (mul_nonneg (by norm_num) hη0)).trans h32η_tau
         have hρn1 : ρ ^ (2 * n) ≤ 1 := pow_le_one₀ hρ0 hρ1
         linarith only [hγ_n, hητ, hρn1, hd1]
-      have hG1v_err : ‖G1.starProjection v - htraj (n + 1)‖ ≤
-          M * ‖G1.starProjection u - htraj n‖ := by
-        have heq : G1.starProjection v - htraj (n + 1) =
-            (((ct n)⁻¹ : ℝ) : ℂ) • K (G1.starProjection u - htraj n) := by
-          dsimp only [v]
-          rw [map_smul, hKcomm1, ← hT_htraj, Complex.coe_smul, ← smul_sub, ← map_sub]
-          convert (Complex.coe_smul _ _).symm using 0
-        rw [heq, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hct_pos.le)]
-        calc (ct n)⁻¹ * ‖K (G1.starProjection u - htraj n)‖
-            ≤ (ct n)⁻¹ * (lamMax * ‖G1.starProjection u - htraj n‖) :=
-              mul_le_mul_of_nonneg_left (hKnorm1 _) (inv_nonneg.mpr hct_pos.le)
-          _ = (lamMax / ct n) * ‖G1.starProjection u - htraj n‖ := by ring
-          _ ≤ M * ‖G1.starProjection u - htraj n‖ :=
-              mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hlamMax hlam0 hct_lo)
-                (norm_nonneg _)
-      have hG1ov : ‖G1ᗮ.starProjection v‖ ≤ ρ * ‖G1ᗮ.starProjection u‖ := by
-        have heq : G1ᗮ.starProjection v = (((ct n)⁻¹ : ℝ) : ℂ) • K (G1ᗮ.starProjection u) := by
-          dsimp only [v]; rw [map_smul, hKcomm2]
-        rw [heq, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hct_pos.le)]
-        calc (ct n)⁻¹ * ‖K (G1ᗮ.starProjection u)‖
-            ≤ (ct n)⁻¹ * (lam1 * ‖G1ᗮ.starProjection u‖) :=
-              mul_le_mul_of_nonneg_left
-                (hKnorm2 _ (by convert G1ᗮ.starProjection_apply_mem u using 0))
-                (inv_nonneg.mpr hct_pos.le)
-          _ = (lam1 / ct n) * ‖G1ᗮ.starProjection u‖ := by ring
-          _ ≤ ρ * ‖G1ᗮ.starProjection u‖ :=
-              mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hlam1 hlam0 hct_lo)
-                (norm_nonneg _)
-      have hv_norm4 : ‖v‖ ≤ 4 := by
-        have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection v G1
-        have h1 : ‖G1.starProjection v‖ ≤ 2 := by
-          have htri := norm_sub_norm_le (G1.starProjection v) (htraj (n + 1))
-          rw [(hhtraj (n + 1) hntau).2] at htri
-          have h2 : M * ‖G1.starProjection u - htraj n‖ ≤ 1 := by
-            have := mul_le_mul hM2 (he_n.trans he_half) (norm_nonneg _) (by norm_num)
-            linarith only [this]
-          linarith only [htri, hG1v_err, h2]
-        have h2 : ‖G1ᗮ.starProjection v‖ ^ 2 ≤ 2 := by
-          have hsq : ‖G1ᗮ.starProjection v‖ ^ 2 ≤ ρ ^ 2 * ‖G1ᗮ.starProjection u‖ ^ 2 := by
-            rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hG1ov 2
-          have hρsq1 : ρ ^ 2 ≤ 1 := pow_le_one₀ hρ0 hρ1
-          exact hsq.trans ((mul_le_of_le_one_left (sq_nonneg _) hρsq1).trans hγ_two)
-        have hvsq : ‖v‖ ^ 2 ≤ 4 ^ 2 := by
-          have h1sq : ‖G1.starProjection v‖ ^ 2 ≤ 4 := by
-            have := pow_le_pow_left₀ (norm_nonneg _) h1 2; linarith only [this]
-          linarith only [hpy, h1sq, h2]
-        exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num) two_ne_zero).mp hvsq
+      obtain ⟨hG1v_err, hG1ov, hv_norm4⟩ := filter_step_bounds G1 (K := K) (u := u)
+        hlam0 hlam1 hlamMax hM2 hρ1 hct_lo (hKcomm1 u) (hKcomm2 u)
+        (hKnorm1 _) (hKnorm2 _ (by convert G1ᗮ.starProjection_apply_mem u using 0))
+        hT_htraj (hhtraj (n + 1) hntau).2 (he_n.trans he_half) hγ_two
       obtain ⟨u', hu', hu'norm, hleak⟩ :=
         norm_starProjection_sub_trimProj_le hDref hxi _ hUG hU hv_mem
       refine ⟨u', hu', ?_, ?_⟩
@@ -475,6 +490,47 @@ theorem isCloseTo_fullIntervalFilterTrimIterate_affine {L q Dref : ℕ}
   have hcancel : (‖t‖ ^ 2)⁻¹ * ‖Sτ.starProjection t‖ ^ 2 * ‖t‖ ^ 2 = ‖Sτ.starProjection t‖ ^ 2 := by
     field_simp [htpos.ne']
   linarith only [hmul, hcancel]
+
+
+/-- **Trimming radius for a reference bond.** At radius `ξ = ζ / (D √(L + 1))` the trimming
+leakage of a bond-`D` reference with reference accuracy `ζ²` is at most `2 ζ`: this is the
+per-step leakage budget of `isCloseTo_fullIntervalFilterTrimIterate_affine`. ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, lines 1634–1640. -/
+theorem trimRadius_budget_le (L : ℕ) {D : ℕ} (hD : 1 ≤ D) {ζ : ℝ} (hζ : 0 ≤ ζ) :
+    ζ / ((D : ℝ) * Real.sqrt ((L : ℝ) + 1)) * Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) +
+      Real.sqrt (ζ ^ 2) ≤ 2 * ζ := by
+  have hLle : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (by omega : L - 1 ≤ L + 1)
+  have hroot : Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) ≤ (D : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg _), mul_comm]
+    exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLle) (Nat.cast_nonneg _)
+  have hpos : 0 < (D : ℝ) * Real.sqrt ((L : ℝ) + 1) :=
+    mul_pos (by exact_mod_cast hD) (Real.sqrt_pos.mpr (by positivity))
+  rw [Real.sqrt_sq hζ, div_mul_eq_mul_div]
+  have h : ζ * Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) / ((D : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤
+      ζ := (div_le_iff₀ hpos).mpr (by linarith only [mul_le_mul_of_nonneg_left hroot hζ])
+  linarith only [h]
+
+/-- Every vector of a full-interval span with trimming rank bound `count / ξ²` is an open
+matrix product state of bond `count ⌈count / ξ²⌉`. -/
+theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
+    {xiR : ℝ} (hxiR0 : 0 < xiR)
+    {R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
+    (hRspan : IsIntervalSpanWithRankBound L q 0 L count xiR R) :
+    ∀ y ∈ nativeFullIntervalSpace L q R,
+      IsOpenMPS L q (count * ⌈(count : ℝ) / xiR ^ 2⌉₊) (fun z ↦ y z) := by
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨n, hn, vectors, hspan, hranks⟩ := hRspan
+  have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
+      Matrix.schmidtRank (WithLp.ofLp
+        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
+        ⌈(count : ℝ) / xiR ^ 2⌉₊ := by
+    have hreal : (Matrix.schmidtRank (WithLp.ofLp
+        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
+        (count : ℝ) / xiR ^ 2 := by
+      rw [le_div_iff₀ (sq_pos_of_pos hxiR0), mul_comm]; exact hranks j hj k
+    exact_mod_cast hreal.trans (Nat.le_ceil _)
+  exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
+    (Nat.mul_le_mul_right _ hn)
 
 end IteratedAffineConvergence
 

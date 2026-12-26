@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The AKLV physical robustness bound at logarithmic and polynomial thresholds
@@ -46,7 +44,6 @@ open ManyBody (interval)
 
 open Matrix
 
-open ManyBody (IsGapped groundSpace)
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -150,17 +147,8 @@ private theorem exists_aklv_cut_logarithmic_robustness {L q a s l r : ℕ}
               (lam j0 : ℂ) • φ ∧
             (∀ j, j ≠ j0 → lam j0 + 9 * g / 10 ≤ lam j) ∧
             ‖φ - Ω‖ ^ 2 ≤ Real.exp (-t / 16) / 100 := by
-  have hH : Φ.hamiltonian.IsHermitian :=
-    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  obtain ⟨-, -, hgapI, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
-    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
-      WithLp.ofLp_smul]; exact hground, hgap⟩
-  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
-    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
-  have hq2 : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
-    hmu hexcited (by linarith)
-  have hg1 := ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one
-    (by omega : 0 < L) hq2 Φ h0 h1 hΩ hgapI hspan
+  obtain ⟨-, hq2, hg1⟩ :=
+    aklv_chain_dimension_and_gap_bounds Φ h0 h1 mu g Ω hΩ hground hgap hg hexcited
   obtain ⟨e, E0, hregional, hEeq, hE0, hE6, hcluster⟩ :=
     exists_aklv_cut_scaled_low_cluster (by omega) hs ha hlr hrL Φ h0 h1
       mu g Ω hΩ hground hgap hg hcut
@@ -230,7 +218,7 @@ theorem exists_aklv_logarithmic_robustness {L q a s : ℕ}
             ‖φ - Ω‖ ^ 2 ≤ Real.exp (-t / 16) / 100 :=
   exists_aklv_cut_logarithmic_robustness (by omega) ha (by omega) (by omega) Φ h0 h1
     mu g Ω hΩ hground hgap hg hexcited
-    (fun e he ↦ aklv_normalization_le_two_block_regions hs Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The reference arrangement of the AKLV exterior truncations, which clips the two
@@ -270,7 +258,8 @@ theorem exists_aklv_reference_logarithmic_robustness {L q a s : ℕ}
             (∀ j, j ≠ j0 → lam j0 + 9 * g / 10 ≤ lam j) ∧
             ‖φ - Ω‖ ^ 2 ≤ Real.exp (-t / 16) / 100 :=
   exists_aklv_cut_logarithmic_robustness hs ha (by omega) (by omega) Φ h0 h1 mu g Ω hΩ hground
-    hgap hg hexcited (fun e he ↦ aklv_normalization_le_reference_regions Φ h0 e he)
+    hgap hg hexcited
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The actual two exterior truncations of the original positive-contraction

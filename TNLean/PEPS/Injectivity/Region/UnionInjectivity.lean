@@ -7,16 +7,16 @@ module
 
 public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
 # Injectivity of the union of two injective region blocks
 
 This file proves the union lemma of the normal PEPS Fundamental Theorem
-(arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+(arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`): the contraction of injective tensors over the
-union of two disjoint injective regions is again injective. The load-bearing
-instance is the union of the blue and complement blocks of a
+union of two disjoint injective regions is again injective. The
+instance used is the union of the blue and complement blocks of a
 `NormalEdgeBlockingData`, whose union is the set complement of the red block
 (`univ \ red`). The three-block gauge chain needs the host block `univ \ red` to be
 blocked-tensor injective, which this file supplies from injectivity of the blue and
@@ -40,7 +40,7 @@ surjectivity of the host boundary label forces `c = 0`.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/

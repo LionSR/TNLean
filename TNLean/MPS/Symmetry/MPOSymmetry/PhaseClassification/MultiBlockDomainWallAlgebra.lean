@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
-public import TNLean.MPS.Tensor.Words.CyclicRotation
+public import QICLean.Kraus.MixedMap.Basic
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Anti-translation-invariant domain-wall states and half-ring energy limits
@@ -714,7 +719,7 @@ theorem inner_domainWallState_hamiltonian_eq_add {d k₁ k₂ : ℕ}
     rw [hT_adj, ← LinearMap.comp_apply, ← LinearMap.comp_apply, Matrix.toEuclideanLin,
       ← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
     dsimp only [T, Φ]; rw [hTH]
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, halfRingEnergy]
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, halfRingEnergy]
   rw [Fintype.sum_equiv finSumFinEquiv.symm _
     (fun i : Fin m ⊕ Fin m ↦ ⟪Φ, Matrix.toEuclideanLin
       ((Interaction.translationInvariant (m + m) h).term (finSumFinEquiv i)) Φ⟫_ℂ)

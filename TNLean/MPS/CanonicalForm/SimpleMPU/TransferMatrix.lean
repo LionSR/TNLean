@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.Operator.Unitary.Basic
-public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.Reduction.Reduction
+public import QICLean.Channel.TransferMatrix.Basic
+import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Normalized transfer matrix of a Matrix Product Unitary
@@ -121,7 +120,7 @@ length-one identity is claimed. Both physical and bond dimensions are explicitly
 Source: Cirac--Perez-Garcia--Schuch--Verstraete, Proposition `prop:normal-tensor`,
 lines 344--354, using equation `UisUnitary`, lines 327--335. -/
 theorem IsMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one
-    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    [Fintype α] [DecidableEq α] [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {N : ℕ} (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 := by

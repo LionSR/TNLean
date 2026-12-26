@@ -5,7 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Uniform multi-particle open-chain spectral gap for the one-species PVBS model
@@ -41,7 +51,7 @@ namespace MPSTensor
 /-- Explicit occupation/hopping action of a single nearest-neighbour bond term of the canonical
 open-chain PVBS parent Hamiltonian at an arbitrary complex parameter `q : ℂ`.
 Source: Bachmann--Nachtergaele, arXiv:1112.4097, Section II, equations (4)–(7). -/
-theorem toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply (q : ℂ) {N : ℕ}
+theorem toEuclideanLin_parentChainInteraction_term_pvbs_apply (q : ℂ) {N : ℕ}
     (hN : 2 ≤ N) (i : Fin (N + 1 - 2)) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
     Matrix.toEuclideanLin ((parentChainInteraction (pvbsTensor q) 2 N).term i) v σ =
       ((((‖q‖ ^ 2 : ℝ) : ℂ) * (σ ⟨i.val, by omega⟩).val + (σ ⟨i.val + 1, by omega⟩).val) * v σ -
@@ -51,7 +61,7 @@ theorem toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply (q : ℂ) 
         (1 + (‖q‖ ^ 2 : ℝ) : ℂ) := by
   let : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega : 0 < 2),
-    toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply q hN,
+    toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN,
     show cyclicForwardSite (⟨i.val, by omega⟩ : Fin N) 1 = ⟨i.val + 1, by omega⟩ from
       Fin.ext (by simp only [cyclicForwardSite]; exact Nat.mod_eq_of_lt (by omega))]
 
@@ -61,9 +71,9 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply {N : �
     (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
     Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian v σ =
       (∑ i : Fin (N + 1 - 2), ((σ ⟨i.val + 1, by omega⟩).val : ℂ)) * v σ := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
-    toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply 0 hN]
+    toEuclideanLin_parentChainInteraction_term_pvbs_apply 0 hN]
   simp [← Finset.sum_mul]
 
 private theorem groundSpace_hamiltonian_parentChainInteraction_pvbs_ne_bot (q : ℂ) {N : ℕ}
@@ -171,10 +181,10 @@ theorem pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction
         (Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian) =
       Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor q⁻¹) 2 N).hamiltonian := by
   apply LinearMap.ext; intro v; apply PiLp.ext; intro σ
-  rw [pvbsSiteReverseEquiv_conj_apply, ManyBody.Interaction.hamiltonian,
-    ManyBody.Interaction.hamiltonian, map_sum, map_sum]
+  rw [pvbsSiteReverseEquiv_conj_apply, ManyBody.LocalInteraction.hamiltonian,
+    ManyBody.LocalInteraction.hamiltonian, map_sum, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
-    toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply _ hN]
+    toEuclideanLin_parentChainInteraction_term_pvbs_apply _ hN]
   refine Fintype.sum_equiv Fin.revPerm _ _ fun i => ?_
   have hj0 : Fin.rev (⟨i.val, by omega⟩ : Fin N) = ⟨(Fin.rev i).val + 1, by omega⟩ :=
     Fin.ext (by simp only [Fin.val_rev]; omega)
@@ -237,32 +247,5 @@ theorem exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff (q : ℂ
       ‖q‖ ≠ 1 := by
   have h := exists_pos_isGapped_pvbsMultiOpen_iff (fun _ : Fin 1 => q) (isPVBSExchangePhase_one 1)
   simpa [pvbsMultiOpenInteraction_one_eq_parentChainInteraction] using h
-
-/-- **Full open-chain multi-particle uniform spectral gap for the one-species PVBS model:**
-for every noncritical complex parameter `q : ℂ` (`‖q‖ ≠ 1`), there exists `γ > 0` such that the
-canonical nearest-neighbour open-chain PVBS parent Hamiltonian on `N` sites is gapped above `0`
-with gap `γ` across all particle-number sectors for every `N ≥ 2`.
-Source: Bachmann--Nachtergaele, arXiv:1112.4097, Section II, equations (4)–(8). -/
-theorem exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs
-    (q : ℂ) (hq : ‖q‖ ≠ 1) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N →
-      ManyBody.IsGapped (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ :=
-  (exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff q).mpr hq
-
-/-- Uniform multi-particle open-chain spectral gap in the right-localized regime `1 < ‖q‖`,
-covering every chain length `N ≥ 2`. -/
-theorem exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm
-    (q : ℂ) (hq : 1 < ‖q‖) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N →
-      ManyBody.IsGapped (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ :=
-  exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs q hq.ne'
-
-/-- At every unit-modulus parameter `‖q‖ = 1` (arbitrary phase), the open-chain PVBS parent
-Hamiltonian has no positive uniform spectral gap across all `N ≥ 2`. -/
-theorem not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one
-    (q : ℂ) (hq : ‖q‖ = 1) :
-    ¬ ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N →
-      ManyBody.IsGapped (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian 0 γ :=
-  fun h => (exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff q).mp h hq
 
 end MPSTensor

@@ -12,7 +12,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The actual cut coefficient matrix has rank at most
+    The cut coefficient matrix has rank at most
     $q^{\min(k,L-k)}$. Its Gram matrix is the regional density matrix,
     with trace one. Bound its entropy by the logarithm of its rank.
 \end{proof}
@@ -41,7 +41,7 @@
     $s=\lceil Au_0^2/g_0\rceil\ge21$, $\ell=s^2$ and $t=1024/g$,
     with universal positive constants $W,R$ satisfying
     $s\le Wu^2/g$ and $\log D\le Ru^3/g$.
-    If a window of width $s$ fits with center $k$, its actual filter
+    If a window of width $s$ fits with center $k$, its filter
     fixes the original vector $\Omega$, has cut rank at most $D$ and
     squared shrinking factor $\delta$ with $D\delta\le10^{-5}$.
     The favorable approximate-projector entropy estimate
@@ -72,7 +72,6 @@
     the inverse gap retained, as in
     \cite{gap:aklv13_entropy_inverse_gap_logarithm}; it cannot be removed
     within this route, by Lemma~\ref{thm:aklv_certificate_log_rank_lower_bound}.
-    The printed rate $O(\log^3q/g)$ is not asserted.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:aklv_ff_dimension_gap,lem:aklv_frustration_free_entropy_lower_gap}

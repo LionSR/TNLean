@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Chain.Defs
+public import QICLean.Kraus.Injectivity
 
 /-!
 # Arc products and window injectivity for site-dependent closed chains
@@ -223,6 +224,6 @@ theorem GaugeEquiv.sameState [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
   rw [coeff_eq_trace_arcEval A σ, coeff_eq_trace_arcEval B σ]
   have hEval := arcEval_eq_gauge_conj (A := A) (B := B) (Z := Z) hZ 0 (List.ofFn σ)
   rw [hEval, List.length_ofFn]
-  simpa using (Kraus.trace_conj_eq (Z 0) (arcEval A 0 (List.ofFn σ))).symm
+  simpa using (Matrix.trace_units_conj (Z 0) (arcEval A 0 (List.ofFn σ))).symm
 
 end MPSChainTensor

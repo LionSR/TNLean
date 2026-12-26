@@ -1,0 +1,124 @@
+\subsection{Boundary tensors with a weighted bond object}%
+\label{sec:asymex_ising_boundary}
+
+The boundary tensors below carry a weighted sum of all labels on an additional
+bond. The isometries that fuse the operator
+tensors (Definition~\ref{def:asymex_fusion_isometries}) decompose their products and give the renormalization channels. The
+Ising instance is motivated by the question
+following~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}; see
+also~\cite{gap:tnlean_ising_three_object_twist_scope}.
+
+\begin{tntensors}
+    \tndeclare{B}{mpo, gray, left*2, right*2}
+    \tndeclare{A_f,A_{f'}}{mpo, blue}
+    \tndeclare{A_b}{mpo, orange, bond[orange]}
+    \tndeclare{J_b}{matrix, green, taper-left, left*2, right[orange]}
+    \tndeclare{J_b^\dagger}{matrix, green, taper-right, right*2, left[orange]}
+    \tntype{longmpo}{left, right, up!, down!}
+\end{tntensors}
+
+\begin{definition}[Boundary tensor with registers]
+    \label{def:asymex_boundary_tensor}
+    \lean{MPOTensor.bondObject, MPOTensor.boundaryHalf, MPOTensor.boundaryTensor}
+    \leanok
+    \uses{def:mpo_tensor}
+    Let $R$ be a finite-dimensional space with a basis, let $\lambda_b$ be real
+    numbers, and let $J_b\colon P_b\to R\otimes R$ be linear maps. Put
+    $B=\sum_b\lambda_bJ_bA_bJ_b^\dagger$. The boundary tensor of the label $f$
+    has the auxiliary space $R\otimes P_f\otimes R$, horizontal labels
+    $(h,r,t)$, and matrices $M_f^{(h,r,t),(h',r',t')}=X_f^{h,r,t,h'}\otimes E_{r't'}$, where
+    $X_f^{h,r,t,h'}=\sum_kB^{hk}_{(r,\cdot),(t,\cdot)}\otimes A_f^{kh'}$:
+    \begin{tnmath}
+        \[ B = \tn{ B } = \sum_b\lambda_b\;\tn{ J_b & A_b & J_b^\dagger }, \qquad\qquad
+            M_f^{(h,r,t),(h',r',t')} = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\
+                A_f : longmpo, wide=3, down!=h' & & \\ |r'\rangle : left & & \langle t'| : right }. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Fusion of boundary tensors]
+    \label{thm:asymex_boundary_fusion}
+    \lean{MPOTensor.FusionIsometries.boundary}
+    \leanok
+    \uses{def:asymex_boundary_tensor,def:asymex_fusion_isometries}
+    Let $A_a$ have a fusion by isometries, let $\lambda_b>0$, and let the $J_b$
+    be isometries with pairwise orthogonal ranges. Then the boundary tensors
+    $M_f$ have a fusion by isometries. Its channels from $(f,f')$ to $c$ are the
+    quadruples $(b,e,x,y)$ with $x\in\mathcal C_{fb}^e$ and
+    $y\in\mathcal C_{ef'}^c$, of weight $\lambda_bw_xw_y$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_matrix_unit_register_contraction}
+    By Lemma~\ref{thm:asymex_matrix_unit_register_contraction} the intermediate
+    register is contracted. Up to the order of the factors,
+    \begin{tnmath}
+        \[ \sum_{h',r',t'}M_f^{(h,r,t),(h',r',t')}\otimes M_{f'}^{(h',r',t'),(h'',r'',t'')}
+            = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\ A_f : longmpo, wide=3 & & \\ B : longmpo, wide=3 & & \\
+                A_{f'} : longmpo, wide=3, down!=h'' & & \\ |r''\rangle : left & & \langle t''| : right }
+            = \sum_b\lambda_b\; \tn{ & B : left={r,}, right={t,}, up=h & \\ - & A_f & - \\ J_b & A_b & J_b^\dagger \\ - & A_{f'} : down=h'' & - \\
+                |r''\rangle : left & & \langle t''| : right }. \]
+    \end{tnmath}
+    Apply
+    (\ref{eq:asymex_fusion_isometries}) first to $A_f\otimes A_b$ and then to
+    $A_e\otimes A_{f'}$; the composed
+    isometries are $(1\otimes J_b\otimes1)(V_x\otimes1)V_y$.
+\end{proof}
+
+\begin{definition}[The Ising boundary tensors]
+    \label{def:asymex_ising_boundary}
+    \lean{IsingTwist.isingRegister, IsingTwist.isingBoundaryTensor,
+        IsingTwist.isingBoundaryWeight, IsingTwist.isingBoundaryState,
+        IsingTwist.isingTripleFusion}
+    \leanok
+    \uses{def:asymex_boundary_tensor,def:asymex_ising_gsymbol_tensor,thm:asymex_fusion_isometries_channels}
+    Let $R=\C^4$ and let $\lambda_1,\lambda_\psi,\lambda_\sigma>0$. Let
+    $J_b\colon P_b\to\C^4\otimes\C^4$ send the basis vector with bond pair
+    $(u,l)$ to the basis vector $(u,l)$, where $1,\psi,\sigma$ are numbered
+    $0,1,2$, except that the vector $(\sigma,\sigma)$ of $P_\psi$ is sent to
+    $(3,3)$. The tensors $M_1,M_\psi,M_\sigma$ of
+    Definition~\ref{def:asymex_boundary_tensor} have auxiliary dimensions
+    $48,48,64$. Put $\mu_f=d_f/(4\sum_b\lambda_bd_b)$, and let $K$ be the tensor
+    obtained from $\bigoplus_f\mu_fM_f$ by exchanging the two directions; its
+    physical and auxiliary dimensions are both $160$. Write
+    $N_{fbf'}^c=\sum_eN_{fb}^eN_{ef'}^c$.
+\end{definition}
+
+\begin{theorem}[The Ising boundary tensors]
+    \label{thm:asymex_ising_boundary}
+    \lean{IsingTwist.mpo_isingBoundaryTensor_mul,
+        IsingTwist.isRFPViaTS_isingBoundaryState,
+        IsingTwist.isMPDO_isingBoundaryState,
+        IsingTwist.trace_mpo_isingBoundaryState}
+    \leanok
+    \uses{def:asymex_ising_boundary,def:is_rfp_via_ts,def:mpdo}
+    For all positive $\lambda_1,\lambda_\psi,\lambda_\sigma$ and every $L\ge1$,
+    \begin{align}
+        O_L(M_f)O_L(M_{f'})
+         & =\sum_{b,c}\lambda_b^LN_{fbf'}^cO_L(M_c).
+        \label{eq:asymex_ising_boundary_fusion}
+    \end{align}
+    The tensor $K$ is a renormalization fixed point, and its periodic operators
+    are positive semidefinite of trace one at every length $L\ge1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_boundary_fusion,thm:asymex_ising_fusion_isometries,thm:asymex_fusion_isometries_channels,thm:mpdo_rfp_one_site_positivity,ex:mposym_ising_dimension}
+    The maps $J_b$ are isometries with pairwise orthogonal ranges, so
+    Theorem~\ref{thm:asymex_boundary_fusion} applies to the isometries of
+    Lemma~\ref{thm:asymex_ising_fusion_isometries}, and
+    (\ref{eq:asymex_ising_boundary_fusion}) is the first assertion of
+    Theorem~\ref{thm:asymex_fusion_isometries_channels}. The quantum dimensions
+    satisfy $\sum_bN_{ab}^cd_b=d_ad_c$ and $\sum_ed_e^2=4$, hence
+    $\sum_{f,f',b}\mu_f\mu_{f'}\lambda_bN_{fbf'}^c=\mu_c$, and the second
+    assertion of the same theorem gives the channels.
+
+    The one-site operator of $M_f$ is a sum, over the channels
+    $V\colon P_c\to P_b\otimes P_f$, of the matrices
+    $\sum_hA_c^{hh}$ conjugated by the maps $J_b$ and $V$, with positive
+    coefficients. Here $\sum_hA_\psi^{hh}=\sum_hA_\sigma^{hh}=0$, while
+    $\sum_hA_1^{hh}$ is positive semidefinite of trace four. The unit occurs in
+    $b\otimes f$ only for $b=f$, so the one-site operator of $K$ is positive
+    semidefinite of trace $\sum_f4\lambda_f\mu_f=1$. Positivity at every length
+    is Lemma~\ref{thm:mpdo_rfp_one_site_positivity}, and the trace is constant
+    in the length because the channels preserve it.
+\end{proof}

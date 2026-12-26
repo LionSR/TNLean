@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 
 /-!
 # Lifting the sector right inverse to an ambient corner right inverse
@@ -15,7 +17,7 @@ public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 This file builds the **sector → ambient-corner `Ω` lift** of arXiv:1708.00029,
 Appendix A (lines 1026--1062): the construction that turns the *sector* right
 inverse `Ω` — the one supplied by the normality input
-`exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, which recovers
+`exists_common_sectorDecompositionMaps_of_isNormal`, which recovers
 `Kraus.evalWord (blocks k) …` on the sector bond space `Fin (dim k)` — into the
 *ambient corner* right inverse that the contraction lemma
 `MPSTensor.cornerProd_contraction` needs, recovering `cornerProd P A k …` on the
@@ -166,7 +168,7 @@ Given:
 * a positive common word length `L` and a *sector* right inverse `Ω` recovering
   every sector word product, `∑_σ Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X`
   (the output of
-  `exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, eq:Omegauprop),
+  `exists_common_sectorDecompositionMaps_of_isNormal`, eq:Omegauprop),
 
 there is an *ambient corner* right inverse `Ω̂` over single-site words of length
 `m·L` recovering every corner-supported matrix:
@@ -256,7 +258,8 @@ theorem exists_ambientCornerRightInverse_of_sectorRightInverse
 1057--1062, the `Ω`-contraction producing eq:resultprop).
 
 Given the same cyclic sector data as
-`exists_ambientCornerRightInverse_of_sectorRightInverse` and a family of inserted
+`exists_ambientCornerRightInverse_of_sectorRightInverse`, there is one lifted inverse, chosen
+before the letters `σ` and the inserted matrices, with the following property. For every family of
 matrices `X k` supported on the corner `P (k+1)`, summing the concatenated chain
 `∏_k (A_k^{σ_k} · F_{k+1}^{ρ_k})` against the lifted inverse coefficients
 collapses each repeated product `F_{k+1}` to the inserted matrix `X k`, leaving
@@ -282,10 +285,10 @@ theorem exists_cornerProd_contraction_of_sectorRightInverse
         ((Fin L → (Fin m → α)) → ℂ))
     (hΩ : ∀ (k : Fin m) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       ∑ σ : Fin L → (Fin m → α),
-        Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X)
-    (σ : Fin m → α) (X : Fin m → MatrixAlg D)
-    (hXcorner : ∀ k : Fin m, P (k + 1) * X k * P (k + 1) = X k) :
+        Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X) :
     ∃ Ωhat : (k : Fin m) → MatrixAlg D → ((Fin (m * L) → α) → ℂ),
+      ∀ (σ : Fin m → α) (X : Fin m → MatrixAlg D),
+        (∀ k : Fin m, P (k + 1) * X k * P (k + 1) = X k) →
       ∑ ρ : Fin m → (Fin (m * L) → α),
           (∏ k, Ωhat (k + 1) (X k) (ρ k)) •
             (List.ofFn (fun k => cornerLetter P A k (σ k) *
@@ -294,7 +297,7 @@ theorem exists_cornerProd_contraction_of_sectorRightInverse
   obtain ⟨Ωhat, hΩhat⟩ :=
     exists_ambientCornerRightInverse_of_sectorRightInverse
       P A blocks φ hproj hshift hMul hletter L hL Ω hΩ
-  exact ⟨Ωhat,
+  exact ⟨Ωhat, fun σ X hXcorner =>
     cornerProd_contraction P A (m * L) Ωhat σ X
       (fun k => hΩhat (k + 1) (X k) (hXcorner k))⟩
 

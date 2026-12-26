@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # Exact MPS phase paths from common physical embeddings
@@ -37,85 +35,6 @@ open MPTensor
 open scoped Matrix ScalarCohomology
 
 namespace MPSTensor
-
-/-- One-site blocking reindexes the physical matrix by the canonical
-one-letter equivalence. Source context: arXiv:1010.3732, Section II.C. -/
-theorem blockKron_one_eq_submatrix {α β : Type*} (U : Matrix α β ℂ) :
-    (Matrix.piKronecker fun _ : Fin 1 ↦ U) =
-      U.submatrix (Equiv.funUnique (Fin 1) α) (Equiv.funUnique (Fin 1) β) := by
-  ext i j
-  simp
-
-/-- Inclusion after one-site blocking is the original physical inclusion.
-Source context: arXiv:1010.3732, Section II.C. -/
-theorem rotatePhysical_submatrix_funUnique_block_one {d m D : ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (A : MPSTensor d D) :
-    rotatePhysical (E.submatrix id (Equiv.funUnique (Fin 1) (Fin d))) (Kraus.block A 1) =
-      rotatePhysical E A := by
-  funext i
-  simp only [rotatePhysical, Matrix.submatrix_apply, id]
-  exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin d)) _ _ fun j => by
-    simp [Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
-
-/-- A path between the actual included canonical parents, with exact MPS
-endpoint rays and orthogonal physical embeddings, satisfies the independent
-phase condition with one-site blocking and trivial endpoint characters.
-Source: arXiv:1010.3732, Sections II.C and II.F.2. -/
-theorem isSameExactMPSGappedPhase_of_oneSite_path
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ m : ℕ}
-    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin m) ℂ)
-    (E₀ : Matrix (Fin m) (Fin d₀) ℂ) (E₁ : Matrix (Fin m) (Fin d₁) ℂ)
-    (hE₀ : E₀ᴴ * E₀ = 1) (hE₁ : E₁ᴴ * E₁ = 1) (horth : E₀ᴴ * E₁ = 0)
-    (hCov₀ : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ =
-      E₀ * (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))
-    (hCov₁ : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
-      E₁ * (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))
-    (P : SymmetricGappedInteractionPath U
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)))
-    (Q : ExactMPSGroundPath P)
-    (hQ₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₀ A₀))
-    (hQ₁ : SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₁ A₁)) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  have hGram {a b : ℕ} {P Q : Type} (E : Matrix (Fin m) (Fin a) ℂ)
-      (F : Matrix (Fin m) (Fin b) ℂ) (r : P → Fin a) (c : Q → Fin b) :
-      (E.submatrix id r)ᴴ * F.submatrix id c = (Eᴴ * F).submatrix r c := by
-    rw [Matrix.conjTranspose_submatrix]
-    exact (Matrix.submatrix_mul Eᴴ F r id c Function.bijective_id).symm
-  refine ⟨1, zero_lt_one, m, U, 1, 1, by simp, by simp,
-    E₀.submatrix id (Equiv.funUnique (Fin 1) (Fin d₀)), E₁.submatrix id
-        (Equiv.funUnique (Fin 1) (Fin d₁)),
-    ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hGram, hE₀, Matrix.submatrix_one_equiv]
-  · rw [hGram, hE₁, Matrix.submatrix_one_equiv]
-  · rw [hGram, horth]
-    rfl
-  · intro g
-    simp only [MonoidHom.one_apply, one_smul]
-    rw [blockKron_one_eq_submatrix]
-    have hL := Matrix.submatrix_mul_equiv (U g : Matrix (Fin m) (Fin m) ℂ) E₀
-      id (Equiv.refl _) (Equiv.funUnique (Fin 1) (Fin d₀))
-    have hR := Matrix.submatrix_mul_equiv E₀ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ)
-      id (Equiv.funUnique (Fin 1) (Fin d₀)) (Equiv.funUnique (Fin 1) (Fin d₀))
-    simpa only [Equiv.coe_refl, Matrix.submatrix_id_id] using
-      hL.trans ((congrArg (fun M => M.submatrix id (Equiv.funUnique (Fin 1) (Fin d₀)))
-        (hCov₀ g)).trans hR.symm)
-  · intro g
-    simp only [MonoidHom.one_apply, one_smul]
-    rw [blockKron_one_eq_submatrix]
-    have hL := Matrix.submatrix_mul_equiv (U g : Matrix (Fin m) (Fin m) ℂ) E₁
-      id (Equiv.refl _) (Equiv.funUnique (Fin 1) (Fin d₁))
-    have hR := Matrix.submatrix_mul_equiv E₁ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ)
-      id (Equiv.funUnique (Fin 1) (Fin d₁)) (Equiv.funUnique (Fin 1) (Fin d₁))
-    simpa only [Equiv.coe_refl, Matrix.submatrix_id_id] using
-      hL.trans ((congrArg (fun M => M.submatrix id (Equiv.funUnique (Fin 1) (Fin d₁)))
-        (hCov₁ g)).trans hR.symm)
-  · rw [rotatePhysical_submatrix_funUnique_block_one,
-      rotatePhysical_submatrix_funUnique_block_one]
-    exact ⟨P, Q, hQ₀, hQ₁⟩
 
 /-- For a unitary virtual action, inverse conjugation is adjoint
 conjugation in the original physical coordinates. Source context:
@@ -262,58 +181,6 @@ theorem ExactMPSGroundPath.reverseTransTrans_tensor_one
     (ExactMPSGroundPath.trans_tensor_one L.reverse M hDLM hLM').trans hMT
   exact ExactMPSGroundPath.trans_tensor_one LM T hD hJoin
 
-/-- An exact ground-state family on the concrete common physical path,
-with the original endpoint rays, gives the independent one-site phase
-condition. Its physical intertwiners follow from the original tensor
-covariances. Source: arXiv:1010.3732, Sections II.C and II.F.2. -/
-private theorem isSameExactMPSGappedPhase_of_common_factor_groundPath
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-    {ω : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
-    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
-    (hCov₀ : ∀ g, rotatePhysical (U₀ g) A₀ =
-      fun i => (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
-        (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ)ᴴ)
-    (hCov₁ : ∀ g, rotatePhysical (U₁ g) A₁ =
-      fun i => (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
-        (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ)
-    (Q : ExactMPSGroundPath (commonPhysicalInjectiveGappedPath
-      ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀ hCov₁))
-    (hQ₀ : SamePositiveMpvRay (Q.tensor 0)
-      (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀))
-    (hQ₁ : SamePositiveMpvRay (Q.tensor 1)
-      (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁)) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  have hMatrix₀ (g : G) :
-      (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ) * physicalMatrix A₀ =
-        physicalMatrix A₀ * sptKron (sptGauge ρ₀ g) := by
-    exact physicalMatrix_mul_eq_sptKron_of_unitary_covariance
-      A₀ (U₀ g) (sptGauge ρ₀ g) (h₀ g⁻¹) (hCov₀ g)
-  have hMatrix₁ (g : G) :
-      (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ) * physicalMatrix A₁ =
-        physicalMatrix A₁ * sptKron (sptGauge ρ₁ g) := by
-    exact physicalMatrix_mul_eq_sptKron_of_unitary_covariance
-      A₁ (U₁ g) (sptGauge ρ₁ g) (h₁ g⁻¹) (hCov₁ g)
-  exact isSameExactMPSGappedPhase_of_oneSite_path A₀ A₁ U₀ U₁
-    (commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁)
-    (commonPhysicalEmbeddingLeft d₁ D₁ A₀) (commonPhysicalEmbeddingRight d₀ D₀ A₁)
-    (commonPhysicalEmbeddingLeft_isometry d₁ D₁ hA₀)
-    (commonPhysicalEmbeddingRight_isometry d₀ D₀ hA₁)
-    (commonPhysicalEmbeddingLeft_conjTranspose_mul_right_eq_zero A₀ A₁)
-    (fun g => commonPhysicalEmbeddingLeft_intertwiner ρ₀ ρ₁ h₀ h₁ U₀ U₁
-      hA₀ g (hMatrix₀ g))
-    (fun g => commonPhysicalEmbeddingRight_intertwiner ρ₀ ρ₁ h₀ h₁ U₀ U₁
-      hA₁ g (hMatrix₁ g))
-    (commonPhysicalInjectiveGappedPath ρ₀ ρ₁ h₀ h₁ U₀ U₁
-      A₀ hA₀ A₁ hA₁ hCov₀ hCov₁)
-    Q hQ₀ hQ₁
-
 /-- The reversed left polar family, the canonical fixed-point family,
 and the right polar family form an exact ground-state certificate for the
 actual common physical interaction path. Their tensor junctions are literal
@@ -355,10 +222,81 @@ noncomputable def commonPhysicalInjectiveExactMPSGroundPath
           ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₁ hA₁ hCov₁).symm)
   exact L.reverseTransTrans M R rfl rfl hLM hMR
 
-/-- Injective tensors with a common unitary virtual factor and their
-original exact physical covariances belong to the same independent exact
-MPS gapped phase. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem isSameExactMPSGappedPhase_of_unitary_common_factor
+/-- **Tensors with cohomologous virtual representations are related in a common physical space.**
+Let `R` be a relation between two tensors on a common physical space that does not change under
+nonzero rescalings and bond gauges. If `R` holds between the inclusions in the common physical space
+of arXiv:1010.3732, Section II.F.2, of any two injective tensors whose virtual representations are
+unitary and have the same factor system, then the relation in a common physical space holds between
+any two injective tensors whose virtual representations are cohomologous.
+
+The virtual representations are made unitary by a gauge, and their factor systems are made equal by
+a rephasing. Source: arXiv:1010.3732, Section II.F.2, lines 886–929. -/
+theorem relatedInCommonPhysicalSpace_of_isInjective_cohomologous
+    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
+    {R : ∀ ⦃m : ℕ⦄, (G →* Matrix.unitaryGroup (Fin m) ℂ) →
+      MPSTensor m D₀ → MPSTensor m D₁ → Prop}
+    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
+    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
+    (hR : ∀ ⦃m : ℕ⦄ (U : G →* Matrix.unitaryGroup (Fin m) ℂ) ⦃A₀ B₀ : MPSTensor m D₀⦄
+      ⦃A₁ B₁ : MPSTensor m D₁⦄ ⦃c₀ c₁ : ℂ⦄, c₀ ≠ 0 → c₁ ≠ 0 →
+      GaugeEquiv (c₀ • A₀) B₀ → GaugeEquiv (c₁ • A₁) B₁ → R U B₀ B₁ → R U A₀ A₁)
+    (hcommon : ∀ {ω : ScalarCocycle G} (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
+      (ρ₁ : ProjectiveRepresentation (D := D₁) ω)
+      (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
+      (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
+      (A₀ : MPSTensor d₀ D₀) (_ : Kraus.IsInjective A₀)
+      (A₁ : MPSTensor d₁ D₁) (_ : Kraus.IsInjective A₁)
+      (_ : ∀ g, rotatePhysical (U₀ g) A₀ =
+        fun i ↦ (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
+          (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ)ᴴ)
+      (_ : ∀ g, rotatePhysical (U₁ g) A₁ =
+        fun i ↦ (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
+          (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ),
+      R (commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁)
+        (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀)
+        (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁))
+    {ω₀ ω₁ : ScalarCocycle G}
+    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
+    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
+    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
+    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
+    (hρ₀ : ∀ g i, twistedTensor A₀
+      ((Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀) g i =
+      (ρ₀.X (g⁻¹) : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
+        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D₀) ℂ) : Matrix (Fin D₀) (Fin D₀) ℂ))
+    (hρ₁ : ∀ g i, twistedTensor A₁
+      ((Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁) g i =
+      (ρ₁.X (g⁻¹) : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
+        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ))
+    (hCoh : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
+      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀)))) :
+    RelatedInCommonPhysicalSpace R A₀ A₁ U₀ U₁ := by
+  obtain ⟨B₀, c₀, η₀, σ₀, hc₀, hGauge₀, hB₀, hClass₀, hσ₀, hCov₀⟩ :=
+    exists_unitary_covariant_preparation_with_virtual_class A₀ hA₀ U₀ ρ₀ hρ₀
+  obtain ⟨B₁, c₁, η₁, σ₁, hc₁, hGauge₁, hB₁, hClass₁, hσ₁, hCov₁⟩ :=
+    exists_unitary_covariant_preparation_with_virtual_class A₁ hA₁ U₁ ρ₁ hρ₁
+  obtain ⟨σ, φ, hσ, hX⟩ := TNLean.MPS.Symmetry.exists_unitary_rephase_of_unitary_cohomologous
+    σ₀ σ₁ hσ₀ hσ₁ (hClass₁.trans (hCoh.trans hClass₀.symm))
+  have hCovσ := rotatePhysical_covariance_of_circle_rephase σ₁ σ φ hX U₁ B₁ hCov₁
+  refine RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv hR ?_ hc₀ hc₁ hGauge₀ hGauge₁
+  exact .of_oneSite (commonSptPhysicalAction σ₀ σ hσ₀ hσ U₀ U₁)
+    (commonPhysicalEmbeddingLeft d₁ D₁ B₀) (commonPhysicalEmbeddingRight d₀ D₀ B₁)
+    (commonPhysicalEmbeddingLeft_isometry d₁ D₁ hB₀)
+    (commonPhysicalEmbeddingRight_isometry d₀ D₀ hB₁)
+    (commonPhysicalEmbeddingLeft_conjTranspose_mul_right_eq_zero B₀ B₁)
+    (fun g ↦ commonPhysicalEmbeddingLeft_intertwiner σ₀ σ hσ₀ hσ U₀ U₁ hB₀ g
+      (physicalMatrix_mul_eq_sptKron_of_unitary_covariance B₀ (U₀ g) (sptGauge σ₀ g) (hσ₀ g⁻¹)
+        (hCov₀ g)))
+    (fun g ↦ commonPhysicalEmbeddingRight_intertwiner σ₀ σ hσ₀ hσ U₀ U₁ hB₁ g
+      (physicalMatrix_mul_eq_sptKron_of_unitary_covariance B₁ (U₁ g) (sptGauge σ g) (hσ g⁻¹)
+        (hCovσ g)))
+    (hcommon σ₀ σ hσ₀ hσ B₀ hB₀ B₁ hB₁ hCov₀ hCovσ)
+
+/-- The exact ground-state family along the common physical path has the lines of the two included
+tensors at its ends. Source: arXiv:1010.3732, Section II.F.2. -/
+theorem commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
     {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
     {ω : ScalarCocycle G}
     (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
@@ -375,7 +313,12 @@ theorem isSameExactMPSGappedPhase_of_unitary_common_factor
     (hCov₁ : ∀ g, rotatePhysical (U₁ g) A₁ =
       fun i => (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
         (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
+    SamePositiveMpvRay ((commonPhysicalInjectiveExactMPSGroundPath
+        ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀ hCov₁).tensor 0)
+      (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀) ∧
+    SamePositiveMpvRay ((commonPhysicalInjectiveExactMPSGroundPath
+        ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀ hCov₁).tensor 1)
+      (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁) := by
   let L := commonPhysicalLeftPolarExactMPSGroundPath
     ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ hCov₀
   let M := commonPhysicalCanonicalFixedPointExactMPSGroundPath
@@ -394,86 +337,20 @@ theorem isSameExactMPSGappedPhase_of_unitary_common_factor
           ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₁ hA₁ hCov₁).symm)
   let Q := commonPhysicalInjectiveExactMPSGroundPath
     ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀ hCov₁
-  refine isSameExactMPSGappedPhase_of_common_factor_groundPath
-    ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀ hCov₁ Q ?_ ?_
-  · have hzero : Q.tensor 0 = L.tensor 1 :=
+  constructor
+  · change SamePositiveMpvRay (Q.tensor 0) _
+    have hzero : Q.tensor 0 = L.tensor 1 :=
       eq_of_heq (ExactMPSGroundPath.reverseTransTrans_tensor_zero L M R
         rfl rfl hLM hMR)
     rw [hzero]
     exact commonPhysicalLeftPolarExactMPSGroundPath_samePositiveMpvRay_one
       ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₀ hA₀ hCov₀
-  · have hone : Q.tensor 1 = R.tensor 1 :=
+  · change SamePositiveMpvRay (Q.tensor 1) _
+    have hone : Q.tensor 1 = R.tensor 1 :=
       eq_of_heq (ExactMPSGroundPath.reverseTransTrans_tensor_one L M R
         rfl rfl hLM hMR)
     rw [hone]
     exact commonPhysicalRightPolarExactMPSGroundPath_samePositiveMpvRay_one
       ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₁ hA₁ hCov₁
 
-/-- Cohomologous unitary virtual actions suffice for the independent
-exact phase relation. Unit-circle rephasing retains the original physical
-covariances. Source: arXiv:1010.3732, Section II.F.2, lines 886–929. -/
-theorem isSameExactMPSGappedPhase_of_unitary_cohomologous
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-    {ω₀ ω₁ : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
-    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
-    (hCov₀ : ∀ g, rotatePhysical (U₀ g) A₀ =
-      fun i => (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
-        (sptGauge ρ₀ g : Matrix (Fin D₀) (Fin D₀) ℂ)ᴴ)
-    (hCov₁ : ∀ g, rotatePhysical (U₁ g) A₁ =
-      fun i => (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
-        (sptGauge ρ₁ g : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ)
-    (hCoh : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
-      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀)))) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  obtain ⟨σ, φ, hσ, hX⟩ :=
-    TNLean.MPS.Symmetry.exists_unitary_rephase_of_unitary_cohomologous ρ₀ ρ₁ h₀ h₁ hCoh
-  exact isSameExactMPSGappedPhase_of_unitary_common_factor
-    ρ₀ σ h₀ hσ U₀ U₁ A₀ hA₀ A₁ hA₁ hCov₀
-    (rotatePhysical_covariance_of_circle_rephase ρ₁ σ φ hX U₁ A₁ hCov₁)
-
-/-- One-site injective tensors with actual virtual implementations in the
-same cohomology class belong to the same independent exact MPS gapped phase.
-The virtual implementations need not be unitary: preparation, interpolation,
-and gauge invariance supply the phase witnesses for the original tensors.
-Source: arXiv:1010.3732, Sections II.C and II.F.2. -/
-theorem isSameExactMPSGappedPhase_of_isInjective_cohomologous
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-    {ω₀ ω₁ : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
-    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
-    (hρ₀ : ∀ g i, twistedTensor A₀
-      ((Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀) g i =
-      (ρ₀.X (g⁻¹) : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
-        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D₀) ℂ) : Matrix (Fin D₀) (Fin D₀) ℂ))
-    (hρ₁ : ∀ g i, twistedTensor A₁
-      ((Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁) g i =
-      (ρ₁.X (g⁻¹) : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
-        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ))
-    (hCoh : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
-      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀)))) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  obtain ⟨B₀, c₀, η₀, σ₀, hc₀, hGauge₀, hB₀, hClass₀, hσ₀, hCov₀⟩ :=
-    exists_unitary_covariant_preparation_with_virtual_class A₀ hA₀ U₀ ρ₀ hρ₀
-  obtain ⟨B₁, c₁, η₁, σ₁, hc₁, hGauge₁, hB₁, hClass₁, hσ₁, hCov₁⟩ :=
-    exists_unitary_covariant_preparation_with_virtual_class A₁ hA₁ U₁ ρ₁ hρ₁
-  have hPrepared := isSameExactMPSGappedPhase_of_unitary_cohomologous
-    σ₀ σ₁ hσ₀ hσ₁ U₀ U₁
-    B₀ hB₀ B₁ hB₁ hCov₀ hCov₁
-    (hClass₁.trans (hCoh.trans hClass₀.symm))
-  exact hPrepared.of_smul_gaugeEquiv c₀ c₁ hc₀ hc₁ hGauge₀ hGauge₁
 end MPSTensor

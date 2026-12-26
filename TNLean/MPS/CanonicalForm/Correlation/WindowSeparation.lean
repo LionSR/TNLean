@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Circuit.Model.UnitaryRing
-public import TNLean.MPS.Tensor.VarianceOfAverages
-public import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Circuit.Model.UnitaryRing
+import TNLean.MPS.Tensor.VarianceOfAverages
+import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Averages over separated windows in a state prepared by a shallow circuit
@@ -104,16 +110,6 @@ theorem inner_toLp_toEuclideanLin (ψ : Cfg d N → ℂ) (A : Matrix (Cfg d N) (
     Pi.star_apply, RCLike.star_def]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
-/-- A vector with `star ψ ⬝ᵥ ψ = 1` is a unit vector of `EuclideanSpace`. -/
-theorem norm_toLp_eq_one {ψ : Cfg d N → ℂ} (hψ1 : star ψ ⬝ᵥ ψ = 1) :
-    ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ = 1 := by
-  have h := inner_toLp_toEuclideanLin ψ 1
-  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply] at h
-  rw [Matrix.one_mulVec, hψ1, inner_self_eq_norm_sq_to_K] at h
-  have h' : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ ^ 2 = 1 :=
-    Complex.ofReal_injective (by push_cast; exact h)
-  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h'
-
 /-- For a unit vector `χ` and an operator `F`, `‖⟪χ, F χ⟫‖ ≤ ‖F‖`. -/
 theorem norm_inner_apply_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (F : E →L[ℂ] E) {χ : E} (hχ : ‖χ‖ = 1) : ‖⟪χ, F χ⟫_ℂ‖ ≤ ‖F‖ := by
@@ -179,7 +175,7 @@ theorem norm_sub_inner_smul_sq_le_of_isPreparedInDepth {T w Δ n : ℕ} (hw : 0 
       γ ^ 2 * (3 * n * (2 * M ^ 2)) := by
   classical
   set χ : EuclideanSpace ℂ (Cfg d N) := WithLp.toLp 2 ψ
-  have hχ : ‖χ‖ = 1 := norm_toLp_eq_one hψ1
+  have hχ : ‖χ‖ = 1 := EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ1
   have hΔ : w ≤ Δ := by omega
   have hwin := fun k : Fin n ↦ window_lt_and_le (N := N) hw hΔ hn k.isLt
   set Xk : Fin n → Matrix (Cfg d N) (Cfg d N) ℂ := fun k ↦

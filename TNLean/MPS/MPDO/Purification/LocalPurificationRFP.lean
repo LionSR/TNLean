@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Transfer.ObservableTransfer
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Operator.Periodic.LPDO
 public import TNLean.MPS.MPDO.Purification.PRFP
 public import TNLean.MPS.Operator.DensityOperator.ZCL
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Transfer.ObservableTransfer
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Kraus.Transfer
 
 /-!
 # Consequences of purification renormalization fixed points

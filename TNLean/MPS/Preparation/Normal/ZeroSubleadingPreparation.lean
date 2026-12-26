@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Projection.SpectralProjection
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Spectral.Jordan.JordanBasis
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exact transfer stabilization when the subleading spectrum vanishes
@@ -265,26 +269,17 @@ theorem exists_isPreparedInDepth_normalizedMPVState_of_subleading_eigenvalues_eq
   have hqN : q ≤ N := hN0
   have : NeZero N := NeZero.of_pos (hqpos.trans_le hqN)
   obtain ⟨m, ℓ, hm, hsum, hℓq, hℓupper⟩ := exists_remainderBlocks hqpos hqN
-  have hℓD : ∀ k, D ^ 2 ≤ ℓ k := fun k => by
-    have h := hℓq k
-    dsimp [q] at h
-    omega
-  have hℓ3D : ∀ k, 3 * D ≤ ℓ k := fun k => by
-    have h := hℓq k
-    dsimp [q] at h
-    omega
-  have hinj : ∀ k, Kraus.IsInjective (Kraus.block A (ℓ k)) := by
-    intro k
-    apply isInjective_of_transferMap_eq_trace_smul _ hσ
-    exact transferMap_block_eq_trace_smul_of_subleading_eigenvalues_eq_zero
-      A hnormal hA hσ htr hfix hzero (hℓD k)
+  have hℓD : ∀ k, D ^ 2 ≤ ℓ k := fun k => le_trans (by dsimp [q]; omega) (hℓq k)
+  have hℓ3D : ∀ k, 3 * D ≤ ℓ k := fun k => le_trans (by dsimp [q]; omega) (hℓq k)
+  have hinj : ∀ k, Kraus.IsInjective (Kraus.block A (ℓ k)) := fun k =>
+    isInjective_of_transferMap_eq_trace_smul _ hσ
+      (transferMap_block_eq_trace_smul_of_subleading_eigenvalues_eq_zero
+        A hnormal hA hσ htr hfix hzero (hℓD k))
   have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
     rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
   have heq := blockIsometryState_eq_mpvState_of_subleading_eigenvalues_eq_zero
     A hnormal hA hσ htr hfix hzero hsum hℓD
-  have hnorm : ‖mpvState A N‖ = 1 := by
-    rw [← heq]
-    exact norm_blockIsometryState A hω hsum hinj
+  have hnorm : ‖mpvState A N‖ = 1 := heq ▸ norm_blockIsometryState A hω hsum hinj
   refine ⟨hnorm, ?_⟩
   have hprep := hCb A (fixedPointPair σ) hω ℓ hsum (2 * q) hℓ3D hℓupper hinj
   simpa only [heq, normalizedMPVState, hnorm, Complex.ofReal_one, inv_one, one_smul] using

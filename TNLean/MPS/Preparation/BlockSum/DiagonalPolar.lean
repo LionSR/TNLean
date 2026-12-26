@@ -5,16 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # The approximating state of a diagonal tensor
@@ -385,21 +383,6 @@ theorem nonNormalApproxOverlap_diagonal (a : Fin d → Fin D → ℂ) (q M : ℕ
   rw [nonNormalApproxOverlap_eq, sum_star_nonNormalApproxVector_basisPair_mul_mpv, e₁, e₂]
 
 /-! ### One-dimensional blocks -/
-
-/-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` of arXiv:2307.01696, eq.
-`eq:Ek_decomp`, has the identity as transfer map. -/
-theorem transferMap_eq_id_of_dim_one (A : MPSTensor d 1)
-    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : Kraus.mapLM A = LinearMap.id := by
-  refine LinearMap.ext fun X => ?_
-  have hi : ∀ i, (A i * X * (A i)ᴴ) 0 0 = star (A i 0 0) * A i 0 0 * X 0 0 := fun i => by
-    simp [Matrix.mul_apply, conjTranspose_apply]; ring
-  rw [Kraus.transferMap_apply]
-  ext a c
-  obtain rfl : a = 0 := Subsingleton.elim _ _
-  obtain rfl : c = 0 := Subsingleton.elim _ _
-  rw [Matrix.sum_apply]
-  simp_rw [hi]
-  rw [← Finset.sum_mul, hA, one_mul, LinearMap.id_apply]
 
 /-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` of arXiv:2307.01696, eq. `eq:Ek_decomp`
 has the identity as transfer map, so `1` is its only eigenvalue. Its correlation length, formed

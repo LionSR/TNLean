@@ -1,5 +1,38 @@
 \section{Short-region spanning family}
 
+\begin{lemma}[Configurations of a short region]
+    \label{lem:short_region_configuration_count}
+    \lean{Nat.pow_le_polynomial_count_sq}
+    \leanok
+    Let $1\le q\le m$, $\ell\ge1$ and $n\le44\ell$, and put
+    $D=(m\ell^2)^{22\ell}$. Then $q^n\le D^2$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    One has $q\le m\ell^2$ and $D^2=(m\ell^2)^{44\ell}$.
+\end{proof}
+
+\begin{lemma}[Spanning families and their products]
+    \label{lem:matrix_unit_spanning_family}
+    \lean{TNLean.MPS.AreaLaw.exists_clm_spanning_family,
+        Submodule.isViable_iSup_map_words_of_spanning}
+    \leanok
+    Let $\mathcal E$ be a finite-dimensional Hilbert space and
+    $N\ge(\dim\mathcal E)^2$. There are operators $F_1,\dots,F_N$ on
+    $\mathcal E$ with $\sum_jF_jS=\mathcal E$ for every subspace $S\ne0$.
+    For every family with this property, every $k\ge0$, every $\Delta\ge0$
+    and every subspace $S$ that is $\delta$-viable for a target $T$ with
+    $\delta<1$, the sum of the subspaces $F_{j_1}\cdots F_{j_k}S$ is
+    $\Delta^k/(1-\delta)^2$-viable for $T$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Take the matrix units of a basis of $\mathcal E$, together with zeros.
+    The second statement is trivial for $T=0$. Otherwise $S\ne0$, because
+    $\delta<1$. For $k\ge1$ the products carry $S$ onto $\mathcal E$, which
+    is zero-viable. For $k=0$ use $\delta\le(1-\delta)^{-2}$.
+\end{proof}
+
 \begin{lemma}[One spanning family on a short region]
     \label{lem:short_region_spanning_family}
     \lean{TNLean.MPS.AreaLaw.exists_short_actual_region_spanning_family}
@@ -13,8 +46,9 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Configuration matrix units send every nonzero subspace onto a family
-    spanning the entire regional space. Viability below one for a nonzero
-    target forces $S\ne0$. There are $q^{2|J|}\le q^{8\ell}$ matrix
-    units; extend their family by zero to the stated count.
+    \uses{lem:short_region_configuration_count,lem:matrix_unit_spanning_family}
+    Apply Lemma~\ref{lem:matrix_unit_spanning_family} to the configuration
+    basis. Viability below one for a nonzero target forces $S\ne0$. The
+    dimension condition is $q^{2|J|}\le D^2$,
+    Lemma~\ref{lem:short_region_configuration_count}.
 \end{proof}

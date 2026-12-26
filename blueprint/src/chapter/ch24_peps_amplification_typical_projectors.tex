@@ -6,9 +6,9 @@
 \section{Typical projectors for the amplification}
 
 The proof of the amplification proposition in
-\cite[Section~10]{OpenAI2026AreaLaw} begins with three spectral
-projections on the cuts $X$, $Y$, and $S_0$. We construct these projections
-from the marginal tail bound and bound the failure probability of each.
+\cite[Section~10]{OpenAI2026AreaLaw} begins with spectral
+projections on the cuts $X$, $Y$, and $S_0$, whose failure probabilities are bounded by
+the marginal tails.
 
 \begin{definition}[Typical projection of a cut]
     \label{def:al_amp_typical_projection}
@@ -41,16 +41,15 @@ from the marginal tail bound and bound the failure probability of each.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Since $P_A^w$ is diagonal in the eigenbasis of $\rho_A$, the trace
+    The trace
     $\operatorname{tr}(\rho_AP_A^w)$ is the sum of the retained
-    eigenvalues. Because $\operatorname{tr}\rho_A=1$ and an eigenvalue
-    contributes to $1-\operatorname{tr}(\rho_AP_A^w)$ only when $p_j>0$
-    and $|-\log p_j-S_\Omega(A)|>w$, the stated tail bound holds.
+    eigenvalues and $\operatorname{tr}\rho_A=1$, so the left side is the sum of the
+    $p_j>0$ with $|-\log p_j-S_\Omega(A)|>w$.
 \end{proof}
 
 \begin{lemma}[Failure probability of a typical projection]
     \label{thm:al_amp_typical_failure}
-    \lean{TNLean.PEPS.AreaLaw.exists_typicalProjection_failure_le_stretchedExp}
+    \lean{TNLean.PEPS.AreaLaw.typicalProjection_failure_le_stretchedExp}
     \leanok
     \uses{def:al_amp_typical_projection}
     Fix $q\ge1$, a range $R$, a strength $J\ge0$, a gap $\Delta>0$, and
@@ -80,8 +79,8 @@ from the marginal tail bound and bound the failure probability of each.
 
 \begin{lemma}[Typical projectors of the amplification]
     \label{thm:al_amp_typical_projectors}
-    \lean{TNLean.PEPS.AreaLaw.exists_typicalProjection_failure_le_inv_pow,
-        TNLean.PEPS.AreaLaw.exists_typicalProjectors_three_cuts}
+    \lean{TNLean.PEPS.AreaLaw.typicalProjection_failure_le_inv_pow_of_threshold_le,
+        TNLean.PEPS.AreaLaw.typicalProjectors_three_cuts_of_threshold_le}
     \leanok
     \uses{def:al_amp_typical_projection}
     Fix $q$, $R$, $J$, $\Delta$, and $C_0$ as in
@@ -94,20 +93,17 @@ from the marginal tail bound and bound the failure probability of each.
     respective reduced states, retain only positive eigenvalues in
     $[\mathrm e^{-S_\Omega(A)-w},\mathrm e^{-S_\Omega(A)+w}]$ for each cut
     $A\in\{X,Y,S_0\}$, and each satisfy a failure bound of at most
-    \begin{align*}
-        \delta=n^{-2K}.
-    \end{align*}
+    $\delta=n^{-2K}$.
     This is the projector construction in \cite[Section~10]{OpenAI2026AreaLaw}
     preceding the Schmidt expansion of $\Omega$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_amp_typical_failure,thm:al_amp_typical_projection_cut}
-    Since $x^{20K}\mathrm e^{-cx}\to0$ as $x\to\infty$, setting $x=n^{1/10}$
-    shows that the bound $C\exp(-cn^{1/10})$ of
+    Since $x^{20K}\mathrm e^{-cx}\to0$ as $x=n^{1/10}\to\infty$,
+    the bound $C\exp(-cn^{1/10})$ of
     Lemma~\ref{thm:al_amp_typical_failure} is at most $n^{-2K}$ for all
-    sufficiently large $n$. Applying
-    Lemma~\ref{thm:al_amp_typical_projection_cut} to each of the three cuts
-    gives the result.
+    sufficiently large $n$. Apply
+    Lemma~\ref{thm:al_amp_typical_projection_cut} to each cut.
 \end{proof}
 
 \input{chapter/ch24_peps_amplification_restoring_operator}

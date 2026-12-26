@@ -5,14 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.KrausMap.KrausFreedom
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Spectral.Radius.PowerDecay
-public import Mathlib.Analysis.Matrix.Order
+public import TNLean.MPS.Tensor
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # String order: definitions and condition equivalences
@@ -234,77 +236,19 @@ lemma stringOrderBoundaryParam_tendsto_zero_of_spectralRadius_lt_one
     (u : Matrix (Fin d) (Fin d) ℂ)
     (Λ X Y : Matrix (Fin D) (Fin D) ℂ)
     (hsr :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (twistedTransferMap A u)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) < 1) :
     Filter.Tendsto (fun L => stringOrderBoundaryParam A u Λ X Y L)
       Filter.atTop (nhds 0) := by
-  let F' : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (twistedTransferMap A u)
-  let : NormedAddCommGroup
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.toNormedAddCommGroup
-  let : SeminormedRing
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.toSeminormedRing
-  let : NormedRing
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.toNormedRing
-  let : NormedSpace ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.toNormedSpace
-  let : NormedAlgebra ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.toNormedAlgebra
-  have : FiniteDimensional ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    ContinuousLinearMap.finiteDimensional
-  have hComplete : CompleteSpace
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    FiniteDimensional.completeSpace ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-  let : CompleteSpace
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := hComplete
-  have hsrF : spectralRadius ℂ F' < 1 := by
-    change spectralRadius ℂ
-      (((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (twistedTransferMap A u)) :
-          Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) < 1
-    simpa using hsr
-  have hpow : Filter.Tendsto (fun L => F' ^ L) Filter.atTop (nhds 0) :=
-    @_root_.pow_tendsto_zero_of_spectralRadius_lt_one
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-      ContinuousLinearMap.toNormedRing hComplete ContinuousLinearMap.toNormedAlgebra F' hsrF
-  let : IsNormableSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    ⟨⟨normSeminorm ℂ (Matrix (Fin D) (Fin D) ℂ),
-      norm_withSeminorms ℂ (Matrix (Fin D) (Fin D) ℂ)⟩⟩
-  have hIter0 :
-      Filter.Tendsto (fun L => ((twistedTransferMap A u) ^ L) Y)
-        Filter.atTop (nhds 0) := by
-    have hEval0 : Filter.Tendsto (fun L => (F' ^ L) Y) Filter.atTop (nhds 0) :=
-      ((ContinuousLinearMap.apply ℂ (Matrix (Fin D) (Fin D) ℂ) Y).continuous.tendsto
-        (0 : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)).comp hpow
-    refine hEval0.congr' ?_
-    filter_upwards with L
-    have hpow_eq :
-        (((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (twistedTransferMap A u)) ^ L) =
-          (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            ((twistedTransferMap A u) ^ L) := by
-      exact (map_pow (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (twistedTransferMap A u) L).symm
-    exact congrArg (fun T => T Y) hpow_eq
-  let φ : Matrix (Fin D) (Fin D) ℂ →L[ℂ] ℂ :=
-    LinearMap.toContinuousLinearMap <|
-      (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
-        ((LinearMap.mulLeft ℂ Λ).comp (LinearMap.mulLeft ℂ X))
-  have hφ0 :
-      Filter.Tendsto (fun L => φ (((twistedTransferMap A u) ^ L) Y))
-        Filter.atTop (nhds (φ 0)) :=
-    (φ.continuous.tendsto 0).comp hIter0
-  simpa only [map_zero, stringOrderBoundaryParam, twistedTransferIter, φ,
-    LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply, LinearMap.mulLeft_apply,
-    Matrix.traceLinearMap_apply, Matrix.mul_assoc] using hφ0
+  have hpow := pow_tendsto_zero_of_spectralRadius_lt_one
+    (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) hsr
+  have hIter : Filter.Tendsto (fun L => twistedTransferIter A u L Y) Filter.atTop (nhds 0) := by
+    refine squeeze_zero_norm (a := fun L => _ * ‖Y‖) (fun L => ?_)
+      (by simpa using hpow.norm.mul_const ‖Y‖)
+    rw [← map_pow]
+    exact (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
+      (twistedTransferMap A u ^ L)).le_opNorm Y
+  simpa [stringOrderBoundaryParam, Function.comp_def] using
+    ((continuous_const (y := Λ * X)).matrix_mul continuous_id).matrix_trace.tendsto 0 |>.comp hIter
 
 /-- Local symmetry in the virtual FCS language of the paper: there is a unitary
 virtual intertwiner satisfying the phased covariance relation and preserving the

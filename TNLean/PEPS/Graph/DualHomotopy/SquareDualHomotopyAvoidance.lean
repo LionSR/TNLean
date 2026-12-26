@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
-public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Open-square simply connected avoidance and uncrossed complement connectivity
@@ -606,32 +605,24 @@ theorem connected_squareDualUncrossedGraph_compl
     cases e with
     | east x hx y =>
       rw [uncrossed_cons_eq_deleteEdges p (.east x hx y) c00 c01 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_bot hadj_right hadj_top.symm
-          (by simp [Subtype.ext_iff, c00, c10, c01])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_bot hadj_right hadj_top.symm ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | west x hx y =>
       rw [uncrossed_cons_eq_deleteEdges p (.west x hx y) c10 c11 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_bot.symm hadj_left hadj_top
-          (by simp [Subtype.ext_iff, c00, c10, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c10, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_bot.symm hadj_left hadj_top ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | north x y hy =>
       rw [uncrossed_cons_eq_deleteEdges p (.north x y hy) c00 c10 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_left hadj_top hadj_right.symm
-          (by simp [Subtype.ext_iff, c00, c10, c01])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_left hadj_top hadj_right.symm ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
     | south x y hy =>
       rw [uncrossed_cons_eq_deleteEdges p (.south x y hy) c01 c11 rfl rfl]
-      exact hconn.preconnected.connected_deleteEdges_of_not_isBridge
-        (not_isBridge_of_four_cycle hadj_left.symm hadj_bot hadj_right
-          (by simp [Subtype.ext_iff, c00, c01, c11])
-          (by simp [Subtype.ext_iff, c00, c10, c01, c11])
-          (by simp [Subtype.ext_iff, c10, c01, c11]))
+      refine hconn.preconnected.connected_deleteEdges_of_not_isBridge
+        (not_isBridge_of_four_cycle hadj_left.symm hadj_bot hadj_right ?_ ?_ ?_) <;>
+        simp [Subtype.ext_iff, c00, c10, c01, c11]
 
 end CrossedEdgesAndUncrossedGraph
 

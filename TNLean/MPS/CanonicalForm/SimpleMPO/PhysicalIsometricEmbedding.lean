@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Isometric embeddings of the physical space of an MPO tensor
@@ -354,7 +356,7 @@ theorem physicalSliceColumnCoisometry_mul_conjTranspose
   · subst v
     simpa [hpq]
   · have hvu : ¬ v = u := fun h ↦ huv h.symm
-    simp [huv, hvu]
+    simp [huv]
 
 /-- The stacked physical columns of a physically embedded MPO tensor are
 obtained by multiplying the original stacked columns by `V` on the left and

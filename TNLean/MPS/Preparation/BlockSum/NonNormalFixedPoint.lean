@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Circuit.Protocol.GHZ
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # The fixed-point state of a basis of normal tensors

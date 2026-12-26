@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Commute.Hom
-public import Mathlib.Algebra.Group.Action.Prod
 public import Mathlib.GroupTheory.GroupAction.ConjAct
-public import Mathlib.Data.Fintype.Quotient
-public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!
 # Pair-conjugacy classes of virtual closures
@@ -161,7 +159,7 @@ def commutingPairConjugacyClassEquivOfCommGroup : CommutingPairConjugacyClass A 
 
 /-- A finite abelian group has `|G|²` commuting pair-conjugacy classes. This
 counts closure labels, independently of the ground-space theorem. -/
-theorem card_commutingPairConjugacyClass_of_commGroup [Finite A] :
+theorem card_commutingPairConjugacyClass_of_commGroup :
     Nat.card (CommutingPairConjugacyClass A) = Nat.card A ^ 2 := by
   rw [Nat.card_congr commutingPairConjugacyClassEquivOfCommGroup, Nat.card_prod, pow_two]
 

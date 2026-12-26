@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-public import QICLean.Algebra.MonoidAux
 public import Mathlib.Algebra.Group.ConjFinite
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
+import QICLean.Algebra.MonoidAux
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Physical conjugacy-class measurement on a regular block cycle
@@ -51,106 +54,6 @@ open scoped BigOperators Matrix ComplexOrder
 
 namespace TNLean.PEPS
 
-private theorem transported_detector_intertwine {H K : Type*}
-    [Fintype H] [Fintype K]
-    (T : Matrix H K ℂ) (P D : Matrix K K ℂ) (c : ℝ) (hc : 0 < c)
-    (hGram : T.conjTranspose * T = (c : ℂ) • P)
-    (hTP : T * P = T) (hcomm : D * P = P * D) :
-    ((c : ℂ)⁻¹ • (T * D * T.conjTranspose)) * T = T * D := by
-  have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
-  calc
-    _ = (c : ℂ)⁻¹ • (T * D * (T.conjTranspose * T)) := by
-      rw [Matrix.smul_mul, Matrix.mul_assoc]
-    _ = T * D * P := by
-      rw [hGram, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hc', one_smul]
-    _ = T * D := by rw [Matrix.mul_assoc, hcomm, ← Matrix.mul_assoc, hTP]
-
-private theorem transported_detector_mul {H K : Type*}
-    [Fintype H] [Fintype K]
-    (T : Matrix H K ℂ) (D E : Matrix K K ℂ) (c : ℝ)
-    (hinter : ((c : ℂ)⁻¹ • (T * D * T.conjTranspose)) * T = T * D) :
-    ((c : ℂ)⁻¹ • (T * D * T.conjTranspose)) *
-        ((c : ℂ)⁻¹ • (T * E * T.conjTranspose)) =
-      (c : ℂ)⁻¹ • (T * (D * E) * T.conjTranspose) := by
-  rw [Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hinter,
-    Matrix.mul_assoc T D E]
-
-private theorem exists_physical_projective_measurement {H K J : Type*}
-    [Fintype H] [Fintype K] [Fintype J]
-    [DecidableEq H] [DecidableEq K] [DecidableEq J]
-    (A : Matrix H K ℂ) (P : Matrix K K ℂ) (D : J → Matrix K K ℂ)
-    (c : ℝ) (hc : 0 < c) (hGram : A.conjTranspose * A = (c : ℂ) • P)
-    (hAP : A * P = A) (hcomm : ∀ j, D j * P = P * D j)
-    (hDh : ∀ j, (D j).IsHermitian)
-    (hDD : ∀ j k, D j * D k = if j = k then D j else 0)
-    (hDsum : ∑ j, D j = 1) :
-    ∃ Q : Option J → Matrix H H ℂ,
-      (∀ j, (Q j).IsHermitian ∧ (Q j).PosSemidef) ∧
-      (∀ j k, Q j * Q k = if j = k then Q j else 0) ∧
-      (∑ j, Q j = 1) ∧
-      (Q none * A = 0) ∧ (∀ j, Q (some j) * A = A * D j) := by
-  classical
-  let F (j : J) := (c : ℂ)⁻¹ • (A * D j * A.conjTranspose)
-  have hFi (j : J) : F j * A = A * D j :=
-    transported_detector_intertwine A P (D j) c hc hGram hAP (hcomm j)
-  have hFh (j : J) : (F j).IsHermitian :=
-    (Matrix.isHermitian_mul_mul_conjTranspose A (hDh j)).smul (by
-      simp [IsSelfAdjoint])
-  have hFm (j k : J) : F j * F k = if j = k then F j else 0 := by
-    rw [transported_detector_mul A (D j) (D k) c (hFi j), hDD]
-    split_ifs <;> simp only [Matrix.mul_zero, Matrix.zero_mul, smul_zero, F]
-  let S := ∑ j, F j
-  have hSF (j : J) : S * F j = F j := by
-    simp [S, Finset.sum_mul, hFm]
-  have hFS (j : J) : F j * S = F j := by
-    simp [S, Finset.mul_sum, hFm]
-  have hSS : S * S = S := by
-    conv_rhs => unfold S
-    conv_lhs => rhs; unfold S
-    simp only [Finset.mul_sum, hSF]
-  have hSh : S.IsHermitian := by
-    change S.conjTranspose = S
-    simp only [S, Matrix.conjTranspose_sum, fun j => (hFh j).eq]
-  have hSA : S * A = A := by
-    change (∑ j, F j) * A = A
-    rw [Matrix.sum_mul]
-    simp_rw [hFi]
-    rw [← Matrix.mul_sum, hDsum, Matrix.mul_one]
-  let Q : Option J → Matrix H H ℂ := fun j =>
-    match j with
-    | none => 1 - S
-    | some j => F j
-  have hQh (j : Option J) : (Q j).IsHermitian := by
-    cases j with
-    | none => exact Matrix.isHermitian_one.sub hSh
-    | some j => exact hFh j
-  have hQm (j k : Option J) : Q j * Q k = if j = k then Q j else 0 := by
-    cases j with
-    | none =>
-      cases k with
-      | none =>
-        change (1 - S) * (1 - S) = 1 - S
-        simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_one,
-          hSS, sub_self, sub_zero]
-      | some k =>
-        change (1 - S) * F k = 0
-        rw [Matrix.sub_mul, Matrix.one_mul, hSF, sub_self]
-    | some j =>
-      cases k with
-      | none =>
-        change F j * (1 - S) = 0
-        rw [Matrix.mul_sub, Matrix.mul_one, hFS, sub_self]
-      | some k => simpa only [Q, Option.some.injEq] using hFm j k
-  refine ⟨Q, ?_, hQm, ?_, ?_, hFi⟩
-  · intro j
-    have hsq : Q j * Q j = Q j := by simpa using hQm j j
-    refine ⟨hQh j, ?_⟩
-    simpa only [(hQh j).eq, hsq] using Matrix.posSemidef_self_mul_conjTranspose (Q j)
-  · rw [Fintype.sum_option]
-    exact sub_add_cancel (1 : Matrix H H ℂ) S
-  · change (1 - S) * A = 0
-    rw [Matrix.sub_mul, Matrix.one_mul, hSA, sub_self]
-
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
@@ -164,72 +67,33 @@ private noncomputable def cycleFunctionClassDetector (R : Finset V)
     if ConjClasses.mk (f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2) = C
     then 1 else 0
 
-private theorem detector_hermitian (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge Γ R T → G) → G) (C : ConjClasses G) :
-    (cycleFunctionClassDetector R T hT htree o f C).IsHermitian := by
-  classical
-  apply Matrix.isHermitian_diagonal_iff.mpr
-  intro α
-  split_ifs <;> simp
-
-private theorem detector_mul (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge Γ R T → G) → G) (C D : ConjClasses G) :
-    cycleFunctionClassDetector R T hT htree o f C *
-        cycleFunctionClassDetector R T hT htree o f D =
-      if C = D then cycleFunctionClassDetector R T hT htree o f C else 0 := by
-  classical
-  ext α β
-  simp only [cycleFunctionClassDetector, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply]
-  split_ifs <;> simp_all
-
-private theorem detector_sum (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge Γ R T → G) → G) :
-    ∑ C : ConjClasses G, cycleFunctionClassDetector R T hT htree o f C = 1 := by
-  classical
-  ext α β
-  simp [Matrix.sum_apply, cycleFunctionClassDetector, Matrix.diagonal_apply, Matrix.one_apply]
-
-private theorem detector_commute (R : Finset V)
+private theorem mk_cycleFunction_eq_of_projector_ne_zero (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
     (f : (RegionCycleEdge Γ R T → G) → G)
-    (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) (C : ConjClasses G) :
-    cycleFunctionClassDetector R T hT htree o f C *
-        regionPhysicalProductMatrix R
-          (fun v => regularLegProjector (G := G) (IncidentEdge Γ v)) =
-      regionPhysicalProductMatrix R
-          (fun v => regularLegProjector (G := G) (IncidentEdge Γ v)) *
-        cycleFunctionClassDetector R T hT htree o f C := by
+    (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹)
+    (α β : RegionHalfEdgeConfig (Γ := Γ) G R)
+    (h : regionPhysicalProductMatrix R
+      (fun v => regularLegProjector (G := G) (IncidentEdge Γ v)) α β ≠ 0) :
+    ConjClasses.mk (f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2) =
+      ConjClasses.mk (f (regularRegionCoordinatesEquiv R T hT htree o β).2.2.2) := by
   classical
-  rw [regionPhysicalProductMatrix_regularLegProjector_eq_sum_vertexTranslation]
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.mul_sum, Finset.sum_mul]
-  refine congrArg (_ • ·) (Finset.sum_congr rfl fun ℓ _ => ?_)
+  rw [regionPhysicalProductMatrix_regularLegProjector_eq_sum_vertexTranslation,
+    Matrix.smul_apply, Matrix.sum_apply] at h
+  obtain ⟨ℓ, -, hℓ⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_smul h)
+  rw [regularRegionVertexTranslationMatrix_apply] at hℓ
   let E := regularRegionCoordinatesEquiv (G := G) R T hT htree o
-  have hlabel (β : RegionHalfEdgeConfig (Γ := Γ) G R) :
-      E (fun v f => ℓ v * β v f) = regularRegionCoordinateTranslation R T o ℓ (E β) := by
+  have hlabel : E (fun v f => ℓ v * β v f) =
+      regularRegionCoordinateTranslation R T o ℓ (E β) := by
     apply E.symm.injective
     rw [E.symm_apply_apply, regularRegionCoordinatesEquiv_symm_coordinateTranslation,
       E.symm_apply_apply]
     funext v f
     simp only [regularRegionGaugePhysicalLabels_apply, inv_inv]
-  ext α β
-  simp only [cycleFunctionClassDetector, Matrix.diagonal_mul, Matrix.mul_diagonal,
-    regularRegionVertexTranslationMatrix_apply]
-  by_cases h : α = (fun v f => ℓ v * β v f)
-  · have hk : ConjClasses.mk (f (E α).2.2.2) = ConjClasses.mk (f (E β).2.2.2) := by
-      rw [h, hlabel]
-      change ConjClasses.mk (f (fun e => ℓ o * (E β).2.2.2 e * (ℓ o)⁻¹)) = _
-      rw [hf]
-      exact ConjClasses.mk_conjugate _ (ℓ o)
-    simp only [h, ↓reduceIte, mul_one, one_mul]
-    simpa only [h] using congrArg (fun k => if k = C then (1 : ℂ) else 0) hk
-  · simp only [h, ↓reduceIte, mul_zero, zero_mul]
+  rw [(ite_ne_right_iff.mp hℓ).1, hlabel]
+  change ConjClasses.mk (f (fun e => ℓ o * (E β).2.2.2 e * (ℓ o)⁻¹)) = _
+  rw [hf]
+  exact ConjClasses.mk_conjugate _ (ℓ o)
 
 private theorem detector_twistedRegion (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
@@ -301,10 +165,10 @@ private theorem exists_cycleFunction_physicalMeasurement
     funext v
     ext s η
     exact (ha v).toIsGInjective.regularSiteMap_projector_coefficients s η
-  obtain ⟨Q, hQh, hQm, hQsum, hQnone, hQsome⟩ := exists_physical_projective_measurement
-    A P D c hc hGram hAP (detector_commute R T hT htree o f hf)
-      (detector_hermitian R T hT htree o f) (detector_mul R T hT htree o f)
-      (detector_sum R T hT htree o f)
+  obtain ⟨Q, hQh, hQm, hQsum, hQnone, hQsome⟩ := exists_physicalLabelMeasurement A P
+    (fun α => ConjClasses.mk (f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2))
+    c hc hGram hAP fun α β => not_imp_comm.mp
+      (mk_cycleFunction_eq_of_projector_ne_zero R T hT htree o f hf α β)
   refine ⟨Q, hQh, hQm, hQsum, ?_⟩
   intro u θ C
   let φ := fun α => regularProjectorTwistedRegionMatrix R u α θ
@@ -316,6 +180,7 @@ private theorem exists_cycleFunction_physicalMeasurement
   | none => simp [hQnone]
   | some C =>
     rw [hQsome, ← Matrix.mulVec_mulVec]
+    change A *ᵥ (D C *ᵥ φ) = _
     have hDv : D C *ᵥ φ =
         (if ConjClasses.mk (f (regularRegionTreeCycleResidual R T hT htree o u)) = C
           then (1 : ℂ) else 0) • φ := by

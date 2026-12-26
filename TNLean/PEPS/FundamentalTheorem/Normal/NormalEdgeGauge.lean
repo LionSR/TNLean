@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 
 /-!
 # Region-two-block wrapping for the normal PEPS Fundamental Theorem
@@ -19,18 +18,13 @@ of regions: a red region holding the left endpoint, a blue region holding the
 right endpoint, and the complementary region; the three are pairwise disjoint,
 cover the lattice, and are each injective (`NormalEdgeBlockingData`).
 
-This file performs the region analogue of the vertex-two-block wrapping of
-`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`. There the selected vertex
-and its complement are wrapped as abstract `TwoBlockTensor`s over the bonds
-incident to the vertex; here a finite region is wrapped as a `TwoBlockTensor`
-over the edges crossing its boundary, and its injectivity is exactly the linear
-independence of the blocked-region tensor family.
+Here a finite region is wrapped as a `TwoBlockTensor` over the edges crossing its boundary,
+and its injectivity is exactly the linear independence of the blocked-region tensor family.
 
 The wrapped two-block tensors and their injectivity are the region-level input to
 the abstract two-injective comparison
-(`two_injective_tensor_insertion_comparison`,
-`one_vertex_complement_comparison`) that the injective Fundamental Theorem uses
-unchanged. These tensors use the full boundary of a single region. A later
+(`two_injective_tensor_insertion_comparison`). These tensors use the full boundary of a
+single region. A later
 two-region comparison must either compare a region with its complement, or choose
 the shared interface as the common boundary and keep the other boundary legs as
 external indices.
@@ -38,7 +32,7 @@ external indices.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3
   and the theorem labelled `normal`, lines 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -67,11 +61,7 @@ physical leg. -/
 crossing the boundary of `R`, with a one-point external boundary and the region
 physical configuration as physical leg.
 
-This is the region analogue of `vertexTwoBlock`: the role played there by the
-single vertex and the bonds incident to it is played here by the whole region `R`
-and the edges crossing its boundary.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`, where each blocked region is compared as
 an injective block. -/
 noncomputable def regionTwoBlock (A : Tensor G d) (R : Finset V) :

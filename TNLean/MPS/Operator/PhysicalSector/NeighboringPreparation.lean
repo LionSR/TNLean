@@ -84,19 +84,6 @@ theorem neighboringOperator_eq_zero_of_mul_eq_zero
   rw [H.trace_neighboringOperator, hzero]
   norm_num
 
-/-- An active neighboring operator acts on a nonempty factor space. -/
-theorem neighborIndex_nonempty_of_mul_ne_zero
-    (H : NeighboringTraceFactorization F) (k h : Fin F.sectorCount)
-    (hactive : H.a k * H.b h ≠ 0) :
-    Nonempty (NeighborIndex F k h) := by
-  by_contra hempty
-  have : IsEmpty (NeighborIndex F k h) := not_nonempty_iff.mp hempty
-  have htrace : (F.neighboringOperator k h).trace = 0 := by
-    simp [Matrix.trace]
-  rw [H.trace_neighboringOperator] at htrace
-  apply hactive
-  exact_mod_cast htrace
-
 /-- The normalized neighboring density on a sector pair.  On a zero-weight
 pair this expression is the zero matrix; its trace is one on active pairs.
 

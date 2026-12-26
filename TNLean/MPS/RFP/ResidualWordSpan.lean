@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # One-site spans from residual isometries
@@ -73,7 +73,7 @@ condition in arXiv:1606.00608, eq:III_isometry (line 551) and Corollary
 III.cor3 (line 584).
 
 **Scope restriction (whole-tensor canonical form):** the hypotheses expose
-normality, irreducibility, left canonical form, and gauge-phase distinctness
+normality, left canonical form, and gauge-phase distinctness
 block by block. The passage from the paper's single canonical-form predicate
 to these hypotheses is recorded in
 docs/paper-gaps/cpsv16_rfp_isometry_scope.tex. -/
@@ -81,7 +81,6 @@ theorem wordTupleSpanTop_one_of_isTransferIdempotent_directSum
     [∀ k, NeZero (dim k)]
     (B : (k : Fin r) → MPSTensor d (dim k))
     (hnormal : ∀ k, Kraus.IsNormal (B k))
-    (hirr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     (hleft : ∀ k, ∑ i : Fin d, (B k i)ᴴ * B k i = 1)
     (hdist : ∀ j k : Fin r, j ≠ k → ∀ h : dim j = dim k,
       ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (B j)) (B k))
@@ -90,7 +89,7 @@ theorem wordTupleSpanTop_one_of_isTransferIdempotent_directSum
   classical
   obtain ⟨X, Λ, U, hXdet, hΛpos, _, hdecomp, hU⟩ :=
     exists_residualIsometryFamily_of_isTransferIdempotent_directSum B
-      hnormal hirr hleft hdist hRFP
+      hnormal hleft hdist hRFP
   let D : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j ↦ Matrix.diagonal (fun k ↦ (Real.sqrt (Λ j k) : ℂ))
   have hDdet : ∀ j, IsUnit (D j).det := fun j ↦ by

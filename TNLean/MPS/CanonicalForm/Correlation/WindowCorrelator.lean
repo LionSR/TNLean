@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Operator.Simple.CommutingForm
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Kraus.Transfer
 
 /-!
 # Correlators of block observables in a translation-invariant matrix product state
@@ -140,14 +137,24 @@ theorem physicalObservableTransfer_one (A : MPTensor α (Fin D)) (L : ℕ) :
   intro Z
   rw [Kraus.mapLM_pow_apply, physicalObservableTransfer_apply]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul])
-    (by simp), Matrix.one_apply_eq, one_smul]
+  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul]),
+  Matrix.one_apply_eq, one_smul]
 
 end BlockObservables
 
 variable {d D : ℕ}
 
 /-! ### Expectations as traces of inserted transfer maps -/
+
+/-- The trace of a two-sided multiplication is the product of the two matrix traces,
+`tr(X ↦ M X K) = tr M · tr K`. -/
+theorem trace_mulLeft_comp_mulRight (M K : Matrix (Fin D) (Fin D) ℂ) :
+    LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
+      (LinearMap.mulLeft ℂ M ∘ₗ LinearMap.mulRight ℂ K) = Matrix.trace M * Matrix.trace K := by
+  rw [Matrix.linearMap_trace_eq_sum_apply_single]
+  simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
+    ← Matrix.mul_assoc, Matrix.entry_mul_single_mul, Matrix.trace, Finset.sum_mul_sum,
+    Matrix.diag_apply]
 
 /-- The expectation of an operator `O` on the chain in the vector `φ_N` is the
 trace of its inserted transfer map, `⟨φ_N|O|φ_N⟩ = tr E_O`. This is the trace
@@ -158,18 +165,8 @@ theorem inner_mpvState_toEuclideanLin (A : MPSTensor d D) (N : ℕ)
     (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
     ⟪mpvState A N, Matrix.toEuclideanLin O (mpvState A N)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) (physicalObservableTransfer A N O) := by
-  classical
-  have htr : ∀ M K : Matrix (Fin D) (Fin D) ℂ,
-      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        ((LinearMap.mulLeft ℂ M).comp (LinearMap.mulRight ℂ K)) =
-        Matrix.trace M * Matrix.trace K := by
-    intro M K
-    rw [Matrix.linearMap_trace_eq_sum_apply_single]
-    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-      ← Matrix.mul_assoc, Matrix.entry_mul_single_mul, Matrix.trace, Finset.sum_mul_sum,
-      Matrix.diag_apply]
-  simp only [physicalObservableTransfer, map_sum, map_smul, htr, smul_eq_mul,
-    Matrix.trace_conjTranspose, RCLike.star_def]
+  simp only [physicalObservableTransfer, map_sum, map_smul, trace_mulLeft_comp_mulRight,
+    smul_eq_mul, Matrix.trace_conjTranspose, RCLike.star_def]
   simp only [PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
     mpvState_apply, mpv_eq, coeff_eq, RCLike.inner_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -384,6 +381,26 @@ theorem mpvExpectation_eq_div (A : MPSTensor d D) (N : ℕ)
   simp only [map_inv₀, Complex.conj_ofReal]
   field_simp
   rfl
+
+/-- Normalized expectations are additive in the operator. -/
+theorem mpvExpectation_sub (A : MPSTensor d D) (N : ℕ) (O O' : Matrix (Cfg d N) (Cfg d N) ℂ) :
+    mpvExpectation A N (O - O') = mpvExpectation A N O - mpvExpectation A N O' := by
+  simp only [mpvExpectation, map_sub, LinearMap.sub_apply, inner_sub_right]
+
+/-- Normalized expectations are homogeneous in the operator. -/
+theorem mpvExpectation_smul (A : MPSTensor d D) (N : ℕ) (c : ℂ)
+    (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
+    mpvExpectation A N (c • O) = c * mpvExpectation A N O := by
+  simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
+  ring
+
+/-- The normalized expectation of the identity is `1` when `φ_N(A) ≠ 0`. -/
+theorem mpvExpectation_one (A : MPSTensor d D) {N : ℕ} (h : mpvState A N ≠ 0) :
+    mpvExpectation A N 1 = 1 := by
+  have hχ : ‖((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N‖ = 1 := norm_normalizedMPVState h
+  simp only [mpvExpectation, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+  rw [inner_self_eq_norm_sq_to_K, hχ]
+  norm_num
 
 /-- The connected correlator
 `G_N(X,Y) = ⟨X_{a+1} Y_{b+1}⟩ - ⟨X_{a+1}⟩⟨Y_{b+1}⟩` in the normalized vector `φ_N`, with

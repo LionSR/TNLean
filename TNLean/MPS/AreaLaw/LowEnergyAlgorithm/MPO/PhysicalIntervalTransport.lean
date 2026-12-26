@@ -6,19 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Entropy.Filter.OutputCovariance
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Order.Interval.Finset.Nat
-public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.ManyBody.Entropy.Filter.OutputCovariance
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Natural coordinates for physical interval operators
@@ -691,7 +681,7 @@ theorem exists_native_interval_slice_of_mpo_approximation {N q l r D : ℕ}
         from hread).injective
     rw [← hcore]
     change ‖(P - MPOTensor.traceChainOperator Aglobal 1).submatrix insert insert‖ ≤ xi
-    exact (Matrix.l2_opNorm_principal_submatrix_le _ _ hinj).trans herr
+    exact (Matrix.l2_opNorm_submatrix_le_of_injective _ hinj hinj).trans herr
   exact
     let Z := MPOTensor.traceChainOperator Acore C0
     let hZ : Z.IsHermitian :=

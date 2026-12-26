@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Triangular physical padding of operator and state tensors
@@ -118,27 +118,17 @@ theorem mulTensor_statePhysicalPadding_statePhysicalPadding
   funext i k
   simp [mulTensor, Fin.sum_univ_castSucc]
 
-/-- Retaining every original operator letter preserves injectivity. -/
-theorem isInjective_operatorPhysicalPadding {O : MPOTensor d D}
-    (hO : Kraus.IsInjective O) :
-    Kraus.IsInjective (operatorPhysicalPadding O) := by
-  unfold Kraus.IsInjective
-  apply top_unique
-  rw [← hO.span_eq_top]
-  apply Submodule.span_mono
-  rintro X ⟨q, rfl⟩
-  exact ⟨(q.1.castSucc, q.2.castSucc), by simp⟩
+/-- Retaining every original operator letter preserves normality. -/
+theorem isNormal_operatorPhysicalPadding {O : MPOTensor d D} (hO : Kraus.IsNormal O) :
+    Kraus.IsNormal (operatorPhysicalPadding O) :=
+  MPSTensor.isNormal_of_forall_mem_span
+    (fun q ↦ Submodule.subset_span ⟨(q.1.castSucc, q.2.castSucc), by simp⟩) hO
 
-/-- Retaining every original state letter preserves injectivity. -/
-theorem isInjective_statePhysicalPadding {A : MPSTensor d D}
-    (hA : Kraus.IsInjective A) :
-    Kraus.IsInjective (statePhysicalPadding A) := by
-  unfold Kraus.IsInjective
-  apply top_unique
-  rw [← hA.span_eq_top]
-  apply Submodule.span_mono
-  rintro X ⟨i, rfl⟩
-  exact ⟨(i.castSucc, Fin.last d), by simp⟩
+/-- Retaining every original state letter preserves normality. -/
+theorem isNormal_statePhysicalPadding {A : MPSTensor d D} (hA : Kraus.IsNormal A) :
+    Kraus.IsNormal (statePhysicalPadding A) :=
+  MPSTensor.isNormal_of_forall_mem_span
+    (fun i ↦ Submodule.subset_span ⟨(i.castSucc, Fin.last d), by simp⟩) hA
 
 end MPOTensor
 

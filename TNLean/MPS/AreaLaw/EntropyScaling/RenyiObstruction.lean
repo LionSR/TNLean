@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
-public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-public import QICLean.Entropy.Renyi.Tail
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+import TNLean.MPS.Tensor.OpenMPS.CutReducedState
+import QICLean.Entropy.Renyi.Tail
+import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 
 /-!
 # Rényi entropy obstruction to efficient MPS approximation
@@ -74,7 +73,7 @@ theorem IsOpenMPS.renyiEntropy_interval_add_log_error_le_log
     (by simp [ManyBody.trace_regionState, hψ])
     (ManyBody.regionState_posSemidef _ φ).isHermitian
     (hφ.rank_regionState_interval_le hk0 hkL) hα hδ
-    ((traceNorm_regionState_interval_sub_le ψ φ k).trans herror)
+    ((Entropy.traceNorm_regionState_sub_le ψ φ (interval L 0 k)).trans herror)
 
 /-- The corrected Rényi lower bound for any contiguous block, including empty
 blocks, the whole chain, and chains of length zero or one. The approximating

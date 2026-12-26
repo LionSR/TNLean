@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import QICLean.Circuit.Model.Measurement
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
-public import QICLean.Circuit.Model.UnitaryRegion
+import QICLean.Algebra.Matrix.MatrixAux
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Unblocking ring circuits and grouped-site preparations
@@ -63,12 +63,6 @@ theorem groupCfgEquiv_symm_apply {d g n M : ℕ} (e : Fin n ≃ Cfg d g) (s : Cf
     (k : Fin M) : (groupCfgEquiv e M).symm s k = e.symm (fun r ↦ s (finProdFinEquiv (k, r))) := by
   change e.symm ((blkEqv d M g).symm s k) = _; congr 1
 
-private theorem reindex_mulVec_comp {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ≃ β) (U : Matrix α α ℂ) (v : α → ℂ) :
-    Matrix.reindex e e U *ᵥ (fun b ↦ v (e.symm b)) = fun b ↦ (U *ᵥ v) (e.symm b) := by
-  ext b; simp only [Matrix.mulVec, dotProduct, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact e.symm.sum_comp fun a ↦ U (e.symm b) a * v a
-
 private theorem reindex_groupCfgEquiv_eq {d g n M : ℕ} (e : Fin n ≃ Cfg d g)
     (U : Matrix (Cfg n M) (Cfg n M) ℂ) :
     Matrix.reindex (groupCfgEquiv e M) (groupCfgEquiv e M) U =
@@ -82,10 +76,6 @@ private abbrev unblockSiteDepth (d g : ℕ) := unitaryGateCount (Fin g) (fun _ �
 private abbrev unblockCellDepth (d g : ℕ) :=
   unitaryGateCount (Fin (2 * g)) (fun _ ↦ Fin d) * (2 * (2 * g))
 
-private theorem finRotate_ne_self_of_two_le {M : ℕ} (hM : 2 ≤ M) (b : Fin M) :
-    finRotate M b ≠ b := fun h ↦ by
-  have hv := congrArg Fin.val h; rw [finRotate_val] at hv; split_ifs at hv <;> omega
-
 private def cellArcFun {M : ℕ} (g : ℕ) (b : Fin M) (i : Fin (2 * g)) : Fin (M * g) :=
   if h : i.val < g then finProdFinEquiv (b, ⟨i.val, h⟩)
   else finProdFinEquiv (finRotate M b, ⟨i.val - g, by omega⟩)
@@ -95,8 +85,9 @@ private theorem cellArcFun_injective {M : ℕ} (g : ℕ) (hM : 2 ≤ M) (b : Fin
   dsimp only [cellArcFun] at hij; split_ifs at hij with hi hj hj
   · exact Fin.ext (by simpa using congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2)
   · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1.symm
-      (finRotate_ne_self_of_two_le hM b)
-  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1 (finRotate_ne_self_of_two_le hM b)
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
+  · exact absurd (Prod.mk.inj (finProdFinEquiv.injective hij)).1
+      (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm
   · have := congrArg Fin.val (Prod.mk.inj (finProdFinEquiv.injective hij)).2
     exact Fin.ext (by simp at this; omega)
 
@@ -118,12 +109,13 @@ private def cellConfigEquiv (d M g : ℕ) (hM : 2 ≤ M) (b : Fin M) :
   left_inv a := funext fun ⟨k, hk⟩ ↦ funext fun r ↦ by
     rcases (by simpa [Geometry.ring] using hk : k = b ∨ k = finRotate M b) with rfl | rfl
     · simp [r.isLt]
-    · simp only [ite_eq_right (finRotate_ne_self_of_two_le hM b),
+    · simp only [ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm,
         show ¬ g + r.val < g by omega, ↓reduceDIte]; congr 1; ext; simp
   right_inv c := funext fun i ↦ by
     by_cases hi : i.val < g
     · simp [hi]
-    · simp only [dite_eq_right hi, ite_eq_right (finRotate_ne_self_of_two_le hM b)]
+    · simp only [dite_eq_right hi,
+        ite_eq_right (QuantumCircuit.UnblockPort.ring_finRotate_ne hM b).symm]
       congr 1; ext; simp only; omega
 
 private theorem cellConfigEquiv_apply_symm {d M g : ℕ} (hM : 2 ≤ M) (b : Fin M)
@@ -150,109 +142,87 @@ private theorem isUnitaryCircuit_unblock_piKronecker {d g M : ℕ} [NeZero g] [N
   exact (isUnitaryCircuitOn_blockLayerOp hMg fun k ↦
     isGateProduct_pathGraph_unitaryGateCount (hu k)).isUnitaryCircuit
 
-private theorem exists_unblock_layer_factor {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M)
+/-- **Unblocking a layer.** The gates and the on-site operations of a layer act on pairwise
+disjoint sets of consecutive sites of the ring of `M * g` sites, so that their product is one
+circuit whose matrix elements are those of the layer. -/
+private theorem isUnitaryCircuit_unblock_layer {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M)
     (L : Layer (Geometry.ring M) KrausGate (fun _ ↦ Cfg d g) (fun _ ↦ Cfg d g))
     (hL : L.Forall KrausGate.ev KrausFamily.IsUnitary) (i : L.Index) :
-    ∃ (Uc : Matrix (Cfg d (M * g)) (Cfg d (M * g)) ℂ)
-      (v : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ),
-      IsUnitaryCircuit (Geometry.ring (M * g)) (unblockCellDepth d g) Uc ∧
-      (∀ k, v k ∈ unitaryGroup (Cfg d g) ℂ) ∧
-      Matrix.reindex (blkEqv d M g) (blkEqv d M g) (L.kraus KrausGate.ev i) =
-        Uc * Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) := by
+    IsUnitaryCircuit (Geometry.ring (M * g)) (unblockCellDepth d g + unblockSiteDepth d g)
+      (Matrix.reindex (blkEqv d M g) (blkEqv d M g) (L.kraus KrausGate.ev i)) := by
   classical
   have : NeZero (M * g) := ⟨Nat.mul_ne_zero (NeZero.ne M) (NeZero.ne g)⟩
-  let cov := L.cells.biUnion (Geometry.ring M).cell
-  let v : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ := fun k ↦
-    if hk : k ∈ cov then 1 else (L.onsite ⟨k, hk⟩).op (i.2 ⟨k, hk⟩)
-  let G : L.cells → Matrix (Cfg d (2 * g)) (Cfg d (2 * g)) ℂ := fun b ↦
-    Matrix.reindex (cellConfigEquiv d M g hM b.val) (cellConfigEquiv d M g hM b.val)
-      ((L.gate b).op (i.1 b))
-  let arc : L.cells → Fin (2 * g) ↪ Fin (M * g) :=
-    fun b ↦ ⟨cellArcFun g b.val, cellArcFun_injective g hM b.val⟩
-  have hcell_mem : ∀ (b : L.cells) (p : Fin (2 * g)),
-      (finProdFinEquiv.symm (cellArcFun g b.val p)).1 ∈ (Geometry.ring M).cell b.val := fun b p ↦ by
-    dsimp only [cellArcFun]; split_ifs <;> simp [Equiv.symm_apply_apply]
-  have hmem_iff : ∀ u : Fin (M * g), (∃ b : L.cells, ∃ p : Fin (2 * g), cellArcFun g b.val p = u) ↔
-      (finProdFinEquiv.symm u).1 ∈ cov := fun u ↦ by
-    refine ⟨fun ⟨b, p, hp⟩ ↦ hp ▸ Finset.mem_biUnion.mpr ⟨b.val, b.property, hcell_mem b p⟩,
-      fun hu ↦ ?_⟩
-    obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u; rw [Equiv.symm_apply_apply] at hu
-    obtain ⟨b, hb, hkb⟩ := Finset.mem_biUnion.mp hu
-    rcases (by simpa [Geometry.ring] using hkb : k = b ∨ k = finRotate M b) with h | h
-    · exact ⟨⟨b, hb⟩, ⟨r.val, by omega⟩, by simp [cellArcFun, r.isLt, h]⟩
-    · exact ⟨⟨b, hb⟩, ⟨g + r.val, by omega⟩, by
-        simp only [cellArcFun, show ¬ g + r.val < g by omega, ↓reduceDIte, h]; congr 2; ext; simp⟩
-  have hdisj : ((Finset.univ : Finset L.cells) : Set L.cells).PairwiseDisjoint
-      fun b ↦ Finset.univ.map (arc b) := fun b _ b' _ hne ↦
-    Finset.disjoint_left.mpr fun u hu hu' ↦ by
-      obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hu; obtain ⟨p', -, hp'⟩ := Finset.mem_map.mp hu'
-      exact Finset.disjoint_left.mp (L.pairwiseDisjoint b.property b'.property fun h ↦
-        hne (Subtype.ext h))
-        (hcell_mem b p)
-        ((show cellArcFun g b'.val p' = cellArcFun g b.val p from hp') ▸ hcell_mem b' p')
-  have hcomm : ((Finset.univ : Finset L.cells) : Set L.cells).Pairwise (Function.onFun Commute
-      fun b ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) (arc b) (G b)) :=
-    fun b hb b' hb' hne ↦ commute_placeAlong_of_disjoint _ (hdisj hb hb' hne) _ _
-  let Uc : Matrix (Cfg d (M * g)) (Cfg d (M * g)) ℂ := Finset.univ.noncommProd
-    (fun b : L.cells ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) (arc b) (G b)) hcomm
-  refine ⟨Uc, v, (IsUnitaryCircuitOn.finset_noncommProd Geometry.ring_cell_nonempty Finset.univ
-    (fun b ↦ Finset.univ.map (arc b)) hdisj _ (fun b _ ↦ IsGateProduct.isUnitaryCircuitOn_ring
-      (windowEquiv (arc b)) (fun p p' h ↦ cellArcFun_succ b.val p p' h)
-      (isGateProduct_pathGraph_unitaryGateCount (submatrix_equiv_mem_unitary.mpr ((hL.1 b).2 _))))
-    hcomm).isUnitaryCircuit, fun k ↦ if hk : k ∈ cov then by
-        simp only [v, dite_eq_left hk]; exact one_mem _
-      else by simp only [v, dite_eq_right hk]; exact (hL.2 ⟨k, hk⟩).2 _, ?_⟩
-  have hUc_app : ∀ x y : Cfg d (M * g), Uc x y =
-      if ∀ u, (∀ b : L.cells, ∀ p, cellArcFun g b.val p ≠ u) → x u = y u then
-        ∏ b : L.cells, G b (x ∘ cellArcFun g b.val) (y ∘ cellArcFun g b.val) else 0 := fun x y ↦ by
-    simpa only [Finset.mem_univ, true_implies] using noncommProd_placeAlong_apply
-      (fun b : L.cells ↦ cellArcFun g b.val) (fun b ↦ cellArcFun_injective g hM b.val) G Finset.univ
-      (fun b hb b' hb' hne ↦ by
-        simpa [arc, Finset.coe_map, Set.image_univ] using
-          Finset.disjoint_coe.mpr (hdisj hb hb' hne)) hcomm x y
-  ext x y; rw [Matrix.mul_apply]
-  let z₀ : Cfg d (M * g) := fun u ↦ if (finProdFinEquiv.symm u).1 ∈ cov then y u else x u
-  have hzb : ∀ k, (blkEqv d M g).symm z₀ k =
-      if k ∈ cov then (blkEqv d M g).symm y k else (blkEqv d M g).symm x k := fun k ↦ funext fun r ↦
-    by simp only [blkEqv_symm_apply, z₀, Equiv.symm_apply_apply]; split_ifs <;> rfl
-  rw [Finset.sum_eq_single z₀]
-  · have h1 : Uc x z₀ = ∏ b : L.cells, G b (x ∘ cellArcFun g b.val) (y ∘ cellArcFun g b.val) := by
-      rw [hUc_app, ite_eq_left fun u hu ↦ by
-        dsimp only [z₀]; rw [ite_eq_right fun hc ↦ by
-          obtain ⟨b, p, hp⟩ := (hmem_iff u).mpr hc; exact hu b p hp]]
-      exact Finset.prod_congr rfl fun b _ ↦ congrArg _ (funext fun p ↦ by
-        dsimp only [Function.comp_apply, z₀]
-        rw [ite_eq_left (Finset.mem_biUnion.mpr ⟨b.val, b.property, hcell_mem b p⟩)])
-    have h2 : Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) z₀ y =
-        ∏ s : L.Free, (L.onsite s).op (i.2 s) ((blkEqv d M g).symm x s.val)
-          ((blkEqv d M g).symm y s.val) := by
-      rw [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply,
-        ← Finset.prod_filter_mul_prod_filter_not Finset.univ (· ∈ cov),
-        Finset.prod_eq_one fun k hk ↦ by
-          have hk' := (Finset.mem_filter.mp hk).2; simp [v, hk', hzb k],
-        one_mul, ← Finset.prod_coe_sort]
-      exact Fintype.prod_equiv (Equiv.subtypeEquivRight fun k ↦ by simp [cov]) _ _ fun s ↦ by
-        have hns := (Finset.mem_filter.mp s.property).2
-        simp only [v, dite_eq_right hns, hzb s.val, ite_eq_right hns]; rfl
-    rw [h1, h2, Matrix.reindex_apply, Matrix.submatrix_apply, Layer.kraus_apply]
-    exact congrArg (· * _) (Finset.prod_congr rfl fun b _ ↦ by
-      simp only [G, Matrix.reindex_apply, Matrix.submatrix_apply,
-        ← cellConfigEquiv_apply_symm hM b.val, Equiv.symm_apply_apply]; rfl)
-  · intro z _ hne; obtain ⟨u, hu⟩ := Function.ne_iff.mp hne
-    by_cases hc : (finProdFinEquiv.symm u).1 ∈ cov
-    · rw [show Matrix.reindex (blkEqv d M g) (blkEqv d M g) (Matrix.piKronecker v) z y = 0 by
-        rw [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply]
-        obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u; rw [Equiv.symm_apply_apply] at hc
-        exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp [v, hc, show (blkEqv d M g).symm z k
-          ≠ (blkEqv d M g).symm y k from fun h ↦ hu (by
-            have h' := congrFun h r; rw [blkEqv_symm_apply, blkEqv_symm_apply] at h'
-            exact h'.trans (by dsimp only [z₀]; rw [Equiv.symm_apply_apply, ite_eq_left hc]))]),
-        mul_zero]
-    · rw [show Uc x z = 0 by
-        rw [hUc_app, ite_eq_right]
-        exact fun hall ↦ hu ((hall u fun b p hp ↦ hc ((hmem_iff u).mp ⟨b, p, hp⟩)).symm.trans
-          (by dsimp only [z₀]; rw [ite_eq_right hc])), zero_mul]
-  · simp
+  have hMg : ∑ _ : Fin M, g = M * g := by simp
+  -- The blocks `B c` and the sites `e c` of a gate or of an on-site operation `c`.
+  let B : L.cells ⊕ L.Free → Finset (Fin M) := Sum.elim (fun b ↦ (Geometry.ring M).cell b) ({·.val})
+  let n : L.cells ⊕ L.Free → ℕ := Sum.elim (fun _ ↦ 2 * g) fun _ ↦ g
+  let e : ∀ c, Fin (n c) → Fin (M * g) := Sum.rec (fun b ↦ cellArcFun g b.val)
+    fun k r ↦ finProdFinEquiv (k.val, r)
+  let G : ∀ c, Matrix (Cfg d (n c)) (Cfg d (n c)) ℂ := Sum.rec
+    (fun b ↦ Matrix.reindex (cellConfigEquiv d M g hM b.val) (cellConfigEquiv d M g hM b.val)
+      ((L.gate b).op (i.1 b))) fun k ↦ (L.onsite k).op (i.2 k)
+  have he : ∀ c, Function.Injective (e c) := by
+    rintro (b | k)
+    · exact cellArcFun_injective g hM b.val
+    · exact finProdFinEquiv.injective.comp (Prod.mk_right_injective k.val)
+  have heB : ∀ c p, (finProdFinEquiv.symm (e c p)).1 ∈ B c := by
+    rintro (b | k) p
+    · simp only [e, B, cellArcFun, Sum.elim_inl]; split_ifs <;> simp
+    · simp [e, B]
+  have hsucc : ∀ c (p p' : Fin (n c)), p'.val = p.val + 1 → e c p' = e c p + 1 := by
+    rintro (b | k) p p' h
+    · exact cellArcFun_succ b.val p p' h
+    · exact (blockSite_const g hMg k.val p').symm.trans
+        ((blockSite_succ hMg k.val p p' h).trans (congrArg (· + 1) (blockSite_const g hMg k.val p)))
+  have hcover : ∀ u, ∃ c p, e c p = u := fun u ↦ by
+    obtain ⟨⟨k, r⟩, rfl⟩ := finProdFinEquiv.surjective u
+    by_cases hk : k ∈ L.cells.biUnion (Geometry.ring M).cell
+    · obtain ⟨b, hb, hkb⟩ := Finset.mem_biUnion.mp hk
+      rcases (by simpa [Geometry.ring] using hkb : k = b ∨ k = finRotate M b) with h | h
+      · exact ⟨.inl ⟨b, hb⟩, ⟨r.val, by simp only [n, Sum.elim_inl]; omega⟩,
+          by simp [e, cellArcFun, r.isLt, h]⟩
+      · exact ⟨.inl ⟨b, hb⟩, ⟨g + r.val, by simp only [n, Sum.elim_inl]; omega⟩, by
+          simp only [e, cellArcFun, show ¬ g + r.val < g by omega, ↓reduceDIte, h]
+          congr 2; ext; simp⟩
+    · exact ⟨.inr ⟨k, hk⟩, r, rfl⟩
+  have hBdisj : ∀ c c', c ≠ c' → Disjoint (B c) (B c') := by
+    rintro (b | k) (b' | k') hne
+    · exact L.pairwiseDisjoint b.property b'.property fun h ↦ hne (congrArg _ (Subtype.ext h))
+    · exact Finset.disjoint_singleton_right.mpr fun h ↦
+        k'.property (Finset.mem_biUnion.mpr ⟨b.val, b.property, h⟩)
+    · exact Finset.disjoint_singleton_left.mpr fun h ↦
+        k.property (Finset.mem_biUnion.mpr ⟨b'.val, b'.property, h⟩)
+    · exact Finset.disjoint_singleton.mpr fun h ↦ hne (congrArg _ (Subtype.ext h))
+  have hrange : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).PairwiseDisjoint
+      fun c ↦ Set.range (e c) := fun c _ c' _ hne ↦ Set.disjoint_left.mpr fun _ ⟨p, hp⟩ ⟨p', hp'⟩ ↦
+    Finset.disjoint_left.mp (hBdisj c c' hne) (hp ▸ heB c p) (hp' ▸ heB c' p')
+  have hdisj : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).PairwiseDisjoint
+      fun c ↦ Finset.univ.map ⟨e c, he c⟩ := fun c hc c' hc' hne ↦ by
+    simpa [Function.onFun, ← Finset.disjoint_coe] using hrange hc hc' hne
+  have hcomm : ((Finset.univ : Finset (L.cells ⊕ L.Free)) : Set _).Pairwise (Function.onFun Commute
+      fun c ↦ placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) ⟨e c, he c⟩ (G c)) :=
+    fun c hc c' hc' hne ↦ commute_placeAlong_of_disjoint _ (hdisj hc hc' hne) _ _
+  have hgate : ∀ c, IsUnitaryCircuitOn (Geometry.ring (M * g)) (Finset.univ.map ⟨e c, he c⟩)
+      (unblockCellDepth d g + unblockSiteDepth d g)
+      (placeAlong (X := fun _ : Fin (M * g) ↦ Fin d) ⟨e c, he c⟩ (G c)) := fun c ↦ by
+    have hGc : G c ∈ unitaryGroup (Cfg d (n c)) ℂ := match c with
+      | .inl b => submatrix_equiv_mem_unitary.mpr ((hL.1 b).2 _)
+      | .inr k => (hL.2 k).2 _
+    refine (IsGateProduct.isUnitaryCircuitOn_ring (windowEquiv ⟨e c, he c⟩) (hsucc c)
+      (isGateProduct_pathGraph_unitaryGateCount hGc)).mono ?_
+    rcases c with b | k
+    · exact Nat.le_add_right _ _
+    · exact Nat.le_add_left _ _
+  convert (IsUnitaryCircuitOn.finset_noncommProd Geometry.ring_cell_nonempty Finset.univ _ hdisj _
+    (fun c _ ↦ hgate c) hcomm).isUnitaryCircuit using 1
+  ext x y
+  rw [noncommProd_placeAlong_apply e he G Finset.univ hrange hcomm x y, ite_eq_left fun u hu ↦ by
+      obtain ⟨c, p, hp⟩ := hcover u; exact absurd hp (hu c (Finset.mem_univ c) p),
+    Fintype.prod_sum_type, Matrix.reindex_apply, Matrix.submatrix_apply, Layer.kraus_apply]
+  refine congrArg₂ _ (Finset.prod_congr rfl fun b _ ↦ ?_) (Finset.prod_congr rfl fun k _ ↦ ?_)
+  · refine (congrArg₂ ((L.gate b).op (i.1 b)) ?_ ?_).symm <;>
+      exact (Equiv.symm_apply_eq _).mpr (cellConfigEquiv_apply_symm hM b.val _).symm
+  · simp only [G, e]; congr 1
 
 private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
     {d g M : ℕ} [NeZero g] [NeZero M] (hM : 2 ≤ M) :
@@ -260,7 +230,7 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
       (c : UnitaryCircuit (Geometry.ring M) (fun _ ↦ Cfg d g)), c.layers = Ls →
       ∀ (u : Fin M → Matrix (Cfg d g) (Cfg d g) ℂ), (∀ k, u k ∈ unitaryGroup (Cfg d g) ℂ) →
         IsUnitaryCircuit (Geometry.ring (M * g))
-          ((unblockCellDepth d g + unblockSiteDepth d g) * c.depth + unblockSiteDepth d g)
+          ((unblockCellDepth d g + 2 * unblockSiteDepth d g) * c.depth + unblockSiteDepth d g)
           (Matrix.reindex (blkEqv d M g) (blkEqv d M g) (c.op * Matrix.piKronecker u))
   | [], c, hc, u, hu => by
     have : NeZero (M * g) := ⟨Nat.mul_ne_zero (NeZero.ne M) (NeZero.ne g)⟩
@@ -294,14 +264,12 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
     · have hLd : L.depth = 1 := by
         obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hcells
         exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
-      obtain ⟨Uc, v, hUc, hv, hfac⟩ := exists_unblock_layer_factor hM L hLu i
       have hih := isUnitaryCircuit_unblock_circuit_mul_piKronecker hM Ls c.tail
         (congrArg List.tail hc) (fun _ ↦ 1) (fun _ ↦ one_mem _)
       rw [Matrix.piKronecker_one, Matrix.mul_one] at hih
-      rw [hop, Matrix.mul_assoc, Matrix.reindex_mul, Matrix.reindex_mul, hfac, Matrix.mul_assoc Uc,
-        ← Matrix.reindex_mul, Matrix.piKronecker_mul, ← Matrix.mul_assoc]
-      exact ((hih.mul hUc).mul (isUnitaryCircuit_unblock_piKronecker (fun k ↦ v k * u k)
-        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; linarith only [])
+      rw [hop, Matrix.reindex_mul, Matrix.reindex_mul]
+      exact ((hih.mul (isUnitaryCircuit_unblock_layer hM L hLu i)).mul
+        (isUnitaryCircuit_unblock_piKronecker u hu)).mono (by rw [hdepth, hLd]; linarith only [])
 
 /-- **Unitary-circuit unblocking on the ring.** Every depth-`T` unitary circuit on `Geometry.ring M`
 with grouped dimension `d ^ g` compiles to a depth-`K (T + 1)` unitary circuit on
@@ -315,7 +283,7 @@ theorem exists_unblockRing_depth_factor (d g : ℕ) [NeZero g] :
       IsUnitaryCircuit (Geometry.ring (M * g)) (K * (T + 1))
         (Matrix.reindex (Kraus.blockConfigEquiv (Fin d) M g)
           (Kraus.blockConfigEquiv (Fin d) M g) U) := by
-  refine ⟨unblockCellDepth d g + unblockSiteDepth d g, fun M _ T U hU ↦ ?_⟩
+  refine ⟨unblockCellDepth d g + 2 * unblockSiteDepth d g, fun M _ T U hU ↦ ?_⟩
   rcases Nat.lt_or_ge M 2 with hM1 | hM2
   · obtain rfl : M = 1 := by have := NeZero.pos M; omega
     let u : Fin 1 → Matrix (Cfg d g) (Cfg d g) ℂ := fun _ ↦
@@ -326,12 +294,12 @@ theorem exists_unblockRing_depth_factor (d g : ℕ) [NeZero g] :
       congr 1 <;> funext k <;> rw [Subsingleton.elim k 0] <;> rfl]
     exact (isUnitaryCircuit_unblock_piKronecker u fun _ ↦
       submatrix_equiv_mem_unitary.mpr hU.mem_unitaryGroup).mono
-      ((Nat.le_add_left _ _).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos T)))
+      ((by omega : _ ≤ _).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos T)))
   · obtain ⟨c, hcd, rfl⟩ := hU
     have h := isUnitaryCircuit_unblock_circuit_mul_piKronecker hM2 c.layers c rfl
       (fun _ ↦ 1) (fun _ ↦ one_mem _)
     rw [Matrix.piKronecker_one, Matrix.mul_one] at h
-    have := Nat.mul_le_mul_left (unblockCellDepth d g + unblockSiteDepth d g) hcd
+    have := Nat.mul_le_mul_left (unblockCellDepth d g + 2 * unblockSiteDepth d g) hcd
     exact h.mono (by rw [Nat.mul_succ]; omega)
 
 /-! ### One-round original-site preparation for grouped tensors -/
@@ -356,7 +324,7 @@ private theorem registerSite_mul_right {K M r₁ g : ℕ} {ℓ : Fin K → ℕ} 
   simp only [finProdFinEquiv_apply_val]; rw [Nat.mul_add, Nat.mul_comm g (ℓ k - r₁), hsub]; omega
 
 private theorem windowGHZState_groupCfgEquiv {d g n K M r₁ : ℕ}
-    [NeZero d] [NeZero g] [NeZero n] [NeZero K] [NeZero M] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
+    [NeZero d] [NeZero n] [NeZero K] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
     {ℓ : Fin K → ℕ} (hM : ∑ k, ℓ k = M) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
     (hN : ∑ k, ℓ k * g = M * g) (hr' : ∀ k, r₁ * g + r₁ * g ≤ ℓ k * g)
     (α' : Cfg n r₁ → ℂ) (s : Cfg d (M * g)) :
@@ -437,9 +405,9 @@ theorem exists_isOneRoundConversion_group_of_isInjectiveOn
       (Matrix.reindex (groupCfgEquiv e M) (groupCfgEquiv e M) U) by
     rw [reindex_groupCfgEquiv_eq]; exact hKu M (hU.relabelBasis fun _ ↦ e))
   rw [zero_add, show windowGHZState hN hr' (fun u ↦ α' ((groupCfgEquiv e r₁).symm u)) =
-      fun s ↦ windowGHZState hM hr α' ((groupCfgEquiv e M).symm s) from
+      windowGHZState hM hr α' ∘ (groupCfgEquiv e M).symm from
         funext (windowGHZState_groupCfgEquiv e he0 hM hr hN hr' α'),
-    reindex_mulVec_comp, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
+    Matrix.reindex_mulVec, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
   have hKT : Ku * (T + 1) ≤ Ku * ((CU + 1) * L) :=
     Nat.mul_le_mul_left Ku (by rw [Nat.add_mul, Nat.one_mul]; omega)
   exact ⟨CG * (L * g), Ku * (T + 1), (Nat.add_le_add_left hKT _).trans_eq (by ring), v, hconv⟩
@@ -495,134 +463,6 @@ private theorem blockInputCfg_eq_placeCfg_of_le_add {d s g D h n : ℕ} [NeZero 
   · exact hdig r ⟨y.val - (n - s), by omega⟩ (by have := y.isLt; simp only; omega)
   · rfl
 
-private theorem treeBlockOp_apply_of_dvd {d g s χ h n : ℕ} [NeZero d] [NeZero s]
-    {w : ℕ → ℕ} (hT : IsTreeLayout h s n w)
-    (hdiv : ∀ j ≤ h + 1, ∀ p < 2 ^ j, g ∣ nodeLen h n w j p)
-    {V : (m : ℕ) → Matrix (Cfg d m) (Fin χ) ℂ} {W : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ}
-    (hV : ∀ m, s ≤ m → g ∣ m → (V m).IsIsometry)
-    (hW : ∀ m₁ m₂, s ≤ m₁ → s ≤ m₂ → g ∣ m₁ → g ∣ m₂ → (W m₁ m₂).IsIsometry)
-    (hsplit : ∀ {m₁ m₂ m : ℕ}, s ≤ m₁ → s ≤ m₂ → g ∣ m₁ → g ∣ m₂ → (hm : m₁ + m₂ = m) →
-      ∀ (τ : Cfg d m) (x : Fin χ), V m τ x =
-        ∑ e, V m₁ (fun i ↦ τ ⟨i.val, by omega⟩) (e 0) *
-          V m₂ (fun i ↦ τ ⟨m₁ + i.val, by omega⟩) (e 1) * W m₁ m₂ e x)
-    {ι₀ : Fin χ → Cfg d (s + s)} {enc : Fin χ → Cfg d s}
-    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc) (x : Fin χ) (τ : Cfg d n) :
-    treeBlockOp hT V W ι₀ enc τ
-      (placeCfg (fun p : Fin (2 ^ 0) ↦ nodeWindow hT 0 p) fun _ ↦ ι₀ x) = V n τ x := by
-  classical
-  have hcongr : ∀ {L L' : ℕ} (hL : L = L') (σ : Cfg d L) (σ' : Cfg d L'),
-      (∀ i : Fin L, σ i = σ' (Fin.cast hL i)) → ∀ z, V L σ z = V L' σ' z := by
-    intro _ _ hL _ _ hσ _; subst hL; congr 1; funext i; exact hσ i
-  have hleaf : ∀ (y : Fin (2 ^ (h + 1)) → Fin χ),
-      treeLeafOp hT (treeLeafGate hT V ι₀ enc) τ (nodeCfg hT ι₀ enc (h + 1) y) =
-        ∏ p : Fin (2 ^ (h + 1)), V (leafLen h n w p) (τ ∘ leafWindow hT p) (y p) := fun y ↦ by
-    have hcomm : ((List.finRange (2 ^ (h + 1))).toFinset : Set (Fin (2 ^ (h + 1)))).Pairwise
-        (Function.onFun Commute fun p : Fin (2 ^ (h + 1)) ↦ placeAlong (X := fun _ : Fin n ↦ Fin d)
-          ⟨leafWindow hT p, leafWindow_injective hT p.isLt⟩ (treeLeafGate hT V ι₀ enc p)) :=
-      fun p _ p' _ hne ↦ commute_placeAlong_of_disjoint _ (Finset.disjoint_coe.mp (by
-        simpa using disjoint_range_leafWindow hT p.isLt p'.isLt fun h' ↦ hne (Fin.ext h'))) _ _
-    rw [treeLeafOp, ← Finset.noncommProd_toFinset (List.finRange _) _ hcomm (List.nodup_finRange _),
-      noncommProd_placeAlong_apply (fun p : Fin (2 ^ (h + 1)) ↦ leafWindow hT p)
-        (fun p ↦ leafWindow_injective hT p.isLt) _ _
-        (fun p _ p' _ hne ↦ disjoint_range_leafWindow hT p.isLt p'.isLt fun h' ↦ hne (Fin.ext h')),
-      ite_eq_left fun i hi ↦ absurd hi (by
-        obtain ⟨p, hp, i', hi'⟩ := exists_leafWindow_eq hT i
-        simpa only [List.toFinset_finRange, Finset.mem_univ, true_implies, not_forall, not_not]
-          using ⟨⟨p, hp⟩, i', hi'⟩)]
-    simp only [List.toFinset_finRange]; refine Finset.prod_congr rfl fun p _ ↦ ?_
-    have hne : leafLen h n w p = nodeLen h n w (h + 1) p := by
-      rw [leafLen_eq]; simp only [nodeLen, nodeStart, nodeStop, nodeLeaves, Nat.sub_self, pow_zero,
-        mul_one, leafOffset_succ]; split_ifs <;> omega
-    rw [nodeCfg_comp_leafWindow, treeLeafGate, extUnitary_apply
-      (hV _ (by have := two_mul_le_leafLen hT p.isLt; omega) (hne ▸ hdiv (h + 1) le_rfl p p.isLt))
-      (leafInput_injective hT hι₀ henc p) Function.injective_id]
-    exact Function.injective_id.extend_apply _ _ _
-  have hlevels : ∀ k j, j + k = h + 1 → ∀ (y : Fin (2 ^ j) → Fin χ),
-      (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-          treeLevelsOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) j k) τ
-        (nodeCfg hT ι₀ enc j y) =
-      ∏ p : Fin (2 ^ j), V (nodeLen h n w j p) (segCfg hT j p τ) (y p) := by
-    intro k; induction k with
-    | zero =>
-      intro j hj y; obtain rfl : j = h + 1 := by omega
-      rw [treeLevelsOp, Matrix.mul_one, hleaf]
-      exact Finset.prod_congr rfl fun p _ ↦ hcongr rfl _ _ (fun i ↦ by
-        simp only [Function.comp_apply, segCfg, Fin.cast_eq_self]; congr 1; apply Fin.ext
-        rw [leafWindow_val hT p.isLt]
-        simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-        have := leafOffset_add_leafLen hT p.isLt; have := i.isLt
-        exact (Nat.mod_eq_of_lt (by omega)).symm) _
-    | succ k ih =>
-      intro j hj y; have hjh : j ≤ h := by omega
-      rw [treeLevelsOp_succ', ← Matrix.mul_assoc, Matrix.mul_apply]
-      have hlayer : ∀ c : Cfg d n, treeLevelOp hT (treeNodeGate W ι₀ enc) j c
-          (nodeCfg hT ι₀ enc j y) = Function.extend (fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) ↦
-            placeCfg (fun p : Fin (2 ^ j) ↦ nodeWindow hT j p) fun p ↦ coarseOutput enc (e p))
-            (fun e ↦ ∏ p : Fin (2 ^ j), W (nodeLen h n w (j + 1) (2 * p))
-              (nodeLen h n w (j + 1) (2 * p + 1)) (e p) (y p)) 0 c := fun c ↦ by
-        rw [treeLevelOp, dite_eq_left (by omega)]
-        exact list_prod_placeAlong_placeCfg (nodeWindow_injective₂ hT (by omega)) _
-          (fun p ↦ treeInput ι₀ enc j p) (fun _ ↦ coarseOutput enc)
-          (fun _ ↦ coarseOutput_injective henc) _ (fun p c z ↦ by
-            have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-            have hp2 : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-            exact extUnitary_apply (hW _ _ (by have := two_mul_le_nodeLen hT (by omega) hp1; omega)
-              (by have := two_mul_le_nodeLen hT (by omega) hp2; omega)
-              (hdiv _ (by omega) _ hp1) (hdiv _ (by omega) _ hp2))
-              (treeInput_injective hι₀ henc j p) (coarseOutput_injective henc) c z) y c
-      simp_rw [hlayer]
-      rw [sum_extend_zero (s := fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) ↦
-          placeCfg (d := d) (fun p : Fin (2 ^ j) ↦ nodeWindow hT j p) fun p ↦
-            coarseOutput enc (e p))
-        (fun _ _ he ↦ funext fun p ↦ coarseOutput_injective henc
-          (congrFun (placeCfg_injective (nodeWindow_injective₂ hT (by omega)) he) p)) _
-        (fun c v ↦ (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-          treeLevelsOp hT (treeNodeGate W ι₀ enc) (j + 1) k) τ c * v) fun _ ↦ mul_zero _]
-      have hprod2 : ∀ f : Fin (2 ^ (j + 1)) → ℂ, ∏ p', f p' = ∏ p : Fin (2 ^ j),
-          f ⟨2 * p.val, by have := p.isLt; rw [pow_succ]; omega⟩ *
-            f ⟨2 * p.val + 1, by have := p.isLt; rw [pow_succ]; omega⟩ := fun f ↦ by
-        let eqv := finProdFinEquiv.trans (finCongr (pow_succ 2 j).symm)
-        rw [← eqv.prod_comp, Fintype.prod_prod_type]
-        exact Finset.prod_congr rfl fun p _ ↦ by
-          rw [Fin.prod_univ_two]; congr 1 <;> congr 1 <;> ext <;>
-            simp [eqv, finProdFinEquiv, Nat.add_comm]
-      simp_rw [placeCfg_coarseOutput_eq_nodeCfg hT ι₀ enc hjh, ih (j + 1) (by omega), hprod2,
-        ← Finset.prod_mul_distrib,
-        show ∀ (e : Fin (2 ^ j) → Fin 2 → Fin χ) (p : Fin (2 ^ j)) (hp : 2 * p.val < 2 ^ (j + 1)),
-          unpair e ⟨2 * p.val, hp⟩ = (e p) 0 from fun e p _ ↦ unpair_apply e p 0,
-        show ∀ (e : Fin (2 ^ j) → Fin 2 → Fin χ) (p : Fin (2 ^ j))
-          (hp : 2 * p.val + 1 < 2 ^ (j + 1)), unpair e ⟨2 * p.val + 1, hp⟩ = (e p) 1 from
-          fun e p _ ↦ unpair_apply e p 1]
-      rw [← Fintype.prod_sum (fun (p : Fin (2 ^ j)) (b : Fin 2 → Fin χ) ↦
-        V (nodeLen h n w (j + 1) (2 * p)) (segCfg hT (j + 1) (2 * p) τ) (b 0) *
-          V (nodeLen h n w (j + 1) (2 * p + 1)) (segCfg hT (j + 1) (2 * p + 1) τ) (b 1) *
-          W (nodeLen h n w (j + 1) (2 * p)) (nodeLen h n w (j + 1) (2 * p + 1)) b (y p))]
-      refine Finset.prod_congr rfl fun p _ ↦ ?_
-      have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      have hp2 : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      rw [hsplit (by have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp1; omega)
-        (by have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp2; omega)
-        (hdiv _ (by omega) _ hp1) (hdiv _ (by omega) _ hp2) (nodeLen_two_mul_add hT hjh p.isLt)]
-      refine Finset.sum_congr rfl fun e _ ↦ ?_
-      have e1 := nodeStart_two_mul (w := w) hjh p.val
-      have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
-      have c1 := nodeStart_add_le hT (by omega : j + 1 ≤ h + 1) hp1
-      have hn1 : nodeLen h n w (j + 1) (2 * p) =
-          nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
-        simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by rw [pow_succ]; omega,
-          ↓reduceIte, e1, e3]
-      exact congrArg₂ _ (congrArg₂ _ (congrArg (fun z ↦ V _ z _) (funext fun i ↦ by
-          simp only [segCfg]; congr 1; exact Fin.ext (by simp only [e1])))
-        (congrArg (fun z ↦ V _ z _) (funext fun i ↦ by
-          simp only [segCfg]; congr 1; apply Fin.ext; simp only; rw [hn1]; congr 1; omega))) rfl
-  rw [treeBlockOp, show placeCfg (fun p : Fin (2 ^ 0) ↦ nodeWindow hT 0 p) (fun _ ↦ ι₀ x) =
-      nodeCfg hT ι₀ enc 0 (fun _ ↦ x) by simp only [nodeCfg, treeInput, ↓reduceIte],
-    hlevels (h + 1) 0 (by omega) (fun _ ↦ x), Finset.prod_eq_single (0 : Fin (2 ^ 0))
-      (fun b _ hb ↦ absurd (Fin.ext (by have := b.isLt; simp at this; omega)) hb) (by simp)]
-  exact hcongr (by simp [nodeLen, nodeStart, leafOffset]) _ _ (fun i ↦ by
-    have hi : i.val < n := by have := i.isLt; simp [nodeLen, nodeStart, leafOffset] at this; omega
-    simp only [segCfg]; congr 1; apply Fin.ext; simp [nodeStart, leafOffset, Nat.mod_eq_of_lt hi]) x
-
 private noncomputable def groupSupportedPolarIso {d g n D χ : ℕ}
     (e : Fin n ≃ Cfg d g) (A : MPSTensor n D) (eS : Fin χ ↪ Fin (D * D)) (m : ℕ) :
     Matrix (Cfg d m) (Fin χ) ℂ :=
@@ -641,7 +481,7 @@ private theorem groupSupportedPolarIso_mul_right {d g n D χ : ℕ} [NeZero g]
     Matrix.submatrix_apply, id_eq]
   generalize_proofs hcast; revert hcast; rw [hdiv]; intro _; rfl
 
-private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ} [NeZero g]
+private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ}
     (e : Fin n ≃ Cfg d g) (A : MPSTensor n D) (eS : Fin χ ↪ Fin (D * D)) {m : ℕ} (hm : g ∣ m)
     (hinj : IsInjectiveOn (Kraus.block A (m / g)) (Set.range (virtualPairEquiv D ∘ eS))) :
     (groupSupportedPolarIso e A eS m).IsIsometry := by
@@ -724,7 +564,7 @@ private theorem groupSupportedPolarTree_apply {d g n D χ s h L : ℕ}
   obtain ⟨x, hx⟩ : ∃ x, virtualPairEquiv D (eS x) = (l, r) := by
     have : (l, r) ∈ Set.range (virtualPairEquiv D ∘ eS) := by rw [heS]; exact hp
     simpa only [Set.mem_range, Function.comp_apply] using this
-  have hu := treeBlockOp_apply_of_dvd hT
+  have hu := treeBlockOp_apply_of_forall_nodeLen hT (P := (g ∣ ·))
     (fun j _ p _ ↦ by rw [nodeLen_mul_right]; exact dvd_mul_left g _)
     (fun m hm hdm ↦ isIsometry_groupSupportedPolarIso e A eS hdm (hinj' m hm))
     (fun m₁ m₂ hm₁ hm₂ _ _ ↦ isIsometry_supportedMergeIso (hinj' m₁ hm₁) (hinj' m₂ hm₂)
@@ -738,7 +578,7 @@ private theorem groupSupportedPolarTree_apply {d g n D χ s h L : ℕ}
     (virtualPairEquiv D).injective (by simpa [virtualPairEquiv] using hx)
   rw [← hex, ← groupSupportedPolarIso_mul_right e A eS L τ x]; simpa only [hx] using hu
 
-private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K] [NeZero N]
+private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K]
     {ℓ : Fin K → ℕ} (hN : ∑ k, ℓ k = N) (hr : ∀ k, s + s ≤ ℓ k) {dig₀ : Fin b → Cfg d s}
     (hdig₀ : Function.Injective dig₀) (α : Fin b → ℂ) :
     windowGHZState hN hr (Function.extend dig₀ α 0) =
@@ -748,7 +588,7 @@ private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZer
   simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
 
 private theorem blockLayerOp_pairLayerOp_mulVec_windowGHZ_blockMatVector
-    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] [NeZero N] {ℓ : Fin K → ℕ}
+    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] {ℓ : Fin K → ℕ}
     (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀)
     (X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ) (S : Finset (Fin D × Fin D))

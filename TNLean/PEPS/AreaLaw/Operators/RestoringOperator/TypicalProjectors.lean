@@ -7,10 +7,7 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Entropy.Typical.Density
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Typical projectors of the amplification proposition
@@ -117,7 +114,8 @@ theorem typicalProjection_failure_le_surprisalTail (Ω : EuclideanSpace ℂ (↥
     (ManyBody.regionState_isHermitian Y Ω).commute_spectralSelection _,
     fun i hi ↦ ⟨(Entropy.mem_typicalSet.mp hi).1, Entropy.exp_le_of_mem_typicalSet hi⟩, ?_⟩
   have hm := Entropy.one_sub_surprisalTail_le_typicalMass hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ (ManyBody.trace_regionState_eq_one hΩ (D := Y)))
+    ((ManyBody.regionState_isHermitian Y Ω).sum_eigenvalues_eq_one
+      (ManyBody.trace_regionState_eq_one hΩ))
     (ManyBody.regionEntropy Ω Y) w
   rw [typicalProjection, trace_mul_spectralSelection, Complex.ofReal_re]
   change 1 - Entropy.typicalMass _ _ _ ≤ _
@@ -190,27 +188,6 @@ theorem typicalProjection_failure_le_stretchedExp (hq : 1 ≤ q) (R : ℕ)
     _ = (n : ℝ) ^ ((1 : ℝ) / 10) * (n : ℝ) ^ ((1 : ℝ) / 2) := by
         field_simp
 
-/-- **Failure probability of a typical projection.** There are constants `C, c > 0`,
-depending only on `q, R, J, Δ` and `C₀`, such that for every scale `n ≥ 1`, every
-gapped ground vector `Ω` of a finite-range Hamiltonian on a finite domain and every cut
-`Y` with at most `C₀ n` crossing edges, the typical projection at width `n^(3/5)` fails
-with probability at most `C exp(-c n^(1/10))`.
-Source: `09-amplification.tex`, lines 304–317, from Lemma 3.1, `02-initial.tex`,
-lines 64–69, and `eq:initial-local-tail-parameter`, lines 202–206. -/
-theorem exists_typicalProjection_failure_le_stretchedExp (hq : 1 ≤ q) (R : ℕ)
-    (hJ : 0 ≤ J) {Δ : ℝ} (hΔ : 0 < Δ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ (n : ℕ), 1 ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ Y : Finset ↥Λ, ((edgeBoundary (planeDomainGraph Λ) Y).card : ℝ) ≤ C₀ * n →
-          1 - (ManyBody.regionState Ω Y *
-              typicalProjection Λ q Ω Y ((n : ℝ) ^ ((3 : ℝ) / 5))).trace.re ≤
-            C * Real.exp (-(c * (n : ℝ) ^ ((1 : ℝ) / 10))) :=
-  ⟨_, _, by positivity, typicalFailureRate_pos hq R hJ hΔ hC₀,
-    typicalProjection_failure_le_stretchedExp hq R hJ hΔ hC₀⟩
-
 /-- The explicit threshold of `eq:amplification-typical-error`: from
 `⌈stretchedExpThreshold (2 e^{e/2}) c (1/10) (2K)⌉₊` on, with
 `c = typicalFailureRate q R J Δ C₀`, the stretched exponential `2 e^{e/2} e^{-c n^{1/10}}` is at
@@ -244,25 +221,6 @@ theorem typicalProjection_failure_le_inv_pow_of_threshold_le (hq : 1 ≤ q) (R :
         hspan Y hY).trans
     (Real.mul_exp_neg_le_rpow_neg_of_ceil_stretchedExpThreshold_le (by positivity)
       (typicalFailureRate_pos hq R hJ hΔ hC₀) (by norm_num) hn)
-
-/-- **Typical error of one cut, `eq:amplification-typical-error`.** For every integer
-`K`, there is a threshold, depending only on `q, R, J, Δ, C₀` and `K`, beyond which the
-typical projection at width `n^(3/5)` of every cut with at most `C₀ n` crossing edges
-fails with probability at most `δ = n^(-2K)`.
-Source: `09-amplification.tex`, lines 304–318, `eq:amplification-typical-error`. -/
-theorem exists_typicalProjection_failure_le_inv_pow (hq : 1 ≤ q) (R : ℕ)
-    (hJ : 0 ≤ J) {Δ : ℝ} (hΔ : 0 < Δ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀) (K : ℕ) :
-    ∃ N : ℕ, 1 ≤ N ∧
-      ∀ (n : ℕ), N ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ Y : Finset ↥Λ, ((edgeBoundary (planeDomainGraph Λ) Y).card : ℝ) ≤ C₀ * n →
-          1 - (ManyBody.regionState Ω Y *
-              typicalProjection Λ q Ω Y ((n : ℝ) ^ ((3 : ℝ) / 5))).trace.re ≤
-            (n : ℝ) ^ (-(2 * K : ℝ)) :=
-  ⟨_, one_le_typicalProjectionThreshold q R J Δ C₀ K,
-    fun _ hn => typicalProjection_failure_le_inv_pow_of_threshold_le hq R hJ hΔ hC₀ hn⟩
 
 /-- **The three typical projectors, with an explicit threshold.** From
 `typicalProjectionThreshold q R J Δ C₀ K` on, for every gapped ground vector `Ω` of a
@@ -304,38 +262,5 @@ theorem typicalProjectors_three_cuts_of_threshold_le (hq : 1 ≤ q) (R : ℕ)
     typicalProjection_failure_le_inv_pow_of_threshold_le hq R hJ hΔ hC₀ hn Λ h hh hhJ E₀
         Ω hΩ hgap hspan
       Z hZb⟩
-
-/-- **The three typical projectors of the amplification proposition.** For every
-integer `K`, beyond a threshold depending only on `q, R, J, Δ, C₀` and `K`, the
-following holds for every gapped ground vector `Ω` of a finite-range Hamiltonian on a
-finite domain and every three cuts `X, Y, S₀` with at most `C₀ n` crossing edges each.
-The typical projections `P_X, T_Y, Q_{S₀}` at width `w = n^(3/5)` are orthogonal
-projections commuting with their regional states, their selected eigenvalues are
-positive and lie within `e^{±w}` of `e^{-S}`, and each fails with probability at most
-`δ = n^(-2K)`.
-Source: `09-amplification.tex`, lines 304–322, `eq:amplification-typical-error`. -/
-theorem exists_typicalProjectors_three_cuts (hq : 1 ≤ q) (R : ℕ)
-    (hJ : 0 ≤ J) {Δ : ℝ} (hΔ : 0 < Δ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀) (K : ℕ) :
-    ∃ N : ℕ, 1 ≤ N ∧
-      ∀ (n : ℕ), N ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ X Y S₀ : Finset ↥Λ,
-          ((edgeBoundary (planeDomainGraph Λ) X).card : ℝ) ≤ C₀ * n →
-          ((edgeBoundary (planeDomainGraph Λ) Y).card : ℝ) ≤ C₀ * n →
-          ((edgeBoundary (planeDomainGraph Λ) S₀).card : ℝ) ≤ C₀ * n →
-          ∀ Z ∈ ({X, Y, S₀} : Finset (Finset ↥Λ)),
-            let w := (n : ℝ) ^ ((3 : ℝ) / 5)
-            let p := (ManyBody.regionState_isHermitian Z Ω).eigenvalues
-            let S := ManyBody.regionEntropy Ω Z
-            IsStarProjection (typicalProjection Λ q Ω Z w) ∧
-              Commute (typicalProjection Λ q Ω Z w) (ManyBody.regionState Ω Z) ∧
-              (∀ i ∈ Entropy.typicalSet p S w,
-                0 < p i ∧ Real.exp (-S - w) ≤ p i ∧ p i ≤ Real.exp (-S + w)) ∧
-              1 - (ManyBody.regionState Ω Z * typicalProjection Λ q Ω Z w).trace.re ≤
-                (n : ℝ) ^ (-(2 * K : ℝ)) :=
-  ⟨_, one_le_typicalProjectionThreshold q R J Δ C₀ K,
-    typicalProjectors_three_cuts_of_threshold_le hq R hJ hΔ hC₀ K⟩
 
 end TNLean.PEPS.AreaLaw

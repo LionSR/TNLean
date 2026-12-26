@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
 # The actual Gram matrix of a region with removable regular bond operators
@@ -24,8 +25,8 @@ coordinate changes and isometry argument, local source lines 1765–1820 and
 
 **Scope restriction (removable internal operators):** The positive Gram and rank theorems
 assume a vertex gauge with identity internal residuals. It is an auxiliary
-flat-region calculation, not the unrestricted disk statement of Theorem 6.9;
-the remaining source scope is recorded in
+flat-region calculation, not Theorem 6.9, which is
+`IsGIsometric.exists_torusGroundState_common_density`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References

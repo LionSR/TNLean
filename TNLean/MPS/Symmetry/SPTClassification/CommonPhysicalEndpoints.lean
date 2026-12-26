@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
-public import TNLean.MPS.Symmetry.GappedPath.PolarFixedPointEmbedding
-public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+public import TNLean.MPS.Symmetry.FixedPoint.NormalizedBondInteraction
+public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
+import TNLean.MPS.Symmetry.GappedPath.PolarFixedPointEmbedding
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Two polar embeddings in one physical space

@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 
 /-!
 # The Fundamental Theorem and gauge uniqueness from normal arc windows
@@ -48,7 +52,7 @@ namespace TNLean.PEPS
 
 open scoped Matrix
 
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Equal-state normal translation-invariant tensors have a translation-covariant bond
@@ -77,19 +81,14 @@ theorem exists_translationCovariantGauge_of_normalArcWindows_sameState
     hL hK hxw hyh
   obtain ⟨hA, hposA⟩ := hA
   obtain ⟨hB, hposB⟩ := hB
-  obtain ⟨hEh, Zh, wh, _, hmemh⟩ := exists_staircaseWindowEdgeCoeffIdentityWitness
+  have hh := hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge
     (a := 1) (b := 0) A B hA hB hATI hBTI hAB hposA hposB hL hK
     (by omega) (by omega) (by omega) hxw hyh
-  let eh := horizontalStaircaseReferenceEdge
-    (((1 : ℕ) : ZMod width), ((0 : ℕ) : ZMod height)) L K
-  have heh : IsHorizontalTorusEdge eh :=
-    isHorizontalTorusEdge_torusRightEdge _
-  obtain ⟨ev, hev, hEv, Zv, wv, hmemv⟩ :=
-    exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows A B hA hB hATI hBTI hAB
-      hposA hposB hL hK hxw hyh
+  obtain ⟨ev, hev, hv⟩ := exists_isVerticalTorusEdge_hasConjugateEdgeInsertion
+    A B hA hB hATI hBTI hAB hposA hposB hL hK hxw hyh
   obtain ⟨X, hXcov, hedge⟩ :=
-    exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses hATI hBTI
-      (by omega) (by omega) hbond hposA eh ev heh hev Zh Zh Zv Zv wh wv hmemh hmemv
+    exists_torusCovariantAbsorbedGaugeFamily_of_referenceEdges hATI hBTI
+      (by omega) (by omega) hbond hposA _ ev (isHorizontalTorusEdge_torusRightEdge _) hev hh hv
   obtain ⟨lam, hComp, hPow⟩ := exists_scalar_of_normalArcWindows_absorbedGauge
     A B hA hB hATI hBTI hAB hposA hposB (by omega) (by omega) hxw hyh
       hbond X hXcov hedge
@@ -104,7 +103,7 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height L K : ℕ} [NeZero width] [NeZero height]
+variable {width height L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The rightward edge from the omitted corner crosses the punctured rectangle. -/
@@ -213,9 +212,12 @@ theorem torusGauge_unique_scalar_of_normalArcWindows
       (c : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
   obtain ⟨R, hf, hR, hCR⟩ :=
     exists_injective_region_boundary_of_normalArcWindows B hB hBTI hL hK hw hh e
-  exact torusAbsorbedGauge_unique_scalar_of_region hbond R ⟨e, hf⟩ hR hCR hB.bondDim_pos X X'
-    (edgeAbsorbed_of_perVertex hbond X hPV hlam e)
-    (edgeAbsorbed_of_perVertex hbond X' hPV' hlam' e)
+  have hprod {a : ℂ} (ha : a ^ (width * height) = 1) :
+      ∏ _v : TorusVertex width height, a = 1 := by
+    rw [Finset.prod_const, Finset.card_univ, card_torusVertex, ha]
+  exact absorbedGauge_unique_scalar_of_region A B hbond R ⟨e, hf⟩ hR hCR hB.bondDim_pos X X'
+    (edgeAbsorbed_of_perVertex A B hbond X _ (hprod hlam) hPV e)
+    (edgeAbsorbed_of_perVertex A B hbond X' _ (hprod hlam') hPV' e)
 
 end TNLean.PEPS
 
@@ -229,7 +231,7 @@ namespace TNLean.PEPS
 
 open scoped Matrix
 
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- The normal translation-invariant PEPS Fundamental Theorem at the minimal torus sizes:

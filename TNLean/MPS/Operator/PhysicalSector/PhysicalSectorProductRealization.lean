@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-public import TNLean.MPS.Operator.Simple.CommutingForm
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Product realization from physical-sector coordinates
@@ -290,7 +290,7 @@ theorem mpo_sectorCoordinateTensor_posSemidef
     ext x y
     simp [Matrix.piKronecker_apply]
   rw [heq]
-  exact Matrix.piKronecker_posSemidef _ fun n ↦ hpos _ _
+  exact Matrix.PosSemidef.piKronecker fun n ↦ hpos _ _
 
 /-- Positivity of every neighbouring sector operator makes the original tensor an MPDO.  The
 sector-coordinate operators are positive by their cyclic product decomposition, and the

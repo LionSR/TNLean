@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.Subregion
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Reading a local test inside a data region
@@ -58,7 +59,7 @@ theorem regionState_eq_of_data_marginal {R B : Finset V} (hRB : R ⊆ B)
       regionMatrix (regionState Ω B) (R.subtype (· ∈ B))) :
     regionState φ R = regionState Ω R := by
   classical
-  apply eq_of_forall_trace_mul_eq
+  apply Matrix.ext_iff_trace_mul_right.mpr
   intro K
   rw [trace_regionState_subregion_mul hRB φ K, trace_regionState_subregion_mul hRB Ω K, h]
 

@@ -30,9 +30,7 @@ above it.
 
 The primary thresholds `primaryScaleLimitThreshold` and
 `primaryScannerScaleThreshold` live with the primary scanner scale in
-`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`. The eventual statements
-`eventually_fine_clearance` and `eventually_beltReplacementScaleLimit` are
-derived from the explicit ones here.
+`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`.
 
 These are auxiliary to the explicit value of the constant in Theorem 1.1. The
 source asserts only the existence of that constant (`00-introduction.tex`,

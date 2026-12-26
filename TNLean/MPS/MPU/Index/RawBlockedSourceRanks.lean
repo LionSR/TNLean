@@ -5,9 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.BlockingRanks
-public import TNLean.MPS.MPU.Index.CompositionIndex
-public import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+import TNLean.MPS.MPU.Index.BlockingRanks
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import QICLean.Kraus.Transfer
 
 /-!
 # Raw blocked source-cut rank stabilization for arbitrary MPUs
@@ -364,7 +374,6 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
     (hmpo : ∀ N, 0 < N → mpo V N = mpo U N)
     {k : ℕ} (hk : 3 * D * D ≤ k) :
     r[U.blockOp k] = r[V.blockOp k] ∧ ℓ[U.blockOp k] = ℓ[V.blockOp k] := by
-  have : NeZero D := hU.neZero_bond
   set m := D * D with hmdef
   set kM := k - 2 * m with hkMdef
   have hk3 : 3 * m ≤ k := by rw [hmdef]; linarith

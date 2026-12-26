@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
-public import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
+public import Mathlib.Algebra.Group.Nat.Defs
+import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
 
 /-!
 # Gate-count recursion on the actual balanced interval tree

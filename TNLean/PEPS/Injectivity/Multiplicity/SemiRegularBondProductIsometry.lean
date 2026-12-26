@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
 public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
-public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 
 /-!
 # Overlaps preserved by the physical product of supported bond maps

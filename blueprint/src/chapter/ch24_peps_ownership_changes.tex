@@ -20,8 +20,20 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \subsection{Splitting a sheet}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray, wide=4}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{\bar s}{block, green, wide=2, down*2, up=none}
+    \tndeclare{V}{isometry, yellow, wide=2}
+    \tndeclare{V^\dagger}{coisometry, yellow, wide=2}
+    \tndeclare{L_\alpha}{gate, blue}
+    \tndeclare{R_\alpha}{gate, blue, wide=2}
+    \tndeclare{K_1^{\rm in},K_1^{\rm out}}{gate, blue, up[heavy]}
+    \tndeclare{K_2^{\rm in},K_2^{\rm out}}{gate, orange, up[heavy]}
+\end{tntensors}
+
 % ALVV arXiv:1602.08828v2, local_alg_arxiv_v2.tex, eq:H-mid-cut,
-% lines 810--821; this is a separate locality auxiliary, not that source theorem.
+% lines 810--821.
 \begin{lemma}[Support-intersection bound for an operator on two regions]
     \label{thm:peps_supported_left_factor_rank}
     \lean{ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le}
@@ -38,8 +50,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         \operatorname{OSR}(B) & \le q^{2|D\cap T|}.\label{eq:peps_left_factor}
     \end{align}
     The rank in~(\ref{eq:peps_left_factor}) is taken across $\mathcal H_T:\mathcal H_E$, allowing an empty
-    sum in the operator Schmidt decomposition. The statement includes
-    $q=0$ and empty regions. In particular, $|D\cap T|=1$ gives the bound
+    sum in the operator Schmidt decomposition. In particular, $|D\cap T|=1$ gives the bound
     $q^2$. This support estimate applies to the local terms in the
     nearest-neighbour Hamiltonian decomposition of
     \cite[Section~4.1]{Arad2016RigorousRG}.
@@ -58,16 +69,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \end{align}
     in the coordinates
     $\mathcal H_T\otimes\mathcal H_{\Lambda\setminus T}$.
-    For a configuration $e$ on $E$, let $\gamma(e)$ be the configuration on
-    $\Lambda\setminus T=E\sqcup U$ equal to $e$ on $E$ and to $u_0$ on $U$.
-    Restricting~(\ref{eq:peps_left_support_decomp}) at this fixed $u_0$ yields
-    \begin{align}
-        (\widehat R_\alpha)_{e,e'}
-          & =(R_\alpha)_{\gamma(e),\gamma(e')},\notag                                                   \\
-        B & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha.\label{eq:peps_left_restricted_decomp}
-    \end{align}
-    The identity on $U$ has entry $1$ at $(u_0,u_0)$, so the restriction
-    in~(\ref{eq:peps_left_restricted_decomp}) gives the same $B$. Its operator Schmidt rank is at most $M$.
+    The identity on $U$ has entry $1$ at $(u_0,u_0)$, so~(\ref{eq:peps_left_support_decomp}) at this fixed $u_0$ gives
+    \begin{tnmath}
+        \[ B=\sum_{\alpha=1}^M \tn[up={T,E}]{ | & | & \langle u_0| \\ L_\alpha & R_\alpha & \\ | & | & |u_0\rangle }\,, \]
+    \end{tnmath}
+    of operator Schmidt rank at most $M$ across $T:E$.
 \end{proof}
 
 \begin{lemma}[Support-intersection bound for a complementary operator]
@@ -88,8 +94,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     The tensor product in~(\ref{eq:peps_right_factor}) is read after canonical reassociation into
     $(\mathcal H_T\otimes\mathcal H_E)\otimes\mathcal H_U$.
     Here the operator Schmidt rank is the least number of simple operator
-    tensors in a decomposition, allowing the empty sum. The statement
-    includes $q=0$ and empty regions. In particular, $|D\cap E|=1$ gives
+    tensors in a decomposition, allowing the empty sum. In particular, $|D\cap E|=1$ gives
     the bound $q^2$.
 \end{lemma}
 \begin{proof}\leanok
@@ -105,20 +110,12 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         A & =\sum_{\alpha=1}^{M}L_\alpha\otimes R_\alpha,\notag                 \\
         M & \le\bigl(q^{|D\cap E|}\bigr)^2.\label{eq:peps_right_support_decomp}
     \end{align}
-    The count in~(\ref{eq:peps_right_support_decomp}) is the square of the number of configurations on $D\cap E$;
-    no factor-norm estimate is needed.
     Take $V$ from Lemma~\ref{lem:peps_frame_split_forms}.
-    For a configuration $u$ on $U$, let $\gamma(u)$ be the configuration
-    on $\Lambda\setminus E=T\sqcup U$ equal to $t_0$ on $T$ and to $u$ on $U$.
-    Evaluating both tensor decompositions at the same first-region
-    configuration $t_0$ gives
-    \begin{align}
-        (\widehat R_\alpha)_{u,u'}
-          & =(R_\alpha)_{\gamma(u),\gamma(u')},\notag                                                    \\
-        V & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha.\label{eq:peps_right_restricted_decomp}
-    \end{align}
-    Thus~(\ref{eq:peps_right_restricted_decomp}) gives a decomposition of $V$ with the same $M$ summands and bounds its
-    operator Schmidt rank. No injectivity of $\gamma$ is required.
+    The identity on $T$ has entry $1$ at $(t_0,t_0)$, so~(\ref{eq:peps_right_support_decomp}) at this fixed $t_0$ gives
+    \begin{tnmath}
+        \[ V=\sum_{\alpha=1}^M \tn[up={E,U}]{ | & \langle t_0| & | \\ L_\alpha & R_\alpha & \\ | & |t_0\rangle & | }\,, \]
+    \end{tnmath}
+    of operator Schmidt rank at most $M$ across $E:U$.
 \end{proof}
 
 \begin{lemma}[Splitting consequence on a sheet]
@@ -139,11 +136,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     $V\colon\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$, and unit vectors
     $s\in\mathcal H_T\otimes\mathcal B_T$, $s'\in\mathcal H_E\otimes\mathcal B_E$
     such that
-    \begin{align}
-        \lVert(\id_{TE}\otimes V)\Omega-s\otimes s'\rVert
-        \le\sqrt{2(1-e^{-b/2})}\le\sqrt b .
-        \label{eq:peps_frame_splitting}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \left\lVert\, \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ | & V & & | \\ \Omega & & & }
+            - \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ s & & s' & } \,\right\rVert
+            \le\sqrt{2(1-e^{-b/2})}\le\sqrt b . \label{eq:peps_frame_splitting} \end{equation}
+    \end{tnmath}
     In particular, for the sheet splitting of
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},
     lines 352--368), $b\le L^{-60}$ gives an error of at most $L^{-30}$; more
@@ -174,12 +171,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     set $\mathcal V=\id_{TE}\otimes V$ and let
     $S\colon\mathcal H_E\otimes\mathcal B_E\to\mathcal H_{TE}\otimes\mathcal B_T\otimes\mathcal B_E$
     act by $x\mapsto s\otimes x$. The birth map is
-    \begin{align}
-        B=\mathcal V^\dagger SS^\dagger\mathcal V
-        =\mathcal V^\dagger\bigl(\ket s\bra s_{T\mathcal B_T}
-        \otimes\id_{E\mathcal B_E}\bigr)\mathcal V
-        \label{eq:peps_frame_birth_map}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} B = \mathcal V^\dagger SS^\dagger\mathcal V =
+            \tn[up={T,U,E},down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\ \bar s & & | & | \\ | & V & & | }
+            \label{eq:peps_frame_birth_map} \end{equation}
+    \end{tnmath}
     (\texttt{05-frames.tex}, equation (birth-map), lines 414--426).
 \end{definition}
 
@@ -216,7 +212,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     $(B-\id)\psi=\mathcal V^\dagger(\Pi-\id)(\mathcal V\psi-s\otimes s')$,
     giving~(\ref{eq:peps_frame_birth_map_error}). On
     $\mathcal H_E\otimes(\mathcal H_T\otimes\mathcal H_U)$,
-    $S^\dagger\mathcal V=\id_E\otimes K$, so $B=\id_E\otimes K^\dagger K$.
+    $S^\dagger\mathcal V=\id_E\otimes K$ with
+    \begin{tnmath}
+        \[ K=\tn[up=\mathcal B_E,down={T,U}]{ \bar s & & | \\ | & V & }\,, \]
+    \end{tnmath}
+    so $B=\id_E\otimes K^\dagger K$.
 \end{proof}
 
 \begin{lemma}[Operators passing through an encoding]
@@ -372,27 +372,20 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \begin{definition}[Birth and death monomials]
     \label{def:peps_frame_birth_monomials}
     \lean{QuantumCircuit.Party.Sheet.birthWord,
-        QuantumCircuit.Party.Sheet.privateBirthWord,
-        QuantumCircuit.Party.Sheet.deathChain,
-        QuantumCircuit.Party.Sheet.privateDeathChain}
+        QuantumCircuit.Party.Sheet.deathChain}
     \leanok
     \uses{def:peps_frame_birth_map,def:peps_party_monomial,lem:peps_front_registers}
     Let $K=\bra s(\id_T\otimes V)\colon\mathcal H_T\otimes\mathcal H_U\to\mathcal B_E$
     be as in Lemma~\ref{lem:peps_frame_birth_map}, with $\mathcal H_U$ at
-    $P_\circ$ and untouched spectator registers. For $Q_\circ\neq P_\circ$:
-    \begin{itemize}
-        \item the birth monomial takes $\mathcal H_T$ at $P_\circ$, applies $K$
-              at $P_\circ$ ($\mathcal H_T\otimes\mathcal H_U\to\mathcal B_E$),
-              prepares the pair source $s\in\mathcal H_T\otimes\mathcal B_T$ between
-              $Q_\circ$ and $P_\circ$, and applies $V^\dagger$ at $P_\circ$
-              ($\mathcal B_T\otimes\mathcal B_E\to\mathcal H_U$)
-              (\texttt{05-frames.tex}, lines 413--419);
-        \item the death monomial takes $\mathcal H_T$ at $Q_\circ$, applies $V$
-              at $P_\circ$ ($\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$),
-              applies the pair effect $\bra s$ on $\mathcal H_T\otimes\mathcal B_T$,
-              and applies $K^\dagger$ at $P_\circ$
-              ($\mathcal B_E\to\mathcal H_T\otimes\mathcal H_U$) (lines 439--446).
-    \end{itemize}
+    $P_\circ$ and untouched spectator registers. For $Q_\circ\neq P_\circ$ the monomials are, with $s$ the pair
+    source of the birth and $\bra s$ the pair effect of the death,
+    \begin{tnmath}
+        \[ \tn[title="birth", up={T,U}, down={T,U}]{ | & V^\dagger & \\ s & & | \\ & K : gate, yellow, wide=2, up_1=none &
+                \\ "$Q_\circ$" : region, blue, above \on (1,1)..(1,3) \\ "$P_\circ$" : region, orange, above \on (2,1)..(3,3) } \qquad\qquad
+            \tn[title="death", up={T,U}, down={T,U}]{ & K^\dagger : gate, yellow, wide=2, down_1=none & \\ \bar s & & | \\ | & V &
+                \\ "$Q_\circ$" : region, blue, above \on (1,1)..(1,3) \\ "$P_\circ$" : region, orange, above \on (2,1)..(3,3) } \]
+    \end{tnmath}
+    (\texttt{05-frames.tex}, lines 413--419 and 439--446).
     For $Q_\circ=P_\circ$, both are the single private contraction
     $K^\dagger K$ at $P_\circ$ (lines 447--449).
 \end{definition}
@@ -401,18 +394,15 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \label{lem:peps_frame_birth_monomial_operators}
     \lean{QuantumCircuit.Party.Sheet.op_birthWord,
         QuantumCircuit.Party.Sheet.op_deathChain,
-        QuantumCircuit.Party.Sheet.op_privateBirthWord,
-        QuantumCircuit.Party.Sheet.op_privateDeathChain,
+        QuantumCircuit.Party.Sheet.exists_privateBirthWord,
+        QuantumCircuit.Party.Sheet.exists_privateDeathChain,
         ManyBody.norm_birthKernel_le_one,
         Matrix.IsIsometry.l2_opNorm_le_one,
         EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct,
         QuantumCircuit.Party.Sheet.isAllowed_birthWord,
-        QuantumCircuit.Party.Sheet.isAllowed_privateBirthWord,
         QuantumCircuit.Party.Sheet.isAllowed_deathChain,
         QuantumCircuit.Party.Sheet.usesOnly_birthWord,
         QuantumCircuit.Party.Sheet.sourceCount_birthWord,
-        QuantumCircuit.Party.Sheet.usesOnly_privateBirthWord,
-        QuantumCircuit.Party.Sheet.sourceCount_privateBirthWord,
         QuantumCircuit.Party.Sheet.usesOnly_deathChain,
         QuantumCircuit.Party.Sheet.forallGate_isRight_deathChain,
         QuantumCircuit.Party.Sheet.numGates_deathChain}
@@ -428,7 +418,8 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \begin{proof}\leanok
     Since $\|s\|=1$ and $\|V\|\le 1$, $\|K\|\le 1$. On $t\otimes u$, the birth
     monomial computes $(\id_T\otimes V^\dagger)(s\otimes K(t\otimes u))=K^\dagger K(t\otimes u)$,
-    and the death monomial computes $K^\dagger(\bra s\otimes\id_{\mathcal B_E})(t\otimes Vu)=K^\dagger K(t\otimes u)$.
+    and the death monomial computes $K^\dagger(\bra s\otimes\id_{\mathcal B_E})(t\otimes Vu)=K^\dagger K(t\otimes u)$:
+    both are the picture~(\ref{eq:peps_frame_birth_map}) of $B$ without the line $E$.
 \end{proof}
 
 \begin{lemma}[Reorderings of site registers]
@@ -438,8 +429,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \leanok
     \uses{def:lattice_site_registers,lem:lattice_site_register_coordinates,thm:peps_append_spectators}
     For a list $\ell$ of sites and a condition $f$, let $\ell_+$ and $\ell_-$
-    retain the sites satisfying $f$ and not satisfying it, in their original
-    order; if $\ell$ has no repeated site, neither part has one. The following
+    be the sublists of the sites satisfying $f$ and not satisfying it; if $\ell$ has no repeated site, neither part has one. The following
     compositions of exchanges of adjacent tensor factors use no party and no pair
     resource, and each sends product basis vectors to the indicated product basis
     vectors: moving the site registers of the sites satisfying a condition in front
@@ -466,7 +456,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         TNLean.PEPS.EncodedFrame.tagAppendEquiv_tagConfigEquiv}
     \leanok
     \uses{def:peps_frame_registers,lem:peps_frame_registers_coordinates,def:peps_monomial_parties,lem:lattice_register_reorderings}
-    For a duplicate-free site list $\ell$ and predicate $f$, let $\ell_+=\{x\in\ell:f(x)\}$
+    For a duplicate-free site list $\ell$ and a condition $f$, let $\ell_+=\{x\in\ell:f(x)\}$
     and $\ell_-=\{x\in\ell:\neg f(x)\}$ in the order of $\ell$. Partitioning
     $\ell\mapsto(\ell_+,\ell_-)$ and its inverse, reassociating or swapping
     register blocks, splitting/merging tag registers across concatenated hole
@@ -697,8 +687,12 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     By Lemma~\ref{lem:peps_frame_split_forms} and Lemma~\ref{lem:peps_frame_commute},
     on each tag pair the sheet encoder factors across
     $\mathcal H_{Y\cap\Lambda}\otimes\mathcal H_{\Lambda\setminus Y}$ into
-    inside-$Y$ and outside-$Y$ hole products; conjugating by $F_{Y\cap\Lambda}$
-    swaps the inside-$Y$ factors, matching $\mathcal R$ on the tags.
+    inside-$Y$ and outside-$Y$ hole products, $K_{\mathcal F_i}=K_i^{\rm in}\otimes K_i^{\rm out}$. With
+    the sites and the tags on the heavy lines,
+    \begin{tnmath}
+        \[ \mathcal RK_{\rm in} = \tn{ | & \times & & | \\ K_1^{\rm out} & K_1^{\rm in} & K_2^{\rm in} & K_2^{\rm out} }
+            = \tn{ K_1^{\rm out} & K_2^{\rm in} & K_1^{\rm in} & K_2^{\rm out} \\ | & \times & & | } = K_{\rm out}F_{Y\cap\Lambda}\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Buffer correction]
@@ -713,12 +707,13 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \uses{lem:peps_frame_splitting}
     With the splitting isometry $V\colon\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$
     of Lemma~\ref{lem:peps_frame_splitting}, define the buffer correction on
-    $\mathcal H_U^{\otimes 2}$ (extended as $\id$ on $T\cup E$) by
-    \begin{align}
-        D_U=(V^{\otimes2})^\dagger F_{\mathcal B_T}V^{\otimes2},
-        \label{eq:peps_frame_buffer_correction}
-    \end{align}
-    where $F_{\mathcal B_T}$ swaps the two copies of $\mathcal B_T$
+    $\mathcal H_U^{\otimes 2}$ (extended as $\id$ on $T\cup E$), where $F_{\mathcal B_T}$ swaps the two copies
+    of $\mathcal B_T$, by
+    \begin{tnmath}
+        \begin{equation} D_U=(V^{\otimes2})^\dagger F_{\mathcal B_T}V^{\otimes2}
+            = \tn{ V^\dagger & & V^\dagger & \\ | & \times & & | \\ V : up={\mathcal B_E,\mathcal B_T} & & V : up={\mathcal B_T,\mathcal B_E} & }
+            \label{eq:peps_frame_buffer_correction} \end{equation}
+    \end{tnmath}
     (\texttt{05-frames.tex}, equation (exchange-buffer-correction), lines 503--510).
 \end{definition}
 
@@ -1273,18 +1268,9 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.isMonomialBounded_liftOne,
         QuantumCircuit.Party.isExpansionBounded_liftOne,
         QuantumCircuit.Party.nonprivateCount_liftOne,
-        QuantumCircuit.Party.hasBoundedChange_activate,
-        QuantumCircuit.Party.hasBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_liftOne,
         QuantumCircuit.Party.exists_isBoundedChange_of_eq,
-        QuantumCircuit.Party.HasBoundedChange.perm_left,
-        QuantumCircuit.Party.HasBoundedChange.perm_right,
-        QuantumCircuit.Party.hasBoundedChange_refl,
         QuantumCircuit.Party.isBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_perm_liftOne,
-        QuantumCircuit.Party.HasBoundedChange.mono,
         QuantumCircuit.Party.isBoundedChange_liftOne,
-        QuantumCircuit.Party.hasBoundedChange_of_perm,
         QuantumCircuit.Party.exists_relabel_stackVec_of_perm,
         QuantumCircuit.Party.hasSourceBoundedChange_refl,
         QuantumCircuit.Party.HasSourceBoundedChange.perm_right,

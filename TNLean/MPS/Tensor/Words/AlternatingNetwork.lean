@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiTensorProductPhase
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.Kronecker.PiTensorProductPhase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Alternating open tensor networks
@@ -64,7 +64,6 @@ left bond index.
 Source: arXiv:2502.20257, equation `eq:lemma_equality`, lines 2296--2361. -/
 noncomputable def openAlternatingNetwork
     {n : ℕ} {d : Fin n → ℕ} (D : Fin (n + 1) → ℕ) (p : Fin n → Type*)
-    [∀ i : Fin n, Finite (p i)]
     (A : (i : Fin n) → MPSTensor (d i) (D i.castSucc))
     (B : (i : Fin n) → Matrix (p i × Fin (D i.castSucc)) (Fin (D i.succ)) ℂ)
     (σ : (i : Fin n) → Fin (d i)) (τ : (i : Fin n) → p i) :
@@ -226,16 +225,6 @@ theorem inverseContraction_openAlternatingNetwork
             (matrixUnit_prod_eq_zero_of_path_ne z x q y hboundary.2 hx) _
         · simp [hboundary]
 
-private theorem exists_matrix_entry_ne_zero
-    {r c : Type*} (M : Matrix r c ℂ) (hM : M ≠ 0) :
-    ∃ a b, M a b ≠ 0 := by
-  classical
-  by_contra h
-  apply hM
-  ext a b
-  by_contra hab
-  exact h ⟨a, b, hab⟩
-
 /-- The nondegenerate corrected form of the alternating-network proportionality
 lemma: equality of the connected open chains forces the intervening tensors to
 be proportional, with product-one proportionality scalars.
@@ -298,7 +287,7 @@ theorem exists_scalars_of_openAlternatingNetwork_eq
   have htensor :
       (⨂ₜ[ℂ] i : Fin n, B i) = ⨂ₜ[ℂ] i : Fin n, B' i :=
     piTensorProduct_eq_of_forall_matrix_entry_prod_eq B B' hentries
-  choose r c hrc using fun i ↦ exists_matrix_entry_ne_zero (B i) (hB i)
+  choose r c hrc using fun i ↦ Matrix.exists_entry_ne_zero_of_ne_zero (B i) (hB i)
   obtain ⟨κ, hκprod, hκ⟩ :=
     PiTensorProduct.exists_kappa_of_tprod_eq_smul
       (fun i (_ : Fin 1) ↦ B' i) (fun i (_ : Fin 1) ↦ B i)

@@ -10,23 +10,19 @@
     $A=D\mathbin{\dot\cup}\bigcup_iX_i$ is an ordered two-family partition, with
     family labels $f_i\in\{0,1\}$. Put $B=\Lambda\setminus A$ and
     $P_i=\bigcup_{j<i,\,f_j=f_i}X_j$.
+    With the family $f_i=1$ in blue and $f_i=0$ in orange, for example, $P_5=X_1\cup X_3$ and $P_6=X_2\cup X_4$:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, gray, pale \face (-.7,-.5)..(4.7,2.5) \\ : face, blue \face p..p+(1,1) \for p={(0,1),(2,1),(1,0)} \\ : face, orange \face p..p+(1,1) \for p={(1,1),(0,0),(2,0)} \\ : face, white \face (3,0)..(4,2) \\ X_1 : text \at (.5,1.5) \\ X_2 : text \at (1.5,1.5) \\ X_3 : text \at (2.5,1.5) \\ X_4 : text \at (.5,.5) \\ X_5 : text \at (1.5,.5) \\ X_6 : text \at (2.5,.5) \\ D : text \at (3.5,1) \\ B : text \at (4.35,1) } \]
+    \end{tnmath}
     If $I_\Omega(X_i:B\cup P_i)\le\varepsilon_i$ for every index, then
-    \begin{align}
+    \[
         S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i.
-        \notag
-    \end{align}
-    This is \cite[Lemma~11.1]{OpenAI2026AreaLaw}, with no Hamiltonian or
-    geometric hypothesis. Empty pieces, families, and residual sets are allowed.
+        \]
+    This is \cite[Lemma~11.1]{OpenAI2026AreaLaw}. Empty regions, families, and residual sets are allowed.
     The same bound holds for a unit vector in any finite tensor product of
-    finite-dimensional spaces with site-dependent local dimensions, and the
-    lattice statement above specializes it to sites in $\mathbb Z^2$ with
-    local dimension $q$.
+    finite-dimensional spaces with site-dependent local dimensions.
 \end{theorem}
 \begin{proof}\leanok
-    Restricting the common index order to each family label gives $P_i$ as its
-    preceding union. Because the finite-domain partial trace agrees with the
-    finite-product partial trace after identifying the complementary
-    configuration bases, two-family entropy cancellation applies, and since the
-    two disjoint family index sets exhaust the common index set, their error
-    sums add to $\sum_i\varepsilon_i$.
+    In the order of one family, $P_i$ is the union of the regions before $X_i$. Two-family entropy
+    cancellation therefore applies, and the error sums of the two families add to $\sum_i\varepsilon_i$.
 \end{proof}

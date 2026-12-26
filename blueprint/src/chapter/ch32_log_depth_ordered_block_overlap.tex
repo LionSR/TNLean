@@ -1,9 +1,14 @@
 \subsection{Quadratic overlap estimates for ordered blocks}
 
-The following estimates extend the second-order comparison to blocks of
-unequal lengths. They refine the first-order error in
-\cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation}; the exponent obtained
-here is a project result.
+\begin{tntensors}
+    \tndeclare{P,P_\ell}{mps, red}
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{\sigma}{matrix, orange}
+\end{tntensors}
+
+The second-order comparison extends to blocks of unequal lengths. It refines
+the first-order error in \cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation};
+the exponent obtained here is a project result.
 
 \begin{lemma}[Distance between unit vectors]
     \label{thm:ldp_unit_vector_deficit}
@@ -13,9 +18,8 @@ here is a project result.
     $1-\operatorname{Re}\langle x,y\rangle=\lVert x-y\rVert^2/2$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding $\lVert x-y\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2
-        -2\operatorname{Re}\langle x,y\rangle$ and substituting the unit norms
-    gives the identity.
+    $\lVert x-y\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2
+        -2\operatorname{Re}\langle x,y\rangle$.
 \end{proof}
 
 \begin{lemma}[Trace identity and weighted norm for polar compression]
@@ -53,7 +57,9 @@ here is a project result.
     Let $B$ be a tensor, $P$ its positive polar tensor, and $\sigma\ge0$ a
     matrix on its virtual space. Let $P_\infty$ be the fixed-point tensor
     associated with $\sigma$, and let
-    $\alpha=\Tr\sum_iP^i\sigma(P_\infty^i)^\dagger$.
+    \begin{tnmath}
+        \[ \alpha = \tn{ ( & P & \sigma) \\ & \bar P_\infty & } \]
+    \end{tnmath}
     Then $\alpha$ is real and nonnegative.
 \end{lemma}
 \begin{proof}\leanok
@@ -61,8 +67,7 @@ here is a project result.
     For the positive polar matrix $G$ of the physical matrix of $B$,
     the trace identity in Lemma~\ref{lem:ldp_polar_compression_trace}(1)
     gives $\alpha=\Tr(G((\sqrt\sigma)^{\mathsf T}\otimes\sigma))$.
-    Both factors are positive semidefinite, so their trace product is
-    real and nonnegative.
+    Both factors are positive semidefinite.
 \end{proof}
 
 \begin{lemma}[Quadratic polar compression deficit]
@@ -77,7 +82,7 @@ here is a project result.
         =\lVert\iota(P)-\iota(P_\infty)\rVert^2/2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_unit_vector_deficit,thm:ldp_positive_part_overlap_second_order,lem:ldp_polar_compression_trace,thm:ldpolar_blocked_transfer}
+    \uses{thm:ldp_unit_vector_deficit,lem:ldp_polar_compression_trace,thm:ldpolar_blocked_transfer}
     The positive polar tensor has the same transfer map as $B$. Thus
     $\lVert\iota(P)\rVert=\lVert\iota(P_\infty)\rVert=1$ by
     Lemma~\ref{lem:ldp_polar_compression_trace}(2), and
@@ -151,7 +156,10 @@ preparation error is estimated separately by a squared-distance inequality.
         thm:ldp_positive_part_overlap_second_order}
     The fixed-point transfer matrix $e$ satisfies $e^2=e$ and
     $\Tr e=1$. Each factor has scalar compression
-    $e\tau_\ell e=\alpha_\ell e$.
+    \begin{tnmath}
+        \[ e\tau_\ell e = \tn{ \sigma) & ( & P_\ell & \sigma) & ( \\ & & \bar P_\infty & & }
+            = \alpha_\ell\, \tn{ \sigma) & ( \\ & } = \alpha_\ell e . \]
+    \end{tnmath}
     Lemmas~\ref{thm:ldp_polar_compression_nonnegative} and
     \ref{thm:ldp_polar_compression_deficit} give
     $0\le\alpha_\ell\le1$ and

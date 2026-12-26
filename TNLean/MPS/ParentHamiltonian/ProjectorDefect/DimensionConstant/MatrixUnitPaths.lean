@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Channel.KrausMap.KrausMap
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Physical path vectors for weighted matrix-unit tensors
@@ -158,12 +158,10 @@ namespace MPSTensor.FNWDimensionConstant
 
 /-- Nonzero weights retain every matrix unit in the span of the letters. -/
 theorem matrixUnitTensor_isInjective {k : ℕ} (t : Matrix (Fin k) (Fin k) ℝ)
-    (ht : ∀ i j, t i j ≠ 0) : Kraus.IsInjective (matrixUnitTensor t) := by
-  apply Submodule.eq_top_of_forall_single_mem
-  intro i j
-  simpa [Matrix.smul_single, ht i j] using
-    (Submodule.span ℂ (Set.range (matrixUnitTensor t))).smul_mem (t i j : ℂ)⁻¹
-      (Submodule.subset_span (Set.mem_range_self (finProdFinEquiv (i, j))))
+    (ht : ∀ i j, t i j ≠ 0) : Kraus.IsInjective (matrixUnitTensor t) :=
+  isInjective_of_letter_eq_smul_single fun i j =>
+    ⟨finProdFinEquiv (i, j), t i j, Complex.ofReal_ne_zero.2 (ht i j), by
+      simp [matrixUnitTensor, Matrix.smul_single]⟩
 
 /-- Unit column sums of the squared weights give trace preservation. -/
 theorem matrixUnitTensor_isTP {k : ℕ} (t : Matrix (Fin k) (Fin k) ℝ)

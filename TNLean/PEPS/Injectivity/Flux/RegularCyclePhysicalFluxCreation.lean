@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-
-public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+import QICLean.Algebra.Matrix.MonomialMatrix
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Coherent flux creation in an actual regular region
@@ -256,7 +255,8 @@ private theorem column_split
     simp only [Prod.mk.injEq]
   have hy : ((cycleSplit R T o e).symm (s,b)).1 = b.1 := rfl
   simp only [hy, hcycle]
-  split_ifs <;> simp_all
+  by_cases hs : s = x*t*x⁻¹ <;> simp only [hs, true_and, false_and, and_false, ite_true, ite_false,
+    mul_one, mul_zero]
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 open scoped Classical in

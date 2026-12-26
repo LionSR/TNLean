@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Kraus.Transfer
-public import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite Gram matrices of a moving domain wall

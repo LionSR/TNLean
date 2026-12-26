@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.Nat.Log
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Spectral.LowEnergy.WindowExtraction
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Buffer shortening and state-count obstruction for the low-density algorithm
@@ -142,72 +142,36 @@ theorem exists_chain_no_orthonormal_full_window_energy_le :
     simp [Φ]
   let hRaw : H.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  have hH0 : 0 ≤ H := by rw [hH_eq]; exact hM0
-  have hH1 : H ≤ 1 := by rw [hH_eq]; exact hM1
-  have hH0_psd : H.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hH0
-  have h1H_psd : (1 - H).PosSemidef := Matrix.le_iff.mp hH1
-  -- Every eigenvalue of `H` lies in `[0, 1]`.
-  have heig_nonneg : ∀ j, 0 ≤ hRaw.eigenvalues j :=
-    fun j ↦ hH0_psd.eigenvalues_nonneg j
-  have heig_le_one : ∀ j, hRaw.eigenvalues j ≤ 1 := by
-    intro j
-    let v := hRaw.eigenvectorBasis j
-    let vf : (Fin 2 → Fin 2) → ℂ := fun x ↦ v.ofLp x
-    have hv_norm : ‖v‖ = 1 := hRaw.eigenvectorBasis.orthonormal.1 j
-    have hv_inner : star vf ⬝ᵥ vf = 1 := by
-      have h1 : inner ℂ v v = 1 := by
-        rw [inner_self_eq_norm_sq_to_K, hv_norm]
-        simp
-      rwa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
-    have hv_eig : H *ᵥ vf = (hRaw.eigenvalues j : ℂ) • vf :=
-      hRaw.mulVec_eigenvectorBasis j
-    have hq := h1H_psd.dotProduct_mulVec_nonneg vf
-    have hval : star vf ⬝ᵥ (1 - H) *ᵥ vf = 1 - (hRaw.eigenvalues j : ℂ) := by
-      rw [Matrix.sub_mulVec, Matrix.one_mulVec, hv_eig, dotProduct_sub, dotProduct_smul,
-        hv_inner, smul_eq_mul, mul_one]
-    rw [hval] at hq
-    have hre : 0 ≤ (1 - (hRaw.eigenvalues j : ℂ)).re := (RCLike.nonneg_iff.mp hq).1
-    simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re] at hre
-    linarith
-  -- `minEigenvalue hRaw = 0`, attained at `e0 = Pi.single z0 1`.
-  have hmin_ge : 0 ≤ minEigenvalue hRaw := by
-    obtain ⟨j, hj⟩ := minEigenvalue_achieved hRaw
-    rw [← hj]
-    exact heig_nonneg j
-  have hmin_le : minEigenvalue hRaw ≤ 0 := by
-    have hsub := sub_minEigenvalue_smul_one_posSemidef hRaw
-    let e0 : ManyBody.Config (fun _ : Fin 2 ↦ Fin 2) → ℂ := Pi.single z0 1
-    have hHe0 : H *ᵥ e0 = 0 := by
-      ext x
-      rw [hH_eq]
-      simp only [M, e0, d, Matrix.mulVec_diagonal, Pi.zero_apply]
-      by_cases hxz : x = z0
-      · subst hxz; simp
-      · simp [hxz]
-    have hq := hsub.dotProduct_mulVec_nonneg e0
-    have hval : star e0 ⬝ᵥ (H - (minEigenvalue hRaw : ℂ) • 1) *ᵥ e0 =
-        -(minEigenvalue hRaw : ℂ) := by
-      rw [Matrix.sub_mulVec, hHe0, zero_sub, Matrix.smul_mulVec, Matrix.one_mulVec,
-        dotProduct_neg, dotProduct_smul, smul_eq_mul]
-      have hdot : star e0 ⬝ᵥ e0 = 1 := by
-        simp [e0, dotProduct, Pi.single_apply]
-      rw [hdot, mul_one]
-    rw [hval] at hq
-    have hre : 0 ≤ (-(minEigenvalue hRaw : ℂ)).re := (RCLike.nonneg_iff.mp hq).1
-    simp only [Complex.neg_re, Complex.ofReal_re] at hre
-    linarith
-  have hmin_eq : minEigenvalue hRaw = 0 := le_antisymm hmin_le hmin_ge
+  -- The spectrum of `H` is `{0, 9/10}`.
+  have hspec : ∀ z : ℝ, z ∈ spectrum ℝ H ↔ ∃ x, d x = (z : ℂ) := by
+    intro z
+    rw [← spectrum.algebraMap_mem_iff ℂ, hH_eq, _root_.spectrum_diagonal]
+    rfl
+  have hspec_bounds : ∀ z ∈ spectrum ℝ H, 0 ≤ z ∧ z ≤ 1 := by
+    intro z hz
+    obtain ⟨x, hx⟩ := (hspec z).mp hz
+    dsimp only [d] at hx
+    split_ifs at hx
+    · have : z = 0 := by exact_mod_cast hx.symm
+      norm_num [this]
+    · have : z = 9 / 10 := Complex.ofReal_injective (by rw [← hx]; norm_num)
+      norm_num [this]
+  have hmin_eq : minEigenvalue hRaw = 0 :=
+    hRaw.minEigenvalue_eq_of_mem_spectrum_of_le 0 ((hspec 0).mpr ⟨z0, by simp [d]⟩)
+      fun z hz ↦ (hspec_bounds z hz).1
   -- Therefore `G 1 = ⊤`, so `finrank (G 1) = 4`.
-  have hG_top : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-      (minEigenvalue hRaw + 1) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [← hRaw.eigenvectorBasis.sum_repr' x]
-    refine Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ ?_
-    exact Submodule.subset_span ⟨j, by rw [hmin_eq, zero_add]; exact heig_le_one j, rfl⟩
   have hdim : Module.finrank ℂ
       (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
         (minEigenvalue hRaw + 1)) = 4 := by
+    have hG_top : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
+        (minEigenvalue hRaw + 1) = ⊤ := by
+      rw [eq_top_iff]
+      intro x _
+      rw [← hRaw.eigenvectorBasis.sum_repr' x]
+      refine Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
+        (Submodule.subset_span ⟨j, ?_, rfl⟩)
+      rw [hmin_eq, zero_add]
+      exact (hspec_bounds _ (hRaw.eigenvalues_mem_spectrum_real j)).2
     rw [hG_top, finrank_top]
     simp
   with_reducible refine ⟨hdim, fun hex ↦ ?_⟩
@@ -217,79 +181,24 @@ theorem exists_chain_no_orthonormal_full_window_energy_le :
       Orthonormal ℂ ψ ∧ ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin H (ψ i))).re ≤
         minEigenvalue hRaw + 1 - 1 / 2 + 1 / 100 := by
     with_reducible exact hex
-  -- Build the unitary matrix `U` whose columns are `ψ ∘ e`, where `e : (Fin 2 → Fin 2) ≃ Fin 4`.
-  let e : (Fin 2 → Fin 2) ≃ Fin (Module.finrank ℂ
-      (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-        (minEigenvalue hRaw + 1))) :=
-    Fintype.equivOfCardEq (by simp [hdim])
-  let U : Matrix (ManyBody.Config (fun _ : Fin 2 ↦ Fin 2))
-      (ManyBody.Config (fun _ : Fin 2 ↦ Fin 2)) ℂ := fun x y ↦ (ψ (e y)).ofLp x
-  have hUHU : Uᴴ * U = 1 := by
-    ext y₁ y₂
-    change (∑ x : Fin 2 → Fin 2, star ((ψ (e y₁)).ofLp x) * (ψ (e y₂)).ofLp x) =
-      if y₁ = y₂ then 1 else 0
-    have hinner : ∑ x : Fin 2 → Fin 2, star ((ψ (e y₁)).ofLp x) * (ψ (e y₂)).ofLp x =
-        inner ℂ (ψ (e y₁)) (ψ (e y₂)) := by
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
-      exact Finset.sum_congr rfl fun x _ ↦ mul_comm _ _
-    rw [hinner, orthonormal_iff_ite.mp hψ]
-    simp
-  have hUUH : U * Uᴴ = 1 := mul_eq_one_comm.mp hUHU
-  have htrace_eq : ∑ y : Fin 2 → Fin 2, inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y))) =
-      H.trace := by
-    have h1 : ∑ y : Fin 2 → Fin 2, inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y))) =
-        (Uᴴ * H * U).trace := by
-      simp only [Matrix.trace, Matrix.diag]
-      refine Finset.sum_congr rfl fun y _ ↦ ?_
-      calc inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y)))
-          = ∑ x : Fin 2 → Fin 2, star ((ψ (e y)).ofLp x) *
-              ∑ z : Fin 2 → Fin 2, H x z * (ψ (e y)).ofLp z := by
-            rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
-            refine Finset.sum_congr rfl fun x _ ↦ ?_
-            rw [mul_comm]
-            rfl
-        _ = ∑ z : Fin 2 → Fin 2, (∑ x : Fin 2 → Fin 2, star ((ψ (e y)).ofLp x) * H x z) *
-              (ψ (e y)).ofLp z := by
-            simp_rw [Finset.mul_sum, Finset.sum_mul]
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
-            ring
-        _ = (Uᴴ * H * U) y y := by
-            rw [Matrix.mul_apply]
-            refine Finset.sum_congr rfl fun z _ ↦ ?_
-            rw [Matrix.mul_apply]
-            rfl
-    rw [h1, Matrix.trace_mul_cycle, hUUH, Matrix.one_mul]
-  have hH_trace : H.trace = (27 / 10 : ℂ) := by
-    rw [hH_eq]
-    simp only [M, Matrix.trace_diagonal, d]
-    have hcard : (Finset.univ : Finset (Fin 2 → Fin 2)).card = 4 := by simp
-    have hsum : ∑ x : Fin 2 → Fin 2, (if x = z0 then (0 : ℂ) else 9 / 10) =
-        ((Finset.univ.erase z0).card : ℂ) * (9 / 10 : ℂ) := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ z0)]
-      simp only [↓reduceIte, zero_add]
-      have hconst : ∑ x ∈ Finset.univ.erase z0, (if x = z0 then (0 : ℂ) else 9 / 10) =
-          ∑ _x ∈ Finset.univ.erase z0, (9 / 10 : ℂ) :=
-        Finset.sum_congr rfl fun x hx ↦ by simp [Finset.ne_of_mem_erase hx]
-      rw [hconst, Finset.sum_const, nsmul_eq_mul]
-    rw [hsum, Finset.card_erase_of_mem (Finset.mem_univ z0), hcard]
-    norm_num
-  have hsum_re : ∑ y : Fin 2 → Fin 2,
-      (inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y)))).re = 27 / 10 := by
-    have h := congrArg Complex.re htrace_eq
-    rw [Complex.re_sum, hH_trace] at h
-    norm_num at h
+  -- The four states form an orthonormal basis, so their energies sum to `Tr H = 27/10`.
+  let b : OrthonormalBasis _ ℂ (EuclideanSpace ℂ (Fin 2 → Fin 2)) :=
+    OrthonormalBasis.mk hψ (hψ.linearIndependent.span_eq_top_of_card_eq_finrank'
+      (by rw [Fintype.card_fin, hdim]; simp)).ge
+  have hsum : ∑ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin H (ψ i))).re = 27 / 10 := by
+    have htr : LinearMap.trace ℂ _ (Matrix.toEuclideanLin H) = 27 / 10 := by
+      rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.trace_toLin_eq, hH_eq]
+      simp only [M, Matrix.trace_diagonal, d, Finset.sum_ite, Finset.sum_const_zero, zero_add,
+        Finset.sum_const, Finset.filter_ne', nsmul_eq_mul]
+      rw [Finset.card_erase_of_mem (Finset.mem_univ z0)]
+      norm_num
+    have h := congrArg Complex.re ((LinearMap.trace_eq_sum_inner _ b).symm.trans htr)
+    rw [Complex.re_sum] at h
+    norm_num [b] at h ⊢
     exact h
-  have hsum_le : ∑ y : Fin 2 → Fin 2,
-      (inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y)))).re ≤ 4 * (51 / 100 : ℝ) := by
-    calc ∑ y : Fin 2 → Fin 2,
-            (inner ℂ (ψ (e y)) (Matrix.toEuclideanLin H (ψ (e y)))).re
-        ≤ ∑ _y : Fin 2 → Fin 2, (51 / 100 : ℝ) := by
-            refine Finset.sum_le_sum fun y _ ↦ ?_
-            have hEy := hE (e y)
-            linarith only [hEy, hmin_eq]
-      _ = 4 * (51 / 100 : ℝ) := by simp
-  linarith only [hsum_re, hsum_le]
+  have hle := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hE i
+  rw [hsum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, hdim, hmin_eq] at hle
+  norm_num at hle
 
 end TNLean.MPS.AreaLaw.ALVV
 

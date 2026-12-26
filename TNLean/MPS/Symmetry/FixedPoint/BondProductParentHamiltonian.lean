@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.LinearMap.DivisionRing
-public import QICLean.Analysis.Projection.CommutingProjectionProduct
 public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import QICLean.Analysis.Projection.Geometry
 
 /-!
 # Parent Hamiltonian of independent bonds
@@ -379,35 +381,5 @@ theorem normalizedBondInterpolationVector_sum_normSq
   rw [← Equiv.sum_comp finProdFinEquiv]
   simpa [normalizedBondInterpolationVector, Fintype.sum_prod_type] using
     normalizedBondInterpolationMatrix_sum_normSq h₀ h₁ γ
-
-/-- Uniform gap of the commuting parent Hamiltonian for the normalized
-interpolating bonds. The Hilbert space here is the regrouped product of
-independent bonds. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem normalizedBondInterpolation_parent_gap_one
-    {D₀ D₁ : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ)
-    {N : ℕ} (hN : 1 ≤ N)
-    (v : EuclideanSpace ℂ
-      (Fin N → Fin ((D₀ + D₁) * (D₀ + D₁)))) :
-    (⟪bondProductParentHamiltonianLin
-      (normalizedBondInterpolationVector D₀ D₁ γ) hN v, v⟫_ℂ).re ≤
-      (⟪bondProductParentHamiltonianLin
-        (normalizedBondInterpolationVector D₀ D₁ γ) hN v,
-        bondProductParentHamiltonianLin
-          (normalizedBondInterpolationVector D₀ D₁ γ) hN v⟫_ℂ).re :=
-  bondProductParentHamiltonian_gap_one _
-    (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ) hN v
-
-/-- The normalized interpolating bond has the product bond state as its
-unique ground line in independent-bond coordinates. Source:
-arXiv:1010.3732, Section II.F.2. -/
-theorem normalizedBondInterpolation_parent_groundSpace_eq_span
-    {D₀ D₁ : ℕ} (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ)
-    {N : ℕ} (hN : 1 ≤ N) :
-    LinearMap.ker (bondProductParentHamiltonianLin
-      (normalizedBondInterpolationVector D₀ D₁ γ) hN) =
-      Submodule.span ℂ
-        {bondProductState (normalizedBondInterpolationVector D₀ D₁ γ) N} :=
-  bondProductParentHamiltonian_groundSpace_eq_span _
-    (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ) hN
 
 end MPSTensor

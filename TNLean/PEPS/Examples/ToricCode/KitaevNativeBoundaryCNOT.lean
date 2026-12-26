@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
-public import TNLean.PEPS.Tensor.Region.RegionTransport
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.Tensor.Region.RegionTransport
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Boundary CNOTs on the actual native checkerboard block
@@ -31,7 +30,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

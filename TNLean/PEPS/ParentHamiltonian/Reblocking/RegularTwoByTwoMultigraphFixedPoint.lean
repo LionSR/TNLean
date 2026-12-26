@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 public import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
-public import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # All-period two-by-two regular PEPS fixed-point renormalization on the labelled torus
@@ -29,6 +31,14 @@ positive coarse periods `width, height ≥ 1`**, including self-loop periods
 * `exists_regularTwoByTwoMultigraphOriginalTensorIsometry`: untwisted
   original-tensor fixed-point renormalization with explicit scalar and unit
   normalization.
+
+**Relation to the ambient unitary.** `exists_regularTwoByTwoInhomogeneousUnitary_torus`
+(module `RegularTwoByTwoInhomogeneousUnitary`) gives, for site-dependent tensors, a product of
+block unitaries on the whole physical space, with the surplus Bell pairs embedded in the three
+remaining physical sites of each block. The isometries here are defined only on the product of the
+block supports and carry the Bell pairs on separate registers indexed by the bond ends, so neither
+form of the conclusion contains the other as stated. The first theorem moreover has the canonical
+coarse tensor as its target and does not return to the physical alphabet `P`.
 
 Source: SCP10, arXiv:1001.3807, Definition 5.6, Theorem 5.9, and
 Observations 6.4–6.6, `Papers/1001.3807/paper_v3.tex`, lines 1515–1525,
@@ -88,7 +98,7 @@ local notation "tH" => torusLabelledBondHead (width := width) (height := height)
 /-- Place a four-leg site tensor `(Fin 4 → X) → P → ℂ` at each vertex of the
 labelled torus multigraph `TorusLabelledBond width height` for all positive
 periods `width, height ≥ 1`. Source: SCP10, Definition 5.1 and Observation 6.6. -/
-def torusLabelledFourLegSite {X P : Type*} [Fintype X] [DecidableEq X]
+def torusLabelledFourLegSite {X P : Type*}
     (a : TV → (Fin 4 → X) → P → ℂ) (v : TV)
     (η : LocalConfig tT tH (fun _ => X) v) (s : P) : ℂ :=
   let c := torusLocalTupleEquiv v η
@@ -97,7 +107,7 @@ def torusLabelledFourLegSite {X P : Type*} [Fintype X] [DecidableEq X]
 /-- Identify the four bundled incident legs at a labelled torus vertex with the
 eight separate boundary legs of a `2 × 2` block, for all `width, height ≥ 1`.
 Source: SCP10, Observation 6.6, lines 1888–1906. -/
-def twoByTwoLabelledBoundaryEquiv {X : Type*} [Fintype X] [DecidableEq X] (v : TV) :
+def twoByTwoLabelledBoundaryEquiv {X : Type*} (v : TV) :
     LocalConfig tT tH (fun _ => X × (Unit → X)) v ≃ (Fin 4 × Fin 2 → X) :=
   (((torusLocalTupleEquiv v).trans (finFourArrowEquiv (X × (Unit → X))).symm).trans
     ((Equiv.refl (Fin 4)).arrowCongr pairUnitBundleEquiv.symm)).trans twoByTwoBoundaryEquiv
@@ -414,7 +424,8 @@ alphabet `P`, any homogeneous regular `G`-isometric four-leg tensor `a`, and
 closure-independent Hilbert-space isometry `I` on the full block physical
 support transports every native closure `(g, h)` and every coherent
 superposition to the same original coarse tensor `a` tensored with the fixed
-unit Bell product `Ω_TB` on all `2 w h` coarse bonds.
+unit Bell product `Ω_TB` on all `2 w h` coarse bonds. The version with a unitary on the whole
+physical space is `exists_regularTwoByTwoInhomogeneousUnitary_torus`.
 Source: SCP10, Definition 5.6, Theorem 5.9, and Observation 6.6. -/
 theorem exists_regularTwoByTwoMultigraphTwistedTensorIsometry
     (a : (Fin 4 → G) → P → ℂ)

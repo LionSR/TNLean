@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Circle
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Rephasing a physical-sector factorization

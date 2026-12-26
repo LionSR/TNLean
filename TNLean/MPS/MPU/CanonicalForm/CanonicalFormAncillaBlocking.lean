@@ -7,9 +7,6 @@ module
 
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Canonical form after attaching an ancilla and blocking
@@ -61,42 +58,18 @@ one filling the bond space.
 Source: arXiv:1703.09188, canonical form, lines 258--267. -/
 theorem _root_.MPTensor.IsMPUCanonicalBlock.isMPUCanonicalForm [NeZero D] {α : Type*}
     [Fintype α] {A : MPTensor α (Fin D)}
-    (hA : IsMPUCanonicalBlock A) : IsMPUCanonicalForm A := by
-  classical
-  let V : Matrix (Fin (∑ _ : Fin 1, D)) (Fin D) ℂ :=
-    MPSTensor.blockInclusion (fun _ : Fin 1 => D) 0
-  have hV : (Vᴴ * V : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-    MPSTensor.blockInclusion_conjTranspose_mul_self _ _
-  refine ⟨{
-    r := 1
+    (hA : IsMPUCanonicalBlock A) : IsMPUCanonicalForm A :=
+  ⟨{r := 1
     dim := fun _ => D
     dim_pos := fun _ => NeZero.pos D
     weights := fun _ => 1
     weights_ne_zero := fun _ => one_ne_zero
     blocks := fun _ => A
-    ambient_coisometry := V
-    coisometric := ?_
-    reconstruct := ?_
+    ambient_coisometry := MPSTensor.blockInclusion (fun _ : Fin 1 => D) 0
+    coisometric := MPSTensor.blockInclusion_one_mul_conjTranspose D
+    reconstruct := MPSTensor.eq_blockInclusion_one_compression A
     blocks_canonical := fun _ => hA
     total_dim_eq := by simp }⟩
-  · have hcard : Fintype.card (Fin D) = Fintype.card (Fin (∑ _ : Fin 1, D)) := by simp
-    exact (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ
-      (A := (Vᴴ : Matrix (Fin D) (Fin (∑ _ : Fin 1, D)) ℂ))
-      (B := V) hcard).mp hV
-  · intro i
-    have hmul := MPSTensor.toTensorFromBlocks_mul_blockInclusion
-      (fun _ : Fin 1 => (1 : ℂ)) (fun _ : Fin 1 => A) 0 i
-    have hmul' : MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
-        (fun _ : Fin 1 => A) i * V = V * A i := by
-      simpa only [one_smul] using hmul
-    calc
-      A i = (Vᴴ * V) * A i := by rw [hV, Matrix.one_mul]
-      _ = Vᴴ * (MPTensor.toTensorFromBlocks
-            (fun _ : Fin 1 => (1 : ℂ)) (fun _ : Fin 1 => A) i * V) := by
-              rw [hmul', Matrix.mul_assoc]
-      _ = (Vᴴ * MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
-            (fun _ : Fin 1 => A) i) * V :=
-              (Matrix.mul_assoc Vᴴ _ V).symm
 
 /-- A normal tensor is in MPU canonical form, with one block of weight one
 filling the bond space.
@@ -201,7 +174,6 @@ theorem IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId
     {p k : ℕ} (hp : 0 < p) (hk : 0 < k) :
     MPTensor.IsMPUCanonicalForm
       ((MPOTensor.tensorPhysicalId U p).blockOp k) := by
-  have : NeZero p := ⟨hp.ne'⟩
   exact (hU.tensorPhysicalId p hp).isMPUCanonicalForm_blockOp
     (hU.isMPUCanonicalForm_tensorPhysicalId hcf hp) hk
 

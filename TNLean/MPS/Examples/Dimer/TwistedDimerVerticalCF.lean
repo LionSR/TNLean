@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer
@@ -255,10 +253,8 @@ theorem exists_flagMPO_eq_smul_single (f : Fin 2) (p q : Fin 4) :
 sector span the full matrix algebra $M_4(\mathbb C)$.
 
 Project example; not from CPSV16. -/
-theorem flagMPO_isInjective (f : Fin 2) : Kraus.IsInjective (flagMPO f) := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun p q => ?_
-  obtain ⟨v, c, hc, hv⟩ := exists_flagMPO_eq_smul_single f p q
-  exact (Submodule.smul_mem_iff _ hc).mp (hv ▸ Submodule.subset_span ⟨v, rfl⟩)
+theorem flagMPO_isInjective (f : Fin 2) : Kraus.IsInjective (flagMPO f) :=
+  MPSTensor.isInjective_of_letter_eq_smul_single (exists_flagMPO_eq_smul_single f)
 
 /-- Each flag sector is normal. -/
 theorem flagMPO_isNormal (f : Fin 2) : Kraus.IsNormal (flagMPO f) :=

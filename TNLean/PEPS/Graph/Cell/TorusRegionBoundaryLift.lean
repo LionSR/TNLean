@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
+import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
 
 /-!
 # Integer endpoints at the boundary of a torus region
@@ -135,6 +136,7 @@ private theorem projection_mem_of_mem_planarRealization
 
 variable [Fact (2 < width)] [Fact (2 < height)]
 
+omit [NeZero width] [NeZero height] in
 private theorem exists_integerUnitStep (a : ℤ × ℤ) (w : TorusVertex width height)
     (h : (torusGraph width height).Adj
       ((a.1 : ZMod width), (a.2 : ZMod height)) w) :

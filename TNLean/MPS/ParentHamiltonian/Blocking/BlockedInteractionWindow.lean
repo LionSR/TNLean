@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 
 /-!
 # Nonwrapping interaction windows under physical blocking

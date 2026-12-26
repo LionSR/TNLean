@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 
 /-!
 # Collective trimming on an arbitrary interval
@@ -64,8 +61,8 @@ arbitrarily close to one.
 This supports the reference argument in ALVV, arXiv:1602.08828v2,
 proof of `t:alg1`, lines 1801–1813.
 
-**Local fix (collective trimming constant):** The increment is the proved
-`2 ξ √(m b)`; see
+**Local fix (collective trimming constant):** The reference bounds with factor-two losses use the
+proved increment `ξ √(m b)`, the weighted bound uses `2 ξ √(m b)`; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf.
 -/
 
@@ -131,6 +128,24 @@ theorem intervalTrimSubspace_eq_span (L q p r : ℕ) {s : ℕ} (xi : ℝ)
     intervalTrimSubspace L q p r xi u =
       Submodule.span ℂ (Set.range (intervalTrimVector L q p r xi u)) := rfl
 
+/-- Trimming with radius zero discards nothing: every Schmidt coefficient is nonnegative, so the
+trimmed space is the span of the given vectors. ALVV, arXiv:1602.08828v2, `def:trimming`,
+lines 646–655, at `ξ = 0`. -/
+theorem intervalTrimSubspace_zero (L q p r : ℕ) {s : ℕ}
+    (u : Fin s → EuclideanSpace ℂ (interval L p r → Fin q)) :
+    intervalTrimSubspace L q p r 0 u = Submodule.span ℂ (Set.range u) := by
+  have hproj (j : ℕ) : Entropy.trimProj (intervalTrimCut L p r) 0 u j = 1 := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Entropy.trimProj_succ, ih, one_mul, Entropy.trimStep, zero_pow two_ne_zero,
+        (Matrix.posSemidef_leftMarginal _).spectralProjectionGE_zero, ManyBody.place_one]
+  rw [intervalTrimSubspace_eq_span]
+  congr 2
+  funext k
+  rw [intervalTrimVector, hproj]
+  simp
+
 /-- Collective trimming does not increase the dimension of its recorded
 spanning family. Supporting ALVV, arXiv:1602.08828v2, `lem:trimming`,
 lines 662–663. -/
@@ -172,7 +187,7 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
       (Submodule.prodExt S ({v // v ∉ interval L p r} → Fin q))
       (G.map (Entropy.regionConfigurationSplit q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsCloseTo
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (Submodule.prodExt
         (intervalTrimSubspace L q p r xi
           (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
@@ -196,14 +211,9 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
   have htrim := Entropy.isCloseTo_prodExt_trimSubspace
     (intervalTrimCut_mono L p r) hxi u hSU hrank
   have hback := htrim.trans hUGmap (by positivity)
-  have herror :
-      2 * (2 * (delta + epsilon) +
-        2 * (xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ))) + epsilon) ≤
-      4 * delta + 6 * epsilon +
-        4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2) := by
-    push_cast
-    exact le_of_eq (by ring)
-  exact hback.of_le herror
+  refine hback.of_le (le_of_eq ?_)
+  push_cast
+  ring
 
 /-- The reference-space interval trimming bound in the actual tensor
 coordinates. Supporting ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1801–1805. -/
@@ -219,7 +229,7 @@ theorem isViable_intervalTrimSubspace_of_reference
       delta S
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ interval L p r} → Fin q))
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (intervalTrimSubspace L q p r xi
         (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by

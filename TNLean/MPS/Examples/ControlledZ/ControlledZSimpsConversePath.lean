@@ -5,13 +5,28 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
-public import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
-public import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
-public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
+import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
+import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Controlled-Z SIMPS converse path and two-way phase classification
@@ -45,7 +60,7 @@ than unrestricted gapped paths whose interior ground states need not be exact fi
 Documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## References
-* Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
+* Stephen, arXiv:2404.15883, §3.4; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
   line 3970.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 * Schuch–Pérez-García–Cirac, arXiv:1010.3732, §II.F.2.
@@ -121,7 +136,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
   have hL : (∑ k, blockKronFin L E k j •
       (groupFamilyBlockFin ⟨F₀.bondDim, hbd_pos, T⟩ L).tensor g (i, k)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E a (t r) • T g (s r, a)).prod := by
-    rw [← (blockFinEquiv d L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -130,7 +145,7 @@ private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L
         List.prod_ofFn_smul]; rfl
   have hR : (∑ j', blockKronFin L E i j' • (groupFamilyBlockFin F₀ L).tensor g (j', j)) =
       (List.ofFn fun r : Fin L ↦ ∑ a, E (s r) a • F₀.tensor g (a, t r)).prod := by
-    rw [← (blockFinEquiv d₀ L).sum_comp, list_prod_sum_fin]
+    rw [← (blockFinEquiv d₀ L).sum_comp, List.prod_ofFn_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [blockKronFin, Matrix.piKronecker_apply, Matrix.submatrix_apply,
         Equiv.symm_apply_apply,
@@ -147,7 +162,7 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
     Kraus.evalWord (rotatePhysical E A) w =
       ∑ s : Fin w.length → Fin d₀,
         (∏ k : Fin w.length, E (w.get k) (s k)) • Kraus.evalWord A (List.ofFn s) := by
-  have h := list_prod_sum_fin (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
+  have h := List.prod_ofFn_sum (fun (k : Fin w.length) (a : Fin d₀) ↦ E (w.get k) a • A a)
   rw [← show Kraus.evalWord (rotatePhysical E A) w =
       (List.ofFn fun k : Fin w.length ↦ ∑ a, E (w.get k) a • A a).prod by
     conv_lhs => rw [← List.ofFn_get w]
@@ -156,8 +171,7 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
     rw [List.prod_ofFn_smul, evalWord_ofFn_eq_prod])
 
 /-- Transport of `FixesMPV`, `ActionData`, and exact `L`-symbols along an
-`IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5;
-`arXiv:2404.15883`, §6.3). -/
+`IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5). -/
 theorem IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G]
     {d₀ d D₀ : ℕ} {F₀ : GroupFamily G (Fin d₀)} {fd₀ : F₀.FusionData}
     {F : GroupFamily G (Fin d)} {fd : F.FusionData} {E : Matrix (Fin d) (Fin d₀) ℂ}
@@ -244,7 +258,7 @@ two MPS tensors `A₁, A₂` lie in the same phase if after blocking by `L > 0` 
 MPO-intertwining embedding into a normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)`, they are
 the endpoint unique ground lines (`N ≥ 2`) of a continuous, uniformly gapped `F`-symmetric
 nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath`
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5). -/
 def IsSameCombinedSymmetryPointwiseMPSPhase {D₁ D₂ : ℕ}
     (A₁ : MPSTensor 2 D₁) (A₂ : MPSTensor 2 D₂) : Prop :=
   ∃ (L : ℕ) (_ : 0 < L) (d : ℕ) (F : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin d)),
@@ -279,7 +293,7 @@ theorem isSameCombinedSymmetryPointwiseMPSPhase_of_direct_blockFin_path
 /-- **Necessity of `IsSameCombinedSymmetryPointwiseMPSPhase`:** if two normal MPS realizations
 `A₁, A₂` of split-index symmetric tensors `S₁, S₂` lie in the same combined-symmetry
 pointwise-normal exact-MPS phase, then `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`
-(`arXiv:2404.15883`, §6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §§4–5). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §§4–5). -/
 theorem IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -402,21 +416,9 @@ private lemma isMPOIntertwiningEmbedding_blockFin3Perm {G : Type} [Group G] {d :
       simp [block3Equiv]
     rw [hL, hEq, ← hR, ← hR2]; ext a b; rfl
 
-private lemma ker_sub_eq_groundSpace {n : Type*} [Fintype n] [DecidableEq n]
-    (H : Matrix n n ℂ) (E : ℝ) :
-    LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) = ManyBody.groundSpace H E := by
-  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub,
-    LinearEquiv.map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one,
-    LinearMap.id_apply, sub_eq_zero]
-
 private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     {h : MPOTensor.ChainOperator m 2} {A : MPSTensor m D} {B : MPSTensor (m ^ 3) D'}
-    (hLine : ∀ (N : ℕ) (_ : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-      (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian ∧
-      (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E ≤ z.re) ∧
-      LinearMap.ker (Matrix.toEuclideanLin
-        ((Interaction.translationInvariant N h).hamiltonian - (E : ℂ) • 1)) =
-        Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin m) → ℂ)).symm (mpv A)})
+    (hLine : IsUniqueGroundLine h A)
     (hB : ∀ (N : ℕ) [NeZero N] (_ : 2 ≤ N), haveI : NeZero (N * 3) := ⟨by omega⟩;
       Submodule.span ℂ {(mpv B : (Fin N → Fin (m ^ 3)) → ℂ)} =
         Submodule.span ℂ {fun σ ↦
@@ -459,22 +461,22 @@ private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     have hle := hEmin ((3 : ℂ) * z) hz
     have hre : ((3 : ℂ) * z).re = 3 * z.re := by simp
     linarith
-  · rw [ker_sub_eq_groundSpace, hHam,
-      ManyBody.groundSpace_smul (by norm_num : (1 / 3 : ℝ) ≠ 0)]
-    rw [ker_sub_eq_groundSpace] at hker
+  · rw [hHam, ManyBody.groundSpace_smul (by norm_num : (1 / 3 : ℝ) ≠ 0)]
     have h1 := ManyBody.groundSpace_unitary_conj_eq_span hU hker
     have h2 := ManyBody.groundSpace_submatrix_eq_span e h1
     rw [h2]
     have hvec : LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e.symm
-        (Matrix.toEuclideanLin U ((WithLp.linearEquiv 2 ℂ _).symm (mpv A))) =
+        (Matrix.toEuclideanLin U (mpvState A (N * 3))) =
         (WithLp.linearEquiv 2 ℂ _).symm (fun σ ↦ (U *ᵥ mpv A) (e σ)) := by
       apply WithLp.ofLp_injective 2; funext σ
-      simp [LinearIsometryEquiv.piLpCongrLeft_apply, Matrix.toLpLin_apply]
+      simp only [LinearIsometryEquiv.piLpCongrLeft_apply, Matrix.toLpLin_apply]
+      rfl
     rw [hvec]
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin (m ^ 3)) → ℂ)).symm.toLinearMap)
       (hB N h2N).symm
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
+    simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] at hmap
+    exact hmap
 
 private lemma mpo_edgeMPU_eq_sum_piKronecker {d M : ℕ} [NeZero M]
     (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) :
@@ -717,7 +719,7 @@ private theorem buildCombinedPath {L₀ m D_A₁ D_A₂ D_B₁ D_B₂ : ℕ} (hL
 /-- **Converse of `IsSameCombinedSymmetryPointwiseMPSPhase`:** any two normal MPS realizations
 `A₁, A₂` of split-index symmetric tensors `S₁, S₂` with equal class `[ω₁] = [ω₂]`
 in `H²(ℤ₂ × ℤ₂, ℂˣ)` lie in the same combined-symmetry pointwise-normal exact-MPS phase
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:1010.3732`, §II.F.2). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:1010.3732`, §II.F.2). -/
 theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -788,36 +790,8 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
       physicalMatrix P₂ * sptKron (sptGauge σ₂' g) :=
     MPSTensor.physicalMatrix_mul_eq_sptKron_of_unitary_covariance P₂ (U₀ g) (sptGauge σ₂' g)
       (hσ₂'_unit g⁻¹) (hCovP₂' g)
-  let Lpath := MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  let Mpath := MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath
-    σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀
-  let Rpath := MPSTensor.commonPhysicalRightPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
-  have hLM : HEq (Lpath.tensor 0) (Mpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁).trans
-      (MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).symm)
-  have hMR : HEq (Mpath.tensor 1) (Rpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_one
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).trans
-      (MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂').symm)
-  have hQ₀_P : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ P₁) := by
-    have h0 : Q.tensor 0 = Lpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_zero Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h0]
-    exact MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  have hQ₁_P : SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₂ P₂) := by
-    have h1 : Q.tensor 1 = Rpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_one Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h1]
-    exact MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
+  obtain ⟨hQ₀_P, hQ₁_P⟩ := MPSTensor.commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
+    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj P₂ hP₂_inj hCovP₁ hCovP₂'
   have hRay₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ (tensorBlockFin B₁ L₀)) :=
     hQ₀_P.trans (MPSTensor.samePositiveMpvRay_of_smul_gaugeEquiv c₁ hc₁
       (by simpa only [MPSTensor.rotatePhysical_smul] using hG₁.rotatePhysical E₁)).symm
@@ -838,7 +812,7 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
 /-- **Two-way phase classification of normal `ℤ₂ × ℤ₂` split-index MPS:** two normal MPS
 realizations `A₁, A₂` of split-index symmetric tensors `S₁, S₂` lie in the same
 combined-symmetry pointwise-normal exact-MPS phase if and only if `[ω₁] = [ω₂]` in
-`H²(ℤ₂ × ℤ₂, ℂˣ)` (`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970). -/
+`H²(ℤ₂ × ℤ₂, ℂˣ)` (`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970). -/
 theorem simps_isSameCombinedSymmetryPointwiseMPSPhase_iff
     {D₁ D₂ D_A₁ D_A₂ : ℕ} (hD₁ : 0 < D₁) (hD₂ : 0 < D₂)
     (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -866,7 +840,7 @@ theorem simps_isSameCombinedSymmetryPointwiseMPSPhase_iff
 /-- **Binary phase classification of normal `ℤ₂ × ℤ₂` split-index MPS:** every normal MPS
 realization `A` of a split-index symmetric tensor `S` lies in the trivial (`zeroState`) phase iff
 `[ω] = 0`, in the nontrivial (`stateTensor`) phase iff `[ω] ≠ 0`, and in exactly one of the two
-(`arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970). -/
+(`arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970). -/
 theorem simps_binary_phase_classification
     {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 < D_A)
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
@@ -905,7 +879,7 @@ theorem simps_binary_phase_classification
     rw [hcl_neg]
     constructor
     · intro h
-      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (zmod2Sq_mul_comm _ _)
+      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (mul_comm _ _)
         (by rw [h]; intro h1; exact absurd (congrArg Units.val h1) (by norm_num))
     · intro hne
       exact (MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω).resolve_left

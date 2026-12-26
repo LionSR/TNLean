@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
+public import TNLean.MPS.Operator.Simple.CommutingForm
 
 /-!
 # Three-site coordinates for overlapping translates of a commuting bond
@@ -250,26 +250,9 @@ theorem overlappingLifts_pairBond_comm (data : CommutingBond d) :
       Matrix.rightOverlappingLift data.pairBond *
         Matrix.leftOverlappingLift data.pairBond := by
   rw [← data.reindex_bondAt_zero_eq_leftOverlappingLift,
-    ← data.reindex_bondAt_one_eq_rightOverlappingLift]
-  change (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-      (threeSiteOverlappingEquiv (Fin d)))
-        (data.bondAt (by decide) 0) *
-      (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-        (threeSiteOverlappingEquiv (Fin d)))
-          (data.bondAt (by decide) 1) =
-    (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-      (threeSiteOverlappingEquiv (Fin d)))
-        (data.bondAt (by decide) 1) *
-      (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-        (threeSiteOverlappingEquiv (Fin d)))
-          (data.bondAt (by decide) 0)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-      (threeSiteOverlappingEquiv (Fin d)) (threeSiteOverlappingEquiv (Fin d)),
-    Matrix.reindexLinearEquiv_mul ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
-      (threeSiteOverlappingEquiv (Fin d)) (threeSiteOverlappingEquiv (Fin d))]
-  exact congrArg (Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
-    (threeSiteOverlappingEquiv (Fin d)))
-    (data.bond_comm (by decide) (0 : Fin 3) (1 : Fin 3))
+    ← data.reindex_bondAt_one_eq_rightOverlappingLift, ← Matrix.reindex_mul,
+    ← Matrix.reindex_mul]
+  exact congrArg _ (data.bond_comm (by decide) (0 : Fin 3) (1 : Fin 3))
 
 /-- The pair-indexed fixed bond admits the explicit unitary
 block-action decomposition of Beigi's lemma.

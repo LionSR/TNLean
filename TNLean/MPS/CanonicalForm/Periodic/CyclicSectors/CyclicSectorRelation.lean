@@ -5,8 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Channel.Irreducible.Basic
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.Irreducible.AdjointFamily
 
 /-!
 # Cyclic-sector relations for blocked tensors
@@ -69,6 +80,22 @@ private lemma cyclicShift_succ_left {m : ℕ} [NeZero m] (k : Fin m) (n : ℕ) :
   change (↑k + m) % m = ↑k
   rw [Nat.add_mod_right, Nat.mod_eq_of_lt k.is_lt]
 
+/-- If cyclic projections sum to `1`, then none of the summands can vanish. -/
+theorem cyclic_projection_ne_zero_of_sum_one
+    {m D : ℕ} [NeZero m] [NeZero D]
+    {T : MatrixEnd D} {P : Fin m → MatrixAlg D}
+    (hPsum : ∑ k : Fin m, P k = 1)
+    (hCyclic : ∀ k, T (P (k + 1)) = P k) :
+    ∀ k, P k ≠ 0 := by
+  intro k₀ hk₀
+  have hback : ∀ l : Fin m, P (k₀ - l) = 0 := fun l =>
+    Fin.cyclic_induction (P := fun l => P (k₀ - l) = 0) (by simpa using hk₀)
+      (fun l hl => by
+        rw [← hCyclic, show k₀ - (l + 1) + 1 = k₀ - l by abel, hl, map_zero]) l
+  refine one_ne_zero (α := MatrixAlg D) ?_
+  rw [← hPsum]
+  exact Finset.sum_eq_zero fun k _ => by simpa using hback (k₀ - k)
+
 /-- Iterating the cyclic relation `E†(P(k+1)) = P_k` exactly `m` times gives
 `(E†)^m (P_k) = P_k`. -/
 lemma adjointTransferMap_pow_fixes_cyclic_projection
@@ -101,69 +128,176 @@ lemma adjointTransferMap_pow_fixes_cyclic_projection
 adjoint transfer map:
 `Kraus.mapLM (fun j => (Kraus.block A m j)ᴴ) X = ((Kraus.mapLM (fun i => (A i)ᴴ))^m) X`
 
-This is proved by passing to Frobenius adjoints. First,
-`Kraus.mapLM (fun i => (A i)ᴴ) = (Kraus.mapLM A).adjoint`, and likewise for the blocked
-family `Kraus.block A m`. Second, `Kraus.mapLM (Kraus.block A m) = (Kraus.mapLM A)^m` by
-`Kraus.transferMap_block`. Finally, adjoint commutes with powers, so
-`((Kraus.mapLM A)^m).adjoint = ((Kraus.mapLM A).adjoint)^m`. -/
+This is the trace adjoint of `Kraus.transferMap_block`. -/
 theorem transferMap_adjoint_blocked_eq_pow
     {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (m : ℕ) (X : MatrixAlg D) :
     Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X =
       ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
-  classical
-  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  have hBlockedAdj :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) =
-        (Kraus.mapLM (Kraus.block A m)).adjoint := by
-    simpa using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := Kraus.block A m))
-  have hAdj :
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
-        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := A))
-  have hPowAdj :
-      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) =
-        (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) := by
-    rw [hAdj]
-    have hpow : (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) =
-        ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) ^ m := by
-      simpa only [LinearMap.star_eq_adjoint] using
-        (star_pow (x := Kraus.mapLM (ι := α) (n := Fin D) A) (n := m))
-    simpa using hpow.symm
-  calc
-    Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X
-        = ((Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (Kraus.block A m)).adjoint) X := by
-            rw [hBlockedAdj]
-    _ = (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) X := by
-          rw [Kraus.transferMap_block]
-    _ = ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
-          rw [← hPowAdj]
+  have h := congrArg Matrix.traceAdjointMap (Kraus.transferMap_block A m)
+  simp only [Matrix.traceAdjointMap_pow,
+    Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at h
+  exact LinearMap.congr_fun h X
+
+section Predicate
+
+variable {α : Type*} [Fintype α] {D : ℕ}
+
+/-- The blocks form a **cyclic sector decomposition** of the blocked tensor
+$A^{[m]}$, witnessed by orthogonal projections $P_k$ that are fixed by the
+blocked adjoint transfer map and therefore commute with every blocked letter at
+the **same** index:
+$P_k (A^{[m]})^i = (A^{[m]})^i P_k$.
+
+The projections arise from the peripheral spectrum of the original (unblocked)
+transfer map, with the shifted relation
+$\mathcal E^\dagger(P_{k+1}) = P_k$.  In the
+off-diagonal convention of arXiv:1708.00029, Appendix A, the displayed blocks
+satisfy $A^i = \sum_u P_u A^i P_{u+1}$ and the same adjoint transfer map is
+written $\mathcal E^*$, with source labels satisfying
+$\mathcal E^*(P_u) = P_{u+1}$.  The two
+conventions agree after inverse cyclic reindexing: $P_k$ corresponds to the
+source projection with index $-k$ modulo the period.  After blocking by the
+period $m$, the blocked transfer map $\mathcal E^m$ fixes every $P_k$, so
+$P_k (A^{[m]})^i = (A^{[m]})^i P_k$ for every blocked letter.
+
+The per-sector trace relation
+$V^{(N)}(C_k)_\sigma = \operatorname{tr}(P_k (A^{[m]})^\sigma)$
+ties each compressed sector block $C_k$ back to the projection $P_k$.
+
+The decomposition also carries per-sector $*$-algebra isomorphisms $\varphi_k$
+from the compressed matrix algebra to the corner $P_k M_D(\mathbb C) P_k$,
+which are multiplicative and
+adjoint-preserving, together with the intertwining identity relating the
+compressed adjoint transfer map to the sector adjoint transfer map on the
+corner of $P_k$.
+These isomorphisms identify the corner dynamics with the compressed matrix
+algebras, so irreducibility and primitivity may be transferred through the
+corner representation.  The underlying linear maps are isometries for the
+canonical inner products; the support isometries record this property where
+needed. -/
+def IsCyclicSectorDecompWith {m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
+    {dim : Fin m → ℕ}
+    (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
+    (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (φ : (k : Fin m) →
+      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)) : Prop :=
+  (∀ k, IsOrthogonalProjection (P k)) ∧
+    (∑ k : Fin m, P k = 1) ∧
+    (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
+    (∀ k (i : Fin m → α),
+      P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
+    (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
+      mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
+    (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
+      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
+          (fun i => (blocks k i)ᴴ) X)).val =
+        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
+          (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
+    (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
+      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
+    (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
+      (φ k Xᴴ).val = ((φ k X).val)ᴴ)
+
+/-- A cyclic-sector decomposition with existentially quantified projectors and
+corner identifications. Use `IsCyclicSectorDecompWith` when the particular
+projectors and corner maps are part of the surrounding statement. -/
+def IsCyclicSectorDecomp {m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
+    {dim : Fin m → ℕ}
+    (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))) : Prop :=
+  ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (φ : (k : Fin m) →
+      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
+    IsCyclicSectorDecompWith A blocks P φ
+
+/-- The corner identification of a cyclic sector decomposition sends `1` to `P k`. It is
+multiplicative and onto the corner of `P k`, so `φ k 1` is a left identity of that corner; as
+`P k` lies in the corner, `P k = φ k 1 * P k = φ k 1`. -/
+theorem IsCyclicSectorDecompWith.corner_one {m : ℕ} [NeZero m] {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ}
+    {φ : (k : Fin m) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
+    (h : IsCyclicSectorDecompWith A blocks P φ) (k : Fin m) : (φ k 1).val = P k := by
+  obtain ⟨hPproj, -, -, -, -, -, hMul, -⟩ := h
+  have hPk : P k * P k * P k = P k := by rw [(hPproj k).2, (hPproj k).2]
+  have hleft : P k = (φ k 1).val * P k := by
+    simpa only [one_mul, LinearEquiv.apply_symm_apply] using hMul k 1 ((φ k).symm ⟨P k, hPk⟩)
+  have hcorner : P k * (φ k 1).val * P k = (φ k 1).val := (φ k 1).property
+  calc (φ k 1).val = (φ k 1).val * P k := by
+        conv_lhs => rw [← hcorner]
+        conv_rhs => rw [← hcorner]
+        rw [Matrix.mul_assoc _ (P k), (hPproj k).2]
+    _ = P k := hleft.symm
+
+/-- The sector blocks of a cyclic sector decomposition of a left-canonical tensor are
+left-canonical. Apply the intertwining identity at `X = 1`: since `φ k 1 = P k` and the blocked
+letters commute with `P k`, the right side is `P k * (∑ i, (A^{[m]}_i)ᴴ * A^{[m]}_i) * P k`,
+which is `P k` because `A^{[m]}` is left-canonical. Source: arXiv:1708.00029, Appendix A,
+lines 1003--1025. -/
+theorem IsCyclicSectorDecomp.isLeftCanonical_blocks {m : ℕ} [NeZero m]
+    {A : MPTensor α (Fin D)} (hA : IsLeftCanonical A)
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) (k : Fin m) : IsLeftCanonical (blocks k) := by
+  obtain ⟨P, φ, h⟩ := h
+  have hone := h.corner_one k
+  obtain ⟨hPproj, -, -, hComm, -, hIntertwine, -, -⟩ := h
+  have hTP : ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i = 1 := Kraus.IsTP.block hA m
+  apply (φ k).injective
+  apply Subtype.ext
+  have hI := hIntertwine k 1
+  simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
+    Matrix.mul_one, hone] at hI
+  change (φ k (∑ i, (blocks k i)ᴴ * blocks k i)).val = (φ k 1).val
+  rw [hI, hone]
+  calc ∑ i, (P k * Kraus.block A m i)ᴴ * P k * (P k * Kraus.block A m i)
+      = ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i * P k := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Matrix.mul_assoc _ (P k), ← Matrix.mul_assoc (P k) (P k), (hPproj k).2,
+          Matrix.conjTranspose_mul, (hPproj k).1.eq, Matrix.mul_assoc,
+          ← Matrix.mul_assoc (P k) (P k), (hPproj k).2, hComm k i, ← Matrix.mul_assoc]
+    _ = P k := by rw [← Finset.sum_mul, hTP, Matrix.one_mul]
+
+/-- Every sector of a cyclic sector decomposition on a nonzero bond space has nonzero
+dimension: the cyclic relation and `∑ k, P k = 1` make every `P k` nonzero, while a sector of
+dimension zero has the zero corner. -/
+theorem IsCyclicSectorDecomp.dim_ne_zero {m : ℕ} [NeZero m] [NeZero D]
+    {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) (k : Fin m) : dim k ≠ 0 := by
+  obtain ⟨P, φ, h⟩ := h
+  have hone := h.corner_one k
+  obtain ⟨-, hPsum, hCyclic, -⟩ := h
+  intro hk
+  apply cyclic_projection_ne_zero_of_sum_one hPsum hCyclic k
+  rw [← hone, show (1 : Matrix (Fin (dim k)) (Fin (dim k)) ℂ) = 0 from
+    Matrix.ext fun i ↦ Fin.elim0 (hk ▸ i), map_zero, Submodule.coe_zero]
+
+/-- A cyclic sector decomposition is a unit-weight block decomposition of the blocked tensor at
+the level of matrix product vectors: summing the trace identities over the sectors gives the
+trace of the blocked word, because `∑ k, P k = 1`. -/
+theorem IsCyclicSectorDecomp.sameMPV {m : ℕ} [NeZero m] {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) :
+    SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ ↦ 1) blocks) := by
+  obtain ⟨P, φ, -, hPsum, -, -, hTrace, -⟩ := h
+  intro N σ
+  rw [mpv_toTensorFromBlocks_eq_sum]
+  simp only [one_pow, one_smul, hTrace, ← Matrix.trace_sum, ← Finset.sum_mul, hPsum,
+    Matrix.one_mul]
+  rfl
+
+end Predicate
 
 /-- **Cyclic sector decomposition for a blocked periodic tensor.**
 
-For an irreducible TP tensor `A` of period `m`, after blocking by `m`, the blocked tensor
-`Kraus.block A m` admits a sector decomposition into `m` TP blocks via the cyclic
-spectral projections. Returns:
-- `blocks k`: TP sector tensors (each left-canonical),
-- `P k`: orthogonal projections forming a partition of unity (`∑ P k = 1`),
-- compression linear equivalences `φ k : M_{dim k}(ℂ) ≃ₗ[ℂ] cornerSubmodule (P k)` together
-  with the intertwining identity connecting the compressed adjoint transfer map and the
-  sector adjoint transfer map,
-- cyclic shift: `Kraus.mapLM (fun i => (A i)ᴴ) (P (k+1)) = P k`,
-- commutation: each `P k` commutes with every blocked letter,
-- trace relation: `mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) σ).trace`,
-- letter expansion: `φ k (blocks k i)` is the ambient corner
-  `P k * (Kraus.block A m) i * P k`,
-- MPV equivalence: the direct-sum tensor is `SameMPV`-equivalent to the blocked tensor,
-- nondegeneracy: every sector dimension is positive (`∀ k, dim k ≠ 0`). -/
+Let `A` be a left-canonical tensor whose adjoint transfer map is irreducible with peripheral
+spectrum the powers of a primitive `m`-th root of unity. The cyclic spectral projections `P k`
+give a cyclic sector decomposition of `Kraus.block A m`. The corner identification `φ k` is
+conjugation by an isometry `V k` with range projection `P k`, and it sends the sector letter
+`blocks k i` to the ambient corner `P k * Kraus.block A m i * P k`.
+
+The sectors are left-canonical, have positive bond dimension and reproduce the blocked matrix
+product vectors: see `IsCyclicSectorDecomp.isLeftCanonical_blocks`,
+`IsCyclicSectorDecomp.dim_ne_zero` and `IsCyclicSectorDecomp.sameMPV`. -/
 theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
     {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
     (A : MPTensor α (Fin D))
@@ -178,117 +312,28 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
       (φ : (k : Fin m) →
         Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
       (V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ),
-      (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
-      (∀ k, IsOrthogonalProjection (P k)) ∧
-      (∑ k : Fin m, P k = 1) ∧
-      (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
-      (∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
-      (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
-      (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
-      (∀ k (i : Fin m → α),
-        (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k) ∧
+      IsCyclicSectorDecompWith A blocks P φ ∧
+      (∀ k (i : Fin m → α), (φ k (blocks k i)).val = P k * Kraus.block A m i * P k) ∧
       (∀ k, (V k)ᴴ * V k = 1) ∧
       (∀ k, V k * (V k)ᴴ = P k) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k X).val = V k * X * (V k)ᴴ) ∧
-      (∀ k, dim k ≠ 0) := by
-  -- Step 1: Get cyclic decomposition data
-  let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) K := by
-    simpa [Kraus.IsUnital, K] using hTP
-  have hIrrMap' : IsIrreducibleMap (Kraus.mapLM K) := by
-    exact hIrrMap
-  have hperiph' : peripheralEigenvalues (Kraus.mapLM K) =
-      Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    exact hperiph
-  obtain ⟨U, P, hU, hPow, hUm, hPproj, hPsum, hUspec, hcyclic'⟩ :=
+      (∀ k X, (φ k X).val = V k * X * (V k)ᴴ) := by
+  have hUnital : Kraus.IsUnital fun i => (A i)ᴴ := by simpa [Kraus.IsUnital] using hTP
+  obtain ⟨-, P, -, -, -, hPproj, hPsum, -, hcyclic⟩ :=
     SchwarzMap.exists_cyclic_decomposition
-      (Kraus.mapLM (ι := α) (n := Fin D) K) (Kraus.isPositiveMap_mapLM K)
-      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
-      (Kraus.mapLM_isSchwarzMap K hUnital) hIrrMap' hγprim hperiph'
-  have hcyclic : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) K (P (k + 1)) = P k := by
-    intro k; exact hcyclic' k
-  -- Step 2: (E†)^m fixes each P_k
-  have hPow_fix : ∀ k : Fin m,
-      ((Kraus.mapLM (ι := α) (n := Fin D) K) ^ m) (P k) = P k :=
-    adjointTransferMap_pow_fixes_cyclic_projection K P hcyclic
-  -- Step 3: Adjoint blocked transfer map fixes P_k
-  have hFix : ∀ k : Fin m,
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-        (fun i => (Kraus.block A m i)ᴴ) (P k) = P k := by
-    intro k
-    rw [transferMap_adjoint_blocked_eq_pow A m (P k)]
-    exact hPow_fix k
-  -- Step 4: Blocked tensor is TP
-  have hTP_blocked : ∑ i : (Fin m → α),
-      (Kraus.block A m i)ᴴ * Kraus.block A m i = 1 :=
-    (Kraus.IsTP.block (A := A) hTP m)
-  -- Step 5: Apply the CyclicSectors decomposition
-  obtain ⟨dim, blocks, φ, V, hLC, hMPV_hTrace⟩ :=
-    exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
-    (Kraus.block A m) P hPproj hPsum hTP_blocked hFix
-  obtain ⟨hMPV, hTrace, hIntertwine, hMul, hStar, hLetter, hV_iso, hV_range,
-    hEmbed⟩ := hMPV_hTrace
-  -- Step 6: Derive commutation from the adjoint fix property
-  have hComm : ∀ k (i : Fin m → α),
-      P k * (Kraus.block A m) i = (Kraus.block A m) i * P k := by
-    intro k i
-    exact commutes_letters_of_adjoint_fixed_projection
-      (Kraus.block A m) hTP_blocked (hP := hPproj k) (hFix := hFix k) i
-  -- Step 7: Nondegeneracy — all projections are nonzero, hence all sector dimensions > 0
-  have hNondeg : ∀ k, dim k ≠ 0 := by
-    -- First: all projections are nonzero (cyclic propagation from hcyclic + hPsum)
-    have hPne : ∀ k, P k ≠ 0 := by
-      by_contra! h
-      obtain ⟨k₀, hk₀⟩ := h
-      -- If P(j+1) = 0 then P(j) = E†(P(j+1)) = E†(0) = 0
-      have hback : ∀ j : Fin m, P (j + 1) = 0 → P j = 0 := fun j hj => by
-        simpa [hj] using (hcyclic j).symm
-      -- Every j is zero: induct on backward distance (k₀ - j).val
-      have hall : ∀ j : Fin m, P j = 0 := by
-        suffices hs : ∀ n : ℕ, n < m → ∀ j : Fin m,
-            (k₀ - j).val = n → P j = 0 by
-          intro j; exact hs _ (k₀ - j).isLt j rfl
-        intro n
-        induction n with
-        | zero =>
-          intro _ j hj
-          have : k₀ - j = 0 := by
-            ext; simp only [Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-              Fin.val_eq_zero_iff] at hj ⊢; exact hj
-          have : k₀ = j := sub_eq_zero.mp this
-          subst this; exact hk₀
-        | succ n ih =>
-          intro hd j hj
-          apply hback j
-          apply ih (by omega) (j + 1)
-          have h_eq : k₀ - (j + 1) = (k₀ - j) - 1 := by abel
-          rw [h_eq, Fin.val_sub_one_of_ne_zero (by intro h; simp [h] at hj)]
-          omega
-      -- Contradiction: ∑ P_k = 0 ≠ 1
-      have hsum_zero : ∑ k, P k = 0 := Finset.sum_eq_zero fun k _ => hall k
-      exact absurd hsum_zero (by rw [hPsum]; exact one_ne_zero)
-    -- Second: dim k ≠ 0 follows from P k ≠ 0 via the trace relation
-    intro k hk
-    apply hPne k
-    have h0 := hTrace k 0 Fin.elim0
-    simp only [mpv, coeff, List.ofFn_zero, Kraus.evalWord_nil, Matrix.mul_one] at h0
-    have htrace_zero : (P k).trace = 0 := by
-      rw [← h0, Matrix.trace_one, Fintype.card_fin, hk, Nat.cast_zero]
-    exact (isOrthogonalProjection_posSemidef (hPproj k)).trace_eq_zero_iff.mp htrace_zero
-  exact ⟨dim, blocks, P, φ, V, hLC, hMPV, hPproj, hPsum, hcyclic, hComm, hTrace,
-    hIntertwine, hMul, hStar, hLetter, hV_iso, hV_range, hEmbed, hNondeg⟩
+      (Kraus.mapLM fun i => (A i)ᴴ) (Kraus.isPositiveMap_mapLM _)
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
+      (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrMap hγprim hperiph
+  -- the adjoint transfer map of the blocked tensor fixes every projection
+  have hFix (k : Fin m) : Kraus.mapLM (fun i => (Kraus.block A m i)ᴴ) (P k) = P k := by
+    rw [transferMap_adjoint_blocked_eq_pow]
+    exact adjointTransferMap_pow_fixes_cyclic_projection _ P hcyclic k
+  have hTP_blocked : ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i = 1 := Kraus.IsTP.block hTP m
+  have hComm k := commutes_letters_of_adjoint_fixed_projection _ hTP_blocked (hPproj k) (hFix k)
+  obtain ⟨dim, blocks, φ, V, -, -, hTrace, hIntertwine, hMul, hStar, hLetter, hV_iso, hV_range,
+    hEmbed⟩ := exists_blockDecomp_of_commuting_projections_with_letter_and_isometry
+      (Kraus.block A m) P hPproj hPsum hTP_blocked hComm
+  exact ⟨dim, blocks, P, φ, V, ⟨hPproj, hPsum, hcyclic, hComm,
+    hTrace, hIntertwine, hMul, hStar⟩, hLetter, hV_iso, hV_range, hEmbed⟩
 
 end CyclicSectorRelation
 

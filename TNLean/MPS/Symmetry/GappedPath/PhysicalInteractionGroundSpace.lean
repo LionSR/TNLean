@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
 
 /-!
 # Ground spaces under isometric physical inclusions
@@ -138,7 +143,6 @@ theorem isometricInteractionExtension_ker_eq_map {d m N : ℕ}
       (LinearMap.ker
         (Matrix.toEuclideanLin (Interaction.translationInvariant N A).hamiltonian)).map
         (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E)) := by
-  have : NeZero N := ⟨by omega⟩
   rw [hamiltonian_translationInvariant_ker_eq_range_groundProduct _
     (isometricInteractionExtension_isStarProjection E hE A hA) hN hcommNew]
   rw [isometricInteractionExtension_groundProduct E hE A
@@ -167,7 +171,6 @@ theorem isometricInteractionExtension_ker_eq_span {d m N : ℕ}
     haveI : NeZero N := ⟨by omega⟩; LinearMap.ker (Matrix.toEuclideanLin
       (Interaction.translationInvariant N (isometricInteractionExtension E A)).hamiltonian) =
       Submodule.span ℂ {Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ E) ψ} := by
-  have : NeZero N := ⟨by omega⟩
   rw [isometricInteractionExtension_ker_eq_map E hE A hA hN hcommOld hcommNew,
     hground, Submodule.map_span, Set.image_singleton]
 

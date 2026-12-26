@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Physical.BlockedPolar
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Polar deformation of an injective tensor
@@ -297,8 +298,7 @@ gap uniform in the parameter and the chain length. Source: arXiv:1010.3732,
 Section II.C and Appendix A. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation
     {d D : ℕ} [NeZero D] {A : MPSTensor d D} (hA : Kraus.IsInjective A) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, ∀ hN : 2 ≤ N,
-      haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       ManyBody.IsGapped (parentRingInteraction (polarDeformation A γ) 2 N).hamiltonian 0 δ := by
   let B : Set.Icc (0 : ℝ) 1 → MPSTensor d D := fun γ => polarDeformation A γ
   have hB : Continuous B := (continuous_polarDeformation A).comp continuous_subtypeVal
@@ -307,7 +307,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation
   obtain ⟨δ, hδ, hGap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
       B hB hInj isCompact_univ
-  exact ⟨δ, hδ, fun γ hγ N hN => hGap ⟨γ, hγ⟩ (Set.mem_univ _) N hN⟩
+  exact ⟨δ, hδ, fun γ hγ => hGap ⟨γ, hγ⟩ (Set.mem_univ _)⟩
 
 end MPSTensor
 

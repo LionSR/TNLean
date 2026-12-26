@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Int.Interval
 public import TNLean.QCA.QuasiLocal.QuasiLocal
 public import TNLean.QCA.LocalAlgebra.RegionSumset
 
@@ -86,7 +84,7 @@ Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma mono (hω : PropagatesWithin ω 𝓝) (h𝓝𝓜 : 𝓝 ⊆ 𝓜) :
     PropagatesWithin ω 𝓜 := by
   intro Λ x hx
-  exact (hω Λ x hx).mono (SpinChain.regionSumset_mono_right Λ h𝓝𝓜)
+  exact (hω Λ x hx).mono (Finset.add_subset_add_left h𝓝𝓜)
 
 /-- Forward propagation bounds compose: applying first `ω` and then `η` enlarges support by
 `𝓝` and then by `𝓜`, hence by their region sumset.

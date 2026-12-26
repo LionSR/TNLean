@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Positive interactions on a regrouped chain
@@ -23,7 +27,7 @@ If \(R+L\leq KL+1\) and \(N\geq K\), these windows cover every original
 interaction term on \(NL\) sites. Positivity then gives
 \[
  H_h(NL)\leq \mathcal R(H_{h_B}(N))
- \leq (KL-R+1)H_h(NL).
+ \leq (\lfloor (KL-R)/L\rfloor+1)H_h(NL).
 \]
 In particular, the two operators have exactly the same kernel. An eventual
 original MPS-kernel identity therefore persists under blocking, after the
@@ -144,33 +148,36 @@ theorem hamiltonian_chainTranslates_blockedInteractionMatrix_reindex
   simp only [dite_eq_left hiL]
   exact placeAlong_chainWindow_hamiltonian_chainTranslates h hiL
 
-private theorem sum_aligned_windows_le (h : Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hh : h.PosSemidef) :
-    (∑ i ∈ Finset.range (N + 1 - K), ∑ j ∈ Finset.range (K * L + 1 - R),
-      if hij : i * L + j + R ≤ N * L then
-        placeAlong (X := fun _ ↦ α) (chainWindow (i * L + j) hij) h else 0) ≤
-      ((K * L + 1 - R : ℕ) : ℂ) • (chainTranslates R (N * L) h).hamiltonian := by
-  rw [Finset.sum_comm]
-  calc
-    _ ≤ ∑ j ∈ Finset.range (K * L + 1 - R), (chainTranslates R (N * L) h).hamiltonian := by
-      refine Finset.sum_le_sum fun j hj => ?_
-      rw [hamiltonian_chainTranslates_eq_sum_range]
-      refine Finset.sum_le_sum_of_injOn (fun i : ℕ => i * L + j) ?_ ?_
-        (fun _ _ => le_rfl) ?_
-      · intro i _ i' _ he
-        exact mul_left_injective₀ (NeZero.ne L) (Nat.add_right_cancel he)
-      · rintro a ha
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-        have hiN : i + K ≤ N := by
-          have hi' := Finset.mem_range.mp hi
-          omega
-        have hscaled := Nat.mul_le_mul_right L hiN
-        rw [Nat.add_mul] at hscaled
-        have hj' := Finset.mem_range.mp hj
-        exact Finset.mem_range.mpr (by omega)
-      · intro a _ _
-        exact (posSemidef_dite_placeAlong_chainWindow h hh (N * L) a).nonneg
-    _ = _ := by simp [Nat.cast_smul_eq_nsmul ℂ]
+/-- Each value of a nonnegative family occurs at most `W / L + 1` times among the windows
+`[i * L, i * L + W]`. -/
+private theorem sum_windows_le {M : Type*} [AddCommMonoid M] [PartialOrder M]
+    [IsOrderedAddMonoid M] (f : ℕ → M) (hf : ∀ s, 0 ≤ f s) {L : ℕ} (hL : 0 < L) (I W n : ℕ)
+    (hn : ∀ s, n ≤ s → f s = 0) :
+    ∑ i ∈ Finset.range I, ∑ j ∈ Finset.range (W + 1), f (i * L + j) ≤
+      (W / L + 1) • ∑ s ∈ Finset.range n, f s := by
+  have h1 (i : ℕ) : ∑ j ∈ Finset.range (W + 1), f (i * L + j) =
+      ∑ s ∈ Finset.range n, if i * L ≤ s ∧ s ≤ i * L + W then f s else 0 := by
+    rw [← Finset.sum_filter, ← Finset.sum_image (f := f) (g := fun j ↦ i * L + j)
+      fun _ _ _ _ h ↦ Nat.add_left_cancel h]
+    refine (Finset.sum_subset (fun s hs ↦ ?_) fun s hs hs' ↦ ?_).symm
+    · obtain ⟨-, h1, h2⟩ := Finset.mem_filter.mp hs
+      exact Finset.mem_image.mpr ⟨s - i * L, Finset.mem_range.mpr (by omega), by omega⟩
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hs
+      have := Finset.mem_range.mp hj
+      refine hn _ (not_lt.mp fun h ↦ hs' ?_)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h, by omega, by omega⟩
+  simp_rw [h1]
+  rw [Finset.sum_comm, Finset.smul_sum]
+  refine Finset.sum_le_sum fun s _ ↦ ?_
+  rw [← Finset.sum_filter, Finset.sum_const]
+  refine nsmul_le_nsmul_left (hf s) ?_
+  calc _ ≤ (Finset.Icc (s / L - W / L) (s / L)).card := Finset.card_le_card fun i hi ↦ by
+        obtain ⟨-, h1, h2⟩ := Finset.mem_filter.mp hi
+        have h3 : s / L ≤ W / L + i := by
+          rw [← Nat.add_mul_div_right _ _ hL]; exact Nat.div_le_div_right (by omega)
+        exact Finset.mem_Icc.mpr ⟨Nat.sub_le_iff_le_add'.mpr h3, (Nat.le_div_iff_mul_le hL).mpr h1⟩
+    _ ≤ _ := by
+        rw [Nat.card_Icc]; generalize s / L = a; generalize W / L = b; omega
 
 private theorem hamiltonian_chainTranslates_le_sum_aligned_windows
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
@@ -206,7 +213,9 @@ private theorem hamiltonian_chainTranslates_le_sum_aligned_windows
     exact (posSemidef_dite_placeAlong_chainWindow h hh (N * L) (q.1 * L + q.2)).nonneg
 
 /-- Covering every original term gives two-sided positive comparison,
-with upper multiplicity \(KL-R+1\), independent of volume.
+with upper multiplicity \(\lfloor (KL-R)/L\rfloor+1\), the largest number of
+aligned windows that contain one original term. For two-block windows and \(1\leq R\leq L\) it
+is 2, as in arXiv:quant-ph/0608197, lines 1467--1480.
 Source: a positive-term counting form of Nachtergaele,
 arXiv:cond-mat/9410110, Section 3, equations (3.12)--(3.14). -/
 theorem hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
@@ -217,10 +226,37 @@ theorem hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
           ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) ∧
       Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
           ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) ≤
-        ((K * L + 1 - R : ℕ) : ℂ) • (chainTranslates R (N * L) h).hamiltonian := by
+        (((K * L - R) / L + 1 : ℕ) : ℂ) • (chainTranslates R (N * L) h).hamiltonian := by
   rw [hamiltonian_chainTranslates_blockedInteractionMatrix_reindex h]
-  exact ⟨hamiltonian_chainTranslates_le_sum_aligned_windows h hh hKN hcover,
-    sum_aligned_windows_le h hh⟩
+  refine ⟨hamiltonian_chainTranslates_le_sum_aligned_windows h hh hKN hcover,
+    ?_⟩
+  rw [show K * L + 1 - R = K * L - R + 1 by have := NeZero.pos L; omega,
+    hamiltonian_chainTranslates_eq_sum_range, Nat.cast_smul_eq_nsmul]
+  exact sum_windows_le (fun s ↦ if hs : s + R ≤ N * L then
+      placeAlong (X := fun _ ↦ α) (chainWindow s hs) h else 0)
+    (fun s ↦ (posSemidef_dite_placeAlong_chainWindow h hh (N * L) s).nonneg) (NeZero.pos L) _ _ _
+    fun s hs ↦ dite_eq_right (by omega)
+
+/-- The two-sided comparison of the coarse and original open Hamiltonians, as operators on
+Euclidean space. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
+equations (3.12)--(3.14). -/
+theorem toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
+    (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1) :
+    Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
+        Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
+          (Kraus.blockConfigEquiv α N L)
+          ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ∧
+      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
+          (Kraus.blockConfigEquiv α N L)
+          ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
+        (((K * L - R) / L + 1 : ℕ) : ℂ) •
+          Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
+  obtain ⟨hLower, hUpper⟩ :=
+    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
+  rw [← map_smul]
+  simp only [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
+  exact ⟨Matrix.le_iff.mp hLower, Matrix.le_iff.mp hUpper⟩
 
 /-- The coarse and original open Hamiltonians have the same kernel after
 configuration decoding. Source: the positive comparison mechanism of
@@ -233,30 +269,15 @@ theorem ker_toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_
         ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian))) =
       LinearMap.ker (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) := by
   obtain ⟨hLower, hUpper⟩ :=
-    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
-  have hLower' : Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
-      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-        (Kraus.blockConfigEquiv α N L)
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) := by
-    rw [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hLower
-  have hUpper' : Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-      (Kraus.blockConfigEquiv α N L)
-      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
-      ((K * L + 1 - R : ℕ) : ℂ) •
-        Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
-    rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hUpper
+    toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
   have hP := Matrix.isPositive_toEuclideanLin_iff.mpr
     (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hQ := LinearMap.nonneg_iff_isPositive.mp
-    ((LinearMap.nonneg_iff_isPositive.mpr hP).trans hLower')
-  have hC : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
-    have hL := NeZero.pos L
-    exact_mod_cast (show 0 < K * L + 1 - R by omega)
+    ((LinearMap.nonneg_iff_isPositive.mpr hP).trans hLower)
+  have hC : 0 < (((K * L - R) / L + 1 : ℕ) : ℝ) := by positivity
   exact (hP.ker_eq_of_smul_le_of_le_smul hQ zero_lt_one zero_lt_one hC
-    (by simpa only [Complex.ofReal_one, one_smul] using hLower')
-    (by simpa using hUpper')).symm
+    (by simpa only [Complex.ofReal_one, one_smul] using hLower)
+    (by simpa using hUpper)).symm
 
 /-- Eventual exact original MPS kernels persist for the decoded coarse
 Hamiltonian, with the blocked ground space transported by the canonical

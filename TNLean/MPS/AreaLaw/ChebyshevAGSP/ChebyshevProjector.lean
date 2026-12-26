@@ -6,19 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-public import Mathlib.Data.Finset.NoncommProd
-public import QICLean.Algebra.Combinatorics.DyadicBlock
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.LowEnergy.HierarchyLevels
-public import QICLean.Spectral.Filter.ChebyshevSpectralFilter
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Chebyshev filters of a truncated chain
@@ -87,7 +85,7 @@ theorem exists_chebyshev_ground_filter
     simp [Matrix.toEuclideanLin_vecMulVec_star_self_apply,
       inner_self_eq_norm_sq_to_K, hΩ]
   have hfix : Matrix.toEuclideanLin (Polynomial.aeval H p) Ω = Ω := by
-    simpa only [Matrix.toEuclideanLin_mul, LinearMap.comp_apply, hPΩ] using
+    simpa only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hPΩ] using
       congrArg (fun T : Matrix n n ℂ ↦ Matrix.toEuclideanLin T Ω) hKP
   have hsub : e + g - e = g := by ring
   rw [hsub] at herr
@@ -166,7 +164,7 @@ theorem normalized_chain_truncation_bounds {L q : ℕ}
       (middleCutBudget a b m : ℂ) • 1 := by
     have h := add_le_add (add_le_add hsum hscalar) (add_le_add (h1 a) (h1 b))
     convert h using 1
-    · simp only [middleCutBlock, ManyBody.Interaction.partialHamiltonian, S, sub_eq_add_neg,
+    · simp only [middleCutBlock, ManyBody.LocalInteraction.partialHamiltonian, S, sub_eq_add_neg,
         neg_smul]
     · simp only [middleCutBudget, S, Complex.ofReal_add, Complex.ofReal_natCast,
         Complex.ofReal_ofNat, add_smul, two_smul]
@@ -217,22 +215,13 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
     rw [ManyBody.Interaction.zeroSpace_eq_groundSpace
       (fun i ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)), ManyBody.groundSpace_zero] at heig
     exact LinearMap.mem_ker.mp heig
-  have hX : (leftCutBlock Φ a 0).PosSemidef := by
-    simpa only [leftCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum (Finset.univ.filter fun i : Fin (L - 1) ↦ i.val < a.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
-  have hN : (middleCutBlock Φ a b 0).PosSemidef := by
-    simpa only [middleCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum
-        (Finset.univ.filter fun i : Fin (L - 1) ↦ a.val < i.val ∧ i.val < b.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
-  have hY : (rightCutBlock Φ b 0).PosSemidef := by
-    simpa only [rightCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum (Finset.univ.filter fun i : Fin (L - 1) ↦ b.val < i.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
+  have hS (S : Finset (Fin (L - 1))) :
+      (Φ.partialHamiltonian S - ((0 : ℝ) : ℂ) • 1).PosSemidef := by
+    simpa only [ManyBody.LocalInteraction.partialHamiltonian, Complex.ofReal_zero, zero_smul,
+      sub_zero] using Matrix.posSemidef_sum S fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)
+  have hX : (leftCutBlock Φ a 0).PosSemidef := hS _
+  have hN : (middleCutBlock Φ a b 0).PosSemidef := hS _
+  have hY : (rightCutBlock Φ b 0).PosSemidef := hS _
   have ht0 : 0 ≤ t := (by positivity : 0 < (32768 : ℝ) / g).le.trans ht
   obtain ⟨e', φ, hφ, heig', he'0, he'e, hgap', _hphase⟩ :=
     normalized_chain_robustness_of_inverse_gap_cutoff Φ h0 h1 a b hab 0 0 0 0 g t
@@ -284,9 +273,8 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
       (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
     rw [hproj]
     exact hgap'
-  have hlarge : 32768 ≤ t := by
-    have htg := (div_le_iff₀ hg).mp ht
-    exact htg.trans (mul_le_of_le_one_right ht0 hg1)
+  have hlarge : 32768 ≤ t :=
+    ((div_le_iff₀ hg).mp ht).trans (mul_le_of_le_one_right ht0 hg1)
   have hendpoint : 0 + g / 2 ≤ u := by
     have hbudget : 0 ≤ middleCutBudget a b 0 := by
       unfold middleCutBudget
@@ -340,7 +328,7 @@ private theorem middleCutBlock_window {L q w : ℕ}
     omega
   have hb : b ∉ M := by simp only [M, Finset.mem_filter, Finset.mem_univ, true_and]; omega
   rw [hsum, hS, Finset.sum_insert ha, Finset.sum_insert hb]
-  dsimp [middleCutBlock, ManyBody.Interaction.partialHamiltonian, M]
+  dsimp [middleCutBlock, ManyBody.LocalInteraction.partialHamiltonian, M]
   abel
 
 /-- A polynomial of the actual separately clipped normalized chain has
@@ -349,7 +337,7 @@ certificates are derived from the original nearest-neighbour terms.
 Supporting AKLV, arXiv:1301.1162v1, Lemma 4.2. -/
 theorem normalized_chain_polynomial_rank {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (x m y t : ℝ) (τ : Fin q) (k : ℕ) (hk : 1 ≤ k)
     (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
@@ -361,6 +349,7 @@ theorem normalized_chain_polynomial_rank {L q w : ℕ}
       (q * k) ^ (17 * (w + k / (2 * w))) := by
   intro Ht A
   classical
+  have hab : a.val < b.val := by omega
   let W : Fin (2 * w) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     fun r ↦ Φ.term ⟨a.val + r.val, by omega⟩
   have hW (r : Fin (2 * w)) : W r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
@@ -409,7 +398,7 @@ theorem normalized_chain_polynomial_rank {L q w : ℕ}
 entropy cut coordinates used by the Chebyshev construction. -/
 theorem normalized_chain_real_polynomial_rank {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (x m y t : ℝ) (τ : Fin q) (k : ℕ) (hk : 1 ≤ k)
     (p : Polynomial ℝ) (hdeg : p.natDegree ≤ k) :
@@ -425,7 +414,7 @@ theorem normalized_chain_real_polynomial_rank {L q w : ℕ}
       ext z
       simp only [RingHom.comp_apply, Algebra.algebraMap_eq_smul_one, smul_assoc, one_smul]) p Ht
   rw [hmap]
-  exact normalized_chain_polynomial_rank Φ a b hab hw hwindow x m y t τ k hk
+  exact normalized_chain_polynomial_rank Φ a b hw hwindow x m y t τ k hk
     (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdeg)
 
 /-- The physical Chebyshev approximate ground-state projector of a
@@ -441,7 +430,7 @@ positivity of the unsquared filter is asserted. -/
 theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w) (x m y e g t : ℝ)
     (hX : (leftCutBlock Φ a x).PosSemidef)
     (hN : (middleCutBlock Φ a b m).PosSemidef)
@@ -473,6 +462,7 @@ theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
       Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A K) ≤ D ∧
       ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
   intro H Ht u A D heig hgap
+  have hab : a.val < b.val := by omega
   obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   let τ : Fin q := σ₀ ⟨0, by omega⟩
@@ -497,7 +487,7 @@ theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
       (by positivity) hendpoint heig' hgap' hupper k
   exact ⟨e', φ, p, hφ, he'0, he'e, heig', hgap', hnorm, hdegree, hpe,
     hKHerm, hfix, hperp,
-    normalized_chain_real_polynomial_rank Φ a b hab hw hwindow x m y t τ k hk p hdegree.le,
+    normalized_chain_real_polynomial_rank Φ a b hw hwindow x m y t τ k hk p hdegree.le,
     hphase⟩
 
 /-- In a frustration-free chain the actual Chebyshev filter fixes the
@@ -507,7 +497,7 @@ The shrinking factor is for squared norms of unit perpendicular vectors. -/
 theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
     (g t : ℝ) (hg : 0 < g) (hg1 : g ≤ 1) (ht : 32768 / g ≤ t)
@@ -534,6 +524,7 @@ theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
           ‖Matrix.toEuclideanLin K ψ‖ ^ 2 ≤ δ) ∧
       Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A K) ≤ D := by
   intro H Ht u A D heig hgap
+  have hab : a.val < b.val := by omega
   obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   let τ : Fin q := σ₀ ⟨0, by omega⟩
@@ -541,6 +532,6 @@ theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
     exists_frustrationFree_chain_chebyshev_filter Φ h0 h1 a b hab Ω hΩ
       g t hg hg1 ht k heig hgap
   exact ⟨heig', hgap', hnorm, p, hdegree, hpe, hKHerm, hfix, hperp,
-    normalized_chain_real_polynomial_rank Φ a b hab hw hwindow 0 0 0 t τ k hk p hdegree.le⟩
+    normalized_chain_real_polynomial_rank Φ a b hw hwindow 0 0 0 t τ k hk p hdegree.le⟩
 
 end TNLean.MPS.AreaLaw.AKLV

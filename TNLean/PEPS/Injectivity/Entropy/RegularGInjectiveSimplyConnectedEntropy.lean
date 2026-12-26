@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
-public import TNLean.PEPS.Injectivity.Entropy.PhysicalProductCut
-public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Entropy.TorusStripDensity
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
+import TNLean.PEPS.Injectivity.Entropy.PhysicalProductCut
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 
 /-!
 # Schmidt-rank transport for regular G-injective torus closures
@@ -42,11 +48,10 @@ by the number of crossing bonds. Normalization preserves the rank of the
 original reduced density, and its zero-order Rényi entropy is the logarithm of
 that rank. No flat spectrum is claimed for a G-injective tensor.
 
-**Scope restriction (regular native torus):** Both torus periods are at least three, the
-occupied nearest-neighbour graph is connected, and its actual closed-cell realization is simply
-connected. The coherent family uses commuting closures and is nonzero before normalization.
-Spanning trees, boundary numbering, and complementary paths are derived, and no global Gram or
-rank identity is assumed. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+Both torus periods are at least two, the occupied nearest-neighbour graph is connected, and the
+union of its closed cells is simply connected; a torus with a period equal to one has no such
+region. The superposition of commuting closures is nonzero. For period two parallel bonds are
+counted separately, and for periods at least three the bonds are the edges of the torus graph.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
 Corollary 6.10, local source lines 2074–2090.
@@ -110,8 +115,6 @@ end
 
 section
 
-open ManyBody (Edge)
-
 open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 
@@ -147,12 +150,10 @@ private theorem isGIsometric_relabel_physical
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable {width height : ℕ} [NeZero width] [NeZero height]
-variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 
-omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem cut_rank_relabel_physical {Phys Out : Type*}
-    [Finite Phys] [Finite Out] (e : Phys ≃ Out)
+    (e : Phys ≃ Out)
     (a : G → G → G → G → Phys → ℂ)
     (R : Finset X) {I : Type*} [Fintype I] (pairs : I → G × G) (μ : I → ℂ) :
     (ManyBody.cutMatrix R
@@ -184,6 +185,7 @@ private theorem cut_rank_relabel_physical {Phys Out : Type*}
   rw [hmat, Matrix.rank_submatrix]
 
 private theorem rank_canonical_cut_of_isSimplyConnected
+    [Fact (1 < width)] [Fact (1 < height)]
     (R : Finset X)
     (hR : ((torusGraph width height).induce (R : Set X)).Connected)
     (hSC : IsSimplyConnected (torusRegionRealization R))
@@ -195,8 +197,7 @@ private theorem rank_canonical_cut_of_isSimplyConnected
     (ManyBody.cutMatrix R
       (∑ i, μ i • torusGClosure (leftRegularMatrix G)
         (averagingSite (leftRegularMatrix G)) (pairs i).1 (pairs i).2)).rank =
-      Fintype.card G ^ (Fintype.card {f : Edge (torusGraph width height) //
-        ManyBody.IsRegionBoundaryEdge R f} - 1) := by
+      Fintype.card G ^ (Fintype.card (TorusCrossingBond R) - 1) := by
   classical
   let e := Fintype.equivFin (G × G × G × G)
   let b := fun t r d l s => averagingSite (leftRegularMatrix G) t r d l (e.symm s)
@@ -218,7 +219,7 @@ private theorem rank_canonical_cut_of_isSimplyConnected
   let eS := eD.arrowCongr (Equiv.refl (Fin (Fintype.card (G × G × G × G))))
   let M : Matrix (RegionPhysicalConfig (d := Fintype.card (G × G × G × G)) R)
       (RegionPhysicalConfig (d := Fintype.card (G × G × G × G)) (Finset.univ \ R)) ℂ :=
-    fun σ τ => torusClosureSuperpositionCut b pairs μ R (σ, τ)
+    torusClosureSumCut b pairs μ R
   have hM : M = K.submatrix (Equiv.refl _) eS := by
     ext σ τ
     rfl
@@ -229,13 +230,8 @@ private theorem rank_canonical_cut_of_isSimplyConnected
     have h := congrFun (congrFun hz σ) (eS.symm τ)
     simpa only [hM, Matrix.submatrix_apply, Equiv.refl_apply, Equiv.apply_symm_apply,
       Matrix.zero_apply] using h
-  have hcut : torusClosureSuperpositionCut b pairs μ R ≠ 0 := by
-    intro hz
-    apply hMne
-    ext σ τ
-    exact congrFun hz (σ, τ)
-  obtain ⟨ρ, hρ⟩ := hb.exists_torusPhysicalCut_common_density_of_isSimplyConnected R hR hSC
-  obtain ⟨hpos, heq, -, -, hrank, -⟩ := hρ pairs hcomm μ hcut
+  obtain ⟨ρ, hρ⟩ := hb.exists_torusRegion_common_density R hR hSC
+  obtain ⟨hpos, heq, -, -, hrank, -⟩ := hρ pairs hcomm μ hMne
   change 0 < (M * M.conjTranspose).trace at hpos
   change (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) = ρ at heq
   have ht : (M * M.conjTranspose).trace ≠ 0 := ne_of_gt hpos
@@ -246,13 +242,14 @@ private theorem rank_canonical_cut_of_isSimplyConnected
   exact (cut_rank_relabel_physical e (averagingSite (leftRegularMatrix G)) R pairs μ).symm.trans
     hrank
 
-/-- For a regular G-injective tensor, every nonzero coherent superposition of
-commuting torus closures has the boundary Schmidt rank on a contiguous simply
-connected block. Its normalized reduced density has the same rank, and its
-zero-order Rényi entropy is the logarithm of that rank. No isometry or flat
-spectrum is asserted for the original tensor.
+/-- For a regular `G`-injective tensor on a torus with periods at least two, every nonzero
+superposition of commuting closures has Schmidt rank `|G| ^ (b - 1)` on a contiguous simply
+connected region, where `b` is the number of bonds crossing its boundary, parallel bonds counted
+separately. The normalized reduced density has the same rank, and its zero-order Rényi entropy is
+the logarithm of that rank. No flat spectrum is asserted for the original tensor.
 Source: SCP10, Corollary 6.10, local source lines 2074–2090. -/
-theorem IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected
+theorem IsGInjective.torusRegion_rank_zeroEntropy
+    [Fact (1 < width)] [Fact (1 < height)]
     {Phys : Type*} [Fintype Phys] {a : G → G → G → G → Phys → ℂ}
     (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (R : Finset X)
@@ -263,7 +260,7 @@ theorem IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected
     (hne : (∑ i, μ i • torusGClosure (width := width) (height := height)
       (leftRegularMatrix G) a (pairs i).1 (pairs i).2) ≠ 0) :
     let _ := Classical.decEq Phys
-    let b := Fintype.card {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R f}
+    let b := Fintype.card (TorusCrossingBond R)
     let M := ManyBody.cutMatrix R
       (∑ i, μ i • torusGClosure (leftRegularMatrix G) a (pairs i).1 (pairs i).2)
     let ρ := (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose)
@@ -300,15 +297,13 @@ theorem IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected
     change ((M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose)).trace = 1
     rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ ht]
   have hr : ρ.rank = Fintype.card G ^
-      (Fintype.card {f : Edge (torusGraph width height) //
-        ManyBody.IsRegionBoundaryEdge R f} - 1) := by
+      (Fintype.card (TorusCrossingBond R) - 1) := by
     change ((M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose)).rank = _
     rw [Matrix.rank_smul_of_mem_nonZeroDivisors _
       (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero ht)), Matrix.rank_self_mul_conjTranspose]
     simpa only [Matrix.finrank_span_range_col, M, Ψ] using hrank
   have hlog : Real.log (ρ.rank : ℝ) =
-      (Fintype.card {f : Edge (torusGraph width height) //
-        ManyBody.IsRegionBoundaryEdge R f} - 1 : ℕ) *
+      (Fintype.card (TorusCrossingBond R) - 1 : ℕ) *
         Real.log (Fintype.card G : ℝ) := by
     rw [hr, Nat.cast_pow, Real.log_pow]
   exact ⟨hpos, hρ, htr, hr, hlog, hρ.isHermitian,

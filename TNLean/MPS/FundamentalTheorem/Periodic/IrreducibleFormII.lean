@@ -5,10 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible form II and unitary periodic Fundamental Theorems
@@ -282,10 +291,7 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
     (P : SectorDecomposition α)
     (hIrr : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
     (hRad : ∀ j,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (P.basis j))) = 1)
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
     ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (X : (j : Fin P.basisCount) → GL (Fin (P.basisDim j)) ℂ),

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.PowerExponential
-public import QICLean.Entropy.VonNeumann.LeadingWeights
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.Entropy.VonNeumann.LeadingWeights
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Matrix product state approximation from the decay of the Schmidt tail
@@ -99,7 +101,7 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 j) ∧
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
         C₁ * Real.exp (-(m / ξ')))
-    {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ}
     (hlead : 1 / 2 ≤ (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j)
       Ω).kyFanNorm k)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
@@ -109,6 +111,9 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
   set hρ := ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω
     with hρdef
   have hρpsd := ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω
+  have hk : 1 ≤ k := by
+    refine Nat.one_le_iff_ne_zero.2 fun h ↦ ?_
+    norm_num [h, Matrix.IsHermitian.kyFanNorm_zero] at hlead
   set e := Real.exp (-(2 * m) / ξ') with he
   have he' : Real.exp (-(2 * (m : ℝ) / ξ')) = e := by rw [he, neg_div]
   have hmono : hρ.kyFanNorm (k * q ^ (2 * m)) ≤ hρ.kyFanNorm n := hρpsd.kyFanNorm_mono hn
@@ -159,10 +164,8 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
     intro x
     rw [hdot, inner_self_eq_norm_sq_to_K]
     norm_cast
-  have hΨ : star (cv Ω) ⬝ᵥ cv Ω = 1 := by
-    rw [hdot, inner_self_eq_norm_sq_to_K, hΩ]; norm_num
-  have htail := Matrix.one_sub_kyFanNorm_le_of_schmidtRank_mixture (cv Ω) hΨ
-    (η := 2 * C₁ ^ 2 / P * Real.exp (-(2 * m / ξ'))) (by positivity) w'
+  have htail := Matrix.one_sub_kyFanNorm_le_of_schmidtRank_mixture (cv Ω)
+    (η := 2 * C₁ ^ 2 / P * Real.exp (-(2 * m / ξ'))) w'
     (fun i ↦ cv (ψ' i)) hw' hrank' (by simp only [hnormsq]; exact hpos')
     (by simp only [hnormsq]; simp only [hdot]; exact hov')
   -- The marginal is `C Cᴴ` for the cut matrix `C`.
@@ -201,8 +204,7 @@ theorem one_sub_kyFanNorm_le_of_factorization_of_entropy (hq : 1 ≤ q)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
     1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω).kyFanNorm n
       ≤ 4 * C₁ ^ 2 * Real.exp (-(2 * m) / ξ') := by
-  have hk1 : 1 ≤ k := Nat.cast_pos.mp (lt_of_lt_of_le (by positivity) hk)
-  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact hk1
+  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact
     (one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
       (ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω)
       (ManyBody.trace_regionState_eq_one hΩ) hk) m n hn

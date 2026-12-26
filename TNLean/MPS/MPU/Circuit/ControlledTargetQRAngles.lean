@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Rotation angles from signed QR words
@@ -22,8 +23,8 @@ Source: Proposition `prop:controlled-approx` of
 
 @[expose] public section
 
-open Std.Sat
-open scoped Std.Sat.AIG Matrix.Norms.L2Operator
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 

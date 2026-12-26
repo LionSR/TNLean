@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Embedded fixed-window condition C2
@@ -48,8 +55,8 @@ theorem hamiltonian_restrict_parentChainInteraction_eq_term (A : MPTensor α (Fi
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
     omega
-  rw [ManyBody.Interaction.hamiltonian_restrict, ManyBody.Interaction.partialHamiltonian, hfilter,
-    Finset.sum_singleton]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict, ManyBody.LocalInteraction.partialHamiltonian,
+    hfilter, Finset.sum_singleton]
 
 /-- The Hamiltonian of the single window inside an interval of length \(L\) is an orthogonal
 projection. -/
@@ -58,7 +65,8 @@ theorem isStarProjection_hamiltonian_restrict_parentChainInteraction (A : MPTens
     IsStarProjection ((parentChainInteraction A L N).restrict
       fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian := by
   rw [hamiltonian_restrict_parentChainInteraction_eq_term A hLn hnN]
-  exact isStarProjection_parentChainInteraction_term A L N _
+  exact ManyBody.Interaction.isStarProjection_chainTranslates_term
+    (isStarProjection_toMatrix'_parentInteraction A L) _
 
 /-- The operator of the single-window Hamiltonian is the orthogonal projection onto the
 orthogonal complement of its kernel. -/
@@ -134,10 +142,9 @@ theorem norm_toEuclideanLin_hamiltonian_restrict_parentChainInteraction_of_mem_o
 arXiv:cond-mat/9410110, Theorem 2.1(i), lines 1119--1130. -/
 theorem unit_gap_hamiltonian_restrict_parentChainInteraction (A : MPTensor α (Fin D)) {L N n : ℕ}
     (hLn : L ≤ n) (hnN : n ≤ N) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin ((parentChainInteraction A L N).restrict
-        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian) μ →
-      μ = 0 ∨ (1 : ℂ) ≤ μ :=
+    HasGapAboveKernel
+      ((parentChainInteraction A L N).restrict
+        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian 1 :=
   ManyBody.forall_hasEigenvalue_one_of_isStarProjection
     (isStarProjection_hamiltonian_restrict_parentChainInteraction A hLn hnN)
 

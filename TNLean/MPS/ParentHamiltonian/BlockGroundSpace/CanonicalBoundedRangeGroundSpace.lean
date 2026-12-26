@@ -5,10 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Uniform interaction range for canonical tensors on short rings
@@ -67,19 +75,13 @@ theorem
     (fun j ↦ (hBNT.blocks_normal j).isNormal) (fun j ↦ data.dim_pos _)
     hBNT.blocks_not_gaugePhaseEquiv (NeZero.pos D) data.sum_representative_dim_le
 
-variable [Nonempty α]
-
 /-- Every canonical parent interaction of range \(L\geq 3D^5\) has
 precisely the periodic BNT span as its kernel on every ring \(N\geq L\).
 This includes \(N=L=3D^5\). Source: arXiv:1606.00608, lines 317--345,
 and arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le
-    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {L N : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {L N : ℕ} [NeZero N]
     (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by
-      obtain ⟨S, hS, hBound, -⟩ :=
-        data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
-      omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) =
       bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N := by
   obtain ⟨S, hS, hBound, hSpan⟩ :=
@@ -97,7 +99,6 @@ private theorem sq_lt_pow_three_mul_pow_five
   exact hBinary.trans_le ((Nat.pow_le_pow_left (by omega) (2 * K)).trans
     (Nat.pow_le_pow_right (by omega) (by omega)))
 
-omit [Nonempty α] in
 /-- **CPSV16 original-lattice parent-Hamiltonian range bound.**
 
 For a tensor in literal CPSV canonical form over a nontrivial physical
@@ -128,13 +129,12 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpa
         IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         0 < L ∧ D ^ 2 < Fintype.card α ^ L ∧ L ≤ 3 * D ^ 5 ∧
         HasParentHamiltonianGroundSpaceSpanning A L B := by
-  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
   let data := Classical.choice hA
   exact ⟨_, _, fun j ↦ data.blocks (data.representativeIndex j), 3 * D ^ 5,
     data.isBasisOfNormalTensors_representatives,
     Nat.mul_pos three_pos (Nat.pow_pos (NeZero.pos D)),
     sq_lt_pow_three_mul_pow_five hd (NeZero.pos D), le_rfl,
-    fun _ hN ↦ data.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le le_rfl hN.le⟩
+    fun _ _ hN ↦ data.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le le_rfl hN.le⟩
 
 omit [NeZero D] in
 /-- The positive-length local space of a blocked literal CPSV canonical form is
@@ -190,8 +190,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborPar
     data.isBasisOfNormalTensors_representatives
   obtain ⟨p, hp, hpBound, hSpan⟩ :=
     data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
-  refine ⟨_, _, B, hBNT, p, hp, by omega, hBNT.block hp, fun N hN ↦ ?_⟩
-  have : NeZero N := ⟨by omega⟩
+  refine ⟨_, _, B, hBNT, p, hp, by omega, hBNT.block hp, fun N _ hN ↦ ?_⟩
   by_cases hd : d = 0
   · subst d
     ext ψ
@@ -206,7 +205,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborPar
         groundSpace (toTensorFromBlocks (α := Fin p → Fin d) (fun _ ↦ 1) C) 2 :=
       (data.groundSpace_block_eq_iSup_representatives hp two_pos).trans
         (groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1) C (by simp) 2).symm
-    rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hN.le,
+    rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN.le,
       chainGroundSpace_eq_of_groundSpace_eq hLocal]
     exact chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop
       (fun _ ↦ 1) C (by simp) one_pos (wordTupleSpanTop_block_one B hSpan) le_rfl hN.le

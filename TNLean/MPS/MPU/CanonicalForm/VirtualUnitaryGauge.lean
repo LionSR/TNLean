@@ -6,10 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Virtual unitary rigidity of canonical matrix product unitaries
@@ -119,7 +126,6 @@ private theorem normalizedFlattening_exists_phase_of_mpo_eq_gt_one
     ∃ a : ℂ, ‖a‖ = 1 ∧ ∀ N : ℕ, 0 < N → ∀ σ : Fin N → Fin (Fintype.card (α × α)),
       MPTensor.mpv (flat U) σ =
         a ^ N * MPTensor.mpv (flat V) σ := by
-  let : Nonempty α := hU.nonempty_phys
   let : NeZero D₁ := hU.neZero_bond
   let : NeZero D₂ := hV.neZero_bond
   have hProp : MPTensor.EventuallyNonzeroProportionalMPV₂
@@ -135,7 +141,6 @@ private theorem normalizedFlattening_exists_mpv_ne_zero
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) {N : ℕ} (hN : 1 < N) :
     ∃ σ : Fin N → Fin (Fintype.card (α × α)), MPTensor.mpv (flat U) σ ≠ 0 := by
-  let : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   by_contra hzero
   push Not at hzero
@@ -183,7 +188,6 @@ private theorem normalizedFlattening_exists_gauge_of_mpo_eq_gt_one
       MPTensor.GaugeEquiv
         (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U))
         (flat V) := by
-  let : Nonempty α := hU.nonempty_phys
   let : NeZero D₁ := hU.neZero_bond
   let : NeZero D₂ := hV.neZero_bond
   have hSame := normalizedFlattening_sameMPV₂Pos_of_mpo_eq_gt_one hU hV hEq
@@ -305,15 +309,11 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_gauge_of_mpo_eq
       ((Kraus.isTP_reindexPhysical_iff _ _).2 hU.isLeftCanonical_normalizedFlattening)
   have hLeftV : MPTensor.IsLeftCanonical (flat V) :=
     ((Kraus.isTP_reindexPhysical_iff _ _).2 hV.isLeftCanonical_normalizedFlattening)
-  have hIrrU : Kraus.IsIrreducibleFamily
-      (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U)) :=
-    (MPSTensor.isIrreducibleFamily_cast_dim hdim (flat U)).2
-      (isNormalTensor_flat hU).no_invariant_proj
   have hIrrV : Kraus.IsIrreducibleFamily (flat V) :=
     (isNormalTensor_flat hV).no_invariant_proj
-  obtain ⟨z, _, hRel⟩ :=
+  obtain ⟨z, -, -, -, -, hRel⟩ :=
     MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-      X 1 one_ne_zero (by simpa using hGauge) hLeftU hLeftV hIrrU hIrrV
+      X 1 one_ne_zero (by simpa using hGauge) hLeftU hLeftV hIrrV
   refine ⟨hdim, z, ?_⟩
   intro i j
   have h := hRel (Fintype.equivFin (α × α) (i, j))
@@ -356,7 +356,6 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
           (cast (congrArg (fun E ↦ MPTensor (α × α) (Fin E)) hdim) U) (i, j) *
           (z : Matrix (Fin D₂) (Fin D₂) ℂ)ᴴ) := by
   let : Nonempty α := hU.nonempty_phys
-  let : NeZero D₁ := hU.neZero_bond
   let : NeZero D₂ := hV.neZero_bond
   have hMPV : ∀ N : ℕ, 1 < N → Even N → ∀ w : Fin N → Fin (Fintype.card (α × α)),
       MPTensor.mpv (flat U) w =
@@ -405,14 +404,10 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
         (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U)) :=
       (MPSTensor.leftCanonical_cast_dim hdim (flat U)).2
         ((Kraus.isTP_reindexPhysical_iff _ _).2 hU.isLeftCanonical_normalizedFlattening)
-    have hIrrU : Kraus.IsIrreducibleFamily
-        (cast (congrArg (MPSTensor (Fintype.card (α × α))) hdim) (flat U)) :=
-      (MPSTensor.isIrreducibleFamily_cast_dim hdim (flat U)).2
-        hA.no_invariant_proj
-    obtain ⟨z, _, hRel⟩ :=
+    obtain ⟨z, -, -, -, -, hRel⟩ :=
       MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
         X η hη0 hrel hLeftU
-        ((Kraus.isTP_reindexPhysical_iff _ _).2 hV.isLeftCanonical_normalizedFlattening) hIrrU
+        ((Kraus.isTP_reindexPhysical_iff _ _).2 hV.isLeftCanonical_normalizedFlattening)
         hB.no_invariant_proj
     refine ⟨hdim, η, z, sq_eq_one_iff.mp hηsq, ?_⟩
     intro i j

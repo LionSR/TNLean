@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Local conditions for the actual uncle Hamiltonian kernel
@@ -80,14 +82,12 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Fin N → α)) :
     Matrix.toEuclideanLin
         (translationInvariant N (uncleInteraction A B R L)).hamiltonian v = 0 ↔
       ∀ (i : Fin N) (τ : (Fin N → α)),
         Matrix.toEuclideanLin (uncleInteraction A B R L)
           (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) v) = 0 :=
-  haveI : NeZero N := ⟨by omega⟩
   toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections hN _
     (posSemidef_uncleInteraction A B R L) v
 

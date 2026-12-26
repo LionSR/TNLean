@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
-public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Full-support dual homotopy classification and simply connected avoidance
@@ -322,6 +327,7 @@ private theorem path_displacement {a b : X} (p : TorusDualPath a b) :
       torusWalkWinding_append, ih, step_displacement e]
     ext <;> simp only [Prod.fst_add, Prod.snd_add] <;> ring
 
+omit [NeZero width] [NeZero height] in
 /-- Split a walk from an interior vertex to an exterior endpoint at its first exit:
 the prefix ends at the last interior vertex, and the suffix starts outside the region. -/
 private theorem split_first_exit {u v : X} (p : (Γₜ).Walk u v)

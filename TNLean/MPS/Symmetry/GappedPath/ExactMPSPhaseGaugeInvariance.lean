@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Gauge invariance of the independent exact MPS phase condition
@@ -69,55 +70,39 @@ theorem samePositiveMpvRay_of_smul_gaugeEquiv {d D : ℕ} {A B : MPSTensor d D}
   simpa only [hmpv] using
     (Submodule.span_singleton_smul_eq (pow_ne_zero N hc).isUnit (mpv A)).symm
 
-/-- The canonical parent of a physically included tensor is unchanged by
-nonzero scalar rescaling and an invertible bond gauge. Source context:
-arXiv:1010.3732, Section II.B, lines 325–380, and Section II.C.2,
-lines 440–466. -/
-theorem parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    {α : Type*} [Fintype α] {m D : ℕ} {A B : MPTensor α (Fin D)}
-    (E : Matrix (Fin m) α ℂ) (c : ℂ) (hc : c ≠ 0) (h : GaugeEquiv (c • A) B) :
-    LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2) =
-      LinearMap.toMatrix' (parentInteraction (rotatePhysical E B) 2) := by
-  have hRotate : GaugeEquiv (c • rotatePhysical E A) (rotatePhysical E B) := by
-    simpa only [rotatePhysical_smul] using h.rotatePhysical E
+/-- The canonical parent interaction is unchanged by nonzero scalar rescaling and an invertible bond
+gauge. Source context: arXiv:1010.3732, Section II.B, lines 325–380. -/
+theorem parentInteraction_matrix_eq_of_smul_gaugeEquiv {d D : ℕ} {A B : MPSTensor d D}
+    {c : ℂ} (hc : c ≠ 0) (h : GaugeEquiv (c • A) B) (L : ℕ) :
+    LinearMap.toMatrix' (parentInteraction A L) = LinearMap.toMatrix' (parentInteraction B L) := by
   rw [parentInteraction_eq_of_groundSpace_eq
-    ((groundSpace_smul_eq _ c hc 2).symm.trans (hRotate.groundSpace_eq 2))]
+    ((groundSpace_smul_eq _ c hc L).symm.trans (h.groundSpace_eq L))]
 
-/-- Endpoint preparation by nonzero rescaling and bond gauge preserves the
-independent exact MPS phase condition. The same physical inclusions and
-characters witness the conclusion. Source context: arXiv:1010.3732,
-Sections II.B and II.C.2, lines 325–380 and 440–466, and Section II.F.2,
-lines 886–929. -/
-theorem IsSameExactMPSGappedPhase.of_smul_gaugeEquiv
+/-- **Gauge invariance of a relation in a common physical space.** If `R` does not change when the
+two tensors are replaced by nonzero multiples in another bond gauge, then neither does the relation
+in a common physical space. The same blocking, characters and inclusions serve for both pairs.
+Source context: arXiv:1010.3732, Sections II.B and II.C.2, lines 325–380 and 440–466. -/
+theorem RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv
     {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
+    {R : ∀ ⦃m : ℕ⦄, (G →* Matrix.unitaryGroup (Fin m) ℂ) →
+      MPSTensor m D₀ → MPSTensor m D₁ → Prop}
+    (hR : ∀ ⦃m : ℕ⦄ (U : G →* Matrix.unitaryGroup (Fin m) ℂ) ⦃A₀ B₀ : MPSTensor m D₀⦄
+      ⦃A₁ B₁ : MPSTensor m D₁⦄ ⦃c₀ c₁ : ℂ⦄, c₀ ≠ 0 → c₁ ≠ 0 →
+      GaugeEquiv (c₀ • A₀) B₀ → GaugeEquiv (c₁ • A₁) B₁ → R U B₀ B₁ → R U A₀ A₁)
     {A₀ B₀ : MPSTensor d₀ D₀} {A₁ B₁ : MPSTensor d₁ D₁}
     {U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
     {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
-    (h : IsSameExactMPSGappedPhase B₀ B₁ U₀ U₁)
-    (c₀ c₁ : ℂ) (hc₀ : c₀ ≠ 0) (hc₁ : c₁ ≠ 0)
+    (h : RelatedInCommonPhysicalSpace R B₀ B₁ U₀ U₁)
+    {c₀ c₁ : ℂ} (hc₀ : c₀ ≠ 0) (hc₁ : c₁ ≠ 0)
     (h₀ : GaugeEquiv (c₀ • A₀) B₀) (h₁ : GaugeEquiv (c₁ • A₁) B₁) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, Q, hQ₀, hQ₁⟩
-  have hBlock₀ : GaugeEquiv (c₀ ^ k • Kraus.block A₀ k) (Kraus.block B₀ k) := by
-    simpa only [block_smul] using h₀.block k
-  have hBlock₁ : GaugeEquiv (c₁ ^ k • Kraus.block A₁ k) (Kraus.block B₁ k) := by
-    simpa only [block_smul] using h₁.block k
-  have hParent₀ := parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    E₀ (c₀ ^ k) (pow_ne_zero k hc₀) hBlock₀
-  have hParent₁ := parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    E₁ (c₁ ^ k) (pow_ne_zero k hc₁) hBlock₁
-  have hRotate₀ : GaugeEquiv (c₀ ^ k • rotatePhysical E₀ (Kraus.block A₀ k))
-      (rotatePhysical E₀ (Kraus.block B₀ k)) := by
-    simpa only [rotatePhysical_smul] using hBlock₀.rotatePhysical E₀
-  have hRotate₁ : GaugeEquiv (c₁ ^ k • rotatePhysical E₁ (Kraus.block A₁ k))
-      (rotatePhysical E₁ (Kraus.block B₁ k)) := by
-    simpa only [rotatePhysical_smul] using hBlock₁.rotatePhysical E₁
-  refine ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, ?_⟩
-  rw [hParent₀, hParent₁]
-  exact ⟨P, Q,
-    hQ₀.trans (samePositiveMpvRay_of_smul_gaugeEquiv _ (pow_ne_zero k hc₀) hRotate₀).symm,
-    hQ₁.trans (samePositiveMpvRay_of_smul_gaugeEquiv _ (pow_ne_zero k hc₁) hRotate₁).symm⟩
+    RelatedInCommonPhysicalSpace R A₀ A₁ U₀ U₁ := by
+  have hrot {d D m k : ℕ} {A B : MPSTensor d D} {c : ℂ} (hAB : GaugeEquiv (c • A) B)
+      (E : Matrix (Fin m) (Fin k → Fin d) ℂ) :
+      GaugeEquiv (c ^ k • rotatePhysical E (Kraus.block A k))
+        (rotatePhysical E (Kraus.block B k)) := by
+    simpa only [block_smul, rotatePhysical_smul] using (hAB.block k).rotatePhysical E
+  obtain ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁, hE₀, hE₁, hE, hCov₀, hCov₁, h⟩ := h
+  exact ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁, hE₀, hE₁, hE, hCov₀, hCov₁,
+    hR U (pow_ne_zero k hc₀) (pow_ne_zero k hc₁) (hrot h₀ E₀) (hrot h₁ E₁) h⟩
 
 end MPSTensor

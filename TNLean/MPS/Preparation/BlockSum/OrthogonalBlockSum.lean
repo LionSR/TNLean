@@ -5,16 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Polar.BondEmbedding
-public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Direct sums of blocks with orthogonal states
@@ -232,11 +229,18 @@ theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {α : Typ
 `(Y)ᴴ X = 0`, then the periodic states on `M ≥ 1` sites are orthogonal:
 `∑_s φ_M(X)(s) conj(φ_M(Y)(s)) = 0`, since the mixed transfer map vanishes
 (`mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero`). -/
-theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
     (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) {M : ℕ}
     (hM : M ≠ 0) : mpvOverlap X Y M = 0 := by
-  rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
+  have := NeZero.mk hM
+  rcases Nat.eq_zero_or_pos D₁ with rfl | h₁
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  rcases Nat.eq_zero_or_pos D₂ with rfl | h₂
+  · simp [mpvOverlap, mpv, Matrix.trace]
+  have := NeZero.of_pos h₁
+  have := NeZero.of_pos h₂
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
 
 end MPSTensor

@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
-public import TNLean.PEPS.Tensor.Network.IsoTransport
-public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Original interaction supports in the integer rectangle
@@ -109,7 +110,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_nearestNeighbor_terms {L q : �
     change _ ∈ ManyBody.supportedOperators _ _
     exact hs
   · exact fun i ↦ (h.isHermitian_hermitianPart_term (e.symm i)).reindex cfg
-  · exact fun i ↦ (Matrix.l2_opNorm_reindex_equiv cfg (h.hermitianPart.term (e.symm i))).le.trans
+  · exact fun i ↦ (Matrix.l2_opNorm_reindex cfg cfg (h.hermitianPart.term (e.symm i))).le.trans
       ((h.norm_hermitianPart_term_le (e.symm i)).trans (hhJ (e.symm i)))
   · exact calc
       _ = ∑ j : SquareLatticeSiteOrEdge L L, Matrix.reindex cfg cfg (h.hermitianPart.term j) :=

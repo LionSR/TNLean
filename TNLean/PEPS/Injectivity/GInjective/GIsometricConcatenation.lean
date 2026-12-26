@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
-public import TNLean.PEPS.Injectivity.GInjective.GIsometric
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
+import TNLean.PEPS.Injectivity.GInjective.GIsometric
+import QICLean.Representation.Character.TensorProduct
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-isometry under contraction of a two-dimensional link
@@ -280,7 +282,7 @@ theorem toMatrix_linkContraction [Finite π] [Finite τ] (bE : Basis ε ℂ E) (
   rcases p with ⟨pA, pB⟩
   simp only [LinearMap.toMatrix_apply, Basis.tensorProduct_apply', linkContraction_tmul,
     linkVector_eq_sum bE, map_sum, map_tmul, LinearMap.comp_apply, TensorProduct.mk_apply,
-    LinearMap.flip_apply, Finsupp.finsetSum_apply, Basis.tensorProduct_repr_tmul_apply,
+    LinearMap.flip_apply, sum_apply, Basis.tensorProduct_repr_tmul_apply,
     Basis.coe_dualBasis, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
@@ -308,7 +310,7 @@ theorem toMatrix_innerContraction_map [Finite α] [Finite β] (bE : Basis ε ℂ
     map_sum, map_smul, Basis.tensorProduct_apply',
     innerContraction_tmul, one_apply_eq_self, Basis.coe_dualBasis, Basis.coord_apply,
     Basis.repr_self_apply, smul_smul]
-  simp only [Finsupp.finsetSum_apply, map_smul, Finsupp.smul_apply,
+  simp only [sum_apply, map_smul, _root_.smul_apply,
     Basis.tensorProduct_repr_tmul_apply, smul_eq_mul]
   simp only [Basis.repr_self_apply, Fintype.sum_prod_type, mul_ite, ite_mul,
     mul_zero, zero_mul, mul_one, one_mul]

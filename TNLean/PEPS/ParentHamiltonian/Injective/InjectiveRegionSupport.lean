@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
-public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
 
 /-!
 # Regional supports of ordinary injective PEPS
@@ -138,7 +138,7 @@ theorem range_regionReducedDensity_eq_regionGroundSpace_of_injective_complement
       Matrix.mulVec_injective_iff.mp hS).mulVec_surjective
   have hM : (fun σ τ => stateCoeff A (assembleRegionσ R σ τ)) = T * S.transpose := by
     funext σ τ
-    rw [stateCoeff_eq_openRegionComplement_unconditional, Matrix.mul_apply]
+    rw [stateCoeff_eq_openRegionComplement, Matrix.mul_apply]
     rfl
   rw [range_regionReducedDensity_eq_cutRange, hM, Matrix.mulVecLin_mul,
     LinearMap.range_comp, LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]

@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
 public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 
 /-!
 # Physical supports of regular G-injective torus regions
@@ -45,7 +47,7 @@ open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 local notation "X" => TorusVertex width height

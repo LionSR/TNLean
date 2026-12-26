@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Instance
 public import TNLean.MPS.Operator.Product.DiagonalDressing
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # Anomalous `ℤ₂ × ℤ₂` symmetry: an exact representation by normal tensors

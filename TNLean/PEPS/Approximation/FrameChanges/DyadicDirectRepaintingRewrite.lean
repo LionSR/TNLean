@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
-public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import TNLean.PEPS.Approximation.FrameChanges.LocalRewrite
+import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
 # The direct repainting of a square as a small-patch rewrite
@@ -21,7 +23,7 @@ readings of two guides uniform on the `n`-blocks that differ only on the block `
 radius `r` at given finite sets of true vertices, given patches of radius `u` on the net, and the
 two-owner condition of the readings near the block as a hypothesis
 (`exists_directRepainting_planeConditions`). The two-owner condition is
-`exists_directRepainting_footprintRatio_reading` for `2 u = ν n`.
+proved in `DyadicDirectRepaintingStep` for `2 u = ν n`.
 
 The untouched holes are the holes at the true vertices other than the corners of `S`; the
 affected holes are those at its corners. The specified parties are the parties of the labels of
@@ -133,16 +135,6 @@ theorem mem_closedBlock_of_reading_ne {lab lab' : ℤ × ℤ → κ}
   by_contra hx'
   exact hx (blockGuide_eq_of_notMem_closedBlock hn hlab hx')
 
-/-- Readings of two block guides that differ only on the block `S` agree near every point at
-distance more than zero from the closed block. -/
-theorem reading_eventuallyEq {lab lab' : ℤ × ℤ → κ} (hlab : ∀ Q, Q ≠ S → lab' Q = lab Q)
-    {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ} (hg : IsDisplacedReading g (blockGuide n lab) v)
-    (hg' : IsDisplacedReading g' (blockGuide n lab') v) {c : ℝ × ℝ}
-    (hc : c ∉ closedBlock n S) : g =ᶠ[𝓝 c] g' := by
-  filter_upwards [(isClosed_closedBlock n S).isOpen_compl.mem_nhds hc] with p hp
-  by_contra hne
-  exact hp (mem_closedBlock_of_reading_ne hn hlab hg hg' hne)
-
 /-- The label of a reading at a point within `n` of the closed block `S` is a label of one of the
 nine blocks around `S`. -/
 theorem reading_mem_blockWindow {lab : ℤ × ℤ → κ} {v : ℝ × ℝ} {g : ℝ × ℝ → κ}
@@ -191,14 +183,39 @@ theorem dist_center_le_of_mem_closedBlock {n : ℝ} {S : ℤ × ℤ} {y : ℝ ×
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
 
-/-- **The direct repainting satisfies the plane conditions of Lemma 6.3.** Let `g` and `g'` be
-the readings along `v` of two guides uniform on the `n`-blocks with labels `lab` and `lab'` that
-differ only on the block `S`, and let `V`, `V'` be finite sets of true vertices of `g`, `g'`
-containing every true vertex within `3 n` of the corner of `S` and agreeing away from the corners
-of `S`. Let the holes have radius `r` and the patches radius `u`, with `3 u + 4 r < n`, and
-suppose that both readings satisfy the two-owner condition for footprints of radius `2 u` in the
-ball of radius `2 n` about the corner of `S`, outside the open inner holes of radius `r` at their
-true vertices within `3 n`. Then there is a rewrite between the frames of `g` with holes at `V`
+/-- **The setting of the direct repainting of a block.** The functions `g` and `g'` are the
+readings along `v` of two guides uniform on the `n`-blocks with labels `lab` and `lab'` that differ
+only on the block `S`, and `V`, `V'` are finite sets of true vertices of `g`, `g'` that contain
+every true vertex within `3 n` of the corner of `S` and agree away from the corners of `S`. The
+holes have radius `r` and the patches radius `u`, with `3 u + 4 r < n`, and both readings satisfy
+the two-owner condition for footprints of radius `2 u` in the ball of radius `2 n` about the corner
+of `S`, outside the open inner holes of radius `r` at their true vertices within `3 n`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527. -/
+structure DirectRepaintingSetting (n r u : ℝ) (lab lab' : ℤ × ℤ → κ) (S : ℤ × ℤ) (v : ℝ × ℝ)
+    (g g' : ℝ × ℝ → κ) (V V' : Finset (ℝ × ℝ)) (hole patch : ℝ × ℝ → SquarePatch pos q) :
+    Prop where
+  side_pos : 0 < n
+  hole_pos : 0 < r
+  radius_pos : 0 < u
+  separation : 3 * u + 4 * r < n
+  label_eq : ∀ Q, Q ≠ S → lab' Q = lab Q
+  reading : IsDisplacedReading g (blockGuide n lab) v
+  reading' : IsDisplacedReading g' (blockGuide n lab') v
+  isTrueVertex : ∀ c ∈ V, IsTrueVertex g c
+  isTrueVertex' : ∀ c ∈ V', IsTrueVertex g' c
+  mem_of_near : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g c → c ∈ V
+  mem_of_near' : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g' c → c ∈ V'
+  mem_iff : ∀ c ∉ squareCorners n S, (c ∈ V ↔ c ∈ V')
+  hole_eq : ∀ z, (hole z).center = z ∧ (hole z).scale = r
+  patch_eq : ∀ z, (patch z).center = z ∧ (patch z).scale = u
+  twoOwners : HasTwoOwnerFootprints g (closedBall (blockCorner n S) (2 * n))
+    {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g c} r (2 * u)
+  twoOwners' : HasTwoOwnerFootprints g' (closedBall (blockCorner n S) (2 * n))
+    {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g' c} r (2 * u)
+
+/-- **The direct repainting satisfies the plane conditions of Lemma 6.3.** In the setting
+`DirectRepaintingSetting` there is a rewrite between the frames of `g` with holes at `V`
 and of `g'` with holes at `V'`, with patches on a net over the block and the affected outer holes,
 satisfying the plane conditions of Lemma 6.3. It has at most four affected holes in each frame,
 at most `(2 (n / 2 + 2 r + u) / u + 1)²` patches, and a nonempty list of at most `18` specified
@@ -206,23 +223,11 @@ parties, each the party of the old or the new label of one of the nine blocks ar
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527; Lemma 6.3 `lem:small-rewrite`,
 `05-frames.tex`, lines 188–207. -/
-theorem exists_directRepainting_planeConditions {n r u : ℝ} (hn : 0 < n) (hr : 0 < r)
-    (hu : 0 < u) (hsep : 3 * u + 4 * r < n) {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ}
-    (hlab : ∀ Q, Q ≠ S → lab' Q = lab Q) {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ}
-    (hg : IsDisplacedReading g (blockGuide n lab) v)
-    (hg' : IsDisplacedReading g' (blockGuide n lab') v) (own : κ → Party) (ph : κ)
-    (rank : κ → ℕ) {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hV' : ∀ c ∈ V', IsTrueVertex g' c)
-    (hVc : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g c → c ∈ V)
-    (hVc' : ∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g' c → c ∈ V')
-    (hVV' : ∀ c ∉ squareCorners n S, (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = r)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (htwo : HasTwoOwnerFootprints g (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g c} r (2 * u))
-    (htwo' : HasTwoOwnerFootprints g' (closedBall (blockCorner n S) (2 * n))
-      {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g' c} r (2 * u)) :
+theorem exists_directRepainting_planeConditions {n r u : ℝ} {lab lab' : ℤ × ℤ → κ} {S : ℤ × ℤ}
+    {v : ℝ × ℝ} {g g' : ℝ × ℝ → κ} {V V' : Finset (ℝ × ℝ)}
+    {hole patch : ℝ × ℝ → SquarePatch pos q}
+    (hS : DirectRepaintingSetting n r u lab lab' S v g g' V V' hole patch) (own : κ → Party)
+    (ph : κ) (rank : κ → ℕ) :
     ∃ G : GuideFrameRewrite pos q κ Party, G.PlaneConditions ∧ G.old = g ∧ G.new = g' ∧
       G.own = own ∧ G.ph = ph ∧ G.rank = rank ∧ G.holeOld = hole ∧ G.holeNew = hole ∧
       G.patch = patch ∧ G.untouched ∪ G.oldAffected = V ∧ G.untouched ∪ G.newAffected = V' ∧
@@ -231,177 +236,80 @@ theorem exists_directRepainting_planeConditions {n r u : ℝ} (hn : 0 < n) (hr :
       G.parties.Nonempty ∧
       ∀ x ∈ G.parties, ∃ R ∈ blockWindow 1, x = own (lab (R + S)) ∨ x = own (lab' (R + S)) := by
   classical
+  obtain ⟨hn, hr, hu, hsep, hlab, hg, hg', hV, hV', hVc, hVc', hVV', hhole, hpatch, htwo, htwo'⟩ :=
+    hS
   set B := closedBlock n S
-  set K : Set (ℝ × ℝ) := {p | ∃ y ∈ B, dist p y ≤ 2 * r}
-  have hK : K ⊆ closedBall (blockCorner n S + (n / 2, n / 2)) (n / 2 + 2 * r) := by
-    rintro p ⟨y, hy, hpy⟩
-    exact mem_closedBall.2 (by linarith [dist_triangle p y (blockCorner n S + (n / 2, n / 2)),
-      dist_center_le_of_mem_closedBlock hy])
-  obtain ⟨s, hcard, hcov, hnear⟩ := exists_netCover hu (by positivity) hK
-  have hKB : ∀ y ∈ B, y ∈ K := fun y hy => ⟨y, hy, by rw [dist_self]; positivity⟩
   have hcB : ∀ c ∈ squareCorners n S, c ∈ B := fun c hc =>
     sub_mem_closedSquare_of_mem_squareCorners hn hc
   have hbc : ∀ c ∈ V, ∃ Q, c = blockCorner n Q := fun c hc =>
     (hg.isTrueVertex (hV c hc)).eq_blockCorner hn
   have hbc' : ∀ c ∈ V', ∃ Q, c = blockCorner n Q := fun c hc =>
     (hg'.isTrueVertex (hV' c hc)).eq_blockCorner hn
-  have hfar : ∀ c ∈ V, c ∉ squareCorners n S → ∀ y ∈ B, n ≤ dist y c := by
-    intro c hc hnc y hy
-    obtain ⟨Q, rfl⟩ := hbc c hc
+  have hfar : ∀ c, (∃ Q, c = blockCorner n Q) → c ∉ squareCorners n S → ∀ y ∈ B, n ≤ dist c y := by
+    rintro c ⟨Q, rfl⟩ hnc y hy
+    rw [dist_comm]
     exact le_dist_blockCorner hn (fun hQ => hnc ((mem_squareCorners_iff hn).2 hQ)) hy
-  have hpair : ∀ W : Finset (ℝ × ℝ), (∀ c ∈ W, ∃ Q, c = blockCorner n Q) →
-      (W : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer := by
-    intro W hW z hz z' hz' hne
-    obtain ⟨Q, rfl⟩ := hW z hz
-    obtain ⟨Q', rfl⟩ := hW z' hz'
-    have hd := le_dist_blockCorner_of_ne hn (fun h : Q = Q' => hne (h ▸ rfl))
-    refine disjoint_outer_of_disjoint_closedBall ?_
-    rw [(hhole _).1, (hhole _).2, (hhole _).1, (hhole _).2]
-    exact closedBall_disjoint_closedBall (by linarith)
-  set U := V.filter (· ∉ squareCorners n S) with hUdef
-  set A := V.filter (· ∈ squareCorners n S) with hAdef
-  set A' := V'.filter (· ∈ squareCorners n S) with hA'def
-  have hUA : U ∪ A = V := by
-    ext c
-    by_cases hc : c ∈ squareCorners n S <;> simp [U, A, hc]
-  have hUA' : U ∪ A' = V' := by
-    ext c
-    by_cases hc : c ∈ squareCorners n S
-    · simp [U, A', hc]
-    · simp [U, A', hc, hVV' c hc]
-  have hdU : Disjoint U A := (Finset.disjoint_filter_filter_not V V _).symm
-  have hdU' : Disjoint U A' := (Finset.disjoint_filter_filter_not V' V _).symm
-  let G : GuideFrameRewrite pos q κ Party :=
-    { old := g, new := g', own := own, ph := ph, rank := rank, untouched := U,
-      oldAffected := A, newAffected := A', holeOld := hole, holeNew := hole,
-      centers := s.image (blockCorner u), patch := patch,
-      parties := ((blockWindow 1).image (fun R => lab (R + S)) ∪
-        (blockWindow 1).image (fun R => lab' (R + S))).image own,
-      disjoint_untouched_old := hdU, disjoint_untouched_new := hdU'
-      pairwise_old := by rw [hUA]; exact hpair V hbc
-      pairwise_new := by rw [hUA']; exact hpair V' hbc' }
-  -- every point of an outer patch square is within `3 u + 2 r` of the closed block
-  have hnearB : ∀ z ∈ G.centers, ∀ p, dist p (patch z).center ≤ 2 * (patch z).scale →
-      ∃ b ∈ B, dist p b < 3 * u + 2 * r := by
-    intro z hz p hp
-    obtain ⟨y, ⟨b, hb, hyb⟩, hpy⟩ := exists_dist_lt_of_mem_image hpatch hnear z hz p hp
-    exact ⟨b, hb, by linarith [dist_triangle p y b]⟩
-  have hcover := exists_mem_image_dist_le_scale hpatch hcov
-  have hparty : ∀ p, ∀ b ∈ B, dist p b < n → own (g p) ∈ G.parties ∧ own (g' p) ∈ G.parties := by
-    intro p b hb hpb
-    obtain ⟨Q, hQ, e⟩ := reading_mem_blockWindow hn hg hb hpb
-    obtain ⟨Q', hQ', e'⟩ := reading_mem_blockWindow hn hg' hb hpb
-    exact ⟨Finset.mem_image.2 ⟨lab (Q + S), Finset.mem_union_left _
-      (Finset.mem_image_of_mem _ hQ), e.symm ▸ rfl⟩, Finset.mem_image.2 ⟨lab' (Q' + S),
-        Finset.mem_union_right _ (Finset.mem_image_of_mem _ hQ'), e'.symm ▸ rfl⟩⟩
-  have hU : ∀ c ∈ U, c ∈ V ∧ c ∉ squareCorners n S := fun c hc => Finset.mem_filter.1 hc
-  have hA : ∀ a ∈ A, a ∈ squareCorners n S := fun a ha => (Finset.mem_filter.1 ha).2
-  have hA' : ∀ a ∈ A', a ∈ squareCorners n S := fun a ha => (Finset.mem_filter.1 ha).2
-  have hfarU : ∀ c ∈ U, ∀ y ∈ B, n ≤ dist y c := fun c hc => hfar c (hU c hc).1 (hU c hc).2
-  have hlabels : ∀ (g₀ : ℝ × ℝ → κ) (W : Finset (ℝ × ℝ)),
-      (∀ c ∈ closedBall (blockCorner n S) (3 * n), IsTrueVertex g₀ c → c ∈ W) →
-      HasTwoOwnerFootprints g₀ (closedBall (blockCorner n S) (2 * n))
-        {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g₀ c} r (2 * u) →
-      ∀ z ∈ G.centers, ∀ p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        dist p (patch z).center ≤ 2 * (patch z).scale ∧ ∀ c ∈ W, r ≤ dist p c) →
-      g₀ p₁ = g₀ p₂ ∨ g₀ p₁ = g₀ p₃ ∨ g₀ p₂ = g₀ p₃ := by
-    intro g₀ W hW htw z hz p₁ p₂ p₃ hp
-    have mem : ∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        p ∈ (closedBall z (2 * u) ∩ closedBall (blockCorner n S) (2 * n)) \
-          ⋃ h ∈ {c | c ∈ closedBall (blockCorner n S) (3 * n) ∧ IsTrueVertex g₀ c}, ball h r := by
-      intro p hpm
-      obtain ⟨h1, h2⟩ := hp p hpm
-      obtain ⟨b, hb, hpb⟩ := hnearB z hz p h1
-      have hz' : (patch z).center = z := (hpatch z).1
-      rw [hz', (hpatch z).2] at h1
-      refine ⟨⟨mem_closedBall.2 h1, mem_closedBall.2 ?_⟩, ?_⟩
-      · linarith [dist_triangle p b (blockCorner n S), dist_blockCorner_le_of_mem_closedBlock hb]
-      · simp only [mem_iUnion, mem_ball, not_exists, not_lt]
-        exact fun c hc => h2 c (hW c hc.1 hc.2)
-    exact htw z p₁ p₂ p₃ (mem p₁ (by simp)) (mem p₂ (by simp)) (mem p₃ (by simp))
-  refine ⟨G, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    rfl, hUA, hUA', ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · -- the untouched holes agree
-    intro c hc
-    refine ⟨rfl, incidentLabels_congr (reading_eventuallyEq hn hlab hg hg' fun hcB' => ?_)⟩
-    have := hfarU c hc c hcB'
-    rw [dist_self] at this
-    linarith
-  · -- outer patch squares avoid the untouched holes
-    intro z hz c hc p hp
-    obtain ⟨b, hb, hpb⟩ := hnearB z hz p hp
-    have := hfarU c hc b hb
-    rw [(hhole c).1, (hhole c).2]
-    linarith [dist_triangle b p c, dist_comm p b]
-  · intro a ha c hc p hp
-    have := hfarU c hc a (hcB a (hA a ha))
-    rw [(hhole a).1, (hhole a).2] at hp
-    rw [(hhole c).1, (hhole c).2]
-    linarith [dist_triangle a p c, dist_comm p a]
-  · intro a ha c hc p hp
-    have := hfarU c hc a (hcB a (hA' a ha))
-    change dist p (hole a).center ≤ 2 * (hole a).scale at hp
-    rw [(hhole a).1, (hhole a).2] at hp
-    change 2 * (hole c).scale < dist p (hole c).center
-    rw [(hhole c).1, (hhole c).2]
-    linarith [dist_triangle a p c, dist_comm p a]
-  · -- the owner changes only on the block
-    intro p hp
-    have hne : g p ≠ g' p := fun e => hp (by change own (g p) = own (g' p); rw [e])
-    exact hcover p (hKB p (mem_closedBlock_of_reading_ne hn hlab hg hg' hne))
-  · intro a ha p hp
-    rw [(hhole a).1, (hhole a).2] at hp
-    exact hcover p ⟨a, hcB a (hA a ha), hp⟩
-  · intro a ha p hp
-    change dist p (hole a).center ≤ 2 * (hole a).scale at hp
-    rw [(hhole a).1, (hhole a).2] at hp
-    exact hcover p ⟨a, hcB a (hA' a ha), hp⟩
-  · intro z hz p₁ h₁ p₂ h₂ p₃ h₃
-    refine hlabels g V hVc htwo z hz p₁ p₂ p₃ fun p hp => ?_
-    have hp' : p ∈ G.outsideOld z :=
-      Set.insert_subset h₁ (Set.insert_subset h₂ (Set.singleton_subset_iff.2 h₃)) hp
-    refine ⟨hp'.1, fun c hc => ?_⟩
-    have := hp'.2 c (by change c ∈ U ∪ A; rw [hUA]; exact hc)
-    rwa [(hhole c).1, (hhole c).2] at this
-  · intro z hz p₁ h₁ p₂ h₂ p₃ h₃
-    refine hlabels g' V' hVc' htwo' z hz p₁ p₂ p₃ fun p hp => ?_
-    have hp' : p ∈ G.outsideNew z :=
-      Set.insert_subset h₁ (Set.insert_subset h₂ (Set.singleton_subset_iff.2 h₃)) hp
-    refine ⟨hp'.1, fun c hc => ?_⟩
-    have := hp'.2 c (by change c ∈ U ∪ A'; rw [hUA']; exact hc)
-    rwa [(hhole c).1, (hhole c).2] at this
-  · -- owners on the footprints
-    rintro p (⟨z, hz, hp⟩ | ⟨a, ha, hp⟩ | ⟨a, ha, hp⟩)
-    · obtain ⟨b, hb, hpb⟩ := hnearB z hz p hp
-      exact hparty p b hb (by linarith)
-    · rw [(hhole a).1, (hhole a).2] at hp
-      exact hparty p a (hcB a (hA a ha)) (by linarith)
-    · change dist p (hole a).center ≤ 2 * (hole a).scale at hp
-      rw [(hhole a).1, (hhole a).2] at hp
-      exact hparty p a (hcB a (hA' a ha)) (by linarith)
-  · -- affected tag holders
-    intro a ha
-    have hl := (isTagHolder_tagHolder (rank := rank) (ph := ph)
-      (hV a (Finset.mem_filter.1 ha).1)).1
-    obtain ⟨Q, hQ, e⟩ := incidentLabel_mem_blockWindow hn hg (hcB a (hA a ha)) hl
-    exact Finset.mem_image.2 ⟨lab (Q + S), Finset.mem_union_left _
-      (Finset.mem_image_of_mem _ hQ), congrArg own e.symm⟩
-  · intro a ha
-    have hl := (isTagHolder_tagHolder (rank := rank) (ph := ph)
-      (hV' a (Finset.mem_filter.1 ha).1)).1
-    obtain ⟨Q, hQ, e⟩ := incidentLabel_mem_blockWindow hn hg' (hcB a (hA' a ha)) hl
-    exact Finset.mem_image.2 ⟨lab' (Q + S), Finset.mem_union_right _
-      (Finset.mem_image_of_mem _ hQ), congrArg own e.symm⟩
-  · exact (Finset.card_le_card fun a ha => hA a ha).trans (card_squareCorners_le n S)
-  · exact (Finset.card_le_card fun a ha => hA' a ha).trans (card_squareCorners_le n S)
-  · exact (Nat.cast_le.2 Finset.card_image_le).trans hcard
+  have hcorner : ∀ c, (∃ Q, c = blockCorner n Q) → (∃ b ∈ B, dist c b ≤ 0) →
+      c ∈ squareCorners n S := fun c hc ⟨b, hb, h⟩ => by
+    by_contra hnc
+    linarith [hfar c hc hnc b hb]
+  have hball : ∀ p, ∀ b ∈ B, dist p b < 2 * r + 3 * u → p ∈ closedBall (blockCorner n S) (2 * n) :=
+    fun p b hb hp => mem_closedBall.2 (by
+      linarith [dist_triangle p b (blockCorner n S), dist_blockCorner_le_of_mem_closedBlock hb])
+  set P := ((blockWindow 1).image (fun R => lab (R + S)) ∪
+    (blockWindow 1).image (fun R => lab' (R + S))).image own
+  have hP : ∀ {R}, R ∈ blockWindow 1 → own (lab (R + S)) ∈ P := fun hR =>
+    Finset.mem_image_of_mem _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hR))
+  have hP' : ∀ {R}, R ∈ blockWindow 1 → own (lab' (R + S)) ∈ P := fun hR =>
+    Finset.mem_image_of_mem _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hR))
+  obtain ⟨G, hG, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄⟩ :=
+    exists_local_planeConditions (B := B) (o := blockCorner n S + (n / 2, n / 2))
+      (m := n / 2 + 2 * r) (ρ := 2 * r) (ρ₁ := 0) (ρ₂ := n) (R := r) (g := g) (g' := g')
+      (V := V) (V' := V') (holeOld := hole) (holeNew := hole) hr hu (by positivity)
+      (fun p b hb hp => by
+        linarith [dist_triangle p b (blockCorner n S + (n / 2, n / 2)),
+          dist_center_le_of_mem_closedBlock hb])
+      (by linarith) (by linarith)
+      (fun p hp => ⟨p, mem_closedBlock_of_reading_ne hn hlab hg hg' hp, by
+        rw [dist_self]; positivity⟩) own ph rank
+      (fun z => ⟨(hhole z).1, (hhole z).1⟩) (fun z => ⟨(hhole z).2.le, (hhole z).2.le⟩) hpatch
+      (fun c hc => by
+        by_cases h : c ∈ squareCorners n S
+        · exact Or.inl ⟨c, hcB c h, (dist_self c).le⟩
+        · exact Or.inr ⟨hfar c (hbc c hc) h, (hVV' c h).1 hc, rfl⟩)
+      (fun c hc => by
+        by_cases h : c ∈ squareCorners n S
+        · exact Or.inl ⟨c, hcB c h, (dist_self c).le⟩
+        · exact Or.inr ((hVV' c h).2 hc))
+      (pairwise_disjoint_outer_of_blockCorner hn (by linarith) hbc (fun z => (hhole z).1)
+        fun z => (hhole z).2.le)
+      (pairwise_disjoint_outer_of_blockCorner hn (by linarith) hbc' (fun z => (hhole z).1)
+        fun z => (hhole z).2.le)
+      (htwo.nearSet hball (fun c hc => hVc c hc.1 hc.2) fun z => (hhole z).2)
+      (htwo'.nearSet hball (fun c hc => hVc' c hc.1 hc.2) fun z => (hhole z).2) P
+      (fun p b hb hpb => by
+        obtain ⟨Q, hQ, e⟩ := reading_mem_blockWindow hn hg hb (hpb.trans (by linarith))
+        obtain ⟨Q', hQ', e'⟩ := reading_mem_blockWindow hn hg' hb (hpb.trans (by linarith))
+        exact ⟨e ▸ hP hQ, e' ▸ hP' hQ'⟩)
+      (fun a ha b hb hab => by
+        obtain ⟨Q, hQ, e⟩ := incidentLabel_mem_blockWindow hn hg
+          (hcB a (hcorner a (hbc a ha) ⟨b, hb, hab⟩)) (isTagHolder_tagHolder (hV a ha)).1
+        exact e ▸ hP hQ)
+      (fun a ha b hb hab => by
+        obtain ⟨Q, hQ, e⟩ := incidentLabel_mem_blockWindow hn hg'
+          (hcB a (hcorner a (hbc' a ha) ⟨b, hb, hab⟩)) (isTagHolder_tagHolder (hV' a ha)).1
+        exact e ▸ hP' hQ)
+  refine ⟨G, hG, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₁₀, h₁₁,
+    (Finset.card_le_card fun a ha => hcorner a (hbc a (h₁₂ a ha).1) (h₁₂ a ha).2).trans
+      (card_squareCorners_le n S),
+    (Finset.card_le_card fun a ha => hcorner a (hbc' a (h₁₃ a ha).1) (h₁₃ a ha).2).trans
+      (card_squareCorners_le n S), h₁₄, ?_, ?_, ?_⟩ <;> rw [h₉]
   · refine Finset.card_image_le.trans ((Finset.card_union_le _ _).trans ?_)
     have h1 := Finset.card_image_le (s := blockWindow 1) (f := fun R => lab (R + S))
     have h2 := Finset.card_image_le (s := blockWindow 1) (f := fun R => lab' (R + S))
     rw [card_blockWindow_one] at h1 h2
     omega
-  · exact ⟨own (lab (0 + S)), Finset.mem_image_of_mem _ (Finset.mem_union_left _
-      (Finset.mem_image_of_mem (fun R => lab (R + S)) (by decide)))⟩
+  · exact ⟨_, hP (R := 0) (by decide)⟩
   · intro x hx
     obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hx
     rcases Finset.mem_union.1 hl with hl | hl <;> obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.1 hl

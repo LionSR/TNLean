@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
-public import QICLean.Spectral.LowEnergy.WindowExtraction
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Bandwidth-uniform reference bonds and scalar helpers for low-density trees
@@ -55,15 +59,6 @@ noncomputable def uniformLDBasisLogBound (K : ℝ) (L q rInner : ℕ) (etaLD v e
 end UniformRefinementDefinitions
 
 section ScalarHelpers
-
-/-- For any Hermitian matrix `A` and `c ≥ 0`, the spectral span below `minEigenvalue A + c` is
-nontrivial. -/
-theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
-    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
-    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
 
 /-- For `E ≥ 0`, `⌊exp E⌋₊` is positive and its logarithm is at most `E`. -/
 theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
@@ -122,7 +117,6 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
       linarith only [Nat.ceil_lt_add_one (by linarith only [hY] : 0 ≤ 256 * Y), hY])
       (by linarith only [hMR])).trans_eq (by dsimp only [Y]; ring)
   refine ⟨hBout1, hpoly, ?_⟩
-  have hDpos : (0 : ℝ) < DrefR := by linarith only [hDR]
   have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by linarith only
   have hMpos : (0 : ℝ) < M := by linarith only [hMR]
   have hiPos : (0 : ℝ) < 1 / delta' := one_div_pos.mpr hd0
@@ -254,7 +248,8 @@ theorem exists_uniform_bandwidth_ld_tree_reference_bond_log_bound :
   refine ⟨K, hK, ?_⟩
   intro K' hKK' etaLD hLD L q w hq hw Φ h0 h1 config hRaw G rG Etree Btree Dref
   let : Nonempty (Fin L → Fin q) := config
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBtree, hlogBtree⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Etree from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD (by positivity) hq
       (by norm_num) (by norm_num))

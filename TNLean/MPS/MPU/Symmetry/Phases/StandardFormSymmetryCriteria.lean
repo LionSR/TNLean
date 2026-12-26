@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Index.Index
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
-public import TNLean.MPS.MPU.Symmetry.Transposition.SuppliedTranspositionCriterion
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
+import TNLean.MPS.MPU.Symmetry.Transposition.SuppliedTranspositionCriterion
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 
 /-!
 # Local criteria for time reversal and transposition in standard form

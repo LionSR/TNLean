@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Word
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Analysis.Complex.Circle
-public import QICLean.Algebra.Combinatorics.FinStepOrbit
-public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Products of cyclically rephased tensor letters
@@ -235,9 +232,10 @@ where the final root is `Uᴴ A′ U`. -/
 theorem exists_isLeftCanonical_blockTensor_eq_of_unitary_conj
     (A : MPTensor α (Fin D)) (p : ℕ) (hA : IsLeftCanonical A)
     (C : MPTensor (Fin p → α) (Fin D))
-    (U : Matrix (Fin D) (Fin D) ℂ) (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1)
+    (U : Matrix (Fin D) (Fin D) ℂ) (hU : Uᴴ * U = 1)
     (he : ∀ i, Kraus.block A p i = U * C i * Uᴴ) :
     ∃ B : MPTensor α (Fin D), IsLeftCanonical B ∧ Kraus.block B p = C := by
+  have hU' : U * Uᴴ = 1 := mul_eq_one_comm.mp hU
   let B : MPTensor α (Fin D) := fun i ↦ Uᴴ * A i * U
   have hnorm : IsLeftCanonical B := by
     change (∑ i, (Uᴴ * A i * U)ᴴ * (Uᴴ * A i * U)) = 1

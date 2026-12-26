@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
-public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
+import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
 
 /-!
 # Identifying polar endpoints with normalized matrix-unit tensors
@@ -72,35 +75,6 @@ theorem intertwiner_of_rotatePhysical_sptFixedPointTensor_covariance
     Function.comp_id, Equiv.self_comp_symm, Pi.smul_apply,
     Matrix.mul_smul, Matrix.smul_mul] at h'
   exact smul_right_injective _ (sptScale_ne_zero (D := D)) h'
-
-/-- The polar endpoint, multiplied by the standard normalization, is the
-normalized matrix-unit tensor in the prescribed target frame. Source context:
-arXiv:1010.3732, Section II.F.2, the convenient basis before equation
-eq:sym:omega-gamma. -/
-theorem sptScale_smul_polarFrameEmbedding_polar_endpoint {d m D : ℕ}
-    {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (W : Matrix (Fin m) (Fin (D * D)) ℂ) :
-    sptScale D • rotatePhysical (polarFrameEmbedding A W) (polarIsometricTensor A) =
-      rotatePhysical ((Matrix.fromRows W 0).submatrix finSumFinEquiv.symm id)
-        (sptFixedPointTensor D) := by
-  rw [polarFrameEmbedding_polar_endpoint hA,
-    rotatePhysical_sptFixedPointTensor_eq_ofPhysicalMatrix]
-  rfl
-
-/-- The embedded polar endpoint and the normalized target fixed point have
-identical canonical parent interactions at every length. Source context:
-arXiv:1010.3732, Sections II.C and II.F.2, the isometric parent and the
-convenient basis before equation eq:sym:omega-gamma. -/
-theorem parentInteraction_polarFrameEmbedding_polar_endpoint
-    {d m D : ℕ} [NeZero D] {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    (W : Matrix (Fin m) (Fin (D * D)) ℂ) (L : ℕ) :
-    parentInteraction (rotatePhysical (polarFrameEmbedding A W) (polarIsometricTensor A)) L =
-      parentInteraction
-        (rotatePhysical ((Matrix.fromRows W 0).submatrix finSumFinEquiv.symm id)
-          (sptFixedPointTensor D)) L := by
-  apply parentInteraction_eq_of_groundSpace_eq
-  rw [← sptScale_smul_polarFrameEmbedding_polar_endpoint hA W,
-    groundSpace_smul_eq _ _ sptScale_ne_zero]
 
 /-- The first physical coordinate frame intertwines the common fixed-point
 action with its original virtual pair action. Source: arXiv:1010.3732,

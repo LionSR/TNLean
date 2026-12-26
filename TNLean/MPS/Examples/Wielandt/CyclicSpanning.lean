@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
+public import QICLean.Kraus.WordSpan
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
 
 /-!
 # Full word span at the cyclic Wielandt length
@@ -44,18 +43,18 @@ private theorem mul_mem {p q : ℕ} {X Y : Matrix (Fin D) (Fin D) ℂ}
 
 private theorem shift_pow_mem (n : ℕ) :
     shift D ^ n ∈ Kraus.wordSpan (tensor D) n := by
-  simpa using Kraus.pow_mem_wordSpan' (tensor D) 0 n
+  simpa using Kraus.pow_mem_wordSpan (tensor D) 0 n
 
 /-- Return blocks realize the same jump at longer exact lengths.
 Source: arXiv:0909.5347, source lines 697–700. -/
 theorem jump_mem_wordSpan (hD : 2 ≤ D) (n : ℕ) :
     jump D ∈ Kraus.wordSpan (tensor D) (1 + n * (D - 1)) := by
   induction n with
-  | zero => simpa using Kraus.pow_mem_wordSpan' (tensor D) 1 1
+  | zero => simpa using Kraus.pow_mem_wordSpan (tensor D) 1 1
   | succ n ih =>
       have hm := mul_mem (mul_mem ih (shift_pow_mem (D - 2)))
         (show jump D ∈ Kraus.wordSpan (tensor D) 1 from by
-          simpa using Kraus.pow_mem_wordSpan' (tensor D) 1 1)
+          simpa using Kraus.pow_mem_wordSpan (tensor D) 1 1)
       rw [jump_return hD] at hm
       have hlen : 1 + (n + 1) * (D - 1) = 1 + n * (D - 1) + (D - 2) + 1 := by
         rw [Nat.add_mul, one_mul]

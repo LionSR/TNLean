@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The reference edge across the staircase window family
@@ -69,6 +70,39 @@ $(a + L - 1, b + K - 1)$.  Its two endpoints are the left endpoint $u$ and the
 right endpoint $w$; the two lemmas below read off, against `mem_staircaseWindow`,
 exactly which windows of the family contain each. -/
 
+/-- The reference edge does not wrap, so its ordered endpoints have column distances `L - 1`
+and `L` from the staircase corner, both at row distance `K - 1`. -/
+private theorem referenceEdge_endpoints {L K a b : ℕ} (hL : 0 < L) (haw : a + 2 * L ≤ width) :
+    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val =
+      (((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
+          (b : ZMod height) + ((K - 1 : ℕ) : ZMod height)),
+        ((a : ZMod width) + (L : ZMod width),
+          (b : ZMod height) + ((K - 1 : ℕ) : ZMod height))) := by
+  have hlt : ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)).val + 1 < width := by
+    rw [← Nat.cast_add, ZMod.val_natCast_of_lt (by omega)]
+    omega
+  have hep := torusRightEdge_endpoints_of_lt (width := width) (height := height)
+    (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
+      (b : ZMod height) + ((K - 1 : ℕ) : ZMod height))) hlt
+  refine Prod.ext hep.1 (hep.2.trans ?_)
+  dsimp only
+  rw [add_assoc, ← Nat.cast_add_one, Nat.sub_add_cancel hL]
+
+omit [Fact (1 < width)] [Fact (1 < height)] in
+/-- A site at column distance `x` and row distance `K - 1` from the staircase corner lies in
+`W_j` exactly when `x` lies in the column band of the window. -/
+private theorem mem_staircaseWindow_cornerRow {L K a b j x : ℕ} (hK : 0 < K)
+    (hw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (hx : x < width) :
+    (((a : ZMod width) + (x : ZMod width), (b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) :
+        TorusVertex width height) ∈
+      staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ↔
+        L - j ≤ x ∧ x < L - j + L := by
+  rw [mem_staircaseWindow hw hyh]
+  dsimp only
+  rw [add_sub_cancel_left, add_sub_cancel_left, ZMod.val_natCast_of_lt hx,
+    ZMod.val_natCast_of_lt (by omega)]
+  omega
+
 /-- **The left endpoint of the reference edge lies in $W_j$ exactly for $1 \le j$.**
 
 The left endpoint $u = (a + L - 1, b + K - 1)$ of the reference edge has column distance
@@ -84,28 +118,8 @@ theorem referenceEdge_leftEndpoint_mem_staircaseWindow {L K a b j : ℕ}
     (haw : a + 2 * L ≤ width) (hyh : 2 * K ≤ height) :
     (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ↔ 1 ≤ j := by
-  -- The reference edge avoids wraparound, so its ordered endpoints are explicit.
-  have hp1lt :
-      ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)).val + 1 < width := by
-    rw [show (a : ZMod width) + ((L - 1 : ℕ) : ZMod width) = ((a + (L - 1) : ℕ) : ZMod width) by
-        push_cast; ring, ZMod.val_natCast_of_lt (by omega)]
-    omega
-  have href : horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K =
-      torusRightEdge ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
-        (b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) := rfl
-  have hep := torusRightEdge_endpoints_of_lt (width := width) (height := height)
-    (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
-      (b : ZMod height) + ((K - 1 : ℕ) : ZMod height))) hp1lt
-  rw [href, hep.1, mem_staircaseWindow (by omega) hyh]
-  -- The two coordinate distances of $u$ from the staircase corner.
-  have hd1 :
-      (((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)) - (a : ZMod width)).val = L - 1 := by
-    rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]
-  have hd2 :
-      (((b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) - (b : ZMod height)).val = K - 1 := by
-    rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]
-  dsimp only
-  rw [hd1, hd2]
+  rw [referenceEdge_endpoints hL haw,
+    mem_staircaseWindow_cornerRow hK (by omega) hyh (by omega)]
   omega
 
 /-- **The right endpoint of the reference edge lies in $W_j$ exactly for $j < L$.**
@@ -123,31 +137,8 @@ theorem referenceEdge_rightEndpoint_mem_staircaseWindow {L K a b j : ℕ}
     (haw : a + 2 * L ≤ width) (hyh : 2 * K ≤ height) :
     (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.2 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ↔ j < L := by
-  have hp1lt :
-      ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)).val + 1 < width := by
-    rw [show (a : ZMod width) + ((L - 1 : ℕ) : ZMod width) = ((a + (L - 1) : ℕ) : ZMod width) by
-        push_cast; ring, ZMod.val_natCast_of_lt (by omega)]
-    omega
-  have href : horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K =
-      torusRightEdge ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
-        (b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) := rfl
-  have hep := torusRightEdge_endpoints_of_lt (width := width) (height := height)
-    (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width),
-      (b : ZMod height) + ((K - 1 : ℕ) : ZMod height))) hp1lt
-  rw [href, hep.2, mem_staircaseWindow (by omega) hyh]
-  -- The two coordinate distances of $w$ from the staircase corner.
-  have hd1 :
-      ((((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)) + 1) - (a : ZMod width)).val = L := by
-    rw [show (((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)) + 1) - (a : ZMod width) =
-        ((L : ℕ) : ZMod width) by
-      rw [show ((L : ℕ) : ZMod width) = (((L - 1) + 1 : ℕ) : ZMod width) by congr 1; omega]
-      push_cast; ring]
-    rw [ZMod.val_natCast_of_lt (by omega)]
-  have hd2 :
-      (((b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) - (b : ZMod height)).val = K - 1 := by
-    rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]
-  dsimp only
-  rw [hd1, hd2]
+  rw [referenceEdge_endpoints hL haw,
+    mem_staircaseWindow_cornerRow hK (by omega) hyh (by omega)]
   omega
 
 /-! ### The classification of the reference edge per window

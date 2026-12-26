@@ -6,12 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
-public import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
-public import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
+import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
+import QICLean.Analysis.Norm.L2OpNormReindex
+import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
+import QICLean.Channel.Schwarz.RussoDye
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Disappearance of subleading weighted canonical blocks
@@ -319,7 +325,7 @@ theorem exists_weight_eq_one
   have hNorm : ‖Kraus.mapLM A 1‖ < 1 := by
     rw [Kraus.transferMap_apply]
     simp only [Matrix.mul_one]
-    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex_equiv, hDiag,
+    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex, hDiag,
       Matrix.l2_opNorm_diagonal]
     apply (pi_norm_lt_iff zero_lt_one).mpr
     intro p

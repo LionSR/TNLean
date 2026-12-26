@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Preparation.Tree.TreeFactorization
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 
@@ -357,30 +356,10 @@ theorem exists_isometryTree_matrix_eq_polarIsoMatrix_block {d D s : ℕ} (A : MP
     (hs : 0 < s) (hinj : ∀ m, s ≤ m → Kraus.IsInjective (Kraus.block A m))
     (h n c : ℕ) (hlower : 2 ^ h * s ≤ n) (hupper : n ≤ 2 ^ h * c) :
     ∃ T : IsometryTree d (D * D) c h n, T.matrix = polarIsoMatrix (Kraus.block A n) := by
-  induction h generalizing n with
-  | zero =>
-    have hsn : s ≤ n := by simpa using hlower
-    exact ⟨.leaf (polarIsoMatrix (Kraus.block A n))
-      (isIsometry_polarIsoMatrix_of_isInjective (hinj n hsn))
-      (hs.trans_le hsn) (by simpa using hupper), rfl⟩
-  | succ h ih =>
-    have hlo : 2 * (2 ^ h * s) ≤ n := by
-      simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hlower
-    have hhi : n ≤ 2 * (2 ^ h * c) := by
-      simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hupper
-    have hsum : n / 2 + (n - n / 2) = n := by omega
-    obtain ⟨T₁, hT₁⟩ := ih (n / 2) (by omega) (by omega)
-    obtain ⟨T₂, hT₂⟩ := ih (n - n / 2) (by omega) (by omega)
-    have hsn : s ≤ n :=
-      (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos (h + 1))).trans hlower
-    have hW : (mergeIso A (n / 2) (n - n / 2)).IsIsometry := by
-      apply isIsometry_mergeIso A
-      rw [hsum]
-      exact hinj n hsn
-    refine ⟨(IsometryTree.fork T₁ T₂ (mergeIso A (n / 2) (n - n / 2)) hW).cast hsum, ?_⟩
-    ext τ x
-    rw [IsometryTree.matrix_cast, IsometryTree.matrix_fork_apply, hT₁, hT₂]
-    exact (polarIsoMatrix_block_split A hsum τ x).symm
+  exact IsometryTree.exists_matrix_eq (fun n => polarIsoMatrix (Kraus.block A n)) hs
+    (fun m hm => isIsometry_polarIsoMatrix_of_isInjective (hinj m hm))
+    (fun {n₁ n₂ _} hn h₁ _ => ⟨mergeIso A n₁ n₂, isIsometry_mergeIso A (hinj _ (by omega)),
+      polarIsoMatrix_block_split A hn⟩) h n hlower hupper
 
 end MPSPreparation
 

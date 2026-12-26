@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
+public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
 
 /-!
 # Rank of a polynomial of the two-window family at one cut
@@ -22,7 +19,8 @@ the family that cross the cut. Across such a cut the sum of the family has opera
 at most `B + 2`, where `B` bounds the rank of the bulk operator, so every polynomial of degree at
 most `k` has rank at most `(B + 2) ^ (k + 1)`. This gives Theorem 4.2, item 4, of ALVV at cuts in
 the middle, left and right regions of the two-window family. Padding a single window with
-zero-interaction spectators gives the single-window bound at one cut used for AKLV, Lemma 4.2.
+zero-interaction spectators gives the single-window bound at one cut used for AKLV, Lemma 4.2, and
+padding the chain on both sides gives the bound across an interval at any distance from its ends.
 
 ## References
 
@@ -125,124 +123,55 @@ theorem coe_interval_subset_left {L c x y : ℕ} (hyc : y ≤ c) :
     (interval L x y : Set (Fin L)) ⊆ (interval L 0 c : Finset (Fin L)) :=
   Finset.coe_subset.mpr (interval_mono (Nat.zero_le x) hyc)
 
-open Classical in
-/-- **Theorem 4.2, item 4, at a cut inside `J_M`** (ALVV, arXiv:1602.08828v2,
-`thm:Cheby-AGSP`, lines 825–826 and 848). In the two-window family of `eq:H-mid-cut`,
-lines 813–821, consider the cut between sites `c - 1` and `c` with `a + 2ℓ + 1 ≤ c ≤ b`, both
-in the middle region `J_M = [a + 2ℓ, b]`. If the middle bulk operator has operator Schmidt rank
-at most `B` at this cut, then every polynomial of degree at most `k` in `∑ α, F α` has operator
-Schmidt rank at most `(B + 2) ^ (k + 1)` there.
+/-- An operator supported on `[x, y)` acts on one side of every cut that does not separate two
+sites of `[x, y)`. -/
+theorem mem_supportedOperators_side {L q : ℕ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    {c x y : ℕ}
+    (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L x y : Finset (Fin L)))
+    (hxy : y ≤ c ∨ c ≤ x) :
+    X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L 0 c : Finset (Fin L)) ∨
+      X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) ((interval L 0 c)ᶜ : Finset (Fin L)) :=
+  hxy.imp (fun h ↦ ManyBody.supportedOperators_mono (coe_interval_subset_left h) hX)
+    fun h ↦ ManyBody.supportedOperators_mono (coe_interval_subset_compl h) hX
+
+/-- **Theorem 4.2, item 4** (ALVV, arXiv:1602.08828v2, `thm:Cheby-AGSP`, lines 825–826 and 848).
+In the two-window family of `eq:H-mid-cut`, lines 813–821, consider the cut between sites `c - 1`
+and `c`, inside one of the regions `J_L = [0, a]`, `J_M = [a + 2ℓ, b]` and `J_R = [b + 2ℓ, L)`. If
+the bulk operator of that region has operator Schmidt rank at most `B` at this cut, then every
+polynomial of degree at most `k` in `∑ α, F α` has operator Schmidt rank at most `(B + 2) ^ (k + 1)`
+there.
 
 For `B ≥ 2` this is at most `B ^ (2k + 2)`, the printed bound `B ^ O(k)`. The two boundary terms
 cannot be absorbed when `B ≤ 1`; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_near_ground_slope.pdf. -/
-theorem operatorSchmidtRank_aeval_two_window_middle_cut_le
-    {L q ℓ a b c : ℕ}
-    (F : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
-      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)))
-    (hR : F (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)))
-    (hac : a + 2 * ℓ + 1 ≤ c) (hcb : c ≤ b) {B : ℕ}
-    (hB : operatorSchmidtRank ((F (Sum.inr 1)).reindex
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-          (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ B)
+theorem operatorSchmidtRank_aeval_two_window_bulk_cut_le
+    {L q ℓ a b c B : ℕ} {F : TwoWindowLabel ℓ → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hF : IsTwoWindowFamily a b F) (hab : a ≤ b)
+    (hB : let R := fun i ↦ operatorSchmidtRank ((F (Sum.inr i)).reindex
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c)))
+      (c ≤ a ∧ R 0 ≤ B) ∨ (a + 2 * ℓ + 1 ≤ c ∧ c ≤ b ∧ R 1 ≤ B) ∨ (b + 2 * ℓ + 1 ≤ c ∧ R 2 ≤ B))
     (k : ℕ) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
     operatorSchmidtRank ((Polynomial.aeval (∑ α, F α) P).reindex
         (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
             (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤
       (B + 2) ^ (k + 1) := by
-  refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk _ F (Sum.inr 1) ?_ hB k P hdeg
-  rintro ((r | r) | i) hi
-  · exact Or.inl (ManyBody.supportedOperators_mono
-      (coe_interval_subset_left (by have := r.isLt; omega)) (hleft r))
-  · exact Or.inr (ManyBody.supportedOperators_mono
-      (coe_interval_subset_compl (by have := r.isLt; omega)) (hright r))
-  · fin_cases i
-    · exact Or.inl (ManyBody.supportedOperators_mono (coe_interval_subset_left (by omega)) hL)
-    · exact (hi rfl).elim
-    · exact Or.inr (ManyBody.supportedOperators_mono (coe_interval_subset_compl (by omega)) hR)
-
-open Classical in
-/-- **Theorem 4.2, item 4, at a cut inside `J_L`** (ALVV, arXiv:1602.08828v2,
-`thm:Cheby-AGSP`, lines 825–826 and 848). For the cut between sites `c - 1` and `c` with
-`c ≤ a`, inside the left region `J_L = [0, a]`, the left bulk operator controls the rank: if it
-has operator Schmidt rank at most `B` at this cut, then every polynomial of degree at most `k`
-in `∑ α, F α` has operator Schmidt rank at most `(B + 2) ^ (k + 1)` there. -/
-theorem operatorSchmidtRank_aeval_two_window_left_cut_le
-    {L q ℓ a b c : ℕ}
-    (F : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
-      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hM : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)))
-    (hR : F (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)))
-    (hab : a ≤ b) (hca : c ≤ a) {B : ℕ}
-    (hB : operatorSchmidtRank ((F (Sum.inr 0)).reindex
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-          (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ B)
-    (k : ℕ) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
-    operatorSchmidtRank ((Polynomial.aeval (∑ α, F α) P).reindex
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-            (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤
-      (B + 2) ^ (k + 1) := by
-  refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk _ F (Sum.inr 0) ?_ hB k P hdeg
-  rintro ((r | r) | i) hi
-  · exact Or.inr (ManyBody.supportedOperators_mono
-      (coe_interval_subset_compl (by have := r.isLt; omega)) (hleft r))
-  · exact Or.inr (ManyBody.supportedOperators_mono
-      (coe_interval_subset_compl (by have := r.isLt; omega)) (hright r))
-  · fin_cases i
-    · exact (hi rfl).elim
-    · exact Or.inr (ManyBody.supportedOperators_mono (coe_interval_subset_compl (by omega)) hM)
-    · exact Or.inr (ManyBody.supportedOperators_mono (coe_interval_subset_compl (by omega)) hR)
-
-open Classical in
-/-- **Theorem 4.2, item 4, at a cut inside `J_R`** (ALVV, arXiv:1602.08828v2,
-`thm:Cheby-AGSP`, lines 825–826 and 848). For the cut between sites `c - 1` and `c` with
-`b + 2ℓ + 1 ≤ c`, inside the right region `J_R = [b + 2ℓ, L)`, the right bulk operator controls
-the rank: if it has operator Schmidt rank at most `B` at this cut, then every polynomial of degree
-at most `k` in `∑ α, F α` has operator Schmidt rank at most `(B + 2) ^ (k + 1)` there. -/
-theorem operatorSchmidtRank_aeval_two_window_right_cut_le
-    {L q ℓ a b c : ℕ}
-    (F : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
-      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)))
-    (hM : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)))
-    (hab : a ≤ b) (hbc : b + 2 * ℓ + 1 ≤ c) {B : ℕ}
-    (hB : operatorSchmidtRank ((F (Sum.inr 2)).reindex
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-          (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ B)
-    (k : ℕ) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
-    operatorSchmidtRank ((Polynomial.aeval (∑ α, F α) P).reindex
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-            (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤
-      (B + 2) ^ (k + 1) := by
-  refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk _ F (Sum.inr 2) ?_ hB k P hdeg
-  rintro ((r | r) | i) hi
-  · exact Or.inl (ManyBody.supportedOperators_mono
-      (coe_interval_subset_left (by have := r.isLt; omega)) (hleft r))
-  · exact Or.inl (ManyBody.supportedOperators_mono
-      (coe_interval_subset_left (by have := r.isLt; omega)) (hright r))
-  · fin_cases i
-    · exact Or.inl (ManyBody.supportedOperators_mono (coe_interval_subset_left (by omega)) hL)
-    · exact Or.inl (ManyBody.supportedOperators_mono (coe_interval_subset_left (by omega)) hM)
-    · exact (hi rfl).elim
+  obtain ⟨i, hcut, hrank⟩ : ∃ i : Fin 3,
+      (i = 0 ∧ c ≤ a ∨ i = 1 ∧ a + 2 * ℓ + 1 ≤ c ∧ c ≤ b ∨ i = 2 ∧ b + 2 * ℓ + 1 ≤ c) ∧
+        operatorSchmidtRank ((F (Sum.inr i)).reindex
+          (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
+          (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ B := by
+    rcases hB with ⟨h, hr⟩ | ⟨h, h', hr⟩ | ⟨h, hr⟩
+    exacts [⟨0, by simp [h], hr⟩, ⟨1, by simp [h, h'], hr⟩, ⟨2, by simp [h], hr⟩]
+  refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk _ F (Sum.inr i) ?_ hrank k P hdeg
+  rintro ((r | r) | j) hj
+  · exact mem_supportedOperators_side (hF.left r) (by omega)
+  · exact mem_supportedOperators_side (hF.right r) (by omega)
+  · have hji : j ≠ i := fun h ↦ hj (congrArg Sum.inr h)
+    fin_cases j
+    · exact mem_supportedOperators_side hF.leftBulk (by simp at hji; omega)
+    · exact mem_supportedOperators_side hF.middleBulk (by simp at hji; omega)
+    · exact mem_supportedOperators_side hF.rightBulk (by simp at hji; omega)
 
 end TNLean.MPS.AreaLaw
 end
@@ -352,85 +281,104 @@ theorem operatorSchmidtRank_aeval_single_window_le_pow
   have hd : instConfig = fun x y ↦ Fintype.decidablePiFintype x y := Subsingleton.elim _ _
   cases hd
   intro A
-  classical
-  let N := 2 * w + 1
-  let T := L + N
-  let e : Fin L ↪ Fin T :=
-    ⟨fun i ↦ ⟨N + i.val, by dsimp [T]; omega⟩, by
-      intro i j hij
-      apply Fin.ext
-      have := congrArg Fin.val hij
-      dsimp at this
-      omega⟩
+  obtain ⟨N, hN⟩ : ∃ N, N = 2 * w + 1 := ⟨_, rfl⟩
+  -- The chain with `N` spectators on its left.
+  let e : Fin L ↪ Fin (N + L) := Fin.natAddEmb N
   let E := (ManyBody.placeAlongHom (X := fun _ ↦ Fin q) e).toAlgHom
-  let b := N + c
-  let F : ((Fin (2 * w) ⊕ Fin (2 * w)) ⊕ Fin 3) →
-      Matrix (Fin T → Fin q) (Fin T → Fin q) ℂ :=
+  let F : TwoWindowLabel w → Matrix (Fin (N + L) → Fin q) (Fin (N + L) → Fin q) ℂ :=
     Sum.elim (Sum.elim (fun _ ↦ 0) (fun r ↦ E (W r))) ![0, E PL, E PR]
-  have hmove {S : Finset (Fin L)} {R : Finset (Fin T)}
-      {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-      (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S)
-      (hSR : ∀ i ∈ S, e i ∈ R) : E X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) R := by
-    apply ManyBody.supportedOperators_mono ?_
+  have hmove {x y x' y' : ℕ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+      (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L x y : Finset (Fin L)))
+      (hx : x' ≤ N + x) (hy : N + y ≤ y') :
+      E X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (interval (N + L) x' y' : Finset (Fin (N + L))) := by
+    refine ManyBody.supportedOperators_mono (fun j hj ↦ ?_)
       (ManyBody.placeAlong_mem_supportedOperators_map (X := fun _ ↦ Fin q) e hX)
-    intro j hj
     obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
-    exact hSR i hi
-  have hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T r.val (r.val + 2) : Finset (Fin T)) := fun _ ↦ zero_mem _
-  have hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (b + r.val) (b + r.val + 2) : Finset (Fin T)) := by
-    intro r
-    apply hmove (hW r)
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change b + r.val ≤ N + i.val ∧ N + i.val < b + r.val + 2
-    dsimp [b]
+    simp only [mem_interval, e, Fin.natAddEmb_apply, Fin.val_natAdd] at hi ⊢
     omega
-  have hleftbulk : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T 0 1 : Finset (Fin T)) := zero_mem _
-  have hmidbulk : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (2 * w) (b + 1) : Finset (Fin T)) := by
-    apply hmove hPL
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change 2 * w ≤ N + i.val ∧ N + i.val < b + 1
-    dsimp [b, N]
-    omega
-  have hrightbulk : F (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval T (b + 2 * w) T : Finset (Fin T)) := by
-    apply hmove hPR
-    intro i hi
-    simp only [mem_interval] at hi ⊢
-    change b + 2 * w ≤ N + i.val ∧ N + i.val < T
-    dsimp [b, T]
-    omega
-  have hab : 0 + 2 * w ≤ b := by dsimp [b, N]; omega
-  have hb : b + 2 * w ≤ T - 1 := by dsimp [b, N, T]; omega
-  have hrank := operatorSchmidtRank_aeval_two_window_le_pow
-    (L := T) (q := q) (ℓ := w) (a := 0) (b := b) F
-    (by simpa only [Nat.zero_add] using hleft) hright
-    hleftbulk (by simpa only [Nat.zero_add] using hmidbulk) hrightbulk hab hb hw k hk P hdeg
-    (0 : Fin 2)
-  let B := interval T (0 + w + (0 : Fin 2).val) (b + w + 1)
+  have hF : IsTwoWindowFamily 0 (N + c) F :=
+    ⟨fun _ ↦ zero_mem _, fun r ↦ hmove (hW r) (by omega) (by omega), zero_mem _,
+      hmove hPL (by omega) (by omega), hmove hPR (by omega) le_rfl⟩
+  have hrank := operatorSchmidtRank_aeval_two_window_le_pow hF (by omega) (by omega) hw k hk P
+    hdeg (0 : Fin 2)
   have hsum : (∑ i, F i) = E ((∑ r, W r) + PL + PR) := by
     simp [F, Fintype.sum_sum_type, Fin.sum_univ_succ, map_add, map_sum, add_assoc]
-  have hpoly : Polynomial.aeval (∑ i, F i) P =
-      E (Polynomial.aeval ((∑ r, W r) + PL + PR) P) := by
-    rw [hsum]
-    exact Polynomial.aeval_algHom_apply E _ P
-  have hAB : ∀ i, e i ∈ B ↔ i ∈ A := by
-    intro i
-    simp only [B, A, mem_interval]
-    change (0 + w + (0 : Fin 2).val ≤ N + i.val ∧ N + i.val < b + w + 1) ↔
-      (0 ≤ i.val ∧ i.val < c + w + 1)
-    dsimp [b, N]
+  rw [hsum, Polynomial.aeval_algHom_apply] at hrank
+  refine (operatorSchmidtRank_le_placeAlong e A _ (fun i ↦ ?_) (fun _ ↦ τ) _).trans hrank
+  simp only [A, mem_interval, e, Fin.natAddEmb_apply, Fin.val_natAdd, Fin.val_zero]
+  omega
+
+/-- **The rank across a middle interval of a chain.** Let `M` be the sum of the bond terms at
+distance less than `ℓ` from the two ends of the interval `[x, y)` and of three operators supported
+on the sites further away: to the left of `x`, inside `[x, y)` and to the right of `y`. If
+`2ℓ < y - x`, a polynomial of degree at most `k` in `M` has operator Schmidt rank at most
+`(q k) ^ (17 (ℓ + ⌊k / (2ℓ)⌋))` between `[x, y)` and its complement. The interval may be
+arbitrarily close to the ends of the chain: `ℓ` spectator sites are added on each side.
+Supporting ALVV, arXiv:1602.08828v2, Corollary `c:goodagsphardtrunc`, lines 979–1005. -/
+theorem operatorSchmidtRank_aeval_middle_interval_le_pow {L q ℓ x y : ℕ}
+    (Φ : ManyBody.BondInteraction L q) (BL BM BR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+    (hBL : BL ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (interval L 0 (x + 1 - ℓ) : Finset (Fin L)))
+    (hBM : BM ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (interval L (x + ℓ) (y - ℓ) : Finset (Fin L)))
+    (hBR : BR ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (interval L (y + ℓ - 1) L : Finset (Fin L)))
+    (hℓ : 1 ≤ ℓ) (hxy : x + 2 * ℓ < y) (hy : y ≤ L) (τ : Fin q)
+    (k : ℕ) (hk : 1 ≤ k) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
+    operatorSchmidtRank ((Polynomial.aeval
+        ((∑ i with x ≤ i.val + ℓ ∧ i.val + ℓ < x + 2 * ℓ, Φ.term i) +
+          (∑ i with y - 1 ≤ i.val + ℓ ∧ i.val + ℓ < y - 1 + 2 * ℓ, Φ.term i) + BL + BM + BR)
+          P).reindex
+      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L x y))
+      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L x y))) ≤ (q * k) ^
+          (17 * (ℓ + k / (2 * ℓ))) := by
+  let e : Fin L ↪ Fin (ℓ + L + ℓ) := (Fin.natAddEmb ℓ).trans (Fin.castAddEmb ℓ)
+  have he (i : Fin L) : (e i).val = ℓ + i.val := rfl
+  let E := (ManyBody.placeAlongHom (X := fun _ ↦ Fin q) e).toAlgHom
+  -- The term of the bond which has the position `c + r` in the longer chain, if there is one.
+  let W (c : ℕ) (r : Fin (2 * ℓ)) : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
+    ∑ i with i.val + ℓ = c + r.val, Φ.term i
+  have hW (c : ℕ) : ∑ r, W c r = ∑ i with c ≤ i.val + ℓ ∧ i.val + ℓ < c + 2 * ℓ, Φ.term i := by
+    simp only [W, Finset.sum_filter]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    split_ifs with h
+    · rw [Finset.sum_eq_single ⟨i.val + ℓ - c, by omega⟩]
+      · exact ite_eq_left (by dsimp only; omega)
+      · intro r _ hr
+        refine ite_eq_right fun h' ↦ hr (Fin.ext ?_)
+        dsimp only
+        omega
+      · simp
+    · exact Finset.sum_eq_zero fun r _ ↦ ite_eq_right (by omega)
+  let F : TwoWindowLabel ℓ → Matrix (Fin (ℓ + L + ℓ) → Fin q) (Fin (ℓ + L + ℓ) → Fin q) ℂ :=
+    Sum.elim (Sum.elim (fun r ↦ E (W x r)) (fun r ↦ E (W (y - 1) r))) ![E BL, E BM, E BR]
+  have hmove {a b a' b' : ℕ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+      (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L a b : Finset (Fin L)))
+      (h : ∀ i, a ≤ i → i < b → i < L → a' ≤ ℓ + i ∧ ℓ + i < b') :
+      E X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (interval (ℓ + L + ℓ) a' b' : Finset (Fin (ℓ + L + ℓ))) := by
+    refine ManyBody.supportedOperators_mono (fun j hj ↦ ?_)
+      (ManyBody.placeAlong_mem_supportedOperators_map (X := fun _ ↦ Fin q) e hX)
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
+    simp only [mem_interval] at hi ⊢
+    exact h i hi.1 hi.2 i.isLt
+  have hEW (c : ℕ) (r : Fin (2 * ℓ)) : E (W c r) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (interval (ℓ + L + ℓ) (c + r.val) (c + r.val + 2) : Finset (Fin (ℓ + L + ℓ))) := by
+    rw [map_sum]
+    refine sum_mem fun i hi ↦ hmove (Φ.mem i) ?_
+    have := (Finset.mem_filter.mp hi).2
     omega
-  have hrestrict := operatorSchmidtRank_le_placeAlong e A B hAB (fun _ ↦ τ)
-    (Polynomial.aeval ((∑ r, W r) + PL + PR) P)
-  apply hrestrict.trans
-  dsimp only at hrank
-  rw [hpoly] at hrank
-  exact hrank
+  have hF : IsTwoWindowFamily x (y - 1) F :=
+    ⟨hEW x, hEW (y - 1), hmove hBL (by omega), hmove hBM (by omega), hmove hBR (by omega)⟩
+  have hrank := operatorSchmidtRank_aeval_two_window_le_pow hF (by omega) (by omega) hℓ k hk P
+    hdeg (0 : Fin 2)
+  have hsum : (∑ i, F i) = E ((∑ r, W x r) + (∑ r, W (y - 1) r) + BL + BM + BR) := by
+    simp [F, Fintype.sum_sum_type, Fin.sum_univ_succ, map_add, map_sum, add_assoc]
+  rw [hsum, Polynomial.aeval_algHom_apply, hW, hW] at hrank
+  refine (operatorSchmidtRank_le_placeAlong e _ _ (fun i ↦ ?_) (fun _ ↦ τ) _).trans hrank
+  simp only [mem_interval, he, Fin.val_zero]
+  omega
 
 end TNLean.MPS.AreaLaw.AKLV

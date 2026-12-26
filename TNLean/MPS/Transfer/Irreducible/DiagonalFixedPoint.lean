@@ -5,17 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.Schwarz.Basic
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Irreducible.AdjointFamily
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible Form II: diagonal positive-definite fixed point
@@ -47,11 +45,6 @@ to channel / QPF normalization, following:
 
 This file develops dual fixed-point diagonalization for conjugate-transposed
 Kraus families. Generic irreducibility transport is supplied by QICLean.
-
-## Shared Kraus-adjoint setup for cyclic-sector arguments
-
-This file collects the common conversion from an irreducible TP MPS tensor to
-the conjugate-transposed Kraus family used in cyclic-sector decompositions.
 -/
 
 @[expose] public section
@@ -70,25 +63,6 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 
 section CFII
 
-private theorem transferMap_unitaryConj_of_decidable [DecidableEq (Fin D)]
-    (A : MPTensor α (Fin D)) (U : Matrix.unitaryGroup (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.mapLM (ι := α) (n := Fin D)
-      (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) X =
-    (↑U : Matrix _ _ ℂ)ᴴ *
-      (Kraus.mapLM (ι := α) (n := Fin D) A
-        ((↑U : Matrix _ _ ℂ) * X * (↑U : Matrix _ _ ℂ)ᴴ)) *
-    (↑U : Matrix _ _ ℂ) := by
-  set V : Matrix (Fin D) (Fin D) ℂ := ↑U with hV_def
-  change Kraus.mapLM (ι := α) (n := Fin D) (fun i => Vᴴ * A i * V) X =
-    Vᴴ * (Kraus.mapLM (ι := α) (n := Fin D) A (V * X * Vᴴ)) * V
-  simp only [Kraus.transferMap_apply, Finset.mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-    Matrix.conjTranspose_conjTranspose]
-  -- Both sides equal Vᴴ * (A i * (V * (X * (Vᴴ * ((A i)ᴴ * V))))) after right-association
-  repeat rw [Matrix.mul_assoc]
-
 /-- The transfer map of a unitary-conjugated tensor equals the
 conjugation of the original transfer map.
 
@@ -102,38 +76,8 @@ theorem transferMap_unitaryConj
       (Kraus.mapLM (ι := α) (n := Fin D) A
         ((↑U : Matrix _ _ ℂ) * X * (↑U : Matrix _ _ ℂ)ᴴ)) *
     (↑U : Matrix _ _ ℂ) := by
-  exact transferMap_unitaryConj_of_decidable A U X
-
-/-- The TP condition is preserved by unitary conjugation. -/
-private lemma tp_of_unitaryConj [DecidableEq (Fin D)]
-    (A : MPTensor α (Fin D)) (U : Matrix.unitaryGroup (Fin D) ℂ)
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1) :
-    ∑ i : α, ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ))ᴴ *
-                  ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1 := by
-  set V : Matrix (Fin D) (Fin D) ℂ := ↑U with hV_def
-  change ∑ i : α, (Vᴴ * A i * V)ᴴ * (Vᴴ * A i * V) = 1
-  have hVV : Vᴴ * V = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.UnitaryGroup.star_mul_self U
-  have hVV' : V * Vᴴ = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Unitary.mul_star_self_of_mem U.prop
-  -- Each summand: (Vᴴ Aᵢ V)ᴴ * (Vᴴ Aᵢ V) = Vᴴ * Aᵢᴴ * (V * Vᴴ) * Aᵢ * V
-  --   = Vᴴ * Aᵢᴴ * Aᵢ * V
-  have h_each : ∀ i : α,
-      (Vᴴ * A i * V)ᴴ * (Vᴴ * A i * V) =
-      Vᴴ * ((A i)ᴴ * A i) * V := by
-    intro i
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose]
-    -- LHS: Vᴴ * ((A i)ᴴ * V) * (Vᴴ * A i * V)
-    -- RHS: Vᴴ * ((A i)ᴴ * A i) * V
-    -- Insert V * Vᴴ = 1
-    have step1 : Vᴴ * ((A i)ᴴ * V) * (Vᴴ * A i * V) =
-        Vᴴ * (A i)ᴴ * (V * Vᴴ) * A i * V := by
-      repeat rw [← Matrix.mul_assoc]
-    rw [step1, hVV', Matrix.mul_one]
-    repeat rw [← Matrix.mul_assoc]
-  simp_rw [h_each]
-  rw [← Finset.sum_mul, ← Finset.mul_sum, hTP, mul_one, hVV]
+  simp only [Kraus.transferMap_apply, Finset.mul_sum, Finset.sum_mul, Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 /-- **CFII diagonal fixed point for left-canonical irreducible tensors.**
 
@@ -156,67 +100,30 @@ theorem exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
                       * ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1) ∧
         Kraus.mapLM (ι := α) (n := Fin D)
           (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) Λ = Λ := by
-  -- Step 1: The transfer map is a channel (from TP hypothesis).
-  have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
-  -- Step 2: Get a PSD fixed point ρ ≠ 0 from the channel.
-  obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A)
-      hCh.pos hCh.tp hD
-  -- Step 3: Convert irreducibility: tensor → CP map.
-  have hIrrCP : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
-  -- Step 4: Upgrade PSD to PD via quantum Perron–Frobenius.
-  have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_eigenvector_irreducible _ (Kraus.isPositiveMap_mapLM A)
-      hIrrCP ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
-  -- Step 5: Diagonalize ρ via the spectral theorem for Hermitian matrices.
-  have hH : ρ.IsHermitian := hρ_pd.isHermitian
-  set U_raw := hH.eigenvectorUnitary with hU_raw_def
-  set Umat : Matrix (Fin D) (Fin D) ℂ := ↑U_raw
-  -- The eigenvalue diagonal matrix
-  set Λ := Matrix.diagonal (fun j => (↑(hH.eigenvalues j) : ℂ)) with hΛ_def
-  -- Step 5a: The spectral decomposition: ρ = U * Λ * U†
-  have h_spectral : ρ = Umat * Λ * Umatᴴ := by
-    simpa [Umat, hU_raw_def, Λ, hΛ_def, Unitary.conjStarAlgAut_apply,
-      Matrix.star_eq_conjTranspose, Function.comp_def] using hH.spectral_theorem
-  -- Step 5b: Unitarity identities
-  have hUU : Umatᴴ * Umat = 1 := by
-    simpa [Umat, hU_raw_def, Matrix.star_eq_conjTranspose] using
-      Matrix.UnitaryGroup.star_mul_self hH.eigenvectorUnitary
-  have hUU' : Umat * Umatᴴ = 1 := by
-    simpa [Umat, hU_raw_def, Matrix.star_eq_conjTranspose] using
-      (Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.prop)
-  -- Step 5c: Λ = U† * ρ * U
-  have hΛ_eq : Λ = Umatᴴ * ρ * Umat := by
-    conv_rhs => rw [h_spectral]
-    calc Λ = (Umatᴴ * Umat) * Λ * (Umatᴴ * Umat) := by rw [hUU]; simp
-      _ = Umatᴴ * (Umat * Λ * Umatᴴ) * Umat := by noncomm_ring
-  -- Step 6: Λ is diagonal.
-  have hΛ_diag : Λ.IsDiag := Matrix.isDiag_diagonal _
-  -- Step 7: Λ is positive definite.
-  have h_eig_pos : ∀ j, 0 < hH.eigenvalues j :=
-    hH.posDef_iff_eigenvalues_pos.mp hρ_pd
-  have hΛ_pd : Λ.PosDef := by
-    rw [Matrix.posDef_diagonal_iff]
-    intro j
-    simp only [Complex.zero_lt_real]
-    exact h_eig_pos j
-  -- Step 8: TP is preserved by unitary conjugation.
-  have hTP_conj : ∑ i : α,
-      (Umatᴴ * A i * Umat)ᴴ * (Umatᴴ * A i * Umat) = 1 :=
-    tp_of_unitaryConj A U_raw (by convert hTP)
-  -- Step 9: Λ is a fixed point of the conjugated transfer map.
-  have hΛ_fix : Kraus.mapLM (ι := α) (n := Fin D)
-      (fun i => Umatᴴ * A i * Umat) Λ = Λ := by
-    rw [transferMap_unitaryConj_of_decidable A U_raw Λ, ← h_spectral, hρ_fix, ← hΛ_eq]
-  -- Step 10: Assemble
-  -- The goal uses `star U` whereas our lemmas use `Uᴴ`; these are definitionally equal.
-  refine ⟨U_raw, Λ, hΛ_pd, hΛ_diag, ?_, ?_⟩
-  · -- TP of conjugated tensor: the goal uses (↑U_raw)ᴴ which equals Umatᴴ by def
-    exact hTP_conj
-  · -- Fixed point of conjugated transfer map
-    exact hΛ_fix
+  have : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨ρ, -, hρ, hfix, -⟩ := IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible _
+    (Kraus.isPositiveMap_mapLM A) (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  have hH := hρ.isHermitian
+  let U := hH.eigenvectorUnitary
+  have hUU : (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * U = 1 := Matrix.UnitaryGroup.star_mul_self U
+  have hUU' : (U : Matrix (Fin D) (Fin D) ℂ) * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ = 1 :=
+    Unitary.mul_star_self_of_mem U.prop
+  set Λ : Matrix (Fin D) (Fin D) ℂ := Matrix.diagonal fun j => (hH.eigenvalues j : ℂ) with hΛ
+  have hspec : ρ = U * Λ * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
+    simpa [U, hΛ, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
+      Function.comp_def] using hH.spectral_theorem
+  refine ⟨U, Λ, ?_, Matrix.isDiag_diagonal _, ?_, ?_⟩
+  · rw [Matrix.posDef_diagonal_iff]
+    exact fun j => Complex.zero_lt_real.mpr (hH.posDef_iff_eigenvalues_pos.mp hρ j)
+  · calc
+      _ = (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * (∑ i, (A i)ᴴ * A i) * U := by
+        simp only [Finset.mul_sum, Finset.sum_mul, Matrix.conjTranspose_mul,
+          Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+        simp only [← Matrix.mul_assoc (U : Matrix (Fin D) (Fin D) ℂ) _ᴴ, hUU', Matrix.one_mul]
+      _ = 1 := by rw [hTP, Matrix.mul_one, hUU]
+  · rw [transferMap_unitaryConj, ← hspec, hfix, hspec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      hUU, Matrix.one_mul, Matrix.mul_assoc, hUU, Matrix.mul_one]
 
 end CFII
 
@@ -258,87 +165,15 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
         Λ.PosDef ∧ Λ.IsDiag ∧
         (∑ i : α, B i * (B i)ᴴ = 1) ∧
         Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
-  classical
-  let Aadj : MPTensor α (Fin D) := fun i => (A i)ᴴ
-  have hTPadj : ∑ i : α, (Aadj i)ᴴ * Aadj i = 1 := by
-    simpa [Aadj, Matrix.conjTranspose_conjTranspose] using hUnital
-  have hIrrAdjMap :
-      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) Aadj) := by
-    simpa [Aadj] using
-      Kraus.isIrreducibleMap_mapLM_conjTranspose A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
-  have hIrrAdj : Kraus.IsIrreducibleFamily (ι := α) (n := Fin D) Aadj :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM Aadj hIrrAdjMap
-  obtain ⟨U, Λ, hΛ_pd, hΛ_diag, hTP_conj, hΛ_fix⟩ :=
-    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
-      (D := D) Aadj hTPadj hIrrAdj hD
-  refine ⟨U, Λ, ?_⟩
-  let B : MPTensor α (Fin D) :=
-    fun i =>
-      (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
-        (↑U : Matrix (Fin D) (Fin D) ℂ)
-  have hSame : SameMPV A B := by
-    intro N σ
-    exact sameMPV_conj_unitary (D := D) A U N σ
-  have hUnitalB : ∑ i : α, B i * (B i)ᴴ = 1 := by
-    simpa [B, Aadj, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc] using hTP_conj
-  have hΛ_fixB : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
-    simpa [B, Aadj, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc] using hΛ_fix
-  exact ⟨hSame, hΛ_pd, hΛ_diag, hUnitalB, hΛ_fixB⟩
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-namespace MPSTensor
-
-
-/-- From an irreducible TP tensor, derive the conjugate-transposed Kraus family `K`,
-its unitality and irreducibility, and a `PosDef` fixed point `ρ` of `Kraus.adjointMap K`.
-
-This bundles the common setup shared by cyclic-sector decomposition arguments. -/
-theorem conjTranspose_kraus_setup
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
-    (A : MPTensor α (Fin D))
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : Kraus.IsIrreducibleFamily A) :
-    ∃ (K : MPTensor α (Fin D))
-      (_ : Kraus.IsUnital (ι := α) (n := Fin D) K)
-      (_ : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) K))
-      (ρ : Matrix (Fin D) (Fin D) ℂ)
-      (_ : ρ.PosDef)
-      (_ : Kraus.adjointMap K ρ = ρ),
-      K = fun i => (A i)ᴴ := by
-  classical
-  have hDpos : 0 < D := NeZero.pos D
-  let K : MPTensor α (Fin D) := fun i => (A i)ᴴ
-  have hTP' : Kraus.IsTP A := hTP
-  have h_unitalK : Kraus.IsUnital (ι := α) (n := Fin D) K :=
-    Kraus.isUnital_conjTranspose (ι := α) (n := Fin D) (K := A) hTP'
-  have hIrrK : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) K) :=
-    Kraus.isIrreducibleMap_mapLM_conjTranspose A
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
-  have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
-  obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A)
-      hCh.pos hCh.tp hDpos
-  have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (ι := α) (D := D) A hIrr
-  have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_eigenvector_irreducible
-      (Kraus.mapLM (ι := α) (n := Fin D) A) hCh.pos
-      hIrrAmap ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
-  have h_adjfix : Kraus.adjointMap K ρ = ρ := by
-    simpa [K, Kraus.adjointMap, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc] using hρ_fix
-  exact ⟨K, h_unitalK, hIrrK, ρ, hρ_pd, h_adjfix, rfl⟩
+  obtain ⟨U, Λ, hΛ, hdiag, hTP, hfix⟩ :=
+    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily (fun i => (A i)ᴴ)
+      (by simpa using hUnital)
+      (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
+        (Kraus.isIrreducibleMap_mapLM_conjTranspose A
+          (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr))) hD
+  exact ⟨U, Λ, fun N σ => sameMPV_conj_unitary A U N σ, hΛ, hdiag,
+    by simpa [Matrix.conjTranspose_mul, Matrix.mul_assoc] using hTP,
+    by simpa [Matrix.conjTranspose_mul, Matrix.mul_assoc] using hfix⟩
 
 end MPSTensor
 

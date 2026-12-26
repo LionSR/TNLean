@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Common blocked cyclic-sector families
@@ -221,7 +222,6 @@ noncomputable def commonPeriodBlocking
 to the common LCM period preserves that primitivity witness for every member. -/
 theorem isPrimitive_transferMap_commonPeriodBlocking
     {k : ℕ} {dim : Fin k → ℕ}
-    (hDim : ∀ i, 0 < dim i)
     (blocks : (i : Fin k) → MPTensor α (Fin (dim i))) (periods : Fin k → ℕ)
     (hPeriodsPos : ∀ i, 0 < periods i)
     (hPrim : ∀ i,
@@ -233,7 +233,6 @@ theorem isPrimitive_transferMap_commonPeriodBlocking
         (Kraus.mapLM (ι := (Fin (lcmPeriod periods) → α)) (n := Fin (dim i))
           (commonPeriodBlocking (α := α) blocks periods i)) := by
   intro i
-  let : NeZero (dim i) := ⟨Nat.ne_of_gt (hDim i)⟩
   simpa [commonPeriodBlocking] using
     isPrimitive_transferMap_block_of_dvd
       (α := α) (D := dim i)

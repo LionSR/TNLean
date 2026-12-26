@@ -5,16 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.Linarith
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
 
 /-!
 # The sharp comparison at every actual charge point
@@ -128,9 +129,8 @@ The source radius smallness gives the rough estimate; the two sharp estimates
 add precisely the source marginal smallness condition. The selected rough upper
 estimate is retained separately when this theorem is applied at the selected point.
 Source: Proposition 9.2, `08-scanner.tex`, lines 349–397. -/
-theorem exists_suppliedTarget_actualCharge_norm_bounds
+theorem suppliedTarget_actualCharge_norm_bounds
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {Cr : ℝ} (hCr : 0 < Cr) :
-    ∃ CB : ℝ, 0 < CB ∧
       ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
         (hT : T.Nonempty) (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
         S.graph = planeDomainGraph Λ →
@@ -144,7 +144,8 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
           (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n) →
         (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
           ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+        let B := statusMarginalBudgetConstant q R Cr *
+          ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
         1 ≤ B ∧
           ∀ {J Δ : ℝ} (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
               (_ : ∀ X, ‖h.term X‖ ≤ J) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
@@ -160,28 +161,15 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
               ∀ (E : Finset (ManyBody.RegionConfig β X)) (hd : 0 < E.card),
               letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
               let d := E.card
-              let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-                (ManyBody.cutEquiv β X) Ωt
-              let z := Matrix.IsHermitian.spectralRestrictionMass
-                (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+              let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
               0 < z →
-              let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-                compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-              let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ
-                (star ψ))) (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+              let Sent := typicalCutEntropy Ωt X E
               ∀ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
               (∀ k : ℕ, 0 < k →
                 let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
                   globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
                 ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) →
-              (∀ᶠ k : ℕ in atTop,
-                (2 * (((k + 1) ^ (d ^ 2) : ℕ) : ℝ))⁻¹ ≤
-                  ‖WithLp.toLp 2
-                    (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-                      (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-                      labelProj (copyPerm (Fin d) k) (ell k)) *ᵥ
-                      (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-                        (Fin k → Fin d) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) →
+              HasTypicalLabelMass Ωt X E ell →
               Asymptotics.IsLittleO atTop
                 (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
                 (fun k : ℕ ↦ (k : ℝ)) →
@@ -251,13 +239,11 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
                         (rate band - defect / τ * max 0 (2 * Sent + gmax) -
                           sharpLowerRemainder a cL CfL ell Sent k)) ≤
                             -Real.log Nsq / (k : ℝ)) := by
-  obtain ⟨CB, hCB, hmoments⟩ := exists_suppliedTarget_statusMarginal_moment_bounds hq R hCr.le
-  refine ⟨CB, hCB, ?_⟩
   intro Λ T _ hT S hgraph hdepth hanchor hm hM hK L hn hradius hr hDpos hD hL hrows hclear B
-  obtain ⟨hB, hmom⟩ := hmoments Λ T hT S hgraph hdepth hanchor L hn hradius
-    hr hDpos hD hL hrows hclear
+  obtain ⟨hB, hmom⟩ := suppliedTarget_statusMarginal_moment_bounds hq R hCr.le Λ T hT S
+    hgraph hdepth hanchor L hn hradius hr hDpos hD hL hrows hclear
   refine ⟨hB, ?_⟩
-  intro J Δ h hh hhJ Ω hΔ hΩ g C₀ c₀ e Ωt hΩt hgapt hspant X β E hd d ΩX z hz ψ Sent ell
+  intro J Δ h hh hhJ Ω hΔ hΩ g C₀ c₀ e Ωt hΩt hgapt hspant X β E hd d z hz Sent ell
     hpre hmass hdim dims energy pre σ Q Y gpre gpost gaps gmax W hW a haradius
   obtain ⟨hC₀, hc₀, hmomBound⟩ := hmom h hh hhJ Ω hΔ hΩ e Ωt hΩt hgapt hspant
   have hPt := hgapt.posSemidef_sub_smul_one
@@ -343,42 +329,18 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
       (S.A.filter fun x ↦ x.val ∈ T)))
     [NeZero E.card]
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
-    (hmom : ∀ (s : ℕ) (hist : History S.K S.m S.M s) (g : Fin S.K),
-      (s ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state hist g),
-        ∀ u : ℝ, |u| ≤ rMom →
-          Real.log (Entropy.surprisalMoment
-            (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-            u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2) ∧
-      (s + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist g),
-          ∀ u : ℝ, |u| ≤ rMom →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
+    (hmom : S.HasStatusMoments Ωt Kmom rMom) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
-    let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     (∀ k : ℕ, 0 < k →
       let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
         globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
       ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) →
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (d ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin d) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin d) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     Asymptotics.IsLittleO atTop
       (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
       (fun k : ℕ ↦ (k : ℝ)) →
@@ -423,7 +385,7 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
                 2 * Real.bellOverlapRemainder d cU S.K k / W +
                   sharpLowerRemainder a cL Cf ell Sent k := by
   classical
-  intro X β ΩX z hz d ψ Sent hpre hmass hdim dims pre σ Q Y gpre gpost gaps gmax W
+  intro X β z hz d Sent hpre hmass hdim dims pre σ Q Y gpre gpost gaps gmax W
   have har6 : 6 * a ≤ rMom := (show 6 * a ≤ 10 * a by linarith).trans har
   have haone6 : 6 * a ≤ 1 := (show 6 * a ≤ 10 * a by linarith).trans haone
   obtain ⟨cU, hcU, hlimU, hupper⟩ :=

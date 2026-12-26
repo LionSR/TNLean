@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
-public import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
-public import TNLean.MPS.AreaLaw.ViableSet.Span
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
+import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Rounding an orthonormal retained family
@@ -203,7 +205,7 @@ theorem exists_rational_leftFamily_approximation_of_orthonormalization
     have hT : (T : Set (LeftBlockVector L q (n + 1))) = Set.range w := by
       simp only [T, Finset.coe_image, Finset.coe_univ, Set.image_univ]
     rw [hT]
-    exact hwviable.mono_error (by linarith)
+    exact hwviable.mono (by linarith)
 
 end TNLean.MPS.AreaLaw
 

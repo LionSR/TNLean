@@ -5,10 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import QICLean.Analysis.Order.QuadraticScalarShift
+import TNLean.Algebra.SpectralGapWindow
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains
@@ -30,8 +40,7 @@ Theorem 6.2 (`t:unique`):
 - `dg_reference_bond_le_rpow`: via Young's inequality on `b^{3/4} (1 + log b)`, bounds the
   reference bond factor `⌊exp E_ref⌋₊` by `C * (L + 2) ^ α` for any target exponent `α > 0`
   independent of `(q, γ)`.
-- `inv_dgStep3TargetCloseness_le_poly` and `two_le_uniform_sample_size`: shared scalar parameter
-  bounds for `1 / dgStep3TargetCloseness` and uniform merge-tree sample thresholds.
+- `inv_dgStep3TargetCloseness_le_poly`: a polynomial bound for `1 / dgStep3TargetCloseness`.
 
 **Scope restriction (gap dependence):** The reference bond envelope uses the clipped gap
 `min γ 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
@@ -40,7 +49,7 @@ Theorem 6.2 (`t:unique`):
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder Matrix.Norms.L2Operator
+open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
@@ -87,35 +96,40 @@ noncomputable def dgAffineRefinementOutputBond (K : ℝ) (L q count r : ℕ) (γ
   let xiR := dgAffineRefinementTrimRadius K L q r γ δ
   count * ⌈(count : ℝ) / xiR ^ 2⌉₊
 
-private lemma dgReferenceLogBound_nonneg {K γ ε : ℝ} {L q r : ℕ}
-    (hK : 0 < K) (hq : 1 ≤ q) (hr : 1 ≤ r) (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    0 ≤ dgReferenceLogBound K L q r γ ε := by
+/-- `dgReferenceLogBound` is nondecreasing in the constant `K` and in the dimension `r`. Supporting
+ALVV, arXiv:1602.08828v2, Theorem 4.9 and `t:alg1`. -/
+theorem dgReferenceLogBound_mono {K1 K2 γ ε : ℝ} {L q r1 r2 : ℕ}
+    (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hq : 1 ≤ q) (hr1 : 1 ≤ r1) (hr12 : r1 ≤ r2)
+    (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    dgReferenceLogBound K1 L q r1 γ ε ≤ dgReferenceLogBound K2 L q r2 γ ε := by
   dsimp only [dgReferenceLogBound]
   have hg : 0 < min γ 1 := lt_min hγ zero_lt_one
   have hlogg : 0 ≤ Real.log (1 / min γ 1) :=
     Real.log_nonneg ((one_le_div hg).2 (min_le_right γ 1))
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  have hu : 0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min γ 1) := by linarith only [hlogq, hlogg]
-  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hratio : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / ε :=
+  have hrR : (1 : ℝ) ≤ r1 := by exact_mod_cast hr1
+  have hratio : 1 ≤ 32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε :=
     (one_le_div hε0).2 (by nlinarith only [hrR, Nat.cast_nonneg (α := ℝ) L, hε1])
-  have hb : 1 ≤ 16 + Real.log (1 / min γ 1) + Real.log (32 * (r : ℝ) * ((L : ℝ) + 1) / ε) := by
-    have := Real.log_nonneg hratio
-    linarith only [hlogg, this]
+  have hlogr := Real.log_nonneg hratio
+  have hK2 : 0 ≤ K2 := hK1.le.trans hK12
   have hlogb : 0 ≤ Real.log (16 + Real.log (1 / min γ 1) +
-      Real.log (32 * (r : ℝ) * ((L : ℝ) + 1) / ε)) := Real.log_nonneg hb
-  positivity
+      Real.log (32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε)) :=
+    Real.log_nonneg (by linarith only [hlogg, hlogr])
+  have hu : 0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min γ 1) := by linarith only [hlogq, hlogg]
+  have hb : 0 ≤ 16 + Real.log (1 / min γ 1) + Real.log (32 * (r2 : ℝ) * ((L : ℝ) + 1) / ε) := by
+    have : Real.log (32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε) ≤
+        Real.log (32 * (r2 : ℝ) * ((L : ℝ) + 1) / ε) := by gcongr
+    linarith only [hlogg, hlogr, this]
+  gcongr
 
-private lemma dgReferenceLogBound_mono_K {K1 K2 γ ε : ℝ} {L q r : ℕ}
-    (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hq : 1 ≤ q) (hr : 1 ≤ r)
-    (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    dgReferenceLogBound K1 L q r γ ε ≤ dgReferenceLogBound K2 L q r γ ε := by
-  have hnn := dgReferenceLogBound_nonneg (L := L) hK1 hq hr hγ hε0 hε1
-  have hfac : dgReferenceLogBound K2 L q r γ ε =
-      (K2 / K1) * dgReferenceLogBound K1 L q r γ ε := by
-    simp only [dgReferenceLogBound, ← mul_assoc, div_mul_cancel₀ K2 hK1.ne']
-  rw [hfac]
-  exact le_mul_of_one_le_left hnn ((one_le_div hK1).2 hK12)
+/-- `dgReferenceBond` is nondecreasing in the dimension `r`: an upper bound of the dimension of the
+ground space may stand in its place. Supporting ALVV, arXiv:1602.08828v2, Theorem 4.9 and
+`t:alg1`. -/
+theorem dgReferenceBond_mono_dim {K γ ε : ℝ} {L q r1 r2 : ℕ} (hK : 0 < K) (hq : 1 ≤ q)
+    (hr1 : 1 ≤ r1) (hr12 : r1 ≤ r2) (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    dgReferenceBond K L q r1 γ ε ≤ dgReferenceBond K L q r2 γ ε :=
+  Nat.mul_le_mul (Nat.pow_le_pow_left hr12 2) (Nat.floor_mono (Real.exp_le_exp.mpr
+    (dgReferenceLogBound_mono hK le_rfl hq hr1 hr12 hγ hε0 hε1)))
 
 end ReferenceParameters
 
@@ -168,62 +182,13 @@ theorem exists_dg_isOpenMPS_reference_subspace_of_gap :
   replace hUMPS : ∀ v ∈ U, IsOpenMPS L q (r ^ 2 * B) (fun x ↦ v x) := by
     convert hUMPS using 0
   have hlogB' : Real.log (B : ℝ) ≤ dgReferenceLogBound K' L q r γ ε :=
-    hlogB.trans (dgReferenceLogBound_mono_K hK hKK' hq hr hγ hε0 hε1)
+    hlogB.trans (dgReferenceLogBound_mono hK hKK' hq hr le_rfl hγ hε0 hε1)
   have hB_le : B ≤ ⌊Real.exp (dgReferenceLogBound K' L q r γ ε)⌋₊ := by
     apply Nat.le_floor
     exact (Real.log_le_iff_le_exp (by exact_mod_cast (by omega : 0 < B))).mp hlogB'
   have hDref1 : 1 ≤ Dref := Nat.mul_pos (pow_pos hr 2) (hB1.trans hB_le)
   exact ⟨hDref1, U, hdimU, hUG, hGU, fun v hv ↦
     (hUMPS v hv).mono (Nat.mul_le_mul_left (r ^ 2) hB_le)⟩
-
-/-- Halving the gap does not change the low spectral span of a gapped Hermitian matrix. -/
-private theorem spectralSpanLE_add_half_gap_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {H : Matrix n n ℂ} (hH : H.IsHermitian) {mu γ : ℝ} (hγ : 0 < γ)
-    (hgap : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + γ ≤ z) :
-    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (mu + γ / 2) =
-      Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu := by
-  apply le_antisymm
-  · refine Submodule.span_le.mpr ?_
-    rintro _ ⟨j, hj, rfl⟩
-    rcases hgap _ (hH.eigenvalues_mem_spectrum_real j) with heq | hge
-    · exact Submodule.subset_span ⟨j, heq.le, rfl⟩
-    · exact absurd (show hH.eigenvalues j ≤ mu + γ / 2 from hj)
-        (not_le.mpr (by linarith only [hge, hγ]))
-  · exact Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [hγ])
-
-/-- Every vector of a full-interval span with trimming rank bound `count / ξ²` is an open
-matrix product state of bond `count ⌈count / ξ²⌉`. -/
-private theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
-    {xiR : ℝ} (hxiR0 : 0 < xiR)
-    {R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
-    (hRspan : IsIntervalSpanWithRankBound L q 0 L count xiR R) :
-    ∀ y ∈ nativeFullIntervalSpace L q R,
-      IsOpenMPS L q (count * ⌈(count : ℝ) / xiR ^ 2⌉₊) (fun z ↦ y z) := by
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨n, hn, vectors, hspan, hranks⟩ := hRspan
-  have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
-      Matrix.schmidtRank (WithLp.ofLp
-        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
-        ⌈(count : ℝ) / xiR ^ 2⌉₊ := by
-    have hbound := hranks j hj k
-    have hreal : (Matrix.schmidtRank (WithLp.ofLp
-        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-        (count : ℝ) / xiR ^ 2 := by
-      rw [le_div_iff₀ (sq_pos_of_pos hxiR0), mul_comm]; exact hbound
-    exact_mod_cast hreal.trans (Nat.le_ceil _)
-  exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
-    (Nat.mul_le_mul_right _ hn)
-
-/-- A nearest-neighbour Hamiltonian with terms `0 ≤ hᵢ ≤ 1` has norm at most `L`. -/
-private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := by
-  calc ‖Φ.hamiltonian‖ = ‖∑ i : Fin (L - 1), Φ.term i‖ := rfl
-    _ ≤ ∑ i : Fin (L - 1), ‖Φ.term i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) := Finset.sum_le_sum fun i _ ↦
-          (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-    _ = ((L - 1 : ℕ) : ℝ) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul, mul_one]
-    _ ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
 
 /-- The trial energy `(‖H‖ - μ) δ' / (1 - δ')` is at most `2 min (δγ/4, δ/4)` once
 `‖H‖ - μ ≤ L + 1` and `δ' ≤ min (δγ/4, δ/4) / (L + 1)`, `δ' ≤ 1/2`. -/
@@ -244,17 +209,11 @@ private theorem dg_eps_trial_le {N mu delta' δ γ : ℝ} {L : ℕ}
           have hL1 : (L : ℝ) + 1 ≠ 0 := by positivity
           field_simp [hL1]
 
-/-- `√((L - 1) D²) ≤ D √(L + 1)`. -/
-private theorem sqrt_trim_count_le (L D : ℕ) :
-    Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) ≤ (D : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
-  have hLle : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (by omega : L - 1 ≤ L + 1)
-  rw [Real.sqrt_mul (Nat.cast_nonneg _), Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg _), mul_comm]
-  exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLle) (Nat.cast_nonneg _)
-
 /-- **Step 3 affine filter-and-trim root refinement and Ritz extraction for a gapped ground space.**
 Instantiates `isCloseTo_fullIntervalFilterTrimIterate_affine` at `c₀ = 0`, `c₁ = γ / 2`,
 `etaLD = γ`, and `A = affineFilterScale L γ = 2 (L + γ + 1)` (yielding `M_amp = 1` and avoiding
-any `‖H‖ = 0` singularity). For every root subspace `S₀` with `dim S₀ ≤ count` that is
+any `‖H‖ = 0` singularity). The parameters depend on the dimension `r` of `G` only through an upper
+bound `rb ≥ r`. For every root subspace `S₀` with `dim S₀ ≤ count` that is
 `3 / 200`-close to `G`, the `τ`-step iterate `R` satisfies `dim R ≤ count`, `IsCloseTo δ' R G`,
 `dim G ≤ dim R`, and every orthonormal basis `ψ : Fin r → _` of the compressed Ritz subspace
 consists of open-MPS vectors of bond `≤ Bout` obeying simultaneous mutual `δ / 2`-closeness to `G`
@@ -273,13 +232,13 @@ theorem exists_dg_affine_filter_trim_ritz_output :
         let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
           (minEigenvalue hRaw)
         let r := Module.finrank ℂ G
-        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 →
+        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → ∀ rb : ℕ, r ≤ rb →
         let delta' := dgStep3TargetCloseness δ γ L
         let A := affineFilterScale L γ
         let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
-        let Dref1 := dgAffineRefinementRefBond K' L q r γ δ
-        let xiR := dgAffineRefinementTrimRadius K' L q r γ δ
-        let Bout := dgAffineRefinementOutputBond K' L q count r γ δ
+        let Dref1 := dgAffineRefinementRefBond K' L q rb γ δ
+        let xiR := dgAffineRefinementTrimRadius K' L q rb γ δ
+        let Bout := dgAffineRefinementOutputBond K' L q count rb γ δ
         (0 < delta' ∧ delta' ≤ 1 / 2 ∧ 1 ≤ τ ∧
           ldAffineAmplificationBound L γ 0 (γ / 2) delta' = 1 ∧
           1 ≤ Dref1 ∧ 0 < xiR ∧ 1 ≤ Bout) ∧
@@ -303,15 +262,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   classical
   obtain ⟨K, hK, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ hδ1
-    delta' A τ Dref1 xiR Bout
+  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ
+    rb hrb delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-      (minEigenvalue hRaw + γ / 2) = G := spectralSpanLE_add_half_gap_eq hRaw hγ hgap
+      (minEigenvalue hRaw + γ / 2) = G :=
+    Submodule.spectralSpanLE_add_eq_of_gap hRaw (by positivity) (half_lt_self hγ) hgap
   have hG_eq_zero : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + 0) = G := by rw [add_zero]
-  have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
-    (by positivity))
+  have hd0 : 0 < delta' := lt_min (by norm_num) (by positivity)
   have hd_half : delta' ≤ 1 / 2 := min_le_left _ _
   have hd1 : delta' < 1 := lt_of_le_of_lt hd_half (by norm_num)
   have hτ1 : 1 ≤ τ := le_max_left _ _
@@ -328,14 +287,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     nlinarith only [hd1, hτR]
   have hζsq0 : 0 < ζ ^ 2 := sq_pos_of_pos hζ0
   have hζsq1 : ζ ^ 2 ≤ 1 := pow_le_one₀ hζ0.le hζ1.le
-  obtain ⟨hDref1, Uref, _, hUG, _, hUMPS⟩ :=
+  obtain ⟨hD, Uref, _, hUG, _, hUMPS⟩ :=
     href K' hKK' L q hq Φ h0 h1 γ hγ hgap (ζ ^ 2) hζsq0 hζsq1
-  replace hDref1 : 1 ≤ dgReferenceBond K' L q r γ (ζ ^ 2) := by convert hDref1 using 0
-  change 1 ≤ Dref1 at hDref1
-  replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q (dgReferenceBond K' L q r γ (ζ ^ 2))
-      (fun x ↦ v x) := by
-    convert hUMPS using 0
-  change ∀ v ∈ Uref, IsOpenMPS L q Dref1 (fun x ↦ v x) at hUMPS
+  replace hD : 1 ≤ dgReferenceBond K' L q r γ (ζ ^ 2) := by convert hD using 0
+  have hr1 : 1 ≤ r := Nat.pos_of_ne_zero fun h ↦ absurd hD (by simp [dgReferenceBond, h])
+  have hDle : dgReferenceBond K' L q r γ (ζ ^ 2) ≤ Dref1 :=
+    dgReferenceBond_mono_dim (hK.trans_le hKK') hq hr1 hrb hγ hζsq0 hζsq1
+  have hDref1 : 1 ≤ Dref1 := hD.trans hDle
+  replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q Dref1 (fun x ↦ v x) := fun v hv ↦
+    IsOpenMPS.mono (by convert hUMPS v hv using 0) hDle
   have hDRpos : (0 : ℝ) < Dref1 := by exact_mod_cast hDref1
   have hxiR0 : 0 < xiR := div_pos hζ0 (mul_pos hDRpos (Real.sqrt_pos.mpr (by positivity)))
   have hBout1 : 1 ≤ Bout := Nat.mul_pos hcount (Nat.one_le_ceil_iff.mpr
@@ -343,21 +303,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   refine ⟨⟨hd0, hd_half, hτ1, hMamp, hDref1, hxiR0, hBout1⟩, ?_⟩
   intro S₀ hS₀ hdim0 R
   have hbudget : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) + Real.sqrt (ζ ^ 2) ≤
-      2 * ζ := by
-    rw [Real.sqrt_sq hζ0.le]
-    have h1 : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) ≤ ζ := by
-      calc xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ))
-          ≤ xiR * ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
-            mul_le_mul_of_nonneg_left (sqrt_trim_count_le L Dref1) hxiR0.le
-        _ = ζ := by
-            dsimp only [xiR, dgAffineRefinementTrimRadius, ζ]
-            have hDR : (Dref1 : ℝ) ≠ 0 := by exact_mod_cast (by omega : Dref1 ≠ 0)
-            have hsq : Real.sqrt ((L : ℝ) + 1) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-            change (ldAffinePerStepBudget L γ 0 (γ / 2) delta' /
-                ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1))) *
-              ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) = _
-            field_simp [hDR, hsq]
-    linarith only [h1]
+      2 * ζ := trimRadius_budget_le L hDref1 hζ0.le
   have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq hDref1 Φ h0 h1
     (le_refl 0) (half_pos hγ) (half_lt_self hγ) hd0 hd1 hxiR0 Uref
     (by simpa only [hG_eq_half] using hUG) hUMPS hbudget S₀
@@ -378,10 +324,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0
   have hlow : ∀ z ∈ spectrum ℝ Φ.hamiltonian, minEigenvalue hRaw ≤ z := fun z hz ↦
     (hgap z hz).elim (fun h ↦ h.symm.le) (fun h ↦ by linarith only [h, hγ])
-  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq Φ h0 h1
-  have hHnorm_le : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := norm_bond_hamiltonian_le Φ h0 h1
-  have hHsub : ‖Φ.hamiltonian‖ - minEigenvalue hRaw ≤ (L : ℝ) + 1 := by
-    linarith only [hHnorm_le, hE0]
+  have hHsub := (nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu).2
   have hHsub_nn : 0 ≤ ‖Φ.hamiltonian‖ - minEigenvalue hRaw :=
     sub_nonneg.mpr ((Real.le_norm_self _).trans (spectrum.norm_le_norm_of_mem hmu))
   set eps_trial : ℝ := (‖Φ.hamiltonian‖ - minEigenvalue hRaw) * delta' / (1 - delta')
@@ -426,26 +369,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     refine W.re_inner_apply_le_of_mem_ritzSubspace hSym V (minEigenvalue hRaw + eps_trial) ?_ hx'
     intro y hy
     have hh := hVenergy (y : EuclideanSpace ℂ (Fin L → Fin q)) hy
-    have hshift : Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (Φ.hamiltonian - minEigenvalue hRaw • 1) y =
-        Φ.hamiltonian.toEuclideanLin y -
-          minEigenvalue hRaw • (y : EuclideanSpace ℂ (Fin L → Fin q)) := by
-      apply WithLp.ofLp_injective 2
-      change (Φ.hamiltonian - minEigenvalue hRaw • 1) *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) =
-        Φ.hamiltonian *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) -
-          minEigenvalue hRaw • WithLp.ofLp (y : EuclideanSpace ℂ _)
-      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-    rw [hshift, inner_sub_left] at hh
-    simp only [inner_smul_left_eq_smul, map_sub, RCLike.smul_re, inner_self_eq_norm_sq] at hh
-    have hsym_eq : (inner ℂ (y : EuclideanSpace ℂ (Fin L → Fin q))
-        (Φ.hamiltonian.toEuclideanLin y)).re =
-        (inner ℂ (Φ.hamiltonian.toEuclideanLin y) (y : EuclideanSpace ℂ (Fin L → Fin q))).re := by
-      rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
-    rw [hsym_eq]
+    have hshift := Matrix.re_inner_toEuclideanCLM_sub_real_smul_one (𝕜 := ℂ) Φ.hamiltonian
+      (minEigenvalue hRaw) (y : EuclideanSpace ℂ (Fin L → Fin q))
+    rw [← RCLike.real_smul_eq_coe_smul] at hshift
+    rw [hshift] at hh
     change (inner ℂ (Φ.hamiltonian.toEuclideanLin (y : EuclideanSpace ℂ (Fin L → Fin q)))
       (y : EuclideanSpace ℂ (Fin L → Fin q))).re -
         minEigenvalue hRaw * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
         eps_trial * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 at hh
+    rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
     linarith only [hh]
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   have hspan_le : Submodule.span ℂ (Set.range ψ) ≤ Ritz :=
@@ -464,20 +396,6 @@ theorem exists_dg_affine_filter_trim_ritz_output :
 end GroundReferenceAndRefinement
 
 section SubpolynomialReferenceBound
-
-private lemma rpow_one_eighth_seven_eighths_le_add {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    x ^ (1 / 8 : ℝ) * y ^ (7 / 8 : ℝ) ≤ x + y := by
-  have hm : 0 ≤ max x y := le_trans hx (le_max_left x y)
-  calc x ^ (1 / 8 : ℝ) * y ^ (7 / 8 : ℝ)
-      ≤ (max x y) ^ (1 / 8 : ℝ) * (max x y) ^ (7 / 8 : ℝ) :=
-        mul_le_mul (Real.rpow_le_rpow hx (le_max_left x y) (by norm_num))
-          (Real.rpow_le_rpow hy (le_max_right x y) (by norm_num))
-          (Real.rpow_nonneg hy _) (Real.rpow_nonneg hm _)
-    _ = max x y := by
-        by_cases h0 : max x y = 0
-        · simp [h0]
-        · rw [← Real.rpow_add (lt_of_le_of_ne hm (Ne.symm h0))]; norm_num
-    _ ≤ x + y := max_le (by linarith only [hy]) (by linarith only [hx])
 
 private lemma one_add_log_le_nine_rpow_one_eighth {x : ℝ} (hx : 1 ≤ x) :
     1 + Real.log x ≤ 9 * x ^ (1 / 8 : ℝ) := by
@@ -499,7 +417,9 @@ private lemma mul_rpow_seven_eighths_le {M η x : ℝ} (hM : 0 ≤ M) (hη : 0 <
     have hηp : η ^ (7 / 8 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hη _).ne'
     field_simp [hηp]
   rw [← hEq]
-  exact rpow_one_eighth_seven_eighths_le_add hA hB
+  have h := Real.geom_mean_le_arith_mean2_weighted (w₁ := 1 / 8) (w₂ := 7 / 8) (by norm_num)
+    (by norm_num) hA hB (by norm_num)
+  linarith only [h, hA, hB]
 
 /-- **Subpolynomial open-MPS reference bond bound with `(q, γ)`-independent exponent.**
 For fixed `K > 0`, `q ≥ 1`, `γ > 0`, polynomial envelopes `r ≤ C_r (L + 2)^{p_r}` and
@@ -690,25 +610,6 @@ theorem inv_dgStep3TargetCloseness_le_poly {γ C_δ δ : ℝ} {L p_δ : ℕ}
   · exact (show (2 : ℝ) ≤ C_d by dsimp only [C_d]; linarith only [hC4nn]).trans
       (le_mul_of_one_le_right (by linarith only [hCd1]) hpow1)
   · exact hbranch2.trans (mul_le_mul_of_nonneg_right (by linarith only []) (by positivity))
-
-/-- Elementary lower bound `2 ≤ ⌈4096 r (1 + log r + log D + log (1 / β))⌉₊` for `1 ≤ D`,
-`1 ≤ r`, and `0 < β ≤ 1`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1` and
-Theorem `t:unique`. -/
-theorem two_le_uniform_sample_size {D r : ℕ} {beta : ℝ}
-    (hD : 1 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1) :
-    2 ≤ Nat.ceil (4096 * (r : ℝ) *
-      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
-  set s := Nat.ceil (4096 * (r : ℝ) *
-    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
-  have h1r : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-  have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD)
-  have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1)
-  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hA : 1 ≤ 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
-    linarith only [h1r, h2r, h3r]
-  have hceil : 4096 * (r : ℝ) *
-      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
-  exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrR, hA, hceil])
 
 end SubpolynomialReferenceBound
 

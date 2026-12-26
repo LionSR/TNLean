@@ -1,0 +1,111 @@
+\section{The theorem in pictures}%
+\label{sec:asym_pictures}
+
+This section proves the theorem for two arbitrary tensors $B$ and $B'$. A picture is a formula, and the reason of
+each step stands beside it. The rest of the chapter gives the argument in full detail.
+
+\begin{tntensors}
+    \tndeclare{B,B'}{mps, gray}                               % arbitrary tensors
+    \tndeclare{C,C_1,C_s,C_t}{mps, blue, bond[blue,heavy]}    % diagonal blocks
+    \tndeclare{C',C_2}{mps, orange, bond[orange,heavy]}
+    \tndeclare{C_3}{mps, green, bond[green,heavy]}
+    \tndeclare{N}{mps, violet, left[blue,heavy], right[orange,heavy]}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}        % columns of the gauge transformation
+    \tndeclare{V'}{matrix, taper-right, orange, right[orange,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}          % rows of its inverse
+    \tndeclare{W'}{matrix, taper-left, orange, left[orange,heavy]}
+    \tndeclare{\mathbf C_s,\mathbf C_t,\mathbf C_s^{-1},\mathbf C_t^{-1}}
+        {mps, blue, bond[blue,heavy], physical[heavy]}                 % all words of bounded length
+    \tnvar{s,t}
+\end{tntensors}
+
+\textbf{Theorem.}
+Two tensors generate the same states if and only if they have the same irreducible blocks, up to order and gauge
+transformations. Blocks that are zero do not count.
+\begin{tnmath}
+    \begin{gather*}
+        \tn[trace]{ B & \cdots & B } = \tn[trace]{ B' & \cdots & B' } \qquad\text{for all } N\ge 1 \\[4pt]
+        \Longleftrightarrow \\
+        \tn{ B } \cong \begin{pmatrix} \tn{ C_1 } & * & * \\ & \tn{ C_2 } & * \\ & & \tn{ C_3 } \end{pmatrix} \qquad
+        \tn{ B' } \cong \begin{pmatrix} \tn{ C_2 } & * & * \\ & \tn{ C_3 } & * \\ & & \tn{ C_1 } \end{pmatrix}
+    \end{gather*}
+\end{tnmath}
+These are Theorem~\ref{thm:asym_arbitrary_ft} and Lemma~\ref{thm:asym_arbitrary_family_unique}.
+
+\subsection{An invariant subspace}
+
+If $B$ has an invariant subspace, a gauge transformation makes it block triangular. Its columns are $V$ and $V'$,
+and the rows of its inverse are $W$ and $W'$:
+\begin{tnmath}
+    \begin{gather}
+        \begin{pmatrix} \tn{ W & B & V } & \tn{ W & B & V' } \\ \tn{ W' & B & V } & \tn{ W' & B & V' } \end{pmatrix}
+        = \begin{pmatrix} \tn{ C } & \tn{ N } \\ 0 & \tn{ C' } \end{pmatrix} \label{block} \\
+        \begin{pmatrix} \tn{ W & V } & \tn{ W & V' } \\ \tn{ W' & V } & \tn{ W' & V' } \end{pmatrix}
+        = \begin{pmatrix} \tn{ - : blue, heavy } & 0 \\ 0 & \tn{ - : orange, heavy } \end{pmatrix} \label{dual} \\
+        \tn{ - } = \tn{ V & W } + \tn{ V' & W' } \label{one}
+    \end{gather}
+\end{tnmath}
+The columns $V$ span the invariant subspace, and the rows $W'$ vanish on it:
+\begin{tnmath}
+    \begin{align}
+        \tn{ B & V } &\by{\eqref{one}} \tn{ V & W & B & V } + \tn{ V' & W' & B & V } \by{\eqref{block}} \tn{ V & C } \label{V} \\
+        \tn{ W' & B } &\by{\eqref{one}} \tn{ W' & B & V & W } + \tn{ W' & B & V' & W' } \by{\eqref{block}} \tn{ C' & W' } \label{W}
+    \end{align}
+\end{tnmath}
+
+\subsection{From the tensor to its irreducible blocks}
+
+\begin{tnmath}
+    \begin{tnproof}
+        \tn[trace]{ B & \cdots & B }
+        \by{\eqref{one}} \tn[trace]{ B & \cdots & B & V & W } + \tn[trace]{ V' & W' & B & \cdots & B }
+        \by{\eqref{V}, \eqref{W}} \tn[trace]{ V & C & \cdots & C & W } + \tn[trace]{ V' & C' & \cdots & C' & W' }
+        \by{\eqref{dual}} \tn[trace]{ C & \cdots & C } + \tn[trace]{ C' & \cdots & C' }
+    \end{tnproof}
+\end{tnmath}
+Again for $C$ and $C'$, until all blocks are irreducible. Up to gauge transformations, the block $C_s$ occurs
+$m_s$ times in $B$ and $m'_s$ times in $B'$:
+\begin{tnmath}
+    \begin{align*}
+        \tn[trace]{ B & \cdots & B } &= \sum_s m_s \tn[trace]{ C_s & \cdots & C_s } \\
+        \tn[trace]{ B' & \cdots & B' } &= \sum_s m'_s \tn[trace]{ C_s & \cdots & C_s }
+    \end{align*}
+\end{tnmath}
+This is Lemma~\ref{prop:asym_compression_trace}.
+
+\subsection{From the states to the irreducible blocks}
+
+Let $\mathbf C_s$ be the list of all words in $C_s$ up to some length:
+\begin{tnmath}
+    \[ \tn{ \mathbf C_s } = \Bigl( \tn{ C_s } \,,\; \tn{ C_s & C_s } \,,\;\dots,\; \tn{ C_s & \cdots & C_s } \Bigr) \]
+\end{tnmath}
+The irreducible blocks $C_s$ are not zero, and no two of them are related by a gauge transformation. By the theorems of
+Burnside and Jacobson their words have an inverse (Lemma~\ref{thm:asym_uniq_density}); the states are equal.
+\begin{tnmath}
+    \begin{gather}
+        \tn{ \mathbf C_t \\ \mathbf C_s^{-1} } = \delta_{st}\; \tn{ ) : blue, heavy & ( : blue, heavy \\ & } \label{inverse} \\
+        \sum_s m_s \tn[trace]{ \mathbf C_s } = \sum_s m'_s \tn[trace]{ \mathbf C_s } \label{words}
+    \end{gather}
+\end{tnmath}
+Hence $m_t=m'_t$:
+\begin{tnmath}
+    \begin{tnproof}
+        m_t\; \tn{ - : blue, heavy }
+        \by{\eqref{inverse}} \sum_s m_s \tn{ \mathbf C_s : left=@x, right=@x \\ \mathbf C_t^{-1} }
+        \by{\eqref{words}}   \sum_s m'_s \tn{ \mathbf C_s : left=@x, right=@x \\ \mathbf C_t^{-1} }
+        \by{\eqref{inverse}} m'_t\; \tn{ - : blue, heavy }
+    \end{tnproof}
+\end{tnmath}
+
+\subsection{What the states do not see}
+
+\begin{tnmath}
+    \[
+        \begin{pmatrix} \tn{ C } & t\,\tn{ N } \\ 0 & \tn{ C' } \end{pmatrix}
+        = \begin{pmatrix} 1 & \\ & t^{-1} \end{pmatrix}
+        \begin{pmatrix} \tn{ C } & \tn{ N } \\ 0 & \tn{ C' } \end{pmatrix}
+        \begin{pmatrix} 1 & \\ & t \end{pmatrix}
+        \;\xrightarrow{\;t\to0\;}\; \begin{pmatrix} \tn{ C } & 0 \\ 0 & \tn{ C' } \end{pmatrix}
+    \]
+\end{tnmath}
+For every $t\neq0$ the states are the same, and so they are in the limit (Lemma~\ref{thm:asym_arbitrary_limit}).

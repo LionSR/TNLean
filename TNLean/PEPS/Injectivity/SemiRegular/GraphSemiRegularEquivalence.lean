@@ -6,13 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Minimal semi-regular states on finite graphs
@@ -70,14 +69,12 @@ open ManyBody (Edge)
 noncomputable section
 open scoped Matrix BigOperators
 namespace TNLean.PEPS
-universe v
-variable {V : Type*} [Fintype V] [LinearOrder V]
-variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
+universe v w
 variable {G I : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable [Fintype I] [DecidableEq I]
 
-/-- The actual weighted block graph state is related to the actual regular graph
-state by a product of physical isometries on their full bond-pair spaces.
+/-- One physical isometry on the full bond-pair space, chosen before the graph, relates the
+weighted block graph state to the regular graph state on every finite simple graph.
 Source: SCP10, Section 7, lines 2977–3019. -/
 theorem exists_isometric_graphSemiRegularBondMap
     (d : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
@@ -85,12 +82,13 @@ theorem exists_isometric_graphSemiRegularBondMap
     (hQ : Q.IsIsometry)
     (hreg : ∀ g, leftRegularMatrix G g =
       Q * multiplicityRestoredRepresentation d D g * Q.conjTranspose) :
-    let Ψ := graphBondRegrouping (Γ := Γ) (graphBondNetwork
-      (graphDressedAveragingSite (blockMatrixRepresentation d D) (blockFourthRootWeight d)))
     ∃ T : Matrix
         ((Σ i, Fin (d i) × Fin (d i)) × (Σ i, Fin (d i) × Fin (d i)))
         ((Σ i, Fin (d i)) × (Σ i, Fin (d i))) ℂ,
       T.IsIsometry ∧
+      ∀ {V : Type w} [Fintype V] [LinearOrder V] (Γ : SimpleGraph V) [DecidableRel Γ.Adj],
+      let Ψ := graphBondRegrouping (Γ := Γ) (graphBondNetwork
+        (graphDressedAveragingSite (blockMatrixRepresentation d D) (blockFourthRootWeight d)))
       let 𝒯 := physicalProductMap (Edge Γ) (bondCoordinateMatrix Q) ∘ₗ
         physicalProductMap (Edge Γ) T
       (𝒯 Ψ = graphBondRegrouping
@@ -98,10 +96,11 @@ theorem exists_isometric_graphSemiRegularBondMap
       ∀ ψ φ, star (𝒯 ψ) ⬝ᵥ 𝒯 φ = star ψ ⬝ᵥ φ := by
   classical
   let : ∀ i, Nonempty (Fin (d i)) := fun i => ⟨⟨0, hd i⟩⟩
-  obtain ⟨hsupport, hrestore⟩ := graphBondRegrouping_blockFourthRootWeight (Γ := Γ) d D hd
   obtain ⟨T, hT, hTE, _, _⟩ := exists_isIsometry_fullMultiplicityBondMap_extension
     (fun i => Fin (d i)) (fun i => Fin (d i))
   refine ⟨T, hT, ?_⟩
+  intro V _ _ Γ _
+  obtain ⟨hsupport, hrestore⟩ := graphBondRegrouping_blockFourthRootWeight (Γ := Γ) d D hd
   constructor
   · simp only [LinearMap.comp_apply]
     rw [physicalProductMap_eq_on_inclusion_range T
@@ -119,6 +118,7 @@ omit [Fintype I] [DecidableEq I] in
 /-- Every finite group determines a smallest semi-regular graph state and a
 physical bond isometry to the regular graph state. The same choices give
 multiplicity one, exact bond dimensions, universal minimality, and nonvanishing.
+All data are chosen before the graph.
 Source: SCP10, Section 7, lines 2947–3019. -/
 theorem exists_isometric_minimalSemiRegular_graphState :
     ∃ (K : ℕ) (d : Fin K → ℕ)
@@ -129,10 +129,6 @@ theorem exists_isometric_minimalSemiRegular_graphState :
         ((Σ i, Fin (d i)) × (Σ i, Fin (d i))) ℂ),
       let U := blockMatrixRepresentation d D
       let W := blockFourthRootWeight d
-      let Ψ := graphBondRegrouping (Γ := Γ)
-        (graphBondNetwork (graphDressedAveragingSite U W))
-      let 𝒯 := physicalProductMap (Edge Γ) (bondCoordinateMatrix Q) ∘ₗ
-        physicalProductMap (Edge Γ) T
       (∀ i, 0 < d i) ∧
       (∀ i g, D i g ∈ Matrix.unitaryGroup (Fin (d i)) ℂ) ∧
       (∀ i, Representation.IsIrreducible (Matrix.toLinAlgEquiv'.toMonoidHom.comp (D i))) ∧
@@ -147,9 +143,6 @@ theorem exists_isometric_minimalSemiRegular_graphState :
       (∀ g, leftRegularMatrix G g =
         Q * multiplicityRestoredRepresentation d D g * Q.conjTranspose) ∧
       T.IsIsometry ∧
-      (𝒯 Ψ = graphBondRegrouping
-        (graphBondNetwork (graphAveragingSite (leftRegularMatrix G)))) ∧
-      (∀ ψ φ, star (𝒯 ψ) ⬝ᵥ 𝒯 φ = star ψ ⬝ᵥ φ) ∧
       Fintype.card G = ∑ i, d i ^ 2 ∧
       Fintype.card (Σ i, Fin (d i)) = ∑ i, d i ∧
       (∑ i, d i) ≤ Fintype.card G ∧
@@ -157,23 +150,32 @@ theorem exists_isometric_minimalSemiRegular_graphState :
       ((∑ i, d i) < Fintype.card G ↔ ¬ IsMulCommutative G) ∧
       (∀ (Z : Type v) [AddCommGroup Z] [Module ℂ Z] [FiniteDimensional ℂ Z]
         (σ : Representation ℂ G Z), σ.IsSemiRegular →
-        (∑ i, d i) ≤ Module.finrank ℂ Z) ∧ Ψ ≠ 0 := by
+        (∑ i, d i) ≤ Module.finrank ℂ Z) ∧
+      ∀ {V : Type w} [Fintype V] [LinearOrder V] (Γ : SimpleGraph V) [DecidableRel Γ.Adj],
+      let Ψ := graphBondRegrouping (Γ := Γ)
+        (graphBondNetwork (graphDressedAveragingSite U W))
+      let 𝒯 := physicalProductMap (Edge Γ) (bondCoordinateMatrix Q) ∘ₗ
+        physicalProductMap (Edge Γ) T
+      (𝒯 Ψ = graphBondRegrouping
+        (graphBondNetwork (graphAveragingSite (leftRegularMatrix G)))) ∧
+      (∀ ψ φ, star (𝒯 ψ) ⬝ᵥ 𝒯 φ = star ψ ⬝ᵥ φ) ∧ Ψ ≠ 0 := by
   obtain ⟨K, d, D, Q, hd, hunit, hirr, hcross, hQ, hreg, hUunit, hSemi, hmult⟩ :=
     exists_minimalSemiRegular_leftRegular_matrix (G := G)
-  obtain ⟨T, hT, hstate, hoverlap⟩ :=
-    exists_isometric_graphSemiRegularBondMap (Γ := Γ) d D hd Q hQ hreg
+  obtain ⟨T, hT, hgraph⟩ := exists_isometric_graphSemiRegularBondMap.{w} d D hd Q hQ hreg
   have hdim := bondDimensions_of_regular_intertwiner d D hd Q hQ hreg
   have hstrict := sum_dimensions_lt_card_iff_not_isMulCommutative_of_regular_intertwiner
     d D hd hirr Q hQ hreg
   refine ⟨K, d, D, Q, T, hd, hunit, hirr, hcross, hUunit, hSemi, hmult,
-    hQ, hreg, hT, hstate, hoverlap, hdim.1, hdim.2.1, hdim.2.2.1, hdim.2.2.2, hstrict, ?_, ?_⟩
+    hQ, hreg, hT, hdim.1, hdim.2.1, hdim.2.2.1, hdim.2.2.2, hstrict, ?_, ?_⟩
   · intro Z _ _ _ σ hσ
     simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_sigma,
       Fintype.card_fin] using finrank_blockMatrixRepresentation_le_of_isSemiRegular
         d D hirr (fun i j h => by
           by_contra hne
           exact hcross i j hne h) σ hσ
-  · intro hzero
+  · intro V _ _ Γ _
+    obtain ⟨hstate, hoverlap⟩ := hgraph Γ
+    refine ⟨hstate, hoverlap, fun hzero => ?_⟩
     have hn := graphBondNetwork_regularAveragingSite_ne_zero (Γ := Γ) (G := G)
     have h := hstate
     rw [hzero, map_zero] at h
@@ -295,8 +297,8 @@ theorem exists_isometric_minimalSemiRegular_graphInsertedStates :
           (graphAveragingSite (leftRegularMatrix G)))) ∧
       ∀ ψ φ, star (𝒯 ψ) ⬝ᵥ 𝒯 φ = star ψ ⬝ᵥ φ := by
   obtain ⟨K, d, D, Q, _, hd, _, _, _, hU, hSemi, hmult, hQ, hreg,
-      _, _, _, _, _, _, _, _, hmin, _⟩ :=
-    exists_isometric_minimalSemiRegular_graphState (Γ := Γ) (G := G)
+      _, _, _, _, _, _, hmin, _⟩ :=
+    exists_isometric_minimalSemiRegular_graphState.{v, 0} (G := G)
   obtain ⟨T, hT, hstate, hoverlap⟩ :=
     exists_isometric_graphInsertedSemiRegularBondMap (Γ := Γ) d D hd Q hQ hreg
   exact ⟨K, d, D, Q, T, hU, hSemi, hmult, hmin, hT, hstate, hoverlap⟩

@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
 
 /-!
 # Fusion `F`-symbols and synthesis `F`-move
@@ -74,16 +75,7 @@ theorem satisfiesFusionSynthesisFMove_of_isNormal_separated {r d : ℕ} {χ : Fi
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) :
     SatisfiesFusionSynthesisFMove WF (fusionFMatrix VF WF) := by
   classical
-  let hspec := (exists_blockOp_isMPOBlockLeftInverse O hO hχ hneO).choose_spec
-  let hFblock (a b : Fin r) : IsBiorthogonalDecomposition
-      (mulTensor ((O a).blockOp _) ((O b).blockOp _))
-      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ (O q.1).blockOp _)
-      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2) :=
-    (hF a b).ofWords (fun I ↦ List.ofFn fun k ↦ (I.1 k, I.2 k))
-      (fun _ ↦ mt List.ofFn_eq_nil_iff.1 hspec.1.ne')
-      (fun I ↦ by rw [← MPOTensor.blockOp_mulTensor]; rfl) (fun _ _ ↦ rfl)
-  let Fus := CompleteZipperFusionFamily.ofBiorthogonal hχ hspec.2.1 VF WF
-    hFblock hspec.2.2.choose hspec.2.2.choose_spec
+  let Fus := CompleteZipperFusionFamily.ofBiorthogonalBlocked hO hχ hneO VF WF hF
   intro a b c e f μ ν xa xb xc z
   have hS :
       Fus.leftTripleSynthesis a b c e *
@@ -98,10 +90,9 @@ theorem satisfiesFusionSynthesisFMove_of_isNormal_separated {r d : ℕ} {χ : Fi
   rw [Matrix.mul_apply, Fintype.sum_prod_type] at hentry
   have hFval : ∀ q : FusionLeftMultiplicity Nf a b c e,
       Fus.inversePrintedFMatrix a b c e q ⟨f, μ, ν⟩ =
-        fusionFMatrix VF WF a b c e q ⟨f, μ, ν⟩ := fun q ↦
-    ofBiorthogonal_inversePrintedFMatrix_eq_fusionFMatrix VF WF hχ hspec.2.1
-      hFblock hspec.2.2.choose hspec.2.2.choose_spec
-      a b c e q ⟨f, μ, ν⟩
+        fusionFMatrix VF WF a b c e q ⟨f, μ, ν⟩ := fun q ↦ by
+    rw [Fus.inversePrintedFMatrix_eq_inv_dim_mul_trace]
+    rfl
   have hL :
       (∑ q : Fus.LeftTripleMultiplicity a b c e, ∑ z' : Fin (Fus.bondDim e),
         Fus.leftTripleSynthesis a b c e ((xa, xb), xc) (q, z') *
@@ -119,6 +110,29 @@ theorem satisfiesFusionSynthesisFMove_of_isNormal_separated {r d : ℕ} {χ : Fi
       Finset.sum_congr rfl fun χ' _ ↦ ?_
     rw [hFval ⟨v, η, χ'⟩]; rfl
   exact hL.symm.trans hentry
+
+/-- **The `F`-symbols of exact fusion maps are invertible.** For fixed outer labels, the matrix
+from right-associated to left-associated multiplicities has a two-sided inverse.
+Source: GLM23, `arXiv:2203.12563v3`, `Fsymbolsdef`; arXiv:1511.08090, `Fmove` (lines 248–277). -/
+theorem exists_fusionFMatrix_inverse_of_isNormal_separated {r d : ℕ} {χ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
+    (hO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
+    (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
+    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
+      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) (a b c e : Fin r) :
+    ∃ G : Matrix (FusionRightMultiplicity Nf a b c e) (FusionLeftMultiplicity Nf a b c e) ℂ,
+      fusionFMatrix VF WF a b c e * G = 1 ∧ G * fusionFMatrix VF WF a b c e = 1 := by
+  let Fus := CompleteZipperFusionFamily.ofBiorthogonalBlocked hO hχ hneO VF WF hF
+  have hval : Fus.inversePrintedFMatrix a b c e = fusionFMatrix VF WF a b c e := by
+    ext q p
+    rw [Fus.inversePrintedFMatrix_eq_inv_dim_mul_trace]
+    rfl
+  exact ⟨Fus.printedFMatrix a b c e,
+    hval ▸ Fus.inversePrintedFMatrix_mul_printedFMatrix a b c e,
+    hval ▸ Fus.printedFMatrix_mul_inversePrintedFMatrix a b c e⟩
 
 end FusionFSymbolDefs
 

@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.PUnit
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.GroupTheory.GroupAction.Quotient
-public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Arbitrary-boundary group-cocycle coset matrix product states and action tensors
@@ -92,10 +91,9 @@ theorem mulTensor_boundaryTensor (g h : G) (i j : Fin (n * n)) :
   simp only [mulTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, Matrix.mul_apply, fusionW, Matrix.of_apply, pairLabel,
     EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, ite_mul, zero_mul]
-  rw [Finset.sum_eq_single (finProdFinEquiv (siteShift e h b, siteShift e h d))
-      (fun r _ hr ↦ by rw [boundaryTensor_apply e ω h, ite_eq_right fun hh ↦ hr hh.2, mul_zero])
-      (by simp),
-    Finset.sum_eq_single b (fun r _ hr ↦ by rw [ite_eq_right fun hh ↦ hr hh.2.symm]) (by simp)]
+  rw [Fintype.sum_eq_single (finProdFinEquiv (siteShift e h b, siteShift e h d))
+      (fun r hr ↦ by rw [boundaryTensor_apply e ω h, ite_eq_right fun hh ↦ hr hh.2, mul_zero]),
+    Fintype.sum_eq_single b (fun r hr ↦ by rw [ite_eq_right fun hh ↦ hr hh.2.symm])]
   simp only [and_true]
   by_cases ha : a = siteShift e h b
   · subst ha; by_cases hc : c = siteShift e h d
@@ -233,18 +231,15 @@ theorem cosetMPSTensor_inv_apply (x : X) (k l : G) :
   simp [cosetMPSTensor_apply]
 
 /-- Every block `cosetMPSTensor e L x` is injective. -/
-theorem isInjective_cosetMPSTensor (x : X) : Kraus.IsInjective (cosetMPSTensor e L x) := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun k l ↦ ?_
-  let u := twoCochainEquiv.symm L ((e.symm k)⁻¹ • x) (e.symm l) ((e.symm l)⁻¹ * e.symm k)
-  rw [show Matrix.single k l (1 : ℂ) =
-      (u : ℂ) • cosetMPSTensor e L x (finProdFinEquiv (k, l)) by
-    ext a b
-    simp only [Matrix.smul_apply, cosetMPSTensor_apply, Matrix.single_apply, smul_eq_mul,
-      EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-    by_cases h : k = a ∧ l = b
-    · rcases h with ⟨rfl, rfl⟩; simp [u]
-    · simp [h]]
-  exact Submodule.smul_mem _ (u : ℂ) (Submodule.subset_span ⟨finProdFinEquiv (k, l), rfl⟩)
+theorem isInjective_cosetMPSTensor (x : X) : Kraus.IsInjective (cosetMPSTensor e L x) :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun k l ↦
+    ⟨finProdFinEquiv (k, l),
+      ((twoCochainEquiv.symm L ((e.symm k)⁻¹ • x) (e.symm l) ((e.symm l)⁻¹ * e.symm k))⁻¹ : ℂˣ),
+      Units.ne_zero _, by
+        ext a b
+        by_cases h : k = a ∧ l = b
+        · rcases h with ⟨rfl, rfl⟩; simp [cosetMPSTensor_apply]
+        · simp [cosetMPSTensor_apply, h]⟩
 
 /-- Every block `cosetMPSTensor e L x` is normal. -/
 theorem isNormal_cosetMPSTensor (x : X) : Kraus.IsNormal (cosetMPSTensor e L x) :=
@@ -354,9 +349,8 @@ theorem actTensor_boundaryTensor_cosetMPSTensor (g : G) (x : X) (p : Fin (n * n)
   rw [mul_cosetActionV_apply, cosetActionW_mul_apply]
   simp only [actTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply]
-  rw [Finset.sum_eq_single (finProdFinEquiv (k₁, l₁))
-    (fun q _ hq ↦ by rw [boundaryTensor_apply, ite_eq_right fun hh ↦ hq hh.1, zero_mul])
-    (by simp)]
+  rw [Fintype.sum_eq_single (finProdFinEquiv (k₁, l₁))
+    (fun q hq ↦ by rw [boundaryTensor_apply, ite_eq_right fun hh ↦ hq hh.1, zero_mul])]
   by_cases hk : k₁ = k₂
   · by_cases hl : l₁ = l₂
     · subst hk hl
@@ -465,12 +459,11 @@ theorem mpo_boundaryTensor_one_mulVec_cosetMPSTensor {ω : G × G × G → ℂˣ
     (N : ℕ) [NeZero N] :
     mpo (boundaryTensor e ω 1) N *ᵥ (fun τ ↦ MPTensor.mpv (cosetMPSTensor e L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
-  funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
-    ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by simp [Ne.symm hτ]) (by simp)]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · simp [h]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  funext σ
+  rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · rfl
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
 
 /-- **Exact action-tree proportionality**: `actV = (L^x_{g,h})⁻¹ • fuseV`. -/
 theorem cosetBlockActionData_actV {ω : G × G × G → ℂˣ}
@@ -516,9 +509,7 @@ section SubgroupSpecialization
 theorem exists_d₂₃_eq_constCochain_quotient {ω : G × G × G → ℂˣ}
     (hω : groupCohomology.IsMulCocycle₃ ω) (H : Subgroup G)
     (htriv : groupCohomology.IsMulCoboundary₃
-      (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)))
-    (ψ : ScalarCocycle (MulAction.stabilizer G ((1 : G) : G ⧸ H)))
-    (hψ : groupCohomology.IsMulCocycle₂ ψ) :
+      (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype))) :
     ∃ L : G × G → representation G (G ⧸ H) ℂˣ,
       groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
         constCochain (G := G) (X := G ⧸ H) ω := by
@@ -527,8 +518,9 @@ theorem exists_d₂₃_eq_constCochain_quotient {ω : G × G × G → ℂˣ}
     (SetLike.ext_iff.mp (MulAction.stabilizer_quotient H) (a : G)).mp a.property
   let K : StabilizerRepresentatives G (G ⧸ H) ((1 : G) : G ⧸ H) :=
     StabilizerRepresentatives.ofPretransitive ((1 : G) : G ⧸ H)
-  exact ⟨_, K.gauge_reconstructedLSymbol_d₂₃ hω β
-    (fun a b c ↦ hβ ⟨a, hstab a⟩ ⟨b, hstab b⟩ ⟨c, hstab c⟩) hψ⟩
+  exact ⟨_, K.gauge_reconstructedLSymbol_d₂₃ (ψ := 1) hω β
+    (fun a b c ↦ hβ ⟨a, hstab a⟩ ⟨b, hstab b⟩ ⟨c, hstab c⟩)
+    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)⟩
 
 /-- Every element of `H` fixes the identity-coset block `((1 : G) : G ⧸ H)` under `O_h`. -/
 theorem carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one {ω : G × G × G → ℂˣ}
@@ -559,8 +551,7 @@ theorem exists_cosetMPS_of_isMulCoboundary₃_comap {ω : G × G × G → ℂˣ}
       (∀ h ∈ H, CarriesMPV (boundaryTensor e ω h)
         (cosetMPSTensor e L ((1 : G) : G ⧸ H)) (cosetMPSTensor e L ((1 : G) : G ⧸ H))) ∧
       (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = -L := by
-  obtain ⟨L, hL⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv 1
-    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)
+  obtain ⟨L, hL⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv
   exact ⟨L, hL, isInjective_cosetMPSTensor e L, carriesMPV_boundaryTensor_cosetMPSTensor e hL,
     fun _ hh ↦ carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one e hL hh,
     cosetBlockActionData_lSymbol e hω hL⟩
@@ -633,6 +624,19 @@ theorem mpv_printedCosetMPSTensor_halfSiteConfig {N : ℕ} [NeZero N] (x : X) (b
 
 end Explicit
 
+/-- `Γ† Γ |ψ_x^{printed}⟩ = |ψ_x⟩` for every `G`-set `X` and every `N > 0`. -/
+private theorem halfSiteEmbedding_mulVec_printedCosetMPSTensor
+    (L : G × G → representation G X ℂˣ) (x : X) (N : ℕ) [NeZero N] :
+    (halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) *ᵥ
+        (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
+      fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
+  funext σ
+  rw [halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · obtain ⟨b, rfl⟩ := h
+    exact mpv_printedCosetMPSTensor_halfSiteConfig e eX L x b
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
+
 /-- **Projection onto the range of `O_e`**: `O_e |ψ_x^{printed}⟩ = |ψ_x⟩` for every normalized
 `ω`, every `G`-set `X`, and every `N > 0`. -/
 theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G → ℂˣ}
@@ -641,18 +645,11 @@ theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G �
     mpo (boundaryTensor e ω 1) N *ᵥ
         (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
-  funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
-    ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by simp [Ne.symm hτ]) (by simp)]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · rcases h with ⟨b, rfl⟩
-    rw [ite_eq_left ⟨rfl, ⟨b, rfl⟩⟩, mpv_printedCosetMPSTensor_halfSiteConfig]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mulVec_printedCosetMPSTensor]
 
 /-- **Action of `O_g` on the printed state**: `O_g |ψ_x^{printed}⟩ = |ψ_{g • x}⟩` for every
-normalized three-cocycle `ω`, compatible `L`, and `N > 0`. -/
+`ω`, compatible `L`, and `N > 0`. -/
 theorem mpo_boundaryTensor_mulVec_printedCosetMPSTensor {ω : G × G × G → ℂˣ}
-    (hω : groupCohomology.IsMulCocycle₃ ω) (hn : ScalarCohomology.IsNormalized₃ ω)
     {L : G × G → representation G X ℂˣ}
     (hL : groupCohomology.d₂₃ (representation G X ℂˣ) L = constCochain (G := G) (X := X) ω)
     (g : G) (x : X) (N : ℕ) [NeZero N] :
@@ -660,9 +657,10 @@ theorem mpo_boundaryTensor_mulVec_printedCosetMPSTensor {ω : G × G × G → �
         (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L (g • x)) σ := by
   rw [show mpo (boundaryTensor e ω g) N =
-      mpo (boundaryTensor e ω g) N * mpo (boundaryTensor e ω 1) N by
-      rw [mpo_boundaryTensor_mul e hω, mul_one],
-    ← Matrix.mulVec_mulVec, mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor e eX hn L x N]
+      mpo (boundaryTensor e ω g) N * (halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) by
+      rw [mpo_boundaryTensor, Matrix.mul_assoc _ _ (_ * _), ← Matrix.mul_assoc _ᴴ,
+        conjTranspose_halfSiteEmbedding_mul, Matrix.one_mul],
+    ← Matrix.mulVec_mulVec, halfSiteEmbedding_mulVec_printedCosetMPSTensor]
   exact carriesMPV_boundaryTensor_cosetMPSTensor e hL g x N (NeZero.pos N)
 
 end PrintedCosetMPS

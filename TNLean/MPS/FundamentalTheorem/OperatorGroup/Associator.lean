@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 public import TNLean.MPS.Operator.ReductionComposition
-public import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The anomaly three-cocycle of a group of matrix product operators
@@ -410,15 +415,7 @@ theorem isMulCocycle₃_omega (hF : F.IsNormalRepresentation) :
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (mulTensorAssocMatrix _ _ _),
       mulTensorAssocMatrix_mul_invMatrix, Matrix.one_mul, kronId_mul,
       mulTensorAssocMatrix_mul_invMatrix, kronId_one]
-  have hQP : (mulTensorAssocInvMatrix (F.bondDim g) (F.bondDim h * F.bondDim k) (F.bondDim l) *
-        kronId (mulTensorAssocInvMatrix (F.bondDim g) (F.bondDim h) (F.bondDim k))
-          (F.bondDim l)) *
-      (kronId (mulTensorAssocMatrix (F.bondDim g) (F.bondDim h) (F.bondDim k))
-        (F.bondDim l) *
-        mulTensorAssocMatrix (F.bondDim g) (F.bondDim h * F.bondDim k) (F.bondDim l)) = 1 := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (kronId _ _), kronId_mul,
-      mulTensorAssocInvMatrix_mul_matrix, kronId_one, Matrix.one_mul,
-      mulTensorAssocInvMatrix_mul_matrix]
+  have hQP := (Matrix.mul_eq_one_comm_of_card_eq _ _ _ (by simp [mul_assoc])).mp hPQ
   have h3 := (((isAssociator_omega (fd := fd) hF h k l).mulTensor_idKron
     (F.tensor g)).mul_left (fd.V g (h * k * l))).of_intertwine hPQ hQP (fun i ↦ by
       change mulTensor (mulTensor (mulTensor (F.tensor g) (F.tensor h)) (F.tensor k))

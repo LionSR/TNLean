@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
+import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 
 /-!
 # A simple-biCF counterexample to the CPSV16 blocking channels
@@ -110,14 +110,9 @@ lines 851--893 and 1821--1825. -/
 theorem ambient_blockTwo_not_isRFPViaTS
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
-    ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) := by
-  intro hRFP
-  obtain ⟨_S, T, _hS, hT, _hSclose, hTclose⟩ := hRFP
-  apply not_exists_ambient_two_to_four_site_map mu B hmu hGauge
-  refine ⟨refinementMapInChainCoordinates T,
-    refinementMapInChainCoordinates_isChannel hT, fun X ↦ ?_⟩
-  exact refinementMapInChainCoordinates_physCloseN
-    (ambient mu B hmu) T hTclose X
+    ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) :=
+  fun hRFP ↦ not_exists_ambient_two_to_four_site_map mu B hmu hGauge
+    hRFP.exists_isChannel_two_to_four
 
 /-- **False source result:** CPSV16 Proposition `prop2to5` is false under its
 complete standing hypotheses, and the same witness refutes the blocked

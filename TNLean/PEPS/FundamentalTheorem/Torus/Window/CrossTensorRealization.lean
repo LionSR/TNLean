@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!
 # Physical realization of staircase bond insertions
@@ -127,10 +127,10 @@ theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
 end InsertLinearity
 
 section CastIdentity
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_add
     {R S : Finset (TorusVertex width height)} (h : R = S)
     (O P : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -139,7 +139,7 @@ private theorem regionPhysicalOperationCongr_add
   cases h
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem regionPhysicalOperationCongr_smul
     {R S : Finset (TorusVertex width height)} (h : R = S) (c : ℂ)
     (O : Module.End ℂ (RegionPhysicalConfig (V := TorusVertex width height) (d := d) R → ℂ)) :
@@ -150,7 +150,7 @@ private theorem regionPhysicalOperationCongr_smul
 end CastIdentity
 
 section StaircaseAlgebra
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -228,13 +228,13 @@ theorem leftEnd_regionInsertOfPhysicalOp_eq_bondInserted
         ((a : ZMod width), (b : ZMod height)) L K)))
       (Fin (A.bondDim (horizontalStaircaseReferenceEdge
         ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
-    (hO : ∀ eta : HorizontalStaircaseLeftExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height)),
+    (hO : ∀ eta : AwayBoundaryConfig A
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+        ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩,
       IsO1VirtualOperation
         (fun k => regionBlockedWeight (G := torusGraph width height) A
           (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-          ((horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm
-            (k, eta))) O M) :
+          ((regionBoundaryConfigSplitAt A _ _).symm (k, eta))) O M) :
     regionInsertOfPhysicalOp (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) O =
     bondInsertedRegionInsert (G := torusGraph width height) A
@@ -242,19 +242,11 @@ theorem leftEnd_regionInsertOfPhysicalOp_eq_bondInserted
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge
         A hL hK ha0 haw hbh⟩ M := by
   funext ν
-  let E := horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh
   let F := regionBoundaryConfigSplitAt (G := torusGraph width height) A
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩
-  have h := (hO (E ν).2) (E ν).1
-  have hconfig (i) : E.symm (i, (E ν).2) = F.symm (i, (F ν).2) := by
-    simp only [E, F, horizontalStaircaseLeftWindowBoundaryConfigEquiv,
-      regionBoundaryConfigSplitAt, Equiv.symm_trans_apply, Equiv.trans_apply,
-      Equiv.prodCongr_symm, Equiv.prodCongr_apply, Equiv.refl_symm,
-      Equiv.refl_apply, Prod.map_apply, Prod.map_snd, Equiv.symm_apply_apply]
-  simp only [E, Prod.mk.eta, Equiv.symm_apply_apply] at h
-  dsimp only [E] at hconfig
-  simp_rw [hconfig] at h
+  have h := (hO (F ν).2) (F ν).1
+  simp only [F, Prod.mk.eta, Equiv.symm_apply_apply] at h
   change O (regionBlockedWeight (G := torusGraph width height) A
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) ν) =
     ∑ i, M i (F ν).1 • regionBlockedWeight (G := torusGraph width height) A

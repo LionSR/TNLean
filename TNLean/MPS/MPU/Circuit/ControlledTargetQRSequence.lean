@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRColumn
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive pivoted QR sweep
@@ -282,8 +283,8 @@ end MPUCircuit
 
 namespace MPUCircuit.ArctanCircuit
 
-open Std.Sat
-open scoped Std.Sat.AIG
+open Std.Internal.Sat
+open scoped Std.Internal.Sat.AIG
 
 variable {α : Type} [Hashable α] [DecidableEq α] {q w : ℕ}
 

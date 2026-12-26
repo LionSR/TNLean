@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Topology.KroneckerLocalSection
-public import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import QICLean.Analysis.Topology.KroneckerLocalSection
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # A continuous choice of standard form along a path
@@ -109,7 +114,6 @@ theorem IsMPU.exists_standardForm_fixed_gateDims_of_path
     intro p
     obtain ⟨E, hE, V, hV, hsimple, -, hsame, ⟨S⟩⟩ :=
       ((hMPU p).blockOp_pow_four_isMPUSimple).exists_reduced_twoSiteStandardFormData
-    have : NeZero E := ⟨hE.ne'⟩
     have hind : I = hV.index := by
       change (hMPU 0).index = hV.index
       rw [IsMPU.index_const_of_continuous hU hMPU 0 p, ← (hMPU p).index_blockOp (D ^ 4) hk]

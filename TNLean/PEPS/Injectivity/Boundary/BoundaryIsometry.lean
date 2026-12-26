@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Vec
-public import Mathlib.Algebra.Star.StarProjection
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Physical realization of a regular boundary state
@@ -187,7 +185,7 @@ theorem trace_physicalRegularBoundaryProjector (n : ℕ)
 
 omit [Fintype α] [DecidableEq α] in
 /-- The transported boundary density is positive semidefinite. -/
-theorem physicalRegularBoundaryDensity_posSemidef (n : ℕ) [Finite α]
+theorem physicalRegularBoundaryDensity_posSemidef (n : ℕ)
     (A : Matrix α (Fin (n + 1) → G) ℂ) : (physicalRegularBoundaryDensity n A).PosSemidef := by
   have h := PosSemidef.mul_mul_conjTranspose_same
     (posSemidef_self_mul_conjTranspose (regularBoundarySchmidtMatrix (G := G) n)) A

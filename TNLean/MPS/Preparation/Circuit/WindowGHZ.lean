@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-public import QICLean.ManyBody.Sites.ConfigurationMap
 public import QICLean.Circuit.Model.Measurement
-public import QICLean.Circuit.Protocol.Teleportation.Hop
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
+import QICLean.Circuit.Protocol.Teleportation.Hop
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # A GHZ-type state on the registers with measurements, in depth `O(L)`
@@ -190,7 +188,6 @@ theorem exists_blockShiftUnitary (hr₁ : 1 ≤ r₁) :
       IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) Y ∧
         ∀ v, Y *ᵥ v = v ∘ blockShift r₁ q := by
   classical
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨K₀, hK₀⟩ : ∃ K₀, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
       X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) K₀ X :=
@@ -331,6 +328,35 @@ private theorem layerA_of_forall_ne (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + 
   · push Not at hw
     exact layerCfg_apply_of_forall_ne _ hw
 
+/-- Both controlled shifts leave the sites outside the ancillas unchanged. -/
+private theorem shiftLayers_of_forall_ne (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
+    (z : Cfg d N) {i : Fin N} (hi : ∀ k j, ancillaSite hN hr k j ≠ i) :
+    layerCfg (pairSite hN hr) (fun _ => copyShift r₁)
+      (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) z) i = z i := by
+  rw [layerA_of_forall_ne hN hr _ hi, layerB_of_forall_ne hN hr _ hi]
+
+/-- Both controlled shifts add to an ancilla the difference of the two adjacent registers. -/
+private theorem shiftLayers_ancillaSite (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
+    (z : Cfg d N) (k : Fin M) (j : Fin r₁) :
+    layerCfg (pairSite hN hr) (fun _ => copyShift r₁)
+      (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) z) (ancillaSite hN hr k j) =
+      z (ancillaSite hN hr k j) + z (registerSite hN hr (finRotate M k) j) -
+        z (registerSite hN hr k j) := by
+  rw [layerA_ancillaSite, layerB_ancillaSite,
+    layerB_of_forall_ne hN hr _ fun k' j' h => registerSite_ne_ancillaSite hN hr k k' j j' h.symm]
+
+omit [NeZero d] in
+/-- The sites outside the registers are the ancillas and the remaining sites. -/
+private theorem forall_ne_registerSite_iff (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
+    {p : Fin N → Prop} :
+    (∀ i, (∀ k j, registerSite hN hr k j ≠ i) → p i) ↔ (∀ k j, p (ancillaSite hN hr k j)) ∧
+      ∀ i, (∀ k j, registerSite hN hr k j ≠ i) → (∀ k j, ancillaSite hN hr k j ≠ i) → p i := by
+  refine ⟨fun h => ⟨fun k j => h _ fun k' j' => registerSite_ne_ancillaSite hN hr k' k j' j,
+    fun i hi _ => h i hi⟩, fun ⟨h, h'⟩ i hi => ?_⟩
+  by_cases ha : ∃ k j, ancillaSite hN hr k j = i
+  · obtain ⟨k, j, rfl⟩ := ha; exact h k j
+  · push Not at ha; exact h' i hi ha
+
 /-- The partial sums `p_k = m₀ + ⋯ + m_{k-1}` of a family indexed by the blocks. -/
 private def partialSum {G : Type*} [AddCommMonoid G] (m : Fin M → G) (k : Fin M) : G :=
   Fin.partialSum m k.castSucc
@@ -469,9 +495,8 @@ theorem windowGHZDifference_eq_mulVec [NeZero M]
         (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) y)) ∘ e₀ = y ∘ e₀ :=
       fun y => funext fun j => by
         simp only [Function.comp_apply, he₀def]
-        have hne : ∀ k j', ancillaSite hN hr k j' ≠ registerSite hN hr 0 j := fun k j' h =>
+        exact shiftLayers_of_forall_ne hN hr y fun k j' h =>
           registerSite_ne_ancillaSite hN hr 0 k j j' h.symm
-        rw [layerA_of_forall_ne hN hr _ hne, layerB_of_forall_ne hN hr _ hne]
     rw [hreg0, hS]
     congr 1
     rw [← productVector_registers hN hr]
@@ -565,93 +590,24 @@ theorem exists_windowGHZCorrectionRound [NeZero M]
     · intro h s hs
       obtain ⟨⟨k, i⟩, -, rfl⟩ := Finset.mem_image.1 hs
       rw [hza, h, zero_add]
-  -- The value of the layers at the sites.
-  have hy : ∀ i, (∀ k j, registerSite hN hr k j ≠ i) →
-      (layerCfg (pairSite hN hr) (fun _ => copyShift r₁)
-        (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) z) i = 0 ↔
-      ((∃ k j, ancillaSite hN hr k j = i) ∧ ∀ k j, ancillaSite hN hr k j = i →
-        z (ancillaSite hN hr k j) + z (registerSite hN hr (finRotate M k) j) -
-          z (registerSite hN hr k j) = 0) ∨
-      ((∀ k j, ancillaSite hN hr k j ≠ i) ∧ z i = 0)) := by
-    intro i hi
-    by_cases ha : ∃ k j, ancillaSite hN hr k j = i
-    · obtain ⟨k, j, rfl⟩ := ha
-      have hne : ∀ k' j', ancillaSite hN hr k' j' ≠ registerSite hN hr k j := fun k' j' h =>
-        registerSite_ne_ancillaSite hN hr k k' j j' h.symm
-      rw [layerA_ancillaSite, layerB_ancillaSite, layerB_of_forall_ne hN hr _ hne]
-      constructor
-      · intro h
-        refine Or.inl ⟨⟨k, j, rfl⟩, fun k' j' hk' => ?_⟩
-        obtain ⟨rfl, rfl⟩ := (ancillaSite_inj hN hr).1 hk'
-        exact h
-      · rintro (⟨-, h⟩ | ⟨h, -⟩)
-        · exact h k j rfl
-        · exact absurd rfl (h k j)
-    · push Not at ha
-      rw [layerA_of_forall_ne hN hr _ ha, layerB_of_forall_ne hN hr _ ha]
-      constructor
-      · exact fun h => Or.inr ⟨ha, h⟩
-      · rintro (⟨⟨k, j, hk⟩, -⟩ | ⟨-, h⟩)
-        · exact absurd hk (ha k j)
-        · exact h
-  -- Put together.
+  -- Together with the ancilla conditions, the outcomes sum to zero and the registers agree.
   have hcond : ((∀ i (hi : i ∈ Sm), z i = m ⟨i, hi⟩) ∧ ∀ i, (∀ k j, registerSite hN hr k j ≠ i) →
       layerCfg (pairSite hN hr) (fun _ => copyShift r₁)
         (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) z) i = 0) ↔
       ∑ k, mv m k = 0 ∧ ((∀ k, x ∘ registerSite hN hr k = x ∘ registerSite hN hr 0) ∧
         ∀ i, (∀ k j, registerSite hN hr k j ≠ i) → x i = 0) := by
-    have hcyc := forall_cyclic_eq_zero_iff (fun k => x ∘ registerSite hN hr k) (mv m)
-    rw [hmeas]
-    constructor
-    · rintro ⟨hx, h⟩
-      have hk : ∀ k, mv m k + (x ∘ registerSite hN hr (finRotate M k) -
-          partialSum (mv m) (finRotate M k)) - (x ∘ registerSite hN hr k -
-          partialSum (mv m) k) = 0 := fun k => funext fun j => by
-        have := (hy _ fun k' j' h => registerSite_ne_ancillaSite hN hr k' k j' j h).1
-          (h _ fun k' j' h => registerSite_ne_ancillaSite hN hr k' k j' j h)
-        rcases this with ⟨-, h'⟩ | ⟨h', -⟩
-        · have := h' k j rfl
-          rw [hza, hzr, hzr, hx, zero_add] at this
-          simp only [Pi.sub_apply, Pi.add_apply, Function.comp_apply, Pi.zero_apply]
-          rw [← this]
-        · exact absurd rfl (h' k j)
-      obtain ⟨hsum, hconst⟩ := hcyc.1 hk
-      refine ⟨hsum, hconst, fun i hi => ?_⟩
-      by_cases ha : ∃ k j, ancillaSite hN hr k j = i
-      · obtain ⟨k, j, rfl⟩ := ha; exact hx k j
-      · push Not at ha
-        rcases (hy i hi).1 (h i hi) with ⟨⟨k, j, hk⟩, -⟩ | ⟨-, h'⟩
-        · exact absurd hk (ha k j)
-        · rwa [hzo i hi ha] at h'
-    · rintro ⟨hsum, hconst, hx⟩
-      have hx' : ∀ k j, x (ancillaSite hN hr k j) = 0 := fun k j =>
-        hx _ fun k' j' h => registerSite_ne_ancillaSite hN hr k' k j' j h
-      refine ⟨hx', fun i hi => (hy i hi).2 ?_⟩
-      by_cases ha : ∃ k j, ancillaSite hN hr k j = i
-      · refine Or.inl ⟨ha, fun k j _ => ?_⟩
-        have := congrFun (hcyc.2 ⟨hsum, hconst⟩ k) j
-        rw [hza, hzr, hzr, hx' k j, zero_add]
-        simp only [Pi.sub_apply, Pi.add_apply, Function.comp_apply, Pi.zero_apply] at this
-        rw [← this]
-      · push Not at ha
-        exact Or.inr ⟨ha, by rw [hzo i hi ha]; exact hx i hi⟩
-  by_cases hall : (∀ i (hi : i ∈ Sm), z i = m ⟨i, hi⟩) ∧ ∀ i, (∀ k j, registerSite hN hr k j ≠ i) →
-      layerCfg (pairSite hN hr) (fun _ => copyShift r₁)
-        (layerCfg (blockSite hN) (fun k => blockShift r₁ (ℓ k)) z) i = 0
-  · obtain ⟨hsum, hghz⟩ := hcond.1 hall
-    rw [ite_eq_left hall.1, ite_eq_left hall.2, ite_eq_left hsum, ite_eq_left hghz, mul_one,
-      one_mul]
-  · have hn : ¬(∑ k, mv m k = 0 ∧ ((∀ k, x ∘ registerSite hN hr k = x ∘ registerSite hN hr 0) ∧
-        ∀ i, (∀ k j, registerSite hN hr k j ≠ i) → x i = 0)) := fun h => hall (hcond.2 h)
-    trans (0 : ℂ)
-    · by_cases h1 : ∀ i (hi : i ∈ Sm), z i = m ⟨i, hi⟩
-      · rw [ite_eq_left h1, ite_eq_right (fun h2 => hall ⟨h1, h2⟩), mul_zero]
-      · rw [ite_eq_right h1]
-    · symm
-      by_cases hsum : ∑ k, mv m k = 0
-      · rw [ite_eq_left hsum, one_mul, ite_eq_right (fun hg => hn ⟨hsum, hg⟩)]
-      · rw [ite_eq_right hsum, zero_mul]
-
+    rw [hmeas, forall_ne_registerSite_iff hN hr (p := fun i => x i = 0),
+      forall_ne_registerSite_iff hN hr, ← and_assoc (a := ∑ k, mv m k = 0),
+      ← forall_cyclic_eq_zero_iff (fun k => x ∘ registerSite hN hr k) (mv m),
+      and_left_comm (b := ∀ k j, x (ancillaSite hN hr k j) = 0)]
+    refine and_congr_right fun hx => and_congr ?_ ?_
+    · refine forall_congr' fun k => Iff.trans (forall_congr' fun j => ?_) funext_iff.symm
+      rw [shiftLayers_ancillaSite, hza, hzr, hzr, hx, zero_add]
+      rfl
+    · exact forall_congr' fun i => forall_congr' fun hi => forall_congr' fun ha => by
+        rw [shiftLayers_of_forall_ne hN hr z ha, hzo i hi ha]
+  simp only [mul_ite, ite_mul, mul_one, mul_zero, one_mul, zero_mul, ← ite_and]
+  exact if_congr (hcond.trans and_comm) rfl rfl
 
 /-- **The GHZ-type state on the registers in depth `O(L)` with measurements.** Let `r₁ ≥ 2`.
 There is `C` such that for every chain of `N` sites cut into `M ≥ 1` blocks of lengths
@@ -672,8 +628,6 @@ theorem exists_isOneRoundConversion_windowGHZState (hr₁ : 2 ≤ r₁) :
         ∃ v : Fin N → Fin d → ℂ, IsOneRoundConversion (Geometry.ring N) (C * L) 0
           (fun σ ↦ ∏ s, v s (σ s)) (windowGHZState hN hr α) := by
   classical
-  have : NeZero r₁ := ⟨by omega⟩
-  have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨KS, hKS⟩ : ∃ KS, ∀ X : Matrix (Cfg d r₁) (Cfg d r₁) ℂ,
       X ∈ unitary (Matrix (Cfg d r₁) (Cfg d r₁) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph r₁)) KS X :=

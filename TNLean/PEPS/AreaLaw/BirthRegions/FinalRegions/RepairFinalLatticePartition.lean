@@ -5,17 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairReplacementLatticeCoverage
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
-public import QICLean.ManyBody.Sites.Template.Defs
-public import Mathlib.Data.Fin.Tuple.Sort
-public import Mathlib.SetTheory.Cardinal.NatCard
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairReplacementLatticeCoverage
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # Exclusive final lattice coverage at an empty generation

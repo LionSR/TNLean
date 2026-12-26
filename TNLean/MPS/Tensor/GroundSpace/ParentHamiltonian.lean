@@ -6,14 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import QICLean.Analysis.Projection.CoordinateRangeProjector
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.Models
-
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Parent interaction and parent Hamiltonian (definitions)
@@ -157,7 +151,7 @@ that configuration unchanged. -/
     replaceWindow L i σ (extractWindow L i σ) = σ := by
   funext ⟨k, hk⟩
   unfold replaceWindow extractWindow
-  set offset := (k + N - i.val) % N with hoff
+  set offset := (k + N - i.val) % N
   by_cases hoffset : offset < L
   · rw [dite_eq_left hoffset]
     have key : (i.val + offset) % N = k := add_offset_mod_eq i.isLt hk

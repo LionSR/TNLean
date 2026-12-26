@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 
 /-!
 # A uniform bound for the total number of repair marks
@@ -32,9 +31,8 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Geometry.repairMarkAncestor_prefix_layer_le`,
-  `TNLean.PEPS.AreaLaw.Geometry.exists_repairMarkAncestor_prefix_layer_bound`: counting descendants
-  of one initial repair mark.
+* `TNLean.PEPS.AreaLaw.Geometry.repairMarkAncestor_prefix_layer_le`:
+  counting descendants of one initial repair mark.
 -/
 
 @[expose] public section
@@ -99,27 +97,6 @@ theorem repairMarkAncestor_prefix_layer_le {Sstar : ℝ} (hSstar : 1 < Sstar) :
         (hcount k _ (h.scale_pos 0 p) (by simpa only [one_mul] using hpk) N hm)
       exact_mod_cast card_repairMarkAncestor_fiber_le o Λ A C k₀ hC h₀ Sstar 0 j p
 
-/-- A uniform bound for the descendants of one actual initial mark through
-any finite number of generations, whenever its scale is at most `2 ^ k`.
-The constant depends only on the stopping scale; it is
-`repairDescendantLayerConstant S_* 1` (`repairMarkAncestor_prefix_layer_le`).
-This is the per-mark estimate preceding the sum over the chosen initial family.
-Source: area-law Section 11, `geometry:descendant-count`, lines 670–686. -/
-theorem exists_repairMarkAncestor_prefix_layer_bound {Sstar : ℝ} (hSstar : 1 < Sstar) :
-    ∃ K : ℝ, 0 < K ∧
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
-        (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (a₀ : ℝ),
-        RepairMetricHypotheses (o := o) (Λ := Λ) (A := A) (C := C) (k₀ := k₀)
-          (hC := hC) (h₀ := h₀) (Sstar := Sstar) a₀ →
-        ∀ (p : (repairStage o Λ A C k₀ hC h₀ Sstar 0).markIndex) (k : ℕ),
-          (repairStage o Λ A C k₀ hC h₀ Sstar 0).scale p ≤ (2 : ℝ) ^ k →
-          ∀ N : ℕ,
-            ∑ j ∈ Finset.range N,
-                (Nat.card {q : (repairStage o Λ A C k₀ hC h₀ Sstar (0 + j)).markIndex //
-                  repairMarkAncestor o Λ A C k₀ hC h₀ Sstar 0 j q = p} : ℝ) ≤
-              K * ((k : ℝ) + 1) ^ K :=
-  ⟨_, repairDescendantLayerConstant_pos Sstar 1, repairMarkAncestor_prefix_layer_le hSstar⟩
-
 end TNLean.PEPS.AreaLaw.Geometry
 
 end
@@ -144,11 +121,6 @@ Source: area-law Section 11, `geometry:descendant-count` and
 def repairMarkCountConstant (Sstar : ℝ) : ℝ :=
   576 * repairDescendantLayerConstant Sstar 1 *
     polynomialDyadicBudget (repairDescendantLayerConstant Sstar 1)
-
-/-- The mark-count coefficient is positive. -/
-theorem repairMarkCountConstant_pos (Sstar : ℝ) : 0 < repairMarkCountConstant Sstar :=
-  mul_pos (mul_pos (by norm_num) (repairDescendantLayerConstant_pos Sstar 1))
-    (polynomialDyadicBudget_pos _)
 
 /-- **Mark count with an explicit coefficient.** All actual mark occurrences
 before any finite cutoff number at most `M_t (2 C₀ + 1) ^ 2 |∂A|` with
@@ -190,25 +162,6 @@ theorem repairStage_markIndex_prefix_le {Sstar : ℝ} (hSstar : 1 < Sstar)
   simp only [finsum_eq_sum_of_fintype, w] at hw
   rw [Finset.sum_comm] at hw
   simpa only [← hcard, Nat.zero_add] using hw
-
-/-- A numerical bound for all actual mark occurrences before any finite
-cutoff, chosen before the origin, domain, cut, width, lower layer, and cutoff;
-it is `repairMarkCountConstant S_*` (`repairStage_markIndex_prefix_le`).
-The existing metric hypotheses are used by the per-root descendant theorem.
-Source: area-law Section 11, `geometry:descendant-count` and
-`geometry:total-repairs`, lines 668–692. -/
-theorem exists_uniform_repairStage_markIndex_prefix_bound {Sstar : ℝ}
-    (hSstar : 1 < Sstar) :
-    ∃ M : ℝ, 0 < M ∧
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
-        (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (a₀ : ℝ),
-        RepairMetricHypotheses (o := o) (Λ := Λ) (A := A) (C := C) (k₀ := k₀)
-          (hC := hC) (h₀ := h₀) (Sstar := Sstar) a₀ →
-        ∀ N : ℕ,
-          ∑ j ∈ Finset.range N,
-              (Nat.card (repairStage o Λ A C k₀ hC h₀ Sstar j).markIndex : ℝ) ≤
-            M * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card :=
-  ⟨_, repairMarkCountConstant_pos Sstar, repairStage_markIndex_prefix_le hSstar⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 

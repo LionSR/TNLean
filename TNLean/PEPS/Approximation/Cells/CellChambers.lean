@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Rows
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-public import Mathlib.Data.Int.Interval
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.Rows
 
 /-!
 # Chambers of finitely many axis-parallel lines
@@ -111,7 +110,6 @@ within `t` of `b` that no line of `X` separates from `q`; the partner is `q`
 clamped to `[b - t, b + t]`. -/
 theorem exists_sameSide_clamp {t q : ℝ} (hq : |q - a| ≤ t) (h : SameSide (shifted X t) a b) :
     ∃ q', |q' - b| ≤ t ∧ SameSide X q q' := by
-  have ht : 0 ≤ t := (abs_nonneg _).trans hq
   rw [abs_le] at hq
   refine ⟨max (b - t) (min q (b + t)), ?_, ?_⟩
   · rw [abs_le]

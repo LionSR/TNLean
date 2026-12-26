@@ -5,12 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RepresentationTheory.Basic
 public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Algebra.Module.FinSpanOfFinrank
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The word-algebra module of a tensor
@@ -92,10 +91,6 @@ lemma traceWord_wordModule (B : MPTensor α (Fin D)) (w : List α) :
   rw [traceWord_def, lsmul_wordModule_ofWord, LinearMap.trace_conj',
     LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin D)), LinearMap.toMatrix_eq_toMatrix']
   exact congrArg Matrix.trace (Matrix.toMatrix'_mulVecLin _)
-
-lemma traceChar_wordModule_ofWord (B : MPTensor α (Fin D)) (w : List α) :
-    traceChar B.WordModule (ofWord w) = Matrix.trace (Kraus.evalWord B w) :=
-  traceWord_wordModule B w
 
 /-- Every vector is reached from a nonzero vector by some matrix. -/
 lemma exists_matrix_mulVec_eq {v : Fin D → ℂ} (hv : v ≠ 0) (u : Fin D → ℂ) :

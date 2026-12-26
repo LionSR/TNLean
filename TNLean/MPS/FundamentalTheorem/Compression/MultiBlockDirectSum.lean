@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
 # The direct sum of one-slot compression data
@@ -75,9 +74,6 @@ noncomputable def ofTargetEq (P : MultiBlockCompression B S C) (h : ∀ s i, C s
   triangular := P.triangular
   matched i s := (P.matched i s).trans (h s.val i)
   unmatched := P.unmatched
-
-@[simp] theorem ofTargetEq_z (P : MultiBlockCompression B S C) (h : ∀ s i, C s i = C' s i) :
-    (P.ofTargetEq h).z = P.z := rfl
 
 /-- Changing the target family to an equal one does not change the remainder. -/
 @[simp] theorem remainder_ofTargetEq (P : MultiBlockCompression B S C)

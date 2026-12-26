@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Spectral.Radius.PowerDecay
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
-public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # FNW transfer-remainder decay
@@ -47,7 +46,7 @@ omit [DecidableEq α] in
 Schrödinger remainder. Hence primitivity bounds every eigenvalue in modulus by
 one strictly. This norm-independent bridge is the spectral step in FNW 1992,
 Lemma 5.2, before the weighted norm in equations (5.9)--(5.10) is chosen. -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ) (ν : ℂ)
     (hν : Module.End.HasEigenvalue
       (fnwTransferMap A - fnwLimitMap ρ) ν) :
@@ -102,8 +101,7 @@ private theorem rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one
     (F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hF : ∀ ν : ℂ, Module.End.HasEigenvalue F ν → ‖ν‖ < 1) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) F) < 1 := by
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ F) < 1 := by
   weighted_matrix_norm_instances (Fin D) ρ hρ
   exact spectralRadius_lt_one_of_eigenvalues_lt_one F hF
 
@@ -165,35 +163,14 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_g
       (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
       fnwMixingQuantity ρ hρ A n ≤ C * (rate : ℝ) ^ n := by
-  classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
-  let hComplete : CompleteSpace Mat := FiniteDimensional.completeSpace ℂ Mat
-  let : CompleteSpace Mat := hComplete
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) Mat
-  let R := fnwTransferMap A - fnwLimitMap ρ
-  have hrate' : spectralRadius ℂ (Φ R) < (rate : ℝ≥0∞) := by
-    simpa only [fnwWeightedRemainderSpectralRadius] using hrate
-  obtain ⟨C₀, hC₀, hbound⟩ :=
-    geometric_bound_of_spectralRadius_lt (Φ R) rate hrate'
-  refine ⟨fnwTraceInverseFactor ρ * C₀,
-    mul_pos (fnwTraceInverseFactor_pos hρ) hC₀, ?_⟩
-  intro n hn
-  have hlinear :
-      fnwTransferMap A ^ n - fnwLimitMap ρ = R ^ n := by
-    simpa only [R] using
-      (hP.fnwTransferMap_sub_fnwLimitMap_pow hn).symm
-  have hnorm :
-      fnwWeightedOperatorNorm ρ hρ
-          (fnwTransferMap A ^ n - fnwLimitMap ρ) =
-        ‖(Φ R) ^ n‖ := by
-    simp only [fnwWeightedOperatorNorm]
-    rw [hlinear, map_pow]
-  rw [fnwMixingQuantity, hnorm]
-  calc
-    fnwTraceInverseFactor ρ * ‖(Φ R) ^ n‖ ≤
-        fnwTraceInverseFactor ρ * (C₀ * (rate : ℝ) ^ n) :=
-      mul_le_mul_of_nonneg_left (hbound n) (fnwTraceInverseFactor_pos hρ).le
-    _ = (fnwTraceInverseFactor ρ * C₀) * (rate : ℝ) ^ n := by ring
+  obtain ⟨C, hC, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt
+    (fnwTransferMap_mul_fnwLimitMap A ρ hP.norm)
+    (fnwLimitMap_mul_fnwTransferMap A ρ hP.fixedPoint_is_fixed)
+    (fnwLimitMap_mul_self ρ hP.trace_ne_zero) rate hrate
+  refine ⟨fnwTraceInverseFactor ρ * C, mul_pos (fnwTraceInverseFactor_pos hρ) hC, fun n _ ↦ ?_⟩
+  rw [fnwMixingQuantity, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (hbound n) (fnwTraceInverseFactor_pos hρ).le
 
 end
 

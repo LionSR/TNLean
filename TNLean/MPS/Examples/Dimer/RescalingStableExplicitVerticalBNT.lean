@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Channel.Entanglement.Separable
 public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+import QICLean.Channel.Entanglement.Separable
+import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Explicit vertical BNT clause for the rescaling-stable example
@@ -141,10 +144,8 @@ theorem exists_verticalComponent_eq_smul_single (p q : Fin 4) :
   simp only [pp, qq, Prod.eta, Equiv.apply_symm_apply]
 
 /-- The normalized vertical component is injective at one site. -/
-theorem verticalComponent_isInjective : Kraus.IsInjective verticalComponent := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun p q => ?_
-  obtain ⟨v, c, hc, hv⟩ := exists_verticalComponent_eq_smul_single p q
-  exact (Submodule.smul_mem_iff _ hc).mp (hv ▸ Submodule.subset_span ⟨v, rfl⟩)
+theorem verticalComponent_isInjective : Kraus.IsInjective verticalComponent :=
+  MPSTensor.isInjective_of_letter_eq_smul_single exists_verticalComponent_eq_smul_single
 
 /-- The four matrices `A` are left-canonical. -/
 theorem A_isLeftCanonical : MPTensor.IsLeftCanonical A := by

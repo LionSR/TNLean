@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # An actual translated strip of three torus plaquettes
@@ -78,25 +78,22 @@ private theorem stripCycle_injective : Function.Injective stripCycle := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [stripCycle]
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 /-- The vertex `i` of the strip at the origin of the torus. -/
 def originVertex (i : Fin 8) : X := (stripX i, stripY i)
-omit [NeZero width] in
 private theorem x_lt (i : Fin 8) : stripX i + 1 < width := by
   have := Fact.out (p := 4 < width)
   have := (by decide : ∀ j, stripX j ≤ 3) i
   omega
-omit [NeZero height] in
 private theorem y_lt (i : Fin 8) : stripY i + 1 < height := by
   have := Fact.out (p := 2 < height)
   have := (by decide : ∀ j, stripY j ≤ 1) i
   omega
 
-omit [NeZero width] [NeZero height] in
 private theorem originVertex_injective :
     Function.Injective (originVertex (width := width) (height := height)) := by
   intro i j hij

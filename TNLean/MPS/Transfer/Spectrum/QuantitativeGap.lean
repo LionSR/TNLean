@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Kraus.MixedMap.SpectralRadius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
+import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Quantitative transfer-map gap bounds for MPS transfer operators
@@ -89,73 +96,18 @@ theorem exponential_convergence_of_primitive [NeZero D]
         ‖((Kraus.mapLM (ι := Fin d) (n := Fin D) A)^[n]) X -
           fixedPointProj ρ (ne_of_gt hρ_pd.trace_pos) X‖ ≤
           C * (1 - δ) ^ n * ‖X‖ := by
-  classical
-  let V := Matrix (Fin D) (Fin D) ℂ
-  let E : V →ₗ[ℂ] V := Kraus.mapLM (ι := Fin d) (n := Fin D) A
-  let P : V →ₗ[ℂ] V := fixedPointProj (D := D) ρ (ne_of_gt hρ_pd.trace_pos)
-  let N : V →ₗ[ℂ] V := E - P
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  let : NormedAddCommGroup (V →L[ℂ] V) := ContinuousLinearMap.toNormedAddCommGroup
-  let : NormedSpace ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedSpace
-  have hPrim : IsPrimitive E :=
-    isPrimitive_transferMap_of_isNormal A hNorm hA.isNormal
-  have hCh : IsChannel E := by
-    simpa only [E] using Kraus.isChannel_mapLM A hNorm
-  have hIrr : IsIrreducibleMap E := by
-    simpa only [E] using Kraus.injective_implies_irreducibleCP A hA
-  have hρ_ne : ρ ≠ 0 := by
-    intro hρ0
-    exact (ne_of_gt hρ_pd.trace_pos) (by simp [hρ0])
-  have hρ_fixE : E ρ = ρ := by
-    simpa only [E] using hρ_fix
-  obtain ⟨htrρ, hgap⟩ :=
-    spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      E hCh hIrr hPrim ρ hρ_pd.posSemidef hρ_ne hρ_fixE
-  rcases _root_.geometric_apply_bound_of_spectralRadius_lt_one (T := Φ N) hgap with
-    ⟨C₀, r, hC₀_pos, hr_pos, hr_lt_one, hgeom⟩
-  let P' : V →L[ℂ] V := Φ P
-  let C : ℝ := C₀ + (1 + ‖P'‖)
-  refine ⟨C, 1 - r, by positivity, sub_pos.mpr hr_lt_one, by linarith, ?_⟩
-  intro n X
-  have hC₀_le_C : C₀ ≤ C := by
-    dsimp [C]
-    linarith [norm_nonneg P']
-  have hPnorm : ‖P X‖ ≤ ‖P'‖ * ‖X‖ := by
-    change ‖(Φ P) X‖ ≤ ‖Φ P‖ * ‖X‖
-    exact ContinuousLinearMap.le_opNorm (Φ P) X
-  have hgeomN : ∀ m : ℕ, ‖(N ^ m) X‖ ≤ C₀ * r ^ m * ‖X‖ := by
-    intro m
-    have hpow : ((Φ N) ^ m : V →L[ℂ] V) = Φ (N ^ m) := (map_pow Φ N m).symm
-    calc
-      ‖(N ^ m) X‖ = ‖((Φ N) ^ m) X‖ := by rw [hpow]; rfl
-      _ ≤ C₀ * r ^ m * ‖X‖ := hgeom m X
-  by_cases hn : n = 0
-  · subst hn
-    have hC_ge_one_plus : 1 + ‖P'‖ ≤ C := by
-      dsimp [C]
-      linarith
-    calc
-      ‖((E^[0]) X) - P X‖ = ‖X - P X‖ := by simp [E]
-      _ ≤ ‖X‖ + ‖P X‖ := norm_sub_le _ _
-      _ ≤ ‖X‖ + ‖P'‖ * ‖X‖ := by gcongr
-      _ = (1 + ‖P'‖) * ‖X‖ := by ring
-      _ ≤ C * ‖X‖ :=
-        mul_le_mul_of_nonneg_right hC_ge_one_plus (norm_nonneg X)
-      _ = C * (1 - (1 - r)) ^ 0 * ‖X‖ := by simp
-  · have hn1 : 1 ≤ n := Nat.succ_le_of_lt (Nat.pos_of_ne_zero hn)
-    have hpowEq :=
-      pow_eq_fixedPointProj_add_compl_pow (D := D) (E := E) (ρ := ρ) htrρ
-        (Kraus.isChannel_mapLM A hNorm).tp hρ_fix hn1
-    calc
-      ‖((E^[n]) X) - P X‖ = ‖(E ^ n) X - P X‖ := by simp [E, pow_apply_eq_iterate]
-      _ = ‖(P + N ^ n) X - P X‖ := by rw [hpowEq]
-      _ = ‖(N ^ n) X‖ := by
-        change ‖P X + (N ^ n) X - P X‖ = ‖(N ^ n) X‖
-        simp only [add_sub_cancel_left]
-      _ ≤ C₀ * r ^ n * ‖X‖ := hgeomN n
-      _ ≤ C * r ^ n * ‖X‖ := by
-        gcongr
-      _ = C * (1 - (1 - r)) ^ n * ‖X‖ := by simp
+  have hCh := Kraus.isChannel_mapLM A hNorm
+  obtain ⟨htr, hgap⟩ :=
+    spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel _ hCh
+      (Kraus.injective_implies_irreducibleCP A hA)
+      (isPrimitive_transferMap_of_isNormal A hNorm hA.isNormal) ρ hρ_pd.posSemidef
+      hρ_pd.isUnit.ne_zero hρ_fix
+  obtain ⟨C, r, hC, hr, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
+    (mul_fixedPointProj htr hρ_fix) (fixedPointProj_mul htr hCh.tp) (fixedPointProj_mul_self htr)
+    hgap
+  refine ⟨C, 1 - r, hC, sub_pos.2 hr1, by linarith, fun n X ↦ ?_⟩
+  rw [sub_sub_cancel, ← pow_apply_eq_iterate]
+  exact ContinuousLinearMap.le_of_opNorm_le _ (hbound n) X
 
 /-- **Correlation length bound.**
 
@@ -179,79 +131,23 @@ theorem correlation_length_bound [NeZero D]
         Matrix.trace X = 0 →
         ‖((Kraus.mapLM (ι := Fin d) (n := Fin D) A)^[n]) X‖ ≤
           C * Real.exp (-(n : ℝ) / ξ) * ‖X‖ := by
-  classical
-  let V := Matrix (Fin D) (Fin D) ℂ
-  let E : V →ₗ[ℂ] V := Kraus.mapLM (ι := Fin d) (n := Fin D) A
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  have hPrim : _root_.IsPrimitive E :=
-    isPrimitive_transferMap_of_isNormal A hNorm hA.isNormal
-  rcases Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive
-      A hA hNorm hPrim with
-    ⟨ρ, _hρ_psd, _hρ_ne, hρ_fix, htrρ, hgap⟩
-  let P : V →ₗ[ℂ] V := fixedPointProj (D := D) ρ htrρ
-  let N : V →ₗ[ℂ] V := E - P
-  rcases _root_.geometric_apply_bound_of_spectralRadius_lt_one (T := Φ N) hgap with
-    ⟨C₀, r, hC₀_pos, hr_pos, hr_lt_one, hgeom⟩
-  let C : ℝ := C₀ + 1
-  let ξ : ℝ := 1 / (-Real.log r)
-  have hξ_pos : 0 < ξ := by
-    have hlog_neg : Real.log r < 0 := Real.log_neg hr_pos hr_lt_one
-    have hneg_log_pos : 0 < -Real.log r := by linarith
-    dsimp [ξ]
-    positivity
-  have hr_exp : ∀ n : ℕ, r ^ n = Real.exp (-(n : ℝ) / ξ) := by
-    intro n
-    calc
-      r ^ n = Real.exp ((n : ℝ) * Real.log r) := by
-        calc
-          r ^ n = (Real.exp (Real.log r)) ^ n := by rw [Real.exp_log hr_pos]
-          _ = Real.exp ((n : ℝ) * Real.log r) := by
-            simpa [mul_comm] using (Real.exp_natCast_mul n (Real.log r)).symm
-      _ = Real.exp (-(n : ℝ) / ξ) := by
-        congr 1
-        dsimp [ξ]
-        rw [one_div, div_eq_mul_inv, inv_inv]
-        ring
-  have hC₀_le_C : C₀ ≤ C := by
-    dsimp [C]
-    linarith
-  have hgeomN : ∀ n : ℕ, ∀ X : V, ‖(N ^ n) X‖ ≤ C₀ * r ^ n * ‖X‖ := by
-    intro n X
-    have hpow : ((Φ N) ^ n : V →L[ℂ] V) = Φ (N ^ n) := (map_pow Φ N n).symm
-    calc
-      ‖(N ^ n) X‖ = ‖((Φ N) ^ n) X‖ := by rw [hpow]; rfl
-      _ ≤ C₀ * r ^ n * ‖X‖ := hgeom n X
-  refine ⟨C, ξ, by positivity, hξ_pos, ?_⟩
-  intro n X htrX
-  have hPX : P X = 0 := by
+  obtain ⟨ρ, -, hρ, hρ_fix, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible _ (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hNorm)
+      (Kraus.injective_implies_irreducibleCP A hA)
+  obtain ⟨C, δ, hC, hδ, hδ1, hbound⟩ := exponential_convergence_of_primitive A hNorm hA ρ hρ hρ_fix
+  refine ⟨C, 1 / δ, hC, one_div_pos.2 hδ, fun n X htrX ↦ ?_⟩
+  have hPX : fixedPointProj ρ (ne_of_gt hρ.trace_pos) X = 0 := by
     change (Matrix.trace X / Matrix.trace ρ) • ρ = 0
-    rw [htrX]
-    simp only [zero_div, zero_smul]
-  by_cases hn : n = 0
-  · subst hn
-    have hC_ge_one : 1 ≤ C := by
-      dsimp [C]
-      linarith
-    have hzero : ‖X‖ ≤ C * ‖X‖ := by
-      calc
-        ‖X‖ ≤ 1 * ‖X‖ := by simp
-        _ ≤ C * ‖X‖ :=
-          mul_le_mul_of_nonneg_right hC_ge_one (norm_nonneg X)
-    have hexp0 : Real.exp (-((0 : ℕ) : ℝ) / ξ) = 1 := by
-      norm_num
-    simpa [E, hexp0] using hzero
-  · have hn1 : 1 ≤ n := Nat.succ_le_of_lt (Nat.pos_of_ne_zero hn)
-    have hpowEq :=
-      pow_eq_fixedPointProj_add_compl_pow (D := D) (E := E) (ρ := ρ) htrρ
-        (Kraus.isChannel_mapLM A hNorm).tp hρ_fix hn1
-    calc
-      ‖((E^[n]) X)‖ = ‖(E ^ n) X‖ := by simp [E, pow_apply_eq_iterate]
-      _ = ‖(P + N ^ n) X‖ := by rw [hpowEq]
-      _ = ‖(N ^ n) X‖ := by simp [LinearMap.add_apply, hPX]
-      _ ≤ C₀ * r ^ n * ‖X‖ := hgeomN n X
-      _ ≤ C * r ^ n * ‖X‖ := by
-        gcongr
-      _ = C * Real.exp (-(n : ℝ) / ξ) * ‖X‖ := by rw [hr_exp n]
+    rw [htrX, zero_div, zero_smul]
+  have h := hbound n X
+  rw [hPX, sub_zero] at h
+  refine h.trans ?_
+  have hexp : Real.exp (-(n : ℝ) / (1 / δ)) = Real.exp (-δ) ^ n := by
+    rw [← Real.exp_natCast_mul]; congr 1; field_simp
+  rw [hexp]
+  gcongr
+  linarith [Real.add_one_le_exp (-δ)]
 
 /-! ## Explicit gap from injectivity -/
 
