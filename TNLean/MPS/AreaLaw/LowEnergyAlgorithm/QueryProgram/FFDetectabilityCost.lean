@@ -577,18 +577,19 @@ theorem exists_ffDetectability_success_matMulCost
     push_cast
     nlinarith only [hαε, hα, mul_pos hω0 hα]
   intro o ho
-  simp only [hprog]
   obtain ⟨_, _, hGoodMeas, hGoodCompl, hS0dim, hS0close⟩ := htree ho
   have heval (U : IntervalSamplingChoices L q) := eval_ffMergeTreeProgram_of_valid ho hq Φ h0 γ
     width hwidth D Bop power s count xi U 0 L (Nat.zero_le L) le_rfl
   refine ⟨fun U ↦ ?_, fun M hM U ↦ ?_, _, hGoodMeas, ?_, fun U hU ↦ ?_⟩
-  · obtain ⟨hQ, hdim, hbond⟩ := forallQueries_isBondBounded_ffMergeTreeProgram_of_valid ho hq Φ
+  · rw [hprog]
+    obtain ⟨hQ, hdim, hbond⟩ := forallQueries_isBondBounded_ffMergeTreeProgram_of_valid ho hq Φ
       h0 h1 hγ ⟨Γ, hΓ0, hΓ, huniq, hgap⟩ rfl hwidth le_rfl le_rfl hleaf le_rfl hxi U 0 L
       (Nat.zero_le L) le_rfl
     rw [forallQueries_bind]
     exact ⟨hQ, forallQueries_isBondBounded_detectabilityRefinementProgram ho (by omega) Φ h0 ht1
       hxiR rfl hdim hbond⟩
-  · have hnat : FreeM.cost o (ALVVQuery.matMulCost M)
+  · rw [hprog]
+    have hnat : FreeM.cost o (ALVVQuery.matMulCost M)
         (treeProg U >>= detectabilityRefinementProgram Φ h0 count Bn Bout t xiR) ≤
         max 1 L * (leafSpaceCost q width +
             Nat.clog 2 L * matMulNodeCost M q width D Bop power s count xi) +
@@ -628,7 +629,7 @@ theorem exists_ffDetectability_success_matMulCost
     have hdim : Module.finrank ℂ (↥(FreeM.eval o (treeProg U))) ≤ count := by
       dsimp only [treeProg]; rw [heval]; exact hS0dim U
     have hz : z = FreeM.eval o (detectabilityRefinementProgram Φ h0 count Bn Bout t xiR
-        (FreeM.eval o (treeProg U))) 0 := by dsimp only [z]; rw [FreeM.eval_bind]
+        (FreeM.eval o (treeProg U))) 0 := by dsimp only [z]; rw [hprog, FreeM.eval_bind]
     rw [hz]
     exact detectabilityRefinementProgram_spec ho Φ h0 h1 hγ hδ hδ1 hΓ1 hΓ huniq hgap hDref' hUG'
       hU' Bn hdim hclose

@@ -291,12 +291,11 @@ theorem exists_ffRelativeRefinement_success_matMulCost
         prog₀ U >>= relativeRefinementProgram Φ h0 B ξ t := rfl
   refine ⟨hB.trans (mul_le_mul_of_nonneg_left (hmono ?_) hCB0.le), fun o ho ↦ ?_⟩
   · nlinarith only [hαε, mul_pos hω0 hα, hα]
-  simp only [hprog]
   obtain ⟨hQ₀, hcost₀, Good, hGood, hprob, hspec⟩ := hprog₀ o ho
   refine ⟨fun U ↦ ?_, fun M hM U ↦ ?_, Good, hGood, hprob, fun U hU ↦ ?_⟩
-  · rw [forallQueries_bind]
+  · rw [hprog, forallQueries_bind]
     exact ⟨hQ₀ U, forallQueries_isBondBounded_relativeRefinementProgram ho (by omega) Φ h0 B hξ t _⟩
-  · rw [FreeM.cost_bind, matMulCost_relativeRefinementProgram_eq, Nat.cast_add]
+  · rw [hprog, FreeM.cost_bind, matMulCost_relativeRefinementProgram_eq, Nat.cast_add]
     have h2 := hcost₀ M hM U
     have h3 := relRefinement_cost_le (q := q) hCM hω hM hX (A := (C₂ + 1) * X ^ α)
       (Y := C_B * X ^ (1 + α)) (L := L) (t := t) (B := B)
@@ -323,7 +322,7 @@ theorem exists_ffRelativeRefinement_success_matMulCost
   · intro z
     obtain ⟨hz1, hzB, hzΓ⟩ := hspec U hU
     have hz : z = FreeM.eval o (relativeRefinementProgram Φ h0 B ξ t
-        (FreeM.eval o (prog₀ U))) 0 := by dsimp only [z]; rw [FreeM.eval_bind]
+        (FreeM.eval o (prog₀ U))) 0 := by dsimp only [z]; rw [hprog, FreeM.eval_bind]
     rw [hz]
     exact relativeRefinementProgram_spec ho Φ h0 h1 hγ hδ hδ1 hΓ1 hΓ huniq hgap hDref hUG hUref
       hz1 hzB (by linarith only [hzΓ])
