@@ -171,3 +171,22 @@ universal upper bound $\gamma \le 2$ for arbitrary nearest-neighbour chains
 with $0 \le h_i \le \mathbf{1}$ (`TNLean.MPS.AreaLaw.ALVV.gap_le_two`) and the
 explicit $2^{O(\log^3 d/\varepsilon)}$ running-time exponent of LVV Theorem 1
 (`TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid`).
+
+## Rapid preparation of injective PEPS and Gibbs states
+
+[Reflection-based and block-switched preparation of injective PEPS and Gibbs states](rapid-peps-gibbs-preparation.md)
+strengthens the polylogarithmic adiabatic bounds of
+[Ge, Molnár and Cirac](https://arxiv.org/abs/1508.00570v2) by replacing
+adiabatic stages with localized ground-state reflections and block switches.
+With $\Lambda(x) = (1+\log x)/\sqrt{\delta}$ on a $D$-dimensional lattice, this
+gives explicit gap and logarithmic exponents ($O(N\Lambda^{D+1})$ gates and
+$O(\Lambda^{D+1}(1+\log\Lambda))$ depth), improves the depth to
+$O(\sqrt{\Lambda^D/\delta}\,\Lambda(1+\log\Lambda))$ under an all-values gap on
+doubling lattices (and unconditionally to $O(L^{D/2+1}(1+\log L))$ at high
+temperature with $L=1+\log(N/\varepsilon)$), and gives $N$-independent depth and
+influence radius $O(\log(m/(\delta\varepsilon))/\sqrt{\delta})$ for observables
+on $m$ sites. See
+[`ReflectionPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/ReflectionPreparation.lean),
+[`LocalPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/LocalPreparation.lean),
+[`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
+and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
