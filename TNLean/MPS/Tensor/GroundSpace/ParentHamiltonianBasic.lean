@@ -93,12 +93,6 @@ theorem _root_.MPTensor.GaugeEquiv.parentInteraction_eq {A B : MPTensor α (Fin 
     parentInteraction A L = parentInteraction B L :=
   parentInteraction_eq_of_groundSpace_eq (h.groundSpace_eq L)
 
-/-- A virtual gauge change leaves the parent interaction on every ring unchanged. -/
-theorem _root_.MPTensor.GaugeEquiv.parentRingInteraction_eq {A B : MPTensor α (Fin D)}
-    (h : GaugeEquiv A B) (L N : ℕ) [NeZero N] :
-    parentRingInteraction A L N = parentRingInteraction B L N :=
-  parentRingInteraction_eq_of_parentInteraction_eq (h.parentInteraction_eq L) N
-
 /-- Every term of the parent interaction on the ring is idempotent.
 
 This is the finite-chain form of the fact that the local parent interaction is an

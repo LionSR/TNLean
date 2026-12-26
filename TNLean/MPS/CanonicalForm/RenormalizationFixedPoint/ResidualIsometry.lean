@@ -497,8 +497,8 @@ BNT canonical-form hypothesis.
 
 This is the multiplicity-one, phase-one specialization of CPSV16,
 Theorem `charact-MPS` and Corollary `III.cor3` (arXiv:1606.00608, lines
-543--584).  The repeated-copy physical-space construction remains separate;
-see `docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. -/
+543--584).  For repeated copies see
+`MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff_copy_isometry`. -/
 theorem isTransferIdempotent_basisDirectSum_iff (hCF : IsLeftCanonicalBNTPresentation P) :
     IsTransferIdempotent (directSumTensor P.basis) ↔
       ((∀ k, IsIsometryCanonicalForm (P.basis k)) ∧
@@ -517,9 +517,7 @@ trace-normalized isometry canonical forms whose residual tensors satisfy the
 full within-block and cross-block isometry equations.
 
 This is the multiplicity-one, phase-one form of CPSV16, Corollary `III.cor3`
-(arXiv:1606.00608, lines 583--589).  The repeated-copy physical-space
-construction remains outside this statement; see
-`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. -/
+(arXiv:1606.00608, lines 583--589). -/
 theorem exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :

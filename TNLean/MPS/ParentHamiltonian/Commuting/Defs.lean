@@ -87,15 +87,6 @@ condition, which is not part of this predicate. -/
 def IsNNCPH (A : MPTensor α (Fin D)) (N : ℕ) : Prop :=
   IsCommutingParentHam A 2 N
 
-/-- Gauge-equivalent tensors have the same nearest-neighbor parent-Hamiltonian
-commutation equations. -/
-theorem _root_.MPTensor.GaugeEquiv.isNNCPH {A B : MPTensor α (Fin D)} (h : GaugeEquiv A B) {N : ℕ} :
-    IsNNCPH A N → IsNNCPH B N := by
-  intro hA i j
-  have : NeZero N := NeZero.of_pos i.pos
-  rw [← h.parentRingInteraction_eq 2 N]
-  exact hA i j
-
 /-- Source Definition 3.9 parent-Hamiltonian ground-space spanning clause.
 
 Given a canonical-form tensor \(B\) with BNT components \(A_j\), the source says

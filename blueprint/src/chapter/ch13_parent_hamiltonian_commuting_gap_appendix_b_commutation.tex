@@ -110,37 +110,17 @@
 \begin{lemma}[Commuting terms on periodic chains]
     \label{thm:appendixB_adjacent_chain_commutation}
     \lean{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}
-    \lean{MPSTensor.AppendixBStructuralData.isNNCPH}
     \leanok
-    \uses{def:overlapping_two_site_supports,def:is_nncph,thm:appendixB_overlapping_two_site_commutation}
+    \uses{def:overlapping_two_site_supports,def:is_nncph}
     If the two placements of $q_2(A)$ on three sites commute, then the translated
     two-site parent interactions of $A$ commute pairwise on every periodic chain
-    of length $N>2$. In particular, this holds for every tensor in structural
-    form.
+    of length $N>2$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:local_term_two_three_commute_from_ax_xb,thm:three_site_commutator_chain_transport,lem:nncph_from_adjacent_two_site_commutation}
     By Lemmas~\ref{thm:local_term_two_three_commute_from_ax_xb} and~\ref{thm:three_site_commutator_chain_transport} adjacent terms on the
-    chain commute, hence all do (Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}). For structural form use
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}.
-\end{proof}
-
-\begin{lemma}[Left-canonical RFP commutation]
-    \label{thm:left_canonical_rfp_chain_commutation}
-    \lean{MPSTensor.rfp_implies_nncph_of_leftCanonical}
-    \leanok
-    \uses{thm:appendixB_adjacent_chain_commutation}
-    A normal left-canonical renormalization fixed-point tensor of nonzero
-    virtual dimension has pairwise
-    commuting length-two parent interactions on every periodic chain of length
-    $N>2$. Lemma~\ref{thm:rfp_implies_nncph} removes the left-canonical hypothesis.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Such a tensor has a structural form, so
-    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} applies.
+    chain commute, hence all do (Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}).
 \end{proof}
 
 \begin{definition}[Three-site ground-space projector and tripartite parent interaction]
@@ -197,7 +177,8 @@
 
 \begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
     \label{lem:three_site_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
+    \lean{MPSTensor.commute_threeSiteParentInteraction_term,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH,
         MPSTensor.threeSiteGroundSpaceProjection_eq_mul_of_overlapping,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping,
@@ -235,16 +216,19 @@
 
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
     \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
+    \lean{MPSTensor.isInjective_and_hasOverlappingTwoSiteCommutation_of_rfp,
+        MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,def:three_site_tripartite_parent_interaction,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
     Let $A$ be a matrix product tensor over any finite physical alphabet
     $\alpha$ admitting an Appendix~B structural decomposition
     $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
-    $\Lambda$, and pair-index isometry $U$. Then $P_{G_3(A)}$ has a
-    self-adjoint tripartite commuting parent Hamiltonian; equivalently, by
+    $\Lambda$, and pair-index isometry $U$. Then $A$ is
+    injective, $h_{AX}$ and $h_{XB}$ commute, and $(h_{AX},h_{XB})$ is a
+    self-adjoint tripartite commuting parent Hamiltonian for $P_{G_3(A)}$;
+    equivalently, by
     Theorem~\ref{thm:tripartite_parent_iff_decorrelated}, the outer sites $\{0\}$
     and $\{2\}$ are decorrelated in $P_{G_3(A)}$, that is, for all single-site
     operators $O_0,O_2$,
@@ -261,10 +245,10 @@
     By Lemmas~\ref{lem:appendixB_injective} and~\ref{thm:appendixB_overlapping_two_site_commutation} the hypotheses of
     Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} hold. A normal left-canonical fixed point has the
     decomposition by the Appendix~B structural theorem. In general the Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ is normal and
-    left-canonical, with
+    left-canonical, preserves injectivity, and satisfies
     \begin{align*}
         \mathcal E_{A'}^2 & =\mathcal E_{A'},
-                          & q_3(A')           & =q_3(A),
-                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)}.
+                          & q_2(A')           & =q_2(A).
     \end{align*}
+    Hence $A$ is injective and its overlapping two-site terms commute, reducing the general normal case to the left-canonical case.
 \end{proof}

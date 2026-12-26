@@ -185,6 +185,32 @@ def IsSimpleCanonicalForm [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : P
                       GL (Fin S.totalDim) ℂ) :
                     Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
 
+omit [Fintype α] in
+/-- A tensor equal to a sector decomposition up to a block-diagonal gauge generates the same
+matrix product vectors.
+
+Source: arXiv:1606.00608, equation `eq:II_CF1`, lines 217--246. -/
+theorem sameMPV₂Pos_of_eq_globalGaugeOfBlocks
+    {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
+    (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
+    (hEq : ∀ i : α × α,
+      M i =
+        cast (by rw [hTotal] :
+            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
+              Matrix (Fin D) (Fin D) ℂ)
+          ((MPSTensor.globalGaugeOfBlocks X :
+                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+            S.toTensor i *
+            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
+                GL (Fin S.totalDim) ℂ) :
+              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))) :
+    MPTensor.SameMPV₂Pos M S.toTensor := by
+  subst hTotal
+  have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
+    ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
+  exact fun N _ σ ↦ (hGauge.sameMPV N σ).symm
+
 /-- If the physical-trace transfer matrix of `M` squares to a multiple `c` of itself, so
 does that of every weighted canonical block: conjugate through the canonical-form gauge and
 read off the diagonal block indexed by `(j, q)`. -/

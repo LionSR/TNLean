@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
@@ -421,7 +422,7 @@ private theorem exists_reducedBlockState_apply (hK : Kraus.IsInjective K)
               (F.rightIndex (y i.castSucc), F.leftIndex (y i.succ))) *
             F.rightBoundarySum a (F.rightIndex (x (Fin.last n)))
               (F.rightIndex (y (Fin.last n)))) := by
-  obtain ⟨lam, hlam, a, b, ha, hb, hab, -⟩ :=
+  obtain ⟨lam, hlam, -, -, a, b, ha, hb, hab, -⟩ :=
     F.exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL hK hpos hZCL
   have htr := F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL hpos hZCL
     (show 0 < n + 2 by omega)
@@ -696,7 +697,7 @@ Proposition C.8 (`3to4`), lines 1569--1594, and Proposition `4to2`, lines
 theorem isSAL_iff_nonempty_commutingForm (K : MPOTensor d D)
     (hK : Kraus.IsInjective K) (hZCL : IsSourceZCL K) :
     IsSAL K ↔ Nonempty (CommutingForm K) :=
-  ⟨nonempty_commutingForm_of_isSAL K hK, fun ⟨data⟩ ↦
+  ⟨fun h ↦ (exists_commutingForm_mpo_eq_product_of_isSAL K hK h).nonempty, fun ⟨data⟩ ↦
     data.isSAL_of_isSourceZCL hK hZCL⟩
 
 end MPOTensor

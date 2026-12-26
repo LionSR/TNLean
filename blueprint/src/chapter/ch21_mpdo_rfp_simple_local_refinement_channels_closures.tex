@@ -1,0 +1,149 @@
+\subsection{Channels between closures of different lengths}
+
+Fix a physical-sector factorization of an MPO tensor $\mathcal K$ whose neighboring
+operators $\eta_{k,h}$ are positive semidefinite, and let
+\begin{align}
+    T_{k,h} & =\tr(\eta_{k,h}). \notag
+\end{align}
+The closure of a chain with virtual boundary $X$ depends on $X$ only through its two outer
+factors. The remaining factor is a positive semidefinite matrix whose trace is an entry of a
+power of $T$. It may be traced out and replaced by the one for another chain length, provided that
+the traces agree. This replaces the maps $\mathcal T_0,\mathcal T_1,\mathcal T_2$ and
+$\mathcal S_0,\mathcal S_1,\mathcal S_2$ of
+\cite[Appendix~C.2, lines~1518--1563]{Cirac2016MPDO_arXiv}.
+
+\begin{lemma}[Physical slices of a blocked tensor]
+    \label{thm:mpdo_blocked_outer_form}
+    \lean{MPOTensor.PhysicalSectorFactorization.traceMatrix,
+        MPOTensor.PhysicalSectorFactorization.HasOuterForm,
+        MPOTensor.PhysicalSectorFactorization.hasOuterForm_blockOp}
+    \leanok
+    \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator,def:mpdo_physical_blocking}
+    For every $n\geq1$ there are an isometry $W$ and positive semidefinite matrices
+    $N^{(n)}_{k,h}$ with
+    \begin{align}
+        \tr N^{(n)}_{k,h} & =(T^{n-1})_{k,h}, \notag
+    \end{align}
+    such that for all virtual indices $\beta,\alpha$
+    \begin{align}
+        \mathcal K^{[n]}[\beta,\alpha]
+         & =W\Bigl(\bigoplus_{k,h}(l_k)_\beta\otimes(r_h)_\alpha\otimes N^{(n)}_{k,h}\Bigr)W^\dagger.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:matrix_pos_semidef_block_diagonal}
+    For $n=1$ this is the physical-sector factorization, with $N^{(1)}_{k,h}=1$ on a
+    one-dimensional space if $k=h$ and on the zero space otherwise. For the induction step,
+    $\mathcal K^{[n+1]}[\beta,\alpha]
+        =\sum_\gamma\mathcal K[\beta,\gamma]\otimes\mathcal K^{[n]}[\gamma,\alpha]$, and the sum over
+    $\gamma$ contracts $(r_k)_\gamma\otimes(l_l)_\gamma$ to $\eta_{k,l}$. Hence the statement
+    holds with
+    \begin{align}
+        N^{(n+1)}_{k,h} & =\bigoplus_l\eta_{k,l}\otimes N^{(n)}_{l,h},
+                        &
+        \tr N^{(n+1)}_{k,h} & =\sum_lT_{k,l}(T^{n-1})_{l,h}=(T^n)_{k,h}.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{lemma}[Channels between closures with equal traces]
+    \label{thm:mpdo_channels_trace_matrix_powers}
+    \lean{MPOTensor.PhysicalSectorFactorization.HasOuterForm.exists_isChannel,
+        MPOTensor.PhysicalSectorFactorization.exists_isChannel_physCloseN_of_traceMatrix_pow_eq}
+    \lean{MPOTensor.physClose1_eq_sum_physicalSlice}
+    \leanok
+    \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator,def:phys_close}
+    If $T^{m-1}=T^{n-1}$ with $m,n\geq1$, then there is a trace-preserving completely positive
+    map $\Phi$ with $\Phi(\mathcal K_m(X))=\mathcal K_n(X)$ for every virtual matrix $X$.
+\end{lemma}
+
+% **Local fix (zero-weight quotient):** documented in
+% docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex.
+\begin{proof}\leanok
+    \uses{thm:mpdo_blocked_outer_form}
+    By Lemma~\ref{thm:mpdo_blocked_outer_form} it suffices to map
+    $\bigoplus_{k,h}Y_{k,h}\otimes N^{(m)}_{k,h}$ to
+    $\bigoplus_{k,h}Y_{k,h}\otimes N^{(n)}_{k,h}$ for all matrices $Y_{k,h}$. Measure the pair
+    $(k,h)$ and trace out the last factor, which gives $t\,Y_{k,h}$ with
+    $t=(T^{m-1})_{k,h}=(T^{n-1})_{k,h}$. If $t\neq0$, adjoin the density matrix
+    $t^{-1}N^{(n)}_{k,h}$. If $t=0$, then $N^{(n)}_{k,h}$ is positive semidefinite of trace zero, so
+    it vanishes, and any density matrix may be prepared. On the complement of the range of the
+    isometry prepare a fixed density matrix.
+\end{proof}
+
+\begin{lemma}[Proposition C.7]
+    \label{thm:mpdo_proposition_c7}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.exists_isChannel_physCloseN}
+    \leanok
+    \uses{def:mpdo_neighboring_trace_factorization,def:phys_close}
+    Suppose that $\tr(\eta_{k,h})=a_kb_h$ with $\sum_ka_kb_k=1$. Then for all $m,n\geq2$ there is
+    a trace-preserving completely positive map $\Phi$ with
+    $\Phi(\mathcal K_m(X))=\mathcal K_n(X)$ for every virtual matrix $X$. The cases
+    $(m,n)=(2,3)$ and $(3,2)$ are \cite[Proposition~C.7]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_channels_trace_matrix_powers}
+    The hypothesis gives $T^2=T$, hence $T^{m-1}=T=T^{n-1}$, and
+    Lemma~\ref{thm:mpdo_channels_trace_matrix_powers} applies.
+\end{proof}
+
+\begin{lemma}[Channels from an idempotent physical-trace transfer]
+    \label{thm:mpdo_channels_three_sites}
+    \lean{MPOTensor.PhysicalSectorFactorization.traceMatrix_pow_three,
+        MPOTensor.PhysicalSectorFactorization.exists_isChannel_physCloseN_of_physTraceTransfer_sq}
+    \leanok
+    \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator,def:mpo_physical_trace_transfer,def:phys_close}
+    If the physical-trace transfer of $\mathcal K$ is idempotent, then $T^3=T^2$, and for all
+    $m,n\geq3$ there is a trace-preserving completely positive map $\Phi$ with
+    $\Phi(\mathcal K_m(X))=\mathcal K_n(X)$ for every virtual matrix $X$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_channels_trace_matrix_powers,thm:mpdo_neighboring_trace_unit_closure}
+    Write the physical-trace transfer as $LQ$ with the matrices of
+    Lemma~\ref{thm:mpdo_neighboring_trace_unit_closure}. Then $T=QL$, and
+    $T^3=Q(LQ)^2L=Q(LQ)L=T^2$. Hence $T^{m-1}=T^2=T^{n-1}$ for $m,n\geq3$.
+\end{proof}
+
+\begin{lemma}[Fixed points among blocked tensors]
+    \label{thm:mpdo_blocked_rfp_iff_channels}
+    \lean{MPOTensor.physCloseN_add_self_reindex, MPOTensor.isRFPViaTS_blockOp_iff}
+    \leanok
+    \uses{def:is_rfp_via_ts,def:mpdo_physical_blocking,def:phys_close}
+    Let $K$ be an MPO tensor and $n\geq0$. The blocked tensor $K^{[n]}$ is a renormalization fixed
+    point if and only if there are trace-preserving completely positive maps $S,T$ with
+    $S(\mathcal K_{2n}(X))=\mathcal K_n(X)$ and $T(\mathcal K_n(X))=\mathcal K_{2n}(X)$ for every
+    virtual matrix $X$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The closures of $K^{[n]}$ on one and two sites are the closures of $K$ on $n$ and $2n$ sites,
+    up to the permutation of coordinates which cuts a chain of $2n$ sites in the middle.
+\end{proof}
+
+% **Scope restriction (supplied factorization):** Theorem 4.9(iv) supplies the
+% rank-one factorization only for each BNT representative and leaves the copy
+% weights unconstrained, so this is not the printed (iv)=>(v), which is refuted.
+% Documented in docs/paper-gaps/cpgsv17_pf_rank_one.tex.
+\begin{lemma}[Two-site blocking from a rank-one trace factorization]
+    \label{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}
+    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.blockTwo_isRFPViaTS}
+    \leanok
+    \uses{def:is_rfp_via_ts,def:mpdo_two_site_blocking,def:mpdo_neighboring_trace_factorization}
+    Under the hypotheses of Lemma~\ref{thm:mpdo_proposition_c7}, the blocked tensor
+    $\mathcal K^{[2]}$ is a renormalization fixed point. This is a statement about one
+    factorization of the whole tensor. The implication
+    \cite[Theorem~4.9, (iv)$\Rightarrow$(v)]{Cirac2016MPDO_arXiv}, where each representative of a
+    basis of normal tensors has such a factorization, is refuted by
+    Theorem~\ref{thm:mpdo_theorem49_iv_to_v_counterexample}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_proposition_c7,thm:mpdo_blocked_rfp_iff_channels}
+    Apply Lemma~\ref{thm:mpdo_proposition_c7} with $(m,n)=(4,2)$ and $(2,4)$, and then
+    Lemma~\ref{thm:mpdo_blocked_rfp_iff_channels}.
+\end{proof}
+

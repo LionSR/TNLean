@@ -204,14 +204,6 @@ namespace MPOTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- Reindexing a matrix by an equivalence and then by its inverse returns the
-original matrix. -/
-theorem equivReindexMap_symm_apply_self
-    {α β : Type*} (e : α ≃ β) (X : Matrix α α ℂ) :
-    Matrix.equivReindexMap e.symm (Matrix.equivReindexMap e X) = X := by
-  ext i j
-  simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv]
-
 /-- Word evaluation at fixed ket and bra words depends continuously on the MPO tensor.
 
 The recursive proof follows the ordered product in `evalWord`: the head matrix
@@ -463,6 +455,48 @@ theorem physClose2_blockOp_two_reindex (M : MPTensor (α × α) (Fin D))
     Matrix.reindex (blockOpTwoPairEquiv α) (blockOpTwoPairEquiv α)
         (physClose2 (M.blockOp 2) X) = physClose4 M X :=
   LinearMap.congr_fun (physClose2_blockOp_two M) X
+
+/-- After cutting a chain of `2L` sites in the middle, the `2L`-site closure of `M` is the two-site
+closure of `M.blockOp L`. -/
+theorem physCloseN_add_self_reindex (M : MPTensor (α × α) (Fin D)) (L : ℕ)
+    (X : Matrix (Fin D) (Fin D) ℂ) :
+    Matrix.reindex (Fin.appendEquiv L L).symm (Fin.appendEquiv L L).symm
+        (physCloseN M (L + L) X) = physClose2 (M.blockOp L) X := by
+  ext i j
+  simp [physCloseN_apply, Fin.appendEquiv, List.ofFn_fin_append, evalWord_append,
+    kraus_evalWord_ofFn_pair, Matrix.mul_assoc]
+
+/-- The blocked tensor `M.blockOp L` is a renormalization fixed point if and only if channels
+exchange the closures of `L` and of `2L` sites of `M`.
+
+Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1819--1825. -/
+theorem isRFPViaTS_blockOp_iff [Fintype α] (M : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    IsRFPViaTS (M.blockOp L) ↔
+      (∃ S : Matrix (Fin (L + L) → α) (Fin (L + L) → α) ℂ →ₗ[ℂ] Matrix (Fin L → α) (Fin L → α) ℂ,
+        IsChannel S ∧ ∀ X, S (physCloseN M (L + L) X) = physCloseN M L X) ∧
+      ∃ T : Matrix (Fin L → α) (Fin L → α) ℂ →ₗ[ℂ] Matrix (Fin (L + L) → α) (Fin (L + L) → α) ℂ,
+        IsChannel T ∧ ∀ X, T (physCloseN M L X) = physCloseN M (L + L) X := by
+  classical
+  let e : (Fin L → α) × (Fin L → α) ≃ (Fin (L + L) → α) := Fin.appendEquiv L L
+  have h₁ (X) : Matrix.equivReindexMap e.symm (physCloseN M (L + L) X) =
+      physClose2 (M.blockOp L) X := physCloseN_add_self_reindex M L X
+  have h₂ (X) : Matrix.equivReindexMap e (physClose2 (M.blockOp L) X) =
+      physCloseN M (L + L) X := by
+    rw [← h₁]
+    exact (Matrix.reindexLinearEquiv ℂ ℂ e e).apply_symm_apply _
+  simp only [IsRFPViaTS, physClose1_blockOp_eq_physCloseN]
+  constructor
+  · rintro ⟨S, T, hS, hT, hSM, hTM⟩
+    exact ⟨⟨S ∘ₗ Matrix.equivReindexMap e.symm,
+        isChannel_comp (Matrix.equivReindexMap_isChannel _) hS, fun X ↦ by
+          rw [LinearMap.comp_apply, h₁, hSM]⟩,
+      ⟨Matrix.equivReindexMap e ∘ₗ T, isChannel_comp hT (Matrix.equivReindexMap_isChannel _),
+        fun X ↦ by rw [LinearMap.comp_apply, hTM, h₂]⟩⟩
+  · rintro ⟨⟨S, hS, hSM⟩, T, hT, hTM⟩
+    exact ⟨S ∘ₗ Matrix.equivReindexMap e, Matrix.equivReindexMap e.symm ∘ₗ T,
+      isChannel_comp (Matrix.equivReindexMap_isChannel _) hS,
+      isChannel_comp hT (Matrix.equivReindexMap_isChannel _), fun X ↦ by
+        rw [LinearMap.comp_apply, h₂, hSM], fun X ↦ by rw [LinearMap.comp_apply, hTM, h₁]⟩
 
 /-- Trace-preserving completely positive maps exchanging the two-site and four-site physical
 closures witness that `M.blockOp 2` is a renormalization fixed point.

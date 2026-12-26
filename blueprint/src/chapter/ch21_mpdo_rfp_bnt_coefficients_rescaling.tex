@@ -135,6 +135,10 @@
 
 \begin{lemma}[Canonical form of \texorpdfstring{$R$}{R}]%
     \label{thm:mpdo_bnt_label_rescaling_stable_cf}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.retainedBlock_isTransferIdempotent}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.retainedBlock_isNormalTensor}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.R_eq_weight_smul_retainedBlock}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.canonicalFormData}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.R_isCanonicalForm}
     \leanok
     \uses{def:cpsv_canonical_form,def:nt_cpsv,thm:mpdo_bnt_label_rescaling_stable_length_dependence}
@@ -144,9 +148,8 @@
     (\ref{eq:cpsv_canonical_form}).
     It consists of a single normal block occupying the full bond
     space ($r=1$, $D_1=4$, $U=\Id$), with weight
-    $\mu=\sqrt{337/512}$. This is the unique positive weight for which
-    the normalized block $\mu^{-1}R^{\bullet\bullet}$ has an idempotent
-    transfer map, and hence spectral radius one.
+    $\mu=\sqrt{337/512}$. The normalized block $\mu^{-1}R^{\bullet\bullet}$
+    is a normal tensor with an idempotent transfer map.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_bnt_label_rescaling_stable_injective}
@@ -225,14 +228,16 @@
     The tensor $R$ of
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence} is a
     renormalization fixed point in the sense of Definition~\ref{def:is_rfp_via_ts}.
-    Identify each physical index with a pair of bits. The map from one site
-    to two inserts between the two bits of the site the density operator
+    Identify each physical index with a pair of bits. The two-site closure is
+    obtained from the one-site closure by inserting between the two bits of
+    the site the density operator
     \begin{align}
         \omega_{(u,v),(u',v')}
          & =\frac{25}{32}\,\mathbb{1}[u=v]\,\mathbb{1}[u'=v']\,W(u,u'),
         \notag
     \end{align}
-    and the map from two sites to one traces out the two inner bits.
+    where $W$ is the matrix of
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_bond_insertion}
@@ -244,7 +249,7 @@
             = \tn[trace]{ X & R : up*2={l,r}, down*2={l',r'} }\;
             \tn{ \omega : up*2={u,v}, down*2={u',v'} }. \]
     \end{tnmath}
-    Apply Lemma~\ref{thm:mpdo_rfp_bond_insertion}.
+    Apply Lemma~\ref{thm:mpdo_rfp_bond_insertion}: one channel inserts $\omega$, and the other traces out the two inner bits.
 \end{proof}
 
 % Source: arXiv:1606.00608, Theorem 4.14(ii), lines 972--985,

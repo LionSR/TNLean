@@ -44,7 +44,7 @@ factorization of the tensor `K` whose neighboring operators satisfy, for every
     = \bigoplus_{k_1,\ldots,k_N}\bigotimes_{n=1}^N \eta_{k_n,k_{n+1}}.
 \]
 The factorization has a coherently positive choice, and
-`MPOTensor.nonempty_commutingForm_of_isSAL` assembles its neighboring
+`MPOTensor.exists_commutingForm_mpo_eq_product_of_isSAL` assembles its neighboring
 operators into the common two-site bond of Proposition C.8 from injectivity and
 SAL alone.
 

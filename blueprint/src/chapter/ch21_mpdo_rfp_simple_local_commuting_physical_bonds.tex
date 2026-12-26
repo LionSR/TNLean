@@ -256,6 +256,7 @@
 \begin{lemma}[Commutativity on disjoint cyclic windows]
     \label{thm:mpdo_disjoint_cyclic_local_embeddings_comm}
     \lean{MPOTensor.disjoint_map_ringWindow_of_not_cyclicWindowsOverlap}
+    \lean{ManyBody.commute_placeAlong_of_disjoint}
     \leanok
     \uses{lem:cyclic_window_support_offsets}
     Let $L\leq N$, and let the cyclic windows $W_i^L$ and $W_j^L$ of an
@@ -441,7 +442,7 @@
 
 \begin{theorem}[Commuting form from SAL]%
     \label{cor:mpdo_eta_local_structure_of_is_sal}
-    \lean{MPOTensor.nonempty_commutingForm_of_isSAL}
+    \lean{MPOTensor.exists_commutingForm_mpo_eq_product_of_isSAL}
     \leanok
     \uses{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization,thm:mpdo_eta_coherent_positive_choice}
     Establishing Proposition~C.8, every injective MPO tensor satisfying SAL

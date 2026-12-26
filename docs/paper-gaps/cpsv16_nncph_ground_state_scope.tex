@@ -220,32 +220,12 @@ $G_2(A)=\sum_jG_2(B_j)$.\footnote{Formal theorems:
 The cyclic three-site restriction transports this commutator to every adjacent
 pair on every chain with $N>2$, and disjoint terms commute.\footnote{Formal
 theorems:
-\leanid{MPSTensor.parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute},
-\leanid{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}, and
-\leanid{MPSTensor.AppendixBStructuralData.isNNCPH}.}
+\leanid{MPSTensor.parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute} and
+\leanid{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}.}
 
 The self-adjoint tripartite condition of Definition~D.2 for these tensors, which
 is not used in the chain commutator proof, is recorded in
 \path{docs/paper-gaps/cpsv16_parent_commuting_hamiltonian_scope.tex}.
-
-The forward commutation statement is proved for normal
-left-canonical RFP tensors.\footnote{Formal declaration:
-\leanid{MPSTensor.rfp_implies_nncph_of_leftCanonical}.} For a
-CPSV normal tensor, spectral-radius-one normalization supplies a pure
-trace-preserving gauge. Gauge invariance of the physical RFP relation and of
-the canonical parent interactions transports the result
-unconditionally,\footnote{Formal declaration:
-\leanid{MPSTensor.rfp_implies_nncph}.} proving commutation
-for a single CPSV normal tensor without an external axiom.
-
-For the same tensor, transfer idempotence and normality imply one-site
-injectivity. The injective periodic-chain theorem identifies the kernel of the
-two-site parent Hamiltonian with the line spanned by the MPS vector for every
-$N>2$.\footnote{Formal theorem:
-\leanid{MPSTensor.rfp_hasParentHamiltonianGroundSpaceSpanning_single}.} Combining
-this equality with commutation and zero energy gives the complete forward
-NNCPH ground-space condition for a single normal sector.\footnote{Formal theorem:
-\leanid{MPSTensor.rfp_implies_hasNNCPHGroundSpaces_single}.}
 
 \section{Multiplicity-one basis direct sums}
 

@@ -315,9 +315,7 @@ theorem isGSNNCH_of_hasGSNNCHForm {M : MPOTensor d D}
 /-- **An injective tensor with the saturated area law generates Gibbs states
 of a nearest-neighbor commuting Hamiltonian.** The commuting product form is
 Proposition C.8; positivity and normalization then give the density-operator
-form of Definition 4.8, realized through one sector. The one-sector form is
-the commuting product form in which Proposition C.8 states its conclusion for
-an injective tensor.
+form of Definition 4.8. The proof realizes it through one sector.
 
 **Local fix (inactive sectors):** the local structure data is constructed
 through the inactive-sector repair; see
@@ -327,7 +325,7 @@ Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (source label 3to4),
 lines 1569--1594, and Definition 4.8, lines 829--850. -/
 theorem isGSNNCH_of_isInjective_of_isSAL (K : MPOTensor d D)
     (hK : Kraus.IsInjective K) (hSAL : IsSAL K) : IsGSNNCH K := by
-  obtain ⟨data⟩ := nonempty_commutingForm_of_isSAL K hK hSAL
+  obtain ⟨data, -⟩ := exists_commutingForm_mpo_eq_product_of_isSAL K hK hSAL
   refine isGSNNCH_of_hasGSNNCHForm data.hasGSNNCHForm fun N hN => ?_
   obtain ⟨hMpdo, htr, -⟩ := hSAL
   exact htr N (by omega)

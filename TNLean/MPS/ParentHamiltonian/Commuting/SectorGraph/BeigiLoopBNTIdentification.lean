@@ -478,7 +478,7 @@ multiplicity-one, unit-weight basis direct sum, and
 copies and arbitrary weights; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 -/
 theorem nncph_implies_rfp
-    (B : MPSTensor d D) [NeZero D]
+    (B : MPSTensor d D)
     {r : ℕ} {dim : Fin r → ℕ} (A : (j : Fin r) → MPSTensor d (dim j))
     (hLI : ∃ N₀ : ℕ, ∀ N > N₀,
       LinearIndependent ℂ (fun j : Fin r => mpvState (α := Fin d) (A j) N))
@@ -486,6 +486,9 @@ theorem nncph_implies_rfp
     (hNT : Kraus.IsNormal B) (hLeft : IsLeftCanonical B) :
     IsTransferIdempotent B := by
   classical
+  obtain rfl | hD := eq_or_ne D 0
+  · exact LinearMap.ext fun _ ↦ Subsingleton.elim _ _
+  have : NeZero D := ⟨hD⟩
   have hNNCPH3 : IsNNCPH B 3 := (hNNCPH 3 (by omega)).isNNCPH
   let F : BeigiSectorGraphData B := hNNCPH3.beigiSectorGraphData
   let : ∀ l : Loop F.edgeWeight, NeZero (F.loopSchmidtRank l) :=

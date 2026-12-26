@@ -24,7 +24,7 @@ operator `σ^{(N)}` up to a positive scalar at every chain length `N ≥ 2`
 their natural multiplicities, and one positive bond in every sector. At one chain
 length, the single-bond presentation is exactly its one-sector case
 (`MPOTensor.exists_oneSector_gsnnchData_iff`). The theorem
-`MPOTensor.nonempty_commutingForm_of_isSAL` proves the entropy-side implication
+`MPOTensor.exists_commutingForm_mpo_eq_product_of_isSAL` proves the entropy-side implication
 from SAL; this is Proposition C.8 of arXiv:1606.00608, Appendix C.2,
 lines 1569--1594.
 

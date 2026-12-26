@@ -7,9 +7,8 @@ module
 
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-import TNLean.MPS.MPDO.BNTSectors.BNTFactorizationChannels
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
+import TNLean.MPS.MPDO.PhysicalSector.BlockedSectorChannels
 
 /-!
 # The trace-norm obstruction to the CPSV16 blocking channels
@@ -242,7 +241,7 @@ theorem not_exists_neighboringTraceFactorization :
     ¬∃ F : PhysicalSectorFactorization tensor, Nonempty F.NeighboringTraceFactorization := by
   rintro ⟨F, ⟨H⟩⟩
   exact CPSVBlockingChannelCounterexample.not_exists_two_to_four_site_map
-    H.blockTwo_isRFPViaTS.exists_isChannel_two_to_four
+    (H.exists_isChannel_physCloseN le_rfl (by norm_num))
 
 end MPOTensor.NonCartesianActiveSectorCandidate
 

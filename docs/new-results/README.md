@@ -126,3 +126,17 @@ proves a uniform edge bound for every cut of a finite box or rectangular
 torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
+
+## Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the $n \ge 3$ blocking threshold
+
+[Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the sharp $n \ge 3$ blocking threshold](mpdo-sal-gsnnch-and-three-site-rfp.md)
+resolves the false two-site blocking claim in [CPSV Proposition C.15 / Theorem 4.9 `(ii) ⇒ (v)`](https://arxiv.org/abs/1606.00608)
+by proving channels between physical closures of all lengths $m, n \ge 3$
+([`exists_isChannel_physCloseN_of_isSAL_of_physTraceTransfer_sq`](../../TNLean/MPS/MPDO/BNTSectors/BNTFactorizationChannels.lean))
+and that every blocking $M^{[n]}$ with $n \ge 3$ is an operational
+renormalization fixed point
+([`blockOp_isRFPViaTS_of_isSAL_of_physTraceTransfer_sq`](../../TNLean/MPS/MPDO/BNTSectors/BNTFactorizationChannels.lean)),
+sharp against the five-letter $n = 2$ trace-norm counterexample. It also
+establishes the unconditional SAL $\Leftrightarrow$ GSNNCH equivalence
+for simple biCF MPDO tensors with source zero correlation length
+([`isSAL_iff_hasGSNNCHForm_of_isSourceZCL`](../../TNLean/MPS/MPDO/BNTSectors/OrthogonalSectorAreaLaw.lean)).

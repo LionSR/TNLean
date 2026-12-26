@@ -5,21 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Physical-coordinate transport of sector closures
 
-This file identifies the two-site and four-site closures in the physical
+This file identifies the two-site closures in the physical
 sector coordinates of Proposition C.7 with unitary congruences of the
-corresponding closures in the original physical coordinates.  It also proves
-that the physical-sector factorization and its neighboring trace factorization
-are invariant under a square unitary change of physical coordinates.
+corresponding closures in the original physical coordinates.
 
 ## References
 
@@ -28,11 +25,11 @@ are invariant under a square unitary change of physical coordinates.
   channel observation at lines 1821--1825
 
 **Scope restriction (active physical support compression):** the explicit
-`changePhysicalBasis` operation and the two-site/four-site closure transport
+`changePhysicalBasis` operation and the two-site closure transport
 identities do not appear as standalone constructions in CPSV16.  The source
 conjugates the full state by the physical isometry $U$ at lines 1439 and 1582,
 then explicitly ignores $U$ in the proof at lines 1519--1521.  This file gives
-the formal two-site and four-site identities which justify discarding that
+the formal two-site identities which justify discarding that
 basis change.  It is independent of the active factor-support compression.
 Recorded in
 `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
@@ -107,203 +104,6 @@ theorem changePhysicalBasis_smul
   rw [Matrix.mul_smul, Matrix.smul_mul]
   rfl
 
-/-- Regard a physical-sector factorization in square changed physical
-coordinates as a factorization of the original tensor.
-
-If the given factorization uses the physical isometry $U$, the transported
-factorization uses $UV$.  Its sector decomposition and its left and right
-tensor families are retained literally.
-
-The factorization data transported here are those of arXiv:1606.00608,
-Appendix C.2, equations `AppUkU=rl` and `etarl`, lines 1381--1450.  This
-coordinate-invariance construction is not stated in that source.  The matrix $V$
-is the physical coordinate change, not the source isometry $U$. -/
-noncomputable def ofChangePhysicalBasis
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (F : PhysicalSectorFactorization (changePhysicalBasis V K)) :
-    PhysicalSectorFactorization K where
-  sectorCount := F.sectorCount
-  leftDim := F.leftDim
-  rightDim := F.rightDim
-  leftDim_pos := F.leftDim_pos
-  rightDim_pos := F.rightDim_pos
-  sectorEquiv := F.sectorEquiv
-  physicalIsometry := F.physicalIsometry * V
-  physicalIsometry_isometry := by
-    rw [Matrix.conjTranspose_mul]
-    calc
-      (Vᴴ * F.physicalIsometryᴴ) * (F.physicalIsometry * V) =
-          Vᴴ * (F.physicalIsometryᴴ * F.physicalIsometry) * V := by
-        simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [F.physicalIsometry_isometry, Matrix.mul_one, hV]
-  leftTensor := F.leftTensor
-  rightTensor := F.rightTensor
-  factorization := by
-    intro beta alpha
-    rw [← F.factorization beta alpha]
-    apply congrArg (Matrix.reindex F.sectorEquiv F.sectorEquiv)
-    change
-      (F.physicalIsometry * V) * physicalSlice K beta alpha *
-          (F.physicalIsometry * V)ᴴ =
-        F.physicalIsometry *
-          (V * physicalSlice K beta alpha * Vᴴ) *
-            F.physicalIsometryᴴ
-    rw [Matrix.conjTranspose_mul]
-    simp only [Matrix.mul_assoc]
-
-/-- Changing square physical coordinates transports a physical-sector
-factorization by replacing its source isometry $U$ with $UV^\dagger$.
-
-All sector data and both tensor families are retained literally.  This is the
-inverse construction to `ofChangePhysicalBasis` for a square isometry.
-
-The factorization data are from arXiv:1606.00608, Appendix C.2, equations
-`AppUkU=rl` and `etarl`, lines 1381--1450.  The coordinate transport itself is
-not stated in that source. -/
-noncomputable def toChangePhysicalBasis
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (F : PhysicalSectorFactorization K) :
-    PhysicalSectorFactorization (changePhysicalBasis V K) where
-  sectorCount := F.sectorCount
-  leftDim := F.leftDim
-  rightDim := F.rightDim
-  leftDim_pos := F.leftDim_pos
-  rightDim_pos := F.rightDim_pos
-  sectorEquiv := F.sectorEquiv
-  physicalIsometry := F.physicalIsometry * Vᴴ
-  physicalIsometry_isometry := by
-    have hVV : V * Vᴴ = 1 := mul_eq_one_comm.mpr hV
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    calc
-      (V * F.physicalIsometryᴴ) * (F.physicalIsometry * Vᴴ) =
-          V * (F.physicalIsometryᴴ * F.physicalIsometry) * Vᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [F.physicalIsometry_isometry, Matrix.mul_one, hVV]
-  leftTensor := F.leftTensor
-  rightTensor := F.rightTensor
-  factorization := by
-    intro beta alpha
-    rw [← F.factorization beta alpha]
-    apply congrArg (Matrix.reindex F.sectorEquiv F.sectorEquiv)
-    change
-      (F.physicalIsometry * Vᴴ) *
-          (V * physicalSlice K beta alpha * Vᴴ) *
-            (F.physicalIsometry * Vᴴ)ᴴ =
-        F.physicalIsometry * physicalSlice K beta alpha *
-          F.physicalIsometryᴴ
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    calc
-      (F.physicalIsometry * Vᴴ) *
-            (V * physicalSlice K beta alpha * Vᴴ) *
-              (V * F.physicalIsometryᴴ) =
-          F.physicalIsometry *
-              ((Vᴴ * V) * physicalSlice K beta alpha * (Vᴴ * V)) *
-            F.physicalIsometryᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = F.physicalIsometry * physicalSlice K beta alpha *
-          F.physicalIsometryᴴ := by rw [hV, Matrix.one_mul, Matrix.mul_one]
-
-/-- Pulling a factorization back through a square physical coordinate change
-leaves every neighboring operator unchanged. -/
-@[simp] theorem ofChangePhysicalBasis_neighboringOperator
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (F : PhysicalSectorFactorization (changePhysicalBasis V K))
-    (k h : Fin F.sectorCount) :
-    (F.ofChangePhysicalBasis V hV).neighboringOperator k h =
-      F.neighboringOperator k h :=
-  rfl
-
-/-- Changing square physical coordinates leaves every neighboring operator of
-the transported factorization unchanged. -/
-@[simp] theorem toChangePhysicalBasis_neighboringOperator
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
-    (F.toChangePhysicalBasis V hV).neighboringOperator k h =
-      F.neighboringOperator k h :=
-  rfl
-
-/-- Transport a neighboring trace factorization from square changed physical
-coordinates back to the original tensor.
-
-The matrices $\eta_{k,h}$ and the real coefficient families $a_k,b_h$ are
-unchanged.  Thus positivity, the trace identities
-$\operatorname{tr}(\eta_{k,h})=a_kb_h$, and
-$\sum_k a_kb_k=1$ are the given clauses themselves.
-
-The transported data are those of arXiv:1606.00608, Appendix C.2, lines
-1381--1450.  Their invariance under an additional square physical coordinate
-change is a project-derived observation, not a statement of that source. -/
-noncomputable def NeighboringTraceFactorization.ofChangePhysicalBasis
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    {F : PhysicalSectorFactorization (changePhysicalBasis V K)}
-    (H : NeighboringTraceFactorization F) :
-    NeighboringTraceFactorization (F.ofChangePhysicalBasis V hV) where
-  neighboringOperator_pos := H.neighboringOperator_pos
-  a := H.a
-  b := H.b
-  trace_neighboringOperator := H.trace_neighboringOperator
-  sum_mul := H.sum_mul
-
-/-- Transport a neighboring trace factorization through a square physical
-coordinate change.
-
-The neighboring operators $\eta_{k,h}$ and the coefficient families $a_k,b_h$
-are retained literally.  This is the project-derived reverse construction to
-`NeighboringTraceFactorization.ofChangePhysicalBasis`; it is not printed in
-arXiv:1606.00608. -/
-noncomputable def NeighboringTraceFactorization.toChangePhysicalBasis
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
-    {F : PhysicalSectorFactorization K} (H : NeighboringTraceFactorization F) :
-    NeighboringTraceFactorization (F.toChangePhysicalBasis V hV) where
-  neighboringOperator_pos := H.neighboringOperator_pos
-  a := H.a
-  b := H.b
-  trace_neighboringOperator := H.trace_neighboringOperator
-  sum_mul := H.sum_mul
-
-/-- Existence of a neighboring trace factorization is invariant under a square
-isometric change of physical coordinates.
-
-This theorem transports the $\eta_{k,h}$, $a_k$, and $b_h$ data appearing in
-arXiv:1606.00608, Theorem 4.9(iv) and Appendix C.2, lines 1381--1450.  The
-coordinate-invariance equivalence itself is project-derived and is not a
-statement printed in that source. -/
-theorem exists_neighboringTraceFactorization_changePhysicalBasis_iff
-    (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1) :
-    (∃ F : PhysicalSectorFactorization K,
-        Nonempty F.NeighboringTraceFactorization) ↔
-      ∃ F : PhysicalSectorFactorization (changePhysicalBasis V K),
-        Nonempty F.NeighboringTraceFactorization := by
-  constructor
-  · rintro ⟨F, ⟨H⟩⟩
-    exact ⟨F.toChangePhysicalBasis V hV,
-      ⟨H.toChangePhysicalBasis V hV⟩⟩
-  · rintro ⟨F, ⟨H⟩⟩
-    exact ⟨F.ofChangePhysicalBasis V hV,
-      ⟨H.ofChangePhysicalBasis V hV⟩⟩
-
-/-- Existence of neighboring trace data is invariant under a rectangular
-matrix that is unitary between its finite physical coordinate spaces.
-
-Finite-dimensional unitarity forces the two coordinate dimensions to agree,
-so this proposition reduces to the square coordinate transport above.  It
-retains the $\eta_{k,h}$, $a_k$, and $b_h$ data from arXiv:1606.00608,
-Theorem 4.9(iv) and Appendix C.2, lines 1381--1450, literally.  The rectangular
-equivalence is project-derived and is not stated in that source. -/
-theorem exists_neighboringTraceFactorization_changePhysicalBasis_iff_of_isUnitaryBetween
-    {e : ℕ} (V : Matrix (Fin e) (Fin d) ℂ)
-    (hV : V.IsUnitaryBetween) :
-    (∃ F : PhysicalSectorFactorization K,
-        Nonempty F.NeighboringTraceFactorization) ↔
-      ∃ F : PhysicalSectorFactorization (changePhysicalBasis V K),
-        Nonempty F.NeighboringTraceFactorization := by
-  have hed : e = d := by
-    apply le_antisymm
-    · simpa using Matrix.IsCoisometry.card_le V hV.2
-    · simpa using Matrix.IsIsometry.card_le V hV.1
-  subst e
-  exact exists_neighboringTraceFactorization_changePhysicalBasis_iff V hV.1
-
 theorem sectorCoordinateTensor_eq_changePhysicalBasis
     (F : PhysicalSectorFactorization K) :
     F.sectorCoordinateTensor = changePhysicalBasis F.physicalCoordinateMatrix K := by
@@ -322,20 +122,6 @@ noncomputable def physicalCoordinateMatrixTwo
   Matrix.kroneckerMap (· * ·)
     F.physicalCoordinateMatrix F.physicalCoordinateMatrix
 
-/-- The right-associated four-site product of the physical coordinate matrix. -/
-noncomputable def physicalCoordinateMatrixFour
-    (F : PhysicalSectorFactorization K) :
-    Matrix
-      (Fin (Fintype.card (SectorSiteIndex F)) ×
-        (Fin (Fintype.card (SectorSiteIndex F)) ×
-          (Fin (Fintype.card (SectorSiteIndex F)) ×
-            Fin (Fintype.card (SectorSiteIndex F)))))
-      (Fin d × (Fin d × (Fin d × Fin d))) ℂ :=
-  Matrix.kroneckerMap (· * ·) F.physicalCoordinateMatrix
-    (Matrix.kroneckerMap (· * ·) F.physicalCoordinateMatrix
-      (Matrix.kroneckerMap (· * ·)
-        F.physicalCoordinateMatrix F.physicalCoordinateMatrix))
-
 theorem physicalCoordinateMatrixTwo_isometry
     (F : PhysicalSectorFactorization K) :
     F.physicalCoordinateMatrixTwoᴴ * F.physicalCoordinateMatrixTwo = 1 := by
@@ -349,20 +135,6 @@ theorem physicalCoordinateMatrixTwo_coisometry
   rw [physicalCoordinateMatrixTwo, Matrix.conjTranspose_kronecker,
     ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_coisometry]
   exact Matrix.one_kronecker_one
-
-theorem physicalCoordinateMatrixFour_isometry
-    (F : PhysicalSectorFactorization K) :
-    F.physicalCoordinateMatrixFourᴴ * F.physicalCoordinateMatrixFour = 1 := by
-  simp only [physicalCoordinateMatrixFour, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_isometry]
-  repeat' rw [Matrix.one_kronecker_one]
-
-theorem physicalCoordinateMatrixFour_coisometry
-    (F : PhysicalSectorFactorization K) :
-    F.physicalCoordinateMatrixFour * F.physicalCoordinateMatrixFourᴴ = 1 := by
-  simp only [physicalCoordinateMatrixFour, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_coisometry]
-  repeat' rw [Matrix.one_kronecker_one]
 
 theorem changePhysicalBasis_apply_eq_sum {α β : Type*} [Fintype α]
     (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (i j : β) :
@@ -400,27 +172,6 @@ theorem physicalCoordinateMatrixTwo_physClose2
       fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _
     fun _ ↦ by dsimp; ring
 
-/-- The four-site closure transforms by the four-site physical coordinate
-matrix. -/
-theorem physicalCoordinateMatrixFour_physClose4
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    singleKrausMap F.physicalCoordinateMatrixFour (physClose4 K X) =
-      physClose4 F.sectorCoordinateTensor X := by
-  rw [F.sectorCoordinateTensor_eq_changePhysicalBasis]
-  ext ⟨i₁, i₂, i₃, i₄⟩ ⟨j₁, j₂, j₃, j₄⟩
-  simp only [physClose4_apply]
-  simp_rw [changePhysicalBasis_apply_eq_sum]
-  simp only [singleKrausMap_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    physicalCoordinateMatrixFour, Matrix.kroneckerMap_apply, physClose4_apply,
-    Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_mul']
-  simp_rw [Finset.mul_sum, Finset.sum_mul]
-  simp only [← Fintype.sum_prod_type']
-  exact Fintype.sum_equiv
-    ⟨fun p ↦ ((p.2.2.2.2, p.1.2.2.2), (p.2.2.2.1, p.1.2.2.1), (p.2.2.1, p.1.2.1), (p.2.1, p.1.1)),
-      fun p ↦ ((p.2.2.2.2, p.2.2.1.2, p.2.1.2, p.1.2), (p.2.2.2.1, p.2.2.1.1, p.2.1.1, p.1.1)),
-      fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun _ ↦ by dsimp; ring
-
 theorem physicalCoordinateMatrixTwo_conjTranspose_physClose2
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
     singleKrausMap F.physicalCoordinateMatrixTwoᴴ
@@ -431,16 +182,5 @@ theorem physicalCoordinateMatrixTwo_conjTranspose_physClose2
   simp only [← Matrix.mul_assoc, F.physicalCoordinateMatrixTwo_isometry,
     Matrix.one_mul]
   rw [Matrix.mul_assoc, F.physicalCoordinateMatrixTwo_isometry, Matrix.mul_one]
-
-theorem physicalCoordinateMatrixFour_conjTranspose_physClose4
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    singleKrausMap F.physicalCoordinateMatrixFourᴴ
-        (physClose4 F.sectorCoordinateTensor X) =
-      physClose4 K X := by
-  rw [← F.physicalCoordinateMatrixFour_physClose4]
-  simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
-  simp only [← Matrix.mul_assoc, F.physicalCoordinateMatrixFour_isometry,
-    Matrix.one_mul]
-  rw [Matrix.mul_assoc, F.physicalCoordinateMatrixFour_isometry, Matrix.mul_one]
 
 end MPOTensor.PhysicalSectorFactorization
