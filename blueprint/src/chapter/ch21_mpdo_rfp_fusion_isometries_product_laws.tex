@@ -164,15 +164,16 @@ $m_\alpha=\tr(\mu_\alpha)$ is assumed.
 % docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex.
 \begin{lemma}[A renormalization fixed point has active-sector fusion]%
     \label{lem:mpdo_rfp_active_fusion}
-    \lean{MPOTensor.CPSVVerticalDecomposition.Matched.hasBNTFusionTensorClause}
+    \lean{MPOTensor.CPSVVerticalDecomposition.Matched.exists_bntFusionTensorClause}
     \lean{MPOTensor.IsRFPViaTS.hasBNTFusionTensorClause}
     \leanok
     \uses{def:mpdo,def:cpsv_canonical_form,def:is_rfp_via_ts,def:matched_vertical_decompositions,def:mpdo_bnt_fusion_tensor_clause}
     Let $M$ be in canonical form and generate matrix product density operators.
     If a vertical canonical decomposition of $M$ is matched with one of
-    $M^{[2]}$, then it satisfies the active-sector fusion and idempotent
+    $M^{[2]}$, then the given decomposition of $M$ satisfies the active-sector fusion and idempotent
     relations of Definition~\ref{def:mpdo_bnt_fusion_tensor_clause}. In
-    particular, this holds for every renormalization fixed point $M$, which is
+    particular, every renormalization fixed point $M$ has a vertical canonical
+    decomposition satisfying these relations, which is
     the implication (i)$\Rightarrow$(iii) of
     \cite[Theorem~4.14 and Appendix~C.4, lines~2009--2045]{Cirac2016MPDO_arXiv}.
 \end{lemma}

@@ -48,7 +48,7 @@ positivity of the neighboring operators obtained in the preceding Lemma `propSN`
 hypothesis (recording only the conditional product or scalar identity, without a positivity
 hypothesis), while `commutingForm` takes both `PhysicalSectorFactorization K` and positivity of
 the neighboring operators as hypotheses. The source-faithful implication is
-`MPOTensor.nonempty_commutingForm_of_isSAL`; see
+`MPOTensor.exists_commutingForm_mpo_eq_product_of_isSAL`; see
 `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
 

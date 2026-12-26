@@ -38,12 +38,10 @@
     \label{lem:rfp_parent_gauge_invariance}
     \lean{MPTensor.GaugeEquiv.isTransferIdempotent_iff}
     \lean{MPTensor.GaugeEquiv.parentInteraction_eq}
-    \lean{MPTensor.GaugeEquiv.parentRingInteraction_eq}
-    \lean{MPTensor.GaugeEquiv.isNNCPH}
     \leanok
     \uses{def:gauge_equiv,def:mps_transfer_idempotence,def:parent_interaction}
-    A gauge transformation preserves transfer idempotence, every local MPS space, the canonical parent
-    interaction and all its translated local terms.
+    A gauge transformation preserves transfer idempotence, every local MPS space, and the canonical parent
+    interaction.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -53,44 +51,7 @@
         \[ \tn{ B : up=i_1 & B : up=i_2 } = \tn{ X & A : up=i_1 & A : up=i_2 & X^{-1} }
             = \tn{ & U : up={i_1,i_2} & \\ X & A & X^{-1} } = \tn{ U : up={i_1,i_2} \\ B } \]
     \end{tnmath}
-    so idempotence is preserved. The local MPS spaces agree, hence $h_i^{(N)}(A)=h_i^{(N)}(B)$.
-\end{proof}
-
-\begin{lemma}[Renormalization fixed points have commuting nearest-neighbor local terms]\label{thm:rfp_implies_nncph}
-    \lean{MPSTensor.rfp_implies_nncph}
-    \leanok
-    \uses{def:mps_transfer_idempotence,def:is_nncph,def:nt_cpsv}
-    If $A$ has nonzero virtual dimension, is a normal tensor in the sense of
-    \cite{Cirac2016MPDO_arXiv}, and is a renormalization fixed point, then for
-    every chain length $N>2$ the two-site local terms commute.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_normal_tp_gauge,lem:rfp_parent_gauge_invariance,thm:left_canonical_rfp_chain_commutation,thm:gauge_invariance_normal}
-    In the trace-preserving gauge, a similarity that preserves the parent interactions, the bond projectors of Appendix~B give
-    $h_0^{(3)}h_1^{(3)} =h_1^{(3)}h_0^{(3)}$. Translate it; terms with disjoint supports commute.
-\end{proof}
-
-\begin{lemma}[Nearest-neighbor parent ground spaces for a single normal RFP tensor]%
-    \label{thm:rfp_single_normal_nncph_ground_spaces}
-    \lean{MPSTensor.rfp_hasParentHamiltonianGroundSpaceSpanning_single}
-    \lean{MPSTensor.rfp_implies_hasNNCPHGroundSpaces_single}
-    \leanok
-    \uses{def:mps_transfer_idempotence,def:nt_cpsv,def:parent_hamiltonian_ground_space_spanning,def:has_nncph_ground_spaces}
-    Let $A$ have positive bond dimension and be a normal renormalization
-    fixed-point tensor in the sense of \cite{Cirac2016MPDO_arXiv}. If the
-    canonical-form tensor consists of the single normal sector $A$, then for
-    every $N>2$,
-    $\ker H_2^{(N)}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}$.
-    Its translated two-site interactions also commute and annihilate
-    $V^{(N)}(A)$. Hence the singleton family satisfies the all-chain
-    nearest-neighbor commuting parent-Hamiltonian ground-space condition.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_normal_eventually_injective,thm:rfp_nt_injective,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:chain_ground_space_eq_mpv_blk,lem:bnt_span_eq_sum_mpv_submodules,thm:rfp_implies_nncph}
-    Spectral normality and the fixed-point equation make $A$ injective, so for $N>2$ the injective periodic-chain theorem gives
-    $\ker H_2^{(N)}(A) =\mathcal G_{N,2}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}$. For commutation see Lemma~\ref{thm:rfp_implies_nncph}.
+    so idempotence is preserved. The local MPS spaces agree, hence the projectors onto their orthogonal complements agree.
 \end{proof}
 
 \begin{lemma}[Commuting nearest-neighbor terms for distinct multiplicity-one RFP sectors]%

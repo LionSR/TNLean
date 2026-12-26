@@ -167,12 +167,7 @@ theorem IsSimpleCanonicalForm.isSimple [DecidableEq α] {M : MPTensor (α × α)
   let e : (Fin 1 → α) × (Fin 1 → α) ≃ α × α :=
     Equiv.prodCongr (Equiv.funUnique (Fin 1) α) (Equiv.funUnique (Fin 1) α)
   let P := S.reindexPhysical e
-  have hGauge : MPTensor.GaugeEquiv S.toTensor M := by
-    refine ⟨MPSTensor.globalGaugeOfBlocks X, ?_⟩
-    intro i
-    simpa using hEq i
-  have hSame : MPTensor.SameMPV₂Pos M S.toTensor :=
-    MPTensor.SameMPV.toSameMPV₂Pos (fun N σ => (hGauge.sameMPV N σ).symm)
+  have hSame := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   have hBlock : M.blockOp 1 = Kraus.reindexPhysical e M := by
     funext ⟨a, b⟩
     simp [e, Kraus.reindexPhysical]

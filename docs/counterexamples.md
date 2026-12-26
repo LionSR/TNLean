@@ -137,6 +137,9 @@ mathematical obstruction.
   hypotheses refutes the bare channel conclusion itself, not merely the
   representativewise proof route. Its two-site blocking is not an RFP in the
   sense of Definition 4.1.
+- What remains true: for chains of at least three sites the channels exist, and
+  the block of `n ≥ 3` sites is an RFP
+  (`MPOTensor.blockOp_isRFPViaTS_of_isSAL_of_physTraceTransfer_sq`).
 - Source note:
   `docs/paper-gaps/cpsv16_prop_c15_blocking_channel_false.tex`.
 

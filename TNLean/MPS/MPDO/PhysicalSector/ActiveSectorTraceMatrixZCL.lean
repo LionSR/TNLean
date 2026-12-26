@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.Schmidt.MaximalOverlap
 import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity

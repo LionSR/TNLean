@@ -103,6 +103,13 @@ noncomputable def physClose1 (M : MPTensor (α × α) (Fin D)) :
 @[simp] lemma physClose1_apply (M : MPTensor (α × α) (Fin D)) (X : Matrix (Fin D) (Fin D) ℂ)
     (i j : α) : physClose1 M X i j = Matrix.trace (M (i, j) * X) := rfl
 
+/-- The one-site closure is a linear combination of the physical slices. -/
+theorem physClose1_eq_sum_physicalSlice (K : MPTensor (α × α) (Fin D))
+    (X : Matrix (Fin D) (Fin D) ℂ) :
+    physClose1 K X = ∑ b, ∑ a, X a b • physicalSlice K b a := by
+  ext i j
+  simp [Matrix.trace, Matrix.mul_apply, Matrix.sum_apply, physicalSlice, mul_comm]
+
 /-- The trace of the one-site physical closure is the trace pairing with the
 physical-trace transfer.
 

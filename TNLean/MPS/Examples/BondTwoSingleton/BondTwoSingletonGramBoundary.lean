@@ -69,10 +69,6 @@ lemma singletonTensor_isInjective : Kraus.IsInjective singletonTensor :=
   MPSTensor.isInjective_of_letter_eq_smul_single fun a b ↦
     ⟨_, 1, one_ne_zero, (singletonTensor_diagonal a b).trans (one_smul _ _).symm⟩
 
-/-- The singleton retained tensor is normal at word length one. -/
-lemma singletonTensor_isNormal : Kraus.IsNormal singletonTensor :=
-  singletonTensor_isInjective.isNormal
-
 /-- The terminal all-ones matrix of the singleton tensor. -/
 def terminalJ : Matrix I I ℂ :=
   !![1, 1; 1, 1]

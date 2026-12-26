@@ -25,7 +25,7 @@ repeated copies and arbitrary weights is the same; see
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines 543--555,
-equations (3.16)--(3.18), lines 549--578, and Appendix B, lines 1305--1307.
+equations (43)--(47), lines 549--578, and Appendix B, lines 1305--1307.
 -/
 
 @[expose] public section

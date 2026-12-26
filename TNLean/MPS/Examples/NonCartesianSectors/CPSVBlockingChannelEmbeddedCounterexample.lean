@@ -8,8 +8,7 @@ module
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
 import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelObstruction
-import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-import TNLean.MPS.MPDO.BNTSectors.BNTFactorizationChannels
+import TNLean.MPS.MPDO.PhysicalSector.BlockedSectorChannels
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
@@ -110,7 +109,7 @@ theorem embedded_not_exists_neighboringTraceFactorization :
       Nonempty F.NeighboringTraceFactorization := by
   rintro ⟨F, ⟨H⟩⟩
   exact not_exists_embedded_two_to_four_site_map
-    H.blockTwo_isRFPViaTS.exists_isChannel_two_to_four
+    (H.exists_isChannel_physCloseN le_rfl (by norm_num))
 
 end MPOTensor.CPSVBlockingChannelCounterexample
 
