@@ -109,31 +109,24 @@ Euclidean operator norm.
         \eta_l\sum_{z\in K_l}d_z(B).
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_channel_shell_finite_bound, thm:al_channel_shell_coefficient_nonneg,
         thm:al_root_channel_outside_oscillation, def:al_local_channel_shell}
-    Set $a_l=\eta_l\sum_{z\in K_l}d_z(B)\ge0$ and induct on $n$. If
-    $y\notin K_n$, Lemma~\ref{thm:al_root_channel_outside_oscillation} gives
-    $d_y(\mathcal E_n(B))\le d_y(B)$, which implies
-    (\ref{eq:al_propagation_finite_increment}) since $a_l\ge0$. For $n=0$ and
-    $y\in K_0$, $\mathcal E_0(B)=B+\Delta_0(B)$ and
-    Lemma~\ref{thm:al_channel_shell_finite_bound} give
+    Set $a_l=\eta_l\sum_{z\in K_l}d_z(B)\ge0$ and induct on $n$. If $y\notin K_n$,
+    Lemma~\ref{thm:al_root_channel_outside_oscillation} gives $d_y(\mathcal E_n(B))\le d_y(B)$. Otherwise use
+    Lemma~\ref{thm:al_channel_shell_finite_bound}. For $\mathcal E_0(B)=B+\Delta_0(B)$
     \begin{align}
         d_y(\mathcal E_0(B))
-         & \le d_y(B)+d_y(\Delta_0(B))\le d_y(B)+2a_0.
+         & \le d_y(B)+d_y(\Delta_0(B))\le d_y(B)+2a_0
         \label{eq:al_propagation_increment_zero}
     \end{align}
-    For $y\in K_{n+1}$, $\mathcal E_{n+1}(B)=\mathcal E_n(B)+\Delta_{n+1}(B)$
-    and Lemma~\ref{thm:al_channel_shell_finite_bound} yield
+    and for $\mathcal E_{n+1}(B)=\mathcal E_n(B)+\Delta_{n+1}(B)$
     \begin{align}
         d_y(\mathcal E_{n+1}(B))
          & \le d_y(\mathcal E_n(B))+2\|\Delta_{n+1}(B)\|
-        \le d_y(\mathcal E_n(B))+2a_{n+1},
+        \le d_y(\mathcal E_n(B))+2a_{n+1}.
         \label{eq:al_propagation_increment_step}
     \end{align}
-    and applying the induction hypothesis to $d_y(\mathcal E_n(B))$ in
-    (\ref{eq:al_propagation_increment_step}) closes the induction.
 \end{proof}
 
 \subsection{Stretched-exponential localization errors}

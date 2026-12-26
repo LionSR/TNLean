@@ -103,13 +103,10 @@ $u$ has $(s_0,n)=(2u,\lceil C_Bu\rceil)$, with $k_0$ chosen after $D_0,C_B$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_mark_endpoint_distance,def:area_law_uniform_repair_conclusion,thm:area_law_repair_descendant_scales,thm:area_law_repair_margins}
-    By Lemmas~\ref{thm:area_law_repair_descendant_scales}
-    and~\ref{thm:area_law_repair_margins}, $S_m=d^{(j)}(t_k)$ and
-    $1\le d(S)\le S^{\rho_0}\le S$ give $d(S_m)\le t_k$. Since $y$ lies within
-    $2d(t_k)$ of the initial ancestor mark $v_0$
-    (Definition~\ref{def:area_law_uniform_repair_conclusion}, even when
-    extending into the dummy region),~(\ref{eq:area_law_initial_mark_dist}) and
-    the triangle inequality give~(\ref{eq:area_law_descendant_birth_dist}).
+    As $S_m=d^{(j)}(t_k)$ and $1\le d(S)\le S^{\rho_0}\le S$
+    (Lemmas~\ref{thm:area_law_repair_descendant_scales}, \ref{thm:area_law_repair_margins}), $d(S_m)\le t_k$. The
+    point $y$ lies within $2d(t_k)$ of $v_0$ (Definition~\ref{def:area_law_uniform_repair_conclusion}), also in the
+    dummy region; use~(\ref{eq:area_law_initial_mark_dist}).
 \end{proof}
 
 \begin{lemma}[Cut clearance of belt birth templates]

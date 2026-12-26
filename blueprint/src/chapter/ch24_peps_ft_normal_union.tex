@@ -58,12 +58,8 @@ injective regions are injective.
     $B\cup C=V\setminus R$ satisfies $\inj(B\cup C)$.
 \end{lemma}
 \begin{proof}\leanok
-    Suppose $\sum_\rho c_\rho T_{A,V\setminus R}^\rho=0$. Applying the left
-    inverse of $\inj(B)$ strips the $B$-block, so the coupling of $c_\rho$ with
-    $T_{A,C}$ vanishes for every $\partial B$ configuration. Applying $\inj(C)$
-    then forces $c_\rho=0$ on every boundary configuration $\rho$ realized by a
-    global virtual configuration; since $D_f>0$ makes the restriction to
-    $\partial(V\setminus R)$ surjective, $c_\rho=0$ for all $\rho$.
+    Let $\sum_\rho c_\rho T_{A,V\setminus R}^\rho=0$. The left inverse for $B$ strips the $B$-block, and then $\inj(C)$ gives
+    $c_\rho=0$ for all $\rho$, as each extends to a global configuration by $D_f>0$.
 \end{proof}
 
 \begin{lemma}[Union of two disjoint injective regions]%
@@ -109,14 +105,9 @@ injective regions are injective.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Set $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}) and suppose
-    $\sum_\rho c_\rho T_{A,A\cup B}^\rho=0$. Left-inverting $\inj(A)$ strips
-    $P_0\cup P_1=A$, leaving the $P_2$-contraction zero for every $\partial A$
-    configuration. Partitioning $\partial(A\cup B)$ into the edges incident to
-    $B$ and the outer edges of $P_0$, fixing the outer-$P_0$ label to a
-    reference value, reinserting $P_1$, and left-inverting $\inj(B)$ forces
-    $c_\rho=0$ on each fiber; surjectivity of global configurations onto
-    $\partial(A\cup B)$ (from $D_f>0$) then gives $c_\rho=0$ for all $\rho$.
+    Let $\sum_\rho c_\rho T_{A,A\cup B}^\rho=0$, with $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}). The left
+    inverse for $A=P_0\cup P_1$ leaves the $P_2$-contraction zero. Fix the labels on the outer edges of $P_0$, reinsert $P_1$
+    and apply the left inverse for $B$: $c_\rho=0$ for all $\rho$, as $D_f>0$.
 \end{proof}
 
 \begin{lemma}[Finite union of injective regions]%

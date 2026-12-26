@@ -58,12 +58,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_strip_intersection,thm:peps_mps_g_injective_concatenation}
-    For two blocks, the statement is the single pair condition.
-    For a longer strip, apply induction to every first-index-fixed
-    tail. The common conditions then become the first-pair space
-    intersected with the full tail boundary space. The block \tninline{\tn{ C } = \tn{ A_3 & \cdots & A_n }} is
-    $G$-injective by concatenation, and the three-block intersection theorem for $A_1,A_2,C$ gives the
-    full-strip boundary range
+    Two blocks give the pair condition. By induction on the tails with fixed first index, the conditions define the
+    first-pair space intersected with the tail boundary space. As \tninline{\tn{ C } = \tn{ A_3 & \cdots & A_n }} is
+    $G$-injective by concatenation, Lemma~\ref{thm:peps_g_injective_strip_intersection} for $A_1,A_2,C$ gives
     \begin{tnmath}
         \[ \Bigl\{ \tn[trace]{ A_1 & A_2 & C & X } : X\in\operatorname{End}\mathcal V \Bigr\}. \]
     \end{tnmath}
@@ -85,7 +82,6 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_invariants_range}
-    The full strip tensor is $G$-injective by concatenation. Its
-    boundary map identifies the invariant virtual operator space
-    with its range, which is the common adjacent-pair space.
+    The strip tensor is $G$-injective by concatenation, so its boundary map is a bijection of
+    $\operatorname{End}(\mathcal V)^G$ onto $\mathcal K_n$.
 \end{proof}

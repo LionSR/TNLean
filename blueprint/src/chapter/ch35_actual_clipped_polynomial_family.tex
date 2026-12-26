@@ -58,20 +58,12 @@ otherwise, as in
     standard unitary identification with $J$ first. The same $N,W_r$ work
     for every polynomial.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_aeval_fin_middle_family, lem:operator_mpo_open_bond_and_operations,
         thm:changing_regional_family_fin}
-    Each clipped bulk sum remains supported on its original region, so the
-    middle bulk restricts to an operator on $[a+2\ell,b+1)$ with a trivial
-    finite open-boundary bond bound. Keep all original letters in
-    the two complete windows, and apply the common polynomial-family
-    construction on $J_0$. Its family is fixed before the coefficients of
-    $Q$, with at most $\mathcal D_0^2$ members. Transfer this same family
-    from $J_0$ to $J$, enumerate its finite carrier and use its exact
-    collar count. The tensor-coordinate identity of
+    The middle bulk restricts to $[a+2\ell,b+1)$, as clipping preserves supports. The common
+    polynomial-family construction on $J_0$ gives at most $\mathcal D_0^2$ members,
+    fixed before $Q$, which the exact collar count transfers to $J$. The second equality is
     \cite[``A conjugated tensor sum with the middle factor first'']
-    {QICLean2026Blueprint} gives the second equality without changing factors.
-    This supports the decomposition step of
-    \cite[Proposition 5.7]{Arad2016RigorousRG}.
+    {QICLean2026Blueprint}. This supports the decomposition step of \cite[Proposition 5.7]{Arad2016RigorousRG}.
 \end{proof}

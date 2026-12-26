@@ -24,17 +24,12 @@ length $N\in\N$ is arbitrary.
     In particular, when $\E_A(\Id)=\Id$, every right virtual boundary is
     $\E_O^{[q]}(\Id)$ for such an $O$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_observable_word_span_mul}
-    The subspaces
-    $S_\ell(\Omega):=\operatorname{span}_{\C}\{A^\sigma\Omega(A^\tau)^\dagger:|\sigma|=|\tau|=\ell\}$
-    form an increasing chain by stationarity. By the recurrence
-    $S_{\ell+1}=\sum_{i,j}A_iS_\ell A_j^\dagger$ the chain is constant from its first equality on.
-    By normality the words of some length $\ell$ span $\MN{D}$, so $S_\ell(\Omega)$ contains every
-    $M\Omega N^\dagger$
-    and is all of $\MN{D}$, since $\Omega$ is invertible. Hence $S_{D^2}=\MN{D}$ by dimension.
-    The coefficients of $Y$ in this span are the entries of $O$ in
+    By stationarity
+    $S_\ell(\Omega):=\operatorname{span}_{\C}\{A^\sigma\Omega(A^\tau)^\dagger:|\sigma|=|\tau|=\ell\}$ increases with $\ell$, and
+    $S_{\ell+1}=\sum_{i,j}A_iS_\ell A_j^\dagger$ makes it constant from the first equality on. By normality some $S_\ell(\Omega)$ contains
+    every $M\Omega N^\dagger$, so $S_{D^2}=\MN{D}$. The coefficients of $Y$ are the entries of $O$ in
     (\ref{eq:physical_block_transfer}).
 \end{proof}
 
@@ -96,14 +91,9 @@ length $N\in\N$ is arbitrary.
     $x=\bigotimes_{j=0}^{q-1}x_j$ and $y=\bigotimes_{j=0}^{q-1}y_j$ satisfy
     $\tr[\Lambda\E_x^{[q]}(V)]\ne0$ and $\tr[\Lambda V^\dagger\E_y^{[q]}(\Id)]\ne0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:physical_block_endpoints_exact} gives block observables for which
-    each coefficient is $\tr\Lambda=1$. Matrix units span the block
-    observables, so each coefficient is nonzero on some tensor
-    product of one-site matrix units. Writing each factor as $H+iK$ with
-    $H,K$ Hermitian, by multilinearity one of $H$ and $K$ can be chosen
-    at each site with a nonzero coefficient.
+\begin{proof}\leanok
+    The block observables of Lemma~\ref{thm:physical_block_endpoints_exact} have coefficient $\tr\Lambda=1$, so some product of one-site
+    matrix units has a nonzero one. By multilinearity a Hermitian part $H$ or $K$ may replace each factor $H+iK$.
 \end{proof}
 
 \begin{lemma}[Physical string order with $D^2$-site Hermitian endpoints]
@@ -122,11 +112,7 @@ length $N\in\N$ is arbitrary.
     sites.
 \end{lemma}
 \begin{proof}\leanok
-    Canonical purity gives irreducibility and peripheral primitivity.
-    Applying primitive-channel word-span fullness to the adjoint family and
-    reversing words yields normality. Peripheral rigidity gives a
-    unitary $V$ and a phase $\mu$. Lemma~\ref{thm:physical_block_product_coefficients} gives nonzero
-    coefficients $\alpha_y,\beta_x$ for Hermitian product
-    endpoints, and by Lemma~\ref{lem:twisted_transfer_vector_phase_limit}
-    $|S_N^{[D^2]}|\to|\alpha_y|\,|\beta_x|>0$.
+    By purity $A$ is normal (word-span fullness for the adjoint family), and peripheral rigidity gives $V$ and $\mu$.
+    Lemma~\ref{thm:physical_block_product_coefficients} gives Hermitian product endpoints with $\alpha_y,\beta_x\neq0$, and
+    Lemma~\ref{lem:twisted_transfer_vector_phase_limit} $|S_N^{[D^2]}|\to|\alpha_y|\,|\beta_x|>0$.
 \end{proof}

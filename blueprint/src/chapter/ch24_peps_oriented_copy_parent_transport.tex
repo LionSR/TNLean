@@ -105,7 +105,11 @@ Let $D=\bigoplus_iD_i$ and $D^{(m)}=\bigoplus_i(D_i\otimes1_{m_i})$ for represen
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_copy_local_ranges,thm:peps_parent_support_copy_blocks,thm:peps_parent_support_block_criterion,thm:peps_oriented_parent_support,thm:peps_parent_support_retractions}
-    By Lemma~\ref{thm:peps_parent_support_copy_blocks}, each regional block of $M_m$ (and $M_m^\dagger$) is a scalar multiple of the numbered $F_{m,R}(\gamma)$ (and $F_{m,R}(\gamma)^\dagger$), so Lemma~\ref{thm:peps_oriented_copy_local_ranges} and Lemma~\ref{thm:peps_parent_support_block_criterion} give the parent inclusions. Edge coverage and Lemma~\ref{thm:peps_oriented_parent_support} place $\mathcal P_{\mathcal R}(A_m)$ in the matching-sector product support (where $F_m^\dagger F_m=1$) and $\mathcal P_{\mathcal R}(B_m)$ in the product of $\operatorname{im}F_m$ (where $F_mF_m^\dagger=1$), whence Lemma~\ref{thm:peps_parent_support_retractions} gives (\ref{eq:peps_oriented_copy_left_inverse})--(\ref{eq:peps_oriented_copy_right_inverse}).
+    The regional blocks of $M_m$, $M_m^\dagger$ are multiples of $F_{m,R}(\gamma)$, $F_{m,R}(\gamma)^\dagger$
+    (Lemma~\ref{thm:peps_parent_support_copy_blocks}); use Lemmas~\ref{thm:peps_oriented_copy_local_ranges}
+    and~\ref{thm:peps_parent_support_block_criterion}. If the regions cover the edges, by Lemma~\ref{thm:peps_oriented_parent_support}
+    $\mathcal P_{\mathcal R}(A_m)$ lies in the matching-sector support, where $F_m^\dagger F_m=1$, and $\mathcal P_{\mathcal R}(B_m)$ in the
+    product of $\operatorname{im}F_m$, where $F_mF_m^\dagger=1$. Use Lemma~\ref{thm:peps_parent_support_retractions}.
 \end{proof}
 
 \begin{lemma}[Oriented copy equivalence of parent kernels]%

@@ -57,24 +57,20 @@ $\rho$ is an arbitrary input matrix.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \lean{QuantumCircuit.Party.SourceCircuit.affectedOwner_eq_none_of_not_isTouched}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_partial_source_evaluation,thm:peps_source_circuit_incidence}
-    By induction on $W$ using Lemma~\ref{thm:peps_partial_source_evaluation}:
-    each touched gate expands into its branch sum, while each untouched gate has
-    $\eta_{e,\alpha}=\nu_{e,\alpha}$ and exterior participants, so it evaluates
-    to its original aggregate operator. For $W=W''W'$ with intermediate
-    identification $J_c$,
+    \lean{QuantumCircuit.Party.SourceCircuit.affectedOwner_eq_none_of_not_isTouched}
+    Induct on $W$ with Lemma~\ref{thm:peps_partial_source_evaluation}: a touched gate expands into its branch sum,
+    an untouched one has $\eta_{e,\alpha}=\nu_{e,\alpha}$ and gives its original operator. For $W=W''W'$ with
+    intermediate identification $J_c$,
     \begin{align*}
         J_bW''(\eta)W'(\eta)
          & =\sum_{\zeta}c_{\mathcal A,\zeta}W''_{\mathcal A,\zeta}(\eta)
         J_cW'(\eta)
         =\sum_{\zeta,\zeta'}c_{\mathcal A,\zeta}c_{\mathcal A,\zeta'}
-        W''_{\mathcal A,\zeta}(\eta)W'_{\mathcal A,\zeta'}(\eta)J_a,
+        W''_{\mathcal A,\zeta}(\eta)W'_{\mathcal A,\zeta'}(\eta)J_a.
     \end{align*}
-    giving (\ref{eq:peps_substitution_partial}); Lemma~\ref{thm:peps_source_circuit_incidence}
-    gives the specialization to $\nu[S\leftarrow\eta]$.
+    For $\nu[S\leftarrow\eta]$ use Lemma~\ref{thm:peps_source_circuit_incidence}.
 \end{proof}
 
 \begin{definition}[Remaining operations after source extraction]

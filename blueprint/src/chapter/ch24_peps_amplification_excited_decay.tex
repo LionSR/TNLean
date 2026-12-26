@@ -36,18 +36,12 @@
     \cite[Section~10]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    The positive constraints satisfy $0\le k_i\le I$, $k_i\Omega=0$,
-    and $\sum_i k_i\ge g(I-P_\Omega)$. Each operator $G_i\otimes I$ fixes
-    $\Omega\otimes\mathcal K$ and preserves its orthogonal complement. On
-    that complement,
-    $\|\xi\|^2-\|(G_i\otimes I)\xi\|^2=\langle\xi,(k_i\otimes I)\xi\rangle$.
-    Let $N$ be the number of interaction labels. Summing over all $N$
-    labels gives $\sum_i\|(G_i\otimes I)\xi\|^2\le(N-g)\|\xi\|^2$.
-    If $g>N$, then $NI\ge\sum_i k_i\ge g(I-P_\Omega)$ forces $I-P_\Omega=0$, so $\xi=0$.
-    Otherwise $N-g\ge0$, and induction on the word length $m$ gives
-    $\sum_{|w|=m}\|(D_w\otimes I)\xi\|^2\le(N-g)^m\|\xi\|^2$.
-    Multiply by the Poisson-word probability $e^{-Nt}t^m/m!$ and
-    sum over $m\ge0$: $e^{-Nt}e^{(N-g)t}\|\xi\|^2=e^{-gt}\|\xi\|^2$.
+    Here $0\le k_i\le I$, $k_i\Omega=0$, and $\sum_i k_i\ge g(I-P_\Omega)$. Each $G_i\otimes I$ preserves the
+    complement of $\Omega\otimes\mathcal K$, where
+    $\|\xi\|^2-\|(G_i\otimes I)\xi\|^2=\langle\xi,(k_i\otimes I)\xi\rangle$, so for $N$ labels
+    $\sum_i\|(G_i\otimes I)\xi\|^2\le(N-g)\|\xi\|^2$. If $g>N$, then $NI\ge\sum_i k_i\ge g(I-P_\Omega)$ forces
+    $\xi=0$. Otherwise induction gives $\sum_{|w|=m}\|(D_w\otimes I)\xi\|^2\le(N-g)^m\|\xi\|^2$. Multiply by the
+    Poisson-word probability $e^{-Nt}t^m/m!$ and sum: $e^{-Nt}e^{(N-g)t}\|\xi\|^2=e^{-gt}\|\xi\|^2$.
 \end{proof}
 
 \input{chapter/ch24_peps_amplification_truncation}

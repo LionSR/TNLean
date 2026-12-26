@@ -53,14 +53,13 @@ Example~3.4 of
     including adjacent regions.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    All words are diagonal matrices, so the transfer operators with and without an observable $X$ commute:
+\begin{proof}\leanok
+    Diagonal transfer operators with and without an observable commute:
     \begin{tnmath}
         \[ \tn{ A : down[heavy] & A \\ X : physical[heavy] & | \\ \bar A : up[heavy] & \bar A }
             = \tn{ A & A : down[heavy] \\ | & X : physical[heavy] \\ \bar A & \bar A : up[heavy] }. \]
     \end{tnmath}
-    The expectation of two regions thus depends on the two gaps only through the sum of their lengths.
+    So only the sum of the two gaps matters.
 \end{proof}
 
 \begin{lemma}[Failure of the renormalization fixed-point equation]

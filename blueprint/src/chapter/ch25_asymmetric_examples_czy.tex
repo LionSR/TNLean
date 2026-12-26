@@ -99,25 +99,18 @@ The periodic operator of $A_1$ is
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    With bond coordinates ordered as in the Kronecker product,
-    $\widetilde A_0^{00}=e_1u^{\mathsf T}$ and
-    $\widetilde A_0^{11}=e_2v^{\mathsf T}$ with $u=(-1,1,-1,1)$ and
-    $v=(-1,-1,1,1)$. In the basis
+    In Kronecker order $\widetilde A_0^{00}=e_1u^{\mathsf T}$ and $\widetilde A_0^{11}=e_2v^{\mathsf T}$ with
+    $u=(-1,1,-1,1)$ and $v=(-1,-1,1,1)$. In the basis
     \[
         f_0 =(0,1,1,0)^{\mathsf T},\quad f_1=(0,1,0,0)^{\mathsf T},\quad
         f_2=(1,0,0,0)^{\mathsf T},\quad f_3=(0,0,0,1)^{\mathsf T}
     \]
-    both letters annihilate $f_0$, have image in $\spn\{f_0,f_1\}$, and
-    satisfy $\widetilde A_0^{00}f_1=f_1$ and
-    $\widetilde A_0^{11}f_1=f_1-f_0$.    Hence every letter is upper
-    triangular with diagonal $(0,\delta^{ij},0,0)$. The row $W$ is the
-    second row of the inverse of the basis matrix and $V=f_1$. The target is normal, because
-    its matrix at $(0,0)$ is the scalar $1$,
-    and clause~(vi) of Theorem~\ref{thm:asym_multiblock} with $|S|+z=4$
-    gives $R^w=0$ for $|w|=4$.
+    the letters annihilate $f_0$, map into $\spn\{f_0,f_1\}$, and $\widetilde A_0^{00}f_1=f_1$,
+    $\widetilde A_0^{11}f_1=f_1-f_0$: they are upper triangular with diagonal $(0,\delta^{ij},0,0)$. Here
+    $V=f_1$, and $W$ is the second row of the inverse basis matrix. The target is normal; use clause~(vi) of
+    Theorem~\ref{thm:asym_multiblock} with $|S|+z=4$.
 \end{proof}
 
 \begin{lemma}[The stacked operator is the identity at every positive length]
@@ -137,12 +130,10 @@ The periodic operator of $A_1$ is
     $N=0$ the stacked square gives $\tr(\Id_4)=4$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Lemma~\ref{prop:asym_compression_trace} applied to the
-    compression of Lemma~\ref{thm:asymex_czy_compression} gives the
-    trace identity, and Lemma~\ref{lem:asym_mpo_trace_eq} turns it into
-    the identity of periodic operators, since $\delta$ generates $\Id$.
+\begin{proof}\leanok
+    Apply Lemma~\ref{prop:asym_compression_trace} to the compression of
+    Lemma~\ref{thm:asymex_czy_compression}, and then Lemma~\ref{lem:asym_mpo_trace_eq}, as $\delta$ generates
+    $\Id$.
 \end{proof}
 
 \begin{lemma}[Nonsplitting of the stacked square]
@@ -161,13 +152,10 @@ The periodic operator of $A_1$ is
     closed under conjugate transposition.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    From $\widetilde A_0^{00}X=X$ the vector $X$ is a multiple of $e_1$,
-    and $\widetilde A_0^{11}e_1=-e_2$ forces the multiple to vanish. For
-    rows, $Y\widetilde A_0^{00}=Y$ gives $Y=y_1u^{\mathsf T}$, and
-    $Y\widetilde A_0^{11}=Y$ then gives $y_1=0$. With zero
-    remainder $V$ would be a sitewise intertwiner with $WV=1$. The last statement is
+\begin{proof}\leanok
+    $\widetilde A_0^{00}X=X$ makes $X$ a multiple of $e_1$, and $\widetilde A_0^{11}e_1=-e_2$ gives $X=0$.
+    For rows, $Y\widetilde A_0^{00}=Y$ gives $Y=y_1u^{\mathsf T}$, and $Y\widetilde A_0^{11}=Y$ gives
+    $y_1=0$. With zero remainder $V$ would be a sitewise intertwiner with $WV=1$. The last statement is
     Corollary~\ref{cor:asym_anomaly_not_star}.
 \end{proof}
 
@@ -231,13 +219,10 @@ The periodic operator of $A_1$ is
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_explicit_gauge}
-    The matrices $A_0^{00}$ and $A_0^{11}$ are upper triangular with
-    diagonal $(0,1,0)$ and the mixed matrices vanish, so the diagonal is
-    $(0,\delta^{ij},0)$. The periodic operator follows as in
-    Lemma~\ref{thm:asymex_czy_square_identity}.
+    $A_0^{00}$ and $A_0^{11}$ are upper triangular with diagonal $(0,1,0)$, and the mixed matrices vanish.
+    Continue as in Lemma~\ref{thm:asymex_czy_square_identity}.
 \end{proof}
 
 \begin{lemma}[The reduced tensor does not split]
@@ -258,13 +243,10 @@ The periodic operator of $A_1$ is
     injective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $X=(a,b,c)^{\mathsf T}$, $A_0^{00}X=X$ gives $c=0$ and $a=-b$,
-    and $A_0^{11}X=X$ then gives $b=0$. For $Y=(p,q,r)$,
-    $YA_0^{00}=Y$ gives $p=0$ and $r=-q$, and $YA_0^{11}=Y$ gives $q=0$.
-    The rest follows as in Lemma~\ref{thm:asymex_czy_no_intertwiner}; the
-    full $3\times3$ matrix algebra is closed under conjugate
+\begin{proof}\leanok
+    For $X=(a,b,c)^{\mathsf T}$, $A_0^{00}X=X$ gives $c=0$ and $a=-b$, and $A_0^{11}X=X$ then $b=0$. For
+    $Y=(p,q,r)$, $YA_0^{00}=Y$ gives $p=0$ and $r=-q$, and $YA_0^{11}=Y$ gives $q=0$. Continue as in
+    Lemma~\ref{thm:asymex_czy_no_intertwiner}; the full matrix algebra is closed under conjugate
     transposition.
 \end{proof}
 
@@ -284,19 +266,10 @@ The periodic operator of $A_1$ is
     injective matrix product operators.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Comparing the entries of $PA_0^{00}=A_0^{00}P$ and
-    $PA_0^{11}=A_0^{11}P$ gives $P=aI+bE_{13}$.
-    Since $E_{13}^2=0$, the equation $P^2=P$ gives $a^2=a$ and $2ab=b$.
-    Thus $a\in\{0,1\}$ and $b=0$.
-    For an invariant decomposition $V\oplus W$, the projection onto $V$
-    along $W$ commutes with every letter and is idempotent. Its range is
-    therefore zero or the whole space.
-    Any direct sum of two or more blocks would yield a nontrivial
-    invariant decomposition, while
-    Lemma~\ref{thm:asymex_czy_reduced_nonsplit} excludes a single
-    injective block.
+\begin{proof}\leanok
+    Entrywise, $PA_0^{00}=A_0^{00}P$ and $PA_0^{11}=A_0^{11}P$ give $P=aI+bE_{13}$, and $P^2=P$ gives
+    $a^2=a$ and $2ab=b$, so $a\in\{0,1\}$ and $b=0$. The projection onto $V$ along $W$ is such an idempotent.
+    A single injective block is excluded by Lemma~\ref{thm:asymex_czy_reduced_nonsplit}.
 \end{proof}
 
 \begin{lemma}[A one-sided fusion identity]
@@ -382,11 +355,8 @@ The periodic operator of $A_1$ is
     admit no scalar comparison.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For one site this is a relation of integer matrices, checked for the
-    eight group triples and the four physical pairs; the remaining sites are multiplied on the
-    right. Without a site, the entry in row one and column $(3,3,1)$ at the neutral
-    triple is two on the left and zero on the
+\begin{proof}\leanok
+    One site is a finite computation with integer matrices, and further sites multiply on the right. Without
+    a site, the entry in row one and column $(3,3,1)$ at the neutral triple is two on the left, zero on the
     right.
 \end{proof}

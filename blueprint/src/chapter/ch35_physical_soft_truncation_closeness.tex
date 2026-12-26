@@ -60,17 +60,13 @@ false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approx
     eigenvalues of $X+R+B$ up to $c+(8\beta^2+4(w+\beta)^2)/t$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\varphi$ be a unit vector in the spectral space of $K'+B$ up to $c$. Then
-    $\|K'\varphi\|\le w+\beta$, so the component $v$ of $\varphi$ in $U^\perp$ satisfies
-    $\|v\|\le(w+\beta)/\tau\le1/2$. Replacing $\varphi$ by its component $u$ in $U$ changes
-    the energy of $B$ by at most $2\beta\|v\|$, does not increase the energy of $K'$, and
-    changes $K'$ to $K$ at the cost of $\kappa(w+\beta)^2$. Since $\|u\|^2\ge3/4$, the
-    energy of $K+B$ in $u/\|u\|$ is at most the stated bound. The projection on $U$ is
-    injective on the spectral space, and a space on which the energy of $K+B$ is at most
-    $c'$ has dimension at most the number of eigenvalues up to $c'$.
+    Let $\varphi$ be a unit vector in the spectral space of $K'+B$ up to $c$, with components $u\in U$ and $v\in U^\perp$. As
+    $\|K'\varphi\|\le w+\beta$, $\|v\|\le(w+\beta)/\tau\le1/2$, so $\|u\|^2\ge3/4$ and $\varphi\mapsto u$ is injective. Passing to
+    $u$ changes the energy of $B$ by at most $2\beta\|v\|$ and does not increase that of $K'$; replacing $K'$ by $K$ costs
+    $\kappa(w+\beta)^2$.
 
-    For the soft truncation take for $U$ the spectral space of $X$ below $t$. Above $t$
-    one has $h_{t,m}\ge t/2$, and below $t$ one has $x-h_{t,m}(x)\le2h_{t,m}(x)^2/t$.
+    For the soft truncation, let $U$ be the spectral space of $X$ below $t$, where
+    $x-h_{t,m}(x)\le2h_{t,m}(x)^2/t$; above, $h_{t,m}\ge t/2$.
 \end{proof}
 
 \begin{theorem}[Spectral gap after soft truncation]
@@ -96,19 +92,16 @@ false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approx
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:truncation_eigenvalue_count}
-    Subtract $\varepsilon'_J$ and the ground energies of the sums on the two sides of $J$.
-    Then $H$ becomes $X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, a positive operator $R$ that
-    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$,
+    Subtract $\varepsilon'_J$ and the ground energies beside $J$: $H=X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, $R\ge0$ commuting
+    with $X$, and $0\le B\le2$ from the terms across the ends of $J$,
     \begin{tnmath}
         \[ \tn[gap=.85]{ : point, gray \at (x,1) \for x=1..14 \\ R : region, orange, label=below \on (1,1)..(4,1) \\ X : region, blue, label=below \on (5,1)..(10,1) \\
                 R : region, orange, label=below \on (11,1)..(14,1) \\ B : cut \on (4.5,.4)..(4.5,1.6) \\ B : cut \on (10.5,.4)..(10.5,1.6) }, \]
     \end{tnmath}
-    and its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
-    with $\beta=2$ and $w=\gamma+12$, the number of eigenvalues of $\widetilde H$ up to
-    $c\le\mu+\gamma$ is at most the number of eigenvalues of $H$ up to $c+\gamma/4$. It is
-    at least the number of eigenvalues of $H$ up to $c$, because $\widetilde H\le H$. The
-    statement for multiplicity $r$ follows by comparing these numbers. For $r=1$ the
-    gap is at most one, so that $\gamma+1/\gamma\le2/\gamma$.
+    and the ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count} with $\beta=2$ and
+    $w=\gamma+12$, $\widetilde H$ has at most as many eigenvalues up to $c\le\mu+\gamma$ as $H$ up to
+    $c+\gamma/4$, and as $\widetilde H\le H$, at least as many as $H$ up to $c$. For $r=1$, $\gamma\le1$, so
+    $\gamma+1/\gamma\le2/\gamma$.
 \end{proof}
 
 This is the assertion on the gap in~\cite[lines 1195--1201]{Arad2016RigorousRG}. The
@@ -127,10 +120,8 @@ energy estimate from which it is derived there is false
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Let $h_1=|0\rangle\langle0|$ and $h_2=|v\rangle\langle v|$ on the middle qubit, where $v$ is
-    a real unit vector with $\langle0,v\rangle=1-\lambda$ and $0<\lambda<1$. The ground energy of
-    $h_1+h_2$ is $\lambda$, and $\langle\psi,h_1\psi\rangle=\lambda/2$ for a ground vector $\psi$.
-    Since $h_{t,m}(h_1)=h_{t,m}(1)h_1$, the left side equals
-    $(1-h_{t,m}(1))\lambda/2$, and $h_{t,m}(1)<1$. As $\lambda\to0$ this exceeds every fixed
-    multiple of $\lambda^m$.
+    Let $h_1=|0\rangle\langle0|$ and $h_2=|v\rangle\langle v|$ on the middle qubit, with a real unit vector $v$,
+    $\langle0,v\rangle=1-\lambda$, $0<\lambda<1$. The ground energy of $h_1+h_2$ is $\lambda$, and
+    $\langle\psi,h_1\psi\rangle=\lambda/2$ for a ground vector $\psi$. As $h_{t,m}(1)<1$, the left side
+    $(1-h_{t,m}(1))\lambda/2$ exceeds any multiple of $\lambda^m$ as $\lambda\to0$.
 \end{proof}

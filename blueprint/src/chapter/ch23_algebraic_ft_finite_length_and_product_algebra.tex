@@ -37,20 +37,16 @@ $N_0$ onward already implies agreement at all lengths.
     system size.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ft_single,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    Let $k\ge1$ with $k\ge N_0$. The blocked tensors $A^{[k]}$ and $B^{[k]}$
-    generate the same MPV family, and $A^{[k]}$ is injective. By
-    Theorem~\ref{thm:ft_single} there is $X_k\in\GL_D(\C)$ with
-    $B^w=X_kA^wX_k^{-1}$ for every word $w$ of length $k$. Hence, for
-    $|w|=k$ and $0\le i<d$,
+    Let $k\ge\max(1,N_0)$. The tensors $A^{[k]}$, which is injective, and $B^{[k]}$ generate the same MPV
+    family, so Theorem~\ref{thm:ft_single} gives $X_k\in\GL_D(\C)$ with $B^w=X_kA^wX_k^{-1}$ for $|w|=k$. Hence,
+    for $0\le i<d$,
     \begin{tnmath}
         \[ \tn{ X_k & A : up[heavy]=w & X_k^{-1} & B : up=i } = \tn{ B : up[heavy]=w & B : up=i }
             = \tn{ X_{k+1} & A : up[heavy]=w & A : up=i & X_{k+1}^{-1} } \]
     \end{tnmath}
-    The matrices $A^w$ with $|w|=k$ span $\MN{D}$, so $A^w$ may be replaced by
-    $\Id$, which gives
+    The $A^w$ span $\MN{D}$, so $A^w$ may be replaced by $\Id$:
     \begin{tnmath}
         \[ \tn{ B } = \tn{ X_{k+1} & A & X_{k+1}^{-1} } \]
     \end{tnmath}
@@ -72,11 +68,9 @@ $k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}
     atom in the lattice of two-sided ideals of $\prod_{j=0}^{r-1} R_j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Two-sided ideals of $\prod_{j=0}^{r-1} R_j$ are products of two-sided ideals, and
-    $I_k$ is the tuple with
-    $\top$ in the $k$-th coordinate and $\bot$ elsewhere, which is an atom.
+\begin{proof}\leanok
+    Two-sided ideals of $\prod_{j=0}^{r-1} R_j$ are products of two-sided ideals, and $I_k$ has $\top$ in the
+    $k$-th coordinate and $\bot$ elsewhere.
 \end{proof}
 
 \begin{lemma}[Ring isomorphisms match block ideals]\label{thm:ring_perm}
@@ -112,17 +106,14 @@ $k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}
     where $T(M)_j$ denotes the $j$-th block component of $T(M)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ring_perm}
-    This is the standard decomposition for semisimple algebras (used
-    in~\cite[Section~IV.A]{Cirac2021Matrix} for MPS).
-    Lemma~\ref{thm:ring_perm} gives the permutation $\pi$, and
-    Theorem~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint} the matrix sizes
-    $D_{\pi(k)} = D_k$.
-    By Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} the
-    elements supported on one factor give an algebra automorphism of $\MN{D_k}$, which is
-    inner by Skolem--Noether (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}).
+    Lemma~\ref{thm:ring_perm} gives $\pi$, and
+    Theorem~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint} gives
+    $D_{\pi(k)} = D_k$. By Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} the
+    elements supported on one factor give an automorphism of $\MN{D_k}$, which is inner
+    (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}). The decomposition is used for MPS
+    in~\cite[Section~IV.A]{Cirac2021Matrix}.
 \end{proof}
 
 \begin{remark}[Ring level versus algebra level]\label{rem:ring_vs_alg}

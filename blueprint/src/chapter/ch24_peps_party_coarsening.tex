@@ -85,10 +85,7 @@ owner identification for the affected and exterior systems in
 \end{lemma}
 
 \begin{proof}\leanok
-    The map $c\mapsto\eta\otimes c$ has norm $\|\eta\|$, so tensoring with the
-    spectator identity and the associativity isometry preserves contractivity
-    when $\|\eta\|=1$ and acts as $x\mapsto\eta\otimes x$ by linearity on
-    elementary tensors of $\eta$.
+    The map $c\mapsto\eta\otimes c$ has norm $\|\eta\|=1$; tensor it with the spectator identity.
 \end{proof}
 
 \begin{definition}[Changing the owners of a composition]
@@ -123,11 +120,8 @@ owner identification for the affected and exterior systems in
 
 \begin{proof}\leanok
     \uses{thm:peps_internal_pair_preparation}
-    By induction on $F$, conjugation by $R_{f,\cdot}$ intertwines
-    local maps, Lemma~\ref{thm:peps_internal_pair_preparation} intertwines
-    internal pair preparations, and surviving sources, exchanges, and untouched
-    registers commute with $R_{f,\cdot}$, giving (\ref{eq:peps_owner_composition}),
-    preservation of local contraction bounds, and source list $S_f$.
+    Induct on $F$: $R_{f,\cdot}$ intertwines local maps, and internal pair preparations by
+    Lemma~\ref{thm:peps_internal_pair_preparation}; it commutes with surviving sources and exchanges.
 \end{proof}
 
 \begin{lemma}[Two contractions when every source is internal]

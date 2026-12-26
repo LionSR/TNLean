@@ -203,23 +203,18 @@ so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
         \label{eq:peps_patch_inverse_cylinder}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_regional_extension_algebra,thm:peps_regional_extension_norm,thm:peps_cylinder_projector}
-    Split $G_j=(x_j+bI)^{a_j/2}=H_j+T_j$ into the spectral part $H_j$ on
-    eigenvalues of $x_j$ in $[b,1]$ ($\operatorname{rank}H_j\le1/b$ since
-    $\tr x_j=1$) and the tail $T_j$ ($\|T_j\|\le(2b)^{a_j/2}$). Since
-    $G_0\cdots G_{m-1}=M(x)^{-1}$, we have $\Omega=G_0\cdots G_{m-1}\Psi(x)$ and
+    Split $G_j=(x_j+bI)^{a_j/2}=H_j+T_j$ into the parts on the eigenvalues of $x_j$ at least $b$ and below $b$, so
+    $\operatorname{rank}H_j\le1/b$ as $\tr x_j=1$, and $\|T_j\|\le(2b)^{a_j/2}$. Then
+    $\Omega=G_0\cdots G_{m-1}\Psi(x)$ with
     \begin{align}
         G_0G_1\cdots G_{m-1}
          & =\sum_{j=0}^{m-1}T_0\cdots T_{j-1}\,H_j\,G_{j+1}\cdots G_{m-1}
         +T_0\cdots T_{m-1}.
         \label{eq:peps_patch_first_head_expansion}
     \end{align}
-    Since $X_0\subseteq\cdots\subseteq X_{m-1}$, the $j$th summand of
-    (\ref{eq:peps_patch_first_head_expansion}) applied to $\Psi(x)$ lies in
-    $\mathcal C_{X_j}(S_j)$ for $S_j=\operatorname{ran}(T_0\cdots T_{j-1}H_j|_{X_j})$
-    ($\dim S_j\le\operatorname{rank}H_j\le1/b$), while
-    $\|T_0\cdots T_{m-1}\Psi(x)\|\le(2b)^{A/2}F(x)$, giving
-    (\ref{eq:peps_patch_inverse_cylinder}).
+    As the $X_j$ increase, the $j$th summand maps $\Psi(x)$ into $\mathcal C_{X_j}(S_j)$ for
+    $S_j=\operatorname{ran}(T_0\cdots T_{j-1}H_j|_{X_j})$, and
+    $\|T_0\cdots T_{m-1}\Psi(x)\|\le(2b)^{A/2}F(x)$.
 \end{proof}

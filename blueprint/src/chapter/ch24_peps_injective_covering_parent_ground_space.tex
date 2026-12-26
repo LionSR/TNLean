@@ -31,14 +31,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_covering_parent_virtual_image}, vertex coverage
-    gives $\mathcal P_{\mathcal R}(A)=(\bigotimes_{v\in V}A_v)(\mathcal V_{\mathcal R})$,
-    where $\mathcal V_{\mathcal R}$ is the common virtual regional subspace.
-    By Lemma~\ref{thm:peps_regional_virtual_conditions_bell}, edge coverage
-    reduces $\mathcal V_{\mathcal R}$ to $\spn\{\bigotimes_{e\in E}\ket{\Phi_e}\}$,
-    and Lemma~\ref{thm:peps_bell_product_physical_image} gives
-    $(\bigotimes_{v\in V}A_v)(\bigotimes_{e\in E}\ket{\Phi_e})=\Psi(A)$, proving~(\ref{eq:peps_injective_covering_parent_span})
-    since $\Psi(A)\in\mathcal P_{\mathcal R}(A)$ and $h_{R_i}\ge 0\implies\ker H=\mathcal P_{\mathcal R}(A)$.
-    When all $D_e>0$, $\bigotimes_{e\in E}\ket{\Phi_e}\ne 0$, so injectivity
-    of $\bigotimes_{v\in V}A_v$ gives $\Psi(A)\ne 0$ and $\dim\mathcal P_{\mathcal R}(A)=1$.
+    By vertex coverage $\mathcal P_{\mathcal R}(A)=(\bigotimes_{v\in V}A_v)(\mathcal V_{\mathcal R})$ with $\mathcal V_{\mathcal R}$
+    the common virtual subspace (Lemma~\ref{thm:peps_covering_parent_virtual_image}); by edge coverage
+    $\mathcal V_{\mathcal R}=\spn\{\bigotimes_{e\in E}\ket{\Phi_e}\}$ (Lemma~\ref{thm:peps_regional_virtual_conditions_bell}). By
+    Lemma~\ref{thm:peps_bell_product_physical_image} $(\bigotimes_{v\in V}A_v)(\bigotimes_{e\in E}\ket{\Phi_e})=\Psi(A)$, and
+    $\mathcal P_{\mathcal R}(A)=\ker H$, as $h_{R_i}\ge 0$. If all $D_e>0$, then $\bigotimes_{e\in E}\ket{\Phi_e}\ne 0$ and
+    $\Psi(A)\ne 0$ by injectivity.
 \end{proof}

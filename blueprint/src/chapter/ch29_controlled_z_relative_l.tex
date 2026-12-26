@@ -52,11 +52,9 @@
     $z$ is the state's selected $L$-symbol.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, the selected $L$-symbol
-    satisfies the same long-word comparison, and the left action tree is a
-    reduction onto the normal state, so it is nonzero against arbitrarily long
-    words. Lemma~\ref{thm:mpug_dressed_proportionality} gives uniqueness of
-    the scalar.
+    By Lemma~\ref{thm:mpug_single_block_l_symbol_spec} the selected $L$-symbol satisfies the same comparison. The left tree
+    is a reduction onto the normal state, hence nonzero on arbitrarily long words, so
+    Lemma~\ref{thm:mpug_dressed_proportionality} gives uniqueness.
 \end{proof}
 
 \begin{lemma}[Independence of the relative class from the reduction data]
@@ -208,28 +206,25 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The dots copy each letter to the bond, so on a ring
+    The dots copy each letter to the bond, so
     \begin{tnmath}
         \[ \tn[trace]{ B : up=\sigma_0 & B : up=\sigma_1 & \cdots & B : up=\sigma_{N-1} }
             = \tn[trace]{ \bullet : left, up=\sigma_0, down & \ulcorner & \bullet : left, up=\sigma_1, down & \ulcorner & \cdots & \bullet : left, up=\sigma_{N-1}, down & \ulcorner \\
                 S : wide=2 & & S : wide=2 & & \cdots & S : wide=2 & }
-            = \tr\bigl(S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}\bigr), \]
+            = \tr\bigl(S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}\bigr). \]
     \end{tnmath}
-    which is~(\ref{eq:mpug_mpv_simps_to_mps}). When $S$ satisfies the
-    split-index symmetry relation
-    $\rho(g)S^{a,b}=\chi_g(a,b)\,S^{a,b}\rho(g)$, where
-    $\chi_{(p,q)}(a,b)=(-1)^{pa+qab}$ is the diagonal phase of $O_g^{(N)}$ per
-    nearest-neighbour link, conjugating the ring product
-    $P_\sigma=S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}$ by
-    $\rho(g)$ pulls out the product of link phases:
+    For split-index symmetric $S$, $\rho(g)S^{a,b}=\chi_g(a,b)\,S^{a,b}\rho(g)$ with the phase
+    $\chi_{(p,q)}(a,b)=(-1)^{pa+qab}$ of $O_g^{(N)}$ per link. For
+    $P_\sigma=S^{\sigma_0,\sigma_1}\cdots S^{\sigma_{N-1},\sigma_0}$,
     \begin{tnmath}
         \begin{align*}
             & \tn{ \rho(g) & S : up*2={\sigma_0,\sigma_1} & S : up*2={\sigma_1,\sigma_2} & \cdots & \rho(g)^{-1} }
             = \chi_g(\sigma_0,\sigma_1)\, \tn{ S : up*2={\sigma_0,\sigma_1} & \rho(g) & S : up*2={\sigma_1,\sigma_2} & \cdots & \rho(g)^{-1} } \\
-            & \quad = \cdots = \prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\, \tn{ S : up*2={\sigma_0,\sigma_1} & S : up*2={\sigma_1,\sigma_2} & \cdots }.
+            & \quad = \cdots = \prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\, \tn{ S : up*2={\sigma_0,\sigma_1} & S : up*2={\sigma_1,\sigma_2} & \cdots },
         \end{align*}
     \end{tnmath}
-    So $\tr(P_\sigma)=\bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\bigr)\tr(P_\sigma)$, that is $O_g^{(N)}\ket{V^{(N)}(B)}=\ket{V^{(N)}(B)}$.
+    so $\tr(P_\sigma)=\bigl(\prod_{k=0}^{N-1}\chi_g(\sigma_k,\sigma_{k+1})\bigr)\tr(P_\sigma)$, that is
+    $O_g^{(N)}\ket{V^{(N)}(B)}=\ket{V^{(N)}(B)}$.
 \end{proof}
 
 \begin{lemma}[Explicit action reductions and tree ratio on the canonical lifting]
@@ -281,25 +276,24 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_controlled_z_rational_reductions}
-    The vector $0$ of $V_g$ closes the operator bond, where the sign $(-1)^{0\cdot a}$ is one, and $\rho(g)^{-1}\rho(g)=I_{D_S}$:
+    The vector $0$ of $V_g$ closes the operator bond with sign $(-1)^{0\cdot a}=1$:
     \begin{tnmath}
         \[ \tn{ V_g & W_g \\ & } = \tn{ & 0 & s & \urcorner \\ - & - & - & \bullet : left, right, up, down=none \\ \rho(g)^{-1} & - : bond[blue] & - : bond[blue] & \rho(g) }
             = \tn{ - \\ - : bond[blue] }. \]
     \end{tnmath}
-    For pulling through, let $q=1$, and insert Definition~\ref{def:mpug_controlled_z_rational_reductions}. Between $i$ and the letter $c$ on the
-    right the signs are $(-1)^{pi}(-1)^{ic}=\chi_g(i,c)$, and $\chi_g(i,c)\,S^{i,c}\rho(g)=\rho(g)S^{i,c}$ is the split-index symmetry:
+    For $q=1$ the signs between $i$ and the letter $c$ on the right are $(-1)^{pi}(-1)^{ic}=\chi_g(i,c)$, and
+    $\chi_g(i,c)\,S^{i,c}\rho(g)=\rho(g)S^{i,c}$:
     \begin{tnmath}
         \[ \tn{ s & \bullet : left, right, up=i, down & s & \urcorner \\ & Z^p & & | \\ - & \bullet : left, up, down & \ulcorner & \bullet : left, right, up, down=none \\ - : bond[blue] & S : wide=2 & & \rho(g) }
             = \tn{ s & \urcorner & & \\ - & \bullet : left, right, up, down=none & \bullet : left, up=i, down & \ulcorner \\ - : bond[blue] & \rho(g) & S : wide=2 & }. \]
     \end{tnmath}
-    For $q=0$ the line above is absent. By
-    (\ref{eq:mpug_simps_pulling_through}), on every word
+    For $q=0$ the line above is absent. So (\ref{eq:mpug_simps_pulling_through}) holds, and on every word
     \begin{tnmath}
         \[ \tn{ V_g & O_g & \cdots & O_g & W_g \\ & B & \cdots & B & } = \tn{ V_g & W_g & B : mid & \cdots : mid & B : mid \\ & & & & }
             = \tn{ B & \cdots & B }. \]
     \end{tnmath}
-
-    Finally, in all four parity sectors $(F^<_{g,h})_{0,(l_1,l_2)}=\delta_{l_1,0}\delta_{l_2,0}$. Since $\Z_2\times\Z_2$ is abelian, $\rho(h)\rho(g)=\omega(h,g)\rho(hg)=\omega(h,g)\rho(gh)$, and by the inverse of this
+    In all parity sectors $(F^<_{g,h})_{0,(l_1,l_2)}=\delta_{l_1,0}\delta_{l_2,0}$, and
+    $\rho(h)\rho(g)=\omega(h,g)\rho(hg)=\omega(h,g)\rho(gh)$, so
     \begin{tnmath}
         \begin{align*}
             \tn{ V_g : tall=3 & - \\ & V_h \\ & }
@@ -339,21 +333,14 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Since $A$ is normal with $D_A>0$ and shares all positive-length periodic
-    vectors with $B$, Lemma~\ref{thm:mps_equality_reduction_exists} supplies a
-    reduction $(P,Q)$ from $B$ onto $A$, and $A$ is likewise fixed by every
-    $O_g$. For each $g\in G$, both $V^A_g(I_{D_g}\otimes P)$ and $P V^B_g$ are
-    left boundaries of reductions from $O_g\cdot B$ onto the normal tensor $A$.
-    Lemma~\ref{thm:mpug_dressed_proportionality} therefore provides a nonzero
-    scalar $\gamma(g)\in\C^\times$ such that, on all sufficiently long words
-    $\mathbf{w}$,
+    Lemma~\ref{thm:mps_equality_reduction_exists} gives a reduction $(P,Q)$ from $B$ onto $A$. Both
+    $V^A_g(I_{D_g}\otimes P)$ and $P V^B_g$ belong to reductions from $O_g\cdot B$ onto $A$, so by
+    Lemma~\ref{thm:mpug_dressed_proportionality}, for long words and some $\gamma(g)\in\C^\times$,
     \begin{tnmath}
         \begin{equation} \tn[physical[heavy]]{ V^A_g & - & O_g : up=\mathbf w \\ & P & B }
             = \gamma(g)\, \tn[physical[heavy]]{ P : mid & V^B_g & O_g : up=\mathbf w \\ & & B }. \label{eq:mpug_transport_single_step} \end{equation}
     \end{tnmath}
-    Apply
-    (\ref{eq:mpug_transport_single_step}) to $h$ under the action of
-    $O_g$, then to $g$, and then the hypothesis on $B$; on all sufficiently long words $\mathbf{w}$
+    This for $h$, then for $g$, and the hypothesis on $B$ give
     \begin{tnmath}
         \begin{align*}
             & \tn[physical[heavy]]{ V^A_g : tall=3 & - & - & O_g : up=\mathbf w \\ & V^A_h & - & O_h \\ & & P & B }
@@ -362,21 +349,15 @@
             = \gamma(h)\gamma(g)\lambda(g,h)\, \tn[physical[heavy]]{ P : mid=3 & V^B_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & & O_h \\ & & - & B }.
         \end{align*}
     \end{tnmath}
-    On the other hand, by the $L$-symbol relation of $A$
-    (Lemma~\ref{thm:mpug_single_block_l_symbol_spec})
-    and~(\ref{eq:mpug_transport_single_step}) for $gh$, the same left side is
+    By Lemma~\ref{thm:mpug_single_block_l_symbol_spec} and~(\ref{eq:mpug_transport_single_step}) for $gh$, this is also
     \begin{tnmath}
         \begin{align*}
             & L_A(g,h)\, \tn[physical[heavy]]{ V^A_{gh} : tall=3 & F^<_{g,h} & - & O_g : up=\mathbf w \\ & & - & O_h \\ & - & P & B } \\
             & \quad = L_A(g,h)\gamma(gh)\, \tn[physical[heavy]]{ P : mid=3 & V^B_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & & O_h \\ & & - & B }.
         \end{align*}
     \end{tnmath}
-    The left side is the word of $(O_gO_h)\cdot B$ behind the left boundary of a
-    reduction onto the normal positive-dimensional tensor $A$, so it does not vanish
-    on all sufficiently long words. By uniqueness of the
-    dressed scalar (Lemma~\ref{thm:mpug_dressed_proportionality})
-    $L_A(g,h)\,\gamma(gh) = \gamma(h)\gamma(g)\,\lambda(g,h)$,
-    which is~(\ref{eq:mpug_l_symbol_reduction_transport}).
+    A left boundary of a reduction onto $A$ does not vanish on all long words, so
+    $L_A(g,h)\,\gamma(gh) = \gamma(h)\gamma(g)\,\lambda(g,h)$.
 \end{proof}
 
 \begin{lemma}[The trivial split-index tensor]
@@ -440,37 +421,24 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:mpug_controlled_z_explicit_reductions}
-    By Lemma~\ref{lem:mpug_relative_l_gauge}, replacing the fusion reductions
-    by the explicit ones of
-    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} leaves
-    $[L_{A_1}/L_{A_2}]$ unchanged. For $k\in\{1,2\}$, apply
-    Lemma~\ref{lem:mpug_l_symbol_reduction_transport} to the canonical lifting
-    of $S_k$ with the action reductions and tree scalar $\omega_k(h,g)^{-1}$ of
-    Lemma~\ref{lem:mpug_simps_action_data}. This supplies
-    $\gamma_k:\Z_2\times\Z_2\to\C^\times$ such that
+    By Lemma~\ref{lem:mpug_relative_l_gauge}, use the explicit fusion reductions of
+    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions}. Lemma~\ref{lem:mpug_l_symbol_reduction_transport}, for the
+    canonical lifting of $S_k$ and Lemma~\ref{lem:mpug_simps_action_data}, gives
     \begin{align*}
         L_{A_k}(g,h)
          & = \frac{\gamma_k(g)\gamma_k(h)}{\gamma_k(gh)}\,\omega_k(h,g)^{-1}.
     \end{align*}
-    In the commutator phase on the generators $g_1=(1,0)$ and
-    $g_2=(0,1)$ the coboundary factors cancel, because
-    $g_1 g_2 = g_2 g_1$:
+    At $g_1=(1,0)$ and $g_2=(0,1)$ the coboundary cancels, as $g_1g_2=g_2g_1$:
     \[
         \frac{L_{A_k}(g_1,g_2)}{L_{A_k}(g_2,g_1)}
         = \frac{\omega_k(g_2,g_1)^{-1}}{\omega_k(g_1,g_2)^{-1}}
         = \frac{\omega_k(g_1,g_2)}{\omega_k(g_2,g_1)}
         =\chi(\omega_k).
     \]
-    Hence the commutator phase of $L_{A_1}/L_{A_2}$ equals
-    $\chi(\omega_1)/\chi(\omega_2)$. It equals $1$ if and only if
-    $\chi(\omega_1)=\chi(\omega_2)$, which by
-    Lemma~\ref{lem:mpo_sec6_klein_h2} is equivalent to
-    $[\omega_1]=[\omega_2]$; this proves~(\ref{eq:mpug_simps_pair_relative_l_iff}).
-    For~(\ref{eq:mpug_simps_relative_l_eq_omega}), take $A_2$ to be the
-    product state, which realizes the trivial split-index tensor of
-    Lemma~\ref{lem:mpug_trivial_split_index}. Then $\chi(\omega_2)=1$, so
-    $L_A/L_0$ and $\omega$ have the same commutator phase and hence the same
-    class.
+    So $L_{A_1}/L_{A_2}$ has commutator phase $\chi(\omega_1)/\chi(\omega_2)$, which by
+    Lemma~\ref{lem:mpo_sec6_klein_h2} is $1$ if and only if $[\omega_1]=[\omega_2]$.
+    For~(\ref{eq:mpug_simps_relative_l_eq_omega}), let $A_2$ be the product state
+    (Lemma~\ref{lem:mpug_trivial_split_index}), with $\chi(\omega_2)=1$.
 \end{proof}
 
 \begin{theorem}[Arbitrary-SIMPS blocking-invariant pointwise-normal Hamiltonian-path obstruction]
@@ -519,18 +487,11 @@
     see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    Suppose a combined-symmetric gapped path with a pointwise normal MPS ground
-    path connects $A_1$ and $A_2$ (respectively $A_1^{(L)}$ and $A_2^{(L)}$ for
-    some $L>0$). By Lemma~\ref{lem:mpug_simps_to_mps_state_invariance}, both
-    $A_1$ and $A_2$ are fixed by the combined symmetry, hence admit action
-    reductions. Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance}
-    forces $[L_{A_1}/L_{A_2}]=0$ (respectively
-    $[L_{A_1^{(L)}}/L_{A_2^{(L)}}]=0$, which equals $[L_{A_1}/L_{A_2}]$ by
-    Lemma~\ref{lem:mpug_l_symbol_blocking}).
-    Theorem~\ref{thm:mpug_simps_relative_l_bridge} then gives
-    $[\omega_1]=[\omega_2]$, contradicting $[\omega_1]\ne[\omega_2]$. For the
-    third claim, apply the second claim in both orders to $S$ and the trivial
-    split-index tensor of Lemma~\ref{lem:mpug_trivial_split_index}.
+    The symmetry fixes $A_1$ and $A_2$ (Lemma~\ref{lem:mpug_simps_to_mps_state_invariance}), so such a path gives
+    $[L_{A_1}/L_{A_2}]=0$ by Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance}, for blocks through
+    Lemma~\ref{lem:mpug_l_symbol_blocking}, and $[\omega_1]=[\omega_2]$ by
+    Theorem~\ref{thm:mpug_simps_relative_l_bridge}. For~(3), apply~(2) in both orders to $S$ and the tensor of
+    Lemma~\ref{lem:mpug_trivial_split_index}.
 \end{proof}
 
 \subsection{Commuting-gate edge unitaries and Toffoli disentangling}
@@ -624,21 +585,15 @@
     \begin{tnmath}
         \[ G_2^\dagger G_2 = \tn{ Q & \Phi^\dagger \\ Q & \Phi } = (Q_0 + Q_1)\otimes\Id = \Id. \]
     \end{tnmath}
-    Because $Q_0,Q_1,\Phi$ pairwise commute, any two distinct placements
-    $(G_2)_{a,a+1}$ and $(G_2)_{b,b+1}$ commute, giving unitarity of $G_4$ and
-    expanding the product $\prod_{k\in\Z/M\Z} (Q_0\otimes\Id + Q_1\otimes\Phi)_{k,k+1}$
-    over binary edge assignments $l\colon\Z/M\Z\to\{0,1\}$ as
+    The placements of $G_2$ commute, so $G_4$ is unitary, and expansion over $l\colon\Z/M\Z\to\{0,1\}$ gives
+    (\ref{eq:mpug_edge_mpu_prod}),
     \begin{align*}
         \sum_{l\colon\Z/M\Z\to\{0,1\}}
         \bigotimes_{k\in\Z/M\Z} \bigl(\Phi^{l(k-1)} Q_{l(k)}\bigr)
-         & = O_M(W)
+         & = O_M(W).
     \end{align*}
-    after shifting the loop index by one, which proves
-    (\ref{eq:mpug_edge_mpu_prod}) and unitarity of $O_M(W)$.
-    For (\ref{eq:mpug_edge_mpu_local_conj}) with $M\ge 6$, all gates
-    $(G_2)_{k,k+1}$ with $k\notin\{j-1,j,j+1\}$ act outside $\{j,j+1\}$ and
-    commute past $h_{j,j+1}$ to cancel against their adjoints, leaving the
-    three gates of $G_4$ on $\{j-1,j,j+1,j+2\}$:
+    For $M\ge 6$ the gates $(G_2)_{k,k+1}$ with $k\notin\{j-1,j,j+1\}$ commute with $h_{j,j+1}$ and cancel against their
+    adjoints, which leaves $G_4$:
     \begin{tnmath}
         \[ \tn{ O_M(W) & & & & & \\ | & | & h & & | & | \\ O_M(W)^\dagger & & & & & }
             = \tn{ | & | & | & Q & \Phi & | \\ | & | & Q & \Phi & | & | \\ | & Q & \Phi & | & | & | \\ | & | & h & & | & | \\ | & Q & \Phi^\dagger & | & | & | \\ | & | & Q & \Phi^\dagger & | & | \\ | & | & | & Q & \Phi^\dagger & | }. \]
@@ -670,21 +625,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpug_edge_mpu_unitary,thm:asym_mpo_invertible_normal}
-    For (\ref{eq:mpug_edge_mpu_onsite_conj}), commute each gate
-    $(G_2)_{k,k+1}$ past $U^{\otimes M}$:
+    (1) Commute each gate past $U^{\otimes M}$:
     \begin{tnmath}
         \[ \tn{ Q & \Phi \\ U & U \\ Q & \Phi^\dagger } = \tn{ Q & Z \\ U & U }. \]
     \end{tnmath}
-    Because
-    the resulting nearest-neighbour factors $(Q_0\otimes\Id+Q_1\otimes Z)_{k,k+1}$
-    commute pairwise and with $U^{\otimes M}$, expanding their product over
-    binary bond labels yields $O_M(T)$.
-
-    For normality preservation, $O_N(W)$ is unitary for every $N\ge 1$: for
-    $N\ge 2$ this is Lemma~\ref{lem:mpug_edge_mpu_unitary}, and on one site
-    the operator is $Q_0+\Phi Q_1$. Its adjoint is generated by the tensor
-    $\overline{W^{(j,i)}}$, so $W$ has an inverse that is a matrix product
-    operator, and Theorem~\ref{thm:asym_mpo_invertible_normal} applies.
+    The factors $(Q_0\otimes\Id+Q_1\otimes Z)_{k,k+1}$ commute with each other and with $U^{\otimes M}$; expand their
+    product. (2) $O_N(W)$ is unitary, for $N\ge2$ by Lemma~\ref{lem:mpug_edge_mpu_unitary} and for $N=1$ as
+    $Q_0+\Phi Q_1$. So $W$ has the inverse matrix product operator with tensor $\overline{W^{(j,i)}}$; apply
+    Theorem~\ref{thm:asym_mpo_invertible_normal}.
 \end{proof}
 
 \begin{definition}[Three-site-blocked conjugated interaction]
@@ -742,15 +690,9 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Each summand in (\ref{eq:mpug_edge_conj3_def}) is a unitary conjugation
-    of a placement of $h$, hence Hermitian when $h$ is Hermitian, linear (and
-    thus continuous) in $h$, and bounded in operator norm by $\|h\|$ because
-    $G_4$ is unitary; averaging three terms preserves the norm bound $\|h\|$.
-    For $N\ge 2$, one has $3N\ge 6$, so summing
-    (\ref{eq:mpug_edge_mpu_local_conj}) over all $3N$ bonds of the $3N$-site
-    ring and grouping each three consecutive bonds $3k+r$ ($r\in\{0,1,2\}$)
-    into the two-block window $\{3k,3k+1,\ldots,3k+5\}$ yields
-    (\ref{eq:mpug_edge_conj3_ham}).
+    The three averaged terms of (\ref{eq:mpug_edge_conj3_def}) are conjugations of $h$ by the unitary $G_4$, hence~(1)
+    and~(2). As $3N\ge6$, sum (\ref{eq:mpug_edge_mpu_local_conj}) over the $3N$ bonds and collect the bonds $3k+r$,
+    $r\in\{0,1,2\}$, in the two-block window $\{3k,\ldots,3k+5\}$.
 \end{proof}
 
 \begin{tntensors}
@@ -821,26 +763,17 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mps_equality_reduction_exists,thm:mps_reduction_boundary_dressed_uniqueness}
-    There is a reduction $V,W$ from $C$ to $B$: $VW=\Id$ and
-    $VC^{\mathbf w}W=B^{\mathbf w}$ for every word $\mathbf w$,
+    There is a reduction $V,W$ from $C$ to $B$,
     \begin{tnmath}
         \[ \tn{ V & W } = \tn{ - } \qquad\qquad \tn{ V & C & \cdots & C & W } = \tn{ B & \cdots & B } \]
     \end{tnmath}
-    The symmetry
-    takes $C^{\mathbf w}$ and $B^{\mathbf w}$ to the same combination of words
-    of the same length, so
-    $\rho'(g)^{-1}V\rho(g)$ and $\rho(g)^{-1}W\rho'(g)$ also form a reduction
-    from $C$ to $B$. Two reductions agree up to a nonzero scalar on long words.
-    Hence there are $c_g\in\C^\times$ with
+    The symmetry takes $C^{\mathbf w}$ and $B^{\mathbf w}$ to the same combination of words of the same length, so
+    $\rho'(g)^{-1}V\rho(g)$, $\rho(g)^{-1}W\rho'(g)$ is another one. On long words the two agree up to $c_g\in\C^\times$,
     \begin{tnmath}
-        \[ \tn{ V & \rho(g) & C & \cdots & C } = c_g\,\tn{ \rho'(g) & V & C & \cdots & C } \]
+        \[ \tn{ V & \rho(g) & C & \cdots & C } = c_g\,\tn{ \rho'(g) & V & C & \cdots & C }. \]
     \end{tnmath}
-    for all long words $\mathbf w$. Since $\rho(h)C^{\mathbf w}\rho(h)^{-1}$ is
-    a combination of words of the same length,
-    $V\rho(g)\rho(h)C^{\mathbf w}=c_gc_h\,\rho'(g)\rho'(h)VC^{\mathbf w}$.
-    Choosing $\mathbf w$ with $VC^{\mathbf w}\neq0$ and comparing with the
-    relation for $gh$ gives
-    $\omega(g,h)\,c_{gh}=c_gc_h\,\omega'(g,h)$.
+    Twice this is $V\rho(g)\rho(h)C^{\mathbf w}=c_gc_h\,\rho'(g)\rho'(h)VC^{\mathbf w}$, as $\rho(h)C^{\mathbf w}\rho(h)^{-1}$
+    is such a combination. Compare with $gh$ where $VC^{\mathbf w}\neq0$: $\omega(g,h)\,c_{gh}=c_gc_h\,\omega'(g,h)$.
 \end{proof}
 
 \begin{lemma}[Toffoli disentangling of split-index projective classes]
@@ -882,31 +815,22 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:virtual_rep_injective,thm:virtual_class_of_same_mpv}
-    The first item follows from $(E^{\otimes L})^\dagger E^{\otimes L}=(E^\dagger E)^{\otimes L}$
-    and linearity of word evaluation. For the second item, define the
-    bond-$2D_S$ disentangled matrix product tensor $C$ on $\C^4$, with $\wedge$ the tensor that sets $b=ax$, by
+    (1) $(E^{\otimes L})^\dagger E^{\otimes L}=(E^\dagger E)^{\otimes L}$. (2) With $\wedge$ the tensor that sets $b=ax$,
+    let
     \begin{tnmath}
         \begin{equation} \tn{ C : up*2={b,x}, left*2={a,\alpha}, right*2={c,\beta} }
             = \tn{ \bullet : left=a, right, down, up=none & \wedge : up=b & \bullet : left, right=c, up=x, down \\ S : wide=3, up_2=none, left=\alpha, right=\beta & & }. \label{eq:mpug_disentangled_simps_mps} \end{equation}
     \end{tnmath}
-    For every $N\ge 1$, multiplying (\ref{eq:mpug_disentangled_simps_mps})
-    around the ring sets $b_k = x_{k-1} x_k$ and yields
-    $\ket{V^{(N)}(C)} = O_N(T_{\mathrm{Tof}})\,J^{\otimes N}\ket{\psi_{\mathrm{SI}}(S,N)}
-        = \ket{V^{(N)}(B)}$, so $C^{[L_0]}$ and $B^{[L_0]}$ share all positive-length
-    periodic vectors. On $C$, the matrices
-    $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)$ form a projective
-    representation with factor system $\omega$ and satisfy
+    Around the ring $b_k = x_{k-1} x_k$, so
+    $\ket{V^{(N)}(C)} = O_N(T_{\mathrm{Tof}})\,J^{\otimes N}\ket{\psi_{\mathrm{SI}}(S,N)} = \ket{V^{(N)}(B)}$. As
+    $(-1)^{p x + q a x} = (-1)^{p(x\oplus a)}\chi_{(p,q)}(a,x)$, the representation
+    $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)$, with factor system $\omega$, satisfies
     \begin{tnmath}
-        \[ \tn{ U_{\mathrm{on}}(g) \\ C } = \tn{ X_C(g) & C & X_C(g)^{-1} }, \]
+        \[ \tn{ U_{\mathrm{on}}(g) \\ C } = \tn{ X_C(g) & C & X_C(g)^{-1} }. \]
     \end{tnmath}
-    by split-index
-    symmetry of $S$ (since $(-1)^{p x + q a x} = (-1)^{p(x\oplus a)}\chi_{(p,q)}(a,x)$),
-    and the same conjugation holds on $C^{[L_0]}$ under $U_{\mathrm{on}}^{[L_0]}$.
-    Because $B^{[L_0]}$ is injective and has the same periodic vectors as
-    $C^{[L_0]}$, it is symmetric as well, and
-    Theorem~\ref{thm:virtual_rep_injective} gives a virtual projective
-    representation $\rho'$ satisfying (\ref{eq:mpug_disentangled_cov}). By
-    Theorem~\ref{thm:virtual_class_of_same_mpv}, $[\omega']=[\omega]$.
+    The injective $B^{[L_0]}$ has the periodic vectors of $C^{[L_0]}$, so it is symmetric too, and
+    Theorem~\ref{thm:virtual_rep_injective} gives $\rho'$, with $[\omega']=[\omega]$ by
+    Theorem~\ref{thm:virtual_class_of_same_mpv}.
 \end{proof}
 
 \begin{definition}[Blocked Toffoli boundary and internal operators]
@@ -974,27 +898,18 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Because $T_{\mathrm{int}}^{(L_0)}$ fixes every data bit $x_r$, it is an
-    involution permutation matrix, hence unitary. The diagonal matrices
-    $Q_0^{(L_0)},Q_1^{(L_0)},Z_0^{(L_0)},U_{\mathrm{on}}^{[L_0]}(g)$ pairwise
-    commute, and flipping $b_0\mapsto b_0\oplus x_0$ multiplies the $q$-bit
-    eigenvalue $(-1)^{q b_0}$ of $U_{\mathrm{on}}^{[L_0]}(p,q)$ by
-    $(-1)^{q x_0}$, establishing (\ref{eq:mpug_block_phi_comm}).
-    Factoring the $L_0$-site blocking of $T_{\mathrm{Tof}}$ into its
-    inter-block boundary gates $W_{\mathrm{blk}}^{(L_0)}$ and intra-block gates
-    $T_{\mathrm{int}}^{(L_0)}$ gives
-    $(T_{\mathrm{Tof}})^{[L_0]} = W_{\mathrm{blk}}^{(L_0)}\,(T_{\mathrm{int}}^{(L_0)})^{\otimes N}$
-    on $N$-block rings; since $O_N(W_{\mathrm{blk}}^{(L_0)})$ is a Hermitian
-    unitary involution, multiplying on the left by $O_N(W_{\mathrm{blk}}^{(L_0)})$
-    proves (\ref{eq:mpug_block_toffoli_undo}):
+    $T_{\mathrm{int}}^{(L_0)}$ fixes every data bit $x_r$, so it is a permutation matrix and an involution. The flip
+    $b_0\mapsto b_0\oplus x_0$ multiplies the eigenvalue $(-1)^{q b_0}$ by $(-1)^{q x_0}$, which is
+    (\ref{eq:mpug_block_phi_comm}). On rings of $N$ blocks
+    $(T_{\mathrm{Tof}})^{[L_0]} = W_{\mathrm{blk}}^{(L_0)}\,(T_{\mathrm{int}}^{(L_0)})^{\otimes N}$, and
+    $O_N(W_{\mathrm{blk}}^{(L_0)})$ is an involution, so
     \begin{tnmath}
         \[ \tn[trace]{ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\ B^{[L_0]} & \cdots & B^{[L_0]} }
             = \tn[trace]{ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\ W_{\mathrm{blk}}^{(L_0)} & \cdots & W_{\mathrm{blk}}^{(L_0)} \\
                 T_{\mathrm{int}}^{(L_0)} & & T_{\mathrm{int}}^{(L_0)} \\ J^{[L_0]} & & J^{[L_0]} \\ A^{[L_0]} & \cdots & A^{[L_0]} }
             = \tn[trace]{ E_{\mathrm{blk}} & & E_{\mathrm{blk}} \\ A^{[L_0]} & \cdots & A^{[L_0]} }. \]
     \end{tnmath}
-    Evaluating $E_{\mathrm{blk}}$ on
-    basis vector $\ket{j}$ directly gives the third item.
+    For~(3) evaluate $E_{\mathrm{blk}}\ket{j}$.
 \end{proof}
 
 \subsection{Extended symmetry family and two-way phase classification}
@@ -1064,25 +979,18 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Because $E^\dagger E=\Id$ and by (\ref{eq:mpug_intertwining_emb_tensor}),
+    By $E^\dagger E=\Id$ and (\ref{eq:mpug_intertwining_emb_tensor}),
     \begin{tnmath}
         \[ \tn{ A : up=j } = \tn{ E^\dagger : up=j \\ E \\ A }, \qquad
             \tn{ (F_0)_g : up=i', down=j } = \tn{ E^\dagger : up=i' \\ E \\ (F_0)_g : down=j } = \tn{ E^\dagger : up=i' \\ F_g \\ E : down=j }. \]
     \end{tnmath}
-    So $\wordspn{L}{A}\subseteq\wordspn{L}{E\cdot A}$ and $\wordspn{L}{(F_0)_g}\subseteq\wordspn{L}{F_g}$
-    for every $L\ge 1$, and $E\cdot A$ and $F_g$ are normal.
-    For (\ref{eq:mpug_intertwining_l_eq}), (\ref{eq:mpug_intertwining_emb_tensor}) gives
+    So $\wordspn{L}{A}\subseteq\wordspn{L}{E\cdot A}$ and $\wordspn{L}{(F_0)_g}\subseteq\wordspn{L}{F_g}$, hence~(1)
+    and~(2). Also
     \begin{tnmath}
         \[ \tn{ V_g & F_g : up=i & W_g \\ & E{\cdot}A & } = \tn{ & E : up=i & \\ V_g & (F_0)_g & W_g \\ & A & } = \tn{ E : up=i \\ A } = \tn{ E{\cdot}A : up=i }, \]
     \end{tnmath}
-    so
-    the action reduction matrices $(V_g,W_g)$ of
-    $\mathrm{ad}_0$ are action reductions on $E\cdot A$ (hence
-    $O_N(F_g)\ket{V^{(N)}(E\cdot A)}=\ket{V^{(N)}(E\cdot A)}$). On every word
-    $w$ of length $N$ exceeding the injectivity threshold, expanding
-    $(E\cdot A)^w$ in terms of $A^v$ and using $F^<_{g,h}=(F_0)^<_{g,h}$ yields
-    the same scalar ratio between the two action trees, establishing
-    (\ref{eq:mpug_intertwining_l_eq}).
+    so the action reductions $(V_g,W_g)$ serve $E\cdot A$ too. On long words expand $(E\cdot A)^w$ in the $A^v$; as
+    $F^<_{g,h}=(F_0)^<_{g,h}$, the action trees have the same ratio.
 \end{proof}
 
 \begin{definition}[Extended common-space $\Z_2\times\Z_2$ symmetry family]
@@ -1155,37 +1063,21 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Because $E_1,E_2$ are orthogonal isometries, the block isometry
-    $E=[E_1\;E_2]$ satisfies $E^\dagger E=\Id$, giving
-    $\Ext_{E_1,E_2}(X,c)E_a = E_a X$ and showing that
-    $X\mapsto\Ext_{E_1,E_2}(X,c)$ is a $*$-homomorphism when scalars multiply;
-    in particular it lifts all commutation and unitary relations of
-    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(1) to $\widetilde{Q}_0,
-        \widetilde{Q}_1,\widetilde{\Phi},\widetilde{Z}_0,U(g)$.
-    Applying Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(1) yields
-    (\ref{eq:mpug_ext_family_conj}).
-    For the fusion reductions, the lifted relations yield
+    (1) $[E_1\;E_2]$ is an isometry.
+
+    (2) $\Ext_{E_1,E_2}$ is multiplicative, so Lemma~\ref{lem:mpug_blocked_toffoli_relations}(1) holds for
+    $\widetilde{Q}_0,\widetilde{Q}_1,\widetilde{\Phi},\widetilde{Z}_0,U(g)$, and
+    Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(1) applies. With (\ref{eq:mpug_ext_family_def}) this also gives
     \begin{tnmath}
-        \[ \tn{ F^<_{g,h} & \widetilde F_g & F^>_{g,h} \\ & \widetilde F_h & } = \tn{ \widetilde F_{gh} }, \]
+        \[ \tn{ F^<_{g,h} & \widetilde F_g & F^>_{g,h} \\ & \widetilde F_h & } = \tn{ \widetilde F_{gh} }. \]
     \end{tnmath}
-    and the local compression identity on every pair $(g,h)$ by
-    (\ref{eq:mpug_ext_family_def}).
-    For each $a\in\{1,2\}$, item~(1) shows that the matrix of
-    $\widetilde{F}_g$ at each pair of bond labels acts on $E_a$ as $E_a$ times
-    a diagonal matrix of the block. The column of $E_{\mathrm{blk}}$ at a bit
-    string $x$ is a single basis vector, and by
-    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(3) the diagonal entry there
-    is the entry of the $L_0$-blocked combined tensor at $x$, which is also
-    diagonal in the physical labels. This is the letterwise
-    intertwining condition (\ref{eq:mpug_intertwining_emb_tensor}) for
-    $E_a E_{\mathrm{blk}}$ between the $L_0$-blocked combined family and
-    $\widetilde{F}$ with identical fusion reductions.
-    Finally, normality of each $\widetilde{F}_g$ follows from
-    Lemma~\ref{lem:mpug_mpo_intertwining_transport}(2) applied to
-    $E_1 E_{\mathrm{blk}}$, while the periodic multiplicative law
-    $O_N(\widetilde{F}_g)O_N(\widetilde{F}_h)=O_N(\widetilde{F}_{gh})$ holds
-    for $N\ge 2$ by (\ref{eq:mpug_ext_family_conj}) and for $N=1$ by direct
-    evaluation of the matrix trace of (\ref{eq:mpug_ext_family_def}).
+
+    (3) At each pair of bond labels $\widetilde{F}_g$ acts on $E_a$ as $E_a$ times a diagonal matrix. On the columns of
+    $E_{\mathrm{blk}}$, basis vectors, its entries are those of the blocked combined tensor
+    (Lemma~\ref{lem:mpug_blocked_toffoli_relations}(3)): this is (\ref{eq:mpug_intertwining_emb_tensor}).
+
+    (4) Normality is Lemma~\ref{lem:mpug_mpo_intertwining_transport}(2) for $E_1 E_{\mathrm{blk}}$. The group law is
+    (\ref{eq:mpug_ext_family_conj}) for $N\ge 2$ and the trace of (\ref{eq:mpug_ext_family_def}) for $N=1$.
 \end{proof}
 
 \begin{definition}[Pointwise-normal exact-MPS phase equivalence under the combined symmetry]
@@ -1235,19 +1127,12 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The first claim takes $F$ to be the $L$-blocked combined family with
-    $E_1=E_2=\Id_{2^L}$. For the second claim, let $(L,F,\mathrm{fd},E_1,E_2,P,Q)$
-    witness phase equivalence. By Lemma~\ref{lem:mpug_simps_to_mps_state_invariance},
-    $A_1^{[L]}$ and $A_2^{[L]}$ are fixed by the $L$-blocked combined family,
-    hence admit action reductions; Lemma~\ref{lem:mpug_mpo_intertwining_transport}
-    transports normality and exact $L$-symbols to $E_1\cdot A_1^{[L]}$ and
-    $E_2\cdot A_2^{[L]}$ under $(F,\mathrm{fd})$.
-    Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} then yields
-    $[L_{E_1\cdot A_1^{[L]}}/L_{E_2\cdot A_2^{[L]}}]=0$, which equals
-    $[L_{A_1}/L_{A_2}]$ by (\ref{eq:mpug_intertwining_l_eq}) and
-    Lemma~\ref{lem:mpug_l_symbol_blocking}. Applying
-    Theorem~\ref{thm:mpug_simps_relative_l_bridge}(2) concludes
-    $[\omega_1]=[\omega_2]$.
+    (1) Let $F$ be the $L$-blocked combined family. (2) By Lemmas~\ref{lem:mpug_simps_to_mps_state_invariance}
+    and~\ref{lem:mpug_mpo_intertwining_transport}, $E_1\cdot A_1^{[L]}$ and $E_2\cdot A_2^{[L]}$ are normal, with action
+    reductions under $(F,\mathrm{fd})$. Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} gives
+    $[L_{E_1\cdot A_1^{[L]}}/L_{E_2\cdot A_2^{[L]}}]=0$, which is $[L_{A_1}/L_{A_2}]$ by
+    (\ref{eq:mpug_intertwining_l_eq}) and Lemma~\ref{lem:mpug_l_symbol_blocking}; apply
+    Theorem~\ref{thm:mpug_simps_relative_l_bridge}(2).
 \end{proof}
 
 \begin{theorem}[Two-way and binary pointwise-normal phase classification of split-index states]
@@ -1295,65 +1180,31 @@
     see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    The class $[\omega]$ is an invariant of the phase, which gives necessity. For
-    sufficiency, the edge unitary turns the combined symmetry into an on-site
-    symmetry. For on-site symmetries, tensors of the same class are joined by a
-    gapped symmetric path, and undoing the edge unitary along this path gives a
-    path for the combined symmetry.
+    Necessity is Lemma~\ref{lem:mpug_simps_pointwise_phase_necessity}(2). For sufficiency, make the symmetry on-site by the
+    edge unitary, join the tensors by a gapped on-site symmetric path, and undo the edge unitary along it.
 
-    Necessity is Lemma~\ref{lem:mpug_simps_pointwise_phase_necessity}(2). For
-    sufficiency, suppose $[\omega_1]=[\omega_2]$. Embed each $A_a$ into $\C^4$
-    by $J$ (preserving normality by
-    Lemma~\ref{lem:mpug_mpo_intertwining_transport}(1)) and apply the Toffoli
-    edge unitary $T_{\mathrm{Tof}}$ via
-    Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(2) to obtain normal tensors
-    $B_1,B_2$ on $\C^4$ of positive bond dimensions with
-    $\ket{V^{(N)}(B_a)}=\ket{V^{(N)}(T_{\mathrm{Tof}}\cdot(J\cdot A_a))}$.
-    By Corollary~\ref{cor:uniform_injective_blocking_normal_bnt}, choose a
-    common blocking length $L_0>0$ so that $B_1^{[L_0]}$ and $B_2^{[L_0]}$ are
-    both injective. Lemma~\ref{lem:mpug_block_isometry_and_disentangled_rep}(2)
-    equips $B_1^{[L_0]}$ and $B_2^{[L_0]}$ with invertible virtual projective
-    representations of $U_{\mathrm{on}}^{[L_0]}$ in classes $[\omega_1]=[\omega_2]$.
-    Applying Lemma~\ref{thm:spt_exact_phase_unitary_preparation} and
-    Lemma~\ref{thm:spt_unitary_factor_alignment} produces gauge-equivalent
-    injective tensors $P_1,P_2$ with unitary virtual representations sharing
-    the exact same factor system; Definition~\ref{def:spt_common_physical_injective_ground_path}
-    then yields a common on-site unitary representation
-    $U\colon\Z_2\times\Z_2\to U(m)$, orthogonal covariant isometries
-    $E_1,E_2\in M_{m,4^{L_0}}(\C)$, and a continuous uniformly gapped
-    $U$-symmetric two-site interaction path $P(\gamma)$ with exact injective
-    MPS ground path $Q(\gamma)$ joining $E_1\cdot B_1^{[L_0]}$ and
+    By Lemmas~\ref{lem:mpug_mpo_intertwining_transport}(1) and~\ref{lem:mpug_edge_mpu_onsite_normal}(2) there are normal $B_a$
+    with $\ket{V^{(N)}(B_a)}=\ket{V^{(N)}(T_{\mathrm{Tof}}\cdot(J\cdot A_a))}$, and for some $L_0>0$ both $B_a^{[L_0]}$ are
+    injective (Corollary~\ref{cor:uniform_injective_blocking_normal_bnt}). Their virtual representations of
+    $U_{\mathrm{on}}^{[L_0]}$ are in the class $[\omega_1]=[\omega_2]$
+    (Lemma~\ref{lem:mpug_block_isometry_and_disentangled_rep}(2)), up to gauge unitary with one factor system
+    (Lemmas~\ref{thm:spt_exact_phase_unitary_preparation}, \ref{thm:spt_unitary_factor_alignment}). So
+    Definition~\ref{def:spt_common_physical_injective_ground_path} gives
+    $U\colon\Z_2\times\Z_2\to U(m)$, orthogonal covariant isometries $E_1,E_2\in M_{m,4^{L_0}}(\C)$ and a uniformly gapped
+    $U$-symmetric path $P(\gamma)$ with injective ground path $Q(\gamma)$ from $E_1\cdot B_1^{[L_0]}$ to
     $E_2\cdot B_2^{[L_0]}$.
 
-    Lift the blocked boundary Toffoli data across $\ran(E_1)\oplus\ran(E_2)$
-    to obtain the extended edge unitary $\widetilde{W}$ and normal representation
-    $\widetilde{F}$ (Definition~\ref{def:mpug_extended_combined_family},
-    Lemma~\ref{lem:mpug_extended_combined_family_properties}), and conjugate
-    $P(\gamma)$ via three-site blocking
-    $P'(\gamma) = \bigl(P(\gamma)\bigr)^{[3]}_{\widetilde{W}}$
-    (Definition~\ref{def:mpug_edge_conj3}). By
-    Lemma~\ref{lem:mpug_edge_conj3_properties}, $P'(\gamma)$ is Hermitian,
-    norm-bounded by $1$, continuous, uniformly gapped with gap $\delta/3$, and
-    $\widetilde{F}^{[3]}$-symmetric by (\ref{eq:mpug_edge_conj3_ham}) and
-    (\ref{eq:mpug_ext_family_conj}). At every $\gamma\in[0,1]$, applying
-    Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(2) to the injective ground
-    representative of $Q(\gamma)$ and blocking three sites gives a normal
-    ground-line representative of bond dimension at most $2D_Q$, forming a
-    pointwise normal MPS ground path $Q'$. At the endpoints $\gamma\in\{0,1\}$,
-    Lemma~\ref{lem:mpug_extended_combined_family_properties}(1) and
-    (\ref{eq:mpug_block_toffoli_undo}) show that $O_{3N}(\widetilde{W})$
-    recovers the ground lines of $(E_a E_{\mathrm{blk}})^{[3]}\cdot (A_a^{[L_0]})^{[3]}$
-    up to the canonical $3$-by-$L_0$ coordinate permutation $\Pi_{3,L_0}$, and
-    composing the MPO-intertwining embeddings of
-    Lemma~\ref{lem:mpug_extended_combined_family_properties}(3) with three-site
-    blocking and $\Pi_{3,L_0}$ embeds the $3L_0$-blocked combined family into
-    $\widetilde{F}^{[3]}$, establishing phase equivalence.
+    With $\widetilde{W}$, $\widetilde{F}$ of Definition~\ref{def:mpug_extended_combined_family} let
+    $P'(\gamma) = \bigl(P(\gamma)\bigr)^{[3]}_{\widetilde{W}}$ (Definition~\ref{def:mpug_edge_conj3}). This path is
+    $\widetilde{F}^{[3]}$-symmetric with gap $\delta/3$ (Lemma~\ref{lem:mpug_edge_conj3_properties},
+    (\ref{eq:mpug_ext_family_conj})), and $Q(\gamma)$ becomes a normal ground path of bond dimension at most $2D_Q$
+    (Lemma~\ref{lem:mpug_edge_mpu_onsite_normal}(2)). Its ends have the ground lines of
+    $(E_a E_{\mathrm{blk}})^{[3]}\cdot (A_a^{[L_0]})^{[3]}$ up to the coordinate permutation $\Pi_{3,L_0}$
+    (Lemma~\ref{lem:mpug_extended_combined_family_properties}(1), (\ref{eq:mpug_block_toffoli_undo})), and the embeddings of
+    Lemma~\ref{lem:mpug_extended_combined_family_properties}(3), blocked and permuted likewise, take the $3L_0$-blocked
+    combined family into $\widetilde{F}^{[3]}$.
 
-    Finally, the trivial split-index tensor of
-    Lemma~\ref{lem:mpug_trivial_split_index} has class $0$ and realizes
-    $\ket{0\cdots 0}$, while $S^{a,b}=X^a Z^{ab}$
-    has the unique nonzero class in $H^2(\Z_2\times\Z_2,\C^\times)\simeq\Z_2$
-    and realizes $A_{\mathrm{CZ}}$; applying item~(1) against both
-    representatives proves item~(2), and item~(3) is item~(2) for
-    $A=A_{\mathrm{CZ}}$ (Lemma~\ref{lem:mpug_controlled_z_combined_class}).
+    For~(2) and~(3), $\ket{0\cdots 0}$ has the trivial tensor of Lemma~\ref{lem:mpug_trivial_split_index}, of class $0$, and
+    $A_{\mathrm{CZ}}$ the tensor $S^{a,b}=X^a Z^{ab}$, of the nonzero class of $H^2(\Z_2\times\Z_2,\C^\times)\simeq\Z_2$
+    (Lemma~\ref{lem:mpug_controlled_z_combined_class}).
 \end{proof}

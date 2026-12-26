@@ -87,11 +87,8 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
     their configurations and range-$1$ pair supports.
 \end{lemma}
 \begin{proof}\leanok
-    Since $d_\Lambda(x,y)$ is the infimum of walk lengths (or $+\infty$), a walk
-    of length $0$ has $x=y$, so $\operatorname{diam}_{d_\Lambda}X\le0$ with
-    $X\ne\varnothing$ forces $|X|=1$. The coordinate embedding is a graph
-    isomorphism onto $\{0,\ldots,w-1\}\times\{0,\ldots,h-1\}$, inducing the
-    configuration and support identifications.
+    The distance $d_\Lambda(x,y)$ is the infimum of walk lengths, or $+\infty$, so $\operatorname{diam}_{d_\Lambda}X\le0$
+    forces $|X|=1$. The coordinate embedding is a graph isomorphism.
 \end{proof}
 
 \begin{definition}[Ground vector and regional entropy]
@@ -188,15 +185,9 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
     % build/sections/01-preliminaries.tex, sec:prelim, lines 10--25.
 \end{lemma}
 \begin{proof}\leanok
-    Since $|\Omega\rangle\langle\Omega|\ge0$ and $\operatorname{Tr}_{\Lambda\setminus A}$
-    preserves positivity and trace, (\ref{eq:area_law_reduced_positive}) and
-    (\ref{eq:area_law_reduced_trace}) hold. When $\|\Omega\|=1$, $\rho_A\ge0$
-    and $\operatorname{Tr}\rho_A=1$ force $\operatorname{spec}(\rho_A)\subseteq[0,1]$,
-    so $-\lambda\log\lambda\ge0$ gives (\ref{eq:area_law_entropy_nonnegative}).
-    For $A=\varnothing$ or $A=\Lambda$, the complement has $q^0=1$ configuration,
-    so the coefficient matrix $M$ with $\rho_A=MM^*$ has rank at most $1$ and
-    $\operatorname{spec}(\rho_A)\subseteq\{0,1\}$, giving
-    (\ref{eq:area_law_empty_entropy})--(\ref{eq:area_law_full_entropy}).
+    The partial trace preserves positivity and trace. If $\|\Omega\|=1$, $\operatorname{spec}(\rho_A)\subseteq[0,1]$, so
+    $-\lambda\log\lambda\ge0$. For $A=\varnothing$ or $\Lambda$, $A$ or its complement has $q^0=1$ configuration, so $\rho_A=MM^*$
+    has rank $\le1$ and $\operatorname{spec}(\rho_A)\subseteq\{0,1\}$.
 \end{proof}
 
 \begin{lemma}[Marginal trace norm from the full-system gap]
@@ -265,37 +256,25 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
     and every $A\subseteq\Lambda$, one has
     $S_\Omega(A)\le C|\partial_\Lambda A|$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_closed_constant}
-    The entropies of regions far from the boundary, each almost uncorrelated with everything beyond its own neighbourhood,
-    cancel between two counts of the same total. A remainder of size comparable to the boundary and the
-    correlation errors are left.
+    The entropies of regions almost uncorrelated with everything beyond their neighbourhoods cancel between two counts of
+    the same total, up to $O(b)$, $b=|\partial_\Lambda A|$. If $b=0$, $S_\Omega(A)=0$; let $b>0$.
 
-    Theorem~\ref{thm:area_law_closed_constant} proves the bound with
-    $C=C_{\rm AL}(q,R,J,\Delta)$ assembled as follows. Write
-    $I_\Omega(B:C)=S_\Omega(B)+S_\Omega(C)-S_\Omega(B\cup C)$ for disjoint
-    $B,C\subseteq\Lambda$, and let $Z$ be the endpoints of $\partial_\Lambda A$.
-    If $b=|\partial_\Lambda A|=0$, then $S_\Omega(A)=0$; assume $b>0$.
-
-    The global gap yields a sub-volume box bound: for a box $Q$ of side at most
-    $r$ far from $Z$,
+    The constant is $C_{\rm AL}(q,R,J,\Delta)$ of Theorem~\ref{thm:area_law_closed_constant}. Let $I_\Omega$ be the mutual
+    information. By the gap, for boxes $Q$ of side $\le r$ far from the endpoints $Z$ of $\partial_\Lambda A$,
     \begin{align}
         S_\Omega(A\cap Q) & \le Cr^{1+e_0},\qquad e_0<1.
         \label{eq:area_law_initial_box}
     \end{align}
-    Spectral filtering replaces $H$ by positive quasi-local constraints
-    annihilating $\Omega$, and a replica-scanner bootstrap improves
-    (\ref{eq:area_law_initial_box}) to the collar bound at scale $n$ with
-    $L_n=\lfloor n^{1-\varepsilon}\rfloor$:
+    Spectral filtering gives positive quasi-local constraints annihilating $\Omega$, and a replica-scanner bootstrap the
+    collar bound at scale $n$, with $L_n=\lfloor n^{1-\varepsilon}\rfloor$ and $\varepsilon,\alpha,\beta$ of
+    Lemma~\ref{thm:area_law_exponent_gaps}:
     \begin{align*}
         I_\Omega\bigl(A\cap T:\Lambda\setminus(A\cap T_{L_n})\bigr)
-         & \le Cn^{1-\varepsilon},
+         & \le Cn^{1-\varepsilon}.
     \end{align*}
-    for the exponents $\varepsilon,\alpha,\beta$ of
-    Lemma~\ref{thm:area_law_exponent_gaps}. Constraint-product amplification
-    then gives, for each $M\ge1$, a radius $r\le C_Mn^{(1-\varepsilon)/\alpha}$
-    with $L_n+2r=o(n^\beta)$ and
+    Products of the constraints give for each $M\ge1$ a radius $r\le C_Mn^{(1-\varepsilon)/\alpha}$, $L_n+2r=o(n^\beta)$, with
     \begin{align}
         I_\Omega(A\cap T:J)
          & \le C_Mn^{-M}
@@ -303,9 +282,8 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
         \label{eq:area_law_amplified_information}
     \end{align}
 
-    The two-family decomposition partitions $A$ into $D$ and ordered subsets
-    $X_i\subseteq A\cap T_i$ with labels $f_i\in\{0,1\}$ and templates $T_i$ at
-    scales $n_i$ satisfying
+    Partition $A$ into $D$ (white) and ordered $X_i\subseteq A\cap T_i$ with labels $f_i\in\{0,1\}$ (colors) and templates $T_i$
+    at scales $n_i$ such that
     \begin{align}
         |D| & \le Cb,
         \qquad
@@ -318,25 +296,20 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
         \bigcup_{j<i,\,f_j=f_i}X_j\Bigr)>2n_i^\beta.
         \label{eq:area_law_partition_clearance}
         \end{align}
-        With one color for each label $f_i$, and the remainder $D$ white:
-        \begin{tnmath}
+    \begin{tnmath}
         \[ \graph[gap=1.5]{ : face, gray \face (-2,-1.5)..(16,10.5) \\ : face, fill=white \face (0,0)..(14,9) \\ : face, blue \face p..p+(4,3.5) \for p={(1,4.5),(9,4.5),(5,1)} \\ : face, orange \face p..p+(4,3.5) \for p={(5,4.5),(1,1),(9,1)} \\
         : face, fill=white \face (x-.8,3.7)..(x+.8,5.3) \for x=5,9 \\ \wire (0,0)..(14,9) : heavy \\ \wire (5,1)..(9,4.5) : dashes \\
         X_1 : text \at (3,6.5) \\ X_2 : text \at (7,6.5) \\ X_3 : text \at (11,6.5) \\ X_4 : text \at (3,2.5) \\ X_5 : text \at (7,2.5) \\ X_6 : text \at (11,2.5) \\ T_5 : text \at (8.4,3.1) \\ D : text \at (13.5,4.5) \\ "$\Lambda\setminus A$" : text \at (1,9.75) \\
         : arrow, <->, red \on (7,0)..(7,1) \\ : arrow, <->, red \on (4.2,4.5)..(5,4.5) \\ : arrow, <->, red \on (9,4.5)..(9.8,4.5) \\ {>2n_5^\beta} : text, red \at (8.2,.5) } \]
         \end{tnmath}
-    Put $S_i=A\cap(T_i)_{L_{n_i}}$ and
-    $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$, with $L_{n_i}+2r_i<n_i^\beta$.
-    By (\ref{eq:area_law_partition_clearance}), any walk of length at most
-    $2r_i$ from $S_i$ stays in $A$ and avoids $\bigcup_{j<i,\,f_j=f_i}X_j$, so
-    $J_i\cap N_{2r_i}^\Lambda(S_i)=\varnothing$. At $M=100$,
-    (\ref{eq:area_law_amplified_information}) and monotonicity give
+    For $S_i=A\cap(T_i)_{L_{n_i}}$ and $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$,
+    (\ref{eq:area_law_partition_clearance}) gives $J_i\cap N_{2r_i}^\Lambda(S_i)=\varnothing$, as $L_{n_i}+2r_i<n_i^\beta$, and
+    (\ref{eq:area_law_amplified_information}) at $M=100$
     \begin{align*}
         I_\Omega(X_i:J_i)\le I_\Omega(A\cap T_i:J_i)
          & \le Cn_i^{-100}=:\eta_i.
     \end{align*}
-    For $f\in\{0,1\}$, $A_f=\bigcup_{f_i=f}X_i$, and $E_f=\sum_{f_i=f}\eta_i$,
-    the chain rule, purity, and subadditivity give
+    For $A_f=\bigcup_{f_i=f}X_i$ and $E_f=\sum_{f_i=f}\eta_i$, by the chain rule, purity, and subadditivity,
     \begin{align}
         S_\Omega(A)+\sum_{f_i=f}S_\Omega(X_i)-E_f
          & \le S_\Omega\bigl((\Lambda\setminus A)\cup A_f\bigr)
@@ -344,8 +317,7 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
         \le S_\Omega(D)+\sum_{f_i=1-f}S_\Omega(X_i).
         \label{eq:area_law_family_chain}
     \end{align}
-    Summing (\ref{eq:area_law_family_chain}) over $f\in\{0,1\}$ and applying
-    (\ref{eq:area_law_partition_counts}) yields
+    Sum over $f\in\{0,1\}$ and use (\ref{eq:area_law_partition_counts}):
     \begin{align*}
         S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\eta_i
          & \le|D|\log q+\frac C2\sum_in_i^{-100}\le C'b.
@@ -442,9 +414,7 @@ The entropy bound concerns every cut of every finite induced lattice domain, the
     height, the map $i\mapsto S_i$ is injective.
 \end{lemma}
 \begin{proof}\leanok
-    A site has a one-point support and an edge a two-point support, since the
-    endpoints of an edge are distinct. An edge is determined by the unordered
-    pair of its endpoints, so two edges with the same support coincide.
+    The endpoints of an edge are distinct, so $|S_i|$ tells sites from edges, and an edge is determined by its endpoints.
 \end{proof}
 
 For the Hermitian replacement of local terms in
@@ -500,15 +470,9 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \begin{proof}\leanok
     \uses{thm:square_interaction_support_relabel, thm:rectangular_domain_hamiltonian,
         thm:rectangular_hermitian_terms, thm:area_law_domain_identifications}
-    With the bijection $e:\mathcal I_L\to\mathcal I$ of Lemma~\ref{thm:square_interaction_support_relabel}, set
-    $T_{e(i)}=U A_i^{\mathrm h}U^*$. By
-    the same lemma, $D_{e(i)}=\sigma(S_i)$; by
-    Lemma~\ref{thm:rectangular_hermitian_terms}, $T_{e(i)}$ is Hermitian
-    and supported on $D_{e(i)}$ with $\|T_{e(i)}\|\le J$; and by
-    Lemma~\ref{thm:rectangular_hermitian_terms} and
-    Lemma~\ref{thm:rectangular_domain_hamiltonian},
-    $\sum_{j\in\mathcal I}T_j=U\bigl(\sum_{i\in\mathcal I_L}A_i^{\mathrm h}\bigr)U^*
-        =UHU^*$.
+    Set $T_{e(i)}=U A_i^{\mathrm h}U^*$ with the bijection $e:\mathcal I_L\to\mathcal I$ of
+    Lemma~\ref{thm:square_interaction_support_relabel}, for which $D_{e(i)}=\sigma(S_i)$, and use
+    Lemmas~\ref{thm:rectangular_hermitian_terms} and~\ref{thm:rectangular_domain_hamiltonian}.
 \end{proof}
 
 \begin{lemma}[Single-crossing indices and crossing-term budget on the integer rectangle]
@@ -533,11 +497,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_nearest_neighbor_budget}
-    Single-site supports never cross any subset $D_j$, while an edge support
-    crosses $D_j$ precisely when the unordered edge lies in
-    $\partial_\Lambda D_j$, giving item~1. Item~2 evaluates the cardinality of
-    each inner configuration space as $q^{|S_i\cap D_j|}$ and applies
-    Lemma~\ref{thm:area_law_nearest_neighbor_budget}.
+    A site support is never split; an edge crosses $D_j$ if and only if it lies in $\partial_\Lambda D_j$. For item~2 use
+    Lemma~\ref{thm:area_law_nearest_neighbor_budget}: inner configuration spaces have size $q^{|S_i\cap D_j|}$.
 \end{proof}
 
 \begin{lemma}[Regional entropy under relabeling of sites]
@@ -652,33 +613,23 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
         \label{eq:polynomial_peps_phase_error}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:polynomial_peps_explicit_constants}
-    The ground vector is distributed over the lattice by a tree of local
-    operations, each of which can be carried out because distant regions are
-    nearly uncorrelated. Compressing every operation to polynomial rank gives an
-    operator network $\sigma$ close to the projection onto $\Omega$. One column $\sigma|z\rangle$ of this
-    network is a vector close to $\Omega$, and routing its links along lattice
-    edges makes it a PEPS.
+    As distant regions are nearly uncorrelated, a tree of local operations distributes $\Omega$ from one root party to one party
+    per site of the grid $\Lambda_L$. At polynomial rank it is an operator network $\sigma$ close to
+    $|\Omega\rangle\langle\Omega|$, and a column $\sigma|z\rangle$, its links routed along lattice edges, is the PEPS. The
+    constants are $C_{\rm PEPS}$ and $c_{\rm PEPS}$ (Corollary~\ref{thm:polynomial_peps_explicit_constants}).
 
-    Corollary~\ref{thm:polynomial_peps_explicit_constants} gives the result with
-    $C=C_{\rm PEPS}$ and $c=c_{\rm PEPS}$, assembled as follows. Write
-    $\Lambda_L$ for the grid sites and $\mathcal H_X$ for the tensor product
-    over $X\subseteq\Lambda_L$. A dyadic party tree distributes $\Omega$ from a
-    single root party to one party per site. Across tapered buffers, the
-    area-law and collar bounds reduce mutual information below any fixed
-    $L^{-p}$, allowing approximate purification splits. Near logarithmic-scale
-    squares, $\Omega$ projects onto a sum of orthogonal subspaces
+    Across tapered buffers the area-law and collar bounds bring mutual information below any fixed $L^{-p}$, which allows
+    approximate purification splits. Near squares of logarithmic scale $\Omega$ projects onto a sum of orthogonal subspaces
     \begin{align*}
         \operatorname{span}\{v_{jk}\}_{k=1}^{d_j}
         \otimes\mathcal H_{\Lambda_L\setminus X_j},
         \qquad
         \sum_jd_j & \le C_0L^{c_0},
     \end{align*}
-    for nested squares $X_j$ and orthonormal $v_{jk}\in\mathcal H_{X_j}$.
-    Telescoping the polynomial-rank party operations yields a final vector
-    $\Psi$ and reference $\Omega\otimes\Xi$ satisfying
+    for nested squares $X_j$ and orthonormal $v_{jk}\in\mathcal H_{X_j}$. Telescoping gives $\Psi$ and a reference
+    $\Omega\otimes\Xi$ with
     \begin{align*}
         \|\Psi-\Omega\otimes\Xi\| & \le CL^{-17},
         \qquad\|\Psi\|\le1,
@@ -688,32 +639,27 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
         -|\Omega\rangle\langle\Omega|\bigr\|_1
                                   & \le CL^{-10}.
     \end{align*}
-    Density compression replaces the bipartite resources by polynomial sums of
-    product operators, producing an operator network $\sigma$ on the party graph
-    with polynomial link dimensions and
+    Density compression turns the bipartite resources into polynomial sums of product operators, so $\sigma$ has polynomial
+    link dimensions and
     \begin{align*}
         \bigl\|\sigma-|\Omega\rangle\langle\Omega|\bigr\|_1
          & \le\eta:=CL^{-5}.
     \end{align*}
-    For $\eta<1$, let $E=\sigma-|\Omega\rangle\langle\Omega|$ and
-    $a_z=\langle\Omega|z\rangle$. Since $\sum_z\|E|z\rangle\|^2\le\eta^2$ and
-    $\sum_z|a_z|^2=1$, some product basis state $|z\rangle$ has $a_z\ne0$ and
-    $\|E|z\rangle\|\le\eta|a_z|$, so $v=\sigma|z\rangle\ne0$ satisfies
+
+    For $\eta<1$ let $E=\sigma-|\Omega\rangle\langle\Omega|$ and $a_z=\langle\Omega|z\rangle$. As
+    $\sum_z\|E|z\rangle\|^2\le\eta^2\sum_z|a_z|^2$, some $a_z\ne0$ has $\|E|z\rangle\|\le\eta|a_z|$. So $v=\sigma|z\rangle\ne0$,
     \begin{align}
         \min_{\theta\in\mathbb R}
         \left\|\frac{v}{\|v\|}-e^{i\theta}\Omega\right\|
-         & \le2\eta.
+         & \le2\eta
         \label{eq:polynomial_peps_column_error}
     \end{align}
-    Routing links with congestion at most $\chi$ and link dimension at most
-    $C_1L^k$ gives bond dimensions
+    and with congestion $\le\chi$ and link dimension $\le C_1L^k$,
     \begin{align}
         D_e & \le(C_1L^k)^\chi=C_1^\chi L^{k\chi}.
         \label{eq:polynomial_peps_routed_bond}
     \end{align}
-    For $L\ge L_0$, $2CL^{-5}\le L^{-1}$, so (\ref{eq:polynomial_peps_column_error})
-    yields (\ref{eq:polynomial_peps_phase_error}); sizes $2\le L<L_0$ are
-    absorbed by enlarging the prefactor in (\ref{eq:polynomial_peps_routed_bond}).
+    For $L\ge L_0$, $2CL^{-5}\le L^{-1}$; for $2\le L<L_0$ enlarge the prefactor.
 \end{proof}
 
 \begin{definition}[Polygonal lattice templates]
@@ -993,13 +939,10 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
          & \le M(2C+1)^2\,|\partial_\Lambda A|.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:area_law_repair_rank_zero_primary_ancestor}, each such
-    identifier is a unique retained primary with unchanged birth region, label,
-    and $r_x=2^k$. Equal labels imply equal layer parity, so
-    Lemma~\ref{thm:area_law_primary_same_parity_separation} gives the
-    separation, and grouping by layer gives the sum bound via
+\begin{proof}\leanok
+    Each is a unique retained primary with unchanged birth region and label and $r_x=2^k$
+    (Lemma~\ref{lem:area_law_repair_rank_zero_primary_ancestor}). Equal labels have equal layer parity, so use
+    Lemma~\ref{thm:area_law_primary_same_parity_separation}, and layer by layer
     Lemma~\ref{thm:area_law_initial_primary_error_sum}.
 \end{proof}
 
@@ -1034,53 +977,32 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     Definition~\ref{def:area_law_two_family_decomposition} holds
     \cite[Proposition~11.2]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_law_repair_birth_templates,lem:area_law_repair_metric_choice,thm:area_law_birth_separation,thm:area_law_birth_separation_common_stage,thm:area_law_fine_clearance,thm:area_law_belt_replacement_scale_limit,thm:area_law_primary_scale_limits,thm:area_law_repair_positive_rank_length_lower_bound,thm:area_law_repair_common_empty_generation,thm:area_law_repair_ordered_partition_empty,thm:area_law_repair_current_birth_containment,thm:area_law_repair_final_current_empty,thm:area_law_repair_current_disjoint,thm:area_law_repair_total_mark_prefix_count,thm:area_law_repair_retained_nonprimary_error_sum,lem:area_law_two_family_primaries,lem:area_law_two_family_exceptional_sites}
-    The repair construction partitions $A$ into regions born at successive scales.
-    Regions of the same type and scale are far apart compared with the length used
-    to scan them, and the numbers of exceptional sites and of remaining regions
-    are controlled by the boundary length $b$.
+    The repair construction partitions $A$ into regions born at successive scales; those of one label are far apart compared
+    with their scanning length, and $O(b)$ sites and regions are exceptional, $b=|\partial_\Lambda A|$.
 
-    Replacing $C_{\rm tpl}$ by $\max(C_{\rm tpl},1)$ preserves
-    (\ref{eq:area_law_template_scale}), so assume $C_{\rm tpl}\ge1$. Fix
-    $n_*\ge1$, choose $C_P,C_B$ for $C_{\rm tpl}$, $a_0=1/4$, and $c_1$ from
-    Lemma~\ref{thm:area_law_birth_separation}. Choose $u_*$ so that every
-    $u\ge u_*$ satisfies $2\lceil C_Bu\rceil^\beta<c_1u^{\rho_0}$,
-    $\lfloor\lceil C_Bu\rceil^{1-\ell_{\rm geo}}\rfloor\le u$, and
-    $C_Bu\ge n_*$ (Lemma~\ref{thm:area_law_fine_clearance} and
-    Lemma~\ref{thm:area_law_belt_replacement_scale_limit}); choose
-    $S_*\ge\max(u_*,2)$, $C>4D_0$, and $k_0$ above the thresholds of
-    Lemma~\ref{thm:area_law_repair_birth_templates},
-    Lemma~\ref{lem:area_law_repair_metric_choice},
-    Lemma~\ref{thm:area_law_birth_separation},
-    Lemma~\ref{thm:area_law_repair_positive_rank_length_lower_bound}, and
-    Lemma~\ref{thm:area_law_primary_scale_limits}.
+    We may take $C_{\rm tpl}\ge1$. Fix $n_*\ge1$, $C_P,C_B$ for $C_{\rm tpl}$, $a_0=1/4$, and $c_1$ of
+    Lemma~\ref{thm:area_law_birth_separation}. For $u\ge u_*$ let
+    $2\lceil C_Bu\rceil^\beta<c_1u^{\rho_0}$, $\lfloor\lceil C_Bu\rceil^{1-\ell_{\rm geo}}\rfloor\le u$, and $C_Bu\ge n_*$
+    (Lemmas~\ref{thm:area_law_fine_clearance}, \ref{thm:area_law_belt_replacement_scale_limit}). Take
+    $S_*\ge\max(u_*,2)$, $C>4D_0$, and $k_0$ above the thresholds of Lemmas~\ref{thm:area_law_repair_birth_templates},
+    \ref{lem:area_law_repair_metric_choice}, \ref{thm:area_law_birth_separation},
+    \ref{thm:area_law_repair_positive_rank_length_lower_bound}, and~\ref{thm:area_law_primary_scale_limits}.
 
-    For $\Lambda$ and $A$ with $b=|\partial_\Lambda A|>0$, the repair
-    construction reaches a mark-free generation
-    (Lemma~\ref{thm:area_law_repair_common_empty_generation}). Non-dummy
-    identifiers meeting $A$, ordered by nondecreasing birth rank, give $X_i$ and
-    $f_i$, while dummy and terminal-square sites form $D$
-    (Lemma~\ref{thm:area_law_repair_ordered_partition_empty},
-    Lemma~\ref{thm:area_law_repair_current_birth_containment}, and
-    Lemma~\ref{thm:area_law_repair_current_disjoint}). The scanner scale
-    ($n=\lceil C_P r^{1+2\delta_0}\rceil$ for rank-$0$ primaries of side $r=2^k$,
-    $n=\lceil C_B u\rceil$ for positive rank of length $u\ge u_*$) satisfies
-    $\lfloor n^{1-\ell_{\rm geo}}\rfloor\le s$ and $n\ge n_*$.
+    If $b>0$, some generation has no marks (Lemma~\ref{thm:area_law_repair_common_empty_generation}). Its non-dummy
+    identifiers meeting $A$, by nondecreasing birth rank, give $X_i$ and $f_i$; dummy and terminal-square sites form $D$
+    (Lemmas~\ref{thm:area_law_repair_ordered_partition_empty}, \ref{thm:area_law_repair_current_birth_containment},
+    \ref{thm:area_law_repair_current_disjoint}). The scale is $n=\lceil C_P r^{1+2\delta_0}\rceil$ for rank-$0$ primaries of
+    side $r=2^k$ and $n=\lceil C_B u\rceil$ for positive rank, of length $u\ge u_*$.
 
-    For $j<i$ with $f_j=f_i$, if $X_i$ has birth rank $0$ in layer $k$, so does
-    $X_j$, and Lemma~\ref{lem:area_law_two_family_primaries} and
-    Lemma~\ref{thm:area_law_primary_scale_limits} give distance at least
-    $\min(t_k,2^{k-1})>2n^\beta$; otherwise
-    Lemma~\ref{thm:area_law_birth_separation_common_stage} and
-    Lemma~\ref{thm:area_law_repair_final_current_empty} give distance at least
-    $c_1u^{\rho_0}>2\lceil C_Bu\rceil^\beta$. Finally,
-    Lemma~\ref{lem:area_law_two_family_exceptional_sites} and
-    Lemma~\ref{thm:area_law_repair_total_mark_prefix_count} bound $|D|\le Cb$,
-    while Lemma~\ref{lem:area_law_two_family_primaries} and
-    Lemma~\ref{thm:area_law_repair_retained_nonprimary_error_sum} bound
-    $\sum_in_i^{-100}\le Cb$.
+    Let $j<i$, $f_j=f_i$. If $X_i$ has rank $0$ in layer $k$, so has $X_j$, at distance
+    $\ge\min(t_k,2^{k-1})>2n^\beta$ (Lemmas~\ref{lem:area_law_two_family_primaries}, \ref{thm:area_law_primary_scale_limits});
+    otherwise the distance is $\ge c_1u^{\rho_0}>2\lceil C_Bu\rceil^\beta$
+    (Lemmas~\ref{thm:area_law_birth_separation_common_stage}, \ref{thm:area_law_repair_final_current_empty}). Finally
+    $|D|\le Cb$ (Lemmas~\ref{lem:area_law_two_family_exceptional_sites},
+    \ref{thm:area_law_repair_total_mark_prefix_count}) and $\sum_in_i^{-100}\le Cb$
+    (Lemmas~\ref{lem:area_law_two_family_primaries}, \ref{thm:area_law_repair_retained_nonprimary_error_sum}).
 \end{proof}
 
 Three ingredients of the proof of \cite[Proposition~9.6]{OpenAI2026AreaLaw} do not depend on the scanner:
@@ -1315,19 +1237,15 @@ subregion gap assumption.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:arealaw-physical-box-fixed-exponent,thm:arealaw-box-clearance-comparison,thm:template-final-information,thm:area_law_collar_bound_of_information}
-    With $d=2R+10$ and $e_*=2\cdot10^{-6}$,
-    Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at clearance $d+1$
-    gives $C_{\rm box}\ge0$ with $F_{\mathrm{box},d+1}(r)\le C_{\rm box}r^{1+e_*}$
-    for $r\ge1$, and Lemma~\ref{thm:arealaw-box-clearance-comparison} gives
+    Let $d=2R+10$ and $e_*=2\cdot10^{-6}$. By Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at clearance $d+1$,
+    $F_{\mathrm{box},d+1}(r)\le C_{\rm box}r^{1+e_*}$, so by Lemma~\ref{thm:arealaw-box-clearance-comparison}
     \begin{align*}
         F_{\mathrm{box},d}(r)
          & \leq (4C_{\rm box}+4\log q+1)r^{1+e_*}\qquad(r\ge1).
     \end{align*}
-    Since $D_0>d$, Theorem~\ref{thm:template-final-information} at clearance
-    $d$ and truncation factor $10$ supplies $C_m>0$ and $N_1$ with
-    $2I_\Omega(X:\Lambda\setminus S_0)\leq C_m n^{1-1/100000}$ for $n\ge N_1$, and
-    Lemma~\ref{thm:area_law_collar_bound_of_information} gives the remaining
-    bounds with $C_1=\max(C_m/2,10)$.
+    As $D_0>d$, Theorem~\ref{thm:template-final-information} at clearance $d$ and truncation factor $10$ gives
+    $2I_\Omega(X:\Lambda\setminus S_0)\leq C_m n^{1-1/100000}$ for $n\ge N_1$. Apply
+    Lemma~\ref{thm:area_law_collar_bound_of_information} with $C_1=\max(C_m/2,10)$.
 \end{proof}
 
 \begin{lemma}[Sublinear information across a template collar]

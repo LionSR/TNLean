@@ -160,12 +160,8 @@ the number $Np$ of original sites.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    When $N=0$ or $L>N$, both chain spaces are $\top$ by definition. Otherwise
-    $0<N$ and $L\leq N$, so every translated local constraint is the inverse
-    image of the same subspace $G_L(B)=G_L(C)$; their intersections are
-    therefore equal.
+\begin{proof}\leanok
+    For $N=0$ or $L>N$ both spaces are $\top$. Otherwise both are intersections of the same inverse images of $G_L(B)=G_L(C)$.
 \end{proof}
 
 \begin{lemma}[Original-lattice parent-Hamiltonian range]
@@ -230,34 +226,24 @@ the number $Np$ of original sites.
     treated in \cite{gap:cpsv16_parent_hamiltonian_range_short_ring}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement,thm:canonical_bounded_range_ground_space,thm:cpsv_bnt_blocked_simultaneous_span,thm:cpsv_bnt_positive_blocking,lem:blocked_canonical_representative_local_space,thm:block_sum_local_ground_space,thm:ph_block_ground_space_at_simultaneous_injectivity,lem:parent_spanning_of_local_space_eq,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
-    Lemma~\ref{thm:canonical_bounded_range_ground_space} provides a length
-    $p\geq1$ with $p+1\leq3D^5$ at which the word tuples of the distinct normal
-    representatives $A_j$ span the product of their full matrix algebras.
-    Positive blocking preserves the BNT property, and the one-letter tuples of
-    the blocked representatives span the same product algebra. For the direct
-    sum $C^i=\bigoplus_{j=1}^{g}(A_j^{[p]})^i$,
-    Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} gives, for
-    every $N>2$,
+    At some $p\geq1$ with $p+1\leq3D^5$ (Lemma~\ref{thm:canonical_bounded_range_ground_space}) the letters of the $A_j^{[p]}$, a BNT
+    of $A^{[p]}$, span the product algebra. For $C^i=\bigoplus_{j=1}^{g}(A_j^{[p]})^i$ and $N>2$
+    Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} gives
     \begin{align}
         \mathcal G_{N,2}(C)
          & =\spn\left\{\ket{V^{(N)}(A_j^{[p]})}:1\leq j\leq g\right\}.
         \label{eq:cpsv_blocked_representative_parent_spanning}
     \end{align}
-    Lemma~\ref{lem:blocked_canonical_representative_local_space} gives
+    By Lemma~\ref{lem:blocked_canonical_representative_local_space}
     \begin{align}
         G_2(A^{[p]})
-         & =\bigvee_{j=1}^{g}G_2(A_j^{[p]})=G_2(C).
+         & =\bigvee_{j=1}^{g}G_2(A_j^{[p]})=G_2(C),
         \label{eq:cpsv_actual_direct_sum_local_space}
     \end{align}
-    Lemma~\ref{lem:parent_spanning_of_local_space_eq} identifies the two
-    periodic chain spaces, and
-    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} identifies
-    the first with the parent-Hamiltonian kernel, so
-    (\ref{eq:cpsv_blocked_representative_parent_spanning}) becomes
-    (\ref{eq:cpsv_blocked_nearest_neighbor_parent_hamiltonian}).
+    so the chain spaces of $A^{[p]}$ and $C$ agree (Lemma~\ref{lem:parent_spanning_of_local_space_eq}), and the first is the parent
+    kernel (Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space}).
 \end{proof}
 
 \begin{lemma}[Local ground-space transfer under blocking]
@@ -287,12 +273,9 @@ the number $Np$ of original sites.
     % original parent Hamiltonians.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:blocked_boundary_map_transport,thm:range_ground_space_map_es}
-    By (\ref{eq:blocked_boundary_map_transport}), $W_{N,p}$ carries the range of
-    $\Gamma_N^{\mathrm{ES},A^{[p]}}$ onto that of $\Gamma_{Np}^{\mathrm{ES},A}$, and these ranges are the
-    local spaces. This is (\ref{eq:blocked_local_ground_space_transport}). Since $W_{N,p}$ is unitary,
-    $P_{W_{N,p}(K)}=W_{N,p}P_KW_{N,p}^{*}$ for every subspace $K$, and
-    $K=G_N^{\mathrm{ES}}(A^{[p]})$ gives (\ref{eq:blocked_ground_projector_conjugacy}).
+    By (\ref{eq:blocked_boundary_map_transport}) $W_{N,p}$ carries the range of $\Gamma_N^{\mathrm{ES},A^{[p]}}$ onto that of
+    $\Gamma_{Np}^{\mathrm{ES},A}$, which is (\ref{eq:blocked_local_ground_space_transport}). As $W_{N,p}$ is unitary,
+    $P_{W_{N,p}(K)}=W_{N,p}P_KW_{N,p}^{*}$ for every subspace $K$.
 \end{proof}

@@ -121,19 +121,14 @@ because the two physical endpoints are exchanged.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_coordinate_swap,thm:peps_oriented_coordinate_inverse}
-    On an unreversed edge $Q$ passes through the matrix at a head, and is absorbed by an internal bond:
+    On an unreversed edge
     \begin{tnmath}
         \[ \tn{ Q \\ U_g } = \tn{ L_g \\ Q }, \qquad
             \tn{ Q & & \bar Q \\ \llcorner & U_g : matrix & \lrcorner } = \tn{ \llcorner : up & QU_gQ^\dagger : matrix, gray & \lrcorner : up } = \tn{ \llcorner : up & L_g : matrix & \lrcorner : up }. \]
     \end{tnmath}
-    At a native tail $Q^\dagger L_g=U_gQ^\dagger$, and on reversed edges the matrices are conjugated as specified by
-    $B_{e,R}(Q)$ and by~(\ref{eq:peps_oriented_transposed_coordinate}). This is
-    (\ref{eq:peps_oriented_boundary_coordinate}) and the internal identity. Inserting both into
-    (\ref{eq:peps_oriented_open}) yields~(\ref{eq:peps_oriented_open_coordinate}).
-    Linearity gives~(\ref{eq:peps_oriented_boundary_superposition}) and
-    the forward range inclusion. At $g=1$, the representation identity
-    gives $1=L_1=QQ^\dagger$. The reverse coordinate change $Q^\dagger$
-    therefore satisfies the same hypotheses, and cancellation proves
+    At a native tail $Q^\dagger L_g=U_gQ^\dagger$; on reversed edges $\overline Q$ replaces $Q$, as $B_{e,R}(Q)$
+    and~(\ref{eq:peps_oriented_transposed_coordinate}) prescribe. Insert this into (\ref{eq:peps_oriented_open})
+    for~(\ref{eq:peps_oriented_open_coordinate}). At $g=1$, $1=L_1=QQ^\dagger$, so $Q^\dagger$ satisfies the same hypotheses, which gives
     (\ref{eq:peps_oriented_coordinate_range}).
 \end{proof}
 
@@ -175,16 +170,10 @@ because the two physical endpoints are exchanged.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_parent_support_bond_blocks,thm:peps_oriented_coordinate_open,thm:peps_oriented_open_range,thm:peps_parent_support_block_criterion}
-    A crossing coefficient of $Q_e\otimes\overline{Q_e}$ factors
-    into its fixed exterior entry and its retained endpoint entry, and
-    taking their product gives~(\ref{eq:peps_oriented_coordinate_exterior}).
-    By~(\ref{eq:peps_parent_support_bond_blocks}), each global block is
-    $c_Rb_RJ_{Y,R}^{-1}T_R^o(Q)J_{X,R}$.
-    Equations~(\ref{eq:peps_oriented_range}) and
-    (\ref{eq:peps_oriented_coordinate_range}) show that this block
-    preserves the required regional range. Each output slice of a
-    global vector is a sum of such blocks applied to its input slices,
-    proving~(\ref{eq:peps_oriented_coordinate_parent_inclusion}).
+    A crossing coefficient of $Q_e\otimes\overline{Q_e}$ is an exterior times an endpoint entry, which
+    gives~(\ref{eq:peps_oriented_coordinate_exterior}). By~(\ref{eq:peps_parent_support_bond_blocks}) each global block is
+    $c_Rb_RJ_{Y,R}^{-1}T_R^o(Q)J_{X,R}$; by (\ref{eq:peps_oriented_range}) and (\ref{eq:peps_oriented_coordinate_range}) it preserves the
+    range. Output slices are sums of such blocks.
 \end{proof}
 
 \begin{lemma}[Global inverses]%
@@ -225,12 +214,8 @@ because the two physical endpoints are exchanged.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_coordinate_blocks,thm:peps_oriented_global_coordinate_inverse,thm:peps_region_parent_common_kernel}
-    Evaluating the intertwining identity at $1$ gives $QQ^\dagger=1$.
-    Applying the block inclusion in both directions and cancelling the global
-    coordinate matrices shows that the restriction of $M_o(Q)$ is bijective,
-    which gives equal dimension. Positivity identifies each Hamiltonian
-    kernel with the intersection of its regional parent conditions,
-    giving the kernel assertion.
+    At $1$ the intertwining identity gives $QQ^\dagger=1$. So the block inclusion holds in both directions, and $M_o(Q)$ is bijective between
+    the parent spaces, which are the kernels by positivity.
 \end{proof}
 
 \begin{definition}[Oriented coordinate parent equivalence]%

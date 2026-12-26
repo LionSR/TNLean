@@ -28,13 +28,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A point in $Q_a\cap Q_b$ places each coordinate of $a$ and $b$
-    within one half of that point, so their coordinate differences
-    have absolute value at most one. Fix an occupied center $u$ and
-    partition $A$ into the centers reachable from $u$ and the
-    remaining centers. The corresponding square unions are closed,
-    since $A$ is finite. If both are nonempty, preconnectedness of
-    $P_A$ forces an intersection between the unions. The intersecting
-    cells give a contact edge across the partition, a contradiction.
-    Simple connectedness also gives nonemptiness of $P_A$, hence of $A$.
+    If $Q_a$ and $Q_b$ meet, $a$ and $b$ are neighbors in the contact graph. So the squares reachable from a given one and the
+    others have disjoint closed unions, and the second is empty, as $P_A$ is preconnected.
 \end{proof}

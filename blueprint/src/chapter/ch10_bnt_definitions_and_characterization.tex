@@ -26,13 +26,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A gauge-phase equivalence between two distinct members would give
+    Otherwise, with $\zeta\neq0$,
     \begin{tnmath}
         \[ \tn{ A_k } = \zeta\,\tn{ X & A_j & X^{-1} } \qquad\Longrightarrow\qquad
             \tn[trace]{ A_k & \cdots & A_k } = \zeta^N\,\tn[trace]{ A_j & \cdots & A_j } \]
     \end{tnmath}
-    with a nonzero scalar $\zeta$, but at every sufficiently large length the matrix product vectors of the basis members are
-    linearly independent.
+    but at every large length these vectors are linearly independent.
 \end{proof}
 
 % CPSV16 Proposition 2.7 (`prop:char-BNT`), lines 278--280 and its
@@ -68,24 +67,16 @@
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_mpv_phase_gauge,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:sector_bnt_proportional_exact_match,thm:cpsv_normal_separated_eventually_li,def:mpv_phase_class_data,thm:mpv_decomposition}
-    Let $(A_j)_j$ be a basis of normal tensors for $A$.
-    Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv} gives the third condition.
-    For the second, group the summands into the phase classes of
-    Definition~\ref{def:mpv_phase_class_data}. The representatives of the classes
-    are the basis tensors of a sector decomposition with nonzero weights, whose
-    vectors are those of $A$ and hence combinations of the
-    $\ket{V^{(N)}(A_j)}$ at every positive length. By
-    Theorem~\ref{thm:sector_bnt_proportional_exact_match} every representative,
-    and therefore every $\widetilde A_k$, is MPV-phase equivalent to some $A_j$,
-    and Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} turns this into the stated
-    relation with a phase of modulus one.
+    For a basis of normal tensors, (3) is Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}. Group the
+    $\widetilde A_k$ into phase classes (Definition~\ref{def:mpv_phase_class_data}). By
+    Theorem~\ref{thm:sector_bnt_proportional_exact_match} each is MPV-phase equivalent to some $A_j$, and
+    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} gives (2).
 
-    Conversely, by the second condition
-    $\ket{V^{(N)}(\widetilde A_k)}=\zeta_k^N\ket{V^{(N)}(A_{j(k)})}$, so
+    Conversely, $\ket{V^{(N)}(\widetilde A_k)}=\zeta_k^N\ket{V^{(N)}(A_{j(k)})}$ by (2), so
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A } = \sum_j
             \Bigl(\,\sum_{k:j(k)=j}(\mu_k\zeta_k)^N\Bigr)\,\tn[trace]{ A_j & \cdots & A_j } \]
     \end{tnmath}
-    at every positive length, and the $\ket{V^{(N)}(A_j)}$ are eventually linearly
-    independent by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
+    and the $\ket{V^{(N)}(A_j)}$ are eventually linearly independent by
+    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
 \end{proof}

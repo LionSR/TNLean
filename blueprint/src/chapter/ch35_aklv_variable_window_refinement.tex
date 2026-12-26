@@ -52,29 +52,17 @@
     This is a physical refinement step for
     \cite[Lemma~6.3 and Section~7]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Lemma~\ref{cor:aklv_logarithmic_clipped_filter} constructs the
-    regional minima, target, spectral gap and polynomial of the same
-    clipped matrix. Since $t\ge0$, one has
-    $\|\phi_t-\Omega\|^2\le1/100$. The triangle inequality gives
-    $\|x-\phi_t\|^2\le1/4$. The identity
-    $\|\phi_t-x\|^2=2-2\operatorname{Re}\langle\phi_t,x\rangle$
-    therefore gives $|\langle\phi_t,x\rangle|\ge1/2$.
-
-    Write $b=\langle\phi_t,x\rangle$ and $z=x-b\phi_t$.
-    Projection onto $\phi_t^\perp$ is contractive, so
-    $\|z\|\le\|x-\phi_t\|$. The phase-aligned normalization estimate
-    gives
+\begin{proof}\leanok
+    Lemma~\ref{cor:aklv_logarithmic_clipped_filter} gives the minima, target, gap and polynomial. As
+    $\|\phi_t-\Omega\|^2\le1/100$, $\|x-\phi_t\|^2\le1/4$, and $b=\langle\phi_t,x\rangle$ has $|b|\ge1/2$.
+    For $z=x-b\phi_t$ the phase-aligned normalization estimate gives
     \begin{align*}
         \|\psi-\phi_t\|^2
          & \le\frac{2\Delta_{t,\ell}\|z\|^2}{|b|^2}
         \le8\Delta_{t,\ell}\|x-\phi_t\|^2.
     \end{align*}
-    Normalization and a unit scalar phase preserve Schmidt rank; applying
-    $K$ multiplies it by at most $\operatorname{OSR}_k(K)$.
-    The triangle inequality and the weaker estimate
-    $\|\psi-\phi_t\|^2\le8\Delta_{t,\ell}$ give the final error bound.
+    Applying $K$ multiplies the Schmidt rank by at most $\operatorname{OSR}_k(K)$. The last bound is the
+    triangle inequality.
 \end{proof}
 
 % This entry is a single physical refinement step. The coherent changing-target

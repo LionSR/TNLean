@@ -152,25 +152,20 @@ normal tensor takes nonnegative integer values.
     $O_\tau(N)\Psi_A(N)=c\Psi_A(N)$ for every $N\geq1$, then $c=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_fib_anomaly_fusion_algebra,thm:mpo_symmetric_character,ex:mpo_symmetry_fibonacci}
-    Suppose $c\neq0$ and suppress $N\geq1$ in the notation. The unit law
-    $O_1O_\tau=O_\tau$ of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} gives
+    Let $c\neq0$. By the unit law $O_1O_\tau=O_\tau$ of
+    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra},
     \[
         c\,O_1\Psi_A
-        =O_1O_\tau\Psi_A=O_\tau\Psi_A=c\Psi_A.
+        =O_1O_\tau\Psi_A=O_\tau\Psi_A=c\Psi_A,
     \]
-    Cancelling $c$ yields $O_1\Psi_A=\Psi_A$ for every $N\geq1$. Hence $A$
-    is symmetric under the Fibonacci fusion algebra with eigenvalues
-    $(c_1,c_\tau)=(1,c)$, and
-    Lemma~\ref{thm:mpo_symmetric_character} makes $c\in\N$ with
+    so $O_1\Psi_A=\Psi_A$, and $A$ is symmetric with eigenvalues $(c_1,c_\tau)=(1,c)$.
+    Lemma~\ref{thm:mpo_symmetric_character} gives $c\in\N$ with
     \[
-        c^2 =c_\tau c_\tau=c_1+c_\tau=1+c.
+        c^2 =c_\tau c_\tau=c_1+c_\tau=1+c,
     \]
-    No nonnegative integer satisfies this equation
-    (Example~\ref{ex:mpo_symmetry_fibonacci}), so $c=0$.
+    which is impossible (Example~\ref{ex:mpo_symmetry_fibonacci}).
 \end{proof}
 
 \begin{lemma}[No normal matrix product state is Fibonacci symmetric]%
@@ -197,21 +192,15 @@ normal tensor takes nonnegative integer values.
     two.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpo_symmetric_no_go,thm:asymex_fib_anomaly_fusion_algebra,ex:mpo_symmetry_fibonacci}
-    Suppose $A$ and $c$ satisfy
-    Eq.~\ref{eq:asymex_fib_anomaly_symmetry}. Then $A$ is symmetric under
-    the Fibonacci fusion algebra of
-    Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} with eigenvalues
-    $(c_1,c_\tau)=(1,c)$. A fusion character $m$ with values in $\N$ would
-    satisfy $m_1=1$ and
+    By Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} such an $A$ is symmetric with eigenvalues
+    $(c_1,c_\tau)=(1,c)$. A fusion character $m$ in $\N$ has $m_1=1$ and
     \[
         m_\tau^2 =m_1+m_\tau=1+m_\tau,
     \]
-    which no nonnegative integer does
-    (Example~\ref{ex:mpo_symmetry_fibonacci}).
-    Corollary~\ref{cor:mpo_symmetric_no_go} therefore excludes $A$.
+    which is impossible (Example~\ref{ex:mpo_symmetry_fibonacci}). Apply
+    Corollary~\ref{cor:mpo_symmetric_no_go}.
 \end{proof}
 
 Eigenvectors at a fixed chain length, length-dependent eigenvalues and

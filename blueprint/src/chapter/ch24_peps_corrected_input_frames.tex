@@ -146,10 +146,11 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     selectively prepared residual factors across $(A(S),A(S)^c)$ into two allowed source-free words $D_A,D_E$ with
     $\|D_A\|,\|D_E\|\le1$; if $p_0$ is also allowed and source-free, the same holds for $\widetilde V_\xi$ with input $C+T$ on every free input vector.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_corrected_crossing_masks,def:peps_prepared_reordered_word}
-    By Lemma~\ref{thm:peps_corrected_crossing_masks}, every source prepared inside $\widetilde V_\xi$ has both endpoints on the same side of $A(S)$ and becomes a local preparation under side relabelling, so the source-free bipartition factorization applies.
+    Every source prepared inside $\widetilde V_\xi$ has both endpoints on one side of $A(S)$
+    (Lemma~\ref{thm:peps_corrected_crossing_masks}), so it is a local preparation, and the source-free bipartition
+    factorization applies.
 \end{proof}
 
 \begin{definition}[Ordered tensor products of source isometries]
@@ -255,10 +256,11 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     $\widetilde V_\xi\bigl(\alpha_{C,T}^{-1}(Q_\xi e_i\otimes\Pi_T^{-1}\beta_\xi)\bigr)$
     for every partial branch $\xi$ and every $i\in I$, without orthonormality or contraction hypotheses.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_prepared_reordered_vector,thm:peps_corrected_crossing_masks,thm:peps_free_source_norm}
-    By Lemmas~\ref{thm:peps_corrected_crossing_masks} and~\ref{thm:peps_free_source_norm}, substituting the endpoint columns of $E_e,F_e$ at $i\in I$ into the corrected positions in Lemma~\ref{thm:peps_prepared_reordered_vector} leaves the crossing vector $\beta_\xi$ and fixed sources unchanged.
+    The endpoint columns of $E_e,F_e$ at $i\in I$, put into the corrected positions of
+    Lemma~\ref{thm:peps_prepared_reordered_vector}, leave $\beta_\xi$ and the fixed sources unchanged
+    (Lemmas~\ref{thm:peps_corrected_crossing_masks}, \ref{thm:peps_free_source_norm}).
 \end{proof}
 
 \begin{lemma}[Schmidt expansion of the partial output]

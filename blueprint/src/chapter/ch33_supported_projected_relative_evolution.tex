@@ -85,26 +85,18 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qc_projected_relative_evolution}
-    The projected relative-evolution theorem constructs $U$ from $H',H,B_g$.
-    Its comparison bound gives
-    $\|e^{itH'}e^{-itH}-U(t)\|\le\varepsilon_g|t|$ for $|t|\le T$.
-    The identity
-    $\tau_t(W)e^{itH'}e^{-itH}=e^{itH'}We^{-itH}$, unitarity and the two
-    projection estimates therefore give
+    The projected relative-evolution theorem constructs $U$ from $H',H,B_g$, with
+    $\|e^{itH'}e^{-itH}-U(t)\|\le\varepsilon_g|t|$ for $|t|\le T$. As
+    $\tau_t(W)e^{itH'}e^{-itH}=e^{itH'}We^{-itH}$,
     \begin{align}
         \|E_{B_o}(\tau_t(W))U(t)-e^{itH'}We^{-itH}\|
          & \le\|W\|(\varepsilon_o+|t|\varepsilon_g)\notag \\
          & \le\|W\|(\varepsilon_o+T\varepsilon_g).\notag
     \end{align}
-    Each localized integrand acts on $B$ and has norm at most $\|W\|$: read
-    from left to right, on $B_g\setminus B_o$, $B_g\cap B_o$, $B_o\setminus B_g$ and
-    the remaining sites, from top to bottom, it is
+    The integrand has norm at most $\|W\|$ and acts on $B$: read from left to right, on $B_g\setminus B_o$,
+    $B_g\cap B_o$, $B_o\setminus B_g$ and the other sites, from top to bottom, it is
     \begin{tnmath}
         \[ \circuit{ & U(t) : tall=2 & & \\ & & E_{B_o}(\tau_t(W)) : tall=2 & \\ & & & \\ & & & } \]
     \end{tnmath}
-    Continuity and this bound imply Gaussian integrability. The expectation
-    onto $B$ commutes with integration and fixes the integrand, proving
-    support of $M$. Integrate the norm and error bounds and use
-    $\gamma_\eta([-T,T])\le1$ to obtain
-    (\ref{eq:qc_gaussian_projection_error}). This also includes $\eta=0$ and $T=0$.
+    It is continuous, so $M$ acts on $B$. Integrate the bounds with $\gamma_\eta([-T,T])\le1$.
 \end{proof}

@@ -117,20 +117,14 @@ $\ket{10}-\ket{01}$.
     and for odd $N$ the periodic vector vanishes.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The row $z$ of $K^aK^b$ is $f(a,b)$ times the $z$-th unit row, since a path
-    leaving $z$ must enter a level $x\neq z$ and then return to $z$. Induction
-    on the word in steps of two letters gives the entry $(K^w)_{zz}$, and a word
-    of length one has $(K^a)_{zz}=0$. For a word $a\,w$,
+\begin{proof}\leanok
+    A path that leaves $z$ returns in the next step, so row $z$ of $K^aK^b$ is $f(a,b)$ times a unit row, and
+    $(K^w)_{zz}$ is the pair product, zero for odd length. As the rows $x\neq z$ of $K^a$ are supported in column $z$,
     \begin{align*}
         \tr(K^aM) & = (K^aM)_{zz}+(MK^a)_{zz},
         \qquad M=K^{w},
     \end{align*}
-    because the rows $x\neq z$ of $K^a$ are supported in column $z$ and
-    $K^a_{zz}=0$. The two terms are the $(z,z)$ entries for $a\,w$ and for its
-    rotation $w\,a$, which are the two pair coverings of the configuration.
-    Pair products of words of odd length vanish.
+    the entries for $a\,w$ and its rotation $w\,a$: the two pair coverings.
 \end{proof}
 
 \begin{definition}[Review tensor with the singlet on the spin levels]%
@@ -264,19 +258,11 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     $\ket{V^{(N)}(A)}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The level $z=2$ satisfies the hypotheses of
-    Lemma~\ref{thm:mps_pair_covering_form} for $\{B^0,B^1\}$,
-    with
-    $(B^aB^b)_{22}=\delta_{ab}$, so
-    $\tr(B^{\sigma})=P^{\mathrm{even}}_\delta(\sigma)+P^{\mathrm{odd}}_\delta(\sigma)$.
-    Since $Y^2=-I_2$, $\tr(Y^{2m})=2(-1)^m$, and
-    Lemma~\ref{thm:majumdar_ghosh_review_coeff} gives~(\ref{eq:mg_review_vector}).
-    On the configuration with all spins $0$ the right side
-    of~(\ref{eq:mg_review_vector}) equals $4(-1)^m\neq0$, while
-    Lemma~\ref{thm:majumdar_ghosh_dimer_superposition} gives
-    $V^{(N)}(A)_{0\cdots0}=0$ because $s(0,0)=0$.
+\begin{proof}\leanok
+    For $\{B^0,B^1\}$ and $z=2$ one has $(B^aB^b)_{22}=\delta_{ab}$, so Lemma~\ref{thm:mps_pair_covering_form} gives
+    $\tr(B^{\sigma})=P^{\mathrm{even}}_\delta(\sigma)+P^{\mathrm{odd}}_\delta(\sigma)$. With $\tr(Y^{2m})=2(-1)^m$,
+    Lemma~\ref{thm:majumdar_ghosh_review_coeff} gives~(\ref{eq:mg_review_vector}). At $0\cdots0$ this is
+    $4(-1)^m\neq0$, but $V^{(N)}(A)_{0\cdots0}=0$ by Lemma~\ref{thm:majumdar_ghosh_dimer_superposition}.
 \end{proof}
 
 \begin{lemma}[Majumdar--Ghosh tensor is in left-canonical form]%
@@ -332,11 +318,9 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     products of that length span the full matrix algebra~$\MN{3}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd
-    length thus has
-    $(A^w)_{22}=0$, and one of even length has $(A^w)_{10}=0$. So $E_{22}$ or $E_{10}$ is not in the span.
+\begin{proof}\leanok
+    The $A^i$ exchange the level $0$ with the levels $1,2$, so $(A^w)_{22}=0$ for odd and $(A^w)_{10}=0$ for even
+    length of $w$.
 \end{proof}
 
 \begin{remark}\label{rem:majumdar_ghosh_bond_dimension}
@@ -408,13 +392,10 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     \cite[Section~I]{Cirac2021Matrix}. The source normalizes the energy of the singlet to $-1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:spin_exchange_swap} the first statement is
-    $\lVert\psi+P_{jk}\psi\rVert^2\ge0$. Let $T=P_{ij}+P_{jk}+P_{ik}$. No nonzero function of three
-    two-valued indices is antisymmetric, which gives $T^2=3T$, hence $T\ge0$. As $P_{ik}\le1$, one has
-    $P_{ij}+P_{jk}\ge-1$, which is the second statement. For the chain, sum it over all pairs of
-    neighbouring bonds and use the first statement for the two bonds at the ends.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:spin_exchange_swap} the first statement is $\lVert\psi+P_{jk}\psi\rVert^2\ge0$. No nonzero
+    function of three two-valued indices is antisymmetric, so $T=P_{ij}+P_{jk}+P_{ik}$ has $T^2=3T$, and
+    $P_{ij}+P_{jk}\ge-P_{ik}\ge-1$. Sum this over the chain, with the first statement at the ends.
 \end{proof}
 
 \begin{lemma}[Three-site ground space of the Majumdar--Ghosh tensor]%
@@ -426,23 +407,17 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     of $h$ for the eigenvalue $-\tfrac38$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:spin_exchange_swap},
-    $h=\tfrac14(P_{01}+P_{12}+P_{02})-\tfrac38$, so the eigenspace consists of
-    the vectors $v$ with $v(\sigma P_{01})+v(\sigma P_{12})+v(\sigma P_{02})=0$
-    for every $\sigma$, that is,
+\begin{proof}\leanok
+    By Lemma~\ref{thm:spin_exchange_swap}, $h=\tfrac14(P_{01}+P_{12}+P_{02})-\tfrac38$, so the eigenspace is given by
+    $v(\sigma P_{01})+v(\sigma P_{12})+v(\sigma P_{02})=0$, that is,
     \begin{align}
         v_{000} & = v_{111} = 0,
                 & v_{001}+v_{010}+v_{100} & = 0,
                 & v_{011}+v_{101}+v_{110} & = 0.
         \label{eq:mg_spin_half_conditions}
     \end{align}
-    Every $\Gamma_3(X)$ satisfies~(\ref{eq:mg_spin_half_conditions}) by
-    expansion. Conversely, a vector satisfying these conditions is
-    $\Gamma_3(X)$ for the matrix $X$ with $X_{01}=-2v_{110}$,
-    $X_{02}=-2v_{001}$, $X_{10}=\sqrt2\,v_{100}$, $X_{20}=-\sqrt2\,v_{011}$ and
-    all other entries zero.
+    Every $\Gamma_3(X)$ satisfies this. Conversely, such a $v$ is $\Gamma_3(X)$ with $X_{01}=-2v_{110}$,
+    $X_{02}=-2v_{001}$, $X_{10}=\sqrt2\,v_{100}$, $X_{20}=-\sqrt2\,v_{011}$ and all other entries zero.
 \end{proof}
 
 \begin{lemma}[Twisted periodic vectors satisfy the window constraints]%
@@ -458,16 +433,13 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn
-    the ring and
-    move $G$ through $u$:
+\begin{proof}\leanok
+    For the window at site $i$ turn the ring and move $G$ through the first $i$ sites $u$:
     \begin{tnmath}
         \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=v & G } = \tn[trace]{ A : up[heavy]=v & G & A : up[heavy]=u } = c^{i}\;\tn[trace]{ A : up[heavy]=v & A : up[heavy]=u & G }. \]
     \end{tnmath}
-    Now the window comes first. Its boundary matrix is $c^i A^{\mathrm{out}}G$ with the product
-    $A^{\mathrm{out}}$ over the sites outside the window.
+    Now the window comes first, with boundary matrix $c^i A^{\mathrm{out}}G$, where $A^{\mathrm{out}}$ is the
+    product over the other sites.
 \end{proof}
 
 \begin{lemma}[Each dimer covering lies in the chain ground space]%
@@ -480,16 +452,12 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     $P^{\mathrm{odd}}_s$ lie in $\mathcal G_{N,L}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The grading $G=\diag(1,-1,-1)$ satisfies $GA^i=-A^iG$. For even $N$,
-    Lemma~\ref{thm:mps_pair_covering_form} and
-    Lemma~\ref{thm:majumdar_ghosh_dimer_superposition} give
-    $\tr(A^{\sigma}G)=2(A^{\sigma})_{00}-\tr(A^{\sigma})
-        =P^{\mathrm{even}}_s(\sigma)-P^{\mathrm{odd}}_s(\sigma)$.
-    By Lemma~\ref{thm:twisted_mpv_chain_ground_space}, both this twisted
-    vector and $\ket{V^{(N)}(A)}$ lie in $\mathcal G_{N,L}(A)$, and the two
-    coverings are half their sum and half their difference.
+\begin{proof}\leanok
+    The grading $G=\diag(1,-1,-1)$ has $GA^i=-A^iG$, and by Lemmas~\ref{thm:mps_pair_covering_form}
+    and~\ref{thm:majumdar_ghosh_dimer_superposition}
+    $\tr(A^{\sigma}G)=2(A^{\sigma})_{00}-\tr(A^{\sigma})=P^{\mathrm{even}}_s(\sigma)-P^{\mathrm{odd}}_s(\sigma)$. This vector
+    and the sum $\ket{V^{(N)}(A)}$ lie in $\mathcal G_{N,L}(A)$ by
+    Lemma~\ref{thm:twisted_mpv_chain_ground_space}.
 \end{proof}
 
 \begin{lemma}[Energy of the dimer coverings]%
@@ -507,17 +475,10 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     eigenvalue $-\tfrac{3N}{8}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each window of three sites $i,i+1,i+2$ of $\psi$ lies in
-    $\mathcal G_3(A)$, so by
-    Lemma~\ref{thm:majumdar_ghosh_local_ground_space} the three transposed
-    copies of $\psi$ in that window sum to zero. Summing over $i$ and shifting
-    the index of the middle transposition gives
-    $2\sum_iP_{i,i+1}\psi+\sum_iP_{i,i+2}\psi=0$. Lemma~\ref{thm:spin_exchange_swap}
-    then gives
-    $H_N\psi=\tfrac14\bigl(2\sum_iP_{i,i+1}\psi+\sum_iP_{i,i+2}\psi\bigr)
-        -\tfrac{3N}{8}\psi=-\tfrac{3N}{8}\psi$.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:majumdar_ghosh_local_ground_space} the three transpositions in each window sum to zero on
+    $\psi$, so $2\sum_iP_{i,i+1}\psi+\sum_iP_{i,i+2}\psi=0$. By Lemma~\ref{thm:spin_exchange_swap}
+    $H_N\psi=\tfrac14\bigl(2\sum_iP_{i,i+1}\psi+\sum_iP_{i,i+2}\psi\bigr)-\tfrac{3N}{8}\psi$.
 \end{proof}
 
 The Majumdar--Ghosh tensor is not normal, so
@@ -536,18 +497,12 @@ normality in the following two lemmas.
     $\Gamma_{K}(X)=0$ is zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $G^2=1$ and $GA^i=-A^iG$, the identity
-    $\Gamma_{K}(GXG)=(-1)^{K}\Gamma_{K}(X)$ holds, so $X$ may be replaced by
-    $\tfrac12\bigl(X+(-1)^{K}GXG\bigr)$. For $K=3$ the matrix $X$ is supported on
-    the entries $(0,1)$, $(0,2)$, $(1,0)$, $(2,0)$, and the coordinates of
-    $\Gamma_{3}(X)$ at $001$, $100$, $011$, $110$ are $-\tfrac12X_{02}$,
-    $\tfrac1{\sqrt2}X_{10}$, $-\tfrac1{\sqrt2}X_{20}$ and $-\tfrac12X_{01}$. For the
-    step from $K$ to $K+1$, fixing the last site to $a$ gives
-    $\Gamma_{K}(A^aX)=0$, where $A^aX$ has parity $(-1)^{K}$; hence $A^aX=0$ for
-    both $a$, and Lemma~\ref{thm:majumdar_ghosh_left_canonical} gives
-    $X=\sum_a(A^a)^\dagger A^aX=0$.
+\begin{proof}\leanok
+    As $\Gamma_{K}(GXG)=(-1)^{K}\Gamma_{K}(X)$, replace $X$ by $\tfrac12\bigl(X+(-1)^{K}GXG\bigr)$. For $K=3$ only
+    $X_{01},X_{02},X_{10},X_{20}$ occur, and $\Gamma_{3}(X)$ at $001$, $100$, $011$, $110$ is $-\tfrac12X_{02}$,
+    $\tfrac1{\sqrt2}X_{10}$, $-\tfrac1{\sqrt2}X_{20}$, $-\tfrac12X_{01}$. From $K$ to $K+1$, fixing the last site
+    gives $\Gamma_{K}(A^aX)=0$ with $A^aX$ of parity $(-1)^{K}$, so $A^aX=0$ and
+    $X=\sum_a(A^a)^\dagger A^aX=0$ (Lemma~\ref{thm:majumdar_ghosh_left_canonical}).
 \end{proof}
 
 \begin{lemma}[Intersection property of the Majumdar--Ghosh tensor]%
@@ -562,28 +517,17 @@ normality in the following two lemmas.
     $\mathcal G_{N,3}(A)$ lies in $\mathcal G_{N}(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ground_space_restriction_overlap,thm:ground_space_grow_back}
-    Let $\psi$ lie in the intersection. By
-    Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}, its restriction with
-    first letter $i$ is $\Gamma_{M}(Y_i)$ and its restriction with last letter
-    $j$ is $\Gamma_{M}(Z_j)$, with $Y_i$ and $Z_j$ of parity $(-1)^{M}$. Comparing
-    on the middle $M-1$ sites gives
-    $\Gamma_{M-1}(A^jY_i)=\Gamma_{M-1}(Z_jA^i)$
-    (Lemma~\ref{thm:ground_space_restriction_overlap}), and both matrices have parity
-    $(-1)^{M-1}$. For $M\ge4$ the second statement of
-    Lemma~\ref{lem:majumdar_ghosh_graded_injectivity} gives $A^jY_i=Z_jA^i$; with
-    $X=\sum_j(A^j)^\dagger Z_j$ the left-canonical equation
-    $\sum_j(A^j)^\dagger A^j=1$ and
-    Lemma~\ref{thm:ground_space_grow_back} give $Y_i=XA^i$, hence
-    $\psi=\Gamma_{M+1}(X)$. For $M=3$, the
-    conditions~(\ref{eq:mg_spin_half_conditions}) on the four three-site
-    restrictions with a fixed first or last letter give $\psi=\Gamma_{4}(X)$ for
-    the matrix $X$ with $X_{00}=-2\psi_{0110}$, $X_{11}=-2\psi_{1100}$,
-    $X_{12}=2\psi_{0100}$, $X_{21}=2\psi_{1011}$, $X_{22}=-2\psi_{0011}$ and all
-    other entries zero, as a check of the sixteen coordinates shows. The second
-    statement follows by enlarging a window of three sites one site at a time.
+    By Lemma~\ref{lem:majumdar_ghosh_graded_injectivity} the restrictions of $\psi$ with first letter $i$ and
+    with last letter $j$ are $\Gamma_{M}(Y_i)$ and $\Gamma_{M}(Z_j)$, of parity $(-1)^{M}$, and
+    $\Gamma_{M-1}(A^jY_i)=\Gamma_{M-1}(Z_jA^i)$ by Lemma~\ref{thm:ground_space_restriction_overlap}. For $M\ge4$
+    injectivity gives $A^jY_i=Z_jA^i$, so $Y_i=XA^i$ with $X=\sum_j(A^j)^\dagger Z_j$ by
+    Lemma~\ref{thm:ground_space_grow_back}, and $\psi=\Gamma_{M+1}(X)$.
+
+    For $M=3$ the conditions~(\ref{eq:mg_spin_half_conditions}) on the four restrictions give $\psi=\Gamma_{4}(X)$
+    with $X_{00}=-2\psi_{0110}$, $X_{11}=-2\psi_{1100}$, $X_{12}=2\psi_{0100}$, $X_{21}=2\psi_{1011}$,
+    $X_{22}=-2\psi_{0011}$ and zeros. For the second statement enlarge a window site by site.
 \end{proof}
 
 \begin{lemma}[Ground space of the Majumdar--Ghosh parent Hamiltonian]%
@@ -603,30 +547,17 @@ normality in the following two lemmas.
     singlet coverings $(1,2)(3,4)\cdots(N-1,N)$ and $(2,3)(4,5)\cdots(N,1)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:parent_cyclic_translate_preserves_chain_space,thm:full_ring_boundary_change_of_cut}
-    By Lemma~\ref{thm:majumdar_ghosh_coverings_chain_ground_space}, the two
-    coverings lie in $\mathcal G_{N,3}(A)$. Conversely,
-    let $\psi\in\mathcal G_{N,3}(A)$. By
-    Lemma~\ref{lem:majumdar_ghosh_intersection}, $\psi=\Gamma_{N}(X)$ and its
-    translate by one site, which lies in $\mathcal G_{N,3}(A)$ by
-    Lemma~\ref{lem:parent_cyclic_translate_preserves_chain_space}, is
-    $\Gamma_{N}(Y)$, with $X$ and $Y$ commuting with $G$. Comparing the two
-    cuts on the remaining $N-1$ sites via
-    Lemma~\ref{thm:full_ring_boundary_change_of_cut} gives
-    $\Gamma_{N-1}(XA^a)=\Gamma_{N-1}(A^aY)$, so
-    Lemma~\ref{lem:majumdar_ghosh_graded_injectivity} forces $XA^a=A^aY$. The
-    entries of these two equations force
-    $X=\diag(x,y,y)=\tfrac{x+y}2\,1+\tfrac{x-y}2\,G$, and
-    $\Gamma_{N}(1)=P^{\mathrm{even}}_s+P^{\mathrm{odd}}_s$,
-    $\Gamma_{N}(G)=P^{\mathrm{even}}_s-P^{\mathrm{odd}}_s$ as in the proof of
-    Lemma~\ref{thm:majumdar_ghosh_coverings_chain_ground_space}. The two
-    coverings are linearly independent because $\Gamma_{N}$ is injective on the
-    matrices commuting with $G$. Finally,
-    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space}
-    identifies the kernel of $H_{N,\mathrm{MG}}^{(3)}$ with
-    $\mathcal G_{N,3}(A)$.
+    By Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} the kernel is $\mathcal G_{N,3}(A)$, which
+    contains the coverings by Lemma~\ref{thm:majumdar_ghosh_coverings_chain_ground_space}. By
+    Lemmas~\ref{lem:majumdar_ghosh_intersection} and~\ref{lem:parent_cyclic_translate_preserves_chain_space} a
+    vector of it is $\Gamma_{N}(X)$ and its translate $\Gamma_{N}(Y)$, with $X,Y$ commuting with $G$. Then
+    $\Gamma_{N-1}(XA^a)=\Gamma_{N-1}(A^aY)$ by Lemma~\ref{thm:full_ring_boundary_change_of_cut}, so $XA^a=A^aY$ by
+    Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}, which forces
+    $X=\diag(x,y,y)=\tfrac{x+y}2\,1+\tfrac{x-y}2\,G$. By the same lemma
+    $\Gamma_{N}(1)=P^{\mathrm{even}}_s+P^{\mathrm{odd}}_s$ and
+    $\Gamma_{N}(G)=P^{\mathrm{even}}_s-P^{\mathrm{odd}}_s$ are independent.
 \end{proof}
 
 \begin{lemma}[No dimer ground state on odd rings]%
@@ -638,14 +569,11 @@ normality in the following two lemmas.
     $\mathcal G_{N,3}(A_{\mathrm{MG}})$ is zero.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:parent_cyclic_translate_preserves_chain_space,thm:full_ring_boundary_change_of_cut}
-    As in the proof of Lemma~\ref{thm:majumdar_ghosh_ground_space}, a vector
-    $\Gamma_{N}(X)$ of $\mathcal G_{N,3}(A)$ and its translates by one and two
-    sites give $XA^a=A^aY$ and $YA^a=A^aZ$, now with $X,Y,Z$ anticommuting with
-    $G$, so that $X_{00}=X_{11}=X_{12}=X_{21}=X_{22}=0$. The entries of
-    $XA^a=A^aY$ give
+    As for Lemma~\ref{thm:majumdar_ghosh_ground_space}, a vector $\Gamma_{N}(X)$ of $\mathcal G_{N,3}(A)$ and its
+    translates by one and two sites give $XA^a=A^aY$ and $YA^a=A^aZ$, now with $X,Y,Z$ anticommuting with $G$, so
+    $X_{00}=X_{11}=X_{12}=X_{21}=X_{22}=0$. The first equation gives
     \begin{align}
         X_{10} & =X_{20}=0,
                &
@@ -654,8 +582,7 @@ normality in the following two lemmas.
         Y_{20} & =-\tfrac1{\sqrt2}X_{01},
         \notag
     \end{align}
-    and the same entries of $YA^a=A^aZ$ give $Y_{10}=Y_{20}=0$. Hence
-    $X_{01}=X_{02}=0$, and $X=0$.
+    and the second $Y_{10}=Y_{20}=0$, so $X=0$.
 \end{proof}
 
 \begin{lemma}[The three-site term as a projector]%
@@ -670,24 +597,14 @@ normality in the following two lemmas.
     interaction of the Majumdar--Ghosh tensor.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:spin_exchange_swap}, the operator
-    $Q=\tfrac13(P_{01}+P_{12}+P_{02})$ equals $\tfrac43(h+\tfrac38)$. Each
-    transposition is a permutation of the configurations, hence self-adjoint,
-    so $Q$ is self-adjoint. On three spin-$\tfrac12$ sites the antisymmetric part
-        vanishes, so that, for the cyclic shift $C$, the sum
-    $1+C+C^{2}=P_{01}+P_{12}+P_{02}$ holds,
+\begin{proof}\leanok
+    By Lemma~\ref{thm:spin_exchange_swap}, $Q=\tfrac13(P_{01}+P_{12}+P_{02})=\tfrac43(h+\tfrac38)$, which is
+    self-adjoint. The antisymmetric part of three spins $\tfrac12$ vanishes, so the cyclic shift $C$ satisfies
     \begin{tnmath}
         \[ \tn{ | & | & | } + \tn{ : perm={2,3,1} & & } + \tn{ : perm={3,1,2} & & } = \tn{ \times & & | } + \tn{ | & \times & } + \tn{ : perm={3,2,1} & & }, \]
     \end{tnmath}
-    and
-    $(P_{01}+P_{12}+P_{02})^{2}=3+3(C+C^{2})=3(P_{01}+P_{12}+P_{02})$; this is
-    checked on the eight configurations. Hence $Q^{2}=Q$. By
-    Lemma~\ref{thm:majumdar_ghosh_local_ground_space}, the kernel of $Q$,
-    which is the eigenspace of $h$ for $-\tfrac38$, equals $\mathcal G_{3}(A)$.
-    A self-adjoint idempotent is the orthogonal projector onto the orthogonal
-    complement of its kernel.
+    and $(P_{01}+P_{12}+P_{02})^{2}=3+3(C+C^{2})=3(P_{01}+P_{12}+P_{02})$. Hence $Q^{2}=Q$, and $\ker Q=\mathcal G_{3}(A)$ by
+    Lemma~\ref{thm:majumdar_ghosh_local_ground_space}.
 \end{proof}
 
 \begin{lemma}[The three-site term and total spin]%
@@ -711,17 +628,10 @@ normality in the following two lemmas.
     $\mathbf S^{2}$ for $\tfrac{15}4$, the subspace of total spin $\tfrac32$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Expanding the squares gives $\mathbf S^{2}=\sum_{j,k}\mathbf S_j\cdot\mathbf S_k$,
-    where $\sum_\alpha(S^\alpha)^{2}=\tfrac34$ on each site and
-    Lemma~\ref{thm:spin_exchange_swap} gives
-    $\mathbf S_j\cdot\mathbf S_k=\tfrac12P_{jk}-\tfrac14$ for $j\neq k$. On
-    three sites this yields
-    $\mathbf S^{2}=\tfrac94-\tfrac32+(P_{01}+P_{12}+P_{02})=\tfrac34+3Q$. Since
-    $Q$ is an orthogonal projector, $\mathbf S^{2}v=\tfrac34v$ exactly when $Qv=0$,
-    and $\mathbf S^{2}v=\tfrac{15}4v$ exactly when $Qv=v$; the kernel of $Q$ is
-    $\mathcal G_{3}(A)$ and its range is $\mathcal G_{3}(A)^{\perp}$.
+\begin{proof}\leanok
+    As $\mathbf S_j\cdot\mathbf S_j=\tfrac34$ and $\mathbf S_j\cdot\mathbf S_k=\tfrac12P_{jk}-\tfrac14$ for $j\neq k$
+    (Lemma~\ref{thm:spin_exchange_swap}), $\mathbf S^{2}=\tfrac94-\tfrac32+(P_{01}+P_{12}+P_{02})=\tfrac34+3Q$. Its
+    eigenspaces for $\tfrac34$ and $\tfrac{15}4$ are the kernel $\mathcal G_{3}(A)$ and the range of $Q$.
 \end{proof}
 
 \begin{lemma}[Ground space of the Majumdar--Ghosh Hamiltonian]%
@@ -751,27 +661,14 @@ normality in the following two lemmas.
     coverings.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:spin_exchange_swap} gives
-    $H_{N}=\tfrac12\sum_{i}P_{i,i+1}+\tfrac14\sum_{i}P_{i,i+2}-\tfrac{3N}{8}$.
-    The cyclic shift of the summation index gives
-    $\sum_{i}P_{i+1,i+2}=\sum_{i}P_{i,i+1}$, so
-    $H_{N}=\tfrac14\sum_{i}\bigl(P_{i,i+1}+P_{i+1,i+2}+P_{i,i+2}\bigr)
-        -\tfrac{3N}{8}$.
-    By Lemma~\ref{thm:majumdar_ghosh_term_projector},
-    $H_{N,\mathrm{MG}}^{(3)}
-        =\tfrac13\sum_{i}\bigl(P_{i,i+1}+P_{i+1,i+2}+P_{i,i+2}\bigr)$.
-    Comparing the two sums gives~(\ref{eq:mg_hamiltonian_projectors}). The parent
-    Hamiltonian is positive by Lemma~\ref{lem:transported_es_positive}, so a
-    nonzero $v$ with $H_{N}v=\mu v$ satisfies
-    $0\le\langle v,(H_{N}+\tfrac{3N}{8})v\rangle
-        =(\mu+\tfrac{3N}{8})\lVert v\rVert^{2}$,
-    and hence $\mu+\tfrac{3N}{8}\ge0$. By
-    Lemma~\ref{thm:majumdar_ghosh_ground_space}, the eigenspace for
-    $-\tfrac{3N}{8}$, which is the kernel of the right side
-    of~(\ref{eq:mg_hamiltonian_projectors}), is spanned by the two coverings.
-    The coverings are nonzero, so $-\tfrac{3N}{8}$ is an eigenvalue.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:spin_exchange_swap} and a shift of the index
+    $H_{N}=\tfrac14\sum_{i}\bigl(P_{i,i+1}+P_{i+1,i+2}+P_{i,i+2}\bigr)-\tfrac{3N}{8}$, and by
+    Lemma~\ref{thm:majumdar_ghosh_term_projector}
+    $H_{N,\mathrm{MG}}^{(3)}=\tfrac13\sum_{i}\bigl(P_{i,i+1}+P_{i+1,i+2}+P_{i,i+2}\bigr)$, which
+    gives~(\ref{eq:mg_hamiltonian_projectors}). The parent Hamiltonian is positive by
+    Lemma~\ref{lem:transported_es_positive}, and the two nonzero coverings span its kernel by
+    Lemma~\ref{thm:majumdar_ghosh_ground_space}.
 \end{proof}
 
 \begin{lemma}[The dimer energy on odd rings]%
@@ -844,20 +741,13 @@ then cover an odd open chain or an even ring.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The kernel is $\mathcal G_N(A_{\mathrm{MG}})$ by the intersection property for $R\ge 3$
-    (Lemma~\ref{lem:majumdar_ghosh_intersection}). Because $G A^a = -A^a G$, only
-    the part of a boundary matrix $X\in\MN{3}$ with $GX=(-1)^NXG$ contributes to
-    $\tr(X A^\sigma)$. These parts are spanned by $E_{00}$ and $E_{ab}$ for even $N$ and by
-    $E_{0a}$ and $E_{a0}$ for odd $N$, with $a,b\in\{1,2\}$, and the ground-space map is injective on
-    them for $N\ge 3$ (Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}): the
-    dimensions are $5$ and $4$. Evaluating
-    $\tr(E_{00}A^\sigma)=p_s(\sigma)$ and the $2\times 2$ block
-    $\tr(E_{ab}A^\sigma)=A^{\sigma_0}_{b0}\,p_s(\sigma_1\cdots\sigma_M)\,
-        A^{\sigma_{M+1}}_{0a}$
-    for $a,b\in\{1,2\}$ on even chains (and similarly for $E_{0a},E_{a0}$ on
-    odd chains) gives the stated dimer amplitude formulas.
+\begin{proof}\leanok
+    The kernel is $\mathcal G_N(A_{\mathrm{MG}})$ by Lemma~\ref{lem:majumdar_ghosh_intersection}. By
+    Lemma~\ref{lem:majumdar_ghosh_graded_injectivity} only the $X$ with $GX=(-1)^NXG$ contribute, injectively for
+    $N\ge 3$. With $a,b\in\{1,2\}$ they are spanned by the five $E_{00}$, $E_{ab}$ for even $N$ and the four
+    $E_{0a}$, $E_{a0}$ for odd $N$. The dimer forms are $\tr(E_{00}A^\sigma)=p_s(\sigma)$ and
+    $\tr(E_{ab}A^\sigma)=A^{\sigma_0}_{b0}\,p_s(\sigma_1\cdots\sigma_M)\,A^{\sigma_{M+1}}_{0a}$, and similarly for
+    odd $N$.
 \end{proof}
 
 \begin{lemma}[Orthogonal projection defect and two-sub-Hamiltonian gap lift]%
@@ -884,31 +774,17 @@ then cover an odd open chain or an even ring.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For (1), given $\ket{x}\in\mathcal H$, set $\ket{e}=P_U\ket{x}\in U$ and
-    write $\ket{e}=\ket{u}+\ket{w}$ with $\ket{u}\in W$ and $\ket{w}\in S_0$.
-    Since $W\le V$, the vector $\ket{v}:=P_W\ket{x}-\ket{u}\in W$ is orthogonal
-    to $\ket{z}:=(P_U-P_W)\ket{x}=\ket{w}-\ket{v}$, and also orthogonal to
-    $P_V\ket{z}$ because $P_V\ket{v}=\ket{v}$. Thus
-    $\lVert P_V\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2
-        = \lVert P_V\ket{w}\rVert^2 \le c\lVert\ket{w}\rVert^2
-        = c(\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2)
-        \le c\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2$
-    since $c\le 1$, so
-    $\lVert P_V(P_U-P_W)\ket{x}\rVert^2\le c\lVert(P_U-P_W)\ket{x}\rVert^2
-        \le c\lVert\ket{x}\rVert^2$.
-    For (2), taking adjoints of self-adjoint projections gives
-    $(P_V(P_U-P_W))^{\ast}=(P_U-P_W)P_V=P_U P_V - P_W$ since $W\le V$, and
-    $\lVert T^{\ast}\rVert=\lVert T\rVert$.
-    For (3), the spectral-gap assumptions and $0\le H_i\le H$ yield
-    $\kappa(I-P_{\ker H_i})\le H_i\le H$ and $\ker H\subseteq\ker H_i$ for
-    $i=1,2$. Averaging the two operator inequalities gives
-    $\tfrac{\kappa}{2}\bigl((I-P_{\ker H_1})+(I-P_{\ker H_2})\bigr)\le H$.
-    Applying Theorem~\cite[``A sharp gap from two ground spaces'']{QICLean2026Blueprint} with gap
-    parameter $\tfrac{\kappa}{2}$ and the assumed projection-defect bound
-    $\lVert P_{\ker H}-P_{\ker H_1}P_{\ker H_2}\rVert\le c<1$ yields that
-    every nonzero eigenvalue of $H$ is at least $\tfrac{\kappa}{2}(1-c)$.
+\begin{proof}\leanok
+    For (1) write $P_U\ket{x}=\ket{u}+\ket{w}$ with $\ket{u}\in W$, $\ket{w}\in S_0$, and put
+    $\ket{v}=P_W\ket{x}-\ket{u}\in W$, $\ket{z}=(P_U-P_W)\ket{x}=\ket{w}-\ket{v}$. As $\ket{v}$ is orthogonal to $\ket{z}$ and
+    $P_V\ket{z}$,
+    $\lVert P_V\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2=\lVert P_V\ket{w}\rVert^2
+    \le c(\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2)\le c\lVert\ket{z}\rVert^2 + \lVert\ket{v}\rVert^2$, so
+    $\lVert P_V\ket{z}\rVert^2\le c\lVert\ket{x}\rVert^2$. For (2),
+    $(P_V(P_U-P_W))^{\ast}=P_U P_V - P_W$. For (3), $\ker H\subseteq\ker H_i$, and averaging
+    $\kappa(I-P_{\ker H_i})\le H_i\le H$ gives
+    $\tfrac{\kappa}{2}\bigl((I-P_{\ker H_1})+(I-P_{\ker H_2})\bigr)\le H$; apply
+    Theorem~\cite[``A sharp gap from two ground spaces'']{QICLean2026Blueprint} with parameter $\tfrac{\kappa}{2}$.
 \end{proof}
 
 \begin{lemma}[Exact four-site open-chain gap and Loewner comparison]%
@@ -939,24 +815,13 @@ then cover an odd open chain or an even ring.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Equation~(\ref{eq:mg_term_transpositions}) is the configuration-basis
-    expansion of Lemma~\ref{thm:majumdar_ghosh_term_projector}. On four sites
-    ($16$-dimensional space), expanding
-    $\lVert H_{4,\mathrm{MG}}^{\mathrm{open},(3)}\ket{v}\rVert^2
-        - \tfrac23\bra{v}H_{4,\mathrm{MG}}^{\mathrm{open},(3)}\ket{v}$
-    in the computational basis produces an exact rank-$8$ sum of squares of
-    explicit linear forms in the amplitudes $\braket{\sigma}{v}$ (one each in
-    the $0$-up and $4$-up sectors, two each in the $1$-up and $3$-up sectors,
-    and two in the $2$-up sector), so
-    $(H_{4,\mathrm{MG}}^{\mathrm{open},(3)})^2
-        \ge \tfrac23 H_{4,\mathrm{MG}}^{\mathrm{open},(3)}$.
-    Hence any nonzero eigenvalue $\mu$ satisfies $\mu^2\ge\tfrac23\mu$, giving
-    $\mu\ge\tfrac23$. Since $\ker H_{4,\mathrm{MG}}^{\mathrm{open},(3)}
-        = \mathcal G_4(A_{\mathrm{MG}})$ by
-    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, spectral decomposition of
-    this positive self-adjoint operator yields~(\ref{eq:mg_four_site_loewner}).
+\begin{proof}\leanok
+    Equation~(\ref{eq:mg_term_transpositions}) is Lemma~\ref{thm:majumdar_ghosh_term_projector} in coordinates.
+    On four sites, for $H=H_{4,\mathrm{MG}}^{\mathrm{open},(3)}$,
+    $\lVert H\ket{v}\rVert^2-\tfrac23\bra{v}H\ket{v}$ is a sum of squares of eight linear forms in the amplitudes,
+    $1,2,2,2,1$ in the sectors with $0,\ldots,4$ spins up. So $H^2\ge\tfrac23H$, and as
+    $\ker H=\mathcal G_4(A_{\mathrm{MG}})$ by Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, this
+    is~(\ref{eq:mg_four_site_loewner}).
 \end{proof}
 
 \begin{proposition}[Grouped martingale overlap and even open-chain gap]%
@@ -995,35 +860,23 @@ then cover an odd open chain or an even ring.
     \end{enumerate}
 \end{proposition}
 
-\begin{proof}
-    \leanok
-    For $n<2$ the increment projection vanishes. For $n=k+2$, the sites outside a chain of length $2k+6$
-    are spectators, and the subspaces on this chain are the ground spaces of
+\begin{proof}\leanok
+    For $n<2$ the increment projection vanishes. For $n=k+2$ take the ground spaces on $2k+6$ sites,
     \begin{tnmath}
         \[ \tn{ | & | & \cdots & | & | & | & | & | \\ "$U$" : brace, above \on (1,1)..(6,1) \\ "$V$" : brace, below \on (5,1)..(8,1) }\,, \qquad W = \mathcal G_{2k+6}(A_{\mathrm{MG}}), \]
     \end{tnmath}
     that is, $U=\mathcal G_{2k+4}(A_{\mathrm{MG}})\otimes(\C^2)^{\otimes 2}$ and
     $V=(\C^2)^{\otimes(2k+2)}\otimes\mathcal G_4(A_{\mathrm{MG}})$. By
-    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, every $\ket{e}\in U$
-    differs from an element of $W$ by a vector $\ket{w}$ whose last five site
-    amplitudes on every prefix of length $2k+1$ take the form
-    $Y_{\omega_0\omega_1}t_1(\omega_2,\omega_3,\omega_4)
-        + Y_{\omega_1\omega_2}t_2(\omega_0,\omega_3,\omega_4)$
-    with $t_1$ symmetric in its first two indices and $t_2$ symmetric in its
-    last two indices. Computing the exact four-site ground projection onto
-    $\mathcal G_4(A_{\mathrm{MG}})$ fiberwise over the prefix of length $2k+1$
-    yields $\lVert P_V\ket{w}\rVert^2\le\tfrac13\lVert\ket{w}\rVert^2$ via an
-    exact sum-of-squares identity on five sites. Applying
-    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1) yields~(\ref{eq:mg_grouped_c3}).
-    Theorem~\ref{thm:grouped_open_parent_gap} then gives the uniform range-four
-    gap $(1-\sqrt2\cdot(1/\sqrt3))^2=(1-\sqrt{2/3})^2$ on every even length
-    $2M$. Combining Lemma~\ref{lem:majumdar_ghosh_four_site_gap} with
-    Lemma~\ref{lem:open_parent_range_comparison} (each range-three term is
-    counted at most twice across overlapping four-site windows) gives
-    $\tfrac13 H_{N,\mathrm{MG}}^{\mathrm{open},(4)}
-        \le H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$, yielding the gap
-    $\gamma_{\mathrm{MG}}^{\mathrm{even}}$. Finally,
-    $2/3 < (49/60)^2 = 2401/3600$ implies $1-\sqrt{2/3} > 11/60$, so
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space} a vector of $U$ is one of $W$ plus a $\ket{w}$ with
+    amplitudes $Y_{\omega_0\omega_1}t_1(\omega_2,\omega_3,\omega_4)
+    + Y_{\omega_1\omega_2}t_2(\omega_0,\omega_3,\omega_4)$ on the last five sites, $t_1$ symmetric in its first and
+    $t_2$ in its last two indices. A sum-of-squares identity gives
+    $\lVert P_V\ket{w}\rVert^2\le\tfrac13\lVert\ket{w}\rVert^2$, hence~(\ref{eq:mg_grouped_c3}) by
+    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1) and (2) by Theorem~\ref{thm:grouped_open_parent_gap}.
+
+    A range-three term is counted at most twice, so
+    $\tfrac13 H_{N,\mathrm{MG}}^{\mathrm{open},(4)}\le H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$
+    (Lemmas~\ref{lem:majumdar_ghosh_four_site_gap}, \ref{lem:open_parent_range_comparison}). Finally $2/3 < (49/60)^2$ gives
     $\gamma_{\mathrm{MG}}^{\mathrm{even}} > \tfrac{1}{3}(11/60)^2 = 121/10800 > 1/90$.
 \end{proof}
 
@@ -1060,43 +913,22 @@ then cover an odd open chain or an even ring.
     spectral gap at least $\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    On four sites, direct evaluation of the projection onto
-    $\mathcal G_4(A_{\mathrm{MG}})$ on any vector of the form
-    $Y_{\omega_0\omega_1}t(\omega_2,\omega_3)$ with $t$ symmetric shows
-    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$
-    ($t$ is a triplet, so the covering $(0,1)(2,3)$ does not contribute, and the component with a singlet
-    on $(1,2)$ has a quarter of the squared norm). Summing over prefixes
-    $\tau\in\{0,1\}^K$ proves~(\ref{eq:mg_tail_four_bound}).
+\begin{proof}\leanok
+    On four sites a symmetric $t$ excludes the covering $(0,1)(2,3)$, and the component of
+    $Y_{\omega_0\omega_1}t(\omega_2,\omega_3)$ with a singlet on $(1,2)$ has a quarter of the squared norm. Sum over
+    $\tau$ for~(\ref{eq:mg_tail_four_bound}).
 
-    For $N=3$, $H_{3,\mathrm{MG}}^{\mathrm{open},(3)}$ is a single orthogonal
-    projector, so its nonzero eigenvalues equal $1\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
-    For even $N\ge 4$, Proposition~\ref{prop:majumdar_ghosh_even_open_gap} gives
-    gap at least
-    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
-    For odd $N=2r+5\ge 5$, cover the chain by an even open chain of $2r+4$ sites and the last four sites:
+    For $N=3$ the Hamiltonian is a projector, and even $N$ are
+    Proposition~\ref{prop:majumdar_ghosh_even_open_gap}. For $N=2r+5$ take the Hamiltonians of two chains,
     \begin{tnmath}
         \[ \tn{ | & | & \cdots & | & | & | & | \\ "$H_1$" : brace, above \on (1,1)..(6,1) \\ "$H_2$" : brace, below \on (4,1)..(7,1) } \]
     \end{tnmath}
-    Both satisfy
-    $0\le H_i\le H_{2r+5,\mathrm{MG}}^{\mathrm{open},(3)}$ and have spectral gap
-    at least $\kappa=\gamma_{\mathrm{MG}}^{\mathrm{even}}$ (since
-    $\tfrac23\ge\gamma_{\mathrm{MG}}^{\mathrm{even}}$ on four sites). By
-    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, every vector in
-    $\ker H_1=\mathcal G_{2r+4}(A_{\mathrm{MG}})\otimes\C^2$ differs from a
-    vector in $\mathcal G_{2r+5}(A_{\mathrm{MG}})$ by a vector satisfying the
-    hypothesis of~(\ref{eq:mg_tail_four_bound}) with $K=2r+1$ (decomposing the
-    final two-site matrix into its singlet part, which belongs to
-    $\mathcal G_{2r+5}(A_{\mathrm{MG}})$, and its symmetric triplet part).
-    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) then yields projector
-    defect at most $\sqrt{1/4}=1/2$, and
-    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(3) gives every nonzero eigenvalue
-    at least $\tfrac{\kappa}{2}(1-\tfrac12)=\tfrac14\gamma_{\mathrm{MG}}^{\mathrm{even}}
-        =\gamma_{\mathrm{MG}}^{\mathrm{open}}$. Since
-    $\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}\neq\{0\}$ by
-    Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, the Hamiltonian is gapped
-    above $0$ with gap $\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
+    Both are at most $H_{2r+5,\mathrm{MG}}^{\mathrm{open},(3)}$, with gap at least
+    $\kappa=\gamma_{\mathrm{MG}}^{\mathrm{even}}\le\tfrac23$. By
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space} a vector of $\ker H_1$ is one of
+    $\mathcal G_{2r+5}(A_{\mathrm{MG}})$ plus one as in~(\ref{eq:mg_tail_four_bound}) with $K=2r+1$, the triplet part of the
+    final two-site matrix. So Lemma~\ref{lem:mg_two_sub_hamiltonian_gap} gives a projector defect at most $\sqrt{1/4}=1/2$ and
+    the gap $\tfrac{\kappa}{2}(1-\tfrac12)=\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
 \end{proof}
 
 \begin{lemma}[Exact two-cut projector identity on even periodic rings]%
@@ -1115,31 +947,17 @@ then cover an odd open chain or an even ring.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, which
-    is spanned by $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$
-    (Lemma~\ref{thm:majumdar_ghosh_ground_space}).
-    By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, a vector of $U$ is a multiple of
-    $P_s^{\mathrm{even}}$ plus
+\begin{proof}\leanok
+    Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, spanned by
+    $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ (Lemma~\ref{thm:majumdar_ghosh_ground_space}). By
+    Lemma~\ref{lem:majumdar_ghosh_open_ground_space} a vector of $U$ is a multiple of $P_s^{\mathrm{even}}$ plus
     \begin{tnmath}
         \[ \ket{u} = \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }. \]
     \end{tnmath}
-    The antisymmetric (singlet) part of $t$ gives a multiple of $P_s^{\mathrm{odd}}$. So $U=W+S_0$,
-    where $S_0$ is the
-    set of the vectors $\ket{u}$ with symmetric $t$ (a triplet).
-    Reversing the order of the sites changes the sign of every singlet. Hence $\ket{u}\in S_0$, with $r+1$
-    singlets and the invariant $t$, has the parity $(-1)^{r+1}$, and $W$, with $r+2$ singlets in both
-    coverings, has the parity $(-1)^{r+2}$: $S_0\perp W$. For $\ket{u},\ket{u'}\in S_0$, the
-    sites $1,2$ carry a singlet in $\ket{u}$ and the symmetric $t'$ in $T^2\ket{u'}$. The exchange of these
-    two sites negates the one and fixes the other, so
-    $\braket{T^2 u'}{u}=0$. Since
-    $V=\ker(T^2 H_{N,\mathrm{MG}}^{\mathrm{open},(3)} T^{-2})=T^2 U
-        = W + T^2 S_0$, we obtain $S_0\perp V$, so $P_V\ket{u}=0$ for all
-    $\ket{u}\in S_0$. Applying
-    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) with $c=0$ gives
-    $\lVert P_{\mathrm{ring}} - P_A P_B\rVert = 0$, proving
-    (\ref{eq:mg_ring_two_cut_mul}).
+    The singlet part of $t$ gives a multiple of $P_s^{\mathrm{odd}}$, so $U=W+S_0$ with $S_0$ the $\ket{u}$ with
+    symmetric $t$. Reversal of the sites negates singlets, so $S_0$ has parity $(-1)^{r+1}$ and $W$ parity
+    $(-1)^{r+2}$, and $S_0\perp W$. On the sites $1,2$ the state $S_0$ has a singlet and $T^2S_0$ a symmetric matrix. Hence
+    $S_0\perp T^2 U= W + T^2 S_0$; apply Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) with $c=0$.
 \end{proof}
 
 \begin{theorem}[Uniform spectral gap on even periodic rings]%
@@ -1164,23 +982,12 @@ then cover an odd open chain or an even ring.
     spectral gap at least $\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Set $H_A = H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and
-    $H_B = T^2 H_A T^{-2}$. Since $H_{N,\mathrm{MG}}^{(3)} = H_A + h_{N-2} + h_{N-1}$
-    and $T^2 H_{N,\mathrm{MG}}^{(3)} T^{-2} = H_{N,\mathrm{MG}}^{(3)}$, both
-    $H_A$ and $H_B$ are positive operators bounded above by
-    $H_{N,\mathrm{MG}}^{(3)}$ whose nonzero eigenvalues are at least
-    $\gamma_{\mathrm{MG}}^{\mathrm{even}}$ by
-    Proposition~\ref{prop:majumdar_ghosh_even_open_gap} (and unitary invariance
-    under $T^2$). By Lemma~\ref{lem:majumdar_ghosh_ring_two_cut}, the projector
-    defect $\lVert P_{\mathrm{ring}} - P_A P_B\rVert$ vanishes, so
-    Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(3) with $c=0$ implies that every
-    nonzero eigenvalue of $H_{N,\mathrm{MG}}^{(3)}$ is at least
-    $\tfrac12\gamma_{\mathrm{MG}}^{\mathrm{even}}=\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
-    By Lemma~\ref{thm:majumdar_ghosh_ground_space},
-    $\ker H_{N,\mathrm{MG}}^{(3)}\neq\{0\}$, so $H_{N,\mathrm{MG}}^{(3)}$ is
-    gapped above $0$ with gap $\gamma_{\mathrm{MG}}^{\mathrm{per}}$.
+\begin{proof}\leanok
+    As $H_{N,\mathrm{MG}}^{(3)} = H_A + h_{N-2} + h_{N-1}$ with $H_A = H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ is
+    invariant under $T^2$, it bounds $H_A$ and $H_B = T^2 H_A T^{-2}$, whose nonzero eigenvalues are at least
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}$ by Proposition~\ref{prop:majumdar_ghosh_even_open_gap}. By
+    Lemma~\ref{lem:majumdar_ghosh_ring_two_cut} Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(3) applies with $c=0$.
+    The kernel is nonzero by Lemma~\ref{thm:majumdar_ghosh_ground_space}.
 \end{proof}
 
 \begin{corollary}[Uniform spectral gap of the spin-$\tfrac12$ Majumdar--Ghosh Hamiltonian]%
@@ -1207,19 +1014,10 @@ then cover an odd open chain or an even ring.
     $\mu \ge -\tfrac{3N}{8} + \gamma_{\mathrm{MG}}$.
 \end{corollary}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian},
-    $H_N + \tfrac{3N}{8}I = \tfrac34 H_{N,\mathrm{MG}}^{(3)}$. Hence $\mu$ is an
-    eigenvalue of $H_N$ if and only if $\tfrac43(\mu+\tfrac{3N}{8})$ is an
-    eigenvalue of $H_{N,\mathrm{MG}}^{(3)}$. Applying
-    Theorem~\ref{thm:majumdar_ghosh_periodic_gap} gives either
-    $\mu+\tfrac{3N}{8}=0$ or
-    $\tfrac43(\mu+\tfrac{3N}{8})\ge\gamma_{\mathrm{MG}}^{\mathrm{per}}$, i.e.,
-    $\mu\ge -\tfrac{3N}{8}+\tfrac34\gamma_{\mathrm{MG}}^{\mathrm{per}}
-        = -\tfrac{3N}{8}+\gamma_{\mathrm{MG}}$. The ground-state eigenspace for
-    $-\tfrac{3N}{8}$ is nonzero by
-    Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}, $H_N + \tfrac{3N}{8}I = \tfrac34 H_{N,\mathrm{MG}}^{(3)}$ has a
+    nonzero kernel, and every other eigenvalue has
+    $\tfrac43(\mu+\tfrac{3N}{8})\ge\gamma_{\mathrm{MG}}^{\mathrm{per}}$ by Theorem~\ref{thm:majumdar_ghosh_periodic_gap}.
 \end{proof}
 
 \begin{theorem}[Local terms of the Majumdar--Ghosh chain in its ground space]
@@ -1252,21 +1050,18 @@ then cover an odd open chain or an even ring.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Let $P_{ab}$ exchange two sites, so $\mathbf S_a\cdot\mathbf S_b=\tfrac12P_{ab}-\tfrac14$. On three
-    neighbouring sites $a,b,c$ the coverings satisfy $(P_{ab}+P_{bc}+P_{ac})\Psi=0$, because two of
-    the three sites form a singlet $s$ and
+    Two of three neighbouring sites $a,b,c$ form a singlet $s$ in $\Psi$, so for their exchanges
     \begin{tnmath}
         \[ \tn{ \times & & | \\ s & & | } + \tn{ | & \times & \\ s & & | } + \tn{ : perm={3,2,1} & & \\ s & & | } = 0. \]
     \end{tnmath}
-    This gives the first claim. Let $a,b$ form a singlet, so $P_{ab}\Psi=-\Psi$. Since $P_{ac}=P_{ab}P_{bc}P_{ab}$, the
-    expectation values of $P_{ac}$ and $P_{bc}$ are equal, so both are $\tfrac12$. An eigenvector of
-    the printed term would be an eigenvector of $P_{ac}$ with eigenvalue $\tfrac12$, but
-    $P_{ac}^2=\Id$. The second claim follows from the values $-1,\tfrac12,\tfrac12$ of the three
-    exchanges. Between the two coverings the exchanges of the two neighbouring pairs both give
-    $-\langle\Psi_o,\Psi_e\rangle$, so the third gives twice the overlap. The operators and the
-    coverings are real, so the mixed terms cancel in
-    $\langle\Psi_S,H_i\Psi_A\rangle=\langle\Psi_e,H_i\Psi_e\rangle-\langle\Psi_o,H_i\Psi_o\rangle$.
-    The two coverings have the same norm because a translation maps one to the other.
+    With $\mathbf S_a\cdot\mathbf S_b=\tfrac12P_{ab}-\tfrac14$ this is the first claim. An eigenvector of the printed term
+    would be one of $P_{ac}$ for $\tfrac12$, against $P_{ac}^2=\Id$.
+
+    If $a,b$ form the singlet, $P_{ab}\Psi=-\Psi$, and $P_{ac}=P_{ab}P_{bc}P_{ab}$ and $P_{bc}$ have expectation $\tfrac12$.
+    Between the coverings the neighbouring exchanges give $-\langle\Psi_o,\Psi_e\rangle$, so the third gives
+    twice the overlap. This is~(2). For~(3),
+    $\langle\Psi_S,H_i\Psi_A\rangle=\langle\Psi_e,H_i\Psi_e\rangle-\langle\Psi_o,H_i\Psi_o\rangle$, and a translation
+    exchanges the coverings.
 \end{proof}
 
 %% ===================================================================

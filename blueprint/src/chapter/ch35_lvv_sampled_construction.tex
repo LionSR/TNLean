@@ -22,13 +22,10 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     a product decomposition with at most $\ell D$ terms. Each left factor
     has operator Schmidt rank at most $D$ at every earlier internal cut.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_cut_decomposition}
-    Every internal cut of a word has rank at most $q^{2\kappa}$; the
-    endpoint ranks are at most one. Apply Lemma~\ref{thm:lvv_cut_decomposition}
-    to each word, concatenate the decompositions and absorb the sampling scalar
-    into the left factors.
+    The internal cuts of a word have rank at most $q^{2\kappa}$, the endpoints at most one. Apply
+    Lemma~\ref{thm:lvv_cut_decomposition} to each word and absorb the sampling scalar on the left.
 \end{proof}
 
 \begin{lemma}[Sampled error reduction]
@@ -84,13 +81,8 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     common height at most $2^{2t+5}$.
 \end{lemma}
 \begin{proof}\leanok
-    Apply sampled error reduction at target $\delta/2$, retaining the
-    sample and every cut decomposition. The exact output $V$ is
-    $\delta/2$-viable and has bond bound $D\max\{1,b\}$.
-    Apply Lemma~\ref{thm:lvv_rational_orthonormal_family} with
-    permitted loss $\delta/2$. Its cardinality and finite-span bond bounds
-    give the displayed estimates, and the two viability losses add to
-    $\delta$.
+    Sampled error reduction at target $\delta/2$ gives the sample, its cut decompositions and a $\delta/2$-viable $V$ with
+    bond bound $D\max\{1,b\}$. Apply Lemma~\ref{thm:lvv_rational_orthonormal_family} with permitted loss $\delta/2$.
 \end{proof}
 
 \begin{lemma}[Uniform polynomial sampling bounds]
@@ -134,16 +126,10 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     Consequently a final-MPS degree $2p_{\rm total}+p_0$ is at most
     $(2p_{\rm int}+p_0)+2p_{\rm slope}\lceil B\rceil$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Set $r=\lceil B\rceil$. The normalization obeys
-    $C_0^m\le L(L^s/c)^r$. Substitution in the sample-count formula gives
-    $\ell\le C_1L^{2sr+2s+3}$. Also
-    $m/L\le\Delta^{-1}(\log(1/c)+s\log L)+1$.
-    Substitution in $\kappa=\lceil2m/L+2\log(4\ell L^4)\rceil$ gives
-    $\kappa\le a\log L+b$. Thus
-    $q^{2\kappa}\le\exp(2b\log q)L^{\lceil2a\log q\rceil}$.
-    Multiplying these bounds and rounding the coefficient proves the claim.
+\begin{proof}\leanok
+    For $r=\lceil B\rceil$, $C_0^m\le L(L^s/c)^r$, so $\ell\le C_1L^{2sr+2s+3}$ by the sample-count formula. As
+    $m/L\le\Delta^{-1}(\log(1/c)+s\log L)+1$, $\kappa=\lceil2m/L+2\log(4\ell L^4)\rceil\le a\log L+b$ and
+    $q^{2\kappa}\le\exp(2b\log q)L^{\lceil2a\log q\rceil}$. Multiply and round the coefficient.
 \end{proof}
 
 \begin{definition}[Successive viability precision]
@@ -175,18 +161,12 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     which one may take $p=p_{\rm total}+p_0$ and
     $r=p_{\rm total}+r_0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial}
-    Extension preserves viability. Since $\alpha\le(\Delta/169)^2$ and $L^a\ge L$,
-    the trimmed size-trimming selection of the extended family is
-    half-viable, of polynomial cardinality and individual bond
-    bound, with the bond trimming radius corrected as
-    in~\cite{gap:lvv13_trimming_radius}. Sampled error reduction by the
-    left factors of the sampled projector restores error $\alpha/L^a$ on
-    the step. Multiply its polynomial factor counts and ranks by the
-    corresponding trimming bounds. All coefficients and degrees are chosen
-    before $L$.
+    Extension preserves viability. As $\alpha\le(\Delta/169)^2$ and $L^a\ge L$, the trimmed selection, with the radius corrected
+    as in~\cite{gap:lvv13_trimming_radius}, is half-viable with polynomial cardinality and bonds. Sampled error reduction
+    restores the error $\alpha/L^a$ and multiplies these bounds by its polynomial factor counts and ranks. All coefficients and
+    degrees are fixed before $L$.
 \end{proof}
 
 \begin{lemma}[Successive viable families]
@@ -210,12 +190,10 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     selection of the extended preceding family, with a sampled projector
     within $\alpha/(4L^a)$ of $|\Gamma\rangle\langle\Gamma|$ and the corrected radius.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_sampled_successor,lem:lvv_initial_scalar_family}
-    The scalar singleton is viable. Apply Lemma~\ref{thm:lvv_sampled_successor} at
-    the successive cuts, with the same bounds at each step, and sum the $L+1$
-    cardinality bounds, with $L+1\le2L$.
+    Start from the scalar singleton, apply Lemma~\ref{thm:lvv_sampled_successor} at the successive cuts, and sum the
+    $L+1\le2L$ cardinality bounds.
 \end{proof}
 
 \begin{lemma}[A rational sampled step with uniform parameter height]
@@ -258,26 +236,15 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     $(i,\epsilon)$-viable for $\Omega$, then $T$ is
     $(i,\epsilon+\delta/2)$-viable for $\Omega$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial,thm:lvv_rational_orthonormal_family,lem:lvv_uniform_tensor_precision}
-    The extension is $(\Delta/169)^2/L$-viable, so its size selection
-    followed by bond trimming is half-viable. Choose the sampled
-    projector at precision $\delta/16$ and apply error reduction with
-    target $\delta/2$. This gives the displayed family $V$ with that
-    viability error. Apply Lemma~\ref{thm:lvv_rational_orthonormal_family}
-    with permitted loss $\delta/2$. Its conclusion for every normalized
-    target gives the asserted additional property.
+    The extension is $(\Delta/169)^2/L$-viable, so the trimmed $U$ is half-viable. A sampled projector at precision $\delta/16$ and error
+    reduction at target $\delta/2$ give $V$, and Lemma~\ref{thm:lvv_rational_orthonormal_family} with loss $\delta/2$ gives $T$,
+    for every normalized target.
 
-    Suppose the sampled factor count and rank are bounded by $PL^t$,
-    the size selection has cardinality at most $FL^k$, and the trimming
-    radius is at most $ML^u$. After enlarging positive coefficients to
-    absorb maxima with one, the cardinality and bond bounds have degrees
-    $p=t+k$ and $r=2t+k+u$, respectively. The rounding mesh is
-    $\delta/(4(|V|+1))$.
-    Lemma~\ref{lem:lvv_uniform_tensor_precision}, with accuracy coefficient
-    $\alpha/2$, bounds the height exponent by $E(L+1)^2$ for a constant
-    chosen before $L$.
+    With at most $PL^t$ sampled factors, of rank at most $PL^t$, $FL^k$ selected vectors and trimming radius $ML^u$,
+    $p=t+k$ and $r=2t+k+u$. The exponent $E(L+1)^2$ is Lemma~\ref{lem:lvv_uniform_tensor_precision} for the mesh
+    $\delta/(4(|V|+1))$ and accuracy coefficient $\alpha/2$.
 \end{proof}
 
 \begin{lemma}[Successive rational viable families]

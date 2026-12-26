@@ -146,10 +146,15 @@ all $W>0$ and all interpolation intervals $[p_0,p_1]\subset(0,1)$.
         \label{eq:arealaw-charge-selection}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-density-from-rough-endpoint,thm:arealaw-augmented-prevector-properties,thm:arealaw-actual-selected-energy,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-generic-selected-energy,lem:al_scanner_scale_facts,thm:arealaw-rough-endpoint-remainder-limit}
-    Fix $C_{\rm tr}$ before $q$, then $(C_{\rm target},c_t,C_{\rm ent},e_{\rm ent})$, and then $(C,C_l,N)$. For $n\ge N$, Lemmas~\ref{thm:al_scan_target_typical_window}, \ref{thm:al_global_schmidt_bell_prevector}, and~\ref{thm:al_positive_prefix_entropy_transfer} yield $(\widetilde\Omega,E,z,\lambda_k,\mathrm{pre}_k)$ and transfer prefix entropies within $n^{-247}$. Lemmas~\ref{thm:al_scan_actual_rough_upper} and~\ref{thm:arealaw-physical-endpoint-loss} control the endpoint norms, and Lemma~\ref{thm:arealaw-augmented-prevector-properties} feeds $\mathrm{pre}_k$ into Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients}, \ref{thm:arealaw-generic-selected-energy}, and~\ref{thm:arealaw-actual-selected-energy} to select $(s_k,p_k)$, which together with (\ref{eq:arealaw-density-from-rough-endpoint}) gives (\ref{eq:arealaw-charge-selection}).
+    Fix $C_{\rm tr}$ before $q$, then $(C_{\rm target},c_t,C_{\rm ent},e_{\rm ent})$, then $(C,C_l,N)$. For $n\ge N$
+    Lemmas~\ref{thm:al_scan_target_typical_window}, \ref{thm:al_global_schmidt_bell_prevector},
+    and~\ref{thm:al_positive_prefix_entropy_transfer} give $(\widetilde\Omega,E,z,\lambda_k,\mathrm{pre}_k)$ and prefix
+    entropies within $n^{-247}$; Lemmas~\ref{thm:al_scan_actual_rough_upper} and~\ref{thm:arealaw-physical-endpoint-loss}
+    bound the endpoint norms. With Lemma~\ref{thm:arealaw-augmented-prevector-properties},
+    Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients}, \ref{thm:arealaw-generic-selected-energy},
+    and~\ref{thm:arealaw-actual-selected-energy} select $(s_k,p_k)$; use (\ref{eq:arealaw-density-from-rough-endpoint}).
 \end{proof}
 
 \begin{lemma}[Moment radii from marginal smallness]
@@ -195,13 +200,21 @@ all $W>0$ and all interpolation intervals $[p_0,p_1]\subset(0,1)$.
         \label{eq:arealaw-source-energy}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:arealaw-source-charge-selection,thm:scanner_rounded_admissibility,thm:al_scan_radius_dimension_smallness,thm:al_scan_transport_coefficients_log,thm:arealaw-target-entropy-transfer,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-delta,thm:arealaw-selected-energy-density,thm:arealaw-selected-energy-vanishing-remainder}
-    Apply Lemma~\ref{thm:arealaw-source-charge-selection} with $P=100$, $p_0=\varepsilon/2$, and $p_1=\varepsilon$. By Lemmas~\ref{thm:scanner_rounded_admissibility}, \ref{thm:al_scan_radius_dimension_smallness}, \ref{thm:arealaw-target-entropy-transfer}, and~\ref{thm:arealaw-source-rough-budget-power}, its scale and smallness hypotheses hold, and $B_{\rm rough}\leq(6C_e+13+6\log q)Wn^{1+e_{\rm in}}$. By Lemma~\ref{thm:al_scan_transport_coefficients_log}, $C_{\rm ent}\ell_{\dim}^{e_{\rm ent}}\le C_t(\log n)^{C_{l,t}}$. With $C_{\delta,0}=4(C_1+1)(6C_e+13+6\log q+2C_t)C_s$ and $\rho_k=|4(C_1+1)R_k^{\rm end}/(Wnm\varepsilon)|\to0$, Lemma~\ref{thm:arealaw-selected-density-delta} gives the density bound.
+    Apply Lemma~\ref{thm:arealaw-source-charge-selection} with $P=100$, $p_0=\varepsilon/2$, $p_1=\varepsilon$; its
+    hypotheses hold and $B_{\rm rough}\leq(6C_e+13+6\log q)Wn^{1+e_{\rm in}}$ by
+    Lemmas~\ref{thm:scanner_rounded_admissibility}, \ref{thm:al_scan_radius_dimension_smallness},
+    \ref{thm:arealaw-target-entropy-transfer}, and~\ref{thm:arealaw-source-rough-budget-power}. By
+    Lemma~\ref{thm:al_scan_transport_coefficients_log}, $C_{\rm ent}\ell_{\dim}^{e_{\rm ent}}\le C_t(\log n)^{C_{l,t}}$. With
+    $C_{\delta,0}=4(C_1+1)(6C_e+13+6\log q+2C_t)C_s$ and
+    $\rho_k=|4(C_1+1)R_k^{\rm end}/(Wnm\varepsilon)|\to0$, Lemma~\ref{thm:arealaw-selected-density-delta} is the density
+    bound.
 
     Put $g_*=g/2$, $C_\delta=\max\{C_{\delta,0},(C+1)/g_*\}$, $C_{l,\delta}=\max\{C_{l,t},C_l\}$,
-    $A=CW^2n^\ell D^2(\log n)^{C_l}$, and $\rho_{E,k}=(A|\rho_k|^{1/8}+r_k)/g_*\to0$ (Lemma~\ref{thm:arealaw-selected-energy-vanishing-remainder}). Applying Lemma~\ref{thm:arealaw-selected-energy-density} to (\ref{eq:arealaw-charge-selection}) gives (\ref{eq:arealaw-source-energy}).
+    $A=CW^2n^\ell D^2(\log n)^{C_l}$, and $\rho_{E,k}=(A|\rho_k|^{1/8}+r_k)/g_*\to0$
+    (Lemma~\ref{thm:arealaw-selected-energy-vanishing-remainder}). Apply
+    Lemma~\ref{thm:arealaw-selected-energy-density} to (\ref{eq:arealaw-charge-selection}).
 \end{proof}
 
 \begin{lemma}[Uniform comparisons for a prescribed physical charge state]

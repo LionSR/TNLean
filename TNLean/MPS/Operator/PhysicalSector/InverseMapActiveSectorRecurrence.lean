@@ -290,14 +290,15 @@ theorem exists_positive_physicalSectorFactorization_of_isSAL
     hη alpha beta hm (Classical.choose hSAL)
 
 /-- Every injective MPO tensor satisfying saturation of the area law has the
-positive commuting nearest-neighbor product structure of Proposition C.8.
+positive commuting nearest-neighbor product structure of Proposition C.8: the operator at every
+length `N ≥ 2` equals the product of the translates of one bond.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1571--1593. -/
-theorem nonempty_commutingForm_of_isSAL
+theorem exists_commutingForm_mpo_eq_product_of_isSAL
     (K : MPOTensor d D) (hK : Kraus.IsInjective K) (hSAL : IsSAL K) :
-    Nonempty (CommutingForm K) := by
+    ∃ data : CommutingForm K, ∀ N (hN : 2 ≤ N), mpo K N = data.product hN := by
   obtain ⟨F, hF⟩ := exists_positive_physicalSectorFactorization_of_isSAL K hK hSAL
-  exact ⟨F.commutingForm hF⟩
+  exact ⟨F.commutingForm hF, fun _ hN ↦ F.mpo_eq_product_physicalBond hN⟩
 
 end MPOTensor

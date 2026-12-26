@@ -124,17 +124,13 @@ and not with the printed dependence on the gap.
         8r_L+8         & \le D(\log(L+1)+1).
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Take $K=64(c+1)/c$, $A=8\log K+9$, and
-    $B=A/\Delta^2+\log2+\log K+2$. The inequality
-    $c+L+1\le(c+1)(L+1)$ gives the inverse-precision bound. Apply the
-    monotonicity and product rule of the logarithm to obtain the next three
-    estimates. The propagation width bound gives the last with
+\begin{proof}\leanok
+    Take $K=64(c+1)/c$, $A=8\log K+9$ and $B=A/\Delta^2+\log2+\log K+2$. The first bound is
+    $c+L+1\le(c+1)(L+1)$; take logarithms for the next three. The propagation width bound gives the last with
     \begin{align}
         D=16\bigl((v+1)B+|\log C|+\log K+3\bigr),
     \end{align}
-    where $v,C$ are the universal propagation constants.
+    for the propagation constants $v,C$.
 \end{proof}
 
 \begin{lemma}[Uniform natural-degree polynomials]
@@ -151,18 +147,13 @@ and not with the printed dependence on the gap.
     are polynomial bounds with natural degree, uniform in the chain length.
     The coefficient may also be chosen to be a positive integer.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $\log(L+1)+1\le L+1$, the energy count is bounded by
-    $\alpha(L+1)^2$ and the sample count by $\beta(L+1)^3$, with
-    $\alpha=2A/\Delta+2$ and $\beta=4BK+3$.
-    Put $n=\lceil D\log q\rceil_+$. Then
+\begin{proof}\leanok
+    As $\log(L+1)+1\le L+1$, the energy and sample counts are at most $\alpha(L+1)^2$ and $\beta(L+1)^3$ with
+    $\alpha=2A/\Delta+2$ and $\beta=4BK+3$. For $n=\lceil D\log q\rceil_+$
     \begin{align}
         q^{8r_L+8}
-        \le e^{n(\log(L+1)+1)}=e^n(L+1)^n.
+        \le e^{n(\log(L+1)+1)}=e^n(L+1)^n,
     \end{align}
-    Thus $E_LR_L\le\alpha\beta e^n(L+1)^{n+5}$. Both counts and the rank
-    bound are positive integers, so this product also bounds each of them.
-    The choices $P=\alpha\beta e^n$ and $d=n+5$ give the assertion.
-    Replacing $P$ by its natural ceiling gives an integer coefficient.
+    so $E_LR_L\le\alpha\beta e^n(L+1)^{n+5}$, which also bounds the factors, all positive integers. Take
+    $P=\alpha\beta e^n$ or its ceiling and $d=n+5$.
 \end{proof}

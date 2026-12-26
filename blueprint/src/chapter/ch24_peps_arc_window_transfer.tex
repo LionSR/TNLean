@@ -145,15 +145,11 @@
     that is, $A^i=\lambda(X\otimes Y)B^i(X^{-1}\otimes Y^{-1})$, for a translation-covariant
     edge gauge family in which seam-reversed edges carry $M^{-\top}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_arc_window_covariant_gauge_existence,thm:peps_window_gauge_unique,thm:peps_window_corner_injectivity,thm:peps_regionInjectivityUnionClosure_of_overlap,thm:peps_common_scalar_volume}
-    Lemma~\ref{thm:peps_arc_window_covariant_gauge_existence} gives the
-    covariant family (with reference values $X,Y$) and $\lambda$ satisfying
-    (\ref{eq:peps_normal_window_ft}). For any competing gauge with scalar
-    $\lambda'$, corner-and-complement injectivity
-    (Lemmas~\ref{thm:peps_window_corner_injectivity} and
-    \ref{thm:peps_regionInjectivityUnionClosure_of_overlap}) makes the torus
-    state nonzero, so $(\lambda')^{nm}=1$ by Lemma~\ref{thm:peps_common_scalar_volume}, and
-    the edge matrices, hence $X,Y$, are proportional by Lemma~\ref{thm:peps_window_gauge_unique}.
+    Lemma~\ref{thm:peps_arc_window_covariant_gauge_existence} gives the family and $\lambda$. For another gauge with
+    scalar $\lambda'$ the state is nonzero (Lemmas~\ref{thm:peps_window_corner_injectivity},
+    \ref{thm:peps_regionInjectivityUnionClosure_of_overlap}), so $(\lambda')^{nm}=1$
+    (Lemma~\ref{thm:peps_common_scalar_volume}), and the edge matrices are proportional
+    (Lemma~\ref{thm:peps_window_gauge_unique}).
 \end{proof}

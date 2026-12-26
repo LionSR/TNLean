@@ -29,14 +29,10 @@ chain then gives a vector of the original prefix.
     semidefiniteness and operator inequalities. In particular, placing an
     on-site positive contraction at any site gives a positive contraction.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $X\ge0$, write $X=(\sqrt X)^\dagger\sqrt X$.
-    Placement preserves products and adjoints, hence
-    $\Phi_e(X)=\Phi_e(\sqrt X)^\dagger\Phi_e(\sqrt X)\ge0$.
-    Apply this to the positive difference in an operator inequality.
-    Single-site placement is an injective placement followed by a relabelling
-    of its single local coordinate.
+\begin{proof}\leanok
+    Placement preserves products and adjoints, so
+    $\Phi_e(X)=\Phi_e(\sqrt X)^\dagger\Phi_e(\sqrt X)\ge0$ for $X\ge0$; apply this to differences. Single-site placement is
+    an injective placement up to relabelling.
 \end{proof}
 
 \begin{definition}[The padded nearest-neighbour interaction]
@@ -69,11 +65,8 @@ chain then gives a vector of the original prefix.
     first $L$ sites of a longer chain preserves each interval support
     $[a,b)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The placement sends the algebra on a set of original sites into the
-    algebra on its image. The image of the original interval is contained
-    in the same interval of the longer chain.
+\begin{proof}\leanok
+    Placement sends the algebra on a set of sites into the algebra on its image, and intervals to the same intervals.
 \end{proof}
 
 \begin{lemma}[Support, order and sum of the padded interaction]
@@ -92,10 +85,8 @@ chain then gives a vector of the original prefix.
     \end{align*}
     The interaction is specified before choosing a ground vector or energy.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Placement on the prefix preserves support and order, and each penalty acts only
-    on the right endpoint of its bond. Placement is linear.
+\begin{proof}\leanok
+    Placement is linear and preserves support and order; each penalty acts only on the right endpoint of its bond.
 \end{proof}
 
 \begin{lemma}[Norms of prefix columns]
@@ -169,11 +160,9 @@ chain then gives a vector of the original prefix.
     original order. The sum of the appended-site penalties is $I\otimes A_b$,
     where $b$ is the constant configuration with basis level $z$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Each operator is supported on its factor, and its matrix at a fixed
-    configuration of the other factor identifies it; the diagonal entries on the
-    right count the sites differing from $b$.
+\begin{proof}\leanok
+    Each operator acts on its factor and is read off at a fixed configuration of the other; the diagonal on the right counts the
+    sites differing from $b$.
 \end{proof}
 
 \begin{definition}[The padded ground vector]
@@ -200,18 +189,11 @@ chain then gives a vector of the original prefix.
     The padded interaction $\widehat H$ is gapped at $E$ with gap $g$,
     and its ground space is the line through the unit vector $\widehat\Gamma$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    In the coordinates of Lemma~\ref{thm:lvv_padding_tensor_coordinates},
-    $\widehat H=H\otimes I+I\otimes A_b$ and
-    $\widehat\Gamma=\Gamma\otimes|b\rangle$. By
-    Lemma~\cite[``The penalty of a basis configuration'']{QICLean2026Blueprint}, $A_b$ is gapped at zero with
-    gap one and ground space the line through $|b\rangle$. The eigenvalues of
-    $\widehat H$ are the sums $\lambda+\mu$ of eigenvalues of $H$ and $A_b$.
-    Such a sum equals $E$ only when $\lambda=E$ and $\mu=0$, and is otherwise
-    at least $E+g$; the eigenspace at $E$ is the tensor product of the two
-    ground spaces, the line through $\Gamma\otimes|b\rangle$. The coordinate
-    identifications preserve the spectrum, the eigenspaces and normalization.
+\begin{proof}\leanok
+    In the coordinates of Lemma~\ref{thm:lvv_padding_tensor_coordinates} $\widehat H=H\otimes I+I\otimes A_b$ and
+    $\widehat\Gamma=\Gamma\otimes|b\rangle$, where $A_b$ is gapped at zero with gap one and ground space the line through
+    $|b\rangle$~\cite[``The penalty of a basis configuration'']{QICLean2026Blueprint}. A sum $\lambda+\mu$ of eigenvalues is $E$
+    only for $\lambda=E$ and $\mu=0$, on the product of the ground spaces, and otherwise at least $E+g$.
 \end{proof}
 
 \begin{lemma}[A phase-aligned prefix MPS]
@@ -229,13 +211,10 @@ chain then gives a vector of the original prefix.
         \qquad D(\psi)\le |S|\max\{1,b\}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Apply Lemma~\ref{thm:lvv_retained_prefix_extraction} to the fixed
-    ancillary configuration, and rotate the resulting unit vector by the phase
-    that minimizes its distance from the target. The squared distance is
-    $2-2|\langle\psi,\Gamma\rangle|\le2\delta$.
-    The finite-span MPS bound gives the bond dimension.
+\begin{proof}\leanok
+    Apply Lemma~\ref{thm:lvv_retained_prefix_extraction} to the fixed ancillary configuration, and choose the phase of
+    the unit vector so that $\|\psi-\Gamma\|^2=2-2|\langle\psi,\Gamma\rangle|\le2\delta$. The bond is that of
+    Lemma~\ref{thm:lvv_left_span_bond}.
 \end{proof}
 
 \begin{theorem}[Uniform polynomial arbitrary accuracy from the successive construction]
@@ -265,14 +244,9 @@ chain then gives a vector of the original prefix.
         \qquad D(\psi)\le P(N+1)^d.
     \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
-    Apply Theorem~\ref{thm:lvv_uniform_successive_approximation} once at
-    the fixed gap $g$. If its uniform polynomial budget is $P_0(N+1)^{d_0}$,
-    take $P=P_0^2$ and $d=2d_0$.
-    Lemma~\ref{thm:lvv_padding_ground_gap} supplies the
-    ground vector and gap of the padded chain. For the stage-$L$ family,
-    Lemma~\ref{thm:lvv_padding_prefix_mps} gives squared error at most
-    $2c/N\le R^{-2}$ and bond at most
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:lvv_uniform_successive_approximation}, with budget $P_0(N+1)^{d_0}$, at gap $g$ to the padded chain
+    (Lemma~\ref{thm:lvv_padding_ground_gap}), with $P=P_0^2$ and $d=2d_0$. At stage $L$
+    Lemma~\ref{thm:lvv_padding_prefix_mps} gives squared error at most $2c/N\le R^{-2}$ and bond at most
     $[P_0(N+1)^{d_0}]^2=P(N+1)^d$.
 \end{proof}

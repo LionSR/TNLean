@@ -120,19 +120,11 @@ state is obtained by filtering the preceding one.
         \operatorname{SR}_k(y) & \le D_{i+1}\operatorname{SR}_k(x).
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The physical refinement returns minimizing energies for the same three
-    reference Hamiltonians. Uniqueness of each minimum identifies them with
-    the fixed $e$. Its clipped target satisfies
-    $\|\phi-\Omega\|^2\le\beta_{i+1}/100$.
-    With $\beta=\beta_{i+1}$, the squared triangle inequality gives
-    $\|x-\phi\|^2\le2(2\beta/16+\beta/100)=27\beta/100$.
-    The stronger target contraction and $\delta_{i+1}\le1/256$ give
-    $\|y-\phi\|^2\le8\delta_{i+1}\|x-\phi\|^2\le\beta/64$.
-    Hence $\|y-\Omega\|^2\le2(\beta/64+\beta/100)\le\beta/16$.
-    The physical polynomial's operator-Schmidt bound multiplies the rank
-    of the input; normalization and the unit phase preserve it.
+\begin{proof}\leanok
+    The physical refinement has the same three reference Hamiltonians, hence the fixed $e$, and a target with
+    $\|\phi-\Omega\|^2\le\beta/100$, $\beta=\beta_{i+1}$. So $\|x-\phi\|^2\le2(2\beta/16+\beta/100)=27\beta/100$, and target
+    contraction with $\delta_{i+1}\le1/256$ gives $\|y-\phi\|^2\le8\delta_{i+1}\|x-\phi\|^2\le\beta/64$. Hence
+    $\|y-\Omega\|^2\le2(\beta/64+\beta/100)\le\beta/16$. The polynomial multiplies the rank by at most its operator-Schmidt bound.
 \end{proof}
 
 \begin{definition}[Product-filter initialization]
@@ -183,11 +175,7 @@ state is obtained by filtering the preceding one.
     where $\chi=\chi_{\mathrm L}\otimes\chi_{\mathrm R}$ has rank one, the first filter gives the factor $R_0$, and each
     further one the factor $D_j$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Obtain the fixed minima and the initial state from
-    Lemma~\ref{thm:aklv_physical_product_initialization}.
-    Lemma~\ref{thm:aklv_dyadic_refinement} refines $\psi_i$ to a vector
-    $\psi_{i+1}$ that satisfies the error and rank bounds at $i+1$, with
-    $R_{i+1}=D_{i+1}R_i$. Choose one such vector for every $i$, starting at $\psi_0$.
+\begin{proof}\leanok
+    Lemma~\ref{thm:aklv_physical_product_initialization} gives the minima and $\psi_0$. Choose $\psi_{i+1}$ successively from
+    Lemma~\ref{thm:aklv_dyadic_refinement}, with $R_{i+1}=D_{i+1}R_i$.
 \end{proof}

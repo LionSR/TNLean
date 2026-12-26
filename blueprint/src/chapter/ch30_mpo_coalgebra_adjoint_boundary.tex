@@ -23,13 +23,9 @@ antipode, the involution $\kappa$ defined below preserves convolution order.
     \end{align}
     Here multiplication is convolution, and $1$ is the counit.
 \end{lemma}
-\begin{proof}
-    \leanok
-    On a pure tensor, complex conjugation sends
-    $f(x^*)g(y^*)$ to $\kappa(f)(x)\kappa(g)(y)$.
-    Extend this identity additively to $\Delta(x)$ and use the
-    coproduct compatibility. Involutivity makes $\kappa$ a bijective
-    multiplicative map, so it fixes the unit.
+\begin{proof}\leanok
+    Conjugation sends $f(x^*)g(y^*)$ to $\kappa(f)(x)\kappa(g)(y)$; apply this to $\Delta(x)$, which is
+    compatible with the involution. A bijective multiplicative map fixes the unit.
 \end{proof}
 
 \begin{tntensors}
@@ -87,24 +83,17 @@ antipode, the involution $\kappa$ defined below preserves convolution order.
     \end{align}
     for every $N\geq0$. In particular, $T$ is boundary adjoint closed.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_dual_representation_words}
-    The functional
-    $\ell_X(f)=\overline{\operatorname{tr}(X\psi(\kappa(f)))}$
-    is complex linear. Injectivity of $\psi$ allows it to extend to a
-    linear functional $\theta$ on $M_D(\mathbb C)$. The nondegenerate
-    trace pairing provides $Y$ with $\theta(M)=\operatorname{tr}(YM)$.
-    Consequently
+    The functional $\ell_X(f)=\overline{\operatorname{tr}(X\psi(\kappa(f)))}$ is complex linear and, as $\psi$ is
+    injective, equals $\operatorname{tr}(Y\psi(f))$ for some $Y$, which does not depend on $N$. So
     \begin{align*}
         \operatorname{tr}(Y\psi(f_{\sigma,\tau}))
          & =\overline{\operatorname{tr}
         (X\psi(\kappa(f_{\sigma,\tau})))}
         =\overline{\operatorname{tr}(X\psi(f_{\tau,\sigma}))}.
     \end{align*}
-    This proves (\ref{eq:glm_coalgebra_adjoint_boundary}) entrywise.
-    The boundary $Y$ was chosen before $N$. At $N=0$, the identity is
-    $\operatorname{tr}(Y)=\overline{\operatorname{tr}(X)}$.
+    At $N=0$, $\operatorname{tr}(Y)=\overline{\operatorname{tr}(X)}$.
 \end{proof}
 
 In coefficients, for $N\geq1$, the adjoint exchanges the upper and lower legs of
@@ -129,16 +118,8 @@ every letter and conjugates its entries, without a virtual transpose:
     commutes with $O^N_{T,X}$ whenever $X$ commutes with every tensor
     letter $T^{ij}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_coalgebra_adjoint_boundary,thm:glm_boundary_parent_local,thm:glm_boundary_parent_periodic}
-    Compatibility makes the local state support invariant. Its
-    orthogonal complement is invariant as well, since the entire boundary
-    family is adjoint closed. The complementary orthogonal projector
-    therefore satisfies $[h_L,O^L_{T,X}]=0$ by
-    Lemma~\ref{thm:glm_boundary_parent_local}. Commutation
-    with every tensor letter carries this equality to all
-    cyclic windows, including those crossing the periodic boundary;
-    Lemma~\ref{thm:glm_boundary_parent_periodic} then gives
-    $[H_{L,N},O^N_{T,X}]=0$.
+    The boundary family is adjoint closed, so $[h_L,O^L_{T,X}]=0$ by Lemma~\ref{thm:glm_boundary_parent_local}.
+    If $X$ commutes with every letter, Lemma~\ref{thm:glm_boundary_parent_periodic} gives the ring.
 \end{proof}

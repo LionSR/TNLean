@@ -45,15 +45,11 @@ optimal. Throughout this section $d\ge1$ and $0<\varepsilon\le1$.
     sufficient condition; convergence alone does not give the assumed
     rate~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_polynomial_exponential_scale,thm:ldp_inhomogeneous,thm:ldp_inhomogeneous_exact}
-    Since $\log(N/\varepsilon)\ge0$, the selected scale satisfies
-    $q\ge L$ and $q\ge3D+1$. If $q\le N$, the block circuit has depth
-    at most $2C_bq$, and
-    Lemma~\ref{thm:ldp_polynomial_exponential_scale} bounds its error.
-    If $q>N$, exact preparation has depth at most $C_eN$ and error zero.
-    Thus $C=\max(2C_b,C_e)$ works, independently of all rate data.
+    As $\log(N/\varepsilon)\ge0$, $q\ge L$ and $q\ge3D+1$. If $q\le N$, use block circuits of depth at most $2C_bq$ and
+    Lemma~\ref{thm:ldp_polynomial_exponential_scale}. If $q>N$,
+    prepare exactly in depth $C_eN$. Take $C=\max(2C_b,C_e)$.
 \end{proof}
 
 \begin{lemma}[Pair rate from ordered mixing]
@@ -70,13 +66,11 @@ optimal. Throughout this section $d\ge1$ and $0<\varepsilon\le1$.
     For every $1\le q\le N$, the remainder-absorbing partition has
     $q\le\ell_j<2q$ and normalized pair error at most $C_pKN e^{-rq}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_inhomogeneous_normalized_pairs}
-    There are $M=\lfloor N/q\rfloor$ blocks, of lengths
-    $q,\ldots,q,q+(N\bmod q)$. Both each block and the whole ring have
-    transfer error at most $Ke^{-rq}$. The normalized positive-part
-    estimate gives pair error at most $C_pMKe^{-rq}\le C_pNKe^{-rq}$.
+    There are $M=\lfloor N/q\rfloor$ blocks, of lengths $q,\ldots,q,q+(N\bmod q)$. All transfer errors, also of the
+    whole ring, are at most $Ke^{-rq}$, so the positive-part estimate gives
+    $C_pMKe^{-rq}\le C_pNKe^{-rq}$.
 \end{proof}
 
 \begin{lemma}[Selected coefficient from ordered mixing]
@@ -116,16 +110,10 @@ optimal. Throughout this section $d\ge1$ and $0<\varepsilon\le1$.
 
     This refines the sufficient blocking scale in \cite{Malz2024Preparation}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_block_approximation_error,thm:ldp_approximating_state_depth,thm:ldp_inhomogeneous_exact,thm:ldp_polynomial_exponential_scale,lem:ldp_normalized_state_rescaling,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    For $\gamma=\xi/(2a)\in(0,1)$, the unequal-block bound gives
-    $KMe^{-2\gamma q/\xi}=KMe^{-q/a}$. With $L$ an eventual injectivity
-    length and $b=a\max(\log K,0)+L+3D+1$, when $q\le N$ the
-    $M=\lfloor N/q\rfloor$ remainder-absorbing blocks are each
-    injective and have between $3D$ and $2q$ sites, so their approximating
-    state is a unit vector prepared in depth at most $2C_bq$, with error
-    at most $KNe^{-q/a}\le\varepsilon$. The normalized overlap is unchanged
-    by the factor $\zeta^N$. When $q>N$, exact preparation of $\phi_N(A)$
-    has depth at most $C_eN$. Thus $C=\max(2C_b,C_e)$ suffices.
+    At $\gamma=\xi/(2a)\in(0,1)$ the unequal-block bound is $KMe^{-q/a}$. Let $L$ be an injectivity length
+    and $b=a\max(\log K,0)+L+3D+1$. If $q\le N$, the $M=\lfloor N/q\rfloor$ remainder-absorbing blocks are
+    injective with between $3D$ and $2q$ sites, and depth $2C_bq$ gives error at most
+    $KNe^{-q/a}\le\varepsilon$. If $q>N$, prepare $\phi_N(A)$ exactly in depth $C_eN$.
 \end{proof}

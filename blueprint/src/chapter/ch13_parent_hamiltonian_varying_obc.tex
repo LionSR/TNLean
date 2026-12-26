@@ -57,11 +57,8 @@ over the first $m$ sites.
     for every $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
-    Each $h_p$ is a projection, hence positive, so $H\psi=0$ exactly when
-    $h_p\psi=0$ for every $p$. For fixed letters outside the pair, $h_p$ acts on
-    the function of $(\sigma_p,\sigma_{p+1})$ as the projection onto
-    $G_p^\perp$, whose kernel is $G_p$. Membership in $G_p$
-    is~(\ref{eq:varying_obc_pair_boundary}).
+    The projections $h_p$ are positive, so $H\psi=0$ means that every $h_p$ annihilates $\psi$, that is, for
+    fixed letters outside the pair $\psi$ lies in $G_p$, which is~(\ref{eq:varying_obc_pair_boundary}).
 \end{proof}
 
 \begin{lemma}[One boundary matrix for the whole chain]
@@ -79,33 +76,23 @@ over the first $m$ sites.
     for every $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
-    We show by induction on $m\ge1$ that
-    $\psi(\sigma)=\operatorname{tr}(Z_\sigma P_{m+1}(\sigma))$, where $Z_\sigma$
-    depends only on the letters at the sites $k\ge m+1$. For $m=1$ this
-    is~(\ref{eq:varying_obc_pair_boundary}) at the first pair. Assume it for
-    $m$, and let $X_\sigma$ be the matrices at the pair $m,m+1$. For a word $w$
-    on the first $m$ sites write $w\sigma$ for the configuration $\sigma$ with
-    its first $m$ letters replaced by $w$, and $y=\sigma_{m+1}$. Comparing the two forms of
-    $\psi(w\sigma)$ and using cyclicity of the trace, for every letter $x$ at site $m$,
+    By induction on $m\ge1$, $\psi(\sigma)=\operatorname{tr}(Z_\sigma P_{m+1}(\sigma))$ with $Z_\sigma$ depending
+    only on the sites $k\ge m+1$; for $m=1$ this is~(\ref{eq:varying_obc_pair_boundary}). Let $w$ replace the first
+    $m$ letters in $w\sigma$, let $X_{w\sigma}$ be the matrix at the pair $m,m+1$, and $y=\sigma_{m+1}$. For every letter $x$
     \begin{tnmath}
         \[ \tn[trace]{ Z_\sigma & P_m : mps, gray, up[heavy]=w & A^{[m]} : up=x }
             = \tn[trace]{ A^{[m+1]} : up=y & X_{w\sigma} & A^{[m]} : up=x } \]
     \end{tnmath}
-    The matrices $A^{[m]}_x$ span, so
-    $Z_\sigma P_m(w)=A^{[m+1]}_yX_{w\sigma}$. The normalization at
-    each site gives $\sum_wP_m(w)P_m(w)^\dagger=I_{D_0}$:
+    so $Z_\sigma P_m(w)=A^{[m+1]}_yX_{w\sigma}$ by the span. The normalization
     \begin{tnmath}
         \[ \tn{ A^{[0]} & \cdots & A^{[m-1]} & ) \\ \bar A^{[0]} & \cdots & \bar A^{[m-1]} & } = \tn{ ) } \]
     \end{tnmath}
-    Hence
+    gives
     \begin{align}
         Z_\sigma & =\sum_wZ_\sigma P_m(w)P_m(w)^\dagger=A^{[m+1]}_{\sigma_{m+1}}Z'_\sigma,
                  & Z'_\sigma & =\sum_wX_{w\sigma}P_m(w)^\dagger.
     \end{align}
-    The matrix $Z'_\sigma$ depends only on the letters at the sites
-    $k\ge m+2$, and cyclicity gives
-    $\psi(\sigma)=\operatorname{tr}(Z'_\sigma P_{m+2}(\sigma))$. At $m+1=N$ the
-    matrix $Z_\sigma$ depends on no letter.
+    Here $Z'_\sigma$ depends only on the sites $k\ge m+2$. At $m+1=N$ the matrix $Z_\sigma$ is constant.
 \end{proof}
 
 \begin{definition}[The state of an open chain]
@@ -131,17 +118,13 @@ over the first $m$ sites.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:varying_obc_parent_kernel_sections}
-    At the pair $p,p+1$ write
-    $P_N(\sigma)=P_p(\sigma)A^{[p]}_{\sigma_p}A^{[p+1]}_{\sigma_{p+1}}Q(\sigma)$,
-    where $Q(\sigma)$ is the product over the sites after the pair. Then
-    $\Omega$ has the form~(\ref{eq:varying_obc_pair_boundary}) with
-    $X_\sigma=Q(\sigma)P_p(\sigma)$, and
+    Let $Q(\sigma)$ be the product over the sites after the pair $p,p+1$. Then $\Omega$ has the
+    form~(\ref{eq:varying_obc_pair_boundary}) with $X_\sigma=Q(\sigma)P_p(\sigma)$, and
     Lemma~\ref{lem:varying_obc_parent_kernel_sections} gives $H\Omega=0$:
     \begin{tnmath}
         \[ \tn[left=none, right=none]{ & & h_p & & & \\ A^{[0]} & \cdots & A^{[p]} & A^{[p+1]} & \cdots & A^{[N-1]} } = 0 \]
     \end{tnmath}
-    The normalization is the entry of
-    $\sum_\sigma P_N(\sigma)P_N(\sigma)^\dagger=1$.
+    The normalization is $\sum_\sigma P_N(\sigma)P_N(\sigma)^\dagger=1$.
 \end{proof}
 
 \begin{theorem}[Unique ground state of the open parent Hamiltonian]

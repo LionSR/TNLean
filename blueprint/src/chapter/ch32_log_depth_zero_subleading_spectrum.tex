@@ -31,12 +31,8 @@ finite block length, once the complementary transfer map is nilpotent
 \end{lemma}
 
 \begin{proof}\leanok
-    For $P(X)=\tr(X)\sigma$ and $R=\E_A-P$, trace preservation and
-    stationarity give $P^2=P$ and $PR=RP=0$. Normality and the spectral
-    assumption imply that every eigenvalue of $R$ is zero. Its generalized
-    zero-eigenspace is therefore the entire $D^2$-dimensional matrix
-    space, so $R^{D^2}=0$. For $n\geq D^2$, the identity
-    $\E_A^n=P+R^n$ gives (\ref{eq:ldp_zero_subleading_transfer}).
+    For $P(X)=\tr(X)\sigma$ and $R=\E_A-P$, $P^2=P$ and $PR=RP=0$. By normality and the spectral assumption every
+    eigenvalue of $R$ is zero, so $R^{D^2}=0$ on the $D^2$-dimensional matrix space; use $\E_A^n=P+R^n$.
 \end{proof}
 
 \begin{lemma}[Exact positive polar factor at the transfer fixed point]
@@ -59,17 +55,15 @@ finite block length, once the complementary transfer map is nilpotent
         \widehat B^\dagger\widehat B & =\sigma^{\mathsf T}\otimes I,
         \label{eq:ldp_exact_fixed_point_gram}                               \\
         (\widehat B^\dagger\widehat B)^{1/2}
-                                     & =(\sqrt\sigma)^{\mathsf T}\otimes I.
+                                     & =(\sqrt\sigma)^{\mathsf T}\otimes I,
         \label{eq:ldp_exact_fixed_point_sqrt}
     \end{align}
-    The second matrix is the physical matrix of $P_\infty(\sigma)$, and
+    the second being that of $P_\infty(\sigma)$, and
     \begin{tnmath}
         \[ \tn{ B \\ \bar B } = \tn{ \sigma) & ( \\ & } = \tn{ P_\infty \\ \bar P_\infty } \]
     \end{tnmath}
-    When $\sigma>0$, the Gram matrix in
-    (\ref{eq:ldp_exact_fixed_point_gram}) is invertible. Multiplication
-    by it is surjective on the virtual pair space, so every virtual matrix
-    is a linear combination of the matrices $B^i$.
+    For $\sigma>0$ the Gram matrix (\ref{eq:ldp_exact_fixed_point_gram}) is invertible, so every virtual matrix is a
+    combination of the $B^i$.
 \end{proof}
 
 \begin{lemma}[Exact reconstruction from fixed-point polar factors]
@@ -138,13 +132,7 @@ finite block length, once the complementary transfer map is nilpotent
 
 \begin{proof}\leanok
     \uses{thm:ldp_zero_subleading_transfer_stabilization,thm:ldp_exact_fixed_point_polar,thm:ldp_zero_subleading_exact_reconstruction,thm:prep_pair_norm,lem:ldp_block_isometry_state_overlap,thm:ldp_approximating_state_depth}
-    Writing $N=Mq_0+r$ with $M\geq1$ and $0\leq r<q_0$, and partitioning
-    into $M-1$ blocks of length $q_0$ and one block of length
-    $q_0+r$, places every block length in $q_0\leq\ell_k<2q_0$, so all blocks have at least
-    $D^2$ sites and at least $3D$ sites. Their transfers are therefore
-    $X\mapsto\tr(X)\sigma$, which gives their positive polar factors
-    and injectivity. The fixed-point pair has norm one, and the block
-    isometries preserve that norm. Exact reconstruction therefore gives
-    $\|\phi_N(A)\|=1$. The block preparation theorem gives depth at most
-    $2C(d,D)q_0$, independent of $A$, $\sigma$, and $N$.
+    Cut $N=Mq_0+r$, $0\leq r<q_0$, into $M-1$ blocks of length $q_0$ and one of length $q_0+r<2q_0$. These are at least $D^2$
+    and $3D$, so the transfers are $X\mapsto\tr(X)\sigma$, which gives polar factors and injectivity. The isometries keep the
+    norm one of the pairs. Block preparation has depth at most $2C(d,D)q_0$.
 \end{proof}

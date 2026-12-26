@@ -36,13 +36,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:consecutive_regional_truncation_residual}
-    Apply Lemma~\ref{lem:consecutive_regional_truncation_residual} to the cuts
-    $0,l,r,L$ with $C=2$. In the notation of~(\ref{eq:consecutive_truncated_sum}),
-    $H=B_\varnothing$ and $F=B_{\{1\}}$, so both ground energies lie in $[0,2]$.
-    The condition on the cutoff is $\eta+7\le t$, and
-    (\ref{eq:consecutive_truncation_residual}) with $K=\{1\}$ gives both errors
-    the bound $32e^{-1/8}e^{-(t-\eta)/8}$. Reindexing the orthonormal eigenbasis
-    identifies its closed spectral span with the canonically ordered one.
+    Apply Lemma~\ref{lem:consecutive_regional_truncation_residual} to the cuts $0,l,r,L$ with $C=2$ and
+    $\eta+7\le t$. In (\ref{eq:consecutive_truncated_sum}) $H=B_\varnothing$ and $F=B_{\{1\}}$, so both
+    ground energies lie in $[0,2]$, and (\ref{eq:consecutive_truncation_residual}) with $K=\{1\}$ bounds
+    both errors by $32e^{-1/8}e^{-(t-\eta)/8}$.
 \end{proof}
 
 \begin{lemma}[Ordered energies and relative spectral spaces after one clipping]
@@ -76,14 +73,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_single_region_residuals}
-    The normalized minimum eigenvectors and positive lower certificates
-    identify the ground energies with the last ordered eigenvalues.
-    The derived inequality $F\le H$ gives the lower eigenvalue comparison;
-    the clipped low-space restricted error gives its upper comparison.
-    Applying the two relative spectral-window comparisons to the
-    original and clipped residuals gives both closeness statements, with
-    the displayed enlargement accounting for the ground shift and the
-    ceiling number of windows.
+    The ground energies are the last ordered eigenvalues. The lower comparison is $F\le H$, the upper one
+    the error on the low space of $F$. The relative spectral-window comparison gives the closeness; the
+    enlargement covers the ground shift and the ceiling number of windows.
 \end{proof}
 
 \section{One regional clipping on a lattice of bounded interactions}

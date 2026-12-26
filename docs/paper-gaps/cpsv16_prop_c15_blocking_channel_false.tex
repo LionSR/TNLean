@@ -242,6 +242,44 @@ source-facing conclusion is
 its ambient standing-hypothesis witness is
 \leanid{MPOTensor.NeighboringTraceObstructionAmbientCounterexample.exists_ambient_simpleBiCF_neighboringTraceObstruction}.}
 
+\section{Corrected statement}
+
+The conclusion holds for chains of at least three sites. Under the standing
+hypotheses, for all $m,n\geq3$ there is a trace-preserving completely positive
+map $\Phi$ with
+\begin{align}
+    \Phi\bigl(\mathcal K_m^K(X)\bigr)
+        &= \mathcal K_n^K(X)
+        \qquad\text{for every }X\in M_D(\mathbb C).
+    \label{eq:cpsv16_prop_c15_blocking_channel_false_corrected}
+\end{align}
+In particular the blocked tensor $K^{[n]}$ satisfies condition~(v) of
+Theorem~4.9 for every $n\geq3$, with $n=2$ excluded by the example above.
+
+The argument is as follows. Saturation of the area law gives every absorbed
+representative $\mathcal K_j$ a factorization into sectors with positive
+semidefinite neighboring operators $\eta_{k,h}$; let
+$T_{k,h}=\operatorname{tr}\eta_{k,h}$. In suitable coordinates the $n$-site
+closure of $\mathcal K_j$ is
+$\bigoplus_{k,h}Y_{k,h}(X)\otimes N^{(n)}_{k,h}$, where only $Y_{k,h}$ depends on
+the virtual boundary $X$ and where $N^{(n)}_{k,h}$ is positive semidefinite with
+trace $(T^{n-1})_{k,h}$. Whenever $T^{m-1}=T^{n-1}$, one may trace out
+$N^{(m)}_{k,h}$ and prepare $N^{(n)}_{k,h}/\operatorname{tr}N^{(n)}_{k,h}$. The
+physical-trace transfer of $\mathcal K_j$ is a product $LQ$ with $QL=T$, so its
+idempotence gives
+\begin{align}
+    T^3
+        &= Q(LQ)^2L
+        = Q(LQ)L
+        = T^2 .
+    \label{eq:cpsv16_prop_c15_blocking_channel_false_trace_powers}
+\end{align}
+It does not give $T^2=T$, which would be needed for two sites. The channels of
+the representatives are combined over their pairwise orthogonal physical
+supports.\footnote{Formal declarations:
+\leanid{MPOTensor.exists_isChannel_physCloseN_of_isSAL_of_physTraceTransfer_sq} and
+\leanid{MPOTensor.blockOp_isRFPViaTS_of_isSAL_of_physTraceTransfer_sq}.}
+
 \section{Verdict}
 
 Proposition~\cpsvref{prop2to5} is false as printed. The counterexample
@@ -250,7 +288,7 @@ simple biCF presentation, the MPDO condition, saturation of the area law,
 literal zero correlation length, common-weight absorption, and the global
 unit-weight normalization. Nevertheless, no trace-preserving completely
 positive map can satisfy its two-to-three-site closure equation for every
-virtual boundary.
+virtual boundary. For chains of at least three sites the conclusion is true.
 
 The same witness also rules out the twice-applied two-to-four-site map used in
 the logical implication (ii)$\Rightarrow$(v) of Theorem~4.9, printed with the

@@ -67,14 +67,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $L\ge2$, block into words of length $L$. Every positive
-    blocked length corresponds to an original length at least two.
-    The injective proportionality theorem gives $c_{NL}=c_L^N$.
-    Comparing $2N$ and $3N$ in the two orders gives
-    $c_N^2=c_2^N$ and $c_N^3=c_3^N$. Division yields the claimed ratio.
-    The character law follows from those of $c_2,c_3$.
-    In equal bond dimension, injectivity extends the rephased agreement
-    from lengths at least two to every length.
+    For $L\ge2$ the injective proportionality theorem for words of length $L$ gives $c_{NL}=c_L^N$. So $c_{2N}$ and $c_{3N}$ give
+    $c_N^2=c_2^N$ and $c_N^3=c_3^N$; divide. In equal bond dimension injectivity extends the agreement to length one.
 \end{proof}
 
 \begin{lemma}[Removing a physical symmetry character]
@@ -98,9 +92,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The character law gives multiplicativity, and unit modulus preserves
-    unitarity. The scalar leaves the physical sum, so the length-$N$ vector
-    is multiplied by $\chi(g)^N$, which the inverse character cancels.
+    The length-$N$ vector is multiplied by $\chi(g)^N$, which the inverse character cancels.
 \end{proof}
 
 \begin{lemma}[Orthogonal original endpoint spaces in the common representation]
@@ -115,9 +107,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_endpoints}
-    The two active coordinate frames occupy disjoint bond blocks, and their
-    retained orthogonal complements occupy the two separate original physical
-    summands, so the mixed adjoint product vanishes.
+    The active frames occupy disjoint bond blocks, and their orthogonal complements the two physical summands.
 \end{proof}
 
 \begin{lemma}[A gapped fixed-point path retaining the original physical spaces]
@@ -162,17 +152,12 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_endpoints,thm:spt_spectator_bond_transport,thm:spt_physical_bond_parent_symmetry}
-    The enlarged local term is, with the inclusion $Q$ of the active physical
-    summand and the normalized bond interaction $h$,
+    For the inclusion $Q$ of the active summand and the bond interaction $h$ the projections
     \begin{tnmath}
         \[ \Id-{} \tn{ Q & Q \\ \Id-h & \\ Q^\dagger & Q^\dagger } \]
     \end{tnmath}
-    Resolving each site into the active summand and its orthogonal complement
-    shows that the translated projections commute. Their sum has spectrum in
-    $\{0\}\cup[1,\infty)$, and its kernel is the included old ground line.
-    Physical covariance gives symmetry. The ordered affine comparisons
-    preserve the common zero modes and a uniform positive gap; concatenate
-    them with the bond interpolation.
+    commute, so their sum has spectrum in $\{0\}\cup[1,\infty)$ and the included ground line as kernel. Ordered affine comparisons
+    at the end points preserve the zero modes and a uniform gap.
 \end{proof}
 
 \begin{lemma}[The common-space bond path has a continuous exact MPS realization]
@@ -200,13 +185,9 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_fixed_point_path}
-    Every weighted matrix-unit coefficient is nonzero in the interior,
-    so its letters span the full matrix algebra. At an endpoint, the
-    surviving corner is the smaller fixed-point tensor. A diagonal word
-    has nonzero trace, giving nonvanishing at every positive length;
-    an isometric physical inclusion preserves this property.
-    The previously computed kernel is exactly the included MPS line,
-    with least energy zero.
+    In the interior all matrix-unit coefficients are nonzero, so the letters span; at an endpoint the surviving corner is the smaller
+    tensor. A diagonal word has nonzero trace, also after the isometric inclusion. The ground spaces are the included MPS lines by
+    Lemma~\ref{thm:spt_common_physical_fixed_point_path}.
 \end{proof}
 
 \begin{lemma}[Local on-site commutation gives periodic symmetry]
@@ -237,10 +218,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take operator norms in the projective multiplication law. Both unitary
-    factors have norm one, so the scalar factor does also. Apply the
-    unit-circle representative of the cohomology relation to rephase the
-    second virtual representation.
+    Take operator norms in the multiplication law, and rephase by the unit-circle representative of the cohomology relation.
 \end{proof}
 
 \begin{lemma}[Physical character changes preserve the same gapped path]
@@ -278,11 +256,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    One-site injectivity gives nonvanishing at each positive length.
-    The periodic parent-ground-space theorem identifies the kernel
-    with the range of the scalar-to-state map, hence the MPS line.
-    Positivity gives the least energy zero. Use the given tensor family
-    itself as the pointwise injective representative.
+    The periodic parent-ground-space theorem gives the kernel, and injectivity the nonvanishing. The family is its own injective
+    representative.
 \end{proof}
 
 
@@ -323,19 +298,16 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The correction $T-VA_0V^\dagger$ annihilates $V$ on its right and is
-    supported on the range of $V$ on its left, so
+    The constant correction $T-VA_0V^\dagger$ annihilates $V$ on its right and is supported on the range of $V$ on its left, so
     \begin{tnmath}
         \[ \tn{ B_\gamma & V } = \tn{ V & A_\gamma }, \qquad \tn{ V & V^\dagger & B_\gamma } = \tn{ B_\gamma } \]
     \end{tnmath}
-    For every nonempty word $w$ this gives the original periodic vector:
+    and for every nonempty word $w$
     \begin{tnmath}
         \[ \tn[trace]{ B_\gamma^{w} } = \tn[trace]{ V & V^\dagger & B_\gamma^{w} }
             = \tn[trace]{ V^\dagger & B_\gamma^{w} & V } = \tn[trace]{ V^\dagger & V & A_\gamma^{w} }
             = \tn[trace]{ A_\gamma^{w} } \]
     \end{tnmath}
-    The correction does not depend on the parameter, so continuity is
-    preserved. All ground-line conditions concern these same vectors.
 \end{proof}
 
 \begin{lemma}[Exact ground lines through the canonical fixed-point comparisons]
@@ -364,11 +336,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_fixed_point_ground_path,def:spt_exact_ground_path_concatenation}
-    If $0\le A\le B$ and $\ker A\subseteq\ker B$, positivity implies
-    equality of the two kernels. Every ordered affine combination has
-    the same kernel and least energy zero. Keep its MPS tensor constant.
-    At the two joins these tensors coincide with the endpoint tensors of the
-    bond interpolation. Concatenate the three exact ground realizations.
+    If $0\le A\le B$ and $\ker A\subseteq\ker B$, all ordered affine combinations have the same kernel. Keep the tensor constant
+    there; at the joins it is an endpoint of the bond interpolation.
 \end{proof}
 
 \begin{definition}[Common-space path for a common factor system]
@@ -392,9 +361,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_polar_endpoints,thm:spt_common_physical_fixed_point_path,thm:spt_unitary_factor_alignment}
-    The two common physical polar paths reach the prescribed included
-    fixed-point tensors. Join their canonical parents by the common-space
-    fixed-point path, reverse the first polar path, and concatenate.
+    The two polar paths reach the included fixed-point tensors. Reverse the first, and join them by the common-space fixed-point
+    path.
 \end{proof}
 
 \begin{definition}[Concatenating exact MPS ground realizations]
@@ -411,9 +379,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_common_space_path_concatenation}
-    Run the two tensor families on the two halves of the interval, as in the
-    physical path. Endpoint equality gives continuity at the join, and the
-    other conditions hold on each half.
+    Run the two tensor families on the two halves of the interval; they agree at the join.
 \end{proof}
 
 \begin{lemma}[Relations in a common physical space without blocking]
@@ -448,9 +414,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Blocking $n$ times $k$ sites is blocking $kn$ sites, and the $n$-fold
-    tensor power of the $k$-fold tensor power of a representation is its
-    $kn$-fold tensor power.
+    Blocking $n$ times $k$ sites is blocking $kn$ sites, and tensor powers multiply likewise.
 \end{proof}
 
 \begin{lemma}[Unitary preparation of a virtual implementation]
@@ -467,9 +431,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_prepared_polar_virtual_class}
-    The virtual implementation gives invariance of every periodic vector.
-    The prepared polar construction preserves its virtual class, and at its
-    injective endpoint the virtual matrices are unitary.
+    Every periodic vector is invariant. The polar construction preserves the virtual class and ends at unitary virtual matrices.
 \end{proof}
 
 \begin{definition}[Three-stage exact ground realization]
@@ -517,11 +479,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_canonical_injective_ground_path,thm:spt_supported_bond_lift,thm:spt_common_physical_polar_endpoints}
-    The small-bond polar tensors are continuous and one-site injective,
-    and their canonical parents are the prescribed physical interactions.
-    The weighted endpoint satisfies the bond intertwining and row-support
-    identities. Its supported lift preserves all positive-length
-    periodic vectors and therefore the same exact ground realization.
+    The polar tensors are continuous and injective with the prescribed parents. The weighted endpoint admits the supported lift, which
+    preserves the periodic vectors.
 \end{proof}
 
 \begin{lemma}[Exact endpoints of the common polar ground families]
@@ -540,9 +499,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_supported_bond_lift}
-    A supported lift has its prescribed initial tensor. At the other
-    endpoint its bond intertwiner preserves every nonempty word trace;
-    the fixed nonzero normalization changes only the vector line.
+    A lift has its prescribed initial tensor and preserves nonempty word traces; the normalization is a nonzero scalar.
 \end{proof}
 
 \begin{definition}[Exact MPS realization of the full common-space path]
@@ -561,10 +518,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_supported_bond_lift,thm:spt_common_physical_polar_ground_endpoints,thm:spt_common_physical_canonical_ground_path,thm:spt_common_physical_injective_path,def:spt_exact_ground_reverse_three_stage}
-    The supported bond lifts preserve the polar periodic vectors and end at
-    the weighted fixed-point tensors, where they join the canonical
-    fixed-point ground realization. Reverse the first polar family and
-    concatenate the three with the parameter changes of the physical path.
+    The bond lifts preserve the polar vectors and end at the weighted tensors, where the canonical fixed-point realization starts and
+    ends. Reverse the first polar family.
 \end{proof}
 
 \begin{lemma}[Cohomologous virtual factors give a gapped path]
@@ -595,15 +550,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{def:spt_common_physical_injective_ground_path,thm:spt_common_physical_endpoint_orthogonality,thm:spt_exact_phase_one_site_path,thm:spt_unitary_factor_alignment,thm:spt_exact_phase_unitary_preparation,thm:spt_exact_phase_gauge_invariance}
-    For unitary virtual actions with a common factor, use the constructed
-    common-space path and its matrix product ground realization. The physical
-    inclusions are isometric, orthogonal, and intertwine the original
-    endpoint actions. One-site blocking gives the phase condition.
-    A unit-circle rephasing aligns cohomologous unitary factors without
-    changing their adjoint covariance. For general invertible virtual
-    actions, prepare both endpoints with unitary virtual actions in
-    the same classes, apply the unitary construction, and transfer
-    the relation back by gauge invariance.
+    Make the virtual actions unitary in the same class and align the factor systems by unit scalars. The common-space path then has
+    isometric, orthogonal and intertwining physical inclusions, and gauge invariance carries the relation $R$ back.
 \end{proof}
 
 \begin{lemma}[Two-site trace data determine the physical quotient]
@@ -624,10 +572,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Injectivity makes $M\mapsto(\tr(MA^i))_i$ and its analogue for $B$
-    injective. The proportionality of the two-site trace forms therefore
-    identifies the coefficient kernels. Both coefficient maps are
-    surjective, so rank--nullity gives $D^2=E^2$ and hence $D=E$.
+    By injectivity $M\mapsto(\tr(MA^i))_i$ and its analogue for $B$ are injective, so the trace forms determine the kernels. Both
+    coefficient maps are surjective, so $D^2=E^2$.
 \end{proof}
 
 \begin{lemma}[Three-site trace data determine multiplication]
@@ -645,10 +591,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Use a left inverse of the trace-pairing map for $B$ to extend the
-    letter assignment. The letters of $A$ span the full matrix algebra,
-    giving uniqueness. Three-site traces prove the multiplication identity
-    on pairs of letters. Bilinearity extends it to arbitrary matrices.
+    A left inverse of the trace pairing for $B$ gives $T$, unique as the letters of $A$ span. Three-site traces give the identity on
+    letters.
 \end{proof}
 
 \begin{lemma}[Reconstruction from two finite rings]
@@ -667,12 +611,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_finite_two_site_trace_quotient,thm:spt_finite_three_site_trace_algebra}
-    The dimension equality identifies the matrix spaces.
-    At positive bond dimension, the normalized map $(c_2/c_3)T$ is
-    a nonzero multiplicative linear endomorphism, by Skolem--Noether a
-    conjugation by an invertible matrix. It preserves traces of words, and
-    the factor $c_3/c_2$ on every letter multiplies the length-$N$ vector
-    by its nonzero $N$th power. The zero-dimensional case is immediate.
+    For $D=E>0$ the nonzero multiplicative map $(c_2/c_3)T$ is a conjugation by Skolem--Noether. The factor $c_3/c_2$ on every
+    letter multiplies the length-$N$ vector by $(c_3/c_2)^N$.
 \end{proof}
 
 \begin{theorem}[The class is determined by the periodic states]
@@ -690,11 +630,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_finite_ring_reconstruction}
-    By Lemma~\ref{thm:spt_finite_ring_reconstruction}, the bond dimensions
-    agree and $B$ is related to a nonzero multiple of $A$ by a bond
-    conjugation. This conjugation transports the virtual action on $A$ to one
-    on $B$ with the same factor system, and two virtual actions on an
-    injective tensor differ by scalars.
+    A bond conjugation takes a nonzero multiple of $A$ to $B$ (Lemma~\ref{thm:spt_finite_ring_reconstruction}) and transports the
+    virtual action with its factor system. Virtual actions on $B$ differ by scalars.
 \end{proof}
 
 \begin{lemma}[Cohomology along a fixed-dimension virtual path]
@@ -716,11 +653,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $\det V_\gamma(g)$ is a continuous nonzero complex path, so it
-    has a continuous $D$th root $\beta_\gamma(g)$ on the interval.
-    Taking determinants in $V_\gamma(g)V_\gamma(h)=\omega_\gamma(g,h)V_\gamma(gh)$
-    gives $\beta_\gamma(g)^D\beta_\gamma(h)^D=\omega_\gamma(g,h)^D\beta_\gamma(gh)^D$,
-    so the rescaled factor system
+    Let $\beta_\gamma(g)$ be a continuous $D$th root of $\det V_\gamma(g)$. By determinants
     \begin{align}
         \eta_\gamma(g,h)
          & =\omega_\gamma(g,h)\,\frac{\beta_\gamma(gh)}{\beta_\gamma(g)\beta_\gamma(h)}
@@ -729,8 +662,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
          & =1
         \notag
     \end{align}
-    takes values among the $D$th roots of unity.  It depends continuously on
-    $\gamma$, hence is constant, and $\eta_0=\eta_1$ reads
+    so $\eta_\gamma$ is constant in $\gamma$, and
     \begin{align}
         \omega_1(g,h)
          & =\psi(g)\psi(h)\psi(gh)^{-1}\omega_0(g,h),
@@ -762,28 +694,17 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The words of $A_t$ of a length $L$ that depends only on $D$ span the
-    matrices, so a matrix $M$ is a linear combination of these words, with
-    coefficients that can be chosen continuous in $t$. The same combination of
-    the words of $B_t$ is $\varphi^LV^{-1}MV$, and its value at $M=\Id$ is
-    $\varphi^L\Id$. Hence $\alpha_t(M)=V^{-1}MV$ is continuous in $t$. Write
-    $\alpha_t(M)=Y_tMY_t^{-1}$.
+    The words of $A_t$ of a length $L$ that depends only on $D$ span, so $M$ is a combination of them with continuous
+    coefficients. The same words of $B_t$ give $\varphi^LV^{-1}MV$, and $\varphi^L\Id$ for $M=\Id$, so $\alpha_t(M)=V^{-1}MV=Y_tMY_t^{-1}$ is continuous.
 
-    We construct invertible $X_t$, continuous in $t$, with
-    $\alpha_t(M)X_t=X_tM$. With the matrix units $E_{ij}$, put
-    $F_t(W)=\sum_k\alpha_t(E_{k1})WE_{1k}=(Y_t^{-1}W)_{11}\,Y_t$. The function
+    Put $F_t(W)=\sum_k\alpha_t(E_{k1})WE_{1k}=(Y_t^{-1}W)_{11}\,Y_t$. As
     \begin{align}
         \Tr\bigl[\alpha_s(E_{11})\alpha_t(E_{11})\bigr]
         =(Y_s^{-1}Y_t)_{11}\,(Y_t^{-1}Y_s)_{11}\notag
     \end{align}
-    is continuous on $[0,1]^2$ and equal to $1$ for $s=t$, hence nonzero for
-    $|s-t|\leq1/n$ if $n$ is large. So $F_t$ maps nonzero multiples of $Y_s$ to
-    nonzero multiples of $Y_t$ for such $s,t$. Start from $Y_0$ and apply
-    $F_{\min(t,k/n)}$ for $k=1,\ldots,n$. The result $X_t$ is continuous in $t$
-    and a nonzero multiple of $Y_t$, and $V_t=X_t^{-1}$ is the required gauge.
-    Finally $\varphi_t\sum_i\Tr(A_t^iA_t^{i\dagger})
-    =\sum_i\Tr(V_tB_t^iV_t^{-1}A_t^{i\dagger})$ is continuous, and the sum on
-    the left is positive.
+    is continuous and $1$ for $s=t$, $F_t$ takes $\C^\times Y_s$ to $\C^\times Y_t$ if $|s-t|\leq1/n$, $n$ large. So
+    $F_{\min(t,k/n)}$, $k=1,\ldots,n$, applied to $Y_0$ give a continuous multiple of $Y_t$, with inverse $V_t$. For $\varphi_t$ use
+    $\varphi_t\sum_i\Tr(A_t^iA_t^{i\dagger})=\sum_i\Tr(V_tB_t^iV_t^{-1}A_t^{i\dagger})$.
 \end{proof}
 
 \begin{theorem}[The class along a continuous path of normal tensors]
@@ -802,11 +723,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}\leanok
     \uses{thm:spt_virtual_path_class_invariance,thm:continuous_gauge_path}
-    By Lemma~\ref{thm:continuous_gauge_path} the virtual matrices $X_t(g)$ can
-    be chosen continuous in $t$ for each $g$. A normal tensor determines them up
-    to scalars, so they form projective representations.
-    Lemma~\ref{thm:spt_virtual_path_class_invariance} applies, and
-    the class does not depend on the choice of the virtual matrices.
+    By Lemma~\ref{thm:continuous_gauge_path} the virtual matrices, which are unique up to scalars, can be chosen continuous in $t$.
+    Apply Lemma~\ref{thm:spt_virtual_path_class_invariance}.
 \end{proof}
 
 \begin{lemma}[Stationary density under support compression]
@@ -820,11 +738,7 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Stationarity makes the support of $\sigma$ invariant under each
-    adjoint letter of $B$. The adjoint transfer map therefore intertwines
-    expansion $Z\mapsto KZK^\dagger$ with the compressed transfer map.
-    Compression preserves stationarity, and cyclicity of trace preserves
-    normalization. A trace-one stationary matrix for $A$ expands to one
-    for $B$; uniqueness and $K^\dagger K=I$ give the claim.
+    The support of $\sigma$ is invariant under the adjoint letters of $B$, so $Z\mapsto KZK^\dagger$ intertwines the adjoint transfer
+    maps of $A$ and $B$; it preserves the trace and takes $K^\dagger\sigma K$ to $\sigma$. Use uniqueness and $K^\dagger K=I$.
 \end{proof}
 

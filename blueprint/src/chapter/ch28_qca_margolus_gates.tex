@@ -45,11 +45,9 @@ Lines of the even intermediate factors are orange, those of the odd ones blue; o
     This applies in order to the even and odd support factors, and to
     the odd and following even support factors.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Multiplication is injective by the full matrix factor theorem and
-    has the join as its range. Transport the tensor product of the two
-    presentations through it.
+\begin{proof}\leanok
+    Multiplication is injective by the full matrix factor theorem, with the join as range. Transport the tensor product
+    of the presentations.
 \end{proof}
 
 \begin{lemma}[The two matrix rules]
@@ -79,13 +77,9 @@ Lines of the even intermediate factors are orange, those of the odd ones blue; o
          & =\iota_{P_x}(b)\iota_{L_{x+1}}(c).
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The even-pair image homomorphism is injective, and its
-    range is the join of two factors, with its prescribed
-    matrix presentation; this is $F_x$. For $G_x$, take the inverse of the
-    shifted join presentation and the inverse of the faithful physical-pair
-    inclusion. Lemma~\ref{lem:qca_commuting_product_coordinates} gives both formulas.
+\begin{proof}\leanok
+    The even-pair image homomorphism with its prescribed presentation is $F_x$; $G_x$ inverts the shifted join
+    presentation and the physical-pair inclusion. Use Lemma~\ref{lem:qca_commuting_product_coordinates}.
 \end{proof}
 
 \begin{lemma}[Spatial unitaries for both local rules]
@@ -156,13 +150,10 @@ Lines of the even intermediate factors are orange, those of the odd ones blue; o
                 \liner & A : wide=2, physical[thin] & & \linel \\ \liner & U_{x+1}^* & & \linel \\ V_x^* & & V_{x+1}^* & }. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $K=C\otimes D$ the picture is
-    $\iota_{P_x}(G_x(I\otimes C))\,\iota_{P_{x+1}}(G_{x+1}(D\otimes I))$. By
-    Lemma~\ref{lem:qca_margolus_matrix_rules} these factors are the even and the odd factor of the image, and their product is
-    $\omega(\iota_{E_{x+1}}(F_{x+1}^{-1}(C\otimes D)))$. Products span all $K$. Put
-    $K=F_{x+1}(A)$ for the second identity.
+\begin{proof}\leanok
+    For $K=C\otimes D$ the picture is $\iota_{P_x}(G_x(I\otimes C))\,\iota_{P_{x+1}}(G_{x+1}(D\otimes I))$, which is
+    $\omega(\iota_{E_{x+1}}(F_{x+1}^{-1}(C\otimes D)))$ by Lemma~\ref{lem:qca_margolus_matrix_rules}. Products span all
+    $K$; put $K=F_{x+1}(A)$.
 \end{proof}
 
 \begin{lemma}[Unique global extension and translation compatibility]

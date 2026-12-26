@@ -84,10 +84,15 @@ For a union $T$ of two rectangles and a set $E$ at distance more than $u^\beta$ 
         I_\Omega(X:E) & \le \max\{C_a,0\}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:peps_box_union_template,def:peps_coarse_information_constants,thm:area_law_uniform_collar_threshold}
-    For $T\ne\varnothing$, set $A=\max(A_0,1)$, $c_1=(\max(C_{\rm tpl},0)+1)(N_0+1)$, $s_0=\lceil Au\rceil+1$, and $n=\lceil c_1(Au+3)\rceil$. Since $u\ge u_0\ge\max\{2,K_{\rm c}^{1/\varepsilon}\}$, Lemma~\ref{lem:peps_box_union_template} makes $T$ an $(n,s_0)$-template separated from the empty boundary of the cut $\Lambda$, with $u\le n\le K_{\rm c}u$ and $n^{1-\varepsilon}\le K_{\rm c}^{1-\varepsilon}u^{1-\varepsilon}\le u\le s_0$. Applying the collar bound and the amplification bound at $(\max(C,1),1)$ with $n\ge u\ge N_r$ gives $\lfloor n^{1-\varepsilon}\rfloor+2r<K_{\rm c}^{-\beta_0}n^{\beta_0}\le u^{\beta_0}$ by Lemma~\ref{thm:area_law_uniform_collar_threshold}, so $E\cap N_{2r}(S_0)=\varnothing$ and $I_\Omega(X:E)\le C_an^{-1}\le\max(C_a,0)$.
+    Let $T\ne\varnothing$, $A=\max(A_0,1)$, $c_1=(\max(C_{\rm tpl},0)+1)(N_0+1)$, $s_0=\lceil Au\rceil+1$, and
+    $n=\lceil c_1(Au+3)\rceil$. As $u\ge u_0\ge\max\{2,K_{\rm c}^{1/\varepsilon}\}$, $T$ is an $(n,s_0)$-template separated from
+    the empty boundary of the cut $\Lambda$ (Lemma~\ref{lem:peps_box_union_template}), $u\le n\le K_{\rm c}u$, and
+    $n^{1-\varepsilon}\le K_{\rm c}^{1-\varepsilon}u^{1-\varepsilon}\le u\le s_0$. By the collar bound and the amplification bound
+    at $(\max(C,1),1)$, as $n\ge u\ge N_r$, $\lfloor n^{1-\varepsilon}\rfloor+2r<K_{\rm c}^{-\beta_0}n^{\beta_0}\le u^{\beta_0}$
+    (Lemma~\ref{thm:area_law_uniform_collar_threshold}), so $E\cap N_{2r}(S_0)=\varnothing$ and
+    $I_\Omega(X:E)\le C_an^{-1}\le\max(C_a,0)$.
 \end{proof}
 
 \begin{definition}[Closed-form collar constants at range $R$]
@@ -151,9 +156,11 @@ For a union $T$ of two rectangles and a set $E$ at distance more than $u^\beta$ 
     \end{align}
     for open, closed or half-open rectangle sides \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:peps_coarse_information_finite_domain,lem:peps_box_union_of_intervals,lem:peps_box_union_template,thm:rectangular_domain_hamiltonian,thm:finite_product_entropy_relabel}
-    Lemma~\ref{lem:peps_box_union_of_intervals} shows that $T$ is a union of at most $N_0$ boxes. A translation of the lattice carries the open square to a finite induced domain and the Hamiltonian to one of range $1$ (Lemma~\ref{thm:rectangular_domain_hamiltonian}). It preserves box unions (Lemma~\ref{lem:peps_box_union_template}), diameters, distances and regional entropies (Lemma~\ref{thm:finite_product_entropy_relabel}), so Lemma~\ref{thm:peps_coarse_information_finite_domain} at $R=1$ gives (\ref{eq:peps_coarse_information}).
+    By Lemma~\ref{lem:peps_box_union_of_intervals} $T$ is a union of at most $N_0$ boxes. A translation gives a finite induced
+    domain and range $1$ (Lemma~\ref{thm:rectangular_domain_hamiltonian}), preserving box unions
+    (Lemma~\ref{lem:peps_box_union_template}), distances, and entropies (Lemma~\ref{thm:finite_product_entropy_relabel}). Apply
+    Lemma~\ref{thm:peps_coarse_information_finite_domain} at $R=1$.
 \end{proof}
 

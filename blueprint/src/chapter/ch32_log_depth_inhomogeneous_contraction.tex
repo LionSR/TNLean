@@ -73,25 +73,15 @@ spectral gaps of the site maps do not control ordered products of different maps
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    With $P_\sigma(X)=\operatorname{Tr}(X)\sigma$ and
-    $R_j=F_j-\eta P_\sigma$, Choi domination makes every $R_j$ completely
-    positive. Its trace is scaled by $1-\eta$. The common fixed state and
-    trace preservation give, for $m$ contiguous blocks,
+    With $P_\sigma(X)=\operatorname{Tr}(X)\sigma$, Choi domination makes $R_j=F_j-\eta P_\sigma$ completely
+    positive, with trace scaled by $1-\eta$. As $F_j$ preserves the trace and fixes $\sigma$,
     \begin{align}
         F_0\circ\cdots\circ F_{m-1}
          & =[1-(1-\eta)^m]P_\sigma+R_0\circ\cdots\circ R_{m-1}.
     \end{align}
-    The normalized Choi matrix of the residual product is positive and
-    has trace $(1-\eta)^m$. A positive matrix has operator norm at most its
-    trace. Also $J(P_\sigma)$ is a density matrix. Since
-    $B^\dagger B=D J(E_B)^\mathsf{T}$, the triangle inequality gives the Gram
-    bound $2D(1-\eta)^m$. The partition implies $N\le ms$, hence
-    $m\ge\lfloor N/s\rfloor$.
-
-    Since the limiting Gram matrix $\sigma^\mathsf{T}\otimes I$ is positive
-    definite, the square-root Lipschitz estimate at that fixed
-    matrix, with constant $L_\sigma$, gives the positive-part bound with
-    $K=2DL_\sigma$.
+    The normalized Choi matrices of $P_\sigma$ and the residual product have norms at most their traces $1$ and
+    $(1-\eta)^m$, so $B^\dagger B=D J(E_B)^\mathsf{T}$ gives $2D(1-\eta)^m$ with $m\ge\lfloor N/s\rfloor$. Take
+    $K=2DL_\sigma$, with $L_\sigma$ a Lipschitz constant of the square root at $\sigma^\mathsf{T}\otimes I>0$.
 \end{proof}
 
 The blocks here have a common faithful fixed state.

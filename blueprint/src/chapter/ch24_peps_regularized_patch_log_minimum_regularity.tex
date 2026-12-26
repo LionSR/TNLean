@@ -33,10 +33,6 @@ applies before taking the minimum.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_patch_uniform_log_radius_derivative,thm:peps_regularized_patch_log_minimum}
-    For every feasible $x$, the derivative of $\log F_x$ exists throughout
-    $[0,T]$ and has absolute value at most $K$.
-    The mean value theorem makes every such branch $K$-Lipschitz.
-    The logarithmic minimum is attained. Choosing a minimizing tuple at $t$
-    gives $\log N(s)-\log N(t)\le K|s-t|$; interchanging $s$ and $t$
-    gives the reverse inequality.
+    On $[0,T]$ the derivative of $\log F_x$ is at most $K$ in absolute value for every feasible $x$. A
+    minimizer at $t$ gives $\log N(s)-\log N(t)\le K|s-t|$; interchange $s$ and $t$.
 \end{proof}

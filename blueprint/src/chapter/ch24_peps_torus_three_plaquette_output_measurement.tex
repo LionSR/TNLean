@@ -46,11 +46,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The outer walk lies in $R_v$, whose induced graph is connected, so the
-    closed-walk measurement theorem applies to it. Its holonomy involves no
-    exterior or crossing operator and equals $k(t)$ by the output formula.
-    The action on boundary columns passes to the global cut by its
-    open-region contraction identity.
+    Apply the closed-walk measurement theorem to the outer walk in the connected $R_v$. Its holonomy is
+    $k(t)$, without exterior or crossing operators.
 \end{proof}
 
 \begin{lemma}[The same physical double exchange followed by joint measurement]%
@@ -80,8 +77,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Take $W$ from the double-exchange theorem and $Q$ from the
-    output measurement theorem; both are chosen before the bond values and
-    boundary data. The local column identity and the measurement action give the column equation. The global identity at
-    every cut configuration is $WM(t,u)=M(t',u)$, and the output cut measurement gives the last equation.
+    Take $W$ from Lemma~\ref{thm:peps_torus_three_plaquette_double_exchange_physical} and $Q$ from
+    Lemma~\ref{thm:peps_torus_three_plaquette_output_measurement}. Then $WM(t,u)=M(t',u)$, and $Q$ acts on
+    this output as stated there.
 \end{proof}

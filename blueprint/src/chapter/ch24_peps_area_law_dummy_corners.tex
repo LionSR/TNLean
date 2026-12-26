@@ -24,16 +24,13 @@ the coarse cells forming $N_{k_0}$ (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_contact_index,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell,thm:area_law_dyadic_closures,thm:area_law_dyadic_cell_distance,def:area_law_affine_mesh,thm:area_law_affine_mesh_point_separation}
-    The corner $x$ belongs to $\overline{N_{k_0}}$, while the side
-    $S_{\ell_k,z,s}=[a,b]$ lies in $\overline{Q_{k,z}}\subseteq\overline{D_k}$,
-    so $k=k_0$. Set $q=2^{\ell_{k_0}}$. Since $\ell_{k_0}\le k_0$, the point
-    $x$ and both side endpoints $a,b$ lie in the mesh $o+q\mathbb Z^2$. If
-    $x\ne a$ and $x\ne b$, mesh separation and $x\in[a,b]$ give
+    As $x\in\overline{N_{k_0}}$ and $S_{\ell_k,z,s}=[a,b]\subseteq\overline{D_k}$, $k=k_0$. The points $x,a,b$ lie in
+    the mesh $o+q\mathbb Z^2$, $q=2^{\ell_{k_0}}$, as $\ell_{k_0}\le k_0$. If $x\ne a,b$, then
     \begin{align*}
         2q\le\|a-x\|_\infty+\|x-b\|_\infty
         =\|a-b\|_\infty\le q,
     \end{align*}
-    contradicting $q>0$.
+    a contradiction.
 \end{proof}
 
 \begin{lemma}[Dummy-cell corner on an elementary fine-cell segment]

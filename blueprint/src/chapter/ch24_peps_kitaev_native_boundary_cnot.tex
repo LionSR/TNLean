@@ -29,11 +29,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Each bond is determined by its label read in the native block.
-    The picture follows by evaluating these reads on indicator assignments.
-    By the period bounds the eight bonds are distinct. The perimeter of a square of side two has
-    eight crossing bonds, so these are all, and translation carries
-    the enumeration to every position, including both seams.
+    A bond is determined by its label read; evaluate the reads on indicator assignments. By the period bounds the eight bonds are distinct,
+    and a square of side two has eight crossing bonds.
 \end{proof}
 
 \begin{definition}[The native boundary CNOT and tensor maps]%
@@ -74,11 +71,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The derived boundary equivalence conjugates the pair CNOTs to a
-    permutation of all native boundary configurations. Permutation matrices
-    are unitary, and fixing four zero registers gives an isometric inclusion.
-    The native coefficient identity identifies $\mathsf A_v$ with the
-    explicit blocked map after reindexing its physical rows and boundary
-    columns. Reindex the identity $\mathsf B\mathsf C=\mathsf K E^\dagger$ of
-    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity} by these same equivalences.
+    The pair CNOTs permute the native boundary configurations, and $E_v$ fixes four registers at zero. By the native coefficient identity
+    $\mathsf A_v$ is the reindexed blocked map; reindex $\mathsf B\mathsf C=\mathsf K E^\dagger$
+    (Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity}) likewise.
 \end{proof}

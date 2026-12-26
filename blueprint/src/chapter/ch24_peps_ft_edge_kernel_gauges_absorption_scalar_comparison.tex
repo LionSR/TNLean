@@ -91,12 +91,9 @@
     Then there exists $\lambda\in\C^\times$ such that $A_1=\lambda B_1$ and
     $A_2=\lambda^{-1}B_2$ \cite[Section~3]{Molnar2018NormalPEPS}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Setting $X=\Id_{D_b}$ in (\ref{eq:peps_two_block_inserted_eq}) and applying
-    bipartite Schmidt uniqueness \cite[Section~3]{Molnar2018NormalPEPS} to the
-    linearly independent families $A_1,A_2,B_1,B_2$ gives an invertible matrix
-    $g$ on shared-bond configurations with
+\begin{proof}\leanok
+    For $X=\Id_{D_b}$ in (\ref{eq:peps_two_block_inserted_eq}), Schmidt uniqueness
+    \cite[Section~3]{Molnar2018NormalPEPS} gives an invertible $g$ on the shared bonds with
     \begin{tnmath}
         \begin{equation}
             \tn{ A_1 \\ } = \tn{ B_1 & g^\top \\ & }\,, \qquad
@@ -104,7 +101,7 @@
             \label{eq:peps_two_block_schmidt_gauge}
         \end{equation}
     \end{tnmath}
-    For every $X$ on the bond $b$,
+    Hence
     \begin{tnmath}
         \begin{tnproof}
             \tn{ B_1 & g^\top & X & A_2 \\ & & - : heavy & }
@@ -117,7 +114,5 @@
     \begin{tnmath}
         \[ \tn{ g^\top & X \\ & - : heavy } = \tn{ X & g^\top \\ - : heavy & }\,. \]
     \end{tnmath}
-    So $g^\top$ commutes with every matrix on a single bond, hence with all matrices on the shared bonds, and
-    $g=\lambda\Id$ with $\lambda\in\C^\times$. By (\ref{eq:peps_two_block_schmidt_gauge}),
-    $A_1=\lambda B_1$ and $A_2=\lambda^{-1}B_2$.
-    \end{proof}
+    So $g^\top$ commutes with the matrices on each bond, and $g=\lambda\Id$ with $\lambda\in\C^\times$.
+\end{proof}

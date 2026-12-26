@@ -109,23 +109,17 @@
             \delta\|u\|\leq\|G_qu\|\bigr].
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_dependent_spectator_orthogonal,thm:mpo_dependent_spectator_norm}
-    For the reverse implication, let $v\in(\ker H_S)^\perp$.  The hypothesis
-    on the operators $G_q$ and (\ref{eq:mpo_dependent_spectator_norm}) give
+    If the $G_q$ have the gap $\delta$, then by (\ref{eq:mpo_dependent_spectator_norm})
     \begin{align*}
         \delta^2\|v\|^2
          & =\sum_{q\in Q}\sum_{s\in S_q}\delta^2\|v_{q,s}\|^2
         \leq\sum_{q\in Q}\sum_{s\in S_q}\|G_qv_{q,s}\|^2
-        =\|H_Sv\|^2,
+        =\|H_Sv\|^2.
     \end{align*}
-    and taking nonnegative square roots gives $\delta\|v\|\leq\|H_Sv\|$;
-    this direction does not use that the sets $S_q$ are nonempty.
-    For the forward implication, fixing $q\in Q$ and
-    $s\in S_q$ and extending $u\in(\ker G_q)^\perp$ by zero outside
-    $(q,s)$ produces $v\in(\ker H_S)^\perp$ with $\|v\|=\|u\|$ and
-    $\|H_Sv\|=\|G_qu\|$.
+    For the converse choose $s\in S_q$ and extend $u\in(\ker G_q)^\perp$ by zero outside $(q,s)$ to
+    $v\in(\ker H_S)^\perp$ with $\|v\|=\|u\|$ and $\|H_Sv\|=\|G_qu\|$.
 \end{proof}
 
 \begin{lemma}[Changing dependent spectator multiplicities]

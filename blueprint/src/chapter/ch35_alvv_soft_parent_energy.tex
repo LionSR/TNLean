@@ -29,8 +29,7 @@ The norm bound has the correction of
     internal sum; the exterior intervals $[0,l)$ and $[r,L)$ have zero sum.
 \end{lemma}
 \begin{proof}\leanok
-    A retained bond is unchanged and every other bond is zero. The stated
-    identities follow by separating the finite sums into these two cases.
+    A retained bond is unchanged, every other bond is zero; split the sums accordingly.
 \end{proof}
 
 \begin{lemma}[The minimum and norm of the central replacement]
@@ -61,18 +60,11 @@ The norm bound has the correction of
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Restrict the interactions to the parent interval and divide the
-    chain at $0,l,u,v,r,L$. The exterior sums vanish. Choose attained
-    minima of the five disjoint regional sums. Their sum differs from
-    the parent minimum by a number in $[0,4]$. Apply the simultaneous
-    regional soft residual estimate with only the middle region selected.
-    Its center defect is at most ten and its crossing set has at most
-    four elements. The reverse residual at its attained soft ground
-    vector gives (\ref{eq:soft_parent_minimum}). The two collars contribute
-    at most $4\ell I$, the central soft term contributes at most
-    $t(1+\log m)I$, and the crossing terms contribute at most $4I$.
-    The centered soft minimum is at least $-10$, giving
-    (\ref{eq:soft_parent_budget}).
+    Restrict the interactions to $[l,r)$ and cut at $0,l,u,v,r,L$. The regional minima add up to $e_P$ less a
+    number in $[0,4]$. The simultaneous soft residual estimate with only the middle region selected
+    gives (\ref{eq:soft_parent_minimum}) at the soft ground vector. For
+    (\ref{eq:soft_parent_budget}), the collars are at most $4\ell I$, the soft term $t(1+\log m)I$, the
+    crossing bonds $4I$, and the centered soft minimum is at least $-10$.
 \end{proof}
 
 \begin{lemma}[Regional coordinates and original-ground energy]
@@ -93,13 +85,10 @@ The norm bound has the correction of
     Empty intervals and chain endpoints are included.
 \end{lemma}
 \begin{proof}\leanok
-    The centered replacement is positive and supported on $[l,r)$.
-    Restriction to a fixed complementary configuration gives a positive
-    regional matrix with the same upper norm bound. The downward soft
-    order and (\ref{eq:soft_parent_minimum}) give
-    $R-e_{\mathrm s}I\le P-e_PI+\rho_{m,t}(T)I$.
-    On the original ground space the centered regional energy is at
-    most two. Adding the scalar term proves the assertion.
+    The positive $R-e_{\mathrm s}I$ is supported on $[l,r)$; restrict it to a fixed configuration of the
+    complement to obtain $K$. The soft order and (\ref{eq:soft_parent_minimum}) give
+    $R-e_{\mathrm s}I\le P-e_PI+\rho_{m,t}(T)I$, and on the ground space of $H$ the energy of $P-e_PI$ is at most
+    two.
 \end{proof}
 
 \begin{lemma}[A middle center from a parent estimate]
@@ -125,13 +114,8 @@ The norm bound has the correction of
     Empty intervals and endpoint cuts are included.
 \end{lemma}
 \begin{proof}\leanok
-    Join $[l,u)$ to $[u,r)$, and then join $[u,v)$ to $[v,r)$.
-    Each joining raises the sum of the two minima by a number in $[0,1]$.
-    The two constructions of the minimum on $[u,r)$ agree, since both
-    are attained positive-semidefinite lower bounds for the same matrix.
-    Adding the two comparisons proves the bound with two. Substitution
-    of the stated parent-estimate interval gives the middle-estimate
-    interval.
+    Join $[l,u)$ to $[u,r)$ and $[u,v)$ to $[v,r)$: each joining raises the sum of the minima by a number in
+    $[0,1]$. Then insert the interval of $p_{\mathrm P}$.
 \end{proof}
 
 This is a one-sided estimate of the soft center, where the source has an absolute error.

@@ -83,12 +83,9 @@ the exponent obtained here is a project result.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_unit_vector_deficit,lem:ldp_polar_compression_trace,thm:ldpolar_blocked_transfer}
-    The positive polar tensor has the same transfer map as $B$. Thus
-    $\lVert\iota(P)\rVert=\lVert\iota(P_\infty)\rVert=1$ by
-    Lemma~\ref{lem:ldp_polar_compression_trace}(2), and
-    $\langle\iota(P_\infty),\iota(P)\rangle=\alpha$.
-    Lemma~\ref{thm:ldp_unit_vector_deficit} gives the deficit identity, and
-    the nonnegativity of the squared distance gives $\operatorname{Re}\alpha\le1$.
+    As $P$ has the transfer map of $B$, $\lVert\iota(P)\rVert=\lVert\iota(P_\infty)\rVert=1$ by
+    Lemma~\ref{lem:ldp_polar_compression_trace}(2), and $\langle\iota(P_\infty),\iota(P)\rangle=\alpha$. Use
+    Lemma~\ref{thm:ldp_unit_vector_deficit}.
 \end{proof}
 
 The restriction $M\ge2$ concerns the absolute trace. Indeed, for
@@ -133,11 +130,8 @@ preparation error is estimated separately by a squared-distance inequality.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ldp_positive_part_overlap}
-    Each mixed transfer matrix is within $Ke^{-\gamma\ell/\xi}$ of the
-    fixed-point idempotent $e$, whose positive powers have trace one.
-    Since $\ell_j\ge q$,
-    Lemma~\cite[``First-order bound near an idempotent'']{QICLean2026Blueprint} with
-    $\delta=Ke^{-\gamma q/\xi}$ and the boundedness of the trace give the bound.
+    Each factor is within $Ke^{-\gamma q/\xi}$ of the fixed-point idempotent, of trace one. Apply
+    Lemma~\cite[``First-order bound near an idempotent'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Quadratic absolute trace for unequal blocks]
@@ -154,19 +148,13 @@ preparation error is estimated separately by a squared-distance inequality.
 \begin{proof}\leanok
     \uses{thm:ldp_polar_compression_nonnegative, thm:ldp_polar_compression_deficit,
         thm:ldp_positive_part_overlap_second_order}
-    The fixed-point transfer matrix $e$ satisfies $e^2=e$ and
-    $\Tr e=1$. Each factor has scalar compression
+    The fixed-point transfer matrix $e$ satisfies $e^2=e$, $\Tr e=1$ and
     \begin{tnmath}
         \[ e\tau_\ell e = \tn{ \sigma) & ( & P_\ell & \sigma) & ( \\ & & \bar P_\infty & & }
             = \alpha_\ell\, \tn{ \sigma) & ( \\ & } = \alpha_\ell e . \]
     \end{tnmath}
-    Lemmas~\ref{thm:ldp_polar_compression_nonnegative} and
-    \ref{thm:ldp_polar_compression_deficit} give
-    $0\le\alpha_\ell\le1$ and
-    $1-\alpha_\ell=\lVert\iota(P_\ell)-\iota(P_\infty)\rVert^2/2$.
-    Both the mixed-transfer difference and the weighted tensor
-    difference are bounded by $Ke^{-\gamma q/\xi}$, uniformly in
-    $\ell\ge q$, so
-    Lemma~\cite[``Ordered factors with scalar compression'']{QICLean2026Blueprint} with
-    $K^2$ absorbed into $C$ gives the bound.
+    By Lemmas~\ref{thm:ldp_polar_compression_nonnegative} and \ref{thm:ldp_polar_compression_deficit}
+    $0\le\alpha_\ell\le1$ and $1-\alpha_\ell=\lVert\iota(P_\ell)-\iota(P_\infty)\rVert^2/2$. Both
+    $\lVert\iota(P_\ell)-\iota(P_\infty)\rVert$ and $\lVert\tau_\ell-e\rVert$ are at most $Ke^{-\gamma q/\xi}$ for
+    $\ell\ge q$; apply Lemma~\cite[``Ordered factors with scalar compression'']{QICLean2026Blueprint}.
 \end{proof}

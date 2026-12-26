@@ -108,29 +108,15 @@ These statements provide supporting locality algebra for
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_middle_core_inclusions,thm:three_region_partial_support,thm:three_region_middle_lift_equality,thm:three_region_middle_embedding,thm:three_region_two_window_collars,thm:three_region_weighted_middle_remainder,thm:two_marker_prescribed_span}
-    Apply the three-region collar decomposition with both exterior bulk
-    operators set to zero and with central operator $P_M$.
-    The two selected bonds meet $E$ only at $a+p+1\in C_L$ and $b+s\in C_R$, since
-    $p,s<2\ell$.
-
-    The central exterior components vanish, so
+    Apply the three-region collar decomposition with zero exterior bulk operators and central operator $P_M$, whose exterior
+    components vanish:
     \begin{align}
         P_M^g=I_T\otimes H^M_{B_1}\otimes I_R
         =I_T\otimes M_E\otimes I_R.
         \label{eq:selected_middle_central_lift}
     \end{align}
-    Since $E$ contains the site $e_L$, the two middle factors coincide, also
-    at $q=0$.
-
-    The partial matrix elements of each crossing are supported on its single
-    middle endpoint, so they lie in the span of
-    the matrix units at that site. These
-    spanning families give
-    (\ref{eq:selected_middle_fixed_crossings}), and
-    the weighted supported-remainder identity gives
-    (\ref{eq:selected_middle_weighted_sum}).
-
-    Finally, inserting $P_L,P_R$ with the stated supports changes only the
-    corresponding exterior bulk components, which gives
+    So $H^M_{B_1}=M_E$. As $p,s<2\ell$, the selected bonds meet $E$ only at $a+p+1\in C_L$ and $b+s\in C_R$; the matrix units
+    there give (\ref{eq:selected_middle_fixed_crossings}), and the weighted supported-remainder identity gives
+    (\ref{eq:selected_middle_weighted_sum}). Inserting $P_L,P_R$ changes only the exterior bulk components, as in
     (\ref{eq:selected_middle_late_exterior}).
 \end{proof}

@@ -69,32 +69,15 @@ under the word family, estimates the regional energy
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:native_soft_parent_energy,thm:actual_adjacent_interval_merge}
-    The central replacement gives $C=R-e_{\rm s}I\ge0$ with
-    norm at most $A=768(1+\log12)+4\ell+14$, and energy at most
-    $2+\rho$ on $G$. The scalar estimate gives $A+1\le D$, and the
-    assumed bounds $\tau\le[1024(D+1)]^{-1}$ and
-    $\ell_{\mathrm{loss}}\le[100(D+1)]^{-1}$ apply directly (and are
-    verified for~(\ref{eq:soft_word_precision_special}) at every
-    $s\ge1$).
+    The central replacement gives $C=R-e_{\rm s}I\ge0$ of norm at most $A=768(1+\log12)+4\ell+14\le D-1$ and
+    energy at most $2+\rho$ on $G$. The child merge is $3/100$-viable for $G$, hence $1/4$-viable for $T$, so $V$ is
+    $\ell_{\mathrm{loss}}$-viable for $T$. By the positive-energy transfer $C$ has energy at most
+    $9/4$ on $T$ and at most three on its projection to $V\otimes\mathcal H_{[l,r)^c}$, which is not zero as
+    $\ell_{\mathrm{loss}}<1$.
 
-    The child merge is $3/100$-viable for $G$. Transport through the
-    $\tau$-comparison makes it $1/4$-viable for the same $T$.
-    Apply the word bound for that same family to this $W$ to obtain
-    $V$. Pull $V\otimes\mathcal H_{[l,r)^c}$ back to a physical
-    subspace $U$. The positive-energy transfer gives energy at most
-    $9/4$ on $T$, and its projection onto $U$ gives energy
-    at most three. Since $\dim T=\dim G>0$ and the projection loss
-    is less than one, some such projected vector is nonzero.
-
-    The exact regional tensor identity carries $R$ to
-    $K_{\rm raw}\otimes I$. Adding the scalar $e_{\rm s}$ to its
-    centered energy gives a nonzero tensor trial vector of raw energy
-    at most $e_{\rm s}+3$ times its squared norm. An environmental
-    slice gives a local unit trial vector in $V$, so the least
-    compressed energy is at most $e_{\rm s}+3$. The positive shift
-    $K_{\rm raw}-e_{\rm s}I\ge0$ gives its lower bound. Choose the
-    ordered eigenbasis of that compression and apply the
-    minimum comparison to obtain (\ref{eq:soft_word_raw_energy}).
+    As $R=K_{\rm raw}\otimes I$ in regional coordinates, a slice of a projected vector gives a unit vector in
+    $V$ of raw energy at most $e_{\rm s}+3$, and $K_{\rm raw}\ge e_{\rm s}I$. The minimum comparison gives
+    (\ref{eq:soft_word_raw_energy}).
 \end{proof}
 
 The estimates are now assigned recursively along the merge tree; for the
@@ -154,19 +137,12 @@ itself \cite{gap:alvv16_soft_regional_energy_centering}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:soft_same_word_compressed_energy,lem:regional_central_energy_estimate,thm:actual_adjacent_interval_merge}
-    The single connecting bond gives
-    $e_{[l,k)}+e_{[k,r)}\le e_P\le
-        e_{[l,k)}+e_{[k,r)}+1$. Consequently
+    The single connecting bond gives $e_{[l,k)}+e_{[k,r)}\le e_P\le e_{[l,k)}+e_{[k,r)}+1$, so
     \[
         e_P-\frac{57}{8}\le p_1+p_2\le e_P.
     \]
-    Since $57/8\le8$, subtracting the two collar minima and two
-    gives the stated middle center. Apply the same-family compression
-    estimate with that center. Its bound $e_P-3-\rho\le\lambda-3\le e_P$
-    and $\rho<1/16$ imply the asserted width $49/16$.
-    Attained minima chosen in the two arguments agree by their positive
-    spectral shifts and normalized eigenvectors; no common minimizing
-    vector for the different decompositions is needed.
+    As $57/8\le8$, Lemma~\ref{lem:regional_central_energy_estimate} gives $e_M-10\le p_M\le e_M$. For this center
+    Lemma~\ref{lem:soft_same_word_compressed_energy} gives $e_P-3-\rho\le\lambda-3\le e_P$, and $\rho<1/16$.
 \end{proof}
 
 \begin{definition}[A realized recursive energy assignment]
@@ -208,17 +184,9 @@ itself \cite{gap:alvv16_soft_regional_energy_centering}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:soft_word_energy_update,def:balanced_regional_energy_assignment,thm:regional_energy_node_relation_assignment,thm:actual_adjacent_interval_merge}
-    Recurse on the interval length. At a short leaf, choose an
-    attained minimum of its original regional Hamiltonian. At a long node,
-    first compute the two shorter child estimates. Their certified errors
-    permit the fixed node update, which constructs a parent value of the
-    same width $49/16$ and its literal compression certificate.
-
-    The recursion returns each value together with its error certificate.
-    Its defining equation proves that every long-node value uses precisely
-    the two values already assigned to its children. Thus the same function
-    works simultaneously on all valid intervals, including endpoints and
-    intervals of length zero.
+    Recurse on the interval length. A short leaf gets the minimum of its Hamiltonian. At a long node the errors
+    of the two child estimates permit the node update, which gives a parent value of the same width $49/16$
+    with its compression.
 \end{proof}
 
 
@@ -237,14 +205,9 @@ itself \cite{gap:alvv16_soft_regional_energy_centering}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:root_energy_node_relation_assignment,def:soft_word_energy_update,def:balanced_interval_merge_list,thm:actual_adjacent_interval_merge}
-    Use the same well-founded scalar recursion. Its node relation
-    requires the raw update when the interval belongs to the
-    root list and an original attained minimum otherwise. Thus the
-    extension outside the chosen root depends on the fixed interval
-    geometry, with no test against an unknown ground space. The shared
-    recursive construction proves the lower-energy bound and its
-    defining node relation. Restrict the conclusions to the root and
-    its listed nodes. The original minima at short leaves are unchanged.
+    Use the same recursion, with the raw update on the intervals of the root list and an attained minimum on all
+    others. This extension depends on the interval geometry only. Restrict the conclusions to the root and
+    its listed nodes.
 \end{proof}
 
 Lemma~\ref{lem:alvv_sample_once_root_energy} applies this to the sample-once tree

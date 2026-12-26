@@ -17,9 +17,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The mapped endpoints occur in their original order or in the reverse
-    order. Pullback cancels the isomorphism in the first case; symmetry
-    of graph adjacency gives the same equivalence in the second case.
+    $\varphi$ keeps or reverses the order of the endpoints. Pullback cancels it, and adjacency is symmetric.
 \end{proof}
 
 \begin{definition}[The translated three-plaquette strip]%
@@ -63,13 +61,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    On eight labels, take the path graph and add the three chords
-    $(0,7)$, $(1,6)$, and $(2,5)$. The finite adjacency calculation identifies
-    this graph with the induced torus strip. The path graph is a tree,
-    and its three chords are distinct and absent from the path.
-    Translation preserves the torus graph and carries these data to $R_v$.
-    Sorting the translated chord endpoints gives the native upward steps.
-    The period bounds exclude additional wraparound edges in the original
-    coordinate placement. The same numbering yields the vertex and bond
-    counts and the stated cyclic rectangle.
+    The induced strip is the path graph on eight labels with the chords $(0,7)$, $(1,6)$ and $(2,5)$, by a finite
+    adjacency calculation; the period bounds exclude further wraparound edges. Translation carries this to $R_v$,
+    and the sorted chords are the upward steps.
 \end{proof}

@@ -48,29 +48,18 @@ span of products of exactly $L$ letters of $T$.
     $\mathcal S_3=\End(K)$. In particular, $T$ is normal, with
     blocking length three.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For $X:E_1\to E_0$ and any $0\leq\nu<m$, biorthogonality gives
-        \begin{tnmath}
+\begin{proof}\leanok
+    For $X:E_1\to E_0$ and $0\leq\nu<m$, by biorthogonality,
+    \begin{tnmath}
             \[ \sum_{\mu=0}^{m-1}\, \tn{ V_{0,\nu} & W_{0,\mu} : left_1[orange] & X : mid & V_{1,\mu} & W_{1,\nu} : left_1[orange] \\ & & & & } = \tn{ X }. \]
         \end{tnmath}
-    So $\sum_\mu W_{0,\mu}XV_{1,\mu}\neq0$ for a matrix unit
-    $X=|r\rangle\langle s|$, and
-    (\ref{eq:mpo_mix_normal_cross}) gives a crossed letter $C$ of $T$
-    with a nonzero coefficient $C_{uv}$.
-    Exchanging $0$ and $1$ gives a nonzero letter in the other
-    crossed corner as well.
-
-    Injectivity of $T_p$ puts every matrix unit supported on
-    $K_p\times K_p$ in $\mathcal S_1$. For a crossed letter with
-    $u\in K_p$, $v\in K_q$, $p\ne q$, and $C_{uv}\ne0$, every
-    $a\in K_p$, $b\in K_q$ satisfies
-        \begin{tnmath}
+    For $X=|r\rangle\langle s|$, (\ref{eq:mpo_mix_normal_cross}) gives a crossed letter $C$ with some $C_{uv}\neq0$, and by
+    symmetry one in the other corner. As $T_p$ is injective, $\mathcal S_1$ contains the matrix units on
+    $K_p\times K_p$. For such $C$ and $u\in K_p$, $v\in K_q$, $p\ne q$, and all $a\in K_p$, $b\in K_q$,
+    \begin{tnmath}
             \[ \tn{ E_{ab} } = C_{uv}^{-1}\, \tn{ E_{au} & C & E_{vb} }, \qquad\text{hence } E_{ab}\in\mathcal S_3. \]
         \end{tnmath}
-    For $a,b$ in the same sector,
-    $E_{ab}=E_{ab}E_{bb}E_{bb}\in\mathcal S_3$.
-    Hence every matrix unit belongs to $\mathcal S_3$.
+    In one sector $E_{ab}=E_{ab}E_{bb}E_{bb}$.
 \end{proof}
 
 
@@ -139,28 +128,16 @@ span of products of exactly $L$ letters of $T$.
     of injective operator tensors acting with single-copy exact
     actions on $A_0$ and $A_1$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The diagonal corners $K_p\times K_p$ lie in $\mathcal S_1$ by
-    injectivity of $T_0$ and $T_1$. Write $w^{(p)}_{k,r}\in K_p$ and
-    $v^{(p)}_{s,l}\in K_p$ for the vectors
-    $\alpha\mapsto(W_p)_{(\alpha,k),r}$ and
-    $\beta\mapsto(V_p)_{s,(\beta,l)}$. If $c\in K_p^*$ vanishes on
-    all $w^{(p)}_{k,r}$, then
+\begin{proof}\leanok
+    Injectivity of $T_0,T_1$ gives the corners $K_p\times K_p$. Let $w^{(p)}_{k,r}:\alpha\mapsto(W_p)_{(\alpha,k),r}$ and
+    $v^{(p)}_{s,l}:\beta\mapsto(V_p)_{s,(\beta,l)}$. If $c\in K_p^*$ vanishes on all $w^{(p)}_{k,r}$, then
     \begin{tnmath}
         \[ \tn{ c & T_p \\ & A_p } = \tn{ c & W_p : left_1[orange] & A_p : mid & V_p : right_1[orange] \\ & & & } = 0,
             \qquad\text{so}\quad \tn{ c & T_p } = 0, \]
     \end{tnmath}
-    since the letters of $A_p$ are linearly independent. The letters of $T_p$
-    span $\End(K_p)$, so $c=0$. Hence
-$\spn\{w^{(p)}_{k,r}\}=K_p$, and the dual contraction on
-    $\beta$ gives $\spn\{v^{(p)}_{s,l}\}=K_p$. For $p\ne q$, the
-    crossed letters (\ref{eq:mpo_mix_normal_cross}) at $m=1$ are the
-    outer products $w^{(p)}_{k,r}(v^{(q)}_{s,l})^{\mathsf T}$, so their
-    span contains every matrix unit
-    $e_\alpha e_\beta^{\mathsf T}=E_{\alpha\beta}$ on $K_p\times K_q$.
-    Thus every matrix unit of $\End(K_0\oplus K_1)$ lies in
-    $\mathcal S_1$.
+    since the letters of $A_p$ are independent, so $c=0$, since those of $T_p$ span $\End(K_p)$. Hence the
+    $w^{(p)}_{k,r}$ and, dually, the $v^{(p)}_{s,l}$ span $K_p$. For $p\ne q$ the letters
+    (\ref{eq:mpo_mix_normal_cross}) at $m=1$ are $w^{(p)}_{k,r}(v^{(q)}_{s,l})^{\mathsf T}$.
 \end{proof}
 
 The source asserts one-site injectivity of the mixed operator for every

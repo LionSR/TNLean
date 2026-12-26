@@ -32,14 +32,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_invariants_range}
-    Invariance follows from $FTU_g=FT$.
-    If $x\in\mathcal V^G$ and $FTx=0$, injectivity of $F$ on
-    $\operatorname{im}T$ gives $Tx=0$, and $G$-injectivity gives
-    $x=0$. Conversely, for finite $G$, every
-    $y\in\operatorname{im}T$ is $Tx$ for an invariant vector $x$.
-    If $Fy=0$ and $FT$ is $G$-injective, then $x=0$, hence $y=0$.
-    For an invertible physical map, applying the same implication to its
-    inverse yields the reverse direction.
+    Invariance is $FTU_g=FT$. If $x\in\mathcal V^G$ and $FTx=0$, then $Tx=0$ and $x=0$. Conversely, for finite $G$
+    each $y\in\operatorname{im}T$ is $Tx$ with $x$ invariant; if $Fy=0$ and $FT$ is $G$-injective, then $x=0$ and
+    $y=0$. For invertible $F$ use also $F^{-1}$.
 \end{proof}
 
 \begin{lemma}[Physical isometries preserving G-isometry]%
@@ -58,13 +53,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_physical_map}
-    An isometry is injective, so $FT$ is $G$-injective.
-    For invariant $x,y$,
-    $\langle FTx,FTy\rangle=\langle Tx,Ty\rangle
-        =c\langle x,y\rangle$.
-    For a matrix isometry, the first equality follows from
-    $F^\dagger F=\Id$. The inverse of an invertible isometry is an
-    isometry, giving the converse.
+    For invariant $x,y$, $\langle FTx,FTy\rangle=\langle Tx,Ty\rangle=c\langle x,y\rangle$, so $FT$ is also
+    $G$-injective. For the converse use the inverse isometry.
 \end{proof}
 
 \begin{lemma}[Compatibility with virtual comparison]%

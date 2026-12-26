@@ -63,15 +63,13 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_moment_band_power,thm:al_moment_sqrt_budget}
-    Lemmas~\ref{thm:al_moment_band_power}
-    and~\ref{thm:al_moment_sqrt_budget} give, with $C_K$ as above,
+    By Lemmas~\ref{thm:al_moment_band_power} and~\ref{thm:al_moment_sqrt_budget}, for large $n$ and uniformly in
+    $W$ and $B$,
     \begin{align}
         Aa\sqrt B
          & \le AC_K\sqrt{2C_B}\,n^{-\delta}(\log n)^6
         \label{eq:al_moment_smallness}
     \end{align}
-    for all large $n$. Since $\delta>0$, the right-hand side of
-    (\ref{eq:al_moment_smallness}) tends to $0$ as $n\to\infty$, so it is at
-    most $c$ for all $n\ge N$, uniformly in $W$ and $B$.
+    which tends to $0$.
 \end{proof}
 

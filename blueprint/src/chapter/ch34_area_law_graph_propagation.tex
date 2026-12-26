@@ -44,15 +44,10 @@ The distance is that inside the domain: $a$ and $y$ are two steps apart in $\Z^2
         \label{eq:area_domain_site_budget}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:area_diamond_count,thm:area_diamond_budget}
-    A nearest-neighbor edge changes one coordinate by one. The sphere of
-    radius $d$ lies in the diamond of radius $d$, which has
-    $1+2d(d+1)\le2(d+1)^2$ sites. The remaining bounds are the diamond
-    support and multiplicity counts applied to the family of original
-    supports, with every term norm at most $J$; one support exists, so
-    $J\ge0$.
+    Edges change one coordinate by one. The sphere of radius $d$ lies in a diamond of $1+2d(d+1)\le2(d+1)^2$ sites, and the
+    diamond counts bound supports and multiplicity; $\|h_X\|\le J$.
 \end{proof}
 
 \begin{theorem}[Graph-distance propagation]
@@ -88,19 +83,12 @@ The distance is that inside the domain: $a$ and $y$ are two steps apart in $\Z^2
         \exp(2v_R\mu_RJe^{2\mu R}|t|-\mu n).
     \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:area_domain_graph_counts}
-    Instantiating Theorem~\cite[``Lieb--Robinson bound in graph distance'']{QICLean2026Blueprint} and
-    Theorem~\cite[``Exact vanishing at infinite distance'']{QICLean2026Blueprint} on the induced graph of
-    $\Lambda$ with an anchor family assigning $a$ to $X$, together with
-    the support diameter $R$, support size $v_R$, and site-norm bound
-    $b_0=\mu_RJ$ from Lemma~\ref{lem:area_domain_graph_counts},
-    establishes the commutator bounds and the explicit exponential
-    estimate. Combining these with
-    Theorem~\cite[``Localization onto graph balls'']{QICLean2026Blueprint} for the sphere-growth
-    bound $2(d+1)^2$ yields the localization estimate, where both sets of
-    constants depend only on $R$ and $J$; taking the larger of the two
-    prefactors and of the two velocities, together with the smaller of
-    the two decay rates, produces a common triple $(C,v,c)$.
+    Apply Theorems~\cite[``Lieb--Robinson bound in graph distance'']{QICLean2026Blueprint}
+    and~\cite[``Exact vanishing at infinite distance'']{QICLean2026Blueprint} on the induced graph of $\Lambda$, with
+    anchor $a\in X$, support diameter $R$, size $v_R$ and site bound $b_0=\mu_RJ$
+    (Lemma~\ref{lem:area_domain_graph_counts}), and
+    Theorem~\cite[``Localization onto graph balls'']{QICLean2026Blueprint} with sphere growth $2(d+1)^2$. Take the larger
+    prefactor and velocity and the smaller decay rate.
 \end{proof}

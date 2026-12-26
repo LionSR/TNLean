@@ -44,16 +44,12 @@ It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation}.
     $D_a$ has operator tensors of dimension $\sum_aD_a$.
 \end{lemma}
 \begin{proof}\leanok
-    Put the site tensors, and the coefficients in the closing matrix, on diagonal
-    blocks. On three sites, with the site
-    index of the tensors left out and with $Q=\sum_a c_aC_a$,
+    Put the site tensors, and the coefficients in the closing matrix, on diagonal blocks. On three sites, without
+    the site index and with $Q=\sum_a c_aC_a$,
     \begin{tnmath}
         \[ \sum_a c_a\,\tn[trace]{ Q_a & A_a & A_a & A_a } = \tn[trace]{ Q & B & B & B } . \]
     \end{tnmath}
-    Caps with only one nonzero block give the
-    matrices $C_a$ in
-    (\ref{eq:trace_chain_common_closing}). When the chain is nonempty, absorb the closing
-    matrix into the first site tensor.
+    Each $C_a$ has one nonzero block. In a nonempty chain, absorb $Q$ into the first tensor.
 \end{proof}
 
 \begin{lemma}[Exact local sum and scalar]
@@ -69,10 +65,8 @@ It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:operator_chain_from_all_cut_ranks}
-    At every cut, each designated pair contributes rank at most
-    $q^2$, and the scalar identity contributes at most one.
-    Subadditivity bounds the rank at all cuts, and the
-    operator-chain representation applies.
+    At every cut each designated pair has rank at most $q^2$ and the scalar at most one. Apply the operator-chain
+    representation.
 \end{proof}
 
 \begin{lemma}[Constructed heat approximants after the energy shift]
@@ -95,11 +89,8 @@ It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_cluster_label_mpo,thm:physical_cluster_all_cut_rank}
-    Apply the normalized cluster theorem at the lower energy
-    $\epsilon$ and multiply its tensors by
-    $e^{\beta\epsilon}$ through the closing matrix, which keeps the
-    ranks. Since $e^{-\beta(A-\epsilon I)}=e^{\beta\epsilon}e^{-\beta A}$,
-    this scalar cancels the normalization in the error bound.
+    Apply the normalized cluster theorem at the lower energy $\epsilon$ and put the factor $e^{\beta\epsilon}$ of
+    $e^{-\beta(A-\epsilon I)}=e^{\beta\epsilon}e^{-\beta A}$ into the closing matrix. It cancels the normalization.
 \end{proof}
 
 \begin{lemma}[Actual soft tensors at a specified cluster order]
@@ -120,11 +111,8 @@ It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:shifted_regional_heat_mpo,lem:trace_chain_linear_combination}
-    Expand $h_{m,t}$ as the finite heat sum with coefficients
-    $c_a$, approximate each heat operator at its time $a/t\leq m/t$,
-    and combine the tensors by diagonal blocks. The triangle inequality and
-    $\sum_a|c_a|\leq t2^{m+1}$ give the
-    bound.
+    Expand $h_{m,t}$ as the heat sum with $\sum_a|c_a|\leq t2^{m+1}$, approximate each term at its time
+    $a/t\leq m/t$, and combine the tensors by diagonal blocks.
 \end{proof}
 
 \begin{theorem}[A complete soft Hamiltonian at prescribed norm accuracy]
@@ -164,14 +152,9 @@ It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_mpo_cluster_order,lem:local_sum_scalar_mpo,lem:trace_chain_linear_combination}
-    The hypotheses give $m/t\leq1/3$. The strict inequality
-    $1/3<\log(3/2)$ gives $b<1$, and every required heat time
-    lies in $[0,1/3]$.
-    The logarithmic ceiling ensures
-    $W(e^{N^2b^\ell}-1)\leq\xi$. Apply the preceding
-    approximation to the terms in $I$,
-    represent the complementary local sum and $\epsilon I$ exactly
-    by the local-sum lemma, and add the tensors.
+    As the heat times lie in $[0,1/3]$ and $1/3<\log(3/2)$, $b<1$. As
+    $W(e^{N^2b^\ell}-1)\leq\xi$, use Lemma~\ref{thm:soft_mpo_cluster_order} for the regional term, and
+    Lemma~\ref{lem:local_sum_scalar_mpo} for the complementary sum with $\epsilon I$.
 \end{proof}
 
 For $0<\xi\leq W$, put $c=-\log b$ and
@@ -225,19 +208,12 @@ The source's choice $m=4$ is covered whenever $t\geq12$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_mpo_cluster_order,lem:local_sum_scalar_mpo,lem:trace_chain_linear_combination}
-    The hypothesis gives $t>0$ and $m/t<\log2/2$, so every heat time
-    $a/t$, $0\leq a\leq m$, satisfies $e^{a/t}\leq e^{\log2/2}=\sqrt2$,
-    and every heat-time base is at most $b$. Since $1<\sqrt2<3/2$,
-    $0<b<1$. The proof of Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy}
-    uses only these two facts about its base, and gives the tensors.
+    As $e^{a/t}\leq e^{\log2/2}=\sqrt2$ for $a\leq m$, every heat-time base is at most $b$, and $0<b<1$. The proof
+    of Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy} uses only this.
 
-    For the bond, write $x=\xi/W\in(0,1]$. Then
-    $\log(1+x)\geq1-(1+x)^{-1}=x/(1+x)\geq x/2$, hence
-    $\log\max\{1,N^2\}-\log\log(1+x)\leq\log E$ and $E\geq1$.
-    Monotonicity of the ceiling and $\lceil y\rceil<y+1$ for $y\geq0$
-    give $\ell\leq1+\log E/c$. As $q\geq1$,
-    $q^\ell\leq q^{1+\log E/c}=qE^{\log q/c}$, which
-    gives~(\ref{eq:soft_interval_source_range_bond}).
+    For the bond put $x=\xi/W\in(0,1]$. As $\log(1+x)\geq x/(1+x)\geq x/2$,
+    $\log\max\{1,N^2\}-\log\log(1+x)\leq\log E$ and $E\geq1$. So $\ell\leq1+\log E/c$ and
+    $q^\ell\leq q^{1+\log E/c}=qE^{\log q/c}$.
 \end{proof}
 
 For fixed $q$, the bound~(\ref{eq:soft_interval_source_range_bond}) is
@@ -284,23 +260,17 @@ see~\cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_hamiltonian_mpo_source_range}
-    Write $x=m/t\in(0,\log2/2)$. From $1-x\leq e^{-x}$ we get
-    $e^x-1\leq xe^x\leq\sqrt2\,x$, so every heat-time base
-    $2(e^{a/t}-1)$, $0\leq a\leq m$, is at most $2\sqrt2\,m/t$. It is also at most
-    $2(\sqrt2-1)$, so it is at most $b$, and $0<b\leq2(\sqrt2-1)<1$. The
-    tensors come from the construction of
-    Lemma~\ref{thm:soft_hamiltonian_mpo_source_range} at the base $b$.
+    For $x=m/t\in(0,\log2/2)$, $e^x-1\leq xe^x\leq\sqrt2\,x$, so the heat-time bases $2(e^{a/t}-1)$,
+    $0\leq a\leq m$, are at most $2\sqrt2\,m/t$ and at most $2(\sqrt2-1)<1$. Construct the tensors as in
+    Lemma~\ref{thm:soft_hamiltonian_mpo_source_range}.
 
-    For the bond, $t>2m/\log2\geq1$ gives $\xi\leq t2^{m+1}=W$, so
-    $\ell\leq1+\log E/c$ with $E=E_0s$, $s=t/(2\sqrt2\,m)$ and $c=-\log b$.
-    Since $b\leq2(\sqrt2-1)$ and $b\leq s^{-1}$, we have $c\geq c_0$ and
-    $c\geq\log s$. As $E_0\geq1$,
+    As $t>2m/\log2\geq1$, $\xi\leq t2^{m+1}=W$, so $\ell\leq1+\log E/c$ with $E=E_0s$, $s=t/(2\sqrt2\,m)$ and
+    $c=-\log b$. As $b\leq2(\sqrt2-1)$ and $b\leq s^{-1}$, $c\geq c_0$ and $c\geq\log s$. As $E_0\geq1$,
     \begin{align}
         \frac{\log E}{c}=\frac{\log E_0}{c}+\frac{\log s}{c}
         \leq\frac{\log E_0}{c_0}+1,
     \end{align}
-    so $\ell\leq2+\log E_0/c_0$ and
-    $q^\ell\leq q^2E_0^{\log q/c_0}$.
+    so $\ell\leq2+\log E_0/c_0$ and $q^\ell\leq q^2E_0^{\log q/c_0}$.
 \end{proof}
 
 \begin{lemma}[Efficient soft truncation for every accuracy]

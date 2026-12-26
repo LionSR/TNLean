@@ -22,24 +22,19 @@ $\partial R$); compare \cite[Theorem~5.4]{Schuch2010PEPS}.
     flat on both $R$ and $S$.
 \end{lemma}
 \begin{proof}\leanok
-    Restriction is immediate from Definition~\ref{def:peps_multigraph_virtual_constraints}. The two regions meet in
-    $b$ only:
+    Flatness restricts by Definition~\ref{def:peps_multigraph_virtual_constraints}. The regions meet in $b$
+    only:
     \begin{tnmath}
         \[ \graph{ R : region, blue, label=left \on (0,0)..(2,1) \\ S : region, orange, label=right \on (2,0)..(4,1) \\ : dot, gray \at (0,0), (0,1), (1,1), (3,0), (4,0), (4,1) \\ b : dot, red, label=below \at (2,.5) \\ \wire (0,0), (0,1), (1,1), (2,.5), (0,0) \\ \wire (2,.5), (3,0), (4,0), (4,1), (2,.5) \\ \wire (-.7,0), (0,0) \\ \wire (4,1), (4.7,1) } \]
     \end{tnmath}
-    Conversely, for
-    flatness potentials $k_R,k_S$ on $R,S$, setting
-    $t=k_S(b)^{-1}k_R(b)$ and replacing $k_S(v)$ by $k_S(v)t$ makes the
-    potentials agree at $b$, and every internal edge $e$ of $S$ satisfies
+    For flatness potentials $k_R,k_S$ put $t=k_S(b)^{-1}k_R(b)$. Then $k_St$ agrees with $k_R$ at $b$, and
     \begin{align*}
         (k_S(s(e))t)^{-1}\alpha(e,0)
          & =t^{-1}k_S(s(e))^{-1}\alpha(e,0)
         =t^{-1}k_S(t(e))^{-1}\alpha(e,1)
-        =(k_S(t(e))t)^{-1}\alpha(e,1).
+        =(k_S(t(e))t)^{-1}\alpha(e,1)
     \end{align*}
-    Since no edge joins $R\setminus S$ to $S\setminus R$, every internal edge
-    of $R\cup S$ lies in $R$ or $S$, so the glued potential is flat on
-    $R\cup S$.
+    for internal edges of $S$. Every internal edge of $R\cup S$ lies in $R$ or $S$.
 \end{proof}
 
 \begin{lemma}[Product of virtual constraint and placed regional range projectors]%
@@ -59,15 +54,10 @@ $\partial R$); compare \cite[Theorem~5.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_multigraph_virtual_constraints_commute,thm:peps_regular_flat_union,lem:peps_multigraph_canonical_range,thm:peps_projection_range_unique}
-    By Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute}, $Q_R$,
-    $Q_S$, and $Q_RQ_S$ are orthogonal projectors, and $Q_RQ_Sx=x$ holds if
-    and only if $Q_Rx=x$ and $Q_Sx=x$. Combining the vertex-invariance,
-    internal-edge-invariance, and flatness characterizations with
-    Lemma~\ref{thm:peps_regular_flat_union} identifies this joint fixed space
-    with the fixed space of $Q_{R\cup S}$, giving $Q_RQ_S=Q_{R\cup S}$ by
-    Lemma~\ref{thm:peps_projection_range_unique}. Reindexing along the global
-    endpoint-to-site bijection via Lemma~\ref{lem:peps_multigraph_canonical_range}
-    yields (\ref{eq:peps_regular_projector_mul_union}).
+    By Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute}, $Q_RQ_S$ projects onto the vectors fixed
+    by $Q_R$ and $Q_S$. By Lemma~\ref{thm:peps_regular_flat_union} these are the vectors fixed by $Q_{R\cup S}$;
+    apply Lemma~\ref{thm:peps_projection_range_unique} and reindex by
+    Lemma~\ref{lem:peps_multigraph_canonical_range}.
 \end{proof}
 
 \begin{lemma}[Intersection of regular multigraph regional ranges]%

@@ -56,34 +56,17 @@
     width or spectral cutoff.
 \end{lemma}
 \begin{proof}\leanok
-    Retain all physical ground data and both residual estimates of
-    Lemma~\ref{lem:alvv_five_soft_residuals}.
-    The normalized soft ground vector belongs to
-    $E_G(\mu+\eta)$. Its reverse residual and $H-EI\geq0$ give
-    $E-\mu\leq\rho_G$, by the attained-energy estimate in
-    \cite[``Attained energies from restricted residuals'']{QICLean2026Blueprint}.
-    The order $G\leq H$ and the constructed original ground vector
-    already give $\mu\leq E$.
+    The soft ground vector lies in $E_G(\mu+\eta)$, so the reverse residual and $H-EI\geq0$ give $E-\mu\leq\rho_G$
+    \cite[``Attained energies from restricted residuals'']{QICLean2026Blueprint}, and $G\le H$ gives
+    $\mu\leq E$. Apply \cite[``Spectral comparison with a derived ground-energy shift'']{QICLean2026Blueprint}
+    with the lower endpoints $E-h$ and $\mu-h$, for which both counts are $k$.
 
-    Apply the finite-window perturbation estimate from
-    \cite[``Spectral comparison with a derived ground-energy shift'']{QICLean2026Blueprint}.
-    The original and soft lower endpoints are $E-h$ and $\mu-h$,
-    so both counts equal $k$. The forward target cutoff exceeds its
-    source cutoff by at least $w$ because $E-\mu\leq\rho_G$.
-    The reverse target cutoff has the same separation because
-    $\mu\leq E$. Neither direction assumes an intervening spectral gap.
-
-    Put $F_j=p_jI+h_{m,t}(A_j-p_jI)$. The original five-region
-    decomposition and cancellation of common energy shifts give
+    As $p_jI\leq e_jI\le A_j$ and $0\le h_i\leq I$, Lemma~\ref{lem:regional_soft_hermitian_mpo} applies to
     \begin{align}
         G=\sum_i h_i-\Bigl(\sum_j e_j\Bigr)I
-        +\sum_{j\in S}(F_j-A_j).
+        +\sum_{j\in S}(F_j-A_j),
     \end{align}
-    The lower bounds $p_j\leq e_j$ and $A_j-e_jI\geq0$ give
-    $p_jI\leq A_j$. Positivity and $h_i\leq I$ give Hermiticity and
-    $\|h_i\|\leq1$. Apply
-    Lemma~\ref{lem:regional_soft_hermitian_mpo} to exactly the displayed
-    matrix, with scalar shift $-\sum_j e_j$.
+    where $F_j=p_jI+h_{m,t}(A_j-p_jI)$.
 \end{proof}
 
 This corrects \cite[lines 1373--1392]{Arad2016RigorousRG}, whose printed cluster estimate
@@ -125,16 +108,10 @@ is false \cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:five_region_original_bond_bounds}
-    Positivity of each $A_j$ and the normalized attaining vector give
-    $e_j\ge0$. Each softened centered summand lies between $-10I$
-    and $t(1+\log m)I$. The unchanged centered windows are nonnegative
-    and at most $2\ell I$ each. Finally $0\le Y\le4I$. Consequently,
+    Each softened centered term lies between $-10I$ and $t(1+\log m)I$, as $e_j\ge0$; the two windows lie
+    between $0$ and $2\ell I$ each, and $0\le Y\le4I$. So
     \begin{align}
-        -30I\le G\le\bigl(3t(1+\log m)+4\ell+4\bigr)I.
+        -30I\le G\le\bigl(3t(1+\log m)+4\ell+4\bigr)I
     \end{align}
-    For a self-adjoint operator between scalar bounds, its norm is at
-    most the larger absolute endpoint. Bounding that maximum by
-    $30+3t(1+\log m)+4\ell+4$ proves
-    (\ref{eq:alvv_five_soft_norm}). The regional minimum certificates
-    used in the two bounds are the same supplied certificates.
+    and $\|G\|\le30+3t(1+\log m)+4\ell+4$.
 \end{proof}

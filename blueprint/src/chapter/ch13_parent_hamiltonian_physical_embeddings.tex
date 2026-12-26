@@ -22,11 +22,9 @@
     $\tau$. If $h\ge0$, then
     $(\sum_i h_i)\psi=0$ precisely when every $hR_{i,\tau}\psi=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Extending $h$ by the identity applies it independently to each outside
-    coefficient section. A sum of positive operators kills a vector precisely
-    when every summand kills it.
+\begin{proof}\leanok
+    Extended by the identity, $h$ acts on each outside section. A sum of positive operators annihilates
+    only what each does.
 \end{proof}
 
 \begin{lemma}[Restriction of an interaction inside an interval]
@@ -77,11 +75,9 @@
     labels is zero. The same assertion holds for a sum of two local subspaces
     embedded from alphabets on each of which the label is constant.
 \end{lemma}
-\begin{proof}
-    \leanok
-    A word in the image of either alphabet has constant label. A word with
-    two different labels is outside that image, where extension by zero
-    has zero coefficient. Addition preserves these zero equations.
+\begin{proof}\leanok
+    Words in the image of either alphabet have constant label, and extension by zero vanishes outside
+    the image.
 \end{proof}
 
 \begin{lemma}[Sector labels in a periodic projector kernel]
@@ -98,22 +94,13 @@
     every site. Equivalently, a word with two different labels has zero
     coefficient in every kernel vector.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Let $\psi$ be in the kernel. Positivity and
-    Lemma~\ref{lem:periodic_interaction_sections} give
-    $R_{i,\tau}\psi\in S$ for every site $i$ and outside word $\tau$.
-    Suppose $\psi(\sigma)\ne0$, and let $\tau$ be the outside part of
-    $\sigma$ for the window beginning at $i$. That window is
-    $\sigma_i\cdots\sigma_{i+R-1}$ and
+\begin{proof}\leanok
+    For a kernel vector $\psi$ Lemma~\ref{lem:periodic_interaction_sections} gives $R_{i,\tau}\psi\in S$. With
+    $\tau$ the letters of $\sigma$ outside the window at $i$,
     \begin{align}
         \psi(\sigma) & =(R_{i,\tau}\psi)(\sigma_i,\ldots,\sigma_{i+R-1}).
     \end{align}
-    If $\mathrm{label}(\sigma_i)\ne\mathrm{label}(\sigma_{i+1})$, the
-    hypothesis on $S$ makes the right side zero. Hence
-    $\mathrm{label}(\sigma_i)=\mathrm{label}(\sigma_{i+1})$ for every $i$,
-    and induction around the cycle gives
-    $\mathrm{label}(\sigma_i)=\mathrm{label}(\sigma_0)$.
+    This vanishes if $\sigma_i$ and $\sigma_{i+1}$ have different labels, for any $i$.
 \end{proof}
 
 \begin{lemma}[No mixed physical sectors in the periodic kernel]
@@ -130,11 +117,9 @@
     alphabet of $a+b$ letters into its first $a$ and last $b$ letters:
     every word using letters from both parts has zero coefficient.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two embedded spaces each vanish on words with different labels,
-    so their sum does also. Apply the periodic projector-kernel statement
-    to this sum of embedded spaces.
+\begin{proof}\leanok
+    Both embedded spaces vanish on words with different labels. Apply
+    Lemma~\ref{lem:physical_sector_projector_kernel_support} to their sum.
 \end{proof}
 
 \begin{lemma}[Exact decomposition into physical sectors]
@@ -152,19 +137,14 @@
     the periodic complementary projector of two embedded local spaces
     whenever $M\ge R\ge2$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two word images are disjoint because the chain is nonempty.
-    For a word $\sigma=e\circ\rho$ in the first image,
+\begin{proof}\leanok
+    For a word $\sigma=e\circ\rho$ in the first image
     \begin{align}
         (E_M\psi_a)(\sigma) & =\psi_a(\rho)=\psi(\sigma),
                             & (F_M\psi_b)(\sigma)         & =0,
     \end{align}
-    and the second image is analogous. A word $\sigma$ in neither image
-    uses both alphabets, so
-    $\psi(\sigma)=(E_M\psi_a)(\sigma)=(F_M\psi_b)(\sigma)=0$.
-    Lemma~\ref{lem:two_physical_sector_projector_kernel} supplies precisely
-    this mixed-coefficient vanishing for kernel vectors.
+    and the second is analogous. On other words $\psi$ vanishes, for kernel vectors by
+    Lemma~\ref{lem:two_physical_sector_projector_kernel}.
 \end{proof}
 
 \section{Component Hamiltonians of disjoint physical sectors}
@@ -185,11 +165,9 @@ be the periodic sums of the complementary projections of these spaces.
     disjoint one-letter alphabets have disjoint ranges, and
     $\langle E_m v,F_m w\rangle=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    In the coefficient sum defining the inner product, at least one
-    coefficient vanishes at every coordinate. An embedded word in both
-    ranges would have its first letter in both one-letter images.
+\begin{proof}\leanok
+    At every coordinate one of the two coefficients vanishes, since the first letter of an embedded word
+    determines its alphabet.
 \end{proof}
 
 \begin{lemma}[The local projector restricts to its sector]
@@ -205,12 +183,9 @@ be the periodic sums of the complementary projections of these spaces.
     Interchanging the two alphabets gives the analogous identity on the
     second sector.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The candidate projection $E_R P_Sv$ belongs to $U$. Its residual is
-    orthogonal to $E_R S$ by isometry and to $F_R T$ by sector orthogonality.
-    Uniqueness of orthogonal projection gives $P_U E_Rv=E_RP_Sv$.
-    Subtract from $E_Rv$ to obtain the complementary projection identity.
+\begin{proof}\leanok
+    Here $E_RP_Sv\in U$, and $E_R(v-P_Sv)$ is orthogonal to $E_RS$ by isometry and to $F_RT$ by sector
+    orthogonality. So $P_UE_Rv=E_RP_Sv$.
 \end{proof}
 
 \begin{lemma}[The periodic sum restricts to its component]
@@ -227,14 +202,10 @@ be the periodic sums of the complementary projections of these spaces.
     The second-sector assertions follow by interchanging the embeddings
     and local spaces.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Splitting a cyclic window and its complement commutes with sitewise
-    physical embedding. The local complementary projection intertwines
-    with $E_R$, and its extension by the identity intertwines with the
-    corresponding outside embedding. Conjugate by the cyclic coordinate
-    changes and sum over all starting sites. Injectivity of the physical
-    isometry gives the zero equation in both directions.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:physical_sector_parent_projection_transport} each local projection intertwines, as
+    splitting off a cyclic window commutes with sitewise embedding. Sum over the starting sites; $E_M$ is
+    injective.
 \end{proof}
 
 \begin{lemma}[Exact component kernel condition for a sector sum]
@@ -248,12 +219,9 @@ be the periodic sums of the complementary projections of these spaces.
         \quad\Longleftrightarrow\quad H_Sv=0\ \text{and}\ H_Tw=0.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The sum acts as $E_MH_Sv+F_MH_Tw$. Its two terms are orthogonal.
-    If their sum vanishes, taking the inner product with the first term
-    shows that term vanishes; the second then vanishes also. Injectivity
-    gives the two component equations. The converse follows by linearity.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:physical_sector_periodic_hamiltonian_transport} the sum acts as $E_MH_Sv+F_MH_Tw$, with
+    orthogonal terms and injective $E_M$ and $F_M$.
 \end{proof}
 
 \begin{lemma}[Full kernel decomposition for a split physical alphabet]

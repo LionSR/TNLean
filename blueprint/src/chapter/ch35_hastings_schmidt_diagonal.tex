@@ -84,10 +84,8 @@ Lemma~1.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_schmidt_diagonal_operator,thm:hastings_schmidt_diagonal_norm}
-    Set $B_R=1\otimes\sum_\alpha O(\alpha)\,|\psi_R(\alpha)\rangle\langle\psi_R(\alpha)|$.
-    Read $\psi_L$ and $\psi_R$ as the isometries that send the $\alpha$-th
-    basis vector to $\psi_L(\alpha)$ and to $\psi_R(\alpha)$, and $a$ and $O$ as
-    the diagonal matrices of $a_\alpha$ and $O(\alpha)$. By orthonormality,
+    Put $B_R=1\otimes\sum_\alpha O(\alpha)\,|\psi_R(\alpha)\rangle\langle\psi_R(\alpha)|$. With the isometries
+    $\psi_L$, $\psi_R$ of the Schmidt vectors and the diagonal matrices $a$ and $O$,
     \begin{tnmath}
         \[ B_L\Omega
             = \tn[upward]{ B_L & & & \\ \psi_L & & \psi_R & \\ \llcorner & a & - & \lrcorner }
@@ -95,10 +93,8 @@ Lemma~1.
             = \tn[upward]{ & & B_R & \\ \psi_L & & \psi_R & \\ \llcorner & a & - & \lrcorner }
             = B_R\Omega , \]
     \end{tnmath}
-    with $\|B_L\|\le1$ and $\|B_R\|\le1$ by
-    Lemma~\ref{thm:hastings_schmidt_diagonal_norm}.
-    Disjoint supports give $[O_B,A]=[O_R,B_L]=[B_R,O_L]=[O_L,O_R]=0$, so
-    Lemma~\ref{thm:hastings_schmidt_diagonal_operator} applies.
+    and $\|B_L\|,\|B_R\|\le1$ by Lemma~\ref{thm:hastings_schmidt_diagonal_norm}. As disjoint supports give
+    $[O_B,A]=[O_R,B_L]=[B_R,O_L]=[O_L,O_R]=0$, Lemma~\ref{thm:hastings_schmidt_diagonal_operator} applies.
 \end{proof}
 
 \begin{lemma}[The correlation lemma]

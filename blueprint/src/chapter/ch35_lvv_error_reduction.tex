@@ -46,16 +46,13 @@ in~\cite{gap:lvv13_error_reduction_witness_norm}.
         \label{eq:lvv_error_reduction_cut_matrix}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $A\otimes B$ sends a coefficient matrix $M$ to $AMB^{\mathsf T}$,
+\begin{proof}\leanok
+    As $A\otimes B$ sends a coefficient matrix $M$ to $AMB^{\mathsf T}$,
     \begin{tnmath}
         \[ K\psi = \sum_{j\in J}\tn{ A_j & & B_j & \\ \psi & & & } \]
     \end{tnmath}
-    is (\ref{eq:lvv_error_reduction_cut_matrix}). Its columns are linear combinations
-    of $A_j$ applied to columns of $M_i(\psi)$, which belong to
-    $\operatorname{Span}(S)$. The map $(j,s)\mapsto A_js$ on $J\times S$ gives the
-    cardinality.
+    is (\ref{eq:lvv_error_reduction_cut_matrix}). Its columns combine the $A_j$ applied to columns of $M_i(\psi)$, which lie
+    in $\operatorname{Span}(S)$.
 \end{proof}
 
 \begin{lemma}[Size, bonds and viability after error reduction]
@@ -127,16 +124,11 @@ in~\cite{gap:lvv13_error_reduction_witness_norm}.
     $j\in J$ and $t\in S$, has MPS bond bound $\max(1,b')$, then $S'$ is
     $(i,|J|s,b',\delta+4\eta)$-viable.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_error_reduction_support,lem:lvv_overlap_perturbation}
-    Put $x=A_0v$ and $y=Kv$. The operator bound gives $\|y-x\|\le\eta$,
-    so $\|y\|\ge c-\eta>0$. Applying
-    (\ref{eq:lvv_overlap_perturbation}) and dividing by $\|y\|$ gives the
-    witness $Kv/\|Kv\|$. Its support follows from
-    Lemma~\ref{lem:lvv_error_reduction_support}. In the Hermitian case,
-    $|\langle v,\Gamma\rangle|=|\langle A_0v,\Gamma\rangle|
-        \le\|A_0v\|$, so one may take $c=1/2$.
+    For $x=A_0v$ and $y=Kv$, $\|y-x\|\le\eta$, so $\|y\|\ge c-\eta>0$. By (\ref{eq:lvv_overlap_perturbation}), divided by
+    $\|y\|$, $y/\|y\|$ is a witness, supported by Lemma~\ref{lem:lvv_error_reduction_support}. In the Hermitian case
+    $|\langle v,\Gamma\rangle|=|\langle A_0v,\Gamma\rangle|\le\|A_0v\|$, so take $c=1/2$.
 \end{proof}
 
 \begin{lemma}[Bond growth under a chain operator]
@@ -155,17 +147,13 @@ in~\cite{gap:lvv13_error_reduction_witness_norm}.
     $\max(1,b)$ therefore has effective output bound
     $\max(1,D\max(1,b))$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Factor the input coefficient matrix through its Schmidt-rank space
-    and expand the operator into a minimal sum of product operators.
-    The output coefficient matrix factors through the product of the two
-    index spaces, on the first $i$ sites
+\begin{proof}\leanok
+    Expand the operator into a minimal sum of products: at every cut the ranks at most multiply, and the cut ranks characterize open
+    MPS. On the first $i$ sites
     \begin{tnmath}
         \[ \tn[left=none, right=none, up={1,2,i}]{ K_1 & K_2 & \cdots & K_i \\ M_1 & M_2 & \cdots & M_i \\ : cut \on (2.5,.4)..(2.5,2.6) } \]
     \end{tnmath}
-    with a bond of dimension at most $D\max(1,b)$. Apply the
-    characterization of open MPS by the ranks of all internal cuts.
+    has bond at most $D\max(1,b)$.
 \end{proof}
 
 \begin{lemma}[Error reduction with a positive ground amplitude]
@@ -184,16 +172,10 @@ in~\cite{gap:lvv13_error_reduction_witness_norm}.
     $(i,|J|s,D\max(1,b),4\eta/c)$-viable. For $c=1$ the resulting
     viability parameter is $4\eta$ when $\eta<1/2$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:lvv_error_reduction_support,lem:lvv_filter_witness,lem:lvv_operator_bond_growth}
-    For a half-viable unit witness $v$, put
-    $A_0=c|\Gamma\rangle\langle\Gamma|$. Then
-    $\|A_0v\|\ge c/2$ and
-    $|\langle\Gamma,A_0v\rangle|=\|A_0v\|$.
-    Apply Lemma~\ref{lem:lvv_filter_witness} with lower norm bound
-    $c/2$ and zero initial error.
-    Lemma~\ref{lem:lvv_error_reduction_support} gives at most $|J|s$ members,
-    and Lemma~\ref{lem:lvv_operator_bond_growth} gives each member effective
-    MPS bond bound $\max(1,D\max(1,b))$.
+    For $A_0=c|\Gamma\rangle\langle\Gamma|$ a half-viable unit witness $v$ has
+    $|\langle\Gamma,A_0v\rangle|=\|A_0v\|\ge c/2$. Apply Lemma~\ref{lem:lvv_filter_witness} with norm bound $c/2$ and zero
+    initial error. For cardinality and bonds see Lemmas~\ref{lem:lvv_error_reduction_support}
+    and~\ref{lem:lvv_operator_bond_growth}.
 \end{proof}

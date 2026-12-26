@@ -29,10 +29,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At each party the relabelling applies the permutation matrix of a
-    bijection of basis configurations, which has norm at most one, and it
-    prepares no source. Exchanging $A$ and $B$ permutes the configurations
-    of the registers of each party, which gives~(\ref{eq:peps_register_block_exchange}).
+    The relabelling applies at each party a permutation matrix, a contraction that prepares no source. Exchanging
+    $A$ and $B$ is of this form.
 \end{proof}
 
 \begin{definition}[The sources of a composition]
@@ -79,7 +77,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_register_exchange}
-    Induct on $F$, commuting later source preparations past earlier operations $A:\mathcal H\to\mathcal H'$ via $P_{S,\mathcal H'}\circ A=(\operatorname{id}_{\mathcal H_S}\otimes A)\circ P_{S,\mathcal H}$ and using Lemma~\ref{thm:peps_register_exchange} to move untouched spectator registers past newly prepared source registers.
+    Induct on $F$. Move preparations past earlier operations by
+    $P_{S,\mathcal H'}\circ A=(\operatorname{id}_{\mathcal H_S}\otimes A)\circ P_{S,\mathcal H}$, and spectators
+    past sources by Lemma~\ref{thm:peps_register_exchange}.
 \end{proof}
 
 For three parties $p,q,r$ and the sources $\eta_1$ on $(p,q)$ and $\eta_2$ on $(q,r)$, with one local map per party
@@ -129,7 +129,8 @@ where the lower row is $P_{S,\mathcal H_{\rm in}}$ and the upper row is $B$.
 
 \begin{proof}\leanok
     \uses{thm:peps_register_exchange,thm:peps_source_preparation}
-    Identities and composition give reflexivity and transitivity; tensoring with $\operatorname{id}_{\mathcal H_s}$ via Lemma~\ref{thm:peps_source_preparation} gives $(s,G)\to(s,S)$ from $G\to S$; and (\ref{eq:peps_register_block_exchange}) swaps the two registers of $\operatorname{rev}(s)$ or the register blocks of $t$ and $s$.
+    Compose; tensor with $\operatorname{id}_{\mathcal H_s}$ (Lemma~\ref{thm:peps_source_preparation}); swap the
+    registers of $\operatorname{rev}(s)$, or the blocks of $t$ and $s$, by (\ref{eq:peps_register_block_exchange}).
 \end{proof}
 
 \begin{lemma}[One source for each participating pair]
@@ -156,5 +157,7 @@ where the lower row is $P_{S,\mathcal H_{\rm in}}$ and the upper row is $B$.
 
 \begin{proof}\leanok
     \uses{thm:peps_source_preparation,thm:peps_source_expansion_operations,thm:peps_register_exchange}
-    By Lemma~\ref{thm:peps_source_expansion_operations}, sources sharing an unordered pair $\{p,q\}$ can be made adjacent with matching orientation $(p,q)$ and combined via the unitary $(U\otimes V)\otimes(U'\otimes V')\to(U\otimes U')\otimes(V\otimes V')$ (which preserves unit norm and is inverted by Lemma~\ref{thm:peps_register_exchange}), yielding (\ref{eq:peps_grouped_preparation}); composing with (\ref{eq:peps_prepared_composition}) completes the proof.
+    By Lemma~\ref{thm:peps_source_expansion_operations} make the sources on $\{p,q\}$ adjacent, oriented $(p,q)$,
+    and combine them by $(U\otimes V)\otimes(U'\otimes V')\to(U\otimes U')\otimes(V\otimes V')$, inverted by
+    Lemma~\ref{thm:peps_register_exchange}. Compose with (\ref{eq:peps_prepared_composition}).
 \end{proof}

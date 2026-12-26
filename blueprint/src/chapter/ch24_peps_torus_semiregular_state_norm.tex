@@ -36,15 +36,12 @@
     The state is that of \cite[Section~7]{Schuch2010PEPS}, with unnormalized virtual bonds.
 \end{lemma}
 \begin{proof}\leanok
-    The regular averaging projector is self-adjoint and idempotent,
-    so its site Gram kernel has factor one.
-    In the regular torus Gram contraction with trivial closures, every
-    group element is a simultaneous closure intertwiner: on a bond with head $h$ and tail $t$, the labels $q_v$ of the site Gram kernels give
+    The averaging projector is self-adjoint and idempotent, so its site Gram kernel has factor one. With $q_v$ the label
+    of the kernel at $v$, a bond with head $h$ and tail $t$ gives
     \begin{tnmath}
         \[ \tn[trace]{ L(q_h) & L(q_t^{-1}) } = |G|\,\delta_{q_h,q_t}\,, \]
     \end{tnmath}
-    and with $2N$ bonds the overlap $|G|^{-N}|G|^{2N}|G|$ is
-    therefore $|G|^N|G|$. The group order is positive, proving nonvanishing.
+    so all labels agree, and the overlap is $|G|^{-N}|G|^{2N}|G|>0$.
 \end{proof}
 
 \begin{lemma}[Normalization under the physical state isometry]%
@@ -67,7 +64,7 @@
     Both conclusions concern finite tori with positive periods.
 \end{lemma}
 \begin{proof}\leanok
-    The map and the regrouping of physical coordinates preserve
- overlaps, so the norm is that of the regular state, which is positive. For the weighted block construction,
- use the ambient physical state isometry.
+    The map and the regrouping preserve overlaps, so the norm is that of
+    Lemma~\ref{thm:peps_regular_averaging_torus_norm}. For the block state use
+    Lemma~\ref{thm:peps_torus_semiregular_isometric_extension}.
 \end{proof}

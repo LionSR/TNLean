@@ -62,19 +62,15 @@ kernel $f(t)=O(e^{-c|t|^\alpha})$ gives
     and each $k_i$ acts on the connected component of $a_i$.
 \end{theorem}
 \begin{proof}\leanok
-    Since the filter multiplier $\chi(E-E_0)$ in~(\ref{eq:al_filtered_constraint})
-    vanishes for $|E-E_0|\ge\Delta$ and equals $1$ at $E=E_0$, we have
-    $M_i\Omega=0$, $\sum_iM_i=H-E_0I$, and $\|M_i\|\le c_*$. Because
-    $M_i\le|M_i|$ and $\ker M_i\subseteq\ker|M_i|$,~(\ref{eq:al_positive_replacement_gap})
-    follows. Integrating the localization bound of
-    Theorem~\cite[``Localization onto graph balls'']{QICLean2026Blueprint} against $|f(t)|$ (split at
-    $|t|\asymp l$) and applying
-    $\||A|-|B|\|\le((\|A\|+\|B\|)\|A-B\|)^{1/2}$ with
-    $E_{i,l}(|E_{i,l}M_i|)=|E_{i,l}M_i|$ (Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint})
-    yields~(\ref{eq:al_positive_replacement_tail}). By
-    Theorem~\cite[``Exact locality on interaction-closed regions'']{QICLean2026Blueprint}, $e^{itH}h_ie^{-itH}$ commutes with all
-    operators outside the connected component of $a_i$, hence so do $M_i$ and
-    $k_i$.
+    The multiplier $\chi(E-E_0)$ in~(\ref{eq:al_filtered_constraint}) vanishes for $|E-E_0|\ge\Delta$ and is $1$ at
+    $E_0$, so $M_i\Omega=0$, $\sum_iM_i=H-E_0I$, and $\|M_i\|\le c_*$. With $M_i\le|M_i|$ and
+    $\ker M_i\subseteq\ker|M_i|$ this is~(\ref{eq:al_positive_replacement_gap}).
+    For~(\ref{eq:al_positive_replacement_tail}) integrate the bound of
+    Theorem~\cite[``Localization onto graph balls'']{QICLean2026Blueprint} against $|f(t)|$, split at $|t|\asymp l$, and use
+    $\||A|-|B|\|\le((\|A\|+\|B\|)\|A-B\|)^{1/2}$ and $E_{i,l}(|E_{i,l}M_i|)=|E_{i,l}M_i|$
+    (Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint}). By
+    Theorem~\cite[``Exact locality on interaction-closed regions'']{QICLean2026Blueprint}, $e^{itH}h_ie^{-itH}$, hence $M_i$
+    and $k_i$, commute with the operators outside the component of $a_i$.
 \end{proof}
 
 \begin{lemma}[Square roots and local channels]
@@ -100,15 +96,12 @@ kernel $f(t)=O(e^{-c|t|^\alpha})$ gives
     (Lemma~\ref{thm:al_root_channel_commutant}).
 \end{lemma}
 \begin{proof}\leanok
-    The bound $\|U^{1/2}-V^{1/2}\|\le\|U-V\|^{1/2}$ and~(\ref{eq:al_positive_replacement_tail})
-    yield~(\ref{eq:al_root_tail}). Since $v\mapsto Gv\oplus Kv$ is an isometry,
-    $\mathcal E(B)$ (and $\mathcal E\otimes\mathrm{id}$) is a compression of
-    $B\oplus B$, while $ABA-A'BA'=(A-A')BA+A'B(A-A')$ bounds
+    Use $\|U^{1/2}-V^{1/2}\|\le\|U-V\|^{1/2}$ and~(\ref{eq:al_positive_replacement_tail})
+    for~(\ref{eq:al_root_tail}). As $v\mapsto Gv\oplus Kv$ is an isometry, $\mathcal E(B)$ is a compression of
+    $B\oplus B$, also after $\otimes\mathrm{id}$, and $ABA-A'BA'=(A-A')BA+A'B(A-A')$ bounds
     $(\mathcal E_i-\mathcal E_{i,l})\otimes\mathrm{id}$. By
-    Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint}, $G_{i,l}$ and $K_{i,l}$ act on
-    $N_l(a_i)$, so any $B$ commuting with $A$ (or $A\otimes I$) for all $A$ on
-    $N_l(a_i)$ commutes with both Kraus operators and is fixed by
-    $G_{i,l}^2+K_{i,l}^2=I$.
+    Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint}, $G_{i,l}$ and $K_{i,l}$ act
+    on $N_l(a_i)$, so they commute with $B$ in the last claim, and $G_{i,l}^2+K_{i,l}^2=I$.
 \end{proof}
 
 \section{Truncation near a finite set}
@@ -178,20 +171,16 @@ at most $\mu$ labels share any anchor.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:al_truncation_error},
-    $\|\widetilde H-H_F\|\le C'C_0n^2e^{-(c/2)\sqrt{r_0}}\le C'C_0n^{2-(c/2)\sqrt{C_1}}\le\epsilon_n$
-    for $C_1$ large enough. Since $\epsilon_n\le g/4$, a ground minimizer
-    $\widetilde\Omega$ of $\widetilde H$ has $e_0\in[0,\epsilon_n]$, orthogonal
-    excitation energy at least $g-\epsilon_n\ge g/2$, and
-    $g(1-|\langle\Omega,\widetilde\Omega\rangle|^2)\le2\epsilon_n$, yielding~(\ref{eq:al_truncation_state_closeness}).
-    By Lemma~\ref{thm:area_law_ground_eigenspace}, any $\psi$ with
-    $\widetilde H\psi=e_0\psi$ satisfies, for
-    $\varphi=\psi-\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$,
+    By Lemma~\ref{lem:al_truncation_error}
+    $\|\widetilde H-H_F\|\le C'C_0n^2e^{-(c/2)\sqrt{r_0}}\le C'C_0n^{2-(c/2)\sqrt{C_1}}\le\epsilon_n\le g/4$ for $C_1$
+    large. So $e_0\in[0,\epsilon_n]$, the orthogonal excitation energy is at least $g-\epsilon_n\ge g/2$, and
+    $g(1-|\langle\Omega,\widetilde\Omega\rangle|^2)\le2\epsilon_n$, which is~(\ref{eq:al_truncation_state_closeness}).
+    If $\widetilde H\psi=e_0\psi$, then for $\varphi=\psi-\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$
+    (Lemma~\ref{thm:area_law_ground_eigenspace})
     \begin{align*}
         0=\langle\varphi,(\widetilde H-e_0I)\varphi\rangle
-        \ge\frac g2\|\varphi\|^2,
+        \ge\frac g2\|\varphi\|^2.
     \end{align*}
-    so $\psi=\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$.
 \end{proof}
 
 \begin{lemma}[A common auxiliary label in physical coordinates]
@@ -235,22 +224,18 @@ at most $\mu$ labels share any anchor.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Since $z>0$, $\|\psi\|=1$, and common-label selection for $\rho$ gives~(\ref{eq:al_schmidt_bell_asymptotics}).
-    In replica coordinates, $u_k=(I\otimes I\otimes L_k)(\Omega^{\otimes k}\otimes\omega_d^{\otimes k})$
-    satisfies $0<\|u_k\|\le1$, $(\overline H_k\otimes I)u_k=Eu_k$,
-    $(I\otimes L_k\otimes I)u_k=(I\otimes I\otimes L_k)u_k=u_k$, and
-    simultaneous-permutation invariance: the central projection $L_k$ has real
-    symmetric matrix entries, so it passes from the second registers of the
-    pairs to the first; for $k=3$,
+    Common-label selection for $\rho$ gives~(\ref{eq:al_schmidt_bell_asymptotics}). In replica coordinates
+    $u_k=(I\otimes I\otimes L_k)(\Omega^{\otimes k}\otimes\omega_d^{\otimes k})$ satisfies $0<\|u_k\|\le1$,
+    $(\overline H_k\otimes I)u_k=Eu_k$, $(I\otimes L_k\otimes I)u_k=(I\otimes I\otimes L_k)u_k=u_k$, and permutation
+    invariance: as its matrix is real symmetric, $L_k$ passes between the two registers of the pairs; for $k=3$,
     \begin{tnmath}
         \[ d^{3/2}u_3 = \tn[up={V,V,V,3,2,1,1,2,3}]{ | & | & | & | & | & | & L_3 & & \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & } = \tn[up={V,V,V,3,2,1,1,2,3}]{ | & | & | & L_3 & & & | & | & | \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & }\,, \]
     \end{tnmath}
-    where $j$ marks the two registers of the pair of copy $j$. If $U$ is the configuration isometry
-    with $\xi_k=Uu_k$, then
+    where $j$ marks the pair of copy $j$. For the configuration isometry $U$ with $\xi_k=Uu_k$,
     \begin{align*}
         Ku_k=cu_k\ \Longrightarrow\ (UKU^{-1})\xi_k=c\,\xi_k,
     \end{align*}
-    which transports these four identities to~(\ref{eq:al_schmidt_bell_energy})--(\ref{eq:al_schmidt_bell_invariance}).
+    which transports these identities.
 \end{proof}
 
 For $X\subseteq S_0$, let $b_X$ be the number of edges crossing $X$, let
@@ -284,12 +269,10 @@ $\mathcal B_X=1+\sum_{i\in\mathcal C_X}\log^2(ed_i)$.
     $\widetilde h_i=k_i$.
 \end{lemma}
 \begin{proof}\leanok
-    If $\widetilde X_i$ meets $X\subseteq S_0$, then $d_i^0<\infty$ and
-    $r_i=r_0$ (since $r_i>r_0\implies r_i=\lfloor d_i^0/2\rfloor<d_i^0$, so
-    $N_{r_i}(a_i)\cap S_0=\varnothing$). A shortest path in $N_{r_0}(a_i)$ from
-    $a_i$ across $\partial X$ contains a cut edge, placing $a_i$ within $r_0$ of
-    one of the at most $2b_X$ cut-edge endpoints. Since $|N_{r_0}(x)|\le K_b(r_0+1)^2$
-    and each site anchors at most $\mu$ labels, the bounds follow.
+    If $\widetilde X_i$ meets $X\subseteq S_0$, then $d_i^0<\infty$ and $r_i=r_0$, since otherwise
+    $r_i=\lfloor d_i^0/2\rfloor<d_i^0$ and $N_{r_i}(a_i)\cap S_0=\varnothing$. A shortest path in $N_{r_0}(a_i)$ from
+    $a_i$ across $\partial X$ puts $a_i$ within $r_0$ of one of at most $2b_X$ cut-edge endpoints. Use
+    $|N_{r_0}(x)|\le K_b(r_0+1)^2$, with at most $\mu$ labels per site.
 \end{proof}
 
 % Exact-budget identities preserve the original finite label family.

@@ -46,12 +46,11 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
     commute, for every matrix $E$ with $Q=EE^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    Two translates that share one site give the same operator in either order,
+    Translates that share one site commute,
     \begin{tnmath}
         \[ \tn{ R & R & | \\ | & R & R } = \tn{ R & R^2 & R } = \tn{ | & R & R \\ R & R & | }, \]
     \end{tnmath}
-    those on disjoint sites commute, and for $N=2$ both translates are
-    $R\otimes R$. Taking complements preserves commutation.
+    and for $N=2$ both are $R\otimes R$. Hence the complements commute as well.
 \end{proof}
 
 \begin{lemma}[Energy outside the included chain]
@@ -72,17 +71,10 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_isometry_support_commute,thm:spt_isometric_interaction_ground_space,thm:spt_sector_bond_gap,thm:spt_isometric_parent_interaction,thm:spt_periodic_hamiltonian_order}
-    The interaction $B$ is the isometric extension of zero and is an
-    orthogonal projection. Since the original zero Hamiltonian has the
-    whole chain as its kernel, the exact kernel relation for commuting
-    projections applied to the zero interaction and $B$ gives
-    (\ref{eq:mpo_isometry_penalty_kernel}). The commuting-projection
-    spectral bound gives $\operatorname{spec}P_N\subseteq
-        \{0\}\cup[1,\infty)$, hence
-    $\langle P_Ny,y\rangle\geq\|y\|^2$ on its kernel complement.
-    Positivity of $h$ gives $0\leq B\leq h'$ and $P_N\leq H'_N$.
-    Comparing quadratic forms proves
-    (\ref{eq:mpo_isometry_inactive_energy}).
+    The interaction $B$, the isometric extension of zero, is a projection. The kernel relation for commuting
+    projections, applied to zero and $B$, gives (\ref{eq:mpo_isometry_penalty_kernel}), and their spectral
+    bound $\operatorname{spec}P_N\subseteq\{0\}\cup[1,\infty)$ gives $\langle P_Ny,y\rangle\geq\|y\|^2$ on
+    $(\ker P_N)^\perp$. As $h\geq0$, $0\leq B\leq h'$ and $P_N\leq H'_N$.
 \end{proof}
 
 \subsection{Periodic ground spaces and gap bounds}
@@ -102,13 +94,9 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_isometric_interaction_zero_modes, thm:mpo_isometry_inactive_bound}
-    The tensor power $W_N$ is an isometry, and the periodic
-    intertwining identity is $H'_NW_N=W_NH_N$.
-    Lemma~\ref{thm:mpo_isometry_inactive_bound} gives the strict
-    complementary bound with $c=1$, so
-    Lemma~\cite[``The kernel under an isometric inclusion'']{QICLean2026Blueprint} yields the kernel
-    equality. The image of a
-    span is the span of the image, giving the final assertion.
+    The tensor power $W_N$ is an isometry with $H'_NW_N=W_NH_N$. Apply
+    Lemma~\ref{thm:mpo_isometry_inactive_bound}, with $c=1$, and
+    Lemma~\cite[``The kernel under an isometric inclusion'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Gap preservation with a unit unused-space penalty]
@@ -124,18 +112,11 @@ with outer lines of dimension $m$ and inner lines of dimension $d$.
 \begin{proof}\leanok
     \uses{thm:spt_isometric_interaction_zero_modes, thm:spt_periodic_hamiltonian_order,
         thm:mpo_isometry_inactive_bound}
-    Positivity of $h$ and $h'$ makes both periodic sums positive. For a
-    positive matrix, the eigenvalue condition with constant $\delta$ is
-    equivalent to the quadratic-form bound
-    $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on
-    $(\ker H_N)^\perp$, by expanding $x$ in an eigenbasis. Combining
-    $H'_NW_N=W_NH_N$ with (\ref{eq:mpo_isometry_inactive_energy}) and
-    applying
-    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint}
-    with $U=W_N$ and $c=1$ gives
-    $\min\{\delta,1\}\|v\|^2\leq\operatorname{Re}\langle H'_Nv,v\rangle$
-    for $v\perp\ker H'_N$, which is the eigenvalue condition for $H'_N$
-    with constant $\min\{\delta,1\}$.
+    For a positive matrix the eigenvalue condition is
+    $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on $(\ker H_N)^\perp$. By $H'_NW_N=W_NH_N$ and
+    (\ref{eq:mpo_isometry_inactive_energy}),
+    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint} with $U=W_N$ and $c=1$ gives it for
+    $H'_N$ with $\min\{\delta,1\}$.
 \end{proof}
 
 A bound $\delta>0$ uniform in $N\geq2$ thus remains uniform after physical
@@ -177,9 +158,7 @@ which is the physical-support reduction preceding the mixed interpolation of
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldpolar_tensor_decomposition}
-    Every letter $A_p^i=\sum_k(F_p)_{ik}B_p^k$ belongs to the span
-    of the letters of $B_p$. Since the letters of $A_p$ span
-    $\MN{D_p}$, the letters of $B_p$ span that algebra as well.
+    The letters $A_p^i=\sum_k(F_p)_{ik}B_p^k$ span $\MN{D_p}$ and lie in the span of those of $B_p$.
 \end{proof}
 
 Let $I_p:\C^{D_p^2}\to\C^{D^2}$ include the $p$th diagonal
@@ -225,11 +204,8 @@ coordinate sectors also give $E_0^\dagger E_1=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_mixed_interior,thm:mpo_polar_support_injective,thm:spt_common_physical_endpoints}
-    The mixed tensor depends continuously on $\gamma$, and physical
-    mixing by the fixed matrix $J$ is continuous. Injectivity of
-    $B_0,B_1$ gives interior injectivity of $\mathcal B(\gamma)$.
-    Since $J^\dagger J=I$, applying $J^\dagger$ to the physical
-    letters recovers $\mathcal B(\gamma)$ and preserves their full span.
+    In the interior $\mathcal B(\gamma)$ is injective with $B_0,B_1$. As $J^\dagger J=I$, $J^\dagger$ recovers it
+    from the mixed letters, so the span is the same.
 \end{proof}
 
 \begin{lemma}[Original endpoint vectors in orthogonal physical spaces]
@@ -259,23 +235,15 @@ coordinate sectors also give $E_0^\dagger E_1=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spt_common_physical_polar_endpoints,thm:ldpolar_tensor_decomposition,thm:mpo_mixed_periodic_line_continuity}
-    The coordinate inclusion agrees with the original tensor on its
-    sector and vanishes elsewhere. The identities
-    $E_pF_p=JI_p$ and $A_p=F_pB_p$ give
-    $E_pA_p=JI_pB_p=J\widehat B_p$.
-    The mixed endpoint tensors have block forms
+    By $E_pF_p=JI_p$ and $A_p=F_pB_p$, $E_pA_p=JI_pB_p=J\widehat B_p$. In
     \begin{align}
         \mathcal B(0)^\mu
          & =\begin{pmatrix}\widehat B_0^\mu&0\\ R^\mu&0\end{pmatrix},
          & \mathcal B(1)^\mu
-         & =\begin{pmatrix}0&S^\mu\\0&\widehat B_1^\mu\end{pmatrix}.
+         & =\begin{pmatrix}0&S^\mu\\0&\widehat B_1^\mu\end{pmatrix},
         \label{eq:mpo_arbitrary_endpoint_blocks}
     \end{align}
-    The off-diagonal blocks do not contribute to the trace of any
-    nonempty word. Hence their periodic vectors equal those of
-    $\widehat B_0$ and $\widehat B_1$, respectively. Physical mixing
-    by $J$ acts on every physical index of these vector equalities and
-    gives (\ref{eq:mpo_arbitrary_endpoint_vectors}).
+    the off-diagonal blocks do not contribute to traces of nonempty words. Mix by $J$.
 \end{proof}
 
 The endpoint identities (\ref{eq:mpo_arbitrary_endpoint_vectors}) compare
@@ -318,14 +286,9 @@ of~(\ref{eq:mpo_arbitrary_endpoint_blocks}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_mixed_endpoint_projector_comparison,thm:mpo_mixed_support_continuity,thm:mpo_polar_support_injective,thm:mpo_isometry_inactive_bound}
-    The complement of an orthogonal projection is positive.
-    Passing to matrix coordinates preserves positivity and continuity
-    in finite dimension. Under the stated injectivity hypotheses,
-    the positive polar tensors are injective, so the continuous-support
-    theorem applies to $h_\gamma$.
-    Since $T$ is fixed, (\ref{eq:mpo_arbitrary_interaction}) is an
-    affine continuous function of $h_\gamma$. Positivity of the
-    isometric extension gives $\widetilde h_\gamma\geq0$.
+    The isometric extension (\ref{eq:mpo_arbitrary_interaction}) of $h_\gamma\geq0$ is positive and affine in
+    $h_\gamma$. For injective $A_0,A_1$ the positive polar tensors are injective, and the continuous-support
+    theorem applies.
 \end{proof}
 
 \begin{lemma}[Canonical parent equality in the open interval]
@@ -339,11 +302,8 @@ of~(\ref{eq:mpo_arbitrary_endpoint_blocks}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_mixed_support_continuity,thm:spt_isometric_parent_interaction}
-    In the open interval the insertion in the mixed tensor is invertible,
-    so its extended two-site support is the canonical one. Since the
-    canonical parent of a tensor physically included by $J$ is its
-    isometric interaction extension, combining these two identities
-    gives the equality.
+    For $0<\gamma<1$ the insertion is invertible, so the extended support is the canonical one. The canonical
+    parent of a tensor included by $J$ is the isometric extension.
 \end{proof}
 
 Ground spaces, uniform gaps, and commutation with the common operators are

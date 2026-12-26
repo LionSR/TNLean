@@ -36,8 +36,11 @@ $$
 $$
 Every constant below depends only on $q_0$, $\kappa$, $D$, and $d$, and is
 independent of $N$, $\varepsilon\in(0,1]$, and $\delta\in(0,1]$. Gates are
-arbitrary two-site unitaries (one-site unitaries are free), and all ancilla
-qubits start and end in $|0\cdots 0\rangle$ up to the stated error $\varepsilon$.
+arbitrary two-site unitaries (one-site unitaries are free). In the full-state
+preparation theorems all ancilla qubits start and end in $|0\cdots 0\rangle$ up
+to the stated error $\varepsilon$; the local-observable rows certify
+`IsLocallyPreparedWithin` on system observables (tensored with the identity on
+the ancillas) without a separate global ancilla-cleanup bound.
 
 | Target within $\varepsilon$ | Gap $\delta$ assumed for | Ancilla qubits | Depth | Two-site gates |
 | --- | --- | --- | --- | --- |
@@ -54,11 +57,15 @@ the state keeping only the filters at graph distance at most
 $C(1+\log(m/(\delta\varepsilon)))/\sqrt{\delta}$ from $\operatorname{supp}(O)$,
 with $C$ independent of $N$.
 
-**High-temperature commuting Gibbs states without a gap assumption.** For filters
-sufficiently close to the identity—and in particular for commuting interactions
-with $\|h_i\|\le 1$ at $0\le\beta\le\beta_0(\kappa,D,d)$—the parent Hamiltonian
+**High-temperature commuting Gibbs states without a gap assumption.** For
+Bell-pair constraints with filters sufficiently close to the identity—and in
+particular for commuting interactions with $\|h_i\|\le 1$ at
+$0\le\beta\le\beta_0(\kappa,D,d)$—the parent Hamiltonian
 has spectral gap at least $1/2$ for *all* interpolated filter values
-$u\in[0,1]^N$. On a doubling lattice, block switching then prepares a
+$u\in[0,1]^N$ (`Filtered/HighTemperature.lean`, `exists_isGapped_of_isBounded`;
+the Bell-constraint hypothesis is essential, since arbitrary PSD constraints
+need not have gap $\ge 1/2$ even at $Q_i = I$). On a doubling lattice, block
+switching then prepares a
 purification of $\rho_\beta$ unconditionally (no gap hypothesis) in depth
 $O(L^{D/2+1})$ (up to $1+\log L$ for the quantum walk) with $O(N L^{D/2+1})$
 two-site gates and $O(N L)$ ancillas, where $L = 1 + \log(N/\varepsilon)$, and

@@ -28,11 +28,8 @@ is fixed by the number of bonds that cross the cut.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_boundary_density}
-    The identity $\rho^2=r^{-1}\rho$ applied to each eigenvector gives
-    eigenvalue $0$ or $r^{-1}$. With $0\log0=0$, each entropy summand
-    is therefore its eigenvalue times $\log r$. Their sum is
-    $\operatorname{tr}\rho\log r=\log r$. Since $r=|G|^n$ and $|G|>0$,
-    the logarithm laws give the stated expressions.
+    As $\rho^2=r^{-1}\rho$, $r=|G|^n$, the eigenvalues are $0$ or $r^{-1}$, so
+    $S(\rho)=\operatorname{tr}\rho\,\log r=\log r$.
 \end{proof}
 
 \begin{lemma}[Physical realization of a regular boundary state]%
@@ -74,18 +71,13 @@ is fixed by the number of bonds that cross the cut.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_boundary_density}
-    Since $P$ is real symmetric, $B^\dagger B=P$ gives
-    $B^{\mathsf T}\overline B=P$, and $C=P/\sqrt r$:
+    As $P$ is real symmetric, $B^{\mathsf T}\overline B=P$, and $C=P/\sqrt r$:
     \begin{tnmath}
     \[ \rho_A = \tn{ A & C & B^{\mathsf T} & \bar B & C^\dagger & A^\dagger } = \tn{ A & C & P & C^\dagger & A^\dagger }
         = \frac1r\; \tn{ A & P & A^\dagger }\,. \]
     \end{tnmath}
-    The equation $A^\dagger A=P$ and $P^2=P$ show $Q^2=Q$ and
-    $Q=Q^\dagger$. The map $A$ preserves inner products on
-    $\operatorname{ran}P$, and is therefore injective there; its image
-    is $\operatorname{ran}Q$, of dimension $r$. The trace and spectrum
-    follow from the projection property, and
-    Lemma~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} gives the entropy.
+    By $A^\dagger A=P=P^2$, $Q^2=Q=Q^\dagger$, and $A$ maps $\operatorname{ran}P$ isometrically onto $\operatorname{ran}Q$, of
+    dimension $r$. The entropy is Lemma~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Normalization of specified physical cut maps]%
@@ -151,12 +143,9 @@ is fixed by the number of bonds that cross the cut.
     Theorem~\ref{thm:peps_torus_topological_entropy}.
 \end{theorem}
 \begin{proof}\leanok
-    Each local isometry gives a positive Gram factor. Applying
-    Lemma~\ref{thm:peps_connected_regular_region_gram} on both sides
-    of the cut and normalizing the two maps by their positive factors
-    expresses the resulting coefficient matrix as a positive scalar multiple of
-    the PEPS cut matrix, so the regular boundary realization gives
-    its norm and reduced entropy.
+    \uses{thm:peps_regular_boundary_physical_realization}
+    Normalize the two region maps by their positive Gram factors (Lemma~\ref{thm:peps_connected_regular_region_gram}). The
+    matrix of Lemma~\ref{thm:peps_regular_boundary_physical_realization} is then a positive multiple of the PEPS cut matrix.
 \end{proof}
 
 \begin{lemma}[A local controlled operation removing a boundary twist]%
@@ -192,7 +181,5 @@ is fixed by the number of bonds that cross the cut.
     (\cite{Schuch2010PEPS}, local source lines 1961--1965).
 \end{lemma}
 \begin{proof}\leanok
-    Group cancellation verifies the two inverse permutations and
-    $cb^{-1}=t$. A permutation of an orthonormal basis is unitary.
-    Substitution in the two indicator functions yields the factorization.
+    By group cancellation the two permutations are inverse and $cb^{-1}=t$; substitute in the indicator functions.
 \end{proof}

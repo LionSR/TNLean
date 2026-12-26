@@ -51,21 +51,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Applying $F_R=\bigotimes_{v\in R}F_v$ exposes the canonical regular
-    half-edge coordinates, and the product of the original local coefficient
-    maps $A_R=\bigotimes_{v\in R}A_v$ satisfies
-    $A_RF_R|_{\mathcal G_R}=\mathrm{id}_{\mathcal G_R}$. In spanning-tree
-    coordinates, $F_R(\mathcal G_R)$ is supported on identity cycle labels
-    $c=1$, whereas $F_R(\mathcal G_R^u)$ is supported on simultaneous
-    conjugates $(gr_c(u)g^{-1})_c$. Thus $r_c(u)\ne 1$ implies
-    $F_R(\mathcal G_R)\cap F_R(\mathcal G_R^u)=\{0\}$, and left invertibility
-    of $F_R$ on $\mathcal G_R$ yields $\mathcal G_R\cap\mathcal G_R^u=\{0\}$.
-
-    A nonzero $\phi\in\mathcal G_R\cap\mathcal G_R^u$ therefore forces
-    $r_c(u)=1$ for all $c$, so evaluating the closed-walk word gives
-    $\operatorname{hol}_u(w)=1$. Finally, if $\Psi(A^u)\ne 0$ and
-    $h_R^{\mathrm{global}}\Psi(A^u)=0$, any nonzero slice
-    $\Psi(A^u)(\cdot,\tau)$ lies in $\mathcal G_R^u$ by contraction and in
-    $\mathcal G_R$ by the parent constraint, so
-    $\mathcal G_R\cap\mathcal G_R^u\ne\{0\}$.
+    As $\bigotimes_{v\in R}A_v$ inverts $F_R$ on $\mathcal G_R$, $F_R$ is injective there. In spanning-tree
+    coordinates $F_R(\mathcal G_R)$ is supported on cycle labels $c=1$ and $F_R(\mathcal G_R^u)$ on the
+    conjugates $(gr_c(u)g^{-1})_c$, so the spaces meet in $0$ if some $r_c(u)\ne1$. If all $r_c(u)=1$, the
+    closed-walk word gives $\operatorname{hol}_u(w)=1$. If $h_R^{\mathrm{global}}\Psi(A^u)=0$, the slices of
+    $\Psi(A^u)$ lie in $\mathcal G_R\cap\mathcal G_R^u$.
 \end{proof}

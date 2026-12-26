@@ -242,6 +242,12 @@ theorem dependentRegionSlice_edgePairRegion_mem_range_iff {A : Tensor Γ d}
     funext w f
     exact key' w.val w.property f.val f.property
 
+/-- The number of edges that contain a vertex is its degree. -/
+theorem card_filter_mem_edgePairRegion (v : V) :
+    (Finset.univ.filter fun e : Edge Γ ↦ v ∈ edgePairRegion e).card = Γ.degree v := by
+  rw [← card_incidentEdge Γ v, Fintype.card_subtype]
+  simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton, eq_comm]
+
 /-- Without isolated vertices, actual nearest-neighbor regional conditions
 select exactly the closed injective PEPS span. Source: CPGSV21,
 Section IV.C.1, the nearest-neighbor uniqueness argument, lines 2032–2044. -/

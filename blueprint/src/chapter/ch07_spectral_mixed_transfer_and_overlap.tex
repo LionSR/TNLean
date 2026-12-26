@@ -40,9 +40,8 @@ Section~\ref{sec:app_spectral_mixed_trace}.
 
 \begin{proof}\leanok
     \uses{thm:mixed_pow}
-    Each of the $N$ columns is the mixed transfer operator.
-    Section~\ref{sec:app_spectral_mixed_trace} expands the operator trace over the rectangular matrix units
-    $E_{pq}$ (Lemma~\cite[``Trace expansion over matrix units'']{QICLean2026Blueprint}) and the transfer power by words
+    Section~\ref{sec:app_spectral_mixed_trace} expands the trace over the matrix units $E_{pq}$
+    \cite[``Trace expansion over matrix units'']{QICLean2026Blueprint} and the transfer power over words
     (Lemma~\ref{thm:mixed_pow}).
 \end{proof}
 
@@ -144,13 +143,12 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}\leanok
     \uses{def:injective}
-    Let $Xv=0$. By (\ref{eq:spectral_rect_intertwining_adj}),
+    For $Xv=0$, by (\ref{eq:spectral_rect_intertwining_adj}),
     \begin{tnmath}
         \[ \tn{ X & B^\dagger & |v\rangle } = \mu\,\tn{ A^\dagger & X & |v\rangle } = 0, \]
     \end{tnmath}
-    so $\ker(X)$ is invariant under every $(B^i)^\dagger$. Since the $B^i$ span the full matrix algebra, so do the
-    $(B^i)^\dagger$, and $\ker(X)$ is invariant under every matrix. As $X\neq0$, this forces $\ker(X)=0$ and $D_2\leq D_1$.
-    Taking adjoints of (\ref{eq:spectral_rect_intertwining_fwd}), the same argument for $X^\dagger$ gives $D_1\leq D_2$.
+    so the $(B^i)^\dagger$, which span the full matrix algebra, preserve $\ker(X)$. As $X\neq0$, $\ker(X)=0$ and
+    $D_2\leq D_1$; the adjoint of (\ref{eq:spectral_rect_intertwining_fwd}) gives $D_1\leq D_2$.
 \end{proof}
 
 \begin{lemma}[Rectangular transfer-operator gap]\label{thm:transfer_operator_gap_rect}
@@ -163,18 +161,10 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
     $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:eigenvalue_bound,thm:gauged_intertwining_core,thm:rectangular_intertwining_dim_eq}
-    Lemma~\ref{thm:eigenvalue_bound} gives $|\mu|\leq1$ for every
-    eigenvalue of $F_{AB}^{\mathrm{rect}}$. If its spectral radius were
-    $1$, there would be a modulus-one eigenvector
-    $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$.
-    Gauging $A$ and $B$ to unital families $A'$ and $B'$ produces a nonzero
-    gauged rectangular intertwiner $X'$ satisfying
-    (\ref{eq:spectral_gauged_intertwining}), for which
-    Lemma~\ref{thm:rectangular_intertwining_dim_eq} forces $D_1=D_2$,
-    contradicting the hypothesis.
+    By Lemma~\ref{thm:eigenvalue_bound} $|\mu|\leq1$. A gauged eigenvector with $|\mu|=1$ would satisfy
+    (\ref{eq:spectral_gauged_intertwining}), and $D_1=D_2$ by Lemma~\ref{thm:rectangular_intertwining_dim_eq}.
 \end{proof}
 
 \begin{lemma}[Rectangular transfer powers below unit spectral radius]%
@@ -233,10 +223,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity $a^2=a$ gives $a(a-1)=0$. Since $a\ne0$, the element $a-1$
-    is not invertible, so $1$ belongs to the spectrum of $a$. Every spectral
-    value $\lambda$ satisfies $\lambda^2=\lambda$, hence the spectrum is
-    contained in $\{0,1\}$.
+    As $a(a-1)=0$ and $a\ne0$, $a-1$ is not invertible, and every spectral value satisfies $\lambda^2=\lambda$.
 \end{proof}
 
 \begin{lemma}[An idempotent below unit spectral radius vanishes]%
@@ -310,28 +297,19 @@ fixed point.
     are gauge-phase equivalent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:spectral_radius_le_one, thm:qpf, thm:gauged_intertwining_core,
         thm:gauged_intertwining_gauge_phase}
-    An eigenvector of the mixed transfer map whose eigenvalue has modulus one
-    saturates the Kadison--Schwarz inequality. It therefore intertwines the two
-    tensors, and irreducibility makes it invertible.
-
-    Since $\rho_{\spec}(F_{AB})\leq1$ by Lemma~\ref{thm:spectral_radius_le_one},
-    the hypothesis gives $\mu$ with $|\mu|=1$ and $X\neq0$ satisfying
-    $F_{AB}(X)=\mu X$. Let $\rho_A,\rho_B$ be the positive definite fixed points of
-    $\E_A$ and $\E_B$ from Theorem~\ref{thm:qpf}, and put
-    $X'=\rho_A^{-1/2}X\rho_B^{-1/2}$ and
+    Equality in the Kadison--Schwarz inequality makes a modulus-one eigenvector an intertwiner. By
+    Lemma~\ref{thm:spectral_radius_le_one} $F_{AB}(X)=\mu X$ with $|\mu|=1$ and $X\neq0$. Let $\rho_A,\rho_B$
+    be the fixed points of Theorem~\ref{thm:qpf}, $X'=\rho_A^{-1/2}X\rho_B^{-1/2}$ and
     \begin{tnmath}
         \begin{gather*}
             \tn{ A' } = \tn{ \rho_A^{-1/2} & A & \rho_A^{1/2} } \qquad\qquad \tn{ A' & ) \\ \bar A' & } = \tn{ ) } \\
             \tn{ B' } = \tn{ \rho_B^{-1/2} & B & \rho_B^{1/2} } \qquad\qquad \tn{ B' & ) \\ \bar B' & } = \tn{ ) }
         \end{gather*}
     \end{tnmath}
-    By
-    Lemma~\ref{thm:gauged_intertwining_core} the matrix $X'\neq0$ satisfies
-    (\ref{eq:spectral_gauged_intertwining}). Hence
+    Lemma~\ref{thm:gauged_intertwining_core} gives (\ref{eq:spectral_gauged_intertwining}), so
     \begin{tnmath}
         \begin{align*}
             \tn{ A' & X' & ) \\ \bar A' & \bar X' & }
@@ -340,12 +318,9 @@ fixed point.
              & = |\mu|^2\,\tn{ X'^\dagger & A' & ) \\ X'^T & \bar A' & } = \tn{ X'^\dagger & ) \\ X'^T & }
         \end{align*}
     \end{tnmath}
-    Both products $X'X'^\dagger$ and $X'^\dagger X'$ are nonzero positive semidefinite fixed points of irreducible
-    maps, so they are positive definite by
-    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint},
-    and $X'$ is invertible.
-    Lemma~\ref{thm:gauged_intertwining_gauge_phase} now gives gauge-phase
-    equivalence.
+    By irreducibility $X'X'^\dagger$ and $X'^\dagger X'$ are positive definite
+    \cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint}, and
+    Lemma~\ref{thm:gauged_intertwining_gauge_phase} applies to the invertible $X'$.
 \end{proof}
 
 \begin{lemma}[Strict transfer-operator gap (irreducible-TP)]%
@@ -389,18 +364,12 @@ fixed point.
     Then $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:eigenvalue_bound}
-    If instead $\rho_{\spec}(F_{AB}^{\mathrm{rect}})=1$ with a modulus-one
-    eigenvector $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$, gauging $A$ and
-    $B$ separately to unital families $A'$ and $B'$ produces a nonzero gauged
-    intertwiner $X'$. The matrix $X'X'^\dagger$ is a nonzero positive
-    semidefinite fixed point of the appropriate transfer map on $\MN{D_1}$, so
-    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} makes it positive definite; thus
-    $X'$ has full row rank and $D_1\leq D_2$. Similarly, $X'^\dagger X'$ is
-    positive definite, so $X'$ has full column rank and $D_2\leq D_1$,
-    forcing $D_1=D_2$, a contradiction.
+    Otherwise a gauged modulus-one eigenvector $X'$ gives fixed points $X'X'^\dagger$ and $X'^\dagger X'$ of
+    irreducible transfer maps, positive definite by
+    \cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint}. So $X'$ has full row and column
+    rank, and $D_1=D_2$.
 \end{proof}
 
 \begin{lemma}[Transfer-operator gap for inequivalent tensors]
@@ -450,8 +419,7 @@ fixed point.
 
 \begin{proof}\leanok
     \uses{thm:overlap_trace}
-    If the spectral radius were less than~$1$, the powers of the mixed transfer map would tend to zero, and with them
-    the overlap (\ref{eq:spectral_overlap_trace}).
+    Otherwise $F_{AB}^N\to0$, and with it the overlap (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \begin{lemma}[Gauge-phase equivalence from unit-modulus overlap]%

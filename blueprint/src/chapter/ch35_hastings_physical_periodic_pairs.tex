@@ -85,15 +85,9 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
     ground space.
 \end{lemma}
 \begin{proof}\leanok
-    The selected generators act in the radius-$\ell$ balls. If a term is
-    omitted, its centre is farther than $\ell-R$ from $i$; the triangle
-    inequality gives distance at least $m$ between its support and that
-    of $h_i$. The local-filter estimate and its ground-vector version
-    therefore apply with the omitted-shell count. Each coarse
-    edge receives exactly $2\ell$ filters, and the cyclic locality balls
-    lie in its two blocks. Summing the local bounds gives the pair
-    estimates and $\|M-H\|\le\varepsilon$. Finally
-    $M-H\ge-\varepsilon I$ adds to the original projector gap.
+    An omitted term is centred farther than $\ell-R$ from $i$, hence supported at distance at least $m$ from
+    $h_i$; apply the local-filter estimate and its ground-vector version with the count $A$. Each edge
+    receives $2\ell$ filters, whose balls lie in its two blocks. Add $M-H\ge-\varepsilon I$ to the gap inequality.
 \end{proof}
 
 \begin{lemma}[Sphere cardinality bound on the periodic ring]
@@ -114,15 +108,8 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    For $M=0$ the vertex set is empty. For $M\ge 1$ and $r=0$, the sphere is
-    $\{x\}\subseteq\{x+0,x-0\}$. For $r=k+1$, any vertex $y$ at distance $r$
-    from $x$ in $C_M$ has the form $y=x+m\pmod M$ with $|m|\le k+1$, while
-    $|m|\le k$ would yield $d_{C_M}(x,y)\le k$, a contradiction. Hence
-    $|m|=k+1$, so $y\in\{x+r,x-r\}$ and~(\ref{eq:hastings05_cycle_sphere})
-    follows. The coordinate bijection identifying the blocked periodic ring
-    with $C_{2N\ell}$ is a graph isomorphism, preserving graph distance and
-    injecting each sphere of $G$ into a sphere of $C_{2N\ell}$, which
-    establishes~(\ref{eq:hastings05_ring_sphere_growth}).
+    A vertex at distance $r$ from $x$ is $x+m\pmod M$ with $|m|\le r$, and $|m|<r$ would bring it closer, so it is
+    $x+r$ or $x-r$. The blocked ring is isomorphic to $C_{2N\ell}$.
 \end{proof}
 
 \begin{lemma}[Range isometries and rank-$n$ spectral gap transfer]
@@ -172,21 +159,10 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Choosing an orthonormal basis of $\ran(P)$ gives $Z$ with
-    $Z^\dagger Z=I_{D_P}$ and $Z Z^\dagger=P$. Then $PZ=Z Z^\dagger Z=Z$
-    gives $\ran(Z)\subseteq\ran(P)$, while $Px=Z(Z^\dagger x)$ gives the
-    reverse inclusion, and injectivity of the isometry $Z$ yields
-    $D_P=\dim\ran(Z)=\dim\ran(P)$. Taking traces gives
-    $\tr(P_W)=\tr(Z_W Z_W^\dagger)=\tr(Z_W^\dagger Z_W)=D_{P_W}=\dim W$.
-
-    For a gapped Hermitian operator $H$, self-adjointness and idempotence of
-    $P_0$ give $\re\braket{v}{P_0 v}=\|P_0 v\|^2$, so the eigenvalue gap
-    inequality directly yields~(\ref{eq:hastings05_rankn_quad_gap}), and
-    positive semidefiniteness of the Hermitian operator
-    $H-E_0 I-\Delta(I-P_0)$ follows as~(\ref{eq:hastings05_rankn_op_gap}).
-    Finally, $\|M-H\|\le\varepsilon$ implies
-    $M-H+\|M-H\|I\ge0$ and $(\varepsilon-\|M-H\|)I\ge0$; adding both to
-    $H-E_0 I-\Delta(I-P_0)\ge0$ gives~(\ref{eq:hastings05_proj_gap_transfer}).
+    An orthonormal basis of $\ran(P)$ gives $Z$, and $\tr(P_W)=\tr(Z_W^\dagger Z_W)=\dim W$. As
+    $\re\braket{v}{P_0 v}=\|P_0 v\|^2$, the eigenvalue gap gives~(\ref{eq:hastings05_rankn_quad_gap}), which
+    is~(\ref{eq:hastings05_rankn_op_gap}). Add $M-H+\varepsilon I\ge0$ to
+    obtain~(\ref{eq:hastings05_proj_gap_transfer}).
 \end{proof}
 
 \begin{theorem}[Degenerate periodic pair operators constructed from the Hamiltonian]
@@ -242,27 +218,15 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings05_physical_periodic_pairs,lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
-    Each interaction ball $X_i=B_G(i,R)$ has diameter at most $2R$,
-    cardinality at most $S$, and site interaction budget at most $SJ$.
-    Applying the truncated Gaussian-filter bound at each site $i$ with
-    omitted-shell count $A$ yields local support in $B_G(i,\ell)$,
-    $\|M_i\|\le J$, Hermiticity, and
-    $\|\widetilde{h}_i-M_i\|\le\varepsilon_0$, so
-    $\|M-H\|\le\sum_i\|\widetilde{h}_i-M_i\|\le 2N\ell\varepsilon_0$.
-
-    Lemma~\ref{lem:hastings05_periodic_ring_sphere} discharges the polynomial
-    sphere growth condition with $K_g=2$ and $k_g=0$, so the truncated
-    ground-space basis theorem produces an orthonormal basis
-    $\{v_c\}_{c=0}^{n-1}$ of $K_0$ satisfying
-    $\sum_i\|\mathcal{O}_v(P_0 M_i P_0)\|\le B_0+(n-1)\sum_i\|\widetilde{h}_i-M_i\|$.
-    By linearity of ground compression and the triangle inequality over the
-    edge fibres partitioning the $2N\ell$ sites into $N$ coarse edges of
-    size $2\ell$, summing over $j$ gives~(\ref{eq:hastings05_deg_offdiag_sum}).
-    Decomposing $M_{j,c}' v_c$ into its component orthogonal to $K_0$ and its
-    off-diagonal part within $K_0$ gives~(\ref{eq:hastings05_deg_edge_res}),
-    summing over $j$ yields~(\ref{eq:hastings05_deg_res_sum}), and
-    Lemma~\ref{lem:hastings05_projection_gap_transfer} establishes
-    $\tr(P_0)=n$ and~(\ref{eq:hastings05_deg_gap_transfer}).
+    An interaction ball has diameter at most $2R$, at most $S$ sites and budget at most $SJ$. So the truncated
+    Gaussian-filter bound with omitted-shell count $A$ gives Hermitian $M_i$ on $B_G(i,\ell)$ with $\|M_i\|\le J$,
+    $\|\widetilde{h}_i-M_i\|\le\varepsilon_0$ and $\|M-H\|\le2N\ell\varepsilon_0$. With $K_g=2$, $k_g=0$
+    (Lemma~\ref{lem:hastings05_periodic_ring_sphere}) the truncated ground-space basis theorem gives an orthonormal
+    basis of $K_0$ with
+    $\sum_i\|\mathcal{O}_v(P_0 M_i P_0)\|\le B_0+(n-1)\sum_i\|\widetilde{h}_i-M_i\|$; grouped by edges, this
+    is~(\ref{eq:hastings05_deg_offdiag_sum}). The component of $M_{j,c}'v_c$ orthogonal to $K_0$ adds the rest
+    of~(\ref{eq:hastings05_deg_edge_res}) and~(\ref{eq:hastings05_deg_res_sum}). For~(\ref{eq:hastings05_deg_gap_transfer}) use
+    Lemma~\ref{lem:hastings05_projection_gap_transfer}.
 \end{proof}
 
 \begin{definition}[Dyadic projection hierarchy and isometric merge tensors]
@@ -363,13 +327,9 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hastings05_projection_gap_transfer}
-    Since $V_{m,k}\subseteq\mathcal{H}(B_{m,k})$,
-    Lemma~\ref{lem:hastings05_projection_gap_transfer} gives
-    $D_{m,k}=\dim V_{m,k}\le\dim\mathcal{H}(B_{m,k})=d^{|B_{m,k}|}$.
-    Injectivity of local operator placement lifts the nesting
-    identity~(\ref{eq:hastings05_dyadic_nesting}) to the factors of
-    $\mathcal{H}(B_{m+1,k})$. With
-    $E_{m,j}E_{m,j}^\dagger=P_{m,j}^{\mathrm{loc}}$ and
+    As $V_{m,k}\subseteq\mathcal{H}(B_{m,k})$, Lemma~\ref{lem:hastings05_projection_gap_transfer} gives
+    $D_{m,k}\le d^{|B_{m,k}|}$. Operator placement is injective, so~(\ref{eq:hastings05_dyadic_nesting}) holds on the
+    factors of $\mathcal{H}(B_{m+1,k})$. With $E_{m,j}E_{m,j}^\dagger=P_{m,j}^{\mathrm{loc}}$ and
     $P_{m+1,k}^{\mathrm{loc}}E_{m+1,k}=E_{m+1,k}$,
     \begin{tnmath}
         \[ \tn{ E_{m,2k} & E_{m,2k+1} \\ W_{m+1,k} & }
@@ -377,21 +337,11 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
             = \tn{ P_{m,2k}^{\mathrm{loc}} & P_{m,2k+1}^{\mathrm{loc}} \\ E_{m+1,k} & }
             \by{\eqref{eq:hastings05_dyadic_nesting}} \tn{ E_{m+1,k} & } . \]
     \end{tnmath}
-    Since $E_{m,2k}\otimes E_{m,2k+1}$ and $E_{m+1,k}$ are isometries,
-    multiplying on the left by its adjoint yields
-    $W_{m+1,k}^\dagger W_{m+1,k}=E_{m+1,k}^\dagger E_{m+1,k}=I_{D_{m+1,k}}$,
-    and induction on $m$ using~(\ref{eq:hastings05_ttn_recursion}) gives
-    $T_{m,k}=E_{m,k}$, proving~(\ref{eq:hastings05_merge_isometry}).
-
-    At the root $B_{h,0}=\iota$, reindexing $T_{h,0}=E_{h,0}$ yields
-    $T_h^\dagger T_h=I_{D_{h,0}}$ and $T_h T_h^\dagger=P_{h,0}$. Any state
-    $\varphi$ retained across the hierarchy satisfies $P_{h,0}\varphi=\varphi$,
-    so setting $c=T_h^\dagger\varphi$ gives
-    $T_h c=T_h T_h^\dagger\varphi=P_{h,0}\varphi=\varphi$ and
-    $\|c\|=\|T_h c\|=\|\varphi\|$. Finally, when $P_{h,0}R=R$,
-    $T_h W_{\mathrm{root}}=T_h T_h^\dagger Z_R=P_{h,0}R Z_R=R Z_R=Z_R$,
-    whence $W_{\mathrm{root}}^\dagger W_{\mathrm{root}}=Z_R^\dagger Z_R=I_{D_R}$
-    and $\ran(T_{\mathrm{close}})=\ran(Z_R)=\ran(R)$.
+    As $E_{m,2k}\otimes E_{m,2k+1}$ and $E_{m+1,k}$ are isometries, so is $W_{m+1,k}$, and $T_{m,k}=E_{m,k}$ by
+    induction with~(\ref{eq:hastings05_ttn_recursion}). At the root $T_h^\dagger T_h=I_{D_{h,0}}$ and
+    $T_h T_h^\dagger=P_{h,0}$. For a retained $\varphi$ take $c=T_h^\dagger\varphi$, so $T_hc=P_{h,0}\varphi=\varphi$ and
+    $\|c\|=\|\varphi\|$. If $P_{h,0}R=R$, then $T_h W_{\mathrm{root}}=P_{h,0}R Z_R=Z_R$, so
+    $W_{\mathrm{root}}^\dagger W_{\mathrm{root}}=Z_R^\dagger Z_R=I_{D_R}$ and $\ran(T_{\mathrm{close}})=\ran(R)$.
 \end{proof}
 
 \begin{definition}[Periodic hierarchy isometric binary-tree tensor network]
@@ -458,21 +408,11 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
     \uses{lem:hastings05_projection_gap_transfer,
         thm:hastings05_hierarchy_ttn,
         thm:hastings_periodic_physical_hierarchy}
-    Let $P_0$ be the orthogonal projection onto $K_0$.
-    Lemma~\ref{lem:hastings05_projection_gap_transfer} gives the rank-$n$
-    quadratic gap~(\ref{eq:hastings05_rankn_quad_gap}) and $\tr(P_0)=n$,
-    while $\psi\in K_0$ gives $\re\braket{\psi}{H\psi}=E_0$. Applying
-    Lemma~\ref{thm:hastings_periodic_physical_hierarchy} yields a retained
-    unit vector $\varphi$ near $\psi$ and the bound $k\le 2\re\tr(P_0)=2n$
-    for every orthonormal family of $k$ vectors fixed by $P_{\mathrm{close}}$.
-    Since the truncated terms $a_i$ are Hermitian and supported within cyclic
-    distance $\ell$, the dyadic tree projections form a dyadic projection
-    hierarchy with $P_{h,0}P_{\mathrm{close}}=P_{\mathrm{close}}$.
-    Theorem~\ref{thm:hastings05_hierarchy_ttn} supplies the isometric merge
-    tensors, root cap, and capped contraction $T_{\mathrm{close}}$ with
-    $\ran(T_{\mathrm{close}})=\ran(P_{\mathrm{close}})$, while applying the
-    orthonormal-family bound to the columns of $Z_{P_{\mathrm{close}}}$
-    establishes~(\ref{eq:hastings05_ttn_root_bond}).
+    By (\ref{eq:hastings05_rankn_quad_gap}) and $\tr(P_0)=n$ (Lemma~\ref{lem:hastings05_projection_gap_transfer}),
+    Lemma~\ref{thm:hastings_periodic_physical_hierarchy} gives a retained unit vector and at most $2n$ orthonormal
+    vectors fixed by $P_{\mathrm{close}}$, such as the columns of $Z_{P_{\mathrm{close}}}$. The $a_i$ act within cyclic
+    distance $\ell$, so the tree projections form a dyadic projection hierarchy with
+    $P_{h,0}P_{\mathrm{close}}=P_{\mathrm{close}}$; apply Theorem~\ref{thm:hastings05_hierarchy_ttn}.
 \end{proof}
 
 \begin{corollary}[Unconditional isometric binary-tree tensor network for a unique ground state]
@@ -495,12 +435,7 @@ link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_en
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:hastings05_hierarchy_ttn,thm:hastings_periodic_unique_ground_hierarchy}
-    Lemma~\ref{thm:hastings_periodic_unique_ground_hierarchy} derives the
-    local ground-vector residual estimate unconditionally from the spectral
-    gap and produces a unit retained vector $\varphi$ near $\Omega$ together
-    with the dimension bound $k\le 2$ for orthonormal families fixed by
-    $P_{\mathrm{close}}$. Applying Theorem~\ref{thm:hastings05_hierarchy_ttn}
-    to the resulting dyadic projection hierarchy and its closing-window root
-    projection yields the isometric binary-tree tensor network with
-    $D_{\mathrm{root}}\le 2$.
+    Lemma~\ref{thm:hastings_periodic_unique_ground_hierarchy} derives the residual estimate from the gap and gives a
+    retained unit vector near $\Omega$ and at most two orthonormal vectors fixed by $P_{\mathrm{close}}$. Apply
+    Theorem~\ref{thm:hastings05_hierarchy_ttn}.
 \end{proof}

@@ -61,26 +61,17 @@
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    Independent vertex translations conjugate $z_e$ by their common
-    root translation, so every $D_C$ commutes with the product local
-    averaging projector $P$. The diagonal operators satisfy
-    $D_CD_D=\delta_{CD}D_C$ and $\sum_C D_C=\mathbb 1$.
-    Let $A$ be the product of the original local physical maps.
-    Local $G$-isometry gives $A^\dagger A=cP$ with $c>0$, while
-    invariance gives $AP=A$. Set $Q_\perp=\mathbb 1-\sum_C Q_C$ and
+    Vertex translations conjugate $z_e$ by their root translation, so $D_C$ commutes with the product $P$ of the averaging
+    projectors. The product $A$ of the local physical maps has $A^\dagger A=cP$, $c>0$, and $AP=A$. Set
+    $Q_\perp=\mathbb 1-\sum_C Q_C$ and
     \begin{tnmath}
     \begin{gather} Q_C = c^{-1}AD_CA^\dagger, \label{eq:peps_cycle_class_transport} \\
         \tn{ Q_C \\ A } = \frac1c\; \tn{ A \\ D_C \\ A^\dagger \\ A } \by{$A^\dagger A=cP$} \tn{ A \\ D_C \\ P } \by{$D_CP=PD_C$} \tn{ A \\ P \\ D_C }
         \by{$AP=A$} \tn{ A \\ D_C }\,. \notag \end{gather}
     \end{tnmath}
-    These identities imply (\ref{eq:peps_cycle_class_measurement});
-    Hermitian idempotence implies positivity. The extra projection
-    annihilates $A$. Every nonzero canonical twisted coefficient has
-    $z_e=x\omega_e(u)x^{-1}$ for some $x\in G$. Consequently $D_C$
-    fixes precisely the columns with $[\omega_e(u)]=C$ and annihilates
-    the others. The exact recovery of the original twisted columns
-    through $A$, followed by (\ref{eq:peps_cycle_class_transport}), gives
-    (\ref{eq:peps_cycle_class_certainty}).
+    This gives (\ref{eq:peps_cycle_class_measurement}) and $Q_\perp A=0$. Nonzero canonical twisted coefficients have
+    $z_e=x\omega_e(u)x^{-1}$, $x\in G$, so $D_C$ is $\mathbf1_{\{[\omega_e(u)]=C\}}$ on their columns; apply $A$ and
+    (\ref{eq:peps_cycle_class_transport}).
 \end{proof}
 
 \begin{lemma}[Physical measurement of a closed-walk holonomy]%
@@ -103,13 +94,8 @@
     physical space (compare \cite[proof of Theorem~6.15]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    Choose a rooted spanning tree. The walk gives a group word
-    $w_p$ in the residual cycles. Evaluation commutes with simultaneous
-    conjugation, and the normalized root gauge gives
-    $w_p(\omega(u))=\operatorname{Hol}_u(p)$.
-    Replace $z_e$ in (\ref{eq:peps_cycle_class_diagonal}) by $w_p(z)$.
-    This detector still commutes with independent vertex translations.
-    The construction (\ref{eq:peps_cycle_class_transport}) therefore
-    gives a complete physical projective measurement with the stated
-    outcome on every twisted column.
+    For a rooted spanning tree the walk is a word $w_p$ in the residual cycles, with
+    $w_p(\omega(u))=\operatorname{Hol}_u(p)$ in the normalized root gauge. As $w_p$ commutes with simultaneous conjugation,
+    (\ref{eq:peps_cycle_class_diagonal}) with $w_p(z)$ for $z_e$ commutes with vertex translations, and
+    (\ref{eq:peps_cycle_class_transport}) applies.
 \end{proof}

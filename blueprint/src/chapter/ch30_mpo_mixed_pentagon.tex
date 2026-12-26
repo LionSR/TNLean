@@ -71,19 +71,12 @@
     $\chi\in\{0,\ldots,N_{dc}^{e}-1\}$; the right sum ranges over
     $l\in\{0,\ldots,M_{fx}^{z}-1\}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_mixed_entries,thm:glm_auxiliary_action_comparison,thm:glm_auxiliary_fusion_comparison}
-    Applying Lemma~\ref{thm:glm_mixed_entries}, whose matrix identity is
-    $EDQ=CB$, to the auxiliary input
-    $(a,b,c,x)$ and final label $y$ restricts the intermediate fusion label
-    to an operator because the auxiliary state-left channels are empty.
-    Replacing each forward comparison by its action matrix, with
-    row $(z,j,i)$ and column $(d,\eta,n)$ in the auxiliary coordinates
-    corresponding to source row $(z,i,j)$ and column $(d,n,\eta)$, and
-    replacing the inverse operator comparison by $F$ via
-    (\ref{eq:glm_auxiliary_fusion_comparison}) yields
-    (\ref{eq:glm_actual_mixed_pentagon}).
+    Apply Lemma~\ref{thm:glm_mixed_entries} to the auxiliary input $(a,b,c,x)$ and final label $y$. As the state-left
+    channels are empty, the intermediate fusion label is an operator. The forward comparisons are $L$, with $(z,j,i)$
+    for the row $(z,i,j)$ and $(d,\eta,n)$ for the column $(d,n,\eta)$, and the inverse one is $F$
+    (\ref{eq:glm_auxiliary_fusion_comparison}).
 \end{proof}
 
 \begin{lemma}[The unblocked maps satisfy the mixed pentagon]
@@ -97,17 +90,11 @@
     blocks satisfy (\ref{eq:glm_actual_mixed_pentagon}) with their original
     unblocked normalized-trace coefficients.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_actual_mixed_pentagon,thm:glm_triangular_boundary_exact,thm:glm_triangular_boundary_blocking,thm:glm_triangular_boundary_inverse}
-    Padding the physical letters in the upper-left corner and upper-right
-    column gives cross-kind scalar-gauge separation by disjoint support,
-    while the retained letters preserve individual normality.
-    A common positive blocking then gives a simultaneous inverse. The exact
-    decompositions survive this blocking with the same virtual maps and define
-    a complete zipper family, to which
-    Lemma~\ref{thm:glm_actual_mixed_pentagon} applies. The coefficients
-    contain only virtual maps, so they have their original values.
+    Padding the physical letters in the upper-left corner and upper-right column separates operator from state blocks
+    and preserves normality. A common blocking has a simultaneous inverse and the same virtual maps, which determine
+    the coefficients. Apply Lemma~\ref{thm:glm_actual_mixed_pentagon}.
 \end{proof}
 
 \begin{lemma}[Boundary closedness and compatibility yield coherent maps]
@@ -129,14 +116,10 @@
     and action maps whose normalized-trace coefficients satisfy
     (\ref{eq:glm_actual_mixed_pentagon}).
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_source_decomposition,thm:glm_unblocked_mixed_pentagon}
-    Lemma~\ref{thm:glm_boundary_source_decomposition}, for every
-    operator pair and every operator/state pair, gives the multiplicities and
-    the exact maps; the common word span follows from individual normality and
-    scalar-gauge separation. Apply
-    Lemma~\ref{thm:glm_unblocked_mixed_pentagon} to these maps.
+    Normality and scalar-gauge separation give a common word span, hence exact maps
+    (Lemma~\ref{thm:glm_boundary_source_decomposition}). Apply Lemma~\ref{thm:glm_unblocked_mixed_pentagon}.
 \end{proof}
 
 \paragraph{Source index correction.}

@@ -61,18 +61,13 @@ A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N & X },
     the boundary maps of the mixed tensor with insertion $W(\gamma)$ are
     injective and continuous for every real $\gamma$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:one_block_injective_of_injective,lem:block_injective_two_sided_word_span,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,lem:uncle_local_projector_continuity}
-    At $N=1$ this is injectivity of $A$. If the length-$N$
-    extended products span all matrices, then their products on the left
-    by $A^iW$ span all $RWS$, and a nonzero entry $W_{ab}$ yields every
-    matrix unit through
-    $|i\rangle\langle a|W|b\rangle\langle j|=W_{ab}|i\rangle\langle j|$.
-    The nondegenerate trace pairing gives injectivity and the dimension.
-    The boundary map is a polynomial in the entries, and the
-    inverse-Gram formula gives continuity of its orthogonal range projector.
-    For the mixed family the letters span and $W(\gamma)\neq0$.
+    For $N=1$ this is injectivity of $A$. If the products of length $N$ span all matrices, their left multiples by
+    $A^iW$ span all $RWS$, hence every
+    $|i\rangle\langle a|W|b\rangle\langle j|=W_{ab}|i\rangle\langle j|$ with $W_{ab}\neq0$. By the trace pairing
+    $\Gamma'_{W,N}$ is injective, and the inverse-Gram formula gives continuity. For the mixed family
+    $W(\gamma)\neq0$.
 \end{proof}
 
 \begin{lemma}[Exact intersection of extended supports]
@@ -100,27 +95,21 @@ A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N & X },
         =\mathcal S'_{W,L+1}.
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_extended_boundary_rank}
-    In the coefficient
+    In
     \begin{tnmath}
         \[ \Gamma'_{W,L+1}(X)_{i\cdots j} = \tn[trace]{ A : up=i & W & A & W & \cdots & W & A & W & A : up=j & X } \]
     \end{tnmath}
-    fixing the last or first letter changes the boundary to $WA^jX$
-    or $XA^iW$, respectively, proving one inclusion.
-    Conversely, if the right and left restrictions of a vector are
-    $\Gamma'_{W,L}(Y_i)$ and $\Gamma'_{W,L}(Z_j)$, then injectivity on
-    the common interior gives
+    fixing the last or first letter changes the boundary to $WA^jX$ or $XA^iW$. Conversely, if a vector has the
+    right and left restrictions $\Gamma'_{W,L}(Y_i)$ and $\Gamma'_{W,L}(Z_j)$, injectivity on the interior gives
     \begin{tnmath}
         \[ \tn{ W & A : up=j & Y_i } = \tn{ Z_j & A : up=i & W }. \]
     \end{tnmath}
-    The two-sided span yields matrices $R_j$ satisfying
-    $\sum_jR_jWA^j=I$. With $X=\sum_jR_jZ_j$ this gives
+    By the two-sided span $\sum_jR_jWA^j=I$ for some $R_j$; let $X=\sum_jR_jZ_j$. Then
     \begin{tnmath}
         \[ \tn{ Y_i } = \sum_j\, \tn{ R_j & W & A : up=j & Y_i } = \sum_j\, \tn{ R_j & Z_j & A : up=i & W } = \tn{ X & A : up=i & W }. \]
     \end{tnmath}
-    So the vector is $\Gamma'_{W,L+1}(X)$.
 \end{proof}
 
 \begin{lemma}[The extended open-chain kernel]
@@ -149,13 +138,9 @@ A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N & X },
     For continuous families of injective $A$ and nonzero $W$, the orthogonal
     projections onto these kernels are continuous at every fixed $N\geq2$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_mixed_extended_intersection,thm:mpo_mixed_extended_boundary_rank}
-    Each summand is positive, so a vector is in the kernel exactly if all its
-    two-site contiguous restrictions lie in $\mathcal S'_{W,2}$. By
-    Lemma~\ref{thm:mpo_mixed_extended_intersection}, iterated, it then lies in
-    $\mathcal S'_{W,N}$. Conversely, fixing the first or the last letter of an
-    extended boundary vector gives one again. Rank and continuity are
+    By positivity a kernel vector has its contiguous two-site restrictions in $\mathcal S'_{W,2}$; apply
+    Lemma~\ref{thm:mpo_mixed_extended_intersection}. Rank and continuity are
     Lemma~\ref{thm:mpo_mixed_extended_boundary_rank}.
 \end{proof}

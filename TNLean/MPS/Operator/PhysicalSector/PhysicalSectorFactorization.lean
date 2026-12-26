@@ -95,6 +95,10 @@ abbrev SectorIndex (F : PhysicalSectorFactorization K)
     (k : Fin F.sectorCount) :=
   Fin (F.leftDim k) × Fin (F.rightDim k)
 
+/-- The direct sum of the one-site physical-sector indices. -/
+abbrev SectorSiteIndex (F : PhysicalSectorFactorization K) :=
+  Σ k : Fin F.sectorCount, SectorIndex F k
+
 /-- The index space supporting the neighboring operator between sectors `k`
 and `h`. -/
 abbrev NeighborIndex (F : PhysicalSectorFactorization K)

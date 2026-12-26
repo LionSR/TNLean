@@ -91,10 +91,8 @@ ground state $\Psi_0$.
     $\lbrack j-m-R,j+m+R)\cap\lbrack0,L)$ \cite[lines 774--778]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    Each buffer support $X$ in~(\ref{eq:hastings_three_way_parts}) meets both
-    $\lbrack j-m,L)$ and $\lbrack0,j+m)$; since $\operatorname{diam}(X)\le R$,
-    $X\subseteq\lbrack j-m-R,j+m+R)$. For $m=2$, $R=1$ on ten sites with $j=5$
-    the three supports are
+    A buffer support $X$ meets $\lbrack j-m,L)$ and $\lbrack0,j+m)$ with diameter at most $R$, so
+    $X\subseteq\lbrack j-m-R,j+m+R)$. For $m=2$, $R=1$, $j=5$ on ten sites
     \begin{tnmath}
         \begin{gather*}
             \tn{ H_L & & & | & | & | & | & | & | & | \\ j : cut \on (5.5,.4)..(5.5,1.6) } \qquad
@@ -102,8 +100,7 @@ ground state $\Psi_0$.
             \tn{ | & | & H_B & & & & & & | & | \\ j : cut \on (5.5,.4)..(5.5,1.6) }
         \end{gather*}
     \end{tnmath}
-    Subtracting a scalar multiple of $1$ in
-    (\ref{eq:hastings_ground_centered}) preserves supports.
+    Scalars preserve supports.
 \end{proof}
 
 \begin{lemma}[Norm of the buffer part]
@@ -126,9 +123,7 @@ ground state $\Psi_0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Each site $x$ lies in at most $2^{2R+1}$ supports $X\subseteq[x-R,x+R]$ of
-    diameter at most $R$, and by Lemma~\ref{thm:hastings_three_way_splitting_supports}
-    every buffer support meets $[j-m-R,j+m+R)$ (at most $2(m+R)$ sites), giving
-    at most $2(m+R)2^{2R+1}$ buffer terms. The triangle inequality and
-    $\|\widetilde M\|\le 2\|M\|$ conclude.
+    Each of the at most $2(m+R)$ sites of $[j-m-R,j+m+R)$, which all buffer supports meet
+    (Lemma~\ref{thm:hastings_three_way_splitting_supports}), lies in at most $2^{2R+1}$ supports $X\subseteq[x-R,x+R]$.
+    Moreover $\|\widetilde M\|\le 2\|M\|$.
 \end{proof}

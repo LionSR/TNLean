@@ -125,11 +125,8 @@ $Z=\re\tr\rho^{(L+R)}(M)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_diagonal_cut_classical_mutual_information}
-    Positive semidefiniteness makes every diagonal entry real and non-negative,
-    so $W_{x,y}\geq0$ and its scalar extension is the complex diagonal
-cut matrix. The entries of $\widehat P$ sum to $Z^{-1}Z=1$, and
-    Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information} gives the
-    bound.
+    The diagonal of a positive operator is nonnegative, so $W_{x,y}\geq0$, and $\widehat P$ sums to
+    $Z^{-1}Z=1$. Apply Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information}.
 \end{proof}
 
 \begin{corollary}[Classical estimate for the diagonal of a matrix product density operator]
@@ -336,16 +333,10 @@ block states agree.
     $S_L^{(N)}(A)=S_{N-L}^{(N)}(A)$.
 \end{lemma}
 \begin{proof}\leanok
-    The reduced state of the first $L$ spins is $\rho_L\propto WW^\dagger$, where
-    $W$ is the matrix of amplitudes $\bra{u\,w}V^{(N)}(A)\rangle$ with $u$ the
-    first $L$ spins and $w$ the remaining $N-L$. By cyclic invariance of the
-    amplitudes, the reduced state of the complement is
-    $\propto\overline{W^\dagger W}$.
-    Cyclic invariance of the entropy,
-    $S(WW^\dagger)=S(W^\dagger W)$, together with invariance of the entropy
-    under entrywise conjugation of a Hermitian matrix,
-    $S(\overline{W^\dagger W})=S(W^\dagger W)$, gives
-    $S_L^{(N)}(A)=S_{N-L}^{(N)}(A)$.
+    Let $W$ be the matrix of amplitudes $\bra{u\,w}V^{(N)}(A)\rangle$, $u$ the first $L$ spins and $w$ the
+    others. The reduced states are $\propto WW^\dagger$ and, by cyclic invariance,
+    $\propto\overline{W^\dagger W}$, and
+    $S(WW^\dagger)=S(W^\dagger W)=S(\overline{W^\dagger W})$.
 \end{proof}
 
 \begin{lemma}[Pure-state area-law monotonicity]\label{prop:pure_area_monotone}
@@ -359,12 +350,8 @@ block states agree.
 \end{lemma}
 \begin{proof}\leanok
     \uses{prop:mutual_info_monotone}
-    Applying the block-entropy form of strong subadditivity underlying
-    Lemma~\ref{prop:mutual_info_monotone} to the purification
-    MPDO of $A$ gives
-    $S_{N-L}+S_L\le S_{L+1}+S_{N-L-1}$, which by the Schmidt
-    symmetry $S_{N-L}=S_L$ and $S_{N-L-1}=S_{L+1}$ reduces to
-    $S_L\le S_{L+1}$.
+    Strong subadditivity, as in Lemma~\ref{prop:mutual_info_monotone}, for the purification MPDO of $A$ is
+    $S_{N-L}+S_L\le S_{L+1}+S_{N-L-1}$, that is $2S_L\le2S_{L+1}$ by Lemma~\ref{lem:schmidt_symmetry}.
 \end{proof}
 
 \begin{lemma}[Operator-Schmidt Gram is a transfer-map power]
@@ -391,10 +378,8 @@ The Gram matrices of the two factors are transfer-map powers:
 \end{lemma}
 \begin{proof}\leanok
     The wires between the rows are the sums
-$\sum_\sigma(A^\sigma)_{b_1b_2}\overline{(A^\sigma)_{a_1a_2}}$ and
-$\sum_\tau(A^\tau)_{p_2p_1}\overline{(A^\tau)_{q_2q_1}}$ of the Gram matrices.
-Read from the right, each column applies $\E_A$ once to the matrix unit that
-the right ends fix.
+    $\sum_\sigma(A^\sigma)_{b_1b_2}\overline{(A^\sigma)_{a_1a_2}}$ and
+    $\sum_\tau(A^\tau)_{p_2p_1}\overline{(A^\tau)_{q_2q_1}}$. From the right, each column applies $\E_A$.
 \end{proof}
 
 \begin{lemma}[RFP collapse of the operator-Schmidt Grams]
@@ -436,11 +421,9 @@ number of columns
     The roots are counted with algebraic multiplicity.
 \end{lemma}
 \begin{proof}\leanok
-    Opening the two bonds at the ends of the block in the picture of
-    $\rho_L^{(N)}(A)$ gives
-$\rho_L^{(N)}(A)=c\,L_L(R_mR_m^\dagger)L_L^\dagger$, whose charpoly-root
-entropy sum is that of $c\,(R_mR_m^\dagger)(L_L^\dagger L_L)$ by cyclic
-invariance.
+    Opening the two bonds at the ends of the block gives
+    $\rho_L^{(N)}(A)=c\,L_L(R_mR_m^\dagger)L_L^\dagger$, with the entropy of
+    $c\,(R_mR_m^\dagger)(L_L^\dagger L_L)$ by cyclic invariance.
 \end{proof}
 
 \begin{theorem}[A renormalization fixed point saturates the area law]
@@ -457,20 +440,17 @@ canonical form.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pure_block_entropy_env_charpoly,lem:rfp_schmidt_gram_collapse}
-    By Lemma~\ref{lem:pure_block_entropy_env_charpoly}, $S_L^{(N)}(A)$ is
-determined by the bond environment
-$(R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)$ and a scalar that depends only on
-$N$. Since $1\le L<\lfloor N/2\rfloor$, the four lengths
-    $L$, $L+1$, $N-L$, and $N-(L+1)$ are positive.
+    By Lemma~\ref{lem:pure_block_entropy_env_charpoly}, $S_L^{(N)}(A)$ depends only on $N$ and
+    $(R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)$. As $L$, $L+1$, $N-L$, $N-(L+1)$ are positive,
     Lemma~\ref{lem:rfp_schmidt_gram_collapse} gives
-\[
-(R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)
-=
-(R_1R_1^\dagger)(L_1^\dagger L_1)
-=
-(R_{N-(L+1)}R_{N-(L+1)}^\dagger)
-(L_{L+1}^\dagger L_{L+1}).
-\]
+    \[
+    (R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)
+    =
+    (R_1R_1^\dagger)(L_1^\dagger L_1)
+    =
+    (R_{N-(L+1)}R_{N-(L+1)}^\dagger)
+    (L_{L+1}^\dagger L_{L+1}).
+    \]
 \end{proof}
 
 \begin{corollary}[A renormalization fixed point has a constant block-entropy chain]
@@ -527,12 +507,9 @@ $\rank\rho_L\leq\rank W\leq D^2$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:operator_schmidt_rank}
-    Let $W$ be the amplitude matrix of Lemma~\ref{lem:operator_schmidt_rank}. It
-    maps $w$ to the vector of $\mathcal S_L$ with $X=\sum_\tau w_\tau A^{\tau}$,
-    and by hypothesis every $X$ is of this form, so the range of $W$ is
-    $\mathcal S_L$. The ranges of $WW^\dagger$ and $W$ agree, and
-    $\rho_L^{(N)}(A)$ is a nonzero multiple of $WW^\dagger$ unless $W=0$, when
-    both spaces are zero.
+    The amplitude matrix $W$ of Lemma~\ref{lem:operator_schmidt_rank} maps $w$ to the vector of
+    $\mathcal S_L$ with $X=\sum_\tau w_\tau A^{\tau}$, and every $X$ is of this form. So $\mathcal S_L$ is the
+    range of $W$, hence of $WW^\dagger\propto\rho_L^{(N)}(A)$.
 \end{proof}
 
 \begin{lemma}[The reduced pure block state is a density matrix]
@@ -561,11 +538,9 @@ normalization fixes to one.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:operator_schmidt_rank,lem:trace_one_positive_rank,lem:reduced_pure_block_state_density}
-    The reduced state $\rho_L^{(N)}(A)$ is a density matrix
-    (Lemma~\ref{lem:reduced_pure_block_state_density}), so its rank is positive
-    by Lemma~\ref{lem:trace_one_positive_rank}. Its rank is at most $D^2$ by
-    Lemma~\ref{lem:operator_schmidt_rank}. The rank bound on the entropy gives
-    $S_L^{(N)}(A)\leq\log(D^2)=2\log D$.
+    The density matrix $\rho_L^{(N)}(A)$ (Lemma~\ref{lem:reduced_pure_block_state_density}) has rank between
+    $1$ (Lemma~\ref{lem:trace_one_positive_rank}) and $D^2$ (Lemma~\ref{lem:operator_schmidt_rank}), so its
+    entropy is at most $\log(D^2)$.
 \end{proof}
 
 \begin{lemma}[Nonnegativity of the pure-state block entropy]

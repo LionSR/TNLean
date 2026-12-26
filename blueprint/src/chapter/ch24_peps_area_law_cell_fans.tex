@@ -98,10 +98,7 @@ of the opposing cells (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan}
-    Every point of $Q$ lies on the segment from $c$ to some point of the
-    perimeter. Every perimeter point belongs to an elementary segment,
-    so it lies in the corresponding fan triangle. Conversely, every
-    vertex lies in $Q$, and convexity keeps each triangle in $Q$.
+    Every point of $Q$ lies on a segment from $c$ to a point of some elementary segment; conversely, $Q$ is convex.
 \end{proof}
 
 \begin{lemma}[Intersections of fan triangles]
@@ -118,10 +115,8 @@ of the opposing cells (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan}
-    A point different from $c$ determines a unique perimeter point
-    on the ray from $c$. It belongs to both triangles if and only if
-    that perimeter point lies in $e\cap e'$. The center $c$
-    belongs to every triangle.
+    A point $x\ne c$ determines the perimeter point $u$ on its ray from $c$, and $x\in P_e\cap P_{e'}$ if and only if
+    $u\in e\cap e'$.
 \end{proof}
 
 \subsection{The primary containing a non-belt fine cell}
@@ -158,9 +153,8 @@ of the opposing cells (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_nonbelt_pitch_index,def:area_law_primary_regions,thm:area_law_fine_cell_containment,thm:area_law_dyadic_closures}
-    Since neither residue is selected, each shifted coordinate remainder
-    lies between $1$ and $m-1$. So the interior of the fine cell
-    lies in $D_k\cap I_{a,b}(j(z))$. Take closures.
+    Neither residue is selected, so each shifted remainder lies in $[1,m-1]$, and the interior of the cell lies in
+    $D_k\cap I_{a,b}(j(z))$. Take closures.
 \end{proof}
 
 \begin{lemma}[Unique primary identifier]
@@ -174,11 +168,8 @@ of the opposing cells (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_nonbelt_primary_containment,thm:area_law_primary_pitch_membership,thm:area_law_primary_diameter_separation}
-    The open fine square is nonempty and lies in $D_k\cap I_{a,b}(j(z))$,
-    so the pitch index $j(z)$ is retained.
-    If two distinct primary birth regions contained $\overline{Q_\ell(z)}$,
-    an interior point would belong to both, contradicting their positive
-    separation within the layer.
+    The nonempty open fine square lies in $D_k\cap I_{a,b}(j(z))$, so $j(z)$ is retained. Distinct primary birth
+    regions of a layer have positive separation, so only one contains $\overline{Q_\ell(z)}$.
 \end{proof}
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--323,

@@ -70,15 +70,11 @@ of another.
     self-adjoint. The isometries satisfy the $F$-move for the $F$-symbols that
     they define.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpo_joint_rep_s3_regular_data,thm:mpo_cap_realized_subset_coupled_pentagon}
-    On the diagonal both decompositions are the Clebsch--Gordan decomposition
-    of $\rho_a(g)\otimes\rho_b(g)$. The representations are unitary and
-    equivalent to their conjugates, by $\sigma_x$ in the two-dimensional case,
-    which gives self-adjointness. The operators are normal and pairwise
-    inequivalent, so exact fusion determines $F$-symbols satisfying the
-    $F$-move.
+    On the diagonal both are the Clebsch--Gordan decomposition of $\rho_a(g)\otimes\rho_b(g)$. The representations are
+    unitary and equivalent to their conjugates, by $\sigma_x$ in dimension two, so the operators are
+    self-adjoint. As they are normal and inequivalent, exact fusion determines $F$-symbols with the $F$-move.
 \end{proof}
 
 \begin{lemma}[A normal state symmetric under $\mathrm{Rep}(S_3)$]
@@ -104,14 +100,10 @@ of another.
     hypothesis that every action multiplicity is one, although all
     $N_{ab}^c\le1$~\cite{gap:glm23_mpo_symmetric_mps_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_rep_s3_regular_module,lem:glm_fusion_f_invertible}
-    The letters are $O_a^{e,e}=\rho_a(e)=\Id$, so the periodic operator
-    multiplies $\ket{e\cdots e}$ by $\tr\Id_{d_a}$. The matrix
-    $F_{\sigma\sigma\sigma}^{\sigma}$ has three rows and three columns, one
-    for each irreducible representation. It is invertible, so its columns are
-    distinct and its entries cannot all be one.
+    As $O_a^{e,e}=\rho_a(e)=\Id$, the operator multiplies $\ket{e\cdots e}$ by $\tr\Id_{d_a}$. The matrix
+    $F_{\sigma\sigma\sigma}^{\sigma}$ is $3\times3$ and invertible, so its entries are not all one.
 \end{proof}
 
 \begin{corollary}[Phase of the regular module]

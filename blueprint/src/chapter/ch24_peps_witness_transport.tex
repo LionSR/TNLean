@@ -22,10 +22,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_tensor_transport}
-    Both edge maps send the endpoint pair of $e$ to the same pair.
-    At a vertex $z$, both pushforward tensors read the component of $A$
-    at $\phi^{-1}(\psi^{-1}(z))$, and the incident-edge bijections
-    and identifications of equal bond spaces compose.
+    Both edge maps send the endpoint pair of $e$ to the same pair, and at $z$ both pushforwards read $A$ at
+    $\phi^{-1}(\psi^{-1}(z))$.
 \end{proof}
 
 \begin{definition}[Conjugate insertion at an edge]%
@@ -54,11 +52,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regionInsertedCoeff_transport}
-    Let $R'$ and $Z$ be the region and the matrix at $\phi(e)$, and take $R=\phi^{-1}(R')$. Push the
-    configurations on $R$ and its complement forward to $R'$ and
-    apply~(\ref{eq:peps_conjugate_edge_insertion}). Carrying $Z$ back to the bond of $e$ preserves
-    multiplication and inversion, so it carries conjugation by $Z$ to conjugation by the
-    resulting matrix. Finally, $\phi(e_-)\in R'$ gives $e_-\in R$.
+    Let $R'$ and $Z$ be the region and the matrix at $\phi(e)$, and take $R=\phi^{-1}(R')\ni e_-$. Push the
+    configurations forward and apply~(\ref{eq:peps_conjugate_edge_insertion}); carrying $Z$ back to the bond
+    of $e$ preserves conjugation.
 \end{proof}
 
 \begin{lemma}[A vertical reference-edge coefficient identity]%
@@ -77,18 +73,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_horizontal_arc_window_witness,thm:peps_torus_coordinate_swap_windows,thm:peps_sameState_transport,thm:peps_edge_witness_pullback}
-    Exchange the coordinates and apply the horizontal construction
-    with window lengths $K,L$, at placement $(1,0)$.
-    The size bounds give $1+2K\leq h$ and $2L-1\leq w$,
-    so this placement satisfies the required inequalities.
-    The distinguished right edge is based at $(K,L-1)$ in the
-    exchanged torus. Its inverse image is the upward edge based at
-    $(L-1,K)$ in the original torus.
-    For $L=3$, $K=2$, $w=7$ and $h=5$ these are
+    Exchange the coordinates and apply the horizontal construction with window lengths $K,L$ at placement
+    $(1,0)$, where $1+2K\leq h$ and $2L-1\leq w$. Its right edge at $(K,L-1)$ comes from the upward edge at
+    $(L-1,K)$; for $L=3$, $K=2$, $w=7$ and $h=5$
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy, gap=1.2]{ R' : region, orange, label=none \on (2,1)..(3,3) \\ \sites{5}{7} \\ \wire (3,3), (4,3) : red, heavy \\ "$R'$" : orange \at (2.5,1.5) \\ "$f$" : red \at (3.5,3.35) } \quad\xrightarrow{\ \phi^{-1}\ }\quad \tn[lattice, periodic=xy, gap=1.2]{ R : region, orange, label=none \on (1,2)..(3,3) \\ \sites{7}{5} \\ \wire (3,3), (3,4) : red, heavy \\ "$R$" : orange \at (1.5,2.5) \\ "$e$" : red \at (3.3,3.5) } \]
     \end{tnmath}
-    Since $K+1<h$, neither edge crosses a coordinate seam, and
-    coordinate exchange preserves the first endpoint in the chosen
-    edge ordering. Pull the horizontal identity back by Lemma~\ref{thm:peps_edge_witness_pullback}.
+    As $K+1<h$, neither edge crosses a seam, and the first endpoint is preserved. Pull back by
+    Lemma~\ref{thm:peps_edge_witness_pullback}.
 \end{proof}

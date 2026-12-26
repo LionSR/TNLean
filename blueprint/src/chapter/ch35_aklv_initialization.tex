@@ -45,15 +45,11 @@
     This is the favorable initial filter used in the construction following
     \cite[Theorem~6.1]{Arad2013AreaLaw}, for the stated available-window range.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two distinct spectral values give $q\ge2$. The endpoint trial-vector
-    argument for the original chain gives $g\le1$.
-    Apply Lemma~\ref{thm:aklv_favorable_scalar_parameters} and then
-    Lemma~\ref{cor:aklv_logarithmic_clipped_filter} at $t_0$ and
-    $\ell=s^2$. The identities $\lfloor\ell/s\rfloor=s$ and
-    $\lfloor\sqrt\ell\rfloor=s$ give the displayed rank bound.
-    Squaring the amplitude estimate gives the stated $\Delta$.
+\begin{proof}\leanok
+    Two distinct spectral values give $q\ge2$, the endpoint trial vector $g\le1$. Apply
+    Lemma~\ref{thm:aklv_favorable_scalar_parameters}, and Lemma~\ref{cor:aklv_logarithmic_clipped_filter} at $t_0$,
+    $\ell=s^2$, where
+    $\lfloor\ell/s\rfloor=\lfloor\sqrt\ell\rfloor=s$. Square the amplitude.
 \end{proof}
 
 \begin{lemma}[The initial filtered product vector]
@@ -79,22 +75,15 @@
     This proves the initial step of \cite[Lemma~6.3]{Arad2013AreaLaw}
     for the stated available-window range.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Apply the product-overlap argument of
-    \cite[Lemma~2.2]{Arad2013AreaLaw} to the fixed vector $\phi$ of $K$;
-    the required inequality $D\Delta\le1/2$ follows from
-    $D\Delta\le10^{-5}$. Write $b=\langle\phi,\chi\rangle$ and
-    $z=\chi-b\phi$. Orthogonal projection gives $\|z\|\le1$.
-    Choosing the phase of the normalized output gives
+\begin{proof}\leanok
+    As $D\Delta\le10^{-5}\le1/2$, \cite[Lemma~2.2]{Arad2013AreaLaw} for the fixed vector $\phi$ of $K$ gives $\chi$. Let
+    $b=\langle\phi,\chi\rangle$ and $z=\chi-b\phi$, so $\|z\|\le1$; with the best phase
     \begin{align*}
         \|\psi_0-\phi\|^2
          & \le\frac{2\Delta\|z\|^2}{|b|^2}
         \le4D\Delta\le1/64.
     \end{align*}
-    Multiplication by $K$ increases the Schmidt rank of the product vector
-    by at most its operator Schmidt rank, and multiplication by a nonzero
-    scalar preserves that rank. Finally $t_0\ge0$, so
+    The filter multiplies the rank one of $\chi$ by at most $D$. As $t_0\ge0$,
     \begin{align*}
         \|\phi-\Omega\|^2 & \le1/100,                                        \\
         \|\psi_0-\Omega\|^2

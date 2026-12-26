@@ -19,11 +19,8 @@ The binomial counts below use the correction in
     Prefixes are intersected with the finite chain. This is the cut movement
     used in \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two prefixes differ on at most $|i-j|$ sites. The finite-partition
-    operator Schmidt rank inequality costs the square of their configuration
-    dimension, at most $q^{2|i-j|}$.
+\begin{proof}\leanok
+    The prefixes differ on at most $|i-j|$ sites; the finite-partition rank inequality costs the square of their dimension.
 \end{proof}
 
 \begin{lemma}[The same frequency operator at a target cut]
@@ -48,14 +45,10 @@ The binomial counts below use the correction in
     The same inequality holds for the residual ordinary-frequency presentation
     of this operator.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_window_frequency_rank,thm:aklv_cut_transport}
-    Renaming the alphabet identifies the full-frequency slice with the
-    residual coefficient family. Inserting the distinguished count is a
-    bijection of the frequency vectors, so the weighted sums agree exactly.
-    Apply the fixed-frequency estimate at $a+u+1$, then move this same
-    operator to $c$. The two powers of $q$ multiply to the displayed exponent.
+    The two weighted sums agree, as inserting the distinguished count is a bijection. Apply
+    Lemma~\ref{thm:aklv_window_frequency_rank} at $a+u+1$ and move to $c$ by Lemma~\ref{thm:aklv_cut_transport}.
 \end{proof}
 
 \begin{lemma}[Low-frequency pieces of a Hamiltonian power]
@@ -76,20 +69,11 @@ The binomial counts below use the correction in
     These are the selected pieces in \cite[Lemma~4.2]{Arad2013AreaLaw}.
     Their number is $s(\lfloor\ell/s\rfloor+1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:aklv_target_frequency_rank}
-    Choose a minimum-frequency middle interaction as a function only of the
-    middle occurrence counts. Every full frequency vector of total $\ell$
-    has a selected count at most $\lfloor\ell/s\rfloor$.
-    Define $Q_{u,k}$ as the sum of the coefficients whose selected
-    interaction is $H_u$ and whose count there is $k$. The full ordered-word
-    expansion partitions into these disjoint parts, giving
-    (\ref{eq:aklv_low_frequency_power}).
-    For a fixed part use the weight $1$ when the selector chooses $H_u$ and
-    $0$ otherwise. Lemma~\ref{thm:aklv_target_frequency_rank}, with
-    $m=\ell-k$ and $c=a+\lfloor s/2\rfloor$, gives the bound.
-    The source interaction index is $u+1$.
+    In every word choose a least frequent middle interaction, by the middle counts alone. Let $Q_{u,k}$ be the part of the ordered-word
+    expansion of $G^\ell$ where it is $H_u$ and occurs $k$ times; then $k\le\lfloor\ell/s\rfloor$. The bound is
+    Lemma~\ref{thm:aklv_target_frequency_rank} with weights $1$ and $0$, $m=\ell-k$ and $c=a+\lfloor s/2\rfloor$.
 \end{proof}
 
 \begin{lemma}[An explicit rank bound before optimization]

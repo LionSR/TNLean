@@ -32,20 +32,18 @@ Only copies partially intersected by the region need be estimated.
     entropies agree, including when $R$ is empty or the whole block.
 \end{lemma}
 \begin{proof}\leanok
-    Write $a$ for the configuration on $R$, $b$ for that on its complement
-    within copy $i$, and $c$ for the configurations of all other copies.
-    Let $\nu$ be the product of the vectors in those other copies. Then
+    Let $a$ and $b$ be the configurations on $R$ and its complement in copy $i$, $c$ those of the other copies,
+    and $\nu$ the product of their vectors. Then
     \begin{align}
         \label{eq:chain_copy_region_coefficients}
         \Psi(a,b,c) & =\eta_i(a,b)\nu(c),
-                    & \sum_c|\nu(c)|^2    & =1.
+                    & \sum_c|\nu(c)|^2    & =1
     \end{align}
-    The loop of $\nu$ with its conjugate has value one, so
+    and the loop of $\nu$ with its conjugate has value one:
     \begin{tnmath}
         \[ \rho_{R_i} = \tn[up=a, down=a']{ | & \ulcorner & \urcorner & \ulcorner & \urcorner \\ \eta_i & & | & \nu & | \\ \bar\eta_i & & | & \bar\nu & | \\ | & \llcorner & \lrcorner & \llcorner & \lrcorner }
             = \tn[up=a, down=a']{ | & \ulcorner & \urcorner \\ \eta_i & & | \\ \bar\eta_i & & | \\ | & \llcorner & \lrcorner }. \]
     \end{tnmath}
-    Entropy is invariant under a bijective change of configuration coordinates.
 \end{proof}
 
 \begin{lemma}[Subadditivity across copies]
@@ -59,9 +57,8 @@ Only copies partially intersected by the region need be estimated.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_copy_region_state}
-    The embedded regions are disjoint. Apply regional subadditivity
-    successively and identify each marginal with its single-copy marginal.
-    The empty family contributes the entropy of the empty region, which is zero.
+    The embedded regions are disjoint. Apply regional subadditivity successively, and
+    Lemma~\ref{thm:chain_copy_region_state} to each marginal.
 \end{proof}
 
 \begin{lemma}[A uniform bound for every contiguous region]
@@ -79,19 +76,16 @@ Only copies partially intersected by the region need be estimated.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_copy_regions_entropy_sum}
-    Intersect the interval with each copy and apply the preceding theorem.
-    Empty intersections and whole-copy intersections have zero entropy.
-    The index of every partially intersected copy equals $\lfloor a/L\rfloor$ or $\lfloor b/L\rfloor$,
-    for $K=L=4$ and $I=\{6,\ldots,12\}$ the index $1$ or $3$,
+    In Lemma~\ref{thm:chain_copy_regions_entropy_sum} empty and whole-copy intersections have zero entropy. A
+    partially intersected copy has index $\lfloor a/L\rfloor$ or $\lfloor b/L\rfloor$, for $K=L=4$ and
+    $I=\{6,\ldots,12\}$ the index $1$ or $3$,
     \begin{tnmath}
         \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..16 \\
                 \eta : region, blue, label=below \on (1,1)..(4,1) \\ \eta : region, orange, label=below \on (5,1)..(8,1) \\
                 \eta : region, blue, label=below \on (9,1)..(12,1) \\ \eta : region, orange, label=below \on (13,1)..(16,1) \\
-                I : span, label=above \on (7,1)..(13,1) }. \]
+                I : span, label=above \on (7,1)..(13,1) }, \]
     \end{tnmath}
-    Thus at most two terms remain, and each is at most $B$.
-    If $L=0$, there are no partially intersected copies.
-    Finally, $B\ge0$ follows by applying the assumed bound to the empty region.
+    so at most two terms, each at most $B$, remain; and $B\ge0$ by the empty region.
 \end{proof}
 
 In particular, the single-copy bound $B=2\log2$ gives the source's

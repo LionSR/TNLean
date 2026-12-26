@@ -30,19 +30,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose one label in every multiplicity space, and let $R$ embed each input
-    endpoint into that copy. The induced full endpoint-pair inclusion is an
-    isometry. Since $E^\dagger E=I$ and $F^\dagger F=EE^\dagger$,
+    Let $R$ embed each input endpoint into one chosen copy of each sector. As $E^\dagger E=I$ and
+    $F^\dagger F=EE^\dagger$,
     \begin{align*}
-        (FE)^\dagger FE=I=(RE)^\dagger RE.
+        (FE)^\dagger FE=I=(RE)^\dagger RE,
     \end{align*}
-    The finite-dimensional Gram extension theorem gives a unitary $U$ on the
-    output space with $FE=URE$. Set
+    so $FE=URE$ for a unitary $U$ by Gram extension. Set
     \begin{tnmath}
         \[ T=\tn{ U & \\ R & R }\,. \]
     \end{tnmath}
-    The supported-vector identity follows by writing $\psi=E\chi$.
-    Matching-sector inclusion reconstructs every displayed weighted block
-    vector, and the known multiplicity-restoring coefficient identity gives
-    its stated image.
+    Matching-sector inclusion reconstructs the weighted block vectors.
 \end{proof}

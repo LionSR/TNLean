@@ -70,11 +70,8 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
 
 \begin{proof}\leanok
     \uses{thm:normal_tp_primitive_irred,lem:one_block_injective_of_injective,cor:blk_inj_zero_dim_one}
-    If $D=1$, trace preservation gives a nonzero $A^i$, which spans $\MN{1}$, and
-    Lemma~\ref{lem:one_block_injective_of_injective} gives $L=1$.
-    If $D\ge2$,
-    Lemma~\ref{thm:normal_tp_primitive_irred} gives a
-    block-injectivity length~$L$, and $L>0$ by Lemma~\ref{cor:blk_inj_zero_dim_one}. The matrices of
+    For $D=1$ take $L=1$ (Lemma~\ref{lem:one_block_injective_of_injective}). For $D\ge2$
+    Lemma~\ref{thm:normal_tp_primitive_irred} gives $L$, positive by Lemma~\ref{cor:blk_inj_zero_dim_one}, and the
     \tninline{ \tn{ A^{[L]} : up[heavy] } = \tn{ A & A & \cdots & A } } are the words of length~$L$.
 \end{proof}
 

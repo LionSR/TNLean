@@ -49,12 +49,9 @@ and in general every vertex has an index of its multiplicity space.
               $\GL$-gauge equivalent.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Fix $a,b,y,t$, and choose $c$ with $M_{c,x_0}^y>0$ and a basis vector of
-    this multiplicity space. In the coupled pentagon equation for the
-    transitions $x_0\to y\to z\to t$ under $c,b,a$, the matrix
-    $L(a,b;y,t)$ appears once and every other $L$-symbol starts at $x_0$,
+\begin{proof}\leanok
+    Fix $a,b,y,t$, some $c$ with $M_{c,x_0}^y>0$ and a basis vector there. In the coupled pentagon for
+    $x_0\to y\to z\to t$ under $c,b,a$ every $L$-symbol except $L(a,b;y,t)$ starts at $x_0$,
     \begin{tnmath}
         \[ \diagram{ & \tree{ ((a b)_v (c x_0)_y)_t } & & \\
                 \tree{ (a (b (c x_0)_y)_z)_t } & & & \tree{ (((a b)_v c)_e x_0)_t } \\
@@ -65,10 +62,8 @@ and in general every vertex has an index of its multiplicity space.
                 L(a,f;x_0,t) : below \wire (2,1), (3,1) \\
                 F^{abc}_e : right \wire (4,2), (3,1) } \]
     \end{tnmath}
-    The lower path consists of invertible matrices, so it gives a right
-    inverse of $L(a,b;y,t)$ in terms of values at $x_0$ and $F$. Solutions
-    that agree at $x_0$ have this right inverse in common, which gives~(1).
-    Claim~(2) applies~(1) to $L$ and the transformed $L'$.
+    As the lower path is invertible, $L(a,b;y,t)$ is determined by $F$ and values at $x_0$: this
+    is~(1). For~(2), apply~(1) to $L$ and the transformed $L'$.
 \end{proof}
 
 \begin{theorem}[Uniqueness for a trivial stabilizer]
@@ -84,16 +79,12 @@ and in general every vertex has an index of its multiplicity space.
     $F$-symbols, any two solutions on the regular module $M=N$ are
     $\GL$-gauge equivalent.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_one_block}
-    At $x_0$ the only transitions $x_0\to x_0\to y$ are those under the unit
-    and the label of $y$, and a scalar gauge at $x_0$ matches these entries
-    of $L$ and $L'$. For $x_0\to y\to t$ under $b,a$, the two matrices
-    $L(a,b;x_0,t)$ and $L'(a,b;x_0,t)$ differ by an invertible matrix on the
-    multiplicity space of $a$ from $y$ to $t$, because $b$ is determined by
-    $y$. Lemma~\ref{lem:mpo_sec6_one_block}(2) applies. On the regular
-    module take $x_0$ to be the unit.
+    The transitions $x_0\to x_0\to y$ are under the unit and the label of $y$; a scalar gauge at $x_0$ matches these
+    entries. For $x_0\to y\to t$ under $b,a$, where $y$ determines $b$, $L(a,b;x_0,t)$ and $L'(a,b;x_0,t)$ differ by an
+    invertible matrix on the multiplicity space of $a$ from $y$ to $t$. Apply Lemma~\ref{lem:mpo_sec6_one_block}(2). For
+    $M=N$ let $x_0$ be the unit.
 \end{proof}
 
 \begin{theorem}[Uniqueness for a stabilizer of order two]
@@ -111,26 +102,20 @@ and in general every vertex has an index of its multiplicity space.
     label reaches one block. Then any two solutions in $\mathcal P(F,M)$ are
     $\GL$-gauge equivalent, for all $F$-symbols $F$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_one_block}
     Let $V(b,y)$ be the entry of $L$ for $x_0\to x_0\to y$ under $g,b$,
     \begin{tnmath}
         \[ \tree{ (b (g x_0)_{x_0})_y } = V(b,y)\, \tree{ ((b g)_{\tau b} x_0)_y }. \]
     \end{tnmath}
-    The coupled pentagon equation for $g,g,b$ makes $V(b_0,y)^2$ the same number
-    for $y=y_1$ and $y=y_2$. If $V(b_0,y_1)=V(b_0,y_2)$ also held, then for
-    the dual $d$ of $b_0$ the invertible matrix $L(d,b_0;x_0,x_0)$ would have
-    two proportional columns, those of the channels $1$ and $g$. Hence
-    $V(b_0,y_2)=-V(b_0,y_1)$ in every solution, and the ratio
-    $V(b_0,y)/V'(b_0,y)$ of two solutions does not depend on $y$. For the
-    other labels a scalar gauge at $x_0$ removes the ratio, and an overall
-    scalar removes the common one. After this normalization the entries of $L$
-    and $L'$ for $x_0\to x_0\to y$ agree, so the matrix that carries
-    $L'(a,b;x_0,t)$ to $L(a,b;x_0,t)$ commutes with the action of $g$ and does
-    not mix the intermediate blocks. Its restriction to one intermediate block
-    $y$ is the same for the labels $b$ and $\tau b$ that reach $y$, and
-    Lemma~\ref{lem:mpo_sec6_one_block}(2) applies.
+    The coupled pentagon for $g,g,b$ gives $V(b_0,y_1)^2=V(b_0,y_2)^2$. Equal values would make the columns of the channels $1$ and
+    $g$ in the invertible $L(d,b_0;x_0,x_0)$, $d$ dual to $b_0$, proportional. So
+    $V(b_0,y_2)=-V(b_0,y_1)$, and the ratio $V(b_0,y)/V'(b_0,y)$ of two solutions does not depend on $y$.
+
+    An overall scalar removes it, a scalar gauge at $x_0$ the ratios of the other labels. Then $L$ and $L'$ agree for
+    $x_0\to x_0\to y$, so the matrix taking $L'(a,b;x_0,t)$ to $L(a,b;x_0,t)$ commutes with $g$ and preserves each
+    intermediate block $y$, where it is the same for both labels $b$, $\tau b$ that reach $y$. Apply
+    Lemma~\ref{lem:mpo_sec6_one_block}(2).
 \end{proof}
 
 \begin{lemma}[Relabelling the blocks]
@@ -145,14 +130,10 @@ and in general every vertex has an index of its multiplicity space.
     $\mathcal P(F,M_0)$ is permutation-gauge equivalent to every solution in
     $\mathcal P(F,M_1)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Relabelling the blocks by $\sigma_p^{-1}$ permutes the entries of a
-    solution in $\mathcal P(F,M_p)$. The coupled pentagon equation sums over
-    all intermediate blocks and invertibility is a condition on each matrix
-    separately, so the result lies in $\mathcal P(F,M)$. The two solutions
-    obtained in this way are $\GL$-gauge equivalent by hypothesis, and
-    composing with the two relabellings gives the claim.
+\begin{proof}\leanok
+    Relabelling by $\sigma_p^{-1}$ takes $\mathcal P(F,M_p)$ to $\mathcal P(F,M)$, since the coupled pentagon
+    sums over all intermediate blocks and invertibility concerns each matrix. There the solutions are
+    $\GL$-gauge equivalent.
 \end{proof}
 
 \begin{lemma}[Unit normalization of a multiplicity-free solution]
@@ -175,15 +156,10 @@ and in general every vertex has an index of its multiplicity space.
               $L_0(e,b;x,y)=1$ and $L_0(a,e;x,y)=1$ on all active entries.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Claim~(1) is the gauge action on $1\times 1$ blocks.
-    For~(2), set $d_x=L(e,e;x,x)$. The active unit-channel blocks are
-    invertible $1\times 1$ matrices, so each active unit-channel entry,
-    including $d_x$, is nonzero. The $(e,e,b)$ and $(a,e,e)$ coupled pentagons
-    then identify $L(e,b;x,y)=d_y$ and $L(a,e;x,y)=d_x$ by cancellation.
-    Applying the scalar gauge from~(1) with $g_{e,x}^x=d_x^{-1}$ and
-    $g_{a,x}^y=1$ for $a\neq e$ gives $L_0(e,b;x,y)=L_0(a,e;x,y)=1$.
+\begin{proof}\leanok
+    Claim~(1) is the gauge action on $1\times 1$ blocks. For~(2), let $d_x=L(e,e;x,x)$. The active unit-channel entries are
+    nonzero, so the $(e,e,b)$ and $(a,e,e)$ pentagons give $L(e,b;x,y)=d_y$ and $L(a,e;x,y)=d_x$. Use the gauge
+    $g_{e,x}^x=d_x^{-1}$ and $g_{a,x}^y=1$ for $a\neq e$.
 \end{proof}
 
 \subsection{Fibonacci and Yang--Lee module-category completeness}
@@ -233,14 +209,11 @@ and in general every vertex has an index of its multiplicity space.
               $\mathcal P(F^{\mathrm{Fib}},N^{\mathrm{Fib}})$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_sec6_trivial_stabilizer}
-    Claim~(1) is a finite comparison. Unitarity is $\phi^{-2}+\phi^{-1}=1$ on
-    the only $2\times 2$ block $(\tau,\tau;\tau,\tau)$, and the coupled
-    pentagon equation is the pentagon identity of $F^{\mathrm{Fib}}$.
-    By Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} any two
-    solutions in the locus are gauge equivalent, which is stronger than~(3).
+    Claim~(1) is a finite comparison. For~(2), unitarity is $\phi^{-2}+\phi^{-1}=1$ on the only $2\times 2$ block
+    $(\tau,\tau;\tau,\tau)$, and the coupled pentagon is the pentagon of $F^{\mathrm{Fib}}$. By
+    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} all solutions are gauge equivalent, which implies~(3).
 \end{proof}
 
 \begin{theorem}[Complete indecomposable module-category classification for Fibonacci and Yang--Lee]
@@ -263,20 +236,12 @@ and in general every vertex has an index of its multiplicity space.
               $L_{\mathrm{can}}$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_sec6_trivial_stabilizer,lem:mpo_sec6_unique_transport,lem:mpo_sec6_unitary_fib_properties,thm:mpo_symmetry_fibonacci_indecomposable}
-    Claim~(1) applies Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} to
-    the Fibonacci fusion ring, using
-    Lemma~\ref{lem:mpo_sec6_unitary_fib_properties}(2) for $F^{\mathrm{Fib}}$
-    and the Yang--Lee coupled-pentagon membership of
-    Definition~\ref{def:mpo_mb_yang_lee_data} for $F^{\mathrm{YL}}$. For~(2),
-    invertibility of $L$ implies that $M$ is a nonnegative integer
-    representation of the Fibonacci fusion ring;
-    Lemma~\ref{thm:mpo_symmetry_fibonacci_indecomposable} forces $s=2$ and
-    $M=\sigma\cdot N^{\mathrm{Fib}}$ for a permutation $\sigma$, after which
-    Lemma~\ref{lem:mpo_sec6_unique_transport} and~(1) yield
-    permutation-gauge equivalence to $L_{\mathrm{can}}$.
+    Claim~(1) is Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}, as $L_{\mathrm{can}}\in\mathcal P(F,N^{\mathrm{Fib}})$ by
+    Lemma~\ref{lem:mpo_sec6_unitary_fib_properties}(2) and Definition~\ref{def:mpo_mb_yang_lee_data}. For~(2), $L$ is
+    invertible, so $M$ represents the Fibonacci fusion ring, and $s=2$, $M=\sigma\cdot N^{\mathrm{Fib}}$ by
+    Lemma~\ref{thm:mpo_symmetry_fibonacci_indecomposable}. Apply Lemma~\ref{lem:mpo_sec6_unique_transport} and~(1).
 \end{proof}
 
 \subsection{Complete four-phase classification for $\mathrm{Rep}(S_3)$}
@@ -378,13 +343,10 @@ and in general every vertex has an index of its multiplicity space.
         \label{eq:mpo_sec6_reps3_locus}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_cap_reps3_canonical_mem}
-    For $H=\Z_1$ this is Lemma~\ref{lem:mpo_cap_reps3_canonical_mem}, since the
-    reindexing preserves invertibility and the coupled pentagon equation. The
-    other claims are, after clearing denominators, finitely many identities
-    between integers.
+    For $H=\Z_1$ reindex Lemma~\ref{lem:mpo_cap_reps3_canonical_mem}. The other claims are, after clearing denominators,
+    finitely many identities between integers.
 \end{proof}
 
 \begin{lemma}[Unique $\GL$-orbit for the $\Z_2$ phase of $\mathrm{Rep}(S_3)$]
@@ -399,35 +361,17 @@ and in general every vertex has an index of its multiplicity space.
     $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M^{(\Z_2)})$ is $\GL$-gauge
     equivalent to $L^{(\Z_2)}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_scalar_gauge_and_unit_norm,lem:mpo_sec6_reps3_subgroup_locus}
-    For a multiplicity-free $\mathrm{Rep}(S_3)$ action, the coupled pentagon
-    reduces to a scalar sum against $\tfrac12 F_{\Z}$. Invertibility makes
-    every active $1\times 1$ block nonzero, and scalar gauges with $g_{0,x}^x=1$
-    preserve unit normalization. Start with the unit-normalized representative
-    $L_0$ from Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(2).
-    A specialized pentagon makes $L_0(2,2;0,0\mid 1,0)$ and
-    $L_0(2,2;1,1\mid 0,0)$ equal. Inverting their common nonzero value in
-    the gauge component $g_{2,1}^0$ makes both entries $1$ in $L_1$.
+    Start with the unit-normalized $L_0$ of Lemma~\ref{lem:mpo_sec6_scalar_gauge_and_unit_norm}(2); gauges with $g_{0,x}^x=1$ keep
+    it so. A pentagon gives $L_0(2,2;0,0\mid 1,0)=L_0(2,2;1,1\mid 0,0)$, and $g_{2,1}^0$ makes both entries $1$.
+    A gauge on object $1$ only makes the entries $(1,2;0,0\mid 1,1)$, $(2,1;0,0\mid 1,1)$ and $(1,2;0,1\mid 1,1)$ equal to $1$; by the
+    pentagons all active $(1,2)$ and $(2,1)$ entries are then $1$.
 
-    A second scalar gauge leaves the $(2,2)$ entries unchanged. Its three
-    nontrivial components are in object $1$ and are chosen using inverses of
-    the corresponding nonzero entries of $L_1$. This gives
-    $L_2(1,2;0,0\mid 1,1)=L_2(2,1;0,0\mid 1,1)=L_2(1,2;0,1\mid 1,1)=1$.
-    The coupled pentagons then force every active $(1,2)$ and $(2,1)$ entry
-    of $L_2$ to equal $1$.
-
-    Put $A=L_2(1,1;0,0\mid 0,0)$ and $B=L_2(1,1;0,0\mid 0,1)$.
-    The remaining active $(1,1)$ entries are $B$ for $c=1$ and $x=y$,
-    $-B$ for $c=1$ and $x\ne y$, and $(-1)^{x+z}A$ for $c\in\{0,2\}$,
-    as follows from the coupled pentagons. Invertibility gives $B\ne 0$:
-    otherwise the entire $c=1$ column at $x=y=0$ vanishes. The all-$\pi$
-    pentagon gives $A/2+B^2=A$, hence $A=2B^2$. The uniform scalar gauge
-    $B^{-1}$ on object $1$ multiplies the $(1,1)$ entries by $B^{-1}$
-    for $c=1$ and by $B^{-2}$ for $c\in\{0,2\}$, without changing the
-    other active entries. The result is the canonical integer table
-    $L^{(\Z_2)}$. Compose the gauge equivalences.
+    In the new solution $L_2$ let $A=L_2(1,1;0,0\mid 0,0)$ and $B=L_2(1,1;0,0\mid 0,1)$. By the pentagons the active $(1,1)$ entries
+    are $B$ ($x=y$) and $-B$ ($x\ne y$) for $c=1$, and $(-1)^{x+z}A$ for $c\in\{0,2\}$. By invertibility $B\ne 0$, and the all-$\pi$
+    pentagon $A/2+B^2=A$ gives $A=2B^2$. The gauge $B^{-1}$ on object $1$ multiplies only the $(1,1)$ entries, by $B^{-1}$ for $c=1$ and
+    by $B^{-2}$ for $c\in\{0,2\}$: this is $L^{(\Z_2)}$.
 \end{proof}
 
 \begin{lemma}[Unique $\GL$-orbit for the $\Z_3$ phase of $\mathrm{Rep}(S_3)$]
@@ -440,14 +384,10 @@ and in general every vertex has an index of its multiplicity space.
     $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M^{(\Z_3)})$ is $\GL$-gauge
     equivalent to $L^{(\Z_3)}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_sec6_order_two_stabilizer,lem:mpo_sec6_reps3_subgroup_locus}
-    The labels $\mathbf 1$ and $\psi$ fix the block $0$, right multiplication
-    by $\psi$ exchanges $\mathbf 1$ with $\psi$ and fixes $\pi$, and $\pi$
-    carries the block $0$ to the blocks $1$ and $2$.
-    Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} applies with $g=\psi$ and
-    $b_0=\pi$.
+    Apply Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} with $g=\psi$ and $b_0=\pi$: $\mathbf 1$ and $\psi$ fix the block
+    $0$, right multiplication by $\psi$ exchanges $\mathbf 1$ with $\psi$ and fixes $\pi$, and $\pi$ carries $0$ to $1$ and $2$.
 \end{proof}
 
 \begin{theorem}[Complete four-phase coupled-pentagon classification for $\mathrm{Rep}(S_3)$]
@@ -478,27 +418,16 @@ and in general every vertex has an index of its multiplicity space.
               or $L^{(S_3)}$ ($s=3$).
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_sec6_trivial_stabilizer,lem:mpo_sec6_unique_transport,lem:mpo_sec6_reps3_subgroup_locus,lem:mpo_sec6_reps3_z2_uniqueness,lem:mpo_sec6_reps3_z3_uniqueness,thm:mpo_cap_reps3_single_orbit_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mposym_su24_reps3_dual_classification}
-    For~(1), transporting a solution on $M^{(\Z_1)}$ to a single-block
-    $L$-symbol and applying
-    Theorem~\ref{thm:mpo_cap_reps3_single_orbit_rigidity} yields a gauge
-    equivalence to $L^{(\Z_1)}$, while
-    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} with
-    Lemma~\ref{lem:mpo_sec6_reps3_subgroup_locus} gives uniqueness on the
-    regular module $M^{(S_3)}$. For~(2), any block permutation
-    $\sigma\in S_3$ with $M^{(\Z_3)}=\sigma\cdot M^{(S_3)}$ would satisfy
-    $1=M^{(\Z_3)}_{\psi,\sigma^{-1}(0),\sigma^{-1}(0)}=M^{(S_3)}_{\psi,0,0}=0$,
-    a contradiction. For~(3), invertibility of $L$ implies that $M$ is a
-    nonnegative integer representation of $\mathrm{Rep}(S_3)$, and
-    Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity} derives
-    transpose duality    $M_a^{\mathsf T}=M_a$ from
-    $L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$.
-    Lemma~\ref{lem:mposym_su24_reps3_dual_classification} identifies $M$ up to
-    block permutation with one of the four subgroup tables $M^{(H)}$. Conclude by
-    Lemma~\ref{lem:mpo_sec6_unique_transport} with~(1)
-    and Lemmas~\ref{lem:mpo_sec6_reps3_z2_uniqueness}--\ref{lem:mpo_sec6_reps3_z3_uniqueness}.
+    Claim~(1) is Theorem~\ref{thm:mpo_cap_reps3_single_orbit_rigidity} for the one block of $M^{(\Z_1)}$, and
+    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} with Lemma~\ref{lem:mpo_sec6_reps3_subgroup_locus} for the regular module
+    $M^{(S_3)}$. For~(2), $M^{(\Z_3)}=\sigma\cdot M^{(S_3)}$ would give
+    $1=M^{(\Z_3)}_{\psi,\sigma^{-1}(0),\sigma^{-1}(0)}=M^{(S_3)}_{\psi,0,0}=0$. For~(3), $L$ is invertible, so $M$ is a
+    nonnegative integer representation, with $M_a^{\mathsf T}=M_a$ by
+    Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}, hence some $M^{(H)}$ up to block permutation
+    (Lemma~\ref{lem:mposym_su24_reps3_dual_classification}). Apply Lemma~\ref{lem:mpo_sec6_unique_transport}, (1) and
+    Lemmas~\ref{lem:mpo_sec6_reps3_z2_uniqueness}--\ref{lem:mpo_sec6_reps3_z3_uniqueness}.
 \end{proof}
 
 \subsection{The two phases with \texorpdfstring{$su(2)_4$}{su(2)4} symmetry}
@@ -549,11 +478,9 @@ and in general every vertex has an index of its multiplicity space.
     $L^{\mathrm{reg}}\in\mathcal P(F^{su(2)_4},N^{su(2)_4})$ and
     $L^{TY}\in\mathcal P(F^{su(2)_4},M^{TY})$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    After clearing denominators, the coupled pentagon equation and the
-    invertibility of each block are finitely many identities in
-    $\Z[\sqrt3]$, which are checked by evaluation.
+\begin{proof}\leanok
+    After clearing denominators, the coupled pentagon and the invertibility of the blocks are finitely many identities in
+    $\Z[\sqrt3]$.
 \end{proof}
 
 \begin{theorem}[The two phases with $su(2)_4$ symmetry]
@@ -585,24 +512,16 @@ and in general every vertex has an index of its multiplicity space.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 1890--1931.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_su24_locus,thm:mpo_sec6_trivial_stabilizer,thm:mpo_sec6_order_two_stabilizer,lem:mpo_sec6_unique_transport,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mposym_su24_reps3_dual_classification,thm:mpo_phase_classification_fusion_ring}
-    A solution forces $M_a^{\mathsf T}=M_a$ by
-    Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}, and
-    Lemma~\ref{lem:mposym_su24_reps3_dual_classification} leaves the two
-    actions. On the regular one
-    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer} gives uniqueness. In
-    $\mathcal M_{TY}$ the block $x$ is fixed by the labels $0$ and $2$ only.
-    The label $2$ exchanges $0$ with $2$ and $\tfrac12$ with $\tfrac32$ and
-    fixes $1$, which carries $x$ to $y$ and $z$, while $\tfrac12$ and
-    $\tfrac32$ carry $x$ to $s$. So
-    Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} applies with $g=2$ and
-    $b_0=1$. Lemma~\ref{lem:mpo_sec6_unique_transport} transports both
-    statements to a relabelled action, and with
-    Lemma~\ref{lem:mpo_sec6_su24_locus} this gives~(2). Claim~(3) combines~(1)
-    with the classification of phases by $L$-symbols,
-    Theorem~\ref{thm:mpo_phase_classification_fusion_ring}.
+    (1) By Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity} $M_a^{\mathsf T}=M_a$, and
+    Lemma~\ref{lem:mposym_su24_reps3_dual_classification} leaves the two actions. For the regular one use
+    Theorem~\ref{thm:mpo_sec6_trivial_stabilizer}, for $\mathcal M_{TY}$
+    Theorem~\ref{thm:mpo_sec6_order_two_stabilizer} with $x_0=x$, $g=2$ and $b_0=1$: only $0$ and $2$ fix $x$, $2$ exchanges
+    $0$ with $2$ and $\tfrac12$ with $\tfrac32$, $1$ carries $x$ to $y$ and $z$, and $\tfrac12$, $\tfrac32$ carry
+    it to $s$. Lemma~\ref{lem:mpo_sec6_unique_transport} covers relabelled actions.
+
+    (2) Add Lemma~\ref{lem:mpo_sec6_su24_locus}. (3) Add Theorem~\ref{thm:mpo_phase_classification_fusion_ring}.
 \end{proof}
 
 \begin{lemma}[Restriction and change of fusion bases]
@@ -636,15 +555,12 @@ and in general every vertex has an index of its multiplicity space.
               satisfy $L'\in\mathcal P(F',M)$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    In~(1), a label $v\notin A$ contributes nothing to the sum in the coupled
-    pentagon equation, as $N_{ab}^v=0$. The rows and the columns of a block of
-    $L$ with indices in $A$ and $X$ are all of its rows and columns, since
-    the intermediate blocks and labels lie in $X$ and $A$, so the block stays
-    invertible. In~(2), the factors $H_{ab}^v\otimes H_{vc}^e$ from the two
-    $L$-symbols on the left cancel the inverse in $F'$, which leaves the
-    equation for $L$ and $F$ multiplied by $H_{bc}^f\otimes H_{af}^e$.
+\begin{proof}\leanok
+    (1) $N_{ab}^v=0$ for $v\notin A$. The intermediate blocks and labels lie in $X$ and $A$, so the blocks of $L$ at $A$ and
+    $X$ are whole and stay invertible.
+
+    (2) The factors $H_{ab}^v\otimes H_{vc}^e$ on the left cancel the inverse in $F'$, which leaves the equation for $L$ and
+    $F$ multiplied by $H_{bc}^f\otimes H_{af}^e$.
 \end{proof}
 
 \begin{theorem}[$\mathrm{Rep}(S_3)$ phases as restrictions of $su(2)_4$ phases]
@@ -672,15 +588,11 @@ and in general every vertex has an index of its multiplicity space.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 1927, 1934, 1940, 1957, 1972.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_restriction,lem:mpo_sec6_su24_locus,thm:mposym_su24_reps3_nimreps,thm:mpo_sec6_reps3_complete_classification,lem:mpo_sec6_reps3_z2_uniqueness,lem:mpo_sec6_reps3_z3_uniqueness}
-    The identity of the $F$-symbols is a finite table. The labels $0,1,2$ are
-    closed under fusion and leave each of the three sets of blocks invariant,
-    so by Lemma~\ref{lem:mpo_sec6_restriction} the restrictions solve the
-    coupled pentagon equation for $F^{\mathrm{Rep}(S_3)}$, with the
-    multiplicities of the respective subgroup phase. On each of these the
-    solution is unique up to gauge.
+    The $F$-symbols agree by a finite table. As $0,1,2$ are closed under fusion and preserve the three sets of blocks,
+    the restrictions are, by Lemma~\ref{lem:mpo_sec6_restriction}, solutions for $F^{\mathrm{Rep}(S_3)}$ with the
+    multiplicities of the subgroup phases. For each of these the solution is unique up to gauge.
 \end{proof}
 
 \subsection{Second cohomology and exact abelian phase counts for \texorpdfstring{$\Z_2$ and $\Z_2\times\Z_2$}{Z2 and Z2 x Z2}}
@@ -697,11 +609,9 @@ and in general every vertex has an index of its multiplicity space.
     $|H|\le2$. If $|H|\le4$ and $H^2(H,\C^\times)\ne0$, then $H\cong\Z_2\times\Z_2$
     \cite[Section~III.A, local TeX line~1157]{Cirac2021Matrix}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The periodic resolution of a cyclic group identifies $H^2(H,\C^\times)$ with the quotient of
-    $\C^\times$ by the $|H|$-th powers, and every nonzero complex number is an $|H|$-th power. A group
-    of order at most three is cyclic, and a group of order four that is not cyclic is $\Z_2\times\Z_2$.
+\begin{proof}\leanok
+    By the periodic resolution, $H^2(H,\C^\times)$ is $\C^\times$ modulo $|H|$-th powers, which is trivial. A group of order at
+    most four is cyclic or $\Z_2\times\Z_2$.
 \end{proof}
 
 \begin{definition}[Haldane $2$-cocycle on $\Z_2\times\Z_2$]
@@ -738,21 +648,15 @@ and in general every vertex has an index of its multiplicity space.
               $H^2(K_4,\C^\times)\cong\Z_2$ and $|H^2(K_4,\C^\times)|=2$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The $2$-cocycle identity for $\omega_{\mathrm H}$ reduces to bilinearity
-    of $(g,h)\mapsto g_1 h_2$ over $\Z_2$, and direct evaluation gives
-    commutator phase $-1$. Because $a^2=1$ and $ab=ba$, the square of the
-    commutator phase of any $2$-cocycle is $1$, so it lies in $\{\pm 1\}$. When
-    $\omega(a,b)=\omega(b,a)$, choosing $r_a,r_b\in\C^\times$ with
-    $r_a^2=\omega(1,1)\omega(a,a)$ and $r_b^2=\omega(1,1)\omega(b,b)$ and
-    setting $\varphi(1)=\omega(1,1)$, $\varphi(a)=r_a$, $\varphi(b)=r_b$,
-    $\varphi(ab)=r_a r_b\omega(a,b)^{-1}$ solves $\delta\varphi=\omega$ on all
-    sixteen pairs of $K_4$ via the five cocycle equations at
-    $(a,a,b),(b,a,a),(a,b,b),(b,b,a),(a,b,ab)$. Applying this to the quotient
-    $\omega_1/\omega_2$ characterizes equality in $H^2(K_4,\C^\times)$, and
-    sending $1\in\Z_2$ to $[\omega_{\mathrm H}]$ gives a bijective homomorphism
-    $\Z_2\to H^2(K_4,\C^\times)$.
+\begin{proof}\leanok
+    (1) The cocycle identity for $\omega_{\mathrm H}$ is bilinearity of $(g,h)\mapsto g_1 h_2$ over $\Z_2$.
+
+    (2) The commutator phase has square $1$, as $a^2=1$ and $ab=ba$. If $\omega(a,b)=\omega(b,a)$, let
+    $r_a^2=\omega(1,1)\omega(a,a)$ and $r_b^2=\omega(1,1)\omega(b,b)$. Then $\varphi(1)=\omega(1,1)$, $\varphi(a)=r_a$,
+    $\varphi(b)=r_b$, $\varphi(ab)=r_a r_b\omega(a,b)^{-1}$ solves $\delta\varphi=\omega$ by the cocycle equations at
+    $(a,a,b),(b,a,a),(a,b,b),(b,b,a),(a,b,ab)$.
+
+    (3) Apply~(2) to $\omega_1/\omega_2$; send $1\in\Z_2$ to $[\omega_{\mathrm H}]$.
 \end{proof}
 
 \begin{definition}[Abelian matrix product operator phase set]
@@ -790,18 +694,12 @@ and in general every vertex has an index of its multiplicity space.
               $G$-set $G/H$ solving $d_{23}F=\omega$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpug_stabilizer_transition}
-    Pulling back the $3$-coboundary $\omega_1/\omega_2$ along $H\hookrightarrow G$
-    preserves admissibility of every subgroup $H\le G$, yielding~(1). Claim~(2)
-    composes the functorial cohomology maps along $e$ and $e^{-1}$. For~(3),
-    the stabilizer of the identity coset $1\in G/H$ is canonically isomorphic
-    to $H$; choosing coset representatives via
-    Lemma~\ref{thm:mpug_stabilizer_transition} and a $2$-cochain trivializing
-    $\omega|_H$ yields a basepoint solution $F_0$ on $G/H$, and composing~(2)
-    with the torsor bijection of Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} gives
-    the fiber bijection.
+    (1) As $\omega_1/\omega_2$ is a coboundary on every $H$, the same subgroups are admissible. (2) This is functoriality. (3) $H$
+    is the stabilizer of $1\in G/H$. Coset representatives (Lemma~\ref{thm:mpug_stabilizer_transition}) and a $2$-cochain
+    trivializing $\omega|_H$ give a solution on $G/H$; apply
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[Exact $\Z_2$ phase counts and transverse-field Ising model realization]
@@ -836,24 +734,20 @@ and in general every vertex has an index of its multiplicity space.
               eigenstates with eigenvalue $-NJ$ exchanged by $X^{\otimes N}$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_abelian_phase_torsor}
-    Claim~(1) checks whether $g\in H$. By Lemma~\ref{lem:mpo_sec6_h2_order_le_two},
-    both subgroups have trivial $H^2$, while $\omega_0|_{\Z_2}$ is trivial and
-    $\omega_1|_{\Z_2}$ has invariant $\sigma(\omega_1)=-1\neq 1$; this gives
-    the counts for $\omega_p$, and Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1)
-    together with the normalized-representative classification of
-    Lemma~\cite[``The classes of the cyclic cocycles'']{QICLean2026Blueprint} extends the count to
-    every $3$-cocycle $\omega$. Claim~(3) evaluates the cyclic $2$-cochain
-    invariant identity at $g=g^{-1}$. Claim~(4) verifies commutation of
-    $X^{\otimes N}$ with each $X_j$ and $Z_j Z_{j+1}$ entrywise in the
-    computational basis, where the two signs of $XZ=-ZX$ cancel,
+    (2) Both subgroups have trivial $H^2$ (Lemma~\ref{lem:mpo_sec6_h2_order_le_two}). On $\Z_2$, $\omega_0$ is trivial and $\omega_1$
+    is not, as $\sigma(\omega_1)=-1\neq 1$. Every $3$-cocycle is cohomologous to one of them
+    \cite[``The classes of the cyclic cocycles'']{QICLean2026Blueprint}; use
+    Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1).
+
+    (3) This is the cyclic $2$-cochain invariant identity at $g=g^{-1}$.
+
+    (4) $X^{\otimes N}$ commutes with $Z_j Z_{j+1}$, as two signs of $XZ=-ZX$ cancel,
     \begin{tnmath}
-        \[ \tn{ X : gate, green & X : gate, green \\ Z : gate, orange & Z : gate, orange } = \tn{ Z : gate, orange & Z : gate, orange \\ X : gate, green & X : gate, green }, \]
+        \[ \tn{ X : gate, green & X : gate, green \\ Z : gate, orange & Z : gate, orange } = \tn{ Z : gate, orange & Z : gate, orange \\ X : gate, green & X : gate, green }. \]
     \end{tnmath}
-    and evaluates $H(0,h)|+\cdots+\rangle$ and
-    $H(J,0)|0\cdots 0\rangle$, $H(J,0)|1\cdots 1\rangle$ directly.
+    Apply $H(0,h)$ and $H(J,0)$ to the vectors.
 \end{proof}
 
 \begin{theorem}[Complete eight-row phase count table for $\Z_2\times\Z_2$]
@@ -890,19 +784,13 @@ and in general every vertex has an index of its multiplicity space.
               is the number~(\ref{eq:mpo_sec6_klein_phase_formula}).
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_klein_h2, lem:mpo_sec6_abelian_phase_torsor}
-    Which of $a,b,c$ lie in a subgroup determines it, and this leaves
-    five. By Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, a subgroup
-    $H\le K_4$ trivializes $\omega_{p,q,r}|_H$ if and only if
-    $(a\in H\Rightarrow p=0)$, $(b\in H\Rightarrow q=0)$, and
-    $(c\in H\Rightarrow p+q+r=0)$. Summing $|H^2(H,\C^\times)|$ over the
-    admissible subgroups using Lemma~\ref{lem:mpo_sec6_h2_order_le_two} on the
-    four proper subgroups ($|H|\le 2$, contribution $1$ each) and
-    Lemma~\ref{lem:mpo_sec6_klein_h2}(3) together with
-    Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(2) on $H=K_4$ (contribution
-    $2$) gives~(\ref{eq:mpo_sec6_klein_phase_formula}), and
-    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} with
-    Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1) yields~(3).
+    Which of $a,b,c$ lie in a subgroup determines it: this gives~(1). By
+    Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, $\omega_{p,q,r}|_H$ is trivial if and only if
+    $(a\in H\Rightarrow p=0)$, $(b\in H\Rightarrow q=0)$ and $(c\in H\Rightarrow p+q+r=0)$. Over these $H$ sum
+    $|H^2(H,\C^\times)|$, which is $1$ for $H\ne K_4$ (Lemma~\ref{lem:mpo_sec6_h2_order_le_two}) and $2$ for $K_4$
+    (Lemmas~\ref{lem:mpo_sec6_klein_h2}(3), \ref{lem:mpo_sec6_abelian_phase_torsor}(2)). For~(3) use
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} and
+    Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1).
 \end{proof}

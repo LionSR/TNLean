@@ -33,7 +33,7 @@ that depend only on which events use which parties.
 * `EventUses e p`: a block party is used by the events of `DyadicActiveLabelParties`, and the
   placeholder of a square only by the repainting of that square (lines 91–95, 627–630). If
   every gate in which a party participates belongs to an event using it, then the party
-  participates in at most `64 G` gates, where `G` bounds the gates of one event
+  participates in at most `41 G` gates, where `G` bounds the gates of one event
   (`participation_le_of_eventUses`).
 * Two parties used by one event have equal or adjacent scales and anchors within `12` times the
   side of either square in each coordinate (lines 34–37, 633–647).
@@ -285,7 +285,7 @@ def EventUses {k : ℕ} : ProtocolEvent k → ProtocolParty k → Prop
 
 /-- **Bounded lifetime participation.** Let the gates `Γ` of a schedule belong to events `ev γ`,
 at most `G` gates to each. If every gate in which the party `p` participates belongs to an event
-that uses `p`, then `p` participates in at most `64 G` gates: a block party by the active-label
+that uses `p`, then `p` participates in at most `41 G` gates: a block party by the active-label
 invariant, a placeholder because it serves a single repainting.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
@@ -293,7 +293,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protoco
 theorem participation_le_of_eventUses {k : ℕ} {Γ : Type*} [Fintype Γ]
     (ev : Γ → ProtocolEvent k) {G : ℕ} (hG : ∀ e, #{γ | ev γ = e} ≤ G) (p : ProtocolParty k)
     (P : Γ → Prop) [DecidablePred P] (hP : ∀ γ, P γ → EventUses (ev γ) p) :
-    #{γ | P γ} ≤ 64 * G := by
+    #{γ | P γ} ≤ 41 * G := by
   rcases p with Q | S
   · exact card_gates_le_of_uses ev hG Q.toTriple P hP
   · refine (card_le_card fun γ hγ => ?_).trans ((hG (.inl S.val)).trans (by omega))
@@ -318,7 +318,7 @@ theorem card_gates_event_le {k : ℕ} {large : DyadicSquare k → Bool} {Γ : Ty
 
 /-- **Lifetime participation along the schedule.** If each change of the schedule has at most
 `b` gates and every gate in which the party `p` participates belongs to an event that uses `p`,
-then `p` participates in at most `64 · 189 b` gates.
+then `p` participates in at most `41 · 189 b` gates.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
 `06-geometry.tex, lines 31–32`, and lines 572–631. -/
@@ -326,7 +326,7 @@ theorem participation_le_of_schedule {k : ℕ} {large : DyadicSquare k → Bool}
     [Fintype Γ] (chg : Γ → Fin (protocolSchedule k large).length) {b : ℕ}
     (hb : ∀ t, #{γ | chg γ = t} ≤ b) (p : ProtocolParty k) (P : Γ → Prop) [DecidablePred P]
     (hP : ∀ γ, P γ → EventUses ((protocolSchedule k large)[chg γ]).1 p) :
-    #{γ | P γ} ≤ 64 * (189 * b) :=
+    #{γ | P γ} ≤ 41 * (189 * b) :=
   participation_le_of_eventUses (fun γ => ((protocolSchedule k large)[chg γ]).1)
     (card_gates_event_le chg hb) p P hP
 

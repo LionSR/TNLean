@@ -27,9 +27,8 @@ the coordinatewise bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    At site $a(i)$ and replica $j$, both paths take the value of $x$
-    at site $i$ and replica $\sigma^{-1}(j)$ when $i\in Q$, and at replica $j$
-    otherwise, since $i\in Q$ if and only if $a(i)\in a(Q)$.
+    At site $a(i)$ and replica $j$ both paths read $x$ at site $i$, at replica $\sigma^{-1}(j)$ if $i\in Q$ and
+    $j$ otherwise.
 \end{proof}
 
 \begin{lemma}[Replica metrics in augmented coordinates]
@@ -47,9 +46,7 @@ the coordinatewise bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_augmented_subsystem_action}
-    The weights agree because $|\mathcal X_I|=|\mathcal X_J|=N$. By
-    Lemma~\ref{thm:al_augmented_subsystem_action}, conjugation by $e_k$
-    maps $\rho_Q(\sigma)$ to $\rho_{a(Q)}(\sigma)$, hence each Young-symmetrizer
-    projector on $Q$ to the one on $a(Q)$. Sum with the weights; this relates the two
-    coordinate conventions in \cite[Sections~5--8]{OpenAI2026AreaLaw}.
+    The weights agree, as $|\mathcal X_I|=|\mathcal X_J|=N$, and conjugation by $e_k$ maps each Young-symmetrizer
+    projector on $Q$ to that on $a(Q)$ (Lemma~\ref{thm:al_augmented_subsystem_action}). See
+    \cite[Sections~5--8]{OpenAI2026AreaLaw}.
 \end{proof}

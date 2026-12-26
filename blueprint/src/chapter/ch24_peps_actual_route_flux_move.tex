@@ -46,8 +46,9 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_tree_gauge_transport}, vacancy fixes the residual of the target chord in the tree gauge $k_u$.
-    Lemma~\ref{thm:peps_actual_bidirectional_cycle_operation} updates the middle residual $\omega_{14}$, and the tree gradients $D_{i,i+1}=k_{i+1}k_i^{-1}$ cancel to (\ref{eq:two_chord_fwd})--(\ref{eq:two_chord_rev}).
+    Vacancy fixes the residual of the target chord in the gauge $k_u$ (Lemma~\ref{thm:peps_tree_gauge_transport}),
+    Lemma~\ref{thm:peps_actual_bidirectional_cycle_operation} updates $\omega_{14}$, and the gradients
+    $D_{i,i+1}=k_{i+1}k_i^{-1}$ cancel.
 \end{proof}
 
 \begin{lemma}[Fixed native operations in both axes and both directions]
@@ -80,8 +81,8 @@
     Theorem~6.16, lines 2271--2305, on a finite torus.
 \end{lemma}
 \begin{proof}\leanok
-    Mapping $v_0,\ldots,v_5$ to the six-site tile in either axis gives two parallel chords with identical seam-sorting comparison.
-    Applying (\ref{eq:two_chord_fwd})--(\ref{eq:two_chord_rev}) from Lemma~\ref{thm:peps_actual_two_chord_transport} to the vacant target plaquette and acting with $W$ or $W^*$ yields (\ref{eq:route_flux_updates}).
+    In either axis the tile has two parallel chords with identical seam sorting. Apply
+    Lemma~\ref{thm:peps_actual_two_chord_transport} to the vacant target plaquette, with $W$ or $W^*$.
 \end{proof}
 
 \begin{lemma}[Four numbered vacant-target physical moves]

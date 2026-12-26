@@ -332,9 +332,10 @@ theorem cyclicActiveSectorTraceMatrix_isPrimitive
     (F.exists_cyclicActive_two_edge_return hK)
 
 /-- Source ZCL gives a strictly positive rank-one factorization of the
-normalized two-step trace coefficient on cyclic-active sectors:
+normalized two-step trace coefficient on cyclic-active sectors, together with the
+square--cube and trace-power relations for the same `λ`:
 \[
-  (\lambda^{-1}T_C)^2 = a b^{\mathsf T},
+  (\lambda^{-1}T_C)^2 = (\lambda^{-1}T_C)^3 = a b^{\mathsf T},
   \qquad a_q>0,\quad b_h>0,\quad a\mathbin{\cdot}b=1.
 \]
 
@@ -345,13 +346,17 @@ theorem exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isS
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
     (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
+      ((lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 2 =
+        (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 3) ∧
+      (∀ m : ℕ, 0 < m → Matrix.trace ((lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ m) =
+        Matrix.trace (lam⁻¹ • F.cyclicActiveSectorTraceMatrix)) ∧
       ∃ a b : F.CyclicActiveSector → ℝ,
         (∀ q, 0 < a q) ∧ (∀ h, 0 < b h) ∧
           (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 2 =
             Matrix.vecMulVec a b ∧
           a ⬝ᵥ b = 1 := by
   have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
-  obtain ⟨lam, hlam, hpow, _⟩ :=
+  obtain ⟨lam, hlam, hpow, htr⟩ :=
     F.cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
       hK hpos hZCL
   let : Nonempty F.CyclicActiveSector := F.nonempty_cyclicActiveSector hK
@@ -361,6 +366,6 @@ theorem exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isS
       |>.smul_of_pos (inv_pos.mpr hlam)
   obtain ⟨a, b, ha, hb, hab, hdot⟩ :=
     hprimitive.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three hpow
-  exact ⟨lam, hlam, a, b, ha, hb, hab, hdot⟩
+  exact ⟨lam, hlam, hpow, htr, a, b, ha, hb, hab, hdot⟩
 
 end MPOTensor.PhysicalSectorFactorization

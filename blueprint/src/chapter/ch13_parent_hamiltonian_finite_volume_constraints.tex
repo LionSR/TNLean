@@ -25,16 +25,12 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction}
-    In the cyclic coordinates at $i$, put, for boundaries
-    $X=(X_1,\ldots,X_b)$ in the product algebra,
+    For boundaries $X=(X_1,\ldots,X_b)$ put
     \begin{tnmath}
         \[ T(X) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
     \end{tnmath}
-    By (\ref{eq:cyclic_mpv_active_boundary}) and
-    (\ref{eq:cyclic_active_local_interaction}), the hypothesis says
-    $T(A_1^\tau,\ldots,A_b^\tau)=0$ for every $|\tau|=N-L$. These tuples
-    span the product algebra and $T$ is linear, so $T=0$. Evaluating on the
-    boundary with $X$ in block $j$ and zero elsewhere gives
+    By (\ref{eq:cyclic_mpv_active_boundary}) and (\ref{eq:cyclic_active_local_interaction}) $T(A_1^\tau,\ldots,A_b^\tau)=0$ for every
+    $|\tau|=N-L$. These tuples span, so $T=0$. For $X$ in block $j$ alone this is
     \begin{tnmath}
         \[ T(0,\ldots,X,\ldots,0) = c_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X } = 0 \]
     \end{tnmath}
@@ -76,17 +72,13 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction}
-    In the cyclic coordinates at $i$, the fiber of $V^{(M)}(A)$ over a
-    complementary configuration $\tau$ is
-    $\Gamma_L^A(A^\tau)$ by (\ref{eq:cyclic_mpv_active_boundary}), and
-    $h_i$ acts on it as $h$ by (\ref{eq:cyclic_active_local_interaction}).
-    Since $\Gamma_L^A(A^\tau)\in G_L(A)\subseteq\ker h$, every fiber of
-    $h_iV^{(M)}(A)$ vanishes,
+    The fiber of $V^{(M)}(A)$ at $i$ over a configuration $\tau$ is $\Gamma_L^A(A^\tau)\in G_L(A)\subseteq\ker h$
+    (\ref{eq:cyclic_mpv_active_boundary}), and $h_i$ acts on it as $h$ (\ref{eq:cyclic_active_local_interaction}):
     \begin{tnmath}
         \[ \tn[trace]{ h & & & & & \\ A & \cdots & A & A : up=\tau_1 & \cdots & A : up=\tau_{M-L} }
-            = \tn[trace]{ h & & & \\ A & \cdots & A & A^\tau : matrix, gray } = 0 \]
+            = \tn[trace]{ h & & & \\ A & \cdots & A & A^\tau : matrix, gray } = 0. \]
     \end{tnmath}
-    so $h_iV^{(M)}(A)=0$ for every $i$. Summing,
+    So $h_iV^{(M)}(A)=0$, and
     \begin{align}
         H_MV^{(M)}(A) & =\sum_ih_iV^{(M)}(A)=0.
         \label{eq:local_mps_kernel_all_volumes_sum}
@@ -109,8 +101,6 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}
-    Lemma~\ref{lem:finite_volume_local_kernel_inclusion}, for the single tensor
-    $A$ with coefficient one, gives $G_L(A)\subseteq\ker h$. This inclusion does
-    not involve the volume, and by Lemma~\ref{lem:local_mps_kernel_all_volumes}
-    it implies $H_MV^{(M)}(A)=0$ for every $M\ge L$.
+    Lemma~\ref{lem:finite_volume_local_kernel_inclusion} gives $G_L(A)\subseteq\ker h$, which does not involve the volume. Apply
+    Lemma~\ref{lem:local_mps_kernel_all_volumes}.
 \end{proof}

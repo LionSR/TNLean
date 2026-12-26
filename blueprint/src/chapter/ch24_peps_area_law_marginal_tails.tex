@@ -38,11 +38,9 @@ Definition~\ref{def:area_law_hamiltonian}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cut_marginal}
-    By Lemma~\ref{thm:area_law_cut_marginal} the regional state is the
-    marginal of $\Omega$ across the cut $A\sqcup A^c$. Every term is supported
-    on its admissible support, of dimension $q^{|X|}$, by
-    Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}, so the general lemma
-    applies.
+    Apply the general lemma to the marginal of $\Omega$ across $A\sqcup A^c$ (Lemma~\ref{thm:area_law_cut_marginal});
+    terms have supports of dimension $q^{|X|}$
+    (Definition~\cite[``Operators supported on a region'']{QICLean2026Blueprint}).
 \end{proof}
 
 \begin{tntensors}
@@ -81,11 +79,8 @@ Definition~\ref{def:area_law_hamiltonian}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_marginal_tails}
-    At this width the second argument of the minimum in
-    (\ref{eq:area_law_marginal_tail}) equals $(n+2)^{-M}$, so the tail
-    probability is at most $(n+2)^{-M}$; for $M<0$ this bound exceeds one and
-    the conclusion is trivial. The indices of positive weight outside the
-    typical set are exactly those of the tail event.
+    At this width the second argument of the minimum in (\ref{eq:area_law_marginal_tail}) is $(n+2)^{-M}$, and the
+    eigenvalues outside the typical set are those of the tail event.
 \end{proof}
 
 \begin{lemma}[Supports crossing a general cut]
@@ -111,16 +106,10 @@ Definition~\ref{def:area_law_hamiltonian}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_diamond_count,thm:area_diamond_budget}
-    Let $X$ meet $A$ in $v$ and its complement in $w$. A walk of length at
-    most $R$ from $v$ to $w$ in the induced graph crosses an edge
-    $\{x,y\}\in\partial_\Lambda A$ with $x\in A$, and its initial segment
-    joins $v$ to $x$ in at most $R$ steps. Thus $X$ contains a site of the
-    ball of radius $R$ about the endpoint in $A$ of a boundary edge. This
-    ball has at most $v_R$ sites by Lemma~\ref{thm:area_diamond_count}, and
-    each of them lies in at most $\mu_R$ admissible supports by
-    Theorem~\ref{thm:area_diamond_budget}. For the bound through a set $N$,
-    assign to each member of the family a site of $N$ it contains; at most
-    $\mu_R$ members are assigned to each site.
+    Let $X$ meet $A$ in $v$ and its complement in $w$. A walk of length at most $R$ from $v$ to $w$ crosses an edge
+    $\{x,y\}\in\partial_\Lambda A$, $x\in A$. So $X$ contains a site of the ball of radius $R$ about $x$, which has at most
+    $v_R$ sites (Lemma~\ref{thm:area_diamond_count}), each in at most $\mu_R$ supports
+    (Theorem~\ref{thm:area_diamond_budget}).
 \end{proof}
 
 \begin{lemma}[Tail parameter of a general cut]
@@ -141,12 +130,9 @@ Definition~\ref{def:area_law_hamiltonian}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_crossing_supports,thm:area_diamond_budget}
-    An admissible support has at most $v_R$ sites, so each summand of
-    $\mathcal B_A$ is at most $\log^2(\mathrm e\,q^{v_R})$, and by
-    Lemma~\ref{thm:area_law_crossing_supports} there are at most
-    $|\partial_\Lambda A|\,v_R\mu_R$ summands. Hence
-    $\mathcal B_A\le1+C|\partial_\Lambda A|\le C(1+|\partial_\Lambda A|)$,
-    the last step because $C\ge1$.
+    Each summand of $\mathcal B_A$ is at most $\log^2(\mathrm e\,q^{v_R})$, as a support has at most $v_R$ sites, and there
+    are at most $|\partial_\Lambda A|\,v_R\mu_R$ (Lemma~\ref{thm:area_law_crossing_supports}). So
+    $\mathcal B_A\le1+C|\partial_\Lambda A|\le C(1+|\partial_\Lambda A|)$, as $C\ge1$.
 \end{proof}
 
 \begin{lemma}[Typical marginal spectrum at the boundary width]
@@ -180,10 +166,7 @@ Definition~\ref{def:area_law_hamiltonian}.
         M\log(n+2)+\mathrm e/2+\log2
          & \le\Bigl(M+\frac{\mathrm e/2+\log2}{\log2}\Bigr)\log(n+2),
     \end{align*}
-    and (\ref{eq:area_law_tail_parameter}) gives
-    $\sqrt{(1+\vartheta)\mathcal B_A}\le\sqrt{(1+\vartheta)C(1+|\partial_\Lambda A|)}$.
-    Both factors being nonnegative, the width of
-    Lemma~\ref{thm:area_law_typical_spectrum} is at most
-    $C_M\sqrt{1+|\partial_\Lambda A|}\log(n+2)$, and the mass of the typical
-    set does not decrease when the width grows.
+    and $\sqrt{(1+\vartheta)\mathcal B_A}\le\sqrt{(1+\vartheta)C(1+|\partial_\Lambda A|)}$ by
+    (\ref{eq:area_law_tail_parameter}). So the width of Lemma~\ref{thm:area_law_typical_spectrum} is at most the present
+    one, and the mass increases with the width.
 \end{proof}

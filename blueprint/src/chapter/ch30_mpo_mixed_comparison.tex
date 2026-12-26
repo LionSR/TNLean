@@ -35,11 +35,9 @@
             \end{align}
         \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expand each matrix product; the Kronecker identity is the straight line.
-    The bond associator sends $((\alpha,\beta),\xi)$ to
-    $(\alpha,(\beta,\xi))$, so both trees have the same incoming coordinates.
+\begin{proof}\leanok
+    The Kronecker identity is the straight line, and the bond associator is
+    $((\alpha,\beta),\xi)\mapsto(\alpha,(\beta,\xi))$.
 \end{proof}
 
 \begin{lemma}[Trace formulas for the two fusion comparisons]
@@ -69,16 +67,11 @@
         \label{eq:glm_fusion_comparison_traces}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpdo_complete_zipper_printed_fmove}
-    The fixed-final forward comparison is $P\otimes I_{n_d}$, so its
-    $(q,t)$ slice gives the first identity. Combining
-    $S_{\rm R}(P\otimes I)=S_{\rm L}$ with $PQ=I$ yields
-    $S_{\rm L}(Q\otimes I)=S_{\rm R}$. The fixed-final part of full
-    left-tree biorthogonality gives $H_{\rm L}S_{\rm L}=I$; hence
-    $H_{\rm L}S_{\rm R}=Q\otimes I$, whose $(t,q)$ slice is
-    the second identity. Take traces and divide by $n_d$.
+    The fixed-final forward comparison is $P\otimes I_{n_d}$; its $(q,t)$ slice is the first identity. From
+    $S_{\rm R}(P\otimes I)=S_{\rm L}$ and $PQ=I$, $S_{\rm L}(Q\otimes I)=S_{\rm R}$, so left-tree biorthogonality
+    $H_{\rm L}S_{\rm L}=I$ gives $H_{\rm L}S_{\rm R}=Q\otimes I$. Take traces.
 \end{proof}
 
 \begin{definition}[Source-oriented fusion coefficients]
@@ -150,12 +143,10 @@
     fusion maps and all $a,b,c,d$, the matrix $F_{abc}^{d}$
     of~(\ref{eq:glm_boundary_fusion_f_matrix}) has a two-sided inverse.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_source_fusion_comparison}
-    After a common physical blocking the exact maps form a complete zipper
-    family with the same virtual maps, and $F_{abc}^{d}$ is the inverse of its
-    printed $F$-matrix.
+    A common physical blocking gives a complete zipper family, whose printed $F$-matrix has the inverse
+    $F_{abc}^{d}$.
 \end{proof}
 
 \begin{lemma}[Identification of the auxiliary action comparison]
@@ -180,13 +171,10 @@
     $\mu<N_{ab}^{c}$. Thus the auxiliary row $(z,j,i)$ is reordered as
     $(z,i,j)$ and the auxiliary column $(c,\mu,k)$ as $(c,k,\mu)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_fusion_comparison_traces,thm:glm_action_tree_entries}
-    The forward trace formula is the contraction of auxiliary right
-    analysis with left synthesis. On these operator/state labels they are
-    $H_{\rm seq}$ and $S_{\rm fus}$ of (\ref{eq:glm_action_tree_entries}),
-    and $D_y^{-1}\operatorname{tr}(H_{\rm seq}S_{\rm fus})$ is $L$ by
+    The forward trace formula contracts auxiliary right analysis with left synthesis, here $H_{\rm seq}$ and
+    $S_{\rm fus}$ of (\ref{eq:glm_action_tree_entries}); use
     Definition~\ref{def:glm_boundary_action_l_matrix}.
 \end{proof}
 

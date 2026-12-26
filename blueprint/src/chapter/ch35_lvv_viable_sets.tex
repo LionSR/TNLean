@@ -57,12 +57,9 @@ $M_i(\psi)M_i(\psi)^*$, whose range is the span of the columns of $M_i(\psi)$.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A column $c$ of $M_i(\psi)$ lies in $\operatorname{Span}(S)$ exactly when
-    $P_Sc=c$. The range of $M_i(\psi)M_i(\psi)^*$ is the column space of
-    $M_i(\psi)$. In the picture, $\psi$ is $M_i(\psi)$ read as a vector, and
-    $(P_S\otimes I)\psi$ is $P_SM_i(\psi)$.
+\begin{proof}\leanok
+    A vector $c$ lies in $\operatorname{Span}(S)$ exactly when $P_Sc=c$, and $\rho$ has the column space of
+    $M_i(\psi)$. The picture is $P_SM_i(\psi)=M_i(\psi)$ read as vectors.
 \end{proof}
 
 \begin{lemma}[Viable sets and viable subspaces]
@@ -150,27 +147,20 @@ $M_i(\psi)M_i(\psi)^*$, whose range is the span of the columns of $M_i(\psi)$.
     for $\delta=c_\varepsilon/n$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:lvv_viable_mps}
-    $S'$ has at most $q|S|$ members. Let $w$ be an open matrix product state on
-    $n$ sites with bond dimension at most $b'=\max(1,b)$, and let $f$ be a
-    vector on one site. For a cut after $j<n$ sites,
+    For $w$ on $n$ sites and $f$ on one site, a cut after $j<n$ sites gives
     \begin{align}
         M_j(w\otimes f)  & =M_j(w)\,R_j,              &
         (R_j)_{z',(z,x)} & =\delta_{z'z}\,f(x),\notag
     \end{align}
-    so $\operatorname{rank}M_j(w\otimes f)\le\operatorname{rank}M_j(w)\le b'$,
-    while the new cut after $n$ sites gives $M_n(w\otimes f)=wf^{\mathsf T}$, of
-    rank at most $1\le b'$. With $f=|k\rangle$, every member of $S'$ has bond
-    dimension at most $b'$. For the witness, decomposing site $i$ on the basis
-    gives, for each configuration $\beta$ of the sites after $i$,
+    so $\operatorname{rank}M_j(w\otimes f)\le\operatorname{rank}M_j(w)$, and $M_n(w\otimes f)=wf^{\mathsf T}$
+    has rank at most one. The members of $S'$ thus have bond dimension at most $\max(1,b)$. The witness
+    $\phi$ is unchanged: for a configuration $\beta$ of the sites after $i$,
     \begin{align}
         M_i(\phi)_{\cdot,\beta}=\sum_k M_{i-1}(\phi)_{\cdot,(k,\beta)}\otimes|k\rangle.\notag
     \end{align}
-    When the columns of $M_{i-1}(\phi)$ lie in $\operatorname{Span}(S)$, each
-    summand lies in $\operatorname{Span}(S')$, so the columns of $M_i(\phi)$ do as
-    well; the witness $\phi$ is unchanged.
+    Every summand lies in $\operatorname{Span}(S')$.
 \end{proof}
 
 \begin{lemma}[Bond dimensions in a finite span]

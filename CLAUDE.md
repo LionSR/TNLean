@@ -102,7 +102,7 @@ before working in that area:
 | [`docs/glossary.md`](docs/glossary.md) | Canonical public predicates, mathematical meanings, source anchors, sanctioned bridges, and caveats |
 | [`docs/pr_review_management.md`](docs/pr_review_management.md) | Rules for reviewing, merging and closing pull requests; where review comments live |
 | [`docs/blueprint_style_guide.md`](docs/blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, notation table, `\uses` rules, blueprint build commands |
-| [`docs/ci-automation.md`](docs/ci-automation.md) | CI workflows, what a pull request does and does not check, source policies, the repair and review agents |
+| [`docs/ci-automation.md`](docs/ci-automation.md) | CI workflows, what a pull request does and does not check, source policies, the repair agent |
 | [`docs/lake_build_cache.md`](docs/lake_build_cache.md) | Local Lake cache reuse and changed-module compilation-time limits |
 | [`docs/many_body_circuit_architecture.md`](docs/many_body_circuit_architecture.md) | Layers between channel theory and tensor networks (sites, dynamics, Hamiltonians, gates, circuits, party calculus), where a declaration goes, and the import-layer check |
 | [`docs/shared_lemmas.md`](docs/shared_lemmas.md) | Shared lemmas, simp sets and tactics, by when to use them |

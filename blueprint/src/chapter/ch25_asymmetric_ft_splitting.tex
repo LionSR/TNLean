@@ -28,14 +28,11 @@ Equality of the periodic vectors permits blocks above the diagonal, which obstru
     Theorem~\ref{thm:asym_multiblock} that is block diagonal: its remainder vanishes.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_multiblock,thm:asym_flag_theorem}
-    The algebra is closed under conjugate transposition, so the orthogonal complement of an invariant subspace is
-    invariant, and the module is semisimple. Every step of the flag of
-    Lemma~\ref{thm:asym_flag_theorem} then has an invariant complement, the module is the direct sum of these
-    complements, and in a basis adapted to it every $B^i$ is block diagonal with the
-    blocks prescribed by the flag.
+    The orthogonal complement of an invariant subspace is invariant, so the module is semisimple, the
+    direct sum of complements of the steps of the flag of Lemma~\ref{thm:asym_flag_theorem}. In an
+    adapted basis every $B^i$ is block diagonal.
 \end{proof}
 
 \begin{corollary}[Sitewise fusion tensors]
@@ -90,13 +87,11 @@ Equality of the periodic vectors permits blocks above the diagonal, which obstru
     two-sided sitewise intertwiners.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:faithful_stationary_projector_closure,thm:asym_splitting}
-    The orthogonal projection onto an invariant subspace has vanishing lower off-diagonal Kraus blocks. By
-    invariant-projector closure the upper ones vanish as well, so the orthogonal complement is
-    invariant and the module is semisimple. The composition flag then splits as in
-    Theorem~\ref{thm:asym_splitting}.
+    The orthogonal projection onto an invariant subspace has vanishing lower off-diagonal Kraus blocks,
+    and by invariant-projector closure vanishing upper ones, so the orthogonal complement is invariant.
+    The flag splits as in Theorem~\ref{thm:asym_splitting}.
 \end{proof}
 
 \begin{corollary}[Obstruction to closure under conjugate transposition]
@@ -203,22 +198,15 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     Definition~\ref{def:asym_gauge_related}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Induction on the length of a word $w$ gives $A^wX=XA'^w$. If $Xv=0$, then for every word $w$
+\begin{proof}\leanok
+    By induction $A^wX=XA'^w$. If $Xv=0$, then for every word $w$
     \begin{tnmath}
         \[ \tn{ X & A' : up[heavy]=w & |v\rangle } = \tn{ A : up[heavy]=w & X & |v\rangle } = 0. \]
     \end{tnmath}
-    At a length where the words of
-    $A'$ span the full matrix algebra, this gives $X(Mv)=0$ for every matrix
-    $M$, and a nonzero $v$ makes $Mv$ an arbitrary vector, so $X=0$.
-    Symmetrically, if $X^{\mathsf T}u=0$, then
-    $X^{\mathsf T}(A^w)^{\mathsf T}u=(XA'^w)^{\mathsf T}u
-        =(A'^w)^{\mathsf T}X^{\mathsf T}u=0$ for every word $w$, and the words
-    of $A$ at a spanning length give $X=0$ unless $u=0$. If $X\neq0$, both
-    $X$ and $X^{\mathsf T}$ are injective, so $D'\leq D$ and $D\leq D'$. Then $X$ is
-    invertible, and the pair $(X,X^{-1})$ shows that $A$ and $A'$ are
-    gauge related.
+    At a length where the words of $A'$ span the matrix algebra, $X(Mv)=0$ for every matrix $M$, so
+    $v=0$ or $X=0$. The same holds for $X^{\mathsf T}$, by $X^{\mathsf T}(A^w)^{\mathsf
+    T}u=(A'^w)^{\mathsf T}X^{\mathsf T}u$ and the words of $A$. So if $X\neq0$, both are injective, and
+    $X$ is an invertible gauge.
 \end{proof}
 
 \begin{lemma}[Schur's lemma for irreducible tensors]
@@ -237,14 +225,10 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The kernel of $X$ is invariant under every $C^i$ and its range under every $C'^i$. By
-    irreducibility, if $X\neq0$ then the kernel is zero and the range is the whole space, so $X$ is
-    invertible and is a gauge. For the second statement, $X_0^{-1}X$ commutes with every $C^i$.
-    If $C$ has positive bond dimension, let $c$ be an eigenvalue of $X_0^{-1}X$; then
-    $X_0^{-1}X-c\Id$ commutes with every $C^i$ and is not invertible, so it is zero by the first
-    statement.
+\begin{proof}\leanok
+    The kernel of $X$ is invariant under every $C^i$ and its range under every $C'^i$, so a nonzero $X$
+    is invertible. For~(2) and positive bond dimension let $c$ be an eigenvalue of $X_0^{-1}X$. Then
+    $X_0^{-1}X-c\Id$ commutes with every $C^i$ and is not invertible, so it is zero by~(1).
 \end{proof}
 
 \begin{lemma}[Uniqueness of split compressions up to multiplicity gauge]
@@ -281,11 +265,9 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     %   arXiv:2203.12563, lines 415--424.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_normal_intertwiner}
-    Multiplying (\ref{eq:asym_zipper_decomposition}) on the left by $V_{c,\mu}$, or on the right by $W_{c,\mu}$, gives the
-    sitewise relations
+    By (\ref{eq:asym_zipper_decomposition}),
     \begin{tnmath}
         \[ \tn{ V_{c,\mu} & B } = \tn{ C_c & V_{c,\mu} } \qquad\qquad \tn{ B & W_{c,\mu} } = \tn{ W_{c,\mu} & C_c } \]
     \end{tnmath}
@@ -294,9 +276,9 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
         \[ \tn{ C_c & \widetilde V_{c,\mu} & W_{e,\nu} } = \tn{ \widetilde V_{c,\mu} & B & W_{e,\nu} }
             = \tn{ \widetilde V_{c,\mu} & W_{e,\nu} & C_e } \]
     \end{tnmath}
-    and Lemma~\ref{lem:asym_normal_intertwiner} makes the intertwiner $\widetilde V_{c,\mu}W_{e,\nu}$ zero for $e\neq c$. For
-    $e=c$ it commutes with every $C_c^i$, and since the words of $C_c$ of a suitable length span the full matrix algebra, it is
-    a scalar $(Y_c)_{\mu\nu}$. Compressing $B^i$ with the second compression on both sides and expanding $B^i$ by the first gives
+    so $\widetilde V_{c,\mu}W_{e,\nu}$ vanishes for $e\neq c$ by Lemma~\ref{lem:asym_normal_intertwiner}
+    and is a scalar $(Y_c)_{\mu\nu}$ for $e=c$ by normality. With $V_{c,\nu}\widetilde
+    W_{c,\kappa}=(Y'_c)_{\nu\kappa}\id$,
     \begin{tnmath}
         \begin{align*}
             \delta_{\mu\kappa}\,\tn{ C_c } = \tn{ \widetilde V_{c,\mu} & B & \widetilde W_{c,\kappa} }
@@ -304,9 +286,9 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
             &= \sum_\nu (Y_c)_{\mu\nu}(Y'_c)_{\nu\kappa}\,\tn{ C_c }
         \end{align*}
     \end{tnmath}
-    where $V_{c,\nu}\widetilde W_{c,\kappa}=(Y'_c)_{\nu\kappa}\id$; a nonzero $C_c^i$ gives $Y_cY'_c=\id$. Expanding
-    $\widetilde V_{c,\mu}B^i$ by the first compression gives (\ref{eq:asym_zipper_gauge}), and multiplying it on the right by
-    $W_{c,\kappa}$ recovers $(Y_c)_{\mu\kappa}$, which gives uniqueness.
+    so $Y_cY'_c=\id$, as some $C_c^i\neq0$. Expanding $\widetilde V_{c,\mu}B^i$ by the first compression
+    gives (\ref{eq:asym_zipper_gauge}), which $W_{c,\kappa}$ on the right turns into
+    $(Y_c)_{\mu\kappa}$.
 \end{proof}
 
 \begin{tntensors}

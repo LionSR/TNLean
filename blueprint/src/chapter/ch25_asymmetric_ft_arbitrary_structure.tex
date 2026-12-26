@@ -22,18 +22,12 @@
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_character}
-    The trace of a nonempty word on a direct sum is the sum of its traces on
-    the nonzero summands, and by Lemma~\ref{lem:asym_character} these sums
-    determine the multiplicity of every simple module on which some letter is
-    nonzero. This is the first statement. A simple module on which every
-    letter vanishes has dimension one, so if $D_A=D_B$ the two sums also have
-    the same number of such summands, and matching them as well gives an
-    isomorphism of the two modules, whose matrix is a gauge. If there are no
-    such summands, the bijection of the first statement already gives the
-    isomorphism. Conversely, gauge related tensors have the same word traces.
+    By Lemma~\ref{lem:asym_character} word traces determine the multiplicity of every simple module with
+    a nonzero letter, which is~(1). The others have dimension one, so for $D_A=D_B$ both
+    sums contain equally many of them, and the modules are isomorphic, by a gauge. In~(3) there are
+    none.
 \end{proof}
 
 \begin{lemma}[Uniqueness of unitary gauges]
@@ -75,17 +69,12 @@
     of~\cite[lines~643--656]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_family_unique}
-    The module of the direct sum is the direct sum of the modules of the
-    $\mu_kC_k$. For $\mu_k\neq0$ this module is simple, and for $\mu_k=0$ every
-    letter acts as zero, so it is a sum of lines. For the second statement, the
-    periodic vectors of the two direct sums are the sums of those of the admissible
-    tensors $\mu_kC_k$ and $\mu'_lC'_l$. By
-    Lemma~\ref{thm:asym_arbitrary_family_unique} a bijection pairs gauge related
-    tensors, and the block permutation together with the gauges of the pairs is
-    a gauge between the two direct sums. The last statement composes gauges.
+    The module of $\mu_kC_k$ is simple for $\mu_k\neq0$ and a sum of lines for $\mu_k=0$. For~(2),
+    Lemma~\ref{thm:asym_arbitrary_family_unique} pairs gauge related tensors $\mu_kC_k$ and
+    $\mu'_lC'_l$; the block permutation and these gauges form a gauge between the sums. For~(3) compose
+    gauges.
 \end{proof}
 
 \begin{theorem}[Fundamental theorem without blocking]
@@ -103,15 +92,12 @@
     of~\cite[lines~1911--1918]{Cirac2021Matrix}. One can take $Z=\Id$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_block_sums_equal_states}
-    A block whose letters all vanish has transfer map zero, so every block here
-    is admissible. Lemma~\ref{lem:asym_block_sums_equal_states} gives an
-    invertible $Y$ with $A^i=YB^iY^{-1}$, and $Z=\Id$ satisfies the other
-    conditions. For a block with transfer eigenvalues
-    $e^{2\pi\mathrm{i}q/p}$, multiplication by a $p$-th root of unity is
-    itself a gauge of the block, which is why no further freedom appears.
+    Every block is admissible, as its transfer map is not zero; apply
+    Lemma~\ref{lem:asym_block_sums_equal_states} and take $Z=\Id$. No further freedom appears, because
+    for a block with transfer eigenvalues $e^{2\pi\mathrm{i}q/p}$ multiplication by a $p$-th root of
+    unity is a gauge.
 \end{proof}
 
 \begin{corollary}[Equal periodic vectors in canonical form]
@@ -166,24 +152,12 @@
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:asym_intertwiner_block_projection}
-    Multiplication by a block diagonal matrix acts block by block, so $X$ is
-    an intertwiner exactly when each of its blocks intertwines the two
-    corresponding diagonal blocks.
-    Lemma~\ref{lem:asym_intertwiner_block_projection} gives the form of these
-    blocks; conversely, a multiple of $Y_{t'}Y_t^{-1}$ is an intertwiner, and
-    so is every matrix between zero slots.
-
-    On the slots of one gauge class, conjugation by the $Y_t$ turns $X$ into
-    $\mu(X)\otimes\Id$. If all the coefficient matrices and the block between
-    the zero slots are invertible, then $XN=0$ forces $N=0$ slot by slot, so
-    $X$ is invertible. If $X$ is invertible, then $X^{-1}$ is an intertwiner,
-    and the coefficient matrices and the zero-slot blocks of $X$ and $X^{-1}$
-    are mutually inverse. For the last statement, take the prescribed
-    multiples of $Y_{t'}Y_t^{-1}$ within the classes, $Y_0$ between the zero
-    slots, and zero elsewhere.
+    (1) is Lemma~\ref{lem:asym_intertwiner_block_projection}. (2) On a gauge class, conjugation by the $Y_t$
+    turns $X$ into $\mu(X)\otimes\Id$, invertible if $\mu(X)$ is. Conversely, the coefficient matrices and the zero-slot block of
+    $X^{-1}$ are the inverses. (3) Take the
+    prescribed multiples of $Y_{t'}Y_t^{-1}$, $Y_0$ between the zero slots, and zero elsewhere.
 \end{proof}
 
 \begin{lemma}[All gauges between two tensors]
@@ -233,16 +207,11 @@ every word $w$. Write
     $U'$ to $\C^D$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $(P,E)$ be a reduction pair. The subspace $U$ of
-    \eqref{eq:asym_pair_subspaces} is invariant under $B$, and
-    $PB^i(B^wEv)=C^iC^wv=C^iP(B^wEv)$, so $PB^i=C^iP$ on $U$. Hence $K$ is
-    invariant, and $P$ induces an isomorphism $U/K\to\C^c$, for which $E$ is a
-    section and $P$ an extension. Conversely, let $E$ be a section and $P$ an
-    extension for some $q$. Then $PE=\Id$, and since $U'$ is invariant and
-    $q\rho$ is a module map, $PB^wEv=q\rho(B^wEv)=C^wq\rho(Ev)=C^wv$. A
-    linear section and a linear extension always exist.
+\begin{proof}\leanok
+    For a reduction pair the subspace $U$ of \eqref{eq:asym_pair_subspaces} is invariant, and
+    $PB^i(B^wEv)=C^iC^wv=C^iP(B^wEv)$, so $PB^i=C^iP$ on $U$. Hence $K$ is invariant, and $P$ induces
+    the isomorphism $q\colon U/K\to\C^c$. Conversely, a linear section $E$ and extension $P$ exist for
+    every $q$, and $PB^wEv=q\rho(B^wEv)=C^wq\rho(Ev)=C^wv$, as $U'$ is invariant.
 \end{proof}
 
 \begin{lemma}[A finite test for a reduction pair]
@@ -263,15 +232,11 @@ every word $w$. Write
     word $w$, so that $(P,E)$ is a reduction pair.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Given (2), let $E$ be a linear section of $q$ and $P$ a linear extension of
-    $q$ to $\C^D$; then $PB^wE=C^w$ for every $w$. Given (1), let $R_L$ be the
-    span of the vectors $B^wEv$ with $|w|\leq L$. Since $\dim R_0=c$, the chain
-    $R_0\subseteq R_1\subseteq\cdots$ in $\C^D$ is stationary from some
-    $L\leq D-c$ on, and $R=R_L$ is invariant. The identities for the words of
-    length at most $L+1$ give $PB^ix=C^iPx$ for $x\in R$, and $P$ maps $R$ onto
-    $\C^c$ because $PE=\Id$. Take $q=P|_R$.
+\begin{proof}\leanok
+    Given (2), take a linear section $E$ and a linear extension $P$ of $q$. Given (1), let $R_L$ be the
+    span of the $B^wEv$ with $|w|\leq L$. As $\dim R_0=c$, $R_L$ is stationary from some $L\leq D-c$ on,
+    hence invariant, and the words of length at most $L+1$ give $PB^ix=C^iPx$ on it. Take $q=P|_{R_L}$,
+    surjective as $PE=\Id$.
 \end{proof}
 
 \begin{lemma}[The freedom in a reduction pair]
@@ -290,12 +255,10 @@ every word $w$. Write
     $X\in\MN{c}$ invertible and commuting with every $C^i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The kernel of $q\rho$ is $K'$, which gives the statement on sections; the
-    one on extensions is immediate. If $q'$ is a second isomorphism, then
-    $q'q^{-1}$ is an automorphism of the word-algebra module of $C$, that is,
-    an invertible matrix commuting with every $C^i$, and conversely.
+\begin{proof}\leanok
+    The kernel of $q\rho$ is $K'$, and extensions agree on $U'$. For a second isomorphism $q'$,
+    $q'q^{-1}$ is an automorphism of the module of $C$, that is, an invertible matrix commuting with
+    every $C^i$.
 \end{proof}
 
 \begin{theorem}[A reduction pair is the pair of a block]
@@ -324,32 +287,20 @@ every word $w$. Write
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_arbitrary_flag_reduction}
-    By Lemma~\ref{thm:asym_pair_subquotient}, $U/K$ is isomorphic to the
-    module of $C$, which is simple, so no invariant subspace lies strictly
-    between $K$ and $U$. Extending $K\subset U$ to a composition series gives
-    the flag. By Lemma~\ref{thm:asym_arbitrary_flag_reduction} some reduction
-    with gauge $G$ has this flag. In case (2) replace $(P,E)$ by
-    $(XP,EX^{-1})$, a reduction pair onto the tensor of the step with the same
-    $K$ and $U$.
+    By Lemma~\ref{thm:asym_pair_subquotient} $U/K$ is simple, so $K\subset U$ extends to a composition
+    series, the flag of a reduction with some gauge $G$ (Lemma~\ref{thm:asym_arbitrary_flag_reduction}).
+    In case (2) replace $(P,E)$ by $(XP,EX^{-1})$, a pair onto the tensor of the step.
 
-    Let $b$ be the position of $U/K$, and let $e$ and $p$ be the inclusion of
-    this block and the projection onto it. In the coordinates of $G$, the
-    columns of $GE$ lie in $U$, so they vanish after $b$, and $PG^{-1}$
-    vanishes on $K$, that is, before $b$. The block $p\,GE$ commutes with the
-    letters of the step, because $B^iE-EC^i$ maps into $K$; by Schur's lemma
-    it is a scalar $\lambda$, and it is nonzero because $PE=\Id$. Let $r$ be
-    the part of $PG^{-1}$ after $b$, and set
-    \begin{align}
-        T & =\Id+(GE-e)p-GE\,r.
-        \notag
-    \end{align}
-    Then $Te=GE$ and $PG^{-1}T=p$, and $T$ is block upper triangular with
-    diagonal blocks $\lambda\Id$ at $b$ and $\Id$ elsewhere. Therefore
-    $T^{-1}G$ is again the gauge of a reduction with the same flag, and at $b$
-    its compression map is $pT^{-1}G=P$ and its embedding is $G^{-1}Te=E$.
+    Let $e$ and $p$ be the inclusion and projection of the block at the position $b$ of $U/K$. In the
+    coordinates of $G$, $GE$ vanishes after $b$ and $PG^{-1}$ before $b$; let $r$ be the part of
+    $PG^{-1}$ after $b$. As $B^iE-EC^i$ maps into $K$, $p\,GE$ commutes with the letters of the step, so
+    by Schur's lemma it is a scalar $\lambda$, nonzero as $PE=\Id$.
+
+    Then $T=\Id+(GE-e)p-GE\,r$ satisfies $Te=GE$ and $PG^{-1}T=p$, and is block upper triangular with
+    diagonal blocks $\lambda\Id$ at $b$ and $\Id$ elsewhere. So $T^{-1}G$ gives a reduction with the same flag
+    and the pair $pT^{-1}G=P$, $G^{-1}Te=E$.
 \end{proof}
 
 \begin{lemma}[Transposed tensors]
@@ -388,24 +339,16 @@ every word $w$. Write
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_pair_subquotient,thm:asym_arbitrary_reduction_exists}
-    The word traces of $B$ are the sums of those on $K$, $U/K$ and $\C^D/U$,
-    and those on $U/K$ are the word traces of $C$. If $B$ and $C$ have equal
-    word traces, then every nonempty word has trace zero on
-    $K\oplus\C^D/U$, so words of length $a=\dim K$ vanish on $K$ and words of
-    length $b=\dim\C^D/U$ map $\C^D$ into $U$, with $a+b+c=D$. Each $R^i$ maps
-    $U$ into $K$; modulo $U$ the words in the $R^i$ agree with those of $B$,
-    and on $K$ they are equal to those of $B$. A word of length $a+1+b$ in the
-    $R^i$ therefore maps $\C^D$ into $U$, then into $K$, then to $0$.
+    (1) $\tr(B^w)$ is the sum of the traces on $K$, $U/K$ and $\C^D/U$, the second being $\tr(C^w)$. So
+    nonempty words have trace zero on $K\oplus\C^D/U$, words of length $a=\dim K$ vanish on $K$, and
+    words of length $b=\dim\C^D/U$ map $\C^D$ into $U$, with $a+b+c=D$. Each $R^i$ maps $U$ into $K$ and
+    agrees with $B^i$ modulo $U$ and on $K$. So words of length $a+1+b$ in the $R^i$ map $\C^D$ into
+    $U$, then into $K$, then to $0$.
 
-    For the equivalences, equal states give the reduction by
-    Lemma~\ref{thm:asym_arbitrary_reduction_exists}, and the pair of its block
-    has a nilpotent remainder by the first part. A reduction onto $C$ gives
-    equal word traces, and so does a pair with nilpotent remainder, since
-    $\tr(B^w)=\tr(C^w)+\tr(R^w)$ and $R^w$ is nilpotent for every nonempty
-    $w$.
+    (2) Equal states give the reduction by Lemma~\ref{thm:asym_arbitrary_reduction_exists}, and its pair
+    a nilpotent remainder by~(1). Conversely, use $\tr(B^w)=\tr(C^w)+\tr(R^w)$.
 \end{proof}
 
 \begin{theorem}[All reduction pairs onto one block]
@@ -426,21 +369,13 @@ every word $w$. Write
     in either identity.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,cor:asym_uniq_one_block}
-    Let $U$, $K$ and $U_1$, $K_1$ be the subspaces of the two pairs and
-    $X=U\cap U_1$, an invariant subspace. By the proof of
-    Theorem~\ref{thm:asym_pair_one_block}, every word of length at least $D-c$
-    maps $\C^D$ into $X$. If $x\in X$ and $Px=0$, then $P'x=0$: otherwise $P'$
-    maps the invariant subspace $X\cap\ker P\subseteq K$ onto $\C^c$, by
-    irreducibility, and the words of length $\dim K$, which vanish on $K$,
-    would vanish on $C$, whereas an admissible tensor has a nonzero word of
-    every length. The restriction of $P$ to $X$ is onto $\C^c$ for the same
-    reason. Hence $P'=YP$ on $X$ for a matrix $Y$ commuting with every $C^i$,
-    which is a scalar $\mu$ by Schur's lemma, and this is the first identity.
-    Applied to the transposed tensors, it gives $B^wE'=\mu'B^wE$. A word $u$ of
-    length $D-c$ with $C^u\neq0$ satisfies
-    $C^u=P'B^uE'=\mu\mu'PB^uE=\mu\mu'C^u$, so $\mu\neq0$ and
-    $\mu'=\mu^{-1}$.
+    Let $U$, $K$ and $U_1$, $K_1$ belong to the two pairs. By
+    the proof of Theorem~\ref{thm:asym_pair_one_block} words of length at least $D-c$ map $\C^D$ into
+    the invariant subspace $X=U\cap U_1$. Words of length $\dim K$ vanish on $K$, but not all on $\C^c$. So by
+    irreducibility $P'$ vanishes on $X\cap\ker P\subseteq K$, and $P$ maps $X$ onto $\C^c$. Hence
+    $P'=YP$ on $X$ with $Y$ commuting with every $C^i$, a scalar $\mu$ by Schur's lemma. The transposed
+    tensors give $B^wE'=\mu'B^wE$, and for $|u|=D-c$ with $C^u\neq0$,
+    $C^u=P'B^uE'=\mu\mu'PB^uE=\mu\mu'C^u$.
 \end{proof}

@@ -126,19 +126,15 @@ $\omega_g(l,b)=\omega(g,b,b^{-1}l)$~\cite{GarreRubio2023MPOSym},
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both sides are monomial with the shift by $gh$, so it suffices that
-    $\phi_g(ht)\phi_h(t)=\phi_{gh}(t)$. The cocycle
-    equation~(\ref{eq:mpug_three_cocycle}) at $(g,h,a,a^{-1}x)$ gives, at
-    each site,
+\begin{proof}\leanok
+    Both sides shift by $gh$, so it suffices that $\phi_g(ht)\phi_h(t)=\phi_{gh}(t)$.
+    By~(\ref{eq:mpug_three_cocycle}) at $(g,h,a,a^{-1}x)$,
     \[
         \omega(g,ha,a^{-1}x)\,\omega(h,a,a^{-1}x)
         =\omega(gh,a,a^{-1}x)\,
-        \frac{\omega(g,h,x)}{\omega(g,h,a)}.
+        \frac{\omega(g,h,x)}{\omega(g,h,a)}
     \]
-    With $a=t_{i+1}$ and $x=t_i$ the correction factors telescope around
-    the ring.
+    and with $a=t_{i+1}$, $x=t_i$ the last fraction telescopes.
 \end{proof}
 
 \begin{lemma}[Unit law]
@@ -154,13 +150,9 @@ $\omega_g(l,b)=\omega(g,b,b^{-1}l)$~\cite{GarreRubio2023MPOSym},
     $N>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Normalization in the first argument makes every factor of $W_e$ and of
-    $\phi_e(t)$ equal to one, and the shift by $e$ is the identity. For a
-    three-cocycle, the product law of the phases behind
-    Lemma~\ref{thm:asymex_group_cocycle_mul} at $g=h=e$ reads
-    $\phi_e(t)^2=\phi_e(t)$, so $\phi_e(t)=1$.
+\begin{proof}\leanok
+    For normalized $\omega$ every factor of $W_e$ and $\phi_e(t)$ is one. In general $\phi_e(t)^2=\phi_e(t)$ by
+    the phases behind Lemma~\ref{thm:asymex_group_cocycle_mul} at $g=h=e$.
 \end{proof}
 
 \begin{lemma}[Unitarity and the adjoint law]
@@ -255,11 +247,8 @@ identified half sites carries $O_g$ to $U_g$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The map $t\mapsto(t_i,t_{i+1})_i$ is injective, so
-    $\Gamma\Gamma^\dagger=\mathbf 1$, and its image consists of the
-    configurations in which the right half of every site agrees with the
-    left half of the next, so $\Gamma^\dagger\Gamma=\bigotimes_i\mathcal P$
-    with
+    As $t\mapsto(t_i,t_{i+1})_i$ is injective, $\Gamma\Gamma^\dagger=\mathbf 1$ and
+    $\Gamma^\dagger\Gamma=\bigotimes_i\mathcal P$ with
     \begin{tnmath}
         \[ \mathcal P = \tn{ \bullet : right, up, down & \bullet : left, up, down }. \]
     \end{tnmath}
@@ -272,12 +261,9 @@ identified half sites carries $O_g$ to $U_g$.
                 & \bullet : left, right, up, down & \omega_g & \bullet : left, right, up, down }
         \end{align*}
     \end{tnmath}
-    neighbouring dots of two sites carry the same label, so the entry vanishes outside the image of
-    $\Gamma^\dagger$ and is there the entry of
-    $U_g$ in Lemma~\ref{thm:asymex_group_cocycle_kernel}. This gives
-    $O_g=\Gamma^\dagger U_g\Gamma$. The remaining claims follow from
-    $\Gamma\Gamma^\dagger=\mathbf 1$ and
-    Lemmas~\ref{thm:asymex_group_cocycle_mul},
+    neighbouring dots of two sites carry one label, so the entry vanishes outside the image of
+    $\Gamma^\dagger$ and is there that of $U_g$ in Lemma~\ref{thm:asymex_group_cocycle_kernel}:
+    $O_g=\Gamma^\dagger U_g\Gamma$. Apply Lemmas~\ref{thm:asymex_group_cocycle_mul},
     \ref{thm:asymex_group_cocycle_one} and~\ref{thm:asymex_group_cocycle_unitary}.
 \end{proof}
 
@@ -326,14 +312,12 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both sides of the second identity vanish unless, for the input $j$, the outgoing bond pair is
-    $(hj,j)$ and the output is $ghj$. On that support the left side is
-    $\omega(g,h,l)^{-1}\omega(g,hj,j^{-1}l)\,\omega(h,j,j^{-1}l)$ and the right
-    side is $\omega(gh,j,j^{-1}l)\,\omega(g,h,j)^{-1}$, which agree by the
-    sitewise cocycle identity in the proof of
-    Lemma~\ref{thm:asymex_group_cocycle_mul}. For the last one, move $F^<_{g,h}$ through the word to $F^>_{g,h}$.
+\begin{proof}\leanok
+    In the second identity, for the input $j$, only the outgoing bond pair $(hj,j)$ and the output $ghj$ occur,
+    with
+    $\omega(g,h,l)^{-1}\omega(g,hj,j^{-1}l)\,\omega(h,j,j^{-1}l)=\omega(gh,j,j^{-1}l)\,\omega(g,h,j)^{-1}$
+    by the cocycle identity in the proof of Lemma~\ref{thm:asymex_group_cocycle_mul}. For the last one, move
+    $F^<_{g,h}$ through the word.
 \end{proof}
 
 \input{chapter/ch25_asymmetric_examples_pbc_projector}
@@ -359,15 +343,10 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
     fusion tensors is $\omega^{-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Both boundaries send the triple bond label $(hkx,kx,x)$ to $x$ and vanish
-    elsewhere. Their factors are
-    $\omega(gh,k,x)^{-1}\omega(g,h,kx)^{-1}$ and
-    $\omega(g,hk,x)^{-1}\omega(h,k,x)^{-1}$, whose ratio is $\omega(g,h,k)^{-1}$
-    by the cocycle equation at $(g,h,k,x)$. The scalar is unique because
-    every $\hat T_g$ has nonzero words of every length, its periodic operator
-    being a shift with nonzero phases.
+\begin{proof}\leanok
+    Both boundaries send $(hkx,kx,x)$ to $x$, with factors $\omega(gh,k,x)^{-1}\omega(g,h,kx)^{-1}$ and
+    $\omega(g,hk,x)^{-1}\omega(h,k,x)^{-1}$, whose ratio is $\omega(g,h,k)^{-1}$ by the cocycle equation at
+    $(g,h,k,x)$. It is unique, as every $\hat T_g$ has nonzero words of every length.
 \end{proof}
 
 \begin{lemma}[The identity member is not normal]
@@ -385,11 +364,8 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
     fusion tensors of Definition~\ref{def:asymex_group_cocycle_fusion_tensors}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Every letter of $\hat T_e$ has all rows equal, so every nonempty product
-    of letters does too, while the matrix unit at a diagonal position has
-    distinct rows.
+\begin{proof}\leanok
+    Every nonempty word of $\hat T_e$ has all rows equal, unlike a diagonal matrix unit.
 \end{proof}
 
 \subsection{Arbitrary-boundary coset matrix product states}
@@ -427,17 +403,11 @@ anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
     family is $\omega^{-1}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The contraction of $T_g$ with $T_h$ forces the incoming and
-    outgoing bond pairs to have the form $(hb,b)$ and $(hd,d)$,
-    and the sitewise phase identity of
-    Lemma~\ref{thm:asymex_group_cocycle_mul} gives the first equation. The other two follow with
-    $F^<_{g,h}F^>_{g,h}=\mathbf 1$. The
-    fusion-tree ratio is the same as in
-    Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle}, and powers of the
-    letter $((ge,ge),(e,e))$ are nonzero multiples of $E_{e,e}$, giving
-    uniqueness of $\omega^{-1}$.
+\begin{proof}\leanok
+    The contraction forces the bond pairs $(hb,b)$ and $(hd,d)$, and the phase identity of
+    Lemma~\ref{thm:asymex_group_cocycle_mul} gives the first equation; use $F^<_{g,h}F^>_{g,h}=\mathbf 1$ for
+    the other two and Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle} for the trees. Powers of the letter
+    $((ge,ge),(e,e))$ are nonzero multiples of $E_{e,e}$, so $\omega^{-1}$ is unique.
 \end{proof}
 
 Given a finite left $G$-set $X$ and a family of compatible $L$-symbols
@@ -529,17 +499,11 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each letter $A_x^{(k,l)}$ is a nonzero multiple of the matrix unit
-    $E_{k,l}$, giving injectivity, normality, and support inside the half-site
-    configurations of $\Gamma^\dagger$. The first equation of item~2 is immediate, and
-    the second is the compatibility equation for $L$ at
-    $(k^{-1}\cdot x,g,l,l^{-1}k)$. On a ring they give item~3. Evaluating
-    both action trees on bond triples $(a,b,c)$ restricts to $b=c$ and $a=hb$,
-    where compatibility of $L$ at $(b^{-1}\cdot x,g,h,b)$ yields the scalar
-    $(L^x_{g,h})^{-1}$; uniqueness of the $L$-symbol for normal blocks then
-    gives $L^{-1}$.
+\begin{proof}\leanok
+    Each letter $A_x^{(k,l)}$ is a nonzero multiple of $E_{k,l}$, which gives item~1. The second equation of
+    item~2 is the compatibility of $L$ at $(k^{-1}\cdot x,g,l,l^{-1}k)$, and item~3 follows. The action trees at
+    bond triples $(a,b,c)$ need $b=c$ and $a=hb$, where compatibility at $(b^{-1}\cdot x,g,h,b)$ gives
+    $(L^x_{g,h})^{-1}$, unique for normal blocks.
 \end{proof}
 
 \begin{lemma}[Coset blocks for a subgroup trivializing the cocycle]
@@ -564,16 +528,11 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     strictly contain $H$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since the stabilizer of the identity coset $eH\in G/H$ is $H$, choosing a
-    scalar two-cochain on $G$ whose coboundary trivializes $\omega|_H$ and
-    applying stabilizer reconstruction
-    (Lemma~\ref{thm:mpug_stabilizer_reconstruction}) yields a permutation
-    two-cochain $L$ on $G/H$ with $d^2L=\operatorname{const}(\omega)$ for any
-    scalar two-cocycle on $H$.
-    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} then supplies all
-    four properties, with $h\cdot eH=eH$ for every $h\in H$.
+\begin{proof}\leanok
+    The stabilizer of $eH$ is $H$, so stabilizer reconstruction
+    (Lemma~\ref{thm:mpug_stabilizer_reconstruction}) for a scalar two-cochain whose coboundary trivializes
+    $\omega|_H$ gives $L$ with $d^2L=\operatorname{const}(\omega)$. Apply
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}.
 \end{proof}
 
 \begin{lemma}[Physical equality, projective equivalence, and block-constant collapse]
@@ -618,32 +577,17 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If (\ref{eq:asymex_coset_block_prop_iff}) holds, conjugating $A_x^p$ by
-    the diagonal matrix $S=\operatorname{diag}(k\mapsto d(k))$ and scaling by
-    $z^{-1}$ gives $A_y^p=z^{-1}SA_x^pS^{-1}$ for every $p$, which gives
-    gauge-phase equivalence and hence
-    $\ket{\psi_{A_y}^{(N)}}=z^{-N}\ket{\psi_{A_x}^{(N)}}$ for every $N\ge 1$;
-    setting $z=1$ gives gauge equivalence and exact periodic equality from
-    (\ref{eq:asymex_coset_block_eq_iff}). Conversely, suppose
+\begin{proof}\leanok
+    If (\ref{eq:asymex_coset_block_prop_iff}) holds, then $A_y^p=z^{-1}SA_x^pS^{-1}$ with
+    $S=\operatorname{diag}(k\mapsto d(k))$, so $\ket{\psi_{A_y}^{(N)}}=z^{-N}\ket{\psi_{A_x}^{(N)}}$;
+    (\ref{eq:asymex_coset_block_eq_iff}) is the case $z=1$. Conversely, let
     $\ket{\psi_{A_y}^{(N)}}=c_N\ket{\psi_{A_x}^{(N)}}$ for $N=1,2,3$ and
-    write
-    $r(k,l)=L^{k^{-1}\cdot y}_{l,\,l^{-1}k}/L^{k^{-1}\cdot x}_{l,\,l^{-1}k}$.
-    Evaluating on half-site configurations via
-    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} gives
-    $c_N\prod_i r(b_i,b_{i+1})=1$ for every $b\in G^N$. Setting $z=r(e,e)$
-    and taking $b=(e)$, $(e,e)$, and $(e,e,e)$ gives $c_1z=1$, $c_2z^2=1$,
-    and $c_3z^3=1$, so $c_2,c_3\neq 0$; taking $b=(e,k)$ and $b=(k,l,e)$ then
-    yields $r(e,k)r(k,e)=z^2$ and $r(k,l)r(l,e)r(e,k)=z^3$. Eliminating
-    $r(e,k)$ gives $r(k,l)=z\,(d(l)/d(k))$ with $d(k)=r(k,e)^{-1}$, proving
-    (\ref{eq:asymex_coset_block_prop_iff}), and when $c_1=c_2=c_3=1$ the
-    relation $c_1z=1$ forces $z=1$, proving
-    (\ref{eq:asymex_coset_block_eq_iff}). When $L$ does not depend on the
-    block label, (\ref{eq:asymex_coset_mps_tensor}) is independent of $x$, so
-    $A_{g\cdot x}=A_x$ and
-    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} yields
-    $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$ for all $g\in G$.
+    $r(k,l)=L^{k^{-1}\cdot y}_{l,\,l^{-1}k}/L^{k^{-1}\cdot x}_{l,\,l^{-1}k}$. On half-site configurations
+    (Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}) $c_N\prod_i r(b_i,b_{i+1})=1$ for every
+    $b\in G^N$. With $z=r(e,e)$, constant $b=e$ gives $c_Nz^N=1$, and $b=(e,k)$ and $b=(k,l,e)$ give
+    $r(e,k)r(k,e)=z^2$ and $r(k,l)r(l,e)r(e,k)=z^3$. So $r(k,l)=z\,(d(l)/d(k))$ with $d(k)=r(k,e)^{-1}$, and
+    $c_1=1$ forces $z=1$. If $L$ does not depend on the block label, neither
+    does~(\ref{eq:asymex_coset_mps_tensor}), and $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$.
 \end{proof}
 
 \begin{definition}[Separating action-tensor gauge on cosets]
@@ -706,34 +650,17 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Applying the action-tensor gauge $\gamma$ with trivial fusion two-cochain
-    preserves compatibility with $\omega$ by
-    Lemma~\ref{thm:mpug_l_gauge_preservation}. By
-    Lemma~\cite[``Corrected block factorization'']{QICLean2026Blueprint},
-    $L^a_{k,e}=L^a_{e,e}/\omega(k,e,e)$, so the right identity-axis gauge
-    formula (\ref{eq:mpug_l_gauge_right}) cancels $L^a_{e,e}$ and leaves
-    $(L')^{eH}_{k,e}=(2\,\omega(k,e,e))^{-1}$ and
-    $(L')^a_{k,e}=\omega(k,e,e)^{-1}$ for $a\neq eH$. Evaluating
-    $\ket{\psi_{A'_x}^{(N)}}$ on the constant half-site configuration
-    $b_i=k$ by Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}
-    produces $(2\,\omega(k,e,e))^N$ when $k^{-1}\cdot x=eH$ and
-    $\omega(k,e,e)^N$ otherwise. If $x=k_xH\neq k_yH=y$ satisfied
-    $\ket{\psi_{A'_y}^{(N)}}=c\ket{\psi_{A'_x}^{(N)}}$, evaluating at $k_x$
-    and $k_y$ and cancelling the nonzero factors $\omega(k_x,e,e)^N$ and
-    $\omega(k_y,e,e)^N$ would yield $1=c\,2^N$ and $2^N=c$, hence
-    $2^N\cdot 2^N=1$, contradicting $N\ge 1$. For $g\in H$ we have
-    $g\cdot eH=eH$, so
-    Lemma~\ref{lem:asymex_group_cocycle_coset_subgroup} gives
-    $O_g\ket{\psi_{A'_{eH}}}=\ket{\psi_{A'_{eH}}}$; conversely, if
-    $O_g\ket{\psi_{A'_{eH}}^{(N)}}=c\ket{\psi_{A'_{eH}}^{(N)}}$, then
-    $O_g\ket{\psi_{A'_{eH}}^{(N)}}=\ket{\psi_{A'_{g\cdot eH}}^{(N)}}$ forces
-    $g\cdot eH=eH$ by pairwise non-proportionality, hence $g\in H$. Combining
-    the compatible $L$-symbol of
-    Lemma~\ref{lem:asymex_group_cocycle_coset_subgroup} with $\gamma$ and
-    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} gives the final
-    assertion.
+\begin{proof}\leanok
+    The gauge $\gamma$ with trivial fusion two-cochain preserves compatibility
+    (Lemma~\ref{thm:mpug_l_gauge_preservation}). By
+    Lemma~\cite[``Corrected block factorization'']{QICLean2026Blueprint}
+    $L^a_{k,e}=L^a_{e,e}/\omega(k,e,e)$, so (\ref{eq:mpug_l_gauge_right}) cancels $L^a_{e,e}$, which is item~1.
+
+    By Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} $\ket{\psi_{A'_x}^{(N)}}$ has, at the constant
+    half-site configuration $k$, the amplitude $(2\,\omega(k,e,e))^N$ if $k^{-1}\cdot x=eH$ and
+    $\omega(k,e,e)^N$ otherwise. So $\ket{\psi_{A'_y}^{(N)}}=c\ket{\psi_{A'_x}^{(N)}}$ for $x\neq y$ gives $1=c\,2^N$ and $2^N=c$.
+    Item~3 is $O_g\ket{\psi_{A'_{eH}}}=\ket{\psi_{A'_{g\cdot eH}}}$, and item~4 uses the $L$-symbol of
+    Lemma~\ref{lem:asymex_group_cocycle_coset_subgroup}.
 \end{proof}
 
 \begin{definition}[The printed bond-$|G/H|$ coset tensor]
@@ -809,25 +736,16 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On every half-site configuration $(b_i,b_{i+1})_i$, the surviving bond
-    sequence of $A_x^{\mathrm{pr}}$ is forced to $a_i=b_i^{-1}\cdot x$, giving
-    the exact same amplitude as $A_x$, so $O_e$ maps
-    $\ket{\psi_{A_x^{\mathrm{pr}}}}$ to $\ket{\psi_{A_x}}$ and
-    $O_g=O_gO_e$ maps it to $\ket{\psi_{A_{g\cdot x}}}$. When
-    $k\mapsto k^{-1}\cdot y$ is bijective, conjugating $A_x$, $V_{g,x}$, and
-    $W_{g,x}$ by the corresponding permutation matrices produces
-    $A_x^{\mathrm{pr}}$, $V_{g,x}^{\mathrm{pr}}$, and $W_{g,x}^{\mathrm{pr}}$,
-    transporting all identities of
-    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}. For $G=\Z_2$ and
-    $X=\{\ast\}$ with $\omega=1$ and $L=1$, direct evaluation gives
-    $(V_{e,\ast}^{\mathrm{pr}}W_{e,\ast}^{\mathrm{pr}})_{0,0}=2\neq 1$; at
-    $p=(0,0)$ and bond $((1,0),(0,0))$, the left-hand side of the local
-    symmetry equation is $0$ while the right-hand side is $1$; and on the
-    configuration with $(1,0)$ at site $0$ and $(0,0)$ elsewhere,
-    $O_e\ket{\psi_{A_\ast^{\mathrm{pr}}}}$ vanishes while
-    $\ket{\psi_{A_\ast^{\mathrm{pr}}}}$ equals $1$.
+\begin{proof}\leanok
+    At the half-site configuration $(b_i,b_{i+1})_i$ only the bonds $a_i=b_i^{-1}\cdot x$ of
+    $A_x^{\mathrm{pr}}$ survive, with the amplitude of $A_x$, so $O_g=O_gO_e$ gives item~1. For bijective
+    $k\mapsto k^{-1}\cdot y$ the permutation matrices conjugate the tensors of
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} to the printed ones.
+
+    In item~3, $(V_{e,\ast}^{\mathrm{pr}}W_{e,\ast}^{\mathrm{pr}})_{0,0}=2$. The local equation at $p=(0,0)$
+    and bond $((1,0),(0,0))$ would read $0=1$, and so would
+    $O_e\ket{\psi_{A_\ast^{\mathrm{pr}}}}=\ket{\psi_{A_\ast^{\mathrm{pr}}}}$ at $(1,0)$ on site $0$ and
+    $(0,0)$ elsewhere.
 \end{proof}
 
 \subsection{The group of order two and the decorated CZX operator}
@@ -856,14 +774,10 @@ complement of $t\in\{0,1\}^N$ and $q(s)=\sum_is_is_{i+1}$.
     so that $U_s=\prod_iCZ_{i,i+1}Z_i\prod_iX_i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On bits, $\omega_1(s,l,l^{-1}k)=(-1)^{kl+l}$, checked on the four
-    pairs $(k,l)$. By Lemma~\ref{thm:asymex_group_cocycle_kernel} the
-    kernel is supported on $u=\bar t$ with phase
-    $\prod_i(-1)^{t_it_{i+1}+t_{i+1}}$. On complemented bits,
-    $(-1)^{kl+l}=(-1)^{\bar k\bar l+\bar k}$, and the product becomes
-    $(-1)^{q(u)+\sum_iu_i}$ after reindexing the second factor.
+\begin{proof}\leanok
+    On the four pairs of bits $\omega_1(s,l,l^{-1}k)=(-1)^{kl+l}=(-1)^{\bar k\bar l+\bar k}$. By
+    Lemma~\ref{thm:asymex_group_cocycle_kernel} the kernel is supported on $u=\bar t$, with phase
+    $\prod_i(-1)^{t_it_{i+1}+t_{i+1}}=(-1)^{q(u)+\sum_iu_i}$.
 \end{proof}
 
 \subsubsection{Hamiltonians symmetric under the CZX operators}
@@ -930,25 +844,14 @@ $H(\lambda)=-\sum_jK_j-\lambda\sum_jX_j$ be the cluster Ising Hamiltonian.
     \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asymex_czx_kernel,thm:asymex_czx_unitarity,thm:mpug_monomial_matrix_laws}
-    All operators are monomial in the computational basis. The periodic
-    operator of the undecorated CZX tensor is $O_Z$ up to the global sign
-    $(-1)^N$ of its gate order~\cite{gap:mpu_czx_tensor_normalization},
-    which cancels in every conjugation. The operator
-    $O_Z$ flips every bit of the input $t$ and multiplies by $(-1)^{q(t)}$,
-    and $U$ multiplies instead by $(-1)^{q(\bar t)+\sum_i\bar t_i}$.
-    Flipping bit $j$ of $t$ changes $q(t)$ by $t_{j-1}+t_{j+1}$ and
-    $\sum_i\bar t_i$ by one, modulo two. Since $X_j$, $K_j$ and
-    $CZ_{i,i+2}X_{i+1}$ flip one bit and $O_Z$, $U$ flip all bits, the two
-    products in each relation have the same permutation, and the phases
-    agree by this parity count together with
-    $(-1)^{\bar a+\bar b}=(-1)^{a+b}$ and
-    $(-1)^{\bar a\bar b}=-(-1)^{a+b+ab}$ for bits $a,b$. The operators
-    $Z_iZ_{i+1}$ are diagonal with a phase invariant under flipping all bits.
-    Summing the relations over the sites and using unitarity gives the
-    statements about the Hamiltonians.
+    The periodic operator of the undecorated CZX tensor is $O_Z$ up to the sign $(-1)^N$ of its gate
+    order~\cite{gap:mpu_czx_tensor_normalization}, which cancels in conjugations. $O_Z$ flips all bits of $t$
+    and multiplies by $(-1)^{q(t)}$, $U$ by $(-1)^{q(\bar t)+\sum_i\bar t_i}$. Flipping bit $j$ changes $q(t)$ by
+    $t_{j-1}+t_{j+1}$ and $\sum_i\bar t_i$ by one, modulo two. With $(-1)^{\bar a+\bar b}=(-1)^{a+b}$ and
+    $(-1)^{\bar a\bar b}=-(-1)^{a+b+ab}$ this gives the relations for $X_j$, $K_j$ and
+    $CZ_{i,i+2}X_{i+1}$; the $Z_iZ_{i+1}$ are invariant.
 \end{proof}
 
 For $\lambda\neq0$ the conjugate in item~1 is
@@ -1005,25 +908,18 @@ labelling the cohomology classes.
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Since $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$, the exponential is the stated
-    power of $\zeta$. The cocycle equation reduces modulo $n$ to the carry
-    identity
+\begin{proof}\leanok
+    As $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$, the value is the stated power of $\zeta$, and one when an argument is
+    zero. The cocycle equation reduces to
     \[
         \Bigl\lfloor\frac{k+l}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{h+[k+l]}{n}\Bigr\rfloor
         =\Bigl\lfloor\frac{h+k}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{[h+k]+l}{n}\Bigr\rfloor,
     \]
-    both sides counting the multiples of $n$ in $h+k+l$. An identity
-    argument makes the exponent zero, and every power of $\zeta$ has
-    modulus one. Evaluating
-    Lemma~\ref{thm:asymex_group_cocycle_kernel} on these values gives the
-    kernel, and Lemmas~\ref{thm:asymex_group_cocycle_mul},
-    \ref{thm:asymex_group_cocycle_one}
-    and~\ref{thm:asymex_group_cocycle_unitary} then establish the operator
-    laws.
+    where both sides count the multiples of $n$ in $h+k+l$. Apply
+    Lemmas~\ref{thm:asymex_group_cocycle_kernel}, \ref{thm:asymex_group_cocycle_mul},
+    \ref{thm:asymex_group_cocycle_one} and~\ref{thm:asymex_group_cocycle_unitary}.
 \end{proof}
 
 Garre-Rubio and Schuch~\cite[Section~IV.C]{GarreRubioSchuch2024DomainWall}
@@ -1088,13 +984,9 @@ $b=(0,1)$.
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The exponent $a_1b_2c_2$ is trilinear over $\Z_2$, hence an additive
-    three-cocycle, and it vanishes when any argument is zero. Evaluating
-    Lemma~\ref{thm:asymex_group_cocycle_kernel} with
-    $t_{i+1}^{-1}t_i=t_i-t_{i+1}$ gives the kernel, and
-    Lemmas~\ref{thm:asymex_group_cocycle_mul},
-    \ref{thm:asymex_group_cocycle_one}
-    and~\ref{thm:asymex_group_cocycle_unitary} then yield the operator laws.
+\begin{proof}\leanok
+    The exponent $a_1b_2c_2$ is trilinear over $\Z_2$, hence an additive three-cocycle, and vanishes when an
+    argument is zero. As $t_{i+1}^{-1}t_i=t_i-t_{i+1}$, apply Lemmas~\ref{thm:asymex_group_cocycle_kernel},
+    \ref{thm:asymex_group_cocycle_mul}, \ref{thm:asymex_group_cocycle_one}
+    and~\ref{thm:asymex_group_cocycle_unitary}.
 \end{proof}

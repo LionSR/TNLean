@@ -55,8 +55,9 @@
     transforming the joint weight by $\chi(p\eta_1^{-1}\eta_0)\mapsto\chi(p\eta_1^{-1}k^{-1}\eta_0)$ (used as the crossing step in Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} below).
 \end{lemma}
 \begin{proof}\leanok
-    Since $H\ge 4$, the vertical coordinate $y$ of $t(e_1)$ is distinct from the strip heights $y+1,y+2$, so $t(e_1)\notin R_v$ across either seam.
-    Combining the uniform column unitary $W_R$ of Lemma~\ref{thm:peps_torus_charge_flux_crossing} with (\ref{eq:correlated_charge_cut_global}) of Lemma~\ref{thm:peps_regular_correlated_charge_cut} gives (\ref{eq:torus_correlated_crossing_global}).
+    As $H\ge4$, the height $y$ of $t(e_1)$ is not $y+1$ or $y+2$, so $t(e_1)\notin R_v$. Combine $W_R$ of
+    Lemma~\ref{thm:peps_torus_charge_flux_crossing} with (\ref{eq:correlated_charge_cut_global}) of
+    Lemma~\ref{thm:peps_regular_correlated_charge_cut}.
 \end{proof}
 
 \begin{lemma}[Lifting untwisted regional operations across a flat patch]
@@ -80,9 +81,11 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Since $u(e)=1$ on every internal edge of $R$, the trivial vertex gauge $g\equiv 1$ in Lemma~\ref{thm:peps_regular_region_gauge_contraction} leaves every internal edge label unchanged while absorbing the boundary values of $u$ into a bijection $\theta\mapsto\theta'$ of boundary configurations.
-    Hence each open weighted contraction on $R$ in background $u$ coincides with the untwisted open weighted contraction at $\theta'$.
-    Expanding the region--complement cut sum for (\ref{eq:flat_region_pair_lift}) and applying Lemma~\ref{thm:peps_regular_coherent_global_transport} termwise in the remote label $q$ for (\ref{eq:flat_region_move_lift}) transfers both regional column identities to the global closed contractions.
+    As $u=1$ inside $R$, the trivial gauge in Lemma~\ref{thm:peps_regular_region_gauge_contraction} absorbs $u$ on
+    the boundary into a bijection $\theta\mapsto\theta'$, so an open contraction in background $u$ is the untwisted
+    one at $\theta'$. Cut sums carry the column identities to the closed contractions, for
+    (\ref{eq:flat_region_move_lift}) termwise in the remote label $q$
+    (Lemma~\ref{thm:peps_regular_coherent_global_transport}).
 \end{proof}
 
 \begin{lemma}[Character return-probability bounds]
@@ -102,14 +105,14 @@
     In particular, $|\chi(1)/d|^2=1$; if $d=1$ then $|\chi(k)/d|^2=1$ and $|\chi(k)|=1$ for all $k\in G$; and if $\sigma$ is faithful and $k\notin Z(G)$ then $|\chi(k)/d|^2<1$.
 \end{lemma}
 \begin{proof}\leanok
-    Set $c=\chi(k)/d$ and $A=\sigma(k)-cI_{\mathcal{H}}$.
-    Unitarity $\sigma(k)^\dagger=\sigma(k^{-1})$ and $\chi(k^{-1})=\overline{\chi(k)}$ yield the Hilbert--Schmidt identity
+    Set $c=\chi(k)/d$ and $A=\sigma(k)-cI_{\mathcal{H}}$. As $\sigma(k)^\dagger=\sigma(k^{-1})$ and
+    $\chi(k^{-1})=\overline{\chi(k)}$,
     \begin{align}
         \operatorname{tr}(A^\dagger A)
-        =d\left(1-|c|^2\right). \label{eq:character_defect_hs}
+        =d\left(1-|c|^2\right), \label{eq:character_defect_hs}
     \end{align}
-    Since $\operatorname{tr}(A^\dagger A)\ge 0$ in an orthonormal basis and $d>0$, (\ref{eq:character_defect_hs}) gives (\ref{eq:character_return_le_one}), with equality if and only if $A=0$, that is $\sigma(k)=cI_{\mathcal{H}}$.
-    For $k=1$, $\sigma(1)=I_{\mathcal{H}}$; for $d=1$, every linear map on $\mathcal{H}$ is scalar; and if $\sigma$ is injective and $\sigma(k)=cI_{\mathcal{H}}$, then $\sigma(kg)=\sigma(gk)$ for all $g\in G$, forcing $k\in Z(G)$.
+    so $|c|\le1$, with equality iff $A=0$. For $d=1$ all maps are scalar. If $\sigma$ is injective and $\sigma(k)$
+    scalar, then $\sigma(kg)=\sigma(gk)$, so $k\in Z(G)$.
 \end{proof}
 
 \begin{definition}[Chronological closed-torus charge--flux braid protocol]
@@ -172,12 +175,24 @@
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Construct the seven fixed local operators independently of $k$: $W_{\mathrm{prep}}$ by Lemma~\ref{thm:peps_torus_physical_charge_pair_creation} on $R_{\mathrm{pair}}$; $W_{h_1}$ and $W_{h_2}$ by Lemma~\ref{thm:peps_regular_untwisted_physical_charge_motion} on the connected four-site strips $R_{\mathrm{hor}}^{-}$ and $R_{\mathrm{hor}}^{+}$; $W_{v_1}$ and $W_{v_2}$ as the adjoints of the plaquette motion unitaries of Lemma~\ref{thm:peps_torus_physical_charge_motion} at $(x-1,y-1)$ and $(x-1,y)$; $W_{\mathrm{cross}}$ by Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global}; and $\{Q_{\mathrm{ret}},Q_{\mathrm{rej}}\}$ by Lemma~\ref{thm:peps_torus_six_spin_return_measurement} on $R_{\mathrm{pair}}$.
-    Because $w\ge 5$ and $H\ge 4$, every vertex in $R_{\mathrm{pair}}$, $R_{\mathrm{hor}}^{\pm}$, and the two detour plaquettes avoids row $y+2$, so $u_k^{(0)}=1$ on all internal bonds of each region; moreover $t(e_1)$ lies on row $y$ and columns $x+1,x+2$, so $t(e_1)$ lies outside all four transport regions across either seam.
-    By Lemma~\ref{thm:peps_regular_twisted_state_nonzero}, $\Psi_{\mathrm{init}}(k)\neq 0$ and $\|\Psi_{\mathrm{init}}(k)\|_2^2>0$.
-    Applying (\ref{eq:flat_region_pair_lift}) of Lemma~\ref{lem:peps_flat_region_correlated_lifting} gives $\Psi_{\mathrm{prep}}$, four applications of (\ref{eq:flat_region_move_lift}) give $U_{\mathrm{fwd}}\Psi_z(u_k^{(0)};e_{\mathrm{bot}},e_1,\chi,p)=\Psi_z(u_k^{(0)};e_0,e_1,\chi,p)$ for all $z\in G$, Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global} gives $\Psi_{\mathrm{cross}}$, and multiplying by $U_{\mathrm{fwd}}^\dagger$ yields $\Psi_{\mathrm{final}}$.
-    Unitarity preserves the Euclidean norm at every stage, and (\ref{eq:flat_region_pair_lift}) applied to $Q_{\mathrm{ret}}$ gives $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=(\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$ and hence $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=\Psi_{\mathrm{final}}-(\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$.
-    Since $|\chi(k^{-1})|=|\chi(k)|$ and $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2>0$, taking squared norms yields (\ref{eq:torus_braid_return_num}) and dividing by $\|\Psi_{\mathrm{init}}(k)\|_2^2$ gives (\ref{eq:torus_braid_return_prob}); completeness $P_{\mathrm{ret}}^\dagger P_{\mathrm{ret}}+P_{\mathrm{rej}}^\dagger P_{\mathrm{rej}}=I$ then yields (\ref{eq:torus_braid_reject_prob}).
+    Choose, before $k$, $W_{\mathrm{prep}}$ by Lemma~\ref{thm:peps_torus_physical_charge_pair_creation} on
+    $R_{\mathrm{pair}}$; $W_{h_1},W_{h_2}$ by
+    Lemma~\ref{thm:peps_regular_untwisted_physical_charge_motion} on
+    $R_{\mathrm{hor}}^{-},R_{\mathrm{hor}}^{+}$; $W_{v_1},W_{v_2}$ as adjoints of the unitaries of
+    Lemma~\ref{thm:peps_torus_physical_charge_motion} at $(x-1,y-1)$, $(x-1,y)$; $W_{\mathrm{cross}}$ by
+    Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global}; $\{Q_{\mathrm{ret}},Q_{\mathrm{rej}}\}$ by
+    Lemma~\ref{thm:peps_torus_six_spin_return_measurement} on $R_{\mathrm{pair}}$. As $w\ge5$ and $H\ge4$, all
+    regions but that of $W_{\mathrm{cross}}$ avoid row $y+2$, so $u_k^{(0)}=1$ inside them, and $t(e_1)$ lies
+    outside the four transport regions.
+
+    By Lemma~\ref{thm:peps_regular_twisted_state_nonzero} $\Psi_{\mathrm{init}}(k)\neq0$. Now
+    (\ref{eq:flat_region_pair_lift}) gives
+    $\Psi_{\mathrm{prep}}$, (\ref{eq:flat_region_move_lift}), used four times,
+    $U_{\mathrm{fwd}}\Psi_z(e_{\mathrm{bot}})=\Psi_z(e_0)$ for all $z\in G$,
+    Lemma~\ref{thm:peps_torus_correlated_charge_flux_crossing_global} $\Psi_{\mathrm{cross}}$, and
+    $\Psi_{\mathrm{final}}=U_{\mathrm{fwd}}^\dagger\Psi_{\mathrm{cross}}$. By (\ref{eq:flat_region_pair_lift}) for
+    $Q_{\mathrm{ret}}$, $P_{\mathrm{ret}}\Psi_{\mathrm{final}}=(\chi(k^{-1})/d)\Psi_{\mathrm{prep}}$, which gives the
+    probabilities, as all steps are unitary.
 \end{proof}
 
 \begin{corollary}[Trivial-flux, abelian-phase, and faithful non-central interference regimes]
@@ -193,9 +208,10 @@
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    Combine (\ref{eq:torus_braid_return_prob})--(\ref{eq:torus_braid_reject_prob}) and the action of $P_{\mathrm{ret}}$ in Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} with Lemma~\ref{lem:peps_character_return_bounds}.
-    When $d=1$ and $\chi(k)\neq 1$, unitarity implies $\chi(k^{-1})\neq 1$, while $\|\Psi_{\mathrm{prep}}\|_2^2=\|\Psi_{\mathrm{init}}(k)\|_2^2>0$ gives $\Psi_{\mathrm{prep}}\neq 0$, so $\chi(k^{-1})\Psi_{\mathrm{prep}}\neq\Psi_{\mathrm{prep}}$.
-    When $\sigma$ is faithful and $k\notin Z(G)$, strict positivity of the rejection probability precludes $P_{\mathrm{rej}}\Psi_{\mathrm{final}}=0$.
+    Combine Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} with
+    Lemma~\ref{lem:peps_character_return_bounds}. As
+    $\|\Psi_{\mathrm{prep}}\|_2=\|\Psi_{\mathrm{init}}(k)\|_2>0$,
+    $\chi(k^{-1})\Psi_{\mathrm{prep}}\neq\Psi_{\mathrm{prep}}$ when $d=1$ and $\chi(k)\ne1$.
 \end{proof}
 
 \begin{lemma}[Operator pullback and locality along partial-isometric bond maps]
@@ -225,10 +241,10 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Adjointness of $V^\dagger$ yields (\ref{eq:bond_conjugate_matrix_element}).
-    From $V^\dagger V=JJ^\dagger$ and $J^\dagger J=I$, submultiplicativity gives $\|V\|^2=\|V^\dagger V\|=\|JJ^\dagger\|\le\|J\|^2\le 1$, hence $\|V^\dagger OV\|\le\|V\|^2\|O\|\le\|O\|$.
-    Completeness $E_1+E_0=I$ gives $I-V^\dagger E_1V=(I-JJ^\dagger)+V^\dagger E_0V\ge 0$ because $I-JJ^\dagger=(I-JJ^\dagger)^\dagger(I-JJ^\dagger)\ge 0$.
-    Splitting the product tensor across the cut $S\sqcup S^c$ factors $V^\dagger(B_S\otimes I_{S^c})V(\bigotimes_e J_e)$ into the $S$-block conjugated by $\bigotimes_{e\in S}m_e$ tensored with $\bigotimes_{e\notin S}(m_e^\dagger m_e J_e)=\bigotimes_{e\notin S}J_e$ because $m_e^\dagger m_e J_e=J_eJ_e^\dagger J_e=J_e$; setting $J_e=I$ yields the global isometric equality, and applying both parts to the matching-sector inclusion and isometric extension of Definition~\ref{def:peps_torus_semiregular_bond_map} gives the torus statement.
+    $\|V\|^2=\|JJ^\dagger\|\le1$, so $\|V^\dagger OV\|\le\|O\|$, and
+    $I-V^\dagger E_1V=(I-JJ^\dagger)+V^\dagger E_0V\ge0$. Across the cut $S\sqcup S^c$ the factors off $S$ are
+    $m_e^\dagger m_eJ_e=J_eJ_e^\dagger J_e=J_e$, with $J_e=I$ for isometric $m_e$. For the torus use the maps of
+    Definition~\ref{def:peps_torus_semiregular_bond_map}.
 \end{proof}
 
 \begin{theorem}[Arbitrary-multiplicity semi-regular bond transport on finite graphs]
@@ -256,10 +272,14 @@
     and $\bigotimes_{e\in E}B$ preserves overlaps $\braket{(\bigotimes_e B)\psi}{(\bigotimes_e B)\phi}=\braket{\psi}{\phi}$ whenever $\ket{\phi}\in\operatorname{ran}(\bigotimes_{e\in E}J_m)$.
 \end{theorem}
 \begin{proof}\leanok
-    Each multiplicity copy of $D_i$ embeds via $Q$ as an irreducible subrepresentation of $U$ of dimension $d_i$ and character multiplicity $m_i$, on which $\Theta^2$ acts by the scalar $\sqrt{d_i/m_i}$, establishing (\ref{eq:theta_sq_block_diagonal}).
-    Applying Lemma~\ref{thm:peps_semiregular_matrix_blocks} to $U$ and Lemma~\ref{thm:peps_semiregular_block_fourier} to the unitary irreducibles $\{D_i\}$ produces isometries $Q_U$ and $Q_{\mathrm{reg}}$ block-diagonalizing $U$ and the left regular representation $L$.
-    Composing the bond-coordinate maps of $Q_U$ and $Q_{\mathrm{reg}}$ with the multiplicity bond maps of Lemma~\ref{thm:peps_full_multiplicity_bond_map} and the matching-sector inclusion of Lemma~\ref{lem:peps_matching_sector_bond_inclusion} yields isometries $J_m$ and $J_d$ that map the shared vector $x(g)=\bigoplus_i\sqrt{d_i}\,D_i(g)$ to $\Theta^2 U(g)$ and $L(g)$, respectively, using $\sqrt{d_i}=\sqrt{m_i}\sqrt{d_i/m_i}$ and (\ref{eq:theta_sq_block_diagonal}).
-    Expanding both graph contractions as gauge averages via Lemma~\ref{thm:peps_graph_weighted_averaging_coherent} expresses $\ket{\Psi_{\mathrm{semi}}(u)}$ and $\ket{\Psi_{\mathrm{reg}}(u)}$ as the images of the same core tensor under $\bigotimes_e J_m$ and $\bigotimes_e J_d$; the identities $BJ_m=J_d$, $B^\dagger J_d=J_m$, and $B^\dagger B=J_mJ_m^\dagger$ then imply (\ref{eq:semiregular_graph_bond_transport}) and overlap preservation.
+    On the copies of $D_i$ in $U$, $\Theta^2=\sqrt{d_i/m_i}$, which is (\ref{eq:theta_sq_block_diagonal}).
+    Lemmas~\ref{thm:peps_semiregular_matrix_blocks} and~\ref{thm:peps_semiregular_block_fourier}, for $U$ and the left regular
+    $L$, with the bond maps of
+    Lemma~\ref{thm:peps_full_multiplicity_bond_map} and the inclusion of
+    Lemma~\ref{lem:peps_matching_sector_bond_inclusion}, give isometries $J_m,J_d$ from
+    $\bigoplus_i\sqrt{d_i}\,D_i(g)$ to $\Theta^2U(g)$ and $L(g)$, as $\sqrt{d_i}=\sqrt{m_i}\sqrt{d_i/m_i}$. By
+    Lemma~\ref{thm:peps_graph_weighted_averaging_coherent} both states are images of one core tensor under
+    $\bigotimes_eJ_m$ and $\bigotimes_eJ_d$, and $BJ_m=J_d$, $B^\dagger J_d=J_m$.
 \end{proof}
 
 \begin{definition}[Bond-coordinate semi-regular closed-torus charge--flux braid protocol]
@@ -312,9 +332,10 @@
     Consequently, in any semi-regular braid protocol of Definition~\ref{def:peps_semiregular_torus_charge_flux_braid_protocol}, $\widetilde{U}_{\mathrm{prep}}$ and $\widetilde{P}_{\mathrm{ret}},\widetilde{P}_{\mathrm{rej}}$ are supported on $E_{\mathrm{inc}}(R_{\mathrm{pair}})$, $\widetilde{U}_{\mathrm{cross}}$ on $E_{\mathrm{inc}}(R_v)$, and $\widetilde{U}_{\mathrm{fwd}}$ together with the Heisenberg observable $\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}$ on $E_{\mathrm{braid}}(v)$.
 \end{lemma}
 \begin{proof}\leanok
-    Physical coordinate relabelling preserves $G$-isometry of the averaging site and identifies each four-leg site indicator with the product of incident left-regular bond matrix entries under Lemma~\ref{thm:peps_graph_physical_bond_coordinates}.
-    Two bond configurations that agree on every bond in $E_{\mathrm{inc}}(R)$ determine identical four-leg site spins on $R$, while any bond outside $E_{\mathrm{inc}}(R)$ connects vertices in $R^c$ where $M_R\otimes I_{R^c}$ acts diagonally; hence the reindexed operator lies in the supported star-subalgebra on $E_{\mathrm{inc}}(R)$.
-    Because $E_{\mathrm{inc}}(R)\subseteq E_{\mathrm{braid}}(v)$ for each of the six stage regions $R\subseteq R_{\mathrm{braid}}(v)$ and supported operators form a star-subalgebra, every product and adjoint stage remains supported on $E_{\mathrm{braid}}(v)$.
+    The indicators of the relabelled site are products of left-regular bond matrix entries
+    (Lemma~\ref{thm:peps_graph_physical_bond_coordinates}). The bonds in $E_{\mathrm{inc}}(R)$ determine the spins on
+    $R$, where $M_R$ acts; the others join sites of $R^c$ and are unchanged.
+    All six stage regions lie in $R_{\mathrm{braid}}(v)$.
 \end{proof}
 
 \begin{theorem}[Semi-regular closed-torus charge--flux braid experiment]
@@ -349,11 +370,17 @@
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Choose the single-bond partial isometry $B=J_dJ_m^\dagger$ of Theorem~\ref{thm:peps_semiregular_graph_bond_transport} and the fixed regular braid protocol of Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} for the numbered regular averaging site (which is $G$-isometric by Lemma~\ref{lem:peps_semiregular_torus_bond_support}).
-    Reindexing by the bijection $\Phi_{\mathrm{bond}}$ preserves unitarity, orthogonality, completeness, and Euclidean norms.
-    Since $L^\dagger L=\bigotimes_e(J_mJ_m^\dagger)$ is an orthogonal projection, Lemma~\ref{lem:peps_bond_conjugation_transport} yields positivity and completeness of $\{E_{\mathrm{ret}},E_{\mathrm{rej}}\}$, and applying part~(1) of Lemma~\ref{lem:peps_bond_conjugation_transport} to the $E_{\mathrm{braid}}(v)$-supported operator $\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}$ of Lemma~\ref{lem:peps_semiregular_torus_bond_support} gives the strictly local operator $E_{\mathrm{loc}}$ satisfying (\ref{eq:semiregular_braid_local_effect}) on every $\ket{\Psi_{\mathrm{init}}^{U}(k)}\in\operatorname{ran}(\bigotimes_e J_m)$.
-    By Theorem~\ref{thm:peps_semiregular_graph_bond_transport} and Lemma~\ref{lem:peps_semiregular_torus_bond_support}, $\ket{\Psi_{\mathrm{lift}}}=L\ket{\Psi_{\mathrm{init}}^{U}(k)}$ equals the $\Phi_{\mathrm{bond}}$-reindexed regular initial state with the same squared norm $\|\ket{\Psi_{\mathrm{init}}^{U}(k)}\|_2^2>0$.
-    Transferring every stage and measurement identity from Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} across $\Phi_{\mathrm{bond}}$ proves (\ref{eq:semiregular_braid_norms}) and the Schr\"odinger identities in (\ref{eq:semiregular_braid_return_prob})--(\ref{eq:semiregular_braid_reject_prob}); using $\widetilde{P}_{\mathrm{ret}}^\dagger\widetilde{P}_{\mathrm{ret}}=\widetilde{P}_{\mathrm{ret}}$ in (\ref{eq:bond_conjugate_matrix_element}) identifies $\bra{\Psi_{\mathrm{init}}^{U}(k)}E_{\mathrm{ret}}\ket{\Psi_{\mathrm{init}}^{U}(k)}=\|\widetilde{P}_{\mathrm{ret}}\ket{\Psi_{\mathrm{final}}}\|_2^2$, yielding the Heisenberg equalities.
+    Reindex by $\Phi_{\mathrm{bond}}$ the protocol of
+    Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment} for the regular averaging site
+    (Lemma~\ref{lem:peps_semiregular_torus_bond_support}). With $B=J_dJ_m^\dagger$ of
+    Theorem~\ref{thm:peps_semiregular_graph_bond_transport}, $L\ket{\Psi_{\mathrm{init}}^{U}(k)}$ is the reindexed
+    regular initial state, of the same norm, so all identities transfer.
+
+    As $L^\dagger L=\bigotimes_e(J_mJ_m^\dagger)$ is a projection, Lemma~\ref{lem:peps_bond_conjugation_transport} gives
+    the POVM and, for $\widetilde{U}_{\mathrm{braid}}^\dagger\widetilde{P}_{\mathrm{ret}}\widetilde{U}_{\mathrm{braid}}$ on
+    $E_{\mathrm{braid}}(v)$, $E_{\mathrm{loc}}$, as
+    $\ket{\Psi_{\mathrm{init}}^{U}(k)}\in\operatorname{ran}(\bigotimes_e J_m)$. The Heisenberg forms
+    are (\ref{eq:bond_conjugate_matrix_element}).
 \end{proof}
 
 \begin{corollary}[Trivial-flux, central/abelian-phase, and non-abelian interference regimes on semi-regular tori]
@@ -371,6 +398,8 @@
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    If $k\in Z(G)$, then $\sigma(k)$ intertwines $\sigma$, so Schur's lemma gives $\sigma(k)=cI_{\mathcal{H}}$ and Lemma~\ref{lem:peps_character_return_bounds} gives $|\chi(k)|=d$.
-    Combining (\ref{eq:semiregular_braid_return_prob})--(\ref{eq:semiregular_braid_reject_prob}) and the action of $\widetilde{P}_{\mathrm{ret}}$ in Theorem~\ref{thm:peps_semiregular_torus_charge_flux_braid_experiment} with Lemma~\ref{lem:peps_character_return_bounds} yields all three regimes: when $|\chi(k)|=d$ and $\chi(k)\neq d$, unitarity implies $\chi(k^{-1})/d\neq 1$ while $\ket{\Psi_{\mathrm{prep}}}\neq 0$ forces $(\chi(k^{-1})/d)\ket{\Psi_{\mathrm{prep}}}\neq\ket{\Psi_{\mathrm{prep}}}$; when $|\chi(k)|<d$, strict positivity of $1-|\chi(k)/d|^2$ forces $\widetilde{P}_{\mathrm{rej}}\ket{\Psi_{\mathrm{final}}}\neq 0$.
+    For central $k$ Schur's lemma gives $\sigma(k)=cI_{\mathcal{H}}$. Apply
+    Theorem~\ref{thm:peps_semiregular_torus_charge_flux_braid_experiment} and
+    Lemma~\ref{lem:peps_character_return_bounds}, with $\ket{\Psi_{\mathrm{prep}}}\neq0$. If $|\chi(k)|=d\ne\chi(k)$,
+    then $\chi(k^{-1})/d\neq1$; if $|\chi(k)|<d$, then $1-|\chi(k)/d|^2>0$.
 \end{proof}

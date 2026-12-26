@@ -26,13 +26,10 @@
     the physical configurations split into left, central, and reversed right
     parts.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_left_product,thm:ldp_central_coefficients,thm:ldpolar_support}
-    The matrix $J$ acts on the lower leg of $G$ only. By
-    Lemma~\ref{thm:ldpolar_left_product}, $V=BG$ for a matrix $G$ on the
-    virtual pairs; split the chain at the chosen site. Reindexing the
-    physical configurations preserves inner products of columns.
+    The matrix $J$ acts on the lower leg of $G$ only. By Lemma~\ref{thm:ldpolar_left_product}, $V=BG$ for some
+    $G$; split the chain at the chosen site, which reindexes the rows.
 \end{proof}
 
 \begin{definition}[A normal rank-deficient polar input]
@@ -57,14 +54,10 @@
     fails even for a normal tensor of sufficient physical
     dimension~\cite{gap:mswc24_mixed_polar_injectivity_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldpolar_left_product}
-    Direct multiplication gives both normalization identities. The products
-    $B^1B^2$, $B^0B^1$, $B^0B^2$, $B^2B^1$ are respectively one half of the four
-    matrix units, proving two-site injectivity. Since $B^3=0$ and $V=BG$,
-    the final physical row of the square matrix $V$ is zero, so $V$ is not an
-    isometry.
+    The products $B^1B^2$, $B^0B^1$, $B^0B^2$, $B^2B^1$ are half the four matrix units, so two sites are
+    injective. As $B^3=0$ and $V=BG$, the last row of the square matrix $V$ is zero.
 \end{proof}
 
 \begin{lemma}[Mixed sequential preparation on the polar support]
@@ -94,16 +87,12 @@
     Lemma~\ref{thm:ldp_full_input_counterexample}
     and~\cite{gap:mswc24_mixed_polar_injectivity_scope}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_mixed_support_coordinates,thm:ldp_mixed_sequential_general}
-    Let the columns of $J$ be an orthonormal basis of the range of $\Pi$, so
-    $J^\dagger J=\Id_s$ and $JJ^\dagger=\Pi$. Then $VJ$ is an isometry:
+    Let the columns of $J$ be an orthonormal basis of the range of $\Pi$. Then
     \begin{tnmath}
         \[ \tn{ & J^\dagger & \\ V^\dagger & & \\ V & & \\ & J & } = \tn{ J^\dagger \\ \Pi \\ J } = \tn{ J^\dagger \\ J \\ J^\dagger \\ J } = \tn{ | }. \]
     \end{tnmath}
-    By Lemma~\ref{thm:ldp_mixed_support_coordinates} it has the central factor
-    $GJ$, and Lemma~\ref{thm:ldp_mixed_sequential_general} gives the first
-    equation of (\ref{eq:ldp_mixed_support_factorization}); the second is
-    $V\Pi=V$.
+    By Lemma~\ref{thm:ldp_mixed_support_coordinates} the isometry $VJ$ has the central factor $GJ$; apply
+    Lemma~\ref{thm:ldp_mixed_sequential_general}. The second equation is $V\Pi=V$.
 \end{proof}

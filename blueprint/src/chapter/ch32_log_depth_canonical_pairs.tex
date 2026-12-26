@@ -137,21 +137,19 @@ _{j,k},E_j}{matrix, yellow, taper-right, right[blue]}
     \end{align*}
     A vanishing coefficient vector or physical vector is normalized to zero.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     The unnormalized identity is
     \begin{tnmath}
         \[ \tn{ V & \\ K_{j,k_j} : down={r,l} & } = \frac{\mu_{j,k_j}^q}{c_j}\;\tn{ V & \\ L_j : down={r,l} & },
             \qquad \beta'_j\Bigl(\frac{\mu_{j,k_j}^q}{c_j}\Bigr)^{\!M}=\beta_j. \]
     \end{tnmath}
-    If $\beta=0$, then $\beta'=0$ and both states vanish. Otherwise,
-    with $\lVert\beta\rVert=(\sum_l|\beta_l|^2)^{1/2}$ and likewise for $\beta'$,
+    If $\beta=0$, both states vanish. Otherwise, with $\lVert\beta\rVert=(\sum_l|\beta_l|^2)^{1/2}$,
     \begin{align*}
         V^{\otimes M}\sum_j\alpha'_jK_{j,k_j}^{\otimes M}\ket{\Omega_j}
          & =\frac{\lVert\beta\rVert}{\lVert\beta'\rVert}
         V^{\otimes M}\sum_j\alpha_jL_j^{\otimes M}\ket{\Omega_j},
     \end{align*}
-    and the positive factor cancels in the normalized overlap.
+    and the positive factor cancels in the overlap.
 \end{proof}
 
 \begin{definition}[Limiting positive-part tensor]
@@ -225,26 +223,18 @@ _{j,k},E_j}{matrix, yellow, taper-right, right[blue]}
               where $\ket{\chi_M(b^{-1/2})}=b^{-1/2}\sum_j\ket{j}^{\otimes M}$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_embedded_sector_words,thm:prep_mpv_fixed_point_tensor,thm:ldp_local_orthogonality,thm:ldp_ghz_form}
     By~(\ref{eq:ldp_limiting_pos_letter}),
     \begin{tnmath}
         \[ \tn{ P_\infty : up*2 } = \sum_j\;\tn{ E_j & B_j : up*2 & E_j^\dagger }, \qquad
             \tn{ B_j : up*2 } = \tn{ \sqrt{\sigma_j} & E_j^\dagger & \lrcorner & \llcorner & E_j }, \]
     \end{tnmath}
-    so $P_\infty$ is the unit-weight direct sum of the tensors $B_j$ along $\iota_j$. By
-    Lemma~\ref{thm:ldp_embedded_sector_words}, its periodic vector on $M\geq1$ sites
-    is $\sum_j\ket{\phi_M(B_j)}$. On configurations whose legs all lie in the range
-    of $\iota_j$, $B_j$ is the single-block fixed-point tensor, so
-    Lemma~\ref{thm:prep_mpv_fixed_point_tensor} and
-    Lemma~\ref{thm:ldp_local_orthogonality} identify $\ket{\phi_M(B_j)}$ with
-    $\bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}$; whenever some leg falls outside the
-    range of $\iota_j$, both sides vanish. Regrouping bonds and applying
-    Lemma~\ref{thm:ldp_ghz_form} gives the unnormalized GHZ identity. Disjoint ranges
-    and $\operatorname{tr}\sigma_j=1$ yield $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$
-    by Lemma~\ref{thm:ldp_local_orthogonality}, so $W$ is an isometry and the
-    unnormalized state has squared norm $b$.
+    so by Lemma~\ref{thm:ldp_embedded_sector_words} the periodic vector is $\sum_j\ket{\phi_M(B_j)}$. Here
+    $\ket{\phi_M(B_j)}=\bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}$ by
+    Lemmas~\ref{thm:prep_mpv_fixed_point_tensor} and~\ref{thm:ldp_local_orthogonality}, both zero if a leg
+    lies outside the range of $\iota_j$. Regroup the bonds by Lemma~\ref{thm:ldp_ghz_form}. Disjoint ranges and
+    $\operatorname{tr}\sigma_j=1$ make the $\ket{\omega_j}$ orthonormal, hence $W$ an isometry.
 \end{proof}
 
 \begin{lemma}[Limiting positive-part GHZ form for unit-weight canonical blocks]
@@ -277,16 +267,11 @@ _{j,k},E_j}{matrix, yellow, taper-right, right[blue]}
     with no supplied fixed-point or mixed-transfer hypotheses
     \cite{gap:mswc24_ghz_form_local_orthogonality}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_overlapping_positive_part,lem:ldp_limiting_pos_ghz,thm:ldp_canonical_copy_coordinates,thm:ldp_inequivalent_mixed_gap,lem:ldp_common_mixed_gap}
-    The direct-sum statement combines Lemma~\ref{lem:ldp_overlapping_positive_part}
-    with Lemma~\ref{lem:ldp_limiting_pos_ghz}. For a left-canonical canonical
-    presentation with $m_j=1$ and $\mu_{j,0}=1$,
-    Lemma~\ref{thm:ldp_canonical_copy_coordinates} reduces the assembled tensor to the
-    unit-weight direct sum on its unique copy coordinates. Pairwise inequivalence of
-    the normal basis blocks implies every mixed eigenvalue has modulus below one by
-    Lemma~\ref{thm:ldp_inequivalent_mixed_gap}, so
-    Lemma~\ref{lem:ldp_common_mixed_gap} supplies a common strict bound $0<t<1$, and
-    the direct-sum statement applies to the canonical fixed points $\sigma_j$.
+    For the direct sum combine Lemmas~\ref{lem:ldp_overlapping_positive_part}
+    and~\ref{lem:ldp_limiting_pos_ghz}. The assembled tensor is a unit-weight direct sum by
+    Lemma~\ref{thm:ldp_canonical_copy_coordinates}. Its blocks are normal and inequivalent, so
+    Lemmas~\ref{thm:ldp_inequivalent_mixed_gap} and~\ref{lem:ldp_common_mixed_gap} give a common bound
+    $0<t<1$.
 \end{proof}

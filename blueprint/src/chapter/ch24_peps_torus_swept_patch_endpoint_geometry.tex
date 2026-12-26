@@ -31,7 +31,8 @@
     For $R_v$ in (\ref{eq:swept_patch_region}) at any position $v$ (including across either seam), the $20$ listed vertices $p(i,j)$ are distinct ($|R_v|=20$), and on their $6\times 5$ coordinate envelope $[-1,4]\times[-2,2]$, native torus adjacency satisfies $p(i,j)\sim p(i',j')\iff |i-i'|+|j-j'|=1$ (with no wrap-around bonds).
 \end{lemma}
 \begin{proof}\leanok
-    Since the offset spans $4-(-1)=5<L_x-1$ and $2-(-2)=4<L_y-1$, residue-class equality and unit differences on $[-1,4]\times[-2,2]$ agree with integer equality and unit differences, giving injectivity ($|R_v|=12+4+4=20$) and excluding wrap-around adjacency.
+    The offsets span $5<L_x-1$ and $4<L_y-1$, so equality and unit differences of residue classes on
+    $[-1,4]\times[-2,2]$ are those of integers.
 \end{proof}
 
 \begin{definition}[Four endpoint loops and partner connectors]

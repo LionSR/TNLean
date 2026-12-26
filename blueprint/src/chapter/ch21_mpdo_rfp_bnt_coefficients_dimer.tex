@@ -35,12 +35,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_bond_two_singleton_ambient_ghz,thm:mpdo_bond_two_singleton_cpsv_form,thm:mpdo_bond_two_singleton_normalized_algebra,thm:mpdo_bond_two_singleton_tensor_clause,thm:mpdo_bnt_algebra_tensor_to_rfp}
-    The tensor $M$ has bond dimension four, and its vertical basis of normal
-    tensors has one element, of bond dimension two. It
-    generates positive operators on every nonempty chain, is in canonical form, and
-    satisfies the algebra conditions, so it is a renormalization fixed point by
-    Lemma~\ref{thm:mpdo_bnt_algebra_tensor_to_rfp}. Finally,
-    $\sqrt{1/2}\ne1/2=(\sqrt{1/2})^2$.
+    The tensor is in canonical form, generates positive operators and satisfies the algebra conditions with
+    one vertical normal tensor. Apply Lemma~\ref{thm:mpdo_bnt_algebra_tensor_to_rfp}.
 \end{proof}
 
 \begin{lemma}[Length dependence under every uniform positive rescaling]%
@@ -118,22 +114,16 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer,def:mpdo_bnt_label_coefficient_family,def:mpdo_bnt_label_length_independent}
-    The $(a,b)$ entry of $\mathcal T_R$ is
-    $\frac{25}{32}\tr(A^a)\tr(A^b)$, and
-    $\sum_a\tr(A^a)^2=2\cdot(\frac45)^2=\frac{32}{25}$,
-    so $\mathcal T_R^2=\mathcal T_R$. The formulas for $c^{(L)}$ and
-    $c_s^{(L)}$ follow by summing the powers of the diagonal entries of
-    $\chi$ and $s\chi$.
-    Write $\lambda=\frac{7}{25}$. If $c_s$ were length independent,
-    comparing lengths one and two and lengths two and three would give
+    The entries of $\mathcal T_R$ are $\frac{25}{32}\tr(A^a)\tr(A^b)$, and
+    $\sum_a\tr(A^a)^2=2\cdot(\frac45)^2=\frac{32}{25}$, so $\mathcal T_R^2=\mathcal T_R$. If $c_s$ were length
+    independent, the lengths one, two and three would give, with $\lambda=\frac{7}{25}$,
     \begin{align}
         s & =\frac{1+\lambda}{1+\lambda^2},
         \notag                                \\
-        s & =\frac{1+\lambda^2}{1+\lambda^3}.
+        s & =\frac{1+\lambda^2}{1+\lambda^3}
         \notag
     \end{align}
-    Hence $(1+\lambda)(1+\lambda^3)=(1+\lambda^2)^2$, that is,
-    $\lambda(1-\lambda)^2=0$. This fails at $\lambda=\frac{7}{25}$.
+    and so $\lambda(1-\lambda)^2=0$.
 \end{proof}
 
 \begin{definition}[The \texorpdfstring{$\Z_2$}{Z2}-twisted quantum dimer]%
@@ -199,12 +189,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_tensor}
-    The trace of a matrix unit against $X$ picks one entry of $X$, and the
-    product of two matrix units is a matrix unit or zero according to whether
-    the inner indices agree. Since the block label is part of the bond index,
-    only common labels survive. Summing the diagonal physical indices over
-    the flag value gives $\sum_f(\tau_k)_{ff}$, which is $2$ for $k=0$
-    and $0$ for $k=1$.
+    The trace of a matrix unit against $X$ is one entry of $X$, and products of matrix units keep only common
+    block labels. Finally $\sum_f(\tau_k)_{ff}$ is $2$ for $k=0$ and $0$ for $k=1$.
 \end{proof}
 
 \begin{lemma}[Positivity of the twisted quantum dimer]%
@@ -240,18 +226,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_tensor,lem:mpdo_twisted_dimer_flag_sector_operators}
-    The tensor is the direct sum of its two horizontal blocks, so
-    $\rho^{(N)}(M)$ is the sum of the closed operators of the blocks. Both
-    blocks are matrix-unit tensors, whose closed operators are computed in
-    Lemma~\ref{lem:mpdo_twisted_dimer_flag_sector_operators}. Hence the
-    matrix element is the bond-matching indicator times the sum over the
-    block label of the product of the one-site coefficients. Each coefficient is half of $g_k$ evaluated at the flag
-    and left bits, so the product along the ring is $2^{-N}$ times an entry
-    of the $N$-fold Kronecker power of $g_k$.
-
-    Neither the sum nor the difference of the two Kronecker powers is a
-    Kronecker power, so both are proved positive semidefinite together by
-    induction on the chain length. Separating the last tensor factor gives
+    The formula is Lemma~\ref{lem:mpdo_twisted_dimer_flag_sector_operators} for the two blocks of the tensor, whose one-site
+    coefficients are half of $g_k$. By induction $g_0^{\otimes N}\pm g_1^{\otimes N}\ge0$ for both signs:
     \begin{align}
         g_0^{\otimes(N+1)}\pm g_1^{\otimes(N+1)}
          & =\frac12\Bigl[
@@ -260,12 +236,8 @@
             \Bigr].
         \notag
     \end{align}
-    Both local combinations are positive semidefinite: each is block
-    diagonal in the flag bit, with $C_0+C_1=\frac74P_+$ in one flag sector
-    and $C_0-C_1=\frac14P_-$ in the other, the two sectors being exchanged
-    between the sum and the difference. A Kronecker product of positive
-    semidefinite matrices is positive semidefinite, and so are sums,
-    nonnegative multiples, and pullbacks along an arbitrary reindexing.
+    Here $g_0\pm g_1\ge0$, as in the flag sectors they are $C_0+C_1=\frac74P_+$ and
+    $C_0-C_1=\frac14P_-$.
 \end{proof}
 
 % Project issue #7776, not a printed CPSV16 result.
@@ -390,20 +362,15 @@ where the bond is on the left and the flag on the right.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_twisted_dimer_controlled_flip,lem:mpdo_twisted_dimer_bond_state_entries,thm:mpdo_twisted_dimer_ismpdo}
-    Taking tensor products of the identities in
-    Lemma~\ref{lem:mpdo_twisted_dimer_controlled_flip} and separating
-    the bond and flag strings gives
+    By Lemma~\ref{lem:mpdo_twisted_dimer_controlled_flip},
     \begin{align}
         S_NE_NU_ND_NU_N^\dagger E_N^\dagger S_N^\dagger
          & =2^{-N}\left(\sigma^{\otimes N}\otimes\Id^{\otimes N}
         +(\sigma')^{\otimes N}\otimes Z^{\otimes N}\right).
         \notag
     \end{align}
-    By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}, both bond
-    operators vanish outside the span of $\ket{00}$ and
-    $\ket{11}$; on this span their matrices are $C_0$ and $C_1$,
-    respectively. In physical coordinates the entries therefore equal
-    the cyclic bond-matching formula of
+    By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} the bond operators have the matrices $C_0$ and
+    $C_1$ on the span of $\ket{00}$, $\ket{11}$ and vanish outside it, so the entries are those of
     Lemma~\ref{thm:mpdo_twisted_dimer_ismpdo}.
 \end{proof}
 
@@ -432,13 +399,9 @@ flag, that is, on neighboring sites. They decouple the bonds from the flags.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cpsv_example412_normalized_rfp_maps,thm:cpsv_example412_literal_formula}
-    Substituting the identity and Pauli $Z$ matrices in the definition of
-    $\omega_N$ identifies $2^{-N}(\Id^{\otimes N}+Z^{\otimes N})$
-    with the closed operator of $\widehat M$ by
-    Lemma~\ref{thm:cpsv_example412_literal_formula} and the factor
-    $2^{-N}$; the empty case is evaluated directly. Positivity,
-    normalization, and the two channel equations
-    follow from Lemma~\ref{thm:cpsv_example412_normalized_rfp_maps}.
+    For $N>0$, $2^{-N}(\Id^{\otimes N}+Z^{\otimes N})$ is the closed operator of $\widehat M$ by
+    Lemma~\ref{thm:cpsv_example412_literal_formula}. The other claims are
+    Lemma~\ref{thm:cpsv_example412_normalized_rfp_maps}.
 \end{proof}
 
 \begin{lemma}[Normalization of the bond--flag factorization]%
@@ -458,13 +421,9 @@ flag, that is, on neighboring sites. They decouple the bonds from the flags.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpdo_twisted_dimer_bond_state_entries,thm:mpdo_twisted_dimer_flag_factor,thm:mpdo_twisted_dimer_unitary_factorization}
-    The Bell projectors are positive rank-one operators, and
-    Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} gives
-    $\tr\sigma=C_0[0,0]+C_0[1,1]=1$.
-    Since tensor products preserve positivity, their traces multiply, and
-    unitary changes of coordinates preserve both positivity and trace,
-    these properties pass to $D_N$ and, via
-    Lemma~\ref{thm:mpdo_twisted_dimer_unitary_factorization}, to
+    The Bell projectors are positive, and $\tr\sigma=C_0[0,0]+C_0[1,1]=1$ by
+    Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}. Both properties pass to tensor products and
+    unitary conjugates, hence to $D_N$ and, by Lemma~\ref{thm:mpdo_twisted_dimer_unitary_factorization}, to
     $\rho^{(N)}(M)$.
 \end{proof}
 
@@ -532,11 +491,9 @@ with the primed qubits at the lower legs in the same order.
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor, lem:mpdo_twisted_dimer_bond_state_entries,
         thm:mpdo_twisted_dimer_factor_normalization}
-    Fix independent configurations $s_m=(l_m,r_m)$ and
-    $t_m=(l'_m,r'_m)$, with $m=0,\ldots,N-1$ and cyclic successors.
-    The cyclic trace expansion of Lemma~\cite[``Cyclic path expansion of a trace'']{QICLean2026Blueprint}
-    has only one possibly nonzero virtual path, namely $(l_m,l'_m)_m$.
-    Hence
+    Let $s_m=(l_m,r_m)$ and $t_m=(l'_m,r'_m)$, $m\in\{0,\ldots,N-1\}$, with cyclic successors. Only the
+    virtual path $(l_m,l'_m)_m$ contributes to the
+    trace~\cite[``Cyclic path expansion of a trace'']{QICLean2026Blueprint}, so
     \begin{align}
         \tr\!\left(\prod_{m=0}^{N-1}Q^{(l_m,r_m),(l'_m,r'_m)}\right)
          & =\begin{cases}
@@ -547,13 +504,9 @@ with the primed qubits at the lower legs in the same order.
             \end{cases}
         \label{eq:mpdo_dimer_closed_entries}
     \end{align}
-    By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}, the
-    $(s,t)$ entry of $B_N^\dagger\sigma^{\otimes N}B_N$ is
-    $\prod_m\sigma_{(r_{m-1},l_m),(r'_{m-1},l'_m)}$.
-    Its matching conditions and value agree with
-    (\ref{eq:mpdo_dimer_closed_entries}) after cyclic relabeling.
-    Positivity and trace one follow from
-    Lemma~\ref{thm:mpdo_twisted_dimer_factor_normalization}.
+    By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} this is the entry
+    $\prod_m\sigma_{(r_{m-1},l_m),(r'_{m-1},l'_m)}$ of $B_N^\dagger\sigma^{\otimes N}B_N$. Positivity and trace
+    one are Lemma~\ref{thm:mpdo_twisted_dimer_factor_normalization}.
 \end{proof}
 
 \input{chapter/ch21_mpdo_twisted_dimer_bond_simple}
@@ -634,7 +587,7 @@ $\mathcal T(M_1(X))=M_2(X)$. Since $UJ$ is unitary and $\tr\omega=1$,
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_bond_insertion,thm:mpdo_twisted_dimer_factor_normalization,def:mpdo_twisted_dimer_bond_tensor,lem:mpdo_twisted_dimer_bond_state_entries}
-    Multiplication of matrix units gives
+    The product of two letters is
     \begin{align*}
         Q^{(l,u),(l',u')}Q^{(v,r),(v',r')}
          & =\begin{cases}
@@ -643,12 +596,9 @@ $\mathcal T(M_1(X))=M_2(X)$. Since $UJ$ is unitary and $\tr\omega=1$,
                 0 & \text{otherwise}.
             \end{cases}
     \end{align*}
-    The one-site closure has entries
-    $[Q_1(X)]_{(l,r),(l',r')}=C_{ll'}X_{(r,r'),(l,l')}$, and by
-    Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} the remaining factor
-    $C_{vv'}$ with the two matching conditions is
-    $\sigma_{(u,v),(u',v')}$. The operator $\sigma$ is positive with trace one,
-    so Lemma~\ref{thm:mpdo_rfp_bond_insertion} applies.
+    As $[Q_1(X)]_{(l,r),(l',r')}=C_{ll'}X_{(r,r'),(l,l')}$, the remaining factor is
+    $\sigma_{(u,v),(u',v')}$ by Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}, and $\sigma\ge0$ has
+    trace one. Apply Lemma~\ref{thm:mpdo_rfp_bond_insertion}.
 \end{proof}
 
 The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
@@ -694,12 +644,9 @@ The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_twisted_dimer_bond_product,thm:mpdo_twisted_dimer_flag_factor,thm:mpdo_twisted_dimer_unitary_factorization}
-    The coordinate permutations satisfy
-    $(B_N\otimes\Id)H_N=S_NE_N$: both read the incoming bonds
-    $(r_{m-1},l_m)$ and the unchanged flags $f_m$.
-    Substitute the bond-product formula and the flag identification
-    into the definition of $D_N$. The formula for $\rho^{(N)}(M)$ then
-    follows from Lemma~\ref{thm:mpdo_twisted_dimer_unitary_factorization}.
+    Both $(B_N\otimes\Id)H_N$ and $S_NE_N$ read the bonds $(r_{m-1},l_m)$ and the flags $f_m$, so they are
+    equal. Insert the bond-product formula and the flag identification into $D_N$, and use
+    Lemma~\ref{thm:mpdo_twisted_dimer_unitary_factorization}.
 \end{proof}
 
 
@@ -736,18 +683,10 @@ The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_state_insertion,thm:mpdo_twisted_dimer_closures,lem:mpdo_twisted_dimer_bond_state_entries,lem:mpdo_twisted_dimer_controlled_flip,thm:mpdo_twisted_dimer_factor_normalization}
-    By Lemma~\ref{thm:mpdo_twisted_dimer_closures}, the block $k$ contributes
-    to $M_1(X)$ the coefficient $\frac12C_k[l,l']$, the flag operator $Z^k$,
-    and an entry of $X$. Since $(-1)^{k(f+g)}=(-1)^{kf}(-1)^{kg}$, the regrouped
-    operator $J(M_1(X)\otimes\sigma\otimes\frac12\Id)J^\dagger$ is, in the block
-    $k$, a factor $F_k(X)$ on the outer qubits and the first flag, tensored
-    with $\frac12\sigma\otimes Z^k$ on the inner bond and the second flag.
-    By Lemma~\ref{lem:mpdo_twisted_dimer_controlled_flip}, conjugation by $V$
-    turns the latter into $\frac12\sigma_k\otimes Z^k$ and leaves $F_k(X)$
-    unchanged. By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}, the
-    entries of $\sigma_k$ are $C_k[v,v']$ under the two bond-matching
-    conditions $u=v$, $u'=v'$, so the sum over $k$ is the two-site closure of
-    Lemma~\ref{thm:mpdo_twisted_dimer_closures}. The operator
-    $\sigma\otimes\frac12\Id$ is positive with trace one, and
-    Lemma~\ref{thm:mpdo_rfp_state_insertion} applies.
+    The block $k$ of $M_1(X)$ has the factors $\frac12C_k[l,l']$, $Z^k$ on the flag, and an entry of $X$
+    (Lemma~\ref{thm:mpdo_twisted_dimer_closures}). Regrouping by $J$ splits the flag sign,
+    $(-1)^{k(f+g)}=(-1)^{kf}(-1)^{kg}$, and leaves $\frac12\sigma\otimes Z^k$ on the inner bond and the second flag. Then $V$ turns
+    $\sigma$ into $\sigma_k$ (Lemma~\ref{lem:mpdo_twisted_dimer_controlled_flip}), with the entries $C_k[v,v']$ for $u=v$, $u'=v'$
+    (Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}). This is the two-site closure; apply
+    Lemma~\ref{thm:mpdo_rfp_state_insertion}.
 \end{proof}

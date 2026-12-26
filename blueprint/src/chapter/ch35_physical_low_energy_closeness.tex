@@ -29,20 +29,12 @@
     \cite[Lemma~4.5 and Theorem~4.8]{Arad2016RigorousRG}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:five_region_independent_residual}
-    The threshold in (\ref{eq:physical_low_energy_threshold}) satisfies
-    $t\ge21$, $19+\eta\le t$, and the physical residual
-    $\xi=C_*e^{-(t-\eta)/8}$ obeys $0<\xi\le z_*\le1$.
-    In particular, $2(6+\eta)\xi\le\delta w^2$.
-    Each partially clipped centered matrix is positive semidefinite.
-    The finite spectral-window perturbation estimate of
-    \cite[``Closeness of the low-energy subspaces'']{QICLean2026Blueprint}
-    applies to the original and clipped matrices in both orders, with
-    lower spectral bound zero and window half-width $\xi$.
-    Its number of windows is
-    $N=\lceil(E_0+\eta)/(2\xi)\rceil$, and
+    As $t\ge19+\eta$, Lemma~\ref{lem:five_region_independent_residual} gives the residual $\xi=C_*e^{-(t-\eta)/8}$, and
+    $0<\xi\le z_*\le1$ by the choice of $t$. Apply
+    \cite[``Closeness of the low-energy subspaces'']{QICLean2026Blueprint} in both orders, with lower bound zero,
+    half-width $\xi$ and $N=\lceil(E_0+\eta)/(2\xi)\rceil$ windows:
     \begin{align*}
         N(2\xi)^2
          & \le2(E_0+\eta)\xi+4\xi^2
@@ -50,5 +42,4 @@
         \le\delta w^2
         \le\delta(w+\xi)^2.
     \end{align*}
-    The two comparisons follow.
 \end{proof}

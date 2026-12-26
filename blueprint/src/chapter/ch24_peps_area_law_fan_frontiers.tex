@@ -32,14 +32,9 @@ endpoint.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Let $x\in\partial P_e$ with $x\notin\partial Q$.
-    Since $P_e$ is closed, $x\in P_e\subseteq\overline Q$, so
-    $x\in\operatorname{int}(Q)$.
-    If $x$ belonged to no $P_f$ with $f\ne e$, the complement of
-    $\bigcup_{f\ne e}P_f$ would be an open neighborhood of $x$ whose
-    intersection with $\operatorname{int}(Q)$ lies in $P_e$.
-    That would place $x$ in $\operatorname{int}(P_e)$, contradicting
-    $x\in\partial P_e$.
+    Let $x\in\partial P_e\setminus\partial Q$; then $x\in P_e\subseteq\overline Q$, so $x\in\operatorname{int}(Q)$. If
+    no $P_f$ with $f\ne e$ contained $x$, the complement of the closed set $\bigcup_{f\ne e}P_f$, intersected with
+    $\operatorname{int}(Q)$, would be a neighborhood of $x$ in $P_e$.
 \end{proof}
 
 \begin{lemma}[Fan boundaries lie on outer or radial edges]
@@ -60,9 +55,7 @@ endpoint.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_cover,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
-    Because the closed fan triangles $P_e$ have union $\overline Q$,
-    Lemma~\ref{thm:area_law_finite_cover_frontier} places every boundary
-    point of $P_e$ outside $\partial Q$ in some intersection $P_e\cap P_f$
-    ($f\ne e$). If it is not $c$, which lies on every radial segment, the triangle-contact classification places it on one of them.
+    By Lemma~\ref{thm:area_law_finite_cover_frontier} a boundary point of $P_e$ outside $\partial Q$ lies in some
+    $P_e\cap P_f$, $f\ne e$. It is $c$ or, by the triangle-contact classification, lies on a radial segment.
 \end{proof}
 

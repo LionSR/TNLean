@@ -36,12 +36,9 @@
     (\ref{eq:ldp_coherent_sector}), as after the seed preparation in
     \cite[Long-range MPS using measurements]{Malz2024Preparation}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    On each pair window extend the map from the encoded sector basis to the
-    orthonormal family $\omega_j$ to a unitary; this layer has constant depth.
-    On each physical block extend the polar isometry on $S$ by its sequential
-    factorization, in depth at most a constant times $L$.
+\begin{proof}\leanok
+    Extend to unitaries, on each pair window, the map from the encoded sector basis to $\omega_j$, and on each block the
+    polar isometry on $S$, factored sequentially in depth $O(L)$.
 \end{proof}
 
 \begin{lemma}[Conversion through compatible coherent seeds]

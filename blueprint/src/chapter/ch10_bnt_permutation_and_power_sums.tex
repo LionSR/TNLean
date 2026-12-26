@@ -19,25 +19,18 @@ subspace at all large lengths agree up to a permutation and gauge phases.
     $B_{\pi(j)}$ have the same bond dimension and are gauge-phase equivalent.
 \end{lemma}
 
-\begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,lem:bnt_two_family_overlap_orthonormal_li,thm:overlap_decay,thm:overlap_decay_rect}
-    Fix $j$, and suppose that all mixed overlaps tended to~$0$,
+\begin{proof}\leanok
+    \uses{lem:bnt_finite_index_overlap_orthonormal_li,lem:bnt_two_family_overlap_orthonormal_li,thm:overlap_decay,thm:overlap_decay_rect}
+    Suppose that for a fixed $j$
     \begin{tnmath}
         \[ O_{A_iB_j}(N) = \tn[trace]{ A_i & \cdots & A_i \\ \bar B_j & \cdots & \bar B_j } \longrightarrow 0
             \qquad(1\le i\le g). \]
     \end{tnmath}
-    Then by Lemma~\ref{lem:bnt_two_family_overlap_orthonormal_li} the vectors
-    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)},\ket{V^{(N)}(B_j)}$ would be
-    linearly independent for all sufficiently large~$N$, whereas the last one
-    lies in the span of the others.
-    Thus each $B_j$ has a matched block $A_{f(j)}$ with non-decaying mixed
-    overlap. Lemma~\ref{thm:overlap_decay_rect}
-    and Theorem~\ref{thm:overlap_decay} then force equal bond dimension and
-    gauge-phase equivalence for each match. If $f(j)=f(j')$ with $j\ne j'$, then
-    $\ket{V^{(N)}(B_j)}$ and $\ket{V^{(N)}(B_{j'})}$ are proportional for
-    every~$N$, contradicting
-    Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li} for the
-    $B$-family. Hence $f$ is injective, therefore bijective, and its inverse
-    is the required permutation.
+    Then by Lemma~\ref{lem:bnt_two_family_overlap_orthonormal_li}
+    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)},\ket{V^{(N)}(B_j)}$ would be independent for large~$N$, but the last lies in
+    the span of the others. So $B_j$ is gauge-phase equivalent to some $A_{f(j)}$ (Lemma~\ref{thm:overlap_decay_rect},
+    Theorem~\ref{thm:overlap_decay}). If $f(j)=f(j')$, the vectors of $B_j$ and $B_{j'}$ are proportional, so $j=j'$ by
+    Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}. Take $\pi=f^{-1}$.
 \end{proof}
 
 \begin{lemma}[Permutation rigidity with asymptotically orthonormal overlaps]\label{lem:bnt_perm_simple}
@@ -65,10 +58,10 @@ subspace at all large lengths agree up to a permutation and gauge phases.
     dimension and are gauge-phase equivalent for each~$j$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,thm:bnt_perm_same_card}
-    By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}, both families are
-    linearly independent for all sufficiently large $N$, so $g_A$ and $g_B$ are both the dimension of the common span.
-    Apply Lemma~\ref{thm:bnt_perm_same_card}.
+\begin{proof}\leanok
+    \uses{lem:bnt_finite_index_overlap_orthonormal_li,thm:bnt_perm_same_card}
+    By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li} both families are bases of the common span for large $N$,
+    so $g_A=g_B$. Apply Lemma~\ref{thm:bnt_perm_same_card}.
 \end{proof}
 
 Section~\ref{sec:sector_bnt_strong_match}
@@ -108,15 +101,10 @@ matched sectors with phase $e^{i\phi_j}$ the identity is $\sum_q \mu_{j,q}^N=\su
     it also holds at $N=0$ then $x_a=x_b$ and the full lists agree.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Apply the finite-range Newton--Girard theorem to $\diag(\alpha)$ and
-    $\diag(\beta)$: the characteristic polynomials $\prod_i (X - \alpha_i)$ and
-    $\prod_i (X - \beta_i)$ are equal. For unequal cardinalities, pad both lists with
-    zeros to length $\max(m,n)$; without zero entries, the numbers $\max(m,n)-m$ and
-    $\max(m,n)-n$ of padded zeros agree, so $m=n$. Without that
-    hypothesis, delete the zero entries first, which leaves the power
-    sums with $N>0$ unchanged; the equality at $N=0$ gives $x_a=x_b$.
+\begin{proof}\leanok
+    By the finite-range Newton--Girard theorem for $\diag(\alpha)$ and $\diag(\beta)$,
+    $\prod_i(X-\alpha_i)=\prod_i(X-\beta_i)$. Pad unequal lists with zeros to length $\max(m,n)$; without zero entries
+    this forces $m=n$. Otherwise delete the zeros first, which changes only the sum at $N=0$.
 \end{proof}
 
 \begin{corollary}[A nonzero finite family has a nonvanishing power sum]

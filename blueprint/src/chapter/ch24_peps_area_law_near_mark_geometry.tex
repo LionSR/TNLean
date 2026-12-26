@@ -37,10 +37,8 @@ layer $k$ (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_exclusion,thm:area_law_fine_cell_containment,thm:area_law_adjacent_fine_meshes,thm:area_law_belt_marks_quarter_mesh}
-    The mark $v$ and a contact point lie in the closed layers $k$ and $h$ at distance at most $10t$, whereas
-    nonadjacent layers are at distance at least $16t$; so $|k-h|\le1$. The fine exponent is nondecreasing with increments at
-    most one, which gives the three alternatives. Hence both exponents are at least $\ell_k-1$, and
-    the quarter-mesh containment of belt marks applies to both cells.
+    Nonadjacent closed layers are at distance at least $16t>10t$, so $|k-h|\le1$. The fine exponent is nondecreasing with
+    increments at most one, so both are $\ge\ell_k-1$, and the quarter-mesh containment of belt marks applies.
 \end{proof}
 
 \begin{lemma}[Fine-scale separation from the dummy neighborhood]

@@ -28,9 +28,8 @@
     This holds at every position, including both seams.
 \end{lemma}
 \begin{proof}\leanok
-    The shared upward side of the left plaquette is the reversed left side
-    of the right plaquette, and the remaining bond values are identities.
-    The ordered coefficient is that of the translated middle chord.
+    The two plaquettes traverse the shared side in opposite directions, and the other values are
+    identities. The ordered coefficient is that of the translated middle chord.
 \end{proof}
 
 \begin{lemma}[Coherent opposite-pair creation on six original spins]%
@@ -66,12 +65,8 @@
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    Apply the chosen-cycle creation theorem to the middle
-    chord with the ordered element $k_v(g)$. Inversion commutes with
-    conjugation, so the insertions have directed values $zgz^{-1}$, and
-    the centralizers of $g$ and $g^{-1}$ coincide, so
-    the seam does not change $\gamma_g$. The cut factorization gives
-    the global statement.
+    Apply the chosen-cycle creation theorem to the middle chord with $k_v(g)$. As inversion commutes with
+    conjugation and $C_G(g)=C_G(g^{-1})$, the seam changes neither $zgz^{-1}$ nor $\gamma_g$.
 \end{proof}
 
 \begin{theorem}[Local operations create only class functions of the flux]%
@@ -97,14 +92,8 @@
     \cite[Theorem~6.17]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    A common left translation of the outgoing labels gives
-    $\Psi_R(h,x\theta)=\Psi_R(x^{-1}hx,\theta)$, and hence
-    $\Psi_R(1,x\theta)=\Psi_R(1,\theta)$. Comparing the hypothesis at $x\theta$ and
-    at $\theta$ gives
-    $\sum_h c(h)\Psi_R(x^{-1}hx,\theta)=\sum_h c(h)\Psi_R(h,\theta)$. For fixed
-    $\theta$ the vectors $\Psi_R(h,\theta)$ are linearly independent: in the tree
-    coordinates the label of an outgoing bond determines the common translation,
-    and the label of $e$ then determines $h$. On the torus the directed insertion
-    is $h$ or $h^{-1}$ in the endpoint order, and inversion commutes with
-    conjugation.
+    A common left translation gives $\Psi_R(h,x\theta)=\Psi_R(x^{-1}hx,\theta)$, so the hypothesis at $x\theta$ and at $\theta$ gives
+    $\sum_h\bigl(c(xhx^{-1})-c(h)\bigr)\Psi_R(h,\theta)=0$. The $\Psi_R(h,\theta)$ are
+    linearly independent: in tree coordinates an outgoing label determines the common translation, and
+    then the label of $e$ determines $h$.
 \end{proof}

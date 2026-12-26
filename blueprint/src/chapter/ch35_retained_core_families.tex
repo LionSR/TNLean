@@ -103,10 +103,8 @@ All products of site matrices are in their natural order.
     vanish.
 \end{lemma}
 \begin{proof}\leanok
-    Use $A'_v=A_{v-a}$ inside $J$ and
-    $A'_v(i,j)=\mathbf1_{i=\eta_v}\mathbf1_{j=\theta_v}\Id_\chi$ outside $J$.
-    If the retained configurations match, the extra letters are identity
-    matrices and the trace is unchanged. Otherwise one letter is zero.
+    Use $A'_v=A_{v-a}$ inside $J$ and $A'_v(i,j)=\mathbf1_{i=\eta_v}\mathbf1_{j=\theta_v}\Id_\chi$ outside: one
+    outer letter is zero unless the retained configurations match.
 \end{proof}
 
 \begin{lemma}[A trace contraction after restriction and fixed extension]
@@ -135,11 +133,8 @@ All products of site matrices are in their natural order.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:actual_retained_interval_trace,thm:retained_single_trace_insert}
-    Fix the old outside configurations to those of $f,g$ and apply
-    Lemma~\ref{thm:actual_retained_interval_trace}, obtaining the restricted
-    tensors and their suffix-closing-prefix matrix $C'$.
-    Insert the new retained configurations by
-    Lemma~\ref{thm:retained_single_trace_insert}, retaining $C'$ and $\chi$.
+    Apply Lemma~\ref{thm:actual_retained_interval_trace} at the outside configurations of $f,g$, which gives $C'$,
+    and then Lemma~\ref{thm:retained_single_trace_insert}.
 \end{proof}
 
 \begin{definition}[The scalar-closed core at a retained matrix entry]
@@ -207,18 +202,12 @@ All products of site matrices are in their natural order.
 \begin{proof}\leanok
     \uses{def:retained_interval_coordinates, def:retained_stack_core, thm:trace_core_slice_words,
         thm:trace_core_open_square, thm:chain_fixed_configuration_extension}
-    Expand the ordered affine product over words of each length $0\le t\le h$.
-    Resolve every retained coefficient on the matrix units of $m$. For fixed
-    $t,i,j$, the scalar word coefficients are exactly
-    (\ref{eq:retained_stack_scalar_coefficient}). Their joint closing matrix
-    therefore gives the core (\ref{eq:retained_stack_core}). Enumerate
-    $\{0,\ldots,h\}\times m\times m$.
+    Expand the ordered product over words of length $0\le t\le h$ and the retained coefficients in the matrix
+    units of $m$. For fixed $t,i,j$ the coefficients (\ref{eq:retained_stack_scalar_coefficient}) give the core
+    (\ref{eq:retained_stack_core}). Enumerate $\{0,\ldots,h\}\times m\times m$.
 
-    A trace-closed chain of virtual dimension $B^t$ has open-boundary bond
-    bound $(B^t)^2$. Inserting fixed retained configurations outside the
-    interval gives bond bound $\max\{1,(B^t)^2\}$. If $B^t>0$, this is the
-    stated square bound. If $B^t=0$, the trace defining the core vanishes;
-    the full inserted operator is zero and has the square bound as well.
+    A trace-closed chain of dimension $B^t$ has open-boundary bond $(B^t)^2$, and inserting configurations gives
+    $\max\{1,(B^t)^2\}$. If $B^t=0$ the operator is zero.
 \end{proof}
 
 \begin{lemma}[The affine product of the actual supplied trace operator]
@@ -248,10 +237,7 @@ All products of site matrices are in their natural order.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:retained_interval_coordinates,def:actual_retained_interval_closing}
-    Split the ordered full-chain product into prefix, interval and suffix;
-    cyclicity of the trace gives $F=SCP$.
-    Expanding the trace over its two virtual indices gives
-    $H^{{e}^{-1}}=\sum_{a,b}R_{ab}\otimes N_{ab}(A^{\mathrm{int}})$,
-    with the reversed indices of the trace pairing.
-    Transport by $e$ preserves sums and ordered products.
+    Split the full-chain product into prefix, interval and suffix. Cyclicity of the trace gives $F=SCP$ and
+    $H^{{e}^{-1}}=\sum_{a,b}R_{ab}\otimes N_{ab}(A^{\mathrm{int}})$, with the reversed indices of the trace
+    pairing.
 \end{proof}

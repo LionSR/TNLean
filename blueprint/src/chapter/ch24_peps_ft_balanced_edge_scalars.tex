@@ -205,13 +205,9 @@ The gauges of the Fundamental Theorem are unique modulo these scalars, not modul
     % existence direction; see docs/paper-gaps/peps_injective_ft_section3_route.tex.
 \end{lemma}
 \begin{proof}\leanok
-    For each $v\in V$, $(A^X)_v=(A^Y)_v$ and injectivity of $A_v$ equate the
-    incident gauge products $\prod_{e\ni v}X_{v,e}=\prod_{e\ni v}Y_{v,e}$.
-    Since $D_A(e)>0$ and each $X_{v,e},Y_{v,e}$ is invertible,
-    Lemma~\ref{thm:peps_piProductFormsScalar} yields $c_{v,e}\in\C^\times$
-    with $X_{v,e}=c_{v,e}Y_{v,e}$ and $\prod_{e\ni v}c_{v,e}=1$; taking $c_e$
-    at the lower endpoint of $e$ forces $c_{v,e}=c_e^{-1}$ at the upper
-    endpoint, so $X\sim_{\mathrm{bal}}Y$.
+    Injectivity of $A_v$ gives $\prod_{e\ni v}X_{v,e}=\prod_{e\ni v}Y_{v,e}$, so
+    Lemma~\ref{thm:peps_piProductFormsScalar} yields $X_{v,e}=c_{v,e}Y_{v,e}$ with $\prod_{e\ni v}c_{v,e}=1$. If
+    $c_{v,e}=c_e$ at the lower endpoint of $e$, then $c_{v,e}=c_e^{-1}$ at the upper one.
 \end{proof}
 
 \begin{remark}

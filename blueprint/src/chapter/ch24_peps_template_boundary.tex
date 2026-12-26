@@ -45,13 +45,9 @@ nearest-neighbor edges with one endpoint in $S$ and the other outside $S$.
     Each point has at most four neighbors; a nearest-neighbor step from
     $S_r$ lies in $S_{r+1}$. The empty set has empty boundary.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Every neighbor of a point of $S$ lies in $S_1$, so the enclosure loses
-    no crossing edge. Its inclusion into the lattice is injective, as is
-    the induced map on unordered pairs. The endpoint in $S$ determines the
-    orientation uniquely. The four neighbors change exactly one coordinate
-    by one, proving the radius assertion.
+\begin{proof}\leanok
+    The enclosure embeds in the lattice and contains $S_1$, hence all neighbors of $S$. The endpoint in $S$ fixes
+    the orientation; neighbors differ by one in one coordinate.
 \end{proof}
 
 \begin{lemma}[Counting boundary edges from either endpoint]
@@ -71,13 +67,9 @@ nearest-neighbor edges with one endpoint in $S$ and the other outside $S$.
         |\partial S_j| & \le4|S_j\setminus S_{j-1}|\quad(j\ge1).
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Covering the crossing edges by the four incident edges at each point of $R$
-    gives $|\partial S|\le4|R|$.
-    The first displayed bound uses the outside endpoints, while for the second,
-    an inside endpoint in $S_{j-1}$ would put its outside neighbor in $S_j$, a
-    contradiction.
+\begin{proof}\leanok
+    A point of $R$ has four incident edges. The outside endpoints lie in $S_1\setminus S$; the inside ones for
+    $S_j$ avoid $S_{j-1}$, whose neighbors lie in $S_j$.
 \end{proof}
 
 \begin{lemma}[Boundaries of set differences]
@@ -120,12 +112,8 @@ nearest-neighbor edges with one endpoint in $S$ and the other outside $S$.
         |\partial(T_j\setminus T)| & \le8n.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For positive $j$, counting inside endpoints in $T_j\setminus T_{j-1}$
-    and applying the depth-layer bound gives $|\partial T_j|\le4n$. At $j=0$,
-    using outside endpoints in $T_1\setminus T$ gives the same bound because the
-    template assumption $s_0\ge1$ permits this layer, so the largest radius $s_0$
-    never needs a bound at radius $s_0+1$. The set-difference estimate then bounds
-    the shell boundary.
+\begin{proof}\leanok
+    For $j\ge1$ apply the depth-layer bound to the inside endpoints, in $T_j\setminus T_{j-1}$; for $j=0$ to the
+    outside ones, in $T_1\setminus T$, as $s_0\ge1$. Finally
+    $|\partial(T_j\setminus T)|\le|\partial T_j|+|\partial T|$.
 \end{proof}

@@ -83,13 +83,9 @@ determines a binary label, as in \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_selected_opponent_contact,thm:area_law_unique_elementary_side_opponent,thm:area_law_nonbelt_primary_containment,thm:area_law_primary_pitch_membership,def:area_law_belt_fan_color}
-    Since $z\in\mathcal B_k$ and $w\notin\mathcal B_h$, we have $(k,z)\ne(h,w)$.
-    Two-point contact gives $P_{k,z}(i)=(h,w)$ and
-    $e_i\subseteq\overline{Q_{\ell_h}(w)}\subseteq
-        \overline{D_h\cap I_{a_h,b_h}(J)}$.
-    Because $e_i$ is nonempty, $D_h\cap I_{a_h,b_h}(J)$ is nonempty, so
-    $J\in\mathcal P_h$. The second clause of the label definition gives
-    $c_{k,z}(i)=h+1\ne h$ in $\mathbb Z/2\mathbb Z$.
+    Here $(k,z)\ne(h,w)$, as $z\in\mathcal B_k$ and $w\notin\mathcal B_h$. So $P_{k,z}(i)=(h,w)$ and
+    $\varnothing\ne e_i\subseteq\overline{Q_{\ell_h}(w)}\subseteq\overline{D_h\cap I_{a_h,b_h}(J)}$, hence
+    $J\in\mathcal P_h$. Use the second clause of the label definition.
 \end{proof}
 
 \begin{lemma}[Opposite labels across contacting belt-cell segments]
@@ -104,11 +100,7 @@ determines a binary label, as in \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_selected_opponent_contact,thm:area_law_cell_fan_cover,def:area_law_belt_fan_color}
-    Each elementary segment lies in its incident fan triangle and therefore in
-    its own closed fine cell. Consequently $e_i\cap e_j$ gives two-point contact
-    of $e_i$ with $\overline{Q_{\ell_h}(w)}$ and of $e_j$ with
-    $\overline{Q_{\ell_k}(z)}$, so $P_{k,z}(i)=(h,w)$ and $P_{h,w}(j)=(k,z)$.
-    Since $(k,z_1,z_2)\ne(h,w_1,w_2)$, one triple strictly precedes the other
-    lexicographically, and the two segments receive opposite labels in
-    $\{0,1\}$.
+    Each segment lies in its own closed fine cell, so by two-point contact $P_{k,z}(i)=(h,w)$ and
+    $P_{h,w}(j)=(k,z)$. One of $(k,z_1,z_2)\ne(h,w_1,w_2)$ precedes the other lexicographically, so the labels are
+    opposite.
 \end{proof}

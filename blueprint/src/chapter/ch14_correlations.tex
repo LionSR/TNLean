@@ -152,16 +152,13 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     For $n\geq1$ this also equals
     $\tr(\E_X(\E_A-P)^n(\E_Y(\rho)))$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     Trace preservation and stationarity give $P\E_A=\E_AP=P$,
     \begin{tnmath}
         \[ \tn{ \rho) & ( & A \\ & & \bar A } = \tn{ \rho) & ( \\ & } = \tn{ A & \rho) & ( \\ \bar A & & } \]
     \end{tnmath}
-    and $P^2=P$ because $\tr\rho=1$, so induction yields
-    $(\E_A-P)^n(Z-PZ)=\E_A^nZ-PZ$ at every $n\geq0$.
-    Evaluating this identity at $Z=\E_Y(\rho)$ gives the first equality, while
-    the decomposition $\E_A^n=P+(\E_A-P)^n$ for $n\geq1$ gives the second.
+    and $P^2=P$, so $(\E_A-P)^n(Z-PZ)=\E_A^nZ-PZ$ for $n\geq0$; put $Z=\E_Y(\rho)$. For $n\geq1$ use
+    $\E_A^n=P+(\E_A-P)^n$.
 \end{proof}
 
 \begin{lemma}[Complementary gap in trace-preserving gauge]
@@ -201,17 +198,11 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     source's pure-exponential expansion requires a Jordan-block correction when
     $\E_A-P$ is not diagonalizable.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:normal_tensor_complement_gap}
-    For $T=\E_A-P$ and $Z=\E_Y(\rho)-P(\E_Y(\rho))$,
-    the Gelfand formula gives a constant $C>0$ such that
-    $\|T^nZ\|\leq Cr^n\|Z\|$ at every $n\geq0$.
-    Because the linear functional $W\mapsto\tr(\E_X(W))$ on the finite-dimensional
-    matrix space satisfies $|\tr(\E_X(W))|\leq M_X\|W\|$ for some $M_X>0$,
-    the constant $C_{XY}=M_XC\|Z\|+1$ yields the geometric bound.
-    Under the normality hypothesis, Lemma~\ref{lem:normal_tensor_complement_gap}
-    gives $\rho_{\spec}(\E_A-P)<1$, permitting a rate $r<1$.
+    For $T=\E_A-P$ and $Z=\E_Y(\rho)-P(\E_Y(\rho))$ the Gelfand formula gives $\|T^nZ\|\leq Cr^n\|Z\|$ for all
+    $n\geq0$. With $|\tr(\E_X(W))|\leq M_X\|W\|$ the bound holds for $C_{XY}=M_XC\|Z\|+1$. For normal $A$,
+    $\rho_{\spec}(\E_A-P)<1$ by Lemma~\ref{lem:normal_tensor_complement_gap}.
 \end{proof}
 
 \begin{remark}[Transfer-map spectral hypothesis]%
@@ -284,12 +275,9 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     $P(X)=\tr(X)\tr(\rho)^{-1}\rho$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Induction on $n$ gives $pa^n=p$ and then the first identity. For $n\ge 1$ the
-    factor $1-p$ is absorbed, since $(a-p)p=0$. The Gelfand formula bounds
-    $\|(a-p)^n\|$ by a multiple of $r^n$, and multiplication by $1-p$ changes only
-    the constant. The last statement is a direct computation.
+\begin{proof}\leanok
+    Induction gives $pa^n=p$ and the first identity; the second follows from $(a-p)p=0$. The Gelfand formula
+    bounds $\|(a-p)^n\|$, and $1-p$ changes only the constant.
 \end{proof}
 
 \begin{lemma}[Exponential convergence of injective primitive channels]%
@@ -314,17 +302,11 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:powers_absorbing_projection}
-    Injectivity implies primitivity of the transfer map, so
-    $\rho_{\spec}(\E_A-P)<1$
-    \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}.
-    For any rate $r$ with $\rho_{\spec}(\E_A-P)<r<1$,
-    the Gelfand formula yields $\|(\E_A-P)^n\|\le Cr^n$ for a suitable constant
-    $C>0$. Since $P$ is the fixed-point projection, $\E_A P=P\E_A=P$, and hence
-    $\E_A^n-P=(\E_A-P)^n$ for $n\ge 1$. Absorbing the $n=0$ case into $C$ and
-    setting $\delta=1-r$ yields (\ref{eq:correlations_channel_convergence}).
+    Injectivity implies primitivity, so $\rho_{\spec}(\E_A-P)<1$
+    \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}. Apply
+    Lemma~\ref{lem:powers_absorbing_projection} to $\E_A$ and $P$, and put $\delta=1-r$.
 \end{proof}
 
 \begin{theorem}[Correlation length bound]\label{thm:correlation_length_bound}
@@ -365,12 +347,9 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     transfer map satisfies $|\mu|\le 1-\delta$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Injectivity implies eventual full Kraus rank. This yields primitivity,
-    hence a complementary transfer-map gap. Since the transfer map has
-    only finitely many eigenvalues, one may choose a uniform
-    $\delta>0$ separating $1$ from the remaining spectrum.
+\begin{proof}\leanok
+    Injectivity gives full Kraus rank, hence primitivity and a complementary gap; there are finitely many
+    eigenvalues.
 \end{proof}
 
 \section{Relation to parent Hamiltonians}
@@ -454,12 +433,10 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
         \label{eq:correlations_gauge_invariance}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:physical_insertion_gauge,lem:ldp_observable_transfer_products,def:physical_left_right_correlator}
-    By (\ref{eq:correlations_insertion_gauge}), also for the identity on $n$
-    sites, the factors $U$ between the tensors cancel, and those at the left end
-    cancel by cyclicity:
+    By (\ref{eq:correlations_insertion_gauge}) the factors $U$ between the tensors cancel, also for the identity
+    on $n$ sites, and at the left end by cyclicity,
     \begin{tnmath}
         \[ \tn{ (\rho^L & U^{-1} & B : down[heavy] & U & \rho^R) \\ & & O & & \\ & \bar U^{-1} & \bar B : up[heavy] & \bar U & }
             = \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }, \]
@@ -506,22 +483,12 @@ exponentially, with polynomial factors for nontrivial Jordan blocks.
     whose dominant eigenvalue is only algebraically simple is treated in
     Theorem~\ref{thm:simple_dominant_correlator_decay}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:ldp_normal_gauge_reduction,thm:cpsv_normal_tensor_gauge_transport,thm:physical_correlator_tp_bound,thm:physical_correlator_gauge,thm:physical_left_right_tp}
-    The tensor $A$ admits a trace-preserving gauge representative
-    $B^i=UA^iU^{-1}$ with a positive definite fixed state $\rho$ of trace one,
-    and gauge invariance of normality implies that $B$ is normal. For
-    $\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho U^{-\dagger}$,
-    trace preservation of $\E_B$ implies $\E_A^*(\rho^L)=\rho^L$, while
-    transfer covariance gives $\E_A(\rho^R)=\rho^R$.
-    Congruence preserves positive definiteness, and trace cyclicity gives
-    $\tr(\rho^L\rho^R)=\tr\rho=1$.
-    In the gauge of $B$, Lemma~\ref{thm:physical_correlator_tp_bound} provides
-    a common decay rate $r<1$; since the left-right contraction of $B$ with left
-    matrix $\Id$ equals the centered fixed-point correlator,
-    (\ref{eq:correlations_gauge_invariance}) carries the geometric bound to $A$
-    at every separation, including $n=0$.
+    Take a trace-preserving gauge $B^i=UA^iU^{-1}$, again normal, with a positive definite fixed state $\rho$ of
+    trace one, and put $\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho U^{-\dagger}$. They are fixed by $\E_A^*$ and
+    $\E_A$, and $\tr(\rho^L\rho^R)=\tr\rho=1$. Lemma~\ref{thm:physical_correlator_tp_bound} gives a common rate
+    $r<1$ for $B$, and (\ref{eq:correlations_gauge_invariance}) carries the bound to $A$.
 \end{proof}
 
 \section{Jordan spectral expansions}

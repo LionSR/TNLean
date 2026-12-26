@@ -24,16 +24,8 @@ layer $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_corner_elementary_side,thm:area_law_dummy_layer_disjoint}
-    Because $x\in\overline{N_0}$, some coarse cell in $N_0$ contains $x$ in its closure, and its interior is
-    disjoint from the interior of the reference fine cell. After
-    interchanging coordinates if necessary, $e_i$ is vertical. Since
-    $x\in(a_i,b_i)$, disjointness forces the normal coordinate of $e_i$
-    to be a boundary coordinate of the coarse cell. If a tangential
-    boundary coordinate of the coarse cell lay strictly between $a_i$
-    and $b_i$, the corresponding coarse-cell corner would lie in
-    $(a_i,b_i)$, contradicting the endpoint rule for coarse-cell corners on
-    elementary sides. Thus the
-    coarse-cell closure contains $e_i$ and lies in $\overline{N_0}$.
+    Some closed coarse cell of $N_0$ contains $x$. Its interior misses the fine cell, so $e_i$ lies on the line of one of its
+    sides. By the endpoint rule for coarse-cell corners, no corner lies in $(a_i,b_i)$, so the cell contains $e_i$.
 \end{proof}
 
 \begin{lemma}[A triangle meets the dummy closure through its base]
@@ -58,9 +50,8 @@ layer $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_layer_disjoint,thm:area_law_cell_fan_cover,thm:area_law_fan_own_side_contact,thm:area_law_unsplit_side_endpoints}
-    The interior of the fine cell is disjoint from $N_0$ and hence from
-    $\overline{N_0}$. So a point of $P_i\cap\overline{N_0}$ lies on one of the four sides of the cell, and by the own-side
-    contact identity on $e_i$.
+    The interior of the fine cell misses $\overline{N_0}$, so a point of $P_i\cap\overline{N_0}$ lies on a side of the
+    cell, and by the own-side contact identity on $e_i$.
 \end{proof}
 
 \begin{lemma}[Opposite dummy parity along a belt-run contact]
@@ -83,9 +74,7 @@ layer $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_dummy_contact,thm:area_law_elementary_open_dummy_contact,thm:area_law_belt_fan_dummy_color,thm:area_law_fan_run_color}
-    The shared segment is infinite, so it contains a point $x$ of some triangle $P_i$ of $R$ that is not an elementary
-    endpoint. Because $P_i\cap\overline{N_0}=e_i\cap\overline{N_0}$,
-    $x$ lies on the open base
-    segment $(a_i,b_i)$, which gives $e_i\subseteq\overline{N_0}$.
-    The dummy-contact color rule gives $P_i$ the label $k_0$, which is constant along $R$.
+    The segment contains a point $x$ of some triangle $P_i$ of $R$ that is no elementary endpoint. As
+    $P_i\cap\overline{N_0}=e_i\cap\overline{N_0}$, $x\in(a_i,b_i)$ and $e_i\subseteq\overline{N_0}$. The
+    dummy-contact color rule gives $P_i$ the label $k_0$, constant along $R$.
 \end{proof}

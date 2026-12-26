@@ -181,30 +181,21 @@ Chain lengths are positive, $N\geq1$.
 
 \begin{proof}\leanok
     \uses{def:mpug_anomaly_three_cochain,thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class}
-    The tensor $T_e$ is injective with $\tr T_e^{ij}=\delta_{ij}$ and
-    $\tr(T_e^{ij}T_e^{kl})=\delta_{ij}\delta_{kl}$, so
-    $\tr(XY)=\tr X\,\tr Y$ on the whole matrix algebra; testing on two
-    off-diagonal matrix units shows that $T_e$ has bond dimension one and
-    $T_e^{ij}=\delta_{ij}$. Closed fusion then gives
-        \begin{tnmath}
+    As $T_e$ is injective with $\tr T_e^{ij}=\delta_{ij}$ and $\tr(T_e^{ij}T_e^{kl})=\delta_{ij}\delta_{kl}$,
+    $\tr(XY)=\tr X\,\tr Y$ for all matrices. So its bond dimension is one and $T_e^{ij}=\delta_{ij}$. By closed fusion
+    \begin{tnmath}
             \[ \tn{ T_g : up=i \\ T_{g^{-1}} : down=j } = \delta_{ij}\, \tn{ P \\ & }, \qquad
                 \tn{ T_{g^{-1}} : up=i \\ T_g : down=j } = \delta_{ij}\, \tn{ Q \\ & } \]
         \end{tnmath}
-        with $\tr P=\tr(F^<_{g,g^{-1}}F^>_{g,g^{-1}})\neq0$. The triple product is decomposed in two ways,
-        \begin{tnmath}
+    with $\tr P=\tr(F^<_{g,g^{-1}}F^>_{g,g^{-1}})\neq0$, and
+    \begin{tnmath}
             \[ \tn{ P \\ & } \otimes \tn{ T_g } = \tn{ T_g \\ T_{g^{-1}} \\ T_g } = \tn{ T_g } \otimes \tn{ Q \\ & }, \]
         \end{tnmath}
-    hence $P\otimes X=X\otimes Q$ for
-    every matrix $X$ by injectivity. If $T_g$ had bond dimension at least
-    two, testing on $X=E_{cc}$ with $c\neq a$ would kill every diagonal
-    entry of $P$ in the block $a$, and $\tr P$ would vanish. With every bond
-    dimension one, the periodic operator is the product of the one-site
-    entries, and the fusion tensors are nonzero scalars $v(g,h)$. The two
-    fusion trees are then proportional with ratio
-    $v(gh,k)v(g,h)/(v(g,hk)v(h,k))$, which is $\omega(g,h,k)$ by
-    Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}; this is the
-    coboundary of $v^{-1}$. A coboundary has trivial class, so the anomaly
-    class vanishes by Corollary~\ref{cor:mpug_anomaly_class}.
+    so $P\otimes X=X\otimes Q$ for every $X$ by injectivity. If $T_g$ had bond dimension at least two, $X=E_{cc}$ with
+    $c\neq a$ would kill the diagonal of $P$ in the block $a$, against $\tr P\ne0$.
+
+    So $U_g=u_g^{\otimes N}$, and the fusion tensors are nonzero scalars $v(g,h)$. By Lemma~\ref{thm:mpug_anomaly_three_cochain_spec},
+    $\omega(g,h,k)=v(gh,k)v(g,h)/(v(g,hk)v(h,k))$, a coboundary; apply Corollary~\ref{cor:mpug_anomaly_class}.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -280,24 +271,12 @@ periodic boundary conditions~\cite[Section~3]{GarreRubio2023MPOSym}; see
     nonnegative entries such that $N_av=d_av$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    This is the Perron--Frobenius theorem for nonnegative matrices; we prove
-    it for any square matrix $M$ with nonnegative real entries, and write
-    $\rho=\rho(M)$. Choose a complex eigenvalue $\mu$ with $|\mu|=\rho$ and
-    an eigenvector $u\neq0$, and let $|u|$ be the vector of moduli
-    $|u_i|$. The triangle inequality gives $M|u|\geq\rho\,|u|$ entrywise.
-    Hence the set $K$ of vectors $x$ with nonnegative entries,
-    $\sum_ix_i=1$ and $Mx\geq\rho x$ entrywise is nonempty; it is compact
-    and convex. For $x\in K$ the vector $(M+1)x$ is nonnegative with
-    positive entry sum, and the map
-    $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ sends $K$ into itself, because
-    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)$ and $M+1$ has nonnegative
-    entries. Because this map is continuous on $K$, Brouwer's fixed-point
-    theorem yields a nonnegative fixed point $x\neq0$ with $Mx=sx$ for some
-    real $s$. Since $x\in K$ forces $s\geq\rho$ while $s$ is an eigenvalue
-    of $M$ and therefore satisfies $s\leq\rho$, we obtain $Mx=\rho x$,
-    showing that $\rho$ is an eigenvalue; taking $M=N_a$ gives $N_av=d_av$.
+\begin{proof}\leanok
+    We prove this for every square matrix $M$ with nonnegative entries and $\rho=\rho(M)$. Let $Mu=\mu u$ with $|\mu|=\rho$,
+    $u\ne0$. Then $M|u|\geq\rho\,|u|$ entrywise, so the compact convex set $K$ of $x\ge0$ with $\sum_ix_i=1$ and
+    $Mx\geq\rho x$ is nonempty. The continuous map $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ preserves $K$, as
+    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)\ge0$. Its fixed point (Brouwer) satisfies $Mx=sx$ with $s\geq\rho$ as $x\in K$,
+    and $s\leq\rho$ as $s$ is an eigenvalue.
 \end{proof}
 
 \begin{lemma}[A positive left eigenvector gives the Perron--Frobenius dimension]%
@@ -321,20 +300,10 @@ periodic boundary conditions~\cite[Section~3]{GarreRubio2023MPOSym}; see
     %   eigenvalue, d_a, is the spectral radius of N_a").
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $\delta$ for the row vector with entries $\delta_b$, so that
-    $\delta N_a=\lambda\delta$. Since $\delta\neq0$, the matrix
-    $\lambda-N_a$ has a nonzero left null vector, so its determinant
-    vanishes and $\lambda$ is an eigenvalue of $N_a$. Let $\mu$ be any
-    complex eigenvalue of $N_a$ with eigenvector $v\neq0$, and let $|v|$ be
-    the vector of moduli $|v_b|$. The triangle inequality gives
-    $|\mu|\,|v|\leq N_a|v|$ entrywise, and pairing with $\delta$ gives
-    $|\mu|\,\delta|v|\leq\delta N_a|v|=\lambda\,\delta|v|$. Here
-    $\delta|v|>0$ because every $\delta_b$ is positive and $v\neq0$, so
-    $|\mu|\leq\lambda$. Thus $\lambda$ is a nonnegative eigenvalue of
-    largest modulus, so $\lambda=\rho(N_a)=d_a$; specializing to
-    $\lambda=\delta_a$ yields $\delta_a=d_a$ for every label $a$.
+\begin{proof}\leanok
+    The row vector $\delta$ satisfies $\delta N_a=\lambda\delta$, so $\lambda$ is an eigenvalue of $N_a$. If $N_av=\mu v$ with
+    $v\neq0$, then $|\mu|\,|v|\leq N_a|v|$ entrywise and $|\mu|\,\delta|v|\leq\delta N_a|v|=\lambda\,\delta|v|$ with
+    $\delta|v|>0$, so $|\mu|\leq\lambda$. Hence $\lambda=\rho(N_a)=d_a$. For the last claim take $\lambda=\delta_a$.
 \end{proof}
 
 For matrix product operator representations of a weak Hopf algebra whose
@@ -587,13 +556,9 @@ normal state for the Fibonacci rule.
     Then the multiplicities satisfy~(\ref{eq:mpo_nimrep}); if $b_e=1$,
     they also satisfy $M_{e,x}^y=\delta_{xy}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The $(y,x)$ entry of $\rho_a\rho_b$ is
-    $\sum_zM_{a,z}^yM_{b,x}^z$, which equals the right side
-    of~(\ref{eq:mpo_nimrep}). For the converse apply the homomorphism
-    to $b_ab_b=\sum_cN_{ab}^cb_c$ and compare the same entries.
-    The identity matrix has entries $\delta_{xy}$.
+\begin{proof}\leanok
+    The $(y,x)$ entry of $\rho_a\rho_b$ is $\sum_zM_{a,z}^yM_{b,x}^z$, the right side of~(\ref{eq:mpo_nimrep}). For the
+    converse apply $\phi$ to $b_ab_b=\sum_cN_{ab}^cb_c$ and compare entries.
 \end{proof}
 
 \begin{lemma}[Multiplicative evaluation of integer combinations]%
@@ -689,19 +654,13 @@ $N$-th power of one phase.
     in~\cite[Section~II.B]{GarreRubioSchuch2024DomainWall}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_unblocked_coefficients, cor:asym_action_tensors}
-    By Corollary~\ref{cor:asym_action_tensors} the left-hand side is the
-    periodic vector of the tensor $T\cdot A$. Lemma~\ref{thm:asym_unblocked_coefficients},
-    applied to $T\cdot A$ and the single normal target $B$, gives nonzero
-    $\mu_1,\ldots,\mu_n$ with
-    $\ket{V^{(N)}(T\cdot A)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(B)}$ for
-    every $N\geq1$. The vector $\ket{V^{(N)}(B)}$ is nonzero: for $N=1$
-    because the letters of $B$ span the full matrix algebra and so do not all
-    have trace zero, and for $N\geq2$ by the nonvanishing of the periodic
-    vectors of an injective tensor. Hence $c_N=\sum_k\mu_k^N$, and
-    Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} finishes the proof.
+    The left side is the periodic vector of $T\cdot A$ (Corollary~\ref{cor:asym_action_tensors}).
+    Lemma~\ref{thm:asym_unblocked_coefficients}, with the single normal target $B$, gives nonzero $\mu_1,\ldots,\mu_n$ with
+    $\ket{V^{(N)}(T\cdot A)}=\left(\sum_k\mu_k^N\right)\ket{V^{(N)}(B)}$. As $B$ is injective, $\ket{V^{(N)}(B)}\ne0$, for $N=1$
+    because its letters span the matrix algebra. So $c_N=\sum_k\mu_k^N$; apply
+    Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[The action coefficients form a nonnegative integer representation]%
@@ -718,16 +677,12 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, line 460 and lines 564--565.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpoalg_multiblock_trace_integral}
-    Fix $a$ and $x$. The word traces of $T_a\cdot A_x$ are
-    $\sum_yM_{a,x}^y\tr(A_y^w)$ on nonempty words $w$, so $M_{a,x}^y$ is the
-    number of blocks of $T_a\cdot A_x$ gauge related to $A_y$
-    (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). The vector
-        $O_a^{(N)}O_b^{(N)}\ket{V^{(N)}(A_x)}$ is, by (\ref{eq:mpo_fusion_algebra}) and
-        (\ref{eq:mpo_symmetric_family}),
-        \begin{tnmath}
+    The word traces of $T_a\cdot A_x$ are $\sum_yM_{a,x}^y\tr(A_y^w)$, $w\neq\emptyset$, so $M_{a,x}^y$ counts its blocks
+    gauge related to $A_y$ (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). By
+    (\ref{eq:mpo_fusion_algebra}) and (\ref{eq:mpo_symmetric_family}), $O_a^{(N)}O_b^{(N)}\ket{V^{(N)}(A_x)}$ is
+    \begin{tnmath}
             \begin{align*}
                 \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b \\ A_x & \cdots & A_x }
                  & = \sum_cN_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c \\ A_x & \cdots & A_x }
@@ -736,8 +691,7 @@ $N$-th power of one phase.
                 = \sum_y\Bigl(\sum_zM_{b,x}^zM_{a,z}^y\Bigr) \tn[trace]{ A_y & \cdots & A_y }
             \end{align*}
         \end{tnmath}
-        The periodic vectors are independent over all lengths by the same lemma, and comparing their coefficients gives
-        (\ref{eq:mpo_nimrep}).
+    By the same lemma the periodic vectors are independent over all lengths.
 \end{proof}
 
 \begin{lemma}[A single symmetric normal tensor gives a fusion character]%
@@ -804,14 +758,10 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, line 683.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetric_character}
-    From $m_am_b=m_e=1$ in $\N$ one gets $m_a=1$. For the family, the
-    periodic vectors of all lengths determine the coefficients, so
-    $M_{e,x}^y=\delta_{xy}$. The multiplicity matrices satisfy $M_aM_b=M_bM_a=M_e=\Id$ with nonnegative
-    integer entries, so each row of $M_a$ is a standard basis vector, and the
-    two relations make the resulting map of blocks a bijection.
+    In $\N$, $m_am_b=m_e=1$ gives $m_a=1$. The periodic vectors of all lengths determine the coefficients, so
+    $M_{e,x}^y=\delta_{xy}$. As $M_aM_b=M_bM_a=\Id$ with nonnegative integer entries, $M_a$ is a permutation matrix.
 \end{proof}
 
 \input{chapter/ch30_mpo_symmetry_group_action}
@@ -858,19 +808,12 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1991--1993.
 \end{corollary}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{def:asymex_fib_anomaly_nim,thm:asymex_fib_anomaly_fusion_algebra,thm:mpo_symmetric_nimrep,thm:mpo_invertible_labels}
-    \leanok
-    Relation (\ref{eq:mpo_nimrep}) at $a=b=\tau$ with
-    $\tau\times\tau=1+\tau$ gives $M_\tau^2=\Id+M_\tau$. On one block this is
-    $m^2=1+m$, which has no solution in $\N$. On two blocks write
-    $M_\tau=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. The diagonal equations give
-    $a^2\leq1+a$ and $d^2\leq1+d$, so $a,d\in\{0,1\}$ and $bc=1$, hence
-    $b=c=1$. The off-diagonal equation $b=(a+d)b$ gives $a+d=1$, so $M_\tau$
-    is $N_\tau$ or its conjugate by the transposition of the two blocks. For
-    the family, the coefficients form such a representation by
-    Theorem~\ref{thm:mpo_symmetric_nimrep}, with $M_{1,x}^y=\delta_{xy}$ as
-    in Lemma~\ref{thm:mpo_invertible_labels}.
+    By (\ref{eq:mpo_nimrep}) at $a=b=\tau$, $M_\tau^2=\Id+M_\tau$. On one block, $m^2=1+m$ has no solution in $\N$. On two let
+    $M_\tau=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. The diagonal gives $a^2\leq1+a$ and $d^2\leq1+d$, so $a,d\in\{0,1\}$,
+    $bc=1$ and $b=c=1$; then $b=(a+d)b$ gives $a+d=1$, so $M_\tau$ is $N_\tau$ up to exchange of the blocks. For the family use
+    Theorem~\ref{thm:mpo_symmetric_nimrep} and Lemma~\ref{thm:mpo_invertible_labels}.
 \end{proof}
 
 \input{chapter/ch30_mpo_symmetry_fibonacci_decomposition}
@@ -1017,12 +960,10 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1927, 1940, 1957 and 1972.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    In the graphs of Lemma~\ref{thm:mposym_su24_reps3_nimreps}, the label $1$
-    has the components $\{x,y,z\}$, the graph of $\Z_3$, and $\{s\}$, that of
-    $\Z_1$. In the first $su(2)_4$ phase $1\times\tfrac12=\tfrac12+\tfrac32=1\times\tfrac32$ and
-    $2\times\tfrac12=\tfrac32$, the $\Z_2$ phase.
+\begin{proof}\leanok
+    In the graphs of Lemma~\ref{thm:mposym_su24_reps3_nimreps}, the label $1$ has the components $\{x,y,z\}$, the graph of
+    $\Z_3$, and $\{s\}$, that of $\Z_1$. In the first phase $1\times\tfrac12=\tfrac12+\tfrac32=1\times\tfrac32$ and
+    $2\times\tfrac12=\tfrac32$, as for $\Z_2$.
 \end{proof}
 
 \begin{lemma}[Actions on one block]%
@@ -1091,49 +1032,35 @@ $N$-th power of one phase.
     % Source anchor: arXiv:2203.12563, lines 1906--1931 and 1933--1989.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_su24_reps3_units}
-    The fusion rules bound the sums of squares of the rows, which leaves a few
-    possibilities for each row. Following the nonzero entries out of a given
-    block closes up after at most five blocks into one of the listed phases.
+    The fusion rules bound the sums of squares of the rows, which leaves few possibilities.
 
-    For $\mathrm{Rep}(S_3)$, the symmetric matrix $M_\psi$ of natural numbers
-    squares to the identity, so it is the permutation matrix of an involution
-    $\sigma$ of the blocks. Write $T=M_\pi$. The relations
-    $\pi\times\psi=\pi$ and $\pi\times\pi=1+\pi+\psi$ give
-    $T_{\sigma x,y}=T_{x,y}$ and, on the diagonal,
+    For $\mathrm{Rep}(S_3)$, $M_\psi=M_\psi^{\mathsf T}$ and $M_\psi^2=\Id$, so $M_\psi$ is the permutation matrix of an
+    involution $\sigma$. Let $T=M_\pi$. From $\pi\times\psi=\pi$ and $\pi\times\pi=1+\pi+\psi$, $T_{\sigma x,y}=T_{x,y}$ and
     \begin{equation*}
-        \sum_z T_{xz}^2=1+T_{xx}+[\sigma x=x].
+        \sum_z T_{xz}^2=1+T_{xx}+[\sigma x=x],
     \end{equation*}
-    Hence $T_{xx}\le2$. If $\sigma x\neq x$, the two equal entries
-    $T_{x,x}=T_{x,\sigma x}$ already contribute $2T_{xx}^2$, so
-    $T_{xx}\le1$. For $T_{xx}=1$ the row of $x$ is supported on
-    $\{x,\sigma x\}$, a $\Z_2$ summand. For $T_{xx}=0$ the row of $x$ has a
-    single entry $1$ at a fixed block $w$ with $T_{ww}=1$, and the
-    off-diagonal relations close $\{x,w,\sigma x\}$ into an $S_3$ summand. If
-    $\sigma x=x$, then $T_{xx}=2$ gives a $\Z_1$ summand, $T_{xx}=1$ makes
-    $x$ the middle block of an $S_3$ summand, and $T_{xx}=0$ gives two
-    further fixed blocks $w,v$ with $T_{xw}=T_{xv}=T_{wv}=1$, a $\Z_3$
-    summand.
+    so $T_{xx}\le2$, and $T_{xx}\le1$ if $\sigma x\neq x$, as then $T_{x,\sigma x}=T_{xx}$. The cases are:
+    \begin{itemize}
+    \item $\sigma x\neq x$, $T_{xx}=1$: the row of $x$ is supported on $\{x,\sigma x\}$, a $\Z_2$ summand.
+    \item $\sigma x\neq x$, $T_{xx}=0$: the row has a single entry $1$ at a fixed $w$ with $T_{ww}=1$, and $\{x,w,\sigma x\}$ is an
+    $S_3$ summand.
+    \item $\sigma x=x$: $T_{xx}=2$ gives a $\Z_1$ summand, $T_{xx}=1$ the middle block of an $S_3$ summand, and $T_{xx}=0$ fixed blocks
+    $w,v$ with $T_{xw}=T_{xv}=T_{wv}=1$, a $\Z_3$ summand.
+    \end{itemize}
 
-    For $su(2)_4$, the integer labels $0,1,2$ act as a dual action of
-    $\mathrm{Rep}(S_3)$ by Lemma~\ref{thm:mposym_su24_reps3_units}, so the
-    configurations above occur, with $T=M_1$ and $\sigma$ the involution of
-    $M_2$. Write $Q=M_{1/2}$. The relations $\tfrac12\times\tfrac12=0+1$,
-    $\tfrac12\times2=2\times\tfrac12=\tfrac32$ give $Q^2=1+T$ and
-    $Q_{\sigma x,y}=Q_{x,\sigma y}$. A fixed block with $T_{xx}=0$ has
-    $\sum_zQ_{xz}^2=1$, a single neighbour $s$ with $T_{ss}=2$, and the
-    $\Z_3$ configuration around $x$ together with $s$ is a summand
-    $\mathcal M_{TY}$; a block with $T_{ss}=2$ has only such neighbours. A
-    block moved by $\sigma$ with $T_{xx}=0$ is the label $0$ of a regular
-    summand formed by $x$, its unique neighbour $p$ under $Q$, the middle
-    block $w$, $\sigma p$ and $\sigma x$. A block moved by $\sigma$ with
-    $T_{xx}=1$ has a neighbour under $Q$ fixed by $\sigma$, since
-    $\sum_zQ_{xz}Q_{x,\sigma z}=T_{x,\sigma x}=1$ while a neighbour
-    $z\neq\sigma z$ would contribute the two terms at $z$ and $\sigma z$.
-    Finally, a summand containing a block of an action on which a label acts
-    indecomposably contains every block.
+    For $su(2)_4$, the labels $0,1,2$ act as $\mathrm{Rep}(S_3)$ (Lemma~\ref{thm:mposym_su24_reps3_units}), with $T=M_1$ and
+    $\sigma$ from $M_2$. For $Q=M_{1/2}$, $\tfrac12\times\tfrac12=0+1$ and
+    $\tfrac12\times2=2\times\tfrac12=\tfrac32$ give $Q^2=1+T$ and $Q_{\sigma x,y}=Q_{x,\sigma y}$.
+    \begin{itemize}
+    \item $\sigma x=x$, $T_{xx}=0$: as $\sum_zQ_{xz}^2=1$, $x$ has one neighbour $s$ under $Q$, with $T_{ss}=2$, and its
+    $\Z_3$ configuration with $s$ is a summand $\mathcal M_{TY}$. A block with $T_{ss}=2$ has only such neighbours.
+    \item $\sigma x\ne x$, $T_{xx}=0$: $x$ is the label $0$ of a regular summand $x,p,w,\sigma p,\sigma x$, with $p$ its
+    only neighbour under $Q$ and $w$ the middle block.
+    \item $\sigma x\ne x$, $T_{xx}=1$: as $\sum_zQ_{xz}Q_{x,\sigma z}=T_{x,\sigma x}=1$ and $z\neq\sigma z$ would
+    contribute twice, $x$ has a neighbour fixed by $\sigma$.
+    \end{itemize}
 \end{proof}
 
 \begin{lemma}[A representation of $\mathrm{Rep}(S_3)$ that is not dual]%
@@ -1248,14 +1175,10 @@ fusion ring.
     so $u\mapsto L_u$ is a faithful unital ring homomorphism
     $\Z^{(I)}\to\operatorname{Mat}_I(\Z)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Associativity of the structure constants is
-    $L_aL_b=\sum_cN_{ab}^cL_c$, so $L_{uv}=L_uL_v$ by
-    Lemma~\ref{thm:mposym_integer_fusion_eval}. Also
-    $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$. Hence $u\mapsto L_u$ is
-    injective, and convolution inherits associativity and the unit laws from
-    matrices.
+\begin{proof}\leanok
+    Associativity of the structure constants is $L_aL_b=\sum_cN_{ab}^cL_c$, so $L_{uv}=L_uL_v$
+    (Lemma~\ref{thm:mposym_integer_fusion_eval}). As $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$, $u\mapsto L_u$ is
+    injective, and convolution inherits the ring laws of matrices.
 \end{proof}
 
 \begin{lemma}[Extension of fusion representations]%
@@ -1334,17 +1257,12 @@ fusion ring.
     %   of NIM-reps); universal property and packaged equivalences are project
     %   results.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_integer_based_ring_lift,thm:mposym_integer_nimrep}
-    Additivity of $\phi$ and $u=\sum_a u_a[a]$ give the formula, so every
-    $\phi$ is the lift of $a\mapsto\phi([a])$
-    (Lemma~\ref{thm:mposym_integer_based_ring_lift}). Conversely $\phi$ at
-    $[e]=1$ and $[a][b]=\sum_c N_{ab}^c[c]$ gives the relations of~(1), which
-    are those of a character. Nonnegative integers are natural numbers, which
-    gives the second part of~(2), and~(3) is
-    Lemma~\ref{thm:mposym_integer_nimrep} for
-    $M_{a,x}^y=\rho([a])_{y,x}\in\N$.
+    As $u=\sum_a u_a[a]$, every $\phi$ is the lift of $a\mapsto\phi([a])$
+    (Lemma~\ref{thm:mposym_integer_based_ring_lift}). The relations of~(1) are $\phi$ applied to $[e]=1$ and
+    $[a][b]=\sum_c N_{ab}^c[c]$, and are those of a character, which gives~(2). Claim~(3) is
+    Lemma~\ref{thm:mposym_integer_nimrep} for $M_{a,x}^y=\rho([a])_{y,x}\in\N$.
 \end{proof}
 
 \begin{lemma}[Frobenius reciprocity and duality of structure constants]%
@@ -1368,16 +1286,11 @@ fusion ring.
     Hence the regular action is dual, $N_{a^*}=N_a^{\mathsf T}$, and dual
     labels have equal Perron--Frobenius dimensions, $d_{a^*}=d_a$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Since $1=N_{ee}^e=\delta_{e,e^*}$, we have $e^*=e$. Comparing the
-    coefficient of $e$ in $(a\times b)\times c^*$ and $a\times(b\times c^*)$
-    via associativity and $N_{xy}^e=\delta_{y,x^*}$ gives
-    $N_{ab}^c=N_{bc^*}^{a^*}$, and product reversal under duality yields
-    $N_{bc^*}^{a^*}=N_{cb^*}^a$. Applying product reversal, the right
-    identity, and product reversal again gives $N_{ab}^c=N_{a^*c}^b$. Reading
-    this in matrix entries gives $N_{a^*}=N_a^{\mathsf T}$, and invariance of
-    the spectral radius under transposition gives $d_{a^*}=d_a$.
+\begin{proof}\leanok
+    From $1=N_{ee}^e=\delta_{e,e^*}$, $e^*=e$. As $N_{xy}^e=\delta_{y,x^*}$, the coefficient of $e$ in
+    $(a\times b)\times c^*=a\times(b\times c^*)$ gives $N_{ab}^c=N_{bc^*}^{a^*}$, which is $N_{cb^*}^a$ by reversal
+    under duality. Reversal, the right identity and reversal give $N_{ab}^c=N_{a^*c}^b$, that is
+    $N_{a^*}=N_a^{\mathsf T}$, with the same spectral radius.
 \end{proof}
 
 \begin{lemma}[Duality anti-involution, trace positivity, and dual representations]%
@@ -1427,17 +1340,12 @@ fusion ring.
     $\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis entries. The
     regular representation is a faithful $*$-homomorphism.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,thm:mposym_integer_based_ring_regular}
-    The map $u\mapsto u^*$ is an additive involution since $(a^*)^*=a$, and
-    $N_{b^*a^*}^{c^*}=N_{ab}^c$ gives $(uv)^*=v^*u^*$. From
-    $N_{ab}^e=\delta_{b,a^*}$ one gets $(uv)_e=\sum_a u_a v_{a^*}$, hence the
-    symmetry and (\ref{eq:mposym_based_ring_positivity}); a sum of integer
-    squares vanishes only when every term does. A ring homomorphism is
-    compatible with $*$ if it is so on every $[a]$, and for
-    $\rho([a])_{y,x}=M_{a,x}^y$ this reads $M_{a^*,x}^y=M_{a,y}^x$. The
-    regular case is Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
+    From $(a^*)^*=a$ and $N_{b^*a^*}^{c^*}=N_{ab}^c$, $*$ is an involution with $(uv)^*=v^*u^*$. From
+    $N_{ab}^e=\delta_{b,a^*}$, $(uv)_e=\sum_a u_a v_{a^*}$, hence the symmetry and
+    (\ref{eq:mposym_based_ring_positivity}). For $\rho$ and $*$ it suffices to compare on $[a]$:
+    $M_{a^*,x}^y=M_{a,y}^x$. The regular case is Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
 \end{proof}
 
 \begin{lemma}[Group fusion rings and the integral group ring]%
@@ -1505,20 +1413,12 @@ fusion ring.
     \end{enumerate}
     % Source anchor: arXiv:2203.12563, lines 660 and 683.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,thm:mpo_symmetry_group_action}
-    The axioms of a fusion ring are the group axioms,
-    $gh=1\Leftrightarrow h=g^{-1}$ and $(gh)^{-1}=h^{-1}g^{-1}$. In
-    $\Z^{(G)}$ and in $\Z[G]$ the product has the $c$-coefficient
-    $\sum_{ab=c}u_av_b$. The character equation is
-    $\chi(g)\chi(h)=\chi(gh)$, which gives~(1). For~(2),
-    Lemma~\ref{thm:mpo_symmetry_group_action} identifies the unital
-    nonnegative integer representations with permutation representations
-    $\pi$; the matrix of $g$ is the permutation matrix of $\pi(g)$, whose
-    transpose is that of $\pi(g^{-1})$, and
-    Lemma~\ref{lem:mposym_based_ring_universal} gives the homomorphisms from
-    $\Z[G]$. For~(3), $g\mapsto O_g^{(N)}$ is multiplicative and unital.
+    The axioms of a fusion ring are the group axioms, $gh=1\Leftrightarrow h=g^{-1}$ and $(gh)^{-1}=h^{-1}g^{-1}$; both
+    products have the $c$-coefficient $\sum_{ab=c}u_av_b$. (1) The character equation is $\chi(g)\chi(h)=\chi(gh)$. (2) Use
+    Lemmas~\ref{thm:mpo_symmetry_group_action} and~\ref{lem:mposym_based_ring_universal}; transposing the permutation
+    matrix of $\pi(g)$ gives that of $\pi(g^{-1})$. (3) $g\mapsto O_g^{(N)}$ is multiplicative and unital.
 \end{proof}
 
 \begin{lemma}[Positive regular element of a fusion ring]%
@@ -1534,24 +1434,14 @@ fusion ring.
     the Perron--Frobenius dimension of $a$, and $d_a>0$ for every $a$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_pf_eigenvector,lem:mposym_pf_dimension_positive}
-    The coefficient of $c$ in $(b\times b^*)\times c$ is at least
-    $N_{bb^*}^eN_{ec}^c=1$, and by associativity it equals the coefficient
-    of $c$ in $b\times(b^*\times c)$; so for all $b,c$ some label $a$ has
-    $N_{ba}^c>0$. Hence the matrix $P_{bc}=\sum_aN_{ba}^c$ of right
-    multiplication by the sum of all labels has positive entries. By
-    the Perron--Frobenius argument of Lemma~\ref{thm:mposym_pf_eigenvector}, which applies to every nonnegative square matrix, used for the transpose of $P$,
-    there is a nonzero row vector $r\geq0$ with $rP=\rho r$, and positivity of
-    $P$ forces every $r_c>0$. An eigenvector of a positive matrix with
-    positive entries spans its eigenspace: if $wP=\rho w$ and $t=\min_c
-        w_c/r_c$, then $w-tr$ is a nonnegative eigenvector with a vanishing entry,
-    and positivity of $P$ forces $w=tr$. Left multiplication by $a$, the
-    matrix $N_a$, commutes with $P$ by associativity, so $rN_a$ is again an
-    eigenvector of $P$ for $\rho$ and $rN_a=t_ar$. By
-    Lemma~\ref{lem:mposym_pf_dimension_positive}, $t_a=d_a$. Finally
-    $d_ar_a=\sum_br_bN_{ab}^a\geq r_eN_{ae}^a=r_e>0$.
+    The coefficient of $c$ in $(b\times b^*)\times c=b\times(b^*\times c)$ is at least $N_{bb^*}^eN_{ec}^c=1$, so every
+    $P_{bc}=\sum_aN_{ba}^c$ is positive. The proof of Lemma~\ref{thm:mposym_pf_eigenvector}, for the transpose of $P$, gives a
+    row vector $r\geq0$, $r\ne0$, with $rP=\rho r$, and $r>0$ as $P>0$. It spans its eigenspace: if $wP=\rho w$ and
+    $t=\min_c w_c/r_c$, then $w-tr\ge0$ has a vanishing entry, so $w=tr$. As $N_a$ commutes
+    with $P$, $rN_a=t_ar$, and $t_a=d_a$ by
+    Lemma~\ref{lem:mposym_pf_dimension_positive}. Finally $d_ar_a=\sum_br_bN_{ab}^a\geq r_eN_{ae}^a=r_e>0$.
 \end{proof}
 
 \begin{lemma}[Perron--Frobenius dimension as the unique positive homomorphism]%
@@ -1572,24 +1462,13 @@ fusion ring.
     unique unital ring homomorphism $\Z^{(I)}\to\R$ taking strictly positive
     values on every distinguished basis label.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_fusion_ring_regular,lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,lem:mposym_pf_dimension_positive}
-    Evaluating the regular-element relation of
-    Lemma~\ref{thm:mposym_fusion_ring_regular} at $a=c=e$ gives
-    $r_e=d_er_e$, hence $d_e=1$ since $r_e>0$. Computing
-    $\sum_{x,z}r_xN_{bx}^zN_{az}^e$ first by applying the regular-element
-    relation twice gives $d_ad_br_e$, and first by associativity
-    $\sum_zN_{bx}^zN_{az}^e=\sum_cN_{ab}^cN_{cx}^e$ gives
-    $\bigl(\sum_cN_{ab}^cd_c\bigr)r_e$; cancelling $r_e>0$ shows that
-    $a\mapsto d_a$ is a real fusion character, extending to
-    $d\colon\Z^{(I)}\to\R$ by Lemma~\ref{lem:mposym_based_ring_universal}.
-    Invariance under $*$ follows from $d_{a^*}=d_a$
-    (Lemma~\ref{lem:mposym_fusion_ring_frobenius}). Conversely, any ring
-    homomorphism $\phi\colon\Z^{(I)}\to\R$ positive on every $[a]$ restricts
-    to a positive real fusion character, hence satisfies $\phi([a])=d_a$ by
-    Lemma~\ref{lem:mposym_pf_dimension_positive} and coincides with $d$ by
-    Lemma~\ref{lem:mposym_based_ring_universal}.
+    Lemma~\ref{thm:mposym_fusion_ring_regular} at $a=c=e$ gives $r_e=d_er_e$, so $d_e=1$. Used twice, it gives
+    $\sum_{x,z}r_xN_{bx}^zN_{az}^e=d_ad_br_e$, while by $\sum_zN_{bx}^zN_{az}^e=\sum_cN_{ab}^cN_{cx}^e$ the same sum is
+    $\bigl(\sum_cN_{ab}^cd_c\bigr)r_e$. So $a\mapsto d_a$ is a character and extends by
+    Lemma~\ref{lem:mposym_based_ring_universal}; $d_{a^*}=d_a$ by Lemma~\ref{lem:mposym_fusion_ring_frobenius}. If a homomorphism
+    $\phi$ is positive on every $[a]$, then $\phi([a])=d_a$ by Lemma~\ref{lem:mposym_pf_dimension_positive}.
 \end{proof}
 
 \begin{lemma}[A positive common eigenvector of a nonnegative integer representation]%
@@ -1617,22 +1496,13 @@ fusion ring.
     % Source anchor: arXiv:2203.12563, lines 1801--1803.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mposym_fusion_ring_regular,lem:mposym_pf_dimension_positive,lem:mposym_based_ring_universal}
-    Let $r$ be as in Lemma~\ref{thm:mposym_fusion_ring_regular} and
-    $S=\sum_br_bM_b$. By (\ref{eq:mpo_nimrep}),
-    $M_bM_a=\sum_cN_{ab}^cM_c$, so
-    $SM_a=\sum_c\left(\sum_br_bN_{ab}^c\right)M_c=d_aS$. The column sums
-    $v_y=\sum_xS_{xy}$ therefore satisfy (\ref{eq:mposym_nimrep_eigenvector}),
-    and $v_y\geq r_eM_{e,y}^y=r_e>0$. A positive left eigenvector of the
-    nonnegative matrix $M_a$ has the spectral radius as its eigenvalue, by
-    the argument of Lemma~\ref{lem:mposym_pf_dimension_positive}. For a
-    matrix homomorphism $\rho$ with nonnegative basis entries, extracting the
-    transposed multiplicities via Lemma~\ref{lem:mposym_based_ring_universal}
-    turns (\ref{eq:mposym_nimrep_eigenvector}) into $\rho([a])v=d_av$, which
-    extends linearly to every $u=\sum_a u_a[a]$, and transposition preserves
-    the spectral radius of $\rho([a])$.
+    Let $r$ be as in Lemma~\ref{thm:mposym_fusion_ring_regular} and $S=\sum_br_bM_b$. By (\ref{eq:mpo_nimrep})
+    $M_bM_a=\sum_cN_{ab}^cM_c$, so $SM_a=\sum_c\left(\sum_br_bN_{ab}^c\right)M_c=d_aS$. The column sums $v_y=\sum_xS_{xy}$
+    satisfy (\ref{eq:mposym_nimrep_eigenvector}), and $v_y\geq r_eM_{e,y}^y=r_e>0$. So $d_a$ is the spectral radius, as in
+    Lemma~\ref{lem:mposym_pf_dimension_positive}. With the transposed multiplicities of
+    Lemma~\ref{lem:mposym_based_ring_universal}, (\ref{eq:mposym_nimrep_eigenvector}) is $\rho([a])v=d_av$.
 \end{proof}
 
 \begin{lemma}[Positive symmetric boundary state]%

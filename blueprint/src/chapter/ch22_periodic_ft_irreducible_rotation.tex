@@ -22,24 +22,12 @@
     so that the peripheral eigenvalues of $\E_A$ are precisely the
     $m$-th roots of unity (\cite[lines~257--258]{DeLasCuevas2017Irreducible}).
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:pure_perron_tp_gauge,thm:cpsv_spectral_radius_similarity,lem:peripheral_spectrum_similarity,lem:irreducible_transfer_perron_pair,thm:transfer_map_irreducible_of_tensor}
-    \leanok
-    Let $\sigma$ be the positive definite fixed point of $\E_A^*$. The similar tensor
-    $B=\sigma^{1/2}A\sigma^{-1/2}$ of
-    \cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible} has a
-    trace-preserving map, irreducible of spectral radius one. The adjoint $\E_B^*$ is
-    unital, with the positive definite Perron fixed point of $\E_B$ as that of its
-    adjoint. By \cite[Theorem~6.6]{Wolf2012Quantum}, there are a positive integer $m$
-    and a primitive $m$-th root of unity $\gamma$ such that
-    \[
-        \operatorname{Spec}_{\mathrm{per}}(\E_B^*)
-        =\{\gamma^k:0\leq k<m\}
-        =\{\mu\in\C:\mu^m=1\}.
-    \]
-    The peripheral spectrum of $\E_B$ is the complex conjugate of this set, hence the
-    same set, and similarity gives
-    $\operatorname{Spec}_{\mathrm{per}}(\E_A)=\operatorname{Spec}_{\mathrm{per}}(\E_B)$.
+    For the positive definite fixed point $\sigma$ of $\E_A^*$, the similar tensor $B=\sigma^{1/2}A\sigma^{-1/2}$
+    of~\cite[eq.~\emph{unital}, line~316]{DeLasCuevas2017Irreducible} has an irreducible trace-preserving map. The peripheral spectrum of
+    the unital map $\E_B^*$ is $\{\mu\in\C:\mu^m=1\}$ for some $m\geq1$ by \cite[Theorem~6.6]{Wolf2012Quantum}. It is closed under
+    conjugation, so it is also that of $\E_B$ and of $\E_A$.
 \end{proof}
 
 \begin{lemma}[A spectrally periodic tensor has positive bond dimension]
@@ -134,10 +122,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:asym_long_word_traces}
-    The trace of $T^k$ is the sum of the $k$-th powers of the eigenvalues with
-    multiplicity, and the power sums at all $k\geq1$ determine a finite
-    multiset of nonzero numbers. For the second part, $\tr((T^p)^k)$ is the
-    $k$-th power sum of the numbers $\lambda^p$.
+    The traces are power sums of the eigenvalues with multiplicity, which determine a finite multiset of
+    nonzero numbers. In~(2) take the $\lambda^p$.
 \end{proof}
 
 \begin{lemma}[Multiplicities of the peripheral eigenvalues]
@@ -155,20 +141,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_periodic_normalization,lem:multiplicities_from_trace_powers,thm:periodic_blocking_peripheral_roots}
-    For a unital irreducible transfer map the peripheral eigenspaces are lines
-    and carry no Jordan blocks~\cite[Proposition~6.2 and
-        Theorem~6.6]{Wolf2012Quantum}. Let $B$ be the trace-preserving tensor
-    similar to $A$ of Lemma~\ref{thm:spectral_periodic_normalization}. The
-    conjugate transposes of its matrices form a unital irreducible family, whose
-    transfer map is the adjoint of $\E_B$. Since
+    For the trace-preserving $B$ similar to $A$ of Lemma~\ref{thm:spectral_periodic_normalization}, the peripheral eigenspaces of the
+    adjoint of $\E_B$ are lines without Jordan blocks~\cite[Proposition~6.2 and Theorem~6.6]{Wolf2012Quantum}. As
     \begin{tnmath}
         \[ \tr(\E_A^N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
-            = \tn[trace]{ B & B & \cdots & B \\ \bar B & \bar B & \cdots & \bar B } = \tr(\E_B^N), \]
+            = \tn[trace]{ B & B & \cdots & B \\ \bar B & \bar B & \cdots & \bar B } = \tr(\E_B^N). \]
     \end{tnmath}
-    Lemma~\ref{lem:multiplicities_from_trace_powers} transfers the
-    multiplicities to $\E_A$. For the powers, the map $w\mapsto w^p$ from the
-    $m$-th roots of unity onto the $m/\gcd(m,p)$-th roots of unity is a
-    homomorphism of groups, so each of its fibres has $\gcd(m,p)$ elements.
+    Lemma~\ref{lem:multiplicities_from_trace_powers} carries the multiplicities to $\E_A$. On the $m$-th roots of unity $w\mapsto w^p$
+    has fibres of $\gcd(m,p)$ elements.
 \end{proof}
 
 \begin{lemma}[Blocks of period one]
@@ -183,10 +163,8 @@
     \cite[lines~258 and~271]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    A normal tensor is an irreducible tensor whose transfer map has spectral
-    radius one and $1$ as its only peripheral eigenvalue. For $m=1$ the set
-    $\{\mu\in\C:\mu^m=1\}$ is $\{1\}$. The second statement is the definition
-    of the canonical form.
+    Normal means irreducible of spectral radius one with the only peripheral eigenvalue $1$, the case
+    $m=1$. The direct sum is then canonical by definition.
 \end{proof}
 
 \begin{lemma}[Off-diagonal structure and translation]
@@ -215,10 +193,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_periodic_normalization,thm:offdiag_shift_adjoint_cyclic_shift}
-    For a trace-preserving tensor the $P_u$ are the cyclic projections. The
-    similarity of Lemma~\ref{thm:spectral_periodic_normalization} carries them
-    to idempotents with the same relations. For the translation, move $P_u$ to the
-    right of $A^{\sigma_0}$ and turn the ring by one site.
+    The $P_u$ are the cyclic projections of the trace-preserving tensor, carried back by the similarity of
+    Lemma~\ref{thm:spectral_periodic_normalization}. For the translation move $P_u$ past $A^{\sigma_0}$ and turn
+    the ring.
 \end{proof}
 
 \begin{definition}[Replacement of the representative family]
@@ -336,11 +313,9 @@
     $b=10$ after blocking two sites \cite[lines~176--184]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    By induction on the length, $A^{\sigma_0}\cdots A^{\sigma_{N-1}}$ is
-    $\ketbra{\sigma_0}{\sigma_0+N}$, with the index modulo $2$, if $\sigma$
-    alternates, and zero otherwise. For even $N$ its trace is then $1$. A
-    blocked letter is $\ketbra{0}{0}$ for $01$, $\ketbra{1}{1}$ for $10$ and
-    zero otherwise.
+    The word $A^{\sigma_0}\cdots A^{\sigma_{N-1}}$ is $\ketbra{\sigma_0}{\sigma_0+N}$, modulo $2$, if $\sigma$
+    alternates, else zero, with trace $1$ for even $N$. The nonzero blocked letters are $\ketbra{0}{0}$ for $01$
+    and $\ketbra{1}{1}$ for $10$.
 \end{proof}
 
 \begin{lemma}[Periodic blocks have no canonical form]
@@ -356,13 +331,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_period_one_normal,thm:periodic_grouped_unitary,thm:periodic_basis_nonzero_subfamily_li,rem:irreducible_form_higher_periods}
-    By Lemma~\ref{thm:spectral_period_one_normal} the blocks of a canonical
-    form are spectrally $1$-periodic, and Lemma~\ref{thm:periodic_grouped_unitary}
-    groups them. If the vectors agreed, the independence of
-    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} at large multiples of $m$
-    would make $A$ repeated with one of them, and repeated blocks have equal
-    periods. A canonical form without blocks generates the zero vector, whereas
-    the vector of $A$ is nonzero at large multiples of $m$.
+    The blocks of a canonical form are spectrally $1$-periodic (Lemma~\ref{thm:spectral_period_one_normal}); group them by
+    Lemma~\ref{thm:periodic_grouped_unitary}. If the vectors agreed, independence at large multiples of $m$
+    (Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li}) would make $A$ repeated with one of them, but repeated blocks have equal
+    periods.
 \end{proof}
 
 \begin{lemma}[The period need not divide the bond dimension]
@@ -381,11 +353,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The letters are left-canonical and
-    $\E(X)=\operatorname{diag}(X_{11}+X_{22},X_{00}/2,X_{00}/2)$. The fixed points
-    are the multiples of $\operatorname{diag}(2,1,1)$, so $\E$ is irreducible.
-    Since $\E^3=\E$ and $\E(\operatorname{diag}(2,-1,-1))=-\operatorname{diag}(2,-1,-1)$,
-    the eigenvalues of modulus one are $1$ and $-1$.
+    The letters are left-canonical, and $\E(X)=\operatorname{diag}(X_{11}+X_{22},X_{00}/2,X_{00}/2)$ is
+    irreducible, as its fixed points are the multiples of $\operatorname{diag}(2,1,1)$. As $\E^3=\E$ and
+    $\E(\operatorname{diag}(2,-1,-1))=-\operatorname{diag}(2,-1,-1)$, its peripheral eigenvalues are $\pm1$.
 \end{proof}
 
 \begin{lemma}[Transfer map preserved by physical rotation]%

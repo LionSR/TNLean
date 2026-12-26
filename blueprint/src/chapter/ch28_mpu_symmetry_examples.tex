@@ -68,17 +68,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{lem:mpu_conjugation_example_gate_invariants,prop:conjsym-strict-equiv,lem:mpu_conjugation_odd_rank_two_phases,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_one_site_determinant}
-    The odd case is Lemma~\ref{lem:mpu_conjugation_odd_rank_two_phases}. For
-    even ranks, Lemma~\ref{thm:mpu_standard_form_canonical_representative}
-    supplies canonical-form tensors with the given gates, and
-    Lemma~\ref{lem:mpu_conjugation_example_gate_invariants} gives their cases
-    and determinants. Since $\det(u'_s)$ and $\det(v'_t)$ carry the same factor
-    $(-1)^{r\ell/4}$, the product of the two determinants is $st$ in both
-    cases, and Theorem~\ref{prop:conjsym-strict-equiv} gives the criterion. Any
-    other tensor lies in one of the two cases and has
-    $\det(u)\det(v)=\pm1$ by
-    Lemma~\ref{lem:mpu_conjugation_one_site_determinant}, so the same theorem
-    places it in one of the four classes.
+    The odd case is Lemma~\ref{lem:mpu_conjugation_odd_rank_two_phases}. For even ranks,
+    Lemmas~\ref{thm:mpu_standard_form_canonical_representative}
+    and~\ref{lem:mpu_conjugation_example_gate_invariants} give the tensors, cases and determinants, whose product is $st$,
+    as $\det(u'_s)$ and $\det(v'_t)$ share the factor $(-1)^{r\ell/4}$. Apply Theorem~\ref{prop:conjsym-strict-equiv},
+    also to any other tensor, with $\det(u)\det(v)=\pm1$ by Lemma~\ref{lem:mpu_conjugation_one_site_determinant}.
 \end{proof}
 
 \begin{lemma}[The two phases under conjugation when one rank is odd]
@@ -98,16 +92,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source lines: paper_v2.tex 1845--1876.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:mpu_standard_form_canonical_representative} gives the two
-    tensors; their MPUs are invariant under
-    conjugation, with $\det(u_+v_\pm)=\pm1$, so by Theorem~\ref{conjphs} they are not
-    strictly equivalent. For any other such tensor with gates $u,v$, the MPU on one
-    standard-form site is real and unitary with determinant $\varepsilon\det(uv)$,
-    $\varepsilon=\pm1$
-    (Lemma~\ref{lem:mpu_conjugation_one_site_determinant}), so $\det(uv)=\pm1$, and
-    Theorem~\ref{conjphs} places it in one of the two classes.
+\begin{proof}\leanok
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative} gives the two tensors; as $\det(u_+v_\pm)=\pm1$, they
+    are inequivalent by Theorem~\ref{conjphs}. For any other the MPU on one standard-form site is real and unitary with
+    determinant $\pm\det(uv)$ (Lemma~\ref{lem:mpu_conjugation_one_site_determinant}), so $\det(uv)=\pm1$ and
+    Theorem~\ref{conjphs} applies.
 \end{proof}
 
 \begin{lemma}[The eight phases under conjugation at even ranks on the pointwise-standard-form locus]
@@ -131,25 +120,16 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source context: paper_v2.tex 1845--1876.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv, corconj,
         thm:mpu_standard_form_canonical_representative, lem:mpu_conjugation_gate_path_determinants}
-    Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ in the chosen
-    identification, and let $R_{\ell,r}$ denote $\Id_{\ell r/4}\otimes R$ after
-    regrouping into even pairs, with $R$ as in
-    Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}. The four orthogonal pairs
-    $(u_\pm,v_\pm)$ and the four symplectic pairs
-    $(R_{\ell,r}u_\pm,v_\pm R_{r,\ell})$ are gates of canonical-form
-    conjugation-invariant tensors by
-    Lemma~\ref{thm:mpu_standard_form_canonical_representative}. Since
-    $\det(R_{\ell,r})\in\{\pm1\}$, they exhaust the two cases and all four sign pairs $(\det u,\det v)\in\{\pm1\}^2$,
-    so Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}
-    separates them. Any other such
-    tensor has gates in orthogonal or symplectic normal form by Lemma~\ref{corconj}, with
-    determinants in $\{\pm1\}$ by
-    Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}, and
-    matches a unique representative by the same corollary.
+    Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ and let $R_{\ell,r}$ be the regrouped
+    $\Id_{\ell r/4}\otimes R$ \cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}. By
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative} the pairs $(u_\pm,v_\pm)$ and
+    $(R_{\ell,r}u_\pm,v_\pm R_{r,\ell})$ are gates of such tensors. As $\det(R_{\ell,r})\in\{\pm1\}$, all four sign pairs
+    occur in each case, and Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv} separates
+    them. It also covers any other such tensor (Lemmas~\ref{corconj},
+    \ref{lem:mpu_conjugation_gate_path_determinants}).
 \end{proof}
 
 \begin{lemma}[Invariants of the example gates under conjugation]
@@ -190,14 +170,12 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source lines: paper_v2.tex 1847--1876.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The gates $u_\pm,v_\pm$ are real and orthogonal, so Lemma~\ref{prop1conj} applies with $x=y=\Id$. The matrix $R$ is unitary and satisfies
-    $\overline R=(Y\otimes Y)R=R(Y\otimes Y)$, so
+\begin{proof}\leanok
+    The gates $u_\pm,v_\pm$ are real, so Lemma~\ref{prop1conj} applies with $x=y=\Id$. As
+    $\overline R=(Y\otimes Y)R=R(Y\otimes Y)$,
     $\overline{u'_\pm}=(\Sigma_\ell\otimes\Sigma_r)u'_\pm$ and
-    $\overline{v'_\pm}=v'_\pm(\Sigma_r\otimes\Sigma_\ell)$, the Case II
-    relations. The determinants follow from $\det R=-1$ and
-    $\det(\Id_{r\ell/4}\otimes R)=(\det R)^{r\ell/4}$.
+    $\overline{v'_\pm}=v'_\pm(\Sigma_r\otimes\Sigma_\ell)$, the Case II relations. The determinants follow from
+    $\det R=-1$ and $\det(\Id_{r\ell/4}\otimes R)=(\det R)^{r\ell/4}$.
 \end{proof}
 
 \begin{lemma}[Normalization obstruction in the printed CZX tensor]
@@ -219,13 +197,10 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source: paper_v2.tex, example:czx, lines 1914--1930.
     % False-source note: docs/paper-gaps/mpu_czx_tensor_normalization.tex.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_mul_adjoint}
-    The copy deltas fix both virtual indices to zero, the
-    flips force the input to be $11$, and the two Hadamard entries
-    contribute $1/2$. A row of a unitary has norm one, but
-    $\sum_b\left|\operatorname{MPO}_2(P)_{00,b}\right|^2=\tfrac14$.
+    The copy deltas set both virtual indices to zero, the flips set the input to $11$, and the Hadamard entries give
+    $1/2$. So $\sum_b\left|\operatorname{MPO}_2(P)_{00,b}\right|^2=\tfrac14\neq1$.
 \end{proof}
 
 \begin{remark}
@@ -272,29 +247,16 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \end{lemma}
 
 \begin{proof}\leanok
-    All gates are monomial matrices with phases $\pm1$. The periodic operator
-    on $N$ sites of the standard form is the shifted layer of $v$ after the
-    unshifted layer of $u$
-    (Lemma~\ref{thm:mpu_supplied_two_site_periodic_circuit}), again a
-    monomial matrix. Its permutation flips every spin, and its phase is the
-    product of the $CZ$ phases on the $2N$ bonds of the ring. Since
-    $CZ_{1-a,1-b}=-(-1)^{a+b}\,CZ_{a,b}$ and
-    every spin lies on two of the $2N$ bonds, flipping every
-    spin leaves the phase unchanged. Hence the operator equals its adjoint.
-
-    The first sign is Lemma~\ref{thm:mpu_example_time_reversal_trace_signs}.
-    For the second, the two-site blocking of the tensor in standard form has
-    the doubled standard form with gates
+    By Lemma~\ref{thm:mpu_supplied_two_site_periodic_circuit} the periodic operator flips every spin, with a $CZ$ sign on each
+    of the $2N$ bonds. The flip keeps their product, as $CZ_{1-a,1-b}=-(-1)^{a+b}\,CZ_{a,b}$, the number of bonds is even and
+    every spin lies on two of them, so the
+    operator is self-adjoint. The first sign is Lemma~\ref{thm:mpu_example_time_reversal_trace_signs}, the second the trace
+    sign (Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}) of the gates
     \begin{tnmath}
         \[ u^{(2)} = \tn{ | & CZ & & | \\ CZ & & CZ & \\ \sigma_x & \sigma_x & \sigma_x & \sigma_x }, \qquad
             v^{(2)} = \tn{ | & CZ & & | }, \]
     \end{tnmath}
-    so $\sigma^{(2)}$ is the trace sign of
-    $u^{(2)},v^{(2)}$ by
-    Lemma~\ref{lem:mpu_source_time_reversal_sign_independent}. Its trace is
-    the trace of a monomial matrix on $256$ configurations, a signed count of
-    the fixed points of its permutation; the count is $-16$, evaluated
-    exactly.
+    of the two-site blocking. Their trace, a signed count of fixed points, is $-16$.
 \end{proof}
 
 \begin{lemma}[Virtual time-reversal gauge of the CZX tensor]
@@ -338,40 +300,27 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{example:czx,thm:asymex_czx_review_unitarity,thm:mpu_canonical_form_ii_stabilization_converse,thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_tensor_from_gates_periodic_circuit,prop:dagger-mps-class-and-mpu-class-equal}
-    The double-layer letters of $A$ are diagonal and rank one,
-    $W^{ik}=\delta_{ik}\,X_i Y_i^{\mathsf T}$, where
+    The double-layer letters of $A$ are $W^{ik}=\delta_{ik}\,X_i Y_i^{\mathsf T}$ with
     $(X_i)_{\ell_1\ell_2}=\delta_{\ell_1,1-i}\delta_{\ell_2,1-i}$ and
-    $(Y_i)_{r_1 r_2}=(-1)^{(1-i)(r_1+r_2)}$; taking
-    $a_{\ell_1\ell_2}=\delta_{\ell_1,\ell_2}$ and
-    $b_{r_1 r_2}=\tfrac12\delta_{r_1,r_2}$ gives
-    $(a^{\mathsf T}X_i)(Y_i^{\mathsf T}b)=1$ and
-    $Y_i^{\mathsf T}X_k=1=(Y_i^{\mathsf T}b)(a^{\mathsf T}X_k)$, so $A$ is
-    simple. The normalized transfer map $\mathcal E_A$ satisfies
-    $\mathcal E_A^2(X)=\tfrac12\tr(X)\Id_2$, placing $A$ in canonical form II
-    with $\rho=\tfrac12\Id_2$
-    (Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}). The four
-    nonzero blocked matrices
-    $w_{ab}=A_2^{(a,b),(1-a,1-b)}$ are
+    $(Y_i)_{r_1 r_2}=(-1)^{(1-i)(r_1+r_2)}$. With $a_{\ell_1\ell_2}=\delta_{\ell_1,\ell_2}$ and
+    $b_{r_1 r_2}=\tfrac12\delta_{r_1,r_2}$, $(a^{\mathsf T}X_i)(Y_i^{\mathsf T}b)=1$ and
+    $Y_i^{\mathsf T}X_k=1=(Y_i^{\mathsf T}b)(a^{\mathsf T}X_k)$, so $A$ is simple. As
+    $\mathcal E_A^2(X)=\tfrac12\tr(X)\Id_2$ for the normalized transfer map,
+    Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse} applies with $\rho=\tfrac12\Id_2$.
+    The matrices $A_2^{(a,b),(1-a,1-b)}$,
     $\bigl(\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\bigr)$,
     $\bigl(\begin{smallmatrix}1&-1\\0&0\end{smallmatrix}\bigr)$,
     $\bigl(\begin{smallmatrix}0&0\\1&1\end{smallmatrix}\bigr)$, and
-    $\bigl(\begin{smallmatrix}0&0\\-1&1\end{smallmatrix}\bigr)$, so
-    $M=\tfrac{M_{00}+M_{01}}{2}w_{00}+\tfrac{M_{00}-M_{01}}{2}w_{01}
-        +\tfrac{M_{10}+M_{11}}{2}w_{10}+\tfrac{M_{11}-M_{10}}{2}w_{11}$ for every
-    $M\in M_2(\mathbb C)$, proving injectivity of $A_2$. The half factors
-    $(X_1)_{(i_1,\beta),s}=\delta_{i_1,s}(-1)^{i_1\beta}$ and
-    $(X_2)_{(\beta,i_2),t}=\delta_{\beta,i_2}\delta_{i_2,t}$ satisfy
+    $\bigl(\begin{smallmatrix}0&0\\-1&1\end{smallmatrix}\bigr)$, span $M_2(\mathbb C)$, so $A_2$ is injective.
+    With $(X_1)_{(i_1,\beta),s}=\delta_{i_1,s}(-1)^{i_1\beta}$ and
+    $(X_2)_{(\beta,i_2),t}=\delta_{\beta,i_2}\delta_{i_2,t}$,
     \begin{tnmath}
-        \[ \tn{ X_1 & X_2 } = \tn{ CZ & }, \qquad \tn{ X_2 & X_1 \\ u & } = \tn{ A & A }. \]
+        \[ \tn{ X_1 & X_2 } = \tn{ CZ & }, \qquad \tn{ X_2 & X_1 \\ u & } = \tn{ A & A }, \]
     \end{tnmath}
-    By
+    so $A_2$ has the periodic operators of Lemma~\ref{example:czx} by
     Lemmas~\ref{thm:mpu_supplied_two_site_periodic_circuit}
-    and~\ref{lem:mpu_tensor_from_gates_periodic_circuit}, $A_2$ has the same
-    periodic operators as the standard-form tensor of Lemma~\ref{example:czx},
-    which are therefore self-adjoint on every ring. The gauge of $A$ is read off the
-    $2\times2$ matrices, and on two sites
-    $\sigma_y^2=\Id_2$ and $(-1)^2=1$. Then
-    Lemma~\ref{prop:dagger-mps-class-and-mpu-class-equal} gives $\sigma^{(2)}\Id_2=\sigma_y\overline{\sigma_y}=-\Id_2$.
+    and~\ref{lem:mpu_tensor_from_gates_periodic_circuit}. Read the gauge of $A$ off its matrices and apply
+    Lemma~\ref{prop:dagger-mps-class-and-mpu-class-equal}.
 \end{proof}
 
 \begin{lemma}[Conjugation symmetry class of the CZX tensor]
@@ -408,23 +357,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{lem:czx_time_reversal_gauge,thm:mpu_conjugation_even_rank_if,thm:mpu_conjugation_same_case_equiv_if,thm:mpu_standard_form_canonical_representative,thm:mpu_identity_index}
-    $CZ$ and $\sigma_x$ are real,
-    so $u$ and $v$ are real (Case I with $x=y=\Id_2$), with
-    $\det v=\det CZ=-1$ and
-    $\det u=\det(CZ)\det(\sigma_x)^4=-1$. The entries of $A$ are
-    real, hence so are its periodic operators. The matrices
-    $u_-=v_-$
-    are likewise real and unitary with determinant $-1$, so
-    Lemma~\ref{thm:mpu_standard_form_canonical_representative} provides a
-    canonical-form tensor with gates $(u_-,v_-)$, and
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if} (comparing the shifted-gate
-    determinants through the same factor swap of $\mathbb C^2\otimes\mathbb C^2$,
-    whose sign $-1$ cancels on both $v=CZ$ and $v_-$) connects $A_2$ to it
-    under conjugation symmetry. Finally, since both $A$ and the identity MPU
-    (Lemma~\ref{thm:mpu_identity_index}) are in canonical form II and have
-    Case I standard forms with even ranks $\ell=r=2$,
-    Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if} places $A$ in the
-    trivial conjugation class after blocking.
+    Everything is real, with $\det v=\det CZ=-1$ and $\det u=\det(CZ)\det(\sigma_x)^4=-1$.
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative} gives a canonical-form tensor with gates $u_-=v_-$ of
+    determinant $-1$, which Lemma~\ref{thm:mpu_conjugation_even_rank_if} joins to $A_2$; the sign $-1$ of the factor
+    swap cancels between $v$ and $v_-$. For the identity MPU (Lemma~\ref{thm:mpu_identity_index}), also in canonical
+    form II with ranks $\ell=r=2$ and Case I, apply Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if}.
 \end{proof}
 
 \begin{lemma}[The other three time-reversal classes]
@@ -453,14 +390,9 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $u=v=\Id$ the periodic operator is the identity, and the trace of the
-    doubled gates is $16$, evaluated as in Lemma~\ref{example:czx}. A scalar
-    $i$ on $u$ multiplies the periodic operator on $N$ sites by $i^N$, which
-    is real for even $N$, so time-reversal invariance persists on those rings.
-    The scalar enters the trace sign of $u,v$ as $i^2=-1$ and the doubled
-    gate $u^{(2)}$ as $i^2$, hence the trace sign of $u^{(2)},v^{(2)}$ as
-    $i^4=1$. The second and third rows follow from the first row and from
-    Lemma~\ref{example:czx}.
+    For $u=v=\Id$ the periodic operator is the identity, and the doubled gates have trace $16$. A scalar $i$ on $u$
+    multiplies the periodic operator by $i^N$, real for even $N$, $\sigma^{(1)}$ by $i^2=-1$ and $\sigma^{(2)}$ by
+    $i^4=1$. Apply this to the first row and to Lemma~\ref{example:czx}.
 \end{proof}
 
 \begin{lemma}[Trace signs of the example gates]
@@ -491,9 +423,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \end{lemma}
 
 \begin{proof}\leanok
-    The first
-    two traces, $-4$ and $4$, are finite sums of integers. A scalar $c$ on $u$ enters the trace as $c^2$, since $u$ occurs twice;
-    with $i^2=-1$ the last two values follow.
+    The first two traces, $-4$ and $4$, are finite sums of integers. A scalar $c$ on $u$ enters the trace as $c^2$;
+    take $c=i$.
 \end{proof}
 
 \begin{lemma}[Source cuts and ranks of the cyclic shifts]
@@ -550,16 +481,10 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_of_cfii,thm:mpu-continuous-unitary-swap-path}
-    The letter of $U_3$ at the exchanged physical indices is the letter of $U_2$
-    conjugated on the bond by the factor exchange $\mathbb S$. Let $\mathbb S(x)$,
-    $x\in[0,1]$, be the continuous unitary path from the identity to $\mathbb S$.
-    The path $x\mapsto\mathbb S(x)$ acting on the physical legs of $U_2$ ends at
-    $U_2$ with its two spins exchanged; the path $x\mapsto\mathbb S(x)(\cdot)\mathbb S(x)^\dagger$
-    on the bond space then ends at $U_3$. Every point generates matrix product
-    unitaries, since $\mathbb S(x)^{\otimes N}U^{(N)}\mathbb S(x)^{\dagger\otimes N}$ is
-    unitary and bond conjugation changes no operator. Canonical form of the
-    endpoints: the shift is in canonical form II, so are its physical adjoint
-    and the tensor products, hence they are in canonical form.
+    The factor exchange $\mathbb S$ on the physical legs and on the bond takes $U_2$ to $U_3$. A unitary path $\mathbb S(x)$
+    from $\Id$ to $\mathbb S$, first on the legs, then on the bond, joins them through MPUs, as
+    $\mathbb S(x)^{\otimes N}U^{(N)}\mathbb S(x)^{\dagger\otimes N}$ is unitary. The shift and its adjoint, hence their
+    products, are in canonical form II.
 \end{proof}
 
 \begin{definition}[Trace-normalized shift weight]
@@ -718,9 +643,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{def:mpu_specified_source_index_value,thm:mpu_shift_source_cuts_ranks,thm:mpu_tensor_product_source_ranks,threeMPU}
-    The source ranks $(r,\ell)$ are $(d^2,1)$ for the right shift, $(1,d^2)$ for the left shift and $(d,d)$ for the identity. Source
-    ranks multiply under the independent tensor product, so
-    $U_1,U_2,U_3$ have equal ranks $d^2$.
+    The source ranks $(r,\ell)$ are $(d^2,1)$ for the right shift, $(1,d^2)$ for the left shift and $(d,d)$ for the
+    identity. They multiply under tensor products, so $U_1,U_2,U_3$ have equal ranks $d^2$.
 \end{proof}
 
 \begin{lemma}[Public indices of the shift examples]
@@ -747,12 +671,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:mpu_canonical_form_ii_stabilization_converse,thm:mpu_shift_blocked_source_index_values,prop:mpu_admissible_index_well_defined,thm:mpu_reduced_representative_index_invariance,thm:mpu_representative_index_blocking_adjoint,thm:mpu_representative_index_tensor_product}
-    The normalized transfer map of the right shift sends $X$ to
-    $\operatorname{tr}(X)I/d$, so its positive diagonal fixed matrix $I/d$
-    gives a canonical-form-II presentation, and the source ranks
-    give the index $\log_2 d$. Physical adjunction negates
-    the index, the identity has index zero,
-    and the index is additive under the tensor product.
+    The normalized transfer map of the right shift is $X\mapsto\operatorname{tr}(X)I/d$, with fixed matrix $\rho=I/d$, and
+    the source ranks give the index $\log_2 d$. Adjunction negates the index, and tensor products add it.
 \end{proof}
 
 \begin{lemma}[Source ranks and index values of the shifts at every blocking]
@@ -827,24 +747,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{def:mpu_simple,thm:mpu_bounded_simple_blocking,thm:mpu_physical_adjoint_source_ranks,thm:mpu_tensor_product_source_ranks,thm:mpu_source_ranks_physical_reindexing,thm:mpu_specified_source_index_identities,thm:mpu_block_tensor_product,thm:mpu_double_layer_blocking,thm:mpu_simple_tensor_product}
-    With $\Phi=\sum_j|jj)$, the double-layer letters of $T$ are
-    $|\Phi)(ik|$, so the boundary vectors $|00)$ and $\Phi$ satisfy both
-    simplicity identities; for $T^\sharp$ the letters are $|ik)(\Phi|$ and the
-    boundary vectors are exchanged. The identity tensor has bond dimension
-    one and double-layer letters $\delta_{ij}$, so $a=b=1$ are boundary
-    vectors. Simplicity survives independent tensor products and blocking,
-    which gives simplicity of $U_1$, $U_2$, $U_3$ and of the blockings of
-    $U_2$ and $U_3$. The
-    first source cut of $T_{k+1}$ sends the row $(\sigma,\beta)$ to the single
-    column $(\sigma_0,\ \sigma_1\cdots\sigma_k\beta)$; this is a bijection, so
-    the cut is a permutation matrix of rank $d^{k+2}$. The second source cut
-    factors through the $d^k$ middle words $\sigma_1\cdots\sigma_k$, and its
-    rows $(0,0y)$ and columns $(y0,0)$ form an identity minor of size $d^k$.
-    Physical adjunction exchanges the two ranks, and ranks multiply under
-    tensor products and are unchanged by physical reindexing. Substituting
-    into the source-index expression gives
-    $\frac12\bigl((k+2)-k\bigr)\log_2 d=\log_2 d$ and the remaining values.
-    For $d>1$ the powers $d^{k+2}$ and $d^k$ differ.
+    With $\Phi=\sum_j|jj)$, the double-layer letters of $T$ are $|\Phi)(ik|$, so $|00)$ and $\Phi$ satisfy both simplicity
+    identities; for $T^\sharp$ exchange them. Simplicity survives tensor products and blocking. The first source cut of
+    $T_{k+1}$ is the bijection $(\sigma,\beta)\mapsto(\sigma_0,\ \sigma_1\cdots\sigma_k\beta)$, of rank $d^{k+2}$. The second
+    factors through the $d^k$ words $\sigma_1\cdots\sigma_k$ and has an identity minor on the rows $(0,0y)$ and columns
+    $(y0,0)$. Adjunction exchanges the ranks, and tensor products multiply them.
 \end{proof}
 
 \begin{lemma}[Distance to unitaries with little transport]
@@ -864,15 +771,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{def:qc_site_expectation}
-    The map $x\mapsto E_{A\cap K}(W_1xW_1^\dagger)$ from operators on $D$ to
-    operators on $A\cap K$ has a nonzero kernel vector $x$, since
-    $q^{2|D|}>q^{2|A\cap K|}$. Put $y=W_1xW_1^\dagger$, $F=PW_1W_2$ and
-    $\delta=\lVert S-F\rVert$. As $W_2$ commutes with $x$, one has
-    $P^\dagger(FxF^\dagger)P=y$, so $z=P^\dagger(SxS^\dagger)P$, which acts on
-    $A$, satisfies $\lVert z-y\rVert\le2\delta\lVert x\rVert$. Then
-    $z'=E_K(z)$ acts on $A\cap K$ and $\lVert z'-y\rVert\le2\delta\lVert x\rVert$.
-    Applying $E_{A\cap K}$ gives $\lVert z'\rVert\le2\delta\lVert x\rVert$. Hence
-    $\lVert x\rVert=\lVert y\rVert\le4\delta\lVert x\rVert$.
+    As $q^{2|D|}>q^{2|A\cap K|}$, some $x\neq0$ on $D$ has $E_{A\cap K}(W_1xW_1^\dagger)=0$. Put $y=W_1xW_1^\dagger$,
+    $F=PW_1W_2$ and $\delta=\lVert S-F\rVert$. As $W_2$ commutes with $x$, $P^\dagger(FxF^\dagger)P=y$, so
+    $z=P^\dagger(SxS^\dagger)P$, which acts on $A$, has $\lVert z-y\rVert\le2\delta\lVert x\rVert$. Then $z'=E_K(z)$ acts
+    on $A\cap K$, $\lVert z'-y\rVert\le2\delta\lVert x\rVert$ and, by $E_{A\cap K}$,
+    $\lVert z'\rVert\le2\delta\lVert x\rVert$. Hence $\lVert x\rVert=\lVert y\rVert\le4\delta\lVert x\rVert$.
 \end{proof}
 
 \begin{theorem}[The shift is not approximated by local time evolution]
@@ -897,20 +800,14 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:mpu_shift_transport_distance,def:qc_projected_relative_evolution}
-    Cut the ring into the half $A=\{0,\dots,\lfloor N/2\rfloor-1\}$ and its
-    complement, and let $B_1$, $B_2$ be the sums of the terms that cross the first
-    and the second cut. The operator $P=e^{it(H-B_1-B_2)}$ is a product of a unitary
-    on $A$ and one on its complement. By the Lieb--Robinson bound, the evolutions
-    of $B_1$ and $B_2$ under $H$ up to time $T$ are localized within distance $l$
-    of the cuts up to an error of order $e^{-l/2}$, uniformly in $N$. The product
-    of the projected relative evolutions near the two cuts therefore gives
-    unitaries $W_1$, $W_2$ near the cuts with
-    $\lVert e^{itH}-PW_1W_2\rVert\le1/4-\delta$ for large $l$, and these act on
-    disjoint sets $K$, $K'$ for large $N$. Let $D$ consist of $A\cap K$ and the site
-    before the first cut. The right shift, multiplied by any phase, sends operators
-    on $D$ to operators on $A$, so
-    Lemma~\ref{thm:mpu_shift_transport_distance} applies. The left shift is the
-    adjoint of the right shift.
+    Let $A=\{0,\dots,\lfloor N/2\rfloor-1\}$ and let $B_1$, $B_2$ be the sums of the terms across the two cuts, so
+    $P=e^{it(H-B_1-B_2)}$ is a product of unitaries on $A$ and its complement. By the Lieb--Robinson bound $B_1$, $B_2$ stay
+    under the evolution within distance $l$ of the cuts, up to order $e^{-l/2}$ uniformly in $N$. So for large $l$ and $N$
+    there are unitaries $W_1$, $W_2$ on disjoint sets $K$, $K'$ near the first and the second cut with
+    $\lVert e^{itH}-PW_1W_2\rVert\le1/4-\delta$.
+
+    The right shift, with any phase, sends operators on $A\cap K$ and the site before the first cut to operators on $A$; apply
+    Lemma~\ref{thm:mpu_shift_transport_distance}. The left shift is its adjoint.
 \end{proof}
 
 \begin{definition}[Explicit source factors for the three shift MPUs]
@@ -1004,11 +901,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{def:threeMPU_supplied_source_factors,def:mpu_source_uv,thm:mpu_source_v_open_two_site,thm:mpu_source_u_open_two_site}
-    The entries are
-    products of those of the left- and right-shift source gates. Their Kronecker deltas
-    are the two swap matrices, with the factors $d$ and $d^{-1}$
-    of the identity weights; insert them
-    into the two open source-gate factorizations.
+    Multiply the entries of the shift gates: their Kronecker deltas give the two swap matrices and the identity
+    weights the factors $d$ and $d^{-1}$. Insert them into the two open factorizations.
 \end{proof}
 
 \begin{lemma}[Paper gates in the two-site factorizations of $U_3$]
@@ -1056,13 +950,10 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:threeMPU_supplied_source_factors,thm:threeMPU_U2_supplied_source_gates_two,thm:threeMPU_U3_supplied_source_gates_two}
-    In the identity-weight source factors, replace
-    $X_1,Y_1,Z_1$ by $dX_1,d^{-1}Y_1,dZ_1$ and leave the
-    second cut unchanged. The cut factorizations and right inverses are
-    preserved, and the first weighted isometry now uses $d^{-2}\Id_{d^2}$.
-    The gates $u_k^{(2)}$ of
+    In the identity-weight factors replace $X_1,Y_1,Z_1$ by $dX_1,d^{-1}Y_1,dZ_1$. The first isometry then has weight
+    $d^{-2}\Id_{d^2}$, and the gates $u_k^{(2)}$ of
     Lemmas~\ref{thm:threeMPU_U2_supplied_source_gates_two}
-    and~\ref{thm:threeMPU_U3_supplied_source_gates_two} are divided by $d$, and the gates $v_k^{(2)}$ multiplied by it.
+    and~\ref{thm:threeMPU_U3_supplied_source_gates_two} are divided by $d$, the $v_k^{(2)}$ multiplied by it.
 \end{proof}
 
 \begin{lemma}[Two-site decompositions of the three shift MPUs]
@@ -1108,23 +999,16 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \begin{proof}\leanok
     \uses{def:mpu_source_weight, thm:threeMPU_normalized_source_gates,
         thm:mpu_source_u_open_two_site, thm:threeMPU_four_spin_matrix_unitarity}
-    For the identity family, take
-    $X_1(i,\gamma;r)=\delta_{i,r}$ and
-    $X_2(\alpha,i;\ell)=\delta_{i,\ell}$. For the unblocked third family, take
+    For the identity take $X_1(i,\gamma;r)=\delta_{i,r}$ and $X_2(\alpha,i;\ell)=\delta_{i,\ell}$, for the unblocked third
+    family
     \begin{align*}
         X_1(i,(a,b);r)    & =\sqrt d\,\delta_{a,r}\delta_{b,i},   &
-        X_2((a,b),i;\ell) & =d^{-1/2}\delta_{a,i}\delta_{b,\ell}.
+        X_2((a,b),i;\ell) & =d^{-1/2}\delta_{a,i}\delta_{b,\ell},
     \end{align*}
-    Its gates are the swap, which is unitary by
-    Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}.
-    The reciprocal scalars cancel in both contractions. Summing the Gram
-    entries proves $X_1^*(\Id\otimes\rho)X_1=\Id$ and $X_2^*X_2=\Id$, with
-    $\rho=d^{-2}\Id_{d^2}$ for the third family and $\rho=1$ for the identity.
-    For the two blocked families, the trace-normalized source factors
-    of Lemma~\ref{thm:threeMPU_normalized_source_gates} apply after relabeling the
-    intermediate coordinates by pairs of spin indices. A bijective relabelling changes neither the open
-    contraction nor the normalizations of the half factors, and the four-spin permutation matrices are
-    unitary.
+    whose gates are the swap, unitary by Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}. Then
+    $X_1^*(\Id\otimes\rho)X_1=\Id$ and $X_2^*X_2=\Id$, with $\rho=1$ and $\rho=d^{-2}\Id_{d^2}$. For the blocked families
+    relabel the intermediate coordinates of Lemma~\ref{thm:threeMPU_normalized_source_gates} by pairs of spins; the gates
+    are permutation matrices.
 \end{proof}
 
 \begin{definition}[Transformation with swaps]
@@ -1172,13 +1056,12 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{threeMPU2,thm:threeMPU_chain_formulas,def:finite_kronecker_product,def:mpu}
-    A one-site matrix $P$ on every output index multiplies the closed operator:
+    A one-site unitary $P$ on every output index gives a unitary:
     \begin{tnmath}
         \[ \operatorname{MPO}_N(P\mathcal M) = \tn[trace]{ P & P & \cdots & P \\ \mathcal M & \mathcal M & \cdots & \mathcal M }
             = P^{\otimes N}\operatorname{MPO}_N(\mathcal M). \]
     \end{tnmath}
-    Take $P=\mathbb S$ and the three shift formulas. The swap is unitary, and the product
-    of unitaries $P^{\otimes N}\operatorname{MPO}_N(\mathcal M)$ is unitary.
+    Take $P=\mathbb S$ and the three shift formulas.
 \end{proof}
 
 \begin{lemma}[Conjugacy of the third swap-transformed shift]
@@ -1233,25 +1116,20 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 \begin{proof}\leanok
     \uses{threeMPU2, thm:threeMPU_supplied_decompositions, def:mpu_source_weight,
         def:mpu_supplied_two_site_standard_form}
-    For the first family, keep the half factors of the identity family and
-    replace its unshifted gate by the swap. For the second family, choose
-    $X_1(i,(a,b);r)=\sqrt d\,\delta_{a,i}\delta_{b,r}$ and
-    $X_2((a,b),i;\ell)=d^{-1/2}\delta_{a,\ell}\delta_{b,i}$.
-    The contraction over $\beta=(a,b)$ is the shifted swap
-    gate,
+    For the first family take the half factors of the identity family. For the second let
+    $X_1(i,(a,b);r)=\sqrt d\,\delta_{a,i}\delta_{b,r}$ and $X_2((a,b),i;\ell)=d^{-1/2}\delta_{a,\ell}\delta_{b,i}$.
+    Contraction over $\beta=(a,b)$ is the swap,
     \[
         \sum_{a,b}X_1(i_1,(a,b);s)\,X_2((a,b),i_2;t)
         =\delta_{i_1,t}\delta_{i_2,s},
     \]
-    and, with the unshifted identity gate between the half
-    factors, $\alpha=(a,b)$ and $\gamma=(a',b')$,
+    unitary by Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}, and with $\alpha=(a,b)$,
+    $\gamma=(a',b')$
     \[
         X_2(\alpha,i_1;j_1)\,X_1(i_2,\gamma;j_2)
         =\delta_{a,j_1}\delta_{b,i_1}\delta_{a',i_2}\delta_{b',j_2}
     \]
-    is the entry of $\widetilde{\mathcal U}_2$ at output
-    $(i_1,i_2)$ and input $(j_1,j_2)$.
-    The swap is unitary by Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}. With $\rho=d^{-2}\Id_{d^2}$, the Gram sums are
+    is $\widetilde{\mathcal U}_2$ at output $(i_1,i_2)$ and input $(j_1,j_2)$. For $\rho=d^{-2}\Id_{d^2}$,
     \begin{align*}
         \bigl(X_1^*(\Id\otimes\rho)X_1\bigr)_{r,r'}
          & =d^{-2}\sum_{i,a,b}d\,\delta_{a,i}\delta_{b,r}\delta_{b,r'}
@@ -1312,19 +1190,11 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
         \[ \tn{ (Q\mathcal U)^\sharp : up=i \\ Q\mathcal U : down=k } = \tn{ \mathcal U^\sharp : up=i \\ Q^\dagger \\ Q \\ \mathcal U : down=k }
             = \tn{ \mathcal U^\sharp : up=i \\ \mathcal U : down=k }, \]
     \end{tnmath}
-    so the double layer is unchanged and simplicity is
-    preserved. On the flattened physical space, $Q$ acts as the physical
-    unitary $Q\otimes\Id$, which leaves the transfer map of every canonical
-    block (hence irreducibility, spectral radius, primitivity, and the fixed
-    point $\rho$) and left-canonical normalization invariant. For the source
-    cuts,
-    $M_1(Q\mathcal U)=(Q\otimes\Id_D)M_1(\mathcal U)$ and
-    $M_2(Q\mathcal U)=(\Id_D\otimes Q)M_2(\mathcal U)$ have the ranks of $M_1(\mathcal U)$ and $M_2(\mathcal U)$.
-    Replacing $(X_1,X_2)$ by $((Q\otimes\Id_D)X_1,(\Id_D\otimes Q)X_2)$
-    preserves both cut factorizations and both right inverses, satisfies
-    $(Q^\dagger\otimes\Id_D)(\Id\otimes\rho)(Q\otimes\Id_D)=\Id\otimes\rho$
-    and $(\Id_D\otimes Q^\dagger)(\Id_D\otimes Q)=\Id$, keeps $u=Y_2\mathbin{-}Y_1$
-    unchanged, and transforms $v=X_1\mathbin{-}X_2$ to $(Q\otimes Q)v$.
+    which gives~(1). On the flattened physical space $Q$ is the unitary $Q\otimes\Id$, which keeps the transfer maps and
+    left-canonical normalization, hence~(2). As $M_1(Q\mathcal U)=(Q\otimes\Id_D)M_1(\mathcal U)$ and
+    $M_2(Q\mathcal U)=(\Id_D\otimes Q)M_2(\mathcal U)$, the ranks stay, and
+    $((Q\otimes\Id_D)X_1,(\Id_D\otimes Q)X_2)$ are normalized source factors with the same $u=Y_2\mathbin{-}Y_1$ and
+    $(Q\otimes Q)v$ for $v=X_1\mathbin{-}X_2$.
 \end{proof}
 
 \begin{lemma}[Source-cut identification of $U_1$ and canonical-form-II weights of $U_2,U_3$]
@@ -1362,18 +1232,10 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{def:threeMPU_supplied_source_factors,thm:threeMPU_supplied_decompositions,thm:threeMPU_supplied_source_gates_one,thm:mpu_shift_public_index_values,thm:mpu_identity_index,def:mpug_adjoint_canonical_boundaries,thm:mpu_canonical_form_ii_tensor_product}
-    For any spin pairs $(i_0,i_1)$ and $(j_0,j_1)$, the bond-one entry of $U_1$
-    is $\delta_{i_0,j_0}\delta_{i_1,j_1}$, which is also the entry of the
-    two-site block of the bond-one identity tensor on $\C^d$. Any $1\times 1$
-    matrix of trace one equals $1$, so the canonical-form-II weights of the
-    one-spin identity tensor and of $U_1$ equal $1$. Direct coordinate
-    evaluation shows that the half factors and source gates of
-    Definition~\ref{def:threeMPU_supplied_source_factors} match the displayed
-    identity decompositions at both the unblocked and two-site blocked levels.
-    Finally, the right shift has canonical-form-II weight $d^{-1}\Id_d$
-    (Lemma~\ref{thm:mpu_shift_public_index_values}); physical adjunction
-    preserves this weight and tensor products multiply weights, giving
-    $(d^{-1}\Id_d)\otimes(d^{-1}\Id_d)=d^{-2}\Id_{d^2}$ for $U_2$ and $U_3$.
+    $U_1$ and the two-site block of the identity tensor both have the entries $\delta_{i_0,j_0}\delta_{i_1,j_1}$, and the
+    factors and gates of Definition~\ref{def:threeMPU_supplied_source_factors} agree entrywise. A $1\times 1$ matrix of trace
+    one is $1$. The right shift and its adjoint have weight $d^{-1}\Id_d$ (Lemma~\ref{thm:mpu_shift_public_index_values}), so
+    $U_2$ and $U_3$ have $(d^{-1}\Id_d)\otimes(d^{-1}\Id_d)=d^{-2}\Id_{d^2}$.
 \end{proof}
 
 \begin{lemma}[Trace-normalized source factors and blocked standard forms of $\widetilde U_1$ and $\widetilde U_2$]
@@ -1417,26 +1279,15 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{lem:mpu_ket_left_mul_source_transport,lem:mpu_shift_u1_source_cut_identification,thm:mpu_shift_blocked_source_index_values,thm:threeMPU_normalized_source_gates,thm:threeMPU_supplied_source_gates_one,thm:mpu_source_u_open_two_site,thm:threeMPU_four_spin_matrix_unitarity}
-    Since $\mathbb S$ is unitary,
-    Lemma~\ref{lem:mpu_ket_left_mul_source_transport} carries simplicity,
-    canonical form II with the fixed matrices of
-    Lemma~\ref{lem:mpu_shift_u1_source_cut_identification}, and the
-    trace-normalized source factors of $U_1$ and $U_2$ to $\widetilde U_1$ and
-    $\widetilde U_2$. Under this transport, $u$ is unchanged and $v$ is
-    left-multiplied by $\mathbb S\otimes\mathbb S$. For $\widetilde U_1$,
-    relabelling each intermediate spin pair $(a,b)\mapsto(b,a)$ moves the
-    factor $\mathbb S\otimes\mathbb S$ from $v$ to $u$, yielding
-    $\widetilde u_1^{(2)}=\mathbb S\otimes\mathbb S$ and
-    $\widetilde v_1^{(2)}=\Id\otimes\Id$. For $\widetilde U_2$,
-    Lemma~\ref{thm:threeMPU_normalized_source_gates} gives
+    Lemma~\ref{lem:mpu_ket_left_mul_source_transport} for $\mathbb S$ carries simplicity, the canonical form of
+    Lemma~\ref{lem:mpu_shift_u1_source_cut_identification} and the normalized source factors over, keeps $u$ and multiplies
+    $v$ by $\mathbb S\otimes\mathbb S$. For $\widetilde U_1$, relabelling $(a,b)\mapsto(b,a)$ moves this factor from $v$ to
+    $u$. For $\widetilde U_2$, Lemma~\ref{thm:threeMPU_normalized_source_gates} gives
     $\widetilde u_2^{(2)}=u_2^{(2)}=\Id\otimes\mathbb S\otimes\Id$ and
     \begin{tnmath}
         \[ \widetilde v_2^{(2)} = (\mathbb S\otimes\mathbb S)v_2^{(2)} = \tn{ \times & & \times & \\ \times & & \times & \\ | & \times & & | } = \tn{ | & \times & & | }. \]
     \end{tnmath}
-    As in Lemma~\ref{thm:threeMPU_supplied_decompositions}, pulling back
-    $X_1,X_2$ along these intermediate-rank bijections yields the open
-    two-site standard-form contractions and preserves both source-factor
-    normalizations.
+    Pull $X_1,X_2$ back as in Lemma~\ref{thm:threeMPU_supplied_decompositions}.
 \end{proof}
 
 \begin{lemma}[One-site translation obstruction and two-block gate matching for $U_3$, $\widetilde U_1$, and $\widetilde U_2$]
@@ -1474,30 +1325,14 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:threeMPU_chain_formulas,thm:threeMPU2_chain_formulas,def:mpo_rotate_config,def:mpu_printed_two_block_gates}
-    For part~(1), placing $\mathbb S$ on the middle pair of four spins is
-    $\Id\otimes\mathbb S\otimes\Id$ and placing $\Id\otimes\Id$ is the
-    four-spin identity, so $(v_{23}(u\otimes u),v_{23})$ evaluates directly to
-    $((\Id\otimes\mathbb S\otimes\Id)(\mathbb S\otimes\mathbb S),
-        \Id\otimes\mathbb S\otimes\Id)$,
+    (1) The gates $(v_{23}(u\otimes u),v_{23})$ are
+    $((\Id\otimes\mathbb S\otimes\Id)(\mathbb S\otimes\mathbb S),\Id\otimes\mathbb S\otimes\Id)$,
     $(\mathbb S\otimes\mathbb S,\Id\otimes\Id)$, and
-    $(\Id\otimes\mathbb S\otimes\Id,\Id\otimes\mathbb S\otimes\Id)$ for the
-    three pairs.
-
-    For part~(2), for any single-spin tensor $\mathcal W$ and any $N>0$, the
-    periodic operator $\operatorname{MPO}_N(\mathcal W_2)$ equals
-    $\operatorname{MPO}_{2N}(\mathcal W)$ in flattened $2N$-spin coordinates
-    and is therefore invariant under the one-spin cyclic shift
-    $R_{2N}$ on $(\C^d)^{\otimes 2N}$. Choose distinct basis labels
-    $0,1\in\{0,\ldots,d-1\}$. For $U_3$ at $N=3$, the configuration pair
-    $(\sigma,\tau)=(100000,000010)$ satisfies $(U_3^{(3)})_{\sigma,\tau}=1$,
-    whereas $(U_3^{(3)})_{R_6\sigma,R_6\tau}=0$ because the odd-site shift
-    fails at site~$0$. For $\widetilde U_1$ at $N=2$, the pair
-    $(\sigma,\tau)=(1000,0100)$ gives $(\widetilde U_1^{(2)})_{\sigma,\tau}=1$
-    and $(\widetilde U_1^{(2)})_{R_4\sigma,R_4\tau}=0$. For $\widetilde U_2$
-    at $N=2$, the pair $(\sigma,\tau)=(1000,0001)$ gives
-    $(\widetilde U_2^{(2)})_{\sigma,\tau}=1$ and
-    $(\widetilde U_2^{(2)})_{R_4\sigma,R_4\tau}=0$. In every case, equality
-    with $\operatorname{MPO}_N(\mathcal W_2)$ implies $0=1$, a contradiction.
+    $(\Id\otimes\mathbb S\otimes\Id,\Id\otimes\mathbb S\otimes\Id)$.
+    (2) $\operatorname{MPO}_N(\mathcal W_2)=\operatorname{MPO}_{2N}(\mathcal W)$ is invariant under the one-spin cyclic
+    shift $R_{2N}$. For distinct basis labels $0,1$, the entry at $(\sigma,\tau)$ is $1$ and that at
+    $(R_{2N}\sigma,R_{2N}\tau)$ is $0$ for $U_3$ at $N=3$ and $(100000,000010)$, for $\widetilde U_1$ at $N=2$ and
+    $(1000,0100)$, and for $\widetilde U_2$ at $N=2$ and $(1000,0001)$.
 \end{proof}
 
 \input{chapter/ch28_mpu_swap_symmetry_transport}
@@ -1533,10 +1368,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:mpu_one_sided_swap_invariance,thm:mpu_symmetry_path_transport,thm:threeMPU2_chain_formulas}
-    The swap $Q=\mathbb S$ is a unitary involution, and
-    Lemma~\ref{thm:mpu_one_sided_swap_invariance} gives the three
-    equivalences of invariance, for the action on one physical leg of
-    \cite{gap:mpu_swap_symmetry_one_sided}. Apply
+    Lemma~\ref{thm:mpu_one_sided_swap_invariance}, for the unitary involution $\mathbb S$ on one physical
+    leg~\cite{gap:mpu_swap_symmetry_one_sided}, gives the three equivalences of invariance; apply
     Lemma~\ref{thm:mpu_symmetry_path_transport}.
 \end{proof}
 
@@ -1553,22 +1386,13 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source lines: paper_v2.tex 2110--2134.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The trivial phase is that of $U_1^{(N)}$, whose two-site block has the
-    standard form $u=v=\Id$ with ranks $\ell=r=d^2$. The two-site blocks of
-    $U_2^{(N)}$ and $U_3^{(N)}$ have the standard forms of
-    Lemma~\ref{thm:threeMPU_supplied_decompositions}, with the same ranks.
-    All three tensors are in canonical form II and real, so their matrix product
-    unitaries are invariant under conjugation and all gates are real, in Case I.
-    With $\det(\Id\otimes\mathbb S\otimes\Id)=(\det\mathbb S)^{d^2}$,
-    $\det(\mathbb S\otimes\mathbb S)=(\det\mathbb S)^{2d^2}=1$ and
-    $\det\mathbb S=\pm1$, the product $u_i^{(2)}v_i^{(2)}$ has determinant one.
-    If $d$ is odd, the ranks are odd and
-    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} gives strict equivalence to
-    $U_1^{(N)}$ after blocking. If $d$ is even, $d^2$ is even, so all four
-    determinants equal one, and Lemma~\ref{thm:mpu_conjugation_even_rank_if}
-    applies.
+\begin{proof}\leanok
+    The two-site blocks have the standard form $u=v=\Id$ for $U_1$ and those of
+    Lemma~\ref{thm:threeMPU_supplied_decompositions} for $U_2$, $U_3$, all with ranks $\ell=r=d^2$, and the tensors are real
+    and in canonical form II: Case I. As $\det(\Id\otimes\mathbb S\otimes\Id)=(\det\mathbb S)^{d^2}$,
+    $\det(\mathbb S\otimes\mathbb S)=(\det\mathbb S)^{2d^2}=1$ and $\det\mathbb S=\pm1$, each $u_i^{(2)}v_i^{(2)}$ has
+    determinant one. For odd $d$ use Lemma~\ref{thm:mpu_conjugation_odd_rank_if}. For even $d$ all four determinants are
+    one; use Lemma~\ref{thm:mpu_conjugation_even_rank_if}.
 \end{proof}
 
 \begin{lemma}[Continuous unitary path to the factor swap]
@@ -1614,38 +1438,23 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source lines: paper_v2.tex 2136--2155.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lemma:sym-trafo-swap} it suffices to join
-    $\mathcal U_2$ and $\mathcal U_3$, with
-    $\widetilde{\mathcal U}_a=\mathbb S\mathcal U_a$, by paths of matrix product unitaries invariant under
-    $X\mapsto S_NX^\dagger S_N$ and $X\mapsto S_NX^{\mathsf T}S_N$, where
-    $S_N=\mathbb S^{\otimes N}$. By Lemma~\ref{thm:tildeU3},
-    $(U_2^{(N)})^\dagger=U_3^{(N)}=S_NU_2^{(N)}S_N$, and $U_2^{(N)}$ is real,
-    so $U_2^{(N)}$ is invariant under both maps.
-
-    Let $\mathbb S(x)$ be the path of
-    Lemma~\ref{thm:mpu-continuous-unitary-swap-path}. It is a polynomial in
-    $\mathbb S$, so it commutes with $\mathbb S$, and it is symmetric,
-    $\mathbb S(x)^{\mathsf T}=\mathbb S(x)$. For time reversal take the tensors
-    $\mathbb S(x)\mathcal U_2\mathbb S(x)^\dagger$, with
+\begin{proof}\leanok
+    By Lemma~\ref{lemma:sym-trafo-swap} it suffices to join $\mathcal U_2$ and $\mathcal U_3$ by MPUs invariant under
+    $X\mapsto S_NX^\dagger S_N$ and $X\mapsto S_NX^{\mathsf T}S_N$, $S_N=\mathbb S^{\otimes N}$. The real $U_2^{(N)}$ is,
+    as $(U_2^{(N)})^\dagger=U_3^{(N)}=S_NU_2^{(N)}S_N$ by Lemma~\ref{thm:tildeU3}. The path $\mathbb S(x)$ of
+    Lemma~\ref{thm:mpu-continuous-unitary-swap-path} is a polynomial in $\mathbb S$, hence symmetric. For time reversal take
     \begin{tnmath}
         \[ W^{(N)}(x) = \tn[trace]{ \mathbb S(x) & \mathbb S(x) & \cdots & \mathbb S(x) \\ \mathcal U_2 & \mathcal U_2 & \cdots & \mathcal U_2 \\
                 \mathbb S(x)^\dagger & \mathbb S(x)^\dagger & \cdots & \mathbb S(x)^\dagger }, \qquad P_N(x) = \mathbb S(x)^{\otimes N}, \]
     \end{tnmath}
-    and for transposition take
-    $\mathbb S(x)\mathcal U_2\mathbb S(x)^{\mathsf T}$, with
-    $W^{(N)}(x)=P_N(x)U_2^{(N)}P_N(x)$. Both are unitary. Since
-    $S_N$ commutes with $P_N(x)$ and $P_N(x)^{\mathsf T}=P_N(x)$,
+    and for transposition $W^{(N)}(x)=P_N(x)U_2^{(N)}P_N(x)$. As $S_N$ commutes with $P_N(x)$,
     \begin{align*}
         S_NW^{(N)}(x)^\dagger S_N
          & =P_N(x)\,S_N(U_2^{(N)})^\dagger S_N\,P_N(x)^\dagger
         =W^{(N)}(x)
     \end{align*}
-    in the first case, and likewise for the transpose in the second. At $x=1$
-    both tensors relabel the two spins of $\mathcal U_2$; conjugating the
-    virtual space by $\mathbb S(x)$ then reaches $\mathcal U_3$ without
-    changing any $W^{(N)}$. The endpoints are in canonical form.
+    and likewise for the transpose. At $x=1$ conjugating the virtual space by $\mathbb S(x)$ leads to $\mathcal U_3$ at
+    fixed $W^{(N)}$.
 \end{proof}
 
 \begin{lemma}[Determinant of the factor swap]
@@ -1700,15 +1509,10 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{thm:threeMPU2_supplied_decompositions,lemma:sym-trafo-swap,prop:conjsym-strict-equiv,thm:mpu_conjugation_odd_rank_if,prop:U2-U3-trivial-conjugation,lem:mpu_fixed_ancilla_swap_comparison}
-    By Lemma~\ref{thm:threeMPU2_supplied_decompositions}, $\widetilde U_1$ and
-    $\widetilde U_2$ have the real gates $(\mathbb S,\Id)$ and
-    $(\Id,\mathbb S)$, both in Case~I with $x=y=\Id$ and with the same product
-    $\mathbb S$. For even $d$ Theorem~\ref{prop:conjsym-strict-equiv} gives the
-    strict equivalence, and for odd $d$
-    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} does.
-    Lemma~\ref{lemma:sym-trafo-swap} transports it to $U_1$ and $U_2$. An
-    explicit equivalence without ancillas after blocking two sites is
-    Lemma~\ref{prop:U2-U3-trivial-conjugation}.
+    By Lemma~\ref{thm:threeMPU2_supplied_decompositions}, $\widetilde U_1$ and $\widetilde U_2$ have the real gates
+    $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$, both in Case~I with product $\mathbb S$. Apply
+    Theorem~\ref{prop:conjsym-strict-equiv} for even $d$ and Lemma~\ref{thm:mpu_conjugation_odd_rank_if} for odd $d$, and
+    Lemma~\ref{lemma:sym-trafo-swap} for $U_1$, $U_2$; see also Lemma~\ref{prop:U2-U3-trivial-conjugation}.
 \end{proof}
 
 \begin{lemma}[Nontriviality of $\widetilde U_1$ and $\widetilde U_2$]
@@ -1726,11 +1530,8 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
 
 \begin{proof}\leanok
     \uses{lem:mpu_swap_matrix_det,lem:mpu_conjugation_one_site_determinant}
-    On a ring of length one the shift is trivial, so
-    $\widetilde U_1^{(1)}=\widetilde U_2^{(1)}=\mathbb S$, while
-    $U_1^{(1)}=\Id$. By Lemma~\ref{lem:mpu_swap_matrix_det},
-    $\det(\mathbb S)=-1$ for these $d$, and the determinant at length one is an
-    invariant of strict conjugation equivalence
+    On one site the shift is trivial, so $\widetilde U_1^{(1)}=\widetilde U_2^{(1)}=\mathbb S$ and $U_1^{(1)}=\Id$. Here
+    $\det(\mathbb S)=-1$ (Lemma~\ref{lem:mpu_swap_matrix_det}), and the determinant is an invariant
     (Lemma~\ref{lem:mpu_conjugation_one_site_determinant}).
 \end{proof}
 
@@ -1761,28 +1562,17 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % Source context: paper_v2.tex 2158--2200.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,lem:mpu_conjugation_even_rank_pointwise_standard_form_iff,lem:mpu_symmetry_path_criterion_pointwise_standard_form,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if}
-    If $d$ is even, both $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ lie in
-    Case~I, and $\det(\mathbb S)=(-1)^{d(d-1)/2}$ equals $1$ for
-    $d\equiv0\pmod4$ and $-1$ for $d\equiv2\pmod4$. Thus
-    Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}
-    yields equivalence on the pointwise-standard-form locus precisely when
-    $d\equiv0\pmod4$. If $d$ is odd, then
-    $\det(\mathbb S\cdot\Id)=\det(\Id\cdot\mathbb S)$, so
-    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} supplies a continuous path of
-    real gates, which by
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form} yields
-    strict equivalence on the pointwise-standard-form locus.
+    For even $d$ both pairs lie in Case~I, and $\det(\mathbb S)=(-1)^{d(d-1)/2}$ is $1$ for $d\equiv0$ and $-1$ for
+    $d\equiv2\pmod4$; apply
+    Corollary~\ref{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv}. For odd $d$,
+    $\det(\mathbb S\cdot\Id)=\det(\Id\cdot\mathbb S)$; apply Lemmas~\ref{thm:mpu_conjugation_odd_rank_if}
+    and~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}.
 
-    For the second statement at $d\equiv2\pmod4$, multiplying $\gamma(p)$ on
-    the left by the real sitewise swap $\mathbb S$ preserves continuity and
-    conjugation invariance, sends $U^{(N)}(\gamma(0))=\Id$ to the standard form
-    $(\mathbb S,\Id)$, and matches $(\Id,\mathbb S)$ at $p=1$. Because
-    $\det(\mathbb S)=-1\neq1=\det(\Id)$,
-    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}
-    gives the point $p\in(0,1)$.
+    For~(2), $\mathbb S\cdot\gamma(p)$ is a conjugation-invariant path from $(\mathbb S,\Id)$ to $(\Id,\mathbb S)$. As
+    $\det(\mathbb S)=-1\neq1=\det(\Id)$, apply
+    Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff}.
 \end{proof}
 
 \begin{definition}[Two-species ancilla configurations]
@@ -1910,65 +1700,41 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     % docs/paper-gaps/mpu_ancilla_three_swap_orientation.tex.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:mpu-continuous-unitary-swap-path,lem:mpu_level_triangular_reduction,lem:mpu_common_ancilla_swap_comparison}
-    On a periodic chain of length $N>0$ with site triple $(s_1,s_2,a)$, let
-    $L_{1a}(G)$ denote the crossed two-spin layer applying a matrix $G$ to each
-    pair $(a_n,s_{1,n+1})$ and the identity to $s_2$. This reverses the
-    crossed-swap orientation of
-    Lemma~\ref{thm:mpu_shift_ancilla_three_swap_endpoint} so that the three-swap
-    circuit lands on $\widetilde U_2\otimes\Id_d$ rather than
-    $\widetilde U_3\otimes\Id_d$. For any two-spin matrices $G,H$, the
-    bond-dimension-$d^4$ MPO tensor
+    With spins $(s_1,s_2,a)$ at each site, let $L_{1a}(G)$ apply $G$ to each pair $(a_n,s_{1,n+1})$: the orientation of
+    Lemma~\ref{thm:mpu_shift_ancilla_three_swap_endpoint} is reversed, so that the three-swap circuit ends at
+    $\widetilde U_2\otimes\Id_d$. The tensor
     \begin{align*}
         \mathcal T(G,H)^{(i_1,i_2,i_a),(j_1,j_2,j_a)}_{(p_1,p_2,r_1,r_2),(q_1,q_2,s_1,s_2)}
          & = \delta_{i_1,p_1}\delta_{j_1,p_2}\delta_{j_2,r_1}\delta_{i_2,r_2}
         \sum_{k_a=0}^{d-1} G_{(i_a,q_1),(k_a,s_1)}H_{(k_a,s_2),(j_a,q_2)}
     \end{align*}
-    fixes the closed bond configuration uniquely and generates the periodic
-    operator $L_{1a}(G)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}L_{1a}(H)$ on
-    every nonempty ring; on a stretch of three sites, each with its lines $s_1,s_2,a$, it is
+    generates $L_{1a}(G)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}L_{1a}(H)$; on three sites,
     \begin{tnmath}
         \[ \tn{ \cdots & | & G & & | & G & & | & \cdots \\ \times & & | & \times & & | & \times & & | \\
                 \cdots & | & H : gate, wide=2, violet & & | & H : gate, wide=2, violet & & | & \cdots }. \]
     \end{tnmath}
 
-    Let $\mathbb S(x)$ be the continuous unitary swap path of
-    Lemma~\ref{thm:mpu-continuous-unitary-swap-path}, set
-    $P(x)=(\Id_d\otimes\mathbb S(x))(\mathbb S(x)\otimes\Id_d)$ on each site,
-    and set $U(x)=P(x)^{\otimes N}L_{1a}(\mathbb S(x))$. With $P(x)$ on the physical
-    output leg and $P(x)^\dagger$ or
-    $P(x)^{\mathsf T}$ on the input leg, the bond-dimension-$d^4$ tensors form two continuous paths. Their periodic operators
+    With $\mathbb S(x)$ from Lemma~\ref{thm:mpu-continuous-unitary-swap-path}, let
+    $P(x)=(\Id_d\otimes\mathbb S(x))(\mathbb S(x)\otimes\Id_d)$ and $U(x)=P(x)^{\otimes N}L_{1a}(\mathbb S(x))$. Then
+    $P(x)$ on the output leg and $P(x)^\dagger$ or $P(x)^{\mathsf T}$ on the input leg give paths with operators
     $W_{\mathrm{dag}}^{(N)}(x)$ and
-    $W_{\mathrm{tr}}^{(N)}(x)= U(x)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}U(x)^{\mathsf T}$
-    are, on a stretch of two sites and with $\mathsf T$ in place of $\dagger$ for the second,
+    $W_{\mathrm{tr}}^{(N)}(x)= U(x)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}U(x)^{\mathsf T}$; on two sites, with
+    $\mathsf T$ for $\dagger$ in the second,
     \begin{tnmath}
         \[ U(x) = \tn{ | & \swappath & & | & \swappath & \\ \swappath & & | & \swappath & & | \\ \cdots & | & \swappath & & | & \cdots }, \qquad
             W_{\mathrm{dag}}^{(N)}(x) = \tn{ | & \swappath & & | & \swappath & \\ \swappath & & | & \swappath & & | \\ \cdots & | & \swappath & & | & \cdots \\
                 \times & & | & \times & & | \\ \cdots & | & \swappathdag & & | & \cdots \\ \swappathdag & & | & \swappathdag & & | \\ | & \swappathdag & & | & \swappathdag & }. \]
     \end{tnmath}
-    Because $U(x)$ and $U(x)^{\mathsf T}$ are unitary and
-    $\mathbb S^{1,2}\otimes\Id_d$ is real symmetric and unitary, every point on
-    the first path is a self-adjoint MPU and every point on the second is a
-    symmetric MPU.
+    As $\mathbb S^{1,2}\otimes\Id_d$ is real symmetric and unitary, these are self-adjoint and symmetric MPUs.
 
-    At $x=0$ and $x=1$, both paths share the same tensors. At $x=0$,
-    $\mathcal T(\Id,\Id)$ vanishes whenever the right bond leaves the diagonal
-    subset $\{q_1=s_1,\,q_2=s_2\}$ and restricts on that subset to a rank-one
-    factor times $\widetilde{\mathcal U}_1\otimes\Id_d$. At $x=1$, the sitewise
-    action of $P(1)$ permutes $(i_1,i_2,i_a)\mapsto(i_a,i_1,i_2)$ on both legs,
-    factoring the bond space into a diagonal-support rank-one ancilla factor
-    and the virtual space of $\widetilde{\mathcal U}_2$. At both ends,
-    applying Lemma~\ref{lem:mpu_level_triangular_reduction} onto the diagonal
-    subset, conjugating by the upper-triangular virtual gauge that sums the
-    diagonal subset into coordinate $0$, and applying
-    Lemma~\ref{lem:mpu_level_triangular_reduction} again reduces the tensor to
-    the bond-padded canonical-form tensors $\widetilde{\mathcal U}_1\otimes\Id_d$
-    and $\widetilde{\mathcal U}_2\otimes\Id_d$ while keeping every
-    positive-length periodic operator fixed. Transporting the resulting paths
-    by Lemma~\ref{lem:mpu_common_ancilla_swap_comparison} gives the
-    corresponding swap-combined equivalences for $U_1$ and $U_2$.
+    At $x=0$, $\mathcal T(\Id,\Id)$ is a rank-one factor times $\widetilde{\mathcal U}_1\otimes\Id_d$ on the right bonds with
+    $q_1=s_1$, $q_2=s_2$, and zero off them. At $x=1$, $P(1)$ permutes $(i_1,i_2,i_a)\mapsto(i_a,i_1,i_2)$ on both legs, and
+    the bond space splits into a diagonal rank-one factor and that of $\widetilde{\mathcal U}_2$. So
+    Lemma~\ref{lem:mpu_level_triangular_reduction} and a triangular gauge lead to the padded
+    $\widetilde{\mathcal U}_1\otimes\Id_d$ and $\widetilde{\mathcal U}_2\otimes\Id_d$ at fixed periodic operators. For $U_1$
+    and $U_2$ apply Lemma~\ref{lem:mpu_common_ancilla_swap_comparison}.
 \end{proof}
 
 \subsection{Intrinsic blocked traces and the twisted transfer}
@@ -2010,11 +1776,9 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     empty words when $k=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The exchange pairs the matrix entry at $(i,j)$ with the entry
-    at $(j,i)$; insert the ordered products for the letters. For the transfer power, expand the product of $k$ sums
-    and use $(A\otimes B)(C\otimes D)=AC\otimes BD$.
+\begin{proof}\leanok
+    The exchange pairs the entries at $(i,j)$ and $(j,i)$; insert ordered products for the letters. For $T_W^k$ expand the
+    $k$ sums with $(A\otimes B)(C\otimes D)=AC\otimes BD$.
 \end{proof}
 
 \begin{lemma}[Intrinsic blocked trace as a twisted-transfer trace]
@@ -2054,11 +1818,9 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The equality $E^k-P=E^k(\Id-P)$ and the complementary idempotent show
-    that its $J$th power vanishes. Since $F$ commutes with this difference,
-    their product is nilpotent and has trace zero.
+\begin{proof}\leanok
+    As $E^k-P=E^k(\Id-P)$, its $J$th power is $P(\Id-P)=0$. Its product with the commuting $F$ is nilpotent and has trace
+    zero.
 \end{proof}
 
 \subsection{Intrinsic canonical blocking parity}
@@ -2139,12 +1901,9 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The intrinsic trace is the normalized exchange contraction of the
-    two-site periodic operator, which for a block of length $k$ is
-    the original operator
-    at length $2k$ in other coordinates.
+\begin{proof}\leanok
+    The intrinsic trace is the normalized exchange contraction of $U^{(2)}$, which for the block of length $k$ is
+    $U^{(2k)}$ in other coordinates.
 \end{proof}
 
 \begin{lemma}[Intrinsic time-reversal blocking parity for arbitrary MPUs]
@@ -2163,11 +1922,9 @@ is the swap $\mathbb S$ of two spins, and a heavy line a pair of spins.
     \]
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A reduced canonical representative has the same positive-length
-    operators, hence the same adjoint
-    symmetry and, by Lemma~\ref{lem:mpu_intrinsic_blocked_trace_representative}, the same intrinsic blocked traces. Apply
+\begin{proof}\leanok
+    Pass to a reduced canonical representative, which has the same operators and, by
+    Lemma~\ref{lem:mpu_intrinsic_blocked_trace_representative}, the same intrinsic traces; apply
     Lemma~\ref{lem:mpu_canonical_intrinsic_blocking_parity}.
 \end{proof}
 

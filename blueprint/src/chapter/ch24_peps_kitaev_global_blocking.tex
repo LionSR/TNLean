@@ -52,12 +52,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In each coordinate, division by two gives a unique coarse coordinate
-    and a remainder in $\{0,1\}$. Adding one changes remainder $0$ to $1$;
-    from remainder $1$ it advances the coarse coordinate and returns the
-    remainder to $0$. The same rule applies at the periodic seam because
-    the fine period is twice the coarse period. The two possible tensor
-    orientations alternate in both cases.
+    Divide each coordinate by two. Adding one changes remainder $0$ to $1$, and $1$ to $0$ with the next quotient, also at the seam, as the
+    fine period is twice the coarse one.
 \end{proof}
 
 \begin{definition}[Periodic contraction of the four-site blocks]%
@@ -111,15 +107,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The fine horizontal and vertical bonds partition into four internal
-    bonds and four crossing bonds per block. Regroup the product by its
-    four corners and distribute the independent internal sums to obtain
-    one factor $B$ per coarse site.
-    Lemma~\ref{thm:peps_kitaev_checkerboard_blocking} forces the two
-    labels of every crossing pair to agree, $H_v=(a_v,a_v)$ and $V_v=(b_v,b_v)$, and gives the factors
-    $K(b_v,a_v,b_{v-e_y},a_{v-e_x};\sigma_v)$, that is, (\ref{eq:peps_kitaev_global_blocking}).
-    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity}
-    identifies $K$ with the dual toric-code tensor.
+    Regroup the product by blocks, with four internal and four crossing bonds each; the internal sums give one factor $B$ per coarse site. By
+    Lemma~\ref{thm:peps_kitaev_checkerboard_blocking} $H_v=(a_v,a_v)$, $V_v=(b_v,b_v)$, and the factors are
+    $K(b_v,a_v,b_{v-e_y},a_{v-e_x};\sigma_v)$. The last claim is Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity}.
 \end{proof}
 
 \begin{lemma}[Unitary physical regrouping of the global checkerboard state]%
@@ -137,10 +127,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The disjoint tiling makes $\sigma\mapsto(\sigma_v)_v$ a bijection
-    of computational bases, so both inner-product identities hold.
-    Each coarse coefficient of $R\Psi_T$ has exactly one contributing
-    fine configuration. Apply (\ref{eq:peps_kitaev_global_blocking}).
+    The tiling makes $\sigma\mapsto(\sigma_v)_v$ a bijection of bases, so $R$ is unitary and permutes coefficients. Apply
+    (\ref{eq:peps_kitaev_global_blocking}).
 \end{proof}
 % Scope: binary checkerboard tensors on even-period tori. This does not
 % mark SCP10 Observation 6.6 for arbitrary regular G-isometric tensors complete.

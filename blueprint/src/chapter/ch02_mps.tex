@@ -97,10 +97,8 @@ result. Virtual legs are horizontal, and physical legs point up or down. A heavy
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $(a,b)$ multiplicity block of $C$ commutes with every $A_i$.
-    Since the $A_i$ span the full matrix algebra,
-    Lemma~\ref{lem:center_scalar} makes this block a scalar multiple of the
-    identity. These scalars are the entries of $F$.
+    Each $(a,b)$ multiplicity block of $C$ commutes with the $A_i$, hence with $\MN{D}$, and is
+    $F_{ab}\Id$ by Lemma~\ref{lem:center_scalar}.
 \end{proof}
 
 \begin{definition}[Matrix product vector]\label{def:mpv}
@@ -584,8 +582,8 @@ In \cite[Section~2.3, lines~324--331]{Cirac2016MPDO_arXiv}, this is written $A^{
 
 \begin{proof}\leanok
     \uses{lem:eval_word_gauge}
-    By Lemma~\ref{lem:eval_word_gauge} the map $M\mapsto XMX^{-1}$ sends the words of $A$ to those of $B$. It maps $\MN{D}$
-    onto itself, so if the words of length $L$ of $A$ span $\MN{D}$, those of $B$ do too.
+    By Lemma~\ref{lem:eval_word_gauge} the linear bijection $M\mapsto XMX^{-1}$ of $\MN{D}$ carries the
+    word span of $A$ onto that of $B$.
 \end{proof}
 
 \begin{lemma}[Gauge invariance of normality]

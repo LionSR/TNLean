@@ -38,7 +38,7 @@ Hence the placements commute, and so do those of the parent interaction.
 
 ## References
 
-* [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, equations (3.16)--(3.18),
+* [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, equations (43)--(47),
   lines 543--578, and Appendix B, lines 1305--1307
 -/
 
@@ -82,7 +82,7 @@ private lemma sector_eq_of_composable {x y : BlockEntryIndex dim}
 /-- The virtual projector on two sites: it replaces the bond between two composable pairs by the
 bond vector with coefficients `w`, and keeps the outer indices.
 
-Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578. -/
+Source: arXiv:1606.00608, equations (46)--(47), lines 564--578. -/
 noncomputable def virtualBondProjector (w : (Σ j, Fin (dim j)) → ℝ) :
     Matrix (BlockEntryIndex dim × BlockEntryIndex dim)
       (BlockEntryIndex dim × BlockEntryIndex dim) ℂ := fun p q ↦
@@ -357,7 +357,7 @@ private lemma range_twoSiteBondColumns (h : (j : Fin r) → AppendixBStructuralD
 /-- The projector onto the sum of the two-site ground spaces is the image of the virtual
 projector under two copies of the residual isometry.
 
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
+Source: arXiv:1606.00608, equations (43)--(47), lines 549--578. -/
 theorem coordinateRangeProjector_iSup_groundSpace_two
     (h : (j : Fin r) → AppendixBStructuralData (B j))
     (hV : (residualFamilyPhysicalIsometryMatrix fun j ↦ (h j).U)ᴴ *
@@ -409,7 +409,7 @@ theorem coordinateRangeProjector_iSup_groundSpace_two
 /-- A tensor whose two-site ground space is the sum of the two-site ground spaces of a family with
 a common residual isometry has commuting overlapping two-site parent interactions.
 
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 543--578, and Appendix B, lines
+Source: arXiv:1606.00608, equations (43)--(47), lines 543--578, and Appendix B, lines
 1305--1307. -/
 theorem hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup {D : ℕ}
     {A : MPTensor α (Fin D)} (h : (j : Fin r) → AppendixBStructuralData (B j))
@@ -439,7 +439,7 @@ theorem hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup {D : ℕ}
 
 /-- The parent interaction of one tensor in structural form has commuting overlapping placements.
 
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 543--578, and Appendix B, lines
+Source: arXiv:1606.00608, equations (43)--(47), lines 543--578, and Appendix B, lines
 1305--1307. -/
 theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation {D : ℕ}
     {A : MPTensor α (Fin D)} (h : AppendixBStructuralData A) :

@@ -43,57 +43,37 @@ Lemma~\ref{lem:alvv_five_soft_residuals} \cite{gap:alvv16_soft_regional_residual
     coincident cuts, endpoint cuts and $q=1$ are allowed.
 \end{lemma}
 \begin{proof}\leanok
-    Construct the regional minima and the original ground energy using
-    Lemma~\ref{lem:alvv_single_region_residuals}. Let $Y$ be the sum of
-    the crossing bonds. The same lemma supplies the original-side
-    restricted residual for the hard replacement
+    Lemma~\ref{lem:alvv_single_region_residuals} gives the minima, $E$, the crossing sum $Y$ and the bound of the residual,
+    on the low-energy space of $H$, of the hard replacement
     \begin{align}
         F=\min\{A_1,(e_1+T)I\}+A_0+A_2+Y-\Bigl(\sum_j e_j\Bigr)I.
     \end{align}
-    The regional decomposition and the scalar-shift identity for hard
-    clipping give $H-F=X-\min\{X,T\}$. Also
-    $H-G=X-h_{m,t}(X)$. The companion soft--hard restricted residual
-    comparison, applied to the positive matrix $X$ and the original
-    low-energy space, adds the two stated errors and gives the first bound.
+    As $H-F=X-\min\{X,T\}$ and $H-G=X-h_{m,t}(X)$, the soft--hard comparison for $X\ge0$ adds the
+    second error of the first bound.
 
-    For the second bound write
+    For the second write
     \begin{align}
         B=(A_0-e_0I)+h_{m,t}(X)+(A_2-e_2I),\qquad G=B+Y.
     \end{align}
-    All three terms of $B$ and all crossing bonds are positive.
-    Hence $G\geq0$, while $h_{m,t}(X)\leq X$ gives $G\leq H$.
-    Construct a unit ground vector of $G$. Its positive lower bound
-    together with $G\leq H$, tested on the original ground
-    vector, gives $\mu\leq E\leq2$.
-
-    Disjoint regional supports imply that $B$ commutes with $A_1$.
-    For $\varepsilon_{m,t}(R)=(t/m)(R/t)^m$, the soft function
-    gives the projection order
+    All terms are positive and $h_{m,t}(X)\leq X$, so $0\le G\le H$ and $0\le\mu\leq E\leq2$. As $B$ commutes with
+    $A_1$, for $\varepsilon_{m,t}(R)=(t/m)(R/t)^m$
     \begin{align}
         \bigl(R-\varepsilon_{m,t}(R)\bigr)
         \mathbf1_{[e_1+R,\infty)}(A_1)\leq B.
     \end{align}
-    At $R=U$, the scale and order bounds give
-    $\varepsilon_{m,t}(U)\leq U/2$. Thus the floor
-    $b=U-\varepsilon_{m,t}(U)$ is at least $\eta+8$.
-    By Lemma~\ref{lem:two_cut_crossing_card},
+    As $m\ge2$ and $t\ge U$, $\varepsilon_{m,t}(U)\leq U/2$, so $b=U-\varepsilon_{m,t}(U)\ge\eta+8$, and
+    by Lemma~\ref{lem:two_cut_crossing_card}
     \begin{align}
         b-(\mu+\eta)-2|J|\geq2.
     \end{align}
-    Apply the existing weighted restriction argument at projection
-    threshold $e_1+U$ and floor $b$. The reparametrization
-    $r=e_1+U-b$, $u=b$ separates that threshold from the floor.
-    The boundary forcing comes from the original local bonds.
-    Factoring the hard excess above $e_1+T$ through this
-    weighted map bounds its restriction to $E_G(\mu+\eta)$ by
+    The weighted restriction argument at projection threshold $e_1+U$ and floor $b$ bounds the hard excess above $e_1+T$ on
+    $E_G(\mu+\eta)$ by
     \begin{align}
         \frac{e^{-(T-U)/8-1}}{1/8}
         \frac{2|J|}{b-(\mu+\eta)-2|J|}
-        \leq16e^{-(T-U)/8}.
+        \leq16e^{-(T-U)/8}
     \end{align}
-    Finally, apply the soft--hard residual comparison to the same
-    positive matrix $X$ on this soft low-energy space.
-    The additional error is $\varepsilon_{m,t}(T)$.
+    and the soft--hard comparison adds $\varepsilon_{m,t}(T)$.
 \end{proof}
 
 These bounds correct the soft-truncation

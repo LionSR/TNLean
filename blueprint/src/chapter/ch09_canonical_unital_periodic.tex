@@ -17,15 +17,10 @@
     each peripheral maximal generalized eigenspace has dimension one.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The fixed matrix $\Id$ gives spectral radius one. Together with the
-    faithful adjoint fixed point $\Lambda$ and uniqueness of positive fixed
-    matrices up to scalars, this is the spectral characterization of
-    irreducibility. The peripheral spectrum of an irreducible unital map is cyclic, of order $p$. As in
-    \cite[proof of Theorem~5]{PerezGarcia2007Matrix}, positivity and unitality
-    exclude nontrivial peripheral Jordan blocks, so the irreducible peripheral
-    eigenspaces are one-dimensional.
+\begin{proof}\leanok
+    At spectral radius one, the faithful adjoint fixed point $\Lambda$ and the uniqueness of positive fixed matrices
+    mean irreducibility. So the peripheral spectrum is cyclic with one-dimensional eigenspaces; positivity and
+    unitality exclude Jordan blocks \cite[proof of Theorem~5]{PerezGarcia2007Matrix}.
 \end{proof}
 
 \begin{lemma}[Periodic decomposition from the unital canonical form]
@@ -58,17 +53,15 @@
     vector.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:pgvwc07_unital_canonical_spectrum,lem:kraus_cyclic_shift,thm:pgvwc07_component_sum_and_vanishing}
-    The cyclic decomposition theorem for irreducible finite Kraus maps
-    \cite[``Cyclic decomposition for irreducible finite Kraus maps]{QICLean2026Blueprint}
-    gives orthogonal projections with
-    $\E_A(Q_{u+1})=Q_u$ and sum $\Id$. By cyclicity none is zero. The Kraus shift gives
+    The cyclic decomposition
+    \cite[``Cyclic decomposition for irreducible finite Kraus maps'']{QICLean2026Blueprint} gives orthogonal
+    projections, none zero, with $\E_A(Q_{u+1})=Q_u$, sum $\Id$ and the Kraus shift
     (\ref{eq:pgvwc07_unital_projector_shift}). As $Q_u=Q_uQ_u$,
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A } = \sum_u\,\tn[trace]{ Q_u & A & \cdots & A }
             = \sum_u\,\tn[trace]{ Q_u & A & \cdots & A & Q_{u+N} }, \]
     \end{tnmath}
-    and if $p\nmid N$, then $Q_{u+N}Q_u=0$ and every term vanishes.
+    and $Q_{u+N}Q_u=0$ if $p\nmid N$.
 \end{proof}

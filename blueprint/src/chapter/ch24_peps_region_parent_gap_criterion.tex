@@ -59,16 +59,11 @@ The projector expansion is that of
 \end{lemma}
 
 \begin{proof}\leanok
-    In the expansion of $H^2$, the diagonal terms sum to $H$ since
-    $P_i^2=P_i$, and each disjoint pair consists of commuting orthogonal
-    projections with positive anticommutator. Summing the assumed lower bounds
-    over the remaining unordered pairs, in which each projector occurs
-    at most $m$ times, gives the quadratic-form inequality.
-    If $H\xi=\lambda\xi$ with $\xi\ne0$ and $\lambda\ne0$, the
-    inequality gives $\lambda^2\ge(1-m\varepsilon)\lambda$, and
-    $\lambda>0$ by positivity, hence $\lambda\ge1-m\varepsilon$.
-    The comparison assertion follows from the common kernel and
-    the corresponding lower bound between positive operators.
+    \uses{thm:peps_finite_parent_gap_transfer}
+    In $H^2$ the diagonal terms sum to $H$, and disjoint pairs commute, so their anticommutators are
+    positive. Each projector occurs in at most $m$ overlapping pairs, which gives the inequality. An
+    eigenvalue $\lambda\ne0$ is positive with $\lambda^2\ge(1-m\varepsilon)\lambda$. For $H'$ use
+    Lemma~\ref{thm:peps_finite_parent_gap_transfer}.
 \end{proof}
 
 \begin{corollary}[A gap independent of the volume]%

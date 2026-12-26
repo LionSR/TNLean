@@ -42,11 +42,8 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_bond_network_gauge}
-    In Lemma~\ref{lem:peps_torus_bond_network_gauge} take $P_v=U_x$ and
-    $Q_v=U_{x^{-1}}$ at every site. The absorbed site tensor is unchanged
-    by invariance. Each closure matrix $U_g$ or $U_h$ becomes
-    $U_{xgx^{-1}}$ or $U_{xhx^{-1}}$, and each identity bond remains the
-    identity in (\ref{eq:peps_torus_closure_coeff}):
+    In Lemma~\ref{lem:peps_torus_bond_network_gauge} take $P_v=U_x$ and $Q_v=U_{x^{-1}}$. Sites and identity
+    bonds stay, and
     \begin{tnmath}
         \[ \tn{ U_x & U_g & U_{x^{-1}} } = \tn{ U_{xgx^{-1}} }\,. \]
     \end{tnmath}
@@ -87,16 +84,8 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 
 \begin{proof}\leanok
     \uses{lem:peps_torus_bond_network_gauge}
-    Choose coordinate representatives between zero and the corresponding
-    circumference minus one. To move the horizontal seam, use the vertex
-    change of basis $U_{h^{-1}}$ on columns preceding $c$ and the identity
-    elsewhere. The adjacent changes cancel on all ordinary bonds, remove
-    the old seam at zero, and insert $U_h$ at the new seam. They commute
-    with every $U_g$ on the transverse seam. Similarly, use $U_g$ on rows
-    preceding $r$ to move the vertical seam, with the inverse convention
-    required by its orientation. Local invariance removes every absorbed
-    change of basis. The network gauge identity therefore preserves each
-    physical coefficient.
+    The sites absorb the change of basis $U_{h^{-1}}$ on the columns $0\le x<c$. It moves the seam of the $U_h$ from $0$ to $c$
+    and commutes with the $U_g$ of the other. Similarly $U_g$ on the rows before $r$ moves that seam, whose orientation is inverse.
 \end{proof}
 
 \begin{definition}[Regular coordinates of a torus site]%
@@ -175,9 +164,8 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding both contractions, interchanging the finite sums, and summing each
-    physical index independently yields the product formula, while a permutation matrix has entry one
-    exactly when its row is the image of its column.
+    Expand both contractions and sum each physical index. A permutation matrix is one exactly where the row is
+    the image of the column.
 \end{proof}
 
 \begin{lemma}[Counting compatible regular bonds]%
@@ -232,10 +220,8 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The nonseam horizontal and vertical bonds identify all translations
-    in a rectangular fundamental domain. The two seams give the equations
-    (\ref{eq:peps_closure_seam_intertwining}). For a circumference of one the corresponding seam is
-    already a loop at each site, imposing the same equation.
+    The nonseam bonds identify all translations of a fundamental rectangle; the seams give
+    (\ref{eq:peps_closure_seam_intertwining}), also when a seam is a loop at each site.
 \end{proof}
 
 \begin{lemma}[Overlap of regular isometric torus closures]%
@@ -258,12 +244,9 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_regular_site_gram}
-    Expanding the overlap into local Gram kernels expresses their product as the
-    sum over vertex translations with prefactor
-    $(\prod_v c_v)|G|^{-N}$. For a compatible translation, the two bond
-    families contribute $|G|^{2N}$, leaving the stated prefactor. By
-    Lemma~\ref{thm:peps_torus_closure_compatibility}, the remaining sum
-    counts the simultaneous intertwiners.
+    The local Gram kernels give a sum over vertex translations with prefactor $(\prod_v c_v)|G|^{-N}$, and the two
+    bond families $|G|^{2N}$ for a compatible one. Count these by
+    Lemma~\ref{thm:peps_torus_closure_compatibility}.
 \end{proof}
 
 \begin{lemma}[Independent simultaneous-conjugacy operator sums]%
@@ -317,20 +300,10 @@ The closure vectors are those of Definition~\ref{def:peps_torus_g_closure}.
 
 \begin{proof}\leanok
     \uses{def:peps_pair_conjugacy}
-    Replacing $(g,h)$ by $(ygy^{-1},yhy^{-1})$ in
-    (\ref{eq:peps_pair_operator_sum}) and substituting $x\mapsto xy$
-    leaves the sum unchanged. By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint},
-    each factor of (\ref{eq:peps_pair_operator_dual}) evaluates to a
-    Kronecker delta on a representation operator, giving
-    (\ref{eq:peps_pair_operator_count}). Its value is zero on distinct
-    classes, while (\ref{eq:peps_pair_operator_diagonal}) is nonzero
-    because the common centralizer contains the identity. Applying
-    $\Phi_{g,h}$ to a finite relation $\sum_C\lambda_C\Omega_C=0$
-    therefore gives $\lambda_C|Z_G(g)\cap Z_G(h)|=0$ for the class of
-    $(g,h)$, and hence every coefficient vanishes. Finally, the canonical
-    isomorphism
-    $\operatorname{End}(E)\otimes\operatorname{End}(E)
-        \cong\operatorname{End}(E\otimes E)$, followed by passage to the
-    tensor-product coordinate basis, takes simple tensors to Kronecker
-    matrices and preserves linear independence.
+    $x\mapsto xy$ in (\ref{eq:peps_pair_operator_sum}) gives invariance under conjugation. By trace duality
+    \cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint} the factors of
+    (\ref{eq:peps_pair_operator_dual}) are Kronecker deltas on representation operators, which is
+    (\ref{eq:peps_pair_operator_count}): zero on other classes, and positive on the own class. So $\Phi_{g,h}$
+    detects every coefficient of a relation $\sum_C\lambda_C\Omega_C=0$. For matrices use
+    $\operatorname{End}(E)\otimes\operatorname{End}(E)\cong\operatorname{End}(E\otimes E)$.
 \end{proof}

@@ -20,12 +20,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_integer_exterior_collar_paths,thm:peps_torus_region_boundary_lift,thm:peps_torus_exterior_path_approximation}
-    Lifting the two exterior crossing endpoints places them in the
-    integer band, with deck-coordinate difference equal to the
-    crossing numbers of the interior route. A safe graph walk gives
-    a continuous collar path between them, and projection exclusion together with
-    lattice-path approximation gives a native complementary walk with
-    that same deck-coordinate difference.
+    The lifts of the two exterior crossing endpoints lie in the integer band; their deck coordinates differ by the crossing
+    numbers of the interior route. A safe graph walk joins them in the collar, which projects outside the region;
+    lattice-path approximation keeps the deck-coordinate difference.
 \end{proof}
 
 \begin{lemma}[Avoiding a simply connected region with prescribed winding]%
@@ -45,14 +42,9 @@
     \uses{thm:peps_torus_complement_path_replacement,
         thm:peps_integer_boundary_contour_connected,
         thm:peps_torus_integer_cell_lift}
-    Induct on the length of $p$. An exterior first edge is retained and
-    the remaining walk is treated inductively. If the first edge enters
-    $R$, split at the first subsequent exit. The finite interior segment
-    has a complementary detour with the same winding, by the integer-cell
-    lift, connected exterior collar, and exterior replacement lemma.
-    Apply the induction hypothesis to the shorter remaining walk and
-    concatenate. Additivity of winding gives
-    (\ref{eq:peps_walk_avoidance_winding}).
+    Induct on the length of $p$, keeping an exterior first edge. If the first edge enters $R$, split at the first exit; by the
+    integer-cell lift, the connected exterior collar, and Lemma~\ref{thm:peps_torus_complement_path_replacement} the interior
+    segment has a detour with the same winding. Winding is additive.
 \end{proof}
 
 \begin{definition}[Native dual path as a graph walk]%
@@ -75,15 +67,13 @@
 \begin{proof}\leanok
     \uses{lem:peps_simply_connected_walk_avoidance,
         def:peps_dual_path_graph_walk}
-    Encode $p$ as a graph walk and use the complementary detour. Every
-    native graph edge has a corresponding direction label, so decode
-    the detour as $q$. For either path $r:a\to b$,
+    Let $q$ be the dual path of the complementary detour of the graph walk $p$
+    (Lemma~\ref{lem:peps_simply_connected_walk_avoidance}). For $r:a\to b$,
     \begin{align*}
         d(r)=\bigl(\bar b_1-\bar a_1+w\,\operatorname{wind}_1(r),
         \bar b_2-\bar a_2+h\,\operatorname{wind}_2(r)\bigr),
     \end{align*}
-    where $\bar a_i,\bar b_i$ are the representatives in $[0,w)$ or $[0,h)$.
-    Equal seam crossing numbers therefore give $d(q)=d(p)$.
+    with representatives $\bar a_i,\bar b_i$ in $[0,w)$ or $[0,h)$, so $d(q)=d(p)$.
 \end{proof}
 
 \begin{definition}[Dual plaquettes incident to a physical region]%
@@ -111,10 +101,8 @@
 \begin{proof}\leanok
     \uses{lem:peps_simply_connected_dual_avoidance,
         def:peps_physical_forbidden_dual_plaquettes}
-    Apply the preceding detour lemma to $B(R)$.
-    All four physical corners of every visited plaquette lie outside $R$.
-    Each step crosses a bond between two corners of one of its endpoint
-    plaquettes, hence no bond incident to $R$.
+    Apply Lemma~\ref{lem:peps_simply_connected_dual_avoidance} to $B(R)$: the four corners of every visited plaquette lie
+    outside $R$, and each step crosses a bond between two of them.
 \end{proof}
 
 \begin{lemma}[Identity insertions on incident physical bonds]%
