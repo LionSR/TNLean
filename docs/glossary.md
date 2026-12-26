@@ -3545,6 +3545,27 @@ involve no boundary.
   the anomalous examples (CZX, $\mathbb Z_3$, $\mathbb Z_2\times\mathbb Z_2$)
   satisfy only the reduction with a nilpotent remainder, never this predicate.
 
+### `MPOTensor.IsMPOFusionUpToQCA`
+
+- **Declaration:** `MPOTensor.IsMPOFusionUpToQCA O N e dual U V : Prop`, a
+  structure with fields `isFusionRing`, `isAdmissible`, `isMPUPos_channel`,
+  `isMPUPos_adjoint`, `mpo_unit`, `mpo_mul_mpo` and `conjTranspose_mpo`.
+- **Defined in:** `TNLean/MPS/Symmetry/MPOSymmetry/Integrality/QCAFusion.lean`.
+- **Meaning:** at every length $L\geq1$ the periodic operators satisfy
+  $O_aO_b=\sum_c\sum_{j\leq N_{ab}^c}U_{ab}^c(j)\,O_c$,
+  $O_a^\dagger=V_a\,O_{a^*}$ and $O_e=\mathbf 1$ for a fusion ring $N$ and
+  matrix product unitaries $U_{ab}^c(j)$, $V_a$.
+- **Source:** the fusion rule up to quantum cellular automata of
+  arXiv:2602.12053, Section 2; see
+  `docs/paper-gaps/inamura26_automata_scope.tex`.
+- **Sanctioned bridges:** `MPOTensor.IsMPOFusionUpToQCA.of_mul_right` for automata
+  to the right of $O_c$; `MPOTensor.IsMPOFusionUpToTranslation.exists_isMPOFusionUpToQCA`
+  for lattice translations; `MPOTensor.IsMPOFusionUpToQCA.index_mul` for the index
+  and `MPOTensor.IsMPOFusionUpToQCA.sq_perronFrobeniusDim_eq` for the dimensions.
+- **Caveat:** $O_e=\mathbf 1$ on tensor product sites is essential. The Ising and
+  Fibonacci operators whose unit label is a projector satisfy
+  `MPOTensor.IsMPOFusionAlgebra` and not this predicate.
+
 ### `MPOTensor.IsFusionRing`
 
 - **Declaration:** `MPOTensor.IsFusionRing (N : ι → ι → ι → ℕ) (e : ι)

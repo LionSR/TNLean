@@ -273,12 +273,13 @@ notes, are in the QICLean repository and are published at
 - [`gs24_truncation_detector_endpoint_dependence`](gs24_truncation_detector_endpoint_dependence.tex) (false source, resolved): The Truncated-Symmetry Detector Depends on the Endpoints
 - [`gs24_unbroken_subgroup_stabilizer`](gs24_unbroken_subgroup_stabilizer.tex) (false source, resolved): The Unbroken Subgroup Is the Stabilizer of a Block
 
-## Matrix product operator algebras and symmetries: arXiv:1511.08090, arXiv:2204.05940, arXiv:2509.03600, arXiv:2504.16985
+## Matrix product operator algebras and symmetries: arXiv:1511.08090, arXiv:2204.05940, arXiv:2509.03600, arXiv:2504.16985, arXiv:2602.12053
 
 - [`bmwshv17_fibonacci_block_entries_provenance`](bmwshv17_fibonacci_block_entries_provenance.tex) (local correction, resolved): Fibonacci String-Net: Entries of the Two Operator Blocks
 - [`bmwshv17_fibonacci_projector_positive_length`](bmwshv17_fibonacci_projector_positive_length.tex) (local correction, resolved): Fibonacci String-Net: the Projector Identity at Positive Length
 - [`bmwshv17_ising_boundary_tensor_normalization`](bmwshv17_ising_boundary_tensor_normalization.tex) (local correction, resolved): Ising String-Net Operators: the Normalization of the $\sigma$ Tensor
 - [`bmwshv17_joint_block_left_inverse`](bmwshv17_joint_block_left_inverse.tex) (false source, resolved): Simultaneous Left Inverse of Injective Operator Blocks
+- [`inamura26_automata_scope`](inamura26_automata_scope.tex) (scope restriction, open): Weak Integrality for Matrix Product Symmetries and Matrix Product Automata
 - [`lmsvkl25_czy_associator`](lmsvkl25_czy_associator.tex) (false source, resolved): CZY fusion: associativity on the physical image
 - [`mrgscp22_pre_bialgebra_counit_scope`](mrgscp22_pre_bialgebra_counit_scope.tex) (scope restriction, resolved): Pre-Bialgebras of Matrix Product Operator Algebras: Existence of the Counit of the Fusion Coproduct
 - [`sun25_mpdo_symmetry_boundary_scope`](sun25_mpdo_symmetry_boundary_scope.tex) (scope restriction, resolved): Strong and Weak Symmetries of Matrix Product Density Operators: Arbitrary Commuting Boundaries
