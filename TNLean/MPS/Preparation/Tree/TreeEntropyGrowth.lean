@@ -21,8 +21,8 @@ interval in a tree tensor network can grow with the logarithm of its length, and
 The virtual index is a pair of bits. A vertex passes the first bit to the first bit of the left
 descendant, the second bit to the first bit of the right descendant, and puts the two remaining
 bits in a maximally entangled state. So the vertex entangles the second and the fourth quarter of
-its sites. The cut lies near two thirds of the tree, and alternately near one third and two thirds of
-the subtrees that contain it, so it separates such a pair at every depth.
+its sites. The cut lies near two thirds of the tree, and alternately near one third and two thirds
+of the subtrees that contain it, so it separates such a pair at every depth.
 
 ## References
 
