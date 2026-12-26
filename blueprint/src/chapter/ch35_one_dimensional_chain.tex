@@ -1345,8 +1345,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     \uses{thm:chain_window_cut_budget,thm:chain_family_budget_discount,thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
     Drop the zero terms. At most $2R$ others cross an interval, and Lemma~\ref{thm:chain_window_cut_budget}
     bounds its cut budget by $B_{\mathrm{win}}$. With
-    $m=\lceil\max\{4,\min\{64Rq^{2(R+1)},128\,e\,R\ell_R^2\}\vartheta,
-    128\sqrt{(1+\vartheta)B_{\mathrm{win}}}\}\rceil$, Lemmas~\ref{thm:chain_family_budget_discount}
+    \[
+        m=\bigl\lceil\max\bigl\{4,\ \min\{64Rq^{2(R+1)},128\,e\,R\ell_R^2\}\vartheta,\
+        128\sqrt{(1+\vartheta)B_{\mathrm{win}}}\bigr\}\bigr\rceil,
+    \]
+    Lemmas~\ref{thm:chain_family_budget_discount}
     and~\ref{thm:chain_interval_enlargement_size} give, as for Theorem~\ref{thm:chain_area_law},
     \begin{align}
         S(X)
