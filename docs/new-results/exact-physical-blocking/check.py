@@ -107,9 +107,23 @@ def example():
     print("Each joint support is exactly the W line to numerical tolerance.")
 
 
+def xor_test():
+    """Exact integer weights, p=1/3. Independence would force a zero determinant."""
+    for n in range(3, 12):
+        counts = {}
+        for bits in product(range(2), repeat=n+1):
+            y = tuple(a ^ b for a, b in zip(bits, bits[1:]))
+            table = counts.setdefault(y[1:-1], [0]*4)
+            table[2*y[0]+y[-1]] += 2**bits.count(0)
+        assert len(counts) == 2**(n-2)
+        assert all(a*d != b*c for a, b, c, d in counts.values())
+    print("XOR example: every conditioned table has nonzero determinant for n=3,...,11.")
+
+
 if __name__ == "__main__":
     sizes = list(product(range(8, 25, 2), range(4, 9)))
     for size in sizes:
         geometry(*size)
     print(f"Geometry: all {len(sizes)} periodic grids passed.")
     example()
+    xor_test()
