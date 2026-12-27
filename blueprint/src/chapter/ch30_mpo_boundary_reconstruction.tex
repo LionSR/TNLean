@@ -841,6 +841,8 @@ ask when the auxiliary matrices themselves are recovered.
         R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
     \end{align*}
     With $E$ in violet the first equation reads
+    % At T, k and j are the physical output and input, c and b the row and column of the bond: (T_{kj})_{cb}.
+    % Contracted: k, c and the wire of E between V and R. Open: a, b, i, j and both ends of E.
     \begin{tnmath}
         \[ \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ a : above \wire (0,0), (0,.8) \\ b : below \wire (0,0), (0,-1.6) \\ i : above \wire (1,0), (1,.8) \\ j : below \wire (1,0), (1,-1.6) \\ R : node, circle, yellow \at (0,0) \\ V : node, circle, blue \at (1,0) }
             = \graph[gap=1.3]{ \wire (-.7,0), (1.7,0) : violet \\ i : above \wire (0,0), (0,.8) \\ a : above \wire (1,0), (1,.8) \\ k : left \wire (0,0), (.5,-.8) \\ c : right \wire (1,0), (.5,-.8) \\ b : left \wire (.5,-.8), (0,-1.6) \\ j : right \wire (.5,-.8), (1,-1.6) \\ V : node, circle, blue \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ T : node, circle, orange \at (.5,-.8) }\,. \]
@@ -943,6 +945,8 @@ ask when the auxiliary matrices themselves are recovered.
     $H(r)=1$, and $H(V_{ij}x)=H(x)v_{ij}$ by induction on
     the stack height: the exchange equation moves $V$ to the left end, where
     $\ell V_{ij}=\delta_{ij}\ell$, and leaves the stack $v_{ij}$. For two layers
+    % At each T the line of V is physical, from i down to j; the line of R is the bond of that layer, its row at R.
+    % Open: i, j and the two ends of each line of R. The wire of E is closed by \ell and x.
     \begin{tnmath}
         \[ \graph[gap=1.2]{ \wire (0,0), (4,0) : violet \\ \wire (1,.7), (1,-2) \\ \wire (2,.7), (2,-2) \\ i : above \wire (3,0), (3,.7) \\ j : below \wire (3,0), (3,-2) \\ \ell : node, circle, violet \at (0,0) \\ R : node, circle, yellow \at (1,0) \\ R : node, circle, yellow \at (2,0) \\ V : node, circle, blue \at (3,0) \\ x : node, circle, green \at (4,0) }
             = \graph[gap=1.2]{ \wire (0,0), (4,0) : violet \\ i : above \wire (1,0), (1,.7) \\ \wire (2,0), (2,.7) \\ \wire (3,0), (3,.7) \\ \wire (1,0), (1.6,-.6), (2.4,-1.4) \\ j : right \wire (2.4,-1.4), (3,-2) \\ \wire (2,0), (1.6,-.6), (.8,-2) \\ \wire (3,0), (2.4,-1.4), (2.1,-2) \\ \ell : node, circle, violet \at (0,0) \\ V : node, circle, blue \at (1,0) \\ R : node, circle, yellow \at (2,0) \\ R : node, circle, yellow \at (3,0) \\ x : node, circle, green \at (4,0) \\ T : node, circle, orange \at (1.6,-.6) \\ T : node, circle, orange \at (2.4,-1.4) }\,. \]
