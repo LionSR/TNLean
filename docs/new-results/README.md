@@ -1,5 +1,27 @@
 # New results
 
+## Physical refinement in two dimensions
+
+[Exact physical blocking and chirality](exact-physical-blocking/README.md)
+proposes a commuting-parent theorem for uniformly gapped, translation-invariant
+frustration-free codes with exact disjoint-block refinement. The old spins and
+a fixed, possibly entangled auxiliary vector are encoded by one isometry per
+block. This allows degenerate codes and requires no inverse for the PEPS tensor.
+[Overlapping refinement circuits](exact-physical-blocking/filtered.md) give
+a separate gapped path result for normal and filtered PEPS.
+[Charge-conserving refinement](exact-physical-blocking/Hall.md) concerns
+the trace curvature of the actual flux family.
+
+The Lean entries prove strict separation for graph circuits, the algebra of
+compressed rectangle checks, a local lemma on the ground space, and the filtered
+strip gap estimate. The entropy limit and geometric arguments are in the notes.
+With NumPy installed, run the two finite checks from the repository root.
+
+```bash
+python3 docs/new-results/exact-physical-blocking/check.py
+python3 docs/new-results/exact-physical-blocking/diagnostics.py
+```
+
 ## Exact MPDO fixed points
 
 [Commuting Gibbs weights for exact MPDO fixed points](exact-mpdo-rfp-markov-gibbs.tex)

@@ -3578,6 +3578,7 @@ public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalDependence
 public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalPreparation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalSchedule
 public import TNLean.PEPS.ParentHamiltonian.Filtered.NonCommuting
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ObliqueChain
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionPreparation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStates
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStep
@@ -3585,6 +3586,8 @@ public import TNLean.PEPS.ParentHamiltonian.Filtered.Schedule
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath
+public import TNLean.PEPS.ParentHamiltonian.Filtered.StripGap
+public import TNLean.PEPS.ParentHamiltonian.Filtered.StripParent
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveMPSParentHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveStripParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
@@ -3593,8 +3596,11 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProject
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
 public import TNLean.PEPS.ParentHamiltonian.Gap.DiagonalFluctuations
+public import TNLean.PEPS.ParentHamiltonian.Gap.ExactRefinement
 public import TNLean.PEPS.ParentHamiltonian.Gap.GraphSweeps
 public import TNLean.PEPS.ParentHamiltonian.Gap.IsometricNeighborhoodGap
+public import TNLean.PEPS.ParentHamiltonian.Gap.LocalExclusion
+public import TNLean.PEPS.ParentHamiltonian.Gap.RectangularSupports
 public import TNLean.PEPS.ParentHamiltonian.Gap.SweepMoments
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
 public import TNLean.PEPS.ParentHamiltonian.GibbsPurification

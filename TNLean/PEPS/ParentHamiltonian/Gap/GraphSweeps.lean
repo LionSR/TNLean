@@ -116,23 +116,25 @@ private theorem sweep_eq_retained (hf : ∀ i, f i ∈ supportedOperators X (T i
       exact ih (mul_mem (supportedOperators_mono Finset.subset_union_left (hf i))
         (supportedOperators_mono Finset.subset_union_right hB))
 
-private theorem sweep_moment (hf : ∀ i, f i ∈ supportedOperators X (T i))
-    (hs : ∀ i, (f i)ᴴ = f i) (hΩ : ∀ i, f i *ᵥ Ω.ofLp = Ω.ofLp) (l : List κ)
+private theorem sweep_moment {Φ : EuclideanSpace ℂ (Config X)}
+    (hf : ∀ i, f i ∈ supportedOperators X (T i))
+    (hs : ∀ i, (f i)ᴴ = f i) (hΩ : ∀ i, f i *ᵥ Ω.ofLp = Ω.ofLp)
+    (hΦ : ∀ i, f i *ᵥ Φ.ofLp = Φ.ofLp) (l : List κ)
     {A B : Matrix (Config X) (Config X) ℂ} {U W : Finset V}
     (hA : A ∈ supportedOperators X U) (hB : B ∈ supportedOperators X W)
     (hd : Disjoint (retainedSet T W l) U) :
-    ⟪clm A Ω, clm (sweepProd f l) (clm B Ω)⟫_ℂ = ⟪clm A Ω, clm B Ω⟫_ℂ := by
+    ⟪clm A Φ, clm (sweepProd f l) (clm B Ω)⟫_ℂ = ⟪clm A Φ, clm B Ω⟫_ℂ := by
   let L := retainedProd f T W l
   have he : clm (sweepProd f l) (clm B Ω) = clm L (clm B Ω) :=
     congrArg (WithLp.toLp 2) (sweep_eq_retained hf hΩ l hB)
   have hc : Commute Lᴴ A :=
     commute_of_mem_supportedOperators_of_disjoint
       (star_mem (retainedProd_mem_supportedOperators hf W l)) hA hd
-  have hl : clm Lᴴ Ω = Ω := congrArg (WithLp.toLp 2)
-    (conjTranspose_retainedProd_mulVec_eq_self (T := T) (f := f) (Ω := Ω.ofLp)
-      (fun i ↦ by rw [hs, hΩ]) W l)
-  have hm : clm Lᴴ (clm A Ω) = clm A Ω := by
-    change (clm Lᴴ * clm A) Ω = _
+  have hl : clm Lᴴ Φ = Φ := congrArg (WithLp.toLp 2)
+    (conjTranspose_retainedProd_mulVec_eq_self (T := T) (f := f) (Ω := Φ.ofLp)
+      (fun i ↦ by rw [hs, hΦ]) W l)
+  have hm : clm Lᴴ (clm A Φ) = clm A Φ := by
+    change (clm Lᴴ * clm A) Φ = _
     rw [(hc.map clm).eq]
     exact congrArg (clm A) hl
   rw [he, ← conjTranspose_conjTranspose L, ← inner_toEuclideanCLM_left, hm]
@@ -165,10 +167,11 @@ variable [Fintype κ] [DecidableEq κ] {γ : ℝ}
 open scoped Classical in
 private theorem sweep_contraction (hp : ∀ i, IsStarProjection (P i))
     (hs : ∀ i, P i ∈ supportedOperators X (T i))
-    (hΩ : ∀ i, P i *ᵥ Ω.ofLp = 0) (hg : ∀ i, (overlapGraph T).degree i ≤ g)
-    (hgap : ∀ x, ⟪Ω, x⟫_ℂ = 0 → γ * ‖x‖ ^ 2 ≤ (⟪x, clm (∑ i, P i) x⟫_ℂ).re)
+    (hg : ∀ i, (overlapGraph T).degree i ≤ g)
     (l : List κ) (hl : l.Nodup) (hall : ∀ i, i ∈ l)
-    (x : EuclideanSpace ℂ (Config X)) (hx : ⟪Ω, x⟫_ℂ = 0) :
+    (x : EuclideanSpace ℂ (Config X))
+    (hgap : let y := clm (sweepProd (fun i ↦ 1 - P i) l) x
+            γ * ‖y‖ ^ 2 ≤ (⟪y, clm (∑ i, P i) y⟫_ℂ).re) :
     (((g : ℝ) + 1) ^ 2 + γ) * ‖clm (sweepProd (fun i ↦ 1 - P i) l) x‖ ^ 2 ≤
       ((g : ℝ) + 1) ^ 2 * ‖x‖ ^ 2 := by
   let Q := wordProjections P l
@@ -193,21 +196,32 @@ private theorem sweep_contraction (hp : ∀ i, IsStarProjection (P i))
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj',
         List.getElem?_eq_getElem hk', Option.getD_some] at hjk
       exact hl.getElem_inj_iff.mp hjk
-  rw [toEuclideanCLM_sweepProd]
-  refine ContinuousLinearMap.norm_sq_complementProd_le_of_gap (Ω := Ω) ?_ ?_ hd ?_ hx
-  · intro i hi
-    rw [hQ i hi]
-    exact (hp _).map clm
-  · intro i hi
-    rw [hQ i hi]
-    change WithLp.toLp 2 (P l[i] *ᵥ Ω.ofLp) = 0
-    rw [hΩ]
-    rfl
-  · have hsum : ∑ i ∈ Finset.range l.length, Q i = clm (∑ i, P i) := by
-      rw [map_sum]
-      exact sum_range_option_elim _ hl hall
-    rw [hsum]
-    exact hgap
+  have hstar : ∀ i, IsStarProjection (Q i) := by
+    intro i
+    by_cases hi : i < l.length
+    · rw [hQ i hi]
+      exact (hp _).map clm
+    · simp [Q, wordProjections, List.getElem?_eq_none (by omega : l.length ≤ i),
+        IsStarProjection.zero]
+  have hsum : ∑ i ∈ Finset.range l.length, Q i = clm (∑ i, P i) := by
+    rw [map_sum]
+    exact sum_range_option_elim _ hl hall
+  have hbound := ContinuousLinearMap.re_inner_sum_complementProd_le hstar
+    (m := l.length) (g := g + 1) (fun i hi ↦ (hd i hi).trans (Nat.le_succ g)) x
+  rw [hsum, Nat.cast_add, Nat.cast_one] at hbound
+  dsimp only at hgap
+  rw [toEuclideanCLM_sweepProd] at hgap ⊢
+  have h := hgap.trans hbound
+  linarith only [h]
+
+omit [Fintype κ] [DecidableEq κ] in
+private theorem sweep_inner (hs : ∀ i, (f i)ᴴ = f i)
+    (hΩ : ∀ i, f i *ᵥ Ω.ofLp = Ω.ofLp) (l : List κ) (z : EuclideanSpace ℂ (Config X)) :
+    ⟪Ω, clm (sweepProd f l) z⟫_ℂ = ⟪Ω, z⟫_ℂ := by
+  have h : clm (sweepProd f l)ᴴ Ω = Ω := by
+    rw [sweep_adjoint hs]
+    exact congrArg (WithLp.toLp 2) (sweep_fixed hΩ _)
+  rw [← conjTranspose_conjTranspose (sweepProd f l), ← inner_toEuclideanCLM_left, h]
 
 /-- Inverse-square gap bound from two separated perturbations of a common zero
 vector of local projectors. The number `g` bounds the degree of the overlap graph,
@@ -236,13 +250,77 @@ theorem gap_mul_sq_inner_le_of_separated
   · exact congrArg (WithLp.toLp 2) (sweep_fixed hfix _)
   · intro a ha
     rw [← map_pow, ← sweepProd_flatten_replicate]
-    apply sweep_moment hf hfs hfix _ hA hB
+    apply sweep_moment hf hfs hfix hfix _ hA hB
     exact Finset.disjoint_left.mpr fun _ hx hu ↦ hd.symm.notMem_graphNeighborhood hu
       (graphNeighborhood_mono G W (Nat.mul_le_mul_left _ ha.le) (hprop a W hx))
   · intro x hx
     rw [sweepProd_append, map_mul]
-    refine le_trans ?_ (sweep_contraction hp hs hΩ hg hgap l hl hall x hx)
+    refine le_trans ?_ (sweep_contraction hp hs hg l hl hall x
+      (hgap _ ((sweep_inner hfs hfix l x).trans hx)))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _)
       (sweep_norm hfp l.reverse (clm (sweepProd F l) x)) 2) (add_nonneg (sq_nonneg _) hγ)
+
+/-- Exponential suppression of the excited-space matrix element for a possibly degenerate
+frustration-free ground space. Both vectors and both supports can be arbitrary. In particular
+the bound has no factor growing with the circumference of a strip. -/
+theorem norm_inner_excited_le_of_separated
+    (hp : ∀ i, IsStarProjection (P i)) (hs : ∀ i, P i ∈ supportedOperators X (T i))
+    {Q : EuclideanSpace ℂ (Config X) →L[ℂ] EuclideanSpace ℂ (Config X)}
+    (hQ : IsStarProjection Q) (hz : ∀ i x, P i *ᵥ (Q x).ofLp = 0)
+    (hg : ∀ i, (overlapGraph T).degree i ≤ g)
+    (hR : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, G.edist x y ≤ R) (hγ : 0 ≤ γ)
+    (hgap : ∀ x, Q x = 0 → γ * ‖x‖ ^ 2 ≤ (⟪x, clm (∑ i, P i) x⟫_ℂ).re)
+    {A B : Matrix (Config X) (Config X) ℂ} {U W : Finset V} {m : ℕ}
+    (hA : A ∈ supportedOperators X U) (hB : B ∈ supportedOperators X W)
+    (hd : IsGraphSeparated G U W (2 * R * (g + 1) * m))
+    (x y : EuclideanSpace ℂ (Config X)) :
+    ‖⟪clm A (Q x), (1 - Q) (clm B (Q y))⟫_ℂ‖ ≤ ‖clm A (Q x)‖ *
+      ((√(1 + γ / ((g : ℝ) + 1) ^ 2))⁻¹ ^ m * ‖(1 - Q) (clm B (Q y))‖) := by
+  obtain ⟨l, hl, hall, hprop⟩ := exists_sweep_word hR hg
+  let F := fun i ↦ 1 - P i
+  have hf : ∀ i, F i ∈ supportedOperators X (T i) := fun i ↦ sub_mem (one_mem _) (hs i)
+  have hfp : ∀ i, IsStarProjection (F i) := fun i ↦ (hp i).one_sub
+  have hfs : ∀ i, (F i)ᴴ = F i := fun i ↦ (hfp i).isSelfAdjoint
+  have hfix : ∀ z i, F i *ᵥ (Q z).ofLp = (Q z).ofLp := fun z i ↦ by
+    rw [show F i = 1 - P i from rfl, sub_mulVec, one_mulVec, hz, sub_zero]
+  have hker : ∀ k z, Q z = 0 → Q (clm (sweepProd F k) z) = 0 := by
+    intro k z h
+    refine ext_inner_left ℂ fun w ↦ ?_
+    rw [← ContinuousLinearMap.IsStarProjection.inner_apply_left hQ, sweep_inner hfs (hfix w),
+      ContinuousLinearMap.IsStarProjection.inner_apply_left hQ, h]
+  let D := clm (sweepProd F (l ++ l.reverse))
+  have hstep : ∀ z, Q z = 0 →
+      (((g : ℝ) + 1) ^ 2 + γ) * ‖D z‖ ^ 2 ≤ ((g : ℝ) + 1) ^ 2 * ‖z‖ ^ 2 := by
+    intro z h
+    unfold D
+    rw [sweepProd_append, map_mul]
+    refine le_trans ?_ (sweep_contraction hp hs hg l hl hall z (hgap _ (hker l z h)))
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _)
+      (sweep_norm hfp l.reverse (clm (sweepProd F l) z)) 2) (add_nonneg (sq_nonneg _) hγ)
+  let v := clm B (Q y)
+  have hw : Q ((1 - Q) v) = 0 := by
+    change Q (v - Q v) = 0
+    rw [map_sub, ContinuousLinearMap.IsStarProjection.apply_apply_self hQ, sub_self]
+  have hpow := ContinuousLinearMap.norm_pow_le_of_one_step_gap (D := D)
+    (Q := fun z ↦ Q z = 0) hγ (hker (l ++ l.reverse)) hstep m hw
+  have hm : ⟪clm A (Q x), (D ^ m) v⟫_ℂ = ⟪clm A (Q x), v⟫_ℂ := by
+    unfold D
+    rw [← map_pow, ← sweepProd_flatten_replicate]
+    apply sweep_moment hf hfs (hfix y) (hfix x) _ hA hB
+    exact Finset.disjoint_left.mpr fun _ hx hu ↦ hd.symm.notMem_graphNeighborhood hu (hprop m W hx)
+  have hQpow : ∀ n : ℕ, (D ^ n) (Q v) = Q v := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ']
+      change D ((D ^ n) (Q v)) = _
+      rw [ih]
+      exact congrArg (WithLp.toLp 2) (sweep_fixed (hfix v) _)
+  have hval : ⟪clm A (Q x), (D ^ m) ((1 - Q) v)⟫_ℂ = ⟪clm A (Q x), (1 - Q) v⟫_ℂ := by
+    change ⟪clm A (Q x), (D ^ m) (v - Q v)⟫_ℂ = ⟪clm A (Q x), v - Q v⟫_ℂ
+    rw [map_sub, hQpow, inner_sub_right, inner_sub_right, hm]
+  rw [← hval]
+  exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left hpow (norm_nonneg _))
 
 end TNLean.PEPS
