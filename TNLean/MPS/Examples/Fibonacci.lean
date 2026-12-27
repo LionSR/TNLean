@@ -26,6 +26,7 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
 public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Examples.Fibonacci.PairStackBlocking
 public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 
 /-!
@@ -44,6 +45,10 @@ among indecomposable families, the printed uniqueness claim omitting this hypoth
 commutes with the golden chain of Feiguin et al. (arXiv:cond-mat/0612341, lines 136–175), and
 the diagonal Fibonacci boundary tensor of CPSV16 (arXiv:1606.00608, Appendix D, lines 2116–2176)
 has a periodic rank that is not geometric in the length.
+
+On the full alphabet of plaquette and edge pairs, `PairStackBlocking` computes the
+optimal dimensions for arbitrary open boundaries. From three layers onwards the fixed
+right input has twice the dimension of the path space used on the left.
 
 ## General theorems instantiated
 

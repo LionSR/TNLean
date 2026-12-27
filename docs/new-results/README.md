@@ -172,6 +172,16 @@ on one site, even with multiplicities. Under the periodic fusion-ring
 hypotheses above, one common finite blocking works for regular
 representatives of all corrected channels.
 
+## Open boundaries and stacking
+
+[What a periodic trace forgets about stacking](open-boundaries-and-stacking.md)
+gives a scalar test excluding every finite stacking quotient for a Jordan
+extension. For Fibonacci stacks on plaquette and edge pairs it computes the
+least fixed linear boundary dimensions at every depth. From three layers
+onward the input dimension is twice the output dimension, even after
+blocking. A last-site map retains all entries using only the smaller
+dimension in the interior.
+
 ## Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent
 
 [Frustration-free ground states at matrix-multiplication cost, universal chain gap bound, and LVV exponent](frustration-free-matrix-multiplication-cost.md)

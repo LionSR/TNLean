@@ -46,7 +46,7 @@ noncomputable section
 
 namespace MPSTensor.JordanBoundary
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Two-by-two blocks in the standard order on `Fin (D + D)`. -/
 def blocks (X Y Z W : Matrix (Fin D) (Fin D) ℂ) :
@@ -71,11 +71,11 @@ private theorem trace_blocks (X Y Z W : Matrix (Fin D) (Fin D) ℂ) :
   simp [Matrix.trace, Matrix.diag, Fintype.sum_sum_type]
 
 /-- The tensor with a Jordan block on the multiplicity space at every letter. -/
-def tensor (A : MPSTensor d D) : MPSTensor d (D + D) :=
+def tensor (A : MPTensor α (Fin D)) : MPTensor α (Fin (D + D)) :=
   fun i => blocks (A i) (A i) 0 (A i)
 
 /-- The split tensor `A ⊕ A` in the same coordinates. -/
-def splitTensor (A : MPSTensor d D) : MPSTensor d (D + D) :=
+def splitTensor (A : MPTensor α (Fin D)) : MPTensor α (Fin (D + D)) :=
   fun i => blocks (A i) 0 0 (A i)
 
 /-- The boundary with identity in the lower-left block. -/
@@ -83,7 +83,7 @@ def boundary (D : ℕ) : Matrix (Fin (D + D)) (Fin (D + D)) ℂ :=
   blocks 0 0 1 0
 
 /-- The upper-right word block counts every letter, including repeated letters. -/
-theorem evalWord_tensor (A : MPSTensor d D) (w : List (Fin d)) :
+theorem evalWord_tensor (A : MPTensor α (Fin D)) (w : List α) :
     Kraus.evalWord (tensor A) w =
       blocks (Kraus.evalWord A w) ((w.length : ℂ) • Kraus.evalWord A w)
         0 (Kraus.evalWord A w) := by
@@ -95,7 +95,7 @@ theorem evalWord_tensor (A : MPSTensor d D) (w : List (Fin d)) :
       Nat.cast_add, Nat.cast_one, add_smul, one_smul, smul_zero]
 
 /-- Evaluation of the split tensor has zero off-diagonal blocks, also at length zero. -/
-theorem evalWord_splitTensor (A : MPSTensor d D) (w : List (Fin d)) :
+theorem evalWord_splitTensor (A : MPTensor α (Fin D)) (w : List α) :
     Kraus.evalWord (splitTensor A) w =
       blocks (Kraus.evalWord A w) 0 0 (Kraus.evalWord A w) := by
   induction w with
@@ -104,32 +104,32 @@ theorem evalWord_splitTensor (A : MPSTensor d D) (w : List (Fin d)) :
     simp [Kraus.evalWord_cons, splitTensor, ih, blocks_mul]
 
 /-- Periodic traces count the two copies and do not see the upper-right block. -/
-theorem trace_evalWord_tensor (A : MPSTensor d D) (w : List (Fin d)) :
+theorem trace_evalWord_tensor (A : MPTensor α (Fin D)) (w : List α) :
     Matrix.trace (Kraus.evalWord (tensor A) w) =
       2 * Matrix.trace (Kraus.evalWord A w) := by
   rw [evalWord_tensor, trace_blocks, two_mul]
 
 /-- The Jordan extension and the split tensor have equal periodic traces. -/
-theorem periodic_trace_eq (A : MPSTensor d D) (w : List (Fin d)) :
+theorem periodic_trace_eq (A : MPTensor α (Fin D)) (w : List α) :
     Matrix.trace (Kraus.evalWord (tensor A) w) =
       Matrix.trace (Kraus.evalWord (splitTensor A) w) := by
   rw [evalWord_tensor, evalWord_splitTensor, trace_blocks, trace_blocks]
 
 /-- The lower-left boundary reads the upper-right word block. -/
-theorem boundary_trace_tensor (A : MPSTensor d D) (w : List (Fin d)) :
+theorem boundary_trace_tensor (A : MPTensor α (Fin D)) (w : List α) :
     Matrix.trace (boundary D * Kraus.evalWord (tensor A) w) =
       (w.length : ℂ) * Matrix.trace (Kraus.evalWord A w) := by
   rw [evalWord_tensor, boundary, blocks_mul, trace_blocks]
   simp
 
 /-- The same boundary vanishes on every split word. -/
-theorem boundary_trace_splitTensor (A : MPSTensor d D) (w : List (Fin d)) :
+theorem boundary_trace_splitTensor (A : MPTensor α (Fin D)) (w : List α) :
     Matrix.trace (boundary D * Kraus.evalWord (splitTensor A) w) = 0 := by
   rw [evalWord_splitTensor, boundary, blocks_mul, trace_blocks]
   simp
 
 /-- A nonempty word with nonzero trace distinguishes the boundary coefficients. -/
-theorem boundary_trace_ne (A : MPSTensor d D) (w : List (Fin d))
+theorem boundary_trace_ne (A : MPTensor α (Fin D)) (w : List α)
     (hw : w ≠ []) (htr : Matrix.trace (Kraus.evalWord A w) ≠ 0) :
     Matrix.trace (boundary D * Kraus.evalWord (tensor A) w) ≠
       Matrix.trace (boundary D * Kraus.evalWord (splitTensor A) w) := by
@@ -138,7 +138,7 @@ theorem boundary_trace_ne (A : MPSTensor d D) (w : List (Fin d))
 
 /-- Equal periodic trace families can have different families at a fixed boundary.
 The detection hypothesis supplies an explicit nonempty word with nonzero trace. -/
-theorem periodic_eq_boundary_ne (A : MPSTensor d D) (w : List (Fin d))
+theorem periodic_eq_boundary_ne (A : MPTensor α (Fin D)) (w : List α)
     (hw : w ≠ []) (htr : Matrix.trace (Kraus.evalWord A w) ≠ 0) :
     (∀ v, Matrix.trace (Kraus.evalWord (tensor A) v) =
       Matrix.trace (Kraus.evalWord (splitTensor A) v)) ∧
