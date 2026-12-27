@@ -131,7 +131,11 @@
     For $q$ Potts colors take
     $b(s,t)=1+a\mathbf{1}_{s=t}$ with $a=\sqrt q+\sqrt{q+q\sqrt q}$.
     On a square torus of side $n\ge3$ read the four letters in the order
-    top, right, bottom, left.
+    top, right, bottom, left:
+    \begin{tnmath}
+        \[ W_v(t_1,t_2,t_3,t_4) = \sum_s\prod_{e=1}^4 b(s,t_e)
+            = \graph{ \wire (-1.7,0), (1.7,0) \\ \wire (0,-1.7), (0,1.7) \\ : node, dot \at (0,0) \\ b : node, circle, blue \at (1,0) \\ b : node, circle, blue \at (-1,0) \\ b : node, circle, blue \at (0,1) \\ b : node, circle, blue \at (0,-1) \\ t_1 : text \at (0,2) \\ t_2 : text \at (2.1,0) \\ t_3 : text \at (0,-2.1) \\ t_4 : text \at (-2.1,0) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Marginal on vertex spins]%

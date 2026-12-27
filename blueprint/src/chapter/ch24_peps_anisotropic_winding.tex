@@ -73,6 +73,10 @@
     uniform sum over matched coloured records of zero flux and winding
     $w\in\mathbb Z_2^2$. These four disjointly supported vectors
     form a basis of the kernel of the translated plaquette parent.
+    One record of each, with its winding below and the bonds of odd parity in red:
+    \begin{tnmath}
+        \[ \graph[gap=.95]{ \wire (x+6*k,y), (x+6*k+1,y) : gray \for k=0..3, x=0..4, y=1..4 \\ \wire (x+6*k,y), (x+6*k,y+1) : gray \for k=0..3, x=1..4, y=0..4 \\ \wire (2,2), (3,2), (3,3), (2,3), (2,2) : red, heavy \\ \wire (8,0), (8,5) : red, heavy \\ \wire (12,3), (17,3) : red, heavy \\ \wire (20,0), (20,5) : red, heavy \\ \wire (18,3), (23,3) : red, heavy \\ (0,0) : text \at (2.5,-.8) \\ (1,0) : text \at (8.5,-.8) \\ (0,1) : text \at (14.5,-.8) \\ (1,1) : text \at (20.5,-.8) } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_labelled_dependent_parent_classification,lem:peps_aniso_site}

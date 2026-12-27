@@ -460,8 +460,10 @@ The words used most, in the order of a chapter on matrix product states:
 Two scripts of tenkz help:
 
 ```bash
-python3 .deps/tenkz/v2/blueprint/check_pictures.py                   # labels, and formulas within formulas
-.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch03_single     # a chapter as in print: /tmp/out/chapter.pdf
+# labels, formulas within formulas, and pictures outside of a tnmath
+python3 .deps/tenkz/v2/blueprint/check_pictures.py blueprint/src/content.tex blueprint/src/chapter
+# a chapter as in print: /tmp/out/chapter.pdf
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch03_single
 ```
 
 One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the

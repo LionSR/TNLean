@@ -31,7 +31,7 @@ jobs:
         run: |
           python3 scripts/tenkz/fetch_tenkz.py
           python3 .deps/tenkz/scripts/tenkz_lint.py 'blueprint/src/figures/*.tex'
-          python3 .deps/tenkz/v2/blueprint/check_pictures.py
+          python3 .deps/tenkz/v2/blueprint/check_pictures.py blueprint/src/content.tex blueprint/src/chapter
 
       - uses: ./.github/actions/setup-lean
 

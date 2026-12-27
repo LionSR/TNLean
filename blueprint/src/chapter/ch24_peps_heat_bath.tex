@@ -60,7 +60,13 @@
     \uses{def:peps_hidden_spin}
     For the hidden-spin PEPS write $p(t)=\prod_v W_v(t_v)$.
     A record $\sigma$ is matched at $e$ if both endpoints store the
-    same letter. Write $r(\sigma)$ for the letters at the first endpoints
+    same letter. With two letters, red and blue, the record on the left is matched at
+    $e$ and the one on the right is not:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ \wire (-.5,0), (1.5,0) \\ \wire (x,-.5), (x,.5) \for x=0..1 \\ : node, dot, gray \at (x,0) \for x=0..1 \\ : point, red \at (.3,0) \\ : point, red \at (.7,0) \\ : point, blue \at (0,.3) \\ : point, red \at (0,-.3) \\ : point, blue \at (-.3,0) \\ : point, red \at (1,.3) \\ : point, blue \at (1,-.3) \\ : point, red \at (1.3,0) \\ e : text \at (.5,.1) } \qquad\qquad
+            \graph[gap=2.6]{ \wire (-.5,0), (1.5,0) \\ \wire (x,-.5), (x,.5) \for x=0..1 \\ : node, dot, gray \at (x,0) \for x=0..1 \\ : point, red \at (.3,0) \\ : point, blue \at (.7,0) \\ : point, blue \at (0,.3) \\ : point, red \at (0,-.3) \\ : point, blue \at (-.3,0) \\ : point, red \at (1,.3) \\ : point, blue \at (1,-.3) \\ : point, red \at (1.3,0) \\ e : text \at (.5,.1) } \]
+    \end{tnmath}
+    Write $r(\sigma)$ for the letters at the first endpoints
     and $\sigma(t)$ for the matched record of $t$. Define
     \[
       (Uf)(\sigma)=\psi(\sigma) f(r(\sigma)),\qquad
