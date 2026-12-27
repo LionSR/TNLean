@@ -1,0 +1,716 @@
+\chapter{Spectral points of restriction and of the packing of sectors}
+\label{ch:asymptotic_spectrum}
+
+A vector of several parties is a restriction of another when a product of
+linear maps, one for each party, sends the second to the first
+\cite[Section~2]{Strassen1988Asymptotic}. The points of the asymptotic
+spectrum are the real functions that are monotone under restriction,
+multiplicative under the tensor product and additive under the direct sum.
+Theorem~\ref{thm:as_cut_rank_point} shows that the flattening rank across a
+cut with a party on each side is such a point, and
+Lemma~\ref{lem:as_wire_triangle} gives the triangle inequality that every
+point satisfies on maximally entangled pairs. A matrix product state with
+finitely many sectors is then replaced by the multiset of the bond
+dimensions of its sectors. These multisets form a semiring, preordered by
+the packing of the sectors of one multiset into the sectors of another, and
+Theorem~\ref{thm:as_packing_classification} shows that the monotone semiring
+homomorphisms to the reals are exactly the Dirichlet polynomials
+$a\mapsto\sum_{D\in a}D^\alpha$ with $\alpha\ge1$. Finally,
+Theorem~\ref{thm:as_packing_restriction} shows that a packing of sector
+dimensions yields a conversion of superpositions of wire rings by one linear
+map applied at every site, at every positive length of the ring. Restriction
+as a resource theory of tensor networks is the subject of
+\cite{Christandl2024Resource}.
+
+\section{Restriction, direct sums and spectral points}
+\label{sec:as_restriction}
+
+Throughout this section $V$ is a finite set of parties. A family
+$X=(X_v)_{v\in V}$ of finite sets gives the space
+$\bigotimes_{v\in V}\C^{X_v}$, whose vectors $\psi$ have coefficients
+$\psi(w)$ at the configurations $w\in\prod_{v\in V}X_v$.
+
+\begin{definition}[Restriction]
+    \label{def:as_restriction}
+    \lean{TNLean.Spectrum.Restricts}
+    \leanok
+    A vector $\varphi\in\bigotimes_{v}\C^{Y_v}$ is a \emph{restriction} of
+    $\psi\in\bigotimes_{v}\C^{X_v}$, written $\varphi\le\psi$, if there are
+    linear maps $A_v:\C^{X_v}\to\C^{Y_v}$ with
+    $\bigl(\bigotimes_{v\in V}A_v\bigr)\psi=\varphi$. This is
+    \cite[Section~2]{Strassen1988Asymptotic}; see also
+    \cite[Section~1.1]{Christandl2023Universal}.
+\end{definition}
+
+\begin{lemma}[Restriction is a preorder]
+    \label{lem:as_restriction_preorder}
+    \lean{TNLean.Spectrum.Restricts.refl, TNLean.Spectrum.Restricts.of_eq,
+        TNLean.Spectrum.Restricts.trans}
+    \leanok
+    \uses{def:as_restriction}
+    $\psi\le\psi$, and $\chi\le\varphi\le\psi$ implies $\chi\le\psi$.
+\end{lemma}
+\begin{proof}\leanok
+    Take $A_v=\Id$; for transitivity,
+    $\bigl(\bigotimes_vB_v\bigr)\bigl(\bigotimes_vA_v\bigr)=\bigotimes_vB_vA_v$.
+\end{proof}
+
+\begin{lemma}[Zero and scalar multiples]
+    \label{lem:as_restriction_scalar}
+    \lean{TNLean.Spectrum.Restricts.smul_self, TNLean.Spectrum.Restricts.smul_right,
+        TNLean.Spectrum.Restricts.smul_left, TNLean.Spectrum.Restricts.zero,
+        TNLean.Spectrum.Restricts.eq_zero_of_zero}
+    \leanok
+    \uses{def:as_restriction}
+    Let $V\neq\varnothing$ and $\varphi\le\psi$. Then $c\varphi\le\psi$ for
+    every $c\in\C$, in particular $0\le\psi$, and $\varphi\le c\psi$ for every
+    $c\neq0$. For every $V$, $\varphi\le0$ implies $\varphi=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_restriction_preorder}
+    Multiply the map of one party by $c$, respectively by $c^{-1}$, and use
+    Lemma~\ref{lem:as_restriction_preorder}.
+\end{proof}
+
+\begin{definition}[Tensor product]
+    \label{def:as_tensor}
+    \lean{TNLean.Spectrum.tensor}
+    \leanok
+    The \emph{tensor product} of $\psi\in\bigotimes_v\C^{X_v}$ and
+    $\eta\in\bigotimes_v\C^{E_v}$ is the vector
+    $\psi\otimes\eta\in\bigotimes_v\C^{X_v\times E_v}$ with
+    $(\psi\otimes\eta)(w)=\psi\bigl((w_v^{(1)})_v\bigr)\,\eta\bigl((w_v^{(2)})_v\bigr)$,
+    where $w_v=(w_v^{(1)},w_v^{(2)})$.
+\end{definition}
+
+\begin{lemma}[Restriction and the tensor product]
+    \label{lem:as_restriction_tensor}
+    \lean{TNLean.Spectrum.piKronecker_kronecker_mulVec_tensor,
+        TNLean.Spectrum.Restricts.tensor}
+    \leanok
+    \uses{def:as_restriction, def:as_tensor}
+    If $\varphi\le\psi$ and $\varphi'\le\psi'$, then
+    $\varphi\otimes\varphi'\le\psi\otimes\psi'$
+    \cite[Section~2]{Strassen1988Asymptotic}.
+\end{lemma}
+\begin{proof}\leanok
+    $\bigl(\bigotimes_v(A_v\otimes B_v)\bigr)(\psi\otimes\psi')
+    =\bigl(\bigotimes_vA_v\bigr)\psi\otimes\bigl(\bigotimes_vB_v\bigr)\psi'$.
+\end{proof}
+
+\begin{definition}[Direct sum]
+    \label{def:as_direct_sum}
+    \lean{TNLean.Spectrum.directSum, TNLean.Spectrum.directSum_inl,
+        TNLean.Spectrum.directSum_inr, TNLean.Spectrum.directSum_apply_of_mixed,
+        TNLean.Spectrum.directSum_eq_piKronecker_mulVec,
+        TNLean.Spectrum.directSum_piKronecker_mulVec,
+        TNLean.Spectrum.piKronecker_mulVec_directSum}
+    \leanok
+    Let $\iota_v:\C^{X_v}\to\C^{X_v\sqcup E_v}$ and
+    $\kappa_v:\C^{E_v}\to\C^{X_v\sqcup E_v}$ be the inclusions of the
+    coordinates. The \emph{direct sum} of $\psi\in\bigotimes_v\C^{X_v}$ and
+    $\eta\in\bigotimes_v\C^{E_v}$ is
+    \begin{align}
+        \psi\oplus\eta
+        =\Bigl(\bigotimes_{v\in V}\iota_v\Bigr)\psi
+        +\Bigl(\bigotimes_{v\in V}\kappa_v\Bigr)\eta
+        \in\bigotimes_{v\in V}\C^{X_v\sqcup E_v}.
+        \label{eq:as_direct_sum}
+    \end{align}
+    For $V\neq\varnothing$ its coefficient is that of $\psi$ at a
+    configuration in $\prod_vX_v$, that of $\eta$ at a configuration in
+    $\prod_vE_v$, and zero at every other configuration
+    \cite[Section~2]{Strassen1988Asymptotic}.
+\end{definition}
+
+\begin{lemma}[Restriction and the direct sum]
+    \label{lem:as_restriction_direct_sum}
+    \lean{TNLean.Spectrum.Restricts.directSum, TNLean.Spectrum.restricts_directSum_left,
+        TNLean.Spectrum.restricts_directSum_right}
+    \leanok
+    \uses{def:as_restriction, def:as_direct_sum}
+    If $\varphi\le\psi$ and $\chi\le\eta$, then
+    $\varphi\oplus\chi\le\psi\oplus\eta$. If $V\neq\varnothing$, then
+    $\psi\le\psi\oplus\eta$ and $\eta\le\psi\oplus\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    By (\ref{eq:as_direct_sum}), the maps $A_v\oplus B_v$ send
+    $\psi\oplus\eta$ to
+    $\bigl(\bigotimes_vA_v\bigr)\psi\oplus\bigl(\bigotimes_vB_v\bigr)\eta$.
+    The projections of $\C^{X_v\sqcup E_v}$ onto its two summands give the
+    summands; the product of the zero maps vanishes because there is a party.
+\end{proof}
+
+\begin{lemma}[A sum is a restriction of the direct sum]
+    \label{lem:as_sum_direct_sum}
+    \lean{TNLean.Spectrum.restricts_directSum_add}
+    \leanok
+    \uses{def:as_restriction, def:as_direct_sum}
+    For $\psi,\eta\in\bigotimes_v\C^{X_v}$, $\psi+\eta\le\psi\oplus\eta$
+    \cite[Section~2]{Strassen1988Asymptotic}.
+\end{lemma}
+\begin{proof}\leanok
+    Apply at every party the map $\C^{X_v\sqcup X_v}\to\C^{X_v}$,
+    $(x,y)\mapsto x+y$, to (\ref{eq:as_direct_sum}).
+\end{proof}
+
+\begin{definition}[Point of the asymptotic spectrum]
+    \label{def:as_spectral_point}
+    \lean{TNLean.Spectrum.IsSpectralPoint}
+    \leanok
+    \uses{def:as_restriction, def:as_tensor, def:as_direct_sum}
+    A \emph{point of the asymptotic spectrum} of the parties $V$ is a real
+    function $F$ of the vectors $\psi\in\bigotimes_v\C^{X_v}$, for all
+    families $X$ of finite sets, such that
+    $F(\varphi)\le F(\psi)$ whenever $\varphi\le\psi$,
+    $F(\psi\otimes\eta)=F(\psi)F(\eta)$,
+    $F(\psi\oplus\eta)=F(\psi)+F(\eta)$, $F(0)=0$, and $F=1$ at the vector
+    with coefficient one in $\bigotimes_v\C^1$
+    \cite[Section~2]{Strassen1988Asymptotic}.
+\end{definition}
+
+\begin{lemma}[Subadditivity and submultiplicativity]
+    \label{lem:as_point_subadditive}
+    \lean{TNLean.Spectrum.IsSpectralPoint.map_add_le,
+        TNLean.Spectrum.IsSpectralPoint.le_mul_of_restricts_tensor}
+    \leanok
+    \uses{def:as_spectral_point}
+    A point $F$ of the asymptotic spectrum satisfies
+    $F(\psi+\eta)\le F(\psi)+F(\eta)$ for vectors of the same space, and
+    $F(\varphi)\le F(\psi)F(\eta)$ whenever $\varphi\le\psi\otimes\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_sum_direct_sum}
+    By Lemma~\ref{lem:as_sum_direct_sum},
+    $F(\psi+\eta)\le F(\psi\oplus\eta)=F(\psi)+F(\eta)$.
+\end{proof}
+
+For $D\subseteq V$ the \emph{flattening rank} $R_D(\psi)$ is the rank of the
+cut matrix $M_D(\psi)$ of Definition~\ref{def:seqanc_cut_matrix}.
+
+\begin{lemma}[The flattening rank is monotone]
+    \label{lem:as_cut_rank_mono}
+    \lean{TNLean.Spectrum.Restricts.cutRank_le}
+    \leanok
+    \uses{def:as_restriction, def:seqanc_cut_matrix}
+    If $\varphi\le\psi$, then $R_D(\varphi)\le R_D(\psi)$ for every
+    $D\subseteq V$ \cite[Section~4]{Strassen1988Asymptotic}.
+\end{lemma}
+\begin{proof}\leanok
+    $M_D\bigl((\bigotimes_vA_v)\psi\bigr)
+    =\bigl(\bigotimes_{v\in D}A_v\bigr)\,M_D(\psi)\,
+    \bigl(\bigotimes_{v\notin D}A_v\bigr)^{T}$.
+\end{proof}
+
+\begin{lemma}[Ranks add on separated rows and columns]
+    \label{lem:as_rank_separated}
+    \lean{TNLean.Spectrum.rank_add_of_mul_eq,
+        TNLean.Spectrum.rank_add_of_orthogonal_embeddings}
+    \leanok
+    Let $L_1,L_2,R_1,R_2$ be complex matrices with
+    $L_i^TL_i=\Id$, $R_i^TR_i=\Id$, $L_1^TL_2=0$ and $R_2^TR_1=0$. Then
+    $\operatorname{rank}(L_1AR_1^T+L_2BR_2^T)
+    =\operatorname{rank}A+\operatorname{rank}B$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $P=L_1AR_1^T$, $Q=L_2BR_2^T$, $U=L_1L_1^T$ and $W=R_1R_1^T$. Then
+    $UP=P$, $UQ=0$, $PW=P$ and $QW=0$. Hence
+    $\operatorname{ran}P\cap\operatorname{ran}Q=0$ and
+    $\operatorname{ran}(P+Q)=\operatorname{ran}P+\operatorname{ran}Q$, since
+    $Px=(P+Q)Wx$ and $Qx=(P+Q)(x-Wx)$.
+\end{proof}
+
+\begin{lemma}[Additivity and subadditivity of the flattening rank]
+    \label{lem:as_cut_rank_additive}
+    \lean{TNLean.Spectrum.cutRank_directSum, TNLean.Spectrum.cutRank_add_le,
+        TNLean.Spectrum.cutRank_unit}
+    \leanok
+    \uses{def:as_direct_sum, def:seqanc_cut_matrix}
+    If $D\neq\varnothing$ and $V\setminus D\neq\varnothing$, then
+    $R_D(\psi\oplus\eta)=R_D(\psi)+R_D(\eta)$
+    \cite[Section~4]{Strassen1988Asymptotic}. For every $D$ and vectors of
+    the same space, $R_D(\psi+\eta)\le R_D(\psi)+R_D(\eta)$, and $R_D=1$ at
+    the vector with coefficient one in $\bigotimes_v\C^1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_rank_separated}
+    By (\ref{eq:as_direct_sum}),
+    $M_D(\psi\oplus\eta)=L_1M_D(\psi)R_1^T+L_2M_D(\eta)R_2^T$ with
+    $L_1=\bigotimes_{v\in D}\iota_v$, $L_2=\bigotimes_{v\in D}\kappa_v$,
+    $R_1=\bigotimes_{v\notin D}\iota_v$ and
+    $R_2=\bigotimes_{v\notin D}\kappa_v$. Since $\iota_v^T\kappa_v=0$, a
+    party on each side gives $L_1^TL_2=0$ and $R_2^TR_1=0$; apply
+    Lemma~\ref{lem:as_rank_separated}.
+\end{proof}
+
+\begin{theorem}[The flattening rank is a point of the asymptotic spectrum]
+    \label{thm:as_cut_rank_point}
+    \lean{TNLean.Spectrum.isSpectralPoint_cutRank}
+    \leanok
+    \uses{def:as_spectral_point, def:seqanc_cut_matrix}
+    Let $D\subseteq V$ with $D\neq\varnothing$ and
+    $V\setminus D\neq\varnothing$. Then $\psi\mapsto R_D(\psi)$ is a point of
+    the asymptotic spectrum of the parties $V$
+    \cite[Section~4]{Strassen1988Asymptotic},
+    \cite[Section~1.1]{Christandl2023Universal}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:as_cut_rank_mono, lem:as_cut_rank_additive}
+    Monotonicity is Lemma~\ref{lem:as_cut_rank_mono}, additivity and the
+    value at the unit are Lemma~\ref{lem:as_cut_rank_additive}, and
+    $M_D(\psi\otimes\eta)=M_D(\psi)\otimes M_D(\eta)$ gives
+    multiplicativity.
+\end{proof}
+
+\begin{definition}[Wire]
+    \label{def:as_wire}
+    \lean{TNLean.Spectrum.wireDim, TNLean.Spectrum.WireSites, TNLean.Spectrum.wire,
+        TNLean.Spectrum.wireConfig, TNLean.Spectrum.wire_ne_zero}
+    \leanok
+    For parties $a,b\in V$ and $q\ge0$, the \emph{wire} of dimension $q$
+    between $a$ and $b$ is the vector
+    $\omega^{q}_{ab}=\sum_{i=0}^{q-1}\ket{i}_a\ket{i}_b$, where $a$ and $b$
+    hold $\C^q$ and every other party holds $\C^1$
+    \cite[Section~1]{Christandl2019Graph}. It is nonzero for $q>0$.
+\end{definition}
+
+\begin{lemma}[Wires compose]
+    \label{lem:as_wire_compose}
+    \lean{TNLean.Spectrum.restricts_tensor_wire}
+    \leanok
+    \uses{def:as_wire, def:as_tensor, def:as_restriction}
+    For three different parties $a,b,c$,
+    $\omega^q_{ac}\le\omega^q_{ab}\otimes\omega^q_{bc}$.
+\end{lemma}
+\begin{proof}\leanok
+    The party $b$ applies $\ket{i}\ket{j}\mapsto\delta_{ij}$, and every other
+    party, one of whose two factors is $\C^1$ when it is $a$ or $c$, applies
+    $\ket{i}\ket{j}\mapsto\ket{i+j}$. Only the term with both wires at the
+    value $w_a$ survives, and it requires $w_a=w_c$.
+\end{proof}
+
+\begin{lemma}[Triangle inequality for wires]
+    \label{lem:as_wire_triangle}
+    \lean{TNLean.Spectrum.IsSpectralPoint.wire_le_mul}
+    \leanok
+    \uses{def:as_wire, def:as_spectral_point}
+    For a point $F$ of the asymptotic spectrum and three different parties
+    $a,b,c$,
+    $F(\omega^q_{ac})\le F(\omega^q_{ab})\,F(\omega^q_{bc})$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_wire_compose, lem:as_point_subadditive}
+    By Lemmas~\ref{lem:as_wire_compose} and~\ref{lem:as_point_subadditive}.
+\end{proof}
+
+\begin{lemma}[Flattening rank of a wire]
+    \label{lem:as_wire_cut_rank}
+    \lean{TNLean.Spectrum.cutRank_wire_of_mem_of_notMem,
+        TNLean.Spectrum.cutRank_wire_of_notMem_of_mem,
+        TNLean.Spectrum.cutRank_wire_of_mem_iff}
+    \leanok
+    \uses{def:as_wire, def:seqanc_cut_matrix}
+    If exactly one of $a,b$ lies in $D$, then $R_D(\omega^q_{ab})=q$. If
+    both or neither lie in $D$ and $q>0$, then $R_D(\omega^q_{ab})=1$.
+\end{lemma}
+\begin{proof}\leanok
+    The rank is at most the product of the local dimensions on either side
+    of the cut, which is $q$ on the side of one end and $1$ on a side
+    without ends. In the first case the rows and columns at the
+    configurations with the value $i$ at the ends form the identity matrix
+    of size $q$; in the second the wire is nonzero.
+\end{proof}
+
+\section{Sector profiles and packing}
+\label{sec:as_packing}
+
+\begin{definition}[Semiring of sector profiles]
+    \label{def:as_profile_semiring}
+    \lean{BinPacking.mul, BinPacking.instCommSemiring, BinPacking.mul_def,
+        BinPacking.one_def, BinPacking.singleton_mul, BinPacking.mul_singleton,
+        BinPacking.singleton_mul_singleton, BinPacking.singleton_pow,
+        BinPacking.weight, BinPacking.weight_apply, BinPacking.weight_sum,
+        BinPacking.weight_eq_zero_iff, BinPacking.le_weight_of_mem}
+    \leanok
+    A \emph{sector profile} is a finite multiset of positive integers. The
+    sum of two profiles is their sum as multisets, and the product is the
+    Dirichlet product
+    $a\cdot b=\{\,xy : x\in a,\ y\in b\,\}$, with multiplicity. With zero
+    $\varnothing$ and unit $\{1\}$ the profiles form a commutative semiring.
+    The \emph{weight} $w(a)=\sum_{x\in a}x$ is a semiring homomorphism to
+    $\N$, and $w(a)=0$ only for $a=\varnothing$.
+\end{definition}
+
+\begin{definition}[Packing]
+    \label{def:as_packs}
+    \lean{BinPacking.Packs}
+    \leanok
+    \uses{def:as_profile_semiring}
+    A profile $b$ \emph{packs into} a profile $a$, written $b\preceq a$, if
+    $b=\sum_{x\in a}b_x$ for profiles $b_x$, one for each element $x$ of $a$
+    counted with multiplicity, with $w(b_x)\le x$.
+\end{definition}
+
+\begin{lemma}[Packing into one bin and into a sum]
+    \label{lem:as_packs_split}
+    \lean{BinPacking.packs_singleton_iff, BinPacking.packs_singleton_singleton_iff,
+        BinPacking.packs_zero_left_iff, BinPacking.exists_add_of_map_eq_add,
+        BinPacking.packs_add_left_iff, BinPacking.packs_cons_iff}
+    \leanok
+    \uses{def:as_packs}
+    $b\preceq\{D\}$ if and only if $w(b)\le D$; $b\preceq\varnothing$ if and
+    only if $b=\varnothing$; and $c\preceq a_1+a_2$ if and only if
+    $c=c_1+c_2$ with $c_1\preceq a_1$ and $c_2\preceq a_2$.
+\end{lemma}
+\begin{proof}\leanok
+    A multiset of bins with their contents whose bins are $a_1+a_2$ splits
+    into one with bins $a_1$ and one with bins $a_2$.
+\end{proof}
+
+\begin{lemma}[Packing is a preorder that does not increase the weight]
+    \label{lem:as_packs_preorder}
+    \lean{BinPacking.Packs.refl, BinPacking.packs_zero, BinPacking.Packs.weight_le,
+        BinPacking.Packs.trans}
+    \leanok
+    \uses{def:as_packs}
+    $a\preceq a$ and $\varnothing\preceq a$; if $b\preceq a$ then
+    $w(b)\le w(a)$; and $c\preceq b\preceq a$ implies $c\preceq a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_packs_split}
+    Induction on $a$. For $a=\{D\}+a'$,
+    Lemma~\ref{lem:as_packs_split} gives $b=b_1+b_2$ with $w(b_1)\le D$,
+    $b_2\preceq a'$, and $c=c_1+c_2$ with $c_i\preceq b_i$; then
+    $w(c_1)\le w(b_1)\le D$ and $c_2\preceq a'$.
+\end{proof}
+
+\begin{lemma}[Packing is compatible with sums and products]
+    \label{lem:as_packs_semiring}
+    \lean{BinPacking.Packs.add, BinPacking.Packs.add_right, BinPacking.Packs.add_bins,
+        BinPacking.Packs.mul_singleton, BinPacking.Packs.mul_right,
+        BinPacking.Packs.mul_left, BinPacking.Packs.mul, BinPacking.Packs.pow}
+    \leanok
+    \uses{def:as_packs}
+    If $b\preceq a$ and $d\preceq c$, then $b+d\preceq a+c$,
+    $b\preceq a+c$, $b\cdot d\preceq a\cdot c$ and $b^n\preceq a^n$ for
+    every $n\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_packs_split, lem:as_packs_preorder}
+    Sums: unite the bins. For $b\cdot\{z\}\preceq a\cdot\{z\}$ induct on
+    $a$ with Lemma~\ref{lem:as_packs_split}, using
+    $w(b_1\cdot\{z\})=w(b_1)z\le Dz$; summing over $z\in c$ gives
+    $b\cdot c\preceq a\cdot c$, and
+    $b\cdot d\preceq b\cdot c\preceq a\cdot c$ by
+    Lemma~\ref{lem:as_packs_preorder}.
+\end{proof}
+
+\begin{definition}[Dirichlet polynomial]
+    \label{def:as_zeta}
+    \lean{BinPacking.zeta, BinPacking.zeta_apply, BinPacking.zeta_singleton,
+        BinPacking.zeta_cons, BinPacking.zeta_nonneg, BinPacking.zeta_one}
+    \leanok
+    \uses{def:as_profile_semiring}
+    For $\alpha\in\R$ the \emph{Dirichlet polynomial}
+    $\zeta_\alpha(a)=\sum_{D\in a}D^\alpha$ is a semiring homomorphism from
+    the sector profiles to $\R$ with nonnegative values, and $\zeta_1=w$.
+\end{definition}
+
+\begin{lemma}[The Dirichlet polynomial is monotone for $\alpha\ge1$]
+    \label{lem:as_zeta_mono}
+    \lean{BinPacking.zeta_le_weight_rpow, BinPacking.Packs.zeta_le}
+    \leanok
+    \uses{def:as_zeta, def:as_packs}
+    Let $\alpha\ge1$. Then $\zeta_\alpha(b)\le w(b)^\alpha$, and
+    $b\preceq a$ implies $\zeta_\alpha(b)\le\zeta_\alpha(a)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_packs_split}
+    $x^\alpha+y^\alpha\le(x+y)^\alpha$ for $x,y\ge0$ gives the first
+    inequality by induction on $b$. For the second induct on $a=\{D\}+a'$
+    with Lemma~\ref{lem:as_packs_split}:
+    $\zeta_\alpha(b_1)\le w(b_1)^\alpha\le D^\alpha$.
+\end{proof}
+
+\begin{lemma}[Obstruction for powers]
+    \label{lem:as_zeta_powers}
+    \lean{BinPacking.zeta_le_of_packs_pow, BinPacking.weight_le_of_packs_pow}
+    \leanok
+    \uses{def:as_zeta, def:as_packs}
+    If $b^n\preceq a^n$ for some $n\ge1$, then
+    $\zeta_\alpha(b)\le\zeta_\alpha(a)$ for every $\alpha\ge1$, and
+    $w(b)\le w(a)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_zeta_mono, lem:as_packs_preorder}
+    By Lemma~\ref{lem:as_zeta_mono},
+    $\zeta_\alpha(b)^n=\zeta_\alpha(b^n)\le\zeta_\alpha(a^n)=\zeta_\alpha(a)^n$;
+    likewise for $w$ by Lemma~\ref{lem:as_packs_preorder}.
+\end{proof}
+
+\begin{lemma}[The largest sector]
+    \label{lem:as_max_bin}
+    \lean{BinPacking.maxBin, BinPacking.maxBin_zero, BinPacking.maxBin_singleton,
+        BinPacking.maxBin_cons, BinPacking.maxBin_one, BinPacking.maxBin_add,
+        BinPacking.maxBin_mul, BinPacking.maxBin_pow, BinPacking.maxBin_le_weight,
+        BinPacking.Packs.maxBin_le}
+    \leanok
+    \uses{def:as_packs}
+    Let $m(a)$ be the largest element of a profile $a$, and
+    $m(\varnothing)=0$. Then $m(a+b)=\max(m(a),m(b))$,
+    $m(a\cdot b)=m(a)\,m(b)$, $m(a^n)=m(a)^n$, $m(a)\le w(a)$, and
+    $b\preceq a$ implies $m(b)\le m(a)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_packs_split}
+    Induction on the profiles; for monotonicity, with $a=\{D\}+a'$ and
+    Lemma~\ref{lem:as_packs_split}, $m(b_1)\le w(b_1)\le D$.
+\end{proof}
+
+\begin{lemma}[Two sectors against one]
+    \label{lem:as_three_four_five}
+    \lean{BinPacking.zeta_two_three_add_four,
+        BinPacking.not_packs_five_pow_three_add_four_pow}
+    \leanok
+    \uses{def:as_zeta, def:as_packs}
+    $\zeta_2(\{3,4\})=\zeta_2(\{5\})$, but $\{3,4\}^n\not\preceq\{5\}^n$ for
+    every $n\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_zeta_powers}
+    $3^2+4^2=5^2$, and $w(\{3,4\})=7>5$ with
+    Lemma~\ref{lem:as_zeta_powers}.
+\end{proof}
+
+\begin{lemma}[Monotone completely multiplicative functions are powers]
+    \label{lem:as_multiplicative_power}
+    \lean{BinPacking.eq_rpow_logb_of_monotone_of_map_mul}
+    \leanok
+    Let $f$ be a positive, monotone function on the positive integers with
+    $f(mn)=f(m)f(n)$ for all $m,n$. Then $f(n)=n^\alpha$ with
+    $\alpha=\log_2f(2)$.
+\end{lemma}
+\begin{proof}\leanok
+    For $k\ge0$ choose $m$ with $2^m\le n^k\le2^{m+1}$. Then
+    $f(2)^m\le f(n)^k\le f(2)^{m+1}$, and the four inequalities give
+    \begin{align*}
+        k\,\bigl|\log f(n)\log2-\log f(2)\log n\bigr|\le\log f(2)\log2 .
+    \end{align*}
+    Let $k\to\infty$.
+\end{proof}
+
+\begin{lemma}[Multiplicative functions monotone for packings into one bin]
+    \label{lem:as_one_bin_power}
+    \lean{BinPacking.multiplicative_packing_monotone_iff_exists_rpow}
+    \leanok
+    \uses{def:as_profile_semiring}
+    For a real function $f$ on the positive integers the following are
+    equivalent: $f(1)=1$, $f(mn)=f(m)f(n)$ for all $m,n$, and
+    $\sum_{E\in b}f(E)\le f(D)$ whenever $w(b)\le D$; and
+    $f(n)=n^\alpha$ for some $\alpha\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_multiplicative_power, lem:as_zeta_mono}
+    The profile $b=\{E\}$ shows that $f$ is monotone, and $D$ copies of $1$
+    give $f(D)\ge D>0$. By Lemma~\ref{lem:as_multiplicative_power},
+    $f(n)=n^\alpha$ with $\alpha=\log_2f(2)\ge1$. Conversely,
+    $\zeta_\alpha(b)\le w(b)^\alpha\le D^\alpha$ by
+    Lemma~\ref{lem:as_zeta_mono}.
+\end{proof}
+
+\begin{theorem}[Monotone homomorphisms of the packing preorder]
+    \label{thm:as_packing_classification}
+    \lean{BinPacking.ringHom_apply_eq_sum_map,
+        BinPacking.packs_monotone_iff_exists_eq_zeta}
+    \leanok
+    \uses{def:as_zeta, def:as_packs}
+    A semiring homomorphism $\varphi$ from the sector profiles to $\R$
+    satisfies $\varphi(b)\le\varphi(a)$ whenever $b\preceq a$ if and only if
+    $\varphi=\zeta_\alpha$ for some $\alpha\ge1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:as_one_bin_power, lem:as_packs_split, lem:as_zeta_mono}
+    Put $f(D)=\varphi(\{D\})$, so that
+    $\varphi(a)=\sum_{D\in a}f(D)$. Then $f(1)=1$, $f$ is completely
+    multiplicative since $\{m\}\cdot\{n\}=\{mn\}$, and $w(b)\le D$ gives
+    $b\preceq\{D\}$ by Lemma~\ref{lem:as_packs_split}, hence
+    $\sum_{E\in b}f(E)\le f(D)$. Lemma~\ref{lem:as_one_bin_power} gives
+    $f(n)=n^\alpha$ with $\alpha\ge1$. The converse is
+    Lemma~\ref{lem:as_zeta_mono}.
+\end{proof}
+
+\section{Conversion of superpositions of wire rings}
+\label{sec:as_stacking}
+
+In this section a tensor $A=\{A^i\}_{i\in\alpha}$ is a family of square
+complex matrices indexed by a finite set $\alpha$, with rows and columns
+indexed by a finite set, and $\ket{V^{(N)}(A)}$ is its matrix product
+vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
+
+\begin{definition}[Physical map]
+    \label{def:as_phys_map}
+    \lean{MPTensor.physMap, MPTensor.physMap_apply, MPTensor.physMap_one,
+        MPTensor.physMap_physMap, MPTensor.physMap_ofFun}
+    \leanok
+    \uses{def:mps_tensor}
+    For a matrix $P\in\C^{\beta\times\alpha}$ the tensor $PA$ has the
+    matrices $(PA)^j=\sum_{i\in\alpha}P_{ji}A^i$, $j\in\beta$. Then
+    $\Id A=A$ and $Q(PA)=(QP)A$, and for a function $g:\beta\to\alpha$ the
+    matrix $P_{ji}=\delta_{i,g(j)}$ gives $(PA)^j=A^{g(j)}$.
+\end{definition}
+
+\begin{lemma}[Matrix product vectors under a physical map]
+    \label{lem:as_mpv_phys_map}
+    \lean{MPTensor.evalWord_physMap_ofFn, MPTensor.mpv_physMap,
+        MPTensor.SameMPV₂Pos.physMap}
+    \leanok
+    \uses{def:as_phys_map, def:mpv, def:same_mpv2_pos}
+    For every $N$, $\ket{V^{(N)}(PA)}=P^{\otimes N}\ket{V^{(N)}(A)}$. Hence
+    $\mc{V}^+(A)=\mc{V}^+(A')$ implies $\mc{V}^+(PA)=\mc{V}^+(PA')$.
+\end{lemma}
+\begin{proof}\leanok
+    Induction on $N$:
+    $(PA)^{\sigma_1}\cdots(PA)^{\sigma_N}
+    =\sum_{\tau}\prod_nP_{\sigma_n\tau_n}\,A^{\tau_1}\cdots A^{\tau_N}$;
+    take the trace.
+\end{proof}
+
+\begin{definition}[Translation-invariant restriction]
+    \label{def:as_ti_restricts}
+    \lean{MPTensor.TIRestricts}
+    \leanok
+    \uses{def:as_phys_map, def:same_mpv2_pos}
+    A tensor $A$ \emph{restricts} to a tensor $B$, translation-invariantly
+    and without blocking, if there is a matrix $P$ with
+    $P^{\otimes N}\ket{V^{(N)}(A)}=\ket{V^{(N)}(B)}$ for every $N>0$, that
+    is, $\mc{V}^+(PA)=\mc{V}^+(B)$. This is the restriction of
+    Definition~\ref{def:as_restriction} on every ring with the same map at
+    all sites; compare \cite{Christandl2024Resource}.
+\end{definition}
+
+\begin{lemma}[Translation-invariant restriction is a preorder]
+    \label{lem:as_ti_preorder}
+    \lean{MPTensor.TIRestricts.refl, MPTensor.TIRestricts.trans,
+        MPTensor.TIRestricts.of_reindexPhysical}
+    \leanok
+    \uses{def:as_ti_restricts}
+    Every tensor restricts to itself, and if $A$ restricts to $B$ and $B$
+    to $C$, then $A$ restricts to $C$. If
+    $\mc{V}^+(\{A^{g(j)}\}_{j\in\beta})=\mc{V}^+(B)$ for a function
+    $g:\beta\to\alpha$, then $A$ restricts to $B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_mpv_phys_map}
+    Compose the matrices: $\mc{V}^+((QP)A)=\mc{V}^+(Q(PA))=\mc{V}^+(QB)
+    =\mc{V}^+(C)$ by Lemma~\ref{lem:as_mpv_phys_map}.
+\end{proof}
+
+\begin{definition}[Wire rings and their superpositions]
+    \label{def:as_sectors}
+    \lean{MPTensor.matrixUnitTensor, MPTensor.matrixUnitTensor_apply, MPTensor.wire,
+        MPTensor.wire_apply, MPTensor.sectors, MPTensor.sectors_apply}
+    \leanok
+    \uses{def:mps_tensor}
+    For functions $s,t:\alpha\to\beta$ the \emph{tensor of matrix units}
+    has $A^x=\ketbra{s(x)}{t(x)}$. The \emph{wire tensor} of bond dimension
+    $D$ has the letters $(a,b)$ with $0\le a,b<D$ and
+    $A^{(a,b)}=\ketbra{a}{b}$. For dimensions $(D_i)_{i\in I}$ the
+    \emph{superposition of wire rings on disjoint alphabets} has the letters
+    $(i,a,b)$ with $i\in I$, $0\le a,b<D_i$, and
+    $A^{(i,a,b)}=\ketbra{i,a}{i,b}$ on $\bigoplus_{i\in I}\C^{D_i}$.
+\end{definition}
+
+\begin{lemma}[Coefficients of wire rings]
+    \label{lem:as_mpv_sectors}
+    \lean{MPTensor.evalWord_matrixUnitTensor_ofFn, MPTensor.mpv_matrixUnitTensor,
+        MPTensor.mpv_wire, MPTensor.mpv_sectors, MPTensor.fst_eq_of_mpv_sectors_ne_zero}
+    \leanok
+    \uses{def:as_sectors, def:mpv}
+    Let $N>0$. The coefficient of the tensor of matrix units at
+    $\sigma=(\sigma_n)_{n\in\Z/N}$ is $1$ if
+    $t(\sigma_n)=s(\sigma_{n+1})$ for all $n\in\Z/N$, and $0$ otherwise.
+    For the wire tensor, with $\sigma_n=(a_n,b_n)$, the condition is
+    $b_n=a_{n+1}$; for the superposition, with $\sigma_n=(i_n,a_n,b_n)$, it
+    is $i_n=i_{n+1}$ and $b_n=a_{n+1}$, so that all letters of $\sigma$ lie
+    in one sector.
+\end{lemma}
+\begin{proof}\leanok
+    By induction on the length, a product of matrix units is
+    $\ketbra{s(\sigma_1)}{t(\sigma_N)}$ if consecutive labels agree and zero
+    otherwise; its trace compares $t(\sigma_N)$ with $s(\sigma_1)$.
+\end{proof}
+
+\begin{lemma}[Restriction along an injection of bond labels]
+    \label{lem:as_matrix_unit_injective}
+    \lean{MPTensor.tiRestricts_matrixUnitTensor_of_injective,
+        MPTensor.tiRestricts_wire_of_le}
+    \leanok
+    \uses{def:as_sectors, def:as_ti_restricts}
+    Let $s,t:\alpha\to\beta$ and $s',t':\alpha'\to\beta'$, and let
+    $g:\alpha'\to\alpha$ and an injective $e:\beta'\to\beta$ satisfy
+    $s\circ g=e\circ s'$ and $t\circ g=e\circ t'$. Then the tensor of matrix
+    units of $(s,t)$ restricts to that of $(s',t')$. In particular the wire
+    tensor of dimension $D$ restricts to the wire tensor of every dimension
+    $E\le D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_mpv_sectors, lem:as_ti_preorder}
+    By Lemma~\ref{lem:as_mpv_sectors} the coefficient of
+    $\{A^{g(x)}\}_{x\in\alpha'}$ at $\sigma$ tests
+    $e(t'(\sigma_n))=e(s'(\sigma_{n+1}))$, which is
+    $t'(\sigma_n)=s'(\sigma_{n+1})$; apply Lemma~\ref{lem:as_ti_preorder}.
+\end{proof}
+
+\begin{lemma}[An assignment of sectors gives a restriction]
+    \label{lem:as_assignment_restriction}
+    \lean{MPTensor.tiRestricts_sectors_of_assignment}
+    \leanok
+    \uses{def:as_sectors, def:as_ti_restricts}
+    Let $(D_j)_{j\in I}$ and $(E_k)_{k\in K}$ be dimensions and
+    $f:K\to I$ a function with $\sum_{k:f(k)=j}E_k\le D_j$ for every
+    $j\in I$. Then the superposition of wire rings with dimensions $D$
+    restricts to the one with dimensions $E$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_matrix_unit_injective}
+    Choose injections
+    $e_j:\bigsqcup_{k:f(k)=j}\{0,\dots,E_k-1\}\to\{0,\dots,D_j-1\}$. Then
+    $e(k,c)=(f(k),e_{f(k)}(k,c))$ is injective and
+    $g(k,c,c')=(f(k),e_{f(k)}(k,c),e_{f(k)}(k,c'))$ satisfies the hypotheses
+    of Lemma~\ref{lem:as_matrix_unit_injective}.
+\end{proof}
+
+\begin{lemma}[A packing is realized by an assignment]
+    \label{lem:as_packs_assignment}
+    \lean{BinPacking.Packs.exists_partial_assignment, BinPacking.Packs.exists_assignment}
+    \leanok
+    \uses{def:as_packs}
+    Let $(D_j)_{j\in I}$ and $(E_k)_{k\in K}$ be finite families of positive
+    integers with $\{E_k\}_{k\in K}\preceq\{D_j\}_{j\in I}$ as profiles.
+    Then there is $f:K\to I$ with $\sum_{k:f(k)=j}E_k\le D_j$ for every
+    $j\in I$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:as_packs_split}
+    Induction on the set of bins, for every subset of $K$: by
+    Lemma~\ref{lem:as_packs_split} the items split into a set of total size
+    at most $D_a$, which is sent to the new bin $a$, and a set that packs
+    into the remaining bins.
+\end{proof}
+
+\begin{theorem}[A packing of sector dimensions gives a restriction]
+    \label{thm:as_packing_restriction}
+    \lean{MPTensor.tiRestricts_sectors_of_packs}
+    \leanok
+    \uses{def:as_sectors, def:as_ti_restricts, def:as_packs}
+    Let $(D_j)_{j\in I}$ and $(E_k)_{k\in K}$ be finite families of positive
+    integers with $\{E_k\}_{k\in K}\preceq\{D_j\}_{j\in I}$. Then the
+    superposition of wire rings with sector dimensions $D$ restricts,
+    translation-invariantly and without blocking, to the superposition with
+    sector dimensions $E$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:as_packs_assignment, lem:as_assignment_restriction}
+    By Lemmas~\ref{lem:as_packs_assignment}
+    and~\ref{lem:as_assignment_restriction}.
+\end{proof}
