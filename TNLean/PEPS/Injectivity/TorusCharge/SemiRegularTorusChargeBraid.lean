@@ -15,6 +15,7 @@ import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Algebra.Matrix.MatrixAux
@@ -74,15 +75,6 @@ theorem bondConjugate_binaryEffect_posSemidef {α β γ : Type*} [Fintype α] [F
   exact ⟨hpsd hE₁, (show 1 - bondConjugate V E₁ = (1 - J * Jᴴ) + bondConjugate V E₀ by
     rw [← hadd]; abel) ▸ hcomp.add (hpsd hE₀)⟩
 
-private theorem l2_opNorm_le_one_of_isIsometry {α γ : Type*} [Fintype α] [Fintype γ]
-    [DecidableEq γ] {J : Matrix α γ ℂ} (hJ : J.IsIsometry) : ‖J‖ ≤ 1 := by
-  rw [Matrix.l2_opNorm_def]; refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
-  rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
-  have hre := congrArg Complex.re (show star (J *ᵥ x.ofLp) ⬝ᵥ (J *ᵥ x.ofLp) =
-      star x.ofLp ⬝ᵥ x.ofLp by
-    rw [Matrix.star_dotProduct_mulVec, Matrix.mulVec_mulVec, hJ, Matrix.one_mulVec])
-  rw [dot_re_eq_normSq, dot_re_eq_normSq, WithLp.toLp_ofLp] at hre; exact hre.le
-
 /-- Operator properties preserved by conjugation along a partial isometry `V` (`Vᴴ V = J Jᴴ`,
 `J` isometric): Hermiticity, positivity, `L²` norm contraction, unitary contraction, and
 pushforward projection preservation for isometries. Source: SCP10, §7, lines 2977–3019. -/
@@ -96,7 +88,7 @@ theorem bondConjugate_partialIsometry_props {α β γ : Type*} [Fintype α] [Fin
     (V.IsIsometry → ∀ P : Matrix α α ℂ, P * P = P →
       (V * P * Vᴴ) * (V * P * Vᴴ) = V * P * Vᴴ) := by
   have hV : ‖V‖ ≤ 1 := by
-    have hJ1 := l2_opNorm_le_one_of_isIsometry hJ
+    have hJ1 := Matrix.IsIsometry.l2_opNorm_le_one hJ
     have hsq : ‖V‖ ^ 2 ≤ 1 := by
       rw [sq, ← Matrix.l2_opNorm_conjTranspose_mul_self, hgram]
       calc ‖J * Jᴴ‖ ≤ ‖J‖ * ‖Jᴴ‖ := Matrix.l2_opNorm_mul _ _
@@ -115,7 +107,7 @@ theorem bondConjugate_partialIsometry_props {α β γ : Type*} [Fintype α] [Fin
       Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc, hO.eq],
     fun O hO => by simpa only [bondConjugate, Matrix.mul_assoc] using
       hO.conjTranspose_mul_mul_same V,
-    hnorm, fun U hU => (hnorm U).trans (l2_opNorm_le_one_of_isIsometry
+    hnorm, fun U hU => (hnorm U).trans (Matrix.IsIsometry.l2_opNorm_le_one
       (Matrix.mem_unitaryGroup_iff'.mp hU)), fun hViso P hP => by
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc Vᴴ V, hViso, Matrix.one_mul, ← Matrix.mul_assoc P P, hP]⟩

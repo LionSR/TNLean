@@ -83,11 +83,6 @@ section ComponentMap
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
 variable {D : ι → ℕ}
 
-noncomputable instance instSimple [∀ i, NeZero (D i)] (i : ι) :
-    IsSimpleRing (Matrix (Fin (D i)) (Fin (D i)) ℂ) := by
-  have : Nonempty (Fin (D i)) := Fin.pos_iff_nonempty.mp (NeZero.pos (D i))
-  exact IsSimpleRing.matrix (Fin (D i)) ℂ
-
 /-- The homogeneous matrix-algebra specialization of `blockComponentMap`:
 `M ↦ T(Pi.single i M)(σ i)`. -/
 noncomputable def componentMap

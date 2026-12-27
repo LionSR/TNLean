@@ -147,7 +147,7 @@ theorem multiBlockLeftCompose_mul_fBlock_of_sum (F : FusionFSymbols Nf) (a b c :
       Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceIte, mul_zero]]
   simp only [↓reduceIte]
   refine Finset.sum_congr rfl fun v _ ↦ (Finset.sum_congr rfl fun η _ ↦
-    Finset.sum_congr rfl fun χ' _ ↦ by rw [hA, Finset.sum_mul]).trans (sum_pull2 _)
+    Finset.sum_congr rfl fun χ' _ ↦ by rw [hA, Finset.sum_mul]).trans Finset.sum_comm_cycle
 /-- Left-two-leg embedding `P ↦ P ⊗ 1` from `MultiBlockExtPairAlg M` into
 `MultiBlockExtTripleAlg M`. -/
 def multiBlockTripleLeftEmbed (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=

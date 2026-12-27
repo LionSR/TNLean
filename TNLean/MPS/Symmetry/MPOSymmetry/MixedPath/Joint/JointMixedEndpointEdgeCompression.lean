@@ -62,12 +62,6 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The Euclidean linear map of the identity matrix is the identity linear endomorphism. -/
-theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
-    Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
-
 /-- Two square complex matrices commute iff their induced Euclidean linear endomorphisms commute. -/
 theorem commute_toEuclideanLin_iff_matrix {n : Type*} [Fintype n] [DecidableEq n]
     {A B : Matrix n n ℂ} :
@@ -216,7 +210,7 @@ private theorem ker_toEuclideanLin_place_comap_piKronecker
     have hinv := congrArg
       (Matrix.toEuclideanLin ((1 : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) ⊗ₖ GC)) hxy
     simp only [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, ← Matrix.mul_kronecker_mul,
-      Matrix.mul_one, hGCFC, Matrix.one_kronecker_one, toEuclideanLin_one,
+      Matrix.mul_one, hGCFC, Matrix.one_kronecker_one, Matrix.toLpLin_one,
       LinearMap.id_apply] at hinv
     exact hinv
   rw [hsplit, Matrix.toLpLin_mul_same, LinearMap.comp_apply]
@@ -291,7 +285,7 @@ private theorem isometry_compression_eq_orthogonal_starProjection
     (Matrix.toEuclideanLin J).isometryOfInner fun v w ↦ by
       rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
         ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
-        hJ, toEuclideanLin_one, LinearMap.id_apply]
+        hJ, Matrix.toLpLin_one, LinearMap.id_apply]
   have hU_comm : Commute (U.toLinearMap ∘ₗ U.toLinearMap.adjoint) (Matrix.toEuclideanLin H) := by
     change Commute (Matrix.toEuclideanLin J ∘ₗ (Matrix.toEuclideanLin J).adjoint) _
     rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same]
@@ -462,7 +456,7 @@ private theorem placeAt_polar_commute_and_le {κ : Type*} [Fintype κ] [Decidabl
   · rw [← commute_toEuclideanLin_iff_matrix, toEuclideanLin_jointMixedEndpointParentInteraction,
       hP_eq_star]
     exact Submodule.commute_starProjection_one_sub_starProjection_of_le hS_le
-  · rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, toEuclideanLin_one,
+  · rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_sub, Matrix.toLpLin_one,
       toEuclideanLin_jointMixedEndpointParentInteraction, hP_eq_star]
     exact Submodule.one_sub_starProjection_le_one_sub_starProjection_of_le hS_le
 

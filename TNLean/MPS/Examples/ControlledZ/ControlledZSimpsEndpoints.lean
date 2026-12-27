@@ -44,9 +44,6 @@ namespace ControlledZGauging
 
 /-! ### Local charged endpoint operators on uniformly boundary-spanning SIMPS -/
 
-private theorem natCast_eq_mk {N n : ℕ} [NeZero N] (h : n < N) : ((n : ℕ) : Fin N) = ⟨n, h⟩ :=
-  Fin.ext (Fin.val_cast_of_lt h)
-
 /-- Operator on `Fin N → Fin 2` acting only on the `ℓ` interior sites `s + 1, ..., s + ℓ`,
 conditioned on the fixed boundary bits `σ s` and `σ (s + ℓ + 1)`. -/
 def windowCondOp (N s ℓ : ℕ) (h : s + ℓ + 1 < N)
@@ -122,7 +119,7 @@ theorem windowCondOp_cz_charge {N s ℓ : ℕ} [NeZero N] (h : s + ℓ + 1 < N)
     have hratio := czPhase_winUpd_mul (by omega : s + ℓ < N) σ
       (fun j ↦ σ ⟨s + 1 + j.val, by omega⟩) (fun j ↦ τ ⟨s + 1 + j.val, by omega⟩)
     rw [winUpd_eq_of_forall (by omega) fun _ _ ↦ rfl, winUpd_eq_of_forall (by omega) hagree,
-      natCast_eq_mk (by omega : s < N), natCast_eq_mk h, hcoeff _ _ _ _ hc0] at hratio
+      Fin.natCast_eq_mk (by omega : s < N), Fin.natCast_eq_mk h, hcoeff _ _ _ _ hc0] at hratio
     have hsq : czPhase τ * czPhase τ = 1 := by
       rw [czPhase, ← Finset.prod_mul_distrib]
       exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
@@ -160,8 +157,8 @@ private theorem windowCondOp_mulVec_trace {N ℓ D : ℕ} [NeZero N]
   have hs' : s + ℓ < N := by omega
   have hself := siteProd_winUpd_self S hs' σ fun j ↦ σ ⟨s + 1 + j.val, by omega⟩
   rw [winUpd_eq_of_forall hs' fun _ _ ↦ rfl] at hself
-  simp only [windowCondOp_mulVec, hA, hB, siteProd_winUpd_self S hs', hself, natCast_eq_mk hs,
-    natCast_eq_mk (by omega : s < N), ← hc, Finset.mul_sum,
+  simp only [windowCondOp_mulVec, hA, hB, siteProd_winUpd_self S hs', hself, Fin.natCast_eq_mk hs,
+    Fin.natCast_eq_mk (by omega : s < N), ← hc, Finset.mul_sum,
     Finset.sum_mul, Matrix.trace_sum, Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul,
     smul_eq_mul]
 

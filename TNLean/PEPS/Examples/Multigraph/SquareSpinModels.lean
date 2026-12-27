@@ -357,9 +357,6 @@ private theorem rvbSingletY_antisymm (a b : Fin 2) :
   revert a b
   decide
 
-private theorem zmod2_sub_one (x : ZMod 2) : x - 1 = x + 1 := by
-  revert x; decide
-
 /-- The exchange of the two parallel horizontal bonds of every row. -/
 private def rvbTwoThreeSwap : Equiv.Perm (TorusLabelledBond 2 3) :=
   Function.Involutive.toPerm (fun e ↦ if e.2 then e else ((e.1.1 + 1, e.1.2), false)) <| by
@@ -374,7 +371,7 @@ private theorem rvbTwoThreeSwap_covering {c : TorusLabelledBond 2 3 → Bool}
     c ((x - 1, y), false)].count true = 1 := hc (x, y)
   change [c ((x, y), true), c ((x + 1, y), false), c ((x, y - 1), true),
     c ((x - 1 + 1, y), false)].count true = 1
-  rw [sub_add_cancel, ← zmod2_sub_one, ← h]
+  rw [sub_add_cancel, ← CharTwo.sub_eq_add x 1, ← h]
   simp only [List.count_cons, List.count_nil]
   omega
 
@@ -485,7 +482,8 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
   let horizCov : (ZMod 3 → Bool) → D := fun f =>
     ⟨fun e => !e.2 && decide (e.1.1 = if f e.1.2 then 1 else 0), by
       intro ⟨x, y⟩
-      simp only [Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and, zmod2_sub_one x]
+      simp only [Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and,
+        CharTwo.sub_eq_add x 1]
       exact horizCov_count x (f y)⟩
   have hval : ∀ f : ZMod 3 → Bool,
       (∏ e : TorusLabelledBond 2 3,

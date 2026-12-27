@@ -260,8 +260,8 @@ theorem changeFusionBasis_mem_multiBlockCoupledPentagonLocus
       simp only [changeFusionBasisL_apply, Fintype.sum_mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
     simp only [hleft, hright]
-    refine (Finset.sum_congr rfl fun v _ ↦ (sum_pull2 _).symm).trans
-      ((sum_pull2 _).symm.trans (Eq.trans ?_ (sum_pull2 _)))
+    refine (Finset.sum_congr rfl fun v _ ↦ Finset.sum_comm_cycle.symm).trans
+      (Finset.sum_comm_cycle.symm.trans (Eq.trans ?_ Finset.sum_comm_cycle))
     refine Finset.sum_congr rfl fun μ' _ ↦ Finset.sum_congr rfl fun ν' _ ↦ ?_
     simp only [← Finset.sum_mul]
     rw [hL.2 a b c e f x y z w i j k l' μ' ν']
