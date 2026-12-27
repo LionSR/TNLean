@@ -471,3 +471,589 @@ The common final-bond identity factor is suppressed in these formulas.
     Traces of the exact decompositions give the periodic expansions; then apply
     Lemmas~\ref{thm:glm_boundary_fusion_associative} and~\ref{thm:glm_boundary_action_nimrep}.
 \end{proof}
+
+\subsection{How many coefficients suffice for every open stack?}
+\label{sec:mpo_open_rectangles}
+
+An open operator can retain more information than its periodic traces.
+We now let the coefficient space grow until it can read every endpoint
+of every positive stack. Theorem~\ref{thm:open_rectangle_realization}
+tests a proposed dimension with one finite matrix. The test requires
+neither injective blocks nor a canonical form. The same cut also
+determines what can be retained when the layers act on a segment of a state.
+
+\begin{definition}[Open rectangle table]\leanok
+    \label{def:open_rectangle_table}
+    \lean{MPOTensor.Rectangle.Site,
+        MPOTensor.Rectangle.Edge,
+        MPOTensor.Rectangle.Through,
+        MPOTensor.Rectangle.entry,
+        MPOTensor.Rectangle.table,
+        MPOTensor.Rectangle.rank,
+        MPOTensor.Rectangle.row,
+        MPOTensor.Rectangle.col,
+        MPOTensor.Rectangle.Stacks,
+        MPOTensor.Rectangle.stackWord,
+        MPOTensor.Rectangle.imageSpace,
+        MPOTensor.Rectangle.imageAlgebra,
+        MPOTensor.Rectangle.observe}
+    \uses{def:mpo_tensor}
+    At each crossing place an MPO tensor $T$ on $U\otimes W$.
+    A word $x=(I,J)$ labels the physical output and input of a row
+    of sites. A word $y$ gives one pair of bond indices for each
+    layer. Both lengths are positive. Write $Z(x,y)$ for the
+    contraction with these ends open. The joint table through $n$
+    sites and $m$ layers has rank
+    \begin{align*}
+        r(n,m)&=\operatorname{rank}
+            (Z(x,y))_{1\leq |x|\leq n,\;1\leq |y|\leq m}.
+    \end{align*}
+    The complete row $b_x$ is a sequence of bond matrices, one per
+    stack height. Write $B$ for the span of these rows and
+    $\pi_m$ for restriction to the first $m$ heights.
+\end{definition}
+
+\begin{lemma}[Stabilization of the two cutoffs]\leanok
+    \label{lem:open_rectangle_plateau}
+    \lean{MPOTensor.Rectangle.rank_mono,
+        MPOTensor.Rectangle.rank_eq_succ_iff,
+        MPOTensor.Rectangle.rank_le_iff,
+        MPOTensor.Rectangle.stackWord_mem,
+        MPOTensor.Rectangle.mul_mem_span,
+        MPOTensor.Rectangle.observe_injOn,
+        MPOTensor.Rectangle.finite_and_finrank_imageSpace,
+        MPOTensor.Rectangle.finite_imageSpace_iff}
+    \uses{def:open_rectangle_table}
+    Rank is monotone in both cutoffs. Equality
+    $r(n,m)=r(n+1,m+1)$ holds precisely when $r(n,m)$ bounds all
+    ranks. At equality $\pi_m$ separates $B$ and $\dim B=r(n,m)$.
+    Thus $B$ has dimension at most $k$ exactly when
+    $r(k+1,k+1)\leq k$. It is an algebra under componentwise
+    multiplication, which concatenates the physical words.
+\end{lemma}
+\begin{proof}\leanok
+    On columns through $m+1$, rows through $n$ already span rows
+    through $n+1$. Adding a site acts by multiplication by fixed
+    matrices, so this span contains all rows. On unrestricted rows,
+    columns through $m$ therefore span those through $m+1$.
+    Adding a layer likewise preserves their span. Thus $\pi_m$ loses
+    no information. Every diagonal step before stabilization increases
+    rank by at least one, starting at $r(0,0)=0$. Concatenation
+    preserves the set of rows and hence its linear span.
+\end{proof}
+
+\begin{lemma}[Separating boundary measurements]\leanok
+    \label{lem:open_rectangle_readouts}
+    \lean{MPOTensor.eq_zero_of_boundary_pairs,
+        MPOTensor.exists_map_iff_fst_injective,
+        MPOTensor.exists_map_iff_readouts,
+        MPOTensor.exists_tensorMap_iff_boundary_pairs}
+    An assignment $u_i\mapsto v_i$ extends linearly precisely when
+    projection to the first factor is injective on the span of
+    $(u_i,v_i)$. Equivalently, each member of a separating family of
+    linear measurements on the target extends along the assignment.
+    For a tensor product it suffices to use pairs of separating
+    measurements on its factors.
+\end{lemma}
+\begin{proof}\leanok
+    An injective projection has a linear left inverse. Apply the same
+    fact to the joint measurement map. For a tensor product, contraction
+    on either factor followed by all measurements on the other detects
+    zero. Taking coordinates in a basis of one factor proves separation.
+\end{proof}
+
+\begin{definition}[Reading endpoints and splitting layers]\leanok
+    \label{def:open_rectangle_split}
+    \lean{MPOTensor.Rectangle.IsStackCoproduct,
+        MPOTensor.Rectangle.IsStackClosed,
+        MPOTensor.Rectangle.ReadsBoundaries,
+        MPOTensor.Rectangle.mark,
+        MPOTensor.Rectangle.boundary}
+    \uses{def:open_rectangle_table}
+    A realization assigns $u_{IJ}\in V$ to each physical pair.
+    Each one-layer bond entry of $T_{i_1j_1}\cdots T_{i_nj_n}$
+    must be a fixed linear reading of $u_{IJ}$ at every length.
+    A single linear map $\delta:V\to V\otimes V$ must satisfy
+    \begin{align*}
+        \delta u_{IJ}&=\sum_K u_{IK}\otimes u_{KJ}.
+    \end{align*}
+    The assignment is closed under stacking if the matrix products
+    of any two readings are again one reading at every length.
+    For $B$ take $u_{IJ}=b_{IJ}$ and evaluate at any column $y$.
+\end{definition}
+
+\begin{theorem}[Minimum dimension for open stacks]\leanok
+    \label{thm:open_rectangle_realization}
+    \lean{MPOTensor.Rectangle.exists_stackCoproduct_iff,
+        MPOTensor.Rectangle.boundary_product,
+        MPOTensor.Rectangle.mark_stackClosed,
+        MPOTensor.Rectangle.mark_mul,
+        MPOTensor.Rectangle.contract_append,
+        MPOTensor.Rectangle.IsStackCoproduct.coassoc,
+        MPOTensor.Rectangle.IsStackCoproduct.map_mul,
+        MPOTensor.Rectangle.existsUnique_stackCoproduct,
+        MPOTensor.Rectangle.readsBoundaries_mark,
+        MPOTensor.Rectangle.ReadsBoundaries.rank_le,
+        MPOTensor.Rectangle.ReadsBoundaries.existsUnique_quotient,
+        MPOTensor.Rectangle.quotient_comul,
+        MPOTensor.Rectangle.quotient_mul,
+        MPOTensor.Rectangle.exists_realization_iff}
+    \uses{def:open_rectangle_split}
+    A realization on a prescribed $k$-dimensional space exists if
+    and only if $r(k+1,k+1)\leq k$. On $B$, even in infinite
+    dimension, the splitting exists uniquely, is multiplicative and
+    is coassociative. Every realization spanned by its assigned vectors
+    maps onto $B$ by a unique linear map carrying $u_x$ to $b_x$.
+    It respects splitting and, when the assigned vectors represent
+    concatenation, multiplication as well.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_plateau,lem:open_rectangle_readouts}
+    A splitting exists exactly under closure by stacking, by testing
+    its proposed values against pairs of boundary labels. On $B$
+    column evaluations separate and their products concatenate the
+    columns. This gives the splitting. Splitting twice sums over two
+    intermediate strings in either order. Concatenation separates the
+    sum at the common cut. In any realization iterating the splitting
+    reads every column. This gives the rank bound and the map onto $B$,
+    whose properties follow on spanning words. Conversely embed $B$
+    in the prescribed space and extend the splitting using a linear
+    left inverse.
+\end{proof}
+
+
+\subsection{Inserting an operator and acting on a segment}
+
+\begin{definition}[A physical operation between layers]\leanok
+    \label{def:open_rectangle_intervention}
+    \lean{MPOTensor.Rectangle.stack,
+        MPOTensor.Rectangle.IsStackUnit,
+        MPOTensor.Rectangle.readout,
+        MPOTensor.Rectangle.inserted}
+    \uses{def:open_rectangle_split}
+    For a splitting on $V$, use the product
+    $(fg)(v)=(f\otimes g)\delta v$ on linear readings.
+    Suppose this product has a unit $\varepsilon$. At a fixed
+    positive length define
+    \begin{align*}
+        \rho(f)_{IJ}&=f(u_{IJ}),&
+        P&=\rho(\varepsilon),&
+        z^X_{IJ}&=\sum_{K,H} X_{KH}\,u_{IK}\otimes u_{HJ}.
+    \end{align*}
+    Here $X$ acts on the physical spins between two layers.
+\end{definition}
+
+\begin{theorem}[Which insertions survive fusion]\leanok
+    \label{thm:open_rectangle_intervention}
+    \lean{MPOTensor.Rectangle.IsStackCoproduct.readout_stack,
+        MPOTensor.Rectangle.IsStackCoproduct.inserted_mem_range_iff,
+        MPOTensor.Rectangle.inserted_single,
+        MPOTensor.Rectangle.IsStackCoproduct.all_insertions_iff}
+    \uses{def:open_rectangle_intervention}
+    All $z^X_{IJ}$ belong to $\delta V$ precisely when $PXP$
+    commutes with every $\rho(f)$. Every $X$ passes this test
+    precisely when all $\rho(f)$ are scalar multiples of $P$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts}
+    The splitting gives $\rho(fg)=\rho(f)\rho(g)$. Putting the unit
+    above and below $f$ gives $PX\rho(f)=\rho(f)XP$, which is the
+    stated commutation. Conversely this equality gives
+    $z^X_{IJ}=\delta(\sum_K(PX)_{IK}u_{KJ})$ by evaluation on pairs.
+    A matrix unit for $X$ then gives
+    $P_{IK}\rho(f)_{HJ}=\rho(f)_{IK}P_{HJ}$.
+    Fix a nonzero entry of $P$ or use $\rho(f)=0$ when $P=0$.
+\end{proof}
+
+\begin{definition}[The reduced bond and a marked segment]\leanok
+    \label{def:open_segment_context}
+    \lean{MPOTensor.Rectangle.Language,
+        MPOTensor.Rectangle.residual,
+        MPOTensor.Rectangle.cutSpace,
+        MPOTensor.Rectangle.cutVector,
+        MPOTensor.Rectangle.shift,
+        MPOTensor.Rectangle.shift_apply,
+        MPOTensor.Rectangle.shift_nil,
+        MPOTensor.Rectangle.shift_append,
+        MPOTensor.Rectangle.shift_cutVector,
+        MPOTensor.Rectangle.response,
+        MPOTensor.Rectangle.ReadsContexts,
+        MPOTensor.Rectangle.cutWords}
+    Let $p(w)e$ collect the left readings of a word $w$ for a
+    right input $e$. Form the space $H$ spanned by the functions
+    $h_{v,e}(u)=p(uv)e$ and define $(x_w h)(u)=h(uw)$.
+    Here $u,v$ may be empty. A positive segment $I$ has operator
+    $x_I$ on $H$. A family $y_I$ reads every exterior if for each
+    $u,v,e$ a fixed linear map carries $y_I$ to $p(uIv)e$.
+\end{definition}
+
+\begin{lemma}[The bond seen by all exterior words]\leanok
+    \label{lem:open_segment_context}
+    \lean{MPOTensor.Rectangle.map_response_eq_cutSpace,
+        MPOTensor.Rectangle.exists_equiv_cutSpace,
+        MPOTensor.Rectangle.readsContexts_iff}
+    \uses{def:open_segment_context}
+    Compare the scalar minimization theorem in
+    \cite[Theorems~3.6, 3.7 and 4.3]{Kiefer2020Notes}.
+    For a realization $p(w)e=P A_w E e$ respecting concatenation,
+    the map $y\mapsto(u\mapsto P A_u y)$ sends the span of
+    $A_v E e$ onto $H$. If this span is the whole bond and the
+    map is injective, it identifies the word actions and the marked
+    suffix vectors. A family $y_I$ reads every exterior exactly
+    when a single linear map carries $y_I$ to $x_I$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts}
+    The image of $A_v E e$ is $h_{v,e}$. For the segment assertion
+    the tests $T\mapsto (T h_{v,e})(u)$ separate operators on $H$
+    and evaluate $x_I$ to $p(uIv)e$.
+\end{proof}
+
+\begin{definition}[An open layer acting on a state]\leanok
+    \label{def:open_segment_action}
+    \lean{MPOTensor.Rectangle.StateWords,
+        MPOTensor.Rectangle.acted,
+        MPOTensor.Rectangle.IsWordAction,
+        MPOTensor.Rectangle.actionSpace,
+        MPOTensor.Rectangle.actionMark,
+        MPOTensor.Rectangle.JoinsWords,
+        MPOTensor.Rectangle.cutAlgebra,
+        MPOTensor.Rectangle.segment}
+    \uses{def:open_rectangle_split,def:open_segment_context}
+    For state coefficients $x_I$ in any space $V$, retain
+    \begin{align*}
+        z_I&=\sum_J b_{IJ}\otimes x_J,&
+        g_I&=(x_I,z_I),&
+        G&=\operatorname{span}\{g_I\}.
+    \end{align*}
+    An action on $x$ is a linear map $\alpha$ with $\alpha x_I=z_I$.
+    It need not have a counit. For segment operators on $H$ use
+    componentwise multiplication on the pairs.
+\end{definition}
+
+\begin{lemma}[When the original state coefficients suffice]\leanok
+    \label{lem:open_segment_no_extension}
+    \lean{MPOTensor.Rectangle.exists_wordAction_iff,
+        MPOTensor.Rectangle.exists_wordAction_iff_injective,
+        MPOTensor.Rectangle.actionSpace_finrank_le,
+        MPOTensor.Rectangle.actionMark_span}
+    \uses{def:open_segment_action}
+    An action exists on $V$ precisely when projection $G\to V$
+    is injective. Equivalently every pair of readings of operator
+    and state gives a linear reading of the original state.
+    In finite dimensions $\dim G\leq(1+\dim B)\dim V$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts}
+    Apply separation to $x_I\mapsto z_I$ and count dimensions in
+    $V\oplus(B\otimes V)$.
+\end{proof}
+
+\begin{theorem}[Minimum segment with arbitrary exteriors and repeated action]\leanok
+    \label{thm:open_segment_minimal}
+    \lean{MPOTensor.Rectangle.IsWordAction.exists_quotient,
+        MPOTensor.Rectangle.IsWordAction.intertwines,
+        MPOTensor.Rectangle.IsWordAction.finrank_le,
+        MPOTensor.Rectangle.IsStackCoproduct.split_acted,
+        MPOTensor.Rectangle.IsStackCoproduct.exists_minimal_action,
+        MPOTensor.Rectangle.IsWordAction.coassoc,
+        MPOTensor.Rectangle.exists_cutAction,
+        MPOTensor.Rectangle.ReadsContexts.finrank_le,
+        MPOTensor.Rectangle.JoinsWords.acted,
+        MPOTensor.Rectangle.JoinsWords.paired,
+        MPOTensor.Rectangle.IsWordAction.map_mul,
+        MPOTensor.Rectangle.joinsWords_cutWords,
+        MPOTensor.Rectangle.segment_span,
+        MPOTensor.Rectangle.joinsWords_segment,
+        MPOTensor.Rectangle.exists_segmentAction,
+        MPOTensor.Rectangle.ReadsContexts.existsUnique_quotient}
+    \uses{def:open_segment_action}
+    The pairs admit a coassociative action and retain the original
+    coefficients. Any realization with a linear readout of $x_I$ and
+    an action maps onto $G$ by a linear map preserving the words.
+    On spanning families this map is unique and intertwines the
+    actions. In particular, for the reduced segment operators this
+    gives the smallest space reading every unchanged exterior while
+    allowing further layers on the segment. The pairs then form an
+    algebra and the action respects multiplication.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_segment_context,thm:open_rectangle_realization}
+    The proposed value $\sum_J b_{IJ}\otimes g_J$ has components
+    $z_I$ and $(\delta\otimes 1)z_I$ after reassociation. This
+    defines an action by linearity. The same summation proves
+    coassociativity. Apply the competing readout before and after
+    one layer to recover both components. On the segment,
+    $x_{IK}=x_Ix_K$ and splitting the intermediate string gives
+    $z_{IK}=z_Iz_K$. The same calculation gives multiplicativity
+    of the action on the spanning pairs.
+\end{proof}
+
+
+\subsection{Solvable crossings with both empty sides}
+
+Wang \cite[Theorem~1 and note~84]{Wang2025HopfCircuits} asks
+whether every solution of the local exchange equations comes from
+a bialgebra. We first keep the physical crossing fixed. We then
+ask when the auxiliary matrices themselves are recovered.
+
+\begin{definition}[Exchange equations]\leanok
+    \label{def:open_exchange}
+    \lean{MPOTensor.Rectangle.Exchange,
+        MPOTensor.Rectangle.Exchange.appendIndex,
+        MPOTensor.Rectangle.Exchange.component,
+        MPOTensor.Rectangle.Exchange.readings}
+    \uses{def:open_rectangle_table}
+    On a finite-dimensional auxiliary space $E$ take endomorphisms
+    $V_{ij},R_{ab}$, a vector $r$ and a linear functional $\ell$.
+    In the notation of \cite[(A17)--(A19)]{Wang2025HopfCircuits},
+    the equations for the crossing $T$ are
+    \begin{align*}
+        R_{ab}V_{ij}&=\sum_{k,c}(T_{kj})_{cb}V_{ik}R_{ac},\\
+        \ell V_{ij}&=\delta_{ij}\ell,\qquad
+        R_{ab}r=\delta_{ab}r,\qquad \ell(r)=1 .
+    \end{align*}
+    For $x\in E$ form the array $H(x)$ of readings
+    $\ell R_{a_1b_1}\cdots R_{a_mb_m}x$ at all heights $m\geq0$.
+    Appending a bond pair appends one more matrix on the right.
+\end{definition}
+
+\begin{definition}[The table including empty sides]\leanok
+    \label{def:open_exchange_table}
+    \lean{MPOTensor.Rectangle.Unital.Levels,
+        MPOTensor.Rectangle.Unital.row,
+        MPOTensor.Rectangle.Unital.model,
+        MPOTensor.Rectangle.Unital.word,
+        MPOTensor.Rectangle.Unital.letter,
+        MPOTensor.Rectangle.Unital.coord}
+    \uses{def:open_rectangle_table}
+    Allow zero sites and zero layers. The empty word represents
+    the identity on every stack, and the empty stack has value
+    $\delta_{IJ}$ on word $(I,J)$. Let $A$ be the simultaneous
+    span of the rows $b_{IJ}$, now including the empty word.
+    Write $v_{ij}$ for a one-site row.
+\end{definition}
+
+\begin{theorem}[The bialgebra of the extended table]\leanok
+    \label{thm:open_exchange_table}
+    \lean{MPOTensor.Rectangle.empty_stack,
+        MPOTensor.Rectangle.stack_entry_succ,
+        MPOTensor.Rectangle.stack_entry_product,
+        MPOTensor.Rectangle.Unital.row_zero,
+        MPOTensor.Rectangle.Unital.row_mul,
+        MPOTensor.Rectangle.Unital.word_span,
+        MPOTensor.Rectangle.Unital.word_mul,
+        MPOTensor.Rectangle.Unital.letter_apply,
+        MPOTensor.Rectangle.Unital.exists_split,
+        MPOTensor.Rectangle.Unital.delta,
+        MPOTensor.Rectangle.Unital.delta_word,
+        MPOTensor.Rectangle.Unital.eps,
+        MPOTensor.Rectangle.Unital.eps_word,
+        MPOTensor.Rectangle.Unital.hom_ext,
+        MPOTensor.Rectangle.Unital.modelBialgebra,
+        MPOTensor.Rectangle.Unital.comul_word,
+        MPOTensor.Rectangle.Unital.counit_word,
+        MPOTensor.Rectangle.Unital.readout,
+        MPOTensor.Rectangle.Unital.readout_letter,
+        MPOTensor.Rectangle.Unital.comul_letter,
+        MPOTensor.Rectangle.Unital.counit_letter}
+    \uses{def:open_exchange_table}
+    The rows form a bialgebra with concatenation as product,
+    the empty word as unit and the empty stack as counit. The coproduct is
+    $\Delta b_{IJ}=\sum_K b_{IK}\otimes b_{KJ}$. In particular $v$
+    is a corepresentation. Reading a single layer gives a
+    representation $\rho$ with $\rho(v_{ij})=T_{ij}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_rectangle_readouts,thm:open_rectangle_realization}
+    Two entries on exposed stacks still multiply to one entry.
+    At height zero this is the identity matrix law, and adding a
+    layer contracts one more intermediate string. Thus splitting
+    extends by linearity as in the positive table. The sums over
+    intermediate strings prove multiplicativity and coassociativity.
+    The empty word splits as $1\otimes1$. A diagonal reading
+    eliminates the corresponding sum, giving the two counit laws.
+    Reading a single layer respects multiplication by concatenation.
+    Each identity on words extends to their span.
+\end{proof}
+
+\begin{theorem}[Minimal solution of the exchange equations]\leanok
+    \label{thm:open_exchange_minimal}
+    \lean{MPOTensor.Rectangle.Exchange.readings_zero,
+        MPOTensor.Rectangle.Exchange.readings_succ,
+        MPOTensor.Rectangle.Exchange.readings_right,
+        MPOTensor.Rectangle.Exchange.readings_site,
+        MPOTensor.Rectangle.Exchange.model_le_range,
+        MPOTensor.Rectangle.Exchange.finite_model,
+        MPOTensor.Rectangle.Exchange.exists_equiv,
+        MPOTensor.Rectangle.Exchange.entryForm,
+        MPOTensor.Rectangle.Exchange.layer,
+        MPOTensor.Rectangle.Exchange.layer_apply,
+        MPOTensor.Rectangle.Exchange.layer_letter,
+        MPOTensor.Rectangle.Exchange.regular,
+        MPOTensor.Rectangle.Exchange.exists_exchange_iff,
+        MPOTensor.Rectangle.Exchange.regular_of_minimal}
+    \uses{def:open_exchange,thm:open_exchange_table}
+    There is a solution of dimension at most $k$ if and only if
+    $\dim A\leq k$. At equality of the auxiliary dimension with
+    $\dim A$, one linear isomorphism identifies both endpoints
+    and both families of matrices with
+    \begin{align*}
+        r&=1,\qquad \ell=\epsilon,\qquad
+        V_{ij}x=xv_{ij},\qquad
+        R_{ab}x=(\mathrm{id}\otimes\rho_{ab})\Delta x.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:open_exchange_table}
+    The equations on $A$ follow from multiplicativity of the
+    coproduct and the matrix entries of $\rho$. Conversely
+    $H(r)=1$, and $H(V_{ij}x)=H(x)v_{ij}$ by induction on
+    the stack height. The initial case is the left endpoint law,
+    and the inductive step moves the last $R$ past $V$.
+    Hence $A\subseteq H(E)$, proving the dimension bound.
+    At equality $H$ is an isomorphism onto $A$.
+    It respects $r$, $\ell$ and $V$ by construction. Reading
+    the last layer of a word is exactly evaluation of the
+    second coproduct factor by $\rho_{ab}$. Since words span,
+    this identifies $R$ as well.
+\end{proof}
+
+\begin{theorem}[An obstruction on the original auxiliary space]\leanok
+    \label{thm:open_exchange_obstruction}
+    \lean{MPOTensor.Rectangle.Exchange.jordan,
+        MPOTensor.Rectangle.Exchange.jordan_not_regular}
+    \uses{def:open_exchange}
+    For scalar $T=1$ take $R=I$, $V(x,y)=(x,x+y)$,
+    $r=(1,0)$ and $\ell(x,y)=x$. This satisfies the exchange
+    equations. No linear isomorphism onto a bialgebra can send
+    $r$ to the unit and $V$ to right multiplication by a
+    one-dimensional corepresentation.
+\end{theorem}
+\begin{proof}\leanok
+    Direct substitution verifies the equations. Under such
+    an isomorphism, the coproduct sends each of $r,Vr,V^2r$
+    to its tensor square. Apply the coproduct to
+    $V^2r=2Vr-r$ and read the second coordinate twice.
+    The two sides give $4$ and $2$.
+\end{proof}
+
+\subsection{Repeated crossings on the same registers}
+
+Adding a layer introduces a new bond. Taking a power instead reuses
+the same two registers. Wang asks whether the powers of the canonical
+tensor of a finite-dimensional weak Hopf $C^*$-algebra eventually repeat
+\cite[Appendix~E.3, (E21)]{Wang2025HopfCircuits}.
+We isolate the implication from a presentation of the double,
+the base identities and the scalar twist equations. The target
+weight comes from the factorization of the pivot in
+\cite[Lemmas~4.12--4.13]{Bohm1999WeakHopf}.
+
+\begin{definition}[The weighted product in the double]\leanok
+    \label{def:open_double_product}
+    \lean{MPOTensor.Double.fold,
+        MPOTensor.Double.fold_tmul,
+        MPOTensor.Double.relations,
+        MPOTensor.Double.IsRibbonFormula}
+    Let $H,B,D$ be complex unital algebras. Take a unital
+    algebra map $I:H\to D$ and a linear map $K:B\to D$ reversing
+    multiplication. For $s\in H$ define $F_s(a\otimes b)=K(b)I(sa)$.
+    Given $L,R\subseteq H$ and $j,k:H\to B$, let $J$ be the span
+    of the following relations for $z\in L$, $y\in R$ and arbitrary
+    $a\in H$, $b\in B$,
+    \begin{align*}
+        za\otimes b-a\otimes j(z)b,\qquad
+        ya\otimes b-a\otimes k(y)b .
+    \end{align*}
+    Take $c=\sum_i a_i\otimes b_i$, an invertible $g\in H$ and a
+    central invertible $\nu\in D$. The ribbon identity used here is
+    \begin{align}
+        \nu I(g)&=\sum_i K(b_i) I(g^{-1}a_i g).
+        \label{eq:open_ribbon_identity}
+    \end{align}
+    These conventions follow the opposite dual multiplication in
+    \cite[(31)--(37)]{Nikshych2000Invariants}.
+\end{definition}
+
+\begin{lemma}[Separation on the surviving subspace]\leanok
+    \label{lem:open_double_separates}
+    \lean{MPOTensor.Double.support_mul_eq_zero_of_fold_eq_zero,
+        MPOTensor.Double.support_mul_pow}
+    \uses{def:open_double_product}
+    Write $a$ and $\widehat b$ for $a\otimes1$ and $1\otimes b$
+    inside the tensor product. Suppose $\ker F_1\subseteq J$,
+    $pq=qp$ and $\ell\in H$ is invertible. If
+    \begin{align*}
+       p\ell z&=p\ell\,\widehat{j(z)},&
+       q\ell y&=q\ell\,\widehat{k(y)}
+    \end{align*}
+    for every $z\in L$ and $y\in R$, then $pq\ker F_{\ell^{-1}}=0$.
+    Furthermore $pc=c$ and $qc=cp$ imply $pq c^{n+2}=c^{n+2}$
+    for every $n\geq0$.
+\end{lemma}
+\begin{proof}\leanok
+    For $F_{\ell^{-1}}(x)=0$, the vector $\ell^{-1}x$ lies in $J$.
+    Left multiplication by $pq\ell$ kills both types of relations.
+    For the second assertion $pqc^2=pcpc=c^2$.
+\end{proof}
+
+\begin{lemma}[The scalar twist equations force finite order]\leanok
+    \label{lem:open_double_vafa}
+    \lean{MPOTensor.Double.exists_twist_exponent}
+    For a finite family of elements $\theta_i$ of a commutative
+    group, suppose there are positive integers $n_i$ and nonnegative
+    integers $m_{ij}$ satisfying
+    \begin{align}
+        \theta_i^{4n_i}&=\prod_j\theta_j^{m_{ij}},&
+        \sum_j m_{ij}&=3n_i.
+        \label{eq:open_three_channel}
+    \end{align}
+    Then all $\theta_i$ have a common positive exponent.
+\end{lemma}
+\begin{proof}\leanok
+    The integral matrix $A=(4n_i\delta_{ij}-m_{ij})_{ij}$ has
+    no nonzero integral null vector, by considering a largest absolute
+    coordinate. Hence $\det A\ne0$. Combining the equations according
+    to the rows of the adjugate gives exponent $|\det A|$.
+\end{proof}
+
+\begin{theorem}[Period transfer under the base and ribbon identities]\leanok
+    \label{thm:open_double_period}
+    \lean{MPOTensor.Double.pow_add_eq_iff_ribbon_pow_eq_one,
+        MPOTensor.Double.exists_period_after_two}
+    \uses{def:open_double_product}
+    Suppose $H,B$ are star algebras, $\ker F_1\subseteq J$ and
+    (\ref{eq:open_ribbon_identity}) holds. Let $p,q$ commute,
+    $p^*=p$, $pc=c$, $qc=cp$. Take invertible $\ell,r\in H$
+    with $rg=\ell$. For $z\in L$ and $y\in R$ suppose
+    \begin{align*}
+        zp&=\widehat{j(z)}p,&
+        (\ell z\ell^{-1})^*&\in L,&
+        j((\ell z\ell^{-1})^*)^*&=j(z),\\
+        qy&=q\widehat{k(y)},&
+        \ell y&=y\ell .
+    \end{align*}
+    Set $s=\ell^{-1}$ and suppose $K(j(s))=I(s)$ and
+    $r^{-1}c=c\widehat{j(s)}$. Then for $n,m\geq0$,
+    \begin{align*}
+       c^{n+m+2}=c^{n+2}\quad&\Longleftrightarrow\quad\nu^m=1 .
+    \end{align*}
+    If a finite separating family of unital representations of $D$
+    sends $\nu$ to scalars satisfying (\ref{eq:open_three_channel}),
+    then $c^{N+2}=c^2$ for some positive $N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:open_double_separates,lem:open_double_vafa}
+    Apply the target relation to $(\ell z\ell^{-1})^*$ and take
+    adjoints. Multiplying on the right by $\ell$ gives the target
+    balance. The source balance follows by commutation. By
+    (\ref{eq:open_ribbon_identity}) $F_{g^{-1}}(c)=\nu$, so
+    \begin{align*}
+        F_s(c)&=F_{g^{-1}}(r^{-1}c)=K(j(s))\nu=I(s)\nu,\\
+        F_s(cx)&=\nu F_s(x).
+    \end{align*}
+    Thus $F_s(c^a)=\nu^a I(s)$ for positive $a$. Cancellation
+    and separation on the surviving subspace prove both implications.
+    Finally a common exponent of the scalars annihilates the twist
+    in every representation of the separating family.
+\end{proof}
