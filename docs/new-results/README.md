@@ -127,6 +127,13 @@ torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
 
+[Ordered spins from unconditional correlations](ordered-spin-refinements.md)
+gives directional bounds, including algebraic decay with exponent above
+$d+1$, a one-cut Schmidt approximation and an exact characterization of
+MTP₂ heat kernels. The [Ising comparison theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Subcritical.lean)
+derives a strict free-box area bound from two finite-cylinder inequalities
+and the reference two-point estimate, without a separate gap assumption.
+
 ## Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the $n \ge 3$ blocking threshold
 
 [Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the sharp $n \ge 3$ blocking threshold](mpdo-sal-gsnnch-and-three-site-rfp.md)
@@ -155,6 +162,15 @@ prime dividing $d_a^2$ to an odd power divides the on-site dimension $d$
 rank-density proof of integrality $d_a \in \mathbb{N}$ when all channel automata
 have index one, together with near-group and Fibonacci exclusions and the
 Kramers--Wannier example (`KWExample.two_dvd_of_isingFusion`).
+
+## Two-sided zippers
+
+[Two-sided zippers on one site](mpo-two-sided-zippers.md) answers
+Inamura's Outlook Question 1. The four local equations with their fixed
+points and periodic fusion give both zipper conditions simultaneously
+on one site, even with multiplicities. Under the periodic fusion-ring
+hypotheses above, one common finite blocking works for regular
+representatives of all corrected channels.
 
 ## Open boundaries and stacking
 

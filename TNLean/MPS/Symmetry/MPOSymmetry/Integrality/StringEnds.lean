@@ -140,15 +140,10 @@ theorem mulTensor_eq_sum_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂
   ext x y
   simp [pairMatrix, Matrix.sum_apply]
 
-/-- The left end of the string of a product. -/
-theorem IsLeftLocalized.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
-    {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} (hA : IsLeftLocalized A X)
-    (hB : IsLeftLocalized B X') : IsLeftLocalized (mulTensor A B) (pairMatrix X X') := by
-  refine IsLocalized.pairing (t := pairMatrixₗ D₁ D₂)
-    (fun p q M => A (p.1, q.1) * M * (A (p.2, q.2))ᴴ) (fun p M M' => ?_)
-    (fun p M => (gramEnd_apply A p M).symm) hA hB
-  change gramEnd (MPOTensor.mulTensor A B) p (pairMatrix M M') =
-    ∑ q, pairMatrixₗ D₁ D₂ (A (p.1, q.1) * M * (A (p.2, q.2))ᴴ) (gramEnd B q M')
+theorem gramEnd_mulTensor_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂)
+    (p : Fin d × Fin d) (M : Matrix (Fin D₁) (Fin D₁) ℂ) (M' : Matrix (Fin D₂) (Fin D₂) ℂ) :
+    gramEnd (MPOTensor.mulTensor A B) p (pairMatrix M M') =
+    ∑ q, pairMatrixₗ D₁ D₂ (A (p.1, q.1) * M * (A (p.2, q.2))ᴴ) (gramEnd B q M') := by
   simp only [gramEnd_apply, mulTensor_eq_sum_pairMatrix, Matrix.conjTranspose_sum, Matrix.sum_mul,
     Matrix.mul_sum, conjTranspose_pairMatrix, pairMatrix_mul, map_sum, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
@@ -157,17 +152,38 @@ theorem IsLeftLocalized.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
   rw [Finset.sum_comm]
   rfl
 
-/-- The right end of the string of a product. -/
-theorem IsLeftLocalized.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
-    {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
-    (hA : IsLeftLocalized (daggerTensor A) Y) (hB : IsLeftLocalized (daggerTensor B) Y') :
-    IsLeftLocalized (daggerTensor (MPOTensor.mulTensor A B)) (pairMatrix Y Y') := by
-  refine IsLocalized.pairing (t := (pairMatrixₗ D₁ D₂).flip)
-    (fun p q M => daggerTensor B (p.1, q.1) * M * (daggerTensor B (p.2, q.2))ᴴ) (fun p M' M => ?_)
-    (fun p M => (gramEnd_apply (daggerTensor B) p M).symm) hB hA
-  change gramEnd (daggerTensor (MPOTensor.mulTensor A B)) p (pairMatrix M M') =
+/-- The left end of the string of a product. -/
+theorem IsLocalizedAt.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} {k l : ℕ}
+    (hA : IsLocalizedAt (gramEnd A) X k) (hB : IsLocalizedAt (gramEnd B) X' l) :
+    IsLocalizedAt (gramEnd (mulTensor A B)) (pairMatrix X X') (k + l) :=
+  IsLocalizedAt.pairing (t := pairMatrixₗ D₁ D₂)
+    (fun p q M => A (p.1, q.1) * M * (A (p.2, q.2))ᴴ)
+    (gramEnd_mulTensor_pairMatrix A B)
+    (fun p M => (gramEnd_apply A p M).symm) hA hB
+
+theorem IsStableAt.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} {l : ℕ}
+    (hA : ∑ i, gramEnd A (i, i) X = (d : ℂ) • X)
+    (hB : IsLocalizedAt (gramEnd B) X' l) :
+    IsStableAt (gramEnd (mulTensor A B)) (pairMatrix X X') l :=
+  IsStableAt.pairing (t := pairMatrixₗ D₁ D₂)
+    (fun p q M => A (p.1, q.1) * M * (A (p.2, q.2))ᴴ)
+    (gramEnd_mulTensor_pairMatrix A B)
+    (fun p M => (gramEnd_apply A p M).symm) hA hB
+
+theorem IsLeftLocalized.mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {X : Matrix (Fin D₁) (Fin D₁) ℂ} {X' : Matrix (Fin D₂) (Fin D₂) ℂ} (hA : IsLeftLocalized A X)
+    (hB : IsLeftLocalized B X') : IsLeftLocalized (mulTensor A B) (pairMatrix X X') := by
+  obtain ⟨k, hk⟩ := hA
+  obtain ⟨l, hl⟩ := hB
+  exact ⟨k + l, hk.mulTensor hl⟩
+
+theorem gramEnd_daggerTensor_mulTensor_pairMatrix (A : MPOTensor d D₁) (B : MPOTensor d D₂)
+    (p : Fin d × Fin d) (M' : Matrix (Fin D₂) (Fin D₂) ℂ) (M : Matrix (Fin D₁) (Fin D₁) ℂ) :
+    gramEnd (daggerTensor (MPOTensor.mulTensor A B)) p (pairMatrix M M') =
     ∑ q, pairMatrixₗ D₁ D₂ (gramEnd (daggerTensor A) q M)
-      (daggerTensor B (p.1, q.1) * M' * (daggerTensor B (p.2, q.2))ᴴ)
+      (daggerTensor B (p.1, q.1) * M' * (daggerTensor B (p.2, q.2))ᴴ) := by
   have h : ∀ {D : ℕ} (A : MPOTensor d D) (i j), daggerTensor A (i, j) = (A (j, i))ᴴ :=
     fun _ _ _ => rfl
   simp only [gramEnd_apply, h, mulTensor_eq_sum_pairMatrix, Matrix.conjTranspose_sum,
@@ -177,6 +193,35 @@ theorem IsLeftLocalized.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTe
   rw [Finset.sum_comm]
   conv_rhs => enter [2, l]; rw [Finset.sum_comm]
   rfl
+
+/-- The right end of the string of a product. -/
+theorem IsLocalizedAt.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
+    {k l : ℕ} (hA : IsLocalizedAt (gramEnd (daggerTensor A)) Y k)
+    (hB : IsLocalizedAt (gramEnd (daggerTensor B)) Y' l) :
+    IsLocalizedAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (pairMatrix Y Y') (l + k) :=
+  IsLocalizedAt.pairing (t := (pairMatrixₗ D₁ D₂).flip)
+    (fun p q M => daggerTensor B (p.1, q.1) * M * (daggerTensor B (p.2, q.2))ᴴ)
+    (gramEnd_daggerTensor_mulTensor_pairMatrix A B)
+    (fun p M => (gramEnd_apply (daggerTensor B) p M).symm) hB hA
+
+theorem IsStableAt.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
+    {k : ℕ} (hA : IsLocalizedAt (gramEnd (daggerTensor A)) Y k)
+    (hB : ∑ i, gramEnd (daggerTensor B) (i, i) Y' = (d : ℂ) • Y') :
+    IsStableAt (gramEnd (daggerTensor (MPOTensor.mulTensor A B))) (pairMatrix Y Y') k :=
+  IsStableAt.pairing (t := (pairMatrixₗ D₁ D₂).flip)
+    (fun p q M => daggerTensor B (p.1, q.1) * M * (daggerTensor B (p.2, q.2))ᴴ)
+    (gramEnd_daggerTensor_mulTensor_pairMatrix A B)
+    (fun p M => (gramEnd_apply (daggerTensor B) p M).symm) hB hA
+
+theorem IsLeftLocalized.daggerTensor_mulTensor {A : MPOTensor d D₁} {B : MPOTensor d D₂}
+    {Y : Matrix (Fin D₁) (Fin D₁) ℂ} {Y' : Matrix (Fin D₂) (Fin D₂) ℂ}
+    (hA : IsLeftLocalized (daggerTensor A) Y) (hB : IsLeftLocalized (daggerTensor B) Y') :
+    IsLeftLocalized (daggerTensor (MPOTensor.mulTensor A B)) (pairMatrix Y Y') := by
+  obtain ⟨k, hk⟩ := hA
+  obtain ⟨l, hl⟩ := hB
+  exact ⟨l + k, hk.daggerTensor_mulTensor hl⟩
 
 /-! ### Relabelling the bond -/
 
@@ -192,13 +237,28 @@ theorem wordMap_gramEnd_submatrix (A : MPOTensor d D₁) (e : Fin D₂ ≃ Fin D
     ext a b
     simp [Matrix.sum_apply]
 
+theorem IsLocalizedAt.submatrix {A : MPOTensor d D₁} {X : Matrix (Fin D₁) (Fin D₁) ℂ}
+    {k : ℕ} (h : IsLocalizedAt (gramEnd A) X k) (e : Fin D₂ ≃ Fin D₁) :
+    IsLocalizedAt (gramEnd fun p => (A p).submatrix e e) (X.submatrix e e) k := by
+  intro w v hw
+  rw [wordMap_gramEnd_submatrix, wordMap_gramEnd_submatrix, h w v hw]
+  split_ifs <;> rfl
+
+theorem IsStableAt.submatrix {A : MPOTensor d D₁} {X : Matrix (Fin D₁) (Fin D₁) ℂ}
+    {k : ℕ} (h : IsStableAt (gramEnd A) X k) (e : Fin D₂ ≃ Fin D₁) :
+    IsStableAt (gramEnd fun p => (A p).submatrix e e) (X.submatrix e e) k := by
+  intro w hw
+  have he (i : Fin d) := wordMap_gramEnd_submatrix A e (w ++ [(i, i)]) X
+  simp only [wordMap_append, wordMap_cons, wordMap_nil, one_apply_eq_self] at he
+  simp only [he, wordMap_gramEnd_submatrix]
+  ext a b
+  simpa [Matrix.sum_apply] using congrArg (fun M => M (e a) (e b)) (h w hw)
+
 theorem IsLeftLocalized.submatrix {A : MPOTensor d D₁} {X : Matrix (Fin D₁) (Fin D₁) ℂ}
     (h : IsLeftLocalized A X) (e : Fin D₂ ≃ Fin D₁) :
     IsLeftLocalized (fun p => (A p).submatrix e e) (X.submatrix e e) := by
   obtain ⟨k, hk⟩ := h
-  refine ⟨k, fun w v hw => ?_⟩
-  rw [wordMap_gramEnd_submatrix, wordMap_gramEnd_submatrix, hk w v hw]
-  split_ifs <;> rfl
+  exact ⟨k, hk.submatrix e⟩
 
 theorem IsZigzag.submatrix {A : MPOTensor d D₁} {X Y : Matrix (Fin D₁) (Fin D₁) ℂ} {κ : ℂ}
     (h : IsZigzag A X Y κ) (e : Fin D₂ ≃ Fin D₁) :

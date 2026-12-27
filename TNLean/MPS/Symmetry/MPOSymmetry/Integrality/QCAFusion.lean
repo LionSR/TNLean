@@ -189,6 +189,18 @@ theorem of_mul_right (hN : IsFusionRing N e dual) (hA : ∀ a, (O a).IsAdmissibl
 
 /-! ### The index of the symmetry operators -/
 
+/-- Each corrected channel has a regular representative with exactly the
+same periodic operators at all positive lengths. -/
+theorem exists_regular_channels (h : IsMPOFusionUpToQCA O N e dual U V) (a b : ι) :
+    ∃ (δ : ((c : ι) × Fin (N a b c)) → ℕ) (C : ∀ s, MPOTensor d (δ s)),
+      (∀ s, IsRegular (C s)) ∧
+      ∀ s L, 0 < L → mpo (C s) L = mpo (U a b s.1 s.2) L * mpo (O s.1) L := by
+  choose D' C hC hCA using fun s : (c : ι) × Fin (N a b c) =>
+    (h.isRegular s.1).exists_mpo_eq_mul_mul (h.isMPUPos_channel a b s.1 s.2) (V := idTensor d)
+      fun L _ => by rw [mpo_idTensor]; exact one_mem _
+  simp only [mpo_idTensor, Matrix.mul_one] at hCA
+  exact ⟨D', C, hC, hCA⟩
+
 /-- **The index is multiplicative over all channels.** For the rank densities `ρ` of the operators
 and `λ` of their adjoints, `ρ(U) ρ_c λ_a λ_b = λ(U) λ_c ρ_a ρ_b` for every channel `U O_c` of
 `O_a O_b`. -/
@@ -198,10 +210,7 @@ theorem index_mul (h : IsMPOFusionUpToQCA O N e dual U V) {a b c : ι} (j : Fin 
       rankDensity (physicalAdjointTensor (U a b c j)) * rankDensity (physicalAdjointTensor (O c)) *
         (rankDensity (O a) * rankDensity (O b)) := by
   classical
-  choose D' C hC hCA using fun s : (c : ι) × Fin (N a b c) =>
-    (h.isRegular s.1).exists_mpo_eq_mul_mul (h.isMPUPos_channel a b s.1 s.2) (V := idTensor d)
-      fun L _ => by rw [mpo_idTensor]; exact one_mem _
-  simp only [mpo_idTensor, Matrix.mul_one] at hCA
+  obtain ⟨D', C, hC, hCA⟩ := h.exists_regular_channels a b
   obtain ⟨P⟩ := (nonempty_multiBlockCompression_iff (S := Finset.univ)
     (B := mulTensor (O a) (O b)) fun s _ => (hC s).isAdmissible).2 fun w hw => by
       have hL := List.length_pos_iff.2 hw
