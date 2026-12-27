@@ -229,6 +229,17 @@ the [cubic criterion](../../TNLean/PEPS/AreaLaw/WordRecord/Cube.lean)
 and the [Schmidt bound](../../TNLean/PEPS/AreaLaw/WordRecord/Tail.lean).
 The microscopic application is analytic.
 
+## Singlet columns and a closing regional gap
+
+[Singlet columns](bell-columns.md) derives the [six-face entropy
+bound](../../TNLean/PEPS/Examples/BellColumns/AreaLaw.lean) directly
+from a local model of ordered colours hopping between fixed qutrit
+pairs. The [explicit contacts](../../TNLean/PEPS/Examples/BellColumns/Joined.lean)
+give a unique frustration-free ground state with full gap at least one
+and exactly one bit per column. The regional gap is at most $1/R$ for
+height $R$. The regional kernel has dimension exponential in the volume
+and contains no product over individual sites.
+
 ## Regular group boundaries
 
 [Recovery, noise and entanglement within a regular boundary](regular-boundary.md)
