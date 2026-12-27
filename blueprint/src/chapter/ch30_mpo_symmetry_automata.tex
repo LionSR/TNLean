@@ -43,6 +43,10 @@ positive numbers with $d_ad_b=\sum_cN_{ab}^cd_c$.
           (Theorem~\ref{thm:mpoqca_index}). The index is a number that measures how far an
           operator moves states along the chain. \emph{Before:} an open question in
           \cite{Inamura2026Remarks}, verified there in examples.
+    \item \textbf{New: the broken and two-sided zippers exist on one site}
+          (Theorem~\ref{thm:mpoqca_zippers}). For topological injective tensors
+          with periodic fusion, this answers Question~1 of
+          \cite[Section VII]{Inamura2026Remarks}.
     \item \textbf{New: if a prime divides $d_a^2$ an odd number of times, it divides $d$}
           (Theorem~\ref{thm:mpoqca_primes}). For example, (\ref{eq:mpoqca_kw_intro}) has no
           analogue on a chain with $d=3$, whatever unitaries are used instead of $T$.
@@ -726,4 +730,152 @@ $\bar X,\bar Y$ and a constant $\kappa'$. Since $\tr(\bar X\bar Y)=\tr(XY)$,
     $\kappa_W's=x\,\kappa_C'$. If $s$ were zero, then $YJ=0$. By (\ref{eq:mpoqca_zigzag})
     long words of $W$ would annihilate $J$, and (\ref{eq:mpoqca_average}) would give $J=0$,
     against $LJ=\Id$. So $s\neq0$, and division gives the claim.
+\end{proof}
+
+\section{Broken and two-sided zippers on one site}
+\label{sec:mpoqca_zippers}
+
+The periodic trace loses information at an open bond. How much can we recover
+if both ends of the string act only near the cut?
+We answer Question~1 of \cite[Section VII]{Inamura2026Remarks}. A single neighboring
+site already suffices in the broken zipper identities.
+
+\begin{definition}[The four ends of an operator tensor]
+    \label{def:mpoqca_four_ends}
+    \lean{MPOTensor.IsLocalizedAt,MPOTensor.IsStableAt,MPOTensor.HasLocalizedEnds,
+        MPOTensor.HasStableEnds,MPOTensor.HasFixedEnds,MPOTensor.HasTopologicalEnds}
+    \leanok
+    \uses{def:mpo_family}
+    Write $A_p=A^{ij}$ for $p=(i,j)$ and $A_w$ for the ordered product along a word.
+    Define
+    \begin{align}
+        E^A_{ij}(H)&=\sum_t A^{it}H(A^{jt})^\dagger,\qquad
+        (A^\#)^{ij}=\overline{A^{ji}},\qquad
+        (A^\flat)^{ij}=(A^{ji})^\dagger .
+        \label{eq:mpoqca_one_end}
+    \end{align}
+    The map $E_w$ is the corresponding composition. For positive definite right
+    and left forms $X,Y$, take the four pairs
+    \begin{align}
+        (E^A,X),\quad (E^{A^\#},\bar X),\quad
+        (E^{A^\flat},Y),\quad (E^{(A^\#)^\flat},\bar Y).
+        \label{eq:mpoqca_four_ends}
+    \end{align}
+    An end $(E,H)$ has range at most $k$ if $E_w E_{ij}H=\delta_{ij}E_w H$
+    whenever $|w|\ge k$. We call its average stable at $k$ if
+    $\sum_i E_w E_{ii}H=d E_w H$ for those words.
+    The four two-site equations of \cite[(IV.10)--(IV.11)]{Inamura2026Remarks}
+    put each end at range at most one. The forms in that definition satisfy
+    (\ref{eq:mpoqca_fixed}) with a common nonzero eigenvalue in place of $d$.
+\end{definition}
+
+\begin{theorem}[Simultaneous zippers]
+    \label{thm:mpoqca_zippers}
+    \lean{MPOTensor.exists_zippers_of_periodic_fusion,
+        MPOTensor.HasFixedEnds.hasZippers_mul,MPOTensor.HasStableEnds.hasZippers,
+        MPOTensor.HasZippers,MPOTensor.ZipperPair,MPOTensor.IsZipperEnd,
+        MPOTensor.IsZipperEnd.eq_smul}
+    \leanok
+    \uses{def:mpoqca_four_ends}
+    Suppose $A,B$ have the four two-site equations and the fixed points of
+    Definition~\ref{def:mpoqca_four_ends}. Let $W^{ij}=\sum_t A^{it}\otimes B^{tj}$
+    and let $X_0=X_A\otimes X_B$, $Y_0=Y_A\otimes Y_B$.
+    Suppose that on every periodic chain of positive length $AB$ is the sum of
+    a finite family of injective operator tensors $C_s$ of positive bond dimension.
+    Then there are maps $R_s$ from the bonds of $C_s$ to the bond of $W$
+    and $L_s$ in the reverse direction with $L_sR_s=\Id$ and $L_sR_t=0$ for
+    $s\ne t$. For every word $w$ and nonempty $u,v$,
+    \begin{align}
+        L_s W_w R_s&=C_{s,w}, &
+        W_u\Big(\sum_s R_s L_s\Big)W_v&=W_uW_v, \notag\\
+        W_u W_v R_s&=W_uR_sC_{s,v}, &
+        L_s W_u W_v&=C_{s,u}L_sW_v.
+        \label{eq:mpoqca_broken}
+    \end{align}
+    Each $C_s$ has positive definite fixed points $X_s,Y_s$ as in
+    (\ref{eq:mpoqca_fixed}). For corresponding ends $(E,H_0)$ of $W$ and
+    $(F,H_s)$ of $C_s$ in (\ref{eq:mpoqca_four_ends}), put
+    $M=L_s,\bar L_s,R_s^\dagger,R_s^{\mathsf T}$, respectively.
+    For every nonempty $w$,
+    \begin{align}
+        M E_w(H_0) M^\dagger &= F_w(H_s).
+        \label{eq:mpoqca_two_sided}
+    \end{align}
+    These are (V.2)--(V.6) of \cite{Inamura2026Remarks}. Rescaling the
+    positive fixed points gives the nonzero proportionality factors there.
+
+    More generally, for irreducible nonzero targets it suffices that the
+    averages of the four ends of $W$ be stable at $k$. In this case
+    $|u|,|v|\ge k$ in (\ref{eq:mpoqca_broken}) and $|w|\ge k$ in
+    (\ref{eq:mpoqca_two_sided}).
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_arbitrary_reduction_exists,thm:asym_stationary_splitting,
+        thm:asym_splitting}
+    Put $T_A=d^{-1}\sum_i E^A_{ii}$. As $T_A^2 X_A=T_A X_A$ and the
+    eigenvalue is nonzero, $T_A X_A=X_A$. In $E^W_pE^W_q X_0$ the
+    two-site equation for $B$ identifies two intermediate indices, giving
+    \begin{align}
+        E^W_p E^W_q X_0 &= E^W_p\big(E^A_q(X_A)\otimes X_B\big).
+        \label{eq:mpoqca_inner_average}
+    \end{align}
+    Average over $q=(i,i)$ to get $E^W_pT_W X_0=E^W_p X_0$.
+    Apply the same argument at the other three ends, reversing the order
+    of the layers when necessary.
+
+    For the general statement, $X=T_W^k X_0$ and $Y=T_{W^\flat}^kY_0$
+    are stationary. Indeed each further average is invisible after any
+    word of length at least $k$. Positivity identifies $\mathrm{im}\,X$
+    with the sum of the images of the length-$k$ words and $\ker Y$
+    with their common kernel. Both spaces are invariant.
+    Take representatives $J$ in $\mathrm{im}\,X$ of a basis of
+    $\mathrm{im}\,X/(\mathrm{im}\,X\cap\ker Y)$ orthonormal for $Y$.
+    Put $P=J^\dagger Y$. Then $PJ=\Id$ and $JP$ is the identity
+    on $\mathrm{im}\,X$ modulo $\ker Y$. The induced matrices $D_w=P W_w J$
+    therefore satisfy
+    \begin{align}
+        W_u JP W_v&=W_u W_v, &
+        P W_w X&=D_w P X, &
+        Y W_w J&=Y J D_w.
+        \label{eq:mpoqca_stationary_cut}
+    \end{align}
+    The first equality requires $|u|,|v|\ge k$. For $|w|\ge k$ the
+    difference $W_w JP-W_w$ squares to zero. Hence $\tr D_w=\tr W_w$.
+    Repeating a shorter nonempty word gives equality of power traces on
+    a tail, which determines the trace by the Vandermonde identity.
+
+    The matrices $D_p/\sqrt d$ are left normalized with faithful stationary
+    form $PXP^\dagger$. Their invariant subspaces have invariant complements.
+    Split the flag supplied by the fundamental theorem for arbitrary tensors.
+    No zero summand survives since $\sum_p D_p^\dagger D_p=d\Id$.
+    With projections $l_s$ and inclusions $r_s$ of the resulting summands,
+    $L_s=l_sP$ and $R_s=Jr_s$ give (\ref{eq:mpoqca_broken}) by
+    (\ref{eq:mpoqca_stationary_cut}). The last two identities in
+    (\ref{eq:mpoqca_stationary_cut}) give (\ref{eq:mpoqca_two_sided})
+    on summing over the contracted physical indices, with
+    $X_s=L_s X L_s^\dagger$ and $Y_s=R_s^\dagger Y R_s$.
+\end{proof}
+
+\begin{corollary}[One blocking length for a finite fusion ring]
+    \label{cor:mpoqca_zippers}
+    \lean{MPOTensor.IsRegular.exists_localizedEnds,
+        MPOTensor.IsMPOFusionUpToQCA.exists_regular_channels,
+        MPOTensor.IsMPOFusionUpToQCA.exists_zippers}
+    \leanok
+    \uses{def:mpoqca_fusion,thm:mpoqca_zippers}
+    Under Definition~\ref{def:mpoqca_fusion} there is one positive length $k$
+    for the zipper identities for all products. Each corrected term $UO_c$
+    uses an irreducible representative with the same periodic operators
+    at every positive length.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpoqca_regular,lem:mpoqca_ends}
+    Choose a common range for all four ends of all labels by finiteness.
+    For $|w|\ge k$ the identity (\ref{eq:mpoqca_inner_average}) holds
+    with $w$ in place of $p$. Thus the same averaging argument gives the
+    result for the irreducible representatives of Lemma~\ref{lem:mpoqca_regular}.
 \end{proof}
