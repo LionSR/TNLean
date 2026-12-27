@@ -23,6 +23,7 @@ BELOW = {
     "QCA": "QICLeanInterface",
     "Network": "QCA",
     "MPS.Tensor": "Network",
+    "MPS.Stacking": "MPS.Tensor Spectrum",
     "MPS.Transfer": "MPS.Tensor",
     "MPS.Operator": "MPS.Transfer",
     "MPS.CanonicalForm": "MPS.Operator",

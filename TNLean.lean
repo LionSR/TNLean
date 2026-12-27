@@ -2134,6 +2134,9 @@ public import TNLean.MPS.RFP.ResidualFamilyCommutation
 public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.RFP.VirtualBondProjector
 public import TNLean.MPS.RFP.ZCLCharacterization
+public import TNLean.MPS.Stacking.Packing
+public import TNLean.MPS.Stacking.PhysicalMap
+public import TNLean.MPS.Stacking.Sectors
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
 public import TNLean.MPS.Symmetry.ContinuousFamily.GaugePath
 public import TNLean.MPS.Symmetry.ContinuousFamily.IndexPath

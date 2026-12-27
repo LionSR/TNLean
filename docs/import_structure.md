@@ -48,6 +48,7 @@ A layer is defined by the objects its statements mention. Within TNLean, from th
 | `QCA` | Quasi-local algebras and quantum cellular automata on spin chains | `Algebra` |
 | `Network` | Contractions of tensors whose links carry their own finite virtual alphabets: on directed multigraphs and their cuts (`DependentBond`), on parties joined by links (`Party`), the distributed operator contraction with its gate labels and sample indices (`DistributedContraction`), the factor at one party from its incident labels (`IncidentFactor`), and its sampled approximation with uniform bounds (`SampledApproximation`) | `QCA` |
 | `MPS/Tensor` | `MPSTensor`, words and their traces, gauges, physical reshapes and blocking, chains of site-dependent tensors, direct sums, reductions, local ground spaces | `Network` |
+| `MPS/Stacking` | Physical maps on MPS tensors, uniform translation-invariant restriction, superpositions of wire rings, and bin packing as a sufficient condition for conversion | `MPS/Tensor`, `Spectrum` |
 | `MPS/Transfer` | The transfer map: fixed points, primitivity and normality, quantum Wielandt bounds, spectra and gaps, overlaps, correlations, irreducibility | `MPS/Tensor` |
 | `MPS/Operator` | `MPOTensor` and its periodic operators, products, boundaries, fusion, simple density-operator tensors, matrix product unitaries as operators | `MPS/Transfer` |
 | `MPS/CanonicalForm` | Canonical forms, bases of normal tensors, block separation, periodic tensors and their cyclic sectors | `MPS/Operator` |

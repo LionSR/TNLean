@@ -59,7 +59,7 @@ is a two-line observation.
 
 What is **not** obtained is listed in [Open problems](#open-problems). The main ones: the
 bulk exponent of two-dimensional lattices, flow–cut gaps for lattices at the scale of single
-sites, and completeness of the symmetric spectrum.
+sites, and the spectrum of symmetric states.
 
 ## Prior work, and what was checked
 
@@ -470,12 +470,14 @@ $\succeq$ of Section 3 and not to exact uniform restriction.
   nature: the *units* (invertible phases, classified by cohomology) and the *spectrum*
   (prices, which measure entanglement structure and the pattern of symmetry breaking).
 
-For symmetry breaking the natural candidates are the Burnside marks: for a subgroup $K$,
+For symmetry breaking one might try the Burnside marks: for a subgroup $K$,
 $\varphi_{K,\alpha}(a)=\sum D_j^{\alpha}$ over the sectors fixed by $K$. They are additive
-and multiplicative, and monotone in the examples I checked ($\mathbb Z_2\times\mathbb Z_2$:
-the Haldane state restricts to the cat state with unbroken $\mathbb Z_2$, and
-$\varphi_{G,\alpha}$ drops from $2^{\alpha}$ to $0$). I have not proved monotonicity in
-general, nor completeness (Problem 3).
+and multiplicative but **not monotone**: the symmetric functional $\langle+|$ at every site
+maps the cat state $|0\cdots0\rangle+|1\cdots1\rangle$, whose two sectors are exchanged by
+the $\mathbb Z_2$ symmetry, to a symmetric product state, so $\varphi_{G,\alpha}$ rises from
+$0$ to $1$. Postselection restores a broken symmetry; symmetry breaking is not a resource
+for symmetric restriction, and the only monotone homomorphisms I know on symmetric states
+are the $\zeta(\alpha)$ themselves (Problem 3).
 
 ## 6. Lattices of pairs: coarse-graining is stacking
 
@@ -545,9 +547,11 @@ know the rate (Problem 2).
 2. **Flow–cut gaps on lattices.** Determine the rate from the body-diagonal lattice to the
    doubled cubic lattice in $\mathbb Z^{3}$, between $2/3$ and $1$. By the results of
    [Whe26] this is tied to the exponent of matrix multiplication.
-3. **Symmetric matter.** Prove that the marks $\varphi_{K,\alpha}$ are monotone, and decide
-   whether they are all the spectral points of $G$-symmetric MPS under symmetric
-   translation-invariant restriction.
+3. **Symmetric matter.** Is the spectrum of $G$-symmetric MPS under symmetric
+   translation-invariant restriction (up to sector amplitudes) again $[1,\infty]$, so that
+   symmetry contributes only the finite-copy obstructions of Section 5? Burnside marks are
+   not monotone (Section 5). Determine the rates between states of different cohomology
+   classes.
 4. **Probabilistic conversion.** With trace-nonincreasing maps the sectors carry weights
    $\rho_j$ (spectral radii of their transfer operators), and the candidates for spectral
    points are the partition functions $\sum_jD_j^{\alpha}\rho_j^{\beta}$. The conversion
@@ -562,7 +566,7 @@ know the rate (Problem 2).
 | statement | status |
 |---|---|
 | Lemmas 1–2, Theorem 5, Theorem 6 | Proved here from [Str88] and [VC17]. Formalized: the restriction preorder, direct sums, the flattening rank as a spectral point, the wire and its triangle inequality (list below). The theorems themselves are not formalized. |
-| Lemma 3, Theorem 1 | Proved here from the fundamental theorem of MPS, for multiplicity-free tensors. The "only if" direction uses linear independence of the states of inequivalent normal tensors, which TNLean proves, but the reduction is not formalized. |
+| Lemma 3, Theorem 1 | Proved here from the fundamental theorem of MPS, for multiplicity-free tensors. The "if" direction is formalized: `MPTensor.tiRestricts_sectors_of_packs` (for rings of length at least one). The "only if" direction uses linear independence of the states of inequivalent normal tensors, which TNLean proves, but the reduction is not formalized. |
 | Theorem 2 | Formalized: `BinPacking.packs_monotone_iff_exists_eq_zeta`. |
 | Theorem 3 | Proved here by type counting and convex duality, at the level of exponents, with the bookkeeping described but not written out in full. Small cases checked by `check_packing.py`. Not formalized. |
 | Theorem 4, Corollary 1 | Proved here from Theorems 1, 5, 6. |
@@ -570,7 +574,7 @@ know the rate (Problem 2).
 | Theorem 8 | Proved here; two lines. For symmetric translation-invariant states the hypothesis is verified only for injective tensors and only up to sector amplitudes. |
 | Theorem 9 | Proved here; the error terms are stated, not optimized. |
 | Remarks on Euclidean prices | Conditional on [OAI26, Theorem 1.1], which I have not verified. |
-| Marks $\varphi_{K,\alpha}$, topological order at second order, Problems 1–6 | Open. |
+| Topological order at second order, Problems 1–6 | Open. Burnside marks are shown not to be monotone. |
 
 An independent referee pass (a separate agent with no access to my reasoning) checked the
 statements by hand and with small numerical experiments. It found two false sentences, one
@@ -590,6 +594,10 @@ substitute for refereeing by people.
   `.pow`; `zeta`, `Packs.zeta_le`, `zeta_le_of_packs_pow`, `maxBin`, `Packs.maxBin_le`;
   `not_packs_five_pow_three_add_four_pow` (no stack of $[5]$ converts to $[3]+[4]$);
   `multiplicative_packing_monotone_iff_exists_rpow`, `packs_monotone_iff_exists_eq_zeta`.
+- `TNLean/MPS/Stacking/`: `MPTensor.physMap`, `mpv_physMap`, `TIRestricts` (uniform
+  translation-invariant restriction without blocking, on rings of positive length);
+  `wire`, `sectors` (a superposition of wire rings on disjoint alphabets), `mpv_sectors`;
+  `tiRestricts_sectors_of_assignment`, `tiRestricts_sectors_of_packs`.
 
 ## References
 
