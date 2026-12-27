@@ -714,3 +714,70 @@ vector on a ring of $N$ sites (Definition~\ref{def:mpv}).
     By Lemmas~\ref{lem:as_packs_assignment}
     and~\ref{lem:as_assignment_restriction}.
 \end{proof}
+
+\begin{lemma}[A word pair with vanishing second component is nilpotent]
+    \label{lem:as_word_pairs_nilpotent}
+    \lean{MPTensor.wordPairs, MPTensor.SameMPV₂Pos.trace_fst_eq_trace_snd,
+      MPTensor.SameMPV₂Pos.isNilpotent_fst,
+      Matrix.isNilpotent_of_forall_trace_pow_eq_zero}
+    \leanok
+    \uses{def:mpv, def:same_mpv2_pos}
+    Let $A$ and $B$ be tensors over the same alphabet with equal coefficients
+    at every positive length, and let $\mathcal W$ be the span of the pairs
+    $(A_w,B_w)$ over nonempty words $w$. Then $\mathcal W$ is closed under
+    multiplication, $\operatorname{tr}X=\operatorname{tr}Y$ for every
+    $(X,Y)\in\mathcal W$, and $X$ is nilpotent whenever $(X,0)\in\mathcal W$.
+\end{lemma}
+\begin{proof}\leanok
+    The traces agree on words by hypothesis and extend linearly. If
+    $(X,0)\in\mathcal W$ then every positive power of $X$ has trace zero, so
+    $X$ is nilpotent.
+\end{proof}
+
+\begin{lemma}[Cut-down traces of idempotents are natural numbers]
+    \label{lem:as_word_pairs_nat_trace}
+    \lean{MPTensor.SameMPV₂Pos.trace_mul_fst_eq_zero,
+      MPTensor.SameMPV₂Pos.exists_nat_trace_mul_fst,
+      MPTensor.SameMPV₂Pos.exists_nat_trace_sub_trace_mul_fst,
+      Matrix.exists_nat_trace_eq_of_isNilpotent_mul_self_sub}
+    \leanok
+    \uses{lem:as_word_pairs_nilpotent}
+    In the setting of Lemma~\ref{lem:as_word_pairs_nilpotent}, let $\pi$ be an
+    idempotent commuting with every $A_x$. If $(X,0)\in\mathcal W$ then
+    $\operatorname{tr}(\pi X)=0$. If $(X,Y)\in\mathcal W$ with $Y$ idempotent,
+    then $\operatorname{tr}(\pi X)$ and
+    $\operatorname{tr}\pi-\operatorname{tr}(\pi X)$ are natural numbers.
+\end{lemma}
+\begin{proof}\leanok
+    The matrix $\pi X$ is nilpotent in the first case. In the second,
+    $(\pi X)^2-\pi X$ is nilpotent, so the eigenvalues of $\pi X$ are $0$ and
+    $1$; the same holds for $\pi-\pi X$.
+\end{proof}
+
+\begin{theorem}[Conversion of superpositions of wire rings is the packing of sectors]
+    \label{thm:as_packing_iff}
+    \lean{MPTensor.tiRestricts_sectors_iff_packs,
+      MPTensor.exists_assignment_of_tiRestricts_sectors,
+      MPTensor.tiRestricts_wire_iff_le}
+    \leanok
+    \uses{def:as_sectors, def:as_ti_restricts, def:as_packs,
+      thm:as_packing_restriction}
+    Let $(D_j)_{j\in I}$ and $(E_k)_{k\in K}$ be finite families of positive
+    integers. The superposition of wire rings with sector dimensions $D$
+    restricts, translation-invariantly and without blocking, to the
+    superposition with sector dimensions $E$ if and only if
+    $\{E_k\}_{k\in K}\preceq\{D_j\}_{j\in I}$. In particular a wire ring of
+    dimension $D$ restricts to one of dimension $E$ if and only if $E\le D$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:as_word_pairs_nat_trace, thm:as_packing_restriction}
+    One direction is Theorem~\ref{thm:as_packing_restriction}. For the other,
+    apply Lemma~\ref{lem:as_word_pairs_nat_trace} to the image of the source
+    under the physical map, the target, and the projections onto the source
+    sectors. The traces of a diagonal letter of the target cut down to the
+    source sectors are natural numbers with sum one, so the letter lies in
+    exactly one source sector; this sector is the same for all diagonal
+    letters of one target sector, because two of them are the two cyclic
+    orders of a product of two letters. The diagonal letters assigned to a
+    source sector have cut-down traces adding to at most its dimension.
+\end{proof}

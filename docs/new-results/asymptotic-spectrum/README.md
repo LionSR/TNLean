@@ -576,7 +576,8 @@ know the rate (Problem 2).
 | statement | status |
 |---|---|
 | Lemmas 1–2, Theorem 5, Theorem 6 | Proved here from [Str88] and [VC17]. Formalized: the restriction preorder, direct sums, the flattening rank as a spectral point, the wire and its triangle inequality (list below). The theorems themselves are not formalized. |
-| Lemma 3, Theorem 1 | Proved here from the fundamental theorem of MPS, for multiplicity-free tensors. The "if" direction is formalized: `MPTensor.tiRestricts_sectors_of_packs` (for rings of length at least one). The "only if" direction uses linear independence of the states of inequivalent normal tensors, which TNLean proves, but the reduction is not formalized. |
+| Theorem 1 | Formalized without blocking and with exact equality of the states at every positive length: `MPTensor.tiRestricts_sectors_iff_packs`. The Lean proof of "only if" is different from the one printed here and more elementary: it uses no canonical form, only traces of words, nilpotency, and idempotents cut down to the source sectors. The version with blocking printed here follows from the same argument but is not formalized. |
+| Lemma 3 | Proved here from the fundamental theorem of MPS, for multiplicity-free tensors. Not formalized. |
 | Theorem 2 | Formalized: `BinPacking.packs_monotone_iff_exists_eq_zeta`. |
 | Theorem 3 | Proved here by type counting and convex duality, at the level of exponents, with the bookkeeping described but not written out in full. Small cases checked by `check_packing.py`. Not formalized. |
 | Theorem 4, Corollary 1 | Proved here from Theorems 1, 5, 6. |
@@ -589,7 +590,8 @@ know the rate (Problem 2).
 An independent referee pass (a separate agent with no access to my reasoning) checked the
 statements by hand and with small numerical experiments. It found two false sentences, one
 failing argument and several overclaims in the first draft; all are corrected in this
-version. It found no error in Theorems 1, 2, 5, 6, 7, 8, 9(1) or Lemmas 1–3. This is not a
+version. It found no error in Theorems 1, 2, 5, 6, 7, 8, 9(1) or Lemmas 1–3. Theorems 1 and 2 have
+since been formalized. This is not a
 substitute for refereeing by people.
 
 **Lean declarations** (all build without `sorry`):
@@ -607,7 +609,9 @@ substitute for refereeing by people.
 - `TNLean/MPS/Stacking/`: `MPTensor.physMap`, `mpv_physMap`, `TIRestricts` (uniform
   translation-invariant restriction without blocking, on rings of positive length);
   `wire`, `sectors` (a superposition of wire rings on disjoint alphabets), `mpv_sectors`;
-  `tiRestricts_sectors_of_assignment`, `tiRestricts_sectors_of_packs`.
+  `tiRestricts_sectors_of_assignment`, `tiRestricts_sectors_of_packs`;
+  `exists_assignment_of_tiRestricts_sectors`, `tiRestricts_sectors_iff_packs`,
+  `tiRestricts_wire_iff_le`.
 
 ## References
 
