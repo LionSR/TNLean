@@ -6,13 +6,24 @@ when individual ground vectors have large entanglement. We use the squared
 operator-norm error convention of \cite[Section~2]{AFJ2026GroundStates}.
 All logarithms in this section are natural.
 
+\begin{tntensors}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{P,P^\dagger,Z}{gate, blue, wide=2}
+    \tndeclare{p,q}{gate, green}                % fourth roots of the marginals of \rho
+    \tndeclare{p^{-1},q^{-1}}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Doubled right marginal]
     \label{def:mixed_projector_doubled}
     \lean{TNLean.MPS.AreaLaw.MixedProjector.doubledRight}
     \leanok
     For operators $Z$ on $A\otimes B$ write $C(Z)_{bb',aa'}=Z_{ab,a'b'}$.
     For an orthogonal projection $P$ of positive rank $g$, set $\rho=P/g$ and
-    $H=C(\rho)C(P)^\dagger$. It is the right marginal of the vectorized
+    $H=C(\rho)C(P)^\dagger$, the trace over $A$ alone:
+    \begin{tnmath}
+        \[ H_{bb',cc'} = \tn[trace=y_1]{ \rho : up_2=b, down_2=b' & \\ | & \\ | & \\ P : up_2=c', down_2=c & } \]
+    \end{tnmath}
+    It is the right marginal of the vectorized
     projector $P/\sqrt{g}$ across $AA':BB'$. Its entropy is the reflected
     entropy of $\rho$ \cite{DuttaFaulkner2021}.
 \end{definition}
@@ -27,8 +38,13 @@ All logarithms in this section are natural.
 \end{lemma}
 \begin{proof}\leanok
     Tracing out $A'$ gives $X Y$ with $X_{abb',a'}=\rho_{ab,a'b'}$
-    and $Y_{a',abb'}=P_{a'b',ab}$. Its $AB$ and $BB'$ marginals are
-    $\rho$ and $H$. Since $Y X=\rho_A$, strong subadditivity gives
+    and $Y_{a',abb'}=P_{a'b',ab}$:
+    \begin{tnmath}
+        \[ X Y = \tn{ \rho & \\ | & \\ P & }\,,\qquad
+            \tr_{B'}(X Y) = \tn{ \rho & \\ | & | \\ P & } = \rho\,,\qquad
+            \tr_A(X Y) = \tn[trace=y_1]{ \rho & \\ | & \\ P & } = H\,. \]
+    \end{tnmath}
+    Since $Y X=\rho_A$, strong subadditivity gives
     $S(\rho_A)+S(\rho_B)\le S(\rho)+S(H)$.
 \end{proof}
 
@@ -71,15 +87,15 @@ All logarithms in this section are natural.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mixed_projector_cyclic}
-    Put $X=(\rho_A\otimes\rho_A)^{1/4}$, $Y=(\rho_B\otimes\rho_B)^{1/4}$.
+    Put $p=\rho_A^{1/4}$, $q=\rho_B^{1/4}$, $X=p\otimes p$ and $Y=q\otimes q$.
     By the channel contraction of \cite[Theorem~6]{Beigi2013Sandwiched},
-    $\|N\|\le1$ for $N=Y^{-1}C(\rho)X^{-1}$. Thus
-    \[
-      F(Z)=N(Y C(Z) X)^\dagger,\qquad
-      F(P)=Y^{-1}H Y,\qquad \|F(Z)\|_F\le\|Z\|.
-    \]
-    The last estimate uses the fourth roots of the product marginal
-    on either side of $Z$. Apply Lemma~\ref{lem:mixed_projector_cyclic}
+    $\|N\|\le1$ for $N=Y^{-1}C(\rho)X^{-1}$. Let $F(Z)=N(Y C(Z) X)^\dagger$. Then
+    \begin{tnmath}
+        \[ \|F(Z)\|_F\le\left\| \tn{ p & q \\ Z & \\ p & q } \right\|_F\le\|Z\|\,,\qquad
+            F(P) = \tn[trace=y_1]{ p^{-1} & q^{-1} \\ \rho & \\ p^{-1} & q^{-1} \\ p & q \\ P^\dagger & \\ p & q }
+            = \tn[trace=y_1]{ | & q^{-1} \\ \rho & \\ | & q^{-1} \\ | & q \\ P^\dagger & \\ | & q } = Y^{-1}H Y\,. \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:mixed_projector_cyclic}
     with $A=Y$, $B=Y^{-1}H$ and $Z_j=F(K_j)$.
 \end{proof}
 
