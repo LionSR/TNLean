@@ -228,3 +228,13 @@ noncommuting example with a closing regional gap. The Lean results include
 the [cubic criterion](../../TNLean/PEPS/AreaLaw/WordRecord/Cube.lean)
 and the [Schmidt bound](../../TNLean/PEPS/AreaLaw/WordRecord/Tail.lean).
 The microscopic application is analytic.
+
+## Regular group boundaries
+
+[Recovery, noise and entanglement within a regular boundary](regular-boundary.md)
+computes the sharp trace-distance recovery error and the white-noise
+negativity across all grouped cuts for any finite group. An abelian
+cover gives sharp full-separability thresholds for the triangle, square,
+quaternion and finite-field Heisenberg examples. The note compares
+permutation traces with degree statistics and includes an independently
+checkable pair of nonisomorphic groups invisible to both diagnostics.
