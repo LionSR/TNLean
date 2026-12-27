@@ -73,7 +73,8 @@ theorem tensor_isInjective [Finite V] (hq : 0 < q) : (tensor L w).IsInjective :=
   · simp
 
 omit [Nonempty α] in
-private lemma coeff (σ : V → Fin d) :
+/-- Only the matched terms in the bond sum can have nonzero amplitude. -/
+lemma stateCoeff_tensor (σ : V → Fin d) :
     stateCoeff (tensor L w) σ =
       ∑ t : Edge G → Fin q, if matched L t = σ then
         ∏ v, (Real.sqrt (∑ a, w v (fun e ↦ t e.val) a) : ℂ) else 0 := by
@@ -91,11 +92,11 @@ theorem diagonal_moment (f : (V → Fin d) → ℝ) :
   refine Fintype.sum_of_injective (matched L) (matched_injective L) _ _ ?_ ?_
   · intro σ h
     have hz : stateCoeff (tensor L w) σ = 0 := by
-      rw [coeff]
+      rw [stateCoeff_tensor]
       exact Finset.sum_eq_zero fun t _ ↦ ite_eq_right (fun he ↦ h ⟨t, he⟩)
     simp [hz]
   · intro t
-    rw [coeff]
+    rw [stateCoeff_tensor]
     simp only [(matched_injective L).eq_iff, Fintype.sum_ite_eq', norm_prod, ← Finset.prod_pow,
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
     refine congrArg (· * f (matched L t)) (Finset.prod_congr rfl fun v _ ↦ ?_)

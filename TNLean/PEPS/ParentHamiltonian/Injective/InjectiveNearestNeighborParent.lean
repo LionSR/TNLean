@@ -56,6 +56,20 @@ regions in CPGSV21, Section IV.C.1, lines 2032–2044. -/
 def edgePairRegion (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
+/-- A simple graph has only one edge internal to a given edge pair. -/
+theorem eq_of_mem_edgePairRegion (e f : Edge Γ)
+    (h₁ : f.val.1 ∈ edgePairRegion e) (h₂ : f.val.2 ∈ edgePairRegion e) : f = e := by
+  have hf := f.property.1
+  have he := e.property.1
+  simp only [edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at h₁ h₂
+  apply Subtype.ext
+  rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂ <;> rw [h₁, h₂] at hf
+  · exact (lt_irrefl _ hf).elim
+  · exact Prod.ext h₁ h₂
+  · exact he.asymm hf |>.elim
+  · exact (lt_irrefl _ hf).elim
+
+omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Every edge is covered by its own endpoint region. -/
 theorem edgePairRegion_covers_edges (e : Edge Γ) :
     ∃ f : Edge Γ, e.val.1 ∈ edgePairRegion f ∧ e.val.2 ∈ edgePairRegion f := by
@@ -166,21 +180,7 @@ theorem dependentRegionSlice_edgePairRegion_mem_range_iff {A : Tensor Γ d}
   -- a labelling with prescribed boundary labels
   let ext' (μ : RegionBoundaryConfig A R) : RegionIncidentConfig A R := fun f ↦
     if h : ManyBody.IsRegionBoundaryEdge R f.val then μ ⟨f.val, h⟩ else ⟨0, hA _⟩
-  have hin (f : Edge Γ) (h1 : f.val.1 ∈ R) (h2 : f.val.2 ∈ R) : f = e := by
-    have h3 := f.property.1
-    have h4 := e.property.1
-    simp only [R, edgePairRegion, Finset.mem_insert, Finset.mem_singleton] at h1 h2
-    refine Subtype.ext (Prod.ext ?_ ?_)
-    · rcases h1 with h1 | h1
-      · exact h1
-      · rcases h2 with h2 | h2
-        · rw [h1, h2] at h3; exact absurd h3 h4.asymm
-        · rw [h1, h2] at h3; exact absurd h3 (lt_irrefl _)
-    · rcases h2 with h2 | h2
-      · rcases h1 with h1 | h1
-        · rw [h1, h2] at h3; exact absurd h3 (lt_irrefl _)
-        · rw [h1, h2] at h3; exact absurd h3 h4.asymm
-      · exact h2
+  have hin := eq_of_mem_edgePairRegion e
   have hcfg (η : RegionIncidentConfig A R) :
       q (regionIncidentVertexConfig A R (ext' (regionIncidentBoundaryLabel A R η))) =
         q (regionIncidentVertexConfig A R η) := by

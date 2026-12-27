@@ -1,0 +1,310 @@
+\section{Canonical gaps and heat baths}
+\label{sec:peps_heat_bath}
+
+\begin{definition}[Rate-one heat bath]%
+    \label{def:peps_heat_bath}
+    \lean{TNLean.PEPS.HiddenSpin.eraseSite,TNLean.PEPS.HiddenSpin.resample,
+        TNLean.PEPS.HiddenSpin.siteEnergy,TNLean.PEPS.HiddenSpin.IsHeatBathGap,
+        TNLean.PEPS.HiddenSpin.fiber,TNLean.PEPS.HiddenSpin.blockCost}
+    \leanok
+    For positive weights $p$ on a finite product of $q$-letter alphabets,
+    write $F_I(x)$ for the configurations agreeing with $x$ off $I$.
+    Let $E_e f$ average a complex function $f$ with weights $p$ on
+    $F_{\{e\}}(x)$, keeping all coordinates except $e$ fixed. Put
+    \[
+      D_e(f)=\sum_x p(x)|f(x)-E_e f(x)|^2 .
+    \]
+    The heat bath has gap at least $\gamma$ if
+    $\gamma\|f\|_p^2\le\sum_eD_e(f)$ whenever $\sum_x p(x)f(x)=0$,
+    where $\|f\|_p^2=\sum_x p(x)|f(x)|^2$.
+    Write $C_0(q,h,B)=q^{2h}(2h)^2 B$.
+\end{definition}
+
+\begin{lemma}[Conditional means and block changes]%
+    \label{lem:peps_heat_block}
+    \lean{TNLean.PEPS.HiddenSpin.eraseSite_eq_iff,
+        TNLean.PEPS.HiddenSpin.resample_eq,
+        TNLean.PEPS.HiddenSpin.sum_resample_residual_eq_zero,
+        TNLean.PEPS.HiddenSpin.mem_fiber_comm,
+        TNLean.PEPS.HiddenSpin.card_fiber_le,
+        TNLean.PEPS.HiddenSpin.siteEnergy_nonneg,
+        TNLean.PEPS.HiddenSpin.block_energy_le}
+    \leanok
+    \uses{def:peps_heat_bath}
+    The residual $f-E_e f$ is orthogonal in $L^2(p)$ to every function
+    independent of $e$. The forms $D_e$ are nonnegative. If $|I|\le h$
+    and $p(x)\le Bp(y)$ whenever $y\in F_I(x)$, then
+    \[
+       \sum_x\sum_{y\in F_I(x)}p(x)|f(x)-f(y)|^2
+       \le C_0(q,h,B)\sum_{e\in I}D_e(f).
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    On each one-letter fiber the conditional mean is constant and the
+    residual sums to zero with weights $p$. Join $x$ to $y$ by changing
+    one coordinate at a time and subtract the common conditional mean
+    in each difference. Write $D_F$ for the contribution of the fiber
+    $F=F_I(x)$ to $\sum_{e\in I}D_e(f)$. Each of the at most $2h$
+    residuals times $\sqrt{p(x)}$ has modulus at most $\sqrt{B D_F}$.
+    Square and count the ordered pairs in each fiber, at most $q^{2h}$.
+\end{proof}
+
+\begin{definition}[Matched configurations and edge penalties]%
+    \label{def:peps_heat_embed}
+    \lean{TNLean.PEPS.HiddenSpin.edgeWeight,TNLean.PEPS.HiddenSpin.readEdges,
+        TNLean.PEPS.HiddenSpin.AgreesAt,TNLean.PEPS.HiddenSpin.embed,
+        TNLean.PEPS.HiddenSpin.restrict,TNLean.PEPS.HiddenSpin.edgePenalty,
+        TNLean.PEPS.HiddenSpin.canonicalParent}
+    \leanok
+    \uses{def:peps_hidden_spin}
+    For the hidden-spin PEPS write $p(t)=\prod_v W_v(t_v)$.
+    A record $\sigma$ is matched at $e$ if both endpoints store the
+    same letter. Write $r(\sigma)$ for the letters at the first endpoints
+    and $\sigma(t)$ for the matched record of $t$. Define
+    \[
+      (Uf)(\sigma)=\psi(\sigma) f(r(\sigma)),\qquad
+      (Ru)(t)=u(\sigma(t))/\psi(\sigma(t)).
+    \]
+    Let $Q_e$ project onto the orthogonal complement of the two-site
+    PEPS image at the endpoints of $e$. Put $H_c=\sum_e Q_e$.
+\end{definition}
+
+\begin{lemma}[Matched subspace]%
+    \label{lem:peps_heat_isometry}
+    \lean{TNLean.PEPS.HiddenSpin.stateCoeff_tensor,
+        TNLean.PEPS.HiddenSpin.readEdges_matched,
+        TNLean.PEPS.HiddenSpin.agreesAt_matched,
+        TNLean.PEPS.HiddenSpin.matched_readEdges,
+        TNLean.PEPS.HiddenSpin.stateCoeff_matched,
+        TNLean.PEPS.HiddenSpin.stateCoeff_eq_zero_of_mismatch,
+        TNLean.PEPS.HiddenSpin.edgeWeight_pos,
+        TNLean.PEPS.HiddenSpin.norm_stateCoeff_matched_sq,
+        TNLean.PEPS.HiddenSpin.stateCoeff_matched_ne_zero,
+        TNLean.PEPS.HiddenSpin.embed_matched,TNLean.PEPS.HiddenSpin.embed_sub,
+        TNLean.PEPS.HiddenSpin.embed_eq_zero_off_range,
+        TNLean.PEPS.HiddenSpin.embed_restrict_matched,
+        TNLean.PEPS.HiddenSpin.inner_embed,TNLean.PEPS.HiddenSpin.norm_embed_sq,
+        TNLean.PEPS.HiddenSpin.inner_embed_eq_zero_of_mismatch,
+        TNLean.PEPS.HiddenSpin.inner_stateCoeff_embed}
+    \leanok
+    \uses{def:peps_heat_embed}
+    The PEPS vanishes on unmatched records and has coefficient
+    $\sqrt{p(t)}>0$ at $\sigma(t)$. The map $U$ is an isometry
+    from $L^2(p)$ onto the matched subspace, with adjoint $R$ and
+    $U1=\psi$. Thus $UR$ restricts to the matched records.
+\end{lemma}
+
+\begin{proof}\leanok
+    Reading one letter on each edge inverts the recording map on matched
+    records. The local tensors therefore select exactly one summand in
+    the contraction there and none elsewhere. Sum the inner product
+    over matched configurations.
+\end{proof}
+
+\begin{lemma}[An edge penalty is a conditional residual]%
+    \label{lem:peps_heat_projector}
+    \lean{TNLean.PEPS.eq_of_mem_edgePairRegion,
+        TNLean.PEPS.HiddenSpin.edgePenalty_isStarProjection,
+        TNLean.PEPS.HiddenSpin.exists_cut_expansion,
+        TNLean.PEPS.HiddenSpin.zero_of_edgePenalty_zero_of_mismatch,
+        TNLean.PEPS.HiddenSpin.matched_eq_off_edge,
+        TNLean.PEPS.HiddenSpin.ratio_eq_of_edgePenalty_zero,
+        TNLean.PEPS.HiddenSpin.eq_of_exterior,
+        TNLean.PEPS.HiddenSpin.edgePenalty_embed_eq_zero,
+        TNLean.PEPS.HiddenSpin.edgePenalty_idem,
+        TNLean.PEPS.HiddenSpin.edgePenalty_symmetric,
+        TNLean.PEPS.HiddenSpin.edgePenalty_embed,
+        TNLean.PEPS.HiddenSpin.edgePenalty_vanishes_on_matched,
+        TNLean.PEPS.HiddenSpin.edgePenalty_apply_of_mismatch}
+    \leanok
+    \uses{def:peps_heat_bath,def:peps_heat_embed}
+    Each $Q_e$ is an orthogonal projector satisfying $Q_eU=U(I-E_e)$.
+    It preserves the subspace supported on unmatched records. On records
+    mismatched at $e$ it acts as the identity.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_heat_isometry,lem:peps_heat_block,lem:peps_hidden_recovery}
+    Fix an exterior configuration. By injectivity the two-site slices of
+    vectors in $\ker Q_e$ lie in the span of columns of the cut matrix.
+    Each column vanishes on a mismatch at $e$. For matched records
+    differing only at $e$, each column has the same ratio to the
+    corresponding PEPS coefficient at the two records, by cancellation
+    of the exterior factors. Thus $Ru$ is independent of $e$ for
+    $u\in\ker Q_e$, so $U(f-E_e f)$ is orthogonal to the kernel.
+    The only edge internal to the endpoint pair is $e$. The exterior
+    therefore fixes every other letter. The slice of $UE_e f$ is
+    proportional to the PEPS slice, hence is killed by the projector.
+    The subspace assertions follow by self-adjointness.
+\end{proof}
+
+\begin{theorem}[Equality of the two gaps]%
+    \label{thm:peps_heat_gap}
+    \lean{TNLean.PEPS.HiddenSpin.canonicalParent_posSemidef,
+        TNLean.PEPS.HiddenSpin.canonicalParent_groundSpace,
+        TNLean.PEPS.HiddenSpin.canonicalParent_energy,
+        TNLean.PEPS.HiddenSpin.canonicalParent_energy_embed,
+        TNLean.PEPS.HiddenSpin.norm_sq_le_energy_of_mismatch,
+        TNLean.PEPS.HiddenSpin.heatBathGap_le_one,
+        TNLean.PEPS.HiddenSpin.canonicalParent_isGapped_iff}
+    \leanok
+    \uses{def:peps_heat_bath,def:peps_heat_embed}
+    If the graph has an edge and no isolated vertices and $q\ge2$,
+    the positive operator $H_c$ has ground line $\mathbb C\psi$.
+    Its gap equals the heat-bath gap $\lambda$ of $p$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_injective_nearest_neighbor_parent_kernel,
+        lem:peps_heat_isometry,lem:peps_heat_projector}
+    Injectivity gives uniqueness. On the matched subspace the energy of
+    $Uf$ is $\sum_e\|Q_eUf\|^2=\sum_e D_e(f)$. A centered nonconstant
+    function of a single letter gives $\lambda\le1$. Each record with
+    a mismatch is counted at least once by the squared norms of the
+    projections, so the complementary space has energy at least one
+    per unit squared norm.
+\end{proof}
+
+\begin{theorem}[Comparison for all exact parents]%
+    \label{thm:peps_heat_compare}
+    \lean{TNLean.PEPS.HiddenSpin.internal,TNLean.PEPS.HiddenSpin.card_internal_le,
+        TNLean.PEPS.HiddenSpin.edgeWeight_le_of_fiber,
+        TNLean.PEPS.HiddenSpin.gap_mul_le_moves,
+        TNLean.PEPS.HiddenSpin.edgeLoad,TNLean.PEPS.HiddenSpin.comparisonCost,
+        TNLean.PEPS.HiddenSpin.comparisonCost_pos,
+        TNLean.PEPS.HiddenSpin.gap_le_weighted_edge_energy,
+        TNLean.PEPS.HiddenSpin.canonicalParent_isGapped_of_exact}
+    \leanok
+    \uses{thm:peps_heat_gap}
+    Let $H=\sum_i h_i$ be Hermitian with the same ground line and
+    gap $\delta$. Suppose $h_i$ acts on $S_i$ with $|S_i|\le k$,
+    $k\ge1$, and $W_v(t)\le R W_v(s)$ for all local records, $R\ge1$.
+    Put $I_i=\{uv:u,v\in S_i\}$, $\ell_e=\sum_{i:e\in I_i}\|h_i\|$
+    and $C=C_0(q,k^2,R^k)$. Then for every centered $f$,
+    \[
+       2\delta\|f\|_p^2\le C\sum_e\ell_e D_e(f).
+    \]
+    In particular $\ell_e\le J$ implies $\delta\le CJ\lambda/2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_variational,lem:peps_heat_block,lem:peps_heat_isometry}
+    Extend the real and imaginary parts of $f$ by zero to unmatched records.
+    At fixed exterior of $S_i$, the only letters free to change are those
+    in $I_i$. Apply the diagonal variational bound with the indicator of
+    this relation. Use $|I_i|\le k^2$ and the weight ratio bound $R^k$
+    within each fiber to apply the block comparison. Reorder the sum.
+\end{proof}
+
+\begin{corollary}[Total strength on a torus]%
+    \label{cor:peps_heat_translate}
+    \lean{TNLean.PEPS.HiddenSpin.resample_comp,
+        TNLean.PEPS.HiddenSpin.siteEnergy_comp,
+        TNLean.PEPS.HiddenSpin.edgeWeight_comp,
+        TNLean.PEPS.HiddenSpin.sum_edgeLoad_le,
+        TNLean.PEPS.HiddenSpin.sum_translateEdge_le,
+        TNLean.PEPS.HiddenSpin.canonicalParent_isGapped_of_total}
+    \leanok
+    \uses{thm:peps_heat_compare}
+    On the square torus of side $n$, suppose
+    $w_v(t_v,s)=\prod_{e\ni v}b(s,t_e)$ for a common incidence factor.
+    If $\sum_i\|h_i\|\le Jn^2$, then $\delta\le Ck^2J\lambda$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_heat_compare}
+    Sum the weighted comparison over translates of the test. Translations
+    preserve $p$ and permute conditional means and one-letter forms.
+    For each fixed edge the translated forms sum to at most twice the
+    full form, counting either choice of first endpoint.
+    Now $\sum_e\ell_e\le k^2\sum_i\|h_i\|$.
+\end{proof}
+
+\begin{lemma}[Exact moments of a self-adjoint contraction]%
+    \label{lem:peps_heat_moments}
+    \lean{TNLean.PEPS.gap_mul_sq_inner_le_of_sweep}
+    \leanok
+    Let $D$ be self-adjoint with $D\psi=\psi$, and let
+    $(b+\gamma)\|Dx\|^2\le b\|x\|^2$ for $x\perp\psi$ with $b,\gamma\ge0$.
+    Suppose $w\perp\psi$ and $\langle v,D^a w\rangle=\langle v,w\rangle$
+    for $0\le a<m$. Then
+    \[
+       \gamma m^2|\langle v,w\rangle|^2
+       \le (b+\gamma)\|w\|^2\|v\|^2 .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    Set $u_0=0$, $u_1=w$ and $u_{j+2}=2D u_{j+1}-u_j$.
+    Each vector remains orthogonal to $\psi$. The conserved quantity
+    \[
+      \|u_j\|^2+\|u_{j+1}\|^2
+      -2\operatorname{Re}\langle D u_j,u_{j+1}\rangle=\|w\|^2
+    \]
+    bounds $\|u_j\|^2-\|D u_j\|^2$ from above by completing the square.
+    Thus $\gamma\|u_j\|^2\le(b+\gamma)\|w\|^2$.
+    Induction gives $\langle v,D^a u_j\rangle=j\langle v,w\rangle$
+    when $a+j\le m$. Take $a=0$, $j=m$ and apply Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}[Separated perturbations]%
+    \label{lem:peps_heat_sweeps}
+    \lean{TNLean.PEPS.gap_mul_sq_inner_le_of_separated}
+    \leanok
+    Consider orthogonal projections annihilating $\psi$ whose sum is
+    at least $\gamma\ge0$ on $\psi^\perp$. Let their supports have
+    diameter at most $r$ in a finite graph, each meeting at most $g$
+    others. If $v=A\psi$, $w=B\psi\perp\psi$ and the supports of $A,B$
+    are farther apart than $2r(g+1)m$, then
+    \[
+       \gamma m^2|\langle v,w\rangle|^2
+       \le ((g+1)^2+\gamma)\|w\|^2\|v\|^2 .
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_heat_moments}
+    Color the supports in $g+1$ disjoint layers. Let $S$ apply the
+    complementary projectors layer by layer. The detectability lemma
+    gives $((g+1)^2+\gamma)\|Sx\|^2\le(g+1)^2\|x\|^2$ on $\psi^\perp$.
+    This also holds for $D=S^\dagger S$. When evaluating $D^a B\psi$,
+    discard factors disjoint from the current support, starting at $B$.
+    Each layer enlarges the support by at most $r$.
+    For $a<m$ all retained factors commute with $A^\dagger$ and fix the
+    bra. Apply the exact moment bound.
+\end{proof}
+
+\begin{theorem}[Inverse-square bound for the critical Ising tensor]%
+    \label{thm:peps_heat_inverse_square}
+    \lean{TNLean.PEPS.HiddenSpin.decode_sq_le,
+        TNLean.PEPS.HiddenSpin.canonicalParent_gap_mul_cross_sq_le,
+        TNLean.PEPS.HiddenSpin.siteWeight_sum_le,
+        TNLean.PEPS.HiddenSpin.magnetization_dependsOn,
+        TNLean.PEPS.HiddenSpin.criticalIsing_gap_le_inverse_square}
+    \leanok
+    \uses{def:peps_hidden_critical,cor:peps_heat_translate,thm:peps_hidden_ising_depth}
+    For the critical Ising tensor on the square torus let
+    $X_A=n^{-15/8}\sum_{i\in A}s_i$ and likewise for $B$.
+    Suppose $\rho,\kappa>0$, $m\ge\rho n$, and the blocks are farther
+    apart than $18m$. Assume $\mathbb E X_A X_B\ge\kappa$ and
+    $\mathbb E X_A^2,\mathbb E X_B^2\le M_2$ under the critical
+    periodic Ising law. Under the term size and total strength bounds
+    above, every Hermitian parent with precisely this ground line satisfies
+    \[
+      \delta\le\frac{82\, C_0(2,k^2,625^k)\,k^2 J M_2^2}
+                         {(\rho\kappa)^2 n^2}.
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_recovery,lem:peps_hidden_critical,lem:peps_heat_sweeps,
+        thm:peps_heat_gap,cor:peps_heat_translate}
+    Decoding preserves the separated cross moment and decreases each
+    second moment by conditional variance. Spin reversal centers both
+    observables. The two-site projectors have $r=1$ and one can use
+    $g=8$ by counting edges at both endpoints. Since $\lambda\le1$,
+    the separated estimate gives $\lambda m^2\kappa^2\le82 M_2^2$.
+    The incidence factors have ratio at most five, so the four-leg
+    site weight ratio is at most $625$. Apply the total strength bound.
+\end{proof}
