@@ -269,7 +269,16 @@ gap and compares it with every exact unique parent of bounded term size
 and extensive total strength. Separated block second moments then give
 an inverse-square gap upper bound. A fourth moment yields a fixed-error
 depth lower bound. The note derives the classical inputs and treats the
-Potts dynamics and a separate bare group projector analytically.
+full-rank Potts dynamics analytically.
+
+## A bare group projector with 81 winding sectors
+
+[Coloured currents and the nine-state Potts law](coloured-current-peps.md)
+identifies the exact plaquette kernel of an unfiltered $\mathbb Z_9$
+average with bond dimension 12 and rank 2376. Lean bounds the gap of
+every Hamiltonian with this ground space in terms of a Swendsen–Wang
+eigenvalue. Classical torus slowdown yields an exponential gap upper
+bound for bounded term sizes and extensive total strength.
 
 ## A cubic area law from column records
 
