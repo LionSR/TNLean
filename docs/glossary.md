@@ -2041,6 +2041,81 @@ The following notions use different transfer objects and are not interchangeable
   out apply directly.
 - **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
 
+### `TNLean.PEPS.RefinementModel.Step`
+
+- **Declaration.** `TNLean.PEPS.RefinementModel.Step M N D` specifies a
+  dilating placement, an isometric padding with local operator lifts, and
+  a depth-bounded graph circuit carrying the old projection through the
+  resulting isometry.
+- **Defined in** `TNLean/PEPS/ParentHamiltonian/Gap/ExactRefinement.lean`.
+- **Meaning.** All input vectors obey the intertwining identity. Mapping
+  the entire old padded code onto the new code suffices.
+- **Source.** Theorem `thm:peps_refinement` of the blueprint and
+  [the research note](new-results/exact-physical-blocking/README.md).
+- **Sanctioned bridges.** The theorem
+  `TNLean.PEPS.RefinementModel.ground_mul_excited_mul_ground_eq_zero`
+  gives strict separation of matrix elements through the excited space
+  along an infinite tower with a uniform gap.
+- **Caveat.** This is a physical circuit on spin systems. A double-layer
+  boundary fixed point alone does not specify such an isometry. The
+  entropy argument in the note uses the further disjoint-block form.
+
+### `TNLean.PEPS.BandCompression.Split`
+
+- **Declaration.** `TNLean.PEPS.BandCompression.Split a b` gives two
+  representatives on the common band space and a factorization of the
+  common projection.
+- **Defined in** `TNLean/PEPS/ParentHamiltonian/Gap/RectangularSupports.lean`.
+- **Meaning.** Each factor commutes with the corresponding representative.
+  The two representatives commute as well.
+- **Source.** Theorem `thm:peps_rectangle_compressions` of the blueprint.
+- **Sanctioned bridges.** `TNLean.PEPS.BandCompression.commute_check`
+  gives commutation of the two fixed-space projections with the stated
+  band commutations. `TNLean.PEPS.BandCompression.check_eq_self_iff`
+  identifies their constraints.
+- **Caveat.** Arbitrary offset rectangle supports need not commute.
+  The geometric construction of the splitting is in the proof note.
+
+### `TNLean.PEPS.IsObliqueChain`
+
+- **Declaration.** `TNLean.PEPS.IsObliqueChain T K n` describes a list of
+  corrections on a finite-dimensional complex Hilbert space, padded by
+  identities outside indices 1 through $n$.
+- **Defined in** `TNLean/PEPS/ParentHamiltonian/Filtered/ObliqueChain.lean`.
+- **Meaning.** The corrections are commuting idempotents of norm at most
+  $K$. Corrections more than one index apart commute with one another's
+  adjoints. Consecutive corrections need not be orthogonal projections.
+- **Source.** The reverse correction estimate is proved in the blueprint,
+  Theorem `thm:peps_oblique_chain`. It uses the nested projections of
+  Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
+- **Sanctioned bridges.** `TNLean.PEPS.IsObliqueChain.projection_loss_le`
+  controls distance to the joint fixed space by the sum of squared defects.
+  With an additional bounded commuting closing idempotent,
+  `TNLean.PEPS.ObliqueStrip.projection_loss_le` gives the periodic estimate.
+- **Caveat.** These algebraic hypotheses suffice for the estimate.
+  A gapped chain need not come with any such corrections.
+
+### `TNLean.PEPS.IsStripCover`
+
+- **Declaration.** `TNLean.PEPS.IsStripCover S U F` compares the strip
+  kernels of a finite family $S$ with the filtered spaces $V_i=F_i U_i$.
+- **Defined in** `TNLean/PEPS/ParentHamiltonian/Filtered/StripGap.lean`.
+- **Meaning.** Each strip kernel lies in $V_i$ and their intersections
+  agree. The orthogonal projections onto the $U_i$ commute. Each center
+  filter and its adjoint commute with the other filters and projections.
+- **Source.** The buffered comparison is proved in the blueprint,
+  Theorem `thm:peps_oblique_strip_parent`.
+- **Sanctioned bridges.** `TNLean.PEPS.IsStripCover.commute` gives commuting
+  projections onto the $V_i$. `TNLean.PEPS.ObliqueStrip.ker_eq_ground` and
+  `TNLean.PEPS.ObliqueStrip.hasGapAboveKernel` identify the kernel of the
+  summed penalties and bound the gap. With the stated kernel inclusion and
+  energy comparison, `TNLean.PEPS.hasGapAboveKernel_of_stripCover` gives
+  `HasGapAboveKernel` for another positive Hamiltonian.
+- **Caveat.** The transport, intersection and commutation properties
+  must be supplied for a specific PEPS. The criterion does not derive
+  them from injectivity or a renormalization rule. No converse from a
+  gap to the existence of a cover is claimed.
+
 ### `MPSTensor.HasPureCommutatorGap`
 
 - **Declaration:** `MPSTensor.HasPureCommutatorGap h γ`, for a finite-range

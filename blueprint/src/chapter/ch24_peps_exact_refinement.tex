@@ -1,0 +1,187 @@
+\section{Exact refinement and local commuting projections}
+\label{sec:peps_exact_refinement}
+
+A spectral gap controls matrix elements through the excited space.
+Theorem~\ref{thm:peps_refinement} shows why exact physical refinement
+forces them to vanish at bounded separation. In a disjoint-block
+construction an additional entropy argument gives support identities
+for aligned rectangles. Theorem~\ref{thm:peps_rectangle_compressions}
+handles the resulting diagonal overlaps, and
+Theorem~\ref{thm:peps_local_exclusion} controls the passage from a local
+limit to a finite code. These are the separate operator statements.
+The proof of the entropy argument and the lattice construction appears
+in the accompanying research note on exact physical blocking.
+
+\begin{definition}[Physical refinement]
+    \label{def:peps_refinement}
+    \lean{TNLean.PEPS.RefinementModel,TNLean.PEPS.RefinementModel.spins,
+      TNLean.PEPS.RefinementModel.space,TNLean.PEPS.RefinementModel.obs,
+      TNLean.PEPS.RefinementModel.act,TNLean.PEPS.RefinementModel.Step,
+      TNLean.PEPS.RefinementModel.Step.embed,TNLean.PEPS.RefinementModel.Step.cone}
+    \leanok
+    At each level take a finite spin graph and a sum of orthogonal
+    projections of support diameter at most $R$. Each support meets at
+    most $g$ others. All projections annihilate the ground space, with
+    projection $P$, and their sum dominates $\gamma(1-P)$.
+    A refinement places the old sites on a new graph so that distances
+    above each integer $r$ become distances above $2r$. An isometric
+    padding intertwines every local observable with one supported on
+    the placed sites. Follow it by a depth at most $D$ graph circuit
+    of unitaries. The resulting isometry $V$ satisfies $P'V=VP$ for
+    the new ground projection $P'$. The cone of a set is the
+    $D$-neighborhood of its placement.
+\end{definition}
+
+\begin{lemma}[Two cones]
+    \label{lem:peps_refinement_cones}
+    \lean{TNLean.PEPS.RefinementModel.Step.exists_lift,
+      TNLean.PEPS.RefinementModel.Step.separated}
+    \leanok
+    \uses{def:peps_refinement}
+    Each observable $A$ has a lift $A'$ supported in its cone with
+    $A'V=VA$. If two sets have distance greater than $r>2D$, the
+    distance between their cones is greater than $r+1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Conjugate the placed observable by the circuit. Each layer adds
+    at most one graph step. The two cones together lose at most $2D$
+    from the distance after placement, and $2r-2D\ge r+1$.
+\end{proof}
+
+\begin{lemma}[Decay outside the full ground space]
+    \label{lem:peps_refinement_decay}
+    \lean{TNLean.PEPS.norm_inner_excited_le_of_separated}
+    \leanok
+    \uses{def:peps_refinement}
+    Let $\gamma\ge0$ and $\theta=(1+\gamma/(g+1)^2)^{-1/2}$.
+    For ground vectors $u,v$ and observables $A,B$ separated by
+    more than $2R(g+1)m$,
+    \[
+     |\langle Au,(1-P)Bv\rangle|
+       \le \|Au\|\theta^m\|(1-P)Bv\|.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_heat_sweeps}
+    Use the same colored forward and reverse sweep as in
+    Lemma~\ref{lem:peps_heat_sweeps}. The sweep $T$ fixes every
+    ground vector, as does its adjoint. The detectability estimate
+    gives $\|Tz\|\le\theta\|z\|$ on $\ker P$.
+    The retained factors in $T^m Bv$ miss $A$, so moving them to
+    the left gives $\langle Au,T^m Bv\rangle=\langle Au,Bv\rangle$.
+    Subtract the matrix element of $PBv$ and apply Cauchy--Schwarz.
+\end{proof}
+
+\begin{theorem}[Strict separation under refinement]
+    \label{thm:peps_refinement}
+    \lean{TNLean.PEPS.RefinementModel.inner_excited_eq_zero,
+      TNLean.PEPS.RefinementModel.ground_mul_excited_mul_ground_eq_zero}
+    \leanok
+    \uses{def:peps_refinement}
+    Along an infinite sequence of refinements with uniform
+    $R,g,D$ and $\gamma>0$, at every level
+    \[
+       P A (1-P) B P=0
+    \]
+    whenever the distance between the two supports exceeds $2D+1$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_refinement_cones,lem:peps_refinement_decay}
+    Lift both observables and both ground vectors. Intertwining
+    preserves the matrix element and the two norms, while the
+    distance grows without bound. Apply the decay estimate for
+    arbitrarily large $m$ and replace $A$ by its adjoint.
+\end{proof}
+
+\begin{definition}[Compression at a band boundary]
+    \label{def:peps_band_compression}
+    \lean{TNLean.PEPS.BandCompression,TNLean.PEPS.BandCompression.op,
+      TNLean.PEPS.BandCompression.check,TNLean.PEPS.BandCompression.Split}
+    \leanok
+    Write $T_i=E_i A_i E_i$ for orthogonal projections $E_i,A_i$
+    and let $F_i$ project onto $\ker(1-T_i)$. In applications $E_i$
+    enforces neighboring constraints within two bands and $A_i$
+    crosses the boundary. For $Q=E_i E_j$ a splitting consists of
+    $X,Y,L,R$ with
+    \[
+       QT_i Q=QXQ,\quad QT_j Q=QYQ,\quad
+       Q=LR=RL,\quad QL=RQ=Q,
+    \]
+    and $[X,L]=[Y,R]=[X,Y]=0$.
+\end{definition}
+
+\begin{lemma}[Removing the middle projection]
+    \label{lem:peps_compressed_product}
+    \lean{TNLean.PEPS.compressed_product_eq,
+      TNLean.PEPS.commute_compression_of_absorb_or_commute}
+    \leanok
+    When $Q=LR$, $QL=RQ=Q$ and $[X,L]=[Y,R]=0$,
+    \[
+              QXQYQ=QXYQ.
+    \]
+    If $P$ commutes with $E$ and either $EP=E$ or $[P,A]=0$,
+    it commutes with $EAE$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Move $L$ left through $X$ and $R$ right through $Y$. In the
+    second assertion absorb $P$ at either end or commute it through.
+\end{proof}
+
+\begin{theorem}[Commuting checks at band boundaries]
+    \label{thm:peps_rectangle_compressions}
+    \lean{TNLean.PEPS.BandCompression.commute_op,
+      TNLean.PEPS.BandCompression.commute_check,
+      TNLean.PEPS.BandCompression.check_eq_self_iff}
+    \leanok
+    \uses{def:peps_band_compression}
+    Suppose $[E_i,E_j]=[E_i,T_j]=[E_j,T_i]=0$ and a splitting
+    exists. Then $[T_i,T_j]=[F_i,F_j]=0$. Independently,
+    $F_i v=v$ is equivalent to $E_i v=A_i v=v$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:peps_compressed_product}
+    The products $T_iT_j$ and $T_jT_i$ act inside $Q$. There they
+    reduce to $QXQYQ$ and $QYQXQ$. Remove the middle projection
+    in each order and use $XY=YX$. The orthogonal projections
+    onto the fixed spaces of these commuting self-adjoint operators
+    commute. If $T_i v=v$, then $E_i v=v$ and equality of norms
+    in $\|v\|\le\|A_i v\|\le\|v\|$ gives $A_i v=v$. The converse
+    follows by multiplication.
+\end{proof}
+
+\begin{theorem}[A local lemma on a ground space]
+    \label{thm:peps_local_exclusion}
+    \lean{TNLean.PEPS.compressed_local_lemma,TNLean.PEPS.joint_success_eq_code}
+    \leanok
+    Let $P$ be an orthogonal projection. Suppose orthogonal
+    projections $Q(S)$ on finite sets of indices obey
+    $Q(\varnothing)=1$ and $Q(S)Q(T)=Q(S\cup T)$.
+    For $B_i=1-Q(\{i\})$ take neighborhoods $N_i$ of at most $D$
+    indices. Assume $2^{D+1}PB_iP\le P$ and $PB_i(1-P)Q(T)P=0$
+    when $T$ misses $N_i$. Then
+    \[
+                   P\le 2^{|S|} P Q(S) P .
+    \]
+    In particular, $P Q(S)=Q(S)$ implies $P=Q(S)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Set $p(S)=PQ(S)P$ and $U=S\setminus N_i$. Removing tests from
+    a simultaneous success projection increases it. Thus
+    \[
+      p(S)-p(S\cup\{i\})\le PB_i Q(U)P
+        = PB_i P\,p(U)\le 2^{-D-1}p(U).
+    \]
+    The last product is self-adjoint, so its two positive factors
+    commute. By induction on $|S|$, adding one test costs at most
+    a factor of two. Indeed insert the elements of $S\setminus U$
+    one by one to obtain $p(U)\le 2^D p(S)$ by the induction
+    hypothesis. Substitution gives the induction step. Start with
+    $p(\varnothing)=P$. For the last assertion compress the bound
+    by $1-Q(S)$.
+\end{proof}

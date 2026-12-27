@@ -1,0 +1,130 @@
+\section{A uniform gap from commuting strip projections}
+\label{sec:peps_oblique_strip_gap}
+
+A strip of fixed width can have an exponentially large ground space.
+Its length is still a one-dimensional variable. The estimate below
+controls that length first, then the number of strips. The underlying
+local corrections can be nonorthogonal. For example, conjugating a
+commuting family of local projections by invertible on-site filters
+preserves idempotence, commutation and support.
+
+\begin{definition}[Corrections on a strip]
+    \label{def:peps_oblique_strip}
+    \lean{TNLean.PEPS.stripPrefix,TNLean.PEPS.IsObliqueChain,
+      TNLean.PEPS.ObliqueStrip,TNLean.PEPS.ObliqueStrip.ground,
+      TNLean.PEPS.ObliqueStrip.energy,TNLean.PEPS.stripLoss}
+    \leanok
+    Let $T_1,\ldots,T_n$ be commuting idempotents of norm at most
+    $K\ge1$ on a finite-dimensional complex Hilbert space, with
+    $[T_i,T_j^*]=0$ for $i+1<j$. Put $T_i=I$ outside this list.
+    Let $P_j$ project orthogonally onto the common fixed space through
+    $j$, with $P_0=I$. A closing idempotent $R$ commutes with the
+    $T_i$ and satisfies $\|R\|\le K$. Write $W$ for the common fixed
+    space including $R$, and put
+    \[
+        e(x)=\|x-Rx\|^2+\sum_{j=1}^n\|x-T_jx\|^2.
+    \]
+    For $m=\ell+1>2(1+K)^2$ set
+    \[
+        C=2+2K^2\,\frac{m(2K^2)^m}{m-2(1+K)^2}.
+    \]
+\end{definition}
+
+\begin{theorem}[Uniform gap on a cylinder]
+    \label{thm:peps_oblique_chain}
+    \lean{TNLean.PEPS.IsObliqueChain.prefix_eq_of_le,
+      TNLean.PEPS.IsObliqueChain.projection_loss_le,
+      TNLean.PEPS.stripLoss_pos,TNLean.PEPS.ObliqueStrip.projection_loss_le}
+    \leanok
+    \uses{def:peps_oblique_strip}
+    For every vector $x$, $\operatorname{dist}(x,W)^2\le C e(x)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use the nested projections of the martingale method
+    \cite[Theorem~2.1]{Nachtergaele1996Spectral}. Write
+    $f(j)=\|x-P_jx\|^2$ and $b_i=\|x-T_ix\|^2$, extending $f$ by
+    zero to the left and by $f(n)$ to the right. To pass from $i-1$
+    to $i+m-1$, start at $w=P_{i-1}x$. Correct the last $m-1$ rows
+    in reverse order. Each such correction commutes with $P_{i-1}$
+    since both it and its adjoint preserve the prefix space.
+    Repeatedly using
+    \[
+      \|w-T_jy\|^2\le2\|w-T_jw\|^2+2K^2\|w-y\|^2
+    \]
+    bounds the squared displacement by
+    $(2K^2)^{m-1}\sum_{j=i+1}^{i+m-1}b_j$.
+    Apply $T_i$ last. Since it fixes $P_i x$,
+    $\|w-T_iw\|^2\le(1+K)^2(f(i)-f(i-1))$.
+    The corrected vector satisfies the entire longer prefix. Hence
+    \[
+      f(i+m-1)-f(i-1)
+      \le 2(1+K)^2(f(i)-f(i-1))
+           +(2K^2)^m\sum_{j=i}^{i+m-1}b_j .
+    \]
+    Summing over starts counts the total loss $m$ times on the left,
+    and each $b_j$ at most $m$ times on the right. Absorb the first
+    term. Finally $RP_nx\in W$ and
+    $\|x-RP_nx\|\le\|x-Rx\|+K\|x-P_nx\|$.
+\end{proof}
+
+\begin{definition}[Strip cover with filters on disjoint centers]
+    \label{def:peps_strip_cover}
+    \lean{TNLean.PEPS.IsStripCover,
+      TNLean.PEPS.ObliqueStrip.penalty,TNLean.PEPS.ObliqueStrip.parent,
+      TNLean.PEPS.ObliqueStrip.hamiltonian}
+    \leanok
+    \uses{def:peps_oblique_strip}
+    Let $W_i$ be the strip kernels for a finite family of strips on
+    the same Hilbert space. Allow a buffer by asking only that
+    \[
+        W_i\subseteq V_i=F_i U_i,\qquad
+        \bigcap_i V_i\subseteq\bigcap_i W_i.
+    \]
+    The orthogonal projections $Q_i$ onto the $U_i$ commute. For
+    distinct $i,j$, the filter $F_i$ and its adjoint commute with
+    $Q_j$ and $F_j$. These relations hold, for example, if the
+    $F_i$ act on disjoint centers missed by the other supports.
+    This permits a commuting cover by the $V_i$ even if the buffer
+    checks have noncommuting kernel projections. Define $H$ by adding
+    $(I-T)^*(I-T)$ for every correction, including the closing ones,
+    in every strip.
+\end{definition}
+
+\begin{theorem}[Uniform gap independent of both dimensions]
+    \label{thm:peps_oblique_strip_parent}
+    \lean{TNLean.PEPS.stripProjection_commute,TNLean.PEPS.IsStripCover.commute,
+      TNLean.PEPS.IsStripCover.projection_loss_le,
+      TNLean.PEPS.hasGapAboveKernel_of_stripCover,
+      TNLean.PEPS.ObliqueStrip.parent_positive,TNLean.PEPS.ObliqueStrip.re_inner_parent,
+      TNLean.PEPS.ObliqueStrip.parent_eq_zero_of_mem,
+      TNLean.PEPS.ObliqueStrip.hamiltonian_posSemidef,
+      TNLean.PEPS.ObliqueStrip.re_inner_hamiltonian,
+      TNLean.PEPS.ObliqueStrip.ground_le_ker,
+      TNLean.PEPS.ObliqueStrip.ker_eq_ground,
+      TNLean.PEPS.ObliqueStrip.hasGapAboveKernel}
+    \leanok
+    \uses{thm:peps_oblique_chain,def:peps_strip_cover}
+    The Hamiltonian is positive, has kernel $\bigcap_i W_i$, and
+    every nonzero eigenvalue is at least $1/C$. A positive Hamiltonian
+    with kernel containing this intersection and dominating $H/c$,
+    $c>0$, has gap at least $1/(cC)$ above its kernel.
+\end{theorem}
+\begin{proof}
+    \leanok
+    If an operator and its adjoint both commute with $Q_i$ and
+    $F_i$, they preserve $V_i$. Hence the operator commutes with the
+    orthogonal projection onto $V_i$. Apply this fact first to
+    $Q_j,F_j$ for $j\ne i$ and then to the resulting orthogonal
+    projections. The projections onto the $V_i$ commute. Their
+    intersection equals the intersection of the $W_i$. Simultaneous
+    diagonalization and inclusion give
+    \[
+      \operatorname{dist}(x,\bigcap_i W_i)^2
+       \le\sum_i\operatorname{dist}(x,V_i)^2
+       \le\sum_i\operatorname{dist}(x,W_i)^2
+       \le C\sum_i e_i(x)=C\langle x,Hx\rangle.
+    \]
+    All penalties vanish on the intersection. Apply the bound on
+    the orthogonal complement of the relevant kernel.
+\end{proof}
