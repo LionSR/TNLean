@@ -1,0 +1,280 @@
+\chapter{A cubic area law from column records}
+\label{ch:word_records}
+
+The regional ground space can store a word of length $R$ in each of
+$R^2$ columns. A gap of the full Hamiltonian bounds the mean number of
+edits needed to describe the occupied words. This gives both an entropy
+bound and a Schmidt approximation. The note
+\texttt{docs/new-results/word-record-area-law.md} gives a model with
+mobile Bell pairs.
+
+\begin{definition}[Word records]
+    \label{def:word_record}
+    \lean{WordRecord.graph, WordRecord.dist, WordRecord.reachable,
+        WordRecord.dist_self, WordRecord.dist_comm, WordRecord.dist_triangle,
+        WordRecord.mass, WordRecord.component, WordRecord.transfer, WordRecord.editCost}
+    \leanok
+    Choose an orthonormal basis of a finite region. For a unit vector
+    $\Omega$ on the region and its complement put
+    $\phi_x=(|x\rangle\langle x|\otimes I)\Omega$ and $p_x=\|\phi_x\|^2$.
+    Each $x$ carries $n$ words $w_i(x)$ over $s$ letters. At most $F\ge1$
+    outcomes of positive mass carry each tuple. Write $d$ for graph distance
+    under insertion or deletion of one letter at either end, and $D=2(s+1)$.
+    For a Hermitian $H$ with unique ground vector $\Omega$ up to phase and
+    gap $\Delta>0$, set
+    \begin{align}
+        \psi_{i,u}&=\sum_{x:w_i(x)=u}\phi_x,\\
+        L_i&=\frac{1}{2\Delta}\sum_{u,v}
+        d(u,v)|\operatorname{Re}\langle\psi_{i,u},H\psi_{i,v}\rangle|.
+    \end{align}
+\end{definition}
+
+The estimates below assume the ground state and gap of
+Definition~\ref{def:word_record}.
+
+\begin{lemma}[Differences across a cut]
+    \label{lem:word_record_gap}
+    \lean{WordRecord.gap_mul_variation_sq_le, WordRecord.variation_le}
+    \leanok
+    \uses{def:word_record}
+    For any orthogonal sum $\Omega=\sum_u\psi_u$ put $p_u=\|\psi_u\|^2$
+    and $K_{uv}=\operatorname{Re}\langle\psi_u,H\psi_v\rangle$.
+    For real $f$ and nonnegative integer $g$,
+    \begin{align}
+        \Delta\sum_{u,v}p_up_v(f_u-f_v)^2
+            &\le -\sum_{u,v} K_{uv}(f_u-f_v)^2,\\
+        \sum_{u,v}p_up_v|g_u-g_v|
+            &\le\sum_{u,v}\frac{|K_{uv}|}{\Delta}|g_u-g_v|.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Apply $H-E\ge\Delta(I-|\Omega\rangle\langle\Omega|)$ to
+    $\sum_u f_u\psi_u$, using the row sums $Ep_u$ of $K$.
+    Sum over $f=\mathbf{1}_{g>j}$.
+\end{proof}
+
+\begin{lemma}[A centre for a random word]
+    \label{lem:word_record_center}
+    \lean{WordRecord.exists_trim, WordRecord.exists_center, WordRecord.exists_center_of_gap,
+        WordRecord.component_sum, WordRecord.component_orthogonal,
+        WordRecord.component_expectation, WordRecord.component_norm_sum}
+    \leanok
+    \uses{def:word_record}
+    Each word admits a centre $c_i$ with
+    $\sum_x p_x d(c_i,w_i(x))\le9 L_i$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:word_record_gap}
+    Trim $0,\ldots,k-1$ letters at each end, $k=\lfloor3L_i\rfloor+1$.
+    One edit changes the histogram by at most $2k$ in $\ell^1$.
+    Lemma~\ref{lem:word_record_gap} on the counts gives a common trimming
+    on mass $A>1/3$. Use that trimmed word as the centre. Applying the same
+    lemma to the distance from it gives $2A(\mathbb E d-2(k-1))\le2L_i$.
+\end{proof}
+
+\begin{lemma}[Counting edit scripts]
+    \label{lem:word_record_count}
+    \lean{WordRecord.card_ball_le, WordRecord.card_cost_le}
+    \leanok
+    \uses{def:word_record}
+    For $r>0$ the ball of radius $r$ excluding its centre contains at most
+    $D^r$ words. For centres $c_i$ put $m(x)=\sum_i d(c_i,w_i(x))$.
+    At most $F\binom{M+n}{n}D^M$ occupied outcomes satisfy $m(x)\le M$.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the radius. In each neighbouring ball exchange its centre
+    for the original centre. Count distance vectors by adding a slack
+    coordinate, and count scripts with $D$ choices per edit.
+\end{proof}
+
+\begin{theorem}[Entropy from end edits]
+    \label{thm:word_record_entropy}
+    \lean{WordRecord.mass_nonneg, WordRecord.mass_sum, WordRecord.entropy_le_diagonal,
+        WordRecord.entropy_le_mass,
+        WordRecord.probabilityEntropy_le_of_dist, WordRecord.entropy_le}
+    \leanok
+    \uses{def:word_record}
+    The entropy in nats satisfies
+    \begin{align}
+        S(\rho_A)\le\log F+n\log 2+9\log(2D)\sum_i L_i.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:word_record_center, lem:word_record_count}
+    Jensen gives $S(\rho_A)\le H(p)$. With centres from
+    Lemma~\ref{lem:word_record_center} put $m(x)=\sum_i d(c_i,w_i(x))$.
+    Lemma~\ref{lem:word_record_count} gives $\sum_{x:p_x>0}(2D)^{-m(x)}\le F2^n$.
+    Apply Gibbs' inequality.
+\end{proof}
+
+\begin{lemma}[Contributions of contacts]
+    \label{lem:word_record_contacts}
+    \lean{WordRecord.component_zero, WordRecord.component_contacts,
+        WordRecord.contact_le_of_neighbors, WordRecord.contact_le,
+        WordRecord.editCost_le, WordRecord.sum_editCost_le,
+        WordRecord.entropy_le_of_contacts}
+    \leanok
+    \uses{def:word_record}
+    Suppose $H=H_0+\sum_j A_j$, $H_0\phi_x=0$ and
+    $\operatorname{Re}\langle\phi_x,A_j\phi_y\rangle\ne0$
+    implies $d(w_i(x),w_i(y))\le r_{ij}$. Then
+    \begin{align}
+       L_i\le \frac{1}{2\Delta}\sum_j\|A_j\| r_{ij}D^{r_{ij}}.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:word_record_count}
+    The ball count in Lemma~\ref{lem:word_record_count} bounds each
+    off-diagonal degree by $D^{r_{ij}}$. Sum
+    $2\|\psi_{i,u}\|\|\psi_{i,v}\|\le\|\psi_{i,u}\|^2+\|\psi_{i,v}\|^2$.
+\end{proof}
+
+\begin{theorem}[Schmidt approximation]
+    \label{thm:word_record_witness}
+    \lean{WordRecord.exists_witness, WordRecord.ramp_le,
+        WordRecord.exists_witness_of_contacts}
+    \leanok
+    \uses{lem:word_record_contacts}
+    Assume the hypotheses of Lemma~\ref{lem:word_record_contacts}.
+    Choose integers $W,a,k\ge0$, $\ell\ge1$ with
+    \begin{align}
+       \sum_i r_{ij}&\le W, &
+       18\sum_i L_i&\le a+1,\\
+       4(2W+1)W^2\sum_j\|A_j\|&\le\Delta\ell^2 .
+    \end{align}
+    For $M=a+k(W+\ell)$ there is a unit vector of Schmidt rank at most
+    $F\binom{M+n}{n}D^M$ with squared overlap at least $1-2^{-k-1}$
+    with $\Omega$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:word_record_center, lem:word_record_gap, lem:word_record_contacts,
+        lem:word_record_count}
+    By Lemma~\ref{lem:word_record_center}, $P_a=\Pr(m>a)\le1/2$.
+    Apply Lemma~\ref{lem:word_record_gap} to $\min(\ell,(m-t-W)_+)$.
+    The estimate of Lemma~\ref{lem:word_record_contacts} on $m>t$ gives
+    \begin{align}
+       \Delta\ell^2(1-P_t)P_{t+W+\ell}
+       \le(2W+1)W^2 P_t\sum_j\|A_j\|.
+    \end{align}
+    Iterate and project onto $m\le M$, using Lemma~\ref{lem:word_record_count}.
+\end{proof}
+
+\begin{lemma}[Reduction in a column]
+    \label{lem:word_record_column}
+    \lean{WordRecord.filter_reduce_eq, WordRecord.dist_reduce_le,
+        WordRecord.dist_reduce_append_append_le, WordRecord.columnWord,
+        WordRecord.columnWord_dist_le, WordRecord.column_inner_eq_zero,
+        WordRecord.column_contact}
+    \leanok
+    \uses{def:word_record}
+    Read one signed letter or a blank per site of a column, omit blanks
+    and freely reduce. Generators occurring only positively survive in order.
+    If each $\phi_x$ has a definite resulting word, an operator meeting
+    the column only within $r$ sites of either end has zero matrix elements
+    between components at distance greater than $4r$.
+\end{lemma}
+\begin{proof}\leanok
+    Configurations must agree outside the support. Reduction takes
+    each end insertion to an end insertion or deletion. Remove the old
+    ends and insert the new ones.
+\end{proof}
+
+\begin{theorem}[Cubic area bound]
+    \label{thm:word_record_cube}
+    \lean{WordRecord.cube_entropy_le}
+    \leanok
+    \uses{def:word_record,lem:word_record_column,lem:word_record_contacts}
+    In a cube of side $R$, retain at most $R^2$ columns of height $R$.
+    Suppose the reduced words of Lemma~\ref{lem:word_record_column}
+    together with $4rR^2$ further letters or blanks distinguish the occupied
+    basis outcomes. Suppose $H_0\phi_x=0$ and each contact meets at most
+    $b$ retained columns, only within $r$ sites of either end.
+    If $\sum_j\|A_j\|\le KR^2$, then
+    \begin{align}
+       S(\rho_A)\le R^2\left(
+       4r\log(s+1)+\log 2+
+       \frac{18Kbr D^{4r}}{\Delta}\log(2D)\right).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:word_record_column,lem:word_record_contacts,thm:word_record_entropy}
+    Use Lemmas~\ref{lem:word_record_column} and~\ref{lem:word_record_contacts}
+    with radii $4r$ and zero, and Theorem~\ref{thm:word_record_entropy}
+    with $F=(s+1)^{4rR^2}$.
+\end{proof}
+
+\begin{lemma}[Placements of ordered particles]
+    \label{lem:word_record_placement}
+    \lean{WordRecord.Placement, WordRecord.Placement.moves,
+        WordRecord.Placement.preconnected_moves, WordRecord.Placement.move_equations_iff}
+    \leanok
+    Assign each particle a height in $[1,R]$, increasing strictly along
+    prescribed precedence relations on a finite set. If placements exist,
+    legal unit moves of single particles connect them all.
+    For nonzero weights $w_x$, the equations
+    $\psi_x w_y=\psi_y w_x$ along moves have exactly the solutions
+    $\psi_x=cw_x$.
+\end{lemma}
+\begin{proof}\leanok
+    Lower both placements to their pointwise minimum. Among particles
+    above target, one of least height has all predecessors at target.
+    The ratio $\psi_x/w_x$ is constant along moves.
+\end{proof}
+
+\begin{lemma}[Components after cancellation]
+    \label{lem:word_record_components}
+    \lean{WordRecord.reduced, WordRecord.reachable_of_raw_eq_of_placements,
+        WordRecord.reachable_iff_reduced_eq, WordRecord.move_equations_iff_factorization}
+    \leanok
+    \uses{lem:word_record_placement}
+    In a graph of placements suppose moves preserve the reduced tuple,
+    each unreduced tuple has a connected fibre, and each single inverse
+    cancellation is realizable by moves from some placement of that fibre.
+    Then two placements communicate exactly when their reduced tuples agree.
+    Writing $f$ for the reduced tuple, all solutions of the weighted
+    move equations have the form $\psi_x=w_x c(f(x))$.
+\end{lemma}
+\begin{proof}\leanok
+    In each component, a placement of minimum total word length has
+    reduced words. Two components with the same reduced tuple would then
+    meet a common unreduced fibre. Take the constant ratio on each component.
+\end{proof}
+
+\begin{theorem}[Entropy from the move equations]
+    \label{thm:word_record_orbits}
+    \lean{WordRecord.entropy_le_of_factorization, WordRecord.entropy_le_of_moves}
+    \leanok
+    \uses{lem:word_record_components,lem:word_record_contacts}
+    Suppose for every exterior index $y$ the coefficients $\Omega(x,y)$
+    solve the same weighted move equations in $x$. Label the components
+    by $f(x)$ and assign words to these labels. With at most $F$ occupied
+    components per word tuple, Theorem~\ref{thm:word_record_entropy} and
+    Lemma~\ref{lem:word_record_contacts} give the entropy bound, counting
+    every summand of $H$ and giving word-preserving terms radius zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:word_record_entropy,lem:word_record_components,lem:word_record_contacts}
+    The coefficient rows in each component are parallel. Replace them by
+    a single row in that direction with the same total squared norm.
+    This preserves the exterior reduced state and hence the entropy.
+    Apply the diagonal entropy bound in the smaller space and the gap
+    estimate in the original one.
+\end{proof}
+
+\begin{lemma}[Gap from orthogonal source projections]
+    \label{lem:word_record_projection_gap}
+    \lean{WordRecord.projector_sum_gap, WordRecord.isGapped_of_orthogonal_sources}
+    \leanok
+    Let $K=\sum_i P_i$ be a sum of orthogonal projections commuting
+    off a graph of degree at most $d$. If $\|P_iP_j\|\le\varepsilon$
+    on edges with $\varepsilon\ge0$, then
+    $K^2\ge(1-d\varepsilon)K$. In particular, if projections $Q_i$
+    satisfy $Q_iQ_j=0$ on edges and $\|P_i-Q_i\|\le q$, then
+    $1-2dq$ is a lower bound for the gap above a nonzero kernel.
+\end{lemma}
+\begin{proof}\leanok
+    On edges, bound $|\langle P_i v,P_j v\rangle|$ by
+    $\varepsilon\|P_i v\|\|P_j v\|$ and sum the arithmetic means
+    of the two squared norms. The other cross terms are nonnegative.
+    Comparing products with $Q_iQ_j$ gives $\varepsilon=2q$.
+\end{proof}
