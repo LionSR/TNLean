@@ -23,7 +23,9 @@ open Finset
 
 namespace TNLean.PEPS.RegularBoundary
 
-variable {K A : Type*} [Field K] [AddCommGroup A]
+section Ring
+
+variable {K A : Type*} [CommRing K] [AddCommGroup A]
 
 /-- The order-`|A| |K|²` central extension with cocycle `φ(x y')`. -/
 @[ext]
@@ -77,7 +79,14 @@ theorem card (φ : K →+ A) :
   simp [Fintype.card_prod]
   ring
 
-variable [DecidableEq K]
+end Heisenberg
+
+end Ring
+
+namespace Heisenberg
+
+variable {K A : Type*} [Field K] [AddCommGroup A] {φ : K →+ A}
+    [Fintype K] [Fintype A] [DecidableEq K]
 
 private def axis (φ : K →+ A) : Finset (Heisenberg φ) :=
   univ.filter fun g => g.x = 0 ∧ g.y = 0

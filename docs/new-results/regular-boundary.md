@@ -31,7 +31,7 @@ symmetry along the boundary or length-dependent fusion rule.
   quotients of finite-field Heisenberg groups below.
 * All permutation moments together are equivalent to element-order
   statistics at fixed $q$. Neither these moments nor the noise curve
-  determines the other. The last section gives a paper counterexample
+  determines the other. The last section gives a formal counterexample
   even for the two diagnostics combined.
 
 **Scope of the comparison.** [Schuch, Cirac and Pérez-García,
@@ -250,22 +250,32 @@ $Z$ is central and is exactly the **set** of commutators. No primality
 is required here. The cover at $1/(1+pD)$ and the grouped PPT criterion
 force each nonlinear degree to be at least $D$.
 
-There are at least $p-1$ nonlinear labels. Indeed the $p$ elements
-of $Z$ are independent basis vectors in $\mathbb C[G]$. In each matrix
-factor they act by scalars, and all linear factors have the same value
-one on every commutator. Thus at least $p$ scalar coordinates are needed
-even after collapsing the linear factors to one. Each conjugacy class
-lies in a $Z$-coset, with $p$ singleton classes inside $Z$. There are
-at least $D^2+p-1$ classes. Therefore
+Here is a short degree argument that we can also use for the joint
+counterexample. For an irrep $\lambda$ put
 
-$$
-pD^2=\#\{\text{classes}\}+\sum_{d_\lambda>1}(d_\lambda^2-1)
-   \ \ge\ D^2+p-1+(p-1)(D^2-1)=pD^2 .
-$$
+$
+R_\lambda=\{g:\lambda(xgx^{-1}g^{-1})=I\text{ for every }x\in G\}.
+$
 
-Equality gives $D^2$ linear labels and $p-1$ of degree $D$. This
-determines the whole curve and forces the full-separability threshold
-to be exactly $1/(1+pD)$.
+These elements act by scalars by irreducibility. For $g$ outside this
+set there is a conjugate of $g$ whose action is that of $g$ multiplied
+by a scalar different from one, because commutators are central. The
+trace at $g$ must vanish. Character orthogonality therefore reads
+$|R_\lambda|d_\lambda^2=q$. The argument only needs that commutators
+are central. Since $Z\subseteq R_\lambda$, all degrees are at most $D$.
+
+More generally, for **any** central subgroup $H$, averaging the regular
+character over $H$ gives
+
+$
+\sum_{\lambda:\lambda|_H=I} d_\lambda^2=q/|H|.
+$
+
+Indeed each block acts by a scalar character on $H$, so the average
+selects those with trivial restriction. Exactly the linear labels are
+trivial on all commutators. Taking $H=Z$ gives $D^2$ linear labels,
+leaving $p-1$ of degree $D$. This determines the whole curve and forces
+the full-separability threshold to be exactly $1/(1+pD)$.
 
 **Explicit family.** Let $K$ be a finite field, $A$ a nontrivial finite
 abelian group, and $\varphi:K\to A$ an additive surjection. On
@@ -380,7 +390,7 @@ and permutation but different curves.
 
 ### Failure even with both diagnostics
 
-The following construction is a paper proof with a finite arithmetic
+The following construction has both a formal proof and a finite arithmetic
 check. It is an instance of the classical classification problem for
 pairs of alternating forms. Compare [Brooksbank, Maglione and Wilson on
 genus-two groups](https://joshmaglione.com/papers/Genus2.pdf).
@@ -402,7 +412,25 @@ nontrivially with a vector on one coordinate pair. Two independent
 $w_i$ span $W$. Thus the center and derived subgroup are both $W$.
 All these groups have order $p^{2k+2}$ and identical permutation traces.
 
-Fix a primitive $p$th root of unity $\zeta$. Projecting the complex group
+For the formal calculation, use the equivalent upper triangular cocycle
+$\sum_i x_i y_i' w_i$. The isomorphism from the alternating presentation
+adds $\frac12\sum_i x_i y_i w_i$ to the central coordinate. The proof
+uses the ring of $k$-tuples in the Heisenberg group law, with
+$\varphi(t)=\sum_i t_i w_i$.
+
+Call a line inactive for a representation if it acts trivially. For
+$g=(u,z)$ the image of $x\mapsto xgx^{-1}g^{-1}$ is the sum of those
+lines on which $u$ has a nonzero pair, by the determinant formula.
+Consequently if $s$ lines are inactive then $|R_\lambda|=p^{2s+2}$
+and $d_\lambda=p^{k-s}$. Use weights $d_\lambda^2/q$. Each line is
+inactive with probability $1/p$, and all lines are inactive with
+probability $1/p^2$ since any two span the plane. The expected number
+of inactive lines is $k/p$. The only possibilities for $s$ are $0,1,k$,
+so the probability of $s=1$ is $k/p-k/p^2$. These weights determine the
+degree counts. The Lean proof gives the weighted sum for any function
+of the degree and works over arbitrary finite fields.
+
+**Independent character calculation.** Fix a primitive $p$th root of unity $\zeta$. Projecting the complex group
 algebra onto central character $z\mapsto\zeta^{\lambda(z)}$ gives a
 basis $U_u$ indexed by $V$ with multiplication factor
 $\zeta^{\lambda(B(u,u'))/2}$. Indeed the central Fourier projections
@@ -437,7 +465,12 @@ line sets must be projectively equivalent.
 Take $p=7,k=4$, with slope $a$ represented by $(a,1)$ and infinity by
 $(1,0)$. For the sets $\{\infty,0,1,2\}$ and $\{\infty,0,1,3\}$ the
 cross-ratio orbits are $\{2,4,6\}$ and $\{3,5\}$, obtained by iterating
-$x\mapsto1-x$ and $x\mapsto1/x$. They are disjoint. The checker also
+$x\mapsto1-x$ and $x\mapsto1/x$. They are disjoint. In Lean, the image of a single-pair commutator
+subgroup has to contain a target line, and hence equals it by cardinality.
+The first two images can be normalized to $w_i',c w_j'$ with $i\ne j$
+and $c\ne0$. Checking the $4\cdot4\cdot7$ possible triples shows
+that their sum and twice the first plus the second cannot both be on
+target lines. This small check uses kernel reduction. The checker also
 enumerates all $2016$ invertible two-by-two matrices and finds $42$
 sets in the orbit of the first, none equal to the second. Both groups
 have order $282475249$. Among the $49$ functionals, ranks $0,6,8$
@@ -463,17 +496,16 @@ links the statements to individual declarations.
 | `Cut`, `Flags`, `Swap`, `Spectrum`, `Negativity` | Noisy reduction, irrep projector and flags, spectral traces for arbitrary real test functions, exact negativity and PPT |
 | `Product`, `Symmetric`, `Separable`, `Degrees` | Grouped equivalence and identification of the degree counts |
 | `Full`, `Cover`, `Threshold`, `SmallGroups`, `Replacement` | Product cone, cover bound, three sharp small-group tests, independent replacement |
-| `Central`, `Spread`, `Heisenberg`, `Prime` | Central counts, sharp spread theorem, explicit central quotients, odd-characteristic comparison, order-27 curve |
+| `Radical`, `Central`, `Spread`, `Heisenberg`, `Prime` | Central counts, sharp spread theorem, explicit central quotients, odd-characteristic comparison, order-27 curve |
 | `Moments`, `Cyclic` | Arbitrary permutations, cyclic power counts and the two swap values |
+| `Pencil`, `PencilDegree`, `PencilCurve`, `PencilIsomorphism`, `Counterexample` | Degrees of the line family, isomorphism obstruction and `Pencil.joint_counterexample` |
 
-The operational entanglement rates, the local square-group helper
-analysis and the joint counterexample above are paper arguments.
-The code below checks the finite spectra and projective calculation
-independently. The joint counterexample's general character calculation
-is analytic.
+The operational entanglement rates, local square-group helper analysis
+and alternative clock-and-shift argument are paper arguments. The code
+below checks the finite spectra and projective calculation independently.
 
 ```bash
-scripts/lake_build_locked.sh TNLean.PEPS.Injectivity.Boundary.RegularBoundary{Prime,Cyclic,Degrees,Recovery,Replacement,Flags}
+scripts/lake_build_locked.sh TNLean.PEPS.Injectivity.Boundary.RegularBoundary{Counterexample,Cyclic,Degrees,Recovery,Replacement,Flags}
 scripts/check_policies.sh
 python3 scripts/blueprint_decls.py
 python3 scripts/check_regular_boundary.py

@@ -3159,6 +3159,7 @@ public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
 public import TNLean.PEPS.Injectivity.Boundary.PhysicalSupportSection
 public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCentral
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCounterexample
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCover
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCut
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCyclic
@@ -3171,8 +3172,13 @@ public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryHeisenberg
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryMarginals
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryMoments
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryNegativity
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryPencil
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryPencilCurve
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryPencilDegree
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryPencilIsomorphism
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryPrime
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryProduct
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryRadical
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryRecovery
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryReplacement
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySeparable

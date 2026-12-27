@@ -55,7 +55,7 @@ theorem abelian_fullySeparable (B : Type*) [CommGroup B] [Fintype B] [DecidableE
   exact fullySeparable_of_cover univ (fun _ : Unit => univ) 0 ha (fun _ => ha)
     (by simp) n hv (by simpa)
 
-variable {K A : Type*} [Field K] [AddCommGroup A] {φ : K →+ A}
+variable {K A : Type*} [CommRing K] [AddCommGroup A] {φ : K →+ A}
 
 theorem Heisenberg.pow_def (g : Heisenberg φ) (k : ℕ) :
     g ^ k = ⟨k • g.x, k • g.y, k • g.z + k.choose 2 • φ (g.x * g.y)⟩ := by

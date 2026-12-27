@@ -172,18 +172,38 @@ $q=|G|$, let $b$ count the registers and use base-two entropies.
     meet in the center.
 \end{proof}
 
+\begin{lemma}[Character support for groups with central commutators]%
+    \label{lem:peps_regular_radical}
+    \lean{TNLean.PEPS.RegularBoundary.radical,
+        TNLean.PEPS.RegularBoundary.scalar_of_radical,
+        TNLean.PEPS.RegularBoundary.degree_radical,
+        TNLean.PEPS.RegularBoundary.central_mass,
+        TNLean.PEPS.RegularBoundary.central_degree_bound,
+        TNLean.PEPS.RegularBoundary.central_linear_mass}
+    \leanok
+    Suppose all commutators in $G$ are central. For an irrep $\lambda$
+    let $R_\lambda$ consist of elements $g$ with
+    $\lambda(xgx^{-1}g^{-1})=I$ for all $x$. Then
+    $|R_\lambda|d_\lambda^2=q$. The sum of squared degrees over labels
+    trivial on a central subgroup $Z$ is $q/|Z|$.
+\end{lemma}
+\begin{proof}\leanok
+    Elements of $R_\lambda$ act by scalars. Outside it, conjugation
+    multiplies the character by a nontrivial scalar, forcing zero.
+    Character orthogonality gives the first identity. Averaging the
+    regular trace over $Z$ gives the second.
+\end{proof}
+
 \begin{lemma}[Central commutators and Heisenberg groups]%
     \label{lem:peps_regular_spread}
-    \lean{TNLean.PEPS.RegularBoundary.central_commutators_le,
-        TNLean.PEPS.RegularBoundary.card_labels_of_central_cosets,
-        TNLean.PEPS.RegularBoundary.CentralCover.min_degree,
+    \lean{TNLean.PEPS.RegularBoundary.CentralCover.min_degree,
         TNLean.PEPS.RegularBoundary.CentralCover.degrees,
         TNLean.PEPS.RegularBoundary.CentralCover.negativity_cut_eq,
         TNLean.PEPS.RegularBoundary.CentralCover.fullySeparable_iff,
         TNLean.PEPS.RegularBoundary.Heisenberg.negativity_eq,
         TNLean.PEPS.RegularBoundary.Heisenberg.fullySeparable_iff}
     \leanok
-    \uses{lem:peps_regular_cover,thm:peps_regular_negativity}
+    \uses{lem:peps_regular_cover,thm:peps_regular_negativity,lem:peps_regular_radical}
     In Lemma~\ref{lem:peps_regular_cover} assume $r>1$, $p=|Z|>1$,
     $q=pr^2$ and $Z$ central and equal to the set of commutators. Then
     exactly $p-1$ labels are nonlinear, all of degree $r$. For $b\ge2$
@@ -194,11 +214,11 @@ $q=|G|$, let $b$ count the registers and use base-two entropies.
 \end{lemma}
 \begin{proof}\leanok
     The cover forces nonlinear degrees at least $r$ by the partial
-    transpose test. Central elements act by scalars, all one on linear
-    labels, so their independence forces at least $p-1$ nonlinear
-    labels. Classes lie in $Z$-cosets and those in $Z$ are singletons.
-    Thus there are at least $r^2+p-1$ labels. The sum of squared degrees
-    forces equality. The lines in $K^2$ lift to the required cover.
+    transpose test. Since $Z\subseteq R_\lambda$, the opposite bound
+    follows from Lemma~\ref{lem:peps_regular_radical}. Exactly the linear
+    labels are trivial on the commutators, so their number is $r^2$.
+    The squared degrees give the remaining count. The lines in $K^2$
+    lift to the required cover.
 \end{proof}
 
 \begin{lemma}[Permutation traces]%
@@ -224,4 +244,39 @@ $q=|G|$, let $b$ count the registers and use base-two entropies.
     Each cycle has one free label if translation closes around it, and
     no configurations otherwise. In characteristic $p>2$ the $p$th power
     is trivial since $p$ divides $\binom{p}{2}$.
+\end{proof}
+
+\begin{theorem}[Indistinguishable nonisomorphic groups]%
+    \label{thm:peps_regular_joint}
+    \lean{TNLean.PEPS.RegularBoundary.Pencil.Extension,
+        TNLean.PEPS.RegularBoundary.Pencil.radical_iff,
+        TNLean.PEPS.RegularBoundary.Pencil.pencil_degree,
+        TNLean.PEPS.RegularBoundary.Pencil.sum_degrees,
+        TNLean.PEPS.RegularBoundary.Pencil.same_negativity,
+        TNLean.PEPS.RegularBoundary.Pencil.image_line,
+        TNLean.PEPS.RegularBoundary.Pencil.nonisomorphic,
+        TNLean.PEPS.RegularBoundary.Pencil.joint_counterexample}
+    \leanok
+    \uses{lem:peps_regular_radical,lem:peps_regular_permutations,thm:peps_regular_negativity}
+    On $K^k\times K^k\times K^2$ for a finite field $K$ take distinct
+    directions $w_i\in K^2\setminus\{0\}$ and the product
+    \begin{align}
+        (x,y,z)(u,v,t)=(x+u,y+v,z+t+\textstyle\sum_i x_i v_i w_i).
+    \end{align}
+    For fixed $K,k$ the entire negativity curve is independent of the
+    directions. Over $\mathbb F_7$ the slope sets
+    $\{\infty,0,1,2\}$ and $\{\infty,0,1,3\}$ give nonisomorphic groups
+    of order $282475249$ agreeing also on every permutation trace.
+\end{theorem}
+\begin{proof}\leanok
+    Write $p=|K|$. A coordinate pair is free in $R_\lambda$ exactly
+    when its line acts trivially. If $s$ lines act trivially then
+    $d_\lambda=p^{k-s}$. Any two distinct lines span the plane. Under
+    weights $d_\lambda^2/q$, each line acts trivially with probability
+    $1/p$ and the plane with probability $1/p^2$. Thus the distribution
+    of $s$ is fixed. In characteristic seven all seventh powers are
+    trivial. A single pair gives a commutator image equal to its line,
+    so an isomorphism must map the lines onto target lines. Normalizing
+    the first image leaves two line indices and one field element.
+    Checking these choices excludes the second configuration.
 \end{proof}

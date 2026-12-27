@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryCentral
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryThreshold
 
 /-!
 # Sharp full separability from an abelian spread
@@ -14,7 +15,7 @@ Suppose a group of order `p D²` has a central subgroup of size `p` consisting
 exactly of the commutators, and an abelian cover over it with excess `D`.
 This includes the symplectic spread construction for extraspecial groups.
 The cover and the PPT obstruction force every nonlinear degree to be at
-least `D`. The two central counts then force equality throughout. Neither
+least `D`. The projective kernel bound forces equality. Neither
 a character table nor primality of `p` is needed.
 -/
 
@@ -68,46 +69,31 @@ theorem min_degree (l : IrrepLabel G) (hl : 1 < l.dim) : D ≤ l.dim := by
 theorem degrees :
     (univ.filter fun l : IrrepLabel G => 1 < l.dim).card = C.Z.card - 1 ∧
       ∀ l : IrrepLabel G, 1 < l.dim → l.dim = D := by
-  classical
+  have hc (x y : G) := (C.commutators _).mpr ⟨x, y, rfl⟩
+  have hp : 0 < C.Z.card := Nat.zero_lt_of_lt C.nontrivial
+  have hD : 0 < D := Nat.zero_lt_of_lt C.large
+  have hd (l : IrrepLabel G) (hl : 1 < l.dim) : l.dim = D := by
+    have hu := central_degree_bound C.central hc l
+    rw [C.order] at hu
+    have := Nat.le_of_mul_le_mul_left hu hp
+    nlinarith [C.min_degree l hl]
+  refine ⟨?_, hd⟩
+  have hm := central_linear_mass C.central hc C.subgroup
+    (fun z hz => (C.commutators z).mp hz)
+  rw [C.order, Nat.mul_right_inj hp.ne'] at hm
   let s := univ.filter fun l : IrrepLabel G => 1 < l.dim
-  have hs : C.Z.card - 1 ≤ s.card := by
-    have := central_commutators_le C.central (fun z hz => (C.commutators z).mp hz)
-    unfold s
-    omega
-  have ht := card_labels_of_central_cosets C.central
-    (fun x y => (C.commutators _).mpr ⟨x, y, rfl⟩) C.order
-  let f := fun l : IrrepLabel G => l.dim ^ 2 - 1
-  have hf : (∑ l ∈ s, f l) + Fintype.card (IrrepLabel G) = C.Z.card * D ^ 2 := by
-    have ha : ∑ l ∈ s, f l = ∑ l, f l := by
-      refine sum_subset (filter_subset _ _) fun l _ h => ?_
-      have := l.dim_pos
-      simp only [s, mem_filter, mem_univ, true_and] at h
-      simp [f, show l.dim = 1 by omega]
-    rw [ha, ← C.order, ← IrrepLabel.sum_dim_sq G]
-    conv_lhs => rhs; rw [← card_univ, Finset.card_eq_sum_ones]
-    rw [← sum_add_distrib]
-    exact sum_congr rfl fun l _ => Nat.sub_add_cancel (Nat.one_le_pow _ _ l.dim_pos)
-  have hd := C.large
-  have hz := C.nontrivial
-  have h₀ : 0 < D ^ 2 - 1 := Nat.sub_pos_of_lt (by nlinarith)
-  have he : (C.Z.card - 1) * (D ^ 2 - 1) + (D ^ 2 + (C.Z.card - 1)) = C.Z.card * D ^ 2 := by
-    nlinarith [Nat.sub_add_cancel (show 1 ≤ C.Z.card by omega),
-      Nat.sub_add_cancel (show 1 ≤ D ^ 2 by omega)]
-  have hle (l) (hl : l ∈ s) : D ^ 2 - 1 ≤ f l :=
-    Nat.sub_le_sub_right (Nat.pow_le_pow_left (C.min_degree l (mem_filter.mp hl).2) _) _
-  have hb := sum_le_sum hle
-  rw [sum_const, smul_eq_mul] at hb
-  have hc : s.card = C.Z.card - 1 :=
-    le_antisymm (le_of_mul_le_mul_right (by omega) h₀) hs
-  rw [hc] at hb
-  refine ⟨hc, fun l hl => ?_⟩
-  have hh : ∑ _l ∈ s, (D ^ 2 - 1) = ∑ l ∈ s, f l := by
-    rw [sum_const, smul_eq_mul, hc]
-    omega
-  have h := (Finset.sum_eq_sum_iff_of_le hle).mp hh l (mem_filter.mpr ⟨mem_univ _, hl⟩)
-  unfold f at h
-  have : D ^ 2 = l.dim ^ 2 := by omega
-  nlinarith
+  have h : D ^ 2 + s.card * D ^ 2 = C.Z.card * D ^ 2 := by
+    rw [← C.order, ← IrrepLabel.sum_dim_sq G, ← smul_eq_mul, ← Finset.sum_const]
+    conv_lhs => lhs; rw [← hm]
+    rw [sum_filter, ← sum_add_distrib]
+    refine sum_congr rfl fun l _ => ?_
+    by_cases h : 1 < l.dim
+    · simp [hd l h, C.large, C.large.ne']
+    have := l.dim_pos
+    simp [show l.dim = 1 by omega]
+  rw [← one_add_mul, Nat.mul_left_inj (by positivity)] at h
+  change s.card = C.Z.card - 1
+  omega
 
 theorem negativity_cut_eq {a b n : ℕ} (e : Fin (n + 1) ≃ Fin (a + 1) ⊕ Fin (b + 1))
     {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1) :
