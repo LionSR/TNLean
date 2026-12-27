@@ -191,6 +191,16 @@ on $m$ sites. See
 [`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
 and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
 
+## Open boundaries and stacking
+
+[What a periodic trace forgets about stacking](open-boundaries-and-stacking.md)
+gives a scalar test excluding every finite stacking quotient for a Jordan
+extension. For Fibonacci stacks on plaquette and edge pairs it computes the
+least fixed linear boundary dimensions at every depth. From three layers
+onward the input dimension is twice the output dimension, even after
+blocking. A last-site map retains all entries using only the smaller
+dimension in the interior.
+
 ## A cubic area law from column records
 
 [An area law for column records under a global gap](word-record-area-law.md)

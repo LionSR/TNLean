@@ -11,6 +11,7 @@ public import TNLean.MPS.Examples.MultiBlock.EmbeddingSharpness
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.GHZSectors
 public import TNLean.MPS.Examples.MultiBlock.JordanBoundary
+public import TNLean.MPS.Examples.MultiBlock.JordanStack
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 public import TNLean.MPS.Examples.MultiBlock.NoGauge
 public import TNLean.MPS.Examples.MultiBlock.OneBlock

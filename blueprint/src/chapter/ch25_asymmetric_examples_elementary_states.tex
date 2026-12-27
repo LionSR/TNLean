@@ -412,3 +412,31 @@ boundary matrix $Q$ detects it.
     By Lemma~\ref{thm:asymex_jordan_traces} the periodic traces agree, and at $w$
     the boundary traces are $|w|\tr(A^w)\neq0$ and zero.
 \end{proof}
+
+\begin{theorem}[A length coefficient rules out every finite stacking quotient]
+    \label{thm:asymex_jordan_no_quotient}
+    \lean{MPSTensor.JordanBoundary.mpo_tensor_idTensor,
+        MPSTensor.JordanBoundary.boundary_tensor_idTensor,
+        MPSTensor.JordanBoundary.not_finite_boundary_quotient,
+        MPSTensor.JordanBoundary.not_exists_bialgebra_factor}
+    \leanok
+    \uses{def:asymex_jordan,thm:asym_mpo_letter_bialgebra}
+    For $d\ge1$ take $A^{ij}=\delta_{ij}$ of bond dimension one in
+    Definition~\ref{def:asymex_jordan}. The periodic operators of $B$
+    equal $2\Id$ and the boundary $Q$ gives $L\Id$ at length $L$.
+    No finite-dimensional $V,q,\delta$ as in
+    Lemma~\ref{thm:asym_mpo_scalar_spectrum} admits a fixed linear
+    functional reading this boundary on all positive words.
+    In particular the representation $x_{ij}\mapsto B^{ij}$ does not
+    factor through any bialgebra morphism to a finite-dimensional bialgebra.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_jordan_traces,thm:asym_mpo_scalar_spectrum}
+    The two operator identities follow from the word formulas of
+    Lemma~\ref{thm:asymex_jordan_traces}. The positive integers give
+    infinitely many distinct scalars in $\C$, contrary to
+    Lemma~\ref{thm:asym_mpo_scalar_spectrum}. A bialgebra factorization
+    through a representation $\rho$ would supply the required maps,
+    with $f(y)=\tr(Q\rho(y))$.
+\end{proof}

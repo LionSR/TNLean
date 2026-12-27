@@ -1001,3 +1001,144 @@ chain is excluded~\cite{gap:bmwshv17_fibonacci_projector_positive_length}.
     By Lemma~\ref{thm:asymex_explicit_gauge} the maps are row and column blocks of the adapted basis, and
     the relations blocks of~(\ref{eq:asymex_fib_split_letters}).
 \end{proof}
+
+\subsection{Open boundaries with both edge labels}
+\label{sec:asymex_fib_pair_stack}
+
+The preceding split square uses the fixed edge label $\tau$. We now keep
+both edge labels in the pair alphabet of
+Definition~\ref{def:asymex_fib_gsymbol_tensor}. A stack has $n$ layers.
+Its word length $L$ counts sites along the chain.
+
+\begin{lemma}[Fixed boundary dimensions]
+    \label{thm:asymex_open_dimensions}
+    \lean{MPTensor.inputKernel, MPTensor.outputSpace, MPTensor.inputDim,
+        MPTensor.outputDim, MPTensor.input_iff, MPTensor.input_factor,
+        MPTensor.output_factor, MPTensor.inputDim_le, MPTensor.outputDim_le,
+        MPTensor.full_input_of_empty}
+    \leanok
+    For letters $M_h$ on a finite-dimensional bond $V$, retain
+    $\alpha M_w\beta$ for every $\alpha\in V^*$, $\beta\in V$ and every
+    nonempty word $w$. The least dimensions of a fixed linear input
+    encoding and a fixed linear output embedding are respectively
+    \[
+        \dim(V/K),\quad \dim U,\qquad
+        K=\bigcap_h\ker M_h,\quad U=\sum_h\operatorname{im}M_h.
+    \]
+    A fixed linear input map $J$ suffices precisely when $\ker J\subseteq K$.
+    Including the empty word forces the full input dimension.
+\end{lemma}
+
+\begin{proof}\leanok
+    Test single letters for necessity. Every nonempty product kills
+    $K$ at its last letter and takes values in $U$ at its first.
+    Hence the quotient and the inclusion attain the bounds. The empty
+    product is the identity.
+\end{proof}
+
+\begin{lemma}[Path projection and the last site]
+    \label{thm:asymex_fib_pair_cap}
+    \lean{FibonacciCompression.PairStack.layer,
+        FibonacciCompression.PairStack.stack, FibonacciCompression.PairStack.Path,
+        FibonacciCompression.PairStack.card_path,
+        FibonacciCompression.PairStack.stack_entry,
+        FibonacciCompression.PairStack.sum_unit, FibonacciCompression.PairStack.sum_tau,
+        FibonacciCompression.PairStack.proj_mul,
+        FibonacciCompression.PairStack.evalWord_cap,
+        FibonacciCompression.PairStack.trace_evalWord,
+        FibonacciCompression.PairStack.outputDim_eq}
+    \leanok
+    \uses{thm:asymex_fib_gsymbol_similarity,def:asymex_fib_fsymbols,thm:asymex_open_dimensions}
+    Stack $n\ge1$ copies of the $\tau$ block on pairs in the $F$-symbol
+    gauge. Write $M_h$ for a stacked letter. Number the bonds
+    $(1,\tau),(\tau,1),(\tau,\tau)$ by $0,1,2$ respectively. A string
+    of $n$ bonds is a path if each lower label is the next upper label.
+    Write $C$ for the paths, $P$ for the coordinate projection onto them,
+    $R$ for restriction and $E$ for extension by zero. Put
+    \[
+        T=\begin{pmatrix}0&\sigma^2&\sigma\\1&0&1\\1&\sigma&-\sigma^2\end{pmatrix},
+        \qquad \sigma=\varphi^{-1/2},\qquad W=T^{\otimes n}.
+    \]
+    Every letter satisfies $PM_h=M_h$. Summing over the two plaquettes
+    at fixed edge label gives $P$ for the unit and $PW$ for $\tau$.
+    The optimal output dimension is $c=|C|=F_{n+3}$, where $F_0=0,F_1=1$.
+    With $A_h=RM_hE$, every prefix $w$ and last letter $h$ satisfy
+    \[
+        M_{wh}=E A_w (RM_h),\qquad \tr M_{wh}=\tr A_{wh}.
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_fib_gsymbol_similarity,thm:asymex_open_dimensions}
+    Each row of a single letter fixes both plaquettes. Its weight row
+    comes from the identity or from $T$ according to the common edge
+    label. The contraction between adjacent layers equates the shared
+    plaquette labels and propagates the edge label. Thus a path row
+    occurs once in each sum, at its endpoints, and every other row
+    vanishes. The counts of paths ending at $1,\tau$ start at $(1,2)$
+    and change by $(a,b)\mapsto(b,a+b)$. The image of $P$ is the sum
+    of the letter images since $P$ is itself a sum of letters. Insert
+    $P=ER$ to the left of every letter. For the trace move $E$ to the
+    right end.
+\end{proof}
+
+\begin{theorem}[Input dimensions and obstruction after blocking]
+    \label{thm:asymex_fib_pair_input}
+    \lean{FibonacciCompression.PairStack.mem_kernel_iff,
+        FibonacciCompression.PairStack.inputDim_eq_add,
+        FibonacciCompression.PairStack.dual_two,
+        FibonacciCompression.PairStack.invisible_two,
+        FibonacciCompression.PairStack.dual_all,
+        FibonacciCompression.PairStack.inputDim_one,
+        FibonacciCompression.PairStack.inputDim_two,
+        FibonacciCompression.PairStack.inputDim_three_add,
+        FibonacciCompression.PairStack.two_copy_entry,
+        FibonacciCompression.PairStack.letter_mem, FibonacciCompression.PairStack.proj_mem,
+        FibonacciCompression.PairStack.inputKernel_blockOp,
+        FibonacciCompression.PairStack.outputSpace_blockOp,
+        FibonacciCompression.PairStack.blocked_input_gt,
+        FibonacciCompression.PairStack.no_blocked_factor,
+        FibonacciCompression.PairStack.exists_not_commute}
+    \leanok
+    \uses{thm:asymex_open_dimensions,thm:asymex_fib_pair_cap}
+    For the same stack the minimal input dimension is
+    \[
+       c+\operatorname{rank} W_{C,C^c} =
+       \begin{cases}
+          3 & n=1,\\
+          8 & n=2,\\
+          2F_{n+3} & n\ge3.
+       \end{cases}
+    \]
+    Both dimensions are invariant under blocking any positive number
+    of sites. For $n\ge2$ some blocked letter fails to commute with $P$,
+    and no common rectangular maps $L,J$ through a space of dimension
+    $c$ can give all blocked letters as $L B_h J$. For $n=2$ and both
+    physical pairs equal to $(1,\tau)$ the entry at row $01$, column
+    $12$ is $\sigma^2$ and becomes zero under right projection.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_fib_pair_cap,thm:asymex_open_dimensions,thm:asymex_golden_ring}
+    The endpoint selection of the rows gives
+    $K=\ker R\cap\ker(RW)$. Apply rank-nullity first to $R$ and then
+    to $RW$ on $\ker R$. At one layer every bond is a path.
+    At two layers, order all strings lexicographically from zero.
+    Rows $1,2,7$ and columns $0,5,6$ have determinant $\sigma$.
+    The four off-path columns $0,4,5,6$ kill the vector
+    $(-\sigma^2,1,\sigma^3,-\sigma^4)^{\mathsf T}$ on the path rows.
+    This gives rank three. The stated entry is $T_{01}T_{12}$.
+    At three layers the path rows $3,7,8,10,11,21,25,26$ and off-path
+    columns $0,1,2,4,5,9,13,16$ give an invertible minor. Its determinant
+    reduces to $5\sigma-8\sigma^3$ using $\sigma^4=1-\sigma^2$,
+    and $5/8$ is not a root of $x^2+x-1$.
+    For more layers keep these first three column coordinates and
+    allow any suffix. The resulting rows are a subset of the rows
+    of the invertible minor tensored with a power of $T$, which is
+    invertible since $\det T=1+\sigma^2$.
+    Finally $M_h=P^{b-1}M_h$ puts every letter in the span of
+    length-$b$ products for $b\ge1$, so both the common kernel and
+    the sum of images persist. A factorization through $c$ coordinates
+    contradicts the input bound for $n\ge2$. Commutation of all
+    products with $P$ would give such a factorization by $P=ER$.
+\end{proof}

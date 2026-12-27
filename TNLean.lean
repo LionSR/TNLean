@@ -698,6 +698,12 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
 public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Examples.Fibonacci.PairStackBlocking
+public import TNLean.MPS.Examples.Fibonacci.PairStackCap
+public import TNLean.MPS.Examples.Fibonacci.PairStackCertificates
+public import TNLean.MPS.Examples.Fibonacci.PairStackLetters
+public import TNLean.MPS.Examples.Fibonacci.PairStackPaths
+public import TNLean.MPS.Examples.Fibonacci.PairStackRanks
 public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 public import TNLean.MPS.Examples.GHZ
 public import TNLean.MPS.Examples.GHZ.GHZ
@@ -781,6 +787,7 @@ public import TNLean.MPS.Examples.MultiBlock.EmbeddingSharpness
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.GHZSectors
 public import TNLean.MPS.Examples.MultiBlock.JordanBoundary
+public import TNLean.MPS.Examples.MultiBlock.JordanStack
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 public import TNLean.MPS.Examples.MultiBlock.NoGauge
 public import TNLean.MPS.Examples.MultiBlock.NonInvertibleOperators
@@ -1036,6 +1043,7 @@ public import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusion
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.FusionRing
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.LetterBialgebra
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.LetterSpectrum
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
@@ -1554,6 +1562,7 @@ public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 public import TNLean.MPS.Operator.Boundary.BoundaryCut
 public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
 public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+public import TNLean.MPS.Operator.Boundary.BoundaryDimensions
 public import TNLean.MPS.Operator.Boundary.BoundaryPowers
 public import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
 public import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
