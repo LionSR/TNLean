@@ -21,6 +21,12 @@ of the letter bialgebra through which the bond representation factors.
 
 The obstruction concerns the given reducible tensor. The split tensor gives
 another realization of the same periodic operators.
+
+## References
+
+* For one physical letter compare the independence of grouplike elements in
+  Duchamp, Grinberg and Minh, arXiv:2009.10970, Corollary 3.4.
+* For the matrix-letter argument see `docs/new-results/open-boundaries-and-stacking.md`.
 -/
 
 @[expose] public section

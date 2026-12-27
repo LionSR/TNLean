@@ -23,8 +23,9 @@ counit of the coordinate ring of matrices,
   of periodic operators is the convolution `χ_{M · N} = (χ_M ⊗ χ_N) ∘ Δ`;
 * the counit is the tensor of bond dimension one that generates the identity.
 
-A family of tensors closed under stacking up to reductions therefore spans, through its characters
-on words of positive length, a ring with nonnegative integer structure constants
+For a finite family of admissible, pairwise gauge inequivalent tensors, suppose products of
+periodic operators expand in that family at all positive lengths with the same coefficients.
+Then these coefficients are nonnegative integers
 (`MPOTensor.exists_isMPOFusionAlgebra_of_mpo_mul_mpo_eq_sum`). For the comultiplication to descend
 to a quotient of the letters one must also check that the word relations hold on stacked
 tensors. The Jordan extension in `Examples.MultiBlock.JordanStack` has the periodic operators

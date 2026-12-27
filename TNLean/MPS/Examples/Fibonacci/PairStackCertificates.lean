@@ -14,6 +14,11 @@ import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 These are ordinary matrix identities over `GoldenInt`, where σ⁴ + σ² = 1.
 The first inverse propagates the three-layer certificate to any higher stack.
 The other inverses use only columns outside the path space.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, (148), for the scalar entries of the F-symbols.
+* The minors and inverses are calculated here for the pair tensor.
 -/
 
 @[expose] public section

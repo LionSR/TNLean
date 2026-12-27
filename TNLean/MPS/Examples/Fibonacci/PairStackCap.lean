@@ -15,6 +15,11 @@ A nonempty product always ends in the path space on its output side. Its
 rightmost letter maps the full bond to the path space. All earlier letters
 therefore act on paths alone. Closing the ends to take the trace removes
 the extra input columns.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, §3.2, (19)–(21), for the distinction between
+  a periodic fusion rule and a local decomposition.
 -/
 
 @[expose] public section
@@ -89,6 +94,8 @@ theorem trace_evalWord (n : ℕ) (w : List (Fin 4 × Fin 4)) (h : Fin 4 × Fin 4
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
   rfl
 
+/-- Every path output is needed, since the letters sum to the path projector
+in the unit register. -/
 theorem outputSpace_eq (n : ℕ) :
     outputSpace (stack n) = LinearMap.range (embed n).mulVecLin := by
   apply le_antisymm

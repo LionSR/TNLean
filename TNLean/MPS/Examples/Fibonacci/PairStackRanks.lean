@@ -15,6 +15,11 @@ The unit register reads the path coordinates directly. The τ register adds
 the image of the off-path coordinates under its path rows. Two layers add
 three dimensions. From three layers on, the off-path coordinates supply a
 second full copy of the path space.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, Appendix D.1.1, for the tensor data.
+* The rank calculation is given in `docs/new-results/open-boundaries-and-stacking.md`.
 -/
 
 @[expose] public section

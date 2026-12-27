@@ -10,11 +10,14 @@ public import TNLean.MPS.Examples.Fibonacci.PairStackPaths
 /-!
 # The two physical registers of the Fibonacci stack
 
-For the pair alphabet of Bultinck et al., arXiv:1511.08090, Appendix D.1.1,
-each compatible virtual row determines both physical plaquette labels. Summing
+On the pair alphabet, a compatible virtual row fixes both plaquette labels. Summing
 over the plaquettes at fixed edge label therefore keeps each compatible row once.
 For the unit edge the sum is a projection. For the τ edge it is the same
 projection times a Kronecker power of the three-by-three vertex matrix.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, Appendix D.1.1, (148)–(150), for the vertex data.
 -/
 
 @[expose] public section

@@ -15,6 +15,11 @@ public import QICLean.Kraus.WordSpan
 The path projection belongs to every positive word span and acts on the left
 as an identity. Consequently the original letters belong to every such span.
 Their fixed input and output dimensions therefore persist after blocking.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, §3.2, (19)–(21), for local decomposition,
+  and Appendix D.1.1 for the Fibonacci data.
 -/
 
 @[expose] public section
@@ -43,6 +48,7 @@ theorem letter_mem (n k : ℕ) (h : Fin 4 × Fin 4) :
     rw [Nat.add_comm (k + 1), wordSpan_add, ← proj_mul n h]
     exact Submodule.mul_mem_mul hp ih
 
+/-- The path projection can be synthesized from blocks of any positive length. -/
 theorem proj_mem (n k : ℕ) : proj n ∈ wordSpan (stack n) (k + 1) := by
   rw [← sum_unit]
   exact Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦ letter_mem n k _
@@ -55,6 +61,7 @@ private theorem in_span {n k : ℕ} (S : Submodule ℂ (Matrix (Bond n) (Bond n)
     exact h (fun i ↦ (w i).1, fun i ↦ (w i).2)
   exact hs (letter_mem n k j)
 
+/-- Positive blocking preserves exactly which right boundary vectors are invisible. -/
 theorem inputKernel_blockOp (n k : ℕ) :
     inputKernel (blockOp (stack n) (k + 1)) = inputKernel (stack n) := by
   ext x
@@ -67,6 +74,7 @@ theorem inputKernel_blockOp (n k : ℕ) :
     rw [← Matrix.mulVec_mulVec]
     simp [h]
 
+/-- Positive blocking also preserves the full span of the outputs. -/
 theorem outputSpace_blockOp (n k : ℕ) :
     outputSpace (blockOp (stack n) (k + 1)) = outputSpace (stack n) := by
   apply le_antisymm

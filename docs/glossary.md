@@ -4261,6 +4261,25 @@ involve no boundary.
 
 ## Arbitrary-boundary MPO algebras and actions
 
+### `FibonacciCompression.PairStack.OffPathDual`
+
+For a selection of path rows, `FibonacciCompression.PairStack.OffPathDual`
+means that the selected rows of the edge-$\tau$ matrix admit a right
+inverse supported on columns outside the paths. This is a linear
+independence test on open entries in the full pair alphabet. The
+definition and certificates are in
+`TNLean/MPS/Examples/Fibonacci/PairStackCertificates.lean`. The single-layer
+data come from Bultinck et al., arXiv:1511.08090, Appendix D.1.1.
+
+`FibonacciCompression.PairStack.dual_two` selects three rows at two layers.
+`FibonacciCompression.PairStack.dual_all` covers all path rows from three
+layers on. With the unit edge retained as well,
+`FibonacciCompression.PairStack.inputDim_eq_add` relates this extra rank
+to `MPTensor.inputDim`, the least fixed linear right input for all
+nonempty words. `FibonacciCompression.PairStack.evalWord_cap` instead reads
+the right boundary through a map depending on the last letter. Neither
+statement assumes access to a physical operation that sets a virtual bond.
+
 ### `MPOTensor.IsBoundaryClosed`
 
 - **Declaration:** `MPOTensor.IsBoundaryClosed T`.

@@ -15,6 +15,11 @@ A quotient retaining the coproduct on positive words can give only finitely many
 scalar multiples of the identity at a fixed linear boundary. Indeed, each nonzero multiple is
 an eigenvalue of a single endomorphism of the quotient. No counit or multiplication on the
 quotient is needed for this obstruction.
+
+## References
+
+* Molnár et al., arXiv:2204.05940, Definition 4.1, for the pre-bialgebra setting.
+  The scalar test here only uses the coproduct identity on positive words.
 -/
 
 @[expose] public section

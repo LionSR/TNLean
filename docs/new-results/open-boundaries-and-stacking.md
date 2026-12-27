@@ -102,6 +102,12 @@ The first, second and fourth rows on columns $00,12,20$ have
 determinant $s$. The vector $(-s^2,1,s^3,-s^4)^t$ is killed. Thus
 $5+3=8$ inputs are necessary and sufficient.
 
+**Why fixing the edge changes the answer.** With only the $\tau$ edge,
+the only test is $PW$. Its rank is $c$ because $T$ is invertible.
+With both edges, one must retain $P$ as well. At two layers this
+changes the input minimum from five to eight. The single-register
+comparison is an immediate calculation here.
+
 A tempting shortcut fails. Keep only path inputs, extending the
 compressed matrices by zeros. For both physical pairs $(1,\tau)$,
 take the left row $01$ and the right input $12$. The true entry
@@ -156,8 +162,10 @@ would give such a factorization.
   start with a finite coalgebra and an injective representation of its
   dual for the MPS construction, and assume a multiplicative coproduct
   for a pre-bialgebra. The Jordan test asks whether suitable finite
-  data can exist for the given open tensor. It uses the free letter
-  coproduct of [#11419](https://github.com/LionSR/TNLean/pull/11419).
+  data can exist for the given open tensor. The Jordan argument uses
+  the free letter coproduct of [#11419](https://github.com/LionSR/TNLean/pull/11419).
+  The separate periodic integrality result in that PR assumes
+  admissible, pairwise gauge inequivalent labels.
 * For a one-letter alphabet, the classical independence of distinct
   grouplikes already gives the bialgebra obstruction
   ([Duchamp, Grinberg and Minh, Corollary 3.4](https://arxiv.org/abs/2009.10970)).

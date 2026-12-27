@@ -16,8 +16,11 @@ A stack of `n + 1` tensors has a compatible row precisely when the edges
 form a path. There are `F_{n+4}` such paths. Bond indices are kept in the
 order of `MPOTensor.stackedTensor`.
 
-The single-layer labels are those of Bultinck et al., arXiv:1511.08090,
-Appendix D.1.1, in the F-symbol gauge of `fibStringNetTensor_conj`.
+We use the F-symbol gauge of `fibStringNetTensor_conj`.
+
+## References
+
+* Bultinck et al., arXiv:1511.08090, Appendix D.1.1, for the single-layer labels.
 -/
 
 @[expose] public section

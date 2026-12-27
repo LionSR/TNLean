@@ -19,6 +19,11 @@ These are dimensions for arbitrary linear boundary vectors, with the input
 encoding or output embedding fixed over all words.
 
 This elementary calculation is used for the stacked Fibonacci example.
+
+## References
+
+* For the motivating distinction between periodic and open products see
+  Bultinck et al., arXiv:1511.08090, §3.2. The dimension calculation is elementary.
 -/
 
 @[expose] public section
