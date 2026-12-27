@@ -127,6 +127,13 @@ torus in fixed dimension, including three, under a unique ground state
 and a uniform full-system gap. See the [box and explicit spin theorems](../../TNLean/PEPS/AreaLaw/Ferromagnet/Box.lean)
 and the [periodic theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Torus.lean).
 
+[Ordered spins from unconditional correlations](ordered-spin-refinements.md)
+gives directional bounds, including algebraic decay with exponent above
+$d+1$, a one-cut Schmidt approximation and an exact characterization of
+MTP₂ heat kernels. The [Ising comparison theorem](../../TNLean/PEPS/AreaLaw/Ferromagnet/Subcritical.lean)
+derives a strict free-box area bound from two finite-cylinder inequalities
+and the reference two-point estimate, without a separate gap assumption.
+
 ## Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the $n \ge 3$ blocking threshold
 
 [Simple MPDO fixed points: SAL $\Leftrightarrow$ GSNNCH and the sharp $n \ge 3$ blocking threshold](mpdo-sal-gsnnch-and-three-site-rfp.md)

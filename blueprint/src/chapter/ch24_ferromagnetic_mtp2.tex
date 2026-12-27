@@ -120,3 +120,167 @@ and Warzel (2025), and examples showing the role of the assumptions.
     \end{tnmath}
     Its Born law is uniform, so the covariance is zero, but the reduced state is $\Id/2$.
 \end{proof}
+
+\section{Bounds from unconditional correlations}
+
+The following bounds apply directly to a finite probability law $p$ on a product of chains.
+Assume $p(x)p(y)\le p(x\wedge y)p(x\vee y)$ and take amplitudes $\sqrt{p(x)}$.
+Use bits for entropy in this section. Write $T_{ia}$ for the indicator of $x_i\ge a$,
+$c_{ia,jb}$ for the covariance of $T_{ia},T_{jb}$, and $g(u)=h_2(\min(2u,1/2))$ for $u\ge0$.
+
+\begin{lemma}[Pair costs and crossings]
+    \label{lem:mtp2_displacements}
+    \lean{ManyBody.Ferromagnet.coherent, ManyBody.Ferromagnet.thresholdCov,
+        ManyBody.Ferromagnet.pairCost, ManyBody.Ferromagnet.regionEntropy_le_pairs,
+        ManyBody.Ferromagnet.Translations, ManyBody.Ferromagnet.Translations.axis,
+        ManyBody.Ferromagnet.Translations.count,
+        ManyBody.Ferromagnet.boxTranslations, ManyBody.Ferromagnet.torusTranslations,
+        ManyBody.Ferromagnet.boxShift_move, ManyBody.Ferromagnet.periodicShift_move,
+        ManyBody.Ferromagnet.anisotropic_area}
+    \leanok
+    In a free box or a rectangular torus let $z(i,j)$ be the coordinate displacement,
+    using the shortest signed representatives with positive sign at a tie.
+    Suppose that every alphabet has at most $q+1$ levels and that
+    $c_{ia,jb}\le f(z(i,j))$ for $i\in A$, $j\notin A$, with $f\ge0$.
+    Let $D$ be the set of such displacements and $\partial_k A$ the crossing edges
+    in direction $k$. Then
+    \[
+      S(A)\le q^2\sum_{i\in A,\,j\notin A}g(f(z(i,j)))
+          \le q^2\sum_k |\partial_k A|\sum_{z\in D}|z_k|g(f(z)).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The finite threshold inequality bounds $S(A)$ by
+    $\sum_{i\in A,a}g(\sum_{j\notin A,b}c_{ia,jb})$.
+    Concavity and $g(0)=0$ give subadditivity. There are at most $q^2$
+    pairs of nonconstant thresholds per pair of sites.
+    For a fixed displacement peel off a unit step in direction $k$.
+    Pairs that leave $A$ immediately inject into $\partial_k A$.
+    Moving the starting point by that step injects the remaining pairs
+    into those for the shorter displacement. Induct on the length.
+\end{proof}
+
+\begin{theorem}[Area bound for algebraic decay]
+    \label{thm:mtp2_moment}
+    \lean{ManyBody.Ferromagnet.firstMoment, ManyBody.Ferromagnet.moment_area,
+        ManyBody.Ferromagnet.pairCost_tangent, ManyBody.Ferromagnet.summable_power_cost,
+        ManyBody.Ferromagnet.summable_log_cost, ManyBody.Ferromagnet.summable_exp_cost,
+        ManyBody.Ferromagnet.power_area}
+    \leanok
+    \uses{lem:mtp2_displacements}
+    With the same hypotheses and $r=|z|_1$, the entropy in a box or torus of any size satisfies
+    \[
+       S(A)\le q^2|\partial A|\sum_{z\in\mathbb Z^d}r g(f(z))
+    \]
+    whenever the sum converges. This holds for $C(1+r)^{-p}$ with $p>d+1$,
+    for $C(1+r)^{-d-1}(\ln(2+r))^{-\gamma}$ with $\gamma>2$, and
+    for $Ce^{-cr}$ with $c>0$, where $C\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mtp2_displacements}
+    Bound each directional boundary in Lemma~\ref{lem:mtp2_displacements}
+    by the full one. For $t\ge0$, $g(u)\ln 2\le 2ut+e^{-t}$.
+    On $2^k\le 1+r<2^{k+1}$ there are at most $(5\cdot 2^k)^d$ displacements.
+    Take $t=kp\ln 2$ in the power case and $t=k(d+2)\ln 2$ at the endpoint.
+    The bounds are summable by geometric decay and by $\sum_{k\ge1} k^{1-\gamma}$
+    respectively. Exponentials are bounded by a constant times $(1+r)^{-d-2}$.
+\end{proof}
+
+\begin{theorem}[Schmidt approximation across one cut]
+    \label{thm:mtp2_shell}
+    \lean{ManyBody.Ferromagnet.interiorCov, ManyBody.Ferromagnet.shellMass,
+        ManyBody.Ferromagnet.avg_crossCov_le, ManyBody.Ferromagnet.shellEntropy,
+        ManyBody.Ferromagnet.avg_shellEntropy_le, ManyBody.Ferromagnet.shellVector,
+        ManyBody.Ferromagnet.shell_approximation}
+    \leanok
+    Write $A=S\sqcup I$ with shell $S$ and interior $I$. There exists a unit
+    vector of Schmidt rank at most $\prod_{i\in S}|X_i|$ across $A\mid A^c$
+    whose squared trace distance from the original pure state is at most
+    \[
+       (\ln 2)\sum_{i\in I,a}g\Bigl(\sum_{j\notin A,b}c_{ia,jb}\Bigr).
+    \]
+    The same expression bounds the average conditional entropy in nats after
+    observing the shell.
+\end{theorem}
+\begin{proof}\leanok
+    Conditional threshold means increase on the supported shell assignments.
+    Association and total covariance bound the mean conditional covariance
+    by the unconditional one. Use the finite entropy inequality in each
+    conditional law and Jensen's inequality. Keep the leading Schmidt term
+    in each shell sector. Orthogonal shell labels add the captured masses,
+    so the optimal squared overlap at this rank is at least the mean largest
+    squared Schmidt coefficient. Its deficit is bounded by the mean entropy
+    in nats since $1-\lambda\le-\ln\lambda$.
+\end{proof}
+
+\section{The generator and the Ising comparison}
+
+\begin{theorem}[Characterization in a fixed ordered basis]
+    \label{thm:mtp2_generator}
+    \lean{ManyBody.Ferromagnet.generator_real, ManyBody.Ferromagnet.generator_nonneg,
+        ManyBody.Ferromagnet.no_simultaneous, ManyBody.Ferromagnet.no_skip,
+        ManyBody.Ferromagnet.spectator_independent,
+        ManyBody.Ferromagnet.generatesMTP2_iff_sites,
+        ManyBody.Ferromagnet.isTransverseFerromagnet_iff_generatesMTP2}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    On a product of finite chains, $e^{-tH}$ is real, nonnegative and MTP$_2$
+    in the pair of endpoints for every $t\ge0$ if and only if $H$ has the
+    form in Definition~\ref{def:transverse_ferromagnet}. Directed rates are allowed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transverse_ferromagnet_entropy}
+    The forward construction is the kernel argument of
+    Lemma~\ref{lem:transverse_ferromagnet_entropy}. Conversely,
+    differentiate the lattice inequality at zero. Two diagonal pairs give
+    submodularity of the diagonal energy. Against a diagonal pair $(z,z)$,
+    an off-diagonal rate vanishes if both meet and join are off-diagonal.
+    Choose $z$ between skipped levels, or at opposite extrema on two
+    changing sites. For an adjacent move with ordered spectators compare
+    with the lower level at the higher spectators and then the higher level
+    at the lower spectators. The two inequalities give equality of rates.
+    Arbitrary spectators compare through their meet.
+\end{proof}
+
+\begin{theorem}[Free-box Ising comparison]
+    \label{thm:mtp2_ising_comparison}
+    \lean{ManyBody.Ferromagnet.SpinModel.simple_ground,
+        ManyBody.Ferromagnet.SpinModel.vertical, ManyBody.Ferromagnet.SpinModel.slice,
+        ManyBody.Ferromagnet.SpinModel.cylinder, ManyBody.Ferromagnet.SpinModel.groundLaw,
+        ManyBody.Ferromagnet.SpinModel.compare_ground,
+        ManyBody.Ferromagnet.SpinModel.groundLaw_eq, ManyBody.Ferromagnet.pauliCov_eq,
+        ManyBody.Ferromagnet.IsCylinderFieldComparison,
+        ManyBody.Ferromagnet.IsCylinderCouplingComparison,
+        ManyBody.Ferromagnet.ising_ground_comparison,
+        ManyBody.Ferromagnet.ising_comparison_area, ManyBody.Ferromagnet.ising_cylinder_area}
+    \leanok
+    \uses{def:transverse_ferromagnet}
+    In a free box take Pauli Ising bonds $0\le J\le R$, transverse rates
+    $g\ge r>0$ and arbitrary real longitudinal fields. Assume the following
+    comparisons for the finite time circle at all positive time steps,
+    with at least three slices and arbitrary scalar energy shifts.
+    The connected longitudinal correlation on one slice is bounded by the
+    zero-field two-point function at the same couplings. At zero field the
+    two-point function increases weakly when the bonds increase and the
+    transverse rates decrease. Suppose also that in the zero-field reference
+    ground state at $R,r$ it is at most $Ce^{-c|i-j|_1}$ for $i\ne j$, with
+    $C\ge0$ and $c>0$. Then the ground state is simple and its entropy in bits
+    satisfies $S(A)\le K(d,C,c)|\partial A|$ for every cut.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transverse_ferromagnet_interaction,lem:transverse_ferromagnet_entropy,thm:mtp2_moment}
+    A nonzero nonnegative column of the ground projection is strictly positive
+    since a zero propagates along every spin flip. Subtracting a minimal
+    multiple of this column from any real ground vector proves simplicity.
+    A vertical edge has weight $\cosh(\tau g_i)$ for equal spins and
+    $\sinh(\tau g_i)$ otherwise. With shift $E$, the transfer matrix has
+    derivative $E\Id-H$ at zero. Apply the two assumed inequalities, take
+    the product limit at fixed inverse temperature and then the limit to
+    the ground projection. A Pauli covariance is four times its threshold
+    covariance. Apply Theorem~\ref{thm:mtp2_moment}.
+\end{proof}
+
+The finite comparisons are the applications of Ding--Song--Sun, Corollary~1.3,
+and the zero-field Griffiths inequalities. For a constant subcritical reference
+rate the free-volume estimate is given by Aizenman--Warzel, (7.2)--(7.3).
+See \texttt{ordered-spin-refinements.md} for these inputs.
