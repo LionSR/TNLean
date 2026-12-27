@@ -3569,6 +3569,27 @@ involve no boundary.
   Fibonacci operators whose unit label is a projector satisfy
   `MPOTensor.IsMPOFusionAlgebra` and not this predicate.
 
+### `MPOTensor.indexValuation` and `MPOTensor.indexDegree`
+
+- **Defined in:** `Integrality/WeakIntegrality.lean` and
+  `Integrality/IndexLattice.lean`, under `TNLean/MPS/Symmetry/MPOSymmetry/`.
+- **Meaning:** `densityValuation` lists the prime exponents of a rational
+  rank density. `indexValuation` subtracts the adjoint's list, giving the
+  exponents of the squared index. `indexDegree` takes its class modulo
+  twice the subgroup of allowed correction valuations.
+- **Source:** the index identity of arXiv:2605.15194v1, (2.20), under
+  that paper's physical assumptions. The periodic statement uses
+  `MPOTensor.IsMPOFusionUpToQCA.index_mul`.
+- **Sanctioned bridges:** `MPOTensor.IsMPOFusionUpToQCA.squareClass_rank_le`
+  bounds the independent square classes of dimension squares.
+  `KWExample.isingFusionUpToQCA_iff` and
+  `KWExample.isingFusionUpToTranslation_iff` classify the possible
+  site dimensions for the Ising fusion ring.
+- **Caveat:** `rationalDensity` recovers a rational representative when
+  one exists. The interpretation requires rationality and positivity,
+  proved here for the labels and corrections. The index convention
+  gives a translation by one site index $d^{-1}$.
+
 ### `MPOTensor.IsFusionRing`
 
 - **Declaration:** `MPOTensor.IsFusionRing (N : ι → ι → ι → ℕ) (e : ι)

@@ -74,17 +74,21 @@ theorem exists_nat_eq_of_isIntegral {x : ℝ} (hx : IsIntegral ℤ x) (h0 : 0 �
   lift m to ℕ using by simpa using h0
   exact ⟨m, by simp⟩
 
+/-- A product of two labels has at least one channel. -/
+theorem IsFusionRing.exists_channel (hN : IsFusionRing N e dual) (a b : ι) :
+    ∃ c, N a b c ≠ 0 := by
+  by_contra! h
+  have h1 := hN.isFusionCharacter_perronFrobeniusDim.2 a b
+  simp only [h, Nat.cast_zero, zero_mul, Finset.sum_const_zero] at h1
+  exact (mul_pos (hN.perronFrobeniusDim_pos a) (hN.perronFrobeniusDim_pos b)).ne' h1
+
 /-- An integer-valued function on the labels of a fusion ring that is additive over the fusion
 channels vanishes. -/
 theorem IsFusionRing.eq_zero_of_forall_channel (hN : IsFusionRing N e dual) {f : ι → ℤ}
     (hf : ∀ a b c, N a b c ≠ 0 → f a + f b = f c) (a : ι) : f a = 0 := by
   have hex : ∀ a, ∃ c, f a + f a = f c := fun a => by
-    by_contra! h
-    have h1 := hN.isFusionCharacter_perronFrobeniusDim.2 a a
-    rw [Finset.sum_eq_zero fun c _ => by
-      rw [show N a a c = 0 from not_not.1 fun h0 => h c (hf a a c h0), Nat.cast_zero,
-        zero_mul]] at h1
-    exact (mul_pos (hN.perronFrobeniusDim_pos a) (hN.perronFrobeniusDim_pos a)).ne' h1
+    obtain ⟨c, hc⟩ := hN.exists_channel a a
+    exact ⟨c, hf a a c hc⟩
   obtain ⟨x, -, hx⟩ := Finset.exists_max_image Finset.univ f ⟨a, Finset.mem_univ a⟩
   obtain ⟨y, -, hy⟩ := Finset.exists_min_image Finset.univ f ⟨a, Finset.mem_univ a⟩
   obtain ⟨x', hx'⟩ := hex x
@@ -115,6 +119,41 @@ theorem IsFusionRing.nearGroup (hN : IsFusionRing N e dual) {G : Finset ι} {a :
   rw [hx] at h1
   have h2 : x * x = G.card + n * x := by exact_mod_cast h1
   exact ⟨x, hx, (Nat.dvd_add_left (Dvd.intro_left n rfl)).1 (h2 ▸ Dvd.intro x rfl), h2⟩
+
+/-- Rational representative of a rank density. The cast back to the original
+density is used only for regular tensors and matrix product unitaries. -/
+noncomputable def rationalDensity {d D : ℕ} (A : MPOTensor d D) : ℚ :=
+  Function.invFun (Rat.cast : ℚ → ℝ) (rankDensity A)
+
+/-- Prime exponents of a rank density. On a matrix product unitary these are
+the prime exponents of its index. -/
+noncomputable def densityValuation {d D : ℕ} (A : MPOTensor d D) (p : Nat.Primes) : ℤ :=
+  padicValRat p.val (rationalDensity A)
+
+/-- Prime exponents of the squared index, in the convention
+`ρ(A) / ρ(A†)`. -/
+noncomputable def indexValuation {d D : ℕ} (A : MPOTensor d D) : Nat.Primes → ℤ :=
+  densityValuation A - densityValuation (physicalAdjointTensor A)
+
+/-- Recover the rational density from any rational presentation. -/
+theorem rationalDensity_eq {d D : ℕ} {A : MPOTensor d D} {q : ℚ}
+    (hq : rankDensity A = q) : rationalDensity A = q := by
+  rw [rationalDensity, hq]
+  exact Function.leftInverse_invFun Rat.cast_injective _
+
+/-- A regular tensor has rational rank density. -/
+theorem IsRegular.cast_rationalDensity {d D : ℕ} [NeZero d] {A : MPOTensor d D}
+    (h : IsRegular A) : (rationalDensity A : ℝ) = rankDensity A := by
+  obtain ⟨m, k, hm⟩ := h.exists_rankDensity_eq_div
+  have hq : rankDensity A = ((m / d ^ k : ℚ) : ℝ) := by simpa using hm
+  rw [rationalDensity_eq hq, ← hq]
+
+/-- The rational density of a regular tensor is nonzero. -/
+theorem IsRegular.rationalDensity_ne_zero {d D : ℕ} [NeZero d] {A : MPOTensor d D}
+    (h : IsRegular A) : rationalDensity A ≠ 0 := by
+  have h0 := h.rankDensity_pos
+  rw [← h.cast_rationalDensity] at h0
+  exact fun hz => by simp [hz] at h0
 
 namespace IsMPOFusionUpToQCA
 
@@ -157,6 +196,63 @@ theorem exists_rankDensity_channel (h : IsMPOFusionUpToQCA O N e dual U V) {D : 
   rw [← pow_add] at h3
   exact hp.dvd_of_dvd_pow (h3 ▸ hpm.mul_right m')
 
+/-- The valuation of the squared index changes by twice the valuation of
+the correction on each individual fusion channel. -/
+theorem indexValuation_add (h : IsMPOFusionUpToQCA O N e dual U V) {a b c : ι}
+    (j : Fin (N a b c)) :
+    indexValuation (O a) + indexValuation (O b) =
+      indexValuation (O c) + 2 • densityValuation (U a b c j) := by
+  have hU := h.isMPUPos_channel a b c j
+  obtain ⟨m, l, hm, hl, -⟩ := h.exists_rankDensity_channel hU
+  let q := rationalDensity (U a b c j)
+  have hu : rankDensity (U a b c j) = (q : ℝ) := by
+    have he : rankDensity (U a b c j) = ((m / d ^ l : ℚ) : ℝ) := by simpa using hm
+    rw [he, show q = _ from rationalDensity_eq he]
+  rw [← hm, hu] at hl
+  have hq : q ≠ 0 := by
+    intro h0
+    have := hU.rankDensity_mul_eq_one
+    simp [hu, h0] at this
+  let r := fun i => rationalDensity (O i)
+  let t := fun i => rationalDensity (physicalAdjointTensor (O i))
+  have hr (i) : r i ≠ 0 := (h.isRegular i).rationalDensity_ne_zero
+  have ht (i) : t i ≠ 0 := (h.isRegular i).physicalAdjointTensor.rationalDensity_ne_zero
+  have he : q * r c * (t a * t b) = q⁻¹ * t c * (r a * r b) := by
+    apply Rat.cast_injective (α := ℝ)
+    have h₁ := h.index_mul j
+    rw [hu, hl] at h₁
+    simpa only [r, t, Rat.cast_mul, Rat.cast_inv, (h.isRegular _).cast_rationalDensity,
+      (h.isRegular _).physicalAdjointTensor.cast_rationalDensity] using h₁
+  ext p
+  have : Fact p.val.Prime := ⟨p.property⟩
+  have hh := congrArg (padicValRat p.val) he
+  rw [padicValRat.mul (mul_ne_zero hq (hr c)) (mul_ne_zero (ht a) (ht b)),
+    padicValRat.mul hq (hr c), padicValRat.mul (ht a) (ht b),
+    padicValRat.mul (mul_ne_zero (inv_ne_zero hq) (ht c)) (mul_ne_zero (hr a) (hr b)),
+    padicValRat.mul (inv_ne_zero hq) (ht c), padicValRat.mul (hr a) (hr b),
+    padicValRat.inv] at hh
+  simp only [indexValuation, densityValuation, Pi.add_apply, Pi.sub_apply, two_smul]
+  dsimp only [r, t, q] at hh
+  lia
+
+/-- The prime exponents of a squared dimension are the prime exponents
+of the squared index plus twice those of the adjoint density. -/
+theorem multiplicity_eq_indexValuation_add (h : IsMPOFusionUpToQCA O N e dual U V) {a : ι}
+    {n : ℕ} (hn : perronFrobeniusDim N a ^ 2 = n) (p : Nat.Primes) :
+    (multiplicity p.val n : ℤ) =
+      indexValuation (O a) p + 2 * densityValuation (physicalAdjointTensor (O a)) p := by
+  have : Fact p.val.Prime := ⟨p.property⟩
+  have he : (n : ℚ) = rationalDensity (O a) *
+      rationalDensity (physicalAdjointTensor (O a)) := by
+    apply Rat.cast_injective (α := ℝ)
+    rw [Rat.cast_natCast, Rat.cast_mul, (h.isRegular a).cast_rationalDensity,
+      (h.isRegular a).physicalAdjointTensor.cast_rationalDensity, ← hn,
+      h.sq_perronFrobeniusDim_eq]
+  rw [← padicValRat.of_nat, he, padicValRat.mul (h.isRegular a).rationalDensity_ne_zero
+    (h.isRegular a).physicalAdjointTensor.rationalDensity_ne_zero]
+  simp only [indexValuation, densityValuation, Pi.sub_apply]
+  lia
+
 /-- **The on-site dimension of a symmetry with irrational quantum dimensions.** A prime that divides
 `d_a²` to an odd power divides the on-site dimension. -/
 theorem dvd_of_odd_multiplicity (h : IsMPOFusionUpToQCA O N e dual U V) {a : ι} {n p : ℕ}
@@ -165,53 +261,28 @@ theorem dvd_of_odd_multiplicity (h : IsMPOFusionUpToQCA O N e dual U V) {a : ι}
   by_contra hpd
   have : Fact p.Prime := ⟨hp⟩
   have hd : (d : ℚ) ≠ 0 := by exact_mod_cast NeZero.ne d
-  have hdv : ∀ k : ℕ, padicValRat p ((d : ℚ) ^ k) = 0 := fun k => by
-    rw [padicValRat.pow, padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd hpd]; simp
-  choose m k hm using fun a => (h.isRegular a).exists_rankDensity_eq_div
-  choose m' k' hm' using fun a => (h.isRegular a).physicalAdjointTensor.exists_rankDensity_eq_div
-  let ρ : ι → ℚ := fun a => m a / d ^ k a
-  let l : ι → ℚ := fun a => m' a / d ^ k' a
-  have hρ : ∀ a, rankDensity (O a) = ρ a := fun a => by rw [hm]; simp [ρ]
-  have hl : ∀ a, rankDensity (physicalAdjointTensor (O a)) = l a := fun a => by
-    rw [hm']; simp [l]
-  have hρ0 : ∀ a, ρ a ≠ 0 := fun a h0 => (h.isRegular a).rankDensity_pos.ne' (by simp [hρ, h0])
-  have hl0 : ∀ a, l a ≠ 0 := fun a h0 =>
-    (h.isRegular a).physicalAdjointTensor.rankDensity_pos.ne' (by simp [hl, h0])
-  -- the valuation of the index is additive over the channels, hence zero
-  have key := h.isFusionRing.eq_zero_of_forall_channel
-    (f := fun a => padicValRat p (ρ a) - padicValRat p (l a)) (fun a b c hc => by
-      obtain ⟨u, k, hu, hu', hud⟩ :=
-        h.exists_rankDensity_channel (h.isMPUPos_channel a b c ⟨0, Nat.pos_of_ne_zero hc⟩)
-      have h1 := h.index_mul (⟨0, Nat.pos_of_ne_zero hc⟩ : Fin (N a b c))
-      rw [hu, hu', hρ, hρ, hρ, hl, hl, hl] at h1
-      have h2 : (u / d ^ k : ℚ) * ρ c * (l a * l b) = (u / d ^ k : ℚ)⁻¹ * l c * (ρ a * ρ b) := by
-        apply Rat.cast_injective (α := ℝ)
-        push_cast
-        exact h1
+  let P : Nat.Primes := ⟨p, hp⟩
+  have key := h.isFusionRing.eq_zero_of_forall_channel (f := fun a => indexValuation (O a) P)
+    (fun a b c hc => by
+      let j : Fin (N a b c) := ⟨0, Nat.pos_of_ne_zero hc⟩
+      have hU := h.isMPUPos_channel a b c j
+      obtain ⟨u, k, hu, -, hud⟩ := h.exists_rankDensity_channel hU
       have hu0 : (u : ℚ) ≠ 0 := fun h0 => by
-        have h3 := (h.isMPUPos_channel a b c ⟨0, Nat.pos_of_ne_zero hc⟩).rankDensity_mul_eq_one
-        rw [hu, show (u : ℝ) = 0 by exact_mod_cast h0, zero_div, zero_mul] at h3
-        exact zero_ne_one h3
-      have hq : (u / d ^ k : ℚ) ≠ 0 := div_ne_zero hu0 (pow_ne_zero k hd)
-      have hqv : padicValRat p (u / d ^ k : ℚ) = 0 := by
-        rw [padicValRat.div hu0 (pow_ne_zero k hd), hdv, padicValRat.of_nat,
+        have := hU.rankDensity_mul_eq_one
+        rw [hu, show (u : ℝ) = 0 by exact_mod_cast h0, zero_div, zero_mul] at this
+        exact zero_ne_one this
+      have hq : rankDensity (U a b c j) = ((u / d ^ k : ℚ) : ℝ) := by simpa using hu
+      have hz : densityValuation (U a b c j) P = 0 := by
+        change padicValRat p (rationalDensity _) = 0
+        rw [rationalDensity_eq hq, padicValRat.div hu0 (pow_ne_zero k hd), padicValRat.pow,
+          padicValRat.of_nat, padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd hpd,
           multiplicity_eq_zero_of_not_dvd fun hpu => hpd (hud p hp hpu)]
         simp
-      have h3 := congrArg (padicValRat p) h2
-      rw [padicValRat.mul (mul_ne_zero hq (hρ0 c)) (mul_ne_zero (hl0 a) (hl0 b)),
-        padicValRat.mul hq (hρ0 c), padicValRat.mul (hl0 a) (hl0 b),
-        padicValRat.mul (mul_ne_zero (inv_ne_zero hq) (hl0 c)) (mul_ne_zero (hρ0 a) (hρ0 b)),
-        padicValRat.mul (inv_ne_zero hq) (hl0 c), padicValRat.mul (hρ0 a) (hρ0 b),
-        padicValRat.inv, hqv] at h3
-      lia) a
-  have h1 : (n : ℚ) = ρ a * l a := by
-    have := h.sq_perronFrobeniusDim_eq a
-    rw [hn, hρ, hl] at this
-    exact_mod_cast this
-  have h2 := congrArg (padicValRat p) h1
-  rw [padicValRat.mul (hρ0 a) (hl0 a), padicValRat.of_nat] at h2
+      simpa only [Pi.add_apply, two_smul, hz, add_zero] using congrFun (h.indexValuation_add j) P)
+    a
+  have hv := h.multiplicity_eq_indexValuation_add hn P
   obtain ⟨t, ht⟩ := hodd
-  beta_reduce at key
+  change multiplicity P.val n = _ at ht
   lia
 
 /-- **Integrality without transport.** If every quantum cellular automaton of the fusion channels

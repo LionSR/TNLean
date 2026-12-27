@@ -811,6 +811,8 @@ public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
 public import TNLean.MPS.Examples.KitaevChain.KitaevRing
 public import TNLean.MPS.Examples.KramersWannier
+public import TNLean.MPS.Examples.KramersWannier.HalfTranslation
+public import TNLean.MPS.Examples.KramersWannier.IsingSiteDimensions
 public import TNLean.MPS.Examples.KramersWannier.KramersWannier
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
@@ -820,6 +822,7 @@ public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierWeakIntegrality
+public import TNLean.MPS.Examples.KramersWannier.RegisterExtension
 public import TNLean.MPS.Examples.MPDOCounterexamples
 public import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 public import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
@@ -2208,6 +2211,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.CutDefect
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FullSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FusionZippers
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Homogeneity
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.IndexLattice
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intertwiner
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Intervention
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LeftCanonicalGauge
@@ -2227,6 +2231,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Translation
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TranslationFusion
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TwoSidedZipper
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WeakIntegrality
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WholeSite
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Zigzag
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZigzagProduct
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ZipperLift

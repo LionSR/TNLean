@@ -151,17 +151,13 @@ theorem shiftIndex_kwBlock_two : shiftIndex (kwBlock 2) = -1 / 2 := by
   norm_num [kwShift] at h0 h2
   linarith
 
-/-- **The local dimension of the Ising symmetry.** If the Ising fusion rules are realized by matrix
-product operators, up to arbitrary quantum cellular automata, then the on-site dimension is even. In
-particular chains of qutrits have no Kramers–Wannier duality. -/
-theorem two_dvd_of_isingFusion {d : ℕ} [NeZero d] {χ : Fin 3 → ℕ} {O : ∀ a, MPOTensor d (χ a)}
-    {χU : ∀ a b c, Fin (IsingTwist.isingFusion a b c) → ℕ}
-    {U : ∀ a b c j, MPOTensor d (χU a b c j)} {χV : Fin 3 → ℕ} {V : ∀ a, MPOTensor d (χV a)}
-    (h : IsMPOFusionUpToQCA O IsingTwist.isingFusion 0 id U V) : 2 ∣ d := by
-  have hχ := h.isFusionRing.isFusionCharacter_perronFrobeniusDim
+/-- The square of the dimension of the noninvertible Ising label. -/
+theorem sq_perronFrobeniusDim_ising :
+    perronFrobeniusDim IsingTwist.isingFusion 2 ^ 2 = (↑(2 : ℕ) : ℝ) := by
+  have hχ := isFusionRing_isingFusion.isFusionCharacter_perronFrobeniusDim
   have h1 := hχ.2 1 1
   have h2 := hχ.2 2 2
-  simp only [Fin.sum_univ_three, h.isFusionRing.perronFrobeniusDim_unit,
+  simp only [Fin.sum_univ_three, isFusionRing_isingFusion.perronFrobeniusDim_unit,
     show IsingTwist.isingFusion 1 1 0 = 1 by decide,
     show IsingTwist.isingFusion 1 1 1 = 0 by decide,
     show IsingTwist.isingFusion 1 1 2 = 0 by decide,
@@ -170,9 +166,17 @@ theorem two_dvd_of_isingFusion {d : ℕ} [NeZero d] {χ : Fin 3 → ℕ} {O : �
     show IsingTwist.isingFusion 2 2 2 = 0 by decide,
     Nat.cast_one, Nat.cast_zero, one_mul, zero_mul, add_zero] at h1 h2
   have h3 : perronFrobeniusDim IsingTwist.isingFusion 1 = 1 := by
-    nlinarith [h.isFusionRing.perronFrobeniusDim_pos 1]
-  refine h.dvd_of_odd_multiplicity (a := 2) (n := 2) ?_ Nat.prime_two (by simp)
+    nlinarith [isFusionRing_isingFusion.perronFrobeniusDim_pos 1]
   rw [sq, h2, h3]
   norm_num
+
+/-- **The local dimension of the Ising symmetry.** If the Ising fusion rules are realized by matrix
+product operators, up to arbitrary quantum cellular automata, then the on-site dimension is even. In
+particular chains of qutrits have no Kramers–Wannier duality. -/
+theorem two_dvd_of_isingFusion {d : ℕ} [NeZero d] {χ : Fin 3 → ℕ} {O : ∀ a, MPOTensor d (χ a)}
+    {χU : ∀ a b c, Fin (IsingTwist.isingFusion a b c) → ℕ}
+    {U : ∀ a b c j, MPOTensor d (χU a b c j)} {χV : Fin 3 → ℕ} {V : ∀ a, MPOTensor d (χV a)}
+    (h : IsMPOFusionUpToQCA O IsingTwist.isingFusion 0 id U V) : 2 ∣ d := by
+  exact h.dvd_of_odd_multiplicity sq_perronFrobeniusDim_ising Nat.prime_two (by simp)
 
 end KWExample
