@@ -215,6 +215,22 @@ on one site, even with multiplicities. Under the periodic fusion-ring
 hypotheses above, one common finite blocking works for regular
 representatives of all corrected channels.
 
+## What two local operators reveal about a virtual cut
+
+[Comparing two zipper choices](mpo-zipper-overlaps.md) gives a physical
+rank test for the largest removable zero block in a stack of two
+injective layers. Its size is the exact rank threshold for a change in
+the bare comparison. One ordinary spectator block restores an invertible
+comparison even with multiple targets. In a pair of four-state examples
+the two closed products agree at every length, yet one Pauli insertion
+gives opposite signs.
+
+The same short rings determine all two-mark responses at arbitrary
+separation. When the three-site table grouped by layer has rank $d$,
+they determine **every** physical insertion. The two-site end tests
+imply this rank. A three-state example with rank one needs a third
+operation. Fully marking both rings always suffices.
+
 ## Open boundaries and stacking
 
 [What a periodic trace forgets about stacking](open-boundaries-and-stacking.md)
