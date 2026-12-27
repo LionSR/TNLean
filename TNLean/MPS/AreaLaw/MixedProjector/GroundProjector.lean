@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.MixedProjector.MixedAGSP
+public import TNLean.MPS.AreaLaw.MixedProjector.ProductWitness
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Support.Compression
@@ -16,9 +17,8 @@ import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 Restrict to the supports of both marginals, in eigenbases. Neither the
 filter nor the projector needs to have full-rank marginals. The restriction
-preserves the two fixing equations, the entropy of each of the three states
-and the trace of the projector. The error and operator Schmidt rank cannot
-increase. The resulting mixed AGSP bound is independent of the degeneracy.
+preserves all three entropies and the trace of the projector. The error and operator
+Schmidt rank cannot increase. The resulting mixed AGSP bound is independent of the degeneracy.
 -/
 
 @[expose] public section
@@ -81,31 +81,22 @@ private theorem information_isometry {k l : ℕ}
       (by rw [← partialTraceLeft_kronecker_conj_of_left_isometry A B hA, he])]
 
 omit [DecidableEq ι] in
-private theorem compress_filter
-    {V : Matrix ι κ ℂ} (hV : Vᴴ * V = 1) {P K : Matrix ι ι ℂ}
+private theorem compress_projection
+    {V : Matrix ι κ ℂ} (hV : Vᴴ * V = 1) {P : Matrix ι ι ℂ}
     (hP : IsStarProjection P) (he : V * (Vᴴ * P * V) * Vᴴ = P)
-    (hl : K * P = P) (hr : P * K = P) :
-    let Q := Vᴴ * P * V
-    let J := Vᴴ * K * V
-    IsStarProjection Q ∧ J * Q = Q ∧ Q * J = Q := by
+    : IsStarProjection (Vᴴ * P * V) := by
   let Q := Vᴴ * P * V
   have ha : V * Q = P * V := by
     calc
       _ = V * Q * Vᴴ * V := by rw [Matrix.mul_assoc, hV, Matrix.mul_one]
       _ = _ := by rw [show V * Q * Vᴴ = P from he]
-  have hb : Q * Vᴴ = Vᴴ * P := by
-    calc
-      _ = Vᴴ * (V * Q * Vᴴ) := by
-        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hV, Matrix.one_mul]
-      _ = _ := by rw [show V * Q * Vᴴ = P from he]
-  have hf {Z : Matrix ι ι ℂ} (hZ : Z * P = P) : Vᴴ * Z * V * Q = Q := by
-    rw [Matrix.mul_assoc, ha, ← Matrix.mul_assoc, Matrix.mul_assoc Vᴴ Z, hZ]
-  refine ⟨⟨hf hP.isIdempotentElem, ?_⟩, hf hl, ?_⟩
+  refine ⟨?_, ?_⟩
+  · change Vᴴ * P * V * Q = Q
+    rw [Matrix.mul_assoc, ha, ← Matrix.mul_assoc, Matrix.mul_assoc Vᴴ P,
+      show P * P = P from hP.isIdempotentElem]
   · change (Vᴴ * P * V)ᴴ = _
     rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
       show Pᴴ = P from hP.isSelfAdjoint, ← Matrix.mul_assoc]
-  · change Q * (Vᴴ * K * V) = Q
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hb, Matrix.mul_assoc Vᴴ P, hr]
 
 private theorem compress_error
     {V : Matrix ι κ ℂ} (hV : Vᴴ * V = 1) (P K : Matrix ι ι ℂ) :
@@ -113,23 +104,21 @@ private theorem compress_error
   rw [← Matrix.sub_mul, ← Matrix.mul_sub]
   exact pow_le_pow_left₀ (norm_nonneg _) (l2_opNorm_isometricCompression_le V hV _) _
 
-/-- **Dimension-free mutual information bound from a mixed-state AGSP.**
-`ρ` is the normalized projector onto the full ground space. The filter `K`
-has operator Schmidt rank at most `D`, fixes that space on both sides and has
-squared operator-norm error at most `Δ`. There is no assumption on either
-marginal. If `D * Δ < 1`, the exponent condition holds for `t` sufficiently
-close to `1/2` from below. The logarithm is natural. -/
-theorem mutualInformation_le_of_agsp
-    {P ρ K : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
+private theorem moment_witness
+    {P ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
     (hP : IsStarProjection P) {c : ℝ} (hc : 0 < c) (he : ρ = c • P)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    (hl : K * P = P) (hr : P * K = P)
-    {D : ℕ} (hD : 2 ≤ D) (hrank : operatorSchmidtRank K ≤ D)
-    {Δ t : ℝ} (herr : ‖K - P‖ ^ 2 ≤ Δ) (ht : 0 < t) (ht' : 2 * t < 1)
-    (hu : ((D : ℝ) ^ 2) ^ (1 - t) * (Δ ^ 2) ^ t < 1) :
-    mutualInformation ρ hρ.isHermitian ≤
-      Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * (Δ ^ 2) ^ t)) /
-        (1 - 2 * t) := by
+    {D : ℕ} (hD : 2 ≤ D) {δ t : ℝ} (ht : 0 < t) (ht' : 2 * t < 1)
+    (hu : ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t < 1)
+    (happrox : ∀ j : ℕ, ∃ Z : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ,
+      operatorSchmidtRank Z ≤ D ^ (2 * (j + 1)) ∧ ‖P - Z‖ ^ 2 ≤ δ ^ (j + 1)) :
+    ∃ (k l : ℕ) (A : Matrix (Fin m) (Fin k) ℂ) (B : Matrix (Fin n) (Fin l) ℂ)
+      (σ Q : Matrix (Fin k × Fin l) (Fin k × Fin l) ℂ),
+      Aᴴ * A = 1 ∧ Bᴴ * B = 1 ∧ (A ⊗ₖ B) * σ * (A ⊗ₖ B)ᴴ = ρ ∧
+      IsStarProjection Q ∧ σ = c • Q ∧ σ.PosSemidef ∧ σ.trace = 1 ∧
+      ∃ hH : (doubledRight σ Q).PosSemidef, (doubledRight σ Q).trace = 1 ∧
+        ∑ i, hH.isHermitian.eigenvalues i ^ (2 * t) ≤
+          ((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t) := by
   obtain ⟨k, A, p, hA, ha, hp, hpa⟩ := support_basis hρ.partialTraceRight
   obtain ⟨l, B, q, hB, hb, hq, hqb⟩ := support_basis hρ.partialTraceLeft
   let V := A ⊗ₖ B
@@ -148,7 +137,7 @@ theorem mutualInformation_le_of_agsp
       rwa [he, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul] at hex
     simpa only [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] using
       congrArg (fun Z ↦ c⁻¹ • Z) e
-  obtain ⟨hQ, hL, hR⟩ := compress_filter hV hP hfix hl hr
+  have hQ := compress_projection hV hP hfix
   have heσ : σ = c • (Vᴴ * P * V) := by
     unfold σ
     rw [he, Matrix.mul_smul, Matrix.smul_mul]
@@ -156,12 +145,74 @@ theorem mutualInformation_le_of_agsp
     (hρ.partialTraceRight_marginalSupport_compression A B hA hB ha hb).trans hpa
   have hqb' : partialTraceLeft σ = diagonal fun i ↦ (q i : ℂ) :=
     (hρ.partialTraceLeft_marginalSupport_compression A B hA hB ha hb).trans hqb
-  have hK : operatorSchmidtRank (Vᴴ * K * V) ≤ D := by
-    unfold V
-    rw [conjTranspose_kronecker]
-    exact (operatorSchmidtRank_local_mul_le _ _ _ _ K).trans hrank
+  have hd := doubledRight_density hQ hc.le heσ htrace
+  refine ⟨k, l, A, B, σ, _, hA, hB, hex, hQ, heσ, hσ, htrace, hd.1, hd.2, ?_⟩
+  refine moment_doubledRight_le_of_approximations hσ htrace hp hq hpa' hqb' hd.1 hQ.norm_le
+    hD ht (by linarith) hu ?_
+  intro j
+  obtain ⟨K, hK, herr⟩ := happrox j
+  refine ⟨Vᴴ * K * V, ?_, (compress_error hV K P).trans herr⟩
+  unfold V
+  rw [conjTranspose_kronecker]
+  exact (operatorSchmidtRank_local_mul_le _ _ _ _ K).trans hK
+
+/-- A sequence of operator-norm approximations suffices without any
+invariance or exact action on a ground vector. Singular marginals are allowed. -/
+theorem mutualInformation_le_of_approximations
+    {P ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
+    (hP : IsStarProjection P) {c : ℝ} (hc : 0 < c) (he : ρ = c • P)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
+    {D : ℕ} (hD : 2 ≤ D) {δ t : ℝ} (ht : 0 < t) (ht' : 2 * t < 1)
+    (hu : ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t < 1)
+    (happrox : ∀ j : ℕ, ∃ Z : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ,
+      operatorSchmidtRank Z ≤ D ^ (2 * (j + 1)) ∧ ‖P - Z‖ ^ 2 ≤ δ ^ (j + 1)) :
+    mutualInformation ρ hρ.isHermitian ≤
+      Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * δ ^ t)) /
+        (1 - 2 * t) := by
+  obtain ⟨k, l, A, B, σ, Q, hA, hB, hex, hQ, heσ, hσ, htrace, hH, htrH, hm⟩ :=
+    moment_witness hP hc he hρ htr hD ht ht' hu happrox
+  have hd : 0 < D := by omega
   rw [information_isometry A B hA hB hρ.isHermitian hσ.isHermitian hex]
-  exact mutualInformation_le_of_agsp_diagonal hQ hc.le heσ hσ htrace hp hq hpa' hqb'
-    hL hR hD hK ((compress_error hV P K).trans herr) ht ht' hu
+  exact (mutualInformation_le_doubledRight hQ hc.le heσ hσ htrace).trans
+    (entropy_le_of_moment hH htrH ht ht' (div_pos (by positivity) (sub_pos.mpr hu)) hm)
+
+/-- A sufficiently fast sequence of approximations gives an unsmoothed
+product witness. No positivity is required of the approximants themselves. -/
+theorem productBound_of_approximations
+    {P ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
+    (hP : IsStarProjection P) {c : ℝ} (hc : 0 < c) (he : ρ = c • P)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
+    {D : ℕ} (hD : 2 ≤ D) {δ : ℝ}
+    (hu : ((D : ℝ) ^ 2) ^ (1 - (1 / 6 : ℝ)) * δ ^ (1 / 6 : ℝ) < 1)
+    (happrox : ∀ j : ℕ, ∃ Z : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ,
+      operatorSchmidtRank Z ≤ D ^ (2 * (j + 1)) ∧ ‖P - Z‖ ^ 2 ≤ δ ^ (j + 1)) :
+    ProductBound ρ ((((D : ℝ) ^ 2) ^ (1 - (1 / 6 : ℝ)) /
+      (1 - ((D : ℝ) ^ 2) ^ (1 - (1 / 6 : ℝ)) * δ ^ (1 / 6 : ℝ))) ^ 3) := by
+  obtain ⟨k, l, A, B, σ, Q, hA, hB, hex, hQ, heσ, _, _, hH, htrH, hm⟩ :=
+    moment_witness hP hc he hρ htr hD (by norm_num : (0 : ℝ) < 1 / 6)
+      (by norm_num) hu happrox
+  rw [show (2 : ℝ) * (1 / 6) = 1 / 3 by norm_num] at hm
+  rw [← hex]
+  exact (productBound_projector hQ hc.le heσ hH htrH hm).isometry hA hB
+
+/-- **Dimension-free mutual information bound from a mixed-state AGSP.**
+`ρ` is the normalized projector onto the full ground space. The filter `K`
+has operator Schmidt rank at most `D`, fixes that space on both sides and has
+squared operator-norm error at most `Δ`. There is no assumption on either
+marginal. If `D * Δ < 1`, the exponent condition holds for `t` sufficiently
+close to `1/2` from below. The logarithm is natural. -/
+theorem mutualInformation_le_of_agsp
+    {P ρ K : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
+    (hP : IsStarProjection P) {c : ℝ} (hc : 0 < c) (he : ρ = c • P)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
+    (hl : K * P = P) (hr : P * K = P)
+    {D : ℕ} (hD : 2 ≤ D) (hrank : operatorSchmidtRank K ≤ D)
+    {Δ t : ℝ} (herr : ‖K - P‖ ^ 2 ≤ Δ) (ht : 0 < t) (ht' : 2 * t < 1)
+    (hu : ((D : ℝ) ^ 2) ^ (1 - t) * (Δ ^ 2) ^ t < 1) :
+    mutualInformation ρ hρ.isHermitian ≤
+      Real.log (((D : ℝ) ^ 2) ^ (1 - t) / (1 - ((D : ℝ) ^ 2) ^ (1 - t) * (Δ ^ 2) ^ t)) /
+        (1 - 2 * t) := by
+  exact mutualInformation_le_of_approximations hP hc he hρ htr hD ht ht' hu
+    (approximations_of_agsp hP hl hr hrank herr)
 
 end TNLean.MPS.AreaLaw.MixedProjector

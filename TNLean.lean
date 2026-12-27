@@ -408,8 +408,17 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationEnergyCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationGap
+public import TNLean.MPS.AreaLaw.MixedProjector.BandFilter
+public import TNLean.MPS.AreaLaw.MixedProjector.BoundaryInformation
+public import TNLean.MPS.AreaLaw.MixedProjector.ChainAreaLaw
+public import TNLean.MPS.AreaLaw.MixedProjector.ChainScales
+public import TNLean.MPS.AreaLaw.MixedProjector.ClippedApproximation
+public import TNLean.MPS.AreaLaw.MixedProjector.FlatFilter
 public import TNLean.MPS.AreaLaw.MixedProjector.GroundProjector
+public import TNLean.MPS.AreaLaw.MixedProjector.IntervalApproximation
 public import TNLean.MPS.AreaLaw.MixedProjector.MixedAGSP
+public import TNLean.MPS.AreaLaw.MixedProjector.ProductWitness
+public import TNLean.MPS.AreaLaw.MixedProjector.ProjectionError
 public import TNLean.MPS.AreaLaw.MixedProjector.WeightedRealignment
 public import TNLean.MPS.AreaLaw.MixedProjector.WeightedSpectrum
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw

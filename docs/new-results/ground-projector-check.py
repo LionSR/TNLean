@@ -104,6 +104,10 @@ def check_projection(p, a, b, rng):
         check_le(reflected, math.log(sum(s**alpha)) / (1-alpha), "entropy estimate")
     # Theorem 4. Build the two reference states and test the actual operator order.
     z = np.cbrt(lam).sum()
+    for rank in range(1, (len(s)+1)//2):
+        delta = s[rank]
+        check_le(lam[2*rank-1]**2, delta, "doubling rank")
+        check_le(lam[2*rank:].sum(), z*np.cbrt(delta), "full Schmidt tail")
     w = np.cbrt(lam)/z
     ua = (u0*w) @ dag(u0)
     vb = (vh0.T*w) @ vh0.conj()
@@ -171,6 +175,121 @@ def grid_example(rng):
     return vals[~keep][0], delta, rank, mi, reflected
 
 
+def rotating_cluster(rng):
+    """A small frustrated Hamiltonian whose clipped projector is genuinely different."""
+    eye = np.eye(8)
+    x = np.array([[0., 1.], [1., 0.]])
+    z = np.diag([1., -1.])
+    left = insert(np.kron(z, z), 3, (0, 1))
+    right = insert(np.kron(x, x), 3, (1, 2))
+    close(left @ right, -right @ left, "anticommuting neighbouring terms")
+    h = (eye-left)/2 + (eye-right)/2
+    p = (eye + (left + right)/math.sqrt(2))/2
+    ground = 1 - 1/math.sqrt(2)
+    close(np.linalg.eigvalsh(h), np.repeat([ground, 2-ground], 4), "split sectors")
+    close(h @ p, ground*p, "frustrated rank-four ground band")
+    middle = reorder(p, 3, (1, 0, 2))
+    mi, _ = check_projection(middle, 2, 4, rng)
+    close(mi, math.log(2), "interior interval")
+    # This cutoff is deliberately small to make the rotation visible.
+    # It tests the mistake of assuming exact invariance, not the asymptotic scale.
+    t = .5
+    clipped = t*(eye-left)/2 + (eye-right)/2
+    vals, vecs = np.linalg.eigh(clipped)
+    q = vecs[:, :4] @ dag(vecs[:, :4])
+    close(q, (eye + (t*left + right)/math.sqrt(1+t*t))/2, "clipped band")
+    angle = math.sqrt((1-(1+t)/math.sqrt(2*(1+t*t)))/2)
+    close(op(q-p), angle, "exact rotation")
+    close(op(np.linalg.matrix_power(q, 16)-p), angle, "powers cannot undo rotation")
+    check_le(.1, op(q@p-p), "countercheck for exact preservation")
+    # With one energy inside each band, the degree-one filter is exact for Q.
+    filter_q = (vals[-1]*eye-clipped)/(vals[-1]-vals[0])
+    close(filter_q, q, "polynomial targets the clipped band")
+    close(op(filter_q-p), angle, "independent error against the original projection")
+    for mask in range(8):
+        a = [i for i in range(3) if (mask >> i) & 1]
+        b = [i for i in range(3) if i not in a]
+        edges = sum((i in a) != (i+1 in a) for i in range(2))
+        mi, _ = check_projection(reorder(p, 3, a+b), 2**len(a), 2**len(b), rng)
+        check_le(mi, math.log(2)*edges, "three-site edge count")
+    return angle
+
+
+def verify_compression(rng):
+    """Successive Schmidt projections on the chain of physical-copy pairs."""
+    length = 5
+    p = random_proj(rng, 2**length, 11)
+    psi = (p / math.sqrt(11)).reshape([2]*(2*length))
+    pairs = [v for i in range(length) for v in (i, length+i)]
+    psi = psi.transpose(pairs).copy().ravel()
+    for rank in (1, 3, 4, 8, 16):
+        state = psi.copy()
+        loss_bound = 0.
+        for i in range(1, length):
+            s = np.linalg.svd(psi.reshape(4**i, -1), compute_uv=False)
+            loss_bound += sum(s[rank:]**2)
+            a = state.reshape(4**i, -1)
+            u = np.linalg.svd(a, full_matrices=False)[0][:, :rank]
+            state = (u @ (dag(u) @ a)).ravel()
+        kept = np.vdot(state, state).real
+        close(np.vdot(psi, state), kept, "nested full projections")
+        check_le(1-kept, loss_bound, "simultaneous tail")
+        for i in range(1, length):
+            check_le(np.linalg.matrix_rank(state.reshape(4**i, -1), tol=1e-10),
+                     rank, "all MPS bonds after final projection")
+        x = state.reshape([2]*(2*length)).transpose(np.argsort(pairs))
+        x = x.reshape(p.shape)
+        rho = x @ dag(x) / kept
+        close(rho.trace(), 1., "MPO trace")
+        check_le(0., np.linalg.eigvalsh(rho)[0], "MPO positivity")
+        check_le(abs(np.linalg.eigvalsh(rho - p/11)).sum(),
+                 2*math.sqrt(max(0., 1-kept)) + 1e-10, "full trace distance")
+        for i in range(1, length):
+            z = realign(rho, 2**i, 2**(length-i))
+            check_le(np.linalg.matrix_rank(z, tol=1e-10), rank**2, "all MPO bonds")
+
+
+def verify_endpoints():
+    """Check every possible endpoint near both short/long transitions."""
+    count = 0
+    for ell in range(1, 11):
+        for length in range(8*ell+2):
+            for p in range(length+1):
+                for r in range(p, length+1):
+                    if r-p <= 4*ell:
+                        continue
+                    a = max(p, ell) - ell
+                    b = min(r, length-ell) - ell - 1
+                    p0, r0 = a+ell, b+ell+1
+                    checks = (0 <= a, a+2*ell <= b, b+2*ell <= length-1,
+                              p <= p0 <= r0 <= r, (p0-p)+(r-r0) <= 2*ell)
+                    if not all(checks):
+                        raise AssertionError(("interval geometry", length, ell, p, r))
+                    count += 1
+    return count
+
+
+def verify_scales():
+    """Work in logarithms to avoid overflow at the conservative Lean scales."""
+    for q in [2, 3, 16]:
+        for gap in [1., .1, .01]:
+            c = gap/64
+            start = 3
+            while 44*(math.log(q)+6*math.log(start)) > c*start/64:
+                start *= 2
+            # Choose D a power of two, keeping only its logarithm.
+            log_d = (math.ceil(c*start**4/math.log(2))+1)*math.log(2)
+            for j in [1, 2, 3, 49, 1024]:
+                k = math.ceil((6*j*log_d/c)**.25)
+                log_rank = 44*k**3*(math.log(q)+6*math.log(k))
+                log_err = -c*k**4
+                check_le(log_rank, 2*j*log_d, "sampled rank")
+                check_le(log_err, -6*j*log_d, "sampled error")
+                check_le(math.log(4)+6*math.log(k)+log_err, 0., "flat band error")
+                log_tail = math.log(288)+11/8-(k**4-gap)/8
+                check_le(log_tail, 4*log_err+math.log(gap/1e6), "residual budget")
+
+
 def run(seed, trials):
     rng = np.random.default_rng(seed)
     ferromagnet = np.diag([1.,0.,0.,1.])
@@ -190,6 +309,13 @@ def run(seed, trials):
     gap,delta,rank,mi,sr = grid_example(rng)
     print(f"2 x 3 FF grid       g=7, gap={gap:.6f}, MI={mi:.6f}, reflected={sr:.6f}")
     print(f"One ordered sweep   D={rank}, Delta={delta:.6f}, D*Delta={rank*delta:.6f}")
+    angle = rotating_cluster(rng)
+    print(f"Three-site chain    rank=4, ||P-Q||={angle:.6f} even after 16 powers")
+    print(f"Interval geometry   {verify_endpoints()} long intervals passed")
+    verify_compression(rng)
+    print("Compression         5-site rank-11 ground space, five bond limits passed")
+    verify_scales()
+    print("Geometric schedule  45 thresholds passed in log space")
     print("All checks passed. A finite sample does not establish asymptotic scaling.")
 
 

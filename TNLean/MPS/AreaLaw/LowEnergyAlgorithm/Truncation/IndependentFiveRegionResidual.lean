@@ -176,7 +176,8 @@ consecutive regions with cuts `a + 1`, `a + 2 * ell`, `b + 1`, `b + 2 * ell` hav
 `e`; the operator `B`, in which the first, third and fifth sums are clipped at `e j + t` and each
 sum is centred at its minimum, has norm at most `3 * t + 4 * ell`; and its spectrum has a cluster
 below `E0 + g / 10`, separated by a gap, with the dimension of the original ground space and
-`tau / 200`-close to it in both directions.
+`tau / 200`-close to it in both directions. Each low eigenvalue is within
+`tau * g / 1000000` of `E0` by the restricted residual on the clipped cluster.
 ALVV, arXiv:1602.08828v2, Corollary 4.6 (`c:goodagsphardtrunc`). -/
 abbrev HasClippedLowCluster {L q : ℕ} (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (a b ell : ℕ) (t mu g tau : ℝ) : Prop :=
@@ -216,7 +217,42 @@ abbrev HasClippedLowCluster {L q : ℕ} (Φ : ManyBody.BondInteraction L q) (h0 
       Module.finrank ℂ T = Module.finrank ℂ G ∧
       Submodule.IsCloseTo (tau / 200 : ℝ) T G ∧
       Submodule.IsCloseTo (tau / 200 : ℝ) G T ∧
-      ∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j
+      (∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j) ∧
+      ∀ j, lam j ≤ E0 + g / 10 → |lam j - E0| ≤ tau * g / 1000000
+
+open Finset in
+private theorem eigenvalue_distance_le_of_low_residual
+    {F ι : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [Fintype ι]
+    (A B : F →L[ℂ] F) (v w : OrthonormalBasis ι ℂ F) (a b : ι → ℝ)
+    (hA : ∀ j, A (v j) = (a j : ℂ) • v j) (hB : ∀ j, B (w j) = (b j : ℂ) • w j)
+    {E g ξ : ℝ} (hg : 0 < g) (hs : ∀ j, a j = E ∨ E + g ≤ a j)
+    (hres : ‖(A - B).domRestrict (Submodule.spectralSpanLE w b (E + 19 * g / 20))‖ ≤ ξ)
+    (j : ι) (hj : b j ≤ E + g / 10) : |b j - E| ≤ ξ := by
+  have hw : w j ∈ Submodule.spectralSpanLE w b (E + 19 * g / 20) :=
+    Submodule.subset_span ⟨j, by change b j ≤ _; linarith, rfl⟩
+  have he : ‖A (w j) - (b j : ℂ) • w j‖ ≤ ξ := by
+    have h := ContinuousLinearMap.le_of_opNorm_le _ hres ⟨w j, hw⟩
+    change ‖A (w j) - B (w j)‖ ≤ ξ * ‖w j‖ at h
+    rwa [hB, w.norm_eq_one, mul_one] at h
+  have hsq : |b j - E| ^ 2 ≤ ‖A (w j) - (b j : ℂ) • w j‖ ^ 2 := by
+    have hw' : ∑ i, ‖v.repr (w j) i‖ ^ 2 = 1 := by
+      rw [← EuclideanSpace.norm_sq_eq, LinearIsometryEquiv.norm_map, w.norm_eq_one, one_pow]
+    have hre : A (w j) - (b j : ℂ) • w j =
+        v.repr.symm (WithLp.toLp 2 fun i ↦ ((a i - b j : ℝ) : ℂ) * v.repr (w j) i) :=
+      v.sub_smul_eq_repr_symm_of_eigen a (H := A.toLinearMap) hA (b j) (w j)
+    rw [hre, v.norm_sq_repr_symm]
+    calc
+      _ = |b j - E| ^ 2 * ∑ i, ‖v.repr (w j) i‖ ^ 2 := by rw [hw', mul_one]
+      _ ≤ _ := by
+        rw [mul_sum]
+        refine sum_le_sum fun i _ ↦ ?_
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow]
+        refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) ?_ _) (sq_nonneg _)
+        rcases hs i with hi | hi
+        · rw [hi, abs_sub_comm]
+        · rw [abs_of_nonneg (show 0 ≤ a i - b j by linarith)]
+          exact abs_le.mpr ⟨by linarith, by linarith⟩
+  exact (le_of_sq_le_sq hsq (norm_nonneg _)).trans he
 
 /-- An actual three-bulk clipping at an independent real threshold has an
 accuracy-scaled low cluster. The
@@ -327,7 +363,7 @@ theorem exists_five_region_independent_scaled_low_cluster
   have hupper : Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) = U :=
     (hwindow (E0 + 9 * g / 10) (by linarith only [hg]) (by linarith only [hg])).1
   refine ⟨e, E0, ⟨x, hxunit, hx, hlo⟩, hmuE.symm, hE0ge, hE0le, hnorm,
-    v, lam, hBEigen, hTU.trans hupper.symm, ?_, ?_, ?_, ?_, hNewGap⟩
+    v, lam, hBEigen, hTU.trans hupper.symm, ?_, ?_, ?_, ?_, hNewGap, ?_⟩
   · intro tau htaulo htauhi
     exact (hwindow tau htaulo htauhi).1.trans hTU.symm
   · change Module.finrank ℂ Tlow = Module.finrank ℂ G
@@ -339,6 +375,9 @@ theorem exists_five_region_independent_scaled_low_cluster
   · change Submodule.IsCloseTo (tau / 200 : ℝ) G Tlow
     rw [hTU, ← hG]
     exact hGU
+  · intro j hj
+    exact (eigenvalue_distance_le_of_low_residual _ _ b0 v a0 lam h0Eigen hBEigen
+      hg hOldGap hresK j hj).trans hxi
 
 end TNLean.MPS.AreaLaw
 

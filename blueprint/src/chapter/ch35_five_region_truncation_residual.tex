@@ -107,11 +107,16 @@
     Every cutoff in $[E_0+g/20,E_0+19g/20]$ also gives $T$.
     Then $\dim T=\dim G$, the spaces $T$ and $G$ are mutually
     $\tau/200$-close, and every eigenvalue of $B$ is at most $E_0+g/10$
-    or at least $E_0+9g/10$.
+    or at least $E_0+9g/10$. Each eigenvalue $x$ in the lower cluster satisfies
+    $|x-E_0|\le\tau g/10^6$.
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{lem:five_region_independent_residual} bounds the residuals on the original low space at $E_0+g/40$
     and the clipped one at $E_0+19g/20$ by $\xi$. Apply
     \cite[``A low cluster with a scaled projection error'']{QICLean2026Blueprint}, with closed
     cutoffs~\cite{gap:alvv16_spectral_projector_boundary}.
+    A unit clipped eigenvector with eigenvalue $x\le E_0+g/10$ has residual
+    at most $\xi$ for the original centred operator at $x$. Expansion in its
+    eigenbasis places some original eigenvalue within $\xi$ of $x$. The gap
+    leaves only $E_0$ in that range.
 \end{proof}

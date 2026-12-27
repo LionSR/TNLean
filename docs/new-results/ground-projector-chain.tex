@@ -1,0 +1,345 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,xcolor,booktabs,fancyhdr}
+\definecolor{accent}{HTML}{075D65}
+\definecolor{ink}{HTML}{182D3C}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={A strict area law for the full ground space of a chain}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily QUANTUM MANY-BODY THEORY}
+\fancyhead[R]{\small\sffamily Research note \quad 27 December 2026}
+\fancyfoot[L]{\small\color{accent}\sffamily Strict area law for a mixed ground state}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\osr}{\operatorname{osr}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{accent}#1}\par}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\LARGE A strict area law for the full ground space\\[3pt]of a gapped chain\par}
+\medskip
+\textbf{What can the two sides of a cut learn about one another?}
+When the ground space is large, a chosen ground vector may contain many
+entangled pairs. For example, leave a qubit free at each site and pair
+those qubits across the cut. The uniform mixture erases all these pairs.
+It does retain correlations imposed by the Hamiltonian. Here we bound
+the information in those correlations.
+
+\begin{thm}\label{thm:chain}
+Consider any open chain of $L$ sites of dimension $q\ge2$. Write
+$H=\sum_{i=1}^{L-1}h_{i,i+1}$, where $0\le h_{i,i+1}\le\id$.
+Assume the spectrum lies in $\{E\}\cup[E+\gamma,\infty)$, with
+$E$ the ground energy and $\gamma>0$. Let $P$ project onto the entire
+ground space and put $\rho=P/\tr P$. There are constants $C,K$
+depending only on $q,\gamma$ such that
+\[
+ \boxed{\ I(A:A^c)_\rho\le C|\partial A|\ }\qquad
+ \boxed{\ \rho\le K\,\sigma_A\otimes\tau_{A^c}\quad\text{for an interval }A.\ }
+\]
+The first conclusion holds for every subset $A$, counting crossing bonds.
+In the second, the two density matrices may be chosen for that cut.
+\end{thm}
+
+The Hamiltonian may be frustrated. There is no local gap assumption.
+Neither bound depends on length or ground-space dimension. The second
+is an \emph{unsmoothed} max-information bound in the product-optimized
+convention of \href{https://arxiv.org/abs/2310.19028v2}{Arad, Firanko and Jain,
+Definition 2.3}. Their Corollary 2.6 bounds ordinary mutual information
+by $O(\log |A|)$ in one dimension. We make no priority claim.
+
+\head{The idea in three steps}
+\begin{enumerate}
+\item Approximate $P$ by a sum of product operators across the cut.
+A small operator-norm error can have enormous Frobenius norm.
+Weight both sides using the probabilities of the two marginals.
+An inverse weighting of $\rho$ cancels those factors in the spectrum.
+\item Use a fresh approximation at each accuracy. The cost of keeping the
+low-energy space almost fixed is small enough to control a fractional
+moment of its squared Schmidt coefficients.
+\item The one-third moment pays three times, once for Cauchy--Schwarz
+and once to normalize each local reference state. Their product dominates
+$\rho$ exactly.
+\end{enumerate}
+
+Pages 2--4 prove the theorem. Page 5 isolates the failure of exact
+invariance and lists the formal results and their scope. Page 6 shows why even a
+global approximation in trace norm needs only subpolynomial bond dimension.
+
+\newpage
+\head{1 \quad How to charge error only where the state has weight}
+Work in marginal eigenbases, first restricting to the two supports.
+The compression fixes $P$, because every vector in the kernel of
+$\rho_A$ has zero probability under $\rho$ and likewise for $B=A^c$.
+Compression increases neither product rank nor operator-norm error.
+Write $g=\tr P$. For a matrix $Z$, group its two left indices together,
+\[
+  \RR(Z)_{aa',bb'}=Z_{ab,a'b'},\qquad T=\RR(P)/\sqrt g .
+\]
+The rank of $\RR(Z)$ is the least number of product terms needed for $Z$.
+The eigenvalues $\lambda_i$ of $TT^\dagger$ sum to one. Set
+$X_{aa',aa'}=(p_a p_{a'})^{1/4}$, $Y_{bb',bb'}=(q_b q_{b'})^{1/4}$
+for the positive marginal probabilities $p,q$, with $X,Y$ diagonal. Put
+\[
+ M(Z)=X\RR(Z)Y,\qquad N=X^{-1}\RR(\rho)Y^{-1}.
+\]
+Two facts do the work. First, with $\omega=\rho_A\otimes\rho_B$,
+\[
+ \|M(Z)\|_F=\|\omega^{1/4}Z\omega^{1/4}\|_F\le\|Z\|
+\]
+by Schatten H\"older and $\tr\omega=1$. Second, direct multiplication gives
+\[
+ \boxed{\ M(P)N^\dagger=X(TT^\dagger)X^{-1},\qquad \|N\|=1.\ } \tag{1}
+\]
+For the norm, regard $N$ as a map on matrices with the Hilbert--Schmidt
+inner product. Writing $\rho$ as a sum of outer products and reshaping
+the vectors as $V_i$ identifies $\RR(\rho)$ with $Z\mapsto\sum_iV_i ZV_i^\dagger$.
+Both inverse weights act by positive congruence. Thus $N$ and $N^\dagger$
+preserve positivity. Contraction of indices gives
+$N(\sqrt{\rho_B})=\sqrt{\rho_A}$ and $N^\dagger(\sqrt{\rho_A})=\sqrt{\rho_B}$.
+So $N^\dagger N$ fixes $W=\sqrt{\rho_B}>0$. Its largest eigenvalue
+has a Hermitian eigenmatrix, by taking Hermitian parts. This eigenmatrix
+lies between $\pm c W$ for some $c$. Every iterate remains in that
+interval, so the eigenvalue is one.
+
+\head{A single estimate to aim for}
+Suppose for each $j\ge1$ there exists $K_j$ with at most $D^{2j}$
+product terms and $\|P-K_j\|\le D^{-6j}$, $D\ge2$. Then
+\[
+ Z_*=\sum_i\lambda_i^{1/3}
+ \le \sum_i s_i^{1/3}
+ \le \frac{D^{5/3}}{1-D^{-1/3}}=:M_* ,                         \tag{2}
+\]
+where $s_i$ are the decreasing singular values of $M(P)$. For the first
+inequality, exterior powers in (1) give
+$\prod_{i\le k}\lambda_i\le\prod_{i\le k}s_i$ in decreasing order.
+Maximizing the log of each product divided by $t^k$ over $k\ge0$
+compares $\sum_i\log_+(\lambda_i/t)$ to the same sum for $s$.
+Integrate against $t^{-2/3}dt/9$, with zero terms omitted.
+For the second, $M(K_j)$ gives $\sum_{i>D^{2j}}s_i^2\le D^{-12j}$.
+By H\"older the next block contributes at most
+$D^{5(j+1)/3}D^{-2j}$. Start with $j=0$ using $\|M(P)\|_F\le1$.
+
+\newpage
+\head{2 \quad Why a low-energy approximation controls the full projector}
+Take $\gamma\le1$ by decreasing it if necessary. Set $m=k^3$, $t=k^4$,
+$n=k^6$, $s=e^{-\gamma t/64}$ for a sufficiently large integer $k$.
+We show that some $K$ has error at most $s$ and product rank at most
+$(qm^2)^{44m}$. For an interval of length at most $4m$, take $K=P$,
+of rank at most $q^{8m}$.
+
+Otherwise number the sites from zero and write the interval as $[p,r)$.
+Move its ends to $p'=\max(p,m)$ and $r'=\min(r,L-m)$.
+Cut the chain into five pieces at $p'-m+1,p'+m,r'-m,r'+m-1$.
+The second and fourth pieces are windows of length $2m-1$.
+Shift each piece by its minimum eigenvalue, writing $H=H_0+V$ after
+the total shift, where $V$ restores the four cut bonds. Then $H_0$
+is a sum of five commuting nonnegative operators, and the shifted
+ground energy $E$ lies in $[0,4]$. Replace each of pieces one, three and
+five by its minimum with $t$ in spectral calculus. Denote the new
+Hamiltonian, including $V$, by $B$. We have $B\le H$, $\|B\|\le3t+4m$.
+
+\textbf{Leakage out of the ground space is exponentially small.}
+Each deleted bond has $j$th iterated commutator with $H_0$ of norm at
+most $2^j(j+2)!/2$. Indeed a term can enlarge the support by at most one
+site per step, leaving at most $i+3$ choices after $i$ steps.
+Consequently $e^{uH_0}V e^{-uH_0}$ has bounded norm for $0\le u\le1/4$.
+For $F(u)=e^{uH_0}e^{-uH}$, $F'=-(e^{uH_0}Ve^{-uH_0})F$ gives
+$\|F(1/4)\|\le C_0$ by integration. In joint spectral coordinates
+$0\le H-B\le H_0\mathbf1_{H_0>t}$. Since $e^{H_0/4}P=e^{E/4}F(1/4)P$,
+\[
+ \epsilon:=\|(B-E)P\|\le C_0 e\sup_{x>t}xe^{-x/4}\le C_1e^{-t/8}.
+\]
+
+\textbf{No extra low states appear.} For $z\perp G=\operatorname{ran}P$
+split $z=x+y$ according to whether all three clipped pieces are at most
+$t$ or some piece exceeds it. Only $V$ couples these sectors.
+On the first $B$ agrees in quadratic form with $H$, and $Px=-Py$.
+On the second $B$ costs at least $t$. Hence
+\[
+ \langle z,Bz\rangle\ge(E+\gamma)\|x\|^2+(t-\gamma)\|y\|^2
+     -8\|x\|\|y\|\ge (E+\gamma/2)\|z\|^2
+\]
+for $t\ge E+3\gamma/2+32/\gamma$. By min--max and $B\le H$ there are
+exactly $g$ eigenvalues at most $E$, the rest at least $E+\gamma/2$.
+Replacing $B$ by $EP+(\id-P)B(\id-P)$ costs at most $3\epsilon$ in norm.
+Thus the low band lies in $[E-3\epsilon,E]$. For its projector $Q$,
+$\|P-Q\|=\|(\id-Q)P\|\le2\epsilon/\gamma$ by equal ranks and the
+gap. The equality follows by taking singular values of the overlap
+matrix between the two orthonormal frames.
+
+\newpage
+\head{3 \quad The price of keeping both ends of the interval}
+\textbf{Filter the entire band.} Set $a=E-s^4\gamma$, $d=\gamma/2$, $U=8t$,
+$y(x)=1+(a+d-x)/U$ and $p(x)=T_n(y(x))/T_n(y(a))$, with $T_n$ the
+Chebyshev polynomial. Since $3\epsilon\le s^4\gamma$ eventually, the
+low band lies in $[a,E]$. For $x\in[a,a+d]$, the identity
+$T_n(\cosh u)=\cosh(nu)$ gives
+$0\le1-p(x)\le n(x-a)/d$ by convexity and the derivative at $y(a)$.
+For $a+d\le x\le U$, $|y(x)|\le1$, so
+$|p(x)|\le2e^{-2n\sqrt{d/(4U)}}$ using
+$\operatorname{arcosh}(1+v)\ge\sqrt v$ for $0\le v\le1$.
+Both errors on the spectrum are at most $s^2$ for large $k$. Hence
+$\|p(B)-P\|\le s^2+2\epsilon/\gamma\le s$.
+
+\textbf{Count terms at movable cuts.} Mark $m$ internal bonds in each
+window by formal variables. There are at most $(n+1)^{2m}$ coefficients.
+For each coefficient, one marked bond per window occurs at most $n/m$
+times. Use these two as the cuts. Extract the other variables by
+interpolation, using at most $(n+1)^{2m-2}$ evaluations. At fixed values
+the background without the two selected bonds is a sum of two commuting
+operators, one inside the new interval and one outside. Each selected
+bond has product rank at most $q^2$. With $b\le2n/m$ occurrences there
+are at most $2^b(n+1)^{b+1}$ words in the two bonds and the intervening
+background powers, each of rank at most $(n+1)^{b+1}q^{2b}$ by the
+binomial theorem. Each cut lies within $2m$ sites of its requested
+position. Restoring both ends costs at most $q^{8m}$. Multiplication
+gives the claimed rank bound. This is the moving-cut method of
+\href{https://arxiv.org/abs/1301.1162}{AKLV} and
+\href{https://arxiv.org/abs/1602.08828v2}{ALVV, Theorem 4.2}.
+
+\textbf{Choose a fresh $k$ for each $j$.} For large $k$ we have
+$44m\log(qm^2)\le\gamma k^4/4096$. Choose $D$ sufficiently large
+that the least $k$ with $\gamma k^4/64\ge6j\log D$ lies in this range
+and satisfies all previous estimates whenever $j\ge1$. By minimality,
+$\gamma k^4/64\le96j\log D$ since $k\le2(k-1)$. Thus $K_j=p(B)$
+meets both requirements of (2).
+
+\textbf{Finish.} Let $\psi$ be the vectorized $\sqrt\rho$. Its squared
+Schmidt coefficients across $AA':BB'$ are the $\lambda_i$. Strong
+subadditivity and the identical entropies on $A,A'$ imply
+$I(A:B)\le I(A:BB')_\psi=S(AA')_\psi\le(3/2)\log M_*$ by (2).
+For disjoint $A,B$, subadditivity on $A,B$ and strong subadditivity
+on $A^c,B^c$ give $I(A\cup B:(A\cup B)^c)\le I(A:A^c)+I(B:B^c)$.
+A proper subset has at most $|\partial A|$ interval components.
+
+Take the Schmidt vectors of $\psi$ as local bases and use probabilities
+$w_i=\lambda_i^{1/3}/Z_*$ on both sides. Their product state dominates
+$|\psi\rangle\langle\psi|$ up to the factor
+$\sum_{\lambda_i>0}\lambda_i/w_i^2=Z_*^3$ by Cauchy--Schwarz.
+Tracing out the copies gives $K=M_*^3$.\hfill$\square$
+
+\newpage
+\head{4 \quad Why powers of a single clipped filter can fail}
+On three qubits take $A=Z_1Z_2$, $B=X_2X_3$, and
+$H=(\id-A)/2+(\id-B)/2$. Here $X,Z$ are Pauli matrices.
+Since $AB=-BA$ and each squares to the identity, the two energies
+are $1\pm1/\sqrt2$, each of multiplicity four. The Hamiltonian is
+frustrated, its ground energy being positive. Clip the first projector
+at $u=1/2$. The exact and clipped ground projections are
+\[
+ P=\tfrac12\left(\id+\frac{A+B}{\sqrt2}\right),\qquad
+ Q=\tfrac12\left(\id+\frac{uA+B}{\sqrt{1+u^2}}\right).
+\]
+The same anticommutation relation gives, for all $j\ge1$,
+\[
+ \|P-Q^j\|=\|P-Q\|=
+ \sqrt{\tfrac12\left(1-\frac{1+u}{\sqrt{2(1+u^2)}}\right)}
+ \simeq0.16018 .
+\]
+The low space rotates even when the dimension happens to stay fixed.
+We deliberately use a small cutoff to expose this error. In the proof
+the cutoff grows, while the movement of the two cuts keeps the product
+rank affordable. No equality of the two ground spaces is needed.
+
+\head{What is proved and where}
+\textbf{Earlier ingredients.} The moving cuts, clipping and low-space
+comparison are based on AKLV and ALVV (Theorem 4.2, Corollary 4.6).
+The contraction used on page 2 is also a special case of
+\href{https://arxiv.org/abs/1306.5920}{Beigi, proof of Theorem 6}.
+The canonical purification and reflected entropy are discussed in
+\href{https://arxiv.org/abs/1905.00577}{Dutta and Faulkner}.
+
+\textbf{Contribution.} Pairing opposite weights in (1) allows
+independent low-rank approximations in operator norm to control (2).
+The same moment bounds ordinary mutual information and unsmoothed
+product-optimized max-information. Prescribed reference states are not covered.
+
+\textbf{Formal scope.} In the namespace \texttt{TNLean.MPS.AreaLaw.MixedProjector},
+the result \texttt{chain\_interval\_bounds} proves both interval bounds and
+\texttt{chain\_area\_law} proves the arbitrary-region bound in Theorem~1.
+The formal proof uses the existing five-region residual in both directions,
+a closed spectral cutoff and the sharper low-cluster width derived from
+that residual. Page 3 gives a separate direct argument. The formal
+one-third estimate works on the original system, using matrix
+Cauchy--Schwarz on the factors of $\sqrt\rho$.
+Run \texttt{python3 ground-projector-check.py} with NumPy for diagnostics.
+
+\textbf{Scope beyond the statement.} Bounded finite range and bounded
+total interaction strength per site reduce to the chain estimates by
+blocking, shifting and rescaling. The longer note
+\texttt{ground-projector.tex} gives this analytic reduction.
+The proof uses the one-dimensional geometry in its rank count.
+A global gap alone fails in two dimensions with arbitrary degeneracy
+(\href{https://github.com/LionSR/TNLean/pull/11107}{TNLean 11107}).
+The strict two-dimensional question with a uniform local gap remains outside
+this result.
+
+\newpage
+\head{5 \quad One approximation for the entire chain}
+\textbf{Corollary (analytic).} Under Theorem~1, for $L\ge 2$ and
+$0<\eta<1$ there is a positive trace-one matrix product operator
+$\widetilde\rho$ with $\|\rho-\widetilde\rho\|_1\le\eta$ and bond dimension $b$
+satisfying
+\[
+ \boxed{\ \log b=O\!\left(x^{3/4}\log(2+x)\right),
+       \qquad x=\log(L/\eta).\ }
+\]
+The constants depend only on $q,\gamma$. The state is locally purified,
+with one copy of the physical site at each site. In particular the bond
+dimension is subpolynomial in $L/\eta$. Compare the polynomial bound in
+\href{https://arxiv.org/abs/2310.19028v2}{Arad, Firanko and Jain, Corollary 2.9}.
+This is an existence statement. It gives no efficient way to compute
+the tensors.
+
+\textbf{A short route from accuracy to weight.}
+At any prefix cut, the page 3 construction with parameter $k$ has
+error $\delta=\exp(-\gamma k^4/64)$ and product rank at most
+$R=(q k^6)^{44 k^3}$. Thus $s_{R+1}\le\delta$ by weighted approximation,
+and all $s_i\le1$. Pad both lists with zeros. The product comparison
+on page 2 gives
+\[
+ \lambda_{2R}^{2R}\le\prod_{i\le 2R}\lambda_i
+ \le\prod_{i\le 2R}s_i\le\delta^R.
+\]
+The same one-third moment as in (2) now controls the entire remainder,
+\[
+ \sum_{i>2R}\lambda_i
+ \ \le\ \lambda_{2R}^{2/3}\sum_i\lambda_i^{1/3}
+ \ \le\ M_*\delta^{1/3}.
+\]
+This is where the accuracy of the filter outruns its rank cost. The
+small error is uniform over all cuts, even with a large ground space.
+
+\textbf{Keep the leading directions successively.}
+Starting with $\psi$ on the $L$ doubled sites, proceed from left to right.
+At cut $i$ retain up to $2R$ leading left Schmidt vectors of the current
+vector, choosing only nonzero coefficients. The retained space lies
+in the preceding retained space tensored with the next doubled site.
+Consequently these are nested orthogonal projections on the full chain.
+The new discarded squared norm is at most the original Schmidt tail
+at cut $i$, because projecting an original best rank-$2R$ approximation
+onto the preceding space cannot increase its error or its rank at cut $i$.
+This is the usual successive SVD argument, as in
+\href{https://arxiv.org/abs/cond-mat/0505140}{Verstraete and Cirac, Lemma 1}.
+
+The total discarded squared norm $e$ is therefore at most
+$(L-1)M_*\delta^{1/3}$ by orthogonality. Choose $k=O(x^{1/4})$ large
+enough that $e\le\eta^2/4$. The final normalized vector has overlap
+$\sqrt{1-e}$ with $\psi$ and is an MPS of bond at most $2R$ by the
+nested basis expansions. The two pure states differ in trace norm by
+$2\sqrt e$. Tracing out the local copies contracts this distance and
+pairs the two virtual indices, giving $b\le (2R)^2$ as claimed.\hfill$\square$
+
+\textit{Verification boundary.} Theorem~1 is formalized. This corollary,
+including the simultaneous truncation and its asymptotic rate, is proved here
+on paper.
+\end{document}
