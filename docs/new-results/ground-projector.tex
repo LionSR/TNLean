@@ -1,0 +1,512 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,xcolor,booktabs,fancyhdr}
+\definecolor{accent}{HTML}{075D65}
+\definecolor{ink}{HTML}{182D3C}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={When does a spectral gap limit the information shared across a cut?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily QUANTUM MANY-BODY THEORY}
+\fancyhead[R]{\small\sffamily Research note \quad 27 December 2026}
+\fancyfoot[L]{\small\color{accent}\sffamily Ground-space projectors and mutual information}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\osr}{\operatorname{osr}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{accent}#1}\par}
+\begin{document}
+{\LARGE\bfseries\color{ink}When does a spectral gap limit the\\[2pt]information shared across a cut?\par}
+\smallskip
+\textit{The normalized projector onto the full ground space. All logarithms are natural.}
+
+\head{The two-dimensional answer is negative}
+Let $H=\sum_X h_X$ on a finite square, with fixed site dimension, bounded interaction
+range and a uniform bound on the sum of incident term norms per site. Assume
+$h_X\ge0$, $h_XP=0$ and $H\ge\gamma(\id-P)$ with $\gamma>0$ uniform, where
+$P\ne0$ projects onto the full ground space. Put $g=\tr P$, $\rho=P/g$ and $B=A^c$.
+Must $I(A:B)_\rho=S(\rho_A)+S(\rho_B)-\log g$ be at most a constant times the
+number of crossing lattice edges, independently of $g$?
+
+\textbf{No.} The counterexample in TNLean \cite{Affine} already gives, for arbitrarily
+large $L$, an open square of side $b$ with a central cut such that
+\[
+  \boxed{\quad d=8,\qquad \gamma\ge 1/1536,\qquad
+  \frac{I(A:B)_\rho}{|\partial A|}=\frac{L}{4}\log 2.\quad}
+\]
+It uses a fixed finite set of one-site and nearest-neighbour interaction types.
+Both halves hold a readable copy of the same classical message.
+A qubit near the cut tests each distant bit with exponentially small sensitivity.
+Error correction forces a wrong message to fail many tests simultaneously.
+Their \emph{energy} adds up to a constant even though a single row can have
+an arbitrarily small gap. Pages 2--3 give a self-contained proof with a
+deterministic code. Its normalized projector is separable. The violation is entirely classical.
+
+The distinction from the 2D results for a unique ground state \cite{OA}
+or a ground space of bounded dimension \cite{Goel} is essential.
+Here $g=2^{Lb/4}$, and the classical bits in either half distinguish
+all $g$ sectors. The example makes no translation-invariance claim.
+
+\head{What a sufficiently accurate filter does guarantee}
+In a chain there is no stack of rows to compensate for a weak comparison.
+A different way to express this restriction is through a filter, an operator
+that keeps all ground vectors and suppresses their orthogonal complement.
+The separate result proposed here is a bound for \emph{any} finite bipartition.
+Suppose $K$ is a sum of $D$ product operators, $KP=PK=P$ and
+$\|K-P\|^2\le\Delta$. For $D\Delta<1$ we obtain a finite bound on the
+mutual information depending only on $D,\Delta$. With $\Delta\le D^{-1-\eta}$
+it is $O_\eta(\log D)$. The proof on pages 4--5 uses the marginal probabilities
+to turn the operator-norm error into an average squared error, without a factor
+from the size of the ground space.
+
+On a gapped chain, this argument gives a \textbf{constant} bound across one cut,
+even with frustration and arbitrary degeneracy. Pages 6--7 construct the filters.
+Page 8 explains the stronger product domination consequence and the scope of the
+formal proof. The claim concerns the uniform mixture. There is no claim here that every ground vector or
+every distribution on a ground basis obeys the same bound.
+\newpage
+\head{The square \quad How one qubit tests many bits}
+This is the mechanism of \cite{Affine}. A site has a qubit and two classical
+bits. All terms are diagonal in the classical registers, including the controls
+on the qubit terms. We can therefore analyze one classical assignment at a time.
+Write $a=r=1/16$ and $v(z)=(\ket0+z\ket1)/\sqrt{1+z^2}$.
+
+\textbf{Transmit.}
+In each half-row, start at the outer edge, pin the first qubit to $\ket0$
+by the penalty $\ket1\bra1$, and work towards the cut. For a classical letter
+$c\in\{0,1\}$ the bond penalty is the orthogonal projection onto
+\[
+  \ket{01}-ac\ket{00}-r\ket{10}.
+\]
+Contracting the bra with $v(z)$ on the first site forces the next spinor to be
+$v(rz+ac)$. Beginning with the pin, this forces every vector in the kernel
+to factor one more site at a time, hence the whole kernel is a product line.
+This is rank-one constraint transfer \cite{Q2SAT}. A letter written $x$ steps
+from the cut changes the final spinor parameter by $ar^x$.
+
+\textbf{Protect the line.}
+Each bond projector is within $s=\sqrt2/16$ of $\ket{01}\bra{01}$ by the
+sine of the angle between their ranges. Two consecutive reference projectors
+have zero product, as do the pin and its reference neighbour. Thus adjacent
+projectors $E,F$ satisfy $\|EF\|\le2s$. For every vector $w$,
+$|\langle Ew,Fw\rangle|\le\|EF\|\|Ew\|\|Fw\|$, giving
+$EF+FE\ge-\|EF\|(E+F)$. Nonadjacent projectors commute. Squaring the sum
+$K$ and counting at most two neighbours per term proves $K^2\ge d_0K$
+with $d_0=1-4s>1/2$. This bound is independent of every letter.
+
+\textbf{Compare.}
+Join the last two qubits across the cut by the singlet projection $Q$.
+For the two uncoupled chains let $K_0$ be their sum and $v$ the joint unit
+ground vector. If $z,z'$ are their outputs, then
+\[
+  e=\langle v,Qv\rangle=\frac{(z-z')^2}{2(1+z^2)(1+z'^2)},\qquad
+  K_0+Q\ge (e/6)\id .
+\]
+The second inequality prevents an entangled state from evading the test.
+Write $w=t v+y$ with $y\perp v$. Then
+\[
+ e\|w\|^2\le2\|Qw\|^2+3\|y\|^2\le6\langle w,(K_0+Q)w\rangle
+\]
+using $\|tQv\|\le\|Qw\|+\|y\|$ and $d_0>1/2$.
+If the labels agree, $Qv=0$ and this row pair still has gap at least $d_0$.
+
+\textbf{The scale to compensate.}
+Store letters at distinct positive depths $x_1<\cdots<x_L$ and write zeros
+elsewhere. The output is $z=a\sum_j c_j r^{x_j}<1$. If the first disagreement
+is at depth $x$, deeper letters change the difference by at most
+$ar^x r/(1-r)$. Thus $|z-z'|\ge ar^x/2$ and the whole row costs at least
+$a^2 r^{2x}/192$. It suffices to force $32\,r^{-2x}$ simultaneous disagreements.
+
+\newpage
+\head{The square \quad How locality still permits a global gap}
+\textbf{A deterministic code.}
+The original proof \cite{Affine} uses a random linear code. The following
+substitution makes existence elementary, at the price of larger squares.
+For depth $x$, set $t=8x+8$, choose $m$ the least power of two at least $2t$
+and put $n=m^t$. Place $(m-1)^t$ input bits in a $t$-dimensional array.
+Append one parity bit along every axis, successively. Every coordinate line
+then has even parity, since taking new parities preserves old ones by linearity.
+The resulting binary linear code has
+\[
+  (m-1)^t\ge n(1-t/m)\ge n/2,\qquad
+  \text{minimum distance}\ \ge2^t=256\,r^{-2x}.
+\]
+Indeed a nonzero array has at least two nonzero parallel slices, each a codeword
+in one lower dimension. Start the induction with a single even-parity line.
+Set surplus inputs to zero and keep $k=n/4$ bits. Write $G$ for this $n\times k$
+binary encoder.
+
+\textbf{Nearest-neighbour implementation.}
+Take $x_1=1$, define $n_j,k_j,G_j$ at $x_j$ as above and
+$x_{j+1}=x_j+k_j+4$. Set $b=4n_L$. The $n_j$ increase and divide $b$.
+Each half has columns $u=0,\ldots,b/2-1$ counted from the cut.
+The slabs $[x_j,x_j+k_j]$ are disjoint and fit because $x_L\le n_L$.
+In layer $j$ divide the rows into blocks of $n_j$. Each block stores an
+independent $k_j$-bit message in each half, so a layer contains $b/4$ bits.
+
+Call the two classical registers $s,v$. In column $u=x_j+h$ for $1\le h\le k_j$,
+copy input bit $h$ down each block by vertical equality of the $v$ registers.
+In within-block row $i$, pin $s_{x_j+k_j}=0$ and impose on each horizontal bond
+\[
+       s_{u-1}=s_u\oplus (G_j)_{ih} v_u .
+\]
+Then $s_{x_j}$ equals encoded letter $i$. Pin unused registers to zero.
+Every input has one completion. These are one-site or two-site diagonal
+penalties on forbidden patterns. On the qubit bond from $u+1$ to $u$ use
+$c=s_u$ if $u=x_j$, otherwise $c=0$. The finite list of projectors and
+the number incident at a site are uniformly bounded.
+
+\textbf{Count sectors.}
+Invalid programs cost at least one. Unequal valid messages first differ
+in some layer $j$, hence in at least $256\,r^{-2x_j}$ rows of a block.
+The row lower bounds add to at least $a^2/6$. Equal messages give one
+product line per sector and gap at least $d_0$. Thus the global gap is at
+least $1/1536$. On an isolated row vertical checks disappear, and changing
+one last-layer letter costs at most $a^2r^{2x_L}/2$ on the unperturbed line.
+Such a row exists since the encoder is injective. This rules out a uniform
+regional gap. Finally the $2^{Lb/4}$ matched labels are orthogonal on each
+side. The joint state and both marginals have that many equal eigenvalues.
+Their three entropies coincide, proving the claimed violation.
+\newpage
+\head{1 \quad The weighted matrix identity}
+A direct bound on $\|P-K\|_F$ would cost the square root of the ambient dimension.
+Instead give each entry weights from the marginals. The operator norm is $\norm{\cdot}$ and $\norm{\cdot}_F$
+is the Frobenius norm. In marginal eigenbases define
+\[
+ \RR(Z)_{aa',bb'}=Z_{ab,a'b'},\qquad \sigma=\rho_A\otimes\rho_B,\qquad
+ M(Z)=\RR(\sigma^{1/4}Z\sigma^{1/4}).
+\]
+The rank of $\RR(Z)$ is the least number $\osr(Z)$ of product terms in a decomposition
+of $Z$. Compress to the marginal supports. This preserves $P$ since
+$\tr P(\Pi_{\ker\rho_A}\otimes\id)=0$ and likewise on $B$. Compression increases
+neither approximation error nor product rank. Inverses below are taken on these supports.
+
+\begin{thm}[Weighted realignment]\label{th:weight}
+Let $\lambda_j$ be the squared Schmidt coefficients of $\ket{P}/\sqrt g$ across
+$AA':BB'$, where vectorization pairs each site with its copy. Write $s_j$ for the
+singular values of $M(P)$. For every $\alpha>0$,
+\[
+ \sum_j\lambda_j^\alpha\le\sum_j s_j^\alpha,\qquad
+ \sum_{j>d} s_j^2\le\inf_{\osr(K)\le d}\norm{\sigma^{1/4}(P-K)\sigma^{1/4}}_F^2
+ \le\inf_{\osr(K)\le d}\norm{P-K}^2 .
+ \tag{1}
+\]
+The first tail inequality is in fact an equality on the marginal supports.
+\end{thm}
+\begin{proof}
+Put $X_{aa',aa'}=(p_a p_{a'})^{1/4}$, $Y_{bb',bb'}=(q_b q_{b'})^{1/4}$ for the
+positive marginal eigenvalues $p_a,q_b$, and take $X,Y$ diagonal. Define
+\[
+ T=\RR(P)/\sqrt g,\qquad N=X^{-1}\RR(\rho)Y^{-1}.
+\]
+The key identity is
+\[
+ \boxed{\quad M(P)N^*=X(TT^*)X^{-1},\qquad \norm{N}=1.\quad} \tag{2}
+\]
+The similarity follows by multiplication. To check the norm, identify matrices
+with vectors of entries. The map $\RR(\rho)$ is positive and its adjoint is positive.
+Indeed a decomposition $\rho=\sum_j\ket{V_j}\bra{V_j}$, with amplitudes reshaped
+as matrices, gives $Z\mapsto\sum_j V_j Z V_j^*$. Both inverse weights act by
+positive congruences. Direct contraction gives
+$N(\sqrt{\rho_B})=\sqrt{\rho_A}$ and $N^*(\sqrt{\rho_A})=\sqrt{\rho_B}$.
+Thus $N^*N$ fixes the positive definite $W=\sqrt{\rho_B}$. Every Hermitian
+eigenmatrix $Z$ lies between $-cW$ and $cW$ for some $c$. Iteration preserves this
+interval, so its eigenvalue has modulus at most one if $Z\ne0$. Taking real or
+imaginary Hermitian parts supplies such an eigenmatrix for the largest eigenvalue.
+This proves (2).
+
+The product of the largest $k$ eigenvalues of $TT^*$ is at most
+$\prod_{j\le k}s_j$ by applying the spectral-radius bound to the $k$th exterior
+power of (2). The operator norm of an exterior power is the product of the top
+singular values by the singular value decomposition. Taking logs gives weak
+majorization. Explicitly, for all $t>0$ this gives
+$\sum_j\log_+(\lambda_j/t)\le\sum_j\log_+(s_j/t)$ by maximizing over $k$
+(including zero). Integrate against $\alpha^2 t^{\alpha-1}\,dt$ to obtain (1),
+taking $\log_+ 0=0$.
+
+Finally $M(K)$ has rank at most $d$. Best rank-$d$ Frobenius approximation
+gives the tail bound. Schatten H\"older gives
+$\norm{\sigma^{1/4}Z\sigma^{1/4}}_F\le\norm{Z}$
+since $\tr\sigma=1$.
+\end{proof}
+\newpage
+\head{2 \quad From approximation to a strict entropy bound}
+Since $\sqrt{\rho}=P/\sqrt g$, the vectorized projector is the canonical
+purification. For $0<\alpha<1$, strong subadditivity and Jensen give
+\[
+ I(A:B)_\rho\le I(A:BB')_{\ket{P}/\sqrt g}
+  = S(AA')_{\ket{P}/\sqrt g}
+  \le \frac{\log\sum_j s_j^\alpha}{1-\alpha}.                    \tag{3}
+\]
+Indeed $S(A)=S(A')$ for this purification, and $S(BB')=S(AA')$.
+The middle entropy is the reflected entropy \cite{DF}. For any integer
+$r_0=0\le r_1\le\cdots$ tending to infinity, suppose $M(P)$ admits rank-$r_k$
+Frobenius approximants with error $\epsilon_k$, allowing $\epsilon_0=1$.
+By H\"older on each block of singular values and (1),
+\[
+ \sum_j s_j^\alpha\le \sum_{k\ge0} r_{k+1}^{1-\alpha/2}\epsilon_k^\alpha.
+ \tag{4}
+\]
+Indeed the block $r_k<j\le r_{k+1}$ contains at most $r_{k+1}$ entries of
+squared sum at most $\epsilon_k^2$. The first block uses $\|M(P)\|_F\le1$.
+One may stop at full rank.
+
+\begin{thm}[Mixed-state bootstrap]\label{th:agsp}
+Suppose $\osr(K)\le D$, $KP=PK=P$ and $\norm{K-P}^2\le\Delta$.
+If $D\Delta<1$ and $D\ge2$, choose $0<\alpha<1$ with
+$u=D^{1-\alpha/2}\Delta^{\alpha/2}<1$. Then
+\[
+ I(A:B)_\rho \ \le\ S(AA')_{\ket{P}/\sqrt g}\
+ \le \frac{1}{1-\alpha}
+       \log\!\left(\frac{D^{1-\alpha/2}}{1-u}\right).            \tag{5}
+\]
+\end{thm}
+\begin{proof}
+Such $\alpha$ exist by continuity at $1$. Since $K^k-P=(K-P)^k$ for $k\ge1$,
+use $r_k=D^k$ and $\epsilon_k=\Delta^{k/2}$ for $k\ge1$ in (4).
+Summing the geometric series gives (5). If $D=1$ and $\Delta<1$,
+the limit $P$ has product rank one by closedness and $I=0$.
+\end{proof}
+For $\Delta\le D^{-1-\eta}$, choose any $2/(2+\eta)<\alpha<1$. This gives
+$O_\eta(\log D)$ uniformly. The margin matters when $D$ grows.
+The bare condition $D\Delta<1$ gives a finite bound depending on both parameters.
+We do not infer a uniform $O(\log D)$ estimate from it alone.
+
+\textbf{Prior work and scope.} Arad, Firanko and Jain \cite{AFJ} give a bootstrap
+for smooth max-information. Their Corollary 2.5 for ordinary mutual information
+assumes $D^2\Delta\le c_0(\log d_A)^{-16}$ and includes an additive
+$24\log\log d_A+O(1)$. Equation (5) addresses ordinary and reflected entropy.
+The weighted contraction is known \cite{Beigi,QIC}. The new step proposed
+here is pairing it with the oppositely weighted filter in (2). Exact product-rank
+bounds alone cannot handle small errors in high dimensions.
+
+\textbf{Why the square is consistent.} For its $N$ labels $a_i,b_i$, the table
+$T_{ij}=\langle a_i b_j|K|a_i b_j\rangle$ has rank at most $D$, diagonal one
+and off-diagonal entries bounded by $\sqrt\Delta$ \cite{Affine}. Hence
+$N^2=|\tr T|^2\le D\|T\|_F^2\le DN(1+(N-1)\Delta)$.
+For $D\Delta\le1/2$ this forces $D\ge N/2$. Such filters cannot have
+$\log D=O(b)$ along the square family.
+
+\newpage
+\head{3 \quad An application with no restriction on degeneracy}
+\begin{thm}[Open chains]\label{th:chain}
+Consider finite open chains with uniformly bounded local dimension, interaction
+range and total incident norm, and a uniform spectral gap above the full ground
+space. Every single-bond cut obeys $S(AA')_{\ket P/\sqrt g}\le C$.
+Consequently $I(A:A^c)_{P/g}\le C|\partial A|$ for every subset of sites,
+with no dependence on the length or $g$. Frustration is allowed.
+\end{thm}
+\begin{proof}
+Block a bounded number of consecutive sites separately on either side of the
+cut, merging an incomplete block with its neighbour if necessary. After collecting
+terms, shifting by scalars and rescaling we may take nearest-neighbour positive
+contractions, site dimension at most $d$ and gap lower bound $0<\gamma\le1$.
+Short chains use the dimension bound. For each sufficiently large integer $k$ we
+construct, uniformly in length, a filter with
+\[
+ \log\osr(K_k)\le C k^3\log(k+1),\qquad \norm{K_k-P}\le C e^{-c k^4}. \tag{6}
+\]
+This adapts the clipping and polynomial techniques of \cite{AKLV,ALVV}.
+We include details because exact preservation of $P$ by a clipped frustrated
+Hamiltonian need not hold.
+
+\emph{Clip the exteriors.}
+Take a middle window of $m=k^3$ sites on each side. If either side has at most
+$m$ sites, use $K_k=P$, of product rank at most $d^{2m}$. Otherwise delete the
+two bonds adjoining the window and shift the three pieces separately to ground
+energy zero. Write $H=H_0+V$, $H_0=L+W+R$ for the resulting tensor sum
+and $V$ for the two deleted bonds restored. Thus $0\le E=\min\operatorname{spec}H
+\le2$. Clip $L,R$ individually by $x\mapsto\min(x,t)$ at $t=k^4$ to get $B$
+from $H$, keeping $W,V$ unchanged. Then $0\le B\le 2t+2m+2$.
+
+For a fixed small $a>0$, $\norm{e^{aH_0}P}\le C$. To see this, the $j$-fold
+commutator of $H_0$ with either deleted bond has norm at most
+$2^j(j+2)!/2$. Each nonzero word grows its supporting interval by at most
+one site per step, with at most $i+3$ bonds to choose after $i$ steps.
+Thus $\norm{e^{sH_0}V e^{-sH_0}}$ is bounded for $0\le s\le a<1/2$.
+For $F(s)=e^{sH_0}e^{-sH}$ we have
+$F'=-(e^{sH_0}Ve^{-sH_0})F$, hence $\|F(a)\|\le C$ by integration.
+Now $e^{aH_0}P=e^{aE}F(a)P$. Since $L,W,R$ commute,
+$0\le H-B\le H_0\mathbf1_{H_0>t}$, since $H-B$ itself is a function of $L,R$. Hence
+\[
+ \norm{(B-E)P}\le C\sup_{x>t}x e^{-ax}\le C'e^{-a t/2}.          \tag{7}
+\]
+
+\emph{Protect the full space.}
+For a vector $z\perp\operatorname{ran}P$, write $z=x+y$ using the joint low
+sector $L,R\le t$ and its orthogonal complement. Then $Px=-Py$ and only
+$V$ couples the sectors. On the low sector $B$ has the form of $H$ and
+$\|Px\|\le\|y\|$. On the high sector it costs at least $t$. Thus
+\[
+ \langle z,Bz\rangle\ge(E+\gamma)\norm{x}^2+
+             (t-\gamma)\norm{y}^2-4\norm{x}\norm{y}
+ \ge(E+\gamma/2)\norm{z}^2
+\]
+for $t\ge E+3\gamma/2+8/\gamma$, by completing the square.
+
+\newpage
+\head{Why the filter keeps every ground vector}
+By min--max, $B\le H$, so $B$ has exactly $g$ eigenvalues at most $E$, and all the
+rest are at least $E+\gamma/2$. To locate the lowest band, observe that the block diagonal operator
+$B_0=EP+(\id-P)B(\id-P)$ differs from $B$ by at most $3\norm{(B-E)P}$.
+Its restriction to the complement of $P$ has gap at least $\gamma/2$ above $E$ by the preceding estimate. Spectral perturbation therefore puts the lowest $g$ eigenvalues of $B$ in $[E-Ce^{-ct},E]$. For their
+projection $Q$, (7) gives
+$\norm{(\id-Q)P}\le 2\norm{(B-E)P}/\gamma$. Equal ranks imply
+$\norm{P-Q}=\norm{(\id-Q)P}$, as follows by singular value decomposition
+of the overlap of two orthonormal frames.
+
+\emph{Filter.}
+Map $[E+\gamma/2,U]$ linearly onto $[1,-1]$, where $U=2t+2m+5$.
+Let $f$ be the affine map and set
+$p(x)=T_\ell(f(x))/T_\ell(f(E))$ for $\ell=k^6$ and the Chebyshev polynomial
+$T_\ell$. Since $f(E)=1+\Theta_\gamma(1/t)$ and
+$T_\ell(\cosh u)=\cosh(\ell u)$, the excited spectrum is suppressed by
+$2e^{-c_\gamma\ell/\sqrt{t}}$. On the lowest band,
+$|(\log p)'|\le \ell |f'|/\sqrt{f(E)^2-1}=O_\gamma(\ell/\sqrt t)$.
+Its exponentially small width bounds $|p-1|$ there by $Ce^{-c't}$.
+Thus $K_k=p(B)$ satisfies the norm claim in (6).
+
+\emph{Count across a movable cut.}
+Expanding a degree-$\ell$ polynomial directly at the given cut could cost
+$\exp(O(\ell))$, too much for (6). In each word, some nearby bond occurs
+only $\ell/m$ times or fewer. Grouping by multiplicities lets us exploit this
+observation without paying for all words.
+
+Mark $m$ internal window bonds by scalar variables multiplying their terms.
+The polynomial $p(B)$ has at most $(\ell+1)^m$ coefficient operators, and each
+coefficient has a marked bond with multiplicity $r\le\ell/m$.
+Extract the other variables by interpolation on $\ell+1$ points per variable.
+For fixed values, write the operator before applying $p$ as $D_L+D_R+z h$
+across the chosen bond, where the first two summands act on separate sides.
+The coefficient of $z^r$ is a sum of at most $(\ell+1)^{r+1}$ products
+\[
+ (D_L+D_R)^{a_0}h(D_L+D_R)^{a_1}\cdots h(D_L+D_R)^{a_r}.
+\]
+Each has product rank at most $(\ell+1)^{r+1}d^{2r}$ by the binomial theorem.
+Moving the cut back costs at most $d^{4m}$ by expanding matrix units on the
+moved sites. Including both interpolation and coefficient counts gives
+$\log\osr(K_k)=O_d((m+1+\ell/m)\log(\ell+1))$, as required.
+
+Now (4) converges uniformly at $\alpha=1/2$ by (6), starting at any fixed
+sufficiently large $k$ and using integer ceilings of the displayed rank bounds.
+This proves the single-cut claim. For a general subset, apply subadditivity
+to its component intervals in the pure doubled chain. The entropy of each
+interval equals that of its complement and is bounded by the sum of the
+prefix and suffix entropies for its existing endpoints. Each crossing edge
+is charged once. Apply (3).
+\end{proof}
+
+\newpage
+\head{4 \quad Even unsmoothed product domination on a chain}
+For clarity, use the product-optimized convention of \cite[Definition 2.3]{AFJ}.
+It minimizes $\log c$ over density matrices $\sigma_A,\tau_B$ with
+$\rho\le c\,\sigma_A\otimes\tau_B$. Neither reference state is prescribed.
+
+\begin{thm}[Intervals]
+Under the hypotheses of Theorem~\ref{th:chain}, for every interval $A$ there are
+states $\sigma_A,\tau_B$ such that $\rho\le C\,\sigma_A\otimes\tau_B$. The constant
+is independent of the interval, chain length and ground-space dimension.
+\end{thm}
+\begin{proof}
+At a single cut the squared Schmidt coefficients $\lambda_i$ of the canonical
+purification satisfy $Z_\alpha=\sum_i\lambda_i^\alpha\le C_\alpha$ for \emph{each}
+fixed $0<\alpha<1$ by (1), (4) and (6). In particular
+$\lambda_i\le (C_{1/8}/i)^8$ in decreasing order.
+
+For an interior interval project the two exterior pieces of the doubled chain
+onto their respective leading $k$ marginal eigenvectors, or the whole space if
+smaller. These projections commute. The probability of either failure is
+$O(k^{-7})$ by the single-cut bound. The joint projection has rank at most $k^2$
+on the complement. Thus the squared Schmidt coefficients across the interval
+cut have tail beyond $k^2$ of order $O(k^{-7})$ by the variational principle.
+In particular $\lambda_i=O(i^{-7/2})$, giving a uniform $Z_{1/3}$.
+
+Write the purification as $\psi=\sum_i\sqrt{\lambda_i}\,u_i\otimes v_i$.
+Give $u_i,v_i$ respective diagonal probabilities
+$w_i=\lambda_i^{1/3}/Z_{1/3}$, obtaining density matrices $U,V$ on the doubled
+sides. Weighted Cauchy--Schwarz on the support gives
+\[
+  \ket\psi\bra\psi\le
+  \left(\sum_{\lambda_i>0}\lambda_i/w_i^2\right) U\otimes V
+  = Z_{1/3}^{\,3}\,U\otimes V.
+\]
+Trace out the copy. No smoothing or additive error is needed.
+\end{proof}
+
+\head{What is checked}
+The module \texttt{TNLean.MPS.AreaLaw.MixedProjector.GroundProjector}
+proves the ordinary mutual-information bootstrap, using every second power
+of $K$ in (4). In (5) this corresponds to replacing $(D,\Delta)$ by
+$(D^2,\Delta^2)$ and setting $\alpha=2t$. The threshold remains $D\Delta<1$.
+It uses the transpose convention for realignment and the right doubled
+marginal. The argument for independent approximants is formalized in
+positive marginal eigenbases. Neither the chain construction nor the
+product domination theorem is claimed as a Lean result.
+
+The square is prior work \cite{Affine}. Its pinned kernel and singlet comparison
+are formalized there. The gap, layout and entropy count are analytic.
+This note makes no priority claim for the new arguments. It leaves out
+translation-invariant restrictions, strict two-dimensional laws assuming
+a regional gap, and max-information with both marginals prescribed.
+
+\newpage
+\head{Sources and checks}
+\begingroup\small
+\renewcommand{\refname}{Primary references}
+\begin{thebibliography}{10}
+\bibitem{Affine} TNLean, \href{https://github.com/LionSR/TNLean/pull/11107}{pull request 11107},
+\href{https://github.com/LionSR/TNLean/blob/49b9643b99e012080479ffa7b14fdc3faf932a8c/docs/formalization/affine-qubit-ground-projector.md}{\emph{A square lattice with superlinear ground-projector mutual information}}.
+The original random code uses $n=2^{8x+8}$ with distance at least $n/8$.
+\bibitem{OA} OpenAI, \href{https://github.com/openai/math/tree/main/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026}{\emph{A two-dimensional area law from a global spectral gap}}, preprint (24 September 2026).
+See also \href{https://github.com/LionSR/TNLean/pull/10938}{TNLean 10938}.
+\bibitem{Goel} D. Goel, \href{https://hexagonmath.org/pdf/2612.03656v2}{\emph{2D energy gaps cap hidden quantum memory and extend the entanglement area law}},
+preprint, Hexagon 2612.03656v2 (17 December 2026).
+\bibitem{Q2SAT} N. de Beaudrap and S. Gharibian,
+\href{https://doi.org/10.4230/LIPIcs.CCC.2016.27}{\emph{A Linear Time Algorithm for Quantum 2-SAT}},
+CCC 2016, Section 2.2.
+\bibitem{AFJ} I. Arad, R. Firanko and R. Jain,
+\href{https://doi.org/10.1007/s00220-026-05554-z}{\emph{Area Laws and Tensor Networks for Maximally Mixed Ground States}},
+Commun. Math. Phys. 407, 54 (2026). Numbering here follows
+\href{https://arxiv.org/abs/2310.19028v2}{arXiv:2310.19028v2}, Section 2.
+Their one-dimensional corollary has a logarithmic correction. Their two-dimensional
+corollary additionally assumes a local gap.
+\bibitem{DF} S. Dutta and T. Faulkner,
+\href{https://arxiv.org/abs/1905.00577}{\emph{A canonical purification for the entanglement wedge cross-section}},
+JHEP 03 (2021) 178.
+\bibitem{Beigi} S. Beigi,
+\href{https://arxiv.org/abs/1306.5920}{\emph{Sandwiched R\'enyi divergence satisfies data processing inequality}},
+J. Math. Phys. 54 (2013) 122202, proof of Theorem 6, Eq.~(18).
+\bibitem{QIC} QICLean,
+\href{https://github.com/LionSR/QICLean/blob/1260cbc36562bf020e3b7d315ac9a597fdf39ef1/docs/paper-gaps/cpgsv17_mpdo_mutual_information_bound.tex}{\emph{The mutual-information bound for matrix product density operators}},
+and \href{https://github.com/LionSR/QICLean/blob/1260cbc36562bf020e3b7d315ac9a597fdf39ef1/QICLean/Entropy/MutualInformation/OperatorSchmidt.lean}{the exact-rank theorem}.
+\bibitem{AKLV} I. Arad, A. Kitaev, Z. Landau and U. Vazirani,
+\href{https://arxiv.org/abs/1301.1162}{\emph{An area law and sub-exponential algorithm for 1D systems}} (2013).
+\bibitem{ALVV} I. Arad, Z. Landau, U. Vazirani and T. Vidick,
+\href{https://arxiv.org/abs/1602.08828}{\emph{Rigorous RG algorithms and area laws for low energy eigenstates in 1D}} (2016).
+\end{thebibliography}
+\endgroup
+
+\head{One check by hand}
+Take $P=\ket{00}\bra{00}+\ket{11}\bra{11}$. The doubled state has two equal
+squared Schmidt coefficients. Ordinary realignment of $P$ has two singular
+values $1,1$. Its weighted version has $1/2,1/2$, and the inverse-weighted
+map built from $\rho$ has $1,1$. Thus (2) recovers the two probabilities
+$1/2,1/2$ and both entropies equal $\log 2$. The same label can be copied
+along a ferromagnetic chain without any decay of end-to-end information.
+
+\head{Reproduce}
+Run \texttt{python3 ground-projector-check.py} with NumPy for the finite matrix diagnostics.
+From the TNLean root run
+\texttt{python3 scripts/check\_affine\_ground\_projector.py} for the original
+exact small-chain checks. The $16\times16$ toy layout tests the wiring.
+It cannot test the asymptotic code scales. The uniform estimates above
+are mathematical inequalities, independent of the numerical samples.
+\end{document}

@@ -408,6 +408,10 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationEnergyCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationGap
+public import TNLean.MPS.AreaLaw.MixedProjector.GroundProjector
+public import TNLean.MPS.AreaLaw.MixedProjector.MixedAGSP
+public import TNLean.MPS.AreaLaw.MixedProjector.WeightedRealignment
+public import TNLean.MPS.AreaLaw.MixedProjector.WeightedSpectrum
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation

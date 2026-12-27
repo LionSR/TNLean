@@ -1,0 +1,108 @@
+\section{Mutual information of a ground-space projector}
+\label{sec:mixed_projector}
+
+An approximate ground-space projector can control a uniform mixture, even
+when individual ground vectors have large entanglement. We use the squared
+operator-norm error convention of \cite[Section~2]{AFJ2026GroundStates}.
+All logarithms in this section are natural.
+
+\begin{definition}[Doubled right marginal]
+    \label{def:mixed_projector_doubled}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.doubledRight}
+    \leanok
+    For operators $Z$ on $A\otimes B$ write $C(Z)_{bb',aa'}=Z_{ab,a'b'}$.
+    For an orthogonal projection $P$ of positive rank $g$, set $\rho=P/g$ and
+    $H=C(\rho)C(P)^\dagger$. It is the right marginal of the vectorized
+    projector $P/\sqrt{g}$ across $AA':BB'$. Its entropy is the reflected
+    entropy of $\rho$ \cite{DuttaFaulkner2021}.
+\end{definition}
+
+\begin{lemma}[Information in the doubled system]
+    \label{lem:mixed_projector_reflection}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.doubledRight_density,
+        TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_doubledRight}
+    \leanok
+    \uses{def:mixed_projector_doubled}
+    $H$ is a density matrix and $I(A:B)_\rho\le S(H)$.
+\end{lemma}
+\begin{proof}\leanok
+    Tracing out $A'$ gives $X Y$ with $X_{abb',a'}=\rho_{ab,a'b'}$
+    and $Y_{a',abb'}=P_{a'b',ab}$. Its $AB$ and $BB'$ marginals are
+    $\rho$ and $H$. Since $Y X=\rho_A$, strong subadditivity gives
+    $S(\rho_A)+S(\rho_B)\le S(\rho)+S(H)$.
+\end{proof}
+
+\begin{lemma}[Cyclic products and approximation]
+    \label{lem:mixed_projector_cyclic}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.sum_eigenvalues_rpow_le_cyclic,
+        TNLean.MPS.AreaLaw.MixedProjector.sum_tail_le_trace_error,
+        TNLean.MPS.AreaLaw.MixedProjector.sum_singularValues_rpow_le_of_approximations,
+        TNLean.MPS.AreaLaw.MixedProjector.entropy_congr,
+        TNLean.MPS.AreaLaw.MixedProjector.entropy_le_of_cyclic_approximations}
+    \leanok
+    Suppose $A,B$ are square matrices, $A B$ is a density matrix,
+    $L=B A$ and $\|L\|_F\le1$. Suppose that for each $j\ge1$ a matrix
+    $Z_j$ of rank at most $D^{2j}$ satisfies $\|L-Z_j\|_F^2\le\delta^j$.
+    For $D\ge2$, $0<t<1/2$ and $u=(D^2)^{1-t}\delta^t<1$,
+    \[
+        S(A B)\le \frac{\log\big((D^2)^{1-t}/(1-u)\big)}{1-2t}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Exterior powers give weak log-majorization of the eigenvalues by
+    the singular values $s_i$ of $L$. The Ky Fan variational bound gives
+    $\sum_{i>D^{2j}}s_i^2\le\delta^j$. Summing successive blocks yields
+    \[
+      \tr((A B)^{2t})\le\sum_i s_i^{2t}\le (D^2)^{1-t}\sum_{j\ge0}u^j.
+    \]
+    Apply the entropy inequality of order $2t$.
+\end{proof}
+
+\begin{lemma}[Weighted realignment]
+    \label{lem:mixed_projector_weighted}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_approximations}
+    \leanok
+    \uses{def:mixed_projector_doubled}
+    Assume $\rho$ and $H=C(\rho)C(P)^\dagger$ are density matrices,
+    $\|P\|\le1$ and the marginals of $\rho$ are positive definite and
+    diagonal. If $\|P-K_j\|^2\le\delta^j$ and $K_j$ has operator Schmidt
+    rank at most $D^{2j}$ for every $j\ge1$, the bound of
+    Lemma~\ref{lem:mixed_projector_cyclic} holds for $S(H)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mixed_projector_cyclic}
+    Put $X=(\rho_A\otimes\rho_A)^{1/4}$, $Y=(\rho_B\otimes\rho_B)^{1/4}$.
+    By the channel contraction of \cite[Theorem~6]{Beigi2013Sandwiched},
+    $\|N\|\le1$ for $N=Y^{-1}C(\rho)X^{-1}$. Thus
+    \[
+      F(Z)=N(Y C(Z) X)^\dagger,\qquad
+      F(P)=Y^{-1}H Y,\qquad \|F(Z)\|_F\le\|Z\|.
+    \]
+    The last estimate uses the fourth roots of the product marginal
+    on either side of $Z$. Apply Lemma~\ref{lem:mixed_projector_cyclic}
+    with $A=Y$, $B=Y^{-1}H$ and $Z_j=F(K_j)$.
+\end{proof}
+
+\begin{theorem}[Uniform mixture under an approximate ground-space projector]
+    \label{thm:mixed_projector_agsp}
+    \lean{TNLean.MPS.AreaLaw.MixedProjector.entropy_doubledRight_le_of_agsp,
+        TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_agsp_diagonal,
+        TNLean.MPS.AreaLaw.MixedProjector.mutualInformation_le_of_agsp}
+    \leanok
+    \uses{def:mixed_projector_doubled}
+    Let $P$ and $\rho$ be as in Definition~\ref{def:mixed_projector_doubled}.
+    Suppose $K P=P K=P$, $\|K-P\|^2\le\Delta$ and $K$ has operator
+    Schmidt rank at most $D\ge2$. For $0<t<1/2$ and $u=(D^2)^{1-t}(\Delta^2)^t<1$,
+    \[
+       I(A:B)_\rho\le \frac{\log\big((D^2)^{1-t}/(1-u)\big)}{1-2t}.
+    \]
+    For positive definite diagonal marginals the same estimate holds for $S(H)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:mixed_projector_reflection,lem:mixed_projector_weighted}
+    Restrict to marginal supports in eigenbases. This preserves $P$ on
+    its range, the fixing equations and the three entropies. Error and
+    product rank cannot increase. Apply Lemma~\ref{lem:mixed_projector_weighted}
+    with $K_j=K^{2j}$, using $K^{2j}-P=(K-P)^{2j}$, then
+    Lemma~\ref{lem:mixed_projector_reflection}.
+\end{proof}
