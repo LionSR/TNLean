@@ -1,0 +1,226 @@
+\section{Gap and preparation bounds from hidden spins}
+\label{sec:peps_hidden_spin}
+
+\begin{lemma}[Diagonal variational bounds]%
+    \label{lem:peps_hidden_variational}
+    \lean{TNLean.PEPS.gap_mul_norm_sq_le_doubleCommutator,
+        TNLean.PEPS.diagonal_mem_orthogonal_of_disjoint_sectors,
+        TNLean.PEPS.gap_mul_diagonal_sq_le,
+        TNLean.PEPS.gap_mul_diagonal_sq_le_resampling,
+        TNLean.PEPS.gap_mul_diagonal_fluctuation_le}
+    \leanok
+    Let $H$ be Hermitian with gap at least $\delta\ge0$ above its ground space
+    $U$. For $\psi\in U$, $F=F^\dagger$ and $F\psi\perp U$,
+    \[
+        2\delta\|F\psi\|^2\le
+        \langle\psi,[F,[H,F]]\psi\rangle .
+    \]
+    For $F=\operatorname{diag}(f)$ the right side is at most
+    $\sum_{x,y}|\psi_x\psi_y H_{xy}|(f(x)-f(y))^2$.
+    If $U$ is spanned by $\psi$ and vectors supported off the support
+    of $\psi$, centering $\sum_x|\psi_x|^2 f(x)=0$ suffices for
+    $F\psi\perp U$.
+    Suppose $H=\sum_i H_i$ with $H_i$ supported on $S_i$. Let
+    $R_i(x,y)\ge0$ be at least one whenever $\psi_x\psi_y\ne0$
+    and $x,y$ agree off $S_i$. Then
+    \[
+        2\delta\|F\psi\|^2\le
+        \sum_i\|H_i\|\sum_{x,y}|\psi_x|^2 R_i(x,y)(f(x)-f(y))^2 .
+    \]
+    For $f(x)=\sum_v a_v(x_v)-c$ with $|a_v|\le1$ one also has
+    $\delta\|F\psi\|^2\le K\|\psi\|^2$,
+    where $K=2\sum_i |S_i|^2\|H_i\|$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Subtract the ground energy and expand the commutators.
+    A diagonal operator preserves each sector support.
+    For diagonal $F$, bound the matrix entries and use
+    $2|\psi_x\psi_y|\le|\psi_x|^2+|\psi_y|^2$.
+    In the last bound only sites in $S_i$ contribute to either commutator
+    with $H_i$.
+\end{proof}
+
+\begin{definition}[PEPS with hidden spins]%
+    \label{def:peps_hidden_spin}
+    \lean{TNLean.PEPS.HiddenSpin.mean,TNLean.PEPS.HiddenSpin.tensor,
+        TNLean.PEPS.HiddenSpin.matched,TNLean.PEPS.HiddenSpin.hiddenWeight,
+        TNLean.PEPS.HiddenSpin.estimate,TNLean.PEPS.HiddenSpin.posterior,
+        TNLean.PEPS.HiddenSpin.decode,TNLean.PEPS.HiddenSpin.density}
+    \leanok
+    \uses{def:peps_tensor,def:peps_stateCoeff}
+    Give each edge of a finite simple graph a letter $t_e$ from a common
+    finite nonempty alphabet and each vertex a spin $s_v$ from another.
+    Identify physical letters at $v$ bijectively with lists $t_v$ of
+    incident letters. For positive weights $w_v(t_v,s_v)$, put
+    \[
+        W_v(t_v)=\sum_a w_v(t_v,a),\qquad
+        P_v\ket{t_v}=\sqrt{W_v(t_v)}\ket{t_v}.
+    \]
+    Write $\psi$ for the contraction, $\rho$ for its normalized pure state
+    and $\mathbb E$ for expectation under weights $\prod_v w_v(t_v,s_v)$.
+    Define $Df$ on physical configurations by averaging $f(s)$ under the
+    product of the laws $w_v(t_v,\cdot)/W_v(t_v)$. This also defines $Df$
+    on mismatched letters. Put $m_v=Dx_v$ for one-site functions $x_v$.
+\end{definition}
+
+\begin{lemma}[Recovery of spin observables]%
+    \label{lem:peps_hidden_recovery}
+    \lean{TNLean.PEPS.HiddenSpin.matched_injective,
+        TNLean.PEPS.HiddenSpin.tensor_isInjective,TNLean.PEPS.HiddenSpin.diagonal_moment,
+        TNLean.PEPS.HiddenSpin.sum_hiddenWeight_mul,TNLean.PEPS.HiddenSpin.sum_hiddenWeight,
+        TNLean.PEPS.HiddenSpin.sum_posterior,TNLean.PEPS.HiddenSpin.abs_decode_le_one,
+        TNLean.PEPS.HiddenSpin.decode_moment,TNLean.PEPS.HiddenSpin.decode_dependsOn,
+        TNLean.PEPS.HiddenSpin.decode_mul,TNLean.PEPS.HiddenSpin.trace_density_decode}
+    \leanok
+    \uses{def:peps_hidden_spin,def:peps_injective_tensor}
+    The tensor is injective. For the diagonal observable $Df$,
+    $\operatorname{tr}(\rho Df)=\mathbb E f$.
+    If $f$ is supported on $A$ and $|f|\le1$, then $Df$ has the same bounds
+    on support and magnitude. For disjoint supports $D(fg)=Df\,Dg$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Each diagonal entry of $P_v$ is positive. Each matched configuration
+    determines a unique edge labeling with squared amplitude $\prod_v W_v$.
+    The spin sums factor at fixed letters. In two independent samples
+    of the spins, exchange the spins on one support to obtain the product identity.
+\end{proof}
+
+\begin{lemma}[Fluctuations of hidden spins]%
+    \label{lem:peps_hidden_fluctuation}
+    \lean{TNLean.PEPS.HiddenSpin.abs_mean_le_one,
+        TNLean.PEPS.HiddenSpin.sum_prod_mul_prod_eq,TNLean.PEPS.HiddenSpin.sum_prod_mul_sum_eq,
+        TNLean.PEPS.HiddenSpin.sum_prod_mul_pair_eq,TNLean.PEPS.HiddenSpin.sum_prod_mul_sum_sq_eq,
+        TNLean.PEPS.HiddenSpin.first_moment,TNLean.PEPS.HiddenSpin.pair_moment,
+        TNLean.PEPS.HiddenSpin.second_moment,TNLean.PEPS.HiddenSpin.second_moment_le,
+        TNLean.PEPS.HiddenSpin.gap_mul_excess_le,TNLean.PEPS.HiddenSpin.gap_mul_cross_le}
+    \leanok
+    \uses{def:peps_hidden_spin,lem:peps_hidden_variational}
+    Suppose $|x_v|\le1$ and $H$ has ground space $\mathbb C\psi$.
+    For $i\ne j$, $\mathbb E\,m_i m_j=\mathbb E\,x_i x_j$, and
+    \[
+      \mathbb E(\textstyle\sum_v x_v)^2
+      =\mathbb E(\textstyle\sum_v m_v)^2+
+         \sum_v\mathbb E(D(x_v^2)-m_v^2).
+    \]
+    If the spin sum is centered and has second moment at least $|V|+R$,
+    then $\delta R\le K$. If the sum over disjoint $A,B$ is centered and
+    $\mathbb E\,x_i x_j\ge b$ for all $i\in A,j\in B$, then
+    $4\delta |A||B|b\le K$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_recovery,lem:peps_hidden_variational}
+    Expand the square at fixed letters. Only equal indices contribute a
+    conditional variance, at most one. For the second bound use
+    $(u+v)^2\ge4uv$ for the two sums of $m_i$.
+\end{proof}
+
+\begin{definition}[Critical incidence weights]%
+    \label{def:peps_hidden_critical}
+    \lean{TNLean.PEPS.HiddenSpin.siteWeight,TNLean.PEPS.HiddenSpin.isingFactor,
+        TNLean.PEPS.HiddenSpin.isingWeight,TNLean.PEPS.HiddenSpin.criticalR,
+        TNLean.PEPS.HiddenSpin.torusLetters,TNLean.PEPS.HiddenSpin.criticalIsing,
+        TNLean.PEPS.HiddenSpin.pottsA,TNLean.PEPS.HiddenSpin.pottsFactor,
+        TNLean.PEPS.HiddenSpin.criticalPotts}
+    \leanok
+    \uses{def:peps_hidden_spin}
+    Set $w_v=\prod_{e\ni v} b(s_v,t_e)$. For Ising spins and letters
+    in $\{-1,1\}$ take $b(s,t)=1+rst$, $r=\sqrt{\sqrt2-1}$.
+    For $q$ Potts colors take
+    $b(s,t)=1+a\mathbf{1}_{s=t}$ with $a=\sqrt q+\sqrt{q+q\sqrt q}$.
+    On a square torus of side $n\ge3$ read the four letters in the order
+    top, right, bottom, left.
+\end{definition}
+
+\begin{lemma}[Marginal on vertex spins]%
+    \label{lem:peps_hidden_critical}
+    \lean{TNLean.PEPS.HiddenSpin.hiddenWeight_siteWeight,
+        TNLean.PEPS.HiddenSpin.hiddenWeight_ising,TNLean.PEPS.HiddenSpin.ising_odd,
+        TNLean.PEPS.HiddenSpin.criticalR_sq,TNLean.PEPS.HiddenSpin.critical_siteWeight_pos,
+        TNLean.PEPS.HiddenSpin.criticalIsing_isInjective,TNLean.PEPS.HiddenSpin.pottsA_sq,
+        TNLean.PEPS.HiddenSpin.pottsFactor_gram,TNLean.PEPS.HiddenSpin.pottsFactor_nine,
+        TNLean.PEPS.HiddenSpin.criticalPotts_isInjective}
+    \leanok
+    \uses{def:peps_hidden_critical,def:peps_injective_tensor}
+    The torus tensors are injective. The marginal edge weight
+    $(bb^{\mathsf T})_{ij}$ equals $2(1+r^2ij)$ for Ising spins and
+    $(q+2a)(1+\sqrt q\,\mathbf{1}_{i=j})$ for Potts colors.
+    For $q=9$ the latter values are $108$ and $27$.
+    Odd functions of an Ising spin sum are centered.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_recovery}
+    All factors are positive. Sum each edge letter separately,
+    use $a^2=(q+2a)\sqrt q$, and reverse all spins for the last assertion.
+\end{proof}
+
+\begin{theorem}[Gap from separated Ising correlations]%
+    \label{thm:peps_hidden_ising_gap}
+    \lean{TNLean.PEPS.HiddenSpin.criticalIsing_gap_le}
+    \leanok
+    \uses{def:peps_hidden_critical,lem:peps_hidden_variational}
+    Suppose $H$ has the critical Ising PEPS as its unique ground state
+    and $K\le Cn^2$. If disjoint regions $A,B$ each have at least
+    $\alpha n^2$ sites and $\mathbb E\,s_i s_j\ge c n^{-1/4}$ for
+    every $i\in A$, $j\in B$, with $\alpha,c>0$, then
+    \[
+        \delta\le\frac{C}{4\alpha^2 c\,n^{7/4}} .
+    \]
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_fluctuation,lem:peps_hidden_critical}
+    Apply the two-region bound to the centered sum over $A\cup B$.
+\end{proof}
+
+\begin{lemma}[Clipping and disjoint causal cones]%
+    \label{lem:peps_hidden_clipping}
+    \lean{TNLean.PEPS.HiddenSpin.clip,TNLean.PEPS.HiddenSpin.clip_neg,
+        TNLean.PEPS.HiddenSpin.abs_clip_le_one,TNLean.PEPS.HiddenSpin.cross_le_clip,
+        TNLean.PEPS.HiddenSpin.correlation_le_of_preparation,
+        TNLean.PEPS.HiddenSpin.fourth_moment_bound_of_preparation}
+    \leanok
+    \uses{def:peps_hidden_spin}
+    Suppose a depth-$T$ nearest-neighbor channel prepares $\rho$ from a
+    product state with trace-norm error at most $\varepsilon$. For spin
+    functions $f,g$ on regions at distance greater than $2T$,
+    $\mathbb E(fg)\le\varepsilon(3+\varepsilon)$ when both functions
+    are centered and bounded by one in absolute value.
+    For $t>0$ put $c_t(x)=x/\max(t,|x|)$. If $c_t(f),c_t(g)$ are
+    centered, $\mathbb E(fg)\ge\kappa$ and
+    $\mathbb E(f^4+g^4)\le M$, then
+    \[
+        2t^2\kappa\le M+2t^4\varepsilon(3+\varepsilon).
+    \]
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_recovery}
+    The backward cones of $Df,Dg$ are disjoint, so the output expectation
+    of their product factors. Apply the trace-norm perturbation bound.
+    For the second part use $2t^2xy\le x^4+y^4+2t^4 c_t(x)c_t(y)$,
+    by $t^2\max(t,|x|)^2\le t^4+x^4$ and the same bound for $y$.
+\end{proof}
+
+\begin{theorem}[Depth from Ising block moments]%
+    \label{thm:peps_hidden_ising_depth}
+    \lean{TNLean.PEPS.HiddenSpin.magnetization,
+        TNLean.PEPS.HiddenSpin.lt_twice_depth_criticalIsing}
+    \leanok
+    \uses{def:peps_hidden_critical,lem:peps_hidden_clipping}
+    On the critical Ising torus let $X_A=n^{-15/8}\sum_{v\in A}s_v$.
+    Suppose $A,B$ have distance greater than $D$,
+    $\mathbb E X_A X_B\ge\kappa$ and $\mathbb E(X_A^4+X_B^4)\le M$
+    with $\kappa,M>0$. Any such preparation satisfying
+    $2M\varepsilon(3+\varepsilon)<\kappa^2$ has $2T>D$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_hidden_critical,lem:peps_hidden_clipping}
+    Spin reversal centers both clipped functions. If $2T\le D$,
+    the preceding inequality with $t=\sqrt{M/\kappa}$ contradicts
+    the error bound.
+\end{proof}

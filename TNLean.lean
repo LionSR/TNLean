@@ -2952,6 +2952,13 @@ public import TNLean.PEPS.Examples.GHZLocalOrder
 public import TNLean.PEPS.Examples.GaussianFermionic
 public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianChernNumber
 public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
+public import TNLean.PEPS.Examples.HiddenSpin.CriticalDepth
+public import TNLean.PEPS.Examples.HiddenSpin.CriticalModels
+public import TNLean.PEPS.Examples.HiddenSpin.Decoder
+public import TNLean.PEPS.Examples.HiddenSpin.Gap
+public import TNLean.PEPS.Examples.HiddenSpin.Moments
+public import TNLean.PEPS.Examples.HiddenSpin.Preparation
+public import TNLean.PEPS.Examples.HiddenSpin.Tensor
 public import TNLean.PEPS.Examples.Multigraph
 public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
@@ -3397,6 +3404,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProjector
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
+public import TNLean.PEPS.ParentHamiltonian.Gap.DiagonalFluctuations
 public import TNLean.PEPS.ParentHamiltonian.Gap.IsometricNeighborhoodGap
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
 public import TNLean.PEPS.ParentHamiltonian.GibbsPurification
