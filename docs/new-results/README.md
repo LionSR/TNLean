@@ -190,3 +190,13 @@ on $m$ sites. See
 [`LocalPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/LocalPreparation.lean),
 [`BlockPreparation.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockPreparation.lean),
 and [`BlockStates.lean`](../../TNLean/PEPS/ParentHamiltonian/Filtered/BlockStates.lean).
+
+## Gap and preparation bounds from hidden spins
+
+[Critical PEPS from hidden spins](hidden-spin-peps.md) gives an injective
+square-torus tensor with bond dimension two and physical dimension sixteen.
+Lean checks the finite implications from separated Ising correlations to a
+gap upper bound for every exact unique parent, and from two block moments
+to a fixed-error depth lower bound. The note derives the hypotheses from
+classical results and gives analytic comparisons with heat-bath dynamics
+for Ising and Potts tensors, including a separate bare group projector.
